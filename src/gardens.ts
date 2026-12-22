@@ -89,6 +89,20 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
       })
     }
   grow('sward', sod)
+  // Loose ends along the rim, or the tiles stop short of a knife-straight edge.
+  // A narrow strip has no room for them.
+  const [a, b] = [Math.abs(w) / 2, Math.abs(d) / 2]
+  if (Math.min(a, b) < 0.6) return
+  fringe(
+    [
+      [x - a, z - b],
+      [x + a, z - b],
+      [x + a, z + b],
+      [x - a, z + b],
+    ],
+    () => y,
+    0.04,
+  )
 }
 
 // A lawn that follows its own ground. The shape is in the coordinates of the
@@ -105,6 +119,7 @@ export function blades(
   height: (x: number, z: number) => number,
   wild = false,
   size = 0.96,
+  mown = 1,
 ) {
   grow(
     wild ? 'rough' : 'sward',
@@ -113,7 +128,7 @@ export function blades(
       y: height(x, z),
       z,
       size,
-      height: uneven(x, z),
+      height: mown * uneven(x, z),
       turn: quarter(x, z),
       // Lie along the slope, or half of a tile would sink into it.
       tilt: new T.Vector3(
@@ -128,9 +143,10 @@ export function blades(
 export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
-  { wild = false, tile = 0.52, trim = false } = {},
+  // No grass grows inside the outlines in `bare`.
+  { wild = false, tile = 0.52, trim = false, mown = 1, bare = [] as readonly Ring[] } = {},
 ) {
-  const inside = (x: number, z: number) => {
+  const within = (line: Ring, x: number, z: number) => {
     let odd = false
     line.forEach(([a, b], i) => {
       const [c, d] = line[(i + 1) % line.length]
@@ -138,6 +154,7 @@ export function turfed(
     })
     return odd
   }
+  const inside = (x: number, z: number) => within(line, x, z) && !bare.some((bed) => within(bed, x, z))
   const xs = line.map((p) => p[0]),
     zs = line.map((p) => p[1])
   const r = 0.2 * tile
@@ -159,8 +176,8 @@ export function turfed(
               const small: [number, number] = [x + a, z + b]
               if (clear(...small, 0.17 * tile)) fine.push(small)
             }
-    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52))
-    return blades(at, height, wild)
+    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown)
+    return blades(at, height, wild, 0.96, mown)
   }
   for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
     for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
@@ -276,6 +293,8 @@ export function fringe(
   height: (x: number, z: number) => number,
   inset = 0.02,
   wild = false,
+  // No tuft stands where this says no.
+  free: (x: number, z: number) => boolean = () => true,
 ) {
   const next = (i: number) => line[(i + 1) % line.length]
   const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * next(i)[1] - next(i)[0] * z, 0))
@@ -304,7 +323,7 @@ export function fringe(
           return Math.hypot(px - cx - t * (dx - cx), pz - cz - t * (dz - cz)) < inset - 0.02
         })
       })
-      if (crosses) continue
+      if (crosses || !free(x, z)) continue
       const over = 0.05 + 0.03 * Math.sin(3.1 * (x + z))
       sod.push({
         x,
@@ -326,7 +345,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
-  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x1a2210)
+  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -490,17 +509,21 @@ export function ball(x: number, z: number, y: number, size = 1) {
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S.
-export function bush(x: number, z: number, radius: number, h: number, y = 0) {
+export function bush(x: number, z: number, radius: number, h: number, y = 0, fine = false) {
   const r = dice(x, z)
-  // No two neighbours are of a kind.
-  const [kind, tall, wide] = (
-    [
-      ['privet', 0.98, 0.56],
-      ['laurel', 2.35, 0.95],
-      ['privet', 0.98, 0.56],
-      ['olive', 3.7, 1.35],
-    ] as const
-  )[Math.floor(4 * r())]
+  // No two neighbours are of a kind. A `fine` thicket has small leaves only.
+  const mix = fine
+    ? ([
+        ['screen', 2.4, 0.9],
+        ['privet', 0.98, 0.56],
+      ] as const)
+    : ([
+        ['privet', 0.98, 0.56],
+        ['laurel', 2.35, 0.95],
+        ['privet', 0.98, 0.56],
+        ['olive', 3.7, 1.35],
+      ] as const)
+  const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
     kind,
@@ -536,6 +559,7 @@ export const petals = {
   scarlet: [0xa83426, 0x96271f, 0xb8492f, 0x8f2420],
   mixed: [0xb8372a, 0xe9e2da, 0xc0564a, 0x4c55a0, 0xe0d6d2, 0xa82c2a],
   salmon: [0xd07a58, 0xb9523c, 0xe0a080],
+  white: [0xf4f3ea, 0xe9ecdc, 0xf7f5ef, 0xdfe6cf],
   pale: [0xe9cfe0, 0xf1e6ee, 0xdcb6d0, 0xf4eef0],
 }
 type Flowers = keyof typeof petals
@@ -621,7 +645,7 @@ export function mound(
     })
   }
   // A47102S shows far more leaf than flower.
-  scatter(sprouts, r, flowers === 'pale' ? 0.3 : 0.55)
+  scatter(sprouts, r, flowers === 'pale' || flowers === 'white' ? 0.3 : 0.55)
 }
 // Some plants are always between flushes of flower.
 function scatter(sprouts: Sprout[], r: () => number, share: number) {
@@ -833,6 +857,8 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
 
 function turfMaterial(map: T.Texture) {
   const material = new T.MeshStandardMaterial({ roughness: 0.95 })
+  // The shader sets the colour. The light bake reads this mean of mown grass.
+  material.userData.albedo = [0.06, 0.085, 0.03]
   material.onBeforeCompile = (shader) => {
     shader.uniforms.tussocks = { value: tussocks() }
     shader.uniforms.turfMap = { value: map }
@@ -870,13 +896,12 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.44;
-        reflectedLight.indirectDiffuse*=vec3(1.36,1.2,.96);`,
+        reflectedLight.directDiffuse*=.32;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(
           '#include <aomap_fragment>',
-          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=mix(.78,1.,turfAway);',
+          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.6,1.5,1.2)*mix(.78,1.,turfAway);',
         )
   }
   return material

@@ -1,8 +1,9 @@
 // What stands round the Cour des Métiers: the theatre on the east, the library
 // on the west, the back wall on the street, the two gate shelters and the
 // covered walks that curve in from the galleries. Everything is read from the
-// air photographs A-145_0002 and A-144_0047. The openings of the theatre's
-// back, the bars of every window and all of the doors are inferred.
+// air photographs A-145_0002 and A-144_0047, and the faces toward the street
+// from the postcard pc-esplanade-general. The doors on the other sides and the
+// bars of their windows are inferred.
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief } from '../kit.ts'
 import { fuse, hedge, painted, sheet, slab } from '../southKit.ts'
@@ -17,7 +18,8 @@ const plaster = 0xf6efe1,
   plinth = 0xc4baa8,
   gravel = 0xb5aea0,
   glass = 0x35424a,
-  frame = 0x6d5b45,
+  brown = 0x6d5b45,
+  cement = 0xcfc6b4,
   deep = 0.32
 
 // An opening in a wall, from its middle and its foot. Heads are square, or
@@ -32,9 +34,16 @@ type Hole = {
   hood?: boolean
   door?: boolean
   round?: -1 | 1
+  // A full round head, or a corner cut off on one side.
+  arch?: boolean
+  cut?: -1 | 1
+  // White bars, as in the great window of the library.
+  white?: boolean
+  // Closed by a pale shutter.
+  shut?: boolean
 }
 // A wall in local x, face at z = 0 and looking toward +z, with real depth.
-function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], piers = 0) {
+function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], piers = 0, tone = plaster) {
   relief(
     'side-' + key,
     () => {
@@ -50,11 +59,21 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
           [l, r, t] = [o.x - o.w / 2, o.x + o.w / 2, o.y + o.h],
           foot = o.y + (o.door ? 0.015 : 0.001)
         p.moveTo(l, foot)
-        if (o.round === -1) {
+        if (o.arch) {
+          p.lineTo(l, t - o.w / 2)
+          p.absarc(o.x, t - o.w / 2, o.w / 2, Math.PI, 0, true)
+        } else if (o.round === -1) {
           p.lineTo(l, t - o.w)
           p.quadraticCurveTo(l, t, r, t)
+        } else if (o.cut === -1) {
+          p.lineTo(l, t - o.w * 0.75)
+          p.lineTo(l + o.w * 0.75, t)
         } else p.lineTo(l, t)
-        if (o.round === 1) {
+        if (o.arch) p.lineTo(r, t - o.w / 2)
+        else if (o.cut === 1) {
+          p.lineTo(r - o.w * 0.75, t)
+          p.lineTo(r, t - o.w * 0.75)
+        } else if (o.round === 1) {
           p.quadraticCurveTo(r, t, r, t - o.w)
         } else p.lineTo(r, t)
         p.lineTo(r, foot)
@@ -68,16 +87,30 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
             0,
             -deep,
           ),
-          plaster,
+          tone,
         ),
       ]
       for (const o of holes) {
+        const frame = o.white ? pale : brown
+        if (o.shut) {
+          parts.push(slab(o.x, o.y, -0.12, o.w, o.h, 0.06, cream))
+          continue
+        }
         if (!o.door) parts.push(slab(o.x, o.y - 0.1, 0.03, o.w + 0.24, 0.1, 0.22, pale))
         for (const i of both)
           parts.push(
-            slab(o.x + i * (o.w / 2 - 0.035), o.y, -0.16, 0.07, o.round ? o.h - o.w : o.h, 0.08, frame),
+            slab(
+              o.x + i * (o.w / 2 - 0.035),
+              o.y,
+              -0.16,
+              0.07,
+              o.h - (o.round ? o.w : o.arch ? o.w / 2 : o.cut === i ? 0.75 * o.w : 0),
+              0.08,
+              frame,
+            ),
           )
-        if (!o.round) parts.push(slab(o.x, o.y + o.h - 0.07, -0.16, o.w, 0.07, 0.08, frame))
+        if (!o.round && !o.arch && !o.cut)
+          parts.push(slab(o.x, o.y + o.h - 0.07, -0.16, o.w, 0.07, 0.08, frame))
         const n = o.bars ?? 1
         for (let i = 1; i < n; i++)
           parts.push(slab(o.x + (i / n - 0.5) * o.w, o.y, -0.17, 0.045, o.h, 0.06, frame))
@@ -105,7 +138,7 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
     1,
     0xffffff,
   )
-  for (const o of holes) backedPane(o.x, o.y, -0.25, o.w - 0.02, o.h - 0.02, 0.06, glass)
+  for (const o of holes) if (!o.shut) backedPane(o.x, o.y, -0.25, o.w - 0.02, o.h - 0.02, 0.06, glass)
 }
 type Face = { holes?: Hole[]; piers?: number }
 // A flat-roofed volume behind its parapet. Walls that run into a neighbour are
@@ -163,7 +196,7 @@ const row = (n: number, pitch: number, o: Omit<Hole, 'x'>): Hole[] =>
 const skylight = (x: number, y: number, z: number, w: number, d: number) => {
   box(x, y, z, w + 0.3, 0.18, d + 0.3, cream)
   backedPane(x, y + 0.1, z, w, 0.14, d, 0x4b565a)
-  for (let i = 1; i < 4; i++) box(x + (i / 4 - 0.5) * w, y + 0.2, z, 0.05, 0.06, d, frame)
+  for (let i = 1; i < 4; i++) box(x + (i / 4 - 0.5) * w, y + 0.2, z, 0.05, 0.06, d, brown)
 }
 
 function playhouse() {
@@ -200,19 +233,18 @@ function playhouse() {
   volume('stage', stage, body.top - 0.1, { s: {}, e: {}, w: {} })
   volume('rear', rear, 0, {
     s: {
+      // Two rows of eleven small openings, some of them closed on the day, a
+      // window at each end and the low hatch for scenery.
       holes: [
-        ...row(12, 1.75, { y: 4.95, w: 0.8, h: 0.7, bars: 2 }),
-        { x: 0, y: 0, w: 4.7, h: 3, bars: 6, rails: 4, door: true, hood: true },
-        ...[-8.6, 8.6].map((x) => ({
-          x,
-          y: 0,
-          w: 1.5,
-          h: 2.6,
-          bars: 2,
-          rails: 4,
-          door: true,
-          hood: true,
-        })),
+        ...[6.02, 3.35].flatMap((y, k) =>
+          row(11, 1.99, { y, w: 0.76, h: 0.76, bars: 2 }).map((o, i) => ({
+            ...o,
+            x: o.x + 0.45,
+            shut: k ? i !== 9 : [0, 6, 8, 9, 10].includes(i),
+          })),
+        ),
+        ...[-9.05, 9.9].map((x) => ({ x, y: 0.8, w: 1.25, h: 0.76, bars: 2 })),
+        { x: 0.4, y: 0.02, w: 4.75, h: 1.35, bars: 6, door: true },
       ],
     },
     e: { piers: 2 },
@@ -347,17 +379,56 @@ function books() {
     w: {},
     e: {},
     s: {
-      holes: [-6, -2.35, 0, 2.35, 6].map((x) => ({
-        x,
-        y: 0,
-        w: x % 6 ? 2.1 : x ? 2 : 2.1,
-        h: 5.6,
-        bars: 3,
-        rails: 7,
-        door: true,
-      })),
+      // One great window in six lights with its upper corners cut off, a frieze
+      // of points across it, and an arched window on each side.
+      holes: [
+        ...both.flatMap((s): Hole[] => [
+          { x: s * 5.92 - 0.35, y: 0.9, w: 1.86, h: 2.6, bars: 4, rails: 5, white: true, arch: true },
+          { x: s * 2.33 - 0.35, y: 1.9, w: 1.62, h: 2.62, bars: 4, rails: 6, white: true },
+          {
+            x: s * 2.33 - 0.35,
+            y: 5.3,
+            w: 1.62,
+            h: 1.7,
+            bars: 4,
+            rails: 4,
+            white: true,
+            cut: s as -1 | 1,
+          },
+        ]),
+        { x: -0.35, y: 0.78, w: 2.6, h: 3.74, bars: 6, rails: 8, white: true },
+        { x: -0.35, y: 5.3, w: 2.6, h: 1.7, bars: 6, rails: 4, white: true },
+      ],
     },
   })
+  relief(
+    'side-points',
+    () => {
+      const points = Array.from({ length: 16 }, (_, i) => {
+        const x = (i / 16 - 0.5) * 6.2
+        return new T.Shape([
+          new T.Vector2(x + 0.03, 0),
+          new T.Vector2(x + 0.36, 0),
+          new T.Vector2(x + 0.195, 0.34),
+        ])
+      })
+      return fuse(
+        painted(
+          new T.ExtrudeGeometry(points, { depth: 0.05, bevelEnabled: false }).translate(0, 0.12, 0),
+          brown,
+        ),
+        slab(0, 0, 0.03, 6.4, 0.07, 0.08, cream),
+        slab(0, 0.52, 0.03, 6.4, 0.07, 0.08, cream),
+      )
+    },
+    (end.x0 + end.x1) / 2 - 0.35,
+    4.6,
+    end.z1,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
   group(end.x0, 4.9, 570.2, 90, () => relief('side-rose', rose, 0, 0, 0, 1, 1, 1, 0xffffff))
   // The end block has a low hipped roof that takes up the height of the nave.
   relief(
@@ -365,13 +436,7 @@ function books() {
     () => {
       const [x0, x1, z0, z1] = [end.x0 + 0.5, end.x1 - 0.5, end.z0, end.z1 - 0.5],
         at = (a: number[], b: number[], c: number[], d: number[]) =>
-          sheet(
-            1,
-            1,
-            (u, v) => (v ? (u ? c : d) : u ? b : a) as [number, number, number],
-            0xc9c0b0,
-            true,
-          )
+          sheet(1, 1, (u, v) => (v ? (u ? c : d) : u ? b : a) as [number, number, number], 0xc9c0b0)
       const y = end.top - 0.05,
         t = nave.top + 0.1,
         [l, r, s] = [nave.x0 + 3, nave.x1 - 3, z1 - 6]
@@ -421,39 +486,125 @@ function books() {
 }
 
 // The long side galleries, their glazed roofs, and the range along the street.
-// Plan II has three doorways on the axis, and A-144_0047 shows them dark and tall.
+// The postcard shows their roofs rising toward the court, and a plain cement
+// wall to the street, lower than the houses at its ends, with three windows.
 function ranges() {
-  const { inner, outer, from, south, top } = range,
+  const { inner, outer, from, south, top, eave, court } = range,
     w = outer - inner,
-    z = (from + south) / 2,
     d = south - from
-  for (const s of both) {
-    const x = (s * (inner + outer)) / 2
-    box(x, 0, z - 0.2, w - 0.02, top - 0.1, d - 0.4, plaster)
-    box(x, top - 0.14, z, w - 1, 0.1, d - 0.6, gravel)
-    for (const i of both) box(x + i * (w / 2 - 0.2), top - 0.2, z - 0.1, 0.5, 0.42, d - 0.2, pale)
-    for (let k = 0; k < 6; k++) skylight(x, top - 0.1, 517 + k * 9.6, 5.6, 5.4)
+  for (const s of both)
+    box((s * (inner + outer)) / 2, 0, from + d / 2 - 0.2, w - 0.02, eave - 0.1, d - 0.4, plaster)
+  box(0, 0, (court + south - 0.4) / 2, 2 * inner + 0.1, eave - 0.1, south - 0.4 - court, plaster)
+  // One roof on three sides, hipped at the street corners. Side 1 is the south.
+  type Spot = [number, number, number]
+  const over = (side: -1 | 0 | 1, along: number, up: number, lift = 0): Spot => {
+    const y = eave - 0.12 + (top - eave) * up + lift
+    if (side) {
+      const x = outer - 0.1 + (inner - outer + 0.1) * up
+      return [side * x, y, along]
+    }
+    return [along, y, south - 0.1 + (court - south + 0.1) * up]
   }
-  const back = 561.1
-  box(0, 0, (back + south - 0.4) / 2, 2 * inner + 0.1, top - 0.1, south - 0.4 - back, plaster)
-  box(0, top - 0.14, (back + south) / 2, 2 * inner, 0.1, south - back - 0.6, gravel)
-  for (const x of [-7.6, 0, 7.6]) skylight(x, top - 0.1, 566.5, 6.4, 5.6)
+  relief(
+    'side-ranges',
+    () => {
+      const face = (a: Spot, b: Spot, c: Spot, e: Spot, tone: number) =>
+        sheet(1, 1, (u, v) => (v ? (u ? c : e) : u ? b : a), tone)
+      const parts = [
+        face(
+          over(0, -outer + 0.1, 0),
+          over(0, outer - 0.1, 0),
+          over(0, inner, 1),
+          over(0, -inner, 1),
+          gravel,
+        ),
+      ]
+      for (const s of both as (-1 | 1)[]) {
+        const [a, b, c, e] = [
+          over(s, from, 0),
+          over(s, south - 0.1, 0),
+          over(s, court, 1),
+          over(s, from, 1),
+        ]
+        parts.push(s > 0 ? face(b, a, e, c, gravel) : face(a, b, c, e, gravel))
+        // The gable behind the turrets.
+        const foot: Spot = [s * inner, eave - 0.2, from]
+        parts.push(s > 0 ? face(foot, foot, e, a, plaster) : face(a, e, foot, foot, plaster))
+      }
+      return fuse(...parts)
+    },
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
+  // Glazed panels lie on the slope in raised frames.
+  const light = (side: -1 | 0 | 1, mid: number, half: number) => {
+    const rib = (a: Spot, b: Spot, w: number, h: number, tone: number) =>
+      beam(a[0], a[1], a[2], b[0], b[1], b[2], w, h, tone)
+    const n = Math.round(half / 0.8)
+    relief(
+      `side-light${side}${mid.toFixed(1)}`,
+      () => {
+        const [a, b, c, e] = [
+          over(side, mid - half, 0.16, 0.17),
+          over(side, mid + half, 0.16, 0.17),
+          over(side, mid + half, 0.86, 0.17),
+          over(side, mid - half, 0.86, 0.17),
+        ]
+        return sheet(
+          1,
+          1,
+          (u, v) => (side > 0 ? (v ? (u ? e : c) : u ? a : b) : v ? (u ? c : e) : u ? b : a),
+          0x8b9594,
+        )
+      },
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0xffffff,
+    )
+    for (const k of [0.16, 0.86])
+      rib(over(side, mid - half, k, 0.1), over(side, mid + half, k, 0.1), 0.16, 0.26, cream)
+    for (let i = 0; i <= n; i++) {
+      const at = mid + (i / n - 0.5) * 2 * half,
+        edge = i === 0 || i === n
+      rib(
+        over(side, at, 0.16, edge ? 0.1 : 0.19),
+        over(side, at, 0.86, edge ? 0.1 : 0.19),
+        edge ? 0.16 : 0.05,
+        edge ? 0.26 : 0.06,
+        edge ? cream : 0xa9a79d,
+      )
+    }
+  }
+  for (const s of both as (-1 | 1)[]) for (let k = 0; k < 5; k++) light(s, 516 + k * 10, 3.4)
+  for (const x of [-10.2, 0, 10.2]) light(0, x, 4.2)
+  // Copings: on the walls outside, and along the court.
+  for (const s of both) {
+    box(s * (outer - 0.2), eave - 0.1, from + d / 2 - 0.1, 0.5, 0.3, d - 0.2, pale)
+    box(s * inner, top - 0.12, (from + court) / 2, 0.4, 0.3, court - from, pale)
+  }
+  box(0, top - 0.12, court, 2 * inner + 0.4, 0.3, 0.4, pale)
   group(0, 0, south, 0, () => {
     const run = 2 * outer
     wall(
       'back',
       run,
       0,
-      top - 0.1,
-      row(3, 3.8, { y: 0, w: 2.4, h: 4.7, bars: 4, rails: 5, door: true }),
-      11,
+      eave - 0.1,
+      row(3, 3.94, { y: 1.3, w: 2.08, h: 2.08, bars: 4, rails: 4 }),
+      0,
+      cement,
     )
-    box(0, 5.1, 0.55, 13, 0.2, 1.3, pale)
-    box(0, 4.97, 0.4, 12.6, 0.13, 0.9, cream)
-    for (const x of [-5.7, -1.9, 1.9, 5.7]) box(x, 0, 0.18, 0.9, 4.97, 0.4, plaster)
-    for (const i of both) box(i * (run / 4 + 3.1), 0, 0.1, run / 2 - 6.2, 0.42, 0.2, plinth)
-    box(0, top - 0.62, 0.02, run, 0.1, 0.3, cream)
-    box(0, top - 0.1, -0.05, run, 0.2, 0.62, pale)
+    for (const x of [-3.94, 0, 3.94]) box(x, 1.14, 0.08, 2.5, 0.14, 0.3, cream)
+    box(0, eave - 0.1, -0.05, run, 0.3, 0.62, pale)
   })
 }
 
@@ -515,8 +666,8 @@ function douceFrance() {
 
 // The gallery's own eave, bent round the corner. The inner run looks toward
 // the middle of the curve and the outer one away from it.
-function bent(r: number, way: 1 | -1, stretch: number) {
-  const g = awning().clone(),
+function bent(r: number, way: 1 | -1, stretch: number, brown: boolean) {
+  const g = awning(1, brown).clone(),
     p = g.attributes.position,
     q = g.attributes.normal,
     v = new T.Vector3()
@@ -534,6 +685,15 @@ function bent(r: number, way: 1 | -1, stretch: number) {
   g.computeBoundingSphere()
   return g
 }
+// Along the galleries the posts stand on paving. Here they come down in gravel
+// beside the road, so each has a low stone under it. No photograph shows one.
+const footing = () =>
+  fuse(
+    slab(0, -0.05, 0, 0.72, 0.13, 0.72, (x, _y, z) =>
+      Math.max(Math.abs(x), Math.abs(z)) > 0.35 ? 0xa89f8f : plinth,
+    ),
+    slab(0, 0.08, 0, 0.64, 0.035, 0.64, 0xcfc7b8),
+  )
 function walk(side: number) {
   const { x, z, inner, outer, sweep, spans } = curve,
     kind = side > 0 ? 'east' : 'west'
@@ -545,13 +705,16 @@ function walk(side: number) {
     const stretch = (r * step * Math.PI) / 180 / pitch
     for (let i = 0; i <= spans; i++)
       group(side * x, 0, z, -side * (90 - i * step), () => {
-        group(0, 0, r, way > 0 ? 0 : 180, () => post(kind, 0, i))
+        group(0, 0, r, way > 0 ? 0 : 180, () => {
+          post(kind, 0, i)
+          relief('side-footing', footing, 0, 0, 0, 1, 1, 1, 0xffffff)
+        })
       })
     for (let i = 0; i < spans; i++)
       group(side * x, 0, z, -side * (90 - (i + 0.5) * step), () =>
         relief(
-          'side-eave' + way,
-          () => bent(r, way, stretch),
+          'side-eave' + way + kind,
+          () => bent(r, way, stretch, side > 0),
           0,
           0,
           0,
@@ -564,7 +727,7 @@ function walk(side: number) {
       )
     // A short straight length joins the canopy of the wine tower.
     group(side * (x + r), 0, z - 1.7, -side * 90 * way, () =>
-      relief('gallery-awning', awning, 0, 0, 0, 3.4 / pitch, 1, 1, 0xffffff),
+      relief('gallery-awning-' + kind, () => awning(1, side > 0), 0, 0, 0, 3.4 / pitch, 1, 1, 0xffffff),
     )
   }
   for (const [y, tone] of [

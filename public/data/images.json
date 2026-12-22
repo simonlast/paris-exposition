@@ -505,6 +505,30 @@
   ]
  },
  {
+  "id": "A47983",
+  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Entrée de la classe 7 de la galerie de la section française - A47983.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Entr%C3%A9e_de_la_classe_7_de_la_galerie_de_la_section_fran%C3%A7aise_-_A47983.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-patio-de-la-federation-des-artistes-decorateurs-entree-de-la-classe-7-de-la-galerie-de-la-section-francaise/617a7a42cf8b8968b337adac",
+  "scan": [
+   2000,
+   1484
+  ]
+ },
+ {
+  "id": "A47965S",
+  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section françaises par Charles Siclis - A47965S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aises_par_Charles_Siclis_-_A47965S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "30 November 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-patio-de-la-federation-des-artistes-decorateurs-porte-d-or-de-la-galerie-de-la-section-francaises-par-charles-siclis/617a7a42cf8b8968b337ad9a"
+ },
+ {
   "id": "A47154",
   "title": "L'Exposition des arts décoratifs, Rue des Boutiques sur le pont Alexandre III, Lina Mouton, couture, spécialité robes de jeunes filles - A47154.jpg",
   "collection": "Albert-Kahn",
@@ -1182,7 +1206,10 @@
   "id": "A45629",
   "title": "L'Exposition des arts décoratifs, Berry Nivernais, une métairie moderne - A45629.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Berry_Nivernais%2C_une_m%C3%A9tairie_moderne_-_A45629.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Berry_Nivernais%2C_une_m%C3%A9tairie_moderne_-_A45629.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A47062S",
@@ -2076,12 +2103,17 @@
  },
  {
   "id": "A45501S",
+  "scan": [
+   2000,
+   1484
+  ],
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas sur l'esplanade devant le Pavillon de Sèvres - A45501S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as_sur_l%27esplanade_devant_le_Pavillon_de_S%C3%A8vres_-_A45501S.jpg",
   "license": "CC BY-SA 4.0",
   "author": "Roger Dumas",
-  "date": "18 June 1925"
+  "date": "18 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-sur-l-esplanade-devant-le-pavillon-de-sevres/617a7a42cf8b8968b337ae4d"
  },
  {
   "id": "A45502S",
@@ -2097,12 +2129,17 @@
  },
  {
   "id": "A45520S",
+  "scan": [
+   2000,
+   1484
+  ],
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas sur l'esplanade devant le Pavillon de Sèvres - A45520S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as_sur_l%27esplanade_devant_le_Pavillon_de_S%C3%A8vres_-_A45520S.jpg",
   "license": "CC BY-SA 4.0",
   "author": "Roger Dumas",
-  "date": "18 June 1925"
+  "date": "18 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-sur-l-esplanade-devant-le-pavillon-de-sevres/617a7a42cf8b8968b3379ef0"
  },
  {
   "id": "A47981S",
@@ -2130,12 +2167,17 @@
  },
  {
   "id": "A45583S",
+  "scan": [
+   2000,
+   1484
+  ],
   "title": "L'Exposition des arts décoratifs, Jardin des Nymphéas, Fontaine sur l'esplanade des Invalides devant le Pavillon de Sèvres - A45583S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Nymph%C3%A9as%2C_Fontaine_sur_l%27esplanade_des_Invalides_devant_le_Pavillon_de_S%C3%A8vres_-_A45583S.jpg",
   "license": "CC BY-SA 4.0",
   "author": "Roger Dumas",
-  "date": "22 June 1925"
+  "date": "22 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-fontaine-sur-l-esplanade-des-invalides-devant-le-pavillon-de-sevres/617a7a42cf8b8968b337a3b2"
  },
  {
   "id": "A45584S",
@@ -2639,7 +2681,14 @@
   "id": "A47240S",
   "title": "L'Exposition des arts décoratifs, La Pêche, de Jacques Gruber, pour la salle à manger d'une ambassade française, galerie de la cour des métiers - A47240S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_P%C3%AAche%2C_de_Jacques_Gruber%2C_pour_la_salle_%C3%A0_manger_d%27une_ambassade_fran%C3%A7aise%2C_galerie_de_la_cour_des_m%C3%A9tiers_-_A47240S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_P%C3%AAche%2C_de_Jacques_Gruber%2C_pour_la_salle_%C3%A0_manger_d%27une_ambassade_fran%C3%A7aise%2C_galerie_de_la_cour_des_m%C3%A9tiers_-_A47240S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "16 October 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47241S",
@@ -3377,22 +3426,10 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Oratoire_alsacien%2C_devant_l%27avenue_Victor_Emmanuel_III%2C_actuelle_avenue_Franklin_D._Roosevelt_-_A47139.jpg"
  },
  {
-  "id": "A47983",
-  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Entrée de la classe 7 de la galerie de la section française - A47983.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Entr%C3%A9e_de_la_classe_7_de_la_galerie_de_la_section_fran%C3%A7aise_-_A47983.jpg"
- },
- {
   "id": "A47966S",
   "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section française par Charles Siclis - A47966S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aise_par_Charles_Siclis_-_A47966S.jpg"
- },
- {
-  "id": "A47965S",
-  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section françaises par Charles Siclis - A47965S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aises_par_Charles_Siclis_-_A47965S.jpg"
  },
  {
   "id": "A45673S",
@@ -3432,7 +3469,10 @@
   "id": "A45542S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l' Espagne - A45542S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27_Espagne_-_A45542S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27_Espagne_-_A45542S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "18 June 1925"
  },
  {
   "id": "A45543S",
@@ -3542,7 +3582,10 @@
   "id": "A45634S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Espagne - A45634S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45634S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45634S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A45635S",
@@ -3572,7 +3615,10 @@
   "id": "A45645S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Espagne - A45645S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45645S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45645S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A46206S",
@@ -3837,7 +3883,10 @@
   "id": "A45540S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'URSS - A45540S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27URSS_-_A45540S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27URSS_-_A45540S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "18 June 1925"
  },
  {
   "id": "A45541S",
@@ -3973,19 +4022,28 @@
   "id": "A45414S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, façade postérieure - A45414S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_fa%C3%A7ade_post%C3%A9rieure_-_A45414S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_fa%C3%A7ade_post%C3%A9rieure_-_A45414S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "6 June 1925"
  },
  {
   "id": "A45545",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45545.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45545.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45545.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 June 1925"
  },
  {
   "id": "A45546",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45546.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45546.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45546.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 June 1925"
  },
  {
   "id": "A45630S",
@@ -3997,7 +4055,11 @@
   "id": "A45631S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45631S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45631S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45631S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-hollande-l-entree/617a7a42cf8b8968b337a3d9"
  },
  {
   "id": "A45710S",
@@ -4206,7 +4268,10 @@
   "id": "A46149",
   "title": "L'Exposition des arts décoratifs, Pavillon de Monaco, sur le Cours-la-Reine - A46149.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Monaco%2C_sur_le_Cours-la-Reine_-_A46149.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Monaco%2C_sur_le_Cours-la-Reine_-_A46149.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "28 August 1925"
  },
  {
   "id": "A45575S",
@@ -4562,7 +4627,14 @@
   "id": "A47239S",
   "title": "L'Exposition des arts décoratifs, Pavillon du Vitrail, L'Assomption, Jacques Gruber - A47239S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Vitrail%2C_L%27Assomption%2C_Jacques_Gruber_-_A47239S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Vitrail%2C_L%27Assomption%2C_Jacques_Gruber_-_A47239S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "16 October 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47178",
@@ -4616,7 +4688,14 @@
   "id": "A47229S",
   "title": "L'Exposition des arts décoratifs, Pavillon du Vitrail, La Mer, Léon-Paul Fargue et G. Bastard collaborateur - A47229S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Vitrail%2C_La_Mer%2C_L%C3%A9on-Paul_Fargue_et_G._Bastard_collaborateur_-_A47229S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Vitrail%2C_La_Mer%2C_L%C3%A9on-Paul_Fargue_et_G._Bastard_collaborateur_-_A47229S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "15 October 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47180",
@@ -4652,7 +4731,14 @@
   "id": "A47232S",
   "title": "L'Exposition des arts décoratifs, Pavillon du Vitrail, Titania, les frères Tournel - A47232S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Vitrail%2C_Titania%2C_les_fr%C3%A8res_Tournel_-_A47232S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_Vitrail%2C_Titania%2C_les_fr%C3%A8res_Tournel_-_A47232S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "15 October 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47233S",
@@ -6017,6 +6103,15 @@
   "author": "Agence Rol"
  },
  {
+  "id": "pc-esplanade-gate",
+  "title": "Porte d’honneur and the avenue to the esplanade",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_principale%29_-_btv1b531491023.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
   "id": "pc-gate-above",
   "title": "The Porte d’honneur and the esplanade from above",
   "collection": "Agence Rol",
@@ -6024,6 +6119,15 @@
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"
+ },
+ {
+  "id": "pc-christofle",
+  "title": "Pavillon de Christofle et Baccarat, G. Chevalier architecte-décorateur, E. Chassaing sculpteur",
+  "collection": "National Gallery of Victoria",
+  "url": "https://www.ngv.vic.gov.au/explore/collection/work/80193",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "A.N., Paris"
  },
  {
   "id": "GARVEST-1925",

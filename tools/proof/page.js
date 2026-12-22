@@ -1,0 +1,211 @@
+// Runs beside one version of the scene. Knows nothing of how it draws: a version
+// has to offer world(canvas, , , opening) from src/world.ts, which returns
+// draw(view, milliseconds). WebGL and WebGPU both work.
+import * as T from 'three'
+import { world } from '/src/world.ts'
+import { finerScene } from './detail.js'
+import { lightness, patches } from './measure.js'
+
+const canvas = document.querySelector('#view')
+const query = new URLSearchParams(location.search)
+const gl = () => canvas.getContext('webgl2')
+const next = () => new Promise((done) => setTimeout(done))
+
+// Returns once the card has finished. A page may use several cards' queues.
+async function finished() {
+  const context = window.proofDevices.length ? null : gl()
+  if (context) context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, new Uint8Array(4))
+  else await Promise.all(window.proofDevices.map((d) => d.queue.onSubmittedWorkDone()))
+}
+
+// The picture as shown. Has to be called in the same task as draw().
+const flat = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+function pixels() {
+  const { width, height } = canvas
+  if (flat.canvas.width !== width || flat.canvas.height !== height)
+    Object.assign(flat.canvas, { width, height })
+  flat.globalCompositeOperation = 'copy'
+  flat.drawImage(canvas, 0, 0)
+  return flat.getImageData(0, 0, width, height)
+}
+async function png(image) {
+  flat.putImageData(image, 0, 0)
+  const blob = await new Promise((done) => flat.canvas.toBlob(done, 'image/png'))
+  const url = await new Promise((done) => {
+    const reader = new FileReader()
+    reader.onload = () => done(reader.result)
+    reader.readAsDataURL(blob)
+  })
+  return url.split(',')[1]
+}
+
+// ---- The slow reference ----
+// Many pictures of the same view, each moved by a part of a pixel, and their mean.
+const shift = [0, 0]
+const project = T.PerspectiveCamera.prototype.updateProjectionMatrix
+T.PerspectiveCamera.prototype.updateProjectionMatrix = function () {
+  project.call(this)
+  this.projectionMatrix.elements[8] += (2 * shift[0]) / canvas.width
+  this.projectionMatrix.elements[9] += (2 * shift[1]) / canvas.height
+}
+if (window.proofFiner > 1) {
+  // Shapes that swap with distance do so as if the eye were nearer.
+  const update = T.LOD.prototype.update
+  T.LOD.prototype.update = function (camera) {
+    const { zoom } = camera
+    camera.zoom = zoom * window.proofFiner
+    try {
+      update.call(this, camera)
+    } finally {
+      camera.zoom = zoom
+    }
+  }
+}
+// Evenly spread over the pixel, in the same order every time.
+const spread = (i, base) => {
+  let f = 1,
+    r = 0
+  for (; i; i = Math.floor(i / base)) r += (f /= base) * (i % base)
+  return r
+}
+let draw
+// A version that brings shapes in piece by piece does so while it draws. Wait until
+// thirty frames in a row hold the same number of triangles.
+async function rest(view, time) {
+  if (!draw.settled) return 0
+  let same = 0,
+    before,
+    frames = 0
+  // A card draws thirty frames in a second or two, a processor in minutes.
+  for (; same < (window.proofQuiet ?? 30) && frames < 900; frames++) {
+    draw(view, time)
+    await finished()
+    same = window.meter.triangles === before ? same + 1 : 0
+    before = window.meter.triangles
+    await next()
+  }
+  return frames
+}
+
+window.proof = {
+  async open(opening) {
+    const began = performance.now()
+    draw = await world(canvas, undefined, undefined, opening)
+    const load = performance.now() - began
+    draw(opening, 0)
+    await finished()
+    const first = performance.now() - began
+    // A version may go on improving the picture after it opens. It says when it is done.
+    await draw.settled?.()
+    const settled = performance.now() - began
+    const info = gl()?.getExtension('WEBGL_debug_renderer_info')
+    return {
+      load,
+      first,
+      settled,
+      stages: window.proofStages,
+      card: info ? gl().getParameter(info.UNMASKED_RENDERER_WEBGL) : 'WebGPU',
+      size: [canvas.width, canvas.height],
+      detail: window.proofDetailMade,
+    }
+  },
+  // One time for each frame: until our own code is done, and until the card is.
+  async time({ frames, lead }) {
+    const own = [],
+      all = []
+    await rest(frames[0], window.proofClock)
+    for (const [i, view] of [...Array(lead).fill(frames[0]), ...frames].entries()) {
+      const began = performance.now()
+      draw(view, (window.proofClock += 33))
+      const sent = performance.now()
+      await finished()
+      const done = performance.now()
+      if (i < lead) continue
+      own.push(sent - began)
+      all.push(done - began)
+    }
+    return { own, all, calls: window.meter.calls, triangles: window.meter.triangles }
+  },
+  // The pictures of a movement. The first `lead` frames only settle.
+  async film({ frames, lead }) {
+    const list = []
+    await rest(frames.at(-1), 0)
+    await rest(frames[0], 0)
+    for (const [i, view] of frames.entries()) {
+      draw(view, i * 33)
+      if (i >= lead) list.push(await png(pixels()))
+      else await finished()
+      await next()
+    }
+    return list
+  },
+  // Stand still from the moment the finer shapes may come in, and look for the
+  // largest change from one frame to the next in any patch of 32 pixels.
+  async arrival({ view }) {
+    let before,
+      quiet = 0,
+      triangles
+    const jumps = []
+    for (let i = 0; quiet < (window.proofQuiet ?? 30) && i < 600; i++) {
+      draw(view, 0)
+      const now = pixels()
+      const light = lightness(now.data, now.width, now.height)
+      if (before) {
+        const map = light.map((v, k) => Math.abs(v - before[k]))
+        jumps.push(patches(map, now.width, now.height)[0].value)
+      }
+      before = light
+      quiet = window.meter.triangles === triangles ? quiet + 1 : 0
+      triangles = window.meter.triangles
+      await next()
+    }
+    // The first frames after a cut settle by themselves in every version.
+    return {
+      frames: jumps.length,
+      first: Math.max(...jumps.slice(0, 5)),
+      worst: Math.max(0, ...jumps.slice(5)),
+    }
+  },
+  // The picture a visitor standing still ends up with: wait until it stops changing,
+  // but for the last bits of a blend that goes on.
+  async stand({ view, frames }) {
+    let last,
+      still = 0
+    await rest(view, 0)
+    for (let i = 0; i < frames || (still < 2 && i < frames + 40); i++) {
+      draw(view, 0)
+      const now = pixels()
+      if (i >= frames - 1) {
+        const same = last && now.data.every((v, k) => Math.abs(v - last.data[k]) <= 2)
+        still = same ? still + 1 : 0
+        last = now
+        await new Promise((done) => setTimeout(done, 100))
+      } else await finished()
+    }
+    return { picture: await png(last), settled: still >= 2 }
+  },
+  async slowly({ view, time, samples }) {
+    let sum, last
+    for (let i = 0; i < samples; i++) {
+      shift[0] = spread(i + 1, 2) - 0.5
+      shift[1] = spread(i + 1, 3) - 0.5
+      // Twice at first: the sun's shadow and the trees settle.
+      if (!i) for (let k = 0; k < 3; k++) draw(view, time)
+      draw(view, time)
+      last = pixels()
+      sum ??= new Float32Array(last.data.length)
+      for (let k = 0; k < sum.length; k++) sum[k] += last.data[k]
+      await next()
+    }
+    shift[0] = shift[1] = 0
+    for (let k = 0; k < sum.length; k++) last.data[k] = Math.round(sum[k] / samples)
+    return png(last)
+  },
+  memory: () => window.meter.memory(),
+}
+window.proofClock = 0
+window.proofDetail = (scene) => {
+  const n = Number(query.get('proofDetail') ?? 1)
+  const [x, z, reach] = (query.get('proofNear') ?? '').split(',').map(Number)
+  if (n > 1) window.proofDetailMade = finerScene(scene, n, reach ? { x, z, reach } : undefined)
+}

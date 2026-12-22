@@ -11,8 +11,10 @@ export const canopy: { at: number; runs: [number, number][]; low?: boolean }[] =
   // house stands some 10 m from its place there, so in A46150S the first
   // trees would show on the wrong side of it.
   { at: -115, runs: [[56, 99]] },
-  { at: -122.5, runs: [[60, 232]] },
-  { at: -130, runs: [[65, 232]] },
+  // A gap where the cameras of A45629 and plate II-55 stood. Before the farm of Berry the
+  // row at -130 has young trees in guards instead, see src/outer/plan.ts.
+  { at: -122.5, runs: [[60, 196], [215, 232]] },
+  { at: -130, runs: [[65, 184], [219, 232]] },
   // Between the pavilions and the quay road.
   { at: -97, runs: [[61, 77]] },
   // Our pavilions stand up to 3 m nearer the river than on the photograph, and
@@ -108,6 +110,11 @@ const open = (x: number, z: number) =>
     clearGround(x + 1.2 * Math.cos(k * 1.0472), z + 1.2 * Math.sin(k * 1.0472)),
   )
 
+// Crowns that the photographs show slimmer: those beside Italy, and the rows
+// along the tramway at the Porte d'Orsay, which leave its canvas free (A45693S).
+const narrow = (x: number, z: number) =>
+  (x > -50 && x < -26 && z > -120 && z < -108) || (x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 12.5)
+
 export function canopyTrees(): Planting[] {
   const trees: Planting[] = []
   for (const { at, runs, low } of canopy)
@@ -123,7 +130,7 @@ export function canopyTrees(): Planting[] {
           z,
           height: 16.2 + 3 * wave(k + 9),
           // Boughs beside the Italian hall were kept off its walls.
-          width: (0.92 + 0.14 * wave(k + 3)) * (x > -50 && x < -26 && z > -120 && z < -108 ? 0.56 : 1),
+          width: (0.92 + 0.14 * wave(k + 3)) * (narrow(x, z) ? 0.56 : 1),
           angle: 6.283 * wave(k + 7),
           within: true,
           lift: low ? -5.98 : 0,

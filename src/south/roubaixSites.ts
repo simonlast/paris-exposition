@@ -16,3 +16,11 @@ export const roubaix = {
   door: 1.55,
   sign: [2.06, 3.225, 4.4],
 } as const
+
+// The Martel brothers' concrete trees, on the lawns to the north.
+export const trees: [number, number][] = [
+  [30.4, 330.2],
+  [30.4, 338.6],
+  [17.2, 330.2],
+  [17.1, 338.6],
+]

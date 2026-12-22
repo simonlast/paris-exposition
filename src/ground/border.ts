@@ -3,15 +3,16 @@ import kerbs from './kerbs.json' with { type: 'json' }
 import concorde from './concordeKerbs.json' with { type: 'json' }
 import { albertKerbs } from '../albert/kerbs.ts'
 import { kerbWidth, roadway, verge, vergeHeight } from './layout.ts'
+import { settle } from '../renderer/settle.ts'
 
 // Kerb and verge in one section, metres out from the road edge. The road runs
 // up to the stone, as in A46138S, A47096S and A47967S.
-// The nose is worn round. A pair of points at a hard edge splits its normal.
+// The stone is square, its edge rubbed to about a centimetre (A45551). A pair of points at a hard edge splits its normal.
 const section: [out: number, y: number, tilt: number][] = [
   [0.004, 0.005, -1.4],
-  [0.012, 0.092, -1.35],
-  [0.019, 0.107, -0.8],
-  [0.034, 0.114, -0.12],
+  [0.008, 0.1, -1.4],
+  [0.013, 0.11, -0.8],
+  [0.024, 0.115, -0.1],
   [kerbWidth, 0.116, 0],
   ...[0.31, 0.6, 0.9, 1.25, verge].map((d): [number, number, number] => {
     const rise = (vergeHeight(d + 0.01) - vergeHeight(d - 0.01)) / 0.02
@@ -91,9 +92,7 @@ function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number }[]) 
 
 export function border(scene: T.Scene, material: T.MeshStandardMaterial) {
   // The feather edges lie almost on the bank. Settle them in depth.
-  material.polygonOffset = true
-  material.polygonOffsetFactor = -1
-  material.polygonOffsetUnits = -6
+  settle(material, 0.001)
   const mesh = new T.Mesh(borderGeometry(), material)
   mesh.name = 'Road borders'
   mesh.receiveShadow = true

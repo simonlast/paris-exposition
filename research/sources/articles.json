@@ -90,9 +90,39 @@
    "75"
   ],
   "files": [
-   "sculpture/braecke-front-normal.webp",
-   "sculpture/braecke-front-shade.webp",
-   "sculpture/braecke-front.bin"
+   "sculpture/belgian-craftsman-normal.webp",
+   "sculpture/belgian-craftsman-shade.webp",
+   "sculpture/belgian-craftsman.bin",
+   "sculpture/belgian-greeting-normal.webp",
+   "sculpture/belgian-greeting-shade.webp",
+   "sculpture/belgian-greeting.bin",
+   "sculpture/belgian-hooded-normal.webp",
+   "sculpture/belgian-hooded-shade.webp",
+   "sculpture/belgian-hooded.bin",
+   "sculpture/belgian-labourer-normal.webp",
+   "sculpture/belgian-labourer-shade.webp",
+   "sculpture/belgian-labourer.bin",
+   "sculpture/belgian-leaning-normal.webp",
+   "sculpture/belgian-leaning-shade.webp",
+   "sculpture/belgian-leaning.bin",
+   "sculpture/belgian-mantle-normal.webp",
+   "sculpture/belgian-mantle-shade.webp",
+   "sculpture/belgian-mantle.bin",
+   "sculpture/belgian-mother-normal.webp",
+   "sculpture/belgian-mother-shade.webp",
+   "sculpture/belgian-mother.bin",
+   "sculpture/belgian-old-woman-normal.webp",
+   "sculpture/belgian-old-woman-shade.webp",
+   "sculpture/belgian-old-woman.bin",
+   "sculpture/belgian-rock-normal.webp",
+   "sculpture/belgian-rock-shade.webp",
+   "sculpture/belgian-rock.bin",
+   "sculpture/belgian-seated-normal.webp",
+   "sculpture/belgian-seated-shade.webp",
+   "sculpture/belgian-seated.bin",
+   "sculpture/belgian-walkers-normal.webp",
+   "sculpture/belgian-walkers-shade.webp",
+   "sculpture/belgian-walkers.bin"
   ]
  },
  "cm-club": {
@@ -219,6 +249,19 @@
   ],
   "licence": "Link only"
  },
+ "knob-staal-1925": {
+  "type": "article",
+  "title": "Amsterdamse School in Parijs. Het Nederlands paviljoen",
+  "maker": "Marie-Thérèse van Thoor",
+  "date": "1997",
+  "archive": "Bulletin KNOB 1997-6, pp. 204–217",
+  "link": "https://bulletin.knob.nl/index.php/knob/article/download/vanThoor204/435/481",
+  "licence": "Link only",
+  "shows": "Staal’s plan and elevations, both ends of the hall, and who made the glass, tapestry, floor, arms and figures.",
+  "supports": [
+   "67"
+  ]
+ },
  "levard-grenelle": {
   "type": "drawing",
   "title": "Porte de Grenelle",
@@ -230,6 +273,32 @@
   "shows": "The architect’s drawing: stepped pedestals with tall figures, panelled piers and iron gates. The only view of the gates found.",
   "supports": [
    "gate-grenelle"
+  ]
+ },
+ "Marcilhac-Lepage": {
+  "type": "photograph",
+  "title": "Femme de Marrakech, by Céline Lepage",
+  "maker": "Unknown",
+  "supports": [
+   "pavilion-goldscheider"
+  ],
+  "licence": "Link only",
+  "date": "about 1925",
+  "archive": "Galerie Marcilhac, Paris",
+  "link": "https://marcilhacgalerie.com/artists/105-celine-lepage/works/108-celine-lepage-femme-de-marrakech-c.-1925/",
+  "shows": "A bronze cast, 78 cm high, stamped La Stèle, from the front and from one side. The gallery records that the model of 1921 was published by Goldscheider and shown at the fair."
+ },
+ "martel-trees-maquette-met": {
+  "type": "article",
+  "title": "Maquette for the concrete trees",
+  "maker": "Jan and Joël Martel",
+  "date": "1925",
+  "archive": "The Metropolitan Museum of Art",
+  "link": "https://www.metmuseum.org/art/collection/search/486818",
+  "licence": "Link only",
+  "shows": "The brothers' painted wooden model of a cubist tree, with the size of the real ones.",
+  "supports": [
+   "18"
   ]
  },
  "noyer-set": {
@@ -258,6 +327,32 @@
    "statue-kuna"
   ],
   "licence": "Link only"
+ },
+ "pomone-hall": {
+  "type": "article",
+  "title": "Paul Follot, with a photograph of Pomone's hall",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "richardjeanjacques.com",
+  "link": "https://www.richardjeanjacques.com/2021/09/paul-follot-quand-un-architecte.html",
+  "licence": "Link only",
+  "shows": "The hall from the exit door: basin and jet, lit showcases, gallery and ropes across the rooms.",
+  "supports": [
+   "48"
+  ]
+ },
+ "Primardeco-Lepage": {
+  "type": "photograph",
+  "title": "Femme de Marrakech, by Céline Lepage",
+  "maker": "Unknown",
+  "supports": [
+   "pavilion-goldscheider"
+  ],
+  "licence": "Link only",
+  "date": "1925",
+  "archive": "Primardeco, Toulouse",
+  "link": "https://www.primardeco.com/sculptures/celine-lepage-femme-de-marrakech-1925-sculpture-en-ceramique-le-48825",
+  "shows": "The edition in white crackled faience, 73 cm high, with its mottled blue foot, from the front and the back."
  },
  "quenioux": {
   "type": "article",

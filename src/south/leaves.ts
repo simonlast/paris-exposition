@@ -3,7 +3,7 @@
 import * as T from 'three'
 import { relief } from '../kit.ts'
 import { dice, fuse, painted, type V3 } from '../southKit.ts'
-import { cottage, sage, spill, tufted } from './potted.ts'
+import { sage, tufted } from './potted.ts'
 
 type Leaf = {
   at: V3
@@ -301,13 +301,8 @@ const shapes: Record<string, () => T.BufferGeometry> = {
   potted: () => bouquet([0xe08a35, 0xd9662c, 0xe8b04a, 0xdf7a3a], 261, 0.024),
   petunia: () => bouquet([0xeee6e4, 0xb59ac4, 0xd8c6dc, 0xf2ecea, 0x9a7db2], 262, 0.036),
   // From A45514, see potted.ts.
-  spill: () => spill(263, [0xb7a4c8, 0xc6b5d2, 0xd9cde0, 0xa793bd, 0xe9e2ea], 0x4a3a5c),
-  spillWhite: () => spill(264, [0xf0ece4, 0xe8e3dc, 0xf4f1ea, 0xddd6dc], 0xb9b58c),
   tufted: () => tufted(205),
   sage: () => sage(206),
-  marigold: () => cottage(271, [0xe0892f, 0xe39b3c, 0xd9772a, 0xe8bd62], [0xb7a6c4, 0xd9a3a2, 0xe6ded8]),
-  cream: () =>
-    cottage(272, [0xecd9a2, 0xe6c98a, 0xe0a24a, 0xf0e3bd], [0xe0b9bd, 0xc9b6cf, 0xefe9e4, 0xd79a9c]),
   // Mixed bedding, 1.2 by 1.2 m, small stems and heads.
   bedding() {
     const roll = dice(251),

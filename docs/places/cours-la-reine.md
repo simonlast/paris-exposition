@@ -1,20 +1,30 @@
 # Cours-la-Reine
 
-Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
+Poland, Sweden, Monaco, the Netherlands, Japan, Czechoslovakia, Belgium and the Concorde gate. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
 
 ## Settled
 
 - Monaco, Sweden and Poland stand on their plots once the lean of the air photograph is taken out.
 - Sweden is about 19 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
+- Monaco's hall is 7.5 m deep and stands 13.8 m wide, with a flat eave 1.1 m out and a low wing 2.2 m deep behind (A46149, A45403 and the air photographs agree). `src/cours/monacoPlan.ts` holds the measures. The 12.2 m plot depth only sets where its front stands.
+- The Dutch pavilion (plot 67, J.F. Staal) stands with its rear screen wall at the Concorde end of its plot. `src/cours/netherlandsPlan.ts` holds the measures, solved from five photographs and Staal’s plan and elevations to about 10 cm. [How](../../log/2026-12-22-dutch-pavilion.md).
+- Beside the Dutch pavilion the chestnuts stand 9.7 m from its middle on both sides (A45414S, A45546), so the river row steps in there.
+- The chestnuts in front of Monaco stand where two photographs cross. They are named in `src/coursTrees.ts`, so don't scatter them again.
 - The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
-- The Belgian front frieze is cut from plate 85. See [the method](../../research/atlas/belgium.md).
+- The figures of the Belgian frieze are statues in the round, redrawn from plate 85 and set by their outlines on it. See [the method](../../research/atlas/belgium.md).
+- The eight pillars of the Polish hall are bog oak raised from the Vistula, by the section's own catalogue. They stand 3.65 m from the middle, from both photographs, within 0.16 m. The panelling under the paintings is 1.18 m high. They are straight octagons with twelve sunk pyramids up each face (A73293, A45684S, A45685S). The benches are by Karol Stryjeński, 2.4 m long, with an arch behind every post.
+- The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925.
+- The double doors to the court stand open into the hall. One leaf 90 cm wide at 97 degrees fits both photographs, so the opening was about 1.9 m wide.
+- A pale oak table stands under the March painting (A73293) and another across from it (A45684S). Only one end shows, so their length and depth are inferred.
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
 - No photograph shows a door leaf in the Belgian openings, only darkness.
 
 ## Traps
 
+- Staal’s plan shows a free-standing entrance wall with a mast west of the Dutch pools. A45411S looks across that spot and shows nothing, so it is left out. The red mast in that plate belongs to the Polish gate.
+- A46196 and A46197 show the Dutch rooms in the galleries by Wijdeveld, not this pavilion.
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
 - Each pavilion has its own frame. Changing the frame moves its photo cameras.
 - No two surfaces of the Polish lantern may share a plane: the glass lets both show and they flicker.
@@ -23,8 +33,11 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
+- Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - A second mast is missing beside the Swedish pool (A45526).
+- The Dutch hall: which of Roland Holst’s windows hung where, the tapestry, carpets and floor pattern are inferred. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
-- Belgium: the procession along the west side, and the statue that stood at the entrance.
+- Polish hall: A45684S shows a painted garland beside the doors.
+- Belgium: the statue that stood at the entrance, and the ornament of the small openings below the frieze.
 - The figures at Poland, Sweden and the gate are stand-ins.

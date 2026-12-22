@@ -19,8 +19,13 @@ west, east = -240, 200
 near, far = 40.0, 86.0
 bottom, top, bin_ = -7.0, 2.6, 0.04
 step, head, body = 0.32, 1.9, 0.25
+# How far either side of the bridge the lower floor is kept apart.
+under = 45
 # On open paving: x, bank, metres from the middle of the river, height.
 seeds = [(-60, 1, 60, -6.05), (60, 1, 60, -6.05), (-36, -1, 60, -5.95), (-150, -1, 63, -5.98), (40, -1, 60, -5.97)]
+
+# A raised deck that hides the quay below it: a visitor walks on top.
+decks = [(-148.2, 1, 67.5, -2.85)]
 
 across = round((east - west) / cell)
 deep = round((far - near) / cell)
@@ -66,7 +71,7 @@ def mark(full, t):
             full[(k[:, 0] * deep + k[:, 2]) * bins + k[:, 1]] = True
 
 
-def flood(full, starts):
+def flood(full, starts, ceiling=top, raised=()):
     tall = round(head / bin_)
     # Free headroom above a bin, skipping the thickness of the floor itself.
     skip = 3
@@ -78,7 +83,7 @@ def flood(full, starts):
     reach = round(step / bin_)
 
     def enter(i, j, k):
-        lo, hi = max(0, k - reach), min(bins, k + reach + 1)
+        lo, hi = max(0, k - reach), min(bins, k + reach + 1, round((ceiling - bottom) / bin_))
         found = np.nonzero(stand[i, j, lo:hi])[0]
         if len(found):
             height[i, j] = bottom + (lo + found[-1] + 1) * bin_
@@ -113,12 +118,91 @@ def flood(full, starts):
             if len(found):
                 height[a, b] = bottom + (lo + found[-1] + 1) * bin_
                 over.append((a, b))
+    # From a deck, down its stairs until they meet the quay.
+    for i, j, k in raised:
+        height[i, j] = bottom + (k + 1) * bin_
+    over = deque((i, j) for i, j, _ in raised)
+    while over:
+        i, j = over.popleft()
+        k = round((height[i, j] - bottom) / bin_) - 1
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            a, b = i + di, j + dj
+            if not (0 <= a < across and 0 <= b < deep):
+                continue
+            lo = max(0, k - reach)
+            found = np.nonzero(stand[a, b, lo : k + reach + 1])[0]
+            if len(found):
+                found = bottom + (lo + found[-1] + 1) * bin_
+                if not height[a, b] > found - 0.1:
+                    height[a, b] = found
+                    over.append((a, b))
     return height
+
+
+def brink(height):
+    """Beside a drop from a deck there is no room, above or below."""
+    drop = np.zeros(height.shape, bool)
+    for i, j in disc(body):
+        drop |= np.abs(height - shift(height, i, j, np.nan)) > 1.5
+    return drop
 
 
 def disc(r):
     n = int(np.ceil(r / cell))
     return [(i, j) for i in range(-n, n + 1) for j in range(-n, n + 1) if (i * i + j * j) * cell * cell <= r * r]
+
+
+def roomy(on):
+    """Where a body fits, without the ledges and corners that nothing leads to."""
+    room = on.copy()
+    for i, j in disc(body):
+        room &= shift(on, i, j, False)
+    done = np.zeros_like(room)
+    for start in zip(*np.nonzero(room)):
+        if done[start]:
+            continue
+        done[start] = True
+        piece = [start]
+        for i, j in piece:
+            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if 0 <= a < across and 0 <= b < deep and room[a, b] and not done[a, b]:
+                    done[a, b] = True
+                    piece.append((a, b))
+        if len(piece) * cell**2 < 150:
+            if len(piece) * cell**2 > 2:
+                print('shut', round(len(piece) * cell**2), 'm2 near', west + start[0] * cell, near + start[1] * cell)
+            room[tuple(np.transpose(piece))] = False
+    return room
+
+
+def runs_of(height, room):
+    # The floor runs on past the edge of the walk, for the average under a stride.
+    # Further from where anyone can stand, a height serves nobody.
+    close = np.zeros_like(room)
+    for i, j in disc(1):
+        close |= shift(room, i, j, False)
+    floor = np.where(close, height, np.nan)
+    for _ in range(2):
+        for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            near_by = shift(floor, i, j, np.nan)
+            floor = np.where(np.isnan(floor), near_by, floor)
+    level = np.where(np.isfinite(floor), np.clip(np.round((np.nan_to_num(floor) - bottom) / bin_), 0, 254).astype(int) + 1, 0)
+    flat = (level * 2 + room).reshape(-1)
+    cuts = np.nonzero(np.diff(flat))[0] + 1
+    edges = np.concatenate([[0], cuts, [len(flat)]])
+    return [int(n) for a, b in zip(edges[:-1], edges[1:]) for n in (flat[a], b - a)]
+
+
+def off_rails(height):
+    """Take away what is too narrow to walk on: the walker also climbs along the
+    stay of a railing and then balances on top of it."""
+    low = np.where(np.isfinite(height), height, np.inf)
+    for i, j in disc(body):
+        low = np.fmin(low, shift(np.where(np.isfinite(height), height, np.inf), i, j, np.inf))
+    opened = low.copy()
+    for i, j in disc(body):
+        opened = np.fmax(opened, shift(np.where(np.isfinite(low), low, -np.inf), i, j, -np.inf))
+    return np.where(height - opened > step, np.nan, height)
 
 
 def shift(a, i, j, empty):
@@ -133,38 +217,42 @@ out = {'cell': cell, 'west': west, 'near': near, 'across': across, 'deep': deep,
 pictures = []
 for side, name in ((1, 'south'), (-1, 'north')):
     full = fill(side)
+    if side < 0:
+        # Behind the open leaves of the north gate lies only a dark backdrop. See
+        # gateReveal in src/northQuay.ts for its frame.
+        dx = west + (np.arange(across) + 0.5)[:, None] * cell + 30.94
+        dz = -(near + (np.arange(deep) + 0.5) * cell) - 0.1 * (dx - 30.94) + 68.15
+        turn = np.radians(-50)
+        aside, into = dx * np.cos(turn) - dz * np.sin(turn), dx * np.sin(turn) + dz * np.cos(turn)
+        full[(abs(aside) < 1.9) & (into < -0.6) & (into > -8.6)] = True
     starts = []
     for x, s, v, y in seeds:
         if s == side:
             starts.append((round((x - west) / cell), round((v - near) / cell), round((y - bottom) / bin_)))
-    height = flood(full, starts)
+    raised = [
+        (round((x - west) / cell), round((v - near) / cell), round((y - bottom) / bin_) - 1)
+        for x, s, v, y in decks
+        if s == side
+    ]
+    height = off_rails(flood(full, starts, raised=raised))
     on = np.isfinite(height)
-    room = on.copy()
-    for i, j in disc(body):
-        room &= shift(on, i, j, False)
-    # The bridge and its head have rules of their own, in src/model.ts. The
-    # passages below them stay shut, since one place has only one floor there.
+    for i, _, _ in raised:
+        about = slice(i - 140, i + 60)
+        on[about] &= ~brink(height[about])
+    room = roomy(on)
+    # The bridge and its head have rules of their own, in src/model.ts.
     x = np.abs(west + (np.arange(across) + 0.5) * cell)[:, None]
     inland = near + (np.arange(deep) + 0.5) * cell
     height[(x < 19.4) | ((x < 28) & (inland < 71) & (height > -0.3))] = np.nan
     room &= np.isfinite(height)
-    # The floor runs on past the edge of the walk, for the average under a stride.
-    floor = height.copy()
-    for _ in range(2):
-        for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            near_by = shift(floor, i, j, np.nan)
-            floor = np.where(np.isnan(floor), near_by, floor)
-    level = np.where(np.isfinite(floor), np.clip(np.round((np.nan_to_num(floor) - bottom) / bin_), 0, 254).astype(int) + 1, 0)
-    code = level * 2 + room
-    runs = []
-    flat = code.reshape(-1)
-    cuts = np.nonzero(np.diff(flat))[0] + 1
-    edges = np.concatenate([[0], cuts, [len(flat)]])
-    for a, b in zip(edges[:-1], edges[1:]):
-        runs += [int(flat[a]), int(b - a)]
-    out[name] = runs
+    runs = out[name] = runs_of(height, room)
+    # The lower floor alone, where the bridge and the street pass over it.
+    low = off_rails(flood(full, starts, -1))
+    fits = roomy(np.isfinite(low)) & (x < under)
+    low[np.broadcast_to(x > under + 1, low.shape)] = np.nan
+    out[name + 'Under'] = runs_of(low, fits)
     print(name, 'walkable m2', room.sum() * cell**2, 'lowest', np.nanmin(height), 'highest', np.nanmax(height), 'runs', len(runs) // 2)
-    pictures.append((full, height, room))
+    pictures += [(full, height, room), (full, low, fits)]
 
 json.dump(out, open('src/quayWalk.json', 'w'), separators=(',', ':'))
 for a in sys.argv:
@@ -181,6 +269,7 @@ for a in sys.argv:
             shade = (np.stack([90 + 120 * h, 200 - 60 * h, 120 + 100 * h], 2)).astype(np.uint8)
             rgb[room] = shade[room]
             rows.append(rgb.transpose(1, 0, 2))
-        rows[1] = rows[1][::-1]
-        img = np.concatenate([rows[1], np.zeros((4, across, 3), np.uint8), rows[0]])
+        # One bank above the other, first the whole walk, then the lower floor alone.
+        rows = [rows[2][::-1], rows[0], rows[3][::-1], rows[1]]
+        img = np.concatenate([r for row in rows for r in (row, np.zeros((4, across, 3), np.uint8))])
         Image.fromarray(img).resize((across * 2, img.shape[0] * 2), 0).save(a.split('=')[1])

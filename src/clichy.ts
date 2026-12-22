@@ -7,21 +7,26 @@ import {
   Vector2,
   Vector3,
   BoxGeometry,
+  Color,
+  SplineCurve,
 } from 'three'
-import { backedPane, beam, both, box, drum, group, relief } from './kit.ts'
-import { bows, depth, figure, gallery, level, pylon, terrace, turn, width } from './clichySites.ts'
+import { beam, both, box, drum, group, relief } from './kit.ts'
+import { hangPane } from './shopPanes.ts'
+import { dice, ease, fuse, painted, sheet, type V3 } from './southKit.ts'
+import { bows, depth, figure, gallery, jar, level, pylon, terrace, turn, width } from './clichySites.ts'
 import { grow, thicket } from './bedding.ts'
-import { sward } from './gardens.ts'
+import { mound, sward } from './gardens.ts'
 import { clichySign, type ClichyFace } from './signs/clichy.ts'
 import { inscribe } from './signs/relief.ts'
 import { turned } from './turned.ts'
 
-const plaster = 0xe6dec8,
-  edge = 0xf0e9d6,
-  base = 0xbeb6a6,
+const plaster = 0xf5f2ec,
+  edge = 0xf8f5ef,
+  base = 0xcbc6ba,
   lead = 0x55504b,
-  ink = 0x191b22,
-  bronze = 0x947043,
+  ink = 0x43464e,
+  bronze = 0x5d5450,
+  lip = 0x6b6c6d,
   sill = 0.816,
   head = 3.27
 // The three oblique views share the same chamfer. Preserve it on the
@@ -57,185 +62,286 @@ function course(y: number, h: number, out: number, c: number) {
 function lettering(face: ClichyFace, x: number, y: number, z: number, bearing = 0) {
   inscribe('clichy-' + face, clichySign(face), x, y, z, ink, bearing)
 }
-// A45499S has an open lozenge above a much darker hanging. The
-// figured surface reads clearly, its pattern and use are uncertain.
-function pleats() {
-  const xyz: number[] = [],
-    idx: number[] = []
-  for (let i = 0; i <= 32; i++) {
-    const t = i / 32,
-      k = xyz.length / 3
-    for (const [h, r, b] of [
-      [0, 0.565, 1],
-      [0.079, 0.535, 1],
-      [0.74, 0.368, 0.76],
-      [1.137, 0.292, 0.65],
-      [1.246, 0.331, 0.48],
-      [1.438, 0.218, 0.18],
-    ]) {
-      const fall = 0.1 * Math.cos(t * 8.3) + 0.041 * Math.sin(18 * t)
-      xyz.push(
-        (2 * t - 1) * r,
-        h + 0.087 + b * fall,
-        0.065 * Math.cos(Math.PI * t) + b * (i % 2 ? 0.028 : -0.035),
-      )
-    }
-    if (i) for (let j = k; j < k + 5; j++) idx.push(j - 6, j, j + 1, j - 6, j + 1, j - 5)
-  }
-  const g = new BufferGeometry()
-  g.setIndex(idx)
-  g.setAttribute('position', new Float32BufferAttribute(xyz, 3))
-  g.computeVertexNormals()
-  return g
+// The windows are read from A45499S and A45568S. Behind dark glass with one
+// thin bar stand few things: at the corner a dark cloth sewn all over with
+// ringed rosettes, spread over a stand under an open white lozenge, and in the
+// long window a tall pleated length of stuff with a small card. What the other
+// windows held cannot be made out, so they repeat the pleats.
+type Spread = (u: number, v: number, out?: number) => V3
+const spread: Spread = (u, v, out = 0) => {
+  const half = (0.92 - 0.26 * v) * (v < 0.7 ? 1 : Math.sqrt(1 - 0.985 * ((v - 0.7) / 0.3) ** 2))
+  const a = 2 * u - 1,
+    folds = (1 - v) * (0.014 * Math.sin(a * 17) + 0.02 * Math.sin(a * 7.3 + 1))
+  // The lower corners are rounded and the hem hangs a little uneven.
+  const hem = 0.06 + 0.16 * Math.max(0, Math.abs(a) - 0.72) ** 1.5
+  return [a * half, hem + v * (1.56 - hem), 0.05 - 0.12 * a * a - 0.05 * v + folds + out]
 }
-function hanging(tall: boolean) {
-  if (!tall) {
-    for (const s of both) {
-      const x = 0.56 * s
-      box(x, sill, -0.13, 0.824, 0.184, 0.22, 0x5a493c)
-      box(x, sill + 0.184, -0.235, 0.519, 1.68, 0.04, s < 0 ? 0x705244 : 0x605244)
-      for (const a of both) box(x + 0.236 * a, sill + 0.184, -0.206, 0.022, 1.68, 0.021, 0xb19466)
-      box(x, sill + 1.86, -0.229, 0.77, 0.026, 0.038, bronze)
-    }
+function rosetteCloth() {
+  const cloth = 0x10121b
+  const parts = [sheet(40, 26, (u, v) => spread(u, v), cloth)]
+  const roll = dice(45499)
+  const placed: V3[] = []
+  // A flat ring laid on the cloth.
+  const ring = (u: number, v: number, r: number, wide: number, colour: number) => {
+    const n = 14
+    parts.push(
+      sheet(
+        n,
+        1,
+        (t, k) => {
+          const a = -t * Math.PI * 2,
+            q = r - (1 - k) * wide
+          return spread(u + (Math.cos(a) * q) / 1.7, v + (Math.sin(a) * q) / 1.5, 0.004)
+        },
+        colour,
+      ),
+    )
+  }
+  for (let i = 0; i < 9000 && placed.length < 210; i++) {
+    const u = 0.07 + 0.86 * roll(),
+      v = 0.05 + 0.84 * roll(),
+      r = 0.026 + 0.075 * roll() ** 1.5
+    // They crowd each other, and smaller ones ride over the rims of larger ones.
+    if (placed.some(([a, b, q]) => Math.hypot((a - u) * 1.7, (b - v) * 1.5) < Math.max(q, r) + 0.35 * Math.min(q, r))) continue
+    placed.push([u, v, r])
+    const tone = [0x4b4e59, 0x3c3f4a, 0x575048][placed.length % 3]
+    for (const k of r > 0.055 ? [1, 0.78, 0.54, 0.3] : [1, 0.6]) ring(u, v, r * k, 0.0065, tone)
+    ring(u, v, r * 0.14, r * 0.14, tone)
+  }
+  // The quilted edge.
+  for (const [a, b] of [
+    [0.012, 0.034],
+    [0.966, 0.988],
+  ])
+    parts.push(sheet(1, 26, (u, v) => spread(a + (b - a) * u, v, 0.004), 0x4d505c))
+  return fuse(...parts)
+}
+// Gathers of uneven depth and spacing.
+const fold = (u: number) =>
+  0.034 * (0.55 + 0.45 * Math.sin(u * 13 + 2)) * Math.sin(u * 92 + 3.1 * Math.sin(u * 9) + 1.4 * Math.sin(u * 23))
+function pleated() {
+  return sheet(
+    112,
+    3,
+    (u, v) => [
+      (u - 0.5) * (1 + 0.03 * Math.sin(3 * v)),
+      v,
+      fold(u + 0.006 * Math.sin(5 * v)) + 0.03 * Math.sin(u * 11) * (1 - 0.6 * v),
+    ],
+    (x) => (fold(x + 0.5) > 0.006 ? 0x332e36 : 0x17151b),
+  )
+}
+function lozenge(x: number, y: number, z: number) {
+  const at: [number, number][] = [
+    [0, 0.6],
+    [0.2, 0.38],
+    [0, 0],
+    [-0.2, 0.38],
+  ]
+  relief(
+    'clichy-lozenge',
+    () => {
+      const g = new BufferGeometry()
+      g.setAttribute('position', new Float32BufferAttribute(at.flatMap(([a, b]) => [a, b, 0]), 3))
+      g.setIndex([0, 3, 2, 0, 2, 1])
+      return painted(g, 0x8b929a)
+    },
+    x, y, z, 1, 1, 1, 0xffffff,
+  )
+  at.forEach(([a, b], i) => {
+    const [c, d] = at[(i + 1) % 4]
+    beam(x + a, y + b, z + 0.006, x + c, y + d, z + 0.006, 0.012, 0.012, 0x9da2a6)
+  })
+  beam(x, y, z + 0.008, x, y + 0.6, z + 0.008, 0.01, 0.01, lead)
+  beam(x - 0.2, y + 0.38, z + 0.008, x + 0.2, y + 0.38, z + 0.008, 0.01, 0.01, lead)
+}
+const glassy = -0.13
+function showcase(w: number, i: number) {
+  const open = w - 0.47,
+    high = head - sill
+  box(0, sill, -0.46, w - 0.1, high, 0.05, 0x0a0a0e)
+  box(0, sill, -0.29, open + 0.1, 0.012, 0.3, 0x2b2826)
+  for (const s of both) {
+    // Deep white reveals, and dark linings behind the glass.
+    box(s * (w / 2 - 0.119), sill, -0.215, 0.24, high, 0.43, plaster)
+    box(s * (open / 2 - 0.004), sill, glassy - 0.16, 0.012, high, 0.3, 0x0d0d11)
+    box(s * (open / 2 - 0.014), sill, glassy, 0.028, high, 0.045, lead)
+    // The arms of the rolled awning hang down either side.
+    const x = s * (open / 2 + 0.07)
+    beam(x, head - 0.02, 0.035, x + 0.012 * s, head - 1.06, 0.05, 0.016, 0.016, ink)
+    beam(x + 0.012 * s, head - 1.06, 0.05, x - 0.03 * s, head - 0.98, 0.012, 0.012, 0.012, ink)
+  }
+  box(0, head - 0.045, 0.03, open + 0.24, 0.03, 0.035, 0x4b4640)
+  for (const y of [sill, head - 0.032]) box(0, y, glassy, open, 0.032, 0.05, lead)
+  const bar = i === 1 ? -0.14 : 0.11
+  box(bar, sill, glassy + 0.004, 0.024, high, 0.034, 0x6d665c)
+  hangPane(0, (sill + head) / 2, glassy + 0.012, open - 0.05, high - 0.06)
+  if (i === 1) {
+    relief('clichy-cloth', rosetteCloth, 0.33, sill, -0.3, 1, 1, 1, 0xffffff)
+    lozenge(0.36, sill + 1.72, -0.29)
     return
   }
-  box(0, sill, -0.144, 1.348, 0.097, 0.278, 0x74665a)
-  box(-0.05, sill + 0.096, -0.252, 1.195, 1.006, 0.026, 0x574039)
-  box(0, sill + 0.096, -0.194, 0.084, head - sill - 0.096, 0.055, bronze)
-  box(0.09, 2.398, -0.189, 0.4, 0.046, 0.153, lead)
-  relief('clichy-fabric', pleats, 0.092, 0.967, -0.128, 1, 1, 1, 0x7f7265)
-  for (const s of both) {
-    beam(0, head, -0.157, s * 0.202, 2.933, -0.157, 0.021, 0.021, 0xb49d76)
-    beam(0, 2.611, -0.157, s * 0.202, 2.933, -0.157, 0.021, 0.021, 0xb49d76)
-    beam(0.09, 2.49, -0.145, s * 0.35 + 0.09, 2.323, -0.149, 0.054, 0.054, 0xcbbc9f)
-    if (s === 1)
-      for (const i of [0, 1, 2, 3]) {
-        const y = 1.168 + i * 0.127
-        beam(
-          -0.358 + i * 0.034,
-          y,
-          -0.119,
-          -0.143 + i * 0.034,
-          y + 0.092,
-          -0.119,
-          0.146,
-          0.023,
-          0x968365,
-        )
-        beam(-0.143 + i * 0.034, y + 0.092, -0.119, 0.089 + i * 0.034, y, -0.119, 0.146, 0.023, 0x968365)
-      }
-  }
-  box(0, 2.916, -0.156, 0.382, 0.016, 0.016, bronze)
+  const at = i === 2 ? 0.3 : i === 0 ? -0.35 : 0.2
+  relief('clichy-pleats', pleated, at, sill + 0.012, -0.33, 1.07, 1.8, 1, 0xffffff)
+  box(at, sill + 1.8, -0.33, 1.12, 0.02, 0.05, 0x6b6156)
+  // The long window holds a second, lower length to the left. A45499S.
+  if (i === 2) relief('clichy-pleats', pleated, -0.8, sill + 0.012, -0.31, 0.76, 1.1, 0.8, 0xffffff)
+  if (i === 2) box(at + 0.42, sill + 1.6, -0.27, 0.18, 0.08, 0.006, 0x8f8d86)
 }
-function showcase(w: number, i: number) {
-  // The back of the window is a glossy opaque sheet. The bronze
-  // frame sits in front of the display instead of covering the glass.
-  backedPane(
-    0,
-    sill,
-    -0.348,
-    w - 0.16,
-    head - sill,
-    0.04,
-    i === 2 ? 0x646272 : i % 2 ? 0x393945 : 0x494344,
-  )
-  for (const s of both) {
-    const x = (w / 2 - 0.119) * s
-    box(x, sill, -0.215, 0.24, head - sill, 0.43, plaster)
-    box(x - 0.133 * s, sill, -0.045, 0.032, head - sill, 0.066, lead)
-    box(x - 0.151 * s, sill, -0.05, 0.007, head - sill, 0.035, bronze)
-  }
-  for (const y of [sill, head - 0.041]) box(0, y, -0.049, w - 0.457, 0.041, 0.073, lead)
-  box(0, head - 0.037, -0.135, w - 0.47, 0.037, 0.092, bronze)
-  for (const s of both) box(s * (w * 0.39), sill, -0.299, 0.037, head - sill, 0.05, ink)
-  if (i === 1) {
-    hanging(true)
-    box(-w * 0.5 + 0.161, head - 1.09, 0.006, 0.014, 1.09, 0.014, lead)
-  } else {
-    box(0, sill, -0.031, 0.024, head - sill, 0.032, lead)
-    if (i === 0 || i === 6) hanging(false)
-    else if (i === 3 || i === 5 || i === 4) {
-      for (const a of both) {
-        const x = a * 0.391
-        box(x, sill, -0.038, 0.046, head - sill, 0.067, lead)
-        for (const h of [sill + 0.129, head - 0.42]) box(x * 0.5, h, -0.038, 0.368, 0.026, 0.067, bronze)
-        box(a * 0.066, 1.656, 0.037, 0.016, 0.37, 0.021, bronze)
-        for (const y of [1.69, 1.978]) box(a * 0.066, y, -0.111, 0.018, 0.018, 0.295, bronze)
-      }
-    } else {
-      for (const s of both) {
-        const x = s * w * 0.25
-        box(x, sill, -0.183, w * 0.215, 0.295, 0.256, 0x685c54)
-        box(x, sill + 0.29, -0.181, w * 0.226, 0.031, 0.269, 0x94826e)
-        for (const a of both) {
-          box(x + a * 0.289, sill, -0.249, 0.084, head - sill, 0.136, 0x7b6455)
-          box(x + a * 0.246, sill, -0.275, 0.018, head - sill, 0.048, 0xb59e86)
-        }
-        relief(
-          'clichy-vase',
-          vase,
-          x,
-          sill + 0.321,
-          -0.161,
-          0.309,
-          s === 1 ? 0.62 : 0.46,
-          0.304,
-          s === 1 ? 0xf6ebd1 : 0xe3bc91,
-        )
-      }
-    }
-  }
-}
+// Only a stand-in until the shop windows' own mirrors take the panes over.
 function vase() {
+  // A full shoulder over a narrow foot, drawn as one curve. A45499S.
+  const body: [r: number, y: number][] = [
+    [0.27, 0],
+    [0.345, 0.05],
+    [0.43, 0.155],
+    [0.485, 0.29],
+    [0.5, 0.41],
+    [0.488, 0.54],
+    [0.45, 0.67],
+    [0.392, 0.79],
+    [0.338, 0.885],
+    [0.33, 0.93],
+  ]
+  const curve = new SplineCurve(body.map(([r, y]) => new Vector2(r, y)))
   return turned(
     'Clichy vase',
     [
       [0, 0],
-      [0.34, 0],
-      [0.43, 0.105],
-      [0.499, 0.377],
-      [0.477, 0.633],
-      [0.33, 0.918],
-      [0.378, 0.979],
-      [0.378, 1],
+      ...curve.getPoints(26).map(({ x, y }): [number, number] => [x, y]),
+      [0.366, 0.952],
+      [0.378, 0.968],
+      [0.378, 0.99],
+      [0.366, 1],
       [0.286, 1],
       [0.262, 0.92],
       [0, 0.87],
     ],
-    12,
+    48,
   )
 }
-// Two bronze-faced fins stand one behind the other, each under a crystal of
-// leaded glass. A white blade wall carries the taller one back over the roof.
-// A45499S and A45568S. The open finial is seen nearly edge-on in June. In
-// A45571X its outline is square-shouldered with two clipped upper corners.
-const fins = { x: -0.02, wide: 0.92, deep: 0.98, tall: 6.72, low: 5.95, gap: 2.35 }
+// Two gilded fins stand one behind the other, each under a crystal of leaded
+// glass. A white blade wall carries the taller one back over the roof. The
+// gilding is flat and weathered into long dark runs: A45499S, and nearly clean
+// in A45568S. In A45571X the open finial is square-shouldered with two clipped
+// upper corners.
+const fins = { x: -0.05, wide: 0.82, deep: 0.8, tall: 6.72, low: 5.95, gap: 2.35 }
+// Smooth noise on a square lattice.
+function drift(x: number, y: number) {
+  const hash = (a: number, b: number) => {
+    const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+    return n - Math.floor(n)
+  }
+  const i = Math.floor(x),
+    j = Math.floor(y),
+    a = ease(0, 1, x - i),
+    b = ease(0, 1, y - j)
+  const low = hash(i, j) * (1 - a) + hash(i + 1, j) * a,
+    top = hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a
+  return low * (1 - b) + top * b
+}
+// Leaf over a dark ground, rubbed through in short upright strokes. They are
+// thickest above a seam at 45% of the height, and the shaft below is browner
+// and smoother. Read from A45499S.
+function gilded(high: number) {
+  const { wide, deep } = fins
+  const gold = new Color(0x9a8763),
+    pale = new Color(0xb5a681),
+    worn = new Color(0x3b342d),
+    earth = new Color(0x7d6a4c),
+    tone = new Color()
+  const seam = 0.45 * high
+  const paint = (x: number, y: number, z: number) => {
+    const s = x + 1.31 * z + (Math.abs(z) > deep / 2 - 0.001 ? 0 : 7)
+    const upper = ease(seam - 0.04, seam + 0.04, y + 0.05 * Math.sin(s * 9))
+    tone.copy(gold).lerp(pale, 0.8 * ease(0.4, 0.85, drift(s * 7, y * 2.6)))
+    tone.lerp(earth, (1 - upper) * (0.35 + 0.4 * drift(s * 3, y * 0.6)))
+    // Three sizes of stroke, each broken along its length.
+    const strokes = Math.max(
+      ease(0.54, 0.74, drift(s * 62, y * 5.5)),
+      ease(0.6, 0.78, drift(s * 44 + 40, y * 2.3)),
+      0.8 * ease(0.55, 0.78, drift(s * 90 + 9, y * 11)),
+    )
+    const rubbed = 0.6 + 0.4 * drift(s * 1.9 + 5, y * 0.9)
+    tone.lerp(worn, strokes * rubbed * (0.25 + 0.55 * upper))
+    // Rain and hands have dulled the foot, and the seam shows as a dark line.
+    tone.lerp(worn, 0.35 * ease(0.5, 0, y) + 0.4 * ease(0.025, 0, Math.abs(y - seam)))
+    return tone.getHex()
+  }
+  const face = (turn: number, w: number, d: number) => {
+    const c = Math.cos(turn),
+      n = Math.sin(turn)
+    return sheet(84, Math.round(high * 14), (u, v) => {
+      const a = (u - 0.5) * w
+      return [a * c + (d / 2) * n, v * high, -a * n + (d / 2) * c]
+    }, paint)
+  }
+  return fuse(
+    face(0, wide, deep),
+    face(Math.PI / 2, deep, wide),
+    face(Math.PI, wide, deep),
+    face(-Math.PI / 2, deep, wide),
+  )
+}
 function fin(z: number, high: number) {
   const { x, wide, deep } = fins
-  box(x, 0, z, wide, high, deep, bronze)
-  for (let i = -4; i <= 4; i++) {
-    box(x - wide / 2 - 0.018, 0.8, z + i * 0.107, 0.045, high - 0.86, 0.055, i % 2 ? 0x796042 : 0xac874e)
-    box(x + i * 0.1, 0.8, z + deep / 2 + 0.014, 0.052, high - 0.86, 0.036, i % 2 ? 0x84683f : 0xa58249)
-  }
-  box(x, high, z, wide + 0.04, 0.05, deep + 0.04, 0x6d583c)
-  crystal(x - 0.16, high + 0.05, z)
+  relief('clichy-fin-' + high, () => gilded(high), x, 0, z, 1, 1, 1, 0xffffff)
+  box(x, high, z, wide + 0.03, 0.04, deep + 0.03, 0x6f5f48)
+  crystal(x - 0.1, high + 0.04, z)
 }
+// Pale panes in thin leads. Six five-sided panes stand round the foot, twelve
+// tall ones rise from their points and hollows, and six diamonds close the
+// head. A45499S shows every lead.
 function crystal(x: number, y: number, z: number) {
-  const r = 0.26,
-    corner = (k: number) => [x + r * Math.cos(k * 1.047), z + r * Math.sin(k * 1.047)]
-  drum(x, y, z, r * 0.98, 0.86, 0xdfe3dc, 6)
-  for (let k = 0; k < 6; k++) {
-    const [a, b] = corner(k),
-      [c, d] = corner(k + 1)
-    beam(a, y, b, a, y + 0.86, b, 0.022, 0.022, lead)
-    beam(a, y + 0.86, b, x, y + 1.06, z, 0.02, 0.02, lead)
-    beam(a, y + 0.86, b, c, y + 0.86, d, 0.018, 0.018, lead)
-    beam(a, y + 0.22, b, (a + c) / 2, y + 0.3, (b + d) / 2, 0.016, 0.016, lead)
-    beam(c, y + 0.22, d, (a + c) / 2, y + 0.3, (b + d) / 2, 0.016, 0.016, lead)
+  const r = 0.265,
+    top = 1.09
+  // Even corners are the edges of the prism, odd ones lie between them.
+  const at = (k: number, h: number): V3 => {
+    const a = (k * Math.PI) / 6,
+      q = k % 2 ? r * 0.965 : r
+    return [q * Math.cos(a), h, q * Math.sin(a)]
   }
-  drum(x, y + 0.86, z, r * 0.9, 0.19, 0xe8ebe4, 6, 0.12)
+  const low = (k: number) => at(k, k % 2 ? 0.29 : 0.225),
+    high = (k: number) => at(k, k % 2 ? 0.945 : 0.855)
+  const hub = (k: number): V3 => [0.045 * Math.cos((k * Math.PI) / 6), top, 0.045 * Math.sin((k * Math.PI) / 6)]
+  relief(
+    'clichy-crystal',
+    () => {
+      const parts: BufferGeometry[] = []
+      const pane = (colour: number, ...p: V3[]) => {
+        const g = new BufferGeometry()
+        const fan = p.slice(2).flatMap((q, i) => [...p[0], ...q, ...p[i + 1]])
+        g.setAttribute('position', new Float32BufferAttribute(fan, 3))
+        g.computeVertexNormals()
+        parts.push(painted(g, colour))
+      }
+      const tones = [0xc3ced2, 0xd9dfdd, 0xb4c1c7, 0xcdd6d6, 0xdfe3df]
+      for (let k = 0; k < 12; k++) {
+        pane(tones[(k * 3) % 5], low(k), low(k + 1), high(k + 1), high(k))
+        if (k % 2) continue
+        pane(tones[(k + 1) % 5], at(k, 0), at(k + 2, 0), low(k + 2), low(k + 1), low(k))
+        pane(tones[(k + 3) % 5], high(k), high(k + 1), hub(k + 1), hub(k + 11), high(k + 11))
+      }
+      const glass = fuse(...parts)
+      glass.name = 'glazed crystal'
+      return glass
+    },
+    x, y, z, 1, 1, 1, 0xffffff,
+  )
+  const came = (a: V3, b: V3, t = 0.012) =>
+    beam(x + a[0], y + a[1], z + a[2], x + b[0], y + b[1], z + b[2], t, t, lead)
+  for (let k = 0; k < 12; k++) {
+    came(low(k), low(k + 1))
+    came(low(k), high(k), k % 2 ? 0.013 : 0.01)
+    came(high(k), high(k + 1))
+    if (k % 2) came(high(k), hub(k))
+    else {
+      came(at(k, 0), low(k), 0.014)
+      came(at(k, 0.01), at(k + 2, 0.01), 0.02)
+    }
+  }
 }
-function mast() {
+function mast(turn: number) {
   const { x, tall, low, gap } = fins
   group(0, 0, pylon, 0, () => {
     fin(0, tall)
@@ -245,39 +351,77 @@ function mast() {
     box(2.1, tall - 0.06, 0, 3.46, 0.05, 0.5, edge)
     box(-0.55, 0, -gap / 2 + 0.05, 1.3, sill - 0.05, 4.1, plaster)
     box(-0.55, sill - 0.05, -gap / 2 + 0.05, 1.36, 0.05, 4.16, edge)
-    const y = tall + 0.95,
+    const foot = tall + 1,
+      top = 0.86,
       w = 0.46
-    for (const s of both) {
-      beam(x - 0.02, y - 0.7, s * w, x - 0.02, y + 1.02, s * w, 0.035, 0.035, bronze)
-      beam(x - 0.02, y + 1.02, s * w, x - 0.02, y + 1.42, s * w * 0.52, 0.03, 0.03, bronze)
-      for (const v of [0.11, 0.29]) {
-        beam(x - 0.02, y - 0.6, s * v, x - 0.02, y + 1.0, s * v, 0.018, 0.018, bronze)
-        beam(x - 0.02, y + 1.0, s * v, x - 0.02, y + 1.42, 0.02 * s, 0.016, 0.016, bronze)
+    // The two finials stand a few degrees apart: edge on in A45568S and
+    // showing some of their width in A45499S.
+    group(x - 0.1, foot, 0, turn, () => {
+      for (const s of both) {
+        beam(0, 0, s * w * 0.8, 0, top, s * w, 0.034, 0.034, bronze)
+        beam(0, top, s * w, 0, top + 0.36, s * 0.05, 0.028, 0.028, bronze)
+        for (const v of [0.08, 0.2, 0.33]) {
+          beam(0, 0.05, s * v * 0.8, 0, top, s * v, 0.01, 0.01, bronze)
+          beam(0, top, s * v, 0, top + 0.36 * (1 - v / 0.6), s * v * 0.45, 0.01, 0.01, bronze)
+        }
       }
-    }
-    for (const [v, half] of [
-      [0.3, w],
-      [0.86, w],
-      [1.42, w * 0.52],
-    ])
-      beam(x - 0.02, y + v, -half, x - 0.02, y + v, half, 0.022, 0.022, bronze)
-    beam(x + 0.1, y + 0.1, 0, 3.7, tall, 0, 0.02, 0.02, lead)
+      for (const [v, half] of [
+        [0, w * 0.8],
+        [0.42, w * 0.9],
+        [top, w],
+      ])
+        beam(0, v, -half, 0, v, half, 0.012, 0.012, bronze)
+      // Short uprights of broken length between the long ones.
+      for (let i = 0; i < 11; i++) {
+        const v = -0.36 + 0.072 * i,
+          from = 0.06 + 0.5 * Math.abs(Math.sin(i * 2.3))
+        beam(0, from, v * 0.9, 0, from + 0.2 + 0.16 * Math.abs(Math.sin(i * 4.1)), v * 0.95, 0.013, 0.013, bronze)
+      }
+    })
+    beam(x + 0.1, foot + 0.05, 0, 3.7, tall, 0, 0.02, 0.02, lead)
   })
 }
-function pavilion() {
+// Small clips hold the lips down, 1.3 m apart.
+function clips(y: number, out: number) {
+  const ring = perimeter.map(([x, z]) => [cx + (x - cx) * (1 + out / cx), cz + (z - cz) * (1 + out / (depth / 2))])
+  ring.forEach(([ax, az], i) => {
+    const [bx, bz] = ring[(i + 1) % ring.length]
+    const long = Math.hypot(bx - ax, bz - az),
+      n = Math.max(1, Math.round(long / 1.3))
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.08) / n
+      group(ax + (bx - ax) * t, y, az + (bz - az) * t, (Math.atan2(bz - az, bx - ax) * 180) / Math.PI, () => {
+        box(0, 0, -0.03, 0.05, 0.035, 0.09, 0xb9b5ab)
+        box(0.03, 0.025, -0.05, 0.09, 0.012, 0.03, 0xb9b5ab)
+      })
+    }
+  })
+}
+function pavilion(turn: number) {
   course(0, 0.126, 0.184, base)
   course(0.124, 0.057, 0.196, edge)
   course(0.181, sill - 0.181, 0, plaster)
   course(sill - 0.036, 0.036, 0.024, edge)
-  course(sill, head - sill, -0.497, 0x37332d)
+  course(sill, head - sill, -0.497, 0x141317)
   course(head, 1.504, 0, plaster)
-  course(head + 1.504, 0.048, 0.042, lead)
-  course(head + 1.552, 0.096, 0.106, edge)
-  course(4.918, 0.472, -0.338, plaster)
-  course(5.39, 0.063, -0.29, edge)
-  course(5.453, 0.572, -1.368, plaster)
-  course(6.025, 0.065, -1.296, edge)
-  mast()
+  // A shallow cove, then on every step a sheet-metal lip that stands clear of
+  // the wall and throws a thin shadow on it. A45499S.
+  for (let i = 0; i < 12; i++) {
+    const a = ((i + 1) / 12) * (Math.PI / 2)
+    course(head + 1.5 + i * 0.0125, 0.0135, 0.012 + 0.1 * Math.sin(a), edge)
+  }
+  course(head + 1.65, 0.013, 0.138, lip)
+  course(4.932, 0.505, -0.338, plaster)
+  course(5.437, 0.013, -0.275, lip)
+  course(5.45, 0.62, -1.368, plaster)
+  course(6.07, 0.013, -1.3, lip)
+  for (const [y, out] of [
+    [4.933, 0.11],
+    [5.45, -0.3],
+    [6.083, -1.325],
+  ])
+    clips(y, out)
+  mast(turn)
   // The glazed roof light, dark from above in the aerial plan.
   box(7.35, 6.06, -6, 6.3, 0.3, 6.7, plaster)
   box(7.35, 6.36, -6, 6, 0.1, 6.4, 0x6d7378)
@@ -304,43 +448,6 @@ function pavilion() {
   }
 }
 
-// Leaves emerge in alternating fans along both edges of the beds.
-// Raised, lobed flower heads break up the almost black horizon on A45590.
-function spray() {
-  const verts: number[] = [],
-    indices: number[] = []
-  for (let i = 0; i < 7; i++) {
-    const t = 2.4 * i,
-      r = 0.146 + 0.074 * Math.sin(5 * i),
-      h = 0.17 + 0.072 * Math.cos(i * 4.3),
-      u = Math.cos(t),
-      v = Math.sin(t),
-      k = verts.length / 3
-    verts.push(
-      0,
-      0,
-      0,
-      u * r * 0.68 - v * 0.092,
-      h * 0.9,
-      v * r * 0.68 + u * 0.092,
-      u * r,
-      h * 0.92,
-      v * r,
-      u * r * 0.65 + v * 0.074,
-      h * 0.83,
-      v * r * 0.65 - u * 0.074,
-      u * r * 0.49,
-      h,
-      v * r * 0.49,
-    )
-    for (let j = 0; j < 4; j++) indices.push(k + j, k + ((j + 1) % 4), k + 4)
-  }
-  const g = new BufferGeometry()
-  g.setIndex(indices)
-  g.setAttribute('position', new Float32BufferAttribute(verts, 3))
-  g.computeVertexNormals()
-  return g
-}
 function border(x: number, a: number, b: number, wide: number, level = gallery.count * gallery.rise) {
   const z = 0.5 * (a + b),
     d = b - a
@@ -436,10 +543,12 @@ function arcade() {
     h = 3.238
   box((g.edge + g.back) * 0.5, 0, z, g.back - g.edge, level, d, 0xd4cbb9)
   steps()
-  // Continuous roof. A45571X gives the high east fascia, A45590 the opposing
-  // device on a much shorter raised strip.
+  // Continuous roof. Over the way through it is a foot higher from side to side,
+  // with the name to the east (A45571X) and the device to the west (A45590).
   box(center, h + 0.194, z, w + 0.35, 0.361, d, plaster)
   box(center, h + 0.555, z, w - 0.346, 0.043, d, edge)
+  box(center, h + 0.598, g.exit, w - 0.36, 0.33, 2.6, plaster)
+  box(center, h + 0.928, g.exit, w - 0.4, 0.043, 2.652, edge)
   // Where it meets each pavilion a taller, broader bay carries the fascia out
   // to the west. A45590 shows its corner pier, the aerial both of them.
   for (const [a, b] of [
@@ -457,7 +566,7 @@ function arcade() {
   }
   for (const x of [g.west, g.east]) {
     const west = x === g.west,
-      cap = west ? 0.322 : 0.96,
+      cap = 0.33,
       face = x + (west ? -0.181 : 0.181)
     const lo = g.porches[0] + 0.18,
       hi = g.porches[1] - 0.18
@@ -471,7 +580,7 @@ function arcade() {
     box(x, h + 0.598 + cap, g.exit, 0.402, 0.043, 2.652, edge)
     if (west) lettering('west', face, h + 0.46, g.exit, 90)
     else lettering('east', face, h, g.exit, -90)
-    for (const a of g.piers) {
+    for (const a of west ? g.piers : g.eastPiers) {
       box(x, level, a, 0.346, h - level, 0.346, plaster)
       box(x, level, a, 0.359, 0.188, 0.362, base)
       box(x, h - 0.052, a, 0.353, 0.052, 0.354, edge)
@@ -524,41 +633,13 @@ function arcade() {
 }
 // Two ends replace both generic towers. The open arcade is emitted once.
 export function clichy() {
-  for (const b of bows) group(b.x, 0, b.z, 0, pavilion)
+  bows.forEach((b, i) => group(b.x, 0, b.z, 0, () => pavilion(i ? 13 : 0)))
   arcade()
   court()
   seated(figure.x, figure.z)
-  // A45499S. The raised garden before the southern front, with a slope of
-  // turf to the court, an urn at its corner and a brown rail behind.
-  const { x, east, z, south, high } = terrace,
-    d = south - z,
-    mid = (z + south) / 2,
-    front = x - 1.526
-  box((x + east) / 2, 0, mid, east - x, high, d, base)
-  box((x + east) / 2, high - 0.03, mid, east - x + 0.03, 0.041, d + 0.03, edge)
-  slope('clichy-terrace', front, x, mid, d, 0.13, high - 0.05)
-  for (const v of [z + 0.05, south - 0.05])
-    relief('clichy-grade', grass, x - 0.763, 0, v, 1.526, 0.709, 0.1, plaster)
-  box(front - 0.04, 0, mid, 0.13, 0.153, d, base)
-  box(front, 0, south - 0.12, 0.26, 0.62, 0.26, edge)
-  relief('clichy-vase', vase, x + 0.42, 0.862, z + 0.62, 0.98, 1.24, 0.98, plaster)
-  drum(x + 0.42, 1.99, z + 0.62, 0.255, 0.067, 0x544433)
-  for (let i = 0; i < 9; i++)
-    relief(
-      'clichy-leaf',
-      spray,
-      x + 0.42 + 0.17 * Math.sin(i * 2.4),
-      2.03 + 0.03 * (i % 3),
-      z + 0.62 + 0.17 * Math.cos(i * 2.4),
-      1.28,
-      0.91 + (i % 4) * 0.202,
-      1.21,
-      0x625e35,
-      i * 37,
-    )
-  const rail = 0x6b4a35
-  for (let v = z + 1.35; v < south; v += 1.16) box(x + 0.3, high, v, 0.11, 0.98, 0.11, rail)
-  for (const y of [0.18, 0.82]) box(x + 0.3, high + y, (z + 1.35 + south) / 2, 0.07, 0.1, d - 1.4, rail)
-  for (let v = z + 1.5; v < south - 0.05; v += 0.145) box(x + 0.3, high + 0.2, v, 0.03, 0.66, 0.05, rail)
-  border(x - 0.2, z + 0.3, south - 0.3, 0.42, high - 0.12)
+  // A45499S. A great jar on the ledge beside the south window, with loose
+  // flowering stems over its lip.
+  relief('clichy-vase', vase, jar.x, terrace.high, jar.z, 1.04, 1.26, 1.04, plaster)
+  drum(jar.x, terrace.high + 1.15, jar.z, 0.27, 0.067, 0x544433)
+  mound(jar.x, jar.z, 0.25, { y: terrace.high + 1.18, rim: terrace.high + 1.25, rise: 0.42, drop: 0.24, flowers: 'pale' })
 }

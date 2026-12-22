@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as T from 'three'
+import { finer } from '../tools/proof/detail.js'
+import { compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
+import { clips, flights, stills } from '../tools/proof/views.mjs'
+
+const order = ['old', 'new', 'new', 'old', 'old', 'new', 'new', 'old']
+const runs = (value) => order.map((side, i) => ({ side, value: value(side, i) }))
+
+test('a real difference between versions is found, and noise is not called one', () => {
+  const noise = [1, 1.04, 0.98, 1.02, 0.97, 1.01, 1.03, 0.99]
+  const faster = compare(runs((s, i) => (s === 'old' ? 100 : 70) * noise[i]))
+  assert.equal(faster.verdict, 'new is lower')
+  assert.ok(Math.abs(faster.ratio - 0.7) < 0.03)
+  const rough = [1, 1.3, 0.8, 1.2, 0.9, 1.25, 1, 1.1]
+  assert.equal(compare(runs((_, i) => 100 * rough[i])).verdict, 'not shown')
+  assert.equal(compare(runs(() => 100)).verdict, 'the same within 5%')
+  // A machine that slows down steadily does not make either version look worse.
+  assert.ok(Math.abs(compare(runs((_, i) => 100 * 1.05 ** i)).ratio - 1) < 1e-9)
+  assert.equal(slowest([...Array(19).fill(1), 50]), 50)
+})
+
+const w = 96,
+  h = 64
+const picture = (f) => {
+  const data = new Uint8ClampedArray(4 * w * h)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set([...f(x, y), 255], 4 * (y * w + x))
+  return data
+}
+test('the difference people see is nought for the same picture and lies where the change is', () => {
+  const plain = picture((x, y) => [90 + x, 120, 60 + y])
+  const spot = picture((x, y) => (x >= 64 && y < 32 ? [220, 40, 40] : [90 + x, 120, 60 + y]))
+  const a = seen(plain, w, h, 59)
+  assert.equal(Math.max(...difference(a, seen(plain, w, h, 59))), 0)
+  const map = difference(a, seen(spot, w, h, 59))
+  const [worst] = patches(map, w, h)
+  assert.deepEqual([worst.x, worst.y], [64, 0])
+  assert.ok(worst.value > 0.4)
+  const black = seen(
+      picture(() => [0, 0, 0]),
+      w,
+      h,
+      59,
+    ),
+    white = seen(
+      picture(() => [255, 255, 255]),
+      w,
+      h,
+      59,
+    )
+  assert.ok(Math.abs(difference(black, white)[2000] - 0.968) < 0.01)
+})
+test('a steady mistake does not count as flicker, a restless one does', () => {
+  const f = (v) => Float32Array.from(v)
+  const truth = [f([0.2, 0.5]), f([0.3, 0.5])]
+  const steady = flicker(f([0.4, 0.5]), f([0.3, 0.5]), truth[1], truth[0])
+  assert.ok(Math.max(...steady) < 1e-6)
+  assert.ok(flicker(f([0.3, 0.9]), f([0.2, 0.5]), truth[1], truth[0])[1] > 0.39)
+})
+
+test('finer shapes are closed, larger by the square, and stay where they were', () => {
+  for (const n of [2, 3, 5]) {
+    const g = new T.SphereGeometry(1, 24, 16)
+    // One closed skin: corners at the same place count as one.
+    const before = g.index.count
+    g.setDrawRange(30, 60)
+    finer(g, n)
+    assert.equal(g.index.count, before * n * n)
+    assert.deepEqual([g.drawRange.start, g.drawRange.count], [30 * n * n, 60 * n * n])
+    const { position } = g.attributes
+    let most = 0
+    const edges = new Map()
+    const key = (i) => [0, 1, 2].map((k) => Math.round(position.getComponent(i, k) * 1e5) + 0).join()
+    for (let i = 0; i < position.count; i++)
+      most = Math.max(most, Math.hypot(position.getX(i), position.getY(i), position.getZ(i)))
+    assert.ok(most < 1.004)
+    for (let i = 0; i < g.index.count; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => key(g.index.array[i + k]))
+      for (const [p, q] of [
+        [a, b],
+        [b, c],
+        [c, a],
+      ]) {
+        const e = p < q ? p + '|' + q : q + '|' + p
+        edges.set(e, (edges.get(e) ?? 0) + 1)
+      }
+    }
+    assert.ok(
+      [...edges.values()].every((v) => v === 2),
+      'a gap at ' + n,
+    )
+  }
+  // Boxes keep hard edges as separate corners. They must still meet.
+  const box = finer(new T.BoxGeometry(1, 1, 1), 3)
+  const { position } = box.attributes
+  const places = new Set()
+  for (let i = 0; i < position.count; i++)
+    places.add([0, 1, 2].map((k) => position.getComponent(i, k).toFixed(6)).join())
+  // The corners, two on each edge, two on the diagonal of each face, one in each triangle.
+  assert.equal(places.size, 8 + 12 * 2 + 6 * 2 + 12)
+})
+
+test('every view and movement has a name of its own', () => {
+  const names = [...stills, ...clips].map((v) => v.name)
+  assert.equal(new Set(names).size, names.length)
+  for (const { frames, lead } of clips) assert.ok(frames.length > lead + 2)
+  for (const { frames } of flights) assert.equal(frames.length, 48)
+})

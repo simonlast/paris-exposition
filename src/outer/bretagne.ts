@@ -3,6 +3,7 @@ import { Form, letters, type XYZ } from '../cours/form.ts'
 import { arch, ellipse, rect, rim, wall, type P } from './alsace.ts'
 import { teaTerrace } from './bretagneGarden.ts'
 import relief from './bretonRelief.json' with { type: 'json' }
+import { rubble } from './masonry.ts'
 import { bretagne } from './plan.ts'
 import { slates } from './slates.ts'
 
@@ -11,10 +12,10 @@ import { slates } from './slates.ts'
 // z comes out of it towards the west, y is up. The cameras of A45689S, A47993 and plate
 // II-60 were solved together. The rooms were not photographed, so they stay dim behind
 // their glass. See research/atlas/bretagne.md.
-const cream = 0xded4bf
-const pale = 0xe6e0d2
+const cream = 0xccc4b1
+const pale = 0xd8d1c1
 const blue = 0x8d9fbe
-const granite = [0xa5a097, 0x9b978f, 0xaca69b, 0x9f988c, 0xa6a29a]
+const granite = [0x9d988a, 0x928d80, 0xa49e8f, 0x969082, 0x9e998b]
 const slate = [0x7c828b, 0x82878f, 0x777d87, 0x888c93, 0x7f838a, 0x7a8089]
 const zinc = 0x8b9196
 const dark = 0x2a2723
@@ -48,8 +49,7 @@ const stoneColour = (f: Form) => {
 }
 // Dressed granite, a little proud of the roughcast. Box by centre, foot and size.
 function block(f: Form, x: number, y: number, z: number, w: number, h: number, d: number) {
-  stoneColour(f)
-  f.box(x, y, z, w, h, d, 0.018)
+  f.at(0, 0, z + d / 2 - 0.016, 0, () => rubble(f, x, y, w, h, 0.022, d - 0.016, granite))
 }
 // The course above the footing. Blocks of uneven length with a raked joint, and here
 // and there one that hangs a little lower, as if the wall had been built with them.
@@ -59,16 +59,16 @@ function course(f: Form, from: number, to: number, y = 0.5, h = 0.22) {
     let w = 0.42 + 0.75 * f.random()
     if (to - x - w < 0.35) w = to - x
     const drop = f.random() < 0.14 ? 0.14 : 0.02 * f.random()
-    block(f, x + w / 2, y - drop, 0.012, w - 0.018, h + drop, 0.1)
+    block(f, x + w / 2, y - drop, -0.018, w - 0.018, h + drop, 0.1)
     x += w
   }
 }
 function loose(f: Form, at: [number, number, number, number][]) {
-  for (const [x, y, w, h] of at) block(f, x, y, 0.004, w, h, 0.09)
+  for (const [x, y, w, h] of at) block(f, x, y, -0.016, w, h, 0.09)
 }
 
 // Painted casements in a reveal: frame, one or more lights, thin glazing bars.
-interface Sash {
+export interface Sash {
   lights?: number
   cols?: number
   rows?: number
@@ -77,7 +77,7 @@ interface Sash {
   dim?: number
   colour?: number
 }
-function sash(
+export function sash(
   f: Form,
   [l, b, r, t]: number[],
   z: number,
@@ -88,6 +88,7 @@ function sash(
   const w = (r - l - 2 * frame) / lights
   for (let i = 0; i < lights; i++) {
     const [x0, x1] = [l + frame + i * w, l + frame + (i + 1) * w]
+    f.use('plaster', colour)
     if (i) f.box(x0, b + frame, z - 0.045, 0.045, t - b - 2 * frame, 0.1, 0.006)
     const [g0, g1, h0, h1] = [x0 + 0.022, x1 - 0.022, b + frame, t - frame]
     f.paint(colour, 0.97)
@@ -103,7 +104,7 @@ function sash(
   if (dim) room(f, [l, b, r, t], z - 0.1, dim)
 }
 // Dark walls right behind a window whose room nobody saw.
-function room(f: Form, [l, b, r, t]: number[], z: number, deep: number) {
+export function room(f: Form, [l, b, r, t]: number[], z: number, deep: number) {
   f.use('plaster', 0x3a352d)
   const [L, B, R, T] = [l - 0.12, b - 0.12, r + 0.12, t + 0.12]
   f.quad([L, B, z - deep], [R, B, z - deep], [R, T, z - deep], [L, T, z - deep])
@@ -232,7 +233,7 @@ function crest(f: Form, a: XYZ, b: XYZ) {
     f.use('tile', slate[i % slate.length], 0.85 * f.vary(0.08))
     f.tube([at(i / n), at((i + 1.08) / n)], (t) => (t ? 0.075 : 0.088), 10)
     const [x, y, z] = at((i + 0.12) / n, 0.06)
-    f.box(x, y, z, 0.045, 0.065, 0.045, 0.014)
+    f.box(x, y - 0.01, z, 0.05, 0.1, 0.05, 0.012)
   }
 }
 // Lead over a hip or in a valley.
@@ -246,17 +247,16 @@ function spike(f: Form, x: number, y: number, z: number, h: number) {
     x,
     z,
     [
-      [y - 0.3, 0.2],
-      [y - 0.05, 0.14],
-      [y + 0.05, 0.12],
-      [y + h - 0.1, 0.055],
-      [y + h - 0.1, 0.055],
-      [y + h - 0.085, 0.14],
-      [y + h - 0.05, 0.15],
-      [y + h, 0.01],
+      [y - 0.3, 0.24],
+      [y - 0.05, 0.17],
+      [y + 0.05, 0.14],
+      [y + h - 0.1, 0.066],
     ],
-    14,
+    4,
   )
+  f.use('zinc', 0x4e5156)
+  f.box(x, y + h - 0.1, z, 0.26, 0.03, 0.26, 0.006)
+  f.box(x, y + h - 0.07, z, 0.08, 0.05, 0.08, 0.01)
 }
 // Sloped coping of a gable, a flat white band that stands over the slates.
 function coping(f: Form, a: P, b: P, z: number, d = 0.28, up = 0.09) {
@@ -292,13 +292,13 @@ function chimney(f: Form, x: number, z: number, w: number, d: number, foot: numb
       for (let i = 0; i < n; i++) {
         const u = n === 1 ? 0 : (i - 0.5) * wide * 0.46
         f.use('plaster', 0x1d1b19)
-        f.box(u, shoulder - 0.36, face, 0.2, 0.24, 0.006)
-        f.use('roughcast', cream, 0.94)
+        f.box(u, shoulder - 0.38, face, 0.27, 0.3, 0.006)
+        f.use('roughcast', cream)
         rim(
           f,
-          rect(u - 0.135, shoulder - 0.395, u + 0.135, shoulder - 0.085),
-          rect(u - 0.1, shoulder - 0.36, u + 0.1, shoulder - 0.12),
-          face + 0.012,
+          rect(u - 0.15, shoulder - 0.4, u + 0.15, shoulder - 0.06),
+          rect(u - 0.13, shoulder - 0.38, u + 0.13, shoulder - 0.08),
+          face + 0.005,
           0.02,
         )
       }
@@ -318,7 +318,7 @@ function westFront(f: Form) {
   f.use('roughcast', cream)
   wall(f, rect(0, 0, 11.86, 4.85), 0, 0.42, [...windows.map(({ l, r }) => rect(l, 1.5, r, 3.12)), door])
   for (const { l, r, shut } of windows) {
-    sash(f, [l, 1.5, r, 3.12], -0.16, { rows: 4, curtain: l > 5 ? 0.62 : 0, frame: 0.08 })
+    sash(f, [l, 1.5, r, 3.12], -0.16, { rows: 3, curtain: l > 5 ? 0.667 : 0, frame: 0.08 })
     // A single long stone for the lintel, and a thinner one to sit under the sill.
     block(f, (l + r) / 2, 3.17, 0.012, r - l + 0.5, 0.46, 0.11)
     block(f, (l + r) / 2, 1.3, 0.06, r - l + 0.34, 0.17, 0.3)
@@ -326,7 +326,7 @@ function westFront(f: Form) {
     shutter(f, r + 0.03, 1.55, shut[1], 3.14, true)
   }
   course(f, 0.72, 3.3)
-  course(f, 8.45, 11.3)
+  course(f, 8.45, 11.84)
   loose(f, [
     [1.32, 1.62, 0.42, 0.2],
     [1.15, 0.24, 0.5, 0.17],
@@ -336,20 +336,16 @@ function westFront(f: Form) {
 
   // Doorway, a plank door folded back into a dark hall, and the name over it.
   room(f, [5.95, 0.75, 8, 3.2], -0.42, 1.5)
-  f.use('plaster', blue)
-  rim(f, rect(5.95, 0.75, 8, 3.2), rect(6.05, 0.76, 7.9, 3.1), -0.14, 0.14)
   f.at(7.86, 0, -0.4, 84, () => {
     f.use('plaster', blue, 0.92)
     f.box(-0.5, 0.78, 0, 0.9, 2.3, 0.05, 0.006)
     f.paint(blue)
     for (const y of [1.0, 1.85, 2.75]) f.box(-0.5, y, 0.03, 0.86, 0.11, 0.03, 0.006)
   })
-  // Its name is painted on the long lintel, under a blue board (A47993).
-  block(f, 7, 3.2, 0.012, 2.6, 0.42, 0.12)
-  f.use('plaster', blue)
-  f.box(7, 3.63, 0.05, 2.6, 0.2, 0.12, 0.01)
+  // Its name stands on the long lintel, small and close under the tie of the porch (A47993).
+  block(f, 6.95, 3.07, 0.012, 3.4, 0.48, 0.12)
   f.use('plaster', 0x2b2a2c)
-  letters(f, 'BRETAGNE', 7, 3.31, 0.074, 1.5, 0.19, 0.03, 0.006)
+  letters(f, 'BRETAGNE', 7.14, 3.235, 0.076, 1.3, 0.165, 0.022, 0.04)
 }
 // Granite at the north-west corner, long and short by turns (plate II-60).
 function quoins(f: Form) {
@@ -409,7 +405,7 @@ function porch(f: Form) {
   carving(f)
 
   // The front slope carried on over the steps.
-  const [l, r, out, eave] = [5.2, 8.84, 1.83, 3.06]
+  const [l, r, out, eave] = [5.2, 8.78, 1.83, 3.06]
   const head = west(0.36)
   slates(
     f,
@@ -424,16 +420,44 @@ function porch(f: Form) {
   gutter(f, [l - 0.02, eave + 0.02, out + 0.07], [r + 0.02, eave + 0.02, out + 0.07], 0.06)
   f.use('plaster', blue)
   for (const x of [l + 0.03, r - 0.03])
-    f.bar([x, eave - 0.05, out - 0.02], [x, head - 0.05, 0.34], 0.06, 0.17)
-  for (const x of [5.62, 8.42]) {
-    // Post on a small console, a long brace and a tie.
-    f.box(x, 1.72, 0.1, 0.17, 2.7, 0.17, 0.012)
-    f.box(x, 1.6, 0.1, 0.13, 0.13, 0.13, 0.03)
-    f.bar([x, 2.05, 0.14], [x, 3.02, 1.52], 0.12, 0.15)
-    f.bar([x, 3.02, 0.1], [x, 3.02, 1.72], 0.1, 0.12)
-    f.bar([x, 3.06, 0.16], [x, 3.7, 0.82], 0.09, 0.1)
+    f.bar([x, eave - 0.05, out - 0.02], [x, head - 0.05, 0.34], 0.05, 0.1)
+  // Two frames of a post, a tie and a brace, measured on A47993 and A45689S. The tie
+  // runs out to the rafter just over the name. The post ends in a collar and a round foot.
+  for (const x of [5.97, 8.3]) {
+    f.box(x, 2.1, 0.11, 0.17, 2.3, 0.17, 0.012)
+    f.bar([x, 3.45, 0.1], [x, 3.45, 1.36], 0.13, 0.17)
+    f.bar([x, 2.3, 0.14], [x, 3.4, 1.26], 0.13, 0.17)
+    f.box(x, 1.9, 0.11, 0.165, 0.22, 0.165, 0.03)
+    f.paint(pale)
+    f.box(x, 2.1, 0.115, 0.2, 0.13, 0.2, 0.012)
+    f.paint(blue)
   }
-  f.box((l + r) / 2, 2.97, out - 0.16, r - l, 0.12, 0.1, 0.01)
+  // The purlin half way up, its cut end left pale.
+  f.box((l + r) / 2 - 0.02, 3.62, 0.86, r - l - 0.06, 0.12, 0.12, 0.01)
+  f.paint(pale)
+  f.box(r - 0.02, 3.62, 0.86, 0.06, 0.12, 0.12, 0.01)
+  // The gutter drains by a thin pipe that comes back to the brace and follows it down.
+  f.use('metal', zinc)
+  f.tube(
+    [
+      [8.2, eave - 0.03, out + 0.07],
+      [8.3, 2.98, 1.45],
+      [8.4, 2.95, 0.92],
+      [8.4, 2.42, 0.36],
+      [8.41, 2.3, 0.24],
+      [8.41, 1.95, 0.2],
+    ],
+    0.028,
+    8,
+  )
+  f.tube(
+    [
+      [8.78, 1.5, 0.05],
+      [8.78, 0.04, 0.05],
+    ],
+    0.03,
+    8,
+  )
 }
 
 // The carved stone at the head of the steps, a man in a round hat who bends forward. Its
@@ -554,16 +578,19 @@ function lucarne(f: Form) {
   // Blue rafter ends all along the eaves.
   f.use('plaster', blue)
   const slope = (y1 - y0) / (e - k)
-  for (let x = x0 + 0.55; x < x1 - 0.4; x += 0.46)
-    f.bar([x, y0 - 0.075, e - 0.03], [x, y0 - 0.075 + 0.55 * slope, e - 0.58], 0.07, 0.09)
+  for (let x = x0 + 0.55; x < x1 - 0.4; x += 0.46) {
+    // Near a hip the rafter stops under the slope of the side.
+    const run = Math.min(0.55, (0.8 * Math.min(x - x0, x1 - x) * (y1 - y0)) / 3.05 / slope)
+    f.bar([x, y0 - 0.085, e - 0.03], [x, y0 - 0.085 + run * slope, e - 0.03 - run], 0.07, 0.09)
+  }
   for (const [x, s] of [
     [x0, 1],
     [x1, -1],
   ])
     for (let q = e - 0.75; q > back(y0) + 0.2; q -= 0.46)
       f.bar(
-        [x + s * 0.03, y0 - 0.075, q],
-        [x + s * 0.5, y0 - 0.075 + (0.47 * (y1 - y0)) / 3.05, q],
+        [x + s * 0.03, y0 - 0.085, q],
+        [x + s * 0.4, y0 - 0.085 + (0.37 * (y1 - y0)) / 3.05, q],
         0.07,
         0.09,
       )
@@ -700,8 +727,8 @@ function lowRooms(f: Form) {
       make(Math.hypot(to[0] - from[0], to[1] - from[1])),
     )
   const [a, b, c, d] = [outline[1], outline[2], outline[3], outline[4]]
-  const crown = 3.74,
-    tall = 3.93
+  const crown = 3.7,
+    tall = 3.7
   const bay = (length: number, l: number, r: number) => {
     f.use('roughcast', cream)
     wall(f, rect(0, 0, length, tall), 0, 0.4, [rect(l, 1.72, r, 3.24)])
@@ -709,8 +736,8 @@ function lowRooms(f: Form) {
     sash(f, [l, 1.72, r, 3.24], -0.13, {
       lights: 4,
       cols: 2,
-      rows: 4,
-      curtain: 0.62,
+      rows: 3,
+      curtain: 0.667,
       frame: 0.075,
       dim: 1.1,
     })
@@ -718,7 +745,7 @@ function lowRooms(f: Form) {
     for (const k of [1, 3])
       f.box(l + ((r - l) * k) / 4 - (k - 2) * 0.02, 1.76, -0.12, 0.1, 1.45, 0.13, 0.008)
     block(f, (l + r) / 2, 1.54, 0.07, r - l + 0.4, 0.17, 0.34)
-    course(f, 0.05, length - 0.3)
+    course(f, 0, length)
     loose(f, [
       [1.3, 0.24, 0.95, 0.22],
       [length - 1.9, 0.2, 0.42, 0.2],
@@ -735,8 +762,8 @@ function lowRooms(f: Form) {
     f.use('roughcast', cream)
     wall(f, rect(0, 0, l, crown), 0, 0.4, [rect(0.64, 1.72, 1.62, 3.24)])
     wall(f, rect(r, 0, length, crown), 0, 0.4, [rect(r + 1.0, 1.72, r + 2.9, 3.24)])
-    sash(f, [0.64, 1.72, 1.62, 3.24], -0.13, { lights: 1, rows: 4, curtain: 0.62 })
-    sash(f, [r + 1, 1.72, r + 2.9, 3.24], -0.13, { lights: 2, rows: 4, curtain: 0.62 })
+    sash(f, [0.64, 1.72, 1.62, 3.24], -0.13, { lights: 1, rows: 3, curtain: 0.667 })
+    sash(f, [r + 1, 1.72, r + 2.9, 3.24], -0.13, { lights: 2, rows: 3, curtain: 0.667 })
     block(f, 1.13, 1.54, 0.07, 1.36, 0.17, 0.34)
     block(f, r + 1.95, 1.54, 0.07, 2.3, 0.17, 0.34)
     course(f, 0.05, l - 0.02)
@@ -756,15 +783,30 @@ function lowRooms(f: Form) {
         block(f, x + (s * w) / 2, y, -0.19, w, h - 0.014, 0.44)
         y += h
       }
-      f.use('roughcast', cream)
+      // The bakes do not reach this far, so the shade of the porch is in the paint.
+      f.use('roughcast', cream, 0.55)
       f.at(x, 0, 0, s < 0 ? 90 : -90, () =>
         wall(f, s < 0 ? rect(-deep, 0, 0, crown) : rect(0, 0, deep, crown), 0, 0.1),
       )
     }
+    // An upright slab guards the foot of the steps. Base stones go down to the ground.
+    block(f, 4.15, 0, 0.06, 0.34, 1.92, 0.62)
+    for (const [from, to] of [
+      [0, l],
+      [r, length],
+    ]) {
+      let x = from
+      while (x < to - 0.05) {
+        let w = 0.55 + 0.6 * f.random()
+        if (to - x - w < 0.4) w = to - x
+        block(f, x + w / 2, 0, -0.03, w - 0.014, 0.49, 0.14)
+        x += w
+      }
+    }
     // Back of the porch: glazed doors between two windows.
     f.at(0, 0, -deep, 0, () => {
       const m = (l + r) / 2
-      f.use('roughcast', cream)
+      f.use('roughcast', cream, 0.42)
       wall(f, rect(l, 0, r, crown), 0, 0.3, [
         rect(m - 0.85, floor, m + 0.85, 3.1),
         rect(l + 0.45, 1.72, m - 1.25, 3.1),
@@ -773,9 +815,9 @@ function lowRooms(f: Form) {
       sash(f, [m - 0.85, floor, m + 0.85, 3.1], -0.12, { rows: 5, frame: 0.08 })
       f.use('plaster', blue)
       for (const s of [-1, 1]) f.box(m + s * 0.4, floor + 0.1, -0.13, 0.66, 0.55, 0.05, 0.01)
-      sash(f, [l + 0.45, 1.72, m - 1.25, 3.1], -0.12, { rows: 4, curtain: 0.62 })
-      sash(f, [m + 1.25, 1.72, r - 0.45, 3.1], -0.12, { rows: 4, curtain: 0.62 })
-      f.use('plaster', 0xb9b2a4)
+      sash(f, [l + 0.45, 1.72, m - 1.25, 3.1], -0.12, { rows: 3, curtain: 0.667 })
+      sash(f, [m + 1.25, 1.72, r - 0.45, 3.1], -0.12, { rows: 3, curtain: 0.667 })
+      f.use('plaster', 0x6f6a60)
       f.quad([l, 3.22, 0], [r, 3.22, 0], [r, 3.22, deep], [l, 3.22, deep])
       f.quad([l, 3.22, deep], [r, 3.22, deep], [r, 3.22, 0], [l, 3.22, 0])
     })
@@ -834,42 +876,53 @@ function lowRooms(f: Form) {
   // Two bends run into a cast head beside the window.
   const hopper = (x: number, z: number, bearing: number) =>
     f.at(x, 0, z, bearing, () => {
-      f.use('zinc', zinc)
+      f.use('plaster', blue)
       f.lathe(
         0,
-        0.13,
+        0.16,
         [
-          [2.62, 0.05],
-          [2.7, 0.07],
-          [2.84, 0.12],
-          [2.9, 0.12],
-          [2.9, 0.1],
+          [2.58, 0.055],
+          [2.64, 0.075],
+          [2.68, 0.075],
+          [2.76, 0.125],
+          [2.84, 0.15],
+          [2.86, 0.17],
+          [2.9, 0.17],
+          [2.9, 0.145],
+          [2.8, 0.1],
         ],
-        12,
+        20,
       )
+      // An arm from each of the two gutters that meet here.
+      f.use('zinc', zinc)
+      for (const s of [-1, 1]) {
+        f.tube(
+          [
+            [s * 0.42, 3.24, 0.68],
+            [s * 0.42, 3.12, 0.66],
+            [s * 0.36, 3.02, 0.5],
+            [s * 0.2, 2.96, 0.28],
+            [s * 0.07, 2.9, 0.18],
+            [s * 0.06, 2.82, 0.16],
+          ],
+          0.04,
+          12,
+        )
+        f.lathe(
+          s * 0.42,
+          0.68,
+          [
+            [3.13, 0.046],
+            [3.19, 0.052],
+            [3.24, 0.052],
+          ],
+          12,
+        )
+      }
       f.tube(
         [
-          [-0.55, 3.16, 0.55],
-          [-0.42, 3.0, 0.4],
-          [-0.12, 2.95, 0.18],
-          [0, 2.86, 0.13],
-        ],
-        0.04,
-        10,
-      )
-      f.tube(
-        [
-          [0.42, 3.16, 0.6],
-          [0.36, 3.02, 0.42],
-          [0.1, 2.95, 0.18],
-          [0, 2.86, 0.13],
-        ],
-        0.04,
-        10,
-      )
-      f.tube(
-        [
-          [0, 2.66, 0.13],
+          [0, 2.62, 0.15],
+          [0, 2.5, 0.13],
           [0, 0.02, 0.13],
         ],
         0.048,
@@ -910,38 +963,42 @@ function gables(f: Form) {
         [1.05, 7.35],
         [1.28, 8.15],
         [1.28, 8.42],
-        [0.1, 9.79],
-        [-0.1, 9.79],
+        [0.02, 9.87],
+        [-0.04, 9.86],
         [-1.28, 8.42],
         [-1.28, 8.15],
         [-1.05, 7.35],
       ]
       f.use('roughcast', cream)
-      wall(f, gable, 0, 0.26, [rect(-0.53, 6.42, 0.53, 7.66)])
-      sash(f, [-0.53, 6.42, 0.53, 7.66], -0.12, { rows: 3, dim: 0.6, frame: 0.06 })
-      f.use('plaster', 0x9a958a)
-      f.box(0, 7.68, 0.004, 1.3, 0.2, 0.05, 0.012)
+      const recess = [
+        [-0.24, 8.32],
+        [-0.12, 8.14],
+        [0.12, 8.14],
+        [0.24, 8.32],
+        [0.24, 8.72],
+        [0.12, 8.9],
+        [-0.12, 8.9],
+        [-0.24, 8.72],
+      ] as P[]
+      const holes = [rect(-0.53, 6.42, 0.53, 7.72)]
+      // The middle one has a long eight-sided niche with a small cross of four lobes.
+      if (i === 1) holes.push(recess)
+      wall(f, gable, 0.12, 0.46, holes)
+      sash(f, [-0.53, 6.42, 0.53, 7.72], -0.14, { rows: 3, dim: 0.6, frame: 0.06 })
       if (i === 1) {
-        // The middle one bears a round boss with a cross of four lobes.
-        f.use('plaster', 0xa59f92)
-        rim(f, ellipse(0, 8.55, 0.25, 0.3, 24), ellipse(0, 8.55, 0.19, 0.24, 24), 0.03, 0.04)
-        f.paint(0x6f6a60)
-        f.slab(
-          ellipse(0, 8.55, 0.19, 0.24, 24).map((p) => [...p]),
-          0.002,
-          0.004,
-        )
-        f.paint(0xa59f92)
+        f.use('roughcast', cream, 0.45)
+        wall(f, rect(-0.26, 8.1, 0.26, 8.94), -0.1, 0.02)
+        f.use('plaster', 0x6f6a60)
         for (const [u, v] of [
-          [0, 0.1],
-          [0, -0.1],
-          [0.08, 0],
-          [-0.08, 0],
+          [0, 0.11],
+          [0, -0.11],
+          [0.085, 0],
+          [-0.085, 0],
         ])
           f.slab(
-            ellipse(u, 8.55 + v, 0.058, 0.07, 14).map((p) => [...p]),
-            0.006,
-            0.02,
+            ellipse(u, 8.52 + v, 0.06, 0.075, 14).map((p) => [...p]),
+            -0.09,
+            0.04,
           )
       }
     })

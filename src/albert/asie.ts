@@ -78,7 +78,7 @@ function lights(f: Form, x: number, y: number, w: number, h: number, z: number, 
 type Roof = { out: number; low: number; high: number; pitch: number; lift: number }
 const main: Roof = { out: 1.24, low: heights.eave, high: heights.roof, pitch: 0.212, lift: 0.34 }
 const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2 }
-const glaze = [0x738072, 0x808c7c, 0x68766a, 0x8c9787, 0x7a877a]
+const glaze = [0x7f8a7a, 0x8d9786, 0x74806f, 0x98a08e, 0x858f7f]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -112,7 +112,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       for (let k = 0; k < 6; k++) f.quad(point(s, k, w, 0.02), point(s, k + 1, w, 0.02), point(t, k + 1, w * 0.88, 0.012), point(t, k, w * 0.88, 0.012))
       if (j === 0) {
         // Round end tile, pale where the glaze is worn.
-        f.use('tile', 0x8d9a8a, f.vary(0.12))
+        f.use('tile', 0x7d8878, f.vary(0.16))
         const y = top(u, s) + 0.02
         for (let k = 0; k < 12; k++) {
           const [c, e] = [k, k + 1].map((q) => (q * Math.PI) / 6)
@@ -132,7 +132,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
         c.push([[l - p * 0.24, top(l, d) + 0.012, d], [l, top(l, d) - 0.018, d], [l + p * 0.24, top(l, d) + 0.012, d]])
       }
       for (let j = 0; j < 4; j++) for (const k of [0, 1]) f.quad(c[j][k], c[j][k + 1], c[j + 1][k + 1], c[j + 1][k])
-      f.use('tile', 0x93a08f, f.vary(0.12))
+      f.use('tile', 0x7f8a79, f.vary(0.16))
       const y = top(l, e)
       const lip: XYZ[] = [[l - p * 0.25, y + 0.012, e + 0.012], [l - p * 0.21, y - 0.05, e + 0.016], [l, y - 0.095, e + 0.02], [l + p * 0.21, y - 0.05, e + 0.016], [l + p * 0.25, y + 0.012, e + 0.012], [l, y - 0.018, e + 0.012]]
       for (let k = 1; k < 5; k++) f.tri(lip[0], lip[k], lip[k + 1])
@@ -206,6 +206,9 @@ function corbels(f: Form, long: number, [a, b]: Ends) {
     if ((a < 0 && x < 0.95) || (b < 0 && long - x < 0.95)) continue
     corbel(f, Math.min(long - 0.08, Math.max(0.08, x)), 0, y)
   }
+  // The wall between them is lost in shade, except for a strip at the foot.
+  f.use('wood', 0x34302a)
+  f.box(long / 2, y + 0.2, 0, long, 0.56, 0.05)
   if (b > 0)
     f.at(long, 0, 0, -45, () => {
       for (const [k, out] of [0.72, 1.02, 1.32, 1.58].entries()) {
@@ -370,18 +373,23 @@ function walls(f: Form) {
       from,
       to,
       ends,
-      holes: holes.map(([x, wide]) => rect(x - wide / 2, x + wide / 2, 0.99, tall ? 5.45 : 3.6)),
+      holes: holes.map(([x, wide]) => rect(x - wide / 2, x + wide / 2, 0.99, !tall ? 3.6 : wide > 1.2 ? 5.45 : 4.4)),
       dress: (g) => {
         for (const [x, wide] of holes) {
-          lights(g, x, 0.99, wide, tall ? 3.55 : 2.61, -0.3, wide > 1.4 ? 3 : 2, 0x3b2a22)
-          if (!tall) continue
+          if (!tall) {
+            lights(g, x, 0.99, wide, 2.61, -0.3, wide > 1.4 ? 3 : 2, 0x3b2a22)
+            continue
+          }
+          // Blind recesses with a dark glazed tablet above (A45446S).
           g.use('plaster', cream)
+          g.box(x, 0.94, -0.36, wide + 0.1, 4.6, 0.06)
+          if (wide < 1.2) continue
           g.box(x, 4.52, -0.17, wide, 0.27, 0.3)
-          lights(g, x, 4.785, wide, 0.665, -0.3, 6, 0x5b5d55)
+          lights(g, x, 4.785, wide, 0.665, -0.26, 6, 0x3a4440)
         }
       },
     })
-  const tall = [[2.85, 1.9], [7.1, 1.6], [10.7, 1.5], [16.2, 1.9]]
+  const tall = [[2.85, 1.9], [7.1, 1.6], [10.7, 1.5], [13.8, 1.6], [17.2, 1]]
   plain([W, asie.outerNorth], [-31.2, asie.outerNorth], [1, 1], tall)
   plain([-31.2, asie.outerSouth], [W, asie.outerSouth], [1, 1], tall.map(([x, wide]) => [19 - x, wide]))
   plain([-31.2, asie.outerNorth], [-31.2, -7.5], [1, -1], [[3.3, 1.4]], false)
@@ -526,7 +534,7 @@ function vestibule(f: Form) {
 }
 // Red lacquered door: a panel over it, a round of open lattice and a fret below.
 function door(f: Form, c: number, y: number, z: number, w: number) {
-  const red = 0x55281b,
+  const red = 0x47241a,
     dark = 0x2b1a15
   f.use('wood', dark)
   f.box(c, y, z - 0.06, w, 4, 0.05)

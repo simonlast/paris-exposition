@@ -38,6 +38,11 @@ export function readTrees(buffer: ArrayBuffer): Tree[] {
   return trees
 }
 
+const chance = (seed: number, k: number) => {
+  const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453
+  return v - Math.floor(v)
+}
+
 // Continuous tubes, one per limb. A fork starts inside its parent.
 // `skip` keeps one ring in so many along straight distant limbs.
 export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coarse = false, skip = coarse ? 3 : 1) {
@@ -65,7 +70,7 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
     const thick = nodes[6 * first + 3]
     const sides = coarse
       ? thick > 0.12 ? 7 : 3
-      : thick > 0.15 ? 24 : thick > 0.07 ? 9 : thick > 0.03 ? 6 : 4
+      : thick > 0.15 ? 40 : thick > 0.07 ? 9 : thick > 0.03 ? 6 : thick > 0.009 ? 4 : 3
     const path = chain.filter((_, j) => j % skip === 0 || j === chain.length - 1)
     const rings = path.map((node) => ({ p: at(node), r: nodes[6 * node + 3], light: nodes[6 * node + 4] }))
     // The bole spreads into its roots over the last half metre, too short a
@@ -79,6 +84,37 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
         const t = (y - a.p.y) / (b.p.y - a.p.y)
         rings.splice(j, 0, { p: a.p.clone().lerp(b.p, t), r: T.MathUtils.lerp(a.r, b.r, t), light: T.MathUtils.lerp(a.light, b.light, t) })
       }
+    // Wood never thins at a stroke, and its joints are bends rather than corners.
+    for (let j = rings.length - 2; j >= (rooted ? 8 : 0); j--) rings[j].r = Math.min(rings[j].r, 1.3 * rings[j + 1].r + 0.003)
+    if (skip === 1 && !coarse && (thick > 0.012 || !least))
+      for (let j = rings.length - 2; j >= 1; j--) {
+        const [o, a, b, c] = [rings[j - 1], rings[j], rings[j + 1], rings[Math.min(j + 2, rings.length - 1)]]
+        if (a.p.distanceTo(b.p) < 0.14) continue
+        const p = a.p.clone().add(b.p).multiplyScalar(0.5625).addScaledVector(o.p, -0.0625).addScaledVector(c.p, -0.0625)
+        // A twig changes its mind at every bud.
+        const kink = 0.13 * a.p.distanceTo(b.p) * (1 - T.MathUtils.smoothstep(a.r, 0.01, 0.035))
+        if (kink > 0) p.add(new T.Vector3(chance(p.x, 1) - 0.5, chance(p.y, 2) - 0.5, chance(p.z, 3) - 0.5).multiplyScalar(kink))
+        rings.splice(j + 1, 0, { p, r: (a.r + b.r) / 2, light: (a.light + b.light) / 2 })
+      }
+    // A limb leaves its parent through a collar.
+    if (from >= 0 && !coarse && rings.length > 3 && thick > 0.03) {
+      // It has to swell outside the bark of the parent, so count from there.
+      const wide = nodes[6 * from + 3], own = rings[1].r
+      // One that leaves almost along its parent slips out of it. Swollen, it
+      // would break through the bark again and again.
+      const up = nodes[6 * from + 5] < 0 ? new T.Vector3(0, 1, 0) : at(from).sub(at(nodes[6 * from + 5])).normalize()
+      const steep = T.MathUtils.smoothstep(Math.sqrt(1 - Math.min(1, rings[Math.min(3, rings.length - 1)].p.clone().sub(rings[0].p).normalize().dot(up) ** 2)), 0.35, 0.85)
+      for (const [out, more] of [[0.75, 1.42], [1.1, 1.3], [1.6, 1.15], [2.4, 1.04]]) {
+        let left = out * wide, j = 1
+        while (j < rings.length - 1 && left > rings[j].p.distanceTo(rings[j - 1].p)) left -= rings[j].p.distanceTo(rings[j - 1].p), j++
+        const [a, b] = [rings[j - 1], rings[j]]
+        const t = left / a.p.distanceTo(b.p)
+        const r = Math.min(own * T.MathUtils.lerp(1, more, steep), wide * 0.95)
+        if (t > 0.95 || t < 0.05) {
+          if (j > 1 || t > 0.5) rings[t > 0.5 ? j : j - 1].r = Math.max(r, rings[t > 0.5 ? j : j - 1].r)
+        } else rings.splice(j, 0, { p: a.p.clone().lerp(b.p, t), r: Math.max(r, j > 1 ? Math.min(a.r, b.r) : 0), light: b.light })
+      }
+    }
     const points = rings.map(({ p }) => p)
     const tangent = new T.Vector3(),
       right = new T.Vector3(1, 0, 0),
@@ -89,12 +125,24 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
     right.applyQuaternion(turn)
     last.copy(tangent)
     // Whole repeats around the limb keep the bark at a constant scale.
-    const repeats = Math.max(1, Math.round((2 * Math.PI * thick) / 0.95))
+    const repeats = Math.max(1, Math.round((2 * Math.PI * thick) / 1.5))
     const scale = repeats / (2 * Math.PI * thick)
     let along = first * 0.37
+    // The parent's axis, for the skin that runs on across the joint.
+    const foot = from >= 0 ? at(from) : null, wide = from >= 0 ? nodes[6 * from + 3] : 0
+    const axis = foot && nodes[6 * from + 5] >= 0 ? foot.clone().sub(at(nodes[6 * from + 5])).normalize() : new T.Vector3(0, 1, 0)
+    const toneOf = (r: number) => 0.3 + 0.6 * T.MathUtils.smoothstep(r, 0.006, 0.055) + 0.1 * T.MathUtils.smoothstep(r, 0.045, 0.24)
+    const reach = new T.Vector3()
+    let gone = 0, bark = 0
     const row = out.position.length / 3
     for (const [j, p] of points.entries()) {
-      if (j) along += p.distanceTo(points[j - 1])
+      if (j) {
+        const step = p.distanceTo(points[j - 1])
+        gone += step
+        along += step
+        // The scan narrows with the limb, so it has to shorten with it too.
+        bark += (step * thick) / Math.max(rings[j].r, 0.3 * thick)
+      }
       tangent.subVectors(points[Math.min(j + 1, points.length - 1)], points[Math.max(0, j - 1)]).normalize()
       turn.setFromUnitVectors(last, tangent)
       right.applyQuaternion(turn)
@@ -104,27 +152,47 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
       const end = j === points.length - 1
       let r = fork ? Math.min(rings[j].r * 0.8, thick * 1.35) : rings[j].r
       if (end) r *= 0.4
-      for (let k = 0; k <= sides; k++) {
-        const a = (2 * Math.PI * (k % sides)) / sides
-        // Buttressed foot and shallow flutes on the oldest wood.
-        const old = T.MathUtils.smoothstep(thick, 0.12, 0.25)
-        const foot = from < 0 ? Math.exp(-Math.max(0, p.y) * 2.6) : 0
+      // Buttressed foot, and flutes that run up the oldest wood below each
+      // limb, drift round it and swell where a branch once stood.
+      const old = T.MathUtils.smoothstep(thick, 0.12, 0.25)
+      const swell = (a: number, y: number) => {
+        const foot = from < 0 ? Math.exp(-Math.max(0, y) * 2.6) : 0
         // Six roots of unequal strength, each a ridge that dies out upwards.
         const ridge = Math.max(0, Math.sin(3 * a + 0.9 * Math.sin(a + 0.7)) * Math.cos(1.5 * a + 0.4) + 0.25 * Math.sin(5 * a))
-        const spread = rooted ? Math.exp(-Math.max(0, p.y + 0.02) * 6.5) * (0.14 + 0.85 * ridge) : 0
-        const flute =
-          1 +
-          old * (0.035 * Math.sin(3 * a + p.y * 0.7) + 0.022 * Math.sin(5 * a - p.y * 1.3)) +
-          foot * 0.16 * Math.sin(5 * a + 1.2) +
-          spread
+        const spread = rooted ? Math.exp(-Math.max(0, y + 0.02) * 6.5) * (0.14 + 0.85 * ridge) : 0
+        const drift = a + 0.35 * Math.sin(0.8 * y + 1)
+        const groove = Math.abs(Math.sin(2.5 * drift + 0.8 * Math.sin(drift - 0.4 * y))) ** 0.6 - 0.75
+        const knot = Math.max(0, Math.sin(a - 1.9 * y) * Math.sin(2.7 * y + 2 * Math.sin(a))) ** 3
+        return [1 + old * (0.03 * Math.sin(3 * a + y * 0.7) + 0.075 * groove + 0.06 * knot) + foot * 0.16 * Math.sin(5 * a + 1.2) + spread, spread]
+      }
+      for (let k = 0; k <= sides; k++) {
+        const a = (2 * Math.PI * (k % sides)) / sides
+        const [flute, spread] = swell(a, p.y)
         point.copy(right).multiplyScalar(Math.cos(a)).addScaledVector(across, Math.sin(a))
         out.position.push(p.x + point.x * r * flute, p.y + point.y * r * flute, p.z + point.z * r * flute)
+        if (old) {
+          // The surface turns with its flutes.
+          const e = 0.05, lean = (swell(a + e, p.y)[0] - swell(a - e, p.y)[0]) / (2 * e * flute)
+          point.addScaledVector(right, lean * Math.sin(a)).addScaledVector(across, -lean * Math.cos(a))
+        }
         point.y += 1.1 * spread
         point.normalize()
+        // The crease of a fork is filled with bark, so its skin turns from one
+        // limb into the other.
+        if (foot && thick > 0.03) {
+          reach.fromArray(out.position, out.position.length - 3).sub(foot)
+          reach.addScaledVector(axis, -reach.dot(axis))
+          const off = reach.length()
+          const join = 0.85 * (1 - T.MathUtils.smoothstep(off, 0.95 * wide, 1.75 * wide))
+          if (off > 0.3 * wide && join > 0) {
+            reach.multiplyScalar(1 / off)
+            point.lerp(reach, join * T.MathUtils.smoothstep(point.dot(reach), -0.35, 0.35)).normalize()
+          }
+        }
         out.normal.push(point.x, point.y, point.z, 0)
-        out.uv.push((k / sides) * repeats, along * scale)
+        out.uv.push((k / sides) * repeats, (first * 0.37 + bark) * scale)
         const light = rings[j].light * (p.y < 0.35 ? 0.55 + 1.3 * Math.max(0, p.y) : 1)
-        out.leaf.push(light, 0, T.MathUtils.clamp((0.05 - r) * 8, 0, 0.3), thick > 0.05 ? 1 : 0.4)
+        out.leaf.push(light, 0, T.MathUtils.clamp((0.05 - r) * 8, 0, 0.3), T.MathUtils.lerp(Math.max(toneOf(r), toneOf(wide)), toneOf(r), foot ? T.MathUtils.smoothstep(gone, wide, 5 * wide) : 1))
         if (j && k) {
           const q = row + j * (sides + 1) + k
           out.index.push(q - sides - 2, q - sides - 1, q - 1, q - sides - 1, q, q - 1)
@@ -132,6 +200,32 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
       }
     }
   }
+  // Up close a twig carries buds and the stubs of last year's side shoots.
+  if (!coarse && least < 0.01)
+    for (let i = 1; i < count; i++) {
+      const r = nodes[6 * i + 3], parent = nodes[6 * i + 5]
+      if (r < 0.0075 || r > 0.03 || r < least || children[i].length > 1 || parent < 1 || chance(i, 5) > 0.55) continue
+      const p = at(i), d = p.clone().sub(at(parent)).normalize()
+      const side = new T.Vector3(chance(i, 6) - 0.5, chance(i, 7) - 0.35, chance(i, 8) - 0.5)
+      side.addScaledVector(d, -side.dot(d)).normalize()
+      const turn = d.clone().cross(side)
+      const long = 0.03 + 0.13 * chance(i, 9) ** 2, thin = Math.min(0.0055, 0.45 * r)
+      const tip = p.clone().addScaledVector(side, 0.75 * long).addScaledVector(d, 0.66 * long)
+      const row = out.position.length / 3
+      for (let k = 0; k < 3; k++) {
+        const a = 2.0944 * k
+        const n = d.clone().multiplyScalar(-Math.cos(a)).addScaledVector(turn, Math.sin(a))
+        out.position.push(p.x + thin * n.x, p.y + thin * n.y, p.z + thin * n.z)
+        out.normal.push(n.x, n.y, n.z, 0)
+      }
+      out.position.push(tip.x, tip.y, tip.z)
+      out.normal.push(side.x, side.y, side.z, 0)
+      for (let k = 0; k < 4; k++) {
+        out.uv.push(0.05 * k, 0.1 * k)
+        out.leaf.push(nodes[6 * i + 4], 0, 0.25, 0.34)
+      }
+      out.index.push(row, row + 1, row + 3, row + 1, row + 2, row + 3, row + 2, row, row + 3)
+    }
   const g = new T.BufferGeometry()
   const bytes = Uint8Array.from(out.leaf, (v) => Math.round(255 * Math.max(0, Math.min(1, v))))
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(out.position), 3))

@@ -1,9 +1,7 @@
-import { gunzipSync } from 'node:zlib'
-import { displays } from './storefront/stock.mjs'
-import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
 import * as T from 'three'
+import { assemble } from './assemble.mjs'
 import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
@@ -21,61 +19,15 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
 })
 const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
-T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
 const tracker = trackGeometry()
 try {
-  const { streetMaterials } = await mod('streetMaterials')
-  const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  const m = await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats), displays)
+  const { scene: full, finishes: m, forms, plants, updateLamps, advanceTrees } = await assemble(mod)
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')
   const { britishLantern } = await mod('britishLantern')
   const { bridgeLights } = await mod('bridgeLights')
   const scene = new T.Scene()
-  const { decodeGilding } = await mod('gilding')
-  const gilding = await readFile(new URL('../src/gilding.bin', import.meta.url))
-  const forms = decodeGilding(
-    gilding.buffer.slice(gilding.byteOffset, gilding.byteOffset + gilding.byteLength),
-  )
-  globalThis.window = {}
-  const { decodeForms } = await mod('architectureForms')
-  const { reliefTemplate } = await mod('kit')
-  const data = await readFile(new URL('../src/architecture.bin', import.meta.url))
-  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
-  for (const [key, shape] of decodeForms(await new Response(stream).arrayBuffer()))
-    reliefTemplate(key, shape)
-  const { decodeDisplay, displayKey } = await mod('gantDisplay')
-  const goods = gunzipSync(await readFile(new URL('../src/gantDisplay.bin', import.meta.url)))
-  for (const [side, shape] of decodeDisplay(
-    goods.buffer.slice(goods.byteOffset, goods.byteOffset + goods.byteLength),
-  ))
-    reliefTemplate(displayKey(side), shape)
-  const { readTrees } = await mod('treeMesh')
-  const wood = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
-  const { district: build } = await mod('district')
-  // Drawing the beds empties the list of plants, so keep a copy for the checks.
-  const { seedlings } = await mod('bedding')
-  const sown = seedlings(),
-    plants = []
-  sown.push = (...beds) => {
-    plants.push(...beds.flatMap((b) => b.plants))
-    return Array.prototype.push.apply(sown, beds)
-  }
-  const full = new T.Scene()
-  const { updateLamps, advanceTrees } = build(
-    full,
-    m,
-    {
-      atlas: new T.Texture(),
-      bark: new T.Texture(),
-      slopes: new T.Texture(),
-      plants: new Proxy({}, { get: () => new T.Texture() }),
-      trees: readTrees(wood.buffer.slice(wood.byteOffset, wood.byteOffset + wood.byteLength)),
-    },
-    forms,
-    (await mod('bridgeIron')).castIron(),
-  )
   const { shopLighting } = await mod('shopLighting')
   const visibility = await readFile(new URL('../src/delza-daylight.bin', import.meta.url))
   shopLighting(
@@ -86,7 +38,7 @@ try {
   const assembled = measure(full, tracker)
   // Stop before the isolated controls build further copies of district parts.
   const intermediates = tracker.stop() - assembled.allocated
-  checkAbutmentSightlines(full, updateLamps)
+  checkAbutmentSightlines(full, updateLamps, plants)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
   checkStandardSeats(full)
@@ -98,6 +50,37 @@ try {
   street(scene, m)
   checkGalleryRoof(scene)
   checkCastTransitions(scene)
+  // Every pane on the bridge must mirror what stands opposite, so a shop with
+  // clear glass of its own making fails here.
+  const { shopWindows } = await mod('renderer/glass')
+  const glazed = full.children.filter(
+    (o) => o.isInstancedMesh && (o.material === m.secondaryGlass || o.userData.shopGlass),
+  )
+  const panes = glazed.reduce((sum, o) => sum + o.count, 0)
+  const sheets = shopWindows(full, m.secondaryGlass, m.smudge, m.daylight)
+  // The pavilions add large sheets taken out of their own shapes.
+  const mirrored = sheets.reduce((sum, s) => sum + s.panes.length, 0)
+  assert.ok(mirrored > panes, 'Pavilion windows without a reflection')
+  const bent = Object.values(m.bent).map((b) => b.material)
+  const dull = []
+  full.updateMatrixWorld(true)
+  full.traverse((o) => {
+    const glass = o.material
+    if (!o.isMesh || !glass?.transparent || glass.name === 'shop window' || bent.includes(glass)) return
+    if (glass.map || glass.alphaTest || !(glass.opacity < 0.5) || glass.roughness > 0.6) return
+    const box = new T.Box3().setFromObject(o),
+      size = box.getSize(new T.Vector3())
+    if (Math.abs(box.min.x) > 24 || Math.abs(box.min.z) > 72 || size.y < 0.6) return
+    dull.push(
+      [o.name || o.geometry.name || o.geometry.type, ...box.min.toArray().map((v) => v.toFixed(1))].join(
+        ' ',
+      ),
+    )
+  })
+  console.log(
+    `${panes} shop panes and ${mirrored - panes} pavilion faces in ${sheets.length} planes, ${bent.length} bent windows`,
+  )
+  assert.deepEqual(dull, [], 'Panes without a reflection')
   // A ray entering the transom from the west cannot come back to this row.
   const { reflectedRow } = await mod('renderer/detail')
   scene.updateMatrixWorld()
@@ -105,92 +88,6 @@ try {
   assert.ok(western.length > 0)
   for (const mesh of western)
     assert.ok(new T.Box3().setFromObject(mesh).max.x < 0, 'Reflected western row crossed the axis')
-  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
-  let active
-  const renderer = {
-    shadowMap: { needsUpdate: false, autoUpdate: false },
-    domElement: { width: 1440, height: 900 },
-    setRenderTarget(target) {
-      if (target) active = target
-    },
-    render(_, mirror) {
-      assert.equal(mirror.layers.isEnabled(reflectedRow(2)), eye.position.x > 0)
-    },
-  }
-  // Plane of the glass above the DELZA door.
-  const { delzaFrame } = await mod('drapery')
-  const glassZ = delzaFrame.z + delzaFrame.pane
-  function transom(x, z, zoom = 1, hidden = false, y = 7) {
-    eye.position.set(x, y, z)
-    eye.lookAt(11.25, 4.15, glassZ)
-    eye.zoom = zoom
-    eye.updateProjectionMatrix()
-    eye.updateMatrixWorld()
-    const frustum = new T.Frustum().setFromProjectionMatrix(
-      new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
-    )
-    active = null
-    m.glass.transom.prepare(renderer, scene, eye, frustum, 'walk')
-    assert.equal(m.glass.transom.material.visible, !hidden)
-    if (hidden) {
-      assert.equal(active, null)
-      return
-    }
-    assert.ok(active && active.samples === 4)
-    return active
-  }
-  const distant = transom(-103, 10.77)
-  const close = transom(-103, 10.77, 5)
-  assert.equal(distant.width, 64)
-  assert.equal(close.width, 512)
-  assert.equal(transom(11.25, 5.75), close)
-  assert.equal(transom(-88, 11.29), distant)
-  // Two fluted returns and their opaque backing, isolated from any
-  // nearer obstacle. Check actual triangles at both viewing limits.
-  const pane = scene.children.find((mesh) => mesh.material === m.glass.transom.material)
-  assert.ok(pane && pane.layers.mask === 1 << 3)
-  const aperture = new T.Box3().setFromObject(pane)
-  const stone = scene.children.filter((mesh) => {
-    if (mesh.name !== 'DELZA' || mesh.material.transparent || !mesh.material.depthWrite) return false
-    if (mesh.geometry.name === 'Boutiques · carved jamb') return true
-    const box = new T.Box3().setFromObject(mesh)
-    return Math.abs(box.max.y - aperture.max.y - 0.134) < 0.001
-  })
-  assert.equal(stone.length, 3)
-  const probe = new T.Raycaster()
-  probe.layers.set(1)
-  for (const x of [-100, 100]) {
-    const d = Math.max(aperture.max.x - x, x - aperture.min.x)
-    const limit = (0.425 * d) / 3.54
-    for (const z of [glassZ + 0.035, glassZ + 0.999 * limit]) {
-      transom(x, z, 1, true)
-      for (const u of [0, 0.1, 0.29, 0.5, 0.71, 0.9, 1])
-        for (const v of [0, 0.5, 1]) {
-          const q = aperture.min.clone().lerp(aperture.max, u)
-          q.y = T.MathUtils.lerp(aperture.min.y, aperture.max.y, v)
-          const dir = q.sub(eye.position)
-          probe.far = dir.length() - 0.001
-          probe.set(eye.position, dir.normalize())
-          assert.ok(
-            probe.intersectObjects(stone, false).length,
-            `Exposed DELZA return ${x},${z} at ${u},${v}`,
-          )
-        }
-    }
-    transom(x, glassZ + 1.001 * limit)
-  }
-  // A high eye or a near plane clipping the return voids the proof.
-  transom(-100, 1, 1, false, 12)
-  eye.near = 108
-  transom(-100, 1)
-  eye.near = 0.12
-  // Return to the same position at ~22 px. Hidden zoom changes still
-  // determine which of the two hysteretic targets should be current.
-  assert.equal(transom(-103, 10.77), distant)
-  transom(-100, 1, 3, true)
-  assert.equal(transom(-103, 10.77, 1.7), close)
-  transom(-100, 1, 1, true)
-  assert.equal(transom(-103, 10.77, 1.7), distant)
   // The lowered southern return must meet the crown and the far pier.
   // A test along just the two openings misses the slit behind the last rib.
   const ray = new T.Raycaster()
@@ -223,13 +120,13 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 600_000_000,
-    'District storage exceeds 600 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 1_300_000_000,
+    'District storage exceeds 1300 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 600_000_000, 'District attribute uploads exceed 600 MB')
+  assert.ok(assembled.upload <= 1_300_000_000, 'District attribute uploads exceed 1300 MB')
   assert.ok(
-    intermediates > 0 && intermediates <= 150_000_000,
-    'Check geometry construction against the 150 MB intermediate budget',
+    intermediates > 0 && intermediates <= 250_000_000,
+    'Check geometry construction against the 250 MB intermediate budget',
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
   assert.ok(

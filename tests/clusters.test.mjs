@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { clusters, cut, ready } from '../src/renderer/clusters.ts'
+
+await ready
+// A bumpy closed ring, so that every edge must have a triangle on both sides.
+function ring(n, m) {
+  const position = [],
+    normal = [],
+    index = []
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const a = (2 * Math.PI * i) / n,
+        b = (2 * Math.PI * j) / m
+      const r = 1 + 0.05 * Math.sin(13 * a) * Math.sin(5 * b)
+      position.push(
+        (4 + r * Math.cos(b)) * Math.cos(a),
+        r * Math.sin(b),
+        (4 + r * Math.cos(b)) * Math.sin(a),
+      )
+      normal.push(Math.cos(b) * Math.cos(a), Math.sin(b), Math.cos(b) * Math.sin(a))
+      const at = (x, y) => (x % n) * m + (y % m)
+      index.push(at(i, j), at(i, j + 1), at(i + 1, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1))
+    }
+  return [new Float32Array(position), new Uint32Array(index), new Float32Array(normal)]
+}
+const [position, index, normal] = ring(400, 100)
+const shape = clusters(position, index, normal, [0.02, 0.02, 0.02])
+const drawn = (eye, slope) => {
+  const corners = []
+  cut(shape, ...eye, slope, (i) =>
+    corners.push(...shape.index.subarray(shape.first[i], shape.first[i] + shape.count[i])),
+  )
+  return corners
+}
+
+test('Close up, a shape cut in pieces is the whole shape', () => {
+  assert.equal(drawn([4, 0, 0], 1e-12).length, index.length)
+})
+
+test('Any mix of steps closes without a gap', () => {
+  for (const [eye, slope] of [
+    [[5.2, 0, 0], 0.0005],
+    [[5.2, 0, 0], 0.003],
+    [[9, 3, 2], 0.002],
+    [[30, 5, 0], 0.001],
+  ]) {
+    const edges = new Map()
+    const corners = drawn(eye, slope)
+    for (let t = 0; t < corners.length; t += 3)
+      for (let k = 0; k < 3; k++) {
+        const a = corners[t + k],
+          b = corners[t + ((k + 1) % 3)]
+        const e = `${Math.min(a, b)},${Math.max(a, b)}`
+        edges.set(e, (edges.get(e) ?? 0) + (a < b ? 1 : -1))
+      }
+    assert.equal([...edges.values()].filter((n) => n).length, 0)
+  }
+})
+
+test('Triangles follow the distance', () => {
+  const near = drawn([5.2, 0, 0], 0.0004).length,
+    far = drawn([60, 0, 0], 0.0004).length
+  assert.ok(far < near / 4, `${near / 3} near, ${far / 3} far`)
+  assert.ok(far > 0)
+})
+
+test('A flat sheet with a front and a back keeps its outline', () => {
+  const position = [],
+    index = []
+  const n = 60
+  for (let back = 0; back < 2; back++)
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) position.push(i / n, 0, j / n)
+  const at = (back, i, j) => back * (n + 1) ** 2 + i * (n + 1) + j
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const [a, b, c, d] = [
+        [i, j],
+        [i, j + 1],
+        [i + 1, j],
+        [i + 1, j + 1],
+      ]
+      index.push(at(0, ...a), at(0, ...b), at(0, ...c), at(0, ...c), at(0, ...b), at(0, ...d))
+      index.push(at(1, ...a), at(1, ...c), at(1, ...b), at(1, ...c), at(1, ...d), at(1, ...b))
+    }
+  const sheet = clusters(new Float32Array(position), new Uint32Array(index), new Float32Array(0), [])
+  let area = 0,
+    corners = 0
+  cut(sheet, 0.5, 1, 0.5, 0.01, (i) => {
+    for (let t = sheet.first[i]; t < sheet.first[i] + sheet.count[i]; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => 3 * sheet.index[t + k])
+      const u = [position[b] - position[a], position[b + 2] - position[a + 2]]
+      const v = [position[c] - position[a], position[c + 2] - position[a + 2]]
+      area += Math.abs(u[0] * v[1] - u[1] * v[0]) / 2
+      corners += 3
+    }
+  })
+  assert.ok(Math.abs(area - 2) < 1e-4, `area ${area}`)
+  assert.ok(corners < index.length / 4, `corners ${corners} of ${index.length}`)
+})

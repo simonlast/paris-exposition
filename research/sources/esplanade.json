@@ -210,6 +210,15 @@
    "mural-collectionneur-west"
   ]
  },
+ "A45501S": {
+  "supports": [
+   "37b"
+  ],
+  "files": [
+   "south/sevres.webp"
+  ],
+  "shows": "The south-west arch of the Jardin des Nymphéas square on. Every pale vein of its marble can be read."
+ },
  "A45506": {
   "supports": [
    "39",
@@ -250,7 +259,7 @@
   "supports": [
    "garden-lambert"
   ],
-  "shows": "The eastern garden from the south, with Auguste Guénot's mother and child in front.",
+  "shows": "The eastern garden from the south, with the bronze mother and child in front.",
   "files": [
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
@@ -839,6 +848,90 @@
   ],
   "shows": "The show cases under their canopy, seen from the lane on the south side."
  },
+ "A47227S": {
+  "supports": [
+   "53",
+   "glass-mer"
+  ],
+  "shows": "La Mer, a second exposure.",
+  "files": [
+   "paintings/vitrail-mer.webp"
+  ]
+ },
+ "A47229S": {
+  "supports": [
+   "53",
+   "glass-mer"
+  ],
+  "shows": "La Mer by Léon-Paul Fargue with Georges Bastard: fish among weed and coral.",
+  "files": [
+   "paintings/vitrail-mer.webp"
+  ]
+ },
+ "A47232S": {
+  "supports": [
+   "53",
+   "glass-titania"
+  ],
+  "shows": "Titania by Émile and Henri-Charles Tournel, with their name above.",
+  "files": [
+   "paintings/vitrail-titania.webp",
+   "paintings/vitrail-titania-name.webp"
+  ]
+ },
+ "A47233S": {
+  "supports": [
+   "53",
+   "glass-titania"
+  ],
+  "shows": "Titania, a second exposure.",
+  "files": [
+   "paintings/vitrail-titania.webp"
+  ]
+ },
+ "A47238S": {
+  "supports": [
+   "53",
+   "glass-assomption"
+  ],
+  "shows": "L'Assomption, a second exposure.",
+  "files": [
+   "paintings/vitrail-assomption.webp"
+  ]
+ },
+ "A47239S": {
+  "supports": [
+   "53",
+   "glass-assomption"
+  ],
+  "shows": "L'Assomption by Jacques Gruber, three lights and the cards below.",
+  "files": [
+   "paintings/vitrail-assomption.webp",
+   "paintings/vitrail-assomption-cloth.webp"
+  ]
+ },
+ "A47240S": {
+  "supports": [
+   "53",
+   "glass-peche"
+  ],
+  "shows": "La Pêche by Jacques Gruber in its dark hall, with the bars, the lit cloth and the cards below.",
+  "files": [
+   "paintings/vitrail-peche.webp",
+   "paintings/vitrail-peche-cloth.webp",
+   "paintings/vitrail-peche-label.webp"
+  ]
+ },
+ "A47241S": {
+  "supports": [
+   "53",
+   "glass-peche"
+  ],
+  "shows": "La Pêche, a second exposure.",
+  "files": [
+   "paintings/vitrail-peche.webp"
+  ]
+ },
  "A47245S": {
   "supports": [
    "village-jouet"
@@ -877,12 +970,31 @@
    "36"
   ]
  },
+ "A47965S": {
+  "supports": [
+   "7",
+   "gate-or"
+  ],
+  "shows": "The same front from the opposite wall, over the marble slabs and the beds.",
+  "files": [
+   "paintings/classe-7-right.webp"
+  ]
+ },
  "A47973": {
   "supports": [
    "14"
   ],
   "files": [
    "south/lifts.webp"
+  ]
+ },
+ "A47983": {
+  "supports": [
+   "7"
+  ],
+  "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
+  "files": [
+   "paintings/classe-7-left.webp"
   ]
  },
  "A48001S": {
@@ -1008,6 +1120,117 @@
  "CNAM-II-48": {
   "supports": [
    "13"
+  ]
+ },
+ "janniot-scan": {
+  "type": "scan",
+  "title": "A Primavera, 3D scan of Janniot’s Hommage à Jean Goujon",
+  "maker": "Artur Coelho",
+  "date": "4 December 2022",
+  "archive": "Sketchfab · original in the Calouste Gulbenkian Museum, Lisbon, inv. 2333",
+  "link": "https://sketchfab.com/3d-models/a-primavera-5a6f22b007d9470eb018b75b7e6ad8d4",
+  "licence": "CC BY 4.0",
+  "colour": true,
+  "shows": "The original limestone group from every side, 235 cm wide, 129 cm deep and about 2 m high above its slab. The cast in the scene is adapted from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ],
+  "files": [
+   "sculpture/janniot-goujon-normal.webp",
+   "sculpture/janniot-goujon-shade.webp",
+   "sculpture/janniot-goujon-tone.webp",
+   "sculpture/janniot-goujon.bin"
+  ]
+ },
+ "janniot-steele-40658602060": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658602060)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658602060).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The antelope’s head, wreath and horns. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-40658608100": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658608100)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658608100).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana’s hand holding a bird. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-40658609740": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658609740)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658609740).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana in profile, her hair and the dove on her shoulder. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744313684": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744313684)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744313684).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The nymph at the right, head and shoulder. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744316224": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744316224)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744316224).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana’s face from the front. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744317964": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744317964)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744317964).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The nymph at the left, head, raised arm and plait. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
   ]
  },
  "marseille-89-fi-43": {

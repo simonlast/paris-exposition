@@ -1,0 +1,505 @@
+import * as T from 'three'
+import { reflectedCity } from '../kit.ts'
+import { reflectedGround } from '../ground.ts'
+import { reflectedRow } from './detail.ts'
+import { paneMasks } from './paneMask.ts'
+import { takePanes } from './panes.ts'
+import { renderStatic } from './staticBatches.ts'
+import { viewTarget } from './viewTarget.ts'
+
+// The one glass of every flat shop window. A pane mirrors what really stands
+// opposite, drawn from the eye's own mirror image, so the reflection is as
+// sharp as the view and moves as it should. Panes in one plane share a mirror.
+// Each mirror covers only the part of the picture its panes fill, at one texel
+// a pixel, whatever the distance.
+
+type Pane = { mesh: T.InstancedMesh; index: number; corners: T.Vector3[]; box: T.Box3 }
+type Sheet = {
+  normal: T.Vector3
+  // Distance of the foremost pane along the normal. Nothing behind it shows.
+  offset: number
+  panes: Pane[]
+  mesh: T.Group
+  material: T.ShaderMaterial
+  // The picture held, the part of the mirror it covers and when it was drawn.
+  target?: T.WebGLRenderTarget
+  held: T.Matrix4
+  drawn: number
+  light: string
+}
+// Panes set a little in front of or behind each other still share a mirror.
+const stepped = 0.6
+// Pixels across, below which a window is a glint of plain daylight.
+const least = 5
+const samples = { ...viewTarget, resolveDepthBuffer: false }
+
+const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+void main(){
+  mat4 m=modelMatrix*instanceMatrix;
+  at=(m*vec4(position,1.)).xyz;
+  flatN=mat3(m)*normal;
+  st=uv;
+  // Silvered glass carries a 1 at each corner. Clear panes leave it out.
+  coat=silver;
+  // No two panes hang quite alike.
+  own=fract(sin(m[3].x*vec4(12.99,78.23,37.72,9.15)+m[3].z*vec4(39.35,11.14,83.16,51.71)+m[3].y*7.31)*43758.5453);
+  gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
+}`
+// What flat and bent panes have in common. `ray` is where the glass looks and
+// `mirrored` what it finds there.
+const varyings = `varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+uniform sampler2D surface;uniform vec3 daylight;uniform float shown;`
+const bend = `
+  vec3 n=normalize(flatN);
+  vec3 side=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
+  vec3 rise=cross(n,side);
+  vec2 s=vec2(dot(at,side),at.y);
+  // Polished plate of the time. It hangs a hair out of true, bows slowly and
+  // carries faint waves from the rollers, which bend straight lines a little.
+  vec2 tilt=(own.xy-.5)*.006;
+  tilt+=vec2(sin(s.x*1.9+own.z*17.+.8*sin(s.y*1.3+own.w*6.)),sin(s.y*2.3+own.w*23.+.7*sin(s.x*1.7)))*.0011;
+  tilt+=vec2(sin(s.x*9.7+s.y*2.1+own.x*31.),.6*sin(s.y*7.9-s.x*1.4+own.y*29.))*.00042;
+  vec3 sight=normalize(at-cameraPosition);
+  vec3 ray=reflect(sight,normalize(n-side*tilt.x-rise*tilt.y));`
+const pane = `
+  mirrored=mix(daylight,min(mirrored,vec3(24.)),shown);
+  // Both faces of the sheet reflect, and again inside it.
+  float face=.043+.957*pow(1.-min(1.,abs(dot(sight,n))),5.);
+  float sheet=mix(2.*face/(1.+face),.84,coat);
+  // A film of dust that shows where light falls on it, thicker at the edges.
+  vec2 near=min(st,1.-st);
+  float film=texture2D(surface,s*.63).r;
+  float dust=(.004+.03*film*film)*(1.+1.2*exp(-max(0.,min(near.x,near.y))*28.));
+  float cover=sheet+dust*(1.-sheet);
+  gl_FragColor=vec4((mirrored*vec3(.95,.99,1.)*sheet+daylight*.5*dust)/cover,cover);
+  #include <colorspace_fragment>`
+const fragmentShader = `${varyings}uniform sampler2D reflection;uniform mat4 project;uniform vec4 plane;uniform vec4 part;
+void main(){${bend}
+  // A pane set back from the shared plane keeps the direction of its ray.
+  vec3 from=at-2.*(dot(at,plane.xyz)-plane.w)*plane.xyz;
+  vec4 q=project*vec4(from+ray*14.,1.);
+  vec2 seen=clamp(q.xy/q.w*.5+.5,vec2(0.),vec2(1.));
+  vec3 mirrored=texture2D(reflection,clamp(seen*part.xy,part.zw,part.xy-part.zw)).rgb;${pane}
+}`
+
+const v = new T.Vector3(),
+  m = new T.Matrix4()
+function describe(mesh: T.InstancedMesh, index: number) {
+  const g = mesh.geometry
+  mesh.getMatrixAt(index, m)
+  m.premultiply(mesh.matrixWorld)
+  const normals = new T.Matrix3().getNormalMatrix(m)
+  const facing = new T.Vector3()
+  const one = new T.Vector3()
+    .fromBufferAttribute(g.attributes.normal, 0)
+    .applyMatrix3(normals)
+    .normalize()
+  for (let i = 0; i < g.attributes.normal.count; i++) {
+    v.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(normals).normalize()
+    if (v.dot(one) < 0.9995) throw Error('Bent glass needs a mirror of its own: ' + (g.name || g.type))
+    facing.add(v)
+  }
+  facing.normalize()
+  g.computeBoundingBox()
+  const { min, max } = g.boundingBox!
+  // Corners in order round the pane, in its own frame.
+  const flat = max.z - min.z < 1e-4
+  const corners = (
+    flat
+      ? [
+          [min.x, min.y, min.z],
+          [max.x, min.y, min.z],
+          [max.x, max.y, min.z],
+          [min.x, max.y, min.z],
+        ]
+      : [
+          [min.x, min.y, min.z],
+          [max.x, min.y, max.z],
+          [max.x, max.y, max.z],
+          [min.x, max.y, min.z],
+        ]
+  ).map(([x, y, z]) => new T.Vector3(x, y, z).applyMatrix4(m))
+  return { facing, pane: { mesh, index, corners, box: new T.Box3().setFromPoints(corners) } }
+}
+
+// Sort every pane of a scene into planes, once it is built. `glass` is the
+// material that shops give their panes. A mesh marked `shopGlass` joins them,
+// whether it holds one pane an instance or many sheets in one shape.
+export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Texture, daylight: T.Color) {
+  const sheets: Sheet[] = []
+  const taken = scene.children.flatMap((o) =>
+    o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.userData.shopGlass ? takePanes(o) : [],
+  )
+  const loose = new T.InstancedMesh(new T.PlaneGeometry(), glass, taken.length)
+  taken.forEach((place, i) => loose.setMatrixAt(i, place))
+  for (const mesh of [...scene.children, loose]) {
+    if (!(mesh instanceof T.InstancedMesh)) continue
+    if (mesh.material !== glass && !mesh.userData.shopGlass) continue
+    for (let i = 0; i < mesh.count; i++) {
+      const { facing, pane } = describe(mesh, i)
+      const offset = pane.corners[0].dot(facing)
+      let sheet = sheets.find(
+        (s) => s.normal.dot(facing) > 0.99995 && Math.abs(s.offset - offset) < stepped,
+      )
+      if (!sheet) {
+        const material = new T.ShaderMaterial({
+          name: 'shop window',
+          transparent: true,
+          depthWrite: false,
+          vertexShader,
+          fragmentShader,
+          uniforms: {
+            reflection: { value: null },
+            surface: { value: surface },
+            project: { value: new T.Matrix4() },
+            plane: { value: new T.Vector4() },
+            part: { value: new T.Vector4() },
+            shown: { value: 0 },
+            daylight: { value: daylight },
+          },
+        })
+        sheet = {
+          normal: facing,
+          offset,
+          panes: [],
+          mesh: new T.Group(),
+          material,
+          held: new T.Matrix4(),
+          drawn: -Infinity,
+          light: '',
+        }
+        sheets.push(sheet)
+      }
+      sheet.offset = Math.max(sheet.offset, offset)
+      sheet.panes.push(pane)
+    }
+    scene.remove(mesh)
+  }
+  for (const s of sheets) {
+    s.material.uniforms.plane.value.set(...s.normal.toArray(), s.offset)
+    const shapes = new Map<T.BufferGeometry, Pane[]>()
+    for (const p of s.panes) shapes.set(p.mesh.geometry, [...(shapes.get(p.mesh.geometry) ?? []), p])
+    for (const [shape, panes] of shapes) {
+      const mesh = new T.InstancedMesh(shape, s.material, panes.length)
+      mesh.name = 'shop window'
+      panes.forEach((p, i) => {
+        p.mesh.getMatrixAt(p.index, m)
+        mesh.setMatrixAt(i, m)
+      })
+      mesh.layers.set(3)
+      // Stay at the top level, where fixed things are looked for.
+      scene.add(mesh)
+    }
+  }
+  return sheets
+}
+
+const near = new T.Vector4(),
+  far = new T.Vector4()
+// The part of the picture that a pane fills, in clip units, grown into `box`.
+// Edges that run behind the eye are cut at the near plane.
+function spread(corners: T.Vector3[], fold: (p: T.Vector3) => T.Vector3, clip: T.Matrix4, box: T.Box2) {
+  const least = 0.02
+  for (let i = 0; i < 4; i++) {
+    near.set(...fold(corners[i]).toArray(), 1).applyMatrix4(clip)
+    far.set(...fold(corners[(i + 1) % 4]).toArray(), 1).applyMatrix4(clip)
+    if (near.w < least && far.w < least) continue
+    if (near.w < least) near.lerp(far, (least - near.w) / (far.w - near.w))
+    else if (far.w < least) far.lerp(near, (least - far.w) / (near.w - far.w))
+    box.expandByPoint(point.set(near.x / near.w, near.y / near.w))
+    box.expandByPoint(point.set(far.x / far.w, far.y / far.w))
+  }
+}
+const point = new T.Vector2()
+
+// Turn `mirror` into the eye's image behind a sheet, looking out through the
+// part of the picture in `box`, with everything behind the glass cut away.
+const plane = new T.Plane(),
+  cut = new T.Vector4(),
+  corner = new T.Vector4(),
+  [right, up, back] = [new T.Vector3(), new T.Vector3(), new T.Vector3()]
+export function behind(
+  eye: T.PerspectiveCamera,
+  normal: T.Vector3,
+  offset: number,
+  mirror: T.PerspectiveCamera,
+) {
+  eye.matrixWorld.extractBasis(right, up, back)
+  for (const axis of [right, up, back]) axis.reflect(normal)
+  mirror.matrixWorld.makeBasis(right.negate(), up, back)
+  const p = v.setFromMatrixPosition(eye.matrixWorld)
+  p.addScaledVector(normal, -2 * (p.dot(normal) - offset))
+  mirror.matrixWorld.setPosition(p)
+  mirror.matrixWorld.decompose(mirror.position, mirror.quaternion, mirror.scale)
+  mirror.matrixWorldInverse.copy(mirror.matrixWorld).invert()
+  mirror.near = eye.near
+  mirror.far = eye.far
+  mirror.projectionMatrix.copy(eye.projectionMatrix)
+  // Left and right change places in a mirror, for a shifted lens too.
+  mirror.projectionMatrix.elements[8] *= -1
+}
+function narrow(mirror: T.PerspectiveCamera, box: T.Box2, normal: T.Vector3, offset: number) {
+  const x = 2 / (box.max.x - box.min.x),
+    y = 2 / (box.max.y - box.min.y)
+  const proj = mirror.projectionMatrix
+  proj.premultiply(
+    m
+      .makeScale(x, y, 1)
+      .setPosition((-(box.max.x + box.min.x) * x) / 2, (-(box.max.y + box.min.y) * y) / 2, 0),
+  )
+  const e = proj.elements,
+    inverse = mirror.projectionMatrixInverse.copy(proj).invert()
+  plane.setComponents(...normal.toArray(), -offset - 0.002).applyMatrix4(mirror.matrixWorldInverse)
+  cut.set(...plane.normal.toArray(), plane.constant)
+  corner.set(Math.sign(cut.x), Math.sign(cut.y), 1, 1).applyMatrix4(inverse)
+  cut.multiplyScalar(2 / cut.dot(corner))
+  e[2] = cut.x
+  e[6] = cut.y
+  e[10] = cut.z + 1
+  e[14] = cut.w
+  inverse.copy(proj).invert()
+}
+
+const round = (n: number) => {
+  for (const size of [64, 128, 256, 384, 512, 768, 1024, 1280, 1600]) if (n <= size) return size
+  return 2048
+}
+export type WindowUpdate = {
+  renderer: T.WebGLRenderer
+  scene: T.Scene
+  eye: T.PerspectiveCamera
+  frustum: T.Frustum
+  /** Changes with the sun. A reflection never outlives its light. */
+  light: string
+  /** Draw every reflection afresh, as for a photograph. */
+  still: boolean
+  hidden?: (box: T.Box3) => boolean
+}
+export function windowMirrors(sheets: Sheet[]) {
+  const mirror = new T.PerspectiveCamera()
+  mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
+  mirror.layers.set(0)
+  for (const layer of [reflectedGround, reflectedCity, reflectedRow(1), reflectedRow(2)])
+    mirror.layers.enable(layer)
+  const spare: T.WebGLRenderTarget[] = []
+  const box = new T.Box2(),
+    clip = new T.Matrix4()
+  const views: T.Frustum[] = []
+  let frame = 0
+  function target(s: Sheet, width: number, height: number) {
+    const [w, h] = [round(width), round(height)]
+    if (s.target?.width === w && s.target.height === h) return s.target
+    if (s.target) spare.push(s.target)
+    const i = spare.findIndex((t) => t.width === w && t.height === h)
+    s.target = i < 0 ? new T.WebGLRenderTarget(w, h, samples) : spare.splice(i, 1)[0]
+    s.target.scissorTest = true
+    // A few of each size come and go on a walk. Let older ones be freed.
+    while (spare.length > 6) spare.shift()!.dispose()
+    return s.target
+  }
+  // Whether the picture that a sheet holds still reaches past all of its panes.
+  const holds = (s: Sheet, panes: Pane[], fold: (p: T.Vector3) => T.Vector3) => {
+    box.makeEmpty()
+    for (const p of panes) spread(p.corners, fold, s.held, box)
+    return Math.max(-box.min.x, -box.min.y, box.max.x, box.max.y) < 1
+  }
+  return ({ renderer, scene, eye, frustum, light, still, hidden }: WindowUpdate) => {
+    frame++
+    const { width, height } = renderer.domElement
+    const from = v.setFromMatrixPosition(eye.matrixWorld).clone()
+    const jobs: {
+      s: Sheet
+      box: T.Box2
+      pixels: number
+      must: boolean
+      age: number
+      parts: T.Box2[]
+    }[] = []
+    for (const s of sheets) {
+      s.material.visible = false
+      if (from.dot(s.normal) - s.offset < 0.01) continue
+      const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
+      if (!panes.length) continue
+      const fold = (p: T.Vector3) =>
+        corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
+      behind(eye, s.normal, s.offset, mirror)
+      clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+      // Waves and tilts look a little past the edge.
+      const margin = 0.012
+      const part = new T.Box2(),
+        parts: T.Box2[] = []
+      for (const p of panes) {
+        const one = new T.Box2()
+        spread(p.corners, fold, clip, one)
+        one.min.subScalar(margin).max(low)
+        one.max.addScalar(margin).min(high)
+        if (one.isEmpty() || one.max.x - one.min.x < 1e-6 || one.max.y - one.min.y < 1e-6) continue
+        parts.push(one)
+        part.union(one)
+      }
+      if (!parts.length) continue
+      s.material.visible = true
+      const w = ((part.max.x - part.min.x) * width) / 2,
+        h = ((part.max.y - part.min.y) * height) / 2
+      const span = Math.max(
+        ...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)),
+      )
+      const across = span * eye.projectionMatrix.elements[5] * height * 0.5
+      s.material.uniforms.shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
+      if (across < least && !still) continue
+      const fresh = s.light === light
+      const whole = fresh && holds(s, panes, fold)
+      // Large windows are drawn every frame. Small ones may lag by a few.
+      const small = w * h < 0.06 * width * height
+      if (!fresh && small && !still) s.material.uniforms.shown.value = 0
+      jobs.push({
+        s,
+        box: part,
+        pixels: w * h,
+        must: still || !small || (fresh && !whole),
+        age: frame - s.drawn,
+        parts,
+      })
+    }
+    const waiting = jobs
+      .filter((j) => !j.must)
+      .sort((a, b) => b.age * b.pixels ** 0.5 - a.age * a.pixels ** 0.5)
+    const must = jobs.filter((j) => j.must)
+    const due = [...must, ...waiting.slice(0, must.length ? 1 : 2)]
+    for (const { s, box, pixels, parts } of due) {
+      behind(eye, s.normal, s.offset, mirror)
+      // Between two windows of a row stands a wall. Skip what only it could show.
+      parts.forEach((part, i) => {
+        narrow(mirror, part, s.normal, s.offset)
+        clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+        ;(views[i] ??= new T.Frustum()).setFromProjectionMatrix(clip)
+        behind(eye, s.normal, s.offset, mirror)
+      })
+      const looks = views.slice(0, parts.length)
+      paneMasks.set(mirror, (b) => looks.some((f) => f.intersectsBox(b)))
+      narrow(mirror, box, s.normal, s.offset)
+      const scale = Math.min(1, Math.sqrt(1.9e6 / pixels))
+      const w = Math.max(8, Math.min(2048, Math.ceil(((box.max.x - box.min.x) * width * scale) / 2))),
+        h = Math.max(8, Math.min(2048, Math.ceil(((box.max.y - box.min.y) * height * scale) / 2)))
+      const t = target(s, w, h)
+      t.viewport.set(0, 0, w, h)
+      t.scissor.set(0, 0, w, h)
+      renderer.setRenderTarget(t)
+      renderStatic(renderer, scene, mirror)
+      s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+      const u = s.material.uniforms
+      u.project.value.copy(s.held)
+      u.reflection.value = t.texture
+      u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
+      s.drawn = frame
+      s.light = light
+    }
+    if (due.length) renderer.setRenderTarget(null)
+    // Whether another frame would still sharpen something.
+    return due.length < jobs.length
+  }
+}
+const corner3 = new T.Vector3(),
+  low = new T.Vector2(-1, -1),
+  high = new T.Vector2(1, 1)
+
+const copy = new T.Mesh(
+  new T.PlaneGeometry(2, 2),
+  new T.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { picture: { value: null } },
+    vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:
+      'uniform sampler2D picture;varying vec2 st;void main(){vec4 c=texture2D(picture,st);gl_FragColor=vec4(c.r>=0.?c.r:0.,c.g>=0.?c.g:0.,c.b>=0.?c.b:0.,1.);}',
+  }),
+)
+copy.frustumCulled = false
+
+// Bent glass looks in every direction at once, so it cannot share a flat mirror.
+// It looks things up in a sharp picture of its surroundings, taken once from the
+// middle of the window, at the place where the ray meets the street or the shop
+// across the passage. `opposite` is the z of that shop.
+export function bentGlass(
+  { x, z, ground, opposite }: { x: number; z: number; ground: number; opposite: number },
+  surface: T.Texture,
+  daylight: T.Color,
+  size = 1536,
+) {
+  // three cannot smooth edges on the side of a cube. Draw each side on a flat
+  // target like any other view, then copy it across.
+  const target = new T.WebGLCubeRenderTarget(size, {
+    format: viewTarget.format,
+    type: viewTarget.type,
+    depthBuffer: false,
+    minFilter: T.LinearMipmapLinearFilter,
+  })
+  const camera = new T.CubeCamera(0.1, 2500, target)
+  camera.position.set(x, ground + 1.62, z)
+  camera.layers.set(0)
+  for (const layer of [reflectedGround, reflectedCity, reflectedRow(1), reflectedRow(2)])
+    camera.layers.enable(layer)
+  const material = new T.ShaderMaterial({
+    name: 'bent shop window',
+    transparent: true,
+    depthWrite: false,
+    vertexShader,
+    fragmentShader: `${varyings}uniform samplerCube around;uniform vec3 centre;uniform vec2 meets;
+void main(){${bend}
+  float across=(meets.x-at.z)/(abs(ray.z)<1e-3?1e-3:ray.z);
+  float below=(at.y-meets.y)/max(1e-3,-ray.y);
+  float d=min(across>0.?across:40.,min(below,40.));
+  vec3 mirrored=textureCube(around,at+ray*d-centre).rgb;${pane}
+}`,
+    uniforms: {
+      around: { value: target.texture },
+      surface: { value: surface },
+      daylight: { value: daylight },
+      centre: { value: camera.position },
+      meets: { value: new T.Vector2(opposite, ground) },
+      shown: { value: 0 },
+    },
+  })
+  const bounds = new T.Sphere(camera.position, 3),
+    extent = bounds.getBoundingBox(new T.Box3())
+  let light = '',
+    face = 6,
+    frame = 0,
+    near = false
+  function prepare({ renderer, scene, eye, frustum, light: now, still, hidden }: WindowUpdate) {
+    near = eye.position.distanceTo(camera.position) < 40
+    const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
+    // Each side is a drawing of the whole fair. A still view, or the first one,
+    // needs all six at once, but only if this window is in it.
+    still &&= seen
+    if (light !== now) {
+      if (!near && !still) return
+      light = now
+      face = 0
+      material.uniforms.shown.value = 0
+    }
+    if (camera.coordinateSystem !== renderer.coordinateSystem) {
+      camera.coordinateSystem = renderer.coordinateSystem
+      camera.updateCoordinateSystem()
+    }
+    if (!camera.parent) camera.updateMatrixWorld()
+    // A side every few frames on the way there, so that nobody waits for it. The
+    // first picture of all is drawn while the page loads, so take all six.
+    const first = !frame++ && seen
+    if (face < 6 && (still || first || (near && frame % 3 === 0))) {
+      const flat = new T.WebGLRenderTarget(size, size, samples)
+      for (const last = still || first ? 6 : face + 1; face < last; face++) {
+        renderer.setRenderTarget(flat)
+        renderStatic(renderer, scene, camera.children[face] as T.PerspectiveCamera)
+        target.texture.generateMipmaps = face === 5
+        copy.material.uniforms.picture.value = flat.texture
+        renderer.setRenderTarget(target, face)
+        renderer.render(copy, camera.children[face] as T.PerspectiveCamera)
+        renderer.setRenderTarget(null)
+      }
+      flat.dispose()
+    }
+    material.uniforms.shown.value = face === 6 ? 1 : 0
+  }
+  return { material, prepare, unfinished: () => near && face < 6 }
+}

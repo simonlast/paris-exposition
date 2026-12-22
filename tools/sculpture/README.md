@@ -2,7 +2,7 @@
 
 Never model a figure or a carving by hand from simple volumes. Take the form from
 a photograph, bake it to files in `public/sculpture`, and place it in `src/sculptureSites.ts`.
-There are two routes. Use the relief route for anything carved on a wall, and
+For a piece that exists as an open 3D scan, see [scan](scan/README.md). Otherwise there are two routes. Use the relief route for anything carved on a wall, and
 the statue route for anything seen from more than one side.
 
 ### Setting up
@@ -82,8 +82,22 @@ plate, and the sharpened plate's own tone is laid over the stone.
 5. Add a row to `sites`. The origin is the middle of the foot, on the wall. The
    panel faces +z at `facing: 0`.
 
+A cast that repeats needs no normal estimator, which reads fine low relief as
+flat paper. Average the copies first, then cut the shadows out with a clean
+edge. `bridge_casts.py` does this for the two casts of the bridge shops.
+
 A frieze with figures in very high relief (arms free of the wall) wants the
-statue route for each figure, or a relief with the free parts masked.
+statue route for each figure. The Belgian frieze was made that way:
+
+- Redraw each figure alone from its piece of the plate, in the sculptor's own
+  manner. Name that manner from a work of theirs that survives.
+- `outline.py` cuts it from the dark ground in two seconds.
+- `trellis.py --res 512` is enough at a distance of 10 m or more.
+- `frieze.py` skins it, and stands it where its outline lies on the plate. Its
+  skin is calmer than the one in `pack.py`, and it turns a figure that
+  `trellis.py` made face the front back to the side the plate shows. A face looks out on the side that
+  sees more sky, neighbours vote on it, and one Poisson solve goes through all.
+  A seated figure that is open underneath closes well.
 
 ## Statues: about two hours each, mostly unattended
 
@@ -257,3 +271,7 @@ For every piece, in `research/sculpture.md`: photograph, artist if known,
 licence, size and how it was found, and which parts are inferred. The side away
 from the camera is always inferred on the statue route. The projection is
 always inferred on the relief route unless a second view fixes it.
+
+## The coarse shape
+
+Every cast file holds two shapes. Beyond the `reach` of its site the coarse one is drawn, so it needs looking at as well. `python far.py --check` compares the outlines of the two for every cast; good ones score 0.95 or more. `python far.py <cast> --faces 6000` makes it again from the full one. Rock or hems folded flat can use up all the triangles and leave shards for the body.

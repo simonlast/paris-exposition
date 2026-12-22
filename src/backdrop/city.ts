@@ -1,9 +1,10 @@
 import * as T from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { cityShade, closeCity } from '../kit.ts'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
+import { concordeGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { houseMaterial } from './houses.ts'
@@ -11,6 +12,7 @@ import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
 import { gardens } from '../meadow.ts'
 import { geometry, surveyed } from './paris.ts'
+import { settle } from '../renderer/settle.ts'
 
 // The picture holds baked light and turf. A second one holds metres from the
 // kerb line, positive on the carriageway, so the edge stays crisp up close.
@@ -29,6 +31,9 @@ const streets = `
     plate=vec2(min(1.,wide.r*2.3),wide.g);
     road=mix(-3.,3.,wide.b);
   }
+  float square=concorde(vGround);
+  road=max(road,square);
+  plate.g*=1.-step(0.,square);
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.
   vec2 askew=mat2(.82,.57,-.57,.82)*vGround, other=mat2(.36,.93,-.93,.36)*vGround;
@@ -203,9 +208,6 @@ export function city(scene: T.Scene) {
   const streetFinish = (overSite = false) => {
     const paving = new T.MeshStandardMaterial({
       roughness: 0.95,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -8,
     })
     paving.customProgramCacheKey = () => (overSite ? 'palace-lawns' : 'paris-streets')
     paving.onBeforeCompile = (s) => {
@@ -240,6 +242,8 @@ export function city(scene: T.Scene) {
         turfGLSL +
         pulseGLSL +
         tramRails +
+        concordeGLSL +
+        '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)
           .replace(
@@ -252,6 +256,7 @@ export function city(scene: T.Scene) {
           )
           .replace('#include <opaque_fragment>', distantAir())
     }
+    settle(paving, 0.002)
     return paving
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03

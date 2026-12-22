@@ -1,6 +1,6 @@
 # Statues and carvings solved from photographs
 
-Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
+All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 
 ## Mother and child, Lambert garden
 
@@ -58,4 +58,12 @@ Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 - Plates: A46203S and A46204S. The same elephant stands on four piers, so one plate shows it from the front, from both sides and from behind. A45446S shows a larger pair by the walk, in dark brown glaze, with short tusks.
 - Shape: modelled by hand in `tools/elephant.py`. The outline and every part are placed from the right side view, the widths from the front one. Two shapes computed with TRELLIS, from the front and from the side, were thrown away: legs ran together and the ears were lost.
 - Seen: domed brow with its band, long pleated ears, trunk curled back, saddle cloth, straps, scalloped cover on the rump, square flaring pot, tail. Inferred: the relief on cloth and pot, which the plate shows only as a cloudy texture, the toes, and the runs of the glaze, which the material draws.
+- Three smaller ones stand on blocks before the north wing (A45446S, A45449). Which way they look is a guess.
 - All four look outwards from the bed. The larger pair looks east along the walk.
+
+## Hommage à Jean Goujon, before the Collectionneur
+
+- Alfred-Auguste Janniot (1889 to 1969), limestone, made in Rome 1919 to 1924. Calouste Gulbenkian Museum, Lisbon, inv. 2333, 220 × 235 × 129 cm. Bought in 1939. It is the piece in A46723S and A46724S, not a copy.
+- Shape: "A Primavera", 3D scan by [Artur Coelho](https://sketchfab.com/3d-models/a-primavera-5a6f22b007d9470eb018b75b7e6ad8d4), 4 December 2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: levelled, scaled to the museum's depth, cut to its slab, fine carving added from photographs, horns, one fingertip and one opening rebuilt.
+- Fine carving: six photographs by Mike Steele, 11 April 2018, Wikimedia Commons, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Their numbers are in `research/sources/esplanade.json`.
+- Seen: all sides. Inferred: the horns' rings between the photographs, the depth of the finest lines, and how strong the paint was in 1925. The plate shows it faint.

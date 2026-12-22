@@ -18,6 +18,9 @@ function row(a: [number, number], b: [number, number], n: number, facing: number
 }
 
 export const seats: Seat[] = [
+  // A45514. Two by the kerb of Vacherot's garden.
+  [-23.42, 333.7, 237, 'folded'],
+  [-23.95, 333.2, 228, 'folded'],
   // A45626S. Along the shrubs before the Halte-relais.
   [-151.2, -150.16, 252],
   [-150.6, -149.75, 262],
@@ -31,8 +34,8 @@ export const seats: Seat[] = [
   [-156.5, -213.9, 336],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.73, 152.64, 205],
-  [12.2, 151.3, 196],
-  [13.75, 148.1, 212],
+  [11.6, 151.95, 196],
+  [12.35, 151.75, 212],
   [14.06, 147.96, 108],
   [12.63, 155.66, 214],
   [13.32, 156.27, 128],
@@ -43,8 +46,8 @@ export const seats: Seat[] = [
   [25.47, 155.65, 302],
   [33.38, 148.3, 210],
   [33.98, 147.9, 150],
-  // A47967S. On the edge of the footway beyond the bed at the porch.
-  ...row([10.95, 151], [11.05, 151.8], 2, 262),
+  // A47967S. Three on the edge of the footway before the small lawn.
+  ...row([9.78, 150.05], [10.02, 150.95], 3, 262),
   // A45593S has a June row along the kerb of the lawn. A47096S, from
   // September, shows the walk clear. We follow September, so its slabs show.
   // A46194S. Left about on the paving north of the western garden.
@@ -56,15 +59,24 @@ export const seats: Seat[] = [
   [-16.4, 156.5, 262],
   [-17.0, 156.2, 85],
   ...row([-10.15, 163.4], [-10.05, 166.4], 5, 96),
+  // A45591S, June. Drawn up on the walk beside the southern half of the western
+  // lawn, and three iron ones by the bay of the kerb.
+  ...row([-11.35, 180.2], [-11.3, 184.2], 7, 86, [2]),
+  [-11.35, 185.1, 62, 'iron'],
+  [-11.75, 170.6, 200, 'iron'],
+  [-11.3, 171.6, 168, 'iron'],
+  [-11.9, 172.6, 120],
   // A45570 and A45568S. The group off the corner of the archer's lawn.
-  [36.4, 165.25, 100],
-  [37.15, 165.6, 82],
-  [37.95, 165.45, 285],
-  [38.55, 164.95, 262],
-  [37.7, 164.45, 188],
+  [36.4, 164.5, 78],
+  [36.85, 164.95, 172],
+  [37.35, 165.55, 184],
+  [37.95, 166.45, 166],
+  [38.15, 165.75, 214],
+  [37.6, 164.4, 8],
+  [36.9, 163.85, 352],
   // A45499S. Two before the low block of the southern pylon.
-  [38.55, 189.9, 268],
-  [38.35, 190.6, 236],
+  [38.45, 191.2, 268],
+  [38.6, 192.0, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
   ...row([51.25, 173.6], [51.25, 178.3], 7, 90),
   ...row([51.25, 165.9], [51.25, 168.9], 4, 90),
@@ -82,34 +94,34 @@ export const seats: Seat[] = [
   [26.0, 224.75, 166],
   [28.6, 224.6, 140],
   [29.3, 225.0, 121],
-  [15.9, 232.55, 12],
-  [16.7, 232.4, 341],
-  [18.9, 232.6, 24],
-  [19.6, 232.35, 3],
-  [21.9, 232.5, 352],
-  [22.6, 232.35, 31],
-  [23.3, 232.6, 8],
-  [26.3, 232.4, 338],
-  [27.0, 232.6, 17],
-  [28.7, 232.45, 44],
+  [15.9, 229.35, 12],
+  [16.7, 229.2, 341],
+  [18.9, 229.4, 24],
+  [19.6, 229.15, 3],
+  [21.9, 229.3, 352],
+  [22.6, 229.15, 31],
+  [23.3, 229.4, 8],
+  [26.3, 229.2, 338],
+  [27.0, 229.4, 17],
+  [28.7, 229.25, 44],
   // A45572S. On the turf beside the figure.
-  [36.12, 202.72, 148],
-  [35.6, 202.95, 156],
+  [36.05, 197.75, 338],
+  [35.55, 197.95, 330],
   // A47095 and A47094X. The row on the grass before the shrubs, and the knot of
   // chairs at its end. Depths come from the height of a chair, since the
   // ground there lay lower than the scene has it.
-  [28.75, 245.35, 172],
-  [29.5, 245.72, 181],
-  [30.25, 245.9, 176],
-  [31.0, 246.05, 184],
-  [31.8, 246.1, 178],
-  [32.6, 246.15, 186],
-  [33.7, 246.6, 118],
-  [34.4, 245.9, 128],
-  [35.1, 245.5, 205],
-  [35.8, 246.0, 150, 'iron'],
-  [36.3, 245.2, 164, 'arm'],
-  [36.75, 246.1, 72],
+  [30.35, 245.6, 172],
+  [30.95, 245.75, 181],
+  [31.5, 245.85, 176],
+  [32.1, 245.9, 184],
+  [32.65, 245.95, 178],
+  [33.25, 245.9, 186],
+  [33.95, 246.5, 118],
+  [34.55, 245.8, 128],
+  [35.05, 245.4, 205],
+  [35.65, 245.3, 150, 'iron'],
+  [35.95, 244.7, 164, 'arm'],
+  [36.3, 245.35, 72],
   // A45525. Along the foot of the Italian front.
   [-20.46, -133.92, 86],
   [-21.07, -133.12, 98],
@@ -153,15 +165,16 @@ export const seats: Seat[] = [
   [-36.62, 332.2, 262],
   [-36.42, 333.6, 288],
   // A47963. Folding chairs left on the terraces by the iron gateways.
-  ...row([-60.15, 264.6], [-59.35, 264.0], 4, 118),
-  [-58.75, 265.6, 124],
-  [-58.6, 264.9, 118],
-  ...row([-60.1, 252.6], [-59.6, 252.2], 4, 64),
-  ...row([-59.15, 253.1], [-58.75, 252.8], 4, 64),
-  [-60.55, 270.6, 352],
-  [-60.0, 270.75, 5],
-  [-59.45, 270.6, 350, 'iron'],
-  [-58.95, 270.8, 12],
+  // They stand side on in loose files, all turned from the pavilion.
+  ...row([-59.36, 268.1], [-59.1, 266.3], 4, 262),
+  [-58.37, 268.1, 256],
+  [-58.32, 267.45, 268],
+  ...row([-59.5, 256.8], [-59.32, 255.8], 4, 266),
+  ...row([-58.55, 256.7], [-58.42, 255.8], 4, 262),
+  [-58.5, 276.9, 292],
+  [-58.43, 276.5, 288],
+  [-58.34, 276.1, 320, 'iron'],
+  [-58.24, 275.7, 268],
   // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
   // the paving below, which A47058S and A46722S show clear.
   [-28.2, 326.9, 176],
@@ -215,14 +228,16 @@ for (const [i, { x, z }] of tables.entries())
   }
 
 // A45691. Green city benches on the far footway, facing the basin.
+// The last has its end in A45591S.
 export const benches = [
   { x: 151.9, z: -128.1, facing: 174 },
   { x: 143.4, z: -129.0, facing: 174 },
+  { x: -9.1, z: 170.9, facing: 176 },
 ]
 
 // Painted cases on short feet. A47967S and A47096S show dark conifers in
 // pale blue cases about 45 cm square and clipped yews in smaller ones.
-export type Crate = { x: number; z: number; size: number; plant: 'conifer' | 'clipped'; top: number }
+export type Crate = { x: number; z: number; size: number; plant: 'conifer' | 'clipped' | 'fir'; top: number }
 export const crates: Crate[] = [
   { x: 9.75, z: 129.5, size: 0.56, plant: 'conifer', top: 3.5 },
   { x: 9.75, z: 132.44, size: 0.58, plant: 'conifer', top: 3.85 },
@@ -231,8 +246,9 @@ export const crates: Crate[] = [
   { x: 9.6, z: 138.15, size: 0.46, plant: 'clipped', top: 1.44 },
   { x: 9.5, z: 142.5, size: 0.46, plant: 'clipped', top: 1.38 },
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
-  // East of the porch in A47096S and A45593S. The western one is rooted in its bed.
-  { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
+  // Right of the porch in A47096S and A45593S, thin and feathery. Its pair stands
+  // on the small lawn, see `cornerBed` in lambert.ts.
+  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.1 },
 ]
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the
@@ -248,8 +264,14 @@ export const standards = [
   { x: -27.16, z: -133.52, top: 2.3, width: 0.68, seat: 0.75 },
 ]
 
-// A47096S, A45570 and A47977S see one signpost beside the last trellis panel.
-export const signposts = [{ x: 33.05, z: 147.3, facing: 212 }]
+// Concrete posts with two bell lamps, the kind before Italy. This one stands on
+// the forecourt of plot 44, where its lines in A47096S and A47967S cross.
+export const bellLamps = [{ x: 47.65, z: 140.07, turn: 30 }]
+
+// On the lawn before the last trellis panel, in A47096S, A45570 and A47977S. The
+// aerial of 24 May 1925 shows a pale dot there. The slope of the boards in A47096S
+// and their narrow edges in the other two give the bearing.
+export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 
 // A45525. White timber stand beyond the Italian pavilion, seen across the
 // avenue. A45534 looks past Britain at a darker one under the chestnuts.
@@ -262,7 +284,7 @@ export const kiosks = [
 export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
-export const chests = [{ x: -63.72, z: 344.1, facing: 196 }]
+export const chests = [{ x: -63.35, z: 344.08, facing: 205 }]
 
 // Shared with the walk, so nobody passes through a chair or a crate.
 const cell = 4
@@ -281,6 +303,7 @@ for (const [x, z] of seats) solid(x, z, 0.36)
 for (const { x, z, size } of crates) solid(x, z, size / 2 + 0.12)
 for (const { x, z } of standards) solid(x, z, 0.36)
 for (const { x, z } of signposts) solid(x, z, 0.5)
+for (const { x, z } of bellLamps) solid(x, z, 0.35)
 for (const { x, z } of [...boards, ...chests]) solid(x, z, 0.45)
 for (const { x, z } of tables) solid(x, z, 0.4)
 for (const { x, z, facing } of benches)

@@ -206,8 +206,15 @@ export function* lampStations(rim: T.Vector2[]) {
 
 const pattern = carving('repeat')
 const periodX = 0.96,
-  periodY = 0.98,
-  depthScale = 1.04
+  periodY = 0.98
+export const archTile = { x: periodX, y: periodY }
+// A47154, left shoulder of the middle arch. The first rosette stands 0.31 m
+// from the pier and 0.72 m over the ledge. In tile units its centre is at
+// (0.413, 0.385) from the upper left. x + the first number and the second - y
+// are metres from the corner of a tile.
+export const archChart = [8.7, 5.332]
+const [chartX, chartY] = archChart
+const depthScale = 1.04
 // Derive slopes in metres on the unclipped repeating relief before resampling
 // onto the warped arch grids. Neighbours wrap over the duplicated end column.
 function slopes(grid: T.PlaneGeometry) {
@@ -261,10 +268,9 @@ export function archRelief(
     const bottom = cheek
       ? impost + 0.1
       : high - ((high - low) * Math.max(0, Math.abs(x) - flat)) / (half - flat) + 0.115
-    const u = (((x + edge - 0.25) / periodX + 1) % 1) * N
+    const u = (((x + chartX) / periodX + 20) % 1) * N
     const ix = Math.floor(u),
       h = u - ix
-    const upright = T.MathUtils.smoothstep(Math.abs(x) - half, -0.2, 0.38)
     for (let i = col; i < p.count; i += stride) {
       // A47154. One rigid pattern across the entire span, trimmed by
       // both mouldings. Phase is shared across independently culled grids.
@@ -289,7 +295,7 @@ export function archRelief(
         y = T.MathUtils.lerp(seam, y, T.MathUtils.smoothstep(Math.abs(x) - half, 0, 0.1))
       }
       g.attributes.uv.setXY(i, x, y)
-      const v = (((4.27 - y) / periodY + 9) % 1) * N
+      const v = (((chartY - y) / periodY + 20) % 1) * N
       const iy = Math.floor(v),
         k = ix + iy * (N + 1),
         w = v - iy
@@ -297,6 +303,15 @@ export function archRelief(
         (field.getComponent(k, channel) * (1 - h) + field.getComponent(k + 1, channel) * h) * (1 - w) +
         (field.getComponent(k + N + 1, channel) * (1 - h) + field.getComponent(k + N + 2, channel) * h) *
           w
+      // A smooth margin, about 17 cm wide, runs round the opening between the
+      // arris and the carving. A45530 and A47154 both show it.
+      const rise = (high - low) / (half - flat)
+      const reach = Math.max(
+        Math.abs(x) - half,
+        (y - low - rise * (half - Math.abs(x))) / Math.hypot(1, rise),
+        Math.min(y - high, half - Math.abs(x)),
+      )
+      const carved = T.MathUtils.smoothstep(reach, 0.17, 0.2)
       const mask = Math.min(
         1,
         16 * (top - y),
@@ -304,16 +319,19 @@ export function archRelief(
         16 * Math.max(0, edge - 0.33 - Math.abs(x)),
         cheek ? 16 * Math.max(Math.abs(x) - half, y - low - 0.115) : 1,
       )
-      p.setXYZ(i, x, y, 0.002 + sample(pattern.attributes.position) * mask * depthScale)
+      p.setXYZ(
+        i,
+        x,
+        y,
+        0.002 + T.MathUtils.lerp(0.024, sample(pattern.attributes.position), carved) * mask * depthScale,
+      )
       // Where the rim truncates a leaf, keep true normals from the cut mesh.
-      if (slopes && mask === 1) {
+      if (slopes && mask === 1 && carved === 1) {
         slopes[2 * i] = sample(castSlopes, 0)
         slopes[2 * i + 1] = sample(castSlopes, 1)
       }
-      // The upright in A47154 has deeper shadow between the leaves.
-      // Vary horizon occlusion in wall coordinates across the grid join.
-      const ao = sample(pattern.attributes.color) ** (1 + 0.355 * upright)
-      tint.setX(i, ao)
+      // The shader reads this as how far the carving covers the wall.
+      tint.setX(i, carved * T.MathUtils.clamp(mask, 0, 1))
     }
   }
   if (shoulder && j === 1) {
@@ -402,33 +420,4 @@ export function pierLamp(
   put(hoodCheek, stucco, 0xd7cfc3, i * 0.855, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
   put(socket, bronze, 0x282626, i * 0.803, 7.445 - lowered, 0.666, 0.009, 0.334, 0.009)
   put(bead, stone, 0xbab09f, i * 0.803, 7.253 - lowered, 0.666, 0.038, 0.038, 0.038)
-}
-
-// Rol 753 and A.P. 27. A low band of small scrolls lies between the lip and
-// the shop front on both southern landings. Its foot is level and its head
-// follows the curve. The plates give the outline, not each curl.
-export function headBand(half: number, foot: number, middle: number, rise: number) {
-  const g = new T.PlaneGeometry(1, 1, 168, 24)
-  const p = g.attributes.position
-  const N = pattern.parameters.widthSegments
-  const colour = new T.BufferAttribute(new Uint8Array(3 * p.count), 3, true)
-  g.setAttribute('color', colour)
-  const period = 0.46
-  for (let i = 0; i < p.count; i++) {
-    const x = 2 * p.getX(i) * half,
-      t = p.getY(i) + 0.5
-    const top = middle + rise * (x / half) ** 2
-    const y = foot + (top - foot) * t
-    // Mirror the cast about the centre, as on the taller panels.
-    const u = Math.round(((Math.abs(x) / period) % 1) * N),
-      v = Math.round(((((top - y) / period) % 1) + 1) * N) % N
-    const k = u + v * (N + 1)
-    const mask = Math.min(1, 24 * (top - y), 24 * (y - foot), 24 * (half - Math.abs(x)))
-    p.setXYZ(i, x, y, 0.004 + 0.62 * Math.max(0, mask) * pattern.attributes.position.getZ(k))
-    const shade = pattern.attributes.color.getX(k)
-    colour.setXYZ(i, shade, shade, shade)
-  }
-  setSmoothNormals(g)
-  g.name = 'Landing · scroll band'
-  return g
 }

@@ -4,10 +4,19 @@
 // hang north and south of the post, in line with the road.
 import { CatmullRomCurve3, SphereGeometry, TubeGeometry, Vector3 } from 'three'
 import { relief } from '../kit.ts'
+import { groundHeight } from '../model.ts'
 import { fuse, painted, turned, vase, type V3 } from '../southKit.ts'
 import { prism } from './courtArt.ts'
 
-export const lampLine = { x: 12.6, z: [316.7, 348, 379.3, 410.6, 441.9] }
+// The second lamp is a middle way: A45514 and A46722S put it at 348, A47222 and
+// A45578S nearer 347.
+export const lampLine = { x: 12.6, z: [316.7, 347.6, 379.3, 410.6, 441.9] }
+// Two more in line with the Sèvres garden. The air photograph shows them with
+// their shadows, and A46215S the eastern one.
+const crossing = [
+  [27.3, 287.5],
+  [-30.2, 288.2],
+] as const
 const concrete = 0xb7b2a3
 const iron = 0x6d756c,
   rust = 0x57493f,
@@ -162,7 +171,132 @@ function bowls() {
   g.name = 'glazed-lantern'
   return g
 }
+// The cast-iron lamp before the door of Studium Louvre, one lantern on a slim
+// shaft. A45560S gives its place and heights, and the air photograph of May 1925
+// has it within a metre and a half.
+export const doorLamp = { x: -16.25, z: 221.29 }
+function doorPost() {
+  const black = 0x2f3634
+  return fuse(
+    prism(
+      [
+        [0.285, 0],
+        [0.285, 0.29],
+        [0.262, 0.325],
+        [0.262, 0.34],
+      ],
+      8,
+      0x3d4744,
+      Math.PI / 8,
+    ),
+    turned(
+      [
+        [0.24, 0.335],
+        [0.245, 0.365],
+        [0.215, 0.39],
+        [0.17, 0.41],
+        [0.165, 0.46],
+        [0.19, 0.48],
+        [0.19, 0.51],
+        [0.145, 0.54],
+        [0.128, 0.58],
+        [0.155, 0.68],
+        [0.172, 0.79],
+        [0.168, 0.88],
+        [0.135, 0.98],
+        [0.125, 1.02],
+        [0.14, 1.04],
+        [0.14, 1.07],
+        [0.112, 1.1],
+        [0.104, 1.2],
+        [0.068, 4.5],
+        [0.085, 4.52],
+        [0.085, 4.56],
+        [0.066, 4.58],
+        [0.062, 4.72],
+        [0.09, 4.79],
+        [0.125, 4.83],
+        [0.128, 4.86],
+        [0, 4.86],
+      ],
+      20,
+      (x, y, z) => (y > 0.56 && y < 0.98 && Math.cos(Math.atan2(z, x) * 10) < -0.2 ? 0x202624 : black),
+    ),
+    // Hoop at the widest part, small ribs up the hood, and a finial.
+    turned(
+      [
+        [0.205, 5.185],
+        [0.222, 5.19],
+        [0.226, 5.205],
+        [0.222, 5.22],
+        [0.2, 5.225],
+      ],
+      20,
+      0x6d6a60,
+    ),
+    turned(
+      [
+        [0.05, 5.405],
+        [0.055, 5.42],
+        [0.03, 5.435],
+        [0.036, 5.455],
+        [0.02, 5.475],
+        [0, 5.5],
+      ],
+      12,
+      0x8c887b,
+    ),
+  )
+}
+function doorLantern() {
+  const g = fuse(
+    turned(
+      [
+        [0.118, 4.855],
+        [0.135, 4.9],
+        [0.168, 5.0],
+        [0.196, 5.1],
+        [0.212, 5.19],
+      ],
+      20,
+      (_x, y) => (y < 4.9 ? 0xb4b2a4 : 0xe6e3d5),
+    ),
+    turned(
+      [
+        [0.212, 5.215],
+        [0.192, 5.265],
+        [0.15, 5.32],
+        [0.1, 5.36],
+        [0.06, 5.385],
+        [0.045, 5.41],
+      ],
+      20,
+      (x, _y, z) => (Math.cos(Math.atan2(z, x) * 8) > 0.86 ? 0x9b978a : 0xc9c5b6),
+    ),
+  )
+  g.name = 'glazed-lantern'
+  return g
+}
+// A twin of the avenue's concrete posts stood behind the lawn north of the
+// Louvre. In A45560S its height fits only here, where a dot stands in the air
+// photograph. Its arms follow the kerb.
+export const lawnPost = { x: -41, z: 255.57 }
+// Another of the lamps with a single lantern stands on the walk south of
+// Lambert's western garden. A45591S shows it whole, and no lamp of three
+// lights near it.
+export const gardenLamp = { x: -11.6, z: 197, size: 0.945 }
+const foot = ({ x, z, size }: typeof gardenLamp) => [x, groundHeight(x, z), z, size, size, size] as const
 export function avenueLamps() {
+  relief('avenue-post', post, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, -35)
+  relief('avenue-bowls', bowls, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, -35)
+  relief('door-post', doorPost, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
+  relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
+  relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)
+  relief('door-lantern', doorLantern, ...foot(gardenLamp), 0xffffff)
+  for (const [x, z] of crossing) {
+    relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff)
+    relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff)
+  }
   for (const s of arms)
     for (const z of lampLine.z) {
       relief('avenue-post', post, s * lampLine.x, 0, z, 1, 1, 1, 0xffffff, 90)

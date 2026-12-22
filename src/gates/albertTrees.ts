@@ -43,13 +43,25 @@ const river: readonly Point[] = [
   [-326.1, -50.7], [-330.4, -50.3], [-335.4, -49.8], [-340.3, -49.4], [-345.1, -49], [-350, -48.5],
   [-356, -48], [-360.2, -47.6], [-365.5, -47.1], [-370.1, -46.7], [-374.7, -46.1], [-379.6, -45.5],
   [-384.5, -44.7], [-389.3, -43.9], [-394.6, -43.5], [-400, -43.1], [-404.9, -42.6], [-409.2, -43],
-  [-414, -42.5], [-419.3, -40.2], [-424.5, -38], [-429.8, -35.7], [-434.9, -35.2], [-440, -34.7],
+  [-414, -42.5], [-419.3, -40.2], [-429.8, -35.7], [-440.1, -35.4],
   [-445.2, -34.3], [-577.3, -21], [-582.4, -20.5], [-587.4, -20.2], [-592.3, -19.9], [-597.2, -19.6],
   [-602.4, -19.2], [-607.4, -18.8],
 ]
+// Beside the transformer tower stood a young tree, no taller than a bush, and one of
+// middling height (CNAM-II-42). The plate leaves no room for a trunk inside the tower,
+// and plan IX none on the steps beside the house.
+const young: Record<number, { height?: number; width?: number }> = {
+  [-440.1]: { height: 3.1, width: 0.7 },
+  [-429.8]: { height: 19.5, width: 0.78 },
+  [-445.2]: { height: 7.2, width: 0.85 },
+}
 export const albertTrees = [street, walk, river].flatMap((row, k) =>
   row.map(([x, z], i) => {
     const r = (i * 0.618 + k * 0.29) % 1
-    return { x, z, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width: 0.82 + 0.2 * ((i * 0.37) % 1) }
+    // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
+    // a few leaves at its left edge.
+    const slim = k === 1 && x > -306 && x < -289
+    const width = slim ? 0.38 : 0.82 + 0.2 * ((i * 0.37) % 1)
+    return { x, z, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
   }),
 )

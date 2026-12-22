@@ -1,9 +1,10 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
+import { castShadows } from './cast.ts'
 import { trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
-import { eastApron, farBank, farWest, northApron, westApron, type View } from '../model.ts'
+import { eastApron, farBank, farWest, lowerQuayRun, northApron, westApron, type View } from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
@@ -89,12 +90,13 @@ const deckLight = `
 
 // A plane just inside the two high walls in landscape.ts. In the skewed
 // frame z+.1x=±55.70, its transverse distance is .30/sqrt(1.01) m
-// inside the nominal bank line. Retain both interrupted apron openings.
+// inside the nominal bank line. Retain the interrupted apron openings.
 export const bankOpenings = [
   [farWest.start, northApron.end],
   [westApron.start, eastApron.underHall],
+  lowerQuayRun,
 ] as const
-const [northGap, southGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)
+const [northGap, southGap, quayGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)
 const bankLight = `
   float bankLight(vec3 p,vec3 sun){
     if(p.y>=0.)return 1.;
@@ -109,6 +111,8 @@ const bankLight = `
     // The southern wall ends before the turn to Concorde, and the northern
     // one where the bank steps back beside the low platform.
     float run=min(min(${(landWest - 1).toFixed(1)}+u,(side<0.?${(farBank.start - 1).toFixed(1)}:${(southTurn - 1).toFixed(1)})-u),max(gap.x-u,u-gap.y));
+    // The bank also opens to the lower quay behind the French village.
+    if(side<0.){vec2 low=${quayGap};run=min(run,max(low.x-u,u-low.y));}
     return 1.-smoothstep(.01,.16,min(run,min(-y,y+9.)));
   }
 `
@@ -142,12 +146,10 @@ function siteSun(light: T.DirectionalLight) {
   const { shadow } = new T.DirectionalLight()
   const position = new T.Vector3(),
     centre = new T.Vector3()
-  // Three only draws a shadow map from inside a scene render. Borrow the
-  // sun for one, seen by a camera with nothing in front of it.
-  const blind = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
-  blind.position.set(0, 3000, 0)
-  blind.updateMatrixWorld()
-  const speck = new T.WebGLRenderTarget(1, 1)
+  // Parts that change with distance are as they look from high up.
+  const high = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
+  high.position.set(0, 3000, 0)
+  high.updateMatrixWorld()
   const uniforms = {
     siteMap: { value: null as T.Texture | null },
     siteMatrix: { value: new T.Matrix4() },
@@ -182,8 +184,6 @@ function siteSun(light: T.DirectionalLight) {
     const near = light.shadow
     position.copy(light.position)
     centre.copy(light.target.position)
-    const target = renderer.getRenderTarget()
-    renderer.setRenderTarget(speck)
     light.shadow = shadow
     camera.layers.mask = layers.mask
     for (const { corners, matrix, texel, from, height } of parts) {
@@ -213,10 +213,9 @@ function siteSun(light: T.DirectionalLight) {
       viewport.set(0, from, 1, height)
       map.scissor.set(0, from * siteSize, siteSize, height * siteSize)
       renderer.shadowMap.needsUpdate = true
-      renderer.render(scene, blind)
+      castShadows(renderer, scene, high)
       matrix.value.copy(shadow.matrix)
     }
-    renderer.setRenderTarget(target)
     light.shadow = near
     light.position.copy(position)
     light.target.position.copy(centre)
@@ -291,9 +290,13 @@ const sunShadow = `
     v=.5*(dFdx(odd.x*v)-dFdx((1.-odd.x)*v));
     return .5*(dFdy(odd.y*v)-dFdy((1.-odd.y)*v));
   }
-  // Leaves set fewer. Their own texture hides the grain.
-  #ifndef SUN_TAPS
+  // Leaves set fewer. Their own texture hides the grain, and their normals
+  // are those of the crown, so they keep to a plain step off the leaf.
+  #ifdef SUN_TAPS
+  #define SUN_STEP 1.
+  #else
   #define SUN_TAPS 16
+  #define SUN_STEP 0.
   #endif
   uniform vec2 shadowSpan;
   uniform highp sampler2DShadow siteMap;
@@ -306,11 +309,11 @@ const sunShadow = `
   float grazing(vec3 n,vec3 sun){return 1.-smoothstep(.1,.4,dot(n,sun));}
   // One metre along the normal, in the units of the crisp map. The map of the
   // whole site lies on the same axes.
-  vec3 outward(vec3 n,vec3 sun){
-    vec2 across=vec2(siteMatrix[0][0]*n.x+siteMatrix[1][0]*n.y+siteMatrix[2][0]*n.z,
+  vec2 acrossSun(vec3 n){
+    return vec2(siteMatrix[0][0]*n.x+siteMatrix[1][0]*n.y+siteMatrix[2][0]*n.z,
       siteMatrix[0][1]*n.x+siteMatrix[1][1]*n.y+siteMatrix[2][1]*n.z)/siteTexel.xy;
-    return vec3(across*shadowSpan.x,-dot(n,sun)*shadowSpan.y);
   }
+  vec3 outward(vec3 n,vec3 sun){return vec3(acrossSun(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun){
     vec3 s=q.xyz/q.w;
     s.z+=bias;
@@ -335,8 +338,13 @@ const sunShadow = `
       return .25*(texture(map,vec3(s.xy+r*k,s.z))+texture(map,vec3(s.xy-r*k,s.z))
         +texture(map,vec3(s.xy+r*j,s.z))+texture(map,vec3(s.xy-r*j,s.z)));
     }
-    s+=lift*max(0.,wide-clear);
+    s+=SUN_STEP*lift*max(0.,wide-clear);
     r=vec2(max(least,wide*shadowSpan.x));
+    // Every sample is compared with the depth of the face at that spot, so a
+    // wide disc cannot shade its own face. Moving the whole disc out instead
+    // slid the shadow along a wall that the sun only grazes, and broke it up
+    // into blocks.
+    vec2 slope=(1.-SUN_STEP)*shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*acrossSun(n);
     // Each corner has a full disc of its own, turned and shifted to fall
     // between the samples of the others.
     a=vec4(0.,1.9,.95,2.85)[int(corner)];
@@ -344,7 +352,8 @@ const sunShadow = `
     k=vec2(cos(a),sin(a));
     float light=0.;
     for(int i=0;i<SUN_TAPS;i++){
-      light+=texture(map,vec3(s.xy+sqrt((float(i)+shift)/float(SUN_TAPS))*r*k,s.z));
+      vec2 off=sqrt((float(i)+shift)/float(SUN_TAPS))*r*k;
+      light+=texture(map,vec3(s.xy+off,s.z+dot(slope,off)));
       k=k*-.73737+vec2(-k.y,k.x)*.67549;
     }
     return light/float(SUN_TAPS);
@@ -362,8 +371,8 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: Retu
   // the conservative solid sections of the bridge and banks.
   const distant = (fn?: string) => {
     const point = 'cameraPosition + eyeOffset'
-    const far = `siteLight(${point}, geometryNormal * mat3(viewMatrix), solarDirection)`
-    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], geometryNormal * mat3(viewMatrix), solarDirection)`
+    const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
+    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
       // Where one map has all the weight, the other is not read.

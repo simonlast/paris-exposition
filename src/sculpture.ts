@@ -110,7 +110,7 @@ function weathered(kind: Stuff, maps?: Maps) {
   m.onBeforeCompile = (shader) => {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
-    shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
+      shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.hollowTone = { value: hollow }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
@@ -217,7 +217,7 @@ function place(scene: T.Scene, site: Site, cast: Cast, near: T.Material, far: T.
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
-  lod.scale.set(unit * (site.wide ?? 1), unit, unit)
+  lod.scale.setScalar(unit)
   lod.layers.set(closeCity)
   for (const [g, m, from] of [
     [cast.near, near, 0],

@@ -13,7 +13,7 @@ const files = import.meta.glob<string>('./*-probe.webp', {
 // Install once before shader compilation and rebind on each walk relight.
 export type InstallLighting = (
   renderer: WebGLRenderer,
-  glass: Finishes['glass'],
+  probes: Finishes['probes'],
 ) => (() => void) | undefined
 
 export async function loadWalkLighting(
@@ -26,10 +26,10 @@ export async function loadWalkLighting(
       return { id, layout, cube: await probeAtlas(url) }
     }),
   )
-  return (renderer, glass) => {
+  return (renderer, probes) => {
     for (const { cube } of lights) renderer.initTexture(cube)
     return () => {
-      for (const { id, layout, cube } of lights) glass[id].walking(cube, layout)
+      for (const { id, layout, cube } of lights) probes[id].walking(cube, layout)
     }
   }
 }

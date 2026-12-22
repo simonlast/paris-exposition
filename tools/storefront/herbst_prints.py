@@ -75,7 +75,10 @@ def paper():
     fill(im, b([(6, 596), (118, 357), (200, 403)]), mid, k)
     fill(im, b([(6, 596), (200, 403), (302, 446)]), (200, 186, 153), k)
     fill(im, b([(6, 598), (302, 447), (600, 600)]), (90, 79, 67), k)
-    return im * (1 + 0.022 * noise(512, 1024, 0.8) + 0.02 * noise(512, 1024, 30))
+    # Printed in close tones and dulled, so that from the bridge it reads as the
+    # soft mottling of plate XXX.
+    im = im.mean((0, 1)) * 0.42 + im * 0.58
+    return im * (1 + 0.03 * noise(512, 1024, 0.8) + 0.05 * noise(512, 1024, 9) + 0.05 * noise(512, 1024, 60))
 
 
 # One tone per band, with an edge as sharp as the plate allows and no grain.
@@ -255,6 +258,16 @@ def checks(h, w, nx, ny):
     return np.float32((34, 31, 32)) * m + np.float32((232, 224, 206)) * (1 - m)
 
 
+# Painted plaster of the front: trowel sweeps, a little grain, faint rain
+# marks. Turned on its side, because the grain of a board runs along the print.
+def plaster(h, w):
+    sweep = noise(h, w, 26, 5) * 0.028 + noise(h, w, 7, 1.6) * 0.016 + noise(h, w, 60) * 0.05
+    pits = np.clip(noise(h, w, 1.2) - 2.4, 0, 1) * 0.22
+    runs = np.clip(noise(h, w, 2.0, 90) - 0.8, 0, 2) * 0.05
+    tone = 1 + sweep - pits - runs + 0.03 * noise(h, w, 0.8)
+    return np.rot90(np.float32((132, 124, 108)) * tone)
+
+
 def terrazzo(h, w):
     im = np.float32((64, 57, 50)) * (1 + 0.05 * noise(h, w, 30) + 0.05 * noise(h, w, 2))
     chips = noise(h, w, 1.1)
@@ -286,6 +299,7 @@ if __name__ == '__main__':
     place('checks', checks(128, 128, 5, 6), 1296, 1304)
     place('stripes', checks(128, 128, 9, 1), 1432, 1304)
     place('terrazzo', terrazzo(384, 384), 512, 1648)
+    place('plaster', plaster(380, 360), 904, 1660)
     # Dabs in the bowl as they stand in the plate, on its lit side.
     bowl = bands((982, 1570, 1078, 1604), 5, 86, (58, 46, 42), (206, 182, 138), soft=1.0, speck=5)
     place('bowl', cv2.resize(bowl, (384, 136), interpolation=cv2.INTER_AREA), 904, 1440)
@@ -299,7 +313,7 @@ if __name__ == '__main__':
     pic = cv2.warpPerspective(blur(small, 1.15), turn, (300, 546), flags=cv2.INTER_CUBIC)
     low, high = np.percentile(pic, (42, 99.5))
     t = np.clip((pic - low) / (high - low), 0, 1)[..., None] ** 0.8
-    place('picture', np.float32((34, 30, 29)) * (1 - t) + np.float32((214, 198, 166)) * t, 1296, 1440)
+    place('picture', np.float32((34, 30, 29)) * (1 - t) + np.float32((112, 100, 82)) * t, 1296, 1440)
     for i, (name, colour) in enumerate(
         [
             ('white', (222, 214, 196)),

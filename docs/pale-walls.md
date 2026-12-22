@@ -23,7 +23,7 @@ La Construction moderne of 28 February 1926 says that Belgium was "de grandes pl
 
 ## How to use it
 
-Colour a part `0xd6d1c7` (walls), `0xdedad1` (ledges and blocks) or `0xcac5ba` (sunk fields), or wrap parts of any colour in `finish('staff', …)` from `kit.ts`. The finish is a branch of the one facade program in `src/renderer/facade.ts`. Do not give a building a material of its own: the Cours-la-Reine is at the limit of what the hosted Mac draws fast.
+Colour a part `0xdad0bf` (walls), `0xe2dac9` (ledges and blocks) or `0xcdc3b1` (sunk fields), or wrap parts of any colour in `finish('staff', …)` from `kit.ts`. The finish is a branch of the one facade program in `src/renderer/facade.ts`. Do not give a building a material of its own: the Cours-la-Reine is at the limit of what the hosted Mac draws fast.
 
 ## Look at it
 

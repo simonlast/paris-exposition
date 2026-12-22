@@ -22,27 +22,45 @@ How the scene is lit, what is settled, and how to check it. Bakes are run by the
 
 The last command writes the live picture, the same picture under path-traced light and a map of the difference to `.test/light/compare`. Red is too bright and blue too dark. Views are in `tools/light/views.json`. Run the bake and the tracer alone: they share about 2 GB of triangles.
 
+## Checking the paint in the bake
+
+    node tools/bounce.mjs
+    CHROME=/opt/pw-browsers/chromium node tools/light/paint.mjs
+    python3 tools/light/paint.py --check
+
+The bake reads paint from the materials and never runs their shaders. A shader that strays about the mean of its scan, or stores its paint in its own way, is then read several times too dark or too bright, and whole pavilions with it. This draws the scene in its bare paint from 60 places and lists every material that differs. Run it when a new finish arrives. `userData.shade`, `roots` and `albedo` on a material tell the bake the truth; `tools/exportBounce.js` reads them.
+
 ## Checking rooms for light leaks
 
     node tools/bounce.mjs
     python3 tools/light/leaks.py --check
 
-It looks all round from several places in each room of `tools/light/rooms.json` and fails on any lone sliver of sky or sun under 5 cm wide. Pictures with the slivers marked go to `.test/light/leaks`. It takes under 20 seconds once the triangles are written, so run it with every bake. Add each room that opens.
+It looks all round from several places in each room of `tools/light/rooms.json` and fails on any lone sliver of sky or sun under 5 cm wide. The edge of a board in a broad beam is also narrow, so the check steps 10 cm into the room and passes a strip where the beam is still there. A lit speck shorter than 6 cm passes too. Pictures with the slivers marked go to `.test/light/leaks`. It takes under 20 seconds once the triangles are written, so run it with every bake. Add each room that opens.
+
+## Checking how bright the rooms are
+
+`tools/roomLight.mjs` runs at the end of every bake and stops it when the mean light of a room moved by more than a third since the last commit. The new volume is on disk by then: look at the room, and commit it if the change is meant. `npm run check:assets` also fails when the faint light of a room was stored without being lifted first.
 
 ## Traps
 
 - Walls, floors and ceilings that only touch edge to edge let light through, really and in the shadow map. Run each past the next by 8 cm, and give a wall that stands in the sun some thickness.
 - A face that the sun only grazes shades itself in saw teeth unless it is sampled from further out. `grazing` in `shadow.ts` does that.
+- The bake throws away a probe that mostly sees the backs of faces, as if it lay inside stone. A room that stays black in a new bake may be built inside out. Vertex colours that hold data instead of paint need `userData.toned`, as on the quay stone.
 - A name in `shelter.ts` can clash with one in a finish. The material then vanishes and only the browser's console says so.
 
+- Ribs, reeds and openwork closer than about a metre get the same light inside as in front, since the probes stand 1.7 m apart. Trace the shape on its own and give its inner sides that share, as in `src/honour/screen.ts`.
 - A material whose colour the export cannot read counts as white paper and floods its neighbours with light. The export lists these under `unread`.
 - A dark or orange room is usually paint standing in for missing light. Fix the light and take the plate's colour for the paint.
 - Turning shadow samples per pixel leaves dots or combs. Each block of two by two pixels now shares its samples instead.
 - One byte a channel cannot hold a one percent share of sky. Dark white walls came out in green and grey stains until rooms stored skylight together with the bounce.
+- Bark must not have a fixed share of the sky (`CROWN_LIGHT`), or trunks in shade turn pale. Leaves still do.
 
 ## Open
 
 - The space right under benches and in deep niches is still up to a stop too bright.
 - Crisp shadows in photographs climb in small steps on long cornices, because the map holds about 5 cm a texel there.
+- A room volume is a box. Where the room has cut corners, name it in `corners` in `src/renderer/bounce.ts`, or its light glows on the outside of the corner walls, as it did on Pomone's crown.
 - Only the Polish hall and L'Esprit Nouveau have a room volume. L'Esprit Nouveau is still about half a stop too bright against exact light.
+- Air in a room carries no outdoor haze (`roomAir`). If a dark room looks milky, check first that its surfaces lie inside the room's box.
+- A room with a `lantern` takes that opening in seven parts, so each carved face gets its own light and sheen. `opening` in `src/renderer/bounce.ts` corrects its size and adds the beams that shade it, without a new bake.
 - Glass lets all light through in the bake, so the leaded lantern of the Polish hall throws a sharper patch of sun than the photographs show.

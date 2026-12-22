@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { paper } from '../paintings.ts'
-import { bed, benches, borders, lamps, piers, pierSpots, wall, type P2 } from './courtPlan.ts'
+import { bed, benches, borders, lamps, log, piers, pierSpots, strays, wall, type P2 } from './courtPlan.ts'
 import { frames } from './plan.ts'
 
 // The flower court (A46203S, A46204S, A45446S, A48001S, A46140S): a round bed
@@ -30,14 +30,14 @@ function border(f: Form, line: readonly P2[]) {
       const w = l / n
       for (let k = 0; k < n; k++)
         for (const row of [0, 1]) {
-          f.use('stone', 0xc0b19c, f.vary(0.13))
+          f.use('stone', [0x9a8c7b, 0xa39685, 0x8d8073, 0xa89a86][Math.floor(f.random() * 4)], f.vary(0.16))
           const jog = 0.006 * (f.random() - 0.5)
-          f.box(-l / 2 + (k + 0.5) * w, 0.01 + row * 0.12, jog, row ? w - 0.012 : w * 0.72, 0.112, 0.16, 0.008)
+          f.box(-l / 2 + (k + 0.5) * w, 0.01 + row * 0.12, jog, row ? w - 0.01 : w * (0.78 + 0.06 * f.random()), 0.112, 0.155 + 0.01 * f.random(), 0.004)
         }
       const m = Math.max(1, Math.round(l / 0.22))
       for (let k = 0; k < m; k++) {
-        f.use('stone', 0xa38e7c, f.vary(0.14))
-        f.box(-l / 2 + ((k + 0.5) * l) / m, 0.25 + 0.003 * f.random(), 0.008 * (f.random() - 0.5), l / m - 0.008, wall - 0.25, 0.2, 0.008)
+        f.use('stone', 0x8f7f71, f.vary(0.16))
+        f.box(-l / 2 + ((k + 0.5) * l) / m, 0.25 + 0.003 * f.random(), 0.008 * (f.random() - 0.5), l / m - 0.007, wall - 0.25, 0.2, 0.005)
       }
     })
   }
@@ -203,8 +203,8 @@ export function candelabrum(f: Form, x: number, z: number, h: number) {
   const k = h / 4.45,
     slim = h < 5 ? 0.76 * k : k
   f.at(x, 0, z, 0, () => {
-    f.use('metal', 0x2c2a26)
-    f.lathe(0, 0, [[0, 0.33], [0.07, 0.33], [0.09, 0.29], [0.2, 0.28], [0.22, 0.24], [0.34, 0.2], [0.4, 0.15], [0.46, 0.17], [0.5, 0.17], [0.54, 0.125]].map(([y, r]) => [y * k, r * slim]), 24)
+    f.use('metal', 0x3a3029)
+    f.lathe(0, 0, [[0, 0.42], [0.05, 0.42], [0.06, 0.39], [0.1, 0.38], [0.12, 0.34], [0.16, 0.335], [0.18, 0.29], [0.24, 0.28], [0.27, 0.235], [0.34, 0.2], [0.4, 0.155], [0.43, 0.17], [0.46, 0.17], [0.48, 0.145], [0.54, 0.125]].map(([y, r]) => [y * k, r * slim]), 24)
     f.lathe(0, 0, [[0.54, 0.118], [1.15, 0.112]].map(([y, r]) => [y * k, r * slim]), 84, 0.045, 14)
     f.lathe(0, 0, [[1.15, 0.13], [1.18, 0.135], [1.32, 0.13], [1.35, 0.115]].map(([y, r]) => [y * k, r * slim]), 20)
     f.lathe(0, 0, [[1.35, 0.098], [3, 0.08]].map(([y, r]) => [y * k, r * slim]), 84, 0.06, 14)
@@ -218,7 +218,7 @@ export function candelabrum(f: Form, x: number, z: number, h: number) {
     for (let i = 0; i < 8; i++) {
       const [a, b] = [i, i + 1].map((j) => (j * Math.PI) / 4)
       const p = (t: number, r: number, y: number): XYZ => [r * Math.sin(t), y, r * Math.cos(t)]
-      f.use('metal', 0x2c2a26)
+      f.use('metal', 0x3a3029)
       f.bar(p(a, r0, y0), p(a, r1, y1), 0.016 * k)
       f.bar(p(a, r1, y1), p(b, r1, y1), 0.03 * k)
       f.bar(p(a, r0, y0), p(b, r0, y0), 0.022 * k)
@@ -226,9 +226,10 @@ export function candelabrum(f: Form, x: number, z: number, h: number) {
       f.use('pane', 0xd5dcd8)
       f.quad(p(a, r0, y0), p(b, r0, y0), p(b, r1, y1), p(a, r1, y1))
     }
-    f.use('zinc', 0x9b9a92)
+    // Dark sheet metal in A45446S and A48004S, with a gallery of points round it.
+    f.use('metal', 0x37332e)
     f.lathe(0, 0, [[4.04, 0.2], [4.1, 0.19], [4.2, 0.135], [4.26, 0.08], [4.27, 0.055]].map(([y, r]) => [y * k, r * k]), 20)
-    f.use('metal', 0x2c2a26)
+    f.use('metal', 0x3a3029)
     f.lathe(0, 0, [[4.26, 0.07], [4.29, 0.075], [4.31, 0.05], [4.35, 0.045], [4.37, 0.065], [4.4, 0.05], [4.45, 0.004]].map(([y, r]) => [y * k, r * k]), 12)
     // Mantle and its glass.
     f.use('plaster', 0xe9e4d4)
@@ -245,7 +246,10 @@ function bench(f: Form, x: number, z: number, bearing: number, tag: boolean, oak
       f.box(s * W, 0, 0.24, 0.065, 0.64, 0.065, 0.006)
       f.bar([s * W, 0, -0.27], [s * W, 0.98, -0.36], 0.065, 0.065)
       f.lathe(s * W, -0.36, [[0.97, 0.03], [0.99, 0.042], [1.02, 0.045], [1.05, 0.03], [1.06, 0.002]], 10)
-      f.tube([[s * W, 0.67, 0.3], [s * W, 0.665, 0.18], [s * W, 0.64, 0], [s * W, 0.66, -0.31]], 0.034, 8)
+      // The arm dips behind the seat's edge and rolls over at the front (A45446S).
+      const arm: [number, number][] = [[-0.33, 0.7], [-0.24, 0.665], [-0.14, 0.64], [-0.04, 0.63], [0.06, 0.64], [0.16, 0.665], [0.25, 0.69], [0.32, 0.69], [0.36, 0.665], [0.365, 0.63], [0.34, 0.605], [0.31, 0.61]]
+      const outline = [...arm.map(([v, y], i) => [v, y + (i > 7 ? 0 : 0.022)]), [0.3, 0.64], [0.24, 0.645], [0.16, 0.62], [0.06, 0.595], [-0.04, 0.585], [-0.14, 0.595], [-0.24, 0.62], [-0.33, 0.655]]
+      f.at(s * W, 0, 0, 270, () => f.slab(outline, -0.034, 0.068, [], true))
       f.box(s * W, 0.14, 0, 0.035, 0.05, 0.5, 0.004)
       f.box(s * W, 0.36, 0, 0.04, 0.07, 0.5, 0.004)
     }
@@ -282,15 +286,54 @@ export const label = (f: Form, x: number, y: number, z: number, w: number, h: nu
   f.use('plaster', 0xe6e4da)
   f.slab(Array.from({ length: 18 }, (_, k) => [x + w * Math.cos((k * Math.PI) / 9), y + h * Math.sin((k * Math.PI) / 9)]), z - 0.004, 0.006)
 }
+function standingLog(f: Form) {
+  const { x, z, radius: r, top, ring: out } = log
+  // Barked and worn smooth, nearly black. It is only slightly out of round.
+  f.use('stone', 0x363b37)
+  const n = 72
+  const skin = Array.from({ length: n + 1 }, (_, i) => {
+    const a = (i * 2 * Math.PI) / n
+    const uneven = 1 + 0.018 * Math.cos(2 * a + 0.6) + 0.012 * Math.cos(5 * a + 1.9)
+    return [0, 0.03, 0.3, 0.65, 0.975, 1].map((t): XYZ => {
+      const w = r * uneven * (1.03 - 0.03 * t + 0.006 * Math.sin(6 * t + 3 * a)) - (t === 1 ? 0.02 : 0)
+      return [x + w * Math.sin(a), top * t, z + w * Math.cos(a)]
+    })
+  })
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 5; k++) f.quad(skin[i][k], skin[i + 1][k], skin[i + 1][k + 1], skin[i][k + 1])
+    f.tri([x, top + 0.004, z], skin[i][5], skin[i + 1][5])
+  }
+  f.use('plaster', 0xa39c90)
+  f.lathe(x, z, [[0, out + 0.14], [0.1, out + 0.11], [0.112, out], [0.112, 0]], 40)
+  f.use('metal', 0x3c4a46)
+  const post = (i: number): XYZ => [x + out * Math.sin((i * Math.PI) / 4 + 0.5), 0.06, z + out * Math.cos((i * Math.PI) / 4 + 0.5)]
+  for (let i = 0; i < 8; i++) {
+    const [a, b] = [post(i), post(i + 1)]
+    f.bar(a, [a[0], 0.36, a[2]], 0.045, 0.045)
+    f.tube([[a[0], 0.32, a[2]], [(a[0] + b[0]) / 2, 0.305, (a[2] + b[2]) / 2], [b[0], 0.32, b[2]]], 0.004, 4)
+  }
+}
 export function court() {
   const f = new Form(148)
   for (const line of borders) border(f, line)
-  for (const p of piers) pier(f, p.x, p.z, p.holds === 'elephant' ? 0.56 : 0.48, p.tile)
+  for (const p of piers) {
+    if (p.holds !== 'elephant') pier(f, p.x, p.z, 0.48, p.tile)
+    else {
+      // Low and long under the elephants of the walk (A45446S).
+      f.use('stone', pink, f.vary(0.05))
+      f.box(p.x, 0, p.z, 0.7, 0.45, 0.42, 0.012)
+    }
+  }
+  for (const p of strays) {
+    f.use('stone', pink, f.vary(0.05))
+    f.box(p.x, 0, p.z, 0.46 * p.scale + 0.08, p.y, 0.26 * p.scale + 0.1, 0.01)
+  }
   basin(f)
   pedestal(f)
   // One at each corner of the ledge, head out. Two show in the photographs.
   for (const [x, z, bearing] of [[1, -1, 225], [-1, -1, 135], [-1, 1, 45], [1, 1, 315]]) carp(f, bed.x + 0.44 * x, bed.z + 0.44 * z, bearing)
   elephantPiers(f)
+  standingLog(f)
   for (const b of benches) bench(f, b.x, b.z, b.bearing, b.tag ?? false, b.pale ? 0x9a7443 : 0x46301f)
   for (const [x, z, h] of lamps) candelabrum(f, x, z, h)
   // Lips and dark insides of the jars.

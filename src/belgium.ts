@@ -1,14 +1,14 @@
 import * as T from 'three'
 import { belgianCrown } from './belgianCrown.ts'
 import { belgianGround } from './belgianGround.ts'
-import { both, box, backedPane, drum, group, oval, relief } from './kit.ts'
+import { both, box, backedPane, drum, group, relief } from './kit.ts'
 import { belgianSteps } from './model.ts'
 
 // A47136S, A47137S, A45555. Local z = 0 is the face of the three
 // portals. Depth increases into the plot along -z. See research/belgium.py.
-const face = 0xd6d1c7,
-  cap = 0xdedad1,
-  bed = 0xcac5ba
+const face = 0xdad0bf,
+  cap = 0xe2dac9,
+  bed = 0xcdc3b1
 const iron = 0x433e38
 function entrance() {
   const { count, tread, rise, stepWidth, foot } = belgianSteps
@@ -115,7 +115,8 @@ function portico(floor: number) {
     span(out(0), out(0.07), floor, 9.08, -1.06, -1.4)
     span(out(0), out(0.1), floor, floor + 0.6, wall + 0.02, -1.4)
     for (let i = 0; i < 12; i++)
-      span(out(-0.02), out(0.09), floor + 0.72 + i * 0.65, floor + 1.12 + i * 0.65, -0.68, -1.02, cap)
+      span(out(-0.02), out(0.17), floor + 0.72 + i * 0.65, floor + 1.17 + i * 0.65, -0.7, -1, cap)
+    span(out(-0.02), out(0.006), floor + 0.6, 9.08, -0.64, -1.06, bed)
     for (const z of [-0.34, -0.84, -1.24])
       span(out(-0.1), out(0.24), 8.74, 8.95, z + 0.13, z - 0.13, cap)
   }
@@ -279,7 +280,7 @@ function link() {
 
 // The rear tower, measured on A47136S. Four flat pilasters run up each long
 // side, through the slab and past the parapet. Stepped crowns carry the bronze
-// groups by Marcel Wolfers.
+// groups by Marcel Wolfers, which stand in src/sculptureSites.ts.
 const tower = { half: 7, front: -33.43, back: -39.95 }
 function belfry() {
   const { half, front, back } = tower
@@ -306,7 +307,7 @@ function belfry() {
             box(u, 21.42, 0.02, 0.36, 0.3, 0.2, face)
           }
           box(m, 23.12, -0.12, wide, 1.42, 0.3, face)
-          box(m, 23.12, 0, wide - 0.9, 0.74, 0.18, face)
+          box(m, 23.4, 0.02, wide - 1.1, 0.72, 0.2, face)
           // One slit to a bay, on a small bracket.
           backedPane(m, 16.65, 0.005, 0.34, 2.72, 0.03, 0x2b2824)
           for (const s of both) box(m + s * 0.2, 16.6, 0.02, 0.06, 2.82, 0.08, cap)
@@ -330,7 +331,6 @@ function belfry() {
             box(s * u, 22.9, -1.1 - d / 2, w, top - 22.9, d, u % 0.7 > 0.35 ? cap : face)
           box(s * 4.3, 22.9, -1.7, 1.3, 1.75, 1.6, face)
           box(s * 4.3, 22.9, -2.6, 1.3, 3.2, 0.6, face)
-          bronzes(s * 4.3, 24.65, -1.35, 1.12)
         }
       }),
     )
@@ -350,7 +350,6 @@ function belfry() {
         [-1.35, 0.5, 24.4],
       ])
         box(u, 23, -0.55, w, top - 23, 0.9, face)
-      bronzes(0, 25.4, -0.55, 0.8)
     })
   // Low gabled roof, its boarded end towards the avenue.
   box(0, 22.9, mid - 0.4, 6.4, 3.2, 5.3, 0x55483c)
@@ -371,6 +370,13 @@ function belfry() {
     )
   }
   relief('belgian-gable', gable, 0, 26.05, mid + 2.24, 1, 1, 1, 0x55483c)
+  // Lapped boards over the end wall and up into the gable.
+  for (let k = 0; k < 14; k++) {
+    const y = 24.3 + k * 0.19
+    const reach = Math.min(3.2, ((26.93 - y - 0.19) / 0.9) * 3.2)
+    if (reach < 0.15) break
+    box(0, y, mid + 2.27, 2 * reach, 0.2, 0.05, [0x4f4338, 0x594c3f, 0x4a3f35][(k * 5) % 3], -0.09)
+  }
 }
 const gable = () => {
   const g = new T.BufferGeometry()
@@ -379,23 +385,6 @@ const gable = () => {
   g.computeVertexNormals()
   return g
 }
-// Wolfers' groups are about 25 pixels wide in the best plate: three draped
-// figures close together, the middle one tallest. Everything else is inferred.
-function bronzes(x: number, y: number, z: number, size = 1) {
-  const metal = 0x4a4038
-  for (const [dx, dz, h] of [
-    [-0.3, 0.08, 1.85],
-    [0.02, -0.05, 2.25],
-    [0.32, 0.06, 1.75],
-  ]) {
-    const [u, v] = [x + dx * size, z + dz * size]
-    drum(u, y, v, 0.27 * size, h * 0.55 * size, metal, 9, 0.72)
-    drum(u, y + h * 0.54 * size, v, 0.2 * size, h * 0.28 * size, metal, 9, 1.08)
-    drum(u, y + h * 0.82 * size, v, 0.215 * size, h * 0.05 * size, metal, 9, 0.4)
-    oval(u, y + h * 0.86 * size, v, 0.21 * size, 0.27 * size, 0.23 * size, metal)
-  }
-}
-
 // Low galleries between hall and tower, and the block that rises behind them.
 // Only the first three windows and one panel show in A47136S; the rest repeats.
 function galleries() {

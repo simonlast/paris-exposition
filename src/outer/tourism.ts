@@ -274,8 +274,8 @@ function entrance(f: Form) {
   f.use('weave', 0x6b5a44)
   f.box(0.1, 0.12, (back + near) / 2, 3.6, 0.016, 1.9, 0.004)
   f.use('plaster', white)
-  wall(f, left - 0.1, left, 0.13, 3, near, back)
-  wall(f, right, right + 0.1, 0.13, 3, near, back)
+  wall(f, left - 0.1, left, 0, 3, near, back)
+  wall(f, right, right + 0.1, 0, 3, near, back)
   wall(f, left, right, 2.95, 3.05, near, back)
 }
 
@@ -318,7 +318,8 @@ function interior(f: Form) {
     n = nave
   const inside = 0.13
   f.use('stone', 0xb9b2a3)
-  f.box((left + right) / 2, 0, (far + near) / 2, right - left - 0.4, inside, near - far - 0.2)
+  // It meets the floor of the vestibule, without a slot at the door.
+  f.box((left + right) / 2, 0, (far + 0.1 + near) / 2, right - left - 0.4, inside, near - far - 0.1)
   f.use('stone', 0x7f796d)
   for (let z = near - 0.8; z > n.far; z -= 0.8)
     f.box((n.left + n.right) / 2, inside, z, n.right - n.left - 0.1, 0.002, 0.006)

@@ -12,6 +12,9 @@ export interface Slating {
   // Colour of the boards seen from below, or none for a roof over a closed room.
   under?: number
   lift?: number
+  // Beaver-tail tiles with a round foot, and the clay or slate seen in the joints.
+  round?: boolean
+  bed?: number
 }
 
 // The part of an outline inside an upright rectangle.
@@ -50,7 +53,7 @@ const inside = (line: Flat[], x: number, y: number) => {
 export function slates(
   f: Form,
   outline: XYZ[],
-  { gauge = 0.122, width = 0.18, colours, under, lift = 0.013 }: Slating,
+  { gauge = 0.122, width = 0.18, colours, under, lift = 0.013, round, bed: joint = 0x3b4046 }: Slating,
 ) {
   // Normal of the slope, always the side that sees the sky.
   const n = new Vector3()
@@ -80,7 +83,7 @@ export function slates(
     const turned = flat.map(([a, b]) => place([a, b], h))
     fill(f, line, turned, back)
   }
-  f.use('stone', 0x3b4046)
+  f.use('stone', joint)
   bed(0, false)
   if (under !== undefined) {
     f.use('wood', under)
@@ -98,23 +101,35 @@ export function slates(
       const tail = s - 0.005 * f.random(),
         rise = lift * (0.75 + 0.6 * f.random()),
         head = s + gauge + 0.012
-      const corners: Flat[] = [
-        [l, tail],
-        [r, tail],
-        [r, head],
-        [l, head],
-      ]
+      const corners: Flat[] = round
+        ? [
+            [l, tail + 0.36 * gauge],
+            ...[0.1, 0.3, 0.5, 0.7, 0.9].map((t): Flat => [
+              l + (r - l) * t,
+              tail + 0.36 * gauge * (1 - Math.sin(Math.PI * t) ** 0.8),
+            ]),
+            [r, tail + 0.36 * gauge],
+            [r, head],
+            [l, head],
+          ]
+        : [
+            [l, tail],
+            [r, tail],
+            [r, head],
+            [l, head],
+          ]
       const full = corners.map(([a, b]) => inside(line, a, b))
       const height = (b: number) => 0.003 + rise * (1 - (b - tail) / (head - tail))
       f.paint(colours[Math.floor(f.random() * colours.length)], f.vary(0.035))
-      const piece = full.every(Boolean) ? corners : cut(line, l, tail, r, head)
+      const whole = full.every(Boolean),
+        piece = whole ? corners : cut(line, l, tail, r, head)
       if (piece.length < 3) continue
       const top = piece.map((p) => place(p, height(p[1])))
       for (let k = 2; k < top.length; k++) f.tri(top[0], top[k - 1], top[k])
       // The tail edge, a hand's breadth of shade over the next course.
       for (let k = 0; k < piece.length; k++) {
         const [p, q] = [piece[k], piece[(k + 1) % piece.length]]
-        if (Math.abs(p[1] - tail) + Math.abs(q[1] - tail) < 1e-4)
+        if (whole && round ? k < 6 : Math.abs(p[1] - tail) + Math.abs(q[1] - tail) < 1e-4)
           f.quad(place(p, 0), place(q, 0), place(q, height(q[1])), place(p, height(p[1])))
       }
     }

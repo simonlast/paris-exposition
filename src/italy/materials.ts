@@ -15,10 +15,10 @@ vec3 aged(vec3 c,float porous){
   float h=vSite.x*.1+vSite.z*.995+(vSite.x*.995-vSite.z*.1)*.73;
   float run=texture2D(weather,vec2(h*.62,vSite.y*.045)).r;
   float cloud=texture2D(weather,vec2(h,vSite.y)*.083).r;
-  float drip=smoothstep(.42,.85,run);
+  float drip=smoothstep(.36,.66,run);
   float coping=smoothstep(18.55,19.55,vSite.y)*step(vSite.y,19.85);
   float under=smoothstep(15.2,16.3,vSite.y)*(1.-smoothstep(16.6,17.,vSite.y));
-  c*=1.-wall*drip*(.1*porous+.5*coping+.12*under);
+  c*=1.-wall*drip*(.13*porous+.42*coping+.16*under);
   c*=1.-.16*porous*(cloud-.35);
   float splash=wall*(1.-smoothstep(.05,.5+.35*cloud,vSite.y));
   c*=mix(vec3(1.),vec3(.78,.73,.66),splash*.8);
@@ -44,7 +44,7 @@ const street: Record<StreetFinish, Patch> = {
     float cloud=texture2D(weather,vPlan*vec2(.21,.27)+tone*3.).r-.35;
     float veins=texture2D(weather,vec2(vPlan.x*.12+tone*5.,vPlan.y*1.35)).r;
     float pit=smoothstep(.62,.82,texture2D(weather,vec2(vPlan.x*1.1+tone,vPlan.y*6.3)).r)*wide;
-    vec3 c=diffuseColor.rgb*(1.+.035*(tone-.5)+.9*fine+.8*broad-.34*cloud);
+    vec3 c=diffuseColor.rgb*(1.+.035*(tone-.5)+1.1*fine+1.3*broad-.52*cloud)*vec3(.765,.765,.76);
     c*=mix(vec3(1.03,1.,.95),vec3(.93,.94,.96),smoothstep(.2,.6,veins));
     c*=1.-.16*pit;c*=1.-.07*joint;
     diffuseColor.rgb=aged(c,1.);`,
@@ -58,13 +58,13 @@ const street: Record<StreetFinish, Patch> = {
     float j=abs(fract(vPlan.x/1.46)-.5)*1.46;
     float joint=(1.-smoothstep(fw*.3,fw*1.4,.73-j))*clamp(1.5-fw*30.,0.,1.)*(1.-smoothstep(.4,.8,abs(vUp)));
     float vein=texture2D(weather,vPlan*vec2(.17,.31)+.2).r-.35;
-    vec3 c=diffuseColor.rgb*(1.+.55*fine+.55*broad-.12*vein);
+    vec3 c=diffuseColor.rgb*(1.+.7*fine+.9*broad-.24*vein)*vec3(.79,.79,.785);
     c*=1.-.2*joint;
     diffuseColor.rgb=aged(c,.55);`,
   },
-  // Long Roman bricks, 4.45 cm to a course and about 36 cm to a stretcher by
-  // the spectrum of both plates. Cream, straw and rose, they stand proud of raked
-  // joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
+  // Flemish bond, 4.45 cm to a course. The spectrum of A47919S repeats every
+  // 36 cm, one stretcher and one header, and a single tone runs 22 cm. Cream,
+  // straw and rose, they stand proud of raked joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
   // The sun's angle to the wall decides where the joints and set-back bricks
   // lie in the shadow of their neighbours.
   brick: {
@@ -72,14 +72,20 @@ const street: Record<StreetFinish, Patch> = {
 const vec2 brickSize=vec2(.36,.0445);
 vec3 laid(vec2 p,out vec2 part){
   vec2 bed=p/brickSize;float row=floor(bed.y);
-  bed.x+=.5*mod(row,2.)+.2*(hash21(vec2(row,3.))-.5);
-  part=fract(bed);
-  return vec3(floor(bed.x),row,step(hash21(vec2(floor(bed.x),row)+41.),.2));
+  bed.x+=.5*mod(row,2.)+.06*(hash21(vec2(row,3.))-.5);
+  // The header fills the last third of each repeat.
+  float u=fract(bed.x),head=step(.66,u);
+  part=vec2(head>.5?(u-.66)/.34:u/.66,fract(bed.y));
+  float id=2.*floor(bed.x)+head;
+  return vec3(id,row,step(hash21(vec2(id,row)+41.),.24));
+}
+vec2 brickEdge(vec2 part,float id){
+  return min(part,1.-part)*vec2(brickSize.x*(mod(id,2.)>.5?.34:.66),brickSize.y);
 }
 // One where a brick stands at the face, nought in a joint or a set-back brick.
 float proud(vec2 p,vec2 soft){
   vec2 part;vec3 cell=laid(p,part);
-  vec2 near=min(part,1.-part)*brickSize;
+  vec2 near=brickEdge(part,cell.x);
   vec2 cut=smoothstep(vec2(.003,.0045)-soft*.5,vec2(.003,.0045)+soft*.5,near);
   return cut.x*cut.y*(1.-cell.z);
 }`,
@@ -87,17 +93,17 @@ float proud(vec2 p,vec2 soft){
     vec2 part,fw=max(fwidth(vPlan),vec2(1e-5));
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
-    float far=smoothstep(.3,1.1,max(fw.x/brickSize.x,fw.y/brickSize.y));
-    vec3 straw=vec3(.6,.505,.36),cream=vec3(.71,.625,.47),rose=vec3(.53,.41,.31),umber=vec3(.38,.31,.24);
-    vec3 fired=(pick<.42?cream:pick<.72?straw:pick<.92?rose:umber)*(.86+.28*tone);
-    fired=mix(fired,vec3(.6,.51,.375),far);
-    vec2 edge=min(part,1.-part)*brickSize;
+    float far=smoothstep(.3,1.1,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
+    vec3 straw=vec3(.54,.435,.3),cream=vec3(.84,.745,.575),rose=vec3(.44,.31,.225),umber=vec3(.27,.21,.17);
+    vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.86+.28*tone);
+    fired=mix(fired,vec3(.5,.395,.28),far);
+    vec2 edge=brickEdge(part,cell.x);
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.45,.395,.31)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.38,.33,.26)*(1.+.8*fine),fired*(1.+.9*fine),body);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);
@@ -176,7 +182,7 @@ const branch = (part: 'map' | 'rough') =>
     .join('\n')
 // Shared by every finish of the hall: the painted sheet, fetched when somebody
 // first comes near, and how far the street door stands open.
-const blank = new T.DataTexture(new Uint8Array([214, 208, 196, 255]), 1, 1)
+const blank = new T.DataTexture(new Uint8Array([150, 149, 146, 255]), 1, 1)
 blank.needsUpdate = true
 export const painted = { value: blank as T.Texture }
 export const ajar = { value: 0 }
@@ -200,6 +206,9 @@ export function italianMaterials(finishes: Finishes) {
     if (finish === 'gilt') m.color.set(0xc9b07c)
     m.customProgramCacheKey = () => 'italy'
     m.userData.solid = true
+    m.name = 'italy-' + finish
+    // The light bake reads the paint without the shader. These are roots.
+    m.userData.roots = true
     m.onBeforeCompile = (s) => {
       s.uniforms.finish = { value: order.indexOf(finish) }
       s.uniforms.painted = painted
