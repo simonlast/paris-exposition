@@ -53,7 +53,7 @@ export const yard = {
 export const fountain = { x: -0.1, z: 490.8, height: 14.69, rim: 7.85, band: 9 }
 
 // Side galleries and back range, in metres. The parapet is 7.4 m high.
-export const range = { inner: 15.35, outer: 26.1, from: 509.6, south: 572.3, top: 7.4 }
+export const range = { inner: 15.35, outer: 26.1, from: 509.6, south: 572.3, top: 7.1, eave: 5.5, court: 561.1 }
 const centre = { x: 0, z: 541 }
 const both = [-1, 1]
 const place = (f: { k: number; z0: number; z: number }) => ({
@@ -106,7 +106,9 @@ export const moves: Record<string, Move> = {
 // Theatre on the east and library on the west. Plan II of the report gives the
 // walls and doorways, the vertical air photograph the roofs, and A-144_0047 the
 // heights. That slanted view was solved on twenty corners and scaled to the
-// Lalique fountain, which leaves the heights good to about 0.5 m.
+// Lalique fountain, which leaves the heights good to about 0.5 m. The postcard
+// from the roof of the Invalides, pc-esplanade-general, then gives the south
+// faces: their windows, and the ends of both houses and the wall between them.
 export type Block = { x0: number; x1: number; z0: number; z1: number; top: number }
 const block = (x0: number, x1: number, z0: number, z1: number, top: number): Block => ({
   x0,
@@ -120,8 +122,8 @@ export const theatre = {
   annex: block(34.3, 44.6, 522.4, 535.2, 8.2),
   crown: block(36.6, 42.3, 526.2, 535.3, 10.4),
   body: block(27.2, 51.6, 535, 568.8, 10),
-  stage: block(28.4, 50.4, 557.6, 568.6, 13.7),
-  rear: block(28.2, 50.4, 568.7, 578.2, 6.6),
+  stage: block(30.1, 50.4, 557.6, 568.6, 13.7),
+  rear: block(27.1, 50.4, 568.7, 578.2, 7.6),
   // The octagonal end of the hall above the roof, clockwise from the south-west.
   hall: [
     [29.2, 557.7],
@@ -136,8 +138,8 @@ export const library = {
   lobby: block(-34.7, -27, 517.4, 533, 6.1),
   step: block(-34.7, -27, 523.6, 530.2, 7),
   aisle: block(-50.9, -26.9, 532.8, 562.8, 5.2),
-  nave: block(-46.6, -32, 539.6, 562.8, 8.2),
-  end: block(-50.9, -26.9, 562.6, 578, 7.4),
+  nave: block(-46.6, -32, 539.6, 562.8, 9.6),
+  end: block(-50.9, -26.9, 562.6, 578, 8.3),
 }
 // Posts of the open pergola before the library, from the lobby round to its door.
 export const pergola: [number, number][] = [
@@ -188,7 +190,7 @@ for (const [ref, s, set] of [
     z1 = Math.max(...blocks.map((b) => b.z1)),
     x = (x0 + x1) / 2,
     z = (z0 + z1) / 2
-  moves[ref] = { x, z, w: x1 - x0, d: z1 - z0, h: s > 0 ? 13.7 : 8.2 }
+  moves[ref] = { x, z, w: x1 - x0, d: z1 - z0, h: s > 0 ? 13.7 : 9.6 }
   solids[ref] = [
     ...blocks.map((b) => ({
       x: (b.x0 + b.x1) / 2 - x,

@@ -21,7 +21,8 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
 | Lalique fountain | (-0.1, 490.8), 13.3 m high, pool 15.7 across |
-| Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
+| Theatre and library | x 27.1 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
+| Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved on 24 corners. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
 
 ## Methods
 
@@ -55,7 +56,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
 - Plan III against ours, still to move: Mulhouse (-25.6, 353.6), Lyon (-24.3, 393.5), plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2), the northeast wine tower z 295.8, long pool (-2, 294.1).
-- Theatre and library: the outline, doorways and roof heights are measured, but no photograph of them from the ground is held. Bars, hoods and mouldings are inferred.
+- Theatre and library: only the faces toward the street are photographed (pc-esplanade-day). The doors on the other sides, their hoods and mouldings are inferred. The two gate shelters beside them are taller and more pointed in that photograph, and a round arch with carving stands beside the library.
 - La Douce France: four pillars carried carved figures. Ours are plain until a close photograph is found.
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.
 - The canopy ceiling of the court is too orange. The plates show cream.

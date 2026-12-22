@@ -90,14 +90,19 @@ function forecourt(m: Mass) {
     }
     // Lodges beside the gate, under a stepped stone cap and a trophy. The
     // photograph from the roof, 101069, shows carved panels on their faces.
-    const u = both(-11.3)[side]
-    m.box(u, 0, 620, 5.8, 0.7, 5.8, pale)
-    m.box(u, 0.7, 620, 5.2, 3.5, 5.2, stone)
-    m.box(u, 1.2, 622.7, 3.1, 2.5, 0.12, 0x9c8c70)
-    m.box(u, 4.2, 620, 6, 0.42, 6, pale)
-    m.box(u, 4.62, 620, 4.9, 0.55, 4.9, stone)
+    // Its axis lies a little east of the ditch in pc-esplanade-day.
+    const gate = -0.2,
+      pair = (x: number) => [gate - x, gate + x]
+    const u = pair(9.05)[side]
+    m.box(u, 0, 620, 5.5, 0.7, 5.5, pale)
+    m.box(u, 0.7, 620, 4.9, 3.5, 4.9, 0xcfc4ae)
+    m.box(u, 1.2, 622.5, 2.6, 2.3, 0.12, 0xa89c86)
+    m.box(u, 4.2, 620, 5.7, 0.42, 5.7, pale)
+    m.box(u, 4.62, 620, 4.7, 0.55, 4.7, 0xcfc4ae)
     m.box(u, 5.17, 620, 3.6, 0.5, 3.6, pale)
-    m.box(u, 5.67, 620, 1.9, 0.4, 1.9, stone)
+    m.box(u, 5.67, 620, 1.9, 0.4, 1.9, 0xcfc4ae)
+    for (const cx of [-1, 1])
+      for (let k = 0; k < 6; k++) m.box(u + cx * 2.1, 0.78 + k * 0.57, 620, 0.95, 0.4, 5.12, pale)
     m.turned(
       u,
       620,
@@ -112,38 +117,57 @@ function forecourt(m: Mass) {
       bronze,
       Finish.iron,
     )
-    for (let x = -8.4; x < axis - 2.5; x += 0.5)
-      m.box(both(x)[side], 0, 618, 0.07, 3.4, 0.07, dark, Finish.iron)
-    m.beam([both(-8.7)[side], 3.1, 618], [both(-3.9)[side], 3.1, 618], 0.1, dark)
-    m.box(both(-4.5)[side], 0, 618, 0.9, 5.2, 0.6, dark, Finish.iron)
-    // The iron arch over the drive.
-    for (let i = 0; i < 6; i++) {
-      const point = (k: number): [number, number, number] => {
-        const t = (k / 12) * Math.PI
-        return [both(axis - 2.7 * Math.cos(t))[side], 5.2 + 1.3 * Math.sin(t), 618]
-      }
-      m.beam(point(i), point(i + 1), 0.36, dark)
+    for (let x = 2.9; x < 6.4; x += 0.5) m.box(pair(x)[side], 0, 618, 0.07, 3.4, 0.07, dark, Finish.iron)
+    m.beam([pair(6.5)[side], 3.1, 618], [pair(2.3)[side], 3.1, 618], 0.1, dark)
+    for (const [x, w] of [
+      [2.75, 0.62],
+      [6.55, 0.45],
+    ])
+      m.box(pair(x)[side], 0, 618, w, x < 3 ? 4.8 : 3.9, 0.5, dark, Finish.iron)
+    // The iron arch over the drive, with its shoulders and the crest above.
+    const crest = [
+      [2.95, 4.7],
+      [2.6, 5.35],
+      [1.75, 5.6],
+      [1.05, 5.75],
+      [0.62, 6.5],
+      [0, 6.95],
+    ]
+    for (let i = 1; i < crest.length; i++) {
+      const [[x, y], [q, r]] = [crest[i - 1], crest[i]]
+      m.beam([pair(x)[side], y, 618], [pair(q)[side], r, 618], 0.34, dark, Finish.iron)
     }
-    // Heavy guns and a rank of small ones on the forecourt.
-    const g = both(-24)[side]
-    for (const s of [-1, 1])
-      m.at(g + s * 0.95, 0, 628, 0, () => {
-        for (let k = 0; k < 10; k++) {
-          const t = (k / 10) * 2 * Math.PI,
-            v = ((k + 1) / 10) * 2 * Math.PI
-          m.beam(
-            [0, 0.85 + 0.8 * Math.sin(t), 0.8 * Math.cos(t)],
-            [0, 0.85 + 0.8 * Math.sin(v), 0.8 * Math.cos(v)],
-            0.16,
-            bronze,
-          )
-          if (k % 2) m.beam([0, 0.85, 0], [0, 0.85 + 0.8 * Math.sin(t), 0.8 * Math.cos(t)], 0.08, bronze)
+    m.beam([pair(1.05)[side], 5.7, 618], [gate, 5.95, 618], 0.24, dark, Finish.iron)
+    // A heavy gun on each side of the drive, its split trail toward the lawns
+    // and its barrel toward the gate, as in pc-esplanade-day.
+    const g = both(-23.6)[side],
+      east = side ? -1 : 1
+    for (const s of [-1, 1]) {
+      m.at(g, 0.78, 628 + s * 0.95, 0, () => {
+        const rim = (k: number): [number, number, number] => {
+          const t = (k / 14) * 2 * Math.PI
+          return [0.72 * Math.cos(t), 0.72 * Math.sin(t), 0]
         }
+        for (let k = 0; k < 14; k++) {
+          m.beam(rim(k), rim(k + 1), 0.17, dark, Finish.iron)
+          if (k % 2) m.beam([0, 0, 0], rim(k), 0.08, bronze, Finish.iron)
+        }
+        m.box(0, -0.16, 0, 0.32, 0.32, 0.3, dark, Finish.iron)
       })
-    m.beam([g, 1.3, 628.5], [g + (side ? -1 : 1) * 3.2, 1.9, 626.6], 0.5, bronze)
-    m.beam([g, 0.9, 628], [g + (side ? 1 : -1) * 4, 0.2, 629.6], 0.45, bronze)
-    for (let k = 0; k < 9; k++)
-      m.beam([both(-21 + k)[side], 0.5, 623.6], [both(-20.4 + k)[side], 0.7, 626], 0.22, bronze)
+      // Trail legs with a spade at the end.
+      m.beam([g, 0.95, 628 + s * 0.45], [g - east * 6.6, 0.22, 628 + s * 2.1], 0.36, bronze, Finish.iron)
+      m.box(g - east * 6.7, 0, 628 + s * 2.1, 0.3, 0.6, 0.8, dark, Finish.iron)
+    }
+    m.box(g, 0.7, 628, 1.3, 0.75, 1.1, bronze, Finish.iron)
+    m.box(g - east * 0.2, 1.3, 628, 2.3, 0.5, 0.62, dark, Finish.iron)
+    m.beam([g - east * 1.6, 1.86, 628], [g + east * 1.9, 2.12, 628], 0.52, bronze, Finish.iron)
+    m.beam([g + east * 1.8, 2.12, 628], [g + east * 4.4, 2.32, 628], 0.3, bronze, Finish.iron)
+    // Ten captured mortars in a rank, and the wheels of the last one.
+    for (let k = 0; k < 10; k++) {
+      const x = both(-20.6 + k * 0.78)[side]
+      m.beam([x, 0.3, 625.4], [x + east * 0.35, 1.15, 624.2], 0.32, 0x7a7f74, Finish.iron)
+      m.box(x, 0, 625.2, 0.5, 0.26, 1.3, dark, Finish.iron)
+    }
     // Low iron railings and clipped yews follow the edge of every lawn.
     for (const lawn of lawns)
       lawn.forEach(([x, z], i) => {
@@ -172,10 +196,10 @@ function forecourt(m: Mass) {
             e,
             f,
             [
-              [0.35, 0],
-              [0.75, 0.35],
-              [0.45, 1.3],
-              [0.05, 2.2],
+              [0.25, 0],
+              [0.52, 0.22],
+              [0.34, 0.85],
+              [0.04, 1.4],
             ],
             7,
             0x26301d,

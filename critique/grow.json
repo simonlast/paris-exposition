@@ -83,13 +83,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "pc-esplanade-general",
-   "score": 86,
-   "guess": "x 0, z 745, about 30 m up, looking north (yaw 0). Good: the spacing of the near and far pairs of wine towers gives the distance. The camera stands south of the built site but looks into it",
-   "why": "The south front of the Cour des Métiers and the whole axis; no located photograph shows either",
-   "owner": "South esplanade"
-  },
-  {
    "id": "CNAM-II-74",
    "score": 85,
    "guess": "x -36, z 204, looking north-north-west (yaw -27). Rough: near shop at left, second shop with the Danish flag at right; could be the opposite direction",
@@ -1450,6 +1443,10 @@
   {
    "id": "A47246S",
    "why": "near-copy of A47245S"
+  },
+  {
+   "id": "pc-esplanade-general",
+   "why": "near-copy of pc-esplanade-day"
   }
  ]
 }
