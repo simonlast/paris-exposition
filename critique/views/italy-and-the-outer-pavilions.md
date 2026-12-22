@@ -54,6 +54,17 @@ layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3.5 · light 2 · 
 | Left pillars and frieze | fail | fail | The nearest gate is a flat grey slab with a black square. |
 | Conifer, road and lawn | fail | fail | Giant flat green polygons. |
 
+**main gate 15113be5, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The two lawns are gone: the one at the right with its pointed corner beside the pavement, and the one at the foot of the conifer. The foreground is one bare pale sheet, with a parasol, sign and bench where the plate has grass.
+2. A heavy lamp with two heads stands to the side in place of the thin mast on its round base in the middle of the square.
+3. The Invalides is now a flat grey-blue silhouette without windows or ribs.
+4. The tree before the right screen is so thin that pillar and screen show through it like a double exposure; the plate has a dark feathery conifer.
+5. Friezes are pale smears and the near doorway holds a flat black rectangle.
+6. The conifer in the foreground is a bare pole with loose flat leaves.
+
 **Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
 
 ## CNAM-II-10
@@ -222,6 +233,17 @@ layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · be
 1. The new urns are smooth, with seams across them, and one stands before the chariot. The photograph has carved urns with handles.
 2. The horses of the chariot look melted.
 3. A dense chestnut hides the palace. The photograph has a feathery tree that shows the columns through it.
+
+**main gate 15113be5, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The chariot on the palace is a smooth blob group: horses without manes, a driver with plank wings and no face, too large and too far right. The plate shows a figure with a raised arm, a second beside it, and rearing horses.
+2. The door reliefs are melted wax and nearly invisible from afar; the plate has them dark and deeply cut.
+3. The plaster of pylons and doors is one even cold grey. The plate is light throughout, with dark reliefs.
+4. The screen has thick pale ribbons, short bars that end in the air and joints that do not meet.
+5. Urns are plain turnings without garlands and columns have no volutes or fluting. The brick hall is too pale; the plate has warm, darker brick.
+6. The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing.
 
 **Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
 
