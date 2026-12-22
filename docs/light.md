@@ -22,6 +22,14 @@ How the scene is lit, what is settled, and how to check it. Bakes are run by the
 
 The last command writes the live picture, the same picture under path-traced light and a map of the difference to `.test/light/compare`. Red is too bright and blue too dark. Views are in `tools/light/views.json`. Run the bake and the tracer alone: they share about 2 GB of triangles.
 
+## Checking the paint in the bake
+
+    node tools/bounce.mjs
+    CHROME=/opt/pw-browsers/chromium node tools/light/paint.mjs
+    python3 tools/light/paint.py --check
+
+The bake reads paint from the materials and never runs their shaders. A shader that strays about the mean of its scan, or stores its paint in its own way, is then read several times too dark or too bright, and whole pavilions with it. This draws the scene in its bare paint from 60 places and lists every material that differs. Run it when a new finish arrives. `userData.shade`, `roots` and `albedo` on a material tell the bake the truth; `tools/exportBounce.js` reads them.
+
 ## Checking rooms for light leaks
 
     node tools/bounce.mjs
@@ -40,6 +48,7 @@ It looks all round from several places in each room of `tools/light/rooms.json` 
 - The bake throws away a probe that mostly sees the backs of faces, as if it lay inside stone. A room that stays black in a new bake may be built inside out. Vertex colours that hold data instead of paint need `userData.toned`, as on the quay stone.
 - A name in `shelter.ts` can clash with one in a finish. The material then vanishes and only the browser's console says so.
 
+- Ribs, reeds and openwork closer than about a metre get the same light inside as in front, since the probes stand 1.7 m apart. Trace the shape on its own and give its inner sides that share, as in `src/honour/screen.ts`.
 - A material whose colour the export cannot read counts as white paper and floods its neighbours with light. The export lists these under `unread`.
 - A dark or orange room is usually paint standing in for missing light. Fix the light and take the plate's colour for the paint.
 - Turning shadow samples per pixel leaves dots or combs. Each block of two by two pixels now shares its samples instead.
