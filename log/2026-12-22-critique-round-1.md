@@ -225,3 +225,10 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A46147S, Sweden                                | light 50c9c7c8     | new           | new           | kept, 3 to 2.5, all seven pictures                                     |
 | A45591S, Lambert garden on the terrace         | release 12         | new, narrowly | new, narrowly | kept, 3.5 to 3 by this judge                                           |
 | A45572S, La Maîtrise and the gallery           | release 12         | new           | new           | kept, 3 to 2.5                                                         |
+
+## Release 19.2 (fbe34ee9) and later branches
+
+| Photo                          | Version            | Against  | Accuracy | Beauty        | Result                                                              |
+| ------------------------------ | ------------------ | -------- | -------- | ------------- | ------------------------------------------------------------------- |
+| A45514, pergola garden         | esplanade c3936dff | 804dbd7b | new      | new, narrowly | kept, 2.5 to 2                                                      |
+| 750, the bridge from the river | fbe34ee9           | 804dbd7b | new      | old, narrowly | split, 4 to 3: tracks and tree are in, the gravel is black pyramids |

@@ -141,6 +141,17 @@ layout 4 · shape 2.5 · art 2 · materials 3 · planting 3.5 · light 2 · beau
 3. Far bank has a saw-toothed shadow edge and blank shop openings
 4. Retaining wall is streaked like wood veneer; the plate has worn coursed blocks
 
+**fbe34ee9, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 2 · materials 3.5 · planting 2 · light 2.5 · beauty 3
+
+1. The gravel is sparse black pyramids on flat sand; the plate has dense pale ballast. It is the first thing one sees and cost the picture its beauty
+2. A tall wall of random orange and grey blocks with a building above hides the right half of the bridge; the plate has a low quay spur
+3. Tree trunks are a thin fused bundle; the plate has one massive fork
+4. Paved strip at the right where the plate has a slope of rubble
+5. Rails and railing are too black and heavy, the brace pattern is wrong
+6. Saw-toothed joint lines on the kerb
+
 **Next:** The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
 
 ## A45420S

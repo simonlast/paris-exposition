@@ -244,6 +244,30 @@
      "Retaining wall is streaked like wood veneer; the plate has worn coursed blocks"
     ],
     "holds": "Without walking views. Split against release 11: old narrowly on accuracy because of the quay, new narrowly on beauty and on the Eiffel Tower."
+   },
+   {
+    "release": "fbe34ee9",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 2,
+     "materials": 3.5,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "kept": true,
+    "finds": [
+     "The gravel is sparse black pyramids on flat sand; the plate has dense pale ballast. It is the first thing one sees and cost the picture its beauty",
+     "A tall wall of random orange and grey blocks with a building above hides the right half of the bridge; the plate has a low quay spur",
+     "Tree trunks are a thin fused bundle; the plate has one massive fork",
+     "Paved strip at the right where the plate has a slope of rubble",
+     "Rails and railing are too black and heavy, the brace pattern is wrong",
+     "Saw-toothed joint lines on the kerb"
+    ],
+    "holds": "Without walking views. Split against 804dbd7b: new clearly on accuracy (tracks, kerb, railing, tree, viewpoint), old narrowly on beauty because of the black gravel."
    }
   ],
   "pictures": [
@@ -4638,6 +4662,31 @@
      "The large cypress hides the second pot"
     ],
     "holds": "Won against 9bb5d5d3 on the flowers, which are now made petal by petal."
+   },
+   {
+    "release": "esplanade c3936dff",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Foreground daisies are too many, too big and too white, on bare stiff stems",
+     "Petunias are papery and some stand edge-on like scraps",
+     "Left border petals are large and flat; release 19.1 had them finer and more mixed",
+     "Pillars look smeared like a printed texture with block joints; the plate shows almost none",
+     "Front cypress is far wider than the plate and made of star-shaped sprigs",
+     "Four chair backs; the plate shows two",
+     "Lawn looks like scattered straw"
+    ],
+    "holds": "Without walking views. Won against 804dbd7b: two steps, the right pot on its wall, the sloping pool spout with shrubs, leaves over the pot rim."
    }
   ],
   "pictures": [
