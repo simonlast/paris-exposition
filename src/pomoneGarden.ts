@@ -24,7 +24,8 @@ import {
 } from 'three'
 import { beam, box, group, relief, drum } from './kit.ts'
 import { terrace as southernTerrace } from './maitriseGarden.ts'
-import { pomoneSteps, pomoneArcade, maitriseArcade, southSeats, endFixtures } from './model.ts'
+import { boutiques, type Chart } from './galerie/gallery.ts'
+import { pomoneSteps, southSeats, endFixtures } from './model.ts'
 
 // A45587S and A47096S. The approach rises eastward. The stair, vessels
 // and gallery are registered in plan coordinates, independent of the
@@ -175,9 +176,8 @@ function stair() {
   }
   urn(129.06)
   urn(133.23, 0.112)
-  // A45587S and A47096S both show a darker vessel at the south end.
-  // Its belly value is estimated. Keep the glancing light in the shader.
-  urn(139.3, 0, 0x71716e)
+  // The same pale stone as its two neighbours in A45587S and A47096S.
+  urn(139.3)
   railing(129.86, 132.62)
   railing(140.01, 141.29, true)
 }
@@ -218,200 +218,11 @@ function arcadeRoof() {
   })
 }
 
-// The paired pierced grilles have four narrow openings across, five
-// courses down and a broad, tapering ornament above (A45587S, x2470).
-function arcade(site: typeof pomoneArcade, terrace: number, hasReturn: boolean) {
-  const { x: axis, scale, datum, first, bays } = site
-  const pitch = site.pitch / scale,
-    recess = site.recess / scale,
-    floor = (terrace - datum) / scale
-  group(axis, datum, first, 90, () => {
-    // Fit the whole measured section, keeping the stair landing at its true level.
-    function slab(
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      h: number,
-      d: number,
-      c: number,
-      ry = 0,
-      rx = 0,
-      rz = 0,
-    ) {
-      const base = y === terrace ? floor : y
-      box(
-        x * scale,
-        base * scale,
-        z * scale,
-        w * scale,
-        (y + h - base) * scale,
-        d * scale,
-        c,
-        ry,
-        rx,
-        rz,
-      )
-    }
-    const length = pitch * bays,
-      extension = (first - site.start) / scale - 0.36,
-      overhang = 0.31,
-      center = (length - extension + overhang) / 2,
-      roofLength = length + extension + overhang,
-      frame = 0x302f32,
-      band = 0x7e7468,
-      brass = 0xa58d67
-
-    slab(center, 4.19, -3.675, roofLength + 0.7, 0.22, 7.89, 0x29262a)
-    slab(center, 4.326, 0.03, roofLength + 0.72, 1.574, 0.612, band)
-    slab(center, 5.86, -3.78, roofLength + 0.82, 0.15, 8.29, frame)
-    slab(center, 5.951, 0.363, roofLength + 0.8, 0.044, 0.061, 0xab9476)
-    slab(center, 4.249, 0.313, roofLength + 0.72, 0.071, 0.056, 0x251f1d)
-    // Close the depth between soffit and cap at the south end.
-    slab(length + 0.545, 4.39, -1.51, 0.19, 1.48, 2.7, frame)
-    // La Construction Moderne, 6 Sept 1925 p.578. The soffit turns
-    // down into the shopfront. Its radius and red courses are estimates.
-    const span = length - 0.56
-    slab(length / 2, 3.71, -recess + 0.108, span, 0.068, 0.046, 0x342927)
-    for (let i = 0; i < 5; ++i) {
-      const t = ((i + 0.5) * Math.PI) / 10
-      const r = 0.454
-      slab(
-        length / 2,
-        3.754 + r * Math.sin(t) - 0.023,
-        -recess + 0.572 - r * Math.cos(t),
-        span,
-        0.046,
-        0.16,
-        0x372f32,
-        0,
-        t - Math.PI / 2,
-      )
-    }
-    // Three black soffit boards over a recessed oxblood lining.
-    slab(length / 2, 4.174, -1.05, span, 0.032, 2.14, 0x793c30)
-    for (const d of [0.2, 1.1, 2]) slab(length / 2, 4.156, -d, span, 0.041, 0.8, 0x29262a)
-
-    function pier(x: number, returned = false) {
-      // Keep the surveyed facing and inset the estimated rear. The
-      // southern plinth crosses the terrace edge, so seat it on grade.
-      const terminal = x === length
-      const foot = terminal && hasReturn ? -datum / scale : terrace
-      const heel = (terminal || returned ? site.endHeel : site.pierHeel) / scale
-      function course(
-        y: number,
-        top: number,
-        width: number,
-        front: number,
-        rear: number,
-        color: number,
-      ) {
-        slab(x, y, (front - rear) / 2, width, top - y, front + rear, color)
-      }
-      course(terrace, 4.274, 1.08, 0.315, heel - 0.005, frame)
-      course(foot, 1.014, (2 * site.halfPier) / scale, terminal ? 0.397 : 0.4, heel, 0x292629)
-      course(1.008, 1.044, 1.28, 0.392, heel - 0.009, 0x3e3839)
-      // A47099. Broad, dark projecting cheek and underside below the spray.
-      relief('galleryChest', flowerChest, x * scale, 0, 0, scale, scale, scale, 0x322c2c)
-      // Four openings across, five down. A45587S and A47152S give
-      // 19 and 13 pixels per row, A47099 resolves the two end reliefs.
-      // One deep plate seats both end clusters and the two folded
-      // returns. Keep the field below the bars dark, as in the scans.
-      slab(x, 1.589, 0.327, 0.466, 1.438, 0.054, 0x3b332d)
-      for (let j = 0; j < 5; j++) slab(x + 0.079 * (j - 2), 2.025, 0.353, 0.018, 0.768, 0.037, brass)
-      for (let j = 0; j <= 5; j++) slab(x, 2.032 + j * 0.147, 0.369, 0.338, 0.023, 0.022, brass)
-    }
-    // The northern end and returning opening are visible at left in A47152S.
-    // Return a bay at right angles. The masonry behind it is estimated.
-    if (hasReturn) {
-      const turn = (site.turn - axis) / scale
-      const depth = (first - site.start) / scale - 0.326
-      group(-depth * scale, 0, -(turn + pitch) * scale, 90, () => {
-        const mid = pitch / 2
-        slab(mid - 0.664, 4.33, 0.03, pitch + 3.56, 1.57, 0.612, band)
-        slab(mid - 0.668, 4.249, 0.313, pitch + 3.568, 0.071, 0.056, 0x251f1d)
-        slab(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
-        slab(mid, terrace, -0.38, pitch, 0.82, 0.256, frame)
-        // A45587S sees daylight beyond the first pier. Stop the backing
-        // at the last upright and return the soffit and apron to the jamb.
-        const edge = mid + 0.96
-        slab(edge / 2, terrace, -0.526, edge, 3.63, 0.08, 0x211e23)
-        for (const dz of [-0.96, 0, 0.96]) slab(mid + dz, terrace, -0.47, 0.063, 3.64, 0.093, frame)
-        slab(-1.793, terrace, -0.393, 1.24, 5.248, 0.355, frame)
-        slab(mid, 3.46, -0.38, pitch, 0.76, 0.256, frame)
-        slab(0.45, terrace, -0.26, 0.3, 3.64, 0.3, frame)
-        // Close the side of the open light against the full corner pier.
-        slab(pitch - 0.15, terrace, -0.42, 0.3, 3.64, 0.24, frame)
-        slab(-1.05, terrace, 0, 2.79, 3.64, 0.62, frame)
-        pier(pitch, true)
-      })
-      slab(-0.578, terrace, -0.31, 0.473, 3.64, 1.24, frame)
-      slab(-0.433, 4.751, 0.371, 0.866, 0.233, 0.07, 0x504d51)
-    } else {
-      // The wall at the northern boundary continues into the unsurveyed middle.
-      slab(-extension, terrace, -3.6, 0.38, 5.23, 7.3, frame)
-      slab(length + 0.36, terrace, -3.6, 0.38, 5.23, 7.3, frame)
-    }
-    for (let i = 0; i <= bays; i++) {
-      const x = i * pitch
-      pier(x)
-      if (i === bays) break
-      const mid = x + pitch / 2
-      slab(mid, 4.751, 0.371, pitch, 0.233, 0.07, 0x504d51)
-      // Deep head, dark returns and a set-back glazed plane. The left bay
-      // in the June plate has daylight through a gap, represented by the
-      // existing open end between the gallery and its western neighbour.
-      slab(mid, terrace, -recess, pitch, 3.57, 0.157, 0x211e23)
-      slab(mid, terrace, -recess + 0.087, pitch - 0.34, 0.474, 0.077, 0x242024)
-      for (const sign of [-1, 1]) {
-        const u = mid + sign * (pitch / 2 - 0.439)
-        slab(u, terrace, -recess + 0.098, 0.18, 3.55, 0.11, 0x272428)
-        slab(u, 1.394, -recess + 0.163, 0.055, 2.022, 0.035, 0x62564a)
-      }
-      // Tall side panels frame a narrower, darker pair. In A45587S the
-      // visible light outlines span about 60 then 78 pixels at the right.
-      for (const dz of [-1.8, -0.6, 0, 0.6, 1.8])
-        slab(mid + dz, 1.08, -recess + 0.135, 0.051, 2.634, 0.12, 0x241e20)
-      for (const side of [-1, 1]) {
-        // A47096S also resolves a lighter rectangle, inset below a dark head.
-        const u = mid + side * 1.2
-        for (const s of [-1, 1])
-          slab(u + s * 0.574, 1.389, -recess + 0.146, 0.022, 1.645, 0.05, 0xb39a71)
-        for (const y of [1.388, 3.02]) slab(u, y, -recess + 0.149, 1.17, 0.021, 0.05, 0xb39a71)
-      }
-      // Shaded returns. Retain the light coming through the end openings.
-      if (i === 0 || i === bays - 1) {
-        const end = i === 0 ? 0 : length
-        const cheek = i === 0 ? 0.67 : 0.81
-        slab(end, terrace, -0.275 - cheek / 2, 0.704, 3.56, cheek, frame)
-        slab(end, terrace, -recess / 2, 0.614, 0.778, recess, 0x292629)
-        slab(end, 3.43, -recess / 2, 0.61, 0.76, recess, frame)
-      }
-    }
-  })
-}
-
-// A45572S shows two pale rectangular displays standing proud of the
-// glazing. Retain the dark sides, square foot and brass edge. The pale
-// fields and diagonal of the board are visible but the copy is not.
+// A45572S. The board's diagonal is visible, the copy is not.
 function southernDisplay() {
-  const { first, pitch, x, recess } = maitriseArcade
   const stone = 0xbab1a1,
     iron = 0x322b28
   const y = southernTerrace.height
-  for (const i of endFixtures.cases) {
-    const z = first + pitch * i
-    box(x, y, z, 1.06, 0.26, 1.71, stone)
-    group(x + recess - 0.22, y, z - 0.5 * pitch + endFixtures.offset, 90, () => {
-      box(0, 0.58, 0.25, endFixtures.halfWidth * 2, 2.09, 0.48, iron)
-      box(0, 0.64, 0.493, 1.19, 1.965, 0.03, 0x716e68)
-      for (const a of [-1, 1]) {
-        box(a * 0.4, 0.8, -0.075, 0.05, 1.64, 0.22, iron)
-        box(a * 0.615, 0.58, 0.513, 0.036, 2.086, 0.047, 0x998151)
-        box(0, a < 0 ? 0.582 : 2.635, 0.511, 1.245, 0.033, 0.048, 0xad925e)
-      }
-    })
-  }
   group(endFixtures.board.x, y, endFixtures.board.z, 90, () => {
     for (const s of [-1, 1]) {
       beam(0.322 * s, 0, 0.07, 0.29 * s, 1.76, -0.056, 0.047, 0.056, iron)
@@ -520,49 +331,13 @@ export function forecourtFurniture() {
   })
 }
 
-// La Construction Moderne, 6 Sept 1925 pp.577–578. The dark half-octagonal
-// chest under the spray narrows towards its base. Taper and depth inferred.
-// The rear edge seats inside the pier at d=.315.
-function flowerChest() {
-  const base = [
-    [0.196, 0.302],
-    [0.196, 0.512],
-    [0.111, 0.607],
-  ]
-  const rim = [
-    [0.237, 0.302],
-    [0.237, 0.524],
-    [0.121, 0.638],
-  ]
-  const p: number[] = []
-  const lower: number[][] = [],
-    upper: number[][] = []
-  for (const s of [-1, 1]) {
-    for (const i of s < 0 ? [0, 1, 2] : [2, 1, 0]) {
-      lower.push([s * base[i][0], 3.015, base[i][1]])
-      upper.push([s * rim[i][0], 3.322, rim[i][1]])
-    }
-  }
-  for (let i = 1; i < lower.length; i++) {
-    p.push(...lower[i - 1], ...lower[i], ...upper[i - 1], ...upper[i - 1], ...lower[i], ...upper[i])
-    if (i > 1)
-      p.push(...lower[0], ...lower[i], ...lower[i - 1], ...upper[0], ...upper[i - 1], ...upper[i])
-  }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new Float32BufferAttribute(p, 3))
-  g.computeVertexNormals()
-  return g
-}
-
 export function pomoneGarden(
   scene: Scene,
-  leaves: Texture,
   stucco: MeshStandardMaterial,
-  court: Texture,
+  charts: Chart,
 ) {
   stair()
-  arcade(pomoneArcade, terrace, true)
-  arcade(maitriseArcade, southernTerrace.height, false)
+  boutiques(scene, charts)
   arcadeRoof()
   southernDisplay()
   forecourtFurniture()
@@ -622,5 +397,5 @@ export function pomoneGarden(
     ],
     () => 0.03,
   )
-  gardenFinish(scene, stucco, court)
+  gardenFinish(scene, stucco)
 }

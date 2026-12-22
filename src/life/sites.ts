@@ -173,10 +173,6 @@ export const crates: Crate[] = [
   { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
 ]
 
-// A47099. One octagonal box before each pier of the shopping gallery. The
-// near rim gives .8 m across and .36 m high against the pier width.
-export const troughs = { x: 56.02, step: 0.62, width: 0.8, height: 0.36 }
-
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the
 // ledge along the Italian front, four on the ends of the steps. The seat is
 // the height of the step under each tub.

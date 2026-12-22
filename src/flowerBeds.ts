@@ -333,8 +333,8 @@ export function salonBorder(long: number, deep: number, y: number) {
   const lean = (out: number) => new T.Vector3(0.3 * (r() - 0.5), 1, out + 0.2 * (r() - 0.5)).normalize()
   const back = -deep / 2
   grow('bay', [
-    ...row(back + 0.45, 0.42, (at) => ({ ...at, size: 1 + 0.2 * r(), height: 1.02 + 0.22 * r(), tilt: lean(0), shade: 0.2 })),
-    ...row(back + 0.95, 0.4, (at) => ({ ...at, size: 0.95 + 0.2 * r(), height: 0.86 + 0.3 * r(), tilt: lean(0.12) })),
+    ...row(back + 0.45, 0.42, (at) => ({ ...at, size: 1 + 0.2 * r(), height: 1.08 + 0.34 * r(), tilt: lean(0), shade: 0.2 })),
+    ...row(back + 0.95, 0.4, (at) => ({ ...at, size: 0.95 + 0.2 * r(), height: 0.84 + 0.42 * r(), tilt: lean(0.12) })),
   ])
   const heads: Seedling[] = [],
     leafy: Seedling[] = []

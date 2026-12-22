@@ -32,7 +32,7 @@ import {
 import { maumejean } from './maumejean'
 import { britain } from './britain'
 import { south } from './south/index.ts'
-import { places, pomoneArcade, maitriseArcade, type Place } from './model'
+import { places, type Place } from './model'
 
 // A45712S and A46150S show closed gables with pale infill and dark
 // edge boards. Fit them to the existing provisional plot-62 roof planes.
@@ -165,24 +165,10 @@ function pavilion(p: Place) {
     return
   }
   const height = low ? Math.min(7, h * 0.68) : h
-  // The detailed Pomone arcade wraps the north end of plot 50.
-  // Retain the middle section between the two studied stretches.
+  // Sauvage's arcade stands in galerie/. Only its plain back is drawn here.
   const arcade = ref === '50'
-  const split = pomoneArcade.end - p.z
-  const southSplit = maitriseArcade.start - p.z
-  for (const range of arcade ? [pomoneArcade, maitriseArcade] : []) {
-    // Pomone turns the corner. The southern section meets the solid
-    // middle before the first pier, closing the full rear wall.
-    const { end, rear } = range
-    const start = range === pomoneArcade ? range.first : range.start
-    const span = p.x + w / 2 - rear
-    box((w - span) / 2, 0, (start + end) / 2 - p.z, span, 7.21, end - start, c)
-  }
   const body = (y: number, lip: number, h: number, tint: number) => {
-    const half = (d + lip) / 2
-    const from = arcade ? split : -half
-    const to = arcade ? southSplit : half
-    box(0, y, (to + from) / 2, w + lip, h, to - from, tint)
+    if (!arcade) box(0, y, 0, w + lip, h, d + lip, tint)
   }
   body(0, 0, height, c)
   body(0, 0.4, 0.55, 0x9f9079)
@@ -197,11 +183,7 @@ function pavilion(p: Place) {
       const gap = len / n
       for (let j = 0; j < n; j++) {
         const x = (j + 0.5) * gap - len / 2
-        if (
-          arcade &&
-          (a === 180 || a === 0 || (a === 90 && (x - gap / 2 < split || x + gap / 2 > southSplit)))
-        )
-          continue
+        if (arcade && a !== 270) continue
         box(
           x,
           0.48,
@@ -282,8 +264,7 @@ function pavilion(p: Place) {
   if (kind === 'court' || kind === 'gallery') {
     for (const i of both)
       for (const j of both) {
-        // The photographed garden arcade replaces this placeholder turret.
-        if (ref === '50' && (i === -1 || j === 1)) continue
+        if (arcade) continue
         box(i * w * 0.48, 0, j * d * 0.48, 2.6, h + 2, 2.6, c)
         box(i * w * 0.48, h + 1.88, j * d * 0.48, 3.1, 0.51, 3.1, stone)
       }

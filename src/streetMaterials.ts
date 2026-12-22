@@ -16,7 +16,8 @@ import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import { behindDelzaReturn, vestibule } from './renderer/vestibule.ts'
 import paintURL from './pomoneGold.png?url'
-import courtURL from './court.webp?url'
+import fasciaURL from './galerie/fascia.webp?url'
+import fasciaReliefURL from './galerie/fascia-relief.webp?url'
 import { aisleChart } from './pomoneSeats.ts'
 import { floorSky } from './renderer/floorSky.ts'
 import aisleSkyURL from './aisle-sky.png?url'
@@ -138,7 +139,8 @@ export async function streetMaterials(
     aisleSky,
     banner,
     pomonePaint,
-    court,
+    fascia,
+    fasciaRelief,
     diningField,
     veneer,
     stageSky,
@@ -172,7 +174,8 @@ export async function streetMaterials(
     loader.loadAsync(aisleSkyURL),
     loader.loadAsync(bannerURL),
     loader.loadAsync(paintURL),
-    loader.loadAsync(courtURL),
+    loader.loadAsync(fasciaURL),
+    loader.loadAsync(fasciaReliefURL),
     loader.loadAsync(diningURL),
     loader.loadAsync(veneerURL),
     loader.loadAsync(stageURL),
@@ -580,7 +583,7 @@ export async function streetMaterials(
     landingSky,
     banner,
     pomonePaint,
-    court,
+    galerie: { map: fascia, relief: fasciaRelief },
     satin,
     smudge,
     marble,

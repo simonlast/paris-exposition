@@ -30,21 +30,7 @@ The crown above the arcade occupies x ≈ 1670–2020. At a fixed depth, widenin
 
 ## The recessed windows
 
-Two pale rectangular frames in A45587S occupy x = 2026–2086 and 2291–2369, y ≈ 1250–1418. A47096S at x = 2060–2480, y = 825–1175 also shows a lighter outer panel beside a darker centre. The first fit used a frame 1.15 m wide at 1.20 m from the middle of each bay. [The gallery model](../src/pomoneGarden.ts) scales this section by 1.3. The uprights now lie on x ≈ 60.22 m with centres separated by 1.49 m on each light frame. The centre of each frame lies 1.56 m from its bay axis. Neither the exact setback nor the material behind the glass is independently known. Open returns preserve daylight seen at the far end. The opposite end repeats the section by inference.
-
-[The projection test](../tests/garden.test.mjs) measures the built frames against these same eight picks. After the gallery refit the error is 5.5 native pixels RMS with a maximum of 7.1. The following colour comparisons refer to the earlier section. Exposed gold lines and chair backs can bias colour measurements. After a 1.8 px Gaussian blur, the average green values inside two mostly clear rectangles (2034,1290; 39 × 102) and (2299,1266; 61 × 85) are 83 and 69 in the scan. The earlier render read 48 and 45. The revised trial reads 75 and 71. These are approximate comparisons across different lighting and photographic processes.
-
-[The shader](../src/pomoneBeds.ts) clips the reflected ray against the pier, roof and terrace before sampling the opposite court. Each bay has an outward view at x = 56.16 m, y = 2.61 m. An initial depth lookup corrects the radiance lookup for observer motion. A 14–30 m limit reduces stretching where a nearer object ends against the skyline. Two glass interfaces contribute a fraction 2F/(1+F) of the returned light, where F is Schlick reflectance with F₀ = 0.04. A small exposure adjustment of +0.18 EV is artistic. Local shadows and ambient shelter are already present in the capture. Applying shelter to these reflections again made the glass unnaturally dark. A single capture for every bay stretched distant reflections at the ends. Re-rendering the entire court each frame gave better parallax but cost another pass. The selected approach softens nearby reflections, especially at steep angles, and freezes foliage and sky in the reflected field.
-
-After changing the surrounding architecture, trees or lighting, rebuild with Chrome and Python 3 with NumPy and Pillow installed. The [capture tool](../tools/gardenProbe.mjs) uses the normal scene and a 4× linear-resolution offscreen pass per bay. The [packer](../tools/gardenProbe.py) combines square-root encoded colour and compressed optical depth in one 420 × 750 WebP. Keep the existing atlas available while loading the scene. The outward cameras exclude the windows themselves.
-
-```sh
-node tools/gardenProbe.mjs
-node --test tests/garden.test.mjs tests/pomone.test.mjs
-```
-
-Set `PYTHON` to select a Python executable. A first argument to the capture command writes an alternate WebP for comparison. Inspect [across the terrace](https://simonlast.org/paris-exposition/#0,48.34,128.29,1.72,90,0,0,-1,explore), [the gallery face](https://simonlast.org/paris-exposition/#0,54.3,130.2,2.254,134,29,0,54,explore) and [toward the end opening](https://simonlast.org/paris-exposition/#0,52.9,127.91,1.72,160,0,0,-1,explore). Compare side by side with A45587S and check the A47152S street view for any new obstruction.
-
+These were fitted to an earlier reading of the Galerie des boutiques, with bays of 5.90 m and a reflection baked for each. The rebuilt gallery of 22 December 2026 has 21 bays of 5.94 m and real shop fronts, so the windows, their shader and the baked reflection are gone. See [the page for the gardens](../docs/places/gardens.md).
 
 ## The covered walk ornament
 
