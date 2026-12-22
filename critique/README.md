@@ -21,6 +21,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 | [Layout](layout.md) | The site from straight above beside the air photograph, with every offset in metres |
 | [Walk](walk.md) | What breaks the illusion away from the photographs, with a link to each spot |
 | [Critic](critic.md), [judge](judge.md) | The two briefs. Every thread uses them unchanged |
+| [Five things that make a picture look real](five.md), [the same in the walk](five-walk.md) | Light, exposure, surfaces, shape and foliage, air and imperfection, each scored on its own on ten test views at every release that changes them |
 | [Statues from every side](statues/README.md) | The all-round check that every statue has to pass, and what fails now |
 | `details.json` | The close-ups of each photograph, and what to walk up to |
 | `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
@@ -104,11 +105,11 @@ It draws 60 fixed stations at eye level, each along the path and at the nearest 
 
 Tried on 22 December 2026 on three views of release 8 that Simon had commented on. The critics knew nothing of his comments.
 
-| View | What Simon said | What the critic said unprompted |
-|---|---|---|
-| A47096S, Gant | Flat grass, paving without slabs, wrong roof on the left | All three. Also: things that block the right side, and light that is too flat |
-| A45489, wine tower | Too much grey concrete, a curved window cut oddly into the wall, wrong grating, unrealistic foliage | Foliage, and grey, dead shade. Only hinted at the window, and missed the grating. Also: no gravel, a missing bench and a misplaced pergola |
-| A45415, sculpture court | Painting lacks detail and looks dirty | Yes. Also: the wing beside the painting is the wrong building, and the big trees are missing |
+| View                    | What Simon said                                                                                     | What the critic said unprompted                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| A47096S, Gant           | Flat grass, paving without slabs, wrong roof on the left                                            | All three. Also: things that block the right side, and light that is too flat                                                              |
+| A45489, wine tower      | Too much grey concrete, a curved window cut oddly into the wall, wrong grating, unrealistic foliage | Foliage, and grey, dead shade. Only hinted at the window, and missed the grating. Also: no gravel, a missing bench and a misplaced pergola |
+| A45415, sculpture court | Painting lacks detail and looks dirty                                                               | Yes. Also: the wing beside the painting is the wrong building, and the big trees are missing                                               |
 
 So it finds most of what he sees and several large things nobody had listed. It is weak on openwork and on parts that cut into each other, and the brief now asks about both, in every close-up. One rating is only good to about a point: two critics gave A47096S 3 and 1.5. Trust the finds more than the number.
 
