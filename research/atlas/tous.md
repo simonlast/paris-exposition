@@ -34,7 +34,7 @@ Société L'Art de France, architect Agache, sculptor Temporal, as named with th
 
 ## Inferred
 
-- The rooms, their floors and the stair, from doors, windows and slits. The plan has two walls across the river end.
+- How the walls behind the windows run, and the foot of the stair, from doors, windows and slits. Doors to the street are shut, because no picture shows a room. The plan has two walls across the river end.
 - Panelling, bar front and bottles of the shop. Seen there: the bar with its glasses, a framed picture, the ochre curtain, a white cloth, dolls and flowers in the show window.
 - The monogram M T on the lower panels of the windows.
 - The upper floor, seen only through its openings.

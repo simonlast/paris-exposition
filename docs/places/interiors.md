@@ -1,5 +1,7 @@
 # Rooms and doors
 
+**No evidence, no room** (Simon, 22 December 2026): where no picture or plan shows the inside of a building, leave the inside out and keep its doors shut. An open archway that needs something behind it is the exception. What a photograph shows through a window stays, with darkness or a curtain behind it.
+
 Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 15.2, 22 December 2026.
 
 That a room was open to the public is inferred for most of them, from its use as an exhibition hall. Correct a line when a source says otherwise.
@@ -55,12 +57,13 @@ That a room was open to the public is inferred for most of them, from its use as
 | 128  | Maison de Bretagne  | Rooms of the house                     | None found                        | The steps can be climbed to the open door, the rooms are dark             |
 | 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Walk in through any of the three doors of the porch                       |
 | 126  | Indochine           | Central hall and upper gallery         | A47141, A47144, A47145            | Closed                                                                    |
-| 87   | Espagne             | Andalusian patio and two side rooms    | A45637, La Construction moderne   | Walk in by the porch, round the sunk pool and into both side rooms. Upper storey and side rooms inferred |
+| 87   | Espagne             | Andalusian patio and the room east of it | A45637, La Construction moderne | Walk in by the porch, round the sunk pool and into the east room, which the plate shows. Curtains close the west room, which no picture shows |
 | 120a | Village church | Nave, choir and two side chapels | CNAM-II-25, ministry notices 00159593, 628, 629, 630 | Walk in through the glazed porch, up between the pews to the rail. Choir and chapels are seen over their rails. Vault and glass inferred |
 | 120f | Town hall of the village | Vestibule, stair, wedding hall, mayor's room | A published view of the wedding hall and a plan, link only | Walk in at the street door, up two flights and into the wedding hall and the mayor's room. Colours inferred. The exhibition room below had no picture and is shut |
-| 120c | Pharmacy of the village | Shop | Through the windows of A45698S and A45652XS | Walk in at the street door, up two steps. Counter and shelves behind the windows inferred. The tall house behind had no picture inside and is shut |
-| 120e | Maison de Tous | Tea room, stair, shop on the river side | Through the glass of A47987S and A47995, the open door of A47106S | Walk in from the street under the bay window, through the tea room and out by the side door, up the steps of the porch, and into the shop from the quay. Rooms inferred. The upper floor is seen through its openings and is shut |
-| 84 | Soviet Union | Two halls and the way through | Lower room only through A45540S | Walk up the stair and across, into the upper room of the south hall, and in at the west door. Rooms inferred |
+| 120c | Pharmacy of the village | Shop | Only its windows, A45698S and A45652XS | Door shut. The windows keep the goods and shelves that the plates show, with darkness behind |
+| 120n | Fishmonger's kiosk | Shop | None | Door shut, dark behind the glass, as in A47987S |
+| 120e | Maison de Tous | Tea room, stair, shop on the river side | Only through the glass of A47987S and A47995, and the open door of A47106S | Closed. Armchairs, tables and curtains stand behind the windows and the bar behind the open leaves, as in the plates. The porch steps can be climbed |
+| 84 | Soviet Union | The way through; two halls | Lower room only through A45540S | Walk up the stair, across and down. Both halls are shut, with the racks of A45540S behind the great window |
 | 136 | Transformer tower | Machine room | None found | Closed, as in the plate. Not a public room |
 
 ## Shop windows

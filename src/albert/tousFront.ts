@@ -352,20 +352,12 @@ function recess(f: Form) {
     f.use('oak', black)
     for (const x of [l + 0.02, r - 0.02]) f.box(x, floor.tea, -0.08, 0.04, 2.1, 0.1, 0.004)
     f.box((l + r) / 2, 2.17, -0.08, r - l, 0.06, 0.1, 0.004)
-    leaf(f, l + 0.03, (r - l) / 2 - 0.03, floor.tea, 2.17, 80, 1)
-    leaf(f, r - 0.03, (r - l) / 2 - 0.03, floor.tea, 2.17, 88)
+    leaf(f, l + 0.03, (r - l) / 2 - 0.03, floor.tea, 2.17, 0)
+    leaf(f, r - 0.03, (r - l) / 2 - 0.03, floor.tea, 2.17, 0, -1)
   })
 }
-// A glazed door leaf hung at x, which opens inwards by an angle.
-function leaf(
-  f: Form,
-  x: number,
-  w: number,
-  low: number,
-  high: number,
-  open: number,
-  side = open ? -1 : 1,
-) {
+// A glazed door leaf hung at x, opened inwards by an angle.
+function leaf(f: Form, x: number, w: number, low: number, high: number, open: number, side = 1) {
   f.at(x, 0, -0.06, -open * side, () => {
     const at = (t: number) => side * w * t
     f.use('oak', black)
@@ -409,7 +401,7 @@ function sideDoor(f: Form) {
   facing(f, a, b, (w) => {
     const [l, r] = [w - porch.door[1], w - porch.door[0]]
     leaf(f, l + 0.01, (r - l) / 2, 0.2, 2.27, 0)
-    leaf(f, r - 0.01, (r - l) / 2, 0.2, 2.27, 95)
+    leaf(f, r - 0.01, (r - l) / 2, 0.2, 2.27, 0, -1)
     f.use('oak', black)
     f.box((l + r) / 2, 2.23, -0.08, r - l, 0.06, 0.1, 0.004)
     for (const x of [l + 0.02, r - 0.02]) f.box(x, 0.2, -0.08, 0.04, 2.05, 0.1, 0.004)

@@ -1,11 +1,11 @@
 import type { Form } from '../cours/form.ts'
 import { doll } from '../jouet/parts.ts'
 import { river, rooms, vases, wall } from './tousPlan.ts'
-import { deck, facing } from './tousShell.ts'
+import { deck } from './tousShell.ts'
 
 // The shop behind the river door. A47106S shows a dark room with a bar and its glasses, a framed
-// picture beyond it, and dolls, a white cloth and flowers in the show window. The panelling
-// and the shelves are inferred. The words on two papers cannot be read, so they are left out.
+// picture beyond it, and dolls, a white cloth and flowers in the show window. The walls are plain
+// and dark, since nothing of them shows. The words on two papers cannot be read and are left out.
 const floor = river.sill.y
 export function shop(f: Form) {
   const west = wall.west + 0.2,
@@ -23,31 +23,9 @@ export function shop(f: Form) {
     0.02,
     floor,
   )
-  panelling(f, [east, back + 0.12], [west, back + 0.12])
-  panelling(f, [east - 0.06, wall.south - 0.34], [east - 0.06, back + 0.12])
-  panelling(f, [west, back + 0.12], [west, wall.south - 0.34])
   bar(f)
   picture(f)
   goods(f)
-}
-
-// Dark boards to the height of a door, on the inner face of a wall that runs from a to b.
-function panelling(f: Form, b: [number, number], a: [number, number]) {
-  facing(f, a, b, (w) => {
-    const n = Math.round(w / 0.7)
-    f.use('oak', 0x3e2d20)
-    for (let i = 0; i < n; i++) {
-      const x = ((i + 0.5) * w) / n
-      f.box(x, floor, 0.012, w / n - 0.008, 1.96, 0.024, 0.003)
-      for (const [y, h] of [
-        [0.14, 0.72],
-        [1.0, 0.84],
-      ])
-        f.box(x, floor + y, 0.03, w / n - 0.17, h, 0.014, 0.005)
-    }
-    f.box(w / 2, floor + 1.96, 0.035, w, 0.05, 0.08, 0.008)
-    f.box(w / 2, floor, 0.032, w, 0.1, 0.02, 0.004)
-  })
 }
 
 function bar(f: Form) {
@@ -63,7 +41,7 @@ function bar(f: Form) {
   })
   f.use('metal', 0x9a9c9b)
   f.box(x, floor + 0.71, z, 0.6, 0.05, w + 0.08, 0.012)
-  // Glasses in rows upside down near the door, then bottles.
+  // Glasses in rows upside down near the door.
   f.use('glaze', 0x7d8583)
   for (let i = 0; i < 9; i++)
     for (let k = 0; k < 3; k++) {
@@ -80,23 +58,6 @@ function bar(f: Form) {
         10,
       )
     }
-  for (let i = 0; i < 7; i++) {
-    const h = 0.26 + 0.06 * f.random(),
-      y = top
-    f.use('glaze', [0x2f4a2e, 0x4a3420, 0x7a5a28, 0x6d2f26][i % 4])
-    f.lathe(
-      x + 0.12 + 0.05 * f.random(),
-      from + 0.15 + i * 0.13,
-      [
-        [y, 0.036],
-        [y + 0.6 * h, 0.037],
-        [y + 0.76 * h, 0.014],
-        [y + h, 0.014],
-        [y + h, 0],
-      ],
-      12,
-    )
-  }
 }
 
 // A small picture in a pale mount on the end wall. What it shows cannot be made out.

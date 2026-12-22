@@ -71,8 +71,9 @@ export function checkNortheast(first, { walkable, standHeight }, mesh) {
   // Check the rail foundation below the tread line and the plot 62 return.
   for (const u of [36.5, 41.5, 45.7]) {
     const hit = first(site(u, 15, -5.3), site(u, 18.5, -5.3))
-    assert.equal(hit?.object, mesh, 'Unsupported cheek at ' + u)
+    assert.ok(hit?.object === mesh, 'Unsupported cheek at ' + u + ': ' + hit?.object.name)
   }
   const across = first(site(28, 6, -3), site(54, 6, -3))
-  assert.equal(across?.object, mesh, 'Entry blocked or unfinished exposed wall')
+  // Comparing with assert.equal prints both meshes, which takes all memory.
+  assert.ok(across?.object === mesh, 'Entry blocked or unfinished exposed wall: ' + across?.object.name)
 }

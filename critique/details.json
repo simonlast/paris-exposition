@@ -5880,6 +5880,15 @@
     0.94
    ],
    "walk": 4
+  },
+  {
+   "name": "Kiosk corner with cove, flutes and fish",
+   "box": [
+    0.72,
+    0.6,
+    0.96,
+    0.97
+   ]
   }
  ],
  "A47117S": [
@@ -5996,6 +6005,15 @@
     0.6,
     0.7,
     0.92
+   ]
+  },
+  {
+   "name": "Fishmonger's kiosk with its name",
+   "box": [
+    0.75,
+    0.56,
+    0.97,
+    0.75
    ]
   }
  ],

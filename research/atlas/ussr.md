@@ -40,5 +40,5 @@ Plate II-94 and the Rijksmuseum print show open ground where the hall of plot 85
 
 - The east end, turned from the west end, as the plan is.
 - Windows and closed parts of the long outer walls, after the posts on the plan.
-- The rooms, their posts and tables. Racks with small goods show behind the lower window of A45540S. What stood on them cannot be made out.
+- The posts behind the glass, from the plan. No picture shows a room, so the doors are shut. Racks with small goods show behind the lower window of A45540S. What stood on them cannot be made out.
 - Cloth behind the other lower windows, because the room is dark in every photograph.

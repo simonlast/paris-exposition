@@ -17,6 +17,7 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk in from the outside." He then narrowed it to rooms the public could enter.
 
 - **Rooms the public could enter in 1925** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
+- **No evidence, no room.** Later the same day: "If you have no evidence of the interior of a building don’t add it. Just keep the doors closed etc. Unless it’s like an open archway and we need it for realism." Put darkness, a blind or a curtain behind the glass.
 - **Other rooms**, such as the shops on the bridge, are still built with what a passer-by could see from outside. Nobody has to be able to go in.
 - Before you hand over a room, run `node tools/entrances.mjs` (one minute). It spreads out on foot from the bridge and shows how much of each building can be reached.
 

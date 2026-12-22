@@ -1,13 +1,12 @@
 import { Form } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
-import { gap } from './mairieSkin.ts'
 import { entry, floor, porch, rooms, saw, stair, tables, teeth, wall } from './tousPlan.ts'
 import { shop } from './tousShop.ts'
 import { cement, deck, facing, inside, straight, timber } from './tousShell.ts'
 
-// Behind the windows of the Maison de Tous. The plates show wicker armchairs, round tables,
-// pale curtains and dark walls through the glass, and a stair behind the stepped slits.
-// How the rooms lie is inferred from the doors and windows.
+// Behind the windows of the Maison de Tous. Only what the plates show through the glass: wicker
+// armchairs, round tables, pale curtains and a stair behind the stepped slits. The walls behind
+// them are plain and dark, and the doors are shut.
 const cane = 0xb99a64
 export function tousInside() {
   const f = new Form(1206)
@@ -15,7 +14,6 @@ export function tousInside() {
   walls(f)
   stairway(f)
   for (const t of tables) table(f, t)
-  counter(f)
   curtains(f)
   shop(f)
   return f
@@ -123,36 +121,15 @@ function floors(f: Form) {
 }
 
 function walls(f: Form) {
-  const { back, lobby, loggia, door } = rooms
-  const between = (a: P, b: P, low: number, high: number, gaps: ReturnType<typeof gap>[] = []) =>
-    straight(f, a, b, { low, high, gaps, thick: 0.12, colour: inside })
-  // The tea room's back wall, with the way to the side door.
-  between([west, back], [saw[1][0], back], 0, floor.under, [
-    gap(door[0] - west, door[1] - west, floor.tea, 2.15),
-  ])
+  const { back, lobby, loggia } = rooms
+  const between = (a: P, b: P, low: number, high: number) =>
+    straight(f, a, b, { low, high, gaps: [], thick: 0.12, colour: inside })
+  between([west, back], [saw[1][0], back], 0, floor.under)
   between([lobby.west, loggia.north], [lobby.west, back], 0, floor.under)
   between([loggia.west, loggia.north - 0.12], [porch.east - 0.2, loggia.north - 0.12], 0, 4.97)
   between([loggia.west, wall.south - 0.3], [loggia.west, loggia.north], floor.loggia, floor.under)
   // Upstairs only the room behind the openings is seen.
   between([west, 11.9], [wall.east - 0.2, 11.9], floor.upper, 6.47)
-  // Dark panelling to the height of the sills, as behind the armchairs on A47987S.
-  f.use('oak', 0x4a3828)
-  facing(f, [west, back], [saw[1][0], back], () => {
-    for (const [l, r] of [
-      [0, door[0] - west],
-      [door[1] - west, saw[1][0] - west],
-    ]) {
-      const n = Math.max(1, Math.round((r - l) / 0.62))
-      for (let i = 0; i < n; i++) {
-        const x = l + ((i + 0.5) * (r - l)) / n
-        f.at(0, 0, -0.12, 0, () => {
-          f.box(x, floor.tea, -0.012, (r - l) / n - 0.01, 1.05, 0.02, 0.003)
-          f.box(x, floor.tea + 0.12, -0.026, (r - l) / n - 0.16, 0.8, 0.012, 0.004)
-        })
-      }
-      f.box((l + r) / 2, floor.tea + 1.05, -0.15, r - l, 0.04, 0.06, 0.006)
-    }
-  })
 }
 
 function stairway(f: Form) {
@@ -289,26 +266,6 @@ function armchair(f: Form) {
     0.016,
     7,
   )
-}
-
-function counter(f: Form) {
-  const { x, z, w } = rooms.counter
-  f.use('oak', 0x553c26)
-  f.box(x, floor.tea, z, w, 0.98, 0.55, 0.008)
-  f.use('oak', 0x6b4b2e)
-  f.box(x, floor.tea + 0.98, z, w + 0.1, 0.045, 0.66, 0.01)
-  for (let i = 0; i < 5; i++)
-    f.box(x - w / 2 + (w * (i + 0.5)) / 5, floor.tea + 0.12, z - 0.285, w / 5 - 0.1, 0.72, 0.02, 0.006)
-  f.use('oak', 0x553c26)
-  for (const y of [1.35, 1.72, 2.09]) f.box(x, y, rooms.back - 0.26, w, 0.03, 0.24, 0.004)
-  // Tins of tea and cups.
-  for (const y of [1.38, 1.75, 2.12])
-    for (let i = 0; i < 13; i++) {
-      const at = x - w / 2 + 0.1 + (i * (w - 0.2)) / 12
-      if (f.random() < 0.25) continue
-      f.use('glaze', [0x7a2f22, 0x2c3f33, 0xc5a45a, 0xe6e1d3, 0x31405e][Math.floor(f.random() * 5)])
-      f.box(at, y, rooms.back - 0.26, 0.09, 0.12 + 0.06 * f.random(), 0.09, 0.004)
-    }
 }
 
 // A curtain drawn to one side of every other window (A47987S).

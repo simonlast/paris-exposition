@@ -6,7 +6,8 @@ import { heights } from './pharmaciePlan.ts'
 // The show window by the corner as A45698S has it: a striped board with sawn and painted animals
 // and small boxes of remedies before it. Straightened with that plate's camera onto a sheet 24 cm
 // behind the front, then traced: metres from the corner, and heights. Up close the plate resolves
-// about 5 mm, so nothing smaller is drawn.
+// about 5 mm, so nothing smaller is drawn. The ministry's print 00159190 shows the board from the
+// front, with nothing in the two holes, and settles what the two outer animals are.
 const sheet = -0.24
 // The window of the scene is 5 per cent narrower than the one straightened from the plate.
 const fit = (x: number) => 0.44 + (x - 0.44) * 0.949
@@ -86,7 +87,7 @@ function board(f: Form) {
   strip(0.85, 0.886, night, 1.258, 1.58, 0.004)
 }
 
-// A dappled animal over a green block. Its head cannot be told from its spots.
+// A dappled pig that looks to the left, over a green block.
 function dappled(f: Form) {
   const body: Shape = [
     [0.615, 1.46],
@@ -450,7 +451,7 @@ function bull(f: Form) {
   piece(f, oval(1.45, 1.238, 0.034, 0.031, 24), 0x86a083, 0.05, 0.014)
 }
 
-// Two round dark holes with a head in each, and a rough-haired head on the right.
+// Two round dark holes with a head in each, and a ram on the right.
 function hound(f: Form) {
   for (const x of [1.138, 1.557]) {
     piece(f, oval(x, 1.235, 0.086, 0.086, 40), 0x46493f, 0.0035, 0.002)
@@ -585,6 +586,17 @@ function hound(f: Form) {
     0.004,
   )
   piece(f, oval(1.868, 1.363, 0.008, 0.011), night, 0.036, 0.004)
+  // The horn curls round on itself.
+  f.use('plaster', 0x5e5a48)
+  f.tube(
+    Array.from({ length: 25 }, (_, i): [number, number, number] => {
+      const t = 0.5 + (i / 24) * 5.6
+      const r = 1 - 0.012 * i
+      return [fit(1.84 + 0.034 * r * Math.cos(t)), 1.386 + 0.044 * r * Math.sin(t), sheet + 0.0345]
+    }),
+    0.0016,
+    5,
+  )
 }
 
 type Packet = (

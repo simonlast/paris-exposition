@@ -1,21 +1,20 @@
 import { Form, letters } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import { animals } from './pharmacieAnimals.ts'
-import { counter, eastSide, heights, shelves, shop, southSide } from './pharmaciePlan.ts'
+import { eastSide, heights, shelves, shop, southSide } from './pharmaciePlan.ts'
 import { deck, facing } from './tousShell.ts'
 
 // Behind the windows of the pharmacy. The goods follow A45698S, whose window by the corner was the
-// richest. A45651S and A45652XS show the same windows with other goods. The counter in the room and
-// the colour of its walls are inferred.
+// richest. A45651S and A45652XS show the same windows with other goods. Behind them the plates show
+// shelves and then darkness, so the walls are plain and dark and the door is shut.
 const { east, south, west, north } = shop
-const wall = 0x39463d
+const wall = 0x1d1f1c
 const card = 0xc4beb0
 const oak = 0x4b3626
 export function pharmacieInside() {
   const f = new Form(1208)
   room(f)
   shelving(f)
-  desk(f)
   f.at(east, 0, south, -90, () => {
     animals(f, packet)
     octagon(f)
@@ -34,15 +33,19 @@ function room(f: Form) {
     [east - 0.2, south - 0.2],
     [west, south - 0.2],
   ]
-  f.use('tile', 0x9a8f7b)
+  f.use('tile', 0x4a4338)
   deck(f, edge, 0.3, shop.floor)
-  f.use('plaster', 0x8f8c80)
+  f.use('plaster', 0x2c2b27)
   deck(f, edge, 2.86, 2.9)
   f.use('plaster', wall)
   const face = (a: P, b: P, low: number, high: number) =>
     facing(f, a, b, (w) => f.quad([0, low, 0], [w, low, 0], [w, high, 0], [0, high, 0]))
   face([west + 0.02, south - 0.2], [west + 0.02, north], shop.floor, 2.88)
   face([west, north + 0.13], [east, north + 0.13], shop.floor, 2.88)
+  f.box((west + east) / 2, shop.floor, north + 0.22, east - west - 0.3, 2.45, 0.02, 0)
+  // The back of the recess in front of the door.
+  f.box(east - 0.23, shop.floor, south - 3.6, 0.46, 2.45, 0.02, 0)
+  f.box(east - 0.23, shop.floor, south - 2.3, 0.46, 2.45, 0.02, 0)
   // Under the show windows and over them.
   for (const [a, b] of [
     [
@@ -90,7 +93,6 @@ function shelving(f: Form) {
       }
   }
   facing(f, [shelves.x, shelves.to], [shelves.x, shelves.from], (w) => run(w))
-  facing(f, [shelves.x + 0.4, north + 0.14], [east - 0.5, north + 0.14], (w) => run(w))
 }
 const bands = [0x33467a, 0x8b3a30, 0x4a6a4c, 0x3a3a40, 0xa3813a, 0x33467a]
 function packet(
@@ -289,15 +291,3 @@ function small(f: Form) {
   for (let i = 0; i < 4; i++) packet(f, -3.25 - i * 0.08, y, -0.4, 0.06, 0.1, 0.06, 0x8b5b42)
 }
 const green = 0x4a7d5c
-
-function desk(f: Form) {
-  const { from, to, z, w } = counter
-  const [x, l] = [(from + to) / 2, to - from]
-  f.use('oak', oak)
-  f.box(x, shop.floor, z, l, 0.88, w, 0.01)
-  const n = 4
-  for (let i = 0; i < n; i++)
-    f.box(from + ((i + 0.5) * l) / n, shop.floor + 0.12, z + w / 2, l / n - 0.12, 0.64, 0.03, 0.006)
-  f.use('stone', 0xc9c4b8)
-  f.box(x, shop.floor + 0.88, z, l + 0.08, 0.035, w + 0.08, 0.008)
-}
