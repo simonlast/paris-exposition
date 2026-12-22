@@ -1,0 +1,94 @@
+import * as T from 'three'
+import { architecture } from '../architecture.ts'
+import { castForm, coursForms, keepCastings, type CoursForm } from '../cours/index.ts'
+import { keepMurals } from '../cours/materials.ts'
+import { murals } from '../cours/murals.ts'
+import { harvest, reliefTemplate } from '../kit.ts'
+import { keepTiers, tierShapes } from '../renderer/tiers.ts'
+import { onEsplanade } from '../south/index.ts'
+import { Packer, portable, unpack, type Pack } from './pack.ts'
+
+// Work that needs no renderer. Each job runs the ordinary builder and sends
+// its finished shapes back, where the same builder finds them already made.
+// A job that is missing or fails costs time, never detail.
+// Several shares per worker even out the slow templates.
+const shares = 6
+export type Job =
+  { kind: 'esplanade'; share: number } | { kind: 'cours'; name: CoursForm } | { kind: 'murals' }
+
+// Longest first, so that the workers finish together.
+export const jobs: Job[] = [
+  { kind: 'cours', name: 'Sweden' },
+  ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
+  { kind: 'cours', name: 'Poland' },
+  { kind: 'murals' },
+  ...(Object.keys(coursForms) as CoursForm[])
+    .filter((name) => name !== 'Sweden' && name !== 'Poland')
+    .map((name): Job => ({ kind: 'cours', name })),
+]
+
+type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
+export type Result =
+  | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
+  | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
+  | { kind: 'murals'; data: Uint8Array<ArrayBuffer> }
+
+export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
+  if (job.kind === 'murals') {
+    const data = murals()
+    return { result: { kind: 'murals', data }, transfer: [data.buffer] }
+  }
+  const packer = new Packer()
+  if (job.kind === 'cours') {
+    const castings = castForm(job.name).map(({ finish, geometry, matrix }) => {
+      packer.add(geometry)
+      return { finish, matrix: matrix.toArray() }
+    })
+    return {
+      result: { kind: 'cours', name: job.name, pack: packer.pack, castings },
+      transfer: packer.buffers(),
+    }
+  }
+  // Deal the templates out in the order they are met.
+  const order = new Map<string, number>()
+  const mine = (key: string) => {
+    if (!order.has(key)) order.set(key, order.size)
+    return order.get(key)! % shares === job.share
+  }
+  const reliefs: Relief[] = []
+  for (const { key, shape, size } of harvest(mine, () => architecture(onEsplanade))) {
+    if (!portable(shape)) continue
+    const tiers = size ? tierShapes(shape, size) : []
+    reliefs.push({
+      key,
+      shape: packer.add(shape),
+      size: size?.toArray(),
+      tiers: tiers.map((g) => packer.add(g)),
+    })
+  }
+  // Some builders keep a part they use in several shapes, so send copies.
+  return { result: { kind: 'esplanade', pack: packer.pack, reliefs }, transfer: [] }
+}
+
+export function receive(result: Result) {
+  if (result.kind === 'murals') return keepMurals(result.data)
+  const shapes = unpack(result.pack)
+  if (result.kind === 'cours')
+    return keepCastings(
+      result.name,
+      result.castings.map(({ finish, matrix }, i) => ({
+        finish: finish as ReturnType<typeof castForm>[number]['finish'],
+        geometry: shapes[i],
+        matrix: new T.Matrix4().fromArray(matrix),
+      })),
+    )
+  for (const { key, shape, size, tiers } of result.reliefs) {
+    reliefTemplate(key, shapes[shape])
+    if (size)
+      keepTiers(
+        shapes[shape],
+        new T.Vector3().fromArray(size),
+        tiers.map((i) => shapes[i]),
+      )
+  }
+}

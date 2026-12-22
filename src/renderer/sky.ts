@@ -127,7 +127,11 @@ export function skyDome(
   probe.width = 1024
   probe.height = 512
   const ctx = probe.getContext('2d')!
-  ctx.drawImage(panorama.image as HTMLImageElement, 0, 0, 1024, 256)
+  ctx.save()
+  // The decoder has already turned the picture over for the texture.
+  if (!panorama.flipY) ctx.transform(1, 0, 0, -1, 0, 256)
+  ctx.drawImage(panorama.image as CanvasImageSource, 0, 0, 1024, 256)
+  ctx.restore()
   const ground = ctx.createLinearGradient(0, 256, 0, 512)
   ground.addColorStop(0, '#b4a899')
   ground.addColorStop(1, '#847c73')

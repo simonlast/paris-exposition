@@ -1,3 +1,4 @@
+import { Pictures } from './renderer/pictures.ts'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
 import { closeCity, reflectedCity } from './kit.ts'
@@ -29,7 +30,7 @@ async function loadBark(renderer: T.WebGLRenderer) {
 }
 
 export async function foliageTexture(renderer: T.WebGLRenderer) {
-  const loader = new T.TextureLoader()
+  const loader = new Pictures()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
   const [atlas, bark, slopes, plants, trees] = await Promise.all([
     loader.loadAsync('./bridge/foliage.png?v=3'),

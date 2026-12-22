@@ -1,3 +1,4 @@
+import { Pictures } from './renderer/pictures.ts'
 import { tetardDoor } from './tetard.ts'
 import { cabinetFinishes } from './pleyelDisplay.ts'
 import { herbstFloor } from './herbstShell.ts'
@@ -70,7 +71,7 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
 ) {
-  const loader = new T.TextureLoader()
+  const loader = new Pictures()
   async function image(name: string, color = true) {
     const map = await loader.loadAsync('./bridge/' + name + '.jpg')
     if (color) map.colorSpace = T.SRGBColorSpace

@@ -1,3 +1,4 @@
+import { Pictures } from '../renderer/pictures.ts'
 import * as T from 'three'
 import zonesURL from './zones.png?url'
 import layers from './layers.json' with { type: 'json' }
@@ -6,7 +7,7 @@ import layers from './layers.json' with { type: 'json' }
 // consecutive slices of the array straight from the decoded image.
 async function stack(name: string, colour: boolean) {
   const depth = Object.keys(layers).length
-  const { image } = await new T.TextureLoader().loadAsync('./ground/' + name + '.jpg')
+  const { image } = await new Pictures().loadAsync('./ground/' + name + '.jpg', undefined, false)
   const map = new T.DataArrayTexture(image as never, 1024, 1024, depth)
   map.format = T.RGBAFormat
   map.type = T.UnsignedByteType
@@ -17,20 +18,23 @@ async function stack(name: string, colour: boolean) {
   map.generateMipmaps = true
   map.anisotropy = colour ? 8 : 4
   map.needsUpdate = !!image
+  map.onUpdate = () => {
+    map.onUpdate = null
+    ;(image as Partial<ImageBitmap>).close?.()
+  }
   return map
 }
 
 export async function groundTextures() {
-  const loader = new T.TextureLoader()
+  const loader = new Pictures()
   const [groundColour, groundRelief, wearMap, zoneMap] = await Promise.all([
     stack('colour', true),
     stack('relief', false),
     loader.loadAsync('./ground/wear.jpg'),
-    loader.loadAsync(zonesURL),
+    loader.loadAsync(zonesURL, undefined, false),
   ])
   wearMap.wrapS = wearMap.wrapT = T.RepeatWrapping
   wearMap.anisotropy = 8
-  zoneMap.flipY = false
   zoneMap.generateMipmaps = false
   zoneMap.minFilter = T.LinearFilter
   return { groundColour, groundRelief, wearMap, zoneMap }

@@ -2,6 +2,7 @@ import { eyeDetail } from './renderer/detail.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
+import { openWorkshop } from './workshop/index.ts'
 import { loadForms } from './architectureForms'
 import { district } from './district'
 import { passageLight } from './quay'
@@ -37,12 +38,14 @@ export async function world(
   markers?: (camera: T.PerspectiveCamera) => void,
   loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
 ) {
+  // Creating the renderer blocks this thread. Give the workers a head start.
+  const iron = beginIron()
+  const workshop = openWorkshop()
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   probe?.end()
   probe?.begin('assets')
-  const iron = beginIron()
   const [finishes, visibility, leaves, shelter, bounce, gilding, install] = await Promise.all([
     streetMaterials(),
     new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
@@ -98,6 +101,9 @@ export async function world(
   sun.shadow.camera.layers.enable(underBridge)
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
+  probe?.end()
+  probe?.begin('workshop wait')
+  await workshop
   probe?.end()
   const { updateLamps, advanceTrees, reflectStreet, landing, capitalMeshes } = district(
     scene,

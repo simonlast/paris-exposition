@@ -1,0 +1,78 @@
+// The workshop must hand the builders exactly the shapes they would make.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+import * as T from 'three'
+
+const open = () =>
+  createServer({
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    logLevel: 'error',
+  })
+const bytes = (a) => a && Buffer.from(a.array.buffer, a.array.byteOffset, a.array.byteLength)
+function same(a, b, label) {
+  assert.equal(b.name, a.name, label)
+  assert.deepEqual(b.groups, a.groups, label)
+  assert.deepEqual(b.drawRange, a.drawRange, label)
+  assert.deepEqual(Object.keys(b.attributes), Object.keys(a.attributes), label)
+  for (const [key, p] of Object.entries({ ...a.attributes, index: a.index })) {
+    const q = key === 'index' ? b.index : b.attributes[key]
+    assert.equal(!q, !p, label + ' ' + key)
+    if (!p) continue
+    assert.equal(q.array.constructor, p.array.constructor, label + ' ' + key)
+    assert.equal(q.itemSize, p.itemSize, label)
+    assert.equal(q.normalized, p.normalized, label)
+    assert.ok(bytes(p).equals(bytes(q)), label + ' ' + key + ' differs')
+  }
+}
+// Everything the two builders place, in a scene of their own.
+async function build(server) {
+  const { architecture } = await server.ssrLoadModule('/src/architecture.ts')
+  const { flush, rnd } = await server.ssrLoadModule('/src/kit.ts')
+  const scene = new T.Scene()
+  architecture()
+  const next = rnd()
+  flush(scene, new T.MeshStandardMaterial())
+  const meshes = []
+  scene.traverse((o) => o.isMesh && meshes.push(o))
+  return { meshes, next }
+}
+
+test('Shapes from the workshop match shapes built in place', { timeout: 120000 }, async () => {
+  const [plain, ahead, bench] = await Promise.all([open(), open(), open()])
+  try {
+    const { jobs, run } = await bench.ssrLoadModule('/src/workshop/jobs.ts')
+    const { receive } = await ahead.ssrLoadModule('/src/workshop/jobs.ts')
+    let reliefs = 0
+    for (const job of jobs) {
+      // One worker may run every job in turn after giving its arrays away.
+      const { result, transfer } = run(job)
+      reliefs += result.reliefs?.length ?? 0
+      receive(structuredClone(result, { transfer }))
+    }
+    assert.ok(reliefs > 100, 'Too few shapes were prepared')
+    const [a, b] = [await build(plain), await build(ahead)]
+    assert.equal(b.next, a.next, 'The seeded sequence moved')
+    assert.equal(b.meshes.length, a.meshes.length)
+    a.meshes.forEach((mesh, i) => {
+      const other = b.meshes[i]
+      assert.ok(bytes(mesh.instanceMatrix).equals(bytes(other.instanceMatrix)), mesh.geometry.name)
+      assert.ok(bytes(mesh.instanceColor).equals(bytes(other.instanceColor)), mesh.geometry.name)
+      same(mesh.geometry, other.geometry, i + ' ' + mesh.geometry.name)
+    })
+    const cours = await plain.ssrLoadModule('/src/cours/index.ts')
+    for (const job of jobs.filter((j) => j.kind === 'cours')) {
+      const { unpack } = await bench.ssrLoadModule('/src/workshop/pack.ts')
+      const { result } = run(job)
+      const shapes = unpack(result.pack)
+      cours.castForm(job.name).forEach(({ finish, geometry, matrix }, i) => {
+        assert.equal(result.castings[i].finish, finish)
+        assert.deepEqual(result.castings[i].matrix, matrix.toArray())
+        same(geometry, shapes[i], job.name + ' ' + finish)
+      })
+    }
+  } finally {
+    await Promise.all([plain, ahead, bench].map((s) => s.close()))
+  }
+})
