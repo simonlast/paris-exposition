@@ -37,11 +37,13 @@
  },
  "Non-commercial · Cnum": {
   "url": "https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php",
-  "show": true
+  "show": true,
+  "label": "Non-commercial"
  },
  "Non-commercial · Smithsonian": {
   "url": "https://www.si.edu/termsofuse",
-  "show": true
+  "show": true,
+  "label": "Non-commercial"
  },
  "Link only · MAD Paris": {
   "url": "https://madparis.fr/Legal-notice",
