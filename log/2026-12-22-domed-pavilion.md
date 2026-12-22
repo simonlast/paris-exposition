@@ -17,7 +17,7 @@ South esplanade. Photographs A45501S, A47981S, A46215S and the vertical air phot
 - `npm run perf:check` crashed twice in a container with 15 GB while it opened both versions at once. Opening one after the other worked.
 
 ## Inferred
-- Which cloud lies where on the urns. The kind, the depth and the spacing of the ridges are those of the plate.
 
+- Which cloud lies where on the urns. The kind, the depth and the spacing of the ridges are those of the plate.
 - North and east fronts of the pavilion, its second door and what stands behind the glass.
 - The name of the pavilion is not known to us.

@@ -62,7 +62,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - Middle of the court (-0.8, 266.1). Rows of urns 23.2 m apart, urns 10.47 m apart. Middle of the round basin (-0.8, 294.0).
 - Basin roses: `roseClump`, three rows of young roses, each tied to its own stick, in stone frames with real soil. A45492.
 - The halls are eight-sided, 19.9 by 15.8 m, their short ends bowed, middles 19.5 m either side of the axis. Fascia 4.96 to 6.02 m, a projecting ledge under it, reeded plaster to 2.95 m, no windows. `src/south/sevresHalls.ts`.
-- Between urns and beds runs a row of square piers 2.07 m apart with chains and clipped evergreen. The sign in the middle gap reads "Manufacture nationale de Sèvres, entrée par le pavillon de droite".
+- Inside, from A45505 and A47065X (`src/south/sevresGarden.ts`, sizes in `sevresSites.ts`): floor 0.62 m up; rows of ribbed piers 8.7 m either side of the middle, 2.07 m apart, with stud-link chains; cross-shaped fountain in a round bed; four L-shaped pools with blue tiled rims, each round a cone of box; low seats and raised walks beside them; the west hall's porch is open. The garden's own middle line lies 0.4 m south of that of the urns. The sign in the middle gap reads "Manufacture nationale de Sèvres, entrée par le pavillon de droite".
 - Tricolours at (10, 259.4), 11 m high, and at (29.2, 296.3), 15 m high. Avenue lamps at (27.3, 287.5) and (-30.2, 288.2).
 - The northeast wine tower stands at z 295.7. The porch of the gallery runs on to it over the last 2 m.
 - Wikimedia Commons serves the plates marked S at 1920 pixels, twice the size we had: change `960px` to `1920px` in the address.
@@ -79,9 +79,9 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
 - Differences from the air photograph, not yet built: the dome of Fontaine, Mulhouse 17 m wide.
 - The domed pavilion (38): its name, the north and east fronts and the room behind the glass. The hut with a flat roof at (47.6, 277) in A47981S and A45501S.
-- A45505 is solved: camera (7.06, 257.47), eye 2.37, yaw 205.31, pitch -0.78, roll 0.29, fov 36.16, shift 0.074. It looks across the inside of the Sèvres garden. Missing there: a pool with a blue tiled rim, three reclining stone figures, a stepped white fountain with green coping, clipped box in moulded pots, a tiled floor.
+- Garden of Sèvres (A45505): the four reclining figures and the eight small heads on the stepped ends of the seats; the carved relief above the blue globe on the west hall and the statue in its porch; the near seat in A47065X is longer than ours. The south-west corner is mirrored. In A47065X the wine tower stands about 100 of 1300 pixels further right than in ours.
 - Sèvres, west face of the east hall: a round relief of about 0.9 m beside the porch (A47981S).
-- Sèvres: the rooms are still closed (A47071, A47072). The tiled relief on the cut corner of the east hall (A45583S) and the blue globes behind the far arches (A45520S) are not built. The porch doors are inferred.
+- Sèvres: the rooms are still closed (A47071, A47072). The tiled relief on the cut corner of the east hall (A45583S) is not built. The porch doors are inferred.
 - Copenhagen: the robed statue and the king's bust follow outlines only, the plates are too coarse for faces. The name on the north pavilion, its goods and the way from the terrace to the shops are inferred. What grows in the beds before them is a guess.
 - Goldscheider's front windows (`goldscheiderWindow.ts`): the two domed lamps and the round jar follow A47970. The pale figure beside them, about 73 cm high with one arm raised, cannot be identified and is too coarse to copy. Céline Lepage's _Femme de Marrakech_ stands in its place. It was published by Goldscheider and shown at the fair, but no source says in which window. The dark shapes at both ends of the left window are left out, and the room behind is inferred.
 - Roofs of plots 1 to 19 against the air views.

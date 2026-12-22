@@ -6,7 +6,7 @@
 // worked out in the frame of the garden's plan, before `fit` enlarges it.
 import * as T from 'three'
 import { court } from './gardenSites.ts'
-import { basin, fit, garden as sevres, hall, urns } from './sevresSites.ts'
+import { basin, fit, garden as sevres, hall, middle, piers, pools, urns, walk } from './sevresSites.ts'
 
 const f = (x: number) => x.toFixed(4)
 // Middle of the lily pool on the ground.
@@ -129,6 +129,44 @@ export function pondWater() {
              // Beyond the garden stand trees and pale fronts.
              float rise=ray.y/length(ray.xz),turn=atan(ray.x,ray.z);
              if(near>9e4&&rise<.13+.035*sin(turn*7.)+.02*sin(turn*23.)){near=60.;way=vec3(-ray.x,0.,-ray.z)/length(ray.xz);tone=mix(vec3(.10,.115,.07),vec3(.34,.32,.28),smoothstep(-.2,.5,sin(turn*5.+1.)));}
+           }else if(abs(pondAt.x-(${f(fit.x)}))<9.6&&abs(pondAt.z-(${f(fit.z)}))<7.){
+             // The four pools of Sèvres: the two halls, with their ledge, over them.
+             for(int k=0;k<2;k++){
+               vec3 c=vec3(${f(fit.x)}+(k==0?1.:-1.)*${f(hall.out)},3.05,${f(fit.z + hall.z)});
+               float t=pondBox(pondAt,ray,c,vec3(${[hall.long / 2, 3.05, hall.deep / 2].map(f).join()}));
+               if(t<near){near=t;float y=pondAt.y+t*ray.y;tone=vec3(.42,.40,.35)*(1.-.45*smoothstep(4.2,4.8,y)*step(y,4.86));}
+             }
+             // Nearer: the walks with their pots of box, the seats, the piers and hedges
+             // and the great urns.
+             vec3 o=pondAt-vec3(${f(fit.x + middle.x)},0.,${f(fit.z + middle.z)}),q=vec3(sign(o.x)*o.x,o.y,sign(o.z)*o.z),d=vec3(sign(o.x)*ray.x,ray.y,sign(o.z)*ray.z);
+             float t=pondBox(q,d,vec3(6.9,.35,${f((walk.inner + pools.walk) / 2)}),vec3(2.5,.335,${f((pools.walk - walk.inner) / 2)}));
+             if(t<near){near=t;tone=vec3(.42,.40,.36);}
+             t=pondBox(q,d,vec3(7.3,1.05,${f((walk.inner + pools.walk) / 2)}),vec3(1.65,.38,.3));
+             if(t<near){near=t;tone=q.y+t*d.y<1.02?vec3(.13,.11,.09):vec3(.045,.06,.03)*(.6+.9*pondNoise((q+t*d).xy*24.));}
+             t=pondBox(q,d,vec3(${f(pools.path - 0.33)},.42,${f(pools.plot + 0.94)}),vec3(.27,.42,.95));
+             if(t<near){near=t;tone=vec3(.42,.40,.36);}
+             vec3 s=vec3(o.x+(${f(middle.x)}),o.y,o.z+(${f(middle.z)}));
+             for(int k=0;k<2;k++){
+               float e=k==0?1.:-1.,l=(e*${f(piers.z - 0.28)}-s.z)/ray.z;
+               vec3 p=s+l*ray;
+               if(l>0.&&l<near&&abs(p.x)<13.8){
+                 float a=abs(fract(p.x/2.07)-.5)*2.07;
+                 if(a<.275&&p.y<2.52){near=l;tone=vec3(.40,.38,.33);}
+                 else if(p.y<1.3&&abs(p.x)>3.1){near=l;tone=vec3(.045,.06,.03)*(.6+.9*pondNoise(p.xy*20.));}
+               }
+             }
+             ${urns
+               .map(
+                 ({ x, z }) => `{
+               vec2 c=vec2(${f(x * fit.scale)},${f(z * fit.scale)});
+               vec4 h=pondDrum(s,ray,c,${f(1.41 * fit.scale)},${f(3.3 * fit.scale)},${f(5.2 * fit.scale)}),g=pondDrum(s,ray,c,${f(1.05 * fit.scale)},0.,${f(3.3 * fit.scale)}),j=pondDrum(s,ray,c,${f(0.8 * fit.scale)},${f(5.2 * fit.scale)},${f(6.2 * fit.scale)});
+               if(g.x<h.x) h=g; if(j.x<h.x) h=j;
+               if(h.x<near){near=h.x;tone=vec3(.42,.40,.35);}
+             }`,
+               )
+               .join('\n')}
+             // Seen from below, the shaded sides are what the water shows.
+             tone*=.45;
            }else if(!garden){
              // The pool before the Maison de Mulhouse: its fountain, then the house.
              float t=pondBox(pondAt,ray,vec3(-16.1,.5,351.82),vec3(.2,.5,1.5));
