@@ -72,8 +72,8 @@ function comb(f: Form, half: number, y: number) {
   for (let x = -half + 0.05; x < half; x += 0.075) f.box(x, y, 0.012, 0.035, 0.12, 0.024)
 }
 // Black inside, a hand's breadth behind the plaster.
-function night(f: Form, line: P[], z: number) {
-  f.use('plaster', dark)
+function night(f: Form, line: P[], z: number, tone = 0x5d5449) {
+  f.use('plaster', tone)
   f.slab(line, z, 0)
 }
 const under = (half: number, spring: number, top: number, x: number) => {
@@ -230,7 +230,7 @@ export function parkPost() {
   })
   f.use('plaster', wall)
   f.slab([[-half, 5.5], [half, 5.5], ...head], -0.3, 0.2, [ring(0, eye, 0.37, 0.4, 22).slice(1)], true)
-  night(f, ring(0, eye, 0.4, 0.43, 16).slice(1), -0.29)
+  night(f, ring(0, eye, 0.4, 0.43, 16).slice(1), -0.29, dark)
   crown(f, half + 0.3, spring, top, 12)
   f.use('plaster', ivory)
   strokes(f, ring(0, eye, 0.41, 0.44, 22), -0.09, 0.06, 0.05)
@@ -283,7 +283,7 @@ export function parkGate() {
       })
       f.use('plaster', wall)
       f.slab([[-half, 7], [half, 7], ...head], -0.265, 0.24, [ring(0, eye, 0.42, 0.46, 24).slice(1)], true)
-      night(f, ring(0, eye, 0.45, 0.49, 16).slice(1), -0.27)
+      night(f, ring(0, eye, 0.45, 0.49, 16).slice(1), -0.27, dark)
       crown(f, half + 0.32, spring, top, 16)
       f.use('plaster', ivory)
       strokes(f, ring(0, eye, 0.46, 0.5, 24), -0.02, 0.07, 0.05)
@@ -339,10 +339,11 @@ export function parkShops() {
       if (k === 4) door(f, x - inner + 0.45, 0x6f4a34)
     }
     const y = x + pitch / 2
-    const way = k < 1 ? 'grey' : (doorShut[k] ?? doorShut[(k % 9) + 1])
+    const way = (doorShut[k] ?? doorShut[(k % 9) + 1])
     f.use('plaster', ivory)
     for (const s of [-1, 1]) f.box(y + s * (gap - 0.12), 0, -0.13, 0.26, bay.door, 0.24, 0.01)
-    shut(f, y - gap + 0.24, y + gap - 0.24, 0, bay.door, way)
+    if (k < 1) panes(f, y - gap + 0.24, y + gap - 0.24, 2)
+    else shut(f, y - gap + 0.24, y + gap - 0.24, 0, bay.door, way)
     // Tall bays and towers carry a stone foot.
     if (isTower(k) && k > 0) zigzag(f, x, inner)
   }
@@ -377,9 +378,12 @@ function house(f: Form, x: number, inner: number) {
   f.use('plaster', wall)
   f.box(x, 2.3, -0.2, 2 * inner, bay.shop - 2.3, 0.2)
   for (const s of [-1, 1]) f.box(x + s * (inner - 0.3), 0, -0.2, 0.62, 2.32, 0.2, 0.01)
-  const [l, r] = [x - inner + 0.6, x + inner - 0.6]
-  const w = (r - l) / 4
-  for (let i = 0; i < 4; i++) {
+  panes(f, x - inner + 0.6, x + inner - 0.6, 4)
+}
+// Glazed leaves over a panel, side by side.
+function panes(f: Form, l: number, r: number, n: number) {
+  const w = (r - l) / n
+  for (let i = 0; i < n; i++) {
     const a = l + i * w
     f.use('wood', 0x43382e)
     f.box(a + w / 2, 0.02, -0.25, w - 0.01, 0.75, 0.05, 0.006)

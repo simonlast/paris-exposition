@@ -169,7 +169,7 @@ export function lace(f: Form, fine: boolean) {
   f.box(0.12, 0, z, 0.25, h, 0.09)
   const wheel = px(432, 220)
   const clear = (p: [number, number]) => Math.hypot(p[0] - wheel[0], p[1] - wheel[1]) > 0.3
-  const cross = (a: [number, number], b: [number, number]) => clear([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) && f.bar([...a, z], [...b, z], 0.045, 0.045)
+  const cross = (a: [number, number], b: [number, number]) => clear([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) && f.bar([...a, z], [...b, z], 0.062, 0.05)
   for (let i = 0; i < 6; i++) {
     const x = 115 + 130 * i
     // Down from the frame through one node to the next.

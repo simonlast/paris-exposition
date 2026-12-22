@@ -1,5 +1,4 @@
 import { Form, type XYZ } from '../cours/form.ts'
-import { rubble } from './masonry.ts'
 import { strokes } from './parkCarving.ts'
 import { deck, landings, quay, stair } from './parkPlan.ts'
 
@@ -8,7 +7,9 @@ import { deck, landings, quay, stair } from './parkPlan.ts'
 const white = 0xddd5c4
 const plank = 0x9c9484
 const iron = 0x4b4640
-const stone = 0xb8b0a0
+const stone = 0xc9c1b0
+// The stairs are painted a grey green in both photographs.
+const green = 0x8d9384
 const pickets = 0.49
 const rubbleTones = [0x9a907f, 0xb0a694, 0xa59a88, 0x6a6255, 0xbdb3a2, 0x8c8272, 0x544e45]
 export const every = 3.02
@@ -26,7 +27,7 @@ export function parkDeck() {
     from = r
   }
   rail(f, from, deck.end, deck.far, true)
-  f.at(deck.step, 0, deck.near, -90, () => rail(f, -(deck.far - deck.near), 0, 0, true, true))
+  f.at(deck.step, 0, deck.near, 90, () => rail(f, 0, deck.far - deck.near, 0, true, true))
   f.at(deck.end, 0, 0, -90, () => rail(f, -deck.far, 0, 0, true))
   trestles(f)
   lowQuay(f)
@@ -112,9 +113,9 @@ function flight(f: Form, top: number, s: number, a: number, b: number) {
   for (const z of [a + 0.03, b - 0.03]) {
     f.use('wood', 0x7d766a)
     f.bar(down(0, -0.12, z), down(1, 0.03, z), 0.06, 0.3)
-    f.use('wood', white)
+    f.use('wood', green)
     f.bar(down(0, 0.98, z), down(1, 0.98, z), 0.09, 0.06)
-    f.use('wood', white, 0.88)
+    f.use('wood', green, 0.88)
     f.bar(down(0, 0.52, z), down(1, 0.52, z), 0.03, 0.62)
     for (let i = 0; i <= 6; i++) {
       const p = down(i / 6, -0.1, z)
@@ -161,8 +162,29 @@ function lattice(f: Form, a: XYZ, b: XYZ) {
   }
 }
 
+// One stone of the rubble: a low lump with a crooked outline, no two alike.
+function cobble(f: Form, x: number, y: number, w: number, h: number) {
+  const n = 9
+  const turn = f.random() * 6
+  const edge = Array.from({ length: n }, () => 0.78 + 0.3 * f.random())
+  const out = 0.015 + 0.03 * f.random()
+  const at = (i: number, t: number, z: number): XYZ => {
+    const a = turn + ((i % n) / n) * 2 * Math.PI
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    // Between round and square.
+    const k = (edge[i % n] * t) / Math.max(Math.abs(c), Math.abs(s)) ** 0.55
+    return [x + w * k * c, y + h * k * s, z]
+  }
+  f.use('stone', rubbleTones[Math.floor(f.random() * rubbleTones.length)], f.vary(0.1))
+  const top: XYZ = [x, y, out * 1.15]
+  for (let i = 0; i < n; i++) {
+    f.quad(at(i, 1, -0.02), at(i + 1, 1, -0.02), at(i + 1, 0.72, out), at(i, 0.72, out))
+    f.tri(at(i, 0.72, out), at(i + 1, 0.72, out), top)
+  }
+}
+
 // Squared stone in courses, each block a little lighter or darker, and dark where the river wets it.
-function courses(f: Form, [a, b]: [number, number], [c, d]: [number, number], low: number, high: number) {
+function courses(f: Form, [a, b]: [number, number], [c, d]: [number, number], low: number, high: number, turn = -1) {
   const long = Math.hypot(c - a, d - b)
   const rows = Math.max(1, Math.round((high - low) / 0.42))
   const h = (high - low) / rows
@@ -176,10 +198,13 @@ function courses(f: Form, [a, b]: [number, number], [c, d]: [number, number], lo
   for (let j = 0; j < rows; j++) {
     const y = low + j * h
     const w = long / n
-    for (let i = j % 2 ? -0.5 : 0; i < n; i++) {
-      const [l, r] = [Math.max(0, i * w) + 0.008, Math.min(long, (i + 1) * w) - 0.008]
+    // Round the corner a block takes two facets, and the joints shift from course to course.
+    const bent = turn >= 0
+    const gap = (side: number) => (bent && (turn + j + side) % 2 ? 0 : 0.008)
+    for (let i = j % 2 && !bent ? -0.5 : 0; i < n; i++) {
+      const [l, r] = [Math.max(0, i * w) + gap(0), Math.min(long, (i + 1) * w) - gap(1)]
       if (r - l < 0.05) continue
-      f.use('stone', stone, (0.9 + 0.16 * f.random()) * (j ? 1 : 0.62))
+      f.use('stone', stone, (0.9 + 0.16 * (bent ? ((Math.floor((turn + j) / 2) * 7 + j * 3) % 5) / 5 : f.random())) * (j ? 1 : 0.62))
       f.quad(p(l, y + 0.008, 0.015), p(r, y + 0.008, 0.015), p(r, y + h - 0.008, 0.015), p(l, y + h - 0.008, 0.015))
     }
   }
@@ -204,7 +229,7 @@ function lowQuay(f: Form) {
   for (let i = 1; i < line.length; i++) {
     const [[a, b], [c, d]] = [line[i - 1], line[i]]
     if (c - a > 1e-4) f.quad([a, level, b], [c, level, d], [c, level, inner], [a, level, inner])
-    courses(f, [a, b], [c, d], water, level - 0.28)
+    courses(f, [a, b], [c, d], water, level - 0.28, i <= 13 ? i : -1)
     f.use('stone', stone, 0.95)
     // A coping that stands out a little.
     f.quad([a, level - 0.28, b + 0.06], [c, level - 0.28, d + 0.06], [c, level + 0.02, d + 0.06], [a, level + 0.02, b + 0.06])
@@ -219,7 +244,7 @@ function lowQuay(f: Form) {
         const w = 0.14 + 0.3 * f.random() ** 1.6
         const h = Math.min(w * (0.6 + 0.5 * f.random()), 0.3, level - 0.08 - y)
         const up = y + Math.min(0.17 * f.random(), Math.max(0, level - 0.08 - y - h))
-        if (f.random() < 0.8 && h > 0.06) f.at(x + w / 2, up, 0, 0, () => rubble(f, 0, 0, w, h, 0.02 + 0.03 * f.random(), 0.04, rubbleTones))
+        if (f.random() < 0.85 && h > 0.06) cobble(f, x + w / 2, up + h / 2, w / 2, h / 2)
         x += w + 0.06 + 0.16 * f.random()
       }
   })
