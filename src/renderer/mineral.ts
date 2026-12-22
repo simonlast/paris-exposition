@@ -362,7 +362,7 @@ ${slabs}
               bank
                 ? `// Before the main gate and the Porte d'Orsay the stones were mid grey with
             // single pale ones (A45523S, A45525, A46338S, A47920, A45693S).
-            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+141.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
+            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+137.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
               // At the Porte d'Orsay the road runs east, so its courses run north, with
               // long dark streaks and less contrast between stones (A45693S).
               float quay=step(104.,surfacePoint.x);
@@ -400,7 +400,7 @@ ${slabs}
             // The north square was rolled gravel, pale and speckled (A45534).
             ${
               bank
-                ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-168.,-154.,surfacePoint.z+7.*(midWear.b-.5));
+                ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-163.,-149.,surfacePoint.z+7.*(midWear.b-.5));
             if(rolled>0.){
               Ground stones=plainGround(p*1.3,dx*1.3,dy*1.3,GRAVEL);
               // Pale limestone. Stretch the contrast between stones.

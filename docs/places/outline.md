@@ -37,17 +37,17 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - The fence is 2.4 m high and stands 1.5 to 2 m inside the kerb.
 - The trees of the four groves stand at the trunks of the plans, in rows 5.33 m apart.
 - The Porte de Latour-Maubourg is a footbridge, not a gate in the fence: stairs up at the toy village, an iron bridge over the avenue at 6 m, two pylons 26 m tall, and stairs down on the far side. It is in `src/gates/maubourg.ts`.
-- The gate of the avenue Victor-Emmanuel III is two equal pavilions 27.6 m apart, with a deck at 5.45 m, fins of 8.3 m and pairs of 12 m. The heights come from the air photograph A-144_0048, solved on fifteen points of plan VII. The plan and the photograph then agree to about 0.3 m. The shape is in `src/gates/victor.ts`, the plan and the walls in `src/gates/victorPlan.ts`.
-- Plan IX lies about 3 m too far south at this gate. The bridge is straight, so the west pavilion follows the axis of plan VII.
+- The gate of the avenue Victor-Emmanuel III is two equal pavilions 32.6 m apart, with a deck at 5.45 m, fins of 8.3 m and pairs of 12 m. The heights come from the air photograph A-144_0048, solved on fifteen points of plan VII. The plan and the photograph then agree to about 0.3 m. The shape is in `src/gates/victor.ts`, the plan and the walls in `src/gates/victorPlan.ts`.
+- Plates VII and IX put the two halves 34 m apart and the air photograph 32.6 m. The bridge is straight, so the west half follows the axis of plan VII. L'Art en Alsace leans against its back: move them together.
 - The kerbs of the avenue come from the same plans and end at the balustrade of the Pont des Invalides. The roadway is dark in every air photograph.
 - The studs on its walls are turned brass cups 0.29 m apart, with one large cup where the line dips.
 
-- The board fence north of the river, and east of the Porte d'Orsay, stands where the plans draw it. Only the palaces interrupt it.
+- The board fence north of the river, and east of the Porte d'Orsay, stands where the plans draw it.
 - The far banks repeat one 24 m stretch of boards (`reaches` in `src/gates/fencePlan.ts`), so a kilometre of fence costs the memory of one stretch. Corners and gates between them are runs of their own.
 
 ## Traps
 
-- Both palaces come from today's survey and stand about 9 m too far south against plans VI and VII and against the foot of the Grand Palais in the vertical air photograph. The boards stop at their walls. If the palaces move, carry `Fence Petit Palais` on from (122.8, -230.3) to (61.7, -205.2), and join (-218.6, -195.7) to (-246.4, -193.6) and (-207, -190.4) to (-204, -197.5), (-199.6, -197.9), (-196, -202), (-196, -207.1) and (-187.9, -208.2).
+- `Fence Petit Palais` ends at (86, -204.4), because our plot 63b stands on the rest of the line. Plan VI runs on to (65.5, -196).
 - The painted ground ends at x = -288. Anything built further west needs a wider chart in `src/ground/layout.ts`, and the city's own floor cut back in `src/backdrop/city.ts`.
 - The outline runs beyond the fence on purpose at the Porte d'Honneur, at the Porte de la Concorde and round the two station trenches.
 - The cameras of the street gates stand outside the fence, on the public pavement.

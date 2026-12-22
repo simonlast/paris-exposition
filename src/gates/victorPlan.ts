@@ -3,7 +3,7 @@
 // centimetres, plan IX the west one. u runs from the avenue into the fair, v
 // across, and each pavilion repeats on both sides of its axis.
 type Point = readonly [u: number, v: number]
-export const victor = { x: -228.27, z: -75.96, bearing: -5.79, gap: 27.6 }
+export const victor = { x: -222.7, z: -68, bearing: -5.79, gap: 32.6 }
 export const deck = 5.45
 // Stairs down into the fair, along the outer walls.
 export const flight = { from: 18.7, to: 33, near: 10.9, far: 14.35 }
@@ -84,7 +84,7 @@ export const stiles: readonly Point[] = [
   [8.12, 7.5],
 ]
 // Iron posts under the bridge, as distance from the east pavilion.
-export const props = [9.2, 18.4] as const
+export const props = [10.9, 21.7] as const
 
 const solid: readonly (readonly Point[])[] = [
   head,
@@ -121,7 +121,7 @@ const local = (x: number, z: number) => {
 }
 export function victorHit(x: number, z: number, pad: number) {
   const [east, v] = local(x, z)
-  if (v > 16 || east > 35 || east < -63) return false
+  if (v > 16 || east > 35 || east < -68) return false
   for (const k of props) if (Math.hypot(east + k, v - 3.2) < 0.2 + pad) return true
   const u = Math.max(east, -victor.gap - east)
   if (u < -1.5) return false
@@ -133,7 +133,7 @@ export function victorHit(x: number, z: number, pad: number) {
 // Plain pavilion that stood in the walls of the gate, moved to where plan VII
 // draws it.
 const neighbours: Record<string, object> = {
-  '89': { x: -225.3, z: -111.6, w: 21, d: 23.4, h: 8 },
+  '89': { x: -219.8, z: -102.1, w: 21, d: 23.4, h: 8 },
 }
 export const besideVictor = <P extends { ref: string; x: number }>(p: P): P =>
   p.x < -200 ? { ...p, ...neighbours[p.ref] } : p
