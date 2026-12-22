@@ -9,9 +9,10 @@
 - `tools/light/reference.py` reads the triangles in place. It had stopped fitting in memory. A view at 640 by 400 takes about 3 seconds.
 - Photographs beside their plates: the British front (A45534, A45536) and the main gate (A46137S) were too bright once their paint was right. The Dutch pavilion (A45631S) has the sun behind it, so only the path is bright. Monaco (A46149) has deep shade under its trees.
 - The living room of L'Esprit Nouveau reads as white in L2(13)42. The eye may open further there, and only there (`white` in `src/renderer/contact.ts`).
-
-- Simon asked for real lights only indoors. Found and taken out: walls in the Pavillon du Vitrail four times brighter than its glass could light them, with a fixed glow and a painted lift; boosts of two to five times on Pomone, Lalique and the boudoir; a lamp on the goods in the shop windows that no photograph shows; a sixteenth of the open sky mirrored in every closed room; and the picture itself opening up dark corners.
+- Simon asked for real lights only indoors. Found and taken out: walls in the Pavillon du Vitrail four times brighter than its glass could light them, with a fixed glow and a painted lift; boosts of two to nine times on Pomone, Lalique, the Collectionneur and Algeria; a lamp on the goods in the shop windows that no photograph shows; a sixteenth of the open sky mirrored in every closed room; and the picture itself opening up dark corners.
 - Seventeen more rooms have a grid of their own. They were found by looking for walkable ground with a roof and walls around it, and their boxes were measured from the walls. A sheer blind or ceiling now passes light in every step of the trace.
+- The bake keeps its rooms apart, so a new one is traced alone.
+- Far shadows are read through a cubic spline: four samples instead of five, and long edges no longer climb in stairs.
 
 ## Tried
 
