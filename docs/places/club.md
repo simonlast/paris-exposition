@@ -13,7 +13,8 @@ Plot 97, by Pierre Tournon: a six-sided hall behind a front of three arched door
 ## What is copied and how
 
 - **Three carved panels by Silvestre** over the doors, Les Éléments, a figure with lions, and La Flore. The article's photographs may not be published, so they gave only the shape: depth read from the picture by `tools/sculpture/relief.py --fine --wide`, the outline of the arch cut to our door. Colour and grain are our plaster.
-- **Palms and mosaics.** `tools/club.py surfaces` draws the palms from the lines of A45586 and lays the mosaics stone by stone, with the sizes, gaps and shares of colour counted on the plate.
+- **Palms and mosaics.** `tools/club.py surfaces` draws the palms from A45586 laid flat on the oval wall, two groups of three columns to a repeat, and lays the mosaics stone by stone, with the sizes, gaps and shares of colour counted on the plate.
+- **Forked tree.** The chestnut on the terrace is its own form in `tools/plants/grow.mjs` (`forked`). Trunk and limbs were read off A45607S in metres, and twigs grow into the room that its leaves fill on the plate.
 - **The drum.** Plate 35 of the article shows it round, over the six arches: a fluted band, three hanging panels of leaded glass before each window, seven rings and a white cap. `tools/club.py opal` draws the glass of the panels in the lines of the plate. Its pieces are ours.
 - **Gruber's window**, `tools/club.py window`, from the 2048 pixel scans of A47655S and A47656S. The camera of A47655S has the lens of the plates in the Pavillon du Vitrail, by the same hand. At the distance it gives, 5.5 m, the radiator comes out at its measured height. Gruber died in 1936. The hall's arch hides its two upper corners, so their slant is ours.
 - **Walks.** Today's lawn lies where the terrace and walks were. `tools/club.py walks` cuts them out of `ground.webp`. Run it again after `tools/parisCity.py`. `walks` in `src/outer/clubPlan.ts` lays the pale gravel.

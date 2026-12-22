@@ -547,7 +547,7 @@ export const outerTrees: {
   // three stand by eye, for the leaves that close both sides of A45607S.
   {
     ...clubSpot(forked.x, forked.z),
-    height: (14.5 * 10.3) / 12.9,
+    height: (14.5 * 10.5) / 12.9,
     angle: (-outer.Club.bearing * Math.PI) / 180,
     width: 1,
     lift: clubTerrace,
