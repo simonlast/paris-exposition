@@ -43,7 +43,9 @@ import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne } from '../outer/espagne.ts'
-import { autriche } from '../outer/autriche.ts'
+import { autriche, autricheRoof } from '../outer/autriche.ts'
+import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
+import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { suisse } from '../outer/suisse.ts'
@@ -106,8 +108,6 @@ import {
   lawnBlades,
   pictures,
   villageFrame,
-  cafeFrame,
-  cafeChairs,
 } from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -245,6 +245,14 @@ export const coursForms = {
   Eglise: () => eglise(),
   'Eglise inside': () => egliseInside(),
   Autriche: () => autriche(),
+  'Autriche hall': () => autricheHall(),
+  'Autriche roof': () => autricheRoof(),
+  'Autriche velum': () => autricheVelum(),
+  'Autriche show': () => autricheShow(),
+  'Autriche show wares': () => autricheShowWares(),
+  'Autriche paper sky': () => autrichePaperSky(),
+  'Autriche wares': () => autricheWares(),
+  'Autriche reception': () => autricheReception(),
   'Restaurant japonais': () => japonRestaurant(),
   Danemark: () => danemark(),
   Suisse: () => suisse(),
@@ -277,9 +285,12 @@ export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(n
 export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   const materials = coursMaterials(finishes)
   const frames = coursFrames()
+  // Glass and white cloth under a ribbed roof: about a third of the daylight above comes through,
+  // so from below the ceiling itself is the brightest thing in the room, as photographed.
+  const dayCloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, emissive: 0xfff6e8, emissiveIntensity: 0.55, side: T.DoubleSide })
   const add = (name: CoursForm, frame: T.Matrix4, mirrored = false) => {
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name)) {
-      const mesh = new T.Mesh(geometry, materials[finish])
+      const mesh = new T.Mesh(geometry, name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
       mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
@@ -288,15 +299,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       mesh.receiveShadow = finish !== 'lattice'
       // Thin cotton under the roof lights and in the great window. The day
       // shines through it.
-      if (name === 'Britain tent' || name === "L'Esprit Nouveau curtains") {
+      if (name === 'Britain tent' || name === 'Autriche velum' || name === 'Autriche paper sky' || name === "L'Esprit Nouveau curtains") {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
-      if (name === 'Britain ridge') mesh.userData.sheer = true
+      // Roofs of ribbed glass keep the sun off the floor but let the day in.
+      if (name === 'Britain ridge' || name === 'Autriche roof') mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
       if (mirrored) mesh.layers.enable(poolLayer)
-      const reach = goodsReach[name] ?? (nailNames.has(name) ? nailReach : 0)
+      const reach = goodsReach[name] ?? (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ?? (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
         scene.add(mesh)
         continue
@@ -339,9 +351,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   within(frames.czech, czechChairs)
-  within(cafeFrame(), cafeChairs)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   add("L'Esprit Nouveau curtains", outerFrames["L'Esprit Nouveau"]())
+  for (const name of ['Autriche roof', 'Autriche hall', 'Autriche velum', 'Autriche wares', 'Autriche reception', 'Autriche show', 'Autriche show wares', 'Autriche paper sky'] as const) add(name, outerFrames.Autriche())
   for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
     add(name, britishFrame())
   within(outerFrames['Halte-relais'](), halteLawn)

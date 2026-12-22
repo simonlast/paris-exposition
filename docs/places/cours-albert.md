@@ -52,7 +52,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 - **Moored boats** (`src/boats/`, places in `plan.ts`, floors in `decks.ts`). From the east: Marshal Joffre's barge (A126 on plate IX), a landing stage, the Brémaud restaurant (A138), an exhibition barge without a name, a second landing stage. Seen: the bow and quay side of Joffre, in a [1925 postcard](https://dreamonnarrowboat.blogspot.com/2020/06/la-peniche-marechal-joffre-de-larmee.html) and press photographs of 1923, link only. From the plans and A-144_0048: hulls, rooms, roofs and gangways of the others. Inferred: their woodwork, colours and furniture. Move a rail or a table and its floor in `decks.ts` moves too.
 - **Souks** (`src/albert/souks.ts`, numbers in `souksPlan.ts`). Seen in A-144_0048: flat pale roofs, white piers with dark stalls between them, the pale court. Read from the plan: counters, partition, windows to the river, three steps down from the avenue. Inferred: mouldings, glazing bars, the wooden boards.
 - **Insulated house** (`src/albert/insulated.ts`). Outline, entrance bay, terrace and stairs from the plan. Two floors, flat roof and windows are inferred.
-- **Indochina** (`src/albert/asie.ts`, numbers in `asiePlan.ts`, carvings by `tools/asie.py`). Seen: the east front with its porch, reliefs, roofs and vases, and part of both side wings. Inferred: the back and the rooms.
+- **Indochina** (`src/albert/asie.ts`, numbers in `asiePlan.ts`, carvings by `tools/asie.py`, the dragons of the porch roof by `tools/dragons.py`). Seen: the east front with its porch, reliefs, roofs and vases, and part of both side wings. Inferred: the back and the rooms.
 - **Colonial Art** (`src/albert/colonial.ts`, numbers in `colonialPlan.ts`, carvings by `tools/colonial.py`). Seen: the entrance block and what the poplars leave open of the wings. Inferred: the river side, the short ends and the sides of the belt.
 - **Flower court** (`src/albert/court.ts`, `courtPlants.ts`, numbers in `courtPlan.ts`, glazes by `tools/court.py`). Seen: bed, basin, vase, two carp, nine elephants, jars, borders, benches, lamps and the north shoots. Inferred: the standing log, cut by the edge of two plates and perhaps something else, the far two carp, the piers along the walk's north side that hold nothing.
 
@@ -68,6 +68,12 @@ Records 00159187 to 00159212 and 00159267 to 00159271 on [pop.culture.gouv.fr](h
 
 - The oak bench of A45405 stands at the bed's corner. In A48001S that spot is free, and A45446S and the plan have it a few metres east. The scene follows those two.
 - The jar by the road is blue in A48001S and green in A45446S. The scene takes the middle.
+
+## What makes Indochina read right
+
+- The roof is grey celadon. Rows and hanging end tiles have nearly the same tone, and the end tiles touch, so the eave reads as one scalloped line (A45446S, A45449).
+- The porch panels show only masses in every plate. Birds and lotus modelled by hand were tried and dropped as invention. The casts taken from the plates stay.
+- The cream of the walls has to be a little darker than it looks in the plates, or the sun bleaches the key pattern and the reliefs away.
 
 ## Traps
 

@@ -32,5 +32,5 @@ Six corners of the front and the top of the dome, with the lengths of plan V, gi
 
 - The three other fronts. The plan gives their piers, panels and doors. Heights and arches repeat the known front, without tiles.
 - All colours but those of the dome, the mast and the flag. The tiles use the blue, turquoise and red of Kütahya, whose tiles these followed.
-- The rooms are plain. A tiled fountain by Ali Sami Bey stood in the hall, but no picture of it was found.
+- The shut doors. A tiled fountain by Ali Sami Bey stood in the hall, but no picture shows it or the rooms, so they are not built.
 - The shape of the tents between their posts and their edge.

@@ -224,66 +224,17 @@ export const stuffs = {
     weather: 0.45,
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
-  limewash: {
-    colour: 0xd9cfb4,
-    bloom: 0xe0d7bf,
-    hollow: 0xc0b294,
-    roughness: 0.92,
-    metalness: 0,
-    weather: 0.35,
-  },
-  moss: {
-    colour: 0x99977a,
-    bloom: 0xacaa90,
-    hollow: 0x6d6b52,
-    roughness: 0.5,
-    metalness: 0,
-    weather: 0.4,
-  },
-  olive: {
-    colour: 0x8f8d72,
-    bloom: 0xa8a48c,
-    hollow: 0x4a493a,
-    roughness: 0.45,
-    metalness: 0,
-    weather: 0.4,
-  },
-  celadon: {
-    colour: 0x2f4742,
-    bloom: 0x6d8680,
-    hollow: 0x0f1a19,
-    roughness: 0.38,
-    metalness: 0,
-    weather: 0.55,
-  },
+  limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
+  moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
+  olive: { colour: 0x716f58, bloom: 0xa09c84, hollow: 0x47463a, roughness: 0.27, metalness: 0, weather: 0.5 },
+  celadon: { colour: 0x4a625d, bloom: 0x93a8a2, hollow: 0x1a2927, roughness: 0.34, metalness: 0, weather: 0.6 },
   // Colonial Art: green glaze and the dark timber (A46139S).
-  jade: {
-    colour: 0x7f8771,
-    bloom: 0x9ba18b,
-    hollow: 0x4a5243,
-    roughness: 0.4,
-    metalness: 0,
-    weather: 0.4,
-  },
+  jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: {
-    colour: 0x5b6461,
-    bloom: 0xa3a89f,
-    hollow: 0x1d2323,
-    roughness: 0.3,
-    metalness: 0,
-    weather: 1,
-    runs: 0.85,
-  },
-  treacle: {
-    colour: 0x2a1911,
-    bloom: 0x4b4138,
-    hollow: 0x120c08,
-    roughness: 0.18,
-    metalness: 0,
-    weather: 1,
-    runs: 0.3,
-  },
+  drip: { colour: 0x4b5555, bloom: 0xbcc2bc, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },
+  // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
+  wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
+  treacle: { colour: 0x20150f, bloom: 0x565a56, hollow: 0x0e0a07, roughness: 0.2, metalness: 0, weather: 1, runs: 0.5 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x5c4a40,
@@ -306,6 +257,8 @@ export type Site = {
   // Degrees about the upright. A cast faces +z at 0.
   facing: number
   scale?: number
+  // Left and right changed over.
+  mirrored?: boolean
   // Stretch along the wall.
   wide?: number
   // Distance in metres at which the reduced shape takes over.
@@ -543,26 +496,10 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
-  ...asieCasts.map(({ cast, u, v, y, bearing }): Site => {
+  ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff =
-      cast === 'crest'
-        ? 'moss'
-        : cast === 'dragon'
-          ? 'celadon'
-          : cast.startsWith('porch')
-            ? 'olive'
-            : 'limewash'
-    return {
-      name: 'Indochina · ' + cast,
-      cast: 'asie-' + cast,
-      stuff,
-      x,
-      y,
-      z,
-      facing: -bearing - asie.bearing,
-      reach: 60,
-    }
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
+    return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Four round the bed look outwards (A46203S), the larger two east along the
   // walk (A45446S).
@@ -588,7 +525,7 @@ const placed: Site[] = [
 
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
-const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble'])
+const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble', 'belgian-beckoning', 'belgian-boy'])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(

@@ -1,5 +1,4 @@
-// Measures of the Turkish pavilion, "G 104" on plan V of the report. The plan gives its walls and
-// piers. A postcard by A. Noyer, solved against it, gives every height and the whole front to the
+// Measures of the Turkish pavilion, "G 104" on plan V of the report. The plan gives its walls. A postcard by A. Noyer, solved against it, gives every height and the whole front to the
 // garden. The origin is the north-west corner, x to the east and z to the river. See
 // docs/places/italy-and-outer.md.
 export type Spot = readonly [number, number]
@@ -22,19 +21,6 @@ export const panels: readonly Spot[] = [
 ]
 export const porch = { a: 2.25, b: 5.3, out: 0.9 }
 export const gate = { a: 4.45, b: 8.15 }
-export const piers: readonly (readonly [number, number, number, number])[] = [
-  [11.35, 3.5, 1, 0.24],
-  [14.8, 3.5, 1, 0.24],
-  [11.35, 8.55, 1, 0.24],
-  [14.8, 8.55, 1, 0.24],
-]
-// Corners of the octagon under the dome: a stout pier on each diagonal side.
-export const corners: readonly Spot[] = [
-  [1.55, 3.7],
-  [6.6, 3.7],
-  [1.55, 8.7],
-  [6.6, 8.7],
-]
 // Two white tents on stars of posts in the garden, and the striped mast.
 export const tents: readonly Spot[] = [
   [26.9, 2.7],
@@ -48,14 +34,8 @@ export const boxes: readonly Spot[] = [
 ]
 export function turquieHit(x: number, z: number, pad: number) {
   const box = (l: number, r: number, n: number, s: number) => x > l - pad && x < r + pad && z > n - pad && z < s + pad
-  const door = (a: number, b: number, at: number) => at > a + pad && at < b - pad
-  // The three doors stand open: to the avenue, to the river and to the garden.
-  const middle = (porch.a + porch.b) / 2
-  if ((box(0, long, 0, wall) || box(0, long, deep - wall, deep)) && !door(middle - 0.8, middle + 0.8, x)) return true
-  if (box(0, wall, 0, deep)) return true
-  if (box(long - wall, long, 0, deep) && !door(deep - 6.87, deep - 5.58, z)) return true
-  for (const [a, b, w, d] of piers) if (box(a - w / 2, a + w / 2, b - d / 2, b + d / 2)) return true
-  for (const [a, b] of corners) if (Math.hypot(x - a, z - b) < 0.62 + pad) return true
+  // Its three doors are shut.
+  if (box(0, long, 0, deep)) return true
   for (const [a, b] of boxes) if (box(a - 0.35, a + 0.35, b - 0.95, b + 0.95)) return true
   if (Math.hypot(x - mast[0], z - mast[1]) < 0.12 + pad) return true
   for (const [a, b] of tents) {

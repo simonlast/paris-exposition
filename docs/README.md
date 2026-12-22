@@ -19,6 +19,7 @@ Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk 
 - **Rooms the public could enter in 1925** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
 - **No evidence, no room.** Later the same day: "If you have no evidence of the interior of a building don’t add it. Just keep the doors closed etc. Unless it’s like an open archway and we need it for realism." Put darkness, a blind or a curtain behind the glass.
 - **Other rooms**, such as the shops on the bridge, are still built with what a passer-by could see from outside. Nobody has to be able to go in.
+- **No evidence, no room.** Simon, 22 December 2026: "If you have no evidence of the interior of a building don't add it. Just keep the doors closed." The exception is an open archway that needs something behind it to look real.
 - Before you hand over a room, run `node tools/entrances.mjs` (one minute). It spreads out on foot from the bridge and shows how much of each building can be reached.
 
 [Rooms and doors](places/interiors.md) lists the public rooms we have photographs of, and which can be entered.
