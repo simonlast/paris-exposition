@@ -214,6 +214,30 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "Plastic orange-gold horses on clean cream columns"
+      },
+      "A45525": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Thin, bright green trees, then the smeared paving"
+      },
+      "A45523S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "The melted medallion, mannequin statue and lollipop trees"
+      },
+      "pc-esplanade-day": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "The blank forecourt ground"
       }
     },
     "walk": {
