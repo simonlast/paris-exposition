@@ -13,5 +13,5 @@
 - Thick letters with a deep shadow at Place Clichy looked like toy bricks in full sun.
 
 ## Open
-- Pomone, the bridge shops, and the Czechoslovak kiosk sign.
+- The bridge shops.
 - The top line on the diamond workshop window and the west face at Place Clichy cannot be read, and are inferred.

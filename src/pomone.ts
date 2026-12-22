@@ -7,6 +7,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { pomoneNames } from './pomoneNames.ts'
 import lights from './pomonePanels.json' with { type: 'json' }
 import * as T from 'three'
+import { spread } from './signs/block.ts'
+import { solid } from './signs/solid.ts'
 import { within, closeCity } from './kit.ts'
 import { places, pomoneFront, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
@@ -982,27 +984,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       -Math.atan2(dx, dy),
     )
   }
-  // Slim cut strokes of the lettering within the transom, in a 6 by 8 grid.
-  // Each pair of digits is a vertex. Spaces separate strokes.
-  const strokes: Record<string, string> = {
-    A: '003860 1353',
-    B: '000848675504 045463514000',
-    C: '6748180602104061',
-    D: '000838576662513000',
-    E: '68080060 0454',
-    H: '0008 6068 0464',
-    I: '3038',
-    L: '080060',
-    M: '0008326860',
-    N: '00086068',
-    O: '022040626648280602',
-    P: '00084867655404',
-    R: '00084867655404 3460',
-    T: '0868 3830',
-    S: '67481806054462504001',
-    U: '080220406268',
-    "'": '3836',
-  }
+  // Slim flat letters of one even strip. They stand free, so no wall takes
+  // their shadow. Edges of the two door names are read from A47152S.
   function letters(
     text: string,
     y: number,
@@ -1012,16 +995,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     thickness = 0.017,
     finish = steel,
   ) {
-    const advance = width / text.length
-    for (let i = 0; i < text.length; i++) {
-      if (text[i] === ' ') continue
-      for (const path of strokes[text[i]].split(' ')) {
-        const x = (k: number) => -width / 2 + advance * (i + 0.12 + Number(path[k]) * 0.127)
-        const h = (k: number) => y + (Number(path[k]) * height) / 8
-        for (let j = 2; j < path.length; j += 2)
-          beam(x(j - 2), h(j - 1), depth, x(j), h(j + 1), depth, height * 0.09, thickness, finish)
-      }
-    }
+    const g = solid(spread(text, 0, 0, width, height, height * 0.1), -thickness / 2, thickness / 2)
+    // The metal reads chart coordinates, which these small parts do not use.
+    g.setAttribute('uv', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2))
+    place(g, lead, 0, y, depth, 1, 1, 1, finish)
   }
   function glasswork() {
     // The glass field, slender second set of cames and heavy main arcs
@@ -1553,8 +1530,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   }
   function entrance() {
     glasswork()
-    group(-1.54, 0, 0, 0, () => letters('SORTIE', 3.928, 0.84, 0.135, 7.093))
-    group(1.54, 0, 0, 0, () => letters('ENTREE', 3.928, 0.84, 0.135, 7.093))
+    for (const s of both)
+      group(s * 1.62, 0, 0, 0, () => {
+        letters(s < 0 ? 'SORTIE' : 'ENTREE', 3.93, 0.56, 0.15, 7.093)
+        // Each name stands between two plain uprights.
+        for (const a of both) box(a * 0.325, 3.915, 7.093, 0.016, 0.18, 0.017, steel)
+      })
 
     for (const side of both) gate(side)
     // One opaque metal draw for the names, cases, nosings and screens.
@@ -2109,7 +2090,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // border higher than those of the salons.
   const hedge = (y: number, z: number, w: number, roof = false) =>
     within(new T.Matrix4().multiplyMatrices(hall.matrix, local), () =>
-      ledge(0, y, z, w, { depth: 0.38, rise: roof ? 0.66 : 0.54, drop: roof ? 0.3 : 0.22, flowers: 'salmon', bloom: 0.3 }),
+      ledge(0, y, z, w, {
+        depth: 0.38,
+        rise: roof ? 0.66 : 0.54,
+        drop: roof ? 0.3 : 0.22,
+        flowers: 'salmon',
+        bloom: 0.3,
+      }),
     )
   // A45587S/88S show the right jamb at x154 and an upright at x89.
   // A47096S confirms the shorter title and common head above them.
@@ -2200,7 +2187,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(side * 3.53, 8.244, 7.018, 1.34, 0.152, 0.076, lip)
       beadCourse(side * 2.83, 8.185, 7.598, 1.188, 0.055, 0.075, -90 * side)
     }
-    if (side === 180) letters('AU BON MARCHE', 4.88, 4.72, 0.225, 9.95, 0.069)
+    if (side === 180) letters('AU BON MARCHE', 4.88, 4.72, 0.225, 9.94, 0.03, 0x9a8f7b)
   }
   box(0, 0, 0, 14, 1.42, 14, base)
   envelope()
