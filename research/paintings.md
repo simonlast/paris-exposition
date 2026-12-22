@@ -227,6 +227,11 @@ What was filled or guessed:
 
 `holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/paintings.ts` makes the picture glow as glass does with daylight behind it, and keeps it pale from outside. The drawings do not say which window stood where.
 
+## Pictures of the Provence pavilion
+
+- Plates: A47897S to A47900S, 30 October 1925, for the fireplace by Paul Dardé with the tales of Perrault. A46192S, 5 September 1925, and A45649S, 1 July 1925, for the rest. The museum's 2000 pixel copies, except A45649S at 960.
+- Method: `tools/provence_pictures.py` lays the four plates of the fireplace over one another and averages them, which halves the grain. Each picture is then laid flat into `provence-contes.webp`. No line was drawn and nothing was sharpened.
+
 ## Flowers over the door of the Horticulture hall
 
 - Plate: Auguste Léon, A46205, 7 September 1925. The 2000 pixel copy of the museum's portal.
