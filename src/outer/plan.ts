@@ -9,9 +9,9 @@ export const outer = {
   // Across the Quai d'Orsay. Its front looks east, up the quay.
   "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
   // By the Cours-la-Reine, west of the bridge. Its front looks east.
-  "Maison d'Alsace": { x: -302.14, z: -64.66, bearing: -95.71 },
+  "Maison d'Alsace": { x: -299.44, z: -68.71, bearing: -95.71 },
   // Across the court from it, looking back west.
-  "L'Art en Alsace": { x: -292.14, z: -65.66, bearing: 84.29 },
+  "L'Art en Alsace": { x: -289.44, z: -69.71, bearing: 84.29 },
 }
 // The gallery on its piers. A stair turns up to a loggia at each end of the
 // front, both alike about the middle. See src/outer/artAlsace.ts.

@@ -40,7 +40,7 @@ export function painting(
 }
 
 // One pixel of the average colour. Offline tools have no canvas and draw nothing.
-function standIn(tone: number) {
+export function standIn(tone: number) {
   if (typeof document === 'undefined') return undefined
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 1
@@ -49,7 +49,7 @@ function standIn(tone: number) {
   ctx.fillRect(0, 0, 1, 1)
   return canvas
 }
-async function fetchPicture(map: T.Texture, url: string) {
+export async function fetchPicture(map: T.Texture, url: string) {
   const response = await fetch(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   const image = await createImageBitmap(await response.blob(), {
