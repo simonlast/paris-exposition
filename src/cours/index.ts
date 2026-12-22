@@ -17,6 +17,9 @@ import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { outerFrames } from '../outer/frames.ts'
+import { gateFrames, type Gate } from '../gates/frames.ts'
+import { porteConstantine } from '../gates/constantine.ts'
+import { porteFabert } from '../gates/fabert.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -80,6 +83,9 @@ export const coursForms = {
   "L'Esprit Nouveau": () => espritNouveau(),
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
+  // The street gates of the esplanade, see src/gates.
+  'Porte Université-Constantine': () => porteConstantine(),
+  'Porte Université-Fabert': () => porteFabert(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -120,6 +126,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)

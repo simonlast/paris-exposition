@@ -22,6 +22,7 @@ import {
   northBollard,
 } from './bridgeSurvey.ts'
 import { orsayHit } from './outer/plan.ts'
+import { gatesHit } from './gates/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
@@ -621,7 +622,8 @@ export function walkable(x: number, z: number) {
     hitsPomoneGarden(x, z) ||
     hitsPrimavera(x, z) ||
     hitsLife(x, z) ||
-    orsayHit(x, z, 0.35)
+    orsayHit(x, z, 0.35) ||
+    gatesHit(x, z, 0.35)
   )
     return false
   if (

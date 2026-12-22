@@ -1,0 +1,78 @@
+import type { Move, Solid } from '../south/solid.ts'
+
+// The street gates of the esplanade and the side halls behind them. Footprints
+// come from the plans of the official report, laid over the air photograph.
+// See docs/places/outline.md. x, z place each gate's origin on the site, and
+// bearing turns its +z, the way out to the street, clockwise.
+export const gatePlan = {
+  // Lucien Woog, rue de Constantine. Heights solved from A47114.
+  'Porte Université-Constantine': { x: 113.51, z: 292.05, bearing: -93.2 },
+  // Rue Fabert. Three plates solved together: A73233X, A48046S and A48047S.
+  'Porte Université-Fabert': { x: -123.16, z: 296.84, bearing: 90 },
+}
+export type Gate = keyof typeof gatePlan
+
+// Solid boxes in a gate's frame: left, right, far, near.
+type Box = readonly [l: number, r: number, far: number, near: number]
+const blocks: Record<Gate, readonly Box[]> = {
+  'Porte Université-Constantine': [
+    // Hall and lobby. The middle door is the way through.
+    [-9.4, -3.4, -46.8, -11.7],
+    [3.5, 7, -46.8, -11.7],
+    [7, 9.1, -14.2, -13.9],
+    [-1.25, -0.75, -13.8, -13.4],
+    [0.88, 1.48, -13.8, -13.4],
+    [-6.2, -3.72, -6.6, 0],
+    [3.72, 6.2, -6.6, 0],
+    [-0.75, 1.4, -5.5, -3.7],
+    [-1.75, -0.95, -4.7, -3.9],
+    [1.72, 2.35, -4.7, -3.9],
+    [-7.6, -6, -6.2, -5.9],
+  ],
+  'Porte Université-Fabert': [
+    [-6.63, -4.16, -1.23, 1.23],
+    [4.16, 6.63, -1.23, 1.23],
+    [-1.17, 1.48, -1, 1.2],
+    [-3.95, -3.45, -0.65, -0.15],
+    [3.4, 3.9, -0.65, -0.15],
+    // Hall, with its door bay left open.
+    [-10, -1.9, -53, -4.7],
+    [1.9, 10, -53, -4.7],
+    [-1.9, 0.43, -6.9, -6.7],
+  ],
+}
+const reach = 50
+export function gatesHit(x: number, z: number, pad: number) {
+  for (const k in gatePlan) {
+    const g = gatePlan[k as Gate],
+      dx = x - g.x,
+      dz = z - g.z
+    if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue
+    const a = (g.bearing * Math.PI) / 180,
+      u = dx * Math.cos(a) + dz * Math.sin(a),
+      v = dz * Math.cos(a) - dx * Math.sin(a)
+    for (const [l, r, far, near] of blocks[k as Gate])
+      if (u > l - pad && u < r + pad && v > far - pad && v < near + pad) return true
+  }
+  return false
+}
+
+// The halls belong to their gates, which draw them and stop the visitor.
+// Middles and sizes for the map and the ground.
+const middle = (k: Gate, x: number, z: number, w: number, d: number, h: number): Move => {
+  const g = gatePlan[k],
+    a = (g.bearing * Math.PI) / 180
+  return {
+    x: g.x + x * Math.cos(a) - z * Math.sin(a),
+    z: g.z + x * Math.sin(a) + z * Math.cos(a),
+    w,
+    d,
+    h,
+    rot: g.bearing < 0 ? g.bearing + 90 : g.bearing - 90,
+  }
+}
+export const moves: Record<string, Move> = {
+  '22': middle('Porte Université-Constantine', -1.2, -30.35, 32.9, 16.4, 8.2),
+  '23': middle('Porte Université-Fabert', 0, -28.9, 48.3, 16.8, 8.2),
+}
+export const solids: Record<string, Solid[]> = { '22': [], '23': [] }

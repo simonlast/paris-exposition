@@ -69,6 +69,17 @@ function mallEdge(x: number, z: number) {
   return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 262)
 }
 
+// Rue Fabert and rue de Constantine run past the outer fence. Kerbs come from
+// the official plans of 1931. The eastern one turns in to the forecourt of the
+// Porte Université-Constantine. The chart ends a metre into both roads, and the
+// ground beyond repeats its edge.
+function sideStreets(x: number, z: number) {
+  const fabert = box(x, z, -160, -126.7, 150, 588.5, 5)
+  const constantine = box(x, z, 121.5, 160, 150, 588.5, 5)
+  const forecourt = box(x, z - 0.055 * (x - 113.5), 111.9, 130, 288.6, 295.5)
+  return Math.min(fabert, sweep(constantine, forecourt, 4))
+}
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
@@ -120,7 +131,7 @@ export function roadway(x: number, z: number) {
     4.7,
   )
   return Math.min(
-    z < 200 ? sweep(avenue, quay, 6) : 1e3,
+    z < 200 ? sweep(avenue, quay, 6) : sideStreets(x, z),
     middle,
     sweep(middle, east, 4),
     sweep(middle, west, 4),
@@ -129,9 +140,14 @@ export function roadway(x: number, z: number) {
 // Stone setts on the apron of the Cour des Métiers (A45561S), and before the
 // main gate from kerb to kerb (A46338S, A47920). No photograph shows a band
 // of them at the bridgeheads, and the aerial of 24 May 1925 has one even
-// surface from the bridge to the pavilions.
+// surface from the bridge to the pavilions. The two side streets are paved
+// in small blocks (A48046S, A47114).
 export function setts(x: number, z: number) {
-  return Math.min(box(x, z, -15, 15, 501, 511), box(x, z, -26, 36, -166, -116))
+  return Math.min(
+    box(x, z, -15, 15, 501, 511),
+    box(x, z, -26, 36, -166, -116),
+    z > 200 ? sideStreets(x, z) : 1e3,
+  )
 }
 
 // The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
