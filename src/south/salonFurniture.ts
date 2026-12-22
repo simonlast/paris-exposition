@@ -310,7 +310,7 @@ function damasked(y: number, ...parts: T.BufferGeometry[]) {
   }
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.deleteAttribute('color')
-  paintedForm('salon-damask', g, 0x8d8c8b, 0.8)
+  paintedForm('salon-damask', g, 0x6a6968, 0.85)
 }
 const wool = 0x262b42
 // Armchair and settee with Gaudissard's tapestry: a square frame, arms ending
@@ -569,13 +569,32 @@ function dayBed() {
   })
   // Damask of grey and dark red, with a bolster on each arm (Goissaud, 1926).
   const rich = (x: number, y: number, z: number) =>
-    shade(mix(0x4a2a2c, 0x7c7271, ease(0.5, 0.6, cloud(x * 34 + y * 20, z * 34 + y * 20))), 0.95)
+    mix(
+      0x40272a,
+      0x6d6160,
+      ease(
+        0.1,
+        0.35,
+        Math.sin(x * 88 + 1.6 * Math.sin(z * 60)) * Math.sin(z * 88 + 1.6 * Math.sin(x * 60 + y * 90)),
+      ),
+    )
   put('day bed cover', () =>
     cloth(
-      cushion(0, 0.3, 0, w - 0.36, 0.2, d - 0.05, rich, 0.05),
+      cushion(0, 0.3, 0, w - 0.36, 0.19, d - 0.05, 0x40272a, 0.05),
+      // The top of the mattress, fine enough to carry its small figure.
+      sheet(
+        130,
+        66,
+        (u, v) => {
+          const [x, z] = [u * 2 - 1, 1 - v * 2]
+          const fall = 0.035 * (Math.abs(x) ** 24 + Math.abs(z) ** 12)
+          return [(x * (w - 0.37)) / 2, 0.497 - fall, (z * (d - 0.06)) / 2]
+        },
+        rich,
+      ),
       ...both.map((s) =>
         painted(
-          new T.CylinderGeometry(0.085, 0.085, d - 0.02, 22)
+          new T.CylinderGeometry(0.085, 0.085, d - 0.02, 40, 60)
             .rotateX(Math.PI / 2)
             .translate(s * (w / 2 - 0.17), 0.575, 0),
           rich,
@@ -1015,9 +1034,9 @@ function piano() {
   put('piano', () => {
     const veneer = (x: number, y: number, z: number) =>
       mix(
-        0x2c2118,
-        0x6d5540,
-        clamp(0.4 + 0.5 * cloud((x + z) * 30, y * 3) + 0.25 * Math.sin((x - z) * 70)),
+        0x211913,
+        0x57483a,
+        clamp(0.4 + 0.5 * cloud((x + z) * 30, y * 3) + 0.12 * Math.sin((x - z) * 70)),
       )
     // Where the back of the case lies, west to east.
     const line = outline.slice(1).map(([x, z]) => [x, z])
@@ -1046,7 +1065,7 @@ function piano() {
       )
     const parts: T.BufferGeometry[] = [
       rim(0.62, 0.91, 0),
-      rim(0.915, 0.947, 0.008),
+      rim(0.915, 0.9485, 0.008),
       // The lid, its grain running back from the keys.
       sheet(
         130,
@@ -1061,9 +1080,15 @@ function piano() {
       plank(0, 0.6, 0.16, w, 0.06, 0.3, veneer),
       ...both.map((s) => plank(s * (w / 2 - 0.045), 0.66, 0.16, 0.09, 0.11, 0.3, veneer)),
       slab(0, 0.66, 0.17, w - 0.19, 0.035, 0.16, 0xe6dfcc),
-      painted(new T.BoxGeometry(w - 0.18, 0.2, 0.02).rotateX(-0.12).translate(0, 0.81, 0.045), burr),
+      painted(
+        new T.BoxGeometry(w - 0.18, 0.2, 0.02, 84, 14, 1).rotateX(-0.12).translate(0, 0.81, 0.045),
+        burr,
+      ),
       plank(0, 0.655, 0.27, w - 0.18, 0.03, 0.03, veneer),
-      painted(new T.BoxGeometry(0.78, 0.32, 0.016).rotateX(-0.28).translate(0, 1.1, -0.18), veneer),
+      painted(
+        new T.BoxGeometry(0.78, 0.32, 0.016, 70, 8, 1).rotateX(-0.28).translate(0, 1.1, -0.18),
+        veneer,
+      ),
     ]
     for (let i = 0; i < 52; i++) {
       const x = (i / 52 - 0.5) * (w - 0.19)

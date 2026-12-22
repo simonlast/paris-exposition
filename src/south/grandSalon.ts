@@ -104,15 +104,22 @@ const flat = (t: number): [number, number] => {
 // Woven by Cornille after Henri Stéphany. The repeat was traced from the piece
 // in the Art Institute of Chicago; its size and height from the photographs.
 const repeat = { w: 1.09, h: 1.09 * (1496 / 1024), basket: 3.72 }
+// The part of the east panel that stands behind the marble of the hearth.
+const hole = [0.17, 0.83]
+const sides = [
+  [panel.from, panel.from + 2 * half * hole[0]],
+  [panel.from + 2 * half * hole[1], panel.to],
+]
 function silk() {
   const points: number[] = [],
     uv: number[] = [],
     index: number[] = []
   for (const s of both)
     runs.forEach(([from, to], k) => {
-      const n = k === 2 ? 1 : 10
+      const fire = s > 0 && k === 2
+      const n = fire ? 3 : k === 2 ? 1 : 10
       const line = Array.from({ length: n + 1 }, (_, i) => {
-        const t = from + ((to - from) * i) / n
+        const t = from + (to - from) * (fire ? [0, ...hole, 1][i] : i / n)
         const [x, z] = k === 2 ? flat(t) : ring(t)
         return [x * s, z]
       })
@@ -131,8 +138,18 @@ function silk() {
         }
         if (!i) return
         const q = first + 2 * i
+        if (fire && i === 2) return
         index.push(q - 2, q, q - 1, q, q + 1, q - 1)
       })
+      if (!fire) return
+      // Behind the marble the silk stops short, or it would hang in the fire.
+      const [p, q] = [first + 2, first + 4]
+      const low = [p, q].map((j) => {
+        points.push(points[3 * j], 1, points[3 * j + 2])
+        uv.push(uv[2 * j], 0.33 + (1 - repeat.basket) / repeat.h)
+        return points.length / 3 - 1
+      })
+      index.push(low[0], low[1], p + 1, low[1], q + 1, p + 1)
     })
   paper('salon-silk', points, uv, index, { tone: 0x8f8d90, oil: true })
 }
@@ -168,10 +185,15 @@ function mouldings() {
   const parts: T.BufferGeometry[] = []
   const silks = all(runs)
   for (const [from, to] of silks) {
+    // Nothing of the foot runs through the hearth.
+    const foot = from === panel.from ? sides : [[from, to]]
+    for (const [q, Q] of foot)
+      parts.push(
+        curve(q, Q, plinth - 0.03, plinth + 0.012, 0.03, pale),
+        lip(q, Q, plinth + 0.012, 0, 0.03, pale, true),
+        curve(q, Q, plinth + 0.012, plinth + 0.04, 0.012, gilt),
+      )
     parts.push(
-      curve(from, to, plinth - 0.03, plinth + 0.012, 0.03, pale),
-      lip(from, to, plinth + 0.012, 0, 0.03, pale, true),
-      curve(from, to, plinth + 0.012, plinth + 0.04, 0.012, gilt),
       curve(from, to, frieze - 0.03, frieze, 0.014, gilt),
       curve(from, to, frieze, frieze + 0.012, 0.03, pale),
     )
@@ -234,7 +256,7 @@ function curtains(wide: number) {
           const x = inner + (w - inner) * q
           const fold =
             Math.sin(q * 52 + 0.8 * Math.sin(q * 9 + y * 0.7)) * 0.026 * (0.6 + 0.4 * ease(top, 3, y))
-          return [s * x, y, -0.03 + fold]
+          return [s * x, y, -0.03 + 0.05 * ease(4.35, 4.65, y) + fold]
         },
         (x, y) => {
           const near = Math.abs(x) / w
@@ -391,7 +413,7 @@ function galleryShell() {
     shade(white, 0.985 + 0.008 * cloud(x * 0.4 + z, y * 0.3))
   const parts: T.BufferGeometry[] = []
   const wall = (x: number, X: number, y: number, Y: number, z: number, Z: number) =>
-    parts.push(slab((x + X) / 2, y, (z + Z) / 2, X - x, Y - y, Z - z, plaster))
+    parts.push(slab((x + X) / 2, y - 0.002, (z + Z) / 2, X - x + 0.004, Y - y + 0.004, Z - z, plaster))
   // Broad pilasters where the silk ends, then the band over the openings.
   for (const s of both) {
     parts.push(
@@ -683,39 +705,54 @@ const curl = (
   })
 const flip = (list: [number, number][]) => list.map(([x, y]) => [-x, y] as [number, number])
 // A ribbed ribbon along a line.
+// Cast work shows the same face to the gallery and to the salon.
+const twoFaced = (g: T.BufferGeometry) => {
+  const back = g.clone().scale(1, 1, -1)
+  const i = back.getIndex()!
+  for (let k = 0; k < i.count; k += 3) {
+    const q = i.getX(k)
+    i.setX(k, i.getX(k + 1))
+    i.setX(k + 1, q)
+  }
+  return fuse(g, back)
+}
 function ribbon(points: [number, number][], w: number, pitch: number) {
   const line = new T.CatmullRomCurve3(points.map(([x, y]) => new T.Vector3(x * px, -y * px, 0)))
   const long = line.getLength(),
     n = Math.round(long / (pitch * px)) * 4
-  return sheet(
-    n,
-    2,
-    (u, v) => {
-      const p = line.getPointAt(u),
-        t = line.getTangentAt(u)
-      const q = (v - 0.5) * w * px
-      return [
-        p.x - t.y * q,
-        p.y + t.x * q,
-        0.004 + 0.008 * Math.abs(Math.sin((u * n * Math.PI) / 4)) * (v === 0.5 ? 1 : 0.4),
-      ]
-    },
-    (_x, _y, z) => mix(0x3a342b, 0xb3a583, ease(0.005, 0.011, z)),
+  return twoFaced(
+    sheet(
+      n,
+      2,
+      (u, v) => {
+        const p = line.getPointAt(u),
+          t = line.getTangentAt(u)
+        const q = (v - 0.5) * w * px
+        return [
+          p.x - t.y * q,
+          p.y + t.x * q,
+          0.004 + 0.008 * Math.abs(Math.sin((u * n * Math.PI) / 4)) * (v === 0.5 ? 1 : 0.4),
+        ]
+      },
+      (_x, _y, z) => mix(0x3a342b, 0xb3a583, ease(0.005, 0.011, z)),
+    ),
   )
 }
 const fan = (x: number, y: number, w: number, h: number) =>
-  sheet(
-    28,
-    3,
-    (u, v) => {
-      const g = (u - 0.5) * 1.1
-      return [
-        (x + Math.sin(g) * w * (0.18 + 0.82 * v)) * px,
-        (-y + h * v * (0.85 + 0.15 * Math.cos(g * 2))) * px,
-        0.004 + 0.008 * Math.abs(Math.sin(u * 7 * Math.PI)) * v,
-      ]
-    },
-    (_x, _y, z) => mix(0x3b342a, 0xa99a78, ease(0.004, 0.012, z)),
+  twoFaced(
+    sheet(
+      28,
+      3,
+      (u, v) => {
+        const g = (u - 0.5) * 1.1
+        return [
+          (x + Math.sin(g) * w * (0.18 + 0.82 * v)) * px,
+          (-y + h * v * (0.85 + 0.15 * Math.cos(g * 2))) * px,
+          0.004 + 0.008 * Math.abs(Math.sin(u * 7 * Math.PI)) * v,
+        ]
+      },
+      (_x, _y, z) => mix(0x3b342a, 0xa99a78, ease(0.004, 0.012, z)),
+    ),
   )
 const bead = (x: number, y: number, w: number, h: number) =>
   slab(x * px, -(y + h / 2) * px, 0.018, w * px, h * px, 0.012, 0x8f8266)
@@ -835,6 +872,13 @@ function plaques() {
     }
     return g
   }
+  const cast = (g: T.BufferGeometry) => {
+    const back = g.clone().rotateY(Math.PI)
+    const at = back.attributes.position
+    const mid = (g.computeBoundingBox(), g.boundingBox!.min.x + g.boundingBox!.max.x)
+    for (let i = 0; i < at.count; i++) at.setX(i, at.getX(i) + mid)
+    for (const side of [g, back]) paintedForm('salon-dancers', side, 0x4a4234, 0.5)
+  }
   const shield: [number, number][] = [
     [0.36, 0],
     [0.64, 0],
@@ -849,8 +893,7 @@ function plaques() {
   ]
   for (let c = 0; c < 2; c++)
     for (let r = 0; r < 3; r++)
-      paintedForm(
-        'salon-dancers',
+      cast(
         plate(
           c ? 212 : -212,
           170 + 395 * r + 46,
@@ -862,8 +905,6 @@ function plaques() {
           1 - r / 3,
           shield,
         ),
-        0x4a4234,
-        0.5,
       )
   const crest: [number, number][] = [
     [0.33, 0.17],
@@ -877,7 +918,7 @@ function plaques() {
     [0.17, 0.58],
     [0.03, 0.52],
   ]
-  paintedForm('salon-dancers', plate(0, -230, 340, 266, 0.5, 1 - 300 / 720, 1, 1, crest), 0x4a4234, 0.5)
+  cast(plate(0, -230, 340, 266, 0.5, 1 - 300 / 720, 1, 1, crest))
 }
 function doorFrame() {
   const dark = 0x1f1d1b
@@ -904,7 +945,11 @@ function doorFrame() {
   for (let x = -440; x < 445; x += 12) parts.push(bead(x, -50, 7, 18))
   bar(-420, -96, 420, -76, 0.05, 0x3a342b)
   // Handle, a little ribbed shell.
-  parts.push(fan(48, 742, 26, 34).rotateZ(-1.35).translate(0.02, -0.02, 0.03))
+  parts.push(
+    fan(0, 0, 26, 34)
+      .rotateZ(-1.35)
+      .translate(48 * px, -742 * px, 0.03),
+  )
   // Crest: the scalloped ribbon and the scrolls under it.
   const outline: [number, number][] = [
     [-385, -128],
@@ -1138,7 +1183,7 @@ function firebox() {
         8,
         100,
         (u, v) => {
-          const q = s > 0 ? 1 - u : u
+          const q = s > 0 ? u : 1 - u
           return [c + s * (0.695 - 0.13 * (1 - q)), 0.8 * v, 0.16 - 0.44 * (1 - q)]
         },
         clay,
@@ -1194,7 +1239,10 @@ export function grandSalon() {
     carpet()
     put('floor', floor)
     put('shell', shell)
-    const plain = all(runs)
+    const plain = all(runs).flatMap(([from, to]) => (from === panel.from ? sides : [[from, to]])) as [
+      number,
+      number,
+    ][]
     stripes('plinth', 0, plinth - 0.03, 0.05, -0.008, pale, plain)
     stripes('frieze', frieze + 0.012, cornice - 0.05, 0.09, -0.02, 0xdcd8cd, [
       ...all([[windows.half, windows.side - windows.wide]]),
