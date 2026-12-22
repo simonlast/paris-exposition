@@ -426,27 +426,59 @@ export class Form {
       stride = Math.floor(faces * 0.382) | 1
       while (common(faces, stride) > 1) stride += 2
     }
-    const position = new Int16Array(count * 4),
-      normal = new Int8Array(count * 4),
-      uv = new Int16Array(count * 2),
-      colour = new Uint8Array(count * 4).fill(255)
+    // Corners that agree in every packed value are stored once. A table of
+    // open slots finds them without building keys.
+    const position = new Int16Array((count + 1) * 4),
+      normal = new Int8Array((count + 1) * 4),
+      uv = new Int16Array((count + 1) * 2),
+      colour = new Uint8Array((count + 1) * 4).fill(255)
+    const place = new Int32Array(position.buffer),
+      facing = new Int32Array(normal.buffer),
+      chart = new Int32Array(uv.buffer),
+      paint = new Int32Array(colour.buffer)
+    const slots = new Int32Array(2 ** Math.ceil(Math.log2(count * 1.5 + 1))),
+      mask = slots.length - 1
+    const index = new Uint32Array(count)
+    let used = 0
     for (let face = 0; face < faces; face++) {
       const from = ((face * stride) % faces) * 3
       for (let k = 0; k < 3; k++) {
-        const a = from + k,
-          b = face * 3 + k
+        const a = from + k
         for (let m = 0; m < 3; m++) {
-          position[b * 4 + m] = Math.round((32767 * (part.p[a * 3 + m] - centre[m])) / size)
-          normal[b * 4 + m] = Math.round(127 * part.n[a * 3 + m])
-          colour[b * 4 + m] = Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, part.c[a * 3 + m]))))
+          position[used * 4 + m] = Math.round((32767 * (part.p[a * 3 + m] - centre[m])) / size)
+          normal[used * 4 + m] = Math.round(127 * part.n[a * 3 + m])
+          colour[used * 4 + m] = Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, part.c[a * 3 + m]))))
         }
-        for (let m = 0; m < 2; m++) uv[b * 2 + m] = Math.round((32767 * part.uv[a * 2 + m]) / uvSpan)
+        for (let m = 0; m < 2; m++) uv[used * 2 + m] = Math.round((32767 * part.uv[a * 2 + m]) / uvSpan)
+        const [p, q] = [place[used * 2], place[used * 2 + 1]]
+        let h = Math.imul(p, 0x9e3779b1) ^ Math.imul(q, 0x85ebca6b)
+        h = Math.imul(h ^ (h >>> 15) ^ facing[used], 0xc2b2ae35) ^ Math.imul(chart[used], 0x27d4eb2f)
+        h ^= h >>> 13
+        for (; ; h++) {
+          const seen = slots[h & mask] - 1
+          if (seen < 0) {
+            slots[h & mask] = used + 1
+            index[face * 3 + k] = used++
+            break
+          }
+          if (
+            place[seen * 2] === p &&
+            place[seen * 2 + 1] === q &&
+            facing[seen] === facing[used] &&
+            chart[seen] === chart[used] &&
+            paint[seen] === paint[used]
+          ) {
+            index[face * 3 + k] = seen
+            break
+          }
+        }
       }
     }
-    g.setAttribute('position', new T.BufferAttribute(position, 4, true))
-    g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
-    g.setAttribute('uv', new T.BufferAttribute(uv, 2, true))
-    g.setAttribute('color', new T.BufferAttribute(colour, 4, true))
+    g.setIndex(new T.BufferAttribute(used < 65536 ? new Uint16Array(index) : index, 1))
+    g.setAttribute('position', new T.BufferAttribute(position.slice(0, used * 4), 4, true))
+    g.setAttribute('normal', new T.BufferAttribute(normal.slice(0, used * 4), 4, true))
+    g.setAttribute('uv', new T.BufferAttribute(uv.slice(0, used * 2), 2, true))
+    g.setAttribute('color', new T.BufferAttribute(colour.slice(0, used * 4), 4, true))
     g.computeBoundingSphere()
     g.computeBoundingBox()
     const matrix = new T.Matrix4()

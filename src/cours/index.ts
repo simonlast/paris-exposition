@@ -50,7 +50,7 @@ export function coursFrames() {
 // over their dark cores. Raise `near` for denser planting further away.
 export const planting = { near: 45, least: 0.12 }
 function thin(mesh: T.Mesh) {
-  const total = mesh.geometry.attributes.position.count / 3
+  const total = mesh.geometry.index!.count / 3
   const centre = new T.Vector3()
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
     centre.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld)
