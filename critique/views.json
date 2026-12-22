@@ -12823,9 +12823,49 @@
  "A46200": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The Nancy pavilion at the right cuts off the sign after ROUBAIX- and half the window; the plate shows both. Its size, place and angled corner bay are wrong",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The Nancy pavilion at the right cuts off the sign after ROUBAIX- and half the window; the plate shows both. Its size, place and angled corner bay are wrong",
+     "Its window is a narrow black hole and its frieze printed double arches; the plate has wide textured glass with pale bars, a poster and large single arches under dense leaf relief",
+     "Gable steps are separate boxes over brown slots with smeared carving; in the plate they stack into one continuous white edge",
+     "The tall leafy column rising from the bed to the eaves is missing; three identical cones stand in place of one broad shrub and cover the door",
+     "Brick is too large, pale and even",
+     "About ten folding chairs, the low hoops and the deep worn granite kerb are missing; a lamp post is extra",
+     "Flowers are red dots on a flat mat; the plate has large heads over big pale leaves in a dark clipped border",
+     "Caps of the wine tower are broad sloping lids; the plate has a narrow upright block over a projecting brim"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Nancy pavilion",
+      "real": false,
+      "true": false,
+      "worst": "black slot and printed arcs"
+     },
+     {
+      "name": "Roubaix gable and door",
+      "real": false,
+      "true": false,
+      "worst": "floating boxes"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",

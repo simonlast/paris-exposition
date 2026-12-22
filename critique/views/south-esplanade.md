@@ -1161,6 +1161,35 @@ layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beau
 
 **Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
 
+## A46200
+
+**Roubaix-Tourcoing · From the avenue** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46200.webp" width="300" alt="Photograph A46200"> | <img src="../../critique/pictures/A46200/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 31 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The Nancy pavilion at the right cuts off the sign after ROUBAIX- and half the window; the plate shows both. Its size, place and angled corner bay are wrong
+2. Its window is a narrow black hole and its frieze printed double arches; the plate has wide textured glass with pale bars, a poster and large single arches under dense leaf relief
+3. Gable steps are separate boxes over brown slots with smeared carving; in the plate they stack into one continuous white edge
+4. The tall leafy column rising from the bed to the eaves is missing; three identical cones stand in place of one broad shrub and cover the door
+5. Brick is too large, pale and even
+6. About ten folding chairs, the low hoops and the deep worn granite kerb are missing; a lamp post is extra
+7. Flowers are red dots on a flat mat; the plate has large heads over big pale leaves in a dark clipped border
+8. Caps of the wine tower are broad sloping lids; the plate has a narrow upright block over a projecting brim
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Nancy pavilion | fail | fail | black slot and printed arcs |
+| Roubaix gable and door | fail | fail | floating boxes |
+
+**Next:** The Nancy pavilion at the right cuts off the sign after ROUBAIX- and half the window; the plate shows both. Its size, place and angled corner bay are wrong
+
 ## A46334S
 
 **Sèvres · Urns and court** · matters 3 of 5
@@ -2346,15 +2375,6 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 1. Foreground: the photograph has a road of clearly visible stone setts and a large dark lamp post standing in front of the left wing. The scene has a smooth, blank road and no lamp post there.
 2. Lettering: the photograph has slim, round letters, with the small lines in lower case. The scene has angular letters with cut corners and jagged edges, all in capitals.
 3. Windows and entrance: the photograph shows uneven gathered blinds, side curtains and varied objects on display, and a deep, open entrance. The scene has identical flat blinds, black panes with a few small vases, and closed doors under a blurred zigzag panel. The many light metal chairs are reduced to a few heavier wooden ones.
-
-## A46200
-
-**Roubaix-Tourcoing · From the avenue** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46200.webp" width="300" alt="Photograph A46200"> | <img src="../../critique/pictures/A46200/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 31 |
 
 ## A47125S
 
