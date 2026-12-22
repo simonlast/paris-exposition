@@ -179,6 +179,12 @@ anatomy.
    `lambert/fist.py` a child's fist. Read the places off the photograph. Keep
    fingers nearly as thick between the joints as at them, or they look bony, and
    bend every joint the same way. This took an hour and beat every shaped hand.
+   First decide which side of the hand you see. We built her left hand with its
+   back to the camera, and seven critics called it a knob. The lit strip in the
+   1937 photograph was her thumb and the dark part the hollow of her palm: turned
+   round, it fell on the photograph's outline at once (`lambert/hold.py`). Draw
+   the outline over the photograph for one hand alone, enlarged, before you
+   judge its fingers. Two hands that touch are built together, in one frame.
 9. **Close the skin.** TRELLIS skins are double and full of fine cracks, more so
    the sharper the picture. Counting crossings then fails and leaves rough
    patches. `wrap.py` swells the points, keeps what outside air can reach and
