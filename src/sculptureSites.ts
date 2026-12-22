@@ -18,6 +18,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.7,
   },
+  // Weathered cast staff of the Belgian hall, a little greyer than its walls.
+  staff: {
+    colour: 0xd3c9b8,
+    bloom: 0xbfb4a1,
+    hollow: 0x5f5548,
+    roughness: 0.93,
+    metalness: 0,
+    weather: 0.45,
+  },
 } as const
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -44,5 +53,16 @@ export const sites: Site[] = [
     z: 181.25,
     facing: -14,
     scale: 0.95,
+  },
+  {
+    // Pierre Braecke's frieze. Its origin is the front of the upper hall.
+    name: 'Belgique · frieze over the entrance',
+    cast: 'braecke-front',
+    stuff: 'staff',
+    x: 23.317,
+    y: 10.676,
+    z: -133.509,
+    facing: -84.29,
+    reach: 90,
   },
 ]

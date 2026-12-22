@@ -1,4 +1,4 @@
-import { belgianRelief } from './belgianRelief.ts'
+import { belgianCrown } from './belgianCrown.ts'
 import { both, box, backedPane, drum, group, relief } from './kit.ts'
 import { inscription } from './lettering.ts'
 import { belgianSteps } from './model.ts'
@@ -31,12 +31,32 @@ function entrance() {
   const { count, tread, rise, stepWidth, foot } = belgianSteps
   for (let i = 0; i < count; i++) {
     const length = foot - i * tread
-    box(0, i * rise, length / 2 - 0.7, stepWidth, rise, length + 1.42, bed)
+    box(0, i * rise, (length - 2.1) / 2, stepWidth, rise, length + 2.1, bed)
   }
   const top = count * rise
+  // Low walls close the ends of the steps and hold the beds along the wings.
+  const { cheek } = belgianSteps
   for (const side of both) {
-    box(side * (stepWidth / 2 + 0.195), 0, 0.39, 0.41, 1.45, 3.68, face)
-    box(side * (stepWidth / 2 + 0.195), 1.45, 0.42, 0.46, 0.088, 3.73, cap)
+    const x = side * (stepWidth / 2 + cheek.width / 2)
+    box(x, 0, foot - 0.45, cheek.width, cheek.height, 0.9, face)
+    box(
+      x,
+      0,
+      (foot - 0.9 + cheek.back) / 2,
+      cheek.width - 0.4,
+      cheek.height - 0.05,
+      foot - 0.9 - cheek.back,
+      face,
+    )
+    box(
+      x,
+      cheek.height - 0.05,
+      (foot + cheek.back) / 2,
+      cheek.width - 0.32,
+      0.07,
+      foot - cheek.back,
+      cap,
+    )
   }
   // Real reveals with paired dark doors at the back and three separate
   // transoms. The central opening rises higher and is wider.
@@ -60,73 +80,134 @@ function entrance() {
       [1.665, 0.97],
       [4.36, 0.7],
     ]) {
-      box(side * x, top, -0.644, width, 9.39 - top, 1.51, face)
-      box(side * x, top, 0.125, width - 0.18, 0.24, 0.12, bed)
-      box(side * x, 9.39, -0.59, width + 0.14, 0.12, 1.58, cap)
+      // Plate 85 shows the piers standing in front of the cornice, cut off
+      // square above it.
+      box(side * x, top, -0.48, width, 9.5 - top, 1.84, face)
+      box(side * x, top, 0.455, width - 0.18, 0.24, 0.12, bed)
     }
     for (let i = 0; i < 14; i++) box(side * 4.74, top + 0.25 + i * 0.575, -0.336, 0.18, 0.28, 0.34, cap)
   }
-  cornice(9.57, 8.82, 0.03, 17)
-  box(0, 9.17, -0.69, 9.36, 0.26, 1.38, face)
-  relief('belgique', () => inscription('BELGIQUE'), 0, 10.51, -1.345, 3.04, 0.43, 0.065, iron)
-  for (const sign of both) light(sign * 2.92, 9.82, -1.37, 1.05, 0.35)
+  cornice(9.57, 8.98, -0.09, 17)
+  box(0, 9.28, -0.69, 8.7, 0.24, 1.3, face)
 }
 
 function hall() {
-  box(0, 0, -9.2, 10.42, 12.86, 15.66, face)
-  box(0, 12.86, -9.2, 10.66, 0.33, 15.91, cap)
-  for (const a of [0, 180, 90, -90]) {
-    const side = a % 180 !== 0,
-      n = side ? 15.66 : 10.42
-    group(0, 0, -9.2, a, () =>
-      group(0, 0, side ? 5.21 : 7.83, 0, () => {
-        cornice(n + 0.68, 12.81, 0.07, side ? 25 : 17)
-        for (const k of both) {
-          box(k * (n / 2 - 0.38), 0.04, 0.08, 0.59, 13.39, 0.32, face)
-          box(k * (n / 2 - 0.38), 13.43, 0.08, 0.36, 0.22, 0.32, cap)
-        }
-        if (a === 0) {
-          box(0, 10.87, 0.006, 8.19, 1.66, 0.025, recess)
-          relief('belgian-procession', belgianRelief, 0, 11.7, 0.017, 8.16, 1.66, 1, cap)
-          box(0, 10.82, 0.064, 8.26, 0.084, 0.15, cap)
-          return
-        }
-        // The long face has a different procession, partly occluded.
-        for (const k of [-1, 0, 1]) {
-          const width = (n - 1.82) / 3
-          box(k * width, 10.94, 0.005, width - 0.13, 1.51, 0.028, joint)
-          box(k * width, 10.88, 0.064, width - 0.03, 0.084, 0.15, cap)
-        }
-      }),
-    )
+  belgianCrown()
+  for (const k of both) wing(k)
+  link()
+}
+
+const { sideWing: wingPlan } = belgianSteps
+// Low wing on each side, with deep piers between three windows. Heights come
+// from plate 85 and depths from the long side seen in A47136S. The far wing is
+// only visible from the front, so its flank repeats the near one.
+function wing(k: number) {
+  const { inner, half, front, back } = wingPlan,
+    bays = 3,
+    pier = 0.45
+  const wall = half - 0.75,
+    top = 9.55,
+    long = front - back
+  const mid = (front + back) / 2
+  // From the hall out to the window wall, along the avenue front.
+  const span = (a: number, b: number, y: number, z: number, h: number, d: number, c: number) =>
+    box((k * (a + b)) / 2, y, z, b - a, h, d, c)
+  span(inner, wall, 0, mid - 0.1, 9.4, long - 0.2, face)
+  // Corner pier with its stepped head.
+  span(8.6, 9.5, 0, front - 0.05, 9.62, 0.9, face)
+  span(8.86, 9.22, 9.4, front + 0.02, 0.62, 0.86, face)
+  span(8.92, 9.16, 9.86, front - 0.05, 0.32, 0.6, cap)
+  // Front field: sunk panel, window, dentils and slab.
+  span(6.2, 8.6, 0.6, front - 0.17, 0.12, 0.2, bed)
+  span(6.2, 6.42, 2.3, front - 0.17, 5.9, 0.13, face)
+  span(8.28, 8.6, 2.3, front - 0.17, 5.9, 0.13, face)
+  span(6.42, 8.28, 7.17, front - 0.17, 1.03, 0.13, face)
+  span(6.42, 6.72, 2.3, front - 0.2, 4.87, 0.1, cap)
+  span(7.98, 8.28, 2.3, front - 0.2, 4.87, 0.1, cap)
+  tallLight(k * 7.38, front - 0.2)
+  slab(k * 7.3, 8.35, front - 0.1, 2.9, 4)
+  span(6.35, 8.28, 8.72, front - 0.2, 0.52, 0.3, face)
+  span(6.75, 7.9, 9.24, front - 0.28, 0.2, 0.3, cap)
+  for (const x of [6.68, 8.08]) {
+    box(k * x, 1.85, front + 0.02, 0.045, 1.45, 0.05, iron)
+    drum(k * x, 3.26, front + 0.02, 0.06, 0.16, iron, 8, 0.3)
   }
-  box(0, 13.18, -8.82, 6.78, 1.79, 9.4, face)
-  box(0, 14.97, -8.82, 7.12, 0.19, 9.74, cap)
-  drum(0, 15.155, -8.82, 2.32, 0.55, joint, 24)
-  for (const k of both) {
-    box(0, 14.14, -8.82 + k * 4.7, 6.85, 0.16, 0.33, cap)
-    group(5.21 * k, 0, -8.82, -90 * k, () => {
-      for (const i of [-1, 0, 1]) backedPane(i * 1.54, 14.38, -1.81, 1.18, 0.28, 0.05, recess)
-    })
-    // Side wings project beyond the upper hall. Narrow front lights
-    // and three deeply divided window bays along the flank.
-    box(k * 6.15, 0, -9.35, 1.92, 9.27, 13.34, face)
-    light(k * 6.04, 1.68, -2.68, 0.77, 2.78)
-    group(k * 6.15, 0, -2.68, 0, () => cornice(2.22, 9.22, 0, 4))
-    group(k * 7.09, 0, -9.66, -90 * k, () => {
-      box(0, 0, 0, 10.62, 9.82, 0.62, face)
-      box(0, 0.61, 0.327, 10.7, 0.18, 0.18, bed)
-      cornice(10.98, 9.64, 0.33, 19)
-      for (const i of [-1.5, -0.5, 0.5, 1.5]) {
-        box(i * 3.29, 0.65, 0.395, 0.45, 9.55, 0.38, face)
-        box(i * 3.29, 10.2, 0.39, 0.32, 0.27, 0.32, cap)
+  group(k * wall, 0, front - 0.1, -90 * k, () => {
+    // Local x runs along the flank, z outwards.
+    const pitch = (long - 0.1 - pier) / bays
+    for (let i = 0; i <= bays; i++) {
+      const x = k * (pier / 2 + i * pitch)
+      box(x, 0, 0.375, pier, top, 0.75, face)
+      box(x, top, 0.3, pier - 0.12, 0.13, 0.62, cap)
+      if (i === bays) continue
+      const m = x + (k * pitch) / 2,
+        w = pitch - pier
+      tallLight(m, 0)
+      slab(m, 8.35, 0, w + 0.02, 3)
+      box(m, 7.16, 0.02, w - 0.5, 0.06, 0.08, bed)
+      for (const s of both) box(m + s * (w / 2 - 0.25), 4.5, 0.02, 0.05, 2.7, 0.08, bed)
+      box(m, 8.72, -0.06, w, 0.72, 0.34, face)
+      box(m - k * 0.5, 9.05, 0.18, 0.5, 0.6, 0.24, face)
+    }
+  })
+  // Two slabs step up behind the flank and carry the flag.
+  span(inner, 7.62, 9.4, -7.7, 1.2, 3, face)
+  span(inner, 8, 10.6, -7.6, 0.26, 3.1, face)
+  span(inner, 8.05, 10.84, -7.6, 0.07, 3.2, cap)
+  span(inner, 7.4, 10.86, -8.1, 0.55, 2.4, face)
+  span(inner, 8.1, 9.4, -9.95, 0.62, 1.5, face)
+  span(inner, 8.45, 10.02, -10, 0.24, 2.2, cap)
+  flag(k * 7.26, 11.41, -8.75)
+}
+function slab(x: number, y: number, z: number, length: number, n: number) {
+  box(x, y, z + 0.17, length, 0.24, 0.66, face)
+  box(x, y + 0.235, z + 0.18, length + 0.06, 0.07, 0.72, cap)
+  for (let i = 0; i < n; i++)
+    box(x + length * ((i + 0.5) / n - 0.5), y - 0.27, z + 0.1, 0.33, 0.19, 0.4, cap)
+}
+// Window with a raised surround and thin wrought bars.
+function tallLight(x: number, z: number) {
+  const w = 0.78,
+    y = 1.45,
+    h = 2.85
+  backedPane(x, y, z + 0.03, w, h, 0.03, 0x353330)
+  for (const s of both) box(x + s * (w / 2 + 0.13), 1.05, z + 0.08, 0.26, h + 0.72, 0.2, cap)
+  box(x, y + h, z + 0.08, w, 0.32, 0.2, cap)
+  box(x, 1.05, z + 0.08, w, 0.4, 0.2, cap)
+  for (const i of [-0.4, -0.24, 0, 0.24, 0.4])
+    box(x + i * w, y, z + 0.08, i ? 0.016 : 0.028, h * (i ? 0.84 : 1), 0.02, iron)
+  for (const t of [0.5, 0.62, 0.84])
+    box(x, y + h * t, z + 0.085, w * (t > 0.8 ? 0.5 : 0.82), 0.018, 0.022, iron)
+}
+// Flag furled round a tall pole, as on both dates.
+function flag(x: number, y: number, z: number) {
+  drum(x, y, z, 0.3, 0.12, cap, 12)
+  drum(x, y + 0.12, z, 0.2, 0.34, bed, 10, 0.7)
+  drum(x, y + 0.4, z, 0.055, 2.3, 0x4a4540, 8)
+  for (const [from, h, r, taper, off] of [
+    [2.5, 1.9, 0.09, 2, 0.03],
+    [4.4, 2, 0.18, 0.72, 0.05],
+    [6.4, 2.1, 0.13, 0.2, 0.02],
+  ])
+    drum(x + off, y + from, z - off, r, h, 0x37322f, 9, taper)
+}
+// Lower block between the hall and the galleries, with two rows of pierced
+// ornament on the side.
+function link() {
+  box(0, 0, -17.8, 10.3, 8.78, 4.4, face)
+  for (const k of both)
+    group(k * 5.15, 0, -17.8, -90 * k, () => {
+      slab(0, 8.75, -0.1, 4.5, 7)
+      for (const [y, lean] of [
+        [7.65, 1],
+        [6.8, 0],
+      ]) {
+        box(0, y, 0.0, 3.5, 0.52, 0.03, 0x5b5348)
+        for (let i = 0; i < 6; i++)
+          for (const s of lean ? both : [1])
+            box(-1.45 + i * 0.58, y + 0.01, 0.03, 0.11, 0.56, 0.07, cap, 0, 0, s * 0.62)
       }
-      for (const i of [-1, 0, 1]) {
-        light(i * 3.29, 1.51, 0.31, 0.87, 2.75)
-        box(i * 3.29, 7.86, 0.335, 2.42, 0.087, 0.115, bed)
-      }
     })
-  }
 }
 
 function belfry() {
@@ -164,8 +245,8 @@ export function belgium() {
   group(-belgianSteps.front, 0, 0, 90, () => {
     hall()
     entrance()
-    box(0, 0, -25.2, 10.15, 6.33, 16.6, face)
-    box(0, 6.33, -25.2, 10.51, 0.21, 16.92, cap)
+    box(0, 0, -24.6, 10.15, 6.33, 17.8, face)
+    box(0, 6.33, -24.6, 10.51, 0.21, 18.1, cap)
     for (const k of both)
       group(k * 5.075, 0, -25.2, -90 * k, () => {
         for (let i = -3; i <= 3; i++) light(i * 2.23, 1.11, 0, 0.85, 3.91)
