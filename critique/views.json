@@ -4021,6 +4021,31 @@
      "The shaded wall is almost one flat tone and a gap shows beneath it beside the urn"
     ],
     "holds": "The green cast is gone from the shaded wall. Warm streaks of sun on neutral stone. Worn earth round the trunks."
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Bronze sea figure is a faceless mannequin with sausage coils on an oversized block; the plate has a slim pedestal",
+     "Columns are grey ribbed strips with broken white slivers",
+     "Pool water is a blank white sheet",
+     "Chairs are all alike, evenly spaced and square-on",
+     "A thick bough crosses the gable; the plate has none",
+     "Leaves are large flat folded paper",
+     "Wall relief is a brown clay lump"
+    ],
+    "holds": "Without walking views. Won all seven pictures against light 50c9c7c8: chairs, clipped border, bench, and an open portico."
    }
   ],
   "pictures": [
@@ -4842,6 +4867,31 @@
       "worst": "Two paving grids laid over each other."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Gilded group is faceless, melted and the wrong composition on a drum of blank blocks",
+     "White figure has spiked pinecone hair and a jointed knee",
+     "Frieze is a pale flat cut-out in one tone; the gallery is too pale",
+     "White parasols crowd the terrace and hide the tall windows; the plate has none there",
+     "Coping boards float past the piers",
+     "Pergola lost its foliage and the main window its dark glass",
+     "Hedges are too bright a green"
+    ],
+    "holds": "Without walking views. Won against release 12."
    }
   ],
   "pictures": [
@@ -9807,6 +9857,30 @@
       "worst": "A smooth sheet with a straight seam across the road."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Urn relief is melted dimples; scrolls are many-sided with saw-toothed edges",
+     "An invented pale spire and an open street gap stand beside the tower; the plate closes the view with trees",
+     "Tower is cropped: second turret and third tall window missing, also the flagpole with its flag and the lamp standard",
+     "Bronzes on the arches are wax without faces",
+     "Arches are dark brown blotches; the plate is paler, golden and rough",
+     "Paving is smeared parallel streaks"
+    ],
+    "holds": "Without walking views. Split against signs 6f27a36d: old narrowly on accuracy because of the tree line, new on beauty and planting."
    }
   ],
   "pictures": [
@@ -11618,6 +11692,30 @@
       "worst": "Slabs bend over the step like soft cloth"
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Front statue is a faceless wax figure in the wrong pose, with no drapery or feet",
+     "The bed is a tall, solid maroon block; the plate has a low orange and yellow strip",
+     "Shafts are bleached pink; the plate has brown red, with open petals on the buds",
+     "Lean-to with its seamed roof, wall statue, porch figure, chairs and benches are missing",
+     "Urn figures are blocks and fins",
+     "Three-globe lamp, ENTREE door and EVOLUTION sign are not in the plate"
+    ],
+    "holds": "Without walking views. Won narrowly against release 12. A rebuilt version waits on 68e6dcfc."
    }
   ],
   "pictures": []

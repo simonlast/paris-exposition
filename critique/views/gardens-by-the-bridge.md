@@ -88,6 +88,17 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 1.5 · beauty
 | Statue, a few steps away | fail |  | From the side chest and arms are one swollen lump |
 | Flower tubs, a few steps away | fail |  | Slabs bend over the step like soft cloth |
 
+**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2.5 · shape 3.5 · art 4 · materials 3 · planting 2.5 · light 1.5 · beauty 2
+
+1. Front statue is a faceless wax figure in the wrong pose, with no drapery or feet
+2. The bed is a tall, solid maroon block; the plate has a low orange and yellow strip
+3. Shafts are bleached pink; the plate has brown red, with open petals on the buds
+4. Lean-to with its seamed roof, wall statue, porch figure, chairs and benches are missing
+5. Urn figures are blocks and fins
+6. Three-globe lamp, ENTREE door and EVOLUTION sign are not in the plate
+
 **Next:** The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.
 
 ## A47096S
@@ -194,50 +205,6 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 
 **Next:** The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.
 
-## A45572S
-
-**La Maîtrise · North terrace** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45572S.webp" width="300" alt="Photograph A45572S"> | <img src="../../critique/pictures/A45572S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45572S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45572S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 58 | 54 | 54 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The column's crowning figure is a tall, angular, faceted pale group on a tiered scaly base. The scene has a smooth, rounded seated doll in tan on a ring of plain blocks.
-2. The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground. *Does not count: the damp marks.*
-3. The black pavilion's frieze is a dense chain of thick overlapping rings covered in pale studs. In the scene the rings are thin, dull and widely spaced, so the band reads mostly as plain brown. The roof hedges are also shaggy and too thick instead of neatly clipped.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
-2. The white carved figure: one soft curve from breast to foot under many small rounded lumps. The scene has pointed scales like a pine cone, a cone for a breast and a step across the thigh, and scale tips poke through the back of the pillar.
-3. The gilded group on the column: a tall mass of cut drapery over tiers of scallops. The scene has a bald, faceless mannequin with a giant hand beside it, on plain blocks.
-4. The gallery front: broad, packed, overlapping coils of pale shell on near-black, over lit showcases in gold frames. The scene has thin rings with one row of beads on brown, and blank grey panes.
-5. The windows: leaded glass in dense chevrons of many blues, and soft curtains behind glass. The scene has flat navy and black panels standing proud of the wall, and stone-grey strips.
-6. The planting: tight dark clipped hedges, dense narrow conifers, a third small conifer, a round shrub by the steps and a flower bed under the left jar. The scene has tall shaggy hedges, open trees with large flat leaves and a bare green slope.
-7. The stair cheeks: one solid sloping block with a moulded top. The scene has a loose plank whose end sticks up beside each jar.
-8. The ground: small worn setts with sandy margins. The scene has large clean slabs with a second faint grid of squares inside each one.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Snail frieze of the gallery | fail | fail | Thin beaded rings on bare brown board instead of packed, overlapping shell. |
-| Great jars and steps | fail | fail | A loose plank for a stair cheek, with its end in the air. |
-| Planted window and terraces | fail | fail | Shaggy hedges several times too tall, and an opaque blue panel for a window. |
-| Gilded group and column | fail | fail | A bald mannequin with sausage fingers. |
-| Carved white figure | fail | fail | Rows of pointed scales and a broken body. |
-| Garden front and shrubs | fail | fail | A flat navy panel with one thin diamond where the leaded chevrons should be. |
-| Paving and lawn | fail | fail | A smooth green disc with a dark rim, like a mat. |
-| From 4 m: snail frieze | fail |  | Coils made of short straight pieces with open ends. |
-| From 3 m: jars and steps | fail |  | A bare green strip with a dead straight edge beside the stairs. |
-| From 2.5 m: white figure | fail |  | The scale tips poke through the back face of the pillar. |
-| From 2.5 m: paving | fail |  | Two paving grids laid over each other. |
-
-**Next:** The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
-
 ## A47206S
 
 **La Maîtrise · The west front** · matters 5 of 5
@@ -285,6 +252,62 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 3.5 · light 2 · be
 4. The sky is pale where the plate has a deep one.
 
 **Next:** The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.
+
+## A45572S
+
+**La Maîtrise · North terrace** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45572S.webp" width="300" alt="Photograph A45572S"> | <img src="../../critique/pictures/A45572S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45572S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45572S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 58 | 54 | 54 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The column's crowning figure is a tall, angular, faceted pale group on a tiered scaly base. The scene has a smooth, rounded seated doll in tan on a ring of plain blocks.
+2. The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground. *Does not count: the damp marks.*
+3. The black pavilion's frieze is a dense chain of thick overlapping rings covered in pale studs. In the scene the rings are thin, dull and widely spaced, so the band reads mostly as plain brown. The roof hedges are also shaggy and too thick instead of neatly clipped.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
+2. The white carved figure: one soft curve from breast to foot under many small rounded lumps. The scene has pointed scales like a pine cone, a cone for a breast and a step across the thigh, and scale tips poke through the back of the pillar.
+3. The gilded group on the column: a tall mass of cut drapery over tiers of scallops. The scene has a bald, faceless mannequin with a giant hand beside it, on plain blocks.
+4. The gallery front: broad, packed, overlapping coils of pale shell on near-black, over lit showcases in gold frames. The scene has thin rings with one row of beads on brown, and blank grey panes.
+5. The windows: leaded glass in dense chevrons of many blues, and soft curtains behind glass. The scene has flat navy and black panels standing proud of the wall, and stone-grey strips.
+6. The planting: tight dark clipped hedges, dense narrow conifers, a third small conifer, a round shrub by the steps and a flower bed under the left jar. The scene has tall shaggy hedges, open trees with large flat leaves and a bare green slope.
+7. The stair cheeks: one solid sloping block with a moulded top. The scene has a loose plank whose end sticks up beside each jar.
+8. The ground: small worn setts with sandy margins. The scene has large clean slabs with a second faint grid of squares inside each one.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Snail frieze of the gallery | fail | fail | Thin beaded rings on bare brown board instead of packed, overlapping shell. |
+| Great jars and steps | fail | fail | A loose plank for a stair cheek, with its end in the air. |
+| Planted window and terraces | fail | fail | Shaggy hedges several times too tall, and an opaque blue panel for a window. |
+| Gilded group and column | fail | fail | A bald mannequin with sausage fingers. |
+| Carved white figure | fail | fail | Rows of pointed scales and a broken body. |
+| Garden front and shrubs | fail | fail | A flat navy panel with one thin diamond where the leaded chevrons should be. |
+| Paving and lawn | fail | fail | A smooth green disc with a dark rim, like a mat. |
+| From 4 m: snail frieze | fail |  | Coils made of short straight pieces with open ends. |
+| From 3 m: jars and steps | fail |  | A bare green strip with a dead straight edge beside the stairs. |
+| From 2.5 m: white figure | fail |  | The scale tips poke through the back face of the pillar. |
+| From 2.5 m: paving | fail |  | Two paving grids laid over each other. |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Gilded group is faceless, melted and the wrong composition on a drum of blank blocks
+2. White figure has spiked pinecone hair and a jointed knee
+3. Frieze is a pale flat cut-out in one tone; the gallery is too pale
+4. White parasols crowd the terrace and hide the tall windows; the plate has none there
+5. Coping boards float past the piers
+6. Pergola lost its foliage and the main window its dark glass
+7. Hedges are too bright a green
+
+**Next:** The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
 
 ## A45587S
 

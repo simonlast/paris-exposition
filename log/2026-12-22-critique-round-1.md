@@ -219,3 +219,7 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45583S, Sèvres garden and fountain            | release 12         | new, narrowly | new           | kept, 3 to 2.5                                                         |
 | CNAM-II-6, Tourisme                            | release 14         | new           | new           | kept, 3.5 to 2.5                                                       |
 | 753, the bridge at the inauguration            | release 11         | old, narrowly | old, narrowly | worse than release 11: shallow carving, blank porch board, road stains |
+| A46215S, Sèvres urns                           | signs 6f27a36d     | old, narrowly | new           | split, 2.5: an invented spire and an open gap by the tower             |
+| A46147S, Sweden                                | light 50c9c7c8     | new           | new           | kept, 3 to 2.5, all seven pictures                                     |
+| A45591S, Lambert garden on the terrace         | release 12         | new, narrowly | new, narrowly | kept, 3.5 to 3 by this judge                                           |
+| A45572S, La Maîtrise and the gallery           | release 12         | new           | new           | kept, 3 to 2.5                                                         |

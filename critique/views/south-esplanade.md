@@ -1120,49 +1120,6 @@ layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beau
 
 **Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
 
-## A46215S
-
-**Sèvres · The great urns** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46215S.webp" width="300" alt="Photograph A46215S"> | <img src="../../critique/pictures/A46215S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46215S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46215S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 36 | 33 | 35 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Centre background: the photograph closes the street with large leafy trees and a low fence. The scene leaves it open to a big apartment block and a long empty street.
-2. Restaurant tower at right: in the photograph it stands further left, so its full balcony front, three tall windows, second turret and a flagpole are visible. In the scene it is shifted right and cut off by the frame, and the flag and the street lamp are missing.
-3. Urns and arch: the photograph has crisp, shallow flower carving over the urn panels and thick ribbed scrolls curling down the top. The scene has blurred, lumpy blotches on some panels and thin scrolls with flat spiral sides. The stepped arch is dark brown stone instead of pale, glittering gold mosaic.
-
-**signs 6f27a36d, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
-2. The crowns are squat brackets with many-sided spirals and brown sawtooth edges. The plate has tall slender reeded ribbons that hang and overlap, with gaps between them.
-3. The tower and the fountain arch stand too far right, so the tower is cut off after two windows. In the plate three tall windows show, a second tower, a flag and a lamp, and the arch stands in front of the restaurant doors and sign.
-4. The arch is smooth brown boxes with camouflage flecks and loose pale triangles. The plate has rough many-coloured broken stone with glassy falls over each step.
-5. Both bronzes on the arches are faceless yellow mannequins with stumps for hands; the plate has a crouching body leaning on its arms.
-6. The stone is beige and cloudy with wide smudged grooves and stains that float in mid face. The plate is paler, with hairline joints and thin drips that start at the ledges.
-7. The band at the top and the waist of each urn is a row of loose white cubes, and the bowl flutes are too coarse; in the plate both are fine.
-8. A straight seam with pale dashes crosses the road, and its surface is long blurred streaks. The plate has a flaking patchy crust.
-9. The kerb is tall, straight and evenly jointed; the plate has a low worn edge that curves away.
-10. The tall windows have a stepped zigzag like pixels; the plate has fine curling figured work.
-11. The roses are flat cards on canes; the plate has dense rounded bushes and a thick trailing plant on the arch.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| First urn and its figures | fail | fail | Blurred dents for flowers; squat scrolls with sawtooth edges. |
-| Pedestals | fail | fail | Airbrushed smears instead of drips from the ledge. |
-| Row of urns | fail | fail | Identical scrolls round a flat plank, wide brown grooves. |
-| Wine tower balconies | fail | fail | A zigzag for the figured windows; a tower, flag and lamp are missing. |
-| Shop signs at the foot | fail | fail | The arch looks like rusty sheet metal and the sign stands clear of it. |
-| Arches and bronzes | fail | fail | Faceless figures and an arch of plain boxes. |
-| Ground | fail | fail | A smooth sheet with a straight seam across the road. |
-
-**Next:** The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
-
 ## A46334S
 
 **Sèvres · Urns and court** · matters 3 of 5
@@ -1489,6 +1446,60 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 4. Marble veins are blurred
 
 **Next:** Right foreground: a four-pillar chequered pergola and a tall, dark, feathery conifer stand close and complete. The scene pushes the pergola to the edge, has no conifer and adds a bright box hedge.
+
+## A46215S
+
+**Sèvres · The great urns** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46215S.webp" width="300" alt="Photograph A46215S"> | <img src="../../critique/pictures/A46215S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46215S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46215S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 36 | 33 | 35 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Centre background: the photograph closes the street with large leafy trees and a low fence. The scene leaves it open to a big apartment block and a long empty street.
+2. Restaurant tower at right: in the photograph it stands further left, so its full balcony front, three tall windows, second turret and a flagpole are visible. In the scene it is shifted right and cut off by the frame, and the flag and the street lamp are missing.
+3. Urns and arch: the photograph has crisp, shallow flower carving over the urn panels and thick ribbed scrolls curling down the top. The scene has blurred, lumpy blotches on some panels and thin scrolls with flat spiral sides. The stepped arch is dark brown stone instead of pale, glittering gold mosaic.
+
+**signs 6f27a36d, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
+2. The crowns are squat brackets with many-sided spirals and brown sawtooth edges. The plate has tall slender reeded ribbons that hang and overlap, with gaps between them.
+3. The tower and the fountain arch stand too far right, so the tower is cut off after two windows. In the plate three tall windows show, a second tower, a flag and a lamp, and the arch stands in front of the restaurant doors and sign.
+4. The arch is smooth brown boxes with camouflage flecks and loose pale triangles. The plate has rough many-coloured broken stone with glassy falls over each step.
+5. Both bronzes on the arches are faceless yellow mannequins with stumps for hands; the plate has a crouching body leaning on its arms.
+6. The stone is beige and cloudy with wide smudged grooves and stains that float in mid face. The plate is paler, with hairline joints and thin drips that start at the ledges.
+7. The band at the top and the waist of each urn is a row of loose white cubes, and the bowl flutes are too coarse; in the plate both are fine.
+8. A straight seam with pale dashes crosses the road, and its surface is long blurred streaks. The plate has a flaking patchy crust.
+9. The kerb is tall, straight and evenly jointed; the plate has a low worn edge that curves away.
+10. The tall windows have a stepped zigzag like pixels; the plate has fine curling figured work.
+11. The roses are flat cards on canes; the plate has dense rounded bushes and a thick trailing plant on the arch.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| First urn and its figures | fail | fail | Blurred dents for flowers; squat scrolls with sawtooth edges. |
+| Pedestals | fail | fail | Airbrushed smears instead of drips from the ledge. |
+| Row of urns | fail | fail | Identical scrolls round a flat plank, wide brown grooves. |
+| Wine tower balconies | fail | fail | A zigzag for the figured windows; a tower, flag and lamp are missing. |
+| Shop signs at the foot | fail | fail | The arch looks like rusty sheet metal and the sign stands clear of it. |
+| Arches and bronzes | fail | fail | Faceless figures and an arch of plain boxes. |
+| Ground | fail | fail | A smooth sheet with a straight seam across the road. |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. Urn relief is melted dimples; scrolls are many-sided with saw-toothed edges
+2. An invented pale spire and an open street gap stand beside the tower; the plate closes the view with trees
+3. Tower is cropped: second turret and third tall window missing, also the flagpole with its flag and the lamp standard
+4. Bronzes on the arches are wax without faces
+5. Arches are dark brown blotches; the plate is paler, golden and rough
+6. Paving is smeared parallel streaks
+
+**Next:** The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
 
 ## A45583S
 
