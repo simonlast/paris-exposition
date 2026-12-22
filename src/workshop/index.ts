@@ -3,12 +3,16 @@ import type { Answer, Order } from './build.worker.ts'
 import { jobs, needsFresh, receive } from './jobs.ts'
 
 // Heavy pavilions come ready-made with the build (tools/shapes.mjs). Spare cores
-// unpack them while the pictures load, and build whatever has no file. Await the
-// result before district(), whose builders then find their shapes ready. If a
-// worker cannot start or a job fails, district() builds that part itself.
-export async function openWorkshop() {
+// unpack them while the pictures load, and build whatever has no file. Await
+// `unpacked` before promenade() and `done` before pavilions(), whose builders then
+// find their shapes ready. If a worker cannot start or a job fails, they build that
+// part themselves.
+export function openWorkshop() {
   const ready = new Set(stored.flatMap((file) => file.jobs))
   const files = stored.slice()
+  let closed = stored.length
+  let unpack = () => {}
+  const unpacked = new Promise<void>((resolve) => (unpack = resolve))
   const queue = jobs.filter((_, i) => !ready.has(i))
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
   const bench = (): Promise<void> =>
@@ -25,6 +29,7 @@ export async function openWorkshop() {
       const order = (order: Order) => worker.postMessage(order)
       // What has to be built takes longest, so it goes first.
       const next = () => {
+        if (file && !--closed) unpack()
         file = undefined
         const job = queue[0]
         if (job && (fresh || !needsFresh(job))) {
@@ -54,5 +59,9 @@ export async function openWorkshop() {
       worker.onmessageerror = stop
       next()
     })
-  await Promise.all(Array.from({ length: Math.min(spare, queue.length + files.length) }, bench))
+  const all = Promise.all(Array.from({ length: Math.min(spare, queue.length + files.length) }, bench))
+  const done = all.then(() => {})
+  // Files hold shapes for the bridge too, which is built first. There is nothing to
+  // wait for without files, or once no worker is left to open them.
+  return { unpacked: stored.length ? Promise.race([unpacked, done]) : Promise.resolve(), done }
 }

@@ -77,14 +77,40 @@ export async function pack(result) {
 }
 
 // A bench of its own, as a worker is in the browser.
-if (process.send && process.argv[1] === here) {
+const inUse = (server) =>
+  [...server.moduleGraph.idToModuleMap.values()]
+    .map((m) => m.file)
+    .filter((f) => f && existsSync(f) && !f.includes('node_modules'))
+// The jobs done, put the whole fair together and keep what was still made on the way.
+export async function theRest(server, done) {
+  const { assemble } = await import('./assemble.mjs')
+  const { recordShapes } = await server.ssrLoadModule('/src/workshop/made.ts')
+  const { collect, receive } = await server.ssrLoadModule('/src/workshop/jobs.ts')
+  done.forEach(receive)
+  const record = recordShapes()
+  await assemble((file) => server.ssrLoadModule('/src/' + file + '.ts'))
+  return collect(record)
+}
+if (process.send && process.argv[1] === here && process.argv[4]) {
+  const [root, folder, count] = process.argv.slice(2)
+  const { open } = await import('../src/workshop/stored.ts')
+  const { reads } = await import('./assemble.mjs')
+  const server = await source(root)()
+  const done = []
+  for (let i = 0; i < count; i++) {
+    const file = join(folder, i + '.job')
+    if (existsSync(file)) done.push(...(await open(readFileSync(file))))
+  }
+  writeFileSync(join(folder, 'rest.job'), await pack(await theRest(server, done)))
+  const files = [...inUse(server), ...reads.map((file) => join(root, file))]
+  process.send({ files }, () => process.exit())
+} else if (process.send && process.argv[1] === here) {
   const [root, folder] = process.argv.slice(2)
   const server = await source(root)()
   const { jobs, run } = await server.ssrLoadModule('/src/workshop/jobs.ts')
   process.on('message', async (i) => {
     if (i === null) {
-      const files = [...server.moduleGraph.idToModuleMap.values()].map((m) => m.file)
-      process.send({ files: files.filter((f) => f && existsSync(f) && !f.includes('node_modules')) })
+      process.send({ files: inUse(server) })
       await server.close()
       return process.disconnect()
     }
@@ -127,12 +153,20 @@ async function make(root, store) {
       )
     })
   await Promise.all(Array.from({ length: Math.max(1, Math.min(4, availableParallelism() - 1)) }, bench))
+  await new Promise((resolve, reject) => {
+    const child = fork(here, [root, folder, jobs.length])
+    child.on('message', (m) => m.files.forEach((f) => files.add(f)))
+    child.on('exit', (code) =>
+      code ? reject(Error('Could not put the fair together for its ready-made shapes')) : resolve(),
+    )
+  })
   const bundles = []
-  for (const i of wanted) {
+  for (const i of [...wanted, 'rest']) {
     const data = readFileSync(join(folder, i + '.job'))
     let last = bundles.at(-1)
     if (!last || last.size >= least) bundles.push((last = { jobs: [], parts: [], size: 0 }))
-    last.jobs.push(i)
+    // A visitor can do a job again, but not the rest: its builders run in place.
+    if (i !== 'rest') last.jobs.push(i)
     last.parts.push(data)
     last.size += data.length
   }

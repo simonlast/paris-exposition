@@ -132,6 +132,9 @@ export async function world(
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
+  probe?.begin('unpacking')
+  await workshop.unpacked
+  probe?.end()
   const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
   const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
@@ -139,7 +142,7 @@ export async function world(
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
-  await workshop
+  await workshop.done
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   sculpture(scene, casts)

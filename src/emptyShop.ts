@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
+import { made } from './workshop/made.ts'
 
 // A shop whose look no photograph records: bare plaster, a plank floor, the
 // daylight that comes in, and one large pane. Nothing in it claims to be 1925.
@@ -108,9 +109,15 @@ function daylight(room: Room) {
   }
 }
 
+// Only worked out if something asks.
+function lightOf(room: Room) {
+  let found: ReturnType<typeof daylight> | undefined
+  return (p: Vec, n: Vec) => (found ??= daylight(room))(p, n)
+}
+
 function build(room: Room) {
   const { left, right, floor, ceiling, opening, far, pier = 0, pane = 0 } = room
-  const light = daylight(room)
+  const light = lightOf(room)
   const back = -room.depth
   const front = -pier
   function sheet() {
@@ -210,14 +217,18 @@ function build(room: Room) {
     walls.panel([opening.left, floor, start], [0, 0, reach], [0, head - floor, 0], [1, 0, 0])
     walls.panel([opening.right, floor, start], [0, 0, reach], [0, head - floor, 0], [-1, 0, 0])
   }
-  return { walls: walls.geometry('plaster'), boards: boards.geometry('floor'), light }
+  return { shapes: [walls.geometry('plaster'), boards.geometry('floor')] }
 }
 
-const built = new Map<string, ReturnType<typeof build>>()
+const built = new Map<string, { shapes: T.BufferGeometry[]; light: ReturnType<typeof lightOf> }>()
 export function emptyRoom(put: Put, m: Finishes, room: Room, paint = 0xfffbf2) {
   const key = JSON.stringify(room)
-  if (!built.has(key)) built.set(key, build(room))
-  const { walls, boards, light } = built.get(key)!
+  if (!built.has(key))
+    built.set(key, { ...made('empty shop ' + key, () => build(room)), light: lightOf(room) })
+  const {
+    shapes: [walls, boards],
+    light,
+  } = built.get(key)!
   put(walls, m.bareRoom.plaster, paint, 0, 0, 0, 1, 1, 1)
   put(boards, m.bareRoom.floor, 0xffffff, 0, 0, 0, 1, 1, 1)
   // The light at any point of the room, for what stands in it.

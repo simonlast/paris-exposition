@@ -9,6 +9,7 @@ import { lambert } from '../lambert.ts'
 import { keepTiers, tierShapes } from '../renderer/tiers.ts'
 import { pomoneInside } from '../pomoneHall.ts'
 import { onEsplanade } from '../south/index.ts'
+import { keepMade, type Made, type Recorded } from './made.ts'
 import { Packer, portable, unpack, type Pack } from './pack.ts'
 
 // Work that needs no renderer. Each job runs the ordinary builder and sends
@@ -44,6 +45,13 @@ type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
 export type Result =
   | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
   | { kind: 'lambert'; pack: Pack; reliefs: Relief[] }
+  // What only a build makes: see made.ts.
+  | {
+      kind: 'made'
+      pack: Pack
+      reliefs: Relief[]
+      made: { key: string; shapes: number[]; rest?: Made['rest'] }[]
+    }
   | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'monuments'; pack: Pack }
   | { kind: 'plants'; pack: Pack }
@@ -112,6 +120,27 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   return { result: { kind: job.kind, pack: packer.pack, reliefs }, transfer: [] }
 }
 
+// Everything else that a build made while it put the whole fair together.
+export function collect({ made, reliefs, tiers }: Recorded) {
+  const packer = new Packer()
+  const list: Relief[] = []
+  for (const [key, { shape, copy }] of reliefs) {
+    if (!portable(copy)) continue
+    const found = tiers.find((t) => t.shape === shape)
+    list.push({
+      key,
+      shape: packer.add(copy),
+      size: found?.size.toArray(),
+      tiers: (found?.shapes ?? []).map((g) => packer.add(g === shape ? copy : g)),
+    })
+  }
+  const own = [...made].map(([key, { shapes, rest }]) => {
+    if (!shapes.every(portable)) throw Error('Only plain shapes can be made in advance: ' + key)
+    return { key, shapes: shapes.map((g) => packer.add(g)), rest }
+  })
+  return { kind: 'made', pack: packer.pack, reliefs: list, made: own } satisfies Result
+}
+
 export function receive(result: Result) {
   const shapes = unpack(result.pack)
   if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
@@ -134,6 +163,9 @@ export function receive(result: Result) {
         matrix: new T.Matrix4().fromArray(matrix),
       })),
     )
+  if (result.kind === 'made')
+    for (const { key, shapes: own, rest } of result.made)
+      keepMade(key, { shapes: own.map((i) => shapes[i]), rest })
   for (const { key, shape, size, tiers } of result.reliefs) {
     reliefTemplate(key, shapes[shape])
     if (size)

@@ -3,10 +3,12 @@ import { treeSpan, uvSpan, type Finish } from './form.ts'
 import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
 import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
+import { made } from '../workshop/made.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
 // height used for shading, blue a slow mark of its own where one is given. Nothing here is traced from a photograph.
-function field(size: number, at: (u: number, v: number) => [number, number, number?]) {
+type Paint = (u: number, v: number) => [number, number, number?]
+function paint(size: number, at: Paint) {
   const data = new Uint8Array(size * size * 4)
   for (let j = 0; j < size; j++)
     for (let i = 0; i < size; i++) {
@@ -17,7 +19,15 @@ function field(size: number, at: (u: number, v: number) => [number, number, numb
       data[k + 2] = 255 * Math.min(1, Math.max(0, mark))
       data[k + 3] = 255
     }
-  return texture(data, size)
+  return data
+}
+const field = (size: number, at: Paint) => texture(paint(size, at), size)
+// The same for a field that takes long to draw, made by the build.
+function slowField(name: string, size: number, at: Paint) {
+  const { shapes } = made('field ' + name, () => ({
+    shapes: [new T.BufferGeometry().setAttribute('texel', new T.BufferAttribute(paint(size, at), 4))],
+  }))
+  return texture(shapes[0].attributes.texel.array as Uint8Array<ArrayBuffer>, size)
 }
 function texture(data: Uint8Array<ArrayBuffer>, size: number) {
   const map = new T.DataTexture(data, size, size)
@@ -93,7 +103,7 @@ const druggetField = () =>
 // of three sizes lie over one another, thick in some places and thin in others, and
 // their edges are torn. Between them shows the sandy coat below.
 const pebbles = () =>
-  field(512, (u, v) => {
+  slowField('pebbles', 512, (u, v) => {
     const tear = 0.016 * (noise(u, v, 61, 61, 6) - 0.5) + 0.007 * (noise(u, v, 149, 149, 5) - 0.5)
     const rip = 0.016 * (noise(u, v, 61, 61, 7) - 0.5) + 0.007 * (noise(u, v, 149, 149, 4) - 0.5)
     const cover = noise(u, v, 7, 7, 11)
@@ -115,14 +125,18 @@ const pebbles = () =>
             dy = y - j - b - hash(p, q + 600)
           const d = Math.hypot(dx * c + dy * s, (dy * c - dx * s) * 1.5) / r
           if (d > 1) continue
-          const h = tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
+          const h =
+            tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
           if (h > height) [height, tint] = [h, hash(p, q + 900)]
         }
     }
     const sand = noise(u, v, 210, 210, 8),
       crust = noise(u, v, 88, 88, 3)
     const relief = 0.14 + 0.6 * height + 0.13 * sand + 0.17 * crust
-    return [0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5), relief]
+    return [
+      0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5),
+      relief,
+    ]
   })
 // Cells in one repeat, share of them that are filled, height, and the start of the dice.
 const clots = [
@@ -304,7 +318,17 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget', 'thrown']
+  const kinds: Look['kind'][] = [
+    'plain',
+    'lime',
+    'toned',
+    'tile',
+    'zinc',
+    'print',
+    'timber',
+    'drugget',
+    'thrown',
+  ]
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,

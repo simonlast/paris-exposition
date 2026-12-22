@@ -3,6 +3,7 @@ import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
 import { pondWater } from './south/pondWater.ts'
 import { rad } from './model.ts'
+import { recordRelief } from './workshop/made.ts'
 import { quayStone } from './backdrop/quayStone.ts'
 import { flagstones, slabForm } from './ground/masonry.ts'
 import { classify, tag, type Finish } from './finishes.ts'
@@ -140,6 +141,7 @@ function place(
       const before = seed
       paints.set(key, share && !share(key) ? blank : make())
       if (seed !== before) seeded.add(key)
+      else if (key.startsWith('relief:')) recordRelief(key.slice(7), paints.get(key)!)
     }
     bins.set(id, {
       shape: paints.get(key)!,
