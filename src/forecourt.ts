@@ -119,15 +119,16 @@ function pennants(h: number, side: number) {
 }
 
 // The two lawns before the gate. The point beside the pavement and the edge
-// along it are measured in 696 and A46137S, which agree to half a metre.
+// along it are measured in 696 and A46137S, which agree to half a metre. A path
+// parts them from the ribbon lawns of plaza.ts (A-144_0025).
 // The western lamp stands on the paving before the grass (A46137S). The
 // round end by the cedar is read from 696 alone, the far ends from the plan.
 const gateLawns: Record<string, [x: number, z: number][]> = {
   west: [
     [-13.6, -193.6],
-    [-10.9, -237],
-    [-28, -237],
-    [-30.7, -209.5],
+    [-11.4, -205.2],
+    [-13.4, -207.6],
+    [-28.9, -207.6],
     [-19.7, -197.3],
     [-18.1, -194.1],
     [-15.7, -192.4],
@@ -141,8 +142,9 @@ const gateLawns: Record<string, [x: number, z: number][]> = {
     [22.3, -193.7],
     [25.3, -198.8],
     [27.3, -201.1],
-    [30, -237],
-    [14.3, -237],
+    [27.8, -207.6],
+    [14.2, -207.6],
+    [12.1, -205.2],
   ],
 }
 export function forecourtGarden() {

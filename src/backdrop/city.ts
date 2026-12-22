@@ -1,3 +1,4 @@
+import { courtGround } from './invalidesCourt.ts'
 import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
 import { cityShade, closeCity } from '../kit.ts'
@@ -23,6 +24,8 @@ const streets = `
   // Round the toy village the ground of the fair is drawn instead.
   // West of it the ground runs on past the pylons as far as the quai d'Orsay.
   if(vGround.x>-272.&&vGround.x<-126.7&&vGround.y<(vGround.x>-233.?158.5:138.)&&vGround.y+.1*vGround.x>81.8) discard;
+  // So it is between the two palaces, up to the street north of the Petit Palais.
+  if(abs(vGround.x-1.5)<45.5&&vGround.y>-343.&&vGround.y<-190.) discard;
   vec2 spot=(vGround+vec2(1950.,1650.))/vec2(3900.,3000.);
   vec2 plate=texture2D(plan,spot).rg;
   float road=texture2D(kerbs,spot).r*12.-6.;
@@ -122,6 +125,10 @@ const streets = `
     pale*=(1.-.62*joint*step(road,-.3))*mix(1.,.86+.26*own,1.-smoothstep(.12,.5,px));
   }
   setts=mix(setts,tar,place);
+  // The avenue between the palaces was tarred and dusty (A-144_0025). Its
+  // surface runs on from the fair's own ground and fades towards the setts.
+  float avenue=(1.-smoothstep(17.,24.,abs(vGround.x)))*smoothstep(-470.,-350.,vGround.y)*step(vGround.y,-300.);
+  setts=mix(setts,tar*vec3(1.38,1.3,1.22),avenue);
   setts*=1.-.3*gutter;
   // Wheels keep to lines beside the kerb.
   float line=road+.9*noise2(other*.07)+.25*grain;
@@ -326,6 +333,7 @@ export function city(scene: T.Scene) {
     return paving
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
+  add(courtGround(), streetFinish(), 'Court of the Invalides')
   // The survey stops at the edge of the site, which cuts through the palace
   // gardens. Lay their turf and shaded earth over the gravel on this side.
   const strip = (corners: readonly (readonly [number, number])[]) => {

@@ -1,3 +1,5 @@
+import { petitHeight, petitHit } from './petit/plan.ts'
+import { plazaHit } from './plazaPlan.ts'
 import { boutiqueHeight } from './south/brickSites.ts'
 import { copenhagenHeight } from './south/copenhagenSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
@@ -449,6 +451,7 @@ export const endFixtures = {
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
+  if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
     const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
     if (platform > 0) return platform
@@ -823,6 +826,7 @@ export function clearGround(x: number, z: number) {
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
+  if (z < -200 && x > -16 && x < 56 && (petitHit(x, z, 0.35) || plazaHit(x, z, 0.35))) return false
   if (
     inMaitriseGarden(x, z) ||
     inClichy(x, z) ||

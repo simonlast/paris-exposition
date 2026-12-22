@@ -486,7 +486,10 @@ ${slabs}
             float rut=wheels+.8*tracks, det=dx.x*dy.y-dx.y*dy.x;
             vec2 across=vec2(dFdx(rut),dFdy(rut));
             vec2 slope=vec2(across.x*dy.y-across.y*dx.y,across.y*dx.x-across.x*dy.x)/(abs(det)<1e-9?1e-9:det);
-            g.tilt+=clamp(.007*slope,-.35,.35)*(1.-smoothstep(.012,.05,length(dx)+length(dy)));`
+            g.tilt+=clamp(.007*slope,-.35,.35)*(1.-smoothstep(.012,.05,length(dx)+length(dy)));
+            // Behind the main gate the road was tarred, half as pale as the
+            // pavements (A46137S, A-144_0025).
+            g.colour*=mix(vec3(1.),vec3(.56,.56,.57),smoothstep(-162.,-170.,surfacePoint.z)*step(-60.,surfacePoint.x)*step(surfacePoint.x,60.));`
                 : ''
             }
             groundRough=.94;

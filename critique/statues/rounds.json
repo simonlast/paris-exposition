@@ -389,6 +389,20 @@
     "date": "2026-12-22",
     "before": "f1d5e32c2a0a1358"
   },
+  "petit-lance": {
+    "shape": "dba23d853034a77d",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "16: face smears, staff thins to a wire; ranked above the mother and child",
+    "date": "2026-12-22"
+  },
+  "petit-venus": {
+    "shape": "3e1370a30008a11c",
+    "verdict": "fail",
+    "bad": 3.5,
+    "worst": "6: belly, hips and near thigh melt into the wall, the hand at left is a loose lump",
+    "date": "2026-12-22"
+  },
   "tous-frieze": {
     "shape": "d79de08c9c2bbef6",
     "verdict": "pass",
