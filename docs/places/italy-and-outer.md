@@ -31,9 +31,9 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 - Each capital has a lettered drum. ITA and SAC can be read in A47919S; the rest of the words, ITALIA and SACRA, is a guess.
 - The best scans of the front are A47919S and A45523S, in `public/photos/full`. Brasini's drawings and the photographs of Lombardy may only be linked.
 - The entrance hall is in `src/italy/hall.ts`, its light in `src/italy/hallLight.ts`. Sizes were solved from A47910 and the front's plan together. The doors swing open as you come up the steps, and the hall is drawn only then. Walking limits are `hallOpen` in `plan.ts`.
-- The silver frieze is copied from A47910 by `tools/italyFrieze.py`. Raise the number in its address in `src/italy/index.ts` whenever it changes.
+- The silver frieze is copied from A47910 by `tools/italyFrieze.py`. Raise the number in its address in `src/italy/index.ts` whenever it changes. The upper square holds the walls that the plate shows, the lower part an endless sheet of loose foliage for all the others.
 - The hall has its own light, traced from its windows. The sun map does not reach in. A tree crown or a piece of the front that enters the room shows up black.
-- Inferred in the hall: the side with the door, the vases by Chini, the copy of the frieze over the vaults and the colours of the leaded glass.
+- Inferred in the hall: the side with the door, the vases by Chini, the loose foliage over the vaults, the width of the arched windows and the colours of the leaded glass.
 - Missing: the figures and garlands on the side panels, the four bronzes by Cataldi on the hall's columns, the commissioner's office (A47911), the octagonal hall and the rear porch.
 
 ## Porte d'Honneur from inside

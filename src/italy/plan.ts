@@ -74,7 +74,9 @@ export const vestibule = {
   vault: { r: 7.69, y: 3.74 },
   side: { half: 3.36, spring: 6.3, rise: 3.3, deep: 0.75 },
   light: { r: 1.8, spring: 4.85, sill: 0.34 },
-  glass: { half: 0.8, sill: 2.37, spring: 4.97 },
+  // The pool of sun on the steps in A47910 asks for a wide light, but the glass
+  // stays hidden behind the brick there.
+  glass: { half: 0.92, sill: 1.55, spring: 4.95 },
   clere: { half: 0.7, sill: 7.69, head: 9.6, pitch: 2.46 },
   dado: { out: 0.4 },
   dais: [

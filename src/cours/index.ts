@@ -14,7 +14,7 @@ import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { espritGrounds } from '../outer/espritGarden.ts'
-import { espritNouveau } from '../outer/espritNouveau.ts'
+import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { tourism } from '../outer/tourism.ts'
@@ -101,6 +101,7 @@ export const coursForms = {
   Monaco: () => monacoPavilion(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
+  "L'Esprit Nouveau curtains": () => espritCurtains(),
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
   // The street gates of the esplanade, see src/gates.
@@ -144,8 +145,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       // The lantern's own bars and roofs would blot the glass with shadow. In
       // the photographs a facet turned to the sun is evenly bright.
       mesh.receiveShadow = finish !== 'lattice'
-      // Thin cotton under the roof lights. The day shines through it.
-      if (name === 'Britain tent') {
+      // Thin cotton under the roof lights and in the great window. The day
+      // shines through it.
+      if (name === 'Britain tent' || name === "L'Esprit Nouveau curtains") {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
@@ -181,6 +183,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  add("L'Esprit Nouveau curtains", outerFrames["L'Esprit Nouveau"]())
   for (const name of ['Britain', 'Britain inside', 'Britain tent'] as const) add(name, britishFrame())
   within(outerFrames['Halte-relais'](), halteLawn)
   within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)

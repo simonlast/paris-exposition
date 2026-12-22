@@ -30,6 +30,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.55,
   },
+  // The panels over the gateways are much darker than the plaster round them, with
+  // the figures in mid grey on a nearly black ground (A46137S, A46338S).
+  gatePanel: {
+    colour: 0xb3b0a5,
+    bloom: 0xbdbab0,
+    hollow: 0x25241f,
+    roughness: 0.62,
+    metalness: 0.15,
+    weather: 0.4,
+  },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
   hallStaff: {
     colour: 0xd3c9b8,
@@ -93,13 +103,14 @@ function gatePanels(): Site[] {
       [1, -1].map((face): Site => ({
         name: 'Main gate · ' + name,
         cast: 'honour-' + name,
-        stuff: 'staff',
+        stuff: 'gatePanel',
         x: honourPlace.x + s * (inner + k * pitch + honourWidth(k) / 2),
         wide: k === 3 ? lastDoor.relief / door.relief : 1,
         y: door.sill,
         z: honourPlace.z + (1.5 - k) * run + door.middle + face * 0.1,
         facing: face > 0 ? 0 : 180,
-        reach: 40,
+        // The view along the avenue sees them from 45 m.
+        reach: 110,
       })),
     ),
   )

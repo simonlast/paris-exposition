@@ -55,7 +55,12 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
     ],
     0.08,
   )
-  const trunk = new T.InstancedMesh(finish(), bark, 1)
+  // Old wood in the shade of its own crown is nearly black in both views.
+  const shape = finish()
+  const old = new Uint8Array(shape.attributes.position.count * 4)
+  for (let i = 0; i < old.length; i += 4) old.set([90, 0, 0, 150], i)
+  shape.setAttribute('leaf', new T.BufferAttribute(old, 4, true))
+  const trunk = new T.InstancedMesh(shape, bark, 1)
   trunk.name = 'Old tree in the hanging garden'
   trunk.setMatrixAt(0, new T.Matrix4().setPosition(X, 0, Z))
   trunk.castShadow = trunk.receiveShadow = true

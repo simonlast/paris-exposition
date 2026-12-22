@@ -62,9 +62,9 @@ const street: Record<StreetFinish, Patch> = {
     c*=1.-.2*joint;
     diffuseColor.rgb=aged(c,.55);`,
   },
-  // Long Roman bricks, 4.45 cm to a course and about 36 cm to a stretcher by
-  // the spectrum of both plates. Cream, straw and rose, they stand proud of raked
-  // joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
+  // Flemish bond, 4.45 cm to a course. The spectrum of A47919S repeats every
+  // 36 cm, one stretcher and one header, and a single tone runs 22 cm. Cream,
+  // straw and rose, they stand proud of raked joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
   // The sun's angle to the wall decides where the joints and set-back bricks
   // lie in the shadow of their neighbours.
   brick: {
@@ -72,14 +72,20 @@ const street: Record<StreetFinish, Patch> = {
 const vec2 brickSize=vec2(.36,.0445);
 vec3 laid(vec2 p,out vec2 part){
   vec2 bed=p/brickSize;float row=floor(bed.y);
-  bed.x+=.5*mod(row,2.)+.2*(hash21(vec2(row,3.))-.5);
-  part=fract(bed);
-  return vec3(floor(bed.x),row,step(hash21(vec2(floor(bed.x),row)+41.),.2));
+  bed.x+=.5*mod(row,2.)+.06*(hash21(vec2(row,3.))-.5);
+  // The header fills the last third of each repeat.
+  float u=fract(bed.x),head=step(.66,u);
+  part=vec2(head>.5?(u-.66)/.34:u/.66,fract(bed.y));
+  float id=2.*floor(bed.x)+head;
+  return vec3(id,row,step(hash21(vec2(id,row)+41.),.24));
+}
+vec2 brickEdge(vec2 part,float id){
+  return min(part,1.-part)*vec2(brickSize.x*(mod(id,2.)>.5?.34:.66),brickSize.y);
 }
 // One where a brick stands at the face, nought in a joint or a set-back brick.
 float proud(vec2 p,vec2 soft){
   vec2 part;vec3 cell=laid(p,part);
-  vec2 near=min(part,1.-part)*brickSize;
+  vec2 near=brickEdge(part,cell.x);
   vec2 cut=smoothstep(vec2(.003,.0045)-soft*.5,vec2(.003,.0045)+soft*.5,near);
   return cut.x*cut.y*(1.-cell.z);
 }`,
@@ -87,17 +93,17 @@ float proud(vec2 p,vec2 soft){
     vec2 part,fw=max(fwidth(vPlan),vec2(1e-5));
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
-    float far=smoothstep(.3,1.1,max(fw.x/brickSize.x,fw.y/brickSize.y));
-    vec3 straw=vec3(.6,.505,.36),cream=vec3(.71,.625,.47),rose=vec3(.53,.41,.31),umber=vec3(.38,.31,.24);
-    vec3 fired=(pick<.42?cream:pick<.72?straw:pick<.92?rose:umber)*(.86+.28*tone);
-    fired=mix(fired,vec3(.6,.51,.375),far);
-    vec2 edge=min(part,1.-part)*brickSize;
+    float far=smoothstep(.3,1.1,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
+    vec3 straw=vec3(.6,.505,.375),cream=vec3(.73,.645,.51),rose=vec3(.54,.415,.325),umber=vec3(.345,.275,.225);
+    vec3 fired=(pick<.46?cream:pick<.72?straw:pick<.9?rose:umber)*(.86+.28*tone);
+    fired=mix(fired,vec3(.61,.515,.4),far);
+    vec2 edge=brickEdge(part,cell.x);
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.45,.395,.31)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.38,.33,.26)*(1.+.8*fine),fired*(1.+.9*fine),body);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);

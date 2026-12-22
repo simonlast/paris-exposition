@@ -12,7 +12,7 @@ import { keptReliefs } from './reliefs.ts'
 import { panel } from './front.ts'
 
 // The painted frieze and the bowl, fetched when somebody comes near.
-const friezeURL = './italy/frieze.webp?v=2'
+const friezeURL = './italy/frieze.webp?v=5'
 // The street front, the hall behind it, and the two leaves of its door.
 export type ItalianPart = 'street' | 'core' | 'hall' | 'left' | 'right'
 export type ItalianCasting = {
