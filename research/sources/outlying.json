@@ -19,6 +19,39 @@
   ],
   "shows": "The bourgeois house: timbered gable with an oval window, bay with leaded lights, blue tile dado, cement bench with daisies. The weaver's house stands at the left."
  },
+ "A45553": {
+  "supports": [
+   "80"
+  ],
+  "shows": "The Greek house from the north-east: loggia, outer stair, porch, shutters and creepers."
+ },
+ "A45586": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The left porch: mosaic fountain and niches by Gentil & Bourdet, the palms pressed in the plaster, and the way through to the court.",
+  "files": [
+   "paintings/club-palms.webp",
+   "paintings/club-niche.webp",
+   "paintings/club-fountain.webp"
+  ]
+ },
+ "A45607S": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The terrace and the whole front, with the forked tree and the tiled tubs."
+ },
+ "A45609": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The same porch from a little further right.",
+  "files": [
+   "paintings/club-palms.webp",
+   "paintings/club-niche.webp"
+  ]
+ },
  "A45611S": {
   "supports": [
    "128"
@@ -176,6 +209,39 @@
   ],
   "shows": "The river front: tall leaded lights, cast grilles and railings, embossed downpipe, and the open door marked MAIRIE."
  },
+ "A47119S": {
+  "supports": [
+   "80",
+   "79"
+  ],
+  "shows": "The Greek gallery and fountain, with the brick courses of the Danish pavilion behind."
+ },
+ "A47120S": {
+  "supports": [
+   "80"
+  ],
+  "shows": "The fountain of the Greek house again."
+ },
+ "A47655S": {
+  "supports": [
+   "97",
+   "glass-gruber-club"
+  ],
+  "shows": "Gruber's window in the round salon.",
+  "files": [
+   "paintings/club-gruber.webp"
+  ]
+ },
+ "A47656S": {
+  "supports": [
+   "97",
+   "glass-gruber-club"
+  ],
+  "shows": "Gruber's window in the round salon.",
+  "files": [
+   "paintings/club-gruber.webp"
+  ]
+ },
  "A47901SX": {
   "supports": [
    "120a"
@@ -223,6 +289,24 @@
    "sculpture/eglise-west-normal.webp",
    "sculpture/eglise-west-shade.webp",
    "sculpture/eglise-west.bin"
+  ]
+ },
+ "A47915S": {
+  "supports": [
+   "86"
+  ],
+  "shows": "The same view a moment apart. It cleans the grain and twigs from the copy of the painting.",
+  "files": [
+   "paintings/yugoslavia.webp"
+  ]
+ },
+ "A47916S": {
+  "supports": [
+   "86"
+  ],
+  "shows": "The carved door, the painted group over it, the lettering and the lamps, square enough to copy.",
+  "files": [
+   "paintings/yugoslavia.webp"
   ]
  },
  "A47985": {
@@ -321,6 +405,58 @@
    "sculpture/honour-seven-shade.webp"
   ]
  },
+ "lobmeyr-austria": {
+  "type": "photograph",
+  "title": "The door AUSTRIA",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "J. & L. Lobmeyr, Vienna",
+  "link": "https://www.lobmeyr.at/stories/paris-1925",
+  "shows": "The portico on the avenue with its fluted posts and steps.",
+  "supports": [
+   "63"
+  ],
+  "licence": "Link only"
+ },
+ "mak-behrens": {
+  "type": "photograph",
+  "title": "The glass house and the covered way of the Austrian pavilion",
+  "maker": "Unknown photographers",
+  "date": "1925",
+  "archive": "Museum of Applied Arts, Vienna, in an essay of IBA27",
+  "link": "https://iba27.de/paris-1925-oder-die-bankrotterklaerung-der-moderne/",
+  "shows": "The terrace wall on its piles from the west, and the posts of the covered way.",
+  "supports": [
+   "63"
+  ],
+  "licence": "Link only"
+ },
+ "mak-blog-hoffmann": {
+  "type": "plan",
+  "title": "Elevations of the Austrian pavilion",
+  "maker": "Museum of Applied Arts, Vienna",
+  "date": "",
+  "archive": "Museum of Applied Arts, Vienna, blog",
+  "link": "https://blog.mak.at/pavillon-josef-hoffmanns/",
+  "shows": "Three sides with heights. The text says the plaster was pink.",
+  "supports": [
+   "63"
+  ],
+  "licence": "Link only"
+ },
+ "mak-hoffmann": {
+  "type": "photograph",
+  "title": "Austrian pavilion: plan, sketch and rooms",
+  "maker": "Josef Hoffmann and others",
+  "date": "1925",
+  "archive": "Museum of Applied Arts, Vienna",
+  "link": "https://sammlung.mak.at/en/collect/x_178852",
+  "shows": "A numbered plan, the café terrace, the sketch of the front and about twenty rooms.",
+  "supports": [
+   "63"
+  ],
+  "licence": "Link only"
+ },
  "moma-leger-baluster": {
   "type": "scan",
   "title": "Le Balustre",
@@ -337,6 +473,58 @@
   "files": [
    "paintings/leger-balustre.webp"
   ]
+ },
+ "muo-hribar": {
+  "type": "plan",
+  "title": "Working drawings of the pavilion, MUO-044402/01 to /24",
+  "maker": "Stjepan Hribar",
+  "date": "1925",
+  "archive": "Museum of Arts and Crafts, Zagreb",
+  "link": "https://repozitorij.muo.hr/?pr=i&id=80842",
+  "shows": "Front, sides, sections and the 1:10 drawing of the door, with written sizes.",
+  "supports": [
+   "86"
+  ],
+  "licence": "Link only"
+ },
+ "noyer-turquie": {
+  "type": "photograph",
+  "title": "Pavillon de Turquie, M. Fildier Arch.",
+  "maker": "A. Noyer",
+  "date": "1925",
+  "archive": "lemog3d.blogspot.com",
+  "link": "https://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html",
+  "shows": "The front to the garden with its tiled arches, the drum and dome, and the striped mast.",
+  "supports": [
+   "78b"
+  ],
+  "licence": "Link only"
+ },
+ "pop-00159080": {
+  "type": "photograph",
+  "title": "Pavillon de l'Autriche",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Ministère de la Culture, Mémoire",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159080",
+  "shows": "The door AUSTRIA from the avenue, with a street lamp and folding chairs.",
+  "supports": [
+   "63"
+  ],
+  "licence": "Link only"
+ },
+ "pop-00159149": {
+  "type": "photograph",
+  "title": "Pavillon Suisse du Tourisme",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Ministère de la Culture, Mémoire",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159149",
+  "shows": "The whole house from the south-west: shingled walls, great roof with dormers, benches and flagpole.",
+  "supports": [
+   "81"
+  ],
+  "licence": "Link only"
  },
  "pop-00159171": {
   "type": "photograph",
@@ -422,6 +610,32 @@
   "supports": [
    "120h"
   ]
+ },
+ "pop-00159515": {
+  "type": "photograph",
+  "title": "Pavillon de l'Autriche",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Ministère de la Culture, Mémoire",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159515",
+  "shows": "The figure in the tub and the window of the garden room.",
+  "supports": [
+   "63"
+  ],
+  "licence": "Link only"
+ },
+ "pop-00159516": {
+  "type": "photograph",
+  "title": "Pavillon de l'Autriche",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Ministère de la Culture, Mémoire",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159516",
+  "shows": "The side of the organ tower towards the court: shutters between fluted boards, a niche and pots.",
+  "supports": [
+   "63"
+  ],
+  "licence": "Link only"
  },
  "pop-00159574": {
   "type": "photograph",

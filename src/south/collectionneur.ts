@@ -8,11 +8,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { solid } from '../signs/solid.ts'
 import { letter } from '../signs/sticks.ts'
 import type { Place } from '../model.ts'
-import { turfed } from '../gardens.ts'
-import { backedPane, beam, both, box, drum, finish, group, relief } from '../kit.ts'
+import { bush, turfed } from '../gardens.ts'
+import { backedPane, beam, both, box, drum, finish, group, relief, sized } from '../kit.ts'
 import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { dancers } from './bernard.ts'
-import { salon } from './hotelSites.ts'
+import { boudoir } from './boudoir.ts'
+import { clear } from './laliqueHall.ts'
+import { grandSalon } from './grandSalon.ts'
+import { grand, salon } from './hotelSites.ts'
 import plate from './embrace.json' with { type: 'json' }
 import { painting } from '../paintings.ts'
 import { mix, noise } from './plumet.ts'
@@ -57,11 +60,38 @@ const whole = (
     bearing,
   )
 
+// Rooms cut out of the plain body, as limits in x, y and z.
+type Room = [x: number, X: number, y: number, Y: number, z: number, Z: number]
+let hollows: Room[] = []
+// What is left of a block once the rooms are taken out, as smaller blocks.
+function carved(block: Room, rooms: Room[]): Room[] {
+  const [room, ...rest] = rooms
+  if (!room) return [block]
+  if ([0, 2, 4].some((k) => room[k] >= block[k + 1] || room[k + 1] <= block[k]))
+    return carved(block, rest)
+  const left: Room[] = [],
+    core = [...block] as Room
+  for (const k of [0, 2, 4]) {
+    if (room[k] > core[k]) {
+      const part = [...core] as Room
+      part[k + 1] = core[k] = room[k]
+      left.push(part)
+    }
+    if (room[k + 1] < core[k + 1]) {
+      const part = [...core] as Room
+      part[k] = core[k + 1] = room[k + 1]
+      left.push(part)
+    }
+  }
+  return left.flatMap((part) => carved(part, rest))
+}
+
 // A box between two x and two z limits.
 const span = (x: number, X: number, y: number, Y: number, z: number, Z: number, c = white) => {
-  if (walls && c === white)
-    walls.push(new T.BoxGeometry(X - x, Y - y, Z - z).translate((x + X) / 2, (y + Y) / 2, (z + Z) / 2))
-  else box((x + X) / 2, y, (z + Z) / 2, X - x, Y - y, Z - z, c)
+  if (walls && c === white) {
+    for (const [a, A, b, B, d, D] of carved([x, X, y, Y, z, Z], hollows))
+      walls.push(new T.BoxGeometry(A - a, B - b, D - d).translate((a + A) / 2, (b + B) / 2, (d + D) / 2))
+  } else box((x + X) / 2, y, (z + Z) / 2, X - x, Y - y, Z - z, c)
 }
 // Single boxes have rolled edges, which show as seams where two meet in one
 // plane. While this list is open, white parts join into one plain wall.
@@ -263,7 +293,7 @@ function glazing() {
     },
     (x, y) => mix(gather(x), 0x262c34, y > head - 0.5 ? 0.35 : 0),
   )
-  cloth.name = 'glazed-salon curtain'
+  cloth.name = 'glazed-salon curtain sheer'
   return cloth
 }
 function sashes() {
@@ -309,7 +339,7 @@ const drape = () => {
   return g
 }
 const loop = (x: number, y: number, q: number, arcs = Math.PI * 2, turn = 0) =>
-  painted(new T.TorusGeometry(q, 0.011, 3, 12, arcs).rotateZ(turn).translate(x, y, 0), iron)
+  painted(new T.TorusGeometry(q, 0.011, 5, 30, arcs).rotateZ(turn).translate(x, y, 0), iron)
 const balconet = () =>
   fuse(
     slab(0, 0.02, 0, 1.3, 0.022, 0.025, iron),
@@ -388,45 +418,76 @@ const notice = () => {
       )
   return fuse(...parts)
 }
-// Lawns between the hedge and the road, x from the centre line and absolute z.
+// Two lawns with a path between them that ends before the statue: A47981S on the
+// ground, and the same outline in the air photograph. x from the centre line, and
+// the z of the fit.
 type Line = [number, number][]
 const lawns: Line[] = [
   [
-    [9.25, 304.2],
-    [8.9, 302.6],
-    [6.8, 299.4],
-    [3.7, 296.4],
-    [1.5, 296.9],
-    [1.35, 300.9],
-    [-1.45, 300.9],
-    [-1.45, 305.8],
+    [6.4, 304.2],
+    [6.2, 301.4],
+    [5.5, 299.2],
+    [3.4, 296.2],
+    [0.98, 296.35],
+    [1.17, 301.5],
+    [1.2, 305.8],
     [5.3, 305.8],
     [5.3, 304.2],
   ],
   [
-    [-1.95, 305.8],
-    [-1.95, 302.4],
-    [-7.4, 302.9],
-    [-9.3, 303.4],
-    [-9.3, 304.2],
+    [-1.2, 305.8],
+    [-1.2, 301.52],
+    [1.17, 301.5],
+    [1.15, 300.93],
+    [-0.9, 300.9],
+    [-1.15, 296.35],
+    [-3.7, 296.5],
+    [-4.65, 298.4],
+    [-5.9, 301.2],
+    [-6.3, 304.2],
     [-5.3, 304.2],
     [-5.3, 305.8],
   ],
 ]
 function turf(line: Line) {
   const g = new T.ExtrudeGeometry(new T.Shape(line.map(([x, z]) => new T.Vector2(x, -z))), {
-    depth: 0.045,
+    depth: 0.02,
     bevelEnabled: false,
   }).rotateX(-Math.PI / 2)
-  return fuse(painted(g, 0x6d7c46))
+  return fuse(painted(g, 0x8a8558))
 }
 
+// Room for the boudoir in the body of the house, in this file's coordinates.
+export const nook = { x: 6.2, north: 315.42, floor: 0.37, top: 3.79, window: 317.33 }
+// The round salon, its gallery and the passage from the avenue door.
+function publicRooms(): Room[] {
+  const { a, b, y, z, step, gallery: g, passage: p } = grand
+  const foot = y + step - 0.01
+  return [
+    [-a - 0.31, a + 0.31, y - 0.01, y + 7.7, z - b - 0.45, z + b + 0.05],
+    [-g.side - 0.1, g.side + 0.1, foot, y + g.ceiling + 0.05, z + 2.7, z + g.back + 0.12],
+    [-g.end - 0.08, g.end + 0.08, foot, y + p.high + 0.05, z + 2.3, z + g.low + 0.1],
+    [2.9, p.x, foot, y + p.high + 0.05, z + p.north - 0.06, z + p.south + 0.05],
+    [p.x - 0.01, half[3] + 0.01, foot, y + p.door.head, z + p.door.near, z + p.door.far],
+    [p.boudoir.from, p.boudoir.to, foot, y + p.boudoir.head, z + p.south, z + p.south + 0.2],
+  ]
+}
 function masses() {
+  hollows = publicRooms()
   const [t1, t2, t3, t4] = top,
     [w1, w2, w3, w4] = half,
     [f1, f2, f3, f4] = front
   // Body behind the porches, then each tier set in from the one below.
-  span(-w4, w4, 0, t4, f2, back)
+  span(-w4, nook.x, 0, t4, f2, back)
+  // The south-east corner is hollow: Ruhlmann's boudoir stands behind its window.
+  span(nook.x, w4, 0, nook.floor, f2, back)
+  span(nook.x, w4, nook.top, t4, f2, back)
+  span(nook.x, w4, nook.floor, nook.top, f2, nook.north)
+  span(nook.x, w4, nook.floor, nook.top, back - 0.035, back)
+  span(w4 - 0.15, w4, nook.floor, nook.top, nook.north, nook.window - 0.6)
+  span(w4 - 0.15, w4, nook.floor, nook.top, nook.window + 0.6, back)
+  span(w4 - 0.15, w4, nook.floor, 0.5, nook.window - 0.6, nook.window + 0.6)
+  span(w4 - 0.15, w4, 3.46, nook.top, nook.window - 0.6, nook.window + 0.6)
   span(-w3, w3, t4, t3, f2, back)
   span(-w2, w2, 0, t2, f2, back)
   span(-w1, w1, t2, t1, f1, 317.72)
@@ -460,6 +521,7 @@ function masses() {
   }
   // Ledge the round windows stand on.
   span(-porch, porch, 0, round.sill - 0.005, 306.72, f2, white)
+  hollows = []
 }
 // The garden front, from A47058S, A47057S and a front view in La Construction
 // moderne of 3 January 1926. Tiers climb from a low wall with slit windows to a
@@ -526,7 +588,8 @@ function gardenSide() {
     // Outer bay. Only the west one has its tall window, as on the plan.
     pierced(...q(w1 - 0.2, w2), 0, 3.78, z2, s < 0 ? [[-6.76, 1.13, 0.7, 2.39]] : [])
     span(...q(w1 - 0.2, w2), 3.95, 5.07, back - 0.2, z2)
-    span(...q(w2 - 0.22, w2), 0, 3.78, back - 0.1, z2)
+    // On the east side it stops at the boudoir's chimney wall.
+    span(...q(w2 - 0.22, w2), 0, 3.78, back - (s > 0 ? 0.03 : 0.1), z2)
     whole('ledge-outer', () => ledge(w2 - w1 + 0.2, 0.42), s * (w1 - 0.2), 3.77, z2, 0, s)
     crest(...q(w1 - 0.2, w2 + 0.03), 5.07, z2)
     // Low wall with four slits, its parapet stepping down before the tower.
@@ -825,17 +888,27 @@ function flank(s: number) {
   // Local x runs north on the avenue side. The door is the middle bay.
   group(s * half[3], 0, 314.84, s * -90, () => {
     for (const x of [-2.49, 2.49]) {
-      box(x, 0.5, 0.012, 1.3, 3.0, 0.02, iron)
-      whole('drape', drape, x, 0.56, 0.03)
+      if (s > 0 && x < 0) whole('pane', () => clear([[0, 0, 0, 1.2, 2.96]]), x, 0.5, 0.02)
+      else {
+        box(x, 0.5, 0.012, 1.3, 3.0, 0.02, iron)
+        whole('drape', drape, x, 0.56, 0.03)
+      }
       for (const q of [-0.53, 0.53]) box(x + q, 0.5, 0.04, 0.05, 3, 0.05, iron)
       for (const y of [2.28, 3.42]) box(x, y, 0.04, 1.1, 0.05, 0.05, iron)
       for (const q of [-0.72, 0.72]) box(x + q, 0.4, 0.035, 0.16, 3.36, 0.07, pale)
       box(x, 0.34, 0.12, 1.6, 0.12, 0.28, pale)
       whole('balconet', balconet, x, 0.46, 0.24)
     }
-    box(0, 0.38, 0.012, 1.24, 3.1, 0.02, 0x17191c)
-    if (s > 0) whole('door', door, 0, 0.4, 0.03)
-    else whole('drape', drape, 0, 0.5, 0.03)
+    if (s > 0) {
+      // The leaf stands open into the passage.
+      group(0.51, 0, -0.16, 86, () => {
+        whole('door', door, -0.51, 0.4, 0.012)
+        whole('door', door, -0.51, 0.4, -0.012, 180)
+      })
+    } else {
+      box(0, 0.38, 0.012, 1.24, 3.1, 0.02, 0x17191c)
+      whole('drape', drape, 0, 0.5, 0.03)
+    }
     for (const q of [-0.7, 0.7]) box(q, 0.38, 0.045, 0.16, 3.38, 0.09, pale)
     if (s < 0) return
     box(0, 0, 0.55, 2.0, 0.38, 1.1, white)
@@ -852,15 +925,15 @@ function forecourt() {
   }
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line), 0, 0, 0)
-    turfed(line, () => 0.045)
+    turfed(line, () => 0.02)
     // Low wire edging on short pins.
     line.forEach(([x, z], k) => {
       const [X, Z] = line[(k + 1) % line.length]
-      if (Math.max(z, Z) > 304.3) return
+      if (Math.max(z, Z) > 304.3 || Math.min(z, Z) > 301.4) return
       const n = Math.max(1, Math.round(Math.hypot(X - x, Z - z) / 1.35))
-      beam(x, 0.27, z, X, 0.27, Z, 0.014, 0.014, 0x6f7064)
+      beam(x, 0.23, z, X, 0.23, Z, 0.014, 0.014, 0x9a9888)
       for (let j = 0; j < n; j++)
-        box(x + ((X - x) * j) / n, 0, z + ((Z - z) * j) / n, 0.014, 0.28, 0.014, 0x6f7064)
+        box(x + ((X - x) * j) / n, 0, z + ((Z - z) * j) / n, 0.014, 0.24, 0.014, 0x9a9888)
     })
   })
   for (const [x, z, a] of [
@@ -879,6 +952,22 @@ function forecourt() {
     [11.6, 314.4, 95],
   ])
     chair('slat', x, z, a + 180, 0)
+  // Three left on the edge of the grass, and low shrubs beside the statue. A47981S.
+  for (const [kind, x, z, a] of [
+    ['slat', 4.06, 297.4, 165],
+    ['slat', 4.49, 297.95, 95],
+    ['iron', 4.63, 298.5, 100],
+  ] as const)
+    chair(kind, x, z, a, 0.045)
+  for (let i = 0; i < 9; i++)
+    bush(
+      -1.75 - i * 0.24,
+      302.5 - i * 0.12 + 0.2 * Math.sin(i * 2.3),
+      0.3,
+      0.36 + 0.1 * Math.sin(i * 1.7 + 1),
+      0.03,
+      true,
+    )
 }
 
 export function collectionneur(_: Place) {
@@ -886,10 +975,15 @@ export function collectionneur(_: Place) {
   group(0, 0, -salon.z, 0, () => {
     // A47058S and A45494 show one even brilliant white, with no joints or stains.
     finish('coat', () => {
-      masses()
+      joined('body', masses)
       for (const s of both) flank(s)
+      // Its own sizes come out a tenth too large for the house, see the log.
+      group(half[3] - 0.16 - 1.37 * 0.9, nook.floor + 0.01, nook.window + 1.8, 180, () =>
+        sized(0.9, boudoir, 0.94),
+      )
       joined('garden', gardenSide)
     })
+    group(grand.x, grand.y, grand.z, 0, grandSalon)
     group(0, 0, round.z, 180, () => {
       whole('rotunda', rotunda, 0, 0, 0)
       whole('strips', strips, 0, 0, 0)

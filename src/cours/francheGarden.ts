@@ -45,8 +45,6 @@ export function francheGarden() {
       // Clipped bays in the tubs at the posts of the hall.
       for (const x of posts) ball(x, 5.05, 0.42, 1.05)
     })
-  // Green in the round bench of the hall.
-  thicket('foliage', [-0.16, 0], [0.16, 0], 3, { y: 0.66, size: 0.62, depth: 0.2 })
 
   // Hedges on three sides of both terraces, loose and a little uneven.
   const { near, far, inner, outer } = terrace

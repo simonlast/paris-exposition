@@ -10,11 +10,22 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
 - The pair of banded masts stands beside the gate, on the detailed plan too. Tall double-armed street lamps, 7.8 m high, stand on the paved island and by the west kerb (A45523S, A45525, 696). One photograph alone put the first 5 m too far west; always sight from two.
+- Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [crafts/flags.md](../../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
-- Open, from `pc-esplanade-gate`: the pale lamp post 7.7 m high with two hanging lights on a round refuge at x 16.2, z -244.2, the low flower bed between it and the gate, and the seated stone group beside the Petit Palais steps (x 39, z -260, under 2 m high).
+- The ground behind the gate is in the next section. The lamp and seated group seen from `pc-esplanade-gate` are the tall lamp at the end of the taxi bay and Convers' or Ferrary's group beside the steps.
+
+## The plaza behind the gate and the Petit Palais
+
+Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in `src/plaza.ts`, kerbs in `src/ground/layout.ts`. [Sources, methods and what is inferred](../../research/petit-palais.md). The Grand Palais side, west of the west kerb, is in `src/palaisGarden.ts` and belongs to the thread for the views out of the fair.
+
+- Positions come from the air photograph of 24 May 1925 laid flat on the ground. It beats today's plans and trees.
+- The front stands on Girault's plan at x 55.9, z -268. Heights are a compromise between the laser and his photographs. Do not move it by one of them alone.
+- The entrance steps have no side walls. They run into the foot of the porch.
+- `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
+- Open: the two winged groups beside the arch, the two groups by the steps.
 
 ## Porte d'Orsay
 
@@ -72,6 +83,9 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 - The bakes of the sky end at x -72. Rooms and passage out here are painted darker instead. If the bakes ever reach them, take the plain colours back.
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
 - Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
+- The front of the house is planted by `alsaceGarden`: Virginia creeper (`woodbineWall`), clipped blocks (`clippedBlock`), loose shrubs, geraniums, two edgings and a rim of long grass (`shaggyRim`), from four plates. [Log](../../log/2026-12-22-alsace-planting.md).
+- A48013 was made near 10:15 by the sun, not at noon: the shadow of the eaves ends 0.7 m down the creeper.
+- Open: the market with its brass lamps and carpets, the show inside the hall. The two green columns before the hall still have square flakes for leaves up close.
 - Open: the market with its brass lamps and carpets, and the rooms of the hall, which ministry notices 00159178 to 00159182 show.
 
 ## Bretagne (plot 128)
@@ -100,10 +114,9 @@ A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/oute
 
 ## Transformer tower and the lower quay (plot 136)
 
-By Pierre Patout for the Compagnie générale d'électricité. Code in `src/outer/transformer.ts`, `src/albert/quay.ts`, `src/albert/quayWalls.ts` and `src/albert/carde.ts`. [Measurements](../../research/atlas/transformer.md).
+By Pierre Patout for the Compagnie générale d'électricité. Code in `src/outer/transformer.ts`, `src/albert/quay.ts`, `src/albert/quayParapet.ts` and `src/albert/carde.ts`. [Measurements](../../research/atlas/transformer.md).
 
-- Behind the French village the bank has two levels: the Cours with its parapet, a strip of trees, then a quay 2.3 m lower. `lowerQuay` in `src/albert/quay.ts` holds its ends, walls, steps and height. Visitors walk down the steps beside the house.
-- It ends at plate x 22, just before the village restaurant, which is still a plain block at street level. Move `east` there, and `lowerQuayRun` in `src/landscape.ts` with it, once that is built.
+- The tower and the house stand on the low quay that runs along the whole Cours Albert I<sup>er</sup>, see [the Cours Albert Ier](cours-albert.md). `src/albert/quay.ts` holds the tower, the house and the thirteen steps beside it. The quay lies 2.72 m below the Cours, from an air photograph; the steps alone had suggested 2.3 m.
 - The young trees beside the tower have their own heights in `src/gates/albertTrees.ts`. Full-grown ones hide it.
 - `gasLamp` is the street lamp of the Cours. Use it for the rest of the village.
 - Open: what stood on the lower quay besides the houses, and the rest of the steps on the plan.
@@ -136,6 +149,67 @@ Code in `src/outer/commissariat*.ts`, measures in `commissariatPlan.ts`. [Measur
 - The survey of the city lays today's lawns over this spot. `officeCourtGLSL` in `src/ground/layout.ts` cuts them out down to the gravel of the fair.
 - The photographs may only be linked, so there is no comparison.
 - Open: the Martel brothers' tall group in the basin, Burkalter's fountain, the painting round the great door, the swallows on the glass ceiling, and the Halte-relais, which plate VII puts 8 to 10 m further north-west.
+
+## The pavilion of the Serbs, Croats and Slovenes (plot 86)
+
+By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
+
+- Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
+- Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
+- The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
+- A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
+- Open: the inside, which is on plan VII.
+
+## The Greek house (plot 80)
+
+By C. Skyrianos. Code in `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md).
+
+- Three photographs (A45553, A47119S, II-79) show all but the west side. The creepers, the irises and the clematis are traced from A45553.
+- The photographer of A45553 stood close to the corner of Denmark. Moving either house puts a wall in that view.
+- Open: the figure of the fountain by Caracos and the carving of its block. They need the method of the statues.
+
+## The Danish pavilion (plot 79)
+
+By Kay Fisker. Code in `src/outer/danemark.ts`, measures in `src/outer/danemarkPlan.ts`. [Measurements](../../research/atlas/denmark.md).
+
+- Everything is counted in courses of 0.19 m: bricks on edge, then white stone. The house is the same after a half turn.
+- The bricks use the shader of the Dutch pavilion turned a quarter, so a course is one quad.
+- Open: the bronze warrior at the south-east corner, seen in A47119S, and the inside.
+
+## The house of Swiss tourism (plot 81)
+
+Code in `src/outer/suisse.ts`, measures in `src/outer/suissePlan.ts`. [Measurements](../../research/atlas/switzerland.md).
+
+- A ministry photograph, which we may only link, fits plan V to about 5 cm. A45553 shows the east side in colour behind the Greek house.
+- Plan V fits the air photograph well at the bridge but drifts to the west. Here it is tied to the two trees in the photograph, to the Greek house and to the vertical air photograph. Those three agree on a place 2 m east of the plan.
+- Open: the pictures above the white beam, which cannot be read.
+- The doors are shut and the windows look on dark, because no picture shows the rooms.
+
+## The Turkish pavilion (plot 78b)
+
+By Maurice Fildier. Code in `src/outer/turquie.ts` and `src/outer/turquieTiles.ts`, measures in `src/outer/turquiePlan.ts`. [Measurements](../../research/atlas/turkey.md).
+
+- One postcard, which we may only link, shows the front to the garden. Its arches, tiles and flowers are traced from it. The other three fronts are inferred from the plan.
+- The dome is cream. A45418 shows it in colour, with the mast and the flag. Do not make it grey as on the postcard.
+- Shares its plan number with La Corne d'Or, which keeps `78`.
+- The doors are shut, because no picture shows the hall or its tiled fountain.
+- Open: a photograph of any other front.
+
+## The Austrian pavilion (plot 63)
+
+By Josef Hoffmann, with Oskar Strnad's organ tower and Peter Behrens's glass house. Code in `src/outer/autriche.ts` and its neighbours, measures in `src/outer/autrichePlan.ts`. [Measurements](../../research/atlas/austria.md).
+
+- Every wall is one section, `section` in `src/outer/swell.ts`. Change it there and the whole building follows.
+- Three photographs with solved cameras agree with plan VI to a few centimetres. Do not move the pavilion.
+- Its terrace and that of the Japanese restaurant stand on piles over the low quay. `underTerraces` in `src/model.ts` holds the ends of that stretch.
+- The door AUSTRIA is open. Steps lead to the reception room (`autricheRoom.ts`) and on to the long hall (`autricheHall.ts`), both from photographs of the museum in Vienna. A ramp goes down to the two show halls and the room of papers (`autricheShow.ts`), and the covered way leads out. What stands in the cases is in `autricheGoods.ts` and `autricheWares.ts`. It is one form of its own, drawn only within 26 m.
+- The white ceilings of the long hall and the room of papers shine with the daylight that falls on them (`dayCloth` in `src/cours/index.ts`). There is no lamp in these rooms.
+- The roof over the long hall and the white velum under it are marked `sheer`, so the baked light treats them as open sky. The flat roof has a hole there. Without either the hall goes black.
+- Open: the rooms by the river, from the organ tower and the tapestry room to the café, which the museum has photographed one by one; the bronze by Anton Hanak in the reception room and the small figures in the cases; the standing figure in a tub, the bronze and the reclining figure over the court; the name below the flutes.
+
+## The Japanese restaurant (plot 62b)
+
+Code in `src/outer/japonRestaurant.ts`, measures in `src/outer/japonPlan.ts`. Walls from plan V, roofs and parasols from A-144_0025. No view from the ground is known, so the rest follows the Japanese house.
 
 ## Plans from the official report
 

@@ -1,12 +1,14 @@
 // Shop fronts and glass cases under the arcade, and the rooms behind them.
 // Three fronts are legible in A47099: Siégel's arch, the stepped portal beside
 // it, and the glazed door under a white board. The green curtains are in
-// A45587S and the pale cases in A45572S. The other bays repeat these five
-// kinds in different colours, which is inferred, as are most of the goods.
+// A45587S, and a second white board and the pale cases in A45572S. The other bays
+// repeat those fronts. Every other opening in the plates is dark, so behind the
+// glass there is a dark room or a drawn curtain and nothing else.
 import * as T from 'three'
 import { group, relief } from '../kit.ts'
 import { ball, blend, clamp, dice, fuse, limb, model, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { galerie } from './layout.ts'
+import { threadMesh, type Thread } from './threads.ts'
 
 const { bays, pitch, first, x: face, wall } = galerie
 const front = face - wall,
@@ -16,6 +18,7 @@ const front = face - wall,
   w = pitch - 2.1,
   h = 4.12,
   lacquer = 0x232328,
+  linen = 0xd8c7a8,
   brass = 0xc9a25a,
   gilt = 0xd8b873
 type Part = T.BufferGeometry
@@ -45,24 +48,6 @@ class Bits {
       q.y += r * Math.sin(a)
       this.vertex(q, out)
       if (i > 1) this.index.push(start, start + i - 1, start + i)
-    }
-  }
-  /** A three-sided thread. */
-  thread(a: V3, b: V3, r: number, color: number) {
-    this.tone.setHex(color)
-    const from = new T.Vector3(...a),
-      to = new T.Vector3(...b)
-    const x = to.clone().sub(from).cross(new T.Vector3(0, 0, 1)).normalize(),
-      y = new T.Vector3().crossVectors(to.clone().sub(from), x).normalize()
-    const start = this.p.length / 3
-    for (let i = 0; i < 3; i++) {
-      const t = (i * 2 * Math.PI) / 3
-      const out = x.clone().multiplyScalar(Math.cos(t)).addScaledVector(y, Math.sin(t))
-      this.vertex(from.clone().addScaledVector(out, r), out)
-      this.vertex(to.clone().addScaledVector(out, r), out)
-      const p = start + 2 * i,
-        q = start + 2 * ((i + 1) % 3)
-      this.index.push(p, q, q + 1, p, q + 1, p + 1)
     }
   }
   build() {
@@ -105,8 +90,6 @@ function room(tone: number, trim: number, floor: number) {
   )
 }
 // Small goods, each made once. They stand on y = 0.
-const bottle = (r: number, tall: number, c: number, cap: number) =>
-  turned([[r, 0], [r, tall * 0.55], [r * 0.45, tall * 0.7], [r * 0.4, tall * 0.8], [r * 0.62, tall * 0.8], [r * 0.62, tall], [0, tall]], 10, (_, y) => (y > tall * 0.79 ? cap : c))
 const jar = (r: number, tall: number, c: number, band: number) =>
   turned(
     [[r * 0.5, 0], [r * 0.75, tall * 0.12], [r, tall * 0.45], [r * 0.95, tall * 0.66], [r * 0.55, tall * 0.88], [r * 0.62, tall], [r * 0.5, tall], [r * 0.42, tall * 0.85], [0, tall * 0.8]],
@@ -115,38 +98,6 @@ const jar = (r: number, tall: number, c: number, band: number) =>
   )
 const dish = (r: number, c: number, rim: number) =>
   turned([[0, 0.012], [r * 0.6, 0.014], [r, 0.04], [r, 0.03], [r * 0.6, 0], [0, 0]], 18, (x, _, z) => (Math.hypot(x, z) > r * 0.8 ? rim : c)).rotateX(1.25)
-function stock(seed: number, u: number, y: number, d: number, W: number, colours: number[]) {
-  const roll = dice(seed),
-    parts: Part[] = []
-  for (let at = u - W / 2 + 0.05; at < u + W / 2 - 0.05; ) {
-    const c = colours[Math.floor(roll() * colours.length)],
-      e = colours[Math.floor(roll() * colours.length)]
-    const kind = roll(),
-      z = d + (roll() - 0.5) * 0.12
-    let g: Part,
-      wide: number
-    if (kind < 0.32) {
-      const r = 0.022 + 0.018 * roll()
-      g = bottle(r, 0.13 + 0.12 * roll(), c, brass)
-      wide = 2 * r
-    } else if (kind < 0.62) {
-      const r = 0.05 + 0.045 * roll()
-      g = jar(r, 0.13 + 0.17 * roll(), c, e)
-      wide = 2 * r
-    } else if (kind < 0.8) {
-      const r = 0.08 + 0.05 * roll()
-      g = dish(r, c, e).translate(0, r * 0.95, 0)
-      wide = 2 * r
-    } else {
-      wide = 0.1 + 0.1 * roll()
-      const t = 0.05 + 0.08 * roll()
-      g = fuse(slab(0, 0, 0, wide, t, 0.1, c), slab(0, t, 0, wide * 0.7, 0.045, 0.08, e))
-    }
-    parts.push(g.translate(at + wide / 2, y, z))
-    at += wide + 0.02 + 0.07 * roll()
-  }
-  return parts
-}
 // Cloth in even folds, hung from a rail.
 const drape = (u: number, y: number, d: number, W: number, H: number, c: number, folds = 9, nip = 0) => {
   const dark = new T.Color(c).multiplyScalar(0.45).getHex()
@@ -168,27 +119,9 @@ const card = (u: number, y: number, d: number, W: number, H: number, lines: numb
   g.rotateX(tilt)
   return g.translate(u, y, d)
 }
-// A shop figure of wax to the waist. The face stays plain.
-const bust = (cloth: number, hair: number, hat: number) =>
-  model(
-    blend(
-      0.02,
-      ball([0, 0.62, 0.01], 0.085, [0.84, 1.18, 1]),
-      limb([0, 0.42, -0.01], [0, 0.56, 0], 0.048, 0.042),
-      limb([-0.15, 0.36, -0.01], [0.15, 0.36, -0.01], 0.062),
-      limb([0, 0.08, 0], [0, 0.34, 0.01], 0.115, 0.13),
-      limb([-0.19, 0.34, -0.01], [-0.21, 0.1, 0.05], 0.045, 0.036),
-      limb([0.19, 0.34, -0.01], [0.2, 0.1, 0.06], 0.045, 0.036),
-      ball([0, 0.69, -0.015], 0.098, [1, 0.72, 1.08]),
-    ),
-    [-0.32, 0, -0.22],
-    [0.32, 0.82, 0.22],
-    26,
-    (x, y, z) => (y > 0.655 ? (hat || hair) : y > 0.52 && z < -0.02 ? hair : y > 0.43 || (y > 0.34 && Math.abs(x) < 0.08 && z > 0) ? 0xe2bd9c : cloth),
-  )
-
-// Siégel. A pale front with an arch over a dark door, a window beside it with a
-// seated figure, busts on two blocks and a row of dentils above.
+// Siégel. A pale front with an arch over a dark door, corbels at its lintel and a
+// row of dentils above. The window beside it is behind a pier in A47099, so its
+// curtain is drawn.
 function siegel() {
   const stone = 0xd9cfba,
     shade = 0x6d716c,
@@ -212,18 +145,9 @@ function siegel() {
   parts.push(slab(u - 0.6, 0, d - 0.02, 0.12, 1.98, 0.2, 0x575a57), slab(u + 0.6, 0, d - 0.02, 0.12, 1.98, 0.2, 0x575a57))
   for (let i = 0; i < 24; i++) parts.push(slab(mid - w / 2 + 0.08 + (i * (w - 0.16)) / 23, h - 0.52, d + 0.15, 0.085, 0.13, 0.08, 0xe5dcc8))
   parts.push(slab(mid, h - 0.38, d + 0.16, w, 0.05, 0.1, 0xe5dcc8))
-  // Window: a figure at a table before folded pale curtains.
   const v = mid + 1
   parts.push(...frame(v, 0.85, d + 0.13, 1.34, 1.94, 0.05, 0.05, brass, true))
-  parts.push(slab(v, 0.55, d - 0.5, 1.5, 0.32, 0.9, 0x8b7f6a))
-  parts.push(drape(v - 0.42, 0.86, d - 0.62, 0.5, 1.95, 0xd8c7a8, 6), drape(v + 0.45, 0.86, d - 0.62, 0.45, 1.95, 0xd8c7a8, 5))
-  parts.push(bust(0x7c5968, 0x4c3324, 0).translate(v + 0.02, 0.9, d - 0.34))
-  parts.push(slab(v, 0.88, d - 0.14, 1.1, 0.03, 0.22, 0xb89a62), ...stock(713, v, 0.91, d - 0.12, 0.95, [0xf0e6d2, 0xc7a3a0, 0x6b7f86]))
-  // Two blocks with busts either side of the door.
-  for (const [x, c, hat] of [[-1.66, 0x3d4a5c, 0], [0.14, 0xa86a52, 0x5a2a2a]]) {
-    parts.push(slab(mid + x, 0, front + 0.14, 0.34, 1.02, 0.3, 0xe5dcc8), slab(mid + x, 1.02, front + 0.14, 0.38, 0.05, 0.34, stone))
-    parts.push(bust(c, 0x54382a, hat).scale(0.8, 0.8, 0.8).translate(mid + x, 1.07, front + 0.14))
-  }
+  parts.push(drape(v, 0.86, d - 0.2, 1.42, 1.95, linen, 13))
   return fuse(...parts)
 }
 function siegelDoor() {
@@ -248,7 +172,7 @@ function siegelDoor() {
 }
 // The portal steps back three times. Each frame is edged in gold, crossed by a
 // dark band, and papered with small plants above and below it.
-function portal(ground: number, sprig: number) {
+function portal(ground: number, sprig: number, seen: boolean) {
   const parts: Part[] = [],
     bits = new Bits()
   const steps = [[w, h, front - 0.1], [w - 0.95, h - 0.42, front - 0.75], [w - 1.95, h - 0.95, front - 1.35]]
@@ -338,12 +262,13 @@ function portal(ground: number, sprig: number) {
     const [W, H, d] = [w - 2.75, h - 1.45, front - 1.85]
     parts.push(...frame(mid, 0, d, W, H, 0.09, 0.06, 0x3a2f28), slab(mid, 1.92, d + 0.01, W, 0.36, 0.05, 0x1d1a1c), slab(mid, 1.86, d + 0.02, W, 0.04, 0.05, gilt), slab(mid, 2.28, d + 0.02, W, 0.04, 0.05, gilt), slab(mid, 0.05, d, W - 0.1, 0.55, 0.05, 0x3a2f28), slab(mid, 0.6, d, 0.05, 1.3, 0.05, 0x3a2f28))
   }
-  // Behind its glass the plate is nearly black, with pale vessels on a shelf.
+  // Behind its glass the plate is nearly black, with pale vessels on a shelf in
+  // the one bay where they can be seen.
   {
     const W = w - 2.95,
       d = front - 2.28
     parts.push(slab(mid, 0.6, d, W, h - 2.05, 0.02, 0x17191a))
-    for (const [y, tall] of [[0.72, 0.3], [1.32, 0.2], [2.42, 0.26]]) {
+    if (seen) for (const [y, tall] of [[0.72, 0.3], [1.32, 0.2], [2.42, 0.26]]) {
       parts.push(slab(mid, y - 0.02, d + 0.15, W, 0.016, 0.26, 0x5d6260))
       for (let q = 0; q < 5; q++) {
         const r = 0.045 + 0.02 * Math.abs(Math.sin(q * 3.7 + y * 5))
@@ -352,16 +277,12 @@ function portal(ground: number, sprig: number) {
     }
   }
   parts.push(bits.build())
-  // Inside, past the last frame: a counter with goods and a lit back wall.
-  parts.push(slab(mid + 0.1, 0, back + 0.75, 1.5, 0.92, 0.45, 0x5a3a28), slab(mid + 0.1, 0.92, back + 0.75, 1.56, 0.035, 0.5, 0xd9cfba))
-  parts.push(...stock(ground & 1023, mid + 0.1, 0.955, back + 0.78, 1.3, [sprig, gilt, 0xf0e6d2, 0x9a4a3a]))
-  for (const y of [1.5, 1.95, 2.4]) parts.push(slab(mid, y, back + 0.14, 2.6, 0.03, 0.26, 0xb08c55), ...stock((ground & 511) + y * 100, mid, y + 0.03, back + 0.14, 2.4, [sprig, 0xe9d9b0, 0x7d3a30, 0x3f5c66]))
   return fuse(...parts)
 }
 // Dark joinery: a door with six small panes over one tall one, and beside it a
-// broad window whose sill carries stepped stands. A white board fills the head.
+// broad window. A board fills the head.
 function glazedFront() {
-  const c = 0x2a2220,
+  const c = 0x1c1a1b,
     d = front - 0.1
   const parts: Part[] = []
   const lights = 2.66
@@ -377,25 +298,11 @@ function glazedFront() {
   for (const e of [-W / 2 + 0.02, W / 2 - 0.02]) parts.push(slab(u + e, 0.6, d, 0.05, lights - 0.6, 0.08, c))
   return glaze(...parts)
 }
-function glazedGoods(seed: number, cloth: number) {
-  const u = mid - 0.57,
-    W = w - 1.45,
-    d = front - 0.2
-  const parts: Part[] = [slab(u, 0.6, d - 0.4, W, 0.05, 0.75, 0xcbb994)]
-  for (const [i, [y, z]] of [[0.65, -0.18], [0.86, -0.36], [1.08, -0.54]].entries()) {
-    if (i) parts.push(slab(u, 0.65, d + z, W * 0.94, y - 0.65, 0.2, 0xdccfae))
-    parts.push(...stock(seed + i, u, y, d + z, W * 0.9, [cloth, 0xf0e6d2, 0xc99a5a, 0x35505c, 0xa8584a]))
-  }
-  // Lengths of stuff thrown over a rail behind.
-  parts.push(slab(u, 2.3, d - 0.72, W, 0.025, 0.025, brass))
-  const roll = dice(seed)
-  for (let i = 0; i < 5; i++) {
-    const c = [cloth, 0xe0cda0, 0x8d4b3c, 0x57707a, 0xd9b9a0][i]
-    const l = 0.7 + 0.6 * roll()
-    parts.push(drape(u - W / 2 + (W * (i + 0.5)) / 5, 2.32 - l, d - 0.72, W / 5.6, l, c, 3))
-  }
-  parts.push(card(u + W * 0.3, 0.68, d + 0.02, 0.24, 0.17, 3, -0.3))
-  // The white board overhead, crossed by one raking batten.
+// The board over the door and window: white with one raking batten where a plate
+// shows it, otherwise lacquered like the walls.
+function board(white: boolean) {
+  const parts: Part[] = []
+  if (!white) return slab(mid, 2.75, front - 0.1, w - 0.16, h - 2.82, 0.04, lacquer)
   const y = 2.75,
     H = h - y - 0.07
   parts.push(slab(mid, y, front - 0.1, w - 0.16, H, 0.04, 0xe9e3d5))
@@ -406,87 +313,37 @@ function glazedGoods(seed: number, cloth: number) {
     parts.push(painted(new T.TorusGeometry(r, 0.011, 4, 26, turn).rotateZ(from).toNonIndexed().translate(mid + w / 2 + a, y + b, front - 0.078), 0xa3916f), painted(new T.TorusGeometry(r * 0.55, 0.008, 4, 20, turn).rotateZ(from + 0.7).toNonIndexed().translate(mid + w / 2 + a, y + b, front - 0.078), 0xb09e7c))
   return fuse(...parts)
 }
-// Heavy curtains drawn back to either side, gilt rail and two vases on stands.
-function curtained(c: number, vase: number, band: number) {
-  const d = front - 0.24
-  const parts: Part[] = []
-  for (const s of [-1, 1]) {
-    parts.push(drape(mid + s * (w / 2 - 0.48), 0.02, d, 0.98, h - 0.3, c, 8, 0.35))
-    parts.push(slab(mid + s * (w / 2 - 0.48), 1.36, d + 0.02, 0.62, 0.05, 0.14, gilt))
-    parts.push(slab(mid + s * 0.78, 0, d - 0.85, 0.42, 0.96, 0.42, 0xd9cfba), slab(mid + s * 0.78, 0.96, d - 0.85, 0.48, 0.04, 0.48, 0xbfae88))
-    parts.push(jar(0.17, 0.5, vase, band).translate(mid + s * 0.78, 1, d - 0.85))
-  }
-  // A shallow pelmet of the same stuff, gathered in swags.
-  parts.push(
-    sheet(
-      60,
-      4,
-      (u, v) => [
-        mid + (u - 0.5) * (w - 0.04),
-        h - 0.02 - (1 - v) * (0.3 + 0.16 * Math.abs(Math.sin(u * Math.PI * 4))),
-        d + 0.12 + 0.03 * Math.cos(u * 120) * (1 - v),
-      ],
-      (_, y) => (y < h - 0.42 ? gilt : c),
-    ),
-  )
-  parts.push(slab(mid, 0, back + 0.55, 1.9, 0.78, 0.6, 0x4a2f22), slab(mid, 0.78, back + 0.55, 1.98, 0.04, 0.66, 0x6d4a30), ...stock(c & 1023, mid, 0.82, back + 0.55, 1.6, [vase, band, gilt, 0xf0e6d2]))
-  // A tall mirror on the back wall.
-  parts.push(...frame(mid, 1.05, back + 0.05, 1.5, 2.1, 0.07, 0.06, gilt, true), slab(mid, 1.12, back + 0.03, 1.36, 1.96, 0.02, 0x8f9694))
-  return fuse(...parts)
-}
-// Three tall lights with goods on glass shelves.
-function shelved(c: number) {
-  const d = front - 0.1
-  const parts: Part[] = [slab(mid, 0, d, w, 0.55, 0.14, c), slab(mid, 3.35, d, w, h - 3.35, 0.14, c)]
-  for (const e of [-1.5, -0.5, 0.5, 1.5]) parts.push(slab(mid + (e * w) / 3.12, 0.55, d, 0.13, 2.8, 0.14, c))
-  for (const e of [-1, 0, 1]) parts.push(...frame(mid + (e * w) / 3.12, 0.55, d + 0.05, w / 3.12 - 0.13, 2.8, 0.03, 0.08, gilt, true))
-  parts.push(slab(mid, 3.6, d + 0.08, w * 0.72, 0.28, 0.02, 0x1d1a1c), slab(mid, 3.58, d + 0.075, w * 0.74, 0.32, 0.02, gilt))
-  return fuse(...parts)
-}
-function shelves(seed: number, colours: number[]) {
-  const d = front - 0.45,
-    parts: Part[] = [slab(mid, 0.5, d, w - 0.1, 0.06, 0.56, 0xd9cfba), slab(mid, 0.5, d - 0.36, w - 0.1, 2.9, 0.03, 0xe6d8b8)]
-  for (const e of [-1, 0, 1])
-    for (const [i, y] of [0.56, 1.12, 1.66, 2.2, 2.7].entries()) {
-      const u = mid + (e * w) / 3.12,
-        W = w / 3.12 - 0.2
-      if (i) parts.push(slab(u, y - 0.014, d, W + 0.06, 0.014, 0.34, 0x9fb0ab))
-      parts.push(...stock(seed + i * 7 + e * 31, u, y, d + 0.02, W, colours))
-    }
-  return fuse(...parts)
-}
-type Kind = 'siegel' | 'portal' | 'door' | 'curtain' | 'shelf'
-// From the north. Bays 13 to 15 are read from A47099, bay 3 from A45587S.
-const row: [Kind, number, number][] = [
-  ['shelf', 0xcfc3a6, 0],
-  ['curtain', 0x6d2f36, 1],
-  ['door', 0x3c5a66, 2],
-  ['curtain', 0x3d5a40, 0],
-  ['shelf', 0x3a4a48, 1],
-  ['portal', 0xc9b48c, 0],
-  ['door', 0x9a4a3a, 0],
-  ['curtain', 0xa07a3c, 2],
-  ['shelf', 0xb9a27c, 2],
-  ['door', 0x6b4f78, 1],
-  ['portal', 0xb7a9a0, 1],
-  ['curtain', 0x35505c, 1],
-  ['shelf', 0xd5c9b0, 1],
-  ['siegel', 0, 0],
-  ['portal', 0xd0c19e, 2],
-  ['door', 0x55704a, 2],
-  ['curtain', 0x7a3b2c, 0],
-  ['shelf', 0x4c3a30, 0],
-  ['door', 0x8c5a30, 1],
-  ['curtain', 0x4a4f74, 2],
-  ['shelf', 0xc7bda5, 2],
+// A curtain drawn across the window of a glazed front, or across a whole opening.
+const windowCurtain = () => drape(mid - 0.57, 0.64, front - 0.32, w - 1.4, 2.02, linen, 22)
+const wholeCurtain = () => drape(mid, 0.02, front - 0.24, w - 0.02, h - 0.04, 0x3d5a40, 26)
+type Kind = 'siegel' | 'portal' | 'door' | 'curtain'
+// What stands behind the glass. 'seen' is what a plate shows there.
+type Behind = 'dark' | 'linen' | 'seen'
+// From the north. Bays 13 to 15 are read from A47099, bay 2 from A45587S and the
+// board of bay 19 from A45572S.
+const row: [Kind, Behind][] = [
+  ['door', 'dark'],
+  ['door', 'dark'],
+  ['curtain', 'seen'],
+  ['door', 'linen'],
+  ['door', 'dark'],
+  ['portal', 'dark'],
+  ['door', 'dark'],
+  ['curtain', 'dark'],
+  ['door', 'linen'],
+  ['door', 'dark'],
+  ['portal', 'dark'],
+  ['door', 'dark'],
+  ['door', 'linen'],
+  ['siegel', 'seen'],
+  ['portal', 'seen'],
+  ['door', 'seen'],
+  ['door', 'dark'],
+  ['curtain', 'dark'],
+  ['door', 'dark'],
+  ['door', 'seen'],
+  ['door', 'dark'],
 ]
-const papers = [0xcdbf9f, 0xb9a98c, 0xa9ab98],
-  sprigs = [0x5f7350, 0x46656d, 0x8a6a3a],
-  sets = [
-    [0xf0e6d2, 0x35505c, 0xc99a5a, 0xa8584a],
-    [0x7f9f98, 0xe9d9b0, 0x3a2f3a, 0xd0a15a],
-    [0xc9b9d0, 0x6f8f5a, 0xf3ecdb, 0x9a4a3a],
-  ]
 // Walls behind the piers, with a glass case let into every one.
 // Lid or floor of a case. It follows the splayed pane at the south end.
 function tray(y: number, thick: number, inset: number, color: number) {
@@ -543,25 +400,32 @@ function caseTrim() {
   parts.push(tray(lo, 0.02, 0.02, 0xd9cfba), tray(lo + H - 0.02, 0.02, 0.02, 0x8d877a))
   return fuse(...parts)
 }
+// Pale threads fanned from one point high in the long pane (A47099).
+function fan(roll: () => number) {
+  const lo = 1.24,
+    z = front + 0.04
+  return [...Array(150)].map((_, i): Thread => {
+    const t = clamp((i + 1.6 * (roll() - 0.5)) / 149),
+      side = t < 0.34
+    const from: V3 = [0.25 + 0.05 * roll(), lo + 1.77, z + 0.06 + 0.08 * roll()]
+    const to: V3 = side
+      ? [-0.695, lo + 1.76 - 1.72 * (t / 0.34) ** 0.8 + 0.03 * roll(), z + 0.14]
+      : [-0.66 + 1.22 * ((t - 0.34) / 0.66), lo + 0.03, z + 0.17 - (t > 0.85 ? 0.14 : 0)]
+    return { from, to, color: [0xa9aba7, 0x9c9b92, 0xb9bab5][i % 3] }
+  })
+}
+// Piers 15 and 16 as photographed: the one beside the camera has threads. The
+// cases of A45572S are pale and their goods cannot be read, so the others hold a
+// plain cloth or only their lining.
+const goodsOf = (i: number) => (i === 16 ? 0 : i === 15 ? 1 : i % 3 === 1 ? 2 : 3)
 function caseGoods(kind: number) {
   const lo = 1.24,
     parts: Part[] = [],
     roll = dice(470 + kind)
   const z = front + 0.04
   if (kind === 0) {
-    // Pale threads fanned from one point high in the long pane, over a dark
-    // hill of stuff, with two cards.
-    const threads = new Bits()
-    for (let i = 0; i < 150; i++) {
-      const t = clamp((i + 1.6 * (roll() - 0.5)) / 149),
-        side = t < 0.34
-      const a: V3 = [0.25 + 0.05 * roll(), lo + 1.77, z + 0.06 + 0.08 * roll()]
-      const b: V3 = side
-        ? [-0.695, lo + 1.76 - 1.72 * (t / 0.34) ** 0.8 + 0.03 * roll(), z + 0.14]
-        : [-0.66 + 1.22 * ((t - 0.34) / 0.66), lo + 0.03, z + 0.17 - (t > 0.85 ? 0.14 : 0)]
-      threads.thread(a, b, 0.0024, [0xa9aba7, 0x9c9b92, 0xb9bab5][i % 3])
-    }
-    parts.push(threads.build())
+    // A dark hill of stuff behind the threads, with two cards.
+    fan(roll)
     // The pane is dark behind them, as if the case were hung with a deep cloth.
     parts.push(slab(0, lo - 0.01, front - 0.15, 1.385, 1.8, 0.01, (_, y) => (y > lo + 1.2 ? 0x8d9294 : y > lo + 0.3 ? 0x70767a : 0x84857f)))
     for (const s of [-1, 1]) parts.push(slab(s * 0.686, lo - 0.01, front - 0.05, 0.008, 1.8, 0.2, 0x8a8d8a))
@@ -591,27 +455,12 @@ function caseGoods(kind: number) {
         return q > 0.35 ? 0x56544a : q > -0.2 ? 0x403f38 : 0x2c2d2a
       }),
     )
-    parts.push(...stock(33, -0.02, lo, z + 0.07, 0.8, sets[1]))
-  } else if (kind === 2) {
-    // Printed squares pinned in a cascade, gloves and a card.
-    for (const [i, [u, y, r]] of [[-0.35, 1.05, 0.12], [0.02, 0.85, -0.2], [0.34, 1.12, 0.3], [-0.2, 0.42, 0.42], [0.3, 0.38, -0.1]].entries()) {
-      const a = [0xb5503c, 0x2f4d5a, 0xd9b25a, 0x5d6f4a, 0x8a4a63][i]
-      const g = sheet(18, 14, (p, q) => {
-        const f = 0.02 * Math.sin(p * 17 + i) * (1 - q)
-        return [(p - 0.5) * 0.5 * (1 - 0.25 * q), (q - 0.5) * 0.52, f]
-      }, (x, y) => {
-        const e = Math.max(Math.abs(x) / 0.25, Math.abs(y) / 0.26)
-        return e > 0.8 ? 0xf0e6d2 : Math.sin(x * 42 + i) * Math.sin(y * 42) > 0.25 ? 0xe9d9b0 : a
-      })
-      g.rotateZ(r)
-      parts.push(g.translate(u, lo + y, z - 0.12 + 0.03 * i))
-    }
-    parts.push(card(0.05, lo + 0.02, z + 0.12, 0.26, 0.18, 4, -0.25))
+    // Pale pots on the floor of the case, too small to read.
+    parts.push(jar(0.055, 0.1, 0xd9d6cb, 0xd9d6cb).translate(-0.3, lo, z + 0.07), dish(0.09, 0xcfd2cc, 0xcfd2cc).translate(0.12, lo + 0.085, z + 0.06), jar(0.06, 0.12, 0xb9b6aa, 0xb9b6aa).translate(0.32, lo, z + 0.08))
   } else {
-    // Figures, jars and a dish on stepped blocks.
-    for (const [u, y] of [[-0.42, 0.18], [0, 0.42], [0.4, 0.12]]) parts.push(slab(u, lo, z, 0.36, y, 0.26, 0xcdbf9f), ...stock(Math.round(90 + u * 50), u, lo + y, z, 0.32, sets[kind % 3]))
-    parts.push(bust(0x6b7f86, 0x3a2a22, 0x9a4a3a).scale(0.75, 0.75, 0.75).translate(0, lo + 0.62, z - 0.02))
-    parts.push(card(-0.42, lo + 0.75, z - 0.12, 0.28, 0.36, 5))
+    parts.push(
+      sheet(60, 6, (u, v) => [-0.66 + 1.32 * u, lo + 0.01 + 1.78 * v, z - 0.1 + 0.012 * Math.sin(u * 83)], (_, __, d) => (d > z - 0.1 ? 0xe6e4db : 0xcfcdc2)),
+    )
   }
   return fuse(...parts)
 }
@@ -621,27 +470,30 @@ export function cases(levels: number[]) {
     group(face, levels[i], first + i * pitch, 90, () => {
       relief('galerie-backing', backing, 0, 0, 0, 1, 1, 1, white)
       relief('galerie-case', caseTrim, 0, 0, 0, 1, 1, 1, white)
-      // Piers 13 to 16 as photographed; the pier beside the camera has threads.
-      const kind = i === 16 ? 0 : i === 15 ? 1 : (i * 7 + 2) % 4
-      relief('galerie-goods-' + kind, () => caseGoods(kind), 0, 0, 0, 1, 1, 1, white)
+      const kind = goodsOf(i)
+      if (kind < 3) relief('galerie-goods-' + kind, () => caseGoods(kind), 0, 0, 0, 1, 1, 1, white)
     })
 }
+export function threads(levels: number[]) {
+  const at = levels.flatMap((y, i) =>
+    goodsOf(i) ? [] : [new T.Matrix4().makeRotationY(-Math.PI / 2).setPosition(face, y, first + i * pitch)],
+  )
+  return threadMesh(fan(dice(470)), at, 0.0024)
+}
 export function fronts(levels: number[]) {
-  for (const [i, [kind, tone, k]] of row.entries())
+  for (const [i, [kind, behind]] of row.entries())
     group(face, levels[i], first + i * pitch, 90, () => {
       const put = (key: string, make: () => Part) => relief('galerie-' + key, make, 0, 0, 0, 1, 1, 1, white)
-      put('room-' + k, () => room(papers[k], [0x7a6248, 0x4a3a34, 0x8f7a52][k], [0x8a7258, 0x6f5a48, 0x9a8a70][k]))
+      put('room', () => room(0x34302c, 0x2a2623, 0x3d352c))
       if (kind === 'siegel') {
         put('siegel', siegel)
         put('siegel-door', siegelDoor)
-      } else if (kind === 'portal') put('portal-' + k, () => portal(tone, sprigs[k]))
-      else if (kind === 'door') {
-        put('door', glazedFront)
-        put('door-goods-' + k, () => glazedGoods(200 + k * 17, tone))
-      } else if (kind === 'curtain') put('curtain-' + i, () => curtained(tone, sets[k][0], sets[k][1]))
+      } else if (kind === 'portal') put('portal-' + behind, () => portal(0xd0c19e, 0x8a6a3a, behind === 'seen'))
+      else if (kind === 'curtain') put('curtain', wholeCurtain)
       else {
-        put('shelf-' + i, () => shelved(tone))
-        put('shelf-goods-' + k, () => shelves(300 + k * 41, sets[k]))
+        put('door', glazedFront)
+        put('board-' + (behind === 'seen'), () => board(behind === 'seen'))
+        if (behind !== 'dark') put('window-curtain', windowCurtain)
       }
     })
 }
@@ -668,7 +520,6 @@ export function panes(levels: number[]) {
       pane(i, mid - 0.57, 0.66, front - 0.1, w - 1.34, 2.0)
       pane(i, mid + w / 2 - 0.6, 0.65, front - 0.12, 0.8, 1.95)
     }
-    if (kind === 'shelf') for (const e of [-1, 0, 1]) pane(i, mid + (e * w) / 3.12, 0.57, front - 0.06, w / 3.12 - 0.17, 2.76)
   }
   // Only a stand-in. The panes get the true mirrors of every shop window.
   const mesh = new T.InstancedMesh(new T.PlaneGeometry(), new T.MeshBasicMaterial(), list.length)

@@ -20,7 +20,7 @@ for (const boat of places.filter((p) => p.kind === 'boat')) {
   const scene = new T.Scene()
   quayBoat(boat)
   flush(scene, null)
-  const slab = scene.children.find((o) => o.geometry.name === 'Poiret deck')
+  const slab = scene.children.find((o) => o.geometry?.name === 'Poiret deck')
   const m = new T.Matrix4()
   slab.getMatrixAt(0, m)
   const s = new T.Vector3().setFromMatrixScale(m)
@@ -36,7 +36,7 @@ for (const boat of places.filter((p) => p.kind === 'boat')) {
     new T.Vector3(extent.x, row + extent.y, extent.z),
   )
   collect(scene, slab, toMap, region, parts)
-  const lights = scene.children.find((o) => o.geometry.name === 'Poiret bow')
+  const lights = scene.children.find((o) => o.geometry?.name === 'Poiret bow')
   if (lights) {
     lights.getMatrixAt(0, m)
     m.invert()
@@ -64,7 +64,8 @@ function collect(scene, slab, toMap, region, parts) {
   const m = new T.Matrix4()
   for (const mesh of scene.children) {
     const g = mesh.geometry
-    if (mesh === slab || g.hasAttribute('bend')) continue
+    // The flags are groups. They move, so they leave no shade.
+    if (!g || mesh === slab || g.hasAttribute('bend')) continue
     if (!g.boundingBox) g.computeBoundingBox()
     const flat = g.index ? g.toNonIndexed() : g
     for (let i = 0; i < mesh.count; i++) {

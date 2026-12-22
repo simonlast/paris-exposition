@@ -1,4 +1,3 @@
-import { chair } from '../outer/alsace.ts'
 import { Form, type XYZ } from './form.ts'
 import { franche, roofAt } from './franchePlan.ts'
 
@@ -6,7 +5,7 @@ import { franche, roofAt } from './franchePlan.ts'
 // kinds of dormer, the upper window with its flower boxes and the striped
 // awnings, all on the east end (A46145S). The air view shows the west end built
 // alike. Fronts, hall and terrace follow the plan. Their timbers are inferred.
-const { roof, half, posts, fin, bay, floor } = franche
+const { roof, half, posts, bay, floor } = franche
 const blue = 0x7b95cb
 const pale = 0xb9c6de
 const cream = 0xe9dfb4
@@ -718,7 +717,7 @@ function front(f: Form) {
   }
 }
 
-// The hall opens between four posts. Over the doors runs one long light, then
+// The hall between four posts, shut: no picture shows its inside. Over the doors runs one long light, then
 // panels up to the short eave.
 function hallFront(f: Form) {
   const z = half.z
@@ -851,19 +850,25 @@ function hallFront(f: Form) {
         14,
       )
   }
-  // Folding doors, laid back against the fins.
-  for (const [i, x] of posts.entries())
-    for (const s of [-1, 1]) {
-      if ((i === 0 && s < 0) || (i === 3 && s > 0)) continue
-      f.at(x + s * 0.2, floor, z - 0.75, 90, () => {
+  // Glazed doors between the posts, four leaves each, before a dark room.
+  f.use('plaster', 0x211e1b)
+  f.slab([[-e, 0], ...outline.slice(1).map(([x, y], i): P => [x, i ? y : 0])], z - 0.62, 0.02)
+  f.use('stone', 0xbdb5a4)
+  f.box(0, 0, z - 0.1, 2 * e, floor, 0.66, 0.015)
+  for (let i = 1; i < posts.length; i++) {
+    const l = posts[i - 1] + 0.16,
+      w = (posts[i] - 0.16 - l) / 4
+    for (let k = 0; k < 4; k++)
+      f.at(l + (k + 0.5) * w, floor, z - 0.12, 0, () => {
+        const side = w / 2 - 0.05
         f.use('wood', 0xe9e5da)
-        for (const q of [-0.46, 0.46]) f.box(q, 0, 0, 0.09, 2.85, 0.045, 0.006)
-        for (const y of [0, 0.72, 1.78, 2.75]) f.box(0, y, 0, 0.84, 0.1, 0.045, 0.006)
-        f.box(0, 0.08, 0, 0.84, 0.66, 0.02)
+        for (const q of [-side, side]) f.box(q, 0, 0, 0.09, 2.92, 0.045, 0.006)
+        for (const y of [0, 0.72, 1.78, 2.82]) f.box(0, y, 0, 2 * side, 0.1, 0.045, 0.006)
+        f.box(0, 0.08, 0, 2 * side, 0.66, 0.02)
         f.use('pane', 0x9aa5a6)
-        f.quad([-0.42, 0.8, 0], [0.42, 0.8, 0], [0.42, 2.76, 0], [-0.42, 2.76, 0])
+        f.quad([-side, 0.8, 0], [side, 0.8, 0], [side, 2.84, 0], [-side, 2.84, 0])
       })
-    }
+  }
 }
 
 // The short slopes with their fascia, drawn towards +z.
@@ -956,256 +961,6 @@ function peak(f: Form) {
   )
 }
 
-// Trusses, purlins and rafters over the open hall, and the walls beside it.
-function hall(f: Form) {
-  f.use('stone', 0x8b7f70)
-  f.box(0, floor - 0.2, 0, 2 * posts[3], 0.196, 2 * half.z + 0.1)
-  // Square tiles of fired clay, laid by hand.
-  const nx = 40,
-    nz = 31,
-    w = (2 * posts[3]) / nx,
-    d = (2 * half.z + 0.1) / nz
-  for (let i = 0; i < nx; i++)
-    for (let j = 0; j < nz; j++) {
-      const x = -posts[3] + (i + 0.5) * w,
-        z = -half.z - 0.05 + (j + 0.5) * d
-      const a = w / 2 - 0.005,
-        b = d / 2 - 0.005
-      const y = floor + 0.0015 * f.random()
-      f.use('stone', [0xb0644a, 0xa85c44, 0xb97058, 0x9f5a46][Math.floor(4 * f.random())], f.vary(0.07))
-      f.quad([x - a, y, z + b], [x + a, y, z + b], [x + a, y, z - b], [x - a, y, z - b])
-    }
-  f.use('stone', 0xbdb5a4)
-  for (const s of [-1, 1])
-    f.box(0, -0.1, s * (half.z + 0.17), 2 * posts[3] + 0.4, 0.1 + floor / 2, 0.42, 0.015)
-  const wood = (k = 1) => f.use('wood', beam, k * f.vary(0.08))
-  for (const x of posts) {
-    const end = Math.abs(x) > 5
-    const edge = (z: number) => roofAt(x, z) - 0.2
-    wood()
-    f.box(x, 5.7, 0, 0.24, 0.32, 2 * half.z - 0.2, 0.025)
-    const crown = roofAt(x, 0) - 0.35
-    if (crown > 6.2) {
-      wood()
-      f.box(x, 6.02, 0, 0.22, crown - 6.02, 0.22, 0.02)
-    }
-    for (const s of [-1, 1]) {
-      wood()
-      f.box(x, floor, s * (half.z - 0.3), 0.24, 5.6 - floor, 0.24, 0.02)
-      f.box(x, floor, s * (half.z - fin), 0.22, 5.6 - floor, 0.22, 0.02)
-      wood()
-      f.bar([x, 4.6, s * (half.z - fin)], [x, 5.72, s * (half.z - fin - 1.15)], 0.16, 0.18)
-      wood()
-      f.bar([x, 6.0, s * 2.2], [x, Math.min(edge(1.4), 8.6), s * 1.2], 0.16, 0.18)
-      wood()
-      f.bar([x, edge(half.z), s * half.z], [x, edge(0.2), s * 0.2], 0.18, 0.22)
-      // The fin: panels on a rail, with a glazed case on each side.
-      f.use('plaster', lime)
-      f.box(x, floor, s * (half.z - 0.3 - (fin - 0.3) / 2), 0.1, 3.4, fin - 0.35)
-      wood()
-      f.box(x, 3.45, s * (half.z - fin / 2 - 0.1), 0.16, 0.16, fin, 0.012)
-      for (const e of [-1, 1])
-        if (!end || e === -Math.sign(x)) showcase(f, x + e * 0.29, s * (half.z - 1.24), e)
-    }
-  }
-  // Purlins from end to end, then the boards of the closed rooms beside.
-  for (const z of [-2.3, 0, 2.3]) {
-    const y = Math.min(roofAt(posts[3], z), roofAt(0, z)) - 0.28
-    wood()
-    f.box(0, z ? Math.min(y, 8.2) : 8.2, z, 2 * posts[3], 0.22, 0.18, 0.02)
-  }
-  for (const s of [-1, 1])
-    for (const side of [-1, 1])
-      for (let q = 0.7; q < 5.7; q += 0.7) {
-        wood(0.95)
-        const z0 = (q * roof.side) / roof.front
-        if (z0 < 4.2)
-          f.bar(
-            [side * q, roofAt(q, z0) - 0.17, s * z0],
-            [side * q, roofAt(q, 4.5) - 0.17, s * 4.5],
-            0.09,
-            0.12,
-          )
-      }
-  for (const s of [-1, 1]) {
-    const x = s * (posts[3] + 0.09)
-    const w = half.z - 0.16
-    const door = { half: 1.15, top: 2.65 }
-    const outline: P[] = [
-      [-w, 0],
-      [-door.half, 0],
-      [-door.half, door.top],
-      [door.half, door.top],
-      [door.half, 0],
-      [w, 0],
-    ]
-    const high = (z: number) => roofAt(x, z) - 0.05
-    for (let i = 0; i <= 12; i++) outline.push([w - (2 * w * i) / 12, high(w - (2 * w * i) / 12)])
-    f.at(x, 0, 0, s > 0 ? -90 : 90, () => {
-      // Its face to the hall looks back along -z of this frame.
-      f.use('plaster', lime)
-      f.slab(outline, -0.05, 0.1, [], true)
-      f.use('wood', beam, 0.9)
-      for (const e of [-1, 1])
-        f.box(e * (door.half + 0.06), floor, -0.06, 0.14, door.top - floor, 0.18, 0.012)
-      f.box(0, door.top, -0.06, 2 * door.half + 0.3, 0.16, 0.18, 0.012)
-      for (const y of [3.4, 5.7]) f.box(0, y, -0.07, 2 * w, 0.17, 0.1, 0.012)
-      for (const q of [-3, -1.5, 1.5, 3]) f.box(q, 3.55, -0.065, 0.14, 2.2, 0.09, 0.01)
-      // Glazed doors, shut: the restaurant and the flat are not entered.
-      f.at(0, floor, -0.02, 180, () => window(f, -door.half, 0, door.half, door.top - floor, 0, 4, 4))
-    })
-  }
-  stand(f)
-}
-
-// A small turned piece: foot, neck, swelling and lip.
-const turned = (y: number, h: number, r: number) => {
-  const out: number[][] = [[y, r * 0.72]]
-  for (let i = 0; i <= 12; i++) {
-    const t = i / 12
-    out.push([y + 0.015 + (h - 0.015) * t, r * (0.44 + 0.22 * Math.cos(9 * t) + 0.1 * (1 - t))])
-  }
-  return [...out, [y + h, 0]]
-}
-
-// A case of glass on a turned-leg table. What stood in them is only known by
-// name: clocks of Lip and Uti, Salins ware, turned wood, paper, spectacles.
-function showcase(f: Form, x: number, z: number, side: number) {
-  f.at(x, floor, z, side > 0 ? 90 : -90, () => {
-    f.use('wood', 0x8a6a45)
-    f.box(0, 0.76, 0, 1.12, 0.07, 0.36, 0.01)
-    for (const s of [-1, 1])
-      for (const t of [-1, 1]) f.box(s * 0.5, 0, t * 0.13, 0.055, 0.76, 0.055, 0.008)
-    f.box(0, 0.14, 0, 1.0, 0.04, 0.28, 0.006)
-    f.use('plaster', 0xe4dcc8)
-    f.box(0, 0.83, 0, 1.06, 0.012, 0.32)
-    f.box(0, 1.22, -0.04, 1.02, 0.014, 0.2)
-    f.use('wood', 0x8a6a45)
-    for (const s of [-1, 1])
-      for (const t of [-1, 1]) f.box(s * 0.54, 0.83, t * 0.16, 0.024, 0.8, 0.024, 0.003)
-    for (const t of [-1, 1]) f.box(0, 1.61, t * 0.16, 1.1, 0.026, 0.026, 0.003)
-    for (const s of [-1, 1]) f.box(s * 0.54, 1.61, 0, 0.026, 0.026, 0.34, 0.003)
-    f.use('pane', 0xb8c2c2)
-    f.quad([-0.53, 0.84, 0.165], [0.53, 0.84, 0.165], [0.53, 1.61, 0.165], [-0.53, 1.61, 0.165])
-    f.quad([-0.53, 1.625, 0.16], [0.53, 1.625, 0.16], [0.53, 1.625, -0.16], [-0.53, 1.625, -0.16])
-    const kind = Math.floor(3 * f.random())
-    for (const y of [0.845, 1.234])
-      for (let i = 0; i < 6; i++) {
-        const q = -0.44 + 0.176 * i + 0.03 * (f.random() - 0.5),
-          d = -0.03 + 0.04 * (f.random() - 0.5)
-        const r = 0.045 + 0.02 * f.random(),
-          h = 0.1 + 0.13 * f.random()
-        if (kind === 0) {
-          // Round clocks on small feet.
-          f.use('wood', [0x5b3a22, 0x2f2a26, 0x8f6a3e][i % 3])
-          f.box(q, y, d, 1.7 * r, 0.03, 0.05, 0.004)
-          f.at(q, y + 0.03 + r * 1.2, d, 0, () => {
-            f.at(
-              0,
-              0,
-              0,
-              0,
-              () => {
-                f.use('metal', 0xb79a5c)
-                f.lathe(
-                  0,
-                  0,
-                  [
-                    [-0.02, 0],
-                    [-0.02, r * 1.2],
-                    [0.022, r * 1.2],
-                    [0.026, r * 1.05],
-                  ],
-                  20,
-                )
-                f.use('glaze', 0xf1ede0)
-                f.lathe(
-                  0,
-                  0,
-                  [
-                    [0.02, r * 1.06],
-                    [0.021, 0],
-                  ],
-                  20,
-                )
-                f.use('metal', 0x26241f)
-                f.box(0, 0.022, -r * 0.35, 0.004, 0.002, r * 0.7)
-                f.box(r * 0.22, 0.022, 0, r * 0.45, 0.002, 0.004)
-              },
-              Math.PI / 2,
-            )
-          })
-        } else if (kind === 1) {
-          // Tin-glazed ware: bowls, jugs and plates.
-          f.use('glaze', [0xe9e6da, 0xdfe3e0, 0x9fb3c9, 0xe6d9b8][Math.floor(4 * f.random())])
-          if (i % 3 === 2)
-            f.at(
-              q,
-              y + r * 1.4,
-              d - 0.04,
-              0,
-              () =>
-                f.lathe(
-                  0,
-                  0,
-                  [
-                    [0, 0],
-                    [0.006, r],
-                    [0.022, r * 1.5],
-                    [0.017, r * 1.5],
-                    [0.012, 0],
-                  ],
-                  20,
-                ),
-              1.25,
-            )
-          else
-            f.lathe(
-              q,
-              d,
-              [
-                [y, r * 0.55],
-                [y + 0.01, r * 0.6],
-                [y + h * 0.45, r * (i % 2 ? 1.25 : 1)],
-                [y + h * 0.8, r * 0.7],
-                [y + h, r * 0.85],
-                [y + h, r * 0.75],
-                [y + h * 0.8, 0],
-              ],
-              18,
-            )
-        } else {
-          // Turned boxwood and pipes of briar from the Jura.
-          f.use('wood', [0xc79a5e, 0x9a6436, 0x6d3f22][i % 3], f.vary(0.08))
-          f.lathe(q, d, turned(y, h, r), 16)
-        }
-      }
-  })
-}
-// Round bench about a box of green plants in the middle of the hall.
-function stand(f: Form) {
-  f.use('wood', 0x8a6a45)
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4
-    f.at(0.52 * Math.sin(a), floor, 0.52 * Math.cos(a), (-a * 180) / Math.PI, () => {
-      f.use('wood', 0x8a6a45, f.vary(0.07))
-      f.box(0, 0.4, 0, 0.46, 0.045, 0.34, 0.01)
-      f.box(0, 0, 0.08, 0.07, 0.4, 0.07, 0.008)
-      f.box(0, 0, -0.18, 0.34, 0.62, 0.04, 0.008)
-    })
-  }
-  f.use('stone', 0x3a3024)
-  f.lathe(
-    0,
-    0,
-    [
-      [floor + 0.54, 0.34],
-      [floor + 0.56, 0],
-    ],
-    8,
-  )
-}
-
 // The chimney pot that shows beside the east dormer.
 function chimney(f: Form) {
   f.use('brick', 0xb98a72)
@@ -1230,7 +985,8 @@ function chimney(f: Form) {
   )
 }
 
-// The terraces of the restaurant: bowers of lattice with a table in each.
+// The terraces of the restaurant: bowers of lattice, as the plan draws them. No picture
+// shows their tables, so they stand empty.
 function terrace(f: Form) {
   const { screens, rows, terrace: t } = franche
   for (const s of screens)
@@ -1262,7 +1018,6 @@ function terrace(f: Form) {
       f.use('wood', blue)
       for (const z of [near - 0.1, (near + far) / 2, far + 0.1])
         f.box((s[0] + s[5]) / 2, 2.38, z, s[5] - s[0] + 0.5, 0.09, 0.06, 0.008)
-      for (let i = 1; i < s.length; i++) table(f, (s[i] + s[i - 1]) / 2, (near + far) / 2)
     }
   // Low walls of brick edge the beds under the hedges.
   f.use('stone', 0xb9b09d)
@@ -1271,52 +1026,6 @@ function terrace(f: Form) {
     f.box((s * (t.outer + t.inner)) / 2, -0.05, t.far - 0.42, t.outer - t.inner + 0.9, 0.17, 0.1, 0.01)
   }
 }
-function table(f: Form, x: number, z: number) {
-  f.use('metal', 0x6a6c66)
-  f.lathe(
-    x,
-    z,
-    [
-      [0, 0.24],
-      [0.03, 0.22],
-      [0.05, 0.04],
-      [0.68, 0.03],
-      [0.7, 0.12],
-    ],
-    14,
-  )
-  f.use('plaster', 0xf2efe6)
-  f.lathe(
-    x,
-    z,
-    [
-      [0.56, 0.46],
-      [0.7, 0.41],
-      [0.735, 0.4],
-      [0.74, 0.39],
-      [0.74, 0],
-    ],
-    28,
-    0.035,
-    9,
-  )
-  f.use('glaze', 0x7d9ac0)
-  f.lathe(
-    x + 0.05,
-    z - 0.04,
-    [
-      [0.74, 0.03],
-      [0.8, 0.05],
-      [0.87, 0.025],
-      [0.9, 0.032],
-      [0.9, 0],
-    ],
-    12,
-  )
-  chair(f, x, z + 0.72, 180 + 12 * (f.random() - 0.5), blue)
-  chair(f, x, z - 0.72, 12 * (f.random() - 0.5), blue)
-}
-
 export function francheHouse() {
   const f = new Form(1970)
   for (const turn of [-90, 90])
@@ -1331,7 +1040,6 @@ export function francheHouse() {
       hallFront(f)
     })
   peak(f)
-  hall(f)
   chimney(f)
   terrace(f)
   return f

@@ -121,6 +121,7 @@ async function exercise(mobile, part = 'all') {
       const orb = document.querySelector('.photo-orb').cloneNode(true)
       orb.id = 'loose'
       orb.hidden = false
+      orb.classList.add('on')
       orb.style.transform = `translate(${innerWidth / 2 - 22}px,${innerHeight / 2 - 22}px)`
       orb.style.setProperty('--offset', '0px')
       orb.querySelector('.orb-preview').style.height = '150px'

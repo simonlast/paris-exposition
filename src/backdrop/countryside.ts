@@ -18,21 +18,38 @@ const heights = [
   [116, 63, 73, 57, 67, 52, 42, 49, 49, 48, 48, 52, 62, 100, 68, 47, 45, 47, 38, 39, 33, 35, 34, 31, 40, 60, 84, 86, 71, 78, 83, 56, 97, 158, 77, 168, 150, 171, 153, 120, 127, 124, 172, 123, 115, 27, 32, 37, 35, 34, 31, 29, 65, 64, 100, 96, 61, 55, 57, 70],
 ]
 const site = 35
+const turns = 120
+// The first two circles pass under the city's own streets. The third does too,
+// except where Montmartre rises straight behind them.
+const radii = [2900, 3150, ...circles, 19000]
+function level(k: number, i: number) {
+  const row = heights[Math.min(Math.max(k - 2, 0), heights.length - 1)]
+  const j = Math.floor(i / 2) % 60
+  const high = (i % 2 ? (row[j] + row[(j + 1) % 60]) / 2 : row[j]) - site
+  return k < 2 ? -14 : k < 3 && high < 30 ? Math.min(high, 0) - 2 : high
+}
+// Height of the country at a place, for what stands on it.
+export function rise(x: number, z: number) {
+  const r = Math.hypot(x, z),
+    k = Math.max(
+      1,
+      radii.findIndex((q) => q >= r),
+    )
+  const turn = ((((Math.atan2(x, -z) / (2 * Math.PI)) * turns) % turns) + turns) % turns
+  const i = Math.floor(turn),
+    s = turn - i,
+    t = (r - radii[k - 1]) / (radii[k] - radii[k - 1])
+  const along = (q: number) => level(q, i) * (1 - s) + level(q, i + 1) * s
+  return along(k - 1) * (1 - t) + along(k) * t
+}
 
 export function countryside(scene: T.Scene) {
-  const turns = 120
   const position: number[] = [],
     index: number[] = []
-  // The first two circles pass under the city's own streets.
-  const radii = [2900, 3150, ...circles, 19000]
   radii.forEach((r, k) => {
-    const row = heights[Math.min(Math.max(k - 2, 0), heights.length - 1)]
     for (let i = 0; i <= turns; i++) {
       const a = (i / turns) * 2 * Math.PI
-      const j = Math.floor(i / 2) % 60
-      const high = (i % 2 ? (row[j] + row[(j + 1) % 60]) / 2 : row[j]) - site
-      const y = k < 2 ? -14 : k < 3 ? Math.min(high, 0) - 2 : high
-      position.push(Math.sin(a) * r, y, -Math.cos(a) * r)
+      position.push(Math.sin(a) * r, level(k, i), -Math.cos(a) * r)
       if (!k || !i) continue
       const c = k * (turns + 1) + i,
         b = c - turns - 1

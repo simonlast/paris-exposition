@@ -283,7 +283,11 @@ function terrace() {
   whole('parapet', () => {
     const parts: T.BufferGeometry[] = []
     const tone = (s: number) => (u: number, h: number, w: number) =>
-      mix(0xc9c0ac, 0xe6dfcf, 0.5 + 0.25 * Math.sin(2.1 * u + s + 3 * h) + 0.25 * Math.sin(6.3 * h + 1.3 * u + w))
+      mix(
+        0xc9c0ac,
+        0xe6dfcf,
+        0.5 + 0.25 * Math.sin(2.1 * u + s + 3 * h) + 0.25 * Math.sin(6.3 * h + 1.3 * u + w),
+      )
     // Coursed base with open joints, a string course, then the plinth of the rail.
     for (const [low, high, deep, len] of [
       [0, 0.56, 0.4, 0.92],
@@ -293,7 +297,15 @@ function terrace() {
       const n = Math.round(long / len)
       for (let i = 0; i < n; i++)
         parts.push(
-          slab(c + long * ((i + 0.5) / n - 0.5), low, v, long / n - 0.006, high - low, deep, tone(i * 1.9 + low * 7)),
+          slab(
+            c + long * ((i + 0.5) / n - 0.5),
+            low,
+            v,
+            long / n - 0.006,
+            high - low,
+            deep,
+            tone(i * 1.9 + low * 7),
+          ),
         )
     }
     parts.push(

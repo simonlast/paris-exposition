@@ -1,15 +1,67 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 
+// Where a picture came from, so that it can be had again. One that is still on its
+// way has no size yet. `level` says how often the version that arrived was halved,
+// and `colour` whether that was done as the card does for colours.
+type Size = { width: number; height: number; level?: number; colour?: boolean }
+type Origin = Size & { url: string; flip: boolean; level: number }
+const origins = new WeakMap<T.Texture['source'], Origin>()
+export const originOf = (map: T.Texture) => origins.get(map.source)
+export const cameFrom = (
+  map: T.Texture,
+  url: string,
+  flip: boolean,
+  { width, height, level = 0, colour }: Size = { width: 0, height: 0 },
+) => void origins.set(map.source, { url, flip, width, height, level, colour })
+
+// Small versions of all large pictures, in one file. See tools/smallPictures.mjs.
+type Places = Record<string, [number, number, number, number, number, number]>
+let small: { file: Promise<Blob | undefined>; places: Places } | undefined
+/** Pictures that came small, until it is settled whether that is enough. */
+type Start = {
+  map: T.Texture
+  since: number
+  /** Whether the scene may open before it is known how this one is read. */
+  late?: boolean
+}
+export const starting = new Map<T.Texture['source'], Start>()
+/** From here on pictures arrive small. Only for a scene with a `keepPictures`. */
+export function openSmall(url: string, places: Places) {
+  if (!url) return
+  const file = fetch(url).then(
+    (response) => (response.ok ? response.blob() : undefined),
+    () => undefined,
+  )
+  small = { file, places }
+}
+// A build gives files in src an address of their own that ends in their name.
+export const nameOf = (url: string) =>
+  url
+    .replace(/^\.\//, '')
+    .replace(/[?#].*/, '')
+    .replace(/^.*\/assets\/(.*)-[\w-]{8}(\.\w+)$|^assets\/(.*)-[\w-]{8}(\.\w+)$/, '$1$2$3$4')
+/** The small version of a picture and what it stands for, if there is one. */
+export async function smallOf(url: string, flip: boolean) {
+  const place = small?.places[nameOf(url)]
+  const file = place && (await small!.file)
+  if (!file) return
+  const [at, length, level, width, height, colour] = place
+  const image = await decoded(file.slice(at, at + length, 'image/webp'), flip)
+  return { image, width, height, level, colour: !!colour }
+}
+
 // A drop-in TextureLoader that decodes away from the main thread. An <img>
 // is decoded inside the first draw that uses it, which holds up that frame.
 // The rows are flipped while decoding, so the texture arrives with flipY off.
 export class Pictures extends T.TextureLoader {
-  // Pass false for a picture whose first row belongs at v = 0.
+  // Pass false for a picture whose first row belongs at v = 0. Pass `whole` when code
+  // reads the picture, or it may arrive in a small version first.
   async loadAsync(
     url: string,
     _progress?: (event: ProgressEvent) => void,
     flip = true,
+    whole = false,
   ): Promise<T.Texture<any>> {
     // Tests load no pictures. A bitmap cannot be made from an SVG file.
     if (typeof createImageBitmap === 'undefined' || /\.svg|^data:image\/svg/.test(url)) {
@@ -17,7 +69,11 @@ export class Pictures extends T.TextureLoader {
       map.flipY = flip
       return map
     }
-    const map = new T.Texture(await picture(url, flip))
+    const first = whole ? undefined : await smallOf(url, flip)
+    const image = first?.image ?? (await picture(url, flip))
+    const map = new T.Texture(image)
+    cameFrom(map, url, flip, first ?? image)
+    if (first) starting.set(map.source, { map, since: performance.now() })
     map.flipY = false
     map.needsUpdate = true
     // The decoded copy is several times the size of the file.
@@ -31,9 +87,11 @@ export class Pictures extends T.TextureLoader {
 export async function picture(url: string, flip = false) {
   const response = await fetch(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
-  return createImageBitmap(await response.blob(), {
+  return decoded(await response.blob(), flip)
+}
+const decoded = (data: Blob, flip: boolean) =>
+  createImageBitmap(data, {
     imageOrientation: flip ? 'flipY' : 'from-image',
     premultiplyAlpha: 'none',
     colorSpaceConversion: 'none',
   })
-}

@@ -59,21 +59,22 @@ export const runs = {
     [106.8, 304.2],
   ],
   'Fence Constantine north': [
-    [119, 277.5],
-    [122.2, 274],
-    [122.2, 247],
-    [120, 245],
+    [117.4, 277.5],
+    [120.45, 274],
+    [120.45, 247],
+    [118.1, 245],
     [95, 245.5],
   ],
   // Plan V as far as x 118. The pavement beyond lies open in A45693S, with two
-  // booths on it, so the boards step back behind them and the trees.
+  // booths on it, so the boards step back behind them and the trees. The plan
+  // carries this line across the low quay, where A-144_0029 shows none.
   'Fence Orsay': [
     [106.2, 71.7],
     [118.6, 70.5],
     [118.35, 66.6],
     [150, 63.45],
     [186, 59.85],
-    [186, 41],
+    [186, 59.2],
   ],
   // Back of the gardens towards the Champs-Élysées, plan VI. The galleries and
   // the pavilion that filled two of these lengths are not built, so the boards
@@ -96,8 +97,11 @@ export const runs = {
     [143.2, -249.6],
     [143.4, -235.7],
     [144.4, -226.8],
-    [142.5, -220.8],
-    [129.1, -218.5],
+    [141.3, -220.7],
+  ],
+  // The back of the architects' club closes the ground in between.
+  'Fence behind the club': [
+    [129, -218.9],
     [126.4, -221.1],
     // Plan VI runs on to (65.5, -196). Our plot 63b still stands in the way there.
     [86, -204.4],
@@ -280,8 +284,8 @@ export const nailForms = fenceRuns.flatMap((run) => {
 
 // Gas lamps placed by the solved cameras of A47114 and A48046S.
 export const lamps: readonly Point[] = [
-  [138.79, 300.66],
-  [127.4, 300.34],
+  [134.4, 301.18],
+  [120.6, 300.73],
   [-126, 313.69],
   [-126, 286.67],
 ]

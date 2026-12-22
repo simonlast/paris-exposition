@@ -1,0 +1,38 @@
+# Greek pavilion
+
+C. Skyrianos, 1925, plot 80, a country house. Code: `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`.
+
+## Evidence
+
+| Source | Shows |
+|---|---|
+| [A45553](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_une_habitation_paysanne_-_A45553.jpg), 18 June 1925 | East and north sides: loggia, outer stair, porch, shutters, relief, creepers, irises |
+| [A47119S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_architecte_C._Skyrianos%2C_fontaine_de_Caracos_-_A47119S.jpg), 26 September 1925 | South gallery, terrace, fountain by Caracos, fence and chairs. The Danish brickwork behind |
+| [Plate II-79](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0245) of the official report | The whole house from the same path: both eaves, the round pier with its flagstaff, the ground floor window open, a board with SORTIE on the stair |
+| Plan VII of the official report. Link only | Outline, stair, walls and beds |
+
+## How it was measured
+
+Both cameras were solved together with the plan and one set of heights, to about 6 pixels of 2000. The first solution put both cameras 1 to 2 m too far away. The brick courses of Denmark at the edge of A47119S gave its horizon and its vanishing point, and the houses then stood 0.4 m from their places on the plan.
+
+| Part | Metres |
+|---|---|
+| House | 11.36 by 8.91, with a corner cut out for the stair |
+| Terrace floor, coping, eaves | 4.34, 5.25, 8.16 |
+| Arches of the gallery | spring at 3.0 on moulded beams |
+| Outer stair | 9 steps, a turn, 13 steps |
+
+## Which version
+
+The window under the terrace is shut, as in A45553. The plate shows it open. The board with SORTIE is only in the plate and is not built.
+
+## Inferred
+
+- The height of the flagstaff.
+- The west side beyond the fountain, the upper south windows behind the leaves, and the slopes of the roof.
+- The inside. The doors are shut.
+
+## Unknown
+
+- The words beside the arms over the porch. The plate shows five upright strokes on each side, so five strokes are built.
+- The figure of the fountain and the carving on its block stand empty until they can be carved from the plate.

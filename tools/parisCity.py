@@ -9,6 +9,7 @@ something of ordinary height stood there. Vertical photograph A-145_0002
 
   pip install numpy scipy shapely pillow
   python3 tools/parisCity.py .test/bdtopo            # --kerbs: only the kerbs of the Concorde
+                                                     # --streets: only the two streets beside the esplanade
 
 The folder caches the download. Writes public/city/houses.bin (houses and
 trees, little endian, deflated), public/city/ground.webp, kerbs.webp and
@@ -221,7 +222,7 @@ def pair(*corners):
     return [Polygon(corners), Polygon([(-3.6 - x, z) for x, z in corners])]
 
 
-MOAT = pair((-112.8, 742), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607), (-4.8, 613), (-15.3, 617),
+MOAT = pair((-112.8, 742), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607), (-4.8, 617.8), (-15.3, 617.8),
             (-43.5, 617), (-43.5, 623), (-104.3, 633), (-104.3, 742))
 FORECOURT = box(-104.3, 617, 100.7, 744)
 LAWNS = (pair((-92, 647), (-31.3, 637.2), (-29, 642.4), (-92, 714))
@@ -297,6 +298,38 @@ GRAVEL = unary_union([slant(-845, -240, 50, 118), slant(-705, -285, -130, -110),
 CROSSING = Polygon([(-311, -116), (-262, -121), (-258, -90), (-311, -90)]).difference(LineString([(-330, -108), (-314, -109.5)]).buffer(4.2))
 PLACE = SQUARE.buffer(-1.5, join_style='mitre').buffer(1.5).difference(unary_union(ISLANDS))
 
+# Rue de Constantine and rue Fabert along the esplanade. Kerbs traced in site
+# metres from the vertical photograph A-145_0002, where they show as sharp lines
+# (z by 5 to 50 m, good to 0.3 m). The side of the fence keeps the lines of
+# plans I to III, as in src/ground/layout.ts. The rue de l'Université on the
+# west lies in shade there, so its two kerbs are inferred from the fronts.
+FLANKS = [box(119, 97, 160, 588).union(box(111, 284, 119.5, 301)), box(-160, 158.6, -124, 588)]
+FLANK_ROADS = [
+    Polygon([(121.55, 60), (134.7, 60), (134.7, 100), (134.5, 180), (134, 215), (133.8, 288), (133.5, 300), (133.4, 404),
+             (133.2, 470), (132.8, 505), (133, 540), (133, 600), (121.55, 600)]),
+    # The way in to the Porte Université-Constantine, from plan III
+    Polygon([(130, 289.51), (111.9, 288.51), (111.9, 295.41), (130, 296.41)]),
+    Polygon([(130, 288.7), (141, 288.6), (165, 287.8), (165, 298.9), (141, 299), (130, 299)]),
+    Polygon([(130, 405.6), (137, 405.3), (165, 403), (165, 410), (137, 412.3), (130, 412.6)]),
+    # Its first corner is that of the chart of the fair.
+    Polygon([(-126.7, 158.5), (-140.06, 158.54), (-139.09, 158.8), (-138.23, 159.3), (-137.5, 159.98), (-136.97, 160.83), (-136.67, 161.78),
+             (-136.5, 162.8), (-136.3, 170), (-135.9, 285), (-135.9, 340), (-135.8, 430), (-135.6, 470), (-135.6, 600), (-126.7, 600)]),
+    Polygon([(-133, 290), (-141, 290.2), (-165, 292), (-165, 304), (-141, 301.6), (-133, 301.2)]),
+    Polygon([(-133, 430.6), (-141, 430.9), (-165, 433.2), (-165, 440.2), (-141, 437.9), (-133, 437.6)]),
+]
+
+
+def flanked(roads):
+    """The survey's streets with the two beside the esplanade as they lay in 1925."""
+    # The way in to the gate turns on 4 m, as `sweep` draws it in layout.ts.
+    way = unary_union(FLANK_ROADS[:2]).buffer(4, quad_segs=16).buffer(-4, quad_segs=16)
+    streets = unary_union([way, *FLANK_ROADS[2:]])
+    # Pavements turn their corners on a radius of 2.4 m (A47114).
+    streets = streets.buffer(2.4, quad_segs=16).buffer(-2.4, quad_segs=16)
+    flanks = unary_union(FLANKS)
+    return unary_union([roads.difference(flanks), streets.intersection(flanks)])
+
+
 # Woods the present survey no longer holds, clear of the pavilions among them.
 PLOTS = json.loads((ROOT / 'src/places.json').read_text())
 GROVES = [g.difference(unary_union([box(p['x'] - p['w'] / 2, p['z'] - p['d'] / 2, p['x'] + p['w'] / 2, p['z'] + p['d'] / 2)
@@ -322,8 +355,15 @@ def main():
         line = transform(shape(f['geometry']), local, include_z=False)
         lanes.append((line, q['largeur_de_chaussee'] or 6))
         ways.append(line.buffer(max(3.5, 0.62 * (q['largeur_de_chaussee'] or 6))))
-    roads = unary_union([unary_union(ways).difference(FORECOURT).difference(CLEARED), PLACE, CROSSING])
-    kerbstones(roads)
+    roads = flanked(unary_union([unary_union(ways).difference(FORECOURT).difference(CLEARED), PLACE, CROSSING]))
+    if '--streets' not in sys.argv:
+        kerbstones(roads)
+    streetstones(roads)
+    if '--streets' in sys.argv:
+        # Only the two streets beside the esplanade, in the picture that is there.
+        path = ROOT / 'public/city/kerbs.webp'
+        edge = np.asarray(Image.open(path).convert('L'), 'f4') / 255 * 2 * KERB - KERB
+        return save_kerbs(trace_flanks(edge.copy(), roads))
     if '--kerbs' in sys.argv:
         return
     kerbs = roads.buffer(4.5).difference(FORECOURT)
@@ -548,19 +588,77 @@ def straighten(kerb):
     before the statue (A47212S). Today it bulges out there. The same line is
     `concordeGLSL` in src/ground/layout.ts."""
     p = np.array(kerb['line'], float).reshape(-1, 3)[:, :2]
-    x, z = p[:, 0] - 338.3, p[:, 1] + 155.3
+    x, z = p[:, 0] - 338, p[:, 1] + 147.1
     out, along = 0.995 * x - 0.0995 * z, 0.995 * z + 0.0995 * x
-    bulge = np.flatnonzero((out > 17.3) & (out < 40) & (along > -17) & (along < 24.7))
+    bulge = np.flatnonzero((out > 20.5) & (out < 40) & (along > -17) & (along < 24.7))
     if kerb['closed'] or not len(bulge):
         return kerb
     a, b = bulge[0], bulge[-1] + 1
     turn = np.radians(np.arange(0, 91, 15))
-    new = [(17.3 + 2 * np.sin(t), along[a] + 2 - 2 * np.cos(t)) for t in turn] + [(19.3, 24.5)]
-    new = [(338.3 + 0.995 * u + 0.0995 * v, -155.3 - 0.0995 * u + 0.995 * v) for u, v in new]
+    new = [(20.5 + 2 * np.sin(t), along[a] + 2 - 2 * np.cos(t)) for t in turn] + [(22.5, 24.5)]
+    new = [(338 + 0.995 * u + 0.0995 * v, -147.1 - 0.0995 * u + 0.995 * v) for u, v in new]
     line = LineString([*p[:a], *new, *p[b:]])
     n = round(line.length)
     stones = [line.interpolate(k / n, normalized=True) for k in range(n + 1)]
     return {'closed': False, 'line': [v for k, q in enumerate(stones) for v in (round(q.x, 2), round(q.y, 2), k)]}
+
+
+def stones_of(run, fine=1):
+    """A point for every stone. With `fine`, that many to a stone where the kerb
+    bends, and only the two ends where it runs straight."""
+    n = round(run.length) * fine
+    p = np.array([run.interpolate(k / n, normalized=True).coords[0] for k in range(n + 1)])
+    keep = range(n + 1)
+    if fine > 1:
+        def thin(a, b):
+            t = np.linspace(0, 1, b - a + 1)[:, None]
+            off = np.linalg.norm(p[a:b + 1] - p[a] - t * (p[b] - p[a]), axis=1)
+            worst = int(off.argmax())
+            return [a] if off[worst] < 0.008 else thin(a, a + worst) + thin(a + worst, b)
+        keep = [*thin(0, n), n]
+    return {'closed': bool(run.is_ring), 'line': [v for k in keep for v in (round(p[k, 0], 3), round(p[k, 1], 3), k / fine if k % fine else k // fine)]}
+
+
+def streetstones(roads):
+    """Kerbs of the two streets beside the esplanade, with the road on the right.
+    Along the fence src/ground/kerbs.json has them already as far as z = 544."""
+    drawn = unary_union([box(110, 232, 128, 544), box(-131, 100, -120, 544)])
+    out = []
+    for g in parts(roads.intersection(box(-260, 60, 260, 640))):
+        g = orient(g, -1.0)
+        for ring in [g.exterior, *g.interiors]:
+            for flank in FLANKS:
+                cut = LineString(ring.coords).intersection(flank.buffer(-0.05).difference(drawn))
+                cut = linemerge(cut) if cut.geom_type == 'MultiLineString' else cut
+                for run in getattr(cut, 'geoms', [cut]):
+                    if run.geom_type == 'LineString' and run.length > 6:
+                        out.append(stones_of(run, 4))
+    path = ROOT / 'src/ground/streetKerbs.json'
+    path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    print(path.name, len(out), sum(len(k['line']) // 3 for k in out))
+
+
+def trace_flanks(edge, roads):
+    """Measure from the traced lines beside the esplanade. `edge` is changed."""
+    for flank in FLANKS:
+        x0, z0, x1, z1 = flank.bounds
+        i, j = [np.arange(round((a - o) / CELL), round((b - o) / CELL)) for a, b, o in ((x0, x1, X0), (z0, z1, Z0))]
+        spots = points(*[g.ravel() for g in np.meshgrid(X0 + (i + 0.5) * CELL, Z0 + (j + 0.5) * CELL)])
+        held = contains(flank.buffer(CELL), spots).reshape(len(j), len(i))
+        near = roads.intersection(flank.buffer(12))
+        prepare(near)
+        # Where the cut ends the road goes on, so measure from kerbs alone.
+        lines = near.boundary.intersection(flank.buffer(11))
+        traced = (np.where(contains(near, spots), 1, -1) * distance(lines, spots)).reshape(len(j), len(i))
+        edge[np.ix_(j, i)] = np.where(held, traced, edge[np.ix_(j, i)])
+    return edge
+
+
+def save_kerbs(edge):
+    im = Image.fromarray(np.rint((edge + KERB) / (2 * KERB) * 255).clip(0, 255).astype('u1'))
+    path = ROOT / 'public/city/kerbs.webp'
+    im.save(path, quality=92, method=6)
+    print(path.name, im.size, path.stat().st_size)
 
 
 def kerbstones(roads):
@@ -577,9 +675,7 @@ def kerbstones(roads):
             for run in getattr(cut, 'geoms', [cut]):
                 if run.geom_type != 'LineString' or run.length < 10:
                     continue
-                n = round(run.length)
-                stones = [run.interpolate(k / n, normalized=True) for k in range(n + 1)]
-                out.append({'closed': bool(run.is_ring), 'line': [v for k, p in enumerate(stones) for v in (round(p.x, 2), round(p.y, 2), k)]})
+                out.append(stones_of(run))
     out = [straighten(k) for k in out]
     path = ROOT / 'src/ground/concordeKerbs.json'
     path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
@@ -650,10 +746,7 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     keep = contains(near, spots) & (front[np.ix_(j * k, i * k)].ravel() > 10.5)
     patch = edge[np.ix_(j, i)]
     edge[np.ix_(j, i)] = np.where(keep, traced, patch.ravel()).reshape(patch.shape)
-    im = Image.fromarray(np.rint((edge + KERB) / (2 * KERB) * 255).clip(0, 255).astype('u1'))
-    path = ROOT / 'public/city/kerbs.webp'
-    im.save(path, quality=92, method=6)
-    print(path.name, im.size, path.stat().st_size)
+    save_kerbs(trace_flanks(edge, roads))
     mask = lambda g: np.asarray(raster(list(parts(g))).resize((w, d), Image.BOX), 'f4') / 255
     turf = np.maximum(turf * (1 - mask(kerbs)), 255 * mask(unary_union(lawns)))
     im = Image.fromarray(np.dstack((red, turf, red)).clip(0, 255).astype('u1'))

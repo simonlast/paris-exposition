@@ -23,6 +23,8 @@ export const basin = {
   ring: 6.1,
   pool: 2.9,
   kerb: 7.15,
+  // Half disc before each arch, round the middle of the wall.
+  disc: 1.95,
   arch: 45,
   open: 1.035,
   leg: 1.673,
@@ -30,8 +32,28 @@ export const basin = {
 }
 // Depth of the raised floor on either side, where its steps begin.
 export const back = 8.1
-// Square piers with chains between them, in metres from the middle.
-export const piers = { z: 9.2, x: Array.from({ length: 14 }, (_, i) => (i - 6.5) * 2.07) }
+// Square piers with chains between them, in metres from the middle of the
+// garden. The vertical air photograph shows the whole garden from above, to 10 cm:
+// fountain, pools, piers and halls all lie even about one middle. A47066 and A47087S,
+// solved together on it, agree within 4 pixels of 2000, and A47088S fits what they give.
+export const piers = { z: 9.14, x: Array.from({ length: 14 }, (_, i) => (i - 6.5) * 2.09) }
+// The rest of the garden, in metres from its own middle. `out` and `up` are how far
+// the pools go toward the halls and toward the piers.
+export const middle = { x: 0, z: 0.17 }
+export const pools = {
+  out: 9.55,
+  up: 7.77,
+  // Inner edges beside the walks to the halls and to the piers, and the corner
+  // of the plot that each pool goes round.
+  walk: 2.05,
+  path: 3.42,
+  plot: 4.98,
+  top: 0.655,
+  water: 0.44,
+}
+export const walk = { from: 4.3, inner: 1.45, h: 0.065 }
+export const fountain = { arm: 2.06, bed: 2.06 }
+export const cones = { x: 4.08, z: 4.13, r: 0.52 }
 // Walking height on the raised court: a ramp through the middle of the treads.
 export function terraceHeight(x: number, z: number) {
   const u = Math.abs(x - fit.x) / fit.scale,
@@ -63,21 +85,47 @@ const grown = (list: Solid[]): Solid[] => {
       : { ...s, x: k * s.x, z: k * s.z, w: k * s.w, d: k * s.d },
   )
 }
+// Eight-sided roofs of the air photograph. `cut` is the corner taken off.
+export const hall = { out: 19.9, z: 0.17, long: 19.9, deep: 15.8, cut: [3.1, 2.6] }
+// The bowed ends stand out in their middle. A47092S was taken close beside one.
+const bowed: Solid[] = [
+  { x: 0, z: 0, w: hall.long - 0.84, d: hall.deep },
+  { x: 0, z: 0, w: hall.long, d: 6.5 },
+]
+// Steps before the street doors. A47092S was taken from beside them.
+const steps = (s: number): Solid[] => [{ x: s * 11, z: 0, w: 1.6, d: 6.4 }]
 export const solids: Record<string, Solid[]> = {
   '37a': [
     ...grown(urns.map(({ x, z }) => ({ x, z, w: 2 * garden.plinth, d: 2 * garden.foot }))),
-    // Piers and hedges, open in the middle, then the four beds and the basin.
+    // Piers and what stands between them, then the garden, in metres.
     ...[-1, 1].flatMap((v): Solid[] => [
-      ...[-1, 1].map((u) => ({ x: u * 7.25, z: v * 8.75, w: 13, d: 1 })),
-      ...[-1, 1].flatMap((u) => [
-        { x: u * 7.05, z: v * 4.75, w: 4.4, d: 5.9 },
-        { x: u * 3.9, z: v * 6.4, w: 1.9, d: 2.7 },
-        { x: u * 4.1, z: v * 4.35, w: 0.9, d: 0.9 },
-      ]),
+      // Thinner than they are, because two photographers stood close: A47088S inside
+      // the south piers, A45505 between two northern piers with the lens over the hedge.
+      ...piers.x.map((x) => ({ x, z: v * piers.z, w: 0.55, d: 0.28 })),
+      ...[-1, 1].map((u) => ({ x: u * 8.4, z: v * 8, w: 10.5, d: 0.3 })),
+      ...[-1, 1].map((u) => ({ x: u * 2.07, z: v * piers.z, w: 1.6, d: 0.28 })),
+      ...[-1, 1].flatMap((u): Solid[] => {
+        const at = (x0: number, x1: number, z0: number, z1: number): Solid => ({
+          x: middle.x + (u * (x0 + x1)) / 2,
+          z: middle.z + (v * (z0 + z1)) / 2,
+          w: x1 - x0,
+          d: z1 - z0,
+        })
+        const out = pools.out
+        return [
+          at(pools.plot - 0.1, out, walk.inner, pools.up),
+          at(pools.path - 0.5, pools.plot, pools.plot - 0.1, pools.up),
+          at(walk.from, pools.plot, walk.inner, pools.walk),
+          { x: middle.x + u * cones.x, z: middle.z + v * cones.z, r: cones.r },
+        ]
+      }),
     ]),
-    { x: 0, z: piers.z - 0.5, w: 1.5, d: 0.9 },
-    { x: 0, z: 0, r: 2 },
+    // Chains, planters and the sign close the south row.
+    { x: 0, z: piers.z, w: 27.4, d: 0.28 },
+    { x: middle.x, z: middle.z, r: fountain.arm },
   ],
+  '37E': [...bowed, ...steps(1)],
+  '37W': [...bowed, ...steps(-1)],
   '37b': grown([{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall]),
   '18': [
     { x: 0, z: -1.12, w: 14.2, d: 16.1 },
@@ -87,8 +135,6 @@ export const solids: Record<string, Solid[]> = {
     { x: 0, z: 15, w: 14, d: 0.6 },
   ],
 }
-// Eight-sided roofs of the air photograph. `cut` is the corner taken off.
-export const hall = { out: 19.5, z: 0.8, long: 19.9, deep: 15.8, cut: [3.1, 2.6] }
 export const moves: Record<string, Move> = {
   '37a': {
     x: fit.x,

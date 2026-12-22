@@ -1,3 +1,4 @@
+import { mast } from './flags/mast.ts'
 import * as T from 'three'
 import { belgianCrown } from './belgianCrown.ts'
 import { belgianGround } from './belgianGround.ts'
@@ -247,17 +248,17 @@ function tallLight(x: number, z: number, posts = false) {
   }
   box(x, y - 0.13, out - 0.06, 0.13, 0.13, 0.1, iron)
 }
-// Flag furled round a tall pole, as on both dates.
+// A long flag, limp beside a tall pole, as on both dates (A47136S, A48040S). It is
+// nearly black there: in still air the black at the pole covers the other two.
 function flag(x: number, y: number, z: number) {
   drum(x, y, z, 0.3, 0.12, cap, 12)
   drum(x, y + 0.12, z, 0.2, 0.34, bed, 10, 0.7)
-  drum(x, y + 0.4, z, 0.055, 2.3, 0x4a4540, 8)
-  for (const [from, h, r, taper, off] of [
-    [2.5, 1.9, 0.09, 2, 0.03],
-    [4.4, 2, 0.18, 0.72, 0.05],
-    [6.4, 2.1, 0.13, 0.2, 0.02],
-  ])
-    drum(x + off, y + from, z - off, r, h, 0x37322f, 9, taper)
+  mast({ height: 7.5, foot: 0.06, tip: 0.035, colour: 0x4a4540, end: 'ball', cleat: 1.2 }, x, y + 0.4, z, {
+    kind: 'limp',
+    design: 'belgium',
+    drop: 0.08,
+    begin: x > 0 ? 10.8 : 4.8,
+  })
 }
 // Lower block between the hall and the galleries, with two rows of pierced
 // ornament on the side.
@@ -352,9 +353,9 @@ function belfry() {
         box(u, 23, -0.55, w, top - 23, 0.9, face)
     })
   // Low gabled roof, its boarded end towards the avenue.
-  box(0, 22.9, mid - 0.4, 6.4, 3.2, 5.3, 0x55483c)
+  box(0, 22.9, mid - 0.4, 5.8, 3.2, 5.3, 0x4d453d)
   for (const s of both) {
-    const run = 3.45,
+    const run = 3.13,
       rise = 0.95
     box(
       (s * run) / 2,
@@ -363,24 +364,24 @@ function belfry() {
       Math.hypot(run, rise),
       0.1,
       5.8,
-      0x5d5145,
+      0x534b43,
       0,
       0,
       -s * Math.atan2(rise, run),
     )
   }
-  relief('belgian-gable', gable, 0, 26.05, mid + 2.24, 1, 1, 1, 0x55483c)
+  relief('belgian-gable', gable, 0, 26.05, mid + 2.24, 1, 1, 1, 0x4d453d)
   // Lapped boards over the end wall and up into the gable.
   for (let k = 0; k < 14; k++) {
     const y = 24.3 + k * 0.19
-    const reach = Math.min(3.2, ((26.93 - y - 0.19) / 0.9) * 3.2)
+    const reach = Math.min(2.9, ((26.93 - y - 0.19) / 0.9) * 2.9)
     if (reach < 0.15) break
-    box(0, y, mid + 2.27, 2 * reach, 0.2, 0.05, [0x4f4338, 0x594c3f, 0x4a3f35][(k * 5) % 3], -0.09)
+    box(0, y, mid + 2.27, 2 * reach, 0.2, 0.05, [0x48413a, 0x514940, 0x433d37][(k * 5) % 3], -0.09)
   }
 }
 const gable = () => {
   const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute([-3.2, 0, 0, 3.2, 0, 0, 0, 0.9, 0], 3))
+  g.setAttribute('position', new T.Float32BufferAttribute([-2.9, 0, 0, 2.9, 0, 0, 0, 0.9, 0], 3))
   g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2))
   g.computeVertexNormals()
   return g

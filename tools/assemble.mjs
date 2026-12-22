@@ -3,11 +3,12 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
-import { linaStock } from './linaStock.mjs'
 import { displays } from './storefront/stock.mjs'
 
 // Files it reads besides code, for whoever keeps the result.
-export const reads = ['gilding', 'architecture', 'gantDisplay', 'trees'].map((name) => `src/${name}.bin`)
+export const reads = ['gilding', 'architecture', 'gantDisplay', 'south/laliqueCeiling', 'trees'].map(
+  (name) => `src/${name}.bin`,
+)
 const read = async (name) => {
   const data = await readFile(new URL(`../src/${name}.bin`, import.meta.url))
   // Zipped files begin so.
@@ -19,7 +20,7 @@ export async function assemble(mod) {
   T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
   const { streetMaterials } = await mod('streetMaterials')
   const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  const finishes = await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats), displays)
+  const finishes = await streetMaterials(Promise.resolve(coats), displays)
   const { decodeGilding } = await mod('gilding')
   const forms = decodeGilding(await read('gilding'))
   globalThis.window = {}
@@ -29,6 +30,8 @@ export async function assemble(mod) {
   const { decodeDisplay, displayKey } = await mod('gantDisplay')
   for (const [side, shape] of decodeDisplay(await read('gantDisplay')))
     reliefTemplate(displayKey(side), shape)
+  const { carveCeiling } = await mod('south/laliqueCeiling')
+  carveCeiling(await read('south/laliqueCeiling'))
   const { readTrees } = await mod('treeMesh')
   const { district } = await mod('district')
   // Drawing the beds empties the list of plants, so keep a copy for the checks.

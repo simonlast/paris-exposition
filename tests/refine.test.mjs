@@ -18,6 +18,7 @@ test('a shape that is exchanged for its pieces is drawn whole near by, in its pl
   }
   const card = {
     getContext: () => gl,
+    initTexture() {},
     state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
     properties: { get: () => ({ currentProgram: { program: gl } }) },
