@@ -26,7 +26,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47131S',
-    ev: 2.1,
+    ev: 1.9,
     name: 'L’Architecture · Painting by Henri Marret',
     stop: 5,
     ref: '1',
@@ -44,7 +44,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47165S',
-    ev: 2.2,
+    ev: 1.3,
     name: 'Les Jardins · Painting by Octave Guillonnet',
     stop: 5,
     ref: '1',
@@ -80,7 +80,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47170',
-    ev: 2.2,
+    ev: 1.8,
     name: 'Les Transports · Painting by Henri Marret',
     stop: 5,
     ref: '1',
@@ -98,7 +98,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47171',
-    ev: 1.9,
+    ev: 1.8,
     name: 'L’Enseignement · Painting by Henri Rapin',
     stop: 5,
     ref: '1',
@@ -154,7 +154,7 @@ export const survey: (Match & { scope: string })[] = [
   // stands over the south wall, a wine tower and the theatre over the east.
   {
     id: 'A46172S',
-    ev: 0.85,
+    ev: 0.8,
     name: 'Cour des Métiers · South-west corner',
     stop: 5,
     ref: '1',

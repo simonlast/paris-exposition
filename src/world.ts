@@ -101,7 +101,7 @@ export async function world(
   const air = airLight()
   const walkLight = parisLight('walk')
   // The colour that the bounced light was baked with.
-  const bakedSun = new T.Color(0xffe4c6)
+  const bakedSun = new T.Color(0xffefd9)
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -347,7 +347,7 @@ export async function world(
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(lens ? 0xffefd9 : 0xffdeb6)
+      sun.color.set(0xffefd9)
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
         ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [

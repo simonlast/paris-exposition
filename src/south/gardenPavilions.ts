@@ -146,7 +146,8 @@ function skylight() {
   )
 }
 function frosted() {
-  const g = slab(0, 0, 0, 7.3, 0.03, 7.3, 0xa4aaa4)
+  // One face to the sky. A slab would weaken the day twice in the light bake.
+  const g = painted(new T.PlaneGeometry(7.3, 7.3).rotateX(-Math.PI / 2).translate(0, 0.03, 0), 0xa4aaa4)
   g.name = 'lit frosted'
   return g
 }

@@ -13,7 +13,19 @@ export function parisLight(id: string) {
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
   const lift = id === 'walk' ? 1 : 1.25
-  return { sun, haze, strength: strength * lift, sky: sky * (1 + 0.48 * haze), environment, bounce }
+  // On a clear day with the sun at 37 degrees, level ground gets about three and
+  // a half times as much light from the sun as from the sky (CIE clear sky, IES
+  // tables). The sky used to give twice its part, and every shade looked lit from within. Thin
+  // cloud scatters more.
+  const share = 0.57 + 0.25 * haze
+  return {
+    sun,
+    haze,
+    strength: strength * lift,
+    sky: sky * (1 + 0.48 * haze) * share,
+    environment: environment * share,
+    bounce,
+  }
 }
 
 // A clouded sky carries a larger share of the light.
@@ -63,7 +75,7 @@ function exposure(id: string): {
       return { sun: paris(173, 8.88), haze: 0.55, strength: 2.7, sky: 1.3, environment: 1.05 }
     case 'A45534':
     case 'A45536':
-      return { sun: paris(june18, 7.2), haze: 0.57, strength: 3.6 }
+      return { sun: paris(june18, 7.2), haze: 0.57, strength: 2.7, sky: 0.72, environment: 0.58 }
     case 'A47152S':
       return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }
     // The east-facing carving catches a brighter sky than the sheltered
@@ -75,7 +87,7 @@ function exposure(id: string): {
     // Both façades face the morning. The plates show them evenly lit, so the
     // hour and the thin cloud are estimates.
     case 'A46137S':
-      return { sun: paris(june18, 7), haze: 0.9, strength: 2.7, sky: 0.9, environment: 0.7 }
+      return { sun: paris(june18, 7), haze: 0.9, strength: 1.9, sky: 0.62, environment: 0.5 }
     case 'A45525':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
     // A veiled July sky over the quay. The front has no cast shadow.
@@ -161,9 +173,10 @@ function exposure(id: string): {
     case 'A45545':
     case 'A45546':
       return { sun: paris(169, 14.3), haze: 0.5, strength: 3, sky: 0.9, environment: 0.75 }
-    // 1 July near noon. The path is bright, the piers and the whole box lie in shade.
+    // 1 July in the morning, with the sun behind the house. The path is bright, the
+    // roof and the whole front lie in shade.
     case 'A45631S':
-      return { sun: paris(182, 13.1), haze: 0.3, strength: 4.2, sky: 0.65, environment: 0.5 }
+      return { sun: paris(182, 9.6), haze: 0.3, strength: 2.4, sky: 0.22, environment: 0.17 }
     // Its back, under an even sky.
     case 'A45414S':
       return { sun: paris(157, 9), haze: 0.8, strength: 1.8, sky: 0.95, environment: 0.8 }
@@ -192,7 +205,7 @@ function exposure(id: string): {
     // 28 August. The wall towards the morning is lit under thin cloud, and the
     // eave throws only a narrow shadow.
     case 'A46149':
-      return { sun: paris(240, 9.3), haze: 0.5, strength: 3.8, sky: 0.7, environment: 0.6 }
+      return { sun: paris(240, 9.3), haze: 0.4, strength: 3.2, sky: 0.36, environment: 0.3 }
     // 12 May, middle of the afternoon. The south jamb and the crown of the arch lie in shade.
     // By the evening of the walk the houses across the street shade this front.
     case 'A47249S':
@@ -235,7 +248,14 @@ function exposure(id: string): {
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':
       // Early sun across the walk: the posts throw level bars over its floor.
-      return { sun: paris(243, 8.2), haze: 0.5, strength: 5.2, sky: 0.92, environment: 0.62, bounce: 3.2 }
+      return {
+        sun: paris(243, 8.2),
+        haze: 0.5,
+        strength: 5.2,
+        sky: 0.92,
+        environment: 0.62,
+        bounce: 3.2,
+      }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
     // White roof and a bright path under veiled sun, soft shade below the floor.
@@ -550,8 +570,10 @@ function exposure(id: string): {
     case 'A46203S':
       return { sun: paris(249, 14.5), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
     default:
-      // A clear evening. Direct sun carries about twice the light of the sky
-      // on level ground. Match bounceGrid.json after changing any of these.
-      return { sun: paris(june18, 17), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+      // 28 August, ten in the morning by the clocks of 1925, sun 37 degrees up.
+      // Of the hours tried it puts the most walls in sight into the sun: 31 percent
+      // from the photo places, against 17 at six in the evening in June. Change
+      // bounceGrid.json with the strengths, and trace all light again.
+      return { sun: paris(240, 9), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }
