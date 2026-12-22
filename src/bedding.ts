@@ -1102,7 +1102,7 @@ const species = {
   // A low edging with small silver leaves.
   silver: { grow: (w: Weave) => spindle(w, { dark: [0.2, 0.235, 0.17], fresh: [0.6, 0.62, 0.5], long: 0.1, leaf: 0.024, spread: 0.12, wide: 0.6 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
   tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
-  hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
+  hollyhock: { grow: hollyhock, fine: 3, near: 7, coarse: 1.7, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },

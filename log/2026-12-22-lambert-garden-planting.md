@@ -8,6 +8,7 @@
 - Pomone's troughs hold an evergreen with narrow upright leaves and a few red heads low in front. A45588S at full size shows it. The old row was covered with flowers.
 - Hollyhocks: big old leaves near the ground, a bare hand of pale stem, then the spire. Clumps with gaps.
 - Nasturtium leaves hang down to the grass at the edge, so no stalks show.
+- From the camera of A45593S the hollyhocks first cost 1.9 million triangles. With the lighter level from 7 m instead of 15 m they cost 0.8 million and look the same. The new shrubs cost 1.3 million there.
 
 ## Failed
 - Shoots stretched more than 1.4 times stand out of a mound as bare sticks.
