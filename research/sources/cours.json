@@ -1,0 +1,48 @@
+{
+ "A45534": {
+  "supports": [
+   "76"
+  ],
+  "shows": "The front, the hanging banners and the street lamp.",
+  "files": [
+   "src/banner.webp"
+  ]
+ },
+ "lombardia-italy": {
+  "type": "photograph",
+  "title": "Padiglione Italiano · side view",
+  "date": "1925",
+  "archive": "Lombardia Beni Culturali",
+  "link": "https://www.lombardiabeniculturali.it/fotografie/schede/IMM-6m030-0001617/",
+  "licence": "Link only",
+  "shows": "The dedication “Venetia et Histria” on the side wall.",
+  "supports": [
+   "83"
+  ]
+ },
+ "polito-brasini": {
+  "type": "plan",
+  "title": "Padiglione Italiano · 16 project drawings",
+  "maker": "Armando Brasini",
+  "date": "1924",
+  "archive": "Politecnico di Torino · MC.176",
+  "link": "https://collezionistoriche.polito.it/it//oggetti/3468-esposizione-di-parigi-1925-padiglione-italiano",
+  "licence": "Link only",
+  "shows": "Dimensioned plan at 1:50 and the rear elevation.",
+  "supports": [
+   "83"
+  ]
+ },
+ "pop-00159502": {
+  "type": "photograph",
+  "title": "Pavillon de l’Italie · three-quarter view",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159502",
+  "licence": "Link only",
+  "shows": "Front and side together.",
+  "supports": [
+   "83"
+  ]
+ }
+}
