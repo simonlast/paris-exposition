@@ -191,6 +191,10 @@ function arches(
   face.lineTo(length / 2 + 6, top)
   face.lineTo(a - 6, top)
   m.slab(face, 0, deck, tint)
+  // Stone setts between two paved footways.
+  m.box(0, top - 0.1, 0, length + 12, 0.14, deck * 0.62, 0x8d8a84)
+  for (const s of [-1, 1])
+    m.box(0, top - 0.1, s * deck * 0.405, length + 12, 0.28, deck * 0.19, 0xb3aa9a)
   for (const s of [-1, 1]) {
     // Voussoirs drawn as a slightly proud ring.
     for (let i = 0; i < count; i++) {
@@ -234,7 +238,9 @@ function arches(
 export function westBridges(m: Mass) {
   // Pont des Invalides, 1855: four arches. PH2641 records the allegories
   // on the middle pier, here a silhouette only.
-  m.at(-231, 0, 23, 2.29 + 90, () => {
+  // The straight-down photograph of 24 May 1925 has its axis at x -239 on
+  // the right bank and -229 on the left.
+  m.at(-234, 0, 22, 84.95, () => {
     arches(m, 124, 4, 3.6, 17.4, -0.14, -2.0, 0xc6b699)
     for (const s of [-1, 1]) m.figure(0, -3, s * 10.4, 3.6, pale)
   })

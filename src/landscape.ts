@@ -388,7 +388,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       box((end + turn) / 2, 0, 0, turn - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if ((i > 0 && i < end) || (s < 0 && i > -117.15 && i < -101.24)) continue
-        if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + 231) > 13)
+        if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
           box(i, 0, 0, 0.75, 1.35, 0.75, cream)
       }
     })
