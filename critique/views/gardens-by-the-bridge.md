@@ -119,6 +119,40 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
 
+## A45499S
+
+**Place Clichy · Both pavilions** · matters 4 of 5
+
+| Photograph | release 9 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45499S.webp" width="300" alt="Photograph A45499S"> | <img src="../../critique/pictures/A45499S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 50 |
+
+**release 14, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.
+2. The windows look unglazed: a stiff corrugated dress, a flat purple backing and many-sided pots. The plate has dark glass that mirrors statue, trees and fence, over a textile of ringed rosettes and full pleated drapery.
+3. The lawn with its broad pale stone border comes to the front of the plate. Ours is a large floor of big slabs with dark joints and the same grid in each slab.
+4. The post is ribbed brown timber with an opaque white drum and a thin spike. The plate has flat worn gilt, clear glass lanterns and a broad openwork blade.
+5. The rosette fence is one panel seen end-on with wire loops. The plate has a long run of red lattice with solid petals before a dense dark mass of trees.
+6. The great round jar stands on the sill by the right window in the plate, with trailing flowers; ours is smaller and behind the railing.
+7. The archer is a smooth mannequin with a blocky head.
+8. The plaster shows shiny raised dribbles at an angle, and grass climbs the wall in a black sawtooth.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Stone figure under the leaves | fail | fail | The statue is missing, two chairs stand there |
+| Lettering over the windows | fail | fail | Right words, but thick round tubes with a halo |
+| Windows and what is in them | fail | fail | A corrugated board dress behind no glass |
+| Post of gilt and glass | fail | fail | Timber cladding for worn gilt |
+| Archer, tablet and rosette fence | fail | fail | Wire-loop rosettes on one end-on panel |
+| Jar, chairs and bed | fail | fail | The jar is too small and in the wrong place |
+| Paving and lawn edge | fail | fail | The lawn is missing; the same grid in every slab |
+
+**Next:** The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.
+
 ## A45572S
 
 **La Maîtrise · North terrace** · matters 4 of 5
@@ -551,12 +585,3 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty
 1. The large metal and glass panel over the door: the photograph is packed edge to edge with bright, crisp shells, petals and facets. The scene has thinner, broken fragments with large empty grey areas, and the upper sign is dark and hard to read.
 2. The two corner urns beside the steps: the photograph shows pale blue-green, translucent glass with frosted points. The scene has opaque beige boxes with thick, solid points.
 3. Walls and planting: the photograph's walls are pale grey with fine, sharp veining and the trees are dark, dense domes. The scene's walls are browner and darker with smudged veining, and the trees are bright green with a see-through outer shell of leaves.
-
-## A45499S
-
-**Place Clichy · Both pavilions** · matters 4 of 5
-
-| Photograph | release 9 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45499S.webp" width="300" alt="Photograph A45499S"> | <img src="../../critique/pictures/A45499S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 50 |

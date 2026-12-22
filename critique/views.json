@@ -399,7 +399,7 @@
  "A45525": {
   "owner": "Italy and the outer pavilions",
   "matters": 4,
-  "next": "",
+  "next": "The two draped women beside the inscription are missing, and the slab hangs before bare brick. In the plate white stone niches tie it to the wall.",
   "simon": [],
   "verdicts": [
    {
@@ -412,6 +412,75 @@
      "The surroundings differ. The tall arched blue niche on the curved British wall, the double lamp posts and the dark mass of trees between and beside the buildings are missing; the scene has thin small trees, a bare wall, extra bollards and a plain pole at right."
     ],
     "holds": "The main block, cornices, columns, door and potted trees have the right proportions and places."
+   },
+   {
+    "release": "main gate 14d29def",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The two draped women beside the inscription are missing, and the slab hangs before bare brick. In the plate white stone niches tie it to the wall.",
+     "The front is pale, almost white in the plate, with brick, stone and marble close together. Ours splits into brown brick strips, grey-beige walls and clean white trim.",
+     "The side of the white pavilion is blank. The plate has a tall arch with a blue and orange mosaic border, a figure on a pedestal and two dark cone shrubs.",
+     "Between the buildings stand one small and one thin tree before a grey wall. The plate has a high dense dark mass of chestnut.",
+     "A big stepped block of stone cuts into the lower left corner; the plate has open ground there.",
+     "The square is one pale cream tone. The plate has a dark worn road against a lighter pavement.",
+     "Daylight shows between, above and below the leaves of the bronze door, as if the building were hollow.",
+     "The spire is shiny brown with yellow gold; the plate is pale grey-green, matt and ribbed, with silver-grey finials."
+    ],
+    "holds": "Both buildings, the lamp, the round trees, the flagpoles and the kiosk stand about where the plate has them.",
+    "close": [
+     {
+      "name": "Portal and figures",
+      "real": false,
+      "true": false,
+      "worst": "Both statues are missing; the slab floats"
+     },
+     {
+      "name": "Bronze door, steps and round trees",
+      "real": false,
+      "true": false,
+      "worst": "Flat boards with one thin wheel stamped eight times"
+     },
+     {
+      "name": "Brickwork and cornice",
+      "real": false,
+      "true": false,
+      "worst": "Long tan strips for a white and buff chequer"
+     },
+     {
+      "name": "White pavilion at the left",
+      "real": false,
+      "true": false,
+      "worst": "The mosaic arch with its figure is missing"
+     },
+     {
+      "name": "Lamp and side wall",
+      "real": false,
+      "true": false,
+      "worst": "Roundel like chewed wax, knobs like screw heads"
+     },
+     {
+      "name": "Trees and spire behind",
+      "real": false,
+      "true": false,
+      "worst": "Thin separate trees where a dark mass stands"
+     },
+     {
+      "name": "Paving",
+      "real": false,
+      "true": false,
+      "worst": "A stone block in the corner, one even tone"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -6467,7 +6536,7 @@
  "A45523S": {
   "owner": "Italy and the outer pavilions",
   "matters": 4,
-  "next": "",
+  "next": "The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.",
   "simon": [],
   "verdicts": [
    {
@@ -6480,6 +6549,75 @@
      "Wall detail: the photograph has strongly mottled brick, round carved medallions on both sides, lion heads under the roof and smooth columns. The scene has faint, even brick, no medallions or lion heads, and deeply fluted columns. It also adds potted trees along the steps, and the tall lamp post at the right is missing."
     ],
     "holds": "The building's overall mass, cornices, columns, blind windows and coffered door match closely in position."
+   },
+   {
+    "release": "main gate 14d29def",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.",
+     "Bright white plaster trim on flat beige walls. In the plate columns, walls and mouldings are close in tone, with stains, uneven blocks and dark runs under the cornice.",
+     "The brick is long thin strips in one beige. The plate has short bricks in strong light and dark, a lively speckle.",
+     "Medallions are melted lumps, the flying figures smooth tubes, and the lion heads of the top band are dark green rosettes.",
+     "The base swells in an S-curve over a fat roll. The plate has flat stepped courses of worn stone.",
+     "The door surround is a blotchy print with a white cord. The plate has blue-grey veined marble with square gilt studs. The door itself is dark worn wood with paired studs, not clean orange.",
+     "The tram rails across dark worn setts are missing, and the lamp is too thick and stands too far right.",
+     "Light leaks in dotted lines down the corners in the walking views."
+    ],
+    "holds": "The masses, the tablet with its text, the balcony, columns and the door stand where the plate has them. The round trees come from A45525.",
+    "close": [
+     {
+      "name": "Portal roof and capitals",
+      "real": false,
+      "true": false,
+      "worst": "Flying figures are smooth tubes with ball heads"
+     },
+     {
+      "name": "Figures in their niches",
+      "real": false,
+      "true": false,
+      "worst": "Both statues are missing"
+     },
+     {
+      "name": "Bronze door and frame",
+      "real": false,
+      "true": false,
+      "worst": "A camouflage print with a white cord for veined marble and gilt studs"
+     },
+     {
+      "name": "Brick panels and blind windows",
+      "real": false,
+      "true": false,
+      "worst": "Long thin strips for short speckled bricks"
+     },
+     {
+      "name": "Round medallion",
+      "real": false,
+      "true": false,
+      "worst": "Melted lumps, no figure to be read"
+     },
+     {
+      "name": "Cornice and roof edge",
+      "real": false,
+      "true": false,
+      "worst": "Dark rosettes for pale lion heads"
+     },
+     {
+      "name": "Steps, chairs and lamp",
+      "real": false,
+      "true": false,
+      "worst": "A swollen base like moulded plastic"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -6837,9 +6975,79 @@
  "A45499S": {
   "owner": "Gardens by the bridge",
   "matters": 4,
-  "next": "",
+  "next": "The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-14",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.",
+     "The windows look unglazed: a stiff corrugated dress, a flat purple backing and many-sided pots. The plate has dark glass that mirrors statue, trees and fence, over a textile of ringed rosettes and full pleated drapery.",
+     "The lawn with its broad pale stone border comes to the front of the plate. Ours is a large floor of big slabs with dark joints and the same grid in each slab.",
+     "The post is ribbed brown timber with an opaque white drum and a thin spike. The plate has flat worn gilt, clear glass lanterns and a broad openwork blade.",
+     "The rosette fence is one panel seen end-on with wire loops. The plate has a long run of red lattice with solid petals before a dense dark mass of trees.",
+     "The great round jar stands on the sill by the right window in the plate, with trailing flowers; ours is smaller and behind the railing.",
+     "The archer is a smooth mannequin with a blocky head.",
+     "The plaster shows shiny raised dribbles at an angle, and grass climbs the wall in a black sawtooth."
+    ],
+    "holds": "The lettering matches word for word, and the shop, posts, archer, Pomone and the bridge column stand in their places.",
+    "close": [
+     {
+      "name": "Stone figure under the leaves",
+      "real": false,
+      "true": false,
+      "worst": "The statue is missing, two chairs stand there"
+     },
+     {
+      "name": "Lettering over the windows",
+      "real": false,
+      "true": false,
+      "worst": "Right words, but thick round tubes with a halo"
+     },
+     {
+      "name": "Windows and what is in them",
+      "real": false,
+      "true": false,
+      "worst": "A corrugated board dress behind no glass"
+     },
+     {
+      "name": "Post of gilt and glass",
+      "real": false,
+      "true": false,
+      "worst": "Timber cladding for worn gilt"
+     },
+     {
+      "name": "Archer, tablet and rosette fence",
+      "real": false,
+      "true": false,
+      "worst": "Wire-loop rosettes on one end-on panel"
+     },
+     {
+      "name": "Jar, chairs and bed",
+      "real": false,
+      "true": false,
+      "worst": "The jar is too small and in the wrong place"
+     },
+     {
+      "name": "Paving and lawn edge",
+      "real": false,
+      "true": false,
+      "worst": "The lawn is missing; the same grid in every slab"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-9",
@@ -7510,7 +7718,7 @@
  "A46722S": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "Rebuild the two houses behind the garden: steep grey gables at left, brick with skylights at right.",
+  "next": "The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.",
   "simon": [],
   "verdicts": [
    {
@@ -7523,6 +7731,75 @@
      "The pergola is bright red and thick, with orange flowers on it. The photograph has thin, dark brown beams and almost bare tops."
     ],
     "holds": "Fountain, pergola, kerbs, steps and the wine tower line up."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3,
+     "shape": 3.5,
+     "art": 4,
+     "materials": 3.5,
+     "planting": 3,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.",
+     "The fountain: thin round hollow basins on a tight cluster of shafts that rise from the water, and a rim of stepped mouldings. Ours has solid many-sided plates on three spread pipes on a square slab, and a plain ring.",
+     "The round bed is a flat green sheet with straight seams, red and white geraniums and a thick kerb. The plate has rough grass, about eight compact dark purple shrubs and a thin low edge.",
+     "The ground is gravel. The plate has jointed paving laid in a pattern and a smooth pale band round the bed.",
+     "A hedge closes the pergola. The plate has an open sunlit way through it to distant pavilions.",
+     "The house at the left turns its gable away and shows a blank white wall; the plate has a sweeping dark slate roof and two gables before the tower.",
+     "The hedge is loose pale shoots and two big firs stand in front. The plate has a dense level dark hedge and slim black evergreens.",
+     "Loose leaves of a plant that stands close to the camera hang in the picture by the right evergreen, as big as pots."
+    ],
+    "holds": "Tower, pergola, checkered pillars, low walls with their black squares and the round bed stand about where the plate has them.",
+    "close": [
+     {
+      "name": "Child on the ball",
+      "real": false,
+      "true": false,
+      "worst": "A peg with a knob for a head, no legs"
+     },
+     {
+      "name": "Dish and columns",
+      "real": false,
+      "true": false,
+      "worst": "Solid polygon plates on three spread pipes"
+     },
+     {
+      "name": "Basin and round bed",
+      "real": false,
+      "true": false,
+      "worst": "A flat green sheet with geraniums"
+     },
+     {
+      "name": "Pergola and its pillars",
+      "real": false,
+      "true": false,
+      "worst": "A hedge closes the open way; timber like plastic"
+     },
+     {
+      "name": "Gabled house and tower",
+      "real": false,
+      "true": false,
+      "worst": "A blank wall where the slate roof and gables stand"
+     },
+     {
+      "name": "Hedge and evergreens",
+      "real": false,
+      "true": false,
+      "worst": "Leaves of a plant too close to the camera hang in the picture"
+     },
+     {
+      "name": "Herringbone paving",
+      "real": false,
+      "true": false,
+      "worst": "Gravel in place of paving"
+     }
+    ]
    }
   ],
   "pictures": []

@@ -234,6 +234,46 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.
 
+## A46722S
+
+**Collectionneur garden · Towards the avenue** · matters 4 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46722S.webp" width="300" alt="Photograph A46722S"> |  |
+| Outline score |  |
+
+**release 11, first look: 3 of 4 off**
+
+1. The house at left is a white box with a white roof edge. The photograph has steep grey gables with carved points and a balcony.
+2. The fountain ring is flat green paint with bright geraniums and a high kerb. The photograph has real turf, dark-leaved bushes and a basin with three rounded steps on stone paving.
+3. The pergola is bright red and thick, with orange flowers on it. The photograph has thin, dark brown beams and almost bare tops.
+
+**release 14, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3.5 · art 4 · materials 3.5 · planting 3 · light 2 · beauty 3
+
+1. The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
+2. The fountain: thin round hollow basins on a tight cluster of shafts that rise from the water, and a rim of stepped mouldings. Ours has solid many-sided plates on three spread pipes on a square slab, and a plain ring.
+3. The round bed is a flat green sheet with straight seams, red and white geraniums and a thick kerb. The plate has rough grass, about eight compact dark purple shrubs and a thin low edge.
+4. The ground is gravel. The plate has jointed paving laid in a pattern and a smooth pale band round the bed.
+5. A hedge closes the pergola. The plate has an open sunlit way through it to distant pavilions.
+6. The house at the left turns its gable away and shows a blank white wall; the plate has a sweeping dark slate roof and two gables before the tower.
+7. The hedge is loose pale shoots and two big firs stand in front. The plate has a dense level dark hedge and slim black evergreens.
+8. Loose leaves of a plant that stands close to the camera hang in the picture by the right evergreen, as big as pots.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Child on the ball | fail | fail | A peg with a knob for a head, no legs |
+| Dish and columns | fail | fail | Solid polygon plates on three spread pipes |
+| Basin and round bed | fail | fail | A flat green sheet with geraniums |
+| Pergola and its pillars | fail | fail | A hedge closes the open way; timber like plastic |
+| Gabled house and tower | fail | fail | A blank wall where the slate roof and gables stand |
+| Hedge and evergreens | fail | fail | Leaves of a plant too close to the camera hang in the picture |
+| Herringbone paving | fail | fail | Gravel in place of paving |
+
+**Next:** The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
+
 ## A45486
 
 **Cour des Métiers · Lalique fountain** · matters 5 of 5
@@ -625,23 +665,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beau
 | Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
 
 **Next:** The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
-
-## A46722S
-
-**Collectionneur garden · Towards the avenue** · matters 4 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46722S.webp" width="300" alt="Photograph A46722S"> |  |
-| Outline score |  |
-
-**release 11, first look: 3 of 4 off**
-
-1. The house at left is a white box with a white roof edge. The photograph has steep grey gables with carved points and a balcony.
-2. The fountain ring is flat green paint with bright geraniums and a high kerb. The photograph has real turf, dark-leaved bushes and a basin with three rounded steps on stone paving.
-3. The pergola is bright red and thick, with orange flowers on it. The photograph has thin, dark brown beams and almost bare tops.
-
-**Next:** Rebuild the two houses behind the garden: steep grey gables at left, brick with skylights at right.
 
 ## A45595S
 
