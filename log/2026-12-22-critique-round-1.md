@@ -260,3 +260,5 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45693S, Porte d'Orsay                              | italy a8b4e540        | italy 73d15237 | new           | new            | kept, 3 to 2: the two booths, clear dark trees                      |
 | CNAM-II-51, the Halte-relais                        | release 20            | first critique |               |                | 3: leaves like confetti, empty terrace, no great shrub              |
 | A46201, the fountain, the prow and the lion wall    | release 20            | first critique |               |                | 3: no chestnut wall, wax fountain figure                            |
+| A47152S, Pomone's front                             | release 20            | first critique |               |                | 2.5: sparse wire screen, one glowing face on the crown              |
+| A47970, La Stèle and Évolution                      | release 20            | first critique |               |                | 3: opaque glass wall, black side entrance                           |

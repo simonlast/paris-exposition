@@ -2939,7 +2939,7 @@
  "A47152S": {
   "owner": "Gardens by the bridge",
   "matters": 4,
-  "next": "",
+  "next": "Wire screen over the door has a few loose fans on bare grey glass; the plate is packed edge to edge with overlapping fringed discs and dense darts",
   "simon": [],
   "verdicts": [
    {
@@ -2952,6 +2952,45 @@
      "Walls and planting: the photograph's walls are pale grey with fine, sharp veining and the trees are dark, dense domes. The scene's walls are browner and darker with smudged veining, and the trees are bright green with a see-through outer shell of leaves."
     ],
     "holds": "Building shape, camera, bay windows, steps, doors and café chairs match closely."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "Wire screen over the door has a few loose fans on bare grey glass; the plate is packed edge to edge with overlapping fringed discs and dense darts",
+     "Right face of the roof crown glows cream-white like a lamp beside grey neighbours, probably a fault in the baked light",
+     "Smooth blank slabs, pale strips and a dark slit stand round both piers; the plate has patterned wall there",
+     "Wall drawing is faint smudges; the plate has crisp incised lines. Zigzag band under the cornice is nearly invisible",
+     "Door glass shows a blurred pixelated skyline; the open metal leaf is a dozen bent tubes where the plate has dense drapery",
+     "Uprights are flat brown, urns opaque beige; the plate has mottled dark gold and translucent patterned panels",
+     "Step tiles repeat the same white clusters; road is a cloudy smear",
+     "Round trees have even bright plastic leaves; the dark hedge and the long railing are missing"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Wire screen over the door",
+      "real": false,
+      "true": false,
+      "worst": "sparse fans"
+     },
+     {
+      "name": "Roof garden and crown",
+      "real": false,
+      "true": false,
+      "worst": "glowing face"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -8100,7 +8139,7 @@
  "A47970": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.",
+  "next": "Glass wall is opaque grey panels with a blank lit wall behind; the plate has cloud reflections over a dark deep interior",
   "simon": [],
   "verdicts": [
    {
@@ -8117,81 +8156,39 @@
    {
     "release": "release-11",
     "by": "round 1",
-    "off": 2.5,
+    "off": 3,
     "parts": {
      "layout": 2,
      "shape": 2.5,
      "art": 3,
-     "materials": 2.5,
-     "planting": 2.5,
+     "materials": 3,
+     "planting": 2,
      "light": 2.5,
      "beauty": 2.5
     },
     "finds": [
-     "The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.",
-     "The side entrance: a doorway with a room behind it, crisp carved relief, wide squared letters and a pale carved figure on the outer corner. The scene has a black rectangle, a blurred print and thin modern letters, and no figure.",
-     "The gate: every triangle is packed with fine scrolls and arcs. The scene has about ten thick, loose rings a leaf and dashes that join nothing.",
-     "The left porch: a white wall with a tall opening and a large jar, a stepped pylon with the sign on its face, and rows of light curved chairs. The scene has a stub of wall, a plain slab with the sign over its edge and one row of brown folding chairs.",
-     "The flower beds: low mounds of round pale blooms with a shaggy grass border, set back from the kerb. The scene has large bright leaves, square paper petals, no border, and beds almost on the kerb.",
-     "The porch roof has small dark slates. The scene has hard black and white stripes. The beam end is a loose box beside a gap."
+     "Glass wall is opaque grey panels with a blank lit wall behind; the plate has cloud reflections over a dark deep interior",
+     "Side entrance is a flat black rectangle and its relief a blurred grey print; the plate has a visible room and crisp spirals, grids and hatching",
+     "Side porch with its tall tapered opening and large jar is reduced to a strip",
+     "Gate has a few jagged rings; the plate is packed with overlapping scrolls",
+     "Corner sculpture, the statuette in the window and the rows of pale curved metal chairs are missing",
+     "Side roof is hard black and white stripes; the plate has fine irregular slates",
+     "Saw-toothed shadows under the sills and down the pylon; a beam ends in a loose box with a gap",
+     "Bed flowers are identical white pompoms on thin stems; stray white bars float on the Louvre terrace doors"
     ],
-    "holds": "The slanting front, the panes, both signs and both beds are in the right order.",
+    "holds": "First critique, without walking views, on release 20.",
     "close": [
-     {
-      "name": "Gate and glass wall",
-      "real": false,
-      "true": false,
-      "worst": "Sparse thick rings with stepped edges, and no reflection."
-     },
-     {
-      "name": "Sign La Stèle and pylon",
-      "real": false,
-      "true": false,
-      "worst": "The opening and the jar beside the pylon cannot be seen."
-     },
-     {
-      "name": "Sign L’Évolution and pylon",
-      "real": false,
-      "true": false,
-      "worst": "A dark box hangs beside the wall with a gap."
-     },
      {
       "name": "Side entrance and its relief",
       "real": false,
       "true": false,
-      "worst": "A flat black rectangle for a door."
+      "worst": "black slab and blur"
      },
      {
-      "name": "Flower beds",
+      "name": "Gate and glass wall",
       "real": false,
       "true": false,
-      "worst": "Flat white and pink squares."
-     },
-     {
-      "name": "Louvre terrace at left",
-      "real": false,
-      "true": false,
-      "worst": "Flat doors with a blue grid and a blotchy gold post."
-     },
-     {
-      "name": "Near the gate",
-      "real": false,
-      "worst": "Boards for upper panes, open holes for lower ones."
-     },
-     {
-      "name": "Near the right pylon",
-      "real": false,
-      "worst": "A plain slab with a gap beside it."
-     },
-     {
-      "name": "Near the side entrance",
-      "real": false,
-      "worst": "Light leaks along the foot of the recess."
-     },
-     {
-      "name": "Near the beds",
-      "real": false,
-      "worst": "Leaves hang over bare paving with no soil."
+      "worst": "opaque grey panels"
      }
     ]
    }

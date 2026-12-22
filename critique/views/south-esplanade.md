@@ -423,6 +423,41 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces
 
+## A47970
+
+**Goldscheider · La Stèle and L’Évolution** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47970.webp" width="300" alt="Photograph A47970"> | <img src="../../critique/pictures/A47970/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47970/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47970/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 51 | 55 | 58 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Huge beige slabs and an open frame float above and behind the roof across most of the picture. The photograph has only cloudy sky there.
+2. The light and wall tone are wrong. The photograph has bright white walls with crisp sunlit edges and soft reflections in pale glass; the scene has dull grey, stained walls and dark blue-grey glass.
+3. The entrance at right lacks depth and detail. The photograph shows hanging fabrics and depth inside the doorway and thin fine slates above; the scene has a flat black rectangle and coarse horizontal ribs for the roof, and the two white chairs beside it are missing.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. Glass wall is opaque grey panels with a blank lit wall behind; the plate has cloud reflections over a dark deep interior
+2. Side entrance is a flat black rectangle and its relief a blurred grey print; the plate has a visible room and crisp spirals, grids and hatching
+3. Side porch with its tall tapered opening and large jar is reduced to a strip
+4. Gate has a few jagged rings; the plate is packed with overlapping scrolls
+5. Corner sculpture, the statuette in the window and the rows of pale curved metal chairs are missing
+6. Side roof is hard black and white stripes; the plate has fine irregular slates
+7. Saw-toothed shadows under the sills and down the pylon; a beam ends in a loose box with a gap
+8. Bed flowers are identical white pompoms on thin stems; stray white bars float on the Louvre terrace doors
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Side entrance and its relief | fail | fail | black slab and blur |
+| Gate and glass wall | fail | fail | opaque grey panels |
+
+**Next:** Glass wall is opaque grey panels with a blank lit wall behind; the plate has cloud reflections over a dark deep interior
+
 ## A45506
 
 **Studium Louvre · Entrance side** · matters 4 of 5
@@ -941,47 +976,6 @@ layout 1 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 8. The wall is wide, smooth and even close up.
 
 **Next:** A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.
-
-## A47970
-
-**Goldscheider · La Stèle and L’Évolution** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47970.webp" width="300" alt="Photograph A47970"> | <img src="../../critique/pictures/A47970/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47970/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47970/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 51 | 55 | 58 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Huge beige slabs and an open frame float above and behind the roof across most of the picture. The photograph has only cloudy sky there.
-2. The light and wall tone are wrong. The photograph has bright white walls with crisp sunlit edges and soft reflections in pale glass; the scene has dull grey, stained walls and dark blue-grey glass.
-3. The entrance at right lacks depth and detail. The photograph shows hanging fabrics and depth inside the doorway and thin fine slates above; the scene has a flat black rectangle and coarse horizontal ribs for the roof, and the two white chairs beside it are missing.
-
-**release 11, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
-2. The side entrance: a doorway with a room behind it, crisp carved relief, wide squared letters and a pale carved figure on the outer corner. The scene has a black rectangle, a blurred print and thin modern letters, and no figure.
-3. The gate: every triangle is packed with fine scrolls and arcs. The scene has about ten thick, loose rings a leaf and dashes that join nothing.
-4. The left porch: a white wall with a tall opening and a large jar, a stepped pylon with the sign on its face, and rows of light curved chairs. The scene has a stub of wall, a plain slab with the sign over its edge and one row of brown folding chairs.
-5. The flower beds: low mounds of round pale blooms with a shaggy grass border, set back from the kerb. The scene has large bright leaves, square paper petals, no border, and beds almost on the kerb.
-6. The porch roof has small dark slates. The scene has hard black and white stripes. The beam end is a loose box beside a gap.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Gate and glass wall | fail | fail | Sparse thick rings with stepped edges, and no reflection. |
-| Sign La Stèle and pylon | fail | fail | The opening and the jar beside the pylon cannot be seen. |
-| Sign L’Évolution and pylon | fail | fail | A dark box hangs beside the wall with a gap. |
-| Side entrance and its relief | fail | fail | A flat black rectangle for a door. |
-| Flower beds | fail | fail | Flat white and pink squares. |
-| Louvre terrace at left | fail | fail | Flat doors with a blue grid and a blotchy gold post. |
-| Near the gate | fail |  | Boards for upper panes, open holes for lower ones. |
-| Near the right pylon | fail |  | A plain slab with a gap beside it. |
-| Near the side entrance | fail |  | Light leaks along the foot of the recess. |
-| Near the beds | fail |  | Leaves hang over bare paving with no soil. |
-
-**Next:** The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
 
 ## A47971S
 
