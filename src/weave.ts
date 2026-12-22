@@ -45,6 +45,13 @@ export class Weave {
   // For plants within arm's reach: scalloped leaves and separate petals.
   fine: boolean
   seed: number
+  // Where each vertex's own leaf is rooted, and the rank of that leaf from 0 to
+  // 1, for plants that lose their leaves one by one with distance. Stalks have
+  // rank 0. Below 0 a part keeps its size at any distance.
+  steady = false
+  seat: number[] = []
+  root: V = V(0, 0, 0)
+  rank = -1
   constructor(seed: number, coarse: number, fine = false) {
     this.rnd = random(seed)
     this.seed = seed
@@ -63,14 +70,22 @@ export class Weave {
   jit(d: number) {
     return (this.rnd() - 0.5) * 2 * d
   }
+  // Whether to draw the next leaf. Steady plants go through the motions for
+  // every leaf, so that whatever comes later falls in the same place.
   keep() {
-    return this.rnd() * this.coarse < 1
+    if (!this.steady) return this.rnd() * this.coarse < 1
+    this.rank = this.rnd()
+    return true
+  }
+  get missing() {
+    return this.steady && this.rank * this.coarse >= 1
   }
   get grown() {
-    return this.coarse > 1 ? Math.pow(this.coarse, 0.46) : 1
+    return this.coarse > 1 && !(this.steady && this.rank < 0) ? Math.pow(this.coarse, 0.46) : 1
   }
   vertex(p: V, n: V, c: Rgb, access: number, swing: number, kind: number, mark: Mark | number) {
     this.position.push(p.x, p.y, p.z)
+    this.seat.push(this.root.x, this.root.y, this.root.z, this.steady ? this.rank * this.coarse : -1)
     this.normal.push(n.x * 127, n.y * 127, n.z * 127, 0)
     // Square root keeps the dark greens apart in eight bits.
     for (const k of c) this.tone.push(255 * Math.sqrt(Math.min(1, Math.max(0, k))))
@@ -101,10 +116,13 @@ export class Weave {
   }
   // A leaf folded along its midrib. `along` leads from the stalk to the tip.
   oval(at: V, along: V, face: V, length: number, width: number, c: Rgb, access: number, swing: number) {
+    if (this.missing) return
+    this.root = at
     const side = V(0, 0, 0).crossVectors(along, face).normalize()
     const n = V(0, 0, 0).crossVectors(side, along).normalize()
     const l = length * this.grown,
-      w = width * this.grown * 0.5
+      // The simple outline below fills less of its length and width.
+      w = width * this.grown * 0.5 * (this.steady && this.coarse > 1 && width > 0.42 * length ? (length < 0.05 ? 1.35 : 1.25) : 1)
     const drop = 0.16 * l
     // Broad leaves round out where they are seen close.
     if (this.coarse === 1 && width > 0.42 * length) {
@@ -298,6 +316,7 @@ export class Weave {
   }
   // Three-sided stem through the given points.
   stem(path: V[], from: number, to: number, c: Rgb, access: number, swing = 0) {
+    this.rank = 0
     // Beyond the bed's edge a stalk is thinner than a pixel, and a trunk is
     // three points.
     if (this.coarse > 9) {
@@ -316,6 +335,7 @@ export class Weave {
       const u = V(d.z + 0.01, 0, -d.x).normalize(),
         w = V(0, 0, 0).crossVectors(d, u)
       const r = (from + (to - from) * t) * this.grown
+      this.root = p
       for (let k = 0; k < sides; k++) {
         const a = (k * 2 * Math.PI) / sides
         const out = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
@@ -387,6 +407,8 @@ export class Weave {
     swing: number,
     { petals = 5, wide = 1.05, curl = 0.2 } = {},
   ) {
+    if (this.missing) return void this.rnd()
+    this.root = at
     const u = V(face.z + 0.013, 0.02, -face.x).normalize(),
       w = V(0, 0, 0).crossVectors(face, u)
     const turn = this.rnd() * 6.3
@@ -427,6 +449,16 @@ export class Weave {
     g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(this.normal), 4, true))
     g.setAttribute('tone', new T.BufferAttribute(Uint8Array.from(this.tone), 4, true))
     g.setAttribute('data', new T.BufferAttribute(Uint8Array.from(this.data), 4, true))
+    // Fifths of a millimetre, for plants of up to 6.5 metres.
+    const near = (v: number) => Math.round(Math.max(-32767, Math.min(32767, v)))
+    g.setAttribute('seat', new T.BufferAttribute(Int16Array.from(this.seat, (v, i) => near((i % 4 < 3 ? 5000 : 32767) * v)), 4, true))
+    if (this.steady) {
+      // In order of rank, so that a lighter plant is a shorter run of the same.
+      const order = Array.from({ length: this.index.length / 3 }, (_, i) => 3 * i)
+      const rank = (i: number) => this.seat[4 * this.index[i] + 3]
+      order.sort((a, b) => rank(a) - rank(b) || a - b)
+      this.index = order.flatMap((i) => this.index.slice(i, i + 3))
+    }
     g.setIndex(this.index)
     g.computeBoundingSphere()
     g.name = name
