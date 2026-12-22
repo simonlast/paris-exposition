@@ -5,6 +5,7 @@ import {
   gantHood,
   gantLip,
   gantPorch,
+  porchDepth,
   gantProw,
   gantRain,
   gantRoof,
@@ -166,7 +167,7 @@ function rear() {
     relief('gant-prow-cap', gantProw(0.035, 0.1), a * 1.8, 4.97, 0, 1, 1, 1, coping)
   }
   relief('gant-porch', gantPorch, 0, 0, 0, 1, 1, 1, plaster)
-  relief('gant-lip', gantLip, 0, 0, 0.55, 1, 1, 1, edge)
+  relief('gant-lip', gantLip, 0, 0, porchDepth, 1, 1, 1, edge)
   // The door stands open in September, with a cord across it. Its head is a
   // little below a joint of the tiles, and plain plaster lines the opening.
   box(0, 0.679, 0.006, 0.95, 2.79, 0.012, dark)
@@ -278,6 +279,9 @@ export function gant(p: Place) {
     // The jambs of the porch cut the third of these.
     tiles(-0.475, -3, 0, 7)
     tiles(0.475, 3, 0, 7)
+    // One whole tile lines each cheek, from the back wall to the lip. A47967S sees
+    // its leaves in the shade.
+    for (const a of both) group(a * 1.66, 0, 0, 90 * a, () => tiles(0, 2 * a, 0, 6))
   })
   group(0, 0, -end, 180, entrance)
 }

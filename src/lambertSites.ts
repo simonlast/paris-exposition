@@ -37,8 +37,10 @@ export function lawnEdge(v: number, kerb: number): [number, number] {
 // A second lawn at the northern end in the east, behind the glove pavilion.
 // It holds one more shaft. The western one lies to the south.
 export const [annexNear, annexFar] = [-22.3, -26.4]
-export function annexEdge(v: number): [number, number] {
-  return [18.5, 30.3 + annexNear - v]
+// The aerial photograph shows the eastern grass from x 16.75, right beside the
+// steps of the pavilion.
+export function annexEdge(v: number, side: 1 | -1): [number, number] {
+  return [side > 0 ? 17.55 : 18.5, 30.3 + annexNear - v]
 }
 // In the east the second lawn is the southern end of the great octagon that
 // wraps the glove pavilion. The aerial photograph of 24 May 1925 gives its
@@ -50,6 +52,20 @@ export function courtEdge(v: number): [number, number] {
   return [22.3, far]
 }
 
+// The round-ended bed between the street and the porch of the glove pavilion.
+// Its outline is in the aerial photograph. A47967S, A47096S and A45593S show it
+// planted, with a tub like those of the gardens.
+export const [cornerFar, cornerNear] = [-28.05, -22.25]
+export function cornerEdge(v: number): [number, number] {
+  const [near, far] = [11.95, 13.75]
+  const t = v - cornerFar,
+    s = cornerNear - v
+  const round = (d: number, r: number) => (d >= r ? 0 : r - Math.sqrt(r * r - (r - d) * (r - d)))
+  return [near + Math.max(round(t, 0.8), round(s, 1.3)), far - Math.max(round(t, 0.8), round(s, 0.45))]
+}
+// On its line of sight in A47967S, which gives the depth of its near side.
+export const cornerTub = { u: 12.9, v: -24.85 }
+
 // The turf climbs from the kerb to the trellis. Each step of the kerb, the
 // plinths and the feet of the trellis were read as separate heights. The
 // lawn lies about a hand above the walk, which is level with the street kerb.
@@ -59,12 +75,15 @@ const smooth = (t: number) => {
   return k * k * (3 - 2 * k)
 }
 export function turf(u: number, v: number) {
-  // The bank under the shrubs of the annex, level again beyond them.
+  if (u < 14.5 && v < -21) return sill
+  // The bank under the shrubs of the annex, level again beyond them. It dies
+  // away gently towards the pavilion. A47096S.
   if (v < -half - 2)
     return (
       sill +
       0.36 *
         smooth((annexNear - 0.2 - v) / 1.6) *
+        smooth((u - 17.8) / 1.6) *
         smooth((v - annexFar + 5) / 4) *
         smooth((courtEdge(v)[1] - 0.3 - u) / 2)
     )
@@ -196,7 +215,11 @@ export function inLambert(x: number, z: number) {
       if (u > a - 0.35 && u < b + 0.35) return true
     }
     if (v < annexNear + 0.35 && v > annexFar - 0.35) {
-      const [a, b] = annexEdge(v)
+      const [a, b] = annexEdge(v, g.side)
+      if (u > a - 0.35 && u < b + 0.35) return true
+    }
+    if (g.side > 0 && v < cornerNear + 0.35 && v > cornerFar - 0.35) {
+      const [a, b] = cornerEdge(Math.max(cornerFar + 0.02, Math.min(cornerNear - 0.02, v)))
       if (u > a - 0.35 && u < b + 0.35) return true
     }
     if (g.side > 0 && v <= annexFar && v > courtFar - 0.35) {

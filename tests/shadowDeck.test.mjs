@@ -62,7 +62,7 @@ test('Only iron uses the deck. Near views and all archive cameras retain full PC
   const iron = compile(scene.children.find((o) => o.layers.isEnabled(10)))
   assert.match(
     iron.fragmentShader,
-    /mix\(sunShadow\(directionalShadowMap\[ i \][^;]+min\(deckLight\(cameraPosition \+ eyeOffset, solarDirection\), siteLight\([^;]+farWeight\(/,
+    /mix\(farWeight\([^;]+ sunShadow\(directionalShadowMap\[ i \][^;]+min\(deckLight\(cameraPosition \+ eyeOffset, solarDirection\), siteLight\([^;]+farWeight\(/,
   )
   assert.ok(!compile(scene.children.find((o) => o.isInstancedMesh)).fragmentShader.includes('deckLight'))
   assert.ok(iron.fragmentShader.includes('max(-.64,.14-.00030*station*station)'))
