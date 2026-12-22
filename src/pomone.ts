@@ -906,7 +906,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     rz = 0,
   ) {
     const mat =
-      c === wall || c === lip || c === base ? stone : c === pane || c === curtain || c === 0x544f4c ? glass : lead
+      c === wall || c === lip || c === base
+        ? stone
+        : c === pane || c === curtain || c === 0x544f4c
+          ? glass
+          : lead
     place(cube, mat, x, y + h / 2, z, w, h, d, c, -ry * rad, rx, rz)
   }
   // A47152S and A47153S. Phase is measured to the right on each face,
@@ -956,6 +960,28 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const n = Math.round(w / 0.099)
     const matrix = place(cube, stone, x, y + h / 2, z, w, h, d, tint, -bearing * rad)
     charts.set(matrix, [w / n, -n, 0, contrast])
+  }
+  // A flat sheet over the convex outline of the given points.
+  const sheets: T.BufferGeometry[] = []
+  function roofSheet(points: number[][], y: number, top: number) {
+    const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    const side = (list: number[][]) => {
+      const run: number[][] = []
+      for (const q of list) {
+        for (;;) {
+          const [a, b] = run.slice(-2)
+          if (!b || (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) > 1e-9) break
+          run.pop()
+        }
+        run.push(q)
+      }
+      return run.slice(0, -1)
+    }
+    const ring = [...side(sorted), ...side(sorted.reverse())]
+    const shape = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z)))
+    const sheet = new T.ExtrudeGeometry(shape, { depth: top - y, bevelEnabled: false })
+    sheet.setIndex([...Array(sheet.attributes.position.count).keys()])
+    sheets.push(sheet.rotateX(-Math.PI / 2).translate(0, y, 0))
   }
   function drum(y: number, r: number, h: number, c: number) {
     place(drumShape, finishes.stucco, 0, y + h / 2, 0, r, h, r, c)
@@ -1671,6 +1697,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           span = 2 * r + wider
         const lower = foot === 1.42
         const y = lower ? foot + band : foot
+        // One sheet closes the roof of each tier. The parts below all ended at
+        // one height, where they fought for the same depth.
+        const outline: number[][] = []
         if (lower) {
           box(middle, foot, (z + 7) / 2, span, band, z - 7, base)
           box(s * x, foot, z + 0.34, 2 * post, band, 0.69, base)
@@ -1715,15 +1744,17 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         )
         // The straight return continues the top of the clipped cap.
         // Keep the inner 80 mm overhang and the narrower 55 mm outer lip.
-        // Caps lie 6 mm over the walls, or the two would flicker in one plane.
-        box(middle - s * 0.0125, top - 0.15, (z + 7) / 2, span + 0.135, 0.156, z - 6.86, coping)
+        box(middle - s * 0.0125, top - 0.15, (z + 7) / 2, span + 0.135, 0.125, z - 6.86, coping)
+        for (const e of both)
+          for (const at of [6.93, z]) outline.push([middle - s * 0.0125 + (e * (span + 0.135)) / 2, at])
         // The dark head crosses the entire pale face on both upper tiers.
         // Match its outer edge to the post so the last 35 mm are covered.
         const capWidth = 2 * post + (lower ? 0.08 : 0.15)
         // Both October exposures show a single intermediate value
         // over the dark underside. Hue and surface finish are estimates.
         const fascia = 0x908478
-        box(s * x, top - 0.15, z + 0.48, capWidth, 0.156, 0.59, fascia)
+        box(s * x, top - 0.15, z + 0.48, capWidth, 0.125, 0.59, fascia)
+        for (const e of both) outline.push([s * x + (e * capWidth) / 2, z + 0.775])
         // A47152S and A47153S resolve two lower sills and five pitches.
         // The lower lights move towards the door within the existing posts.
         // The two short tiers share the pitch and have a continuous seat.
@@ -1829,7 +1860,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           sill - (lower ? 0.046 : 0.026),
           glassFace - 0.013,
           half * 2 + 0.102,
-          lower ? 0.056 : 0.039,
+          lower ? 0.056 : 0.052,
           0.075,
           frame,
         )
@@ -1916,7 +1947,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           // clipped faces, below a lighter coping. Centre the row on the
           // actual diagonal so that its pitch survives the unequal runs.
           const cap = lower ? 0.082 : 0.068
-          box(pivot, top - cap, z, w + 0.07, cap - 0.01, d + 0.07, coping, angle)
+          box(pivot, top - cap, z, w + 0.07, cap - 0.025, d + 0.07, coping, angle)
+          const [c, n] = [Math.cos(angle * rad), Math.sin(angle * rad)]
+          for (const e of both)
+            for (const f of both) {
+              const [u, v] = [(e * (w + 0.07)) / 2, (f * (d + 0.07)) / 2]
+              outline.push([pivot + u * c - v * n, z + u * n + v * c])
+            }
           const depth = 0.03
           beadCourse(
             s * x + a + side * s * (run / 2 + (depth * tip) / (2 * length)),
@@ -1930,6 +1967,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             0.56,
           )
         }
+        roofSheet(outline, top - 0.025, top + 0.012)
         box(s * x, top - 0.12, z + 0.76, 2 * post + 0.04, 0.046, 0.045, fascia)
       }
       box(
@@ -2180,8 +2218,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           cut(s * 1.08, y, 1.05, 3.05)
         }
         cut(0, y + 3.05, 5.43, h - 3.05)
-      }
-      else box(0, y, (r + 6.98) / 2, w, h, r - 6.98, c)
+      } else box(0, y, (r + 6.98) / 2, w, h, r - 6.98, c)
     }
     // A45587S and A45588S. The upper room steps in on both sides.
     // Return the coping to the width below along the pavilion wall.
@@ -2329,6 +2366,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     })
   entrance()
+  place(mergeGeometries(sheets), lead, 0, 0, 0, 1, 1, 1, coping)
   const bounds = staticBatches()
   const color = new T.Color()
   for (const [mat, list] of bins)

@@ -2,13 +2,18 @@ import * as T from 'three'
 import assert from 'node:assert/strict'
 
 // Reuse the assembled scene and full-district ray probe in abutmentSightlines.
-export function checkNortheast(first, walkable, mesh) {
+export function checkNortheast(first, { walkable, standHeight }, mesh) {
   const k = Math.hypot(1, 0.1)
   const site = (u, d, y = 1.72) => new T.Vector3((u - 0.1 * d) / k, y, -56 - (d + 0.1 * u) / k)
   const down = (u, d) => first(site(u, d), site(u, d, -8))?.point.y
   const clear = (u, d) => {
     const { x, z } = site(u, d)
     return walkable(x, z)
+  }
+  // Wherever a visitor can stand, the floor of the scene is under their feet.
+  const footed = (u, d, reach) => {
+    const { x, z } = site(u, d)
+    return !clear(u, d) || Math.abs(standHeight(x, z) - down(u, d)) < reach
   }
   assert.ok(mesh && mesh.geometry.index.count / 3 < 10000)
   // Sampling both the old bank line and the apron's interior exposes a
@@ -17,7 +22,7 @@ export function checkNortheast(first, walkable, mesh) {
     for (const d of [0.2, 8, 11]) {
       // (28,11) is inside the NE pedestal. Check the adjacent floor.
       const x = u === 28 && d === 11 ? 29 : u
-      assert.ok(!clear(x, d) && Math.abs(down(x, d) + 6) < 0.16, 'NE deck at ' + [x, d])
+      assert.ok(footed(x, d, 0.1) && Math.abs(down(x, d) + 6) < 0.16, 'NE deck at ' + [x, d])
     }
   }
   // Check the narrow wedge where the skewed coping slab meets the
@@ -60,7 +65,8 @@ export function checkNortheast(first, walkable, mesh) {
     [46.1, -4.83],
     [49, -5.59],
   ]) {
-    assert.ok(Math.abs(down(u, 19.7) - y) < 0.2 && !clear(u, 19.7), 'NE grade at ' + u)
+    assert.ok(Math.abs(down(u, 19.7) - y) < 0.2, 'NE grade at ' + u)
+    assert.ok(clear(u, 19.7) && footed(u, 19.7, 0.2), 'NE stairs shut, or a visitor floats at ' + u)
   }
   // Check the rail foundation below the tread line and the plot 62 return.
   for (const u of [36.5, 41.5, 45.7]) {
