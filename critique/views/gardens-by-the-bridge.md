@@ -647,6 +647,38 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
 
+## A45547
+
+**Lambert garden · The west row from the avenue** · matters 5 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45547.webp" width="300" alt="Photograph A45547"> | <img src="../../critique/pictures/A45547/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45547/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45547/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45547/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 49 | 50 | 48 | 48 |
+
+**release 11, first look: 1.5 of 4 off**
+
+1. The tops of the shafts are closed buds. The photograph shows open bundles of leaves with gaps between them.
+2. The arched niche is a dark red disc with a few plants. The photograph has a high bank of pale flowers in it, and the arch is lighter, orange red.
+3. The ground of the avenue is smeared in long streaks. The big trees behind the garden are missing. The second statue is hidden in the bushes.
+
+**Next:** Cut the shaft tops as open leaves and fill the niche with its bank of flowers.
+
+## A46194S
+
+**Lambert’s western garden · Shafts and flower stand** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46194S.webp" width="300" alt="Photograph A46194S"> | <img src="../../critique/pictures/A46194S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46194S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46194S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46194S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46194S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46194S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46194S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 54 | 54 | 51 | 51 | 54 | 53 | 53 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The scalloped backdrop and flower stand are a heavy flat brick red. The photograph shows a pale pink-cream fan with fine ribs and a pale stand with white pots; the posts are also too dark and too evenly red.
+2. The two statues are smooth simplified dolls. The photograph shows draped figures with folds, a clear pose and a natural outline; the scene has egg-like heads and tube-shaped bodies.
+3. The background is wrong. The photograph has dark trees behind the posts, and the round tea pavilion stands large and clear before the tower; the scene has bare blocky buildings, few trees, extra beige roofs at the left and a smaller, lower pavilion.
+
 ## A45568S
 
 **Place Clichy · Archer** · matters 3 of 5
@@ -710,39 +742,18 @@ layout 1.5 · shape 3.5 · art 3.5 · materials 3 · planting 2 · light 2 · be
 6. Central tree is bright and feathery; the plate has a dark dense one, and no orange tuft in it
 7. Paving is an even ruled grid, lettering too thick
 
+**release 23, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 1.5
+
+1. The carved post beside her is a rough stucco dummy with a spiky wig and no face; the photograph shows a crown of carved leaves and scrolls, undercut, on a low plinth
+2. The kerb is far wider and brighter than in the photograph, and the joints of the paving vanish at the left and behind the chairs
+3. The gold pillar of the pavilion behind is blotched like fur, with red flowers the photograph does not show
+4. The bushes and the tree are a saturated plastic green with gaps; the photograph has dense, russet, muted growth
+5. The bronze is a little soft and blotchy, with a simplified face and hands
+6. Striped wall panels like stretched texture on the shop front, and a kite-shaped ornament in the window
+
 **Next:** Sculpt the archer as one bronze body with a face and hands.
-
-## A45547
-
-**Lambert garden · The west row from the avenue** · matters 5 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45547.webp" width="300" alt="Photograph A45547"> | <img src="../../critique/pictures/A45547/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45547/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45547/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45547/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 49 | 50 | 48 | 48 |
-
-**release 11, first look: 1.5 of 4 off**
-
-1. The tops of the shafts are closed buds. The photograph shows open bundles of leaves with gaps between them.
-2. The arched niche is a dark red disc with a few plants. The photograph has a high bank of pale flowers in it, and the arch is lighter, orange red.
-3. The ground of the avenue is smeared in long streaks. The big trees behind the garden are missing. The second statue is hidden in the bushes.
-
-**Next:** Cut the shaft tops as open leaves and fill the niche with its bank of flowers.
-
-## A46194S
-
-**Lambert’s western garden · Shafts and flower stand** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46194S.webp" width="300" alt="Photograph A46194S"> | <img src="../../critique/pictures/A46194S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46194S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46194S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46194S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46194S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46194S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46194S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 54 | 54 | 51 | 51 | 54 | 53 | 53 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The scalloped backdrop and flower stand are a heavy flat brick red. The photograph shows a pale pink-cream fan with fine ribs and a pale stand with white pots; the posts are also too dark and too evenly red.
-2. The two statues are smooth simplified dolls. The photograph shows draped figures with folds, a clear pose and a natural outline; the scene has egg-like heads and tube-shaped bodies.
-3. The background is wrong. The photograph has dark trees behind the posts, and the round tea pavilion stands large and clear before the tower; the scene has bare blocky buildings, few trees, extra beige roofs at the left and a smaller, lower pavilion.
 
 ## A47099
 
