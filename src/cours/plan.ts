@@ -1,4 +1,5 @@
 import type { Place } from '../model.ts'
+import { outerHit } from '../outer/plan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -140,7 +141,9 @@ function gate(x: number, z: number, pad: number) {
   })
 }
 export const fittedCours = (p: Place) =>
-  p.kind === 'gate' || ['64', '65', '66', '68'].includes(p.ref) || (p.ref === '62' && p.w > 35)
+  p.kind === 'gate' ||
+  ['110', '112', '64', '65', '66', '68'].includes(p.ref) ||
+  (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
   return [(x - cx) * cos + (z - cz) * sin, (z - cz) * cos - (x - cx) * sin]
@@ -167,6 +170,7 @@ export function coursHeight(x: number, z: number) {
 }
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
+  if (p.ref === '110' || p.ref === '112') return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)
