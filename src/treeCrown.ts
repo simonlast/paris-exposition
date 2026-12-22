@@ -423,12 +423,12 @@ const begin = `
       blade3.xz=mat2(cos(turn3),sin(turn3),-sin(turn3),cos(turn3))*blade3.xz;
     }
     if(summerTime>0.){
-      // Each blade nods on its own stalk.
+      // Each blade nods on its own stalk, barely: it is a still summer day.
       float own=rank*811.;
       float quick=smoothstep(0.,.7,summerTime);
       vec3 where=(instanceMatrix*vec4(bud,1.)).xyz;
       float gust=.25+.75*smoothstep(-.2,1.2,sin(dot(where.xz,vec2(-.16,.07))+.74*summerTime));
-      float nod=quick*gust*.22*sin(4.1*summerTime+own), roll=quick*gust*.2*sin(5.3*summerTime+own*1.7);
+      float nod=quick*gust*.08*sin(2.6*summerTime+own), roll=quick*gust*.075*sin(3.3*summerTime+own*1.7);
       blade3+=vec3(0.,-blade3.z*nod,blade3.y*nod+blade3.x*roll);
     }
     // A leaf that swells for its neighbours grows from the foot of its stalk,
@@ -465,7 +465,7 @@ const begin = `
     float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
     float gust=.16+.84*smoothstep(.35,1.45,sin(phase)+.52*sin(phase*1.43+world.z*.08));
     float limb=.2+.8*smoothstep(1.,4.5,length(transformed.xz));
-    vec3 drift=smoothstep(0.,.7,summerTime)*limb*gust*vec3(.93,.2*sin(phase*2.1),-.36)*(.045+.02*sin(phase*2.7+world.y*.6));
+    vec3 drift=smoothstep(0.,.7,summerTime)*limb*gust*vec3(.93,.2*sin(phase*2.1),-.36)*(.018+.008*sin(phase*2.7+world.y*.6));
     transformed+=(drift*place)/stretch;
   }
 `
