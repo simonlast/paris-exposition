@@ -14,9 +14,12 @@ export const door = {
   middle: -0.2,
 }
 
-export function doorway() {
+// The last gateway of each side is wider, with seven figures. CNAM-III-5.
+export const lastDoor = { ...door, half: 3.4, relief: 2.5, open: 2.08 }
+
+export function doorway(size = door) {
   const g = new Shape()
-  const { half, relief, open, lintel, sill, head } = door
+  const { half, relief, open, lintel, sill, head } = size
   for (const turn of [0, 180])
     g.at(0, 0, door.middle, turn, () => {
       for (const s of [-1, 1]) {
@@ -55,7 +58,7 @@ export function doorway() {
         g.quad([-l, lintel, 0], [l, lintel, 0], [l, 5, 0], [-l, 5, 0])
         g.quad([-l, 5, 0], [-l + 0.17, 5, 0], [-l + 0.17, 5.1, 0], [-l, 5.1, 0])
         g.quad([l - 0.17, 5, 0], [l, 5, 0], [l, 5.1, 0], [l - 0.17, 5.1, 0])
-        g.slots(-l + 0.17, l - 0.17, 5, 5.1, 40, 0.42, 0.035)
+        g.slots(-l + 0.17, l - 0.17, 5, 5.1, Math.round(l * 23), 0.42, 0.035)
         g.quad([-l, 5.1, 0], [l, 5.1, 0], [l, sill, 0], [-l, sill, 0])
         g.quad([-l, sill, 0], [l, sill, 0], [l, sill, -0.1], [-l, sill, -0.1])
       })
@@ -68,13 +71,14 @@ export function doorway() {
       g.reeds(-0.15, 0.15, 0, lintel, 5, 0.022, 0.2)
     })
   // Hood. Its corners are cut on both sides.
+  const cut = half - 0.85
   const plan = (o: number) => [
-    [-1.86 - o * 0.4, 0.89 + o],
-    [1.86 + o * 0.4, 0.89 + o],
+    [-cut - o * 0.4, 0.89 + o],
+    [cut + o * 0.4, 0.89 + o],
     [half - 0.08 + o, 0.51 + o * 0.4],
     [half - 0.08 + o, -0.51 - o * 0.4],
-    [1.86 + o * 0.4, -0.89 - o],
-    [-1.86 - o * 0.4, -0.89 - o],
+    [cut + o * 0.4, -0.89 - o],
+    [-cut - o * 0.4, -0.89 - o],
     [-half + 0.08 - o, -0.51 - o * 0.4],
     [-half + 0.08 - o, 0.51 + o * 0.4],
   ]
@@ -98,19 +102,34 @@ export function doorway() {
   return g.geometry()
 }
 
-// CNAM-III-5 shows the last gateway shut by a grey wall with a dark board.
-// The avenue side is drawn. The other side repeats it.
-export function shutWall() {
+// Behind the last gateway stood an eight-sided recess, closed on the south and
+// drawn on the detailed plan. CNAM-III-5 looks into it from the north and shows
+// a grey back wall with a dark board. The ceiling is inferred.
+const recess = [
+  [-2.5, 0.05],
+  [-3, 0.9],
+  [-3, 2.7],
+  [-1.7, 4.4],
+  [1.7, 4.4],
+  [3, 2.7],
+  [3, 0.9],
+  [2.5, 0.05],
+]
+export function niche() {
   const g = new Shape()
-  g.block(0, 0, door.middle, 2 * door.open, door.lintel, 0.12)
+  const top = 5.1
+  for (let i = 1; i < recess.length; i++) {
+    const [a, b] = [recess[i - 1], recess[i]]
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const turn = (-Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
+    g.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, turn, () => g.block(0, 0, 0, long + 0.06, top, 0.14))
+  }
+  g.prism([...recess].reverse(), top - 0.12, top + 0.05, true)
   return g.geometry()
 }
 export function board() {
   const g = new Shape()
-  for (const turn of [0, 180])
-    g.at(0, 0, door.middle, turn, () => {
-      g.quad([-0.72, 1.1, 0.068], [0.86, 1.1, 0.068], [0.86, 2.67, 0.068], [-0.72, 2.67, 0.068])
-    })
+  g.block(0, 1.1, 4.29, 2.6, 2, 0.06)
   return g.geometry()
 }
 
@@ -121,8 +140,7 @@ export function booth(mirror = false) {
   const w = 0.96,
     d = 0.92,
     h = 1.93
-  for (const x of [-w / 2 + 0.05, w / 2 - 0.05])
-    for (const z of [-d / 2 + 0.05, d / 2 - 0.05]) g.block(x, 0, z, 0.08, 0.05, 0.08)
+  g.block(0, 0, 0, w - 0.06, 0.05, d - 0.06)
   g.block(0, 0.05, d / 2 - 0.02, w, h, 0.04)
   g.block(0, 0.05, -d / 2 + 0.02, w, h, 0.04)
   g.block(m * (-w / 2 + 0.02), 0.05, 0, 0.04, h, d - 0.08)

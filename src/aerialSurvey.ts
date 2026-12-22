@@ -7,6 +7,28 @@ import type { Match } from './matches.ts'
 // the surveyed corners of both palaces.
 export const survey: (Match & { scope: string })[] = [
   {
+    // Straight down, turned so that north is up. The same lens as the oblique plates
+    // puts the plane at 2,200 m, which the lean of the bridge pylons confirms.
+    // 8,600 marks shared with the rectified plan miss by 0.8 m on average.
+    id: 'A-145_0002',
+    flight: true,
+    orb: false,
+    name: 'The whole site · Straight down',
+    stop: 6,
+    ref: '6',
+    scope: 'Layout of the site',
+    near: 1000,
+    x: 62.07,
+    y: 2200,
+    z: 353.11,
+    eye: 2200,
+    yaw: 0.667,
+    pitch: -90,
+    fov: 26.5767,
+    shift: 0,
+    aspect: 2600 / 3600,
+  },
+  {
     id: 'A-144_0047',
     flight: true,
     name: 'Esplanade · From the air',
@@ -43,25 +65,6 @@ export const survey: (Match & { scope: string })[] = [
     fov: 19.0885,
     shift: 0.00267,
     aspect: 3600 / 2634,
-  },
-  {
-    id: 'A-145_0002',
-    flight: true,
-    name: 'Esplanade · From straight above',
-    stop: 6,
-    ref: '6',
-    scope: 'Ground within 2 m · tall roofs lean outwards as on the plate',
-    near: 100,
-    x: -65,
-    y: 1000,
-    z: 352,
-    eye: 1000,
-    yaw: 45.0,
-    pitch: -84.74791,
-    roll: 45.12053,
-    fov: 46.2,
-    shift: 0,
-    aspect: 1860 / 3520,
   },
   {
     id: 'pc-esplanade-day',

@@ -25,7 +25,7 @@ for (const i of [0, 1]) {
     mesh.applyMatrix4(matrix)
     scene.add(mesh)
   }
-  eastShop(put, { bronze, stone: bronze, stucco: bronze }, cube, plane, column, i, glass)
+  eastShop(put, { bronze, stone: bronze, stucco: bronze, kiss: [] }, cube, plane, column, i, glass)
 }
 scene.updateMatrixWorld()
 const panes = scene.children.filter((m) => m.material === glass)

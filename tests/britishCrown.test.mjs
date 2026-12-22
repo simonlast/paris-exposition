@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
+import { britishPlaster } from './britishScene.mjs'
+import { britishFrame } from '../src/britishMetal.ts'
 import { lens } from './galleryRoof.mjs'
 import { britishCrown } from '../src/britishCrown.ts'
 
@@ -128,15 +130,15 @@ test('Britain · folded crest and returned pendants fit both exposures', () => {
   console.log('A45536 rolled return', error.toFixed(1), 'px RMS, triangles', index.count / 3)
   assert.ok(error < 10)
 
-  // Check the lower tips in physical space independently of camera pose.
+  // The corners below step back three times, each step in front of its drops.
+  const built = britishPlaster(britishFrame())
   for (const sign of [-1, 1])
-    for (let i = 0; i < 6; i++) {
-      const z = -0.075 - 0.235 * i
-      const y = 10.366 - 0.03 * (Math.floor(i / 2) % 2)
+    for (const [i, depth] of [0.78, 0.55, 0.55, 0.39, 0.39, 0.295].entries()) {
       ray.set(
-        new T.Vector3(sign * 4.4, y - 0.128, z).applyMatrix4(mesh.matrixWorld),
+        new T.Vector3(sign * 4.4, 10.238, -0.075 - 0.235 * i).applyMatrix4(mesh.matrixWorld),
         new T.Vector3(-sign, 0, 0).transformDirection(mesh.matrixWorld),
       )
-      assert.ok(ray.intersectObject(mesh)[0]?.distance < 0.295)
+      const hit = ray.intersectObjects(built, false)[0]
+      assert.ok(Math.abs(hit?.distance - depth) < 0.012, sign + ' ' + i)
     }
 })
