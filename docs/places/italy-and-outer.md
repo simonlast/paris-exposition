@@ -1,7 +1,7 @@
 # Italy and the outer pavilions
 
 What to take next, with the Porte d'Honneur, Tourisme and Britain, is in [the record](../../critique/views/italy-and-the-outer-pavilions.md).
-The Italy thread also owns the main gate, the Tourisme pavilion and Britain.
+The Italy thread also owns the main gate. Tourisme, Britain, Alsace, Bretagne, Berry-Nivernais, the CGE tower, the Soviet and the Spanish pavilion belong to "Build the missing pavilions".
 
 ## Main gate (plot H)
 
@@ -22,8 +22,20 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 
 ## Porte d'Honneur
 
-- A tall orange and blue mast with pennants stands in the views CNAM-II-6, CNAM-II-80 and A47136S. None of the photographs has it there.
+- A tall orange and blue mast with pennants stands in the views CNAM-II-80 and A47136S. None of the photographs has it there.
 - From inside (CNAM-II-10) the Grand Palais dome seems to float, with sky under it.
+
+## Tourisme (plot 106)
+
+Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
+
+- The tower is 29.1 m high at x -33.9, z -162. Do not raise it to the published 35 m: three photographs from three sides rule that out.
+- The words on the board are those of the plate. The architect's drawing has other ones.
+- Open: the subjects of the glass frieze, the curved iron benches and the white direction post before the entrance (CNAM-II-6).
+
+## Plans from the official report
+
+The report's plans show the walls of every pavilion. They are for measuring and are not published here. On plan VII, turned 180 degrees, one metre is 12.74 pixels and north leans 6.5 degrees. The two north pylons of the bridge tie it to the scene to about 1.5 m.
 
 ## The outer pavilions
 

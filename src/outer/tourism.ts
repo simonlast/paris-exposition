@@ -12,7 +12,7 @@ export const tourist = {
   clock: { half: 1.24, plane: 1.24, foot: 23.28, top: 29.08, hub: 27.94, dial: 0.95 },
   // Upper sides of the three platforms over the entrance.
   eaves: [2.8, 3.78, 4.74],
-  porch: { left: -2.2, right: 2.58, front: 2.95, back: -2.7 },
+  porch: { left: -2.1, right: 2.58, front: 2.95, back: -2.7 },
   hall: { left: -5.8, right: 4.2, far: -28.1, near: -5.4, top: 3.95 },
   nave: { left: -3.1, right: 2.15, far: -24.6, top: 7.2, glass: 5.1 },
   // Covered stand for motor coaches beside the entrance.
@@ -54,13 +54,11 @@ function clockTower(f: Form) {
   wall(f, -half + 0.12, half - 0.12, blade.east, top - 0.35, -t, t)
   // Four platforms on each side, open between the clocks.
   for (const y of [25.28, 26.21, 27.17, 28.14])
-    for (const s of [-1, 1])
-      f.box(s * 0.93, y, 0, 1.5, 0.1, 2 * plane - 0.32, 0.01)
+    for (const s of [-1, 1]) f.box(s * 0.93, y, 0, 1.5, 0.1, 2 * plane - 0.32, 0.01)
   // Four small platforms in each angle of the cross, right under the clocks.
   for (const y of [21.8, 22.27, 22.72, 23.17])
     for (const s of [-1, 1])
-      for (const e of [-1, 1])
-        f.box(e * (t + 0.54), y, s * (t + 0.57), 1.08, 0.08, 1.14, 0.008)
+      for (const e of [-1, 1]) f.box(e * (t + 0.54), y, s * (t + 0.57), 1.08, 0.08, 1.14, 0.008)
 
   // Dial of round studs, with plain hands. South at a quarter past ten, as in
   // the plate. The north face showed the same time.
@@ -123,7 +121,31 @@ function searchlight(f: Form) {
           const a = (i * 2 * Math.PI) / n
           return [r * Math.cos(a), r * Math.sin(a), z]
         })
-    }
+      const rows = [
+        ring(-0.17, 0.06),
+        ring(-0.12, 0.14),
+        ring(0.1, 0.155),
+        ring(0.12, 0.17),
+        ring(0.15, 0.17),
+      ]
+      for (let k = 1; k < rows.length; k++)
+        for (let i = 0; i < n; i++)
+          f.quad(rows[k - 1][i], rows[k - 1][i + 1], rows[k][i + 1], rows[k][i])
+      for (let i = 0; i < n; i++) f.tri([0, 0, -0.17], rows[0][i + 1], rows[0][i])
+      f.use('metal', 0xb9bcb4)
+      for (let i = 0; i < n; i++) f.tri([0, 0, 0.13], rows[4][i], rows[4][i + 1])
+    },
+    -0.85,
+  )
+}
+
+// The words are in signs/tourism.ts.
+function board(f: Form) {
+  const { left: l, right: r, top: t } = notice,
+    b = eaves[2]
+  f.use('plaster', white)
+  wall(f, l, r, b, t, notice.face - 0.1, notice.face)
+}
 
 // Steel window or door: outer frame, bars and glass, over a dim room.
 function light(
@@ -160,6 +182,26 @@ function entrance(f: Form) {
   // Three thin platforms pass round the blades of the tower.
   f.use('plaster', white)
   for (const y of eaves) wall(f, left - 0.02, right, y - 0.1, y, back, front)
+  // Low white reflectors near the front edge, two on each of the lower
+  // platforms. The plate shows only their outline.
+  f.use('metal', 0xe6e2d8)
+  for (const y of [eaves[0], eaves[1]])
+    for (const x of [-1.28, 1.04])
+      f.lathe(
+        x,
+        2.45,
+        [
+          [y, 0.07],
+          [y + 0.03, 0.07],
+          [y + 0.05, 0.15],
+          [y + 0.12, 0.215],
+          [y + 0.13, 0.215],
+          [y + 0.125, 0.2],
+          [y + 0.065, 0.13],
+          [y + 0.055, 0],
+        ],
+        24,
+      )
   // Wall between the porch and the coach stand, with its little window.
   const [w0, w1] = [left - 0.2, left]
   const win = { a: 0.88, b: 1.66, foot: 1.6, top: 2.28 }
@@ -167,12 +209,15 @@ function entrance(f: Form) {
   wall(f, w0, w1, win.top, eaves[2], back, front)
   wall(f, w0, w1, win.foot, win.top, back, win.a)
   wall(f, w0, w1, win.foot, win.top, win.b, front)
-  f.at((w0 + w1) / 2, 0, (win.a + win.b) / 2, 90, () => light(f, -0.39, 0.39, win.foot, win.top, 0, [], 2))
+  f.at((w0 + w1) / 2, 0, (win.a + win.b) / 2, 90, () =>
+    light(f, -0.39, 0.39, win.foot, win.top, 0, [], 2),
+  )
   // Entrance hall: a tall white block behind the tower.
   f.use('plaster', white)
   const top = nave.top
   wall(f, left - 0.4, right - 0.3, eaves[2], top, back - 0.2, back)
-  for (const x of [left - 0.4, right - 0.3]) wall(f, x - 0.1, x + 0.1, eaves[2] - 1, top, hall.near, back - 0.1)
+  for (const x of [left - 0.4, right - 0.3])
+    wall(f, x - 0.1, x + 0.1, eaves[2] - 1, top, hall.near, back - 0.1)
   wall(f, left - 0.4, right - 0.3, top - 1.5, top - 1.4, hall.near, back - 0.1)
   // Glass doors with level bars fill the back of the porch.
   wall(f, left, right, eaves[0] - 0.1, eaves[2], back - 0.16, back - 0.02)
@@ -287,7 +332,8 @@ function bookingHall(f: Form) {
   const cx = (n.left + n.right) / 2,
     cz = (n.far + near) / 2,
     W = n.right - n.left - 0.7
-  for (let i = 0; i <= 8; i++) f.box(cx - W / 2 + (W * i) / 8, n.glass, cz, 0.035, 0.05, near - n.far - 0.7)
+  for (let i = 0; i <= 8; i++)
+    f.box(cx - W / 2 + (W * i) / 8, n.glass, cz, 0.035, 0.05, near - n.far - 0.7)
   for (let i = 0; i <= 12; i++)
     f.box(cx, n.glass + 0.005, n.far + 0.35 + ((near - n.far - 0.7) * i) / 12, W, 0.05, 0.05)
   f.use('pane', 0x8f9a96)
@@ -350,7 +396,15 @@ function bush(f: Form) {
       r = 0.2 + 0.4 * f.random(),
       h = 1 + 0.9 * f.random()
     const tip: XYZ = [x + Math.cos(a) * r, 0.28 + h, z + Math.sin(a) * r]
-    f.tube([[x + Math.cos(a) * 0.07, 0.26, z + Math.sin(a) * 0.07], [x + Math.cos(a) * r * 0.6, 0.28 + h * 0.6, z + Math.sin(a) * r * 0.6], tip], (t) => 0.018 - 0.012 * t, 5)
+    f.tube(
+      [
+        [x + Math.cos(a) * 0.07, 0.26, z + Math.sin(a) * 0.07],
+        [x + Math.cos(a) * r * 0.6, 0.28 + h * 0.6, z + Math.sin(a) * r * 0.6],
+        tip,
+      ],
+      (t) => 0.018 - 0.012 * t,
+      5,
+    )
     stems.push(tip)
   }
   for (const [sx, sy, sz] of stems)
