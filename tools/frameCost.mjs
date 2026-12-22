@@ -43,6 +43,25 @@ function installSwitches() {
       return draw.apply(this, a)
     }
   }
+  // Joined parts go to the card many at a time, through an extension.
+  const { getExtension } = gl
+  gl.getExtension = function (name) {
+    const found = getExtension.call(this, name)
+    if (name !== 'WEBGL_multi_draw' || !found || Object.hasOwn(found, 'multiDrawElementsInstancedWEBGL'))
+      return found
+    const draw = found.multiDrawElementsInstancedWEBGL
+    found.multiDrawElementsInstancedWEBGL = function (...a) {
+      if (window.without === 'draws') return
+      if (window.without === 'all but one triangle a draw')
+        [a[1], a[6]] = [a[1], a[6]].map((list) =>
+          Int32Array.from(list, (n, i) => Math.min(n, i ? 1 : 3)),
+        )
+      if (window.without === 'half the triangles')
+        a[1] = Int32Array.from(a[1], (n) => 3 * Math.ceil(n / 6))
+      return draw.apply(this, a)
+    }
+    return found
+  }
   for (const name of ['bufferData', 'bufferSubData']) {
     const send = gl[name]
     gl[name] = function (...a) {
@@ -62,6 +81,12 @@ function installSwitches() {
     ['haze', /vec3 throughAir\([^)]*\)\s*\{/, 'return radiance;'],
     ['contact shade', /float contact\(vec3 p,float seed,float start\)\s*\{/, 'return 1.;'],
     ['everything a surface computes', 'surface', 'gl_FragColor=vec4(.3,.3,.3,1.);return;'],
+    // Changes to compare in one visit: the text of today and what it was before.
+    [
+      'the shortcut for faces turned from the sun',
+      /quadMean\(turnedAway\(/,
+      (head, i) => head.replace('turnedAway', `pixelSwitch!=${i}&&turnedAway`),
+    ],
     ['the sky and what follows the surfaces', 'rest', 'gl_FragColor=vec4(.3,.3,.3,1.);return;'],
   ]
   window.pixelParts = parts.map(([name]) => name)
@@ -80,7 +105,11 @@ function installSwitches() {
               ? /void main\(\s*\)\s*\{/
               : undefined
         if (!at?.test(text)) return
-        text = text.replace(at, (head) => `${head} if(pixelSwitch==${i + 1}){${answer}}`)
+        text = text.replace(at, (head) =>
+          typeof answer === 'function'
+            ? answer(head, i + 1)
+            : `${head} if(pixelSwitch==${i + 1}){${answer}}`,
+        )
         window.pixelFound[i]++
         found = true
       })
@@ -217,6 +246,7 @@ try {
           discard = false,
           extra = 0,
           pixel: off = 0,
+          loose = false,
           only,
           hide,
         }) => {
@@ -236,6 +266,7 @@ try {
             // The first two frames settle the change.
             window.without = i > 1 ? without : ''
             window.pixelSwitch = off
+            window.renderProbe.loose = loose
             if (discard && i > 1) gl.enable(gl.RASTERIZER_DISCARD)
             const began = performance.now()
             const turn = still ? 0 : step % 2 ? 0.04 : -0.04
@@ -253,16 +284,20 @@ try {
           }
           window.without = ''
           window.pixelSwitch = 0
+          window.renderProbe.loose = false
           for (const [m, mask] of masks) m.layers.mask = mask
           return [median(cpu), median(all)]
         }
         const kinds = {
           'whole frame': {},
+          'pieces out of view sent too': { loose: true },
           'standing still': { still: true },
           'no buffer updates': { without: 'buffer updates' },
           'no draws': { without: 'draws' },
           'one triangle a draw': { without: 'all but one triangle a draw' },
+          'half the triangles of joined parts': { without: 'half the triangles' },
           'nothing rasterised': { discard: true },
+          'nothing rasterised, standing still': { discard: true, still: true },
           'a quarter of the pixels': { share: 1 / 4 },
           'a twentieth of the pixels': { share: 1 / 20 },
           '538 MB more textures read': { ballast: true },

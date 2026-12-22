@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { probe } from './profiling.ts'
 import { sunOnly } from './cast.ts'
 import { cut as cutTo, type Clusters } from './clusters.ts'
 import { share, useShared, type Shared } from './blend.ts'
@@ -85,6 +86,8 @@ type Group = {
   copies: Int32Array
   colour: Choice
   shadow: Choice
+  // Where the drawn pieces of a choice stand in the lists of the whole view.
+  packed?: { of: Choice; at: number; count: number }
   // The corners of its shapes in pieces, for the card to take after the next
   // draw, and what to do then.
   pending?: { parts: { at: number; corners: Uint32Array }[]; then: () => void }
@@ -132,8 +135,10 @@ const width = 1024
 const lookup = `
   uniform highp sampler2D joinedTable;
   attribute float joinedFirst;
-  // Where the drawn part of the lists begins.
+  // Where the drawn part of the lists begins. Below nought, the lists hold only
+  // what is drawn, and joinedOrder tells where each piece has its places.
   uniform int joinedShift;
+  uniform highp sampler2D joinedOrder;
   mat4 joinedMatrix;
   vec3 joinedColor;
   mat3 joinedNormal;
@@ -143,9 +148,16 @@ const lookup = `
   #endif
   vec4 joinedRow(int i){ return texelFetch(joinedTable,ivec2(i&${width - 1},i>>10),0); }
   void joinedPlace(){
-    int piece=int(joinedFirst)+joinedShift+gl_DrawID;
     // Below nought, every copy has a fifth row for what it carries.
-    float base=joinedRow(piece>>2)[piece&3];
+    float base;
+    if(joinedShift<0){
+      int slot=gl_DrawID-1-joinedShift;
+      int at=slot>>2;
+      base=texelFetch(joinedOrder,ivec2(at&${width - 1},at>>10),0)[slot&3];
+    }else{
+      int piece=int(joinedFirst)+joinedShift+gl_DrawID;
+      base=joinedRow(piece>>2)[piece&3];
+    }
     int at=int(abs(base))+(base<0. ? 5 : 4)*gl_InstanceID;
     vec4 a=joinedRow(at),b=joinedRow(at+1),c=joinedRow(at+2);
     joinedMatrix=mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);
@@ -163,13 +175,26 @@ const alonePlace = `
   #define modelViewMatrix (viewMatrix*joinedMatrix)
   #define normalMatrix joinedNormal
 `
-type Table = { value: T.Texture | null }
+// For each piece in the lists of a view, where the places of its copies begin.
+function orderOf(room: number) {
+  const height = Math.ceil(room / (4 * width))
+  const texture = new T.DataTexture(
+    new Float32Array(4 * width * height),
+    width,
+    height,
+    T.RGBAFormat,
+    T.FloatType,
+  )
+  texture.needsUpdate = true
+  return texture
+}
+type Table = { value: T.Texture | null; order: { value: T.DataTexture } }
 // The name and size of what each copy carries.
 type Own = Pick<NonNullable<Part['own']>, 'name' | 'size'>
 const rowsFor = (own?: Own) => (own && own.size > 1 ? 5 : 4)
 type Code = { vertexShader: string; fragmentShader: string; uniforms: object }
 function placed(shader: Code, table: Table, copied: boolean, own?: Own) {
-  Object.assign(shader.uniforms, { joinedTable: table })
+  Object.assign(shader.uniforms, { joinedTable: table, joinedOrder: table.order })
   // A finish may have no use for the numbers.
   if (own && shader.vertexShader.includes(own.name)) {
     const { name, size } = own
@@ -787,10 +812,63 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   const gl = renderer.getContext() as WebGL2RenderingContext
   const multi = gl.getExtension('WEBGL_multi_draw')
   const groups: Group[] = []
-  const table = { value: null as T.Texture | null }
+  const table: Table = { value: null, order: { value: orderOf(1) } }
   // The card takes as long over a piece that is left out as over a small one that
-  // is drawn, and most of the fair is out of view. So send only the stretches of
-  // the lists that hold something.
+  // is drawn, and most of the fair is out of view. So a view gets lists of its own
+  // that hold only what is drawn, for all groups together. Their places go to the
+  // card before the first draw, as a card stops and starts again when something is
+  // sent in the middle. The sun and whatever else chooses while it draws take
+  // stretches of the full lists instead.
+  let lists = { counts: new Int32Array(0), starts: new Int32Array(0), copies: new Int32Array(0) }
+  function pack() {
+    const room = [...shown].reduce((n, { counts }) => n + counts.length, 0)
+    if (lists.counts.length < room) {
+      const [counts, starts, copies] = [0, 0, 0].map(() => new Int32Array(room))
+      lists = { counts, starts, copies }
+      table.order.value.dispose()
+      table.order.value = orderOf(room)
+    }
+    const order = table.order.value
+    const bases = order.image.data as Float32Array
+    const places = (table.value as T.DataTexture).image.data as Float32Array
+    let n = 0
+    for (const group of shown) {
+      const { colour } = group
+      const at = n
+      group.packed = undefined
+      if (!colour.triangles) continue
+      const first = group.mesh.geometry.attributes.joinedFirst.getX(0)
+      const { counts, starts, copies } = colour
+      for (let i = 0; i < counts.length; i++) {
+        const count = counts[i]
+        if (!count) continue
+        const base = places[first + i]
+        // Neighbours in one shape are one piece to the card.
+        const last = n - 1
+        if (
+          last >= at &&
+          bases[last] === base &&
+          lists.copies[last] === copies[i] &&
+          lists.starts[last] + 4 * lists.counts[last] === starts[i]
+        ) {
+          lists.counts[last] += count
+          continue
+        }
+        lists.counts[n] = count
+        lists.starts[n] = starts[i]
+        lists.copies[n] = copies[i]
+        bases[n++] = base
+      }
+      group.packed = { of: colour, at, count: n - at }
+    }
+    if (!n) return
+    order.clearUpdateRanges()
+    // Three sends a stretch of one row at a time.
+    for (let from = 0; from < n; from += 4 * width)
+      order.addUpdateRange(from, Math.min(4 * width, n - from))
+    order.needsUpdate = true
+    renderer.initTexture(order)
+  }
   const shifts = new WeakMap<WebGLProgram, WebGLUniformLocation | null>()
   function shiftOf(used: T.Material) {
     const { program } = (renderer.properties.get(used) as { currentProgram: { program: WebGLProgram } })
@@ -1019,9 +1097,29 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       }
       groups.push(group)
       added.push(group)
-      const draw = ({ counts, starts, copies, triangles }: Choice, used: T.Material) => {
+      const draw = (choice: Choice, used: T.Material) => {
+        const { counts, starts, copies, triangles } = choice
         if (!triangles) return
         const shift = shiftOf(used)
+        const { packed } = group
+        if (packed?.of === choice) {
+          const { at, count } = packed
+          gl.uniform1i(shift, -1 - at)
+          multi!.multiDrawElementsInstancedWEBGL(
+            gl.TRIANGLES,
+            lists.counts,
+            at,
+            gl.UNSIGNED_INT,
+            lists.starts,
+            at,
+            lists.copies,
+            at,
+            count,
+          )
+          renderer.info.render.calls++
+          renderer.info.render.triangles += triangles
+          return
+        }
         const end = counts.length
         for (let from = 0; from < end;) {
           while (from < end && !counts[from]) from++
@@ -1046,7 +1144,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         renderer.info.render.triangles += triangles
       }
       mesh.onBeforeRender = (_renderer, _scene, camera) => {
-        if (camera !== chosen) choose(group, group.colour, camera, look(camera))
+        if (camera === chosen) return
+        group.packed = undefined
+        choose(group, group.colour, camera, look(camera))
       }
       mesh.onAfterRender = (_renderer, _scene, _camera, _geometry, used) => {
         const culls = used === finish && material.side === T.FrontSide
@@ -1429,6 +1529,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         choose(group, group.colour, camera, view, hidden)
         group.mesh.visible = casting || group.colour.triangles > 0
       }
+      if (probe?.loose) for (const group of shown) group.packed = undefined
+      else pack()
       chosen = camera
     },
     // Cut the shapes into pieces that follow the distance, one group at a time.
