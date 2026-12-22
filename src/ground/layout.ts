@@ -84,6 +84,10 @@ export function setts(x: number, z: number) {
   return Math.min(box(x, z, -15, 15, 501, 511), Math.max(Math.abs(a - 72.2) - 2.2, Math.abs(x) - 8))
 }
 
+// Scored slabs in the Clichy court, between the lawn and the terrace steps
+// (A45590, A45570, A45499S). West, east, north and south edges.
+export const slabCourt = [31.4, 44.6, 146.5, 172] as const
+
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
   verge = 1.6

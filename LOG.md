@@ -1802,3 +1802,10 @@ M95 · The [May account](https://cnum.cnam.fr/pgi/fpage.php?SCVIE.095/13/100/102
 M95 · The [release checks](research/reviews/M95.md#release-checks) passed for navigation, archive, window probes and 602 tests. One repeated Pomone visit differed by a few levels in a very small area during concurrent checks. A separate full probe run passed unchanged. A new 16.8 m cross-front walk reveals late frames as the whole avenue appears. Replayed the same test on M94 and reproduced the slowdown. Both builds miss the motion budget. Keep this route separate from the two side-case traversals and preserve the original thresholds. The remaining three ends need independent fitting. The D.I.M. evidence and camera constraints are recorded, with no change to that end in this release.
 
 Ground · [Before and after](research/reviews/ground/README.md). Rotating a scanned normal map exposes any lean in the scan. Under a low sun whole tiles went dark, which looked like a colour fault. Centre the slopes on level ground before packing. Skip the faint hex samples and tile plainly once a pixel covers the pattern. Kerbs stand on the bank at y = 0 with a verge easing back, so no camera or collision moved. Frame rate on the M5 is still to be measured.
+
+## Ground against the photographs · 22 December 2026
+
+- The first new roads were dark grey asphalt with tyre marks. Five dry plates show pale dust, about as bright as the walls beside it. Measure tone against a neighbouring wall in the same plate, since the autochromes differ in exposure and tint.
+- A photograph taken after rain (A45525, A47136S, A47957S) shows wear patterns but not the dry tone.
+- `cast` is a reserved word in GLSL ES. A failed ground shader draws nothing and only logs `program not valid`.
+- Results are in [the ground review](research/reviews/ground/README.md).
