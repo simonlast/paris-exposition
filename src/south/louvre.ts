@@ -673,8 +673,25 @@ function ledge() {
 // A filled trough: clipped length along x with flowers through the leaves.
 function border(x: number, y: number, z: number, w: number, h: number, d: number, bloom: number[]) {
   // Dark leaves close the trough and lean over it. A45551.
-  heap('foliage', x, z, 0.97 * w, 0.8 * d, { y: y - 0.05, tall: h / 0.4, size: 0.8, step: 0.17, power: 12, lean: 0.6, dome: 0.15, shade: 0.4 })
-  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
+  heap('foliage', x, z, 0.97 * w, 0.8 * d, {
+    y: y - 0.05,
+    tall: h / 0.4,
+    size: 0.8,
+    step: 0.17,
+    power: 12,
+    lean: 0.6,
+    dome: 0.15,
+    shade: 0.4,
+  })
+  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, {
+    y: y + 0.12 * h,
+    tall: h / 0.38,
+    size: 0.85,
+    step: 0.17,
+    power: 12,
+    lean: 0.6,
+    colours: bloom,
+  })
 }
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
@@ -919,15 +936,26 @@ function garden() {
         .slice(0, -1)
         .map((p) => [p.x, p.z] as const),
       () => 0.05,
-      { wild: true },
     )
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
   // Two beds flank the entrance walk, white and then dark red.
   for (const [x, z] of beds)
     group(x, 0, z, -45, () => {
-      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, { tall: 1.5, size: 1.25, step: 0.2, dome: 0.15, colours: [...pale, 0xe0b4bd] })
-      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, { tall: 1.4, size: 1.25, step: 0.2, dome: 0.15, colours: red })
+      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, {
+        tall: 1.5,
+        size: 1.25,
+        step: 0.2,
+        dome: 0.15,
+        colours: [...pale, 0xe0b4bd],
+      })
+      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, {
+        tall: 1.4,
+        size: 1.25,
+        step: 0.2,
+        dome: 0.15,
+        colours: red,
+      })
     })
   // Chairs along the front wall, on both sides of the south bed, on the walk
   // side of the north one, and loose on the path.

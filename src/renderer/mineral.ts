@@ -101,6 +101,22 @@ ${flags}
               g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
             }
             g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);
+            if(!raked){
+              // Trodden gravel is a mid grey, darker than the paving beside it, and
+              // pitted by heels (A45594S, A45595S, A45557S).
+              float trodden=1.-patio, px=length(fwidth(p));
+              g.colour*=mix(vec3(1.),vec3(.76,.78,.82),trodden);
+              // The walk before the French gallery lay darkest.
+              g.colour*=1.-.16*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
+              vec3 pits=heelMarks(p)*vec3(1.15,1.15,.5)*(1.-smoothstep(.03,.11,px))*(.4+.8*midWear.g);
+              // Clods and toe marks, under half the size, in drifts.
+              pits+=heelMarks(p.yx*2.7+9.4).yxz*(1.-smoothstep(.014,.05,px))*(.35+1.1*midWear.b);
+              pits*=trodden;
+              g.tilt+=pits.xy;
+              g.colour*=1.-.42*clamp(pits.z,-.5,1.);
+              float pale=paleStone(p)*trodden*(1.-smoothstep(.006,.03,px));
+              g.colour=mix(g.colour,vec3(.56,.53,.47),.85*pale);
+            }
             earth=g;
             }
             if(smoothed<=0.) g=earth;
@@ -149,6 +165,36 @@ const slabs = `
               g.tilt=mix(g.tilt,rubble.tilt*.8,bare); g.height=mix(g.height,rubble.height,bare); groundRough=mix(groundRough,.94,bare);
             }`
 
+// Dents and small heaps about the size of a heel, one to a cell of 17 cm, each
+// with its own place, size and depth. Slope in xy, depth in z. And pale stones
+// of one to two centimetres, scattered few and far between.
+const trampled = `
+vec3 dice3(vec2 c){
+  vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);
+  return fract((q.xxy+q.yzz)*q.zyx);
+}
+vec3 heelMarks(vec2 at){
+  vec2 p=at/.17, base=floor(p-.5); vec3 sum=vec3(0.);
+  for(int i=0;i<4;i++){
+    vec2 cell=base+vec2(i&1,i>>1);
+    vec3 roll=dice3(cell), more=dice3(cell+71.7);
+    vec2 d=p-cell-.5-.7*(roll.xy-.5);
+    float turn=6.283*more.x, c=cos(turn), s=sin(turn);
+    vec2 long_=vec2(c,s); d-=long_*dot(d,long_)*mix(.05,.55,more.y);
+    float r=mix(.16,.42,roll.z*roll.z), q=dot(d,d)/(r*r), e=exp(-q*q);
+    float deep=(more.z>.3?1.:-.6)*mix(.3,1.,more.y);
+    sum+=deep*e*vec3(-.8*q*d/r,1.);
+  }
+  return sum;
+}
+float paleStone(vec2 at){
+  vec2 p=at/.21, cell=floor(p); vec3 roll=dice3(cell+13.3);
+  if(roll.z>.34) return 0.;
+  float r=mix(.022,.055,fract(roll.z*17.)); vec2 d=p-cell-.15-.7*roll.xy; d.x*=1.35;
+  return 1.-smoothstep(.8*r,r+length(fwidth(p))*.5,length(d));
+}
+`
+
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
 // Every mineral surface reads the same scans in world metres, so the deck,
@@ -187,7 +233,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${hexTiling}
+      ${groundPars}${hexTiling}${trampled}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},SETTS=${layer('setts')},GRANITE=${layer('granite')};
