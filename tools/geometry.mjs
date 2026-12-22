@@ -50,6 +50,12 @@ try {
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
   for (const [key, shape] of decodeForms(await new Response(stream).arrayBuffer()))
     reliefTemplate(key, shape)
+  const { decodeDisplay, displayKey } = await mod('gantDisplay')
+  const goods = gunzipSync(await readFile(new URL('../src/gantDisplay.bin', import.meta.url)))
+  for (const [side, shape] of decodeDisplay(
+    goods.buffer.slice(goods.byteOffset, goods.byteOffset + goods.byteLength),
+  ))
+    reliefTemplate(displayKey(side), shape)
   const { readTrees } = await mod('treeMesh')
   const wood = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
   const { district: build } = await mod('district')
