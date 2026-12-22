@@ -1,5 +1,8 @@
 import { bush, grassPlot, hedge, sow } from '../gardens.ts'
 import { PlaneGeometry } from 'three'
+import { clubName } from '../signs/club.ts'
+import { inscribe } from '../signs/relief.ts'
+import { gate } from './club.ts'
 import { group, groundForm } from '../kit.ts'
 import { painting } from '../paintings.ts'
 import { edge, level, planters, slopes, stairs, statue, terrace } from './clubPlan.ts'
@@ -11,6 +14,9 @@ import { lining, windowLine } from './clubHall.ts'
 export function clubGarden() {
   ground()
   porchPictures()
+  const [p, q] = [gate.p, gate.q]
+  const turn = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI
+  group((p[0] + q[0]) / 2, terrace, (p[1] + q[1]) / 2, turn, () => inscribe('club', clubName, 0, 3.72, 0.278))
   glass()
   const runs = [
     [edge.left, stairs[1].left - 0.45],
@@ -43,8 +49,12 @@ export function clubGarden() {
   }
   for (const [x, z, r, h] of [
     [11.9, 0.2, 0.9, 2.1],
-    [14.4, 2.6, 1.1, 2.6],
-    [15.4, 5.0, 1.1, 2.4],
+    // A low row before the fence, so the right porch leads out beside it (plan VI).
+    [11.3, 2.35, 0.5, 1.1],
+    [12.5, 2.4, 0.6, 1.4],
+    [13.8, 2.5, 0.65, 1.5],
+    [15.2, 2.7, 0.8, 1.9],
+    [16.4, 4.4, 1.0, 2.4],
     [16.8, 13.8, 1.1, 2.2],
     [18.4, 16.2, 1.2, 1.9],
     [20.4, 17.2, 1.2, 1.7],

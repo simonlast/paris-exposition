@@ -93,8 +93,7 @@ export const runs = {
     [143.2, -249.6],
     [143.4, -235.7],
     [144.4, -226.8],
-    [142.5, -220.8],
-    [141.3, -220.9],
+    [141.3, -220.7],
   ],
   // The back of the architects' club closes the ground in between.
   'Fence behind the club': [

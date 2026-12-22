@@ -344,14 +344,6 @@
    "outside": true
   },
   {
-   "id": "A45608S",
-   "score": 5,
-   "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
-   "why": "The architects' club and its terrace",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
    "id": "A47997S",
    "score": -5,
    "guess": "x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right",
@@ -1082,8 +1074,8 @@
    "why": "near-copy of A45410S"
   },
   {
-   "id": "A45607S",
-   "why": "near-copy of A45608S"
+   "id": "A45608S",
+   "why": "near-copy of A45607S"
   },
   {
    "id": "A47996S",
@@ -1154,8 +1146,8 @@
    "why": "near-copy of A45643S"
   },
   {
-   "id": "A45586",
-   "why": "near-copy of A45609"
+   "id": "A45609",
+   "why": "near-copy of A45586"
   },
   {
    "id": "A45701S",

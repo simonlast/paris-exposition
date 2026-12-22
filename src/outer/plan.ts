@@ -537,13 +537,15 @@ export const outerTrees: {
     }
   }),
   // Round the architects' club: two crowns for the forked tree on the terrace, the chestnut
-  // by the right porch, and the court trees of plan VI. The last three stand by eye, for
-  // the leaves that close the right side of A45607S.
+  // by the right porch, and the court trees of plan VI. Two beyond the court and the last
+  // three stand by eye, for the leaves that close both sides of A45607S.
   ...(
     [
       [2.2, 8.5, 5.8, 0.9, 1.25, 0.75 + 4.5, true],
-      [4.55, 8.45, 5.3, 3.4, 1.1, 0.75 + 5, true],
-      [0.9, 8.9, 3.6, 2.1, 1.2, 0.75 + 4.3, true],
+      [5.03, 8.43, 5, 3.4, 1.15, 0.75 + 5.2, true],
+      [0.9, 8.9, 3.6, 2.1, 1.2, 0.75 + 4.6, true],
+      [6.05, 8.85, 3.4, 5.2, 1.15, 0.75 + 5.7, true],
+      [3.06, 8.4, 5, 2.8, 1.1, 0.75 + 6, true],
       [kept.x, kept.z, 15, 2.2, 0.95, 4.6],
       [-12.25, -2.8, 24, 0.6, 0.72, 0.3],
       [-8.9, -10.75, 25, 2.7, 0.75, 0.2],
@@ -551,11 +553,13 @@ export const outerTrees: {
       [-15.4, -11.3, 24, 1.3, 0.75],
       [-16.9, -16.1, 25, 5.4, 0.78],
       [-21.3, -11.4, 23.5, 3.3, 0.78],
+      [-25.8, -8.6, 25, 0.9, 0.85],
+      [-30.6, -5.2, 24, 4.2, 0.85],
       [16.2, 1.2, 21, 4.1, 0.8],
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?, boolean?][]
-  ).map(([u, v, height, angle, width, lift, airy]) => {
+  ).map(([u, v, height, angle, width, lift, elm]) => {
     const { x, z, bearing } = outer.Club
     const a = (bearing * Math.PI) / 180
     return {
@@ -565,7 +569,7 @@ export const outerTrees: {
       angle,
       width,
       ...(lift && { lift }),
-      ...(airy && { airy }),
+      ...(elm && { elm }),
     }
   }),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the

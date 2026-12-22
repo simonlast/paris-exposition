@@ -10,8 +10,8 @@ import { box, cut, plate, worn } from './espagneTile.ts'
 // three arched doors that bends round a terrace, with a gabled way through on either side.
 // Drawn from A45607S, A45608S, A45586, A45609 and La Construction moderne, 29 November 1925.
 // See docs/places/club.md.
-export const lime = 0xefebe1
-export const concrete = 0xc9c3b5
+export const lime = 0xddd5c4
+export const concrete = 0xbfb7a5
 export const darkIron = 0x272c30
 const zinc = 0x7d8280
 
@@ -43,7 +43,7 @@ export function flat(f: Form, line: readonly Point[], y: number, holes: readonly
 }
 // The coping: a thin slab of cement that throws a sharp shadow, stained along its edge.
 function coping(f: Form, l: number, r: number, y: number, back: number, out = 0.14, thick = 0.17) {
-  f.use('stucco', 0xe2ddd1)
+  f.use('stucco', 0xd4ccbb)
   f.box((l + r) / 2, y - thick, (out - back) / 2, r - l, thick, out + back, 0.012)
   f.use('zinc', zinc)
   f.box((l + r) / 2, y, (out - back) / 2, r - l - 0.02, 0.012, out + back - 0.03)
@@ -77,7 +77,7 @@ function bay(f: Form, i: number) {
     cutBehind(f, [-w, 0, w, high - 0.1], arch, tone)
     // The smooth band round the arch.
     const outer = segment(door.half + 0.09, 0, door.spring + 0.05, door.crown + 0.09)
-    f.use('stucco', 0xf4f1e8)
+    f.use('stucco', 0xe6e0d2)
     f.slab([...outer, ...[...arch].reverse()].map(([x, y]) => [x, y]), -recess.deep, recess.deep - 0.025)
     // Deep plain sides.
     f.use('stucco', lime, 0.97)
@@ -186,7 +186,7 @@ function crown(f: Form) {
       f.at(0, 0, apothem, 0, () => {
         cut(f, [-w, foot, w, bend], [lozenge()], 0.3, worn(40 + i, foot, [[-w, w, bend, 1]]), lime)
         // A raised rim round each window, and the two low set-backs over the front.
-        f.use('stucco', 0xf4f1e8)
+        f.use('stucco', 0xe6e0d2)
         plate(f, lozenge(0.09), 0, 0.035, [lozenge()])
         f.use('metal', darkIron)
         plate(f, lozenge(), -0.2, 0.05, [lozenge(-0.06)])
@@ -254,7 +254,7 @@ function back(f: Form) {
     if (i === 0 || i === line.length - 2 || (p[0] === gate.p[0] && p[1] === gate.p[1])) return
     along(f, p, q, (long) => {
       const lit = Math.hypot(p[0] - windowWall(salon.r)[0][0], p[1] - windowWall(salon.r)[0][1]) < 1e-6
-      cut(f, [-long / 2, -terrace, long / 2, high - 0.1], lit ? [windowLine()] : [], 0.2, worn(i, -terrace, [[-long / 2, long / 2, high - 0.17, 0.9]]), 0xe9e4d8)
+      cut(f, [-long / 2, -terrace, long / 2, high - 0.1], lit ? [windowLine()] : [], 0.2, worn(i, -terrace, [[-long / 2, long / 2, high - 0.17, 0.9]]), 0xd9d1c0)
       coping(f, -long / 2 - 0.03, long / 2 + 0.03, high, 0.4, 0.1)
     })
   })
@@ -273,26 +273,37 @@ function back(f: Form) {
 function entrance(f: Form) {
   along(f, gate.p, gate.q, (long) => {
     const [L, R] = [-long / 2, long / 2],
-      [half, foot, head] = [1.5, -0.15, 3.0]
+      [half, foot, head] = [1.5, 0.05, 3.1]
     const hole = box(-half, foot, half, head)
-    cut(f, [L, -terrace, R, high - 0.1], [hole], 0.55, worn(77, -terrace, [[L, R, high, 0.8]]), 0xe9e4d8)
+    cut(f, [L, -terrace, R, high - 0.1], [hole], 0.55, worn(77, -terrace, [[L, R, high, 0.8]]), 0xd9d1c0)
     coping(f, L, R, high, 0.4, 0.1)
     // Wall over the canopy, set forward, with its own coping.
     f.use('stucco', 0xe2dccf)
     f.box(0, 3.55, 0.12, 3.9, 1.62, 0.26, 0.01)
     f.use('stucco', 0xd8d2c4)
     f.box(0, 3.72, 0.262, 3.1, 1.02, 0.03, 0.008)
+    for (const [w, h, t] of [[3.34, 1.24, 0.05], [3.6, 1.44, 0.04]])
+      for (const s of [-1, 1]) {
+        f.box((s * w) / 2, 4.23 - h / 2, 0.262, t, h, 0.034, 0.006)
+        f.box(0, 4.23 + (s * h) / 2 - t / 2, 0.262, w + t, t, 0.034, 0.006)
+      }
     coping(f, -2.05, 2.05, 5.32, 0.2, 0.42, 0.2)
     f.use('stone', concrete)
-    for (let k = 0; k < 4; k++) f.box(0, -terrace + 0.15 * k, 0.9 - 0.3 * k, 4.6 - 0.5 * k, 0.15, 1.6 - 0.1 * k, 0.02)
+    for (let k = 0; k < 4; k++) f.box(0, -0.55 + 0.15 * k, 0.9 - 0.3 * k, 4.6 - 0.5 * k, 0.15, 1.6 - 0.1 * k, 0.02)
+    f.box(0, -terrace, 0.9, 4.5, terrace - 0.55, 1.5)
     for (const s of [-1, 1])
       f.lathe(s * 1.22, -0.08, [[foot, 0.17], [foot + 0.06, 0.17], [foot + 0.07, 0.145], [head, 0.135]], 28)
     // Canopy of wired glass in a light iron frame, hung on two rods.
     f.use('metal', darkIron)
-    for (const z of [0.3, 0.75, 1.18]) f.box(0, 3.18, z, 4.1, 0.045, 0.035)
-    for (let k = 0; k <= 8; k++) f.box(-2.03 + (k * 4.06) / 8, 3.2, 0.73, 0.03, 0.04, 0.95)
+    for (const z of [0.3, 0.75]) f.box(0, 3.18, z, 4.1, 0.045, 0.035)
+    // Its deep edge is splayed at both corners.
+    const rim: Point[] = [[-2.06, 0], [-2.06, 0.8], [-1.66, 1.2], [1.66, 1.2], [2.06, 0.8], [2.06, 0]]
+    for (let i = 0; i + 1 < rim.length; i++) along(f, rim[i], rim[i + 1], (l) => f.box(0, 3.13, 0, l + 0.03, 0.15, 0.045, 0.006))
+    for (let k = 0; k <= 8; k++) f.box(-2.0 + (k * 4) / 8, 3.2, k % 8 ? 0.6 : 0.4, 0.03, 0.04, k % 8 ? 1.18 : 0.8)
     f.use('pane', 0xd9e2df)
-    f.box(0, 3.245, 0.73, 4.06, 0.008, 0.93)
+    const sheet: Point[] = [[-2.04, 0], [2.04, 0], [2.04, 0.8], [1.65, 1.18], [-1.65, 1.18], [-2.04, 0.8]]
+    flat(f, sheet, 3.25)
+    flat(f, sheet, 3.242, [], true)
     ironDoor(f, foot, head)
   })
 }
@@ -376,7 +387,7 @@ function cutFace(f: Form, l: number, r: number) {
   f.at(0, 0, edge.z, 0, () => cut(f, [l, 0, r, terrace - 0.05], [], 0, worn(9, 0), 0xcfc8b8))
 }
 // Glazed tiles in uneven greens, blues and fawns, two courses under a cement rim.
-const tiles = [0xa7b0a0, 0x93a69c, 0x7f9a9c, 0xb7b39f, 0x8b9f8e, 0x9fae9f, 0x6e8b95, 0xbab7a6, 0x7c8f80, 0xaab3ac]
+const tiles = [0x8f978a, 0x7c8b81, 0x6b8183, 0x9d9a89, 0x76877a, 0x878f86, 0x5f7780, 0xa09d8f, 0x6a7a6e, 0x91998f]
 function tub(f: Form, x: number, z: number, w: number, d: number) {
   const top = 0.31
   f.use('stone', 0xb9b3a3)
@@ -437,8 +448,8 @@ function table(f: Form, x: number, z: number, bearing: number, w = 0.82) {
   })
 }
 export const seats: readonly (readonly [x: number, z: number, turn: number])[] = [
-  [-8.3, 9.3, 12],
-  [-5.0, 11.0, 8],
+  [-4.6, 13.0, 12],
+  [-4.3, 10.7, 8],
   [2.45, 11.8, 5],
   [5.4, 10.7, -3],
   [-1.9, 14.6, -4],

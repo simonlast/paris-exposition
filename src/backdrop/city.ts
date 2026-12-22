@@ -105,7 +105,7 @@ const streets = `
 ${walks('vGround')}
     float raked=clubWalk;
     damp*=1.-raked;
-    gravel=mix(gravel,vec3(.5,.455,.385)*(.92+.16*patches),raked);
+    gravel=mix(gravel,vec3(.5,.44,.35)*(.92+.16*patches),raked);
     soil=mix(soil,gravel*.8,raked);
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS

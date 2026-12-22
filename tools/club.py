@@ -59,7 +59,7 @@ def palms(out):
     tone = np.clip(up / 0.72, 0.45, 1.25) * (1 - 0.5 * np.clip(shade / 0.007, 0, 1))
     tone *= 0.97 + 0.06 * (noise(h, w, 9) - 0.5) + 0.05 * (noise(h, w, 40) - 0.5)
     rgb = np.array([0.655, 0.635, 0.6]) * tone[..., None]
-    save(out / "club-palms.webp", rgb, 86)
+    save(out / "club-palms.webp", lift(rgb, 1.45), 86)
 
 
 def shares(plates):
@@ -95,6 +95,20 @@ def laid(tones, w, n, gap, wander, gold, dim=1.0):
     return face * joint + mortar * (1 - joint)
 
 
+def lift(rgb, gain):
+    """The scene's film curve deepens contrasts. This much more light, in linear terms, gives
+    the palms and mosaics the same tone beside the plaster as on A45586."""
+    rgb = np.clip(rgb, 0, 1)
+    light = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4) * gain
+    light = light / (1 + np.maximum(light - 0.5, 0) * 0.8)
+    return np.clip(np.where(light <= 0.0031308, light * 12.92, 1.055 * np.maximum(light, 1e-6) ** (1 / 2.4) - 0.055), 0, 1)
+
+
+def quiet(rgb):
+    """The sky in the porch is bluer than the light of the plate."""
+    return rgb.mean(-1, keepdims=True) * 0.3 + rgb * 0.7
+
+
 def save(path, rgb, quality=88):
     img = (np.clip(rgb, 0, 1)[..., ::-1] * 255 + 0.5).astype("u1")
     cv2.imwrite(str(path), img, [cv2.IMWRITE_WEBP_QUALITY, quality])
@@ -105,8 +119,8 @@ def surfaces(plates, out):
     palms(out)
     stones, wall = shares(plates)
     # The fountain is laid in rows of 2 cm squares, the niches in smaller broken pieces.
-    save(out / "club-fountain.webp", laid(stones, 1024, 32, 0.05, 0.24, 0.012))
-    save(out / "club-niche.webp", laid(wall, 1024, 40, 0.09, 0.95, 0.03))
+    save(out / "club-fountain.webp", lift(quiet(laid(stones, 1024, 32, 0.05, 0.24, 0.012)), 2.3))
+    save(out / "club-niche.webp", lift(quiet(laid(wall, 1024, 40, 0.09, 0.95, 0.03)), 1.9))
 
 
 # Corners of the lit glass on the two plates, clockwise from the top left. The heads of the

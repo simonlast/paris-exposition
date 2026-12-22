@@ -11,8 +11,8 @@ import { cut, worn } from './espagneTile.ts'
 // seen in a mirror, so `s` is 1 to the right of the hall and -1 to its left. All lengths are for
 // the right one. Read from A45586, A45609 and A45607S.
 const { x: X, z: Z, r: R } = porch
-const lime = 0xefebe1,
-  band = 0xf3f1ea
+const lime = 0xddd5c4,
+  band = 0xe6e0d2
 export const dado = 2.87
 const wallTop = 5.25
 // Place on the wall of the room, by its length from the middle of the back. The camera of
@@ -49,17 +49,16 @@ const [from, to] = [lengthAt(0.39), lengthAt(1.42)]
 const WAY = (from + to) / 2,
   WIDE = (to - from) / 2,
   LAST = bendAt + 0.56
-// Straight through the thick wall, square to the line between its two sides.
+// The two sides of the way run through the thick wall at a slant, as A45586 shows.
 const passage = (() => {
-  const [a, b] = [wallAt(from), wallAt(to)],
-    l = Math.hypot(b.x - a.x, b.z - a.z)
-  return { x: (b.z - a.z) / l, z: -(b.x - a.x) / l, deep: 1.5, half: l / 2 }
+  const [a, b] = [wallAt(from), wallAt(to)]
+  return { x: Math.sin(0.54), z: -Math.cos(0.54), deep: 1.5, half: Math.hypot(b.x - a.x, b.z - a.z) / 2 }
 })()
 export const holes: Hole[] = [
   // Niche with a cut-off gable at the back, then the way to the court, then a round one.
   { at: -0.05, half: 0.49, sill: 0.48, deep: 0.45, head: (d) => 3.24 - 0.37 * Math.max(0, (Math.abs(d) - 0.25) / 0.24) },
   { at: WAY, half: WIDE, sill: 0, deep: 1.5, head: bow(WIDE, 3.21, 3.73), way: true },
-  { at: LAST, half: 0.55, sill: 0.38, deep: 0.42, head: bow(0.55, 3.19, 3.6) },
+  { at: LAST, half: 0.55, sill: 0.38, deep: 0.42, head: bow(0.55, 3.19, 3.43) },
   { at: -2.15, half: 0.72, sill: 0.38, deep: 0.42, head: bow(0.72, 3.0, 3.6) },
 ]
 const parapet = 0.4
@@ -190,16 +189,16 @@ function gable(f: Form, s: number) {
     }), [-half - 0.2, 0]]
     f.use('stucco', band)
     f.slab(m([...wide, ...[...arch].reverse()]).map(([x, y]) => [x, y]), 0, 0.035)
-    f.use('stucco', 0xe2ddd1)
+    f.use('stucco', 0xd4ccbb)
     const cope = [[-2.65, high + 0.02], [-1.05, 6.95], [1.1, 6.95], [2.62, high + 0.02]] as P[]
     for (let i = 0; i < 3; i++) {
       const [a, b] = [cope[i], cope[i + 1]]
       f.bar([s * a[0], a[1] + 0.03, -thick / 2 + 0.02], [s * b[0], b[1] + 0.03, -thick / 2 + 0.02], thick + 0.16, 0.1)
     }
-    for (const [a, b] of [[l, -2.6], [2.57, r]]) f.box((s * (a + b)) / 2, high - 0.12, -thick / 2 + 0.05, b - a + 0.12, 0.16, thick + 0.2, 0.012)
+    for (const [a, b] of [[l, -2.6], [2.57, r]]) if (b > a) f.box((s * (a + b)) / 2, high - 0.12, -thick / 2 + 0.05, b - a + 0.12, 0.16, thick + 0.2, 0.012)
     // Skirting.
     f.use('stucco', 0xddd8cb)
-    for (const [a, b] of [[l, -half - 0.2], [half + 0.2, r]]) f.box((s * (a + b)) / 2, 0, 0.02, b - a, 0.3, 0.05, 0.01)
+    for (const [a, b] of [[l, -half - 0.2], [half + 0.2, r]]) if (b > a) f.box((s * (a + b)) / 2, 0, 0.02, b - a, 0.3, 0.05, 0.01)
   })
 }
 // The open crown: ribs that lean in from the wall to a ring round the sky.
@@ -260,17 +259,17 @@ function outside(f: Form, s: number) {
       }), [-wide1, 0]].map(([x, y]): P => [x + c, y])
       const open = i === 2
       if (open) {
-        f.use('stucco', 0xe9e4d8)
+        f.use('stucco', 0xd9d1c0)
         f.slab([...way, [l, 0], [l, high - 0.05], [r, high - 0.05], [r, 0]].map(([x, y]) => [x, y]), -0.12, 0.12)
         f.use('stucco', band)
         const wide = way.map(([x, y], k): P => [c + (x - c) * 1.09, k && k < way.length - 1 ? y + 0.1 * Math.sqrt(1 - Math.min(1, ((x - c) / 1.2) ** 2) * 0.99) : y])
         f.slab([...wide, ...[...way].reverse()].map(([x, y]) => [x, y]), 0, 0.03)
-      } else cut(f, [l, 0, r, high - 0.05], [], 0, worn(20 + i, 0, [[l, r, high, 0.8]]), 0xe9e4d8)
-      f.use('stucco', 0xe2ddd1)
+      } else cut(f, [l, 0, r, high - 0.05], [], 0, worn(20 + i, 0, [[l, r, high, 0.8]]), 0xd9d1c0)
+      f.use('stucco', 0xd4ccbb)
       f.box(0, high - 0.17, -0.12, long + 0.08, 0.17, 0.46, 0.012)
       // Foot of the wall where the ground falls away behind.
       f.use('stucco', 0xcfc8b8)
-      f.box(0, -terrace, -0.06, long, terrace, 0.12)
+      f.box(0, -terrace, -0.06, long, terrace - 0.03, 0.12)
     })
   })
   // Roof between the round room and its square shell.
@@ -335,17 +334,18 @@ export function porchPictures() {
       }
       room((kind, q, uv) => {
         // One leaf stands right over the middle of the niche with the cut-off gable.
-        if (kind === 'palms') put('club-palms', q, uv!.map((v, i) => (i % 2 ? (v - 3.26) / 0.614 + 0.11 : (v + 0.05) / 0.705 + 0.25)))
+        if (kind === 'palms') put('club-palms', q, uv!.map((v, i) => (i % 2 ? (v - 4.64) / 0.657 + 2.358 : (v + 0.05) / 0.705 + 0.25)))
         if (kind === 'niche') put('club-niche', q, uv!.map((v) => v / 0.82))
       })
       // Fountain, in rows of small squares.
       const k = 1 / 0.64
+      const stone = (q: XYZ[], uv: number[]) => put('club-fountain', q.map(([x, y, z]): XYZ => [x + jet.x - X, y, z + jet.z - Z]), uv)
       const turned = (r: number, y: number, r1: number, y1: number, n = 72) => {
         const run = Math.hypot(r1 - r, y1 - y),
           turn = Math.max(1, Math.round(2 * Math.PI * Math.max(r, r1) * k))
         const at = (i: number, q: number, h: number): XYZ => [q * Math.sin((i * 2 * Math.PI) / n), h, q * Math.cos((i * 2 * Math.PI) / n)]
         for (let i = 0; i < n; i++)
-          put('club-fountain', [at(i, r, y), at(i + 1, r, y), at(i + 1, r1, y1), at(i, r1, y1)], [(i / n) * turn, y * k, ((i + 1) / n) * turn, y * k, ((i + 1) / n) * turn, y * k + run * k, (i / n) * turn, y * k + run * k])
+          stone([at(i, r, y), at(i + 1, r, y), at(i + 1, r1, y1), at(i, r1, y1)], [(i / n) * turn, y * k, ((i + 1) / n) * turn, y * k, ((i + 1) / n) * turn, y * k + run * k, (i / n) * turn, y * k + run * k])
       }
       turned(0.672, 0, 0.672, 0.181)
       const cone: P[] = [[0.185, 0.9], [0.225, 0.96], [0.29, 1.08], [0.342, 1.19], [0.384, 1.285], [0.408, 1.336]]
@@ -354,7 +354,7 @@ export function porchPictures() {
       cross.forEach((p, i) => {
         const q = cross[(i + 1) % cross.length],
           l = Math.hypot(q[0] - p[0], q[1] - p[1])
-        put('club-fountain', [[p[0], 0.12, p[1]], [q[0], 0.12, q[1]], [q[0], 0.97, q[1]], [p[0], 0.97, p[1]]], [run * k, 0.12 * k, (run + l) * k, 0.12 * k, (run + l) * k, 0.97 * k, run * k, 0.97 * k])
+        stone([[p[0], 0.12, p[1]], [q[0], 0.12, q[1]], [q[0], 0.97, q[1]], [p[0], 0.97, p[1]]], [run * k, 0.12 * k, (run + l) * k, 0.12 * k, (run + l) * k, 0.97 * k, run * k, 0.97 * k])
         run += l
       })
     }
@@ -417,28 +417,55 @@ function plants(f: Form, s: number) {
         const p = point(at + drift, y, R - 0.05 - 0.03 * Math.sin(k * 0.7 + i))
         line.push(p)
         const out = new Vector3(s * wallAt(at).nx, 0.1, wallAt(at).nz)
-        for (let m = 0; m < 2; m++)
-          if (f.random() < 0.85) f.leaf([p[0] + 0.05 * (f.random() - 0.5), p[1], p[2] + 0.05 * (f.random() - 0.5)], out, (0.055 + 0.03 * f.random()) * (1.15 - (0.5 * k) / count), ivyTones)
+        for (let m = 0; m < 3; m++)
+          if (f.random() < 0.9) ivyLeaf(f, [p[0] + 0.09 * (f.random() - 0.5), p[1] + 0.03 * f.random(), p[2] + 0.09 * (f.random() - 0.5)], out, (0.034 + 0.02 * f.random()) * (1.2 - (0.55 * k) / count))
       }
       f.use('wood', 0x3d3a28)
       f.tube(line.filter((_, k) => k % 3 === 0 || k === count), 0.0025, 3)
     }
 }
 const up = new Vector3(0, 1, 0)
-const petals = [0xeccfdf, 0xf3e4ec, 0xe0bcd2, 0xf6eff2, 0xd8b4d0]
-// A round head of small flat flowers.
-function hydrangea(f: Form, [x, y, z]: XYZ, r: number) {
-  const n = 46
-  for (let i = 0; i < n; i++) {
-    const t = 1 - (1.7 * (i + 0.5)) / n,
-      a = i * 2.399963,
-      q = Math.sqrt(1 - t * t)
-    const out = new Vector3(q * Math.cos(a), t, q * Math.sin(a))
-    const c: XYZ = [x + out.x * r, y + out.y * r * 0.82, z + out.z * r]
-    f.use('leaf', petals[Math.floor(f.random() * petals.length)], 0.78 + 0.22 * (0.5 + 0.5 * t) + 0.08 * f.random())
-    const side = new Vector3(0, 1, 0.3).cross(out).normalize().multiplyScalar(r * 0.27),
-      top = out.clone().cross(side)
-    const p = (m: number, l: number): XYZ => [c[0] + side.x * m + top.x * l, c[1] + side.y * m + top.y * l, c[2] + side.z * m + top.z * l]
-    f.quad(p(-1, 0), p(0, -1), p(1, 0), p(0, 1))
+// Five pointed lobes round the stalk, hanging with the longest one down.
+const lobes = [0, 1.02, -1.02, 2.05, -2.05]
+function ivyLeaf(f: Form, [x, y, z]: XYZ, out: Vector3, size: number) {
+  const n = new Vector3(f.random() - 0.5, f.random() * 0.9, f.random() - 0.5).addScaledVector(out, 1.1).normalize()
+  const turn = (f.random() - 0.5) * 1.5
+  const across = new Vector3().crossVectors(up, n).normalize(),
+    down = new Vector3().crossVectors(across, n).normalize()
+  if (down.y > 0) down.negate()
+  f.use('leaf', ivyTones[Math.floor(f.random() * ivyTones.length)], 0.8 + 0.4 * f.random())
+  // The blade folds a little along each vein.
+  const p = (a: number, r: number, lift: number): XYZ => {
+    const [c, s] = [Math.cos(a + turn) * r * size, Math.sin(a + turn) * r * size]
+    return [x + down.x * c + across.x * s + n.x * lift * size, y + down.y * c + across.y * s + n.y * lift * size, z + down.z * c + across.z * s + n.z * lift * size]
   }
+  lobes.forEach((a, i) => {
+    const tip = i ? (i < 3 ? 0.92 : 0.66) : 1.15
+    f.quad(p(a, 0, 0), p(a - 0.51, 0.52, 0.09), p(a, tip, -0.06), p(a + 0.51, 0.52, 0.09))
+  })
+}
+const petals = [0xf1dce6, 0xf7edf1, 0xe9cfdf, 0xf9f4f5, 0xe2c6da]
+// A round head of small flat flowers, close enough to hide the stalks between them.
+function hydrangea(f: Form, [x, y, z]: XYZ, r: number) {
+  for (const [n, depth, dim] of [[60, 0.86, 0.66], [96, 1, 1]])
+    for (let i = 0; i < n; i++) {
+      const t = 1 - (1.75 * (i + 0.5)) / n,
+        a = i * 2.399963 + 0.5 * f.random(),
+        q = Math.sqrt(1 - t * t),
+        R = r * depth * (0.95 + 0.1 * f.random())
+      const out = new Vector3(q * Math.cos(a), t, q * Math.sin(a))
+      const c: XYZ = [x + out.x * R, y + out.y * R * 0.82, z + out.z * R]
+      f.use('leaf', petals[Math.floor(f.random() * petals.length)], dim * (0.74 + 0.2 * (0.5 + 0.5 * t) + 0.1 * f.random()))
+      const lean = out.clone().add(new Vector3(f.random() - 0.5, f.random() - 0.5, f.random() - 0.5).multiplyScalar(0.5)).normalize()
+      const spin = f.random() * 1.57,
+        first = new Vector3(0.1, 1, 0.3).cross(lean).normalize(),
+        second = lean.clone().cross(first)
+      // Four petals, each a small kite round a sunken eye.
+      const p = (b: number, l: number, h: number): XYZ => {
+        const [m, k] = [Math.cos(b + spin) * l * r * 0.21, Math.sin(b + spin) * l * r * 0.21]
+        return [c[0] + first.x * m + second.x * k + lean.x * h * r, c[1] + first.y * m + second.y * k + lean.y * h * r, c[2] + first.z * m + second.z * k + lean.z * h * r]
+      }
+      if (dim < 1) f.quad(p(0, 1, 0), p(1.57, 1, 0), p(3.14, 1, 0), p(4.71, 1, 0))
+      else for (let k = 0; k < 4; k++) f.quad(p(0, 0, 0), p(k * 1.571 - 0.62, 0.8, 0.03), p(k * 1.571, 1.05, 0.015), p(k * 1.571 + 0.62, 0.8, 0.03))
+    }
 }

@@ -2,7 +2,7 @@
 
 <!-- Written by npm run record. Edit the JSON beside it instead. -->
 
-We hold 799 pictures that may be shown. 194 are located. 466 of the rest look outdoors at something we could place, and the best 50 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
+We hold 799 pictures that may be shown. 200 are located. 466 of the rest look outdoors at something we could place, and the best 49 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
 
 The guesses were made by eye from small pictures on 22 December 2026. Expect some to be wrong.
 
@@ -56,8 +56,7 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 | 46 | <img src="../public/photos/thumbs/A45681S.webp" width="170" alt="Photograph A45681S"><br>[A45681S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_couverte_sur_le_c%C3%B4t%C3%A9_de_la_cour_du_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine_-_A45681S.jpg) | Galerie couverte sur le côté de la cour du Pavillon de la Pologne, sur le Cours-la-Reine<br>8 July 1925 | x 210, z -123, looking along the side gallery of the court. Rough: the title says side of the Polish court; direction not known | Close, sharp view of the patterned walls of the Polish gallery | Italy and the outer pavilions |
 | 47 | <img src="../public/photos/thumbs/A45711S.webp" width="170" alt="Photograph A45711S"><br>[A45711S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_maison_d%27%C3%A9dition_Moranc%C3%A9-Corcellet%2C_sur_le_Cours-la-Reine_-_A45711S.jpg) | Pavillon de la maison d'édition Morancé-Corcellet, sur le Cours-la-Reine<br>17 July 1925 | x 140, z -176, looking north (yaw 0). Fair: gable end of a long narrow building facing the road | Curved brick front of the Morancé and Corcelet pavilion; nothing located on this side | Italy and the outer pavilions |
 | 48 | <img src="../public/photos/thumbs/A45410S.webp" width="170" alt="Photograph A45410S"><br>[A45410S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Oiseaux%2C_pr%C3%A8s_du_pavillon_de_la_Ville_de_Paris_et_des_Marbreries_de_St_Pons_-_A45410S.jpg) | Jardin des Oiseaux, près du pavillon de la Ville de Paris et des Marbreries de St Pons<br>6 June 1925 | x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left | Ville de Paris pavilion and the bird garden | Italy and the outer pavilions |
-| 49 | <img src="../public/photos/thumbs/A45608S.webp" width="170" alt="Photograph A45608S"><br>[A45608S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-du-club-des-architectes-diplomes/617a7a42cf8b8968b337a3c2) | Pavillon du club des architectes diplômés<br>1 July 1925 | x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front | The architects' club and its terrace | Italy and the outer pavilions |
-| 50 | <img src="../public/photos/thumbs/A47997S.webp" width="170" alt="Photograph A47997S"><br>[A47997S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-mairie-du-village-francais-hector-guimard/617a7a42cf8b8968b337ae1e) | La mairie du Village français, Hector Guimard<br>September 1925 | x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right | Street of the French village with Guimard's town hall | Italy and the outer pavilions |
+| 49 | <img src="../public/photos/thumbs/A47997S.webp" width="170" alt="Photograph A47997S"><br>[A47997S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-mairie-du-village-francais-hector-guimard/617a7a42cf8b8968b337ae1e) | La mairie du Village français, Hector Guimard<br>September 1925 | x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right | Street of the French village with Guimard's town hall | Italy and the outer pavilions |
 
 ## Left out
 
@@ -241,7 +240,7 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A45680XS: near-copy of A45681S
 - A45710S: near-copy of A45711S
 - A45409S: near-copy of A45410S
-- A45607S: near-copy of A45608S
+- A45608S: near-copy of A45607S
 - A47996S: near-copy of A47997S
 - A45617: near-copy of A47997S
 - A47225S: near-copy of A47224S
@@ -259,7 +258,7 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A45451: near-copy of A45450
 - A45709S: near-copy of A45708S
 - A45642S: near-copy of A45643S
-- A45586: near-copy of A45609
+- A45609: near-copy of A45586
 - A45701S: near-copy of A45700S
 - A45611S: near-copy of A45612S
 - A45610S: near-copy of A45612S

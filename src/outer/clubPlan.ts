@@ -56,7 +56,13 @@ export function level(x: number, z: number) {
     back = slopes.back + 10.5 * draw * draw * (3 - 2 * draw)
   const off = Math.max(back - z, slopes.left - x, x - slopes.right, 0)
   const t = Math.min(1, off / slopes.run)
-  return terrace * (1 - t * t * (3 - 2 * t))
+  const y = terrace * (1 - t * t * (3 - 2 * t))
+  // The court behind lies three steps lower. The ways through slope down to it.
+  const ease = (v: number) => {
+    const k = Math.max(0, Math.min(1, v))
+    return k * k * (3 - 2 * k)
+  }
+  return Math.min(y, terrace - 0.55 * ease((-4.5 - x) / 1.5) * ease((2.6 - z) / 4.4))
 }
 export const slopes = { back: -7.5, left: -24.5, right: 16.2, run: 7.5 }
 

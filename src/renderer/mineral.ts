@@ -102,6 +102,11 @@ ${flags}
             if(raked){
               float speck=dot(g.colour,vec3(.33))/.35;
               g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
+              // The walk before the club lay in fine gravel, and city.ts carries it on.
+              if(clubWalk>.5){
+                g.colour=vec3(.55,.485,.385)*clamp(1.+.8*(speck-1.),.5,1.5);
+                g.tilt*=.45; g.height=mix(1.,g.height,.35);
+              }
             }
             g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);
             earth=g;
