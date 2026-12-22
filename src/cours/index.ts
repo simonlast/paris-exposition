@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { thinsBy } from '../renderer/joined.ts'
 import { within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
@@ -13,17 +14,21 @@ import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
+import { alsace, alsaceGarden } from '../outer/alsace.ts'
+import { artAlsace, artAlsaceGarden } from '../outer/artAlsace.ts'
 import { espritGrounds } from '../outer/espritGarden.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { tourism } from '../outer/tourism.ts'
-import { britishBody, britishLawn } from '../britishBody.ts'
+import { britishRidge, britishBody, britishLawn } from '../britishBody.ts'
 import { britishRooms, britishTent } from '../britishRooms.ts'
 import { britishFrame } from '../britishMetal.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { bills, fabertLamps, fence, metroEntrance } from '../gates/fence.ts'
 import { fenceRuns, type FenceRun } from '../gates/fencePlan.ts'
+import { porteMaubourg } from '../gates/maubourg.ts'
+import { porteVictor } from '../gates/victor.ts'
 import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
 import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
@@ -82,12 +87,12 @@ export const planting = { near: 45, least: 0.12 }
 function thin(mesh: T.Mesh) {
   const total = mesh.geometry.index!.count / 3
   const centre = new T.Vector3()
+  const kept = (distance: number) =>
+    Math.min(1, Math.max(planting.least, planting.near / Math.max(1, distance)))
+  thinsBy(mesh, kept)
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
     centre.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld)
-    const share = Math.min(
-      1,
-      Math.max(planting.least, planting.near / Math.max(1, centre.distanceTo(camera.position))),
-    )
+    const share = kept(centre.distanceTo(camera.position))
     mesh.geometry.setDrawRange(0, 3 * Math.ceil(total * share))
   }
 }
@@ -110,15 +115,20 @@ export const coursForms = {
   'Porte Saint-Dominique-Constantine': porteDominiqueConstantine,
   'Porte Grenelle-Fabert': () => porteGrenelle(91),
   'Porte Grenelle-Constantine': () => porteGrenelle(92),
+  'Porte de Latour-Maubourg': () => porteMaubourg(93),
+  'Porte Victor-Emmanuel III': () => porteVictor(94),
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
   // The Village du jouet, see src/jouet.
   ...jouetForms,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
   Tourisme: () => tourism(),
+  "Maison d'Alsace": () => alsace(),
+  "L'Art en Alsace": () => artAlsace(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
+  'Britain ridge': () => britishRidge(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -149,6 +159,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
+      if (name === 'Britain ridge') mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
       const reach = goodsReach[name]
@@ -181,7 +192,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
-  for (const name of ['Britain', 'Britain inside', 'Britain tent'] as const) add(name, britishFrame())
+  for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
+    add(name, britishFrame())
   within(outerFrames['Halte-relais'](), halteLawn)
   within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
@@ -196,6 +208,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     hang,
   )
   within(britishFrame(), britishLawn)
+  within(outerFrames["Maison d'Alsace"](), alsaceGarden)
+  within(outerFrames["L'Art en Alsace"](), artAlsaceGarden)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)

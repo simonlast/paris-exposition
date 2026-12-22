@@ -113,11 +113,11 @@ function shrub(w: Weave, h: Habit) {
       }
       if (h.bloom && w.rnd() < h.bloom) {
         const end = twig[twig.length - 1]
-        for (let f = 0; f < (w.coarse > 1 ? 1 : 3); f++)
+        for (let f = 0; f < 3 && w.keep(); f++)
           w.floret(
             end.clone().add(V(w.jit(0.03), w.jit(0.02), w.jit(0.03))),
             V(Math.cos(b) * 0.5 + w.jit(0.4), 1, Math.sin(b) * 0.5 + w.jit(0.4)).normalize(),
-            w.coarse > 9 && h.flower ? 0.013 : (h.flower ?? 0.021) * (w.coarse > 1 ? 1.24 : 1),
+            h.flower ?? 0.021,
             [0.9, 0.9, 0.9],
             0.95,
             0.8,
@@ -155,14 +155,18 @@ function quickset(w: Weave) {
         if (!w.keep()) continue
         const at = along(twig, (j + w.rnd()) / leaves)
         const e = j * 2.4 + i
-        const point = at.d.clone().multiplyScalar(0.9).add(V(Math.cos(e), 0.25 + w.jit(0.5), Math.sin(e))).normalize()
+        const point = at.d
+          .clone()
+          .multiplyScalar(0.9)
+          .add(V(Math.cos(e), 0.25 + w.jit(0.5), Math.sin(e)))
+          .normalize()
         const face = V(w.jit(0.6) + 0.5 * Math.cos(b), 1, w.jit(0.6) + 0.5 * Math.sin(b)).normalize()
         // Light reaches the two faces and the top.
         const access = 0.1 + 0.9 * smooth(2.6 * Math.abs(at.p.z) - 0.2 + 0.75 * (at.p.y / 1.2) ** 2.5)
         const young = w.rnd()
         const c = mix(dark, fresh, 0.55 * young * young + 0.45 * t ** 5 * w.rnd())
         const size = 0.8 + 0.45 * w.rnd()
-        w.oval(at.p, point, face, 0.043 * size, 0.02 * size, c, access * (w.coarse > 1 ? 0.72 : 1), 0.15 + 0.3 * t)
+        w.oval(at.p, point, face, 0.043 * size, 0.02 * size, c, access, 0.15 + 0.3 * t)
       }
     }
   }
@@ -209,10 +213,20 @@ function cypress(w: Weave) {
     const from = radial.clone().multiplyScalar(wide * depth)
     from.y = y
     const length = (0.13 + 0.1 * w.rnd()) * (1 - (0.35 * y) / H)
-    const path = shoot(w, from, radial.clone().add(V(w.jit(0.3), 0.55 + 0.7 * (y / H), w.jit(0.3))), length, 4, 0.1, -0.09)
+    const path = shoot(
+      w,
+      from,
+      radial.clone().add(V(w.jit(0.3), 0.55 + 0.7 * (y / H), w.jit(0.3))),
+      length,
+      4,
+      0.1,
+      -0.09,
+    )
     // Most sprays stand on edge.
     const twist = w.jit(0.9)
-    const side = V(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(Math.sin(twist)).add(V(0, Math.cos(twist), 0))
+    const side = V(-Math.sin(a), 0, Math.cos(a))
+      .multiplyScalar(Math.sin(twist))
+      .add(V(0, Math.cos(twist), 0))
     const young = w.rnd()
     const open = 0.15 + 0.85 * smooth((depth - 0.45) / 0.5)
     for (let i = 0; i < 12; i++) {
@@ -228,7 +242,10 @@ function cypress(w: Weave) {
       w.oval(
         p,
         blade,
-        V(0, 0, 0).crossVectors(blade, side).add(V(w.jit(0.5), w.jit(0.5) + 0.2, w.jit(0.5))).normalize(),
+        V(0, 0, 0)
+          .crossVectors(blade, side)
+          .add(V(w.jit(0.5), w.jit(0.5) + 0.2, w.jit(0.5)))
+          .normalize(),
         (0.05 + 0.03 * w.rnd()) * (1.15 - 0.45 * s),
         0.02,
         mix(deep, fresh, 0.1 + 0.5 * s * young + 0.3 * open * w.rnd()),
@@ -406,8 +423,8 @@ function box(w: Weave) {
   const dark: Rgb = [0.045, 0.075, 0.025],
     fresh: Rgb = [0.23, 0.29, 0.1]
   // Old leaves inside the hedge close the gaps between the shoots.
-  if (w.coarse < 10)
-    for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 12; i++) {
+      w.keep()
       const a = i * 2.39996,
         r = 0.17 * Math.sqrt((i + 0.5) / 12)
       const turn = w.jit(3.1)
@@ -416,8 +433,8 @@ function box(w: Weave) {
         V(Math.cos(a) * r, -0.035 + w.jit(0.015), Math.sin(a) * r).addScaledVector(along, -0.05),
         along,
         V(w.jit(0.4), 1, w.jit(0.4)).normalize(),
-        0.1 / w.grown,
-        0.072 / w.grown,
+        0.1,
+        0.072,
         mix(dark, fresh, 0.08 + 0.12 * w.rnd()),
         0.3,
         0,
@@ -459,14 +476,15 @@ function ball(w: Weave) {
   const dark: Rgb = [0.03, 0.055, 0.02],
     fresh: Rgb = [0.15, 0.2, 0.065]
   // Old leaves lie flat round the heart and close it.
-  const inner = w.coarse > 9 ? 26 : 60
+  const inner = 60
+  w.rank = -1
   for (let i = 0; i < inner; i++) {
     const level = 1 - (2 * (i + 0.5)) / inner,
       a = i * 2.39996,
       round = Math.sqrt(1 - level * level)
     const out = V(round * Math.cos(a), level, round * Math.sin(a))
     const flat = V(w.jit(1), w.jit(1), w.jit(1)).cross(out).normalize()
-    const long = 1.1 * Math.sqrt(60 / inner)
+    const long = 1.1
     w.oval(
       out
         .clone()
@@ -474,8 +492,8 @@ function ball(w: Weave) {
         .addScaledVector(flat, -0.05 * long),
       flat,
       out,
-      (0.1 * long) / w.grown,
-      (0.085 * long) / w.grown,
+      0.1 * long,
+      0.085 * long,
       mix(dark, fresh, 0.1 * w.rnd()),
       0.3,
       0,
@@ -575,13 +593,18 @@ function sward(w: Weave) {
       h = (0.024 + 0.018 * w.rnd() + 0.022 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
     const half = 1.4 * (0.0021 + 0.0013 * w.rnd())
     const side = V(Math.cos(a), 0, Math.sin(a))
+    // Many lie over their neighbours, trodden or cut and fallen, and close the
+    // turf. Upright blades alone look like a brush.
+    const fallen = w.rnd() < 0.42 ? 0.35 + 0.65 * w.rnd() : 0
+    const falls = w.rnd() * 6.3
     const tip = at
       .clone()
-      .add(V(w.jit(0.017), h, w.jit(0.017)))
+      .add(V(w.jit(0.017), h * (1 - 0.62 * fallen), w.jit(0.017)))
       .addScaledVector(tuft.lean, loose ? 0 : 1)
-    const green = mix([0.27, 0.31, 0.14], [0.5, 0.535, 0.28], w.rnd())
+      .add(V(Math.cos(falls) * 0.045 * fallen, 0, Math.sin(falls) * 0.045 * fallen))
+    const green = mix([0.235, 0.31, 0.135], [0.455, 0.535, 0.265], w.rnd())
     const c =
-      w.rnd() < 0.04 + 0.1 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
+      w.rnd() < 0.03 + 0.07 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
     const low = mix(c, shade, 0.22)
     const root = w.blade(at, side, -half, rank, low, 0.45, 0, 0)
     w.blade(at, side, half, rank, low, 0.45, 0, 0)
@@ -708,11 +731,11 @@ const species = {
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
-  box: { grow: box, near: 2.5, coarse: 4.5, forms: 3 },
+  box: { grow: box, near: 2.5, whole: 3.5, coarse: 4.5, forms: 3 },
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
-  yew: { grow: yew, near: 8, coarse: 3, forms: 3 },
+  yew: { grow: yew, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
-  olive: { grow: (w: Weave) => shrub(w, olive), near: 13, coarse: 3.4, forms: 2 },
+  olive: { grow: (w: Weave) => shrub(w, olive), near: 13, whole: 9, coarse: 3.4, forms: 2 },
   // The same loose habit with bronze young growth.
   bronze: {
     grow: (w: Weave) =>
@@ -726,6 +749,7 @@ const species = {
         tip: [0.24, 0.17, 0.1],
       }),
     near: 13,
+    whole: 9,
     coarse: 3.4,
     forms: 2,
   },
@@ -746,6 +770,7 @@ const species = {
         upright: 0.85,
       }),
     near: 13,
+    whole: 9,
     coarse: 2.6,
     forms: 2,
   },
@@ -767,6 +792,7 @@ const species = {
         upright: 0.85,
       }),
     near: 13,
+    whole: 9,
     coarse: 3.2,
     forms: 3,
   },
@@ -788,9 +814,8 @@ const species = {
         sag: 0.04,
       }),
     near: 13,
+    whole: 9,
     coarse: 3.4,
-    // Beyond 50 m a bush is some thirty pixels high.
-    far: 60,
     forms: 2,
   },
   // Low, with orange and white flowers at the foot of the front shaft.
@@ -810,6 +835,7 @@ const species = {
         bloom: 0.14,
       }),
     near: 13,
+    whole: 9,
     coarse: 2.6,
     forms: 2,
   },
@@ -883,6 +909,7 @@ const species = {
         flower: 0.036,
       }),
     near: 13,
+    whole: 9,
     coarse: 2.6,
     forms: 3,
   },
@@ -948,11 +975,11 @@ const species = {
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
-  cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
-  quickset: { grow: quickset, near: 15, coarse: 3, forms: 4 },
-  ball: { grow: ball, near: 9, coarse: 3, forms: 2 },
-  spruce: { grow: spruce, near: 15, coarse: 3, forms: 3 },
-  bamboo: { grow: bamboo, near: 13, coarse: 3, forms: 3 },
+  cypress: { grow: cypress, near: 15, whole: 10, coarse: 3, forms: 2 },
+  quickset: { grow: quickset, near: 15, whole: 10, coarse: 3, forms: 4 },
+  ball: { grow: ball, near: 9, whole: 6, coarse: 3, forms: 2 },
+  spruce: { grow: spruce, near: 15, whole: 10, coarse: 3, forms: 3 },
+  bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
 // Grass is drawn only around the visitor, near and middling.
@@ -1241,6 +1268,9 @@ vec4 leafVeins(vec2 p, bool fan){
 // Mown grass is never level. Tufts a hand across stand above thin, dark
 // hollows, in the same places at every distance. The pattern repeats every
 // eight metres. x is the height from 0 to 1, yz the way the ground falls.
+// Pass the ground under one pixel, in metres.
+export const tuftLOD = (metres: string) =>
+  `#define TUFT_LOD(s) max(0.,log2(${metres}*${tuftPixels}./(s)))\n`
 export const tussockGLSL = `
   uniform sampler2D tussocks;
   // Height, the way the ground falls, and how lush the grass is, all from 0 to
@@ -1255,9 +1285,12 @@ export const tussockGLSL = `
   }
   // The short shoots that close the turf between the blades: how much light
   // each catches, evening out where they are too fine to see.
-  float shoots(vec2 p){
-    float a=textureLod(tussocks,p/.62,max(0.,TUFT_LOD(.62)-1.3)).w;
-    float b=textureLod(tussocks,mat2(.8,.6,-.6,.8)*p/.9+.21,max(0.,TUFT_LOD(.9)-1.3)).w;
+  const float SHOOTS=.68;
+  // Sampled along the slant of the view, or it would blur a few metres away.
+  float shoots(vec2 p,vec2 dx,vec2 dy){
+    const mat2 turn=mat2(.8,.6,-.6,.8);
+    float a=textureGrad(tussocks,p/.62,dx/.62,dy/.62).w;
+    float b=textureGrad(tussocks,turn*p/.9+.21,turn*dx/.9,turn*dy/.9).w;
     return .5+.95*smoothstep(.12,.78,.5*max(a,b)+.25*(a+b));
   }
   // The colour plates show greyer, quieter grass than one expects, with blue at
@@ -1269,10 +1302,11 @@ export const tussockGLSL = `
     return mix(vec3(1.),mix(vec3(1.05,1.01,.9),vec3(.88,.96,.9),t.w)*mix(.9,1.07,t.x),amount);
   }
 `
+const tuftPixels = 512
 let tufts: T.DataTexture | undefined
 export function tussocks() {
   if (tufts) return tufts
-  const n = 256
+  const n = tuftPixels
   const noise = (cells: number, seed: number) => {
     const r = random(seed)
     const h = Float32Array.from({ length: cells * cells }, r)
@@ -1293,36 +1327,43 @@ export function tussocks() {
   const broad = noise(17, 5),
     tuft = noise(45, 11),
     fine = noise(104, 23)
+  // The heaps are broad, so half the pixels do.
+  const half = n / 2
+  const heaps = new Float32Array(half * half)
+  for (let j = 0; j < half; j++)
+    for (let i = 0; i < half; i++) {
+      // Bend the grid so that its rows never show.
+      const u = i / half + 0.006 * Math.sin((2 * Math.PI * 11 * j) / half),
+        v = j / half + 0.006 * Math.sin((2 * Math.PI * 9 * i) / half)
+      const h = 0.5 * tuft(u, v) + 0.32 * broad(u, v) + 0.18 * fine(u, v)
+      heaps[j * half + i] = smooth((h - 0.2) / 0.6)
+    }
   const height = new Float32Array(n * n)
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
-      // Bend the grid so that its rows never show.
-      const u = i / n + 0.006 * Math.sin((2 * Math.PI * 11 * j) / n),
-        v = j / n + 0.006 * Math.sin((2 * Math.PI * 9 * i) / n)
-      const h = 0.5 * tuft(u, v) + 0.32 * broad(u, v) + 0.18 * fine(u, v)
-      height[j * n + i] = smooth((h - 0.2) / 0.6)
+      const a = i >> 1,
+        b = j >> 1,
+        c = ((i + 1) >> 1) % half,
+        d = ((j + 1) >> 1) % half
+      height[j * n + i] =
+        (heaps[b * half + a] + heaps[b * half + c] + heaps[d * half + a] + heaps[d * half + c]) / 4
     }
   // Short blades fallen across each other, the last ones on top. Drawn from
   // root to tip, dark at the root. Each is about 2 cm long at the size used.
   const lying = new Float32Array(n * n).fill(0.1)
   const r = random(41)
-  for (let k = 0; k < 5200; k++) {
+  for (let k = 0; k < 9600; k++) {
     const [x, y, way, bright] = [r() * n, r() * n, r() * 6.3, 0.35 + 0.65 * r()]
-    const long = 9 + 11 * r(),
-      bend = (r() - 0.5) * 0.09,
-      top = 0.35 + (0.65 * k) / 5200
-    for (let t = 0; t < long; t += 0.5) {
+    const long = 16 + 24 * r(),
+      bend = (r() - 0.5) * 0.045,
+      top = 0.35 + (0.65 * k) / 9600
+    for (let t = 0; t < long; t += 0.7) {
       const a = way + bend * t
-      const i = Math.round(x + t * Math.cos(a)),
-        j = Math.round(y + t * Math.sin(a))
-      for (const [di, dj] of t < 0.6 * long
-        ? [
-            [0, 0],
-            [1, 0],
-          ]
-        : [[0, 0]])
-        lying[((((j + dj) % n) + n) % n) * n + ((((i + di) % n) + n) % n)] =
-          top * bright * (0.35 + (0.65 * t) / long)
+      const i = Math.round(x + t * Math.cos(a)) & (n - 1),
+        j = (Math.round(y + t * Math.sin(a)) & (n - 1)) * n
+      const light = top * bright * (0.35 + (0.65 * t) / long)
+      lying[j + i] = light
+      if (t < 0.6 * long) lying[j + ((i + 1) & (n - 1))] = light
     }
   }
   const data = new Uint8Array(4 * n * n)
@@ -1331,13 +1372,17 @@ export function tussocks() {
       const h = height[j * n + i]
       const fall = (a: number, b: number) =>
         128 + 127 * Math.max(-1, Math.min(1, h - height[(b % n) * n + (a % n)]))
-      data.set([255 * h, fall(i + 2, j), fall(i, j + 2), 255 * lying[j * n + i]], 4 * (j * n + i))
+      data.set(
+        [255 * h, fall(i + n / 128, j), fall(i, j + n / 128), 255 * lying[j * n + i]],
+        4 * (j * n + i),
+      )
     }
   tufts = new T.DataTexture(data, n, n)
   tufts.wrapS = tufts.wrapT = T.RepeatWrapping
   tufts.magFilter = T.LinearFilter
   tufts.minFilter = T.LinearMipmapLinearFilter
   tufts.generateMipmaps = true
+  tufts.anisotropy = 4
   tufts.needsUpdate = true
   return tufts
 }
@@ -1349,8 +1394,8 @@ function beddingMaterial(clock: { value: number }) {
     shader.uniforms.tussocks = { value: tussocks() }
     shader.uniforms.cityPlan = { value: groundPicture.value ?? tussocks() }
     shader.vertexShader =
-      `attribute vec4 tone, data; attribute float dim; uniform float summerTime;
-       varying vec3 vTone; varying vec4 vPlant;\n` +
+      `attribute vec4 tone, data, dim, seat; uniform float summerTime;
+       varying vec3 vTone; varying vec4 vPlant; varying vec2 vStrand;\n` +
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
       shader.vertexShader
@@ -1374,7 +1419,9 @@ function beddingMaterial(clock: { value: number }) {
           // ground picture: grass in green, tree shade in red.
           if(dot(abs(modelMatrix[3].xz),vec2(1.))>.5) {
             grove=textureLod(cityPlan,(root.xz+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
-            cover=cover*smoothstep(.5,.72,grove.g+.36*(tuft.x-.5))-.004;
+            cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
+            // Below the trees it grows thin and long in turn (A47191S).
+            cover*=mix(1.,mix(.45,1.,smoothstep(.3,.55,tuft.w)),smoothstep(.85,.5,grove.r));
           }
           stand=cover>0. ? 1.-smoothstep(.78*cover,cover,rank) : 0.;
           // At the far end they sink in no order, into the turf.
@@ -1388,19 +1435,22 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
+        vStrand=vec2(0.,1.);
         // Light, kind of surface, and the place on the leaf.
-        vPlant=vec4(data.x*(1.-.8*dim),low>.5 ? 4. : kind,2.*tone.w-1.,2.*data.w-1.);
+        vPlant=vec4(data.x*(1.-.8*dim.x),low>.5 ? 4. : kind,2.*tone.w-1.,2.*data.w-1.);
         vTone=tone.rgb*tone.rgb;
         if(low>.5) {
           float mown=step(.9,low);
+          // The two sides of a blade follow each other in the buffer.
+          vStrand=vec2(length(normal.xz)>.5?float(gl_VertexID%2)*2.-1.:0.,broad);
           transformed.xz+=normal.xz*.0038*(broad-1.)*(1.-tone.w);
-          transformed.y*=mix(mix(.8,1.35,tuft.x),mix(.74,1.5,tuft.x),mown)*mix(.8,1.2,tuft.w)*stand;
+          transformed.y*=mix(mix(.8,1.35,tuft.x),mix(.74,1.5,tuft.x),mown)*mix(.8,1.2,tuft.w)*mix(mix(.6,1.5,smoothstep(.3,.7,tuft.w)),1.,smoothstep(.5,.85,grove.r))*stand;
           transformed.y-=.012*(1.-stand);
           transformed.xz+=.03*tone.w*tuft.yz;
           // Roots and hollows see little sky.
           vPlant.x*=mix(1.,mix(.85,1.,tuft.x)*mix(.78,1.,tone.w),mix(.4,1.,mown));
           // One blade is only a glint at a distance. Close in on the mean.
-          vec3 mean=mix(vec3(.17,.2,.09),vec3(.36,.385,.175),mown)*mix(.72,1.08,tone.w);
+          vec3 mean=mix(vec3(.17,.2,.09),vec3(.33,.385,.17),mown)*mix(.72,1.08,tone.w);
           vTone=mix(vTone,mean,.75*smoothstep(5.,26.,away));
           vTone*=mix(.34,1.12,grove.r);
           vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown)));
@@ -1410,6 +1460,16 @@ function beddingMaterial(clock: { value: number }) {
           // Plants differ in vigour.
           float vigour=fract(dot(instanceMatrix[3].xz,vec2(3.71,7.13)));
           vTone*=vec3(.86+.3*vigour,.9+.2*vigour,.92+.12*vigour);
+        }
+        if(dim.y>0.) {
+          // Every leaf has a rank. Those above the share that belongs to this
+          // distance have closed, and the others have grown to cover for them.
+          float lens=clamp(1.921/projectionMatrix[1][1],.12,1.4);
+          float away=lens*distance(cameraPosition,instanceMatrix[3].xyz);
+          float left=pow(127.5*dim.y/clamp(away,.1,${remote}.),3.984*dim.z);
+          float size=pow(min(1.,left),-.46)*(1.-smoothstep(.85*left,left,seat.w));
+          vec3 root=6.5534*seat.xyz;
+          if(seat.w>=0.) transformed=root+(transformed-root)*size;
         }
         if(summerTime>0.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -1424,6 +1484,7 @@ function beddingMaterial(clock: { value: number }) {
         )
         .replace('#include <color_vertex>', '')
     shader.fragmentShader =
+      'varying vec2 vStrand;\n' +
       veins +
       shader.fragmentShader
         .replace(
@@ -1433,6 +1494,15 @@ function beddingMaterial(clock: { value: number }) {
           float blade=1.-step(.5,min(vPlant.y,min(abs(vPlant.y-1.),abs(vPlant.y-5.))));
           // Thin blades overshoot between samples, which showed as white sparks.
           vec3 tissue=clamp(vTone,0.,1.);
+          // Far off one broad blade of grass stands for several. Draw them side by
+          // side, each with a tip of its own and shade between.
+          if(vStrand.y>1.4) {
+            float many=clamp(floor(vStrand.y+.5),2.,5.), at=(vStrand.x*.5+.5)*many;
+            float own=fract(sin(floor(at)*12.99+floor(vStrand.y*9.))*43.7);
+            float edge=1.-abs(fract(at)*2.-1.), thin=fwidth(at)*2.;
+            float drawn=smoothstep(-thin,thin,edge-.25-.55*(.5+.5*vPlant.z)*own);
+            tissue*=mix(.5,1.12,mix(drawn,.62,smoothstep(.5,1.6,thin)))*mix(.86,1.14,own);
+          }
           vec4 net=vec4(0.);
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
@@ -1507,26 +1577,65 @@ function beddingMaterial(clock: { value: number }) {
   return m
 }
 
-// Close plants are drawn leaf by leaf, then with a few larger leaves for each
-// group. Whole plots further off are two sketches. Species with a `fine`
-// distance have one more level for plants within arm's reach.
-type Level = { name: string; coarse: number; fine?: boolean; until: number }
+// Beyond `close` a plot is drawn as one sketch, and beyond `remote` as a lighter
+// one. Closer in every plant takes the detail its own distance asks for.
+const close = 24,
+  remote = 50
+// Up to `whole` metres a steady plant shows every leaf. From there the share it
+// keeps falls with distance to the power `fall`: the shader closes the leaves
+// one by one and lets the rest grow. The meshes only leave out what is closed
+// at their distance already, so a change of mesh cannot be seen.
+const habits = new Map<Species, { whole: number; fall: number }>()
+export function habit(kind: Species) {
+  const row: { near: number; coarse: number; whole?: number } = species[kind]
+  if (row.whole === undefined) return
+  if (!habits.has(kind)) {
+    const { whole, coarse } = row
+    const fall = Math.min(2, Math.log(Math.max(10, 4 * coarse)) / Math.log(close / whole), Math.log(40) / Math.log(remote / whole))
+    habits.set(kind, { whole, fall: Math.round(64 * fall) / 64 })
+  }
+  return habits.get(kind)!
+}
+// Metres from which a mesh serves, where its share of the leaves is complete.
+type Level = { name: string; coarse: number; fine?: boolean; until: number; from?: number }
 const ladder = (kind: Species): Level[] => {
-  const row: { near: number; coarse: number; fine?: number; far?: number } = species[kind]
-  const { near, coarse, fine, far = Math.max(24, 9 * coarse) } = row
+  const steady = habit(kind)
+  if (steady) {
+    const { whole, fall } = steady
+    const second = Math.round(3.2 * whole) / 2
+    const level = (name: string, from: number, until: number) => ({ name, from, until, coarse: Math.max(1, (from / whole) ** fall) })
+    return [
+      level('', whole, second),
+      level(' · middle', second, Infinity),
+      level(' · distant', close, Infinity),
+      // The shader counts no further than this, so the last one holds still.
+      level(' · far', remote, Infinity),
+    ]
+  }
+  // The others are drawn leaf by leaf, then with a few larger leaves for each
+  // group. Species with a `fine` distance have one more level for plants
+  // within arm's reach.
+  const row: { near: number; coarse: number; fine?: number } = species[kind]
+  const { near, coarse, fine } = row
   return [
     ...(fine ? [{ name: ' · fine', coarse: 1, fine: true, until: fine }] : []),
     { name: '', coarse: 1, until: near },
     { name: ' · middle', coarse, until: Infinity },
     { name: ' · distant', coarse: Math.max(10, 4 * coarse), until: Infinity },
-    ...(grasses.has(kind) ? [] : [{ name: ' · far', coarse: far, until: Infinity }]),
+    ...(grasses.has(kind)
+      ? []
+      : [{ name: ' · far', coarse: Math.max(24, 9 * coarse), until: Infinity }]),
   ]
 }
+// What the shader needs with every plant: its shade, then where its mesh begins
+// in half metres and how fast the leaves close, or nothing.
+const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), 0]
 const shapes = new Map<string, T.BufferGeometry>()
 function shape(kind: Species, form: number, level: Level) {
   const key = kind + form + level.name
   if (!shapes.has(key)) {
     const w = new Weave(form * 7919 + kind.length * 131 + 17, level.coarse, level.fine)
+    w.steady = !!habit(kind)
     species[kind].grow(w)
     shapes.set(key, w.geometry('Bedding · ' + kind))
   }
@@ -1542,8 +1651,6 @@ export const raisePlants = () => nursery.map(({ kind, form, level }) => shape(ki
 export const keepPlants = (grown: T.BufferGeometry[]) =>
   nursery.forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
 
-// Beyond this a plot is drawn as one sketch.
-const close = 24
 type Plot = { matrices: Float32Array; colours: Float32Array; shades: Uint8Array }
 // Plants of one plot that a visitor can see singly. Each takes the detail its
 // own distance asks for, so that no bed changes all at once.
@@ -1555,6 +1662,7 @@ class Close {
   own: number[]
   chosen: Int8Array
   last = V(Infinity, 0, 0)
+  zoom = 1
   constructor(levels: T.InstancedMesh[], until: number[], whole: Plot, own: number[]) {
     this.levels = levels
     this.until = until
@@ -1565,10 +1673,11 @@ class Close {
   hide() {
     for (const mesh of this.levels) mesh.visible = false
   }
-  show(eye: T.Vector3) {
+  show(eye: T.Vector3, zoom: number) {
     // Nothing changes until the visitor has taken part of a step.
-    if (eye.distanceToSquared(this.last) > 0.02) {
+    if (eye.distanceToSquared(this.last) > 0.02 || zoom !== this.zoom) {
       this.last.copy(eye)
+      this.zoom = zoom
       this.sort(eye)
     }
     for (const mesh of this.levels) mesh.visible = mesh.count > 0
@@ -1579,11 +1688,8 @@ class Close {
     let changed = false
     for (let i = 0; i < own.length; i++) {
       const o = 16 * own[i]
-      const distance = Math.hypot(
-        matrices[o + 12] - eye.x,
-        matrices[o + 13] - eye.y,
-        matrices[o + 14] - eye.z,
-      )
+      const distance =
+        this.zoom * Math.hypot(matrices[o + 12] - eye.x, matrices[o + 13] - eye.y, matrices[o + 14] - eye.z)
       const was = chosen[i]
       let level = until.findIndex((d) => distance < d)
       // Someone standing at the limit should not see a plant change its mind.
@@ -1603,7 +1709,7 @@ class Close {
         const k = own[i]
         at.set(matrices.subarray(16 * k, 16 * k + 16), 16 * n)
         colour.set(colours.subarray(3 * k, 3 * k + 3), 3 * n)
-        dim.array[n++] = shades[k]
+        dim.array[4 * n++] = shades[k]
       }
       mesh.count = n
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor!.needsUpdate = dim.needsUpdate = true
@@ -1666,8 +1772,13 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     last.computeBoundingSphere()
     last.boundingSphere!.radius += 0.05
     const shades = Uint8Array.from(plants, (p) => 255 * p.shade)
-    const dim = new T.InstancedBufferAttribute(shades, 1, true)
-    for (const mesh of meshes) {
+    for (const [k, mesh] of meshes.entries()) {
+      const own = terms(kind, levels[k])
+      const dim = new T.InstancedBufferAttribute(
+        Uint8Array.from({ length: 4 * plants.length }, (_, i) => (i % 4 ? own[i % 4] : shades[i / 4])),
+        4,
+        true,
+      )
       mesh.instanceMatrix = last.instanceMatrix
       mesh.instanceColor = last.instanceColor
       mesh.boundingSphere = last.boundingSphere
@@ -1708,7 +1819,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
         mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * own.length), 3)
         mesh.instanceColor.setUsage(T.DynamicDrawUsage)
-        const dim = new T.InstancedBufferAttribute(new Uint8Array(own.length), 1, true)
+        const set = terms(kind, level)
+        const dim = new T.InstancedBufferAttribute(Uint8Array.from({ length: 4 * own.length }, (_, i) => set[i % 4]), 4, true)
         mesh.geometry.setAttribute('dim', dim.setUsage(T.DynamicDrawUsage))
         mesh.boundingSphere = ball
         mesh.visible = false
@@ -1747,7 +1859,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     ).meshes,
     grassLevel,
   )
-  return (eye: T.Vector3) => {
+  // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
+  return (eye: T.Vector3, zoom = 1) => {
     roam(eye)
     for (const levels of turf) {
       const { center, radius } = levels[0].boundingSphere!
@@ -1755,16 +1868,16 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       for (const [i, mesh] of levels.entries()) mesh.visible = i === level
     }
     for (const { near, sketches, ball, end } of drawn) {
-      const distance = eye.distanceTo(ball.center) - ball.radius
+      const distance = zoom * (eye.distanceTo(ball.center) - ball.radius)
       const nearby = distance < close
       for (const plants of near) {
-        if (nearby) plants.show(eye)
+        if (nearby) plants.show(eye, zoom)
         else plants.hide()
       }
       // The sketches also serve the sun and the mirrors.
       for (const [i, mesh] of sketches.entries()) {
         mesh.visible = distance < end
-        if (!nearby && distance < 50 === !i) mesh.layers.enable(closeCity)
+        if (!nearby && distance < remote === !i) mesh.layers.enable(closeCity)
         else mesh.layers.disable(closeCity)
       }
     }

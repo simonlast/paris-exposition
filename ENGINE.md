@@ -109,7 +109,7 @@ For a fixed single-instance relief on a solid support, `registerBacking` takes t
 
 ### Seine reflections
 
-[river.ts](src/renderer/river.ts) samples a seeded, periodic 128 × 128 slope map at three scales. Adjust current and wind speed in metres per second, then slope strength for the width of the sun path. Mipmaps average the slopes before normalization. At grazing angles the shader spreads unresolved ripples across the solar highlight and filters the reflection. Mirror depth determines how far a ripple can shift each reflected point, keeping the waterline steady. [The mirror camera](src/renderer/riverCamera.ts) flips the lens shift, leaves a guard band for ripples and clips submerged geometry using an oblique near plane. It refreshes when the camera moves or the light changes and twice a second at rest for drifting clouds. The surface keeps moving between those updates. The surface stays at −8 m, with no displaced waves or boat wakes.
+[river.ts](src/renderer/river.ts) samples a seeded, periodic 128 × 128 slope map at three scales. Adjust current and wind speed in metres per second, then slope strength for the width of the sun path. Mipmaps average the slopes before normalization. At grazing angles the shader spreads unresolved ripples across the solar highlight and filters the reflection. Mirror depth determines how far a ripple can shift each reflected point, keeping the waterline steady. [The mirror camera](src/renderer/riverCamera.ts) flips the lens shift, leaves a guard band for ripples and clips submerged geometry using an oblique near plane. It refreshes when the camera moves or the light changes and twice a second at rest for drifting clouds. The surface keeps moving between those updates. A frame pays for this second picture only if the river lies in view (`riverInView`) and the card found some water in one of the last frames ([glimpse.ts](src/renderer/glimpse.ts)). Until the answer comes, a frame or two after water appears, that water reflects a plain sky. The surface stays at −8 m, with no displaced waves or boat wakes.
 
 The shader projects the bridge and bank profiles along the sun direction. Check [the flight start](https://simonlast.org/paris-exposition/#0,-125,10,7,92,-8,1,-1,explore) against 751 and A73764X. In June the midspan shadow extends from about x = −3.5 to +55.6 m. Shaded water can still reflect the bright horizon through the arch. The galleries use a continuous envelope, so individual openings and boats cast no detailed shadows on the water.
 
@@ -332,6 +332,28 @@ About half the triangles of a street view stood behind walls. [cover.ts](src/ren
 - Things that stand in great numbers belong in a [Crowd](src/renderer/crowd.ts), which chooses among small clusters, as the city's trees do.
 - A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
 - To check, draw the same view with `Cover.prototype.hidden` returning false. Single pixels may differ in hairline seams between walls, where the full scene leaks through.
+
+### Joined drawing
+
+On a Mac every separate object costs 10 to 20 µs and a piece of a joined object about 1 µs, so the number of objects decides more than the number of triangles. [joined.ts](src/renderer/joined.ts) therefore takes all fixed parts apart after the scene is built and puts those with one finish into one object. Before each pass it chooses the pieces in view, and one call draws them. Places and colours are in a texture, which costs nothing measurable. Builders do not need to do anything: make meshes as usual, and share finishes.
+
+A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and receives shadow like its neighbours, and has no draw hooks. Some things need a word from the builder:
+
+| What the mesh does | What to do |
+|---|---|
+| Swaps its shape with distance | `hasVersions(mesh, { shapes, cells })`, finest first, with the largest thing each leaves out in metres. Or use `T.LOD` |
+| Draws fewer triangles with distance | `thinsBy(mesh, share)` |
+| Is filled again as the visitor walks | Give `instanceMatrix` dynamic usage and set `boundingSphere` |
+| Hangs from something that moves | `movesAlone(group)` |
+| Needs to know who looks at it | `whenSeen(mesh, tell)` |
+| Carries a number for each copy | One instanced attribute of up to four parts |
+| Shows, hides or changes layers | Nothing. The mesh object still decides |
+| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart |
+
+- After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
+- To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.
+- Finishes that differ only in `side` share a program when joined.
+- To compare, set `renderProbe.apart = true` before the scene opens. Everything is then drawn one by one. `node tools/joinedCost.mjs --gpu` times both.
 
 ### Profiling the first build
 

@@ -54,10 +54,23 @@ Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/britishPlan.ts`, the older arch, crest, lantern and flags in the other `src/british*.ts`. [Measurements](../../research/atlas/britain.md).
 
 - Walk in through the street door, past the pottery columns and down the gallery between its bays. Walls and furniture you meet are in `britishHit`, floors in `britishHeight`.
+- Every thin cloth and the small roof over the gallery (`britishRidge`) carry `userData.sheer`. The light bakes skip them, and the roof still casts its sun shadow. Without this the gallery bakes black. After any change there, run `node tools/bounce.mjs && python3 tools/bounce.py 160`.
+- The curtains and the tent use the finish `cloth`, one picture of eight fabrics taken from A47908 by `tools/britain_cloth.py`.
 - A47908 stands against the street wall inside the hall. If a wall moves there, its orb can no longer be reached.
 - The cotton ceiling and the blinds are marked `sheer`, so the light bakes treat them as open. Without that the rooms go black.
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.
 - Open: the hall of religious art at the end of the gallery (A47909), the wall fountain (A46321S), the bronze on the table.
+
+## Alsace (plots 118 and 119)
+
+Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../../research/atlas/alsace.md).
+
+- The two fronts are parallel and 10.05 m apart. Four plates and the plan agree, so do not move one alone.
+- Both can be entered: through the gateway into the court, its stairs and the ground floor; under the hall by the passage, and up either front stair to the gallery. Floors and walls are in `src/outer/plan.ts`.
+- The bakes of the sky end at x -72. Rooms and passage out here are painted darker instead. If the bakes ever reach them, take the plain colours back.
+- The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
+- Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
+- Open: the market with its brass lamps and carpets, the show inside the hall.
 
 ## Plans from the official report
 

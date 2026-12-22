@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { uvSpan, type Finish } from './form.ts'
 import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
+import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
@@ -71,6 +72,31 @@ const wicker = () =>
     const tone = (over ? 0.58 : 0.4) + 0.2 * fibre
     return [tone * (0.45 + 0.55 * edge) + 0.03 * Math.sin(along), edge * (0.35 + 0.6 * crown)]
   })
+// Coarse gravel thrown on with a trowel, as on the Alsatian house. One repeat is
+// 77 cm, the lumps are one to two centimetres across.
+const pebbles = () =>
+  field(512, (u, v) => {
+    const n = 44
+    const x = (u + 0.012 * noise(u, v, 30, 30, 6)) * n,
+      y = (v + 0.012 * noise(u, v, 30, 30, 7)) * n
+    const [i, j] = [Math.floor(x), Math.floor(y)]
+    let height = 0,
+      tint = 0.5
+    for (let b = -1; b <= 1; b++)
+      for (let a = -1; a <= 1; a++) {
+        const [p, q] = [(i + a + n) % n, (j + b + n) % n]
+        const r = 0.3 + 0.55 * hash(p, q + 700)
+        const d = Math.hypot(x - i - a - hash(p, q + 500), y - j - b - hash(p, q + 600)) / r
+        const h = Math.sqrt(Math.max(0, 1 - d * d)) * (0.5 + 0.5 * hash(p, q + 800))
+        if (h > height) [height, tint] = [h, hash(p, q + 900)]
+      }
+    const sand = noise(u, v, 170, 170, 8)
+    const broad = noise(u, v, 5, 5, 9) - 0.5
+    return [
+      0.3 + 0.36 * height + 0.12 * (tint - 0.5) + 0.12 * sand + 0.1 * broad,
+      0.12 + 0.72 * height + 0.12 * sand,
+    ]
+  })
 // Diamond leading, in blue.
 function leading() {
   const size = 256,
@@ -123,6 +149,7 @@ const shades = `
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
   }
   if(finish==2) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
+  if(finish==5) diffuseColor.rgb*=texture2D(map,vMapUv).rgb;
   if(finish==3){
     float ash=texture2D(map,vMapUv).g-.245;
     float kiln=texture2D(map,vMapUv*.21).g-.245;
@@ -142,14 +169,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
-    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc'
+    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print'
     map?: T.Texture
     // Repeats of the map in a metre, and how its tone and relief are applied.
     scale?: [number, number]
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc']
+  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print']
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -219,6 +246,10 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     return m
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
+  const roughcast = finish(
+    { kind: 'toned', map: pebbles(), scale: [1.3, 1.3], tone: [0.62, 0.62], relief: 1.7 },
+    { roughness: 0.95 },
+  )
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -266,5 +297,27 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   })
   pane.onBeforeCompile = plateGlass
   const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
-  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf })
+  // Hung cloths, all on one picture. See tools/britain_cloth.py.
+  const prints = new T.Texture(standIn(0x8a7a66))
+  prints.colorSpace = T.SRGBColorSpace
+  prints.anisotropy = 8
+  prints.needsUpdate = !!prints.image
+  if (prints.image)
+    void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
+  const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
+  return packed({
+    plaster,
+    roughcast,
+    stone,
+    wood,
+    weave,
+    tile,
+    metal,
+    zinc,
+    glass,
+    lattice,
+    pane,
+    leaf,
+    cloth,
+  })
 }

@@ -3192,5 +3192,1102 @@
     0.68
    ]
   }
+ ],
+ "A47908": [
+  {
+   "name": "Painted royal arms over the opening",
+   "box": [
+    0.25,
+    0.09,
+    0.61,
+    0.29
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Tent of patterned cotton under the roof lights",
+   "box": [
+    0.2,
+    0.3,
+    0.72,
+    0.58
+   ]
+  },
+  {
+   "name": "Bays with painted posts and curtains",
+   "box": [
+    0.18,
+    0.54,
+    0.7,
+    0.84
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Tall striped column with its cap and base",
+   "box": [
+    0.7,
+    0,
+    1,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Case and floor at the left",
+   "box": [
+    0,
+    0.55,
+    0.26,
+    1
+   ]
+  },
+  {
+   "name": "Pot of bay and gallery floor",
+   "box": [
+    0.5,
+    0.6,
+    1,
+    1
+   ]
+  }
+ ],
+ "A45536": [
+  {
+   "name": "Glazed tower and ship",
+   "box": [
+    0,
+    0,
+    0.17,
+    0.4
+   ]
+  },
+  {
+   "name": "Side doorway with its painted shell",
+   "box": [
+    0.24,
+    0.3,
+    0.4,
+    0.88
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Portal with medallions",
+   "box": [
+    0.68,
+    0.25,
+    0.9,
+    0.92
+   ],
+   "walk": 7
+  },
+  {
+   "name": "Fluted parapet and royal arms",
+   "box": [
+    0.55,
+    0,
+    0.92,
+    0.36
+   ]
+  },
+  {
+   "name": "Painted garland under the round corner",
+   "box": [
+    0.24,
+    0.08,
+    0.62,
+    0.4
+   ]
+  },
+  {
+   "name": "Bay trees, chairs and forecourt",
+   "box": [
+    0.38,
+    0.7,
+    1,
+    1
+   ]
+  }
+ ],
+ "A45706S": [
+  {
+   "name": "Great arched window with leaded panels",
+   "box": [
+    0.1,
+    0.55,
+    0.41,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Iron arch, stairs and flower boxes",
+   "box": [
+    0.6,
+    0.58,
+    0.76,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Oval opening with its iron basket and climbers",
+   "box": [
+    0.44,
+    0.6,
+    0.62,
+    0.95
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Tiled pent roof on stepped brackets",
+   "box": [
+    0.48,
+    0.4,
+    0.86,
+    0.66
+   ]
+  },
+  {
+   "name": "Steep roof and gable with penthouses",
+   "box": [
+    0.5,
+    0,
+    0.98,
+    0.62
+   ]
+  },
+  {
+   "name": "Beds before the wall",
+   "box": [
+    0.05,
+    0.82,
+    0.7,
+    1
+   ]
+  }
+ ],
+ "A48012": [
+  {
+   "name": "Great window and the panelling behind it",
+   "box": [
+    0.03,
+    0.55,
+    0.26,
+    0.9
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Iron arch and the stair of the court",
+   "box": [
+    0.45,
+    0.6,
+    0.6,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Street lamp",
+   "box": [
+    0.82,
+    0.1,
+    0.92,
+    0.95
+   ]
+  },
+  {
+   "name": "Roof, verge and loft window",
+   "box": [
+    0.4,
+    0.05,
+    0.78,
+    0.45
+   ]
+  },
+  {
+   "name": "Climbers, bushes and beds",
+   "box": [
+    0.25,
+    0.6,
+    0.75,
+    0.95
+   ]
+  }
+ ],
+ "A48013": [
+  {
+   "name": "Open porch, its post and climbers",
+   "box": [
+    0.45,
+    0.5,
+    0.88,
+    0.95
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Front in the shade with gateway and climbers",
+   "box": [
+    0.13,
+    0.48,
+    0.48,
+    0.86
+   ]
+  },
+  {
+   "name": "Roof and gable from the north",
+   "box": [
+    0.12,
+    0.15,
+    0.42,
+    0.6
+   ]
+  },
+  {
+   "name": "Window with its flower box",
+   "box": [
+    0.4,
+    0.3,
+    0.62,
+    0.5
+   ]
+  }
+ ],
+ "A45702S": [
+  {
+   "name": "Curved steps, newel and coping",
+   "box": [
+    0.1,
+    0.58,
+    0.56,
+    1
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Loggia with door and medallion",
+   "box": [
+    0.12,
+    0.1,
+    0.55,
+    0.62
+   ]
+  },
+  {
+   "name": "Bowed centre with the gilded name",
+   "box": [
+    0.55,
+    0.25,
+    0.85,
+    0.76
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Passage under the hall",
+   "box": [
+    0.53,
+    0.7,
+    0.86,
+    0.97
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Sign tower with globes",
+   "box": [
+    0.33,
+    0,
+    0.62,
+    0.24
+   ]
+  },
+  {
+   "name": "Columns and their cups",
+   "box": [
+    0.5,
+    0.28,
+    0.68,
+    0.95
+   ],
+   "walk": 4
+  }
+ ],
+ "A46154": [
+  {
+   "name": "Fresco of the poet, left half",
+   "box": [
+    0.05,
+    0.05,
+    0.5,
+    0.48
+   ]
+  },
+  {
+   "name": "Fresco, right half and gable edge",
+   "box": [
+    0.45,
+    0.05,
+    0.85,
+    0.58
+   ]
+  },
+  {
+   "name": "Large relief and its bench",
+   "box": [
+    0.15,
+    0.48,
+    0.42,
+    0.95
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Door and ironwork",
+   "box": [
+    0.46,
+    0.45,
+    0.68,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Small relief, pots and bench",
+   "box": [
+    0.66,
+    0.58,
+    0.85,
+    0.87
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Potted evergreens",
+   "box": [
+    0.02,
+    0.52,
+    0.18,
+    0.97
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Pergola behind",
+   "box": [
+    0.8,
+    0.42,
+    0.99,
+    0.85
+   ]
+  }
+ ],
+ "CNAM-II-6": [
+  {
+   "name": "Clock and its fins",
+   "box": [
+    0.45,
+    0.0,
+    0.65,
+    0.27
+   ]
+  },
+  {
+   "name": "Lantern of the palace",
+   "box": [
+    0.28,
+    0.13,
+    0.47,
+    0.36
+   ]
+  },
+  {
+   "name": "Palace corner and stonework",
+   "box": [
+    0.0,
+    0.0,
+    0.22,
+    0.45
+   ]
+  },
+  {
+   "name": "Carved base and medallion",
+   "box": [
+    0.0,
+    0.55,
+    0.24,
+    0.95
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Lettered board and tower foot",
+   "box": [
+    0.4,
+    0.64,
+    0.66,
+    0.8
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Glass entrance and curled rails",
+   "box": [
+    0.25,
+    0.77,
+    0.72,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Low relief on the tower",
+   "box": [
+    0.48,
+    0.42,
+    0.66,
+    0.77
+   ],
+   "walk": 5
+  }
+ ],
+ "A45593S": [
+  {
+   "name": "Mother and child on their block",
+   "box": [
+    0.65,
+    0.48,
+    0.83,
+    0.89
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Shafts with buds",
+   "box": [
+    0.73,
+    0.03,
+    0.99,
+    0.56
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Flower stand and scalloped panel",
+   "box": [
+    0.76,
+    0.37,
+    0.97,
+    0.68
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Pavilion with the arched door",
+   "box": [
+    0.3,
+    0.5,
+    0.55,
+    0.79
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Flower border and lawn",
+   "box": [
+    0.45,
+    0.74,
+    0.68,
+    0.98
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Tall plants in front",
+   "box": [
+    0.03,
+    0.75,
+    0.5,
+    0.97
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Bridge pylons and the Grand Palais",
+   "box": [
+    0.03,
+    0.38,
+    0.32,
+    0.74
+   ]
+  }
+ ],
+ "A46722S": [
+  {
+   "name": "Child on the ball",
+   "box": [
+    0.42,
+    0.22,
+    0.53,
+    0.5
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Dish and columns",
+   "box": [
+    0.34,
+    0.46,
+    0.6,
+    0.83
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Basin and round bed",
+   "box": [
+    0.14,
+    0.7,
+    0.79,
+    0.97
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Pergola and its pillars",
+   "box": [
+    0.34,
+    0.22,
+    0.74,
+    0.68
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Gabled house and tower",
+   "box": [
+    0.03,
+    0.04,
+    0.4,
+    0.45
+   ]
+  },
+  {
+   "name": "Hedge and evergreens",
+   "box": [
+    0.64,
+    0.4,
+    0.97,
+    0.73
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Herringbone paving",
+   "box": [
+    0.6,
+    0.72,
+    0.97,
+    0.98
+   ],
+   "walk": 2.5
+  }
+ ],
+ "A45499S": [
+  {
+   "name": "Stone figure under the leaves",
+   "box": [
+    0.04,
+    0.34,
+    0.18,
+    0.93
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Lettering over the windows",
+   "box": [
+    0.5,
+    0.29,
+    0.92,
+    0.47
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Windows and what is in them",
+   "box": [
+    0.54,
+    0.45,
+    0.89,
+    0.71
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Post of gilt and glass",
+   "box": [
+    0.44,
+    0.12,
+    0.55,
+    0.72
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Archer, tablet and rosette fence",
+   "box": [
+    0.13,
+    0.52,
+    0.36,
+    0.74
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Jar, chairs and bed",
+   "box": [
+    0.43,
+    0.53,
+    0.98,
+    0.9
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Paving and lawn edge",
+   "box": [
+    0.12,
+    0.76,
+    0.8,
+    0.98
+   ],
+   "walk": 2.5
+  }
+ ],
+ "A45523S": [
+  {
+   "name": "Portal roof and capitals",
+   "box": [
+    0.28,
+    0.2,
+    0.65,
+    0.4
+   ]
+  },
+  {
+   "name": "Figures in their niches",
+   "box": [
+    0.36,
+    0.32,
+    0.56,
+    0.56
+   ],
+   "walk": 7
+  },
+  {
+   "name": "Bronze door and frame",
+   "box": [
+    0.36,
+    0.57,
+    0.54,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Brick panels and blind windows",
+   "box": [
+    0.58,
+    0.32,
+    0.75,
+    0.58
+   ]
+  },
+  {
+   "name": "Round medallion",
+   "box": [
+    0.7,
+    0.57,
+    0.85,
+    0.68
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Cornice and roof edge",
+   "box": [
+    0.1,
+    0.11,
+    0.86,
+    0.3
+   ]
+  },
+  {
+   "name": "Steps, chairs and lamp",
+   "box": [
+    0.55,
+    0.72,
+    0.95,
+    0.86
+   ],
+   "walk": 3
+  }
+ ],
+ "A45525": [
+  {
+   "name": "Portal and figures",
+   "box": [
+    0.49,
+    0.22,
+    0.7,
+    0.62
+   ],
+   "walk": 7
+  },
+  {
+   "name": "Bronze door, steps and round trees",
+   "box": [
+    0.42,
+    0.6,
+    0.76,
+    0.87
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Brickwork and cornice",
+   "box": [
+    0.39,
+    0.1,
+    0.86,
+    0.35
+   ]
+  },
+  {
+   "name": "White pavilion at the left",
+   "box": [
+    0.03,
+    0.48,
+    0.24,
+    0.84
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Lamp and side wall",
+   "box": [
+    0.7,
+    0.38,
+    0.87,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Trees and spire behind",
+   "box": [
+    0.22,
+    0.32,
+    0.41,
+    0.8
+   ]
+  },
+  {
+   "name": "Paving",
+   "box": [
+    0.05,
+    0.84,
+    0.97,
+    0.98
+   ],
+   "walk": 2.5
+  }
+ ],
+ "A45590": [
+  {
+   "name": "Archer",
+   "box": [
+    0.12,
+    0.33,
+    0.27,
+    0.75
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Lettering over the windows",
+   "box": [
+    0.3,
+    0.45,
+    0.54,
+    0.55
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Display windows",
+   "box": [
+    0.3,
+    0.52,
+    0.55,
+    0.7
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Terrace, columns and monogram",
+   "box": [
+    0.54,
+    0.38,
+    0.98,
+    0.69
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Steps, bed and low walls",
+   "box": [
+    0.44,
+    0.64,
+    0.98,
+    0.86
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Rosette fence and tablet",
+   "box": [
+    0.03,
+    0.58,
+    0.28,
+    0.78
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Paving and lawn edge",
+   "box": [
+    0.03,
+    0.72,
+    0.75,
+    0.98
+   ],
+   "walk": 2.5
+  }
+ ],
+ "A46215S": [
+  {
+   "name": "First urn and its figures",
+   "box": [
+    0.03,
+    0.06,
+    0.26,
+    0.62
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Pedestals",
+   "box": [
+    0.03,
+    0.58,
+    0.56,
+    0.9
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Row of urns",
+   "box": [
+    0.28,
+    0.3,
+    0.56,
+    0.77
+   ]
+  },
+  {
+   "name": "Wine tower balconies",
+   "box": [
+    0.7,
+    0.08,
+    0.98,
+    0.58
+   ]
+  },
+  {
+   "name": "Shop signs at the foot",
+   "box": [
+    0.72,
+    0.56,
+    0.98,
+    0.75
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Arches and bronzes",
+   "box": [
+    0.69,
+    0.54,
+    0.92,
+    0.81
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Ground",
+   "box": [
+    0.03,
+    0.76,
+    0.97,
+    0.98
+   ],
+   "walk": 2.5
+  }
+ ],
+ "A47919S": [
+  {
+   "name": "Pediment and long inscription",
+   "box": [
+    0.32,
+    0.2,
+    0.68,
+    0.48
+   ]
+  },
+  {
+   "name": "Figures in their niches",
+   "box": [
+    0.39,
+    0.35,
+    0.6,
+    0.55
+   ],
+   "walk": 7
+  },
+  {
+   "name": "Bronze door and frame",
+   "box": [
+    0.4,
+    0.55,
+    0.57,
+    0.78
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Capitals and columns",
+   "box": [
+    0.34,
+    0.3,
+    0.66,
+    0.7
+   ]
+  },
+  {
+   "name": "Round medallion and rusticated corner",
+   "box": [
+    0.74,
+    0.54,
+    0.9,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Brick panels and blind windows",
+   "box": [
+    0.22,
+    0.32,
+    0.38,
+    0.56
+   ]
+  },
+  {
+   "name": "Steps, bollards and chairs",
+   "box": [
+    0.08,
+    0.73,
+    0.9,
+    0.82
+   ],
+   "walk": 3
+  }
+ ],
+ "CH-Simultane": [
+  {
+   "name": "Raised letters at the right",
+   "box": [
+    0.72,
+    0.13,
+    0.97,
+    0.5
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Patterned cloths",
+   "box": [
+    0.05,
+    0.32,
+    0.57,
+    0.7
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Open book and small things",
+   "box": [
+    0.3,
+    0.67,
+    0.66,
+    0.82
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Upright letters MAROQUINERIE",
+   "box": [
+    0.7,
+    0.14,
+    0.78,
+    0.84
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Awning and window top",
+   "box": [
+    0.03,
+    0.06,
+    0.76,
+    0.22
+   ]
+  },
+  {
+   "name": "Shelves in the doorway",
+   "box": [
+    0.78,
+    0.46,
+    0.94,
+    0.8
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Plinth and pavement",
+   "box": [
+    0.03,
+    0.8,
+    0.97,
+    0.98
+   ],
+   "walk": 2
+  }
  ]
 }

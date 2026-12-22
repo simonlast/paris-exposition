@@ -113,6 +113,7 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
   preview.setAttribute('aria-hidden', 'true')
   const image = new Image()
   image.alt = ''
+  image.draggable = false
   image.decoding = 'async'
   preview.append(image)
   const load = () => {
