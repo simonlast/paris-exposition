@@ -22,7 +22,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Collectionneur (19) | Centre line x -25.13, garden front z 324.2. A45494 and A47981S fix it to the basin and the wine tower; the air photograph has it 2 m farther south. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-0.87, 1.79) |
 | Domed pavilion (38) | (47.6, 266.1), octagon of 8.2 m, 11.1 m high. A45501S and A47981S |
 | Vacherot's garden | Centre (-26.63, 335.79), paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
-| Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart. Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
+| Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart, but the first in the east at (11.1, 314.3) (A45582). Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
 | Pavillon Lalique (10) | 19.9, 470.8, turned 43 degrees, floor 0.449. Hall 8.95 square inside, 5.9 high; dining room behind it, 8.6 by 5.8. From the plan of the report (sheet 13), A46182S and plate EAL 22, solved apart and agreeing. `gardenPavilionSites.ts` |

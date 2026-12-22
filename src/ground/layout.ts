@@ -270,12 +270,12 @@ const circus = eased([
   [-17.1, 303.5],
   [-15.5, 307],
   [-13, 309.6],
-  [-10.8, 311.7],
-  [-10, 314],
-  [-10, 320],
-  [10.3, 320],
-  [10.3, 314],
-  [10.7, 311.7],
+  [-11.4, 311.7],
+  [-10.9, 314],
+  [-10.9, 320],
+  [9.2, 320],
+  [9.2, 314],
+  [10, 311.7],
   [12.5, 309.3],
   [14.5, 306.3],
   [16.2, 303],
@@ -336,7 +336,8 @@ export function roadway(x: number, z: number) {
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden. The step of the Nymphéas
   // basin stands on the road itself, without a kerb round it (A45520S).
-  const south = box(x, z, -10, 10.3, 312, 478)
+  // The aerial and A45582 agree on both kerbs of the avenue south of it.
+  const south = box(x, z, -10.9, 9.2, 312, 478)
   // Its kerb runs before the urns and tapers to the ends of the two halls, as
   // the aerial shows it. The basin has no kerb round it.
   const garden = polygon(x, z, sevresIsland)

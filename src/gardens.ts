@@ -502,12 +502,14 @@ export function globe(x: number, z: number, w: number, h: number, y: number, sha
   )
 }
 
+const up = new T.Vector3(0, 1, 0)
 // Box or yew cut to a turned shape, seen from close by. `profile` gives [radius,
 // height] from the foot up, in metres. The tufts are half the size of a hedge's,
-// so that leaves keep their true size on a small shape. A45505.
-export function shorn(x: number, y: number, z: number, profile: [number, number][], shade = 0.3) {
+// so that leaves keep their true size on a small shape. A45505. With `laurel` it
+// is cherry laurel, cut loosely. A45582.
+export function shorn(x: number, y: number, z: number, profile: [number, number][], shade = 0.3, laurel = false) {
   const r = dice(x, z)
-  const fine = 0.5
+  const fine = laurel ? 1 : 0.5
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
     return { a, b, h, k, slant: Math.hypot(b - a, k - h), area: Math.PI * (a + b) * Math.hypot(b - a, k - h) }
@@ -531,7 +533,7 @@ export function shorn(x: number, y: number, z: number, profile: [number, number]
     tufts: Seedling[] = []
   let i = 0
   for (const { a, b, h, k, slant, area } of runs) {
-    const n = Math.ceil(area / 0.0135)
+    const n = Math.ceil(area / (laurel ? 0.0165 : 0.0135))
     for (let j = 0; j < n; j++, i++) {
       // Even over the cone between the two rings.
       const w = (j + r()) / n,
@@ -552,12 +554,15 @@ export function shorn(x: number, y: number, z: number, profile: [number, number]
           (cx * (k - h)) / slant + 0.5 * (r() - 0.5),
           (a - b) / slant + 0.25 * r(),
           (cz * (k - h)) / slant + 0.5 * (r() - 0.5),
-        ).normalize(),
+        )
+          .normalize()
+          .addScaledVector(up, laurel ? 0.75 : 0)
+          .normalize(),
         shade: Math.min(0.75, shade + 0.25 * (1 - level / top) + 0.25 * r() * r()),
       })
     }
   }
-  grow('box', tufts)
+  grow(laurel ? 'laurelSprig' : 'box', tufts)
 }
 
 // A small ball of box on a pot. y is the underside. A45420S.
