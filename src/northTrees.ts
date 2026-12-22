@@ -47,14 +47,15 @@ export function northTrees(): Planting[] {
       trees.push({ x, z, height: 14.2 + 0.5 * r, width: 0.95, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true, ...known })
     // Its twin on the river side. A45677 looks down between the two: crowns 14 m
     // high that reach 3 m towards the pavilions.
-    else if (row === 1 && x > 140 && x < 300)
-      trees.push({ x, z, height: 13.6 + 1.2 * r, width: 0.5 + 0.06 * wave(i + 3), angle: 6.283 * wave(i + 7), ...known })
+    else if (row === 1 && x > 140)
+      trees.push({ x, z, height: (x > 303 ? 10.4 : 13.6) + 1.2 * r, width: 0.5 + 0.06 * wave(i + 3), angle: 6.283 * wave(i + 7), ...known })
     else
       trees.push({
         x,
         z,
         // Low about the ring at the Concorde: the sky shows above them in A47212S.
-        height: x > 303 && row > 1 ? 10.4 + 1.8 * r : 16.4 + 3.2 * r,
+        // The parapet row is taken to be as low as its neighbours.
+        height: x > 303 && row > 1 ? 10.4 + 1.8 * r : row === 0 ? 12.8 + 1.4 * r : 16.4 + 3.2 * r,
         width: 0.9 + 0.14 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         within: row > 0 && row < 7,

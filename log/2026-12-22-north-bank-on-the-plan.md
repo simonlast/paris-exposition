@@ -19,11 +19,11 @@
 - Finding trunks by darkness alone missed half of them. Matching the plan's small ring found them all.
 - A-144_0025 disagreed with the plan by 3 to 4 m near the Concorde. We nearly corrected the plan. IGN shows that the photograph's camera is off there.
 - The gate exactly where plan VII draws it put the clock tower and the palace 1.5 degrees to the right in A46137S. It now stands between the two.
-- The Netherlands at their true place cover the spot from which A45411S was taken, because our Polish pavilion is still 9 m too deep. They wait 6 m east of it.
+- The Netherlands at their true place cover the spot from which A45411S was taken, because our Polish pavilion is still 9 m too deep. They wait 6 m east of it, and Czechoslovakia 9 m, since A45414S was taken between the two.
 
 ## Open
 
-- Shorten Poland: on plan VI the octagon is centred 10 m behind the front columns and the garden gate stands 27 m behind them. Ours are 16 and 36 m. Then move the Netherlands by (-6, 0.8), with their cameras.
+- Shorten Poland: on plan VI the octagon is centred 10 m behind the front columns and the garden gate stands 27 m behind them. Ours are 16 and 36 m. Then move the Netherlands by (-6, 0.8) and Czechoslovakia by (-9, 0.9), with their cameras.
 - Monaco's front is 13.9 m wide in our model, about 12 m on the plan. Here the photographs win: the two trunks before it, found from A45403 and A46149 at our size, stand 7 m apart, and 6.9 m on the plan.
 - Plots 69 to 74 are plain boxes at the right place. The plan draws real outlines for them.
 - The ring of piers at the Concorde has a radius of 15.3 m on the plan, ours 13.2.
