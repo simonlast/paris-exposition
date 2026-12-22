@@ -1399,6 +1399,28 @@
      "The stone is one even tone without a joint, stain or chip, and the flutes are round-ended tubes."
     ],
     "holds": "It is the right gate at last, from the right place, with its recess, lamp and row of pillars. The new version was closer in eight of 11 pictures."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "Lost to release 12. Sun and shade have moved closer together: the stone in shade is flat blue-grey and the warm paving, pierced screen and hedge are bleached.",
+     "A tree at the right now hides the third and fourth pylons, so the row no longer runs down the avenue.",
+     "The parapet of the palace has a long row of identical fat urns like skittles, and its horses sit sunk behind them.",
+     "The gate branch 14d29def shows the right gate for this plate; these pictures still show the wrong one."
+    ],
+    "holds": "The shaded stone is a little nearer to the bright white of the plate."
    }
   ],
   "pictures": [
@@ -2646,6 +2668,31 @@
      "The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall."
     ],
     "holds": "The Invalides has its chimneys and a recessed arch. Everything else is as it was, so the gap stays 3 and this does not count as a round."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "A tie: better on accuracy for the Invalides, worse on beauty for the light. Paving, ledge and white fronts are bleached and the warm sun against cool shade is weaker.",
+     "Wavy streaks lie across the road, and the shadow of the arch and the restaurant edge are saw-toothed.",
+     "The arches and low wall are blurred dark brown. The plate has red mosaic in crisp courses with pale wriggling veins.",
+     "The figures on the arches are bald wax dolls, and the right one sits in another pose.",
+     "The pool is opaque grey. The plate has dark water that mirrors the plants, with many small lily pads.",
+     "The tall plants are loose diamond cards on sticks.",
+     "The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air."
+    ],
+    "holds": "The Invalides has its chimneys, its open arch and a fuller lantern."
    }
   ],
   "pictures": [
@@ -4884,6 +4931,30 @@
       "worst": "A dotted sawtooth runs down the shaded edges of the door frame."
      }
     ]
+   },
+   {
+    "release": "release-14",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "kept": true,
+    "finds": [
+     "The statue is still a faceless mannequin with stumps for hands and a ribbed skirt. The plate has a nude to the thighs with a bowed face, headband, spread fingers, a few deep swags and feet.",
+     "The plinth is an open shell: the slab floats over it, and its veins are pixelated hoops.",
+     "Saw-toothed strips of light leak down the pier and the corner of the gallery in the walking views.",
+     "The crown has five even tiers with near-black bands under each lip; the plate has four broader flowing ones, pale and continuous, with small gilt pockets.",
+     "The eagle is a flat cut-out with equal rows of spikes; the plate is a fine shallow relief that fills its panel.",
+     "The doorway should be nearly black with a mat and a patterned sill; ours shows a bright passage. The gallery lacks its dark panel engraved with plants and hearts."
+    ],
+    "holds": "Gravel, dark mottled marble and an eagle on gold have replaced a bare floor, a brown block and loose diamonds, and the court has real shade."
    }
   ],
   "pictures": [

@@ -139,6 +139,18 @@ layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · be
 5. Two thick black chains hang in each arch, and their ends attach to nothing. The plate shows at most thin slack lines in the right arch.
 6. The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall.
 
+**release 14, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. A tie: better on accuracy for the Invalides, worse on beauty for the light. Paving, ledge and white fronts are bleached and the warm sun against cool shade is weaker.
+2. Wavy streaks lie across the road, and the shadow of the arch and the restaurant edge are saw-toothed.
+3. The arches and low wall are blurred dark brown. The plate has red mosaic in crisp courses with pale wriggling veins.
+4. The figures on the arches are bald wax dolls, and the right one sits in another pose.
+5. The pool is opaque grey. The plate has dark water that mirrors the plants, with many small lily pads.
+6. The tall plants are loose diamond cards on sticks.
+7. The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air.
+
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
 ## A45504S
