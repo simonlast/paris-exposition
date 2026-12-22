@@ -5,6 +5,7 @@ import { archive } from './archive'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
+  ascend,
   climb,
   confine,
   entrance,
@@ -242,7 +243,7 @@ function advance(dt: number) {
       dirty = true
       return
     }
-  } else climb(view, y)
+  } else ascend(view, y)
   dirty = true
   if (y === height) settle()
 }

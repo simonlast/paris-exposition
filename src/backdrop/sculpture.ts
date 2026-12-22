@@ -187,73 +187,161 @@ const once = (key: string, make: () => Skin) => {
 export const statue = (raised: boolean) =>
   once('statue' + raised, () => skin(person(raised), 0.045, 0.035))
 
-// Four horses burst off the plinth ahead of a chariot. The victor stands
-// behind them and a beaten figure falls beneath the wheels.
+const e = new T.Euler(),
+  q = new T.Quaternion()
+const put = (limbs: Limb[], at: T.Vector3Tuple, turn: T.Vector3Tuple, size: number) =>
+  pose(
+    limbs,
+    new T.Matrix4().compose(
+      new T.Vector3(...at),
+      q.setFromEuler(e.set(turn[0], turn[1], turn[2], 'YXZ')),
+      new T.Vector3().setScalar(size),
+    ),
+  )
+
+// Limbs one metre tall, bare to the waist, the left arm flung up and the
+// right held out (A73794X). Hair and a scarf stream back from the head.
+const victor: Limb[] = [
+  [[0, 0.93, 0.02], [0, 0.965, 0.03], 0.052, 0.048],
+  [[0, 0.95, -0.03], [-0.06, 1, -0.14], 0.045, 0.012],
+  [[0.02, 0.93, -0.03], [0.05, 0.92, -0.16], 0.04, 0.01],
+  [[0, 0.84, 0], [0, 0.9, 0.01], 0.032, 0.03],
+  [[-0.08, 0.79, 0], [0.08, 0.8, 0], 0.052, 0.052],
+  [[0, 0.76, 0.01], [0, 0.6, 0], 0.092, 0.066],
+  [[0, 0.56, 0], [0.01, 0.48, 0], 0.08, 0.095],
+  [[-0.05, 0.46, 0], [-0.07, 0.25, 0.04], 0.075, 0.05],
+  [[-0.07, 0.25, 0.04], [-0.07, 0.02, -0.02], 0.046, 0.03],
+  [[0.05, 0.46, 0.01], [0.1, 0.27, 0.12], 0.075, 0.05],
+  [[0.1, 0.27, 0.12], [0.11, 0.05, 0.02], 0.046, 0.03],
+  [[0.11, 0.81, 0], [0.21, 0.94, 0.02], 0.038, 0.03],
+  [[0.21, 0.94, 0.02], [0.27, 1.13, 0.04], 0.029, 0.018],
+  [[0.27, 1.13, 0.04], [0.28, 1.19, 0.05], 0.022, 0.014],
+  [[-0.11, 0.8, 0], [-0.25, 0.77, 0.05], 0.038, 0.03],
+  [[-0.25, 0.77, 0.05], [-0.4, 0.82, 0.08], 0.028, 0.02],
+  // Drapery round the hips, blown behind.
+  [[-0.08, 0.5, -0.04], [0.12, 0.46, -0.08], 0.05, 0.055],
+  [[0.12, 0.46, -0.08], [0.26, 0.32, -0.26], 0.055, 0.05],
+  [[0.26, 0.32, -0.26], [0.34, 0.3, -0.44], 0.05, 0.015],
+  [[-0.02, 0.44, -0.08], [-0.04, 0.12, -0.16], 0.08, 0.06],
+]
+
+// Four horses leap out over the corner, side by side and turned apart. The
+// victor stands 33 m above the avenue in the car behind them, and beaten
+// figures fall over the edge of the stand below (A73794X, A46137S). In metres,
+// 9.5 wide and 10.6 to the raised hand.
 export const chariot = () =>
   once('chariot', () => {
-    const e = new T.Euler(),
-      q = new T.Quaternion()
-    const put = (limbs: Limb[], at: T.Vector3Tuple, turn: T.Vector3Tuple, size: number) =>
-      pose(
-        limbs,
-        new T.Matrix4().compose(
-          new T.Vector3(...at),
-          q.setFromEuler(e.set(turn[0], turn[1], turn[2], 'YXZ')),
-          new T.Vector3().setScalar(size),
-        ),
-      )
     const parts: Limb[] = [
-      ...put(horse(1), [-2.5, 2.7, 1.9], [-0.42, -0.62, 0.12], 1.3),
-      ...put(horse(-1), [-0.8, 3.7, 2.2], [-0.86, -0.16, 0.04], 1.3),
-      ...put(horse(1), [0.85, 3.4, 2.4], [-0.72, 0.2, -0.04], 1.3),
-      ...put(horse(-1), [2.5, 2.6, 1.8], [-0.34, 0.66, -0.12], 1.3),
-      ...put(person(false).slice(0, -2), [0, 3, -1.4], [0.16, 0, 0.04], 4.1),
-      // His right arm is flung up and forward over the team.
-      [[-0.42, 6.25, -0.9], [-0.95, 6.95, -0.45], 0.17, 0.13],
-      [[-0.95, 6.95, -0.45], [-1.35, 7.75, -0.05], 0.13, 0.09],
-      [[-1.35, 7.75, -0.05], [-1.42, 7.98, 0.03], 0.1, 0.06],
-      ...put(person(false), [1.5, 1.4, 2.6], [1.25, 0.9, 0], 3.2),
+      ...put(horse(1), [-3.4, 5.5, 0.9], [-0.2, -0.95, 0.14], 1.22),
+      ...put(horse(-1), [-1.4, 5.8, 1.9], [-0.42, -0.3, 0.05], 1.22),
+      ...put(horse(1), [1.4, 5.6, 2.1], [-0.3, 0.34, -0.05], 1.22),
+      ...put(horse(-1), [3.4, 5.6, 0.9], [-0.26, 0.98, -0.14], 1.22),
+      ...put(victor, [0, 6.6, -1.2], [0.1, 0, 0], 3.7),
+      ...put(person(false), [1.15, 5.4, -1.9], [0.05, 0.5, 0], 3.3),
+      // Fallen figures, one on his back and two that slide off the edge.
+      ...put(victor, [-1.7, 2.2, 1.7], [1.9, 1.1, 0], 2.7),
+      ...put(victor, [2, 2.3, 1.7], [1.7, -0.9, 0.3], 2.7),
+      ...put(person(false), [0.3, 3.2, 2.5], [2.5, 0.2, 0], 2.6),
       // Car: a curved front, two sides and the pole.
-      [[-1.1, 3, -0.7], [1.1, 3, -0.7], 0.5, 0.5],
-      [[-1.2, 3, -0.8], [-1.1, 2.7, -2.4], 0.42, 0.3],
-      [[1.2, 3, -0.8], [1.1, 2.7, -2.4], 0.42, 0.3],
-      [[0, 2.2, -1.6], [0, 2.4, 1.6], 0.4, 0.2],
-      // A second draped figure stands close behind the driver (A46137S).
-      ...put(person(false), [0.75, 2.8, -2.6], [0.05, 0.35, 0], 3.9),
-      [[0.95, 5.4, -2.7], [1.3, 3.1, -3], 0.24, 0.36],
-      // His cloak falls back against the car.
-      [[-0.3, 5.8, -1.6], [-0.6, 4.6, -2.2], 0.2, 0.28],
-      [[-0.6, 4.6, -2.2], [-0.65, 3.3, -2.5], 0.28, 0.16],
+      [[-1, 5.9, -0.5], [1, 5.9, -0.5], 0.42, 0.42],
+      [[-1.1, 6, -0.6], [-1.05, 5.8, -2.3], 0.36, 0.26],
+      [[1.1, 6, -0.6], [1.05, 5.8, -2.3], 0.36, 0.26],
+      [[0, 5.2, -1.5], [0, 5.6, 1.4], 0.45, 0.2],
     ]
-    for (const s of [-1.65, 1.65]) {
+    for (const s of [-1.6, 1.6])
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * 2 * Math.PI,
           b = ((i + 1) / 12) * 2 * Math.PI
         parts.push([
-          [s, 1.9 + 1.25 * Math.sin(a), -1.7 + 1.25 * Math.cos(a)],
-          [s, 1.9 + 1.25 * Math.sin(b), -1.7 + 1.25 * Math.cos(b)],
-          0.15,
-          0.15,
+          [s, 4.9 + 1.15 * Math.sin(a), -1.7 + 1.15 * Math.cos(a)],
+          [s, 4.9 + 1.15 * Math.sin(b), -1.7 + 1.15 * Math.cos(b)],
+          0.13,
+          0.13,
         ])
         if (i % 2 === 0)
-          parts.push([
-            [s, 1.9, -1.7],
-            [s, 1.9 + 1.2 * Math.sin(a), -1.7 + 1.2 * Math.cos(a)],
-            0.11,
-            0.09,
-          ])
+          parts.push([[s, 4.9, -1.7], [s, 4.9 + 1.1 * Math.sin(a), -1.7 + 1.1 * Math.cos(a)], 0.1, 0.08])
       }
-    }
-    // Cloud and wreckage that carry the weight down to the plinth.
-    for (let i = 0; i < 11; i++) {
+    // Cloud and wreckage carry the weight down to the stand, narrow at the
+    // foot and spreading under the horses.
+    for (let i = 0; i < 70; i++) {
       const a = i * 2.4,
-        r = 0.6 + 0.2 * i
+        h = i / 70,
+        r = (0.9 + 1.1 * h) * (0.8 + 0.3 * Math.sin(i * 1.7))
+      const x = 1.35 * r * Math.cos(a),
+        z = 0.85 * r * Math.sin(a) + 0.1,
+        y = 0.1 + 4.9 * h
       parts.push([
-        [r * Math.cos(a), 0.3, r * Math.sin(a) * 0.8],
-        [r * Math.cos(a) * 0.8 + 0.3, 1 + 0.7 * Math.sin(i * 1.7) ** 2, r * Math.sin(a) * 0.7 + 0.5],
-        0.75,
-        0.45,
+        [x, y, z],
+        [x + 0.7 * Math.sin(i * 2.1), y + 0.75, z + 0.6 * Math.cos(i * 1.3)],
+        0.5 - 0.12 * h,
+        0.16 + 0.12 * Math.sin(i) ** 2,
       ])
     }
-    return skin(parts, 0.105, 0.075)
+    parts.push([[0, 0, 0], [0, 4.6, -0.5], 1.2, 1])
+    return skin(parts, 0.14, 0.08)
+  })
+
+// The stone groups on the two stands of the main entrance: a robed woman with
+// a staff points across the avenue, a child at her side, and others sit on the
+// rock below her feet (A47920). In metres, 9.3 to the top of the staff.
+export const muses = () =>
+  once('muses', () => {
+    const lady = person(false).slice(0, 12)
+    const parts: Limb[] = [
+      // Hair, gathered in a knot behind.
+      [[0, 8.45, -0.12], [0, 8.6, -0.3], 0.3, 0.24],
+      ...put(lady, [0, 3.9, -0.1], [0, 0.25, 0], 4.9),
+      [[0.5, 7.75, 0], [1.2, 7.6, 0.4], 0.21, 0.16],
+      [[1.2, 7.6, 0.4], [2.1, 7.45, 0.9], 0.15, 0.09],
+      [[-0.5, 7.75, 0], [-1.05, 7.1, 0.35], 0.21, 0.16],
+      [[-1.05, 7.1, 0.35], [-1.15, 7.7, 0.75], 0.15, 0.1],
+      // Staff, and the cloak that hangs from both arms.
+      [[-1.1, 4.4, 0.7], [-1.2, 9.2, 0.85], 0.11, 0.09],
+      [[1, 7.5, 0.2], [0.8, 5.6, -0.3], 0.16, 0.3],
+      [[-0.9, 7.2, 0.1], [-0.8, 4.6, -0.4], 0.2, 0.4],
+      ...put(person(true), [1.35, 3.1, 0.7], [0, 0.4, 0.1], 2.3),
+    ]
+    // Seated figures lean against the rock on three sides.
+    for (const [x, z, turn, size] of [
+      [-1.35, 1.1, -0.5, 3.1],
+      [1.2, 1.5, 0.45, 3.1],
+      [-0.3, -1.6, 2.9, 3],
+    ]) {
+      const c = Math.cos(turn),
+        s = Math.sin(turn)
+      const at = (a: number, y: number, b: number): T.Vector3Tuple => [
+        x + size * (a * c + b * s),
+        1.1 + size * y,
+        z + size * (b * c - a * s),
+      ]
+      for (const l of person(false).slice(0, 5).concat(person(false).slice(10)))
+        parts.push([
+          at(l[0][0], l[0][1] - 0.42, l[0][2]),
+          at(l[1][0], l[1][1] - 0.42, l[1][2]),
+          l[2] * size,
+          l[3] * size,
+        ])
+      for (const side of [-1, 1]) {
+        parts.push([at(0.06 * side, 0.06, 0.02), at(0.09 * side, 0.08, 0.27), 0.3, 0.2])
+        parts.push([at(0.09 * side, 0.08, 0.27), at(0.08 * side, -0.3, 0.3), 0.2, 0.13])
+      }
+      parts.push([at(0, 0.02, 0.24), at(0, -0.28, 0.24), 0.3, 0.42])
+    }
+    // Rock, broken into ledges.
+    for (let i = 0; i < 46; i++) {
+      const a = i * 2.4,
+        h = i / 46,
+        r = 1.95 - 1.35 * h,
+        y = 0.1 + 3.6 * h
+      const x = r * Math.cos(a),
+        z = r * Math.sin(a) * 0.85
+      parts.push([
+        [x, y, z],
+        [x * 0.7 + 0.4 * Math.sin(i * 3.1), y + 0.35, z * 0.7 + 0.4 * Math.cos(i * 1.9)],
+        0.42 - 0.12 * h,
+        0.24,
+      ])
+    }
+    parts.push([[0, 0, 0], [0, 3.6, 0], 1.3, 0.55])
+    return skin(parts, 0.13, 0.07)
   })

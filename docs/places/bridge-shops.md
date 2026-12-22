@@ -63,7 +63,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8                                     | first version |
 |        34 | Pierre Imans, wax mannequins                  | Partly   | At an angle in MAD-Avenue. A trade card. Herbst 30          | empty         |
 |        35 | Guy Goguel                                    | None     |                                                             | empty         |
-|        36 | Mme Pangon, Le Batik Français                 | Photo    | CNAM-XI-15, MAD-Batik. Herbst 31                            | **done**      |
+|        36 | Mme Pangon, Le Batik Français                 | Photo    | CNAM-XI-15, MAD-Batik. Herbst 31. Second round 22 December  | **done**      |
 |    37, 39 | D.I.M.                                        | Photo    | 753                                                         | first version |
 |        38 | Manteaux Salf                                 | None     |                                                             | empty         |
 |        40 | Redfern                                       | Partly   | A73764X. Herbst 28. Mannequins by Imans                     | empty         |
@@ -80,18 +80,41 @@ Look in books on the craft as well as in books on shops. Kiss's display was in a
 
 ## Cases in the empty shops
 
-`shopCases` in `src/displayCases.ts` says what stands where. A walnut stand or table with bronze edges and shoes, a grey cloth, plain glass, a few pieces. No names, nothing on the front.
+`shopCases` in `src/displayCases.ts` says what stands where. There are three kinds of display: a walnut table or case with bronze fittings, a frame between two posts, and a rail with silks. No names, nothing on the front. Everything shown is free of rights and listed in `research/sources/bridge.json`.
 
-| Shop                                 | Pieces                                                                    | From                         |
-| ------------------------------------ | ------------------------------------------------------------------------- | ---------------------------- |
-| 2 Lalique                            | Vases Perruches (about 1919) and Plumes (1920), two wine glasses of 1925  | Cleveland Museum of Art, CC0 |
-| 14 Société des périodiques illustrés | Seven fashion plates of 1923 to 1925 by George Barbier and Charles Martin | Rijksmuseum, CC0             |
+| Shop                                 | What stands in it                                                              | From                |
+| ------------------------------------ | ------------------------------------------------------------------------------ | ------------------- |
+| 1 Hébrard                            | Degas, The Apple Pickers, bronze cast by Hébrard's own foundry in 1920         | Metropolitan Museum |
+| 2 Lalique                            | Vases Perruches (about 1919) and Plumes (1920), two wine glasses of 1925       | Cleveland           |
+| 3 Blondell                           | Fashion plate, coat trimmed with fur, 1922                                     | Rijksmuseum         |
+| 4 Bernel                             | Maurice Denis, The Terrace, lithograph, 1923                                   | Cleveland           |
+| 9 river, Le Bas Erès                 | Two almanac plates by Barbier, 1921                                            | Rijksmuseum         |
+| 10 avenue, Duranton                  | Laboureur, two engravings of Paris life, 1923 and 1924                         | Cleveland           |
+| 10 river, Donion, prints             | Leheutre, La Rochelle, 1923. Gatier, Petite rue Royale, 1922                   | Cleveland           |
+| 11 Révillon                          | Two plates of fur coats by Charles Martin, 1923 and 1924                       | Rijksmuseum         |
+| 12 river, L'Art de l'Installation    | Almanac plate Papillons by Barbier, 1921                                       | Rijksmuseum         |
+| 14 Société des périodiques illustrés | Seven fashion plates of 1923 to 1925 by Barbier and Charles Martin             | Rijksmuseum         |
+| 17 Librairie industrielle            | Three almanac plates by Barbier, 1921 and 1922                                 | Rijksmuseum         |
+| 18 Dony and Miault, one room         | Laboureur, The Balcony over the Sea, 1923                                      | Cleveland           |
+| 20 Vergne                            | Plate of an ermine jacket by Charles Martin, 1924                              | Rijksmuseum         |
+| 23 river, Bi-Oxyne                   | Almanac plate L'Oiseau chéri by Barbier, 1921                                  | Rijksmuseum         |
+| 25 river, Charrière-Térechtchenko    | Signac, Ships near the Trieux River, watercolour, 1925                         | Cleveland           |
+| 30 Société cotonnière                | Three silks woven in Lyon in 1919 for Herman Elsberg                           | Cooper Hewitt       |
+| 32 avenue, Studio Manuel             | Three photographs by Atget, 1922 to 1925                                       | Cleveland           |
+| 32 river, Devambez                   | Poster for the loan of 1920 by Abel Faivre, with Devambez's own printer's mark | Library of Congress |
+| 34 Imans                             | Two plates of hats by Charles Martin, 1920                                     | Rijksmuseum         |
+| 38 Salf                              | Two plates of coats by Poiret, 1920 and 1921                                   | Rijksmuseum         |
+| 40 Redfern                           | Two plates of evening dresses, 1922 and 1923                                   | Rijksmuseum         |
+
+Still bare, because nothing good and free has been found: 15 avenue (no pens), 26 river, 31 river, 33 avenue (Cheuret's lamps are protected), 35, 37, and the second fronts of 13, 24 and 28. Leave a room bare rather than fill it with a weak piece.
 
 How to add a piece:
 
 - Take it from a museum photograph under CC0, dated 1919 to 1925. Use the shop's own firm first, then its trade, then a good French piece.
 - **Check the maker's dates.** A museum's CC0 covers the photograph, not the design. Makers who died after 1954 are still protected in France: Marinot, Brandt, Cheuret, Serrière, Décorchemont, Süe, Lepape, Benito, Brissaud, Marty, Thayaht. Free: Lalique, Ruhlmann, Dunand, Lenoble, Decoeur, Puiforcat, Delaherche, Follot, Argy-Rousseau, Linossier, Barbier, Charles Martin.
-- `tools/storefront/cases_prints.py` unrolls a turned piece from one square view and trims flat sheets. Then add it to `research/sources/bridge.json`.
+- **Read the printer's mark yourself.** A museum said that Devambez printed a poster of 1918. Two copies of it name other printers.
+- `tools/storefront/cases_prints.py` unrolls a turned piece from one square view and trims flat sheets. A single small sheet looks lost in a frame: put it in a table case close to the pane, or give it a wide mat. Then add it to `research/sources/bridge.json`.
+- Tried and taken out: Lalique's powder box Houppes ([Rijksmuseum](https://id.rijksmuseum.nl/200386929)), which looked like a soap tin from the pavement, and a dark flowered silk whose green looked like a broken picture.
 - Glass must let light through. A photograph laid on an opaque body looks like pewter or painted plaster, however sharp it is. Three critics in a row said so.
 
 ## What we know for the next ones

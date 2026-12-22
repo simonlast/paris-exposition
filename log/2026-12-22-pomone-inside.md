@@ -9,6 +9,8 @@
 - Four room volumes in the bounced light. The rooms sit behind blinds and are far darker than the lens can follow, so a room may now have a `gain`.
 - The rooms bake with 256 rays or more. With fewer, spots of sun leave streaks on the walls.
 
+- Second round, after a hostile critique: near-black lacquer on the hall ceiling, a reeded roll bound by ribbons, single crossed rods and slim dark frames on the showcases, curtains that hang almost straight, glazing bars that show through the blinds, gold sprigs on the salon ceiling (plate 30), and stepped bands in the dining room that keep their distance from the walls and so meet at each corner.
+
 ## Did not work
 - Cutting the rooms out of the shell's geometry: it broke the tests of the outside and still left the sides of blocks standing in the rooms.
 - Thick glass in the cases. A standard glass material looked like milk. Faint vertex-coloured streaks look like glass.
@@ -18,3 +20,5 @@
 ## Open
 - No source gives the colours of walls and ceilings. All are inferred.
 - The study and the two small rooms are known from the plan and glimpses only. Their furniture is inferred from Follot's work in the photographed rooms.
+- A bright line one pixel high crosses a curtain or a wall when the eye stands at certain exact heights and looks level (1.72 m in the salon, not 1.73 m). It is a division by zero in some shader, not a gap. Not found yet.
+- The dancers of the two reliefs are still smoother than the plate. The wares in the cases repeat.

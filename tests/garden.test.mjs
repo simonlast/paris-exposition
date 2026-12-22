@@ -210,6 +210,7 @@ test('Pomone · jars, banks and the stone troughs are planted', () => {
       if (Math.hypot(p.x - pomoneHedge.x, p.z - pomoneHedge.z) < 2.65) stones.push(mWorld.clone())
     }
   })
+  // The folding chairs are checked in pomoneSlats.test.mjs.
   assert.ok(wires > 0 && wires <= 5580, 'wire triangles ' + wires)
   checkHedge(
     stones,
@@ -257,3 +258,4 @@ function checkHedge(boxes, shrubs) {
     }
   }
 }
+

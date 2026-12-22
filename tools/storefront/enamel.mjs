@@ -13,7 +13,7 @@ import { front } from '../../src/enamelPlan.ts'
 const here = (f) => new URL(f, import.meta.url)
 const { part, grid, box, tube, emit, random, bake } = stock(here('./enamel.json'))
 const ware = JSON.parse(readFileSync(here('./enamel-ware.json')))
-const { half, seams, stage, head, lintel, sill, board } = front
+const { half, seams, stage, head, ceiling, lintel, sill, board } = front
 
 // The front. Everything outside the glass takes daylight only.
 const out = 'wood'
@@ -277,7 +277,12 @@ bar(-1.7, 0.252, -0.665, 0.264, 0.01)
     for (const ring of [rim, ...mine])
       ring.forEach((p, i) => {
         const q = ring[(i + 1) % ring.length]
-        const e = part(out, 'white', { tint: 0.78 })
+        // The sun stands high on the right, so upper and left cuts lie in shade.
+        const l = p.distanceTo(q) || 1
+        const s = ring === rim ? -1 : 1
+        const [fx, fy] = [(s * (q.y - p.y)) / l, (-s * (q.x - p.x)) / l]
+        const shade = Math.max(0, -fy, 0.8 * fx)
+        const e = part(out, 'white', { tint: 0.86 - 0.66 * shade, fill: 0.6 })
         grid(
           e,
           1,
@@ -383,16 +388,17 @@ wave(V(-0.652, 0.2, 0), V(-0.652, 2.56, 0))
 wave(V(-1.72, 0.548, 0), V(-0.652, 0.548, 0))
 wave(V(-1.72, 2.583, 0), V(-0.652, 2.583, 0), 0.012)
 
-// Each joint carries a pale square with one large dark boss and three small.
+// Each joint carries a thin pale square with a dark clover: one large boss and
+// three small ones that touch it.
 const quarter = [
-  [0.003, -0.006, 0.0195],
-  [-0.019, 0.019, 0.0105],
-  [0.019, 0.021, 0.0105],
-  [-0.022, -0.023, 0.008],
+  [0.004, -0.006, 0.0205],
+  [-0.0165, 0.0165, 0.0135],
+  [0.0145, 0.02, 0.0125],
+  [-0.0205, -0.0165, 0.0105],
 ]
 function boss(x, y, turn, z = 0.022, k = 1) {
   const w = 0.036 * k
-  bar(x - w, y - w, x + w, y + w, 0.007, 'white', z)
+  bar(x - w, y - w, x + w, y + w, 0.004, 'white', z, 0.9)
   for (const [u, v, r] of quarter) {
     const c = Math.cos((turn * Math.PI) / 2),
       s = Math.sin((turn * Math.PI) / 2)
@@ -441,8 +447,16 @@ for (const y of front.shelves.slice(1)) {
   step(-0.4, 0.196, y)
   step(1.209, 1.708, y)
 }
-for (const x of [-0.165, 0.162, 1.316, 1.646])
-  for (const z of [-0.507, -0.722]) tube([V(x, stage, z), V(x, 1.61, z)], 0.0052, 'nickel', { sides: 8 })
+// The rods stand behind the pots and end in a dark knob above the top step.
+for (const x of [-0.165, 0.162, 1.316, 1.646]) {
+  tube([V(x, stage, -0.726), V(x, 1.598, -0.726)], 0.0052, 'nickel', { sides: 10 })
+  tube(
+    [V(x, 1.594, -0.726), V(x, 1.602, -0.726), V(x, 1.612, -0.726), V(x, 1.62, -0.726)],
+    (t) => 0.0035 + 0.0068 * Math.sin(Math.PI * t),
+    'black',
+    { sides: 12 },
+  )
+}
 
 // Pots. The outline is turned, then pressed to flat sides where the plate shows
 // facets. A dark or pale inside follows the open ones.
@@ -453,8 +467,8 @@ const facets = {
   tureen: [8, -0.045],
   jug: [6, 1 / 12 - 0.012],
   octo: [8, 0.05],
-  rings: [8, 0.056],
   label: [8, 0.056],
+  rings: [8, 0.056],
   boot: [6, -0.045],
 }
 const shut = /^(c\d|label|tureen)$/
@@ -698,7 +712,7 @@ for (const [name, p] of Object.entries(ware)) {
 // Heavy lined curtains, gathered unevenly, wrap both returns and the back. Two
 // twisted cords hang in front of them.
 {
-  const o = part('cloth', 'curtain')
+  const o = part('cloth', 'curtain', { tint: 0.74 })
   const path = [V(-0.54, 0, -0.06), V(-0.54, 0, -1.24), V(1.72, 0, -1.26), V(1.72, 0, -0.06)]
   const cum = [0]
   path.slice(1).forEach((p, i) => cum.push(cum[i] + p.distanceTo(path[i])))
@@ -711,7 +725,7 @@ for (const [name, p] of Object.entries(ware)) {
   grid(
     o,
     520,
-    7,
+    16,
     (u, v) => {
       const d = u * total
       let i = 0
@@ -726,21 +740,31 @@ for (const [name, p] of Object.entries(ware)) {
       const g = Math.max(0, Math.min(1, (s - cuts[k]) / (cuts[k + 1] - cuts[k])))
       // Rounded crowns with a tight dark valley between them.
       const crown = Math.sin(Math.PI * g ** (1 + 0.5 * lean[k])) ** 0.62
-      const f = 0.012 + (0.044 + 0.008 * v) * depth[k] * crown + 0.004 * Math.sin(g * 9 + k + 3 * v)
+      // Near the glass on the right it is pressed flat behind the large jar.
+      const room =
+        i === 2 ? 0.12 + 0.88 * Math.min(1, Math.max(0, (-0.24 - a.z - (b.z - a.z) * t) / 0.16)) : 1
+      const f =
+        (0.012 + (0.044 + 0.008 * v) * depth[k] * crown + 0.004 * Math.sin(g * 9 + k + 3 * v)) * room
       return [
         a.x + (b.x - a.x) * t + n.x * f,
-        head + 0.1 - (head + 0.1 - stage) * v,
+        ceiling - (ceiling - stage) * v,
         a.z + (b.z - a.z) * t + n.z * f,
       ]
     },
-    (u, v) => [u * 17, v * 7],
+    // Stay off the rim of the print, or each repeat ends in a dark line.
+    (u, v) => [
+      u * 17,
+      Math.round(v * 16) % 8 < 4
+        ? 0.02 + 0.96 * ((Math.round(v * 16) % 4) / 4)
+        : 0.98 - 0.96 * ((Math.round(v * 16) % 4) / 4),
+    ],
   )
   o.done()
   for (const x of [0.206, 0.988])
     for (const s of [0, 1])
       tube(
         Array.from({ length: 151 }, (_, i) => {
-          const y = head + 0.06 - (i / 150) * (head + 0.06 - 1.07),
+          const y = ceiling - 0.02 - (i / 150) * (ceiling - 0.02 - 1.07),
             a = y * 46 + s * Math.PI
           return V(x + 0.0105 * Math.cos(a), y, -1.165 + 0.0105 * Math.sin(a))
         }),
@@ -754,5 +778,5 @@ bake(new URL('../../src/enamel.bin', import.meta.url), {
   finishes: ['wood', 'glaze', 'goods', 'cloth'],
   low: V(-1.85, 0.15, -1.36),
   dims: [170, 166, 66],
-  below: (q) => q.y < 0.17 || (q.z < -0.02 && (q.y < stage - 0.01 || q.y > head + 0.1)),
+  below: (q) => q.y < 0.17 || (q.z < -0.02 && (q.y < stage - 0.01 || q.y > ceiling)),
 })

@@ -62,7 +62,7 @@ export const solids: Record<string, Solid[]> = {
   '37b': [{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall],
   '18': [
     { x: 0, z: 0, w: 14.2, d: 13.9 },
-    { x: 6.25, z: 6.03, r: 0.95 },
+    { x: 5.94, z: 6.48, r: 1.05 },
     { x: 0, z: 7.3, w: 4, d: 1.7 },
     { x: 0, z: 15, w: 14, d: 0.6 },
   ],
