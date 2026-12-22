@@ -83,7 +83,7 @@ export function buildCity(data: ArrayBuffer): Built {
     const [ring, ...yards] = p.rings
     const side = ring.side.map((kind, i) => {
       const [dx, dz] = [x[(i + 1) % n] - x[i], z[(i + 1) % n] - z[i]]
-      return kind === 1 && dz < -0.7 * Math.hypot(dx, dz) ? 5 : kind
+      return kind && dz < -0.7 * Math.hypot(dx, dz) ? blind : kind
     })
     return { ...p, eaves: other.eaves, mark: 0, rings: [{ ...ring, side }, ...yards] }
   })
@@ -93,13 +93,16 @@ export function buildCity(data: ArrayBuffer): Built {
   const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
   return { fronts: packs, houses, ...terrain(ground), river: level(river), trees }
 }
+// A side wall without any window, among the kinds of side that the survey tells apart.
+const blind = 6
+
 // A house that the survey no longer has: its front, two bare gables and a back,
 // under a steep slope to each street side and a shallow one above it.
 function mansion(corners: readonly (readonly [number, number])[], eaves: number): Plot {
   const ring = {
     x: Float32Array.from(corners, (p) => p[0]),
     z: Float32Array.from(corners, (p) => p[1]),
-    side: Uint16Array.from([0, 2, 1, 2]),
+    side: Uint16Array.from([0, blind, 1, blind]),
   }
   const [a, b, c, d] = corners
   const row = (from: readonly number[], to: readonly number[], t: number, high: number) => [
@@ -464,7 +467,7 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
           span(ring, 0, ring, eaves),
           u,
           long,
-          lot(party ? Part.party : kind ? Part.rear : Part.front, kind ? 1 : 2),
+          lot(party ? Part.party : kind ? Part.rear : Part.front, kind === blind ? 0 : kind ? 1 : 2),
         )
       if (!detailed || !high) continue
       const ux = dx / long,
