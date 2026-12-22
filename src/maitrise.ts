@@ -1,6 +1,7 @@
 import { seated } from './maitriseCrest.ts'
 import { Shape, Vector2, ExtrudeGeometry, BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, backedPane, beam, relief, drum, group, both } from './kit.ts'
+import { climber, hedge, ledge, parapet } from './gardens.ts'
 import { turned } from './turned.ts'
 import { script } from './clichySigns.ts'
 import { frontGlass } from './maitriseGlass.ts'
@@ -12,8 +13,7 @@ const marble = 0xe8e1cf,
   muted = 0xc8bcab,
   grille = 0x53473a,
   glass = 0x555565,
-  brass = 0xbe9852,
-  hedge = 0x374027
+  brass = 0xbe9852
 function title(kind: 'main' | 'case' | 'end', y: number, z: number) {
   relief(
     'lafayette-' + kind,
@@ -217,12 +217,8 @@ function returns() {
           }
         })
       box(0, 4.826, 0.013, 4.723, 0.087, 0.061, muted)
-      box(0, 4.911, -0.221, 4.712, 0.198, 0.431, hedge)
-      for (let j = -11; j <= 11; j++) {
-        const x = 0.197 * j
-        box(x, 4.933, 0.002, 0.234, 0.251, 0.116, j % 2 ? 0x4e592e : 0x313b25, 0, 0.185 * j, 0.36 * j)
-        if (j % 3) drum(x, 5.067, 0.03, 0.066, 0.076, j % 2 ? 0xc89591 : 0xece2be, 6)
-      }
+      box(0, 4.911, -0.221, 4.712, 0.115, 0.431, 0x3a2f20)
+      ledge(0, 5.02, -0.18, 4.5, { depth: 0.36, rise: 0.42, drop: 0.24, flowers: 'pale', bloom: 0.5 })
     })
   for (const s of both) {
     group(7.075, 0, s * 7.075, -90 + s * 45, () => {
@@ -246,8 +242,7 @@ function returns() {
         })
     }
     box(0, 3.929, 0.144, 4.457, 0.439, 1.019, marble)
-    for (let i = -8; i <= 8; i++)
-      box(i * 0.235, 4.346, 0.312, 0.242, 0.209, 0.436, i % 2 ? hedge : 0x626f3c, 4 * i, 0, 0.618 * i)
+    ledge(0, 4.38, 0.3, 4.1, { depth: 0.6, rise: 0.42, drop: 0.34, flowers: 'salmon', bloom: 0.45 })
     box(0, 0.782, 0.12, 4.341, 0.339, 0.862, baseStone)
   })
 }
@@ -273,30 +268,12 @@ function pergola(w: number) {
   box(0, 7.448, 0.959, w + 0.686, 0.138, 0.103, brass)
   box(0, 7.5, 1.201, w + 0.846, 0.148, 0.118, milk)
   box(0, 5.136, 0.323, w + 0.266, 0.283, 0.662, 0x596239)
-  for (const s of both) {
-    for (let j = 0; j < 9; j++) {
-      const y = 5.456 + j * 0.222
-      box(
-        s * (w * 0.451 + 0.051 * Math.sin(j * 2.2)),
-        y,
-        0.155,
-        0.21,
-        0.33,
-        0.196,
-        j % 3 ? hedge : 0x4c5730,
-        0,
-        s * 0.26,
-        0.53 * j,
-      )
-      if (j % 2) drum(s * w * 0.465, y + 0.127, 0.224, 0.083, 0.124, j % 3 ? 0xaf795a : 0xd5a991, 6)
-    }
-  }
-  for (let i = -11; i <= 11; i++) {
-    const x = (w * i) / 23,
-      y = 5.341 + 0.07 * Math.sin(i * 1.6)
-    box(x, y, 0.468, w / 17, 0.243, 0.42, i % 2 ? hedge : 0x4b562b, -i * 9, 0, 0.355 * i)
-    if (i % 3) drum(x, y + 0.116, 0.413, 0.072, 0.091, i % 4 ? 0xf1d4b0 : 0xb37f76, 6)
-  }
+  // Climbing roses frame each window and run on over the slats, above a
+  // full trough. A45532S and A47095.
+  ledge(0, 5.44, 0.33, w + 0.1, { depth: 0.5, rise: 0.4, drop: 0.36, flowers: 'pale', bloom: 0.5 })
+  for (const s of both) climber(s * w * 0.44, 5.4, 0.1, 0.62, 2.3, 1)
+  climber(-w * 0.2, 5.4, 0.1, 0.36, 2.2, 0.9)
+  for (const s of both) ledge(s * w * 0.36, 7.68, 0.95, w * 0.34, { depth: 0.5, rise: 0.24, drop: 0.3, flowers: 'pale', bloom: 0.2 })
 }
 // Dufrène parasols on the front terraces, clearest in plate 193.
 // The lower edge recurs by lobes. Its colours and count are estimates.
@@ -380,16 +357,21 @@ function upper() {
     stucco,
   )
   box(-0.839, 10.426, 0, 8.17, 2.126, 5.219, stucco)
-  box(-0.839, 12.545, 0, 7.973, 0.199, 5.045, hedge)
+  // Shaggy clipped box crowns every terrace, with taller posts at the corners.
+  parapet(-0.839, 12.53, 0, 8.17, 5.22, 0.46)
   box(-1.572, 0, 0, 2.18, 10.562, 10.687, stucco)
   box(1.544, 0, 0, 6.087, 10.517, 10.263, stucco)
-  box(0.774, 10.514, 0, 7.277, 0.207, 10.191, hedge)
+  for (const s of both) hedge(1.55, s * 4.92, 6.08, 0.42, 0.5, 10.5, true)
+  for (const s of both) hedge(4.4, s * 3.9, 0.42, 1.7, 0.5, 10.5, true)
   for (const s of both) {
     // The rounded transition of the staircase lobby has four vertical lights.
     const x = -2.432,
       z = s * 3.081
     drum(x, 4.965, z, 2.327, 5.613, stucco, 32)
-    drum(x, 10.578, z, 2.253, 0.186, hedge, 32)
+    for (let i = 0; i < 7; i++) {
+      const a = i * 28 - 78
+      group(x, 0, z, s * a + (s < 0 ? 180 : 0), () => hedge(0, 2.1, 1.12, 0.42, 0.48, 10.56, true))
+    }
     for (let i = 0; i < 4; i++) {
       const a = (i + 0.82) * 0.274
       group(
@@ -406,15 +388,16 @@ function upper() {
     }
     group(0.335, 0, s * 9.237, s < 0 ? 180 : 0, () => {
       box(0, 0, -2.402, 5.61, 8.5, 4.804, stucco)
-      box(0, 8.499, -2.402, 5.32, 0.263, 4.519, hedge)
-      for (const j of both) drum(j * 2.584, 8.463, -0.193, 0.127, 0.588, hedge, 8)
+      parapet(0, 8.48, -2.402, 5.61, 4.8, 0.56)
+      for (const j of both) hedge(j * 2.584, -0.22, 0.44, 0.44, 1.2, 8.48, true)
       pergola(4.082)
       group(2.806 * s, 0, -2.298, -90 * s, () => pergola(3.521))
     })
   }
   group(9.134, 0, 0, -90, () => {
     box(0, 0, -2.063, 5.6, 8.21, 4.125, stucco)
-    box(0, 8.21, -2.063, 5.381, 0.23, 3.908, hedge)
+    parapet(0, 8.19, -2.063, 5.6, 4.12, 0.52)
+    for (const j of both) hedge(j * 2.58, -0.22, 0.44, 0.44, 1.05, 8.19, true)
     pergola(3.856)
   })
 }
