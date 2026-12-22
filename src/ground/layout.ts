@@ -1,3 +1,4 @@
+import { fountain } from '../south/courtSites.ts'
 // Carriageways, kerbs and paving on the two banks, in survey metres.
 // Distances are negative on the roadway. The centre avenue continues the
 // kerb line of the bridge.
@@ -259,7 +260,8 @@ export function roadway(x: number, z: number) {
   // basin stands on the road itself, without a kerb round it (A45520S).
   const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
   const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
-  const south = box(x, z, -10, 10.3, 296, 478)
+  // South of the basin the same aerial and A45582 agree on both kerbs.
+  const south = box(x, z, -10.9, 9.2, 296, 478)
   // Its kerb runs before the urns and tapers to the ends of the two halls, as
   // the aerial shows it. The basin has no kerb round it.
   const garden = polygon(x, z, sevresIsland)
@@ -287,12 +289,13 @@ export function roadway(x: number, z: number) {
     ],
     4.7,
   )
+  const fork = Math.min(middle, sweep(middle, east, 4), sweep(middle, west, 4))
+  // The pavement before the glass fountain is round, not pointed.
+  const round = fountain.kerb - Math.hypot(x - fountain.x, z - fountain.z)
   return Math.min(
     z < 200 ? sweep(avenue, quay, 6) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
-    middle,
-    sweep(middle, east, 4),
-    sweep(middle, west, 4),
+    Math.max(fork, round),
   )
 }
 // Stone setts on the apron of the Cour des Métiers (A45561S). The crossing

@@ -2534,6 +2534,11 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/f1552aa9788dc20fe2964b9c777d6bfe",
   "supports": [
    "66"
+  ],
+  "files": [
+   "sculpture/kuna-rytm-normal.webp",
+   "sculpture/kuna-rytm-shade.webp",
+   "sculpture/kuna-rytm.bin"
   ]
  },
  "A45679S": {

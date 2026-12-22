@@ -18,37 +18,6 @@ import {
 } from './sevresMarble.ts'
 
 const { leg, ring, pool, kerb, arch } = basin
-// Small gilded child leaning over the arch, knees drawn beneath.
-function child() {
-  // A45494: hands planted, back arched, a heavy bob of hair hanging forward.
-  const f = blend(
-    0.03,
-    ball([-0.08, 0.15, 0], 0.092, [1.05, 0.9, 1]),
-    limb([-0.07, 0.17, 0], [0.03, 0.33, 0], 0.08, 0.074),
-    limb([0.03, 0.33, 0], [0.09, 0.44, 0], 0.072, 0.05),
-    limb([0.09, 0.44, 0], [0.13, 0.5, 0], 0.034, 0.034),
-    ...both.flatMap((s) => [
-      // Thigh forward, shin folded under it, foot trailing off the ledge.
-      limb([-0.08, 0.13, s * 0.06], [0.12, 0.1, s * 0.09], 0.062, 0.046),
-      limb([0.12, 0.09, s * 0.09], [-0.12, 0.05, s * 0.1], 0.044, 0.03),
-      limb([-0.12, 0.05, s * 0.1], [-0.25, 0.055, s * 0.095], 0.026, 0.02),
-      limb([0.07, 0.42, s * 0.085], [0.09, 0.24, s * 0.12], 0.034, 0.026),
-      limb([0.09, 0.24, s * 0.12], [0.15, 0.05, s * 0.09], 0.026, 0.02),
-    ]),
-    ball([0.18, 0.55, 0], 0.084, [1, 1.05, 0.9]),
-    ball([0.17, 0.585, 0], 0.092, [1.05, 0.85, 1]),
-    ...both.map((s) => limb([0.17, 0.57, s * 0.055], [0.23, 0.48, s * 0.062], 0.05, 0.026)),
-  )
-  // Dull gilding: warm where the light catches, browner underneath.
-  const gilt = (x: number, y: number, z: number) =>
-    mix(0xb3a57f, 0x6b5c40, 0.75 * noise(x * 9 + 4, y * 9 + z * 5))
-  const g = fuse(
-    model(f, [-0.3, 0.0, -0.18], [0.32, 0.7, 0.18], 54, gilt),
-    slab(0, -0.01, 0, 0.44, 0.045, 0.3, 0x8a7446),
-  )
-  g.name = 'glazed-gilt child'
-  return g
-}
 
 // Black water with floating leaves. The edge shades toward the sunk wall.
 function water() {
@@ -188,7 +157,6 @@ export function nympheas() {
   for (const [i, bearing] of [arch, 180 - arch, 180 + arch, -arch].entries())
     group(0, 0, 0, bearing, () => {
       relief('nym-arch' + i, () => marbleArch(i), 0, 0, ring, 1, 1, 1, 0xffffff)
-      relief('nym-child', child, 0, archTop, ring, 0.98, 0.96, 0.98, 0xffffff, i % 2 ? 108 : -17)
       // A half disc outside and two crescent steps within.
       const half = (key: string, r: number, h: number, from: number) =>
         relief(key, () => castStep(rounded(r, h), 48, from, Math.PI), 0, 0, ring, 1, 1, 1, 0xffffff)
