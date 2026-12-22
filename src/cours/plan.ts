@@ -1,7 +1,8 @@
+import sitePlan from '../places.json' with { type: 'json' }
 import { africaHit } from '../albert/africaPlan.ts'
+import { maghrebHeight, maghrebHit } from '../albert/maghrebPlan.ts'
 import { asieHit } from '../albert/asiePlan.ts'
 import { colonialHit } from '../albert/colonialPlan.ts'
-import { maghrebHit } from '../albert/maghrebPlan.ts'
 import { hall as horticulture, hallHit } from '../albert/hallPlan.ts'
 import type { Place } from '../model.ts'
 import { outerHit, outerPlots } from '../outer/plan.ts'
@@ -13,7 +14,17 @@ import { holland, hollandHeight, hollandHit } from './netherlandsPlan.ts'
 const turn = (-5.71 * Math.PI) / 180,
   cos = Math.cos(turn),
   sin = Math.sin(turn)
-export const japanSite = { x: 23.7, z: -88.2 }
+// Plot centres of the site plan, so that a pavilion moves with its plot.
+const at = (ref: string): [number, number] => {
+  const { x, z } = sitePlan.find((p) => p.ref === ref)!
+  return [x, z]
+}
+export const japanSite = { x: 28.3, z: -93.1 }
+// Metres on the ground for one unit of each model. The fits left size and
+// distance free. Plate VI gives both: a Swedish front of 9 m, 25.7 m from the
+// Polish one, whose hall is 9.8 m wide.
+export const size = { sweden: 0.84, poland: 0.945 }
+// In units of the Polish model.
 export const forecourt = { gap: 27.2, shift: -0.2 }
 // Sizes before the enlargement by `scale`, as fitted to A47212S.
 export const gateRing = {
@@ -218,17 +229,19 @@ export const fittedCours = (p: Place) =>
 function local(x: number, z: number, cx: number, cz: number) {
   return [(x - cx) * cos + (z - cz) * sin, (z - cz) * cos - (x - cx) * sin]
 }
+const polishFront = sitePlan.find((p) => p.ref === '66')!.w / 2
 // Poland faces west along its plot. Sweden looks back at it.
 function polish(x: number, z: number) {
-  const [u, v] = local(x, z, 204.45, -121.73)
-  return [v, -(u + 38.54 / 2)]
+  const [u, v] = local(x, z, ...at('66'))
+  return [v / size.poland, -(u + polishFront) / size.poland]
 }
 // The Dutch front looks back at Poland, z = 0 at its front wall.
 function dutch(x: number, z: number) {
-  const [u, v] = local(x, z, 250.51, -127.37)
+  const [u, v] = local(x, z, ...at('67'))
   return [v, 34.31 / 2 - holland.east - u]
 }
-const swedish = ([px, pz]: number[]) => [forecourt.shift - px, forecourt.gap - pz]
+const swedish = ([px, pz]: number[]) =>
+  [forecourt.shift - px, forecourt.gap - pz].map((v) => (v * size.poland) / size.sweden)
 
 // Steps up to the Swedish portico and over the sill of the Polish gate.
 export function coursHeight(x: number, z: number) {
@@ -237,22 +250,23 @@ export function coursHeight(x: number, z: number) {
     return 0.13 * Math.min(1, (-159.05 - z) / 0.3, (-31.32 - x) / 0.3)
   // Its booking hall lies level with the porch.
   if (x > -36.8 && x < -31.9 && z > -190.2 && z <= -164.7) return 0.13
-  if (x > 236 && x < 270 && z > -133 && z < -119) {
+  if (x < -520 && x > -600 && z > -80 && z < 0) return maghrebHeight(x, z)
+  if (x > 219.5 && x < 258 && z > -124 && z < -110) {
     const [u, v] = dutch(x, z)
     return hollandHeight(u, v)
   }
-  if (x < 150 || x > 232 || z < -136 || z > -106) return 0
+  if (x < 148 || x > 230 || z < -128 || z > -98) return 0
   const p = polish(x, z)
   const ramp = (v: number, high: number, low: number) =>
     Math.min(1, Math.max(0, (low - v) / (low - high)))
   const sill = gateway.z - p[1]
   if (Math.abs(p[0] - gateway.x) < 2.8 && sill > -1.65 && sill < 1.5)
-    return gateway.rise * (sill > 0 ? ramp(sill, 0.75, 1.5) : ramp(-sill, 0.87, 1.65))
+    return size.poland * gateway.rise * (sill > 0 ? ramp(sill, 0.75, 1.5) : ramp(-sill, 0.87, 1.65))
   // Three treads up to the hall and one down to the court behind it.
   if (Math.abs(p[0]) < 5 && p[1] < 1.6 && p[1] > -28.6)
-    return 0.34 * (p[1] > -14 ? ramp(p[1], 0.95, 1.6) : ramp(-p[1], 27.7, 28.6))
+    return size.poland * 0.34 * (p[1] > -14 ? ramp(p[1], 0.95, 1.6) : ramp(-p[1], 27.7, 28.6))
   const [u, v] = swedish(p)
-  if (Math.abs(u) < 5 && v > -2.1 && v < 1.85) return 0.52 * ramp(v, 0.7, 1.85)
+  if (Math.abs(u) < 5 && v > -2.1 && v < 1.85) return size.sweden * 0.52 * ramp(v, 0.7, 1.85)
   return 0
 }
 
@@ -279,7 +293,7 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   const [px, pz] = polish(x, z)
   if (p.ref === '66') return poland(px, pz, pad)
   const [sx, sz] = swedish([px, pz])
-  return sweden(sx, sz, pad)
+  return sweden(sx, sz, pad / size.sweden)
 }
 
 // Solid parts only, for hiding a camera marker behind a building. The gardens,
@@ -292,24 +306,24 @@ const solid = (p: number[], x: number, z: number, w: number, d: number, h: numbe
   h,
   rot: -5.71,
 })
-const plot = [204.45, -121.73],
+const plot = [...at('66')],
   japan0 = [japanSite.x, japanSite.z]
 const hallWall = { x: horticulture.box.x, z: horticulture.box.z, w: horticulture.long, d: 2 * horticulture.half, h: 5, rot: horticulture.bearing }
 export const coursWalls = [
   hallWall,
   // Poland, open along its axis and in the painted hall.
   ...[-1, 1].flatMap((s) => [
-    solid(plot, -5.27, s * 5.1, 27, 0.5, 6),
-    solid(plot, -13.1, s * 3.5, 11.3, 3.6, 6),
-    solid(plot, 5.25, s * 3.25, 5.9, 4.1, 6),
+    solid(plot, -4.98, s * 4.82, 25.5, 0.47, 5.7),
+    solid(plot, -12.4, s * 3.31, 10.7, 3.4, 5.7),
+    solid(plot, 4.96, s * 3.07, 5.6, 3.87, 5.7),
   ]),
-  solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
+  solid(plot, -50.1, -forecourt.shift, 10.5, 9.1, 5.9),
   // The Dutch hall, open at the porch.
-  ...[-1, 1].map((s) => solid([250.51, -127.37], 9.5, s * 3.3, 12, 4.4, 9.5)),
-  solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
-  solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),
-  solid([124.08, -112.8], 0, -2.35, 12.2, 7.5, 7.8),
-  solid([124.08, -112.8], 0, 2.5, 12, 2.2, 3.9),
+  ...[-1, 1].map((s) => solid([...at('67')], 9.5, s * 3.3, 12, 4.4, 9.5)),
+  solid([...at('68')], -5.3, 0, 24.5, 10.4, 8.9),
+  solid([...at('68')], 10.7, 0, 7.5, 7.2, 9.1),
+  solid([...at('64')], 0, -2.35, 12.2, 7.5, 7.8),
+  solid([...at('64')], 0, 2.5, 12, 2.2, 3.9),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),
   solid(japan0, -2.1, -7.08, 4.2, 2.5, 3.6),
   solid(japan0, 11.2, -5.3, 10.7, 5.8, 3.5),

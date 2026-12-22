@@ -3,13 +3,14 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { albertQuay } from './albert/lowQuay.ts'
+import { belowAvenue, reach } from './albert/quayPlan.ts'
 import { albertTrees } from './gates/albertTrees.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
 import { clearStems, oldTree } from './outer/oldTree.ts'
 import { court } from './south/gardenSites.ts'
-import { lowerQuay } from './albert/quay.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
@@ -23,6 +24,7 @@ import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
+import { northTrees, onPlan } from './northTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { coursBeds } from './coursBeds.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
@@ -82,6 +84,7 @@ const outerClearing = (x: number, z: number) =>
   jouetClearing(x, z) ||
   maubourgClearing(x, z) ||
   victorClearing(x, z) ||
+  onPlan(x, z) ||
   // Estimated trunks do not stand in the boards round the gardens.
   (z < 0 && fenceHit(x, z, 0.45))
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
@@ -291,24 +294,6 @@ function southwestLanding() {
   for (let i = -870; i < end; i += 8) if (i >= start) box(i, 0, back, 0.75, 1.35, 0.75, cream)
 }
 
-// Ends of the lower quay along the bank line, which leans a sixth of a degree against
-// the plate it was read from. The wall itself is a wedge between the two.
-function lowerQuayGround(depth: number) {
-  const [a, b] = lowerQuayRun,
-    { floor } = lowerQuay
-  // From the wall back to the street, top of the trees' strip. Each step follows the wall.
-  const n = 8,
-    run = (b - a) / n
-  const wallAt = (x: number) => 21.76 + (x + 445) * -0.00297
-  for (let i = 0; i < n; i++) {
-    const x = a + (i + 0.5) * run,
-      z = -wallAt(x)
-    groundBox(x, -10, z / 2, run, 10 + floor, -z, bankTones)
-    groundBox(x, -10, (z - 0.3 - depth) / 2, run, 9.996, depth + z - 0.3, bankTones)
-  }
-  // The masonry over it is square to the plate.
-  quayBox((a + b) / 2, -9, -0.4, b - a, 9.01 + floor, 1.46, 0xb9a482)
-}
 // The low platform west of the bridge: its worn edge, the street wall behind
 // and the two tram tracks that ran between them.
 function westPlatform() {
@@ -361,6 +346,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (let i = 2; i < 116; i++) rnd()
   }
 
+  albertQuay()
   carrouselDrum()
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
@@ -400,10 +386,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           bankTones,
         )
       } else {
+        // Between two of these ends the bank has its own low quay, see albert/lowQuay.ts.
         // The street stops at the wall above the tram, and covers its two mouths.
         const { start, street, end } = farBank
         for (const [a, b, d] of [
-          [-landWest, start - 10, depth],
+          [-landWest, reach.west, depth],
+          [reach.west, reach.east, 55],
+          [reach.east, start - 10, depth],
           [start - 10, start, 23.5],
           [start, end, street + 0.3],
           [end, end + 10, 23.5],
@@ -457,7 +446,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
           quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
         }
-        lowerQuayGround(depth)
         {
           const { back, end } = farBank,
             from = end + 10
@@ -667,8 +655,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
     return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
   }
+  const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // The measured rows replace the estimated trees that stood among them.
+  const drawn = [...coursTrees(), ...outerTrees]
   const measured = [
+    ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
     ...esplanadeTrees().map(oldElm),
@@ -676,7 +667,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...albertTrees,
     ...jouetTrees,
   ]
-  const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
@@ -712,6 +702,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const spare = (t: Planting) =>
     !housed(t) &&
     !hanging(t) &&
+    (t.lift !== undefined || !belowAvenue(t.x, t.z)) &&
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)

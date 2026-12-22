@@ -560,7 +560,7 @@
    "124"
   ],
   "files": [
-   "paintings/tunis-court.webp",
+   "paintings/tunis-tiles.webp",
    "paintings/tunis-door.webp",
    "photos/A47100.jpg"
   ],
@@ -959,6 +959,16 @@
    "paintings/vigne.webp",
    "paintings/nus.webp"
   ]
+ },
+ "A47660": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/algerie-hall.webp",
+   "photos/A47660.jpg"
+  ],
+  "shows": "Inside Algeria's hall: horseshoe arches, Cauvy's wall paintings, Berber rugs, showcases and the pierced lantern."
  },
  "A47961S": {
   "supports": [

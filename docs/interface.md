@@ -8,6 +8,7 @@ As little as possible. Simon asked for no captions, labels, buttons or instructi
 - Along a wall, a walk turns aside by the smallest free angle (`slide` in `src/model.ts`), so it never sticks. Under both ends of the bridge there are two floors: `low` on a view means the lower one, and `foothold` picks the floor that a stride leads to. Rising there leads out first. After anything on the quays moves, run `tools/quayWalk.py`. `node tools/wander.mjs` sends random visitors around and lists every jolt and trap.
 - There is no map page. The highest point (`summit` in `src/flight.ts`) shows the whole site, and old map links open there.
 - `npm run test:flicker` rises at six places and walks towards thirteen things, and fails where the picture is restless. Add a place in one line in `tests/flickerSpots.mjs`. While moving, `src/renderer/steady.ts` blends each frame with the last. Aloft, the near plane must rise with the eye, or distant surfaces lose their depth.
+- A white line one pixel high at eye level is a far sheet seen edge-on. Give its material `leaveOutSlivers` (`src/renderer/settle.ts`).
 - When a solid patch flickers, `node tools/sharedPlanes.mjs x,y,z` names the faces that share a plane there.
 - “Go here” opens at the photograph's own spot, height, direction and lens. The lens widens to the usual view with the first movement.
 - Whatever floats over the scene lets a scroll, a pinch and a drag through (`overScene` in `src/main.ts`). Only a still press belongs to it. Add new overlays there.

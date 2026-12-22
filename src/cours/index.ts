@@ -1,5 +1,7 @@
 import { flowers, horticulture } from '../albert/horticulture.ts'
+import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { soukCourt } from '../albert/souks.ts'
 import { asieFrame, asieFront, asiePavilion, asiePictures } from '../albert/asie.ts'
 import { asie } from '../albert/asiePlan.ts'
 import { colonialFrame, colonialGlass, colonialPavilion } from '../albert/colonial.ts'
@@ -11,7 +13,7 @@ import { thinsBy } from '../renderer/joined.ts'
 import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
-import { czechSite, forecourt, japanSite } from './plan.ts'
+import { czechSite, forecourt, japanSite, size } from './plan.ts'
 import { stillWater, poolLayer } from './pool.ts'
 import { coursMaterials } from './materials.ts'
 import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
@@ -31,9 +33,9 @@ import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
+import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne } from '../outer/espagne.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
-import { lowerQuayWalls } from '../albert/quayWalls.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
@@ -91,14 +93,16 @@ export function site(p: Place, x: number, z: number, bearing: number) {
 }
 export function coursFrames() {
   const pl = find('66')
-  const poland = site(pl, -pl.w / 2, 0, 90)
+  const poland = site(pl, -pl.w / 2, 0, 90).multiply(new T.Matrix4().makeScale(size.poland, size.poland, size.poland))
   // One basin lies between the two façades, so both share a single axis. The
-  // 27.2 m between them comes from the urn, tubs and basin seen from each end.
+  // distance between them comes from the urn, tubs and basin seen from each end.
+  const smaller = size.sweden / size.poland
   const swedish = poland
     .clone()
     .multiply(
-      new T.Matrix4().makeRotationY(Math.PI).setPosition(forecourt.shift, sweden.landing, forecourt.gap),
+      new T.Matrix4().makeRotationY(Math.PI).setPosition(forecourt.shift, sweden.landing * smaller, forecourt.gap),
     )
+    .multiply(new T.Matrix4().makeScale(smaller, smaller, smaller))
   // Monaco turns its three doors to the avenue. A45403 is lit from behind,
   // as a north front is in the middle of the day.
   const mo = find('64')
@@ -167,6 +171,8 @@ export const coursForms = {
   Afrique: africaPavilion,
   Maghreb: maghrebPavilion,
   'Maghreb green': maghrebGreen,
+  Souks: soukCourt,
+  'Maison isotherme': insulatedHouse,
   'Fence stretch': fenceStretch,
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
@@ -185,7 +191,8 @@ export const coursForms = {
   URSS: () => ussr(),
   Espagne: () => espagne(),
   Transformer: () => transformer(),
-  'Lower quay': () => lowerQuayWalls(),
+  'Lower quay': () => quayParapet('IX'),
+  'Low quay by the souks': () => quayParapet('XI'),
   'Maison Carde': () => cardeHouse(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
@@ -283,6 +290,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(courtFrame(), courtGlazes)
   add('Maghreb', maghrebFrame())
   add('Maghreb green', maghrebFrame())
+  add('Souks', maghrebFrame())
+  add('Maison isotherme', maghrebFrame())
+  add('Low quay by the souks', maghrebFrame())
+  within(maghrebFrame(), insulatedBeds)
   within(maghrebFrame(), maghrebTiles)
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())

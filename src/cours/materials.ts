@@ -161,6 +161,19 @@ const daub = () =>
     const h = 0.28 * swell + 0.3 * coarse + 0.24 * drag * coarse + 0.2 * grit
     return [h, 0.245 + 0.6 * (h - 0.42)]
   })
+// Smooth lime coat laid on with a steel float: wide shallow swells, the faint
+// edges of its strokes, and a few pinholes. One repeat covers 2.6 m.
+const floated = () =>
+  field(1024, (u, v) => {
+    const a = u + 0.04 * (noise(u, v, 5, 5, 21) - 0.5),
+      b = v + 0.04 * (noise(u, v, 5, 5, 22) - 0.5)
+    const swell = noise(a + 1, b + 1, 7, 8, 23) * 0.6 + noise(a + 1, b + 1, 17, 15, 24) * 0.4
+    const edge = (nx: number, ny: number, salt: number) => Math.max(0, 1 - 9 * Math.abs(noise(a + 1, b + 1, nx, ny, salt) - 0.5))
+    const stroke = edge(9, 23, 25) * noise(u, v, 11, 11, 26)
+    const pit = Math.max(0, noise(u, v, 210, 210, 27) - 0.93) * 6
+    const h = 0.8 * (swell - 0.5) + 0.05 * stroke + 0.025 * noise(u, v, 180, 180, 28) - 0.12 * pit
+    return [0.5 + h, 0.245 + 0.2 * h]
+  })
 // Diamond leading, in blue.
 function leading() {
   const size = 256,
@@ -238,10 +251,11 @@ const shades = `
     float cloud=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.13).r;
     // Exhibition plaster of one season. Faint runs below the copings
     // and a thin splash line, never the grime of a standing street.
+    // Limewash shows no runs, only soft patches: tone.y trades one for the other.
     float wall=1.-smoothstep(.4,.8,vUp);
     float splash=wall*(1.-smoothstep(0.,.42+.3*cloud,vSite.y));
-    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*wall*(run-.35)-.09*(cloud-.35);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
+    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*(1.-tone.y)*wall*(run-.35)-(.09+.1*tone.y)*(cloud-.35);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*(.75-.6*tone.y));
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
   // Thrown mortar dries in patches, washes out below the eaves and takes up
@@ -487,6 +501,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
+  const limewash = render(0.385, 0.75, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.75, 0.9] })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
   const stucco = finish(
     { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
@@ -563,6 +578,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   return packed({
     brick,
     plaster,
+    limewash,
     roughcast,
     mud,
     stucco,

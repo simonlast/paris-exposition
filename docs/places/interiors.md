@@ -50,7 +50,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 118  | L'Art en Alsace     | Passage with shops, gallery            | A45702S                           | Passage and gallery can be walked, the hall upstairs is closed            |
 | 119  | Maison d'Alsace     | Court and ground floor                 | A45706S, A48012                   | Can be walked                                                             |
 | 128  | Maison de Bretagne  | Rooms of the house                     | None found                        | The steps can be climbed to the open door, the rooms are dark             |
-| 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Closed                                                                    |
+| 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Walk in through any of the three doors of the porch                       |
 | 126  | Indochine           | Central hall and upper gallery         | A47141, A47144, A47145            | Closed                                                                    |
 | 87   | Espagne             | Andalusian patio and two side rooms    | A45637, La Construction moderne   | Walk in by the porch, round the sunk pool and into both side rooms. Upper storey and side rooms inferred |
 | 84 | Soviet Union | Two halls and the way through | Lower room only through A45540S | Walk up the stair and across, into the upper room of the south hall, and in at the west door. Rooms inferred |
