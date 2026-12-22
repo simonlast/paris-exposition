@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
+import { columns, facing, fountains, lamps, level, obelisk, poles, towns, type Point } from './concordePlan.ts'
 import { Finish, type Mass } from './mass.ts'
 
 // The Place de la Concorde as a visitor at the gate of the fair sees it. Every
@@ -14,92 +15,11 @@ const stone = 0xd9cfba,
   bronze = 0x4a534b,
   dark = 0x24272a
 const both = [-1, 1]
-type Point = [number, number]
 const turn = Math.PI * 2
 // A visitor comes no nearer than the gate. Past a hundred metres a leaf or a
 // baluster is a pixel or two, and gets by with fewer sides.
 const gate: Point = [397, -162]
 const close = ([x, z]: Point) => Math.hypot(x - gate[0], z - gate[1]) < 100
-
-// The eight towns on their pavilions stand where IGN's survey has them. The
-// balustrade beside each runs along the edge of its refuge to a column.
-export const towns: { name: string; at: Point; to: Point }[] = [
-  { name: 'BORDEAUX', at: [432.9, -153.5], to: [472.6, -136.5] },
-  { name: 'NANTES', at: [428.9, -191], to: [450.7, -244.5] },
-  { name: 'BREST', at: [493.5, -353.5], to: [472.5, -299.6] },
-  { name: 'ROUEN', at: [522.2, -378], to: [562.7, -363.8] },
-  { name: 'LILLE', at: [648.2, -328], to: [608.7, -345.6] },
-  { name: 'STRASBOURG', at: [652.4, -290.6], to: [625.3, -222.4] },
-  { name: 'LYON', at: [587.9, -127.9], to: [613.9, -194.3] },
-  { name: 'MARSEILLE', at: [559.3, -103.3], to: [518.6, -117.9] },
-]
-const obelisk: Point = [540.7, -240.6]
-export const fountains: Point[] = [
-  [517, -181.3],
-  [564.3, -299.9],
-]
-// Columns that stand clear of a balustrade, or halfway along one.
-const columns: Point[] = [
-  [455.8, -257.3],
-  [428.7, -180.3],
-  [430.2, -164.4],
-  [512.5, -372.1],
-  [500.6, -361.7],
-  [467, -285.9],
-  [651.1, -316.8],
-  [653, -301.8],
-  [639.8, -257.1],
-  [601.8, -162.4],
-  [580.1, -118.6],
-  [568.4, -108.7],
-]
-const lamps = [
-  519.1, -362.7, 526.1, -354.6, 533.2, -346.5, 541.9, -350.8, 551.4, -354.2, 561.3, -355.2, 556.5,
-  -370.6, 507.6, -353.1, 514.6, -344.8, 521.6, -336.3, 515.6, -328.4, 511.4, -319.6, 507.1, -308.3,
-  502.3, -296.8, 498.1, -285.9, 493.5, -274.7, 484.6, -278.2, 475.6, -281.7, 510.8, -434.1, 524.3,
-  -428.9, 587.7, -406.1, 573, -388.1, 554.9, -310.9, 562, -314.1, 569.2, -313, 575.3, -308.4, 578.3,
-  -301.8, 577.2, -293.9, 572.6, -282.7, 568.1, -271.3, 559.5, -274.9, 550.4, -278.5, 541.8, -282.3,
-  546.1, -293.4, 550.6, -304.8, 532.7, -259.9, 541.6, -256.2, 550.5, -252.6, 559.4, -249, 555.6, -239.6,
-  551.9, -230.2, 548.1, -220.8, 539.3, -224.3, 530.5, -228, 521.6, -231.5, 525.2, -240.9, 529.1, -250.4,
-  512.6, -208.7, 521.4, -205.1, 530.2, -201.6, 539, -198, 534.3, -186.4, 530, -175.5, 525.8, -169.8, 519,
-  -166.7, 511.4, -167.7, 505.4, -172, 502.7, -178.8, 503.7, -186.6, 508, -197.4, 464.8, -253.6, 473.6,
-  -250.1, 482.6, -246.3, 478, -234.9, 473.3, -224, 469.1, -212.7, 464.5, -201.3, 461.7, -191.9, 460.4,
-  -182.5, 449.8, -181.4, 439.1, -180.5, 440.8, -165.2, 451.7, -166.4, 462.3, -167.5, 465.4, -158.1,
-  470.2, -149.8, 478.8, -142.3, 602.2, -339.6, 610.1, -330.3, 614.7, -321.5, 645.3, -335.4, 617.5,
-  -345.7, 690.1, -326.9, 643.5, -381.9, 681.7, -366.6, 695.8, -361.3, 618, -312.6, 629.1, -313.7, 640.1,
-  -315.2, 619.6, -297.3, 630.7, -298.5, 641.9, -299.8, 618.5, -287.4, 615.7, -278.1, 611.5, -266.9,
-  606.9, -255.8, 602.1, -244.1, 597.5, -232.8, 606.7, -229.1, 615.7, -225.4, 586.3, -204.6, 595.4, -201,
-  604.6, -197.3, 581.8, -193.3, 577.4, -182.2, 573.1, -171, 568.3, -159.3, 564, -150.4, 558.4, -143,
-  565.6, -134.8, 572.7, -126.5, 546.6, -132.8, 553.8, -124.7, 561.1, -116.5, 538.1, -128.7, 529, -125.9,
-  516.1, -123, 685.4, -315.4, 677.9, -298.2, 670.9, -281.4, 663.4, -264.5, 656.3, -247.4, 648.3, -228.4,
-  642.6, -214.8, 639.4, -206.3, 635.2, -196.6, 630.9, -187, 624, -170.6, 617, -154.1, 609.2, -136.5,
-  603.3, -121.1, 596.5, -104.9, 589.7, -88.4, 582.9, -72.3, 506.3, -98.3, 528.1, -88.5, 549.8, -78.8,
-]
-// Slim poles of the tramway beside the stop on the quay.
-const poles: Point[] = [
-  [423.4, -128.4],
-  [420.5, -121.6],
-  [444.2, -120.1],
-  [440.7, -110.1],
-  [466.9, -111.2],
-  [464, -104.6],
-]
-
-// How a pavilion is turned: the town on top looks into the square. `side` is
-// where the balustrade leaves it, seen from behind the town.
-export function facing({ at: [x, z], to }: (typeof towns)[number]) {
-  const run = Math.hypot(to[0] - x, to[1] - z)
-  const r = [(to[0] - x) / run, (to[1] - z) / run]
-  const inward = (obelisk[0] - x) * -r[1] + (obelisk[1] - z) * r[0] > 0 ? 1 : -1
-  const n = [-r[1] * inward, r[0] * inward]
-  return {
-    run,
-    bearing: (-Math.atan2(n[0], n[1]) * 180) / Math.PI,
-    side: r[0] * n[1] - r[1] * n[0] > 0 ? 1 : -1,
-  }
-}
-// Height of the slab under each town.
-export const townFoot = 5.95
 
 // A square block whose half width changes with height. The front can leave an
 // opening of `gap` metres to either side of the middle.
@@ -753,7 +673,7 @@ export function concordeSquare(m: Mass) {
   for (const town of towns) {
     const { run, bearing, side } = facing(town)
     sides = close(town.at) ? 5 : 4
-    m.at(town.at[0], 0.11, town.at[1], bearing, () => {
+    m.at(town.at[0], level, town.at[1], bearing, () => {
       pavilion(m, town.name)
       balustrade(m, half, run - 0.72, side)
     })
@@ -779,4 +699,4 @@ export function concordeSquare(m: Mass) {
       Finish.iron,
     )
 }
-const lift = ([x, z]: Point): T.Vector3Tuple => [x, 0.11, z]
+const lift = ([x, z]: Point): T.Vector3Tuple => [x, level, z]
