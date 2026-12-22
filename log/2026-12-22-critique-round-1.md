@@ -97,6 +97,8 @@ Release 13 against release 12, and branches against the release that they were b
 | A45492, avenue to the Invalides      | release 14               | tie      | tie    | not kept, 3                                                                       |
 | CNAM-III-5, outer gate               | release 14               | old      | old    | lost: milky haze and bleached stone                                               |
 | A46147S, Sèvres                      | release 14               | old      | old    | lost: green cast on white walls                                                   |
+| A45418, houseboat and La Tamise      | release 14               | old      | new    | not kept, 2.5; the light bleaches the tent roof                                   |
+| A47222, Mulhouse                     | south esplanade 1b87531d | new      | new    | kept, 3.5 to 2.5; the front, fountain and beds are rebuilt from the plate         |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
@@ -108,7 +110,7 @@ Release 13 against release 12, and branches against the release that they were b
 - Draw a branch against the release that it was built on. Against a newer one, the judge sees changes that belong to somebody else.
 - A new dome under a grey haze loses its beauty even when its shape is better.
 - The same branch moves the summer clock by half an hour. That changes which faces are in sun in the walking views, and the judge counted it. Compare light changes on their own.
-- Release 14's light won once, tied once and lost twice. Grass throws a green cast on shaded white walls, sunlit stone lost its warmth, and narrow edges show saw-toothed strips of light. Judge a change of light on at least four places before it goes out.
+- Release 14's light won once, tied twice and lost twice. Grass throws a green cast on shaded white walls, sunlit stone lost its warmth, and narrow edges show saw-toothed strips of light. It bleaches pale cloth such as La Tamise's tent roof. Judge a change of light on at least four places before it goes out.
 - The shop that was rebuilt whole from its plate, frame, lettering and goods together, gained more in one step than any photograph that was corrected piece by piece.
 
 ## Open

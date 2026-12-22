@@ -4,46 +4,6 @@
 
 [All views](../climb.md)
 
-## A47222
-
-**Mulhouse · The gable** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> |  |
-| Outline score |  |
-
-**release 11, first look: 3 of 4 off**
-
-1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
-2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
-3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
-
-**release 12, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty 3
-
-1. The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
-2. The forecourt is closed by a flower strip and a row of cone trees. The plate has an open pale path sweeping in from the kerb to a white stepped fountain with fluted tiers, steps, low walls and planted pots.
-3. The glass bay is a narrow flat box with an even grid and painted blue panes. The plate has a wide canted bay with an irregular pattern of bars, dark depth and reflections.
-4. The planting is squat cones with black cores and a thin strip of red. The plate has one tall dense column that reaches up the roof, clipped hedges, deep beds of pale leaves and many small blooms, and a grass verge with hoops.
-5. The front verge sweeps out in a deep curve and the wall under it ends in jagged steps with a hole. The plate has nearly straight verges tight to the wall, small pale tiles with dashed bands, and a dark skirt at the eave.
-6. The whole front is in dead grey-brown shade.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Patterned gable | fail | fail | No pattern at all; three and four narrow windows for two and two |
-| Tall glass bay | fail | fail | Opaque flat blue panels |
-| Door with eight sides | fail | fail | The door is missing |
-| Tiled roof and dormers | fail | fail | Large scales like plastic discs, and a verge that swings away from the wall |
-| Steps and stone tub | fail | fail | The white stepped fountain and the steps are missing |
-| Flower bed and pointed evergreen | fail | fail | Squat cones with a black spike inside |
-| Pergola at the right | fail | fail | Saplings hide it, with bare poles at their tops |
-| Patterned gable, a few steps away | fail |  | The wall stops short of the roof in a jagged step |
-| Door, a few steps away | fail |  | A tree that stops above the ground round a dark disc |
-
-**Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
-
 ## A47957S
 
 **The avenue in November** · matters 5 of 5
@@ -398,6 +358,62 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 6. ENTRÉE is in heavy black modern type, the paving is large high-contrast herringbone, and the bank of leaves before the hedge is too low and sparse.
 
 **Next:** The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
+
+## A47222
+
+**Mulhouse · The gable** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> |  |
+| Outline score |  |
+
+**release 11, first look: 3 of 4 off**
+
+1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
+2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
+3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
+
+**release 12, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty 3
+
+1. The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
+2. The forecourt is closed by a flower strip and a row of cone trees. The plate has an open pale path sweeping in from the kerb to a white stepped fountain with fluted tiers, steps, low walls and planted pots.
+3. The glass bay is a narrow flat box with an even grid and painted blue panes. The plate has a wide canted bay with an irregular pattern of bars, dark depth and reflections.
+4. The planting is squat cones with black cores and a thin strip of red. The plate has one tall dense column that reaches up the roof, clipped hedges, deep beds of pale leaves and many small blooms, and a grass verge with hoops.
+5. The front verge sweeps out in a deep curve and the wall under it ends in jagged steps with a hole. The plate has nearly straight verges tight to the wall, small pale tiles with dashed bands, and a dark skirt at the eave.
+6. The whole front is in dead grey-brown shade.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Patterned gable | fail | fail | No pattern at all; three and four narrow windows for two and two |
+| Tall glass bay | fail | fail | Opaque flat blue panels |
+| Door with eight sides | fail | fail | The door is missing |
+| Tiled roof and dormers | fail | fail | Large scales like plastic discs, and a verge that swings away from the wall |
+| Steps and stone tub | fail | fail | The white stepped fountain and the steps are missing |
+| Flower bed and pointed evergreen | fail | fail | Squat cones with a black spike inside |
+| Pergola at the right | fail | fail | Saplings hide it, with bare poles at their tops |
+| Patterned gable, a few steps away | fail |  | The wall stops short of the roof in a jagged step |
+| Door, a few steps away | fail |  | A tree that stops above the ground round a dark disc |
+
+**south esplanade 1b87531d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. A thick lamp post stands in front of the right-hand bed and the pergola; the plate shows only a lantern at its top right edge.
+2. The roof tiles are big plastic discs, far too blue and yellow. The plate has a pale cream roof with a toothed ridge and grey-blue bands.
+3. The plaster and fountain are one even grey with ruler-sharp edges, the whole front is in murky shade, and the basin does not read as water.
+4. The hedge is a row of saplings on bare stems that you can see through; the plate has a dense clipped hedge.
+5. The pointed evergreen is a wispy cone round a black core, too short and wide. The plate has a tall dense column.
+6. The glass of the bay is a brown film with no reflections, and the pale corrugated strip in it is not in the plate.
+7. The barge boards are too wide and smooth, and their ends come apart in loose planks at the door and the right corner.
+8. The left end has a small shuttered window and an awning on struts; the plate has a glazed corner bay with pale frames.
+9. The climbers on the pergola are loose chips; the plate has heavy masses of leaves.
+10. A blue mural fills the gable of the building at the right; the plate shows it plain and pale from here.
+11. The door openings show too much inside; in the plate they are nearly black.
+
+**Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
 
 ## A46154
 

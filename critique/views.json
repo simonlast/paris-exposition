@@ -1806,6 +1806,33 @@
      "Missing: the timber rail along the quay, the clipped trees at the foot of the stair, the mooring lines, and the tall loose tree behind the restaurant. The dome behind the tent should be small, cream and further left."
     ],
     "holds": "The houseboat, the painted tent and the coffered arch with its parasols are there. The new version was closer in all seven pictures."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The new light bleaches the tent roof and its valance to paper white; its stripes and corner bouquets were clearer before. The plaster and trees are better in it.",
+     "A tall brown stone wall stands behind the boat. The plate has the white lower storey of the restaurant there, with an arch and a crenellated wall.",
+     "The quay wall is big tan repeating blocks with stitched joints and juts out beside the boat. The plate has a pale, finely coursed, leaning wall with mooring holes that runs straight.",
+     "The tent is stiff as card: no sag, seams or wrinkles, and no scalloped fringe under the balconies.",
+     "The windows are dead slate panels and the doorway is a black slab.",
+     "The arch under the stair is split at its crown, and the room behind is a blank wall; the plate has a deep room with stacked chairs.",
+     "The dome behind is a big grey many-sided half ball too far right; the plate has a small cream dome. The red and white flag is missing.",
+     "A second stair rail, stone bars on the parapets, a loose raft of planks and extra umbrellas are not in the plate.",
+     "The boat hull is one flat blue with no planks or wear."
+    ],
+    "holds": "The minarets, the striped roof, the stair over its arch and La Tamise are all in place, and the plaster now reads as white."
    }
   ],
   "pictures": [
@@ -8147,6 +8174,35 @@
       "worst": "A tree that stops above the ground round a dark disc"
      }
     ]
+   },
+   {
+    "release": "south esplanade 1b87531d",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "A thick lamp post stands in front of the right-hand bed and the pergola; the plate shows only a lantern at its top right edge.",
+     "The roof tiles are big plastic discs, far too blue and yellow. The plate has a pale cream roof with a toothed ridge and grey-blue bands.",
+     "The plaster and fountain are one even grey with ruler-sharp edges, the whole front is in murky shade, and the basin does not read as water.",
+     "The hedge is a row of saplings on bare stems that you can see through; the plate has a dense clipped hedge.",
+     "The pointed evergreen is a wispy cone round a black core, too short and wide. The plate has a tall dense column.",
+     "The glass of the bay is a brown film with no reflections, and the pale corrugated strip in it is not in the plate.",
+     "The barge boards are too wide and smooth, and their ends come apart in loose planks at the door and the right corner.",
+     "The left end has a small shuttered window and an awning on struts; the plate has a glazed corner bay with pale frames.",
+     "The climbers on the pergola are loose chips; the plate has heavy masses of leaves.",
+     "A blue mural fills the gable of the building at the right; the plate shows it plain and pale from here.",
+     "The door openings show too much inside; in the plate they are nearly black."
+    ],
+    "holds": "It is now the building in the plate: ringed panels between blue timbers, the glass bay, two eight-sided doors with signs, the stepped fountain, stairs, path and flower beds."
    }
   ],
   "pictures": []

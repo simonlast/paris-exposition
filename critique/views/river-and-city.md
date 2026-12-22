@@ -220,6 +220,20 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 5. The hull is smooth plastic without planks, and a loose pale piece floats in the water beside it.
 6. Missing: the timber rail along the quay, the clipped trees at the foot of the stair, the mooring lines, and the tall loose tree behind the restaurant. The dome behind the tent should be small, cream and further left.
 
+**release 14, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The new light bleaches the tent roof and its valance to paper white; its stripes and corner bouquets were clearer before. The plaster and trees are better in it.
+2. A tall brown stone wall stands behind the boat. The plate has the white lower storey of the restaurant there, with an arch and a crenellated wall.
+3. The quay wall is big tan repeating blocks with stitched joints and juts out beside the boat. The plate has a pale, finely coursed, leaning wall with mooring holes that runs straight.
+4. The tent is stiff as card: no sag, seams or wrinkles, and no scalloped fringe under the balconies.
+5. The windows are dead slate panels and the doorway is a black slab.
+6. The arch under the stair is split at its crown, and the room behind is a blank wall; the plate has a deep room with stacked chairs.
+7. The dome behind is a big grey many-sided half ball too far right; the plate has a small cream dome. The red and white flag is missing.
+8. A second stair rail, stone bars on the parapets, a loose raft of planks and extra umbrellas are not in the plate.
+9. The boat hull is one flat blue with no planks or wear.
+
 **Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
 
 ## A47104S
