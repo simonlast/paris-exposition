@@ -16186,9 +16186,77 @@
  "A73233X": {
   "owner": "Gates and toy village",
   "matters": 3,
-  "next": "",
+  "next": "The plumes of both lanterns are flat, faceted strips with tips like bent card, and loose black rods pierce them. The photograph shows rounded, swelling feathers with tightly rolled ball tips.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "gate with new signs d67d602f",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 2,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The plumes of both lanterns are flat, faceted strips with tips like bent card, and loose black rods pierce them. The photograph shows rounded, swelling feathers with tightly rolled ball tips.",
+     "The canopy makes a tight bend at the left and then a bulging drum with a faceted patch. In the photograph it is one long, shallow sweep.",
+     "The ribs of the porch ceiling are short stubs that stop in the middle. In the photograph they are deep and run out to the walls; the wall reliefs are bold and irregular, not faint grids.",
+     "The centre booth is a closed box with a side window and a notice. The photograph shows a broad front with an open recess at its right; the outline of the ENTREE board is broken and the one on the right booth is missing.",
+     "The plaster is one blank cream tone with ruler-sharp edges, and the tower panels are raised frames where the photograph has a plain, shallow recess below two grooves.",
+     "The road is split into smooth grey bands by a pale paved strip; the photograph shows one dark, textured carriageway."
+    ],
+    "holds": "The wording and the letters over the porch match.",
+    "close": [
+     {
+      "name": "01 right lantern",
+      "real": false,
+      "true": false,
+      "worst": "Faceted strips for feathers"
+     },
+     {
+      "name": "02 left lantern",
+      "real": false,
+      "true": false,
+      "worst": "Corner plume like a folded plank"
+     },
+     {
+      "name": "03 lettering",
+      "real": false,
+      "true": false,
+      "worst": "Letters match on a blank wall"
+     },
+     {
+      "name": "04 porch and ceiling",
+      "real": false,
+      "true": false,
+      "worst": "Bulging drum for the canopy"
+     },
+     {
+      "name": "05 door and desks",
+      "real": false,
+      "true": false,
+      "worst": "Closed box for the open booth"
+     },
+     {
+      "name": "06 tower walls",
+      "real": false,
+      "true": false,
+      "worst": "Raised frame for a shallow recess"
+     },
+     {
+      "name": "07 street fence poster",
+      "real": false,
+      "true": false,
+      "worst": "Pale strip splits the road"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-15",

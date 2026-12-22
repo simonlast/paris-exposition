@@ -324,6 +324,38 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.
 
+## A73233X
+
+**Porte Université-Fabert** · matters 3 of 5
+
+| Photograph | release 15 | release 16 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A73233X.webp" width="300" alt="Photograph A73233X"> | <img src="../../critique/pictures/A73233X/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73233X/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 45 | 45 |
+
+**gate with new signs d67d602f, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The plumes of both lanterns are flat, faceted strips with tips like bent card, and loose black rods pierce them. The photograph shows rounded, swelling feathers with tightly rolled ball tips.
+2. The canopy makes a tight bend at the left and then a bulging drum with a faceted patch. In the photograph it is one long, shallow sweep.
+3. The ribs of the porch ceiling are short stubs that stop in the middle. In the photograph they are deep and run out to the walls; the wall reliefs are bold and irregular, not faint grids.
+4. The centre booth is a closed box with a side window and a notice. The photograph shows a broad front with an open recess at its right; the outline of the ENTREE board is broken and the one on the right booth is missing.
+5. The plaster is one blank cream tone with ruler-sharp edges, and the tower panels are raised frames where the photograph has a plain, shallow recess below two grooves.
+6. The road is split into smooth grey bands by a pale paved strip; the photograph shows one dark, textured carriageway.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 right lantern | fail | fail | Faceted strips for feathers |
+| 02 left lantern | fail | fail | Corner plume like a folded plank |
+| 03 lettering | fail | fail | Letters match on a blank wall |
+| 04 porch and ceiling | fail | fail | Bulging drum for the canopy |
+| 05 door and desks | fail | fail | Closed box for the open booth |
+| 06 tower walls | fail | fail | Raised frame for a shallow recess |
+| 07 street fence poster | fail | fail | Pale strip splits the road |
+
+**Next:** The plumes of both lanterns are flat, faceted strips with tips like bent card, and loose black rods pierce them. The photograph shows rounded, swelling feathers with tightly rolled ball tips.
+
 ## A48046S
 
 **Porte Université-Fabert** · matters 3 of 5
@@ -341,12 +373,3 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 |---|---|---|---|
 | <img src="../../public/photos/thumbs/A47114.webp" width="300" alt="Photograph A47114"> | <img src="../../critique/pictures/A47114/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47114/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47114/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 43 | 42 | 42 |
-
-## A73233X
-
-**Porte Université-Fabert** · matters 3 of 5
-
-| Photograph | release 15 | release 16 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A73233X.webp" width="300" alt="Photograph A73233X"> | <img src="../../critique/pictures/A73233X/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73233X/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 45 | 45 |
