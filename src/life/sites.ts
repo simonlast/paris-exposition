@@ -189,8 +189,8 @@ export const crates: Crate[] = [
   { x: 9.5, z: 142.5, size: 0.46, plant: 'clipped', top: 1.38 },
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
   // Either side of the porch in A47096S and A45593S.
-  { x: 11.8, z: 145.6, size: 0.54, plant: 'conifer', top: 2.95 },
-  { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
+  { x: 12, z: 145.6, size: 0.54, plant: 'conifer', top: 2.95 },
+  { x: 17.3, z: 146.1, size: 0.54, plant: 'conifer', top: 2.85 },
 ]
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the

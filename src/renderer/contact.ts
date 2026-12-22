@@ -196,10 +196,13 @@ export function contactPass() {
     vec3 source=held.rgb;
     if(crisp>0.){
      // Reading the last frame between its pixels softens the picture a little.
-     vec3 side=.25*(squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb)+squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb)
-      +squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb)+squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb));
+     // The result stays between its neighbours, or every leaf before the sky
+     // gets a black rim.
+     vec3 e=squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb);
+     vec3 n=squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb);
      vec3 c=squeeze(source);
-     source=expand(clamp(c+crisp*(c-side),vec3(0.),vec3(.975)));
+     vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
+     source=expand(clamp(c+crisp*(c-.25*(e+w+n+s)),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
     if(strength>0.){

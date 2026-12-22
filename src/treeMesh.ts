@@ -79,6 +79,20 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
         const t = (y - a.p.y) / (b.p.y - a.p.y)
         rings.splice(j, 0, { p: a.p.clone().lerp(b.p, t), r: T.MathUtils.lerp(a.r, b.r, t), light: T.MathUtils.lerp(a.light, b.light, t) })
       }
+    // Wood never thins at a stroke, and its joints are bends rather than corners.
+    for (let j = rings.length - 2; j >= (rooted ? 8 : 0); j--) rings[j].r = Math.min(rings[j].r, 1.3 * rings[j + 1].r + 0.003)
+    if (skip === 1 && !coarse && thick > 0.012)
+      for (let j = rings.length - 2; j >= 1; j--) {
+        const [o, a, b, c] = [rings[j - 1], rings[j], rings[j + 1], rings[Math.min(j + 2, rings.length - 1)]]
+        if (a.p.distanceTo(b.p) < 0.14) continue
+        const p = a.p.clone().add(b.p).multiplyScalar(0.5625).addScaledVector(o.p, -0.0625).addScaledVector(c.p, -0.0625)
+        rings.splice(j + 1, 0, { p, r: (a.r + b.r) / 2, light: (a.light + b.light) / 2 })
+      }
+    // A limb leaves its parent through a collar.
+    if (from >= 0 && !coarse && rings.length > 3 && thick > 0.03) {
+      const [a, b] = rings
+      for (const [t, wide] of [[0.75, 1.12], [0.45, 1.3]]) rings.splice(1, 0, { p: a.p.clone().lerp(b.p, t), r: Math.min(b.r * wide, a.r * 0.95), light: b.light })
+    }
     const points = rings.map(({ p }) => p)
     const tangent = new T.Vector3(),
       right = new T.Vector3(1, 0, 0),

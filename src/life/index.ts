@@ -1,7 +1,6 @@
 // Movable period furniture. Everything here is placed from sites.ts, drawn in
 // the shared painted batches of kit.ts, and thinned with distance there.
-import { grow } from '../bedding.ts'
-import { bush, globe, sow } from '../gardens.ts'
+import { bush, conifer, globe, sow } from '../gardens.ts'
 import { beam, relief } from '../kit.ts'
 import { groundHeight } from '../model.ts'
 import { cafeTable, foldedChair, ironChair, parkBench, slatChair } from './seating.ts'
@@ -41,8 +40,9 @@ export function life() {
     const y = groundHeight(x, z)
     relief('life-crate', crate, x, y, z, size, size * 0.98, size, 0xffffff)
     const soil = y + size * 0.93
-    if (plant === 'conifer')
-      grow('cypress', [{ x, y: soil, z, size: 1.25, height: (top - soil + y) / 2, turn: x * 7 + z }])
+    // Young cypresses left to grow, feathery and pointed. A47096S has daylight
+    // between the boughs, and the thin one shows its stem.
+    if (plant === 'conifer') conifer(x, z, (z > 145 ? 0.235 : 0.17 + 0.02 * Math.sin(z * 9)) * (top - soil + y), top - soil + y, soil)
     else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {
