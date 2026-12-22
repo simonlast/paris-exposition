@@ -90,7 +90,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       const mesh = new T.Mesh(geometry, materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
-      mesh.castShadow = finish !== 'lattice' && finish !== 'glass' && finish !== 'lawn'
+      mesh.castShadow =
+        finish !== 'lattice' && finish !== 'pane' && finish !== 'glass' && finish !== 'lawn'
       mesh.receiveShadow = true
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
