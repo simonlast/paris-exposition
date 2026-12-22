@@ -269,6 +269,17 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty
 6. Sunlit gravel breaks into black and white noise.
 7. Still missing in both: the bronze of the plate, the row of folding chairs, the clipped edge of the lawn, the twisted lamp by the basin.
 
+**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The bronze sea figure is a faceless doll with balloon limbs that floats above a squat block; the plate shows a muscular figure leaning back with its tail curling up, on a slim taller pedestal
+2. The row of folding chairs along the path, the clipped low border and the bench before the urn are missing
+3. The canopy hides the portico's capitals and eaves, and the leaves are oversized folded-paper fans
+4. New: blurred brown stains on the gravel beside the trunks look like a faulty decal
+5. The pool is a blank white sheet and the river wall is pale tan where the plate shows a dark low parapet
+6. The shaded wall is almost one flat tone and a gap shows beneath it beside the urn
+
 **Next:** The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
 
 ## A46150S

@@ -107,6 +107,12 @@ Release 13 against release 12, and branches against the release that they were b
 | A46137S, main gate                   | release 15               | old      | tie    | not kept: the front tree hides the chariot and the lamp moved                     |
 | A47967S, Gant windows                | signs bc19a233           | old      | new    | not kept as a whole; the glove display itself won                                 |
 | A47096S, Gant garden                 | signs bc19a233           | old      | old    | not kept, compared with 6f27a36d; the rougher lawn decided it                     |
+| A45568S, garden fence                | release 15               | new      | new    | kept; fence and rosettes got worse                                                |
+| A45678S, Polish court                | light 50c9c7c8           | new      | new    | kept; a new warm and blue seam on the side gallery                                |
+| CNAM-III-5, avenue                   | light 50c9c7c8           | new      | new    | kept, narrowly                                                                    |
+| A45492, main gate                    | light 50c9c7c8           | new      | new    | kept                                                                              |
+| A46147S, Sèvres                      | light 50c9c7c8           | new      | new    | kept, narrowly; brown stains on the gravel                                        |
+| CNAM-XI-30, René Herbst              | shops b5f40955           | new      | new    | kept, 3.5 to 2.5                                                                  |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
@@ -123,7 +129,7 @@ Release 13 against release 12, and branches against the release that they were b
 
 ## Open
 
-- The light is judged again on the same four photographs after its correction.
+- The corrected light won all four. A warm and blue seam in the Polish court and brown stains at Sèvres are left.
 
 Lessons from release 15:
 

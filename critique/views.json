@@ -3574,6 +3574,30 @@
      "Still missing in both: the bronze of the plate, the row of folding chairs, the clipped edge of the lawn, the twisted lamp by the basin."
     ],
     "holds": "Leaves show more green and light, bark is visible, and the shaded wall is closer to the dark value of the plate."
+   },
+   {
+    "release": "light-50c9c7c8",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The bronze sea figure is a faceless doll with balloon limbs that floats above a squat block; the plate shows a muscular figure leaning back with its tail curling up, on a slim taller pedestal",
+     "The row of folding chairs along the path, the clipped low border and the bench before the urn are missing",
+     "The canopy hides the portico's capitals and eaves, and the leaves are oversized folded-paper fans",
+     "New: blurred brown stains on the gravel beside the trunks look like a faulty decal",
+     "The pool is a blank white sheet and the river wall is pale tan where the plate shows a dark low parapet",
+     "The shaded wall is almost one flat tone and a gap shows beneath it beside the urn"
+    ],
+    "holds": "The green cast is gone from the shaded wall. Warm streaks of sun on neutral stone. Worn earth round the trunks."
    }
   ],
   "pictures": [
