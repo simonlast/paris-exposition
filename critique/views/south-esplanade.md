@@ -19,6 +19,31 @@
 2. The carving on the wall is badly wrong. The photograph shows a broad, shallow basket of flowers and fruit in low relief; the scene shows a narrow, thick lump with stretched ridges, sticking far out.
 3. The road is dry, pale and blank. In the photograph it is wet and dark, with patchy sheen, tyre tracks and reflections of the lamps and buildings. *Does not count: the wet road. Tyre tracks still count.*
 
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 2.5
+
+1. Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
+2. Carved relief on the wall: a wide, shallow, finely worked shield that grows out of the wall. The scene has a swollen lump of tubes and spikes on a pasted slab.
+3. Row of urns: seven different vessels in clear view. The scene hides the middle of the row behind a wide conifer with a black core, and the urns are faceted.
+4. Road: worn, with fine wheel tracks, patches and grain. The scene has a smooth beige fog over more than a third of the picture.
+5. Far end: one long high wall with figures on top at right. The scene has a low pavilion with windows, and bright orange statues on the bridge.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Carved arms on the wall | fail | fail | Foam rolls and torn dough, sides pulled into ribs |
+| Wine tower and pergola roof | fail | fail | Pergola is a comb of loose sticks |
+| Row of urns | fail | fail | A conifer hides the row |
+| Flower bed and kerb | fail | fail | The bed is missing |
+| Lamps down the avenue | fail | fail | Conifers show a black spike inside |
+| Far end | fail | fail | Another building at right |
+| Road | fail | fail | Could be a studio floor |
+| Relief, a few steps away | fail |  | No arm, hand or leaf can be named |
+| Urns, a few steps away | fail |  | Black core in the conifer |
+| Flower bed, a few steps away | fail |  | No bed at all |
+
+**Next:** Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
+
 ## A45492
 
 **Nymphéas basin · To the Invalides** · matters 5 of 5
@@ -33,6 +58,30 @@
 1. Arches and low wall round the pool: the photograph shows reddish brick-like facing covered in fine pale broken veins. The scene has smooth dark brown slabs with blurry blotches, and the near right arch is built of plain boxes.
 2. Left behind the arch: the photograph has a jumble of pale angled roofs and walls, a grey-brown block and a ribbed shell roof. The scene has one big flat red-brown brick box with a blank panel and little else.
 3. Light and distance: the photograph has dark, crisp towers and a dark Invalides dome and roofs. In the scene they fade to pale cream and white, with little contrast, and the road is a blank white sheet.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
+2. Planting round the pool: full, fine-leaved bushes. The scene has sticks with loose square chips, many hanging in the air.
+3. Pool: dark water that mirrors plants and wall, scattered with many small pads. The scene has a flat grey-green sheet without reflections.
+4. The two gilt statues are different figures with hair, bent limbs and drapery. The scene has the same bald, kneeling dummy twice.
+5. Invalides: a great arched bay under a curved slate roof, a richly worked dome, tall chimneys. The scene has a blank pale half-disc, stripes for a dome and no chimneys, all bleached.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left mosaic arch | fail | fail | A smooth bald doll, seen from behind |
+| Right mosaic arch | fail | fail | The same doll, and a chain that ends in mid-air |
+| Pool, lilies and tall plants | fail | fail | Water like painted board |
+| Facing of the low wall | fail | fail | One blurred brown smear, no slabs |
+| Invalides at the end | fail | fail | A blank half-disc stuck before the drum |
+| Wine tower at left | fail | fail | The slanted brick planes and the pier are missing |
+| Lyon roof and tower at right | fail | fail | Scales too large, a dormer that is not in the plate |
+| Arch, a few steps away | fail |  | Boxes show below the curve, the chain holds on to nothing |
+| Pool, a few steps away | fail |  | Flat square leaves, a blank platform |
+
+**Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
 ## A46154
 
@@ -74,22 +123,28 @@ layout 3
 2. The Studium Louvre stands too large and too far right, so its camera or the building has moved since release 8.
 3. The dense trees between the tower and Studium Louvre are thin.
 
-## A47963
+**release 11, round 1: 3 of 4 off**
 
-**Diamond pavilion · Exit side** · matters 4 of 5
+layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · beauty 3
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47963.webp" width="300" alt="Photograph A47963"> | <img src="../../critique/pictures/A47963/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47963/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 46 | 51 |
+1. A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
+2. Camera: the Louvre pavilion looms and is cut off, the kerb runs steeply across. In the photograph it stands back with its whole roof, and the kerb is almost level.
+3. Middle distance: tall dark trees, two white lattice posts with a garland, a small kiosk with a pointed roof and a pale lamp. The scene has low trees, apartment houses with torn roof edges, and none of the small things.
+4. Louvre doors: a deep dark entrance with a gleaming column. The scene has flat gridded boards, a loose white stick across each door, a melted gold post, and ENTREE on both doors.
+5. The bays hold crude dummies with egg heads. In the photograph pale panels close them.
 
-**release 8, first look: 3 of 4 off**
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Sign and entrance | fail | fail | Floating sticks, a smeared gold post |
+| Terrace, vases and roof letters | fail | fail | The bouquet is a mustard egg with balls on it |
+| Diamond pavilion | fail | fail | No awnings, roof edges of the houses stick out as loose blades |
+| Wine tower | fail | fail | Windows like printed wallpaper |
+| Trees and small stands | fail | fail | The lamp post hides everything |
+| Chairs and ground | fail | fail | Chairs cloned into a fence, blotched ground |
+| Entrance, a few steps away | fail |  | The sticks hang in front of the doors |
+| Diamond pavilion, a few steps away | fail |  | A blank grey board for a window |
 
-1. Large beige beams and boxes hang in the sky at upper right and pass behind the dome. The photograph has only open sky there, so this looks like a roof floating without support.
-2. The left side is a different place. The photograph has a patterned building with a deep cornice and balustrade, a dark timber gateway with flags, and rows of folding chairs on a terrace; the scene has a plain building with two square blocks and bare ground.
-3. The kiosk's materials and light are off. The photograph has pale dome panels in bright sun with soft muted gable undersides and one string of discs per post; the scene has blue-grey glass, saturated orange undersides and doubled strings of discs in flat grey light.
-
-**Next:** Remove the old plain roof of plot 36, which still floats over the new model.
+**Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
 
 ## A45557S
 
@@ -150,6 +205,45 @@ layout 3
 1. Trees and shade: in the photograph a big tree fills the left edge and dappled shadow covers the whole path and the right wall. The scene has only a few leaves at the left edge and a bare, evenly bright path.
 2. Right foreground: the photograph shows a pale wall with a small tiled ledge and a timber lattice fence below it. The scene has a wider, blank grey block with a tall window, which hides the right end of the mural, the right tower, most of the hedge box and the white fence.
 3. Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark.
+
+## A47963
+
+**Diamond pavilion · Exit side** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47963.webp" width="300" alt="Photograph A47963"> | <img src="../../critique/pictures/A47963/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47963/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 46 | 51 |
+
+**release 8, first look: 3 of 4 off**
+
+1. Large beige beams and boxes hang in the sky at upper right and pass behind the dome. The photograph has only open sky there, so this looks like a roof floating without support.
+2. The left side is a different place. The photograph has a patterned building with a deep cornice and balustrade, a dark timber gateway with flags, and rows of folding chairs on a terrace; the scene has a plain building with two square blocks and bare ground.
+3. The kiosk's materials and light are off. The photograph has pale dome panels in bright sun with soft muted gable undersides and one string of discs per post; the scene has blue-grey glass, saturated orange undersides and doubled strings of discs in flat grey light.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
+2. Windows and door: pale, luminous panes and things behind the grille. The scene has black boards between grey gradients, with open gaps to the sky at the edges.
+3. Honeycomb points: thin, grey-gold, see-through glass. The scene has opaque orange boards in thick wooden frames.
+4. Columns: tall oval grooved medallions that touch like a chain. The scene has round buttons set apart, cut off by the base.
+5. Middle distance: a tall lamp mast and a small shingled kiosk are missing, and the corner of the Louvre pavilion has another ground floor.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Crystal roof | fail | fail | Bars like wood trim, smeared shadows on the panes |
+| Patterned points and medallions | fail | fail | Opaque orange honeycomb |
+| Doors and twisted columns | fail | fail | Discs like buttons, a near-black window |
+| Pavilion at left | fail | fail | The gate frames and the terrace are missing |
+| Louvre terrace beyond | fail | fail | Another ground floor |
+| Ground and shade | fail | fail | Smeared sideways in long streaks |
+| Points, a few steps away | fail |  | Sky shows through a slit in the wall |
+| Doors, a few steps away | fail |  | You can see through the building beside the column |
+| Left pavilion, a few steps away | fail |  | Bricks look printed, windows are black sheets |
+
+**Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
 
 ## A47970
 

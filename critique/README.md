@@ -20,46 +20,37 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 | [Grow](grow.md) | Photographs to locate, the most useful first |
 | [Layout](layout.md) | The site from straight above beside the air photograph, with every offset in metres |
 | [Walk](walk.md) | What breaks the illusion away from the photographs, with a link to each spot |
+| [Critic](critic.md), [judge](judge.md) | The two briefs. Every thread uses them unchanged |
+| `details.json` | The close-ups of each photograph, and what to walk up to |
 | `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
 | `views.json`, `grow.json` | The lists behind those pages. Edit these, then run `npm run record` |
 
 ## One round
 
-1. **Draw.** `node tools/matchScore.mjs <id> --size=1400 --out=.test/critique/<round>` with main merged in.
-2. **Criticise.** Two or three fresh agents, who do not see each other's answers, each get the photograph, the current render, the critic's brief below and [what counts](rules.md), whole. Nothing else: the craft pages, the maker's reasoning, the scores and Simon's comments would tell them what to find. Keep what at least two of them name, and any single find that you can plainly see in the picture yourself.
+1. **Draw.** List the details that matter for this photograph in `details.json`: lettering, art, statues, glass, railings, plants, joins and ground, and the main objects to walk up to. Then, with main merged in, `node tools/closeups.mjs .test/rounds/<release> <id>`. It cuts each detail from the largest scan we hold, draws the scene at the same crop in full resolution, and looks at the main objects from walking distance.
+2. **Criticise.** One fresh agent gets [the critic's brief](critic.md), [what counts](rules.md) and that folder. Check every find yourself against the close-ups, and drop what you cannot see.
 3. **Improve.** The goal is a picture that is accurate and also makes you stop and look. The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
-4. **Judge.** `node tools/blind.mjs <photo> <old> <new> <folder>` makes two pictures, A and B, in random order. Another fresh agent, also with [what counts](rules.md), says which is closer to the photograph, which is the more beautiful picture, and why. The key stays out of its folder, in the file the tool names.
+4. **Judge.** Draw the new version, then `node tools/blind.mjs <old folder> <new folder> <folder>` lays out every close-up as photograph, A and B, in random order. Another fresh agent gets [the judge's brief](judge.md), [what counts](rules.md) and that folder. The key stays out of it, in the file the tool names.
 5. **Keep or drop.** The new version stays only if the judge picks it for accuracy or for beauty, and does not pick the old one for the other. Nothing else may get worse. A tie on both goes to the old version.
-6. **Write.** Add the verdict to the view in `views.json` with its release, who judged (`round 1`), the grade of each part (`parts`), the rating of the whole (`off`), the finds and whether the new version was `kept`. Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
+6. **Write.** Add the verdict to the view in `views.json` with its release, who judged (`round 1`), the grade of each part (`parts`), the rating of the whole (`off`), the finds, the close-ups that pass and fail (`close`) and whether the new version was `kept`. Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
 
-Stop after three rounds, or sooner when a round is lost or the critic finds nothing large. Then take the next photograph.
+Take the next photograph after three rounds, or sooner when a round is lost or the critic finds nothing large.
 
-## The critic's brief
+## When a photograph is done
 
-> The first picture is a photograph from 1925. The second is a computer reconstruction from the same place. Your job is to find what gives the reconstruction away.
->
-> Read the page on what counts first, and stay inside it. Before you compare, look at the reconstruction alone and grade its beauty. Say what makes you want to look, or what stops you. Do not guess at what the photograph does not show.
->
-> Look at both whole, then go through them in the same nine tiles, zoomed in. Compare what is missing, extra or blocking the view, shape and proportion, outlines, surfaces, plants and light. Then answer these five one by one, because they are easy to miss:
->
-> 1. Joins: does any part float, cut into another, or meet it oddly?
-> 2. Glass: is it there, does it reflect, and can you see depth behind it?
-> 3. Gratings, railings and patterns: is it the same pattern, with the same number of parts?
-> 4. Lettering and art: the same letters and the same picture, or a simple copy?
-> 5. Materials: what would you say each large surface is made of, in each picture?
->
-> Name the five differences that matter most, largest first. Then name the two changes that would do most to make it beautiful, using only what the photograph or the period supports. For each give: where it is in the picture, what the photograph shows, what the reconstruction shows, and what would have to change. Then say in one line what already holds up. Grade each part and the whole from 0 to 4 with the table on that page.
->
-> Do not be kind, and do not soften anything. If something looks like a simple copy of a real work of art, say so.
+All of these, after at least three rounds:
 
-## The judge's brief
+- The whole is 1 or less off, and so is beauty.
+- A fresh critic finds nothing large.
+- No close-up or walking view looks plainly fake. One is enough to keep the photograph open.
 
-> Read the page on what counts first, and stay inside it. The first picture is a photograph from 1925. A and B are two attempts to show the same place on its most beautiful day. Look at the whole and then zoom in. Answer two questions separately, each with A, B or no real difference, and the two reasons that decided it.
->
-> 1. Which is more accurate to what the photograph shows?
-> 2. Which would make someone stop and look? Judge light, colour, depth and richness of detail. The old plate's faded colour, grain and flat light are not the target.
->
-> Say if either one is worse in some part, and if either shows something that the photograph does not support.
+## Fresh eyes
+
+Simon, 22 December 2026: critics and judges "should be more pure subagents that are more adversarial", and "the critiquer actually zooms into the fine details and make sure things look extremely realistic and accurate". So every thread's final critic uses these two briefs, unchanged.
+
+- Start each one new, never as a copy of yourself, and one at a time. Copy the pictures, the brief and `rules.md` into an empty folder outside the repository, and point it there.
+- Give it nothing else: not the maker's reasoning, the scores, earlier finds, Simon's comments, or what you hope to hear.
+- Critics and judges are the only subagents. Do the drawing, checking and writing yourself.
 
 ## At each release
 
@@ -115,12 +106,12 @@ Tried on 22 December 2026 on three views of release 8 that Simon had commented o
 | A45489, wine tower | Too much grey concrete, a curved window cut oddly into the wall, wrong grating, unrealistic foliage | Foliage, and grey, dead shade. Only hinted at the window, and missed the grating. Also: no gravel, a missing bench and a misplaced pergola |
 | A45415, sculpture court | Painting lacks detail and looks dirty | Yes. Also: the wing beside the painting is the wrong building, and the big trees are missing |
 
-So it finds most of what he sees and several large things nobody had listed. It is weak on openwork and on parts that cut into each other, and the brief now asks about both. One rating is only good to about a point: two critics gave A47096S 3 and 1.5. Trust the finds more than the number.
+So it finds most of what he sees and several large things nobody had listed. It is weak on openwork and on parts that cut into each other, and the brief now asks about both, in every close-up. One rating is only good to about a point: two critics gave A47096S 3 and 1.5. Trust the finds more than the number.
 
 ## Rules
 
 - Use a new agent for each critique and each judgement. One that saw the last round defends it.
-- Do not average critics who disagree. Look at the picture and decide.
+- A critic can be wrong. Look at the picture and decide.
 - Outline scores catch regressions. They do not decide a round.
 - Do not criticise a photograph while its owner is rebuilding it.
 - Older reviews in [research/reviews](../research/reviews) used the same idea. [West](../research/reviews/west.md) is a good example.

@@ -1,0 +1,596 @@
+{
+ "CNAM-II-10": [
+  {
+   "name": "Pillar and its stepped top",
+   "box": [
+    0.2,
+    0.15,
+    0.34,
+    0.45
+   ]
+  },
+  {
+   "name": "Relief over the door",
+   "box": [
+    0,
+    0.35,
+    0.27,
+    0.56
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Far gate and the palace dome",
+   "box": [
+    0.32,
+    0.46,
+    0.78,
+    0.79
+   ]
+  },
+  {
+   "name": "Right pillars",
+   "box": [
+    0.74,
+    0.35,
+    1,
+    0.78
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Foot of the left pillar, fence and kerb",
+   "box": [
+    0,
+    0.62,
+    0.36,
+    0.98
+   ]
+  },
+  {
+   "name": "Ground",
+   "box": [
+    0.35,
+    0.76,
+    1,
+    1
+   ]
+  }
+ ],
+ "CNAM-III-5": [
+  {
+   "name": "Relief over the door",
+   "box": [
+    0.26,
+    0.4,
+    0.58,
+    0.6
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Pillar and its stepped top",
+   "box": [
+    0.55,
+    0,
+    0.72,
+    0.3
+   ]
+  },
+  {
+   "name": "Cornice and trees behind",
+   "box": [
+    0.1,
+    0,
+    0.56,
+    0.45
+   ]
+  },
+  {
+   "name": "Opening",
+   "box": [
+    0.24,
+    0.57,
+    0.6,
+    1
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Second pair and the avenue",
+   "box": [
+    0.62,
+    0.3,
+    1,
+    0.93
+   ]
+  },
+  {
+   "name": "Lamp and neighbour",
+   "box": [
+    0,
+    0.5,
+    0.2,
+    1
+   ]
+  }
+ ],
+ "A45587S": [
+  {
+   "name": "Planted terraces",
+   "box": [
+    0.03,
+    0.1,
+    0.62,
+    0.52
+   ]
+  },
+  {
+   "name": "Lettering and windows",
+   "box": [
+    0.55,
+    0.52,
+    0.68,
+    0.76
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Jars and steps",
+   "box": [
+    0.5,
+    0.62,
+    0.92,
+    0.93
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Arcade with scrolls",
+   "box": [
+    0.63,
+    0.43,
+    0.98,
+    0.8
+   ]
+  },
+  {
+   "name": "Hedge at the foot of the wall",
+   "box": [
+    0.03,
+    0.72,
+    0.5,
+    0.97
+   ],
+   "walk": 3
+  }
+ ],
+ "A46137S": [
+  {
+   "name": "Metal screen",
+   "box": [
+    0.21,
+    0.55,
+    0.33,
+    0.8
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Door and its relief",
+   "box": [
+    0.33,
+    0.4,
+    0.5,
+    0.83
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Chariot on the palace",
+   "box": [
+    0.7,
+    0.1,
+    0.88,
+    0.32
+   ]
+  },
+  {
+   "name": "Feathery tree, balustrade and urns",
+   "box": [
+    0.62,
+    0.18,
+    0.98,
+    0.6
+   ]
+  },
+  {
+   "name": "Stepped tops and the brick hall",
+   "box": [
+    0.04,
+    0.38,
+    0.33,
+    0.62
+   ]
+  },
+  {
+   "name": "Hedge, posts, lamp and stall",
+   "box": [
+    0.7,
+    0.55,
+    0.98,
+    0.9
+   ]
+  }
+ ],
+ "A47957S": [
+  {
+   "name": "Carved arms on the wall",
+   "box": [
+    0.03,
+    0.22,
+    0.2,
+    0.52
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Wine tower and pergola roof",
+   "box": [
+    0.05,
+    0.16,
+    0.4,
+    0.48
+   ]
+  },
+  {
+   "name": "Row of urns",
+   "box": [
+    0.16,
+    0.5,
+    0.4,
+    0.7
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Flower bed and kerb",
+   "box": [
+    0.03,
+    0.6,
+    0.35,
+    0.87
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Lamps down the avenue",
+   "box": [
+    0.42,
+    0.28,
+    0.62,
+    0.7
+   ]
+  },
+  {
+   "name": "Far end",
+   "box": [
+    0.56,
+    0.44,
+    0.97,
+    0.67
+   ]
+  },
+  {
+   "name": "Road",
+   "box": [
+    0.3,
+    0.66,
+    0.95,
+    0.94
+   ]
+  }
+ ],
+ "A45492": [
+  {
+   "name": "Left mosaic arch",
+   "box": [
+    0.1,
+    0.46,
+    0.3,
+    0.78
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Right mosaic arch",
+   "box": [
+    0.65,
+    0.46,
+    0.86,
+    0.78
+   ]
+  },
+  {
+   "name": "Pool, lilies and tall plants",
+   "box": [
+    0.15,
+    0.66,
+    0.85,
+    0.9
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Facing of the low wall",
+   "box": [
+    0.05,
+    0.82,
+    0.45,
+    0.96
+   ]
+  },
+  {
+   "name": "Invalides at the end",
+   "box": [
+    0.36,
+    0.32,
+    0.62,
+    0.62
+   ]
+  },
+  {
+   "name": "Wine tower at left",
+   "box": [
+    0.05,
+    0.28,
+    0.3,
+    0.56
+   ]
+  },
+  {
+   "name": "Lyon roof and tower at right",
+   "box": [
+    0.66,
+    0.3,
+    0.97,
+    0.6
+   ]
+  }
+ ],
+ "A45560S": [
+  {
+   "name": "Sign and entrance",
+   "box": [
+    0.56,
+    0.54,
+    0.9,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Terrace, vases and roof letters",
+   "box": [
+    0.58,
+    0.3,
+    0.96,
+    0.56
+   ]
+  },
+  {
+   "name": "Diamond pavilion",
+   "box": [
+    0.25,
+    0.5,
+    0.41,
+    0.78
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Wine tower",
+   "box": [
+    0.03,
+    0.2,
+    0.29,
+    0.6
+   ]
+  },
+  {
+   "name": "Trees and small stands",
+   "box": [
+    0.28,
+    0.42,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "name": "Chairs and ground",
+   "box": [
+    0.2,
+    0.72,
+    0.97,
+    0.95
+   ]
+  }
+ ],
+ "A47136S": [
+  {
+   "name": "Frieze and name",
+   "box": [
+    0.18,
+    0.28,
+    0.42,
+    0.47
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Porch and steps",
+   "box": [
+    0.14,
+    0.45,
+    0.42,
+    0.83
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Crown and side frieze",
+   "box": [
+    0.38,
+    0.2,
+    0.64,
+    0.48
+   ]
+  },
+  {
+   "name": "Tower",
+   "box": [
+    0.57,
+    0.12,
+    0.86,
+    0.48
+   ]
+  },
+  {
+   "name": "Double lamp and trees",
+   "box": [
+    0.68,
+    0.3,
+    0.95,
+    0.85
+   ]
+  },
+  {
+   "name": "Windows, hedge and lattice",
+   "box": [
+    0.4,
+    0.58,
+    0.7,
+    0.84
+   ],
+   "walk": 3
+  }
+ ],
+ "A47963": [
+  {
+   "name": "Crystal roof",
+   "box": [
+    0.48,
+    0.1,
+    0.92,
+    0.46
+   ]
+  },
+  {
+   "name": "Patterned points and medallions",
+   "box": [
+    0.44,
+    0.4,
+    0.97,
+    0.66
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Doors and twisted columns",
+   "box": [
+    0.46,
+    0.55,
+    0.95,
+    0.93
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Pavilion at left",
+   "box": [
+    0.06,
+    0.46,
+    0.3,
+    0.9
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Louvre terrace beyond",
+   "box": [
+    0.25,
+    0.5,
+    0.5,
+    0.8
+   ]
+  },
+  {
+   "name": "Ground and shade",
+   "box": [
+    0.1,
+    0.75,
+    0.6,
+    0.95
+   ]
+  }
+ ],
+ "A47099": [
+  {
+   "name": "Scrolls on the fascia",
+   "box": [
+    0.4,
+    0,
+    0.9,
+    0.4
+   ]
+  },
+  {
+   "name": "Flower capital and pierced pilaster",
+   "box": [
+    0.6,
+    0.28,
+    0.8,
+    0.75
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Planter",
+   "box": [
+    0.58,
+    0.74,
+    0.76,
+    0.97
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Glass case",
+   "box": [
+    0.8,
+    0.38,
+    0.98,
+    0.82
+   ]
+  },
+  {
+   "name": "Shop front behind",
+   "box": [
+    0.46,
+    0.42,
+    0.68,
+    0.86
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Row to the far end",
+   "box": [
+    0.04,
+    0.38,
+    0.46,
+    0.86
+   ]
+  }
+ ]
+}
