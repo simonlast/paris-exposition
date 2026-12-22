@@ -3,9 +3,9 @@
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
-    colour: 0x9aa39a,
-    bloom: 0xc3c9bf,
-    hollow: 0x4c524b,
+    colour: 0x8f9593,
+    bloom: 0xd3d5cf,
+    hollow: 0x464a48,
     roughness: 0.5,
     metalness: 0.1,
     weather: 0.7,
@@ -36,15 +36,16 @@ export type Site = {
 }
 // Casts with name-tone.webp, the photograph's own light and shade on the side it
 // shows, from tools/sculpture/plate.py.
-export const toned = new Set(['lambert-mother'])
+export const toned = new Set<string>()
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
     cast: 'lambert-mother',
     stuff: 'patina',
-    x: 18.024,
-    y: 1.075,
-    z: 181.286,
-    facing: -107,
+    x: 18.021,
+    y: 1.08,
+    z: 181.29,
+    facing: 3,
+    scale: 0.99,
   },
 ]

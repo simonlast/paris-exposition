@@ -70,6 +70,8 @@ def skin(v, f, cells=900, guide=None):
     p = tri[which, 0] + r[:, :1] * (tri[which, 1] - tri[which, 0]) + r[:, 1:] * (tri[which, 2] - tri[which, 0])
     q = fn[which]
 
+    raw = caster(v, f)
+
     def facing(p, q):
         """Samples that reach open air, turned to face it."""
         wall = np.zeros(n, bool)
@@ -79,6 +81,18 @@ def skin(v, f, cells=900, guide=None):
         # then let the air back up to the skin.
         region, _ = ndimage.label(~ndimage.binary_dilation(wall, np.ones((3, 3, 3)), iterations=2))
         outside = ndimage.binary_dilation(region == region[0, 0, 0], np.ones((3, 3, 3)), iterations=2, mask=~wall)
+        # The thick wall also seals a narrow gap, such as between an arm and a
+        # hip. There, unlike inside the body, many lines of sight reach the sky.
+        near = ndimage.binary_dilation(wall[::3, ::3, ::3], iterations=3)
+        c = np.argwhere(near & ~outside[::3, ::3, ::3] & ~wall[::3, ::3, ::3]) * 3
+        free = np.zeros(len(c), np.float32)
+        for i in range(32):
+            y = 1 - (2 * i + 1) / 32
+            d = np.array([np.sqrt(1 - y * y) * np.cos(2.4 * i), y, np.sqrt(1 - y * y) * np.sin(2.4 * i)])
+            free += ~raw.intersects_any(lo + (c + 0.5) * s, np.tile(d, (len(c), 1)))
+        gap = np.zeros(n, bool)
+        gap[tuple(c[free > 32 * 0.14].T)] = True
+        outside |= ndimage.binary_dilation(gap, np.ones((3, 3, 3)), iterations=3, mask=~wall)
 
         def open_at(d):
             return outside[tuple(np.clip(((p + d * s * q - lo) / s), 0, n - 1).astype(int).T)]

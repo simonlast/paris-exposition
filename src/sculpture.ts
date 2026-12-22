@@ -143,8 +143,9 @@ function weathered(kind: Stuff, maps?: Maps) {
           float castWidth=length(fwidth(castSite));
           float broad=castNoise(castSite*2.7), runs=castNoise(castSite*vec3(17.,2.3,17.));
           float fine=mix(.5,castNoise(castSite*61.),1.-smoothstep(.004,.016,castWidth));
+          float mottle=mix(.5,castNoise(castSite*vec3(29.,19.,29.)),1.-smoothstep(.01,.04,castWidth));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.3*(fine-.5)),0.,1.);
+          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.55*(mottle-.5)+.45*(fine-.5)),0.,1.);
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
