@@ -26,7 +26,7 @@
 - CNAM-II-65 has foliage hanging in from trees near the camera. We leave it out: a tree before the house hid it on the walk.
 
 - Third look, inside. The camera of one interior photograph of the Fondation Le Corbusier (link only) was solved from the room's own corners, and the big case, its open niche with jug and blossom, leather chairs, globe, rugs, pipes, black strip, tube lamps and model aeroplane were placed by its rays. The ladder and the block figure on the gallery are gone: no picture shows the ladder, and the figure is Lipchitz's.
-- The trees behind the house are taller and fuller, so dense crowns close the sky behind the roof as in the front views. No trunk moved.
+- The trees behind the house are taller and fuller, so dense crowns close the sky behind the roof as in the front views. No trunk moved. The first fuller crown pushed a bough through the east wall into the living room. Its turn and lean were then chosen by counting the branches inside the house: none are left.
 
 ## Did not work
 
