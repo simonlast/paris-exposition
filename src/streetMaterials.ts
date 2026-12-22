@@ -70,6 +70,7 @@ import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
+import { sevresMarble } from './south/sevresMarble.ts'
 import { mirrorStreet } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { bentGlass } from './renderer/glass.ts'
@@ -158,6 +159,7 @@ export async function streetMaterials(
     galleryStone,
     brickwork,
     liftwork,
+    sevresVeins,
     simultane,
     weil,
     emailles,
@@ -209,6 +211,7 @@ export async function streetMaterials(
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
     loader.loadAsync('./south/lifts.webp'),
+    loader.loadAsync('./south/sevres.webp'),
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
@@ -250,6 +253,8 @@ export async function streetMaterials(
   // UVs in metres across each casting, independent of the batch dimensions.
   stucco.color.setRGB(0.89, 0.91, 0.93)
   stucco.aoMapIntensity = 0.32
+  // What the shader leaves of the paint, for the light bake. Copies inherit it.
+  stucco.userData.shade = 0.76
   stucco.onBeforeCompile = function (this: T.Material, s) {
     s.uniforms.charted = { value: this === relief }
     s.vertexShader =
@@ -910,6 +915,7 @@ export async function streetMaterials(
     gallery,
     brick,
     lifts,
+    sevres: sevresMarble(sevresVeins),
     amber: cathedralGlass(),
     valance,
     enamel,
