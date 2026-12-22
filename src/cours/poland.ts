@@ -652,6 +652,107 @@ function court(f: Form) {
   f.box(0, 0.005, (poland.court + poland.gate) / 2, 7, 0.02, poland.court - poland.gate)
 }
 
+// One leaf of the garden gate, by W. Gostyński of Warsaw: four large squares with
+// scrolls, branches and foliage (La Construction moderne, 28 June 1925). A45411S
+// gives the stem, the polished pair of ears in each square, the scrolls under
+// them and the dense middle. How the side leaves branch is inferred.
+function wrought(f: Form) {
+  const tall = 3.36,
+    side = (tall - 0.05) / 4
+  f.use('metal', iron)
+  for (const x of [0.022, 0.978]) f.box(x, 0, 0, 0.045, tall, 0.045)
+  for (const y of [0, tall - 0.05]) f.box(0.5, y, 0, 0.92, 0.05, 0.045)
+  for (let i = 1; i < 4; i++) f.box(0.5, 0.02 + i * side, 0, 0.92, 0.02, 0.022)
+  f.box(0.5, 0.05, 0, 0.022, tall - 0.1, 0.026)
+  // A beaten leaf with a ridge, seen from both faces.
+  const blade = (x: number, y: number, turn: number, long: number, wide: number, z: number) => {
+    const a = (turn * Math.PI) / 180
+    const at = (u: number, v: number, lift: number): XYZ => [
+      x + v * Math.sin(a) + u * Math.cos(a),
+      y + v * Math.cos(a) - u * Math.sin(a),
+      z + lift,
+    ]
+    for (const face of [-1, 1]) {
+      const foot = at(0, 0, 0),
+        ridge = at(0, long * 0.42, face * 0.014),
+        tip = at(0, long, 0),
+        left = at(-wide / 2, long * 0.46, 0),
+        right = at(wide / 2, long * 0.46, 0)
+      for (const [p, q] of [
+        [foot, right],
+        [right, tip],
+        [tip, left],
+        [left, foot],
+      ])
+        if (face > 0) f.tri(ridge, p, q)
+        else f.tri(ridge, q, p)
+    }
+  }
+  const scroll = (x: number, y: number, r: number, hand: number) =>
+    f.tube(
+      Array.from({ length: 23 }, (_, k): XYZ => {
+        const a = (k / 22) * 3.4 * Math.PI,
+          reach = r * (1 - 0.78 * (k / 22))
+        return [x - hand * reach * Math.cos(a), y - reach * Math.sin(a), 0.012]
+      }),
+      0.0085,
+      4,
+    )
+  for (let i = 0; i < 4; i++) {
+    const y = 0.03 + i * side
+    for (const s of [-1, 1]) {
+      f.use('metal', iron)
+      // Branches rise from the stem to the frame and carry the leaves.
+      for (const [from, to] of [
+        [0.02, 0.33],
+        [0.4, 0.74],
+      ])
+        f.tube(
+          [
+            [0.5, y + from * side, 0],
+            [0.5 + s * 0.2, y + (from + 0.1) * side, 0],
+            [0.5 + s * 0.37, y + to * side, 0],
+            [0.5 + s * 0.45, y + (to + 0.12) * side, 0],
+          ],
+          0.008,
+          4,
+        )
+      for (const [x, up, turn, long, wide] of [
+        [0.01, 0.0, 14, 0.34, 0.085],
+        [0.03, 0.1, 36, 0.24, 0.075],
+        [0.09, 0.14, 5, 0.25, 0.075],
+        [0.01, 0.32, 14, 0.34, 0.085],
+        [0.03, 0.4, 38, 0.22, 0.075],
+        [0.09, 0.47, 5, 0.25, 0.075],
+        [0.01, 0.64, 14, 0.29, 0.085],
+        [0.1, 0.76, 8, 0.19, 0.07],
+        [0.17, 0.09, 20, 0.23, 0.075],
+        [0.17, 0.09, 74, 0.25, 0.08],
+        [0.3, 0.2, 8, 0.21, 0.07],
+        [0.3, 0.2, 58, 0.17, 0.06],
+        [0.16, 0.47, 26, 0.24, 0.075],
+        [0.17, 0.48, 78, 0.24, 0.08],
+        [0.31, 0.6, 4, 0.22, 0.07],
+        [0.31, 0.6, 62, 0.16, 0.06],
+      ])
+        blade(0.5 + s * x, y + up * side, s * turn, long, wide, (x * 7) % 1 > 0.5 ? 0.006 : -0.006)
+      scroll(0.5 + s * 0.105, y + 0.24 * side, 0.082, s)
+      // Polished ears: they catch the light in the photograph.
+      f.use('metal', 0xb4b0a8)
+      const ear = (t: number): XYZ => [0.5 + s * (0.012 + 0.21 * t), y + (0.62 + 0.27 * t) * side, 0.034]
+      f.tube(
+        [0, 0.12, 0.3, 0.6, 0.85, 1].map(ear),
+        (t) => 0.008 + 0.021 * Math.sin(Math.PI * t ** 0.7),
+        6,
+      )
+    }
+    f.use('metal', 0xb4b0a8)
+    f.box(0.5, y + 0.575 * side, 0.025, 0.02, 0.045, 0.02, 0.006)
+  }
+  f.use('metal', gilt)
+  f.box(0.955, 1.24, 0.05, 0.035, 0.035, 0.05, 0.012)
+}
+
 function gate(f: Form) {
   const { half } = poland
   f.at(0, 0, poland.gate, 180, () => {
@@ -727,42 +828,8 @@ function gate(f: Form) {
       f.use('wood', 0x3a2f20)
       f.box(x, 0.56, 0.95, 0.86, 0.045, 1.4)
     }
-    // Wrought leaves. The left half is closed, the right stands open.
-    const leaf = () => {
-      f.use('metal', iron)
-      for (const x of [0.02, 0.98]) f.box(x, 0.04, 0, 0.045, 3.32, 0.045)
-      for (const y of [0.04, 3.32]) f.box(0.5, y, 0, 1, 0.05, 0.045)
-      for (const x of [0.12, 0.88]) f.box(x, 0.04, 0, 0.018, 3.3, 0.02)
-      f.box(0.5, 0.04, -0.012, 0.42, 3.3, 0.012)
-      for (let i = 0; i < 9; i++) {
-        const y = 0.2 + i * 0.35
-        for (const s of [-1, 1]) {
-          f.slab(
-            [
-              [0.5, y],
-              [0.5 + s * 0.13, y + 0.09],
-              [0.5 + s * 0.31, y + 0.33],
-              [0.5 + s * 0.15, y + 0.27],
-              [0.5, y + 0.17],
-            ],
-            0,
-            0.02,
-            [],
-            true,
-          )
-          f.tube(
-            [
-              [0.5 + s * 0.2, y, 0],
-              [0.5 + s * 0.33, y + 0.08, 0],
-              [0.5 + s * 0.36, y + 0.19, 0],
-              [0.5 + s * 0.27, y + 0.2, 0],
-            ],
-            0.012,
-            4,
-          )
-        }
-      }
-    }
+    // The left half is closed, the right stands open.
+    const leaf = () => wrought(f)
     f.at(c - 1, base, -0.05, 0, leaf)
     f.at(c + 1, base, 0.05, 105, leaf)
   })
