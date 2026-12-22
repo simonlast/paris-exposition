@@ -200,7 +200,9 @@ void main(){
   float up2=halfway.y*halfway.y;
   float masking=2./(v.y+sqrt(v.y*v.y+sigma2));
   float glitter=fresnel(dot(halfway,v))*density*masking/(8.*up2*up2);
-  water+=vec3(1.,.72,.41)*min(1.9*glitter,5.)*lit*(1.-cloudCover);
+  float spark=min(1.9*glitter,16.);
+  // Each spark is a small image of the sun and burns out towards white.
+  water+=mix(vec3(1.,.72,.41),vec3(1.,.90,.74),smoothstep(2.,12.,spark))*spark*lit*(1.-cloudCover);
   gl_FragColor=vec4(water,1.);
   #include <colorspace_fragment>
 }`
