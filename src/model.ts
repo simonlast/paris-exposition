@@ -234,7 +234,8 @@ export const banks = (x: number) => -x * 0.1
 // South bank coordinates along the quay and inland from z + 0.1x = 56.
 // The western setback opens the view below plot 55. The last retaining
 // return on the eastern side meets plot 54.
-export const westApron = { start: -140, end: -65, back: 21.4 }
+// West of -140 it runs on under the deck of the carousel (river/carrousel.ts).
+export const westApron = { start: -180, end: -65, back: 21.4 }
 // Stairs from the street to the lower quays, mirrored about the bridge.
 export const quaySteps = { head: 33.9, landing: [39.3, 41.4], tail: 46.8, near: 17.05, far: 21.4 }
 export const eastApron = {
