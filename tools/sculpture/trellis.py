@@ -120,11 +120,13 @@ class Flow:
 
 def sample(model, coords, channels, cond, rescale_t, rescale, steps=12, strength=7.5, seed=1):
     x = torch.randn(len(coords), channels, generator=torch.Generator().manual_seed(seed))
-    phase, none = model.phases(coords), torch.zeros_like(cond)
+    phase, none = model.phases(coords), torch.zeros_like(cond[0])
     ts = np.linspace(1, 0, steps + 1)
     ts = rescale_t * ts / (1 + (rescale_t - 1) * ts)
-    for t, u in zip(ts[:-1], ts[1:]):
-        v = model(x, t, cond, phase, 'image')
+    for i, (t, u) in enumerate(zip(ts[:-1], ts[1:])):
+        # Further views take turns, so each step costs the same.
+        view = i % len(cond)
+        v = model(x, t, cond[view], phase, f'image {view}')
         if t >= 0.6:
             w = strength * v + (1 - strength) * model(x, t, none, phase, 'none')
             a, b = x - t * v, x - t * w
@@ -243,12 +245,13 @@ def mesh(h, c, grid):
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('image'), p.add_argument('out')
+    p.add_argument('--also', nargs='*', default=[], help='other views of the same piece')
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--res', type=int, default=1024, choices=(512, 1024))
     p.add_argument('--ss', help='reuse the coarse stage of an earlier run')
     a = p.parse_args()
     torch.set_grad_enabled(False)
-    low, high = conditions(a.image, (512, 1024))
+    low, high = zip(*[conditions(q, (512, 1024)) for q in (a.image, *a.also)])
     mean, std = torch.tensor(MEAN), torch.tensor(STD)
     if a.ss:
         coords = torch.tensor(np.load(a.ss)['coords'])
