@@ -13,6 +13,7 @@
 - Dutch front: hood of ten swelling slabs, rain streaks, shallow carving on the gate, a planted trough above the court. The camera of A47175S now shows the tower's planted balcony.
 - A46163S was fitted again after the gallery moved, from posts, door, panels and hall corner. It went from 3 to 50. The near fence and hedge of the court now run on to the porch.
 - The first eastern court has its end: a plain gable with door and niches, white fences, a passage of domed piers and a planted trough, as A45557S shows through the gallery.
+- The west clay relief joins two plates: the cuts from A46154 in hard sun, the bodies from A47175S in soft light. Before, only the cuts could be read.
 - After the blind judging: white balls along both eaves (they had been made dark by mistake), roses along the whole western edge, a seat cast in blocks, half the brown taken out of the onyx panels, and no strip of sky between beam and ceiling.
 
 ## Did not work
