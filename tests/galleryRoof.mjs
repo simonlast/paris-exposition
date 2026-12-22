@@ -17,7 +17,7 @@ function checkGalleryJoints(scene) {
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, t)
       const e = t.elements
-      if (Math.abs(e[5] - 3.82) < 1e-5 || Math.abs(e[5] - 3.788) < 1e-5 || Math.abs(e[5] - 0.222) < 1e-5)
+      if (Math.abs(e[5] - 4.2) < 1e-5 || Math.abs(e[5] - 3.788) < 1e-5 || Math.abs(e[5] - 0.222) < 1e-5)
         boxes.push({ x: e[12], z: e[14], half: Math.abs(e[2]) / 2, depth: Math.abs(e[8]) })
     }
   }
@@ -32,8 +32,8 @@ function checkGalleryJoints(scene) {
           const centre = -(p[2] + p[3]) / 2
           const pier = boxes.filter((b) => Math.abs(b.z - centre) < 1e-5 && Math.abs(b.x - 8.874) < 1e-5)
           assert.equal(pier.length, 1)
-          const fit = (p[3] - p[2] - 1.46) / 10.04
-          assert.ok(Math.abs(pier[0].half - 0.22 * fit) < 1e-5)
+          // Read in metres from the plate of the two shops. src/reinePlan.ts
+          assert.ok(Math.abs(pier[0].half - 0.236) < 1e-5)
           continue
         }
         const mid = (sign * (p[j] + p[j + 1])) / 2

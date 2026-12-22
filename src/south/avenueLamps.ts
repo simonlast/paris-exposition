@@ -298,8 +298,11 @@ export function avenueLamps() {
     relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff)
   }
   for (const s of arms)
-    for (const z of lampLine.z) {
-      relief('avenue-post', post, s * lampLine.x, 0, z, 1, 1, 1, 0xffffff, 90)
-      relief('avenue-bowls', bowls, s * lampLine.x, 0, z, 1, 1, 1, 0xffffff, 90)
+    for (const [i, row] of lampLine.z.entries()) {
+      // The first in the east stands at the kerb, by its height in A45582 and by
+      // its foot in the air photograph.
+      const [x, z] = i === 0 && s > 0 ? [11.1, 314.3] : [s * lampLine.x, row]
+      relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff, 90)
+      relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff, 90)
     }
 }
