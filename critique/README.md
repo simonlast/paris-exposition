@@ -21,7 +21,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 | [Layout](layout.md) | The site from straight above beside the air photograph, with every offset in metres |
 | [Walk](walk.md) | What breaks the illusion away from the photographs, with a link to each spot |
 | [Critic](critic.md), [judge](judge.md) | The two briefs. Every thread uses them unchanged |
-| [Five things that make a picture look real](five.md) | Light, exposure, surfaces, shape and foliage, air and imperfection, each scored on its own on ten test views at every release that changes them |
+| [Five things that make a picture look real](five.md), [the same in the walk](five-walk.md) | Light, exposure, surfaces, shape and foliage, air and imperfection, each scored on its own on ten test views at every release that changes them |
 | [Statues from every side](statues/README.md) | The all-round check that every statue has to pass, and what fails now |
 | `details.json` | The close-ups of each photograph, and what to walk up to |
 | `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
