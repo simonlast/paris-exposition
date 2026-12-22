@@ -343,6 +343,8 @@ export function grow(form) {
   const ys = leaves.map((l) => l.p[1]).sort((a, b) => a - b)
   const fit = crest / ys[n - 1]
   const stats = { leaves: n, wood: live.length, area: total, r98: fit * reach[Math.floor(n * 0.98)], base: fit * ys[Math.floor(n * 0.01)], top: crest }
+  // Seat the foot below uneven ground.
+  live[0].at[1] = -0.15
   const wood = new Float32Array(6 * live.length)
   live.forEach((w, i) => wood.set([...w.at.map((v) => v * fit), w.r * fit, Math.min(1, 0.25 + 1.2 * sky(add(w.at, [0, w.r, 0]))), w.parent], 6 * i))
   for (const l of leaves) {

@@ -20,7 +20,7 @@ type Blade = 'folded' | 'star' | 'fan' | 'chip'
 type Leaflet = [number, number, number, number, number]
 const chestnut: Leaflet[] = [[0, 0.64], [0.56, 0.58], [-0.56, 0.58], [1.16, 0.46], [-1.16, 0.46], [1.95, 0.3], [-1.95, 0.3]].map(([a, l]) => [0, 0, a, l, 0.22])
 const elm: Leaflet[] = [0.1, 1, -1, 0.95, -0.95, 0.9, -0.9].map((a, i) => [0, 0.62 - 0.21 * Math.ceil(i / 2), a, 0.4, 0.3])
-function leafShape(kind: Blade, species: number): Shape {
+export function leafShape(kind: Blade, species: number): Shape {
   const s: Shape = { position: [], normal: [], rib: [], index: [] }
   const put = (x: number, y: number, z: number, nx: number, ny: number, rib: number) => {
     s.position.push(x, y, z)
@@ -121,7 +121,7 @@ function leafTexture({ leaves, count }: Tree) {
 }
 
 // The first leaves of a crown as one plain mesh, for mirrors and the sun.
-function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
+export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
   const n = shape.rib.length
   const position = new Float32Array(3 * n * some), normal = new Int8Array(4 * n * some), leaf = new Uint8Array(4 * n * some), beam = new Uint8Array(4 * n * some)
   const index = new Uint16Array(some * shape.index.length)

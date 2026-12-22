@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { drawn, everything, plot } from './plants.mjs'
+import { drawn, everything, leafy, plot } from './plants.mjs'
 import { upstreamCrown, upstreamRow } from '../src/quayTrees.ts'
 import { matches } from '../src/matches.ts'
 import { groundHeight, places, rad } from '../src/model.ts'
@@ -36,7 +36,7 @@ test('A73764X · upstream crowns register above the arch and clear both stained-
   for (const site of trees) {
     advance(0, new T.Vector3(site.x, 1.72, site.z), everything, (box) => !box.containsPoint(new T.Vector3(site.x, 3, site.z)))
     let count = 0
-    for (const { mesh, tri } of drawn(scene, (m) => m.name.endsWith('leaves') || m.name.endsWith('twigs'))) {
+    for (const { mesh, tri } of drawn(scene, leafy)) {
       count++
       // The middle of a leaf counts, not its transparent corners.
       tri.getMidpoint(p).project(camera)
