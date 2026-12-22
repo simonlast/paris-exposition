@@ -14,3 +14,8 @@ The woman and the boy were one cast with a hooked hand and a boy like soap. They
 
 - The relief on the base of the Welcome statue (report plate XXIII): overlapping leaves where the plate shows them, small letters and the raised slope. The words cannot be read, so the letters are broken strokes.
 - The eagle in the Polish court has six facets across its breast as in A45678S, where it had three, a curved beak and larger curls.
+- The dark tree behind the Welcome statue. CNAM-II-23 and A47212S look along the same line from 13 and 52 m, so the two heights of its top give its distance: 5 m behind the statue, 11 m tall, 1.6 m from a trunk on plan VI.
+
+## Critic
+
+A fresh critic, shown only the pictures, passed the new woman, the boy, the labourer and the mother. Not yet: the veiled woman in the middle (soft face, a block between her knees), the bearded man (too upright), torn sleeves on the reclining and the stooping woman. The rock was made heavier and rounder afterwards.
