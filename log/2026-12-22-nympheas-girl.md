@@ -12,6 +12,7 @@
 - A critic gave 3 of 4: one matt olive tone, a thick forearm with no visible hand, a stump for the foot at the left, melted pleats and a flat crown from the side. `patina.py` answers the first: ridges are rubbed bright, hollows are dark, and the metal reflects more. The rest is open.
 - The lump at the plinth's end was misread. In A45501S it is a domed shell with a round head raised at the end, most likely a tortoise, and her hand lies along the far side of the shell. `tortoise.py` writes the tortoise, the hand and the outstretched foot into the figure's distance field, on the plate's outlines.
 - Shade between fingers, locks and pleats: the shading rays had started 9 mm above the skin and passed over all of it. `reshade.py` starts them 1 mm out. Found first by the thread that made log/2026-12-22-crisper-carving.md.
+- A new critic gave 2.5: a waxy surface, a narrow pointed head with a pit at the temple, a lumpy arm, melted pleats. Measured on the plate her head was a tenth too small. `bob.py` enlarges and rounds it, closes the pit and calms the arm. `deepen.py` cuts the folds that are there deeper. The bronze is greyer, as in the plate. Not judged since.
 
 ## Inferred
 

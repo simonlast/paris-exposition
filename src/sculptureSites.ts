@@ -113,11 +113,11 @@ export const stuffs = {
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {
-    colour: 0x857650,
-    bloom: 0xbab292,
-    hollow: 0x3a3423,
+    colour: 0x8b8672,
+    bloom: 0xc2bda8,
+    hollow: 0x444237,
     roughness: 0.4,
-    metalness: 0.62,
+    metalness: 0.45,
     weather: 0.6,
   },
   // Dark bronze of the groups on the Belgian tower.

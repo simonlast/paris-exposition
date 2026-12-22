@@ -37,3 +37,5 @@ Each has its measures written in. They show the method; they are not general too
 21. `patina.py`: the last step, after the cast. Rubbed ridges, dark hollows, rain streaks and stains in several sizes, for bronze, marble or stone. Every critic had failed bare casts for one even tone. Run it again after each new cast, since the chart changes, and list the cast under `toned` in `src/sculptureSites.ts`.
 22. `reshade.py`: the shade picture alone, made again from the full shape in half a minute. Rays must start about 1 mm above the skin.
 23. `tortoise.py`: how to add a small modelled piece. Limbs, shell and fingers are written as distances straight into the figure's field, so there is no seam. Measure the old limb's sections first and start the new one inside it, then calm the join in a ball that fades out.
+24. `deepen.py`: melted pleats and locks become cut ones, because what stands out at the scale of a fold is added again. It moves nothing and invents nothing. Read the figure once more with `one.py` after it.
+25. Measure the head against the whole figure in plate and render before the last cast. `bob.py` shows how to enlarge one and give it a round crown.
