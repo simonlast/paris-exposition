@@ -1,27 +1,34 @@
 import * as T from 'three'
-import { both, group, box as part, beam, finish } from './kit.ts'
+import { beam as strut, both, box as part, drum, finish, group, placement } from './kit.ts'
 
-// Éditions Albert Lévy, plot 55. The sign and balcony face the river in
-// A45420S. The side elevation and undercroft are visible in A73764X.
-// Retain the plan width. Depth and structure remain estimates.
-// Colours are A45420S beside the white hull of the second boat. Its bare
-// posts have gone grey, the front is a cool grey board in shade, and only
-// the new wood of the rail and the cornice is still warm.
-const centre = -57.83,
-  width = 11.75,
-  setback = 4.18
-const frame = 0x878278,
+// Éditions Albert Lévy, plot 55, a wooden house on tall posts over the low
+// quay. One solution fits its front in A45420S, its west side in A73764X and
+// its roof in the photograph from the air, to about 12 cm: it stands parallel
+// to the quay. Within the house x runs east along the front, y up from the
+// street and z inland from the wall, all in metres read off those plates.
+// The east side, the back and the bridge to the street are inferred.
+const stands = { x: -60.19, z: 68.45, bearing: -5.71 }
+const east = 5.2,
+  west = -5.7,
+  mid = (east + west) / 2,
+  wide = east - west,
+  deep = 10.5,
+  floor = 0.64,
+  ground = -6.3
+const log = 0x978d7c,
+  grey = 0x9a958b,
+  board = 0xaeaaa1,
   shadow = 0x413c38,
-  infill = 0xe9dfc9,
-  board = 0xb1aca3,
-  fresh = 0xb9a583,
-  glass = 0x3c4246
-// All the framing is timber. Left to its colour, grey wood would be laid out
-// in courses like stone.
-function box(...[x, y, z, w, h, d, color]: Parameters<typeof part>) {
-  if (color === infill || color === glass) part(x, y, z, w, h, d, color)
-  else finish('timber', () => part(x, y, z, w, h, d, color))
+  slate = 0x474a52,
+  fresh = 0xb9a07a,
+  pale = 0xe9dfc9,
+  glass = 0x30363a
+// Left to its colour, grey wood would be laid out in courses like stone.
+function box(...a: Parameters<typeof part>) {
+  finish('timber', () => part(...a))
 }
+const beam = (...a: Parameters<typeof strut>) => finish('timber', () => strut(...a))
+const plain = (...a: Parameters<typeof part>) => finish('paint', () => part(...a))
 
 // A45420S x=150…536, y=535…619. Condensed block capitals, without
 // accents on the photographic lettering. Units are twentieths of cap height.
@@ -65,17 +72,16 @@ function heading(scene: T.Scene) {
     bevelSize: 0.12,
     bevelThickness: 0.14,
   })
-  g.center().scale(10.15 / x, 0.034, 0.042)
+  g.center().scale(9.5 / x, 0.0345, 0.042)
   const mesh = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xdcd8d0, roughness: 0.65 }))
-  mesh.rotation.y = Math.PI
-  mesh.position.set(centre, 4.95, 65.032 + setback)
+  const at = new T.Matrix4().makeRotationY(Math.PI).setPosition(0.08, 4.965, -0.02)
+  mesh.applyMatrix4(placement().multiply(at))
   mesh.castShadow = mesh.receiveShadow = true
   scene.add(mesh)
 }
 
-// A73764X, x2190–2472, y825–861. The dark band shows two depths of
-// framing. Leave a real sightline through the side panels. The rear
-// elevation is unresolved and remains closed.
+// A73764X, x2190–2472, y825–861. Two depths of dark framing show through the
+// high band of the side wall, and the trees beyond.
 function clerestory(scene: T.Scene) {
   const panes = new T.InstancedMesh(
     new T.BoxGeometry(),
@@ -92,137 +98,271 @@ function clerestory(scene: T.Scene) {
   panes.userData.customFinish = true
   panes.name = 'Hall clerestory'
   panes.receiveShadow = true
-  both.forEach((side, i) =>
+  ;[east, west].forEach((x, i) =>
     panes.setMatrixAt(
       i,
-      new T.Matrix4()
-        .makeScale(0.018, 1.29, 10.2)
-        .setPosition(centre + side * 5.77, 4.865, 70.26 + setback),
+      placement().multiply(
+        new T.Matrix4().makeScale(0.018, 1.3, deep - 0.3).setPosition(x, 4.9, deep / 2),
+      ),
     ),
   )
   scene.add(panes)
 }
 
+// Round trunks at the four corners stand on the quay and carry the roof. The
+// others stop under the floor.
+function posts() {
+  finish('timber', () => {
+    for (const x of [east, west]) {
+      for (const z of [0, deep]) drum(x, ground, z, 0.24, 5.76 - ground, log, 14, 0.94)
+      for (const z of [3.55, 6.92]) drum(x, ground, z, 0.17, -ground, log, 10, 0.95)
+    }
+    drum(0, ground, 0, 0.21, 0.13 - ground, log, 12, 0.95)
+    drum(0, ground, deep, 0.21, 0.13 - ground, log, 12, 0.95)
+  })
+  // A73764X: two long braces cross near z 6.2 over a girder, and run up
+  // under the floor. A45420S shows the same frame behind the east side.
+  for (const x of [east, west]) {
+    beam(x - 0.09, -1.8, 8.6, x - 0.09, 0.16, 3.47, 0.13, 0.2, shadow)
+    beam(x + 0.09, -1.82, 4.0, x + 0.09, 0.16, 8.93, 0.13, 0.2, shadow)
+    box(x, -1.95, 5.2, 0.16, 0.24, 7.2, grey)
+    box(x, 0.13, deep / 2, 0.3, 0.51, deep, grey)
+    beam(x, -1.6, 0.1, x, 0.1, 2.1, 0.13, 0.18, shadow)
+  }
+  // The girder and brace under the front, to the post in the middle.
+  box(2.6, -1.95, 0.05, 5.1, 0.24, 0.16, grey)
+  beam(4.9, -1.5, 0.1, 2.9, 0.1, 0.1, 0.13, 0.18, shadow)
+  box(mid - 0.1, 0.13, 0, wide + 1.1, 0.51, 0.34, grey)
+  box(mid, 0.13, deep, wide + 0.6, 0.51, 0.34, grey)
+  for (let z = 0.9; z < deep - 0.4; z += 0.95) box(mid, 0.34, z, wide, 0.24, 0.1, shadow)
+  box(mid, 0.58, deep / 2, wide + 0.1, 0.06, deep + 0.1, grey)
+}
+
+// The front under the row of lamps: a dark board with upright laths behind the
+// letters, then pale wallboard around three openings.
+function front() {
+  box(0.08, 4.25, 0.12, 9.56, 1.5, 0.08, slate)
+  for (let i = 0; i <= 13; i++) box(4.62 - i * 0.7, 4.25, 0.07, 0.035, 1.5, 0.035, 0x26282d)
+  box(0.08, 4.2, 0.05, 9.56, 0.09, 0.12, grey)
+  // Narrow boards beside the western trunk, and a slip beside the eastern.
+  box(-4.96, floor, 0.06, 0.42, 5.1, 0.12, log)
+  box(4.93, floor, 0.1, 0.12, 5.1, 0.12, log)
+  const wall = (a: number, b: number, low: number, high: number) =>
+    plain((a + b) / 2, low, 0.14, b - a, high - low, 0.1, board)
+  wall(3.72, 4.95, 3.1, 4.25)
+  wall(1.75, 3.72, floor, 4.25)
+  wall(-3.55, -1.62, floor, 4.25)
+  wall(-4.78, -3.55, 3.15, 4.25)
+  // Seams of the wallboard.
+  for (const x of [3.72, -3.55]) plain(x, 3.12, 0.085, 0.012, 1.1, 0.012, 0x7f7a71)
+  for (const [x, w] of [
+    [2.73, 1.94],
+    [-2.6, 1.9],
+  ])
+    plain(x, 3.1, 0.085, w, 0.012, 0.012, 0x8d887e)
+  for (const [x, w, top] of [
+    [4.33, 1.24, 3.1],
+    [-4.16, 1.24, 3.15],
+  ]) {
+    plain(x, floor, 0.5, w, top - floor, 0.04, glass)
+    for (const s of both) box(x + s * (w / 2 - 0.03), floor, 0.16, 0.07, top - floor, 0.16, shadow)
+    box(x, top - 0.02, 0.1, w + 0.14, 0.09, 0.14, grey)
+  }
+  // Curtains hang half drawn in the eastern door.
+  finish('coat', () => {
+    for (let i = 0; i < 9; i++)
+      drum(
+        4.86 - i * 0.075 - 0.02 * Math.sin(i * 2.3),
+        floor + 0.05,
+        0.34,
+        0.045,
+        2.35,
+        0x55524e,
+        7,
+        0.75,
+      )
+  })
+  // Leaves folded back beside both doors.
+  plain(3.34, floor, 0.075, 0.68, 2.36, 0.03, 0x9d9a94)
+  for (const s of both) plain(3.34 + s * 0.33, floor, 0.06, 0.025, 2.36, 0.025, 0x7d7a74)
+  plain(-3.44, floor, 0.02, 0.05, 2.4, 0.26, 0xa5a39d)
+  // The great window, with thin pale bars in its lower half.
+  const [a, b, head] = [-1.52, 1.66, 4.2]
+  const c = (a + b) / 2
+  plain(c, floor, 0.42, b - a, head - floor, 0.04, glass)
+  for (const x of [a + 0.11, b - 0.11]) box(x, floor, 0.2, 0.22, head - floor, 0.3, shadow)
+  box(c, head - 0.17, 0.2, b - a, 0.17, 0.3, shadow)
+  for (let i = -3; i <= 3; i++) plain(c + i * 0.4, floor, 0.33, 0.03, 2.3, 0.03, 0xa5a7ad)
+  for (const y of [1.25, 2.45]) plain(c, y, 0.33, b - a - 0.4, 0.028, 0.03, 0x8f9299)
+  // The lamp that hangs under the balcony.
+  finish('paint', () => {
+    drum(3.12, -0.02, -0.75, 0.05, 0.2, 0x4b4a48, 10)
+    drum(3.12, -0.12, -0.75, 0.24, 0.1, 0x6f6d68, 20, 0.4)
+    drum(3.12, -0.28, -0.75, 0.21, 0.16, 0xe8e3d4, 20, 1.1)
+    drum(3.12, -0.44, -0.75, 0.1, 0.16, 0xe8e3d4, 20, 2.1)
+  })
+}
+
+// Panels of the long sides, 1.12 m apart, with the clerestory over them.
+function side(x: number) {
+  const out = Math.sign(x)
+  box(x, floor, deep / 2, 0.16, 0.36, deep - 0.4, 0xaca598)
+  const pitch = (deep - 0.6) / 9
+  for (let i = 0; i <= 9; i++) {
+    const z = 0.3 + i * pitch
+    if (i < 9) {
+      plain(x, 1, z + pitch / 2, 0.12, 3.22, pitch - 0.012, pale)
+      box(x, 4.22, z + pitch / 2, 0.07, 0.62, 0.036, shadow)
+    }
+    box(x + out * 0.075, 1, z, 0.03, 3.22, 0.05, 0x887e73)
+    box(x, 4.2, z, 0.13, 1.4, 0.074, shadow)
+  }
+  for (const y of [4.2, 4.82, 5.52]) box(x, y, deep / 2, 0.15, 0.06, deep - 0.4, shadow)
+}
+
+function back() {
+  plain(mid, floor, deep, wide - 0.4, 5.1, 0.12, pale)
+  for (let i = 0; i <= 9; i++)
+    box(west + 0.3 + (i * (wide - 0.6)) / 9, floor, deep + 0.08, 0.05, 5.1, 0.04, 0x887e73)
+  // Double doors at the end of the bridge from the street.
+  for (const s of both) {
+    box(mid + s * 0.62, floor, deep + 0.09, 1.2, 2.5, 0.08, 0x80786a)
+    plain(mid + s * 0.62, floor + 1.1, deep + 0.14, 0.8, 1.15, 0.02, glass)
+  }
+  box(mid, floor + 2.5, deep + 0.1, 2.7, 0.14, 0.14, grey)
+}
+
+// A deep grey band, a gap with blocks in it, and three steps of new wood.
+function eaves() {
+  const z = deep / 2
+  const ring = (y: number, h: number, over: number, thick: number, tone: number) => {
+    for (const s of both) {
+      box(mid, y, z + s * (z + over - thick / 2), wide + 2 * over, h, thick, tone)
+      box(mid + s * (wide / 2 + over - thick / 2), y, z, thick, h, deep + 2 * over - 2 * thick, tone)
+    }
+  }
+  ring(5.72, 0.62, 0.3, 0.3, grey)
+  ring(5.68, 0.07, 0.35, 0.36, 0xaaa496)
+  ring(6.34, 0.13, 0.12, 0.12, shadow)
+  for (const s of both) {
+    for (let i = 0; i <= 28; i++) {
+      const x = mid + (i / 28 - 0.5) * (wide + 0.5)
+      box(x, 6.34, z + s * (z + 0.24), 0.07, 0.13, 0.3, fresh)
+    }
+    for (let i = 0; i <= 27; i++)
+      box(mid + s * (wide / 2 + 0.24), 6.34, (i / 27 - 0.5) * (deep + 0.5) + z, 0.3, 0.13, 0.07, fresh)
+  }
+  ring(6.47, 0.13, 0.5, 0.6, fresh)
+  ring(6.6, 0.12, 0.6, 0.7, 0xb39a74)
+  ring(6.72, 0.11, 0.7, 0.8, 0xbfa67f)
+  // The roof is flat and pale, with a square of dark glass in its middle.
+  plain(mid, 6.52, z, wide + 0.2, 0.2, deep + 0.2, 0xcfc9bb)
+  for (const s of both) {
+    plain(mid + s * 1.9, 6.7, z, 0.12, 0.3, 4.12, 0xb9b3a6)
+    plain(mid, 6.7, z + s * 2, 3.7, 0.3, 0.12, 0xb9b3a6)
+  }
+  plain(mid, 6.8, z, 3.7, 0.05, 3.9, 0x3b4246)
+  for (let i = -2; i <= 2; i++) plain(mid + i * 0.62, 6.84, z, 0.04, 0.05, 3.9, 0x8b8a84)
+  for (const x of [-0.65, 0.65]) plain(mid, 6.84, z + x, 3.7, 0.04, 0.04, 0x8b8a84)
+  // Small round lamps along the foot of the band.
+  finish('paint', () => {
+    for (let i = 0; i <= 54; i++) drum(4.86 - i * 0.178, 5.6, -0.1, 0.034, 0.068, 0xf0ead9, 8)
+  })
+}
+
+// The balcony hangs from the front and passes the western corner.
+function balcony() {
+  const jut = -1.56,
+    [a, b] = [-5.85, 4.71]
+  const c = (a + b) / 2,
+    span = b - a
+  box(c, 0.56, jut / 2, span, 0.09, -jut, grey)
+  for (const x of [a + 0.25, -3, 0, 3, b - 0.2]) box(x, 0.36, jut / 2, 0.14, 0.2, -jut, shadow)
+  // Thick uprights stand between every eight thin ones.
+  const rail = (length: number) => {
+    box(0, 0.6, 0, length, 0.35, 0.06, 0xa8936f)
+    box(0, 1.84, 0, length, 0.075, 0.12, fresh)
+    box(0, 0.95, 0, length, 0.05, 0.08, 0xa8936f)
+    const n = Math.round(length / 0.135)
+    for (let i = 0; i <= n; i++) {
+      const thick = i === 0 || i === n || i % 9 === 4
+      box(
+        length * (i / n - 0.5),
+        0.95,
+        0,
+        thick ? 0.09 : 0.034,
+        0.9,
+        thick ? 0.09 : 0.034,
+        thick ? 0xb39c74 : [0xb9a47d, 0xad9871, 0xc0ab85][i % 3],
+      )
+    }
+  }
+  group(c, 0, jut, 0, () => rail(span))
+  for (const x of [a, b]) group(x, 0, jut / 2, 90, () => rail(-jut))
+}
+
+// The photograph from the air shows a pale deck from the back to the street,
+// where the wall along the quay leaves a gap for it (see landscape.ts).
+export const houseBridge = { from: -65, to: -56.2 }
+function bridge() {
+  const [from, to] = [deep + 0.1, 14.99]
+  // Along the bank the middle of the front stands at -61.13.
+  const [a, b] = [houseBridge.from + 61.13, houseBridge.to + 61.13]
+  const mid = (a + b) / 2
+  const long = to - from
+  finish('timber', () => {
+    for (let i = 0; i < 24; i++) {
+      const z = from + ((i + 0.5) * long) / 24
+      part(
+        mid,
+        0.5 - 0.53 * (i / 23),
+        z,
+        wide - 0.4,
+        0.05,
+        long / 24 - 0.012,
+        [0xb3a992, 0xaaa08a, 0xbab09a][(i * 5) % 3],
+      )
+    }
+  })
+  for (const x of [a + 0.3, mid, b - 0.3]) {
+    beam(x, 0.36, from, x, -0.1, to, 0.16, 0.26, shadow)
+    box(x, ground, from + long * 0.5, 0.2, 6.35, 0.2, log)
+  }
+  for (const x of [a + 0.08, b - 0.08]) {
+    for (const h of [0.5, 0.98]) beam(x, 0.52 + h, from, x, h, to, 0.06, 0.07, fresh)
+    for (let i = 0; i <= 4; i++)
+      box(x, 0.45 - 0.5 * (i / 4), from + 0.05 + (i / 4) * (long - 0.1), 0.08, 1.08, 0.08, fresh)
+  }
+}
+
+// A73764X: a hoarding hides the feet of the western frame.
+function hoarding() {
+  const x = west - 0.75
+  for (let i = 0; i < 31; i++) {
+    const z = 3.05 + i * 0.248
+    box(x, ground, z, 0.05, 3.24 - 0.07 * (i * 0.248), 0.24, i % 3 === 1 ? 0x898074 : 0x7f776d)
+  }
+  for (const z of [3, 5.5, 8, 10.6]) box(x + 0.09, ground, z, 0.115, 3.1 - 0.07 * (z - 3), 0.128, log)
+}
+
+// A point of the house in site metres.
+export const onHall = (x: number, y: number, z: number) =>
+  new T.Vector3(x, y, z)
+    .applyAxisAngle(new T.Vector3(0, 1, 0), (-stands.bearing * Math.PI) / 180)
+    .add(new T.Vector3(stands.x, 0, stands.z))
+
 export function quayHall(scene: T.Scene) {
-  heading(scene)
-  clerestory(scene)
-  group(centre, 0, setback, 0, () => {
-    // The open trestles carry the balcony over the lower quay.
-    for (const side of both) {
-      const x = side * 5.61
-      // A73764X, the rear diagonals cross near (2359,1020), with a
-      // lower girder at y1043. Use shared posts and allow the upper ends
-      // to disappear into the fascia. The obscured frame is inferred.
-      const trestles = [65.5, 68.8, 73.56]
-      for (const z of [62, ...trestles]) {
-        box(x, -7.12, z, 0.33, 6.97, 0.36, frame)
-        box(x, -0.85, z, 0.45, 0.65, 0.48, shadow)
-      }
-      for (let i = 1; i < trestles.length; i++)
-        for (const turn of both) {
-          const a = trestles[i - 1],
-            b = trestles[i]
-          beam(
-            x + turn * 0.078,
-            -1.79,
-            turn < 0 ? b : a,
-            x + turn * 0.078,
-            -0.13,
-            turn < 0 ? a : b,
-            0.15,
-            0.24,
-            shadow,
-          )
-        }
-      box(x, -1.91, 69.53, 0.31, 0.23, 8.26, frame)
-      box(x, -0.38, 68.8, 0.42, 0.17, 14.7, shadow)
-    }
-    for (const x of [-2.0, 2.0]) box(x, -7.12, 62, 0.31, 6.93, 0.31, frame)
-    box(0, -0.29, 68.89, width, 0.31, 15.78, frame)
-    box(0, 0.02, 70.415, width - 0.53, 4.2, 9.94, infill)
-    box(0, 4.22, 65.31, width - 0.22, 1.3, 0.22, infill)
-    box(0, 4.22, 75.27, width - 0.22, 1.3, 0.22, infill)
-    box(0, 5.51, 70.29, width - 0.22, 0.48, 10.19, infill)
-
-    // A73764X: the low boarding partly hides the feet of the X braces.
-    const fence = -6.35
-    for (let i = 0; i < 40; i++)
-      box(fence, -7.08, 66.14 + i * 0.248, 0.062, 3.16, 0.244, i % 3 === 1 ? 0x898074 : 0x7f776d)
-    for (const z of [66, 69.35, 72.69, 76]) box(fence - 0.053, -7.12, z, 0.115, 3.44, 0.128, frame)
-    box(fence, -3.96, 71, 0.144, 0.091, 10.05, frame)
-
-    // Recessed infill below the glazing. The horizontal change of tone
-    // near y956 in May is clear. Its exact depth and finish are inferred.
-    for (const side of both) {
-      const x = side * 5.79
-      box(side * 5.69, 0.02, 70.26, 0.18, 1.065, 10.2, 0xaca598)
-      box(x, 1.06, 70.26, 0.085, 0.056, 10.2, 0x928574)
-      for (let i = 0; i <= 9; i++) {
-        const z = 65.18 + i * 1.13
-        if (i < 9) box(side * 5.68, 1.1, z + 0.565, 0.167, 3.12, 1.122, infill)
-        box(x + side * 0.031, 4.19, z, 0.142, 1.36, 0.074, shadow)
-        box(x, 1.08, z, 0.074, 3.15, 0.06, 0x887e73)
-      }
-      // A73764X x2405–2471. The extra dips are clear in the lower
-      // lights only. Their continuation down the elevation is inferred.
-      for (let i = 0; i < 9; i++)
-        box(x + side * 0.005, 4.23, 65.18 + (i + 0.5) * 1.13, 0.074, 0.6, 0.036, shadow)
-      for (const h of [4.23, 4.83, 5.51]) box(x + side * 0.043, h, 70.26, 0.165, 0.061, 10.22, shadow)
-      box(x, 0.02, 65.19, 0.25, 6.04, 0.23, frame)
-      box(x, 0.02, 75.37, 0.25, 6.04, 0.21, frame)
-    }
-
-    // Rows of dark gaps under the eaves in both plates. The western
-    // rhythm is about 11.8 native pixels, or 0.39 m in the surveyed view.
-    box(0, 5.86, 70.27, width + 0.34, 0.25, 10.74, infill)
-    box(0, 6.11, 70.27, width - 0.18, 0.15, 10.1, shadow)
-    for (const side of both) {
-      for (let j = 0; j < 27; j++)
-        box(side * 5.94, 6.11, 70.27 + (j - 13) * 0.39, 0.41, 0.15, 0.126, 0x988771)
-      for (let j = 0; j < 31; j++)
-        box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0x988771)
-    }
-    box(0, 6.26, 70.27, width + 0.72, 0.19, 11.11, fresh)
-
-    // A45420S. Deep jambs around the central light, a closer pitch of
-    // pale verticals in its lower half, two shorter lights by the corners.
-    for (const side of both) {
-      box(side * 5.494, 0.02, 65.31, 0.445, 4.09, 0.263, board)
-      box(side * 2.68, 0.02, 65.31, 2.11, 4.09, 0.263, board)
-    }
-    for (const x of [-4.48, 0, 4.48]) {
-      const w = x === 0 ? 3.25 : 1.54
-      const h = x === 0 ? 4.09 : 2.66
-      if (x) box(x, h, 65.31, w, 4.11 - h, 0.263, board)
-      box(x, 0.02, 65.421, w, h - 0.02, 0.11, glass)
-      for (const side of both) box(x + side * (w / 2 - 0.074), 0.02, 65.225, 0.15, h, 0.24, shadow)
-      box(x, h - 0.13, 65.225, w, 0.15, 0.24, shadow)
-      if (!x) {
-        for (let i = -2; i <= 2; i++) box(i * 0.488, 0.02, 65.342, 0.045, 2.21, 0.068, 0xa5a091)
-        box(x, 2.2, 65.33, w - 0.23, 0.048, 0.076, frame)
-      }
-    }
-    box(0, 4.11, 65.15, width - 0.37, 1.56, 0.18, glass)
-    for (let i = -8; i <= 8; i++) box(i * 0.64, 4.11, 65.05, 0.034, 1.56, 0.044, shadow)
-    for (let i = -20; i <= 20; i++) box(i * 0.27, 5.66, 65.05, 0.105, 0.115, 0.12, frame)
-
-    // Guardrail over the Seine and short returns to the wall.
-    function rail(span: number) {
-      box(0, 0.02, 0, span, 0.22, 0.19, 0xa8987c)
-      box(0, 1.11, 0, span, 0.092, 0.145, fresh)
-      const count = Math.round(span / 0.226)
-      for (let j = 0; j <= count; j++)
-        box(
-          span * (j / count - 0.5),
-          0.22,
-          0,
-          0.056,
-          0.9,
-          0.078,
-          j % 7 === 3 ? 0x9c8b6e : j % 3 ? 0xb09c78 : 0xbaa684,
-        )
-    }
-    group(0, 0, 61.1, 0, () => rail(width - 0.22))
-    for (const side of both) group((side * (width - 0.22)) / 2, 0, 63.15, 90, () => rail(4.1))
+  group(stands.x, 0, stands.z, stands.bearing, () => {
+    heading(scene)
+    clerestory(scene)
+    posts()
+    front()
+    side(east)
+    side(west)
+    back()
+    eaves()
+    balcony()
+    bridge()
+    hoarding()
   })
 }

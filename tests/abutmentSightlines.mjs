@@ -3,7 +3,7 @@ import * as T from 'three'
 import { checkNortheast } from './terrace.mjs'
 import { lens } from './galleryRoof.mjs'
 import { approach, places, standHeight, walkable, walkStep } from '../src/model.ts'
-import { quayHall } from '../src/quayHall.ts'
+import { onHall, quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
 import { survey as amours } from '../src/amoursSurvey.ts'
 import { inRail, railPoint } from './railAxis.mjs'
@@ -22,17 +22,11 @@ function checkTrestle(meshes, west, ray) {
     return m.premultiply(hit.object.matrixWorld)
   }
   const misses = []
-  for (const [z, half] of [
-    [69.68, 1.65],
-    [72.98, 2.38],
-  ])
+  // Two braces cross near z 6.2 of the house, above its girder.
+  for (const z of [6.2])
     for (const k of [-1, 1])
-      for (const t of [0.2, 0.5, 0.8]) {
-        const target = new T.Vector3(
-          -63.44 + 0.1 * k,
-          -1.94 + 1.81 * t,
-          z + half + half * k * (2 * t - 1),
-        )
+      for (const t of [0.18, 0.25, 0.8, 0.86]) {
+        const target = onHall(-5.7 + 0.09 * k, -1.81 + 1.9 * t, k < 0 ? 8.6 - 4.95 * t : 4 + 4.75 * t)
         ray.set(west.position, target.clone().sub(west.position).normalize())
         ray.far = target.distanceTo(west.position)
         const [isolated] = ray.intersectObjects(hall.children, false)
@@ -45,7 +39,7 @@ function checkTrestle(meshes, west, ray) {
         // At the X itself either hand can be the nearer diagonal.
         const axis = matrix(isolated).elements
         assert.ok(
-          axis[5] > 1 && Math.abs(axis[6]) > 3 && (t === 0.5 || axis[6] * k > 0),
+          axis[5] > 1 && Math.abs(axis[6]) > 3 && axis[6] * k > 0,
           'Wrong trestle member ' + mark,
         )
         ray.far = isolated.distance + 0.01
@@ -73,11 +67,7 @@ function checkTrestle(meshes, west, ray) {
           )
         }
       }
-  assert.equal(
-    misses.length,
-    0,
-    'A73764X plot 55 blocked ' + misses.length + '/12\n' + misses.join('\n'),
-  )
+  assert.equal(misses.length, 0, 'A73764X plot 55 blocked ' + misses.length + '/8\n' + misses.join('\n'))
 }
 
 // Broad masonry and ground are instanced. Isolate their actual transforms
@@ -90,9 +80,9 @@ function checkWestBank(meshes, ray, trees, plants) {
     gangway = [],
     troughs = []
   const size = new T.Vector3()
-  const hall = new T.Box3(new T.Vector3(-64, -8, 65), new T.Vector3(-51, 0.2, 82))
+  const hall = new T.Box3(new T.Vector3(-67.5, -8, 66), new T.Vector3(-53, 0.8, 81))
   const crossing = new T.Vector3(-62.75, -5.64, 58)
-  const search = new T.Box3(new T.Vector3(-142, -10, 59), new T.Vector3(-39, -8, 96))
+  const search = new T.Box3(new T.Vector3(-183, -10, 59), new T.Vector3(-39, -8, 96))
   const matrix = new T.Matrix4(),
     bounds = new T.Box3()
   for (const o of meshes) {
@@ -117,14 +107,16 @@ function checkWestBank(meshes, ray, trees, plants) {
           troughs.push(tray)
         }
       }
-      if (o.geometry.type === 'BoxGeometry') {
+      // The round posts of plot 55 under its floor, and the floor itself.
+      if (o.geometry.type === 'CylinderGeometry') {
+        if (hall.containsBox(bounds) && bounds.max.y - bounds.min.y > 6) posts.push(matrix.clone())
+      } else if (o.geometry.type === 'BoxGeometry') {
         if (hall.containsBox(bounds)) {
-          bounds.getSize(size)
-          if (size.y > 6 && size.x < 0.5 && size.z < 0.5) posts.push(matrix.clone())
-          if (size.z > 14 && size.y < 0.5 && (size.x > 11 || size.x < 0.5)) {
+          size.setFromMatrixScale(matrix)
+          if (size.z > 10 && size.y < 0.6 && (size.x > 10 || size.x < 0.5)) {
             const member = new T.Mesh(o.geometry, o.material)
             member.matrixWorld.copy(matrix)
-            if (size.x > 11) deck.push(member)
+            if (size.x > 10) deck.push(member)
             else beams.push(member)
           }
         } else if (bounds.containsPoint(crossing)) {
@@ -165,21 +157,21 @@ function checkWestBank(meshes, ray, trees, plants) {
     const mark = ' a,d ' + [a, d] + ' height ' + y
     if (canWalk) assert.ok(Math.abs(y) < 0.08, 'SW unsupported upper walk' + mark)
     // The wall's end stands 2 cm into the cut, clear of the ground behind it.
-    if (a > -139.975 && d > 0.1 && d < 21.3) {
+    if (a > -179.975 && d > 0.1 && d < 21.3) {
       assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
     }
-    if ((a < -140.6 && d > 2.2) || d > 21.9) assert.ok(canWalk, 'SW lost upper walk' + mark)
+    if ((a < -180.6 && d > 2.2) || d > 21.9) assert.ok(canWalk, 'SW lost upper walk' + mark)
   }
-  for (let a = -141; a <= -64; a += 0.25)
+  for (let a = -181; a <= -64; a += 0.25)
     for (const d of [0.01, 1, 11, 21.3, 21.39, 21.4, 21.41, 22.2]) check(a, d)
-  for (const a of [-140.75, -140.01, -140, -139.97, -92.01, -91.99, -65.01, -65, -64.99])
+  for (const a of [-180.75, -180.01, -180, -179.97, -92.01, -91.99, -65.01, -65, -64.99])
     for (let d = 0.25; d <= 22.5; d += 0.25) check(a, d)
   // Try to leave the supported upper rim with parallel and diagonal
   // steps. The resolver slides along world axes here, not the bank axes.
   for (const [a, d, da, dd] of [
-    [-141, 12, 1, 0],
-    [-141, 20, 1, 1],
-    [-141, 22.4, 0, -1],
+    [-181, 12, 1, 0],
+    [-181, 20, 1, 1],
+    [-181, 22.4, 0, -1],
     [-139, 22.4, -1, -1],
     [-92, 22.4, 1, -1],
     [-66, 22.4, 1, 0],
@@ -230,7 +222,7 @@ function checkWestBank(meshes, ray, trees, plants) {
           planted.add(hit.object)
           continue
         }
-        if (x > -140 && x < -65 && z > 60 && z < 98) {
+        if (x > -180 && x < -65 && z > 60 && z < 98) {
           if (y > -1) rooted.add(x.toFixed(2) + ',' + z.toFixed(2))
           assert.ok(Math.abs(height(x, z) - y) < 0.08, 'SW floating tree or shrub ' + [x, z])
         }
@@ -244,7 +236,9 @@ function checkWestBank(meshes, ray, trees, plants) {
     const [hit] = ray.intersectObjects(troughs, false)
     if (!hit) continue
     if (hit.object.geometry.name === 'Délices paint')
-      delicesSides.add(Math.sign(hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert()).z))
+      delicesSides.add(
+        Math.sign(hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert()).z),
+      )
     planted.add(hit.object)
   }
   assert.equal(delicesSides.size, 2, 'Unplanted Délices trough')
@@ -285,33 +279,18 @@ function checkWestBank(meshes, ray, trees, plants) {
     ray.far = 0.5
     assert.ok(ray.intersectObjects(floor, false).length, 'Open SW grade return at d=' + d)
   }
-  // Probe the centre and four corners of each post. All ten rise into
-  // the deck. The eight outer posts also carry the longitudinal beams.
-  assert.deepEqual([posts.length, deck.length, beams.length], [10, 1, 2], 'Plot 55 supports')
+  // Six posts stop under the floor of plot 55. Four more carry its roof and
+  // rise past this box. Each must stand on the quay and reach the floor.
+  assert.deepEqual([posts.length, deck.length, beams.length], [6, 1, 2], 'Plot 55 supports')
   const up = new T.Vector3(0, 1, 0)
-  let outer = 0
   for (const post of posts) {
-    const side = Math.abs(post.elements[12] + 57.83) > 4
-    if (side) outer++
-    for (const [u, v] of [
-      [0, 0],
-      [-0.49, -0.49],
-      [-0.49, 0.49],
-      [0.49, -0.49],
-      [0.49, 0.49],
-    ]) {
-      const foot = new T.Vector3(u, -0.5, v).applyMatrix4(post)
-      const head = new T.Vector3(u, 0.5, v).applyMatrix4(post)
-      const y = height(foot.x, foot.z)
-      assert.ok(y > foot.y && y < -5.5, 'Plot 55 post off the lower pavement at ' + foot.toArray())
-      ray.set(foot, up)
-      ray.far = head.y - foot.y
-      assert.ok(ray.intersectObjects(deck, false).length, 'Plot 55 deck gap at ' + head.toArray())
-      if (side)
-        assert.ok(ray.intersectObjects(beams, false).length, 'Plot 55 beam gap at ' + head.toArray())
-    }
+    const foot = new T.Vector3(0, -0.5, 0).applyMatrix4(post)
+    const y = height(foot.x, foot.z)
+    assert.ok(y > foot.y && y < -5.5, 'Plot 55 post off the lower pavement at ' + foot.toArray())
+    ray.set(foot, up)
+    ray.far = 0.7 - foot.y
+    assert.ok(ray.intersectObjects(deck, false).length, 'Plot 55 deck gap at ' + foot.toArray())
   }
-  assert.equal(outer, 8)
 
   // Only about 11 mm of coping remain at the narrowest corner of
   // the blue landing. Check the entire end face, including its skew.

@@ -9,7 +9,7 @@ import * as T from 'three'
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
     [-216, 52.8],
-    [-140, 85.77],
+    [-180, 85.77],
     [-526.8, -364.6],
   ])
   checkBankCoverage(scene)
