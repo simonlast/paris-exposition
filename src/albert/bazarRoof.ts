@@ -8,7 +8,7 @@ import { deck, facing } from './tousShell.ts'
 // Eaves, terrace and top floor of the bazaar, from notice 00159188. The tower over the south-west
 // corner of the top floor is cut by the edge of that picture; its height comes from plate 80 of
 // La Construction moderne, where it stands behind the clog-maker's gable.
-const clay = [0xa08a74, 0xac967f, 0x947d69, 0xb5a08a, 0x9c8571]
+const clay = [0xaf9f8a, 0xb9a994, 0xa39380, 0xc0b29c, 0xab9b86]
 const { eave, terrace, rail, attic: hang, skirt, top } = heights
 const wall = (f: Form, tone = 1) => f.use('stucco', render, tone)
 
@@ -51,7 +51,7 @@ function pent(f: Form, low: P, high: P, y0: number, y1: number) {
   tiles(f, at, side(0), side(1), long, { wide: 0.215, long: 0.3, colours: clay, finish: 'tile' })
   f.use('stucco', 0xe2dccb)
   for (let u = Math.ceil(low[0] / 0.215) * 0.215 + 0.03; u < low[1]; u += 0.215)
-    f.box(u, y0 - 0.012, out + 0.012, 0.088, 0.075, 0.03, 0.012)
+    f.box(u, y0 - 0.012, out + 0.012, 0.112, 0.062, 0.026, 0.01)
   // Soffit and the thin edge of the boards.
   wall(f, 0.97)
   f.quad(

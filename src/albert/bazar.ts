@@ -1,4 +1,5 @@
-import { Form, letters, type XYZ } from '../cours/form.ts'
+import { Form, raised, type XYZ } from '../cours/form.ts'
+import { block } from '../signs/block.ts'
 import type { P } from '../outer/alsace.ts'
 import {
   alongCut,
@@ -158,7 +159,11 @@ function streetWall(f: Form) {
   trough(f, 5.46, street.long)
   // The round paper sign inside the window beside the door.
   f.use('plaster', 0xaaa594)
-  f.at(6.28, 2.08, -0.17, 0, () => f.slab(octagon(0.2), -0.002, 0.004))
+  f.at(6.28, 2.08, -0.17, 0, () => {
+    f.slab(octagon(0.2), -0.002, 0.004)
+    f.use('plaster', 0x4a4a47)
+    f.slab(octagon(0.2), 0.002, 0.003, [octagon(0.183)])
+  })
 }
 const octagon = (r: number) =>
   Array.from({ length: 8 }, (_, i) => {
@@ -197,8 +202,24 @@ function display(f: Form) {
     [4.14, vase],
     [4.56, jar],
   ] as const)
-    f.at(x, plinth + 0.62, -0.46, 0, () => f.lathe(0, 0, form as number[][], 20))
+    f.at(x, plinth + 0.62, -0.46, 0, () => f.lathe(0, 0, rounded(form as number[][]), 48))
 }
+// A turned profile drawn through its measured points without corners.
+const rounded = (line: number[][]) =>
+  line.slice(1).flatMap((p, i) => {
+    const at = (k: number) => line[Math.min(line.length - 1, Math.max(0, k))]
+    const [a, b, d] = [at(i - 1), at(i), at(i + 2)]
+    return Array.from({ length: 6 }, (_, k) => {
+      const t = (k + (i === 0 ? 0 : 1)) / (i === 0 ? 5 : 6)
+      const mix = (n: 0 | 1) =>
+        0.5 *
+        (2 * b[n] +
+          (p[n] - a[n]) * t +
+          (2 * a[n] - 5 * b[n] + 4 * p[n] - d[n]) * t * t +
+          (3 * b[n] - a[n] - 3 * p[n] + d[n]) * t * t * t)
+      return [Math.max(0, mix(0)), Math.max(0, mix(1))]
+    })
+  })
 function riverWall(f: Form) {
   // One wide window like those of the street, and the start of a second beyond a narrow upright.
   floor(f, river.long, [
@@ -236,7 +257,31 @@ function entrance(f: Form) {
   }
   f.box((l + r) / 2, head, -0.12, r - l, 0.36, 0.2, 0.01)
   // The thin floor of the balcony stands out over the door and turns both corners.
-  f.box(W / 2, 2.99, 0.05, W + 0.24, 0.13, 0.42, 0.014)
+  // It dies away along the walls on both sides, as a ledge.
+  const edge = (y: number, out: number): XYZ[] =>
+    [
+      alongStreet(5.5, 0.05),
+      alongStreet(street.long + 0.4 * out, out),
+      alongRiver(-0.4 * out, out),
+      alongRiver(1.2, 0.05),
+    ].map(([x, z]) => {
+      const [dx, dz] = [x - cutLine.from[0], z - cutLine.from[1]]
+      const a = (cutLine.bearing * Math.PI) / 180
+      return [dx * Math.cos(a) + dz * Math.sin(a), y, -dx * Math.sin(a) + dz * Math.cos(a)]
+    })
+  const [low, high] = [edge(2.99, 0.26), edge(3.12, 0.26)]
+  for (let i = 1; i < 4; i++) f.quad(low[i - 1], low[i], high[i], high[i - 1])
+  for (const [line, up] of [
+    [low, false],
+    [high, true],
+  ] as const) {
+    const back: XYZ[] = [line[0], [-0.02, line[0][1], -0.1], [W + 0.02, line[0][1], -0.1], line[3]]
+    const cap = (a: XYZ, b: XYZ, c: XYZ) => (up ? f.tri(a, b, c) : f.tri(a, c, b))
+    cap(line[0], line[1], back[1])
+    cap(line[1], line[2], back[2])
+    cap(line[1], back[2], back[1])
+    cap(line[2], line[3], back[2])
+  }
   // Between the piers: a dark panel, then a plain wall, then the planter with its rail.
   f.box((l + r) / 2, 3.12, -0.12, r - l, 0.1, 0.24, 0.006)
   f.box((l + r) / 2, 3.68, -0.12, r - l, 0.42, 0.24, 0.008)
@@ -339,9 +384,9 @@ function bayFront(f: Form, from: number, side: 1 | -1) {
   f.quad([l - 0.2, 6.6, z], [r + 0.2, 6.6, z], [r + 0.2, 6.6, -0.2], [l - 0.2, 6.6, -0.2])
   f.quad([l - 0.2, 4.86, -0.2], [r + 0.2, 4.86, -0.2], [r + 0.2, 4.86, z], [l - 0.2, 4.86, z])
   f.use('plaster', 0x99958a)
-  f.box((l + r) / 2, 4.95, z + 0.04, r - l - 0.08, 1.12, 0.012)
+  f.box((l + r) / 2, 4.95, z + 0.04, r - l + 0.34, 1.2, 0.012)
   f.use('oak', sashes)
-  f.board([1, 0, 0], () => f.box((l + r) / 2, 6.07, z + 0.05, r - l, 0.05, 0.04, 0.004))
+  f.board([1, 0, 0], () => f.box((l + r) / 2, 6.13, z + 0.05, r - l + 0.38, 0.05, 0.04, 0.004))
   // Braces under the eaves at both ends of the opening.
   for (const x of [0.14, L - 0.1]) {
     const v = u(x)
@@ -416,8 +461,8 @@ function nameWall(f: Form) {
   garland(f, m)
   // Two pale boards, each with a fine raised edge, and letters a little darker.
   for (const [half, y0, y1, text, tall, width] of [
-    [1.32, 5.51, 6.1, 'MAGASINS', 0.39, 2.5],
-    [1.08, 5.02, 5.475, 'REUNIS', 0.33, 2.0],
+    [1.32, 5.51, 6.1, 'MAGASINS', 0.43, 2.5],
+    [1.08, 5.02, 5.475, 'REUNIS', 0.355, 2.02],
   ] as const) {
     wall(f, 0.95)
     f.box(m, y0, 0.02, 2 * half, y1 - y0, 0.04, 0.006)
@@ -425,36 +470,52 @@ function nameWall(f: Form) {
     for (const y of [y0, y1 - 0.035]) f.box(m, y, 0.045, 2 * half, 0.035, 0.022, 0.006)
     for (const s of [-1, 1]) f.box(m + s * (half - 0.018), y0, 0.045, 0.035, y1 - y0, 0.022, 0.006)
     f.use('stucco', 0x7f7a6a)
-    letters(f, text, m, y0 + (y1 - y0 - tall) / 2, 0.047, width, tall, 0.058, 0.012)
+    raised(f, name(text, m - width / 2, width, y0 + (y1 - y0 - tall) / 2, tall), 0.041, 0.053)
   }
 }
-// The border: a run of round pale flowers, as large and as close as in the photograph. Their
+// The border: crowded round pale flowers, as close as in the photograph. Their
 // petals are too small to read there, so each stays a plain flat rosette.
+// The two words are set close, in wide plain capitals.
+function name(text: string, left: number, width: number, y: number, tall: number) {
+  const wide = (c: string) => (c === 'I' ? 0.22 : c === 'M' ? 1.15 : c === 'E' || c === 'S' ? 0.82 : 1)
+  const between = 0.2
+  const all = [...text].reduce((sum, c) => sum + wide(c), between * (text.length - 1))
+  const unit = width / all
+  let x = left
+  return [...text].flatMap((c) => {
+    const forms = block(c, x, x + wide(c) * unit, y, tall, { s: 0.054, t: 0.05 })
+    x += (wide(c) + between) * unit
+    return forms
+  })
+}
 function garland(f: Form, m: number) {
-  const line: P[] = [
-    [m - 1.53, 4.3],
-    [m - 1.53, 6.06],
-    [m - 0.95, 6.37],
-    [m + 0.95, 6.37],
-    [m + 1.53, 6.06],
-    [m + 1.53, 4.3],
-  ]
-  const pitch = 0.262
-  let rest = 0
-  for (let i = 1; i < line.length; i++) {
-    const [[a, b], [c, d]] = [line[i - 1], line[i]]
-    const long = Math.hypot(c - a, d - b)
-    let s = rest
-    for (; s < long; s += pitch) {
-      const t = s / long
-      rosette(
-        f,
-        a + (c - a) * t + 0.02 * (f.random() - 0.5),
-        b + (d - b) * t + 0.02 * (f.random() - 0.5),
-        0.138 + 0.026 * f.random(),
-      )
+  // Two uneven rows fill the band from the dark edge to the boards.
+  for (const [inset, r, start] of [
+    [0.095, 0.092, 0],
+    [0.235, 0.098, 0.08],
+    [0.165, 0.062, 0.04],
+  ]) {
+    const line: P[] = [
+      [m - 1.73 + inset, 4.25],
+      [m - 1.73 + inset, 6.22 - 0.45 * inset],
+      [m - 0.97 + 0.5 * inset, 6.6 - inset],
+      [m + 0.97 - 0.5 * inset, 6.6 - inset],
+      [m + 1.73 - inset, 6.22 - 0.45 * inset],
+      [m + 1.73 - inset, 4.25],
+    ]
+    const pitch = 0.17
+    let rest = start
+    for (let i = 1; i < line.length; i++) {
+      const [[a, b], [c, d]] = [line[i - 1], line[i]]
+      const long = Math.hypot(c - a, d - b)
+      let s = rest
+      for (; s < long; s += pitch) {
+        const t = s / long
+        const off = () => 0.026 * (f.random() - 0.5)
+        rosette(f, a + (c - a) * t + off(), b + (d - b) * t + off(), r * f.vary(0.14))
+      }
+      rest = s - long
     }
-    rest = s - long
   }
 }
 function rosette(f: Form, x: number, y: number, r: number) {
