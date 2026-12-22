@@ -104,6 +104,7 @@ export function blades(
   height: (x: number, z: number) => number,
   wild = false,
   size = 0.96,
+  mown = 1,
 ) {
   grow(
     wild ? 'rough' : 'sward',
@@ -112,7 +113,7 @@ export function blades(
       y: height(x, z),
       z,
       size,
-      height: uneven(x, z),
+      height: mown * uneven(x, z),
       turn: quarter(x, z),
       // Lie along the slope, or half of a tile would sink into it.
       tilt: new T.Vector3(
@@ -127,7 +128,7 @@ export function blades(
 export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
-  { wild = false, tile = 0.52, trim = false } = {},
+  { wild = false, tile = 0.52, trim = false, mown = 1 } = {},
 ) {
   const inside = (x: number, z: number) => {
     let odd = false
@@ -158,8 +159,8 @@ export function turfed(
               const small: [number, number] = [x + a, z + b]
               if (clear(...small, 0.17 * tile)) fine.push(small)
             }
-    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52))
-    return blades(at, height, wild)
+    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown)
+    return blades(at, height, wild, 0.96, mown)
   }
   for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
     for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
@@ -321,7 +322,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
-  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x1a2210)
+  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -482,17 +483,18 @@ export function ball(x: number, z: number, y: number, size = 1) {
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S.
-export function bush(x: number, z: number, radius: number, h: number, y = 0) {
+export function bush(x: number, z: number, radius: number, h: number, y = 0, fine = false) {
   const r = dice(x, z)
-  // No two neighbours are of a kind.
-  const [kind, tall, wide] = (
-    [
+  // No two neighbours are of a kind. A `fine` thicket has small leaves only.
+  const mix = fine
+    ? ([['screen', 2.4, 0.9], ['privet', 0.98, 0.56]] as const)
+    : ([
       ['privet', 0.98, 0.56],
       ['laurel', 2.35, 0.95],
       ['privet', 0.98, 0.56],
       ['olive', 3.7, 1.35],
-    ] as const
-  )[Math.floor(4 * r())]
+    ] as const)
+  const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
     kind,

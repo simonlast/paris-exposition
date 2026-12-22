@@ -2142,8 +2142,9 @@
   "colour": true,
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Berry_Nivernais%2C_une_m%C3%A9tairie_moderne_-_A45629.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Berry_Nivernais%2C_une_m%C3%A9tairie_moderne_-_A45629.jpg",
   "supports": [
-   "pavilion-berry"
-  ]
+   "71"
+  ],
+  "shows": "The door front, the dovecote over the washing machine, the pergola and the yellow fence."
  },
  "A45630S": {
   "type": "photograph",
@@ -9449,8 +9450,9 @@
   "state": "demolition",
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/bf624861c332eb21e06fed63f9be10a9",
   "supports": [
-   "pavilion-berry"
-  ]
+   "71"
+  ],
+  "shows": "The farm from the court during demolition, with the finial of the dovecote."
  },
  "A73817X": {
   "type": "photograph",

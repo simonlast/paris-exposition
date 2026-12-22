@@ -1,0 +1,611 @@
+import * as T from 'three'
+import type { Put } from './street'
+import type { Finishes } from './streetMaterials'
+import plan from './casesPlan.json' with { type: 'json' }
+
+// The display case in a shop that no photograph records. The case is plain and
+// makes no claim. What stands in it is real: pieces of 1919 to 1925, copied by
+// tools/storefront/cases_prints.py from museum photographs. Museum, link and
+// licence of every piece are in research/sources/bridge.json.
+//
+// Metres in the frame of the room, x to the viewer's right, z out to the street.
+type Vec = [number, number, number]
+export type Light = (p: Vec, n: Vec) => number
+type Vase = keyof typeof plan.vases
+type Plate = keyof typeof plan.plates
+type Goblet = 'large' | 'small'
+export type Piece = {
+  kind: Vase | Goblet
+  // From the middle of the case. A block lifts the piece.
+  x: number
+  z: number
+  lift?: number
+  turn?: number
+}
+export type Case = {
+  // Middle of the case on the floor.
+  x: number
+  z: number
+  // Turned to the window at the other end of a through room.
+  away?: boolean
+  width: number
+  depth: number
+  // Height of the shelf, and of the glass above it.
+  height: number
+  glass: number
+} & ({ pieces: Piece[] } | { plates: Plate[]; slope: number })
+
+type Finish = 'wood' | 'body' | 'vase' | 'print' | 'crystal' | 'clear'
+const up: Vec = [0, 1, 0]
+// Just above the stone sill that runs in under the glass.
+export const boards = 0.234
+
+// The two glasses of 1925 belong to one service. Radius against height, read
+// off the museum's side views, both in metres.
+const goblets = {
+  large: {
+    height: 0.205,
+    foot: 0.0365,
+    knop: 0.073,
+    bowl: [0.103, 0.107, 0.115, 0.13, 0.148, 0.171, 0.193, 0.2, 0.2045],
+    round: [0.0058, 0.0118, 0.0142, 0.0162, 0.0214, 0.0302, 0.0452, 0.0492, 0.0499],
+  },
+  small: {
+    height: 0.183,
+    foot: 0.0335,
+    knop: 0.0695,
+    bowl: [0.0965, 0.1005, 0.107, 0.121, 0.137, 0.156, 0.174, 0.1795, 0.1825],
+    round: [0.0055, 0.0098, 0.0118, 0.0142, 0.0185, 0.0258, 0.0372, 0.0405, 0.0408],
+  },
+}
+
+class Sheet {
+  position: number[] = []
+  normal: number[] = []
+  uv: number[] = []
+  color: number[] = []
+  index: number[] = []
+  // A grid of points. `at` gives place, normal, picture and light.
+  grid(
+    n: number,
+    k: number,
+    at: (a: number, b: number) => { p: Vec; n: Vec; uv?: [number, number]; e: number },
+  ) {
+    const start = this.position.length / 3
+    for (let j = 0; j <= k; j++)
+      for (let i = 0; i <= n; i++) {
+        const v = at(i / n, j / k)
+        this.position.push(...v.p)
+        this.normal.push(...v.n)
+        this.uv.push(...(v.uv ?? [v.p[0], v.p[1] + v.p[2]]))
+        this.color.push(v.e, v.e, v.e)
+        if (!i || !j) continue
+        const q = start + j * (n + 1) + i
+        const tri = [q - n - 2, q - n - 1, q, q - n - 2, q, q - 1]
+        this.index.push(...tri)
+      }
+    // Wind every triangle to the side its normal points to.
+    const P = this.position,
+      N = this.normal
+    for (let t = this.index.length - n * k * 6; t < this.index.length; t += 3) {
+      const [a, b, c] = this.index.slice(t, t + 3).map((i) => i * 3)
+      const u = [0, 1, 2].map((d) => P[b + d] - P[a + d]),
+        v = [0, 1, 2].map((d) => P[c + d] - P[a + d])
+      const facing =
+        (u[1] * v[2] - u[2] * v[1]) * (N[a] + N[b] + N[c]) +
+        (u[2] * v[0] - u[0] * v[2]) * (N[a + 1] + N[b + 1] + N[c + 1]) +
+        (u[0] * v[1] - u[1] * v[0]) * (N[a + 2] + N[b + 2] + N[c + 2])
+      if (facing < 0) [this.index[t + 1], this.index[t + 2]] = [this.index[t + 2], this.index[t + 1]]
+    }
+  }
+  geometry(name: string) {
+    const g = new T.BufferGeometry()
+    g.name = 'Display case · ' + name
+    for (const [key, size] of [
+      ['position', 3],
+      ['normal', 3],
+      ['uv', 2],
+      ['color', 3],
+    ] as const)
+      g.setAttribute(key, new T.Float32BufferAttribute(this[key], size))
+    g.setIndex(this.index)
+    return g
+  }
+}
+
+export function buildCase(spec: Case, light: Light) {
+  const sheets: Record<Finish, Sheet> = {
+    wood: new Sheet(),
+    body: new Sheet(),
+    vase: new Sheet(),
+    print: new Sheet(),
+    crystal: new Sheet(),
+    clear: new Sheet(),
+  }
+  const s = spec.away ? -1 : 1
+  // From the frame of the case into the frame of the room.
+  const place = (p: Vec): Vec => [spec.x + s * p[0], p[1], spec.z + s * p[2]]
+  const aim = (n: Vec): Vec => [s * n[0], n[1], s * n[2]]
+  const bright = (p: Vec, n: Vec) => light(place(p), aim(n))
+  const at = (p: Vec, n: Vec, shade: number, uv?: [number, number]) => ({
+    p: place(p),
+    n: aim(n),
+    uv,
+    e: bright([p[0] + n[0] * 0.02, p[1] + n[1] * 0.02, p[2] + n[2] * 0.02], n) * shade,
+  })
+  // Light at a small piece, from six samples round it.
+  function round(c: Vec, r: number) {
+    const six = [0, 1, 2].map((d) =>
+      [-1, 1].map((k) => {
+        const n: Vec = [0, 0, 0]
+        n[d] = k
+        return bright([c[0] + n[0] * r, c[1] + n[1] * r, c[2] + n[2] * r], n)
+      }),
+    )
+    return (n: Vec) => n.reduce((sum, a, d) => sum + a * a * six[d][a > 0 ? 1 : 0], 0)
+  }
+  // Pieces standing on a surface keep some of the room's light off it.
+  const feet: { x: number; z: number; r: number; h: number; y: number }[] = []
+  function shade(p: Vec, n: Vec) {
+    let open = 1
+    for (const f of feet) {
+      if (n[1] < 0.5 || p[1] > f.y + 0.02) continue
+      const d = Math.max(0.004, Math.hypot(p[0] - f.x, p[2] - f.z) - f.r)
+      open *= 1 - 0.55 * (1 - d / Math.hypot(d, f.h * 0.3))
+      // Glass passes the window's light on to the cloth behind it.
+      const back = Math.hypot((p[0] - f.x) / 1.1, p[2] - f.z + f.r + f.h * 0.22) / (f.r * 0.9)
+      open *= 1 + 0.42 * Math.exp(-back * back)
+    }
+    return open
+  }
+  function box(out: Sheet, low: Vec, high: Vec, step = 0.03, bottom = false) {
+    for (let d = 0; d < 3; d++)
+      for (const k of [-1, 1]) {
+        if (d === 1 && k < 0 && !bottom) continue
+        const n: Vec = [0, 0, 0]
+        n[d] = k
+        const [a, b] = [(d + 1) % 3, (d + 2) % 3]
+        const cells = (i: number) => Math.min(48, Math.max(1, Math.ceil((high[i] - low[i]) / step)))
+        out.grid(cells(a), cells(b), (u, v) => {
+          const p: Vec = [0, 0, 0]
+          p[d] = k > 0 ? high[d] : low[d]
+          p[a] = low[a] + (high[a] - low[a]) * u
+          p[b] = low[b] + (high[b] - low[b]) * v
+          // The grain runs along the piece.
+          const long = high[a] - low[a] > high[b] - low[b]
+          const uv: [number, number] = long ? [p[a] / 0.7, p[b] / 0.4] : [p[b] / 0.7, p[a] / 0.4]
+          return at(p, n, shade(p, n), uv)
+        })
+      }
+  }
+  // A turned wall, from pairs of height and radius. `third` is one repeat.
+  function turned(
+    out: Sheet,
+    c: Vec,
+    line: readonly (readonly number[])[],
+    turn: number,
+    steps: number,
+    row?: number,
+    inside = false,
+    dim = 1,
+  ) {
+    const lit = round([c[0], c[1] + line[0][0] * 0.5, c[2]], Math.max(...line.map((l) => l[1])))
+    const last = line.length - 1
+    const side = inside ? -1 : 1
+    const part = (a: number, b: number) => {
+      const j = Math.round(b * last)
+      const [h, r] = line[j]
+      const [h0, r0] = line[Math.max(0, j - 1)],
+        [h1, r1] = line[Math.min(last, j + 1)]
+      const len = Math.hypot(h0 - h1, r0 - r1) || 1
+      const flat = (h0 - h1) / len,
+        rise = (r1 - r0) / len
+      const t = a * Math.PI * 2 + turn
+      const n: Vec = [side * Math.sin(t) * flat, side * rise, side * Math.cos(t) * flat]
+      const p: Vec = [c[0] + Math.sin(t) * r, c[1] + h, c[2] + Math.cos(t) * r]
+      // The wall darkens a little where it meets the shelf.
+      const foot = n[1] < 0 ? 1 - 0.3 * Math.exp(-h / 0.008) : 1 - 0.3 * Math.exp(-h / 0.01)
+      const uv: [number, number] = [
+        a * 3,
+        row === undefined ? b : (1 - row + 1 - (0.002 + b * 0.996)) / 2,
+      ]
+      return { p: place(p), n: aim(n), uv, e: lit(n) * foot * dim }
+    }
+    out.grid(steps, last, part)
+  }
+  const { width: w, depth: d, height, glass } = spec
+  const edge: { from: Vec; to: Vec }[] = []
+  const solids: { at: Vec; size: Vec }[] = []
+
+  if ('pieces' in spec) {
+    for (const q of spec.pieces) {
+      const y = height + (q.lift ?? 0)
+      const tall = q.kind in goblets ? 0.06 : plan.vases[q.kind as Vase].profile[0][0]
+      const foot = q.kind in goblets ? 0.03 : plan.vases[q.kind as Vase].profile.at(-1)![1]
+      feet.push({ x: q.x, z: q.z, r: foot, h: tall, y })
+    }
+    // A walnut stand on four legs, a top that overhangs a little, and a grey
+    // cloth under the pieces.
+    const post = w / 2,
+      side = d / 2
+    for (const x of [-1, 1])
+      for (const z of [-1, 1]) {
+        const cx = x * (post - 0.03),
+          cz = z * (side - 0.03)
+        box(sheets.wood, [cx - 0.02, boards, cz - 0.02], [cx + 0.02, height - 0.12, cz + 0.02], 0.12)
+        solids.push({ at: [cx, boards + 0.035, cz], size: [0.045, 0.07, 0.045] })
+      }
+    box(
+      sheets.wood,
+      [-post + 0.006, height - 0.12, -side + 0.006],
+      [post - 0.006, height - 0.03, side - 0.006],
+      0.05,
+      true,
+    )
+    box(
+      sheets.wood,
+      [-post - 0.012, height - 0.03, -side - 0.012],
+      [post + 0.012, height - 0.003, side + 0.012],
+      0.05,
+      true,
+    )
+    box(
+      sheets.body,
+      [-post + 0.014, height - 0.003, -side + 0.014],
+      [post - 0.014, height, side - 0.014],
+      0.014,
+    )
+    // The back opens on two hinges. The lock sits in the front rail.
+    solids.push({ at: [0, height - 0.075, side - 0.004], size: [0.026, 0.034, 0.004] })
+    for (const q of spec.pieces) {
+      const lift = q.lift ?? 0
+      const c: Vec = [q.x, height + lift, q.z]
+      if (lift) {
+        const r = q.kind in goblets ? 0.05 : 0.115
+        box(sheets.body, [q.x - r, height, q.z - r], [q.x + r, height + lift, q.z + r], 0.02)
+      }
+      if (q.kind === 'large' || q.kind === 'small') goblet(goblets[q.kind], c, q.turn ?? 0)
+      else {
+        const { profile, row } = plan.vases[q.kind]
+        turned(sheets.vase, c, profile, q.turn ?? 0, 96, row)
+        // Over the lip and down inside the neck.
+        const [h, r] = profile[0]
+        const lip = [
+          [h, r],
+          [h + 0.0015, r - 0.002],
+          [h + 0.0015, r - 0.005],
+          [h - 0.001, r - 0.007],
+          [h - 0.03, r - 0.008],
+          [h - 0.06, r - 0.004],
+        ]
+        const start = sheets.vase.uv.length
+        turned(sheets.vase, c, lip.slice().reverse(), 0, 64, row, false, 0.8)
+        // The plain glass of the neck runs on inside.
+        for (let i = start + 1; i < sheets.vase.uv.length; i += 2)
+          sheets.vase.uv[i] = (2 - row - 0.012) / 2
+      }
+    }
+    pane([-w / 2, height, d / 2], [w, 0, 0], [0, glass, 0], [0, 0, 1])
+    pane([-w / 2, height, -d / 2], [w, 0, 0], [0, glass, 0], [0, 0, -1])
+    pane([-w / 2, height, -d / 2], [0, 0, d], [0, glass, 0], [-1, 0, 0])
+    pane([w / 2, height, -d / 2], [0, 0, d], [0, glass, 0], [1, 0, 0])
+    pane([-w / 2, height + glass, -d / 2], [w, 0, 0], [0, 0, d], up)
+    for (const y of [height, height + glass]) ring(y, y)
+    for (const x of [-w / 2, w / 2])
+      for (const z of [-d / 2, d / 2]) edge.push({ from: [x, height, z], to: [x, height + glass, z] })
+  } else {
+    // A desk on four legs. The bed slopes to the viewer under a sheet of glass.
+    const { slope } = spec
+    const cos = Math.cos(slope),
+      sin = Math.sin(slope)
+    const rise = d * Math.tan(slope)
+    const tilt: Vec = [0, cos, sin]
+    const bed = (x: number, v: number, off = 0): Vec => [
+      x,
+      height + rise / 2 + v * sin + off * cos,
+      -v * cos + off * sin,
+    ]
+    const sizes = spec.plates.map((p) => plan.plates[p].size)
+    const free = w - 0.08 - sizes.reduce((sum, q) => sum + q[0], 0)
+    const gap = free / (sizes.length + 1)
+    let x = -w / 2 + 0.04 + gap
+    const laid = spec.plates.map((name, i) => {
+      const [pw, ph] = sizes[i]
+      const middle = x + pw / 2
+      x += pw + gap
+      return { name, pw, ph, x: middle, v: 0, turn: [0.012, -0.018, 0.009, -0.01][i % 4] }
+    })
+    for (const x of [-1, 1])
+      for (const z of [-1, 1]) {
+        const cx = x * (w / 2 - 0.028),
+          cz = z * (d / 2 - 0.028)
+        const top = height + rise / 2 - (cz / d) * rise - 0.09
+        box(sheets.wood, [cx - 0.018, boards, cz - 0.018], [cx + 0.018, top, cz + 0.018], 0.12)
+      }
+    // Four boards round the bed, the side ones cut to the slope.
+    const deep = 0.1
+    for (const k of [-1, 1]) {
+      const top = height + rise / 2 - (k * rise) / 2 + 0.03
+      const z = (k * d) / 2
+      sheets.wood.grid(24, 4, (a, b) => at([-w / 2 + w * a, top - (deep + 0.03) * b, z], [0, 0, k], 1))
+      sheets.wood.grid(24, 4, (a, b) =>
+        at([-w / 2 + w * a, top - 0.03 * b, z - k * 0.02], [0, 0, -k], 0.8),
+      )
+      sheets.wood.grid(16, 4, (a, b) => {
+        const cz = -d / 2 + d * a
+        const y = height + rise / 2 - (cz / d) * rise + 0.03
+        return at([(k * w) / 2, y - (deep + 0.03) * b, cz], [k, 0, 0], 1, [cz / 0.7, y / 0.4])
+      })
+      sheets.wood.grid(16, 1, (a, b) => {
+        const cz = -d / 2 + d * a
+        const y = height + rise / 2 - (cz / d) * rise + 0.03
+        return at([k * (w / 2 - 0.02), y - 0.03 * b, cz], [-k, 0, 0], 0.8)
+      })
+    }
+    // The top edge of the four boards, level with the glass.
+    const cap = (x0: number, x1: number, v0: number, v1: number) =>
+      sheets.wood.grid(12, 12, (a, b) =>
+        at(bed(x0 + (x1 - x0) * a, v0 + (v1 - v0) * b, 0.0285), tilt, 1),
+      )
+    const half = d / cos / 2
+    for (const k of [-1, 1]) {
+      cap(k * (w / 2 - 0.02), (k * w) / 2, -half, half)
+      cap(-w / 2 + 0.02, w / 2 - 0.02, k * (half - 0.022), k * half)
+    }
+    // Underside, so that light does not pass through from below.
+    sheets.wood.grid(6, 3, (a, b) =>
+      at(bed((a - 0.5) * w, ((b - 0.5) * d) / cos, -0.07), [0, -cos, -sin], 1),
+    )
+    // The bed, shaded by the rim and under the edge of every sheet.
+    const long = d / cos
+    sheets.body.grid(110, 44, (a, b) => {
+      const px = (a - 0.5) * (w - 0.03),
+        v = (b - 0.5) * (long - 0.03)
+      const side = Math.min(w / 2 - 0.02 - Math.abs(px), long / 2 - 0.02 - Math.abs(v))
+      // A grey cloth, so that the paper stands out.
+      let open = 0.8 * (1 - 0.42 * Math.exp(-side / 0.022))
+      for (const q of laid) {
+        const out = Math.hypot(
+          Math.max(0, Math.abs(px - q.x) - q.pw / 2),
+          Math.max(0, Math.abs(v - q.v) - q.ph / 2),
+        )
+        open *= 1 - 0.4 * Math.exp(-out / 0.006)
+      }
+      return at(bed(px, v), tilt, open)
+    })
+    for (const q of laid) {
+      const { cell } = plan.plates[q.name]
+      sheets.print.grid(12, 16, (a, b) => {
+        const u = (a - 0.5) * q.pw,
+          v = (0.5 - b) * q.ph
+        // A loose sheet lies flat in the middle and lifts by a hair at its corners.
+        const corner = Math.abs(a - 0.5) ** 3 * Math.abs(b - 0.5) ** 3 * 64
+        const off = 0.0012 + 0.0045 * corner * (0.6 + 0.4 * Math.sin(q.x * 40 + a * 3 + b * 5))
+        const p = bed(
+          q.x + u * Math.cos(q.turn) - v * Math.sin(q.turn),
+          q.v + u * Math.sin(q.turn) + v * Math.cos(q.turn),
+          off,
+        )
+        return at(p, tilt, 1, [(cell[0] + 0.004 + a * 0.992) / 4, 1 - (cell[1] + 0.003 + b * 0.994) / 2])
+      })
+    }
+    // Bronze shoes on the legs, and a small lock in the front board.
+    for (const x of [-1, 1])
+      for (const z of [-1, 1])
+        solids.push({
+          at: [x * (w / 2 - 0.028), boards + 0.03, z * (d / 2 - 0.028)],
+          size: [0.041, 0.06, 0.041],
+        })
+    solids.push({ at: [0, height + 0.03 - 0.052, d / 2 + 0.001], size: [0.026, 0.034, 0.004] })
+    const lid = 0.03
+    pane(bed(-w / 2, -long / 2, lid), [w, 0, 0], [0, d * Math.tan(slope), -d], tilt)
+    const low = bed(0, -long / 2, lid)[1],
+      high = bed(0, long / 2, lid)[1]
+    ring(low, high)
+  }
+  // One sheet of glass, clear from in front and greener at a slant.
+  function pane(from: Vec, u: Vec, v: Vec, n: Vec) {
+    sheets.clear.grid(2, 2, (a, b) => {
+      const p = from.map((q, c) => q + a * u[c] + b * v[c]) as Vec
+      return { ...at(p, n, 1), uv: [0, 0] }
+    })
+  }
+  function ring(front: number, back: number) {
+    for (const k of [-1, 1]) {
+      const y = k > 0 ? front : back
+      edge.push({ from: [-w / 2, y, (k * d) / 2], to: [w / 2, y, (k * d) / 2] })
+      edge.push({ from: [(k * w) / 2, front, d / 2], to: [(k * w) / 2, back, -d / 2] })
+    }
+  }
+  function goblet(g: (typeof goblets)['large'], c: Vec, turn: number) {
+    const solid = (t: Vec): Vec => {
+      const x = t[0] * Math.cos(turn) + t[2] * Math.sin(turn),
+        z = t[2] * Math.cos(turn) - t[0] * Math.sin(turn)
+      return [c[0] + x, c[1] + t[1], c[2] + z]
+    }
+    // Foot, rising to the stem in a low cone.
+    const f = g.foot
+    const foot = [
+      [0.0125, 0.0042],
+      [0.0085, 0.0046],
+      [0.0062, 0.0085],
+      [0.0044, f * 0.45],
+      [0.0024, f * 0.96],
+      [0.0014, f],
+      [0.0002, f * 0.985],
+    ]
+    turned(sheets.crystal, c, foot, turn, 48)
+    const bowl = g.bowl.map((h, i) => [h, g.round[i]]).reverse()
+    // A finer line through the points that were read.
+    const curve = new T.CatmullRomCurve3(
+      bowl.map(([h, r]) => new T.Vector3(r, h, 0)),
+      false,
+      'centripetal',
+    )
+    const wall = curve.getPoints(36).map((p) => [p.y, p.x])
+    turned(sheets.crystal, c, wall, turn, 64)
+    turned(
+      sheets.crystal,
+      c,
+      wall.slice(0, 33).map(([h, r]) => [h + 0.0006, r - 0.0011]),
+      turn,
+      64,
+      undefined,
+      true,
+    )
+    // The collar under the bowl.
+    const neck = g.bowl[0]
+    turned(
+      sheets.crystal,
+      c,
+      [
+        [neck + 0.001, 0.0056],
+        [neck - 0.001, 0.0044],
+        [neck - 0.007, 0.0042],
+        [neck - 0.008, 0.0049],
+        [neck - 0.009, 0.0038],
+      ],
+      turn,
+      24,
+    )
+    // Square stem, and round the opening in it three steps of flat bars.
+    const slab = (x0: number, x1: number, y0: number, y1: number, deep: number) => {
+      for (const [n, u, v, o] of [
+        [
+          [0, 0, 1],
+          [x1 - x0, 0, 0],
+          [0, y1 - y0, 0],
+          [x0, y0, deep],
+        ],
+        [
+          [0, 0, -1],
+          [x1 - x0, 0, 0],
+          [0, y1 - y0, 0],
+          [x0, y0, -deep],
+        ],
+        [
+          [1, 0, 0],
+          [0, 0, 2 * deep],
+          [0, y1 - y0, 0],
+          [x1, y0, -deep],
+        ],
+        [
+          [-1, 0, 0],
+          [0, 0, 2 * deep],
+          [0, y1 - y0, 0],
+          [x0, y0, -deep],
+        ],
+        [
+          [0, 1, 0],
+          [x1 - x0, 0, 0],
+          [0, 0, 2 * deep],
+          [x0, y1, -deep],
+        ],
+        [
+          [0, -1, 0],
+          [x1 - x0, 0, 0],
+          [0, 0, 2 * deep],
+          [x0, y0, -deep],
+        ],
+      ] as [Vec, Vec, Vec, Vec][]) {
+        const turned = solid(n).map((q, i) => q - c[i]) as Vec
+        sheets.crystal.grid(1, 1, (a, b) => {
+          const p = solid(o.map((q, i) => q + a * u[i] + b * v[i]) as Vec)
+          // Ten marks a flat face, whose edges the finish draws.
+          return at(p, turned, 1, [10 + a, b])
+        })
+      }
+    }
+    const k = g.height / 0.205,
+      y = g.knop
+    slab(-0.0038 * k, 0.0038 * k, 0.012, y - 0.0055 * k, 0.0038 * k)
+    slab(-0.0038 * k, 0.0038 * k, y + 0.0055 * k, neck - 0.008, 0.0038 * k)
+    for (const s of [-1, 1]) {
+      const bar = (a: number, b: number, tall: number, deep: number) =>
+        slab(
+          Math.min(s * a, s * b) * k,
+          Math.max(s * a, s * b) * k,
+          y - tall * k,
+          y + tall * k,
+          deep * k,
+        )
+      bar(0.0031, 0.0072, 0.0152, 0.0034)
+      bar(0.0072, 0.0112, 0.0103, 0.003)
+    }
+  }
+  const names = Object.keys(sheets) as Finish[]
+  return {
+    parts: names.filter((k) => sheets[k].index.length).map((k) => [k, sheets[k].geometry(k)] as const),
+    edges: edge.map(({ from, to }) => ({ from: place(from), to: place(to) })),
+    solids: solids.map(({ at, size }) => ({ at: place(at), size })),
+  }
+}
+
+// What stands in each shop, by bay, or by the name of the row's end.
+export const shopCases: Record<string, Case> = {
+  // Lalique's own glass, from the Cleveland Museum of Art.
+  lalique: {
+    x: -0.08,
+    z: -0.44,
+    width: 1.08,
+    depth: 0.44,
+    height: 1.24,
+    glass: 0.44,
+    pieces: [
+      { kind: 'perruches', x: -0.32, z: -0.02, turn: 0.35 },
+      { kind: 'large', x: 0.0, z: -0.05, turn: 0.25 },
+      { kind: 'small', x: 0.105, z: 0.07, turn: -0.3 },
+      { kind: 'plumes', x: 0.36, z: -0.02, turn: 1.1 },
+    ],
+  },
+  // Plates of the Gazette du bon ton, from the Rijksmuseum.
+  WNStreet3: {
+    x: -0.72,
+    z: -0.5,
+    width: 0.98,
+    depth: 0.48,
+    height: 0.94,
+    glass: 0,
+    slope: 0.36,
+    plates: ['belvedere', 'infante', 'matin'],
+  },
+  WNRiver3: {
+    x: -0.34,
+    z: -0.52,
+    width: 1.22,
+    depth: 0.46,
+    height: 0.9,
+    glass: 0,
+    slope: 0.36,
+    plates: ['cruche', 'empire', 'berger', 'eros'],
+  },
+}
+
+const built = new Map<string, ReturnType<typeof buildCase>>()
+export function displayCase(
+  put: Put,
+  m: Finishes,
+  cube: T.BufferGeometry,
+  spec: Case,
+  room: string,
+  light: Light,
+) {
+  const key = room + JSON.stringify(spec)
+  if (!built.has(key)) built.set(key, buildCase(spec, light))
+  const { parts, edges, solids } = built.get(key)!
+  for (const [finish, geometry] of parts)
+    put(geometry, m.displayCase[finish], finish === 'body' ? 0xb9b6ad : 0xffffff, 0, 0, 0, 1, 1, 1)
+  const metal = 0x8a6d42
+  for (const { at, size } of solids) put(cube, m.bronze, metal, ...at, ...size)
+  const thin = 'pieces' in spec ? 0.013 : 0.009
+  for (const { from, to } of edges) {
+    const c = from.map((a, i) => (a + to[i]) / 2)
+    const d = from.map((a, i) => to[i] - a)
+    const size = Math.hypot(...d)
+    const along = Math.abs(d[0]) > 0.5 * size ? 0 : Math.abs(d[1]) > 0.9 * size ? 1 : 2
+    const s = [thin, thin, thin]
+    s[along] = size + thin
+    const lean = along === 2 ? -Math.atan(d[1] / d[2]) : 0
+    put(cube, m.bronze, metal, c[0], c[1], c[2], s[0], s[1], s[2], lean)
+  }
+}

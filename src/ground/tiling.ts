@@ -32,6 +32,9 @@ vec3 zoneAt(vec2 p){
   vec2 uv=(p-vec2(${chart.x.toFixed(1)},${chart.z.toFixed(1)}))/vec2(${(chart.width * chart.cell).toFixed(1)},${(chart.height * chart.cell).toFixed(1)});
   vec3 z=textureLod(zoneMap,uv,0.).rgb*${chart.range.toFixed(1)};
   z.xy=z.xy*2.-${chart.range.toFixed(1)};
+  // Past the chart its last column runs on. The drive of the Cours-la-Reine
+  // ends before the ring of the Porte de la Concorde.
+  z.x=mix(z.x,8.,smoothstep(314.,322.,p.x)*step(p.y,0.));
   return vec3(z.x,min(z.y,quaySetts(p)),z.z);
 }
 ${footwayGLSL}

@@ -578,7 +578,7 @@ function gardenSide() {
       z0 - 0.4,
     )
   whole('gate', gate, dx, 0.02, z0 - 0.3)
-  backedPane(dx, 0, z0 - 0.42, dw, head, 0.02, 0x737a7b)
+  backedPane(dx, 0, z0 - 0.42, dw, head, 0.02, 0x34342f)
   walls?.push(embrace(z0 + 0.004))
   whole('entree', entree, 0.01, 2.455, z0)
   for (const s of both) whole('bracket', bracket, s * 1.4, 1.78, z0 - 0.06)
@@ -643,8 +643,6 @@ const spiral = (x: number, y: number, r: number, turns: number, from: number, wa
       return [x + q * Math.cos(t), y + q * Math.sin(t)]
     },
   )
-// Two leaves. Each repeats three times a great scroll over two small ones, with
-// gilt buds between, as far as the plates show it.
 // Pale net behind the slit windows of the garden side.
 const net = () => {
   const g = sheet(
@@ -656,58 +654,81 @@ const net = () => {
   g.name = 'glazed-side net'
   return g
 }
+// Two leaves in wrought iron, traced from A47058S. A great scroll beside a small
+// one, both rising from one stem, then the same pair changing sides, every
+// 0.79 m. A bud stands on each small scroll. The fountain hides the middle of the
+// left leaf and half of the right one, which mirrors it.
 function gate() {
   const parts: T.BufferGeometry[] = [],
     W = entrance.w,
     H = entrance.top - 0.02,
-    steel = 0xd2d3cb
+    frame = 0x4a4640,
+    edge = 0x6a655b,
+    wrought = 0xc0b8a6,
+    bud = 0xb09f7c
+  // Points as [metres outwards from the meeting of the leaves, height].
+  type Q = [number, number]
   for (const s of both) {
-    const c = (s * W) / 4,
-      w = W / 2 - 0.02
-    for (const x of [c - w / 2 + 0.03, c + w / 2 - 0.03])
-      parts.push(slab(x, 0, 0, 0.06, H, 0.05, 0x2b2c2b))
-    parts.push(slab(c, 0, 0, w, 0.2, 0.05, 0x2b2c2b), slab(c, H - 0.07, 0, w, 0.07, 0.05, 0x2b2c2b))
-    for (let k = 0; k < 3; k++) {
-      const y = 0.22 + k * 0.715,
-        out = c + s * 0.1,
-        near = c - s * 0.14
-      parts.push(
-        scroll(
-          spiral(near + s * 0.03, y + 0.49, 0.155, 1.6, s > 0 ? Math.PI : 0, -s),
-          0.022,
-          0.012,
-          steel,
-        ),
-        scroll(spiral(out + s * 0.03, y + 0.36, 0.1, 1.5, s > 0 ? 0 : Math.PI, s), 0.018, 0.012, steel),
-        scroll(spiral(near, y + 0.13, 0.125, 1.5, s > 0 ? Math.PI : 0, s), 0.02, 0.012, steel),
-        scroll(
-          spiral(out + s * 0.05, y + 0.11, 0.085, 1.4, s > 0 ? 0 : Math.PI, -s),
-          0.018,
-          0.012,
-          steel,
-        ),
-        scroll(
-          Array.from({ length: 13 }, (_, i): [number, number] => [
-            c - s * 0.26 + s * 0.52 * (i / 12),
-            y + 0.27 + 0.05 * Math.sin((i / 12) * 2 * Math.PI),
-          ]),
-          0.018,
-          0.012,
-          steel,
-        ),
-      )
-      for (const [x, v] of [
-        [out + s * 0.03, y + 0.5],
-        [out + s * 0.05, y + 0.225],
-      ])
-        for (const [i, r] of [0.028, 0.02].entries())
-          parts.push(
-            painted(
-              new T.SphereGeometry(r, 8, 6).scale(1.2, 0.8, 0.6).translate(x, v + i * 0.026, 0.02),
-              0xb8a274,
-            ),
-          )
+    const strip = (points: Q[], w: number) => {
+      const at = points.map(([u, y]): Q => [s * u, y])
+      parts.push(scroll(at, w, 0.012, wrought, 0.016))
     }
+    // From the head of its stem over the top and inwards.
+    const curl = (
+      u: number,
+      y: number,
+      r: number,
+      turns: number,
+      out: boolean,
+      foot: number,
+      w: number,
+    ) => {
+      const coil = spiral(u, y, r, turns, out ? 0 : Math.PI, out ? 1 : -1)
+      const x = coil[0][0]
+      strip([[x, foot], [x, (foot + y) / 2], ...coil], w)
+    }
+    const lotus = (u: number, y: number) => {
+      for (const [r, h, wide, tall] of [
+        [0.019, -0.028, 1.3, 0.8],
+        [0.033, 0, 1.45, 0.62],
+        [0.021, 0.022, 1.2, 0.9],
+      ])
+        parts.push(
+          painted(
+            new T.SphereGeometry(r, 12, 8).scale(wide, tall, 0.55).translate(s * u, y + h, 0.02),
+            bud,
+          ),
+        )
+    }
+    for (let k = 0; k < 3; k++) {
+      const y = 2.085 - 0.786 * k
+      const low = Math.max(0.3, y - 0.2)
+      curl(0.217, y, 0.18, 2.25, true, low, 0.02)
+      curl(0.526, y - 0.025, 0.098, 1.7, false, low, 0.017)
+      lotus(0.518, y + 0.108)
+      if (k === 2) continue
+      curl(0.427, y - 0.4, 0.176, 2.1, false, y - 0.6, 0.02)
+      curl(0.133, y - 0.388, 0.082, 1.6, true, y - 0.6, 0.017)
+      curl(0.285, y - 0.51, 0.055, 1.4, true, y - 0.6, 0.014)
+      lotus(0.133, y - 0.27)
+    }
+    // Stiles, rails with a raised edge, and the kicking plate.
+    const w = W / 2 - 0.004,
+      c = s * (w / 2 + 0.002)
+    for (const [u, wide] of [
+      [0.022, 0.04],
+      [w - 0.03, 0.06],
+    ]) {
+      parts.push(slab(s * u, 0, 0, wide, H, 0.05, frame))
+      parts.push(slab(s * (u + (u < 0.1 ? 0.016 : -0.026)), 0.3, 0.02, 0.01, H - 0.41, 0.03, edge))
+    }
+    parts.push(
+      slab(c, 0, 0, w, 0.3, 0.05, frame),
+      slab(c, 0.1, 0.015, w - 0.16, 0.14, 0.03, edge),
+      slab(c, 0.292, 0.02, w - 0.08, 0.012, 0.03, edge),
+      slab(c, H - 0.11, 0, w, 0.11, 0.05, frame),
+      slab(c, H - 0.12, 0.02, w - 0.08, 0.012, 0.03, edge),
+    )
   }
   return fuse(...parts)
 }
@@ -775,7 +796,7 @@ function embrace(z: number) {
     const column = skip + (i % (across + 1)),
       row = Math.floor(i / (across + 1))
     const shade = bytes[row * columns + column] / 200
-    p.setXYZ(i, left + (column - skip) * 0.01, 4.6 - row * 0.01, z + 0.06 * (shade - 1))
+    p.setXYZ(i, left + (column - skip) * 0.01, 4.6 - row * 0.01, z + 0.085 * (shade - 1))
   }
   g.computeVertexNormals()
   return g
@@ -786,7 +807,7 @@ const entree = () => {
   )
   return fuse(
     slab(0, 0, 0.005, 0.56, 0.13, 0.01, 0xe4dfd2),
-    painted(solid(forms, 0.01, 0.016), 0x4c4a45),
+    painted(solid(forms, 0.01, 0.016), 0x77756c),
   )
 }
 function flank(s: number) {

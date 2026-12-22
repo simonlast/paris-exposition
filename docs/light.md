@@ -27,7 +27,7 @@ The last command writes the live picture, the same picture under path-traced lig
     node tools/bounce.mjs
     python3 tools/light/leaks.py --check
 
-It looks all round from several places in each room of `tools/light/rooms.json` and fails on any lone sliver of sky or sun under 5 cm wide. Pictures with the slivers marked go to `.test/light/leaks`. It takes under 20 seconds once the triangles are written, so run it with every bake. Add each room that opens.
+It looks all round from several places in each room of `tools/light/rooms.json` and fails on any lone sliver of sky or sun under 5 cm wide. The edge of a board in a broad beam is also narrow, so the check steps 10 cm into the room and passes a strip where the beam is still there. A lit speck shorter than 6 cm passes too. Pictures with the slivers marked go to `.test/light/leaks`. It takes under 20 seconds once the triangles are written, so run it with every bake. Add each room that opens.
 
 ## Checking how bright the rooms are
 
@@ -43,6 +43,7 @@ It looks all round from several places in each room of `tools/light/rooms.json` 
 - A dark or orange room is usually paint standing in for missing light. Fix the light and take the plate's colour for the paint.
 - Turning shadow samples per pixel leaves dots or combs. Each block of two by two pixels now shares its samples instead.
 - One byte a channel cannot hold a one percent share of sky. Dark white walls came out in green and grey stains until rooms stored skylight together with the bounce.
+- Bark must not have a fixed share of the sky (`CROWN_LIGHT`), or trunks in shade turn pale. Leaves still do.
 
 ## Open
 

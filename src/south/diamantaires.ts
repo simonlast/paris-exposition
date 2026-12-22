@@ -15,6 +15,7 @@ import { cloud, mix, shade } from './plumet.ts'
 import { lift, lifted } from './lifts.ts'
 import { surface } from './cathedralGlass.ts'
 import { ironGates } from './ironGate.ts'
+import { kiosks } from './kiosk.ts'
 import { ground, heap } from './diamantaireFrieze.ts'
 import { dome } from './diamantaireSites.ts'
 
@@ -68,7 +69,7 @@ function hoodGlass() {
       return [v.dot(long), v.dot(wide)]
     })
     g.computeVertexNormals()
-    painted(g, 0x9a8145).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    painted(g, 0x93815a).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     parts.push(g)
   }
   return clear(parts)
@@ -90,7 +91,7 @@ function hoodFrame() {
   const parts: T.BufferGeometry[] = []
   for (const i of both) {
     const low = foot(i)
-    parts.push(bar(nose, low, 0.075, white, 0.05), bar(ridge, low, 0.05, shade(white, 0.85)))
+    parts.push(bar(nose, low, 0.052, white, 0.045), bar(ridge, low, 0.036, shade(white, 0.85)))
     const at = (p: V3, t: number) => p.map((v, k) => v + (low[k] - v) * t) as V3
     // Four rods carry each leaf, the third a flat bar.
     for (const [t, w] of [
@@ -183,7 +184,7 @@ type Show = 'letters' | 'shown' | 'blind'
 function windowBack(show: Show) {
   if (show === 'blind') {
     const cloth = (x: number, y: number) =>
-      mix(0xdbd8cc, 0xeceade, 0.5 * cloud(x * 2, y * 2) + 0.25 * y - 0.35)
+      mix(0xeeebe0, 0xfaf8ee, 0.5 * cloud(x * 2, y * 2) + 0.25 * y - 0.35)
     return fuse(
       sheet(8, 6, (u, v): V3 => [(u - 0.5) * 2.26, sill + (rail - sill) * v, wall - 0.07], cloth),
       upperBlind(),
@@ -196,7 +197,7 @@ const upperBlind = () =>
     6,
     2,
     (u, v): V3 => [(u - 0.5) * 2 * (1.2 - 0.46 * v), rail + (lintel - rail) * v, wall - 0.07],
-    (x, y) => mix(0xd3d0c4, 0xe6e3d7, cloud(x * 2, y * 2)),
+    (x, y) => mix(0xe8e5da, 0xf6f4ea, cloud(x * 2, y * 2)),
   )
 const workshop = (show: 'letters' | 'shown') =>
   lifted([lift(show, 0, sill, 2.28, rail - sill, wall - 0.07)])
@@ -552,7 +553,7 @@ function terrace() {
       new T.CylinderGeometry(r, r, y0 - 0.014, 8, 1)
         .rotateY(eighth / 2)
         .translate(0, (y0 - 0.014) / 2, 0),
-      0xa39c8d,
+      0xd2ccbe,
     ),
   ]
   const reach = r * Math.cos(eighth / 2)
@@ -663,7 +664,10 @@ export function diamantaires(_p: Place) {
         whole('jewel', jewel, 0, 0, dome.corner)
       })
     })
-  group(-dome.x, 0, -dome.z, 0, ironGates)
+  group(-dome.x, 0, -dome.z, 0, () => {
+    ironGates()
+    kiosks()
+  })
   // Along the terrace edge on the avenue side, from north-east to south-east.
   const reach = dome.terrace * Math.cos(eighth / 2) - 0.22
   for (const k of [5, 6, 7])

@@ -10,9 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 def standing(x, z):
     """The trees that src/backdrop/greenery.ts draws. Keep the two in step, or
     shade is left on the ground where no tree stands."""
-    cleared = z < -205 and abs(x) < 20
-    concorde = 345 < x < 480 and -204 < z < -110
-    return not (cleared or concorde)
+    return not (z < -205 and abs(x) < 20)
 
 
 def tree_shade(size, corner, cell, trees, sun, k=4):
