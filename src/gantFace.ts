@@ -1,4 +1,14 @@
-import { BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2 } from 'three'
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  ExtrudeGeometry,
+  Float32BufferAttribute,
+  Shape,
+  ShapeUtils,
+  Vector2,
+} from 'three'
+import { painted } from './southKit.ts'
 
 // A47967S and La Construction moderne, 4 October. Use shared vertices
 // on the cut edges of the lettering. Each chamois panel is a flat design.
@@ -149,13 +159,6 @@ export function gantPainting(north: boolean) {
   return geometry()
 }
 
-// Outward-facing triangle sealed into the sloping roof on both ends.
-export function gantGable() {
-  const { draw, geometry } = drawing()
-  draw([-1, 0, 1, 0, 0, 1])
-  return geometry()
-}
-
 // The inset light at the secondary entrance carries four gilded corners.
 export function gantCorners() {
   const { draw, geometry } = drawing()
@@ -213,37 +216,179 @@ export function gantHood() {
   return g
 }
 
-// One pressed tile in a unit square, from the lit wall right of the door in
-// A47096S. A broken ring closes on two drops, inside raised borders.
+// Half of the pressed tile, from the joint with the three flutes to the axis
+// between the two leaves, top row first. Read by laying every repeat of three
+// panels over one another, two in A47096S and one in A47967S, which clears the
+// grain of the plates. The three agree on it. 0 is the deepest cut, z the face.
+const relief = [
+  'rpokklnomlmmlikqr',
+  'kghdjoopnkjkjjkoo',
+  'ibhhpuuutqmmmljlm',
+  'iaintwwvwurqqmjij',
+  'iairvvtrsuwvuqljj',
+  'jdlvwrkegqxyvsokl',
+  'lipwtk602jvxtqron',
+  'mnsvp9000jvxrnrqp',
+  'knttk100apwyslpmk',
+  'gmuth00antwzvopjf',
+  'jputh00jsvxyuorlf',
+  'nsvsj58ntxxxslsqm',
+  'qtvsmegpvxvvqlttr',
+  'tuurnjlpststppwvu',
+  'ttsqnlloqpoolrzyw',
+  'ssqoomlqusplltzxw',
+  'tsqnnkksxwtpruxwv',
+  'ssqnmkouxxurqopst',
+  'ssqnmmqvwwvpicakp',
+  'ttrnllqttvwria5gm',
+  'ttrnkjnomptqlheim',
+  'uusokgjidgllnqpoo',
+  'uusokhifbdhjputrq',
+  'uusojhkifdgkswvss',
+  'tusnignnd4aluxwts',
+  'ttrnjhorj5aovxwts',
+  'utrmhgosqhjswxvtt',
+  'vvsnihpssqswxxvts',
+  'vxupjiprqrsuvttts',
+  'uvtpkjppnopqqmoss',
+  'rpokklnomlmmlikqr',
+]
+export const gantTileSize = { depth: 0.024 }
 export function gantTile(left: boolean) {
-  const { draw, geometry } = drawing(0.012)
-  const flip = (p: number[]) => (left ? p : p.map((v, i) => (i % 2 ? v : 1 - v)))
-  const arc = (x: number, y: number, r: number, width: number, from: number, to: number) => {
-    const outer: number[] = [],
-      inner: number[] = []
-    for (let i = 0; i <= 9; i++) {
-      const a = ((from + ((to - from) * i) / 9) * Math.PI) / 180
-      // Fine at both ends, like a drawn stroke.
-      const half = (width * (0.35 + 0.65 * Math.sin((i / 9) * Math.PI))) / 2
-      outer.push(x + (r + half) * Math.cos(a), y + (r + half) * Math.sin(a))
-      inner.unshift(x + (r - half) * Math.cos(a), y + (r - half) * Math.sin(a))
+  const n = relief[0].length - 1,
+    m = relief.length - 1
+  const at: number[] = [],
+    index: number[] = []
+  for (let j = 0; j <= m; j++)
+    for (let i = 0; i <= n; i++) {
+      const level = parseInt(relief[j][left ? i : n - i], 36) / 35
+      at.push(i / n - 0.5, 1 - j / m, gantTileSize.depth * level)
+      if (i < n && j < m) {
+        const a = j * (n + 1) + i,
+          b = a + n + 1
+        index.push(a, b, a + 1, a + 1, b, b + 1)
+      }
     }
-    draw(flip([...outer, ...inner]))
-  }
-  arc(0.5, 0.56, 0.34, 0.045, -70, 205)
-  arc(0.47, 0.5, 0.2, 0.03, -20, 150)
-  arc(0.72, 0.13, 0.2, 0.03, 95, 190)
-  draw(flip([0.012, 0.012, 0.012, 0.988, 0.03, 0.988, 0.03, 0.012]))
-  draw(flip([0.03, 0.012, 0.03, 0.03, 0.988, 0.03, 0.988, 0.012]))
-  return geometry()
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(at, 3))
+  g.setIndex(index)
+  // Little daylight reaches the bottom of the cuts.
+  return painted(g, (_x, _y, z) => {
+    const v = Math.round(255 * Math.min(1, 0.7 + (0.5 * z) / gantTileSize.depth))
+    return (v << 16) | (Math.round(v * 0.985) << 8) | Math.round(v * 0.95)
+  })
 }
 
-// The undercut leaf and drops that read as dark commas on the same tile.
-export function gantLeaf(left: boolean) {
-  const { draw, geometry } = drawing()
-  const flip = (p: number[]) => (left ? p : p.map((v, i) => (i % 2 ? v : 1 - v)))
-  draw(flip([0.42, 0.74, 0.52, 0.8, 0.63, 0.76, 0.69, 0.66, 0.68, 0.56, 0.62, 0.65, 0.54, 0.71]))
-  draw(flip([0.27, 0.36, 0.35, 0.33, 0.37, 0.25, 0.3, 0.28]))
-  draw(flip([0.6, 0.3, 0.68, 0.33, 0.71, 0.26, 0.65, 0.24]))
-  return geometry()
+// An upright or level bar of any section, with crisp edges.
+function solid(outline: [number, number][], length: number) {
+  const g = new ExtrudeGeometry(new Shape(outline.map(([x, y]) => new Vector2(x, y))), {
+    depth: length,
+    bevelEnabled: false,
+  })
+  g.deleteAttribute('uv')
+  g.clearGroups()
+  return g
+}
+// The garden porch is one clipped frame.
+export const gantPorch = () =>
+  solid(
+    [
+      [-1.76, 0],
+      [-1.45, 0],
+      [-1.45, 3.42],
+      [-0.83, 4],
+      [0.83, 4],
+      [1.45, 3.42],
+      [1.45, 0],
+      [1.76, 0],
+      [1.76, 3.6],
+      [0.96, 4.37],
+      [-0.96, 4.37],
+      [-1.76, 3.6],
+    ],
+    1.02,
+  )
+// Either side of it the wall comes forward to a blunt prow. A45593S sees both
+// faces, A47096S gives the depth. With `side`, the face towards the porch stops
+// short behind its cheek.
+export function gantProw(lip: number, height: number, side = 0) {
+  const reach = 1.03 + 2 * lip,
+    front = -0.72 - lip,
+    stop = 0.4
+  const face = (s: number): [number, number][] =>
+    s === -side
+      ? [
+          [s * stop, 0.02],
+          [s * stop, front * (1 - stop / reach)],
+        ]
+      : [[s * reach, 0.02]]
+  return () =>
+    solid([...face(-1), [-0.04, front], [0.04, front], ...face(1).reverse()], height).rotateX(
+      -Math.PI / 2,
+    )
+}
+
+// Glass laid on bars at a low pitch, hipped at both ends: four faces from the
+// eaves up to the ridge. Lighter panes fill the middle of the long sides.
+export const gantRoof = { x: 3.92, z: 6.79, ridge: 2.92, rise: 1.17 }
+export const roofHeight = (x: number, z: number) =>
+  gantRoof.rise *
+  Math.max(
+    0,
+    Math.min(1 - Math.abs(x) / gantRoof.x, (gantRoof.z - Math.abs(z)) / (gantRoof.z - gantRoof.ridge)),
+  )
+export function gantGlass() {
+  const { x: X, z: Z, ridge: R } = gantRoof
+  const at: number[] = [],
+    tone: number[] = []
+  const face = (points: [number, number][], lift: number, colour: number) => {
+    for (const [a, b, c] of points.slice(2).map((_, i) => [0, i + 1, i + 2])) {
+      const v = [a, b, c].map((k) => points[k])
+      // Anticlockwise from above.
+      const [p, q, r] = v
+      if ((q[1] - p[1]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[1] - p[1]) < 0) v.reverse()
+      for (const [x, z] of v) {
+        at.push(x, roofHeight(x, z) + lift, z)
+        tone.push(colour)
+      }
+    }
+  }
+  const field = 0xcfd0c8,
+    pane = 0xeceae2
+  for (const s of [-1, 1]) {
+    const f = (x: number, z: number): [number, number] => [s * x, z]
+    face([f(0, -R), f(X, -Z), f(X, Z), f(0, R)], 0, field)
+    face(
+      [
+        [-X, s * Z],
+        [X, s * Z],
+        [0, s * R],
+      ],
+      0,
+      field,
+    )
+    for (const e of [-1, 1]) {
+      face([f(0.3, e * 0.12), f(2.7, e * 0.12), f(2.7, e * 2.5), f(0.3, e * 2.5)], 0.012, pane)
+      face([f(0.3, e * 2.72), f(2.7, e * 2.72), f(2.7, e * 5.2), f(0.3, e * 3.02)], 0.012, pane)
+    }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(at, 3))
+  g.setIndex(tone.map((_, i) => i))
+  g.computeVertexNormals()
+  g.setAttribute(
+    'color',
+    new BufferAttribute(
+      new Uint8Array(
+        tone.flatMap((hex) => {
+          const c = new Color(hex)
+          return [c.r * 255, c.g * 255, c.b * 255, 255]
+        }),
+      ),
+      4,
+      true,
+    ),
+  )
+  g.name = 'glazed roof of the Ganterie'
+  return painted(g)
 }

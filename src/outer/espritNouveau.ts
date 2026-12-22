@@ -1,3 +1,5 @@
+import { Vector3 } from 'three'
+import { geranium } from '../cours/sweden.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 
 // Le Corbusier and Pierre Jeanneret, read from four photographs of 1925 in the
@@ -190,7 +192,7 @@ function front(f: Form) {
   // Rail over the hanging garden, with three panels between open bays.
   f.use('wood', 0x857b70)
   f.box((0.22 + loggia) / 2, rail - 0.05, -0.12, loggia - 0.22, 0.07, 0.14)
-  const tints = [0xe3cf8c, 0xb6c3d2, 0xe3cf8c]
+  const tints = [0xe8dcb4, 0xc3ccd4, 0xe8dcb4]
   ;[
     [0.22, 1.63],
     [3.07, 4.3],
@@ -592,6 +594,144 @@ function dioramaHall(f: Form) {
   for (let i = 0; i < 6; i++) f.box(-0.24 - 0.27 * i, 0, -1.12, 0.29, 1.1 - i * 0.183, 0.95, 0.01)
 }
 
+// Lawn up to a gravel walk 7 m before the front, and shrubs along the oval, by
+// floor rays through plate II-65.
+function garden(f: Form) {
+  const [l, r, n, s] = [-16, 15.2, 0.75, 7]
+  const curve = (x: number) => s + 0.35 * Math.sin(x * 0.21 + 0.4)
+  const cols = 26,
+    slices = 11
+  // Oval first, then the straight front of the cell.
+  const near = (x: number) => {
+    const q = 1 - ((x - diorama.x) / (diorama.rx + 0.15)) ** 2
+    return x < 0 && q > 0
+      ? Math.max(-6, diorama.z + (diorama.rz + 0.15) * Math.sqrt(q))
+      : x > -0.4
+        ? n
+        : -6
+  }
+  for (let k = 0; k < cols; k++) {
+    const [a, b] = [l + ((r - l) * k) / cols, l + ((r - l) * (k + 1)) / cols]
+    f.use('lawn', 0xffffff)
+    for (let i = 0; i < slices; i++) {
+      const y = 0.05 + (i / (slices - 1)) * 0.06
+      f.level(i / (slices - 1))
+      f.quad(
+        [a, y, curve(a)],
+        [b, y, curve(b)],
+        [b, y, near(b)],
+        [a, y, near(a)],
+        [a, curve(a), b, curve(b), b, near(b), a, near(a)],
+      )
+    }
+    f.use('stone', 0x59643a)
+    f.quad([a, 0.045, curve(a)], [b, 0.045, curve(b)], [b, 0.045, near(b)], [a, 0.045, near(a)])
+    f.quad([a, -0.1, curve(a)], [b, -0.1, curve(b)], [b, 0.05, curve(b)], [a, 0.05, curve(a)])
+  }
+  // Low wire on stakes along the walk.
+  f.use('metal', 0x3b3a34)
+  for (let x = l; x < r - 0.5; x += 1.6) {
+    f.tube(
+      [
+        [x, 0, curve(x) - 0.12],
+        [x, 0.3, curve(x) - 0.12],
+      ],
+      0.009,
+      5,
+    )
+    if (x + 1.6 < r) f.bar([x, 0.28, curve(x) - 0.12], [x + 1.6, 0.28, curve(x + 1.6) - 0.12], 0.006)
+  }
+  const greens = [0x33482a, 0x43592f, 0x55703a, 0x67814a]
+  // Loose shrubs: arching stems from the ground, leaves thick towards the top.
+  const shrub = (x: number, z: number, h: number, w: number, n: number) => {
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.4 + f.random(),
+        q = w * (0.4 + 0.6 * f.random())
+      const at = (t: number): XYZ => [
+        x + Math.cos(a) * q * t * t,
+        0.03 + h * (0.75 + 0.03 * i) * t,
+        z + Math.sin(a) * q * t * t,
+      ]
+      f.use('wood', 0x54452f)
+      f.tube([at(0), at(0.4), at(0.75), at(1)], 0.009, 4)
+      for (let k = 0; k < n / 9; k++) {
+        const t = 0.15 + 0.85 * f.random() ** 0.7,
+          c = at(t),
+          u = f.random() * 6.283,
+          d = 0.07 + 0.2 * w * f.random()
+        f.leaf(
+          [c[0] + Math.cos(u) * d, c[1] + (f.random() - 0.5) * 0.22, c[2] + Math.sin(u) * d],
+          new Vector3(Math.cos(u), 0.4, Math.sin(u)),
+          0.1,
+          greens,
+        )
+      }
+    }
+  }
+  for (let i = 0; i < 17; i++) {
+    const x = -14.6 + i * 0.86 + 0.4 * f.random()
+    shrub(x, near(x) + 0.55 + 0.5 * f.random(), 0.7 + 0.75 * f.random(), 0.42 + 0.25 * f.random(), 330)
+  }
+  // Two small clipped yews by the corner, then the pair beside the plinth.
+  for (const [x, z, h] of [
+    [-1.15, 1.35, 1.65],
+    [-0.45, 1.15, 1.15],
+  ]) {
+    f.use('wood', 0x2c3a22)
+    f.lathe(
+      x,
+      z,
+      [
+        [0.02, 0.36],
+        [h * 0.5, 0.33],
+        [h * 0.85, 0.17],
+        [h * 0.97, 0],
+      ],
+      12,
+    )
+    for (let i = 0; i < 900; i++) {
+      const t = f.random() ** 1.2,
+        a = f.random() * 6.283,
+        q = 0.39 * (1 - t ** 2.4) + 0.02
+      f.leaf(
+        [x + q * Math.cos(a), 0.04 + h * t, z + q * Math.sin(a)],
+        new Vector3(Math.cos(a), 0.6, Math.sin(a)),
+        0.06,
+        [0x24351f, 0x2f4427, 0x3b5230],
+      )
+    }
+  }
+  shrub(7.0, 3.3, 0.75, 0.3, 260)
+  shrub(9.4, 3.6, 0.6, 0.3, 240)
+  for (let i = 0; i < 9; i++)
+    shrub(13.9 + 0.9 * f.random(), -1.4 * i - 0.3, 0.8 + 0.5 * f.random(), 0.45, 300)
+  // The old tree left standing in the hanging garden. It forks in the eye.
+  f.use('wood', 0x3f382e)
+  const t: XYZ = [2.64, 0, -4.1]
+  f.tube([t, [2.6, 1.5, -4.12], [2.68, 3, -4.06], [2.62, 4.4, -4.1], [2.64, 5.8, -4.1]], 0.165, 12)
+  f.tube(
+    [
+      [2.63, 4.5, -4.1],
+      [2.5, 5.6, -4.05],
+      [2.2, 7, -3.9],
+      [2, 8.6, -3.7],
+    ],
+    0.09,
+    9,
+  )
+  f.tube(
+    [
+      [2.63, 4.2, -4.1],
+      [2.44, 4.55, -4],
+      [2.3, 4.7, -3.9],
+    ],
+    0.028,
+    6,
+  )
+  // Plants on the edge of the hanging garden.
+  for (const x of [1.35, 1.8, 2.3]) geranium(f, x, cell.floor + 0.35, -0.55, 0.8)
+}
+
 export function espritNouveau() {
   const f = new Form(112)
   front(f)
@@ -599,6 +739,7 @@ export function espritNouveau() {
   loggiaRoom(f)
   living(f)
   dioramaHall(f)
+  garden(f)
   const { width, depth, foot, top } = cell
   // Plain back wall and the upper part of the west wall.
   f.use('plaster', lime)
@@ -607,8 +748,8 @@ export function espritNouveau() {
   f.box(width - 0.11, top - 0.02, -depth / 2, 0.22, 0.02, depth)
   f.quad(
     [width - 0.22, 7.6, -depth],
-    [width - 0.22, 7.6, 0],
-    [width - 0.22, top, 0],
+    [width - 0.22, 7.6, -0.1],
+    [width - 0.22, top, -0.1],
     [width - 0.22, top, -depth],
   )
   f.quad([width - 0.2, 7.6, -0.28], [0.22, 7.6, -0.28], [0.22, top, -0.28], [width - 0.2, top, -0.28])

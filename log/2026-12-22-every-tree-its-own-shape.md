@@ -4,7 +4,7 @@
 
 ## Worked
 - Four grown forms no longer read as four stamps. The vertex shader bends each tree by its position: trunk, longer and shorter sides, an uneven skirt. Wood, leaves, mirrors and shadows share the bend (`treeHabit`).
-- Within 2.6 m, leaflets fold along the midrib and show veins, a pale rim and a stalk.
+- Within arm's reach, leaflets fold along the midrib and show veins, a pale rim and a stalk.
 - Measuring distance to the lowest bough, not to the ground under the crown, took a grove at eye level from 5.8 to 4.5 M triangles.
 
 ## Did not work

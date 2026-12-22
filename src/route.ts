@@ -1,0 +1,131 @@
+import { walkable } from './model.ts'
+import type { Ground } from './flight.ts'
+
+// The way on foot between two open spots, around buildings and hedges. A search
+// on a grid finds it, then every corner that can be cut is cut.
+const cell = 2
+const open = new Map<number, boolean>()
+const key = (i: number, j: number) => (i + 4096) * 8192 + j + 4096
+function free(i: number, j: number) {
+  const k = key(i, j)
+  let known = open.get(k)
+  if (known === undefined) open.set(k, (known = walkable(i * cell, j * cell)))
+  return known
+}
+// Whether a straight line stays on open ground.
+export function direct(a: Ground, b: Ground) {
+  const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5)
+  for (let i = 1; i <= steps; i++)
+    if (!walkable(a.x + ((b.x - a.x) * i) / steps, a.z + ((b.z - a.z) * i) / steps)) return false
+  return true
+}
+const around = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i, j])).filter(([i, j]) => i || j)
+
+type Step = { i: number; j: number; cost: number; guess: number; from?: Step }
+// A binary heap ordered by the guessed length of the whole way.
+function push(heap: Step[], s: Step) {
+  let at = heap.push(s) - 1
+  while (at) {
+    const up = (at - 1) >> 1
+    if (heap[up].guess <= s.guess) break
+    heap[at] = heap[up]
+    at = up
+  }
+  heap[at] = s
+}
+function pop(heap: Step[]) {
+  const first = heap[0],
+    last = heap.pop()!
+  if (!heap.length) return first
+  let at = 0
+  for (;;) {
+    let next = 2 * at + 1
+    if (next >= heap.length) break
+    if (next + 1 < heap.length && heap[next + 1].guess < heap[next].guess) next++
+    if (heap[next].guess >= last.guess) break
+    heap[at] = heap[next]
+    at = next
+  }
+  heap[at] = last
+  return first
+}
+
+// The corners of the way, both ends included. Undefined when there is none, or
+// when it is too long a detour to be worth walking.
+export function route(from: Ground, to: Ground, limit = 7000): Ground[] | undefined {
+  if (direct(from, to)) return [from, to]
+  const goal = { i: Math.round(to.x / cell), j: Math.round(to.z / cell) }
+  const start = { i: Math.round(from.x / cell), j: Math.round(from.z / cell) }
+  const left = (i: number, j: number) => Math.hypot(i - goal.i, j - goal.j) * 1.15
+  const best = new Map<number, number>([[key(start.i, start.j), 0]])
+  const heap: Step[] = [{ ...start, cost: 0, guess: left(start.i, start.j) }]
+  const longest = 60 + 3 * Math.hypot(start.i - goal.i, start.j - goal.j)
+  let end: Step | undefined
+  for (let n = 0; heap.length && n < limit; n++) {
+    const s = pop(heap)
+    if (Math.abs(s.i - goal.i) <= 1 && Math.abs(s.j - goal.j) <= 1) {
+      if (direct({ x: s.i * cell, z: s.j * cell }, to)) {
+        end = s
+        break
+      }
+    }
+    if (s.cost > best.get(key(s.i, s.j))!) continue
+    for (const [di, dj] of around) {
+      const i = s.i + di,
+        j = s.j + dj
+      if (!free(i, j) || (di && dj && !(free(s.i + di, s.j) && free(s.i, s.j + dj)))) continue
+      const cost = s.cost + Math.hypot(di, dj),
+        k = key(i, j)
+      if (cost >= (best.get(k) ?? longest)) continue
+      best.set(k, cost)
+      push(heap, { i, j, cost, guess: cost + left(i, j), from: s })
+    }
+  }
+  if (!end) return
+  const way: Ground[] = [to]
+  for (let s: Step | undefined = end; s?.from; s = s.from) way.push({ x: s.i * cell, z: s.j * cell })
+  way.push(from)
+  way.reverse()
+  // Pull the string tight.
+  const tight = [way[0]]
+  for (let i = 0; i < way.length - 1;) {
+    let far = i + 1,
+      stride = 1
+    while (i + stride < way.length) {
+      if (!direct(way[i], way[i + stride])) break
+      far = i + stride
+      stride *= 2
+    }
+    for (let j = Math.min(way.length - 1, i + stride - 1); j > far; j--)
+      if (direct(way[i], way[j])) {
+        far = j
+        break
+      }
+    // The grid allows a step that the finer line test refuses. Give up there.
+    if (far === i + 1 && !direct(way[i], way[far])) return
+    tight.push(way[far])
+    i = far
+  }
+  return round(tight)
+}
+
+// Round the corners where the ground allows it, so the walk bends.
+function round(way: Ground[]) {
+  for (let pass = 0; pass < 3; pass++) {
+    const next = [way[0]]
+    for (let i = 1; i < way.length - 1; i++) {
+      const [a, b, c] = [way[i - 1], way[i], way[i + 1]]
+      const near = (p: Ground) => {
+        const t = Math.min(0.25, 4 / Math.hypot(p.x - b.x, p.z - b.z))
+        return { x: b.x + (p.x - b.x) * t, z: b.z + (p.z - b.z) * t }
+      }
+      const p = near(a),
+        q = near(c)
+      if (direct(p, q)) next.push(p, q)
+      else next.push(b)
+    }
+    next.push(way.at(-1)!)
+    way = next
+  }
+  return way
+}
