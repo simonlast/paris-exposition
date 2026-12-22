@@ -375,6 +375,7 @@ if(kind!=PLAIN){
         }
         float net=1.-smoothstep(.0,.03+.17*grain3(bed*4.)*rough*1.6,d2-d1);
         diffuseColor.rgb*=(.9+.1*own*close+.1*drift)*(1.-vec3(.34,.37,.39)*net*(.35+.65*drift)*mix(.5,1.,close));
+      }
     }else if(skin==STAFF){
       // Plates about 2.4 by 1.45 m. The joints were stopped with plaster and
       // washed over, so most show only as a faint raised band. Some opened.
