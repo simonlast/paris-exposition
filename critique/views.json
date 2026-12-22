@@ -22887,5 +22887,126 @@
    }
   ],
   "pictures": []
+ },
+ "A45586": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The light is the wrong way round: a murky brown room before a glaring garden; the photograph has luminous pale walls and a dark garden. The rotunda is open to the sky, so real daylight should fill it",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The light is the wrong way round: a murky brown room before a glaring garden; the photograph has luminous pale walls and a dark garden. The rotunda is open to the sky, so real daylight should fill it",
+     "Through the arch stand one pale tree with sawn-off limbs and bright shrubs; the photograph has a pale statue on a stepped base, dark leaning trunks and a building at each side",
+     "The mosaic is brown-black with random light squares; the photograph's is lively pale blue-grey, with rounded uneven pieces in the niches",
+     "The wall looks like soft clay with one fan stamped at even spacing; the photograph has gritty plaster, short crisp strokes and bare patches",
+     "The planting is thin: six dull hydrangeas instead of a full pale bank, bare rods beside the fountain, star-leaved ivy spread evenly instead of a few heavy ropes",
+     "The basin's water is an opaque grey disc in a flawless ring",
+     "White dashes cross the right niche at flower height"
+    ],
+    "holds": "The room's plan, the two niches, the arch, the mosaic fountain on its piers and the hydrangeas are all there",
+    "close": [
+     {
+      "name": "Fountain",
+      "real": false,
+      "true": false,
+      "worst": "bare parallel rods with cut ends stick out beside the shaft; mosaic without glint"
+     },
+     {
+      "name": "Palms and ivy",
+      "real": false,
+      "true": false,
+      "worst": "soft swollen grooves in brown clay, the same fan everywhere"
+     },
+     {
+      "name": "Niche with hydrangeas",
+      "real": false,
+      "true": false,
+      "worst": "an even grid of dim brown squares"
+     },
+     {
+      "name": "Way through to the court",
+      "real": false,
+      "true": false,
+      "worst": "no statue; a pale upright trunk with sawn-off limbs"
+     },
+     {
+      "name": "Niche with the cut-off gable",
+      "real": false,
+      "true": false,
+      "worst": "a few oversized balls, two hanging over the front"
+     }
+    ]
+   }
+  ],
+  "pictures": []
+ },
+ "A47655S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The radiator's ornament is two columns of solid hexagons; the photograph shows pierced oval medallions joined by curved wires",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 3,
+     "art": 2,
+     "materials": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "finds": [
+     "The radiator's ornament is two columns of solid hexagons; the photograph shows pierced oval medallions joined by curved wires",
+     "The window head ends on a ruler-straight diagonal with a brown veil inside it; in the photograph the glass sinks softly into the dark",
+     "The radiator's top is a thick matt plank that the hexagons cut through; the photograph has a thin polished slab with rounded, glinting corners",
+     "The radiator's bars are identical straight strips; the photograph's swell and taper",
+     "The lower panes burn to blank white and the window has no frame"
+    ],
+    "holds": "The medallion with the bird, grapes and basket matches the photograph piece for piece and passes as real, the first close-up to do so",
+    "close": [
+     {
+      "name": "Medallion with bird and basket",
+      "real": true,
+      "true": true,
+      "worst": "the left lattice panes are nearly white where the photograph keeps pale blue"
+     },
+     {
+      "name": "Marbled glass at the left",
+      "real": false,
+      "true": false,
+      "worst": "a ruler-straight diagonal edge with a milky veil"
+     },
+     {
+      "name": "Marbled glass at the right",
+      "real": false,
+      "true": false,
+      "worst": "the same hard edge; the lower panes blur to a brown glow"
+     },
+     {
+      "name": "Radiator before the window",
+      "real": false,
+      "true": false,
+      "worst": "solid, unconnected hexagons instead of openwork"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

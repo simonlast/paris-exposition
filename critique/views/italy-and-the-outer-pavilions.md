@@ -955,6 +955,37 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** All the relief carving is melted: the three panels over the porch, the ridge dragons, the frieze and the green dragon panel are lumps with black hollows where the photograph has readable figures
 
+## A45586
+
+**Club des architectes · Mosaic fountain** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45586.webp" width="300" alt="Photograph A45586"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 3 · beauty 3
+
+1. The light is the wrong way round: a murky brown room before a glaring garden; the photograph has luminous pale walls and a dark garden. The rotunda is open to the sky, so real daylight should fill it
+2. Through the arch stand one pale tree with sawn-off limbs and bright shrubs; the photograph has a pale statue on a stepped base, dark leaning trunks and a building at each side
+3. The mosaic is brown-black with random light squares; the photograph's is lively pale blue-grey, with rounded uneven pieces in the niches
+4. The wall looks like soft clay with one fan stamped at even spacing; the photograph has gritty plaster, short crisp strokes and bare patches
+5. The planting is thin: six dull hydrangeas instead of a full pale bank, bare rods beside the fountain, star-leaved ivy spread evenly instead of a few heavy ropes
+6. The basin's water is an opaque grey disc in a flawless ring
+7. White dashes cross the right niche at flower height
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fountain | fail | fail | bare parallel rods with cut ends stick out beside the shaft; mosaic without glint |
+| Palms and ivy | fail | fail | soft swollen grooves in brown clay, the same fan everywhere |
+| Niche with hydrangeas | fail | fail | an even grid of dim brown squares |
+| Way through to the court | fail | fail | no statue; a pale upright trunk with sawn-off limbs |
+| Niche with the cut-off gable | fail | fail | a few oversized balls, two hanging over the front |
+
+**Next:** The light is the wrong way round: a murky brown room before a glaring garden; the photograph has luminous pale walls and a dark garden. The rotunda is open to the sky, so real daylight should fill it
+
 ## A45607S
 
 **Club des architectes · Terrace** · matters 3 of 5
@@ -1647,6 +1678,34 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 | 04 mat and step | fail | fail | basketweave for cord |
 
 **Next:** The brackets are separate, identical bevelled bars that overhang, on stacked blocks; the photograph has shallow, wavering ridges between plain borders on one tapered foot
+
+## A47655S
+
+**Club des architectes · Window by Jacques Gruber** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47655S.webp" width="300" alt="Photograph A47655S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 2.5 of 4 off**
+
+layout 1 · shape 3 · art 2 · materials 2.5 · light 2 · beauty 1.5
+
+1. The radiator's ornament is two columns of solid hexagons; the photograph shows pierced oval medallions joined by curved wires
+2. The window head ends on a ruler-straight diagonal with a brown veil inside it; in the photograph the glass sinks softly into the dark
+3. The radiator's top is a thick matt plank that the hexagons cut through; the photograph has a thin polished slab with rounded, glinting corners
+4. The radiator's bars are identical straight strips; the photograph's swell and taper
+5. The lower panes burn to blank white and the window has no frame
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Medallion with bird and basket | pass | pass | the left lattice panes are nearly white where the photograph keeps pale blue |
+| Marbled glass at the left | fail | fail | a ruler-straight diagonal edge with a milky veil |
+| Marbled glass at the right | fail | fail | the same hard edge; the lower panes blur to a brown glow |
+| Radiator before the window | fail | fail | solid, unconnected hexagons instead of openwork |
+
+**Next:** The radiator's ornament is two columns of solid hexagons; the photograph shows pierced oval medallions joined by curved wires
 
 ## A47920
 

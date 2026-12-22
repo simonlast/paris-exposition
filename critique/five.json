@@ -238,6 +238,22 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "The blank forecourt ground"
+      },
+      "A45586": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "Exposure: a murky brown room round a glowing green doorway"
+      },
+      "A47655S": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "The radiator's solid hexagons and plank top"
       }
     },
     "walk": {
