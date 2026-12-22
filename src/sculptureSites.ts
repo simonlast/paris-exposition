@@ -168,6 +168,15 @@ export const stuffs = {
     metalness: 0.62,
     weather: 0.9,
   },
+  // Milles's triton: dark bronze under a blue-green bloom (A46147S, A45691).
+  seaBronze: {
+    colour: 0x7b8f87,
+    bloom: 0xb3c2bb,
+    hollow: 0x1f2926,
+    roughness: 0.38,
+    metalness: 0.6,
+    weather: 0.6,
+  },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {
     colour: 0x8b8672,
@@ -309,6 +318,7 @@ export const toned = new Set<string>([
   'nympheas-girl',
   'dejean-accueil',
   'kuna-rytm',
+  'sweden-triton',
   'clichy-sword',
   'lawn-nude',
   'clichy-marble',
@@ -377,7 +387,7 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   scale: 1.08,
   reach: 30,
 }))
-export const sites: Site[] = [
+const placed: Site[] = [
   ...tousCasts,
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
   {
@@ -480,6 +490,18 @@ export const sites: Site[] = [
     reach: 45,
   },
   {
+    // A triton blowing a conch, very likely by Carl Milles (1875 to 1955). Every joint is
+    // measured in three plates. The block is in cours/sweden.ts.
+    name: 'Sweden · Triton',
+    cast: 'sweden-triton',
+    stuff: 'seaBronze',
+    x: 157.07,
+    y: 0.773,
+    z: -115.944,
+    facing: 85,
+    reach: 30,
+  },
+  {
     // Henryk Kuna's marble « Rytm », on the octagonal block in cours/poland.ts. She
     // moves and shrinks with the pavilion.
     name: 'Pologne · Rytm',
@@ -563,6 +585,11 @@ export const sites: Site[] = [
   ),
   ...belgianFrieze(),
 ]
+
+// Not good enough from every side yet (critique/round.md), so their places stay
+// empty. tools/sculpture/round.mjs still draws them.
+const resting = new Set(['sweden-triton'])
+export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(
   cast: string,
