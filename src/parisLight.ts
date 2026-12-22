@@ -212,7 +212,10 @@ function exposure(id: string) {
     // Low autumn sun over the river. Each letter of the sign throws its shade
     // about 30 mm to the left and 12 mm down for 65 mm of depth.
     case 'CH-Simultane':
-      return { sun: paris(285, 15.75), haze: 0.7, strength: 3, sky: 0.85, environment: 0.7 }
+      return { sun: paris(285, 15.2), haze: 0.86, strength: 1.5, sky: 1.35, environment: 1.2 }
+    // The passage lies in open shade. The plate shows no cast shadow at all.
+    case 'CNAM-XI-10':
+      return { sun: paris(200, 11), haze: 0.93, strength: 1.2, sky: 1.75, environment: 1.5 }
     default:
       // A clear evening. Direct sun carries about twice the light of the sky
       // on level ground. Match bounceGrid.json after changing any of these.

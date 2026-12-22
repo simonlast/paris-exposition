@@ -72,7 +72,7 @@ for k, (row, col) in dict(L=(0, 0), R=(0, 1), d1=(1, 0), d2=(1, 1), d3=(1, 2)).i
     shade = cavity * np.clip(1 + 0.5 * up, 0.75, 1.25)
     g = blur(ground, 1.2)[..., None]
     # The ground prints paler than the figures: scraped wood, less varnish.
-    body = wood * 0.86 * (1 - g) + (np.float32((250, 226, 184)) * 0.7 + wood * 0.3) * g
+    body = wood * 0.96 * (1 - g) + (np.float32((250, 226, 184)) * 0.7 + wood * 0.3) * g
     w0 = 400
     im = cv2.resize(body * shade[..., None], (w0, round(H * w0 / W)), interpolation=cv2.INTER_AREA)
     place('panel-' + k, im, 748 + 404 * col if row == 0 else 0 + 404 * col, 0 if row == 0 else 1004)
@@ -161,9 +161,9 @@ def fur(name, root_colour, tip, curl, x, y, n=6, w=204):
         place(f'{name}{i}', np.dstack([rgb, a]), x + (w + 4) * i, y)
 
 
-fur('seal', (34, 20, 15), (104, 68, 49), False, 0, 1540)
+fur('seal', (40, 24, 18), (134, 90, 64), False, 0, 1540)
 fur('lamb', (150, 138, 118), (250, 243, 226), True, 0, 1750)
-fur('fox', (52, 34, 25), (132, 92, 62), False, 1256, 1540, n=3)
+fur('fox', (58, 38, 28), (160, 114, 78), False, 1256, 1540, n=3)
 # Remaining cloth and wax.
 place('velvet', np.float32((74, 34, 34))[None, None] * (1 + 0.1 * noise(196, 196, 1, 3) + 0.08 * noise(196, 196, 14))[..., None], 1256, 1750)
 place('silk', np.float32((206, 188, 160))[None, None] * (1 + 0.05 * noise(196, 196, 0.6, 12))[..., None], 1456, 1750)

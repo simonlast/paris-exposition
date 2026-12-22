@@ -25,7 +25,7 @@ Pavilions built off the main thread (`src/south/`, `src/cours/`) cannot hang sig
 | --- | --- | --- |
 | ![Studium-Louvre, over the door, photograph](pictures/studium-louvre/photo.jpg) | ![Studium-Louvre, over the door, version 2](pictures/studium-louvre/2.jpg) | ![Studium-Louvre, over the door, version 1](pictures/studium-louvre/1.jpg) |
 
-- **2, 2026-12-22.** Outlines read letter by letter from two straightened plates. Shape 0.93, detail 0.53, crisp 0.65. Lost: Edges are softer at a distance, because the letters now have side faces.. The broad and thin strokes, the hooked S, the drooping T and the hyphen are the real ones. The pale colour comes from the plate.
+- **2, 2026-12-22.** Outlines read letter by letter from two straightened plates. Shape 0.93, detail 0.53, crisp 0.65. Lost: crisp. The broad and thin strokes, the hooked S, the drooping T and the hyphen are the real ones. The pale colour comes from the plate. Edges look softer than the old bars from this far.
 - **1, 2026-12-22.** One stick alphabet for every sign, built from bars. Shape 0.43, detail 0.23, crisp 0.92. Even bars in mustard. The letters lean on nothing and look like railings.
 
 Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45551](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-des-grands-magasins-du-louvre-studium-louvre/617a7a42cf8b8968b337a394), CC0 1.0.
@@ -36,7 +36,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45551](https://c
 | --- | --- | --- |
 | ![Place Clichy, corner window, photograph](pictures/place-clichy/photo.jpg) | ![Place Clichy, corner window, version 2](pictures/place-clichy/2.jpg) | ![Place Clichy, corner window, version 1](pictures/place-clichy/1.jpg) |
 
-- **2, 2026-12-22.** Each letter between its own measured edges, as a raised round-ended strip with its own shadow. Shape 0.88, detail 0.39, crisp 0.8. Lost: In full sun the shadow makes each stroke look a little heavy. Fine marks agree slightly less.. Every letter sits in its place, with the odd spacing of the plate. The strips end round and cast their own shadow.
+- **2, 2026-12-22.** Each letter between its own measured edges, as a raised round-ended strip with its own shadow. Shape 0.88, detail 0.39, crisp 0.8. Lost: crisp, detail. Every letter sits in its place, with the odd spacing of the plate. The strips end round and cast their own shadow. In full sun the shadow still makes each stroke look a little heavy.
 - **1, 2026-12-22.** Stick alphabet on an even grid. Shape 0.66, detail 0.43, crisp 1.56. An even grid. M and N ran out of their line, and the letters had no shadow.
 
 Photograph: Roger Dumas, Musée départemental Albert-Kahn, [A45499S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillons-des-magasins-de-la-place-clichy-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337ae4b), CC BY-SA 4.0.

@@ -144,9 +144,9 @@ export async function streetMaterials(
     facade,
     galleryStone,
     simultane,
+    weil,
     castNormals,
     castTone,
-    weil,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -175,9 +175,9 @@ export async function streetMaterials(
     coats,
     loader.loadAsync('./south/gallery.webp'),
     display ?? loadStock(loader, stockURL, printsURL),
+    furs ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
-    furs ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
   ])
   castNormals.anisotropy = castTone.anisotropy = 8
   diningField.colorSpace = T.SRGBColorSpace
