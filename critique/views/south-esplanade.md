@@ -671,6 +671,19 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 3. Rose bed and big-leaved middle layer are gone
 4. Child stands upright; in the plate it leans forward
 
+**esplanade 6f66714b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. Child on the ball is a clay doll with a sealed eye and mitten hand, more upright and thicker than in the plate
+2. The gabled house behind is a blank white wedge without its medallion and window row
+3. Column stone is smeared like brush strokes with soft round edges
+4. Basin water is flat blue with a wobbly cut-out reflection; bushes have paper leaves
+5. Yellow blooms hang over the beam face and behind the child's head; the plate has the face clear and growth on top
+6. Hedge repeats like tiles, with stiff shoots poking above it
+7. Paving blocks too large with weak joints, blank apron
+8. Gate posts by the steps and the oval plant labels are missing
+
 **Next:** The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
 
 ## A45578S

@@ -228,16 +228,18 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 
 ## Release 19.2 (fbe34ee9) and later branches
 
-| Photo                                      | Version            | Against        | Accuracy      | Beauty         | Result                                                              |
-| ------------------------------------------ | ------------------ | -------------- | ------------- | -------------- | ------------------------------------------------------------------- |
-| A45514, pergola garden                     | esplanade c3936dff | 804dbd7b       | new           | new, narrowly  | kept, 2.5 to 2                                                      |
-| 750, the bridge from the river             | fbe34ee9           | 804dbd7b       | new           | old, narrowly  | split, 4 to 3: tracks and tree are in, the gravel is black pyramids |
-| A46137S, main gate                         | fbe34ee9           | 804dbd7b       | new           | new            | kept, still 2.5: the screens are open now                           |
-| A47963, Diamond pavilion                   | esplanade c3936dff | 804dbd7b       | new, narrowly | new, slightly  | kept, 2: dark roof bars                                             |
-| A47910, Italy's entrance hall              | fbe34ee9           | 9bb5d5d3       | tie           | new, by a hair | tie, still 2.5: the same picture                                    |
-| pc-christofle, Christofle from close by    | esplanade c3936dff | first critique |               |                | 2.5: carving, porch marble and the lion group behind                |
-| 753, D.I.M. at the inauguration            | fbe34ee9           | release 11     | new, narrowly | tie            | kept, still 3: the lost ground of 19.1 is made up                   |
-| A45523S, Italy's front in June             | italy 73d15237     | 804dbd7b       | new           | new            | kept, 3 to 2.5: dark setts and tram rails                           |
-| A45420S, Poiret's quay                     | cours eeb3bf64     | 9bb5d5d3       | new           | new            | kept, 3 to 2.5: the carousel and pavilion stand in the view         |
-| A47222, the house with the patterned gable | esplanade 6f66714b | 9bb5d5d3       | new           | new            | kept, 2.5 to 2: roof, windows and pergola                           |
-| A45693S, Porte d'Orsay                     | italy 73d15237     | 36675529       | new           | new            | kept, 3 to 2.5: the painted canvas hangs clear between the trees    |
+| Photo                                              | Version            | Against        | Accuracy      | Beauty         | Result                                                              |
+| -------------------------------------------------- | ------------------ | -------------- | ------------- | -------------- | ------------------------------------------------------------------- |
+| A45514, pergola garden                             | esplanade c3936dff | 804dbd7b       | new           | new, narrowly  | kept, 2.5 to 2                                                      |
+| 750, the bridge from the river                     | fbe34ee9           | 804dbd7b       | new           | old, narrowly  | split, 4 to 3: tracks and tree are in, the gravel is black pyramids |
+| A46137S, main gate                                 | fbe34ee9           | 804dbd7b       | new           | new            | kept, still 2.5: the screens are open now                           |
+| A47963, Diamond pavilion                           | esplanade c3936dff | 804dbd7b       | new, narrowly | new, slightly  | kept, 2: dark roof bars                                             |
+| A47910, Italy's entrance hall                      | fbe34ee9           | 9bb5d5d3       | tie           | new, by a hair | tie, still 2.5: the same picture                                    |
+| pc-christofle, Christofle from close by            | esplanade c3936dff | first critique |               |                | 2.5: carving, porch marble and the lion group behind                |
+| 753, D.I.M. at the inauguration                    | fbe34ee9           | release 11     | new, narrowly | tie            | kept, still 3: the lost ground of 19.1 is made up                   |
+| A45523S, Italy's front in June                     | italy 73d15237     | 804dbd7b       | new           | new            | kept, 3 to 2.5: dark setts and tram rails                           |
+| A45420S, Poiret's quay                             | cours eeb3bf64     | 9bb5d5d3       | new           | new            | kept, 3 to 2.5: the carousel and pavilion stand in the view         |
+| A47222, the house with the patterned gable         | esplanade 6f66714b | 9bb5d5d3       | new           | new            | kept, 2.5 to 2: roof, windows and pergola                           |
+| A45693S, Porte d'Orsay                             | italy 73d15237     | 36675529       | new           | new            | kept, 3 to 2.5: the painted canvas hangs clear between the trees    |
+| A46722S, the rose garden and the child on the ball | esplanade 6f66714b | 9bb5d5d3       | new           | new            | kept, 2.5: roses and a leafy middle tier                            |
+| 750, the bridge from the river                     | fbe34ee9           | 36675529       | new           | old, narrowly  | split again, for the same black gravel                              |
