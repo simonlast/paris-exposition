@@ -117,7 +117,7 @@ export function buntingMaterial(kind: Kind) {
     shader.fragmentShader =
       `uniform sampler2D badges; uniform vec3 dyes[${dyes.length}]; uniform vec4 cuts[${cuts.length}];
       varying vec2 cloth; varying vec4 vSewn, vOpen;
-      float layers;
+      float layers, crumple;
       float strip(float d,float half_,float px){ return clamp((half_-abs(d))/max(px,1e-5)+.5,0.,1.)*min(1.,2.*half_/max(px,1e-5)); }
       float crescent(vec2 p,float r,float off,float inner){ return min(r-length(p),length(p-vec2(off,0.))-inner); }
       float star(vec2 p,float r){
@@ -187,6 +187,12 @@ export function buntingMaterial(kind: Kind) {
           layers=1.+hem+1.4*felled+2.*tape;
           dye=mix(dye,vec3(.66,.62,.52),tape*vSewn.w);
           // Uneven dye, and dust that gathers towards the free end.
+          // Thin wool crumples: soft creases a hand apart that run with the flag, and
+          // finer ones between them. They fade once they are narrower than a pixel.
+          float step_=max(px.x,px.y);
+          vec2 slack=at+.05*vec2(soft(at*3.1),soft(at*2.7+9.));
+          crumple=.0075*soft(slack*vec2(3.1,11.))*clamp(1.6-step_/.03,0.,1.)
+            +.0028*soft(slack*vec2(9.,31.)+4.)*clamp(1.6-step_/.011,0.,1.);
           float worn=soft(at*vec2(1.7,2.9)+vSewn.x*7.)*.6+soft(at*9.)*.4;
           dye*=.93+.14*worn;
           dye=mix(dye,vec3(dot(dye,vec3(.3,.5,.2)))*vec3(1.05,1.,.9),.05+.07*cloth.x);
@@ -198,6 +204,16 @@ export function buntingMaterial(kind: Kind) {
           float slub=clamp(1.-max(px.x,px.y)/.006,0.,1.);
           dye*=1.+slub*.09*(soft(at*vec2(60.,900.))+soft(at*vec2(900.,60.))-1.);
           diffuseColor.rgb=dye*(1.-.12*min(layers-1.,1.5))*(1.-.35*stitch);
+          }`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          {
+            vec3 right=dFdx(-vViewPosition), up=dFdy(-vViewPosition);
+            vec3 r1=cross(up,normal), r2=cross(normal,right);
+            float det=dot(right,r1);
+            normal=normalize(abs(det)*normal-sign(det)*(dFdx(crumple)*r1+dFdy(crumple)*r2));
           }`,
         )
         .replace(
@@ -215,11 +231,12 @@ export function buntingMaterial(kind: Kind) {
             float clear=smoothstep(.12,.8,vOpen.w+dot(vOpen.xyz,directLight.direction));
             float sun=mix(.3,1.,clear);
             reflectedLight.directDiffuse*=.9*sun;
-            reflectedLight.indirectDiffuse*=mix(.55,1.,smoothstep(.3,.85,vOpen.w));
+            reflectedLight.indirectDiffuse*=mix(.42,1.,smoothstep(.3,.85,vOpen.w));
             reflectedLight.directDiffuse+=sun*tint*directLight.color*back*past*.9*RECIPROCAL_PI;
             #if NUM_HEMI_LIGHTS > 0
               vec3 behind=getHemisphereLightIrradiance(hemisphereLights[0],-geometryNormal);
-              reflectedLight.indirectDiffuse+=tint*behind*past*.3*RECIPROCAL_PI;
+              // One layer against the sky glows. Where it hangs doubled, little comes through.
+              reflectedLight.indirectDiffuse+=tint*behind*past*mix(.12,.5,smoothstep(.35,.8,vOpen.w))*RECIPROCAL_PI;
             #endif
           }
           #endif`,

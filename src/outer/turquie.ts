@@ -420,7 +420,7 @@ function garden(f: Form) {
 // Its red flag with the white moon and star, in the cloth of every flag. It hangs to the
 // west on A45418. Put up apart, because a worker makes the rest of the pavilion.
 export const turquieFlag = () =>
-  raise('limp', 'turkey', mast[0], mastHigh - 0.9, mast[1], 0.09, { size: 1.08, begin: 1.2, bearing: 185 })
+  raise('limp', 'turkey', mast[0], mastHigh - 0.9, mast[1], 0.09, { size: 1.08, begin: 9.4, bearing: 185 })
 // A white tent on six pairs of posts that make a star on the plan. From the air it is a round
 // white flower. The postcard shows its sagging edge.
 function awning(f: Form, x: number, z: number) {

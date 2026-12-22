@@ -70,7 +70,7 @@ export function britishBanners(scene: T.Scene, picture?: T.Texture) {
   }
   pennant('wales', -7.83, -4.3, 15.32, 1.18, 5.6, 0.11, 14.5, 0.076, 0.074, -0.3)
   pennant('england', -7.83, -9.7, 15.45, 1.54, 5.07, 0.96, 20, 0.27, 0, -0.35, 0.5)
-  pennant('ireland', 7.83, -9.7, 15.81, 1.06, 6.65, -1.25, 8.5, 0, 0, 0.45, 0.5)
+  pennant('ireland', 7.83, -9.7, 15.81, 1.06, 6.65, 1.15, 8.5, 0, 0, 0.45, 0.5)
   // Inferred from the changing outline of the shadow in A45534 and A45535. The hem
   // and the crossbar cast separate shadows on the curved wall. The device is unknown.
   const v = (x: number, y: number, z = 0) => new T.Vector3(mastSite.x + x, y, mastSite.z + z)

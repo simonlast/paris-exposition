@@ -10,8 +10,8 @@ const summer = (more, seed, still = 0.25) => ({
   still,
   rough: 1.1,
   breaths: [
-    [8, 5.5, 0.55 * more],
-    [21, 4, 0.42 * more],
+    [8, 5.5, 0.36 * more],
+    [21, 4, 0.28 * more],
   ],
   seed,
 })
@@ -73,7 +73,7 @@ export const kinds = {
     nx: 60,
     ny: 40,
     r: 0.045,
-    wind: summer(2.6, 23, 0.4),
+    wind: summer(3.9, 23, 0.4),
     seconds,
   }),
   // The swallow tail over the Danish pavilion, CNAM-II-74.

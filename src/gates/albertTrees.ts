@@ -1,4 +1,5 @@
 import { stretch } from '../albert/egliseTrees.ts'
+import type { Planting } from '../foliage.ts'
 import { levels } from '../albert/quayLevels.ts'
 
 // Trees of the Cours Albert Ier, x and z in site metres. Plans IX and XI of the
@@ -50,6 +51,12 @@ const river: readonly Point[] = [
   [-445.2, -30.3], [-576.6, -17.3], [-581.7, -16.6], [-586.7, -16.2], [-591.5, -15.7], [-596.4, -15.2],
   [-601.6, -14.7], [-606.6, -14.1],
 ]
+// Below them, on the low quay beside the bridge, plan IX draws seven more against the
+// wall of the strip. Their full crowns reach over the parapet in A-144_0024.
+// prettier-ignore
+const quay: readonly Point[] = [
+  [-296, -36.7], [-289, -37.4], [-281.6, -38.2], [-274.4, -38.9], [-267.2, -39.7], [-260.9, -40.5], [-253.5, -41.3],
+]
 // Plan XI ends at Indochina, but A45446S shows dark trees behind its north wing. The two
 // rows go on at the same step until the road turns off. These sixteen are inferred.
 const beyond = (last: Point) =>
@@ -71,10 +78,10 @@ const young: Record<number, { height?: number; width?: number }> = {
   [-429.8]: { height: 19.5, width: 0.78 },
   [-445.2]: { height: 8.5, width: 0.85 },
 }
-// Across the carriageway a strip with two more rows runs along the houses, crowns closed,
-// in the air photograph A-144_0024. The crowns hide the trunks and no plan draws them, so
-// the rows are inferred from the edges of the strip, at the step of the street row.
-const avenue = [15.9, 29.2].map((far) =>
+// Across the carriageway a strip with two more rows runs along the houses. No plan draws
+// them. Their closed crowns in the air photograph A-144_0024, set back by their height,
+// put the trunks here to about 1.5 m. The step is that of the street row.
+const avenue = [15.9, 22.9].map((far) =>
   [...street, ...beyond(street.at(-1)!)].map(([x, z]): Point => [x + 0.1 * far, z - 0.995 * far]),
 )
 // The river row stands on the strip below the parapet. A-144_0048 shows it as
@@ -110,4 +117,14 @@ export const albertTrees = [
   )
   // Before the village church stand slim young trees with stems of their own.
   .filter(({ x, row }) => !(row === 2 && x > stretch.from && x < stretch.to))
-  .map(({ row: _, ...tree }) => tree)
+  .map(({ row: _, ...tree }): Planting => tree)
+  .concat(
+    quay.map(([x, z], i) => ({
+      x,
+      z,
+      height: 13.2 + 2.2 * ((i * 0.618) % 1),
+      angle: i * 2.4 + 1,
+      width: 0.78 + 0.16 * ((i * 0.37) % 1),
+      lift: levels.quay,
+    })),
+  )

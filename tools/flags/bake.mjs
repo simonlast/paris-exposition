@@ -45,11 +45,20 @@ function run(name) {
   return { frames, nx, ny, fps }
 }
 
-// The contacts leave the net a little rough. Take that out, but not the folds.
+// The contacts leave the net a little rough. Take that out, but not the folds, and
+// keep layers that lie together from sinking into each other on the way.
 function eased(p, nx, ny) {
   const out = Float32Array.from(p)
+  for (let round = 0; round < 3; round++) {
+    soften(out, nx, ny, 3)
+    for (let k = 0; k < 3; k++) separate(out, nx, ny)
+  }
+  soften(out, nx, ny, 1)
+  return out
+}
+function soften(out, nx, ny, passes) {
   const id = (i, j) => 3 * (j * (nx + 1) + i)
-  for (let pass = 0; pass < 9; pass++) {
+  for (let pass = 0; pass < passes; pass++) {
     const now = Float32Array.from(out)
     for (let j = 0; j <= ny; j++)
       for (let i = 1; i <= nx; i++)
@@ -62,7 +71,49 @@ function eased(p, nx, ny) {
           if (w) out[id(i, j) + e] = c + 0.4 * (sum / w - c)
         }
   }
-  return out
+}
+// Pushes points of separate folds apart until a corner of one can't lie in a mesh of
+// the other. Points up to two steps apart in the net are neighbours, not folds.
+function separate(p, nx, ny) {
+  const across = nx + 1,
+    n = across * (ny + 1)
+  const wide =
+    0.78 * Math.hypot(p[3 * across] - p[0], p[3 * across + 1] - p[1], p[3 * across + 2] - p[2])
+  const cells = new Int32Array(1 << 14).fill(-1),
+    next = new Int32Array(n)
+  const key = (x, y, z) => ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & (cells.length - 1)
+  const cell = (k, e) => Math.floor(p[3 * k + e] / wide)
+  for (let k = 0; k < n; k++) {
+    const c = key(cell(k, 0), cell(k, 1), cell(k, 2))
+    next[k] = cells[c]
+    cells[c] = k
+  }
+  for (let k = 0; k < n; k++) {
+    if (k % across === 0) continue
+    const x = cell(k, 0),
+      y = cell(k, 1),
+      z = cell(k, 2)
+    for (let a = -1; a <= 1; a++)
+      for (let b = -1; b <= 1; b++)
+        for (let c = -1; c <= 1; c++)
+          for (let m = cells[key(x + a, y + b, z + c)]; m >= 0; m = next[m]) {
+            if (m <= k || m % across === 0) continue
+            const near = Math.abs((m % across) - (k % across)) <= 2
+            if (near && Math.abs(Math.floor(m / across) - Math.floor(k / across)) <= 2) continue
+            const dx = p[3 * k] - p[3 * m],
+              dy = p[3 * k + 1] - p[3 * m + 1],
+              dz = p[3 * k + 2] - p[3 * m + 2]
+            const far = Math.sqrt(dx * dx + dy * dy + dz * dz)
+            if (far >= wide || far < 1e-6) continue
+            const push = (0.5 * (wide - far)) / far
+            p[3 * k] += push * dx
+            p[3 * k + 1] += push * dy
+            p[3 * k + 2] += push * dz
+            p[3 * m] -= push * dx
+            p[3 * m + 1] -= push * dy
+            p[3 * m + 2] -= push * dz
+          }
+  }
 }
 
 // How much of the sky and sun the rest of the cloth leaves open to each point:

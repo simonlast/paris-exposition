@@ -220,7 +220,7 @@ export function hang(spec) {
   const push = new Float64Array(3 * n),
     gale = [0, 0, 0]
   const grip = spec.grip ?? 0.015
-  const thick = spec.thick ?? 0.55 * (span[0] ?? 0.04)
+  const thick = spec.thick ?? 0.8 * (span[0] ?? 0.04)
   const cells = new Int32Array(1 << 14),
     next = new Int32Array(n)
   const bucket = (x, y, z) => ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & (cells.length - 1)

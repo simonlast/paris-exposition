@@ -89,6 +89,9 @@ const outerClearing = (x: number, z: number) =>
   jouetClearing(x, z) ||
   maubourgClearing(x, z) ||
   victorClearing(x, z) ||
+  // Nothing grew on the place at the Pont des Invalides but the rows of the Cours
+  // (A-144_0024).
+  (x > -300 && x < -244 && z > -150 && z < -92) ||
   onPlan(x, z) ||
   // Estimated trunks do not stand in the boards round the gardens.
   (z < 0 && fenceHit(x, z, 0.45))
@@ -690,7 +693,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
     const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
     // Beyond the plate they grow back to the height of the rest.
-    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    const height = T.MathUtils.lerp(
+      Math.min(seen, t.height),
+      t.height,
+      T.MathUtils.smoothstep(t.z, 472, 495),
+    )
     return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
   }
   const oldElm = (t: Planting): Planting => {
