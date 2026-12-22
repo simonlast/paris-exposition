@@ -251,8 +251,8 @@ function roof(f: Form, inside: number, from: number, to: number, rim: number) {
 }
 
 // Zofia Stryjeńska's The Twelve Months, copied by tools/polish_hall.py. Six of
-// the eight walls carry two months each. Nothing legible of September and
-// October is known, so that wall has its frieze and flowers round plain blue.
+// the eight walls carry two months each. No open photograph shows September
+// and October, so that wall has her wreaths and pilasters on blue, and no figures.
 const months: Record<number, string> = {
   1: 'may',
   2: 'march',

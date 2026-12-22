@@ -59,6 +59,17 @@ function standIn(tone: number) {
   ctx.fillRect(0, 0, 1, 1)
   return canvas
 }
+const load = (map: T.Texture, name: string) =>
+  void fetchPicture(map, './paintings/' + name + '.webp').catch((e) => console.warn(e))
+// One picture for a material that draws the rest of its surface itself.
+export function picture(name: string, tone: number) {
+  const map = new T.Texture(standIn(tone))
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 8
+  map.needsUpdate = !!map.image
+  if (map.image) load(map, name)
+  return map
+}
 async function fetchPicture(map: T.Texture, url: string) {
   const response = await fetch(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
@@ -174,6 +185,6 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
     mesh.applyMatrix4(at)
     mesh.receiveShadow = true
     scene.add(mesh)
-    if (map.image) void fetchPicture(map, './paintings/' + name + '.webp').catch((e) => console.warn(e))
+    if (map.image) load(map, name)
   }
 }
