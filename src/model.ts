@@ -837,12 +837,12 @@ export function standHeight(x: number, z: number) {
 // floors there. `low` is on a visitor who is on the lower one.
 export type Spot = { x: number; z: number; low?: boolean }
 export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
-// The floor that a stride leads to. It never leads up or down a wall.
+// The floor that a stride leads to. Steps are at most 32 cm, higher edges are walls.
 export function foothold(from: Spot, x: number, z: number): Spot | undefined {
   if (!inFair(x, z)) return
   const here = floorAt(from)
-  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 1) return { x, z }
-  if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 1) return { x, z, low: true }
+  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
+  if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 0.45) return { x, z, low: true }
 }
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
 // stuck in a narrowing lane even when there is no obstruction ahead.
