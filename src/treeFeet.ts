@@ -7,10 +7,11 @@ import { Crowd } from './renderer/crowd.ts'
 // It thins out into the gravel, so no edge shows.
 function heap() {
   const rings = [
-    [0, 0.15],
-    [0.34, 0.1],
-    [0.68, 0.03],
-    [1, 0.006],
+    [0, 0.13],
+    [0.24, 0.1],
+    [0.42, 0.055],
+    [0.7, 0.022],
+    [1, 0.008],
   ]
   const n = 12
   const p: number[] = [],
@@ -44,9 +45,6 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
     roughness: 1,
     transparent: true,
     depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
   })
   material.customProgramCacheKey = () => 'tree-feet'
   material.onBeforeCompile = (s) => {
@@ -71,7 +69,7 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
         vec2 at=mod(vFoot.xy,97.);
         float broad=grit(at*3.1), fine=mix(grit(at*23.),.5,smoothstep(.02,.06,px)), crumb=mix(grit(at*71.),.5,smoothstep(.006,.02,px));
         // Moist and dark at the bark, dry crumbs further out, a few dead leaves.
-        diffuseColor.rgb=mix(vec3(.052,.037,.024),vec3(.15,.115,.078),smoothstep(.15,.95,vFoot.z+.35*(broad-.5)));
+        diffuseColor.rgb=mix(vec3(.085,.064,.043),vec3(.16,.125,.086),smoothstep(.15,.95,vFoot.z+.35*(broad-.5)));
         diffuseColor.rgb*=.55+.5*fine+.4*crumb;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.105,.045),.8*smoothstep(.8,.86,fine)*step(.45,broad));
         diffuseColor.a=(1.-smoothstep(.5,.97,vFoot.z+.4*(broad-.5)+.16*(fine-.5)));`,
