@@ -75,7 +75,7 @@ export const stuffs = {
     weather: 0.35,
   },
   // Worn bronze of the woman with the sword: grey olive, green-grey where rain has run (A45568S).
-  olive: {
+  wornBronze: {
     colour: 0x524c3f,
     bloom: 0x8b8e80,
     hollow: 0x1a1812,
@@ -182,7 +182,7 @@ export const sites: Site[] = [
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',
     cast: 'clichy-sword',
-    stuff: 'olive',
+    stuff: 'wornBronze',
     ...swordBearer,
     facing: 89.5,
     reach: 45,
