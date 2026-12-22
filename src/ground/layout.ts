@@ -310,10 +310,10 @@ export function setts(x: number, z: number) {
 }
 
 // The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
-// them (A45693S). It runs past the edge of the chart. GLSL, signed metres.
+// them (A45693S), from kerb to kerb. It runs past the edge of the chart. GLSL, signed metres.
 export const quaySettsGLSL = `
 float quaySetts(vec2 p){
-  return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+  return max(abs(p.y+.1*p.x-90.75)/1.005-7.05,111.-p.x);
 }`
 
 // A tramway crosses the setts to the steps of Italy: two rails with the current
@@ -350,7 +350,7 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
   float own=fract(sin(dot(stone,vec2(39.35,11.13)))*753.55);
   float chosen=smoothstep(-.06,.06,share-fract(sin(dot(stone,vec2(12.99,78.23)))*437.58));
   float worn=mix(chosen,share,smoothstep(.05,.16,px));
-  float tone=mix(.36,.64,worn)*mix(.88+.24*own,1.,smoothstep(.05,.16,px));
+  float tone=mix(.42,.6,worn)*mix(.92+.16*own,1.,smoothstep(.05,.16,px));
   vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
   for(int i=0;i<${relaid.length};i++){
     vec2 inside=min(p-square[i].xy,square[i].zw-p)+.12*(fine.b-.5);

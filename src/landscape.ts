@@ -694,6 +694,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // Nor in the way of a gate whose place is known.
   const barring = (t: { x: number; z: number }) =>
     gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
+  // A45647S looks past the well at the library of Reims with nothing in the way.
+  const reading = (t: { x: number; z: number }) => Math.hypot(t.x - 313, t.z + 181.7) < 9
   // The trees by the river east of plot 53 grow on the terrace of eastQuay.ts,
   // below the street. Estimated ones at street level would hang in the air.
   const hanging = (t: Planting) => {
@@ -703,6 +705,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   }
   const spare = (t: Planting) =>
     !housed(t) &&
+    !reading(t) &&
     !hanging(t) &&
     (t.lift !== undefined || !belowAvenue(t.x, t.z)) &&
     !barring(t) &&

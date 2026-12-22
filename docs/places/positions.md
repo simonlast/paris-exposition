@@ -38,7 +38,7 @@ From IGN's open archive, Licence Ouverte 2.0. The files are in the shared projec
 
 ### The right bank stands on the official plans
 
-Since release 22 everything north of the river follows plans VI, VII, IX and XI of the [official report](https://cnum.cnam.fr/pgi/redir.php?ident=GDFOLXAE11&onglet=c). They may be measured and linked, not published. Laid over IGN's survey photographs of today and of 1950 to 1965, with the bridge, the river walls and the palaces as marks, each is right to about a metre.
+Since release 24 everything north of the river follows plans VI, VII, IX and XI of the [official report](https://cnum.cnam.fr/pgi/redir.php?ident=GDFOLXAE11&onglet=c). They may be measured and linked, not published. Laid over IGN's survey photographs of today and of 1950 to 1965, with the bridge, the river walls and the palaces as marks, each is right to about a metre.
 
 | Plan | Ground | Frame |
 | --- | --- | --- |

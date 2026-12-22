@@ -48,20 +48,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45671S",
-   "score": 87,
-   "guess": "x 324, z -182, yaw -132, looking south-west. Fair: the arcade in the sun faces east, the plain tower side north, with open light towards the river on the left",
-   "why": "The Provence house with its tower and arcade. No located view of this pavilion yet",
-   "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A45402",
-   "score": 86,
-   "guess": "x 315, z -158, yaw 0, looking north along the arcade. Rough: same arcade as A45671S, seen from its far end by the well",
-   "why": "Well and arcade, with a small temple front marked BIBLIOTHÈQUE behind that does not match any building in our list of positions",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A47087S",
    "score": 85,
    "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
@@ -109,13 +95,6 @@
    "guess": "x -35.27, z 305.18, eye 0.81, yaw 70.42, pitch -1.43, roll -0.50, fov 32.52, shift 0.235 (0.4% on the tower, 0.6% with basin and urns at their places on the air photograph). A hedge of our Collectionneur garden stands around the camera, and our basin and statue group are misplaced. Open it when both are corrected",
    "why": "Across the avenue to the wine tower, with the basin and the No. 38 dome",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A46128S",
-   "score": 80,
-   "guess": "x 287, z -151, yaw -30, looking north-west. Rough: the statue shows through the arches to the left, the pergola steps are on the right, and trees line the walk",
-   "why": "The long court wall of Provence from the tree-lined walk: arches, pergola and steps",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "ign-D-117_0024",
@@ -207,13 +186,6 @@
    "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
    "why": "The same check on the west side, in warm October light with planting",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A46145S",
-   "score": 72,
-   "guess": "x 286, z -166, yaw -96, looking west. Fair: the arched wall is on the left and the statue closes the court, as in A46128S",
-   "why": "Inside the Provence court, with the faun group and the big shingled roof of the next pavilion, probably number 70",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "ign-D-117_0035",
@@ -839,11 +811,7 @@
   },
   {
    "id": "A45646S",
-   "why": "near-copy of A45402"
-  },
-  {
-   "id": "A45647S",
-   "why": "near-copy of A45402"
+   "why": "near-copy of A45647S"
   },
   {
    "id": "A45672S",
@@ -854,12 +822,8 @@
    "why": "near-copy of A46128S"
   },
   {
-   "id": "A46192S",
-   "why": "near-copy of A46128S"
-  },
-  {
    "id": "A46193S",
-   "why": "near-copy of A46128S"
+   "why": "near-copy of A46192S"
   },
   {
    "id": "A46146S",
@@ -1348,6 +1312,10 @@
   {
    "id": "A45413S",
    "why": "near-copy of A45414S"
+  },
+  {
+   "id": "A45402",
+   "why": "near-copy of A45647S, three weeks earlier"
   }
  ]
 }
