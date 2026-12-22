@@ -29,11 +29,15 @@ export function body(f: Mason) {
         wing.windows.map((w) => s * (z - w)),
       ),
     )
-    f.at(s * wing.porch, 0, (wing.joint + wing.back) / 2, s * -90, () => stage(f, (wing.joint - wing.back) / 2, 0))
+    f.at(s * wing.porch, 0, (wing.joint + wing.back) / 2, s * -90, () =>
+      stage(f, (wing.joint - wing.back) / 2, 0),
+    )
     // Plain returns where the masses step.
     f.use('travertine', tones.wall)
     f.at((s * (S + wing.half)) / 2, 0, back, 180, () => plain(f, (S - wing.half) / 2, L.band, L.meander))
-    f.at((s * (wing.half + wing.porch)) / 2, 0, wing.joint, 0, () => plain(f, (wing.porch - wing.half) / 2, L.band, L.middle))
+    f.at((s * (wing.half + wing.porch)) / 2, 0, wing.joint, 0, () =>
+      plain(f, (wing.porch - wing.half) / 2, L.band, L.middle),
+    )
   }
   // A plain core stops daylight showing through the joints between castings.
   f.use('travertine', tones.shadow)
@@ -43,7 +47,8 @@ export function body(f: Mason) {
   roofs(f)
   bollards(f)
 }
-const plain = (f: Mason, w: number, b: number, t: number) => f.quad([-w, b, 0], [w, b, 0], [w, t, 0], [-w, t, 0])
+const plain = (f: Mason, w: number, b: number, t: number) =>
+  f.quad([-w, b, 0], [w, b, 0], [w, t, 0], [-w, t, 0])
 
 const trace: Point[] = [
   [half, 0],
@@ -72,8 +77,7 @@ function plinth(f: Mason) {
   for (const s of both)
     for (const [x, z, turn] of spots)
       f.at(s * x, L.band - 0.19, z, s * turn, () => f.at(0, 0, 0.205, 0, () => lily(f)))
-  for (const s of both)
-    for (const x of [1.78, 3.18]) f.at(s * x, L.band - 0.19, 0.915, 0, () => lily(f))
+  for (const s of both) for (const x of [1.78, 3.18]) f.at(s * x, L.band - 0.19, 0.915, 0, () => lily(f))
 }
 function cornices(f: Mason) {
   // Hall storeys first, then the cornice that becomes the eave of the wing.
@@ -92,7 +96,14 @@ function cornices(f: Mason) {
     [half, back],
     [S, back],
   ].map(([x, z]): Point => [x, z])
-  const crown: Point[] = [[-half, 0], [half, 0], [half, F], [S, F], [S, back], [top[0][0], top[0][1]]]
+  const crown: Point[] = [
+    [-half, 0],
+    [half, 0],
+    [half, F],
+    [S, F],
+    [S, back],
+    [top[0][0], top[0][1]],
+  ]
   const ring: Point[] = [[-half, back], [-S, back], [-S, F], [-half, F], ...crown]
   run(f, ring, stone.upper)
   egg(f, ring, L.egg + 0.155, 0.115, 0.205, 0.105)
@@ -108,11 +119,11 @@ function cornices(f: Mason) {
 }
 function attic(f: Mason) {
   const base = L.lip - 0.1
-  f.use('brick')
+  f.use('brick', 0xffffff)
   f.quad([-half, base, 0], [half, base, 0], [half, L.attic, 0], [-half, L.attic, 0])
   for (const s of both)
     f.at(s * half, 0, back / 2, s * -90, () => {
-      f.use('brick')
+      f.use('brick', 0xffffff)
       plain(f, -back / 2, base, L.attic)
     })
   // The west wall above the wing is plain render with two small lights.
@@ -182,7 +193,7 @@ function quoins(f: Mason, x: number, hand: number, b: number, t: number) {
 // One undivided bay. `open` names the free edge that carries the roundels.
 function stage(f: Mason, w: number, open: number) {
   rustic(f, -w, w, open ? [open * (w - 0.24)] : [-w + 0.3, w - 0.3])
-  f.use(open ? 'travertine' : 'brick', open ? tones.pier : undefined)
+  f.use(open ? 'travertine' : 'brick', open ? tones.pier : 0xffffff)
   const top = open ? L.meander : L.middle
   plain(f, w, 7.42, top)
   if (!open) for (const s of both) quoins(f, s * w, s, L.string, 13.6)
@@ -194,7 +205,7 @@ function flank(f: Mason, w: number, windows: number[]) {
     const [a, b] = [stops[i], stops[i + 1]]
     rustic(f, a, b, i === 0 ? [a + 0.24] : i === stops.length - 2 ? [b - 0.24] : [])
   }
-  f.use('brick')
+  f.use('brick', 0xffffff)
   const upper = Math.abs(w - (F - back) / 2) < 0.01 ? L.meander : L.middle
   const holes = windows.map((c) => rect(c - 1.7, L.string + 0.05, c + 1.7, 10.95))
   f.slab(rect(-w, 7.42, w, upper), -0.25, 0.25, holes)
@@ -241,14 +252,25 @@ function opening(f: Mason, frame: number) {
     f.box(0, y, -0.15, 2 * e, 0.022, 0.018)
     if (y + 0.18 < n.spring)
       for (const x of [-0.405, -0.135, 0.135, 0.405])
-        f.tube(arc(x, y + 0.195, 0.085, 0, 2 * Math.PI, 10).map(([X, Y]): XYZ => [X, Y, -0.14]), 0.008, 4)
+        f.tube(
+          arc(x, y + 0.195, 0.085, 0, 2 * Math.PI, 10).map(([X, Y]): XYZ => [X, Y, -0.14]),
+          0.008,
+          4,
+        )
   }
   // Panel over the string course: sunk field, stepped head with small ears.
   const P = { half: 1.7, foot: L.string, head: 10.95 }
   f.use('travertine', tones.wall)
-  f.slab(rect(-P.half - 0.25, P.foot, P.half + 0.25, P.head + 0.1), -0.2, 0.28, [rect(-P.half, P.foot + 0.3, P.half, P.head - 0.12)])
+  f.slab(rect(-P.half - 0.25, P.foot, P.half + 0.25, P.head + 0.1), -0.2, 0.28, [
+    rect(-P.half, P.foot + 0.3, P.half, P.head - 0.12),
+  ])
   f.use('marble', tones.tablet)
-  f.quad([-P.half, P.foot + 0.3, -0.12], [P.half, P.foot + 0.3, -0.12], [P.half, P.head - 0.12, -0.12], [-P.half, P.head - 0.12, -0.12])
+  f.quad(
+    [-P.half, P.foot + 0.3, -0.12],
+    [P.half, P.foot + 0.3, -0.12],
+    [P.half, P.head - 0.12, -0.12],
+    [-P.half, P.head - 0.12, -0.12],
+  )
   f.use('marble', tones.trim)
   f.box(0, P.foot, 0.08, 2 * P.half + 0.7, 0.3, 0.3, 0.02)
   const head: Point[] = [
@@ -298,12 +320,29 @@ function porch(f: Mason) {
       f.box(c, 3.4, -0.4, 1, 2.3, 0.02)
       f.use('iron', 0x24211e)
       for (const x of [-0.24, 0, 0.24]) f.box(c + x, 3.5, -0.12, 0.02, 1.95, 0.02)
-      for (let i = 0; i < 6; i++) f.tube(arc(c, 3.75 + i * 0.3, 0.14, 0, 2 * Math.PI, 12).map(([x, y]): XYZ => [x, y, -0.11]), 0.009, 4)
+      for (let i = 0; i < 6; i++)
+        f.tube(
+          arc(c, 3.75 + i * 0.3, 0.14, 0, 2 * Math.PI, 12).map(([x, y]): XYZ => [x, y, -0.11]),
+          0.009,
+          4,
+        )
     }
     // Upper wall in large squared blocks.
     f.use('travertine', tones.pier)
     const round = arc(0, arch.spring, arch.half, 0, Math.PI, 28)
-    f.slab([[-jamb, 0], [-arch.half, 0], ...round.slice().reverse(), [arch.half, 0], [jamb, 0], [jamb, L.frieze], [-jamb, L.frieze]], -0.9, 0.9)
+    f.slab(
+      [
+        [-jamb, 0],
+        [-arch.half, 0],
+        ...round.slice().reverse(),
+        [arch.half, 0],
+        [jamb, 0],
+        [jamb, L.frieze],
+        [-jamb, L.frieze],
+      ],
+      -0.9,
+      0.9,
+    )
     f.slab(rect(-w, L.frieze, w, L.middle), -0.4, 0.4, [])
     // Archivolt with voussoirs.
     f.use('marble', tones.trim)
@@ -350,9 +389,16 @@ function porch(f: Mason) {
         [3.72, 5.16],
         [5.72, 7.58],
       ]) {
-        f.slab(rect(c - 0.56, y, c + 0.56, Y), 0.255, 0.04, [rect(c - 0.47, y + 0.09, c + 0.47, Y - 0.09)])
+        f.slab(rect(c - 0.56, y, c + 0.56, Y), 0.255, 0.04, [
+          rect(c - 0.47, y + 0.09, c + 0.47, Y - 0.09),
+        ])
         f.use('travertine', tones.shadow)
-        f.quad([c - 0.47, y + 0.09, 0.263], [c + 0.47, y + 0.09, 0.263], [c + 0.47, Y - 0.09, 0.263], [c - 0.47, Y - 0.09, 0.263])
+        f.quad(
+          [c - 0.47, y + 0.09, 0.263],
+          [c + 0.47, y + 0.09, 0.263],
+          [c + 0.47, Y - 0.09, 0.263],
+          [c - 0.47, Y - 0.09, 0.263],
+        )
         f.use('marble', tones.trim)
       }
     }
@@ -418,7 +464,8 @@ function gates(f: Mason, half: number) {
         for (const y of [0.05, 0.47, 1.35, 2.5]) f.box(0, y, 0, w, 0.035, 0.035)
         for (const x of [-w / 2, 0, w / 2]) f.box(x, 0, 0, 0.04, x ? 2.75 : 3.1, 0.04)
         for (const q of both)
-          for (let i = 0; i < 6; i++) f.bar([q * 0.03, 0.5 + i * 0.15, 0], [q * (w / 2), 0.38 + i * 0.15 + 0.35, 0], 0.02)
+          for (let i = 0; i < 6; i++)
+            f.bar([q * 0.03, 0.5 + i * 0.15, 0], [q * (w / 2), 0.38 + i * 0.15 + 0.35, 0], 0.02)
         for (const q of both)
           for (let j = 0; j < 4; j++)
             for (const e of both) {
@@ -427,7 +474,11 @@ function gates(f: Mason, half: number) {
               const curl: XYZ[] = Array.from({ length: 15 }, (_, i) => {
                 const t = i / 14,
                   a = e * t * 3 * Math.PI
-                return [c + 0.12 * (1 - 0.75 * t) * Math.cos(a), y + 0.12 * (1 - 0.75 * t) * Math.sin(a), 0]
+                return [
+                  c + 0.12 * (1 - 0.75 * t) * Math.cos(a),
+                  y + 0.12 * (1 - 0.75 * t) * Math.sin(a),
+                  0,
+                ]
               })
               f.tube(curl, 0.01, 4)
             }
@@ -473,8 +524,13 @@ function slope(f: Mason, { half: w, rise, reach, from = -w }: Slope) {
 function hip(f: Mason, a: XYZ, b: XYZ, r = 0.13) {
   f.use('tile', 0xc4b6a2)
   const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.45)
-  const at = (t: number): XYZ => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
-  for (let i = 0; i < n; i++) f.tube([at(i / n), at(Math.min(1, (i + 1.08) / n))], (t) => r * (1 - 0.15 * t), 8)
+  const at = (t: number): XYZ => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+  ]
+  for (let i = 0; i < n; i++)
+    f.tube([at(i / n), at(Math.min(1, (i + 1.08) / n))], (t) => r * (1 - 0.15 * t), 8)
 }
 function roofs(f: Mason) {
   // Hall. Four equal slopes meet a short ridge along the front.
@@ -489,7 +545,16 @@ function roofs(f: Mason) {
     [half, back],
     [-half, back],
   ]
-  run(f, ring, [[0, y - 0.05], [o, y - 0.03], [o, y]], true)
+  run(
+    f,
+    ring,
+    [
+      [0, y - 0.05],
+      [o, y - 0.03],
+      [o, y],
+    ],
+    true,
+  )
   f.at(0, 0, back / 2, 0, () => {
     const long = { half: w, rise, reach: (s: number) => Math.min(d, w - Math.abs(s)) }
     const end = { half: d, rise, reach: (s: number) => d - Math.abs(s) }
@@ -511,7 +576,15 @@ function roofs(f: Mason) {
   ] as const) {
     f.use('tile', 0xb7a690)
     const path = at === L.crown ? ring : ring.slice(0, 2)
-    along(f, path, at - 0.01, out - 0.09, 0.42, () => f.box(0, 0, 0, 0.13, 0.07, 0.2, 0.02), at === L.crown)
+    along(
+      f,
+      path,
+      at - 0.01,
+      out - 0.09,
+      0.42,
+      () => f.box(0, 0, 0, 0.13, 0.07, 0.2, 0.02),
+      at === L.crown,
+    )
   }
   // Tiled ledge where the attic stands back from each flank.
   for (const s of both) {
@@ -520,7 +593,17 @@ function roofs(f: Mason) {
       const w = (F - back) / 2 + 0.36
       slope(f, { half: w, rise: 0.36, reach: (q) => Math.min(reachIn, w + s * q) })
       f.use('tile', 0xa99a87)
-      along(f, [[-w, 0], [w, 0]], 0, 0, 0.42, () => antefix(f, 0.11))
+      along(
+        f,
+        [
+          [-w, 0],
+          [w, 0],
+        ],
+        0,
+        0,
+        0.42,
+        () => antefix(f, 0.11),
+      )
     })
     f.at(s * (S + 0.36 - reachIn / 2), L.lip, F + 0.36, 0, () =>
       slope(f, { half: reachIn / 2, rise: 0.36, reach: (q) => Math.max(0, reachIn / 2 - s * q) }),
@@ -540,19 +623,40 @@ function roofs(f: Mason) {
       // West is towards +x here on the north side and -x on the south.
       slope(f, { half: w, rise: pitch, reach: (q) => Math.min(p, w - s * q) })
       f.use('tile', 0xa99a87)
-      along(f, [[-w, 0], [w, 0]], -0.02, 0, 0.39, () => antefix(f, 0.105))
+      along(
+        f,
+        [
+          [-w, 0],
+          [w, 0],
+        ],
+        -0.02,
+        0,
+        0.39,
+        () => antefix(f, 0.105),
+      )
     })
     hip(f, [s * p, eave + 0.06, tail], [0, ridge + 0.06, tail + p])
   }
   f.at(0, eave, tail, 180, () => {
     slope(f, { half: p, rise: pitch, reach: (q) => p - Math.abs(q) })
     f.use('tile', 0xa99a87)
-    along(f, [[-p, 0], [p, 0]], -0.02, 0, 0.39, () => antefix(f, 0.105))
+    along(
+      f,
+      [
+        [-p, 0],
+        [p, 0],
+      ],
+      -0.02,
+      0,
+      0.39,
+      () => antefix(f, 0.105),
+    )
   })
   hip(f, [0, ridge + 0.07, tail + p], [0, ridge + 0.07, back], 0.15)
   // Soffit between the wing wall and the wider eave of the porch.
   f.use('marble', tones.trim)
-  for (const s of both) f.box((s * (e + p)) / 2, eave - 0.06, (back + wing.joint) / 2, p - e + 0.02, 0.05, back - wing.joint)
+  for (const s of both)
+    f.box((s * (e + p)) / 2, eave - 0.06, (back + wing.joint) / 2, p - e + 0.02, 0.05, back - wing.joint)
 }
 // Round-headed stone bollards against the foot of the walls.
 function bollards(f: Mason) {
@@ -568,7 +672,10 @@ function bollards(f: Mason) {
         [0.93, 0.29],
         [0.98, 0.29],
         [0.99, 0.275],
-        ...Array.from({ length: 6 }, (_, i) => [1.08 + 0.27 * Math.sin((i * Math.PI) / 10), 0.27 * Math.cos((i * Math.PI) / 10)]),
+        ...Array.from({ length: 6 }, (_, i) => [
+          1.08 + 0.27 * Math.sin((i * Math.PI) / 10),
+          0.27 * Math.cos((i * Math.PI) / 10),
+        ]),
         [1.35, 0.001],
       ],
       18,

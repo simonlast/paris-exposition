@@ -1,17 +1,60 @@
-# Italie, the projecting end of plot 83
+# Italie, plot 83
 
-[Agence Rol 100132, 21 April 1925](https://gallica.bnf.fr/ark:/12148/btv1b53145086f), BnF Gallica public domain, and [Auguste Léon A73765X, 12 May](https://collections.albert-kahn.hauts-de-seine.fr/document/exposition-des-arts-decoratifs-le-port-des-champs-elysees-avec-la-peniche-delices-de-paul-poiret-le-restaurant-turc-la-corne-d-or-devant-le-grand-palais-et-le-restaurant-la-tamise-vu-depuis-le-quai-d-orsay/617a7a42cf8b8968b337dafb) show a steeply foreshortened western return and a tiled hip above the British pavilion. Keep the plan bearing −5.71° and measure in the frame of plot 83 at X −48.88, Z −124.55. Local u runs east along the quay, v towards the river.
+Armando Brasini, architect. The pavilion is a tall hall facing the avenue with a lower wing behind it, on one axis. Code in `src/italy`, dimensions in `src/italy/plan.ts`.
 
-| Native pixel coordinates | 751 | A73765X |
+## Sources
+
+| Source | Settles | Terms |
 |---|---|---|
-| SW eave |638,2150|1377,566|
-| SE eave |1277,2153|1540,578|
-| NW eave |518,2226|1250,584|
-| S ridge |899,2059|1401,540|
-| Dark opening held out |617,2270|1341,608|
+| [Brasini's drawings, 1924](https://collezionistoriche.polito.it/it//oggetti/3468-esposizione-di-parigi-1925-padiglione-italiano), Politecnico di Torino MC.176. Dimensioned 1:50 plan and rear elevation online | Every plan width and depth, west front | Link only |
+| [A47919S](../../public/photos/full/A47919S.jpg), [A47918S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-italie/617a7a42cf8b8968b337acbd), Léon, 5 November 1925 | Heights, mouldings and foot of the front in low sun | CC0 |
+| [A45523S](../../public/photos/full/A45523S.jpg), A45524S, Léon, 14 June 1925 | Brickwork, cornice, door, capitals | CC0 |
+| [A45525](../../public/photos/full/A45525.jpg), Léon, 14 June 1925 | North flank, neighbours, tubs, kiosk | CC0 |
+| [Lombardy print](https://www.lombardiabeniculturali.it/fotografie/schede/IMM-6m030-0001617/) | South flank: windows, panels, roundels, dedication “Venetia et Histria” | Link only |
+| [POP 00159502](https://pop.culture.gouv.fr/notice/memoire/00159502) | Front and side together | Link only |
+| IGN aerials, 24 May 1925 | Hipped roofs, tiled ledge of the attic, wing on the axis | Licence Ouverte 2.0 |
+| [Rol 751](https://gallica.bnf.fr/ark:/12148/btv1b53145086f), A73765X | Roof and south flank from the river | Public domain, CC0 |
+| A47910, A47911, Léon, November 1925 | Entrance hall and a furnished room. Not modelled yet | CC0 |
 
-The closest points on each pair of rays differ by 0.20–0.53 m on the roof and 0.07 m at the opening. With a level eave and four equal slopes the joint fit gives u15.975 v4.737, width 13.144, depth 17.330, eave Y18.904 and ridge Y21.604. Allowing a free bearing gives −6.744° and reduces depth by 0.595 m. Both cameras agree on the projecting end within 10 px after rounding to centimetres. The two independent aperture rays hit one recessed backing. In A45536 the corner is visible very near the right edge. The trial residual there is about 20 px left and 50 px high. Do not move either primary station to eliminate that difference.
+All Léon images courtesy Musée départemental Albert-Kahn, Département des Hauts-de-Seine.
 
-The [June avenue view A45525](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-italie/617a7a42cf8b8968b3379ef4), [A45523S, 14 June](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-italie/617a7a42cf8b8968b3379ef3) and [A47918S, 5 November](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-italie/617a7a42cf8b8968b337acbd) show paired blind arches, lower roundels, two large column bases and an eight-panel door below three circular openings. On A45525 at half size, rectify corners (518,194), (1035,112), (1037,808), (513,798) to a face 16.5 m wide and 18.9 m tall. This gives column axes about 2.46 m either side of the centre, arches at ±4.32 m and a threshold near 0.85 m. Treat depth, finish, stair count, western wing and rear mass as estimates. Figures, carved order, ornate door treatment, lettering, furniture and small trees remain unmodelled. The door is closed. Six physical steps reach the threshold.
+## Position
 
-All Léon images courtesy Musée départemental Albert-Kahn, Département des Hauts-de-Seine, CC0. Run `node --test tests/italy.test.mjs tests/model.test.mjs` to check the two cameras, inward depth at the return, arch profile, stair heights and approaches. The public plan records the original axis. The independent river study is a check on the local fit.
+The front piers stand at X −27.37, Z −126.6, bearing −5.71°. The evidence disagrees:
+
+- Plumet's general plan puts the axis at Z −126.8. A45536 fits best at −126.6. The gap to the British pavilion in A45525 also asks for about this position.
+- The two river views alone fit Z −122.05 with a rim at 18.9 m. At the chosen position their roof corners miss by up to about 60 px at 2560 px wide.
+
+The nearer witnesses were preferred. The former model followed the river views only and set the wing 4.7 m off the axis, which the plan, Plumet and the aerials all contradict.
+
+The coping stands at 19.7 m, scaled from the 16.4 m front of the 1:50 plan in A47919S. The former model had 18.9 m.
+
+## Cameras
+
+`src/italy/survey.ts`. Eye height is assumed to be 1.62 m. Root mean square misses are 0.57% of picture height for A45525 (18 corners), 0.47% for A47919S (18) and 0.46% for A45523S (13). The hour of the two front views comes from cast shadows: the corner of the great cornice falls about 2.2 m along and 0.8 m down the wall in A47919S, and almost straight down in A45523S.
+
+Brick courses repeat every 4.4 to 4.7 cm in the spectrum of both plates. The horizontal repeat near 36 cm is taken as one stretcher. In June sun the raked joints and set-back bricks cast shadows, in November the wall looks nearly flat. The material computes that relief from the direction of the sun.
+
+The tubs of A45525 fit within 4 px when seated on successive steps, and two of them only on a ledge 0.75 m up. A47919S and A45523S show the same ledge, a continuation of the two upper steps along the whole front.
+
+## Not documented
+
+- North flank below the string course is taken from the south flank.
+- Lower storey of the wing, and its windows below the cornice.
+- Inside of the west porch and its gates follow the drawing. No photograph has been found.
+- Depth of the recesses, the ledge and the attic setback were estimated from shadows.
+- Exact colours. The autochromes disagree between June and November.
+
+## Still to do, most visible first
+
+1. Two statues beside the inscription, the two flying Victories above it and the two roundel reliefs, from A47919S and A45523S.
+2. Lion masks along the coping, and the letters round both capitals.
+3. The Latin inscription and ITALIA over the door.
+4. Festoons, figures and dedications in the flank panels.
+5. The entrance hall behind an open door leaf, from A47910: vault and walls in patterned mosaic, Carrara niche and glass basin.
+6. The double-armed avenue lamp in front of the right pier, near X −16.5, Z −135.5.
+7. The setts and tram rails of the avenue in A45523S.
+
+Comparisons: [front, former and new](../reviews/italy/front.jpg), [June](../reviews/italy/june.jpg), [avenue](../reviews/italy/avenue.jpg).
+
+Run `node --test tests/italy.test.mjs` to check the outline in all three photographs, heights and depths, the steps and the tubs.

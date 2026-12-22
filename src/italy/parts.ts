@@ -3,17 +3,17 @@ import { level } from './plan.ts'
 
 // Travertine reads warm grey with cloudy patches, the mouldings paler.
 export const tones = {
-  pier: 0xc7c0b3,
-  wall: 0xc4bcaf,
-  niche: 0xb0a99c,
+  pier: 0xc7c3b9,
+  wall: 0xc4c0b6,
+  niche: 0xb0aca2,
   tuff: 0x9d9280,
   shadow: 0x978d7e,
-  trim: 0xe0dace,
-  tablet: 0xdcd6c9,
-  column: 0xddd5c6,
+  trim: 0xe0dcd3,
+  tablet: 0xdcd8cf,
+  column: 0xddd8ce,
   step: 0xd5cdbf,
-  course: 0xddd5c5,
-  boss: 0xb3a895,
+  course: 0xddd8cd,
+  boss: 0xb0a899,
   ribbon: 0xe6e2d8,
 }
 const half = (y: number, r: number, o: number): Point[] =>
@@ -111,7 +111,15 @@ export const stone: Record<string, Point[]> = {
 }
 
 // Egg and dart on the swelling member of a cornice.
-export function egg(f: Mason, path: Point[], y: number, o: number, pitch: number, h: number, closed = false) {
+export function egg(
+  f: Mason,
+  path: Point[],
+  y: number,
+  o: number,
+  pitch: number,
+  h: number,
+  closed = false,
+) {
   along(
     f,
     path,
@@ -153,7 +161,9 @@ export function meander(f: Mason, path: Point[], y: number, h: number, o: number
 export function lily(f: Mason) {
   f.use('marble', 0xd6c69c)
   for (const s of [-1, 0, 1])
-    f.at(0, 0, 0, 0, () => lobe(f, s * 0.075, s ? 0.03 : 0.055, 0, s ? 0.06 : 0.035, s ? 0.03 : 0.075, 0.035, 7, 2))
+    f.at(0, 0, 0, 0, () =>
+      lobe(f, s * 0.075, s ? 0.03 : 0.055, 0, s ? 0.06 : 0.035, s ? 0.03 : 0.075, 0.035, 7, 2),
+    )
   lobe(f, 0, -0.05, 0, 0.03, 0.05, 0.03, 6, 2)
   f.use('marble', tones.trim)
 }

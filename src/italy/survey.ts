@@ -1,0 +1,58 @@
+import type { Match } from '../matches'
+
+// Cameras for the Italian front, each solved on 13 to 18 corners of the
+// pavilion with an assumed standing eye of 1.62 m. Mean misses are under 0.6%
+// of picture height. See research/atlas/italy.md.
+export const survey: (Match & { scope: string })[] = [
+  {
+    id: 'A45525',
+    name: 'Italy',
+    ref: '83',
+    stop: 0,
+    x: 18.1279,
+    z: -144.9937,
+    y: 1.62,
+    eye: 1.62,
+    yaw: -116.4164,
+    pitch: -2.249,
+    roll: -0.3023,
+    fov: 34.1321,
+    shift: 0.3525,
+    aspect: 2560 / 1900,
+    scope: 'Front and north flank · statues, medallions and Victories to come',
+  },
+  {
+    id: 'A47919S',
+    name: 'Italy · Front in low winter sun',
+    ref: '83',
+    stop: 0,
+    x: 4.6305,
+    z: -131.2692,
+    y: 1.62,
+    eye: 1.62,
+    yaw: -97.994,
+    pitch: 0.2056,
+    roll: 0.3905,
+    fov: 51.7542,
+    shift: 0.2362,
+    aspect: 1520 / 2048,
+    scope: 'Whole front · statues, medallions and Victories to come',
+  },
+  {
+    id: 'A45523S',
+    name: 'Italy · Front and brickwork in June',
+    ref: '83',
+    stop: 0,
+    x: 11.6268,
+    z: -140.8556,
+    y: 1.62,
+    eye: 1.62,
+    yaw: -108.6479,
+    pitch: 0.2927,
+    roll: 0.4809,
+    fov: 40.4299,
+    shift: 0.2554,
+    aspect: 1520 / 2048,
+    scope: 'Whole front · statues, medallions and Victories to come',
+  },
+]

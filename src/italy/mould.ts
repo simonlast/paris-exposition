@@ -127,7 +127,17 @@ export function along(
   }
 }
 // Rounded lobe on a plane, for eggs, bosses and studs. Half extents.
-export function lobe(f: Mason, x: number, y: number, z: number, w: number, h: number, d: number, n = 8, m = 3) {
+export function lobe(
+  f: Mason,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  n = 8,
+  m = 3,
+) {
   const point = (i: number, j: number): { p: XYZ; n: T.Vector3 } => {
     const a = (i * 2 * Math.PI) / n,
       b = (j * Math.PI) / 2 / m

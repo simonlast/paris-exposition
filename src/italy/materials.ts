@@ -180,7 +180,10 @@ export function italianMaterials(finishes: Finishes) {
         s.vertexShader
           .replace('void main() {', `#define uv (uv*${uvSpan}.)\nvoid main() {`)
           .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb=color.rgb*color.rgb;')
-          .replace('#include <uv_vertex>', '#include <uv_vertex>' + (bump ? '\nvNormalMapUv=uv*1.35;' : ''))
+          .replace(
+            '#include <uv_vertex>',
+            '#include <uv_vertex>' + (bump ? '\nvNormalMapUv=uv*1.35;' : ''),
+          )
           .replace(
             '#include <begin_vertex>',
             '#include <begin_vertex>\nvPlan=uv;vSite=(modelMatrix*vec4(position,1.)).xyz;vUp=normal.y;',
@@ -194,8 +197,7 @@ export function italianMaterials(finishes: Finishes) {
     }
     return m
   }
-  return Object.fromEntries((Object.keys(patches) as ItalianFinish[]).map((k) => [k, make(k)])) as Record<
-    ItalianFinish,
-    T.MeshStandardMaterial
-  >
+  return Object.fromEntries(
+    (Object.keys(patches) as ItalianFinish[]).map((k) => [k, make(k)]),
+  ) as Record<ItalianFinish, T.MeshStandardMaterial>
 }

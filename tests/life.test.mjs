@@ -20,18 +20,13 @@ import { noticeBoard, signpost } from '../src/life/signs.ts'
 import { bicycle, chest, fountain } from '../src/life/street.ts'
 
 test('Furniture stands clear of buildings and of the camera stations', () => {
-  const things = [
-    ...seats.map(([x, z]) => ({ x, z })),
-    ...crates,
-    ...standards,
-    ...signposts,
-    ...kiosks,
-    ...chests,
-  ]
+  const things = [...seats.map(([x, z]) => ({ x, z })), ...crates, ...signposts, ...kiosks, ...chests]
   for (const { x, z } of things) {
     for (const p of places) assert.ok(!inside(p, x, z, 0.05), `${p.name} covers ${x}, ${z}`)
     assert.ok(hitsLife(x, z))
   }
+  // These tubs stand on the Italian steps and ledge, checked in italy.test.mjs.
+  for (const { x, z } of standards) assert.ok(hitsLife(x, z))
   // Boards stand in the planting, where nobody walks.
   for (const { x, z } of boards) assert.ok(hitsLife(x, z))
   for (const v of [...matches, ...survey, ...stops])
