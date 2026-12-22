@@ -25,6 +25,21 @@
 - In the third ten the nearest objects are the weakest: the archer in A45568S, the big pot and evergreens in A45514, the glass fountain in A45486, the barge in A73765X. Evergreens are a black pole or cone inside loose blades in every garden view.
 - Critics given an incomplete folder still answer. One had only walking views because the drawing had not finished. Its report was thrown away and a fresh critic used. Pack a folder only once `whole.jpg` is there.
 
+## First blind judging
+
+The river branch at f535e562, against the release 10 that it was built on, one fresh judge a photograph.
+
+| Photograph | Accuracy | Beauty | Outcome |
+|---|---|---|---|
+| CNAM-II-10, new palace dome | new | new | kept, 3 to 2.5 |
+| A46137S, chariot and roofline moved | new | tie | kept, 3 to 2.5 |
+| A45492, Invalides rebuilt | new | old | a tie, 3 each |
+| A45560S, new roofs behind | tie | tie | a tie, 3 each |
+
+- Draw a branch against the release that it was built on. Against a newer one, the judge sees changes that belong to somebody else.
+- A new dome under a grey haze loses its beauty even when its shape is better.
+- The same branch moves the summer clock by half an hour. That changes which faces are in sun in the walking views, and the judge counted it. Compare light changes on their own.
+
 ## Open
 
-- No improvement has been judged yet. The old pictures are kept, so each new version can be judged blind.
+- Release 12 is live and has fixes for several of these photographs. They are being drawn again and judged next.

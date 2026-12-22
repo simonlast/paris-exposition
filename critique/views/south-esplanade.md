@@ -122,6 +122,13 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 | Arch, a few steps away | fail |  | Boxes show below the curve, the chain holds on to nothing |
 | Pool, a few steps away | fail |  | Flat square leaves, a blank platform |
 
+**river f535e562, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. A grey-mauve veil lies over the Invalides, and the gilded ribs, pale drum and clear windows of the old version are lost.
+2. The mosaic arches, the two figures and the plants round the pool still decide the picture, and they are the same in both.
+
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
 ## A45486
@@ -260,6 +267,12 @@ layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · 
 | Chairs and ground | fail | fail | Chairs cloned into a fence, blotched ground |
 | Entrance, a few steps away | fail |  | The sticks hang in front of the doors |
 | Diamond pavilion, a few steps away | fail |  | A blank grey board for a window |
+
+**river f535e562, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 3 · shape 2 · art 2 · materials 2 · planting 2 · light 2 · beauty 2.5
+
+1. The new roofs behind the diamond pavilion stand clear above the trees, with a raw terracotta block and a blank brown slab. The photograph shows only dark trees there.
 
 **Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
 

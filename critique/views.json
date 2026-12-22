@@ -728,6 +728,25 @@
       "worst": "A blank grey board for a window"
      }
     ]
+   },
+   {
+    "release": "river f535e562",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 2,
+     "materials": 2,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The new roofs behind the diamond pavilion stand clear above the trees, with a raw terracotta block and a blank brown slab. The photograph shows only dark trees there."
+    ],
+    "holds": "A tie against release 10. Only the roofline differs."
    }
   ],
   "pictures": [
@@ -1368,6 +1387,27 @@
       "worst": "Pitted, blistered plateaus"
      }
     ]
+   },
+   {
+    "release": "river f535e562",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The new urns are smooth, with seams across them, and one stands before the chariot. The photograph has carved urns with handles.",
+     "The horses of the chariot look melted.",
+     "A dense chestnut hides the palace. The photograph has a feathery tree that shows the columns through it."
+    ],
+    "holds": "The chariot and the roofline now stand in the right place. It won for accuracy against release 10 and tied for beauty."
    }
   ],
   "pictures": [
@@ -1588,6 +1628,27 @@
       "worst": "The lattice reads as bent plastic pipe with loose ends"
      }
     ]
+   },
+   {
+    "release": "river f535e562",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 2,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The dormers on the new palace dome are swollen and toy-like, the crown is too wide and flat, and its railing is a crude row of posts.",
+     "The portal has a flat, thin top. The photograph has a deep projecting canopy with a ribbed edge.",
+     "The white booths beside both portals and the dark stands at the left are missing."
+    ],
+    "holds": "The palace dome now has its dormers, railed crown and round body. It won for accuracy and for beauty against release 10."
    }
   ],
   "pictures": [
@@ -1879,6 +1940,26 @@
       "worst": "Flat square leaves, a blank platform"
      }
     ]
+   },
+   {
+    "release": "river f535e562",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "kept": false,
+    "finds": [
+     "A grey-mauve veil lies over the Invalides, and the gilded ribs, pale drum and clear windows of the old version are lost.",
+     "The mosaic arches, the two figures and the plants round the pool still decide the picture, and they are the same in both."
+    ],
+    "holds": "The new Invalides has its chimneys, dark roof and deep central arch, and won for accuracy. The old one won for beauty, so the whole is a tie."
    }
   ],
   "pictures": [
