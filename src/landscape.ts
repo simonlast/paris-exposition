@@ -5,6 +5,7 @@ import { backdrop } from './backdrop/index.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
+import { oldTree } from './outer/oldTree.ts'
 import { court } from './south/gardenSites.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
@@ -636,6 +637,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark) => {
     const plant = standards(scene, bark)
+    oldTree(scene, bark)
     britishPlanting(plant)
     quayShrubs(scene, material)
     plant(

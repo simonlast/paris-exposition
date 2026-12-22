@@ -115,6 +115,10 @@ function exposure(id: string): {
       return { sun: paris(132, 14.5), haze: 0.71, strength: 2.45 }
     case 'A45420S':
       return { sun: paris(161, 9.2), haze: 0.8, strength: 2.6, sky: 0.8, environment: 0.66 }
+    // South faces of the gate are lit and the faces along the avenue dark, so
+    // the sun stood in the south-east. The trees are bare, hence the low sun.
+    case 'CNAM-II-10':
+      return { sun: paris(95, 11.4), haze: 0.4, strength: 4.2, sky: 0.82, environment: 0.7 }
     case '696':
       return { sun: paris(june18, 10), haze: 0.7, strength: 3, sky: 0.82, environment: 0.68 }
     // Cours-la-Reine. Thin cloud veils most of these plates, so the direction
