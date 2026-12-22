@@ -292,15 +292,21 @@ const sunShadow = `
     v=.5*(dFdx(odd.x*v)-dFdx((1.-odd.x)*v));
     return .5*(dFdy(odd.y*v)-dFdy((1.-odd.y)*v));
   }
-  // Whether all corners that share the mean face away from the sun, or a lit one
-  // would lose the shadow its neighbour found. A coat of varnish has a normal of
-  // its own.
-  bool turnedAway(float facing){
+  // A face turned from the sun takes no light from it, so it reads no shadow and has
+  // no say in the mean. On a card that takes one difference for the whole block, the
+  // two corners of the mean can both be turned away while the others are lit: those
+  // keep what they read themselves, or pale dashes run along creases in the shade.
+  // A coat of varnish has a normal of its own.
+  float towardSun(float facing){
     #ifdef USE_CLEARCOAT
-      return false;
+      return 1.;
     #else
-      return quadMean(facing>0.?1.:0.)<=0.;
+      return facing>0.?1.:0.;
     #endif
+  }
+  float sharedLight(float light,float toward){
+    float voices=quadMean(toward),sum=quadMean(toward*light);
+    return voices>0.?sum/voices:toward>0.?light:1.;
   }
   // Leaves set fewer. Their own texture hides the grain, and their normals
   // are those of the crown, so they keep to a plain step off the leaf.
@@ -387,10 +393,11 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: Retu
     const point = 'cameraPosition + eyeOffset'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
+    const toward = through ? '1.' : 'towardSun(dot(geometryNormal, directLight.direction))'
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
       // Where one map has all the weight, the other is not read.
-      `quadMean(${through ? '' : 'turnedAway(dot(geometryNormal, directLight.direction)) ? 1. : '}mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}))`,
+      `sharedLight(${toward} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 0., ${toward})`,
     )
   }
   const variants = [false, true].map((through) => ({

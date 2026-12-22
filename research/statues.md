@@ -35,7 +35,7 @@ Simon, 22 December 2026, on the first finished statue: the finish is right, but 
 | "Le Génie" on the prow of Czechoslovakia, the horse and the garden nude (`cours/czech.ts`) | "Le Génie": Jan Štursa, 1880 to 1925. Others not known | CNAM-II-93, A45401S, A46201 | Search the National Gallery in Prague | 4 | open |
 | Bronze girl on each Nymphéas arch (`sculptureSites.ts`, cast `nympheas-girl`) | Not known. Max Blondat, 1872 to 1925, is a guess | A45501S, A45502S, A45520S, A45583S, A45492 | A45501S from the museum's page, 2,000 pixels wide. One model on all four arches | with the critic | statues B |
 | Four reclining stone figures on low bases, and a small head on a stepped block, in the garden inside Sèvres (`south/sevresGarden.ts`), missing | Not known | A45505, A47065X | A45505. Two of the four are in the plate, the other two are inferred by symmetry | 3 | open, asked by the south esplanade |
-| Girl with a basket, galleries (`south/galleryWall.ts`) | Not known | A45557S, A45594S | A45594S | 3 | open |
+| Girl with a flower basket, French gallery (`sculptureSites.ts`, cast `gallery-basket-girl`) | Not known | A47113, A45594S | A47113 | 1.5 | made 22 December, [all-round sheet](../critique/statues/gallery-basket-girl.webp) |
 | Glass figures of "Les Sources de France" (`south/lalique.ts`) | René Lalique, 1860 to 1945 | A45486 | The moulded figures survive in museums | 3 | open |
 | Statue at the entrance of Belgium, "L'Art décoratif" (missing) | Pierre Braecke, 1858 to 1938 | braecke-art-decoratif | It survives | 4 | Cours-la-Reine |
 | Carved figures on the four pillars of La Douce France (missing) | Several | CNAM-II-7 | The pillars survive | 4 | open |

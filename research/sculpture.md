@@ -85,3 +85,11 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Shape: `tools/sculpture/court/`. Body from the sharpened photograph, head and raised hand from a restored crop of it, roses and leaves carved over the planed garland and cut deeper where the photograph shows a hollow.
 - Seen: the outline from the west, her pose, the cap of hair with its lit edge, the raised hand with its fold, the garland in three swags of roses with fluted bands, the plinth of two blocks. Inferred: the features of the face, which is in shade, the lowered hand, the far side, the whole back, and every rose that the camera did not see.
 - Place, from the ground line of the plinth in A47965S: about 0.3 m nearer the camera than the air photograph gave. Height 1.95 m with the slab under the feet, on a plinth of 0.51 m.
+
+## Girl with a flower basket, French gallery
+
+- Plates: A47113 (Auguste Léon, 26 September 1925, CC0) from the front, A45594S and A45595S (Roger Dumas, 22 June 1925, CC BY-SA 4.0) from her left side, about 100 pixels high. Sculptor not known. White marble.
+- Shape: TRELLIS from the cut-out of A47113, read into one distance field. Outline within 4% of the plate. The hair is carved into the field from the outline in the plate, the block squared.
+- Size, from the slabs of the wall behind her in A47113: 1.58 m with her block, on a pedestal 0.52 m wide and 1.12 m high.
+- Seen: outline, bob with a straight fringe, long nose, cape to the thigh with its two front edges, basket on an octagonal pillar, robe, block. Inferred: lids, mouth, strands of hair, the kinds of flower, and the whole back, where the pleats of the cape run on.
+- Place: post 14 in June. In September she stood between two mosaics, where is not known.
