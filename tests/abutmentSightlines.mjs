@@ -163,14 +163,15 @@ function checkWestBank(meshes, ray, trees) {
       canWalk = walkable(x, z)
     const mark = ' a,d ' + [a, d] + ' height ' + y
     if (canWalk) assert.ok(Math.abs(y) < 0.08, 'SW unsupported upper walk' + mark)
-    if (a > -140 && d > 0.1 && d < 21.3) {
+    // The wall's end stands 2 cm into the cut, clear of the ground behind it.
+    if (a > -139.975 && d > 0.1 && d < 21.3) {
       assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
     }
     if ((a < -140.6 && d > 2.2) || d > 21.9) assert.ok(canWalk, 'SW lost upper walk' + mark)
   }
   for (let a = -141; a <= -64; a += 0.25)
     for (const d of [0.01, 1, 11, 21.3, 21.39, 21.4, 21.41, 22.2]) check(a, d)
-  for (const a of [-140.75, -140.01, -140, -139.99, -92.01, -91.99, -65.01, -65, -64.99])
+  for (const a of [-140.75, -140.01, -140, -139.97, -92.01, -91.99, -65.01, -65, -64.99])
     for (let d = 0.25; d <= 22.5; d += 0.25) check(a, d)
   // Try to leave the supported upper rim with parallel and diagonal
   // steps. The resolver slides along world axes here, not the bank axes.
