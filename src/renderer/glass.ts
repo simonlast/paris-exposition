@@ -458,13 +458,18 @@ void main(){${bend}
       shown: { value: 0 },
     },
   })
-  const bounds = new T.Sphere(camera.position, 3)
+  const bounds = new T.Sphere(camera.position, 3),
+    extent = bounds.getBoundingBox(new T.Box3())
   let light = '',
     face = 6,
-    frame = 0
-  function prepare({ renderer, scene, eye, frustum, light: now, still }: WindowUpdate) {
-    const near = eye.position.distanceTo(camera.position) < 40
-    material.visible = frustum.intersectsSphere(bounds)
+    frame = 0,
+    near = false
+  function prepare({ renderer, scene, eye, frustum, light: now, still, hidden }: WindowUpdate) {
+    near = eye.position.distanceTo(camera.position) < 40
+    const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
+    // Each side is a drawing of the whole fair. A still view, or the first one,
+    // needs all six at once, but only if this window is in it.
+    still &&= seen
     if (light !== now) {
       if (!near && !still) return
       light = now
@@ -478,8 +483,8 @@ void main(){${bend}
     if (!camera.parent) camera.updateMatrixWorld()
     // A side every few frames on the way there, so that nobody waits for it. The
     // first picture of all is drawn while the page loads, so take all six.
-    const first = !frame++
-    if (face < 6 && (still || first || frame % 3 === 0)) {
+    const first = !frame++ && seen
+    if (face < 6 && (still || first || (near && frame % 3 === 0))) {
       const flat = new T.WebGLRenderTarget(size, size, samples)
       for (const last = still || first ? 6 : face + 1; face < last; face++) {
         renderer.setRenderTarget(flat)
@@ -494,5 +499,5 @@ void main(){${bend}
     }
     material.uniforms.shown.value = face === 6 ? 1 : 0
   }
-  return { material, prepare, unfinished: () => face < 6 }
+  return { material, prepare, unfinished: () => near && face < 6 }
 }

@@ -506,7 +506,7 @@ function pilaster(x: number, z: number, bearing: number) {
       )
     }
     drum(0, 6.156, 0, 0.6, 0.2, marble, 28)
-    relief('maitrise-crown', crown, 0, 6.352, 0, 1, 1, 1, 0xd9c48f)
+    relief('maitrise-crown', crown, 0, 6.352, 0, 1, 1, 1, 0xd9cfb4)
     crest()
   })
 }

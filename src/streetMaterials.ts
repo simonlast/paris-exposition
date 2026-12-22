@@ -12,6 +12,8 @@ import acropoleURL from './acropole.webp?url'
 import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import paintURL from './pomoneGold.png?url'
+import pomoneFloorURL from './pomone/floor.webp?url'
+import pomoneRoomsURL from './pomone/rooms.webp?url'
 import fasciaURL from './galerie/fascia.webp?url'
 import fasciaReliefURL from './galerie/fascia-relief.webp?url'
 import { aisleChart } from './pomoneSeats.ts'
@@ -37,6 +39,9 @@ import herbstURL from './herbst.bin?url'
 import herbstPrintsURL from './herbst.webp?url'
 import kissURL from './kiss.bin?url'
 import kissPrintsURL from './kiss.webp?url'
+import caseGlassURL from './cases-glass.webp?url'
+import caseReliefURL from './cases-relief.webp?url'
+import casePrintsURL from './cases-prints.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
@@ -75,6 +80,7 @@ import {
 } from './model'
 import { delzaFrame } from './drapery'
 import { acropoleZ } from './boutiques'
+import { archChart, archTile } from './galleryOrnament.ts'
 import { pomoneReceiver } from './walkProbes.ts'
 
 export async function streetMaterials(
@@ -115,6 +121,9 @@ export async function streetMaterials(
     soffitPaint,
     stucco,
     planks,
+    caseGlass,
+    caseRelief,
+    casePrints,
     groundMaps,
     sky,
     painted,
@@ -150,10 +159,19 @@ export async function streetMaterials(
     kiss,
     castNormals,
     castTone,
+    archNormals,
+    archTone,
+    pierNormals,
+    pierTone,
+    mosaicFloor,
+    roomCloth,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
     scan('wood_floor', 0.7),
+    loader.loadAsync(caseGlassURL),
+    loader.loadAsync(caseReliefURL),
+    loader.loadAsync(casePrintsURL),
     groundTextures(),
     image('skies'),
     loader.loadAsync(acropoleURL),
@@ -189,8 +207,20 @@ export async function streetMaterials(
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
+    loader.loadAsync('./sculpture/arch-normal.webp', undefined, false),
+    loader.loadAsync('./sculpture/arch-shade.webp', undefined, false),
+    loader.loadAsync('./sculpture/pier-normal.webp', undefined, false),
+    loader.loadAsync('./sculpture/pier-shade.webp', undefined, false),
+    loader.loadAsync(pomoneFloorURL),
+    loader.loadAsync(pomoneRoomsURL),
   ])
-  castNormals.anisotropy = castTone.anisotropy = 8
+  for (const t of [castNormals, castTone, archNormals, archTone, pierNormals, pierTone]) t.anisotropy = 8
+  for (const t of [archNormals, archTone]) t.wrapS = t.wrapT = T.RepeatWrapping
+  mosaicFloor.wrapS = mosaicFloor.wrapT = T.RepeatWrapping
+  for (const map of [mosaicFloor, roomCloth]) {
+    map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 8
+  }
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
   diningField.minFilter = T.LinearFilter
@@ -319,39 +349,55 @@ export async function streetMaterials(
         )
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.yz+=shift;')
   }
-  // The cast from A47195 keeps its tool marks in a map finer than its grid.
-  const cast = relief.clone()
-  const foldFinish = fold.onBeforeCompile
-  cast.customProgramCacheKey = () => 'carved-cast'
-  cast.onBeforeCompile = (s, r) => {
-    foldFinish(s, r)
-    s.uniforms.carved = { value: castNormals }
-    s.uniforms.creases = { value: castTone }
-    s.vertexShader =
-      'varying vec2 castChart;varying vec3 castX,castY,castZ;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        castChart=vec2(position.x+.5,.5-position.y);
+  // The casts keep their tool marks in maps finer than their grids. `chart`
+  // finds the place on the map, right and down, from the point on the wall.
+  const carved = (
+    from: T.MeshStandardMaterial,
+    normals: T.Texture,
+    tone: T.Texture,
+    chart: string,
+    cover = false,
+  ) => {
+    const cast = from.clone()
+    const finish = from.onBeforeCompile
+    cast.customProgramCacheKey = () => 'carved-cast' + chart
+    cast.onBeforeCompile = (s, r) => {
+      finish(s, r)
+      s.uniforms.carved = { value: normals }
+      s.uniforms.creases = { value: tone }
+      s.vertexShader =
+        'varying vec2 castChart;varying vec3 castX,castY,castZ;varying float castCover;\n' +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+        castChart=${chart};
+        castCover=${cover ? 'mix(color.x,target.w,weight)' : '1.'};
         mat3 castFrame=mat3(modelViewMatrix)*mat3(instanceMatrix);
         castX=normalize(castFrame[0]);castY=normalize(castFrame[1]);castZ=normalize(castFrame[2]);`,
-      )
-    s.fragmentShader =
-      'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;\n' +
-      s.fragmentShader
-        .replace(
-          '#include <normal_fragment_begin>',
-          `#include <normal_fragment_begin>
-        vec3 tool=texture2D(carved,castChart).xyz*2.-1.;
-        normal=normalize(castX*tool.x+castY*tool.y+castZ*tool.z);`,
         )
-        .replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>
+      if (cover)
+        s.vertexShader = s.vertexShader.replace(
+          'instanceColor*mix(color.x,target.w,weight)',
+          'instanceColor',
+        )
+      s.fragmentShader =
+        'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;varying float castCover;\n' +
+        s.fragmentShader
+          .replace(
+            '#include <normal_fragment_begin>',
+            `#include <normal_fragment_begin>
+        vec3 tool=texture2D(carved,castChart).xyz*2.-1.;
+        normal=normalize(mix(normal,normalize(castX*tool.x+castY*tool.y+castZ*tool.z),castCover));`,
+          )
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
         // Local tone from the plate: creases, chips and stains. The scene's
         // own light already gives part of the shading, so use a share of it.
-        diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,1.);`,
-        )
+        diffuseColor.rgb*=mix(1.,texture2D(creases,castChart).r*1.25,castCover);`,
+          )
+    }
+    return cast
   }
   // The empty shops. Their daylight is baked into the vertex colours, and the
   // same share of it is given off, because the street's light stops at the glass.
@@ -371,15 +417,154 @@ export async function streetMaterials(
       vertexColors: true,
     }),
   }
-  for (const material of Object.values(bareRoom)) {
-    material.customProgramCacheKey = () => 'bare-room'
+  // The display cases stand in the same light. Moulded glass, printed sheets,
+  // and clear glass that closes towards its outline.
+  caseGlass.colorSpace = casePrints.colorSpace = T.SRGBColorSpace
+  caseGlass.wrapS = caseRelief.wrapS = T.RepeatWrapping
+  for (const t of [caseGlass, caseRelief, casePrints]) t.anisotropy = 8
+  // The bright shop window behind the visitor, mirrored in polished glass.
+  const windowGlint = `vec3 back=reflect(-normalize(vViewPosition),normalize(normal));
+        vec2 frame=abs(back.xy-vec2(-.12,.42));
+        float glint=smoothstep(.0,.3,back.z)*(1.-smoothstep(.13,.27,frame.x))*(1.-smoothstep(.2,.4,frame.y))*(.55+.8*frame.y);`
+  function closing(cut: boolean) {
+    const material = new T.MeshStandardMaterial({
+      color: 0xe8f0ec,
+      roughness: 0.05,
+      envMapIntensity: cut ? 1.4 : 3,
+      transparent: true,
+      depthWrite: false,
+      vertexColors: true,
+    })
+    if (cut) material.defines = { ...material.defines, USE_UV: '' }
+    material.customProgramCacheKey = () => (cut ? 'cut-glass' : 'case-glass')
     material.onBeforeCompile = (s) => {
+      // Blown and cut glass gathers a pale band inside a dark outline. A flat
+      // pane only turns denser at a slant.
+      const body = cut
+        ? `float side=min(min(vUv.x-10.,11.-vUv.x),min(vUv.y,1.-vUv.y));
+        float flatFace=step(9.,vUv.x);
+        float rim=max(slant,flatFace*.85*(1.-smoothstep(0.,max(.3,fwidth(side)*1.6),side)));
+        // The thick foot of the bowl, and every ground edge, are faintly blue.
+        float deep=(1.-flatFace)*smoothstep(.8,.97,vUv.y);
+        float pale=smoothstep(.35,.72,rim),dark=smoothstep(.74,.96,rim);
+        vec3 glass=diffuseColor.rgb*mix(1.25,.16,dark)*mix(vec3(1.),vec3(.5,.68,.82),deep);
+        float cover=.03+.07*flatFace+.13*pale+.5*dark+.34*deep;`
+        : `vec3 glass=diffuseColor.rgb*.8;
+        float cover=.02+.3*slant*slant*slant*slant;`
       s.fragmentShader = s.fragmentShader.replace(
-        '#include <emissivemap_fragment>',
-        'totalEmissiveRadiance+=diffuseColor.rgb*.45;',
+        '#include <opaque_fragment>',
+        `float slant=1.-abs(dot(normal,normalize(vViewPosition)));
+        float shine=max(max(totalSpecular.r,totalSpecular.g),totalSpecular.b);
+        ${body}
+        ${cut ? windowGlint : ''}
+        diffuseColor.a=clamp(cover+shine${cut ? '+glint' : ''},.001,1.);
+        outgoingLight=(glass*cover+totalSpecular${cut ? '+glint*vColor.rgb' : ''})/diffuseColor.a;
+        #include <opaque_fragment>`,
       )
     }
+    return material
   }
+  const displayCase = {
+    body: new T.MeshStandardMaterial({ roughness: 0.95, vertexColors: true }),
+    vase: new T.MeshStandardMaterial({
+      map: caseGlass,
+      normalMap: caseRelief,
+      normalScale: new T.Vector2(0.35, 0.35),
+      roughness: 0.3,
+      envMapIntensity: 0.8,
+      vertexColors: true,
+    }),
+    print: new T.MeshStandardMaterial({
+      map: casePrints,
+      roughness: 0.9,
+      envMapIntensity: 0.4,
+      vertexColors: true,
+    }),
+    // Veneer in walnut, waxed.
+    wood: new T.MeshStandardMaterial({ map: veneer, roughness: 0.42, vertexColors: true }),
+    crystal: closing(true),
+    clear: closing(false),
+  }
+  // The museum photographs are darker than the pieces in daylight.
+  displayCase.vase.color.setScalar(1.35)
+  // The daylight of the room, given off again in the same share.
+  const given = 'totalEmissiveRadiance+=diffuseColor.rgb*.45;'
+  const own: [T.MeshStandardMaterial, string, string, string][] = [
+    [bareRoom.floor, 'floor', '', given],
+    [displayCase.body, 'cloth', '', given],
+    [displayCase.print, 'print', '', given],
+    // Uneven lime plaster: broad clouds and a fine tooth, both without colour.
+    [
+      bareRoom.plaster,
+      'plaster',
+      `float cloud=texture2D(tone,vNormalMapUv*.13+.37).g,tooth=texture2D(tone,vNormalMapUv*.9).g;
+      diffuseColor.rgb*=1.+.34*(cloud-toneMean)+.3*(tooth-toneMean);`,
+      given,
+    ],
+    [
+      displayCase.wood,
+      'walnut',
+      `float grain=diffuseColor.r;
+      diffuseColor.rgb=mix(vec3(.024,.0125,.0068),vec3(.135,.068,.034),smoothstep(.0,.62,grain))*vColor.rgb;`,
+      given,
+    ],
+    // Moulded glass. Smoked glass is clear in the middle and dark where the wall
+    // turns away. Opalescent glass is warm in the middle and blue at its edge.
+    // Light gathers low in both.
+    [
+      displayCase.vase,
+      'vase',
+      '',
+      `float turned=1.-abs(dot(normal,normalize(vViewPosition)));
+      float opal=step(.5,vMapUv.y),low=1.-fract(vMapUv.y*2.);
+      vec3 through=mix(
+        mix(vec3(1.42,1.4,1.2),vec3(.3,.36,.29),smoothstep(.12,.95,turned)),
+        mix(vec3(1.14,1.09,1.),vec3(.66,.9,1.16),smoothstep(.15,.85,turned)),
+        opal);
+      through*=.8+.55*low*low;
+      ${windowGlint}
+      totalEmissiveRadiance+=diffuseColor.rgb*through*.72+vColor.rgb*glint*.1;`,
+    ],
+  ]
+  for (const [material, name, colour, light] of own) {
+    material.customProgramCacheKey = () => 'bare-room-' + name
+    material.onBeforeCompile = (s) => {
+      if (name === 'plaster') s.uniforms.tone = { value: stucco.map }
+      s.fragmentShader =
+        (name === 'plaster' ? `uniform sampler2D tone;const float toneMean=.246;\n` : '') +
+        s.fragmentShader
+          .replace(
+            '#include <color_fragment>',
+            (name === 'walnut' ? '' : '#include <color_fragment>\n') + colour,
+          )
+          .replace('#include <emissivemap_fragment>', light)
+          // The smoked vase is satin, the opalescent one polished.
+          .replace(
+            '#include <roughnessmap_fragment>',
+            '#include <roughnessmap_fragment>' +
+              (name === 'vase' ? '\nroughnessFactor=mix(.6,.3,step(.5,vMapUv.y));' : ''),
+          )
+    }
+  }
+  const unit = 'vec2(position.x+.5,.5-position.y)'
+  const cast = carved(fold, castNormals, castTone, unit)
+  const [left, foot] = archChart
+  const arch = carved(
+    fold,
+    archNormals,
+    archTone,
+    `vec2((position.x+${left.toFixed(4)})/${archTile.x},(${foot.toFixed(4)}-position.y)/${archTile.y})`,
+    true,
+  )
+  const plain = relief.clone()
+  plain.onBeforeCompile = (s, r) => {
+    stoneFinish(s, r)
+    s.vertexShader = s.vertexShader.replace(
+      '#include <color_vertex>',
+      'vColor=vec4(instanceColor*color.x,1.);',
+    )
+  }
+  const pier = carved(plain, pierNormals, pierTone, unit)
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
     roughness: 0.35,
@@ -426,8 +611,18 @@ export async function streetMaterials(
     map: brickwork,
     roughness: 0.82,
     bumpMap: brickwork,
-    bumpScale: 0.6,
+    bumpScale: 1.6,
   })
+  // A47963 has the bricks paler and closer in tone than the drawing.
+  brick.customProgramCacheKey = () => 'pale brick'
+  brick.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+       diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.66);
+       diffuseColor.rgb=mix(vec3(.62,.58,.5),diffuseColor.rgb,.74);`,
+    )
+  }
   liftwork.colorSpace = T.SRGBColorSpace
   liftwork.anisotropy = 8
   const lifts = new T.MeshStandardMaterial({
@@ -586,6 +781,7 @@ export async function streetMaterials(
     landingSky,
     banner,
     pomonePaint,
+    pomoneCloth: { floor: mosaicFloor, rooms: roomCloth },
     galerie: { map: fascia, relief: fasciaRelief },
     satin,
     smudge,
@@ -607,6 +803,7 @@ export async function streetMaterials(
     },
     stucco,
     bareRoom,
+    displayCase,
     paving,
     street,
     kerb,
@@ -621,6 +818,8 @@ export async function streetMaterials(
     relief,
     fold,
     cast,
+    arch,
+    pier,
     secondaryGlass,
     herbstVeil,
     stone,

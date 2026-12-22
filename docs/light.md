@@ -29,6 +29,10 @@ The last command writes the live picture, the same picture under path-traced lig
 
 It looks all round from several places in each room of `tools/light/rooms.json` and fails on any lone sliver of sky or sun under 5 cm wide. The edge of a board in a broad beam is also narrow, so the check steps 10 cm into the room and passes a strip where the beam is still there. A lit speck shorter than 6 cm passes too. Pictures with the slivers marked go to `.test/light/leaks`. It takes under 20 seconds once the triangles are written, so run it with every bake. Add each room that opens.
 
+## Checking how bright the rooms are
+
+`tools/roomLight.mjs` runs at the end of every bake and stops it when the mean light of a room moved by more than a third since the last commit. The new volume is on disk by then: look at the room, and commit it if the change is meant. `npm run check:assets` also fails when the faint light of a room was stored without being lifted first.
+
 ## Traps
 
 - Walls, floors and ceilings that only touch edge to edge let light through, really and in the shadow map. Run each past the next by 8 cm, and give a wall that stands in the sun some thickness.

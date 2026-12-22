@@ -17,6 +17,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
 | Collectionneur (19) | Centre line x -26.63, garden front z 326.4. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-1.87, 4.01) |
 | Vacherot's garden | Centre (-26.63, 335.79), paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
+| Refreshment stand by the Louvre | (-50.2, 248), roof 3.4 m square, from A45560S and A47963 |
 | Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart. Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |

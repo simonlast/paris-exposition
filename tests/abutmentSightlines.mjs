@@ -82,7 +82,7 @@ function checkTrestle(meshes, west, ray) {
 
 // Broad masonry and ground are instanced. Isolate their actual transforms
 // once so a deck, tree or handrail cannot masquerade as continuous terrain.
-function checkWestBank(meshes, ray, trees) {
+function checkWestBank(meshes, ray, trees, plants) {
   const floor = []
   const posts = [],
     beams = [],
@@ -203,14 +203,14 @@ function checkWestBank(meshes, ray, trees) {
     if (
       o.isInstancedMesh &&
       (o.name === 'Trees · mirror and shadow' ||
-        (o.geometry.hasAttribute('bend') && o.geometry.name === 'Planter spray'))
+        (o.geometry.hasAttribute('bend') && /Planter spray|Thin spray/.test(o.geometry.name)))
     ) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, matrix)
         const { x, y, z } = p.setFromMatrixPosition(matrix.premultiply(o.matrixWorld))
         // Planter sprays share the leaf shader. Their origins must meet the
         // tops of the actual boat troughs, not the ground beside the boats.
-        if (o.geometry.name === 'Planter spray') {
+        if (/Planter spray|Thin spray/.test(o.geometry.name)) {
           ray.set(p.set(x, y + 0.08, z), down)
           ray.far = 0.1
           const [hit] = ray.intersectObjects(troughs, false)
@@ -236,6 +236,17 @@ function checkWestBank(meshes, ray, trees) {
         }
       }
     }
+  // The dark boxes of the red and white barges are bedding, listed as it is sown.
+  for (const { x, y, z } of plants) {
+    if (y > -3.8 || Math.hypot(x, z - 70) > 120) continue
+    ray.set(p.set(x, y + 0.08, z), down)
+    ray.far = 0.13
+    const [hit] = ray.intersectObjects(troughs, false)
+    if (!hit) continue
+    if (hit.object.geometry.name === 'Délices paint')
+      delicesSides.add(Math.sign(hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert()).z))
+    planted.add(hit.object)
+  }
   assert.equal(delicesSides.size, 2, 'Unplanted Délices trough')
   assert.ok(troughs.length && planted.size === troughs.length, 'Unplanted boat trough')
   assert.ok(rooted.size >= 7, 'Missing SW tree rows')
@@ -385,7 +396,7 @@ function checkWestBank(meshes, ray, trees) {
 
 // Test the full district. Terrain, supporting blocks and lamp batches are
 // absent from a portal-only measurement and can eclipse a correct silhouette.
-export function checkAbutmentSightlines(scene, updateLamps) {
+export function checkAbutmentSightlines(scene, updateLamps, plants = []) {
   const camera = lens('751')
   scene.updateMatrixWorld()
   updateLamps(
@@ -728,6 +739,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     meshes,
     ray,
     scene.children.filter((o) => o.name === 'Trees · mirror and shadow'),
+    plants,
   )
   // The 750 pair sits in front of the old SE wall ray. Retain the whole
   // segment for every other surface, including anything behind both forms.

@@ -67,8 +67,9 @@ const apron: [number, number][] = [
   [-0.4, -167.6],
   [-2, -171],
   [-5.4, -176.5],
-  [-18.6, -176.5],
-  [-18.6, -159],
+  [-19.8, -176.5],
+  [-19.8, -158.86],
+  [-18.6, -158.2],
   [-17.6, -156.2],
 ]
 // Paved island with a tall lamp, on the west side of the north square.
@@ -161,7 +162,7 @@ export function roadway(x: number, z: number) {
   const avenue = Math.min(neck, mall)
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden and the small basin.
-  const oval = box(x, z, -43.5, 42, 244.5, 289, 21)
+  const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
   const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
   const south = box(x, z, -10, 10.3, 296, 478)
   const garden = box(x, z, -30, 29.5, 254.5, 277.5, 2)

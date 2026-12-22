@@ -7,8 +7,8 @@ import { fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { bar } from './diamantaires.ts'
 import { blocks, decks, gates } from './ironGateSites.ts'
 
-const iron = 0x6a3d33,
-  dark = 0x43292a,
+const iron = 0x71544a,
+  dark = 0x4b3b39,
   pale = 0xd8d2c4
 const high = 4.62,
   lintel = 3.6

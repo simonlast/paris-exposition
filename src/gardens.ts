@@ -104,6 +104,7 @@ export function blades(
   height: (x: number, z: number) => number,
   wild = false,
   size = 0.96,
+  mown = 1,
 ) {
   grow(
     wild ? 'rough' : 'sward',
@@ -112,7 +113,7 @@ export function blades(
       y: height(x, z),
       z,
       size,
-      height: uneven(x, z),
+      height: mown * uneven(x, z),
       turn: quarter(x, z),
       // Lie along the slope, or half of a tile would sink into it.
       tilt: new T.Vector3(
@@ -127,7 +128,7 @@ export function blades(
 export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
-  { wild = false, tile = 0.52, trim = false } = {},
+  { wild = false, tile = 0.52, trim = false, mown = 1 } = {},
 ) {
   const inside = (x: number, z: number) => {
     let odd = false
@@ -158,8 +159,8 @@ export function turfed(
               const small: [number, number] = [x + a, z + b]
               if (clear(...small, 0.17 * tile)) fine.push(small)
             }
-    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52))
-    return blades(at, height, wild)
+    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown)
+    return blades(at, height, wild, 0.96, mown)
   }
   for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
     for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)

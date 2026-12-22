@@ -92,7 +92,8 @@ export function checkCastTransitions(scene) {
           dz = blend(position, 2) - position.getZ(i)
         assert.ok(Math.abs(blend(position, 0) - position.getX(i)) < 1e-6)
         assert.ok(Math.hypot(collapse.getX(i) - dy, collapse.getY(i) - dz) < 0.000023)
-        assert.ok(target.getW(i) > 0 && Math.abs(blend(color, 0) - target.getW(i)) < 0.004)
+        // The deepest cuts of the pillar panel are black.
+        assert.ok(target.getW(i) >= 0 && Math.abs(blend(color, 0) - target.getW(i)) < 0.004)
         for (let k = 0; k < 3; k++)
           assert.ok(Math.abs(blend(normal, k) - target.getComponent(i, k)) < 0.004)
         error.y = Math.max(error.y, Math.abs(dy))
@@ -112,10 +113,9 @@ export function checkCastTransitions(scene) {
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
       scale.setFromMatrixScale(matrix)
-      // The fold must still hide a real step. L'Acropole's recut panel differs
-      // from its coarse copy by 16 mm at most, the other casts by more than 25.
-      const least = position.count === 361 * 227 ? 0.012 : 0.025
-      assert.ok(scale.multiply(grids.get(position)).length() > least)
+      // The fold must still hide a real step. The casts recut from the plates
+      // differ from their coarse copies by at least 12 mm.
+      assert.ok(scale.multiply(grids.get(position)).length() > 0.012)
     }
   }
   assert.equal(grids.size, 22)
