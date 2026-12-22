@@ -2,7 +2,7 @@ import * as T from 'three'
 import { palaceGarden } from '../outer/plan.ts'
 import type { FoliageTextures, Planting } from '../foliage.ts'
 import { inCanopy } from '../canopy.ts'
-import { closeCity, reflectedCity } from '../kit.ts'
+import { cityShade, closeCity, reflectedCity } from '../kit.ts'
 import { Crowd } from '../renderer/crowd.ts'
 import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
@@ -65,7 +65,8 @@ function crown(seed: number, detail: number, sprays = 0) {
   // Point the shading outward, half way between the facet and the mass.
   for (let i = 0; i < p.count; i++) {
     v.set(p.getX(i), (p.getY(i) - 0.5) * 1.1, p.getZ(i)).normalize()
-    if (i < solid.count) v.multiplyScalar(0.8).add(new T.Vector3().fromBufferAttribute(normal, i)).normalize()
+    if (i < solid.count)
+      v.multiplyScalar(0.8).add(new T.Vector3().fromBufferAttribute(normal, i)).normalize()
     v.toArray(normals, i * 3)
   }
   normals.set(trunk.attributes.normal.array, p.array.length)
@@ -193,6 +194,14 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     stand,
     120,
   )
+  const shade = new T.InstancedMesh(stand, new T.MeshStandardMaterial(), sites.length)
+  sites.forEach((t, i) => shade.setMatrixAt(i, place(t)))
+  shade.computeBoundingSphere()
+  shade.name = 'Shade of trees'
+  shade.userData.customFinish = true
+  shade.layers.set(cityShade)
+  shade.castShadow = true
+  scene.add(shade)
   const blocks = new Map<string, typeof sites>()
   for (const t of sites) {
     const court = inCourt(t)
