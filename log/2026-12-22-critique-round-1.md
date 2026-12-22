@@ -121,6 +121,16 @@ Release 13 against release 12, and branches against the release that they were b
 | A47099, arcade                       | arcade 00b22229          | new      | old    | not kept; closer in every picture, but the sky turned blank white                 |
 | A47095, La Maîtrise                  | release 16               | new      | new    | kept, 3 to 2.5                                                                    |
 | A47136S, Belgium                     | release 16               | new      | new    | kept, 3.5 to 2.5                                                                  |
+| A47154, small arch                   | murals 9c8e5d48          | new      | new    | kept, 3 to 2.5                                                                    |
+| A47963, Diamond pavilion             | esplanade 187d5192       | new      | new    | kept, 2.5                                                                         |
+| A45514, pergola garden               | esplanade 187d5192       | new      | new    | kept, 3 to 2, all seventeen pictures                                              |
+| A47222, Mulhouse                     | esplanade 187d5192       | split    | split  | not kept; paper geraniums, brown beams, broken basin water                        |
+| A47099, arcade                       | arcade 2f6ea0bc          | new      | new    | kept, 3 to 2.5, all thirteen pictures                                             |
+| A46137S, main gate                   | italy 67cd3e64           | new      | new    | kept, 3 to 2.5                                                                    |
+| A45489, Dutch side                   | galleries 3ddb1796       | new      | new    | kept, 2.5 to 2                                                                    |
+| A47910, Italy's hall                 | italy 32576e07           | new      | new    | kept, 3 to 2.5                                                                    |
+| A45557S, French gallery              | galleries 3ddb1796       | new      | new    | kept, 3 to 2.5                                                                    |
+| A45530, bridge ceiling               | murals 9c8e5d48          | new      | new    | kept, 3 to 2.5; one shop lost its sign                                            |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
