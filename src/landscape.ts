@@ -28,6 +28,7 @@ import { coursTrees } from './coursTrees.ts'
 import { northTrees, onPlan } from './northTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { coursBeds } from './coursBeds.ts'
+import { palaisClearing, palaisGarden, palaisTrees } from './palaisGarden.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
@@ -643,6 +644,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   backdrop(scene, leaves)
   concorde()
   forecourtGarden()
+  palaisGarden()
   coursBeds()
   // Behind the kerbstones of the carriageway in ground/layout.ts.
   avenueBeds({ west: -10.36, east: 10.66 })
@@ -664,6 +666,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
+    ...palaisTrees(),
     ...esplanadeTrees().map(oldElm),
     ...outerTrees,
     ...albertTrees,
@@ -682,7 +685,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
   trees.push(...ledgeTrees)
-  trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
+  trees.push(
+    ...parkTrees().filter(
+      (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !near(trees, t),
+    ),
+  )
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   // No tree grew over the station or the lawn north of its hall.

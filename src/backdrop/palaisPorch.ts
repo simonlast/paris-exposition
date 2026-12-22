@@ -199,7 +199,7 @@ function parapet(m: Mass, sill: number) {
   const posts = [near, far, last]
   for (const s of [-1, 1]) {
     for (const x of posts) {
-      m.box(s * x, sill, z, 1.15, high + 0.46, 0.86, pale)
+      m.box(s * x, sill, z, 1.15, high + 0.5, 0.86, pale)
       husks(m, s * x, coping - 0.55, face + 0.12, 2.3, 0.42)
     }
     m.box((s * (near + far)) / 2, sill, z, far - near - 1.15, high, 0.6, stone)
@@ -663,8 +663,8 @@ function stands(m: Mass, s: number) {
   // the slopes at either side (plate 51).
   m.at(-37.3, 0, z, -90, () => {
     const bow = new Shape()
-    bow.absarc(0, y + 1.95, 1.75, 0, Math.PI, false)
-    bow.absarc(0, y + 1.95, 1.45, Math.PI, 0, true)
+    bow.absarc(0, y + 1.95, 2, 0, Math.PI, false)
+    bow.absarc(0, y + 1.95, 1.68, Math.PI, 0, true)
     bow.closePath()
     m.slab(bow, 0, 0.7, pale, Finish.stone, 18)
     shield(m, 0, y + 1.45, 0.02, 2.2, 3.4, true)
@@ -694,8 +694,8 @@ function stands(m: Mass, s: number) {
   // Single figures stand at either side on square blocks.
   for (const e of [-1, 1]) {
     m.box(-39.2, deck, z + e * 5.9, 2.1, 1.9, 2.1, stone)
-    m.box(-39.2, deck + 1.9, z + e * 5.9, 2.4, 0.3, 2.4, pale)
-    m.at(-39.2, deck + 2.2, z + e * 5.9, -90, () => m.figure(e, 0, 0, 4.6, 0x77736a))
+    m.box(-39.2, deck + 1.9, z + e * 5.9, 2.4, 0.42, 2.4, pale)
+    m.at(-39.2, deck + 2.32, z + e * 5.9, -90, () => m.figure(e, 0, 0, 4.6, 0x77736a))
   }
   // The low zinc roofs that run back from the stand to the glass.
   m.box(-47.4, deck, z, 7.6, 1.2, 5.6, stone)

@@ -126,10 +126,10 @@ const rail: Profile = [
 ]
 
 // Entablature, cornice brackets and the hand rail along a whole outline.
-export function crown(m: Mass, line: Point[], keep?: (i: number) => boolean) {
+export function crown(m: Mass, line: Point[], keep?: (i: number) => boolean, railed = true) {
   sweep(m, line, architrave, pale, Finish.stone, keep)
   sweep(m, line, cornice, pale, Finish.stone, keep)
-  sweep(m, line, rail, pale, Finish.stone, keep)
+  if (railed) sweep(m, line, rail, pale, Finish.stone, keep)
   each(m, line, keep, (length) => {
     const count = Math.max(1, Math.round(length / 0.78))
     for (let i = 0; i < count; i++)
@@ -621,7 +621,7 @@ function hollow(m: Mass) {
         [s * p.x + 0.75, p.z + 0.5],
         [s * p.x + 0.75, p.z - 1.6],
       ]
-      crown(m, line, (i) => i < 3)
+      crown(m, line, (i) => i < 3, false)
     }
   crown(
     m,
@@ -632,6 +632,7 @@ function hollow(m: Mass) {
       [3.5, -0.6],
     ],
     (i) => i < 3,
+    false,
   )
   // Steps in two flights between low walls, with a seated figure on each side.
   for (let i = 0; i < 17; i++) {
