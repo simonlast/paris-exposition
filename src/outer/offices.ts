@@ -45,7 +45,7 @@ export function offices() {
   return f
 }
 
-function face(f: Form, x: number, z: number, bearing: number, from: number, to: number, panes: readonly Hole[], ways: readonly Hole[], gates: readonly Hole[] = []) {
+export function face(f: Form, x: number, z: number, bearing: number, from: number, to: number, panes: readonly Hole[], ways: readonly Hole[], gates: readonly Hole[] = []) {
   f.at(x, 0, z, bearing, () => {
     const top = 2.75
     f.use('roughcast', render)
@@ -96,7 +96,7 @@ function face(f: Form, x: number, z: number, bearing: number, from: number, to: 
   })
 }
 
-function roof(f: Form, l: number, r: number, n: number, s: number, lift: number) {
+export function roof(f: Form, l: number, r: number, n: number, s: number, lift: number) {
   const o = 0.14
   f.use('plaster', trim)
   f.box((l + r) / 2, height - 0.02, (n + s) / 2, r - l + 2 * o, 0.17 + lift, s - n + 2 * o, 0.01)

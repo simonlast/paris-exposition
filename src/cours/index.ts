@@ -57,7 +57,9 @@ import { club } from '../outer/club.ts'
 import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { cres } from '../outer/cres.ts'
+import { ecureuil } from '../outer/ecureuil.ts'
 import { offices } from '../outer/offices.ts'
+import { parkHall } from '../outer/parkHall.ts'
 import { presse } from '../outer/presse.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
 import { pharmacie } from '../albert/pharmacie.ts'
@@ -285,6 +287,8 @@ export const coursForms = {
   Crès: () => cres(),
   'Restaurant de la Presse': () => presse(),
   'Station offices': () => offices(),
+  Écureuil: () => ecureuil(),
+  'Hall of the park': () => parkHall(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),

@@ -95,6 +95,9 @@ function unpack(bytes: Uint8Array, columns: number) {
   return out
 }
 
+// A house of today on the quay, where the hall of the amusement park stood (A-144_0048).
+const newer = (x: number, z: number) => x > -312 && x < -292 && z > 105 && z < 117
+
 function readCity(data: ArrayBuffer): Survey {
   const [houses, blocks, grounds, rivers, treeCount, sideCount, cornerCount] = new Uint32Array(
     data,
@@ -156,7 +159,7 @@ function readCity(data: ArrayBuffer): Survey {
       faces: faces.subarray(nf, (nf += 3 * counts[2 * i + 1])),
     }
   return {
-    plots: all.slice(0, houses + blocks),
+    plots: all.slice(0, houses + blocks).filter(({ rings: [{ x, z }] }) => !newer(x[0], z[0])),
     ground: all.slice(houses + blocks, houses + blocks + grounds).map((p) => p.rings),
     river: all.slice(houses + blocks + grounds).map((p) => p.rings),
     trees,
