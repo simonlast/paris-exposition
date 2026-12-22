@@ -174,5 +174,55 @@ export async function drawAll(canvas, context, read) {
   steep.needsUpdate = true
   road.material = new T.MeshBasicMaterial({ map: steep })
   await show('steep', new T.Scene().add(road))
+
+  // Leaves whose edges fade into a picture that keeps no opacity.
+  const bright = new T.WebGLRenderTarget(wide, high, {
+    samples: 4,
+    type: T.UnsignedInt101111Type,
+    format: T.RGBFormat,
+  })
+  bright.texture.internalFormat = 'R11F_G11F_B10F'
+  const leaf = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      alphaToCoverage: true,
+      vertexShader: full,
+      fragmentShader: 'varying vec2 v; void main(){ gl_FragColor=vec4(v.y,1.,0.,v.x); }',
+    }),
+  )
+  const leaves = new T.Scene().add(leaf)
+  leaves.background = new T.Color(0x406080)
+  renderer.setRenderTarget(bright)
+  renderer.render(leaves, camera)
+  renderer.setRenderTarget(null)
+  sheet.material = new T.MeshBasicMaterial({ map: bright.texture })
+  await show('fading edges', flat, new T.OrthographicCamera(-1, 1, 1, -1, -1, 1))
+
+  // More attributes than there may be buffers. Each of the ten gives a tenth of the light.
+  const rich = new T.PlaneGeometry(2, 2, 9, 1),
+    ten = Array.from({ length: 10 }, (_, i) => i)
+  for (const i of ten)
+    rich.setAttribute(
+      'a' + i,
+      i % 2
+        ? new T.BufferAttribute(
+            Uint8Array.from({ length: 60 }, (_, k) => (Math.floor(k / 3) % 10 >= i ? 255 : 0)),
+            3,
+            true,
+          )
+        : new T.BufferAttribute(
+            Float32Array.from({ length: 20 }, (_, k) => +(k % 10 >= i)),
+            1,
+          ),
+    )
+  const many = new T.Mesh(
+    rich,
+    new T.ShaderMaterial({
+      vertexShader: `${ten.map((i) => `attribute ${i % 2 ? 'vec3' : 'float'} a${i};`).join('')} varying float v;
+        void main(){ v=(${ten.map((i) => `a${i}` + (i % 2 ? '.x' : '')).join('+')})*.1; gl_Position=vec4(position.xy,0.,1.); }`,
+      fragmentShader: 'varying float v; void main(){ gl_FragColor=vec4(v,v*v,0.,1.); }',
+    }),
+  )
+  await show('many attributes', new T.Scene().add(many))
   return pictures
 }

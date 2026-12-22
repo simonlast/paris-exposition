@@ -261,8 +261,16 @@ const isDeep = (text: string, at: number) => {
 
 /** Both stages of a program as Vulkan would have them, and what they ask for. The
  *  attributes in `whole` arrive as whole numbers and become fractions here. A plus
- *  behind the name means that they have no sign. */
-export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<string> = new Set()) {
+ *  behind the name means that they have no sign. `covers`: the opacity of the first
+ *  output chooses how many of the four samples are drawn. The card does that itself, but
+ *  in WebGPU only for a picture that keeps opacity. The mask leaves at place 15, and has
+ *  to be named the sample mask in WGSL, which naga cannot do. */
+export function toVulkan(
+  vertex: string,
+  fragment: string,
+  whole: ReadonlySet<string> = new Set(),
+  covers = false,
+) {
   const reflection: Reflection = {
     attributes: [],
     loose: [],
@@ -468,7 +476,9 @@ export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<st
         if (!where && !first) throw Error('Two outputs without a place')
         first = false
         reflection.outputs = Math.max(reflection.outputs, at + 1)
-        return `layout(location=${at}) out vec4 ${name};`
+        if (covers && !at)
+          after.push(`covered=uint(dot(step(vec4(.2,.4,.6,.8),vec4(${name}.a)),vec4(1.,2.,4.,8.))+.5);`)
+        return `layout(location=${at}) out vec4 ${name};${covers && !at ? 'layout(location=15) out uint covered;' : ''}`
       })
     }
     s =
