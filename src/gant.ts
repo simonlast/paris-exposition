@@ -11,7 +11,7 @@ import {
   gantRoof,
   roofHeight,
 } from './gantFace.ts'
-import { bareDisplay, displayKey } from './gantDisplay.ts'
+import { bareDisplay, displayKey, drawnCurtain } from './gantDisplay.ts'
 import { gantTile, gantTileSize } from './gantTile.ts'
 import type { Place } from './model.ts'
 import { gantName, gantStair } from './signs/gant.ts'
@@ -66,7 +66,7 @@ function tiles(x: number, count: number, from = 0, to = 9) {
     }
 }
 
-function caseFront(north: boolean) {
+function caseFront(north: boolean, street: boolean) {
   // Thin step lips and gently splayed returns, with the two inner
   // rolls continuing down each side of a deeply recessed window.
   const sill = 0.82,
@@ -80,7 +80,8 @@ function caseFront(north: boolean) {
     box(a * 2.025, 0.08, 0.224, 0.25, 5.81, 0.562, coffee, -a * 20)
   }
   const side = north ? 'north' : 'south'
-  relief(displayKey(side), () => bareDisplay(side), 0, 0, 0, 1, 1, 1, 0xffffff)
+  if (street) relief(displayKey(side), () => bareDisplay(side), 0, 0, 0, 1, 1, 1, 0xffffff)
+  else relief('gant-curtain', drawnCurtain, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (const a of both) box(a * 1.461, sill, 0.147, 0.041, head - sill, 0.045, sash)
   for (const y of [sill - 0.005, head - 0.032]) box(0, y, 0.148, 2.964, 0.04, 0.053, sash)
   box(0, sill, 0.309, 3.24, 0.034, 0.502, edge)
@@ -256,7 +257,7 @@ export function gant(p: Place) {
       tiles(-end, 5)
       tiles(-2 * gantTileSize.w, 4)
       tiles(end, -5)
-      for (const b of both) group(b * 2.943, 0, 0, 0, () => caseFront(b * a < 0))
+      for (const b of both) group(b * 2.943, 0, 0, 0, () => caseFront(b * a < 0, a > 0))
     })
   // Close the notch where two tiled faces meet.
   const lip = gantTileSize.front

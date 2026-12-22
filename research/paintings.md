@@ -119,6 +119,14 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 `tools/boudoir_screen.py`. Three wood pigeons on a round screen, 0.745 m across, lifted from A46733S (Musée Albert-Kahn, open licence) and flattened. The plate gives about 334 px across it, so the picture is as soft as the plate. The maker of the panel is not named in the sources we have.
 
+## The grand salon of the Hôtel du Collectionneur
+
+**Les Perruches · Jean Dupas** (`perruches.webp`). A47059S and A47060S were taken from one tripod. Both were flattened, laid over each other and averaged, which halves the grain. Nothing is sharpened and nothing is added. The marble of the surround comes from the same plates.
+
+**Silk · Henri Stéphany** (`salon-silk.webp`). The [panel in Chicago](https://www.artic.edu/artworks/64892) gives the drawing and the repeat, the two colour plates the greys. Redrawn in two flat colours.
+
+**Dome, carpet, tapestries, damask, lacquer and iron** (`salon-*.webp`). Unrolled from the photographs of the [Musée des Arts décoratifs](https://madparis.fr/pavillon-du-collectionneur-ruhlmann), which may only be linked, and redrawn in a few flat tones. The carpet is one quarter joined from four views and mirrored. The donkey and hedgehog on the cabinet are after Jean Lambert-Rucki, the tapestries after Émile Gaudissard, the dancers on the doors by Edgar Brandt. The damask comes from the side of the bergère. Where a photograph does not reach, the ground is plain.
+
 ## Two frescoes behind the porches of the Hôtel du Collectionneur · Henri Marret
 
 `tools/porch.py`. The [museums of Boulogne-Billancourt](https://musees.boulognebillancourt.com/fr/focus/exposition-des-arts-decoratifs-de-1925-une-visite-du-pavillon-du-collectionneur) and [L'Histoire par l'image](https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann) name the painter. Close photographs are in the pavilion's album at the [Musée des Arts décoratifs](https://madparis.fr/pavillon-du-collectionneur-ruhlmann), which forbids reuse. Each stands 1.72 m high on the wall behind three columns.

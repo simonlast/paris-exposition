@@ -1,3 +1,4 @@
+import { mast } from './flags/mast.ts'
 import * as T from 'three'
 import { belgianCrown } from './belgianCrown.ts'
 import { belgianGround } from './belgianGround.ts'
@@ -245,17 +246,17 @@ function tallLight(x: number, z: number, posts = false) {
   }
   box(x, y - 0.13, out - 0.06, 0.13, 0.13, 0.1, iron)
 }
-// Flag furled round a tall pole, as on both dates.
+// A long flag, limp beside a tall pole, as on both dates (A47136S, A48040S). It is
+// nearly black there: in still air the black at the pole covers the other two.
 function flag(x: number, y: number, z: number) {
   drum(x, y, z, 0.3, 0.12, cap, 12)
   drum(x, y + 0.12, z, 0.2, 0.34, bed, 10, 0.7)
-  drum(x, y + 0.4, z, 0.055, 2.3, 0x4a4540, 8)
-  for (const [from, h, r, taper, off] of [
-    [2.5, 1.9, 0.09, 2, 0.03],
-    [4.4, 2, 0.18, 0.72, 0.05],
-    [6.4, 2.1, 0.13, 0.2, 0.02],
-  ])
-    drum(x + off, y + from, z - off, r, h, 0x37322f, 9, taper)
+  mast({ height: 7.5, foot: 0.06, tip: 0.035, colour: 0x4a4540, end: 'ball', cleat: 1.2 }, x, y + 0.4, z, {
+    kind: 'limp',
+    design: 'belgium',
+    drop: 0.08,
+    begin: x > 0 ? 10.8 : 4.8,
+  })
 }
 // Lower block between the hall and the galleries, with two rows of pierced
 // ornament on the side.

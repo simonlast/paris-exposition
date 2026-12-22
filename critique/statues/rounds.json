@@ -4,49 +4,56 @@
     "verdict": "pass",
     "bad": 2,
     "worst": "9: eye socket and mouth are ragged gouges",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "africa-elephant": {
     "shape": "6c1217253d851d08",
     "verdict": "pass",
     "bad": 2,
     "worst": "9: blank body. 2.5 off its wall; the frame hides its side walls",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "africa-hippo": {
     "shape": "11135284fcc21260",
     "verdict": "pass",
     "bad": 2,
     "worst": "9: blank body. 2.5 off its wall; the frame hides its side walls",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "africa-mask": {
     "shape": "8c38d2103527c159",
     "verdict": "pass",
     "bad": 2,
     "worst": "17: lips jut out. 3 on its own sheet; seven metres up on the wall it reads as a mask from every side",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "ornament": true
   },
   "africa-serpent-north": {
     "shape": "ca91a2257766f0eb",
     "verdict": "pass",
     "bad": 2,
     "worst": "16: snake head is a pitted lump",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "africa-serpent-south": {
     "shape": "279a12704a3807eb",
     "verdict": "pass",
     "bad": 2,
     "worst": "15: snake head and fruits are lumps",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "africa-whale": {
     "shape": "5472108d09cb2722",
     "verdict": "pass",
     "bad": 1.5,
     "worst": "9: left edge ends in a thick slice beyond the board",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "asie-beast": {
     "shape": "f7508b62433d19b0",
@@ -101,35 +108,24 @@
     "verdict": "pass",
     "bad": 2,
     "worst": "no legs or clear wings. The open end of its base lies hidden on the roof",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "asie-ridge-dragon": {
     "shape": "718b95155b3c6905",
     "verdict": "pass",
     "bad": 1,
     "worst": "the open ends of its base lie hidden on the roof",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "asie-ridge-sun": {
     "shape": "45e399c50fe0f2ec",
     "verdict": "pass",
     "bad": 2,
     "worst": "the ball has a gap all round. The open ends of its base lie hidden on the roof",
-    "date": "2026-12-22"
-  },
-  "belgian-beckoning": {
-    "shape": "4b0ddab289d889fc",
-    "verdict": "fail",
-    "bad": 3.5,
-    "worst": "holes under the raised arm, torn sleeve, hollow base",
-    "date": "2026-12-22"
-  },
-  "belgian-boy": {
-    "shape": "3b4cc0ad97e7f014",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "heels missing, holes in the toes, scrap between the knees",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "ornament": true
   },
   "belgian-craftsman": {
     "shape": "b3aa1c5851875025",
@@ -221,9 +217,31 @@
   },
   "clichy-sword": {
     "shape": "03a6a23c34ebbe42",
-    "verdict": "pass",
-    "bad": 1.5,
-    "worst": "3: ankles pinched, feet barely settle on the dome",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "head about a quarter too big against A45568S; 3: ankles pinched",
+    "date": "2026-12-22",
+    "before": "03a6a23c34ebbe42"
+  },
+  "club-centre": {
+    "shape": "1c41a886390d9510",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "14: broken face, legs tangled, a hole between them",
+    "date": "2026-12-22"
+  },
+  "club-elements": {
+    "shape": "3de3d1e3a2a792f5",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "14: motifs dissolve into the blank band above",
+    "date": "2026-12-22"
+  },
+  "club-flora": {
+    "shape": "6ec71c9f5e1ebc59",
+    "verdict": "waiting",
+    "bad": 2,
+    "worst": "14: flower tops fade into the band above; proportions not measured yet, so it rests",
     "date": "2026-12-22"
   },
   "colonial-gable": {
@@ -250,6 +268,13 @@
     "date": "2026-12-22",
     "before": "6bc994e85f749f93"
   },
+  "court-builder": {
+    "shape": "865a239e90af3ee8",
+    "verdict": "waiting",
+    "bad": 1.5,
+    "worst": "15: specks on the right rim; proportions not measured yet, so it rests",
+    "date": "2026-12-22"
+  },
   "court-elephant": {
     "shape": "71c5764ad7ac37b9",
     "verdict": "fail",
@@ -266,11 +291,18 @@
     "date": "2026-12-22",
     "before": "c7e220af6c90fcb2"
   },
+  "court-garland": {
+    "shape": "7c25051c23d6756e",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "1: the head is far too small for the body (Simon)",
+    "date": "2026-12-22"
+  },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "14: staring uneven eyes, thin boneless arms, hem open from below",
+    "bad": 2,
+    "worst": "14: staring uneven eyes, thin wavy arms; one of three critics put her before the mother and child",
     "date": "2026-12-22",
     "before": "a4287313c9cec331"
   },
@@ -327,13 +359,14 @@
     "verdict": "pass",
     "bad": 1,
     "worst": "10: the bent leg ends in a point of cloth",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "before": "ce748304d330a1eb"
   },
   "janniot-goujon": {
     "shape": "ffc6a3b621fbfaaf",
     "verdict": "fail",
     "bad": 4,
-    "worst": "7: the middle figure has no back, a hole through the head with the raised arm",
+    "worst": "7: the middle woman reads as a hood from behind, sky shows beside the raised arm, torn thin base",
     "date": "2026-12-22",
     "before": "ffc6a3b621fbfaaf"
   },
@@ -350,7 +383,8 @@
     "verdict": "pass",
     "bad": 2,
     "worst": "8: the child's raised arm hangs like a bag, heels are round knobs",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "before": "e415cb0a889e64a7"
   },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",
@@ -368,53 +402,74 @@
     "date": "2026-12-22",
     "before": "f1d5e32c2a0a1358"
   },
+  "petit-lance": {
+    "shape": "dba23d853034a77d",
+    "verdict": "waiting",
+    "bad": 1.5,
+    "worst": "16: face smears, staff thins to a wire; ranked above the mother and child; proportions not measured yet, so it rests",
+    "date": "2026-12-22"
+  },
+  "petit-venus": {
+    "shape": "3e1370a30008a11c",
+    "verdict": "fail",
+    "bad": 3.5,
+    "worst": "6: belly, hips and near thigh melt into the wall, the hand at left is a loose lump",
+    "date": "2026-12-22"
+  },
   "tous-frieze": {
     "shape": "d79de08c9c2bbef6",
     "verdict": "pass",
     "bad": 1,
     "worst": "flat drawing, true to the tiles",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "ornament": true
   },
   "tous-frieze-long": {
     "shape": "cbf9df66b3075821",
     "verdict": "pass",
     "bad": 1,
     "worst": "flat drawing, true to the tiles",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "ornament": true
   },
   "tous-letters": {
     "shape": "795fa08798a58c88",
     "verdict": "pass",
     "bad": 1.5,
     "worst": "edges a little soft close up",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "ornament": true
   },
   "tous-pair": {
     "shape": "92065e586c9454ca",
-    "verdict": "pass",
+    "verdict": "waiting",
     "bad": 2.5,
-    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S",
-    "date": "2026-12-22"
+    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
+    "date": "2026-12-22",
+    "before": "92065e586c9454ca"
   },
   "tous-ring": {
     "shape": "d52f8023eb4b7f7c",
     "verdict": "pass",
     "bad": 2,
     "worst": "the back is open, seen only off the wall",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "ornament": true
   },
   "tous-ring-low": {
     "shape": "dae5100a6862bc11",
     "verdict": "pass",
     "bad": 2,
     "worst": "the back is open, seen only off the wall",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "ornament": true
   },
   "tous-three": {
     "shape": "c8e36f2a7d45e28e",
-    "verdict": "pass",
+    "verdict": "waiting",
     "bad": 2.5,
-    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S",
-    "date": "2026-12-22"
+    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
+    "date": "2026-12-22",
+    "before": "c8e36f2a7d45e28e"
   }
 }

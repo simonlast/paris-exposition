@@ -66,7 +66,7 @@ export function pairedShop(
     // René Herbst, plate 32. The public edge is open to a short
     // recess. The display pane sits between the two splayed cheeks.
     bar(stone, 0xd8c7ae, 0, 0.255, -0.768, width, 0.056, 1.578)
-    bar(stone, 0xb7a694, 0, 3.777, -1.197, width, 0.078, 2.29)
+    bar(stone, 0x5f5850, 0, 3.777, -1.197, width, 0.078, 2.29)
     bar(stone, 0x131018, 0, 1.97, -2.29, 2.18, 3.39, 0.051)
     bar(stone, 0xe9decd, 0, 0.391, -1.855, 2.135, 0.25, 0.86)
     put(plane, m.secondaryGlass, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)

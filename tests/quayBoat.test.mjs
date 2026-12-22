@@ -8,7 +8,8 @@ import { mayQuay } from '../tools/studies.mjs'
 import { quayWorks } from '../src/quayWorks.ts'
 import { onHall, quayHall } from '../src/quayHall.ts'
 import { quayBoat, blueCoping, poiretCoping } from '../src/quayBoat.ts'
-import { flush, group } from '../src/kit.ts'
+import { group } from '../src/kit.ts'
+import { flush } from './boatFlush.mjs'
 import { ballRadius, seedlings } from '../src/bedding.ts'
 import { survey } from '../src/survey.ts'
 import { carnationWindows } from '../src/carnations.ts'
@@ -81,9 +82,10 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // A47155S and A45420S add eight hooked lamps a side to the blue boat, and its painted skin.
   // A45420S adds the ruled boards and reflectors at its stairhead, and
   // fills the blue deck with 48 slatted armchairs, tables, clipped balls and a white cat. A73764X adds the launch.
+  // A45420S and A47104S add the mast with its ropes and two lanterns.
   // A73765X shows some eighty cane armchairs on the flowered barge.
-  // The blue barge's gallery round the stern and the door behind it add two.
-  assert.ok(triangles <= 300000 && meshes.length <= 72, 'Poiret geometry budget')
+  // The blue barge's gallery and door add two, the flags' mast, ropes and lanterns four.
+  assert.ok(triangles <= 300000 && meshes.length <= 76, `Poiret geometry budget ${triangles} ${meshes.length}`)
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.

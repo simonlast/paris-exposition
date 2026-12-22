@@ -11,7 +11,7 @@ import { holland, hollandHeight, hollandHit } from './netherlandsPlan.ts'
 import { provence, provenceHeight, provenceHit } from './provencePlan.ts'
 import { limoges, limogesFrame, limogesHeight, limogesHit } from './limogesPlan.ts'
 import { alpes, alpesFrame, alpesHeight, alpesHit } from './alpesPlan.ts'
-import { franche, francheFrame, francheHeight, francheHit } from './franchePlan.ts'
+import { franche, francheFrame, francheHit } from './franchePlan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -293,10 +293,6 @@ export function coursHeight(x: number, z: number) {
   if (x > 76 && x < 104 && z < -124 && z > -148) {
     const [u, v] = limogesFrame(x, z)
     return limogesHeight(u, v)
-  }
-  if (x > 206 && x < 244 && z < -142 && z > -160) {
-    const [u, v] = francheFrame(x, z)
-    return francheHeight(u, v)
   }
   if (x < 148 || x > 230 || z < -128 || z > -98) return 0
   const p = polish(x, z)

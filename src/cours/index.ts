@@ -23,7 +23,7 @@ import { japanPavilion } from './japan.ts'
 import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
 import { monacoGarden } from './monacoGarden.ts'
 import { monacoPool } from './monacoPlan.ts'
-import { hallPaintings, polandPavilion } from './poland.ts'
+import { hallPaintings, polandFlag, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { dutchPavilion } from './netherlands.ts'
 import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
@@ -47,7 +47,7 @@ import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
-import { espagne } from '../outer/espagne.ts'
+import { espagne, espagneFlag } from '../outer/espagne.ts'
 import { autriche, autricheRoof } from '../outer/autriche.ts'
 import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
 import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
@@ -58,12 +58,18 @@ import { turquie } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
+import { club } from '../outer/club.ts'
+import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
 import { pharmacie } from '../albert/pharmacie.ts'
 import { pharmacieGarden } from '../albert/pharmacieHouse.ts'
 import { pharmacieInside } from '../albert/pharmacieRooms.ts'
 import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
+import { bazar } from '../albert/bazar.ts'
+import { bazarGarden } from '../albert/bazarGarden.ts'
+import { sabotier } from '../albert/sabotier.ts'
+import { sabotierGarden, sabotierPrints } from '../albert/sabotierGoods.ts'
 import { tous } from '../albert/tous.ts'
 import { tousGarden } from '../albert/tousGarden.ts'
 import { tousInside } from '../albert/tousRooms.ts'
@@ -77,6 +83,8 @@ import { bretonHouse } from '../outer/bretagne.ts'
 import { bretonGarden } from '../outer/bretagneGarden.ts'
 import { artAlsace, artAlsaceGarden } from '../outer/artAlsace.ts'
 import { espritGrounds } from '../outer/espritGarden.ts'
+import { petitFront } from '../petit/front.ts'
+import { site as petitSite } from '../petit/plan.ts'
 import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
@@ -93,11 +101,11 @@ import {
   fenceNails,
   fenceStretch,
   metroEntrance,
-  stretchNailing,
-} from '../gates/fence.ts'
+  stretchNailing, tall as tallLamp } from '../gates/fence.ts'
 import { copies, fenceRuns, nailForms, nailReach, stretch, type FenceRun } from '../gates/fencePlan.ts'
 import { porteMaubourg } from '../gates/maubourg.ts'
 import { porteVictor } from '../gates/victor.ts'
+import { lampForm, lampRows } from '../gates/streetLamps.ts'
 import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
 import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
@@ -206,6 +214,8 @@ export const coursForms = {
   "L'Esprit Nouveau curtains": () => espritCurtains(),
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
+  // Beyond the main gate, see src/petit.
+  'Petit Palais front': petitFront,
   // The street gates of the esplanade, see src/gates.
   'Porte Université-Constantine': () => porteConstantine(),
   'Porte Université-Fabert': () => porteFabert(),
@@ -230,6 +240,8 @@ export const coursForms = {
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
+  'Street lamp': lampForm(1),
+  'Tall street lamp': lampForm(tallLamp),
   // The Village du jouet, see src/jouet.
   ...jouetForms,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
@@ -247,8 +259,11 @@ export const coursForms = {
   'Pharmacie inside': () => pharmacieInside(),
   Poissonnerie: () => poissonnerie(),
   'Poissonnerie inside': () => poissonnerieInside(),
+  Sabotier: () => sabotier(),
+  Bazar: () => bazar(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
+  Club: () => club(),
   Mairie: () => mairie(),
   'Mairie inside': () => mairieInside(),
   Eglise: () => eglise(),
@@ -366,6 +381,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.czech, czechChairs)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   add("L'Esprit Nouveau curtains", outerFrames["L'Esprit Nouveau"]())
+  add(
+    'Petit Palais front',
+    new T.Matrix4()
+      .makeRotationY(-petitSite.bearing * rad)
+      .setPosition(petitSite.x, 0, petitSite.z),
+  )
   for (const name of ['Autriche roof', 'Autriche hall', 'Autriche velum', 'Autriche wares', 'Autriche reception', 'Autriche show', 'Autriche show wares', 'Autriche paper sky'] as const) add(name, outerFrames.Autriche())
   for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
     add(name, britishFrame())
@@ -392,6 +413,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  lampRows(scene, (name) => cast.get(name) ?? castForm(name), materials)
   // The far banks share one stretch of boards.
   for (const name of ['Fence stretch', 'Nails stretch'] as const)
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name))
@@ -429,11 +451,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  within(outerFrames.Espagne(), espagneFlag)
+  within(outerFrames.Club(), clubGarden)
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())
   within(outerFrames.Pharmacie(), pharmacieGarden)
   add('Poissonnerie inside', outerFrames.Poissonnerie())
+  within(outerFrames.Sabotier(), sabotierPrints)
+  within(outerFrames.Sabotier(), sabotierGarden)
+  within(outerFrames.Bazar(), bazarGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)
@@ -441,6 +468,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Grèce(), greceGarden)
   within(outerFrames.Yougoslavie(), yougoslavieGarden)
   within(frames.poland, polandGarden)
+  within(frames.poland, polandFlag)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
   water.applyMatrix4(
