@@ -690,12 +690,9 @@ function northFront(f: Form) {
     f.box(-11, 6.85, -0.2, 5.7, 0.12, 0.14, 0.01)
     f.use('stone')
     block(f, -11, 5.2, 0.03, 5.9, 0.11, 0.3)
-    // Name plate under it, and the carved band with two rows of small ornament.
+    // Plate under it, whose words no photograph shows, and the carved band with two rows of small ornament.
     f.use('plaster', pale)
     f.box(-11.05, 4.4, 0.015, 1.5, 0.57, 0.04, 0.008)
-    f.use('plaster', 0x555047)
-    letters(f, 'TI', -11.05, 4.73, 0.036, 0.22, 0.14, 0.02, 0.006)
-    letters(f, 'BREIZ', -11.05, 4.5, 0.036, 0.72, 0.15, 0.02, 0.006)
     f.use('plaster', 0xcfc7b4)
     f.box(-1.25, 2.38, 0.008, 1.23, 0.94, 0.035, 0.006)
     for (const y of [2.46, 3.12])

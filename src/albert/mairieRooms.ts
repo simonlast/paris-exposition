@@ -635,8 +635,10 @@ function scroll(f: Form, x: number, near: number, end: number) {
   const [a, b, c] = at(0, spring + 0.34)
   f.at(a, b, c, 0, () => knob(f, 0.055))
 }
-// Beyond the opening on the right, the mayor's room with the desk and the EAGLE chairs. The
-// room of the commissions on the left is panelled in the same way.
+// Beyond the opening on the right, the mayor's room with the desk and the EAGLE chairs, from
+// three photographs: the maker's own with chairs and carpet, one in La Construction moderne
+// and notice 00159194 of the ministry. The room of the commissions on the left is on the plan
+// only, so it repeats the panels and stands empty.
 function mayor(f: Form) {
   const { near, far, half } = room
   const top = hall + 3.0
@@ -715,6 +717,9 @@ function mayor(f: Form) {
     })
   }
   f.at(half + 1.0, hall, (near + far) / 2, -90, () => desk(f))
+  // The chairs of the mayor and the two deputies, where the plan draws them.
+  for (const z of [-0.72, 0, 0.72])
+    f.at(half + 1.0 + (z ? 0.62 : 0.8), hall, (near + far) / 2 + z, -90, () => eagle(f))
   // Chairs in two groups before the desk, a carpet between them.
   f.use('drugget', 0x6b3a35)
   f.box(0.55, hall, (near + far) / 2, 4.0, 0.008, 1.3)

@@ -422,7 +422,7 @@ function slabFace(
       // Half a pixel in from each end, so that no neighbour shows.
       (up[0] + (up[1] - up[0]) * (0.004 + 0.992 * uv.getY(q))) / 4.64,
     )
-  paintedForm(name, g.translate(0, 0, z), 0xb9b5ad, true)
+  paintedForm(name, g.translate(0, 0, z), 0xb9b5ad, 'polished')
 }
 
 // Square posts of the eastern gallery: a slim shaft on a block a little wider,

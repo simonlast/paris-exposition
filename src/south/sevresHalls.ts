@@ -2,6 +2,7 @@
 // read from the vertical air photograph of 24 May 1925. The heights and the
 // corners of the south faces come from A45501S, A45520S and A45583S solved
 // together. They agree with the plan within half a metre.
+import { mast } from '../flags/mast.ts'
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief } from '../kit.ts'
 import { inscription } from '../lettering.ts'
@@ -20,12 +21,14 @@ import {
 import { fit, garden, hall, piers } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
 import { sevresGarden } from './sevresGarden.ts'
+import { blondat, cutout, oval } from './blondat.ts'
 
 const wide = hall.long / 2,
   half = hall.deep / 2
-const lip = 4.86,
-  top = 6.02,
-  dado = 2.95
+const lip = 4.4,
+  top = 5.6,
+  dado = 2.6,
+  brim = 0.2
 const bronze = 0x4a3f30
 type P2 = [x: number, z: number]
 // Eight sides, the two ends bowed. South face first, then round by the east.
@@ -49,13 +52,13 @@ const run = (path: P2[]) => {
 // Lime wash over staff, darker where rain runs off the ledge.
 function wash(s: number, y: number, ledge: number) {
   const below = ledge - y
-  const run = below > 0 ? 0.3 * ease(0.5, 0.85, noise(s * 3.1, 3)) * Math.exp(-below * 1.6) : 0
+  const run = below > 0 ? 0.14 * ease(0.5, 0.85, noise(s * 3.1, 3)) * Math.exp(-below * 1.6) : 0
   const joint = Math.abs(((s + 0.5) % 1.02) - 0.5) < 0.012 ? 0.2 : 0
   const foot = 0.22 * ease(0.5, 0, y) * noise(s * 2, y * 5)
   return mix(
     0xf1ece1,
     0x8f887a,
-    run + joint + foot + 0.16 * noise(s * 0.6, y * 0.9) + 0.1 * noise(s * 7, y * 7),
+    run + joint + foot + 0.09 * noise(s * 0.6, y * 0.9) + 0.09 * noise(s * 7, y * 7),
   )
 }
 // A wall that follows `path`, reeded where `reed` is more than nothing.
@@ -106,24 +109,32 @@ function plate(path: P2[], y: number, paint: number, down = false) {
   if (down) g.scale(1, -1, 1).index!.array.reverse()
   return painted(g.translate(0, y, 0), paint)
 }
-const porch = 3.3
-// The porch of the west hall, an open mouth between two reeded jambs. A47065X.
-const mouth = { z: 0.43, half: 1.46, jamb: 0.7 }
+// Both halls open to the garden through a mouth as high as the wall, between two
+// reeded fields that turn round into it. Beyond them the wall is smooth and holds a
+// round relief. A47066 shows the east front square on, A47088S the west one.
+const mouth = { half: 1.52, turn: 0.3, field: 1.82, relief: 4.22, up: 2.75 }
+// The bowed line of a front, out from the middle of the hall.
+const bow = (z: number) => wide + 0.42 * (1 - Math.min(1, (z / (half - hall.cut[1])) ** 2))
 function shell(side: number) {
-  const inPorch = (x: number, z: number) =>
-    x < -wide + 0.02 && (side > 0 ? Math.abs(z) < porch + 0.3 : Math.abs(z - mouth.z) < mouth.half + 0.5)
+  // The bowed fronts are made apart. A47976 shows the cut corners smooth.
+  const front = (x: number, _z: number) => Math.abs(x) > wide - 0.02
+  const long = (x: number, z: number) => front(x, z) || Math.abs(z) > half - 0.02
+  const cut = (x: number, z: number) => front(x, z) || !long(x, z)
   const face = outline(),
     edge = outline(0.36),
     inner = outline(-0.24)
   const g = fuse(
-    along(face, 0, dado, lip, 0.009, inPorch),
-    along(outline(0.03), dado, dado + 0.05, lip, 0, inPorch),
-    along(face, dado + 0.05, lip, lip, 0, inPorch),
+    along(face, 0, dado + 0.05, lip, 0.009, cut),
+    along(outline(0.03), dado, dado + 0.05, lip, 0, cut),
+    along(face, dado, lip, lip, 0, cut),
+    along(face, 0, lip, lip, 0, long),
     // The ledge throws the shadow line; the fascia stands flush with the wall.
-    along(edge, lip, lip + 0.1, lip + 0.1),
+    along(edge, lip, lip + brim, lip + brim),
+    openFront(true),
+    openFront(false).rotateY(Math.PI),
     plate(edge, lip, 0xcfc8b9, true),
-    plate(edge, lip + 0.1, 0xe6e0d3),
-    along(outline(0.02), lip + 0.1, top, top),
+    plate(edge, lip + brim, 0xe6e0d3),
+    along(outline(0.02), lip + brim, top, top),
     along([...inner].reverse(), top - 0.42, top, top),
     plate(inner, top - 0.42, 0x8d897f),
   )
@@ -141,143 +152,320 @@ function shell(side: number) {
   )
   return fuse(g, cap)
 }
-// Flowered faience panel, 1.5 by 2.7 m.
-function panel(flowers: (x: number, y: number) => number) {
-  const n = 1.5,
-    h = 2.7
-  return sheet(
-    62,
-    108,
-    (u, v) => {
-      const x = (u - 0.5) * n,
-        y = v * h
-      return [
-        x,
-        y,
-        0.02 * flowers(x, y) * ease(0, 0.03, Math.min(u, 1 - u)) * ease(0, 0.02, Math.min(v, 1 - v)),
-      ]
-    },
-    (x, y) => mix(white, 0x9fb4c4, 0.32 * (1 - flowers(x, y))),
-  )
-}
-// Local -x faces the court. Two round columns carry the bowed fascia before a
-// deep porch. Its door and the tiles beside it are inferred.
-function porchFront(flowers: (x: number, y: number) => number) {
-  const y = garden.floor * fit.scale,
-    back = -wide + 2.1
-  const cheek = () =>
-    turned(
-      [
-        [0.7, 0],
-        [0.7, lip],
-      ],
-      40,
-      (x, h, z) => wash(8 + Math.atan2(x, z) * 0.7, h, lip),
-    )
-  for (const s of both)
-    relief('sevres-cheek', cheek, -wide + 0.62, 0, s * (porch + 0.12), 1, 1, 1, 0xffffff)
-  const column = () =>
-    turned(
-      [
-        [0.4, 0],
-        [0.4, 0.16],
-        [0.34, 0.18],
-        [0.335, lip - y - 0.14],
-        [0.4, lip - y - 0.12],
-        [0.4, lip - y],
-      ],
-      36,
-      (x, h, z) => wash(2 + Math.atan2(x, z) * 0.34, h + y, lip),
-    )
-  for (const s of both) relief('sevres-column', column, -wide - 0.02, y, s * 1.6, 1, 1, 1, 0xffffff)
-  box(back + 0.15, 0, 0, 0.3, lip, 2 * porch + 0.6, 0xe9e3d6)
-  box(-wide + 1, 0, 0, 2.6, y, 2 * porch + 1, 0xd9d2c4)
-  box(-wide + 1, lip - 0.05, 0, 2.6, 0.05, 2 * porch + 1, 0xd8d2c5)
-  box(back - 0.03, y, 0, 0.1, 3.3, 3, 0x22211e)
-  for (const z of [-1.5, -0.75, 0, 0.75, 1.5]) box(back - 0.1, y, z, 0.07, 3.3, 0.07, bronze)
-  for (const h of [0.02, 0.9, 2.45, 3.25]) box(back - 0.1, y + h, 0, 0.06, 0.06, 3.05, bronze)
-  for (const z of [-1.12, -0.37, 0.37, 1.12])
-    backedPane(back - 0.09, y + 0.96, z, 0.03, 2.25, 0.68, 0x4a5a5c)
-  for (const s of both) {
-    relief('sevres-panel', () => panel(flowers), back - 0.02, y + 0.5, s * 2.42, 1, 1, 1, 0xffffff, 90)
-    for (const h of [0.36, 3.2]) box(back - 0.04, y + h, s * 2.42, 0.12, 0.14, 1.9, white)
+// A bowed front with its mouth, and toward the garden the holes for the two reliefs.
+// A47976 shows the street front of the west hall as its twin.
+function openFront(court: boolean) {
+  const end = half - hall.cut[1]
+  const free = (z: number, y: number) => {
+    const off = Math.abs(z)
+    let d = off - mouth.half - mouth.field + 0.01
+    for (const s of court ? both : []) {
+      const q = Math.hypot((z - s * mouth.relief) / oval.w, (y - mouth.up) / oval.h)
+      d = Math.min(d, (q - 0.972) * oval.w)
+    }
+    return d
   }
-}
-function openPorch() {
-  const y = garden.floor * fit.scale,
-    { z: at, half: w, jamb } = mouth,
-    deep = 4.6
-  const reeds = () =>
-    sheet(
-      26 * 6,
-      6,
-      (u, v) => {
-        const a = u * 2 * Math.PI,
-          r = jamb + 0.014 * (Math.abs(Math.sin(a * 13)) ** 0.5 - 1)
-        return [r * Math.sin(a), lip * v, r * Math.cos(a)]
-      },
-      (x, h, z) =>
-        mix(
-          wash(Math.atan2(x, z) * jamb + 9, h, lip),
-          0x807868,
-          Math.hypot(x, z) < jamb - 0.008 ? 0.3 : 0,
-        ),
-    )
-  for (const s of both)
-    relief('sevres-jamb', reeds, -wide + 0.5, 0, at + s * (w + jamb), 1, 1, 1, 0xffffff)
-  // The room behind is dark in the plate. Its walls and lamps are inferred.
-  const wall = 0x4b443a,
-    x = -wide + 0.3 + deep / 2
-  box(x, 0, at, deep + 0.6, y, 2 * w + 1.4, 0xb9b1a2)
-  box(-wide + 0.3 + deep, y, at, 0.2, lip - y, 2 * w + 1.6, wall)
-  for (const s of both) box(x + 0.3, y, at + s * (w + 0.7), deep, lip - y, 0.2, wall)
-  box(x, lip - 0.1, at, deep + 0.6, 0.1, 2 * w + 1.6, 0x6a6255)
+  const front = cutout(
+    [-end, end, 0, lip],
+    0.1,
+    free,
+    // Seen from the garden, z grows to the right.
+    (z, y) => [-bow(z), y, z],
+    (z, y) => mix(wash(z + 20, y, lip), 0xf4efe5, 0.35),
+  )
+  const parts = [front]
+  // Upright reeds of narrow tiles, 25 cm high, laid in broken bond.
+  const arc = mouth.field - mouth.turn + (mouth.turn * Math.PI) / 2
+  const n = Math.round(arc / 0.118),
+    pitch = arc / n
   for (const s of both) {
-    box(-wide + 2.2, 4.05, at + s * 0.62, 0.02, lip - 4.1, 0.02, bronze)
+    const long = n * pitch,
+      flat = long - (mouth.turn * Math.PI) / 2
+    const from = mouth.half + mouth.turn + flat
+    // Along the wall toward the mouth, round the corner, then 60 cm inside.
+    const path = (q: number): { p: P2; n: P2 } => {
+      if (q < flat) {
+        const z = s * (from - q)
+        return { p: [-bow(z), z], n: [-1, 0] }
+      }
+      const a = Math.min((q - flat) / mouth.turn, Math.PI / 2),
+        x0 = -bow(s * (mouth.half + mouth.turn))
+      const rest = Math.max(0, q - long)
+      return {
+        p: [
+          x0 + mouth.turn * (1 - Math.cos(a)) + rest,
+          s * (mouth.half + mouth.turn * (1 - Math.sin(a))),
+        ],
+        n: [-Math.cos(a), -s * Math.sin(a)],
+      }
+    }
+    const total = n + 5
+    parts.push(
+      sheet(
+        total * 6,
+        19,
+        (u, v) => {
+          const { p, n: out } = path((s > 0 ? 1 - u : u) * total * pitch)
+          const lift = 0.012 * (Math.abs(Math.sin(Math.PI * u * total)) ** 0.6 - 0.6)
+          return [p[0] + out[0] * lift, lip * v, p[1] + out[1] * lift]
+        },
+        () => 0xffffff,
+      ),
+    )
+    const g = parts[parts.length - 1]
+    // Paint by reed: the joints stand out pale, and each tile has its own tone.
+    const row = total * 6 + 1,
+      tone = new T.Color(),
+      colour = g.attributes.color
+    for (let i = 0; i < colour.count; i++) {
+      const u = i % row,
+        v = Math.floor(i / row)
+      const reed = Math.floor(u / 6)
+      const groove = u % 6 === 0
+      const joint = (v + (reed % 2 ? 2 : 0) + Math.floor(3 * noise(reed * 3.7, 2))) % 4 === 0
+      const own = noise(reed * 5.3, Math.floor((v + (reed % 2 ? 2 : 0)) / 4) * 3.1)
+      tone.setHex(
+        mix(
+          mix(0xe4dccd, 0xc8bfae, own),
+          groove ? 0xa79e8d : joint ? 0xf1ebdf : 0xddd5c5,
+          groove ? 0.4 : joint ? 0.4 : 0,
+        ),
+      )
+      tone.multiplyScalar(1 - 0.12 * ease(3, 0, v) * noise(reed, v))
+      colour.setXYZ(i, tone.r, tone.g, tone.b)
+    }
+  }
+  return fuse(...parts)
+}
+const names: Record<string, [string, string]> = { '1': ['fire', 'water'], '-1': ['air', 'earth'] }
+function openPorch(side: number) {
+  const y = garden.floor * fit.scale,
+    w = mouth.half,
+    deep = 4.6
+  // The room behind is dark in the plates. Its walls and lamps are inferred.
+  const wall = 0x2e2a25,
+    x = -wide + 0.3 + deep / 2
+  box(x - 0.2, 0, 0, deep + 1, y, 2 * w + 0.6, 0xb9b1a2)
+  box(-wide - 0.36, y, 0, 0.36, 0.05, 2 * w, 0xd8d2c5)
+  box(-wide + 0.3 + deep, y, 0, 0.2, lip - y, 2 * w + 1.6, wall)
+  for (const s of both) box(x + 0.15, y, s * (w + 0.1), deep + 0.3, lip - y, 0.2, wall)
+  box(x, lip - 0.1, 0, deep + 0.9, 0.1, 2 * w + 0.6, 0x6a6255)
+  for (const s of both) {
+    // The wall is bowed, so each relief turns a little outward with it.
+    const z = s * mouth.relief,
+      slope = (0.84 * z) / (half - hall.cut[1]) ** 2
+    const name = names[side][s < 0 ? 0 : 1]
+    relief(
+      'sevres-blondat ' + name,
+      () => blondat(name),
+      -bow(z) - 0.008,
+      mouth.up,
+      z,
+      1,
+      1,
+      1,
+      0xffffff,
+      90 - (Math.atan(slope) * 180) / Math.PI,
+    )
+    vase(-wide - 0.6, z)
+    // Pendant like a small balloon with a tassel.
+    box(-wide + 1.4, 4.3, s * 0.62, 0.016, lip - 4.3, 0.016, bronze)
     relief(
       'sevres-lamp',
       () => {
-        const g = painted(new T.SphereGeometry(0.2, 24, 16).scale(1, 0.8, 1), 0xf3ead2)
+        const g = turned(
+          [
+            [0, -0.36],
+            [0.018, -0.34],
+            [0.016, -0.24],
+            [0.03, -0.2],
+            [0.1, -0.12],
+            [0.165, 0.02],
+            [0.175, 0.1],
+            [0.14, 0.19],
+            [0.05, 0.24],
+            [0, 0.245],
+          ],
+          28,
+          (_x, h) => (h < -0.2 ? 0x8b7f68 : 0xf3ead2),
+        )
         g.name = 'glazed-lamp'
         return g
       },
-      -wide + 2.2,
-      3.95,
-      at + s * 0.62,
+      -wide + 1.4,
+      4.07,
+      s * 0.62,
       1,
       1,
       1,
       0xffffff,
     )
+    // Evergreen between the wall and the pool, let grow a little.
+    const from = s * (mouth.half + 0.55),
+      to = s * 6.35
+    hedge(-wide - 0.3, y, (from + to) / 2, 0.42, 0.9, Math.abs(to - from))
+  }
+  // The name over the mouth, in low letters.
+  for (const [text, h, w2, tall] of [
+    ['MANUFACTURE NATIONALE', 5.6, 2.3, 0.115],
+    ['SEVRES', 5.38, 0.62, 0.105],
+  ] as const)
+    relief(
+      'sevres-name-' + text,
+      () => painted(inscription(text), 0xf6f1e7),
+      -bow(0) - 0.022,
+      h,
+      0,
+      w2,
+      tall,
+      0.014,
+      0xffffff,
+      90,
+    )
+}
+// The street side. A47976 shows the northern half of the west hall's: four steps up to
+// a dark opening, and beside it an oval over a white post without a vase. The drawing
+// in the oval can't be read there, so it stays a plain disc within its line. The other
+// half and the east hall repeat it. No plate shows a room behind, so the doors are shut.
+function streetSide() {
+  const y = garden.floor * fit.scale,
+    w = mouth.half,
+    face = bow(0)
+  for (let i = 0; i < 4; i++) {
+    const out = 0.35 * (i + 1),
+      x0 = face - 0.7
+    box((x0 + face + out) / 2, 0, 0, face + out - x0, y * (1 - i / 4), 2 * (w + 0.3 + 0.5 * i), 0xd6d0c2)
+  }
+  const x = face - 0.62,
+    leaf = w / 2
+  box(x - 0.06, y, 0, 0.05, lip - y, 2 * w + 0.7, 0x1b1c1c)
+  box(x, lip - 0.09, 0, 0.09, 0.1, 2 * w, bronze)
+  box(x, 3.2, 0, 0.08, 0.08, 2 * w, bronze)
+  for (let i = -2; i < 2; i++) {
+    const z = (i + 0.5) * leaf
+    backedPane(x - 0.02, y + 0.75, z, 0.02, lip - y - 0.8, leaf - 0.05, 0x262b2a)
+    box(x, y, z, 0.05, 0.75, leaf - 0.02, bronze)
+    for (const s of both) box(x, y, z + s * (leaf / 2 - 0.03), 0.07, lip - y, 0.055, bronze)
+  }
+  for (const s of both) {
+    const z = s * mouth.relief,
+      slope = (0.84 * z) / (half - hall.cut[1]) ** 2
+    relief(
+      'sevres-oval',
+      () =>
+        sheet(
+          72,
+          24,
+          (u, v) => {
+            const a = u * 2 * Math.PI,
+              groove = Math.exp(-(((v - 0.93) / 0.012) ** 2))
+            return [
+              -oval.w * v * Math.cos(a),
+              oval.h * v * Math.sin(a),
+              0.012 * Math.min(1, (1 - v) * 30) - 0.012 * groove,
+            ]
+          },
+          (px, py) => mix(wash(px + 3, py + 2, 9), 0xf4efe5, 0.35),
+        ),
+      bow(z) - 0.004,
+      mouth.up,
+      z,
+      1,
+      1,
+      1,
+      0xffffff,
+      -90 + (Math.atan(slope) * 180) / Math.PI,
+    )
+    relief('sevres-post', post, bow(z) + 0.32, 0, z, 1.08, 1.6 / 1.08, 1.08, 0xffffff)
   }
 }
-// Blue globe on the wall, 2 m up, under the round relief. A47065X, A45520S.
-function globe(z: number) {
-  const t = z / (half - hall.cut[1])
+// The roof light stands on a course of its own, and its sides lean in. A47976 gives its
+// heights from the street, and A47065X shows the same block from the garden.
+function attic() {
+  const x = 0.35
+  box(x, top - 0.42, 0, 8.54, 1.02, 8.54, 0xe4dfd3)
   relief(
-    'sevres-globe',
+    'sevres-attic',
     () => {
-      const g = fuse(
-        painted(new T.SphereGeometry(0.18, 32, 20), (x, y, q) =>
-          mix(0x2a62a6, 0x6fa3d6, noise(x * 9 + q * 7, y * 9)),
-        ),
-        turned(
-          [
-            [0.07, 0.16],
-            [0.075, 0.23],
-            [0.06, 0.23],
-            [0, 0.2],
-          ],
-          20,
-          0x4d7fb8,
-        ),
-        slab(0.12, -0.24, 0, 0.3, 0.07, 0.16, white),
+      const [a, b, h] = [3.75, 3.23, 1]
+      const side = sheet(
+        12,
+        4,
+        (u, v) => {
+          const r = a + (b - a) * v
+          return [(2 * u - 1) * r, h * v, r]
+        },
+        (px, py) => wash(px + 5, py, h),
       )
-      g.name = 'glazed-globe'
+      return fuse(...[0, 1, 2, 3].map((i) => side.clone().rotateY((i * Math.PI) / 2)))
+    },
+    x,
+    top + 0.6,
+    0,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
+  backedPane(x, top + 1.52, 0, 6.4, 0.05, 6.4, 0xaab4b1)
+  for (let i = -4; i <= 4; i++) box(x + i * 0.79, top + 1.54, 0, 0.05, 0.07, 6.4, 0xd9d4c8)
+}
+// A turned profile without the corners between its points.
+function round(p: P2[]) {
+  const line = new T.SplineCurve(p.map(([r, y]) => new T.Vector2(r, y)))
+  return line.getPoints(p.length * 4).map((q): P2 => [Math.max(0, q.x), q.y])
+}
+function post() {
+  return fuse(
+    slab(0, 0, 0, 0.4, 1.06, 0.4, (a, b, c) =>
+      mix(0xece7dc, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
+    ),
+    slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xece7dc),
+  )
+}
+// A blue stoneware vase on a square post at the edge of the pool, before each relief.
+function vase(x: number, z: number) {
+  const y = garden.floor * fit.scale
+  relief('sevres-post', post, x, y, z, 1, 1, 1, 0xffffff)
+  relief(
+    'sevres-vase',
+    () => {
+      // Pale at the shoulder and deep blue at the foot, as the glaze ran.
+      const g = turned(
+        round([
+          [0, 0],
+          [0.115, 0],
+          [0.12, 0.02],
+          [0.165, 0.12],
+          [0.212, 0.24],
+          [0.222, 0.32],
+          [0.208, 0.4],
+          [0.16, 0.465],
+          [0.105, 0.49],
+          [0.095, 0.5],
+          [0.1, 0.53],
+          [0.108, 0.54],
+          [0.09, 0.545],
+          [0.08, 0.56],
+          [0.03, 0.575],
+          [0, 0.578],
+        ]),
+        48,
+        (a, h, c) => {
+          const run = h + 0.07 * (noise(Math.atan2(a, c) * 5 + 9, h * 4) - 0.5)
+          const base = mix(0x3b5c96, 0x6f93c0, ease(0.03, 0.27, run))
+          return mix(
+            mix(base, 0xa6bfd4, 0.75 * ease(0.24, 0.47, run)),
+            0x35568c,
+            0.25 * noise(a * 40, h * 30 + c * 40),
+          )
+        },
+      )
+      g.name = 'glazed-vase'
       return g
     },
-    -wide - 0.42 * Math.max(0, 1 - t * t) - 0.24,
-    2.03,
+    x,
+    y + 1.08,
     z,
     1,
     1,
@@ -295,14 +483,13 @@ function skylight(x: number, z: number, w: number, d: number, turn = 0) {
       box((i / n - 0.5) * (w - 0.2), y + 0.34, 0, 0.05, 0.09, d - 0.1, 0xd9d4c8)
   })
 }
-export function sevresHall(side: number, flowers: (x: number, y: number) => number) {
+export function sevresHall(side: number) {
   group(0, 0, 0, side > 0 ? 0 : 180, () => {
     relief('sevres-shell' + side, () => shell(side), 0, 0, 0, 1, 1, 1, 0xffffff)
-    if (side > 0) porchFront(flowers)
-    else openPorch()
-    globe(side > 0 ? 4.6 : -3.5)
+    openPorch(side)
+    streetSide()
     // Roof lights of the air photograph. None shows above the fascia from the
-    // ground. The stepped roof behind them in A45583S stands further north.
+    // ground, but for the large one of the west hall.
     if (side > 0) {
       skylight(-2.35, -0.3, 7.2, 3.1)
       skylight(-2.3, 4.6, 5.8, 3.2)
@@ -310,8 +497,7 @@ export function sevresHall(side: number, flowers: (x: number, y: number) => numb
       for (const z of [-4.4, 4.7]) skylight(5.4, z, 3.5, 2.8)
       skylight(-7.3, -3.9, 2, 2)
     } else {
-      box(0.35, top - 0.42, 0, 8.3, 0.3, 8.3, 0xe4dfd3)
-      skylight(0.35, 0, 7.1, 7.1)
+      attic()
       for (const u of both) for (const v of both) skylight(0.35 + u * 6.4, v * 5, 2.4, 2.3, 45)
       for (const v of both) skylight(0.35, v * 5.75, 4.6, 2.1)
     }
@@ -437,10 +623,9 @@ export function sevresTerrace() {
   sevresGarden()
 }
 
-// Tricolour hanging slack on a white pole with a tiled foot.
-// Read from A46215S; the foot is hidden in the others.
-function flagpole() {
-  const h = 11
+// The foot of a white pole, tiled to a little above head height. Read from
+// A46215S; it is hidden in the others.
+function tiledFoot() {
   const tiles = [0x9a7f5a, 0x7d8a74, 0xa8553c, 0x5c6f80, 0xc3a878, 0x8c4a38]
   const parts: T.BufferGeometry[] = [
     turned(
@@ -448,8 +633,6 @@ function flagpole() {
         [0.13, 0],
         [0.13, 3.1],
         [0.09, 3.14],
-        [0.05, h],
-        [0, h],
       ],
       20,
       (x, y, z) => {
@@ -459,7 +642,6 @@ function flagpole() {
         return tiles[(row * 5 + col * 3 + ((row * col) % 4)) % 6]
       },
     ),
-    slab(0, h, 0, 0.3, 0.04, 0.3, 0xd9d4c8),
   ]
   for (let k = 0; k < 26; k++)
     parts.push(
@@ -472,43 +654,25 @@ function flagpole() {
         0xcfc6b3,
       ),
     )
-  // Bands run down the hoist as the cloth folds on itself.
-  const long = 5,
-    hoist = 2.4
-  const at = (u: number, v: number): V3 => {
-    const l = u * long,
-      fall = l * 0.92,
-      out = 0.5 * Math.sin(Math.min(1, u * 1.15) * 1.5) * (0.35 + 0.65 * v)
-    const fold = 0.13 * Math.sin(l * 2.2 + v * 9) * Math.min(1, u * 5)
-    return [0.06 + out * 0.9 + fold * 0.35, h - 0.35 - hoist * (1 - v) * (1 - 0.72 * u) - fall, fold]
-  }
-  for (const [u0, u1, tone] of [
-    [0, 1 / 3, 0x2f3f66],
-    [1 / 3, 2 / 3, 0xe8e4da],
-    [2 / 3, 1, 0xa83a30],
-  ])
-    for (const back of [false, true])
-      parts.push(
-        sheet(
-          14,
-          22,
-          (u, v) => {
-            const [x, y, z] = at(u0 + (u1 - u0) * u, v)
-            return [x, y, z + (back ? -0.004 : 0.004)]
-          },
-          (x, y, z) => mix(tone, 0x1c1a1a, 0.22 * noise(x * 5 + 3, y * 2) + (z < 0 ? 0.08 : 0)),
-          back,
-        ),
-      )
   return fuse(...parts)
 }
-// The first is solved from A45501S, A45520S and A45583S. The second lies on its
-// line of sight in A46215S where the air photograph has a mast before the wine
-// tower; that distance makes it 15 m high.
+// Long tricolours, slack on white poles. The first pole is solved from A45501S,
+// A45520S and A45583S. The second lies on its line of sight in A46215S where the
+// air photograph has a mast before the wine tower. That distance makes it 15 m
+// high, and its three bands 2.5, 3 and 2.9 m long. The hoists are inferred: the
+// cloth never opens in a photograph.
 export function sevresFlags() {
-  for (const [x, z, bearing, k] of [
-    [10, 259.4, 20, 1],
-    [29.2, 296.3, 60, 1.37],
-  ])
-    relief('sevres-flag', flagpole, x - fit.x, 0, z - fit.z, k, k, k, 0xffffff, bearing)
+  for (const [x, z, height, drop, size, begin] of [
+    [10, 259.4, 10.45, 0.55, 0.57, 14],
+    [29.2, 296.3, 15, 0.95, 1, 7.67],
+  ]) {
+    relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
+    mast(
+      { height, foot: 0.092, tip: 0.05, colour: 0xe9e6de, end: 'cap', endColour: 0xd9d4c8, cleat: 3.5 },
+      x - fit.x,
+      0,
+      z - fit.z,
+      { kind: 'streamer', design: 'france', drop, size, begin },
+    )
+  }
 }

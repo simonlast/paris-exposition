@@ -32,6 +32,7 @@ import {
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
 import { boxShoot, bushDahlia, ivyGeranium, pillarRose, tiedRose } from './borderFlowers.ts'
+import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
@@ -1108,6 +1109,18 @@ const species = {
   ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },
   // The same between flushes.
   ivyGreen: { grow: (w: Weave) => ivyGeranium(w, 0.06), fine: 2, near: 6, coarse: 2.2, forms: 3 },
+  woodbine: { grow: (w: Weave) => woodbine(w), fine: 1.9, near: 9, coarse: 2, forms: 6 },
+  woodbineTip: { grow: (w: Weave) => woodbine(w, true), fine: 1.9, near: 9, coarse: 2, forms: 4 },
+  spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
+  // The loose shrubs before it: branching, with a skin of small drooping leaves.
+  bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.05, 0.08, 0.035], fresh: [0.23, 0.275, 0.14], long: 0.2, leaf: 0.041, wide: 0.6, spread: 0.17, shoots: 13, nodes: 9, droop: 0.75 }), fine: 1.6, near: 5.5, coarse: 2.4, forms: 6 },
+  // Large soft leaves that hang, for the deep bank under a window.
+  bankleaf: { grow: (w: Weave) => spindle(w, { dark: [0.055, 0.088, 0.038], fresh: [0.22, 0.275, 0.125], long: 0.3, leaf: 0.074, wide: 0.66, spread: 0.15, shoots: 7, nodes: 9, droop: 1.15 }), fine: 2, near: 7, coarse: 2.2, forms: 5 },
+  fringe: { grow: fringe, fine: 1.6, near: 9, coarse: 2.4, forms: 6 },
+  // Grey-green and soft, a hand and a half high.
+  greyleaf: { grow: (w: Weave) => spindle(w, { dark: [0.1, 0.13, 0.08], fresh: [0.36, 0.39, 0.27], long: 0.18, leaf: 0.032, spread: 0.13, wide: 0.36 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
+  // A low edging with small silver leaves.
+  silver: { grow: (w: Weave) => spindle(w, { dark: [0.2, 0.235, 0.17], fresh: [0.6, 0.62, 0.5], long: 0.1, leaf: 0.024, spread: 0.12, wide: 0.6 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
   tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
@@ -1147,6 +1160,14 @@ const singles = new Set<Species>([
   'tiedRose',
   'ivyGeranium',
   'ivyGreen',
+  'woodbine',
+  'woodbineTip',
+  'spindle',
+  'silver',
+  'bigleaf',
+  'bankleaf',
+  'fringe',
+  'greyleaf',
   'cypress',
   'rose',
   'leggy',
@@ -1156,7 +1177,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1715,11 +1736,11 @@ function beddingMaterial(clock: { value: number }) {
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
             // Light through a leaf is yellower than the leaf, but a red leaf stays
             // red and a cream one cream.
-            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.95,1.3,.3),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
+            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.93,1.13,.46),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
-            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
+            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.66+.12+glow);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).

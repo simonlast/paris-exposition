@@ -1,3 +1,4 @@
+import { loadCloth } from './flags/cloth.ts'
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
 import { drawAlike } from './renderer/alike.ts'
 import { eyeCover } from './renderer/cover.ts'
@@ -89,6 +90,7 @@ export async function world(
       loadCity(),
       loadReliefs(),
       loadSculpture(opening, lightStatues),
+      loadCloth(),
     ])
   probe?.end()
   probe?.begin('setup')

@@ -17,3 +17,9 @@
 ## Critic
 
 One fresh critic saw the pharmacy and the kiosk. Open from that round: smaller, shinier roof tiles and rougher hip caps, clear glass for the globe and bulbs, a smaller flower trough, finer grain in the green wood, a deeper cove under the kiosk's canopy, and the clog-maker's house that should stand behind the pharmacy.
+
+## Second pass
+
+- Art en Alsace: the pots and shelves in the passage shops are out. The glass is dark.
+- Town hall: the chairs, carpet, desk and beams of the mayor's room do have photographs. The three chairs behind the desk were missing and are in, where the plan draws them.
+- Look for a picture before taking something out. The ministry's index of titles (`index-*.tsv` beside the study copies) settled three of five questions.
