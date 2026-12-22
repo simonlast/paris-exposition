@@ -464,17 +464,17 @@ export function metroEntrance() {
   f.box(X((w + e) / 2 + 0.55), 0.004, Z((n + s) / 2), e - w - 1.3, 0.012, s - n - 0.24)
   // Long enamel plate on the railing.
   f.at(X(e + 0.03), 0, Z((n + s) / 2 + 0.3), -90, () => {
-    f.use('tile', blue, 0.72)
-    f.box(0, 0.36, 0, 3.5, 0.56, 0.03, 0.006)
+    f.use('tile', blue, 0.42)
+    f.box(0.47, 0.36, 0, 3.5, 0.56, 0.03, 0.006)
     f.use('plaster', pale)
     lettered(
       f,
       [
-        [-1.35, -0.87],
-        [-0.63, -0.26],
-        [-0.13, 0.28],
-        [0.42, 0.8],
-        [1.04, 1.4],
+        [-0.88, -0.4],
+        [-0.16, 0.21],
+        [0.34, 0.75],
+        [0.89, 1.27],
+        [1.51, 1.87],
       ],
       0.43,
       0.41,
@@ -551,8 +551,10 @@ export function metroEntrance() {
   // they fold round the post. The other shows only the dark back of one.
   const board = (x: number, z: number) =>
     f.at(x, 0, z, 0, () => {
+      f.use('tile', 0x2b2822)
+      f.box(0, 2.13, -0.004, 0.72, 0.37, 0.014, 0.003)
       f.use('tile', 0x22303a)
-      f.box(0, 2.13, 0, 0.72, 0.37, 0.02, 0.004)
+      f.box(0, 2.132, 0.006, 0.716, 0.366, 0.008, 0.003)
       f.use('plaster', pale)
       // METRO with its accent.
       lettered(

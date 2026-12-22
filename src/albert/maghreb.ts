@@ -570,7 +570,7 @@ function innerFront(f: Form) {
     [y0, y1] = [3.41, 4.12]
   put(b0, y0, b1 - b0, y1 - y0, cream, 0.006)
   for (const y of [3.42, 3.538, 3.957, 4.067]) row(b0, b1, y, 0.045, brown)
-  for (const e of both) for (const o of [4.285, 4.18]) for (let k = 0; k < 7; k++) put(A + e * o - 0.02, 3.6 + k * 0.05, 0.04, 0.045, brown, 0.011)
+  for (const e of both) for (const o of [4.285, 4.18]) for (let k = 0; k < 14; k++) put(A + e * o - 0.02, 3.415 + k * 0.05, 0.04, 0.046, brown, 0.0115)
   // Long and short six-sided links in turn, each side of the name.
   const mid = 3.77,
     c = 0.036
@@ -581,9 +581,8 @@ function innerFront(f: Form) {
     dash(x, 7)
     for (const e of both) for (const [u, v] of [[0.153, 0.076], [0.181, 0.038], [0.21, 0], [0.239, 0.038], [0.267, 0.076]]) for (const s of v ? both : [1]) put(x + e * u - c / 2, mid + s * v - c / 2, c - 0.003, c - 0.003, brown, 0.011)
   }
-  const links = [85.86, 86.6, 85.12, 84.38]
-  for (const x of [...links, 87.34, ...links.map((x) => 2 * A - x)]) link(x)
-  for (const x of [84.75, 85.49, 86.23, 86.97]) for (const at of [x, 2 * A - x]) if (Math.abs(at - 89.35) > 0.4) dash(at, 4)
+  for (const x of [84.38, 85.12, 85.86, 86.6, 87.34, 90.01, 90.75, 91.49]) link(x)
+  for (const x of [84.75, 85.49, 86.23, 86.97, 89.64, 90.38, 91.12, 91.86]) dash(x, 4)
   f.use('plaster', 0x3a2a22)
   const name: [string, number, number][] = [['A', 87.79, 88.03], ['L', 88.1, 88.27], ['G', 88.34, 88.57], ['É', 88.66, 88.87], ['R', 88.97, 89.17], ['I', 89.24, 89.29], ['E', 89.34, 89.5]]
   raised(f, name.flatMap(([l, x0, x1]) => block(l, x0, x1, 3.635, 0.245, { s: 0.046, t: 0.04 })), z + 0.01, z + 0.017)

@@ -1,4 +1,4 @@
-# Signs at the gates and on the Horticulture hall
+# Signs at the gates and on the newest buildings
 
 22 December 2026 · Gates, Cours Albert Ier, south esplanade · branch claude/project-thread-vrdir4
 
@@ -9,6 +9,9 @@
 - Porte Constantine: the boards say MÉTRO with an accent and end INVALIDES with a leaning S. They fold round the lamp post, set off centre. The nearer lamp shows only the back of its board.
 - Christofle and Baccarat: five more lines of the craftsmen's list can be read on the postcard.
 - Algeria: the tile board over the doors runs 90 cm further each way and is 9 cm shallower, and ALGÉRIE stands 50 cm to the right in smaller letters, so that ERIE shows in the second arch of A48006S as in the plate. The links alternate long and short.
+- Copenhagen: the name on the south pavilion was too short and its letters 20% too tall. Plates 137 and 138 of La Construction moderne show it as far as ROYALE and one round letter past the middle. At the measured pitch only LA MANUFACTURE ROYALE DE PORCELAINE DE COPENHAGUE is centred on the crown.
+- Netherlands: the letterforms match A45546. The orange was too yellow in the sun and the wood grain too coarse for painted blocks.
+- To test a guessed inscription, count letter widths from its first letter to the middle of the front. A wrong wording is off by a metre or more.
 
 ## Open
 - The other lines of that list cannot be read. They are left out.
