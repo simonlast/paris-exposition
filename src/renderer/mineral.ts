@@ -27,9 +27,7 @@ const flags = `
             g.colour=mix(g.colour,vec3(.13,.12,.095),.8*joint);
             g.tilt=g.tilt*.7+(vec2(which,fract(which*17.))-.5)*.05;
             g.height=mix(g.height,0.,joint);
-            // The gardeners' hose keeps parts of it wet.
-            vec2 pool=(p-vec2(10.8,157.2))/vec2(3.4,2.2),pool2=(p-vec2(18.5,152.))/vec2(6.5,2.4);
-            wetness=.1+.55*exp(-dot(pool,pool))+.42*exp(-dot(pool2,pool2))+.25*joint; groundRough=.84;`
+            groundRough=.84;`
 
 // Open ground beside the roads, shared by the bank and the kerb verge.
 const soil = `
@@ -117,9 +115,7 @@ const slabs = `
             g.colour=mix(vec3(.4,.38,.335),g.colour,.35)*(.9+.16*tint)*(1.-.36*joint)*(1.-.16*score);
             g.tilt*=.35;
             g.height=mix(g.height,0.,max(joint,.5*score));
-            // Water lies by the lawn and the stone threshold (A45590).
-            vec2 pool=(p-vec2(34.1,164.5))/vec2(2.7,1.25),pool2=(p-vec2(36.9,160.6))/vec2(1.9,.7);
-            wetness=.02+.95*exp(-dot(pool,pool))+.6*exp(-dot(pool2,pool2)); groundRough=.82;`
+            groundRough=.82;`
 
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
@@ -202,7 +198,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
           : surfacePoint.xz;
         vec4 traffic=texture2D(wearMap,lane*vec2(.0625,.0218));
         Ground g;
-        float wetness=0.,paved=0.;
+        float paved=0.;
 
         ${
           edge
@@ -243,7 +239,7 @@ ${soil}
           paved=smoothstep(.06,-.06,zone.x);
           if(upright){
             g=hexGround(p,dx,dy,GRANITE);
-            groundRough=.92; paved=0.; wetness=0.;
+            groundRough=.92; paved=0.;
           } else if(all(greaterThan(p,vec2(${slabCourt[0].toFixed(2)},${slabCourt[2].toFixed(2)})))&&all(lessThan(p,vec2(${slabCourt[1].toFixed(2)},${slabCourt[3].toFixed(2)})))){
 ${slabs}
           } else if(sett>.5){`
@@ -302,7 +298,6 @@ ${slabs}
             g.tilt*=.75;
             groundRough=.93-.12*abs(track);`
             }
-            // Dry weather. Damp stays in the gutter, added below.
           } else {
 ${soil}
           }`
@@ -313,23 +308,11 @@ ${soil}
           float kerbside=${bank ? 'zone.x' : `abs(surfacePoint.x)-${gutterX.toFixed(4)}`};
           float channel=paved*smoothstep(${kind === 'walk' ? '9.,8.' : '-.75,-.1'},kerbside);
           ${kind === 'walk' ? 'channel=0.;' : ''}
-          wetness+=.34*channel;
-          g.colour*=1.-.3*channel;`
+          // Dust and dirt gather against the kerb.
+          g.colour*=1.-.2*channel;`
             : ''
         }
-        // Water carts passed in the morning. Damp remains in low patches,
-        // with a dark halo and a film only where the water still stands.
-        {
-          float low=mix(slowWear.g,traffic.g,.55)*.72+.28*midWear.g+.13*g.height;
-          float limit=wetness*.72+.1;
-          float damp=1.-smoothstep(limit-.02,limit+.05,low);
-          float film=(1.-smoothstep(limit-.075,limit-.045,low));
-          damp*=step(.001,wetness); film*=step(.001,wetness);
-          g.colour*=mix(1.,.6,damp);
-          groundRough=mix(mix(groundRough,.58,damp),.16,film);
-          g.tilt*=1.-.92*film;
-          groundSun=mix(groundSun,1.,film);
-        }
+        // It has not rained for days (Simon, 22 December), so nothing is damp.
         // Fine relief fades with the filtered normal. Retain its mean shade.
         groundCavity=mix(1.,.62+.38*smoothstep(0.,.5,g.height),${edge || border ? '.4' : 'close'});
         // Tyre-width variation is lost far away. Broad tone holds the ground together.

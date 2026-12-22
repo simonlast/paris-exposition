@@ -34,8 +34,8 @@ export const seats: Seat[] = [
   [33.98, 147.9, 150],
   // A47967S. Three on the edge of the footway beyond the porch.
   ...row([10.95, 148.8], [11.1, 150.1], 3, 262),
-  // A45593S. The June row along the kerb of the lawn, backs to the garden.
-  ...row([9.72, 158.2], [9.8, 162.7], 6, 262),
+  // A45593S has a June row along the kerb of the lawn. A47096S, from
+  // September, shows the walk clear. We follow September, so its slabs show.
   // A46194S. Left about on the paving north of the western garden.
   [-11.3, 157.3, 20],
   [-11.95, 157.0, 352],
