@@ -1304,7 +1304,7 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
-          float turf=step(1.5,vPlant.y)*(1.-petal);
+          float turf=1.-step(.5,abs(vPlant.y-4.));
           float sky=mix(.09,1.,open*open);
           reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.36,1.2,.96),turf);
           reflectedLight.indirectSpecular*=mix(sky*sky*.5,.06,turf);`,
