@@ -2,6 +2,7 @@
 //
 // Every cast needs a sheet drawn from its present shape (tools/sculpture/round.mjs --keep)
 // and the verdict of a fresh critic (critique/round.md), both kept in critique/statues.
+// A human figure also needs its proportions measured against its plate.
 // Statues that were live before this rule may stay with a failed verdict until their
 // turn comes, but only as long as their shape stays the same. Anything new must pass.
 import { createHash } from 'node:crypto'
@@ -27,6 +28,23 @@ export async function figures() {
   return [...new Set(sites.map((s) => s.cast))].filter((c) => !ornament.test(c)).sort()
 }
 
+// Body measures of a human figure, [in the plate, in the shape], both in percent of its
+// height. Critics who see only the shape can't tell that a head is too small.
+const NEEDED = ['head', 'headWidth']
+const SLACK = 0.06
+export function offRatios(ratios) {
+  if (!ratios?.plate) return ['no plate named']
+  const off = NEEDED.filter((k) => !ratios[k]).map((k) => `${k} not measured`)
+  for (const [part, pair] of Object.entries(ratios)) {
+    if (part === 'plate') continue
+    const [plate, ours] = Array.isArray(pair) ? pair : []
+    if (!(plate > 0) || !(ours > 0)) off.push(`${part} is not a pair of numbers`)
+    else if (Math.abs(ours / plate - 1) > SLACK)
+      off.push(`${part} ${plate} in the plate, ${ours} in ours`)
+  }
+  return off
+}
+
 // Each fault is one line that says what to do about it.
 export function faults(casts, all, shapeOf, hasSheet) {
   const found = []
@@ -42,6 +60,15 @@ export function faults(casts, all, shapeOf, hasSheet) {
       )
     else if (row.verdict === 'fail' && row.before !== row.shape)
       found.push(`${cast}: fails from some side (${row.worst}), rebuild it or leave its place empty`)
+    else if (
+      row.verdict === 'pass' &&
+      row.before !== row.shape &&
+      !row.animal &&
+      offRatios(row.ratios).length
+    )
+      found.push(
+        `${cast}: wrong or unmeasured proportions (${offRatios(row.ratios).join(', ')}), see critique/statues/README.md`,
+      )
     else if (!['pass', 'fail', 'waiting'].includes(row.verdict)) found.push(`${cast}: unknown verdict`)
   }
   return found

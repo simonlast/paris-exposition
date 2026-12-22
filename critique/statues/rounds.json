@@ -193,10 +193,11 @@
   },
   "clichy-sword": {
     "shape": "03a6a23c34ebbe42",
-    "verdict": "pass",
-    "bad": 1.5,
-    "worst": "3: ankles pinched, feet barely settle on the dome",
-    "date": "2026-12-22"
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "head about a quarter too big against A45568S; 3: ankles pinched",
+    "date": "2026-12-22",
+    "before": "03a6a23c34ebbe42"
   },
   "colonial-gable": {
     "shape": "6df0522197bbcef4",
@@ -248,10 +249,11 @@
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
-    "verdict": "pass",
+    "verdict": "fail",
     "bad": 2,
-    "worst": "17: seen from below without her pillar the flat underside shows; thin arms, staring eyes",
-    "date": "2026-12-22"
+    "worst": "14: staring uneven eyes, thin wavy arms; one of three critics put her before the mother and child",
+    "date": "2026-12-22",
+    "before": "a4287313c9cec331"
   },
   "eglise-east": {
     "shape": "b660fb1ea9b8a7ce",
@@ -306,7 +308,8 @@
     "verdict": "pass",
     "bad": 1,
     "worst": "10: the bent leg ends in a point of cloth",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "before": "ce748304d330a1eb"
   },
   "janniot-goujon": {
     "shape": "ffc6a3b621fbfaaf",
@@ -329,7 +332,8 @@
     "verdict": "pass",
     "bad": 2,
     "worst": "8: the child's raised arm hangs like a bag, heels are round knobs",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "before": "e415cb0a889e64a7"
   },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",

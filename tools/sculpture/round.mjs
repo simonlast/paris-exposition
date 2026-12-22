@@ -109,7 +109,28 @@ await page.evaluate(async () => {
         eye: floor + 1.65,
         fov: (2.6 * Math.atan(reach / 1.6 / steps)) / rad,
       })
+    // What it stands on, as a plain block: without one a raised piece shows its underside.
+    const foot = new T.Box3()
+    const at = new T.Vector3()
+    whole.levels[0].object.traverse((o) => {
+      const p = o.geometry?.getAttribute('position')
+      for (let i = 0; p && i < p.count; i++) {
+        at.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)
+        if (at.y < box.min.y + size.y * 0.02) foot.expandByPoint(at)
+      }
+    })
+    const [wide, , deep] = foot.getSize(at).toArray()
+    const high = box.min.y - floor
+    const block = new T.Mesh(
+      new T.BoxGeometry(wide * 1.06, Math.max(high, 0.01), deep * 1.06),
+      new T.MeshStandardMaterial({ color: 0x9c988e, roughness: 0.9 }),
+    )
+    foot.getCenter(block.position).setY(box.min.y - Math.max(high, 0.01) / 2 - 0.002)
+    block.receiveShadow = true
+    block.layers.enableAll()
+    scene.add(block)
     views.forEach((v, i) => {
+      block.visible = !flat && high > 0.1 && v.eye !== undefined
       const c = new T.PerspectiveCamera(v.fov, 1, 0.02, 600)
       c.layers.enable(closeCity)
       const turn = v.turn * rad
