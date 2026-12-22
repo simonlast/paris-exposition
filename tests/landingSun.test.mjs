@@ -10,7 +10,7 @@ test('Landing · local shadow covers every scroll and preserves the masonry samp
   const scene = new T.Scene()
   const landing = quay(scene, new T.MeshStandardMaterial(), new T.Texture())
   const field = passageLight(landing, [new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial())])
-  const baseline = sunlight(new T.Vector3(-23.65, -2.4, 63.6), 7.6, masonryLayer, 1024)
+  const baseline = sunlight(new T.Vector3(-23.65, -2.5, 63.6), 7.6, masonryLayer, 1024)
   scene.updateMatrixWorld()
   for (const mesh of Object.values(landing)) assert.ok(mesh.layers.isEnabled(masonryLayer), mesh.name)
   assert.equal(landing.fence.castShadow, false)

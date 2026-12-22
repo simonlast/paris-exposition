@@ -6,7 +6,7 @@ import { shadowPacing } from '../tools/shadowPacing.mjs'
 function trace(reverse = false) {
   const start = reverse ? 4.2 : 21
   const frames = Array.from({ length: 252 }, (_, i) => {
-    const hit = i === (reverse ? 73 : 87)
+    const hit = i === (reverse ? 72 : 89)
     return {
       time: (i * 1000) / 60,
       pose: [0, start + ((reverse ? 1 : -1) * (i + 1)) / 15, 0],
@@ -30,7 +30,7 @@ function trace(reverse = false) {
 test('a physical return refreshes at a different station and separates callback windows', () => {
   for (const reverse of [false, true]) {
     const d = shadowPacing(trace(reverse))
-    assert.equal(d.z, reverse ? 9.133 : 15.133)
+    assert.equal(d.z, reverse ? 9.067 : 15)
     assert.equal(d.pose, 'recorded')
     assert.equal(d.cpuExtra, 4)
     assert.equal(d.gpuExtra, 3)
@@ -42,20 +42,20 @@ test('legacy forward trace requires corroborating draw counts', () => {
   const d = trace()
   for (const f of d.frames) delete f.pose
   assert.equal(shadowPacing(d).pose, 'estimated')
-  d.frames[87].calls = 600
+  d.frames[89].calls = 600
   assert.throws(() => shadowPacing(d), /submission counts/)
 })
 
 test('a second, larger window submission on the return is not a second shadow refresh', () => {
   const d = trace(true)
-  Object.assign(d.frames[73], { calls: 1144, triangles: 12023819 })
+  Object.assign(d.frames[72], { calls: 1144, triangles: 12023819 })
   Object.assign(d.frames[201], { calls: 1694, triangles: 9067325 })
   d.frames[201].cpu.windows = 32.1
   const result = shadowPacing(d)
-  assert.equal(result.z, 9.133)
+  assert.equal(result.z, 9.067)
   assert.equal(result.calls, 1144)
   assert.equal(result.otherBursts, 1)
-  d.frames[73].calls = 600
+  d.frames[72].calls = 600
   assert.throws(() => shadowPacing(d), /submission counts/)
 })
 
@@ -69,7 +69,7 @@ test('ambiguous legacy spikes within the pose estimate window are rejected', () 
 test('reject displaced peaks, stalled returns and disjoint timers', () => {
   const d = trace(true)
   Object.assign(d.frames[90], { calls: 1200, triangles: 12000000 })
-  d.frames[73].calls = 600
+  d.frames[72].calls = 600
   assert.throws(() => shadowPacing(d), /submission counts/)
   d.frames[60].pose[1] = 4.2
   assert.throws(() => shadowPacing(d), /camera motion/)
