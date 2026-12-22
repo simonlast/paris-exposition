@@ -11,7 +11,8 @@ export function checkBankShadows(scene, openings) {
     [-216, 52.8],
     // The low quay runs on past plots 54 and 53 to the Concorde.
     [-180, 355],
-    [-526.8, -364.6],
+    // The low quay of the Cours Albert Ier, both plates.
+    [-850, -252],
   ])
   checkBankCoverage(scene)
   const [north, south, quay] = openings
@@ -97,15 +98,18 @@ function checkBankCoverage(scene) {
   for (const mesh of scene.children) {
     if (
       !mesh.isInstancedMesh ||
-      mesh.geometry.type !== 'BoxGeometry' ||
+      !['BoxGeometry', 'PlaneGeometry'].includes(mesh.geometry.type) ||
       mesh.material.transparent ||
       !mesh.material.depthWrite
     )
       continue
+    // The Cours Albert Ier is a level sheet up to its parapet. A sheet closes the
+    // view down as a slab does.
+    const top = mesh.geometry.type === 'BoxGeometry' ? 0.5 : 0
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, m)
       const size = new T.Vector3().setFromMatrixScale(m)
-      if (size.x * size.z > 60) solids.push(m.clone().invert())
+      if (size.x * size.z > 60) solids.push({ inv: m.clone().invert(), top })
     }
   }
   const { halfLength, halfWidth, gradient } = waterPlane
@@ -132,9 +136,9 @@ function checkBankCoverage(scene) {
             const at = a.clone().lerp(b, j / 12).lerp(c.clone().lerp(d, j / 12), i / 12)
             if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
             assert.ok(
-              solids.some((inv) => {
+              solids.some(({ inv, top }) => {
                 const p = at.clone().applyMatrix4(inv)
-                return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - 0.5) < 0.01
+                return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - top) < 0.01
               }),
               'Missing solid bank ' + [x, y, z],
             )
