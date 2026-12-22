@@ -1,0 +1,39 @@
+name: Full walk on a Mac
+# Every photograph and control at full size, on a real GPU. Hosted Macs are free
+# for a public repository but can take a long time to come, so this runs after a
+# release and nothing waits for it. If it finds something serious, fix it or put
+# the last release back (publish.yml).
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # A running sweep finishes. Of the releases behind it, only the newest is walked.
+  group: sweep-${{ github.ref }}
+jobs:
+  sweep:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [tour, archive, touch]
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      # Hosted Macs sometimes lose their network for a minute.
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npm run build
+      - run: npm run check:${{ matrix.suite }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-screenshots-${{ matrix.suite }}
+          include-hidden-files: true
+          path: .test/*.jpg

@@ -1,0 +1,23 @@
+# Publishing
+
+Merging to main publishes. Nothing waits for a Mac, and nothing is checked twice.
+
+1. **Pull request.** Six checks run side by side on Linux: unit tests, baked files, the iron worker, a short walk in two halves, and the opening scene for somebody who still has the last release's files. The pull request's build is stored.
+2. **Merge.** When main has exactly the files that were checked, those files go live in about a minute. When main moved in between, or the push came without a pull request, main runs the checks first.
+3. **Afterwards.** The [full walk on a Mac](../.github/workflows/sweep.yml) and the [GPU timing](../PERF.md) look at the new release. Read them before the next release. If they find something serious, fix it or go back.
+
+A release that changes only notes, tests or tools does not touch the site.
+
+## Going back
+
+    gh api -X POST repos/simonlast/paris-exposition/actions/workflows/publish.yml/dispatches \
+      -f ref=main -f 'inputs[commit]=<full commit of an earlier release>'
+
+This puts the stored build of that commit back. Builds are kept for two weeks, and an older one is built again. Visitors with the faulty page open or cached move to the earlier one on their next visit. Then revert or fix the fault on main, because the next merge publishes main.
+
+## Good to know
+
+- `release.json` on the site says what is live. `build` is a name made from the files a visitor receives, and `commit` is the commit of main.
+- Share links with `?v=<commit>`. The plain address can show the last release for up to four hours.
+- Scripts of replaced releases stay on the site for six hours, because a cached page still asks for them.
+- The steps are in [pages.yml](../.github/workflows/pages.yml), [publish.yml](../.github/workflows/publish.yml) and [tools/publish](../tools/publish).
