@@ -478,45 +478,6 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 3
 
 **Next:** Rebuild the two houses behind the garden: steep grey gables at left, brick with skylights at right.
 
-## A45557S
-
-**French gallery · Looking north** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45557S.webp" width="300" alt="Photograph A45557S"> | <img src="../../critique/pictures/A45557S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45557S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 53 | 52 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. The left side is the wrong building. The photograph shows a pale brick house with a stepped gable, tiled roof, sign and shrubs; the scene has a huge blank beige wall and a plain brown block behind it.
-2. The view down the path is mostly blocked or changed by those walls. The photograph shows angular white canopies, a domed kiosk and a flag beyond the house; the canopies and flag are missing. A long row of chairs replaces the small loose group at lower left.
-3. The gallery sits too far right and its roof hides most of the tower, which stands clear with its dark balconies in the photograph; the camera seems misplaced. The near drainpipe also runs across the face of the post instead of standing free beside it, and extra seated statues appear by the wall.
-
-**release 11, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 4 · materials 2.5 · planting 3.5 · light 2.5 · beauty 3
-
-1. The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
-2. The wine tower stands clear with its pergola, balcony and bay window on the right. In the scene the gallery roof hides that side.
-3. Left foreground: three loosely placed chairs, a round-backed metal one in front, and a tall feathery shrub bed. The scene has a row of a dozen like chairs and no bed.
-4. The gallery: a slim downpipe beside the pillar, linked ovals in the beam, a narrow straight shadow line under the eaves and an opening to a sunlit court. The scene has a fat pipe across the pillar, arched slots and deep scalloped brackets.
-5. End of the walk: white angular fins, a broad banded dome against a plain wall and a flag. The scene has none of the fins, and a ribbed dome on corrugated walls.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Wine tower behind the roof | fail | fail | The right wing is hidden behind the roof, and sprigs stick up from the tiles. |
-| Marble pillars and eaves | fail | fail | A fat black pipe runs down in front of the pillar. |
-| Painted wall and door | fail | fail | A ball-headed statue where the plate has a flat patterned wall. |
-| Brick gable at left | fail | fail | A blank beige slab with one faint seam. |
-| End of the walk | fail | fail | The white fins are missing and a brown box stands in their place. |
-| Chairs and gravel | fail | fail | About a dozen copies of one chair with almost no contact shadow. |
-| From 3 m: pillars | fail |  | Red dashes leak through a black strip inside the beam, and the ceiling is a blurred sheet. |
-| From 3 m: painted wall | fail |  | The figure has no face, and paint and marble are one flat print. |
-| From 2.5 m: chairs | fail |  | The chairs lie on top of the gravel. |
-
-**Next:** The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
-
 ## A45595S
 
 **French gallery · Porch in marble** · matters 3 of 5
@@ -829,47 +790,6 @@ layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beau
 
 **Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
 
-## A45594S
-
-**French gallery · Looking south** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45594S.webp" width="300" alt="Photograph A45594S"> | <img src="../../critique/pictures/A45594S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45594S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 55 | 58 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. A huge blank beige wall fills the right side of the scene from the foreground to the far end. The photograph shows leafy hedges, a strip of grass and pale buildings set back under open sky.
-2. The gallery wall behind the pillars is a rich patchwork of boldly veined black, white and red marble with polished reflections. In the scene it is dull grey-green flat panels with a faint wallpaper-like pattern, and the statue there is a smooth faceless dummy.
-3. The light is wrong: sun strikes the inner sides of the pillars, the floor edge and the gravel in the photograph, but the scene's arcade and path lie in flat dark shade. The upright drainpipe on the second pillar is also missing, leaving only its top arm.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3.5 · light 2.5 · beauty 3
-
-1. The right side: open sky, low white pavilions with stepped roofs, a tall pale slab and the whole Invalides dome. The scene has one gigantic blank wall that cuts across the dome.
-2. Two thick green hedges with rough grass stand behind the chairs. The scene has none, and grass-shaped stains on the bare wall.
-3. The shop wall: polished black, white and red marble with sharp veins that mirrors the street, and carved pale figures. The scene has dull grey-green panels and ball-headed dummies.
-4. The eaves: slim, with a narrow straight studded band and dark ovals in the beam. The scene has deep saw-tooth brackets, pink tiles, and white slabs behind arched holes.
-5. The end of the walk: an open colonnade that joins a white building with an urn. The scene has a closed grey block.
-6. The gravel keeps loose stones and trodden patches into the distance. The scene turns to a grey smear.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| First pillar and marble wall | fail | fail | Matt grey-green panels like faded wallpaper, with no reflections. |
-| Eaves and pierced beam | fail | fail | Deep black brackets with a saw-tooth edge. |
-| Shop fronts and doors | fail | fail | Statues are smooth skittles with ball heads. |
-| Tower and Invalides dome | fail | fail | A gigantic blank wall cuts the dome. |
-| Chairs and hedge | fail | fail | No hedge and no grass. |
-| Gravel | fail | fail | The middle distance is a smooth smear like brushed concrete. |
-| From 2.5 m: pillar | fail |  | The veins are blurred pale worms that stop at the corner. |
-| From 4 m: eaves | fail |  | White bars sit in every opening of the beam. |
-| From 4 m: shops | fail |  | A blank sphere for a head, mitten hands, and dotted mesh in the shadow edges. |
-| From 3 m: chairs | fail |  | Seat shadows lie as loose blobs away from the chairs, without legs. |
-
-**Next:** The right side: open sky, low white pavilions with stepped roofs, a tall pale slab and the whole Invalides dome. The scene has one gigantic blank wall that cuts across the dome.
-
 ## A45578S
 
 **Mulhouse and Lyon** · matters 4 of 5
@@ -1137,6 +1057,57 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 2. The frieze and the statue group: the photograph has shallow, delicate, crowded carving and crisp figures. The scene has fat, widely spaced cut-out figures on the frieze and smooth, faceless statues.
 3. Walls and light: the photograph's walls glow creamy white and almost merge with the bright, wet ground. The scene's walls are dull blue-grey with blotches and stray light streaks, and the ground is dry with a conspicuous kerb that the photograph does not show. *Does not count: the wet ground.*
 
+## A45557S
+
+**French gallery · Looking north** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45557S.webp" width="300" alt="Photograph A45557S"> | <img src="../../critique/pictures/A45557S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45557S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 53 | 52 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The left side is the wrong building. The photograph shows a pale brick house with a stepped gable, tiled roof, sign and shrubs; the scene has a huge blank beige wall and a plain brown block behind it.
+2. The view down the path is mostly blocked or changed by those walls. The photograph shows angular white canopies, a domed kiosk and a flag beyond the house; the canopies and flag are missing. A long row of chairs replaces the small loose group at lower left.
+3. The gallery sits too far right and its roof hides most of the tower, which stands clear with its dark balconies in the photograph; the camera seems misplaced. The near drainpipe also runs across the face of the post instead of standing free beside it, and extra seated statues appear by the wall.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 4 · materials 2.5 · planting 3.5 · light 2.5 · beauty 3
+
+1. The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
+2. The wine tower stands clear with its pergola, balcony and bay window on the right. In the scene the gallery roof hides that side.
+3. Left foreground: three loosely placed chairs, a round-backed metal one in front, and a tall feathery shrub bed. The scene has a row of a dozen like chairs and no bed.
+4. The gallery: a slim downpipe beside the pillar, linked ovals in the beam, a narrow straight shadow line under the eaves and an opening to a sunlit court. The scene has a fat pipe across the pillar, arched slots and deep scalloped brackets.
+5. End of the walk: white angular fins, a broad banded dome against a plain wall and a flag. The scene has none of the fins, and a ribbed dome on corrugated walls.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Wine tower behind the roof | fail | fail | The right wing is hidden behind the roof, and sprigs stick up from the tiles. |
+| Marble pillars and eaves | fail | fail | A fat black pipe runs down in front of the pillar. |
+| Painted wall and door | fail | fail | A ball-headed statue where the plate has a flat patterned wall. |
+| Brick gable at left | fail | fail | A blank beige slab with one faint seam. |
+| End of the walk | fail | fail | The white fins are missing and a brown box stands in their place. |
+| Chairs and gravel | fail | fail | About a dozen copies of one chair with almost no contact shadow. |
+| From 3 m: pillars | fail |  | Red dashes leak through a black strip inside the beam, and the ceiling is a blurred sheet. |
+| From 3 m: painted wall | fail |  | The figure has no face, and paint and marble are one flat print. |
+| From 2.5 m: chairs | fail |  | The chairs lie on top of the gravel. |
+
+**French gallery 8854191, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Fine striping or dotting covers the shaded surfaces: ceiling, cornice, door frame, tower and walls.
+2. A strip of sky shows between the beam and the ceiling, so the roof floats when seen from the side.
+3. The stepped blocks of the brick gable are blank grey boxes; the plate has carving on them. The bricks are a large tan and blue-grey patchwork where the plate has fine pale ones.
+4. The pillar marble is a sparse print of light flecks on near black with razor-sharp edges.
+5. The painted figure beside the door is smeared away and cut by a hard shadow, and the scalloped border round the door is missing.
+6. At the end of the walk the white angular fins, the flag and the statue seen through the gallery are missing, and a white slab stands on a roof.
+7. The hoop of the round-backed chair is made of straight pieces; its shadow stands apart from its feet.
+
+**Next:** The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
+
 ## A46181X
 
 **Studium Louvre · Corner case** · matters 2 of 5
@@ -1151,6 +1122,59 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 1. Right half background: the photograph shows a low stepped white building with windows and a door, a group of red columns, and dark trees far off. The scene has a large blank wall with overhanging slabs that rises much higher, plus a white dome and a gilded bridge column.
 2. Corner bay under the gold panel: in the photograph it is a plain pale surface down to a solid white base. The scene has an open dark-framed window with a crude mannequin in a blue dress.
 3. Garden and corner details: the photograph has smooth, tight ball bushes, a flower border with a low rail, and a detailed cast fountain. The scene has ragged bushes, one with two chairs cutting into it, scattered grass tufts, rows of chairs and a fountain reduced to a plain dark dome. The urn's flowers are separate knobs on a brown mound instead of a packed pale mass.
+
+## A45594S
+
+**French gallery · Looking south** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45594S.webp" width="300" alt="Photograph A45594S"> | <img src="../../critique/pictures/A45594S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45594S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 58 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. A huge blank beige wall fills the right side of the scene from the foreground to the far end. The photograph shows leafy hedges, a strip of grass and pale buildings set back under open sky.
+2. The gallery wall behind the pillars is a rich patchwork of boldly veined black, white and red marble with polished reflections. In the scene it is dull grey-green flat panels with a faint wallpaper-like pattern, and the statue there is a smooth faceless dummy.
+3. The light is wrong: sun strikes the inner sides of the pillars, the floor edge and the gravel in the photograph, but the scene's arcade and path lie in flat dark shade. The upright drainpipe on the second pillar is also missing, leaving only its top arm.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3.5 · light 2.5 · beauty 3
+
+1. The right side: open sky, low white pavilions with stepped roofs, a tall pale slab and the whole Invalides dome. The scene has one gigantic blank wall that cuts across the dome.
+2. Two thick green hedges with rough grass stand behind the chairs. The scene has none, and grass-shaped stains on the bare wall.
+3. The shop wall: polished black, white and red marble with sharp veins that mirrors the street, and carved pale figures. The scene has dull grey-green panels and ball-headed dummies.
+4. The eaves: slim, with a narrow straight studded band and dark ovals in the beam. The scene has deep saw-tooth brackets, pink tiles, and white slabs behind arched holes.
+5. The end of the walk: an open colonnade that joins a white building with an urn. The scene has a closed grey block.
+6. The gravel keeps loose stones and trodden patches into the distance. The scene turns to a grey smear.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| First pillar and marble wall | fail | fail | Matt grey-green panels like faded wallpaper, with no reflections. |
+| Eaves and pierced beam | fail | fail | Deep black brackets with a saw-tooth edge. |
+| Shop fronts and doors | fail | fail | Statues are smooth skittles with ball heads. |
+| Tower and Invalides dome | fail | fail | A gigantic blank wall cuts the dome. |
+| Chairs and hedge | fail | fail | No hedge and no grass. |
+| Gravel | fail | fail | The middle distance is a smooth smear like brushed concrete. |
+| From 2.5 m: pillar | fail |  | The veins are blurred pale worms that stop at the corner. |
+| From 4 m: eaves | fail |  | White bars sit in every opening of the beam. |
+| From 4 m: shops | fail |  | A blank sphere for a head, mitten hands, and dotted mesh in the shadow edges. |
+| From 3 m: chairs | fail |  | Seat shadows lie as loose blobs away from the chairs, without legs. |
+
+**French gallery 8854191, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. Fine striping or dotting covers ceiling, beams, kerb, floor and frames in every walking view.
+2. The statues are white peg dolls with a ball for a head; the plate has a modelled head, shoulders and drapery.
+3. The pillars go nearly black in the shade with a hard band. The plate keeps them red-brown.
+4. The marbles of the wall are pale, blurred and without polish; the plate has strong black and white veins.
+5. The pavilions at the right are dark, dead grey slabs where the plate has them almost white.
+6. The roof edge is a row of fat, smooth white rolls. In the plate it is finer and more broken.
+7. The grass strip has a ruler-straight edge, the hedge a yellow patch, and the round chair seat visible corners.
+
+**Next:** The right side: open sky, low white pavilions with stepped roofs, a tall pale slab and the whole Invalides dome. The scene has one gigantic blank wall that cuts across the dome.
 
 ## CNAM-II-33
 
