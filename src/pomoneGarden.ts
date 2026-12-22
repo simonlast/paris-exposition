@@ -622,5 +622,5 @@ export function pomoneGarden(
     ],
     () => 0.03,
   )
-  gardenFinish(scene, leaves, stucco, court)
+  gardenFinish(scene, stucco, court)
 }

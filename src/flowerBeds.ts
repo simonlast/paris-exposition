@@ -289,3 +289,217 @@ export function arcadePlanter(x: number, z: number, { y = 0, radius = 0.36 } = {
   grow('broadleaf', leaves)
   grow('begonia', rim)
 }
+
+// A close row of bushes on a ledge along x, bulging over the edge at +z. It
+// rises and falls slowly along the wall but never opens. A45587S.
+export function terraceRow(x: number, y: number, z: number, long: number, { depth = 0.38, rise = 0.54 } = {}) {
+  const r = dice(x + long, y + 3 * z)
+  const n = Math.max(2, Math.round(long / 0.25))
+  const lot = (back: boolean): Seedling[] =>
+    Array.from({ length: n }, (_, i) => {
+      const px = x + ((i + 0.5 + 0.6 * (r() - 0.5)) / n - 0.5) * long
+      const size = (rise / 0.6) * (0.92 + 0.22 * r())
+      const swell = 0.12 * drift(1.4 * px + 5 * y, z)
+      return {
+        x: px,
+        y: y - 0.03,
+        z: z + (back ? -0.22 : 0.3) * depth + 0.06 * (r() - 0.5),
+        size,
+        height: size * (0.98 + swell + 0.2 * (r() - 0.5)) * (back ? 1.08 : 0.86),
+        turn: 6.3 * r(),
+        // The front plants lie out over the coping.
+        tilt: new T.Vector3(0.3 * (r() - 0.5), 1, back ? 0.05 : 0.45 + 0.35 * r()).normalize(),
+        colour: [0xc25a45, 0xcf7a62, 0xb84a3a, 0xd99a84][Math.floor(4 * r())],
+        shade: back ? 0.15 : 0,
+      }
+    })
+  grow('garland', [...lot(true), ...lot(false)])
+}
+
+// The raised border at the foot of Pomone's salon, along x with its front at
+// +z: long-leaved evergreens against the plinth and pink pelargoniums before
+// them. A45587S.
+export function salonBorder(long: number, deep: number, y: number) {
+  const r = dice(long, deep + y)
+  const row = (z: number, step: number, plant: (rest: { x: number; y: number; z: number; turn: number }) => Seedling) =>
+    Array.from({ length: Math.round(long / step) }, (_, i, n = Math.round(long / step)) =>
+      plant({
+        x: ((i + 0.5 + 0.7 * (r() - 0.5)) / n - 0.5) * long,
+        y,
+        z: z + 0.16 * (r() - 0.5),
+        turn: 6.3 * r(),
+      }),
+    )
+  const lean = (out: number) => new T.Vector3(0.3 * (r() - 0.5), 1, out + 0.2 * (r() - 0.5)).normalize()
+  const back = -deep / 2
+  grow('bay', [
+    ...row(back + 0.45, 0.42, (at) => ({ ...at, size: 1 + 0.2 * r(), height: 1.02 + 0.22 * r(), tilt: lean(0), shade: 0.2 })),
+    ...row(back + 0.95, 0.4, (at) => ({ ...at, size: 0.95 + 0.2 * r(), height: 0.86 + 0.3 * r(), tilt: lean(0.12) })),
+  ])
+  const heads: Seedling[] = [],
+    leafy: Seedling[] = []
+  for (let z = back + 1.4; z < deep / 2 - 0.12; z += 0.3)
+    for (const plant of row(z, 0.31, (at) => {
+      const size = 0.95 + 0.25 * r()
+      return { ...at, size, height: size * (0.85 + 0.3 * r()), tilt: lean(z > deep / 2 - 0.5 ? 0.35 : 0.08), colour: pinks[Math.floor(4 * r())] }
+    }))
+      // They flower in drifts, with plain green between.
+      (r() < 0.42 + 0.35 * drift(1.3 * plant.x, plant.z) ? heads : leafy).push(plant)
+  grow('pelargonium', heads)
+  grow('foliage', leafy)
+}
+const pinks = [0xd9a0ae, 0xe6bcc4, 0xcf8496, 0xeed3d2]
+
+// The upper edge of a bank, along z from z0 to z1 and rising towards +x: a
+// strip of mauve ageratum with dark red leaves above it. A45587S.
+export function bankBand([z0, z1]: [number, number], [front, back]: [number, number], height: (x: number) => number) {
+  const r = dice(z0 + front, z1)
+  const fill = (from: number, to: number, step: number, grown: (at: Seedling) => Seedling) => {
+    const lot: Seedling[] = []
+    const rows = Math.max(1, Math.round((to - from) / step)),
+      n = Math.max(1, Math.round((z1 - z0) / step))
+    for (let i = 0; i < rows; i++)
+      for (let j = 0; j < n; j++) {
+        const x = from + ((i + 0.5 + 0.6 * (r() - 0.5)) / rows) * (to - from)
+        const tilt = new T.Vector3(0.3 * (r() - 0.6), 1, 0.3 * (r() - 0.5)).normalize()
+        const z = z0 + ((j + 0.5 + 0.7 * (r() - 0.5)) / n) * (z1 - z0)
+        lot.push(grown({ x, y: height(x) - 0.01, z, turn: 6.3 * r(), tilt }))
+      }
+    return lot
+  }
+  const mauve = front + 0.24
+  grow(
+    'ageratum',
+    fill(front, mauve, 0.17, (at) => {
+      const size = 0.72 + 0.25 * r()
+      return { ...at, size, height: size * (0.75 + 0.3 * r()), colour: [0x9b93bd, 0xb0a6c8, 0x8b86b4][Math.floor(3 * r())] }
+    }),
+  )
+  grow(
+    'bloodleaf',
+    fill(mauve, back, 0.19, (at) => ({ ...at, size: 0.9 + 0.3 * r(), height: 0.8 + 0.35 * r() })),
+  )
+}
+
+// Long arching sprays with pale open flowers, rooted in a jar of the given
+// mouth. A few hang down outside. A45587S.
+export function jarSpray(x: number, y: number, z: number, mouth: number) {
+  const r = dice(x + z, z)
+  grow(
+    'spray',
+    Array.from({ length: 6 }, (_, i) => {
+      const a = i * 2.39996 + 2 * r(),
+        hang = i > 3
+      const size = (hang ? 0.6 : 0.74) + 0.16 * r()
+      const out = hang ? 1.5 : 0.25
+      return {
+        x: x + mouth * (hang ? 0.7 : 0.35) * Math.cos(a),
+        y,
+        z: z + mouth * (hang ? 0.7 : 0.35) * Math.sin(a),
+        size,
+        height: size * (hang ? 0.9 : 1),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(out * Math.cos(a), 1, out * Math.sin(a)).normalize(),
+        colour: [0xf1e6d2, 0xeadcc6, 0xf3e4da][i % 3],
+      }
+    }),
+  )
+}
+
+// Two close rows of dark shrubs in a stone trough along x, `y` the soil. With
+// `flowers`, pelargoniums grow at the front, +z. A47152S and A47153S.
+export function shrubRow(long: number, deep: number, y: number, { rise = 0.8, flowers = false } = {}) {
+  const r = dice(long + y, deep)
+  const n = Math.round(long / 0.3)
+  const row = (z: number, tall: number) =>
+    Array.from({ length: n }, (_, i): Seedling => ({
+      x: ((i + 0.5 + 0.6 * (r() - 0.5)) / n - 0.5) * long,
+      y: y - 0.01,
+      z: z + 0.08 * (r() - 0.5),
+      size: 0.72 + 0.16 * r(),
+      height: rise * tall * (0.92 + 0.16 * r()),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.25 * r() * Math.sign(z)).normalize(),
+      shade: 0.15,
+    }))
+  grow('bay', [...row(-0.24 * deep, 1.04), ...row((flowers ? 0.02 : 0.24) * deep, 0.94)])
+  if (!flowers) return
+  grow(
+    'pelargonium',
+    row(0.36 * deep, 1).map((at) => ({ ...at, size: 0.95, height: 0.8 + 0.3 * r(), shade: 0, colour: salmons[Math.floor(3 * r())] })),
+  )
+}
+const salmons = [0xc9705c, 0xd59a80, 0xb35a48]
+
+// Old pelargoniums grown thin and tall, with foliage closing the soil. A47153S.
+export function looseTub(x: number, y: number, z: number, radius: number) {
+  const r = dice(x, z)
+  const ring = (n: number, out: number, tall: number): Seedling[] =>
+    Array.from({ length: n }, (_, i) => {
+      const a = (6.283 * (i + 0.6 * r())) / n + z
+      const size = tall * (0.85 + 0.3 * r())
+      return {
+        x: x + out * radius * Math.cos(a),
+        y: y - 0.01,
+        z: z + out * radius * Math.sin(a),
+        size,
+        height: size,
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.5 * out * Math.cos(a), 1, 0.5 * out * Math.sin(a)).normalize(),
+        colour: salmons[Math.floor(3 * r())],
+      }
+    })
+  grow('leggy', ring(5, 0.55, 0.95))
+  grow('pelargonium', ring(4, 0.8, 0.95))
+  grow('foliage', ring(7, 0.85, 0.85))
+}
+export function looseRow(long: number, deep: number, y: number) {
+  const r = dice(long, y)
+  for (const [kind, step, tall] of [
+    ['leggy', 0.3, 0.95],
+    ['pelargonium', 0.32, 1],
+    ['foliage', 0.24, 0.9],
+  ] as const) {
+    const n = Math.round(long / step)
+    grow(
+      kind,
+      Array.from({ length: n }, (_, i) => {
+        const size = tall * (0.85 + 0.3 * r())
+        return {
+          x: ((i + 0.3 + 0.4 * r()) / n - 0.5) * long,
+          y,
+          z: 0.8 * (r() - 0.5) * deep,
+          size,
+          height: size,
+          turn: 6.3 * r(),
+          tilt: new T.Vector3(0.3 * (r() - 0.5), 1, 0.4 * (r() - 0.5)).normalize(),
+          colour: salmons[Math.floor(3 * r())],
+        }
+      }),
+    )
+  }
+}
+
+// A clump of roses on canes in its own square of soil, `long` along x. The
+// canes stand a hand apart, and some have grown past the rest. A45492.
+export function roseClump(seed: number, y: number, z: number, long = 0.66, deep = 0.44) {
+  const r = dice(seed, z)
+  const vigour = 0.85 + 0.25 * r()
+  grow(
+    'caneRose',
+    Array.from({ length: 8 }, (_, i) => {
+      const size = 0.85 + 0.3 * r()
+      return {
+        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 4 - 0.5) * long,
+        y,
+        z: z + ((i % 2) - 0.5) * 0.5 * deep + 0.1 * (r() - 0.5),
+        size,
+        height: vigour * (0.78 + 0.4 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.2 * (r() - 0.5)).normalize(),
+        // One colour to a clump, as each was planted.
+        colour: seed % 3 ? 0xf0ead6 : 0xe6cf74,
+      }
+    }),
+  )
+}
