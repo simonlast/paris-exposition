@@ -57,9 +57,16 @@ Place owners use the craft owners' methods. A craft owner may work in any place,
 
 Write what the next person needs and cannot see in the code. Replace what is no longer true instead of adding to it. Keep a page under about 100 lines. `check:assets` fails when a link here leads nowhere.
 
-## Critique rounds
+## Climb and grow
 
-For improving one photo comparison at a time, by setting a critic against a maker. See [the brief and the rules](../critique/README.md).
+This is the standing work, and it has no end. Simon asked for it on 22 December 2026.
+
+- **Climb.** Every located photograph is a comparison in the scene. Take the one with the most left to gain, and move it closer in up to three critique rounds: a critic, an improver, and a judge who does not know which version is new.
+- **Grow.** We hold hundreds of photographs that are not located yet. Take the one that shows the most new ground, work out where it was taken, fit its camera, and add it to the set.
+
+Growing helps climbing. A new photograph often shows that a building is wrong or stands in the wrong place, and that finding goes to the place's owner.
+
+Large, obvious jobs come first, such as a missing pavilion or a method that every view needs. [The rules, the briefs and both queues](../critique/README.md).
 
 ## Places
 
