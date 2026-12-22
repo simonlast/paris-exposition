@@ -7,7 +7,7 @@ import layers from './layers.json' with { type: 'json' }
 // consecutive slices of the array straight from the decoded image.
 async function stack(name: string, colour: boolean) {
   const depth = Object.keys(layers).length
-  const { image } = await new Pictures().loadAsync('./ground/' + name + '.jpg', undefined, false)
+  const { image } = await new Pictures().loadAsync('./ground/' + name + '.jpg', undefined, false, true)
   const map = new T.DataArrayTexture(image as never, 1024, 1024, depth)
   map.format = T.RGBAFormat
   map.type = T.UnsignedByteType
