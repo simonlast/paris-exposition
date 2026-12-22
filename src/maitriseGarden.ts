@@ -19,6 +19,8 @@ export const terrace = {
   tread: 0.3,
   count: 6,
 }
+// The planted island before the south flight, read from A47095 to about 2 m.
+export const frontPlot = { x: 31.4, z: 243.6, w: 7, d: 3.6 }
 const { north, south, head, axis, half, height, rear, tread, count, wall, turf, west } = terrace
 const run = (count - 1) * tread
 export const gardenEnds = [
@@ -43,6 +45,7 @@ export function maitriseGardenHeight(x: number, z: number) {
 // The gallery controls its own piers and windows. A visitor on either
 // approach can pass through the clear width between the stair cheeks.
 export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
+  if (Math.abs(x - frontPlot.x) < frontPlot.w / 2 + pad && Math.abs(z - frontPlot.z) < frontPlot.d / 2 + pad) return true
   if (
     Math.abs(x - (gardenFigure.x - 0.419)) < 1.78 + pad &&
     Math.hypot(

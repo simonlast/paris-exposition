@@ -50,11 +50,15 @@ export type Planting = {
   width: number
   garden?: boolean
   lean?: number
+  // Sheared into a wall that runs along the local x axis.
+  wall?: boolean
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
-export const treeForm = ({ x, z, angle }: Pick<Planting, 'x' | 'z' | 'angle'>) =>
-  z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40
+export const treeForm = ({ x, z, angle, wall }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall'>) =>
+  wall
+    ? 3
+    : z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40
     ? 2
     : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
 // The surveyed heights were read against crowns whose leaves reach 0.89 of
@@ -344,11 +348,11 @@ export function grove(
     if (!rows.length) continue
     const crown = crownOf(tree)
     const look = { map: plants.trees, slope: plants.treeSlopes, clock, crown }
-    const sites = rows.map(({ x, z, height, width, angle, lean }) => {
+    const sites = rows.map(({ x, z, height, width, angle, lean, wall }) => {
       const h = treeScale(height)
       const matrix = new T.Matrix4()
         .makeRotationY(angle)
-        .scale(new T.Vector3(h * width, h, h * width * treeDepth(angle)))
+        .scale(new T.Vector3(h * width, h, h * width * (wall ? 1 : treeDepth(angle))))
       if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
       matrix.setPosition(x, 0, z)
       return { matrix, centre: new T.Vector3(x, height * 0.55, z), box: new T.Box3() }
