@@ -123,7 +123,7 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
       turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
     })),
   )
-  for (const z of yews) cone(-deep / 2 - 0.3, z, 0.56, 2.7, 0.03)
+  for (const z of yews) cone(-deep / 2 - 0.3, z, 0.44, 2.9 + 0.12 * Math.sin(z), 0.03)
 }
 
 // Pale broad-leaved pelargoniums over blue lobelia, with few flowers: heads of

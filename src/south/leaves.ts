@@ -128,30 +128,6 @@ function bouquet(bloom: number[], seed: number, head: number) {
   return spread(leaves, seed + 1)
 }
 const shapes: Record<string, () => T.BufferGeometry> = {
-  // Narrow Irish yew, 1.9 m.
-  yew() {
-    const roll = dice(201),
-      leaves: Leaf[] = []
-    const radius = (y: number, t: number) =>
-      (0.2 * Math.pow(Math.sin(Math.PI * Math.min(0.97, 0.16 + (0.84 * y) / 1.9)), 0.6) + 0.02) *
-      (1 + 0.13 * Math.sin(3 * t + y * 5) + 0.09 * Math.sin(7 * t - y * 11))
-    for (let i = 0; i < 2500; i++) {
-      const y = 1.86 * roll(),
-        t = roll() * 6.283,
-        deep = roll(),
-        r = radius(y, t) * (1 - 0.3 * deep * deep)
-      leaves.push({
-        at: [Math.sin(t) * r, y, Math.cos(t) * r],
-        out: [Math.sin(t), 0.35, Math.cos(t)],
-        size: 0.021 + 0.013 * roll(),
-        tone: from([0x2f4327, 0x3a5130, 0x4a6338, 0x283a22], roll()),
-        kind: 'needle',
-        light: 1.1 - 0.55 * deep * deep,
-      })
-    }
-    const core = new T.CylinderGeometry(0.015, 0.075, 1.6, 7).translate(0, 0.86, 0)
-    return fuse(painted(core, 0x18220f), spread(leaves, 202))
-  },
   // Nasturtium mound, 1.2 m across, big round pale leaves.
   nasturtium() {
     const roll = dice(231),

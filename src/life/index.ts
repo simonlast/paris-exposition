@@ -44,7 +44,7 @@ export function life() {
     const soil = y + size * 0.93
     if (plant === 'conifer')
       grow('cypress', [{ x, y: soil, z, size: 1.25, height: (top - soil + y) / 2, turn: x * 7 + z }])
-    else globe(x, z, 0.52, top - soil + y, soil - 0.03)
+    else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {
     const head = width * 0.92
