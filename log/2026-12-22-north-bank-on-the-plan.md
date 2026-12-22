@@ -11,6 +11,7 @@
 - The Victor-Emmanuel gate is 5 m wider, as in the air photograph. L'Art en Alsace leans against its back again.
 - The Cours Albert I<sup>er</sup> moved 4 m, and its west half turned by 2 degrees. The river wall is what gave it away: our frame crossed it.
 - Sweden was 16% too large and Poland 5%. The two had been fitted to each other, which leaves the size free. Trees gave it away: with the plan's trunks in place, one stood in front of the lens of A45691. Plate VI has the Swedish front 9 m wide, not 10.8. At that size, with the camera moved in proportion, all six pots, the lawn and the bronze across the basin fall into place.
+- The rows between Sweden and Czechoslovakia are 14 m tall, not 17 to 20, and the river row is narrow (A45677). The Polish lantern stands clear of them again.
 - The boards now run up to the wall of the Grand Palais.
 
 ## Did not work
@@ -23,6 +24,7 @@
 ## Open
 
 - Shorten Poland: on plan VI the octagon is centred 10 m behind the front columns and the garden gate stands 27 m behind them. Ours are 16 and 36 m. Then move the Netherlands by (-6, 0.8), with their cameras.
+- Monaco's front is 13.9 m wide in our model, about 12 m on the plan. Here the photographs win: the two trunks before it, found from A45403 and A46149 at our size, stand 7 m apart, and 6.9 m on the plan.
 - Plots 69 to 74 are plain boxes at the right place. The plan draws real outlines for them.
 - The ring of piers at the Concorde has a radius of 15.3 m on the plan, ours 13.2.
 - The Czech fountain stands 6 m west of its star on the plan.

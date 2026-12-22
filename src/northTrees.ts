@@ -22,10 +22,6 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
   { x: 159, z: -118, as: { height: 23, width: 0.72 } },
-  // Before its portico. A45691 looks under the first two and past the third.
-  { x: 166.1, z: -101.4, as: { height: 21.5, width: 0.7 } },
-  { x: 170.6, z: -101.6, as: { height: 23, width: 0.66 } },
-  { x: 175.3, z: -102.7, as: { height: 23, width: 0.66 } },
 ]
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
@@ -48,7 +44,11 @@ export function northTrees(): Planting[] {
     // Between Sweden and the Czechs the row is sheared into a wall (A45526).
     // Neighbours close up into one face, turned end for end at random.
     else if (row === 2 && x > 138 && x < 300)
-      trees.push({ x, z, height: 17.6 + 0.5 * r, width: 0.9, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true, ...known })
+      trees.push({ x, z, height: 14.2 + 0.5 * r, width: 0.95, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true, ...known })
+    // Its twin on the river side. A45677 looks down between the two: crowns 14 m
+    // high that reach 3 m towards the pavilions.
+    else if (row === 1 && x > 140 && x < 300)
+      trees.push({ x, z, height: 13.6 + 1.2 * r, width: 0.5 + 0.06 * wave(i + 3), angle: 6.283 * wave(i + 7), ...known })
     else
       trees.push({
         x,
