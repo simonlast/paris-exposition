@@ -9,6 +9,7 @@ import { box, group } from './kit.ts'
 
 const petals = {
   scarlet: [0xb5301f, 0xa92a1c, 0xc23c26, 0xb8351f],
+  orange: [0xc2492a, 0xb9402a, 0xcb5733],
   white: [0xeee9de, 0xe6dfd2, 0xf1ece4],
   gold: [0xdf9a2e, 0xe6ad3c, 0xd9832a, 0xe9bd58],
   rose: [0xc9667a, 0xd57f8c, 0xb95468],
@@ -86,22 +87,56 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
       colour: petals.rose[Math.floor(3 * r())],
     })),
   )
-  const shrubs = Math.round((long - 0.8) / 0.37)
+  const whips = Math.round((long - 0.7) / 0.25)
   grow(
-    'privet',
-    Array.from({ length: shrubs }, (_, i) => {
-      const height = 1.13 + 0.13 * r()
-      return {
-        x: back - 0.05 + 0.12 * (r() - 0.5),
-        y: 0,
-        z: z0 + 0.4 + ((i + 0.5) / shrubs) * (long - 0.8),
-        size: 0.8,
-        height,
-        turn: 6.3 * r(),
-      }
-    }),
+    'quickset',
+    Array.from({ length: whips }, (_, i) => ({
+      x: back - 0.12 + 0.05 * (r() - 0.5),
+      y: 0,
+      z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
+      size: 1,
+      height: 0.86 + 0.05 * r(),
+      turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
+    })),
   )
   for (const z of yews) cone(-deep / 2 - 0.3, z, 0.56, 2.7, 0.03)
+}
+
+// Pale broad-leaved pelargoniums over blue lobelia, with few flowers: heads of
+// orange red and white stand singly above the leaves. A45549S.
+export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) {
+  const r = dice(x0 + x1, z0)
+  const leafy: Seedling[] = [],
+    heads: Seedling[] = [],
+    blue: Seedling[] = []
+  const nx = Math.round((x1 - x0) / 0.33),
+    nz = Math.round((z1 - z0) / 0.35)
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < nz; j++) {
+      const at = () => 0.85 * (r() - 0.5)
+      const x = x0 + ((i + 0.5 + at()) / nx) * (x1 - x0),
+        z = z0 + ((j + 0.5 + at()) / nz) * (z1 - z0)
+      const here = drift(x, z)
+      const size = 0.92 + 0.26 * r()
+      const plant = {
+        x,
+        y: 0.04,
+        z,
+        size,
+        height: size * (0.9 + 0.25 * r() + 0.08 * here),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.3 * (r() - 0.5), 1, 0.3 * (r() - 0.5)).normalize(),
+      }
+      // Lobelia has closed over the soil wherever the leaves leave a gap.
+      if (r() < 0.5 - 0.2 * here)
+        blue.push({ x: x + 0.17, y: 0.04, z: z + 0.17 * at(), size: 1.15, height: 1.35 + 0.35 * r(), turn: 6 * r(), colour: r() < 0.7 ? 0x3543a0 : 0x4c5ab8 })
+      const flowering = r() < 0.36
+      const set = r() < 0.32 ? petals.white : petals.orange
+      ;(flowering ? heads : leafy).push({ ...plant, colour: set[Math.floor(set.length * r())] })
+    }
+  grow('pallid', leafy)
+  grow('carpet', heads)
+  grow('lobelia', blue)
 }
 
 // Each side of the avenue from the Mulhouse house to the wine towers, from

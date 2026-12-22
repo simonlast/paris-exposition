@@ -120,6 +120,47 @@ function shrub(w: Weave, h: Habit) {
   }
 }
 
+// Half a metre of clipped privet run to leg, 1.2 m high: many upright whips,
+// bare and grey below the knee, with a dark leafy face above and this year's
+// shoots standing over the cut. A45549S.
+function quickset(w: Weave) {
+  const dark: Rgb = [0.05, 0.075, 0.032],
+    fresh: Rgb = [0.17, 0.225, 0.085]
+  const whips = 11
+  for (let k = 0; k < whips; k++) {
+    const x = ((k + 0.5 + w.jit(0.9)) / whips - 0.5) * 0.54,
+      z = 0.36 * (((k * 0.618) % 1) - 0.5) + w.jit(0.05)
+    const tall = 1.14 + 0.07 * w.rnd() + (w.rnd() < 0.3 ? 0.09 : 0)
+    const path = shoot(w, V(x, 0, z), V(w.jit(0.13), 1, w.jit(0.13) + 0.12 * z), tall, 7, 0.05, 0)
+    w.stem(path, 0.0075 + 0.003 * w.rnd(), 0.002, [0.24, 0.215, 0.165], 0.75, 0.75)
+    const twigs = 25
+    for (let i = 0; i < twigs; i++) {
+      // A few leaves linger low down. The face closes at knee height.
+      const t = i < 1 ? 0.2 + 0.16 * w.rnd() : 0.38 + 0.62 * ((i - 1 + w.rnd()) / (twigs - 1)) ** 0.85
+      const { p } = along(path, t)
+      const b = i * 2.39996 + k * 1.3 + w.jit(0.5)
+      const reach = (0.07 + 0.13 * w.rnd()) * (1.1 - 0.45 * t)
+      const dir = V(0.8 * Math.cos(b), 0.55 + 0.7 * w.rnd() + 0.8 * t ** 6, Math.sin(b))
+      const twig = shoot(w, p, dir, reach, 2, 0.1, 0.01)
+      if (w.coarse < 3) w.stem(twig, 0.0022, 0.0011, [0.1, 0.1, 0.055], 0.55, 0.5)
+      const leaves = 10
+      for (let j = 0; j < leaves; j++) {
+        if (!w.keep()) continue
+        const at = along(twig, (j + w.rnd()) / leaves)
+        const e = j * 2.4 + i
+        const point = at.d.clone().multiplyScalar(0.9).add(V(Math.cos(e), 0.25 + w.jit(0.5), Math.sin(e))).normalize()
+        const face = V(w.jit(0.6) + 0.5 * Math.cos(b), 1, w.jit(0.6) + 0.5 * Math.sin(b)).normalize()
+        // Light reaches the two faces and the top.
+        const access = 0.1 + 0.9 * smooth(2.6 * Math.abs(at.p.z) - 0.2 + 0.75 * (at.p.y / 1.2) ** 2.5)
+        const young = w.rnd()
+        const c = mix(dark, fresh, 0.55 * young * young + 0.45 * t ** 5 * w.rnd())
+        const size = 0.8 + 0.45 * w.rnd()
+        w.oval(at.p, point, face, 0.043 * size, 0.02 * size, c, access * (w.coarse > 1 ? 0.72 : 1), 0.15 + 0.3 * t)
+      }
+    }
+  }
+}
+
 // A young false cypress in a box: open tiers of flat sprays that turn up at
 // the end, with the stem showing between them. A47096S, beside the door.
 function cypress(w: Weave) {
@@ -675,6 +716,7 @@ const species = {
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
+  quickset: { grow: quickset, near: 15, coarse: 3, forms: 4 },
   spruce: { grow: spruce, near: 15, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, coarse: 3, forms: 3 },
 }
