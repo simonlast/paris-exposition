@@ -158,7 +158,8 @@ const plate = (r: number, h: number, sides: number, paint: number, turn = 0) =>
       [r, 0.85 * h],
       [r - 0.15 * h, h],
       [r - 0.15 * h, h],
-      [0, 1.06 * h],
+      [0.62 * r, 1.1 * h],
+      [0, 1.02 * h],
     ],
     sides,
     paint,
@@ -243,8 +244,28 @@ export function heap() {
     else
       for (const t of [0.3, 0.48, 0.66, 0.84, 1])
         g.push(ridge(96, scallop(r * t, 14), 1, 0.024, 0.015, bright))
+    // Cast from a mould cut by hand: none is quite round or lies quite flat, and
+    // the silvering has worn from their edges and gathered dust below.
+    const lean = 0.05 * Math.sin(i * 2.4),
+      nod = 0.05 * Math.cos(i * 3.7)
     for (const q of g) {
-      const p = q.translate(x, y, (i % 5) * 0.0012).attributes.position
+      const p = q.attributes.position,
+        tint = q.attributes.color.array
+      for (let k = 0; k < p.count; k++) {
+        const X = p.getX(k),
+          Y = p.getY(k),
+          Z = p.getZ(k)
+        const a = Math.atan2(Y, X)
+        const out = 1 + 0.022 * Math.sin(2 * a + i) + 0.014 * Math.sin(5 * a + 2.3 * i)
+        p.setXYZ(k, X * out, Y * out, Z > 0.001 ? Math.max(0.002, Z + lean * X + nod * Y) : Z)
+        const wear =
+          (0.8 + 0.3 * cloud((x + X) * 13, (y + Y) * 13)) *
+          (cloud((x + X) * 47 + 5, (y + Y) * 47) > 0.76 ? 0.8 : 1) *
+          (0.95 + (0.06 * Y) / r)
+        for (let c = 0; c < 3; c++) tint[4 * k + c] = Math.min(255, tint[4 * k + c] * wear)
+      }
+      p.needsUpdate = true
+      q.translate(x, y, (i % 5) * 0.0012)
       // The casting ends at the arris and under the cornice.
       for (let k = 0; k < p.count; k++) {
         const X = p.getX(k),

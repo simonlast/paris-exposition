@@ -1,4 +1,31 @@
 {
+ "A45405": {
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "photos/A45405.jpg",
+   "sculpture/africa-fruit-normal.webp",
+   "sculpture/africa-fruit-shade.webp",
+   "sculpture/africa-rose-north-normal.webp",
+   "sculpture/africa-rose-north-shade.webp",
+   "sculpture/africa-rose-south-normal.webp",
+   "sculpture/africa-rose-south-shade.webp",
+   "sculpture/africa-serpent-north-normal.webp",
+   "sculpture/africa-serpent-north-shade.webp",
+   "sculpture/africa-serpent-south-normal.webp",
+   "sculpture/africa-serpent-south-shade.webp",
+   "sculpture/africa-whale-normal.webp",
+   "sculpture/africa-whale-shade.webp",
+   "sculpture/africa-elephant-normal.webp",
+   "sculpture/africa-elephant-shade.webp",
+   "sculpture/africa-hippo-normal.webp",
+   "sculpture/africa-hippo-shade.webp",
+   "sculpture/africa-mask-normal.webp",
+   "sculpture/africa-mask-shade.webp"
+  ],
+  "shows": "The west front of the French West Africa pavilion: carved doorway, dome with ribs and pegs, terrace with glazed vases and timber samples."
+ },
  "A45415": {
   "supports": [
    "8",
@@ -7,6 +34,37 @@
   "shows": "West court from the garden, with the painted wall in full.",
   "files": [
    "paintings/adler.webp"
+  ]
+ },
+ "A45442S": {
+  "supports": [
+   "125",
+   "124"
+  ],
+  "shows": "The same view a moment apart."
+ },
+ "A45443S": {
+  "supports": [
+   "125",
+   "124"
+  ],
+  "files": [
+   "sculpture/africa-lion-normal.webp",
+   "sculpture/africa-lion-shade.webp",
+   "sculpture/africa-signs-normal.webp",
+   "sculpture/africa-signs-shade.webp"
+  ],
+  "shows": "The east front of the West Africa pavilion with its lion and carved signs, and the white wall of Tunisia."
+ },
+ "A45444S": {
+  "supports": [
+   "124",
+   "125"
+  ],
+  "shows": "The same view from a few steps further, in clearer colour.",
+  "files": [
+   "paintings/tunis-window.webp",
+   "photos/A45444S.jpg"
   ]
  },
  "A45488": {
@@ -66,8 +124,9 @@
   "supports": [
    "garden-lambert"
   ],
-  "shows": "The eastern garden from the south, with the bronze mother and child in front.",
+  "shows": "The eastern garden from the south, with Auguste Guénot's mother and child in front.",
   "files": [
+   "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
   ]
@@ -203,6 +262,20 @@
    "16"
   ]
  },
+ "A46205": {
+  "supports": [
+   "123"
+  ],
+  "files": [
+   "paintings/horticulture.webp",
+   "photos/A46205.jpg",
+   "sculpture/horticulture-block-normal.webp",
+   "sculpture/horticulture-block-shade.webp",
+   "sculpture/horticulture-frame-normal.webp",
+   "sculpture/horticulture-frame-shade.webp"
+  ],
+  "shows": "The west end of the Horticulture hall in the afternoon: boarding, trellis, carved door frame, painted flowers and tubs."
+ },
  "A46211S": {
   "supports": [
    "16",
@@ -227,6 +300,27 @@
   "files": [
    "south/lifts.webp"
   ]
+ },
+ "A47100": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/tunis-court.webp",
+   "paintings/tunis-door.webp",
+   "photos/A47100.jpg"
+  ],
+  "shows": "Tunisia's entrance: the tile frame, the horseshoe arch and the court."
+ },
+ "A47101S": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/maroc-door.webp",
+   "photos/A47101S.jpg"
+  ],
+  "shows": "Morocco's bronze door between two plaster brackets."
  },
  "A47109S": {
   "supports": [
@@ -349,6 +443,12 @@
    "1",
    "mural-architecture"
   ]
+ },
+ "A47150S": {
+  "supports": [
+   "123"
+  ],
+  "shows": "Inside the Horticulture hall: white cloth ceilings, beams and posts."
  },
  "A47152S": {
   "supports": [
@@ -540,6 +640,16 @@
    "south/lifts.webp"
   ]
  },
+ "A48006S": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/algerie-tile.webp",
+   "photos/A48006S.jpg"
+  ],
+  "shows": "Algeria's porch from the west: columns, tile bands, green roof, and Morocco's front beyond."
+ },
  "A48046S": {
   "supports": [
    "23",
@@ -588,6 +698,136 @@
  "CNAM-II-48": {
   "supports": [
    "13"
+  ]
+ },
+ "janniot-scan": {
+  "type": "scan",
+  "title": "A Primavera, 3D scan of Janniot’s Hommage à Jean Goujon",
+  "maker": "Artur Coelho",
+  "date": "4 December 2022",
+  "archive": "Sketchfab · original in the Calouste Gulbenkian Museum, Lisbon, inv. 2333",
+  "link": "https://sketchfab.com/3d-models/a-primavera-5a6f22b007d9470eb018b75b7e6ad8d4",
+  "licence": "CC BY 4.0",
+  "colour": true,
+  "shows": "The original limestone group from every side, 235 cm wide, 129 cm deep and about 2 m high above its slab. The cast in the scene is adapted from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ],
+  "files": [
+   "sculpture/janniot-goujon-normal.webp",
+   "sculpture/janniot-goujon-shade.webp",
+   "sculpture/janniot-goujon-tone.webp",
+   "sculpture/janniot-goujon.bin"
+  ]
+ },
+ "janniot-steele-40658602060": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658602060)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658602060).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The antelope’s head, wreath and horns. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-40658608100": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658608100)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658608100).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana’s hand holding a bird. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-40658609740": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658609740)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658609740).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana in profile, her hair and the dove on her shoulder. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744313684": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744313684)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744313684).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The nymph at the right, head and shoulder. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744316224": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744316224)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744316224).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana’s face from the front. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744317964": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744317964)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744317964).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The nymph at the left, head, raised arm and plait. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "marseille-89-fi-43": {
+  "type": "photograph",
+  "title": "Foyer of the Marseille opera house, with Guénot's bronze mother and child",
+  "maker": "Archives de Marseille",
+  "date": "1 February 1937",
+  "archive": "Archives de Marseille, 89 Fi 43",
+  "link": "https://commons.wikimedia.org/wiki/File:Marseille_-_le_foyer_de_l%27op%C3%A9ra_et_le_plafond_de_Carrera_2.tif",
+  "licence": "Licence Ouverte 1.0",
+  "colour": false,
+  "shows": "The surviving bronze of the group in the Lambert garden, sharp and from its right side.",
+  "supports": [
+   "garden-lambert"
+  ],
+  "files": [
+   "sculpture/lambert-mother.bin",
+   "sculpture/lambert-mother-normal.webp",
+   "sculpture/lambert-mother-shade.webp"
   ]
  }
 }

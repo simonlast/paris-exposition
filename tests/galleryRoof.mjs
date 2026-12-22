@@ -590,6 +590,8 @@ function checkEastFrames(scene) {
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
       matrix.premultiply(mesh.matrixWorld)
+      // A pane that lies flat is a polished floor, not a window.
+      if (Math.abs(matrix.elements[9]) > 0.5) continue
       const { x, y, z } = new T.Vector3().setFromMatrixPosition(matrix)
       const span = Math.abs(matrix.elements[2])
       // Cécil has a single, small glazed case between two opaque folded

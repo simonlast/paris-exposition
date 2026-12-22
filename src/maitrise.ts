@@ -192,7 +192,7 @@ function centre() {
   frontGlass()
 }
 // The entry between the two windows: a small lobby with a framed notice, a
-// darker door to the rooms and a pair of hanging lamps. The words of the
+// door to the rooms and a pair of hanging flasks. The words of the
 // notice cannot be read in A47095.
 function passage(sill: number, head: number, back: number) {
   const wall = 0xb7ad9b,
@@ -201,28 +201,33 @@ function passage(sill: number, head: number, back: number) {
   box(0, sill - 0.05, (back - 2.465) / 2, 2.72, 0.05, -2.465 - back, 0xa39a88)
   box(0, 0, back - 0.05, 3.6, 5.5, 0.1, wall)
   box(0, head + 0.25, back + deep / 2, 2.8, 0.06, deep, 0xd6cebd)
-  box(-0.86, sill, back + 0.012, 0.62, 2.06, 0.024, 0x1a1613)
-  for (const x of [-1.18, -0.54]) box(x, sill, back + 0.03, 0.05, 2.1, 0.06, 0x4c3f30)
-  box(-0.86, sill + 2.06, back + 0.03, 0.69, 0.05, 0.06, 0x4c3f30)
-  // Notice in a black frame.
-  box(0.42, sill + 0.28, back + 0.02, 0.66, 1.66, 0.04, 0x1d1a17)
-  box(0.42, sill + 0.35, back + 0.043, 0.54, 1.52, 0.012, 0xc9c2b0)
-  for (let i = 0; i < 24; i++)
+  // The door to the rooms, out of sight in A47095, so inferred.
+  box(0.5, sill, back + 0.012, 0.72, 2.06, 0.024, 0x4a3b2c)
+  for (const x of [0.12, 0.88]) box(x, sill, back + 0.03, 0.05, 2.1, 0.06, 0x3c3126)
+  box(0.5, sill + 2.06, back + 0.03, 0.81, 0.05, 0.06, 0x3c3126)
+  for (const y of [0.14, 1.12]) box(0.5, sill + y, back + 0.03, 0.5, 0.84, 0.02, 0x574735)
+  // Notice in a dark frame, right of the middle of the doorway in A47095.
+  const at = -0.6
+  box(at, sill + 0.14, back + 0.02, 0.54, 1.64, 0.04, 0x2a2420)
+  box(at, sill + 0.18, back + 0.043, 0.45, 1.53, 0.012, 0xb3aa98)
+  for (let i = 0; i < 25; i++)
     box(
-      0.42 + 0.01 * Math.sin(i * 5),
-      sill + 0.42 + i * 0.056,
+      at + 0.01 * Math.sin(i * 5),
+      sill + 0.25 + i * 0.056,
       back + 0.05,
-      0.42 - 0.1 * ((i * 7) % 3 === 0 ? 1 : 0),
-      0.014,
+      0.36 - 0.09 * ((i * 7) % 3 === 0 ? 1 : 0),
+      0.012,
       0.004,
-      0x6d675c,
+      0x7d7668,
     )
+  // Two dark flasks on pale stems hang left of it.
   for (const [x, z, drop] of [
-    [-0.62, 0.34, 1.2],
-    [-0.36, 0.62, 1.42],
+    [-1.2, 0.3, 1.5],
+    [-1.02, 0.16, 1.62],
   ]) {
-    beam(x, head + 0.2, back + z, x, head + 0.2 - drop + 0.3, back + z, 0.012, 0.012, 0x3a3027)
-    drum(x, head + 0.2 - drop, back + z, 0.045, 0.3, 0x2c2520, 8, 0.35)
+    beam(x, head + 0.2, back + z, x, head - drop + 0.42, back + z, 0.012, 0.012, 0xcfc8ba)
+    drum(x, head - drop, back + z, 0.075, 0.34, 0x2c2520, 14, 0.93)
+    drum(x, head - drop + 0.34, back + z, 0.07, 0.1, 0x2c2520, 14, 0.25)
   }
 }
 function side(seed: number) {
@@ -381,8 +386,9 @@ function pergola(w: number, seed: number) {
   }
   for (const [i, x] of posts.entries()) {
     box(x, sill, 0.05, 0.18, tall + 0.12, 0.12, white)
-    creeper(x, sill, 0.12, 0.34, tall + 0.2, seed * 7 + i)
-    creeper(x + 0.03, sill, 0.14, 0.26, tall * 0.7, seed * 7 + i + 50)
+    creeper(x, sill, 0.12, 0.44, tall + 0.2, seed * 7 + i)
+    creeper(x - 0.05, sill + tall * 0.35, 0.16, 0.5, tall * 0.68, seed * 7 + i + 90)
+    creeper(x + 0.03, sill, 0.14, 0.38, tall * 0.7, seed * 7 + i + 50)
     box(x, 7.36, 0.6, 0.14, 0.15, 1.24, white)
   }
   const reach = w + 0.62
@@ -506,7 +512,7 @@ function pilaster(x: number, z: number, bearing: number) {
       )
     }
     drum(0, 6.156, 0, 0.6, 0.2, marble, 28)
-    relief('maitrise-crown', crown, 0, 6.352, 0, 1, 1, 1, 0xd9c48f)
+    relief('maitrise-crown', crown, 0, 6.352, 0, 1, 1, 1, 0xdcd2ba)
     crest()
   })
 }
@@ -562,11 +568,11 @@ function crown() {
     )
   }
   const g = mergeGeometries(parts)
-  g.name = 'gilded crown'
+  g.name = 'worn crown'
   return g
 }
 function crest() {
-  relief('lafayette-crest', seated, 0, 6.974, 0, 1, 1, 1, 0xdec690)
+  relief('lafayette-crest', seated, 0, 6.974, 0, 1, 1, 1, 0xdcd1b6)
 }
 export function maitrise() {
   centre()
