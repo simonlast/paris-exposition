@@ -64,18 +64,15 @@ test('West · occupied bays preserve the end doors and four river transoms', () 
   const doors = new Map([
     [-1, -1.27],
     [-5, -1.28],
-    [-6, 0],
     [4, 1.32],
     [5, -1.33],
     [6, 1.23],
   ])
   for (const river of [false, true]) {
-    for (const n of river ? [-6, -5, -4, -3, -1, 1, 2, 3, 4, 5, 6] : doors.keys()) {
+    for (const n of river ? [-5, -4, -3, -1, 1, 2, 3, 4, 5, 6] : doors.keys()) {
       const items = collect(westBay, n, river)
       seats(items)
       for (const { b } of items) {
-        // MAX now has an open 5.50 m lining, checked separately below.
-        if (n === -6 && b.min.z < -2.7) continue
         assert.ok(b.min.x >= -1.8 && b.max.x <= 1.8 && b.min.z >= -1.565)
         if (river && n >= 3) assert.ok(b.max.y < 2.14)
         if (!river) {
@@ -112,34 +109,6 @@ function hits(items, x, y) {
     false,
   )
 }
-test('West · MAX lining, central sightline and pierced sign', () => {
-  for (const river of [false, true]) {
-    const items = collect(westBay, -6, river)
-    const shell = items.filter(({ b }) => b.min.z < -2.7)
-    assert.equal(shell.length, 4)
-    for (const { b } of shell) {
-      assert.ok(Math.abs(b.min.z + 2.75) < 1e-5 && b.max.z >= -0.015)
-      assert.ok(b.max.x <= 1.95 && b.min.x >= -1.95)
-      assert.ok(b.max.y <= 0.231 || b.min.y >= 3.684 || b.min.x >= 1.784 || b.max.x <= -1.784)
-    }
-    for (const x of [-0.31, 0, 0.31]) assert.equal(hits(items, x, 1.23).length, 0)
-    const subjects = items.filter(({ mesh }) => mesh.material === finishes.relief)
-    assert.equal(subjects.length, river ? 1 : 2)
-    for (const { b } of subjects) assert.ok(Math.abs(b.min.y - 0.23) < 1e-5 && b.max.y > 1.97)
-    if (!river) {
-      const sign = items.find(({ mesh }) => mesh.geometry.name === 'West · MAX')
-      assert.ok(sign.b.min.x > -0.34 && sign.b.max.x < 0.34 && sign.b.max.y < 2.56)
-      const crossbars = items.filter(
-        ({ b }) => b.min.x < -0.56 && b.max.x > 0.56 && b.min.y > 1.45 && b.max.y < 2.4,
-      )
-      assert.equal(crossbars.filter(({ b }) => b.intersectsBox(sign.b)).length, 2)
-      let opaque = 0
-      for (let i = 0; i < 41; i++)
-        if (hits(items, (i - 20) * 0.012, 1.93)[0]?.object === sign.mesh) opaque++
-      assert.ok(opaque > 4 && opaque < 35, 'retain pierced metalwork')
-    }
-  }
-})
 test('West · Pangon script in front of backing and flower at central light', () => {
   const items = collect(westEnd, 45.675, 1)
   const label = items.find(({ mesh }) => mesh.geometry.name === 'West · EALP 0 223')
@@ -153,14 +122,10 @@ test('West · Pangon script in front of backing and flower at central light', ()
   }
 })
 test('West · separate fitted interiors and sound new meshes', () => {
-  for (const n of [-3, -4, 1, 2, 3]) assert.deepEqual(collect(westBay, n, false), [])
+  for (const n of [-6, -3, -4, 1, 2, 3]) assert.deepEqual(collect(westBay, n, false), [])
   for (const outer of [false, true]) assert.deepEqual(collect(westBay, -2, outer), [])
   const figures = new Set()
-  for (const { mesh } of [
-    ...collect(westBay, -6, false),
-    ...collect(westBay, 6, false),
-    ...collect(westEnd, 45.675, 1),
-  ]) {
+  for (const { mesh } of [...collect(westBay, 6, false), ...collect(westEnd, 45.675, 1)]) {
     const g = mesh.geometry
     if (g === cube || figures.has(g)) continue
     figures.add(g)

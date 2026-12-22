@@ -13,7 +13,7 @@ import { waterLevel } from './renderer/riverCamera.ts'
 const milk = 0xf1e9d8,
   iron = 0x536062,
   navy = 0x3d506f,
-  wine = 0x954739
+  wine = 0x985437 // rust, against the white posts in A73765X
 const halfBeam = 2.5
 // Metres from the abutment wall to the edge moulding, inferred from
 // the registered waterlines and quay landings. The eastern strip differs.

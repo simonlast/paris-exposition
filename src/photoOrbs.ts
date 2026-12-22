@@ -1,7 +1,7 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
 import { coursWalls, fittedCours } from './cours/plan'
 import { comparisonViews, departureHeight, photoPath, type Match } from './matches'
-import { groundHeight, honourGate, places, pylons, rad, landingAt } from './model'
+import { groundHeight, honourGate, honourWidth, places, pylons, rad, landingAt } from './model'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
@@ -40,11 +40,11 @@ function buildings() {
       for (let k = 0; k < 4; k++) {
         const front = z + (1.5 - k) * run
         const a = x + j * (inner + k * pitch),
-          b = a + j * pitch
+          b = a + j * honourWidth(k)
         walls.push(
           wall(a + j * 0.48, front, 2.28, 1.36, h, 0),
           wall(b - j * 0.48, front, 2.28, 1.36, h, 0),
-          wall((a + b) / 2, front, pitch, 0.9, 7.39, 0, 4.575),
+          wall((a + b) / 2, front, honourWidth(k), 0.9, 7.39, 0, 4.575),
         )
         if (k < 3) walls.push(wall(b, front - run / 2, 0.98, run, 7.39, 0))
       }
@@ -178,10 +178,10 @@ export function photoOrbs(open: (m: Match) => void) {
       const px = Math.round(x),
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
-      // A ball of 26 cm, but never too small to find or large enough to block the way.
-      const across = Math.max(17, Math.min((0.26 * focal) / distance, 38))
+      // A circle of 22 cm, but never too small to find or large enough to block the way.
+      const across = Math.max(15, Math.min((0.22 * focal) / distance, 32))
       button.style.setProperty('--size', (across / 40).toFixed(3))
-      // The glass itself is faint. It fades further only on arrival and at the
+      // The circle itself is faint. It fades further only on arrival and at the
       // end of its reach.
       button.style.setProperty(
         '--light',

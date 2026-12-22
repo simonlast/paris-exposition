@@ -13,7 +13,7 @@ export function entrance(f: Mason) {
   walls(f)
   for (const s of both) {
     f.at(s * column.x, 0, 0, 0, () => pedestal(f))
-    f.at(s * column.x, 0, column.z, 0, () => shaft(f))
+    f.at(s * column.x, 0, column.z, 0, () => shaft(f, s < 0 ? 'ITALIA' : 'SACRA'))
     f.at(s * column.x, 0, 0, 0, () => impost(f))
   }
   canopy(f)
@@ -244,7 +244,7 @@ function pedestal(f: Mason) {
 }
 
 // Attic base, fluted shaft with entasis, and Brasini's composite capital.
-function shaft(f: Mason) {
+function shaft(f: Mason, word: string) {
   const { foot, neck } = column
   f.use('marble', tones.column)
   f.box(0, 3.67, 0, 1.52, 0.17, 1.52, 0.012)
@@ -314,9 +314,12 @@ function shaft(f: Mason) {
         lo + 8.7 * T,
       ])
     }
-  capital(f)
+  capital(f, word)
 }
-function capital(f: Mason) {
+// Read from a crop of A47919S at 428 pixels per metre: a fluted collar, a crown
+// of drooping tongues, a lettered drum, then one long tendril across each face
+// that rises into the angle volutes, with acorns hanging from them.
+function capital(f: Mason, word: string) {
   f.use('marble', tones.column)
   f.lathe(
     0,
@@ -326,90 +329,136 @@ function capital(f: Mason) {
       [13.03, 0.53],
       [13.06, 0.545],
       [13.09, 0.53],
-      [13.1, 0.5],
-      [13.36, 0.5],
-      [13.38, 0.515],
-      [13.41, 0.515],
-      [13.42, 0.47],
-      [13.62, 0.475],
-      [13.64, 0.53],
-      [13.68, 0.55],
-      [13.72, 0.53],
-      [13.73, 0.48],
-      [13.8, 0.5],
-      [13.95, 0.57],
-      [14.08, 0.68],
-      [14.14, 0.7],
+      [13.1, 0.485],
+      [13.36, 0.485],
+      [13.44, 0.5],
+      [13.46, 0.47],
+      [13.88, 0.47],
+      [13.9, 0.5],
+      [13.93, 0.515],
+      [13.96, 0.5],
+      [13.97, 0.42],
+      [14.12, 0.43],
+      [14.27, 0.5],
     ],
-    40,
+    48,
   )
-  // A crown of small pendant leaves below the lettered neck.
-  for (let i = 0; i < 20; i++)
-    f.at(0, 0, 0, i * 18, () => lobe(f, 0, 13.37, 0.5, 0.062, 0.075, 0.075, 7, 2))
-  for (let i = 0; i < 24; i++) f.at(0, 0, 0, i * 15, () => f.box(0, 13.12, 0.5, 0.035, 0.18, 0.03))
-  // Concave abacus on four angle scrolls.
+  for (let i = 0; i < 24; i++) f.at(0, 0, 0, i * 15, () => f.box(0, 13.1, 0.483, 0.05, 0.27, 0.03, 0.01))
+  // Sixteen tongues bend out and down over the collar.
+  for (let i = 0; i < 16; i++)
+    f.at(0, 0, 0, i * 22.5, () => {
+      const row = (t: number): XYZ[] => {
+        const a = t * 1.25,
+          w = 0.088 * Math.sqrt(Math.max(0, 1 - Math.max(0, t * 1.5 - 0.5) ** 2))
+        const y = 13.475 - 0.115 * (1 - Math.cos(a)) * 1.3,
+          z = 0.478 + 0.088 * Math.sin(a)
+        return [-1, -0.5, 0, 0.5, 1].map((u): XYZ => [w * u, y - 0.012 * u * u, z + 0.02 * (1 - u * u)])
+      }
+      const rows = Array.from({ length: 7 }, (_, k) => row(k / 6))
+      for (let k = 0; k < 6; k++)
+        for (let u = 0; u < 4; u++) {
+          const [a, b, c, d] = [rows[k][u], rows[k][u + 1], rows[k + 1][u + 1], rows[k + 1][u]]
+          f.quad(d, c, b, a, [0, 0, 1, 0, 1, 1, 0, 1])
+          f.quad(a, b, c, d, [0, 0, 1, 0, 1, 1, 0, 1])
+        }
+    })
+  // The words start left of the front and run on round the drum.
+  f.use('marble', 0x8d867b)
+  const turn = 28.6
+  ;[...word].forEach((letter, i) =>
+    f.at(0, 0, 0, (0.3 - i) * turn, () => {
+      if (letter !== ' ') cut(f, letter, 0, 13.68, 0.476, letter === 'I' ? 0.04 : 0.13, 0.19)
+    }),
+  )
+  f.use('marble', tones.column)
+  // Concave abacus.
   const half = 0.755,
-    hollow = 0.13
-  const side = Array.from({ length: 9 }, (_, i) => {
-    const t = (i / 8) * 2 - 1
+    hollow = 0.15
+  const side = Array.from({ length: 13 }, (_, i) => {
+    const t = (i / 12) * 2 - 1
     return [t * half * 0.93, half - hollow * (1 - t * t)]
   })
-  const outline = [0, 1, 2, 3].flatMap((q) =>
-    side.map(([x, z]) => {
+  const path = [0, 1, 2, 3].flatMap((q) =>
+    side.map(([x, z]): Point => {
       const a = (q * Math.PI) / 2
       return [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)]
     }),
   )
-  const ring = outline.map(([x, z]): Point => [x, z]).reverse()
-  const path = ring.reverse()
   run(
     f,
     path,
     [
-      [-0.12, 14.26],
-      [-0.02, 14.27],
-      [-0.02, 14.33],
-      [0.02, 14.37],
-      [0.02, 14.45],
-      [-0.3, 14.46],
+      [-0.3, 14.25],
+      [-0.07, 14.26],
+      [-0.05, 14.27],
+      [-0.045, 14.33],
+      [-0.02, 14.4],
+      [0.02, 14.44],
+      [0.02, 14.49],
+      [-0.3, 14.5],
     ],
     true,
   )
   for (let q = 0; q < 4; q++) {
     f.at(0, 0, 0, 45 + q * 90, () => {
-      f.at(0, 14.05, 0.83, 90, () => {
-        f.at(0, 0, -0.07, 0, () => scroll(f, 0.17, 0.13, 1))
-        f.at(0, 0, 0.07, 180, () => scroll(f, 0.17, 0.13, -1))
+      f.at(0, 14.15, 0.85, 90, () => {
+        f.at(0, 0, -0.05, 0, () => scroll(f, 0.115, 0.1, 1))
+        f.at(0, 0, 0.05, 180, () => scroll(f, 0.115, 0.1, -1))
       })
-      // The stem rises from the bell and carries the scroll outward.
+      // An acorn in its cup hangs under each volute.
       f.tube(
         [
-          [0, 13.76, 0.47],
-          [0, 13.98, 0.56],
-          [0, 14.16, 0.68],
-          [0, 14.22, 0.82],
+          [0, 14.06, 0.8],
+          [0, 13.99, 0.765],
+          [0, 13.95, 0.755],
         ],
-        (t) => 0.06 + 0.02 * t,
-        7,
+        0.022,
+        6,
       )
-      lobe(f, 0, 13.84, 0.79, 0.055, 0.1, 0.055)
+      f.lathe(
+        0,
+        0.755,
+        [
+          [13.79, 0],
+          [13.805, 0.024],
+          [13.84, 0.048],
+          [13.89, 0.057],
+          [13.915, 0.052],
+          [13.917, 0.066],
+          [13.945, 0.06],
+          [13.965, 0.03],
+          [13.97, 0],
+        ],
+        12,
+      )
     })
-    // Palmette stem and gilded ball in the middle of each face.
     f.at(0, 0, 0, q * 90, () => {
-      f.use('marble', tones.column)
-      lobe(f, 0, 14, 0.58, 0.085, 0.17, 0.1, 10, 3)
-      for (const s of both)
-        f.tube(
-          [
-            [s * 0.09, 13.84, 0.55],
-            [s * 0.17, 14.02, 0.6],
-            [s * 0.36, 14.2, 0.62],
-          ],
-          0.022,
-          5,
-        )
+      for (const s of both) {
+        const stem = Array.from({ length: 13 }, (_, i): XYZ => {
+          const t = i / 12,
+            u = Math.min(1, Math.max(0, (t - 0.15) / 0.85))
+          return [s * 0.56 * t, 13.955 + 0.3 * u * u * (3 - 2 * u), 0.505 + 0.105 * t * t]
+        })
+        f.tube(stem, 0.026, 8)
+        // The web behind the tendril closes the corner to the bell.
+        for (let i = 3; i < stem.length - 1; i++) {
+          const [a, b] = [stem[i], stem[i + 1]]
+          const back = (p: XYZ): XYZ => [p[0] * 0.98, p[1], p[2] - 0.03]
+          const low = (p: XYZ): XYZ => [p[0] * 0.86, p[1] - 0.05, p[2] - 0.2]
+          const face: [XYZ, XYZ, XYZ, XYZ] = [low(a), low(b), back(b), back(a)]
+          f.quad(...(s > 0 ? face : (face.reverse() as typeof face)), [0, 0, 1, 0, 1, 1, 0, 1])
+        }
+        lobe(f, s * 0.27, 14.18, 0.5, 0.045, 0.085, 0.05, 12, 4)
+      }
+      for (const x of [-0.17, -0.12, 0.12, 0.17])
+        f.box(x, 13.97, 0.47 - Math.abs(x) * 0.2, 0.02, 0.29, 0.03, 0.006)
+      lobe(f, 0, 14.12, 0.47, 0.082, 0.135, 0.075, 16, 5)
+      // Gilded ball on its disc.
       f.use('bronze', 0x9c8764)
-      lobe(f, 0, 14.36, 0.6, 0.105, 0.105, 0.1, 12, 4)
+      f.at(0, 14.385, 0.59, 0, () => {
+        f.slab(arc(0, 0, 0.125, 0, 2 * Math.PI, 24).slice(0, -1), 0, 0.035)
+        lobe(f, 0, 0, 0.035, 0.092, 0.092, 0.085, 16, 5)
+      })
       f.use('marble', tones.column)
     })
   }

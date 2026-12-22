@@ -2,12 +2,14 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
-import { outerClearing, outerTrees } from './outer/plan.ts'
-import { parkTrees, quayCanopy, quayRoadTrees } from './backdrop/greenery.ts'
+import { court } from './south/gardenSites.ts'
+import { jouetClearing, jouetTrees } from './jouet/plan.ts'
+import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
+import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { avenueBeds } from './flowerBeds.ts'
 import { flowerBed, lawn, looseHedge } from './gardens.ts'
-import { quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
+import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
@@ -40,6 +42,7 @@ import {
   trim,
   rnd,
   pick,
+  placement,
 } from './kit'
 import { edgeKnots, westEdge } from './quayBoat.ts'
 import {
@@ -60,6 +63,7 @@ import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
+const outerClearing = (x: number, z: number) => outerGround(x, z) || jouetClearing(x, z)
 const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
 
 function bed(
@@ -215,28 +219,8 @@ function southwestLanding() {
       const p: number[] = [],
         indices: number[] = []
       let stride = 0
-      const sections = [
-        [start - 0.01, -4.16],
-        [-130, -4.16],
-        [-115, -4.73],
-        [-105, -5.18],
-        [-100, -5.4],
-        [-85, -5.91],
-        [end + 0.01, -5.88],
-      ]
-      for (const [x, level] of sections) {
-        const dip = T.MathUtils.lerp(-6.21, -6.32, (x - start) / width)
-        const row = [
-          [0, -5.88],
-          [0.5, -6.04],
-          [5, dip + 0.02],
-          [6, dip],
-          [7, dip + 0.02],
-          [12, -6.04],
-          [13, -6.02],
-          [16, level],
-          [back + 0.01, level],
-        ]
+      for (const x of gradeRuns) {
+        const row = gradeRow(x)
         const n = row.length
         stride = 3 * n
         for (const [i, [z, y]] of row.entries()) {
@@ -299,15 +283,26 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const depth = s > 0 ? eastApron.back : northApron.back
       const turn = s > 0 ? southTurn : 406
       if (s > 0) {
-        groundBox(
-          (southTurn - landWest) / 2,
-          -10,
-          601 + depth / 2,
-          landWest + southTurn,
-          10,
-          1202 - depth,
-          bankTones,
-        )
+        // The slab stops round the Collectionneur's sunken garden. The hole is square
+        // to the river, so four strips square to the garden close its corners.
+        const garden = new T.Vector3(court.x, 0, court.z).applyMatrix4(placement().invert()),
+          turn = 5.71059 * (Math.PI / 180),
+          cut = court.half * (Math.cos(turn) + Math.sin(turn))
+        const slab = (x0: number, x1: number, z0: number, z1: number) =>
+          groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
+        slab(-landWest, southTurn, depth, garden.z - cut)
+        slab(-landWest, southTurn, garden.z + cut, 1202)
+        slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
+        slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
+        const { half } = court,
+          reach = cut * (Math.cos(turn) + Math.sin(turn)) + 0.1,
+          wide = reach - half
+        group(garden.x, 0, garden.z, 5.71059, () => {
+          for (const s of both) {
+            groundBox(0, -1.004, s * (half + wide / 2), 2 * reach, 1, wide, bankTones)
+            groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * half, bankTones)
+          }
+        })
         groundBox(
           (southTurn + landEast) / 2,
           -10,
@@ -576,7 +571,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
   }
   // The measured rows replace the estimated trees that stood among them.
-  const measured = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees().map(oldElm), ...outerTrees]
+  const measured = [
+    ...coursTrees(),
+    ...forecourtTrees(),
+    ...esplanadeTrees().map(oldElm),
+    ...outerTrees,
+    ...jouetTrees,
+  ]
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
@@ -588,11 +589,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
-  trees.push(
-    ...[...quayGrove, ...quayCanopy].filter(
-      (t) => !inGrove(t.x, t.z) && trees.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 4.5),
-    ),
-  )
+  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.

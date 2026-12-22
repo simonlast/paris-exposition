@@ -5,8 +5,6 @@ import { coursFrames } from './cours/index.ts'
 import { monaco } from './cours/monaco.ts'
 import { sweden, swedishPots } from './cours/sweden.ts'
 import { within } from './kit.ts'
-import { hanging } from './outer/espritNouveau.ts'
-import { outerFrames } from './outer/frames.ts'
 
 // Potted flowers of Sweden and Monaco, each in the frame of its pavilion.
 // Orange scarlet, as the red grains of the autochromes render it.
@@ -62,7 +60,9 @@ export function coursBeds() {
             size: 0.5,
             height: 0.55 + 0.5 * mixed(i + 11 * s),
             turn: a * 3,
-            tilt: lean(1.6 * Math.cos(a), 1.6 * Math.sin(a)).setY(-0.25 - 0.5 * mixed(i + s)).normalize(),
+            tilt: lean(1.6 * Math.cos(a), 1.6 * Math.sin(a))
+              .setY(-0.25 - 0.5 * mixed(i + s))
+              .normalize(),
             colour: scarlet[i % 3],
           }
         }),
