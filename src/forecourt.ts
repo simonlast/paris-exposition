@@ -144,23 +144,23 @@ function pennants(h: number, odd: number) {
 // round end by the cedar is read from 696 alone, the far ends from the plan.
 const gateLawns: Record<string, [x: number, z: number][]> = {
   west: [
-    [-12.8, -193],
+    [-13.6, -193.6],
     [-10.9, -237],
     [-28, -237],
-    [-29.9, -208.9],
-    [-18.9, -196.7],
-    [-17.3, -193.5],
-    [-14.9, -191.8],
+    [-30.7, -209.5],
+    [-19.7, -197.3],
+    [-18.1, -194.1],
+    [-15.7, -192.4],
   ],
   east: [
-    [12.4, -193.1],
-    [13.3, -190.7],
-    [16.3, -189.3],
-    [19.6, -189.4],
-    [22, -190.5],
-    [23.1, -193.1],
-    [26.1, -198.2],
-    [28.1, -200.5],
+    [11.6, -193.7],
+    [12.5, -191.3],
+    [15.5, -189.9],
+    [18.8, -190],
+    [21.2, -191.1],
+    [22.3, -193.7],
+    [25.3, -198.8],
+    [27.3, -201.1],
     [30, -237],
     [14.3, -237],
   ],
@@ -221,21 +221,21 @@ export function forecourtGarden() {
       tallLamp(m.x, m.z)
     }
   for (const { x, z } of forecourt.lamps) avenueLamp(x, z)
-  streetLamp(35, -204.3)
+  streetLamp(34.2, -204.9)
   // By the kiosk beside Italy, in A45525.
   streetLamp(-24.1, -135)
   // Beside the first western lamp, as in A46137S and A46138S.
-  changeSign(-11.5, -197.8, 2.6, 38)
-  writtenBoard(-14.95, -194.4, 38)
-  postcards(-15.5, -198.5, 60)
+  changeSign(-12.3, -198.4, 2.6, 38)
+  writtenBoard(-15.75, -195, 38)
+  postcards(-16.3, -199.1, 60)
   // CNAM-III-5: a clipped box at the far foot of the last gateway and a low iron
   // fence before it. The fence ends short of the next gateway, to leave a way in.
-  hedge(35.9, -197.25, 1.7, 1.25, 1, 0)
+  hedge(35.1, -197.85, 1.7, 1.25, 1, 0)
   const line = [
-    [41.1, -199.7],
-    [28.3, -199.65],
-    [26.4, -197.7],
-    [23.5, -192.8],
+    [40.3, -200.3],
+    [27.5, -200.25],
+    [25.6, -198.3],
+    [22.7, -193.4],
   ]
   for (let i = 1; i < line.length; i++) pickets(line[i - 1], line[i])
   for (const [key, line] of Object.entries(gateLawns)) {
@@ -249,7 +249,7 @@ export function forecourtGarden() {
 export function forecourtTrees(): Planting[] {
   const trees: Planting[] = []
   // The thin tree beside the avenue in A46138S.
-  trees.push({ x: -15.6, z: -191.7, height: 14.6, width: 1.02, angle: 1.1, airy: true })
+  trees.push({ x: -16.4, z: -192.3, height: 14.6, width: 1.02, angle: 1.1, airy: true })
   // The cedar that spreads over the lawn in 696.
   trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
   return trees

@@ -18,7 +18,7 @@ function hit(origin, direction, length) {
 }
 
 test('Porte d’honneur keeps eight openings and a broad central route through six pierced returns', () => {
-  for (const x of [-1.3, 0.6, 2.5]) {
+  for (const x of [-2.1, -0.2, 1.7]) {
     assert(!hit([x, 1.62, -205], [0, 0, 1], 44))
     for (let i = -205; i <= -158; i++) assert(walkable(x, i))
   }
@@ -46,7 +46,7 @@ test('Porte d’honneur keeps eight openings and a broad central route through s
       }
       assert(strikes >= 12 && strikes <= 52, strikes)
     }
-  assert(walkable(-28.1, -181.7), 'Tourisme clearance')
+  assert(walkable(-28.9, -182.3), 'Tourisme clearance')
 })
 
 test('Tourisme · three stems clear the through route between portal and hall', () => {

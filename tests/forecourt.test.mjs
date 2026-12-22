@@ -31,6 +31,6 @@ test('Forecourt · masts, lamps and entrance piers stop a visitor, with a way ro
   }
   // The two shut leaves on either side leave the middle of the drive open.
   const { z } = forecourt.piers[0]
-  for (const x of [-4.5, 5.1]) assert(!walkable(x, z))
-  for (const x of [-1.5, 0.6, 2.7]) assert(walkable(x, z))
+  for (const x of [-5.3, 4.3]) assert(!walkable(x, z))
+  for (const x of [-2.3, -0.2, 1.9]) assert(walkable(x, z))
 })

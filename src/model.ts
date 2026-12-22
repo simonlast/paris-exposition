@@ -159,8 +159,8 @@ export const clockGrove = [
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
 export const honourGate = { inner: 7.12, pitch: 6.72, last: 8.09, run: 11.09 }
 export const honourWidth = (k: number) => (k === 3 ? honourGate.last : honourGate.pitch)
-const gateFront = -162
-export const honourPlace = { x: 0.58, z: gateFront - 1.5 * honourGate.run }
+const gateFront = -162.6
+export const honourPlace = { x: -0.22, z: gateFront - 1.5 * honourGate.run }
 // Standing things around the gate, read off postcard 696 through its fitted
 // camera. Expect about two metres of error. Radius is the walking clearance.
 export const forecourt = {
@@ -177,14 +177,14 @@ export const forecourt = {
   ],
   lamps: [
     // Its foot on the pavement in A46137S. 696 puts it 2 to 3 m nearer the road.
-    { x: -11.5, z: -197.8, r: 0.4 },
-    { x: 11, z: -196, r: 0.4 },
-    { x: -7.9, z: -226.9, r: 0.4 },
-    { x: 11, z: -221.9, r: 0.4 },
+    { x: -12.3, z: -198.4, r: 0.4 },
+    { x: 10.2, z: -196.6, r: 0.4 },
+    { x: -8.7, z: -227.5, r: 0.4 },
+    { x: 10.2, z: -222.5, r: 0.4 },
   ],
-  cedar: { x: 15.1, z: -195.5, r: 0.7 },
+  cedar: { x: 14.3, z: -196.1, r: 0.7 },
   // Iron piers of the carriageway. Each outer pair carries a shut gate (A46338S).
-  piers: [-5.7, -2.34, 3.5, 6.65].map((x) => ({ x, z: gateFront, r: 0.45 })),
+  piers: [-6.5, -3.14, 2.7, 5.85].map((x) => ({ x, z: gateFront, r: 0.45 })),
 }
 const forecourtStems = [
   ...forecourt.masts,
@@ -192,15 +192,15 @@ const forecourtStems = [
   forecourt.cedar,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
-  { x: -14.95, z: -194.4, r: 0.7 },
-  { x: -15.5, z: -198.5, r: 0.85 },
-  { x: 35, z: -204.3, r: 0.4 },
+  { x: -15.75, z: -195, r: 0.7 },
+  { x: -16.3, z: -199.1, r: 0.85 },
+  { x: 34.2, z: -204.9, r: 0.4 },
   { x: -24.1, z: -135, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
-  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 41.1 - i * 1.16, z: -199.7, r: 0.75 })),
-  ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 27.3 - i * 0.76, z: -198.7 + i * 1.18, r: 0.75 })),
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 40.3 - i * 1.16, z: -200.3, r: 0.75 })),
+  ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 26.5 - i * 0.76, z: -199.3 + i * 1.18, r: 0.75 })),
   // The shut leaves between them.
-  ...[-5.1, -4.5, -3.9, -3.3, 4.1, 4.6, 5.1, 5.6, 6.1].map((x) => ({ x, z: gateFront, r: 0.4 })),
+  ...[-5.9, -5.3, -4.7, -4.1, 3.3, 3.8, 4.3, 4.8, 5.3].map((x) => ({ x, z: gateFront, r: 0.4 })),
 ]
 
 // The plan distributes 44 tenants at a nominal pitch. The photographs
