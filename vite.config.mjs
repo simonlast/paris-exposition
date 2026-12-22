@@ -4,6 +4,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { shapes } from './tools/shapes.mjs'
+import { statues } from './tools/statues.mjs'
 
 // The site's host caches every file for four hours, whatever its contents.
 // Files in public/ keep their names between releases, so give them an address
@@ -34,8 +35,26 @@ export default defineConfig(({ command, isPreview }) => {
     },
     // Workers load the builders only when a ready-made shape is missing.
     worker: { format: 'es' },
+    // Both carry a file of their own that must stay beside them.
+    optimizeDeps: { exclude: ['naga-wasm', '@webgpu/glslang'] },
     plugins: [
+      {
+        name: 'glslang',
+        transform(code, id) {
+          if (/glslang\/dist\/web-devel\/glslang\.js/.test(id))
+            return {
+              code:
+                "import where from './glslang.wasm?url'\n" +
+                code.replace(
+                  /return import\.meta\.url\.substring\(0, i\) \+ '\/glslang\.wasm'/,
+                  'return where',
+                ),
+              map: null,
+            }
+        },
+      },
       shapes(),
+      statues(),
       {
         name: 'release',
         apply: 'build',

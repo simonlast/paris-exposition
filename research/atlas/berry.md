@@ -25,7 +25,7 @@ Corners, eaves, openings and posts seen in up to three pictures gave the three c
 
 ## Where it stands
 
-Plan VI gives its distance from the Polish pavilion. It was moved 2.4 m north from there, so that the trees of the avenue pass 2.4 m before its south front as they do in both plates. The slanted air photograph puts it 8 m further south. That is left open.
+Plan VI gives its distance from its neighbours in the same row, Franche-Comté and Provence. Until 22 December it was measured from the Polish pavilion across the avenue, which put it 12 m too far east. The slanted air photograph agrees along the avenue. It puts the whole row some 6 to 10 m further south. That is left open.
 
 ## Read and inferred
 

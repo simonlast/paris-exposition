@@ -20,6 +20,7 @@ function card() {
     drawn,
     shifts,
     getContext: () => gl,
+    initTexture() {},
     state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
     properties: { get: () => ({ currentProgram: { program: gl } }) },
@@ -33,11 +34,10 @@ function eye(z = 10) {
 }
 const finish = () => new T.MeshStandardMaterial()
 // Every copy that a group draws for the eye, as the shader would find it.
-function copies({ mesh, colour }) {
+function copies({ mesh, first, colour }) {
   const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
   mesh.material.onBeforeCompile(shader)
   const { data } = shader.uniforms.joinedTable.value.image
-  const first = mesh.geometry.attributes.joinedFirst.getX(0)
   const list = []
   colour.counts.forEach((count, piece) => {
     if (!count) return
@@ -284,7 +284,7 @@ test('a shape kept in short whole numbers leaves the view when it is out of it',
   assert.equal(colour.triangles, 0)
 })
 
-test('only the stretches of the lists that hold something go to the card', () => {
+test('only the pieces that hold something go to the card', () => {
   const scene = new T.Scene(),
     material = finish()
   for (let i = 0; i < 3000; i++) {
@@ -299,12 +299,51 @@ test('only the stretches of the lists that hold something go to the card', () =>
   const [{ mesh }] = joined.groups
   const camera = eye()
   joined.prepare(camera, undefined, false)
-  mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
-  assert.deepEqual(shifts, [0, 2996])
+  const draw = () => {
+    mesh.onBeforeRender(renderer, scene, camera)
+    mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
+  }
+  draw()
+  assert.deepEqual(shifts, [-1])
+  const [[, counts, at, , starts, , copies, , many]] = drawn
+  assert.equal(many, 7)
+  // The lists of the view say what the choice says, and lead to the same places.
+  const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
+  mesh.material.onBeforeCompile(shader)
+  const { joinedOrder, joinedTable } = shader.uniforms
+  const [{ colour, first }] = joined.groups
+  const chosen = [...colour.counts.keys()].filter((i) => colour.counts[i])
+  chosen.forEach((i, k) => {
+    assert.deepEqual(
+      [counts[at + k], starts[at + k], copies[at + k]],
+      [colour.counts[i], colour.starts[i], colour.copies[i]],
+    )
+    assert.equal(joinedOrder.value.image.data[at + k], joinedTable.value.image.data[first + i])
+  })
+  // Whoever chooses while it draws sends stretches of the full lists.
+  joined.done()
+  draw()
+  assert.deepEqual(shifts, [-1, first, first + 2996])
   assert.deepEqual(
     drawn.map((a) => a[8]),
-    [3, 4],
+    [7, 3, 4],
   )
+})
+
+test('neighbours in one shape go to the card as one piece', () => {
+  const scene = new T.Scene()
+  // Large enough to be kept in several cuts.
+  scene.add(new T.Mesh(new T.SphereGeometry(1, 160, 90), finish()))
+  scene.updateMatrixWorld()
+  const { drawn, ...renderer } = card()
+  const joined = joinParts(renderer, scene)
+  const [{ mesh, colour }] = joined.groups
+  const camera = eye()
+  joined.prepare(camera, undefined, false)
+  mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
+  assert.ok(colour.counts.filter((n) => n).length > 1)
+  assert.equal(drawn[0][8], 1)
+  assert.equal(drawn[0][1][drawn[0][2]], 3 * colour.triangles)
 })
 
 test('a place that comes later is joined by itself and drawn once it is shown', () => {
@@ -347,10 +386,11 @@ test('shapes go to the card a part at a time, whole and in order', () => {
   const { drawn, shifts, ...renderer } = card()
   const joined = joinParts(renderer, scene)
   const { index, attributes } = joined.groups[0].mesh.geometry
-  const wanted = [index, ...['normal', 'position', 'uv'].map((k) => attributes[k])].map((a) =>
-    Array.from(a.array),
-  )
-  const all = wanted.flat().length * 4
+  // Normals are kept as short numbers.
+  const lists = [index, ...['normal', 'position', 'uv'].map((k) => attributes[k])].map((a) => a.array)
+  assert.ok(lists[1] instanceof Int16Array)
+  const wanted = lists.map((a) => Array.from(a))
+  const all = lists.reduce((sum, a) => sum + a.byteLength, 0)
   let bound
   const own = 'the lists of whatever was drawn last'
   let list = own
@@ -366,8 +406,10 @@ test('shapes go to the card a part at a time, whole and in order', () => {
       buffer.target = target
     },
     bufferData: (_, bytes) => (bound.data = new Uint8Array(bytes)),
-    bufferSubData: (_, at, from, start, n) =>
-      bound.data.set(new Uint8Array(from.buffer, start * 4, n * 4), at),
+    bufferSubData: (_, at, from, start, n) => {
+      const each = from.BYTES_PER_ELEMENT
+      bound.data.set(new Uint8Array(from.buffer, start * each, n * each), at)
+    },
   })
   renderer.initTexture = () => {}
   let left = joined.send(1000)
@@ -382,7 +424,7 @@ test('shapes go to the card a part at a time, whole and in order', () => {
   const { normal, position, uv } = geometry.attributes
   assert.deepEqual(
     [geometry.index, normal, position, uv].map(({ buffer: { data, target } }, i) =>
-      Array.from(new (i ? Float32Array : Uint32Array)(data.buffer)).concat(target),
+      Array.from(new lists[i].constructor(data.buffer)).concat(target),
     ),
     wanted.map((list, i) => [...list, i ? 1 : 2]),
   )
@@ -423,22 +465,29 @@ test('each run of a long shape has true bounds, also with a spare fourth number'
   })
   assert.ok(four[0].max.x < boxes / 2)
 })
-test('the normal map of a statue turns with its own piece', () => {
+test('the normal map of a statue also turns with its own piece in a shared shader', () => {
   const scene = new T.Scene()
-  const statue = new T.Mesh(new T.BoxGeometry(), finish())
-  statue.rotation.y = 1.2
-  scene.add(statue)
+  const cast = (more) =>
+    new T.MeshStandardMaterial({
+      normalMap: new T.Texture(),
+      normalMapType: T.ObjectSpaceNormalMap,
+      ...more,
+    })
+  for (const material of [cast(), cast({ map: new T.Texture() })]) {
+    const statue = new T.Mesh(new T.BoxGeometry(), material)
+    statue.rotation.y = 1.2
+    scene.add(statue)
+  }
   scene.updateMatrixWorld(true)
   joinParts(card(), scene)
-  const [mesh] = scene.children
-  const { vertexShader, fragmentShader } = T.ShaderLib.standard
-  const shader = { vertexShader, fragmentShader, uniforms: {} }
-  mesh.material.onBeforeCompile(shader)
-  // Three turns this kind of map in the pixel, where its own normalMatrix is
-  // that of the whole joined object.
-  assert.match(shader.vertexShader, /joinedTurn=joinedNormal/)
-  assert.match(
-    shader.fragmentShader,
-    /#define normalMatrix joinedTurn\s+#endif\s+#include <normal_fragment_maps>\s+#undef normalMatrix/,
-  )
+  assert.equal(scene.children.length, 2)
+  for (const { material } of scene.children) {
+    assert.match(material.customProgramCacheKey(), /^shared/)
+    const { vertexShader, fragmentShader } = T.ShaderLib.standard
+    const shader = { vertexShader, fragmentShader, uniforms: {} }
+    material.onBeforeCompile(shader)
+    assert.match(shader.vertexShader, /joinedTurn=joinedNormal/)
+    assert.match(shader.fragmentShader, /normalize\( joinedTurn \* normal \)/)
+    assert.doesNotMatch(shader.fragmentShader, /normalMatrix \*/)
+  }
 })

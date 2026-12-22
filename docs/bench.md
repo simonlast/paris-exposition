@@ -30,6 +30,25 @@ Five places, small pictures, no Mac. It says how close the pictures are, how man
 
 `node tools/proof.mjs scale` ([proof.md](proof.md)) gives everything near a place 4, 9 or 25 times the triangles. Leaves, petals and blades become more and smaller ones, because cut-up leaves would merge again and flatter the renderer.
 
+## Tries on their own
+
+Not a run over the places, so not in the history.
+
+**The card chooses the pieces (WebGPU), 22 December 2026.** `node tools/cardTrial.mjs`, a field of plants on a hosted Mac (macos-26, run 51174765041). Both ways draw the same picture but for 0.39 % of the pixels, counted in software.
+
+| Plants | Way | Our own code, ms | Whole frame, ms | Slowest, ms |
+|---|---|---|---|---|
+| 7,120, moving | WebGL | 3.3 | 14.4 | 374.8 |
+| | WebGPU | 0.1 | 7.1 | 8.0 |
+| 7,120, standing still | WebGL | 1.2 | 10.2 | 14.7 |
+| | WebGPU | 0.1 | 6.7 | 7.3 |
+| 28,480, moving | WebGL | 12.7 | 40.5 | 84.2 |
+| | WebGPU | 0.1 | 18.3 | 45.2 |
+| 28,480, standing still | WebGL | 4.2 | 25.7 | 53.2 |
+| | WebGPU | 0.1 | 18.5 | 36.7 |
+
+Ten times the plants stopped with an error: the trial's own lists on the card had a fixed size that was too small. A run on macos-15 at the same commit failed, and its log is gone. One Mac, one run, so the ratio counts and not the milliseconds.
+
 ## The history
 
 `node tools/bench.mjs --add=.test/bench/result --note='What changed'` puts a result into [bench.json](bench.json) and rebuilds the page `bench.html`.

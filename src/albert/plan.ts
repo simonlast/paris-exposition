@@ -1,13 +1,13 @@
 // Buildings of the Cours Albert Ier, traced from plates IX and XI of the
 // official plans. Each plate has its own frame in metres: x runs east and z
 // south to the river, almost along the site's own axes. The outlines are good
-// to about 0.2 m. The frames are tied to our older plots, see
-// docs/places/cours-albert.md, so the whole bank may move by a few metres.
+// to about 0.2 m. The frames are tied to the river wall and the bridges on the
+// survey photographs of the IGN, to about a metre. See docs/places/positions.md.
 // Plain data, no three.js.
 export type Point = readonly [x: number, z: number]
 export const frames = {
-  IX: { x: -389.9, z: -67.4, bearing: -5.54 },
-  XI: { x: -645.5, z: -28.4, bearing: -4.06 },
+  IX: { x: -389.9, z: -63.4, bearing: -5.54 },
+  XI: { x: -645, z: -22.35, bearing: -6.05 },
 } as const
 export type Plate = keyof typeof frames
 export interface Plot {
@@ -47,7 +47,7 @@ export const plots = {
   A140bis: plot('Serre Cochu', 'IX', [-90.6, 30.7], [-81.2, 30.7], [-81.2, 31.9], [-78.4, 31.9], [-78.4, 34.7], [-81, 34.7], [-81, 36.1], [-90.6, 36.1]),
   A142: plot('Pavillon de l’Afrique du Nord', 'XI', [59.7, -12.1], [116.8, -12.3], [116.8, 1.3], [59.8, 1.5]),
   A142bis: plot('Souks', 'XI', [71, 14.4], [74.6, 14.4], [74.6, 19.3], [102.1, 19.1], [102.1, 14.3], [105.6, 14.3], [105.6, 23], [102.1, 23], [102.1, 26.2], [74.6, 26.2], [74.6, 23.2], [71, 23.2]),
-  A146: plot('Pavillon de l’Afrique française', 'XI', [24.8, -11.8], [37, -11.5], [37, -8.6], [45.7, -8.4], [45.6, 4.3], [44.3, 4.3], [44.3, 8.4], [37, 8.3], [37, 10.8], [24.7, 10.8], [24.7, 8.3], [22, 5.3], [19.1, 5.3], [19.1, -6.6], [22, -6.6], [24.8, -9.4]),
+  A146: plot('Pavillon de l’Afrique française', 'XI', [24.8, -11.8], [37, -11.5], [37, -9], [44.75, -9], [44.75, -4.35], [45.7, -4.35], [45.6, 4.3], [44.3, 4.3], [44.3, 8.4], [37, 8.3], [37, 10.8], [24.7, 10.8], [24.7, 8.3], [22, 5.3], [19.1, 5.3], [19.1, -6.6], [22, -6.6], [24.8, -9.4]),
   A150: plot('Pavillon de l’Asie française', 'XI', [-31.2, -13.2], [-25.8, -13.2], [-19.6, -12.5], [-17.8, -12.7], [-12.2, -12.9], [-12.2, -7.4], [-8.4, -7.4], [-8.4, 7.1], [-12.2, 7.1], [-12.2, 12.7], [-19.6, 13.2], [-31.2, 12.5], [-31.2, 7.1], [-34.2, 6.8], [-34.2, -7.6], [-31.2, -7.6]),
   A148: plot('Pavillon de l’Art colonial', 'XI', [-8.6, 16.9], [2, 16.9], [2, 9.2], [8.3, 9.2], [8.3, 17.1], [18.7, 17.1], [18.7, 28.5], [8.3, 28.5], [6.9, 30.5], [3.3, 30.5], [1.8, 28.5], [-8.6, 28.5]),
   A150bis: plot('Maison isotherme', 'XI', [-61.5, 13.3], [-49.5, 13.3], [-49.5, 24], [-63.1, 24]),

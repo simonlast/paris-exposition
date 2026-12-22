@@ -47,7 +47,15 @@ export function shaft() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   // A band between two outlines, `rows` of relief deep.
-  const band = (o: number, y: number, O: number, Y: number, paint: number, relief?: (x: number, v: number) => number, rows = 1) => {
+  const band = (
+    o: number,
+    y: number,
+    O: number,
+    Y: number,
+    paint: number,
+    relief?: (x: number, v: number) => number,
+    rows = 1,
+  ) => {
     const a = ring(o),
       b = ring(O)
     for (let i = 0; i < 8; i++) {
@@ -84,7 +92,9 @@ export function shaft() {
   const flat = (x: number, X: number, y: number, Y: number, z = 0, paint = wall) =>
     strip.push(sheet(1, 1, (u, v): V3 => [x + (X - x) * u, y + (Y - y) * v, z], paint))
   const cheek = (x: number, y: number, Y: number, depth: number, side: number, paint = wall) =>
-    strip.push(sheet(1, 1, (u, v): V3 => [x, y + (Y - y) * v, side < 0 ? -depth * u : -depth * (1 - u)], paint))
+    strip.push(
+      sheet(1, 1, (u, v): V3 => [x, y + (Y - y) * v, side < 0 ? -depth * u : -depth * (1 - u)], paint),
+    )
   const g0 = 0.075,
     g1 = 0.175,
     foot = 8.25,
@@ -123,7 +133,7 @@ export function shaft() {
     const row = Math.min(courses - 1, Math.floor(v * courses + 1e-6)),
       f = v * courses - row
     const c = ((((x / 0.27 + 0.5 * (row % 2)) % 1) + 1) % 1) * 2 - 1
-    return 0.075 * clamp(1.05 * f + 0.25 - 0.75 * c * c, 0, 1) * (0.8 + 0.2 * Math.sin(x * 9 + row * 5))
+    return 0.045 * clamp(1.05 * f + 0.25 - 0.75 * c * c, 0, 1) * (0.8 + 0.2 * Math.sin(x * 9 + row * 5))
   }
   band(0, top, 0.03, 27.2, shade(wall, 0.97), scales, courses * 4)
   // A hollow in five fine steps carries the lip.
@@ -146,13 +156,28 @@ export function shaft() {
   band(0.67, 27.6, 0.63, 27.61, 0x6f6a60)
   band(0.63, 27.61, 0.64, 27.68, pale)
   band(0.64, 27.68, 0.4, 27.76, pale)
-  // Eight plain slopes under a low crown.
-  band(0.4, 27.76, 0.3, 27.98, wall)
-  band(0.3, 27.98, -0.04, 28.8, pale)
-  band(-0.04, 28.8, -0.5, 29.02, pale)
-  band(-0.5, 29.02, -1.35, 29.12, pale)
-  const crown = new T.ShapeGeometry(new T.Shape(ring(-1.35).map(([x, z]) => new T.Vector2(x, -z))))
-  add(painted(crown.rotateX(-Math.PI / 2).translate(0, 29.12, 0), pale))
+  // Eight upright sides, flush with the shaft, and a dome that starts a hand
+  // inside them. pc-esplanade-night shows it at eye level, A46215S and A45582
+  // from the ground.
+  band(0.4, 27.76, 0.03, 27.8, shade(wall, 0.95))
+  band(0.03, 27.8, 0.02, 28.74, wall)
+  band(0.02, 28.74, -0.02, 28.78, pale)
+  band(-0.02, 28.78, -0.16, 28.8, pale)
+  const dome = 11,
+    spring = 28.8,
+    rise = 0.92
+  const over = (k: number) => {
+    const a = (k / dome) * (Math.PI / 2)
+    // Fuller than a quarter circle at the shoulder.
+    return [-0.16 - 1.44 * (1 - Math.cos(a) ** 0.94), spring + rise * Math.sin(a) ** 0.92]
+  }
+  for (let k = 0; k < dome; k++) {
+    const [q, y] = over(k),
+      [Q, Y] = over(k + 1)
+    band(q, y, Q, Y, pale)
+  }
+  const crown = new T.ShapeGeometry(new T.Shape(ring(-1.6).map(([x, z]) => new T.Vector2(x, -z))))
+  add(painted(crown.rotateX(-Math.PI / 2).translate(0, spring + rise, 0), pale))
   // Lamps hang below the lip. A row of small knobs stands on it.
   const edge = (o: number, y: number, step: number) => {
     const at = ring(o),

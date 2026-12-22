@@ -13,6 +13,7 @@ import { within, closeCity } from './kit.ts'
 import { places, pomoneFront, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import type { Finishes } from './streetMaterials.ts'
+import gate1925 from './pomoneGate.json' with { type: 'json' }
 import { cutGlass } from './pomoneLights.ts'
 import { pomoneHall } from './pomoneHall.ts'
 import { cloud, mix } from './south/plumet.ts'
@@ -31,7 +32,9 @@ const wall = 0xefe9dc,
   // Bars and pale lined panes of the salon windows, from A45587S.
   sash = 0xa38a5c,
   curtain = 0xd2cdbf,
-  frame = 0x736850
+  frame = 0x736850,
+  // The painted metal of the doors, greyer than the bars between them.
+  grille = 0x98928a
 const both = [-1, 1]
 // The shell is built of solid blocks. The space of the rooms is cut out of
 // them as they are drawn. pomoneHall.ts brings its own walls.
@@ -43,7 +46,7 @@ export function insidePomone({ x, y, z }: { x: number; y: number; z: number }) {
   if (y > 9.44) return y < 12.15 && long < 4.93 && long + side < 7.6
   if (long < 6.97 || (y < 5.78 && long < 9.76 && side < 4.12 && z < 6.97)) return true
   // The stairs in the two front towers, clear of their cut corners.
-  return y < 6 && x > 3.13 && x < 6.2 && z > 0 && z < 9.6 && x + z < 15.6
+  return y < 6 && x > 3.13 && x < 6.2 && z > 0 && z < 9.6 && x + z < 15.6 && z - x < 6.3
 }
 const insideGLSL = `
 bool insidePomone(vec3 p){
@@ -51,7 +54,7 @@ bool insidePomone(vec3 p){
   if(p.y<1.46) return false;
   if(p.y>9.44) return p.y<12.15&&deep<4.93&&deep+side<7.6;
   if(deep<6.97||(p.y<5.78&&deep<9.76&&side<4.12&&p.z<6.97)) return true;
-  return p.y<6.&&x>3.13&&x<6.2&&p.z>0.&&p.z<9.6&&x+p.z<15.6;
+  return p.y<6.&&x>3.13&&x<6.2&&p.z>0.&&p.z<9.6&&x+p.z<15.6&&p.z-x<6.3;
 }
 `
 type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomonePaint' | 'sky' | 'diningField'> & {
@@ -836,13 +839,35 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // vary less than the first ink drawing. Retain the faint diagonals
         // and compress the contrast of the darkest edges on the bevels.
         if(abs(vStairFace+1.)<.5 || abs(vStairFace-2.)<.5) field*=1.23-.43*abs(field);
-        // Twin fine chevrons and the short pendant at each low point.
-        float t=abs(fract(vPanel.x/1.24+.5)-.5)*1.24;
-        float band=abs(vPanel.y-(9.158+.29*t));
-        float d=min(abs(band-.043)-.008,length(vec2(t,(vPanel.y-9.068)*.55))-.014);
+        // A47152S. Twelve waves to a wall, with a low point at each corner. The
+        // field above the lower line is painted buff. The upper line swings half
+        // as far and meets the lower one at the peaks.
+        float t=2.*abs(fract(vPanel.x*12./14.+.5)-.5);
+        float rise=vPanel.y-(9.082+.2*t);
+        float d=min(abs(rise)*.945-.0085,abs(rise-.096*(1.-t))*.98-.0065);
+        float buff=smoothstep(-e,e,rise)*smoothstep(8.89,9.02,vPanel.y)*step(.01,vPanel.w);
         // The chart repeats, so its strength drifts along the wall. A47152S,
         // in even light, shows the lines crisp. A45587S pales them in full sun.
         field*=.84+.2*sin(vPanel.x*.83+1.7*sin(vPanel.y*.61))*sin(vPanel.y*.97+vPanel.x*.31);
+        if(garden) {
+          // On the shaded walls of A45587S the marks come and go. Some shells
+          // are plain, others barely there, and no row of them can be followed.
+          vec2 worn=vec2(vPanel.x+vPanel.z,vPanel.y);
+          float a=sin(worn.x*2.3+1.9*sin(worn.y*1.31+.7)),b=sin(worn.y*2.9+1.6*sin(worn.x*1.73+2.1));
+          field*=.52+.33*a*b+.13*sin(worn.x*5.3-worn.y*4.1);
+          // Straight-edged patches a little paler or darker, as the castings dried.
+          vec2 cell=worn*mat2(.62,.36,-.42,.7);
+          vec2 home=floor(cell);
+          float nearest=9.,second=9.,own=0.;
+          for(int i=-1;i<2;i++) for(int j=-1;j<2;j++) {
+            vec2 k=home+vec2(i,j);
+            vec2 h=fract(sin(vec2(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3))))*43758.5453);
+            float q=distance(cell,k+h);
+            if(q<nearest) { second=nearest; nearest=q; own=h.x+h.y; }
+            else second=min(second,q);
+          }
+          diffuseColor.rgb*=1.+.085*(own-1.)*smoothstep(0.,.05,second-nearest);
+        }
         float coverage=mix(field*max(0.,vPanel.w),1.-smoothstep(-e,e,d),smoothstep(8.89,9.02,vPanel.y)*step(.01,vPanel.w));
         if(high) {
           float fade=1.-smoothstep(5.,14.,768.*max(length(bx),length(by)));
@@ -858,6 +883,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           if(vStairFace>5.5 && vStairFace<6.5 && coverage<0.) enamel=vec3(.72,.69,.64);
           coverage=abs(coverage);
         }
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,.99,.86),buff);
         diffuseColor.rgb*=mix(vec3(1.),enamel,coverage);
       }
       vec2 beadSlope=vec2(0.);
@@ -1315,7 +1341,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     }
     // Preserve the plan's central void with a pair of chamfered returns.
     // A45587S & 88S. One plane crosses the box join. The upper
-    // chevron remains on its original unscaled chart at 9.158 m.
+    // chevron remains on its original unscaled chart at 9.082 m.
     const garden = [-4.2, -9.46, 1, 1]
     tile(0, 1.42, -5.835, 14, 8.04, 2.33, 0.51, 0.57, 0, -1, 0, garden)
     const returnHead = 4.171
@@ -1360,16 +1386,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     box(0, 8.551, 7.021, 5.48, 0.041, 0.057, casing)
   }
   const gateBars: T.Matrix4[] = []
-  // The shallow chamfer leaves the five stems distinct at grazing angles.
-  // Each rib enters its neighbour by 1.25 mm at either end.
-  function bar(x: number, y: number, u: number, v: number, stile = false) {
+  function stile(x: number, y: number, u: number, v: number) {
     const m = new T.Matrix4().makeRotationZ(-Math.atan2(u - x, v - y))
-    const length = Math.hypot(u - x, v - y) + (stile ? 0 : 0.0025)
-    m.scale(new T.Vector3((stile ? 0.063 : 0.022) / 2, length, (stile ? 0.07 : 0.021) / 2)).setPosition(
-      (x + u) / 2,
-      (y + v) / 2,
-      0,
-    )
+    const length = Math.hypot(u - x, v - y)
+    m.scale(new T.Vector3(0.063 / 2, length, 0.07 / 2)).setPosition((x + u) / 2, (y + v) / 2, 0)
     gateBars.push(m.premultiply(local))
   }
   function screens() {
@@ -1404,142 +1424,80 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const { hinge, landing, jamb, leaf: length } = pomoneFront
     group(s * hinge, landing, jamb, s * bearing, () => {
       const h = 2.61
-      for (const y of [0, h - 0.063]) box(s * 1.1, y, 0, 2.24, 0.063, 0.07, frame)
-      for (const x of [s * length, 0]) bar(x, 0, x, h, true)
+      box(s * 1.1, h - 0.045, 0, 2.24, 0.045, 0.06, casing)
+      box(s * 1.1, 0, 0, 2.24, 0.063, 0.07, 0xbab2a3)
+      for (const x of [s * length, 0]) stile(x, 0, x, h)
       // A47152S and A47153S show a dark return beside the bright free
       // stile. Its depth is estimated from the narrow east separation.
       box(s * length, 0.004, -0.044, 0.036, h - 0.008, 0.024, casing)
-      box(s * 1.1, 0.048, 0, 2.16, 0.153, 0.036, casing)
+      box(s * 1.1, 0.048, 0, 2.16, 0.153, 0.05, 0xbab2a3)
 
-      // Metres on the west leaf, measured inwards from the free stile.
-      // Each upright turns through an elbow and meets a high transverse
-      // return or the top rail. Repeat on the foreshortened east leaf.
-      const ribs = [
-        [0.235, 1.86, 0.55, h - 0.032],
-        [0.31, 1.8, 0.77, 2.37],
-        [0.39, 1.74, 0.99, 2.29],
-        [0.465, 1.68, 1.2, 2.225],
-        [0.54, 1.42, 1.44, 2.17],
-      ]
-      function sweep(x: number, y: number, segments: number, point: (t: number) => number[]) {
-        for (let j = 1; j <= segments; j++) {
-          const [u, v] = point(j / segments)
-          bar(s * (length - x), y, s * (length - u), v)
-          x = u
-          y = v
-        }
-      }
-      for (const [i, [x, y, end, top]] of ribs.entries()) {
-        sweep(0.178 + i * 0.108, 0.17, 1, () => [x, y])
-        sweep(x, y, 5, (t) => {
-          const a = i === 4 ? t : i === 3 ? t * (2 - t) : Math.sin((t * Math.PI) / 2)
-          const b = i >= 3 ? t : 1 - Math.cos((t * Math.PI) / 2)
-          return [x + (end - x) * a, y + (top - y) * b]
-        })
-        if (i)
-          sweep(end, top, 3, (t) => [end + (length - end) * t, top + 0.036 * t - 0.145 * t * (1 - t)])
-      }
-      // The lower ribs turn back tightly at the hinge. Centimetres on
-      // the west leaf, from both October photographs. The dark joins
-      // above the group and at the foot are inferred.
-      const traces = [
-        [
-          [108, 187],
-          [104, 150],
-          [104, 120],
-          [105, 98],
-          [110, 81],
-          [116, 58],
-          [135, 45],
-          [146, 37],
-          [169, 17],
-        ],
-        [
-          [108, 187],
-          [114, 166],
-          [129, 160],
-          [143, 155],
-          [151, 153],
-          [157, 147],
-          [162, 143],
-          [167, 141],
-          [174, 141],
-          [181, 143],
-          [189, 148],
-          [205, 160],
-          [220, 166],
-        ],
-        [
-          [114, 166],
-          [116, 139],
-          [118, 108],
-          [122, 85],
-          [126, 68],
-          [133, 54],
-          [146, 37],
-        ],
-        [
-          [129, 160],
-          [131, 144],
-          [135, 131],
-          [137, 113],
-          [139, 99],
-          [143, 86],
-          [148, 72],
-          [155, 55],
-          [159, 50],
-          [163, 48],
-          [166, 50],
-        ],
-        [
-          [137, 113],
-          [140, 109],
-          [143, 108],
-          [146, 109],
-          [148, 113],
-          [154, 123],
-          [161, 132],
-          [167, 141],
-        ],
-        [
-          [143, 86],
-          [146, 85],
-          [149, 87],
-          [152, 91],
-          [159, 105],
-          [165, 118],
-          [167, 128],
-          [174, 141],
-        ],
-        [
-          [148, 72],
-          [151, 70],
-          [154, 70],
-          [156, 73],
-          [163, 86],
-          [169, 100],
-          [172, 119],
-          [176, 133],
-          [181, 143],
-        ],
-        [
-          [166, 50],
-          [169, 56],
-          [171, 64],
-          [174, 78],
-          [178, 101],
-          [181, 121],
-          [185, 139],
-          [189, 148],
-        ],
-      ]
-      for (const trace of traces)
-        for (let j = 1; j < trace.length; j++) {
-          const [x, y] = trace[j - 1],
-            [u, v] = trace[j]
-          bar(s * (length - x / 100), y / 100, s * (length - u / 100), v / 100)
-        }
+      // The thin sheet is beaten from behind. A plain dark skin closes its back.
+      const face = -s * Math.sign(local.elements[8])
+      box(s * 1.1, 0.2, -face * 0.012, 2.18, h - 0.262, 0.01, 0x4a3c22)
+      reliefs.push(gilded(s, length, face).applyMatrix4(local))
     })
+  }
+  // The kneeling figure on the leaf, raised from two plates by
+  // tools/pomone_gate.py. A47152S shows the east leaf edge-on: that it mirrors
+  // the west one is inferred, as is the height of the relief.
+  const reliefs: T.BufferGeometry[] = []
+  function gilded(s: number, length: number, face: number) {
+    const { wide, high, zero } = gate1925
+    const bytes = atob(gate1925.height)
+    const at = (i: number, j: number) =>
+      bytes.charCodeAt(Math.max(0, Math.min(high - 1, j)) * wide + Math.max(0, Math.min(wide - 1, i))) -
+      zero
+    // One byte is a fifth of a millimetre. Soften the steps between them.
+    const raise = (i: number, j: number) =>
+      (0.0002 *
+        (4 * at(i, j) +
+          2 * (at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1)) +
+          at(i - 1, j - 1) +
+          at(i + 1, j - 1) +
+          at(i - 1, j + 1) +
+          at(i + 1, j + 1))) /
+      16
+    const heights = new Float32Array(wide * high)
+    for (let j = 0; j < high; j++) for (let i = 0; i < wide; i++) heights[j * wide + i] = raise(i, j)
+    const h = (i: number, j: number) =>
+      heights[Math.max(0, Math.min(high - 1, j)) * wide + Math.max(0, Math.min(wide - 1, i))]
+    const dx = (length - 0.05) / (wide - 1),
+      dy = 2.36 / (high - 1)
+    const position = new Float32Array(wide * high * 3),
+      normal = new Float32Array(wide * high * 3),
+      color = new Uint8Array(wide * high * 3)
+    const index: number[] = []
+    const n = new T.Vector3(),
+      c = new T.Color()
+    for (let j = 0; j < high; j++)
+      for (let i = 0; i < wide; i++) {
+        const k = 3 * (j * wide + i)
+        const v = h(i, j)
+        position.set([s * (length - 0.025 - i * dx), 2.57 - j * dy, face * (0.0225 + v)], k)
+        n.set(
+          (s * (h(i + 1, j) - h(i - 1, j))) / (2 * dx),
+          (h(i, j + 1) - h(i, j - 1)) / (2 * dy),
+          1,
+        ).normalize()
+        normal.set([n.x, n.y, face * n.z], k)
+        // Gold rubbed bright on the crests, brown where the hand did not reach.
+        const around = (h(i - 5, j) + h(i + 5, j) + h(i, j - 5) + h(i, j + 5)) / 4
+        const proud = Math.max(0, Math.min(1, 0.5 + 45 * (v - around) + 9 * v))
+        const stain = cloud(i * 0.11 + s, j * 0.045) - 0.5
+        c.setHex(mix(0x2b2311, 0xa39464, Math.max(0, Math.min(1, proud * 0.95 + 0.02 + 0.3 * stain))))
+        color.set([c.r * 255, c.g * 255, c.b * 255], k)
+        if (!i || !j) continue
+        const [p, q, r, t] = [j * wide + i, j * wide + i - 1, (j - 1) * wide + i, (j - 1) * wide + i - 1]
+        if (s * face < 0) index.push(p, r, q, q, r, t)
+        else index.push(p, q, r, q, t, r)
+      }
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.BufferAttribute(position, 3))
+    g.setAttribute('normal', new T.BufferAttribute(normal, 3))
+    g.setAttribute('color', new T.BufferAttribute(color, 3, true))
+    g.setIndex(index)
+    return g
   }
   function entrance() {
     glasswork()
@@ -1553,7 +1511,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     for (const side of both) gate(side)
     // One opaque metal draw for the names, cases, nosings and screens.
     const names = pomoneNames(beam)
-    const batch = mergeGeometries([names, caseCrests(), stairCaps(), screens()])
+    const batch = mergeGeometries([names, caseCrests(), stairCaps(), ...reliefs, screens()])
     batch.name = names.name
     const metal = lead.clone()
     metal.vertexColors = true
@@ -1581,7 +1539,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     for (const s of both)
       for (const x of [0.721, 2.349])
         place(frond, door, s * x, 2.81, 7.059, 0.536, 2.73, 0.002, 0xffffff)
-    box(1.54, 1.42, 7.06, 0.989, 0.191, 0.058, frame)
+    box(1.54, 1.42, 7.06, 0.989, 0.191, 0.058, grille)
+    // ENTREE is shut. A fine dark joint runs round its leaf.
+    for (const x of [1.095, 1.985]) box(x, 1.44, 7.075, 0.085, 2.13, 0.046, grille)
+    box(1.54, 3.49, 7.075, 0.975, 0.08, 0.046, grille)
     // The central brass panel has a darker bevel just inside each bar.
     for (let j = -2; j <= 2; j++) box(j * 0.19 + 0.041, 1.42, 7.047, 0.033, 2.737, 0.041, casing)
     // The door lights catch different reflections in A47152S. Keep the
@@ -1597,14 +1558,15 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           0.548,
           2.734,
           0.017,
-          x > 2 ? 0x383735 : 0x2a2926,
+          x > 2 ? 0x2c2b29 : 0x22211f,
           0.017 * side,
         )
-        box(x * side, 3.614, 7.054, 0.548, 0.018, 0.036, frame)
+        box(x * side, 3.614, 7.054, 0.548, 0.022, 0.036, grille)
       }
       box(side * 1.544, 3.71, 7.045, 0.942, 0.362, 0.037, pane)
     }
     box(0, 1.42, 7.06, 0.845, 0.202, 0.08, steel)
+    for (const s of both) box(s * 0.446, 1.42, 7.046, 0.06, 2.78, 0.03, grille)
     // Slim metal stops and reflective side lights. The depth of
     // these mouldings is inferred from the edge highlights.
     for (const s of both) {
@@ -1613,11 +1575,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         box(s * x + 0.014, 1.584, 7.069, 0.009, 2.488, 0.035, steel)
       }
       for (const x of [0.721, 2.349]) {
-        box(s * x, 1.42, 7.056, 0.516, 0.173, 0.054, casing)
+        box(s * x, 1.42, 7.056, 0.516, 0.173, 0.054, grille)
         box(s * x, 1.583, 7.084, 0.524, 0.012, 0.025, frame)
       }
       box(s * 2.665, 4.236, 7.062, 0.017, 4.298, 0.077, steel)
-      box(s * 1.544, 3.629, 7.095, 1.107, 0.041, 0.042, frame)
+      box(s * 1.544, 3.575, 7.085, 1.0, 0.13, 0.05, grille)
       box(s * 1.54, 4.078, 7.083, 0.927, 0.021, 0.042, casing)
     }
     // Both October plates show a short rising stroke beside SORTIE
@@ -1662,8 +1624,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       leaves.push(g.applyMatrix4(local))
     }
     for (const s of both) {
-      box(s * 1.54, 3.6, 7.06, 1.04, 0.063, 0.08, steel)
-      for (const x of [1.02, 2.06]) box(x * s, 1.42, 7.064, 0.05, 2.78, 0.07, steel)
+      box(s * 1.54, 3.6, 7.06, 1.04, 0.063, 0.08, grille)
+      for (const x of [1.005, 2.075]) box(x * s, 1.42, 7.064, 0.105, 2.78, 0.074, grille)
       box(s * 2.65, 1.42, 7.064, 0.05, 2.78, 0.07, casing)
 
       // Both October plates show the dark base continuing above the landing
@@ -2261,9 +2223,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     // Butt the front strip against the inner edges of the side returns.
     beadCourse(0, 5.752, 9.946, 2 * (4.223 - 0.052 / 2), 0.073, 0.07)
+    // A45587S. The same row runs under the whole of the upper coping.
+    beadCourse(0, 8.185, 8.142, 2 * (2.83 - 0.075 / 2), 0.055, 0.05)
     for (const side of both) {
       beadCourse(side * 4.223, 5.752, 8.476, 2.94, 0.073, 0.052, -90 * side)
       box(side * 3.53, 8.244, 7.018, 1.34, 0.152, 0.076, lip)
+      beadCourse(side * 3.5275, 8.189, 7.012, 1.32, 0.055, 0.05)
       beadCourse(side * 2.83, 8.185, 7.598, 1.188, 0.055, 0.075, -90 * side)
     }
     if (side === 180) letters('AU BON MARCHE', 4.815, 4.72, 0.225, 9.94, 0.024, 0xc9bfac)

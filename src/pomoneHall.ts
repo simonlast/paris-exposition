@@ -702,13 +702,15 @@ function stairs(s: number) {
     )
   }
   for (let k = 2; k < 13; k++) {
-    box(s * 3.74, k * rise, 6.62 + 0.26 * (k - 2) + 0.14, 1.36, rise, 0.29, 0xe3d8c0)
-    box(s * 3.74, (k + 1) * rise, 6.62 + 0.26 * (k - 2) + 0.13, 0.86, 0.012, 0.27, 0x7d3f35)
+    box(s * 3.82, k * rise, 6.62 + 0.26 * (k - 2) + 0.14, 1.22, rise, 0.29, 0xe3d8c0)
+    box(s * 3.82, (k + 1) * rise, 6.62 + 0.26 * (k - 2) + 0.13, 0.8, 0.012, 0.27, 0x7d3f35)
   }
-  box(s * 3.02, 0, 8.2, 0.08, 4.4, 2.7, shadeSide)
+  // The skin of the tower ends 3.12 m from the axis. Anything nearer stands
+  // outside, in front of the engraved wall by the doors.
+  box(s * 3.18, 0, 8.125, 0.08, 4.4, 2.55, shadeSide)
   box(s * 4.46, 0, 8.2, 0.08, 4.4, 2.7, shadeSide)
-  box(s * 3.74, 0, 9.5, 1.5, 4.6, 0.08, plaster)
-  box(s * 3.74, 4.35, 8.2, 1.5, 0.08, 2.7, plaster)
+  box(s * 3.85, 0, 9.44, 1.3, 4.6, 0.08, plaster)
+  box(s * 3.82, 4.35, 8.15, 1.34, 0.08, 2.6, plaster)
 }
 
 // ------------------------------------------------------------ the lantern

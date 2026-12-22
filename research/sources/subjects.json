@@ -541,5 +541,61 @@
   "kind": "fence",
   "documented": "Its line comes from the official plans, its boards, frames and bills from two photographs.",
   "guessed": "The frames away from those two views."
+ },
+ "120a": {
+  "documented": "The tower, porch and west side follow three colour photographs, the choir a plate of the official report, the walls plan IX.",
+  "guessed": "The vault over the seats, the glass, the colours inside, and most of the two side chapels."
+ },
+ "120f": {
+  "documented": "Both long fronts, hood, tower, roof and ironwork follow colour photographs and published plates, the rooms a plan with dimensions and one picture of the wedding hall.",
+  "guessed": "Colours inside, the mayor's room, the lobby behind the river door, and all of the ground floor. Paintings and the frieze of vultures are left out."
+ },
+ "86": {
+  "documented": "The front, carved door, lettering and painting follow a colour photograph and the architect's drawings.",
+  "guessed": "The back wall and the kinds of plants."
+ },
+ "79": {
+  "documented": "The walls, stair, door opening and heights follow a photograph, a colour plate and the official plan.",
+  "guessed": "The doors, the windows, the reading of the letters and the north side."
+ },
+ "80": {
+  "documented": "The house, gallery, stair, porch and planting follow two colour photographs and the official plan.",
+  "guessed": "The west side, the slopes of the roof and the words over the porch."
+ },
+ "barge-joffre": {
+  "name": "Marshal Joffre’s barge",
+  "kind": "boat",
+  "x": -302,
+  "z": -17,
+  "documented": "The bow, the quay side and the awning follow a 1925 postcard and photographs of 1923.",
+  "guessed": "Colours, the river side and the furniture."
+ },
+ "barge-bremaud": {
+  "name": "Brémaud restaurant barge",
+  "kind": "boat",
+  "x": -487,
+  "z": 0,
+  "documented": "Hull, rooms, roof and gangway come from the official plan and the photograph from the air.",
+  "guessed": "All woodwork, colours and furniture, since no photograph from the ground is known."
+ },
+ "barge-halls": {
+  "name": "Exhibition barge",
+  "kind": "boat",
+  "x": -532,
+  "z": 3,
+  "documented": "The halls, white blocks and gangways are seen from the air and on the plan.",
+  "guessed": "Doors, windows and mouldings."
+ },
+ "120e": {
+  "documented": "The street side, the river side, the porch, glazed panels, letters, flower boxes and tubs follow four colour photographs solved in one frame, and the outline on plan IX.",
+  "guessed": "The wall under the bay window, the faces of the folded front that no plate shows, the monogram on the windows, and how the rooms lie. Chairs, curtains and the stair are seen only through openings."
+ },
+ "120c": {
+  "documented": "Both street fronts, the glazed roof, the gable and the goods in the windows follow three colour photographs, the outline follows plan IX, and the house behind follows gaps between the leaves and an air photograph.",
+  "guessed": "The room behind the windows, the open leaf of the door, and the upper openings and west side of the house behind."
+ },
+ "120n": {
+  "documented": "The front, the south-east corner, the name, the panel with a fish and the glass roof follow three colour photographs. The place follows two of them, whose cameras are solved, and plan IX.",
+  "guessed": "The west end, the closed back, the open door and the room."
  }
 }

@@ -86,6 +86,7 @@ function fly(to: View) {
   halt()
   stride.stop()
   widening = true
+  draw?.kept?.expect(to.x, to.y, to.z)
   if (reduceMotion.matches) {
     view = { ...to }
     zoom = undefined

@@ -12,7 +12,7 @@ import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
 import { gardens } from '../meadow.ts'
 import { geometry, surveyed } from './paris.ts'
-import { settle } from '../renderer/settle.ts'
+import { leaveOutSlivers, settle } from '../renderer/settle.ts'
 
 // The picture holds baked light and turf. A second one holds metres from the
 // kerb line, positive on the carriageway, so the edge stays crisp up close.
@@ -32,7 +32,7 @@ const streets = `
     road=mix(-3.,3.,wide.b);
   }
   float square=concorde(vGround);
-  road=max(road,square);
+  road=max(min(road,-gateFloor(vGround)),square);
   plate.g*=1.-step(0.,square);
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.
@@ -257,6 +257,7 @@ export function city(scene: T.Scene) {
           .replace('#include <opaque_fragment>', distantAir())
     }
     settle(paving, 0.002)
+    leaveOutSlivers(paving, 900)
     return paving
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
@@ -304,7 +305,7 @@ export function city(scene: T.Scene) {
       [374, -156],
     ]),
     strip(northCorner()),
-    quay(-700, -285, -118, -111),
+    quay(-700, -285, -114, -107),
     quay(-840, -272, 108, 101),
     worn([
       [186, 59.4],
@@ -321,10 +322,10 @@ export function city(scene: T.Scene) {
       [371, 52],
     ]),
     worn([
-      [-700, -2],
-      [-700, -48],
-      [-692, -41.8],
-      [-692, -2.8],
+      [-700, -5.8],
+      [-700, -41],
+      [-692.8, -34.1],
+      [-691.45, -6.6],
     ]),
   ])
   add(strips, streetFinish(true), 'Palace lawns').position.y = 0.03

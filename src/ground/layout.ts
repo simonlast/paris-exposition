@@ -1,3 +1,4 @@
+import { fountain } from '../south/courtSites.ts'
 // Carriageways, kerbs and paving on the two banks, in survey metres.
 // Distances are negative on the roadway. The centre avenue continues the
 // kerb line of the bridge.
@@ -38,42 +39,122 @@ function polygon(x: number, z: number, ring: [number, number][]) {
   }
   return lane(x, z, [...ring, ring[0]], 0) * (inside ? -1 : 1)
 }
-// The avenue north of the Porte d'Honneur fills the gap between the gate
-// wings. Kerb points come from postcard 696, good to about two metres.
+// The right bank, traced from plans VI and VII of the official report of 1931,
+// which fit the survey of today to about a metre (docs/places/positions.md).
+// The avenue between the wings of the gate, its funnel, and the kerbs that
+// cross the mouth of the drive (CNAM-II-10).
 const forecourt: [number, number][] = [
-  [-5.2, -150],
-  [8, -150],
-  [8, -165],
-  [15.2, -173],
-  [15.4, -178],
-  [12.2, -200],
-  [12, -240],
-  [-5, -240],
-  [-4.8, -209],
-  [-4, -195],
-  [-5, -178],
-  [-5.2, -166],
+  [-9.8, -240],
+  [-9.7, -170.5],
+  [-8.6, -168],
+  [-5.3, -164.5],
+  [-5.3, -158.9],
+  [-14.5, -151],
+  [-14.5, -146],
+  [14.3, -148],
+  [14.3, -153.8],
+  [6.1, -158.3],
+  [6.1, -163.6],
+  [9.4, -167.4],
+  [10.2, -170],
+  [10.6, -200],
+  [10.6, -240],
 ]
-// Broad pavement before the first western gateway. Its long kerb crosses the
-// mouth of the drive (CNAM-II-10, six points within half a metre of a line).
-const apron: [number, number][] = [
-  [-15.6, -155],
-  [-14.2, -155.4],
-  [-11.9, -156.7],
-  [-9.1, -158.5],
-  [-4, -162],
-  [-1.2, -163.9],
-  [0, -165.3],
-  [-0.4, -167.6],
-  [-2, -171],
-  [-5.4, -176.5],
-  [-19.8, -176.5],
-  [-19.8, -158.86],
-  [-18.6, -158.2],
-  [-17.6, -156.2],
+// The drive of the Cours-la-Reine, from the avenue Victor-Emmanuel III to the
+// paved court before the pay desks of the Porte de la Concorde.
+const drive: [number, number][] = [
+  [-243.5, -146],
+  [-241.6, -133.5],
+  [-239.4, -129],
+  [-235, -126.7],
+  [-125, -138.6],
+  [-36, -148.6],
+  [-14.5, -151],
+  [14.3, -153.8],
+  [45, -157],
+  [67, -158.8],
+  [100, -161.7],
+  [150, -166.9],
+  [200, -173.6],
+  [243, -179.2],
+  [270, -182.3],
+  [303, -186],
+  [317, -186.4],
+  [323.5, -184.2],
+  [325.4, -179],
+  [324.6, -167],
+  [318, -164.6],
+  [306, -166],
+  [302.9, -167.4],
+  [303.6, -170.6],
+  [301.4, -174.6],
+  [296, -176.3],
+  [250, -170.6],
+  [210, -165.2],
+  [175, -160.6],
+  [146, -157.7],
+  [142.8, -155.4],
+  [141.7, -150],
+  [132.6, -150],
+  [132, -154.4],
+  [130, -156],
+  [100, -152.8],
+  [66, -150.4],
+  [36, -147.2],
+  [32, -145.3],
+  [30, -142],
+  [29.9, -138],
+  [-30.4, -133],
+  [-30.9, -135.4],
+  [-33, -138],
+  [-36, -139],
+  [-65, -135.9],
+  [-150, -126.4],
+  [-200, -120.4],
+  [-205, -119.6],
+  [-207.7, -117.8],
+  [-208.3, -114.5],
+  [-212, -114],
+  [-214.4, -117.4],
+  [-231, -116.4],
+  [-236.6, -112],
+  [-245, -116],
 ]
-// Paved island with a tall lamp, on the west side of the north square.
-const island = { x: -9.4, z: -139.2, r: 2.5 }
+// Open square between Italy, Belgium, Britain and Japan, down to the bridge.
+const square: [number, number][] = [
+  [-30.4, -136],
+  [-30.7, -113],
+  [-29, -97],
+  [-27.4, -87],
+  [-24, -85],
+  [-19, -84.1],
+  [-14.5, -81.6],
+  [-11.6, -77.5],
+  [-10.1, -72],
+  [-9.6, -65],
+  [-6.31, -61],
+  [6.31, -61],
+  [9.7, -65],
+  [9.9, -75],
+  [10.7, -80.5],
+  [13, -84.8],
+  [17.5, -87.8],
+  [24, -89.3],
+  [29.9, -95],
+  [30, -139],
+  [14.3, -152],
+  [-14.5, -150],
+]
+// Paved islands with tall lamps and masts.
+const islands = [
+  { x: -14.1, z: -134.7, r: 1.75 },
+  { x: 13.8, z: -134.4, r: 1.75 },
+  { x: -17, z: -99, r: 2 },
+  { x: 17, z: -103.5, r: 1.8 },
+  { x: 13.5, z: -93.5, r: 1.05 },
+]
+const inland = (x: number, z: number) =>
+  Math.min(...islands.map((i) => Math.hypot(x - i.x, z - i.z) - i.r))
 
 export const mallKerbs = [-10.7, 8.9] as const
 // Beside the Lambert gardens a stone walk moves both kerbs. Measured in
@@ -84,7 +165,7 @@ function mallEdge(x: number, z: number) {
     return t * t * (3 - 2 * t)
   }
   const beside = ramp(130, 156) - ramp(189, 215)
-  return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 262)
+  return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 240)
 }
 
 // Rue Fabert and rue de Constantine run past the outer fence. Kerbs come from
@@ -109,33 +190,34 @@ function sideStreets(x: number, z: number) {
 const victorAvenue: [number, number][] = [
   [-231.9, -26],
   [-233.7, -43],
-  [-234.4, -58],
-  [-233.2, -62.6],
-  [-230.9, -65.6],
-  [-230.4, -67.9],
-  [-231, -72.7],
-  [-231.6, -77.5],
-  [-233, -90.2],
-  [-233.7, -91.7],
-  [-235, -93.1],
-  [-237.7, -94.9],
-  [-238.9, -97.3],
-  [-240.2, -99.6],
-  [-240.4, -240],
+  [-228.6, -50.6],
+  [-227.5, -55.1],
+  [-225.2, -58.0],
+  [-224.7, -60.2],
+  [-225.4, -64.9],
+  [-226.0, -69.5],
+  [-227.4, -81.8],
+  [-228.1, -83.2],
+  [-229.4, -84.6],
+  [-232.1, -86.3],
+  [-233.3, -88.6],
+  [-234.5, -90.8],
+  [-242.4, -118],
+  [-243.4, -146],
+  [-250, -240],
   [-310, -240],
   [-310, -94],
-  [-280, -96.9],
-  [-276.6, -96.4],
-  [-272.8, -94.6],
-  [-267, -90.2],
-  [-260.5, -85.4],
-  [-255.1, -81.6],
-  [-252.4, -78.5],
-  [-251.6, -76],
-  [-250.6, -68.6],
-  [-249.9, -61],
-  [-248.2, -54.5],
-  [-246.4, -48],
+  [-280.0, -96.3],
+  [-276.4, -93.7],
+  [-272.4, -89.6],
+  [-266.4, -81.7],
+  [-259.9, -76.9],
+  [-254.5, -73.1],
+  [-251.8, -70.0],
+  [-251.0, -67.5],
+  [-250.0, -60.1],
+  [-249.3, -52.5],
+  [-247.6, -46],
   [-245.9, -43],
   [-243.6, -26],
 ]
@@ -157,21 +239,93 @@ const sevresIsland: [number, number][] = [
   [-27.8, 256.6],
 ]
 
+// The carriageway round the Sèvres garden, traced from the air photograph of
+// 24 May 1925. A46334S alone gives the same line in the south-west to 0.2 m.
+// South of z 300 the photograph lies 1.1 m west of our avenue and basin, so the
+// line is eased across.
+const circus = eased([
+  [-10.7, 226],
+  [-10.7, 231],
+  [-11.2, 234],
+  [-12.2, 236.6],
+  [-14, 239.5],
+  [-16.3, 242],
+  [-19, 243.9],
+  [-22.5, 245.6],
+  [-28, 247.6],
+  [-33.4, 250],
+  [-37.2, 253.4],
+  [-40.7, 258.1],
+  [-42.6, 262.7],
+  [-43.4, 267.7],
+  [-42.4, 272.7],
+  [-40.3, 277.8],
+  [-36.9, 282.8],
+  [-33, 286.2],
+  [-28.8, 288.2],
+  [-25.3, 288.9],
+  [-22.2, 290.3],
+  [-20.4, 292.4],
+  [-19.4, 295.1],
+  [-18.2, 299.8],
+  [-17.1, 303.5],
+  [-15.5, 307],
+  [-13, 309.6],
+  [-11.4, 311.7],
+  [-10.9, 314],
+  [-10.9, 320],
+  [9.2, 320],
+  [9.2, 314],
+  [10, 311.7],
+  [12.5, 309.3],
+  [14.5, 306.3],
+  [16.2, 303],
+  [17.1, 299.8],
+  [17, 295.5],
+  [17.7, 292.4],
+  [19.5, 290.1],
+  [22.2, 288.6],
+  [26.8, 288.2],
+  [30.7, 286.6],
+  [34.9, 283.2],
+  [38, 278.9],
+  [40.1, 273.9],
+  [41.3, 268.9],
+  [41.1, 264.2],
+  [39.8, 259.2],
+  [36.9, 253.8],
+  [33, 249.6],
+  [28.4, 247.6],
+  [23, 245.8],
+  [19.5, 244.8],
+  [16, 242.9],
+  [13.2, 240.4],
+  [11, 237.6],
+  [9.6, 234.5],
+  [8.9, 231],
+  [8.9, 226],
+])
+// Cut the corners of a traced outline twice, into a smooth curve.
+function eased(line: [number, number][]): [number, number][] {
+  for (let turn = 0; turn < 2; turn++)
+    line = line.flatMap(([x, z], i) => {
+      const [u, w] = line[(i + 1) % line.length]
+      return [
+        [0.75 * x + 0.25 * u, 0.75 * z + 0.25 * w],
+        [0.25 * x + 0.75 * u, 0.25 * z + 0.75 * w],
+      ] as [number, number][]
+    })
+  return line
+}
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
   if (z < 0) {
-    const neck = box(x, z, -kerbLine, kerbLine, -150, 60)
-    // Open square between Britain and Belgium, then the Cours-la-Reine drive.
-    const square = box(x, z, -21.5, 18, -152, -88, 5)
-    // Level ground up to the British steps, between the two verges (A45534).
-    const recess = box(x, z, -28.6, -18, -101.6, -90, 0.6)
-    const round = Math.hypot(x - island.x, z - island.z) - island.r
-    const drive = Math.abs(z + 0.1 * x + 156) / slope - 4.8
-    const open = Math.max(Math.min(sweep(neck, square, 5), recess), -round)
+    const bridge = box(x, z, -kerbLine, kerbLine, -66, 60)
     const town = Math.max(
-      sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3),
-      -polygon(x, z, apron),
+      Math.min(bridge, polygon(x, z, square), polygon(x, z, drive), polygon(x, z, forecourt)),
+      -inland(x, z),
     )
     return x < -200 ? Math.min(town, polygon(x, z, victorAvenue)) : town
   }
@@ -183,13 +337,12 @@ export function roadway(x: number, z: number) {
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden. The step of the Nymphéas
   // basin stands on the road itself, without a kerb round it (A45520S).
-  const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
-  const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
-  const south = box(x, z, -10, 10.3, 296, 478)
+  // The aerial and A45582 agree on both kerbs of the avenue south of it.
+  const south = box(x, z, -10.9, 9.2, 312, 478)
   // Its kerb runs before the urns and tapers to the ends of the two halls, as
   // the aerial shows it. The basin has no kerb round it.
   const garden = polygon(x, z, sevresIsland)
-  const middle = Math.max(sweep(sweep(sweep(avenue, oval, 8), mouth, 6), south, 6), -garden)
+  const middle = Math.max(Math.min(avenue, polygon(x, z, circus), south), -garden)
   // It forks in front of the Cour des Métiers. The island keeps its point.
   const east = lane(
     x,
@@ -213,12 +366,13 @@ export function roadway(x: number, z: number) {
     ],
     4.7,
   )
+  const fork = Math.min(middle, sweep(middle, east, 4), sweep(middle, west, 4))
+  // The pavement before the glass fountain is round, not pointed.
+  const round = fountain.kerb - Math.hypot(x - fountain.x, z - fountain.z)
   return Math.min(
     z < 200 ? sweep(avenue, quay, 6) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
-    middle,
-    sweep(middle, east, 4),
-    sweep(middle, west, 4),
+    Math.max(fork, round),
   )
 }
 // Stone setts on the apron of the Cour des Métiers (A45561S). The crossing
@@ -230,17 +384,17 @@ export function roadway(x: number, z: number) {
 export function setts(x: number, z: number) {
   return Math.min(
     box(x, z, -15, 15, 501, 511),
-    Math.max(box(x, z, -26, 36, -166, -116), -polygon(x, z, apron)),
+    box(x, z, -26, 36, -162, -112),
     z < 0 && x < -200 ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
   )
 }
 
 // The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
-// them (A45693S). It runs past the edge of the chart. GLSL, signed metres.
+// them (A45693S), from kerb to kerb. It runs past the edge of the chart. GLSL, signed metres.
 export const quaySettsGLSL = `
 float quaySetts(vec2 p){
-  return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+  return max(abs(p.y+.1*p.x-90.75)/1.005-7.05,111.-p.x);
 }`
 
 // A tramway crosses the setts to the steps of Italy: two rails with the current
@@ -249,22 +403,22 @@ float quaySetts(vec2 p){
 // The dark squares are relaid setts in the vertical air view of 24 May 1925.
 // GLSL. x rails, y grooves, z tone of the stones.
 const tramway = [
-  [11.9, -136.8],
-  [1.3, -134.97],
-  [-2.35, -134.4],
-  [-10.8, -133.45],
-  [-24, -131.9],
+  [12.6, -132.9],
+  [2, -131.07],
+  [-1.65, -130.5],
+  [-10.1, -129.55],
+  [-23.3, -128],
 ] as const
 const relaid = [
-  [-11, -152.5, -3.2, -141],
-  [-16, -136.4, -0.6, -128.6],
-  [3.4, -138.4, 13, -131.4],
+  [-11.8, -144, -3.4, -137.2],
+  [-14, -136.6, -3.2, -120.4],
+  [4.7, -130.4, 13, -123],
 ] as const
 export const crossingGLSL = `
 vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
   vec2 line[${tramway.length}]=vec2[](${tramway.map(([x, z]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`).join()});
   float d=99.;
-  if(p.x<line[0].x&&abs(p.y+134.)<5.)
+  if(p.x<line[0].x&&abs(p.y+130.)<5.)
     for(int i=1;i<${tramway.length};i++){
       vec2 along=line[i]-line[i-1],q=p-line[i-1];
       d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
@@ -277,7 +431,7 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
   float own=fract(sin(dot(stone,vec2(39.35,11.13)))*753.55);
   float chosen=smoothstep(-.06,.06,share-fract(sin(dot(stone,vec2(12.99,78.23)))*437.58));
   float worn=mix(chosen,share,smoothstep(.05,.16,px));
-  float tone=mix(.36,.64,worn)*mix(.88+.24*own,1.,smoothstep(.05,.16,px));
+  float tone=mix(.42,.6,worn)*mix(.92+.16*own,1.,smoothstep(.05,.16,px));
   vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
   for(int i=0;i<${relaid.length};i++){
     vec2 inside=min(p-square[i].xy,square[i].zw-p)+.12*(fine.b-.5);
@@ -289,27 +443,63 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
 // The street came up to a long straight kerb a pace before the statue at the
 // Porte de la Concorde (A47212S, A47214S), where it bulges out today. GLSL,
 // metres from that kerb, positive on the road.
-// `straighten` in tools/parisCity.py lays the stones on the same line.
-const concordeKerb = 19.3
+// A lane runs in between the ring and the north pay desks (plan VI). `gateFloor`
+// is the pavement on both sides of it, in metres from its edge, positive inside.
+// The stones in concordeKerbs.json lie on the same lines.
+const concordeKerb = 22.5
+const gateLane = [-20.4, -16.5]
+const gateFloors = [
+  [
+    [-12, gateLane[1]],
+    [20.5, gateLane[1]],
+    [concordeKerb, -14.5],
+    [concordeKerb, 16.5],
+    [12.4, 33.2],
+    [11.6, 37.1],
+    [-12, 37.1],
+  ],
+  [
+    [-12, -37],
+    [10, -37],
+    [20.9, -24.9],
+    [21.8, -22.5],
+    [20.4, gateLane[0]],
+    [-12, gateLane[0]],
+  ],
+]
+const inside = (floor: number[][]) =>
+  floor
+    .map(([x, z], i) => {
+      const [u, v] = floor[(i + 1) % floor.length]
+      const long = Math.hypot(u - x, v - z)
+      return `dot(q-vec2(${x.toFixed(2)},${z.toFixed(2)}),vec2(${((z - v) / long).toFixed(5)},${((u - x) / long).toFixed(5)}))`
+    })
+    .reduce((all, edge) => `min(${all},${edge})`)
 export const concordeGLSL = `
+vec2 beforeGate(vec2 p){ vec2 q=p-vec2(338.,-147.1); return vec2(.995*q.x-.0995*q.y,.995*q.y+.0995*q.x); }
 float concorde(vec2 p){
-  vec2 q=p-vec2(338.3,-155.3);
-  float along=.995*q.y+.0995*q.x;
-  return min(min(.995*q.x-.0995*q.y-${concordeKerb.toFixed(1)},40.-q.x),min(along+17.5,25.7-along));
+  vec2 q=beforeGate(p);
+  float square=min(min(q.x-${concordeKerb.toFixed(1)},40.-q.x),min(q.y+26.,25.7-q.y));
+  return max(square,min(min(q.x+3.5,30.-q.x),min(q.y-(${gateLane[0].toFixed(1)}),${gateLane[1].toFixed(1)}-q.y)));
+}
+float gateFloor(vec2 p){
+  vec2 q=beforeGate(p);
+  return max(${gateFloors.map(inside).join(',')});
 }`
 
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
 // North of the river the whole square was trodden as smooth as the road, up
 // to the steps, the fences and the ironwork of the gate (A46151S, A45525,
-// A45534, A46138S). The island is paved as well.
+// A45534, A46138S). The islands are paved as well.
 // GLSL, from 0 to 1. It fades over about two metres, broken by noise, because
 // loose grit is always carried over such an edge.
 export const footwayGLSL = `
 float footway(vec2 p,float kerbside,float noise){
   float x=abs(p.x),stray=2.6*(noise-.5);
-  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(2.8,4.6,kerbside+stray))*(1.-smoothstep(14.,16.,x+stray));
+  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(1.6,5.6,kerbside+.6*stray))*(1.-smoothstep(13.5,16.5,x+.6*stray));
   float north=(1.-smoothstep(-69.,-66.,p.y))*(1.-smoothstep(14.,19.,kerbside+stray))*(1.-smoothstep(54.,64.,x+2.*stray));
-  float round=step(length(p-vec2(${island.x.toFixed(1)},${island.z.toFixed(1)})),${(island.r + 0.1).toFixed(1)});
+  float round=0.;
+${islands.map((i) => `  round=max(round,step(length(p-vec2(${i.x.toFixed(1)},${i.z.toFixed(1)})),${(i.r + 0.1).toFixed(2)}));`).join('\n')}
   return max(max(south,north),round);
 }`
 
@@ -327,7 +517,11 @@ export const sandCourt = { x: 112.1, from: 400.6, to: 425.9, reach: 3.75 } as co
 
 // Clean pale gravel in the Polish court (A45678S). Centre, half length and half
 // width, along the turned plot.
-export const gravelCourt = { x: 217.9, z: -122.79, long: 5.36, wide: 4.89 } as const
+export const gravelCourt = { x: 204.92, z: -113.99, long: 4.93, wide: 4.89 } as const
+
+// Trodden sand between the houses of the French village, beyond the west edge of the chart
+// (A47985, A47107). Corners in the frame of plate IX, see src/albert/plan.ts.
+export const villageCourt = { x: -389.9, z: -63.4, bearing: -5.54, from: [-62, -13], to: [68, 27] } as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
@@ -337,7 +531,9 @@ export function vergeHeight(d: number) {
   return 0.112 * (1 - t * t * (3 - 2 * t))
 }
 
-export const chart = { x: -288, z: -224, width: 832, height: 1536, cell: 0.5, range: 8 }
+// South of the river it ends at x 128, and the last column runs on (tools/groundZones.mjs).
+export const chart = { x: -288, z: -224, width: 1232, height: 1536, cell: 0.5, range: 8 }
+export const southEnd = 127.75
 
 // Trace the zero contour with marching squares, then join the segments.
 export function kerbPaths(step = 0.5) {
@@ -375,7 +571,8 @@ export function kerbPaths(step = 0.5) {
   // The deck has its own kerbs up to the abutment. Those of the avenue
   // Victor-Emmanuel III run on to the balustrade of the Pont des Invalides.
   for (const [key, { p }] of nodes)
-    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70)) nodes.delete(key)
+    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) || (p[1] > 0 && p[0] > southEnd))
+      nodes.delete(key)
   for (const n of nodes.values()) n.to = n.to.filter((k) => nodes.has(k))
   const used = new Set<string>()
   const paths: { points: [number, number][]; closed: boolean }[] = []

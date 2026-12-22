@@ -1,0 +1,47 @@
+// The row of young chestnuts in the court of the village church. Plan IX draws one every five
+// metres. The feet of three were read on A47985 and A47107 together, with the clear height of
+// the stems and the size of the crowns. The others follow them: these were slim young trees,
+// not the grown ones of the avenue.
+// A47107 looks straight across the place at 7.5 and finds no tree there.
+// As [x, z, height of the stem, height of the crown above it, radius of the foot, turn, width].
+const row = [
+  [0.84, 6.3, 2.95, 6.1, 0.125, 0.9, 0.62],
+  [-3.65, 7.05, 3.5, 8.4, 0.135, 2.8, 0.6],
+  [12.3, 6.6, 3.4, 8.2, 0.14, 0.3, 0.64],
+  [17.2, 6.6, 3.2, 7.4, 0.13, 5.2, 0.66],
+  [-8.2, 7.0, 3.7, 7.8, 0.13, 1.9, 0.58],
+  [-13.0, 6.6, 3.8, 8.6, 0.14, 3.6, 0.6],
+  [-17.6, 7.4, 4.6, 7.2, 0.135, 0.5, 0.52],
+  [-22.4, 7.6, 4.2, 8.0, 0.14, 2.2, 0.55],
+  [-27.2, 6.6, 3.4, 8.2, 0.135, 4.0, 0.62],
+  [-32.1, 6.9, 3.6, 7.6, 0.13, 5.8, 0.64],
+  [-37.0, 7.2, 3.3, 8.6, 0.14, 1.2, 0.62],
+  // Before the pharmacy they were kept low and round. Their feet are read from A45698S and
+  // the first also from A45652XS; the last stands at the right edge of that plate.
+  [22.4, 7.95, 3.35, 3.7, 0.085, 3.1, 1.15],
+  [26.7, 8.0, 3.45, 3.4, 0.09, 1.4, 1.1],
+  [30.85, 7.45, 2.95, 3.3, 0.105, 4.6, 1.4],
+  [35.8, 7.6, 3.2, 3.8, 0.13, 0.4, 1.1],
+] as const
+// Their stretch of the plan's row, in metres of the site.
+export const stretch = { from: -394, to: -316 }
+export const stems = row.map(([x, z, high, , foot], i) => ({
+  x,
+  z,
+  high,
+  foot,
+  top: foot * 0.52,
+  knots: [
+    [high * 0.42, 1.3 + 2.1 * i, 0.02],
+    [high * 0.68, 4.2 - i, 0.024],
+    [high * 0.86, 2.2 + i, 0.018],
+  ],
+}))
+export const crowns = row.map(([x, z, high, height, , angle, width]) => ({
+  x,
+  z,
+  height,
+  angle,
+  width,
+  lift: high - 0.35,
+}))

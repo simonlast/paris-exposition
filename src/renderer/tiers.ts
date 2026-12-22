@@ -13,10 +13,14 @@ const cells = [0, 0.04, 0.1, 0.22, 0.5]
 // Loose leaves, petals and tiles below the cell are thinned at random and the
 // survivors enlarged to keep the covered area. Moulded surfaces are clustered
 // on a grid. Single flat faces wider than the cell stay whole.
+//
+// A rod or a slat thinner than the grid would collapse to a line and leave a hole,
+// and a thin shell would turn some of its faces round. Both are still visible, as
+// a row of slats is far larger than one of them. So a surface that loses more than
+// a sixth of its area takes a finer grid, and stays as it is when none will do.
 export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   const p = g.attributes.position.array as Float32Array,
-    n = g.attributes.normal.array as Int8Array,
-    c = g.attributes.color.array as Uint8Array,
+    { normal, color } = g.attributes,
     index = g.index!.array
   const count = p.length / 3
   const parent = new Uint32Array(count).map((_, i) => i)
@@ -65,6 +69,58 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
       if (size[k] > 12) step[k] = Math.min(cell, Math.max(e[1], e[0] * 0.2) / 3)
     }
   }
+  // Island and grid cell in one integer. Every form is under 4096 cells across.
+  // A grid with points at both ends of the island keeps two sides of a thin rod.
+  const cellOf = (i: number, h: number, ends: boolean) => {
+    const k = island[i]
+    const at = (a: number) => {
+      const from = lo[k * 3 + a],
+        along = p[i * 3 + a] * s[a] - from
+      if (!ends) return Math.floor(along / h)
+      const wide = hi[k * 3 + a] - from
+      return wide ? Math.round((along / wide) * Math.max(1, Math.round(wide / h))) : 0
+    }
+    return ((k * 4096 + at(0)) * 4096 + at(1)) * 4096 + at(2)
+  }
+  const own: number[][] = Array.from({ length: islands }, () => [])
+  for (let i = 0; i < index.length; i += 3) if (step[island[index[i]]]) own[island[index[i]]].push(i)
+  const across = (a: number, b: number, d: number, to: number[]) => {
+    const u = [0, 1, 2].map((k) => (p[b * 3 + k] - p[a * 3 + k]) * s[k])
+    const v = [0, 1, 2].map((k) => (p[d * 3 + k] - p[a * 3 + k]) * s[k])
+    for (let k = 0; k < 3; k++) to[k] = u[(k + 1) % 3] * v[(k + 2) % 3] - u[(k + 2) % 3] * v[(k + 1) % 3]
+    return Math.hypot(to[0], to[1], to[2])
+  }
+  const was = [0, 0, 0],
+    is = [0, 0, 0]
+  // The share of an island's area that still faces its own way on a grid of h.
+  const left = (list: number[], h: number, ends: boolean) => {
+    const first = new Map<number, number>()
+    const stand = (i: number) => {
+      const key = cellOf(i, h, ends),
+        old = first.get(key)
+      if (old === undefined) first.set(key, i)
+      return old ?? i
+    }
+    let before = 0,
+      after = 0
+    for (const i of list) {
+      const area = across(index[i], index[i + 1], index[i + 2], was)
+      before += area
+      const a = stand(index[i]),
+        b = stand(index[i + 1]),
+        d = stand(index[i + 2])
+      if (!area || a === b || b === d || a === d) continue
+      across(a, b, d, is)
+      after += (was[0] * is[0] + was[1] * is[1] + was[2] * is[2]) / area
+    }
+    return before ? after / before : 1
+  }
+  const both = new Uint8Array(islands)
+  for (let k = 0; k < islands; k++)
+    for (let tries = 1; step[k] && left(own[k], step[k], !!both[k]) < 5 / 6; tries++) {
+      if ((both[k] ^= 1)) continue
+      step[k] = tries < 8 ? step[k] / 2 : 0
+    }
   const to = new Int32Array(count).fill(-1)
   const seen = new Map<number, number>()
   const P: number[] = [],
@@ -72,13 +128,9 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
     C: number[] = []
   const vertex = (i: number) => {
     if (to[i] >= 0) return to[i]
-    const k = island[i],
-      h = step[k]
-    let key = 0
-    if (h) {
-      // Island and grid cell in one integer. Every form is under 4096 cells across.
-      const cell3 = (a: number) => Math.floor((p[i * 3 + a] * s[a] - lo[k * 3 + a]) / h)
-      key = ((k * 4096 + cell3(0)) * 4096 + cell3(1)) * 4096 + cell3(2)
+    const k = island[i]
+    if (step[k]) {
+      const key = cellOf(i, step[k], !!both[k])
       const old = seen.get(key)
       if (old !== undefined) return (to[i] = old)
       seen.set(key, P.length / 3)
@@ -87,8 +139,9 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
       const mid = (lo[k * 3 + a] + hi[k * 3 + a]) / 2 / (s[a] || 1)
       P.push(mid + (p[i * 3 + a] - mid) * grow[k])
     }
-    N.push(n[i * 4], n[i * 4 + 1], n[i * 4 + 2], 0)
-    C.push(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], 255)
+    // Read as numbers, as some shapes keep them packed and some do not.
+    N.push(...[normal.getX(i), normal.getY(i), normal.getZ(i)].map((v) => Math.round(127 * v)), 0)
+    C.push(...[color.getX(i), color.getY(i), color.getZ(i)].map((v) => Math.round(255 * v)), 255)
     return (to[i] = P.length / 3 - 1)
   }
   const tris: number[] = []
@@ -120,10 +173,13 @@ export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
     recordTiers(shape, size, known.shapes)
     return known.shapes
   }
+  // The workshop measures the same copy a hair differently, and a hair can move a
+  // corner to the next cell. Round it off, so both make the same tiers.
+  const even = size.clone().multiplyScalar(1e4).round().divideScalar(1e4)
   const shapes = [shape]
   for (const cell of cells.slice(1)) {
     const last = shapes[shapes.length - 1]
-    shapes.push(simplify(last, cell, size) ?? last)
+    shapes.push(simplify(last, cell, even) ?? last)
   }
   recordTiers(shape, size, shapes)
   return shapes

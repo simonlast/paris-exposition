@@ -9,9 +9,11 @@ import { solid } from '../signs/solid.ts'
 export type XYZ = readonly [number, number, number]
 export type Finish =
   | 'plaster'
+  | 'limewash'
   | 'roughcast'
   | 'mud'
   | 'stucco'
+  | 'spatter'
   | 'stone'
   | 'wood'
   | 'oak'
@@ -27,6 +29,7 @@ export type Finish =
   | 'pane'
   | 'cloth'
   | 'brick'
+  | 'cladding'
 type Part = {
   count: number
   room: number
@@ -346,7 +349,8 @@ export class Form {
         const p = (sn: number, cs: number, h: number, rr: number): XYZ => [x + rr * sn, h, z + rr * cs]
         // Flutes drawn finely enough also turn their normals.
         const normal = (sn: number, cs: number, e: number, f: number) => {
-          const lean = sides >= 4 * lobes && lobes ? wave * lobes * Math.sin(Math.atan2(sn, cs) * lobes) : 0
+          const lean =
+            sides >= 4 * lobes && lobes ? wave * lobes * Math.sin(Math.atan2(sn, cs) * lobes) : 0
           return new T.Vector3((sn + cs * lean) * e, -f, (cs - sn * lean) * e).normalize()
         }
         const a = p(s, c, y, r * m),
@@ -521,6 +525,28 @@ export class Form {
       stride = Math.floor(faces * 0.382) | 1
       while (common(faces, stride) > 1) stride += 2
     }
+    // A plan measured from far away runs past the 64 m that a place in the scan
+    // can hold. Beyond it the number wrapped, squeezed the scan across one
+    // triangle and drew fine lines on it. Slide such a finish back as a whole,
+    // and a face that still lies outside by itself.
+    const range = (m: number, at: number, corners: number) => {
+      let [from, to] = [Infinity, -Infinity]
+      for (let i = at; i < at + corners; i++) {
+        from = Math.min(from, part.uv[i * 2 + m])
+        to = Math.max(to, part.uv[i * 2 + m])
+      }
+      return { from, to, middle: Math.round((from + to) / 2) }
+    }
+    const whole = [0, 1].map((m) => {
+      const { from, to, middle } = range(m, 0, count)
+      return { fits: from >= -uvSpan && to <= uvSpan, middle }
+    })
+    const slide = (m: number, face: number) => {
+      const { fits, middle } = whole[m]
+      if (fits) return 0
+      const own = range(m, face * 3, 3)
+      return own.from - middle < -uvSpan || own.to - middle > uvSpan ? own.middle : middle
+    }
     // Corners that agree in every packed value are stored once. A table of
     // open slots finds them without building keys.
     const position = new Int16Array((count + 1) * 4),
@@ -539,6 +565,7 @@ export class Form {
     let used = 0
     for (let face = 0; face < faces; face++) {
       const from = ((face * stride) % faces) * 3
+      const back = [slide(0, from / 3), slide(1, from / 3)]
       for (let k = 0; k < 3; k++) {
         const a = from + k
         for (let m = 0; m < 3; m++) {
@@ -546,7 +573,8 @@ export class Form {
           normal[used * 4 + m] = Math.round(127 * part.n[a * 3 + m])
           colour[used * 4 + m] = Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, part.c[a * 3 + m]))))
         }
-        for (let m = 0; m < 2; m++) uv[used * 2 + m] = Math.round((32767 * part.uv[a * 2 + m]) / uvSpan)
+        for (let m = 0; m < 2; m++)
+          uv[used * 2 + m] = Math.round((32767 * (part.uv[a * 2 + m] - back[m])) / uvSpan)
         if (grain) {
           const at = part.g!
           for (let m = 0; m < 3; m++)

@@ -172,55 +172,94 @@ export function ascendingLight(y: number, h: number, i: number) {
   relief('maitrise-ascending-' + i, () => ascending(h, 91 + i * 17), 0, y, 0.03, 1, 1, 1, 0xffffff)
   frame(0.4, y, h, 0.034, lead, 0.045)
 }
-// Blue-grey glass in rising chevrons beside the garden stair. A45572S.
-function feathers(w: number, h: number) {
+// The tall blue window beside the garden stair, traced from A45532S: a cluster
+// of pointed blades round a dark slit, over a fan of shards. Points are in
+// pixels of the plate enlarged 5.7 times, from the middle of the window's head.
+// The plate is even about the middle, so one half is drawn and turned over.
+// Bushes hide the lowest fifth, where the shards are simply run on.
+const blades: [tone: number, outline: number[]][] = [
+  [0x27304a, [0, 20, 150, 110, 255, 50, 300, 60, 290, 380, 110, 330]],
+  [0x35405f, [110, 60, 205, 130, 115, 340]],
+  [0x2c3650, [205, 130, 290, 60, 300, 380]],
+  [0x3a4568, [110, 330, 300, 380, 300, 640, 180, 700, 120, 560]],
+  [0x7d84a0, [205, 135, 115, 340, 130, 700, 180, 480]],
+  [0x8a90ab, [205, 135, 180, 480, 290, 630, 300, 380]],
+  [0x969cb6, [0, 30, 55, 180, 60, 830, 15, 800, 18, 640, 0, 440]],
+  [0x8389a6, [55, 180, 110, 330, 105, 700, 60, 830]],
+  [0x05060a, [0, 480, 18, 640, 15, 800, 0, 830]],
+  [0x54649a, [180, 490, 135, 700, 175, 650]],
+  [0x6470a0, [180, 490, 175, 650, 290, 630]],
+  [0x303a54, [290, 650, 175, 660, 140, 740, 240, 830, 300, 800]],
+  [0x05060a, [285, 805, 225, 770, 225, 800, 285, 838]],
+  [0x59627f, [135, 700, 110, 800, 60, 960, 130, 980]],
+  [0x485170, [135, 700, 130, 980, 215, 830]],
+  [0x2b3450, [215, 830, 130, 980, 165, 1020, 215, 930]],
+  [0x343d58, [215, 840, 300, 810, 317, 880, 215, 940]],
+  [0x656f94, [0, 790, 85, 935, 0, 1050]],
+  [0x7a84a8, [0, 850, 62, 940, 0, 1035]],
+  [0x05060a, [62, 832, 86, 846, 90, 876, 74, 930, 46, 884, 44, 850]],
+  [0x3b4663, [85, 935, 130, 980, 65, 1090, 0, 1050]],
+  [0x2a3450, [215, 930, 317, 880, 317, 1010, 215, 1080]],
+  [0x506390, [217, 1092, 317, 1010, 317, 1200, 215, 1240]],
+  [0x05060a, [165, 1020, 210, 1022, 215, 1090, 190, 1105, 168, 1096]],
+  [0x05060a, [170, 1112, 215, 1118, 220, 1244, 196, 1262]],
+  [0x2a3148, [0, 1040, 65, 1090, 95, 1290, 0, 1250]],
+  [0x4a5474, [0, 1060, 30, 1110, 0, 1240]],
+  [0x737e9c, [65, 1090, 130, 980, 165, 1100, 180, 1270, 95, 1290]],
+  [0x5b6784, [65, 1090, 120, 1130, 95, 1290]],
+  [0x05060a, [260, 1250, 317, 1222, 317, 1712, 292, 1712]],
+  [0x35425f, [196, 1266, 260, 1252, 292, 1712, 200, 1712]],
+  [0x44506f, [95, 1292, 180, 1272, 200, 1712, 130, 1712]],
+  [0x5a6685, [0, 1252, 95, 1292, 60, 1712, 0, 1712]],
+  [0x39435f, [95, 1292, 130, 1712, 60, 1712]],
+]
+// Pale lines of lead that cross several pieces.
+const leads = [
+  [0, 20, 150, 110, 255, 45],
+  [120, 55, 205, 130, 300, 380],
+  [255, 45, 317, 420],
+  [175, 655, 300, 630],
+  [300, 600, 165, 770, 100, 960],
+  [317, 780, 150, 1010, 60, 1300],
+  [317, 870, 215, 935, 130, 990],
+  [215, 1088, 317, 1010],
+  [196, 1262, 317, 1222],
+  [0, 790, 85, 935, 170, 1105],
+  [0, 1250, 95, 1292, 200, 1262],
+]
+function starWindow(w: number, h: number) {
   const f = new Facets(),
     r = dice(411)
-  const tones = [0x2a3140, 0x414b5c, 0x626e7d, 0x8a96a1, 0xb4bcc0]
-  f.add(
-    [
-      [-w / 2, 0, 0],
-      [w / 2, 0, 0],
-      [w / 2, h, 0],
-      [-w / 2, h, 0],
-    ],
-    0x1d2230,
-  )
-  const columns = 5,
-    pitch = w / columns,
-    tall = h / 5
-  for (let i = -1; i <= columns; i++)
-    for (let j = -2; j < 7; j++) {
-      const x = -w / 2 + (i + (j % 2 ? 1 : 0.5)) * pitch,
-        y = j * tall * 0.72
-      for (let k = 0; k < 4; k++) {
-        const half = pitch * 0.5 * (1 - k * 0.22),
-          low = y + k * tall * 0.16,
-          top = y + tall * (1.05 - 0.1 * k)
-        for (const s of [-1, 1]) {
-          const inner = clamp(x, -w / 2, w / 2),
-            outer = clamp(x + s * half, -w / 2, w / 2)
-          if (Math.abs(outer - inner) < 0.004) continue
-          const mid = low + (top - low) * 0.42
-          const pts: P3[] = [
-            [inner, clamp(low, 0, h), 0.004 + 0.002 * k],
-            [outer, clamp(mid, 0, h), 0.004 + 0.002 * k],
-            [inner, clamp(top, 0, h), 0.004 + 0.002 * k],
-          ]
-          if (pts[2][1] - pts[0][1] < 0.01) continue
-          f.add(
-            pts,
-            shade(tones[(k + Math.floor(r() * 2.4) + (s > 0 ? 1 : 0)) % 5], 0.75 + 0.45 * r()),
-            0.12 * s,
-            0.2 * (r() - 0.5),
-          )
-        }
+  const scale = w / 634
+  const at = (x: number, y: number, s: number, z: number): P3 => [
+    clamp(s * x * scale, -w / 2, w / 2),
+    clamp(h - y * (h / 1712), 0, h),
+    z,
+  ]
+  f.add([at(-317, 0, 1, 0), at(317, 0, 1, 0), at(317, 1712, 1, 0), at(-317, 1712, 1, 0)], 0x10131f)
+  for (const s of both) {
+    blades.forEach(([tone, line], k) => {
+      const pts: P3[] = []
+      for (let i = 0; i < line.length; i += 2) pts.push(at(line[i], line[i + 1], s, 0.002 + 0.0001 * k))
+      const dark = tone === 0x05060a
+      f.add(pts, shade(tone, dark ? 1 : 0.9 + 0.2 * r()), dark ? 0 : 0.1 * (r() - 0.5), 0.1 * (r() - 0.5))
+    })
+    for (const line of leads)
+      for (let i = 2; i < line.length; i += 2) {
+        const [x, y, X, Y] = line.slice(i - 2, i + 2)
+        const l = Math.hypot(X - x, Y - y),
+          a = (-2.6 * (Y - y)) / l,
+          b = (2.6 * (X - x)) / l
+        f.add(
+          [at(x + a, y + b, s, 0.007), at(X + a, Y + b, s, 0.007), at(X - a, Y - b, s, 0.007), at(x - a, y - b, s, 0.007)],
+          0x8d96ae,
+        )
       }
-    }
+  }
   return f.make('glazed feathers')
 }
 export function featherLight(w: number, y: number, h: number) {
-  relief('maitrise-feathers', () => feathers(w, h), 0, y, 0.014, 1, 1, 1, 0xffffff)
+  relief('maitrise-star-window', () => starWindow(w, h), 0, y, 0.014, 1, 1, 1, 0xffffff)
   frame(w, y, h, 0.05)
 }
 
@@ -576,11 +615,11 @@ export function parasol(x: number, y: number, z: number, radius: number, pole: n
 // foliage stands within a few centimetres of the shears.
 export function band(x: number, y: number, z: number, w: number, d: number, h: number) {
   const r = dice(Math.round(x * 91 + z * 57 + y * 13) + 7000)
-  box(x, y, z, w - 0.1, h - 0.05, d - 0.1, 0x1a2110)
+  box(x, y, z, w - 0.08, h - 0.04, d - 0.08, 0x1c2412)
   const tiles: Seedling[] = []
   const side = (long: number, wide: number, at: (u: number, v: number) => P3, normal: P3) => {
-    const nu = Math.max(1, Math.round(long / 0.2)),
-      nv = Math.max(1, Math.round(wide / 0.17))
+    const nu = Math.max(1, Math.round(long / 0.165)),
+      nv = Math.max(1, Math.round(wide / 0.15))
     for (let i = 0; i < nu; i++)
       for (let j = 0; j < nv; j++) {
         const p = at((i + 0.5 + 0.5 * (r() - 0.5)) / nu - 0.5, (j + 0.5 + 0.3 * (r() - 0.5)) / nv)
@@ -589,12 +628,13 @@ export function band(x: number, y: number, z: number, w: number, d: number, h: n
           y: p[1] - normal[1] * 0.055,
           z: p[2] - normal[2] * 0.055,
           size: 0.62 + 0.14 * r(),
-          height: 0.6 + 0.3 * r() ** 2,
+          height: 0.55 + 0.16 * r() ** 2,
           turn: r() * 6.3,
           tilt: new T.Vector3(...normal)
-            .add(new T.Vector3(0.5 * (r() - 0.5), 0.25 * r(), 0.5 * (r() - 0.5)))
+            .add(new T.Vector3(0.34 * (r() - 0.5), 0.2 * r(), 0.34 * (r() - 0.5)))
             .normalize(),
-          shade: (normal[1] ? 0.2 : 0.34) + 0.2 * (1 - (p[1] - y) / h),
+          // Dark against the walls and the sky in A45572S and A47206S.
+          shade: (normal[1] ? 0.5 : 0.62) + 0.2 * (1 - (p[1] - y) / h),
         })
       }
   }
@@ -605,7 +645,7 @@ export function band(x: number, y: number, z: number, w: number, d: number, h: n
   side(w, d, (u, v) => [x + u * w, y + h, z + (v - 0.5) * d], [0, 1, 0])
   grow('box', tiles)
 }
-export function post(x: number, y: number, z: number, h: number, radius = 0.17, tip = 0.86) {
+export function post(x: number, y: number, z: number, h: number, radius = 0.17, tip = 0.86, shade = 0.58) {
   const r = dice(Math.round(x * 91 + z * 57) + 9000)
   drum(x, y, z, radius - 0.055, h - 0.05, 0x1a2110, 10, tip)
   const tiles: Seedling[] = []
@@ -624,7 +664,7 @@ export function post(x: number, y: number, z: number, h: number, radius = 0.17, 
         height: 0.6 + 0.3 * r(),
         turn: r() * 6.3,
         tilt: new T.Vector3(Math.sin(a), 0.15 * r(), Math.cos(a)).normalize(),
-        shade: 0.32 + 0.2 * (1 - t),
+        shade: shade + 0.2 * (1 - t),
       })
     }
   const top = radius * tip
@@ -665,8 +705,24 @@ export function creeper(x: number, y: number, z: number, w: number, h: number, s
   }
   grow('box', tiles)
 }
+// A pale rose tied to a post, over the creeper. A45532S.
+export function rambler(x: number, y: number, z: number, h: number, seed: number) {
+  const r = dice(seed)
+  for (let i = 0; i < 2; i++)
+    grow('pillarRose', [
+      {
+        x: x + 0.12 * (r() - 0.5),
+        y,
+        z: z + 0.03 * i,
+        size: 0.8 + 0.2 * r(),
+        height: (h / 2.5) * (i ? 0.7 : 0.98),
+        turn: 0.3 * (r() - 0.5),
+        colour: [0xf2e6dc, 0xe9c4bd][(seed + i) % 2],
+      },
+    ])
+}
 // Low mixed plants along a trough: leafy sprigs with a few small flowers.
-export function windowRow(x: number, y: number, z: number, w: number, tall: number, seed: number) {
+export function windowRow(x: number, y: number, z: number, w: number, tall: number, seed: number, flowering = 0.12) {
   const r = dice(seed)
   const sprigs: Seedling[] = [],
     blooms: Seedling[] = []
@@ -681,8 +737,11 @@ export function windowRow(x: number, y: number, z: number, w: number, tall: numb
       turn: 6.3 * r(),
       tilt: new T.Vector3(0.5 * (r() - 0.5), 1, 0.45 * r()).normalize(),
     }
-    if (r() < 0.12)
-      blooms.push({ ...plant, colour: [0xc65a4a, 0xd98a7c, 0xe6c7b8][Math.floor(3 * r())] })
+    if (r() < flowering)
+      blooms.push({
+        ...plant,
+        colour: (flowering > 0.12 ? [0xf0e4da, 0xe8c9c2, 0xdfa9a4] : [0xc65a4a, 0xd98a7c, 0xe6c7b8])[Math.floor(3 * r())],
+      })
     else sprigs.push(plant)
   }
   grow('privet', sprigs)

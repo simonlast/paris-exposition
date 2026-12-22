@@ -76,7 +76,7 @@ export const displays: Record<string, string> = {
   WSRiver6: 'A bare room seen from the river, with the back of a frame',
   WSRiver7: 'An empty room, open to the avenue behind it',
   WSStreet7: 'An empty room, open to the river behind it',
-  WSStreet1: 'Becker’s projecting vertical sign and the figure below',
+  WSStreet1: 'Becker’s name down the slanted pane, and the figure in a cut-out cape',
   WSStreet2: 'A recessed walk between small display cases',
   WSStreet3: 'A piano and its placard under the Pleyel sign',
   WSStreet4: 'A cut white front, and behind it three Lyon silks of 1919 over a rail',

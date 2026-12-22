@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { MeshoptEncoder } from 'meshoptimizer'
+import { clusters, cut, ofTheirOwn, ready } from '../../src/marquetry/cut.ts'
+import { open, readied } from '../../src/marquetry/store.ts'
+import { readPiece, readPieces, ready as decoder, writePieces } from '../../src/marquetry/file.ts'
+
+await Promise.all([ready, decoder, MeshoptEncoder.ready])
+// A closed ball with bumps.
+const n = 160
+const position = [],
+  index = []
+for (let i = 0; i < n; i++)
+  for (let j = 0; j < n; j++) {
+    const a = (2 * Math.PI * i) / n,
+      b = (2 * Math.PI * j) / n
+    const r = 1 + 0.03 * Math.sin(11 * a) * Math.sin(7 * b)
+    position.push(
+      (3 + r * Math.cos(b)) * Math.cos(a),
+      r * Math.sin(b),
+      (3 + r * Math.cos(b)) * Math.sin(a),
+    )
+    const at = (x, y) => (x % n) * n + (y % n)
+    index.push(at(i, j), at(i, j + 1), at(i + 1, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1))
+  }
+const p = new Float32Array(position)
+const shape = clusters(p, new Uint32Array(index), new Float32Array(p.length), [0, 0, 0])
+const own = ofTheirOwn(shape)
+const rows = new Float32Array(4 * own.from.length)
+own.from.forEach((v, i) => rows.set([...p.subarray(3 * v, 3 * v + 3), v], 4 * i))
+const { head, body } = writePieces(shape, own, new Uint8Array(rows.buffer), 16, MeshoptEncoder)
+
+// What is drawn, as triangles between the vertices of the whole shape.
+function drawn(pieces, eye, slope) {
+  const { taker, state } = pieces
+  const out = []
+  cut(pieces, ...eye, slope, (i) => {
+    assert.ok(taker[i] < 0 || state[taker[i]] === 2, 'a piece that has not come')
+    const { corner, rows } = readPiece(pieces, i, body)
+    const own = new Float32Array(rows.buffer)
+    for (const c of corner) out.push(own[4 * c + 3])
+  })
+  return out
+}
+function closed(corners) {
+  const edges = new Map()
+  for (let t = 0; t < corners.length; t += 3)
+    for (let k = 0; k < 3; k++) {
+      const a = corners[t + k],
+        b = corners[t + ((k + 1) % 3)]
+      const e = `${Math.min(a, b)},${Math.max(a, b)}`
+      edges.set(e, (edges.get(e) ?? 0) + (a < b ? 1 : -1))
+    }
+  return [...edges.values()].every((n) => !n)
+}
+const eye = [3, 0, 4.2]
+
+test('A file gives back the same choice of the same triangles', () => {
+  const pieces = readied(readPieces(head))
+  for (let s = 0; s < pieces.begin.length - 1; s++) open(pieces, s)
+  for (const slope of [1e-9, 0.0005, 0.005]) {
+    const first = []
+    cut(shape, ...eye, slope, (i) => {
+      for (let k = shape.first[i]; k < shape.first[i] + shape.count[i]; k++) first.push(shape.index[k])
+    })
+    // A triangle may begin at another corner.
+    const name = (list) => {
+      const all = []
+      for (let t = 0; t < list.length; t += 3) {
+        const c = list.slice(t, t + 3)
+        const k = c.indexOf(Math.min(...c))
+        all.push([c[k], c[(k + 1) % 3], c[(k + 2) % 3]].join())
+      }
+      return all.sort()
+    }
+    assert.deepEqual(name(drawn(pieces, eye, slope)), name(first))
+  }
+})
+
+test('Whatever has come so far makes one closed shape', () => {
+  const pieces = readied(readPieces(head))
+  let last = drawn(pieces, eye, 1e-9).length
+  assert.ok(last > 0 && last < index.length / 4, `${last} corners first`)
+  // The steps come in any order.
+  const order = [...Array(pieces.begin.length - 1).keys()]
+  for (let i = 0; i < order.length; i++) {
+    const j = (i * 31) % order.length
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  for (const s of order) {
+    open(pieces, s)
+    const corners = drawn(pieces, eye, 1e-9)
+    assert.ok(closed(corners), `open after ${s}`)
+    assert.ok(corners.length >= last)
+    last = corners.length
+  }
+  assert.equal(last, index.length)
+})
