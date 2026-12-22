@@ -381,8 +381,9 @@ function pergola(w: number, seed: number) {
   }
   for (const [i, x] of posts.entries()) {
     box(x, sill, 0.05, 0.18, tall + 0.12, 0.12, white)
-    creeper(x, sill, 0.12, 0.34, tall + 0.2, seed * 7 + i)
-    creeper(x + 0.03, sill, 0.14, 0.26, tall * 0.7, seed * 7 + i + 50)
+    creeper(x, sill, 0.12, 0.44, tall + 0.2, seed * 7 + i)
+    creeper(x - 0.05, sill + tall * 0.35, 0.16, 0.5, tall * 0.68, seed * 7 + i + 90)
+    creeper(x + 0.03, sill, 0.14, 0.38, tall * 0.7, seed * 7 + i + 50)
     box(x, 7.36, 0.6, 0.14, 0.15, 1.24, white)
   }
   const reach = w + 0.62

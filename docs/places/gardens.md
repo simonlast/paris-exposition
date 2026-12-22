@@ -34,6 +34,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 
 - The scrolls of the gallery's fascia live in `src/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the far bays will not match the near ones.
 - The gallery's lacquer is any shape named `glazed lacquer`: its vertex paint is the strength of a dark mirror, so keep it a neutral grey. A cool one turns navy under the sky.
+- Solve a camera here with something on the ground as well as the building. A47095 was 45 cm too low until the kerb arc from the aerial (centre 20.3, 267.3, radius 21.7) went into the fit.
 - La Maîtrise's marble is the `marble` finish. Paint 0xf0ece2 gives white with grey veins, 0xcfc6b4 the brown net.
 
 ## Open
