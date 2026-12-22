@@ -61,10 +61,32 @@ def fetch(kind, props):
             return out
 
 
-def local(p):
+def survey(p):
     c, s = math.cos(TURN), math.sin(TURN)
     e, n = p[:, 0] - EAST, p[:, 1] - NORTH
     return np.column_stack((c * e - s * n, -s * e - c * n))
+
+
+def smooth(a, b, v):
+    t = np.clip((v - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# The fair on the left bank was placed on plan-1925.jpg, which is about 2 per
+# cent too large. tools/airFrame.py measures that. Houses and streets there take
+# the frame of the fair. src/backdrop/frame.ts does the same for the monuments.
+FAIR = json.loads((ROOT / 'src/backdrop/frame.json').read_text())
+
+
+def settle(p):
+    x, z = p[:, 0], p[:, 1]
+    q = np.column_stack((x, z, np.ones(len(p)))) @ np.array(FAIR).T
+    w = smooth(0, 50, z + 0.1 * x) * (1 - smooth(1000, 1200, np.hypot(x, z)))
+    return p + (q[:, :2] / q[:, 2:] - p) * w[:, None]
+
+
+def local(p):
+    return settle(survey(p))
 
 
 def parts(g):
@@ -172,11 +194,11 @@ def pitched(p, flags, high, tiled, step):
 # Monuments and pavilions with their own models. x0, z0, x1, z1.
 OWN = unary_union([box(*b) for b in [
     (-134, 60, 128, 592),  # Esplanade and its station
-    (-110, 725, 102, 861),  # Hôtel des Invalides
-    (-38, 861, 28, 1000),  # Its two churches
+    (-110, 738, 108, 875),  # Hôtel des Invalides
+    (-38, 875, 32, 1016),  # Its two churches
     (-250, -385, -48, -150),  # Grand Palais
     (30, -345, 140, -195),  # Petit Palais
-    (384, 128, 394, 146),  # Portico of the Palais Bourbon
+    (391, 127, 401, 146),  # Portico of the Palais Bourbon
     (412, 475, 520, 615),  # Sainte-Clotilde
     (-1480, 550, -1220, 815),  # Eiffel Tower
     (515, -480, 775, -390),  # The two palaces on the Concorde
@@ -199,9 +221,9 @@ def pair(*corners):
     return [Polygon(corners), Polygon([(-3.6 - x, z) for x, z in corners])]
 
 
-MOAT = pair((-112.8, 722), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607), (-4.8, 613), (-15.3, 617),
-            (-43.5, 617), (-43.5, 623), (-104.3, 633), (-104.3, 722))
-FORECOURT = box(-104.3, 617, 100.7, 727)
+MOAT = pair((-112.8, 742), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607), (-4.8, 613), (-15.3, 617),
+            (-43.5, 617), (-43.5, 623), (-104.3, 633), (-104.3, 742))
+FORECOURT = box(-104.3, 617, 100.7, 744)
 LAWNS = (pair((-92, 647), (-31.3, 637.2), (-29, 642.4), (-92, 714))
          + pair((-20, 647), (-55.6, 718), (-86, 718)) + pair((-9.8, 650), (-9.8, 718), (-50.6, 718)))
 
@@ -398,7 +420,7 @@ def main():
     print('far blocks', len(blocks), sum(len(x) for b in blocks for x in b[0]))
 
     # Trees stand inside the surveyed canopy at a mature pitch.
-    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100), box(-132, 590, 128, 742),
+    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100), box(-132, 590, 128, 756),
                         SQUARE.buffer(1), RIVERSIDE])
     spots = []
     for g in green:
