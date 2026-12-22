@@ -167,7 +167,10 @@ export function skyDome(
   chart: ReturnType<typeof skyChart>,
   air: ReturnType<typeof airLight>,
 ) {
-  const uniforms = { ...chart, ...air.uniforms }
+  // A printer burns in the sky of a photograph so that its walls stay the
+  // brightest thing. Only the visible dome dims, not the light it gives.
+  const held = { value: 1 }
+  const uniforms = { ...chart, ...air.uniforms, held }
   const panorama = chart.panorama.value
   const dome = new T.Mesh(
     new T.SphereGeometry(1, 32, 16),
@@ -182,11 +185,12 @@ export function skyDome(
        gl_Position=clip.xyww;
      }`,
       fragmentShader: `varying vec3 dir;
+   uniform float held;
    ${air.horizonGLSL}
    ${skyRadiance}
    void main(){
      vec3 sky=skyRadiance(normalize(dir),-1.);
-     gl_FragColor=vec4(sky,1.);
+     gl_FragColor=vec4(sky*held,1.);
      #include <colorspace_fragment>
    }`,
     }),
@@ -209,5 +213,5 @@ export function skyDome(
     const t = (seconds * Math.PI) / 240
     uniforms.phase.value.set(0.235 * Math.sin(t), 0.186 * (Math.cos(t) - 1))
   }
-  return { align, advance }
+  return { align, advance, held }
 }
