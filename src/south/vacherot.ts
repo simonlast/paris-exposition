@@ -828,7 +828,8 @@ const water = (kind: string, shape: () => T.BufferGeometry, scale = 1) =>
   relief(
     'vacherot-water-' + kind,
     () => {
-      const g = painted(shape(), pondTone)
+      // The shallow basin shows its pale floor. A46722S.
+      const g = painted(shape(), kind === 'centre' ? 0x565c50 : pondTone)
       g.name = 'glazed-water-' + kind
       return g
     },
@@ -845,45 +846,132 @@ const water = (kind: string, shape: () => T.BufferGeometry, scale = 1) =>
 // Blondat's child. Sizes and heights from A47058S and A46722S.
 function centrepiece() {
   const parts: T.BufferGeometry[] = []
-  const tone = speck(71, 0xe0dacb)
-  const disc = (r: number, y: number, Y: number, c: Paint = tone) =>
+  const tone = speck(71, 0xe0dacb),
+    wet = 0x3a3d38
+  // Four square shafts with rounded arrises stand close together, dark in the
+  // joints between them. A46722S.
+  const side = 0.0655,
+    soft = 0.024
+  const plan = new T.Shape()
+  plan.moveTo(-side + soft, -side)
+  for (const [x, y, from] of [
+    [1, -1, -0.5],
+    [1, 1, 0],
+    [-1, 1, 0.5],
+    [-1, -1, 1],
+  ])
+    plan.absarc(
+      x * (side - soft),
+      y * (side - soft),
+      soft,
+      from * Math.PI,
+      (from + 0.5) * Math.PI,
+      false,
+    )
+  const shaft = new T.ExtrudeGeometry(plan, {
+    depth: 1.44,
+    steps: 48,
+    curveSegments: 5,
+    bevelEnabled: false,
+  })
+    .rotateX(-Math.PI / 2)
+    .translate(0, -0.43, 0)
+  shaft.deleteAttribute('uv')
+  const stone = speck(74, 0xe2dccd)
+  for (let k = 0; k < 4; k++) {
+    const a = 0.05 + (k * Math.PI) / 2
+    parts.push(
+      painted(
+        shaft
+          .clone()
+          .rotateY(a)
+          .translate(Math.sin(a) * 0.147, 0, Math.cos(a) * 0.147),
+        (x, y, z) => {
+          // Lime and rust climb the foot of each shaft.
+          const damp =
+            0.075 + 0.045 * Math.sin(38 * x + 11) * Math.cos(31 * z) + 0.02 * Math.sin(90 * (x - z))
+          if (y < -0.3 + damp) return y < -0.3 + damp * 0.55 ? 0xa0937a : 0xbfb499
+          return stone()
+        },
+      ),
+    )
+  }
+  // Shallow trays: a broad rim round a hollow of dark water.
+  const tray = (r: number, y: number, Y: number) => {
     parts.push(
       turned(
         [
           [0, y],
-          [r - 0.006, y],
-          [r, y + 0.006],
-          [r, Y - 0.006],
-          [r - 0.006, Y],
-          [0, Y],
+          [r - 0.012, y],
+          [r - 0.003, y + 0.005],
+          [r, y + 0.014],
+          [r, Y - 0.012],
+          [r - 0.004, Y - 0.003],
+          [r - 0.012, Y],
+          [r - 0.066, Y],
+          [r - 0.076, Y - 0.004],
+          [r - 0.082, Y - 0.018],
         ],
-        56,
-        c,
+        72,
+        tone,
       ),
-    )
-  for (let k = 0; k < 4; k++) {
-    const a = 0.32 + (k * Math.PI) / 2
-    parts.push(
-      painted(
-        new T.CylinderGeometry(0.066, 0.066, 1.4, 20, 40).translate(
-          Math.sin(a) * 0.152,
-          0.3,
-          Math.cos(a) * 0.152,
-        ),
-        // Lime and rust climb the foot of each shaft.
-        (x, y, z) => (y < -0.3 + 0.05 * Math.sin(40 * x + 30 * z) ? 0xa99a78 : 0xe2dccd),
+      turned(
+        [
+          [r - 0.08, Y - 0.013],
+          [0, Y - 0.013],
+        ],
+        72,
+        wet,
       ),
     )
   }
-  disc(0.29, 0.985, 1.03)
-  disc(0.43, 1.03, 1.1)
-  disc(0.745, 1.1, 1.155)
-  disc(0.53, 1.155, 1.185, 0x3b3833)
-  disc(0.618, 1.185, 1.24)
-  disc(0.36, 1.24, 1.27, 0x3b3833)
-  disc(0.49, 1.27, 1.325)
-  parts.push(painted(new T.CylinderGeometry(0.03, 0.03, 0.06, 10).translate(0, 1.35, 0), 0x4e4636))
-  parts.push(painted(new T.SphereGeometry(0.157, 32, 24).translate(0, 1.521, 0), speck(72, 0xe6e0d2)))
+  const neck = (r: number, y: number, Y: number) =>
+    parts.push(
+      turned(
+        [
+          [r, y],
+          [r, Y],
+        ],
+        48,
+        0x33312c,
+      ),
+    )
+  // The lowest rests on a swelling moulding over the shafts.
+  parts.push(
+    turned(
+      [
+        [0, 1.0],
+        [0.245, 1.0],
+        [0.255, 1.006],
+        [0.262, 1.022],
+        [0.285, 1.032],
+        [0.318, 1.048],
+        [0.346, 1.07],
+        [0.36, 1.086],
+        [0.39, 1.09],
+        [0.4, 1.103],
+      ],
+      72,
+      tone,
+    ),
+  )
+  tray(0.75, 1.1, 1.168)
+  neck(0.52, 1.15, 1.19)
+  tray(0.62, 1.19, 1.25)
+  neck(0.37, 1.235, 1.268)
+  tray(0.495, 1.268, 1.33)
+  parts.push(
+    turned(
+      [
+        [0.034, 1.31],
+        [0.026, 1.34],
+        [0.03, 1.39],
+      ],
+      12,
+      0x4e4636,
+    ),
+  )
+  parts.push(painted(new T.SphereGeometry(0.157, 40, 28).translate(0, 1.524, 0), speck(72, 0xe6e0d2)))
   return fuse(...parts)
 }
 // A plump standing child, one hand before him and one at his side. Proportions
@@ -1288,7 +1376,7 @@ function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
   box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0xb5ae9f)
-  const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.667, 0), ring())
+  const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.67, 0), ring())
   relief('vacherot-paving', middle, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (let k = 0; k < 4; k++)
     group(0, 0, 0, 90 * k, () => {
@@ -1324,7 +1412,9 @@ function garden() {
           )
       }
     })
-  group(0, -0.36, 0, 0, () => water('centre', () => new T.CircleGeometry(1.1, 48).rotateX(-Math.PI / 2)))
+  group(0, -0.338, 0, 0, () =>
+    water('centre', () => new T.CircleGeometry(1.06, 64).rotateX(-Math.PI / 2)),
+  )
   const outer: [number, number][] = Array.from({ length: 40 }, (_, i) => [
     2.05 * Math.sin((i * Math.PI) / 20),
     2.05 * Math.cos((i * Math.PI) / 20),
@@ -1342,6 +1432,22 @@ function garden() {
     'rough',
     tiles.map(([x, z], i) => ({ x, y: floor + 0.045, z, size: 0.5, height: 0.42, turn: i * 1.9 })),
   )
+  // Short tufts close the turf against its edging.
+  grow(
+    'rough',
+    Array.from({ length: 58 }, (_, i) => {
+      const a = (i * Math.PI) / 29,
+        r = 1.86 + 0.03 * Math.sin(i * 2.7)
+      return {
+        x: r * Math.sin(a),
+        y: floor + 0.03,
+        z: r * Math.cos(a),
+        size: 0.28,
+        height: 0.3,
+        turn: i * 2.3,
+      }
+    }),
+  )
   // Eight low bushes with dark red leaves.
   for (let i = 0; i < 8; i++)
     leaves(
@@ -1353,27 +1459,29 @@ function garden() {
       i * 77,
     )
 }
-// Basin in three rounded steps, inside a ring of grass.
+// Low basin of a broad rim over three rolls, inside a ring of grass. A46722S.
 const ring = () => {
   const { floor } = court,
-    top = -0.262,
+    top = -0.292,
     pale = speck(81, 0xdfd9ca)
+  const roll = (r: number, y: number, half: number): [number, number][] =>
+    Array.from({ length: 7 }, (_, i) => {
+      const a = -1.45 + (2.9 * i) / 6
+      return [r + 0.02 * Math.cos(a), y + half * Math.sin(a)]
+    })
   const round: [number, number][] = [
-    [1.268, floor],
-    [1.268, floor + 0.05],
-    [1.25, floor + 0.066],
-    [1.232, floor + 0.07],
-    [1.232, floor + 0.115],
-    [1.214, floor + 0.131],
-    [1.196, floor + 0.135],
-    [1.196, top - 0.02],
-    [1.175, top],
-    [1.06, top],
-    [1.04, top - 0.02],
-    [1.04, floor + 0.02],
+    [1.262, floor],
+    ...roll(1.25, floor + 0.062, 0.017),
+    ...roll(1.232, floor + 0.097, 0.017),
+    ...roll(1.212, top - 0.022, 0.021),
+    [1.19, top],
+    [1.05, top],
+    [1.034, top - 0.006],
+    [1.026, top - 0.022],
+    [1.026, floor + 0.02],
   ]
   return fuse(
-    turned(round, 72, pale),
+    turned(round, 96, pale),
     turned(
       [
         // A thin dark edging, then turf right up to it.
