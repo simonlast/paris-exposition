@@ -1414,58 +1414,6 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
 
-## A46334S
-
-**Sèvres · Urns and court** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46334S.webp" width="300" alt="Photograph A46334S"> | <img src="../../critique/pictures/A46334S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46334S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46334S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46334S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46334S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46334S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46334S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 40 | 41 | 42 | 41 | 42 | 42 |  |
-
-**release 8, first look: 3 of 4 off**
-
-1. The background at right is wrong. The photograph has a thick bank of tall trees almost hiding the houses, and a small kiosk; the scene has a large, fully exposed apartment block and two or three smooth rounded trees.
-2. The tall white tower with balconies and flower boxes at the right edge is missing altogether, leaving open sky and street.
-3. The giant urns have soft, shallow all-over ornament, a gently rounded foot and smooth curled tops. The scene's urns have alternating blank and pitted panels with dark seams, deep coarse ribs and jagged saw-toothed edges on the scrolls. The stepped arch is also dark brown marble instead of light, small-patterned stone.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 3 · light 2.5 · beauty 2.5
-
-1. The four urns: low relief of scrolling flowers over the drums, narrow ribbed bands draped down each crown, and small-block courses at the foot. The scene has one panel of dents beside blank ones, separate scrolls with target rings and four fat rolls.
-2. Right edge: the white wine tower with its cap, pierced strip, bay window and flower boxes. The scene has open sky and a tree.
-3. The ground: small setts in courses with a pale curved line. The scene has a smooth beige sheet with a straight seam, and a raised kerb before the urns that the photograph does not show.
-4. The arch: rough coursed masonry, two lively crouching figures and two dense bushes over a round kerb. The scene has smooth brown boxes, bald faceless figures and bare canes with square flowers.
-5. Behind: tall, loose trees that fill the space above and beside the urns. The scene has a long slate roof over low, dark, even trees, and the end of the pavilion shows past the last urn.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Nearest urn | fail | fail | Shapeless dents where the carved flowers should be. |
-| Second urn | fail | fail | Separate brackets with engraved target rings. |
-| Two far urns and trees | fail | fail | A long slate roof above low dark trees. |
-| Arch figure and planting | fail | fail | A bald, faceless figure with no hands. |
-| Wine tower at right | fail | fail | The tower is absent. |
-| Paving | fail | fail | One smooth sheet with a seam and no setts. |
-| Near the first urn | fail |  | Soft lumps beside blank panels. |
-| Near the second urn | fail |  | The crown is creased, and the bead course reads as a cog wheel. |
-| Near the arch | fail |  | A doll with an egg for a head. |
-| Near the paving | fail |  | A straight seam with a dashed edge. |
-
-**release 20, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The great wine tower at the right is missing: an apartment block and a thin spire stand there. Check the camera's direction or the tower's place
-2. Urn carving is soft dimples with polygonal spirals and saw-toothed dark edges; the plate has a cut floral panel
-3. Figure on the arch is a glossy faceless mannequin in another pose; the arch is blotched brown, not small masonry
-4. Paving is a smooth beige sheet with stains; the plate shows setts
-5. Missing: lamp post, small kiosk beyond the arch, second full bush, low pylons before the pavilion
-6. Heavy rope swags hang in the arch; hedges and topiary by the pavilion are not in the plate
-7. Leaves are too vivid and even; plinths lack the upright run-off streaks
-
-**Next:** Carve the real flower relief and draped crowns on the urns.
-
 ## A47973
 
 **Nancy · Ironworkers over the portal** · matters 3 of 5
@@ -2208,6 +2156,68 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 1. The near vase at left is wrong. The photograph has a broad-shouldered vase with fine gold and dark zigzags, a band of diamonds and vertical ribs below, its base hidden by the hedge; the scene has a barrel shape with blurred white waves on a fully exposed grey plinth.
 2. The wall paintings are different pictures. The large one should be packed with cranes, a white tower and tangled machinery, and the next should show an arch and interior scenes; the scene has blurry rows of blocky figures under flat sky or a purple wall.
 3. The garden and ironwork are simplified. The photograph has solid beds of dark red foliage edged in yellow, a dark sunken pool and gates with ornate diamonds; the scene has loose pink and white flowers on flat green, pale blue water and gates with a plain V.
+
+## A46334S
+
+**Sèvres · Urns and court** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46334S.webp" width="300" alt="Photograph A46334S"> | <img src="../../critique/pictures/A46334S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46334S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46334S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46334S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46334S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46334S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46334S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 40 | 41 | 42 | 41 | 42 | 42 |  |
+
+**release 8, first look: 3 of 4 off**
+
+1. The background at right is wrong. The photograph has a thick bank of tall trees almost hiding the houses, and a small kiosk; the scene has a large, fully exposed apartment block and two or three smooth rounded trees.
+2. The tall white tower with balconies and flower boxes at the right edge is missing altogether, leaving open sky and street.
+3. The giant urns have soft, shallow all-over ornament, a gently rounded foot and smooth curled tops. The scene's urns have alternating blank and pitted panels with dark seams, deep coarse ribs and jagged saw-toothed edges on the scrolls. The stepped arch is also dark brown marble instead of light, small-patterned stone.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 3 · light 2.5 · beauty 2.5
+
+1. The four urns: low relief of scrolling flowers over the drums, narrow ribbed bands draped down each crown, and small-block courses at the foot. The scene has one panel of dents beside blank ones, separate scrolls with target rings and four fat rolls.
+2. Right edge: the white wine tower with its cap, pierced strip, bay window and flower boxes. The scene has open sky and a tree.
+3. The ground: small setts in courses with a pale curved line. The scene has a smooth beige sheet with a straight seam, and a raised kerb before the urns that the photograph does not show.
+4. The arch: rough coursed masonry, two lively crouching figures and two dense bushes over a round kerb. The scene has smooth brown boxes, bald faceless figures and bare canes with square flowers.
+5. Behind: tall, loose trees that fill the space above and beside the urns. The scene has a long slate roof over low, dark, even trees, and the end of the pavilion shows past the last urn.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Nearest urn | fail | fail | Shapeless dents where the carved flowers should be. |
+| Second urn | fail | fail | Separate brackets with engraved target rings. |
+| Two far urns and trees | fail | fail | A long slate roof above low dark trees. |
+| Arch figure and planting | fail | fail | A bald, faceless figure with no hands. |
+| Wine tower at right | fail | fail | The tower is absent. |
+| Paving | fail | fail | One smooth sheet with a seam and no setts. |
+| Near the first urn | fail |  | Soft lumps beside blank panels. |
+| Near the second urn | fail |  | The crown is creased, and the bead course reads as a cog wheel. |
+| Near the arch | fail |  | A doll with an egg for a head. |
+| Near the paving | fail |  | A straight seam with a dashed edge. |
+
+**release 20, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The great wine tower at the right is missing: an apartment block and a thin spire stand there. Check the camera's direction or the tower's place
+2. Urn carving is soft dimples with polygonal spirals and saw-toothed dark edges; the plate has a cut floral panel
+3. Figure on the arch is a glossy faceless mannequin in another pose; the arch is blotched brown, not small masonry
+4. Paving is a smooth beige sheet with stains; the plate shows setts
+5. Missing: lamp post, small kiosk beyond the arch, second full bush, low pylons before the pavilion
+6. Heavy rope swags hang in the arch; hedges and topiary by the pavilion are not in the plate
+7. Leaves are too vivid and even; plinths lack the upright run-off streaks
+
+**sevres garden 61c41333, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The urns' scrolls have blank sides; the photograph shows curls and ribbed faces, which the old version at least attempted
+2. The carving on the urns is reduced to vague dimples and rows of equal beads, in over-smooth stone
+3. The arches are blotched brown marble and the figures are waxy without faces; the photograph has rough pale arches of small stones
+4. The road is one smooth beige sheet without setts or joints
+5. The large dark opening behind the urns is only a small window, and the kiosk under the trees is missing
+
+**Next:** Carve the real flower relief and draped crowns on the urns.
 
 ## A47055S
 
