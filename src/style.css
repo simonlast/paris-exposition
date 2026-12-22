@@ -193,9 +193,12 @@ header::before {
 body.paired {
   background: var(--ink);
 }
-.paired header,
-.paired #explore {
+.paired :is(header, #stick) {
   display: none;
+}
+/* The orbs in it fade, see photoOrbs.css. */
+.paired #explore {
+  visibility: hidden;
 }
 #pair {
   position: fixed;
