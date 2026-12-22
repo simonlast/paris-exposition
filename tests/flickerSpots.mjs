@@ -22,6 +22,9 @@ export const climbs = [
 export const walks = [
   { name: 'porte d’honneur', from: [0.4, -225], to: [0.4, -184], stops: [38, 20, 8] },
   { name: 'bridge shops', from: [0, -95], to: [8.5, -20], stops: [70, 35, 12] },
+  // Along the river windows, and across the street towards the shops opposite.
+  { name: 'river windows', from: [17.6, -4], to: [14, -23], stops: [18, 10, 5], up: 1.7 },
+  { name: 'street windows', from: [-4, -44], to: [8.5, -30], stops: [17, 10, 5], up: 1.8 },
   { name: 'pomone', from: [2, 100], to: [40, 111], stops: [36, 24, 14] },
   { name: 'avenue lawn', from: [4, 222], to: [22, 172], stops: [50, 30, 15, 8], up: 0, limit: 4 },
   {
