@@ -1913,6 +1913,18 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1
 5. A hard shadow bar with no visible cause lies across the road at the lower left
 6. The window glass is a stair-stepped pattern, and the restaurant's lettering on the balcony rail is missing
 
+**south esplanade d9930200, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. The carving on the urns is one pattern of wave rings on every panel of every urn; the photograph shows flower-like rosettes, clearest on the right-hand panels of the first urn
+2. The scrolls on the lids are flat slabs with a disc spiral stuck on
+3. An apartment block fills the gap at the end of the street, where the photograph has trees
+4. The bronze on the upper arch sits upright and has no face or fingers; in the photograph it leans, with a long line running down to the right
+5. The tower's blue windows break into hard zigzag steps
+6. The stains on the pedestals are soft and airbrushed, without the crisp drips of the photograph, and the collars under the urns are darker and busier than the pale fine ribs of the plate
+7. The veins on the red arches look like white worms printed on the stone, and the road is smeared and empty
+
 **Next:** The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
 
 ## A45514
