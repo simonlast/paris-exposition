@@ -353,6 +353,9 @@ A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and recei
 - After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
 - To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.
 - Finishes that differ only in `side` share a program when joined.
+- The lists of a group hold every piece of the fair, but only the stretches with something in view go to the card. A piece left out costs it almost as much as a small one that is drawn.
+- A place can come later: `joinParts(renderer, scene, fine, true)` joins what is there, and `joinedIn(scene).add(place)` joins the rest, with the same finishes and so without compiling. `send(bytes)` puts part of its shapes on the card and tells how much is left, `show()` draws it. Call `forget()` after the last place. Each place adds its own groups and so draw calls, so prefer a few large places.
+- `npm run check:joined` finds parts that are lost, drawn twice or not whole.
 - To compare, set `renderProbe.apart = true` before the scene opens. Everything is then drawn one by one. `node tools/joinedCost.mjs --gpu` times both.
 
 ### Profiling the first build

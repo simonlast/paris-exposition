@@ -8,7 +8,9 @@
 - **The originals go.** Once shapes are joined, the arrays they were built in are dropped, unless something that is drawn by itself still uses them.
 - **Joining is faster.** Finding the box round each shape read one number at a time. In a cloud container the whole step went from 4.1 to 2.7 seconds.
 - **A check for lost parts.** `npm run check:joined` opens the scene twice, joined and with every part drawn by itself. It counts each part and compares four pictures. None of 13,265 parts was lost or drawn twice. With the fault of release 16.1 put back, where large plants lost most of their leaves, the check fails and names 199 of them.
-- **The new core**, behind `?core=new` in the address: large shapes are cut in pieces of about 500 triangles, each with simpler steps ([clusters.ts](../src/renderer/clusters.ts)). Every piece takes the step that is wrong by less than half a pixel. The cutting runs in workers after the scene opens. Ten views look as before.
+- **The new core**, behind `?core=new` in the address: large shapes are cut in pieces of about 500 triangles, each with simpler steps ([clusters.ts](../src/renderer/clusters.ts)). Every piece takes the step that is wrong by less than half a pixel. The cutting runs in workers after the scene opens. Ten views in a cloud container looked as before. A test on a real graphics card found four places that do not, see below.
+- **Only what is in view goes to the card.** On the bridge a frame sent a list of 227,000 pieces, of which about 12,000 were drawn. It now sends 27,000 in a few more calls. The bridge view had become slower with joined drawing, and this is the likely reason. Not timed on a Mac yet.
+- **Places can come one at a time.** A third of the scene joined at the start and the rest added in two steps gives the same five pictures as joining all at once: the worst patch of 20 pixels differs by 3 of 255. Shapes go to the card in parts of a chosen size. The opening does not use this yet.
 
 ## Did not work
 
@@ -18,5 +20,5 @@
 
 ## Open
 
-- The new core is not measured on a Mac yet, and it is not the default.
+- The new core is not the default. Measured in ten views and six movements it equals the present drawing nearly everywhere, and a blind judge preferred each side seven times of sixteen. But a striped awning at the crossing is torn, the Redfern relief goes soft, a roof ridge is lost from high up, and a shadow in the gallery changes shape.
 - River, Cours and map need more than 80 pipelines.
