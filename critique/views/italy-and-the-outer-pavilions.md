@@ -108,6 +108,17 @@ layout 2 · shape 2.5 · art 2 · materials 2 · planting 2 · light 2 · beauty
 2. The kerb is a small island. The photograph has a long kerb that sweeps to the lower left corner.
 3. The crowns of the pillars are smooth bent tubes with a capsule on top.
 
+**main gate 15113be5, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The reliefs are wax: no eyes, fingers or cut folds, bodies that run together, and dark grooves in place of undercutting.
+2. The tiers of the pillar tops are soft, even tubes. The plate has a broad blunt cluster with deep black corner recesses.
+3. The dormers of the palace dome are smooth lumps with an oval hole, and the roof railing is a row of pegs.
+4. The kerb ends in a short rounded island. In the plate it sweeps in a long diagonal to the foot of the picture, with a broad pale pavement.
+5. The ticket booth is a blank grey box with weak contact with the ground, and the slatted dark gate and small stand beside it are missing.
+6. The plaster is one even tone without joints, stains or chips.
+
 **Next:** Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.
 
 ## CNAM-III-5

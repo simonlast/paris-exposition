@@ -52,6 +52,7 @@ The exposition changed between May and October. Where two photographs show a thi
 | Hôtel du Collectionneur, sign on the roof | `RUHLMANN` in open letters over the front: A45579S, A45580S, 22 June | No sign: CNAM-II-41, undated. A45494, 18 June, has none over the front yet, and what looks like a man is at work on the side one | The sign | Richer. Both June plates of the front have it, and its frame is still there in September (A46728S) |
 | Walk beside the Lambert garden | Six chairs along the kerb: A45593S, June | Clear: A47096S, September | Clear | It shows the slabs and the moulded kerb |
 | Primavera, name over the door | `PRI…` in raised letters: A47102S, A47103S, September | Bare canopy in other photographs | The name | Richer. The letters after `PRI` are inferred |
+| Houseboat of La Tamise | Hull and house painted, tubs on deck: A45566S, 22 June | Bare wood and white, still being fitted out: A45418, 10 June | Painted | Richer, and finished. The river's owner chose it |
 
 Still to be chosen: the deck of the barge Amours, with turned groups of chairs in June (A45420S) and tight rows in September (A47104S).
 

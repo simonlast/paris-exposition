@@ -1490,6 +1490,30 @@
       "worst": "The quay steps back at a square corner that is not in the photograph."
      }
     ]
+   },
+   {
+    "release": "river 6398cc8e",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "A high stone quay wall runs behind the boat and hides the lower half of the white restaurant. In the plate it stands clear down to the quay, with its arched opening and crenellated wall.",
+     "The striped tent is a stiff, burnt-out white lid: no sag, folds or seams, blurred corner bouquets and a straight board for a valance.",
+     "The quay is swollen tan blocks with dotted saw-tooth joints, and turns to plain concrete at the foot of the stair. The plate has a pale, smooth, finely jointed wall with mooring recesses.",
+     "The lilac band round the arch splits at the top and stops in mid-air at its right foot, and the wavy wall lines break at a seam beside a black slab of a door.",
+     "The hull is smooth plastic without planks, and a loose pale piece floats in the water beside it.",
+     "Missing: the timber rail along the quay, the clipped trees at the foot of the stair, the mooring lines, and the tall loose tree behind the restaurant. The dome behind the tent should be small, cream and further left."
+    ],
+    "holds": "The houseboat, the painted tent and the coffered arch with its parasols are there. The new version was closer in all seven pictures."
    }
   ],
   "pictures": [
@@ -1981,6 +2005,30 @@
      "The crowns of the pillars are smooth bent tubes with a capsule on top."
     ],
     "holds": "Nearly the same as release 11, a little better for accuracy because the shaded plaster is paler."
+   },
+   {
+    "release": "main gate 15113be5",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The reliefs are wax: no eyes, fingers or cut folds, bodies that run together, and dark grooves in place of undercutting.",
+     "The tiers of the pillar tops are soft, even tubes. The plate has a broad blunt cluster with deep black corner recesses.",
+     "The dormers of the palace dome are smooth lumps with an oval hole, and the roof railing is a row of pegs.",
+     "The kerb ends in a short rounded island. In the plate it sweeps in a long diagonal to the foot of the picture, with a broad pale pavement.",
+     "The ticket booth is a blank grey box with weak contact with the ground, and the slatted dark gate and small stand beside it are missing.",
+     "The plaster is one even tone without joints, stains or chips."
+    ],
+    "holds": "The palace has its crowned dome with railing, finials and dormers, and the pillar tips are stepped. The new version was better on accuracy and narrowly on beauty. The dome had already won in river f535e562, so this is still the first round."
    }
   ],
   "pictures": [
