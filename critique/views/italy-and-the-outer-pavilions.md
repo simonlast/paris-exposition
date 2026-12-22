@@ -434,6 +434,18 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 | Cornice and roof edge | fail | fail | Dark rosettes for pale lion heads |
 | Steps, chairs and lamp | fail | fail | A swollen base like moulded plastic |
 
+**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 4 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. A white slatted post now stands in front of the right base, across a tree and a chair; the plate has none
+2. Both statues are missing from the niches
+3. Medallion figures are melted into dents and holes
+4. Door: wire chain instead of the carved blue-grey band, blank panel
+5. Lion masks under the cornice are dark blobs
+6. Chair seats look speckled and broken
+7. Missing: tram rails, dark worn setts, slim squared lamp post
+
 **Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
 
 ## A45534

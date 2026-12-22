@@ -199,3 +199,10 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47154     | 9bb5d5d3                      | new      | new           | 2.5    |
 | A45420S    | 9bb5d5d3                      | new      | new           | 3      |
 | A45530     | 9bb5d5d3                      | new      | old, narrowly | 2.5    |
+
+## Release 19.1 (804dbd7b)
+
+| Photo                                         | Against            | Accuracy | Beauty        | Result                         |
+| --------------------------------------------- | ------------------ | -------- | ------------- | ------------------------------ |
+| A47963, Diamond pavilion at its measured size | 9bb5d5d3           | new      | new           | kept, 2.5 to 2                 |
+| A45523S, Italy front                          | main gate 14d29def | new      | new, narrowly | kept, still 3: statues missing |

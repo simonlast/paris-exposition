@@ -7425,6 +7425,29 @@
      "Carved discs all alike"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 1.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Relief and ovals are soft identical discs in one tone",
+     "Roof panels are milky brushed plastic without the depth of glass",
+     "Outer points, door and columns stand slightly too far out",
+     "Paving is a smooth beige sheet with a ruler-sharp kerb",
+     "A white urn by the terrace is not in the plate; the kiosk is more hidden"
+    ],
+    "holds": "Won against 9bb5d5d3, without walking views: gates, flags, chairs and the top of the roof now sit as in the plate."
    }
   ],
   "pictures": [
@@ -9355,6 +9378,31 @@
       "worst": "A swollen base like moulded plastic"
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "A white slatted post now stands in front of the right base, across a tree and a chair; the plate has none",
+     "Both statues are missing from the niches",
+     "Medallion figures are melted into dents and holes",
+     "Door: wire chain instead of the carved blue-grey band, blank panel",
+     "Lion masks under the cornice are dark blobs",
+     "Chair seats look speckled and broken",
+     "Missing: tram rails, dark worn setts, slim squared lamp post"
+    ],
+    "holds": "Won against main gate 14d29def, without walking views: short mixed bricks, doors that meet, warmer stone."
    }
   ],
   "pictures": [
@@ -10818,8 +10866,8 @@
     },
     "kept": true,
     "finds": [
-     "Gabled house: roof planes do not meet, with black holes",
-     "Two slatted chairs on the left lawn are not in the plate",
+     "Gabled house (pavilion 18, being rebuilt by the French and foreign galleries thread): roof planes do not meet, with black holes",
+     "Two slatted chairs on the left lawn are not in this plate, but A45514 shows them on the same spot, so they stay",
      "Rose bed and big-leaved middle layer are gone",
      "Child stands upright; in the plate it leans forward"
     ],

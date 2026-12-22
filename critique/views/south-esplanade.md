@@ -705,8 +705,8 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 1.5 · be
 
 layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 
-1. Gabled house: roof planes do not meet, with black holes
-2. Two slatted chairs on the left lawn are not in the plate
+1. Gabled house (pavilion 18, being rebuilt by the French and foreign galleries thread): roof planes do not meet, with black holes
+2. Two slatted chairs on the left lawn are not in this plate, but A45514 shows them on the same spot, so they stay
 3. Rose bed and big-leaved middle layer are gone
 4. Child stands upright; in the plate it leans forward
 
@@ -1409,6 +1409,16 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1
 1. Roof ribs too pale, left facets streaked like plastic
 2. Garland reads as brown rags
 3. Carved discs all alike
+
+**804dbd7b, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 1.5 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Relief and ovals are soft identical discs in one tone
+2. Roof panels are milky brushed plastic without the depth of glass
+3. Outer points, door and columns stand slightly too far out
+4. Paving is a smooth beige sheet with a ruler-sharp kerb
+5. A white urn by the terrace is not in the plate; the kiosk is more hidden
 
 **Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
 
