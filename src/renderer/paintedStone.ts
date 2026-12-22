@@ -44,17 +44,30 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
             vec2 uv=vec2(dot(vWorld,along),dot(vWorld,across));
             // Steps on the screen, taken in the round, know nothing of the seam.
             vec3 wx=dFdx(vWorld),wy=dFdy(vWorld);
-            float gap=0.,own=0.;
+            float gap=0.,own=0.,hollow=0.; vec3 carved=vec3(0.);
             ${
               jointed
                 ? `// Tight joints, some of them opened, and a tone for each piece.
-            vec2 piece=floor(vSeams.xz),near_=abs(fract(vSeams.xz-.5)-.5)*vSeams.yw,wide_=vec2(.0030);
-            float pw=max(length(dFdx(vWorld)),length(dFdy(vWorld)));
+            float pw=max(length(wx),length(wy));
+            if(vSeams.w<0.){
+              // Flutes, or a net of studs where both counts run. Drawn as a
+              // slope, they melt into an even tone with distance instead of
+              // breaking into rings.
+              vec2 wide=abs(vSeams.yw),turn=6.28318*vSeams.xz,crest=.5-.5*cos(turn);
+              float seen=1.-smoothstep(.22,.5,pw/min(wide.x,wide.y));
+              carved=-(normalize(cross(vec3(0.,1.,0.),out_))*sin(turn.x)*crest.y+vec3(0.,1.,0.)*sin(turn.y)*crest.x)*.62*seen;
+              hollow=mix(.30,1.-crest.x*crest.y,seen);
+            }else{
+            vec2 piece=floor(vSeams.xz),near_=abs(fract(vSeams.xz-.5)-.5)*vSeams.yw;
+            // No joint is even: it widens where the lips have crumbled.
+            float crumb=textureGrad(stoneScans,vWorld.xz*1.3+vWorld.y*vec2(1.3,.9),wx.xz*1.3,wy.xz*1.3).g;
+            vec2 wide_=vec2(mix(.0014,.0062,smoothstep(.35,.75,crumb)));
             vec2 w=max(wide_,.75*pw),line=(1.-smoothstep(w-.5*pw,w+.5*pw,near_))*wide_/w;
             float luck=scanDice(floor(vSeams.xz+.5)+vec2(3.,11.)).x;
             gap=min(1.,max(line.x,line.y))*(.55+.45*luck);
             own=scanDice(piece+floor(vWorld.xz*.09)).y;
-            uv+=vec2(own*7.,own*3.);`
+            uv+=vec2(own*7.,own*3.);
+            }`
                 : ''
             }
             vec2 dx=vec2(dot(wx,along),dot(wx,across)),dy=vec2(dot(wy,along),dot(wy,across));
@@ -80,19 +93,22 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
               grainBump=-(along*rise.x+across*rise.y)*clamp(.0035/e,0.,2.)*keep*much;
               tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
             }
+            vec3 hand=floated(stoneScans,uv,dx,dy,px);
+            grainBump+=(along*hand.x+across*hand.y)*much*upright+carved;
+            tone+=hand.z*upright;
             diffuseColor.rgb*=1.+much*tone*vec3(.95,1.,1.06);
-            diffuseColor.rgb*=(1.+.09*(own-.5))*(1.-.62*gap);
+            diffuseColor.rgb*=(1.+.09*(own-.5))*(1.-.62*gap)*(1.-.42*hollow);
             if(upright>0.){
               vec2 group=vec2(.55,.031);
               float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
-              float drops=rainThreads(uv,px,.15+.85*many)+.14*many;
-              diffuseColor.rgb*=1.-much*upright*drops*.30*vec3(.92,1.,1.1);
+              float drops=rainThreads(uv,px,.15+.85*many)+.30*many;
+              diffuseColor.rgb*=1.-much*upright*drops*.32*vec3(.92,1.,1.1);
               float up=vWorld.y;
               if(up<.9){
                 float rag=textureGrad(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
                 float base=max(0.,up)+.6*step(up,-.4);
                 float splash=1.-smoothstep(.03,.10+.42*rag*rag,base);
-                diffuseColor.rgb*=1.-upright*much*(.20*splash+.45*exp(-base*55.))*vec3(.82,1.,1.2);
+                diffuseColor.rgb*=1.-upright*much*(.24*splash+.55*exp(-base*45.))*vec3(.82,1.,1.2);
               }
             }
           }`,

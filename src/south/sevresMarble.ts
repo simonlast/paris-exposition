@@ -343,7 +343,20 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
           {
             vec2 q=vChart*vec2(${wide},${high.toFixed(1)});
             float px=max(length(fwidth(q))*.7,1e-5);
-            vec3 t=texture2D(marbleVeins,vChart).rgb;
+            vec2 traced=vChart;
+            if(vCut.x<.5){
+              // The tracing stops a few centimetres inside each edge. Stretch
+              // it a little there, so that the veins run off the sawn edge.
+              float x_=abs(vCut.y),side=${steps[steps.length - 1][0].toFixed(4)},head=${steps[0][1].toFixed(4)};
+              ${[...steps]
+                .reverse()
+                .map(([w, y]) => `if(vCut.z<${y.toFixed(4)}) side=${w.toFixed(4)};`)
+                .join(' ')}
+              ${steps.map(([w, y]) => `if(x_<${w.toFixed(4)}) head=${y.toFixed(4)};`).join(' ')}
+              float bore=(vCut.z<${spring.toFixed(4)}?x_:length(vec2(x_,vCut.z-${spring.toFixed(4)})))-${open.toFixed(4)};
+              traced-=vec2(sign(vCut.y)*(.055*exp(-max(0.,side-x_)*9.)-.055*exp(-max(0.,bore)*9.)),.05*exp(-max(0.,head-vCut.z)*9.))/vec2(${wide},${high.toFixed(1)});
+            }
+            vec3 t=textureGrad(marbleVeins,traced,dFdx(vChart),dFdy(vChart)).rgb;
             float close=1.-smoothstep(.0015,.008,px),mid=1.-smoothstep(.006,.05,px);
             // Clouds of the plate over a scan of real red marble, which brings the
             // flecks, threads and shell fragments that no plate can show.
@@ -362,9 +375,9 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
             // rust a hand wide, broken into fragments.
             float ash=marbleNoise(q*vec2(8.,13.)+chance*9.)*.55+marbleNoise(q*vec2(23.,34.)+3.)*.3+marbleNoise(q*vec2(71.,90.)+7.)*.15;
             float rust=marbleNoise(q*vec2(12.,17.)+31.+chance*5.)*.55+marbleNoise(q*vec2(38.,47.)+13.)*.3+marbleNoise(q*vec2(97.,120.))*.15;
-            vec3 stone=mix(vec3(.165,.094,.070),vec3(.265,.195,.170),smoothstep(.46,.66,ash+.5*cloud));
+            vec3 stone=mix(vec3(.165,.094,.070),vec3(.235,.165,.140),smoothstep(.46,.66,ash+.5*cloud));
             stone=mix(stone,vec3(.245,.130,.078),.55*smoothstep(.50,.68,rust));
-            stone*=mix(1.,.45+.55*scan.r,.9)*(1.+.8*cloud)*(.88+.24*chance.x)*(1.+.4*mid*grit);
+            stone*=mix(1.,.25+.75*scan.r,.9)*(1.+.8*cloud)*(.88+.24*chance.x)*(1.+.4*mid*grit);
             stone=mix(stone,vec3(.50,.42,.35),.75*fleck);
             if(red){
               // Metres to the edge of the nearest traced vein, made ragged.
@@ -373,16 +386,16 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
               // Too far off for an edge, the picture of the veins takes over.
               // Thin parts let the red through; the middle of a wide one is milky.
               float vein=mix(smoothstep(-edge,edge,d)*(.86+.14*t.b),t.b,smoothstep(.001,.0028,px));
-              vec3 calcite=vec3(.70,.62,.51)*(1.+close*.35*dust+.30*grit+.25*soft)*mix(1.,.6+.4*min(scan.r,1.6),.5);
+              vec3 calcite=vec3(.80,.71,.57)*(.72+.5*marbleNoise(q*vec2(7.,11.)+chance*20.))*(1.+close*.35*dust+.30*grit+.25*soft)*mix(1.,.6+.4*min(scan.r,1.6),.5);
               // Each vein has a dark outline, a bright cream skin and a greyer
               // heart where crystals of spar let the dark through (A45501S).
-              float heart=smoothstep(.0035,.0075,d+.004*grit);
-              calcite=mix(calcite,vec3(.42,.37,.31)*(1.+.7*close*dust+.5*grit),.75*mid*heart);
-              stone*=1.-.55*mid*exp(-max(0.,-d)*330.);
+              float heart=smoothstep(.0028,.0058,d+.007*grit);
+              calcite=mix(calcite,mix(vec3(.40,.33,.27),vec3(.23,.14,.105),marbleNoise(q*vec2(19.,31.)+70.))*(1.+.7*close*dust+.6*grit),.85*mid*heart);
+              stone*=1.-.68*mid*exp(-max(0.,-d)*260.);
               stone=mix(stone,calcite,vein);
               marbleDent=-.0004*vein+close*.00012*(scan.r-1.);
               // Polished once, dulled by a summer outdoors.
-              marbleRough=mix(.27,.36,vein)+.14*smoothstep(.8,1.3,marbleNoise(q*vec2(3.,2.))*1.6);
+              marbleRough=mix(.17,.27,vein)+.16*smoothstep(.8,1.3,marbleNoise(q*vec2(3.,2.))*1.6);
               float joint;
               if(vCut.x>3.5) joint=marbleLine((abs(fract(vCut.y/${pitch})-.5)-.5)*${pitch},.002,px)*step(vCut.z,.99);
               else{
@@ -390,7 +403,7 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
                 joint=0.;
                 ${levels.map((y) => `joint=max(joint,marbleLine(vCut.z-${y},.0025,px));`).join(' ')}
               }
-              stone*=1.-.72*joint; marbleDent-=.0008*joint;
+              stone*=1.-.45*joint; marbleDent-=.0008*joint;
               // Splashes and dust near the paving.
               stone=mix(stone,vec3(.24,.19,.145),.42*(1.-smoothstep(.17,.17+.16*(.6+marbleNoise(q*vec2(14.,6.))),vCut.z)));
               stone*=1.-.55*exp(-max(0.,vCut.z-.2)*70.)*step(.15,vCut.z);
@@ -440,9 +453,9 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
               vec2 id=border>.5?vec2(floor(piece),R*7.):floor(q/.62+.13)+40.;
               float gap=border>.5?abs(fract(piece+.5)-.5)*6.2832/n*far:min(abs(fract(q.x/.62+.63)-.5),abs(fract(q.y/.62+.63)-.5))*.62;
               float ring=tread?abs(far-R+.42):9.;
-              float joint=max(marbleLine(gap,.004,px),marbleLine(ring,.004,px));
+              float joint=max(marbleLine(gap,mix(.0018,.0055,smoothstep(.4,.7,scan.a+.3*(scan.g-.8)-.3)),px),marbleLine(ring,.004,px));
               float tone=marbleDice(id+2.),tint=marbleDice(id+11.);
-              stone=mix(vec3(.60,.555,.475),vec3(.60,.535,.435),tint)*(.86+.22*tone);
+              stone=mix(vec3(.60,.55,.465),vec3(.60,.538,.445),tint)*(.92+.11*tone);
               stone*=mix(1.,scan.g,.62)*mix(1.,texture2D(stoneScans,q*.23+.3).a*2.,.75);
               // Chips along the edge, and grime where a riser meets the ground.
               float rim=tread?R-far:0.;
@@ -454,7 +467,7 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
               // Soles leave the middle of a step greyer than its rim.
               if(tread) dirt+=.30*smoothstep(R,R*.35,far)*(.5+marbleNoise(q*3.1));
               stone*=mix(vec3(1.),vec3(.47,.44,.40),clamp(dirt,0.,1.));
-              stone*=1.-.62*joint;
+              stone*=1.-.5*joint;
               marbleRough=.82; marbleDent=mid*.0011*(scan.b-1.)-.0025*joint-.002*chip;
             }else{
               stone=vec3(.74,.66,.47); marbleRough=.12;

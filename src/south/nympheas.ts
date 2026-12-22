@@ -3,7 +3,19 @@
 // court. The court stays level here, so its inner floor meets grade instead.
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
-import { ball, blend, dice, fuse, limb, model, painted, sheet, slab, turned } from '../southKit.ts'
+import {
+  ball,
+  blend,
+  dice,
+  fuse,
+  jointed,
+  limb,
+  model,
+  painted,
+  sheet,
+  slab,
+  turned,
+} from '../southKit.ts'
 import { roseClump } from '../flowerBeds.ts'
 import { basin } from './sevresSites.ts'
 import { mix, noise } from './faience.ts'
@@ -124,15 +136,31 @@ export function nympheas() {
   // Paved garden floor, then the low kerb round the outside.
   relief(
     'nym-floor',
-    () =>
-      turned(
-        [
-          [ring, 0.03],
-          [pool, 0.03],
-        ],
-        72,
-        0xccc0aa,
-      ),
+    () => {
+      // Slabs in two rings, their joints on radii. The number is inferred.
+      const g = jointed(
+        turned(
+          [
+            [ring, 0.03],
+            [pool, 0.03],
+          ],
+          72,
+          0xccc0aa,
+        ),
+        ([x, , z], i) => {
+          const r = Math.hypot(x, z),
+            n = Math.round((Math.PI * (ring + pool)) / 1.1)
+          return [
+            ((i % 73) / 72) * n,
+            (2 * Math.PI * r) / n,
+            ((r - pool) / (ring - pool)) * 2,
+            (ring - pool) / 2,
+          ]
+        },
+      )
+      g.name = 'jointed floor'
+      return g
+    },
     0,
     0,
     0,

@@ -62,7 +62,18 @@ float rainThreads(vec2 at,float px,float many){
     float d=abs(x-id-.5-.5*(more.y-.5))*pitch;
     float line=(1.-smoothstep(.45*wide_,1.3*wide_,d))*w/wide_;
     float run=.5+.5*sin(at.y*mix(.7,2.1,roll.y)+roll.x*40.);
-    sum+=line*step(1.-.34*many*many,roll.x)*mix(.3,1.,more.y)*smoothstep(.25,.9,run);
+    sum+=line*step(1.-.5*many,roll.x)*mix(.3,1.,more.y)*smoothstep(.25,.9,run);
   }
   return min(1.,sum);
+}
+// Plaster floated by hand and mended since. Slope of its slow waves in xy, and
+// in z the tone of patches, each a little lighter or darker, with a hard edge.
+vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
+  vec2 p=at*.13+.4,gx=dx*.13+vec2(.006,0.),gy=dy*.13+vec2(0.,.006);
+  float h=textureGrad(scans,p,gx,gy).a;
+  vec2 rise=vec2(textureGrad(scans,p+vec2(.012,0.),gx,gy).a,textureGrad(scans,p+vec2(0.,.012),gx,gy).a)-h;
+  float mend=textureGrad(scans,at*.043+.17,dx*.043+vec2(.002,0.),dy*.043+vec2(0.,.002)).a*2.-1.;
+  float edge=max(.012,px*.6);
+  float patch_=smoothstep(.10,.10+edge,mend)-smoothstep(.13,.13+edge,-mend);
+  return vec3(-rise*.9*(1.-smoothstep(.05,.15,px)),.05*patch_);
 }`

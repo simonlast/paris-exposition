@@ -102,22 +102,31 @@ function urn() {
       ),
       (_p, i) => [((i % (N + 1)) / N) * tiles, (tau * 1.38) / tiles, 0.5, 9],
     )
-  // Foot of three bands, each a net of small square studs with a bead above.
+  // Foot of three bands, each a net of small studs with a bead above. Studs
+  // and flutes are slopes in the shader: as shapes they glittered.
   const net = (r: number, y0: number, y1: number, rows: number) =>
-    sheet(
-      198 * 2,
-      rows * 2,
-      (u, v) => {
-        const a = u * tau,
-          stud = Math.round(u * 396) % 2 && Math.round(v * rows * 2) % 2 ? 0.012 : 0
-        return [(r + stud) * Math.sin(a), y0 + (y1 - y0) * v, (r + stud) * Math.cos(a)]
-      },
-      (x, _y, z) => (Math.hypot(x, z) > r + 0.006 ? white : 0xc2baab),
+    jointed(
+      sheet(96, 1, (u, v) => [r * Math.sin(u * tau), y0 + (y1 - y0) * v, r * Math.cos(u * tau)], white),
+      ([, y], i) => [
+        ((i % 97) / 96) * 198,
+        (tau * r) / 198,
+        ((y - y0) / (y1 - y0)) * rows,
+        -(y1 - y0) / rows,
+      ],
     )
   parts.push(
     net(1.12, 2.13, 2.2, 2),
     net(1.115, 2.235, 2.31, 3),
     net(1.1, 2.35, 2.52, 5),
+    // A core behind them, or the sky shows between the bands.
+    vase(
+      [
+        [1.094, 2.12],
+        [1.094, 2.53],
+      ],
+      48,
+      0xc2baab,
+    ),
     ...[2.215, 2.33].map((y) => beads(1.13, y, 0.014, 180)),
     vase(
       [
@@ -144,16 +153,19 @@ function urn() {
     1.06 + 0.35 * Math.sin(Math.min(1, (y - 2.53) / 0.74) * (Math.PI / 2)) ** 0.8
   const flutes = 190
   parts.push(
-    sheet(
-      flutes * 4,
-      12,
-      (u, v) => {
-        const a = u * tau,
-          y = 2.53 + 0.66 * v ** 1.25,
-          r = bowl(y) + 0.0075 * Math.cos(a * flutes) * ease(0, 0.08, v) * ease(1.0, 0.96, v)
-        return [r * Math.sin(a), y, r * Math.cos(a)]
-      },
-      white,
+    jointed(
+      sheet(
+        144,
+        12,
+        (u, v) => {
+          const a = u * tau,
+            y = 2.53 + 0.66 * v ** 1.25,
+            r = bowl(y)
+          return [r * Math.sin(a), y, r * Math.cos(a)]
+        },
+        white,
+      ),
+      (_p, i) => [((i % 145) / 144) * flutes, (tau * 1.3) / flutes, 0.5, -(tau * 1.3) / flutes],
     ),
   )
   parts.push(skin(3.19, 3.48, 2, (a) => 1.405 - joint(a, tiles)))

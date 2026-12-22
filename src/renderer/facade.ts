@@ -517,6 +517,9 @@ if(kind!=PLAIN){
         bump-=(along*rise.x+across*rise.y)*clamp(.0035/e,0.,2.)*keep;
         tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
       }
+      vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);
+      bump+=(along*hand.x+across*hand.y)*much*upright;
+      tone+=hand.z*much*upright;
       tone+=.30*much*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.);
     }
     // Past a few centimetres per pixel every scan averages to its mean.
@@ -564,6 +567,14 @@ if(kind!=PLAIN){
         diffuseColor.rgb*=1.-chip*vec3(.16,.19,.24);
         bump-=.5*chip*(along*sign(spot.x)*step(edge.x,edge.y)+across*sign(spot.y)*step(edge.y,edge.x));
       }
+      if((skin==CAST||skin==PLASTER)&&px<.012&&thin>.03){
+        // Corners are rubbed and nicked, never a ruled line.
+        float rim=min(edge.x,edge.y),bite=textureGrad(stoneScans,uv*1.7+shift,dx*1.7,dy*1.7).g;
+        float slow=textureGrad(stoneScans,uv*.37+shift,dx*.37,dy*.37).a;
+        float chip=1.-smoothstep(0.,.003+px,rim-.030*smoothstep(.52,.95,bite+.9*(slow-.5)));
+        diffuseColor.rgb*=1.-.20*chip;
+        bump-=.4*chip*(along*sign(spot.x)*step(edge.x,edge.y)+across*sign(spot.y)*step(edge.y,edge.x));
+      }
     }
     // The fair opened in April. Allow one season of rain: faint runs under a
     // ledge, grit thrown up at the foot and dust on top.
@@ -600,12 +611,12 @@ if(kind!=PLAIN){
       vec2 group=vec2(.55,.031);
       float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
       float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
-      diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(rainThreads(uv,px,.15+.85*many)+.14*many)*(.24+.2*under)*vec3(.92,1.,1.1);
+      diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(rainThreads(uv,px,.15+.85*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
       // line where the wall stands on the paving.
       float up=max(0.,world.y),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
-      diffuseColor.rgb*=1.-upright*(.20*splash+.45*exp(-up*55.))*vec3(.82,1.,1.2);
+      diffuseColor.rgb*=1.-upright*(.24*splash+.55*exp(-up*45.))*vec3(.82,1.,1.2);
     }
     if(axis!=1&&box&&skin==STONE&&reach.y-spot.y<3.5){
       float drop=reach.y-spot.y;
