@@ -775,6 +775,32 @@
       "worst": "A stone block in the corner, one even tone"
      }
     ]
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The large blue mosaic arch at the right end of the British pavilion is missing",
+     "The double lamp at the right stands too far right and is too short; in the photograph it stands well before the wall and reaches the medallion's top",
+     "The portal's statues are clean mannequins; the left one is bare-chested where the photograph shows a draped figure",
+     "The medallions are melted lumps",
+     "The trees between the pavilions are too small and thin, so long blank walls show",
+     "The relief over the door is a blank green box",
+     "The road is a blurred, streaky surface without the photograph's dark shine",
+     "Plaster and base mouldings are over-smooth, and lion masks are all the same"
+    ],
+    "holds": "The portal has its two statues, brick has light and dark courses, and warm stone stands against a darker road"
    }
   ],
   "pictures": [
@@ -2388,6 +2414,32 @@
      "The right tree hides more of the tower than in the photograph"
     ],
     "holds": "The frieze's third figure leans and reaches as in the photograph, trees stand before the low wing and throw dappled shade, and no kerb cuts the steps any more"
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The name BELGIQUE and its two ornaments are missing from the panel under the frieze: a blank slab in the middle of the picture",
+     "The bronzes on the tower have melted into smooth hooded lumps; the older version had separate heads and folds",
+     "The frieze's figures look like clay, and the side frieze has fewer and other figures than the photograph",
+     "The doors' recesses stay evenly beige and turn into flat black slots; the photograph darkens steadily inward",
+     "The forecourt is a blank, nearly white sheet with one ruler-straight change of tone; the photograph's is dark and worn",
+     "The flag is wider and brighter than the photograph's slim dark one",
+     "Trees are bright, dense masses that hide the tower's edge; the photograph's are thin and twiggy",
+     "Lawn is a smeared green sheet that ends in a flap over the paving"
+    ],
+    "holds": "The flags are real cloth now, and the trees at the left frame the building better"
    }
   ],
   "pictures": [

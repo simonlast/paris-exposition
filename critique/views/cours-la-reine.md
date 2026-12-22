@@ -4,101 +4,6 @@
 
 [All views](../climb.md)
 
-## A45403
-
-**Monaco · North front** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45403/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45403/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45403/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45403/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45403/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 51 | 59 | 59 | 57 | 58 | 58 | 59 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
-2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
-3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
-
-**release 9, release check: 2 of 4 off**
-
-light 1.5 · art 1.5 · planting 2
-
-1. The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.
-2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
-3. The big agaves and flowers in the pots are missing.
-
-**release 20, round 1: 2.5 of 4 off**
-
-layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
-2. Door ironwork is ladders of angular hooks; the plate has round spirals grouped in triangles, with collared links
-3. Rooms behind the doors are black boxes; the plate has light rooms with yellow curtains, plants and furniture
-4. Paintings read as traced blobs close to: basket weave and hatching melt, worst at the left one
-5. Steps are seamless, ground a smooth grey sheet, piers without their flutes and stains
-6. Pots are clean orange twins with wide mouths; the plate has weathered jars widest in the middle with narrow necks
-7. Palm, agaves, planted jar and the group of armchairs at the left are missing: one agave and two chairs stand there
-8. A large lamp post at the left edge is not in the plate; a trunk ends in a thin skirt on the ground
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Middle door and its iron | fail | fail | angular hooks instead of spirals |
-| Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
-
-**release 29, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 1.5
-
-1. The left tree stands well too far to the left and the right one a little too far inward, so a chair is hidden and leaves cover the painting's title
-2. Chestnut leaves are large, flat, folded paper stars, bright and even in the shade; the photograph's crown is nearly black with a few leaves flaring in the sun
-3. The upper half of the left painting breaks into wormy fragments; the photograph has combed palm fronds
-4. The iron gates have angular hooks in strips; the photograph has round double scrolls packed into the corners of the diamonds
-5. Behind the middle door is a flat red rectangle; the photograph has a furnished room with daylight beyond
-6. Steps, plinths and pots are smooth and clean, without joints, stains or bloom
-7. The tall spiky palm and the planting round it are missing at the left
-
-**Next:** Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
-
-## A45677
-
-**Poland · Front across the basin** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45677/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45677/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45677/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45677/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45677/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 65 | 65 | 65 | 64 | 61 | 61 | 62 |
-
-- **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
-
-**release 8, first look: 1.5 of 4 off**
-
-1. Glass tower: the photograph has a dense, fine diamond mesh that reads grey and half solid, with dark shading below each roof. The scene has a wide, thin mesh of mixed sizes, so the tower looks empty and its far side shows through.
-2. Pool: the photograph has dark, still, brown-green water with a dim, straight reflection. The scene has a bright mirror with wobbly edges, and its reflection is as light as the building.
-3. Trees, tubs and urn: the photograph has dark, airy trees on thin trunks, round bushes beside the building and dark tubs. The scene has solid leaf walls on thick, pale trunks, orange clay tubs and no side bushes, and its urn has large side handles and a knob that the photograph does not show.
-
-**release 26, round 1: 2.5 of 4 off**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs
-2. The scalloped tiers over the name are flat beige sheets with printed triangles, without the row of pale points below; a dark red slab shows behind them at the left
-3. The windows are blank grey-green; the photograph has dark glass, gathered curtains and bold white zigzags across the lower panes, and glazed door leaves with framed notices
-4. The doorway looks through to an orange awning; in the photograph it is dark, with the pale statue of the court above the urn. The statue is missing
-5. The pool is a pale blue-grey sheet; the photograph's is dark olive and still, with its inner wall showing and the front mirrored
-6. The paving has a bold grid of black joints; the photograph's is one pale quiet surface
-7. The urn has a wide lid and tube-like strips; the photograph's has a narrow neck and small stepped top
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 spire | fail | fail | card panels |
-| 02 name and cornice | fail | fail | flat sheets |
-| 03 doors and windows | fail | fail | blank panes |
-| 04 head and urn | fail | fail | statue missing |
-| 05 basin | fail | fail | blank water |
-| 06 shrubs and trees | fail | fail | leaves all alike |
-
-**Next:** The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs
-
 ## A47136S
 
 **Belgium** · matters 4 of 5
@@ -235,7 +140,115 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 5. Stone is over-even with ruler-sharp blocks, the forecourt burnt out white, windows black without reflections
 6. The right tree hides more of the tower than in the photograph
 
+**release 29, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. The name BELGIQUE and its two ornaments are missing from the panel under the frieze: a blank slab in the middle of the picture
+2. The bronzes on the tower have melted into smooth hooded lumps; the older version had separate heads and folds
+3. The frieze's figures look like clay, and the side frieze has fewer and other figures than the photograph
+4. The doors' recesses stay evenly beige and turn into flat black slots; the photograph darkens steadily inward
+5. The forecourt is a blank, nearly white sheet with one ruler-straight change of tone; the photograph's is dark and worn
+6. The flag is wider and brighter than the photograph's slim dark one
+7. Trees are bright, dense masses that hide the tower's edge; the photograph's are thin and twiggy
+8. Lawn is a smeared green sheet that ends in a flap over the paving
+
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
+
+## A45403
+
+**Monaco · North front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45403/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45403/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45403/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45403/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45403/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 51 | 59 | 59 | 57 | 58 | 58 | 59 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
+2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
+3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
+
+**release 9, release check: 2 of 4 off**
+
+light 1.5 · art 1.5 · planting 2
+
+1. The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.
+2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
+3. The big agaves and flowers in the pots are missing.
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
+2. Door ironwork is ladders of angular hooks; the plate has round spirals grouped in triangles, with collared links
+3. Rooms behind the doors are black boxes; the plate has light rooms with yellow curtains, plants and furniture
+4. Paintings read as traced blobs close to: basket weave and hatching melt, worst at the left one
+5. Steps are seamless, ground a smooth grey sheet, piers without their flutes and stains
+6. Pots are clean orange twins with wide mouths; the plate has weathered jars widest in the middle with narrow necks
+7. Palm, agaves, planted jar and the group of armchairs at the left are missing: one agave and two chairs stand there
+8. A large lamp post at the left edge is not in the plate; a trunk ends in a thin skirt on the ground
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Middle door and its iron | fail | fail | angular hooks instead of spirals |
+| Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
+
+**release 29, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The left tree stands well too far to the left and the right one a little too far inward, so a chair is hidden and leaves cover the painting's title
+2. Chestnut leaves are large, flat, folded paper stars, bright and even in the shade; the photograph's crown is nearly black with a few leaves flaring in the sun
+3. The upper half of the left painting breaks into wormy fragments; the photograph has combed palm fronds
+4. The iron gates have angular hooks in strips; the photograph has round double scrolls packed into the corners of the diamonds
+5. Behind the middle door is a flat red rectangle; the photograph has a furnished room with daylight beyond
+6. Steps, plinths and pots are smooth and clean, without joints, stains or bloom
+7. The tall spiky palm and the planting round it are missing at the left
+
+**Next:** Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
+
+## A45677
+
+**Poland · Front across the basin** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45677/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45677/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45677/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45677/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45677/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 65 | 65 | 65 | 64 | 61 | 61 | 62 |
+
+- **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
+
+**release 8, first look: 1.5 of 4 off**
+
+1. Glass tower: the photograph has a dense, fine diamond mesh that reads grey and half solid, with dark shading below each roof. The scene has a wide, thin mesh of mixed sizes, so the tower looks empty and its far side shows through.
+2. Pool: the photograph has dark, still, brown-green water with a dim, straight reflection. The scene has a bright mirror with wobbly edges, and its reflection is as light as the building.
+3. Trees, tubs and urn: the photograph has dark, airy trees on thin trunks, round bushes beside the building and dark tubs. The scene has solid leaf walls on thick, pale trunks, orange clay tubs and no side bushes, and its urn has large side handles and a knob that the photograph does not show.
+
+**release 26, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs
+2. The scalloped tiers over the name are flat beige sheets with printed triangles, without the row of pale points below; a dark red slab shows behind them at the left
+3. The windows are blank grey-green; the photograph has dark glass, gathered curtains and bold white zigzags across the lower panes, and glazed door leaves with framed notices
+4. The doorway looks through to an orange awning; in the photograph it is dark, with the pale statue of the court above the urn. The statue is missing
+5. The pool is a pale blue-grey sheet; the photograph's is dark olive and still, with its inner wall showing and the front mirrored
+6. The paving has a bold grid of black joints; the photograph's is one pale quiet surface
+7. The urn has a wide lid and tube-like strips; the photograph's has a narrow neck and small stepped top
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 spire | fail | fail | card panels |
+| 02 name and cornice | fail | fail | flat sheets |
+| 03 doors and windows | fail | fail | blank panes |
+| 04 head and urn | fail | fail | statue missing |
+| 05 basin | fail | fail | blank water |
+| 06 shrubs and trees | fail | fail | leaves all alike |
+
+**Next:** The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs
 
 ## CNAM-II-23
 

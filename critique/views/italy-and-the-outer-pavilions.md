@@ -510,46 +510,6 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The plaster walls fill most of the picture and are smooth cream with soft gradients. The plate has rough, stained, uneven render with streaks, marks and a dirty foot.
 
-## A45525
-
-**Italy** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45525/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45525/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45525/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45525/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45525/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 56 | 53 | 55 | 55 | 58 | 58 |  |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The centre and front of the Italian pavilion lack their sculpture. The photograph shows two standing statues beside the central panel, carving above it and two round reliefs low on the wall; the scene has empty dark slots and blank walls.
-2. The brick is the wrong tone and pattern. The photograph shows pale, broken, irregular brickwork almost as white as the stone; the scene shows even, thin grey-brown lines that make dark panels.
-3. The surroundings differ. The tall arched blue niche on the curved British wall, the double lamp posts and the dark mass of trees between and beside the buildings are missing; the scene has thin small trees, a bare wall, extra bollards and a plain pole at right.
-
-**main gate 14d29def, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The two draped women beside the inscription are missing, and the slab hangs before bare brick. In the plate white stone niches tie it to the wall.
-2. The front is pale, almost white in the plate, with brick, stone and marble close together. Ours splits into brown brick strips, grey-beige walls and clean white trim.
-3. The side of the white pavilion is blank. The plate has a tall arch with a blue and orange mosaic border, a figure on a pedestal and two dark cone shrubs.
-4. Between the buildings stand one small and one thin tree before a grey wall. The plate has a high dense dark mass of chestnut.
-5. A big stepped block of stone cuts into the lower left corner; the plate has open ground there.
-6. The square is one pale cream tone. The plate has a dark worn road against a lighter pavement.
-7. Daylight shows between, above and below the leaves of the bronze door, as if the building were hollow.
-8. The spire is shiny brown with yellow gold; the plate is pale grey-green, matt and ribbed, with silver-grey finials.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Portal and figures | fail | fail | Both statues are missing; the slab floats |
-| Bronze door, steps and round trees | fail | fail | Flat boards with one thin wheel stamped eight times |
-| Brickwork and cornice | fail | fail | Long tan strips for a white and buff chequer |
-| White pavilion at the left | fail | fail | The mosaic arch with its figure is missing |
-| Lamp and side wall | fail | fail | Roundel like chewed wax, knobs like screw heads |
-| Trees and spire behind | fail | fail | Thin separate trees where a dark mass stands |
-| Paving | fail | fail | A stone block in the corner, one even tone |
-
-**Next:** The two draped women beside the inscription are missing, and the slab hangs before bare brick. In the plate white stone niches tie it to the wall.
-
 ## A45534
 
 **Britain · front** · matters 4 of 5
@@ -696,6 +656,59 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 6. The door's marble surround is a printed blotch under thin wire loops, and the tram rails are blurred pale stripes
 
 **Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
+
+## A45525
+
+**Italy** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45525/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45525/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45525/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45525/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45525/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 56 | 53 | 55 | 55 | 58 | 58 |  |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The centre and front of the Italian pavilion lack their sculpture. The photograph shows two standing statues beside the central panel, carving above it and two round reliefs low on the wall; the scene has empty dark slots and blank walls.
+2. The brick is the wrong tone and pattern. The photograph shows pale, broken, irregular brickwork almost as white as the stone; the scene shows even, thin grey-brown lines that make dark panels.
+3. The surroundings differ. The tall arched blue niche on the curved British wall, the double lamp posts and the dark mass of trees between and beside the buildings are missing; the scene has thin small trees, a bare wall, extra bollards and a plain pole at right.
+
+**main gate 14d29def, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The two draped women beside the inscription are missing, and the slab hangs before bare brick. In the plate white stone niches tie it to the wall.
+2. The front is pale, almost white in the plate, with brick, stone and marble close together. Ours splits into brown brick strips, grey-beige walls and clean white trim.
+3. The side of the white pavilion is blank. The plate has a tall arch with a blue and orange mosaic border, a figure on a pedestal and two dark cone shrubs.
+4. Between the buildings stand one small and one thin tree before a grey wall. The plate has a high dense dark mass of chestnut.
+5. A big stepped block of stone cuts into the lower left corner; the plate has open ground there.
+6. The square is one pale cream tone. The plate has a dark worn road against a lighter pavement.
+7. Daylight shows between, above and below the leaves of the bronze door, as if the building were hollow.
+8. The spire is shiny brown with yellow gold; the plate is pale grey-green, matt and ribbed, with silver-grey finials.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Portal and figures | fail | fail | Both statues are missing; the slab floats |
+| Bronze door, steps and round trees | fail | fail | Flat boards with one thin wheel stamped eight times |
+| Brickwork and cornice | fail | fail | Long tan strips for a white and buff chequer |
+| White pavilion at the left | fail | fail | The mosaic arch with its figure is missing |
+| Lamp and side wall | fail | fail | Roundel like chewed wax, knobs like screw heads |
+| Trees and spire behind | fail | fail | Thin separate trees where a dark mass stands |
+| Paving | fail | fail | A stone block in the corner, one even tone |
+
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The large blue mosaic arch at the right end of the British pavilion is missing
+2. The double lamp at the right stands too far right and is too short; in the photograph it stands well before the wall and reaches the medallion's top
+3. The portal's statues are clean mannequins; the left one is bare-chested where the photograph shows a draped figure
+4. The medallions are melted lumps
+5. The trees between the pavilions are too small and thin, so long blank walls show
+6. The relief over the door is a blank green box
+7. The road is a blurred, streaky surface without the photograph's dark shine
+8. Plaster and base mouldings are over-smooth, and lion masks are all the same
+
+**Next:** The two draped women beside the inscription are missing, and the slab hangs before bare brick. In the plate white stone niches tie it to the wall.
 
 ## CNAM-II-80
 
