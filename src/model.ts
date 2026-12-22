@@ -757,6 +757,12 @@ const bowCos = Math.cos(bow.local.angle * rad),
 
 // Fly low over the western arm of the river. Stop horizontal
 // travel at the embankment instead of teleporting the camera up.
+// Height of the eye above the datum. Steps and terraces lift a visitor on foot.
+// From the air they no longer do, or the view would jolt while passing over.
+export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
+  const u = Math.max(0, Math.min(1, (y - 12) / 48))
+  return y + groundHeight(x, z) * (1 - u * u * (3 - 2 * u))
+}
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
   // Clear flight across the blue landing. Approach from open water

@@ -43,6 +43,36 @@
    "mural-wine-court"
   ]
  },
+ "A46200": {
+  "supports": [
+   "16"
+  ]
+ },
+ "A46211S": {
+  "supports": [
+   "16",
+   "14"
+  ],
+  "files": [
+   "south/lifts.webp"
+  ]
+ },
+ "A46213S": {
+  "supports": [
+   "14"
+  ],
+  "files": [
+   "south/lifts.webp"
+  ]
+ },
+ "A47092S": {
+  "supports": [
+   "36"
+  ],
+  "files": [
+   "south/lifts.webp"
+  ]
+ },
  "A47109S": {
   "supports": [
    "7",
@@ -107,6 +137,24 @@
   "supports": [
    "8",
    "mural-wine-court"
+  ]
+ },
+ "A47961S": {
+  "supports": [
+   "36"
+  ]
+ },
+ "A47963": {
+  "supports": [
+   "36"
+  ]
+ },
+ "A47973": {
+  "supports": [
+   "14"
+  ],
+  "files": [
+   "south/lifts.webp"
   ]
  },
  "CNAM-II-33": {
