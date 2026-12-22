@@ -44,10 +44,11 @@ statue route for each figure, or a relief with the free parts masked.
 
 ## Statues: about 30 minutes each, mostly unattended
 
-1. Cut the figure from the plate on a transparent 1536 pixel square, about 90%
-   of its height. Average several exposures if they exist. SAM with a few point
-   prompts makes a clean mask. Correct the mask by hand if it cuts a finger.
-2. `python tools/sculpture/trellis.py cut.png out/raw.npz` runs Microsoft's
+1. Average several exposures of the plate if they exist. Then cut the figure out
+   with a few points on it and around it, and look at `cut-check.png`:
+
+       python tools/sculpture/cut.py crop.png out/cut.png --on "x,y;x,y" --off "x,y"
+2. `python tools/sculpture/trellis.py out/cut.png out/raw.npz` runs Microsoft's
    TRELLIS.2 (MIT) on the CPU. It writes the 512 mesh on the way. Judge that
    with `look.py` before waiting for the rest, and change `--seed` if the pose
    is wrong. Weights: `microsoft/TRELLIS.2-4B`, safetensors only, plus a DINOv3

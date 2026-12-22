@@ -84,7 +84,9 @@
   ],
   "shows": "Two recessed doors between three projecting cases.",
   "files": [
-   "src/acropole.webp"
+   "src/acropole.webp",
+   "sculpture/acropole-normal.webp",
+   "sculpture/acropole-shade.webp"
   ]
  },
  "Cade-577": {

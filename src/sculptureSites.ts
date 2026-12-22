@@ -39,9 +39,10 @@ export const sites: Site[] = [
     name: 'Jardin Lambert · Mother and child',
     cast: 'lambert-mother',
     stuff: 'patina',
-    x: 18.04,
+    x: 17.97,
     y: 0.95,
     z: 181.25,
     facing: -14,
+    scale: 0.95,
   },
 ]
