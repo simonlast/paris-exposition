@@ -108,6 +108,8 @@ const paintedWindow = houseWindow(
   new T.MeshStandardMaterial({ roughness: 0.08, vertexColors: true }),
   'painted house glass',
 )
+// Silk satin: a broad sheen along every fold.
+const satin = new T.MeshStandardMaterial({ roughness: 0.42, vertexColors: true })
 // A name beginning 'cast' is bronze: dark, with small hard lights on it.
 const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
 paintedMetal.userData.bankShadow = true
@@ -463,6 +465,8 @@ export function flush(scene: T.Scene, ground: T.Material) {
               ? paintedWindow
               : shape.name === 'glazed press'
                 ? pressed
+                : shape.name === 'satin'
+                  ? satin
                 : shape.name.startsWith('glazed')
                   ? paintedGlass
                   : shape.name.startsWith('cast')
