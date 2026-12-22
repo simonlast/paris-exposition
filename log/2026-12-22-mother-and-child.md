@@ -24,6 +24,7 @@
 - Easing the child's jaw into his chest over a long distance: it wiped away his nose and mouth, and showed only from the far side. Commit 834b8f3d has that fault; do not use it.
 
 ## Open
-- Six fresh critics have failed it, each on a version that was then repaired. The sixth named the pinch at her left shoulder, the child's torn chin line, his ear, ringed ankles, ragged soles and waxy stone; version 9 answers those. No critic has seen version 9. Still weak: the grip of her left hand and his fist from behind, and the hair behind her left ear.
+- Seven fresh critics have failed it. The seventh saw version 9: the child's trunk still lacks the folds at waist and seat and the pinched knees of 1937, her left hand and his fist make one knob, and her hair ends in a ledge over the brow. It also saw the stone's pits as bumps. They were: the relief had the wrong sign, now fixed (`dFdx(-vViewPosition)`, not `vViewPosition`).
+- Critics five and seven pull opposite ways on the waist fold (too hard, then missing), and their grades did not move from version 7 to 9 while the pictures plainly did. For the next judge, show two versions and the photograph blind and ask which is closer.
 - The bronze has a small support under her raised heel. Left out: in the garden light it read as a high heel.
 - Her back, the knot of hair, the child's face, his front and the cut of his hair are inferred. No photograph shows them.

@@ -152,7 +152,7 @@ function weathered(kind: Stuff, maps?: Maps) {
           // Glazed pieces keep their smooth coat.
           float stone=glazeRuns>0.?0.:1.;
           float dust=mix(.5,castNoise(askew*870.),1.-smoothstep(.0004,.0013,castWidth));
-          float pores=smoothstep(.80,.93,castNoise(askew.yzx*390.))*(1.-smoothstep(.0008,.0026,castWidth))*stone;
+          float pores=smoothstep(.83,.95,castNoise(askew.yzx*390.))*(1.-smoothstep(.0008,.0026,castWidth))*stone;
           // Thin tears that rain has drawn down the sides, broken where the form turns away.
           float tears=smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
           castRelief=stone*(.0002*grit+.00009*dust)-.00025*pores;
@@ -175,7 +175,7 @@ function weathered(kind: Stuff, maps?: Maps) {
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
           // Grain and pits catch the sun as real hollows.
-          vec3 castX=dFdx(vViewPosition), castY=dFdy(vViewPosition);
+          vec3 castX=dFdx(-vViewPosition), castY=dFdy(-vViewPosition);
           vec3 castU=cross(castY,normal), castV=cross(normal,castX);
           float castDet=dot(castX,castU);
           normal=normalize(abs(castDet)*normal-sign(castDet)*(dFdx(castRelief)*castU+dFdy(castRelief)*castV));`,
