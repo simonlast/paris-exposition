@@ -168,6 +168,54 @@ function webgl({ side, most, frames }) {
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, Math.ceil(most / 256), gl.RGBA, gl.FLOAT, rows)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  // Pieces of 128 triangles drawn as instances of a bare list of 384 corners,
+  // which the vertex shader looks up in textures.
+  const sheet = (data, parts, format, type, inner) => {
+    const t = gl.createTexture()
+    const rows = Math.ceil(data.length / parts / 1024)
+    const whole = new data.constructor(rows * 1024 * parts)
+    whole.set(data)
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, inner, 1024, rows)
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, rows, format, type, whole)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    return t
+  }
+  const points = sheet(position, 3, gl.RGB, gl.FLOAT, gl.RGB32F)
+  const corners = sheet(index, 1, gl.RED_INTEGER, gl.UNSIGNED_INT, gl.R32UI)
+  const per = Math.ceil(index.length / 384)
+  const fetched = program(
+    `#version 300 es
+    precision highp usampler2D;precision highp sampler2D;
+    layout(location=0) in uint piece;out vec3 n;uniform sampler2D t,points;uniform usampler2D corners;
+    void main(){
+      int c=int(piece),at=(c%${per})*384+gl_VertexID,i=c/${per};
+      if(at>=${index.length}){gl_Position=vec4(0,0,0,1);return;}
+      int k=2*int(texelFetch(corners,ivec2(at&1023,at>>10),0).r);
+      ivec2 a=ivec2(4*(i%256),i/256);
+      mat4 m=mat4(texelFetch(t,a,0),texelFetch(t,a+ivec2(1,0),0),texelFetch(t,a+ivec2(2,0),0),texelFetch(t,a+ivec2(3,0),0));
+      n=mat3(m)*texelFetch(points,ivec2((k+1)&1023,(k+1)>>10),0).xyz;
+      gl_Position=m*vec4(texelFetch(points,ivec2(k&1023,k>>10),0).xyz,1);
+    }`,
+  )
+  gl.useProgram(fetched)
+  gl.uniform1i(gl.getUniformLocation(fetched, 'points'), 1)
+  gl.uniform1i(gl.getUniformLocation(fetched, 'corners'), 2)
+  const chosen = Uint32Array.from({ length: most * per }, (_, i) => i)
+  const pieces = [0, 1, 2].map(() => {
+    const a = gl.createVertexArray()
+    gl.bindVertexArray(a)
+    const b = buffer(gl.ARRAY_BUFFER, chosen, gl.DYNAMIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribIPointer(0, 1, gl.UNSIGNED_INT, 4, 0)
+    gl.vertexAttribDivisor(0, 1)
+    return { a, b }
+  })
+  for (const [unit, texture] of [table, points, corners].entries()) {
+    gl.activeTexture(gl.TEXTURE0 + unit)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+  }
   gl.enable(gl.DEPTH_TEST)
   const n = index.length,
     pixel = new Uint8Array(4)
@@ -240,6 +288,14 @@ function webgl({ side, most, frames }) {
         multi.multiDrawElementsWEBGL(gl.TRIANGLES, counts, 0, gl.UNSIGNED_INT, starts, 0, count)
       })
     }
+    rows2[label + ` | ${count * per} pieces looked up in textures, one draw`] = time((f) => {
+      const { a, b } = pieces[f % 3]
+      gl.useProgram(fetched)
+      gl.bindVertexArray(a)
+      gl.bindBuffer(gl.ARRAY_BUFFER, b)
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, chosen, 0, count * per)
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 384, count * per)
+    })
     rows2[label + ' | joined, index list rewritten'] = time((f) => {
       const { a, b } = written[f % 3]
       gl.useProgram(plain)
