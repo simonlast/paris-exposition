@@ -233,6 +233,48 @@ layout 2.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · be
 2. The relief panels beside the door: the photograph shows pale sandy stone with a finely carved robed figure, a smaller figure and foliage. The scene has two featureless tube-like bodies and loose bean-shaped leaves on strong orange.
 3. Door and wall foot: the photograph has an open dark door leaf, patterned metal strips between the panes, flowerpots and a tiled bench. The scene has a different closed front with pale side grilles, plain bars, and no pots or bench; the door hood also has added scallops and a dark raised edge.
 
+## A45415
+
+**Wine tower · Sculpture court** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45415.webp" width="300" alt="Photograph A45415"> | <img src="../../critique/pictures/A45415/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45415/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 38 | 43 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Trees and shade: in the photograph a big tree fills the left edge and dappled shadow covers the whole path and the right wall. The scene has only a few leaves at the left edge and a bare, evenly bright path.
+2. Right foreground: the photograph shows a pale wall with a small tiled ledge and a timber lattice fence below it. The scene has a wider, blank grey block with a tall window, which hides the right end of the mural, the right tower, most of the hedge box and the white fence.
+3. Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
+2. The right-hand wall is a different building. The photograph has a narrow shadowed edge with a tiled ledge, a small dark bracketed roof and a timber lattice below. The scene has a wide blank cream wall that hides the right end of the painting, the door and most of the hedge.
+3. The trees at the left: a dense wall of small leaves with drooping twigs that reaches the tower and comes down to the path. The scene has a thin fringe of black, saw-toothed leaves with open sky and a bare building below.
+4. The painting has the right composition, but faces are smears, the flying pair is a brown crust, and the edges look embossed. The photograph has clean contours in thin, flat paint.
+5. The posts: faceted trunks with a mottled brown, grey and pink surface, a thicker lower part and the bronze directly on top. The scene has smooth pink pipes with an added collar.
+6. The forecourt: a tall white lattice between stepped piers with carved panels and domed caps, an arched seat clear of the post, and a long clipped hedge. The scene has a stub of fence, faceted balls, a boxy seat cut by the post and a short square bush.
+7. The side wall and lane: a plain rough wall under deep bracketed eaves, and a flat canopy across the lane at the tower. The scene has heavy piers with louvred bays, no brackets and no canopy.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Mural on the gable | fail | fail | The bronze in front is a black mummy with an egg for a head. |
+| Tower galleries | fail | fail | Separate heavy clumps of leaves instead of an even row of small plants. |
+| Carved wooden posts | fail | fail | Smooth pink-brown pipes with an invented collar. |
+| Seat, rail and hedge | fail | fail | The white lattice and the carved piers are missing. |
+| Leaves and dappled path | fail | fail | An even beige sheet, with a straight-edged slab under the seat and posts. |
+| Trees at left | fail | fail | Black fan-shaped cut-outs with clean gaps of sky between them. |
+| Tiled eaves and shed | fail | fail | Heavy piers and louvred bays instead of a plain wall under bracketed eaves. |
+| From 6 m: gable | fail |  | The painted figures read as crumpled paper, without faces. |
+| From 3 m: posts and relief | fail |  | The orange relief has blunt stumps for heads and beans for leaves. |
+| From 3 m: seat and hedge | fail |  | Single leaves pasted on a black block, some floating on the trough. |
+
+**Next:** The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
+
 ## A45560S
 
 **Louvre · From the avenue** · matters 4 of 5
@@ -284,6 +326,47 @@ layout 3 · shape 2 · art 2 · materials 2 · planting 2 · light 2 · beauty 2
 1. The new roofs behind the diamond pavilion stand clear above the trees, with a raw terracotta block and a blank brown slab. The photograph shows only dark trees there.
 
 **Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
+
+## A46723S
+
+**Collectionneur · Janniot group** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46723S.webp" width="300" alt="Photograph A46723S"> | <img src="../../critique/pictures/A46723S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46723S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 56 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The three standing figures: the photograph shows carved faces, wavy hair, anatomy, hands and fine pleats. The scene has faceless, swollen, melted-looking bodies with stub hands and almost no folds.
+2. The antelope and the parts around it: the photograph has a detailed head joined to ridged horns, a folded body behind the drapery, and carved flowers and a scrolled base. The scene has a blank snout, horns floating clear of the head, a long sausage body across the front, a lumpy twisted column and a plain ball.
+3. The frieze above: the photograph has shallow, crowded, softly modelled figures with animals and foliage. The scene has thick, flat cut-outs with jagged edges, widely spaced on a blank ground.
+
+**release 12, round 1: 4 of 4 off**
+
+layout 1.5 · shape 4 · art 4 · materials 3 · planting 1.5 · light 2 · beauty 4
+
+1. The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
+2. The antelope: an alert, bony head bent down, leaf-shaped ears, ringed horns growing from the skull, jointed legs and hooves. The scene has an inflated tube with a ball for a nose, and horns made of loose floating blocks.
+3. The frieze is a different relief. The photograph has large overlapping figures in shallow, finely modelled carving. The scene has a row of puffy outlines like piped icing, and the same pair appears twice in one panel.
+4. The parts between the figures: a garland of separate flowers, discs and scrolls, a fluted support, ringed drapery under the hand and a coiled form at the left end. The scene has a spiked post, a beaked pipe, a skittle and two blobs.
+5. The plinth: fine pale stone with fine joints in the top course, signed JANNIOT at the upper right. The scene has blurred, blotchy stone, heavy joints in the wrong places and no signature.
+6. The window: a dark, sheer curtain with thin pale lines, crisp pale flutes beside it. The scene has bright blue stripes like corrugated metal, streaked grey flutes and a black gap beside the left one.
+7. Bright gaps show between the frieze panels and their posts.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Faces of the three figures | fail | fail | Three blank eggs without an eye, nose or mouth. |
+| Left figure | fail | fail | The body is a melted tube with both legs fused. |
+| Antelope and right figure | fail | fail | A blank wedge for a head, and horns of loose blocks. |
+| Frieze above | fail | fail | Puffy outlines with no anatomy, and repeated figures. |
+| Curtained window and pilasters | fail | fail | Bright, blurred stripes and dirty streaked flutes. |
+| Plinth and signature | fail | fail | The signature is missing. |
+| From 3 m: faces | fail |  | Faceless heads like unfinished clay models, and horns of floating cubes. |
+| From 2.5 m: antelope | fail |  | A balloon animal with peg legs and no hooves. |
+| From 4 m: frieze | fail |  | Bright slots beside the posts, and rubbery repeated figures. |
+
+**Next:** The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
 
 ## A45488
 
@@ -414,21 +497,6 @@ layout 3.5 · shape 3 · art 4 · materials 2.5 · planting 3.5 · light 2.5 · 
 1. The right side is one huge blank grey wall running to the far end. The photograph shows low white buildings set back, separate tall white slabs and open sky.
 2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
 3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
-
-## A45415
-
-**Wine tower · Sculpture court** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45415.webp" width="300" alt="Photograph A45415"> | <img src="../../critique/pictures/A45415/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45415/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 38 | 43 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Trees and shade: in the photograph a big tree fills the left edge and dappled shadow covers the whole path and the right wall. The scene has only a few leaves at the left edge and a bare, evenly bright path.
-2. Right foreground: the photograph shows a pale wall with a small tiled ledge and a timber lattice fence below it. The scene has a wider, blank grey block with a tall window, which hides the right end of the mural, the right tower, most of the hedge box and the white fence.
-3. Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark.
 
 ## A47963
 
@@ -701,6 +769,32 @@ layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 3 · light 2.5 · 
 2. The foreground furniture is missing. The photograph has a clipped hedge in a long trough, a white picket fence and a carved stone bench between the pillars; the scene has bare floor, a folding chair and a cut-off grey fence at the left edge.
 3. The covered walk is dark grey and ends in a blank wall. In the photograph sunlight fills the floor, the walls are warm ochre and white, and an open doorway at the end shows a bright court beyond.
 
+**release 12, round 1: 3 of 4 off**
+
+layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beauty 3
+
+1. The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
+2. The garden edge is missing: a dense dark hedge in a long planter, a white railing with domed jars above it, and the carved seat with a pointed back between the two pillars. The scene has bare pale ground, a folding chair, and the seat cropped into a brown lump at the lower left.
+3. The second pillar: capped, banded marble with strong veins. The scene has a plain beige post.
+4. The covered walk: a pale floor, warm ochre panels over white, and a chain of openings to bright rooms at the end. The scene has a dark grey tunnel that ends in a blank wall.
+5. The painted couple at the peak and the reaching figure read as brown mud: a body has a hole filled with sky, and faces and arms are lost. The photograph has slender drawn figures in thin paint.
+6. The red reliefs: draped bodies among branching lines in shallow carving. The scene has clay bodies with pegs for heads and beans for leaves.
+7. The eave: one heavy dark beam close to the ceiling, with broad brown cross-beams. The scene has an orange plane, a ribbed canopy and pale bars laid against the ceiling.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Painted gable | fail | fail | The couple at the peak are lumps of brown crust with a hole through one body. |
+| Door and red reliefs | fail | fail | A smooth clay body under a cluster of sausage shapes. |
+| Marble pillar | fail | fail | The second marble pillar is a plain beige post. |
+| Rail, stone jars and hedge | fail | fail | The hedge and its long planter are missing. |
+| Ceiling and beams | fail | fail | A thin beam, an orange plane and a ribbed canopy where one heavy beam should be. |
+| Walk, end and clipped tree | fail | fail | The walk ends in a blank wall with a hard patch of light. |
+| From 6 m: gable | fail |  | The relief heads are blank pegs. |
+| From 2.5 m: pillar | fail |  | Plain beige with crackled bright specks along its lit edge. |
+| From 3 m: rail and jars | fail |  | Two faceted balls in front, and rounder jars of the same kind behind them. |
+
+**Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
+
 ## A45514
 
 **Vacherot garden · Pergola** · matters 3 of 5
@@ -742,21 +836,6 @@ layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · be
 | Near the border | fail |  | Large octagon leaves with no stalks. |
 
 **Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
-
-## A46723S
-
-**Collectionneur · Janniot group** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A46723S.webp" width="300" alt="Photograph A46723S"> | <img src="../../critique/pictures/A46723S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46723S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 55 | 56 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The three standing figures: the photograph shows carved faces, wavy hair, anatomy, hands and fine pleats. The scene has faceless, swollen, melted-looking bodies with stub hands and almost no folds.
-2. The antelope and the parts around it: the photograph has a detailed head joined to ridged horns, a folded body behind the drapery, and carved flowers and a scrolled base. The scene has a blank snout, horns floating clear of the head, a long sausage body across the front, a lumpy twisted column and a plain ball.
-3. The frieze above: the photograph has shallow, crowded, softly modelled figures with animals and foliage. The scene has thick, flat cut-outs with jagged edges, widely spaced on a blank ground.
 
 ## A45594S
 

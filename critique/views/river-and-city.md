@@ -186,6 +186,31 @@ layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 2. Blue barge in front: the photograph shows a deck packed with blue chairs behind white panels, and a hull painted all over with pale figures and patterns. The scene has a few tables on an empty white deck and a plain blue hull.
 3. Left bank: the photograph has tall, loose trees growing on the lower quay in front of a dark wall, and rough sandy ground. The scene has low, clumped trees only above the wall, a clean orange wall, flat paving and a row of identical bright bushes; the Eiffel Tower therefore shows far more than it should.
 
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
+2. The blue barge: its hull is painted from end to end with large pale shapes over a small pattern, with globe lamps on curved brackets and unevenly spaced windows. The scene has plain navy paint, equal windows and a white zigzag line.
+3. The decks: dozens of blue, yellow, red-brown and green chairs at all angles, mesh screens, pots and steps, with hardly any floor in view. The scene has about seven neat pairs of the same chair on an empty cream floor.
+4. The quay wall: coursed blocks with open joints, stains and a round hole under a broad worn coping, with a raw timber rail on long braces. The scene has a smooth brown plane under a cream beam, and an even brown rail.
+5. The Albert Lévy house: a pale weathered timber house on a few round, rough posts with a hanging lamp, and glass in the windows. The scene has a red-brown house on many square posts, with blank dark panels.
+6. The trees: separate crowns of very different heights with foliage low over the trunks. The scene has an even green bank that slopes to the right above a row of bare trunks.
+7. The ground under the house: uneven pale earth and gravel. The scene has a flat blue-grey paved sheet with a clean edge against the sand.
+8. The potted balls: tight, round, fine-leaved box standing clear of white boxes. The scene has loose rosettes of a few large leaves.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gangway and potted balls | fail | fail | Rosettes of large leaves like small cabbages instead of clipped balls. |
+| Blue barge side and deck | fail | fail | The painted decoration of the hull is missing. |
+| Quay rail and gravel | fail | fail | A flat blue-grey paved sheet where the plate has trodden earth. |
+| Albert Lévy house | fail | fail | Square red-brown posts instead of rough round trunks. |
+| Trees along the quay | fail | fail | One even bank of similar crowns over bare trunks. |
+| Far restaurants and bridge | fail | fail | The carousel, the pavilion, the tower and the gabled row are missing. |
+| Water | fail | fail | Pale curling streaks beside the hull and no reflection of the blue barge. |
+
+**Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
+
 ## A47104S
 
 **Amours** · matters 3 of 5
