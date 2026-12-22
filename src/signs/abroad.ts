@@ -55,7 +55,7 @@ export const polandFront = (): Sign => {
 }
 // Over the court gate it is cut and gilded, A45411S.
 export const polandGate = (): Sign => {
-  const s = { broad: 0.042, thin: 0.018, foot: 0.014 }
+  const s = { broad: 0.038, thin: 0.017, foot: 0.014 }
   return {
     forms: [
       ...row(
@@ -93,8 +93,8 @@ export const polandGate = (): Sign => {
       ),
     ],
     depth: -0.016,
-    paint: 0xbd9a52,
-    cover: 0.8,
+    paint: 0xa98444,
+    cover: 0.75,
   }
 }
 

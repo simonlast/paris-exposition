@@ -5,7 +5,7 @@ import type { Sign } from './relief.ts'
 // Belgium. Square letters sunk in the shaded front, on a grid of about 8 cm.
 // Straightened from A47136S, confirmed on A47137S. The foot of the L is double.
 export function belgique(): Sign {
-  const s = 0.072,
+  const s = 0.082,
     low = -0.115,
     high = 0.305,
     mid = 0.07
@@ -15,7 +15,7 @@ export function belgique(): Sign {
   const top = high - s
   // B
   up(-1.51)
-  up(-1.31)
+  up(-1.238 - s)
   for (const y of [low, mid, top]) bar(-1.51, -1.238, y)
   // E
   up(-1.1)
@@ -27,17 +27,17 @@ export function belgique(): Sign {
   up(-0.285)
   bar(-0.285, -0.015, top)
   bar(-0.285, -0.015, low)
-  up(-0.087, low, mid + 0.035)
+  up(-0.015 - s, low, mid + 0.035)
   up(0.158)
   // Q
   up(0.33)
-  up(0.538)
+  up(0.61 - s)
   bar(0.33, 0.61, top)
   bar(0.33, 0.61, low)
   up(0.435, -0.215, 0.025)
   // U
   up(0.74)
-  up(0.948)
+  up(1.02 - s)
   bar(0.74, 1.02, low)
   // E
   up(1.14)

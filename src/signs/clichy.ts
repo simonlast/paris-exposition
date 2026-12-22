@@ -7,7 +7,7 @@ import type { Sign } from './relief.ts'
 // at 300 pixels per metre, and written down here as those pixels.
 type Mark = [letter: string, left: number, right?: number]
 const cap = 0.362,
-  thick = 0.028
+  thick = 0.025
 const metres = (px: number) => px / 300 - 2
 function row(foot: number, marks: Mark[]): Form[] {
   return marks.flatMap(([c, l, r]) => {
@@ -48,28 +48,23 @@ const lines = (rows: Mark[][]) => rows.flatMap((marks, i) => row(feet[i], marks)
 export type ClichyFace = 'corner' | 'front' | 'east' | 'west'
 export function clichySign(face: ClichyFace): () => Sign {
   return () => {
-    const raised = { depth: 0.025, gap: 0.009 }
+    const raised = { depth: 0.018, gap: 0.006 }
     if (face === 'corner') return { ...raised, forms: lines(corner) }
     if (face === 'front') return { ...raised, forms: lines(front) }
     if (face === 'east') {
-      const set = (text: string, foot: number) => {
-        const w = 1.02 / (text.length - (text.includes('I') ? 0.7 : 0))
-        let x = -0.51
-        return [...text].flatMap((c) => {
-          const step = c === 'I' ? w * 0.3 : w,
-            at = x
-          x += step
-          return letter(
-            c,
-            at + (c === 'I' ? 0 : w * 0.12),
-            at + (c === 'I' ? step : w * 0.88),
-            foot,
-            0.63,
-            0.034,
-          )
-        })
+      // Edges in pixels of A45571X, 64 to the metre.
+      // prettier-ignore
+      const name: Mark[][] = [
+        [['P', 650, 661], ['L', 664, 674], ['A', 678, 688], ['C', 691.5, 701], ['E', 705, 714]],
+        [['C', 650, 660.5], ['L', 663.5, 673], ['I', 676, 678.2], ['C', 681, 690.5], ['H', 693.5, 702], ['Y', 705, 714]],
+      ]
+      const x = (px: number) => (px - 682) / 63.7
+      return {
+        ...raised,
+        forms: name.flatMap((marks, i) =>
+          marks.flatMap(([c, l, r]) => letter(c, x(l), x(r!), [0.785, 0.065][i], 0.637, 0.03, 0.46)),
+        ),
       }
-      return { ...raised, forms: [...set('PLACE', 0.785), ...set('CLICHY', 0.065)] }
     }
     const t = 0.026
     return {

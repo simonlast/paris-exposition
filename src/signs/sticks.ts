@@ -4,8 +4,8 @@ import { arc, line, type Form, type Pt } from './pen.ts'
 const ring = (cx: number, cy: number, rx: number, ry: number, a: number, b: number, n = 14) =>
   arc(cx, cy, rx, ry, a, b, n)
 // Strokes in a box w wide, along the middle of the strip.
-const strokes: Record<string, (w: number, h: number) => Pt[][]> = {
-  A: (w, h) => [
+const strokes: Record<string, (w: number, h: number, bar?: number) => Pt[][]> = {
+  A: (w, h, bar = 0.27) => [
     [
       [0, 0],
       [w * 0.47, h],
@@ -13,8 +13,8 @@ const strokes: Record<string, (w: number, h: number) => Pt[][]> = {
       [w, 0],
     ],
     [
-      [w * 0.13, h * 0.27],
-      [w * 0.88, h * 0.27],
+      [w * 0.48 * bar, h * bar],
+      [w * (1 - 0.45 * bar), h * bar],
     ],
   ],
   B: (w, h) => [
@@ -155,9 +155,17 @@ export function strip(path: Pt[], t: number): Form[] {
   }
   return pieces.flatMap((p) => [line(p, t), dot(p[0], t / 2), dot(p[p.length - 1], t / 2)])
 }
-export function letter(c: string, l: number, r: number, foot: number, h: number, t: number) {
+export function letter(
+  c: string,
+  l: number,
+  r: number,
+  foot: number,
+  h: number,
+  t: number,
+  bar?: number,
+) {
   const w = Math.max(0, r - l - t)
-  return strokes[c](w, h - t).flatMap((p) =>
+  return strokes[c](w, h - t, bar).flatMap((p) =>
     strip(
       p.map(([x, y]): Pt => [x + l + t / 2, y + foot + t / 2]),
       t,
