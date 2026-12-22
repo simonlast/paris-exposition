@@ -11,6 +11,7 @@ Simon, 22 December: "you added some like darker circles on the road next to the 
 - Wheel lines follow the kerbs and curve round the basin, as in the air photograph of 24 May 1925.
 
 ## Did not work
+- Breaking the wheel lines with noise stretched north to south. Round the basin it cut them into short, even combs, a new repeat of our own. The noise is now as long as it is wide, and the tyres differ in width and weight.
 - Leaving out all painted tree shade. Trees outside the site cast no real shadow, so they seemed to float.
 
 ## Open

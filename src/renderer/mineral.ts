@@ -297,8 +297,10 @@ ${slabs}
             ${
               bank
                 ? `// Only roads have them, not the promenades south of the basin.
-            float wheels=wheelLines(-zone.x,texture2D(wearMap,lane*vec2(.11,.013)+.17),length(fwidth(surfacePoint.xz)));
-            g.colour*=1.-.3*wheels;`
+            // The noise is as long as it is wide: stretched north to south, it cut
+            // the lines round the basin into short combs.
+            float wheels=wheelLines(-zone.x,texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17),length(fwidth(surfacePoint.xz)));
+            g.colour*=1.-.26*wheels;`
                 : ''
             }
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;

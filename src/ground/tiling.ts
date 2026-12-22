@@ -35,14 +35,16 @@ ${footwayGLSL}
 // distance from the kerb in metres, 'along' any slow noise that breaks them,
 // and 'px' the size of a pixel. Lines too fine to see leave their mean shade.
 float wheelLines(float out_,vec4 along,float px){
-  float x=out_+.5*(along.r-.5)+.22*(along.b-.5);
-  float band=smoothstep(.7,1.5,x)*(1.-smoothstep(4.2,5.6,x));
+  float x=out_+1.3*(along.r-.5)+.5*(along.b-.5);
+  float band=smoothstep(.5,1.9,x)*(1.-smoothstep(3.2,6.4,x+1.6*(along.g-.5)));
   float fine=0.;
-  // Pairs of tyres of unlike width, so that no even comb appears.
-  fine+=(1.-smoothstep(.03,.075+px,abs(fract(x/.43+.31*sin(x*2.3))-.5)*.43))*(1.-smoothstep(.1,.3,px));
-  fine+=(1.-smoothstep(.05,.13+px,abs(fract(x/.97+.2+.23*sin(x*1.1))-.5)*.97))*(1.-smoothstep(.3,.8,px));
-  float mean_=.3*(smoothstep(.1,.3,px)+smoothstep(.3,.8,px));
-  return band*min(1.,fine*.7+mean_)*smoothstep(.22,.62,along.g+.35*(along.b-.5));
+  // Tyres of unlike width and weight, some missing, so that no even comb appears.
+  float a=x/.43+.31*sin(x*2.3), b=x/1.13+.2+.23*sin(x*1.1);
+  float heavyA=fract(sin(floor(a)*12.99)*437.5), heavyB=fract(sin(floor(b)*7.13+2.)*437.5);
+  fine+=heavyA*(1.-smoothstep(.02,.09+px,abs(fract(a)-.5)*.43))*(1.-smoothstep(.1,.3,px));
+  fine+=heavyB*(1.-smoothstep(.03,.24+px,abs(fract(b)-.5)*1.13))*(1.-smoothstep(.3,.8,px));
+  float mean_=.2*(smoothstep(.1,.3,px)+smoothstep(.3,.8,px));
+  return band*min(1.,fine*.7+mean_)*smoothstep(.15,.85,along.g+.5*(along.b-.5));
 }
 `
 
