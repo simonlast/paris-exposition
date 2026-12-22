@@ -46,9 +46,11 @@ fill(M,[[.1190,.080,.0890],[.1225,.055,.0915],[.1255,.030,.0925]],.024,.034,.006
 FA=np.array([[-.0855,-.095,.0770],[-.0790,-.034,.0610],[-.0690,.000,.0545]]);sl,_,G=zone(FA,.02,.022);d=np.minimum(seg(G,FA[0],FA[1],.0140,.0125),seg(G,FA[1],FA[2],.0125,.0105));K[sl]=np.clip(sm_(K[sl],d/h,.008/h),-5,5);fill(K,FA,.018,.026,.0050,.8,2,.0025)
 # his back and seat in one full curve, no bumps set beside each other; the flat place across his shoulders goes
 bk=[at(395,470),at(398,500),at(402,530),at(410,552)]
-fill(K,bk,.030,.060,.0110,.95,4,.0050,lambda G:S((G[...,1]+.285)/.03))
+fill(K,bk,.030,.060,.0110,.95,4,.0050,lambda G:S((G[...,1]+.285)/.03)*S((-.116-G[...,1])/.03))
 fill(K,[at(425,560),at(440,535),at(440,510)],.018,.040,.0100,.85,3,.0040,lambda G:S((G[...,1]+.285)/.03))
-calm(K,[at(400,480),at(412,515),at(418,555)],.030,.085,.0060,3,lambda G:S((G[...,1]+.300)/.06)*S((-.115-G[...,1])/.04))
+calm(K,[at(400,480),at(412,515),at(418,555)],.030,.085,.0060,3,lambda G:S((G[...,1]+.300)/.06)*S((-.120-G[...,1])/.04))
+# his chin and chest meet in one soft hollow, not a torn seam
+fill(K,[[.026,-.098,.108],[.017,-.100,.097],[.000,-.100,.088]],.014,.026,.0040,1.,3,.0022)
 # calves and ankles
 hisL,hisR=np.array([.006,.064]),np.array([.027,.124])
 for n_,c in enumerate((hisL,hisR)):
@@ -64,13 +66,16 @@ for n_,c in enumerate((hisL,hisR)):
     fill(K,[[c[0],top+.020,c[1]],[c[0],top+.040,c[1]]],.018,.030,.0060,1.,3,.0022,lambda G:S((G[...,1]-top-.003)/.008))
     for _ in range(3):fill(K,P,.026,.034,.0075,.8,1,.0050,lambda G:S((G[...,1]-top-.022)/.014))
 for p in([-.004,-.292,.085],[.040,-.292,.135]):calm(K,[np.array(p)-[0,.012,0],np.array(p)+[0,.022,0]],.012,.044,.0055,4)
+for c in(hisL,hisR):calm(K,[[c[0],top+.020,c[1]],[c[0],top+.045,c[1]]],.014,.034,.0040,3,lambda G:S((G[...,1]-top-.006)/.010))
+# the pinch where her left arm meets the chest
+q=at(404,146);print('pinch',q.round(3));calm(M,[at(398,140),q,at(408,154)],.006,.034,.0065,4);fill(M,[q],.012,.030,.0090,.9,3,.0030)
 np.save('fK3.npy',K);np.save('fM4.npy',M)
 def fillet(F):
     for c_,r0,r1 in(((.135,-.045,.085),.030,.045),((-.085,.0,.075),.040,.055)):
         sl,w,_=zone([c_],r0,r1);k_=.0016/h;q_=np.clip(k_-abs(M[sl]-K[sl]),0,None)/k_;F[sl]=F[sl]-q_*q_*k_*.25*w;F[sl]=F[sl]*(1-w)+nd.gaussian_filter(F[sl],.0006/h)*w
     # her left hand closes over his: the thumb's gap and the slits between the fingers filled, as in the plain mass of the bronze
-    fill(F,[[.128,-.020,.090],[.134,-.045,.090]],.024,.036,.0036,1.,3,.0010);fill(F,[[.137,-.050,.076]],.018,.028,.0030,1.,3,.0012);return F
+    fill(F,[[.128,-.020,.090],[.134,-.045,.090]],.024,.036,.0046,1.,4,.0012);fill(F,[[.137,-.050,.076]],.018,.028,.0030,1.,3,.0012);return F
 B=np.load('base.npy');B=np.pad(B,[(0,K.shape[i]-B.shape[i]) for i in range(3)],mode='edge')
-F=nd.gaussian_filter(np.minimum(fillet(np.minimum(M,K)),B),.6);p,q,_,_=marching_cubes(F,0);mm=trimesh.Trimesh(p*h+lo,q[:,::-1],process=False);sp_=mm.split(only_watertight=False);mm=max(sp_,key=lambda e:e.area)
+F=nd.gaussian_filter(sm_(fillet(np.minimum(M,K)),B,.0030/h),.6);p,q,_,_=marching_cubes(F,0);mm=trimesh.Trimesh(p*h+lo,q[:,::-1],process=False);sp_=mm.split(only_watertight=False);mm=max(sp_,key=lambda e:e.area)
 if mm.volume<0:mm.invert()
 print(mm.is_watertight,len(mm.faces),len(sp_));v=np.array(mm.vertices);v[:,1]=np.where(v[:,1]>top,top+(v[:,1]-top)*1.025,v[:,1]);np.savez('T9.npz',v=v.astype('f4'),f=mm.faces.astype('i4'),up=1)
