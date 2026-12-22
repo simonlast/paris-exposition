@@ -133,7 +133,7 @@ function cast(left: boolean, crown: boolean, least: number) {
     front - z,
   ]
   // Little daylight reaches the bottom of a narrow cut.
-  const light = (z: number) => 1 - 0.6 * Math.min(1, z / deep)
+  const light = (z: number) => 1 - 0.3 * Math.min(1, z / deep)
   function face(points: [P, number, number?][]) {
     const v = points.map(([p, z]) => place(p, z))
     if (left) v.reverse()
@@ -245,17 +245,17 @@ function cast(left: boolean, crown: boolean, least: number) {
   const seam = 0.012
   face([
     [[0, foot], 0, 0.8],
-    [[0, 100], seam, 0.62],
-    [[100, 100], seam, 0.62],
+    [[0, 100], seam, 0.84],
+    [[100, 100], seam, 0.84],
     [[100 - inset, foot], 0, 0.8],
   ])
   // prettier-ignore
-  face([[[100 - inset, foot], 0, 0.8], [[100, 100], seam, 0.62], [[100, top], seam, 0.62], [[100 - inset, head], 0, 0.8]])
+  face([[[100 - inset, foot], 0, 0.8], [[100, 100], seam, 0.84], [[100, top], seam, 0.84], [[100 - inset, head], 0, 0.8]])
   if (!crown)
     face([
       [[100 - inset, head], 0, 0.8],
-      [[100, 0], seam, 0.62],
-      [[0, 0], seam, 0.62],
+      [[100, 0], seam, 0.84],
+      [[0, 0], seam, 0.84],
       [[0, head], 0, 0.8],
     ])
 

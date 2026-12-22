@@ -14,6 +14,7 @@ import json, sys
 from pathlib import Path
 import cv2
 import numpy as np
+from scipy import ndimage
 
 from pavilion_panels import panels as pavilions
 
@@ -177,18 +178,36 @@ def drawn(quad, w, h, dark, pale, size):
     return p, lambda q: np.float32(dark) * (1 - q) + np.float32(pale) * q
 
 
-def stone(quad):
-    p, tint = drawn(quad, 124, 960, (.20, .215, .235), (.75, .74, .715), 34)
-    # Bronze bands at 3.8 and 1.95 m are modelled, so the stone above fills them.
-    for y in (3.8, 1.95):
-        k = int((4.69 - y) / 3.74 * 960)
-        p[k - 17:k + 17] = p[k - 51:k - 17][::-1]
+# A45489 has the broad slanting clouds which the night print is too flat to show.
+veins = linear(load('A45489'))
+VK = veins.shape[1] / 2021
+
+
+def clouds(quad, w, h):
+    p = lift(veins, quad, w, h, VK).mean(2)
+    # The thin bronze bands drop out of a tall median.
+    p = ndimage.median_filter(cv2.resize(p, (36, 300), interpolation=cv2.INTER_AREA), (9, 3), mode='nearest')
+    p = p / cv2.GaussianBlur(p, (0, 0), 70, borderType=cv2.BORDER_REFLECT)
+    return np.clip(cv2.resize(cv2.GaussianBlur(p, (0, 0), 1.6), (w, h), interpolation=cv2.INTER_CUBIC), .6, 1.35)
+
+
+def stone(quad, cloud):
+    p, tint = drawn(quad, 124, 960, (.155, .17, .195), (.70, .695, .68), 34)
+    # Bronze bands at 3.75 and 1.9 m are modelled, so the stone above fills
+    # them, and at the head the stone below. Seams are blended.
+    fade = np.clip(np.minimum(np.arange(76), np.arange(76)[::-1]) / 14, 0, 1)[:, None]
+    for k in (236, 712):
+        p[k - 38:k + 38] = p[k - 38:k + 38] * (1 - fade) + p[k - 114:k - 38][::-1] * fade
+    p[:80] = p[80:160][::-1]
     lo, hi = np.percentile(p, (1.5, 97))
-    return tint(np.clip((p - lo) / (hi - lo), 0, 1.05)[..., None])[:, 6:118].copy()
+    t = np.clip((p - lo) / (hi - lo), 0, 1.05)
+    c = clouds(cloud, 124, 960)
+    return (tint(t[..., None]) * c[..., None] ** 1.3)[:, 6:118].copy()
 
 
-panels['grey'] = stone([(393, 470), (497, 452), (536, 1950), (434, 1944)])
-panels['greyside'] = cv2.resize(stone([(498, 456), (597, 503), (634, 1938), (538, 1949)]), (112, 640), interpolation=cv2.INTER_AREA)
+near, third = [(568, 698), (619, 696), (625, 1313), (574, 1313)], [(406, 887), (436, 887), (437, 1281), (407, 1281)]
+panels['grey'] = stone([(393, 470), (497, 452), (536, 1950), (434, 1944)], near)
+panels['greyside'] = cv2.resize(stone([(498, 456), (597, 503), (634, 1938), (538, 1949)], third), (112, 640), interpolation=cv2.INTER_AREA)
 p, tint = drawn([(203, 906), (316, 925), (320, 1026), (202, 998)], 240, 180, (.10, .10, .09), (.80, .79, .72), 60)
 lo, hi = np.percentile(p, (2, 90))
 panels['alabaster'] = tint(np.clip((p - lo) / (hi - lo), 0, 1)[..., None])
