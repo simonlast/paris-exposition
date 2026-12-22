@@ -138,6 +138,10 @@ Release 13 against release 12, and branches against the release that they were b
 | A45514, pergola garden               | esplanade 222f080c       | old      | old    | not kept; tiny flowers in the front pot, lamp in the gap                          |
 | A47099, arcade                       | arcade 3abe1dfa          | new      | new    | kept, 2.5                                                                         |
 | A47963, Diamond pavilion             | esplanade 222f080c       | new      | new    | kept, 2.5 to 2                                                                    |
+| A47967S, Gant pavilion               | Gant 27ba17b3            | new      | new    | kept, 3 to 2                                                                      |
+| A47095, La Maîtrise                  | arcade fe4ca615          | new      | new    | kept, 3 to 2.5, all seventeen pictures                                            |
+| CNAM-XI-30, René Herbst              | shops a7a1c92f           | new      | new    | kept, 2.5; the fascia is now too dark                                             |
+| CNAM-XI-15, Le Batik Français        | shops a7a1c92f           | tie      | tie    | no visible change from 017f1e60                                                   |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
