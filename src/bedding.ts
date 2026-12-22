@@ -741,8 +741,8 @@ const silver = {
   leaf: 0.043,
   height: 0.27,
   dark: [0.1, 0.15, 0.065],
-  fresh: [0.24, 0.32, 0.14],
-  margin: [0.5, 0.54, 0.32],
+  fresh: [0.2, 0.28, 0.145],
+  margin: [0.48, 0.52, 0.37],
 } as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },

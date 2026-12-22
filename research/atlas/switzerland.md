@@ -32,5 +32,5 @@ The bench stands by the south wall in the photograph and doors stand at the corn
 ## Inferred
 
 - The north and east sides repeat the south and west ones, as the plan suggests.
-- The rooms are plain. The pictures above the beam stay dark glass.
+- The shut doors between the slanted cases. No picture shows the rooms, so they are not built. The pictures above the beam stay dark glass.
 - The colours of the doors, tubs and pots.

@@ -10,8 +10,7 @@ export const sill = 0.75
 export const beam = { y: 2.14, h: 0.2, side: 1.75, front: 0.27 }
 export const eave = { out: 0.76, y: 3.02 }
 export const slope = 1.06
-// A room in each corner, and the glazed cases that narrow both doors to the hall.
-export const room = { w: 3.9, d: 2.9 }
+// The glazed cases that narrow both doors.
 export const mouth = { a: 4, b: 5.2, d: 1.15 }
 export const beds = { n: -8.1, s: -2.75, out: 1.05 }
 export const benches: readonly (readonly [number, number, number])[] = [
@@ -46,7 +45,8 @@ export function suisseHit(x: number, z: number, pad: number) {
   const quarter = (l: number, r: number, n: number, f: number) => u > l - pad && u < r + pad && v > n - pad && v < f + pad
   if (quarter(-beds.out * (z > beds.n && z < beds.s ? 1 : 0), wall, 0, deep)) return true
   if (quarter(0, mouth.a, 0, wall) || quarter(mouth.a, mouth.b, mouth.d * 0.5, mouth.d)) return true
-  if (quarter(room.w - 0.1, room.w, 0, room.d) || quarter(0, 0.9, room.d - 0.1, room.d) || quarter(2.6, room.w, room.d - 0.1, room.d)) return true
+  // Behind the shut doors.
+  if (quarter(wall, wide, mouth.d - 0.05, deep)) return true
   for (const [a, b, turn] of benches) if (turn ? box(a - 0.25, a + 0.25, b - 1, b + 1) : box(a - 1, a + 1, b - 0.25, b + 0.25)) return true
   if (box(slatBench.x - 0.2, slatBench.x + 0.2, slatBench.n, slatBench.s)) return true
   for (const [a, b] of seats) if (Math.hypot(x - a, z - b) < 0.25 + pad) return true

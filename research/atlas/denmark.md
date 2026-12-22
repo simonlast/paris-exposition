@@ -30,5 +30,5 @@ The small plate beside the door has its dark end towards the door in II-73 and a
 ## Inferred
 
 - The leaves of the doors, which are in deep shade, and the iron window in the tall opening of the long side.
-- The name. The plate shows small letters of this size in this course, too coarse to read. A column of marks beside the door is not built.
+- Not built, because nobody can read them: small letters in one course beside the door, and a column of marks.
 - The north side repeats the south. The inside: a hall with four small rooms on the plan.

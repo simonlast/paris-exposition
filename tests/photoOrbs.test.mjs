@@ -34,6 +34,7 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
     const { photoOrbs } = await server.ssrLoadModule('/src/photoOrbs.ts')
     const { comparisonViews } = await server.ssrLoadModule('/src/matches.ts')
     const { flightFloor, groundHeight, rad, walkable } = await server.ssrLoadModule('/src/model.ts')
+    const { inFair } = await server.ssrLoadModule('/src/fair.ts')
     for (const [width, height, fov] of [
       [1270, 800, 55],
       [393, 852, 70],
@@ -48,7 +49,9 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
           return false
         }
         const y = m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : 1.62
-        const back = (yaw) => [m.x - Math.sin(yaw * rad) * 2.5, m.z + Math.cos(yaw * rad) * 2.5]
+        // A camera that solves to just inside a house front is seen from the street.
+        const away = inFair(m.x, m.z) ? 2.5 : 8
+        const back = (yaw) => [m.x - Math.sin(yaw * rad) * away, m.z + Math.cos(yaw * rad) * away]
         // Indoors a wall can stand between the photograph and one of these spots.
         return ![0, 180, 90, -90].some((yaw) => {
           const [x, z] = back(yaw)

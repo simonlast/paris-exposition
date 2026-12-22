@@ -1,9 +1,8 @@
 import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { chair } from './autricheGarden.ts'
 import { shrub } from './shrub.ts'
 import { flowers, rosette, type P } from './turquieTiles.ts'
-import { band, block, boxes, corners, deep, dome, eave, gate, long, mast, panels, piers, plinth, porch, spring, tent, tents, wall } from './turquiePlan.ts'
+import { band, block, boxes, deep, dome, eave, gate, long, mast, panels, plinth, porch, spring, tent, tents, wall } from './turquiePlan.ts'
 
 // The Turkish pavilion by Maurice Fildier, with tiles after Alexandre Raymond: white walls with
 // sunk panels, a front of three pointed arches in a field of tiles, saw-toothed parapets and a
@@ -27,7 +26,6 @@ export function turquie() {
   f.at(0, 0, 0, 90, () => backFront(f))
   roofs(f)
   drum(f)
-  inside(f)
   garden(f)
   return f
 }
@@ -153,7 +151,7 @@ function gardenFront(f: Form) {
         f.quad(back[0], back[1], back[2], back[3])
       }
   }
-  doorway(f, door, true)
+  doorway(f, door)
   // The card that says this door is the way out.
   f.at(5.4, 1.9, 0.01, 0, () => {
     f.use('plaster', 0xf7f4ea)
@@ -164,8 +162,9 @@ function gardenFront(f: Form) {
   })
 }
 
-// The open door under its beam, and the light above with turned bars.
-function doorway(f: Form, o: Opening, open: boolean) {
+// The shut door under its beam, and the light above with turned bars. No picture shows the rooms,
+// so nobody looks in.
+function doorway(f: Form, o: Opening) {
   f.use('wood', timber)
   f.box(o.x, band.y, -0.12, 2 * o.half, 0.2, 0.2, 0.012)
   f.use('glass', 0x353c3b)
@@ -183,16 +182,18 @@ function doorway(f: Form, o: Opening, open: boolean) {
   for (const e of [-1, 1]) {
     f.use('wood', timber)
     f.box(o.x + e * (o.half - 0.03), 0.1, -0.12, 0.06, band.y - 0.1, 0.16, 0.006)
-    // Leaves folded back into the hall, or shut.
-    const leaf = () => {
+    f.at(e < 0 ? o.x - o.half : o.x + 0.01, 0, -0.16, 0, () => {
       f.use('wood', timber, 1.1)
       f.box(o.half / 2, 0.12, 0, o.half - 0.03, band.y - 0.14, 0.045, 0.004)
       f.use('wood', timber, 0.9)
       for (const [y, h] of [[0.28, 0.62], [1.02, 0.62], [1.76, 0.7]]) for (const s of [-1, 1]) f.box(o.half / 2, y, s * 0.026, o.half - 0.22, h, 0.014, 0.006)
-    }
-    if (open) f.at(o.x + e * (o.half - 0.05), 0, -0.24, e < 0 ? -84 : -96, leaf)
-    else f.at(e < 0 ? o.x - o.half : o.x + 0.01, 0, -0.16, 0, leaf)
+    })
   }
+  // The strip where the leaves meet, and dark behind them.
+  f.use('wood', timber)
+  f.box(o.x, 0.12, -0.135, 0.075, band.y - 0.14, 0.05, 0.008)
+  f.use('plaster', 0x1d1a17)
+  f.box(o.x, 0.02, -0.26, 2 * o.half + 0.1, spring + o.rise, 0.03)
   f.use('stone', 0xcfc5b2)
   f.box(o.x, 0.005, -0.12, 2 * o.half, 0.1, 0.5, 0.012)
 }
@@ -219,7 +220,7 @@ function longFront(f: Form, m: (x: number) => number, middle: number) {
     const [l, r] = span(a, b)
     pier(f, l, r, eave)
   }
-  doorway(f, door, true)
+  doorway(f, door)
   // Two steps between low cheeks, as on the plan.
   f.use('stone', 0xd8cfbd)
   f.box(m(middle), 0, 0.36, 2.5, 0.05, 0.72, 0.012)
@@ -237,7 +238,7 @@ function backFront(f: Form) {
   border(f, o)
   for (const [a, b] of [[0, x - 1.25], [x + 1.25, w]]) bandOf(f, a, b)
   for (const [a, b] of [[0, 0.6], [0.75, 1.3], [2.8, 3.4], [8.9, 9.5], [11.2, 11.7], [11.75, w]]) pier(f, a, b, eave)
-  doorway(f, o, false)
+  doorway(f, o)
 }
 
 // Eaves that slope out over boards on small brackets, with a white face.
@@ -384,52 +385,6 @@ function drum(f: Form) {
   })
 }
 
-// A hall in three aisles behind an eight-sided room under the dome. No picture shows it, so it is
-// plain.
-function inside(f: Form) {
-  f.use('stone', 0xb8ab95)
-  f.box(long / 2, 0.02, deep / 2, long - 2 * wall + 0.2, 0.08, deep - 2 * wall + 0.2)
-  for (let x = wall + 0.45; x < long - wall; x += 0.45) {
-    f.use('stone', 0x8f836f)
-    f.box(x, 0.1, deep / 2, 0.008, 0.001, deep - 2 * wall)
-  }
-  for (let z = wall + 0.45; z < deep - wall; z += 0.45) f.box(long / 2, 0.1, z, long - 2 * wall, 0.001, 0.008)
-  f.use('plaster', shade)
-  const [w, d] = [long - 2 * wall, deep - 2 * wall]
-  // Walls seen from the rooms, cut at the doors.
-  const inner = (x: number, z: number, turn: number, span: number, door?: P) =>
-    f.at(x, 0, z, turn, () => f.slab(rect(0, span, 0.1, 5.3), -0.02, 0.02, door ? [rect(door[0], door[1], 0.1001, band.y)] : []))
-  const middle = (porch.a + porch.b) / 2
-  inner(wall, wall, 0, w, [middle - 0.8 - wall, middle + 0.8 - wall])
-  inner(long - wall, deep - wall, 180, w, [long - wall - middle - 0.8, long - wall - middle + 0.8])
-  f.at(wall, 0, deep - wall, -90, () => f.slab(rect(0, d, 0.1, 5.3), -0.02, 0.02))
-  f.at(long - wall, 0, wall, 90, () => f.slab(rect(0, d, 0.1, 5.3), -0.02, 0.02, [rect(d / 2 - 0.63, d / 2 + 0.63, 0.1001, band.y)]))
-  // Skirting of stone, open at the doors.
-  f.use('stone', 0xa99a80)
-  for (const z of [wall, deep - wall])
-    for (const [a, b] of [[wall, middle - 0.8], [middle + 0.8, long - wall]]) f.box((a + b) / 2, 0.1, z, b - a, 0.22, 0.08, 0.008)
-  f.box(wall, 0.1, deep / 2, 0.08, 0.22, d, 0.008)
-  for (const [a, b] of [[wall, deep / 2 - 0.63], [deep / 2 + 0.63, deep - wall]]) f.box(long - wall, 0.1, (a + b) / 2, 0.08, 0.22, b - a, 0.008)
-  // Ceiling round the opening of the dome.
-  const [l, r, n, s] = [dome.x - 2.6, dome.x + 2.6, dome.z - 2.6, dome.z + 2.6]
-  f.use('plaster', 0xefe9db)
-  f.box((r + long) / 2, 5.3, deep / 2, long - r, 0.1, deep - 0.2)
-  f.box(l / 2, 5.3, deep / 2, l, 0.1, deep - 0.2)
-  f.box((l + r) / 2, 5.3, n / 2, r - l, 0.1, n)
-  f.box((l + r) / 2, 5.3, (s + deep) / 2, r - l, 0.1, deep - s)
-  f.lathe(dome.x, dome.z, [[13.4, 0], [13.2, 1.4], [12.4, 2.5], [11.2, 3], [5.3, 3.25]], 32)
-  const post = (x: number, z: number, a: number, b: number, turn: number) =>
-    f.at(x, 0, z, turn, () => {
-      f.use('plaster', shade)
-      f.box(0, 0.1, 0, a, 5.2, b, 0.015)
-      f.use('stone', 0xa99a80)
-      f.box(0, 0.1, 0, a + 0.05, 0.22, b + 0.05, 0.01)
-      f.box(0, 4.1, 0, a + 0.08, 0.12, b + 0.08, 0.015)
-    })
-  for (const [x, z, a, b] of piers) post(x, z, a, b, 0)
-  corners.forEach(([x, z], i) => post(x, z, 1.1, 0.34, i === 0 || i === 3 ? -45 : 45))
-}
-
 function garden(f: Form) {
   for (const [x, z] of boxes) {
     f.use('wood', 0x9a8767)
@@ -439,7 +394,6 @@ function garden(f: Form) {
     for (const [dz, h, r] of [[-0.55, 1.15, 0.44], [0.02, 1.4, 0.5], [0.58, 1.05, 0.42]])
       shrub(f, { x, z: z + dz, y: 0.4, rx: r * 0.85, rz: r, h, square: 2, crown: 0.8, foot: 0.6, leaf: 0.075, density: 420, colours: [0x2d4125, 0x3a5230, 0x4b663b, 0x5f7a49] })
   }
-  chair(f, long + 0.35, 0, deep - 1.75, 80)
   // The mast, wound with a dark band.
   const [x, z] = mast
   const [r, high, turns] = [0.115, 18.2, 34]

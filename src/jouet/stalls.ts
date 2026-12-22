@@ -46,125 +46,19 @@ function bracket(f: Form, x: number) {
     f.slab(fish, -0.035, 0.07, [], true)
   })
 }
-// Skittles, balls, bricks, drums and a cart on the shelf behind the glass.
+// Small dressed figures with a few plain boxes among them. The plates show no other goods.
 function toys(f: Form, w: number, y: number, far: number) {
-  const reds = [0x8f4634, 0xb8944a, 0x4a5f7c, 0x56705a, 0xcfc4aa, 0x7a5638, 0xa88968]
-  const pick = () => reds[Math.floor(f.random() * reds.length)]
   let x = -w / 2 + 0.16
   while (x < w / 2 - 0.12) {
-    const kind = Math.floor(f.random() * 6.6),
-      z = far - 0.13 * f.random()
-    if (kind === 0) {
-      const r = 0.045 + 0.05 * f.random()
-      f.use('plaster', pick())
-      const dome = Array.from({ length: 9 }, (_, i) => {
-        const a = -Math.PI / 2 + (i * Math.PI) / 8
-        return [y + r + r * Math.sin(a), r * Math.cos(a)]
-      })
-      f.lathe(x, z, dome.slice(0, 5), 14)
-      f.use('plaster', pick())
-      f.lathe(x, z, dome.slice(4), 14)
-      x += 2 * r + 0.06
-    } else if (kind === 1) {
-      for (let i = 0; i < 4; i++) {
-        const X = x + i * 0.06,
-          Z = z + (i % 2) * 0.06
-        f.use('plaster', i % 2 ? 0xe6dcc4 : 0xd8b27a)
-        f.lathe(
-          X,
-          Z,
-          [
-            [y, 0.018],
-            [y + 0.05, 0.028],
-            [y + 0.11, 0.013],
-            [y + 0.13, 0.019],
-            [y + 0.155, 0.012],
-            [y + 0.16, 0],
-          ],
-          9,
-        )
-        f.use('plaster', 0xb4482f)
-        f.lathe(
-          X,
-          Z,
-          [
-            [y + 0.1, 0.0165],
-            [y + 0.115, 0.0165],
-          ],
-          9,
-        )
-      }
-      x += 0.29
-    } else if (kind === 2) {
-      let h = y
-      for (let i = 0; i < 3; i++) {
-        const s = 0.1 - i * 0.02
-        f.use('plaster', pick())
-        f.at(x, h, z, f.random() * 50, () => f.box(0, 0, 0, s, s, s, 0.004))
-        h += s
-      }
-      x += 0.17
-    } else if (kind === 3) {
-      f.use('plaster', pick())
-      f.lathe(
-        x + 0.03,
-        z,
-        [
-          [y, 0.075],
-          [y + 0.1, 0.075],
-        ],
-        16,
-      )
-      f.use('plaster', 0xe6dcc4)
-      f.lathe(
-        x + 0.03,
-        z,
-        [
-          [y, 0.08],
-          [y + 0.014, 0.08],
-          [y + 0.014, 0.075],
-          [y + 0.086, 0.075],
-          [y + 0.086, 0.08],
-          [y + 0.1, 0.08],
-          [y + 0.1, 0],
-        ],
-        16,
-      )
-      x += 0.22
-    } else if (kind === 4) {
-      // Horse on wheels, cut from board.
-      f.use('plaster', 0xe6dcc4)
-      f.slab(
-        [
-          [x, y + 0.05],
-          [x + 0.02, y + 0.05],
-          [x + 0.03, y + 0.1],
-          [x + 0.11, y + 0.1],
-          [x + 0.12, y + 0.05],
-          [x + 0.14, y + 0.05],
-          [x + 0.14, y + 0.15],
-          [x + 0.16, y + 0.2],
-          [x + 0.2, y + 0.19],
-          [x + 0.2, y + 0.215],
-          [x + 0.16, y + 0.25],
-          [x + 0.14, y + 0.245],
-          [x + 0.1, y + 0.17],
-          [x + 0.02, y + 0.165],
-          [x - 0.02, y + 0.12],
-          [x - 0.01, y + 0.1],
-        ],
-        z,
-        0.022,
-        [],
-        true,
-      )
-      f.use('plaster', pick())
-      f.box(x + 0.07, y + 0.035, z + 0.01, 0.2, 0.016, 0.07)
-      f.box(x + 0.07, y, z + 0.01, 0.16, 0.035, 0.05, 0.01)
-      x += 0.28
+    const z = far - 0.13 * f.random()
+    if (f.random() < 0.24) {
+      const [a, h] = [0.1 + 0.07 * f.random(), 0.05 + 0.06 * f.random()]
+      f.use('plaster', 0xb9ae98, f.vary(0.12))
+      f.at(x + 0.03, y, z, 16 * (f.random() - 0.5), () => f.box(0, 0, 0, a, h, a * 0.7, 0.004))
+      x += a + 0.09
     } else {
-      doll(f, x + 0.05, y, z, 0.3 * f.vary(0.2), 0)
-      x += 0.24
+      doll(f, x + 0.05, y, z, 0.25 * f.vary(0.3), 40 * (f.random() - 0.5))
+      x += 0.2 + 0.13 * f.random()
     }
   }
 }

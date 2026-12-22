@@ -159,7 +159,8 @@ Code in `src/outer/suisse.ts`, measures in `src/outer/suissePlan.ts`. [Measureme
 
 - A ministry photograph, which we may only link, fits plan V to about 5 cm. A45553 shows the east side in colour behind the Greek house.
 - Plan V fits the air photograph well at the bridge but drifts to the west. Here it is tied to the two trees in the photograph, to the Greek house and to the vertical air photograph. Those three agree on a place 2 m east of the plan.
-- Open: the pictures above the white beam, which cannot be read, and the rooms.
+- Open: the pictures above the white beam, which cannot be read.
+- The doors are shut and the windows look on dark, because no picture shows the rooms.
 
 ## The Turkish pavilion (plot 78b)
 
@@ -168,7 +169,8 @@ By Maurice Fildier. Code in `src/outer/turquie.ts` and `src/outer/turquieTiles.t
 - One postcard, which we may only link, shows the front to the garden. Its arches, tiles and flowers are traced from it. The other three fronts are inferred from the plan.
 - The dome is cream. A45418 shows it in colour, with the mast and the flag. Do not make it grey as on the postcard.
 - Shares its plan number with La Corne d'Or, which keeps `78`.
-- Open: the tiled fountain in the hall, of which no picture was found, and a photograph of any other front.
+- The doors are shut, because no picture shows the hall or its tiled fountain.
+- Open: a photograph of any other front.
 
 ## The Austrian pavilion (plot 63)
 
