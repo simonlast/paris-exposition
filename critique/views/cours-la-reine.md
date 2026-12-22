@@ -700,6 +700,18 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 5. Grand Palais dome is too exposed
 6. Road is one smeared grey; the plate has pale ground
 
+**cours 9f41322a, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. The statue of Welcome is a waxy mannequin without a face or fingers, and the relief on her pedestal is pasted triangles; the photograph shows only a faint texture there
+2. A third of the picture is one blank grey sheet of road
+3. The piers are one even tone of plaster with ruler-sharp edges, and their caps have turned pale tan like plastic; the photograph's are darker
+4. The Eiffel Tower stands clear at the left, where the photograph has only trees and sky
+5. The trees at the far left are low and stringy; the photograph has one tall mass beside the pier, and all the greens are too bright
+6. The kiosks are plain stepped boxes without the dark domed top
+7. The building behind the right pier is missing, and the barrier blocks are smooth and moulded
+
 **Next:** The statue of welcome is a tan mannequin: a blank ball for a head, mitten hands, wide hips and a rippled skirt. The plate has a slim pale figure with a modelled face, a hem at the hips and open palms.
 
 ## A47063S

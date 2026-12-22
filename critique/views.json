@@ -8586,6 +8586,31 @@
      "Road is one smeared grey; the plate has pale ground"
     ],
     "holds": "Won all eight pictures against release 15."
+   },
+   {
+    "release": "cours 9f41322a",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The statue of Welcome is a waxy mannequin without a face or fingers, and the relief on her pedestal is pasted triangles; the photograph shows only a faint texture there",
+     "A third of the picture is one blank grey sheet of road",
+     "The piers are one even tone of plaster with ruler-sharp edges, and their caps have turned pale tan like plastic; the photograph's are darker",
+     "The Eiffel Tower stands clear at the left, where the photograph has only trees and sky",
+     "The trees at the far left are low and stringy; the photograph has one tall mass beside the pier, and all the greens are too bright",
+     "The kiosks are plain stepped boxes without the dark domed top",
+     "The building behind the right pier is missing, and the barrier blocks are smooth and moulded"
+    ],
+    "holds": "The ring of piers fits the photograph, trees fill the gaps behind the statue and between the piers, and the Grand Palais is mostly hidden as it should be"
    }
   ],
   "pictures": [
