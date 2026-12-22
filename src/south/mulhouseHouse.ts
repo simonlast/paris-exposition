@@ -392,13 +392,13 @@ function walls(glazed = false) {
     parts.push(slab(wx, 0, front + s * 0.05, 1.5, 2.5, 0.16, timber))
     for (const q of [-1, 1]) {
       parts.push(slab(wx + q * 0.35, 0.1, front + s * 0.12, 0.58, 2.2, 0.09, white))
-      panes.push(slab(wx + q * 0.35, 0.95, front + s * 0.155, 0.44, 1.2, 0.05, 0x2f3b40))
+      panes.push(slab(wx + q * 0.35, 0.95, front + s * 0.155, 0.44, 1.2, 0.05, 0x1b2021))
       parts.push(slab(wx + q * 0.35, 1.5, front + s * 0.17, 0.44, 0.04, 0.05, white))
       parts.push(
         stick([wx + q * 1.2, 1.75, front], [wx + q * 1.2, 2.55, front + s * 1.0], 0.09, 0.1, timber),
       )
       parts.push(slab(wx + q * 1.7, 0.95, front + s * 0.04, 0.62, 1.3, 0.09, timber))
-      panes.push(slab(wx + q * 1.7, 1.02, front + s * 0.08, 0.46, 1.16, 0.06, 0x35424a))
+      panes.push(slab(wx + q * 1.7, 1.02, front + s * 0.08, 0.46, 1.16, 0.06, 0x1d2223))
       parts.push(slab(wx + q * 1.7, 1.62, front + s * 0.1, 0.46, 0.035, 0.05, white))
     }
     // Three-light window beside the gable, with looped white curtains. A47222.
@@ -412,7 +412,7 @@ function walls(glazed = false) {
         const l = w / n - 0.08,
           at = x + ((i + 0.5) / n - 0.5) * w
         parts.push(slab(at, 0.94, back + s * 0.075, l, 1.46, 0.07, white))
-        panes.push(slab(at, 0.98, back + s * 0.09, l - 0.07, 1.38, 0.06, 0x35424a))
+        panes.push(slab(at, 0.98, back + s * 0.09, l - 0.07, 1.38, 0.06, 0x1d2223))
         parts.push(slab(at, 1.98, back + s * 0.1, l, 0.035, 0.06, white))
         // Curtain drawn to the outer jamb, narrowing downwards.
         if (i !== 1 || n < 3)

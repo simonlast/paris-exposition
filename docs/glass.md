@@ -23,7 +23,7 @@ Panes in one plane share a mirror, cut to the part of the picture they fill and 
 
 Each pane hangs up to 0.2° out of true and is faintly wavy. The film of dust is thicker at the edges.
 
-A house window works out its mirror per pixel, without drawing anything twice. One ray leaves the glass and meets the gravel, a soft line of trees and pale fronts 24 m off, or the real sky above. The line stands in the world, so it slides over the panes as you walk. What stands there is inferred, not what is really opposite.
+A house window works out its mirror per pixel, without drawing anything twice. One ray leaves the glass and meets the gravel, a soft line of trees and pale fronts 42 m off, or the real sky above. The line stands in the world, so it slides over the panes as you walk. What stands there is inferred, not what is really opposite.
 
 ## Traps
 
@@ -34,4 +34,5 @@ A house window works out its mirror per pixel, without drawing anything twice. O
 
 - Cube pictures of 256 texels a side for each shop. Every texel was six pixels wide.
 - Tinted glass that reflects only an average sky. It looks like no glass at all, and 55 of the panes had it.
-- Mirrored fronts with crisp window openings, in house windows. They read as brown blocks with slanting black bars. Old glass shows soft shapes only.
+- Mirrored fronts with crisp window openings, in house windows. They read as brown blocks with slanting black bars. Leaves break them up now.
+- Waves of half a degree in small panes. The mirrored trees turned into drips and wood grain. A tenth of that is enough; the tilt from pane to pane does the rest.

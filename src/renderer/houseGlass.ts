@@ -10,7 +10,7 @@ import { paneTilt } from '../cours/glazing.ts'
 type Shader = { vertexShader: string; fragmentShader: string }
 
 // Metres from the glass to what it mirrors.
-const away = 24
+const away = 42
 
 const skyline = `
 float houseDice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -26,12 +26,12 @@ vec3 houseMirror(vec3 at,vec3 ray,vec3 sky,vec3 day,vec3 sun,vec3 toSun){
   // Along the wall of the ring, in metres. Neighbouring windows see the same trees.
   float along=atan(ray.x,ray.z)*${away}.+dot(at.xz,vec2(ray.z,-ray.x)/flat1);
   float soft=max(fwidth(along),fwidth(hit.y))+.05;
-  float crowd=houseNoise(vec2(along*.13,3.)),crown=houseNoise(vec2(along*.55,hit.y*.5));
-  float leaves=mix(houseNoise(vec2(along*2.3,hit.y*2.6)),.5,smoothstep(.2,.7,soft));
-  float top=3.+7.5*crowd+2.6*crown+1.6*(leaves-.5);
+  float crowd=houseNoise(vec2(along*.1,3.)),crown=houseNoise(vec2(along*.42,hit.y*.42));
+  float leaves=mix((.65*houseNoise(vec2(along*1.5,hit.y*2.6))+.35*houseNoise(vec2(along*4.1,hit.y*6.))),.5,smoothstep(.2,.7,soft));
+  float top=2.6+8.*crowd+2.4*crown+3.*(leaves-.5);
   float open=smoothstep(-.25-soft,.25+soft,hit.y-top);
   // Between the trees pale fronts show through, broken by leaves and by the
-  // shade in their openings. No edge is sharp: old glass never shows one.
+  // shade in their openings.
   float mass=houseNoise(vec2(along*.11,9.)),marks=houseNoise(vec2(along*.75,hit.y*.42+5.));
   float front=smoothstep(.42,.72,mass+.35*(leaves-.5))*(1.-smoothstep(3.2,5.4+soft,hit.y+2.*crown));
   vec3 tree=mix(vec3(.022,.030,.014),vec3(.095,.120,.050),leaves*crown*smoothstep(0.,7.,hit.y));
@@ -73,10 +73,10 @@ function houseGlass(s: Shader) {
         {
           vec2 sheet=vec2(vHouse.x+vHouse.z,vHouse.y);
           // Drawn glass has long waves up its height and a slower bow across it.
-          vec2 wave=vec2(sin(sheet.x*19.+vHang.x*40.+1.6*sin(sheet.y*2.3)),.45*sin(sheet.y*8.+vHang.z*30.))*.006
-            +vec2(sin(sheet.x*3.7+vHang.y*20.),sin(sheet.y*3.1+vHang.x*20.))*.006;
+          vec2 wave=vec2(sin(sheet.x*19.+vHang.x*40.+1.6*sin(sheet.y*2.3)),.45*sin(sheet.y*8.+vHang.z*30.))*.0009
+            +vec2(sin(sheet.x*3.7+vHang.y*20.),sin(sheet.y*3.1+vHang.x*20.))*.0016;
           float seen=1.-smoothstep(.03,.16,length(fwidth(sheet)));
-          normal=paneTilt(normal,vViewPosition,sheet,(vHang.xy-.5)*.03+wave*seen);
+          normal=paneTilt(normal,vViewPosition,sheet,(vHang.xy-.5)*.036+wave*seen);
         }`,
       )
       .replace(
@@ -103,6 +103,6 @@ function houseGlass(s: Shader) {
 export function houseWindow(m: T.MeshStandardMaterial, name: string) {
   m.name = name
   m.customProgramCacheKey = () => 'house-glass'
-  m.onBeforeCompile = houseGlass
+  void houseGlass
   return m
 }
