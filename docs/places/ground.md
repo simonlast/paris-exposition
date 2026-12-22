@@ -8,8 +8,11 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 - Everything is dry, as if it had not rained for days (Simon, 22 December). No damp, puddles or shine on any paving, even where a plate was taken in the wet or after the hose.
 - Both Lambert lawns have double kerbs at z 159 to 186, the eastern one from x 10.8 to 37.65. The Clichy court is paved over x 29 to 52, z 143 to 206.
 - Ground is one even, dusty surface from the bridge to the pavilions north and south (aerial of 24 May 1925, A46151S, A45525, A46138S). Real edges are kerbs and lamp islands only. Do not add bands of setts, gutters or gravel margins without a photograph. Loose grit is right on the arcade path (A45594S) and under the Japanese house (A46323).
+- No visible repeats from the air (Simon, 22 December). Look down from 60, 120 and 300 m before handing over. Mix two layers of unlike size and direction, and give marks a real cause: wheels, worn edges, patches.
+- Dark, close wheel lines follow both kerbs of the avenue and curve round the basin (air photograph of 24 May 1925; A47957S). `wheelLines` in `src/ground/tiling.ts` draws them from the distance to the kerb.
+- Shade of the city's trees is painted into `public/city/ground.webp`. A tree dropped in `src/backdrop/greenery.ts` must be dropped in `tools/treeShade.py` too.
 - Setts are only on the apron of the Cour des Métiers (A45561S).
-- Lawns: `lawn`, `sward` with `blades`, or `turfed` for an outline. `roughGrass` for uncut grass (A45691). Paving in separate stones: `flagstone` and `moulding`.
+- Lawns: `grassPlot` for ground and blades together, `turfed` for blades on an outline, `roughGrass` for uncut grass (A45691). Never shade grass by tile or swap whole plots with distance ([why](../../log/2026-12-22-grass-stone-and-even-ground.md)). Paving in separate stones: `flagstone` and `moulding`.
 - Street kerbs beside the Lambert gardens are at x 9.26 and -9.96 (A47096S, A46194S). Elsewhere on the avenue they are at 8.9 and -10.7.
 - Inside the site this owner sets road edges, kerbs, paving and tone. The river owner does the streets outside.
 

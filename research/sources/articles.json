@@ -254,6 +254,17 @@
   ],
   "licence": "Link only"
  },
+ "stryjenska-seasons": {
+  "type": "article",
+  "title": "Dwa spojrzenia: Pory roku Zofii Stryjeńskiej",
+  "archive": "Sztuka dwa razy",
+  "link": "https://sztukadwarazy.substack.com/p/dwa-spojrzenia-pory-roku-zofii-stryjenskiej",
+  "shows": "Whole pictures of May and June and of September and October in black and white, and fragments in colour.",
+  "supports": [
+   "mural-stryjenska"
+  ],
+  "licence": "Link only"
+ },
  "worldfairs-shops": {
   "type": "article",
   "title": "Les boutiques du pont Alexandre III",

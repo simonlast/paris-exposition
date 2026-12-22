@@ -1,4 +1,4 @@
-import { turfed } from '../gardens.ts'
+import { grassPlot } from '../gardens.ts'
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
 import { Form, type XYZ } from './form.ts'
@@ -610,28 +610,11 @@ export function czechLawn() {
     const reach = (czechSite.lawn * Math.SQRT1_2 * 0.93) / Math.cos(a - Math.PI / 4)
     return 0.075 + rise * Math.max(0, 1 - Math.hypot(px - x, pz - z) / reach)
   }
-  turfed(edge, height)
+  grassPlot('czech-lawn', edge, height)
 }
 function lawn(f: Form) {
   const { x, z } = czechSite.fountain
-  const slices = 3
   const edge = bed()
-  f.use('lawn', 0xffffff)
-  for (let i = 0; i < slices; i++) {
-    const y = 0.055 + i * 0.005
-    f.level(i / 4)
-    for (let k = 0; k < edge.length; k++) {
-      const [a, b] = [edge[k], edge[(k + 1) % edge.length]]
-      f.tri([x, y + rise, z], [a[0], y, a[1]], [b[0], y, b[1]], undefined, [
-        x,
-        z,
-        a[0],
-        a[1],
-        b[0],
-        b[1],
-      ])
-    }
-  }
   // Turf under the blades, closing the bed down to the walk.
   f.use('stone', 0x59643a)
   for (let k = 0; k < edge.length; k++) {

@@ -24,6 +24,8 @@ from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, P
 from shapely.geometry.polygon import orient
 from shapely.ops import linemerge, unary_union
 
+from treeShade import tree_shade
+
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / '.test/bdtopo')
 # The survey frame of research/bridge-survey/axes: x east, z south.
@@ -478,17 +480,12 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
         g.polygon(at([(x + e[0], z + e[1]) for x, z in ring]), fill=255)
         for a, b in zip(ring, ring[1:]):
             g.polygon(at([a, b, (b[0] + e[0], b[1] + e[1]), (a[0] + e[0], a[1] + e[1])]), fill=255)
-    for x, z, h in trees:
-        h = abs(h)
-        a = 0.62 * h * np.array([sx, sz])
-        r = 0.33 * h
-        x, z = x + a[0], z + a[1]
-        g.ellipse(at([(x - r, z - r), (x + r, z + r)])[0] + at([(x + r, z + r)])[0], fill=255)
     light = light.resize((w, d), Image.BOX).filter(ImageFilter.GaussianBlur(0.6))
     built = raster([o[0] for o in inside]).resize((w, d), Image.BOX)
     # Sky closed off by nearby fronts.
     near = np.asarray(built.filter(ImageFilter.GaussianBlur(7)), 'f4') / 255
     sun = 1 - np.asarray(light, 'f4') / 255
+    sun *= 1 - tree_shade((w, d), (X0, Z0), CELL, trees, SUN)
     red = 255 * (0.12 + 0.88 * sun) * (1 - 0.55 * np.clip(near * 1.4, 0, 1))
     turf = np.asarray(raster(green).resize((w, d), Image.BOX).filter(ImageFilter.GaussianBlur(1.2)))
     # Carriageways: four metres off a front, or as surveyed in open ground.

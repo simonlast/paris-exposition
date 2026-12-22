@@ -1,0 +1,80 @@
+name: Publish a build
+# Puts one commit of main live, using the files that were checked. "Verify and
+# publish" calls it after each merge. To go back to an earlier release, start it
+# by hand with that release's commit (about a minute and a half):
+#   gh api -X POST repos/simonlast/paris-exposition/actions/workflows/publish.yml/dispatches \
+#     -f ref=main -f 'inputs[commit]=<commit>'
+# The next merge publishes main again, so revert or fix the fault there.
+on:
+  workflow_call:
+    inputs:
+      commit: { type: string, required: true }
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit of main to put live
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://simonlast.org/paris-exposition/
+    env:
+      COMMIT: ${{ inputs.commit }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - id: plan
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo '::error::Give the full commit'; exit 1; }
+          where=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$COMMIT" --jq .status)
+          [[ "$where" =~ ^(identical|behind)$ ]] || { echo '::error::That commit is not on main'; exit 1; }
+          git fetch --depth=1 origin "$COMMIT"
+          key=$(bash tools/publish/key.sh "$COMMIT")
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          live=$(curl -fsS --max-time 10 "https://simonlast.org/paris-exposition/release.json?$RANDOM" || true)
+          echo "Live now: $live. Asked for: $key"
+          # Notes and tests change nothing for a visitor.
+          case "$live" in *"\"build\":\"$key\""*) echo '::notice::Already live' ;; *) echo 'go=true' >> "$GITHUB_OUTPUT" ;; esac
+      - if: steps.plan.outputs.go
+        run: bash tools/publish/prepare.sh "$COMMIT"
+      # Set these aside before the older ones join them.
+      - if: steps.plan.outputs.go
+        run: cp -r dist/assets "$RUNNER_TEMP/live-assets" && bash tools/publish/keep.sh
+      - if: steps.plan.outputs.go
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: first
+        if: steps.plan.outputs.go
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.first.outcome == 'failure'
+        run: sleep 15
+      - if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - if: steps.plan.outputs.go
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-assets
+          path: ${{ runner.temp }}/live-assets
+          retention-days: 7
+      - if: steps.plan.outputs.go
+        run: bash tools/publish/live.sh "${{ steps.plan.outputs.key }}"

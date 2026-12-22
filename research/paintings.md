@@ -32,22 +32,24 @@ All four are autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC
 
 ### Cleaning, 22 December 2026
 
-`tools/restore.py` starts from the same four plates and writes the picture now on the wall.
+`tools/restore.py` starts from the same four plates and writes the picture now on the wall. It is the third method. The first two, one that kept only what separate plates share and one that sharpened, are described in `crafts/paintings.md`.
 
-1. The lightness is split into six scales. At each one a mark is kept only as far as separate plates share it, and faint broad patches go. The finest scale agrees only 14% on average, which is mostly film grain, and the broadest 94%.
-2. Hand-drawn lines in `tools/adlerRegions.json` name nine paints: sky, white, ground, two flesh tones, madder, blue dress, green dress and hair. A random walker grows them to the drawn edges.
-3. Each paint takes one colour, with a quarter to two fifths of its own slow changes kept. The blue is the June plate's, where the sky is 0.45, 0.52, 0.80 of the cloud beside it. The autumn plates show 0.6 to 0.7 in all three, because of haze and faded dyes.
-4. The wall is drawn at 263 pixels to the metre. Lines are sharpened across and smoothed along. A faint tooth of lime and brush, about 1% in lightness, is generated and is not evidence.
+1. The plates are averaged, with most weight on A45415 for its hues. The grain is measured on flat patches in twelve strips and removed with BM3D. About a fifth of what was removed goes back.
+2. Each patch of paint takes one calm hue, averaged over 11 pixels of the wall where lightness and hue agree. Colour is then raised 1.85 times to make up for faded dyes, and the sky by 1.3 times only, which keeps it slate blue.
+3. Bare plaster and white cloud show how unevenly the plates are lit. That drift is taken out of the whole wall.
+4. Lines in `tools/adlerRegions.json` name nine paints. They are used only to calm broad patches in sky and skin, away from every contour.
+5. Two thirds of the haze is lifted with one curve for the whole wall.
+6. The wall is drawn at 263 pixels to the metre with no sharpening. A faint tooth of lime, under 1% in lightness, is generated and is not evidence.
 
 A learned upscaler was not used. The published ones that look sharpest also invent faces, which cannot be checked here.
 
 ### What was restored
 
 - Where the canopy hides the wall in every plate, nothing is painted. The door surround covers it.
-- One dark blot on the seated woman’s veil and a few emulsion spots were filled from the paint around them.
-- The outermost 5 cm of the border is continued from the border beside it, because a shadow falls there.
-- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral. Flesh and hair are set a little warmer and darker than the plates measure.
-- Stains and streaks that sat on the wall itself by October are evened out too, since the fresco was new that spring.
+- Two dark spots on the emulsion were filled from the paint around them.
+- The grey border is one plain colour, because a shadow falls on it in every plate.
+- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral. No paint is given a colour that the plates do not show.
+- Broad stains that sat on the wall by October are partly evened out, since the fresco was new that spring.
 
 ## Three sgraffiti · Joseph Bouchon
 
@@ -132,14 +134,39 @@ The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other h
 | March, April | A73293, Auguste Léon, CC0 | Colour. About a third of the picture is in view |
 | May, June | A73293 | Colour. A fifth stands behind a column |
 | July, August | A45684S, Auguste Léon, CC0 | Colour. The left sixth stands behind a column |
-| November, December and January, February | Photograph credited to garvest.com, CC BY 3.0, on [zpe.gov.pl](https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx) | Black and white. 70 to 80% in view |
-| September, October | none found | Plain blue, the ground seen on the sliver in A45684S |
+| November, December and January, February | Photograph credited to garvest.com, CC BY 3.0, on [zpe.gov.pl](https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx) | Black and white photograph with inferred colours. 70 to 80% in view |
+| September, October | no open photograph | Inferred: wreaths and pilasters from her other walls on the blue ground seen on the sliver in A45684S, and no figures |
 
 1. The flower tiles have one layout on all walls. It gives every plate its camera, to 2 or 3 scan pixels, and with it each wall laid flat.
 2. The same tiles were painted in the same yellow, so their brightness measures the light on each wall. That is evened out.
-3. Strips behind columns get the plain ground of the picture. No figure is added.
-4. November to February stay in one warm grey, because no source records their colours.
+3. Strips behind columns are inferred. One of her flower pilasters stands in each, because the gaps are about as wide as a pilaster and a pilaster divides pictures on every wall. It covers up to 4 cm of the photographed picture at the cut. The right end of March carries her leaf band upright.
+4. The blue part of March and the whole of September and October carry garlands from March, sprays from July, a flower tile and the grass at the foot of May. Mirrored garlands close into wreaths, which her own pictures do not do. No figure is added.
+5. November to February have inferred colours. The light and dark are the photograph's. The colours are measured on her walls that are known in colour, muted, and matched like with like: leaves, white shirts, turf, carts. They are a guess, not a record.
 
 The order of the walls round the hall is partly inferred: it follows the months clockwise, and each photograph fixes two neighbours. The upper flower tiles repeat the lower ones, which are better lit. The triangles are redrawn from the photographs.
 
 The passages from the two doors to the hall are plain, because no photograph shows them.
+
+### Whole pictures that exist but may not be used
+
+The National Museum in Warsaw keeps fragments and records of the six canvases. Zofia Stryjeńska died in 1976, and its [catalogue](https://cyfrowe.mnw.art.pl/pl/zbiory/545143) marks another work of hers "licence for use, copyright in force". These pictures are therefore linked, and nothing in the scene is copied from them. With permission they could replace the inferred parts.
+
+- Black and white photographs of two whole pictures, May and June, and September and October, in [an article on the Seasons](https://sztukadwarazy.substack.com/p/dwa-spojrzenia-pory-roku-zofii-stryjenskiej). Their keeper is not named there.
+- September and October has a pale ground. Two leaf arcs frame three groups above: a bending figure, an embracing pair and a kneeling woman at a fire. Below stand a couple, a musician with a cello under a small roof, and a nobleman with a lady. Small words name the months and the dances.
+- Colour fragments of January and February (177 by 180 cm), July and August (164 by 275.5 cm) and November and December (174.5 by 275.5 cm), in [the publisher's list](https://boszart.pl/zofia-stryjenska-katalog-obrazow-paintings-catalog/) and [an article on Polish art deco](https://niezlasztuka.net/o-sztuce/polskie-art-deco/). They would give the colours of the two black and white walls.
+
+## The flowers of the barge Délices · Paul Poiret
+
+`tools/barge.py`. A73765X, 12 May 1925, Auguste Léon, CC0, shows four windows of the red barge from the quay at 125 to 170 scan pixels to the metre.
+
+1. The camera already fitted for the plate and twelve corners of the window frames lay the side flat, to 6.5 pixels at worst.
+2. Film grain comes out as on Le Poète. Nothing is sharpened.
+3. The leaf, disc and lilac over the first window return over the fourth. The painting therefore repeats every three windows, 6 m. A73764X shows it along the whole river side, too small to check each flower.
+4. The white frames and the black middles of the discs fix the haze and the colour of the light. The plain panels take their rust from the same comparison.
+
+What was filled:
+
+- Behind the couple: half of the disc over the second window and the lilac between two windows, both taken from their neighbours.
+- The feet of the flowers, about 55 cm, hidden by the edge of the quay in every known view. They repeat flowers from beside the next window.
+- The painter is not recorded on the plate. The official report has not been searched for the name.
+- In May the boat lay about 4 m further from the bridge than in the scene, which follows the summer plates.

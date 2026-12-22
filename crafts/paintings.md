@@ -9,14 +9,15 @@ The scene shows the work itself, copied from period photographs. Nothing is redr
 1. Name the work and the painter from the official report. Then look through all the plates of the site for every view of that wall, also those where it is small or at an angle.
 2. Lay every plate on the wall's true rectangle, and take out the slow bend of the lens.
 3. When something stands in front, look for a plate from another side. Cameras already fitted for photo comparisons lay the wall flat without hand-picked corners (`tools/porch.py`). An ornament that repeats does the same, and its brightness measures the light (`tools/polish_hall.py`).
-4. Match the colour of each plate to the others from patches of known paint.
-5. Average them, giving most weight to the plate that resolves each spot best. Drop a plate wherever it disagrees with the rest. This removes grain, scratches and whatever stood in front.
-6. Clean it as little as possible. Le Poète needs a better way than `tools/restore.py`, which did this: Split the lightness into scales and keep a mark only as far as separate plates share it. Grain, stains and mottling belong to one plate each, so they go.
-7. Where the painter used a few flat paints, name them with hand-drawn lines, grow those to the drawn edges, and give each paint one colour from the freshest plate. A picture with many colours needs the light evened instead, as in `tools/metiers.py`.
-8. Lift the haze of the plate very gently. Stop before it looks darker or harsher than the photograph.
-9. Draw it larger without sharpening. The garden paintings look real because nearly all their texture is the photograph's own.
-10. Leave a gap where no plate shows the wall, or cover it with what stood there. Continue plain borders only.
-11. Look at it in place. Shade can hide a good copy, as it did at Monaco.
+4. Look for a repeat. A pattern painted along a whole side may return after a few windows, and then one good stretch covers all of it (`tools/barge.py`).
+5. Match the colour of each plate to the others from patches of known paint.
+6. Average them, giving most weight to the plate that resolves each spot best. Drop a plate wherever it disagrees with the rest. This removes grain, scratches and whatever stood in front.
+7. Take out the film grain and nothing else. `tools/restore.py` measures the grain on flat patches and removes that much, then puts a little back so the paint keeps a surface. Never sharpen, smooth along lines or split the picture into scales. Those turned grain into outlines in two versions of Le Poète.
+8. Give each patch of paint one calm hue, found from lightness and hue together. Film speckles the hues far more coarsely than the drawing. Even out slow drifts of light from bare plaster. Hand-drawn lines that name the paints help to calm sky and skin, but must never set a hard edge or replace a colour.
+9. Lift the haze of the plate very gently. Stop before it looks darker or harsher than the photograph.
+10. Draw it larger without sharpening. The garden paintings look real because nearly all their texture is the photograph's own.
+11. Leave a gap where no plate shows the wall, or cover it with what stood there. Continue plain borders only.
+12. Look at it in place. Shade can hide a good copy, as it did at Monaco.
 
 Two-tone cut plaster has its own route, `tools/sgraffiti.py`: scale each point between its pale and dark coat, find the crisp two-tone drawing that blurs into the photograph, and cut it 3 mm deep. Tracing the grey edge of a line instead makes it fat.
 
@@ -26,10 +27,11 @@ Two-tone cut plaster has its own route, `tools/sgraffiti.py`: scale each point b
 
 ### Le Poète, by Jean Adler
 
-| Photograph | 4 · beaten | 3 · best | 2 · beaten | 1 · beaten |
-| --- | --- | --- | --- | --- |
-| ![Le Poète, by Jean Adler, photograph](pictures/le-poete/photo.jpg) | ![Le Poète, by Jean Adler, version 4](pictures/le-poete/4.jpg) | ![Le Poète, by Jean Adler, version 3](pictures/le-poete/3.jpg) | ![Le Poète, by Jean Adler, version 2](pictures/le-poete/2.jpg) | ![Le Poète, by Jean Adler, version 1](pictures/le-poete/1.jpg) |
+| Photograph | 5 · waiting | 4 · beaten | 3 · best | 2 · beaten | 1 · beaten |
+| --- | --- | --- | --- | --- | --- |
+| ![Le Poète, by Jean Adler, photograph](pictures/le-poete/photo.jpg) | ![Le Poète, by Jean Adler, version 5](pictures/le-poete/5.jpg) | ![Le Poète, by Jean Adler, version 4](pictures/le-poete/4.jpg) | ![Le Poète, by Jean Adler, version 3](pictures/le-poete/3.jpg) | ![Le Poète, by Jean Adler, version 2](pictures/le-poete/2.jpg) | ![Le Poète, by Jean Adler, version 1](pictures/le-poete/1.jpg) |
 
+- **5, 2026-12-22.** Four plates averaged, film grain taken out, nothing sharpened. Kept soft and matt.. Shape 0.93, detail 0.69, crisp 0.76. A fresh critic chose it over version 3 “by a wide margin” and found no sharpened look. Patchy skin and a cloudy sky it named were then eased. No verdict from Simon yet.
 - **4, 2026-12-22.** Grain alone taken out of the plate average, one tone curve, hue by paint. Shape 0.91, detail 0.71, crisp 0.85. Simon found it over-sharpened and wrong, slightly worse than version 3. The filter turned grain into hard outlines and blotches.
 - **3, 2026-12-22.** Only the marks that plates share, one clean colour per paint, drawn larger. Shape 0.94, detail 0.7, crisp 0.82. Simon found it blurry close up and dingy, but fine. It is live.
 - **2, 2026-12-22.** Four plates laid over each other and averaged. Shape 0.96, detail 0.72, crisp 0.7. Simon found it accurate but dirty, soft and pale.
