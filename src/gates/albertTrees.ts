@@ -1,4 +1,5 @@
 import { levels } from '../albert/quayLevels.ts'
+import { stretch } from '../albert/egliseTrees.ts'
 
 // Trees of the Cours Albert Ier, x and z in site metres. Plans IX and XI of the
 // official report draw every trunk. 164 were read from the scans, and 27 fill
@@ -81,6 +82,7 @@ export const albertTrees = [
       return {
         x,
         z,
+        row: k,
         height: 7.2 + 2.2 * r,
         angle: i * 2.4,
         width: 0.6 + 0.14 * ((i * 0.37) % 1),
@@ -91,6 +93,9 @@ export const albertTrees = [
     // a few leaves at its left edge.
     const slim = k === 1 && x > -306 && x < -289
     const width = slim ? 0.38 : 0.82 + 0.2 * ((i * 0.37) % 1)
-    return { x, z, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
+    return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
   }),
 )
+  // Before the village church stand slim young trees with stems of their own.
+  .filter(({ x, row }) => !(row === 2 && x > stretch.from && x < stretch.to))
+  .map(({ row: _, ...tree }) => tree)

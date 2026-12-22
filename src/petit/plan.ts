@@ -83,3 +83,64 @@ export function sweep(wingFace: number, proud = 0): Point[] {
   return left
 }
 export const mirror = (path: Point[]): Point[] => path.map(([x, z]): Point => [-x, z]).reverse()
+
+// The arched pediment over each bowed end, in the plane of its chord.
+export const pediment = {
+  // Middle of the arch and radius of its outer edge.
+  y: 17.56,
+  r: 4.28,
+  from: 0.862,
+  to: 1.4,
+  // The carved field: its foot, and how far it lies behind the posts.
+  foot: 17.64,
+  sunk: 0.32,
+}
+
+// Where a visitor can go. The steps up to the shut gate can be climbed.
+export const stairs = {
+  rise: 0.161,
+  apron: 5,
+  tread: 0.36,
+  // The lower steps: half their width, the line of their front and its bow.
+  low: { half: 12.1, front: 21.1, chord: 8.5, bulge: 3.9 },
+  // The flight, from its foot to the sill of the gate.
+  foot: 19,
+  long: 7,
+  wide: 7.05,
+  narrows: 3.55,
+}
+export const pedestal = { x: 8.05, z: 17.5, half: 1.67, deep: 1.32 }
+const local = (x: number, z: number): Point => [Math.abs(z - site.z), site.x - x]
+export function petitHeight(x: number, z: number) {
+  const [u, v] = local(x, z)
+  const { rise, apron, tread, low, foot, long, wide } = stairs
+  if (u > low.half || v > low.front + low.bulge || v < 9) return 0
+  const swell = u < low.chord ? low.bulge * (1 - (u / low.chord) ** 2) : 0
+  const base = rise * Math.max(0, Math.min(apron, (low.front + swell - v) / tread + 0.5, (low.half - u) / tread + 0.5))
+  const t = (foot + 1.2 * Math.max(0, 1 - (u / wide) ** 2) - v) / long
+  if (t <= 0 || u > wide - stairs.narrows * Math.min(1, t)) return base
+  return base + (level.gate - rise * apron) * Math.min(1, t)
+}
+export function petitHit(x: number, z: number, r: number) {
+  const [u, v] = local(x, z)
+  if (v > 22 || v < 0) return false
+  if (Math.abs(u - pedestal.x) < pedestal.half + r && Math.abs(v - pedestal.z) < pedestal.deep + r) return true
+  if (Math.abs(u - pavilion.axis) < pavilion.half + r) return v < pavilion.step + 0.5 + r
+  if (u > 10.8 + r) return v < wing.foot + 0.1 + r
+  // The foot of the porch steps in towards the gate.
+  const way = v > 15.8 + r ? 99 : v > 14.5 ? 6 : v > 13.5 ? 5 : v > 13 ? 4.2 : 3
+  return v < 12.2 + r || u > way - r
+}
+
+// Slates of the corner domes, foot to platform.
+// Rows are [half across, half along the front, height].
+export const slopes: [number, number, number][] = [
+  [10, 7.0, 18.2],
+  [9.95, 7.0, 20.6],
+  [9.6, 6.92, 22.4],
+  [9.05, 6.6, 24.1],
+  [8.1, 5.85, 25.6],
+  [7, 4.8, 26.8],
+  [6, 3.8, 27.5],
+  [5.5, 3.25, 27.75],
+]

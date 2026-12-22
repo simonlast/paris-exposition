@@ -47,8 +47,8 @@ export const outline: readonly Point[] = [
   [181.3, -241.1],
   [284.6, -200.8],
   [331, -181.9],
-  [405, -181.9],
-  [408, -120],
+  [414, -181.9],
+  [417, -120],
   [355, -110],
   // Across the river to the white boards that closed the low quay in
   // A-144_0029, and back under the street to the boards of plan V

@@ -115,6 +115,10 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 **Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
 
+## Fire screen in Ruhlmann's boudoir
+
+`tools/boudoir_screen.py`. Three wood pigeons on a round screen, 0.745 m across, lifted from A46733S (Musée Albert-Kahn, open licence) and flattened. The plate gives about 334 px across it, so the picture is as soft as the plate. The maker of the panel is not named in the sources we have.
+
 ## Two frescoes behind the porches of the Hôtel du Collectionneur · Henri Marret
 
 `tools/porch.py`. The [museums of Boulogne-Billancourt](https://musees.boulognebillancourt.com/fr/focus/exposition-des-arts-decoratifs-de-1925-une-visite-du-pavillon-du-collectionneur) and [L'Histoire par l'image](https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann) name the painter. Close photographs are in the pavilion's album at the [Musée des Arts décoratifs](https://madparis.fr/pavillon-du-collectionneur-ruhlmann), which forbids reuse. Each stands 1.72 m high on the wall behind three columns.
@@ -253,3 +257,7 @@ What was filled or guessed:
 - Method: `tools/asie.py`, `tools/colonial.py` and `tools/court.py` lay each piece flat or unroll it, average the plates and take out grain and light. No line was drawn.
 - Seen: about a third of each jar. The strip goes round three or four times, with its ends melted together.
 - The window of Colonial Art is seen through the open door, so its lower right part is hidden. That part stays as dark as the plate shows it.
+
+## The choir of the village church · Denis, Desvallières, Marret, De Maistre
+
+`tools/egliseMurals.py`, hung by `src/albert/egliseArt.ts`. Plate II-25 of the official report, photograph by Marc Vaux. Measurements and what was filled in: [the church](atlas/eglise.md#the-painted-choir). The plate has a coarse screen and one tone. Only the screen is taken out. Nothing is sharpened and no colour is guessed, so all pictures keep one warm grey.

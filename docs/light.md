@@ -55,6 +55,8 @@ It looks all round from several places in each room of `tools/light/rooms.json` 
 - One byte a channel cannot hold a one percent share of sky. Dark white walls came out in green and grey stains until rooms stored skylight together with the bounce.
 - Bark must not have a fixed share of the sky (`CROWN_LIGHT`), or trunks in shade turn pale. Leaves still do.
 
+- The wide grid also has probes inside each room. They are as dark as the room, and nothing reads them there, but their dark bled through the wall onto shallow corners outside. `fill()` in `tools/bounce.py` now counts them as buried.
+
 ## Open
 
 - The space right under benches and in deep niches is still up to a stop too bright.

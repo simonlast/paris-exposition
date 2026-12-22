@@ -1,3 +1,5 @@
+import { petitHeight, petitHit } from './petit/plan.ts'
+import { plazaHit } from './plazaPlan.ts'
 import { boutiqueHeight } from './south/brickSites.ts'
 import { copenhagenHeight } from './south/copenhagenSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
@@ -26,7 +28,12 @@ import {
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
+import { mairieLevel } from './albert/mairiePlan.ts'
+import { egliseLevel } from './albert/eglisePlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
+import { danemarkLevel } from './outer/danemarkPlan.ts'
+import { greceLevel } from './outer/grecePlan.ts'
+import { yougoslavieLevel } from './outer/yougoslaviePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
@@ -46,6 +53,7 @@ import { hitsBritishForecourt } from './britainGarden.ts'
 import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
+import { laliqueFloor } from './south/gardenPavilionSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
@@ -430,11 +438,16 @@ export const endFixtures = {
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
+  if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
     const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
+  if (x > 11 && x < 35 && z > 455 && z < 477) {
+    const floor = laliqueFloor(x, z)
+    if (floor > 0) return floor
+  }
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
@@ -465,6 +478,41 @@ export function groundHeight(x: number, z: number) {
   }
   const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
   if (low) return low
+  if (x > -362 && x < -344 && z > -70 && z < -52) {
+    const { x: X, z: Z, bearing } = outer.Eglise
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = egliseLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -396 && x < -380 && z > -64 && z < -44) {
+    const { x: X, z: Z, bearing } = outer.Mairie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = mairieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -153 && x < -142 && z > -106.5 && z < -102.5) {
+    const { x: X, z: Z, bearing } = outer.Yougoslavie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = yougoslavieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -160 && x < -144 && z > -84 && z < -69) {
+    const { x: X, z: Z, bearing } = outer.Grèce
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = greceLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -144 && x < -121 && z > -88 && z < -69) {
+    const { x: X, z: Z, bearing } = outer.Danemark
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
   const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico) return portico
   const danish = copenhagenHeight(x, z)
@@ -693,7 +741,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   return inBounds
 }
 // East and west ends of the grounds, on foot, in the air and in shared links.
-export const extent = { west: -840, east: 402 }
+export const extent = { west: -840, east: 413 }
 // Links may also open at the stations of the photographs taken from the air.
 export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 1050 }
 // The working station of the Invalides, on both sides of the gardens.
@@ -719,6 +767,7 @@ export function clearGround(x: number, z: number) {
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
+  if (z < -200 && x > -16 && x < 56 && (petitHit(x, z, 0.35) || plazaHit(x, z, 0.35))) return false
   if (
     inMaitriseGarden(x, z) ||
     inClichy(x, z) ||

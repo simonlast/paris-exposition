@@ -6,7 +6,13 @@ import { belowAvenue } from '../albert/quayPlan.ts'
 import { moves } from '../south/sevresSites.ts'
 import { hallWay } from '../italy/plan.ts'
 import { espagneHit } from './espagnePlan.ts'
+import { egliseHit } from '../albert/eglisePlan.ts'
+import { mairieHit } from '../albert/mairiePlan.ts'
+import { crowns } from '../albert/egliseTrees.ts'
 import { ussrHit } from './ussrPlan.ts'
+import { danemarkHit } from './danemarkPlan.ts'
+import { greceHit } from './grecePlan.ts'
+import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
   "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
@@ -27,7 +33,16 @@ export const outer = {
   URSS: { x: -102.4, z: -120.5, bearing: -6 },
   // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
   Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
+  // From the south-west corner of the house on plan VII. Its south side looks at the river.
+  Grèce: { x: -157.8, z: -70.37, bearing: -5.96 },
+  // Kay Fisker's pavilion of Denmark, from its middle.
+  Danemark: { x: -132.38, z: -78.37, bearing: -7.2 },
+  // The pavilion of the Serbs, Croats and Slovenes, beside it.
+  Yougoslavie: { x: -147.69, z: -104.63, bearing: -5.96 },
   // The church of the French village, from the middle of its front on plate IX.
+  Eglise: { x: -353.2, z: -50.68, bearing: -5.54 },
+  // The town hall of the village, from the middle of its front, which looks north to the street.
+  Mairie: { x: -387.77, z: -59.49, bearing: 174.46 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
@@ -41,12 +56,17 @@ export const outerSize: Partial<Record<keyof typeof outer, number>> = { Bretagne
 export const outerPlots: Record<string, keyof typeof outer> = {
   '71': 'Berry',
   '84': 'URSS',
+  '79': 'Danemark',
+  '80': 'Grèce',
+  '86': 'Yougoslavie',
   '87': 'Espagne',
   '106': 'Tourisme',
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
+  '120a': 'Eglise',
+  '120f': 'Mairie',
   '128': 'Bretagne',
   '136': 'Transformer',
 }
@@ -215,8 +235,13 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   pad /= size
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
+  if (ref === '120a') return egliseHit(u, v, pad)
+  if (ref === '120f') return mairieHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
+  if (ref === '79') return danemarkHit(u, v, pad)
+  if (ref === '80') return greceHit(u, v, pad)
+  if (ref === '86') return yougoslavieHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -404,6 +429,8 @@ export function orsayHit(x: number, z: number, pad: number) {
 export function outerClearing(x: number, z: number) {
   // Open ground round the tourist pavilion, from the road to the main gate (A-144_0025).
   if (x > -52 && x < -28.4 && z > -193 && z < -146) return true
+  // The tree of the low quay whose crown filled the place where A47119S was taken.
+  if (x > -169 && x < -160 && z > -62 && z < -52) return true
   // The estimated rows stood where the lower quay is.
   if (belowAvenue(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
@@ -424,6 +451,14 @@ export function outerClearing(x: number, z: number) {
       u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -19 && u < 21 && v > -18 && v < 13) return true
+  }
+  // The court before the village church, with one row of chestnuts of its own (A47985, A47107).
+  {
+    const { x: X, z: Z, bearing } = outer.Eglise
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -42 && u < 17 && v > -16 && v < 14) return true
   }
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
@@ -586,6 +621,25 @@ export const outerTrees: {
       angle,
       width,
       ...(lift && { lift }),
+    }
+  }),
+  // The row of chestnuts before the village church, on stems of their own.
+  ...crowns.map(({ x: u, z: v, ...tree }) => {
+    const { x, z, bearing } = outer.Eglise
+    const a = (bearing * Math.PI) / 180
+    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), ...tree }
+  }),
+  // Before the door of the Yugoslav pavilion: two chestnuts that A47916S shows whole. Plan VII
+  // leaves a gap of two in its row just here.
+  ...slavTrees.map(([u, v], i) => {
+    const { x, z, bearing } = outer.Yougoslavie
+    const a = (bearing * Math.PI) / 180
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      height: [23, 24][i],
+      angle: [2.2, 5.1][i],
+      width: [0.33, 0.33][i],
     }
   }),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the

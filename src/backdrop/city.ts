@@ -22,6 +22,8 @@ const streets = `
   // Round the toy village the ground of the fair is drawn instead.
   // West of it the ground runs on past the pylons as far as the quai d'Orsay.
   if(vGround.x>-272.&&vGround.x<-126.7&&vGround.y<(vGround.x>-233.?158.5:138.)&&vGround.y+.1*vGround.x>81.8) discard;
+  // So it is between the two palaces, up to the street north of the Petit Palais.
+  if(abs(vGround.x-1.5)<45.5&&vGround.y>-343.&&vGround.y<-190.) discard;
   vec2 spot=(vGround+vec2(1950.,1650.))/vec2(3900.,3000.);
   vec2 plate=texture2D(plan,spot).rg;
   float road=texture2D(kerbs,spot).r*12.-6.;
@@ -33,7 +35,7 @@ const streets = `
     road=mix(-3.,3.,wide.b);
   }
   float square=concorde(vGround);
-  road=max(road,square);
+  road=max(min(road,-gateFloor(vGround)),square);
   plate.g*=1.-step(0.,square);
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.

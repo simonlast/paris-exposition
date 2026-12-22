@@ -2,6 +2,7 @@
 // Heights and widths follow the joint fit; A45415 and A46215S give the parts.
 import * as T from 'three'
 import { box, drum, group, relief, both } from '../kit.ts'
+import { gate } from './towerSites.ts'
 import { fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
@@ -19,51 +20,73 @@ function entrance() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   const o = 12.84
-  add(slab(0, 0, 10.8, 13.6, 0.12, 4.9, 0xd9cfbc))
+  add(slab(0, 0, 10.8, 17.4, 0.12, 4.9, 0xd9cfbc))
+  // Two blocks flank the opening, each a flat wall between corner piers that
+  // carry a clipped tree. A46215S gives the piers, A47981S the wall and its door.
   for (const i of both) {
+    for (const u of [gate.inner, gate.outer]) {
+      add(slab(i * u, 0, o, 0.86, 6.86, 0.92, wall), slab(i * u, 0, o, 0.92, 0.5, 1, shade(wall, 0.88)))
+      for (const [y, w] of [
+        [6.5, 0.94],
+        [6.68, 1.02],
+        [6.86, 1.12],
+      ])
+        add(slab(i * u, y, o, w, 0.19, w, pale))
+    }
+    const m = (i * (gate.inner + gate.outer)) / 2,
+      w = gate.outer - gate.inner
     add(
-      slab(i * 5.9, 0, o, 0.92, 6.9, 0.92, wall),
-      slab(i * 5.9, 0, o, 1.04, 0.5, 1.04, shade(wall, 0.88)),
+      // The gallery's walk runs on through the block, framed at both ends (A46163S).
+      slab(m, 0, 9.25, w + 0.7, 5.4, 1.5, wall),
+      slab(m, 0, 12.4, w + 0.7, 5.4, 0.6, wall),
+      slab(m, 5.4, 10.6, w + 0.7, 0.7, 4.2, wall),
+      slab(m, 0, 12.72, w, 0.42, 0.06, shade(wall, 0.86)),
+      slab(m, 6.1, 10.7, w + 0.5, 0.36, 4.3, pale),
     )
-    for (const [y, w] of [
-      [6.5, 1.04],
-      [7.32, 1.16],
-      [6.92, 1.3],
-    ])
-      add(slab(i * 5.9, y, o, w, 0.2, w, pale))
-    for (let k = -2; k <= 2; k++) add(slab(i * 7.2 + k * 0.29, 0.9, 12.46, 0.05, 2.85, 0.07, 0x6b5a44))
-    for (const y of [0.9, 1.85, 3]) add(slab(i * 7.2, y, 12.46, 1.15, 0.06, 0.06, 0x6b5a44))
+    for (const e of both) {
+      const x = m + e * (w / 2 + 0.37)
+      add(
+        slab(x, 0, 9.89, 0.08, 5.52, 0.22, pale),
+        slab(x, 0, 12.19, 0.08, 5.52, 0.18, pale),
+        slab(x, 5.3, 11.04, 0.08, 0.22, 2.12, pale),
+      )
+    }
+    // The door stands nearer the inner pier, under a flat hood.
+    const x = m - i * 0.4,
+      z = 12.7
     add(
-      slab(i * 7.2, 0.72, 12.5, 1.5, 0.18, 0.3, pale),
-      slab(i * 7.2, 0, 12.42, 1.86, 0.5, 0.1, shade(wall, 0.86)),
+      slab(x, 0.12, z + 0.02, 1.36, 3.98, 0.03, 0x242b2b),
+      slab(x, 4.1, z + 0.02, 1.76, 0.18, 0.1, pale),
+      slab(x, 4.66, z + 0.1, 1.9, 0.13, 0.28, pale),
+      slab(x, 4.54, z + 0.06, 1.7, 0.12, 0.16, shade(wall, 0.95)),
     )
-    add(
-      slab(i * 7.2, 4.5, 12.42, 1.4, 0.8, 0.07, shade(wall, 0.94)),
-      slab(i * 7.2, 5.6, 12.5, 1.9, 0.12, 0.24, pale),
-    )
-    // Wings return to the shafts beside each pier.
-    add(slab(i * 7.2, 0, 10.6, 1.8, 5.85, 3.6, wall), slab(i * 7.2, 5.85, 10.7, 2, 0.6, 4, pale))
-    add(
-      slab(i * 7.2, 0.9, 12.41, 1.15, 2.85, 0.04, 0x2b3434),
-      slab(i * 7.2, 3.75, 12.5, 1.2, 0.16, 0.2, pale),
-    )
+    for (const e of both) {
+      add(
+        slab(x + e * 0.72, 0, z + 0.02, 0.12, 4.1, 0.09, pale),
+        slab(x + e * 0.34, 0.14, z + 0.045, 0.6, 0.9, 0.05, 0x5d4b38),
+        slab(x + e * 0.34, 0.28, z + 0.075, 0.4, 0.62, 0.02, 0x6d5943),
+        slab(x + e * 0.14, 1.2, z + 0.1, 0.03, 0.4, 0.04, 0xb09058),
+      )
+      for (const u of [0.035, 0.65]) add(slab(x + e * u, 0.12, z + 0.05, 0.07, 3.98, 0.06, 0x5d4b38))
+    }
+    for (const y of [1.06, 2.95, 4.02]) add(slab(x, y, z + 0.05, 1.36, 0.08, 0.06, 0x5d4b38))
   }
   add(
-    slab(0, 5.62, 10.45, 11, 0.22, 4, 0xe5dcc8),
-    slab(0, 5.84, 12.15, 10.9, 0.55, 0.7, pale),
-    slab(0, 6.3, 12.15, 11, 0.12, 0.84, pale),
+    slab(0, 5.62, 10.45, 8.9, 0.22, 4, 0xe5dcc8),
+    slab(0, 5.84, 12.15, 8.86, 0.55, 0.7, pale),
+    slab(0, 6.3, 12.15, 8.86, 0.12, 0.84, pale),
   )
-  for (let i = -5; i <= 5; i++) add(slab(i, 5.45, 12.4, 0.2, 0.3, 0.5, wall))
+  for (let i = -4; i <= 4; i++) add(slab(i, 5.45, 12.4, 0.2, 0.3, 0.5, wall))
   // Shop wall, three wide bays under a brown signboard. A46215S reads the
   // two outer names and most of RESTAURANT. The word below it starts with G and
   // seems to end in LL, so GRILL is inferred.
-  add(slab(0, 0, 8.75, 10.9, 5.7, 0.3, 0xd6c8ae), slab(0, 4.62, 8.93, 10.6, 0.62, 0.06, 0xe2d6bd))
-  for (const x of columns.concat([-5.3, 5.3])) add(slab(x, 0.1, 9, 0.3, 4.6, 0.26, 0xb4a184))
+  add(slab(0, 0, 8.75, 8.9, 5.7, 0.3, 0xd6c8ae), slab(0, 4.62, 8.93, 8.8, 0.62, 0.06, 0xe2d6bd))
+  for (const x of columns.concat([-4.24, 4.24])) add(slab(x, 0.1, 9, 0.3, 4.6, 0.26, 0xb4a184))
   for (const c of [-2.774, 0, 2.774]) {
     add(slab(c, 0.12, 8.94, 2.4, 0.7, 0.1, 0x7e6c52), slab(c, 3.3, 8.98, 2.4, 0.1, 0.08, 0x54452f))
     for (let k = -1; k <= 1; k++) add(slab(c + k * 0.8, 0.8, 8.98, 0.07, 3.75, 0.08, 0x54452f))
   }
-  add(slab(0, 3.95, 9.1, 10.4, 1.25, 0.1, 0x8c775a))
+  add(slab(0, 3.95, 9.1, 8.7, 1.25, 0.1, 0x8c775a))
   const names: [string, number, number, number, number][] = [
     ['CHAMPAGNE', -2.78, 4.25, 2.5, 0.41],
     ['RESTAURANT', 0, 4.7, 2.42, 0.27],
@@ -210,18 +233,28 @@ export function wineTower(avenue: number, gallery: number) {
       if (a === avenue) {
         relief('tower-entrance', entrance, 0, 0, 0, 1, 1, 1, 0xffffff)
         relief('tower-entrance-glass', entranceGlass, 0, 0, 0, 1, 1, 1, 0xffffff)
-        relief('gallery-awning-' + (avenue === 90 ? 'east' : 'west'), () => awning(1, avenue === 90), 0, 0, 12.84, 10.7 / 6.36, 1, 1, 0xffffff)
+        relief(
+          'gallery-awning-' + (avenue === 90 ? 'east' : 'west'),
+          () => awning(1, avenue === 90),
+          0,
+          0,
+          12.84,
+          8.8 / 6.36,
+          1,
+          1,
+          0xffffff,
+        )
         // Dark, low and trailing, with hardly a flower. A45486.
-        ledge(0, 6.42, 12.4, 10.6, { depth: 0.3, rise: 0.4, drop: 0.7, flowers: 'salmon', bloom: 0.06 })
+        ledge(0, 6.42, 12.4, 8.7, { depth: 0.3, rise: 0.4, drop: 0.7, flowers: 'salmon', bloom: 0.06 })
         for (const i of both) {
-          ledge(i * 7.2, 6.45, 12.5, 1.8, {
+          ledge((i * (gate.inner + gate.outer)) / 2, 6.45, 12.72, 2.3, {
             depth: 0.3,
             rise: 0.35,
             drop: 0.4,
             flowers: 'salmon',
             bloom: 0.06,
           })
-          planting('ball', i * 5.9, 7.12, 12.84, 1.2, 1.45, 1.2)
+          for (const u of [gate.inner, gate.outer]) planting('ball', i * u, 7.03, 12.84, 0.95, 1.2, 0.95)
         }
       } else if (a !== gallery) {
         relief('tower-service', service, 0, 0, 0, 1, 1, 1, 0xffffff)

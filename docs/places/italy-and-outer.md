@@ -14,7 +14,17 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
-- Open, from `pc-esplanade-gate`: the pale lamp post 7.7 m high with two hanging lights on a round refuge at x 16.2, z -244.2, the low flower bed between it and the gate, and the seated stone group beside the Petit Palais steps (x 39, z -260, under 2 m high).
+- The ground behind the gate is in the next section. The lamp and seated group seen from `pc-esplanade-gate` are the tall lamp at the end of the taxi bay and Convers' or Ferrary's group beside the steps.
+
+## The plaza behind the gate and the Petit Palais
+
+Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in `src/plaza.ts`, kerbs in `src/ground/layout.ts`. [Sources, methods and what is inferred](../../research/petit-palais.md). The Grand Palais side, west of the west kerb, is in `src/palaisGarden.ts` and belongs to the thread for the views out of the fair.
+
+- Positions come from the air photograph of 24 May 1925 laid flat on the ground. It beats today's plans and trees.
+- The front stands on Girault's plan at x 55.9, z -268. Heights are a compromise between the laser and his photographs. Do not move it by one of them alone.
+- The entrance steps have no side walls. They run into the foot of the porch.
+- `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
+- Open: the two winged groups beside the arch, the two groups by the steps.
 
 ## Porte d'Orsay
 
@@ -126,6 +136,32 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 - The young tree in its guard and the one on the axis of the porch are fixed by plates. The architect complained of the second.
 - ESPAÑA and the architect's painted signature are in `src/signs/espana.ts`, measured on the museum's large copy of A45542S.
 - Open: the stone animals on the lawns, the upper storey, and the hedged garden behind. The porch columns seem to stand about 15 cm too far from the wall in A45542S.
+
+## The pavilion of the Serbs, Croats and Slovenes (plot 86)
+
+By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
+
+- Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
+- Built by "Map the fair's exact outline", which also built Greece and Denmark and takes Turkey, Switzerland and Austria.
+- The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
+- A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
+- Open: the inside, which is on plan VII.
+
+## The Greek house (plot 80)
+
+By C. Skyrianos. Code in `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md).
+
+- Three photographs (A45553, A47119S, II-79) show all but the west side. The creepers, the irises and the clematis are traced from A45553.
+- The photographer of A45553 stood close to the corner of Denmark. Moving either house puts a wall in that view.
+- Open: the figure of the fountain by Caracos and the carving of its block. They need the method of the statues.
+
+## The Danish pavilion (plot 79)
+
+By Kay Fisker. Code in `src/outer/danemark.ts`, measures in `src/outer/danemarkPlan.ts`. [Measurements](../../research/atlas/denmark.md).
+
+- Everything is counted in courses of 0.19 m: bricks on edge, then white stone. The house is the same after a half turn.
+- The bricks use the shader of the Dutch pavilion turned a quarter, so a course is one quad.
+- Open: the bronze warrior at the south-east corner, seen in A47119S, and the inside.
 
 ## Plans from the official report
 

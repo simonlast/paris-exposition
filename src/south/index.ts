@@ -12,6 +12,7 @@ import { gardenPavilions } from './gardenPavilions.ts'
 import { louvre } from './louvre.ts'
 import { diamantaires } from './diamantaires.ts'
 import { christofle } from './christofle.ts'
+import { domePavilion } from './domePavilion.ts'
 import { goldscheider } from './goldscheider.ts'
 
 const builders: Record<string, (p: Place) => boolean> = {
@@ -43,6 +44,7 @@ const builders: Record<string, (p: Place) => boolean> = {
   '36': diamantaires,
   '41': goldscheider,
   '45': christofle,
+  '38': domePavilion,
   '39': louvre,
   '43': (p) => {
     if (p.z > 170) danishLedge()

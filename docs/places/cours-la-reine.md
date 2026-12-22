@@ -13,7 +13,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - The Provence house (plot 69) runs along the avenue in one line: court, passage with six steps, gallery of salons, house with its tower, porch and well. `src/cours/provencePlan.ts` holds the measures, solved from seven photographs. [How](../../log/2026-12-22-provence-pavilion.md). Its chestnuts are `provence.trees`. The gallery floor falls 48 cm towards the avenue (A45649S).
 - The house of Franche-Comté (plot 70, Boutterin and Landes) stands 10 m west of the Provence court, under one great shingled roof. `src/cours/franchePlan.ts` holds the measures, from one photograph, plan VI and the air view. [Measurements](../../research/atlas/franche-comte.md), [how](../../log/2026-12-22-franche-comte.md). Berry stands 8 m further west by the same plan.
 - The chestnuts in front of Monaco stand where two photographs cross. They are named in `src/coursTrees.ts`, so don't scatter them again.
-- The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
+- The ring of piers at the Concorde gate is centred on (338, -147.1), with a radius of 15.4 m. Plan VI and the slanted air photograph A-144_0025 agree on it within 0.4 m. `gateRing` and `gateEntrance` keep the sizes first fitted, and `gateGrowth` enlarges both. The photo cameras grew with it about the middle, so their eyes now stand 2.1 and 2.3 m above the ground of the ring: the square probably lay a little higher.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
 - The figures of the Belgian frieze are statues in the round, redrawn from plate 85 and set by their outlines on it. See [the method](../../research/atlas/belgium.md).
@@ -42,11 +42,11 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - The Dutch hall: which of Roland Holst’s windows hung where, the tapestry, carpets and floor pattern are inferred. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
 - Provence, inferred: the north side, most of the inside of the salons, and the walls beside the fireplace. No plate shows them.
 - Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.
-- The library of Reims behind the well (`src/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The sign for the fair of Lyon beside it and the bronze goat on its plinth (A45402) are missing.
+- The library of Reims behind the well (`src/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The yellow board of the Lyon fair and all lettering are in `src/signs/reims.ts`. The bronze goat on its plinth (A45402) is missing.
 - A45671S and A45672S show a gravel drive east of the Provence house. The city's ground picture has a lawn there.
 - Franche-Comté, inferred: the timbers of both long fronts, the goods in the hall and the screens of the terrace. A photograph of the front would settle them.
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: A45684S shows a painted garland beside the doors.
 - Belgium: the statue that stood at the entrance, and the ornament of the small openings below the frieze.
-- The figures at Poland, Sweden and the gate are stand-ins.
+- Kuna’s marble in the Polish court is cast from A45678S since 22 December 2026; her back is inferred ([log](../../log/2026-12-22-kuna-rytm.md)). The figures at Sweden and the gate are stand-ins.

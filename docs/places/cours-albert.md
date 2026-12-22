@@ -38,10 +38,9 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 
 ## Built
 
+- The church (E 120, `120a` in `src/places.json`): [measurements](../../research/atlas/eglise.md). Code in `src/albert/eglise*.ts`. Open: colours of the choir, the pictures and statues of the side chapels, the altar relief.
+- The town hall by Hector Guimard (`120f`): [measurements](../../research/atlas/mairie.md). Code in `src/albert/mairie*.ts`. Open: the two paintings by Ligeron and the frieze of vultures by Andrieux, colours inside, the ground floor.
 - The transformer tower (A136A, plate CNAM-II-42), the house A136 beside it and the lower quay behind the village: see [the outer pavilions](italy-and-outer.md#transformer-tower-and-the-lower-quay-plot-136).
-
-## Built
-
 - **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.
 - **French West Africa** (`src/albert/africa.ts`, numbers in `africaPlan.ts`). A45405 shows the west front from the road, A45442S to A45444S the east front over Tunisia's wall. Plate XI and A45405 agree on the building to 0.2 m. The beds of the terrace stood about 1.5 m further west than drawn.
 - **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. The hall of Algeria (`algeriaHall.ts`) stands as in A47660, whose camera was solved on its four piers; Cauvy's paintings, the rugs and the lantern are copied from it by `tools/algerie_hall.py`. Inferred: the other three walls, the roofs behind the parapets, the south wall of the hall and what hangs there. The passage of Tunisia and the porch of Algeria have their own light in `src/bounceGrid.json`, since the wide grid saw through their walls. Rails and cards at Tunisia's door come from A47100 (September), the palms and the full creeper from A45444S (June).
@@ -66,7 +65,9 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 
 - Read ground positions only through a camera that also fits the foot of a wall (see the log of Indochina).
 - Colonial Art, the flower bed and the poplars stand 0.5 to 0.75 m east of the place where plate XI draws them.
-
+- The village lies west of the ground chart, which used to turn it into dark setts. `villageCourt` in `src/ground/layout.ts` makes it trodden sand.
+- The row of trees through the court is on plan IX, but the trees were slim: `src/albert/egliseTrees.ts` draws those before the church on stems of their own.
+- The other houses of the village are still two plain blocks, plots 120 and 120e (Maison de Tous). Shorten it as each house is built.
 - A136 and A136A have each other's number on plate IX. The big one is the house of Carde, the small one the transformer.
 - North is at the foot of plates IX and XI.
 - The frames of both plates are tied to the river wall, its steps and the bridge on IGN's survey photographs, to about a metre. Plate XI turned by 2 degrees and moved 6 m when that was done, see [positions](positions.md). Cameras, trees and fences moved with their plate.

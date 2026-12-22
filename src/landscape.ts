@@ -30,6 +30,7 @@ import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { coursBeds } from './coursBeds.ts'
 import { palaisClearing, palaisGarden, palaisTrees } from './palaisGarden.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
+import { plaza } from './plaza.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
@@ -647,14 +648,37 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   concorde()
   forecourtGarden()
   palaisGarden()
+  plaza()
   coursBeds()
   // Behind the kerbstones of the carriageway in ground/layout.ts.
-  avenueBeds({ west: -10.36, east: 10.66 })
+  avenueBeds({ west: -11.26, east: 9.56 })
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
+  // Over the roof of the arcade by La Maîtrise only two crowns showed. The rest
+  // of the grove stayed below its edge (A45572S, and the open sky in A47096S).
+  const low = (t: Planting): Planting => {
+    const far = Math.hypot(t.x - 34.4, t.z - 188.6)
+    const shown = Math.hypot(t.x - 87.3, t.z - 247.9) < 1 || Math.hypot(t.x - 65.7, t.z - 257.9) < 1
+    if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
+    return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
+  }
+  // Beside the decorators' court stood lower, open trees of small leaves. A47983
+  // has sky over them towards the south, and the front of the court in clean
+  // sun. The air photograph of 24 May 1925 ends their crowns at x 64.
+  const courtGrove = (t: Planting): Planting => {
+    if (t.x < 64 || t.x > 125 || t.z < 434 || t.z > 495) return t
+    const [dx, dz] = [t.x - 38.3, t.z - 445.2]
+    const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    // The skyline falls from left to right in the plate, as a slope from the eye.
+    const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
+    const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
+    // Beyond the plate they grow back to the height of the rest.
+    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -669,7 +693,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...coursTrees(),
     ...forecourtTrees(),
     ...palaisTrees(),
-    ...esplanadeTrees().map(oldElm),
+    ...esplanadeTrees().map(oldElm).map(low).map(courtGrove),
     ...outerTrees,
     ...albertTrees,
     ...jouetTrees,
@@ -704,13 +728,21 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const barring = (t: { x: number; z: number }) =>
     gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
   // A45647S looks past the well at the library of Reims with nothing in the way.
-  const reading = (t: { x: number; z: number }) => Math.hypot(t.x - 313, t.z + 181.7) < 9
+  const reading = (t: Planting) => Math.hypot(t.x - 313, t.z + 181.7) < 9
   // The trees by the river east of plot 53 grow on the terrace of eastQuay.ts,
   // below the street. Estimated ones at street level would hang in the air.
   const hanging = (t: Planting) => {
     const river = t.z + 0.1 * t.x - 56,
       along = stationOf([t.x, t.z])
     return !t.lift && river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1
+  }
+  // The rows from the station to the river road. A47096S has open sky over the
+  // gallery roof in front of them, and one low crown at its left end.
+  const underRoof = (t: Planting): Planting => {
+    if (t.x < 60 || t.x > 150 || t.z < 60 || t.z > 100 || fitted.includes(t)) return t
+    const shown = Math.hypot(t.x - 73.6, t.z - 96.8) < 1
+    const far = Math.hypot(t.x - 7.2, t.z - 171.2)
+    return { ...t, height: Math.min(t.height, 1.7 + (shown ? 0.112 : 0.08) * far) }
   }
   const spare = (t: Planting) =>
     !housed(t) &&
@@ -720,7 +752,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
-  trees.splice(0, trees.length, ...trees.filter(spare))
+  trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])

@@ -47,7 +47,15 @@ export function shaft() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   // A band between two outlines, `rows` of relief deep.
-  const band = (o: number, y: number, O: number, Y: number, paint: number, relief?: (x: number, v: number) => number, rows = 1) => {
+  const band = (
+    o: number,
+    y: number,
+    O: number,
+    Y: number,
+    paint: number,
+    relief?: (x: number, v: number) => number,
+    rows = 1,
+  ) => {
     const a = ring(o),
       b = ring(O)
     for (let i = 0; i < 8; i++) {
@@ -84,7 +92,9 @@ export function shaft() {
   const flat = (x: number, X: number, y: number, Y: number, z = 0, paint = wall) =>
     strip.push(sheet(1, 1, (u, v): V3 => [x + (X - x) * u, y + (Y - y) * v, z], paint))
   const cheek = (x: number, y: number, Y: number, depth: number, side: number, paint = wall) =>
-    strip.push(sheet(1, 1, (u, v): V3 => [x, y + (Y - y) * v, side < 0 ? -depth * u : -depth * (1 - u)], paint))
+    strip.push(
+      sheet(1, 1, (u, v): V3 => [x, y + (Y - y) * v, side < 0 ? -depth * u : -depth * (1 - u)], paint),
+    )
   const g0 = 0.075,
     g1 = 0.175,
     foot = 8.25,

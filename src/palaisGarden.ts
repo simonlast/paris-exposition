@@ -3,6 +3,7 @@ import { bush, conifer, globe, sheet, sward, turfed } from './gardens.ts'
 import { avenueLamp, tallLamp } from './honour/street.ts'
 import { beam, drum, relief } from './kit.ts'
 import { parkBench } from './life/seating.ts'
+import { ribbonPlot } from './plaza.ts'
 
 // The ground between the Grand Palais and the western kerb of the avenue, as
 // A-144_0025 shows it in June 1925. Its camera reads the ground here to about
@@ -64,6 +65,8 @@ function hoops(line: Line, close = true) {
 }
 
 export function palaisGarden() {
+  // The southern lawn mirrors the one before the Petit Palais.
+  ribbonPlot(true)
   for (const [name, line] of Object.entries(lawns)) {
     const y = () => lift + 0.05
     sward('palais ' + name, () => sheet(line, y, 6))

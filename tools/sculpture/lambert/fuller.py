@@ -75,6 +75,19 @@ calm(K,[SHO-[.010,.004,0],ELB,MID],.030,.044,.0030,5);fill(K,[SHO,ELB,MID],.030,
 # and now, on the calm body, the folds of a stout child as the 1937 photograph draws them: waist, hip, seat, back of the knee
 K=press(K,[([(420,512),(436,516),(452,515)],.0180,.0012,(0,.5)),([(416,527),(432,532),(446,531),(456,528)],.0110,-.0013,(0,.5)),([(422,546),(438,553),(450,556)],.0210,.0018,(0,.6)),
  ([(403,572),(414,581),(426,585),(438,584)],.0105,-.0014,(0,0)),([(404,543),(405,560),(405,576)],.0080,-.0018,(0,.3)),([(388,490),(390,515),(396,538)],.0110,-.0012,(0,0)),([(420,606),(434,610),(446,608)],.0130,-.0012,(0,.4))],g,lo,h,'am6.npz',top)
+# her hair, parted in the middle and combed down to both sides, thin at the part, so that no straight edge crosses the brow
+un=lambda P:[np.array([x,top+(y-top)/1.025,z]) for x,y,z in P]
+CR=un([[-.1190,.4532,.1063],[-.0904,.4590,.1163],[-.0582,.4544,.1191],[-.0350,.4500,.0950]]);calm(M,CR,.026,.050,.0026,4,lambda G:S((G[...,1]-.4180)/.010))
+HC=np.array([-.084,top+(.45-top)/1.025,.050]);sl,_,G=zone([HC],.10,.11);q=true(M[sl]);U=np.arctan2(G[...,0]+.0895,G[...,2]-.050);YF=top+(G[...,1]-top)*1.025;AU=abs(U)
+line=.4400-.0045*np.clip(AU/.35,0,1)-.0190*S((AU-.10)/1.05);band=S((1.45-AU)/.25)*S((YF-.412)/.004)
+q=q+band*S((line-YF)/.0028)*S((YF-.4240)/.0030)*(.0060-.0025*S((AU-.5)/.6))/h
+bw=band*S((line-.0005-YF)/.002)*S((YF-.4165)/.004)*S((1.15-AU)/.2)
+for _ in range(5):q=q*(1-bw)+nd.gaussian_filter(q,2.6)*bw                     # the brow under it
+st=YF+.030*(1-np.cos(np.clip(AU,0,1.5)))+.0014*np.sin(7*U+1)+.0011*np.sin(YF*330)                        # strands fall away from the part
+ha=band*S((YF-line)/.002)*S((.492-YF)/.02)
+q=q+ha*(.46*np.abs(np.sin(np.pi*st/.0088))**.6*-1+.31)*S((AU-.03)/.08)            # broad combed locks, cut by narrow lines
+q=q+ha*.8*np.exp(-(AU/.028)**2)-ha*.55*np.exp(-((YF-line-.0025)/.0022)**2)       # the part, and a rounded lip along the edge
+M[sl]=np.clip(nd.gaussian_filter(q,.7)*S(ha*9+band*3)+q*(1-S(ha*9+band*3)),-5,5).astype('f4')
 np.save('fK3.npy',K);np.save('fM4.npy',M)
 def fillet(F):
     for c_,r0,r1 in(((.112,-.055,.095),.034,.050),((-.085,.0,.075),.040,.055)):

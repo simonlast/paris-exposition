@@ -548,15 +548,15 @@ def straighten(kerb):
     before the statue (A47212S). Today it bulges out there. The same line is
     `concordeGLSL` in src/ground/layout.ts."""
     p = np.array(kerb['line'], float).reshape(-1, 3)[:, :2]
-    x, z = p[:, 0] - 338.3, p[:, 1] + 155.3
+    x, z = p[:, 0] - 338, p[:, 1] + 147.1
     out, along = 0.995 * x - 0.0995 * z, 0.995 * z + 0.0995 * x
-    bulge = np.flatnonzero((out > 17.3) & (out < 40) & (along > -17) & (along < 24.7))
+    bulge = np.flatnonzero((out > 20.5) & (out < 40) & (along > -17) & (along < 24.7))
     if kerb['closed'] or not len(bulge):
         return kerb
     a, b = bulge[0], bulge[-1] + 1
     turn = np.radians(np.arange(0, 91, 15))
-    new = [(17.3 + 2 * np.sin(t), along[a] + 2 - 2 * np.cos(t)) for t in turn] + [(19.3, 24.5)]
-    new = [(338.3 + 0.995 * u + 0.0995 * v, -155.3 - 0.0995 * u + 0.995 * v) for u, v in new]
+    new = [(20.5 + 2 * np.sin(t), along[a] + 2 - 2 * np.cos(t)) for t in turn] + [(22.5, 24.5)]
+    new = [(338 + 0.995 * u + 0.0995 * v, -147.1 - 0.0995 * u + 0.995 * v) for u, v in new]
     line = LineString([*p[:a], *new, *p[b:]])
     n = round(line.length)
     stones = [line.interpolate(k / n, normalized=True) for k in range(n + 1)]

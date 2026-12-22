@@ -5676,6 +5676,243 @@
    "walk": 3
   }
  ],
+ "A47985": [
+  {
+   "name": "Top of the tower and its cross",
+   "box": [
+    0.28,
+    0.02,
+    0.56,
+    0.42
+   ]
+  },
+  {
+   "name": "Eaves and leaning buttresses",
+   "box": [
+    0,
+    0.34,
+    0.36,
+    0.68
+   ]
+  },
+  {
+   "name": "Porch from the side, seats and shrubs",
+   "box": [
+    0,
+    0.74,
+    0.56,
+    1
+   ],
+   "walk": 4
+  }
+ ],
+ "A47107": [
+  {
+   "name": "Octagon window",
+   "box": [
+    0.6,
+    0.38,
+    0.82,
+    0.7
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Cross, brackets and openings",
+   "box": [
+    0.54,
+    0,
+    0.82,
+    0.4
+   ]
+  },
+  {
+   "name": "Porch and shrub",
+   "box": [
+    0.54,
+    0.7,
+    1,
+    0.98
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Bench, chairs and young tree",
+   "box": [
+    0,
+    0.6,
+    0.3,
+    1
+   ]
+  }
+ ],
+ "A47901SX": [
+  {
+   "name": "West angels and the wall of books",
+   "box": [
+    0.13,
+    0.2,
+    0.36,
+    0.72
+   ],
+   "walk": 1.5
+  },
+  {
+   "name": "East angels and the lamb",
+   "box": [
+    0.62,
+    0.2,
+    0.88,
+    0.72
+   ],
+   "walk": 1.5
+  },
+  {
+   "name": "Verse over the door",
+   "box": [
+    0.3,
+    0.15,
+    0.68,
+    0.31
+   ]
+  },
+  {
+   "name": "Tiles, lintel and thrown lime",
+   "box": [
+    0,
+    0,
+    0.4,
+    0.3
+   ]
+  },
+  {
+   "name": "Names of the makers",
+   "box": [
+    0,
+    0.28,
+    0.16,
+    0.66
+   ]
+  }
+ ],
+ "CNAM-II-25": [
+  {
+   "name": "Ceiling with three angels",
+   "box": [
+    0.22,
+    0,
+    0.85,
+    0.24
+   ]
+  },
+  {
+   "name": "Christ and the hills",
+   "box": [
+    0.38,
+    0.22,
+    0.82,
+    0.56
+   ]
+  },
+  {
+   "name": "Rail and altar",
+   "box": [
+    0.1,
+    0.7,
+    0.8,
+    1
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Three panels over the altar",
+   "box": [
+    0.44,
+    0.54,
+    0.8,
+    0.76
+   ]
+  },
+  {
+   "name": "Window and burst of rays",
+   "box": [
+    0.17,
+    0.18,
+    0.42,
+    0.66
+   ]
+  },
+  {
+   "name": "Model of the church",
+   "box": [
+    0.76,
+    0.68,
+    1,
+    0.9
+   ]
+  }
+ ],
+ "A47996S": [
+  {
+   "name": "Hood, clock and bell tower",
+   "box": [
+    0.24,
+    0.02,
+    0.48,
+    0.42
+   ]
+  },
+  {
+   "name": "Brick front, windows and names",
+   "box": [
+    0.22,
+    0.42,
+    0.46,
+    0.74
+   ]
+  },
+  {
+   "name": "Door, steps and chairs",
+   "box": [
+    0.2,
+    0.7,
+    0.5,
+    0.94
+   ],
+   "walk": 4
+  }
+ ],
+ "A47117S": [
+  {
+   "name": "Leaded lights and the cove over them",
+   "box": [
+    0.3,
+    0.02,
+    0.66,
+    0.52
+   ]
+  },
+  {
+   "name": "Balcony and its railing",
+   "box": [
+    0.58,
+    0.32,
+    0.96,
+    0.62
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Grilles, sills and the open door",
+   "box": [
+    0.34,
+    0.6,
+    1,
+    1
+   ],
+   "walk": 3
+  }
+ ],
  "A47660": [
   {
    "name": "Lantern",
