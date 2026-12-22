@@ -42,6 +42,10 @@ export const walks = [
     up: 0.25,
     limit: 4,
   },
+  // The shrubs behind the trellis change mesh at 14.5 and 24 m, where they once
+  // became other plants. Run this one with --returns too. The tub of flowers close
+  // by at the first stop needs the extra room.
+  { name: 'gant shrubs', from: [9, 167.8], to: [24, 147], stops: [24, 14.5], up: 1.8, limit: 3 },
   { name: 'esplanade', from: [0, 90], to: [0, 266], stops: [170, 110, 60, 30] },
   { name: 'sèvres garden', from: [0, 296], to: [0, 266], stops: [28, 18, 10], up: 0.5 },
   { name: 'south avenue', from: [0, 480], to: [0, 391], stops: [85, 50, 20] },

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { eyeCover } from './cover.ts'
+import type { Part } from './joined.ts'
 
 type Member = { mesh: T.InstancedMesh; matrix: Float32Array }
 type Cluster = { box: T.Box3; key: string }
@@ -59,6 +60,19 @@ export class Crowd extends T.LOD {
     mesh.layers.set(this.eyeLayer)
     this.members.push({ mesh, matrix: (mesh.instanceMatrix.array as Float32Array).slice() })
     this.add(mesh)
+  }
+  // Joined drawing takes the parts over and picks clusters of its own.
+  takeParts(): Part[] {
+    const parts = this.members.map(({ mesh, matrix }) => ({
+      mesh,
+      copied: true,
+      shapes: [mesh.geometry],
+      matrix,
+      count: this.order.length,
+    }))
+    this.members = []
+    this.clear()
+    return parts
   }
   update(camera: T.Camera) {
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
