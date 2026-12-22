@@ -50,7 +50,7 @@ try {
     closeSync(file)
   }
   writeFileSync(dir + '/scene.json', JSON.stringify(info))
-  console.log(info)
+  console.dir(info, { maxStringLength: null, depth: 4 })
 } finally {
   await browser.close()
   await server.close()
