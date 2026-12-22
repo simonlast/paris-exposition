@@ -934,6 +934,37 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** The four elephants are smooth balloons with grey streaks laid over them; the photograph's have a browband, cut folds, large flat ears, a saddlecloth with a border and glaze that runs with the form
 
+## A47100
+
+**Tunisian doorway** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47100.webp" width="300" alt="Photograph A47100"> |  |
+| Outline score |  |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3.5 · light 3 · beauty 3
+
+1. The creeper on the balcony is a hedge of straight sticks and floating square chips; the photograph has open bays with a sparse, tangled vine and two large jars behind it
+2. The court behind the arch is a blurred flat picture with cut edges; the photograph has a sunlit court with a carved door, plants and depth
+3. The entrance hall is pale and blank: the three-tier lamp, calligraphy plaque, right-hand tile panel and the bench's rosette tiles are missing
+4. The ground is blue-grey noise with hard black blotches; the photograph has grass behind the blue rails and stony earth before them
+5. The painted name is patchwork: a seam cuts the left medallion, the ornament stops at the T, and blossom of the plate is baked into the panel
+6. The balcony breaks in a step at the left beside a brown box, with roof slats and sky where the photograph has a pale wall
+7. Walls and step are smooth and one tone, the tiles matt without glaze
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 name and peacock | fail | fail | leaf chips touch no stem |
+| 02 tile column and amphora | fail | fail | soft matt print |
+| 03 horseshoe arch and court | fail | fail | flat blurred picture |
+| 04 blue rails | fail | fail | no grass, black blotches |
+| 05 balcony | fail | fail | sticks and squares |
+
+**Next:** The creeper on the balcony is a hedge of straight sticks and floating square chips; the photograph has open bays with a sparse, tangled vine and two large jars behind it
+
 ## A48006S
 
 **Algeria** · matters 3 of 5

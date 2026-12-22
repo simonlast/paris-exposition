@@ -20397,5 +20397,70 @@
    }
   ],
   "pictures": []
+ },
+ "A47100": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The creeper on the balcony is a hedge of straight sticks and floating square chips; the photograph has open bays with a sparse, tangled vine and two large jars behind it",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The creeper on the balcony is a hedge of straight sticks and floating square chips; the photograph has open bays with a sparse, tangled vine and two large jars behind it",
+     "The court behind the arch is a blurred flat picture with cut edges; the photograph has a sunlit court with a carved door, plants and depth",
+     "The entrance hall is pale and blank: the three-tier lamp, calligraphy plaque, right-hand tile panel and the bench's rosette tiles are missing",
+     "The ground is blue-grey noise with hard black blotches; the photograph has grass behind the blue rails and stony earth before them",
+     "The painted name is patchwork: a seam cuts the left medallion, the ornament stops at the T, and blossom of the plate is baked into the panel",
+     "The balcony breaks in a step at the left beside a brown box, with roof slats and sky where the photograph has a pale wall",
+     "Walls and step are smooth and one tone, the tiles matt without glaze"
+    ],
+    "holds": "The doorway, the tiled columns with their leaves and amphora, the arch, the canopy and the blue rails stand where the photograph has them",
+    "close": [
+     {
+      "name": "01 name and peacock",
+      "real": false,
+      "true": false,
+      "worst": "leaf chips touch no stem"
+     },
+     {
+      "name": "02 tile column and amphora",
+      "real": false,
+      "true": false,
+      "worst": "soft matt print"
+     },
+     {
+      "name": "03 horseshoe arch and court",
+      "real": false,
+      "true": false,
+      "worst": "flat blurred picture"
+     },
+     {
+      "name": "04 blue rails",
+      "real": false,
+      "true": false,
+      "worst": "no grass, black blotches"
+     },
+     {
+      "name": "05 balcony",
+      "real": false,
+      "true": false,
+      "worst": "sticks and squares"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
