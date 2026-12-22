@@ -147,6 +147,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.35,
   },
+  // Pale limestone out in the grass, grey in the hollows (A45568S).
+  gardenStone: {
+    colour: 0xd9d2c0,
+    bloom: 0xe6dfce,
+    hollow: 0x7d735c,
+    roughness: 0.93,
+    metalness: 0,
+    weather: 0.7,
+  },
   // Worn bronze of the woman with the sword: grey olive, green-grey where rain has run (A45568S).
   wornBronze: {
     colour: 0x524c3f,
@@ -389,6 +398,18 @@ export const sites: Site[] = [
     y: salon.group.h,
     z: moved.z + salon.group.z + salon.group.d / 2,
     facing: 180,
+  },
+  {
+    // Its place and height are solved from A45568S and A45590 together. The foot
+    // stands 15 cm under the turf behind it. tools/sculpture/court_fountain.py.
+    name: 'Place Clichy · Small stone fountain',
+    cast: 'court-fountain',
+    stuff: 'gardenStone',
+    x: 37.26,
+    y: 0.15,
+    z: 172.745,
+    facing: 90,
+    reach: 18,
   },
   {
     // A woman before a slab hung with leaves. Sculptor not known.
