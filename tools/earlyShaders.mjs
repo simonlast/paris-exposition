@@ -3,6 +3,8 @@
 // Records the source of every program in one visit. Then opens the scene in new
 // browsers with empty caches, in turn as it is and with those sources compiled in
 // a context of their own while the files load. Chrome keeps programs by source.
+// A Mac also keeps what it compiled for any browser. Each visit therefore has a
+// number of its own in every shader, in a branch that is never taken.
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { existsSync } from 'node:fs'
@@ -48,6 +50,17 @@ function record() {
   wrap('bindAttribLocation', (p, i, name) => of(p).names.push([i, name]))
   wrap('linkProgram', (p) => window.programs.push(of(p)))
 }
+function unlike(visit) {
+  const gl = WebGL2RenderingContext.prototype
+  const send = gl.shaderSource
+  gl.shaderSource = function (shader, text) {
+    const part = this.getShaderParameter(shader, this.SHADER_TYPE) === this.VERTEX_SHADER
+    const never = part ? `if(gl_VertexID<-${visit})return;` : `if(gl_FragCoord.x<-${visit}.)return;`
+    if (text.startsWith('#version 300 es'))
+      text = text.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, (main) => main + never)
+    return send.call(this, shader, text)
+  }
+}
 function ahead() {
   fetch('early.json')
     .then((r) => r.json())
@@ -82,7 +95,8 @@ function ahead() {
 }
 
 let programs
-async function visit(...scripts) {
+let visits = 1000 + (Date.now() % 1e6)
+async function visit(gpu, ...scripts) {
   const browser = await chromium.launch({
     ...(gpu ? { channel: 'chromium' } : {}),
     ...(existsSync(local) ? { executablePath: local } : {}),
@@ -95,6 +109,7 @@ async function visit(...scripts) {
   })
   page.setDefaultTimeout(400000)
   page.on('pageerror', (e) => console.error(e.message))
+  if (!scripts.includes(record)) await page.addInitScript(unlike, ++visits)
   for (const script of scripts) await page.addInitScript(script)
   await page.route('**/early.json', (r) => r.fulfill({ json: programs }))
   await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' })
@@ -118,7 +133,8 @@ async function visit(...scripts) {
   }
 }
 try {
-  programs = await visit(record)
+  // Drawn in software, so that the card has seen nothing yet.
+  programs = await visit(false, record)
   const text = JSON.stringify(programs)
   console.log(
     `${programs.length} programs, ${new Set(programs.map((p) => p.shaders.join())).size} different, ` +
@@ -126,8 +142,8 @@ try {
   )
   const table = {}
   for (let i = 1; i <= rounds; i++) {
-    table['as it is ' + i] = await visit(watch)
-    table['early ' + i] = await visit(watch, ahead)
+    table['early ' + i] = await visit(gpu, watch, ahead)
+    table['as it is ' + i] = await visit(gpu, watch)
   }
   console.table(table)
 } finally {

@@ -128,13 +128,13 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       }
       if (plain) {
         const tip = at(1, whole ? 0 : -0.45)
-        s.index.push(hub, at(0.76, whole ? 0.82 : 1), tip)
-        if (whole) s.index.push(hub, tip, at(0.76, -0.82))
+        s.index.push(hub, at(whole ? 0.68 : 0.76, whole ? 0.82 : 1), tip)
+        if (whole) s.index.push(hub, tip, at(0.68, -0.82))
         continue
       }
       const root = at(0, 0), tip = at(1, 0)
       for (const side of [1, -1]) {
-        const edge = at(0.76, side)
+        const edge = at(0.68, side)
         if (side > 0) s.index.push(root, edge, tip)
         else s.index.push(root, tip, edge)
       }
@@ -354,6 +354,7 @@ varying vec2 vFar;
   uniform highp sampler2D trees;
   uniform int bunches, picked;
   uniform float leafCount;
+  uniform vec3 stalkFoot;
   attribute vec4 seat;
 #else
   attribute vec4 leaf;
@@ -428,6 +429,9 @@ const begin = `
       float nod=quick*gust*.22*sin(4.1*summerTime+own), roll=quick*gust*.2*sin(5.3*summerTime+own*1.7);
       blade3+=vec3(0.,-blade3.z*nod,blade3.y*nod+blade3.x*roll);
     }
+    // A leaf that swells for its neighbours grows from the foot of its stalk,
+    // which stays on the twig.
+    blade3+=stalkFoot*clamp(b0.w-size,-b0.w,b0.w);
     vec3 transformed=bent(bud)+frame*blade3;
     vLeaf.z=seat.z/255.;
   #else
@@ -487,7 +491,7 @@ const paint = `
       float vein=order;
       float sharp=1.-smoothstep(.2,.6,fwidth(vein));
       float f=fract(vein), line=max(.8*smoothstep(.035,.0,abs(f-.5)),1.5*smoothstep(.034,.016,rib));
-      diffuseColor.rgb*=1.+sharp*(.26*line+.1*(f-.5)*sign(f-.5)-.03);
+      diffuseColor.rgb*=1.+sharp*(.42*line+.1*(f-.5)*sign(f-.5)-.03);
       // No two leaves are of one green, and some are blotched with brown.
       float self=fract(sin(vLeaf.w*911.7)*437.5);
       diffuseColor.rgb*=1.+near*(self-.5)*vec3(.34,.16,.3);
@@ -504,7 +508,7 @@ const bend = `
   if(veins>0. && vLeaf.y<1.5){
     // Between side veins the lamina swells like a pleat.
     float pleat=order;
-    float height=.0004*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
+    float height=.0007*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
     vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
     vec3 r1=cross(py,normal), r2=cross(normal,px);
     float det=dot(px,r1);
@@ -548,14 +552,14 @@ const light = `
     // Single leaves glow yellow against it, and layers of them close up dark.
     // Across a street no single leaf stands out from its cluster.
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
-    vec3 through=mix(vec3(.7,.9,.36),mix(vec3(2.7,3.3,1.3),vec3(4.4,5.2,1.8),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
+    vec3 through=mix(vec3(1.,1.25,.46),mix(vec3(2.7,3.3,1.3),vec3(4.7,5.6,1.9),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.205,.205,.09)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
-  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?.8:.4);
+  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);
 `
-type Pull = { picked?: number; veins: boolean; map: T.DataTexture; trees: T.DataTexture; batches: number; leaves: number }
+type Pull = { picked?: number; veins: boolean; map: T.DataTexture; trees: T.DataTexture; batches: number; leaves: number; foot: T.Vector3 }
 function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: Pull) {
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
   material.defines = {
@@ -576,6 +580,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
       shader.uniforms.bunches = { value: pull.batches }
       shader.uniforms.picked = { value: pull.picked ?? 0 }
       shader.uniforms.leafCount = { value: pull.leaves }
+      shader.uniforms.stalkFoot = { value: pull.foot }
     }
     shader.vertexShader =
       head +
@@ -603,10 +608,10 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
 export const crownLevels = [
   { to: 1.2, blade: 'star', wood: 0, coarse: false, skip: 1 },
   { to: 7, blade: 'star', wood: 0, coarse: false, skip: 1 },
-  { to: 12, blade: 'star', wood: 0.0085, coarse: false, skip: 1 },
-  { to: 20, blade: 'fan', whole: true, wood: 0.014, coarse: false, skip: 2 },
-  { to: 32, blade: 'fan', wood: 0.022, coarse: true, skip: 2 },
-  { to: 50, blade: 'hand', wood: 0.034, coarse: true, skip: 2 },
+  { to: 12, blade: 'star', wood: 0.0066, coarse: false, skip: 1 },
+  { to: 20, blade: 'fan', whole: true, wood: 0.0085, coarse: false, skip: 2 },
+  { to: 32, blade: 'fan', wood: 0.009, coarse: true, skip: 2 },
+  { to: 50, blade: 'hand', wood: 0.02, coarse: true, skip: 2 },
   { to: 85, blade: 'chip', wood: 0.055, coarse: true, skip: 3 },
   { to: 150, blade: 'pair', wood: 0.1, coarse: true, skip: 4 },
   // Every tree of a level is sent as many leaves as the nearest needs, and the
@@ -758,6 +763,8 @@ export function plantCrowns(
       }
     })
     const map = leafTexture(tree)
+    // Where the stalk of a leaf of unit size begins.
+    const foot = new T.Vector3(...([[0, -0.8, -0.33], [0, -0.55, 0.13]][speciesOf(form)] ?? [0, 0, 0]))
     let last = 0
     const limbs = new Map<number, T.BufferGeometry>()
     const extent = new T.Box3()
@@ -773,7 +780,7 @@ export function plantCrowns(
       const geometry = bunchGeometry(leafShape(blade, speciesOf(form), 'whole' in level), bunch)
       // Matrix in four texels, then the share of leaves and the habit.
       const trees = new T.DataTexture(new Float32Array(sites.length * 24), 6, sites.length, T.RGBAFormat, T.FloatType)
-      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, 0, { map, trees, batches: per, leaves: count, veins: blade === 'star' && speciesOf(form) < 2 }), sites.length)
+      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, 0, { map, trees, batches: per, leaves: count, foot, veins: blade === 'star' && speciesOf(form) < 2 }), sites.length)
       if (!limbs.has(wood)) limbs.set(wood, woodGeometry(tree, wood, coarse, skip))
       const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
       const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
@@ -799,7 +806,7 @@ export function plantCrowns(
     })
     // Leaves within arm's length, picked one by one, in every detail.
     const list = new T.DataTexture(new Float32Array(24 * (armTrees + Math.ceil(armLeaves / 24))), 6, armTrees + Math.ceil(armLeaves / 24), T.RGBAFormat, T.FloatType)
-    const fine = new T.InstancedMesh(bunchGeometry(shape('fine'), 1), crownMaterial(clock, crown, 0, { map, trees: list, batches: 1, leaves: count, veins: speciesOf(form) < 2, picked: armTrees }), 1)
+    const fine = new T.InstancedMesh(bunchGeometry(shape('fine'), 1), crownMaterial(clock, crown, 0, { map, trees: list, batches: 1, leaves: count, foot, veins: speciesOf(form) < 2, picked: armTrees }), 1)
     fine.instanceMatrix.meshPerAttribute = armLeaves
     fine.layers.set(closeCity)
     fine.userData.customFinish = true
