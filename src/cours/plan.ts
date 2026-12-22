@@ -30,7 +30,7 @@ export const size = { sweden: 0.84, poland: 0.945 }
 // middle of the lantern and hall, wall and marble of the court, garden gate and
 // mast. The section's own floor plan and plate VI give the lengths, and the
 // three outside photographs fit them as well as they fitted a longer building.
-export const polishPlan = { tower: -11, court: -20.1, statue: -23.14, gate: -29.6, mast: -33.86 }
+export const polishPlan = { tower: -11.6, court: -19.7, statue: -22.74, gate: -29.5, mast: -33.76 }
 // In units of the Polish model.
 export const forecourt = { gap: 27.2, shift: -0.2 }
 // Sizes before the enlargement by `scale`, as fitted to A47212S.
@@ -365,7 +365,7 @@ export const coursWalls = [
     polishWall(-0.5, hall.z + hall.wall, s * 3.5, 3.6),
     polishWall(hall.z - hall.wall, polishPlan.court, s * 3.25, 4.1),
   ]),
-  solid(plot, -46.1, -forecourt.shift, 10.5, 9.1, 5.9),
+  solid(plot, -31.89 - polishFront, -forecourt.shift, 10.5, 9.1, 5.9),
   // The Dutch hall, open at the porch.
   ...[-1, 1].map((s) => solid([...at('67')], 9.5, s * 3.3, 12, 4.4, 9.5)),
   solid([...at('68')], -5.3, 0, 24.5, 10.4, 8.9),

@@ -43,7 +43,7 @@ let first = site
 // A room with hallways is wide only between two points along x. The court
 // beside them is outside, and must not take light from the room.
 const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
-  'Polish painted hall': { from: -4.54, to: 5.48, neck: 1.8, end: 9.03 },
+  'Polish painted hall': { from: -3.88, to: 6.14, neck: 1.8, end: 8.93 },
 }
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
