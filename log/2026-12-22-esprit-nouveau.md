@@ -10,6 +10,8 @@
 - The lawn rises to the building and carries real blades. Gravel covers the city's coarse ground between the palace wings.
 - Trees are mirrored in the great window by a few lines in the existing pane program. No new program was added.
 
+- Visitors walk in: up the steps by the diorama hall, through the hanging garden, into the living room. A click on the room finds the doors, through `passages` in `src/outer/plan.ts`. Other rooms can add their own line of points there.
+
 ## Did not work
 
 - The first position, read by eye from the same air view, took the east wall for something else. One camera of plate p2 then stood inside the Grand Palais. Check where each photographer stood before trusting a position.

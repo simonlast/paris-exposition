@@ -116,6 +116,11 @@ export function garden(f: Form) {
   }
   for (let x = -16; x < side - 0.6; x += 2.2) {
     const X = Math.min(side - 0.1, x + 2.2)
+    // The way in to the steps.
+    if (x > -3 && x < -2) {
+      fence([x, walk(x) - 0.08], [-1.4, walk(-1.4) - 0.08])
+      continue
+    }
     fence([x, walk(x) - 0.08], [X, walk(X) - 0.08])
   }
   for (const [a, b] of [
@@ -201,7 +206,7 @@ export function espritGrounds() {
   turfed(grown(across, 26, -2), low, { tile: 0.44 })
   const plant = (x: number, z: number, r: number, h: number) => bush(x, z, r, h, rise(x, z) - 0.02)
   // Thick laurel along the oval, the ragged thuja and its neighbours in front.
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 13; i++) {
     const x = -15.4 + i * 1.02
     plant(
       x,
@@ -213,8 +218,9 @@ export function espritGrounds() {
   }
   cone(0.5, 1.4, 0.36, 1.05, rise(0.5, 1.4))
   cone(0.44, 1.38, 0.31, 2.05, rise(0.5, 1.4))
-  cone(-0.75, 1.75, 0.36, 1.1, rise(-0.7, 1.8))
-  plant(-0.2, 1.05, 0.5, 0.95)
+  cone(-1.95, 1.75, 0.36, 1.1, rise(-1.95, 1.8))
+  plant(1, 0.75, 0.42, 0.9)
+  plant(-2, 0.75, 0.5, 0.95)
   plant(1.7, 1.55, 0.5, 0.62)
   plant(6.2, 1.2, 0.42, 0.95)
   plant(7.7, 1.7, 0.62, 0.78)

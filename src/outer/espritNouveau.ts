@@ -726,10 +726,10 @@ function loggiaRoom(f: Form) {
       5,
     )
   for (let k = 0; k < 3; k++)
-    for (let i = 0; i < 26; i++) {
-      const p = stem(k, 0.25 + (0.75 * i) / 25),
+    for (let i = 0; i < 44; i++) {
+      const p = stem(k, 0.25 + (0.75 * i) / 43),
         a = i * 2.4 + k
-      f.leaf([p[0], p[1], p[2]], new Vector3(Math.cos(a), 0.25, Math.sin(a)), 0.062, greens)
+      f.leaf([p[0], p[1], p[2]], new Vector3(Math.cos(a), 0.25, Math.sin(a)), 0.04, greens)
     }
   arching(f, 2.92, 2.02, -0.36, 0.38, 26)
   gardenChair(f, 4.05, -2.45, 60)
@@ -865,9 +865,11 @@ function dioramaHall(f: Form) {
       })
     }
   }
-  // Steps in the corner, up to the hanging garden.
+  // Landing and steps in the corner, up to the hanging garden. The old shrubs
+  // hide them in every photograph, so their form is inferred.
   f.use('stone', 0xc2baab)
-  for (let i = 0; i < 6; i++) f.box(-0.24 - 0.27 * i, 0, -1.12, 0.29, 1.1 - i * 0.183, 0.95, 0.01)
+  f.box(-0.51, 0, -1.11, 0.98, 1.1, 0.98, 0.01)
+  for (let i = 0; i < 3; i++) f.box(-0.51, 0, -0.48 + 0.28 * i, 0.98, 0.922 - 0.178 * i, 0.3, 0.01)
 }
 
 export function espritNouveau() {

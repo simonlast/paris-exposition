@@ -8,6 +8,65 @@ export const outer = {
   // Across the Quai d'Orsay. Its front looks east, up the quay.
   "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
 }
+// L'Esprit Nouveau was open to the public. A visitor goes up the steps beside
+// the diorama hall, through the hanging garden and into the living room. Each
+// box is open floor for the middle of the body, in the pavilion's own frame.
+const rooms = [
+  // Steps and landing, the west door, the hanging garden.
+  [-0.8, -0.2, -1.35, 1],
+  [-0.3, 0.7, -1.32, -0.94],
+  [0.52, 6.75, -6.4, -0.6],
+  // Its door to the living room, then the room.
+  [6.5, 8.4, -1.52, -1.18],
+  [8.24, 12.5, -11.8, -0.75],
+]
+const furniture = [
+  // Tree, column, bench, table, planter, corner leaf and trough.
+  [2.44, 2.84, -4.3, -3.9],
+  [5, 5.32, -6.36, -6.04],
+  [1, 5, -6.8, -6.6],
+  [4.43, 5.29, -1.54, -0.2],
+  [3.82, 4.28, -2.68, -2.22],
+  [5.07, 5.53, -1.98, -1.52],
+  [3.97, 4.43, -1.05, -0.59],
+  [0.2, 0.85, -2.65, -1.66],
+  [0.2, 0.7, -5.9, -4.6],
+  [6.9, 7.6, -9, -1.83],
+  [6.9, 7.6, -0.93, 0],
+  // Living room: stair, writing cases, tall case, tables and chairs.
+  [8, 8.38, -12, -4.4],
+  [10.2, 12.9, -6.1, -4.9],
+  [9.6, 10.4, -10.1, -9.4],
+  [10.9, 12.6, -8.8, -7.9],
+  [11.2, 12.75, -2.25, -1.45],
+  [9.4, 10.1, -3.9, -3.1],
+  [11.2, 11.9, -4.1, -3.4],
+  [8.6, 9.3, -8.45, -7.75],
+]
+export function openInside(u: number, v: number) {
+  const clear = 0.24
+  return (
+    rooms.some(([l, r, far, near]) => u > l && u < r && v > far && v < near) &&
+    !furniture.some(
+      ([l, r, far, near]) => u > l - clear && u < r + clear && v > far - clear && v < near + clear,
+    )
+  )
+}
+// The same way in as points, for whoever is sent there by a click.
+export const passages = [
+  [
+    [-0.5, 2.6],
+    [-0.5, -1.13],
+    [1.3, -1.13],
+    [3.6, -3.1],
+    [6, -2.8],
+    [6.6, -1.35],
+    [8.9, -1.35],
+    [8.85, -4.4],
+    [9.5, -6.9],
+  ].map(([u, v]) => ({ x: outer["L'Esprit Nouveau"].x + u, z: outer["L'Esprit Nouveau"].z + v })),
+]
+
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   const { x: X, z: Z, bearing } = outer[ref === '110' ? 'Halte-relais' : "L'Esprit Nouveau"]
@@ -23,6 +82,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       on(-3.4, -3.1, -7.3, -3.3) ||
       Math.hypot(u - 5.6, v - 11.4) < 1 + pad
     )
+  if (openInside(u, v)) return false
   return on(-0.1, 12.95, -15.5, 0.5) || Math.hypot((u + 6.5) / (8.2 + pad), (v + 7.4) / (7.7 + pad)) < 1
 }
 
@@ -133,5 +193,18 @@ export function gardenHeight(x: number, z: number) {
   const { x: X, z: Z } = outer["L'Esprit Nouveau"]
   const u = x - X,
     v = z - Z
-  return u > -16.5 && u < side && v < walk(u) ? rise(u, v) : 0.08
+  const lawn = u > -16.5 && u < side && v < walk(u) ? rise(u, v) : 0.08
+  // The steps, then the raised floor. It fades within the walls, where nobody
+  // stands, so that a camera passing over does not jump.
+  const floor = 1.1,
+    ramp = (t: number) => Math.min(1, Math.max(0, t))
+  const lane = ramp((u + 1.2) / 0.3) * ramp((v + 1.9) / 0.3)
+  if (u > -1.2 && u < 0.3 && v > -1.9 && v < 0.5)
+    return Math.max(lawn, lawn + (floor - lawn) * lane * ramp((0.3 - v) / 0.9))
+  const within =
+    ramp((v < -0.6 && v > -1.6 ? 1 : u) / 0.4) *
+    ramp((12.95 - u) / 0.4) *
+    ramp((-0.05 - v) / 0.4) *
+    ramp((v + 15.5) / 0.4)
+  return u > 0 ? lawn + (floor - lawn) * within : lawn
 }

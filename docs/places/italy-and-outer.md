@@ -40,6 +40,7 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - L'Esprit Nouveau faces south, with the diorama hall to the west and the lettered wall to the east. Plumet's plan draws it the other way round, and the photographs and air view overrule it.
 - Its position is good to about 1 m: the air view D-117.24 shows the east wall at x -159.7 and the north edge at z -215. Do not move it back east. The photographer of the lettered wall would then stand inside the Grand Palais.
 - Colours of walls and rail panels follow Le Corbusier's own caption to the front view: burnt sienna, white, light grey, pale ochre, blue on the inside. The two big letters follow the copy in Bologna.
+- Open to visitors on foot. Floor, furniture limits and the way in are `rooms`, `furniture` and `passages` in `src/outer/plan.ts`, checked by `tests/interiors.test.mjs`. The steps by the west door are inferred.
 - Photographs of the Fondation Le Corbusier are for study and links only.
 - The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
