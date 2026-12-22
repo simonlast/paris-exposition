@@ -192,7 +192,7 @@ function roof() {
         return [0, 1, 2, 3].map((j) => [
           wx - 1.5 * u,
           2.2 + arch * (1 - j * 0.15) + 0.22 * j,
-          cz + s * (4.22 + 3.75 - 0.32 * j),
+          cz + s * (4.22 + 3.3 - 0.3 * j),
         ])
       }
       const a = at(i),
@@ -333,7 +333,7 @@ function walls() {
       parts.push(slab(wx + q * 0.35, 0.95, front + s * 0.155, 0.44, 1.2, 0.05, 0x2f3b40))
       parts.push(slab(wx + q * 0.35, 1.5, front + s * 0.17, 0.44, 0.04, 0.05, white))
       parts.push(
-        stick([wx + q * 1.2, 1.75, front], [wx + q * 1.2, 2.55, front + s * 1.45], 0.09, 0.1, timber),
+        stick([wx + q * 1.2, 1.75, front], [wx + q * 1.2, 2.55, front + s * 1.0], 0.09, 0.1, timber),
       )
       parts.push(slab(wx + q * 1.7, 0.95, front + s * 0.04, 0.62, 1.3, 0.09, timber))
       parts.push(slab(wx + q * 1.7, 1.02, front + s * 0.08, 0.46, 1.16, 0.06, 0x35424a))

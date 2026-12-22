@@ -18,6 +18,8 @@ export function terraceFloor(x: number, z: number) {
     v = (z - seat.z) / seat.scale
   const { front, back, north, south, height } = landing
   if (v < north || v > south || u < back) return 0
+  // Beside the room, behind the line of the front, lies the garden.
+  if (u < -19 && Math.abs(v) > 3.6) return 0
   if (u < front) return height * seat.scale
   if (v < flight.from || v > flight.to) return 0
   return height * seat.scale * Math.max(0, 1 - (u - front) / flight.long)
@@ -50,7 +52,12 @@ for (let k = 0; k < 4; k++) {
     r: 0.9,
   })
 }
-garden.push({ x: -13.7, z: 327.7, w: 3.9, d: 10.2 }, { x: -13.7, z: 344.2, w: 3.9, d: 13.4 })
+for (const [from, to] of [
+  [321.4, 333.6],
+  [338.3, 350.6],
+  [355.8, 362.4],
+])
+  garden.push({ x: -13.7, z: (from + to) / 2, w: 3.9, d: to - from })
 garden.push({ x: -17.1, z: 327.9, w: 1.9, d: 9.4 })
 // The round hall of Nancy is open from front to back, between its columns.
 const hall: Solid[] = [{ x: 0, z: 0, r: 1.7 }]

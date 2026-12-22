@@ -6,6 +6,7 @@ import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
 import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
+import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
 import {
@@ -395,6 +396,7 @@ function paving() {
 }
 // Glazed bowl with crossing ribbons and small flowers painted on it, and a wavy
 // garland round the rim. A47055S shows it from two metres away.
+// Painted pots of the pergolas, from A47055S.
 function potShape() {
   const body: [number, number][] = [
     [0, 0],
@@ -1057,38 +1059,82 @@ function planted(n: number) {
     [2.68, 5.02],
     [5.02, 2.68],
   ])
-    leaves('column', x, turf(x, z) - 0.02, z, 1, 360 * roll())
+    leaves('tufted', x, turf(x, z) - 0.02, z, 1, 360 * roll())
   // A pale clipped edging, pink bedding behind it, then nasturtiums to the hedge.
   for (const [x, z] of run(2.2, 4.4, 0.46, 6.14, 0.02, 1)) {
     leaves('edging', x, turf(x, z) - 0.01, z, 1, 180 * Math.round(roll()))
     leaves('edging', z, turf(x, z) - 0.01, x, 1, 90 + 180 * Math.round(roll()))
   }
-  beds(
-    'bedding',
-    twin([...run(2.2, 4.4, 0.24, 6.38, 0.08, 0.62, 0.5), ...run(2.2, 4.5, 0.26, 6.62, 0.1, 0.68, 0.58)]),
-    [0xd98d8c, 0xe3a5a0, 0xc87a7c],
-  )
-  for (const [x, z, k, t] of twin([
-    [2.45, 7.25, 1.0, 1.0],
-    [3.25, 7.4, 1.05, 1.12],
-    [4.05, 7.3, 1.0, 0.98],
-    [4.8, 7.45, 0.95, 1.08],
-    [5.5, 7.65, 0.95, 0.95],
-  ]))
-    leaves('nasturtium', x, turf(x, z) - 0.04, z, k * (0.95 + 0.1 * roll()), 360 * roll(), t)
-  // Low roses near the point of the pool.
-  beds(
-    'rose',
-    [
-      [2.95, 4.35, 0.75, 0.52],
-      [3.35, 4.7, 0.8, 0.56],
-      [2.75, 4.75, 0.7, 0.5],
-      [4.35, 2.95, 0.75, 0.52],
-      [4.7, 3.35, 0.8, 0.56],
-      [4.75, 2.75, 0.7, 0.5],
-    ],
-    [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
-  )
+  // The two avenue quarters have the mixed border of A45514, the two by the
+  // galleries the leafier one of A47055S.
+  if (n === 0 || n === 3) {
+    // Mixed border behind it: marigolds over pink, lilac and white. A45514.
+    for (const [i, [x, z, k]] of twin([
+      [2.35, 6.62, 0.9],
+      [2.95, 6.78, 1.05],
+      [3.55, 6.62, 0.95],
+      [4.15, 6.8, 1.05],
+      [4.75, 6.75, 0.95],
+      [5.35, 7.0, 1.0],
+      [2.6, 7.4, 1.15],
+      [3.4, 7.5, 1.2],
+      [4.25, 7.45, 1.15],
+      [5.0, 7.6, 1.1],
+      [5.8, 7.65, 1.1],
+    ]).entries())
+      leaves(
+        (i >> 1) % 3 ? 'marigold' : 'cream',
+        x,
+        turf(x, z) - 0.02,
+        z,
+        k,
+        360 * roll(),
+        k * (0.9 + 0.2 * roll()),
+      )
+    for (const [x, z, k, t] of twin([
+      [2.9, 7.75, 0.8, 1.05],
+      [4.6, 7.8, 0.75, 1.0],
+    ]))
+      leaves('nasturtium', x, turf(x, z) - 0.04, z, k * (0.95 + 0.1 * roll()), 360 * roll(), t)
+    // Pale-leaved bushes near the point of the pool.
+    for (const [x, z, k] of [
+      [2.95, 4.35, 1],
+      [3.3, 4.62, 0.85],
+      [4.35, 2.95, 1],
+      [4.62, 3.3, 0.85],
+    ])
+      leaves('sage', x, turf(x, z) - 0.02, z, k, 360 * roll())
+  } else {
+    beds(
+      'bedding',
+      twin([
+        ...run(2.2, 4.4, 0.24, 6.38, 0.08, 0.62, 0.5),
+        ...run(2.2, 4.5, 0.26, 6.62, 0.1, 0.68, 0.58),
+      ]),
+      [0xd98d8c, 0xe3a5a0, 0xc87a7c],
+    )
+    for (const [x, z, k, t] of twin([
+      [2.45, 7.25, 1.0, 1.0],
+      [3.25, 7.4, 1.05, 1.12],
+      [4.05, 7.3, 1.0, 0.98],
+      [4.8, 7.45, 0.95, 1.08],
+      [5.5, 7.65, 0.95, 0.95],
+    ]))
+      leaves('nasturtium', x, turf(x, z) - 0.04, z, k * (0.95 + 0.1 * roll()), 360 * roll(), t)
+    // Low roses near the point of the pool.
+    beds(
+      'rose',
+      [
+        [2.95, 4.35, 0.75, 0.52],
+        [3.35, 4.7, 0.8, 0.56],
+        [2.75, 4.75, 0.7, 0.5],
+        [4.35, 2.95, 0.75, 0.52],
+        [4.7, 3.35, 0.8, 0.56],
+        [4.75, 2.75, 0.7, 0.5],
+      ],
+      [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
+    )
+  }
   grow(
     'spruce',
     [
@@ -1101,20 +1147,25 @@ function pergola() {
   const { at, deep, span } = court.pergola
   // The shapes below were drawn for a floor 0.1 m above their zero.
   group(0, -0.1, at, 90, () => {
+    // Two growths twine round each pier, the second lower and turned away.
     for (const u of [-deep, deep])
       for (const v of [-span, span])
-        relief(
-          'vacherot-climber',
-          climber,
-          u,
-          0.26,
-          v,
-          1,
-          1,
-          1,
-          0xffffff,
-          (u > 0 ? 50 : 190) + (v > 0 ? 95 : 0),
-        )
+        for (const [tall, turn] of [
+          [1, 0],
+          [0.86, 137],
+        ])
+          relief(
+            'vacherot-climber',
+            climber,
+            u,
+            0.26,
+            v,
+            1,
+            tall,
+            1,
+            0xffffff,
+            (u > 0 ? 50 : 190) + (v > 0 ? 95 : 0) + turn,
+          )
     const whole = () =>
       fuse(
         frame().translate(0, 0.17, 0),
@@ -1144,9 +1195,18 @@ function pergola() {
       leaves('trail', u, 3.62, v, 0.8, v * 20)
   })
 }
-function pot(x: number, y: number, z: number) {
-  relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, x * 90 + z * 37)
-  leaves('potted', x, y + 0.4, z, 0.78, x * 90 + z * 37, 0.95)
+function pot(x: number, y: number, z: number, arm: number) {
+  const turn = x * 90 + z * 37
+  // A45514 looks over a wide moulded pot on the Collectionneur side, towards white
+  // and mauve flowers by the avenue. A47055S has painted pots by the galleries.
+  if (arm === 2) {
+    relief('vacherot-moulded', mouldedPot, x, y, z, 1.1, 1.1, 1.1, 0xffffff, turn)
+    leaves('spill', x, y + 0.45, z, 1, turn)
+    return
+  }
+  relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)
+  if (arm === 3) leaves(x < 0 ? 'spill' : 'spillWhite', x, y + 0.4, z, 0.8, turn)
+  else leaves('potted', x, y + 0.4, z, 0.78, turn, 0.95)
 }
 // Wall fountain in one corner, facing the centre, with its channel and pool.
 function corner() {
@@ -1243,9 +1303,24 @@ function garden() {
       const house = k === 2
       relief('vacherot-flight' + house, () => flight(!house), 0, 0, 0, 1, 1, 1, 0xffffff)
       if (!house) pergola()
+      if (k === 1) grow('spruce', [{ x: -5.4, y: -0.05, z: 7.7, size: 0.42, height: 0.75, turn: 2.2 }])
       for (const s of both) {
-        pot(s * 1.765, court.plinth.top, 5.96)
-        hedge(s * 5.35, half + 0.34, 6.8, 0.6, 1.08)
+        pot(s * 1.765, court.plinth.top, 5.96, k)
+        // A45489 shows no clipped hedge along the gallery walk. Dark loose shrubs
+        // stand there, and one feathery conifer taller than the pergola.
+        if (k !== 1) hedge(s * 5.35, half + 0.34, 6.8, 0.6, 1.08)
+        else
+          grow(
+            s > 0 ? 'laurel' : 'privet',
+            Array.from({ length: 9 }, (_, i) => ({
+              x: s * (2.55 + 0.68 * i),
+              y: -0.02,
+              z: half + 0.1 + 0.18 * Math.sin(i * 2.3),
+              turn: i * 2.4,
+              size: (s > 0 ? 0.72 : 1.1) + 0.08 * Math.sin(i * 5.1),
+              height: (1.65 + 0.25 * Math.sin(i * 3.7)) / (s > 0 ? 2.3 : 0.98),
+            })),
+          )
       }
     })
   group(0, -0.36, 0, 0, () => water('centre', () => new T.CircleGeometry(1.1, 48).rotateX(-Math.PI / 2)))

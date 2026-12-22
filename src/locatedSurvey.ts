@@ -110,7 +110,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.4707,
     fov: 33.8741,
     shift: 0.0828,
-    ev: 1.35,
+    ev: 1.15,
     aspect: 800 / 593,
     scope: 'Timber front, bay, fountain and roofs',
   },

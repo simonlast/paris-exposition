@@ -96,11 +96,11 @@ function rosettes(
     if (placed.some(([a, b, q]) => Math.hypot(a - s, b - y) < q + r + 0.014)) continue
     placed.push([s, y, r])
     if (r > 0.05) {
-      ring(s, y, r * 0.8, r * 0.95, paint, 0.05)
+      ring(s, y, r * 0.8, r * 0.95, paint, 0)
       ring(s, y, r * 0.42, r * 0.56, other, 0)
       ring(s, y, 0, r * 0.2, paint, 0)
     } else if (r > 0.03) {
-      ring(s, y, r * 0.62, r * 0.95, paint, 0.05)
+      ring(s, y, r * 0.62, r * 0.95, paint, 0)
       ring(s, y, 0, r * 0.3, other, 0)
     } else ring(s, y, 0, r * 0.75, paint, 0)
   }

@@ -18,7 +18,9 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Avenue lamps | x ±12.6, z 315, 349, 383, 417, 451. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
-| Lalique fountain | (-0.1, 490.8), 13.3 m high, pool 15.7 across |
+| Lalique fountain | (-0.1, 490.8), 13.3 m high, pool 12.8 across inside an iron-edged octagon of 15.7 |
+| Mulhouse | (-26, 353.1), 9.7 m high before its scale of 1.05. Aerial of 24 May with A45578S and A45549S |
+| Vacherot's garden | (-26.63, 335.79), pergolas 7.65 m from its centre. A45514, A47055S, A47058S |
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
 
 ## Methods
@@ -49,7 +51,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
-- Plan III against ours, still to move: Mulhouse (-25.6, 353.6), Lyon (-24.3, 393.5), plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2), wine towers z 295.8, long pool (-2, 294.1).
+- Plan III against ours, still to move: Lyon (-24.3, 393.5), plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2), wine towers z 295.8, long pool (-2, 294.1).
 - Theatre and library: the outline, doorways and roof heights are measured, but no photograph of them from the ground is held. Bars, hoods and mouldings are inferred.
 - La Douce France: four pillars carried carved figures. Ours are plain until a close photograph is found.
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.
