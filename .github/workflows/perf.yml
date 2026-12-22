@@ -6,7 +6,15 @@ name: Performance on a Mac GPU
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'public/**', 'package-lock.json', 'tools/perf*', '.github/workflows/perf.yml']
+    paths:
+      [
+        'src/**',
+        'public/**',
+        'package-lock.json',
+        'tools/perf*',
+        'tools/load*',
+        '.github/workflows/perf.yml',
+      ]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +36,16 @@ jobs:
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: npx playwright install chromium
       - run: npm run perf:check -- --gpu
+      # Loading time, for this revision and for the main before it.
+      - name: Loading time
+        if: always()
+        run: |
+          base=$(git merge-base HEAD origin/main)
+          [ "$base" != "$(git rev-parse HEAD)" ] || base=$(git rev-parse HEAD^1)
+          git worktree add --detach "$RUNNER_TEMP/main" "$base"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/main/node_modules"
+          { echo '```'; echo Before; node tools/loadTime.mjs --gpu --root="$RUNNER_TEMP/main"
+            echo This revision; node tools/loadTime.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - run: node tools/perfParts.mjs --gpu
         if: always()
       - run: cat .test/perf/report.md >> "$GITHUB_STEP_SUMMARY"

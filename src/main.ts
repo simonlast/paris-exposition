@@ -7,6 +7,7 @@ import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { directoryUI } from './directory'
+import { file } from './files.ts'
 import { bookmark, parseBookmark, revision } from './bookmark'
 import {
   findMatch,
@@ -574,7 +575,7 @@ window.addEventListener('resize', () => {
   if (screen === 'map') renderMap()
 })
 restore()
-Promise.all(['images', 'plates'].map((name) => fetch('./data/' + name + '.json').then((r) => r.json())))
+Promise.all(['images', 'plates'].map((name) => fetch(file('./data/' + name + '.json')).then((r) => r.json())))
   .then(([images, plates]) => {
     data = { images, plates }
     catalogue = archive(data, preview, align)

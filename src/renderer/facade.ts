@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
@@ -8,7 +9,7 @@ const size = 1024
 const layers = 5
 
 async function strip(name: string) {
-  const response = await fetch('./bridge/' + name + '.webp')
+  const response = await fetch(file('./bridge/' + name + '.webp'))
   if (!response.ok) throw Error('Cannot load ' + name)
   return createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
