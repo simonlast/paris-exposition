@@ -41,7 +41,7 @@ export function parkRow(put: (name: ParkForm, at: Matrix4) => void) {
 // carving is drawn from fewer pieces.
 const stretch = 4 * pitch
 const reach = 62
-const light: Partial<Record<ParkForm, CoursForm>> = { 'Park carving': 'Park carving far', 'Park tower carving': 'Park tower carving far', 'Park lace': 'Park lace far', 'Park strut': 'Park strut far', 'Park far strut': 'Park far strut far' }
+const light: Partial<Record<ParkForm, CoursForm>> = { 'Park bay': 'Park bay far', 'Park bay 2': 'Park bay 2 far', 'Park bay 3': 'Park bay 3 far', 'Park niche': 'Park niche far', 'Park niche 2': 'Park niche 2 far', 'Park tower': 'Park tower far', 'Park carving': 'Park carving far', 'Park tower carving': 'Park tower carving far', 'Park lace': 'Park lace far', 'Park strut': 'Park strut far', 'Park far strut': 'Park far strut far' }
 export function amusementPark(scene: Object3D, castings: (name: CoursForm) => Casting[], materials: Record<string, Material>) {
   const frame = new Matrix4().makeRotationY((-origin.bearing * Math.PI) / 180).setPosition(origin.x, deckLevel, origin.z)
   const sets = new Map<string, { name: ParkForm; at: Matrix4[] }>()

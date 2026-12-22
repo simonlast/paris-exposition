@@ -83,7 +83,7 @@ const under = (half: number, spring: number, top: number, x: number) => {
   return top - r + Math.sqrt(r * r - x * x)
 }
 
-export function parkBay(seed = 0) {
+export function parkBay(seed = 0, fine = true) {
   const f = new Form(61)
   const inner = bay.pilaster - bay.wide / 2
   const head = Array.from({ length: 15 }, (_, i): P => {
@@ -100,7 +100,7 @@ export function parkBay(seed = 0) {
     scroll(f, s * 2.05, 6.97, s)
   }
   crown(f, bay.half, bay.spring, bay.crown)
-  wear(f, 'plaster', 0.34, rain(seed, [6.75, 5.1, bay.shop]))
+  wear(f, 'plaster', fine ? 0.34 : 1, rain(seed, [6.75, 5.1, bay.shop]))
   return f
 }
 export function parkCarving(fine: boolean) {
@@ -112,7 +112,7 @@ export function parkCarving(fine: boolean) {
 
 // The low bay between two tall ones, with its blind niche. Its middle is on x 0.
 const gap = pitch / 2 - bay.pilaster - bay.wide / 2 + 0.03
-export function parkNiche(high: boolean, seed = 0) {
+export function parkNiche(high: boolean, seed = 0, fine = true) {
   const f = new Form(63)
   const y = 4.62
   f.use('plaster', wall)
@@ -143,13 +143,13 @@ export function parkNiche(high: boolean, seed = 0) {
   for (let i = 0; i < 5; i++) arcMark(1.08, 1.05, y, Math.PI * (0.13 + i * 0.163), Math.PI * (0.13 + i * 0.163 + 0.09), 0.055)
   for (let i = 0; i < 3; i++) arcMark(0.6, 0.62, 4.72, Math.PI * (0.18 + i * 0.255), Math.PI * (0.18 + i * 0.255 + 0.13), 0.045)
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) mark([s * 0.6, 3.58 + i * 0.3], [s * 0.6, 3.78 + i * 0.3], 0.04)
-  f.at(0, 3.42, -0.03, 0, () => bunch(f, true))
-  wear(f, 'plaster', 0.3, rain(seed + 5, [high ? 6.95 : 5.7, 3.4]))
+  f.at(0, 3.42, -0.03, 0, () => bunch(f, fine))
+  wear(f, 'plaster', fine ? 0.3 : 1, rain(seed + 5, [high ? 6.95 : 5.7, 3.4]))
   return f
 }
 
 // A wide tower in the place of a bay. The frame of its boarding stands behind.
-export function parkTower() {
+export function parkTower(fine = true) {
   const f = new Form(64)
   const { half, foot, waist, spring, crown: top, panel, ledge } = tower
   const flare = (s: number): P[] => Array.from({ length: 9 }, (_, i): P => {
@@ -177,7 +177,7 @@ export function parkTower() {
   }
   crown(f, half + 0.25, spring, top)
   frame(f, half - 0.15, 8.1, spring - 0.15, 2.2)
-  wear(f, 'plaster', 0.34, rain(9, [spring, 5.86, bay.shop]))
+  wear(f, 'plaster', fine ? 0.34 : 1, rain(9, [spring, 5.86, bay.shop]))
   return f
 }
 export function parkTowerCarving(fine: boolean) {
