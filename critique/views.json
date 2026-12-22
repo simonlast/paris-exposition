@@ -4633,5 +4633,68 @@
    }
   ],
   "pictures": []
+ },
+ "A45591S": {
+  "owner": "Gardens by the bridge",
+  "matters": 5,
+  "next": "Replace the two statues with the draped women of the photograph and give Goldscheider its glazed lean-to and arched porch.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-12",
+    "by": "first look",
+    "off": 3,
+    "finds": [
+     "Both statues are smooth figures with crossed arms. The photograph has two standing women in draped cloth, sharply carved, each on a stepped plinth.",
+     "The side of Goldscheider is a bare wall. The photograph has a long glazed lean-to roof, an eight-sided porch with a white frame and small statues along the wall.",
+     "A cast-iron lamp with three globes stands by the lawn. The photograph has a single slim post with one lantern.",
+     "A straight bed of red flowers runs across the lawn. The photograph has an open lawn with one curving bed of yellow and orange flowers along the statues."
+    ],
+    "holds": "The shafts, the wine towers and the spire of the Invalides line up to 0.4%."
+   }
+  ],
+  "pictures": []
+ },
+ "A45504S": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "Correct the lamps along the west kerb and the corner of Süe et Mare: door to the south, name on the avenue side.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-12",
+    "by": "first look",
+    "off": 3,
+    "finds": [
+     "Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.",
+     "The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.",
+     "The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.",
+     "A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall."
+    ],
+    "holds": "The dome, the wine tower, the pylons, the horses, the urns and the arches line up over 500 metres."
+   }
+  ],
+  "pictures": []
+ },
+ "A45488": {
+  "owner": "South esplanade",
+  "matters": 4,
+  "next": "Rebuild the south-west side of Lyon: higher wall, tall recesses, hedge, stone basins and jars.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-12",
+    "by": "first look",
+    "off": 3,
+    "finds": [
+     "The side wall of Lyon is a bare grey slope with a row of small holes. The photograph has a taller white wall with recesses, a hedge, two stone bowls on pedestals and a row of large jars.",
+     "The back wall of the gallery is grey and dark red with closed eight-sided windows. The photograph has cream marble around glazed doors, ochre above and white below.",
+     "The dome of the Invalides stands too high above the end of the lane.",
+     "The lane ends at a low building with windows. The photograph has an open pergola there."
+    ],
+    "holds": "The pillars, bands, eaves and drainpipes of the gallery fall within 0.3%, and the wine tower with them."
+   }
+  ],
+  "pictures": []
  }
 }

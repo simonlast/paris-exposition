@@ -1,6 +1,6 @@
 # Rooms and doors
 
-Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below is from 22 December 2026, before release 12.
+Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 12, 22 December 2026.
 
 That a room was open to the public is inferred for most of them, from its use as an exhibition hall. Correct a line when a source says otherwise.
 
@@ -24,6 +24,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | Plot | Building | Room | Photographs | Now |
 |---|---|---|---|---|
 | 47 | Primavera | Show rooms | Primavera-371 | Closed |
+| GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Can be entered by mistake and is an empty shell. Close it until the hall is built |
 
 ## Cours-la-Reine
 

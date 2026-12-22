@@ -124,6 +124,24 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
+## A45504S
+
+**The avenue from its south end** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> |  |
+| Outline score |  |
+
+**release 12, first look: 3 of 4 off**
+
+1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
+2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
+3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
+4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
+
+**Next:** Correct the lamps along the west kerb and the corner of Süe et Mare: door to the south, name on the avenue side.
+
 ## A47222
 
 **Mulhouse · The gable** · matters 5 of 5
@@ -203,6 +221,24 @@ layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · 
 | Diamond pavilion, a few steps away | fail |  | A blank grey board for a window |
 
 **Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
+
+## A45488
+
+**The gallery behind Lyon** · matters 4 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45488.webp" width="300" alt="Photograph A45488"> |  |
+| Outline score |  |
+
+**release 12, first look: 3 of 4 off**
+
+1. The side wall of Lyon is a bare grey slope with a row of small holes. The photograph has a taller white wall with recesses, a hedge, two stone bowls on pedestals and a row of large jars.
+2. The back wall of the gallery is grey and dark red with closed eight-sided windows. The photograph has cream marble around glazed doors, ochre above and white below.
+3. The dome of the Invalides stands too high above the end of the lane.
+4. The lane ends at a low building with windows. The photograph has an open pergola there.
+
+**Next:** Rebuild the south-west side of Lyon: higher wall, tall recesses, hedge, stone basins and jars.
 
 ## A45501S
 
