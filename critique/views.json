@@ -388,6 +388,30 @@
       "worst": "Grain only in the nearest strip, then a blurred wash."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 1.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "Carved panels and the frieze over the D.I.M. shop are now shallow line-work; in release 11 they were deep enough to read",
+     "A blank pale board fills the main porch, where release 11 and the plate have a dark glazed door",
+     "Road has hard-edged stains like peeling paint on an empty sheet; the plate has stones, ruts and rail lines",
+     "The seated stone woman on the pylon is missing",
+     "Lamp children are faceted mannequins with nuts for heads",
+     "Awning hides the D.I.M. lettering, which the plate shows on the glass"
+    ],
+    "holds": "Without walking views. Release 19.1 lost to release 11 on accuracy and beauty, narrowly."
    }
   ],
   "pictures": [
@@ -7958,6 +7982,30 @@
       "worst": "A blank slab; in the plate it is probably tree shadow."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Lantern on the palace is squat and faceted with loose slabs poking out",
+     "Medallion on the base is a soft swelling; clipped trees are perfect lollipops",
+     "Lamp post cuts across the porch and tower foot; the plate has a thin dark pole further left",
+     "Row of curled rails is missing and generic folding chairs stand there",
+     "Concrete is smooth and even with ruler-sharp edges",
+     "Vertical TOURISME, potted trees and bollard are not in the plate"
+    ],
+    "holds": "Without walking views. Won against release 14, 3.5 to 2.5: the lettered board line for line, the porch, clock and lantern."
    }
   ],
   "pictures": [
@@ -10527,6 +10575,30 @@
       "worst": "Striped cubes on the pool, and leaves that touch no stem"
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Bronzes are wax figures with beaks; the plate has crouching figures with bowed heads",
+     "Low wall and arches are blurred smudges without sharp pale veins or joints",
+     "Urn is dented padding with scrolls where the plate has bowed figures",
+     "Plain green fountain stands where the plate has an inscribed block with a flower bowl",
+     "Road has hard-edged grey patches like peeling paint",
+     "Blue globes in the arches are missing"
+    ],
+    "holds": "Without walking views. Won against release 12 through planting and light; the planting close-up nearly passes."
    }
   ],
   "pictures": [
@@ -10938,6 +11010,29 @@
       "worst": "The kerb hovers over the road on the curve"
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "One bald, beaked bronze repeated; the plate has four different nudes",
+     "Marble is blurred blotches without white crackled veins",
+     "Planting is tall and continuous and hides the right arch, its steps and the view through the large arch",
+     "Pavilion front clips to white and loses its faint relief",
+     "Missing: square piers with chains, entrance sign, broad steps"
+    ],
+    "holds": "Without walking views. Won against release 12: marble now reads red-brown, shrubs have real leaves."
    }
   ],
   "pictures": [

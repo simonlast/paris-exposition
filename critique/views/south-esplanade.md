@@ -342,46 +342,6 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.
 
-## A45520S
-
-**Nymphéas garden · On the axis** · matters 4 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 34 |
-
-**release 11, first look: 2.5 of 4 off**
-
-1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
-2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
-3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
-2. The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.
-3. The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.
-4. The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.
-5. The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.
-6. A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left arch and its bronze | fail | fail | A bulb head with a snout, turned the wrong way, and crates hanging inside the arch |
-| Giant urn with figures | fail | fail | Seams, dents, beads and flutes that the plate does not show |
-| Right arches | fail | fail | Marble like rusty sheet metal |
-| Beds and plants | fail | fail | Bare poles with leaf chips floating round them |
-| Low marble wall | fail | fail | Blurred brown fog under a black rubber-like band |
-| Forecourt behind | fail | fail | A toy-like green fountain in place of the lettered tablet and its flowers |
-| Ground | fail | fail | A granite kerb and grey streaked road that are not in the plate |
-| Right arches, a few steps away | fail |  | A white jagged star on the platform like a drawing fault |
-| Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
-
-**Next:** The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
-
 ## A45501S
 
 **Nymphéas garden · Two arches in line** · matters 4 of 5
@@ -585,6 +545,57 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beau
 5. Lamp post at the right edge is not in the plate
 
 **Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
+
+## A45520S
+
+**Nymphéas garden · On the axis** · matters 4 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 34 |
+
+**release 11, first look: 2.5 of 4 off**
+
+1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
+2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
+3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
+2. The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.
+3. The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.
+4. The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.
+5. The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.
+6. A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left arch and its bronze | fail | fail | A bulb head with a snout, turned the wrong way, and crates hanging inside the arch |
+| Giant urn with figures | fail | fail | Seams, dents, beads and flutes that the plate does not show |
+| Right arches | fail | fail | Marble like rusty sheet metal |
+| Beds and plants | fail | fail | Bare poles with leaf chips floating round them |
+| Low marble wall | fail | fail | Blurred brown fog under a black rubber-like band |
+| Forecourt behind | fail | fail | A toy-like green fountain in place of the lettered tablet and its flowers |
+| Ground | fail | fail | A granite kerb and grey streaked road that are not in the plate |
+| Right arches, a few steps away | fail |  | A white jagged star on the platform like a drawing fault |
+| Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. Bronzes are wax figures with beaks; the plate has crouching figures with bowed heads
+2. Low wall and arches are blurred smudges without sharp pale veins or joints
+3. Urn is dented padding with scrolls where the plate has bowed figures
+4. Plain green fountain stands where the plate has an inscribed block with a flower bowl
+5. Road has hard-edged grey patches like peeling paint
+6. Blue globes in the arches are missing
+
+**Next:** The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
 
 ## A46722S
 
@@ -1152,46 +1163,6 @@ layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · 
 
 **Next:** The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
 
-## A45583S
-
-**Nymphéas garden · From the south-west** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45583S.webp" width="300" alt="Photograph A45583S"> | <img src="../../critique/pictures/A45583S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 37 |
-
-**release 11, first look: 2.5 of 4 off**
-
-1. The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins.
-2. Tall plants stand all round inside the wall and hide the basin. The photograph has small low bushes, set apart.
-3. The front of the west Sèvres pavilion is another design: the scene has dark square pillars and barred windows, the photograph a plain white wall over a low row of square posts with hedge and chains between them.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
-
-1. The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
-2. The marble of arches and low wall is murky brown-black with blurred smudges. The plate has red-brown stone covered with crisp white veins, the strongest pattern in the picture. The step ends stand up like trays, and a black rail runs along the wall top.
-3. The plants are tall poles with floating chips that hide the right arch. The plate has low, rounded, separate leafy bushes at a third to half that height, with gaps and small flowers.
-4. The pavilion behind recedes steeply and has a barred window, a strip of dark panes and hedges on its roof. The plate has a long blank wall almost parallel to the picture, a thin cornice and a clean white roof block, and a regular row of square piers with slung chains and a lettered ENTRÉE board.
-5. The urns have dented panels, rings of equal teeth and heavy fluting. The plate has smooth drums with faint joints and slim drooping crown pieces with deep gaps.
-6. A wide grey apron and a fat kerb cross the foreground. In the plate the pale step meets the road directly.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Large arch and its bronze | fail | fail | A mannequin with an egg for a head and a beak for a face, in another pose |
-| Right arch | fail | fail | Loose angular chips round bare poles cover a third of the arch |
-| Giant urns with figures | fail | fail | Soft grooves and one pitted panel, like dough |
-| Pavilion behind | fail | fail | A barred window and a strip of panes where the wall is blank |
-| Low marble wall and plants | fail | fail | Cloudy brown without veins, under a black rail |
-| Tall post at the right | fail | fail | The long reclining body is missing; the edge is a stack of trays |
-| Ground | fail | fail | An extra pavement and kerb |
-| Right arch, a few steps away | fail |  | Poles rise from bare paving, and striped cubes sit on the pool |
-| Ground, a few steps away | fail |  | The kerb hovers over the road on the curve |
-
-**Next:** The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
-
 ## A46334S
 
 **Sèvres · Urns and court** · matters 3 of 5
@@ -1518,6 +1489,56 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 4. Marble veins are blurred
 
 **Next:** Right foreground: a four-pillar chequered pergola and a tall, dark, feathery conifer stand close and complete. The scene pushes the pergola to the edge, has no conifer and adds a bright box hedge.
+
+## A45583S
+
+**Nymphéas garden · From the south-west** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45583S.webp" width="300" alt="Photograph A45583S"> | <img src="../../critique/pictures/A45583S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 37 |
+
+**release 11, first look: 2.5 of 4 off**
+
+1. The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins.
+2. Tall plants stand all round inside the wall and hide the basin. The photograph has small low bushes, set apart.
+3. The front of the west Sèvres pavilion is another design: the scene has dark square pillars and barred windows, the photograph a plain white wall over a low row of square posts with hedge and chains between them.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
+
+1. The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
+2. The marble of arches and low wall is murky brown-black with blurred smudges. The plate has red-brown stone covered with crisp white veins, the strongest pattern in the picture. The step ends stand up like trays, and a black rail runs along the wall top.
+3. The plants are tall poles with floating chips that hide the right arch. The plate has low, rounded, separate leafy bushes at a third to half that height, with gaps and small flowers.
+4. The pavilion behind recedes steeply and has a barred window, a strip of dark panes and hedges on its roof. The plate has a long blank wall almost parallel to the picture, a thin cornice and a clean white roof block, and a regular row of square piers with slung chains and a lettered ENTRÉE board.
+5. The urns have dented panels, rings of equal teeth and heavy fluting. The plate has smooth drums with faint joints and slim drooping crown pieces with deep gaps.
+6. A wide grey apron and a fat kerb cross the foreground. In the plate the pale step meets the road directly.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Large arch and its bronze | fail | fail | A mannequin with an egg for a head and a beak for a face, in another pose |
+| Right arch | fail | fail | Loose angular chips round bare poles cover a third of the arch |
+| Giant urns with figures | fail | fail | Soft grooves and one pitted panel, like dough |
+| Pavilion behind | fail | fail | A barred window and a strip of panes where the wall is blank |
+| Low marble wall and plants | fail | fail | Cloudy brown without veins, under a black rail |
+| Tall post at the right | fail | fail | The long reclining body is missing; the edge is a stack of trays |
+| Ground | fail | fail | An extra pavement and kerb |
+| Right arch, a few steps away | fail |  | Poles rise from bare paving, and striped cubes sit on the pool |
+| Ground, a few steps away | fail |  | The kerb hovers over the road on the curve |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. One bald, beaked bronze repeated; the plate has four different nudes
+2. Marble is blurred blotches without white crackled veins
+3. Planting is tall and continuous and hides the right arch, its steps and the view through the large arch
+4. Pavilion front clips to white and loses its faint relief
+5. Missing: square piers with chains, entrance sign, broad steps
+
+**Next:** The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
 
 ## A45517S
 

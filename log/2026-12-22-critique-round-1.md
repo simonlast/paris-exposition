@@ -202,16 +202,20 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 
 ## Release 19.1 (804dbd7b)
 
-| Photo                                          | Against            | Accuracy      | Beauty        | Result                                         |
-| ---------------------------------------------- | ------------------ | ------------- | ------------- | ---------------------------------------------- |
-| A47963, Diamond pavilion at its measured size  | 9bb5d5d3           | new           | new           | kept, 2.5 to 2                                 |
-| A45523S, Italy front                           | main gate 14d29def | new           | new, narrowly | kept, still 3: statues missing                 |
-| A46723S, Janniot's group at the Collectionneur | release 12         | new           | new           | kept, 3.5 to 2                                 |
-| A46137S, main gate                             | 9bb5d5d3           | new           | new, narrowly | kept, still 2.5: better palace horses and urns |
-| A45514, pergola garden                         | 9bb5d5d3           | new, narrowly | new           | kept, still 2.5 by this judge                  |
-| A47212S, Porte de la Concorde                  | release 15         | new           | new           | kept, 3 to 2.5, all eight pictures             |
-| A45492, Sèvres water garden                    | light 50c9c7c8     | new           | new           | kept, 3 to 2.5                                 |
-| A47971S, applied arts pavilion                 | release 15         | new           | new           | kept, 3 to 2.5                                 |
-| A45501S, Sèvres arch                           | release 11         | new, narrowly | new           | kept, 3.5 to 3 by this judge                   |
-| A45678S, Polish court                          | light 50c9c7c8     | new           | new           | kept, 3.5 to 3 by this judge                   |
-| 750, the bridge from the river                 | release 11         | old, narrowly | new, narrowly | split: the right quay ends in open water       |
+| Photo                                          | Against            | Accuracy      | Beauty        | Result                                                                 |
+| ---------------------------------------------- | ------------------ | ------------- | ------------- | ---------------------------------------------------------------------- |
+| A47963, Diamond pavilion at its measured size  | 9bb5d5d3           | new           | new           | kept, 2.5 to 2                                                         |
+| A45523S, Italy front                           | main gate 14d29def | new           | new, narrowly | kept, still 3: statues missing                                         |
+| A46723S, Janniot's group at the Collectionneur | release 12         | new           | new           | kept, 3.5 to 2                                                         |
+| A46137S, main gate                             | 9bb5d5d3           | new           | new, narrowly | kept, still 2.5: better palace horses and urns                         |
+| A45514, pergola garden                         | 9bb5d5d3           | new, narrowly | new           | kept, still 2.5 by this judge                                          |
+| A47212S, Porte de la Concorde                  | release 15         | new           | new           | kept, 3 to 2.5, all eight pictures                                     |
+| A45492, Sèvres water garden                    | light 50c9c7c8     | new           | new           | kept, 3 to 2.5                                                         |
+| A47971S, applied arts pavilion                 | release 15         | new           | new           | kept, 3 to 2.5                                                         |
+| A45501S, Sèvres arch                           | release 11         | new, narrowly | new           | kept, 3.5 to 3 by this judge                                           |
+| A45678S, Polish court                          | light 50c9c7c8     | new           | new           | kept, 3.5 to 3 by this judge                                           |
+| 750, the bridge from the river                 | release 11         | old, narrowly | new, narrowly | split: the right quay ends in open water                               |
+| A45520S, Sèvres garden and urn                 | release 12         | new           | new           | kept, 3 to 2.5                                                         |
+| A45583S, Sèvres garden and fountain            | release 12         | new, narrowly | new           | kept, 3 to 2.5                                                         |
+| CNAM-II-6, Tourisme                            | release 14         | new           | new           | kept, 3.5 to 2.5                                                       |
+| 753, the bridge at the inauguration            | release 11         | old, narrowly | old, narrowly | worse than release 11: shallow carving, blank porch board, road stains |

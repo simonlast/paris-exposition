@@ -102,6 +102,17 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2 · light 1.5 · be
 | From 6 m: pylon | fail |  | The relief is a set of faceted bent tubes with cut ends. |
 | From 2.5 m: road | fail |  | Grain only in the nearest strip, then a blurred wash. |
 
+**804dbd7b, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2.5 · shape 3 · art 4 · materials 3 · planting 1.5 · light 1.5 · beauty 2.5
+
+1. Carved panels and the frieze over the D.I.M. shop are now shallow line-work; in release 11 they were deep enough to read
+2. A blank pale board fills the main porch, where release 11 and the plate have a dark glazed door
+3. Road has hard-edged stains like peeling paint on an empty sheet; the plate has stones, ruts and rail lines
+4. The seated stone woman on the pylon is missing
+5. Lamp children are faceted mannequins with nuts for heads
+6. Awning hides the D.I.M. lettering, which the plate shows on the glass
+
 **Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
 
 ## CH-Simultane

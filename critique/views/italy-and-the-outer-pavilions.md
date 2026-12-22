@@ -4,47 +4,6 @@
 
 [All views](../climb.md)
 
-## CNAM-II-6
-
-**Tourisme · Clock tower** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-6/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 22 | 24 | 22 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. A tall orange and blue striped mast with pennants and a cluster of posts stands in front of the tower, hiding its middle and the entrance. The photograph has no such mast there.
-2. The building behind is wrong and the view seems shifted. The photograph has a dark ornate stone facade with columns and a slender domed lantern with a ball and spire; the scene has a huge smooth grey dome, a tree and a pale plain wall.
-3. The tourist office tower and base are poorly matched. The photograph has a bright projecting fin, bold dark slats, a tall sign of block lettering and an open porch with white canopies; the scene has a flat grey slab, faint tiny slats, no sign and a dim blank box, with the clock cut off at the top.
-
-**release 14, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 4 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.
-2. The palace behind is the wrong part. The plate has the tall tiered lantern with its spire, left of the tower, over a dark corner pavilion; we show the long side, a bare dome and a row of urns. The camera probably looks the wrong way.
-3. The foot of the tower is a closed grey box with a red wall and a long blank wing. The plate has deep black openings between white posts, a long white panel and thin white shelves.
-4. The spine of the tower is a thin strip that stops under the clock. The plate has a broad bright spine that runs up in front of the clock block and ends in a dark finial.
-5. The lower fins are thin shelves; the plate has four thick slabs with a tapering wedge below. The clock has square marks for round dots and thin bars for tapering hands.
-6. The row of dark curled forms in front of the entrance, the slatted signpost and the tall mast at the right are missing.
-7. The Italian front shows another slice: two fluted columns, a door and potted trees. The plate has one smooth column and a wide plain pier with an oval medallion on it, over a heavy stepped base.
-8. The concrete is one even blue-grey with ruler-straight edges and the glass is dead. The pattern on the tower in the plate is most likely the shadow of a tree: do not carve it.
-9. The bronze group on the palace reads as melted stumps, and capitals and brackets are plain cubes.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Clock and its fins | fail | fail | The spine stops short, with small fins and a square-dotted clock. |
-| Lantern of the palace | fail | fail | The lantern and spire are not in the picture. |
-| Palace corner and stonework | fail | fail | Two fluted columns for one smooth column and a plain pier. |
-| Carved base and medallion | fail | fail | The medallion has no readable figure; potted trees hide the base. |
-| Lettered board and tower foot | fail | fail | The board is missing. |
-| Glass entrance and curled rails | fail | fail | A red wall and slate glass; the curled forms are missing. |
-| Low relief on the tower | fail | fail | A blank slab; in the plate it is probably tree shadow. |
-
-**Next:** The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.
-
 ## CNAM-II-10
 
 **Porte d’honneur · From inside** · matters 5 of 5
@@ -109,6 +68,58 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 6. The plaster is one even tone without joints, stains or chips.
 
 **Next:** Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.
+
+## CNAM-II-6
+
+**Tourisme · Clock tower** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-6/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 22 | 24 | 22 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. A tall orange and blue striped mast with pennants and a cluster of posts stands in front of the tower, hiding its middle and the entrance. The photograph has no such mast there.
+2. The building behind is wrong and the view seems shifted. The photograph has a dark ornate stone facade with columns and a slender domed lantern with a ball and spire; the scene has a huge smooth grey dome, a tree and a pale plain wall.
+3. The tourist office tower and base are poorly matched. The photograph has a bright projecting fin, bold dark slats, a tall sign of block lettering and an open porch with white canopies; the scene has a flat grey slab, faint tiny slats, no sign and a dim blank box, with the clock cut off at the top.
+
+**release 14, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.
+2. The palace behind is the wrong part. The plate has the tall tiered lantern with its spire, left of the tower, over a dark corner pavilion; we show the long side, a bare dome and a row of urns. The camera probably looks the wrong way.
+3. The foot of the tower is a closed grey box with a red wall and a long blank wing. The plate has deep black openings between white posts, a long white panel and thin white shelves.
+4. The spine of the tower is a thin strip that stops under the clock. The plate has a broad bright spine that runs up in front of the clock block and ends in a dark finial.
+5. The lower fins are thin shelves; the plate has four thick slabs with a tapering wedge below. The clock has square marks for round dots and thin bars for tapering hands.
+6. The row of dark curled forms in front of the entrance, the slatted signpost and the tall mast at the right are missing.
+7. The Italian front shows another slice: two fluted columns, a door and potted trees. The plate has one smooth column and a wide plain pier with an oval medallion on it, over a heavy stepped base.
+8. The concrete is one even blue-grey with ruler-straight edges and the glass is dead. The pattern on the tower in the plate is most likely the shadow of a tree: do not carve it.
+9. The bronze group on the palace reads as melted stumps, and capitals and brackets are plain cubes.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Clock and its fins | fail | fail | The spine stops short, with small fins and a square-dotted clock. |
+| Lantern of the palace | fail | fail | The lantern and spire are not in the picture. |
+| Palace corner and stonework | fail | fail | Two fluted columns for one smooth column and a plain pier. |
+| Carved base and medallion | fail | fail | The medallion has no readable figure; potted trees hide the base. |
+| Lettered board and tower foot | fail | fail | The board is missing. |
+| Glass entrance and curled rails | fail | fail | A red wall and slate glass; the curled forms are missing. |
+| Low relief on the tower | fail | fail | A blank slab; in the plate it is probably tree shadow. |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Lantern on the palace is squat and faceted with loose slabs poking out
+2. Medallion on the base is a soft swelling; clipped trees are perfect lollipops
+3. Lamp post cuts across the porch and tower foot; the plate has a thin dark pole further left
+4. Row of curled rails is missing and generic folding chairs stand there
+5. Concrete is smooth and even with ruler-sharp edges
+6. Vertical TOURISME, potted trees and bollard are not in the plate
+
+**Next:** The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.
 
 ## CNAM-III-5
 
