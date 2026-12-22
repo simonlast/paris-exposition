@@ -126,6 +126,16 @@ layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1 · light 2 · beau
 7. Pylon stone is in strong even stripes
 8. Tower faces lack the fluting above the panels
 
+**release 22, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The great seated stone figure on the pylon base is missing, and tubular U shapes stand in for the carved trophies
+2. The figures round the lamp post are faceless mannequins with peg arms and bent-pipe branches
+3. The road is bare smooth sand with pale flecks, without the stones, ruts and tram rails of the photograph
+4. The pierced tower panels are thick and rubbery and the frieze is an evenly stamped strip
+5. The tower sides are glaring white with razor edges, and the flutes start abruptly
+
 **Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
 
 ## CH-Simultane

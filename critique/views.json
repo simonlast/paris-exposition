@@ -506,6 +506,29 @@
      "Tower faces lack the fluting above the panels"
     ],
     "holds": "Without walking views. Judged against release 11, which had beaten 804dbd7b: narrowly better on accuracy, a tie on beauty."
+   },
+   {
+    "release": "release-22",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": "new",
+    "finds": [
+     "The great seated stone figure on the pylon base is missing, and tubular U shapes stand in for the carved trophies",
+     "The figures round the lamp post are faceless mannequins with peg arms and bent-pipe branches",
+     "The road is bare smooth sand with pale flecks, without the stones, ruts and tram rails of the photograph",
+     "The pierced tower panels are thick and rubbery and the frieze is an evenly stamped strip",
+     "The tower sides are glaring white with razor edges, and the flutes start abruptly"
+    ],
+    "holds": "D.I.M. corner with its lettering, dark rounded piers, frieze and open lit window; fluting and pierced panels on both tower faces"
    }
   ],
   "pictures": [
