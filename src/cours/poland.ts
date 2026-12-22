@@ -307,6 +307,8 @@ function hall(f: Form) {
         f.box(x, floor + 1.32, wall, side, beam + 0.12 - floor - 1.32, 0.04)
         f.use('wood', black)
       }
+      if (!open) f.at(0, floor, wall - 0.03, 180, () => bench(f))
+      f.use('wood', black)
       if (open) f.box(0, 3.3, wall, 2.4, beam + 0.12 - 3.3, 0.05)
       f.bar([half, beam + 0.05, wall], [inner, beam + 0.05, kerb - 0.2], 0.16, 0.14)
       f.box(half - 0.05, floor, wall - 0.05, 0.14, beam - floor, 0.14)
@@ -420,6 +422,81 @@ function tower(f: Form) {
   })
 }
 
+// Ways into the hall from both doors. Their length follows from the plan. No
+// photograph shows their walls, so they stay plain.
+function passages(f: Form) {
+  const near = poland.tower + wall,
+    far = poland.tower - wall
+  const lined = (x: number, from: number, to: number, height: number) => {
+    const z = (from + to) / 2,
+      d = from - to
+    for (const s of [-1, 1]) {
+      f.use('plaster', shade)
+      f.box(s * (x + 0.06), floor, z, 0.12, height - floor, d)
+      f.use('wood', 0x24262a)
+      f.box(s * (x - 0.01), floor, z, 0.04, 1.2, d)
+      f.box(s * (x - 0.02), floor + 1.2, z, 0.07, 0.08, d, 0.01)
+    }
+    f.use('plaster', shade)
+    f.box(0, height, z, 2 * x + 0.2, 0.08, d)
+    f.use('stone', 0x75706a)
+    f.box(0, floor - 0.02, z, 2 * x, 0.03, d)
+  }
+  f.use('stone', 0x75706a)
+  f.box(0, floor - 0.02, -0.42, 1.7, 0.03, 0.9)
+  lined(1.64, -0.84, near, head)
+  lined(1.14, far, poland.court - 0.1, 3.3)
+}
+// Oak bench of the hall, from A73293 and A45685S. Four waisted posts carry a
+// back of three arches.
+function bench(f: Form) {
+  const oak = 0xb39a72
+  const posts = [-1.07, -0.36, 0.36, 1.07]
+  f.use('wood', oak)
+  f.box(0, 0.4, 0.34, 3.06, 0.075, 0.6, 0.008)
+  f.box(0, 0.25, 0.62, 2.9, 0.15, 0.045, 0.006)
+  for (const x of [-1.4, -0.47, 0.47, 1.4])
+    for (const z of [0.56, 0.12]) {
+      f.box(x, 0, z, 0.15, 0.16, 0.15, 0.03)
+      f.box(x, 0.16, z, 0.11, 0.25, 0.11, 0.01)
+    }
+  for (const x of posts)
+    for (let i = 0; i < 5; i++) {
+      const [y, h] = [0.475 + i * 0.17, 0.17],
+        [a, b] = i % 2 ? [0.075, 0.05] : [0.05, 0.075]
+      f.slab(
+        [
+          [x - a, y],
+          [x + a, y],
+          [x + b, y + h],
+          [x - b, y + h],
+        ],
+        0.03,
+        0.09,
+      )
+    }
+  for (const x of [-0.715, 0, 0.715]) {
+    const arch: number[][] = [
+      [x - 0.31, 0.475],
+      [x - 0.31, 1.2],
+      [x + 0.31, 1.2],
+      [x + 0.31, 0.475],
+      [x + 0.22, 0.475],
+    ]
+    for (let i = 0; i <= 10; i++) {
+      const a = (i * Math.PI) / 10
+      arch.push([x + 0.22 * Math.cos(a), 0.78 + 0.27 * Math.sin(a)])
+    }
+    arch.push([x - 0.22, 0.475])
+    f.slab(arch.reverse(), 0.06, 0.035)
+  }
+  for (const s of [-1, 1]) {
+    f.box(s * 1.47, 0.475, 0.56, 0.09, 0.24, 0.09, 0.012)
+    f.box(s * 1.47, 0.7, 0.34, 0.11, 0.05, 0.62, 0.012)
+    f.box(s * 1.29, 0.475, 0.075, 0.44, 0.27, 0.035)
+  }
+}
+
 function front(f: Form) {
   const { front: b, half } = poland
   // Pavilion shell. The wings stand 84 cm behind the lettered block.
@@ -428,8 +505,13 @@ function front(f: Form) {
   const deep = 4.4
   for (const s of [-1, 1])
     f.box(s * (half - 0.15), 0, -0.84 - deep - (long - deep) / 2, 0.3, 5.12, long - deep, 0.02)
-  f.box(0, 0, -0.84 - deep - 0.15, 2 * half, 5.12, 0.3)
-  f.box(0, 0, poland.court + 0.15, 2 * half, 5.12, 0.3)
+  // Both cross walls open onto the hall, on the axis of the two doors.
+  const pierced = (z: number, gap: number, height: number) => {
+    for (const s of [-1, 1]) f.box((s * (half + gap)) / 2, 0, z, half - gap, 5.12, 0.3)
+    f.box(0, height, z, 2 * gap, 5.12 - height, 0.3)
+  }
+  pierced(-0.84 - deep - 0.15, 1.7, head)
+  pierced(poland.court + 0.15, 0.87, 3.19)
   for (const s of [-1, 1])
     f.box((s * (half + 1.7)) / 2, 0, -0.84 - deep / 2, half - 1.7, 5.12, deep, 0.02)
   f.box(0, head, -0.84 - deep / 2, 3.42, 5.12 - head, deep)
@@ -468,18 +550,7 @@ function front(f: Form) {
     f.use('metal', bronze)
     f.bar([s * 0.83, floor + 1.35, -0.02], [s * 0.93, floor + 1.35, -0.02], 0.02)
   }
-  // Shaded hall, drawn far enough back to show real parallax at the door.
-  f.use('plaster', 0x3a3630)
-  f.quad([-1.6, floor, -5], [1.6, floor, -5], [1.6, head, -5], [-1.6, head, -5])
-  f.quad([-0.76, floor, -0.1], [-1.6, floor, -5], [-1.6, head, -5], [-0.76, head, -0.1])
-  f.quad([1.6, floor, -5], [0.76, floor, -0.1], [0.76, head, -0.1], [1.6, head, -5])
-  f.use('stone', 0x75706a)
-  f.quad(
-    [-0.76, floor + 0.01, 0],
-    [0.76, floor + 0.01, 0],
-    [1.6, floor + 0.01, -5],
-    [-1.6, floor + 0.01, -5],
-  )
+  passages(f)
   f.use('glass', 0x8d958f)
   f.box(0, head - 0.55, -0.12, 1.5, 0.48, 0.02)
   f.use('plaster', bright)
@@ -505,7 +576,8 @@ function court(f: Form) {
   f.at(0, 0, poland.court, 180, () => {
     f.at(0.05, 0, 0, 0, () => {
       f.use('plaster', bright)
-      f.box(0, 0, 0.1, 3.26, 5.0, 0.2, 0.015)
+      for (const s of [-1, 1]) f.box(s * 1.2525, 0, 0.1, 0.755, 5.0, 0.2, 0.015)
+      f.box(0, 3.19, 0.1, 1.75, 1.81, 0.2)
       f.box(0, 5.0, 0.06, 3.36, 0.2, 0.36, 0.015)
       f.use('stone', shade)
       f.box(0, 0, 0.4, 3.7, 0.16, 0.9, 0.012)
@@ -514,10 +586,9 @@ function court(f: Form) {
       for (const s of [-1, 1]) f.box(s * 0.99, floor, 0.24, 0.24, 2.98, 0.12, 0.01)
       f.box(0, 3.18, 0.24, 2.22, 0.2, 0.12, 0.01)
       f.box(0, 3.4, 0.21, 2.3, 0.12, 0.06, 0.01)
-      f.use('glass', 0x171614)
-      f.box(0, floor, 0.2, 1.75, 2.85, 0.012)
+      // The door stands open, as in the photograph taken from the hall.
       f.use('metal', 0xa3937a)
-      for (const y of [0.55, 1.6, 2.7]) f.box(-0.84, y, 0.212, 0.06, 0.2, 0.03)
+      for (const y of [0.55, 1.6, 2.7]) f.box(-0.86, y, 0.212, 0.06, 0.2, 0.03)
       // The low eagle panel. Broad wings in small pyramidal facets.
       // Crowned heads curl outwards above wings of overlapping feathers.
       f.use('plaster', 0xe9ddbf)
