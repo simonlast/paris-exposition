@@ -34,6 +34,9 @@ test('large steps, draw calls, triangles, geometry and load are reported', () =>
   assert.equal(run(build(10, { memory: { buffers: limits.buffers + 1 } })).failures.length, 1)
   assert.equal(run(build(10, { memory: { textures: limits.textures + 1 } })).failures.length, 1)
   assert.equal(run(build(10, { info: { load: 1000 * limits.load + 1 } })).warnings.length, 1)
+  const slow = { info: { load: 1000 * limits.loadTotal + 1 } }
+  assert.equal(run(build(10, slow)).failures.length, 1)
+  assert.deepEqual(run(build(10, slow), build(10, slow)).failures, [])
 })
 test('the Mac runner judges the total against M95 without a separate main', () => {
   const over = (10 * limits.frame * 1.2) / view.mac

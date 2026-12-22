@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { box, drum, group, relief } from './kit.ts'
-import { bush, lawn, sow } from './gardens.ts'
+import { bush, lawn, mound, petals, sow } from './gardens.ts'
 import { plots, spires, tubs, freestanding, paired } from './lambertSites.ts'
 const turf = 0.137,
   cap = 0.152,
@@ -234,24 +234,11 @@ export function lambert() {
 // yellow ribbon, sparser white heads to its west, and an uninterrupted
 // green strip between the two. Shrubs screen both rows of shafts.
 export function lambertPlanting() {
-  const petals = [0xe6cdd0, 0xf0e4e2, 0xd9aeb8]
-  for (const [x, z] of tubs)
-    sow(
-      'geranium',
-      Array.from({ length: 34 }, (_, i) => {
-        const t = Math.sqrt((i + 0.5) / 34)
-        return [
-          x + Math.cos(i * 2.4) * 0.74 * t,
-          soil + 0.1 * (1 - t * t),
-          z + Math.sin(i * 2.4) * 0.74 * t,
-          1.02 + 0.16 * Math.sin(5 * i),
-          petals[i % 3],
-        ]
-      }),
-    )
+  // The heads stand as high again as the tub and hang to the turf on one side.
+  for (const [x, z] of tubs) mound(x, z, 0.87, { y: soil, rim: soil + 0.03, rise: 0.42, drop: 0.36 })
   sow(
     'geranium',
-    cups.map(([x, z]) => [freestanding + x, cupTop, spires[0] + z, 0.5, petals[1]]),
+    cups.map(([x, z]) => [freestanding + x, cupTop, spires[0] + z, 0.5, petals.pale[1]]),
   )
   const gold = [0xe0a02c, 0xd58a22, 0xe8b548]
   const ribbon: [number, number, number, number, number][] = [],
@@ -279,8 +266,8 @@ export function lambertPlanting() {
     }
   sow('geranium', ribbon)
   sow('daisy', white)
-  for (let i = 0; i < 9; i++) bush(22.0 + i * 0.75, 138.25 + 0.2 * Math.cos(i * 4.1), 0.5, 1.95 + 0.4 * Math.cos(i * 1.9))
+  for (let i = 0; i < 9; i++) bush(22.0 + i * 0.75, 138.25 + 0.2 * Math.cos(i * 4.1), 0.62, 2.35 + 0.65 * Math.cos(i * 1.9))
   // The dark, low planting beneath the paired shafts is clear in June.
   // Leave the end of this run out of the oblique September foreground.
-  for (let i = 0; i < 19; i++) bush(19.62 + 0.12 * Math.cos(i * 7), 152.6 + i * 0.65, 0.42, 0.72 + 0.13 * Math.sin(i * 3.4))
+  for (let i = 0; i < 19; i++) bush(19.62 + 0.12 * Math.cos(i * 7), 152.6 + i * 0.65, 0.45, 0.8 + 0.25 * Math.sin(i * 3.4))
 }

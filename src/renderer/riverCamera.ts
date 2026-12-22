@@ -178,3 +178,20 @@ export function deckHidesBox(eye: T.Vector3, box: T.Box3) {
     eye.z + (max.z - eye.z) * (max.z > eye.z ? near : far) < 43
   )
 }
+
+// From the roadway, every ray that clears the parapet meets the water more
+// than 12 m past it. Banks and boats are then too small to read in the
+// reflection. Both sides of the view must face the same, farther parapet.
+export function riverFarFromDeck(eye: T.PerspectiveCamera) {
+  const { x, y, z } = eye.position
+  if (Math.abs(x) > 16 || Math.abs(z) > 43 || y < 1 || y > 3.5) return false
+  let nearest = Infinity
+  for (const u of [-1, 1]) {
+    const ray = cornerRay
+      .set(u, 0, -1)
+      .applyMatrix4(eye.projectionMatrixInverse)
+      .transformDirection(eye.matrixWorld)
+    nearest = Math.min(nearest, 20 - x * Math.sign(ray.x))
+  }
+  return nearest > 12
+}
