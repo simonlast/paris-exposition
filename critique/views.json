@@ -1733,6 +1733,31 @@
       "worst": "No seated figure, dark domes, stencilled shop piers."
      }
     ]
+   },
+   {
+    "release": "release-28",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The mother and child read as pale plaster with a doll-like face; the photograph's are a dark, mottled bronze",
+     "The tall plants in front stand too high: they hide the folding chairs, the zigzag planter, the forecourt and the Redfern front",
+     "The pavilion's plaster is one smooth tone, its relief a repeated stamp, and its door a plain black rectangle instead of the photograph's elongated octagon",
+     "The buds on the shafts are brown rods like a cage, without the pale and red stripes, and the ropes are smooth tubes",
+     "The scalloped panel is a flat slab with polygonal edges",
+     "The flower border is thin and stalky at its near end instead of a dense low mound",
+     "Both pylons lack the seated figure at the base"
+    ],
+    "holds": "The planting has believable flowers, leaves and soft colour, the lawn is calm, and the Grand Palais dome has its flared shape"
    }
   ],
   "pictures": [

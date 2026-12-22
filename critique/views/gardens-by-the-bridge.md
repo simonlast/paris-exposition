@@ -69,51 +69,6 @@ layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 
 **Next:** The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.
 
-## A45593S
-
-**Pavillon du Gant · Lambert garden** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45593S.webp" width="300" alt="Photograph A45593S"> | <img src="../../critique/pictures/A45593S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45593S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45593S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45593S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45593S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45593S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45593S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 56 | 58 | 58 | 58 | 58 | 58 |  |
-
-- **Simon, release 8:** Way better. The statue is not perfect, and the roof is not right.
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The statue at right is a crude dummy and too large. The photograph shows a slim bronze mother with a bent head, hair, face and modelled limbs leaning to her child; the scene has an upright blob with an egg head, no face and no hands.
-2. The tall plants at lower left look like cut-outs. The photograph shows a soft, dense mass of fine pale flower spikes; the scene has bare thin stalks with large flat separate leaves and pale discs. The zigzag flower tub and row of chairs behind are lost. *Does not count: the row of chairs, which we chose to leave out.*
-3. The display at right is wrong. The photograph shows a wide bank of potted flowers and dense bushes covering the wall, below a lighter scalloped shell with raised ribs; the scene has a narrower heap, bare flat red wall and a dark flat shell.
-
-**release 14, round 1: 3 of 4 off**
-
-layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The tall plants at lower left are cut-out star leaves, thin sticks and flat discs, and stop well short. The plate has a deep pale thicket of budded spikes that reaches the middle of the picture, in soil.
-2. The mother and child has no face or fingers and looks like wax; its block is about a third wider than in the plate and one even grey.
-3. The pavilion door is a black rectangle inside a thick projecting white frame. The plate has a cut-cornered recess sunk straight into the wall and a pale door with a long eight-sided dark panel.
-4. The pavilion relief is one stamped tile in narrow strips beside blank plaster; the plate has fine varied relief over wide areas of the front.
-5. The orange border is a broad heap of flat pentagons on wires. The plate has a long narrow band, dense down to the ground, with short mown turf round it.
-6. The buds on the red shafts are faceted balloons with separate beads for a collar. The plate has slim ribbed buds, a tight knotted ring, twisted rope with thick tassels and broad pale blue stripes.
-7. The geranium bank is a ragged heap of loose red squares with a bare gap at the right; the plate has a full stepped bank of round flower heads.
-8. One loose conifer in a square tub stands each side of the door in the plate. Here the right one is a broad bush, and neither tub shows.
-9. The seated stone figure at the foot of the left pylon is missing and the trophy above it is a thin wreath.
-10. The Grand Palais domes are dark and opaque; the plate has pale glass with fine ribs and a broad stepped lantern.
-11. The lawn is coarse spikes over a smooth sheet, and stops in a straight line at the block and paving.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Mother and child on their block | fail | fail | No face; fingers melt into the child; the block is too wide. |
-| Shafts with buds | fail | fail | Faceted balloon buds, bead collars, smooth tubes for rope. |
-| Flower stand and scalloped panel | fail | fail | Red squares for flowers, a bare gap, straight-sided lobes. |
-| Pavilion with the arched door | fail | fail | A black sheet for a door in a frame the plate does not have. |
-| Flower border and lawn | fail | fail | Flat pentagons on wire stems over spiky grass. |
-| Tall plants in front | fail | fail | Star-cut leaves and plain discs hovering over the grass. |
-| Bridge pylons and the Grand Palais | fail | fail | No seated figure, dark domes, stencilled shop piers. |
-
-**Next:** The tall plants at lower left are cut-out star leaves, thin sticks and flat discs, and stop well short. The plate has a deep pale thicket of budded spikes that reaches the middle of the picture, in soil.
-
 ## A47096S
 
 **Pavillon du Gant · Across to Pomone** · matters 5 of 5
@@ -199,6 +154,63 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Near tub | fail | fail | pale disc leaves and ball flowers |
 
 **Next:** Both flower tubs: large pale scalloped discs and white balls on stalks; the plate has a dense mass of small dark pointed leaves with loose pink-mauve clusters
+
+## A45593S
+
+**Pavillon du Gant · Lambert garden** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45593S.webp" width="300" alt="Photograph A45593S"> | <img src="../../critique/pictures/A45593S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45593S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45593S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45593S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45593S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45593S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45593S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 56 | 58 | 58 | 58 | 58 | 58 |  |
+
+- **Simon, release 8:** Way better. The statue is not perfect, and the roof is not right.
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The statue at right is a crude dummy and too large. The photograph shows a slim bronze mother with a bent head, hair, face and modelled limbs leaning to her child; the scene has an upright blob with an egg head, no face and no hands.
+2. The tall plants at lower left look like cut-outs. The photograph shows a soft, dense mass of fine pale flower spikes; the scene has bare thin stalks with large flat separate leaves and pale discs. The zigzag flower tub and row of chairs behind are lost. *Does not count: the row of chairs, which we chose to leave out.*
+3. The display at right is wrong. The photograph shows a wide bank of potted flowers and dense bushes covering the wall, below a lighter scalloped shell with raised ribs; the scene has a narrower heap, bare flat red wall and a dark flat shell.
+
+**release 14, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The tall plants at lower left are cut-out star leaves, thin sticks and flat discs, and stop well short. The plate has a deep pale thicket of budded spikes that reaches the middle of the picture, in soil.
+2. The mother and child has no face or fingers and looks like wax; its block is about a third wider than in the plate and one even grey.
+3. The pavilion door is a black rectangle inside a thick projecting white frame. The plate has a cut-cornered recess sunk straight into the wall and a pale door with a long eight-sided dark panel.
+4. The pavilion relief is one stamped tile in narrow strips beside blank plaster; the plate has fine varied relief over wide areas of the front.
+5. The orange border is a broad heap of flat pentagons on wires. The plate has a long narrow band, dense down to the ground, with short mown turf round it.
+6. The buds on the red shafts are faceted balloons with separate beads for a collar. The plate has slim ribbed buds, a tight knotted ring, twisted rope with thick tassels and broad pale blue stripes.
+7. The geranium bank is a ragged heap of loose red squares with a bare gap at the right; the plate has a full stepped bank of round flower heads.
+8. One loose conifer in a square tub stands each side of the door in the plate. Here the right one is a broad bush, and neither tub shows.
+9. The seated stone figure at the foot of the left pylon is missing and the trophy above it is a thin wreath.
+10. The Grand Palais domes are dark and opaque; the plate has pale glass with fine ribs and a broad stepped lantern.
+11. The lawn is coarse spikes over a smooth sheet, and stops in a straight line at the block and paving.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Mother and child on their block | fail | fail | No face; fingers melt into the child; the block is too wide. |
+| Shafts with buds | fail | fail | Faceted balloon buds, bead collars, smooth tubes for rope. |
+| Flower stand and scalloped panel | fail | fail | Red squares for flowers, a bare gap, straight-sided lobes. |
+| Pavilion with the arched door | fail | fail | A black sheet for a door in a frame the plate does not have. |
+| Flower border and lawn | fail | fail | Flat pentagons on wire stems over spiky grass. |
+| Tall plants in front | fail | fail | Star-cut leaves and plain discs hovering over the grass. |
+| Bridge pylons and the Grand Palais | fail | fail | No seated figure, dark domes, stencilled shop piers. |
+
+**release 28, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The mother and child read as pale plaster with a doll-like face; the photograph's are a dark, mottled bronze
+2. The tall plants in front stand too high: they hide the folding chairs, the zigzag planter, the forecourt and the Redfern front
+3. The pavilion's plaster is one smooth tone, its relief a repeated stamp, and its door a plain black rectangle instead of the photograph's elongated octagon
+4. The buds on the shafts are brown rods like a cage, without the pale and red stripes, and the ropes are smooth tubes
+5. The scalloped panel is a flat slab with polygonal edges
+6. The flower border is thin and stalky at its near end instead of a dense low mound
+7. Both pylons lack the seated figure at the base
+
+**Next:** The tall plants at lower left are cut-out star leaves, thin sticks and flat discs, and stop well short. The plate has a deep pale thicket of budded spikes that reaches the middle of the picture, in soil.
 
 ## A45572S
 
