@@ -458,7 +458,7 @@ function cornerBed() {
       [0, 0.7, 9, 0.08],
       [0.4, 0.6, 6, 0.06],
     ])
-      thicket('pelargonium', [x, -reach], [x, reach], count, {
+      thicket('ivyGeranium', [x, -reach], [x, reach], count, {
         y: soil + y,
         size: 1.15,
         depth: 0.35,
