@@ -1,5 +1,6 @@
+import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { garden } from './espritGarden.ts'
+import { arching, garden, greens } from './espritGarden.ts'
 import { cloth, livingRoom } from './espritRoom.ts'
 
 // Le Corbusier and Pierre Jeanneret, read from four photographs of 1925 in the
@@ -41,7 +42,7 @@ const lime = 0xd3d2cb,
   field = 0x5b2c26,
   face = 0xe5d9b9,
   side = 0x7d808a,
-  lit = 0xb3b3b0
+  lit = 0xe8e5da
 
 type P = [number, number]
 const rect = (l: number, b: number, r: number, t: number): P[] => [
@@ -71,10 +72,33 @@ function painted(f: Form, outline: P[], [vx, vy]: P, z: number) {
     if (out[0] * vx + out[1] * vy <= 1e-6) continue
     const up = Math.abs(out[1]) > Math.abs(out[0]) * 4
     f.use('plaster', up ? lit : side)
-    f.slab([a, b, [b[0] + vx, b[1] + vy], [a[0] + vx, a[1] + vy]], z + (up ? 0.004 : 0), 0)
+    f.slab([a, b, [b[0] + vx, b[1] + vy], [a[0] + vx, a[1] + vy]], z + (up ? 0.006 : 0), 0)
   }
-  f.use('plaster', face)
-  f.slab(outline, z + 0.008, 0)
+  graded(f, outline, z + 0.012, face, (y) => (y > 4.1 ? 0.6 + 0.09 * (6.7 - y) : 0.8 + 0.1 * (4 - y)))
+}
+// The painters shaded letters and ground from dark at the top to light at the
+// foot of each storey, as three photographs show. Cut into courses of a hand.
+function graded(f: Form, outline: P[], z: number, colour: number, tone: (y: number) => number) {
+  const ys = outline.map((p) => p[1])
+  const low = Math.min(...ys),
+    high = Math.max(...ys),
+    n = Math.ceil((high - low) / 0.16)
+  const cut = (line: P[], y: number, side: number) =>
+    line.flatMap((a, i): P[] => {
+      const b = line[(i + 1) % line.length]
+      const inA = (a[1] - y) * side >= 0,
+        inB = (b[1] - y) * side >= 0
+      const t = (y - a[1]) / (b[1] - a[1])
+      const cross: P[] = inA === inB ? [] : [[a[0] + (b[0] - a[0]) * t, y]]
+      return inA ? [a, ...cross] : cross
+    })
+  for (let i = 0; i < n; i++) {
+    const [b, t] = [low + ((high - low) * i) / n, low + ((high - low) * (i + 1)) / n]
+    const band = cut(cut(outline, b, 1), t, -1)
+    if (band.length < 3) continue
+    f.use('plaster', colour, tone((b + t) / 2))
+    f.slab(band, z, 0)
+  }
 }
 
 // Black condensed capitals of the notice nailed over the frame. Cells of 6 by
@@ -285,44 +309,36 @@ function eastWall(f: Form) {
     f.use('metal', iron)
     f.slab(ring(11.02, 3.18, 0.13, 20), -0.06, 0.02)
     // The letters, two storeys high behind the frame.
-    f.use('plaster', field)
     for (let i = 0; i < 2; i++)
       for (const [b, t] of [high, low])
-        f.slab(rect(span(i)[0] - 0.02, b - 0.02, span(i)[1] + 0.02, t + 0.02), -0.075, 0)
-    const E: P[] = [
-      [0.36, 1.24],
-      [2.46, 1.24],
-      [2.46, 1.87],
-      [0.96, 1.87],
-      [0.96, 4.45],
-      [2.05, 4.45],
-      [2.05, 5],
-      [0.96, 5],
-      [0.96, 6.06],
-      [2.48, 6.06],
-      [2.48, 6.66],
-      [0.36, 6.66],
+        graded(f, rect(span(i)[0] - 0.02, b - 0.02, span(i)[1] + 0.02, t + 0.02), -0.088, field, (y) =>
+          y > 4.1 ? 0.72 : 0.85 + 0.17 * (4 - y),
+        )
+    // Faces are drawn in convex pieces, sides only where a piece is exposed.
+    const E = [
+      rect(0.36, 1.24, 0.96, 6.66),
+      rect(0.96, 1.24, 2.46, 1.87),
+      rect(0.96, 4.45, 2.05, 5),
+      rect(0.96, 6.06, 2.48, 6.66),
     ]
-    painted(f, E, [0.45, 0.4], -0.068)
-    const N: P[] = [
-      [3.87, 1.24],
-      [4.42, 1.24],
-      [4.42, 4.86],
-      [5.38, 1.24],
-      [5.93, 1.24],
-      [5.93, 6.68],
-      [5.37, 6.68],
-      [5.37, 3.25],
-      [4.42, 6.68],
-      [3.87, 6.68],
+    const N: P[][] = [
+      rect(3.87, 1.24, 4.42, 6.68),
+      rect(5.37, 1.24, 5.93, 6.68),
+      [
+        [4.42, 4.86],
+        [5.38, 1.24],
+        [5.38, 3.25],
+        [4.42, 6.68],
+      ],
     ]
-    painted(f, N, [-0.45, 0.4], -0.068)
+    for (const piece of E) painted(f, piece, [0.45, 0.4], -0.07)
+    for (const piece of N) painted(f, piece, [-0.45, 0.4], -0.07)
     f.use('plaster', bright)
     for (const [l, r] of [
       [2.35, span(0)[1]],
       [span(1)[0], 3.88],
     ])
-      f.slab(rect(l, 2.73, r, 3.52), -0.052, 0.006)
+      f.slab(rect(l, 2.73, r, 3.52), -0.045, 0.006)
     f.use('metal', 0x26201d)
     for (const [text, x, y] of [
       ['L’ES', 2.8, 3.17],
@@ -330,7 +346,7 @@ function eastWall(f: Form) {
       ['NOU', 2.8, 2.87],
       ['VEAU', 3.62, 2.87],
     ] as const)
-      stencil(f, text, x, y, -0.044, 0.23)
+      stencil(f, text, x, y, -0.03, 0.23)
     for (const [text, y, w, h] of [
       ['REVUE INTERNATIONALE', 3.24, 1.85, 0.115],
       ['DE', 3.1, 0.1, 0.05],
@@ -343,7 +359,10 @@ function eastWall(f: Form) {
     // Open service porch in the last bay.
     f.use('plaster', lime)
     const [l, r] = [span(4)[0], 15.25]
+    f.box((l + 0.75 + r) / 2, 1, -1.7, r - l - 0.75, 2, 0.08)
+    f.use('plaster', umber)
     f.quad([l, 1, -2.6], [r, 1, -2.6], [r, 3, -2.6], [l, 3, -2.6])
+    f.use('plaster', lime)
     f.quad([l, 1, -0.09], [l, 1, -2.6], [l, 3.97, -2.6], [l, 3.97, -0.09])
     f.quad([r, 1, -2.6], [r, 1, -0.09], [r, 3.97, -0.09], [r, 3.97, -2.6])
     f.use('plaster', umber)
@@ -361,10 +380,13 @@ function eastWall(f: Form) {
 function front(f: Form) {
   const { width, foot, sill, rail, ceiling, top, loggia, room } = cell
   f.use('plaster', lime)
-  f.slab(rect(0, foot, width, top), -0.28, 0.28, [
-    rect(0.22, sill, loggia, ceiling),
-    rect(room, sill, width - 0.26, ceiling),
-  ])
+  f.slab(
+    rect(0, foot, width, top),
+    -0.28,
+    0.28,
+    [rect(0.22, sill, loggia, ceiling), rect(room, sill, width - 0.26, ceiling)],
+    true,
+  )
   // Coping, soffit of the slab and the short piles under it.
   f.box(width / 2, foot - 0.24, -8, width - 0.5, 0.24, 15)
   f.use('stone', 0xb3aa9b)
@@ -642,7 +664,7 @@ function loggiaRoom(f: Form) {
   f.use('plaster', 0xe6e4db)
   f.at(0, 1.871, 0, 0, () => f.slab(half, 0, 0.004, [], true), -Math.PI / 2)
   const pot = (x: number, y: number, z: number, r: number) => {
-    f.use('stone', 0x8d4a33)
+    f.use('stone', 0x6e4030)
     f.lathe(
       x,
       z,
@@ -670,7 +692,9 @@ function loggiaRoom(f: Form) {
   }
   pot(2.92, 1.875, -0.36, 0.095)
   pot(2.24, 1.875, -0.36, 0.1)
-  pot(7.1, cell.sill, -0.5, 0.1)
+  f.use('plaster', 0xdddbd3)
+  f.box(7.35, 1.9, -0.52, 0.52, 0.045, 0.5)
+  pot(7.3, 1.945, -0.5, 0.1)
   pot(6.5, floor, -4.6, 0.13)
   pot(6.55, floor, -3.7, 0.12)
   f.use('wood', 0x3a322b)
@@ -688,6 +712,26 @@ function loggiaRoom(f: Form) {
         0.016,
         8,
       )
+  // A lanky shrub and an arching tuft in the pots on the shelf.
+  f.use('wood', 0x4a4a30)
+  const stem = (k: number, t: number): XYZ => [
+    2.24 + 0.1 * Math.sin(2.1 * k + 1.7 * t) * t + 0.12 * (k - 1) * t,
+    2.03 + (0.95 - 0.16 * k) * t,
+    -0.36 + 0.09 * Math.cos(2.4 * k + t) * t,
+  ]
+  for (let k = 0; k < 3; k++)
+    f.tube(
+      Array.from({ length: 9 }, (_, i) => stem(k, i / 8)),
+      0.004,
+      5,
+    )
+  for (let k = 0; k < 3; k++)
+    for (let i = 0; i < 26; i++) {
+      const p = stem(k, 0.25 + (0.75 * i) / 25),
+        a = i * 2.4 + k
+      f.leaf([p[0], p[1], p[2]], new Vector3(Math.cos(a), 0.25, Math.sin(a)), 0.062, greens)
+    }
+  arching(f, 2.92, 2.02, -0.36, 0.38, 26)
   gardenChair(f, 4.05, -2.45, 60)
   gardenChair(f, 5.3, -1.75, 10)
   gardenChair(f, 4.2, -0.82, 75)

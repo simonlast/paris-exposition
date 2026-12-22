@@ -66,7 +66,7 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
            float open=(1.-leaf)*(1.-bole)*(1.-hedge)*smoothstep(1.,5.,at.y+2.*mass);
            vec3 green=vec3(.012,.018,.007)+vec3(.085,.11,.042)*lit;
            totalSpecular=mix(green,min(totalSpecular*2.6+.05,vec3(.75)),open);
-           diffuseColor.a=mix(.3,.7,smoothstep(3.7,4.3,vSheet.y));
+           diffuseColor.a=mix(.12,.8,smoothstep(3.7,4.3,vSheet.y));
          }else diffuseColor.a=.05;
          totalDiffuse=diffuseColor.rgb;
        }

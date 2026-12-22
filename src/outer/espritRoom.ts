@@ -112,8 +112,8 @@ export function bentwood(f: Form, x: number, z: number, bearing: number) {
     f.use('wood', 0xb9bab4)
     // The rod starts at the front legs, rises, sweeps round the back at 0.77.
     const sweep: XYZ[] = []
-    for (let i = 0; i <= 26; i++) {
-      const a = -1.05 + (i / 26) * (Math.PI + 2.1)
+    for (let i = 0; i <= 60; i++) {
+      const a = -1.05 + (i / 60) * (Math.PI + 2.1)
       const side = Math.cos(a),
         back = Math.sin(a)
       const drop = Math.max(0, -back)
@@ -123,7 +123,7 @@ export function bentwood(f: Form, x: number, z: number, bearing: number) {
         -0.27 * back,
       ])
     }
-    f.tube(sweep, 0.0145, 8)
+    f.tube(sweep, 0.0145, 10)
     for (const s of both) {
       // Back legs carry on up into the inner hoop.
       f.tube(
@@ -621,12 +621,12 @@ export function livingRoom(f: Form) {
     11.35,
     -7.6,
     [
-      [3.78, 0],
-      [3.8, 0.07],
-      [3.86, 0.1],
-      [3.92, 0.07],
-      [3.97, 0.04],
+      ...Array.from({ length: 10 }, (_, i): [number, number] => {
+        const a = (i / 9) * 2.75
+        return [3.88 - 0.1 * Math.cos(a), 0.1 * Math.sin(a)]
+      }),
+      [3.99, 0.036],
     ],
-    16,
+    28,
   )
 }

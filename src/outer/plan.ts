@@ -65,7 +65,7 @@ export const outerTrees: {
   lift?: number
 }[] = [
   ...[
-    { x: 2.64, z: -4.1, height: 11, angle: 0.7, width: 0.9, lift: 5.6 },
+    { x: 2.64, z: -4.1, height: 13, angle: 0.7, width: 1.05, lift: 5.6 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
     // second leans away, so that no branch enters the building.
     { x: 14.2, z: 5.5, height: 21, angle: 5.2, width: 0.74 },
@@ -73,7 +73,7 @@ export const outerTrees: {
     { x: 20.6, z: 4.8, height: 18.4, angle: 5.4, width: 0.9 },
     // Beside the oval hall, over the walk before the front and along the palace.
     { x: -11.6, z: 5.2, height: 16.4, angle: 3.3, width: 0.95 },
-    { x: -5.3, z: 9.7, height: 16.4, angle: 4.4, width: 0.95 },
+    { x: -2.7, z: 7.4, height: 17.4, angle: 4.4, width: 1 },
     { x: 20.8, z: -14.2, height: 17, angle: 0.9, width: 0.85 },
     { x: 28.4, z: -9.8, height: 18.2, angle: 0.2, width: 0.9 },
     { x: 31.6, z: 2.4, height: 17.6, angle: 2.9, width: 0.8 },
