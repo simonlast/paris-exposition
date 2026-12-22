@@ -79,7 +79,8 @@ test('Ganterie collision covers built toes and both outer walks remain clear', (
     }
   }
   for (let z = p.z - 10; z <= p.z + 10; z += 0.25) {
-    for (const x of [0, p.x - 5.5, p.x + 5.5]) assert.ok(walkable(x, z), `blocked ${x}, ${z}`)
+    // The crated conifers of A47967S stand along the front, inside this line.
+    for (const x of [0, p.x - 6.1, p.x + 5.5]) assert.ok(walkable(x, z), `blocked ${x}, ${z}`)
   }
   const a = approach(p)
   assert.ok(walkable(a.x, a.z))

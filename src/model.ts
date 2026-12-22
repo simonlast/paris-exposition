@@ -20,6 +20,7 @@ import {
   waterLevel,
   northBollard,
 } from './bridgeSurvey.ts'
+import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
 import { hitsPomoneGarden } from './pomoneSeats.ts'
@@ -516,7 +517,8 @@ export function walkable(x: number, z: number) {
     inLambert(x, z) ||
     hitsBritishForecourt(x, z) ||
     hitsPomoneGarden(x, z) ||
-    hitsPrimavera(x, z)
+    hitsPrimavera(x, z) ||
+    hitsLife(x, z)
   )
     return false
   if (
