@@ -61,6 +61,10 @@ const pond = pondWater()
 // Black lacquer shows what stands before it and next to nothing of its own, so
 // its vertex paint is the strength of the mirror.
 const lacquered = new T.MeshStandardMaterial({ roughness: 0.13, metalness: 0.88, vertexColors: true })
+// Pressed or ground glass with the day behind it, drawn as bright as its paint.
+// For the light bake it lets about half of the day through.
+const paintedLight = new T.MeshBasicMaterial({ vertexColors: true })
+paintedLight.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
 type Bin = {
@@ -394,7 +398,9 @@ export function flush(scene: T.Scene, ground: T.Material) {
               ? paintedGlass
               : shape.name.startsWith('cast')
                 ? paintedMetal
-                : paint
+                : shape.name.startsWith('lit')
+                  ? paintedLight
+                  : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

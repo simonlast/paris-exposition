@@ -24,6 +24,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart. Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
+| Pavillon Lalique (10) | 19.9, 470.8, turned 43 degrees, floor 0.449. Hall 8.95 square inside, 5.9 high; dining room behind it, 8.6 by 5.8. From the plan of the report (sheet 13), A46182S and plate EAL 22, solved apart and agreeing. `gardenPavilionSites.ts` |
 | Lalique fountain | (-0.1, 490.8), 13.3 m high, pool 12.8 across inside an iron-edged octagon of 15.7 |
 | Mulhouse | (-26, 353.1), 9.7 m high before its scale of 1.05. Aerial of 24 May with A45578S and A45549S |
 | Vacherot's garden | (-26.63, 335.79), pergolas 7.65 m from its centre. A45514, A47055S, A47058S |
@@ -57,6 +58,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 The order to take these in is in [the record](../../critique/views/south-esplanade.md).
 
 - Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
+- Pavillon Lalique: the child statue on each marble table and the four white reliefs over the doors of the dining room wait for the statue threads; plain panels stand in their place. Inferred: the ceiling within 2 m of its middle, the roof light, the dining room from outside, the backs of the wings. The showcases stand empty, because no plate shows what they held.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees stand in `martelTrees.ts`. The lowest tier and the far sides are inferred.
 - Christofle and Baccarat: the north end, the back, the walled bed behind it and the rooms are inferred or missing. The hall had a fountain chandelier by Baccarat under the dome; it can't be entered yet. Most lines of the two craftsmen's lists can't be read.
@@ -66,6 +68,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Copenhagen: the robed statue and the king's bust follow outlines only, the plates are too coarse for faces. The name on the north pavilion, its goods and the way from the terrace to the shops are inferred. What grows in the beds before them is a guess.
 - Goldscheider's front windows (`goldscheiderWindow.ts`): the two domed lamps and the round jar follow A47970. The pale figure beside them, about 73 cm high with one arm raised, cannot be identified and is too coarse to copy. Céline Lepage's _Femme de Marrakech_ stands in its place. It was published by Goldscheider and shown at the fair, but no source says in which window. The dark shapes at both ends of the left window are left out, and the room behind is inferred.
 - Roofs of plots 1 to 19 against the air views.
+- Collectionneur, Ruhlmann's boudoir: `boudoir.ts`, in the south-east corner of the house, behind the window on the avenue. Sizes from A46733S (camera solved to 3 px) and the plan in La Construction moderne; its own sizes come out a tenth too large for the house, so it is placed at 0.9. The half of the room behind the photographer mirrors the other half, inferred. Left out: the bronze dancers and the portrait on the mantel, the child by the window. Its north doorway is open toward the passage of the SORTIE door, so that door can be joined to it.
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.

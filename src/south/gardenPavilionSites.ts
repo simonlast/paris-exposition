@@ -105,15 +105,85 @@ const octagon = (half: number, cut: number): Solid[] => [
 ]
 const L = lalique,
   W = lalique.wing
+// Inside, from the plan of the report (sheet 13, number 157) and from A46182S
+// and plate EAL 22 of the Musée des Arts décoratifs, each solved on its own.
+// The dining room stands behind the hall. Heights are above the floor.
+export const laliqueInside = {
+  wall: 0.36,
+  // Between hall and wings, and between hall and dining room.
+  opening: { side: 2.28, back: 2.5, head: 2.82, tall: 3.42 },
+  dining: {
+    half: 4.295,
+    depth: 5.8,
+    wall: 0.27,
+    soffit: 5.059,
+    top: 5.465,
+    // Three etched windows in the back wall.
+    window: { half: 0.69, pitch: 2.42, sill: 0.42, head: 2.96 },
+  },
+  ceiling: 5.9,
+  // Middle leaf of the wing toward the avenue, which stands open.
+  leaf: { half: 0.53, pitch: 1.22, head: 2.95 },
+  block: 0.84,
+} as const
+const I = laliqueInside,
+  D = I.dining
 const at = plots['11']
 const mid = (a: number, b: number) => (a + b) / 2
+function laliqueWalls(): Solid[] {
+  const list: Solid[] = []
+  const wall = (u: number, v: number, w: number, d: number) =>
+    list.push(turned(L, plots['10'], u, v, w, d))
+  const from = (a: number, b: number, v: number, d: number) => wall(mid(a, b), v, Math.abs(b - a), d)
+  const side = (u: number, a: number, b: number, w: number) => wall(u, mid(a, b), w, Math.abs(b - a))
+  const t = I.wall,
+    middle = -W.back - W.depth / 2,
+    end = L.half + W.out
+  // The front with its closed doors, and the terrace before it, which has no
+  // walking height.
+  wall(0, -0.25, 2 * L.half, 0.5)
+  wall(0, L.steps.front / 2, 2 * L.steps.side, L.steps.front)
+  for (const s of [-1, 1]) {
+    const u = s * (L.half - t / 2)
+    side(u, 0, middle + I.opening.side, t)
+    side(u, middle - I.opening.side, -L.depth, t)
+    for (const v of [-W.back - 0.15, -W.back - W.depth + 0.15]) from(s * L.half, s * end, v, 0.3)
+    from(s * I.opening.back, s * L.half, -L.depth + t / 2, t)
+    side(s * (D.half + D.wall / 2), -L.depth, -L.depth - D.depth, D.wall)
+    // Marble tables along both side walls of the dining room.
+    wall(s * (D.half - 0.25), -L.depth - D.depth / 2, 0.5, 2.05)
+    // Glass cases along the walls of the wings.
+    wall(s * (L.half + 1.5), -W.back - 0.55, 1.9, 0.5)
+  }
+  wall(end - 0.15, middle, 0.3, W.depth)
+  side(-end + 0.15, middle + I.leaf.half + 0.2, -W.back, 0.3)
+  side(-end + 0.15, middle - I.leaf.half - 0.2, -W.back - W.depth, 0.3)
+  wall(-end + 0.8, middle + I.leaf.half + 0.23, 1, 0.06)
+  wall(0, -L.depth - D.depth - D.wall / 2, 2 * (D.half + D.wall), D.wall)
+  wall(0, middle, I.block, I.block)
+  // Steps toward the gallery stay closed with their doors.
+  wall(end + 0.9, middle, 1.9, 4.6)
+  // The table and the chairs pushed under it.
+  wall(0, -L.depth - D.depth / 2, 2.9, 2)
+  return list
+}
+// Floor of the pavilion and of the steps toward the avenue, 0 outside.
+export function laliqueFloor(x: number, z: number) {
+  const a = (L.bearing * Math.PI) / 180,
+    c = Math.cos(a),
+    s = Math.sin(a)
+  const u = (x - L.x) * c + (z - L.z) * s,
+    v = (z - L.z) * c - (x - L.x) * s
+  if (v > 0 || v < -L.depth - D.depth - 0.3) return 0
+  const across = Math.abs(v + W.back + W.depth / 2),
+    end = L.half + W.out
+  if (Math.abs(u) < L.half || (across < W.depth / 2 && Math.abs(u) < end)) return L.floor
+  if (u > 0 || across > 2.3) return 0
+  // Landing, then two risers, each crossed as a slope.
+  return L.floor * Math.max(0, Math.min(1, (end + 1.95 + u) / 0.6))
+}
 export const solids: Record<string, Solid[]> = {
-  '10': [
-    turned(L, plots['10'], 0, -L.depth / 2, 2 * L.half, L.depth),
-    turned(L, plots['10'], 0, -W.back - W.depth / 2, 2 * (L.half + W.out), W.depth),
-    // The terrace has no walking height, so it is closed with its steps.
-    turned(L, plots['10'], 0, L.steps.front / 2, 2 * L.steps.side, L.steps.front),
-  ],
+  '10': laliqueWalls(),
   '11': [
     { x: mid(-32.6, -19.8) - at.x, z: mid(460.4, 471.9) - at.z, w: 12.8, d: 11.5 },
     { x: mid(-29.2, -23.2) - at.x, z: 469 - at.z, w: 6, d: 14 },
