@@ -3,12 +3,12 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { catalogue, files, licences, subjects, thumb } from '../src/sources/catalogue.ts'
-
-const label = (licence) => licences[licence]?.label ?? licence
 import { comparisonViews } from '../src/matches.ts'
 import { places as plots } from '../src/model.ts'
 
 const check = process.argv.includes('--check')
+// The archive's own name already stands beside its terms.
+const label = (licence) => licences[licence]?.label ?? licence
 const root = new URL('../', import.meta.url)
 const at = (path) => new URL(path, root)
 const read = (path) => JSON.parse(readFileSync(at(path), 'utf8'))
@@ -27,7 +27,6 @@ const line = (s, place, w, h) =>
     date: s.date ?? '',
     archive: s.archive ?? '',
     link: s.link,
-    // The archive's own name already stands beside its terms.
     licence: label(s.licence),
     colour: !!s.colour,
     place,
@@ -155,9 +154,9 @@ for (const s of all)
   if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s, label(s.licence))))
     faults.push(s.id + ' · the built list is out of date. Run npm run sources')
 for (const id of listed.keys()) if (!byId.has(id)) faults.push(id + ' · still in the built list')
-const count = (f) => all.filter(f).length
+const count = (f) => all.filter((s) => s.title && f(s)).length
 console.log(
-  `${all.length} sources: ${count((s) => s.colour)} colour photographs, ${count((s) => s.type === 'plate')} plates, ` +
+  `${count(() => true)} sources: ${count((s) => s.colour)} colour photographs, ${count((s) => s.type === 'plate')} plates, ` +
     `${count((s) => s.type === 'material')} surface scans. ${count((s) => !licences[s.licence]?.show)} are linked only.`,
 )
 if (waiting.length) console.log('Waiting for their records:', waiting.join(', '))

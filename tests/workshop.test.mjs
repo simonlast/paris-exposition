@@ -81,7 +81,7 @@ test('Shapes from the workshop match shapes built in place', { timeout: 120000 }
     const { unpack } = await bench.ssrLoadModule('/src/workshop/pack.ts')
     const raised = unpack(result.pack)
     Object.keys(monuments).forEach((name, i) => same(raiseMonument(name), raised[i], name))
-    assert.equal(raised.length, 7)
+    assert.equal(raised.length, Object.keys(monuments).length)
   } finally {
     await Promise.all([plain, ahead, bench].map((s) => s.close()))
   }
