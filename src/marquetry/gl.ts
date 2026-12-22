@@ -51,7 +51,14 @@ type Attribute = {
   offset: number
   divisor: number
 }
-type Vertices = { id: number; at: Attribute[]; index?: Room; version: number }
+type Vertices = {
+  id: number
+  at: Attribute[]
+  index?: Room
+  version: number
+  /** What an attribute without a buffer is worth for every point. */
+  fixed: Map<number, readonly number[]>
+}
 type Place = {
   stage: number
   offset: number
@@ -511,6 +518,7 @@ export async function glOver(
   const newVertices = (): Vertices => ({
     id: ++ids,
     version: ++ids,
+    fixed: new Map(),
     at: Array.from({ length: 16 }, () => ({
       on: false,
       size: 4,
@@ -848,7 +856,19 @@ export async function glOver(
 
   // ---------------------------------------------------------------- attributes
   const card = GPUBufferUsage
-  const nothing = device.createBuffer({ size: 64, usage: card.VERTEX | card.COPY_DST })
+  const fixed = new Map<string, GPUBuffer>()
+  const unsaid = [0, 0, 0, 1] as const
+  const fixedAt = (value: readonly number[]) => {
+    const key = value.join()
+    let gpu = fixed.get(key)
+    if (!gpu) {
+      gpu = device.createBuffer({ size: 16, usage: card.VERTEX, mappedAtCreation: true })
+      new Float32Array(gpu.getMappedRange()).set(value)
+      gpu.unmap()
+      fixed.set(key, gpu)
+    }
+    return gpu
+  }
   const bytesOf = (type: number) =>
     type === C.FLOAT || type === C.INT || type === C.UNSIGNED_INT
       ? 4
@@ -912,7 +932,7 @@ export async function glOver(
   }
   type Feed = {
     layout: (GPUVertexBufferLayout & { attributes: GPUVertexAttribute[] })[]
-    from: { gpu: GPUBuffer; offset: number; room?: Room }[]
+    from: { gpu: GPUBuffer; offset: number; room?: Room; plain?: boolean }[]
     cast: string[]
     key: string
     version: number
@@ -925,7 +945,7 @@ export async function glOver(
     if (known?.version === v.version && known.rooms.every(([r, n]) => r.version === n)) return known
     const feed: Feed = { layout: [], from: [], cast: [], key: '', version: v.version, rooms: [] }
     const groups = new Map<string, number>()
-    let blank = -1
+    const blanks = new Map<GPUBuffer, number>()
     const add = (
       attribute: GPUVertexAttribute,
       gpu: GPUBuffer,
@@ -949,13 +969,15 @@ export async function glOver(
         const shaderLocation = location + k,
           a = v.at[shaderLocation]
         if (!a.on || !a.buffer?.gpu) {
-          if (blank < 0) {
-            blank = feed.layout.length
+          const gpu = fixedAt(v.fixed.get(shaderLocation) ?? unsaid)
+          let at = blanks.get(gpu)
+          if (at === undefined) {
+            blanks.set(gpu, (at = feed.layout.length))
             feed.layout.push({ arrayStride: 0, stepMode: 'vertex', attributes: [] })
-            feed.from.push({ gpu: nothing, offset: 0 })
+            feed.from.push({ gpu, offset: 0, plain: true })
           }
           const format = /^u/.test(type) ? 'uint32x4' : /^i/.test(type) ? 'sint32x4' : 'float32x4'
-          feed.layout[blank].attributes.push({ shaderLocation, offset: 0, format })
+          feed.layout[at].attributes.push({ shaderLocation, offset: 0, format })
           continue
         }
         const each = bytesOf(a.type) * a.size,
@@ -994,7 +1016,7 @@ export async function glOver(
       }
     }
     // Copies made by us depend on what is in the buffer, the rest only on the buffer.
-    const own = feed.from.some((f) => !f.room && f.gpu !== nothing)
+    const own = feed.from.some((f) => !f.room && !f.plain)
     if (!own) feed.rooms = feed.rooms.map(([r]) => [r, r.version])
     feed.key = JSON.stringify([feed.layout, feed.cast])
     feeds.set(name, feed)
@@ -2336,7 +2358,12 @@ export async function glOver(
       if (t === 'f' && size > 1)
         gl[`uniformMatrix${n}fv`] = (l: Location | null, _t: boolean, v: ArrayLike<number>) =>
           setNumbers(l, v)
-      gl[`vertexAttrib${n}fv`] = none
+      gl[`vertexAttrib${n}fv`] = (i: number, value: ArrayLike<number>) => {
+        const all = unsaid.map((v, k) => (k < size ? value[k] : v))
+        if (s.vertices.fixed.get(i)?.join() === all.join()) return
+        s.vertices.fixed.set(i, all)
+        s.vertices.version = ++ids
+      }
     }
   /** The picture on the page, the lowest row first. */
   const read = async () => {
