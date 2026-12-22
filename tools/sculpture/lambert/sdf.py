@@ -14,7 +14,7 @@ def field(v,f,lo,n,h,band=5):
     st=np.ones((3,3,3),bool);bd=np.argwhere(nd.binary_dilation(B,st,iterations=band)&~nd.binary_erosion(B,st,iterations=band));pt=bd*h+lo
     tm=trimesh.Trimesh(v,f,process=False);vn=np.asarray(tm.vertex_normals)*(1 if tm.volume>0 else -1);T=cKDTree(v);F=np.where(B,-band,band).astype('f4')
     for s in range(0,len(pt),2_000_000):
-        p=pt[s:s+2_000_000];dd,ii=T.query(p,k=4,workers=4);w=1/(dd+.15*h)**2;w/=w.sum(1,keepdims=True)
+        p=pt[s:s+2_000_000];dd,ii=T.query(p,k=4,workers=4,distance_upper_bound=(band+2)*h);no=ii>=len(v);dd=np.where(no,(band+2)*h,dd);ii=np.where(no,np.minimum(ii[:,:1],len(v)-1),ii);w=1/(dd+.15*h)**2;w/=w.sum(1,keepdims=True)
         sd=(((p[:,None]-v[ii])*vn[ii]).sum(2)*w).sum(1)/h;b=B[tuple(bd[s:s+2_000_000].T)]
         far=dd[:,0]/h;sd=np.where(far>2,np.where(b,-far,far),sd);sd=np.where(b,np.minimum(sd,.6),np.maximum(sd,-.6));F[tuple(bd[s:s+2_000_000].T)]=np.clip(sd,-band,band)
     return F

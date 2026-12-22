@@ -101,8 +101,22 @@ face, hip and hands from the side. From a sharp photograph of a surviving cast
 the first run is sound all round. So spend the time on finding the photograph.
 If none exists, sharpen the plate and let `paint.py` restore the detail first.
 
-1. **Cut out and even the tone.** `cut.py`, or a mask drawn by hand. Lift dark
-   bronze, take out glare, and keep the outline smooth and clean: ragged edges
+**Name the hand before you model.** The shaping model pulls every figure towards
+an average real body with a modern face. Simon saw it at once: "you kind of
+reduced it to like a more generic looking human body". So before anything is
+built, write down how this sculptor treats each form: head, hair, face, breasts,
+waist, limbs, hands, child. Measure in the photograph: how much of the head is
+hair above the hairline (that is the bow of the head), how wide a breast is and
+where its lower edge falls, where the body creases. Look at the sculptor's other
+works of the same years for the sides no photograph shows. That list is the
+target, and a second test beside the pass rule: a fresh critic is asked "is this
+the same artist's hand, or a generic body?" Generic fails, however good the
+anatomy.
+
+1. **Cut out, keeping the light and shade.** `cut.py`, or a mask drawn by hand.
+   Lift dark bronze evenly (a gamma of about 0.55). Do not flatten the tone: the
+   shading is where the sculptor's forms are, and a flattened picture comes back
+   as a generic body. Keep the outline smooth and clean: ragged edges
    come back as a rough hip and notched arms. Put the figure on a square canvas
    of about 1536, filling 92% of the height.
 2. **One body at a time.** Two that touch melt together. Give each its own
@@ -134,17 +148,49 @@ If none exists, sharpen the plate and let `paint.py` restore the detail first.
      skull (`lambert/headfit.py`); a hand by four landmarks (`landmarks.py`),
      because closest points let a round arm spin. Stop an open arm with
      `plug.py`, or packing makes a glove of it.
-7. **Join as distances, not as triangles.** `field.py` turns each closed skin
+7. **Bring back the sculptor's forms.** `lambert/lit.py` draws the mesh in the
+   photograph's own frame under a like light, beside the photograph. Whatever
+   differs there is wrong. Correct it in the distance grid, at positions picked
+   in the photograph (`lambert/body.py`, `lambert/child.py`): broad blurs for
+   plain limbs and planes, spheres joined softly above and crisply below for
+   breasts, a sharp groove for a crease. Redraw the head with `paint.py` from the
+   untouched photograph, without a mask, with the style spelled out in words.
+   Check which way it faces: the model once turned it the wrong way, and the
+   mirror image was right. A whole body redrawn this way came back as a shop
+   mannequin: redraw only a head, and measure the rest. A redrawn child's head
+   looked like a doll in the picture but held once it was shaped as plain stone
+   and set on a round skull. Never redraw a child's body.
+   Then `lambert/headpose.py` turns the shaped head until its own eyes, nose,
+   mouth and chin fall on the photograph's.
+8. **Hands and feet, finger by finger.** Shaped from a picture they come back as
+   lumps, and a critic goes there first. Build them from capsules in the
+   distance grid: `lambert/hand.py` takes a wrist, four knuckles and the three
+   joints of each finger, `lambert/feet.py` a foot flat or standing on its ball,
+   `lambert/fist.py` a child's fist. Read the places off the photograph. Keep
+   fingers nearly as thick between the joints as at them, or they look bony, and
+   bend every joint the same way. This took an hour and beat every shaped hand.
+9. **Close the skin.** TRELLIS skins are double and full of fine cracks, more so
+   the sharper the picture. Counting crossings then fails and leaves rough
+   patches. `wrap.py` swells the points, keeps what outside air can reach and
+   shrinks back, and it names and stops any leak you did not know of. An open
+   bust needs a hull over its cut edges first. Sample the triangles, not only
+   their corners: large flat ones leave gaps.
+10. **Join as distances, not as triangles.** `field.py` turns each closed skin
    into distances on one grid (step 0.0011 of the height). Blend a head or hand
    in over a short stretch of neck or wrist, take the smaller distance between
    bodies, round the base block, and draw one skin through zero.
-   `lambert/asm.py` does the whole statue in about a minute and a half. A
-   small local blur of the distances mends rough finger edges.
-8. **Pack** with `pack.py x name --clean joined.npz --map 2048 --faces 39000`.
+   `lambert/asm.py` does the whole statue in about three minutes, and `lambert/finish.py` repeats
+   only the last touches in one. A
+   small local blur of the distances mends rough finger edges. When a new head
+   bows differently from the body's first one, do not blend the two necks: cut
+   both away and set a plain bent column between them, joined softly at each end
+   (`lambert/asm.py`). Keep the distances exact for at least 20 cells there, or
+   a soft join ends in a ledge.
+11. **Pack** with `pack.py x name --clean joined.npz --map 2048 --faces 39000`.
    `--clean` uses that file as it is, so delete an old one of the same name.
-9. **Place.** `fit.py` against a registered plate, trying every facing. A cast
+12. **Place.** `fit.py` against a registered plate, trying every facing. A cast
    and the garden copy, photographed from different spots, agree to about 85%.
-10. **Judge.** 12 sides in the scene, then a fresh critic who sees only pictures.
+13. **Judge.** 12 sides in the scene, then a fresh critic who sees only pictures.
 
 `lambert/` holds the scripts as they were run for this statue. They carry its
 own file names and numbers: read them as a worked example and copy what you need.
@@ -159,6 +205,11 @@ own file names and numbers: read them as a worked example and copy what you need
 | Letting the image model redraw a face it can see | Another person's face |
 | Hair with strong highlights in the input | A knob on the forehead |
 | Closest-point fitting for a hand | It spins round the wrist |
+| Flattening the photograph's light before shaping | A correct, generic body: the sculptor's forms were in that light |
+| Redrawing her whole body as plaster | A shop mannequin |
+| Smoothing the child's back to look "stylized" | A sack: the folds were in the photograph |
+| The bronze's thin support under a raised heel | A stiletto in the garden light, so it is left out |
+| Strong blurs on distances kept for only five cells | A wrist shrank to a stem |
 | The photograph's light laid on as tone (`plate.py tone`) | Two suns, and a seam round the side |
 
 ## What to record

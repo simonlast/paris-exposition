@@ -1,0 +1,63 @@
+# the last two steps of asm2.py on its saved fields, then the stretch above the base
+import numpy as np,trimesh
+from scipy import ndimage as nd
+from skimage.measure import marching_cubes
+from feet import feet,raised
+Q=np.load('fields.npz');lo,h,top=Q['lo'],float(Q['h']),float(Q['top']);K,M,B=[np.load(q) for q in('fK0.npy','fM0.npy','fB.npy')];g=[lo[i]+np.arange(K.shape[i])*h for i in range(3)]
+# the child's back keeps the folds the photograph shows; only his nape is cleaned, where the hair's edge was scratched
+j0,j1=int((-.375-lo[1])/h),int((-.13-lo[1])/h);K[:,j0:j1]=nd.gaussian_filter(K[:,j0-9:j1+9],.0026/h)[:,9:-9]
+hc_=np.array([-.040,-.067,.137]);i0=((hc_-.075-lo)/h).astype(int);i1=((hc_+.075-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));gg=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1);S=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1))
+ear=np.minimum(*[np.linalg.norm((gg-e)*[1,.8,1],axis=-1) for e in([-.0055,-.066,.163],[-.075,-.068,.110])]);bk=(gg-hc_)@np.array([-.6,0,.79]);nw=(S((bk+.010)/.012)*S((gg[...,1]+.116)/.014)*S((-.022-gg[...,1])/.050)*S((ear-.0125)/.006)).astype('f4');Fc=K[sl]
+for _ in range(7):Fc=Fc*(1-nw)+nd.gaussian_filter(Fc,.0050/h)*nw
+K[sl]=Fc
+from hands import fit_hands
+from hand import her_left,her_right,smin as sm_
+from fist import fist
+M=fit_hands(M,g,lo,Q['n'],h,bare=True)
+def put(F,c_,r_,fn,k_):
+    i0=np.maximum(((np.array(c_)-r_-lo)/h).astype(int),0);i1=((np.array(c_)+r_-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));P_=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1);F[sl]=np.clip(sm_(F[sl],fn(P_)/h,k_/h),-5,5);return F
+M=put(M,(.133,-.005,.09),.075,her_left,.010);M=put(M,(-.055,.025,.07),.075,her_right,.010)
+K=put(K,(-.066,.006,.053),.045,lambda P:fist(P,np.array([-.0655,.0085,.0535]),np.array([-.02,1.,.12]),np.array([.25,0,1.])),.006)
+np.save('fM2.npy',M)
+hisL,hisR=np.array([.006,.064]),np.array([.027,.124]);K=feet(K,g,lo,h,top,[(hisR,(.92,-.30),1),(hisL,(-.80,-.55),-1)],hisL-hisR)
+M[:,:int((top+.022-lo[1])/h)]=5;M=raised(M,g,lo,h,top,(.108,0.),(-.68,.73),-1,np.radians(18),peg=False);M=raised(M,g,lo,h,top,(-.045,-.026),(-1,.04),1,np.radians(21),peg=False)
+# the edge of the hollow at her throat was a crest, like a collar: soften it to a collarbone, and leave the chin alone
+ln=np.array([[-.040,.338,.080],[-.012,.349,.079],[.001,.356,.076],[.011,.362,.066],[.024,.362,.050],[.036,.358,.030]]);i0=((ln.min(0)-.04-lo)/h).astype(int);i1=((ln.max(0)+.04-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));gg=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1);dl=np.full(gg.shape[:3],9.)
+for p,q in zip(ln[:-1],ln[1:]):t_=np.clip((gg-p)@(q-p)/((q-p)@(q-p)),0,1);dl=np.minimum(dl,np.linalg.norm(gg-p-t_[...,None]*(q-p),axis=-1))
+CHIN=np.array([-.048,.386,.090]);S=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1));wl=(S((.028-dl)/.018)*S((np.linalg.norm(gg-CHIN,axis=-1)-.020)/.010)).astype('f4');Fc=M[sl]
+for _ in range(7):Fc=Fc*(1-wl)+nd.gaussian_filter(Fc,.0055/h)*wl
+M[sl]=Fc
+# the fold at the side of her throat, a stray nub of hair, and a nape: a shallow furrow down to the last bone of the neck
+def along(ln,pad):
+    ln=np.array(ln);i0=((ln.min(0)-pad-lo)/h).astype(int);i1=((ln.max(0)+pad-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));G_=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1);d_=np.full(G_.shape[:3],9.)
+    for p,q in zip(ln[:-1],ln[1:]):t_=np.clip((G_-p)@(q-p)/((q-p)@(q-p)),0,1);d_=np.minimum(d_,np.linalg.norm(G_-p-t_[...,None]*(q-p),axis=-1))
+    return sl,d_,G_
+def ease(sl,w_,s_,n_):
+    q_=M[sl];w_=w_.astype('f4')
+    for _ in range(n_):q_=q_*(1-w_)+nd.gaussian_filter(q_,s_/h)*w_
+    M[sl]=q_
+sl,d_,G_=along([[-.0988,.3699,.0267],[-.0896,.3553,.0400],[-.0657,.3518,.0445],[-.0447,.3418,.0503],[-.0249,.3406,.0510]],.04);ease(sl,S((.027-d_)/.017)*S((np.linalg.norm(G_-CHIN,axis=-1)-.022)/.010),.0055,8)
+sl,d_,G_=along([[-.1075,.4480,.0030],[-.1090,.4500,.0060]],.03);ease(sl,S((.015-d_)/.009),.0032,6)
+sl,d_,G_=along([[-.0773,.4440,-.0130],[-.0773,.4107,-.0313],[-.0765,.3860,-.0430]],.03);M[sl]=np.clip(M[sl]+(.0008/h*np.exp(-(d_/.0105)**2)).astype('f4'),-5,5)
+sl,d_,G_=along([[-.0750,.3660,-.0520],[-.0745,.3640,-.0530]],.03);M[sl]=np.clip(M[sl]-(.0011/h*np.exp(-(d_/.0140)**2)).astype('f4'),-5,5)
+sl,d_,G_=along([[.1195,.080,.0892],[.1268,.012,.0940]],.05);ax_=np.array([[.1212,.0635,.0906],[.1262,.0200,.0936]]);e_=ax_[1]-ax_[0];tt_=(G_-ax_[0])@e_/(e_@e_);tc_=np.clip(tt_,0,1);tube=np.linalg.norm(G_-ax_[0]-tc_[...,None]*e_,axis=-1)-np.interp(tc_,[0,.55,1],[.0208,.0199,.0178])
+M[sl]=np.clip(sm_(M[sl],tube/h,.008/h),-5,5);ease(sl,S((.034-d_)/.008)*S((G_[...,1]+.004)/.016)*S((.088-G_[...,1])/.012),.0030,6)
+sl,d_,G_=along([[-.0660,.070,.0230],[-.0600,.046,.0410]],.05);q_=(G_-[-.0592,.0435,.0440])@np.array([.07,-.55,.83]);ease(sl,S((.024-d_)/.006)*S((.004-q_)/.010)*S((q_+.045)/.02),.0026,3)
+# a roll of flesh under her right breast that the bronze does not have: taken down, then smoothed into the ribs
+rb=np.array([[-.108,.2600,.006],[-.106,.2625,.022],[-.101,.2665,.033],[-.092,.2715,.037]]);i0=((rb.min(0)-.04-lo)/h).astype(int);i1=((rb.max(0)+.04-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));gg=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1);dl=np.full(gg.shape[:3],9.)
+for p,q in zip(rb[:-1],rb[1:]):t_=np.clip((gg-p)@(q-p)/((q-p)@(q-p)),0,1);dl=np.minimum(dl,np.linalg.norm(gg-p-t_[...,None]*(q-p),axis=-1))
+lk=np.interp(gg[...,2],rb[:,2],rb[:,1]);arm_=S((gg[...,0]+.119)/.008);wl=(S((.032-dl)/.022)*arm_*S((lk+.016-gg[...,1])/.026)).astype('f4');Fc=M[sl]
+Fc=np.clip(Fc+.0050/h*np.exp(-(dl/.014)**2)*arm_*S((lk+.012-gg[...,1])/.022),-5,5).astype('f4')
+for _ in range(5):Fc=Fc*(1-wl)+nd.gaussian_filter(Fc,.0055/h)*wl
+M[sl]=Fc
+# her finger ends thicker and rounder; and where hand meets hand, a small fillet as in a cast, not a ragged slit
+def ball(c_,r0,r1):
+    i0=np.maximum(((np.array(c_)-r1-lo)/h).astype(int),0);i1=((np.array(c_)+r1-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));d_=np.sqrt(sum((np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij')[j]-c_[j])**2 for j in range(3)));return sl,S((r1-d_)/(r1-r0)).astype('f4')
+def fillet(F,M,K):
+    for c_,r0,r1 in(((.135,-.045,.085),.030,.045),((-.085,.0,.075),.040,.055)):
+        sl,w_=ball(c_,r0,r1);k_=.0016/h;q_=np.clip(k_-abs(M[sl]-K[sl]),0,None)/k_;F[sl]=F[sl]-q_*q_*k_*.25*w_;F[sl]=F[sl]*(1-w_)+nd.gaussian_filter(F[sl],.0006/h)*w_
+    return F
+np.save('fK2.npy',K)
+F=nd.gaussian_filter(np.minimum(fillet(np.minimum(M,K),M,K),B),.6);p,q,_,_=marching_cubes(F,0);mm=trimesh.Trimesh(p*h+lo,q[:,::-1],process=False);sp_=mm.split(only_watertight=False);mm=max(sp_,key=lambda e:e.area)
+if mm.volume<0:mm.invert()
+print(mm.is_watertight,len(mm.faces),len(sp_));v=np.array(mm.vertices);v[:,1]=np.where(v[:,1]>top,top+(v[:,1]-top)*1.025,v[:,1]);np.savez('T9.npz',v=v.astype('f4'),f=mm.faces.astype('i4'),up=1)
