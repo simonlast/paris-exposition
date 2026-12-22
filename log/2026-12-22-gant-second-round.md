@@ -12,6 +12,10 @@ A critic who saw only the pictures failed the animals, the stepped tops, the til
 - The seven rosettes are solid medallions of overlapping scales with pale lips, traced from A47096S. The shaft is paler, with a ribbed bud, a collar of eight curled leaves and thick two-strand garlands. The laurels behind the trellis moved back so that leaves no longer cover them.
 - The shop figures have heads after `max.mjs`, felt cloche hats, sleeves that crease, and long gloves pushed into rings. Each body is turned from its two outlines in the plate, which gave a waist where stacked capsules gave a sack.
 - The glass mirrors the sky a little.
+- Blind judges then asked for modelled bodies. Each figure now stands round inside its sunk outline, by `panel` in `tools/storefront/gant.mjs`: rows drawn in from the outline, held to the room there is. Flat floors, level or sloped, read as a stencil.
+- Hairline joints and rain under the parapet made the plaster read as plaster.
+- The Lambert signpost (A47096S) has block capitals instead of thin sticks, W.C. has its W back, and every line has its measured length. The fourth board is a guess.
+- The globes on the stepped tops hung 13 cm above their brackets, because `oval` in `src/kit.ts` counts from its foot, not its middle. Simon saw them from the avenue. They are 40 cm of smooth milk glass now, each in a bronze collar on its step. The swellings in the tiles die away into the face; with an edge they looked like loose balls too.
 
 ## Did not work
 - Loose gloves standing on their cuffs. They read as severed arms, so most are skins or worn gloves now.

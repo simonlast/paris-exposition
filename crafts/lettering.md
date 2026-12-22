@@ -90,7 +90,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Next |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
 | Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
-| L'Esprit Nouveau | | Mixed | Better alphabet only, not yet measured |
+| L'Esprit Nouveau | See research/atlas/outer.md | Paint and stencil | Done by the outer pavilions thread, in `src/outer/espritNouveau.ts` |
 | Wine tower, avenue shops | A46215S | Black blocks on a brown board | Done. GRILL under RESTAURANT is inferred from its first and last letters |
 | Tourisme | | | Missing |
 | Monaco | A45403 | | With the murals thread |

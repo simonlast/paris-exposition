@@ -1,6 +1,7 @@
-import { backedPane, beam, both, box, drum, group, oval, relief } from './kit.ts'
+import { backedPane, beam, both, box, group, relief } from './kit.ts'
 import {
   gantGlass,
+  gantGlobe,
   gantHood,
   gantLip,
   gantPorch,
@@ -90,7 +91,7 @@ function caseFront(north: boolean) {
       pitch = last ? 0.115 : 0.139
     box(x, foot, 0.541, 3.07 * pitch, 3.672 - foot, 0.012, plasterShade)
     for (let j = -1; j <= 1; j++)
-      box(x + j * pitch, foot, 0.534, 0.88 * pitch, 3.67 - foot, 0.048, coffee)
+      box(x + j * pitch, foot, 0.541, 0.86 * pitch, 3.67 - foot, 0.048, coffee)
   }
   // One flat wall whose outline climbs in three steps. A short coping covers
   // only the open part of each. A47967S.
@@ -117,16 +118,14 @@ function caseFront(north: boolean) {
     [5, 1.71, 5.86, 0.64, 1.1],
   ])
     relief(`gant-rain-${k}`, () => gantRain(wide, k), x, top - tall, 0.5503, 1, tall, 1, coffee)
-  // Milk glass globes stand on the two lower steps at either end, set back so
-  // that the wall hides part of the far ones.
+  // Milk glass globes sit right on the two lower steps at either end, set back
+  // so that the wall hides part of the far ones. A47967S.
   for (const a of both)
     for (const [y, u] of [
-      [5.95, 1.76],
-      [6.27, 1.14],
-    ]) {
-      drum(a * u, y, 0.2, 0.07, 0.03, ochre, 12)
-      oval(a * u, y + 0.165, 0.2, 0.31, 0.31, 0.31, 0xf6f2e8)
-    }
+      [5.95, 1.74],
+      [6.27, 1.12],
+    ])
+      relief('gant-globe', gantGlobe, a * u, y, 0.2, 1, 1, 1, 0xffffff)
   inscribe('gant', gantName, 0, 3.846, 0.549, edge)
   const animals = north ? 'ridge' : 'leap'
   relief(displayKey(animals), () => bareDisplay(animals), 0, 3.846, 0.549, 1, 1, 1, coffee)
@@ -257,6 +256,15 @@ export function gant(p: Place) {
   const lip = gantTileSize.front
   for (const a of both)
     for (const b of both) box(a * (west + lip / 2), 0.185, b * (end + lip / 2), lip, 4.785, lip, edge)
+  // Hairline joints of the plaster sheets, one of them visible on the prow in
+  // A47096S, and rain under the parapet.
+  const hair = 0xcfc7b6
+  for (const a of both)
+    group(-a * west, 0, 0, 90 * a, () => {
+      for (const x of [-5.1, -0.1, 4.9]) box(x, 5.07, 0, 0.006, p.h - 5.09, 0.004, hair)
+      relief('gant-parapet', () => gantRain(p.d, 7), 0, 5.075, 0.002, 1, p.h - 5.08, 1, plaster)
+    })
+  for (const a of both) box(a * 3.05, 5.07, end, 0.006, p.h - 5.09, 0.003, hair)
   roof(p.h)
   group(0, 0, end, 0, () => {
     rear()
