@@ -826,7 +826,7 @@ export const stops = [
     'C',
     'A47212S',
     'Pierre Patout’s entrance rings an open space with ten tall piers around a statue of welcome. Their positions and heights are fitted to a view taken from the Place de la Concorde in October.',
-    359,
+    373.3,
     -158,
     walkingEye,
     -95,

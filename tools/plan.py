@@ -91,7 +91,7 @@ for row in [
 (103,'Pavillon nº 103',637,539,29,56),(106,'Pavillon du tourisme',833,541,24,47,23,'tourism'),
 (110,'Pavillon nº 110',1098,546,38,32),(114,'Pavillon nº 114',1159,524,43,43,11,'octagon')]:
     cours(*row)
-add('C','Porte de la Concorde',324,-155,25,25,20,'gate',-5.71,'A47212S')
+add('C','Porte de la Concorde',338.3,-155.3,25,25,20,'gate',-5.71,'A47212S')
 add('H','Porte d’honneur',0,-184,33,6,12,'honour')
 add('GP','Grand Palais',-99,-271,88,213,42,'palace',0,'A46143S')
 add('GP','Grand Palais · transept',-172,-277,58,75,27,'palace')

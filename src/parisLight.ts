@@ -62,6 +62,15 @@ function exposure(id: string) {
       }
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 2.2, sky: 0.95, environment: 0.8 }
+    // The low prow is lit from its left in June and from ahead in September.
+    case 'A45401S':
+      return { sun: paris(157, 9), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
+    case 'A46201':
+      return { sun: paris(248, 10), haze: 0.85, strength: 1.6, sky: 0.95, environment: 0.8 }
+    case 'CNAM-II-82':
+      return { sun: paris(200, 10), haze: 0.7, strength: 2.2, sky: 0.95, environment: 0.8 }
+    case 'CNAM-II-23':
+      return { sun: paris(200, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
     case 'A45712S':
