@@ -31,7 +31,7 @@ export function esplanadeTrees(): Planting[] {
         const r = wave(i + 13 * j + x0)
         const x = x0 + 5.35 * i + 0.3 * (r - 0.5),
           z = 233.5 + 7 * j + 0.9 * (wave(r * 7) - 0.5)
-        const clear = [0, 1, 2, 3, 4, 5].every((k) => walkable(x + 1.1 * Math.cos(k * 1.0472), z + 1.1 * Math.sin(k * 1.0472)))
+        const clear = [-1, 1].every((k) => walkable(x + k, z + 1) && walkable(x + k, z - 1))
         if (clear) trees.push({ x, z, height: 15 + 2 * wave(r * 23), width: 0.74 + 0.14 * wave(r * 9), angle: 6.283 * wave(r * 31) })
       }
     }

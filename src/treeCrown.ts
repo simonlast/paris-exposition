@@ -10,6 +10,7 @@ import { woodGeometry, type Tree } from './treeMesh.ts'
 // coverage mask is involved. Distance is stochastic simplification (Cook et
 // al. 2007): leaves come in an order whose every prefix covers the crown. A
 // tree draws the first share and enlarges it to keep the area of the whole.
+// Leaves hidden inside the crown come last, so the rest grow a little less.
 type Shape = { position: number[]; normal: number[]; rib: number[]; index: number[] }
 type Blade = 'folded' | 'star' | 'fan' | 'chip'
 // Leaflets of one leaf in its own plane: y leaves the stalk, z faces the sky.
@@ -37,7 +38,7 @@ function leafShape(kind: Blade, species: number): Shape {
     s.index.push(a, b, c, a, c, d)
   } else {
     // Fewer leaflets spread wider to fill the same outline.
-    const [many, wide, open] = { folded: [7, 1, 1], star: [5, 1.36, species ? 1 : 1.3], fan: [3, 1.64, species ? 1 : 2.4] }[kind]
+    const [many, wide, open] = { folded: [7, 1, 1], star: [7, 1.2, 1], fan: [3, 1.64, species ? 1 : 2.4] }[kind]
     for (const [px, py, a, length, slim] of (species ? elm : chestnut).slice(0, many)) {
       const x = Math.sin(a * open),
         y = Math.cos(a * open)
@@ -131,7 +132,7 @@ function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swel
     y.set(leaves.getInt8(o + 8), leaves.getInt8(o + 9), leaves.getInt8(o + 10)).normalize()
     z.set(leaves.getInt8(o + 12), leaves.getInt8(o + 13), leaves.getInt8(o + 14)).normalize()
     x.crossVectors(y, z)
-    const size = (swell * leaves.getUint16(o + 6, true) * Math.sqrt(count / some)) / 10000
+    const size = (swell * leaves.getUint16(o + 6, true) * (count / some) ** 0.46) / 10000
     for (let k = 0; k < n; k++) {
       const q = n * i + k
       const [a, b, c] = shape.position.slice(3 * k, 3 * k + 3)
@@ -196,7 +197,7 @@ const begin = `
     // The last leaves of the share close one by one while the rest swell.
     float present=1.-smoothstep(share*.88,share,rank);
     if(share>=1.) present=1.;
-    float size=b0.w*present*inversesqrt(min(1.,share*.95+.05*step(1.,share)));
+    float size=b0.w*present*pow(min(1.,share*.95+.05*step(1.,share)),-.46);
     vec3 bud=b0.xyz;
     vec3 blade3=position*size;
     if(summerTime>0.){
@@ -248,7 +249,7 @@ const bend = `
 `
 const light = `
   #include <lights_fragment_end>
-  float open=mix(.1,1.35,pow(vLeaf.x,.8));
+  float open=mix(.17,1.35,pow(vLeaf.x,.8));
   #if NUM_DIR_LIGHTS > 0
     float beamed=mix(.04,1.,smoothstep(0.,.42,vBeam));
     vec3 sunlight=directLight.color*beamed;
@@ -258,7 +259,7 @@ const light = `
     reflectedLight.directSpecular*=beamed*.6;
     // Only a leaf the sun strikes directly passes light on.
     vec3 passing=diffuseColor.rgb*vec3(1.35,1.5,.4);
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*.8+.04+.7*glow*behind);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.05+.06+.9*glow*behind);
   #endif
   vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
   reflectedLight.indirectDiffuse*=open*green;
@@ -297,15 +298,19 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
 // Eye distances at the walking field of view, the shape a leaf takes and the
 // finest wood drawn.
 export const crownLevels = [
-  { to: 4, blade: 'folded', wood: 0.0085, coarse: false, skip: 1, round: 0.12 },
-  { to: 13, blade: 'star', wood: 0.0115, coarse: false, skip: 1, round: 0.15 },
-  { to: 36, blade: 'fan', wood: 0.02, coarse: false, skip: 2, round: 0.22 },
-  { to: 50, blade: 'chip', wood: 0.034, coarse: true, skip: 2, round: 0.32 },
-  { to: 90, blade: 'chip', wood: 0.055, coarse: true, skip: 3, round: 0.42 },
-  { to: Infinity, blade: 'chip', wood: 0.09, coarse: true, skip: 4, round: 0.5 },
+  { to: 3, blade: 'folded', wood: 0.0085, coarse: false, skip: 1, round: 0.12 },
+  { to: 7, blade: 'star', wood: 0.014, coarse: false, skip: 1, round: 0.15 },
+  { to: 12, blade: 'star', wood: 0.014, coarse: false, skip: 1, round: 0.18 },
+  { to: 20, blade: 'fan', wood: 0.022, coarse: false, skip: 2, round: 0.22 },
+  { to: 32, blade: 'fan', wood: 0.034, coarse: true, skip: 2, round: 0.28 },
+  { to: 50, blade: 'chip', wood: 0.034, coarse: true, skip: 2, round: 0.34 },
+  { to: 85, blade: 'chip', wood: 0.055, coarse: true, skip: 3, round: 0.42 },
+  { to: 150, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.5 },
+  { to: 300, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.55 },
+  { to: Infinity, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.6 },
 ] as const
 // Share of the leaves drawn. A leaf then keeps about the same size on screen.
-export const crownShare = (distance: number) => T.MathUtils.clamp((9 / Math.max(1, distance)) ** 0.88, 0.045, 1)
+export const crownShare = (distance: number) => T.MathUtils.clamp((5 / Math.max(1, distance)) ** 0.8, 0.022, 1)
 
 // Elms are the third form.
 const speciesOf = (form: number) => (form === 2 ? 1 : 0)
@@ -318,7 +323,8 @@ export function distantCrown(tree: Tree, form: number, leaves = 300) {
   return { geometry: crownGeometry(tree, leaves, leafShape('chip', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree), 0.55) }
 }
 
-type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3 }
+// Trees inside a grove stand behind their neighbours on every side.
+type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; deep: boolean }
 export function plantCrowns(
   scene: T.Scene,
   grown: Tree[],
@@ -327,6 +333,8 @@ export function plantCrowns(
   clock: { value: number },
   matrixOf: (site: Planting) => T.Matrix4,
 ) {
+  const all = rows.flat()
+  const deep = (t: Planting) => all.reduce((n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10), 0) > 7
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
     const { count } = tree
@@ -335,10 +343,11 @@ export function plantCrowns(
     const reach = new T.Box3(new T.Vector3(-tree.radius - 0.9, 0, -tree.radius - 0.9), new T.Vector3(tree.radius + 0.9, tree.top + 0.5, tree.radius + 0.9))
     const sites: Site[] = rows[form].map((t) => {
       const matrix = matrixOf(t)
-      return { matrix, box: reach.clone().applyMatrix4(matrix), centre: new T.Vector3(t.x, t.height * 0.55, t.z) }
+      return { matrix, box: reach.clone().applyMatrix4(matrix), centre: new T.Vector3(t.x, t.height * 0.55, t.z), deep: deep(t) }
     })
     const map = leafTexture(tree)
     let last = 0
+    const limbs = new Map<number, T.BufferGeometry>()
     const extent = new T.Box3()
     for (const site of sites) extent.union(site.box)
     const batches = crownLevels.map(({ to, blade, wood, coarse, skip, round }) => {
@@ -350,7 +359,8 @@ export function plantCrowns(
       share.setUsage(T.DynamicDrawUsage)
       geometry.setAttribute('share', share)
       const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, round, { map, batches: per, leaves: count }), sites.length)
-      const stems = new T.InstancedMesh(woodGeometry(tree, wood, coarse, skip), bark, sites.length)
+      const stems = new T.InstancedMesh(limbs.get(wood) ?? woodGeometry(tree, wood, coarse, skip), bark, sites.length)
+      limbs.set(wood, stems.geometry)
       leaves.instanceMatrix.meshPerAttribute = per
       stems.instanceMatrix.array = leaves.instanceMatrix.array
       for (const mesh of [stems, leaves]) {
@@ -376,17 +386,18 @@ export function plantCrowns(
     }
     const bounds = staticBatches()
     const plain = crownMaterial(clock, crown, 0.5)
-    const mirrored = crownGeometry(tree, 560, shape('chip'))
-    const flecks = crownGeometry(tree, 2600, shape('chip'), 0.9)
-    const limbs = woodGeometry(tree, 0.05, true)
+    const mirrored = crownGeometry(tree, 360, shape('chip'))
+    const flecks = crownGeometry(tree, 2600, shape('chip'), 0.74)
     for (const group of blocks.values())
       for (const [g, m, layers] of [
-        [limbs, bark, [reflectedCity, lampShadow]],
+        [limbs.get(0.055)!, bark, [reflectedCity, lampShadow]],
         [mirrored, plain, [reflectedCity]],
         [flecks, plain, [lampShadow]],
       ] as const) {
-        const mesh = new T.InstancedMesh(g, m, group.length)
-        group.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
+        const shown = g === mirrored ? group.filter((site) => !site.deep) : group
+        if (!shown.length) continue
+        const mesh = new T.InstancedMesh(g, m, shown.length)
+        shown.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
         mesh.layers.disableAll()
         for (const layer of layers) mesh.layers.enable(layer)
         mesh.userData.customFinish = true
@@ -400,12 +411,14 @@ export function plantCrowns(
     return [{ sites, batches }]
   })
 
-  return (distanceTo: (box: T.Box3, centre: T.Vector3) => number) => {
+  return (distanceTo: (box: T.Box3, centre: T.Vector3) => number, eye: T.Vector3) => {
     for (const { sites, batches } of forms) {
       const counts = batches.map(() => 0), moved = batches.map(() => false)
-      for (const { matrix, box, centre } of sites) {
-        const distance = distanceTo(box, centre)
-        if (distance < 0) continue
+      for (const { matrix, box, centre, deep } of sites) {
+        const actual = distanceTo(box, centre)
+        if (actual < 0) continue
+        // From the ground, the edge of a grove hides most of what is behind.
+        const distance = deep && eye.y < 8 ? actual * T.MathUtils.lerp(1, 5, T.MathUtils.smoothstep(actual, 25, 60)) : actual
         const i = crownLevels.findIndex(({ to }) => distance <= to)
         const { leaves, share, slots } = batches[i]
         const slot = counts[i]++

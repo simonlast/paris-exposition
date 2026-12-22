@@ -329,7 +329,16 @@ export function grow(form) {
   }
   leaves.sort((a, b) => code(a) - code(b))
   const n = leaves.length
-  const spread = leaves.map((l, i) => ({ l, k: (i * 0.6180339887498949) % 1 })).sort((a, b) => a.k - b.k).map(({ l }) => l)
+  // Leaves that nobody sees from outside are drawn only up close.
+  const views = []
+  for (let i = 0; i < 20; i++) {
+    const y = 1 - (2 * i + 1) / 20, s = Math.sqrt(1 - y * y), a = i * 2.39996
+    views.push([s * Math.cos(a), y, s * Math.sin(a)])
+  }
+  const seen = leaves.map((l) => views.reduce((m, d) => Math.max(m, Math.exp(-0.62 * through(l.p, d))), 0))
+  const order = [...seen].sort((a, b) => a - b)
+  const hidden = (v) => 1 - order.findIndex((o) => o >= v) / n
+  const spread = leaves.map((l, i) => ({ l, k: ((i * 0.6180339887498949) % 1) + 0.8 * Math.max(0, hidden(seen[i]) - 0.45) })).sort((a, b) => a.k - b.k).map(({ l }) => l)
   const reach = leaves.map((l) => Math.hypot(l.p[0], l.p[2])).sort((a, b) => a - b)
   const ys = leaves.map((l) => l.p[1]).sort((a, b) => a - b)
   const fit = crest / ys[n - 1]

@@ -185,7 +185,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // Plain young bark on the small branches.
         // Grey the scan towards the lichened bark of a street tree.
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.04,1.,.9),.62)*.65;
+        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.04,1.,.9),.62)*.54;
         diffuseColor.rgb=mix(vec3(.02,.018,.0145),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
         )
         .replace(
