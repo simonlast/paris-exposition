@@ -36,30 +36,29 @@ const flat = (f: Form, line: P[], y: number) =>
   f.at(0, y, 0, 0, () => plate(f, line.map(([x, z]): P => [x, -z]).reverse(), 0, 0), -Math.PI / 2)
 
 function paving(f: Form) {
-  // Pale cement flags, a little uneven in tone.
+  // Pale cement flags, a little uneven in tone, on a dark bed. Each stretch ends inside its wall,
+  // as [half width, back, front].
   const size = 0.62
-  for (let i = -11; i < 11; i++)
-    for (let j = -18; j < 0; j++) {
-      const [x, z] = [(i + 0.5) * size, (j + 0.5) * size]
-      const ax = Math.abs(x)
-      if (z < sanctuary.step + size || ax > 4.7 || (z > -2.7 && ax > 3.7)) {
-        if (!(ax < 4.7 && z > sanctuary.step - 0.4 && z < -2.4)) continue
+  const stretches = [
+    [4.52, -10.7, -2.47],
+    [3.52, -2.47, -1.37],
+    [2.6, -1.37, 0],
+  ]
+  const tones = Array.from({ length: 22 * 18 }, () => shade * f.vary(0.05))
+  const lay = (front: number, y: number, l: number, r: number, back: number) =>
+    f.quad([l, y, front], [r, y, front], [r, y, back], [l, y, back])
+  for (const [half, back, front] of stretches) {
+    for (let i = -11; i < 11; i++)
+      for (let j = -18; j < 0; j++) {
+        const [l, r] = [Math.max(-half, i * size), Math.min(half, (i + 1) * size - 0.005)]
+        const [b, t] = [Math.max(back, j * size), Math.min(front, (j + 1) * size - 0.005)]
+        if (r - l < 0.01 || t - b < 0.01) continue
+        f.use('stone', 0xb8ae9d, tones[(i + 11) * 18 + j + 18])
+        lay(t, floor, l, r, b)
       }
-      f.use('stone', 0xb8ae9d, shade * f.vary(0.05))
-      const h = size / 2 - 0.0025
-      f.quad([x - h, floor, z + h], [x + h, floor, z + h], [x + h, floor, z - h], [x - h, floor, z - h])
-    }
-  f.use('plaster', 0x7d7467, 0.8)
-  flat(
-    f,
-    [
-      [-4.7, -10.7],
-      [4.7, -10.7],
-      [4.7, porch.back],
-      [-4.7, porch.back],
-    ],
-    floor - 0.004,
-  )
+    f.use('plaster', 0x7d7467, 0.8)
+    if (front < 0) lay(front, floor - 0.004, -half, half, back)
+  }
   // One long step to the choir, with a rounded edge, and the low stage of the altar.
   const { step, level, stage } = sanctuary
   f.use('stone', 0xc4baa8, shade * 0.95)

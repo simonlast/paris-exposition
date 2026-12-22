@@ -3,13 +3,15 @@ import type { P } from '../outer/alsace.ts'
 import { plate, worn } from '../outer/espagneTile.ts'
 import { weathered } from '../outer/masonry.ts'
 import { floor, porch, rise } from './eglisePlan.ts'
-import { clay, lime } from './egliseShell.ts'
+import { lime } from './egliseShell.ts'
 
 // The entrance: a hood of half-round tiles, a ceiling of glazed ware with three pale ovals,
 // the gold panel with the verse, and the step. All from A47901SX and A47902S. The angels and
 // the splayed walls are casts, and the letters are in src/signs/eglise.ts.
 const blue = 0x46588f
 const gold = 0x8d7d58
+// The tiles of the hood had lime washed over them: paler and greyer than the roofs.
+const bleached = [0xb3a698, 0xa89a8b, 0xbdb0a2, 0x9f9183]
 export function entrance(f: Form) {
   hood(f)
   ceiling(f)
@@ -22,7 +24,7 @@ function hood(f: Form) {
   const { foot, head, out } = lift
   const half = 1.985
   // A board of grey render hangs from the hood across the whole opening.
-  f.use('plaster', 0xa5aba4)
+  f.use('plaster', 0x8a918f)
   f.box(0, foot, out - 0.035, 2 * half - 0.1, head - foot, 0.05, 0.004)
   f.use('plaster', 0x7d827c, 0.8)
   f.quad(
@@ -71,7 +73,7 @@ function tile(f: Form, x: number, y: number, way: number, pitch: number) {
     const wide = q * (1 - 0.1 * (1 - t) * way)
     return [x + wide * Math.cos(a), mid + way * q * Math.sin(a) + (1 - t) * 0.1, long * t - 0.01]
   }
-  f.use('stone', clay[Math.floor(f.random() * clay.length)], 1.08 * f.vary(0.1))
+  f.use('stone', bleached[Math.floor(f.random() * bleached.length)], f.vary(0.12))
   const face = (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => (way > 0 ? f.quad(a, b, c, d) : f.quad(d, c, b, a))
   for (let i = 0; i < n; i++) {
     face(at(r, i, 1), at(r + thick, i, 1), at(r + thick, i + 1, 1), at(r, i + 1, 1))

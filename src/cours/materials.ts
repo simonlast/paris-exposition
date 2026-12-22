@@ -235,9 +235,15 @@ const shades = `
     float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.7,vSite.y*.06)).r;
     float foot=1.-smoothstep(.05,.55+.9*damp,vSite.y);
     diffuseColor.rgb*=tone.x+tone.y*coat;
-    // Deep coats hold shade between the clots, even under a grey sky.
-    float pit=smoothstep(.62,.24,texture2D(map,vMapUv).g);
-    diffuseColor.rgb*=1.-.62*pit*clamp(relief-1.2,0.,1.);
+    // The light comes from above, so each clot of a deep coat shades the wall under it.
+    // The sky alone would leave it flat.
+    // A second coat at another scale keeps the repeat of the map out of sight.
+    vec2 over_=vec2(vMapUv.x*.73+vMapUv.y*.11,vMapUv.y*.73-vMapUv.x*.11)+.37;
+    float turn=smoothstep(.3,.46,damp);
+    float here=mix(texture2D(map,vMapUv).g,texture2D(map,over_).g,turn);
+    float above=mix(texture2D(map,vMapUv+vec2(0.,.013)).g,texture2D(map,over_+vec2(0.,.011)).g,turn);
+    float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
+    diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(relief-1.2,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
@@ -429,7 +435,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.
   const spatter = finish(
-    { kind: 'thrown', map: pebbles(), scale: [1.1, 1.1], tone: [0.5, 0.98], relief: 2.2 },
+    { kind: 'thrown', map: pebbles(), scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
     { roughness: 0.96 },
   )
   const stone = render(1.7, 1.15, 0.55, 0.86)

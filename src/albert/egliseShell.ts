@@ -160,7 +160,7 @@ function towerBody(f: Form) {
     facing(f, ...at(upper), (w) =>
       cut(f, [0, shoulder + 0.55, w, eaves], [], 0, worn(8 + s, 0, [[0, w, eaves - 0.5, 1.6]]), lime),
     )
-    slope(f, [s * upper, shoulder + 0.62], [s * half, shoulder], back, 0)
+    slope(f, [s * upper, shoulder + 0.62], [s * half, shoulder], back, 0, 0.055)
     // The eaves above, on rows of tile ends.
     facing(f, ...at(upper), (w) => scales(f, w, eaves - 0.02, 4))
     slope(f, [0, top], [s * upper, eaves], back - 0.02, 0.02, 0.2)
@@ -199,6 +199,22 @@ function slope(f: Form, a: P, b: P, z0: number, z1: number, over = 0.13) {
     n = Math.max(2, Math.round((z1 - z0 + 0.1) / wide)),
     rows = Math.max(1, Math.round((long + over) / 0.33))
   const pitch = (z1 - z0 + 0.1) / n
+  // The bed of mortar under the tiles, which closes the hollows at the eaves.
+  const bed = (at: number, lift: number, z: number): XYZ => [
+    a[0] + ux * at + up * nx * lift,
+    a[1] + uy * at + up * ny * lift,
+    z,
+  ]
+  const lip = long + over - 0.045
+  const both = (p: XYZ, q: XYZ, r: XYZ, t: XYZ) => {
+    f.quad(p, q, r, t)
+    f.quad(t, r, q, p)
+  }
+  f.use('spatter', lime, 0.86)
+  both(bed(lip, -0.005, z0), bed(lip, -0.005, z1), bed(lip, 0.075, z1), bed(lip, 0.075, z0))
+  both(bed(0, -0.005, z0), bed(0, -0.005, z1), bed(lip, -0.005, z1), bed(lip, -0.005, z0))
+  for (const z of [z0, z1])
+    both(bed(0, -0.005, z), bed(lip, -0.005, z), bed(lip, 0.06, z), bed(0, 0.06, z))
   for (let k = 0; k < n; k++)
     for (let j = 0; j < rows; j++) {
       const [s, t] = [(j * (long + over)) / rows - 0.03, ((j + 1) * (long + over)) / rows]
