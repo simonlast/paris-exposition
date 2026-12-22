@@ -1,6 +1,6 @@
 # How we work
 
-This folder, [crafts](../crafts/README.md) and [log](../log/README.md) are the project's shared memory. Several Claude threads work on the scene at once, and none of them remembers the last one. What is not written here is lost.
+This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) and [log](../log/README.md) are the project's shared memory. Simon's comments are in [FEEDBACK.md](../FEEDBACK.md). Several Claude threads work on the scene at once, and none of them remembers the last one. What is not written here is lost.
 
 ## Every piece of work
 
@@ -10,7 +10,7 @@ This folder, [crafts](../crafts/README.md) and [log](../log/README.md) are the p
 4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
 5. **Check.** Unit tests, types, `check:assets` and `perf:check`, with main merged in.
 6. **Write.** A note in `log/`, and whatever you learned on the craft or place page, in the same branch.
-7. **Hand over.** Push and tell the release thread. It combines branches, bakes the light once and publishes. Do not wait for it.
+7. **Hand over.** Push and tell the release thread. It combines branches, bakes the light once, publishes, and adds the release to the [record of every view](../critique/climb.md). Do not wait for it.
 
 ## What Simon keeps noticing
 
@@ -52,6 +52,7 @@ Place owners use the craft owners' methods. A craft owner may work in any place,
 | `log/` | Whoever did the work | In the same branch |
 | Craft page | The craft's owner, and anyone who used the method elsewhere | When a method wins or loses, or Simon comments |
 | Place page | The place's owner | When a position is settled, a trap is found, or an open point closes |
+| `critique/` | Whoever judged a round, and the release thread | After each round, and at each release |
 | FEEDBACK.md | Whoever Simon told | The same day. Change the state when a fix is live, and close it only when Simon is happy |
 | This page | Sources and log thread | When the way of working changes |
 

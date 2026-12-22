@@ -62,6 +62,7 @@ Each study compares one distinct sightline. An open structure, a boat or a skyli
 | [Italy](italy.md) | [A47919S](../../public/photos/full/A47919S.jpg) | 18 corners of the front |
 | [Italy](italy.md) | [A45523S](../../public/photos/full/A45523S.jpg) | 13 corners of the front |
 | [Gant](gant.md) and [Lambert’s garden](lambert.md) | [A47967S](../../public/photos/full/A47967S.jpg), [A47096S](../../public/photos/full/A47096S.jpg) and [A45593S](../../public/photos/full/A45593S.jpg) | West display cases, clipped door against Pomone, rear elevation from the garden |
+| [Pavilions beyond the two avenues](outer.md) | [A45626S](../../public/photos/A45626S.jpg) | 28 points of the Halte-relais seen in two pictures |
 | [Boats](boats.md) and [the quay edge](quay-edge.md) | [A47104S](../../public/photos/full/A47104S.jpg) and [A45420S](../../public/photos/full/A45420S.jpg) | Arches behind Amours and June landing in reverse |
 | [Riverbank](north-restaurants.md) | [A73765X](../../public/photos/full/A73765X.jpg) | Both restaurants against Italy and the Grand Palais |
 

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { uvSpan, type Finish } from './form.ts'
+import { leadedGlass, thinGlass, windowGlass } from './glazing.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
@@ -70,7 +71,7 @@ const wicker = () =>
     const tone = (over ? 0.58 : 0.4) + 0.2 * fibre
     return [tone * (0.45 + 0.55 * edge) + 0.03 * Math.sin(along), edge * (0.35 + 0.6 * crown)]
   })
-// Diamond leading. Alpha keeps the bars dense while the panes stay clear.
+// Diamond leading, in blue.
 function leading() {
   const size = 256,
     data = new Uint8Array(size * size * 4)
@@ -80,11 +81,11 @@ function leading() {
         v = (j + 0.5) / size
       const d = (t: number) => Math.abs((((t % 1) + 1) % 1) - 0.5) * 2
       const bar = Math.max(d(u + v), d(u - v))
-      const lead = Math.min(1, Math.max(0, (bar - 0.87) / 0.05))
+      const lead = Math.min(1, Math.max(0, (bar - 0.76) / 0.06))
       const k = 4 * (j * size + i)
       data[k] = data[k + 1] = 255
       data[k + 2] = 255 * lead
-      data[k + 3] = 255 * (0.27 + 0.7 * lead)
+      data[k + 3] = 255
     }
   return texture(data, size)
 }
@@ -136,12 +137,6 @@ function packed<M extends Record<Finish, T.MeshStandardMaterial>>(materials: M) 
   return materials
 }
 export type CoursMaterials = Record<Finish, T.Material>
-// Reflections stay as bright on thin glass as on thick.
-const thinGlass = `float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
-  float cover=diffuseColor.a+(1.-diffuseColor.a)*gleam;
-  outgoingLight=(totalDiffuse*diffuseColor.a+totalSpecular)/max(cover,.02);
-  diffuseColor.a=cover;
-  #include <opaque_fragment>`
 export function coursMaterials(finishes: Finishes): CoursMaterials {
   // Lime finish shared with the street, sampled in metres. The scan averages
   // .245 in linear light, so subtract it before applying the local paint.
@@ -275,51 +270,16 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   const lattice = new T.MeshStandardMaterial({
     vertexColors: true,
     map: leading(),
-    roughness: 0.16,
+    roughness: 0.1,
     metalness: 0,
-    envMapIntensity: 1.25,
+    envMapIntensity: 1.7,
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
     forceSinglePass: true,
   })
-  lattice.onBeforeCompile = (s) => {
-    // Every lozenge is a separate sheet of blown glass, bedded a degree or so
-    // out of true, so neighbours catch different parts of the sky. The leads
-    // between them are rounded.
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        '#include <map_fragment>',
-        `vec4 cell=texture2D(map,vMapUv);
-         vec2 lozenge=vec2(vMapUv.x+vMapUv.y,vMapUv.x-vMapUv.y);
-         vec2 pane=floor(lozenge);
-         vec3 chance=fract(sin(vec3(dot(pane,vec2(127.1,311.7)),dot(pane,vec2(269.5,183.3)),dot(pane,vec2(419.2,371.9))))*43758.5453);
-         diffuseColor.rgb*=mix(vec3(.72,.80,.76),vec3(1.08,1.06,.98),chance.z);
-         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.022,.022),cell.b);
-         diffuseColor.a=mix(cell.a*mix(.62,1.25,chance.x),cell.a,cell.b);`,
-      )
-      .replace(
-        '#include <normal_fragment_maps>',
-        `{
-           vec3 px=dFdx(vViewPosition),py=dFdy(vViewPosition);
-           vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);
-           vec3 a=cross(py,normal),b=cross(normal,px);
-           vec3 along=normalize(a*ux.x+b*uy.x+1e-9),rise=normalize(a*ux.y+b*uy.y+1e-9);
-           float fine=1.-smoothstep(.12,.5,max(length(ux),length(uy)));
-           vec2 f=fract(lozenge)-.5;
-           vec2 wave=sin(lozenge*vec2(5.1,4.3)+chance.xy*6.3)*.010;
-           vec2 tilt=(chance.xy-.5)*.075+wave;
-           vec2 round=sign(f)*smoothstep(.43,.5,abs(f))*vec2(.75);
-           vec2 lead=vec2(round.x+round.y,(round.x-round.y)*.57);
-           normal=normalize(normal-(along*mix(tilt.x,lead.x,cell.b)+rise*mix(tilt.y,lead.y,cell.b))*mix(.35,1.,fine));
-         }`,
-      )
-      .replace('#include <opaque_fragment>', thinGlass)
-      .replace(
-        '#include <roughnessmap_fragment>',
-        '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.6,cell.b);',
-      )
-  }
+  lattice.onBeforeCompile = leadedGlass
+  glass.onBeforeCompile = windowGlass
   // Old window glass, almost clear, faintly rippled.
   const pane = new T.MeshStandardMaterial({
     vertexColors: true,

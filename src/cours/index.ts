@@ -10,10 +10,12 @@ import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
+import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
-import { outerFrames } from '../outer/plan.ts'
+import { halteRelais } from '../outer/halteRelais.ts'
+import { outerFrames } from '../outer/frames.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -75,6 +77,7 @@ export const coursForms = {
   Monaco: () => monacoPavilion(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
+  'Halte-relais': () => halteRelais(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -114,6 +117,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
   water.applyMatrix4(
