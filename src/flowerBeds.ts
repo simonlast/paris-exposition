@@ -358,23 +358,43 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
       }
     return lot
   }
+  // A row set along a line at one depth, as a gardener plants the edge first.
+  const row = (step: number, at: number, plant: (x: number, z: number, depth: number) => Seedling) => {
+    const lot: Seedling[] = []
+    outline.forEach(([ax, az], i) => {
+      const [bx, bz] = outline[(i + 1) % outline.length]
+      const long = Math.hypot(bx - ax, bz - az)
+      if (long < 1e-6) return
+      const n = Math.ceil(long / step)
+      for (let k = 0; k < n; k++)
+        for (const side of [1, -1]) {
+          const t = (k + 0.5 + 0.3 * (r() - 0.5)) / n,
+            off = at + 0.012 * (r() - 0.5)
+          const x = ax + (bx - ax) * t - (side * (bz - az) * off) / long,
+            z = az + (bz - az) * t + (side * (bx - ax) * off) / long
+          if (Math.abs(inside(outline, x, z) - off) < 0.004) lot.push(plant(x, z, at))
+        }
+    })
+    return lot
+  }
   const lean = () => new T.Vector3(0.24 * (r() - 0.5), 1, 0.24 * (r() - 0.5)).normalize()
-  grow(
-    pale ? 'creamleaf' : 'feather',
-    fill(0.12, grass + 0.03, grass + band, (x, z) => {
-      const size = 0.85 + 0.25 * r()
-      return { x, y, z, size, height: low * (1.15 + 0.3 * r()), turn: 6.3 * r(), tilt: lean() }
-    }),
-  )
-  grow(
-    'bloodleaf',
-    fill(0.175, grass + band + (pale ? 0.03 : 0.07), Infinity, (x, z, depth) => {
-      const size = 0.95 + 0.25 * r()
-      // Heaped towards the middle.
-      const height = low * ((pale ? 0.75 : 1.35) + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.82 + 0.36 * r())
-      return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean() }
-    }),
-  )
+  const gold = (x: number, z: number) => {
+    const size = 0.9 + 0.16 * r()
+    return { x, y, z, size, height: low * (1.2 + 0.2 * r()), turn: 6.3 * r(), tilt: lean() }
+  }
+  grow(pale ? 'creamleaf' : 'feather', [
+    ...row(0.1, grass + 0.06, gold),
+    ...row(0.12, grass + band - 0.03, gold),
+    ...fill(0.12, grass + 0.12, grass + band - 0.08, gold),
+  ])
+  const edge = grass + band + (pale ? 0.03 : 0.09)
+  const red = (x: number, z: number, depth: number) => {
+    const size = 0.95 + 0.25 * r()
+    // Heaped towards the middle.
+    const height = low * ((pale ? 0.75 : 1.35) + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.86 + 0.28 * r())
+    return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean() }
+  }
+  grow('bloodleaf', [...row(0.15, edge, red), ...fill(0.175, edge + 0.08, Infinity, red)])
 }
 
 // What the eight-sided planters of the shop arcade hold: broad soft leaves in

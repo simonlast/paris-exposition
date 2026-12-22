@@ -558,7 +558,8 @@ export function salvia(w: Weave) {
 // leaves in pairs, 30 cm high. The front band in A46194S.
 export function bloodleaf(w: Weave) {
   const dark: Rgb = [0.034, 0.017, 0.017],
-    fresh: Rgb = [0.115, 0.043, 0.05]
+    fresh: Rgb = [0.108, 0.05, 0.043],
+    tip: Rgb = [0.2, 0.105, 0.092]
   for (let k = 0; k < 13; k++) {
     w.part(1, k)
     const a = k * 2.39996,
@@ -566,18 +567,19 @@ export function bloodleaf(w: Weave) {
     const tall = (0.24 + 0.1 * w.rnd()) * (1.1 - 1.4 * r)
     const path = shoot(w, V(Math.cos(a) * r * 0.5, 0, Math.sin(a) * r * 0.5), bearing(a, 0.4 / r), tall, 5, 0.08, 0)
     if (w.coarse === 1) w.stem(path, 0.003, 0.0016, [0.075, 0.03, 0.028], 0.6, 0.3)
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 28; i++) {
       if (w.part(2, k, i) >= 1) continue
-      const t = 0.14 + (0.86 * Math.floor(i / 2) * 2) / 20,
+      const t = 0.1 + (0.9 * Math.floor(i / 2) * 2) / 26,
         b = Math.floor(i / 2) * 1.5 + (i % 2) * Math.PI + k
       const { p } = along(path, t)
       const at = p.clone().add(bearing(b, 0.5).multiplyScalar(0.013))
-      const size = 0.041 * (0.6 + 0.65 * w.rnd()) * (1.25 - 0.55 * t)
+      const size = 0.036 * (0.6 + 0.65 * w.rnd()) * (1.25 - 0.55 * t)
       const young = w.rnd()
       // The pair at the tip stands up.
       const out = bearing(b, 0.35 + 0.9 * t ** 3 + w.jit(0.4)).normalize(),
         face = bearing(b, 1.7).add(V(w.jit(0.4), 0, w.jit(0.4))).normalize(),
-        c = mix(dark, fresh, young * young * 0.8 + 0.25 * t),
+        // The youngest pair at a tip is pink.
+        c = t > 0.8 && young > 0.72 ? mix(fresh, tip, w.rnd()) : mix(dark, fresh, young * young * 0.8 + 0.25 * t),
         access = 0.13 + 0.87 * smooth(p.y / 0.22 + 0.5 * r)
       if (w.fine) leaf(w, at, out, face, 1.1 * size, 0.42 * size, 0.38, c, access)
       else w.oval(at, out, face, size, 0.62 * size, c, access, 0.35)
@@ -910,8 +912,8 @@ export function edging(w: Weave) {
 
 // Golden feather, the yellow-green feverfew that gardeners clip into bands: a
 // close cushion of small cut leaves, 15 cm high. A47172, round the dark beds.
-export function feather(w: Weave, dark: Rgb = [0.2, 0.24, 0.05], fresh: Rgb = [0.53, 0.51, 0.23]) {
-  const tufts = 34
+export function feather(w: Weave, dark: Rgb = [0.27, 0.285, 0.09], fresh: Rgb = [0.6, 0.575, 0.3]) {
+  const tufts = 42
   for (let k = 0; k < tufts; k++) {
     w.part(1, k)
     const a = k * 2.39996,
@@ -919,16 +921,16 @@ export function feather(w: Weave, dark: Rgb = [0.2, 0.24, 0.05], fresh: Rgb = [0
     const from = V(Math.cos(a) * 0.075 * r, 0, Math.sin(a) * 0.075 * r)
     const top = V(
       Math.cos(a) * 0.13 * r + w.jit(0.012),
-      (0.15 - 0.075 * r ** 4) * (0.85 + 0.3 * w.rnd()),
+      (0.15 - 0.1 * r ** 5) * (0.88 + 0.24 * w.rnd()),
       Math.sin(a) * 0.13 * r + w.jit(0.012),
     )
     const age = w.rnd()
     for (let i = 0; i < 13; i++) {
       if (w.part(2, k, i) >= 1) continue
-      const t = 0.25 + (0.75 * (i + 0.6 * w.rnd())) / 13,
+      const t = 0.12 + (0.88 * (i + 0.6 * w.rnd())) / 13,
         b = i * 2.39996 + k
       const p = from.clone().lerp(top, t)
-      const size = 0.034 * (0.7 + 0.5 * w.rnd()) * (1.15 - 0.45 * t)
+      const size = 0.029 * (0.7 + 0.5 * w.rnd()) * (1.2 - 0.45 * t)
       const ahead = bearing(b, 0.1 + 1.1 * t ** 3).normalize(),
         face = bearing(b, 1.5).add(V(w.jit(0.6), 0, w.jit(0.6))).normalize()
       const c = mix(dark, fresh, 0.3 * age + 0.7 * t * w.rnd() ** 0.6),
