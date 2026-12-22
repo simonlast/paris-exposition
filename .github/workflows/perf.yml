@@ -156,7 +156,7 @@ jobs:
   proof:
     if: inputs.proof && inputs.proof != 'no'
     runs-on: ${{ inputs.mac || 'macos-15' }}
-    timeout-minutes: 75
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
         with:

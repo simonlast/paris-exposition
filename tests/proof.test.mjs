@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { finer } from '../tools/proof/detail.js'
+import { denser, finer, loose } from '../tools/proof/detail.js'
 import { atRest, compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
 import { clips, flights, stills } from '../tools/proof/views.mjs'
 
@@ -119,4 +119,27 @@ test('a scene is at rest when only its shadow and reflections still take turns',
       60,
     ),
   )
+})
+
+test('foliage gets more and smaller leaves, not leaves cut in pieces', () => {
+  const corners = []
+  for (let i = 0; i < 50; i++) corners.push(i, 0, 0, i + 0.5, 0, 0, i, 0.5, 0)
+  const leaves = new T.BufferGeometry()
+  leaves.setAttribute('position', new T.Float32BufferAttribute(corners, 3))
+  leaves.addGroup(30, 60)
+  assert.equal(loose(new T.SphereGeometry(1, 32, 16)), undefined)
+  denser(leaves, 3)
+  assert.equal(leaves.index.count, 50 * 3 * 9)
+  assert.deepEqual([leaves.groups[0].start, leaves.groups[0].count], [270, 540])
+  assert.equal(new Set(loose(leaves)).size, 450)
+  let area = 0
+  const p = leaves.attributes.position,
+    [a, b, c] = [new T.Vector3(), new T.Vector3(), new T.Vector3()]
+  for (let i = 0; i < leaves.index.count; i += 3) {
+    ;[a, b, c].forEach((v, k) => v.fromBufferAttribute(p, leaves.index.getX(i + k)))
+    area += b.sub(a).cross(c.sub(a)).length() / 2
+  }
+  assert.ok(Math.abs(area - 50 * 0.125) < 1e-3)
+  leaves.computeBoundingBox()
+  assert.ok(leaves.boundingBox.min.x >= -1e-6 && leaves.boundingBox.max.x <= 49.5 + 1e-6)
 })

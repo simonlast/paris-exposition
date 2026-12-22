@@ -153,6 +153,7 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
   const search = [plain ? '' : side.query, query].filter(Boolean).join('&')
   await page.goto(base + 'tools/proof/page.html' + (search && '?' + search))
   await page.waitForFunction(() => window.proof)
+  if (!gpu) await page.evaluate(() => (window.proofQuiet = 0))
   const info = await page.evaluate((v) => window.proof.open(v), stills[0].view)
   if (gpu && /swiftshader|llvmpipe/i.test(info.card)) throw Error('No GPU here')
   return { page, info }
@@ -446,7 +447,7 @@ async function scale() {
   write(
     `## Scale: ${sides.old.name} against ${sides.new.name}`,
     '',
-    `On ${machine()}. Every triangle ${near ? 'of the shapes that reach within ' + near.split(',')[2] + ' m of ' + near.split(',').slice(0, 2) : 'of the scene'} is cut in 4, 9 or 25. In brackets: millions of triangles drawn.`,
+    `On ${machine()}. Every triangle ${near ? 'of the shapes that reach within ' + near.split(',')[2] + ' m of ' + near.split(',').slice(0, 2) : 'of the scene'} is cut in 4, 9 or 25, and leaves, petals and blades become as many smaller ones instead. In brackets: millions of triangles drawn.`,
     '',
   )
   write(
@@ -464,7 +465,7 @@ async function scale() {
         n === 1
           ? 'today'
           : detail
-            ? `×${detail.factor.toFixed(1)}, ${(detail.after / 1e6).toFixed(0)} M`
+            ? `×${detail.factor.toFixed(1)}, ${(detail.after / 1e6).toFixed(0)} M, ${((detail.leaves ?? 0) / 1e6).toFixed(0)} M of them foliage`
             : '×' + n * n
       if (!good.length)
         write(
@@ -534,7 +535,6 @@ async function looks() {
         // The reference is always drawn the old way, by the version's own scene.
         const { page, info } = await open(browser, base, side, slow ? { finer: 4, plain: true } : {})
         pictureWidth = info.size[0]
-        if (!gpu) await page.evaluate(() => (window.proofQuiet = 0))
         const who = side.side + (slow ? '-true' : '')
         say(who, 'open')
         if (gpu && !slow && names.stills.length)
