@@ -32,7 +32,7 @@ try {
   cuts.sort((a, b) => loss(a) - loss(b))
   const trims = []
   for (const s of standing) {
-    if (keepsTree(s.tree)) continue
+    if (s.tree.seen || keepsTree(s.tree)) continue
     const whole = check(s)
     if (!whole.pierced && whole.share <= allowed) continue
     let best = [1, 0, 0]

@@ -599,6 +599,7 @@ export const outerTrees: {
   lean?: number
   lift?: number
   forked?: boolean
+  seen?: boolean
 }[] = [
   ...[
     { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
@@ -773,7 +774,7 @@ export const outerTrees: {
   },
   ...(
     [
-      [kept.x, kept.z, 15, 2.2, 0.95, 4.6],
+      [kept.x, kept.z, 15.5, 2.2, 1.2, 4.6],
       [-12.25, -2.8, 24, 0.6, 0.72, 0.3],
       [-8.9, -10.75, 25, 2.7, 0.75, 0.2],
       [-12.05, -12, 24.4, 4.6, 0.75],
@@ -786,7 +787,7 @@ export const outerTrees: {
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }) })),
+  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }), ...(u === kept.x && { seen: true }) })),
   // The row of chestnuts before the village church, on stems of their own.
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise

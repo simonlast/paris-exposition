@@ -1677,6 +1677,10 @@ function beddingMaterial(clock: { value: number }) {
           }
           // Undersides are paler and duller.
           if(!gl_FrontFacing) tissue=mix(tissue,vPlant.y>.5 ? tissue*vec3(1.2,1.15,1.35)+.012 : tissue*vec3(1.1,1.1,1.2)+.006,blade);
+          // Real leaves in the sun return some red and blue with their green: about 3 parts
+          // of red and 1.5 of blue to 4 of green for box and chestnut.
+          float grey=dot(tissue,vec3(.35,.6,.05));
+          tissue=mix(tissue,vec3(grey),.2*blade*(1.-petal)*step(tissue.r,tissue.g));
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
@@ -1718,14 +1722,14 @@ function beddingMaterial(clock: { value: number }) {
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
             // Light through a leaf is yellower than the leaf, but a red leaf stays
             // red and a cream one cream.
-            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.1,1.12,.62) : mix(mix(vec3(1.12,1.16,.48),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
+            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.93,1.13,.46),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
             // Wax and hairs scatter some of the sun before it meets any green, so lit
             // leaves are pale beside the shade between them (as in treeCrown.ts).
             reflectedLight.directDiffuse+=blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
-            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
+            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.66+.12+glow);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).
@@ -1738,7 +1742,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.26,1.62,open*open)*mix(vec3(.86,1.04,.74),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.26,1.62,open*open)*mix(vec3(.92,1.,.8),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -1905,7 +1909,7 @@ class Close {
       this.sort(eye)
     }
     for (const mesh of this.levels) if (mesh) mesh.visible = mesh.count > 0
-    const first = this.levels[0]
+    const [first] = this.levels
     if (this.sprigs && first?.visible) {
       const { attributes, index } = needles(first.geometry)
       for (const [k, a] of Object.entries(attributes)) first.geometry.setAttribute(k, a)
@@ -1984,7 +1988,21 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const asked = V(Infinity, 0, 0)
   const waiting: { bed: Close; ball: T.Sphere; build: () => T.InstancedMesh; mesh?: T.InstancedMesh }[] = []
   let ready = 0
-  const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; end: number }[] = []
+  const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; away: Away }[] = []
+  // From the air a bed is a few pixels deep. There every third plant stands for
+  // its neighbours too, and all plots of one kind in a wide cell are one mesh.
+  type Away = { kind: Species; plants: Required<Seedling>[]; end: number; mesh?: T.InstancedMesh; ball: T.Sphere }
+  const wideCell = 48
+  const aways = new Map<string, Away>()
+  const away = (kind: Species, plants: Required<Seedling>[]) => {
+    const [{ x, z }] = plants
+    const key = [kind, Math.floor(x / wideCell), Math.floor(z / wideCell)].join()
+    if (!aways.has(key))
+      aways.set(key, { kind, plants: [], end: small.has(kind) ? 120 : 180, ball: new T.Sphere() })
+    const group = aways.get(key)!
+    group.plants.push(...plants.filter((_, i) => i % 3 === 0))
+    return group
+  }
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
     lean = new T.Quaternion(),
@@ -2088,7 +2106,16 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       if (late) waiting.push({ bed, ball, build: () => build(nearby[0]) })
       return bed
     }).filter(({ own }) => own.length)
-    drawn.push({ near, sketches, ball, end: small.has(kind) ? 120 : 180 })
+    drawn.push({ near, sketches, ball, away: away(kind, plants) })
+  }
+  for (const group of aways.values()) {
+    const wider = group.plants.map((p) => ({ ...p, size: 1.7 * p.size, height: 1.1 * p.height }))
+    const { meshes } = raise(group.kind, 0, wider, ladder(group.kind).slice(-1))
+    group.mesh = meshes[0]
+    group.mesh.name += ' from the air'
+    group.mesh.visible = false
+    group.ball = group.mesh.boundingSphere!
+    scene.add(group.mesh)
   }
   // By these distances the shader has let down the blades a level lacks.
   const grassLevel = (distance: number) => (distance < 4 ? 0 : distance < 23 ? 1 : distance < 40 ? 2 : 3)
@@ -2131,7 +2158,9 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       const level = grassLevel(eye.distanceTo(center) - radius)
       for (const [i, mesh] of levels.entries()) mesh.visible = i === level
     }
-    for (const { near, sketches, ball, end } of drawn) {
+    for (const { mesh, ball, end } of aways.values())
+      mesh!.visible = zoom * (eye.distanceTo(ball.center) - ball.radius) >= end
+    for (const { near, sketches, ball, away } of drawn) {
       const distance = zoom * (eye.distanceTo(ball.center) - ball.radius)
       const nearby = distance < close
       for (const plants of near) {
@@ -2140,7 +2169,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       }
       // The sketches also serve the sun and the mirrors.
       for (const [i, mesh] of sketches.entries()) {
-        mesh.visible = distance < end
+        mesh.visible = !away.mesh!.visible
         if (!nearby && distance < remote === !i) mesh.layers.enable(closeCity)
         else mesh.layers.disable(closeCity)
       }
