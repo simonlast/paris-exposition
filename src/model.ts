@@ -29,6 +29,7 @@ import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
 import { pharmacieLevel } from './albert/pharmaciePlan.ts'
 import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
+import { sabotierLevel } from './albert/sabotierPlan.ts'
 import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
 import { restaurantHit } from './albert/restaurantPlan.ts'
@@ -536,6 +537,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = poissonnerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -331 && x < -322 && z > -62 && z < -55) {
+    const { x: X, z: Z, bearing } = outer.Sabotier
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = sabotierLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -384 && x < -365 && z > -63 && z < -45) {

@@ -6168,5 +6168,52 @@
     0.54
    ]
   }
+ ],
+ "A45700S": [
+  {
+   "name": "Shop sign and flowers",
+   "box": [
+    0.6,
+    0.44,
+    0.87,
+    0.6
+   ]
+  },
+  {
+   "name": "Toy case and posters",
+   "box": [
+    0.43,
+    0.58,
+    0.86,
+    0.9
+   ]
+  },
+  {
+   "name": "East windows and gutter",
+   "box": [
+    0.28,
+    0.34,
+    0.44,
+    0.86
+   ]
+  },
+  {
+   "name": "Carved clog-maker and corner post",
+   "box": [
+    0.42,
+    0.36,
+    0.63,
+    0.64
+   ]
+  },
+  {
+   "name": "North windows, green slabs and shoes",
+   "box": [
+    0.8,
+    0.35,
+    0.96,
+    0.88
+   ]
+  }
  ]
 }

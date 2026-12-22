@@ -23,7 +23,7 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A120 F | Town hall, Hector Guimard | A47117S, A47996S, A45617, A47999 | French village |
 | A120 E120 | Maison de Tous, Agache | A47987S, A47995, A45438, back A47106S | French village |
 | A120 C, B | Pharmacy and bazaar | A45698S, A45651S, A45652XS | French village |
-| A120 DD | Clog-maker's house | A45701S, A45700S | French village |
+| A120 DD | Clog-maker's house. **Built** | A45700S (a comparison), A45701S | French village |
 | A120 H, G | Bourgeois house, weaver's house | A45619S, A45441, A45436X, A48011 | French village |
 | A120 I | Inn La Potée lorraine | A45621S, A45613S, A47989S | French village |
 | A120 J | Bakery Au Pain de France | A47999, A48000, A45440, A45610S | French village |
@@ -38,10 +38,11 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 
 ## Built
 
-- The church (E 120, `120a` in `src/places.json`): [measurements](../../research/atlas/eglise.md). Code in `src/albert/eglise*.ts`. Open: colours of the choir, the pictures and statues of the side chapels, the altar relief.
+- The church (E 120, `120a` in `src/places.json`): [measurements](../../research/atlas/eglise.md). Code in `src/albert/eglise*.ts`. The glass over the seats is plain and leaded, as A47107 shows it from outside. Ministry notice 00159279 shows figured windows made for the village church, but in the Pavilion of Stained Glass. Open: colours of the choir, the pictures and statues of the side chapels, the altar relief.
 - The town hall by Hector Guimard (`120f`): [measurements](../../research/atlas/mairie.md). Code in `src/albert/mairie*.ts`. Open: the two paintings by Ligeron and the frieze of vultures by Andrieux, colours inside, the ground floor.
 - The Maison de Tous by Agache (`120e`): [measurements](../../research/atlas/tous.md). Code in `src/albert/tous*.ts`, glazed panels by `tools/tous.py`. Open: the monogram on its windows, the upper floor.
 - The pharmacy (`120c`): [measurements](../../research/atlas/pharmacie.md). Code in `src/albert/pharmacie*.ts`. Open: the fan of street signs at the corner of the tall house, its upper windows, and the bazaar that joins it.
+- The clog-maker's house (`120d`), with the orthopaedic shop in its slanting front: [measurements](../../research/atlas/sabotier.md). Code in `src/albert/sabotier*.ts`, prints by `tools/sabotier_prints.py`. Open: the carved sign by Lebeau at the corner. No picture of the shops inside is known, so their doors are shut.
 - The fishmonger's kiosk (`120n`): [measurements](../../research/atlas/poissonnerie.md). Code in `src/albert/poissonnerie*.ts`. Open: the panel on the river side. No picture of the room is known, so the door is shut.
 - The transformer tower (A136A, plate CNAM-II-42), the house A136 beside it and the lower quay behind the village: see [the outer pavilions](italy-and-outer.md#transformer-tower-and-the-lower-quay-plot-136).
 - **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.
