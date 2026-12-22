@@ -14,6 +14,8 @@ South esplanade. A45505 at 1920 pixels and the wider A47065X, with A45519S and A
 - A second plate from another spot. A47065X corrected the first reading: the pools go round a corner, the seats are on the pool edge, and the west hall has an open porch between reeded jambs.
 - Still water low down shows the shaded undersides of what stands beside it. With only the halls in the mirror it was far too pale.
 
+- The gilt child on the four arches is replaced by the bronze girl of the statues thread.
+
 ## Did not work
 
 - One exact middle for the garden. The piers, the floor and the wine tower in A47065X pull it apart by up to a metre from north to south. It stands 0.65 m west and 0.4 m south of the urns' middle, which suits the floor in both plates. The tower then stands about 8 per cent of the picture's width too far left in A47065X. That is not explained yet, and the reason why only A45505 is a comparison.
