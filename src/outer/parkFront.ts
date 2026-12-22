@@ -4,7 +4,7 @@ import { awnings, bay, bays, deckLevel, gate, highUntil, isTower, pitch, post, t
 
 // The plaster front of the amusement park, one bay at a time, in the frame of parkPlan.ts. Each
 // form stands on the deck with its middle on x 0, and src/cours/index.ts sets its copies in a row.
-const wall = 0xe4dccb
+const wall = 0xf0eadc
 const board = 0x9a9384
 type P = [number, number]
 const ring = (x: number, y: number, rx: number, ry: number, n: number, from = 0, to = 2 * Math.PI) =>

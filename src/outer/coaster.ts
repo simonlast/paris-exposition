@@ -1,3 +1,4 @@
+import { Color } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { rect, wall, type P } from './alsace.ts'
 import { deckLevel, farTrack, heightAt, hills, nearTrack, pitch, tracks } from './parkPlan.ts'
@@ -5,7 +6,7 @@ import { deckLevel, farTrack, heightAt, hills, nearTrack, pitch, tracks } from '
 // The roller coaster behind the white front, in the frame of parkPlan.ts. A-144_0048 gives the
 // line and height of its two tracks, A48037S the plastered hills with their openings and hoops.
 // The side towards the street is not in any photograph and is left plain.
-const plaster = 0xcfc8ba
+const plaster = 0xc2baab
 const lead = 0x8b867c
 const timber = 0x857d6f
 const { near, far, half } = tracks
@@ -63,6 +64,7 @@ function mass(f: Form, { l, r, first }: (typeof hills)[number]) {
     f.at(0, 0, z, turn, () => {
       f.use('plaster', plaster)
       wall(f, flip([[l, low], [r, low], ...top]), 0, 0.3, holes.map(flip))
+      if (!turn) stained(f, l, r, h, holes)
       f.use('plaster', 0x575047)
       for (const hole of holes) f.slab(flip(hole).map(([x, y]) => [x, y]), -0.85, 0)
       f.use('plaster', plaster, 0.62)
@@ -105,6 +107,58 @@ function portal(f: Form) {
   f.box(x, top - 1.28, (l + r) / 2, 0.16, 0.14, r - l + 1.8)
   for (const [z, s] of [[r, 1], [l, -1]]) f.bar([x, top - 2.3, z], [x, top - 1.25, z + s * 0.8], 0.1)
   for (let i = 1; i < 18; i++) f.box(x, top - 1.15, l + (i * (r - l)) / 18, 0.03, 1.16, 0.03)
+}
+
+// The plaster of the hills was grey and blotched, with runs of rain from the top and from the
+// sills (A48037S). It lies over the river side in small pieces, each corner with its own tone.
+const noise = (x: number, y: number) => {
+  const [i, j] = [Math.floor(x), Math.floor(y)]
+  const [u, v] = [x - i, y - j].map((t) => t * t * (3 - 2 * t))
+  const at = (a: number, b: number) => {
+    const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+    return s - Math.floor(s)
+  }
+  return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v
+}
+function stained(f: Form, l: number, r: number, h: (x: number) => number, holes: readonly P[][]) {
+  const cell = 0.4
+  const sides = holes.map((hole) => [hole[0][0], hole[2][0], hole[0][1], hole[2][1]])
+  const stops = [l, ...sides.flatMap(([a, b]) => [a, b]), r]
+  const xs = stops.slice(1).flatMap((b, i) => {
+    const n = Math.max(1, Math.round((b - stops[i]) / cell))
+    return Array.from({ length: n }, (_, k) => stops[i] + ((b - stops[i]) * (k + 1)) / n)
+  })
+  xs.unshift(l)
+  const base = new Color(plaster)
+  const tint = (x: number, y: number): XYZ => {
+    const down = h(x) - y
+    const patches = noise(x * 0.45, y * 0.4) * 0.6 + noise(x * 1.3 + 9, y * 1.1) * 0.4
+    const runs = noise(x * 3.1, y * 0.12 + 4) ** 2 * Math.exp(-down / 5)
+    const boards = 0.05 * noise(x * 0.3 + 40, Math.floor(y / 0.8) * 7.3)
+    const sill = sides.some(([a, b, foot]) => x > a - 0.2 && x < b + 0.2 && y < foot + 0.05) ? 0.12 * noise(x * 4, 2) : 0
+    const k = 1.1 - 0.42 * patches - 0.38 * runs - boards - sill
+    return [base.r * k ** 0.94, base.g * k, base.b * k ** 1.08]
+  }
+  f.use('plaster', plaster)
+  for (let i = 1; i < xs.length; i++) {
+    const [a, b] = [xs[i - 1], xs[i]]
+    const hole = sides.find(([p, q]) => (a + b) / 2 > p && (a + b) / 2 < q)
+    const strip = (foot: number, top: (x: number) => number) => {
+      const n = Math.max(1, Math.round((top((a + b) / 2) - foot) / cell))
+      const p = (x: number, j: number): XYZ => [x, foot + ((top(x) - foot) * j) / n, 0.008]
+      for (let j = 0; j < n; j++) {
+        const q = [p(a, j), p(b, j), p(b, j + 1), p(a, j + 1)]
+        const c = q.map(([x, y]) => tint(x, y))
+        f.tri(q[0], q[1], q[2], undefined, undefined, [c[0], c[1], c[2]])
+        f.tri(q[0], q[2], q[3], undefined, undefined, [c[0], c[2], c[3]])
+      }
+    }
+    const roof = (x: number) => h(x) - 0.1
+    if (hole) {
+      strip(low, () => hole[2])
+      strip(hole[3], roof)
+    } else strip(low, roof)
+  }
 }
 
 // Timber trestles between the hills, one in every half bay.

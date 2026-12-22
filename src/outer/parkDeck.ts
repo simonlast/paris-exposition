@@ -223,7 +223,7 @@ function lowQuay(f: Form) {
   }
   for (let x = from + r + 12; x < end; x += 12) line.push([x, edge])
   line.push([end, edge])
-  f.use('stone', stone, 0.95)
+  f.use('roughcast', 0x99907f)
   // Top, in strips to the bank.
   f.quad([deck.start - 8, level, rough], [from, level, rough], [from, level, inner], [deck.start - 8, level, inner])
   for (let i = 1; i < line.length; i++) {
@@ -248,8 +248,17 @@ function lowQuay(f: Form) {
         x += w + 0.06 + 0.16 * f.random()
       }
   })
-  f.use('stone', stone)
-  f.box((deck.start - 8 + from) / 2, level - 0.02, rough - 0.2, from - deck.start + 8, 0.06, 0.5, 0.02)
+  // Its edge is broken: big stones, no two level, half sunk in the trodden ground behind them.
+  for (let x = deck.start - 8; x < from - 0.3; ) {
+    const w = 0.3 + 0.45 * f.random()
+    const up = 0.05 * f.random()
+    f.use('stone', rubbleTones[Math.floor(f.random() * 5)], f.vary(0.1))
+    f.box(x + w / 2, level - 0.16 + up, rough - 0.17 + 0.05 * f.random(), w - 0.03, 0.2, 0.42, 0.045)
+    x += w
+  }
+  // Damp from the river darkens the foot.
+  f.use('roughcast', 0x6f6858)
+  f.quad([deck.start - 8, water, rough + 0.012], [from, water, rough + 0.012], [from, water + 0.5, rough + 0.004], [deck.start - 8, water + 0.5, rough + 0.004])
   // Its balustrade: boards between flat posts, open at the foot.
   let left = 0
   for (let i = 1; i < line.length; i++) {

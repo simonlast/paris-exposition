@@ -3,8 +3,8 @@ import type { Form, XYZ } from '../cours/form.ts'
 // Pierced plaster of the amusement park. Places are pixels of six bays of A48036S and A48037S laid
 // over each other, 250 to the metre, from the middle of the panel. What they leave unsharp at the
 // right edge repeats the left.
-export const ivory = 0xe9e2d2
-export const shade = 0xd6cdba
+export const ivory = 0xf3eee2
+export const shade = 0xe4dccb
 export const dark = 0x2b2723
 const half = Math.PI / 2
 type Spot = readonly [x: number, y: number]
@@ -63,8 +63,8 @@ const open: readonly (readonly [number, number, number])[] = [[125, 195, 0.2], [
 export function basket(f: Form, fine: boolean) {
   f.use('plaster', ivory)
   const z = -0.08
-  for (const [x, y, r] of roses) rose(f, ...at([x, y]), r, z + 0.01, fine)
-  for (const [x, y, r] of open) rings(f, ...at([x, y]), r, z, fine)
+  for (const [x, y, r] of roses) rose(f, ...at([x, y]), r * 1.12, z + 0.01, fine)
+  for (const [x, y, r] of open) rings(f, ...at([x, y]), r * 1.12, z, fine)
   // Stems of the fan.
   for (let i = 0; i < 13; i++) {
     const a = Math.PI * (0.13 + (i / 12) * 0.74)
@@ -87,7 +87,7 @@ export function basket(f: Form, fine: boolean) {
   // Scrolls and leaves that fill the corners.
   const sway = fine ? 14 : 6
   for (const s of [-1, 1]) {
-    const line = (p: readonly (readonly [number, number])[], w: number) => strokes(f, p.map(([x, y]) => [s * x, y] as const), z + 0.015, w)
+    const line = (p: readonly (readonly [number, number])[], w: number) => strokes(f, p.map(([x, y]) => [s * x, y] as const), z + 0.015, w * 1.35)
     line(curl(1.1, 0.83, 0.13, 0.4, 1.1, sway), 0.055)
     line([[1.31, 1.12], [1.22, 1.06], [1.05, 1.03], [0.92, 0.95]], 0.075)
     line([[0.78, 0.92], [0.76, 1.08], [0.68, 1.2]], 0.06)
