@@ -14,6 +14,7 @@ export type Finish =
   | 'zinc'
   | 'glass'
   | 'lattice'
+  | 'pane'
   | 'leaf'
   | 'mural'
   | 'lawn'
