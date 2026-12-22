@@ -27,8 +27,11 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
+<<<<<<< HEAD
+=======
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - A second mast is missing beside the Swedish pool (A45526).
+>>>>>>> 3c3201a946dd127557199e4d3e5ff0ff57437bdc
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: the photographs suggest that the floor lies about 0.17 m higher under the paintings, and the pillars stand at 3.6 to 3.8 m from the middle, not 3.96. A45684S also shows a painted garland beside the doors, a glazed door leaf and, in A73293, a pale console table.
