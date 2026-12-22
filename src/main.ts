@@ -261,7 +261,7 @@ function update(dt: number) {
     halt()
     settle()
   }
-  const step = stride.step(dt, f, r, fast) * pace(view.y)
+  const step = stride.step(dt, f, r, fast) * pace(view.y, stride.held())
   if (!step) return
   leavePair()
   widening = true
