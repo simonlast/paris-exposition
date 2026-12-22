@@ -20,7 +20,7 @@ B lives only in this note. A won because visitors stand under these trees.
    trunk, the few limbs, the layered boughs and the holes are results, not
    drawings. Method: Palubicki et al. 2009, "Self-organizing tree models for
    image synthesis".
-2. Each tree keeps 14,000 leaves with a leaf area of about 540 m². Fewer than
+2. Each tree keeps 24,000 leaves with a leaf area of about 540 m². Fewer than
    about 10,000, or leaves under 25 cm across, and the limbs and the sky
    show through as they never do in the plates.
 3. Every leaf stores the sky it sees and the sun that reaches it from four
@@ -46,4 +46,4 @@ B lives only in this note. A won because visitors stand under these trees.
 ## Known gaps
 
 - Four forms are grown. Each tree bends its form its own way (`treeHabit` in `src/treeMaterial.ts`: trunk, longer and shorter sides, uneven skirt). The branching pattern itself still repeats. Trees fitted to a photograph keep the form as grown (`exact`). The elm grows by the same rules and differs in outline and leaf.
-- Within 2.6 m of a crown, leaflets are folded and have veins, a pale rim and a stalk. Beyond that they are flat-coloured. Thick boughs still kink at the joints when seen from an arm's length.
+- From below, chestnut leaflets show a midrib and veins on one triangle each. Within 1.2 m they are folded, with a rim and a stalk. Thick boughs still kink at the joints from an arm's length.

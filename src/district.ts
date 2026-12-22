@@ -152,6 +152,10 @@ export function pavilions(
       obj.material = delicesFinish(obj.material as T.MeshStandardMaterial)
       return
     }
+    if (name === 'patterned brick') {
+      obj.material = finishes.brick
+      return
+    }
     if (name === 'gallery marble') {
       obj.material = finishes.gallery
       return

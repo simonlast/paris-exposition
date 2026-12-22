@@ -1,26 +1,25 @@
-import { comparisonViews, walkingAxis } from './matches.ts'
 import {
-  approach,
   banks,
   extent,
+  eyeLevel,
   flightFloor,
-  groundHeight,
   places,
   pylons,
   rad,
   walkable,
   walkingEye,
+  walkStep,
   type Place,
   type View,
 } from './model.ts'
+import { route } from './route.ts'
 
-// The map is the scene itself. One curve joins walking, flying and the
-// resting view of the whole site, so a scroll can travel all the way.
+// The map is the scene itself. A scroll rises straight from the pavement to
+// this height, where the whole site is in view. Old map links open here.
 export const summit: View = { x: 0, z: 590, y: 620, yaw: 0, pitch: -62 }
 // Outside the main gate, looking through it to the bridge and the Dome.
-export const entrance: View = { x: 0.4, z: -231, y: walkingEye, yaw: 180, pitch: 6 }
-// Above this height a drag moves the ground, and climbing draws together
-// towards the resting view.
+export const entrance: View = { x: 0.4, z: -220, y: walkingEye, yaw: 180, pitch: 6 }
+// Above this height a drag moves the ground, and the gaze depends on height alone.
 export const mapHeight = 165
 const { west, east } = extent
 const north = -424,
@@ -42,39 +41,30 @@ export function tilt(y: number) {
   return summit.pitch * up ** 1.455
 }
 
-// Never slide the city's edge into view. The room to move closes in with height.
+// Never slide past the ground that is drawn.
 export function confine(v: View) {
-  const t = clamp((v.y - mapHeight) / (summit.y - mapHeight), 0, 1)
-  v.x = clamp(v.x, mix(west, -300, t), mix(east, 300, t))
-  v.z = clamp(v.z, mix(north, 200, t), mix(south, 640, t))
+  v.x = clamp(v.x, west, east)
+  v.z = clamp(v.z, north, south)
 }
 
-// Change height in place. Climbing arrives at the resting view from anywhere.
-// Descending closes on the ground under the pointer.
-export function climb(v: View, y: number, aim?: Ground) {
+// Rise or sink on the spot. The heading never changes, and the gaze dips with
+// height alone. What the visitor added by looking up or down fades with the
+// climb, so the site is always in view from the top.
+export function climb(v: View, y: number) {
   const from = v.y
-  v.pitch = clamp(v.pitch + tilt(y) - tilt(from), -85, 84)
-  v.y = y
+  let own = v.pitch - tilt(from)
   if (y > from) {
-    // Come round to north gradually from the treetops up. The gate faces south.
-    const low = Math.max(from, 30)
-    if (y > low)
-      v.yaw += (turn(v.yaw, summit.yaw) * Math.log(y / low)) / Math.max(1e-6, Math.log(summit.y / low))
-    const start = Math.max(from, mapHeight)
-    if (y <= start) return
-    const t = (y - start) / (summit.y - start)
-    v.x = mix(v.x, summit.x, t)
-    v.z = mix(v.z, summit.z, t)
-    v.pitch = mix(v.pitch, tilt(y), t)
-  } else if (aim) {
-    const t = ((from - y) / from) * clamp((from - 12) / 30, 0, 1)
-    v.x = mix(v.x, aim.x, t)
-    v.z = mix(v.z, aim.z, t)
-    confine(v)
+    const top = from < mapHeight ? mapHeight : summit.y
+    own *= clamp((top - y) / Math.max(1e-6, top - from), 0, 1)
   }
+  v.pitch = clamp(tilt(y) + own, -85, 84)
+  v.y = y
 }
 
-const solids = [...places, ...pylons.map((p) => ({ ...p, h: p.h + 5 }))].map((p) => ({
+const solids = [
+  ...places.map((place) => ({ ...place, place })),
+  ...pylons.map((p) => ({ ...p, h: p.h + 5, place: undefined })),
+].map((p) => ({
   ...p,
   c: Math.cos(p.rot * rad),
   s: Math.sin(p.rot * rad),
@@ -92,6 +82,39 @@ export function clearance(x: number, z: number, margin = 2) {
   return y
 }
 
+// Sink towards the nearest open ground. Above a roof the way down slides aside,
+// a little with every metre, and is over open ground before it reaches the roof.
+export function sink(v: View, y: number) {
+  if (y >= v.y || walkable(v.x, v.z) || overWater(v.x, v.z)) return climb(v, y)
+  const to = openGround(v.x, v.z)
+  if (!to) return
+  const dx = to.x - v.x,
+    dz = to.z - v.z,
+    distance = Math.hypot(dx, dz)
+  const free = roofBetween(v, to) + 4
+  const start = Math.min(v.y, free + Math.max(20, distance))
+  if (v.y > free) {
+    y = Math.max(y, free)
+    if (y >= start) return climb(v, y)
+    const t = (start - y) / (start - free)
+    v.x += dx * t
+    v.z += dz * t
+    climb(v, y)
+    return
+  }
+  // Already between the roofs. Move out from over the hedge before sinking.
+  const t = Math.min(1, ((v.y - y) * 0.7) / distance)
+  v.x += dx * t
+  v.z += dz * t
+}
+function roofBetween(a: Ground, b: Ground) {
+  const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 3)
+  let roof = clearance(b.x, b.z)
+  for (let i = 0; i < steps; i++)
+    roof = Math.max(roof, clearance(mix(a.x, b.x, i / steps), mix(a.z, b.z, i / steps)))
+  return roof
+}
+
 // Direction of a screen point, given from -1 to 1 with y up.
 function ray(v: View, sx: number, sy: number, fov: number, aspect: number) {
   const half = Math.tan((fov * rad) / 2)
@@ -106,44 +129,40 @@ function ray(v: View, sx: number, sy: number, fov: number, aspect: number) {
     z: -Math.cos(a) * forward + Math.sin(a) * px,
   }
 }
-// What lies under a screen point: the ground, and any building in front of it.
+// Where the line through a screen point meets level ground.
+export function level(v: View, sx: number, sy: number, fov: number, aspect: number) {
+  const d = ray(v, sx, sy, fov, aspect)
+  const reach = d.y < -0.02 ? eyeLevel(v) / -d.y : Infinity
+  return reach > 6000 ? undefined : { x: v.x + d.x * reach, z: v.z + d.z * reach }
+}
+// What a screen point shows: the ground, or the building in front of it. Gates
+// and courts are open to look through. The sky shows nothing.
 export function look(v: View, sx: number, sy: number, fov: number, aspect: number) {
   const d = ray(v, sx, sy, fov, aspect)
-  const eye = v.y + groundHeight(v.x, v.z)
-  let reach = d.y < -0.02 ? eye / -d.y : Infinity
-  if (reach > 6000) return
-  const point = { x: v.x + d.x * reach, z: v.z + d.z * reach }
-  let place: Place | undefined
-  for (const p of places) {
-    const c = Math.cos(p.rot * rad),
-      s = Math.sin(p.rot * rad)
-    const dx = v.x - p.x,
-      dz = v.z - p.z
-    // Slabs in the building's own frame.
-    let enter = 0,
-      leave = reach
-    for (const [o, r, lo, hi] of [
-      [dx * c + dz * s, d.x * c + d.z * s, -p.w / 2, p.w / 2],
-      [dz * c - dx * s, d.z * c - d.x * s, -p.d / 2, p.d / 2],
-      [eye, d.y, 0, p.h],
-    ]) {
-      if (Math.abs(r) < 1e-9) {
-        if (o < lo || o > hi) leave = -1
-        continue
-      }
-      const a = (lo - o) / r,
-        b = (hi - o) / r
-      enter = Math.max(enter, Math.min(a, b))
-      leave = Math.min(leave, Math.max(a, b))
-    }
-    if (enter <= leave && enter < reach) {
-      reach = enter
-      place = p
-      point.x = v.x + d.x * enter
-      point.z = v.z + d.z * enter
-    }
+  const eye = eyeLevel(v)
+  const ground = d.y < -0.0015 ? eye / -d.y : Infinity
+  const end = Math.min(ground, 1500)
+  const flat = Math.hypot(d.x, d.z)
+  const tallest = 120
+  let at = eye > tallest ? (eye - tallest) / -d.y : 0.4
+  for (; at < end; at += Math.max(0.4, at * 0.004)) {
+    const x = v.x + d.x * at,
+      z = v.z + d.z * at,
+      y = eye + d.y * at
+    const place = within(x, z, y)
+    if (place && !walkable(x, z)) return { x, z, away: at * flat, place }
   }
-  return { ...point, place }
+  if (ground > 6000) return
+  return { x: v.x + d.x * ground, z: v.z + d.z * ground, away: ground * flat, place: undefined }
+}
+function within(x: number, z: number, y: number) {
+  for (const p of solids) {
+    if (y > p.h || !p.place) continue
+    const dx = x - p.x,
+      dz = z - p.z
+    if (Math.abs(dx * p.c + dz * p.s) < p.w / 2 && Math.abs(dz * p.c - dx * p.s) < p.d / 2)
+      return p.place
+  }
 }
 
 // Nearest open ground, searching outwards.
@@ -160,37 +179,18 @@ export function openGround(x: number, z: number): Ground | undefined {
     }
 }
 
-// Where a click puts the visitor: at eye level, facing something worth seeing.
-export function landing({ x, z, place }: Ground & { place?: Place }): View | undefined {
-  if (place) {
-    // Where a period photographer stood is the best place to see it from.
-    const [plate] = comparisonViews
-      .filter((m) => m.ref === place.ref && !m.flight && walkable(m.x, m.z))
-      .map((m) => ({ m, gap: Math.hypot(m.x - x, m.z - z) }))
-      .filter(({ gap }) => gap < 60)
-      .sort((a, b) => a.gap - b.gap)
-    if (plate) return { x: plate.m.x, z: plate.m.z, y: walkingEye, ...walkingAxis(plate.m) }
-    const front = approach(place)
-    // Long runs such as the bridge shops are better met where they were clicked.
-    if (Math.max(place.w, place.d) < 45 || Math.hypot(front.x - x, front.z - z) < 40)
-      return { ...front, y: walkingEye, pitch: Math.min(front.pitch, 12) }
-  }
-  const spot = openGround(x, z)
+// Where a click leads: the spot itself, at eye level and facing as before. In
+// front of something nobody can stand on, a few steps back and facing it.
+export function landing(v: View, hit: { x: number; z: number; away: number }): View | undefined {
+  const { x, z, away } = hit
+  const pitch = clamp(v.y > 4 ? 0 : v.pitch, -8, 14)
+  if (walkable(x, z)) return { x, z, y: walkingEye, yaw: v.yaw, pitch }
+  const back = Math.min(5, away * 0.5) / Math.max(1e-6, away)
+  const spot = openGround(mix(x, v.x, back), mix(z, v.z, back))
   if (!spot) return
-  let best = place,
-    score = Infinity
-  if (!best)
-    for (const p of places) {
-      const gap = Math.hypot(p.x - spot.x, p.z - spot.z) - Math.max(p.w, p.d) / 2
-      // Prefer a photographed building about twenty metres off.
-      const s = Math.abs(gap - 18) + (p.photo ? 0 : 14) + (gap < 4 ? 30 : 0)
-      if (s < score) {
-        score = s
-        best = p
-      }
-    }
-  const yaw = best ? Math.atan2(best.x - spot.x, spot.z - best.z) / rad : 0
-  return { ...spot, y: walkingEye, yaw, pitch: 5 }
+  const aside = Math.hypot(x - spot.x, z - spot.z)
+  const yaw = aside > 0.5 ? v.yaw + turn(v.yaw, Math.atan2(x - spot.x, spot.z - z) / rad) : v.yaw
+  return { ...spot, y: walkingEye, yaw, pitch }
 }
 
 export type Flight = { duration: number; at: (seconds: number) => View; to: View }
@@ -214,14 +214,42 @@ function descend(from: View, to: View, roof: number) {
   }
 }
 export function flight(from: View, to: View): Flight {
+  const low = from.y < 4 && walkable(from.x, from.z)
+  return (low && standing(to) && stroll(from, to)) || soar(from, to)
+}
+// Between two spots on the ground, a fast walk around whatever is in the way.
+function stroll(from: View, to: View): Flight | undefined {
+  const way = route(from, to)
+  if (!way) return
+  const lengths = [0]
+  for (let i = 1; i < way.length; i++)
+    lengths.push(lengths[i - 1] + Math.hypot(way[i].x - way[i - 1].x, way[i].z - way[i - 1].z))
+  const total = lengths.at(-1)!
+  const duration = clamp(0.5 + 0.28 * Math.sqrt(total), 0.6, 7)
+  return {
+    duration,
+    to,
+    at: (s) => {
+      const t = clamp(s / duration, 0, 1)
+      if (t === 1) return { ...to }
+      const e = smooth(t),
+        gone = e * total
+      let i = 1
+      while (i < way.length - 1 && lengths[i] < gone) i++
+      const u = (gone - lengths[i - 1]) / Math.max(1e-6, lengths[i] - lengths[i - 1])
+      return {
+        x: mix(way[i - 1].x, way[i].x, u),
+        z: mix(way[i - 1].z, way[i].z, u),
+        y: mix(from.y, to.y, e),
+        yaw: from.yaw + turn(from.yaw, to.yaw) * e,
+        pitch: mix(from.pitch, to.pitch, e),
+      }
+    },
+  }
+}
+function soar(from: View, to: View): Flight {
   const distance = Math.hypot(to.x - from.x, to.z - from.z)
-  let roof = walkingEye
-  const steps = Math.ceil(distance / 3)
-  if (distance > 0.5)
-    for (let i = 0; i <= steps; i++) {
-      const t = steps ? i / steps : 0
-      roof = Math.max(roof, clearance(mix(from.x, to.x, t), mix(from.z, to.z, t)))
-    }
+  const roof = distance > 0.5 ? roofBetween(from, to) : walkingEye
   const [low, high] = from.y < to.y ? [from, to] : [to, from]
   const span = Math.abs(Math.log((high.y + 10) / (low.y + 10)))
   const duration = clamp(1.1 + span * 0.55 + distance / 900, 1.2, 4)
@@ -261,7 +289,30 @@ export function flight(from: View, to: View): Flight {
   }
 }
 
-// Over the river the lowest flight skims the water, with no ground to reach.
+// The surface under the eye is the only floor: paving, steps, the river, or the
+// top of whatever stands there.
+export function lowest(x: number, z: number) {
+  if (walkable(x, z)) return walkingEye
+  const low = flightFloor(x, z)
+  return low < walkingEye ? low : Math.max(4, clearance(x, z, 0.5))
+}
+export const standing = (v: View) => v.y < walkingEye + 0.05 && walkable(v.x, v.z)
+// Move across. Near the ground walls and edges stop the way, higher up they pass
+// below. Speed grows evenly with height, from a brisk walk to the whole site.
+export const pace = (y: number) => 1.35 + Math.max(0, y - walkingEye) * 0.4
+export function move(v: View, dx: number, dz: number) {
+  if (standing(v)) return walkStep(v, dx, dz)
+  // Whoever is already below a roof line may always leave.
+  const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
+  const clear = (x: number, z: number) => lowest(x, z) <= floor
+  if (clear(v.x + dx, v.z + dz)) {
+    v.x += dx
+    v.z += dz
+  } else if (clear(v.x + dx, v.z)) v.x += dx
+  else if (clear(v.x, v.z + dz)) v.z += dz
+  confine(v)
+}
+// Over the river there is no ground to reach.
 export function overWater(x: number, z: number) {
   return !walkable(x, z) && Math.abs(z - banks(x)) < 54 && flightFloor(x, z) < 0
 }

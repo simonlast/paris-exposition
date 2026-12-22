@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { gant } from '../src/gant.ts'
+import { gantGlass, gantRoof, gantTile, roofHeight } from '../src/gantFace.ts'
 import { flush, group } from '../src/kit.ts'
 import { approach, inside, places, walkable } from '../src/model.ts'
 
@@ -11,11 +12,16 @@ const half = p.w / 2,
 const scene = new T.Scene()
 group(p.x, 0, p.z, 0, () => gant(p))
 flush(scene, new T.MeshBasicMaterial())
+// Painted shapes are pooled by distance. The tests only need the roof among them.
+const meshes = scene.children.filter((o) => o.isInstancedMesh)
+const glass = new T.Mesh(gantGlass(), new T.MeshBasicMaterial())
+glass.position.set(p.x, p.h, p.z)
+glass.updateMatrixWorld()
 const origin = new T.Vector3(p.x, 0, p.z)
 function hit(x, y, z, dx, dy, dz) {
   const eye = new T.Vector3(x, y, z).add(origin)
   const ray = new T.Raycaster(eye, new T.Vector3(dx, dy, dz))
-  const [a] = ray.intersectObjects(scene.children, false)
+  const [a] = ray.intersectObjects([...meshes, glass], false)
   assert.ok(a, `Open Ganterie face from ${eye.toArray()}`)
   return a.point.sub(origin)
 }
@@ -43,7 +49,7 @@ test('Ganterie case recesses, gallery cord, clipped shoulders and three flights'
   }
 })
 
-test('Ganterie covered front and seated pitched roof leave no slot against sky', () => {
+test('Ganterie covered front and hipped glass roof leave no slot against sky', () => {
   const front = (y) => -hit(0, y, -10, 0, 0, 1).z - end
   near(front(0.02), 1.315)
   near(front(1.3), 1.062)
@@ -52,23 +58,37 @@ test('Ganterie covered front and seated pitched roof leave no slot against sky',
     const z = -hit(x, 3.85, -10, 0, 0, 1).z - end
     near(z, Math.sqrt(36 - x * x) - 4.08, 0.01)
   }
-  for (const sign of [-1, 1]) {
-    near(hit(0.27, 6.72, 10 * sign, 0, 0, -sign).z * sign, end - 0.024)
-    for (const u of [0.09, 2, 3.96]) {
-      const roof = (z) => hit(u * sign, 8, z, 0, -1, 0).y
-      const field = roof(0.14)
-      near(field, p.h + 0.565 - (0.53 * u) / half, 0.006)
-      // The seam is visible above and embedded in the sheet.
-      const rise = roof(0) - field
-      assert.ok(rise > 0.006 && rise < 0.029)
+  // The plain parapet is level on all four sides, and the glass rises behind it
+  // to a ridge that stops short of both ends. A45593S and A-144_0025.
+  for (const s of [-1, 1]) {
+    near(hit(0.27, p.h - 0.05, 10 * s, 0, 0, -s).z * s, end)
+    near(hit(10 * s, p.h - 0.05, 0.3, -s, 0, 0).x * s, half)
+    const above = (x, z) => hit(x, 9, z, 0, -1, 0).y - p.h
+    near(above(0.12, 2.5 * s), gantRoof.rise, 0.06)
+    near(above(0.12, 6.7 * s), roofHeight(0.12, 6.7), 0.01)
+    for (const u of [0.15, 1.4, 3.6]) {
+      const field = above(u * s, 0.28)
+      near(field, roofHeight(u, 0.28), 0.014)
+      const rise = above(u * s, 0) - field
+      assert.ok(rise > 0.008 && rise < 0.04, `bar stands ${rise} above the glass`)
     }
   }
+})
+
+test('Ganterie tiles repeat without a step and stay off the wall behind', () => {
+  const g = gantTile(true),
+    at = g.getAttribute('position')
+  assert.ok(g.index.count / 3 < 1000)
+  const row = 17
+  for (let i = 0; i < row; i++) near(at.getZ(i), at.getZ(at.count - row + i), 1e-6)
+  g.computeBoundingBox()
+  assert.ok(g.boundingBox.min.z >= 0 && g.boundingBox.max.z < 0.03)
 })
 
 test('Ganterie collision covers built toes and both outer walks remain clear', () => {
   const m = new T.Matrix4(),
     v = new T.Vector3()
-  for (const mesh of scene.children) {
+  for (const mesh of meshes) {
     const pos = mesh.geometry.getAttribute('position')
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, m)

@@ -2,11 +2,10 @@ import * as T from 'three'
 import kerbs from './kerbs.json' with { type: 'json' }
 import { kerbWidth, roadway, verge, vergeHeight } from './layout.ts'
 
-// Gutter, kerb and verge in one section, metres out from the road edge.
+// Kerb and verge in one section, metres out from the road edge. The road runs
+// up to the stone, as in A46138S, A47096S and A47967S.
 // The nose is worn round. A pair of points at a hard edge splits its normal.
 const section: [out: number, y: number, tilt: number][] = [
-  [-0.46, 0.003, 0],
-  [-0.005, 0.005, 0],
   [0.004, 0.005, -1.4],
   [0.012, 0.092, -1.35],
   [0.019, 0.107, -0.8],

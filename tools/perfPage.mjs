@@ -115,6 +115,13 @@ export async function openWalk() {
   return { load, renderer: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) }
 }
 
+// Graphics pipelines that one frame of a view needs.
+export function countPipelines({ pose: [x, z, y, yaw, pitch], pixels }) {
+  window.renderProbe.walkPixels = pixels
+  const programs = window.pipelines(() => window.draw({ x, z, y, yaw, pitch }, (window.step ?? 0) * 33))
+  return programs.reduce((n, rows) => n + rows.length, 0)
+}
+
 export async function drawView({ pose: [x, z, y, yaw, pitch], pixels, frames }) {
   const gl = document.querySelector('#view').getContext('webgl2')
   const pixel = new Uint8Array(4)

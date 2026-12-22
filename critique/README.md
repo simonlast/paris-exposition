@@ -13,7 +13,12 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 - To grow, take new places and new directions first, with terms that let us show the picture. Skip near-copies of views we have.
 - Spend most of the time climbing. Grow when a place has no photograph to judge it by, or when the top of the first list is taken.
 
-Both lists are being drawn up. They will sit beside this page, with a record of each view: its owner, a small picture from every release that changed it, the verdicts, Simon's comments and what comes next.
+| Page | What it holds |
+|---|---|
+| [Climb](climb.md) | All located photographs, the most left to gain first |
+| [Grow](grow.md) | Photographs to locate, the most useful first |
+| `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
+| `views.json`, `grow.json` | The lists behind those pages. Edit these, then run `npm run record` |
 
 ## One round
 
@@ -22,7 +27,7 @@ Both lists are being drawn up. They will sit beside this page, with a record of 
 3. **Improve.** The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
 4. **Judge.** `node tools/blind.mjs <photo> <old> <new> <folder>` makes two pictures, A and B, in random order. Another fresh agent says which is closer to the photograph and why. The key stays out of its folder, in the file the tool names.
 5. **Keep or drop.** The new version stays only if the judge picks it and nothing else got worse. A tie goes to the old version.
-6. **Write.** Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
+6. **Write.** Add the verdict to the view in `views.json` with its release, who judged (`round 1`), the rating, the finds and whether the new version was `kept`. Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
 
 Stop after three rounds, or sooner when a round is lost or the critic finds nothing large. Then take the next photograph.
 
@@ -30,17 +35,29 @@ Stop after three rounds, or sooner when a round is lost or the critic finds noth
 
 > The first picture is a photograph from 1925. The second is a computer reconstruction from the same place. Your job is to find what gives the reconstruction away.
 >
-> Look at both whole, then go through them in the same nine tiles, zoomed in. Compare: what is missing or extra; shape and proportion; outlines and sharpness; the texture and variation of each surface; glass and reflections; lettering; light and the softness of shadows; plants; colour.
+> Look at both whole, then go through them in the same nine tiles, zoomed in. Compare: what is missing, extra or blocking the view; shape and proportion; outlines and sharpness; the texture and variation of each surface; openwork and patterns; parts that cut into each other; glass and reflections; lettering; light and the softness of shadows; plants; colour.
 >
 > Do not count people, damage to the photographic plate, or grain. Do not guess at what the photograph does not show.
 >
-> Name the five differences that matter most, largest first. For each give: where it is in the picture, what the photograph shows, what the reconstruction shows, and what would have to change. Then say in one line what already holds up.
+> Name the five differences that matter most, largest first. For each give: where it is in the picture, what the photograph shows, what the reconstruction shows, and what would have to change. Then say in one line what already holds up, and rate how far off it is from 0 (could pass for the photograph) through 2 (right scene, plainly a render) to 4 (barely the same place).
 >
 > Do not be kind, and do not soften anything. If something looks like a simple copy of a real work of art, say so.
 
 ## The judge's brief
 
 > The first picture is a photograph from 1925. A and B are two attempts to reconstruct it. Which is closer to the photograph? Look at the whole and then zoom in. Answer A, B or no real difference, and give the two reasons that decided it. Say if either one is worse in some part.
+
+## At each release
+
+Whoever publishes a release adds it to the record. It takes about ten minutes in a container, in two halves side by side.
+
+```
+node tools/matchScore.mjs --size=1400 --out=.test/record --shard=0/2 &
+node tools/matchScore.mjs --size=1400 --out=.test/record --shard=1/2 & wait
+npm run record -- release-9 --from=.test/record
+```
+
+Only views that the release changed get a new picture. If the pages conflict in a merge, take either side and run `npm run record`. `views.json` also takes Simon's comments on a view, under the release he saw.
 
 ## Locating a photograph
 
@@ -49,6 +66,18 @@ Stop after three rounds, or sooner when a round is lost or the critic finds noth
 3. **Fit.** Follow [finding positions](../docs/places/positions.md#adding-a-photo-comparison). Tie the fit to at least one point measured from another source.
 4. **Read the misses.** Points that will not line up usually mean that the scene is wrong. Send what you measured to the place's owner.
 5. **Add it.** Put the camera in the survey file for that place, run `npm run sources`, and draw its first picture for the record. It then joins the climb.
+
+## Does the critic see what Simon sees?
+
+Tried on 22 December 2026 on three views of release 8 that Simon had commented on. The critics knew nothing of his comments.
+
+| View | What Simon said | What the critic said unprompted |
+|---|---|---|
+| A47096S, Gant | Flat grass, paving without slabs, wrong roof on the left | All three. Also: things that block the right side, and light that is too flat |
+| A45489, wine tower | Too much grey concrete, a curved window cut oddly into the wall, wrong grating, unrealistic foliage | Foliage, and grey, dead shade. Only hinted at the window, and missed the grating. Also: no gravel, a missing bench and a misplaced pergola |
+| A45415, sculpture court | Painting lacks detail and looks dirty | Yes. Also: the wing beside the painting is the wrong building, and the big trees are missing |
+
+So it finds most of what he sees and several large things nobody had listed. It is weak on openwork and on parts that cut into each other, and the brief now names both. One rating is only good to about a point: two critics gave A47096S 3 and 1.5. Trust the finds more than the number.
 
 ## Rules
 

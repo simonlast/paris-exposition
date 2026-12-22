@@ -3,6 +3,7 @@
 // repeat the south-east front of A45551 and A45506, and the entrance is on the east.
 import * as T from 'three'
 import type { Place } from '../model.ts'
+import { turfed } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
   ball,
@@ -1058,16 +1059,6 @@ const lawns: [number, number][][] = [
     [10.4, 11.9],
   ],
 ]
-function within(line: [number, number][], x: number, z: number) {
-  let odd = false
-  for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
-    const [ax, az] = line[i],
-      [bx, bz] = line[j]
-    if (az > z !== bz > z && x < ax + ((bx - ax) * (z - az)) / (bz - az)) odd = !odd
-  }
-  return odd
-}
-const greens = [0x7a874c, 0x8b9558, 0x66753e, 0x9da366]
 function turf(line: [number, number][]) {
   const curve = new T.CatmullRomCurve3(
     line.map(([x, z]) => new T.Vector3(x, 0, z)),
@@ -1089,46 +1080,10 @@ function turf(line: [number, number][]) {
       mix(0x76804a, 0xa7a96a, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
   )
 }
-function blades() {
-  const roll = dice(77),
-    p: number[] = [],
-    c: number[] = [],
-    index: number[] = [],
-    tone = new T.Color()
-  for (let i = 0; i < 90; i++) {
-    const x = (roll() - 0.5) * 0.66,
-      z = (roll() - 0.5) * 0.66,
-      a = roll() * 6.28,
-      h = 0.03 + 0.045 * roll(),
-      w = 0.009
-    tone.setHex(greens[Math.floor(roll() * 4)])
-    const k = p.length / 3
-    p.push(x - w * Math.cos(a), 0, z - w * Math.sin(a), x + w * Math.cos(a), 0, z + w * Math.sin(a))
-    p.push(x + (roll() - 0.5) * 0.05, h, z + (roll() - 0.5) * 0.05)
-    for (const l of [0.75, 0.75, 1.15])
-      c.push(...[tone.r, tone.g, tone.b].map((q) => Math.min(255, q * l * 255)), 255)
-    index.push(k, k + 1, k + 2, k, k + 2, k + 1)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute(
-    'normal',
-    new T.Float32BufferAttribute(
-      p.map((_, i) => (i % 3 === 1 ? 1 : 0)),
-      3,
-    ),
-  )
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(index)
-  return painted(g)
-}
 function garden() {
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line))
-    let k = 0
-    for (let x = 9; x < 21; x += 0.6)
-      for (let z = -12; z < 14; z += 0.6)
-        if (within(line, x, z)) whole('blades', blades, x, 0.06, z, (k++ % 4) * 90)
+    turfed(line, () => 0.06, { wild: true })
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
   // Two beds flank the entrance walk, white and then dark red.

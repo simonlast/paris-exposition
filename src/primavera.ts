@@ -41,6 +41,10 @@ function opal() {
         float trans=exp(-26.*vLens.y*(1.-vLens.x*vLens.x)*lengthScale);
         vec3 opal=mix(vec3(.22,.28,.32),vec3(.36,.26,.16),vLens.z);
         diffuseColor.rgb=mix(opal,vec3(.54,.505,.448),trans);
+        // Lenses smaller than a few pixels would sparkle. Show their average.
+        float far=smoothstep(.3,1.1,fwidth(vLens.x));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.385,.35),far);
+        roughnessFactor=mix(roughnessFactor,.85,far);
         #include <lights_physical_fragment>
         `,
       )
@@ -58,7 +62,8 @@ function glass() {
     normal: number[] = [],
     indices: number[] = []
   const length = Math.hypot(6.18, 6.6)
-  const radial = new T.Vector3(), point = new T.Vector3()
+  const radial = new T.Vector3(),
+    point = new T.Vector3()
   let seed = 42
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   for (let j = 0; j < 4; j++) {
@@ -92,7 +97,8 @@ function glass() {
       const base = xyz.length / 3,
         sides = r > 0.11 ? 7 : 5
       xyz.push(
-        ...point.copy(center)
+        ...point
+          .copy(center)
           .addScaledVector(n, r * 0.42)
           .toArray(),
       )
@@ -103,11 +109,12 @@ function glass() {
       const ratio = 0.71 + 0.28 * random()
       for (let i = 0; i < sides; i++) {
         const b = (tau * i) / sides
-        radial.copy(tangent)
+        radial
+          .copy(tangent)
           .multiplyScalar(Math.cos(b))
           .addScaledVector(up, ratio * Math.sin(b))
-        point.copy(center).addScaledVector(radial,r).addScaledVector(n,-0.013).toArray(xyz,xyz.length)
-        point.copy(n).addScaledVector(radial,1.57).normalize().toArray(normal,normal.length)
+        point.copy(center).addScaledVector(radial, r).addScaledVector(n, -0.013).toArray(xyz, xyz.length)
+        point.copy(n).addScaledVector(radial, 1.57).normalize().toArray(normal, normal.length)
         lenses.push(1, r * 0.42, tint)
         indices.push(base, base + 1 + i, base + 1 + ((i + 1) % sides))
       }
@@ -682,8 +689,7 @@ function tendrils() {
     const a = (-i * tau) / 8
     const x = -3.83 * Math.cos(a) + 9.24 * Math.sin(a)
     const z = 3.83 * Math.sin(a) + 9.24 * Math.cos(a) - 0.55
-    for (let j = -2; j <= 2; j++)
-      drape(x, z, a - tau / 16 + 0.453 * j, 1.043 + 0.034 * j * j, false)
+    for (let j = -2; j <= 2; j++) drape(x, z, a - tau / 16 + 0.453 * j, 1.043 + 0.034 * j * j, false)
   }
   return runs
 }
@@ -746,7 +752,13 @@ function planting() {
   for (const s of both) {
     mound(s * 2.13, 10.651, 0.33, { y: 1.8, rim: 1.86, rise: 0.75, drop: 0.12, flowers: pale })
     // Flowering crowns of the high baskets, under the long shoots.
-    mound(3.5 * s, 10.45, 0.98, { y: 8.6, rim: 8.78, rise: s < 0 ? 0.5 : 0.34, drop: 0.3, flowers: pale })
+    mound(3.5 * s, 10.45, 0.98, {
+      y: 8.6,
+      rim: 8.78,
+      rise: s < 0 ? 0.5 : 0.34,
+      drop: 0.3,
+      flowers: pale,
+    })
   }
   for (let i = 1; i < 8; i++)
     group(0, 0, -0.55, 45 * i, () => {
@@ -758,7 +770,13 @@ function planting() {
       }
       if (i === 4) return
       const extra = i === 1 ? 0.64 : i === 7 ? -0.64 : 0
-      ledge(extra, 0.62, 10.063, 7.57 + 2 * Math.abs(extra), { depth: 0.42, rise: 0.44, drop: 0.3, flowers: pale, bloom: 0.6 })
+      ledge(extra, 0.62, 10.063, 7.57 + 2 * Math.abs(extra), {
+        depth: 0.42,
+        rise: 0.44,
+        drop: 0.3,
+        flowers: pale,
+        bloom: 0.6,
+      })
       ledge(0, 4.7, 10.162, 7.57, { depth: 0.4, rise: 0.42, drop: 0.38, flowers: pale, bloom: 0.5 })
     })
 }
@@ -784,9 +802,7 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
   )
   leaf.setIndex([0, 1, 2, 2, 1, 3])
   const runs = tendrils()
-  const count =
-    runs.reduce((n, r) => n + r.count, 0) +
-    shoots.reduce((n, r) => n + (r.lower ? 5 : 4), 0)
+  const count = runs.reduce((n, r) => n + r.count, 0) + shoots.reduce((n, r) => n + (r.lower ? 5 : 4), 0)
   const mesh = new T.InstancedMesh(leaf, material, count)
   const world = new T.Matrix4()
     .makeRotationY((-entranceBearing * Math.PI) / 180)

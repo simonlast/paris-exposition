@@ -101,7 +101,7 @@ The floor visibility map uses world X and negative Z in metres, relative to a ch
 
 [ground.ts](src/ground.ts) constructs separate profiles for the road and footways. The walking view adds layer 6 for the dense profile and embedded aggregate. Reflection cameras add layer 7 with a coarse version of the same profiles. The 280 rounded curb stones are visible to both. Ground shading uses world metres. Run `npm test` to compare grain heights with ray intersections on the triangulated road.
 
-[shadow.ts](src/renderer/shadow.ts) snaps the shadow origin to whole texels in light space, with hysteresis to avoid refreshing on every step. Shadows fade with distance from the visitor before the map boundary. Flight changes map resolution at 16 m. Archive views use a fixed framing for reproducible detail crops.
+[shadow.ts](src/renderer/shadow.ts) snaps the shadow origin to whole texels in light space, with hysteresis to avoid refreshing on every step. Shadows fade with distance from the visitor before the map boundary. Between 6 and 26 m the crisp circle closes and leaves the fixed site map, so a flight never switches or redraws shadows. Archive views use a fixed framing for reproducible detail crops.
 
 Three submits a depth draw through `onBeforeShadow`. [Static batches](src/renderer/staticBatches.ts) use the fourth argument, the light camera, to trim trailing groups completely outside that frustum. The eye, river and shop masks never exclude a caster. Every draw restores the original instance count. The saving applies only when the map refreshes. A 33-position CPU check found about 294,000 fewer submitted triangles on a DELZA refresh and 106,000 fewer at the southwest passage. Measure frame times separately.
 
@@ -315,6 +315,12 @@ On the hosted Mac the longest part of loading is neither building nor downloadin
 - Give any target that draws the city the shared layout in [viewTarget.ts](src/renderer/viewTarget.ts), so that it reuses the pipelines of the main view.
 - [prepare.ts](src/renderer/prepare.ts) compiles the opening view's surfaces first and the others only after the first frame. The driver works through its queue in order, and one lookup of the first frame waited 6.9 s behind programs that frame does not draw.
 - Drawing the bridge and shops early into a few pixels, to build their pipelines while the workers are busy, was tried and dropped. On the hosted Mac's three cores it slowed the workers by more than it saved.
+
+Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then drops all but the last 64](https://github.com/google/angle/blob/main/src/libANGLE/renderer/metal/mtl_pipeline_cache.h). By our count a frame that needs more than about 85 rebuilds some of them every time it is drawn, which costs 25 to 40 ms on the hosted Mac. A pipeline is one program with one vertex layout (the type, stride and instance step of each attribute), one target and one blending. `npm run perf:check` counts them per view and the limit is 80. To stay under it:
+
+- Make a new finish a branch or a uniform of an existing program, as [italy/materials.ts](src/italy/materials.ts) and [cours/materials.ts](src/cours/materials.ts) do. A number in `defines`, or a missing map, makes a new program. For a missing normal map, give a shared one and set `normalScale` to zero.
+- Reuse an existing vertex layout. Do not store colours as floats in one mesh and as bytes in the next.
+- Data that steps every few instances belongs in a texture, as in [treeCrown.ts](src/treeCrown.ts). Each step rate is a layout of its own.
 
 ### What walls hide
 

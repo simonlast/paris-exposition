@@ -4,6 +4,7 @@
 // repeats the east.
 import * as T from 'three'
 import type { Place } from '../model.ts'
+import { turfed } from '../gardens.ts'
 import { beam, both, box, drum, finish, group, relief } from '../kit.ts'
 import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { dancers } from './bernard.ts'
@@ -447,48 +448,6 @@ function turf(line: Line) {
   }).rotateX(-Math.PI / 2)
   return fuse(painted(g, 0x6d7c46))
 }
-const inside = (line: Line, x: number, z: number) => {
-  let odd = false
-  line.forEach(([a, b], i) => {
-    const [c, d] = line[(i + 1) % line.length]
-    if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) odd = !odd
-  })
-  return odd
-}
-// Half a square metre of short blades.
-function blades() {
-  const roll = dice(303),
-    p: number[] = [],
-    n: number[] = [],
-    c: number[] = [],
-    tone = new T.Color()
-  for (let i = 0; i < 260; i++) {
-    const x = (roll() - 0.5) * 0.56,
-      z = (roll() - 0.5) * 0.56,
-      a = roll() * 6.283,
-      h = 0.03 + 0.045 * roll(),
-      w = 0.008 + 0.006 * roll(),
-      l = (roll() - 0.5) * 0.05
-    tone.setHex([0x6f8443, 0x81934f, 0x5d7238, 0x93995a][i % 4])
-    const e: V3 = [w * Math.cos(a), 0, w * Math.sin(a)]
-    for (const [q, y, t] of [
-      [-1, 0, 0],
-      [1, 0, 0],
-      [0, h, 1],
-    ]) {
-      p.push(x + q * e[0] + t * l, y, z + q * e[2] + t * l * 0.6)
-      n.push(0.2 * Math.sin(a), 1, 0.2 * Math.cos(a))
-      const s = t ? 255 : 170
-      c.push(tone.r * s, tone.g * s, tone.b * s, 255)
-    }
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(p.map((_, i) => i).filter((i) => i < p.length / 3))
-  return painted(g)
-}
 
 function masses() {
   const [t1, t2, t3, t4] = top,
@@ -597,10 +556,7 @@ function forecourt() {
   }
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line), 0, 0, 0)
-    for (let x = -9.5; x < 9.5; x += 0.5)
-      for (let z = 296; z < 306; z += 0.5)
-        if (both.every((a) => both.every((b) => inside(line, x + a * 0.25, z + b * 0.25))))
-          whole('blades', blades, x, 0.04, z, (Math.round(x * 2 + z * 6) % 4) * 90)
+    turfed(line, () => 0.045)
     // Low wire edging on short pins.
     line.forEach(([x, z], k) => {
       const [X, Z] = line[(k + 1) % line.length]
