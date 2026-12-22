@@ -80,8 +80,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // The two recessed faces share one additional visibility-mapped batch.
   // A47155S and A45420S add eight hooked lamps a side to the blue boat, and its painted skin.
   // A45420S adds the ruled boards and reflectors at its stairhead, and
-  // fills the blue deck with 48 slatted armchairs, tables, clipped balls and a white cat.
-  assert.ok(triangles <= 180000 && meshes.length <= 47, 'Poiret geometry budget')
+  // fills the blue deck with 48 slatted armchairs, tables, clipped balls and a white cat. A73764X adds the launch.
+  assert.ok(triangles <= 200000 && meshes.length <= 54, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.

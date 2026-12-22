@@ -1,6 +1,7 @@
 import { bowSeat } from './bowSeat.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes, sprayBoxes } from './planter.ts'
+import { launch } from './river/launch.ts'
 import { carnationDrop, carnationSides } from './carnations.ts'
 import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
 import * as T from 'three'
@@ -35,14 +36,18 @@ export function westEdge(a: number) {
 
 // Round the ends with a slight flare out of the water. The superstructure
 // is independent, so the window reveals can recede behind its outer skin.
-function hull() {
+function hull(waist = halfBeam) {
   const shape = new T.Shape()
   const r = halfBeam
-  shape.moveTo(-15, -r)
+  // Behind a painted wall the side draws in as far as the foot of the stairs.
+  const steps = waist < r ? [2.55] : []
+  shape.moveTo(-15, -waist)
+  for (const x of steps) shape.lineTo(x, -waist).lineTo(x, -r)
   shape.lineTo(15, -r)
   shape.absarc(15, 0, r, -Math.PI / 2, Math.PI / 2, false)
-  shape.lineTo(-15, r)
-  shape.absarc(-15, 0, r, Math.PI / 2, Math.PI * 1.5, false)
+  for (const x of steps) shape.lineTo(x, r).lineTo(x, waist)
+  shape.lineTo(-15, waist)
+  shape.absarc(-15, 0, waist, Math.PI / 2, Math.PI * 1.5, false)
   const g = new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 5 })
   g.rotateX(-Math.PI / 2)
   const pos = g.attributes.position
@@ -782,7 +787,9 @@ function reflector() {
       [0.13, -0.005],
       [0.08, -0.07],
       [0, -0.095],
-    ].map(([r, y]) => new T.Vector2(r, y)),
+    ]
+      .map(([r, y]) => new T.Vector2(r, y))
+      .reverse(),
     24,
   )
   g.rotateZ(-Math.PI / 2)
@@ -1284,7 +1291,7 @@ function bow() {
     wall(left, right, 0.565, lo)
     wall(left, a - 0.024, lo, hi)
     wall(b + 0.024, right, lo, hi)
-    for (const h of [bottom, top]) box(mid, h - 0.023, 0, b - a + 0.048, 0.046, 2.703, milk)
+    for (const h of [bottom, top]) box(mid, h - 0.023, 0, b - a + 0.048, 0.046, 2.703, 0x66739a)
     // PC26 gives about 3–4 px of pale centre post including its
     // exposed edge. End the pale return after 44 mm and set the dark
     // closing face further behind it. Stop width and depth estimated.
@@ -1293,7 +1300,7 @@ function bow() {
     // of visible light wood close to the visible edge of the post.
     box(mid, bottom + 0.015, 0, b - a - 0.052, 0.02, 2.61, 0x383a3b)
     for (const x of posts) {
-      box(x, bottom + 0.019, 0, 0.048, top - bottom - 0.038, 2.696, milk)
+      box(x, bottom + 0.019, 0, 0.048, top - bottom - 0.038, 2.696, 0x66739a)
       const l = x === a ? x - 0.02 : x - 0.036
       const r = x === b ? x + 0.02 : x + 0.036
       box((l + r) / 2, bottom + 0.02, 0, r - l, top - bottom - 0.04, 2.608, 0x383a3b)
@@ -1486,7 +1493,18 @@ export function quayBoat(p: Place) {
   // bridge. Preserve the separation at the other end in A73764X.
   const extra = blue ? 4.8 : 0
   group(x, waterLevel, offset, angle, () => {
-    relief('boat-hull', hull, extra / 2, -0.72, 0, 1 + extra / 35, 1.32, 1, paint)
+    // The painted wall of the blue boat hangs just outside its hull.
+    relief(
+      blue ? 'blue-hull' : 'boat-hull',
+      () => hull(blue ? 2.45 : undefined),
+      extra / 2,
+      -0.72,
+      0,
+      1 + extra / 35,
+      1.32,
+      1,
+      paint,
+    )
     if (blue)
       finish('timber', () => {
         relief('boat-strake', strake, extra / 2, 0, 0, 1 + extra / 35, 1, 1, 0x6e6556)
@@ -1550,7 +1568,7 @@ export function quayBoat(p: Place) {
           [accessX + 0.77, right],
         ]
         for (const [start, end] of side > 0 ? parts : [[-14.95, right]])
-          sprayBoxes(start, end, deck - carnationDrop, side * 2.51, thinSpray, 0.24)
+          sprayBoxes(start, end, deck - carnationDrop, side * 2.51, thinSpray, 0.17)
         // The river side has wire screens instead, in blueTerrace.
         if (side > 0) {
           rails(-14.95, accessX - 0.77, z, deck + stage, false)
@@ -1638,6 +1656,17 @@ export function quayBoat(p: Place) {
     if (blue) {
       blueGangway(deck + stage)
       group(3, 0, 0, 0, bow)
+      // The white launch of A73764X lies outside the bow, on two lines.
+      group(14.6, 0, -4.7, -3, launch)
+      for (const [x, z, X, Z] of [
+        [14.75, -3.75, 16.58, -2.46],
+        [20.35, -4.75, 20.68, -2.2],
+      ])
+        for (let k = 0; k < 6; k++) {
+          const at = (t: number) =>
+            [x + (X - x) * t, 0.93 + 0.12 * t - 0.5 * t * (1 - t), z + (Z - z) * t] as const
+          beam(...at(k / 6), ...at((k + 1) / 6), 0.022, 0.022, 0xb8a888)
+        }
       // Mast and spreader visible from the bridge.
       drum(-11, deck, 0, 0.052, 5.35, 0xaa8356, 12)
       box(-11, deck + 4.08, 0, 0.041, 0.05, 1.54, milk)

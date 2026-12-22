@@ -1,22 +1,27 @@
-# The carnations and windows of Poiret's blue barge
+# The blue barge sits right on the water
 
-22 December 2026 · Paintings · Bridge and quays
+22 December 2026 · River and city · branch claude/project-thread-k6ercl
+
+Poiret's blue barge beside A45420S, the June colour plate, once that plate had a camera that fits the far bank too.
 
 ## Worked
-- Checking the layout on a third photograph. A45420S showed that both sides have the same windows and that the flowers run evenly out from the middle, so 13 m of paint covers all four quarters.
-- Solving the camera from the window frames alone, with equal heights and uprights shared between them.
-- Measuring the blue against the white frames of the June plate instead of guessing how much October had faded.
-- Borrowing fine detail for the slanted far end from the same flowers near the camera. Blur the near paint as much, find the piece that looks alike, and give back what the blur took. It looks sharper without any sharpening.
+
+- Reading heights at the water. With the camera fixed, the foot of the painted wall gives the level of the Seine all along the side, so every other height follows. The deck was right, 2.6 m up. The painted wall was half a metre too high: it starts just above the water, and its flower boxes stand half a metre below the deck, outside it. A brown strip of hull showed where June has flowers.
+- The same shift fits the scale of A47155S, whose heights had been hung on the older model.
+- The boards at the head of the stairs, their crossing pairs of blue lines and the two round lamps, x1078–1168 y1535–1790.
+- Grey grit on the deck and the steps, dark risers. Ten more chairs near the top step.
+- The white launch beside the bow, x1510–1595 y1138–1188 of A73764X. That May plate also shows the paint down to the water, and the cat.
+- The white cat, x930–985 y1428–1515. Limbs drawn as many short links along a curve blend without a ring at each joint. It was looked at from eight sides.
 
 ## Did not work
-- Only stretching the darkest and palest tones along the hazy side. The middle tones stayed too pale.
-- Taking the lattice from a stretch far along the side. It came out as scallops.
-- Filling the paint behind a lamp from a wide area. It went flat grey, so the bunch below it is turned up instead.
+
+- Sinking the whole boat. It put the deck half a metre too low.
+- Long links for the cat. Each joint showed as a ring.
 
 ## Open
-- Two critics gave 5.5 out of 10, against 1 for the plain blue boat. The whites, the navy, the lamps and the second open pane were changed after that and not judged again.
-- The bridge end is still the softest part.
-- The plain blue band under the paint is too tall. The boat should sit lower or the paint reach further down.
-- The quay side stands in brown shade in the scene, so its blue looks duller than on the river side.
 
-A change to a boat also needs `node tools/boatDecks.mjs` (100 s), and a moved plot needs `node tools/groundZones.mjs`. The unit tests do not notice when these are out of date. `npm run check:assets` does.
+- In June the boat lay 1.2 m further out and 3.6° nearer to parallel with the quay than in April (Rol 751). The scene keeps April, which four standards and the May waterlines fix, so the round end of the white boat stays hidden in A45420S.
+- In October (A47155S) planks showed between the flowers and the water. June was chosen.
+- The plate shows only the stern of the launch. Its length and well are inferred.
+- The back and the tail of the cat follow the Egyptian type. No plate shows them.
+- The moulding under the flowers rises with the deck at the far end. Ours is level.
