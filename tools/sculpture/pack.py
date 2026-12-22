@@ -262,6 +262,11 @@ if __name__ == '__main__':
     v = v @ np.array([[np.cos(r), 0, -np.sin(r)], [0, 1, 0], [np.sin(r), 0, np.cos(r)]])
     lv, lf = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=a.faces, agg=4)
     fv, ff = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=a.far, agg=4)
+    # Deep carving stops the first pass early.
+    for _ in range(6):
+        if len(ff) <= a.far * 1.1:
+            break
+        fv, ff = fast_simplification.simplify(fv.astype(np.float32), ff.astype(np.int32), target_count=a.far, agg=9)
     log('reduced', len(lf), len(ff))
     hn = normals(v, f)
     tree = cKDTree(v)

@@ -71,6 +71,6 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 ## Figure with the garland, decorators' court
 
 - Plates: A47966S (2000 pixels, the figure about 600 high) and A47965S from the same spot. Sculptor not known yet.
-- Shape: `tools/sculpture/court/`. Body from the sharpened photograph, head and raised hand from a restored crop of it, roses carved at 39 places read off the photograph.
+- Shape: `tools/sculpture/court/`. Body from the sharpened photograph, head and raised hand from a restored crop of it, roses and leaves carved over the planed garland and cut deeper where the photograph shows a hollow.
 - Seen: the outline from the west, her pose, the cap of hair with its lit edge, the raised hand with its fold, the garland in three swags of roses with fluted bands, the plinth of two blocks. Inferred: the features of the face, which is in shade, the lowered hand, the far side, the whole back, and every rose that the camera did not see.
-- Place, from the ground line of the plinth in A47965S: about 0.3 m nearer the camera than the air photograph gave. Height 1.95 m on a plinth of 0.51 m.
+- Place, from the ground line of the plinth in A47965S: about 0.3 m nearer the camera than the air photograph gave. Height 1.95 m with the slab under the feet, on a plinth of 0.51 m.

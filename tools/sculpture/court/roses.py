@@ -8,13 +8,23 @@ def axis(a,b):a,b=np.array(a),np.array(b);e=b-a;t=np.clip((v-a)@e/(e@e),0,1);ret
 arm=np.minimum.reduce([axis([-.148,.32,.03],[-.150,.14,.05]),axis([-.150,.14,.055],[-.1505,.0,.0625]),axis([-.150,.0,.0625],[-.150,-.075,.066])+.006,axis([.150,.33,.03],[.168,.19,.035]),axis([.10,.33,.0],[.165,.17,.02])])
 right=S((np.interp(y,[-.5,-.44,-.42,-.3,-.12,-.04],[-.082,-.086,-.098,-.100,-.112,-.128])-x)/.012)*S((.092-z)/.01);left=S((x-np.interp(y,[-.5,-.2,0,.1,.2,.3,.4],[.105,.110,.107,.100,.095,.105,.115]))/.012)*S((np.interp(y,[-.5,-.1,.1,.4],[.075,.05,.03,.03])-z)/.012)
 back=S((-.028-z)/.010)
+inner=S((-.048-x)/.012)*S((.040-z)/.010)*S((-.10-y)/.02)
+right=np.maximum(right,inner)
 g=np.maximum(np.maximum(right,left)*S((arm-.027-.012*S((y-.22)/.08)*(x<0))/.008),back)
 # plain ties, the fluted band and the plain top on the shoulder
 band=np.where(x<0,-.405,-.363);band=-.395+(band+.395)*S((z+.055)/.03)
 ties=np.minimum.reduce([S((abs(y-.157)-.012)/.008),S((abs(y+.067)-.012)/.008),S((abs(y-band)-.022)/.006)])
-g*=ties*S((.385-y)/.03)*S((y+.492)/.006)
+g*=ties*S((.385-y)/.03)*np.where(x>.096,S((y+.512)/.005),S((y+.494)/.005))
 g*=1-S((np.linalg.norm(v-np.array([.150,.378,.012]),axis=1)<.05).astype(float))
-np.save('g.npy',g)
+# plane the garland smooth first: the shaping model left cracked rock there
+import scipy.sparse as sp
+e=m.edges_unique;A=sp.coo_matrix((np.ones(2*len(e),'f4'),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(v),)*2).tocsr();A=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
+wg=(np.clip(g*1.3,0,1)*.9)[:,None]
+for _ in range(160):v=v+(A@v-v)*wg
+m=trimesh.Trimesh(v,f,process=False);n=np.asarray(m.vertex_normals)
+n=n+0
+for _ in range(25):n=A@n
+n/=np.linalg.norm(n,axis=1)[:,None]
 # roses seen in the photograph: X,Y,r on the two right-hand panels of ro.jpg
 P4=[(1760,390,45),(1690,640,40),(1685,770,50),(1700,170,50),(1610,400,45),(1760,500,40),(1580,500,35),(1540,420,35),(1540,590,45),(1610,740,40),(1520,680,35),(1800,660,40),(1530,250,40),(1800,190,40),(1590,1000,45),(1660,980,45),(1520,930,35),(1760,960,45),(1810,1010,35),(1700,1060,40),(1520,1070,40),(1610,1080,35)]
 P3=[(1380,870,50),(1200,830,35),(1130,870,35),(1290,810,40),(1370,1040,50),(1290,900,40),(1210,940,40),(1240,1010,45),(1130,960,35),(1310,1110,45),(1270,420,40),(1350,200,40),(1270,540,40),(1200,470,35),(1370,330,40),(1270,300,45),(1380,450,40),(1230,230,35)]
@@ -34,7 +44,7 @@ I=trimesh.ray.ray_pyembree.RayMeshIntersector(m,scale_to_box=False);loc,ri,ti=I.
 Kv=cKDTree(v);_,iv=Kv.query(loc);seen=[(p,rp[i]/6/sc*1.0) for p,i,j in zip(loc,ri,iv) if g[j]>.3];print('seen roses on the garland',len(seen),'of',len(pts),'radius',np.mean([r for _,r in seen]))
 rng=np.random.default_rng(3);cen=[p for p,_ in seen];rad=[r for _,r in seen]
 idx=np.nonzero(g>.75)[0];idx=rng.permutation(idx)[:60000]
-for ro,gap in((.0235,1.0),(.0190,.92),(.0145,.86),(.0115,.80),(.0085,.8)):
+for ro,gap in((.0215,.88),(.0180,.84),(.0145,.78),(.0118,.64)):
     for i in idx:
         r=ro*rng.uniform(.9,1.1)
         e=np.linalg.norm(np.array(cen)-v[i],axis=1)
@@ -45,18 +55,27 @@ _,ic=Kv.query(cen)
 nb=Kv.query_ball_point(cen,rad*1.35)
 for c0,r,i,ids in zip(cen,rad,ic,nb):
     ids=np.array(ids);nn=n[Kv.query_ball_point(c0,r*.6)].mean(0);nn/=np.linalg.norm(nn);ids=ids[(n[ids]@nn)>.2]
-    u=np.cross([0,1,0],nn);u/=np.linalg.norm(u)+1e-9;w=np.cross(nn,u);e=v[ids]-c0;X,Y=e@u,e@w;ph=rng.uniform(0,6.28);th=np.arctan2(Y,X)+ph
-    rho=np.hypot(X,Y)/r*(1+rng.uniform(.015,.05)*np.cos(rng.integers(4,7)*th+ph))                                             # five outer petals
-    dome=np.sqrt(np.clip(1-(rho/1.08)**2,0,1))
-    if r>.0105:
-        turn=(rho*1.9+th/(2*np.pi)*(1 if rng.random()<.5 else -1))%1                        # petals wound round the heart, each a low step
-        step=np.where(turn<.72,turn/.72,(1-turn)/.28);fade=S((rho-.12)/.12)*S((1.05-rho)/.15)
-        hh=dome*.62+.24*(step-.5)*fade+.16*np.exp(-(rho/.16)**2)
-        hh+=-.10*np.exp(-((np.abs(((th*5/(2*np.pi))%1)-.5))/.05)**2)*S((rho-.6)/.2)*S((1.05-rho)/.1)
-    else:                                                                                   # a leaf or bud with a middle rib
-        a1=X*np.cos(ph)+Y*np.sin(ph);b1=-X*np.sin(ph)+Y*np.cos(ph);l=np.hypot(a1/1.25,b1/.8)/r;hh=np.sqrt(np.clip(1-l*l,0,1))*.7-.16*np.exp(-(b1/r/.09)**2)*S((1-l)/.3)
-    amp=.0108*(r/.0185)**.7;hh=hh*amp;b=hh>H[ids];H[ids[b]]=hh[b]
+    u=np.cross([0,1,0],nn);u/=np.linalg.norm(u)+1e-9;w=np.cross(nn,u);e=v[ids]-c0;X,Y=e@u/r,e@w/r;ph=rng.uniform(0,6.28);hh=np.zeros(len(ids))
+    if r>.0128:                                                                             # overlapping petals, cut as low discs with a sharp edge, in rings round the heart
+        sx,sy=1+.10*np.cos(ph),1-.10*np.cos(ph);X,Y=X/sx,Y/sy
+        for ring,(k,at,pr,base) in enumerate(((6,.64,.50,.10),(5,.42,.38,.36),(3,.20,.27,.60),(1,.03,.15,.78))):
+            for j in range(k):
+                t=ph+ring*.5+(j+rng.uniform(-.13,.13))*2*np.pi/k;a=at*rng.uniform(.93,1.07);px,py=a*np.cos(t),a*np.sin(t);dx,dy=X-px,Y-py;rr=np.hypot(dx,dy)/(pr*rng.uniform(.9,1.1))
+                out=(dx*np.cos(t)+dy*np.sin(t))/pr                                          # every petal lifts towards its rim
+                hh=np.maximum(hh,np.where(rr<1,base+.16+.13*out-.10*rr**4,0)*S((1-rr)/.10))
+        hh-=.20*np.exp(-(np.hypot(X,Y)/.07)**2)
+    else:                                                                                   # leaves, pointed, with a middle rib and two lit halves
+        a1=X*np.cos(ph)+Y*np.sin(ph);b1=-X*np.sin(ph)+Y*np.cos(ph);wd=.85*np.clip(1-(a1/1.3)**2,0,1)**.8;l=np.abs(b1)/np.maximum(wd,1e-3);hh=np.where(np.abs(a1)<1.3,(.50+.25*l-.35*l**4)*S((1-l)/.18),0)-.15*np.exp(-(b1/.07)**2)*(wd>.1);hh=np.maximum(hh,0)
+    amp=.0088*(r/.0166)**.4;hh=hh*amp;b=hh>H[ids];H[ids[b]]=hh[b]
+# where the photograph shows this very stone, its own light and dark cut the last lines
+P=(v-o)@R.T;dep=-(P[:,2]);px=(cx+P[:,0]/dep*D*sc)*6;py=(cy-P[:,1]/dep*D*sc)*6
+gr=cv2.cvtColor(V[...,:3],cv2.COLOR_BGR2GRAY).astype('f4');dg=cv2.GaussianBlur(gr,(0,0),2.6)-cv2.GaussianBlur(gr,(0,0),13);Am=cv2.erode((V[...,3]>127).astype('u1'),np.ones((9,9)))>0
+ix=np.clip(px.round().astype(int),0,1535);iy=np.clip(py.round().astype(int),0,1535);face=(n*((o-v)/np.linalg.norm(o-v,axis=1)[:,None])).sum(1);cand=np.nonzero((g>.05)&(face>.25)&Am[iy,ix])[0]
+ry=(o-v[cand]);ry/=np.linalg.norm(ry,axis=1)[:,None];vis=~I.intersects_any(v[cand]+n[cand]*2e-3,ry);cand=cand[vis];dv=dg[iy[cand],ix[cand]];dv=dv/dv.std();print('from the photograph',len(cand))
+cut=np.zeros(len(v));cut[cand]=.0014*np.clip(dv,-1.6,.7)*S((face[cand]-.25)/.3)
 side=S((.035-z)/.02)*S((.019-abs(y-band))/.006);q=np.where(abs(n[:,0])>abs(n[:,2]),z,x)
-flute=-.0022*(1-abs(np.sin(np.pi*q/.0125)))**2*side*(abs(n[:,1])<.6)*np.maximum(np.maximum(right,left)*S((arm-.027)/.008),back)
-w=v+n*((H-.0042)*g+flute)[:,None]
+flute=-.0036*(1-abs(np.sin(np.pi*q/.0125)))**2*side*(abs(n[:,1])<.6)*np.maximum(np.maximum(right,left)*S((arm-.027)/.008),back)
+foot=S((x-.100)/.004)*S((.0145-abs(y+.5290))/.003)*(abs(n[:,1])<.6);flute-=.0036*(1-abs(np.sin(np.pi*q/.0125)))**2*foot
+swell=.007*S((x-.09)/.02)*np.clip(1-((y+.452)/.046)**2,0,1)**.6*(abs(n[:,1])<.8)
+w=v+n*((H-.0056+cut)*g+flute+swell)[:,None]
 np.savez('Wr.npz',v=w.astype('f4'),f=f,up=1)
