@@ -43,7 +43,7 @@
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                             | stand-in      |
 | 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32                                       | first version |
 |  26 river | Paul-René                                     | None     |                                                             | stand-in      |
-|        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                           | first version |
+|        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                           | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel                                   | first version |
 |        29 | Paul Dumas, wallpaper                         | Photo    | MAD-Dumas. Herbst 25                                        | first version |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                   | stand-in      |

@@ -90,23 +90,6 @@ The [report plate](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/111/100/314/67/2
 
 Run `max_sign.py` for the sign, `max_prints.py` for the atlas and `max.mjs` for the display.
 
-## Paul Kiss
-
-Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.
-
-| Object                                                              | Standing          | Basis                                                                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FERRONNERIE and PAUL KISS, posts, transom, kick panels, pale handle | Documented        | A45530, straightened at the glass. Good to 6 cm across                                                                                                                                                                                                                                                           |
-| Orange-brown clusters at the ends of the upper line                 | Partly documented | Colour and outline on A45530. That they are iron roses is inferred                                                                                                                                                                                                                                               |
-| Grille with bathers, lilies and pheasants                           | Documented        | Clouzot, _La ferronnerie moderne_, 1925, plate 32, in the [museum's PDF, page 25](https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf), and [report III, plate LIII](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.3/169/100/318/29/289). Rods traced on both and on the museum's photograph (`kiss_trace.py`) |
-| Size of the grille                                                  | Inferred          | 3.5 m, to suit the opening                                                                                                                                                                                                                                                                                       |
-| Two stands, round table, mottled vase                               | Documented        | Clouzot, plate 32, captioned "ensemble de la boutique du pont Alexandre III". Fine ornament is simplified                                                                                                                                                                                                        |
-| Bowl and stepped lamp on the stands                                 | Partly documented | The plate cuts them off just above their feet                                                                                                                                                                                                                                                                    |
-| Wall lights and chandelier                                          | Inferred here     | Real works of 1925 from Clouzot, plate 33. Nothing shows that they hung in this shop                                                                                                                                                                                                                             |
-| Arrangement, floor, colours                                         | Inferred          | One pale object at the height of a stand's marble top shows in the left light on A45530                                                                                                                                                                                                                          |
-
-Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` for the display.
-
 ## Le Batik Français
 
 Two photographs: the [report plate XV](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0095), from the right, and [EALP 0 223](https://dr.madparis.fr/IMG/jpg/ealp_0_223.jpg), from the front and very sharp. The ironwork is the same in both. The displays differ: **we show the one in plate XV**, because that is the comparison photograph.
@@ -123,3 +106,36 @@ Two photographs: the [report plate XV](https://cnum.cnam.fr/pgi/sresrech.php?4XA
 | Colours                                                               | Inferred          |                                                                                                   |
 
 Run `batik_iron.py` for the traced ironwork, `batik_prints.py` for the atlas and `batik.mjs` for the shop.
+
+## René Herbst
+
+Two views of the front solved together: [report plate XXX](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0125), which we compare with, and Herbst's own plate 37. Five pictures of the room at MAD Paris ([69b](https://dr.madparis.fr/IMG/jpg/maciet-309-20-69_expo-1925-herbst2.jpg), [71c](https://dr.madparis.fr/IMG/jpg/maciet-309-20-71_expo-1925-herbst3.jpg)). The arrangement changed between the pictures. **We show plate XXX**.
+
+| Object                                                                                      | Standing                | Basis                                                                                                               |
+| ------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Porch, posts, door on the left cheek, hanging lamp                                          | Documented              | Plates XXX and 37                                                                                                   |
+| Figure with an arm flung out, striped wrap                                                  | Documented              | Outline and every stripe from plate XXX. The face can hardly be read, so only a nose is shown. The back is inferred |
+| Two pale motifs on the door                                                                 | Documented              | The plate itself, straightened. What they show cannot be read                                                       |
+| Slatted armchair, bowl, book rest, shelf of books                                           | Documented              | Plate XXX. Titles are not legible                                                                                   |
+| Wallpaper, lamp standard, pottery stand, sideboard with harlequin, painting, rug, tub chair | Documented for the shop | 69b and 71c. Their place on this day is partly inferred. In plate XXX the left wall reads darker and more broken    |
+| Voile across the river window                                                               | Documented              | Plate XXX                                                                                                           |
+| Colours, porch floor                                                                        | Inferred                |                                                                                                                     |
+
+Run `herbst_prints.py` with the scan for the atlas and `herbst.mjs` for the shop.
+
+## Paul Kiss
+
+Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.
+
+| Object                                                              | Standing          | Basis                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FERRONNERIE and PAUL KISS, posts, transom, kick panels, pale handle | Documented        | A45530, straightened at the glass. Good to 6 cm across                                                                                                                                                                                                                                                           |
+| Orange-brown clusters at the ends of the upper line                 | Partly documented | Colour and outline on A45530. That they are iron roses is inferred                                                                                                                                                                                                                                               |
+| Grille with bathers, lilies and pheasants                           | Documented        | Clouzot, _La ferronnerie moderne_, 1925, plate 32, in the [museum's PDF, page 25](https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf), and [report III, plate LIII](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.3/169/100/318/29/289). Rods traced on both and on the museum's photograph (`kiss_trace.py`) |
+| Size of the grille                                                  | Inferred          | 3.5 m, to suit the opening                                                                                                                                                                                                                                                                                       |
+| Two stands, round table, mottled vase                               | Documented        | Clouzot, plate 32, captioned "ensemble de la boutique du pont Alexandre III". Fine ornament is simplified                                                                                                                                                                                                        |
+| Bowl and stepped lamp on the stands                                 | Partly documented | The plate cuts them off just above their feet                                                                                                                                                                                                                                                                    |
+| Wall lights and chandelier                                          | Inferred here     | Real works of 1925 from Clouzot, plate 33. Nothing shows that they hung in this shop                                                                                                                                                                                                                             |
+| Arrangement, floor, colours                                         | Inferred          | One pale object at the height of a stand's marble top shows in the left light on A45530                                                                                                                                                                                                                          |
+
+Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` for the display.

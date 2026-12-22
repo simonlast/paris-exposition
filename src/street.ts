@@ -16,9 +16,8 @@ import { dumas, dumasZ } from './dumas.ts'
 import { tetard } from './tetard.ts'
 import { eastBay, eastEnd, eastPair } from './eastStock.ts'
 import { westBay, westEnd, westShallow, redfernSide } from './westDisplay.ts'
-import { herbstDisplay } from './herbstDisplay.ts'
-import { herbstShell, herbstZ } from './herbstShell.ts'
-import { herbstName } from './herbstName.ts'
+import { herbst as herbstShop } from './herbst.ts'
+import { decorator } from './herbstPlan.ts'
 import { pleyelDisplay } from './pleyelDisplay.ts'
 import { quayWindow, insetShop, quayInset, quayShift } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
@@ -450,7 +449,7 @@ function block(
     if (twin) shift = index === 0 ? acropoleZ - z : -twinShift
     // Two independent opposite glass views put the Herbst opening about
     // half a metre south of its nominal centre.
-    if (southEast && !outer && index === 2) shift = herbstZ - z
+    if (southEast && !outer && index === 2) shift = decorator.z - z
     // Both fronts were measured in metres. Keep them full size and take
     // up the bay in the jambs.
     const max = side < 0 && sign < 0 && index === 5
@@ -613,10 +612,8 @@ function block(
     if (!herbst || outer) put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
     if (herbst && !outer) {
-      at(x, deck(0, z), herbstZ, -Math.PI / 2)
-      herbstShell(put, m, cube, plane)
-      put(herbstName(), m.stone, 0x39332e, 0, 2.839, -0.06, 1, 1, 1)
-      herbstDisplay(put, m, cube)
+      at(x, deck(0, z), decorator.z, -Math.PI / 2)
+      herbstShop(put, m, cube, plane)
     }
     // A47154 looks past Lina Mouton. In A45530 the two eastern shades
     // sit on the far halves of their pairs. A third faces the avenue.
@@ -782,7 +779,7 @@ function block(
         ? s < 0
           ? [[-(piers[2] + 3 * piers[3]) / 4, 1.94]]
           : [
-              [herbstZ, 1.32],
+              [decorator.z, 1.74],
               [dumasZ, 1.6],
             ]
         : side < 0 && long && s < 0
@@ -1203,6 +1200,10 @@ export function street(scene: T.Scene, m: Finishes) {
     {
       site: new T.Vector3(-11.25, 2, 45.5),
       stock: m.batik.filter((s) => !/gloss|glaze|wood/.test(s.geometry.name)),
+    },
+    {
+      site: new T.Vector3(10.5, 2, decorator.z),
+      stock: m.herbst.filter((s) => !/wood/.test(s.geometry.name)),
     },
     {
       site: new T.Vector3(11.25, 2, -46.5),
