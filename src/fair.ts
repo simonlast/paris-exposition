@@ -2,20 +2,24 @@
 // inside it, and everything beyond is scenery. Move a point here and the paths,
 // the landings and the haze all follow.
 //
-// Traced from Plumet's plan of 1925, which draws the fence and names the gates,
-// with the esplanade set by the air photograph of 24 May 1925. Three places go
+// Traced from the detail plans of the official report of 1931 and Plumet's plan
+// of 1925, which draw the fence and name the gates, with the esplanade set by
+// the air photograph of 24 May 1925. See docs/places/outline.md. Some places go
 // beyond the fence on purpose: the arrival in front of the Porte d'Honneur, the
 // arrival at the Porte de la Concorde, and the two station trenches, which the
-// fair surrounds.
+// fair surrounds. It also takes in the street before three gates, from where
+// they were photographed.
 type Point = readonly [x: number, z: number]
 export const outline: readonly Point[] = [
   // Right bank, from the Place de l'Alma to the Pont des Invalides
   [-724, -6],
-  [-678, -48],
+  [-692, -31],
+  [-681, -45],
+  [-659, -53],
   [-590, -57],
   [-450, -72],
-  [-320, -85],
-  [-285, -92],
+  [-370, -80],
+  [-280, -90],
   [-244, -88],
   // Around the Grand Palais
   [-242, -192],
@@ -33,6 +37,8 @@ export const outline: readonly Point[] = [
   [128, -240],
   [142, -268],
   // The gardens to the Place de la Concorde
+  [178, -253],
+  [287, -210],
   [336, -191],
   [396, -191],
   [396, -128],
@@ -45,40 +51,339 @@ export const outline: readonly Point[] = [
   // East side of the esplanade
   [116, 122],
   [116, 222],
-  [126, 238],
-  [126, 586],
+  [117, 245],
+  [122.2, 247],
+  [122.2, 274],
+  [122.2, 282],
+  [157, 286],
+  [157, 312],
+  [120.5, 314],
+  [120.6, 586],
   // West side
-  [-124, 586],
+  [-125.4, 586],
+  [-125.4, 448],
+  [-142, 444],
+  [-142, 419],
+  [-125.4, 415],
+  [-125.4, 340],
+  [-154, 332],
+  [-154, 282],
+  [-125.4, 278],
+  [-125.4, 226],
+  [-124, 224],
   [-124, 146],
-  [-195, 149],
-  [-207, 134],
+  // Round the toy village
+  [-147, 141],
+  [-199, 147],
+  [-208, 140],
   // Left bank to the Pont de l'Alma, and back across the river
   [-245, 143],
-  [-400, 158],
-  [-550, 168],
+  [-380, 150],
+  [-549, 166],
   [-700, 182],
   [-848, 197],
   [-864, 180],
   [-866, 143],
   [-780, 14],
 ]
-// The entrances named on the plan.
-export const gates: readonly { name: string; x: number; z: number }[] = [
-  { name: 'Porte d’Honneur', x: 0, z: -188 },
-  { name: 'Porte Grand Palais', x: -44, z: -273 },
-  { name: 'Porte Jean Goujon', x: -190, z: -368 },
-  { name: 'Porte Victor-Emmanuel III', x: -262, z: -80 },
-  { name: 'Porte Albert Iᵉʳ', x: -590, z: -57 },
-  { name: 'Porte de l’Alma', x: -850, z: 188 },
-  { name: 'Porte Latour-Maubourg', x: -238, z: 126 },
-  { name: 'Porte d’Orsay', x: 121, z: 80 },
-  { name: 'Porte de la Concorde', x: 342, z: -152 },
-  { name: 'Porte Université Fabert', x: -124, z: 297 },
-  { name: 'Porte Saint-Dominique Fabert', x: -124, z: 431 },
-  { name: 'Porte Université Constantine', x: 128, z: 296 },
-  { name: 'Porte Saint-Dominique Constantine', x: 128, z: 415 },
-  { name: 'Porte Grenelle Fabert', x: -40, z: 586 },
-  { name: 'Porte Grenelle Constantine', x: 45, z: 586 },
+
+// The entrances, each at the middle of its way through.
+export interface Gate {
+  name: string
+  x: number
+  z: number
+  // Metres of doubt, and what the place and the look were read from.
+  sure: number
+  from: string
+}
+export const gates: readonly Gate[] = [
+  { name: 'Porte d’Honneur', x: 0, z: -188, sure: 0.5, from: 'plan VII, photographs' },
+  { name: 'Porte Grand Palais', x: -44, z: -273, sure: 4, from: 'Plumet' },
+  { name: 'Porte Jean Goujon', x: -190, z: -368, sure: 5, from: 'Plumet' },
+  { name: 'Porte Victor-Emmanuel III, east', x: -223, z: -78, sure: 1.5, from: 'plan VII' },
+  { name: 'Porte Victor-Emmanuel III, west', x: -262, z: -69, sure: 3, from: 'plan IX' },
+  { name: 'Porte Albert Iᵉʳ', x: -594, z: -57, sure: 4, from: 'plan XI' },
+  { name: 'Porte de l’Alma', x: -855, z: 188, sure: 8, from: 'plan X, Plumet' },
+  { name: 'Porte Latour-Maubourg, east', x: -190, z: 106, sure: 2, from: 'plan V' },
+  { name: 'Porte Latour-Maubourg, west', x: -244, z: 121, sure: 4, from: 'plan VIII' },
+  { name: 'Porte d’Orsay', x: 107, z: 79.5, sure: 2, from: 'A45692S, A45693S' },
+  { name: 'Porte de la Concorde', x: 345, z: -157, sure: 1.5, from: 'plan VI, photographs' },
+  { name: 'Porte Université-Fabert', x: -123.2, z: 296.8, sure: 0.4, from: 'A73233X, A48046S' },
+  { name: 'Porte Saint-Dominique-Fabert', x: -125.3, z: 431.6, sure: 0.4, from: 'A47249S' },
+  { name: 'Porte Université-Constantine', x: 113.5, z: 292, sure: 0.4, from: 'A47114' },
+  { name: 'Porte Saint-Dominique-Constantine', x: 121, z: 413.3, sure: 0.5, from: 'plan III, A45673S' },
+  { name: 'Porte Grenelle-Fabert', x: -62, z: 576, sure: 0.5, from: 'plan II, Levard’s drawing' },
+  { name: 'Porte Grenelle-Constantine', x: 58.3, z: 576, sure: 0.5, from: 'plan II, Levard’s drawing' },
+]
+
+// What closed the fair between its gates. The roman numbers are the detail
+// plans of the official report of 1931. `sure` is the doubt in metres. Lengths
+// of the fence on the esplanade are built from src/gates/fencePlan.ts, which
+// holds every corner.
+export type Closure = 'boards' | 'building' | 'wall' | 'road gate'
+export interface Section {
+  name: string
+  kind: Closure
+  height: number
+  sure: number
+  from: string
+  line: readonly Point[]
+}
+export const sections: readonly Section[] = [
+  {
+    name: 'Rue Fabert',
+    kind: 'boards',
+    height: 2.4,
+    sure: 0.5,
+    from: 'plans II to IV, A48046S',
+    line: [
+      [-125.4, 226],
+      [-125.4, 272],
+      [-125, 303.5],
+      [-125.4, 327],
+      [-125.5, 585],
+    ],
+  },
+  {
+    name: 'Rue de Constantine',
+    kind: 'boards',
+    height: 2.4,
+    sure: 0.5,
+    from: 'plans II to IV, A47114',
+    line: [
+      [95, 245.5],
+      [120, 245],
+      [122.2, 274],
+      [113.5, 292],
+      [120.2, 313.5],
+      [120.7, 586],
+    ],
+  },
+  {
+    name: 'Rue de Grenelle, west',
+    kind: 'boards',
+    height: 2.4,
+    sure: 0.7,
+    from: 'plan II',
+    line: [
+      [-124.5, 586],
+      [-81, 586],
+      [-70.5, 579.5],
+      [-70.5, 576.7],
+    ],
+  },
+  {
+    name: 'Rue de Grenelle, east',
+    kind: 'boards',
+    height: 2.4,
+    sure: 0.7,
+    from: 'plan II',
+    line: [
+      [66, 577.5],
+      [66, 579.5],
+      [76.5, 587],
+      [120, 587],
+    ],
+  },
+  {
+    name: 'Station trench, west',
+    kind: 'wall',
+    height: 1.1,
+    sure: 1,
+    from: 'plan IV, air photograph',
+    line: [
+      [-124, 118],
+      [-124, 222],
+    ],
+  },
+  {
+    name: 'Station trench, east',
+    kind: 'wall',
+    height: 1.1,
+    sure: 1,
+    from: 'plan IV, air photograph',
+    line: [
+      [113.5, 122],
+      [113.5, 220],
+    ],
+  },
+  {
+    name: 'Quai d’Orsay, east',
+    kind: 'boards',
+    height: 2.6,
+    sure: 2,
+    from: 'plan V, A45692S',
+    line: [
+      [120, 78],
+      [130, 71],
+      [186, 62],
+    ],
+  },
+  {
+    name: 'Toy village',
+    kind: 'boards',
+    height: 3,
+    sure: 1.5,
+    from: 'plan V, A45675S',
+    line: [
+      [-183, 116],
+      [-183, 121],
+      [-202, 123],
+      [-209, 131],
+      [-208, 140],
+      [-199, 147],
+      [-147, 141],
+      [-129, 146],
+    ],
+  },
+  {
+    name: 'Quai d’Orsay, Invalides to the footbridge',
+    kind: 'boards',
+    height: 2.4,
+    sure: 4,
+    from: 'plan VIII',
+    line: [
+      [-245, 108.5],
+      [-243, 133],
+      [-245, 137.5],
+      [-302, 142],
+      [-311, 141],
+      [-315, 143],
+      [-380, 149],
+    ],
+  },
+  {
+    name: 'Quai d’Orsay, footbridge to the Pont de l’Alma',
+    kind: 'boards',
+    height: 2.4,
+    sure: 7,
+    from: 'plans VIII and X',
+    line: [
+      [-385, 149],
+      [-549, 165],
+      [-705, 181],
+      [-848, 196],
+      [-855, 194],
+    ],
+  },
+  {
+    name: 'Pont de l’Alma',
+    kind: 'boards',
+    height: 2.4,
+    sure: 7,
+    from: 'plan X',
+    line: [
+      [-861, 179],
+      [-863, 157],
+    ],
+  },
+  {
+    name: 'Cours Albert Iᵉʳ, west',
+    kind: 'boards',
+    height: 2.4,
+    sure: 4,
+    from: 'plan XI',
+    line: [
+      [-692, -15],
+      [-693, -31],
+      [-681.5, -45],
+      [-660, -47],
+      [-659, -53.5],
+      [-608, -57],
+    ],
+  },
+  {
+    name: 'Cours Albert Iᵉʳ, east',
+    kind: 'boards',
+    height: 2.4,
+    sure: 4,
+    from: 'plans IX and XI',
+    line: [
+      [-580, -58.5],
+      [-531, -60],
+      [-527, -61],
+      [-524, -63.5],
+      [-461, -70],
+      [-450, -71.6],
+      [-370, -80],
+      [-280, -90],
+      [-276, -82],
+    ],
+  },
+  {
+    name: 'Avenue Victor-Emmanuel III',
+    kind: 'boards',
+    height: 2.4,
+    sure: 1.5,
+    from: 'plan VII',
+    line: [
+      [-239, -101],
+      [-240, -134],
+      [-244, -192],
+      [-218, -195.5],
+      [-209, -189],
+      [-189, -210],
+    ],
+  },
+  {
+    name: 'Grand Palais',
+    kind: 'building',
+    height: 20,
+    sure: 2,
+    from: 'plan XII, Plumet',
+    line: [
+      [-189, -225],
+      [-256, -342],
+      [-135, -393],
+      [-47, -380],
+      [-46, -208],
+    ],
+  },
+  {
+    name: 'Petit Palais garden',
+    kind: 'boards',
+    height: 2.4,
+    sure: 2,
+    from: 'plan VI',
+    line: [
+      [43, -206],
+      [58, -208],
+      [70, -212],
+      [117, -228],
+      [138, -235],
+      [141, -245],
+      [138, -260],
+    ],
+  },
+  {
+    name: 'Champs-Élysées gardens',
+    kind: 'building',
+    height: 6,
+    sure: 3,
+    from: 'plan VI',
+    line: [
+      [161, -260],
+      [178, -250],
+      [250, -225],
+      [287, -209],
+      [317, -200],
+      [333, -193],
+      [335, -188],
+    ],
+  },
+  {
+    name: 'Concorde, between the pay desks',
+    kind: 'boards',
+    height: 2.4,
+    sure: 2,
+    from: 'plan VI',
+    line: [
+      [334, -176],
+      [327, -160],
+      [330, -145],
+      [341, -137],
+    ],
+  },
 ]
 
 export function inFair(x: number, z: number) {

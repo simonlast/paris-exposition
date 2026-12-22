@@ -10,8 +10,9 @@ import * as garden from './gardenPavilionSites.ts'
 import * as louvre from './louvreSites.ts'
 import * as diamonds from './diamantaireSites.ts'
 import * as shop from './goldscheiderSites.ts'
+import * as gates from '../gates/plan.ts'
 
-const all = [towers, court, mulhouse, sevres, hotels, louvre, garden, diamonds, shop]
+const all = [towers, court, mulhouse, sevres, hotels, louvre, garden, diamonds, shop, gates]
 const solids = new Map<string, Solid[]>(all.flatMap((m) => Object.entries(m.solids)))
 const moves = new Map<string, Move>(all.flatMap((m) => Object.entries(m.moves)))
 

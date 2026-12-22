@@ -470,7 +470,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "26 September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-constantine-universite-architecte-lucien-woog-et-tour-de-champagne/617a7a42cf8b8968b337a5ab"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-constantine-universite-architecte-lucien-woog-et-tour-de-champagne/617a7a42cf8b8968b337a5ab",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47055S",
@@ -2583,7 +2587,15 @@
   "id": "A48046S",
   "title": "L'Exposition des arts décoratifs, la porte Université-Fabert - A48046S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A48046S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A48046S.jpg",
+  "license": "CC0 1.0",
+  "date": "24 November 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A48046S.jpg",
+  "scan": [
+   1519,
+   2048
+  ]
  },
  {
   "id": "A48047S",
@@ -2595,7 +2607,15 @@
   "id": "A73233X",
   "title": "L'Exposition des arts décoratifs, la porte Université-Fabert - A73233X.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A73233X.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A73233X.jpg",
+  "license": "CC0 1.0",
+  "date": "24 November 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_la_porte_Universit%C3%A9-Fabert_-_A73233X.jpg",
+  "scan": [
+   1519,
+   2048
+  ]
  },
  {
   "id": "A47240S",
@@ -3366,7 +3386,15 @@
   "id": "A45673S",
   "title": "L'Exposition des arts décoratifs, Patio devant la porte Saint-Dominique-Constantine - A45673S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_devant_la_porte_Saint-Dominique-Constantine_-_A45673S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_devant_la_porte_Saint-Dominique-Constantine_-_A45673S.jpg",
+  "license": "CC0 1.0",
+  "date": "8 July 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_devant_la_porte_Saint-Dominique-Constantine_-_A45673S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45674S",
@@ -4702,7 +4730,15 @@
   "id": "A47249S",
   "title": "L'Exposition des arts décoratifs, Porte Saint-Dominique-Fabert - A47249S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_Saint-Dominique-Fabert_-_A47249S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_Saint-Dominique-Fabert_-_A47249S.jpg",
+  "license": "CC0 1.0",
+  "date": "12 May 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_Saint-Dominique-Fabert_-_A47249S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A73779XS",

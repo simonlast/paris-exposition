@@ -22,6 +22,8 @@ import {
   northBollard,
 } from './bridgeSurvey.ts'
 import { gardenHeight, orsayHit } from './outer/plan.ts'
+import { fenceHit } from './gates/fencePlan.ts'
+import { gatesHit } from './gates/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
@@ -489,7 +491,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
-    const half = depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+    const half =
+      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
@@ -640,7 +643,9 @@ export function walkable(x: number, z: number) {
     hitsPomoneGarden(x, z) ||
     hitsPrimavera(x, z) ||
     hitsLife(x, z) ||
-    orsayHit(x, z, 0.35)
+    orsayHit(x, z, 0.35) ||
+    gatesHit(x, z, 0.35) ||
+    fenceHit(x, z, 0.35)
   )
     return false
   if (
@@ -648,7 +653,7 @@ export function walkable(x: number, z: number) {
     x > (z < -130 && z > -190 ? extent.east : 366) ||
     z > 625 ||
     z < -412 ||
-    (z - banks(x) > 146 && Math.abs(x) > 145) ||
+    (z - banks(x) > 146 && Math.abs(x) > (z > 225 ? 160 : 145)) ||
     (z < -180 && x < -245) ||
     (z < -280 && x > 185)
   )

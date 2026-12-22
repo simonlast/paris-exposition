@@ -27,13 +27,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A47114",
-   "score": 90,
-   "guess": "x 165, z 297, looking west (yaw 270). Fair: the north-east wine tower stands behind the gate",
-   "why": "New place: the Constantine gate with its two tall pylons, on the east edge of the site",
-   "owner": "South esplanade"
-  },
-  {
    "id": "CNAM-II-94",
    "score": 90,
    "guess": "x -114, z -146, yaw 155, looking south-south-east. Rough: the right end is nearer, trees stand to the right; the north side is inferred from the shaded front in A45540S",
@@ -363,13 +356,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "A73233X",
-   "score": 70,
-   "guess": "x -150, z 600, looking east (yaw 90). Rough: only the title, which itself has a question mark, gives the place",
-   "why": "Front of a gate with two towers, missing from the building list",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "A46130S",
    "score": 68,
    "guess": "x 80, z -142, yaw -100, looking west. Rough: the tower stands right above this wall, so probably the east end of Belgium",
@@ -389,13 +375,6 @@
    "guess": "x 54, z 154, looking south-west (yaw 212). Rough: the south shop at left, buildings seen through the posts",
    "why": "Place Clichy gallery looking the other way, with the seated statue",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A47249S",
-   "score": 66,
-   "guess": "x -145, z 365, looking east (yaw 90). Rough: the title gives the corner of rue Saint-Dominique and rue Fabert; the street line is an estimate",
-   "why": "The arched mosaic gate on the west side, missing from the building list",
-   "owner": "Italy and the outer pavilions"
   },
   {
    "id": "CNAM-II-8",
@@ -1240,10 +1219,6 @@
    "why": "near-copy of A47249S"
   },
   {
-   "id": "A45673S",
-   "why": "near-copy of A45674S"
-  },
-  {
    "id": "A47959S",
    "why": "near-copy of A47960S"
   },
@@ -1274,10 +1249,6 @@
   {
    "id": "A45617",
    "why": "near-copy of A47997S"
-  },
-  {
-   "id": "A48046S",
-   "why": "near-copy of A48047S"
   },
   {
    "id": "A47198S",

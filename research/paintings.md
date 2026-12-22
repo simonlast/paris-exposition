@@ -151,3 +151,15 @@ The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other h
 The order of the walls round the hall is partly inferred: it follows the months clockwise, and each photograph fixes two neighbours. The upper flower tiles repeat the lower ones, which are better lit. The triangles are redrawn from the photographs.
 
 The passages from the two doors to the hall are plain, because no photograph shows them.
+
+## Papers, mosaics and bills of the street gates
+
+Each picture comes from one autochrome by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. `src/paintings.ts` hangs them, and `paper()` there wraps a picture round a vault or a bowl.
+
+| Picture | Plate | How |
+|---|---|---|
+| `vigne.webp`, the vine paper of the Porte Saint-Dominique-Fabert | A47249S | The pattern repeats every 3.092 m across and 1.008 m up. The wall was squared, its light evened out, the repeats lined up by a slow warp and averaged. That takes away the grain and the bars of the grille in front, and draws nothing new |
+| `nus.webp`, the two reclining figures over its doors | A47249S | Squared and cleaned lightly. The grille's bars were filled from the paint beside them |
+| `mosaic-rim.webp`, `mosaic-column.webp`, `mosaic-bowl.webp` | A45673S | Cut from the two pools of the Porte Saint-Dominique-Constantine and mirrored round the parts that face away |
+| `affiche-nicolas.webp`, `affiche-heidsieck.webp` | A48046S | Squared and cleaned lightly |
+| `affiche-bouteilles.webp` | A48046S | A winter banner covers the top half. Only the line "fines bouteilles" can be read, so only that line is shown |

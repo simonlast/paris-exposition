@@ -18,6 +18,14 @@ import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { outerFrames } from '../outer/frames.ts'
+import { bills, fabertLamps, fence, metroEntrance } from '../gates/fence.ts'
+import { fenceRuns, type FenceRun } from '../gates/fencePlan.ts'
+import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
+import { porteConstantine } from '../gates/constantine.ts'
+import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
+import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
+import { porteFabert } from '../gates/fabert.ts'
+import { porteGrenelle } from '../gates/grenelle.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -81,6 +89,16 @@ export const coursForms = {
   "L'Esprit Nouveau": () => espritNouveau(),
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
+  // The street gates of the esplanade, see src/gates.
+  'Porte Université-Constantine': () => porteConstantine(),
+  'Porte Université-Fabert': () => porteFabert(),
+  'Porte Saint-Dominique-Fabert': porteDominiqueFabert,
+  'Porte Saint-Dominique-Constantine': porteDominiqueConstantine,
+  'Porte Grenelle-Fabert': () => porteGrenelle(91),
+  'Porte Grenelle-Constantine': () => porteGrenelle(92),
+  'Métro Invalides': metroEntrance,
+  'Lamps Fabert': fabertLamps,
+  ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -125,6 +143,17 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   within(outerFrames['Halte-relais'](), halteLawn)
+  within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
+  within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
+  for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
+  for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  const { x, z, hang } = bills()
+  within(
+    streetFrames['Fence Fabert middle']().multiply(
+      new T.Matrix4().makeRotationY(-Math.PI / 2).setPosition(x, 0, z),
+    ),
+    hang,
+  )
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
