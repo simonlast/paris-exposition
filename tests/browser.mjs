@@ -242,7 +242,8 @@ async function exercise(mobile, part = 'all') {
       // Straight up, still facing the same way.
       const { x, z, yaw } = await pose()
       assert.deepEqual([x, z, yaw], [from.x, from.z, from.yaw])
-      for (let i = 0; i < 16; i++) await away(false)
+      // As after a slow frame, which merges many scrolls into one event.
+      await page.mouse.wheel(0, 16 * (process.platform === 'darwin' ? -200 : 200))
       await rest((p) => p.air === 0 && p.y === 1.62, 'scrolling down lands')
       const p = await pose()
       assert.deepEqual([p.x, p.z, p.yaw, p.pitch], [from.x, from.z, from.yaw, 0])
