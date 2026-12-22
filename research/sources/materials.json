@@ -401,6 +401,21 @@
    "bridge/facade-relief.webp"
   ]
  },
+ "oak_veneer_01": {
+  "type": "material",
+  "title": "Oak Veneer 01",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/oak_veneer_01",
+  "licence": "CC0 1.0",
+  "shows": "Scanned oak that gives solid timber its figure and pores. Colour, boards and wear come from the photographs.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "bridge/oak.webp"
+  ]
+ },
  "periwinkle_plant": {
   "type": "material",
   "title": "Periwinkle Plant",

@@ -129,6 +129,7 @@ export async function streetMaterials(
     polish,
     smudge,
     satin,
+    oak,
     linaStock,
     linaSky,
     fanSky,
@@ -163,6 +164,7 @@ export async function streetMaterials(
     image('Marble006-roughness', false),
     image('SurfaceImperfections001', false),
     image('Metal032', false),
+    loader.loadAsync('./bridge/oak.webp'),
     stock,
     loader.loadAsync(linaSkyURL),
     loader.loadAsync(fanSkyURL),
@@ -383,7 +385,8 @@ export async function streetMaterials(
   sunlitGlass.color.setHex(0x6f6f6f)
   sunlitGlass.metalness = 0
   sunlitGlass.roughness = 0.245
-  for (const tex of [veins, polish, smudge, satin]) tex.wrapS = tex.wrapT = T.RepeatWrapping
+  oak.anisotropy = 8
+  for (const tex of [veins, polish, smudge, satin, oak]) tex.wrapS = tex.wrapT = T.RepeatWrapping
   // Photographed marbles and mosaics of the French gallery, still polished.
   galleryStone.colorSpace = T.SRGBColorSpace
   galleryStone.anisotropy = 8
@@ -583,6 +586,7 @@ export async function streetMaterials(
     court,
     satin,
     smudge,
+    oak,
     marble,
     gallery,
     brick,
