@@ -420,6 +420,9 @@ function exposure(id: string): {
       return { sun: paris(269, 14.6), haze: 0.95, strength: 1.9, sky: 1.2, environment: 1 }
     case 'CNAM-II-79':
       return { sun: paris(180, 8.6), haze: 0.15, strength: 4.4, sky: 0.9, environment: 0.75 }
+    // The court of Austria on a clear afternoon. The west faces of the posts are bright.
+    case 'CNAM-II-69':
+      return { sun: paris(190, 15.2), haze: 0.15, strength: 4.4, sky: 0.9, environment: 0.75 }
     case 'CNAM-II-73':
       return { sun: paris(180, 7.2), haze: 0.2, strength: 4.4, sky: 0.85, environment: 0.7 }
     case 'A47916S':

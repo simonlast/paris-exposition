@@ -132,7 +132,7 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
 
 - Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
-- Built by "Map the fair's exact outline", which also built Greece and Denmark and takes Turkey, Switzerland and Austria.
+- Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria and Switzerland, and takes Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
 - Open: the inside, which is on plan VII.
@@ -152,6 +152,27 @@ By Kay Fisker. Code in `src/outer/danemark.ts`, measures in `src/outer/danemarkP
 - Everything is counted in courses of 0.19 m: bricks on edge, then white stone. The house is the same after a half turn.
 - The bricks use the shader of the Dutch pavilion turned a quarter, so a course is one quad.
 - Open: the bronze warrior at the south-east corner, seen in A47119S, and the inside.
+
+## The house of Swiss tourism (plot 81)
+
+Code in `src/outer/suisse.ts`, measures in `src/outer/suissePlan.ts`. [Measurements](../../research/atlas/switzerland.md).
+
+- A ministry photograph, which we may only link, fits plan V to about 5 cm. A45553 shows the east side in colour behind the Greek house.
+- Plan V fits the air photograph well at the bridge but drifts to the west. Here it is tied to the two trees in the photograph, to the Greek house and to the vertical air photograph. Those three agree on a place 2 m east of the plan.
+- Open: the pictures above the white beam, which cannot be read, and the rooms.
+
+## The Austrian pavilion (plot 63)
+
+By Josef Hoffmann, with Oskar Strnad's organ tower and Peter Behrens's glass house. Code in `src/outer/autriche.ts` and its neighbours, measures in `src/outer/autrichePlan.ts`. [Measurements](../../research/atlas/austria.md).
+
+- Every wall is one section, `section` in `src/outer/swell.ts`. Change it there and the whole building follows.
+- Three photographs with solved cameras agree with plan VI to a few centimetres. Do not move the pavilion.
+- Its terrace and that of the Japanese restaurant stand on piles over the low quay. `underTerraces` in `src/model.ts` holds the ends of that stretch.
+- Open: the rooms, which the museum in Vienna has photographed one by one; the standing figure in a tub, the bronze and the reclining figure over the court; the name below the flutes.
+
+## The Japanese restaurant (plot 62b)
+
+Code in `src/outer/japonRestaurant.ts`, measures in `src/outer/japonPlan.ts`. Walls from plan V, roofs and parasols from A-144_0025. No view from the ground is known, so the rest follows the Japanese house.
 
 ## Plans from the official report
 

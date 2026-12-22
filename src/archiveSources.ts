@@ -113,6 +113,22 @@ export const archiveSources: Target[] = [
     licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
   },
   {
+    id: 'CNAM-II-69',
+    title: "Pavillon de l'Autriche · Josef Hoffmann, architect",
+    kind: 'Period photograph',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0225',
+    credit:
+      'Rapport général, vol. II, pl. LXIX · Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr',
+    locator: 'CNAM-II-69',
+    question: 'Whose name stands below the pair of flutes?',
+    related: 'A45712S',
+    preview: 'photos/cnum/CNAM-II-69.jpg',
+    full: 'photos/cnum/CNAM-II-69.jpg',
+    size: '960 × 686',
+    license: 'Non-commercial reuse · terms',
+    licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
+  },
+  {
     id: 'CNAM-II-73',
     title: 'Pavillon du Danemark · Kay Fisker, architect',
     kind: 'Period photograph',

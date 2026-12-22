@@ -40,7 +40,10 @@ import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { espagne } from '../outer/espagne.ts'
+import { autriche } from '../outer/autriche.ts'
+import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
+import { suisse } from '../outer/suisse.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
@@ -214,7 +217,10 @@ export const coursForms = {
   Berry: () => berryFarm(),
   URSS: () => ussr(),
   Espagne: () => espagne(),
+  Autriche: () => autriche(),
+  'Restaurant japonais': () => japonRestaurant(),
   Danemark: () => danemark(),
+  Suisse: () => suisse(),
   Grèce: () => grece(),
   Yougoslavie: () => yougoslavie(),
   Transformer: () => transformer(),

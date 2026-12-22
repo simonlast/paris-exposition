@@ -448,6 +448,26 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 2000 / 1516,
   },
   {
+    // The covered way of Josef Hoffmann's pavilion across its court. Solved on plan VI and the
+    // fillets of the walls together with a photograph of the museum in Vienna.
+    id: 'CNAM-II-69',
+    name: 'Austrian pavilion',
+    scope: 'Covered way and court',
+    plate: 'Cnum',
+    preview: true,
+    stop: 0,
+    ref: '63',
+    x: 86.607,
+    y: 1.62,
+    z: -92.865,
+    eye: 1.465,
+    yaw: 115.6,
+    pitch: 0,
+    fov: 45.4,
+    shift: 0,
+    aspect: 960 / 686,
+  },
+  {
     // Kay Fisker's house from its east door. Solved on the plan and the brick courses, to about 4
     // pixels of 616. The west door is the same by a half turn, but its small plate is turned.
     id: 'CNAM-II-73',

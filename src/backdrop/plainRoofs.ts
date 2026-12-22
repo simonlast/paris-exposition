@@ -20,12 +20,10 @@ const tile = 0x8c5a40,
   stone = 0xd8ccb5,
   cream = 0xd6ccb8
 const covers: Record<string, [Cover, number]> = {
-  '63': ['long', lead],
   '72': ['hip', tile],
   '73': ['hip', lead],
   '74': ['lantern', lead],
   '78': ['dome', cream],
-  '81': ['hip', slate],
   '82': ['terrace', slate],
   '85': ['sheds', glazing],
   '85b': ['sheds', zinc],
@@ -181,7 +179,7 @@ function strip(m: Mass, x: number, z: number, wide: number, long: number, y: num
 
 export const plain = (p: Place) =>
   !!covers[p.ref] &&
-  (['hall', 'gallery'].includes(p.kind) || p.ref === '63') &&
+  ['hall', 'gallery'].includes(p.kind) &&
   !(p.ref === '78' && p.d > 20)
 
 export function plainRoofs(m: Mass) {
