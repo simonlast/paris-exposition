@@ -96,26 +96,40 @@ export function installPipelines() {
       g.getParameter(g.COLOR_WRITEMASK).join(''),
       g.isEnabled(g.SAMPLE_ALPHA_TO_COVERAGE) ? 'coverage' : '',
     ].join(' ')
+  const note = (g, mode) => {
+    if (!found) return
+    const program = g.getParameter(g.CURRENT_PROGRAM)
+    const parts = {
+      layout: layout(g, program),
+      target: target(g),
+      blending: blending(g),
+      shape: mode > 3 ? 'triangles' : mode ? 'lines' : 'points',
+    }
+    const id = Object.values(parts).join('|')
+    let rows = found.get(program)
+    if (!rows) found.set(program, (rows = new Map()))
+    const row = rows.get(id)
+    if (row) row.draws++
+    else rows.set(id, { ...parts, draws: 1, mesh: window.drawing })
+  }
   for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
     const draw = gl[name]
     gl[name] = function (...a) {
-      if (found) {
-        const program = this.getParameter(this.CURRENT_PROGRAM)
-        const parts = {
-          layout: layout(this, program),
-          target: target(this),
-          blending: blending(this),
-          shape: a[0] > 3 ? 'triangles' : a[0] ? 'lines' : 'points',
-        }
-        const id = Object.values(parts).join('|')
-        let rows = found.get(program)
-        if (!rows) found.set(program, (rows = new Map()))
-        const row = rows.get(id)
-        if (row) row.draws++
-        else rows.set(id, { ...parts, draws: 1, mesh: window.drawing })
-      }
+      // Joined drawing starts with a draw of nothing.
+      if (a[name.startsWith('drawElements') ? 1 : 2]) note(this, a[0])
       return draw.apply(this, a)
     }
+  }
+  const extension = gl.getExtension
+  gl.getExtension = function (name) {
+    const found = extension.call(this, name)
+    const draw = found?.multiDrawElementsInstancedWEBGL
+    if (name === 'WEBGL_multi_draw' && draw && !Object.hasOwn(found, 'multiDrawElementsInstancedWEBGL'))
+      found.multiDrawElementsInstancedWEBGL = (...a) => {
+        note(this, a[0])
+        return draw.apply(found, a)
+      }
+    return found
   }
   // Every pipeline that a drawing needs, program by program.
   window.pipelines = (draw) => {

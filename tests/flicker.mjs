@@ -7,6 +7,7 @@
 // Shimmer: a few frames a hair apart. A steady scene changes evenly from one to
 // the next. Surfaces that fight for the same depth, and shiny or thin detail
 // smaller than a pixel, change and change back: a large second difference.
+// Returning, with --returns: a stop reached from afar and from close by.
 // Popping: a slow walk between the stops. The change from frame to frame is
 // steady for each part of the picture, unless something is switched.
 import assert from 'node:assert/strict'
@@ -147,6 +148,21 @@ try {
         picture: paint(last, (i) => found.some((f) => f.cell === cell(i))),
       }
     }
+    // The same place reached at a run from further off and from nearer by. Plants
+    // and buildings must look the same whichever way the visitor came.
+    window.returns = (spot, at) => {
+      const from = (d) => {
+        grab(views.walk(spot, d))
+        for (let k = 0; k < 4; k++) draw(views.walk(spot, at), 0)
+        return grab(views.walk(spot, at))
+      }
+      const a = from(at * 1.6),
+        b = from(at * 0.6)
+      const cells = []
+      for (let i = 0; i < a.length; i++)
+        cells[cell(i)] = (cells[cell(i)] ?? 0) + Math.abs(a[i] - b[i]) / (block * block)
+      return Math.max(0, ...cells.filter(Boolean))
+    }
     return comparisonViews
       .filter((m) => !m.flight)
       .map((m) => {
@@ -205,6 +221,11 @@ try {
         r.patch.toFixed(0) + '%',
       )
     }
+    if (args.includes('--returns') && s.stops)
+      for (const at of s.stops) {
+        const by = await page.evaluate(([s, at]) => window.returns(s, at), [s, at])
+        console.log(s.name, at + ' m', 'coming and going differ by', by.toFixed(1), 'in the worst patch')
+      }
     if (args.includes('--pops') && s.stops?.length > 1) {
       const seen = await page.evaluate(
         ([s, far, near]) => window.pops(s, far, near, 0.15),
