@@ -102,7 +102,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
       mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
-      mesh.receiveShadow = true
+      // The lantern's own bars and roofs would blot the glass with shadow. In
+      // the photographs a facet turned to the sun is evenly bright.
+      mesh.receiveShadow = finish !== 'lattice'
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
       scene.add(mesh)

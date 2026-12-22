@@ -589,18 +589,37 @@ export function appliedArts() {
   // The front stops at 7.1 m west; the chamfer carries the east side to 7.9.
   const half = 7.1,
     side = 7.9
-  // The solid behind the elevations, notched at the two chamfered corners.
-  for (const [w, d] of [
-    [2 * side, 2 * front - 3.8],
-    [10.8, 2 * front],
-  ]) {
-    box(0, 0, 0, w + 0.2, base, d + 0.2, shade)
-    box(0, base, 0, w - 0.6, 3.5, d - 0.6, 0x7d766c)
-    box(0, 3.8, 0, w - 0.1, 0.14, d - 0.1, shade)
+  // The solid behind the elevations: two corners are cut and two are stepped.
+  const slice = (y: number, h: number, out: number, tone: number) => {
+    const half: [number, number][] = [
+      [5.55, front],
+      [side, front - 1.9],
+      [side, -5.8],
+      [7.1, -5.8],
+      [7.1, -front],
+    ]
+    const ring = [...half, ...half.map(([x, z]) => [-x, -z] as [number, number])]
+    const shape = new T.Shape(
+      ring.map(([x, z]) => new T.Vector2(x + Math.sign(x) * out, -z - Math.sign(z) * out)),
+    )
+    return painted(
+      new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y, 0),
+      tone,
+    )
   }
+  relief(
+    'ama-core',
+    () => fuse(slice(0, base, 0.1, shade), slice(base, 3.5, -0.3, 0x7d766c), slice(3.8, 0.14, -0.05, shade)),
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
   for (const s of both) {
-    box(-s * 6.25, base, s * 6.65, 1.7, 3.45, 2.1, wall)
-    box(-s * 6.25, 3.8, s * 6.65, 1.7, 0.14, 2.1, shade)
+    box(-s * 7.0, base, s * 6.65, 0.2, 3.45, 2.1, wall)
     box(-s * 7.5, base, s * 5.7, 0.8, 3.45, 0.2, wall)
   }
   for (const face of [0, 180])
