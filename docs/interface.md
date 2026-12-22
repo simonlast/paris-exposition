@@ -3,12 +3,13 @@
 As little as possible. Simon asked for no captions, labels, buttons or instructions, so do not add them back. Credits and licences appear only inside an opened photograph.
 
 - There is one way of moving and no walking or flying mode. Height above the surface is the only thing that changes. Scroll moves it, on the spot, with the heading unchanged and the gaze dipping with height (`climb` and `sink` in `src/flight.ts`). Do not add a mode, a snap or a special key.
-- The surface is the floor: paving, steps, or the river. Low down, walls and edges stop you. Higher up you pass over them. Speed grows evenly with height (`pace`).
+- The surface is the floor: paving, steps, or the river. Low down, walls and edges stop you. Higher up you pass over them. Speed grows with height, fastest just above the ground, and low flight builds up over two seconds while a key is held (`pace`). At eye level it is always the walk.
 - A click anywhere goes there and ends at eye level. On the ground it is a fast walk around buildings (`src/route.ts`), and from the air a flight. Any input stops it. Orbs keep their own click.
 - There is no map page. The highest point (`summit` in `src/flight.ts`) shows the whole site, and old map links open there.
 - `npm run test:flicker` rises at six places and walks towards thirteen things, and fails where the picture is restless. Add a place in one line in `tests/flickerSpots.mjs`. While moving, `src/renderer/steady.ts` blends each frame with the last. Aloft, the near plane must rise with the eye, or distant surfaces lose their depth.
+- When a solid patch flickers, `node tools/sharedPlanes.mjs x,y,z` names the faces that share a plane there.
 - “Go here” opens at the photograph's own spot, height, direction and lens. The lens widens to the usual view with the first movement.
-- Every photo orb opens the same viewer: photograph on the left, scene on the right. Orbs are flat, faint circles with no shading, and the photograph opens 16 px clear of them. Simon turned down glowing balls, glass bubbles, shaded balls and a white ring.
+- Every photo orb opens the same viewer: photograph on the left, scene on the right. Orbs are flat, see-through circles with no shading, at least 20 px wide (15 was too subtle), and the photograph opens 16 px clear of them. Simon turned down glowing balls, glass bubbles, shaded balls and a white ring.
 - A plain visit opens on the 1925 poster in `index.html` (`tools/posterFoot.py` adds the bottom border the original never had), and a click enters. Any address with a view in it skips the click. Tests that open the bare address must click `#poster`.
 - Visitors stay on the ground of the fair, the outline in `src/fair.ts`. Movement reads it through `walkable()`. Move its points to move the edge. Planting asks `clearGround()`, which does not know the edge.
 - Visits start on foot in front of the Porte d'Honneur.

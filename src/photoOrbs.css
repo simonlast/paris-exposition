@@ -35,8 +35,8 @@
      trigger layout and a synchronous hit test during a walking frame. */
   isolation: isolate;
   opacity: var(--light);
-  background: #fdf3e066;
-  box-shadow: 0 0 0 1px #4a382226;
+  background: #fdf3e090;
+  box-shadow: 0 0 0 1px #4a382240;
   scale: var(--size);
   animation: hover 3.4s ease-in-out infinite alternate;
 }
