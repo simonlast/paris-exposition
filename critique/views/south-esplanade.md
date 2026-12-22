@@ -498,72 +498,6 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 3
 
 **Next:** Rebuild the arch as one closed solid with a true curve and sharp red marble.
 
-## A45415
-
-**Wine tower · Sculpture court** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45415.webp" width="300" alt="Photograph A45415"> | <img src="../../critique/pictures/A45415/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45415/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45415/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 38 | 43 | 47 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Trees and shade: in the photograph a big tree fills the left edge and dappled shadow covers the whole path and the right wall. The scene has only a few leaves at the left edge and a bare, evenly bright path.
-2. Right foreground: the photograph shows a pale wall with a small tiled ledge and a timber lattice fence below it. The scene has a wider, blank grey block with a tall window, which hides the right end of the mural, the right tower, most of the hedge box and the white fence.
-3. Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
-2. The right-hand wall is a different building. The photograph has a narrow shadowed edge with a tiled ledge, a small dark bracketed roof and a timber lattice below. The scene has a wide blank cream wall that hides the right end of the painting, the door and most of the hedge.
-3. The trees at the left: a dense wall of small leaves with drooping twigs that reaches the tower and comes down to the path. The scene has a thin fringe of black, saw-toothed leaves with open sky and a bare building below.
-4. The painting has the right composition, but faces are smears, the flying pair is a brown crust, and the edges look embossed. The photograph has clean contours in thin, flat paint.
-5. The posts: faceted trunks with a mottled brown, grey and pink surface, a thicker lower part and the bronze directly on top. The scene has smooth pink pipes with an added collar.
-6. The forecourt: a tall white lattice between stepped piers with carved panels and domed caps, an arched seat clear of the post, and a long clipped hedge. The scene has a stub of fence, faceted balls, a boxy seat cut by the post and a short square bush.
-7. The side wall and lane: a plain rough wall under deep bracketed eaves, and a flat canopy across the lane at the tower. The scene has heavy piers with louvred bays, no brackets and no canopy.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Mural on the gable | fail | fail | The bronze in front is a black mummy with an egg for a head. |
-| Tower galleries | fail | fail | Separate heavy clumps of leaves instead of an even row of small plants. |
-| Carved wooden posts | fail | fail | Smooth pink-brown pipes with an invented collar. |
-| Seat, rail and hedge | fail | fail | The white lattice and the carved piers are missing. |
-| Leaves and dappled path | fail | fail | An even beige sheet, with a straight-edged slab under the seat and posts. |
-| Trees at left | fail | fail | Black fan-shaped cut-outs with clean gaps of sky between them. |
-| Tiled eaves and shed | fail | fail | Heavy piers and louvred bays instead of a plain wall under bracketed eaves. |
-| From 6 m: gable | fail |  | The painted figures read as crumpled paper, without faces. |
-| From 3 m: posts and relief | fail |  | The orange relief has blunt stumps for heads and beans for leaves. |
-| From 3 m: seat and hedge | fail |  | Single leaves pasted on a black block, some floating on the trough. |
-
-**release 13, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The posts are smooth pink tubes with a turned collar. The plate has rough, mottled, faceted trunks with draped women, arms raised to the head.
-2. White balls on a slab stand where the plate has tall carved domed piers and a high white rail.
-3. The door relief is a clay figure with sausage limbs. The plate has a robed figure with turned head and cut drapery.
-4. The mural is well drawn now, but its sky is slate grey. The plate is a clear periwinkle, and the left woman has a blue bodice. It goes soft from a few steps away.
-5. The side wall has pilasters and slatted panels where the plate is plain under tiled eaves. The big wall at the right cuts off the end of the mural.
-6. The leaves at the left are hard black cut-outs with sky holes.
-7. The hedge is a black box with leaves stuck on, and leaves float on its trough.
-
-**murals 054c11a4, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. Only the mural changed; alone it would be a 1.5. The posts, their statues, the relief and the side wall hold the whole at 3.
-2. The statues are dark pegs. The plate has draped women with both arms raised to the head, on rough mottled trunks with a square lower stage and no collar.
-3. The door relief is clay lumps under sausage leaves; the plate has a draped figure.
-4. White balls on a slab stand where the plate has tall carved domed piers and a high white lattice.
-5. The side wall has pilasters and louvred panels; the plate is plain under a deep bracketed eave. The big wall at the right hides the winged figure at the end of the mural and most of the hedge.
-6. The dark outline of the mural is a little too even and black close by.
-7. The hedge is a black box with leaves stuck on, and leaves float on its trough.
-
-**Next:** The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
-
 ## A46723S
 
 **Collectionneur · Janniot group** · matters 3 of 5
@@ -863,6 +797,84 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 7. The diamond pavilion lacks its orange awnings and the pale lamp in front; its shop window is a flat blurred picture.
 
 **Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
+
+## A45415
+
+**Wine tower · Sculpture court** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45415.webp" width="300" alt="Photograph A45415"> | <img src="../../critique/pictures/A45415/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45415/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45415/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 38 | 43 | 47 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Trees and shade: in the photograph a big tree fills the left edge and dappled shadow covers the whole path and the right wall. The scene has only a few leaves at the left edge and a bare, evenly bright path.
+2. Right foreground: the photograph shows a pale wall with a small tiled ledge and a timber lattice fence below it. The scene has a wider, blank grey block with a tall window, which hides the right end of the mural, the right tower, most of the hedge box and the white fence.
+3. Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
+2. The right-hand wall is a different building. The photograph has a narrow shadowed edge with a tiled ledge, a small dark bracketed roof and a timber lattice below. The scene has a wide blank cream wall that hides the right end of the painting, the door and most of the hedge.
+3. The trees at the left: a dense wall of small leaves with drooping twigs that reaches the tower and comes down to the path. The scene has a thin fringe of black, saw-toothed leaves with open sky and a bare building below.
+4. The painting has the right composition, but faces are smears, the flying pair is a brown crust, and the edges look embossed. The photograph has clean contours in thin, flat paint.
+5. The posts: faceted trunks with a mottled brown, grey and pink surface, a thicker lower part and the bronze directly on top. The scene has smooth pink pipes with an added collar.
+6. The forecourt: a tall white lattice between stepped piers with carved panels and domed caps, an arched seat clear of the post, and a long clipped hedge. The scene has a stub of fence, faceted balls, a boxy seat cut by the post and a short square bush.
+7. The side wall and lane: a plain rough wall under deep bracketed eaves, and a flat canopy across the lane at the tower. The scene has heavy piers with louvred bays, no brackets and no canopy.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Mural on the gable | fail | fail | The bronze in front is a black mummy with an egg for a head. |
+| Tower galleries | fail | fail | Separate heavy clumps of leaves instead of an even row of small plants. |
+| Carved wooden posts | fail | fail | Smooth pink-brown pipes with an invented collar. |
+| Seat, rail and hedge | fail | fail | The white lattice and the carved piers are missing. |
+| Leaves and dappled path | fail | fail | An even beige sheet, with a straight-edged slab under the seat and posts. |
+| Trees at left | fail | fail | Black fan-shaped cut-outs with clean gaps of sky between them. |
+| Tiled eaves and shed | fail | fail | Heavy piers and louvred bays instead of a plain wall under bracketed eaves. |
+| From 6 m: gable | fail |  | The painted figures read as crumpled paper, without faces. |
+| From 3 m: posts and relief | fail |  | The orange relief has blunt stumps for heads and beans for leaves. |
+| From 3 m: seat and hedge | fail |  | Single leaves pasted on a black block, some floating on the trough. |
+
+**release 13, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The posts are smooth pink tubes with a turned collar. The plate has rough, mottled, faceted trunks with draped women, arms raised to the head.
+2. White balls on a slab stand where the plate has tall carved domed piers and a high white rail.
+3. The door relief is a clay figure with sausage limbs. The plate has a robed figure with turned head and cut drapery.
+4. The mural is well drawn now, but its sky is slate grey. The plate is a clear periwinkle, and the left woman has a blue bodice. It goes soft from a few steps away.
+5. The side wall has pilasters and slatted panels where the plate is plain under tiled eaves. The big wall at the right cuts off the end of the mural.
+6. The leaves at the left are hard black cut-outs with sky holes.
+7. The hedge is a black box with leaves stuck on, and leaves float on its trough.
+
+**murals 054c11a4, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. Only the mural changed; alone it would be a 1.5. The posts, their statues, the relief and the side wall hold the whole at 3.
+2. The statues are dark pegs. The plate has draped women with both arms raised to the head, on rough mottled trunks with a square lower stage and no collar.
+3. The door relief is clay lumps under sausage leaves; the plate has a draped figure.
+4. White balls on a slab stand where the plate has tall carved domed piers and a high white lattice.
+5. The side wall has pilasters and louvred panels; the plate is plain under a deep bracketed eave. The big wall at the right hides the winged figure at the end of the mural and most of the hedge.
+6. The dark outline of the mural is a little too even and black close by.
+7. The hedge is a black box with leaves stuck on, and leaves float on its trough.
+
+**699bf567, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. The orange relief is smooth clay with a broken jumble of limbs, no readable standing figure, no face and no cut folds; the post chips look printed
+2. The bronzes are stiff dolls with regular flutes and a flat dish for a basket; the plate has a twisting body with raised arms and a bundle
+3. The tree at the left is sparse black cut-out leaf fans with sky showing through, where the plate is one dense mass
+4. Pillar panels hold loose beans instead of carving; domes, pickets and white pillars are smooth and clean, without joints or chips
+5. Leaf shade on the gable and side wall is nearly absent, and the wall is one smooth tone
+6. The trough's soil is a flat brown board with cloned shrubs; the bench barely touches the ground; the crate lettering is hooks
+7. A glazed pavilion shows at the lower left where the plate has shade and foliage, and the flat canopy at the end of the path is missing
+
+**Next:** The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
 
 ## A46154
 

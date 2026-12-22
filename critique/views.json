@@ -8615,6 +8615,31 @@
      "The hedge is a black box with leaves stuck on, and leaves float on its trough."
     ],
     "holds": "The mural has the clear violet blue and the thin dark edge of the plate, and the faces and folds are right."
+   },
+   {
+    "release": "699bf567",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The orange relief is smooth clay with a broken jumble of limbs, no readable standing figure, no face and no cut folds; the post chips look printed",
+     "The bronzes are stiff dolls with regular flutes and a flat dish for a basket; the plate has a twisting body with raised arms and a bundle",
+     "The tree at the left is sparse black cut-out leaf fans with sky showing through, where the plate is one dense mass",
+     "Pillar panels hold loose beans instead of carving; domes, pickets and white pillars are smooth and clean, without joints or chips",
+     "Leaf shade on the gable and side wall is nearly absent, and the wall is one smooth tone",
+     "The trough's soil is a flat brown board with cloned shrubs; the bench barely touches the ground; the crate lettering is hooks",
+     "A glazed pavilion shows at the lower left where the plate has shade and foliage, and the flat canopy at the end of the path is missing"
+    ],
+    "holds": "The posts, bronzes, domed pillars, fence, trough hedge, blue shed and tiled eaves of the plate are there, with broken sun on the path."
    }
   ],
   "pictures": [
