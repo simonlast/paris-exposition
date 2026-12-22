@@ -18,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       measure:
-        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, or each photo comparison in turn
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, or what flickers on a walk
         type: choice
-        options: [all, shaders, passes, frame, first, comparisons]
+        options: [all, shaders, passes, frame, first, comparisons, restless]
         default: all
 permissions:
   contents: read
@@ -63,6 +63,16 @@ jobs:
           npx vite build --base=./
           { echo '```'; node tools/comparisonCost.mjs --gpu --from=A45712S --steps=12
             node tools/comparisonCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What flickers on a walk
+        if: inputs.measure == 'restless'
+        run: |
+          { echo '```'; node tools/restless.mjs .test/restless --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.measure == 'restless'
+        with:
+          name: restless
+          include-hidden-files: true
+          path: .test/restless
       - run: npm run perf:check -- --gpu
         if: (inputs.measure || 'all') == 'all'
       # Loading time, for this revision and for the main before it.

@@ -1,6 +1,10 @@
 // Finds what flickers when a visitor moves. See critique/README.md, "Walking the site".
 //
-//   node tools/restless.mjs <folder> [--shard=0/3] [--only=68,hall] [--release=12]
+//   node tools/restless.mjs <folder> [--shard=0/3] [--only=-66,inside] [--gpu]
+//
+// A container needs up to a minute for each stop. On a hosted Mac the whole sweep takes
+// minutes and the depth is that of a real graphics card: run the workflow
+// "Performance on a Mac GPU" with "restless" and download its pictures.
 //
 // Walks a few steps past every pavilion, along the fixed route and inside each room,
 // and circles from the air. Each stop gets two numbers, in per cent of the picture:
@@ -122,10 +126,14 @@ const server = await createServer({
   cacheDir: join(tmpdir(), 'restless-' + shard),
 })
 await server.listen()
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-})
+const browser = await chromium.launch(
+  args.includes('--gpu')
+    ? { channel: 'chrome' }
+    : {
+        executablePath: process.env.CHROME,
+        args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+      },
+)
 const page = await browser.newPage({ viewport: { width: 1000, height: 700 } })
 page.setDefaultTimeout(600000)
 page.on('pageerror', (e) => console.error(e.message))
@@ -147,7 +155,7 @@ const name = ([x, , z]) => {
 }
 const rows = []
 for (const { id, view, steps } of mine) {
-  const hairs = [-1, 0, 1].map((k) => ({ ...view, yaw: view.yaw + k * 0.006 }))
+  const hairs = [-1, 1].map((k) => ({ ...view, yaw: view.yaw + k * 0.006 }))
   const { plain, marked, ...row } = await page.evaluate((s) => window.look(s), { steps, hairs })
   writeFileSync(join(folder, id + '.jpg'), Buffer.from(plain.split(',')[1], 'base64'))
   writeFileSync(join(folder, id + '-red.jpg'), Buffer.from(marked.split(',')[1], 'base64'))

@@ -42,7 +42,12 @@ export async function start(canvas) {
     canvas.style.height = '600px'
     // The first frame at a new place still settles its shadows.
     locate.draw(steps[0], 0)
-    const walk = steps.map(grab)
+    let plain
+    const walk = steps.map((view, k) => {
+      const grey = grab(view)
+      if (k === 2) plain = canvas.toDataURL('image/jpeg', 0.85)
+      return grey
+    })
     const { width: w, height: h } = canvas
     // Flash: brighter or darker than anything near that spot a step before and after.
     const heat = new Float32Array(w * h)
@@ -62,7 +67,8 @@ export async function start(canvas) {
       }
     flash /= (walk.length - 2) * heat.length
     // Crawl: a tenth of a pixel of movement changes the pixel and changes it back.
-    const [a, b, c] = hairs.map(grab)
+    const b = walk[2]
+    const [a, c] = hairs.map(grab)
     let crawl = 0
     for (let i = 0; i < heat.length; i++) {
       const d = Math.abs(a[i] - 2 * b[i] + c[i])
@@ -112,12 +118,11 @@ export async function start(canvas) {
       if (heat[i]) picture.data.set([255, 40, 20], 4 * i)
     }
     copy.getContext('2d').putImageData(picture, 0, 0)
-    locate.draw(steps[0], 0)
     return {
       flash: 100 * flash,
       crawl: 100 * crawl,
       worst,
-      plain: canvas.toDataURL('image/jpeg', 0.85),
+      plain,
       marked: copy.toDataURL('image/jpeg', 0.85),
     }
   }
