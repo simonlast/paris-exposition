@@ -1019,7 +1019,7 @@
  "A45593S": {
   "owner": "Gardens by the bridge",
   "matters": 5,
-  "next": "",
+  "next": "The tall plants at lower left are cut-out star leaves, thin sticks and flat discs, and stop well short. The plate has a deep pale thicket of budded spikes that reaches the middle of the picture, in soil.",
   "simon": [
    {
     "release": "release-8",
@@ -1040,6 +1040,78 @@
     "aside": {
      "2": "the row of chairs, which we chose to leave out."
     }
+   },
+   {
+    "release": "release-14",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The tall plants at lower left are cut-out star leaves, thin sticks and flat discs, and stop well short. The plate has a deep pale thicket of budded spikes that reaches the middle of the picture, in soil.",
+     "The mother and child has no face or fingers and looks like wax; its block is about a third wider than in the plate and one even grey.",
+     "The pavilion door is a black rectangle inside a thick projecting white frame. The plate has a cut-cornered recess sunk straight into the wall and a pale door with a long eight-sided dark panel.",
+     "The pavilion relief is one stamped tile in narrow strips beside blank plaster; the plate has fine varied relief over wide areas of the front.",
+     "The orange border is a broad heap of flat pentagons on wires. The plate has a long narrow band, dense down to the ground, with short mown turf round it.",
+     "The buds on the red shafts are faceted balloons with separate beads for a collar. The plate has slim ribbed buds, a tight knotted ring, twisted rope with thick tassels and broad pale blue stripes.",
+     "The geranium bank is a ragged heap of loose red squares with a bare gap at the right; the plate has a full stepped bank of round flower heads.",
+     "One loose conifer in a square tub stands each side of the door in the plate. Here the right one is a broad bush, and neither tub shows.",
+     "The seated stone figure at the foot of the left pylon is missing and the trophy above it is a thin wreath.",
+     "The Grand Palais domes are dark and opaque; the plate has pale glass with fine ribs and a broad stepped lantern.",
+     "The lawn is coarse spikes over a smooth sheet, and stops in a straight line at the block and paving."
+    ],
+    "holds": "The shafts, pavilion, pylons, statues and beds stand where the plate has them, and the shafts have the right stripes and swags of rope.",
+    "close": [
+     {
+      "name": "Mother and child on their block",
+      "real": false,
+      "true": false,
+      "worst": "No face; fingers melt into the child; the block is too wide."
+     },
+     {
+      "name": "Shafts with buds",
+      "real": false,
+      "true": false,
+      "worst": "Faceted balloon buds, bead collars, smooth tubes for rope."
+     },
+     {
+      "name": "Flower stand and scalloped panel",
+      "real": false,
+      "true": false,
+      "worst": "Red squares for flowers, a bare gap, straight-sided lobes."
+     },
+     {
+      "name": "Pavilion with the arched door",
+      "real": false,
+      "true": false,
+      "worst": "A black sheet for a door in a frame the plate does not have."
+     },
+     {
+      "name": "Flower border and lawn",
+      "real": false,
+      "true": false,
+      "worst": "Flat pentagons on wire stems over spiky grass."
+     },
+     {
+      "name": "Tall plants in front",
+      "real": false,
+      "true": false,
+      "worst": "Star-cut leaves and plain discs hovering over the grass."
+     },
+     {
+      "name": "Bridge pylons and the Grand Palais",
+      "real": false,
+      "true": false,
+      "worst": "No seated figure, dark domes, stencilled shop piers."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -2004,6 +2076,32 @@
      "The thin dark line along the slope of the painting is missing."
     ],
     "holds": "The blue is the muted grey-blue of the plate, and faces, folds and flesh are smooth where the old version was blotchy."
+   },
+   {
+    "release": "murals 054c11a4",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "A statue post stands right in front of the large relief and the painting. The plate shows a clear view from here, so the post is in the wrong place or the camera is.",
+     "Both terracotta reliefs are another picture: faceless tubes with torn hems under sausage leaves. The plate has shallow, finely cut robed figures, a tree and birds.",
+     "The pergola with its pierced frieze, roof planting and stone piers is missing; a blank brown wall and a gatepost with a faceted ball stand there.",
+     "The door is pale fixed grilles round a black hole. The plate has a dark panelled door standing open with brass rails, under pierced ornamental iron.",
+     "Both tiled benches, both tile panels, the geranium pots and the PAYS-BAS lettering are missing.",
+     "The canopy has a row of equal half-discs; the plate has a plain veined slab.",
+     "The new dark moulding is right along the top and slope, but should stop at the right corner instead of running down the side.",
+     "The blue is slightly too violet for this plate, though it matches the other one (A45415); keep it between the two."
+    ],
+    "holds": "The painting is the best thing in the picture: the same figures and folds as the plate, now with its dark moulding along the gable."
    }
   ],
   "pictures": [
@@ -6491,6 +6589,31 @@
      "The hedge is a black box with leaves stuck on, and leaves float on its trough."
     ],
     "holds": "The bough reaches the tower as in the plate, and the painted faces and folds are close to the real mural."
+   },
+   {
+    "release": "murals 054c11a4",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Only the mural changed; alone it would be a 1.5. The posts, their statues, the relief and the side wall hold the whole at 3.",
+     "The statues are dark pegs. The plate has draped women with both arms raised to the head, on rough mottled trunks with a square lower stage and no collar.",
+     "The door relief is clay lumps under sausage leaves; the plate has a draped figure.",
+     "White balls on a slab stand where the plate has tall carved domed piers and a high white lattice.",
+     "The side wall has pilasters and louvred panels; the plate is plain under a deep bracketed eave. The big wall at the right hides the winged figure at the end of the mural and most of the hedge.",
+     "The dark outline of the mural is a little too even and black close by.",
+     "The hedge is a black box with leaves stuck on, and leaves float on its trough."
+    ],
+    "holds": "The mural has the clear violet blue and the thin dark edge of the plate, and the faces and folds are right."
    }
   ],
   "pictures": [

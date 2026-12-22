@@ -447,6 +447,19 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 3. A dark smudge lies on the painting beside the slab over the door.
 4. The thin dark line along the slope of the painting is missing.
 
+**murals 054c11a4, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. A statue post stands right in front of the large relief and the painting. The plate shows a clear view from here, so the post is in the wrong place or the camera is.
+2. Both terracotta reliefs are another picture: faceless tubes with torn hems under sausage leaves. The plate has shallow, finely cut robed figures, a tree and birds.
+3. The pergola with its pierced frieze, roof planting and stone piers is missing; a blank brown wall and a gatepost with a faceted ball stand there.
+4. The door is pale fixed grilles round a black hole. The plate has a dark panelled door standing open with brass rails, under pierced ornamental iron.
+5. Both tiled benches, both tile panels, the geranium pots and the PAYS-BAS lettering are missing.
+6. The canopy has a row of equal half-discs; the plate has a plain veined slab.
+7. The new dark moulding is right along the top and slope, but should stop at the right corner instead of running down the side.
+8. The blue is slightly too violet for this plate, though it matches the other one (A45415); keep it between the two.
+
 **Next:** A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.
 
 ## A45415
@@ -499,6 +512,18 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 4. The mural is well drawn now, but its sky is slate grey. The plate is a clear periwinkle, and the left woman has a blue bodice. It goes soft from a few steps away.
 5. The side wall has pilasters and slatted panels where the plate is plain under tiled eaves. The big wall at the right cuts off the end of the mural.
 6. The leaves at the left are hard black cut-outs with sky holes.
+7. The hedge is a black box with leaves stuck on, and leaves float on its trough.
+
+**murals 054c11a4, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. Only the mural changed; alone it would be a 1.5. The posts, their statues, the relief and the side wall hold the whole at 3.
+2. The statues are dark pegs. The plate has draped women with both arms raised to the head, on rough mottled trunks with a square lower stage and no collar.
+3. The door relief is clay lumps under sausage leaves; the plate has a draped figure.
+4. White balls on a slab stand where the plate has tall carved domed piers and a high white lattice.
+5. The side wall has pilasters and louvred panels; the plate is plain under a deep bracketed eave. The big wall at the right hides the winged figure at the end of the mural and most of the hedge.
+6. The dark outline of the mural is a little too even and black close by.
 7. The hedge is a black box with leaves stuck on, and leaves float on its trough.
 
 **Next:** The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
