@@ -1282,6 +1282,31 @@ function beddingMaterial(clock: { value: number }) {
   return m
 }
 
+// Leaf by leaf, then a few larger leaves for each group, then a sketch.
+const shapes = new Map<string, T.BufferGeometry>()
+function shape(kind: Species, form: number, level: number) {
+  const key = kind + form + level
+  if (!shapes.has(key)) {
+    const { coarse } = species[kind]
+    const w = new Weave(
+      form * 7919 + kind.length * 131 + 17,
+      [1, coarse, Math.max(10, 4 * coarse)][level],
+    )
+    species[kind].grow(w)
+    shapes.set(key, w.geometry('Bedding · ' + kind))
+  }
+  return shapes.get(key)!
+}
+// Every plant the grounds can ask for, for the workshop to grow ahead.
+export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
+  Array.from({ length: species[kind].forms }, (_, form) =>
+    (kind === 'sward' ? [0] : [0, 1, 2]).map((level) => ({ kind, form, level })),
+  ).flat(),
+)
+export const raisePlants = () => nursery.map(({ kind, form, level }) => shape(kind, form, level))
+export const keepPlants = (grown: T.BufferGeometry[]) =>
+  nursery.forEach(({ kind, form, level }, i) => shapes.set(kind + form + level, grown[i]))
+
 // Draw everything sown so far. Returns the per-frame choice of detail.
 export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const material = beddingMaterial(clock)
@@ -1301,21 +1326,6 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       else plots.set(key, { kind, form, plants: [p] })
     }
   sown.length = 0
-  const shapes = new Map<string, T.BufferGeometry>()
-  // Leaf by leaf, then a few larger leaves for each group, then a sketch.
-  const shape = (kind: Species, form: number, level: number) => {
-    const key = kind + form + level
-    if (!shapes.has(key)) {
-      const { coarse } = species[kind]
-      const w = new Weave(
-        form * 7919 + kind.length * 131 + 17,
-        [1, coarse, Math.max(10, 4 * coarse)][level],
-      )
-      species[kind].grow(w)
-      shapes.set(key, w.geometry('Bedding · ' + kind))
-    }
-    return shapes.get(key)!
-  }
   const drawn: { levels: T.InstancedMesh[]; swap: number }[] = []
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),

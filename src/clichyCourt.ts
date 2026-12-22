@@ -161,17 +161,20 @@ export function seated(x: number, z: number) {
 export const archer = { x: 36.42, z: 170.3 }
 export function court() {
   // Threshold stones cross the court from the lawn to the foot of the slope.
-  for (const [z, joints] of [
-    [174.62, [38.6]],
-    [175.22, [37.9, 40.3]],
-    [175.81, [39.4]],
-  ] as const) {
-    const ends = [37.3, ...joints, 41.95]
-    for (let i = 1; i < ends.length; i++)
-      box((ends[i - 1] + ends[i]) / 2, 0, z, ends[i] - ends[i - 1] - 0.012, 0.062, 0.58, 0xebe5d6)
-  }
+  // They lie a little askew. A45590.
+  group(40, 0, 176.2, -9, () => {
+    for (const [v, joints] of [
+      [-0.6, [-1.1]],
+      [0, [-1.5, 0.6]],
+      [0.59, [-0.3]],
+    ] as const) {
+      const ends = [-1.95, ...joints, 1.98]
+      for (let i = 1; i < ends.length; i++)
+        box((ends[i - 1] + ends[i]) / 2, 0, v, ends[i] - ends[i - 1] - 0.012, 0.062, 0.58, 0xebe5d6)
+    }
+  })
   // A smaller version of the carved figure before La Maîtrise.
-  const small = { x: 36.55, z: 173.6 }
+  const small = { x: 37.1, z: 172.4 }
   group(small.x, turf(small.x - eastern.x, small.z - eastern.z), small.z, 0, () => carvedFigure(0.42))
   const h = turf(archer.x - eastern.x, archer.z - eastern.z) - 0.02
   group(archer.x, h, archer.z, 0, () => {

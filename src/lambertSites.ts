@@ -32,7 +32,7 @@ const between = (t: number, a: number, b: number) => a + (b - a) * Math.min(1, M
 export function lawnEdge(v: number, kerb: number): [number, number] {
   const a = Math.abs(v)
   const near = kerb + Math.max(0, a - (half - cut)) + between((4.9 - a) / 0.9, 0, bay)
-  return [near, 38 - Math.max(0, a - 5.6)]
+  return [near, 38.7 - Math.max(0, a - 5.3)]
 }
 // A second lawn at the northern end in the east, behind the glove pavilion.
 // It holds one more shaft. The western one lies to the south.

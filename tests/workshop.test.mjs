@@ -82,6 +82,10 @@ test('Shapes from the workshop match shapes built in place', { timeout: 120000 }
     const raised = unpack(result.pack)
     Object.keys(monuments).forEach((name, i) => same(raiseMonument(name), raised[i], name))
     assert.equal(raised.length, 7)
+    const plants = await plain.ssrLoadModule('/src/bedding.ts')
+    const { raisePlants } = await ahead.ssrLoadModule('/src/bedding.ts')
+    const grown = raisePlants()
+    plants.raisePlants().forEach((g, i) => same(g, grown[i], 'plant ' + i))
   } finally {
     await Promise.all([plain, ahead, bench].map((s) => s.close()))
   }

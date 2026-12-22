@@ -427,7 +427,7 @@ function steps() {
     slope('clichy-slope' + l, x, g.edge, side, b - a, 0.13, level + 0.03)
     box(x - 0.05, 0, side, 0.13, 0.153, b - a, base)
     box(g.edge + 0.069, level - 0.04, z, 0.139, 0.202, 0.2, edge)
-    box(x, 0, z, 0.23, 0.212, 0.2, edge)
+    box(x - 0.05, 0, z + l * 0.07, 0.34, 0.26, 0.34, edge)
   }
   // Towards the river the steps run the full length of the platform.
   const length = g.south - g.north
