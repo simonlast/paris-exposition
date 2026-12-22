@@ -2,6 +2,10 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { albertTrees } from './gates/albertTrees.ts'
+import { fenceHit } from './gates/fencePlan.ts'
+import { maubourgClearing } from './gates/plan.ts'
+import { victorClearing } from './gates/victorPlan.ts'
 import { court } from './south/gardenSites.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
@@ -63,7 +67,13 @@ import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
-const outerClearing = (x: number, z: number) => outerGround(x, z) || jouetClearing(x, z)
+const outerClearing = (x: number, z: number) =>
+  outerGround(x, z) ||
+  jouetClearing(x, z) ||
+  maubourgClearing(x, z) ||
+  victorClearing(x, z) ||
+  // Estimated trunks do not stand in the boards round the gardens.
+  (z < 0 && fenceHit(x, z, 0.45))
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
 function bed(
@@ -578,6 +588,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...forecourtTrees(),
     ...esplanadeTrees().map(oldElm),
     ...outerTrees,
+    ...albertTrees,
     ...jouetTrees,
   ]
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
@@ -598,7 +609,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // No tree grew over the station or the lawn north of its hall.
   // The surveyed houses east of the esplanade stand over a few more.
   const housed = (t: { x: number; z: number }) =>
-    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 194) || Math.hypot(t.x - 357, t.z - 103) < 2 || Math.hypot(t.x - 200, t.z - 489) < 2
+    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 194) ||
+    Math.hypot(t.x - 357, t.z - 103) < 2 ||
+    Math.hypot(t.x - 200, t.z - 489) < 2
   const spare = (t: { x: number; z: number }) =>
     !housed(t) && !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare))

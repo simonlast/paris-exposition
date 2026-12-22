@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
-import { flagCourt, gravelCourt, slabCourt } from '../ground/layout.ts'
+import { flagCourt, gravelCourt, sandCourt, slabCourt } from '../ground/layout.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
@@ -38,6 +38,9 @@ ${flags}
             vec2 yard=mat2(.995,.0995,-.0995,.995)*(surfacePoint.xz-vec2(${gravelCourt.x.toFixed(2)},${gravelCourt.z.toFixed(2)}));
             bool raked=all(lessThan(abs(yard),vec2(${gravelCourt.long.toFixed(2)},${gravelCourt.wide.toFixed(2)})));
             if(raked) smoothed=0.;
+            float patio=${sandCourt.reach.toFixed(2)}-distance(surfacePoint.xz,vec2(${sandCourt.x.toFixed(2)},clamp(surfacePoint.z,${sandCourt.from.toFixed(2)},${sandCourt.to.toFixed(2)})))+.3*(midWear.b-.5);
+            patio=smoothstep(-.12,.12,patio);
+            smoothed*=1.-patio;
             Ground cement,earth;
             float fine_=texture2D(wearMap,p*1.3).g;
             if(smoothed>0.){
@@ -67,6 +70,7 @@ ${flags}
             // Stabilised sand where people walk, loose gravel at the margins.
             float loose=smoothstep(.4,1.,drift+.22*smoothstep(3.,8.,zone.x)-.06);
             if(raked) loose=1.;
+            loose*=1.-patio;
             int depthLayer=loose>.5?GRAVEL:SAND;
             float depth=(loose>.5?.013:.006)*close;
             vec2 q=p;
@@ -96,6 +100,7 @@ ${flags}
               float speck=dot(g.colour,vec3(.33))/.35;
               g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
             }
+            g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);
             earth=g;
             }
             if(smoothed<=0.) g=earth;
@@ -269,6 +274,10 @@ ${slabs}
             // Dry setts are pale, with dark joints (A45561S).
             g.colour=mix(vec3(dot(g.colour,vec3(.33)))*vec3(1.07,1.01,.9),g.colour,.4);
             g.colour*=1.65*mix(.45,1.,smoothstep(.15,.5,g.height));
+            // The avenue by the Pont des Invalides was a dark town street, trodden
+            // paler beside the kerbs (air photographs of 24 May 1925).
+            if(surfacePoint.x<-200.&&surfacePoint.z<0.)
+              g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
             groundRough=.78; paved=1.;
           } else if(paved>.5){
             ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT); else ' : ''}g=plainGround(p,dx,dy,ASPHALT);
