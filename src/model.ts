@@ -717,7 +717,7 @@ export function walkable(x: number, z: number) {
     return false
   if (apronX > westApron.end - 0.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98)
     return false
-  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 231 + 0.04 * (z - 23)) > 8.45) return false
+  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45) return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z, x)
   // The two glazed fronts north of DELZA are flush with the pier
