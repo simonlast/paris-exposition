@@ -8,15 +8,19 @@ A45568S shows a small white fountain on the lawn beside the woman with the sword
 - `tools/sculpture/plate/fountain.py` mends what was wrong, in one distance field: upper arms that lead to the raised forearms, shoulders back off the pilasters, closed slits in the scroll and hair, ribbed hair over the ears as in the plate, a square slab with its basin.
 - Her size cannot be read from one plate alone: small and near looks the same as large and far. The lawn's height settles it. She is 1.13 m high at x 37.53, z 173.0, facing 95 degrees, and her corners fall within two pixels of the plate. The depth is 0.83 of what the model gave.
 
+- A first critic gave 3 of 4: a girl on one leg, a messy niche, warped pier feet, one even tone, and flowers in which no leaf can be read. The first four are mended here. Her second leg is read level by level from a few radii.
+
 ## Did not work
 
+- Building a leg from a chain of round limbs leaves a ring at every link.
 - `solid2.py` with coarse cells (0.0018 or more) lost the figure, and without a floor plate the base leaked away.
 
 ## Inferred
 
 - Her left side and the front of the scroll seen square on. The plate shows only her right side.
-- Whether the second foot shows. The plate shows one.
+- Her second leg. The plate shows one, and she stands on a disc wide enough for two feet.
 
 ## Open
 
 - Who made it.
+- The flowers and leaves on the scroll are still soft, and her hands have no fingers.
