@@ -398,6 +398,18 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 5. Palace stone and urns are one even tone
 6. Lamp too large and too far forward, plain box base; pennants on the mast instead of a hanging flag
 
+**release 28, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 1.5 · beauty 2
+
+1. The feathery tree is a dense green dome: in the photograph its crown is open, and the fourth pylon, colonnade and balustrade show through
+2. The big-leaved tree covers the chariot and half of the clock tower with oversized leaves that hang like folded paper
+3. The chariot's figures are smooth mannequins without faces or patina
+4. The door relief is pressed clay with black hollows and no faces
+5. The screen's strips are flat white cut-outs of one width; the photograph's are fine clustered arches with deep, dark cells
+6. Pylons are clean and razor-edged, without stains or chips, and the brick of the hall is too pale and stripy
+7. A flag hangs on the mast in the photograph, ours has strings of bunting; the notice board has dashes instead of writing
+
 **Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
 
 ## A47919S
