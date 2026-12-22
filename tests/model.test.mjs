@@ -2,7 +2,21 @@ import { test } from 'node:test'
 import plan from '../src/places.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { places, stops, inside, walkable, approach, deck } from '../src/model.ts'
+import {
+  places,
+  stops,
+  inside,
+  walkable,
+  approach,
+  deck,
+  centralAt,
+  dimSite,
+  eastAxis,
+  galleryAt,
+  landingAt,
+  redfernSite,
+  sideCenterAt,
+} from '../src/model.ts'
 const data = (name) => JSON.parse(readFileSync('public/data/' + name + '.json', 'utf8'))
 
 test('Every location has a clear ground approach', () => {
@@ -51,7 +65,8 @@ test('Local image files, rights metadata and scene references agree', () => {
     // Read the frame header, skipping the EXIF thumbnail and other metadata.
     while (![0xffc0, 0xffc1, 0xffc2].includes(bytes.readUInt16BE(i))) i += 2 + bytes.readUInt16BE(i + 2)
     assert.deepEqual([bytes.readUInt16BE(i + 7), bytes.readUInt16BE(i + 5)], p.scan)
-    assert.ok(Math.max(...p.scan) >= 2048)
+    // 2000 px is the largest size the Paris Musées portal serves.
+    assert.ok(Math.max(...p.scan) >= 2000)
     if (p.license === 'Public domain') {
       if (p.collection === 'Paris & ses Merveilles') {
         assert.equal(p.author, 'Éditions artistiques LIP · J. Cormault, Paris')
@@ -81,39 +96,70 @@ test('Local image files, rights metadata and scene references agree', () => {
 
 test('Bridge passages connect the shopping street to both river terraces', () => {
   for (const side of [-1, 1]) {
-    const dz = side < 0 ? 2.27 : 0
-    const north = side < 0 ? [-48.28, -44.92, -41.56] : [-49.875]
-    const jambs = side < 0 ? [-49.12, -40.72] : [-52.5, -47.25]
-    const south = side < 0 ? 49.875 : 45.8
-    for (const z of [...north, 0, south - 3.375, south - 2.625, south, south + 2.625, south + 3.375]) {
+    const { axis, opening } = centralAt(side)
+    const north = sideCenterAt(-1, side),
+      south = sideCenterAt(1, side)
+    const jambs = [north, south].flatMap((z) => [z - 4.2, z + 4.2])
+    for (const z of [
+      axis,
+      ...[north, south].flatMap((z) => [z - 3.375, z - 2.625, z, z + 2.625, z + 3.375]),
+    ]) {
       for (let x = 0; x <= 18; x += 0.25)
         assert.ok(walkable(side * x, z), `blocked at ${side * x}, ${z}`)
     }
     for (const z of [
-      -61.5,
+      -galleryAt(-1, side).edges[3],
       ...jambs,
-      -6.75 + dz,
-      6.75 + dz,
-      south - 4.2,
-      south + 4.2,
-      side < 0 ? 64.55 : 61.5,
+      axis - opening.half,
+      axis + opening.half,
+      landingAt(side).z,
     ]) {
       assert.ok(!walkable(side * 7.95, z))
       assert.ok(!walkable(side * 14.65, z))
     }
     // Pier trim extends beyond the end-wall collision buffer.
-    for (const z of side < 0
-      ? [-52.12, -37.72, -27.65, -17.5, -7.34, 32.81, 43.01, 56.56]
-      : [9.75, 18, 28.4, 38.8, 53, 59]) {
-      assert.ok(!walkable(side * 7.5, z + 1))
-      assert.ok(!walkable(side * 15, z - 1))
-      assert.ok(walkable(side * 15, z + 1.2))
+    const piers = [
+      ...galleryAt(-1, side).piers.map((z) => -z),
+      // The corner piers of plots 39 and 40 have their own collision outline.
+      ...galleryAt(1, side).piers.slice(0, side < 0 ? 5 : 4),
+    ]
+    for (const z of piers) {
+      assert.ok(!walkable(side * 7.5, z + 1), `pier ${side} ${z}`)
+      assert.ok(!walkable(side * 15, z - 1), `pier ${side} ${z}`)
+      // The first two river fronts of the northeast stand 57 cm forward.
+      assert.ok(walkable(side * (side > 0 && z < 0 ? 15.2 : 15), z + 1.2), `quay beside ${side} ${z}`)
     }
     for (let z = -69; z <= 69; z += 0.25) {
-      // The broad corner piers at plot 40 narrow both through lanes.
-      const flare = side < 0 && z >= 62 && z <= 65
-      assert.ok(walkable(side * (flare ? 6.6 : 7), z))
-      assert.ok(walkable(side * (flare ? 17.1 : 16), z))
+      // The broad corner piers at plots 39 and 40 narrow both through lanes.
+      const front = landingAt(side).z
+      const flare = z >= front - 5 && z <= front + 0.6
+      assert.ok(walkable(side * (flare ? 6.3 : 7), z), `avenue ${side} ${z}`)
+      assert.ok(walkable(side * (flare ? 17.1 : 16), z), `quay ${side} ${z}`)
     }
   }
+})
+
+test('The eastern row mirrors about its own axis and keeps one interval between shafts', () => {
+  const north = galleryAt(-1, 1),
+    south = galleryAt(1, 1)
+  for (let i = 0; i < 4; i++) {
+    assert.ok(Math.abs((south.piers[i] - north.piers[i]) / 2 - eastAxis) < 1e-9)
+    if (i)
+      for (const { piers } of [north, south]) assert.ok(Math.abs(piers[i] - piers[i - 1] - 10.4) < 1e-9)
+  }
+  for (let i = 0; i < 3; i++)
+    assert.ok(Math.abs((south.edges[i] - north.edges[i]) / 2 - eastAxis) < 0.01)
+  // Native readings from Rol 750 on the river face.
+  for (const [piers, seen] of [
+    [north.piers, [11.69, 22.08, 32.46, 42.82]],
+    [south.piers, [7.57, 18.05, 28.37, 38.74]],
+  ])
+    for (const [i, z] of seen.entries()) assert.ok(Math.abs(piers[i] - z) < 0.09)
+  // The western row was measured independently and is only nearly regular.
+  for (const sign of [-1, 1]) {
+    const { piers } = galleryAt(sign, -1)
+    for (let i = 1; i < 4; i++) assert.ok(Math.abs(piers[i] - piers[i - 1] - 10.2) < 0.2)
+  }
+  assert.equal(dimSite.half, redfernSite.half)
+  assert.equal(dimSite.opening, redfernSite.opening)
 })

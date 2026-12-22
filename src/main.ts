@@ -116,7 +116,10 @@ function align(m: Match) {
   change('explore')
   matched = m
   index = m.stop
-  site = m.ref ? places.find((p) => p.ref === m.ref) : undefined
+  // Some plots have two buildings. Name the one nearer to the camera.
+  site = places
+    .filter((p) => p.ref === m.ref)
+    .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
   air = !!m.flight
   el('fromHere').innerHTML = air
     ? 'Fly from here ' + icon('Bird')
@@ -208,14 +211,7 @@ function labelShop(shop: ShopFace | undefined) {
     zone.textContent = site ? 'Plan nº ' + site.ref : stops[index].zone
     return
   }
-  const title =
-    shop.id === 'ENStreet3'
-      ? 'L’Acropole · location under review'
-      : shop.id === 'WNStreet4'
-        ? 'Rustica · sign under review'
-        : shop.id === 'ESStreet1'
-          ? 'L’Acropole · planned location'
-          : shop.name
+  const title = shop.id === 'WNStreet4' ? 'Rustica · sign under review' : shop.name
   zone.textContent = '№ ' + shop.number + ' · ' + title
 }
 function describe() {
@@ -308,7 +304,7 @@ function showNotes() {
   const ref = site?.ref || s.ref
   const more = ref === '61' ? [3, 4, 5] : ref === '9' ? [7] : ref === '6' ? [6] : [2]
   el('notes').innerHTML =
-    `${button('closeNotes', 'Close field notes', 'X')}<div class="eyebrow">Field notes · ${shop ? 'Boutique ' + shop.number : ref}</div><h2>${shop ? escape(shop.id === 'ENStreet3' ? 'L’Acropole' : shop.name) : site?.name || s.name}</h2>
+    `${button('closeNotes', 'Close field notes', 'X')}<div class="eyebrow">Field notes · ${shop ? 'Boutique ' + shop.number : ref}</div><h2>${shop ? escape(shop.name) : site?.name || s.name}</h2>
  ${photo ? `<button id="enlarge" aria-label="Enlarge photograph"><img src="./photos/${photo.id}.jpg" alt="${escape(photo.title)}">${icon('Maximize2')}</button>${credit(photo)}<button id="compare">${icon('Frame')} Compare with scene</button>` : ''}
  ${
    shop

@@ -9,14 +9,13 @@ import { group, flush } from '../src/kit.ts'
 
 // Keep the local axes of the entrance for the sill checks. Compare actual
 // triangles in the merged portal, never its mostly empty overall box.
-function* triangles(g, m, wood = false) {
-  const { position, uv } = g.attributes
+function* triangles(g, m) {
+  const { position } = g.attributes
   const points = Array.from({ length: position.count }, (_, i) =>
     new T.Vector3().fromBufferAttribute(position, i).applyMatrix4(m),
   )
   const id = (i) => (g.index ? g.index.getX(i) : i)
   for (let j = 0; j < (g.index?.count ?? position.count); j += 3) {
-    if (wood && uv.getY(id(j)) > 0.5) continue // hinged leaf cutouts
     yield new T.Triangle(points[id(j)], points[id(j + 1)], points[id(j + 2)])
   }
 }
@@ -45,26 +44,32 @@ test('British topiary clears the return and the sill vessels meet their stems', 
       if (box.max.y >= 1 && box.min.y <= 3.5) parts.push({ g, m, box })
     }
   }
-  britishPlanting(standards(scene, new T.MeshStandardMaterial(), new T.MeshStandardMaterial()))
-  const crown = scene.getObjectByName('Britain · clipped standards')
+  britishPlanting(standards(scene, new T.MeshStandardMaterial()))
   const stems = scene.getObjectByName('Britain · standard stems')
-  assert.equal(crown.count, sites.length)
-  for (let i = 0; i < crown.count; i++) {
-    const frame = pose(crown, i)
+  assert.equal(stems.count, sites.length)
+  for (let i = 0; i < stems.count; i++) {
+    const frame = pose(stems, i)
     // Give the cut wood 15 mm from structure. Flexible tips are
     // intentionally excluded. Check box solids in their local frames.
-    const envelope = crown.geometry.boundingBox.clone().applyMatrix4(frame).expandByScalar(0.015)
-    const wood = [...triangles(crown.geometry, frame, true)]
+    stems.geometry.computeBoundingBox()
+    const envelope = stems.geometry.boundingBox.clone().applyMatrix4(frame).expandByScalar(0.015)
+    const wood = [...triangles(stems.geometry, frame)]
     assert.ok(wood.length)
     const bounds = wood.map((t) => new T.Box3().setFromPoints([t.a, t.b, t.c]).expandByScalar(0.015))
     for (const { g, m, box } of parts) {
       if (!box.intersectsBox(envelope)) continue
+      // The stem grows out of its own vessel.
+      if (
+        g.type === 'CylinderGeometry' &&
+        Math.hypot(m.elements[12] - frame.elements[12], m.elements[14] - frame.elements[14]) < 0.002
+      )
+        continue
       if (g.type === 'BoxGeometry') {
         const inv = m.clone().invert()
         const q = inv.elements
         const half = new T.Vector3(...[0, 1, 2].map((j) => 0.015 * Math.hypot(q[j], q[j + 4], q[j + 8])))
         const b = g.boundingBox.clone().expandByVector(half)
-        for (const t of triangles(crown.geometry, inv.multiply(frame), true))
+        for (const t of triangles(stems.geometry, inv.multiply(frame)))
           assert.ok(!b.intersectsTriangle(t), 'Wood against pier ' + i)
       } else {
         for (const t of triangles(g, m))

@@ -122,7 +122,7 @@ const vessel = turned(
   10,
 )
 
-export const tetardDoor = { rear: -0.648, half: 0.419, h: 3.07, sill: 0.46 }
+export const tetardDoor = { rear: -0.56, half: 0.419, h: 3.07, sill: 0.46 }
 
 export function tetard(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.BufferGeometry) {
   const silver = 0xdad4c4,

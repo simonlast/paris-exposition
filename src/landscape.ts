@@ -1,7 +1,10 @@
 import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { southTurn } from './bridgeSurvey.ts'
+import { backdrop } from './backdrop/index.ts'
+import { quayRoadTrees } from './backdrop/greenery.ts'
 import { concorde, bend } from './concorde.ts'
+import { cone, flowerBed } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { standards } from './clippedCrown.ts'
@@ -15,6 +18,7 @@ import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
 import {
   groundBox,
+  quayBox,
   oval,
   relief,
   box,
@@ -22,52 +26,27 @@ import {
   drum,
   beam,
   both,
-  clump,
   cream,
   stone,
   dark,
   trim,
   rnd,
   pick,
-  zinc,
 } from './kit'
 import { edgeKnots, westEdge } from './quayBoat.ts'
 import { banks, lambertPosts, clockGrove, eastApron, northApron, westApron, walkable } from './model'
 import { lamp } from './bridge'
 
-function bed(x: number, z: number, w: number, d: number) {
-  box(x, 0.015, z, w, 0.18, d, 0xa59f74)
-  box(x, 0.19, z, w - 0.29, 0.2, d - 0.29, 0x71803d)
-  for (const i of both) {
-    box(x + i * (w / 2 - 0.43), 0.23, z, 0.58, 0.53, d - 0.39, 0x445427)
-    box(x, 0.23, z + i * (d / 2 - 0.46), w - 0.39, 0.49, 0.57, 0x56632b)
-  }
-  for (let j = 0; j < Math.min(d, 28); j++) {
-    for (const i of both)
-      clump(
-        x + i * (w / 2 - 1.28),
-        0.31,
-        z + (j / d - 0.5) * (d - 3),
-        0.68,
-        0.64,
-        0.84,
-        pick([0xe4aa63, 0xdd5443, 0xffecd6, 0xc35c3a]),
-      )
-  }
+function bed(x: number, z: number, w: number, d: number, flowers: 'scarlet' | 'mixed' = 'mixed') {
+  flowerBed(x, z, w, d, { flowers })
+  // The former beds drew two samples a metre. Later trees depend on them.
+  for (let j = 0; j < Math.min(d, 28); j++) for (let i = 0; i < 2; i++) rnd()
 }
-function city(x: number, z: number, w: number, d: number, h: number, side: number) {
-  group(x, 0, z, side, () => {
-    const c = pick([0xdbc7aa, 0xe7d6bd, 0xc8b496, 0xd9c6b1])
-    box(0, 0, 0, w, h, d, c)
-    box(0, h, 0, w + 0.55, 0.61, d + 0.53, cream)
-    box(0, h + 0.6, 0, w - 1.3, 4, d - 2, zinc)
-    for (let j = -w / 2 + 2; j < w / 2; j += 4.4) {
-      box(j, 3, d / 2, 1.74, h - 4, 0.1, 0x5a5d59)
-      box(j, h + 1, d / 2 - 0.78, 1.53, 1.94, 0.9, stone)
-      if (rnd() > 0.68) box(j, h + 4, 3, 1.2, 2.3, 2, 0xab9177)
-    }
-    for (let i = 6; i < h; i += 3.7) box(0, i, d / 2, w, 1.03, 0.5, c)
-  })
+// The houses now live in backdrop/city.ts. Draw the same numbers from the
+// shared sequence so every planted tree keeps its place.
+function skipCity(w: number) {
+  rnd()
+  for (let j = -w / 2 + 2; j < w / 2; j += 4.4) rnd()
 }
 // Upper bank grain already has a warm mineral tint. Combined albedo
 // is sRGB 175/164/145 before aggregate, light and wear.
@@ -86,7 +65,7 @@ function southeastLanding() {
   group(start, 0, lip, 45, () => {
     const length = (turn - start) * Math.SQRT2
     // The diagonal uses ordinary masonry, whose base multiplier is 0.73.
-    box(length / 2, -9, 2, length, 8.99, 4, 0xc9bda7)
+    quayBox(length / 2, -9, 2, length, 8.99, 4, 0xc9bda7)
   })
   // Southeast plinth axis (23.11, 11.94) in the bank frame. IGN returns
   // put the retaining faces near d=9.10 and a=25.81. Allow 9 cm on the
@@ -95,7 +74,7 @@ function southeastLanding() {
     near = 20.3,
     face = 9.1,
     rear = lip + 0.05
-  box((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
+  quayBox((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
   box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xa99880)
   groundBox(
@@ -110,8 +89,8 @@ function southeastLanding() {
   const run = 237 - 23
   // The extra width sits inside the bank so the upper walk remains intact.
   group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(237), run) * 180) / Math.PI, () => {
-    box(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
-    box(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
+    quayBox(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
+    quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
   })
   // Carry the upper parapet around the return rather than across the exit.
   function parapet(a: number, d: number, to: number, edge: number) {
@@ -155,7 +134,7 @@ function southwestLanding() {
       tilt = westEdge(b) - westEdge(a)
     const mid = (a + b) / 2
     for (const y of [-5.35, -4.95])
-      box(
+      quayBox(
         mid,
         y,
         westEdge(mid) + 0.86,
@@ -320,38 +299,38 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         quayBeds()
         // The road side of the southwest curb falls below the backing
         // slab between 0.72 and 2.98 m from the bank. Recess this strip.
-        box(-47.25, -9, 0.25, 35.5, 3.015, 0.5, 0xa99880)
-        box(-47.25, -9, 1.9, 35.5, 2.87, 2.8, 0xa99880)
-        box(-47.25, -9, (depth + 3.3) / 2, 35.5, 3.015, depth - 3.3, 0xa99880)
-        box(-23.75, -9, depth / 2, 11.5, 2.89, depth, 0xa99880)
-        box(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
+        quayBox(-47.25, -9, 0.25, 35.5, 3.015, 0.5, 0xa99880)
+        quayBox(-47.25, -9, 1.9, 35.5, 2.87, 2.8, 0xa99880)
+        quayBox(-47.25, -9, (depth + 3.3) / 2, 35.5, 3.015, depth - 3.3, 0xa99880)
+        quayBox(-23.75, -9, depth / 2, 11.5, 2.89, depth, 0xa99880)
+        quayBox(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
       } else {
         for (const [a, b] of [
           [-1600, -68],
           [northApron.end, 1600],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
-          box((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
+          quayBox((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
         }
         const width = northApron.end - northApron.start
-        box(northApron.start + width / 2, -9, -depth / 2, width, 3.015, depth + 0.02, 0xb9a482)
-        box(-20.5, -9, -depth / 2, 95, 3.015, depth + 0.02, 0xb9a482)
+        quayBox(northApron.start + width / 2, -9, -depth / 2, width, 3.015, depth + 0.02, 0xb9a482)
+        quayBox(-20.5, -9, -depth / 2, 95, 3.015, depth + 0.02, 0xb9a482)
         // The square northeast lamp bed crosses the skewed edge of the
         // provisional apron. Carry its footing out to the retaining wall.
-        box(24.85, -9, 0.91, 4.3, 3.015, 1.8, 0xb9a482)
+        quayBox(24.85, -9, 0.91, 4.3, 3.015, 1.8, 0xb9a482)
         // Close the opening between the surveyed low stair paving and
         // the wide shelf. A73765X shows the landing continuing behind
         // both flights. The width of the return remains approximate.
-        box(-67.16, -9, 1.2, 3.18, 3.041, 2.44, 0xb9a482)
-        box(-58.31, -8.75, 2.175, 14.62, 2.788, 0.26, 0xb9a482)
-        box(-48, -9, 0.12, 40, 1.88, 0.36, 0x978570)
+        quayBox(-67.16, -9, 1.2, 3.18, 3.041, 2.44, 0xb9a482)
+        quayBox(-58.31, -8.75, 2.175, 14.62, 2.788, 0.26, 0xb9a482)
+        quayBox(-48, -9, 0.12, 40, 1.88, 0.36, 0x978570)
       }
       if (s > 0)
         for (const [a, b] of [
           [-1200, westApron.start],
           [eastApron.underHall, turn],
         ])
-          box((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
+          quayBox((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       const start = s > 0 ? westApron.start : -72.58,
         end = s > 0 ? eastApron.underHall : northApron.end
       // Stop the high curb at the west end of La Tamise and return it
@@ -374,9 +353,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (const k of both) {
       group(133 * k, 0, s * 56 + banks(133 * k), -5.71059, () => {
         if (s < 0 && k < 0) {
-          box(-19, -9, 3.4, 168, 3.12, 6.9, 0xcbbca3)
-          box(-19, -6.25, 6.8, 168, 0.52, 0.39, trim)
-          for (let i = -101; i < 65; i += 5) box(i, -5.95, 0.32, 0.57, 6, 0.68, stone)
+          quayBox(-19, -9, 3.4, 168, 3.12, 6.9, 0xcbbca3)
+          quayBox(-19, -6.25, 6.8, 168, 0.52, 0.39, trim)
           return
         }
         // Behind plot 54 only the high wall resumes. The low deck is continuous.
@@ -397,28 +375,22 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
             (slope * 180) / Math.PI,
             () => {
               const run = Math.hypot(210, 5.5)
-              box(run / 2, -9, -3.46, run, 3.015, 6.93, 0xb9a482)
-              box(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
+              quayBox(run / 2, -9, -3.46, run, 3.015, 6.93, 0xb9a482)
+              quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
             },
           )
         }
         for (let i = -101; i <= 103; i += 5) {
           if (i < skip - 103) continue
           if (northeast) {
-            box(i, -5.99, 0.32, 0.57, 6.04, 0.68, stone)
             box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
           } else if (upstream) {
-            box(i, -6, -0.32, 0.57, 6.05, 0.68, stone)
             box(i, -6, -lowQuay(along + i) + 0.8, 0.37, 0.62, 0.4, dark)
           } else {
-            if (!landing || i - along < westApron.start) box(i, -5.95, -s * 0.32, 0.57, 6, 0.68, stone)
             if (!landing || i - along < -127)
               box(i, -5.92, landing ? westEdge(i - along) + 0.8 : -s * 6, 0.37, 0.54, 0.4, dark)
           }
         }
-        const cut = landing ? 103 - along - westApron.start : 0
-        for (let i = 1; i <= 7; i++)
-          box((skip - cut) / 2, -i * 0.81, -s * 0.27, 206 - cut - skip, 0.05, 0.31, 0x9c846e)
       })
     }
     for (let j = -36; j < 27; j++) {
@@ -432,18 +404,23 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     }
     for (let j = 0; j < 38; j++) {
       const x = j * 27 - 565
-      if (Math.abs(x) > 185)
-        city(x, banks(x) + s * (164 + rnd() * 14), 26, 26, 15 + rnd() * 10, s > 0 ? 180 : 0)
+      if (Math.abs(x) > 185) {
+        rnd()
+        rnd()
+        skipCity(26)
+      }
     }
     for (let j = 0; j < 19; j++) {
-      const z = 160 + j * 27
-      city(s * 178, z, 26, 25, 16 + rnd() * 9, s > 0 ? 90 : -90)
+      rnd()
+      skipCity(26)
     }
     for (let j = 0; j < 10; j++) {
       const z = 84 + j * 13
       for (const x of [88, 103, 118, 134]) {
         const along = s * x + rnd() * 7
-        const inland = s < 0 && j === 0 ? 82.5 + banks(along) : z
+        // The first eastern row stands behind the quay road, whose far kerb
+        // follows z + 0.1x = 97.
+        const inland = j > 0 ? z : s < 0 ? 82.5 + banks(along) : Math.max(z, 99.5 - 0.1 * along)
         tree(along, inland, 10 + rnd() * 7)
       }
     }
@@ -456,13 +433,17 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // The two June exposures show neither a triple lamp across the
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
-      const x = s * (z < 244 ? 7.7 : 11.3)
+      // South of the Sèvres court the kerbs stand about 9.5 m from the axis.
+      // The oval round the court itself has no lamps against the urns.
+      if (z === 253 || z === 282 || z === 481) continue
+      const x = s * (z < 244 ? 7.7 : 10.6)
       lamp(x, z, 6.3, 0, true)
     }
     if (s === 1) {
       // Keep the grove sequence after retiring sixteen pairs of clumps.
       for (let i = 0; i < 16 * 2 * 4; i++) rnd()
       lambert()
+      lambertPlanting()
       for (const { x, z, height: h } of lambertPosts) {
         const r = h * 0.016
         drum(x, 0, z, r * 2.6, 0.127, dark)
@@ -475,8 +456,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     } else bed(-15, 156, 9, 16)
     for (const z of [197, 226]) bed(15 * s, z, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
-      bed(8.3 * s, z, 4, 19)
-      for (const t of [-5, 5]) drum(8.3 * s, 0.4, z + t, 1.12, 3.7, 0x435226, 9, 0.08)
+      // Between the kerb, 10 m from the axis on Plumet's plan, and the
+      // gallery fronts. A47957S.
+      bed(11.9 * s, z, 1.5, 19, 'scarlet')
+      for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
@@ -499,50 +482,26 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       if (walkable(station, z)) tree(station, z, 10 + rnd() * 7)
     }
   }
-  for (let i = -19; i <= 19; i++) city(i * 27, -470 + rnd() * 12, 26, 23, 14 + rnd() * 9, 0)
+  for (let i = -19; i <= 19; i++) {
+    rnd()
+    rnd()
+    skipCity(26)
+  }
+  backdrop(scene, leaves)
   concorde()
-  group(-231, 0, 23, 2.29, () => {
-    box(0, -1, 0, 18, 1, 138, stone)
-    for (let i = -2; i <= 2; i++) box(0, -9, 26 * i, 19, 8, 4, stone)
-    for (const s of both) box(8.86 * s, 0, 0, 0.37, 1.04, 136, stone)
-  })
-  // Distant landmark west-southwest. Approximate lattice silhouette.
-  group(-1351, 0, 683, 32, () => {
-    const profile = [
-      [0, 61],
-      [57, 35],
-      [115, 17],
-      [180, 8],
-      [275, 2],
-    ]
-    for (const k of [0, 90, 180, 270])
-      group(0, 0, 0, k, () => {
-        for (let i = 0; i < 4; i++) {
-          const [y, w] = profile[i],
-            [Y, W] = profile[i + 1]
-          beam(w, y, w, W, Y, W, w * 0.21 + 2, w * 0.21 + 2, 0x6c5b49)
-          if (i > 0) beam(w, y, w, -W, Y, W, 2, 2, 0x6c5b49)
-          if (i === 1 || i === 2) box(0, y, w, 2 * w + 7, 5, 6, 0x73604d)
-        }
-      })
-    drum(0, 269, 0, 9, 11, 0x66584d)
-    drum(0, 280, 0, 3, 25, dark)
-  })
-  trees.push(upstreamCrown, ...clockGrove)
+  trees.push(upstreamCrown, ...clockGrove, ...quayRoadTrees)
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark) => {
-    const plant = standards(scene, material, bark)
+    const plant = standards(scene, bark)
     britishPlanting(plant)
     quayShrubs(scene, material)
-    lambertPlanting(scene, material)
     plant(
       'Pomone',
       pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: p.rim - soilDepth - 0.014 })),
-      new T.Color(0.41, 0.422, 0.364),
     )
     primaveraDetails(scene, material)
   })

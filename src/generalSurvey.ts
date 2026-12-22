@@ -137,7 +137,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: 1.54,
     fov: 31.963,
     shift: -0.054,
-    aspect: 2560 / 1900,
+    aspect: 960 / 712,
   },
   {
     id: '750',

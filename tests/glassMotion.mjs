@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { rad, walkable } from '../src/model.ts'
+import { acropoleZ } from '../src/boutiques.ts'
 
 // Inspect the reflected radiance in isolation, with exactly the same
 // lookup and lens. Suppress transmission to remove real chair and fabric
@@ -164,7 +165,7 @@ try {
     [
       'acropole',
       5.68,
-      -24.125,
+      acropoleZ,
       90,
       [
         ['left door', 460, 519, 64, 95],

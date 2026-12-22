@@ -33,7 +33,7 @@ function hit(x, y, z = 2, dy = 0, dz = -1) {
 }
 
 test('Plan V, plot 5 · two bowed cases seated under the sign and a clear route to the leaf', () => {
-  assert.equal(galleryAt(-1, 1).edges[1], 47.25)
+  assert.equal(galleryAt(-1, 1).edges[1].toFixed(2), '45.70')
   const arch = pieces.find((o) => o.material === showcase)
   const p = arch.geometry.attributes.position
   const ledges = named('bowed pedestal')

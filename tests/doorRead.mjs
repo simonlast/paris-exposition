@@ -11,13 +11,13 @@ import { deck, groundHeight, rad, walkable } from '../src/model.ts'
 import { acropoleZ } from '../src/boutiques.ts'
 
 const views = [
-  ['both', 1260, 810, 6.68, -24.125, 90, -4],
-  ['street', 1250, 900, 5.68, -24.125, 90, -3],
-  ['opposite', 1440, 960, 4.6, -24.125, 90, -1],
-  ['first', 1250, 900, 7.78, -24.994, 90, -7],
-  ['second', 1250, 900, 7.78, -23.221, 90, -7],
-  ['left', 1250, 900, 5.58, -26.84, 132, 0],
-  ['right', 1250, 900, 5.58, -21.4, 48, 0],
+  ['both', 1260, 810, 6.68, acropoleZ, 90, -4],
+  ['street', 1250, 900, 5.68, acropoleZ, 90, -3],
+  ['opposite', 1440, 960, 4.6, acropoleZ, 90, -1],
+  ['first', 1250, 900, 7.78, acropoleZ - 0.869, 90, -7],
+  ['second', 1250, 900, 7.78, acropoleZ + 0.904, 90, -7],
+  ['left', 1250, 900, 5.58, acropoleZ - 2.715, 132, 0],
+  ['right', 1250, 900, 5.58, acropoleZ + 2.725, 48, 0],
 ]
 const labels = [
   '',

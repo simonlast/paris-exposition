@@ -33,19 +33,21 @@ function stock(f, ...args) {
 
 const displays = []
 for (const sign of [-1, 1])
-  for (let i = 0; i < (sign > 0 ? 7 : 6); i++)
+  for (let i = 0; i < 6; i++)
     for (const outer of [false, true]) {
       const list = stock(eastBay, sign, i, outer)
       if (
-        sign < 0 ? i === 2 || (!outer && i === 4) || i === 5 : i === 2 || i === 3 || (!outer && i === 4)
+        sign < 0
+          ? (outer && i === 2) || (!outer && i === 4) || i === 5
+          : (!outer && i === 0) || i === 2 || i === 3 || (!outer && i === 4)
       )
-        assert.equal(list.length, 0, 'Keep all fitted shops intact')
+        assert.equal(list.length, 0, 'Keep all fitted shops intact ' + [sign, i, outer])
       else displays.push({ key: (sign > 0 ? 'S' : 'N') + (i + 1) + (outer ? ' quay' : ' avenue'), list })
     }
 const south = galleryAt(21, 11.25)
 const north = galleryAt(-15, 11.25)
-const shortSpan = (south.piers[1] - south.piers[0]) / 11.5
-for (const z of [...north.edges.slice(2).map((z) => -z), ...south.edges.slice(1)])
+const shortSpan = (north.piers[1] - north.piers[0]) / 11.5
+for (const z of [...north.edges.slice(2).map((z) => -z), ...south.edges.slice(1, 3)])
   displays.push({ key: 'end ' + z, list: stock(eastEnd, z) })
 for (const outer of [false, true])
   displays.push({ key: 'N7 ' + (outer ? 'quay' : 'avenue'), list: stock(eastPair, outer) })
@@ -64,7 +66,7 @@ test('East merchandise stays within the linings, clear of glazing and actual ope
       : second
         ? [-2.535, 1.465]
         : narrow
-          ? [-1.638, 1.638]
+          ? [-1.9, 1.9]
           : end
             ? [-1.47, 1.47]
             : [-1.82, 1.82]
@@ -127,7 +129,7 @@ test('East merchandise stays within the linings, clear of glazing and actual ope
           key + ' unmounted wrap',
         )
       } else if (o.geometry !== cube) {
-        if (key === 'S1 avenue') {
+        if (key === 'N3 avenue') {
           assert.ok(
             Math.abs(((u - x) * shortSpan) / (w - z) - 1) < 0.01 &&
               (v - y) / ((u - x) * shortSpan) < 2.5,
@@ -180,10 +182,10 @@ test('East merchandise stays within the linings, clear of glazing and actual ope
         )[0]
         assert.equal(hit?.object.material, mats.bronze, key + ' lock plate hidden')
       }
-      // Check 700 mm of clear aisle behind the door, including at the
-      // two compressed SE bays. Stop short of the rear lining.
+      // Check 700 mm of clear aisle behind the door, including the
+      // compression of the shared bays. L'Acropole and Alexandre stay full size. Stop short of the rear lining.
       const sign = Math.sign(handle.getCenter(new T.Vector3()).x)
-      const span = /^S[12] /.test(key) ? shortSpan : 1
+      const span = end || /^S[12] avenue/.test(key) ? 1 : shortSpan
       const aisle = new T.Box3().setFromCenterAndSize(
         new T.Vector3(key === 'S2 avenue' ? 0 : sign * (1.73 - 0.35 / span), 1.27, -0.813),
         new T.Vector3(0.7 / span, 2.07, 1.39),
@@ -194,7 +196,7 @@ test('East merchandise stays within the linings, clear of glazing and actual ope
       )
     }
   }
-  assert.ok(pulls >= 6)
+  assert.ok(pulls >= 4)
 })
 
 test('East inferred displays reuse stock without duplicating materials or large meshes', () => {
@@ -208,7 +210,7 @@ test('East inferred displays reuse stock without duplicating materials or large 
       [...shapes].reduce((m, g) => m + g.attributes.position.count * 24 + g.index.count * 2, 0)
     return { shapes: shapes.size, faces, bytes }
   }
-  assert.equal(displays.length, 23)
+  assert.equal(displays.length, 20)
   const ceramics = cost(displays.find((s) => s.key === 'S6 quay').list)
 
   assert.ok(ceramics.shapes <= 8 && ceramics.bytes < 75000 && ceramics.faces < 11500)

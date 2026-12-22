@@ -1,0 +1,39 @@
+// Dispatch the south esplanade. The caller has already moved to the plot centre,
+// with x east and z south.
+import type { Place } from '../model.ts'
+import { towers } from './towers.ts'
+import { court } from './court.ts'
+import { mulhouse } from './mulhouse.ts'
+import { sevres } from './sevres.ts'
+import { hotels } from './hotels.ts'
+
+const builders: Record<string, (p: Place) => boolean> = {
+  '6': towers,
+  '7': towers,
+  '8': towers,
+  '20': towers,
+  '21': towers,
+  '22': towers,
+  '23': towers,
+  '1': court,
+  '2': court,
+  '3': court,
+  '4': court,
+  '9': court,
+  '14': mulhouse,
+  '15': mulhouse,
+  '16': mulhouse,
+  '17': mulhouse,
+  '18': sevres,
+  '37': sevres,
+  '37a': sevres,
+  '37b': sevres,
+  '10': hotels,
+  '11': hotels,
+  '12': hotels,
+  '13': hotels,
+  '19': hotels,
+  '39': hotels,
+}
+export const south = (p: Place) =>
+  p.z > 200 && Math.abs(p.x) < 130 && p.ref in builders && builders[p.ref](p)

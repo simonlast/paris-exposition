@@ -1,0 +1,44 @@
+// Footprints on the south esplanade. No Three import: model.ts loads this for
+// walking and the map. Each building keeps its own measured numbers beside it.
+import type { Solid, Move } from './solid.ts'
+import * as towers from './towerSites.ts'
+import * as court from './courtSites.ts'
+import * as mulhouse from './mulhouseSites.ts'
+import * as sevres from './sevresSites.ts'
+import * as hotels from './hotelSites.ts'
+
+const all = [towers, court, mulhouse, sevres, hotels]
+const solids = new Map<string, Solid[]>(all.flatMap((m) => Object.entries(m.solids)))
+const moves = new Map<string, Move>(all.flatMap((m) => Object.entries(m.moves)))
+
+// Keys are a plan number, or a number with its side of the avenue: '6E', '6W',
+// and N or S of the mid-esplanade where a number repeats: '6NE'.
+const keys = (ref: string, x: number, z: number) => {
+  const side = x < 0 ? 'W' : 'E',
+    end = z < 391 ? 'N' : 'S'
+  return [ref + end + side, ref + side, ref]
+}
+type Site = { ref: string; x: number; z: number; w: number; d: number; h: number; rot: number }
+export function relocate<P extends Site>(p: P): P {
+  if (p.z < 200 || Math.abs(p.x) > 130) return p
+  for (const k of keys(p.ref, p.x, p.z)) if (moves.has(k)) return { ...p, ...moves.get(k) }
+  return p
+}
+// Undefined leaves the plain rectangle test in charge.
+export function southHit(p: Site, x: number, z: number, pad: number): boolean | undefined {
+  if (p.z < 200 || Math.abs(p.x) > 130) return
+  for (const k of keys(p.ref, p.x, p.z)) {
+    const list = solids.get(k)
+    if (!list) continue
+    const u = x - p.x,
+      v = z - p.z
+    return list.some((s) => {
+      if ('r' in s) return Math.hypot(u - s.x, v - s.z) < s.r + pad
+      const c = Math.cos(s.turn ?? 0),
+        n = Math.sin(s.turn ?? 0)
+      const a = (u - s.x) * c + (v - s.z) * n,
+        b = (v - s.z) * c - (u - s.x) * n
+      return Math.abs(a) < s.w / 2 + pad && Math.abs(b) < s.d / 2 + pad
+    })
+  }
+}

@@ -21,7 +21,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "30 November 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-vue-de-l-esplanade-des-invalides/617a7a42cf8b8968b337acc3"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-vue-de-l-esplanade-des-invalides/617a7a42cf8b8968b337acc3",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47958S",
@@ -83,7 +87,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "18 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-fontaine-lalique-devant-le-peristyle-de-la-cour-des-metiers/617a7a42cf8b8968b337ae3e"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-fontaine-lalique-devant-le-peristyle-de-la-cour-des-metiers/617a7a42cf8b8968b337ae3e",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45587S",
@@ -159,7 +167,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "22 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-des-metiers-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a39e"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-des-metiers-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a39e",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45489",
@@ -169,7 +181,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "18 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galeries-des-sections-etrangeres-a-gauche-la-tour-de-bourgogne-a-droite-le-pavillon-ruhlmann/617a7a42cf8b8968b337ae41"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galeries-des-sections-etrangeres-a-gauche-la-tour-de-bourgogne-a-droite-le-pavillon-ruhlmann/617a7a42cf8b8968b337ae41",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45415",
@@ -179,7 +195,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "10 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galeries-des-sections-etrangeres-tour-de-bourgogne-et-patio-bouchard/617a7a42cf8b8968b3379f27"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galeries-des-sections-etrangeres-tour-de-bourgogne-et-patio-bouchard/617a7a42cf8b8968b3379f27",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45557S",
@@ -189,7 +209,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "22 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galerie-de-la-section-francaise-entre-la-tour-de-champagne-et-la-tour-de-paris/617a7a42cf8b8968b337a39a"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galerie-de-la-section-francaise-entre-la-tour-de-champagne-et-la-tour-de-paris/617a7a42cf8b8968b337a39a",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45494",
@@ -219,7 +243,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "18 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-de-vacherot-et-riousse-sur-l-esplanade-des-invalides-entre-le-pavillon-de-mulhouse-et-hotel-du-collectionneur/617a7a42cf8b8968b3379eea"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-de-vacherot-et-riousse-sur-l-esplanade-des-invalides-entre-le-pavillon-de-mulhouse-et-hotel-du-collectionneur/617a7a42cf8b8968b3379eea",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45549S",
@@ -229,7 +257,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "18 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-pavillon-de-mulhouse-sur-l-esplanade-des-invalides/617a7a42cf8b8968b3379fa9"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-pavillon-de-mulhouse-sur-l-esplanade-des-invalides/617a7a42cf8b8968b3379fa9",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45677",
@@ -333,7 +365,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "18 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-sur-l-esplanade-des-invalides-devant-le-pavillon-de-sevres/617a7a42cf8b8968b337ae44"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-des-nympheas-sur-l-esplanade-des-invalides-devant-le-pavillon-de-sevres/617a7a42cf8b8968b337ae44",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46215S",
@@ -343,7 +379,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "7 September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-grandes-urnes-devant-le-pavillon-de-la-manufacture-de-sevres-et-tour-de-champagne/617a7a42cf8b8968b337d295"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-grandes-urnes-devant-le-pavillon-de-la-manufacture-de-sevres-et-tour-de-champagne/617a7a42cf8b8968b337d295",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A45420S",
@@ -411,7 +451,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "18 September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-jardin-du-pavillon-ruhlmann-de-vacherot-et-riousse-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a4ee"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-jardin-du-pavillon-ruhlmann-de-vacherot-et-riousse-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a4ee",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47971S",
@@ -421,7 +465,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-societe-de-l-art-applique-aux-metiers-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337ada0"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-societe-de-l-art-applique-aux-metiers-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337ada0",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47154",
@@ -563,7 +611,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "22 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-maison-de-mulhouse-et-le-pavillon-du-rhone-sur-l-esplanade-des-invalides/617a7a40cf8b8968b33745fc"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-maison-de-mulhouse-et-le-pavillon-du-rhone-sur-l-esplanade-des-invalides/617a7a40cf8b8968b33745fc",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47959S",
@@ -637,7 +689,11 @@
   "license": "CC BY-SA 4.0",
   "author": "Dumas Roger",
   "date": "22 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galerie-de-la-section-francaise-entre-la-tour-de-champagne-et-la-tour-de-paris/617a7a42cf8b8968b337a3bd"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galerie-de-la-section-francaise-entre-la-tour-de-champagne-et-la-tour-de-paris/617a7a42cf8b8968b337a3bd",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45532S",
@@ -761,7 +817,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "11 September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-grandes-urnes-devant-le-pavillon-de-la-manufacture-de-sevres/617a7a42cf8b8968b337d2a8"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-grandes-urnes-devant-le-pavillon-de-la-manufacture-de-sevres/617a7a42cf8b8968b337d2a8",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A45691",

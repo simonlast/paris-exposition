@@ -25,43 +25,22 @@ function shaft(mesh, i) {
   return { points, faces, center: new T.Vector3().setFromMatrixPosition(matrix) }
 }
 
-// The two open sleeves intersect. Every corner on the upper stock rim
-// must be inside the leader. Test its lower rim inside the stock too.
-function buried(points, y, other) {
-  const origin = other.center.clone().setY(y)
-  for (const p of points)
-    if (Math.abs(p.y - y) < 1e-6) {
-      const ray = new T.Ray(origin, p.clone().sub(origin).normalize()),
-        hit = new T.Vector3()
-      assert.ok(
-        other.faces.some(
-          ([a, b, c]) =>
-            ray.intersectTriangle(a, b, c, false, hit) && origin.distanceTo(hit) > origin.distanceTo(p),
-        ),
-        'Exposed collar at ' + p.toArray(),
-      )
-    }
-}
-
 export function checkStandardSeats(scene) {
   const feet = []
   for (const [name, count] of [
     ['Britain', 11],
     ['Pomone', 2],
   ]) {
-    const crowns = scene.getObjectByName(name + ' · clipped standards')
     const stocks = scene.getObjectByName(name + ' · standard stems')
-    assert.equal(crowns.count, count)
     assert.equal(stocks.count, count)
     for (let i = 0; i < count; i++) {
-      const crown = shaft(crowns, i),
-        stem = shaft(stocks, i)
-      const root = crown.points[0].y,
-        tip = stem.points.at(-1).y
-      assert.ok(tip > root + 0.01 && tip - root < 0.1)
-      assert.ok(Math.hypot(crown.center.x - stem.center.x, crown.center.z - stem.center.z) < 0.001)
-      buried(crown.points, root, stem)
-      buried(stem.points, tip, crown)
+      const stem = shaft(stocks, i),
+        head = stocks.userData.heads[i],
+        tip = stem.points.at(-1)
+      // The cut end of the stock hides inside the clipped head.
+      const lift = tip.y - (head.top - head.height)
+      assert.ok(lift > 0.05 && lift < 0.35 * head.height, 'Bare stock ' + lift)
+      assert.ok(Math.hypot(head.x - tip.x, head.z - tip.z) < 0.05)
       feet.push(stem.center.clone().setY(stem.points[0].y))
     }
   }

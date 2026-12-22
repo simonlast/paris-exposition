@@ -1,0 +1,142 @@
+// Plain-tile roofing laid one tile at a time. A face lies between two edge
+// polylines given from eave to ridge, so flared slopes and hips share one rule.
+import * as T from 'three'
+import { dice, sheet, fuse, painted, type V3 } from '../southKit.ts'
+
+export type Edge = V3[]
+type Tone = (q: V3, row: number, column: number, roll: number) => number
+
+function along(edge: Edge, t: number): V3 {
+  const f = Math.min(t, 0.99999) * (edge.length - 1),
+    i = Math.floor(f),
+    a = edge[i],
+    b = edge[i + 1]
+  return [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * (f - i)) as V3
+}
+const mix = (a: V3, b: V3, t: number) => [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t) as V3
+const gap = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+// Outline of one tile, across and down in tile units, with its shade.
+const outline = [
+  [0, 1.5, 0.5],
+  [1, 1.5, 0.5],
+  [1, 0.42, 0.95],
+  [0.78, 0.1, 1],
+  [0.5, 0, 1.02],
+  [0.22, 0.1, 1],
+  [0, 0.42, 0.95],
+]
+export function tiledFace(
+  left: Edge,
+  right: Edge,
+  tone: Tone,
+  seed: number,
+  row = 0.15,
+  wide = 0.19,
+  hidden?: (q: V3) => boolean,
+) {
+  // Outward is right of the walk from left to right, seen from outside.
+  const roll = dice(seed)
+  const steps = 60
+  const run = [0]
+  for (let i = 1; i <= steps; i++)
+    run.push(
+      run[i - 1] +
+        gap(
+          mix(along(left, (i - 1) / steps), along(right, (i - 1) / steps), 0.5),
+          mix(along(left, i / steps), along(right, i / steps), 0.5),
+        ),
+    )
+  const length = run[steps]
+  const at = (d: number) => {
+    let i = 1
+    while (i < steps && run[i] < d) i++
+    return Math.min(1, (i - 1 + (d - run[i - 1]) / (run[i] - run[i - 1])) / steps)
+  }
+  const p: number[] = [],
+    n: number[] = [],
+    c: number[] = [],
+    index: number[] = []
+  const color = new T.Color()
+  const u = new T.Vector3(),
+    v = new T.Vector3(),
+    normal = new T.Vector3()
+  const rows = Math.max(1, Math.round(length / row))
+  for (let j = 0; j < rows; j++) {
+    const lo = at((j / rows) * length),
+      hi = at(Math.min(1, (j + 1) / rows) * length)
+    const a = along(left, lo),
+      b = along(right, lo),
+      A = along(left, hi),
+      B = along(right, hi)
+    const span = gap(a, b)
+    if (span < 0.03) continue
+    const count = Math.max(1, Math.round(span / wide)),
+      shift = j % 2 ? 0.5 : 0
+    for (let i = shift ? -1 : 0; i < count; i++) {
+      const m0 = mix(a, b, Math.min(1, Math.max(0, (i + 0.5 + shift) / count)))
+      const m1 = mix(A, B, Math.min(1, Math.max(0, (i + 0.5 + shift) / count)))
+      u.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize()
+      v.set(m1[0] - m0[0], m1[1] - m0[1], m1[2] - m0[2])
+      normal.crossVectors(u, v).normalize()
+      if (!normal.lengthSq()) continue
+      const r = roll()
+      if (hidden?.(m0)) continue
+      color.setHex(tone(m0, j, i, r))
+      const tilt = (roll() - 0.5) * 0.09,
+        sway = (roll() - 0.5) * 0.07,
+        drop = (roll() - 0.5) * 0.1,
+        light = 0.93 + 0.12 * roll()
+      const first = p.length / 3
+      for (const [x, y, shade] of outline) {
+        const s = Math.min(1, Math.max(0, (i + shift + 0.02 + 0.96 * x) / count))
+        const e = mix(a, b, s),
+          f = mix(A, B, s),
+          h = y + (y < 1 ? drop : 0),
+          lift = 0.024 - 0.016 * y
+        for (let k = 0; k < 3; k++) p.push(e[k] + (f[k] - e[k]) * h + normal.getComponent(k) * lift)
+        for (let k = 0; k < 3; k++)
+          n.push(normal.getComponent(k) + u.getComponent(k) * tilt + (v.getComponent(k) / row) * sway)
+        for (const q of [color.r, color.g, color.b])
+          c.push(Math.min(255, Math.round(q * shade * light * 255)))
+        c.push(255)
+      }
+      for (const [q, r2, s] of [
+        [0, 6, 2],
+        [0, 2, 1],
+        [6, 5, 2],
+        [5, 3, 2],
+        [5, 4, 3],
+      ])
+        index.push(first + q, first + r2, first + s)
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
+  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
+  g.setIndex(index)
+  painted(g)
+  // Battens under the tiles close the joints and the soffit.
+  const deck = sheet(
+    1,
+    left.length - 1,
+    (s, t) => {
+      const q = mix(along(left, t), along(right, t), s)
+      return q
+    },
+    0x3c4144,
+  )
+  const under = sheet(
+    1,
+    left.length - 1,
+    (s, t) => {
+      const q = mix(along(left, t), along(right, t), s)
+      q[1] -= 0.05
+      return q
+    },
+    0x8b9396,
+    true,
+  )
+  return fuse(g, deck, under)
+}

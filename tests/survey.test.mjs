@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { matches, comparisonViews, findMatch } from '../src/matches.ts'
 import { survey } from '../src/survey.ts'
 import { flightFloor, walkable, places, stops } from '../src/model.ts'
+import { sizeOf } from './jpeg.mjs'
 import { future } from '../src/future.ts'
 import crops from '../src/plateCrops.json' with { type: 'json' }
 import images from '../public/data/images.json' with { type: 'json' }
@@ -24,10 +25,10 @@ test('Each camera study opens a credited original, separate from the fixed bench
     }
     const source = images.find((p) => p.id === m.id)
     assert.ok(source?.url && source.license && source.date && source.author, m.id)
-    // Without a local scan, only the archive preview fixes the frame.
-    const [w, h] = m.preview ? [2560, 1900] : source.scan
+    // Previews stand in for the few plates whose scans are still missing.
+    assert.equal(!m.preview, !!source.scan, m.id)
+    const [w, h] = source.scan ?? sizeOf('public/photos/' + m.id + '.jpg')
     assert.equal(m.aspect, w / h, m.id)
-    assert.equal(!source.scan, !!m.preview, m.id)
     for (const prefix of m.preview ? [''] : ['', 'full/'])
       assert.ok(existsSync('public/photos/' + prefix + m.id + '.jpg'), m.id)
   }
