@@ -24,7 +24,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | Plot | Building | Room | Photographs | Now |
 |---|---|---|---|---|
 | 47 | Primavera | Show rooms | Primavera-371 | Closed |
-| GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Can be entered by mistake and is an empty shell. Close it until the hall is built |
+| GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
 
 ## Cours-la-Reine
 

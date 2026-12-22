@@ -2,7 +2,7 @@
 
 22 December 2026 · Sources and record
 
-155 views away from the photographs, judged by four fresh critics. The [list](../critique/walk.md) has 36 finds, and ten faults of release 9 are cured.
+155 views away from the photographs, judged by four fresh critics. The [list](../critique/walk.md) has 34 finds, and ten faults of release 9 are cured.
 
 ## Worked
 
@@ -13,7 +13,7 @@
 
 ## Did not work
 
-- `tools/entrances.mjs` counts the Grand Palais as a building with an entrance. It cannot tell a finished room from an empty shell. Look from the threshold.
+- Three fixed stations stood where no visitor can, two of them in the Grand Palais, and the walk drew them all the same. It now refuses a blocked station.
 
 ## Open
 
