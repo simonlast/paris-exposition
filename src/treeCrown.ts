@@ -22,6 +22,14 @@ type Blade = 'folded' | 'star' | 'fan' | 'chip'
 type Leaflet = [number, number, number, number, number]
 const chestnut: Leaflet[] = [[0, 0.64], [0.56, 0.58], [-0.56, 0.58], [1.16, 0.46], [-1.16, 0.46], [1.95, 0.3], [-1.95, 0.3]].map(([a, l]) => [0, 0, a, l, 0.195])
 const elm: Leaflet[] = [0.1, 1, -1, 0.95, -0.95, 0.9, -0.9].map((a, i) => [0, 0.62 - 0.21 * Math.ceil(i / 2), a, 0.4, 0.3])
+// A locust carries narrow leaflets in pairs along a stalk.
+const locust: Leaflet[] = Array.from({ length: 15 }, (_, i) => {
+  const pair = Math.ceil(i / 2)
+  return [0, i ? 0.82 - 0.115 * pair : 0.8, i ? (i % 2 ? 1.12 : -1.12) : 0, 0.21 + 0.012 * pair, 0.21]
+})
+const leaflets = [chestnut, elm, locust]
+// Leaf area as a share of the square of its length.
+const leafArea = [0.33, 0.33, 0.16]
 export function leafShape(kind: Blade, species: number): Shape {
   const s: Shape = { position: [], normal: [], rib: [], along: [], index: [] }
   const put = (x: number, y: number, z: number, nx: number, ny: number, rib: number, along = 0.5) => {
@@ -41,8 +49,12 @@ export function leafShape(kind: Blade, species: number): Shape {
     s.index.push(a, b, c, a, c, d)
   } else {
     // Fewer leaflets spread wider to fill the same outline.
-    const [many, wide, open] = { folded: [7, 1, 1], star: [7, 1.2, 1], fan: species ? [3, 1.64, 1] : [5, 1.5, 1.25] }[kind]
-    for (const [px, py, a, length, slim] of (species ? elm : chestnut).slice(0, many)) {
+    const [many, wide, open] = {
+      folded: [15, 1, 1],
+      star: species === 2 ? [9, 1.5, 1] : [7, 1.2, 1],
+      fan: [[5, 1.5, 1.25], [3, 1.64, 1], [7, 1.9, 0.9]][species],
+    }[kind]
+    for (const [px, py, a, length, slim] of leaflets[species].slice(0, many)) {
       const flip = s.rib.length % 2 ? 1 : -1
       const x = Math.sin(a * open),
         y = Math.cos(a * open)
@@ -101,7 +113,7 @@ export function leafShape(kind: Blade, species: number): Shape {
     const [a, b, c] = [3 * s.index[i], 3 * s.index[i + 1], 3 * s.index[i + 2]]
     area += 0.5 * Math.abs((p[b] - p[a]) * (p[c + 1] - p[a + 1]) - (p[b + 1] - p[a + 1]) * (p[c] - p[a]))
   }
-  const fit = Math.sqrt(0.33 / area)
+  const fit = Math.sqrt(leafArea[species] / area)
   s.position = p.map((v) => v * fit)
   return s
 }
@@ -384,8 +396,10 @@ export const crownLevels = [
 // Share of the leaves drawn. A leaf then keeps about the same size on screen.
 export const crownShare = (distance: number) => T.MathUtils.clamp((4.4 / Math.max(1, distance)) ** 0.92, 0.0095, 1)
 
-// Elms are the third form.
-const speciesOf = (form: number) => (form === 2 ? 1 : 0)
+// Elms are the third form and the locust is the fifth.
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2][form]
+// Small leaves need more of them to look small from afar.
+export const speciesShare = (species: number, distance: number) => Math.min(1, crownShare(distance) * (species === 2 ? 1 + 0.75 * T.MathUtils.smoothstep(distance, 4, 20) : 1))
 const crownOf = (tree: Tree) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), 0)
 
 // The same buffers with room for attributes of another set of instances.
@@ -450,8 +464,12 @@ export function plantCrowns(
     const limbs = new Map<number, T.BufferGeometry>()
     const extent = new T.Box3()
     for (const site of sites) extent.union(site.box)
-    const batches = crownLevels.map(({ to, blade, wood, coarse, skip, round }) => {
-      const some = Math.min(count, count * crownShare(last))
+    const airy = speciesOf(form) === 2
+    const batches = crownLevels.map(({ to, blade, coarse, round, ...level }) => {
+      // Twigs show through a thin crown.
+      const wood = airy ? 0.25 * level.wood : level.wood
+      const skip = airy ? 1 : level.skip
+      const some = Math.min(count, count * speciesShare(speciesOf(form), last))
       last = to
       const per = Math.max(1, Math.floor(some / bunch))
       const geometry = bunchGeometry(shape(blade))
@@ -497,7 +515,7 @@ export function plantCrowns(
     const flecks = crownGeometry(tree, 3000, shape('fan'), 0.64)
     for (const group of blocks.values())
       for (const [g, m, layers] of [
-        [limbs.get(0.055)!, bark, [reflectedCity, lampShadow]],
+        [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark, [reflectedCity, lampShadow]],
         [mirrored, plain, [reflectedCity]],
         [flecks, plain, [lampShadow]],
       ] as const) {
@@ -517,15 +535,16 @@ export function plantCrowns(
         bounds(mesh)
         scene.add(mesh)
       }
-    return [{ sites, batches }]
+    return [{ sites, batches, species: speciesOf(form) }]
   })
 
   return (distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number, eye: T.Vector3) => {
-    for (const { sites, batches } of forms) {
+    for (const { sites, batches, species } of forms) {
       const counts = batches.map(() => 0), moved = batches.map(() => false)
       for (const { matrix, box, centre, reach, low, hidden, habit } of sites) {
         const actual = distanceTo(box, centre, reach, low)
-        if (actual < 0) continue
+        // Also skips a frame whose camera is not yet a number.
+        if (!(actual >= 0)) continue
         // From the ground, the edge of a grove hides most of what is behind.
         const distance = hidden > 1 && eye.y < 8 ? actual * T.MathUtils.lerp(1, hidden, T.MathUtils.smoothstep(actual, 25, 60)) : actual
         const i = crownLevels.findIndex(({ to }) => distance <= to)
@@ -537,7 +556,7 @@ export function plantCrowns(
           habits[0].array[slot] = habit
           moved[i] = true
         }
-        const f = Math.fround(crownShare(distance))
+        const f = Math.fround(speciesShare(species, distance))
         if (share.getX(slot) !== f) {
           share.setX(slot, f)
           share.needsUpdate = true
