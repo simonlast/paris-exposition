@@ -68,7 +68,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 
 - A136 and A136A have each other's number on plate IX. The big one is the house of Carde, the small one the transformer.
 - North is at the foot of plates IX and XI.
-- The frames of both plates are tied to our older plots by a scale of 0.079 m a pixel. Neighbours on one plate agree to about 0.2 m. The whole bank may still be several metres off along the river, up to 7 m at the Pont de l'Alma. The fences and trees use the same tie, so nothing drifts apart.
+- The frames of both plates are tied to the river wall, its steps and the bridge on IGN's survey photographs, to about a metre. Plate XI turned by 2 degrees and moved 6 m when that was done, see [positions](positions.md). Cameras, trees and fences moved with their plate.
 - The plates have a fold near x = -4 (IX) and x = -20 (XI). Walls bend there on paper only.
 - The slanted air photograph A-144_0048 reaches as far west as the souks. `/mnt/project-files/outline/albert/air/camera_0048.py` holds its camera. In it, heights and the distance from the river trade against each other, so fix one from the plan before reading the other.
 - Both plates stand about 6 m too far south and 3 m too far east by that camera. Everything here is built in the frame of its plate, so changing `frames` in `plan.ts` moves it all.
