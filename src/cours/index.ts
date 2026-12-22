@@ -1,5 +1,7 @@
 import { flowers, horticulture } from '../albert/horticulture.ts'
+import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { soukCourt } from '../albert/souks.ts'
 import { asieFrame, asieFront, asiePavilion, asiePictures } from '../albert/asie.ts'
 import { asie } from '../albert/asiePlan.ts'
 import { colonialFrame, colonialGlass, colonialPavilion } from '../albert/colonial.ts'
@@ -39,12 +41,16 @@ import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
+import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne } from '../outer/espagne.ts'
+import { autriche } from '../outer/autriche.ts'
+import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
+import { suisse } from '../outer/suisse.ts'
+import { turquie } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
-import { lowerQuayWalls } from '../albert/quayWalls.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
 import { eglise, egliseInside } from '../albert/eglise.ts'
@@ -201,6 +207,8 @@ export const coursForms = {
   Afrique: africaPavilion,
   Maghreb: maghrebPavilion,
   'Maghreb green': maghrebGreen,
+  Souks: soukCourt,
+  'Maison isotherme': insulatedHouse,
   'Fence stretch': fenceStretch,
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
@@ -222,11 +230,16 @@ export const coursForms = {
   'Mairie inside': () => mairieInside(),
   Eglise: () => eglise(),
   'Eglise inside': () => egliseInside(),
+  Autriche: () => autriche(),
+  'Restaurant japonais': () => japonRestaurant(),
   Danemark: () => danemark(),
+  Suisse: () => suisse(),
+  Turquie: () => turquie(),
   Grèce: () => grece(),
   Yougoslavie: () => yougoslavie(),
   Transformer: () => transformer(),
-  'Lower quay': () => lowerQuayWalls(),
+  'Lower quay': () => quayParapet('IX'),
+  'Low quay by the souks': () => quayParapet('XI'),
   'Maison Carde': () => cardeHouse(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
@@ -330,6 +343,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(courtFrame(), courtGlazes)
   add('Maghreb', maghrebFrame())
   add('Maghreb green', maghrebFrame())
+  add('Souks', maghrebFrame())
+  add('Maison isotherme', maghrebFrame())
+  add('Low quay by the souks', maghrebFrame())
+  within(maghrebFrame(), insulatedBeds)
   within(maghrebFrame(), maghrebTiles)
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())

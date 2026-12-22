@@ -108,6 +108,12 @@
    "sculpture/belgian-mantle-normal.webp",
    "sculpture/belgian-mantle-shade.webp",
    "sculpture/belgian-mantle.bin",
+   "sculpture/belgian-mass-one-normal.webp",
+   "sculpture/belgian-mass-one-shade.webp",
+   "sculpture/belgian-mass-one.bin",
+   "sculpture/belgian-mass-two-normal.webp",
+   "sculpture/belgian-mass-two-shade.webp",
+   "sculpture/belgian-mass-two.bin",
    "sculpture/belgian-mother-normal.webp",
    "sculpture/belgian-mother-shade.webp",
    "sculpture/belgian-mother.bin",
@@ -314,6 +320,19 @@
    "18"
   ]
  },
+ "meurisse-joffre": {
+  "type": "photograph",
+  "title": "Marshal Joffre’s barge",
+  "maker": "Agence Meurisse",
+  "date": "1923",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://gallica.bnf.fr/ark:/12148/btv1b9023698k",
+  "licence": "Link only",
+  "shows": "The name, the bow windows and the frame of the awning without its cloth.",
+  "supports": [
+   "barge-joffre"
+  ]
+ },
  "noyer-set": {
   "type": "photograph",
   "title": "Exposition des arts décoratifs · 20 photographies",
@@ -352,6 +371,19 @@
   "shows": "The hall from the exit door: basin and jet, lit showcases, gallery and ropes across the rooms.",
   "supports": [
    "48"
+  ]
+ },
+ "postcard-joffre-village": {
+  "type": "photograph",
+  "title": "Marshal Joffre’s barge by the French village",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Dream on Narrowboat · history of the barge",
+  "link": "https://dreamonnarrowboat.blogspot.com/2020/06/la-peniche-marechal-joffre-de-larmee.html",
+  "licence": "Link only",
+  "shows": "The bow and quay side from the low quay, with the awning, gangway and mooring poles.",
+  "supports": [
+   "barge-joffre"
   ]
  },
  "Primardeco-Lepage": {

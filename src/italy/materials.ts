@@ -15,11 +15,19 @@ vec3 aged(vec3 c,float porous){
   float h=vSite.x*.1+vSite.z*.995+(vSite.x*.995-vSite.z*.1)*.73;
   float run=texture2D(weather,vec2(h*.62,vSite.y*.045)).r;
   float cloud=texture2D(weather,vec2(h,vSite.y)*.083).r;
-  float drip=smoothstep(.36,.66,run);
+  float drip=smoothstep(.3,.56,run);
   float coping=smoothstep(18.55,19.55,vSite.y)*step(vSite.y,19.85);
   float under=smoothstep(15.2,16.3,vSite.y)*(1.-smoothstep(16.6,17.,vSite.y));
   c*=1.-wall*drip*(.13*porous+.42*coping+.16*under);
-  c*=1.-.16*porous*(cloud-.35);
+  // Soot lies under the lip of the gutter and in thin runs below it, a few of
+  // them long (A45523S, A47919S).
+  float lip=smoothstep(19.56,19.7,vSite.y)*(1.-smoothstep(19.72,19.78,vSite.y));
+  float sill=smoothstep(19.34,19.37,vSite.y)*(1.-smoothstep(19.4,19.45,vSite.y));
+  float thin=smoothstep(.37,.52,texture2D(weather,vec2(h*1.7+.31,vSite.y*.03)).r);
+  float reach=texture2D(weather,vec2(h*.9,.7)).r;
+  float front=1.-smoothstep(.5,.85,vUp);
+  c*=1.-front*(.62*lip*(.6+.9*cloud)+.42*sill+.55*thin*smoothstep(19.95-1.9*reach,19.95-.9*reach,vSite.y)*(1.-smoothstep(19.74,19.8,vSite.y)));
+  c*=1.-.7*porous*(cloud-.33);
   float splash=wall*(1.-smoothstep(.05,.5+.35*cloud,vSite.y));
   c*=mix(vec3(1.),vec3(.78,.73,.66),splash*.8);
   // Dust and lichen settle on ledges.
@@ -96,6 +104,8 @@ float proud(vec2 p,vec2 soft){
     float far=smoothstep(.3,1.1,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
     vec3 straw=vec3(.54,.435,.3),cream=vec3(.84,.745,.575),rose=vec3(.44,.31,.225),umber=vec3(.27,.21,.17);
     vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.86+.28*tone);
+    // From the square front the bricks run together, warm and greyish.
+    fired=mix(fired,vec3(.56,.46,.355),.3);
     fired=mix(fired,vec3(.5,.395,.28),far);
     vec2 edge=brickEdge(part,cell.x);
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);

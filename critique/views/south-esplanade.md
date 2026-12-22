@@ -1558,6 +1558,15 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A45488.webp" width="300" alt="Photograph A45488"> | <img src="../../critique/pictures/A45488/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 55 |
 
+## CNAM-II-74
+
+**Copenhagen porcelain · Both pavilions** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-74.webp" width="300" alt="Photograph CNAM-II-74"> | <img src="../../critique/pictures/CNAM-II-74/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 57 |
+
 ## A46213S
 
 **Nancy · Avenue front** · matters 3 of 5
@@ -1670,6 +1679,15 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47170/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47170/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47170/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47170/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 75 | 73 | 74 | 74 |  |
 
+## A47965S
+
+**French gallery · Decorators’ court** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47965S.webp" width="300" alt="Photograph A47965S"> | <img src="../../critique/pictures/A47965S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
 ## A47973
 
 **Nancy · Ironworkers over the portal** · matters 3 of 5
@@ -1678,3 +1696,21 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 77 | 77 | 78 | 77 |  |
+
+## A47983
+
+**French gallery · Door of class 7** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47983.webp" width="300" alt="Photograph A47983"> | <img src="../../critique/pictures/A47983/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## pc-christofle
+
+**Christofle and Baccarat · From the avenue** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/pc-christofle.webp" width="300" alt="Photograph pc-christofle"> | <img src="../../critique/pictures/pc-christofle/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |

@@ -80,8 +80,6 @@ export const decorators = {
   figures: [
     {
       cast: 'court-garland',
-      // Only her plinth stands until she looks right from the front too.
-      ready: false,
       x: -4.14,
       z: 10.98,
       foot: 0.14,

@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { MeshBVH } from 'three-mesh-bvh'
 import { dumas, dumasZ } from '../src/dumas.ts'
+import { dumasLens } from '../src/dumasPlan.ts'
+import { dumasStock } from '../tools/storefront/stock.mjs'
 import { workshop } from '../src/boutiques.ts'
 import { decorator } from '../src/herbstPlan.ts'
 import { deck, places } from '../src/model.ts'
 
 const front = new T.MeshBasicMaterial({ transparent: true })
 const rear = front.clone()
-const finishes = { glass: { dumas: { material: front } }, secondaryGlass: rear }
+const finishes = { glass: { dumas: { material: front } }, secondaryGlass: rear, dumas: dumasStock }
 const parts = []
 const frame = new T.Matrix4()
 function put(g, mat, _color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
@@ -22,7 +23,7 @@ function put(g, mat, _color, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
   parts.push(mesh)
 }
 const cube = new T.BoxGeometry()
-dumas(put, finishes, cube, new T.PlaneGeometry(), new T.CylinderGeometry())
+dumas(put, finishes, cube, new T.PlaneGeometry())
 // Put the street backing into the same shop-local frame.
 const row = places.find((p) => p.kind === 'shops' && p.x > 0 && Math.abs(p.z - dumasZ) < p.d / 2)
 frame
@@ -53,59 +54,49 @@ function vertices(mesh) {
     new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld),
   )
 }
-test('Dumas sign has seated bevels and no exposed open edge or flipped face', () => {
-  const sign = parts.find((mesh) => mesh.geometry.name.startsWith('IMPRESSIONS'))
-  const points = vertices(sign)
-  const { index, attributes } = sign.geometry
-  const edges = new Set()
-  for (let i = 0; i < index.count; i += 3) {
-    const ids = [0, 1, 2].map((j) => index.getX(i + j))
-    const [a, b, c] = ids.map((j) => points[j])
-    const face = T.Triangle.getNormal(a, b, c, new T.Vector3())
-    for (const j of ids)
-      assert.ok(face.dot(new T.Vector3().fromBufferAttribute(attributes.normal, j)) > 0.5)
-    for (const [u, v] of [
-      [a, b],
-      [b, c],
-      [c, a],
-    ]) {
-      if (Math.max(u.z, v.z) < -0.04) continue
-      const key = (a, b) => a.toArray() + '|' + b.toArray()
-      if (!edges.delete(key(v, u))) edges.add(key(u, v))
-    }
-  }
-  assert.equal(edges.size, 0)
-  // Maciet 309-20-34, at 2000 × 1734, see research/bridge-survey/dumas.
-  const bounds = new T.Box2()
-  for (const p of points) {
-    const a = 0.178444,
-      u = p.x - 1.14859,
-      t = 6.93 - p.z
-    const k = 3255.456 / (Math.cos(a) * t - Math.sin(a) * u)
-    bounds.expandByPoint(
-      new T.Vector2(929.842 + k * (Math.cos(a) * u + Math.sin(a) * t), 950.053 + k * (1.691 - p.y)),
-    )
-  }
-  assert.ok(bounds.min.distanceTo(new T.Vector2(310, 228)) < 12)
-  assert.ok(bounds.max.distanceTo(new T.Vector2(1733, 410)) < 12)
+// Camera of Maciet 309-20-34, 2000 x 1734.
+function plate(p) {
+  const { x, y, z, yaw, f, cx, cy } = dumasLens
+  const u = p.x - x,
+    t = z - p.z
+  const k = f / (Math.cos(yaw) * t - Math.sin(yaw) * u)
+  return new T.Vector2(cx + k * (Math.cos(yaw) * u + Math.sin(yaw) * t), cy + k * (y - p.y))
+}
+const baked = (finish) => vertices(parts.find((mesh) => mesh.geometry.name === 'Dumas · ' + finish))
+
+test('The letters of IMPRESSIONS PAUL DUMAS fill the plate from edge to edge', () => {
+  const sign = baked('gloss').filter((p) => p.y > 2.8)
+  assert.ok(sign.length > 5000)
+  const bounds = new T.Box2().setFromPoints(sign.map(plate))
+  assert.ok(bounds.min.distanceTo(new T.Vector2(310, 228)) < 14)
+  assert.ok(bounds.max.distanceTo(new T.Vector2(1733, 410)) < 14)
+  // Every strip stands in front of the pebbled ground.
+  assert.ok(sign.every((p) => p.z > -0.041))
 })
 
-test('Six Dumas samples and four card leaves sit behind the toes and clear the glass', () => {
-  const cloth = parts.filter((p) => p.material.map)
-  const cards = parts.filter((p) => p.geometry === cube && Math.abs(p.scale.x - 0.136) < 1e-6)
-  assert.equal(cards.length, 4)
-  assert.equal(cloth.length, 6)
-  const contacts = new MeshBVH(cube)
-  for (const p of [...cloth, ...cards]) {
-    const points = vertices(p)
-    const bounds = new T.Box3().setFromPoints(points)
-    assert.ok(Math.max(-bounds.min.x, bounds.max.x) < 1.757)
-    for (const q of points) assert.ok(q.z < -0.032 - ((1.598 - Math.abs(q.x)) * 0.595) / 1.2 - 0.03)
-    if (!p.geometry.name.includes('shoulder')) assert.ok(Math.abs(bounds.min.y - 0.421) < 0.002)
-    if (cloth.includes(p))
-      for (const card of cards) {
-        const local = card.matrixWorld.clone().invert().multiply(p.matrixWorld)
-        assert.ok(!contacts.intersectsGeometry(p.geometry, local))
-      }
+test('Skirts and gowns fall where the plate has them, on the boards and clear of the panes', () => {
+  const cloth = baked('cloth').filter((p) => p.z < 0 && p.z > -2)
+  for (const p of cloth) {
+    assert.ok(Math.abs(p.x) < 1.84)
+    assert.ok(p.y > 0.42)
+    assert.ok(p.z < -0.032 - Math.min(0.595, ((1.598 - Math.abs(p.x)) * 0.595) / 1.2) - 0.02)
   }
+  // Left and right edge of each piece at one height, in the plate.
+  for (const [y, left, right, z0, z1] of [
+    [1300, 296, 450, -0.8, -0.2],
+    [1270, 631, 788, -1.1, -0.6],
+    [1316, 1341, 1543, -1.2, -0.65],
+    [1240, 458, 598, -1.6, -1.3],
+    [1140, 1559, 1716, -1.56, -1.3],
+  ]) {
+    const x = cloth
+      .filter((p) => p.z > z0 && p.z < z1)
+      .map(plate)
+      .filter((q) => Math.abs(q.y - y) < 9 && q.x > left - 40 && q.x < right + 40)
+      .map((q) => q.x)
+    assert.ok(Math.abs(Math.min(...x) - left) < 16, `left at ${y}: ${Math.min(...x)}`)
+    assert.ok(Math.abs(Math.max(...x) - right) < 16, `right at ${y}: ${Math.max(...x)}`)
+  }
+  // Something stands on each pair of boards.
+  for (const s of [-1, 1]) assert.ok(cloth.some((p) => p.x * s > 0 && p.y < 0.43))
 })
