@@ -407,16 +407,11 @@ function threshold(m: Map<number, Mold>) {
   for (const x of [-1.2, 1.2]) field.span(1, (i) => [base(x, !!i, false), base(x, !!i, true)], x < 0)
 }
 
-// Table, plinth and upright case in A45534 and A45535. No assertion
+// Upright case in A45534 and A45535. Its table is in britishRooms.ts. No assertion
 // about the unresolved objects on the cross bars. Depth estimated.
 function casework(m: Map<number, Mold>) {
   const caseTrim = layer(m, butter),
     metal = layer(m, steel)
-  box(0.21, 1, -4.586, 1.55, 0.202, 1.02, 0x564536)
-  for (const x of [-0.48, 0.89]) box(x, 1.2, -4.32, 0.075, 0.62, 0.09, 0x605447)
-  box(0.21, 1.813, -4.69, 1.58, 0.101, 0.875, 0x59402e)
-  box(0.21, 1.9, -4.69, 1.62, 0.054, 0.89, 0xdbc6a4)
-  box(0.21, 1.187, -4.53, 1.55, 0.023, 0.913, 0xc5bca8)
   for (const x of [-0.22, 0.6])
     caseTrim.line(
       [

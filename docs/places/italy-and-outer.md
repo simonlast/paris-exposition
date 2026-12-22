@@ -54,6 +54,8 @@ Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/britishPlan.ts`, the older arch, crest, lantern and flags in the other `src/british*.ts`. [Measurements](../../research/atlas/britain.md).
 
 - Walk in through the street door, past the pottery columns and down the gallery between its bays. Walls and furniture you meet are in `britishHit`, floors in `britishHeight`.
+- Every thin cloth and the small roof over the gallery (`britishRidge`) carry `userData.sheer`. The light bakes skip them, and the roof still casts its sun shadow. Without this the gallery bakes black. After any change there, run `node tools/bounce.mjs && python3 tools/bounce.py 160`.
+- The curtains and the tent use the finish `cloth`, one picture of eight fabrics taken from A47908 by `tools/britain_cloth.py`.
 - A47908 stands against the street wall inside the hall. If a wall moves there, its orb can no longer be reached.
 - The cotton ceiling and the blinds are marked `sheer`, so the light bakes treat them as open. Without that the rooms go black.
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.

@@ -19,6 +19,7 @@ export type Finish =
   | 'lattice'
   | 'leaf'
   | 'pane'
+  | 'cloth'
 type Part = {
   count: number
   room: number

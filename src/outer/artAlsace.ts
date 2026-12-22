@@ -822,7 +822,6 @@ function name(f: Form, text: string, l: number, r: number, y: number, h: number,
               0.026,
               0.026,
               0.026,
-              0.01,
             )
           }
         }

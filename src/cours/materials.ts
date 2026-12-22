@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { uvSpan, type Finish } from './form.ts'
 import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
+import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
@@ -148,6 +149,7 @@ const shades = `
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
   }
   if(finish==2) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
+  if(finish==5) diffuseColor.rgb*=texture2D(map,vMapUv).rgb;
   if(finish==3){
     float ash=texture2D(map,vMapUv).g-.245;
     float kiln=texture2D(map,vMapUv*.21).g-.245;
@@ -167,14 +169,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
-    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc'
+    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print'
     map?: T.Texture
     // Repeats of the map in a metre, and how its tone and relief are applied.
     scale?: [number, number]
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc']
+  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print']
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -295,6 +297,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   })
   pane.onBeforeCompile = plateGlass
   const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
+  // Hung cloths, all on one picture. See tools/britain_cloth.py.
+  const prints = new T.Texture(standIn(0x8a7a66))
+  prints.colorSpace = T.SRGBColorSpace
+  prints.anisotropy = 8
+  prints.needsUpdate = !!prints.image
+  if (prints.image)
+    void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
+  const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
   return packed({
     plaster,
     roughcast,
@@ -308,5 +318,6 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     lattice,
     pane,
     leaf,
+    cloth,
   })
 }

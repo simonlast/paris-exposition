@@ -12,17 +12,17 @@
 
 ## Position
 
-The cameras of the four plates were solved with the plan. The two fronts face each other, parallel and 10.05 m apart. The street lamp of A48012 stands where rays from two plates cross, and confirms the distance. The house front has its middle at x -302.14, z -64.66 and the hall front at x -292.14, z -65.66.
+The cameras of the four plates were solved with the plan. The two fronts face each other, parallel and 10.05 m apart. The street lamp of A48012 stands where rays from two plates cross, and confirms the distance. The pair then stands where the plans and the air photographs put the gate of the avenue Victor-Emmanuel III: the hall is centred on the axis of the gate, at (-281.5, -70.5). So the house front has its middle at x -299.44, z -68.71 and the hall front at x -289.44, z -69.71.
 
 ## Sizes
 
-| House | m | Hall | m |
-|---|---|---|---|
-| Crown of the gateway | 3.74 | Half width at the outer columns | 10.36 |
-| Half width of the gateway | 1.8 | Floor of the gallery | 2.95 |
-| Crown of the great window | 3.24 | Riser of the front stairs, 18 in all | 0.166 |
-| Ridge of the south roof | 14.5 | Soffit of the eaves | 7.39 |
-| Tile gauge | 0.152 | Radius of the lowest step | 4.2 |
+| House                     | m     | Hall                                 | m     |
+| ------------------------- | ----- | ------------------------------------ | ----- |
+| Crown of the gateway      | 3.74  | Half width at the outer columns      | 10.36 |
+| Half width of the gateway | 1.8   | Floor of the gallery                 | 2.95  |
+| Crown of the great window | 3.24  | Riser of the front stairs, 18 in all | 0.166 |
+| Ridge of the south roof   | 14.5  | Soffit of the eaves                  | 7.39  |
+| Tile gauge                | 0.152 | Radius of the lowest step            | 4.2   |
 
 The lower steps of the hall are quarter ovals. They start behind a low outer newel that stands forward of the corner column, and curve round to the coping of the parapet.
 

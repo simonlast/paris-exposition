@@ -20,7 +20,7 @@ import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { tourism } from '../outer/tourism.ts'
-import { britishBody, britishLawn } from '../britishBody.ts'
+import { britishRidge, britishBody, britishLawn } from '../britishBody.ts'
 import { britishRooms, britishTent } from '../britishRooms.ts'
 import { britishFrame } from '../britishMetal.ts'
 import { outerFrames } from '../outer/frames.ts'
@@ -125,6 +125,7 @@ export const coursForms = {
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
+  'Britain ridge': () => britishRidge(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -155,6 +156,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
+      if (name === 'Britain ridge') mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
       const reach = goodsReach[name]
@@ -187,7 +189,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
-  for (const name of ['Britain', 'Britain inside', 'Britain tent'] as const) add(name, britishFrame())
+  for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
+    add(name, britishFrame())
   within(outerFrames['Halte-relais'](), halteLawn)
   within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
