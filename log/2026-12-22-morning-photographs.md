@@ -2,6 +2,14 @@
 
 Work from the ranked faults of critique round 1. South esplanade thread.
 
+22 December 2026 · South esplanade · PR 28
+
+## Worked
+- Refitting the camera before moving any plants. Following reflected rays to a few boxes. Cutting every arris back a little.
+
+## Did not work
+- A second set of climbers and borders beside those of the flower thread. Timber rounded by formula, which looked like plastic. A pole as the heart of a yew.
+
 ## Diamond pavilion, A47963
 
 - The stand beside the Studium Louvre is a square kiosk with a hipped tile roof.
