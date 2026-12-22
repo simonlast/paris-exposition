@@ -16,7 +16,7 @@ export function woodbine(w: Weave, young = false) {
   const shoots = young ? 2 : 4
   for (let k = 0; k < shoots; k++) {
     w.part(1, k)
-    const loose = !young && k === 3
+    const loose = !young && k === 3 && w.rnd() < 0.4
     const path = shoot(w, V(w.jit(young ? 0.05 : 0.1), 0, 0.012), V(w.jit(0.3), 1, loose ? 0.4 : 0.02), young ? 0.5 : 0.62, 6, 0.28, loose ? 0.22 : 0)
     if (!loose) for (const p of path) p.z = 0.008 + 0.25 * Math.abs(p.z)
     if (w.coarse < 9) w.stem(path, young ? 0.0022 : 0.0036, 0.0014, bark, 0.5, 0.05)
@@ -27,16 +27,16 @@ export function woodbine(w: Weave, young = false) {
       const { p } = along(path, t)
       const small = young ? 1 - 0.65 * t : loose ? 1 - 0.4 * t : 1
       const hand = (i + k) % 2 ? 1 : -1
-      const out = 0.018 + 0.085 * w.rnd() * small
+      const out = 0.014 + (loose ? 0.08 : 0.05) * w.rnd() * small
       const hub = p.clone().add(V(hand * (0.02 + 0.055 * w.rnd()) * small, 0.03 * w.rnd(), out))
-      const access = 0.24 + 0.76 * smooth((out - 0.015) / 0.06)
+      const access = 0.24 + 0.76 * smooth((out - 0.012) / 0.038)
       const age = w.rnd()
       const tone = mix(dark, fresh, 0.85 * age ** 2.4 + (young ? 0.45 * t : 0))
       if (w.coarse === 1) w.stem([p, p.clone().lerp(hub, 0.5).add(V(0, 0.008, 0)), hub], 0.0011, 0.0009, red, access * 0.8, 0.4)
       // The leaf as a whole: which way it hangs and which way it looks.
-      const lean = w.jit(0.75)
-      const face = V(w.jit(0.75) + 0.25 * hand, 0.3 + 0.75 * w.rnd(), 1).normalize()
-      const down = V(Math.sin(lean), -Math.cos(lean), 0.28)
+      const lean = w.jit(0.42)
+      const face = V(w.jit(0.45) + 0.2 * hand, 0.35 + 0.6 * w.rnd(), 1).normalize()
+      const down = V(Math.sin(lean), -Math.cos(lean), 0.34)
       down.addScaledVector(face, -down.dot(face)).normalize()
       const side = V(0, 0, 0).crossVectors(down, face)
       const long = (0.05 + 0.034 * w.rnd()) * small
@@ -65,7 +65,7 @@ export function woodbine(w: Weave, young = false) {
 // the plates do not settle the kind.
 export function spindle(
   w: Weave,
-  { dark = [0.034, 0.062, 0.024] as Rgb, fresh = [0.2, 0.26, 0.09] as Rgb, long: tall = 0.23, leaf: blade = 0.038, wide = 0.56, spread = 0.11, shoots = 9, nodes = 12 } = {},
+  { dark = [0.034, 0.062, 0.024] as Rgb, fresh = [0.2, 0.26, 0.09] as Rgb, long: tall = 0.23, leaf: blade = 0.038, wide = 0.56, spread = 0.11, shoots = 9, nodes = 12, droop = 0 } = {},
 ) {
   const wood: Rgb = [0.1, 0.13, 0.05]
   for (let k = 0; k < shoots; k++) {
@@ -83,10 +83,53 @@ export function spindle(
         const b = k + (i % 2) * 1.5708 + hand + w.jit(0.45)
         const tip = smooth(5 * t - 3.7)
         const size = blade * (1 + 0.5 * w.rnd()) * (1 - 0.35 * tip)
-        const rise = 0.25 + 0.7 * t + w.jit(0.45)
+        const rise = 0.25 + 0.7 * t + w.jit(0.45) - droop * (1 - 0.6 * tip)
         const out = bearing(b, rise).normalize()
         const face = bearing(b, 0).multiplyScalar(-rise).add(V(w.jit(0.5), 1.1, w.jit(0.5))).normalize()
         leaf(w, p, out, face, size, wide * size, 0.52, mix(dark, fresh, 0.35 * w.rnd() ** 2 + 0.75 * tip * (0.4 + 0.6 * w.rnd())), 0.12 + 0.88 * smooth(1.5 * t - 0.35 + w.jit(0.12)))
       }
+  }
+}
+
+// A tuft of grass that nobody has cut: blades of all lengths from one crown,
+// arching out over each other, some of them dry. 0.2 m tall.
+export function fringe(w: Weave) {
+  const deep: Rgb = [0.05, 0.075, 0.022],
+    green: Rgb = [0.2, 0.255, 0.085],
+    straw: Rgb = [0.42, 0.385, 0.2]
+  const way = 6.3 * w.rnd()
+  for (let i = 0; i < 84; i++) {
+    if (w.part(1, i) >= 1) continue
+    const a = i * 2.39996 + w.jit(0.5),
+      from = bearing(a, 0).multiplyScalar(0.035 * Math.sqrt(w.rnd()))
+    const long = 0.09 + 0.15 * w.rnd() ** 1.4
+    const out = bearing(a, 0).add(bearing(way, 0).multiplyScalar(0.5)).normalize()
+    const lean = 0.15 + 0.75 * w.rnd()
+    const dry = w.rnd() < 0.17
+    const tip = dry ? straw : mix(green, straw, 0.35 * w.rnd())
+    const side = V(-out.z, 0, out.x).applyAxisAngle(V(0, 1, 0), w.jit(0.9))
+    const half = (0.0016 + 0.0012 * w.rnd()) * w.grown
+    const rank = 0.9
+    let last = -1
+    for (const [t, k] of [
+      [0, 1],
+      [0.4, 0.95],
+      [0.75, 0.65],
+      [1, 0],
+    ]) {
+      // Longer blades bow lower.
+      const p = from
+        .clone()
+        .addScaledVector(out, lean * long * t * t)
+        .add(V(0, long * (t - 0.42 * lean * t * t), 0))
+      const c = mix(dry ? straw : deep, tip, smooth(1.3 * t))
+      const l = w.blade(p, side, -Math.max(half * k, 1e-5), rank, c, 0.2 + 0.8 * smooth(1.6 * t), 0.35 * t, t)
+      if (!k) w.index.push(last, last + 1, l)
+      else {
+        w.blade(p, side, half * k, rank, c, 0.2 + 0.8 * smooth(1.6 * t), 0.35 * t, t)
+        if (last >= 0) w.index.push(last, last + 1, l, l, last + 1, l + 1)
+        last = l
+      }
+    }
   }
 }

@@ -1687,7 +1687,7 @@ export function alsaceGarden() {
       [-2.25, 0.36, 3.84],
       [2.1, 0.3, 3.84],
       [2.62, 0.24, 3.84],
-      [3.55, 0.26, 2.3],
+      [3.62, 0.2, 2.1],
       [4.08, 0.42, 3.9],
       [4.52, 0.22, 3.84],
     ] as const
@@ -1707,9 +1707,9 @@ export function alsaceGarden() {
   // The pillar: one side covered up to the bracket but for a gap at knee height,
   // the next with a few shoots.
   at(9.27, -0.27, 0, () => {
-    woodbineWall(-0.09, 0.05, 0.275, 0.4, 3.0, 41, { bare: [0.27, 0.42] })
-    at(0, 0, 90, () => woodbineWall(-0.05, 1.3, 0.255, 0.3, 1.5, 42, { full: 0.7 }))
-    at(0, 0, -90, () => woodbineWall(0.08, 0.05, 0.255, 0.34, 2.5, 43, { bare: [0.3, 0.5] }))
+    woodbineWall(-0.09, 0.05, 0.275, 0.36, 2.75, 41, { bare: [0.3, 0.46] })
+    at(0, 0, 90, () => woodbineWall(0.02, 1.35, 0.255, 0.26, 0.85, 42))
+    at(0, 0, -90, () => woodbineWall(0.08, 0.05, 0.255, 0.26, 2.2, 43, { bare: [0.3, 0.5] }))
   })
   // Clipped blocks by the wall, and loose shrubs of the same kind before them.
   for (const [i, [x, z, w, d, h]] of (
@@ -1729,12 +1729,19 @@ export function alsaceGarden() {
     [2.45, 1.0, 0.95, 0.6, 2.0],
     [5.4, 1.0, 1.5, 0.72, 2.25],
   ])
-    heap('bigleaf', x, z, w, d, { tall, size: 1.3, step: 0.17, dome: 0.5, power: 2.8, lean: 0.9, wave: 0.16 })
+    // Two or three domes that run into each other.
+    for (const [u, v, k, h] of [
+      [-0.24, 0.02, 0.66, 1],
+      [0.26, 0.08, 0.6, 0.86],
+      [0.02, -0.12, 0.7, 1.12],
+    ])
+      heap('bigleaf', x + u * w, z + v * d, k * w, 0.95 * d, { tall: h * tall * 1.12, size: 1.25, step: 0.16, dome: 0.62, power: 2.2, lean: 1.1, wave: 0.1 })
   // Pink pelargoniums under the great window, up to its sill.
   const loose = { power: 7, lean: 0.35, step: 0.185 }
-  heap('carpet', -6.75, 0.36, 3.6, 0.42, { ...loose, y: 0.42, tall: 1.35, size: 1.25, colours: beds.pink, dome: 0.12 })
   heap('carpet', -6.7, 0.78, 3.7, 0.5, { ...loose, y: 0.22, tall: 1.35, size: 1.2, colours: beds.pink, dome: 0.12 })
   // Scarlet ones with pale leaves beside the gate and beyond it.
+  // Behind them a bank of large hanging leaves reaches the sill (A48012).
+  heap('bankleaf', -6.7, 0.42, 3.9, 0.6, { tall: 1.75, size: 1.5, step: 0.21, dome: 0.2, power: 6, lean: 0.6, wave: 0.14 })
   heap('foliage', -6.75, 0.55, 3.6, 0.7, { ...loose, y: 0.02, tall: 1.2, size: 1.2, shade: 0.45 })
   // Leaves close the gap below the flowers, which stand on taller plants.
   for (const [x, w] of [
@@ -1746,8 +1753,8 @@ export function alsaceGarden() {
   heap('cream', 3.75, 0.72, 1.25, 0.6, { ...loose, y: 0.2, tall: 1.35, size: 1.15, colours: [...beds.scarlet, 0xe3b52e], dome: 0.15 })
   // Before them a low yellow daisy with fine grey leaves, and silver by the gate.
   // Neither kind can be told from the plates.
-  heap('greyleaf', -6.75, 1.14, 3.9, 0.4, { tall: 1.15, step: 0.13, dome: 0.3, lean: 0.8 })
-  heap('daisy', -6.75, 1.12, 3.8, 0.3, { tall: 0.78, size: 0.8, step: 0.34, colours: beds.yellow, dome: 0.1, lean: 0.7 })
+  heap('greyleaf', -6.75, 1.1, 3.95, 0.5, { tall: 1.45, size: 1.1, step: 0.125, dome: 0.3, lean: 0.8 })
+  heap('daisy', -6.75, 1.12, 3.8, 0.3, { tall: 0.95, size: 0.8, step: 0.34, colours: beds.yellow, dome: 0.1, lean: 0.7 })
   heap('silver', -3.3, 1.12, 1.2, 0.26, { tall: 1, step: 0.13, dome: 0.3, lean: 0.8 })
   heap('silver', 3.8, 1.1, 1.5, 0.26, { tall: 1, step: 0.13, dome: 0.3, lean: 0.8 })
   // Broad leaves and a few red heads round the foot of the pillar.
@@ -1756,6 +1763,7 @@ export function alsaceGarden() {
     [9.62, -0.1, 0.3, 0.7],
   ])
     heap('carpet', x, z, w, d, { ...loose, step: 0.17, tall: 1.3, size: 1.2, colours: beds.scarlet, dome: 0.35, lean: 0.8 })
+  heap('bigleaf', 9.1, 0.2, 0.75, 0.4, { tall: 2.1, size: 1.2, step: 0.15, dome: 0.55, power: 2.4, lean: 0.9 })
   // Strips of turf that end in a curve beside the path.
   const strips: [string, [number, number][], [number, number][]][] = [
     [
