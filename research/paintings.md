@@ -1,0 +1,40 @@
+# Paintings copied from photographs
+
+Murals and canvases in the scene are the works themselves, taken from period photographs. Nothing is redrawn, and no image generator touches them. `tools/paintings.py` writes the pictures into `public/paintings`, and `src/paintings.ts` hangs them.
+
+## Le Poète · Jean Adler
+
+Fresco over the Dutch entrance in the sculpture court. The [official report](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0089), volume II, plate II, names the painter and the title. The court was decorated under Paul Baudoüin, with reliefs by Bouchard.
+
+| Plate | Date | Gives |
+|---|---|---|
+| A47175S | 7 October 1925 | The whole wall, straight on, 99 scan pixels to the metre. Faded and hazy |
+| A47176S | 7 October 1925 | A second exposure of the same view, with its own grain |
+| A46154 | 28 August 1925 | The left half at up to 156 pixels to the metre, and strong colour |
+| A45415 | 10 June 1925 | The left half in sunlight. The best record of the blues |
+
+All four are autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. The colour plate in the report shows the left half again. Its printer retouched the flesh and reds, so it was used only to name the work.
+
+### Method
+
+1. Features matched between the plates give one homography each. `tools/paintings.json` keeps them. The wall measures 15.56 by 6.19 m, from the gable fit in `longGallery.ts`.
+2. Optical flow removes the bend of lens and emulsion. Only its slow part is used, with a median of 1 to 3 pixels at 160 pixels to the metre.
+3. A colour matrix per plate undoes its cast and haze. It is solved from sixteen patches of known paint. A slow gain field then evens out the daylight.
+4. The average is weighted by how finely each plate resolves the wall. A plate that disagrees with the others at one spot loses its weight there. This drops scratches, the bronze columns and the canopy shadow.
+5. A light non-local filter takes most of the remaining grain. Colour noise is smoothed along the drawn edges only. Mild sharpening gives back the softness of the scan.
+
+### Tests
+
+| Method | Result |
+|---|---|
+| A47175S alone, denoised | Faces and hands close up. Blotches of colour remain, since the filter has to be twice as strong |
+| Four plates combined | Chosen. Features, folds, the lyre strings and the pencilled contours survive |
+
+A learned upscaler was not used. The published ones that look sharpest also invent faces, which cannot be checked here.
+
+### What was restored
+
+- Where the canopy hides the wall in every plate, nothing is painted. The door surround covers it.
+- One dark blot on the seated woman’s veil and a few emulsion spots were filled from the paint around them.
+- The outermost 5 cm of the border is continued from the border beside it, because a shadow falls there.
+- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral.

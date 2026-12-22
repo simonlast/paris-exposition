@@ -3,6 +3,7 @@
 // and the post line is z = 0. A45489, A45557S, A45594S and A47055S.
 import * as T from 'three'
 import { box, group, relief, both } from '../kit.ts'
+import { painting } from '../paintings.ts'
 import {
   ball,
   blend,
@@ -494,108 +495,6 @@ function dutchGable() {
   return fuse(...parts)
 }
 
-// Two groups drawing veils towards a pair on a mound, on a blue ground. A new
-// composition after the subject, masses and colours in A47175S and A45415.
-function mural() {
-  const { mural: half, foot, side, peak } = dutch
-  const top = (x: number) => peak - foot - ((peak - side) * Math.abs(x)) / half
-  // Centre, foot, height, lean, robe (0 for none) and the reach of both arms.
-  const people: [number, number, number, number, number, number[]][] = [
-    [-6.75, 0.62, 2.35, 0.1, 0x5a6684, [0.55, 0.62, 0.45, 0.5]],
-    [-5.5, 0.35, 2.75, -0.03, 0, [-0.4, 0.52, 0.1, 0.45]],
-    [-4.45, 0.35, 2.75, 0.02, 0x8b5a4c, [0.42, 0.62, 0.2, 0.42]],
-    [-3.7, 0.35, 2.85, -0.05, 0, [-0.35, 0.45, 0.2, 0.46]],
-    [-0.3, 2.35, 2.95, 0.03, 0xe6e0d6, [0.3, 0.6, -0.16, 0.45]],
-    [0.2, 2.3, 2.85, -0.03, 0, [-0.28, 0.6, 0.3, 0.78]],
-    [3.75, 1.3, 2.7, -0.28, 0xa48f86, [-0.45, 0.84, 0.35, 0.7]],
-    [5.55, 0.85, 2.3, 0.05, 0x57698f, [-0.5, 0.72, 0.4, 0.62]],
-    [6.95, 0.5, 2.4, -0.04, 0x9a8478, [-0.5, 0.66, -0.3, 0.52]],
-  ]
-  // Figures borne on the air: head, hip and knee.
-  const flying: number[][] = [
-    [-1.55, 4.1, -2.35, 3.4, -3, 2.6],
-    [2.05, 4.25, 3.05, 3.75, 3.95, 3.45],
-  ]
-  // Centre, radii and turn of each cloud or veil.
-  const veils: [number, number, number, number, number][] = [
-    [-6.9, 2.5, 0.75, 1.05, 0],
-    [-4.35, 3.3, 0.8, 1.15, 0.1],
-    [-5.4, 2.6, 1.2, 0.8, 0.2],
-    [-6.4, 0.95, 1.35, 0.6, 0.75],
-    [-4.1, 0.75, 0.35, 0.75, 0],
-    [-2.7, 2.6, 0.55, 1.5, -0.75],
-    [-2.8, 1.5, 0.75, 1.1, -0.1],
-    [-1.05, 4.1, 0.3, 1.15, 0.1],
-    [1, 2.85, 0.75, 0.95, 0],
-    [-0.4, 2.35, 1.3, 0.22, 0.15],
-    [3, 3.55, 1.7, 0.38, -0.32],
-    [5, 2.3, 2.1, 0.4, -0.55],
-    [6.35, 2.95, 0.55, 0.6, 0],
-    [4.45, 3.4, 0.75, 0.6, 0],
-    [3.75, 0.72, 1.1, 0.48, 0.35],
-    [5.1, 0.72, 0.85, 0.5, -0.1],
-    [6.6, 1.35, 0.35, 0.85, -0.45],
-  ]
-  const line = (x: number, y: number, a: number, b: number, c: number, d: number) => {
-    const t = clamp(((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 + 1e-9))
-    return Math.hypot(x - a - t * (c - a), y - b - t * (d - b))
-  }
-  const flesh = 0xe6cbb1,
-    dusk = 0xbda28d
-  const paint = (x: number, Y: number) => {
-    let c = mix(0x9dabcb, 0xbfc7d8, cloud(x * 0.9, Y * 1.3))
-    // Low hills with a mound under the central pair.
-    const hill = 0.45 + 1.75 * Math.exp(-(((x - 0.9) / 2.6) ** 2)) + 0.25 * Math.sin(x * 0.7 + 1)
-    if (Y < hill) c = mix(0xb7b1a6, 0xd2cdc2, cloud(x * 1.5, Y * 3) + 0.4 * (Y - hill))
-    for (const [cx, cy, w, h, a] of veils) {
-      const p = (x - cx) * Math.cos(a) + (Y - cy) * Math.sin(a),
-        q = (Y - cy) * Math.cos(a) - (x - cx) * Math.sin(a)
-      const d = Math.hypot(p / w, q / h) + 0.05 * Math.sin(Math.atan2(q / h, p / w) * 4 + cx)
-      const fold = 0.3 + 0.22 * Math.sin((p * 4.5) / w + (q * 1.6) / h + cx)
-      if (d < 1) c = mix(0xf6f3ea, 0xc3c5ca, clamp(fold + 0.6 * (d - 0.7)))
-    }
-    for (const [a, b, e, f, g, h] of flying) {
-      const body = Math.min(line(x, Y, a, b - 0.2, e, f) - 0.2, line(x, Y, e, f, g, h) - 0.14)
-      const arm = line(x, Y, a, b - 0.18, a + Math.sign(a) * -0.75, b + 0.02) - 0.06
-      if (Math.min(body, arm) < 0) c = mix(dusk, flesh, clamp(-body * 6))
-      if (Math.hypot(x - a, Y - b - 0.12) < 0.17) c = Y > b + 0.17 ? 0x6b4a37 : flesh
-    }
-    for (const [px, foot, h, lean, robe, arms] of people) {
-      const t = (Y - foot) / h,
-        u = (x - px - lean * (Y - foot)) / h
-      if (t < -0.02 || t > 1.02 || Math.abs(u) > 0.7) continue
-      const reach = Math.min(
-        line(u, t, -0.075, 0.79, arms[0] * 0.72, 0.79 + (arms[1] - 0.79) * 0.9),
-        line(u, t, 0.075, 0.79, arms[2] * 0.72, 0.79 + (arms[3] - 0.79) * 0.9),
-      )
-      const waist = 0.062 + 0.04 * Math.cos((t - 0.5) * 12) * (t > 0.3 ? 1 : 0)
-      const width = t < 0.5 ? (robe ? 0.1 + 0.05 * (0.5 - t) : 0.045 + 0.1 * t) : waist + 0.02
-      if (reach < 0.02) c = mix(dusk, flesh, 1 - reach * 40)
-      if (t < 0.82 && Math.abs(u) < width) {
-        const round = 1 - (u / width) ** 2
-        c =
-          robe && t < 0.78
-            ? mix(shade(robe, 0.7), robe, round * (0.7 + 0.3 * Math.sin(u * 90 + t * 6)))
-            : mix(dusk, flesh, 0.25 + round)
-        if (!robe && t < 0.44 && Math.abs(u) < 0.006) c = dusk
-      }
-      if (t >= 0.8 && t < 0.88 && Math.abs(u) < 0.026) c = dusk
-      const head = Math.hypot(u / 0.05, (t - 0.925) / 0.07)
-      if (head < 1.12) c = t > 0.945 || u * (arms[0] < 0 ? -1 : 1) < -0.018 ? 0x6b5042 : flesh
-    }
-    if (Math.min(half - Math.abs(x), Y, top(x) - Y) < 0.2) c = 0xaeaaa2
-    return c
-  }
-  return sheet(
-    300,
-    106,
-    (u, v): V3 => {
-      const x = (2 * u - 1) * half
-      return [x, foot + v * top(x), 0]
-    },
-    (x, y) => paint(x, y - foot),
-  )
-}
 // Carved porphyry shaft with a bronze group, height about 5.3 m.
 function totem() {
   const shaft = turned(
@@ -853,7 +752,22 @@ export function longGallery(side: Side) {
         const face = flip ? -0.35 : 0.35
         group(face, 0, -12.8, flip ? 90 : 270, () => {
           if (north) {
-            relief('gallery-mural', mural, 0.54, 0, 0.02, 1, 1, 1, 0xffffff)
+            // "Le Poète", fresco by Jean Adler, copied from four autochromes.
+            const { mural, foot, side, peak } = dutch
+            painting(
+              'adler',
+              [
+                [-mural, foot],
+                [mural, foot],
+                [mural, side],
+                [0, peak],
+                [-mural, side],
+              ],
+              0.54,
+              0,
+              0.02,
+              0xc9c3be,
+            )
             relief('gallery-dutch', dutchGable, 0.54, 0, 0, 1, 1, 1, 0xffffff)
           } else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
         })

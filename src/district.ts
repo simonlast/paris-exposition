@@ -14,6 +14,7 @@ import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
 import { flush } from './kit'
+import { hangPaintings } from './paintings.ts'
 import { probe } from './renderer/profiling'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
@@ -72,6 +73,7 @@ export function district(
   probe?.mark?.('landscape')
   quayHall(scene)
   flush(scene, finishes.bank)
+  hangPaintings(scene, finishes.stucco)
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
