@@ -202,7 +202,7 @@ def beast():
     # The beast itself is told by the plates' own tones, in the hue of the wall.
     tone = np.float32(seen(np.mean(a, 0)[y0:y1, x0:x1], 120, 200)).mean(2)
     tone = np.clip(200 + 1.7 * (tone - 200), 40, 255)
-    colour = np.uint8(np.clip(tone[..., None] / 200 * np.array([180, 207, 217]), 0, 255))
+    colour = np.uint8(np.clip(tone[..., None] / 200 * np.array([149, 186, 206]), 0, 255))
     figure = 0.007 + 0.006 * dome(body, 14) + calm(np.repeat(tone[..., None], 3, 2) * 0.8, 400, 0.024)
     h = blur(np.where(body, np.maximum(figure, lines), lines), 1.0)
     save('beast', h, (x1 - x0) / 400, np.ones_like(tone), colour=colour)
