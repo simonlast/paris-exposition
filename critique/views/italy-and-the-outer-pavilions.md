@@ -1048,6 +1048,38 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The steps are thin, ruler-sharp slabs over one-tone risers; the photograph has thick solid blocks with upright joints and worn edges
 
+## A45449
+
+**Two colonial pavilions** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45449.webp" width="300" alt="Photograph A45449"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. All carving is melted: the crest should be two maned dragons facing a rayed sun with open gaps, the panels over the porch undercut figures, the guardian beast a low, finely cut animal
+2. The walls are one even cream; the photograph's render is mottled and marked
+3. The forecourt is a cloudy smear; the photograph shows loose gravel with separate stones
+4. The basin's clear pale rim is buried under a heaped flower bed
+5. The roof ends and corners are smooth green pipes and pegs; the photograph has small carved figures and rounded lotus buds over scalloped collars
+6. The porch canopy of Colonial Art is flat pale green scales instead of deep rows of rounded tiles, and its doorway is shut by a brown ribbed surface
+7. The border is a nearly solid wall of clean blocks without the open gaps, and the turf a blurred carpet
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 porch with stone lace | fail | fail | panels eroded to lumps |
+| 02 crest | fail | fail | dragons melted together |
+| 03 guardian beast | fail | fail | puffy wax with holes |
+| 04 roofs and finials | fail | fail | petals barely cut |
+| 05 Colonial Art beyond | fail | fail | flat scales, blind doorway |
+| 06 bench, border and turf | fail | fail | solid border |
+
+**Next:** All carving is melted: the crest should be two maned dragons facing a rayed sun with open gaps, the panels over the porch undercut figures, the guardian beast a low, finely cut animal
+
 ## A45542S
 
 **Porch of the Spanish pavilion** · matters 3 of 5

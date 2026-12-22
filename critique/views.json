@@ -19771,5 +19771,76 @@
    }
   ],
   "pictures": []
+ },
+ "A45449": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "All carving is melted: the crest should be two maned dragons facing a rayed sun with open gaps, the panels over the porch undercut figures, the guardian beast a low, finely cut animal",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "All carving is melted: the crest should be two maned dragons facing a rayed sun with open gaps, the panels over the porch undercut figures, the guardian beast a low, finely cut animal",
+     "The walls are one even cream; the photograph's render is mottled and marked",
+     "The forecourt is a cloudy smear; the photograph shows loose gravel with separate stones",
+     "The basin's clear pale rim is buried under a heaped flower bed",
+     "The roof ends and corners are smooth green pipes and pegs; the photograph has small carved figures and rounded lotus buds over scalloped collars",
+     "The porch canopy of Colonial Art is flat pale green scales instead of deep rows of rounded tiles, and its doorway is shut by a brown ribbed surface",
+     "The border is a nearly solid wall of clean blocks without the open gaps, and the turf a blurred carpet"
+    ],
+    "holds": "Both pavilions, curved roofs, porch, trees, basin, bench and drum all stand where the photograph has them",
+    "close": [
+     {
+      "name": "01 porch with stone lace",
+      "real": false,
+      "true": false,
+      "worst": "panels eroded to lumps"
+     },
+     {
+      "name": "02 crest",
+      "real": false,
+      "true": false,
+      "worst": "dragons melted together"
+     },
+     {
+      "name": "03 guardian beast",
+      "real": false,
+      "true": false,
+      "worst": "puffy wax with holes"
+     },
+     {
+      "name": "04 roofs and finials",
+      "real": false,
+      "true": false,
+      "worst": "petals barely cut"
+     },
+     {
+      "name": "05 Colonial Art beyond",
+      "real": false,
+      "true": false,
+      "worst": "flat scales, blind doorway"
+     },
+     {
+      "name": "06 bench, border and turf",
+      "real": false,
+      "true": false,
+      "worst": "solid border"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
