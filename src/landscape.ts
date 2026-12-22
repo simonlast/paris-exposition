@@ -669,6 +669,28 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
     return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
   }
+  // Beside the decorators' court stood lower, open trees of small leaves. A47983
+  // has sky over them towards the south, and the front of the court in clean
+  // sun. The air photograph of 24 May 1925 ends their crowns at x 64.
+  const courtGrove = (t: Planting): Planting => {
+    if (t.x < 64 || t.x > 125 || t.z < 434 || t.z > 495) return t
+    const [dx, dz] = [t.x - 38.3, t.z - 445.2]
+    const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    // The skyline falls from left to right in the plate, as a slope from the eye.
+    const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
+    const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
+    // Beyond the plate they grow back to the height of the rest.
+    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
+  }
+  // The rows between the quay and the station. A47096S has open sky over the
+  // gallery roof in front of them, and one crown at its left end.
+  const stationRow = (t: Planting): Planting => {
+    if (t.x < 60 || t.x > 122 || t.z < 83 || t.z > 100) return t
+    const far = Math.hypot(t.x - 7.2, t.z - 171.2)
+    const shown = Math.hypot(t.x - 73.6, t.z - 96.8) < 1
+    return { ...t, height: Math.min(t.height, 1.7 + (shown ? 0.137 : 0.08) * far) }
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -682,7 +704,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
-    ...esplanadeTrees().map(oldElm).map(low),
+    ...esplanadeTrees().map(oldElm).map(low).map(courtGrove),
     ...outerTrees,
     ...albertTrees,
     ...jouetTrees,
@@ -691,7 +713,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
     ...measured,
-    ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
+    ...canopyTrees().map(stationRow).filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
   ]
   const kept = trees
     .concat(quayRoadTrees)
