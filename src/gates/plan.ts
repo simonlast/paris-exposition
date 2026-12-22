@@ -1,5 +1,6 @@
 import type { Move, Solid } from '../south/solid.ts'
 
+import { victor, victorHit } from './victorPlan.ts'
 // The street gates of the esplanade and the side halls behind them. Footprints
 // come from the plans of the official report, laid over the air photograph.
 // See docs/places/outline.md. x, z place each gate's origin on the site, and
@@ -18,6 +19,8 @@ export const gatePlan = {
   'Porte Grenelle-Constantine': { x: 58.4, z: 578.1, bearing: 0 },
   // Plans V and VIII, A47245S and the slanted air photographs.
   'Porte de Latour-Maubourg': { x: -183.4, z: 109.7, bearing: -6.6 },
+  // Plans VII and IX and four slanted air photographs. Its solids are its own.
+  'Porte Victor-Emmanuel III': { x: victor.x, z: victor.z, bearing: victor.bearing },
 }
 // The footbridge gate west of the toy village. x runs along the bridge.
 export const maubourg = {
@@ -128,9 +131,11 @@ const blocks: Record<Gate, readonly Box[]> = {
     [-72.9, -66.4, 3.4, 4],
     ...maubourg.booths.map(([x, z]): Box => [x - 0.8, x + 0.8, z - 0.8, z + 0.8]),
   ],
+  'Porte Victor-Emmanuel III': [],
 }
 const reach = 92
 export function gatesHit(x: number, z: number, pad: number) {
+  if (victorHit(x, z, pad)) return true
   for (const k in gatePlan) {
     const g = gatePlan[k as Gate],
       dx = x - g.x,

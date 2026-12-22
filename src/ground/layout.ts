@@ -85,6 +85,43 @@ function sideStreets(x: number, z: number) {
   return Math.min(fabert, sweep(constantine, forecourt, 4))
 }
 
+// Avenue Victor-Emmanuel III, from the Pont des Invalides to the edge of the
+// chart. The kerbs are those of plans VII and IX of the official report. In the
+// north-west the ring runs off the chart, where the ground of the city goes on.
+const victorAvenue: [number, number][] = [
+  [-231.9, -26],
+  [-233.7, -43],
+  [-234.4, -58],
+  [-233.2, -62.6],
+  [-230.9, -65.6],
+  [-230.4, -67.9],
+  [-231, -72.7],
+  [-231.6, -77.5],
+  [-233, -90.2],
+  [-233.7, -91.7],
+  [-235, -93.1],
+  [-237.7, -94.9],
+  [-238.9, -97.3],
+  [-240.2, -99.6],
+  [-240.4, -240],
+  [-310, -240],
+  [-310, -94],
+  [-280, -96.9],
+  [-276.6, -96.4],
+  [-272.8, -94.6],
+  [-267, -90.2],
+  [-260.5, -85.4],
+  [-255.1, -81.6],
+  [-252.4, -78.5],
+  [-251.6, -76],
+  [-250.6, -68.6],
+  [-249.9, -61],
+  [-248.2, -54.5],
+  [-246.4, -48],
+  [-245.9, -43],
+  [-243.6, -26],
+]
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
@@ -97,7 +134,8 @@ export function roadway(x: number, z: number) {
     const round = Math.hypot(x - island.x, z - island.z) - island.r
     const drive = Math.abs(z + 0.1 * x + 156) / slope - 4.8
     const open = Math.max(Math.min(sweep(neck, square, 5), recess), -round)
-    return sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3)
+    const town = sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3)
+    return x < -200 ? Math.min(town, polygon(x, z, victorAvenue)) : town
   }
   // South of the quay the avenue is wider than the bridge. Its kerbs are read
   // from the aerial of 24 May 1925, and A47970 confirms the west one.
@@ -147,11 +185,13 @@ export function roadway(x: number, z: number) {
 // before the main gate is laid with them from kerb to kerb (A46338S, A47920).
 // No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
 // has one even surface from the bridge to the pavilions.
-// The two side streets are paved in small blocks (A48046S, A47114).
+// The two side streets are paved in small blocks (A48046S, A47114). So is the
+// avenue Victor-Emmanuel III, which the air photographs show as dark.
 export function setts(x: number, z: number) {
   return Math.min(
     box(x, z, -15, 15, 501, 511),
     box(x, z, -26, 36, -166, -116),
+    z < 0 && x < -200 ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
   )
 }
@@ -233,8 +273,10 @@ export function kerbPaths(step = 0.5) {
     }
     row = next
   }
-  // The deck has its own kerbs up to the abutment.
-  for (const [key, n] of nodes) if (Math.abs(n.p[1]) < 70) nodes.delete(key)
+  // The deck has its own kerbs up to the abutment. Those of the avenue
+  // Victor-Emmanuel III run on to the balustrade of the Pont des Invalides.
+  for (const [key, { p }] of nodes)
+    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70)) nodes.delete(key)
   for (const n of nodes.values()) n.to = n.to.filter((k) => nodes.has(k))
   const used = new Set<string>()
   const paths: { points: [number, number][]; closed: boolean }[] = []
