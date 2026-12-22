@@ -110,16 +110,16 @@ function middle(f: Form) {
       x + l,
       small.sill,
       [
-        [0, -0.18],
-        [0.03, -0.15],
-        [0.09, -0.06],
-        [0.1, -0.02],
-        [0.09, 0],
-        [-0.28, 0.05],
+        [0, -0.12],
+        [0.012, -0.1],
+        [0.03, -0.03],
+        [0.034, -0.01],
+        [0.028, 0],
+        [-0.28, 0.07],
       ],
-      0.09,
+      0.07,
     )
-    tongue(f, x, small.sill - 0.13)
+    tongue(f, x, small.sill - 0.09)
     run(
       wall,
       x - 0.36,
@@ -192,7 +192,7 @@ function stained(f: Form, g: Gap, z: number, tall: boolean) {
   f.quad([l, b, z], [g.to, b, z], [g.to, t, z], [l, t, z])
   f.use('pane', 0xc9c8b0)
   f.quad([g.to, b, z - 0.004], [l, b, z - 0.004], [l, t, z - 0.004], [g.to, t, z - 0.004])
-  f.use('plaster', white, 0.92)
+  f.use('oak', 0xb08f5c)
   for (const [x0, y0, x1, y1] of [
     [l, b, l + 0.03, t],
     [g.to - 0.03, b, g.to, t],
@@ -273,8 +273,8 @@ function grille(f: Form, x: number, y: number, w: number, h: number, z: number) 
   for (const v of [0.012, h - 0.012]) f.bar([l, y + v, z], [l + w, y + v, z], 0.02, 0.022)
   for (const u of [0.012, w - 0.012]) f.bar([l + u, y, z], [l + u, y + h, z], 0.022, 0.02)
   f.bar([l, y + 0.24, z], [l + w, y + 0.24, z], 0.013)
-  for (let i = 1; i < 6; i++)
-    f.bar([l + (w * i) / 6, y, z], [l + (w * i) / 6, y + h * (i === 3 ? 0.62 : 0.72), z], 0.012)
+  for (let i = 1; i < 5; i++)
+    f.bar([l + (w * i) / 5, y, z], [l + (w * i) / 5, y + h * (i % 4 === 1 ? 0.78 : 0.66), z], 0.019)
   for (let i = 0; i < 5; i++) {
     const c = l + (w * (i + 0.5)) / 5
     f.tube(
@@ -283,9 +283,12 @@ function grille(f: Form, x: number, y: number, w: number, h: number, z: number) 
         y + 0.13 + 0.09 * Math.cos((k * 2 * Math.PI) / 10),
         z + 0.006,
       ]),
-      0.008,
+      0.011,
       5,
     )
+    f.at(c, y + 0.13, z + 0.012, 0, () => knob(f, 0.022))
+    f.at(c + w / 10, y + 0.05, z + 0.01, 0, () => knob(f, 0.018))
+    f.at(c, y + 0.235, z + 0.014, 0, () => knob(f, 0.02))
   }
   for (const s of both) {
     const line: XYZ[] = [[x, y + h * 0.5, z + 0.004]]
@@ -308,7 +311,7 @@ function wing(f: Form, s: number) {
   const entry: Gap = {
     from: X - door.half,
     to: X + door.half,
-    foot: () => 0.1,
+    foot: () => sole,
     head: (x) => {
       const t = Math.min(1, Math.abs(x - X) / door.half)
       return door.head - 0.3 + 0.3 * Math.pow(1 - Math.pow(t, 3.4), 1 / 2)
@@ -348,8 +351,8 @@ function wing(f: Form, s: number) {
         8,
       )
     }
-  // Feet that swell out on both sides of the door.
-  for (const t of both) for (const o of [0.6, 0.98]) flare(f, X + t * o)
+  feet(f, s)
+  joints(f, s)
   // A cove under the eave.
   f.use('plaster', white, 0.98)
   run(
@@ -366,26 +369,110 @@ function wing(f: Form, s: number) {
   railing(f, X)
   doors(f, X, s, entry)
   f.use('stone', 0xb0aca2)
-  f.box(X, 0, 0.05, 1.02, 0.11, 0.62, 0.015)
+  f.box(X, 0, -0.2, 2 * door.half + 0.02, sole, 0.5, 0.008)
 }
-function flare(f: Form, x: number) {
-  const n = 8
-  const [w, tall] = [0.165, 0.78]
-  const at = (i: number, k: number): XYZ => {
-    const v = i / n
-    // Slim at the top, broad and rounded at the foot.
-    const out = 0.17 * Math.pow(1 - v, 2.2)
-    const half = w * (0.72 + 0.28 * Math.pow(1 - v, 2))
-    const a = (k / 6) * Math.PI
-    return [x - half * Math.cos(a), tall * v, -0.1 + (0.105 + out) * Math.pow(Math.sin(a), 0.6)]
-  }
-  for (let i = 0; i < n; i++)
-    for (let k = 0; k < 6; k++) {
-      f.use('plaster', i < 2 ? render : white, i < 2 ? 0.95 : 1)
-      f.quad(at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k))
+// The foot of a wing is one skin of grey render in four broad lobes. They swell out to the
+// ground and round the corners of the door (A47117S, and the square plate).
+const sole = 0.04
+const grey = 0.78
+function feet(f: Form, s: number) {
+  const X = r.door.x,
+    d = r.door.half
+  const runs: { plan: P[]; lobe: P }[] = [
+    {
+      plan: [
+        [plinth, proud],
+        [r.middle, proud],
+        [r.middle + 0.08, 0],
+        [X - 0.86, 0],
+        [X - 0.84, -0.11],
+        [X - d, -0.11],
+        [X - d, -0.42],
+      ],
+      lobe: [2.62, 3.36],
+    },
+    {
+      plan: [
+        [X + d, -0.42],
+        [X + d, -0.11],
+        [X + 0.84, -0.11],
+        [X + 0.86, 0],
+        [half, 0],
+      ],
+      lobe: [5.1, 5.65],
+    },
+  ]
+  const rows = 12
+  for (const { plan, lobe } of runs) {
+    // Points every few centimetres, then blurred, so that the steps of the wall melt.
+    const line: P[] = []
+    for (let i = 1; i < plan.length; i++) {
+      const [[a, p], [b, q]] = [plan[i - 1], plan[i]]
+      const n = Math.max(1, Math.round(Math.hypot(b - a, q - p) / 0.03))
+      for (let k = i > 1 ? 1 : 0; k <= n; k++) line.push([a + ((b - a) * k) / n, p + ((q - p) * k) / n])
     }
+    const soft = line.map((_, i): P => {
+      const part = [-2, -1, 0, 1, 2].map((o) => line[Math.min(line.length - 1, Math.max(0, i + o))])
+      return [part.reduce((t, q) => t + q[0], 0) / 5, part.reduce((t, q) => t + q[1], 0) / 5]
+    })
+    const normal = soft.map((_, i): P => {
+      const [a, b] = [soft[Math.max(0, i - 2)], soft[Math.min(soft.length - 1, i + 2)]]
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+      return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]
+    })
+    const swell = (x: number) => {
+      const near = (c: number, w: number) => Math.max(0, 1 - Math.pow(Math.abs(x - c) / w, 4))
+      return Math.max(
+        near((lobe[0] + lobe[1]) / 2, (lobe[1] - lobe[0]) / 2 + 0.02),
+        lobe[0] < X ? near(3.5, 0.17) : near(4.82, 0.27),
+      )
+    }
+    const at = (i: number, k: number): XYZ => {
+      const y = (grey * k) / rows
+      const melt = 1 - k / rows
+      const [x, z] = [0, 1].map((c) => line[i][c] + (soft[i][c] - line[i][c]) * melt)
+      const [nx, nz] = normal[i]
+      const out = 0.005 + 0.02 * Math.min(1, 6 * melt) + (0.04 + 0.12 * swell(x)) * Math.pow(melt, 2.5)
+      return [s * (x + nx * out), y, z + nz * out]
+    }
+    for (let i = 0; i + 1 < soft.length; i++)
+      for (let k = 0; k < rows; k++) {
+        const face = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)]
+        if (s < 0) face.reverse()
+        f.use('plaster', render, 0.94 + 0.06 * (k / rows))
+        f.quad(face[0], face[1], face[2], face[3])
+      }
+  }
 }
-const reach = (t: number) => r.balcony.out * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 4.5)), 0.4)
+// The walls were set up from cast blocks, and their joints show as fine lines.
+function joints(f: Form, s: number) {
+  const X = r.door.x
+  f.use('plaster', white, 0.62)
+  const line = (a: number, b: number, y: number, z: number) => {
+    const [l, e] = s > 0 ? [a, b] : [-b, -a]
+    f.quad([l, y, z], [e, y, z], [e, y + 0.006, z], [l, y + 0.006, z])
+  }
+  for (let y = 1.42; y < 6.2; y += 0.64) {
+    const open = y < r.door.head ? r.door.half : r.upper.half
+    line(X + 0.87, half, y, 0.003)
+    if (y < 2.2 || y > r.balcony.floor) {
+      line(X - 0.85, X - open - 0.01, y, -0.107)
+      line(X + open + 0.01, X + 0.85, y, -0.107)
+    }
+  }
+  for (const y of [1.42, 2.06]) {
+    const free = [0, ...bays.filter((x) => x > 0.1), r.middle + r.small.wide / 2 + 0.02]
+    for (let i = 1; i < free.length; i++)
+      line(free[i - 1] + r.small.wide / 2 + 0.02, free[i] - r.small.wide / 2 - 0.02, y, proud + 0.003)
+  }
+}
+// Half the plan of the balcony: a straight front, then a slant to the wall.
+const reach = (t: number) => {
+  const a = Math.abs(t)
+  const u = Math.max(0, Math.min(1, (a - 0.36) / 0.64))
+  const soft = u < 0.12 ? (u * u) / 0.24 : u - 0.06
+  return r.balcony.out * (1 - 0.92 * soft)
+}
 // The balcony grows out of the wall like the cup of a flower.
 function cup(f: Form, X: number) {
   const { floor, half: h } = r.balcony
@@ -418,124 +505,165 @@ function cup(f: Form, X: number) {
     f.quad(a, b, [b[0], b[1], -0.12], [a[0], a[1], -0.12])
   }
 }
-// Cast railing: a double rail on top, slim bars, and in every panel a stem that opens into
-// two buds (A47117S).
+// Cast railing of the house of Guimard's own patterns: slim level bars between posts, on each
+// slanting side a tall stem with four flowers, and beside the middle a flowering post that
+// holds five hanging swags (A47117S). The middle itself is read on the square plate.
 function railing(f: Form, X: number) {
   const { floor, rail, half: h } = r.balcony
-  const n = 40
-  const plan = (j: number): [number, number] => {
-    const t = Math.sin(((j / n) * 2 - 1) * (Math.PI / 2))
-    return [X + t * (h - 0.03), -0.1 + Math.max(0, reach(t) - 0.03)]
+  const low = floor + 0.05
+  const up = (t: number) => low + (rail - low) * t
+  const bars = [0.085, 0.22, 0.365, 0.51, 0.6, 0.8, 0.835]
+  const spot = (u: number): P => [u, -0.1 + reach(u / (h + 0.02)) - 0.05]
+  const flower = (x: number, y: number, z: number, q: number) => {
+    f.at(x, y, z, 0, () => {
+      knob(f, q * 0.8)
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * 2 * Math.PI
+        f.at(q * 0.8 * Math.cos(a), q * 0.8 * Math.sin(a), 0.004, 0, () => knob(f, q * 0.62))
+      }
+    })
   }
   f.use('metal', ink)
-  const line = (y: number, q: number) =>
+  for (const s of both) {
+    const at = (u: number, y: number, out = 0): XYZ => {
+      const [x, z] = spot(u)
+      return [X + s * x, y, z + out]
+    }
+    const rung = (a: number, b: number, y: number, q: number) =>
+      f.tube(
+        [0, 0.25, 0.5, 0.75, 1].map((t) => at(a + (b - a) * t, y)),
+        q,
+        5,
+      )
+    const post = (u: number, w: number, from = floor) => f.bar(at(u, from), at(u, rail), w, w)
+    // From the wall: a narrow panel, the stem with flowers, the corner, a slim panel.
+    const [wall, twin, corner, slim, stem, middle] = [0.81, 0.63, 0.35, 0.27, 0.13, 0.035]
+    post(wall, 0.026)
+    for (const o of [-0.017, 0.017]) post(twin + o, 0.02)
+    for (const o of [-0.015, 0.018]) post(corner + o, 0.022)
+    post(slim, 0.026)
+    for (const o of [0.012, 0.045]) post(middle + o - 0.012, 0.018)
+    for (const t of bars) {
+      rung(wall, twin, up(t), 0.0075)
+      rung(twin, corner, up(t), 0.0075)
+      rung(corner, slim, up(t), 0.0075)
+    }
+    for (const [u, half] of [
+      [(wall + twin) / 2, 0],
+      [(twin + corner) / 2 - 0.075, 0],
+      [(twin + corner) / 2 + 0.075, 0],
+      [(slim + stem) / 2 + 0.02, 0.02],
+    ]) {
+      f.bar(at(u, up(0.1 + half)), at(u, up(0.4 + half)), 0.012)
+      flower(...at(u, up(0.42 + half), 0.004), 0.017)
+      f.at(...at(u, up(0.09 + half)), 0, () => knob(f, 0.016))
+    }
+    {
+      const u = (twin + corner) / 2
+      f.tube([at(u, up(0.02)), at(u, up(0.3)), at(u, up(0.56))], (t) => 0.013 + 0.004 * t, 7)
+      f.at(...at(u, up(0.02)), 0, () => knob(f, 0.018))
+      for (const t of both) {
+        f.tube([at(u, up(0.52)), at(u + t * 0.012, up(0.66)), at(u + t * 0.05, up(0.8))], 0.013, 6)
+        f.tube([at(u, up(0.5)), at(u + t * 0.02, up(0.55)), at(u + t * 0.045, up(0.6))], 0.011, 6)
+        flower(...at(u + t * 0.05, up(0.82), 0.012), 0.034)
+        flower(...at(u + t * 0.047, up(0.61), 0.012), 0.029)
+      }
+    }
+    // The flowering post with its swags.
     f.tube(
-      Array.from({ length: n + 1 }, (_, j): XYZ => {
-        const [x, z] = plan(j)
-        return [x, y, z]
-      }),
-      q,
+      [0, 0.2, 0.45, 0.62, 0.8, 0.93].map((t) => at(stem - 0.03 * Math.sin(t * 3), up(t), 0.02)),
+      (t) => 0.014 + 0.012 * t,
+      8,
+    )
+    for (const [t, q] of [
+      [0.9, 0.034],
+      [0.82, 0.042],
+      [0.72, 0.034],
+      [0.6, 0.03],
+      [0.46, 0.028],
+      [0.03, 0.022],
+    ])
+      flower(...at(stem - 0.03 * Math.sin(t * 3) + 0.01, up(t), 0.034), q)
+    for (const t of [0.62, 0.53, 0.4, 0.27])
+      f.tube(
+        Array.from({ length: 11 }, (_, k): XYZ => {
+          const v = k / 10
+          const sag = 0.16 * 4 * v * (1 - v) * (1 - 0.35 * v)
+          return at(slim + (stem - slim) * v, up(t + 0.12 * v * v - sag * 0.75), 0.02 * v)
+        }),
+        0.0095,
+        6,
+      )
+    rung(slim, middle, up(0.085), 0.0075)
+    for (const t of bars.slice(0, 5)) rung(stem, middle, up(t), 0.007)
+    // Leaves along the band under the rail.
+    for (let i = 0; i < 5; i++) {
+      const u = slim - 0.03 * i
+      flower(...at(u, up(0.845 + 0.02 * Math.sin(i * 2)), 0.008), 0.015)
+    }
+    // Feet of the posts and the two rails.
+    f.tube(
+      Array.from({ length: 21 }, (_, k) => at(wall * (1 - k / 20), rail)),
+      0.017,
+      8,
+    )
+    f.tube(
+      Array.from({ length: 21 }, (_, k) => at(wall * (1 - k / 20), low)),
+      0.012,
       6,
     )
-  line(rail, 0.02)
-  line(rail - 0.12, 0.011)
-  line(floor + 0.27, 0.011)
-  line(floor + 0.08, 0.013)
-  // Even spacing along the curve.
-  const spots: [number, number][] = [plan(0)]
-  let last = spots[0],
-    left = 0.105
-  for (let j = 0.02; j <= n; j += 0.02) {
-    const p = plan(j)
-    left -= Math.hypot(p[0] - last[0], p[1] - last[1])
-    last = p
-    if (left <= 0) {
-      spots.push(p)
-      left = 0.105
-    }
-  }
-  spots.forEach(([x, z], i) => {
-    const post = i % 5 === 0
-    f.bar([x, floor, z], [x, rail - (post ? 0 : 0.12), z], post ? 0.024 : 0.011)
-    if (post) {
-      f.at(x, rail - 0.12, z, 0, () => knob(f, 0.026))
-      return
-    }
-    f.at(x, i % 5 === 2 ? floor + 0.5 : floor + 0.42, z, 0, () => knob(f, 0.018))
-  })
-  for (let i = 0; i + 5 < spots.length; i += 5) {
-    const [a, b] = [spots[i], spots[i + 5]]
-    const c = [(spots[i + 2][0] + spots[i + 3][0]) / 2, (spots[i + 2][1] + spots[i + 3][1]) / 2]
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
-    const [dx, dz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
-    for (const s of both) {
-      const curl: XYZ[] = [[c[0], floor + 0.27, c[1]]]
-      curl.push([c[0] + dx * s * 0.012, rail - 0.4, c[1] + dz * s * 0.012])
-      for (let k = 0; k <= 12; k++) {
-        const g = Math.PI - (k / 12) * Math.PI * 1.7
-        const q = 0.055 * (1 - 0.5 * (k / 12))
-        const u = s * (0.075 + q * Math.cos(g))
-        curl.push([c[0] + dx * u, rail - 0.25 + q * Math.sin(g), c[1] + dz * u])
-      }
-      f.tube(curl, (t) => 0.012 * (1 - 0.3 * t), 6)
-      f.at(c[0] + dx * s * 0.075, rail - 0.25, c[1] + dz * s * 0.075, 0, () => knob(f, 0.027))
-    }
   }
 }
-// Oak doors under a light in the shape of a flat V. The right one stands open, as in A47117S.
+// Oak doors under an arched board. The right pair stands open, folded back against the wall
+// of the lobby, and its board says MAIRIE (A47117S).
 function doors(f: Form, X: number, s: number, g: Gap) {
   const z = -0.4
   const w = r.door.half
-  f.use('oak', 0x8a6f50)
   const wood = 0x8a6f50
+  const board = 2.13
   const leaf = (dir: number) => {
     // One leaf, hinged on x = 0, reaching to dir * w.
     f.use('oak', wood, f.vary(0.05))
     const l = (u: number) => dir * u
-    f.board([0, 1, 0], () => f.box(l(w / 2), 0.11, 0, w - 0.012, 1.62, 0.04, 0.004))
+    const [y, tall] = [sole + 0.01, board - sole - 0.02]
+    f.board([0, 1, 0], () => f.box(l(w / 2), y, 0, w - 0.012, tall, 0.04, 0.004))
     for (const u of [0.05, w - 0.05])
-      f.board([0, 1, 0], () => f.box(l(u), 0.11, 0.028, 0.085, 1.62, 0.02, 0.006))
-    f.board([1, 0, 0], () => f.box(l(w / 2), 0.11, 0.028, w - 0.19, 0.16, 0.02, 0.006))
+      f.board([0, 1, 0], () => f.box(l(u), y, 0.028, 0.085, tall, 0.02, 0.006))
+    f.board([1, 0, 0], () => f.box(l(w / 2), y, 0.028, w - 0.19, 0.16, 0.02, 0.006))
     f.use('oak', wood, 0.92)
-    f.board([1, 0.3, 0], () => f.bar([l(0.08), 1.62, 0.028], [l(w - 0.06), 1.47, 0.028], 0.02, 0.09))
+    f.board([1, 0.3, 0], () => f.bar([l(0.08), 1.92, 0.028], [l(w - 0.06), 1.77, 0.028], 0.02, 0.09))
     f.use('metal', 0x7c6a44)
     f.at(l(w - 0.06), 1.05, 0.05, 0, () => knob(f, 0.026))
   }
   const open = s > 0
-  for (const t of both) f.at(X + t * w, 0, z, open ? t * 96 : 0, () => leaf(-t))
-  // The light over the leaves.
-  f.use('oak', wood)
-  f.board([1, 0, 0], () => f.box(X, 1.73, z, 2 * w, 0.06, 0.07, 0.006))
-  f.use('glass', 0x2d3538)
-  f.slab(
-    [
-      [X - w, 1.79],
-      [X + w, 1.79],
-      [X + w, 2.16],
-      [X + w * 0.7, 2.36],
-      [X, g.head(X)],
-      [X - w * 0.7, 2.36],
-      [X - w, 2.16],
-    ],
-    z - 0.01,
-    0.005,
-    [],
-    true,
+  for (const t of both) f.at(X + t * w, 0, z - (open ? 0.05 : 0), open ? t * 172 : 0, () => leaf(-t))
+  f.use('oak', 0xa98a63)
+  f.board([1, 0, 0], () =>
+    f.slab(
+      [
+        [X - w, board],
+        [X + w, board],
+        ...Array.from({ length: 17 }, (_, i): [number, number] => {
+          const x = X + w * (1 - i / 8)
+          return [x, g.head(x)]
+        }),
+      ],
+      z + 0.01,
+      0.03,
+      [],
+      true,
+    ),
   )
-  f.use('oak', wood)
-  f.board([0, 1, 0], () => f.box(X, 1.79, z, 0.045, 0.62, 0.05, 0.004))
   if (open) {
     lobby(f, X, z - 0.06)
-    f.use('plaster', 0xb8ad98)
-    f.box(X, 2.02, z + 0.03, 0.62, 0.19, 0.03, 0.006)
-    f.use('metal', ink)
-    letters(f, 'MAIRIE', X, 2.06, z + 0.046, 0.5, 0.11, 0.019, 0.006)
+    f.use('metal', 0x3a2f28)
+    letters(f, 'MAIRIE', X, board + 0.055, z + 0.043, 0.56, 0.125, 0.017, 0.003)
   }
 }
 // What the open door shows: a plain lobby before the room for small exhibits, which had no
 // photograph. Inferred, and shut off by a second door.
 function lobby(f: Form, X: number, z: number) {
-  const [l, e, b, t, d] = [X - 0.95, X + 0.95, 0.1, 2.52, z - 1.75]
+  const [l, e, b, t, d] = [X - 0.95, X + 0.95, sole, 2.5, z - 1.75]
   f.use('plaster', 0xcfc6b4)
   f.quad([l, b, z], [l, b, d], [l, t, d], [l, t, z])
   f.quad([e, b, d], [e, b, z], [e, t, z], [e, t, d])
@@ -560,15 +688,11 @@ function lobby(f: Form, X: number, z: number) {
   f.at(X + 0.37, 1.06, d + 0.09, 0, () => knob(f, 0.026))
 }
 // Grey render at the foot, with a ledge along the middle that stops short of the corners,
-// where swelling feet take over.
+// where the feet of the wings take over.
 const plinth = 2.62
 function foot(f: Form) {
   const wall: Skin = { f, curve: () => proud, tone: worn(5, 0) }
   skin(wall, 'plaster', render, gap(-plinth, plinth, 0, 0.78), [], 0.02)
-  for (const s of both) {
-    skin(wall, 'plaster', render, gap(s * plinth, s * r.middle, 0, 0.78), [])
-    f.at(s * 2.85, 0, proud + 0.02, 0, () => flare(f, 0))
-  }
   f.use('plaster', render, 1.06)
   run(
     wall,

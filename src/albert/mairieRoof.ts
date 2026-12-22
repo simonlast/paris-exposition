@@ -330,31 +330,55 @@ function downpipe(f: Form, x: number, z: number) {
         0,
         [
           [a, r * 1.05],
-          [b - 0.1, r],
-          [b - 0.1, r * 1.3],
-          [b - 0.075, r * 1.42],
-          [b - 0.03, r * 1.42],
+          [b - 0.11, r],
+          [b - 0.11, r * 1.24],
+          [b - 0.1, r * 1.36],
+          [b - 0.085, r * 1.36],
+          [b - 0.075, r * 1.22],
+          [b - 0.03, r * 1.22],
+          [b - 0.022, r * 1.4],
+          [b - 0.005, r * 1.4],
           [b, r * 1.2],
           [b, r],
         ],
         14,
       )
-      // Two sprays wind up each length.
-      for (const w of both) {
-        const line: XYZ[] = []
-        for (let k = 0; k <= 26; k++) {
-          const t = k / 26
-          const g = w * (t * 7.5 + i)
-          line.push([Math.sin(g) * r * 1.02, a + 0.05 + (b - a - 0.18) * t, Math.cos(g) * r * 1.02])
+      // Curled leaves lie over each other like scales, three rows round the pipe, and a
+      // broader one closes each length under its collar (A47117S).
+      const rows = Math.floor((b - a - 0.2) / 0.1)
+      for (let c = 0; c < 3; c++)
+        for (let k = 0; k <= rows; k++) {
+          const last = k === rows
+          const g = (c * 2 * Math.PI) / 3 + (k % 2) * 0.16 + 0.5
+          const y = a + 0.06 + k * 0.1
+          const spread = last ? 1.0 : 0.86
+          const leaf = Array.from({ length: 11 }, (_, m): XYZ => {
+            const t = m / 10
+            const v = g - spread + 2 * spread * t
+            const q = r * (1.03 + 0.12 * Math.sin(Math.PI * t))
+            return [
+              Math.sin(v) * q,
+              y + 0.105 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.02)), 0.7) + 0.02 * t,
+              Math.cos(v) * q,
+            ]
+          })
+          f.tube(leaf, (t) => 0.0095 * (1 - 0.35 * t), 5)
+          f.tube(
+            Array.from({ length: 6 }, (_, m): XYZ => {
+              const t = m / 5
+              const v = g - 0.45 + 0.85 * t
+              return [Math.sin(v) * r * 1.05, y + 0.005 + 0.07 * Math.sqrt(t), Math.cos(v) * r * 1.05]
+            }),
+            (t) => 0.007 * (1 - 0.5 * t),
+            4,
+          )
+          for (const [o, up, q] of [
+            [-0.42, 0.045, 0.021],
+            [-0.22, 0.062, 0.015],
+            [-0.5, 0.022, 0.014],
+          ])
+            f.at(Math.sin(g + o) * r * 1.06, y + up, Math.cos(g + o) * r * 1.06, 0, () => knob(f, q))
         }
-        f.tube(line, 0.011, 4)
-      }
-      for (let k = 0; k < 7; k++) {
-        const g = k * 2.4 + i
-        f.at(Math.sin(g) * r, a + 0.09 + ((b - a - 0.24) * k) / 7, Math.cos(g) * r, 0, () =>
-          knob(f, 0.022),
-        )
-      }
     }
     f.lathe(
       0,

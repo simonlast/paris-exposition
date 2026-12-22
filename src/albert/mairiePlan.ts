@@ -163,7 +163,7 @@ export const chairs = [-1, 1].flatMap((s) =>
     [-0.18, 1.65],
   ].map(([x, z]): P => [x, middle + s * z]),
 )
-export const mairieHit = (x: number, z: number, pad: number) =>
+export const mairieHit = (x: number, z: number, wide: number, pad = Math.min(wide, 0.3)) =>
   shell.some(([l, r, far, near]) => x > l - pad && x < r + pad && z > far - pad && z < near + pad) ||
   chairs.some(
     ([a, b]) =>
