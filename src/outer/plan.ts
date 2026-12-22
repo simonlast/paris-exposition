@@ -11,6 +11,7 @@ import { danemarkHit } from './danemarkPlan.ts'
 import { greceHit } from './grecePlan.ts'
 import { japonHit } from './japonPlan.ts'
 import { suisseHit } from './suissePlan.ts'
+import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
@@ -40,6 +41,8 @@ export const outer = {
   'Restaurant japonais': { x: 63.1, z: -79.3, bearing: -5.9 },
   // The house of Swiss tourism, from its south-west corner.
   Suisse: { x: -176.37, z: -68.11, bearing: -5.96 },
+  // The Turkish pavilion, from its north-west corner.
+  Turquie: { x: -118.1, z: -85.8, bearing: -5.7 },
   // Kay Fisker's pavilion of Denmark, from its middle.
   Danemark: { x: -132.38, z: -78.37, bearing: -7.2 },
   // The pavilion of the Serbs, Croats and Slovenes, beside it.
@@ -65,6 +68,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '63b': 'Autriche',
   '71': 'Berry',
   '84': 'URSS',
+  '78b': 'Turquie',
   '79': 'Danemark',
   '80': 'Grèce',
   '81': 'Suisse',
@@ -250,6 +254,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '63') return v < 19 && autricheHit(u, v, pad)
   if (ref === '63b') return v >= 19 && autricheHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)
+  if (ref === '78b') return turquieHit(u, v, pad)
   if (ref === '80') return greceHit(u, v, pad)
   if (ref === '81') return suisseHit(u, v, pad)
   if (ref === '86') return yougoslavieHit(u, v, pad)

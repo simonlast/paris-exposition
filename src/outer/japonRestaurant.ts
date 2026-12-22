@@ -1,6 +1,7 @@
 import { Form, type XYZ } from '../cours/form.ts'
 import { crest, post, rail, ridge, tiles } from '../cours/japan.ts'
 import { chair, parasol, table } from './autricheGarden.ts'
+import { shrub } from './shrub.ts'
 import { gap, hall, hallRoof, kiosk, parasols, pentRoof, shrubs, terrace } from './japonPlan.ts'
 
 // The Japanese restaurant over the river path. Its walls stand on the plan and its roofs in one
@@ -225,12 +226,12 @@ function pavilion(f: Form) {
 
 function garden(f: Form) {
   parasols.forEach(([x, z], i) => {
-    parasol(f, x, 0.01, z, 20 * i)
+    parasol(f, x, 0.01, z, 20 * i, 0xeee9dc)
     table(f, x + 0.04, 0.01, z + 0.02, 31 * i)
     for (let k = 0; k < 3; k++) {
       const a = 0.9 * i + (k * 2 * Math.PI) / 3
       chair(f, x + 0.92 * Math.sin(a), 0.01, z + 0.92 * Math.cos(a), (a * 180) / Math.PI + 180)
     }
   })
-  shrubs.forEach(([x, z, r], i) => f.ball(x, r * 0.72, z, r, Math.round(1500 * r), i % 2 ? [0x3d5230, 0x4d6437, 0x31452a] : [0x47592f, 0x5a6d3a, 0x37482a], 0.05, 0.8))
+  shrubs.forEach(([x, z, r], i) => shrub(f, { x, z, rx: r, rz: r * 0.92, h: 1.35 * r, square: 2.1, crown: 0.8, foot: 0.8, leaf: 0.06, density: 700, colours: i % 2 ? [0x2c3d23, 0x3a4d2c, 0x4a5f37, 0x5b7043] : [0x33452a, 0x435633, 0x54683e, 0x667b4b] }))
 }

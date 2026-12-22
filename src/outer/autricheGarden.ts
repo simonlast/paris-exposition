@@ -1,3 +1,4 @@
+import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { bed, floor, glass, onTerrace, organStep, plinths, tables, trees, tubs } from './autrichePlan.ts'
 import { shrub } from './shrub.ts'
@@ -232,7 +233,7 @@ export function table(f: Form, x: number, y: number, z: number, turn: number) {
   })
 }
 // A big parasol of twelve ribs in bands of white, with a scalloped edge.
-export function parasol(f: Form, x: number, y: number, z: number, turn: number) {
+export function parasol(f: Form, x: number, y: number, z: number, turn: number, second = 0xd9cfb9) {
   f.at(x, y, z, turn, () => {
     f.use('wood', 0x8c7654)
     f.tube([[0, 0, 0], [0, 2.62, 0]], 0.022, 8)
@@ -249,12 +250,17 @@ export function parasol(f: Form, x: number, y: number, z: number, turn: number) 
     const parts = 6
     for (let i = 0; i < ribs * parts; i++) {
       const [a, b] = [(i / (ribs * parts)) * 2 * Math.PI, ((i + 1) / (ribs * parts)) * 2 * Math.PI]
-      f.use('leaf', i % 2 ? 0xf3efe4 : 0xd9cfb9)
+      f.use('leaf', i % 2 ? 0xf3efe4 : second)
       for (let k = 0; k < 6; k++) {
-        const [t, u] = [(k + 0.001) / 6, (k + 1) / 6]
+        const [t, u] = [Math.max(k, 0.001) / 6, (k + 1) / 6]
         const [p, q, v, w] = [at(a, u), at(b, u), at(b, t), at(a, t)]
-        f.quad(p, q, v, w)
-        f.quad(q, p, w, v)
+        // Rounded like taut cloth, so that no facet shows. The finish is seen from both sides.
+        const n = (e: number, k: number) => {
+          const fall = ((crown - rim) * 1.7 * k ** 0.7) / r
+          return new Vector3(fall * Math.sin(e), 1, fall * Math.cos(e)).normalize()
+        }
+        f.tri(p, q, v, [n(a, u), n(b, u), n(b, t)])
+        f.tri(p, v, w, [n(a, u), n(b, t), n(a, t)])
       }
       const hang = (e: number): XYZ => {
         const s = ((e * ribs) / (2 * Math.PI)) % 1
@@ -262,8 +268,9 @@ export function parasol(f: Form, x: number, y: number, z: number, turn: number) 
         return [p[0] * 1.01, p[1] - 0.08 - 0.07 * Math.sin(Math.PI * s), p[2] * 1.01]
       }
       const [h, g] = [hang(a + 1e-6), hang(b - 1e-6)]
-      f.quad(h, g, at(b, 1), at(a, 1))
-      f.quad(g, h, at(a, 1), at(b, 1))
+      const [m, o] = [a, b].map((e) => new Vector3(Math.sin(e), 0.12, Math.cos(e)))
+      f.tri(h, g, at(b, 1), [m, o, o])
+      f.tri(h, at(b, 1), at(a, 1), [m, o, m])
     }
     f.use('wood', 0x8c7654)
     for (let i = 0; i < ribs; i++) {

@@ -74,6 +74,48 @@ export function shrub(
     const p = at(a, t, k)
     const rise = t > 1 - crown ? ((t - 1 + crown) / crown) * 1.4 : 0.12
     out.set(Math.cos(a) / rx, rise / Math.max(rx, rz), Math.sin(a) / rz).normalize()
-    f.leaf(p, out, leaf * f.vary(0.35), colours)
+    blade(f, p, out, leaf * f.vary(0.35), colours)
+  }
+}
+
+// One pointed leaf, half as wide as it is long and folded a little along its rib. The halves
+// catch the light apart, which keeps a leaf from reading as a square of paper. Small ones are
+// drawn with two faces, larger ones with four.
+const [dir, side, lift] = [new Vector3(), new Vector3(), new Vector3()]
+function blade(f: Form, p: readonly [number, number, number], out: Vector3, size: number, colours: number[]) {
+  f.use('leaf', colours[Math.floor(f.random() * colours.length)], f.vary(0.3))
+  dir.set(f.random() - 0.5, f.random() - 0.3, f.random() - 0.5).addScaledVector(out, 0.7).normalize()
+  side.set(f.random() - 0.5, f.random() - 0.5, f.random() - 0.5).cross(dir).normalize()
+  lift.crossVectors(dir, side)
+  if (lift.dot(out) < 0) {
+    side.negate()
+    lift.negate()
+  }
+  const long = size * 1.2
+  const at = (t: number, w: number, h: number): [number, number, number] => [
+    p[0] + dir.x * long * t + side.x * size * w + lift.x * size * h,
+    p[1] + dir.y * long * t + side.y * size * w + lift.y * size * h,
+    p[2] + dir.z * long * t + side.z * size * w + lift.z * size * h,
+  ]
+  const [foot, tip] = [at(0, 0, 0), at(1, 0, -0.08)]
+  for (const e of [-1, 1]) {
+    const n = out.clone().multiplyScalar(0.75).addScaledVector(side, -0.3 * e).addScaledVector(lift, 0.3)
+    n.y += 0.3
+    n.normalize()
+    const three = [n, n, n]
+    const low = at(0.36, 0.27 * e, 0.07)
+    if (size < 0.045) {
+      if (e < 0) f.tri(foot, tip, low, three)
+      else f.tri(foot, low, tip, three)
+      continue
+    }
+    const high = at(0.7, 0.2 * e, 0.03)
+    if (e < 0) {
+      f.tri(foot, high, low, three)
+      f.tri(foot, tip, high, three)
+    } else {
+      f.tri(foot, low, high, three)
+      f.tri(foot, high, tip, three)
+    }
   }
 }

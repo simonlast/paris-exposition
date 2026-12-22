@@ -106,7 +106,8 @@ function walls(f: Form) {
 // Names on the walls, each with a sign beside it. Two signs can be read: the twisted column of
 // the architect Fischer von Erlach, and a pair of flutes whose name the photograph does not show.
 function carvedNames(f: Form) {
-  f.use('plaster', rose, 0.97)
+  // Plate II-69 shows them darker than the wall.
+  f.use('plaster', rose, 0.52)
   for (const { at, turn, y, wide, h, lines } of names)
     f.at(at[0], 0, at[1], turn, () => {
       const long = Math.max(...lines.map((l) => l.length))
@@ -839,10 +840,10 @@ function cafePillar(f: Form) {
       const line = (text: string, y: number, wide: number, h: number) =>
         f.at(0, y, flare(y) + 0.004, 0, () => letters(f, text, 0, 0, 0.012, wide, h, h * 0.2, 0.024), lean)
       f.use('plaster', pale, 1.03)
-      line('CAFE', 3.27, 0.44, 0.115)
-      line('VIENNOIS', 3.12, 0.72, 0.115)
-      line('JULES', 2.68, 0.42, 0.115)
-      line('MEINL', 2.53, 0.44, 0.115)
+      line('CAFE', 3.27, 0.38, 0.115)
+      line('VIENNOIS', 3.12, 0.58, 0.115)
+      line('JULES', 2.68, 0.36, 0.115)
+      line('MEINL', 2.53, 0.36, 0.115)
     })
   f.use('plaster', pale)
   f.box(x, top - 0.02, z, 2 * wide, 0.02, 2 * wide)

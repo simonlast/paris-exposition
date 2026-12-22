@@ -132,7 +132,7 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
 
 - Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
-- Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria and Switzerland, and takes Turkey.
+- Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
 - Open: the inside, which is on plan VII.
@@ -160,6 +160,15 @@ Code in `src/outer/suisse.ts`, measures in `src/outer/suissePlan.ts`. [Measureme
 - A ministry photograph, which we may only link, fits plan V to about 5 cm. A45553 shows the east side in colour behind the Greek house.
 - Plan V fits the air photograph well at the bridge but drifts to the west. Here it is tied to the two trees in the photograph, to the Greek house and to the vertical air photograph. Those three agree on a place 2 m east of the plan.
 - Open: the pictures above the white beam, which cannot be read, and the rooms.
+
+## The Turkish pavilion (plot 78b)
+
+By Maurice Fildier. Code in `src/outer/turquie.ts` and `src/outer/turquieTiles.ts`, measures in `src/outer/turquiePlan.ts`. [Measurements](../../research/atlas/turkey.md).
+
+- One postcard, which we may only link, shows the front to the garden. Its arches, tiles and flowers are traced from it. The other three fronts are inferred from the plan.
+- The dome is cream. A45418 shows it in colour, with the mast and the flag. Do not make it grey as on the postcard.
+- Shares its plan number with La Corne d'Or, which keeps `78`.
+- Open: the tiled fountain in the hall, of which no picture was found, and a photograph of any other front.
 
 ## The Austrian pavilion (plot 63)
 

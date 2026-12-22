@@ -30,6 +30,14 @@ export const poles: readonly (readonly [number, number])[] = [
   [-3.6, -0.8],
   [wide + 2.2, -8.55],
 ]
+// The long folding bench and the folding chairs, placed by the feet that the photograph shows.
+export const slatBench = { x: -4.4, n: -2.06, s: 0.82, h: 0.4 }
+export const seats: readonly (readonly [number, number, number])[] = [
+  [-3.35, 0.45, -75],
+  [-3.3, -1.75, -100],
+  [-2.9, 2.3, -30],
+  [-0.9, 4.6, 160],
+]
 export function suisseHit(x: number, z: number, pad: number) {
   const box = (l: number, r: number, n: number, s: number) => x > l - pad && x < r + pad && z > n - pad && z < s + pad
   // By symmetry one quarter is enough for the house.
@@ -40,6 +48,8 @@ export function suisseHit(x: number, z: number, pad: number) {
   if (quarter(0, mouth.a, 0, wall) || quarter(mouth.a, mouth.b, mouth.d * 0.5, mouth.d)) return true
   if (quarter(room.w - 0.1, room.w, 0, room.d) || quarter(0, 0.9, room.d - 0.1, room.d) || quarter(2.6, room.w, room.d - 0.1, room.d)) return true
   for (const [a, b, turn] of benches) if (turn ? box(a - 0.25, a + 0.25, b - 1, b + 1) : box(a - 1, a + 1, b - 0.25, b + 0.25)) return true
+  if (box(slatBench.x - 0.2, slatBench.x + 0.2, slatBench.n, slatBench.s)) return true
+  for (const [a, b] of seats) if (Math.hypot(x - a, z - b) < 0.25 + pad) return true
   for (const [a, b] of pots) if (Math.hypot(x - a, z - b) < 0.3 + pad) return true
   for (const [a, b] of poles) if (Math.hypot(x - a, z - b) < 0.12 + pad) return true
   return false

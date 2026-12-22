@@ -45,6 +45,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Spain](espagne.md) | [18 June · A45542S](../../public/photos/A45542S.jpg) and [1 July · A45645S](../../public/photos/A45645S.jpg) | [Rijksmuseum · RP-F-2012-96-156](../../public/photos/rijks/RP-F-2012-96-156.jpg) and [plate II-75](../../public/photos/cnum/CNAM-II-75.jpg) |
 | [Austria and the Japanese restaurant](austria.md) | [Plate II-69](../../public/photos/cnum/CNAM-II-69.jpg) | [From the air · A-144_0025](../../public/photos/full/A-144_0025.jpg) |
 | [House of Swiss tourism](switzerland.md) | [Ministry of Culture 00159149](https://pop.culture.gouv.fr/notice/memoire/00159149), link only | [A45553](../../public/photos/full/A45553.jpg) |
+| [Turkish pavilion](turkey.md) | [Postcard by A. Noyer](http://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html), link only | [A45418](../../public/photos/A45418.jpg) |
 | [Greece](greece.md) | [18 June · A45553](../../public/photos/A45553.jpg) | [26 September · A47119S](../../public/photos/A47119S.jpg) |
 | [Denmark](denmark.md) | [26 September · A47119S](../../public/photos/A47119S.jpg), one corner | [Plate II-73](../../public/photos/cnum/CNAM-II-73.jpg) |
 | [Yugoslavia](yugoslavia.md) | [5 November · A47916S](../../public/photos/A47916S.jpg) | [Hribar's drawings](https://repozitorij.muo.hr/?pr=i&id=80842) |
@@ -79,6 +80,7 @@ Each study compares one distinct sightline. An open structure, a boat or a skyli
 | [Pavilions beyond the two avenues](outer.md) | [A45626S](../../public/photos/A45626S.jpg) | 28 points of the Halte-relais seen in two pictures |
 | [Boats](boats.md) and [the quay edge](quay-edge.md) | [A47104S](../../public/photos/full/A47104S.jpg) and [A45420S](../../public/photos/full/A45420S.jpg) | Arches behind Amours and June landing in reverse |
 | [House of Swiss tourism](switzerland.md) | [Ministry of Culture 00159149](https://pop.culture.gouv.fr/notice/memoire/00159149), link only | Three corners of the walls and three of the eaves, with plan V |
+| [Turkish pavilion](turkey.md) | [Postcard by A. Noyer](http://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html), link only | Six corners of the front and the top of the dome |
 | [Riverbank](north-restaurants.md) | [A73765X](../../public/photos/full/A73765X.jpg) | Both restaurants against Italy and the Grand Palais |
 
 [Impressions Paul Dumas](dumas.md) and the [Magasins de la Place Clichy](clichy.md) have provisional walkable reconstructions. [La Maîtrise](maitrise.md) tests a different end of the garden. See the [bridge photograph register](bridge-photos.md) for related angles, interior details and restrictions. [A47099](../../public/photos/full/A47099.jpg) remains a holdout. The trial frame lands on the unbuilt section of the station gallery.

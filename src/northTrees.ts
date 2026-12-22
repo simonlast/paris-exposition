@@ -37,7 +37,7 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
   // In the court of Austria. Plate II-69 looks past the trunk of a chestnut on the left, and lets much
   // light through the others.
-  { x: 91.9, z: -93.5, as: { x: 91.2, z: -92.9, height: 14, width: 0.5 } },
+  { x: 91.9, z: -93.5, as: { x: 91.2, z: -92.9, height: 11, width: 0.5 } },
   { x: 77.7, z: -91.9, as: { height: 15, width: 0.5 } },
   { x: 84.5, z: -92.7, as: { height: 15.5, width: 0.46 } },
   { x: 99.4, z: -94.2, as: { height: 13, width: 0.5 } },
@@ -56,14 +56,26 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // less than a metre from their circles.
   { x: -118.4, z: -88.6, as: { x: -118.5, z: -89.75, height: 21, width: 0.42 } },
   { x: -125.9, z: -87.8, as: { z: -88.6, height: 20.5, width: 0.46 } },
+  // Round the Turkish pavilion. In A45418 its dome, mast and flag stand clear over the tent of the
+  // restaurant, and only a few twigs show beside them.
+  { x: -115.8, z: -71.3, as: { height: 11.4, width: 0.42 } },
+  { x: -108.6, z: -71.9, as: { height: 11.1, width: 0.42 } },
+  { x: -101.7, z: -72.7, as: { height: 11.7, width: 0.42 } },
+  { x: -94.6, z: -73.5, as: { height: 11.2, width: 0.5 } },
+  { x: -87.5, z: -74.5, as: { height: 11.6, width: 0.6 } },
+  { x: -81, z: -75.4, as: { height: 11.3, width: 0.6 } },
+  { x: -111.2, z: -89.4, as: { height: 14.6, width: 0.42 } },
+  { x: -103.9, z: -90.1, as: { height: 14.2, width: 0.42 } },
+  { x: -96.6, z: -90.9, as: { height: 14.8, width: 0.55 } },
+  { x: -89.4, z: -91.9, as: { height: 14.1, width: 0.6 } },
   // Beside the cameras of the Greek house, A45553 and A47119S.
   { x: -147.4, z: -85.6, as: { height: 21, width: 0.4 } },
   { x: -154.6, z: -84.8, as: { height: 21, width: 0.42 } },
   { x: -159.7, z: -66.3, as: { height: 21, width: 0.4 } },
   { x: -166.7, z: -65.7, as: { height: 21, width: 0.4 } },
   // By the ministry's photograph of the Swiss house.
-  { x: -182.5, z: -63.8, as: { height: 18.5, width: 0.6 } },
-  { x: -174.7, z: -64.5, as: { height: 18, width: 0.62 } },
+  { x: -182.5, z: -63.8, as: { x: -182.7, z: -62.8, height: 21, width: 0.42 } },
+  { x: -174.7, z: -64.5, as: { height: 21, width: 0.45 } },
 ]
 // Drawn on the plans, but a photograph was taken from the spot or looks straight
 // through it: the Spanish porch (A45542S) and the steps of Provence (A46128S).

@@ -2,7 +2,7 @@ import { Form, type XYZ } from '../cours/form.ts'
 import { chair } from './autricheGarden.ts'
 import { shrub } from './shrub.ts'
 import { slates } from './slates.ts'
-import { beam, beds, benches, deep, eave, floor, mouth, poles, pots, room, sill, slope, wall, wide } from './suissePlan.ts'
+import { beam, beds, benches, deep, eave, floor, mouth, poles, pots, room, seats, sill, slatBench, slope, wall, wide } from './suissePlan.ts'
 
 // The house of Swiss tourism: shingled walls that curve out under a great shingled roof, a white
 // beam round the house with a row of framed pictures above it, and green lattice benches. After
@@ -264,7 +264,13 @@ function roof(f: Form) {
       }
     }
   }
-  for (const [p, q] of [[sw, a], [nw, a], [se, b], [ne, b], [a, b]]) cap(p, q)
+  // The caps start a little outside the corner, so that no gap shows over the gutter.
+  const from = ([x, h, z]: XYZ, i: number, j: number): XYZ => [x + 0.05 * i, h - 0.05 * slope, z + 0.05 * j]
+  cap(from(sw, -1, 1), a)
+  cap(from(nw, -1, -1), a)
+  cap(from(se, 1, 1), b)
+  cap(from(ne, 1, -1), b)
+  cap(a, b)
   // Boarded soffit, white fascia and a zinc gutter.
   const edge = (x: number, z: number, turn: number, long: number) =>
     f.at(x, 0, z, turn, () => {
@@ -273,7 +279,7 @@ function roof(f: Form) {
       f.use('zinc', 0xb9bab4)
       f.tube([[0.02, top - 0.02, 0.05], [long - 0.02, top - 0.02, 0.05]], 0.05, 8)
       f.use('wood', 0x7d6f58)
-      f.box(long / 2, y + 0.01, -out / 2 - 0.03, long - 0.04, 0.04, out + 0.02)
+      f.box(long / 2, y + 0.01, -out / 2 - 0.13, long - 0.04, 0.04, out + 0.22)
       for (let i = 0; i * 0.14 < long; i++) {
         const [p, q] = [i * 0.14, Math.min(long, (i + 1) * 0.14 - 0.008)]
         const c = (e: number) => Math.min(long - out - 0.05, Math.max(out + 0.05, e))
@@ -416,7 +422,9 @@ function garden(f: Form) {
     for (const [y, r, h] of [[0.42, 0.3, 0.7], [0.85, 0.25, 0.65], [1.25, 0.17, 0.55]])
       shrub(f, { x: x + 0.03 * Math.sin(y * 9), z, y, rx: r, rz: r, h, square: 2.1, crown: 0.6, foot: 0.8, leaf: 0.05, density: 800, colours: leaves })
   }
-  chair(f, wide + 0.75, 0, -deep + 0.55, 100)
+  chair(f, wide + 0.78, 0, -deep + 0.3, 100)
+  longBench(f)
+  for (const [x, z, turn] of seats) f.at(x, 0, z, turn, () => foldingChair(f))
   for (const [x, z] of poles) {
     f.use('wood', 0xe8e6df)
     f.tube([[x, 0, z], [x, 6, z], [x, 12.5, z]], (t) => 0.045 - 0.018 * t, 10)
@@ -424,6 +432,30 @@ function garden(f: Form) {
     f.use('stone', 0xb0a793)
     f.box(x, -0.02, z, 0.2, 0.05, 0.2, 0.015)
   }
+}
+// The long folding bench beside the flagpole, on crossed legs.
+function longBench(f: Form) {
+  const { x, n, s, h } = slatBench
+  f.use('wood', 0xc9c3b2)
+  for (const d of [-0.15, -0.05, 0.05, 0.15]) f.box(x + d, h - 0.025, (n + s) / 2, 0.085, 0.025, s - n, 0.005)
+  f.use('metal', 0x5a5f58)
+  for (let k = 0; k < 5; k++) {
+    const z = n + 0.2 + (k * (s - n - 0.4)) / 4
+    for (const e of [-1, 1]) f.bar([x - 0.19 * e, 0, z + 0.012 * e], [x + 0.19 * e, h - 0.03, z + 0.012 * e], 0.022, 0.012)
+  }
+}
+// A garden chair that folds: iron strips and wooden slats. It faces the viewer.
+function foldingChair(f: Form) {
+  f.use('metal', 0x5a5f58)
+  for (const e of [-1, 1]) {
+    const x = 0.185 * e
+    f.tube([[x, 0, 0.21], [x, 0.4, -0.12], [x, 0.78, -0.2]], 0.009, 7)
+    f.tube([[x * 0.9, 0, -0.22], [x * 0.9, 0.4, 0.17]], 0.009, 7)
+  }
+  for (const [y, z] of [[0.02, 0.2], [0.02, -0.21]]) f.tube([[-0.18, y, z], [0.18, y, z]], 0.007, 6)
+  f.use('wood', 0xc9c3b2)
+  for (let i = 0; i < 6; i++) f.box(0, 0.4, 0.17 - i * 0.055, 0.38, 0.014, 0.04, 0.004)
+  for (const [y, z] of [[0.58, -0.155], [0.68, -0.177]]) f.box(0, y, z, 0.38, 0.055, 0.014, 0.004)
 }
 // A long green bench with a lattice of crossed laths in its back, as in A45553. z is its front.
 function bench(f: Form) {

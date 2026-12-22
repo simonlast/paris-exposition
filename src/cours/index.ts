@@ -44,6 +44,7 @@ import { autriche } from '../outer/autriche.ts'
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { suisse } from '../outer/suisse.ts'
+import { turquie } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
@@ -221,6 +222,7 @@ export const coursForms = {
   'Restaurant japonais': () => japonRestaurant(),
   Danemark: () => danemark(),
   Suisse: () => suisse(),
+  Turquie: () => turquie(),
   Grèce: () => grece(),
   Yougoslavie: () => yougoslavie(),
   Transformer: () => transformer(),
