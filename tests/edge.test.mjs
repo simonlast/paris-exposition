@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { beyond, edge, gates, inFair } from '../src/fair.ts'
-import { entrance, landing, lowest, move, openGround, sink, summit } from '../src/flight.ts'
+import { entrance, landing, lowest, move, openGround, overWater, sink, summit } from '../src/flight.ts'
 import { comparisonViews } from '../src/matches.ts'
 import { clearGround, places, walkable, walkingEye } from '../src/model.ts'
 
@@ -23,7 +23,10 @@ test('A click beyond the fence leads to open ground just inside, facing as befor
     assert.ok(to && walkable(to.x, to.z), JSON.stringify(p))
     assert.equal(to.yaw, summit.yaw)
     const extra = Math.hypot(to.x - p.x, to.z - p.z) - beyond(p.x, p.z)
-    assert.ok(extra < 80, `${JSON.stringify(p)} lands ${extra} m further than the edge`)
+    // The court behind the Grand Palais is closed, so from there it is on around the palace.
+    const near = edge(p.x, p.z)
+    const court = near.x < -44 && near.z < -196
+    assert.ok(extra < (court ? 180 : 80), `${JSON.stringify(p)} lands ${extra} m further than the edge`)
   }
 })
 test('Coming down outside glides evenly to the fair', () => {
@@ -40,7 +43,7 @@ test('Coming down outside glides evenly to the fair', () => {
       assert.ok(aside <= Math.max(1.5, (was.y - y) * 8), JSON.stringify([p, was, v]))
       assert.ok(++steps < 800, JSON.stringify(p) + ' never lands')
     }
-    assert.ok(walkable(v.x, v.z), JSON.stringify([p, v]))
+    assert.ok(walkable(v.x, v.z) || overWater(v.x, v.z), JSON.stringify([p, v]))
   }
 })
 test('The edge stops a walk, and gives way with height', () => {

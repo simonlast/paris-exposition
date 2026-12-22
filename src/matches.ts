@@ -1,5 +1,5 @@
 import { survey } from './survey.ts'
-import { airspace, flightFloor, walkingEye, type View } from './model.ts'
+import { airspace, eyeLevel, flightFloor, groundHeight, walkingEye, type View } from './model.ts'
 
 // Principal point offset is a fraction of the complete plate height, positive down.
 // A tripod may be lower than walking height. Keep both on the same ground point.
@@ -210,12 +210,26 @@ export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id
 export function departureHeight(m: Match) {
   return m.flight ? Math.max(Math.min(m.eye, airspace.top - 1), flightFloor(m.x, m.z)) : walkingEye
 }
+// A camera height counts from the street. Over the river stairs a visitor's height
+// counts from the tread, so find the one that puts the eye where the lens was.
+function standpoint({ x, z, eye }: Match) {
+  const lens = eye + groundHeight(x, z)
+  if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.1) return eye
+  let low = eye,
+    high = eye + 8
+  for (let i = 0; i < 40; i++) {
+    const y = (low + high) / 2
+    if (eyeLevel({ x, z, y }) < lens) low = y
+    else high = y
+  }
+  return high
+}
 // Stepping into the scene from a photograph: exactly where its camera stood,
 // with a lens that shows all of the plate on a screen of the given shape.
 export function departure(m: Match, aspect: number) {
   const half = Math.tan((m.fov * Math.PI) / 360) * Math.max(1, m.aspect / aspect)
   return {
-    view: { x: m.x, z: m.z, y: m.eye, ...walkingAxis(m) } as View,
+    view: { x: m.x, z: m.z, y: standpoint(m), ...walkingAxis(m) } as View,
     fov: (Math.atan(half) * 360) / Math.PI,
   }
 }
