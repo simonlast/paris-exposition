@@ -323,28 +323,28 @@ export function crafts(seed: number) {
   )
 }
 // Gilt relief for the court pylon: a striding figure with a lifted arm and
-// wind-blown drapery. 0.64 by 1.5.
+// wind-blown drapery. 0.46 by 1.5.
 export function muse(pose: number) {
   const s = pose ? -1 : 1
   const body = blend(
-    0.022,
+    0.034,
     // Weight on one leg, the other trailing.
-    limb([0.07 * s, 0.06, 0], [0.055 * s, 0.4, 0], 0.022, 0.044),
-    limb([0.055 * s, 0.4, 0], [0.035 * s, 0.7, 0], 0.044, 0.078),
+    limb([0.07 * s, 0.06, 0], [0.055 * s, 0.4, 0], 0.026, 0.05),
+    limb([0.055 * s, 0.4, 0], [0.035 * s, 0.7, 0], 0.05, 0.084),
     limb([0.07 * s, 0.05, 0], [0.13 * s, 0.04, 0], 0.021, 0.014),
-    limb([-0.07 * s, 0.06, 0], [-0.005 * s, 0.4, 0], 0.021, 0.041),
-    limb([-0.005 * s, 0.4, 0], [-0.015 * s, 0.7, 0], 0.041, 0.074),
+    limb([-0.07 * s, 0.06, 0], [-0.005 * s, 0.4, 0], 0.025, 0.047),
+    limb([-0.005 * s, 0.4, 0], [-0.015 * s, 0.7, 0], 0.047, 0.08),
     limb([-0.07 * s, 0.05, 0], [-0.015 * s, 0.035, 0], 0.02, 0.013),
     limb([0.005 * s, 0.74, 0], [0.005 * s, 0.76, 0], 0.092),
-    limb([0.005 * s, 0.82, 0], [0.015 * s, 0.92, 0], 0.064, 0.058),
-    limb([-0.015 * s, 1.04, 0], [0.05 * s, 1.05, 0], 0.066),
+    limb([0.005 * s, 0.82, 0], [0.012 * s, 1, 0], 0.078, 0.066),
+    limb([-0.015 * s, 1.04, 0], [0.045 * s, 1.05, 0], 0.07),
     limb([-0.055 * s, 1.12, 0], [0.085 * s, 1.13, 0], 0.03),
     limb([0.025 * s, 1.14, 0], [0.04 * s, 1.24, 0], 0.024),
     ball([0.058 * s, 1.295, 0], 0.052, [0.86, 1.18, 1]),
-    limb([0.1 * s, 1.13, 0], [0.225 * s, 1.21, 0], 0.029, 0.022),
-    limb([0.225 * s, 1.21, 0], [0.17 * s, 1.4, 0], 0.022, 0.014),
-    limb([-0.07 * s, 1.11, 0], [-0.135 * s, 0.91, 0], 0.027, 0.021),
-    limb([-0.135 * s, 0.91, 0], [-0.2 * s, 0.74, 0], 0.021, 0.013),
+    limb([0.1 * s, 1.13, 0], [0.225 * s, 1.21, 0], 0.033, 0.027),
+    limb([0.225 * s, 1.21, 0], [0.17 * s, 1.4, 0], 0.027, 0.018),
+    limb([-0.07 * s, 1.11, 0], [-0.135 * s, 0.91, 0], 0.032, 0.026),
+    limb([-0.135 * s, 0.91, 0], [-0.2 * s, 0.74, 0], 0.026, 0.017),
     block([-0.215 * s, 0.69, 0], [0.045, 0.035, 0.03], 0.006),
     block([0.15 * s, 1.425, 0], [0.07, 0.014, 0.03], 0.004),
   )
@@ -352,7 +352,7 @@ export function muse(pose: number) {
     60,
     128,
     (u, v) => {
-      const x = (u - 0.5) * 0.64,
+      const x = (u - 0.5) * 0.46,
         y = v * 1.5,
         d = body(x, y, 0),
         t = -x * s
@@ -400,17 +400,17 @@ export const bronzes = [
       0xffffff,
     ),
 ]
-// Pier face with a niche under a cut-cornered head: 1.9 wide, 4.5 high.
+// Pier face with a niche under a cut-cornered head: 1.9 wide, 5 high.
 export function niche() {
   const p = new Shape()
-  p.moveTo(-0.95, 0).lineTo(0.95, 0).lineTo(0.95, 4.5).lineTo(-0.95, 4.5).closePath()
+  p.moveTo(-0.95, 0).lineTo(0.95, 0).lineTo(0.95, 5).lineTo(-0.95, 5).closePath()
   const q = new Path()
   q.moveTo(-0.42, 0.02)
     .lineTo(0.42, 0.02)
-    .lineTo(0.42, 3.25)
-    .lineTo(0.24, 3.5)
-    .lineTo(-0.24, 3.5)
-    .lineTo(-0.42, 3.25)
+    .lineTo(0.42, 3.95)
+    .lineTo(0.24, 4.25)
+    .lineTo(-0.24, 4.25)
+    .lineTo(-0.42, 3.95)
     .closePath()
   p.holes.push(q)
   const face = painted(new ExtrudeGeometry(p, { depth: 0.36, bevelEnabled: false }), 0xf0e9da)
@@ -420,9 +420,9 @@ export function niche() {
     34,
     (u, v) => {
       const x = (u - 0.5) * 1.7,
-        y = 2.1 + v * 2.3
+        y = 2.6 + v * 2.3
       const hollow =
-        Math.abs(x) < 0.5 && y < 3.42 && y > 0 ? 1 : Math.abs(x) + (y - 3.42) < 0.56 && y < 3.62 ? 1 : 0
+        Math.abs(x) < 0.5 && y < 4.12 && y > 0 ? 1 : Math.abs(x) + (y - 4.12) < 0.56 && y < 4.36 ? 1 : 0
       const r = Math.sin(x * 17) * Math.sin(y * 17)
       return [x, y, hollow ? 0.1 : 0.362 + 0.018 * (Math.abs(r) > 0.4 ? 1 : 0)]
     },
@@ -431,7 +431,7 @@ export function niche() {
   return fuse(
     face,
     lace,
-    slab(0, 0, 0.02, 0.9, 3.6, 0.04, 0xb9ad98),
+    slab(0, 0, 0.02, 0.9, 4.3, 0.04, 0xb9ad98),
     slab(0, 0, 0.4, 1.94, 0.5, 0.06, 0xb7aa96),
   )
 }
