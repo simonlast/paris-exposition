@@ -6,8 +6,8 @@ Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 
 - Plates: Roger Dumas, A45593S and A73232XS, 22 June 1925, Musée départemental Albert-Kahn, CC BY-SA 4.0. The shape and maps are adapted from them and carry the same licence. The figure is only about 90 by 260 pixels on each.
 - The sculptor is not identified. It is **not** Joseph Bernard's "Femme à l'enfant" (1912), which it resembles closely. Three photographs of that piece (two bronzes and the plaster in the Musée des Années 30) agree with one shared set of 3D points to about 5 pixels in 1400. The plate, given the best camera for those points, misses by 98 pixels at her left wrist, 165 at her front foot and more than 130 along the child's right arm. The slab differs too: thin with round corners.
-- Shape: Microsoft TRELLIS.2-4B (MIT) with DINOv3 ViT-L/16 image features, from the sharpened plate alone. Outline by SAM ViT-L.
-- Seen on the plates: pose, bobbed hair, all four arms, the child's back, the slab. Inferred: her face, which is in deep shadow, both figures' far sides, and the fine surface.
+- Shape: Microsoft TRELLIS.2-4B (MIT) with DINOv3 ViT-L/16 image features, from the sharpened plate. Outline by SAM ViT-L. Mother and child were built apart, each with the parts the other hides painted in, then set together: 7 mm of overlap before correction, 1.5 mm after. The mother's outline covers 99.1% of the plate's, the child's 99.1%. Surface directions by Marigold and local tone come from the same plate.
+- Seen on the plates: pose, bobbed hair, all four arms, the child's back, the slab. Inferred: her face, which is in deep shadow, both figures' far sides, her legs where the child hides them, the child's hands (plain rounded ends) and the depth of the base, which is a plain block of the width and height in the plate.
 - Material: pale grey-green, matched by eye to the plate. Whether it was patinated bronze or tinted plaster is not settled.
 
 ## Cast over L'Acropole, and its repeats on the bridge

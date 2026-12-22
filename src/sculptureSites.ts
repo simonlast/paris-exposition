@@ -6,12 +6,12 @@ import { honourGate, honourPlace } from './model.ts'
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
-    colour: 0x566257,
-    bloom: 0xb2bcae,
-    hollow: 0x20241f,
-    roughness: 0.46,
-    metalness: 0.45,
-    weather: 1.05,
+    colour: 0xa3a9a6,
+    bloom: 0xe0e2dc,
+    hollow: 0x545856,
+    roughness: 0.5,
+    metalness: 0.1,
+    weather: 0.7,
   },
   stone: {
     colour: 0xd8cdb8,
@@ -55,16 +55,19 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
+// Casts with name-tone.webp, the photograph's own light and shade on the side it
+// shows, from tools/sculpture/plate.py.
+export const toned = new Set<string>()
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
     cast: 'lambert-mother',
     stuff: 'patina',
-    x: 17.97,
-    y: 0.95,
-    z: 181.25,
-    facing: -14,
-    scale: 0.95,
+    x: 18.021,
+    y: 1.08,
+    z: 181.29,
+    facing: 3,
+    scale: 0.99,
   },
   ...gatePanels(),
   {
