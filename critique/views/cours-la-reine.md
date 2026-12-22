@@ -95,6 +95,17 @@ layout 2 · shape 3 · art 3.5 · materials 3.5 · planting 2 · light 2.5 · be
 | From 2.5 m: plinth and ground | fail |  | Half the picture is a blurred grey sheet without one pebble. |
 | From 4 m: relief | fail |  | A dotted sawtooth runs down the shaded edges of the door frame. |
 
+**release 14, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 3 · art 3.5 · materials 3 · planting 1.5 · light 2.5 · beauty 3
+
+1. The statue is still a faceless mannequin with stumps for hands and a ribbed skirt. The plate has a nude to the thighs with a bowed face, headband, spread fingers, a few deep swags and feet.
+2. The plinth is an open shell: the slab floats over it, and its veins are pixelated hoops.
+3. Saw-toothed strips of light leak down the pier and the corner of the gallery in the walking views.
+4. The crown has five even tiers with near-black bands under each lip; the plate has four broader flowing ones, pale and continuous, with small gilt pockets.
+5. The eagle is a flat cut-out with equal rows of spikes; the plate is a fine shallow relief that fills its panel.
+6. The doorway should be nearly black with a mat and a patterned sill; ours shows a bright passage. The gallery lacks its dark panel engraved with plants and hearts.
+
 **Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
 
 ## A45403

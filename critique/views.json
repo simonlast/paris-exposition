@@ -100,6 +100,31 @@
      "The conifer in the foreground is a bare pole with loose flat leaves."
     ],
     "holds": "The near left gate has its true width and the right skyline is free of the great horse group. The old version stays until the lawns are back."
+   },
+   {
+    "release": "main gate 14d29def",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The frieze figures on the left portal are melted wax and the reliefs over the right doors soft swellings; the plate has dark, deeply cut ones.",
+     "The pillars are one even grey, with no joints, chips or change from block to block.",
+     "The conifer in front is a bare pole with loose leaves where the plate has a broad dark cedar. The tree before the right screen is see-through; the plate has dark layered branches.",
+     "The clock tower has thin pale fins where the plate has strong dark slots.",
+     "Italy side wall: a dark arched doorway in the plate, a blank panel here.",
+     "A cut-off piece of the green horses floats at the right edge, beside a plain red post.",
+     "The long building under the dome has faded to a flat slab almost without windows. The road is a smear."
+    ],
+    "holds": "Both lawns are back with their curved edge, the left portal has its true width, and the slim lamps and stepped pillar tops are right."
    }
   ],
   "pictures": [
@@ -807,6 +832,31 @@
      "The new roofs behind the diamond pavilion stand clear above the trees, with a raw terracotta block and a blank brown slab. The photograph shows only dark trees there."
     ],
     "holds": "A tie against release 10. Only the roofline differs."
+   },
+   {
+    "release": "release-13",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The mannequins in the corner bays are faceless wax with fused hands; the plate shows those bays pale and blank.",
+     "The vases carry loose buttons on a bare brown egg. The plate has a packed, deeply undercut heap of flowers.",
+     "A big lamp with three globes hides STUDIUM and GRANDS MAGASINS. The plate has one small lantern on a slim post with a moulded base.",
+     "The stand on white posts, its hanging garland and the kiosk with the pointed roof are missing between the towers.",
+     "The trees are a low even hedge with apartment roofs above. The plate has a tall dark mass.",
+     "The road is a blank streaked sheet; the plate has joints and patches. Plaster is one cloudy tone.",
+     "The diamond pavilion lacks its orange awnings and the pale lamp in front; its shop window is a flat blurred picture."
+    ],
+    "holds": "The view now matches the plate: the whole pavilion with its lantern, both vases and signs, and the sweep of the kerb."
    }
   ],
   "pictures": [
@@ -1091,6 +1141,31 @@
       "worst": "A ragged black line between slabs and kerb, and no cut edge."
      }
     ]
+   },
+   {
+    "release": "signs 6f27a36d",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Plaster is one even tone with razor edges and no joints, stains or chips; the pierced relief is a soft repeating stamp.",
+     "The rosettes are pale solid discs at last, but lumpy, inflated and all alike. The plate has crisp overlapping scallops.",
+     "A bank of trees behind the dark gallery hides its portal. The plate has open sky and one small tree.",
+     "Flower heads are balls of cut-paper stars; shrub leaves are large folded polygons; the conifer is plastic.",
+     "The terraced building is grey-brown with a stamped pattern. The plate is pale and veined, with dense clipped hedges on the terraces.",
+     "The kerb is a shallow soft wave. The plate has a tall crisp moulding.",
+     "Missing: the tall lamp before the gallery, the flowering bush left of the porch, the bright mosaic of the frieze."
+    ],
+    "holds": "The rosette screen, the pink shaft and its scrolls are now those of the plate, and the hose is gone."
    }
   ],
   "pictures": [
@@ -1380,6 +1455,28 @@
      "The stone is one even tone without a joint, stain or chip, and the flutes are round-ended tubes."
     ],
     "holds": "It is the right gate at last, from the right place, with its recess, lamp and row of pillars. The new version was closer in eight of 11 pictures."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "Lost to release 12. Sun and shade have moved closer together: the stone in shade is flat blue-grey and the warm paving, pierced screen and hedge are bleached.",
+     "A tree at the right now hides the third and fourth pylons, so the row no longer runs down the avenue.",
+     "The parapet of the palace has a long row of identical fat urns like skittles, and its horses sit sunk behind them.",
+     "The gate branch 14d29def shows the right gate for this plate; these pictures still show the wrong one."
+    ],
+    "holds": "The shaded stone is a little nearer to the bright white of the plate."
    }
   ],
   "pictures": [
@@ -1806,7 +1903,7 @@
  "A46154": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.",
   "simon": [
    {
     "release": "release-8",
@@ -1824,6 +1921,96 @@
      "Door and wall foot: the photograph has an open dark door leaf, patterned metal strips between the panes, flowerpots and a tiled bench. The scene has a different closed front with pale side grilles, plain bars, and no pots or bench; the door hood also has added scallops and a dark raised edge."
     ],
     "holds": "The large wall painting is convincing in drawing and position, though its blue is too strong."
+   },
+   {
+    "release": "release-13",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.",
+     "Both reliefs are the same clay dummies under sausage leaves, in flat orange. The plate has two different fine carvings in pale sandy stone: a caped figure with a flower and birds, and dense branches.",
+     "The pergola at the right is a blank brown wall. The plate has a flowering trough, a red-brown beam, pierced friezes of ovals, a banded pier and a white building beyond.",
+     "The door: pierced iron bands round three lights, a dark leaf standing open with a brass grille, and PAYS BAS on the plaques. Ours has plain bars, opaque glass like card, pale lattices and blank plaques.",
+     "The slab over the door is plain and veined in the plate; ours has a row of scallops and a toothed strip.",
+     "At the foot of the wall the two benches with tile bands, two tile panels and two pots of geraniums are missing.",
+     "The fresco is the right one, but its outlines are soft, blue patches cut through the left figure of the pair, and a sooty smudge lies beside the slab."
+    ],
+    "holds": "The gable, the fresco and the place of the door and reliefs match the plate.",
+    "close": [
+     {
+      "name": "Fresco of the poet, left half",
+      "real": false,
+      "true": false,
+      "worst": "A column and statue stand in front; contours are soft"
+     },
+     {
+      "name": "Fresco, right half and gable edge",
+      "real": false,
+      "true": false,
+      "worst": "Invented scallops on the slab over the door"
+     },
+     {
+      "name": "Large relief and its bench",
+      "real": false,
+      "true": false,
+      "worst": "Another carving, with faceless tube bodies"
+     },
+     {
+      "name": "Door and ironwork",
+      "real": false,
+      "true": false,
+      "worst": "Plain bars and opaque card for pierced iron and glass"
+     },
+     {
+      "name": "Small relief, pots and bench",
+      "real": false,
+      "true": false,
+      "worst": "The same two dummies again; bench and pots missing"
+     },
+     {
+      "name": "Potted evergreens",
+      "real": false,
+      "true": false,
+      "worst": "A smooth dark cone shows at the top"
+     },
+     {
+      "name": "Pergola behind",
+      "real": false,
+      "true": false,
+      "worst": "The whole pergola is missing"
+     }
+    ]
+   },
+   {
+    "release": "release-13",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "Only the fresco changed. It alone would be a 1.5 now; the reliefs, the post in front, the door and the missing pergola hold the whole at 3.",
+     "The big drapery at the lower left and the faces are soft and smeared, and a saturated blue patch is left at the foot of it.",
+     "A dark smudge lies on the painting beside the slab over the door.",
+     "The thin dark line along the slope of the painting is missing."
+    ],
+    "holds": "The blue is the muted grey-blue of the plate, and faces, folds and flesh are smooth where the old version was blotchy."
    }
   ],
   "pictures": [
@@ -2593,6 +2780,31 @@
      "The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall."
     ],
     "holds": "The Invalides has its chimneys and a recessed arch. Everything else is as it was, so the gap stays 3 and this does not count as a round."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "A tie: better on accuracy for the Invalides, worse on beauty for the light. Paving, ledge and white fronts are bleached and the warm sun against cool shade is weaker.",
+     "Wavy streaks lie across the road, and the shadow of the arch and the restaurant edge are saw-toothed.",
+     "The arches and low wall are blurred dark brown. The plate has red mosaic in crisp courses with pale wriggling veins.",
+     "The figures on the arches are bald wax dolls, and the right one sits in another pose.",
+     "The pool is opaque grey. The plate has dark water that mirrors the plants, with many small lily pads.",
+     "The tall plants are loose diamond cards on sticks.",
+     "The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air."
+    ],
+    "holds": "The Invalides has its chimneys, its open arch and a fuller lantern."
    }
   ],
   "pictures": [
@@ -2980,6 +3192,30 @@
       "worst": "A ceiling rib ends in a loose spike in mid-air"
      }
     ]
+   },
+   {
+    "release": "release-13",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The gilt relief is a faceless wax figure, far too gold. The plate has a finely cut nude, close in tone to its stone.",
+     "The pool rim has sparse blue chips and a blank white kerb. The plate has close-set outlined drops over the whole slope, yellow lines and a patterned inner border.",
+     "The water is a blank slate sheet with blurred brown blotches; the plate mirrors pier and bronze sharply.",
+     "The beds have loose clumps with white flowers. The plate has a dense dark red mass with a broad continuous yellow-green border.",
+     "Grass is pale and spiky and grows out of the stone kerbs, whose clean pale line is strong in the plate. The paving is large raised slabs; the plate is flat, dark and small.",
+     "Ceiling without mouldings, plain bars for the scrolled gate, a stone lump on the pedestal, and another figure in the right niche."
+    ],
+    "holds": "The vase is now the vase of the plate, the lawns are real grass, and the building at the top right is there."
    }
   ],
   "pictures": [
@@ -3976,6 +4212,20 @@
       "worst": "A raised tray of turf with cut sides."
      }
     ]
+   },
+   {
+    "release": "la maitrise 461bb9da",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {},
+    "kept": true,
+    "finds": [
+     "The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.",
+     "The two conifers have broad stiff blades like plastic laurel on bare trunks; the plate has feathery drooping sprays.",
+     "The big shrubs have large flat leaves with bare black stems standing through them.",
+     "The road in front is empty and smeared, and the sky pale."
+    ],
+    "holds": "Veined marble, the open porch with goods on its shelves, the climbers on the terrace and the lettering are those of the plate."
    }
   ],
   "pictures": [
@@ -4933,6 +5183,30 @@
       "worst": "A dotted sawtooth runs down the shaded edges of the door frame."
      }
     ]
+   },
+   {
+    "release": "release-14",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "kept": true,
+    "finds": [
+     "The statue is still a faceless mannequin with stumps for hands and a ribbed skirt. The plate has a nude to the thighs with a bowed face, headband, spread fingers, a few deep swags and feet.",
+     "The plinth is an open shell: the slab floats over it, and its veins are pixelated hoops.",
+     "Saw-toothed strips of light leak down the pier and the corner of the gallery in the walking views.",
+     "The crown has five even tiers with near-black bands under each lip; the plate has four broader flowing ones, pale and continuous, with small gilt pockets.",
+     "The eagle is a flat cut-out with equal rows of spikes; the plate is a fine shallow relief that fills its panel.",
+     "The doorway should be nearly black with a mat and a patterned sill; ours shows a bright passage. The gallery lacks its dark panel engraved with plants and hearts."
+    ],
+    "holds": "Gravel, dark mottled marble and an eagle on gold have replaced a bare floor, a brown block and loose diamonds, and the court has real shade."
    }
   ],
   "pictures": [
@@ -5262,6 +5536,30 @@
      "Striped shadow noise lies on the blind, and sky shows beside and above the door."
     ],
     "holds": "The gables are clear glass again and the blind, the notice, the SORTIE sign and the chairs are there. It won for accuracy and beauty against release 11, by the stricter rules, and does not pass yet."
+   },
+   {
+    "release": "south esplanade a6d53305",
+    "by": "round 2 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The columns are broken: a thin split shaft with a pale slit, hollow under the head, and discs cut by the wall at the base. The old shaft was solid, round and wide, as in the plate.",
+     "The tip of a flag floats loose from its pole when seen from the side.",
+     "Platform, sills and door surround are smooth and of one tone, without joints or wear.",
+     "The plaques in the points are dark slabs; in the plate they are pale and nearly match the wall. The spirals on the columns should be upright oval rings.",
+     "The left lower panels of the roof go slate-dark, and the fittings at its peak are missing.",
+     "Blinds and plinth show moving stripes, and the brick front of the pavilion at the left reads as a flat print. The tall mast and the tiled stall roof before the Louvre are missing."
+    ],
+    "holds": "The iron gateways, flags, platform and chairs fill the left third, and the relief is packed as in the plate. The new version was closer in 10 of 13 pictures."
    }
   ],
   "pictures": [
@@ -6029,6 +6327,52 @@
       "worst": "The doorway is a flat black rectangle, and the same tile repeats in every row."
      }
     ]
+   },
+   {
+    "release": "signs 6f27a36d",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The animal relief is a flat stencil cut to one depth. The plate has denser foliage, small peaks and modelled bodies.",
+     "The window figures are clay: blank faces, tube arms, severed forearms standing in the display.",
+     "Plaster is one smooth cream tone with ruler-sharp edges; the pierced tiles are soft, repeated and polygonal close up.",
+     "The firs are large flat blades on bare trunks. The plate has fine dense foliage down to the tub, and tight dark egg-shaped clipped trees.",
+     "The bed before the porch is missing: a big pink flowering bush, low planting and a curved kerb. Our tree stands in a tub on open paving.",
+     "The fence is bleached pink where the plate is redder."
+    ],
+    "holds": "The stepped front is one plane with balls on both sides, the shaft is the pale pink of the plate, and the lettering is right."
+   },
+   {
+    "release": "signs 20c00f79",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The window figures are still clay: blank eye sockets, tube necks, a collar like stacked tyres, sausage sleeves, an armless brown shape at the right, and a pale cone nobody can read.",
+     "The front pair is darker than the pale pair of the plate and sinks into the background.",
+     "The cloth on the window floor and the curtain in the small window look like melted wax.",
+     "The rest of the photo is as it was: stencil relief, smooth plaster, folded-paper conifers, no flower bed before the porch."
+    ],
+    "holds": "The loose forearms are gone; the front pair leans with cuffed gloves down to the cloth, and the rear heads wear brimmed hats, as in the plate."
    }
   ],
   "pictures": [
@@ -6364,6 +6708,31 @@
       "worst": "Single leaves pasted on a black block, some floating on the trough."
      }
     ]
+   },
+   {
+    "release": "release-13",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The posts are smooth pink tubes with a turned collar. The plate has rough, mottled, faceted trunks with draped women, arms raised to the head.",
+     "White balls on a slab stand where the plate has tall carved domed piers and a high white rail.",
+     "The door relief is a clay figure with sausage limbs. The plate has a robed figure with turned head and cut drapery.",
+     "The mural is well drawn now, but its sky is slate grey. The plate is a clear periwinkle, and the left woman has a blue bodice. It goes soft from a few steps away.",
+     "The side wall has pilasters and slatted panels where the plate is plain under tiled eaves. The big wall at the right cuts off the end of the mural.",
+     "The leaves at the left are hard black cut-outs with sky holes.",
+     "The hedge is a black box with leaves stuck on, and leaves float on its trough."
+    ],
+    "holds": "The bough reaches the tower as in the plate, and the painted faces and folds are close to the real mural."
    }
   ],
   "pictures": [
@@ -6648,7 +7017,7 @@
  "A47175S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.",
   "simon": [],
   "verdicts": [
    {
@@ -6661,6 +7030,83 @@
      "Doorway: in the photograph the open door shows a winged sculpture on a pedestal, and the glass above has fine patterned borders. The scene has a flat black opening and simplified glass with plain triangles and lines. At the right a blank dark wall replaces the open porch."
     ],
     "holds": "The gabled front, the mural, the door canopy and the general layout line up very well."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.",
+     "The two red reliefs are bright orange boards with faceless dummies and floating ovals. The plate has fine low relief of draped figures in profile under thin branches, in soft pale terracotta.",
+     "The door: a black slab, blank grey panels and a plain grid. The plate has scrolled ironwork, patterned lower panels, a border of small panes round a large one, lettered plaques, and a winged sculpture on a pedestal in a lit room.",
+     "The painting has the right composition, but muddy, embossed bodies, cut or missing faces, broken garments and a see-through woman at the peak. Its sky is much bluer than in this plate and in A46154.",
+     "The hedge at the right is missing and the one at the left is a black box with leaf shards; the plate has loose, twiggy shrubs with visible stems. A brown block and a column with a dark statue fill the left edge.",
+     "Above the gable the plate has a curved balcony with a dense grille and hanging plants; ours is a straight pergola with spikes."
+    ],
+    "holds": "Gable, painting, door and hood stand in place, and the painting is the same work, figure for figure.",
+    "close": [
+     {
+      "name": "Painted couple at the peak",
+      "real": false,
+      "true": false,
+      "worst": "A blue smear covers the woman, as if the sky shows through her"
+     },
+     {
+      "name": "Left side of the painting",
+      "real": false,
+      "true": false,
+      "worst": "A blank wedge for a face, and embossed bodies like wet clay"
+     },
+     {
+      "name": "Right side of the painting",
+      "real": false,
+      "true": false,
+      "worst": "A dark skirt that ends in the air, and a head half eaten by the drape"
+     },
+     {
+      "name": "Door and its glass",
+      "real": false,
+      "true": false,
+      "worst": "A flat black rectangle in place of a lit room with a winged sculpture"
+     },
+     {
+      "name": "Red reliefs",
+      "real": false,
+      "true": false,
+      "worst": "A heap of smooth ovals on an orange board"
+     },
+     {
+      "name": "Carved piers and lattice",
+      "real": false,
+      "true": false,
+      "worst": "Blank panels where the plate is densely carved"
+     },
+     {
+      "name": "Hedge and stone jar",
+      "real": false,
+      "true": false,
+      "worst": "A black box with leaves stuck on, beside a faceted drum"
+     },
+     {
+      "name": "Door, a few steps away",
+      "real": false,
+      "worst": "Bars that stop in mid-air above an empty strip"
+     },
+     {
+      "name": "Carved piers, a few steps away",
+      "real": false,
+      "worst": "Moving stripes on the sunlit faces, and lattice bars that hang above the paving"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -6962,6 +7408,20 @@
       "worst": "Flower heads of flat five-pointed paper stars."
      }
     ]
+   },
+   {
+    "release": "la maitrise 461bb9da",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {},
+    "kept": true,
+    "finds": [
+     "The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.",
+     "The roses are stars of cut paper close up.",
+     "The kiosk and low steps at the far right are missing.",
+     "The sky is pale where the plate has a deep one."
+    ],
+    "holds": "The sunburst window over an open door, the marble steps and the rose beds with their chairs are those of the plate."
    }
   ],
   "pictures": [
@@ -7325,6 +7785,30 @@
      "The ledges are thick and blunt; in the plate they are thin and sharp. The lamp is too small and plain."
     ],
     "holds": "The real front is there now: stepped blocks, narrow windows, porch, doors, lamps and steps, with the right fountain, basin and bed. The new version was closer in all 15 pictures."
+   },
+   {
+    "release": "south esplanade a6d53305",
+    "by": "round 2 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The child of the fountain is wax: button nose, pinprick eyes, no mouth and mitten hands. One arm hangs free; in the plate both hands meet.",
+     "The relief is a few embossed squiggles without readable figures. It rightly sinks into the wall, but the heads and crossed arms must be cut into it.",
+     "The plaster has lost nearly all grain, stains and joints and reads as grey card.",
+     "The ends of the canopies look like bent flaps instead of level slabs.",
+     "The grass of the round bed stops in a ragged line and leaves a bald green rim, and the water is opaque blue where the plate has a dark mirror.",
+     "ENTRÉE is in heavy black modern type, the paving is large high-contrast herringbone, and the bank of leaves before the hedge is too low and sparse."
+    ],
+    "holds": "Lamp, canopies, pale walls, door and window tracery follow the plate. The new version was closer in 13 of 15 pictures."
    }
   ],
   "pictures": [
@@ -7477,6 +7961,83 @@
      "The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door."
     ],
     "holds": "The outline of gable, roofs and eaves fits, and so do the arcades on both sides."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3.5,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 3,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.",
+     "The forecourt is closed by a flower strip and a row of cone trees. The plate has an open pale path sweeping in from the kerb to a white stepped fountain with fluted tiers, steps, low walls and planted pots.",
+     "The glass bay is a narrow flat box with an even grid and painted blue panes. The plate has a wide canted bay with an irregular pattern of bars, dark depth and reflections.",
+     "The planting is squat cones with black cores and a thin strip of red. The plate has one tall dense column that reaches up the roof, clipped hedges, deep beds of pale leaves and many small blooms, and a grass verge with hoops.",
+     "The front verge sweeps out in a deep curve and the wall under it ends in jagged steps with a hole. The plate has nearly straight verges tight to the wall, small pale tiles with dashed bands, and a dark skirt at the eave.",
+     "The whole front is in dead grey-brown shade."
+    ],
+    "holds": "The outline of the house, its peak and the dormers down the side are recognisable.",
+    "close": [
+     {
+      "name": "Patterned gable",
+      "real": false,
+      "true": false,
+      "worst": "No pattern at all; three and four narrow windows for two and two"
+     },
+     {
+      "name": "Tall glass bay",
+      "real": false,
+      "true": false,
+      "worst": "Opaque flat blue panels"
+     },
+     {
+      "name": "Door with eight sides",
+      "real": false,
+      "true": false,
+      "worst": "The door is missing"
+     },
+     {
+      "name": "Tiled roof and dormers",
+      "real": false,
+      "true": false,
+      "worst": "Large scales like plastic discs, and a verge that swings away from the wall"
+     },
+     {
+      "name": "Steps and stone tub",
+      "real": false,
+      "true": false,
+      "worst": "The white stepped fountain and the steps are missing"
+     },
+     {
+      "name": "Flower bed and pointed evergreen",
+      "real": false,
+      "true": false,
+      "worst": "Squat cones with a black spike inside"
+     },
+     {
+      "name": "Pergola at the right",
+      "real": false,
+      "true": false,
+      "worst": "Saplings hide it, with bare poles at their tops"
+     },
+     {
+      "name": "Patterned gable, a few steps away",
+      "real": false,
+      "worst": "The wall stops short of the roof in a jagged step"
+     },
+     {
+      "name": "Door, a few steps away",
+      "real": false,
+      "worst": "A tree that stops above the ground round a dark disc"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -7502,6 +8063,83 @@
      "The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies."
     ],
     "holds": "The tower, the dome of the Grand Palais, the pylons, urns and arches all line up over 650 metres."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.",
+     "The Lyon pavilion is a few plain dull boxes. The plate has a bright, finely stepped front with a huge dark recessed portal, pale panels inside it and many small ledges.",
+     "The garden strip: loose trees with black cores, a thin hedge on stalks and a loud red border on bare paving. The plate has dense clipped hedges, tall solid cones, low mixed borders with grass edges, a statue and an urn.",
+     "About seven folding chairs on a sandy edge and pale gravel with many wheel tracks are missing. Ours has a heavy even kerb and a smooth blurred grey road.",
+     "The urn figures are melted lumps on narrow seamed barrels; the plate has seated bodies on wide smooth bowls. The Grand Palais dome reads as sheet metal, and the dark sculpted block beside it is missing.",
+     "The tower caps are low faceted lids over a band of speckled scallops. The plate has eight-sided drums with rounded domes over one crisp cornice."
+    ],
+    "holds": "The wine tower, the avenue, the arches and the far dome are recognisable, and the distance has depth.",
+    "close": [
+     {
+      "name": "Tiled roof of Mulhouse",
+      "real": false,
+      "true": false,
+      "worst": "A blank building and a lamp where the roof should run on; tiles like confetti"
+     },
+     {
+      "name": "Wine tower",
+      "real": false,
+      "true": false,
+      "worst": "A speckled band of scallops under faceted lids"
+     },
+     {
+      "name": "Stepped pavilion of Lyon",
+      "real": false,
+      "true": false,
+      "worst": "No portal, only blank wall"
+     },
+     {
+      "name": "Lamps",
+      "real": false,
+      "true": false,
+      "worst": "The lamp is not where the plate has it"
+     },
+     {
+      "name": "Hedges and pointed evergreens",
+      "real": false,
+      "true": false,
+      "worst": "A dark spike with loose sprigs round it, on bare paving"
+     },
+     {
+      "name": "Urns and the Grand Palais",
+      "real": false,
+      "true": false,
+      "worst": "Melted forms on a stub, no body can be read"
+     },
+     {
+      "name": "Chairs and road",
+      "real": false,
+      "true": false,
+      "worst": "No chairs, a heavy kerb and a blurred road"
+     },
+     {
+      "name": "Hedges, a few steps away",
+      "real": false,
+      "worst": "The tree ends in a clean circle that hovers over the ground"
+     },
+     {
+      "name": "Stepped pavilion, a few steps away",
+      "real": false,
+      "worst": "The great window is an opaque blue sheet"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -7528,6 +8166,83 @@
      "A straight bed of red flowers runs across the lawn. The photograph has an open lawn with one curving bed of yellow and orange flowers along the statues."
     ],
     "holds": "The shafts, the wine towers and the spire of the Invalides line up to 0.4%."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 3,
+     "light": 1.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.",
+     "The planting at the right is tall red bushes with a blue strip. The plate has a low dense band of orange and cream flowers, a strip of grass, a dense dark clipped hedge and a tall dark cone. Ours takes up the open lawn.",
+     "The lean-to building is a blank smeared wall with a loose ribbed wedge and a black door. The plate has a long sloping roof with upright seams, a light open porch, a white figure in it and a statue between dark shrubs.",
+     "The lamp in the middle is a heavy green post with three globes and gold bands. The plate has a slender dark post with one small lantern, further right and lower.",
+     "The buds on the shafts are closed striped balloons with thin cream cords. The plate has dark separate ribs with gaps and points round a pale core, a heavy ring of lobes, and thick dark ropes.",
+     "The folding chairs and the bench along the left edge are missing, and the tubs hold big round geranium balls where the plate has an airy mass of small mauve flowers."
+    ],
+    "holds": "The shafts step back in the right order beside the lawn, and light and long shadows are believable.",
+    "close": [
+     {
+      "name": "Statue in the foreground",
+      "real": false,
+      "true": false,
+      "worst": "A smooth egg for a head and arms melted into the chest"
+     },
+     {
+      "name": "Shafts with buds",
+      "real": false,
+      "true": false,
+      "worst": "Closed striped balloons with a grey cone on top"
+     },
+     {
+      "name": "Second statue and flower border",
+      "real": false,
+      "true": false,
+      "worst": "A ball on a stalk on a bare tube"
+     },
+     {
+      "name": "Lean-to with the arched porch",
+      "real": false,
+      "true": false,
+      "worst": "A blank wall with a loose grey triangle, and a black door"
+     },
+     {
+      "name": "Giant urns",
+      "real": false,
+      "true": false,
+      "worst": "A peg with fins where figures should sit"
+     },
+     {
+      "name": "Flower tubs with zigzags",
+      "real": false,
+      "true": false,
+      "worst": "Large crumpled flower balls of one size"
+     },
+     {
+      "name": "Lawn and path",
+      "real": false,
+      "true": false,
+      "worst": "Coarse blades stop along a line before a smooth green sheet"
+     },
+     {
+      "name": "Statue, a few steps away",
+      "real": false,
+      "worst": "From the side chest and arms are one swollen lump"
+     },
+     {
+      "name": "Flower tubs, a few steps away",
+      "real": false,
+      "worst": "Slabs bend over the step like soft cloth"
+     }
+    ]
    }
   ],
   "pictures": []
@@ -7549,6 +8264,83 @@
      "A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall."
     ],
     "holds": "The dome, the wine tower, the pylons, the horses, the urns and the arches line up over 500 metres."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.",
+     "The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.",
+     "The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.",
+     "The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.",
+     "The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.",
+     "The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge."
+    ],
+    "holds": "The long avenue with its lamps, the arches and the bridge pylons run to the right place, under a fine sky.",
+    "close": [
+     {
+      "name": "Dome and corner pavilion",
+      "real": false,
+      "true": false,
+      "worst": "A blank wall with drawn joints where the glazed corner door should be"
+     },
+     {
+      "name": "Wine tower and stepped gallery",
+      "real": false,
+      "true": false,
+      "worst": "A smooth green barrel roof in place of two tiers of windows"
+     },
+     {
+      "name": "Lamp and evergreens",
+      "real": false,
+      "true": false,
+      "worst": "Black cores inside sparse oversized leaves"
+     },
+     {
+      "name": "Stacked chairs and gravel",
+      "real": false,
+      "true": false,
+      "worst": "No chairs or tables at all"
+     },
+     {
+      "name": "Giant urns and the Grand Palais",
+      "real": false,
+      "true": false,
+      "worst": "Fused lobes like melted wax; bare dark cones without leaves"
+     },
+     {
+      "name": "East side of the avenue",
+      "real": false,
+      "true": false,
+      "worst": "A tall white front and a blank slab hide the low pavilion"
+     },
+     {
+      "name": "Road",
+      "real": false,
+      "true": false,
+      "worst": "A blurred sheet with a few faint lines"
+     },
+     {
+      "name": "Dome, a few steps away",
+      "real": false,
+      "worst": "The dark letters look like stickers on cardboard"
+     },
+     {
+      "name": "Road, a few steps away",
+      "real": false,
+      "worst": "A patch of fine stripes on the edge of the shadow"
+     }
+    ]
    }
   ],
   "pictures": []
