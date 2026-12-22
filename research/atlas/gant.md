@@ -24,7 +24,7 @@ The fitted width and length are 8.159 × 13.897 m. The [built shell](../../src/g
 
 ## Roof, porch and tiles
 
-The roof was first built as a plain gable, which was wrong. The [aerial oblique A-144_0025](https://data.geopf.fr/telechargement/download/pva/CF0A-1445/A-144_0025.tif) of 24 May 1925 looks down on a glass roof hipped at both ends, with a ridge over about the middle two fifths and lighter panes in four bays on each side. A45593S and A47096S show the same bars rising behind a level parapet, about 55 cm apart, with one thin purlin. This also explains the September crest pick at (325, 449) that the earlier fit rejected: it is the near end of the ridge, not a gable. In A45593S the ridge stands 1.17 m above the parapet, if it ends 3.9 m behind the garden wall as the vertical aerial shows.
+The roof was first built as a plain gable, which was wrong. The [aerial oblique A-144_0025](https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0025.tif) of 24 May 1925 looks down on a glass roof hipped at both ends, with a ridge over about the middle two fifths and lighter panes in four bays on each side. A45593S and A47096S show the same bars rising behind a level parapet, about 55 cm apart, with one thin purlin. This also explains the September crest pick at (325, 449) that the earlier fit rejected: it is the near end of the ridge, not a gable. In A45593S the ridge stands 1.17 m above the parapet, if it ends 3.9 m behind the garden wall as the vertical aerial shows.
 
 The walls beside the garden porch come forward to a blunt prow 1.8 m either side of the axis. Its feet and edge in A47096S give a depth of .63 to .75 m, built as .72.
 
