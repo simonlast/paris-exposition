@@ -111,6 +111,9 @@ function exposure(id: string) {
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
+    // Inside the hall, where the long exposure opened up the shade.
+    case 'A47908':
+      return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 4.6, environment: 4 }
     // The low prow is lit from its left in June and from ahead in September.
     case 'A45401S':
       return { sun: paris(157, 9), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
@@ -219,7 +222,13 @@ function exposure(id: string) {
     case 'A47171':
     case 'A47125S':
     case 'A73775XS':
-      return { sun: paris(id < 'A4716' ? 272 : 280, 13), haze: 0.97, strength: 0.6, sky: 1.1, environment: 0.95 }
+      return {
+        sun: paris(id < 'A4716' ? 272 : 280, 13),
+        haze: 0.97,
+        strength: 0.6,
+        sky: 1.1,
+        environment: 0.95,
+      }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-65':

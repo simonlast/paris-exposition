@@ -32,7 +32,8 @@ export function britishHit(x: number, z: number, pad: number) {
   const block = (l: number, r: number, near: number, far: number) =>
     x > l - pad && x < r + pad && z < near + pad && z > far - pad
   if (z > -1) return a > 2.3 - pad
-  if (z > hall.near - pad) return a > 1.05 - pad
+  // The photographer of A47908 stood right against the wall of the street.
+  if (z > hall.near - 0.1) return a > 1.05 - pad
   if (z > hall.far + pad) {
     if (a > hall.half - pad) return true
     for (const [cx, cz] of columns) if (Math.hypot(x - cx, z - cz) < 0.28 + pad) return true

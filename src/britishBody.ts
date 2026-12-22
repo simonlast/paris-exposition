@@ -255,19 +255,31 @@ function gallery(f: Form) {
     [half, eaves],
     [-half, eaves],
   ]
-  f.at(-wall, 0, mid, 90, () =>
+  // In bands and piers: one outline with four holes left a stray triangle
+  // across the fourth window.
+  const [sill, head] = [1.938, 7.04]
+  const piece = (l: number, r: number, low: number, high: number) =>
     f.slab(
-      outline,
+      [
+        [l, low],
+        [r, low],
+        [r, high],
+        [l, high],
+      ],
       -0.378,
       0.378,
-      bays.map((z) => [
-        [z - mid - 0.9, 1.938],
-        [z - mid + 0.9, 1.938],
-        [z - mid + 0.9, 7.04],
-        [z - mid - 0.9, 7.04],
-      ]),
-    ),
-  )
+    )
+  f.at(-wall, 0, mid, 90, () => {
+    piece(-half, half, 0, sill)
+    piece(-half, half, head, eaves)
+    // From the rear corner to the front, stepping over each window.
+    let from = -half
+    for (const z of [...bays].sort((a, b) => a - b)) {
+      piece(from, z - mid - 0.9, sill, head)
+      from = z - mid + 0.9
+    }
+    piece(from, half, sill, head)
+  })
   f.at(wall, 0, mid, -90, () => f.slab(outline, -0.378, 0.378))
   f.at(0, 0, far, 180, () =>
     f.slab(
@@ -283,11 +295,14 @@ function gallery(f: Form) {
   )
   ridge(f)
   // Hall for concerts, under the lantern.
+  f.use('plaster', plaster, 0.97)
   f.box(0, eaves, -36, 11.6, 4.8, 11.5)
 }
 
 // Low zinc roof over the gallery, with one roof light to each bay on the
-// northern slope, as in the air photograph. The pitch is inferred.
+// northern slope, as in the air photograph. That picture hides the river slope.
+// A47908 shows the cotton ceiling evenly bright, so the same lights are inferred
+// there. The pitch is inferred too.
 function ridge(f: Form) {
   const eave = { x: 5.75, y: 8.95 },
     top = 9.85
@@ -301,33 +316,32 @@ function ridge(f: Form) {
   const up = new T.Vector3(0, 1, 0)
   const sheetOf = (x0: number, x1: number, z0: number, z1: number) =>
     face(f, [at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1)], up)
-  f.use('zinc', 0xb4b2a8)
-  sheetOf(-eave.x, 0, near, last)
-  sheetOf(0, left, near, last)
-  sheetOf(right, eave.x, near, last)
-  let from = near
-  for (const z of [...bays].reverse()) {
+  for (const s of both) {
+    const [l, r] = [s * left, s * right]
     f.use('zinc', 0xb4b2a8)
-    sheetOf(left, right, from, z + half)
-    from = z - half
-    f.use('metal', 0x6f7672)
-    for (let i = 0; i <= 6; i++) {
-      const q = z + half - (2 * half * i) / 6
-      f.bar(at(left, q, 0.03), at(right, q, 0.03), 0.035, 0.05)
+    sheetOf(0, l, near, last)
+    sheetOf(r, s * eave.x, near, last)
+    let from = near
+    for (const z of [...bays].reverse()) {
+      f.use('zinc', 0xb4b2a8)
+      sheetOf(l, r, from, z + half)
+      from = z - half
+      f.use('metal', 0x6f7672)
+      for (let i = 0; i <= 6; i++) {
+        const q = z + half - (2 * half * i) / 6
+        f.bar(at(l, q, 0.03), at(r, q, 0.03), 0.035, 0.05)
+      }
+      for (const x of [l, (l + r) / 2, r]) f.bar(at(x, z + half, 0.03), at(x, z - half, 0.03), 0.05)
+      f.use('pane', 0xb9c2bd)
+      face(
+        f,
+        [at(l, z + half, 0.05), at(r, z + half, 0.05), at(r, z - half, 0.05), at(l, z - half, 0.05)],
+        up,
+      )
     }
-    for (const x of [left, (left + right) / 2, right])
-      f.bar(at(x, z + half, 0.03), at(x, z - half, 0.03), 0.05)
-    f.use('pane', 0xb9c2bd)
-    const [a, b, c, d] = [
-      at(left, z + half, 0.05),
-      at(right, z + half, 0.05),
-      at(right, z - half, 0.05),
-      at(left, z - half, 0.05),
-    ]
-    f.quad(a, b, c, d)
+    f.use('zinc', 0xb4b2a8)
+    sheetOf(l, r, from, last)
   }
-  f.use('zinc', 0xb4b2a8)
-  sheetOf(left, right, from, last)
   f.box(0, top - 0.02, (near + last) / 2, 0.22, 0.05, near - last, 0.01)
 }
 

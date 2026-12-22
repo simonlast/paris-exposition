@@ -111,7 +111,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
         finish !== 'lattice' && finish !== 'pane' && finish !== 'glass' && finish !== 'lawn'
       mesh.receiveShadow = true
       // Thin cotton under the roof lights. The day shines through it.
-      if (name === 'Britain tent') mesh.castShadow = mesh.receiveShadow = false
+      if (name === 'Britain tent') mesh.castShadow = false
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
       scene.add(mesh)
