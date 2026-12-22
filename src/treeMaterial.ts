@@ -66,6 +66,8 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // Grey the scan towards the lichened bark of a street tree.
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
         diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.05,1.,.88),.4);
+        // In June the trunks are dark, darkest in the furrows (A46137S).
+        diffuseColor.rgb*=.5+.5*smoothstep(.04,.42,barkTone);
         // Rain splashes soil up the foot, higher in the furrows, and moss
         // keeps to it. The bark darkens into the ground it stands in.
         float splash=1.-smoothstep(.02,.95,vLeaf.y+1.6*(barkTone-.35)+.12*sin(vMapUv.x*18.8+2.*sin(vMapUv.x*6.283)));

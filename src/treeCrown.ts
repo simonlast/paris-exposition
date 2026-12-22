@@ -441,6 +441,9 @@ const begin = `
   }
 `
 const paint = `
+  // Veins are never evenly spaced, and the two sides of a midrib do not meet.
+  float order=17.*(vLeaf.z-.12*abs(vLeaf.y)-.05*vLeaf.y*vLeaf.y);
+  order+=.42*step(0.,vLeaf.y)+.4*sin(8.7*vLeaf.z+41.*vLeaf.w+1.3*sign(vLeaf.y))+.16*sin(29.*vLeaf.z+97.*vLeaf.w);
   // Leaves too small to see blend into the round of the crown.
   roundness=fixedRoundness>0.?fixedRoundness:clamp(.12+.085*log2(max(1.,vFar.x/5.)),.12,.6);
   near=fixedRoundness>0.?0.:1.-smoothstep(12.,30.,vFar.x);
@@ -449,11 +452,11 @@ const paint = `
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
   vec3 old=vec3(.042,.084,.024), young=vec3(.11,.18,.034);
-  diffuseColor.rgb=mix(old,young,clamp(.18+.75*age+.3*outer,0.,1.));
+  diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Conifers are darker and bluer, with fresh ends.
   diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.6,.86),vec3(.9,.95,.9),smoothstep(.35,1.,vLeaf.w)),evergreen);
   // Some trees are bluer and darker, others already yellowing.
-  diffuseColor.rgb*=mix(vec3(.8,.88,.98),vec3(1.24,1.12,.9),vFar.y);
+  diffuseColor.rgb*=mix(vec3(.8,.88,.98),vec3(1.1,1.04,.92),vFar.y);
   // Each half of a leaflet slopes away from the midrib and takes the light
   // its own way.
   float half1=clamp(vLeaf.y/max(.12,fwidth(vLeaf.y)),-1.,1.);
@@ -463,10 +466,15 @@ const paint = `
     // sunken, so the lamina swells a little between them.
     if(vLeaf.y<1.5){
       float rib=abs(vLeaf.y);
-      float vein=17.*(vLeaf.z-.12*rib-.05*rib*rib);
+      float vein=order;
       float sharp=1.-smoothstep(.2,.6,fwidth(vein));
       float f=fract(vein), line=max(.8*smoothstep(.035,.0,abs(f-.5)),1.5*smoothstep(.034,.016,rib));
       diffuseColor.rgb*=1.+sharp*(.26*line+.1*(f-.5)*sign(f-.5)-.03);
+      // No two leaves are of one green, and some are blotched with brown.
+      float self=fract(sin(vLeaf.w*911.7)*437.5);
+      diffuseColor.rgb*=1.+near*(self-.5)*vec3(.34,.16,.3);
+      float blot=sin(5.1*vLeaf.z+3.*vLeaf.y+60.*self)+sin(9.7*vLeaf.z-7.*vLeaf.y+90.*self)+.5*sin(23.*vLeaf.z+17.*vLeaf.y);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.075,.03),.75*sharp*step(.8,self)*smoothstep(1.55,1.8,blot));
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
     } else diffuseColor.rgb=vec3(.14,.175,.045);
@@ -477,7 +485,7 @@ const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
   if(veins>0. && vLeaf.y<1.5){
     // Between side veins the lamina swells like a pleat.
-    float pleat=17.*(vLeaf.z-.12*abs(vLeaf.y)-.05*vLeaf.y*vLeaf.y);
+    float pleat=order;
     float height=.0004*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
     vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
     vec3 r1=cross(py,normal), r2=cross(normal,px);
@@ -596,7 +604,9 @@ export const crownShare = (distance: number) => {
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew and a young fir.
 export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3][form]
-const crownOf = (tree: Tree, dark: boolean) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), Number(dark))
+// Conifers are fully dark, and the locust at the gate nearly so (A46137S).
+const darkness = [0, 0, 0.8, 1]
+const crownOf = (tree: Tree, form: number) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), darkness[speciesOf(form)])
 
 // The same buffers with room for attributes of another set of instances.
 function shell(whole: T.BufferGeometry) {
@@ -612,7 +622,7 @@ function shell(whole: T.BufferGeometry) {
 // instance by treeScale(height). Instance matrices must be in world space,
 // because the sun's path reads them directly.
 export function distantCrown(tree: Tree, form: number, leaves = 240) {
-  return { geometry: crownGeometry(tree, leaves, leafShape('plate', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree, speciesOf(form) === 3), 0.55) }
+  return { geometry: crownGeometry(tree, leaves, leafShape('plate', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree, form), 0.55) }
 }
 
 // Trees whose outline was fitted to a photograph keep the form as grown.
@@ -702,7 +712,7 @@ export function plantCrowns(
     if (!rows[form].length) return []
     const { count } = tree
     const shape = (kind: Blade) => leafShape(kind, speciesOf(form))
-    const crown = crownOf(tree, speciesOf(form) === 3)
+    const crown = crownOf(tree, form)
     const reach = new T.Box3(new T.Vector3(-tree.radius - 1.6, 0, -tree.radius - 1.6), new T.Vector3(tree.radius + 1.6, tree.top + 0.5, tree.radius + 1.6))
     const sites: Site[] = rows[form].map((t) => {
       const matrix = matrixOf(t)

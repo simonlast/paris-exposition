@@ -112,7 +112,7 @@ function shrub(w: Weave, h: Habit) {
         // that faces the light and hangs a little. The foot of the shoot, in
         // the dark, has lost most of its own.
         const end = j === leaves - 1
-        const s = end ? (w.rnd(), 1) : ((j + 0.5 + w.jit(0.35)) / leaves) ** 0.8
+        const s = end ? (w.rnd(), 1) : ((j + 0.5 + w.jit(0.22)) / leaves) ** 0.8
         const at = along(twig, 0.12 + 0.88 * s)
         const hand = j % 2 ? 1 : -1
         const point = at.d
@@ -130,7 +130,7 @@ function shrub(w: Weave, h: Habit) {
         const old = w.rnd()
         let c = mix(h.dark, h.fresh, 0.55 * young * young + 0.25 * old * old + 0.2 * s)
         if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.75 + 0.8 * young + w.jit(0.12)))
-        const size = (0.72 + 0.62 * w.rnd()) * (1.08 - 0.4 * s ** 4)
+        const size = (0.72 + 0.62 * w.rnd()) * (1.08 - 0.4 * s ** 4) * Math.min(1, 0.6 + (0.45 * reach) / (leaves * h.width))
         w.oval(at.p, point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
       }
       if (h.bloom && w.rnd() < h.bloom) {
@@ -767,7 +767,7 @@ const species = {
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
-  yew: { grow: yew, near: 8, whole: 5.5, coarse: 3, forms: 3 },
+  yew: { grow: yew, reach: 2, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
   // The same loose habit with bronze young growth.
@@ -1056,10 +1056,10 @@ const species = {
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
-  cypress: { grow: cypress, near: 15, whole: 10, coarse: 3, forms: 2 },
+  cypress: { grow: cypress, reach: 3, near: 15, whole: 10, coarse: 3, forms: 2 },
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
-  spruce: { grow: spruce, near: 15, whole: 10, coarse: 3, forms: 3 },
+  spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
@@ -1553,7 +1553,7 @@ function beddingMaterial(clock: { value: number }) {
           vec3 root=6.5534*seat.xyz;
           if(seat.w>=0.) transformed=root+(transformed-root)*size;
           // Leaves within arm's reach have a mesh of their own.
-          if(dim.w>.5 && seat.w>=0. && kind<.5 && data.y>0. && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
+          if(dim.w>.25 && seat.w>=0. && (kind<.5 || (dim.w<.75 && seat.w>0.)) && data.y>0. && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
         }
         if(summerTime>0.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -1748,7 +1748,8 @@ const ladder = (kind: Species): Level[] => {
 }
 // What the shader needs with every plant: its shade, then where its mesh begins
 // in half metres and how fast the leaves close, or nothing.
-const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? 255 : 0]
+const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
+const needled = new Set<Species>(['yew', 'cypress', 'spruce'])
 const shapes = new Map<string, T.BufferGeometry>()
 function shape(kind: Species, form: number, level: Level) {
   const key = kind + form + level.name
@@ -1756,6 +1757,7 @@ function shape(kind: Species, form: number, level: Level) {
     const w = new Weave(form * 7919 + kind.length * 131 + 17, level.coarse, level.fine)
     w.steady = !!habit(kind)
     w.plain = !!level.plain
+    w.needled = needled.has(kind)
     species[kind].grow(w)
     const [petals, leaves] = (swell as Record<string, number[]>)[kind + level.name] ?? [1, 1]
     w.swell(petals, leaves)
@@ -1808,10 +1810,11 @@ class Close {
   within(out: Plant[]) {
     const mesh = this.levels[0],
       shape = mesh.geometry
-    if (!mesh.visible || !(mesh.geometry.getAttribute('dim') as T.BufferAttribute).array[3]) return
+    const full = (mesh.geometry.getAttribute('dim') as T.BufferAttribute).array[3]
+    if (!mesh.visible || !full) return
     for (let i = 0; i < this.own.length; i++) {
       const at = this.own[i]
-      if (this.chosen[i] === 0) out.push({ shape, matrix: this.whole.matrices, at, shade: this.whole.shades[at] / 255 })
+      if (this.chosen[i] === 0) out.push({ shape, matrix: this.whole.matrices, at, shade: this.whole.shades[at] / 255, needled: full < 255 })
     }
   }
   sort(eye: T.Vector3) {

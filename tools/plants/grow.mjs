@@ -21,7 +21,7 @@ const forms = [
   { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02 },
   { seed: 72, radius: 3.9, lobes: 0.42, lean: 0.07, broad: 9.6, loose: true },
   { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, wall: { along: 4, half: 2.2, base: 2.5 } },
-  { seed: 19, radius: 4.2, lobes: 0.3, lean: 0.04, broad: 4.8, airy: true },
+  { seed: 19, radius: 5.1, lobes: 0.3, lean: 0.02, broad: 5.4, airy: true },
   // Drawn, not grown: the old cedar outside the gate (696), and a yew clipped
   // into a column (A47957S).
   { seed: 7, habit: 'cedar', cell: 0.5 },
@@ -93,7 +93,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall, airy, loose })
     const a = Math.atan2(p[2], p[0])
     const t = (p[1] - broad) / (p[1] > broad ? height + 0.4 - broad : broad - 1.6)
     const r = radius * (1 + lobes * Math.sin(2 * a + pa + 0.4 * p[1]) * 0.7 + lobes * Math.sin(3 * a + pb - 0.7 * p[1]) * 0.6 + 0.07 * Math.sin(7 * a + 2.1 * p[1] + pc))
-    return Math.hypot(p[0], p[2]) / (r * Math.sqrt(Math.max(0.02, 1 - Math.min(1, Math.abs(t)) ** (airy && t > 0 ? 1.3 : 2.4))))
+    return Math.hypot(p[0], p[2]) / (r * Math.sqrt(Math.max(0.02, 1 - Math.min(1, Math.abs(t)) ** (airy && t > 0 ? 1.7 : 2.4))))
   }
   const nodes = [{ p: [0, 0, 0], d: [lean, 1, 0], parent: -1, kids: [], order: 0, born: 0 }]
   // A nursery tree arrives as a clean pole.
@@ -223,8 +223,8 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall, airy, loose })
     index.set(i, live.length)
     live.push({ ...n, parent: n.parent < 0 ? -1 : index.get(n.parent) })
   })
-  const thin = airy ? 0.0036 : 0.0068, power = airy ? 2.15 : 2.32
-  girth(live, thin, power, airy ? 0.15 : 0.225)
+  const thin = airy ? 0.0044 : 0.0068, power = airy ? 2.15 : 2.32
+  girth(live, thin, power, airy ? 0.2 : 0.225)
   // Leaves weigh on long limbs. They bend down and their ends turn up again.
   const shift = live.map(() => 0)
   live.forEach((n, i) => {
@@ -344,20 +344,21 @@ function yew(rnd) {
   return { live, leaves }
 }
 
-// Short uneven limbs with drooping ends. The trunk shows between them.
+// Short uneven limbs with drooping ends, in feathery sprays that all point out.
+// The trunk shows only here and there.
 export const firRadius = 2.6
 function fir(rnd) {
   const live = [{ p: [0, 0, 0], d: [0, 1, 0], parent: -1, order: 0 }]
   const leaves = []
   const trunk = sweep(live, 0, [0, 1, 0], 12.6, 44, 0, (d) => add(d, [rnd() - 0.5, 0.8, rnd() - 0.5], 0.07))
-  for (let k = 0; k < 165; k++) {
-    const t = (k + rnd()) / 165
+  for (let k = 0; k < 230; k++) {
+    const t = (k + rnd()) / 230
     const from = trunk[Math.min(43, Math.floor(2 + 42 * t))]
     const a = k * 2.39996 + rnd()
     const out = [Math.cos(a), 0, Math.sin(a)], side = [-out[2], 0, out[0]]
-    const reach = (0.3 + 2.5 * (1 - t) ** 0.75 * Math.min(1, 0.55 + 4 * t)) * (0.45 + 0.65 * rnd())
+    const reach = (0.3 + 2.6 * (1 - t) ** 0.85 * Math.min(1, 0.55 + 4 * t)) * (0.5 + 0.6 * rnd())
     const n = Math.max(2, Math.round(reach / 0.3))
-    const limb = sweep(live, from, add(out, [0, 0.7, 0]), reach, n, 1, (d, u) => add(add(out, jitter(rnd, 0.35)), [0, 0.65 + 0.7 * t - 1.0 * u, 0]))
+    const limb = sweep(live, from, add(out, [0, 0.7, 0]), reach, n, 1, (d, u) => add(add(out, jitter(rnd, 0.35)), [0, 0.55 + 0.7 * t - 0.75 * u, 0]))
     limb.forEach((at, i) => {
       const u = (i + 1) / n
       for (const hand of [1, -1]) {
@@ -365,10 +366,10 @@ function fir(rnd) {
         const long = (0.25 + 0.42 * reach * (1 - 0.65 * u)) * (0.6 + 0.6 * rnd())
         const twig = sweep(live, at, add(live[at].d, side, hand * (1.1 - 0.4 * u)), long, Math.max(1, Math.round(long / 0.3)), 2, (d) => add(add(d, jitter(rnd, 0.3)), [0, -0.12, 0]))
         for (const q of twig)
-          for (let j = 0; j < 6; j++)
-            sprig(leaves, rnd, add(live[q].p, add(live[live[q].parent].p, live[q].p, -1), rnd() * 0.9), add(live[q].d, jitter(rnd, 1.5)), add([0, 1, 0], jitter(rnd, 0.9)), 0.26 + 0.14 * rnd(), 0.15 + 0.4 * rnd())
+          for (let j = 0; j < 8; j++)
+            sprig(leaves, rnd, add(live[q].p, add(live[live[q].parent].p, live[q].p, -1), rnd() * 0.9), add(add(live[q].d, out, 0.5), jitter(rnd, 1)), add([0, 1, 0], jitter(rnd, 0.9)), 0.26 + 0.16 * rnd(), 0.02 + 0.3 * rnd())
       }
-      sprig(leaves, rnd, live[at].p, add(live[at].d, jitter(rnd, 0.8)), [0, 1, 0], 0.32 + 0.12 * rnd(), 0.4 + 0.3 * rnd())
+      sprig(leaves, rnd, live[at].p, add(live[at].d, jitter(rnd, 0.8)), [0, 1, 0], 0.32 + 0.12 * rnd(), 0.2 + 0.3 * rnd())
     })
   }
   return { live, leaves }
@@ -395,7 +396,7 @@ export function grow(form) {
     // angles. The lowest pair has the longest stalks and the largest leaves, so
     // each tier reaches out from under the one above it like a parasol. The
     // joints of the last summers still carry a leaf or two.
-    const count = chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? 7 : last < 9 && n.r < 0.02 ? 4 : 0
+    const count = chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
@@ -409,7 +410,7 @@ export function grow(form) {
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
       const tier = Math.floor(j / 2) / Math.max(3, count / 2 - 1)
       const stalk = chestnut ? (n.tip ? 0.05 + 0.23 * tier : 0.14) + 0.06 * rnd() : 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
-      const span = chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.14 : 0.17) + 0.095 * rnd()
+      const span = chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
       const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
       let p = add(node, out, stalk)
       const blade = unit([out[0], out[1] - 0.18 - 0.4 * rnd(), out[2]])
@@ -426,6 +427,12 @@ export function grow(form) {
     const [a, b, c] = [rnd() * 9, rnd() * 9, rnd() * 9]
     const air = ([x, y, z]) => Math.sin(1.9 * x + 1.1 * Math.sin(1.3 * z + a) + a) + Math.sin(3.1 * y + 1.2 * Math.sin(1.1 * x + b) + 0.8 * Math.sin(1.2 * z + c)) + Math.sin(1.9 * z + 1.1 * Math.sin(1.4 * x + c) + b)
     const kept = leaves.filter((l) => air(l.p) + 0.5 * (rnd() - 0.5) > -0.95)
+    leaves.length = 0
+    leaves.push(...kept)
+  }
+  if (form.airy) {
+    // People walk under it, so its lowest sprays are cut (A46137S).
+    const kept = leaves.filter((l) => l.p[1] > 2.45)
     leaves.length = 0
     leaves.push(...kept)
   }
@@ -472,7 +479,7 @@ export function grow(form) {
   }
   const sky = (p) => domeRays.reduce((s, d) => s + Math.exp(-0.62 * through(p, d)), 0) / domeRays.length
   // A leaf that cannot pay for itself falls early, so the inside is bare.
-  const wanted = form.airy ? 24000 : form.habit ? 24000 : 24000
+  const wanted = form.airy ? 32000 : 24000
   console.log(leaves.length, 'grown')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
   leaves.sort((a, b) => b.worth - a.worth)
