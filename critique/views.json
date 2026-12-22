@@ -16271,9 +16271,77 @@
  "A48046S": {
   "owner": "Gates and toy village",
   "matters": 3,
-  "next": "",
+  "next": "The corner plumes of the lanterns are giant faceted strips, and loose dark sticks pierce them. The photograph shows slim plumes of similar height with tight round curls, over a thin beam with a close fringe.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "gate with new signs d67d602f",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The corner plumes of the lanterns are giant faceted strips, and loose dark sticks pierce them. The photograph shows slim plumes of similar height with tight round curls, over a thin beam with a close fringe.",
+     "The fence shows only red script and smeared scraps on a blank board. The photograph has the blue words Dépôt NICOLAS over fines bouteilles, and the banner PASSAGE de PIÉTONS across it.",
+     "The MÉTRO sign over the entrance is missing, and a bulky kiosk stands where the photograph has a low scrolled pier between lattice gates.",
+     "Foliage hides the pylon on the right with its tiered scroll on top, which is clear in the photograph.",
+     "A black, ruler-straight slab cuts across the lower left, and the paving is a smeared texture; the photograph shows one continuous street of setts.",
+     "The curved wall of the drum is one burnt-out white sheet, and the tower covers the first letters of its lettering. The photograph shows mottled, stained plaster."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 tall lantern",
+      "real": false,
+      "true": false,
+      "worst": "Giant faceted corner plume"
+     },
+     {
+      "name": "02 left lantern",
+      "real": false,
+      "true": false,
+      "worst": "Oversized polygonal plumes, stray sticks"
+     },
+     {
+      "name": "03 round porch",
+      "real": false,
+      "true": false,
+      "worst": "MÉTRO sign missing"
+     },
+     {
+      "name": "04 curved drum",
+      "real": false,
+      "true": false,
+      "worst": "Burnt-out white wall"
+     },
+     {
+      "name": "05 fence and posters",
+      "real": false,
+      "true": false,
+      "worst": "Blank board for the Nicolas sign"
+     },
+     {
+      "name": "06 lamp and trees",
+      "real": false,
+      "true": false,
+      "worst": "Plain black pole for the fluted lamp"
+     },
+     {
+      "name": "07 street",
+      "real": false,
+      "true": false,
+      "worst": "Black slab across the paving"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-15",

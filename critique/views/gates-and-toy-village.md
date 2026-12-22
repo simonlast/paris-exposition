@@ -68,6 +68,38 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The pavilion on the left is a low smooth cone with a rim like a sausage. The photograph shows swollen, sculpted thatch with an arched dormer and rounded humps, an arched window, the oval sign Le Jouet de Paris, and a second thatched pavilion behind.
 
+## A48046S
+
+**Porte Université-Fabert** · matters 3 of 5
+
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A48046S.webp" width="300" alt="Photograph A48046S"> | <img src="../../critique/pictures/A48046S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A48046S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48046S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 32 | 31 | 32 |
+
+**gate with new signs d67d602f, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The corner plumes of the lanterns are giant faceted strips, and loose dark sticks pierce them. The photograph shows slim plumes of similar height with tight round curls, over a thin beam with a close fringe.
+2. The fence shows only red script and smeared scraps on a blank board. The photograph has the blue words Dépôt NICOLAS over fines bouteilles, and the banner PASSAGE de PIÉTONS across it.
+3. The MÉTRO sign over the entrance is missing, and a bulky kiosk stands where the photograph has a low scrolled pier between lattice gates.
+4. Foliage hides the pylon on the right with its tiered scroll on top, which is clear in the photograph.
+5. A black, ruler-straight slab cuts across the lower left, and the paving is a smeared texture; the photograph shows one continuous street of setts.
+6. The curved wall of the drum is one burnt-out white sheet, and the tower covers the first letters of its lettering. The photograph shows mottled, stained plaster.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 tall lantern | fail | fail | Giant faceted corner plume |
+| 02 left lantern | fail | fail | Oversized polygonal plumes, stray sticks |
+| 03 round porch | fail | fail | MÉTRO sign missing |
+| 04 curved drum | fail | fail | Burnt-out white wall |
+| 05 fence and posters | fail | fail | Blank board for the Nicolas sign |
+| 06 lamp and trees | fail | fail | Plain black pole for the fluted lamp |
+| 07 street | fail | fail | Black slab across the paving |
+
+**Next:** The corner plumes of the lanterns are giant faceted strips, and loose dark sticks pierce them. The photograph shows slim plumes of similar height with tight round curls, over a thin beam with a close fringe.
+
 ## A47245S
 
 **Garden and north arch of the toy village** · matters 3 of 5
@@ -355,15 +387,6 @@ layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 | 07 street fence poster | fail | fail | Pale strip splits the road |
 
 **Next:** The plumes of both lanterns are flat, faceted strips with tips like bent card, and loose black rods pierce them. The photograph shows rounded, swelling feathers with tightly rolled ball tips.
-
-## A48046S
-
-**Porte Université-Fabert** · matters 3 of 5
-
-| Photograph | release 15 | release 16 | release 17 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A48046S.webp" width="300" alt="Photograph A48046S"> | <img src="../../critique/pictures/A48046S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A48046S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48046S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 32 | 31 | 32 |
 
 ## A47114
 
