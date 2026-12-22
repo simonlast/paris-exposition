@@ -108,7 +108,6 @@ export const survey: (Match & { scope: string })[] = [
     fov: 36.7578,
     shift: 0.2253,
     aspect: 960 / 712,
-    preview: true,
     scope: 'Front, doors and jars · panels copied from this plate',
   },
   {
