@@ -308,3 +308,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | 753, D.I.M. at the inauguration                      | release 22             | release 19.2       | new           | new, modestly  | kept, 3 to 2.5: open lit window and carved towers; pylon statue missing, bare road |
 | A46334S, Sèvres, the great urns                      | Sèvres garden 61c41333 | release 20         | new           | new            | kept, 3 to 2.5: tower and gate piers in place; scrolls blank, road without setts   |
 | A45494, Sèvres arches towards the round salon        | Sèvres garden 61c41333 | release 20         | new           | new            | kept, 3 to 2.5: arches in place and in size; children faceless, blotched brick     |
+| A46215S, Sèvres, urns and wine tower                 | Sèvres garden 61c41333 | release 19.1       | new           | new            | kept, 2.5: tower complete and in place; spirals of the urns lost, blotched arches  |

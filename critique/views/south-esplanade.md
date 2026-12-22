@@ -1867,6 +1867,17 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 5. Arches are dark brown blotches; the plate is paler, golden and rough
 6. Paving is smeared parallel streaks
 
+**sevres garden 61c41333, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The scrolls on the urns have lost their spirals: 19.1 had them, too thin and faceted, and now the sides are blank slabs. The photograph shows real volutes with ribbed faces
+2. The carved panels of the urns are a blurred dent pattern; the photograph shows crisp flowers and joints
+3. The bronzes on the arches have bulb heads and no faces
+4. The arches are blotched dark brown; the photograph shows rough, lighter and more golden small stones
+5. A hard shadow bar with no visible cause lies across the road at the lower left
+6. The window glass is a stair-stepped pattern, and the restaurant's lettering on the balcony rail is missing
+
 **Next:** The relief on the urns is one panel of blurred dents between blank ones. The plate has crisp shallow flowers, scales and wavy bands, readable petal by petal, on several panels.
 
 ## A45514

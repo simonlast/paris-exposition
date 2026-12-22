@@ -12358,6 +12358,30 @@
      "Paving is smeared parallel streaks"
     ],
     "holds": "Without walking views. Split against signs 6f27a36d: old narrowly on accuracy because of the tree line, new on beauty and planting."
+   },
+   {
+    "release": "sevres garden 61c41333",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The scrolls on the urns have lost their spirals: 19.1 had them, too thin and faceted, and now the sides are blank slabs. The photograph shows real volutes with ribbed faces",
+     "The carved panels of the urns are a blurred dent pattern; the photograph shows crisp flowers and joints",
+     "The bronzes on the arches have bulb heads and no faces",
+     "The arches are blotched dark brown; the photograph shows rough, lighter and more golden small stones",
+     "A hard shadow bar with no visible cause lies across the road at the lower left",
+     "The window glass is a stair-stepped pattern, and the restaurant's lettering on the balcony rail is missing"
+    ],
+    "holds": "The wine tower stands complete in its place with three windows, both turrets, flag and lamp, and the shop names read through the arch"
    }
   ],
   "pictures": [
