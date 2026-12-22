@@ -17,3 +17,5 @@ Each has its measures written in. They show the method; they are not general too
 9. `slim.py`: Manifold's own `simplify(0.0004)` before any other thinning. Unions leave slivers that
    nothing else removes, and they ate 18,000 of 40,000 faces while the face fell apart.
 10. `cast.py` thins, unwraps and writes the files. `far.py` makes the distant copy from a coarse solid.
+11. `heavy.py`, `flutes.py`: corrections after the critic, made on the finished shape. `toes.py`: tiptoe feet that follow a round base.
+12. `face.py`: a weak face read as a height above a plane, evened left to right, then given lids and lips.

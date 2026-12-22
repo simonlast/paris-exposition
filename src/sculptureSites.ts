@@ -72,12 +72,12 @@ export const stuffs = {
   },
   // Worn bronze of the woman with the sword: grey olive, green-grey where rain has run (A45568S).
   olive: {
-    colour: 0x57564b,
-    bloom: 0x9a9c8c,
-    hollow: 0x1f1f19,
-    roughness: 0.46,
-    metalness: 0.35,
-    weather: 1,
+    colour: 0x524c3f,
+    bloom: 0x8b8e80,
+    hollow: 0x1a1812,
+    roughness: 0.42,
+    metalness: 0.62,
+    weather: 0.9,
   },
   // Dark bronze of the groups on the Belgian tower.
   bronze: {
