@@ -130,12 +130,13 @@ export class Weave {
       twist = 0.35 * own(4),
       worn = Math.max(0, 6 * own(12) - 5)
     const rows = [
-      [0.08, 0.08],
-      [0.18, 0.59],
-      [0.34, 1.02],
-      [0.52, 1.12],
-      [0.7, 0.92],
-      [0.86, 0.5],
+      [0.08, 0.07],
+      [0.15, 0.4],
+      [0.27, 0.83],
+      [0.42, 1.1],
+      [0.58, 1.1],
+      [0.73, 0.85],
+      [0.87, 0.45],
     ]
     const point = (t: number, across: number) =>
       at
@@ -161,7 +162,7 @@ export class Weave {
     const root = put(0, 0, 0)
     let last: number[] | undefined
     for (const [i, [t, half]] of rows.entries()) {
-      const wave = 0.05 * own(5 + i)
+      const wave = 0.07 * own(5 + i)
       const row = [put(t, -half * (1 + wave), -1), put(t, 0, 0), put(t, half * (1 - wave), 1)]
       if (last)
         this.index.push(last[1], last[2], row[2], last[1], row[2], row[1], last[1], row[1], row[0], last[1], row[0], last[0])
