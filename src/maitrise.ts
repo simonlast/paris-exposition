@@ -28,11 +28,11 @@ const marble = 0xf0ece2,
   white = 0xf3efe5,
   grille = 0x53473a,
   gilt = 0xb99654
-function title(kind: 'main' | 'case' | 'end', y: number, z: number) {
+function title(kind: 'main' | 'case' | 'north' | 'south', y: number, z: number) {
   if (kind === 'case')
     return inscribe('lafayette-case', () => ({ forms: caseTitle(), depth: 0.012 }), 0, y, z, grille)
   // Cut into the wall. See signs/lafayette.ts.
-  inscribe('lafayette-' + kind, kind === 'main' ? porchTitle : endTitle, 0, y, z)
+  inscribe('lafayette-' + kind, kind === 'main' ? porchTitle : () => endTitle(kind === 'north'), 0, y, z)
 }
 type Pair = [number, number]
 function plan(shape: Pair[]) {
@@ -139,7 +139,7 @@ function hem(w: number, y: number, z: number) {
       0.028,
       marble,
     )
-  const studs = Math.round(w / 0.74)
+  const studs = Math.round(w / 0.84)
   for (let i = 0; i < studs; i++)
     box(w * ((i + 0.5) / studs - 0.5), y + 0.2, z + 0.024, 0.052, 0.052, 0.02, 0x77613c)
   beam(-w / 2, y + 0.605, z - 0.06, w / 2, y + 0.605, z - 0.06, 0.09, 0.2, marble)
@@ -327,9 +327,13 @@ function returns() {
     })
   for (const s of both) {
     group(7.075, 0, s * 7.075, -90 + s * 45, () => {
-      box(0, 0, -0.808, angled, 5.629, 1.616, white)
-      title('end', 5.218, 0)
-      box(s * 3.55, 5.62, -0.86, 1.18, 1.36, 1.72, white)
+      // Terrace floor and its parapet, whose top is solved from A47095.
+      box(0, 0, -0.808, angled, 5.62, 1.616, white)
+      box(0, 5.62, -0.1, angled, 0.32, 0.2, white)
+      title(s < 0 ? 'north' : 'south', 5.218, 0)
+      // The parapet turns the corner by the porch.
+      box(-s * (angled / 2 - 0.1), 5.62, -0.88, 0.2, 0.32, 1.36, white)
+      box(s * 3.55, 5.62, -0.6, 1.18, 2.33, 1.2, white)
       const from = (t: number) => s * (t - angled / 2)
       const light = (t: number, w: number, fn: () => void) => group(from(t + w / 2), 0, 0, 0, fn)
       if (s === 1) {
@@ -403,6 +407,8 @@ function pergola(w: number, seed: number) {
     windowRow(x, 7.6, 1.1, 0.55, 0.26, seed + 420 + x, 0.2)
 }
 
+// Bearings of the four lights round the staircase lobby, solved from A47095.
+const stairLights = [0.1, 0.45, 0.765, 1.065]
 function upper() {
   // The central room steps back behind the high light. The northern
   // and southern tea rooms carry a separate, much lower terrace.
@@ -469,14 +475,14 @@ function upper() {
       group(x, 0, z, s * a + (s < 0 ? 180 : 0), () => band(0, 10.56, 2.13, 1.1, 0.34, 0.36))
     }
     for (let i = 0; i < 4; i++) {
-      const a = (i + 0.82) * 0.274
+      const a = stairLights[i]
       group(
         x - 2.318 * Math.cos(a),
         0,
         z + s * 2.318 * Math.sin(a),
         90 - (s * a * 180) / Math.PI,
         () => {
-          ascendingLight(5.7, 1.45 + 0.29 * i, i)
+          ascendingLight(5.7, 1.94 + 0.233 * i, i)
         },
       )
     }
@@ -489,9 +495,9 @@ function upper() {
     })
   }
   group(9.134, 0, 0, -90, () => {
-    box(0, 0, -2.063, 5.6, 8.21, 4.125, white)
-    rim(0, 8.19, -2.063, 5.6, 4.12, 0.42)
-    for (const j of both) post(j * 2.62, 8.19, -0.18, 1.05)
+    box(0, 0, -2.063, 5.6, 8.6, 4.125, white)
+    rim(0, 8.58, -2.063, 5.6, 4.12, 0.42)
+    for (const j of both) post(j * 2.62, 8.58, -0.18, 1.05)
     pergola(3.856, 60)
   })
 }
@@ -515,7 +521,7 @@ function pilaster(x: number, z: number, bearing: number) {
       )
     }
     drum(0, 6.156, 0, 0.6, 0.2, marble, 28)
-    relief('maitrise-crown', crown, 0, 6.352, 0, 1, 1, 1, 0xdcd2ba)
+    relief('maitrise-crown', crown, 0, 6.352, 0, 1, 1, 1, 0xe4dfd2)
     crest()
   })
 }
@@ -575,7 +581,7 @@ function crown() {
   return g
 }
 function crest() {
-  relief('lafayette-crest', seated, 0, 6.974, 0, 1, 1, 1, 0xdcd1b6)
+  relief('lafayette-crest', seated, 0, 6.974, 0, 1, 1, 1, 0xe4dfd2)
 }
 export function maitrise() {
   centre()
@@ -585,18 +591,16 @@ export function maitrise() {
     group(-sideCentre, 0, s * sideCentre, s < 0 ? 135 : 45, () => {
       side(s)
       // White parasols over the terrace tables, as in plate 193 and A47206S.
+      // The southern porch has none in A47095, where they would hide the lights.
       const y = 5.67
-      parasol(-2.75, y, -1.2, 1.05, 1.32)
-      parasol(-1.2, y, -1.45, 0.8, 1.2, true)
       if (s < 0) {
+        parasol(-2.75, y, -1.2, 1.05, 1.32)
+        parasol(-1.2, y, -1.45, 0.8, 1.2, true)
         parasol(0.35, y, -1.3, 1.2, 1.42)
         parasol(2.5, y, -1.35, 1.0, 1.3)
+        table(-1.95, y, -1.0)
+        table(1.45, y, -1.1)
       }
-      for (const [x, z] of [
-        [-1.95, -1.0],
-        [1.45, -1.1],
-      ])
-        table(x, y, z)
     })
     // The terraces at the angled ends.
     group(7.075, 0, s * 7.075, -90 + s * 45, () => {

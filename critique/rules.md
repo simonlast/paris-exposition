@@ -59,6 +59,7 @@ The exposition changed between May and October. Where two photographs show a thi
 | Plants round the lily pool                | Waist high, tied to canes: A45492, and full: A45520S                                                               | Knee high, just planted: A45583S                                                                                                 | Waist high | Lusher, and two plates                                                                             |
 | D.I.M. on the bridge, the window          | Open, with the white name on the glass: 753, 28 April                                                              | A short shade let down over the name: A.P. 27, undated                                                                           |
 | Pleyel on the bridge, the sign            | Open to view, no awning: MAD-Pleyel, Esther-Pleyel                                                                 | An awning let down over it: A47154                                                                                               |
+| La Maîtrise, parasols over the porches | None: A47095 | Several over both: A47206S, October, and plate 193 | North porch with, south porch without | Both are in a photograph, and on the south they would hide the stair's figured glass |
 
 Still to be chosen: the deck of the barge Amours, with turned groups of chairs in June (A45420S) and tight rows in September (A47104S).
 

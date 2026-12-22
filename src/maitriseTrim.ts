@@ -22,7 +22,7 @@ import {
   ExtrudeGeometry,
   Path,
   Shape,
-  TorusGeometry,
+  SphereGeometry,
   Vector2,
   Vector3,
   CatmullRomCurve3,
@@ -215,10 +215,10 @@ function drinkingFountain() {
     new Vector2(-w / 2, h),
   ])
   const niche = new Path()
-  niche.moveTo(-0.19, 0.1)
-  niche.lineTo(-0.19, 0.5)
-  niche.absarc(0, 0.5, 0.19, Math.PI, 0, true)
-  niche.lineTo(0.19, 0.1)
+  niche.moveTo(-0.21, 0.13)
+  niche.lineTo(-0.21, 0.56)
+  niche.absarc(0, 0.56, 0.21, Math.PI, 0, true)
+  niche.lineTo(0.21, 0.13)
   arch.holes.push(niche)
   return new ExtrudeGeometry(arch, {
     depth: 0.24,
@@ -233,22 +233,13 @@ function fountainBlock() {
   group(fountain.x, 0, fountain.z, 28, () => {
     relief('maitrise-fountain', drinkingFountain, 0, 0, -0.1, 1, 1, 1, 0xc9c1ae)
     box(0, 0, -0.14, 0.6, 0.8, 0.1, 0x8f8878)
-    // Hood of the niche, mask and spout.
-    relief(
-      'maitrise-hood',
-      () => new TorusGeometry(0.21, 0.028, 6, 16, Math.PI),
-      0,
-      0.5,
-      0.15,
-      1,
-      1,
-      1,
-      0xb5ad9a,
-    )
-    drum(0, 0.4, 0.0, 0.075, 0.16, 0x3f4a40, 10, 0.7)
-    beam(0, 0.45, 0.05, 0, 0.42, 0.18, 0.03, 0.03, 0x3f4a40)
-    drum(0, 0, 0.22, 0.25, 0.13, 0xb5ad9a, 20)
-    drum(0, 0.131, 0.22, 0.19, 0.004, 0x4a5350, 20)
+    // Something dark and rounded stands in the niche. It is about ten pixels
+    // wide in A47095, so only its mass is drawn.
+    drum(0.02, 0.13, 0.02, 0.085, 0.36, 0x35382f, 14, 0.8)
+    relief('maitrise-spout', () => new SphereGeometry(1, 14, 10), 0.02, 0.49, 0.02, 0.07, 0.075, 0.06, 0x35382f)
+    // Half-round trough at its foot.
+    drum(0.05, 0, 0.27, 0.27, 0.15, 0xb5ad9a, 28)
+    drum(0.05, 0.151, 0.27, 0.215, 0.004, 0x3f4744, 28)
   })
 }
 
