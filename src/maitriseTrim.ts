@@ -457,8 +457,8 @@ function lawn() {
 // A47206S and plate 194.
 function planter(x: number, z: number, bearing: number) {
   group(x, 0, z, bearing, () => {
-    const w = 1.26,
-      h = 0.78
+    const w = 1.12,
+      h = 0.86
     for (const s of both) {
       box((s * (w - 0.1)) / 2, 0, 0, 0.1, h, w, white)
       box(0, 0, (s * (w - 0.1)) / 2, w - 0.2, h, 0.1, white)
@@ -483,36 +483,11 @@ function planter(x: number, z: number, bearing: number) {
   })
 }
 const white = 0xf0ece2
-// The two loose dark spires against the south wall. Boughs stand out in uneven
-// tiers with the wall showing between them, and the tip leans. A47095.
-function fir(x: number, z: number, r: number, h: number, y: number, seed: number) {
-  const roll = dice(4709 + seed)
-  drum(x, y, z, 0.035, h * 0.9, 0x4a3b2c, 6, 0.3)
-  const tufts: Seedling[] = []
-  for (let up = 0.18, k = 0; up < h; k++) {
-    const t = up / h
-    const reach = r * (1 - t) ** 0.75 * (0.72 + 0.5 * roll()) + 0.05
-    const a = k * 2.4 + 0.5 * roll()
-    const lean = 0.06 * h * t * t
-    for (let d = 0.12; d <= reach + 0.06; d += 0.13) {
-      const e = d / (reach + 0.06)
-      tufts.push({
-        x: x + d * Math.cos(a) + lean,
-        y: y + up + 0.3 * d - 0.22 * d * e + 0.03 * roll(),
-        z: z + d * Math.sin(a),
-        size: 0.62 + 0.28 * roll(),
-        height: 0.85 + 0.35 * roll(),
-        turn: 6.3 * roll(),
-        tilt: new Vector3(0.85 * Math.cos(a), 0.75, 0.85 * Math.sin(a)).normalize(),
-        shade: 0.75 * (1 - e),
-        colour: roll() < 0.3 ? 0xc3d2b4 : 0xa9bfa4,
-      })
-    }
-    up += (0.05 + 0.04 * roll()) * (1 + 0.6 * t)
-  }
-  for (let i = 0; i < 4; i++)
-    tufts.push({ x: x + 0.06 * h, y: y + h - 0.32 + 0.09 * i, z, size: 0.4, height: 1.1, turn: i * 2 })
-  grow('yew', tufts)
+// How far the turf before the south wall swells up behind its edge. In A47095
+// the feet of the shrubs stand clear above the grass that runs down to the walk.
+const southRise = (x: number, z: number) => {
+  const t = Math.max(0, Math.min(1, (lawnEdge(x) - z) / 2.6))
+  return 0.28 * (1 - (1 - t) ** 2)
 }
 function planting() {
   // Pair of upright trees, then lower dense forms around the centre
@@ -604,7 +579,7 @@ function planting() {
     [38.97, 236.95, 4.01],
     [42.99, 236.87, 5.36],
   ].entries()) {
-    const y = (z > wall ? 0.114 : level(x)) - 0.01,
+    const y = (z > wall ? southRise(x, z) : level(x)) - 0.01,
       h = tip - y
     // Two slim dark thujas with ragged tops and a small one between them, in
     // front of the shrubs. A45572S.
@@ -612,7 +587,11 @@ function planting() {
       grow('cypress', [
         { x, y, z, size: 0.36 * h - 0.05, height: h / 2.05, turn: 2.1 * i, shade: 0.5, tilt: new Vector3(0.03, 1, 0.02 * (i - 1)) },
       ])
-    else fir(x, z, 0.3 + 0.1 * h, h, y, i)
+    // The two loose ones against the south wall, whose shoots hang. A47095.
+    else
+      grow('thuja', [
+        { x, y, z, size: 0.62 + 0.1 * h, height: h / 4, turn: 2.6 * i, tilt: new Vector3(0.02, 1, 0) },
+      ])
   }
   // Loose shrubs of every height fill in beneath.
   for (const [x, z, r, h] of [
@@ -628,18 +607,18 @@ function planting() {
   ]) {
     // Dark and close, touching their neighbours, in the plate.
     const clump: Seedling[] = []
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 6; i++) {
       const a = i * 2.4 + 5 * x,
-        q = i ? 0.55 * r : 0,
-        tall = h * (i ? 0.72 + 0.08 * i : 1.05)
+        q = i ? 0.62 * r : 0,
+        tall = h * (i ? 0.62 + 0.07 * i : 1.05)
       clump.push({
         x: x + q * Math.cos(a),
-        y: 0.08,
+        y: southRise(x, z) - 0.03,
         z: z + q * Math.sin(a) * 0.7,
         size: r / 0.62,
         height: tall / 1.3,
         turn: a,
-        colour: 0xb4cbaa,
+        colour: 0x9cae90,
       })
     }
     grow('thicket', clump)
@@ -688,7 +667,7 @@ function southLawn() {
     line.push([x, lawnEdge(x)])
   }
   line.push([east, back])
-  apron('maitrise-south-lawn', ragged(line), 0.025)
+  apron('maitrise-south-lawn', ragged(line), 0.025, southRise)
 }
 // Smooth closed line through a few surveyed points.
 function smooth(points: [number, number][], out = 0) {
@@ -817,8 +796,10 @@ function shrubbery() {
       const jx = px + 0.24 * Math.sin(k * 12.9),
         jz = pz + 0.24 * Math.sin(k * 7.7 + 2)
       if (!inFrontShrubs(jx, jz)) continue
+      // East of the porch steps only a knee-high bush stands, so the steps show.
+      const low = jx > 34.6 - 0.13 * (jz - 242.5)
       const near = inFrontShrubs(jx, jz, -0.55)
-      const h = (near ? 1.08 : 0.9) + 0.17 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
+      const h = (low ? 0.5 : near ? 1.08 : 0.9) + 0.17 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
       plants.push({
         x: jx,
         y: 0.03,
@@ -836,7 +817,8 @@ function shrubbery() {
 export function maitriseTrim() {
   for (const s of both) {
     planter(-9.72, 3.72 * s, 0)
-    planter(-3.44, 9.72 * s, 0)
+    // Its west face stands 0.3 m from the corner of the porch in A47095.
+    planter(-3.22, 9.72 * s, 0)
   }
   group(-maitriseAt.x, 0, -maitriseAt.z, 0, () => {
     terraceWorks()

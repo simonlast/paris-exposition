@@ -90,7 +90,7 @@ function sheer(folds: number, seed: number, parted: number, mirror: boolean, cle
         0.36 + 0.3 * u + 0.1 * Math.sin(u * 14 + 1) + 0.05 * Math.sin(u * 41) + 0.03 * Math.sin(u * 97)
       if (mirror) light *= 0.8 + 0.2 * clamp((v - crowns) / 0.3 + 0.5)
       // The glass before it takes about a third of the light.
-      color.set([172 * light, 166 * light, 148 * light, 255], k * 4)
+      color.set([170 * light, 167 * light, 156 * light, 255], k * 4)
       normal.set([0, 0, 127, 0], k * 4)
       if (i && j) index.push(k - n - 1, k - n, k, k - n - 1, k, k - 1)
     }
@@ -634,16 +634,16 @@ function canopy(deep: boolean) {
     const hole = (row === 2 || row === 3) && column % 3 === 1
     if (hole) c.setXYZ(i, 0.6, 0.54, 0.43)
   }
+  // Thin white cotton in the sun is nearly as bright from below, as over the end
+  // terrace in A47095. So the underside keeps the light of the upper side.
   const back = (g: T.BufferGeometry) => {
     const b = g.clone(),
-      ix = b.index!.array,
-      n = b.attributes.normal.array
+      ix = b.index!.array
     for (let i = 0; i < ix.length; i += 3) {
       const t = ix[i]
       ix[i] = ix[i + 1]
       ix[i + 1] = t
     }
-    for (let i = 0; i < n.length; i++) n[i] = -n[i]
     return b
   }
   return fuse(top, border, back(top), back(border))

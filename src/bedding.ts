@@ -386,6 +386,78 @@ function spruce(w: Weave, free = false) {
   }
 }
 
+// A young thuja left to grow, 4 m high and 1.7 m across. Short boughs leave the
+// stem all the way up, arch over and hang flat fans of scale leaves from their
+// ends, so the outline is a ragged stack of tassels with light between them and
+// the tip is thin. The two before the south wall of La Maîtrise, A47095.
+function thuja(w: Weave) {
+  const deep: Rgb = [0.034, 0.046, 0.026],
+    fresh: Rgb = [0.2, 0.21, 0.115]
+  const bark: Rgb = [0.1, 0.075, 0.052]
+  const H = 4
+  const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.02, 0)
+  w.stem(trunk, 0.045, 0.005, bark, 0.5, 0.15)
+  const boughs = 88
+  for (let k = 0; k < boughs; k++) {
+    const t = 0.03 + 0.95 * ((k + 0.7 * w.rnd()) / boughs)
+    const a = k * 2.39996 + w.jit(0.5)
+    // Whole boughs stand out or fall short of their neighbours.
+    const reach = (0.74 * Math.pow(1 - t, 0.8) + 0.06) * (0.42 + 0.85 * w.rnd())
+    const root = along(trunk, t).p
+    const out = V(Math.cos(a), 0, Math.sin(a)),
+      side = V(-out.z, 0, out.x)
+    const lift = 0.36 + 0.5 * t + w.jit(0.3),
+      bend = w.jit(0.2) * reach
+    const bough = (u: number) =>
+      root
+        .clone()
+        .addScaledVector(out, reach * u)
+        .addScaledVector(side, bend * u * u)
+        .add(V(0, reach * (lift * u - (0.16 + 0.16 * (1 - t)) * u ** 2.6), 0))
+    w.stem([0, 0.35, 0.7, 1].map(bough), 0.004 + 0.006 * reach, 0.0018, bark, 0.42, 0.35)
+    const fans = Math.round(6 + 15 * reach)
+    for (let j = 0; j < fans; j++) {
+      const u = 0.16 + (0.84 * (j + w.rnd())) / fans
+      const hand = j % 2 ? 1 : -1
+      const l = (0.12 + 0.17 * Math.sin(Math.PI * Math.min(0.95, 0.2 + 0.65 * u))) * (0.7 + 0.6 * w.rnd())
+      const dir = out
+        .clone()
+        .multiplyScalar(0.5 + 0.5 * u)
+        .addScaledVector(side, hand * (0.95 - 0.6 * u))
+        .add(V(0, 0.12 - 0.35 * u * w.rnd(), 0))
+        .normalize()
+      const at = bough(u),
+        flat = V(-dir.z, w.jit(0.5), dir.x).normalize()
+      const droop = 0.2 + 0.7 * w.rnd()
+      const n = Math.round(12 + 46 * l)
+      for (let q = 0; q < n; q++) {
+        if (!w.keep()) continue
+        const s = (q + 0.6 * w.rnd()) / n
+        const p = at
+          .clone()
+          .addScaledVector(dir, l * s)
+          .add(V(0, -droop * l * s * s, 0))
+        const point = dir
+          .clone()
+          .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.85 - 0.5 * s))
+          .add(V(0, -1.1 * droop * s + w.jit(0.15), 0))
+          .normalize()
+        const access = 0.14 + 0.86 * smooth(0.95 * u * (0.6 + 0.4 * s) + 0.3 * t - 0.1)
+        w.oval(
+          p,
+          point,
+          V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+          (0.046 + 0.026 * w.rnd()) * (1.1 - 0.35 * s),
+          0.017,
+          mix(deep, fresh, 0.55 * w.rnd() * u + 0.45 * s * u),
+          access,
+          0.2 + 0.5 * u,
+        )
+      }
+    }
+  }
+}
+
 // A stool of bamboo, 3.1 m high: canes that rise straight and nod at the top
 // under fans of narrow leaves, as along the paling in A45712S.
 function bamboo(w: Weave) {
@@ -1129,6 +1201,7 @@ const species = {
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
   spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
+  thuja: { grow: thuja, reach: 4, near: 27, whole: 14, coarse: 2.4, forms: 2 },
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
