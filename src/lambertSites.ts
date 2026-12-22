@@ -176,7 +176,7 @@ export const pots: LambertPot[] = shelves.flatMap(({ y, line }) =>
 // white figures in the west. `top` is the height of the plinth.
 export const plinths = [
   { u: 19.02, v: -9.1, garden: 'east', name: 'dancer', top: 0.95, w: 1, d: 1.3 },
-  { u: 19.02, v: 9, garden: 'east', name: 'mother', top: 0.95, w: 1.36, d: 2 },
+  { u: 19.02, v: 9, garden: 'east', name: 'mother', top: 1.08, w: 1.36, d: 2 },
   // Turned half round, the northern figure of the western pair comes last.
   { u: 19.02, v: 9.1, garden: 'west', name: 'draped', top: 0.76, w: 1.5, d: 1.5 },
   { u: 19.02, v: -9, garden: 'west', name: 'bowl', top: 0.76, w: 1.5, d: 1.5 },

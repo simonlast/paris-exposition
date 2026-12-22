@@ -124,8 +124,9 @@
   "supports": [
    "garden-lambert"
   ],
-  "shows": "The eastern garden from the south, with the bronze mother and child in front.",
+  "shows": "The eastern garden from the south, with Auguste Guénot's mother and child in front.",
   "files": [
+   "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
   ]
@@ -697,6 +698,25 @@
  "CNAM-II-48": {
   "supports": [
    "13"
+  ]
+ },
+ "marseille-89-fi-43": {
+  "type": "photograph",
+  "title": "Foyer of the Marseille opera house, with Guénot's bronze mother and child",
+  "maker": "Archives de Marseille",
+  "date": "1 February 1937",
+  "archive": "Archives de Marseille, 89 Fi 43",
+  "link": "https://commons.wikimedia.org/wiki/File:Marseille_-_le_foyer_de_l%27op%C3%A9ra_et_le_plafond_de_Carrera_2.tif",
+  "licence": "Licence Ouverte 1.0",
+  "colour": false,
+  "shows": "The surviving bronze of the group in the Lambert garden, sharp and from its right side.",
+  "supports": [
+   "garden-lambert"
+  ],
+  "files": [
+   "sculpture/lambert-mother.bin",
+   "sculpture/lambert-mother-normal.webp",
+   "sculpture/lambert-mother-shade.webp"
   ]
  }
 }
