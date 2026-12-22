@@ -1,5 +1,5 @@
 """fill.py in.npz out.npz : closes ragged holes. Seen square on, the ragged part of the depth is dropped and grown back from its rim, as a tight skin that keeps the rim's slope."""
-import sys;sys.path.insert(0,'/home/user/py')
+import sys;sys.path.insert(0,'.')
 from rl import *
 import cv2,manifold3d as m3,scipy.sparse as sp
 from scipy.sparse.linalg import spsolve

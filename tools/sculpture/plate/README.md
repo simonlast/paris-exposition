@@ -30,3 +30,6 @@ Each has its measures written in. They show the method; they are not general too
 17. `fill.py`: a ragged hole on a side the plate does not show. The gap is outlined in a square-on view and grown back from its rim.
     `soften.py` calms the surface inside a ball. `one.py` reads the whole figure once more as one distance field, so no weld shows.
 18. `bounce.py`: pale stone lights its own hollows, so its baked shade is lifted by the formula for the stone's own paleness.
+19. `emboss.py`: the way to crisp detail. Braids, hems and pleats are drawn in the plate's own pixels as heights, and the shape is slid
+    along the line of sight to meet them. The edges are as sharp as the cells of the distance field (2.4 mm here), and every line sits
+    where the plate has it. Pleats must lean out toward their hem: flat steps with a groove between them look engraved.
