@@ -8,7 +8,8 @@ import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
 import { loadTrees } from './treeMesh.ts'
 import { barkMaterial } from './treeMaterial.ts'
-import { plantGardens } from './gardens.ts'
+import { dug, plantGardens, topiary } from './gardens.ts'
+import { treeFeet } from './treeFeet.ts'
 import { distantCrown, plantCrowns } from './treeCrown.ts'
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
@@ -57,6 +58,15 @@ export type Planting = {
   exact?: boolean
   // Sheared into a wall that runs along the local x axis.
   wall?: boolean
+  // A thin crown of feathered leaves.
+  airy?: boolean
+  // Tall, loose and forked, with small leaves.
+  elm?: boolean
+  cedar?: boolean
+  // A yew cut into a column, see `cone` in gardens.ts.
+  clipped?: boolean
+  // A small feathery conifer, see `conifer` in gardens.ts.
+  fir?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
   lift?: number
   // Inside closed canopy, where other crowns hide most of this one.
@@ -64,12 +74,14 @@ export type Planting = {
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
-export const treeForm = ({ x, z, angle, wall }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall'>) =>
-  wall
-    ? 3
-    : z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40
-      ? 2
-      : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir, elm }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm'>) => {
+  if (fir) return 7
+  if (clipped) return 6
+  if (cedar) return 5
+  if (airy) return 4
+  if (wall) return 3
+  return elm || (z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40) ? 2 : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+}
 // The surveyed heights were read against crowns whose leaves reach 0.89 of
 // the nominal height. The grown forms stand 12.9 m, so this keeps every
 // registered skyline.
@@ -317,6 +329,8 @@ export function grove(
   trunk.defines = { ...trunk.defines, LOWER: 1 }
   decorate?.(scene, material, trunk, clock)
 
+  // The sky and geometry tools plant no grown trees.
+  if (grown.length) treeFeet(scene, trees, dug)
   const showGardens = plantGardens(scene, plants, clock)
   const matrixOf = ({ x, z, height, width, angle, lean, wall, lift = 0 }: Planting) => {
     const h = treeScale(height)
@@ -329,7 +343,7 @@ export function grove(
   const showTrees = plantCrowns(
     scene,
     grown,
-    grown.map((_, form) => trees.filter((t) => treeForm(t) === form)),
+    grown.map((_, form) => trees.concat(topiary).filter((t) => treeForm(t) === form)),
     barkMaterial(plants.bark, plants.barkSlopes, clock),
     clock,
     matrixOf,

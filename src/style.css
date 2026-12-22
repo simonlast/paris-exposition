@@ -139,16 +139,6 @@ header::before {
   place-items: center;
   background: var(--ink);
 }
-#load span {
-  font: 500 34px var(--serif);
-  animation: breathe 2.6s ease-in-out infinite alternate;
-}
-@keyframes breathe {
-  from {
-    opacity: 0.25;
-  }
-}
-
 #stick {
   display: none;
 }
@@ -292,12 +282,18 @@ small {
   background: var(--ink);
   padding: 56px 6px 0;
 }
-[data-page='archive'] header {
-  background: linear-gradient(#161514 40%, #161514b0 75%, transparent);
-  text-shadow: none;
-}
+/* An even shade that fades out well below the lettering, without an edge. */
 [data-page='archive'] header::before {
-  display: none;
+  bottom: -64px;
+  background: linear-gradient(
+    #161514a6,
+    #1615149e 22%,
+    #16151480 42%,
+    #1615144d 62%,
+    #1615141f 81%,
+    #16151408 92%,
+    #16151400
+  );
 }
 /* Rows fill the width while each picture keeps its own shape. */
 #wall {

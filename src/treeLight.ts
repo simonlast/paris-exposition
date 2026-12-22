@@ -22,6 +22,8 @@ export function treeLight(bank: T.MeshStandardMaterial, trees: Planting[], pots:
         i <= Math.floor((x + extent + 768) / cell);
         i++
       ) {
+        // The park trees reach past the table.
+        if (i < 0 || j < 0 || i >= width || j >= width) continue
         const key = j * width + i
         if (!groups.has(key)) groups.set(key, [])
         groups.get(key)!.push(index)

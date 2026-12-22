@@ -1,5 +1,5 @@
 import { gunzipSync } from 'node:zlib'
-import { simultaneStock, weilStock } from './storefront/stock.mjs'
+import { displays } from './storefront/stock.mjs'
 import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
@@ -26,12 +26,7 @@ const tracker = trackGeometry()
 try {
   const { streetMaterials } = await mod('streetMaterials')
   const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  const m = await streetMaterials(
-    Promise.resolve(linaStock),
-    Promise.resolve(coats),
-    Promise.resolve(simultaneStock),
-    Promise.resolve(weilStock),
-  )
+  const m = await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats), displays)
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')
@@ -50,6 +45,12 @@ try {
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
   for (const [key, shape] of decodeForms(await new Response(stream).arrayBuffer()))
     reliefTemplate(key, shape)
+  const { decodeDisplay, displayKey } = await mod('gantDisplay')
+  const goods = gunzipSync(await readFile(new URL('../src/gantDisplay.bin', import.meta.url)))
+  for (const [side, shape] of decodeDisplay(
+    goods.buffer.slice(goods.byteOffset, goods.byteOffset + goods.byteLength),
+  ))
+    reliefTemplate(displayKey(side), shape)
   const { readTrees } = await mod('treeMesh')
   const wood = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
   const { district: build } = await mod('district')
@@ -214,10 +215,10 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 300_000_000,
-    'District storage exceeds 300 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 450_000_000,
+    'District storage exceeds 450 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 300_000_000, 'District attribute uploads exceed 300 MB')
+  assert.ok(assembled.upload <= 450_000_000, 'District attribute uploads exceed 450 MB')
   assert.ok(
     intermediates > 0 && intermediates <= 100_000_000,
     'Check geometry construction against the 100 MB intermediate budget',

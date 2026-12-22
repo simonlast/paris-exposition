@@ -1,10 +1,11 @@
 // Les Sources de France. Seventeen tiers of pressed-glass figures in an
 // octagonal shaft on a tiled base. Ring heights and widths come from A45486.
 import { BufferGeometry, Float32BufferAttribute } from 'three'
-import { group, oval, relief } from '../kit.ts'
+import { box, group, oval, relief, sized } from '../kit.ts'
 import { blend, dice, ease, figure, fuse, limb, model, painted, sheet } from '../southKit.ts'
+import { turfed } from '../gardens.ts'
 import { prism } from './courtArt.ts'
-import { fountain } from './courtSites.ts'
+import { fountain, frames } from './courtSites.ts'
 
 const rings = [
   1.43, 2.4, 3.35, 4.26, 5.15, 6.03, 6.88, 7.67, 8.49, 9.31, 10.05, 10.75, 11.43, 12.13, 12.8, 13.4,
@@ -31,10 +32,10 @@ function panel() {
     ],
     (x, y) =>
       Math.abs(x) > 0.42
-        ? 0x9ea59e
+        ? 0xdde2db
         : (Math.floor((x + 1) * 21) + Math.floor(y * 9)) % 2
-          ? 0x6d6c63
-          : 0x86857a,
+          ? 0xa9aea7
+          : 0xbcc1ba,
   )
   g.name = 'glazed glass panel'
   return g
@@ -70,7 +71,7 @@ function quarter() {
     if (y > h - 0.07) return 0xd8d3c4
     if (Math.abs(f - 0.22 - 1.9 * (u - 0.45) ** 2) < 0.11 && u < 0.88)
       return g < 0.2 ? 0xb3b8b3 : 0xd6d6cb
-    return [0x747d80, 0x838b8b, 0x939a95, 0x7b8587, 0xa0a49b][Math.floor(g * 5)]
+    return [0x858e90, 0x969d9c, 0xa6aca6, 0x8d9698, 0xb4b8ae][Math.floor(g * 5)]
   }
   const wall = (
     x0: number,
@@ -137,19 +138,105 @@ const eight = (
 ) => relief('lalique-' + key, () => prism(profile, 8, 0xffffff, Math.PI / 8), 0, y, 0, r, h, r, tone)
 
 export function lalique() {
-  // The arrises stand a few degrees off the avenue.
-  group(0, 0, 0, 4, standing)
+  // The arrises stand a few degrees off the avenue. A45486 gives the shape, and
+  // its lens with the report's plan the size, 13.3 m to the tip.
+  group(0, 0, 0, 4, () => sized(frames.front.k, standing))
+  basin()
+}
+// The octagonal pool of plan II, 15.7 m across, with a stone rim and a planted
+// band inside a thin iron edging.
+function basin() {
+  const eighth = Math.PI / 8,
+    arris = 1 / Math.cos(eighth),
+    { rim, band } = fountain
+  const ring = (points: [number, number][], tone: number) =>
+    prism(
+      points.map(([r, y]) => [r * arris, y]),
+      8,
+      tone,
+      eighth,
+    )
+  relief(
+    'lalique-rim',
+    () =>
+      fuse(
+        ring(
+          [
+            [rim, 0],
+            [rim, 0.3],
+            [rim - 0.05, 0.34],
+            [rim - 0.5, 0.34],
+            [rim - 0.54, 0.3],
+            [rim - 0.54, 0.05],
+          ],
+          0xd3ccbd,
+        ),
+        ring(
+          [
+            [band, 0],
+            [band, 0.09],
+            [rim - 0.02, 0.12],
+          ],
+          0x5f5138,
+        ),
+      ),
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
+  relief(
+    'lalique-pool',
+    () => {
+      const g = ring(
+        [
+          [1, 0],
+          [0, 0.001],
+        ],
+        0xffffff,
+      )
+      g.name = 'glazed water'
+      return g
+    },
+    0,
+    0.2,
+    0,
+    rim - 0.5,
+    1,
+    rim - 0.5,
+    0x2c3a38,
+  )
+  const middle = (band + rim) / 2
+  for (let i = 0; i < 8; i++)
+    group(0, 0, 0, i * 45, () => {
+      const run = 2 * middle * Math.tan(eighth)
+      const wide = 0.42
+      turfed(
+        [
+          [-run / 2 + wide * Math.tan(eighth), middle - wide],
+          [run / 2 - wide * Math.tan(eighth), middle - wide],
+          [run / 2 + wide * Math.tan(eighth), middle + wide],
+          [-run / 2 - wide * Math.tan(eighth), middle + wide],
+        ],
+        () => 0.1,
+        { tile: 0.34 },
+      )
+      box(0, 0.22, band, 2 * band * Math.tan(eighth), 0.02, 0.02, 0x4c5a43)
+      for (let k = 0; k < 6; k++)
+        box((k / 6 - 0.5) * 2 * band * Math.tan(eighth), 0, band, 0.018, 0.25, 0.018, 0x4c5a43)
+    })
 }
 function standing() {
   for (let i = 0; i < 4; i++) relief('lalique-base', quarter, 0, 0.1, 0, 1, 1, 1, 0xffffff, i * 90 - 2)
-  // Low octagonal kerb that catches the water, and the plinth of plain glass.
+  // The plinth of plain glass.
   const block: [number, number][] = [
     [1, 0],
     [1, 1],
     [0, 1],
   ]
-  eight('block', block, 0, 6.3, 0.1, 0xc3bbab)
-  eight('block', block, 0.02, 5.75, 0.09, 0x9aa09b)
   eight('block', block, 1.2, 1.42, 0.13, 0xb4b7ae)
   eight('block', block, 1.3, 1.17, 0.16, 0xa9aea6)
   for (const [i, y] of rings.entries()) {
@@ -166,9 +253,9 @@ function standing() {
       y,
       r * 1.02,
       h,
-      0x7d817b,
+      0xc4cac4,
     )
-    relief('lalique-ledge', ledge, 0, y - 0.05, 0, r * 1.1, 0.12, r * 1.1, 0xc9ccc4)
+    relief('lalique-ledge', ledge, 0, y - 0.05, 0, r * 1.1, 0.12, r * 1.1, 0xe6e9e2)
     for (let k = 0; k < 8; k++)
       group(0, y, 0, k * 45, () => {
         const w = 0.8 * r
@@ -184,10 +271,10 @@ function standing() {
             s,
             h * 0.94,
             s * 0.8,
-            i % 2 ? 0xaab1a8 : 0x9da59e,
+            i % 2 ? 0xd3d9d2 : 0xcad1ca,
           )
         }
-        group(0, 0, 0, 22.5, () => oval(0, -0.04, r * 1.18, 0.1, 0.12, 0.1, 0xd3d5cc))
+        group(0, 0, 0, 22.5, () => oval(0, -0.04, r * 1.18, 0.1, 0.12, 0.1, 0xe8eae3))
       })
   }
   eight(
@@ -202,6 +289,6 @@ function standing() {
     14.02,
     0.54,
     fountain.height - 14.02,
-    0xa9afa8,
+    0xd2d7d0,
   )
 }

@@ -1,5 +1,5 @@
-import { door } from './honour/door.ts'
-import { honourGate, honourPlace } from './model.ts'
+import { door, lastDoor } from './honour/door.ts'
+import { honourGate, honourPlace, honourWidth } from './model.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
@@ -30,6 +30,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.55,
   },
+  // Weathered cast staff of the Belgian hall, a little greyer than its walls.
+  hallStaff: {
+    colour: 0xd3c9b8,
+    bloom: 0xbfb4a1,
+    hollow: 0x5f5548,
+    roughness: 0.93,
+    metalness: 0,
+    weather: 0.45,
+  },
 } as const
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -43,6 +52,8 @@ export type Site = {
   // Degrees about the upright. A cast faces +z at 0.
   facing: number
   scale?: number
+  // Stretch along the wall.
+  wide?: number
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
@@ -58,6 +69,17 @@ export const sites: Site[] = [
     scale: 0.95,
   },
   ...gatePanels(),
+  {
+    // Pierre Braecke's frieze. Its origin is the front of the upper hall.
+    name: 'Belgique · frieze over the entrance',
+    cast: 'braecke-front',
+    stuff: 'hallStaff',
+    x: 23.317,
+    y: 10.676,
+    z: -133.509,
+    facing: -84.29,
+    reach: 90,
+  },
 ]
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
@@ -72,7 +94,8 @@ function gatePanels(): Site[] {
         name: 'Main gate · ' + name,
         cast: 'honour-' + name,
         stuff: 'staff',
-        x: honourPlace.x + s * (inner + (k + 0.5) * pitch),
+        x: honourPlace.x + s * (inner + k * pitch + honourWidth(k) / 2),
+        wide: k === 3 ? lastDoor.relief / door.relief : 1,
         y: door.sill,
         z: honourPlace.z + (1.5 - k) * run + door.middle + face * 0.1,
         facing: face > 0 ? 0 : 180,

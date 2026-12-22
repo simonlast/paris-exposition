@@ -338,11 +338,13 @@ const paint = `
   }
   diffuseColor=vec4(tint,1.);
 `
-export function massMaterial(name = 'monument', perMetre?: number) {
+export function massMaterial(name = 'monument', perMetre = 0.00062, tall = false) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9 })
   mat.name = name
-  mat.customProgramCacheKey = () => name
+  mat.customProgramCacheKey = () => 'monument'
   mat.onBeforeCompile = (s) => {
+    s.uniforms.haze = { value: perMetre }
+    s.uniforms.tall = { value: Number(tall) }
     s.vertexShader =
       'attribute vec4 color; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
       s.vertexShader.replace(
@@ -350,13 +352,13 @@ export function massMaterial(name = 'monument', perMetre?: number) {
         '#include <begin_vertex>\n vColor=color; vMass=uv; vSpot=(modelMatrix*vec4(position,1.)).xyz;',
       )
     s.fragmentShader =
-      'varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
+      'uniform float haze, tall; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', paint)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93,.08,gloss);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metal;')
-        .replace('#include <opaque_fragment>', distantAir(perMetre))
+        .replace('#include <opaque_fragment>', distantAir('haze', 'tall'))
   }
   return mat
 }

@@ -32,22 +32,24 @@ All four are autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC
 
 ### Cleaning, 22 December 2026
 
-`tools/restore.py` starts from the same four plates and writes the picture now on the wall.
+`tools/restore.py` starts from the same four plates and writes the picture now on the wall. It is the third method. The first two, one that kept only what separate plates share and one that sharpened, are described in `crafts/paintings.md`.
 
-1. The lightness is split into six scales. At each one a mark is kept only as far as separate plates share it, and faint broad patches go. The finest scale agrees only 14% on average, which is mostly film grain, and the broadest 94%.
-2. Hand-drawn lines in `tools/adlerRegions.json` name nine paints: sky, white, ground, two flesh tones, madder, blue dress, green dress and hair. A random walker grows them to the drawn edges.
-3. Each paint takes one colour, with a quarter to two fifths of its own slow changes kept. The blue is the June plate's, where the sky is 0.45, 0.52, 0.80 of the cloud beside it. The autumn plates show 0.6 to 0.7 in all three, because of haze and faded dyes.
-4. The wall is drawn at 263 pixels to the metre. Lines are sharpened across and smoothed along. A faint tooth of lime and brush, about 1% in lightness, is generated and is not evidence.
+1. The plates are averaged, with most weight on A45415 for its hues. The grain is measured on flat patches in twelve strips and removed with BM3D. About a fifth of what was removed goes back.
+2. Each patch of paint takes one calm hue, averaged over 11 pixels of the wall where lightness and hue agree. Colour is then raised 1.85 times to make up for faded dyes, and the sky by 1.3 times only, which keeps it slate blue.
+3. Bare plaster and white cloud show how unevenly the plates are lit. That drift is taken out of the whole wall.
+4. Lines in `tools/adlerRegions.json` name nine paints. They are used only to calm broad patches in sky and skin, away from every contour.
+5. Two thirds of the haze is lifted with one curve for the whole wall.
+6. The wall is drawn at 263 pixels to the metre with no sharpening. A faint tooth of lime, under 1% in lightness, is generated and is not evidence.
 
 A learned upscaler was not used. The published ones that look sharpest also invent faces, which cannot be checked here.
 
 ### What was restored
 
 - Where the canopy hides the wall in every plate, nothing is painted. The door surround covers it.
-- One dark blot on the seated woman’s veil and a few emulsion spots were filled from the paint around them.
-- The outermost 5 cm of the border is continued from the border beside it, because a shadow falls there.
-- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral. Flesh and hair are set a little warmer and darker than the plates measure.
-- Stains and streaks that sat on the wall itself by October are evened out too, since the fresco was new that spring.
+- Two dark spots on the emulsion were filled from the paint around them.
+- The grey border is one plain colour, because a shadow falls on it in every plate.
+- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral. No paint is given a colour that the plates do not show.
+- Broad stains that sat on the wall by October are partly evened out, since the fresco was new that spring.
 
 ## Three sgraffiti · Joseph Bouchon
 
@@ -59,7 +61,7 @@ A45403, 6 June 1925, Auguste Léon, CC0 1.0, shows them from the front at 131 sc
 
 1. One homography from the nine visible corners lays all three panels flat.
 2. Sgraffito has two tones. Each point is scaled between the pale coat and the slate coat around it, which removes the shade of the trees.
-3. A coherence-enhancing shock filter smooths along each line and sharpens across it. It is mixed with a gentler threshold, because the filter alone closes eyes and fine hatching.
+3. A thin black line reaches the plate wide and grey. The tool searches for the crisp two-tone drawing that turns into the photograph when it is blurred as the scan is. Lines get back their width, and noses and lips open up. The slate is measured where it lies in broad areas, up to half a metre away. Hatching finer than the scan keeps part of its half tone, because forcing it to black and white would invent strokes.
 4. The scene cuts the lines 3 mm into the wall, so their edges catch the light. The depth is an assumption from the technique.
 
 What was restored:
@@ -67,6 +69,23 @@ What was restored:
 - The upper left of the first panel stands behind a chestnut in both photographs. It is filled with palm fibre from the same panel and kept soft. A figure may have stood in its lower part. None was invented.
 - Two corners behind leaves in the second and third panels continue the sail and the sea beside them.
 - Nine spots of mould on the plate were cleared.
+
+## L'Art décoratif · Voguet
+
+Canvas 5.2 m wide and 12 m high on the Porte d'Orsay. The [official report](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0183), volume II, plate XLIX, names the painter and the title.
+
+| Plate | Date | Gives |
+|---|---|---|
+| A45692S, A45693S | 17 July 1925 | The whole canvas from one tripod, 57 scan pixels to the metre |
+| CNAM-II-49 | 1925 | A half-tone from nearer the gate. Used to check shapes only |
+
+`tools/voguet.py` averages the two autochromes, takes the clean one wherever a scratch or fleck makes them differ, removes the grain and brings back the contrast. The words LA SCULPTURE, LA MODE, LE MEUBLE, LE LIVRE, PEINTURE, FER FORGÉ, LES TISSUS, LA CÉRAMIQUE and ARCHITECTURE are as the plates give them. Small letters are at the limit of the plates and were not sharpened by hand. Absolute colour is an estimate: white is set from the lettering.
+
+## Le Balustre · Fernand Léger
+
+Oil on canvas of 1925, 129.5 by 97.2 cm, [Museum of Modern Art, 179.1952](https://www.moma.org/collection/works/79058). It hung in the living room of L'Esprit Nouveau, and the museum's provenance has it bought there. `public/paintings/leger-balustre.webp` is a photograph of the painting itself, cropped to the canvas and reduced to 760 by 1050 pixels. Léger died in 1955. The picture of it in the catalogue is a link only.
+
+The second frame in that room held a still life by Le Corbusier. It is empty here: the only copy found is 410 pixels wide.
 
 ## The nine paintings of the Cour des Métiers
 
@@ -92,13 +111,13 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 **Colour check.** The ratio of colour to tone does not change with haze. Measured on L’Architecture, seven plates made on three days agree within 13%, and the four distant ones within 5% of the plate used. White paint matches the plaster under it within 3% in L’Architecture and La Parure.
 
-**Cleaning, 22 December 2026.** Le Mobilier, La Rue and Le Théâtre are known only from across the court. Three quarters of their lightness is now what separate plates share, by the method of `tools/restore.py`, and the lines are sharpened across. All nine then lose some haze. Their middle tones go down by up to 6% and weak colours gain up to 42%. That amount is set by eye. It is not measured.
+**No further cleaning.** A version with less haze and stronger colour was tried on 22 December 2026 and withdrawn. Simon worried it was too vivid, and had approved these as they are.
 
-**Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. On the three distant panels the whole border is, except for the title. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
+**Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
 
-## Two paintings behind the porches of the Hôtel du Collectionneur
+## Two frescoes behind the porches of the Hôtel du Collectionneur · Henri Marret
 
-`tools/porch.py`. The painter is not identified yet. Each stands 1.72 m high on the wall behind three columns.
+`tools/porch.py`. The [museums of Boulogne-Billancourt](https://musees.boulognebillancourt.com/fr/focus/exposition-des-arts-decoratifs-de-1925-une-visite-du-pavillon-du-collectionneur) and [L'Histoire par l'image](https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann) name the painter. Close photographs are in the pavilion's album at the [Musée des Arts décoratifs](https://madparis.fr/pavillon-du-collectionneur-ruhlmann), which forbids reuse. Each stands 1.72 m high on the wall behind three columns.
 
 | Plate | Gives |
 |---|---|
@@ -108,6 +127,98 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other help, and the top and bottom edges of both paintings then agree within 3 cm. The width, 2.8 m, joins the inner edge seen in one view to the outer end seen in the other. The oblique plate slides up to 3 cm until it agrees where both see paint.
 
-**Not seen in any plate:** about a quarter of each painting, behind the columns and behind the notice board in front of the east one. The paint beside it is continued there and settles to its mean colour. No figure was added.
+The plates are given one set of tones where they see the same paint, then joined band by band, so no seam shows. Only film grain is taken out, and nothing is sharpened.
+
+**Not seen in any plate:** the outer end of the east fresco, a strip in its middle and its foot behind a notice board. In the west fresco, a strip in the middle and the outer end. These are filled with small patches of paint from the same fresco. That is a guess, and a shape from beside a gap can return in it.
 
 **Limit.** The plates resolve about 1 cm. Poses, limbs and drapery are the painter's. Faces are not legible.
+
+## The Twelve Months · Zofia Stryjeńska
+
+`tools/polish_hall.py` with `tools/polishHall.json`. Six of the eight walls of the hall of the Polish pavilion carried two months each, between pilasters of flowers and under garlands and triangles.
+
+| Months | Source | State |
+|---|---|---|
+| March, April | A73293, Auguste Léon, CC0 | Colour. About a third of the picture is in view |
+| May, June | A73293 | Colour. A fifth stands behind a column |
+| July, August | A45684S, Auguste Léon, CC0 | Colour. The left sixth stands behind a column |
+| November, December and January, February | Photograph credited to garvest.com, CC BY 3.0, on [zpe.gov.pl](https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx) | Black and white photograph with inferred colours. 70 to 80% in view |
+| September, October | no open photograph | Inferred: wreaths and pilasters from her other walls on the blue ground seen on the sliver in A45684S, and no figures |
+
+1. The flower tiles have one layout on all walls. It gives every plate its camera, to 2 or 3 scan pixels, and with it each wall laid flat.
+2. The same tiles were painted in the same yellow, so their brightness measures the light on each wall. That is evened out.
+3. Strips behind columns are inferred. One of her flower pilasters stands in each, because the gaps are about as wide as a pilaster and a pilaster divides pictures on every wall. It covers up to 4 cm of the photographed picture at the cut. The right end of March carries her leaf band upright.
+4. The blue part of March and the whole of September and October carry garlands from March, sprays from July, a flower tile and the grass at the foot of May. Mirrored garlands close into wreaths, which her own pictures do not do. No figure is added.
+5. November to February have inferred colours. The light and dark are the photograph's. The colours are measured on her walls that are known in colour, muted, and matched like with like: leaves, white shirts, turf, carts. They are a guess, not a record.
+
+The order of the walls round the hall is partly inferred: it follows the months clockwise, and each photograph fixes two neighbours. The upper flower tiles repeat the lower ones, which are better lit. The triangles are redrawn from the photographs.
+
+The passages from the two doors to the hall are plain, because no photograph shows them.
+
+### Whole pictures that exist but may not be used
+
+The National Museum in Warsaw keeps fragments and records of the six canvases. Zofia Stryjeńska died in 1976, and its [catalogue](https://cyfrowe.mnw.art.pl/pl/zbiory/545143) marks another work of hers "licence for use, copyright in force". These pictures are therefore linked, and nothing in the scene is copied from them. With permission they could replace the inferred parts.
+
+- Black and white photographs of two whole pictures, May and June, and September and October, in [an article on the Seasons](https://sztukadwarazy.substack.com/p/dwa-spojrzenia-pory-roku-zofii-stryjenskiej). Their keeper is not named there.
+- September and October has a pale ground. Two leaf arcs frame three groups above: a bending figure, an embracing pair and a kneeling woman at a fire. Below stand a couple, a musician with a cello under a small roof, and a nobleman with a lady. Small words name the months and the dances.
+- Colour fragments of January and February (177 by 180 cm), July and August (164 by 275.5 cm) and November and December (174.5 by 275.5 cm), in [the publisher's list](https://boszart.pl/zofia-stryjenska-katalog-obrazow-paintings-catalog/) and [an article on Polish art deco](https://niezlasztuka.net/o-sztuce/polskie-art-deco/). They would give the colours of the two black and white walls.
+
+## Papers, mosaics and bills of the street gates
+
+Each picture comes from one autochrome by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. `src/paintings.ts` hangs them, and `paper()` there wraps a picture round a vault or a bowl.
+
+| Picture | Plate | How |
+|---|---|---|
+| `vigne.webp`, the vine paper of the Porte Saint-Dominique-Fabert | A47249S | The pattern repeats every 3.092 m across and 1.008 m up. The wall was squared, its light evened out, the repeats lined up by a slow warp and averaged. That takes away the grain and the bars of the grille in front, and draws nothing new |
+| `nus.webp`, the two reclining figures over its doors | A47249S | Squared and cleaned lightly. The grille's bars were filled from the paint beside them |
+| `mosaic-rim.webp`, `mosaic-column.webp`, `mosaic-bowl.webp` | A45673S | Cut from the two pools of the Porte Saint-Dominique-Constantine and mirrored round the parts that face away |
+| `affiche-nicolas.webp`, `affiche-heidsieck.webp` | A48046S | Squared and cleaned lightly |
+| `affiche-bouteilles.webp` | A48046S | A winter banner covers the top half. Only the line "fines bouteilles" can be read, so only that line is shown |
+
+## The flowers of the barge Délices · Paul Poiret
+
+`tools/barge.py`. A73765X, 12 May 1925, Auguste Léon, CC0, shows four windows of the red barge from the quay at 125 to 170 scan pixels to the metre.
+
+1. The camera already fitted for the plate and twelve corners of the window frames lay the side flat, to 6.5 pixels at worst.
+2. Film grain comes out as on Le Poète. Nothing is sharpened.
+3. The leaf, disc and lilac over the first window return over the fourth. The painting therefore repeats every three windows, 6 m. A73764X shows it along the whole river side, too small to check each flower.
+4. The white frames and the black middles of the discs fix the haze and the colour of the light. The plain panels take their rust from the same comparison.
+
+What was filled:
+
+- Behind the couple: half of the disc over the second window and the lilac between two windows, both taken from their neighbours.
+- The feet of the flowers, about 55 cm, hidden by the edge of the quay in every known view. They repeat flowers from beside the next window.
+- The painter is not recorded on the plate. The official report has not been searched for the name.
+- In May the boat lay about 4 m further from the bridge than in the scene, which follows the summer plates.
+
+## Pictures of the toy village
+
+Autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. Hung by `src/jouet/court.ts` and `src/jouet/arches.ts`.
+
+| Picture | Plates | How |
+|---|---|---|
+| `jouet-arch-1.webp`, the flowered face of the arches | A47196S, A47245S | Whole clusters cut from the sharp reveal in A47196S, set where A47245S shows clusters. The plate is too grainy to read every cluster by itself |
+| `jouet-reveal-1.webp`, the inner sides | A47196S | Squared, then repeated with every other sheet turned by half a turn. Clusters cut by an edge were taken out |
+| `jouet-1.webp`: five oval paintings | A47198S, A47245S | Squared, with the shadow of the roof lifted. The ladybird and the lady are clear. The other three stay as soft as the plates |
+| `jouet-1.webp`: window displays | A47188S, A47198S | Cut from the plates with their reflections. Two were mirrored to fill the width |
+| `jouet-1.webp`: scroll ornament and flower | A45675S, A47188S | Traced by hand over the plates |
+
+## The carnations of the blue barge · Paul Poiret
+
+`tools/carnations.py`, hung by `src/carnations.ts`. A47155S and A47156S, 5 October 1925, Auguste Léon, CC0, were made from one place on the quay. A45420S, 10 June 1925, shows the whole river side from the bridge. The archive's caption calls this boat Amours, a name that A47104S gives to the white one. This page only says the blue barge.
+
+1. Eighteen marks on the window frames, the head and the foot of the wall give the camera, within 8 pixels. The size comes from the 20.3 m cabin already in the scene. The wall is then 1.88 m high, which is what the scene had.
+2. Both photographs show two windows, then three in one frame, then two, even about the middle of the cabin. The scene had seven equal ones. In A45420S this layout fits all twenty corners within 10 pixels.
+3. The flowers also run evenly out from the middle, on both flanks. The quay plates show 13.3 m, so the west end is the bridge end mirrored.
+4. The two plates are averaged and only grain is taken out. Nothing is sharpened.
+5. Glare pales the far end. Its darkest and palest paint is brought to the tones of the near paint.
+6. October has faded the blue. In June the middle tone of the wall is a third as bright as the white frames and half again as blue, so the copy leans that way.
+7. The lattice above is one clear repeat, 32 cm, from between two lamps.
+
+What was filled or guessed:
+
+- The paint behind five lamps, from the paint around them.
+- A corner under the middle windows, below the edge of the plate.
+- Berries and spokes at the bridge end, finer than a slanted view can show. They are borrowed from the same flowers nearer the camera.
+- The lamps' brackets on the west half, mirrored.
+- In the photographs the paint runs almost to the water. The scene keeps a plain blue band of hull below it, because the deck height follows other plates.

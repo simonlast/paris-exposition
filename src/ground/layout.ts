@@ -54,8 +54,8 @@ const forecourt: [number, number][] = [
   [-5, -178],
   [-5.2, -166],
 ]
-// Paved island with a mast, on the west side of the north square.
-const island = { x: -8.3, z: -141.8, r: 2.5 }
+// Paved island with a tall lamp, on the west side of the north square.
+const island = { x: -9.4, z: -139.2, r: 2.5 }
 
 export const mallKerbs = [-10.7, 8.9] as const
 // Beside the Lambert gardens a stone walk moves both kerbs. Measured in
@@ -67,6 +67,22 @@ function mallEdge(x: number, z: number) {
   }
   const beside = ramp(130, 156) - ramp(189, 215)
   return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 262)
+}
+
+// Rue Fabert and rue de Constantine run past the outer fence. Kerbs come from
+// the official plans of 1931. The eastern one turns in to the forecourt of the
+// Porte Université-Constantine. The chart ends a metre into that road, and the
+// ground beyond repeats its edge. In the west the streets close round the
+// island of the toy village, whose kerb is drawn on plate I.
+function sideStreets(x: number, z: number) {
+  const u = 0.99415 * (x + 175) - 0.108 * (z - 132.5),
+    v = 0.99415 * (z - 132.5) + 0.108 * (x + 175)
+  const isle = box(u, v, -37.7, 35.6, -16.8, 17.9, u < 0 ? 17 : 6)
+  const square = Math.max(box(x, z, -240, -126.7, 80, 158.5, 5), (89.5 - z - 0.1 * x) / slope)
+  const fabert = Math.max(sweep(square, box(x, z, -136.6, -126.7, 112, 588.5, 5), 4), -isle)
+  const constantine = box(x, z, 121.5, 160, 232, 588.5, 5)
+  const forecourt = box(x, z - 0.055 * (x - 113.5), 111.9, 130, 288.6, 295.5)
+  return Math.min(fabert, sweep(constantine, forecourt, 4))
 }
 
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
@@ -121,6 +137,7 @@ export function roadway(x: number, z: number) {
   )
   return Math.min(
     z < 200 ? sweep(avenue, quay, 6) : 1e3,
+    z > 90 ? sideStreets(x, z) : 1e3,
     middle,
     sweep(middle, east, 4),
     sweep(middle, west, 4),
@@ -130,9 +147,21 @@ export function roadway(x: number, z: number) {
 // before the main gate is laid with them from kerb to kerb (A46338S, A47920).
 // No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
 // has one even surface from the bridge to the pavilions.
+// The two side streets are paved in small blocks (A48046S, A47114).
 export function setts(x: number, z: number) {
-  return Math.min(box(x, z, -15, 15, 501, 511), box(x, z, -26, 36, -166, -116))
+  return Math.min(
+    box(x, z, -15, 15, 501, 511),
+    box(x, z, -26, 36, -166, -116),
+    z > 90 ? sideStreets(x, z) : 1e3,
+  )
 }
+
+// The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
+// them (A45693S). It runs past the edge of the chart. GLSL, signed metres.
+export const quaySettsGLSL = `
+float quaySetts(vec2 p){
+  return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+}`
 
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
 // North of the river the whole square was trodden as smooth as the road, up
@@ -157,6 +186,10 @@ export const slabCourt = [29, 52, 143, 206] as const
 // north and south edges.
 export const flagCourt = [9.4, 29, 141, 160.4] as const
 
+// Clean pale gravel in the Polish court (A45678S). Centre, half length and half
+// width, along the turned plot.
+export const gravelCourt = { x: 217.9, z: -122.79, long: 5.36, wide: 4.89 } as const
+
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
   verge = 1.6
@@ -165,7 +198,7 @@ export function vergeHeight(d: number) {
   return 0.112 * (1 - t * t * (3 - 2 * t))
 }
 
-export const chart = { x: -128, z: -224, width: 512, height: 1536, cell: 0.5, range: 8 }
+export const chart = { x: -224, z: -224, width: 704, height: 1536, cell: 0.5, range: 8 }
 
 // Trace the zero contour with marching squares, then join the segments.
 export function kerbPaths(step = 0.5) {

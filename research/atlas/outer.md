@@ -21,9 +21,28 @@ The café must also leave free the spot from which plate II-65 was taken, 0.8 m 
 
 Sources: Cnum plate II-65 and photographs of the Fondation Le Corbusier (link only). One camera set was solved for five
 pictures. The front faces south, the diorama hall stands to the west and the lettered wall faces east. Position from
-D-117.24, good to about 0.5 m. Plumet's plan draws the building the other way round; the pictures overrule it.
+D-117.24, solved on the four bridge pylons and four points of the Grand Palais with errors under 1 m: the lit inner face
+of the east parapet runs from (-160.1, -200.2) to (-161.1, -214.3). A-144.25 of May shows the hall half built there. Plumet's plan draws the building the other way round; the pictures overrule it.
 
 - Documented: cell, window grid, round eye and the old tree through it, gallery, diorama hall, plinth on the lawn.
-- Inferred: colours of the rail panels and the lettered field, taken from the 1977 rebuilding in Bologna. Trunks and
-  heights of the trees around it.
-- Missing: the statue by Lipchitz on the plinth.
+- Documented by the photograph from the hanging garden: table 0.86 by 1.36 m, three wire chairs, half-round shelf with
+  two pots, trough along the sienna wall, door with the notice JARDIN SUSPENDU DE CHAQUE VILLA DE L'IMMEUBLE-VILLAS,
+  metre paving. The camera stood at (0.45, 2.53, -1.19) in the pavilion's frame, looking 99 degrees.
+- The same picture shows the back of the Halte-relais: 0.7 m of bare wall beside the lattice, three-light windows with
+  their sills at 5.4 m, a dark string at 3.2 m, and tables in the shade of the overhang. The rest of that side is repeated.
+- Colours: Le Corbusier's caption in the Almanach d'un Esprit Nouveau. The lettered field follows Bologna, its shading
+  the photographs of 1925.
+- Inferred: heights of the trees, the shrubs beyond those in the pictures, and the wall behind the old tree's crown.
+- Missing: the statue by Lipchitz on the plinth, and Le Corbusier's still life in the living room.
+
+## Porte d'Orsay, Louis-Hippolyte Boileau
+
+Sources: the autochromes A45692S and A45693S of 17 July 1925 and Cnum plate II-49. Sizes and camera were solved together
+from the plates. The position across the Quai d'Orsay (x 107, z 79.5, turned 6.5 degrees) is good to about 2 m.
+
+- Documented: both piers with toothed edges, bands, fluted drums and side fins, beam, canvas with its boards and swags,
+  round canopy with gold letters and two lamps, iron grille, booth, four turnstiles, plank gates, two tram tracks.
+- Inferred: the inner side, which repeats the outer one with bare linen behind the picture, the depth of the piers, the
+  pattern at the foot of the grille and the length of the fences.
+- One leaf of the north gate stands open so that a visitor can pass. Plate II-49 shows a cart there.
+- Missing: the market stalls to the north, stop signs and notice boards.

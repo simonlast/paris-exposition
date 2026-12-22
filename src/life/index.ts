@@ -3,7 +3,7 @@
 import { grow } from '../bedding.ts'
 import { bush, globe, sow } from '../gardens.ts'
 import { beam, relief } from '../kit.ts'
-import { groundHeight, maitriseArcade } from '../model.ts'
+import { groundHeight } from '../model.ts'
 import { cafeTable, foldedChair, ironChair, parkBench, slatChair } from './seating.ts'
 import { noticeBoard, signpost } from './signs.ts'
 import {
@@ -11,16 +11,14 @@ import {
   boards,
   chests,
   crates,
-  hose,
   kiosks,
   seats,
   signposts,
   standards,
   tables,
-  troughs,
   type SeatKind,
 } from './sites.ts'
-import { crate, hosepipe, kiosk, tub, trough, whiteBench } from './stands.ts'
+import { crate, kiosk, tub, trough, whiteBench } from './stands.ts'
 import { chest } from './street.ts'
 
 const forms = {
@@ -45,26 +43,13 @@ export function life() {
     const soil = y + size * 0.93
     if (plant === 'conifer')
       grow('cypress', [{ x, y: soil, z, size: 1.25, height: (top - soil + y) / 2, turn: x * 7 + z }])
-    else globe(x, z, 0.52, top - soil + y, soil - 0.03)
+    else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {
     const head = width * 0.92
     relief('life-tub', tub, x, y, z, 1, 1, 1, 0xffffff)
     beam(x, y + 0.3, z, x + 0.02, y + top - head * 0.8, z - 0.015, 0.035, 0.035, 0x5c4c38)
     globe(x + 0.02, z - 0.015, width, head, y + top - head)
-  }
-  // The northern stretch stands on a higher plinth and its plates show none.
-  const { first, pitch, bays } = maitriseArcade
-  for (let i = 0; i < bays; i++) {
-    const { x, step, width, height } = troughs
-    const z = first + i * pitch + step
-    const y = groundHeight(x, z)
-    relief('life-trough', trough, x, y, z, width, height, width, 0xffffff)
-    bush(x, z, 0.3, 0.5, y + height * 0.86)
-    sow('geranium', [
-      [x - 0.16, y + height * 0.86, z - 0.17, 0.7, 0xc98a90],
-      [x - 0.2, y + height * 0.86, z + 0.15, 0.62, 0xa8404a],
-    ])
   }
   for (const { x, z, facing } of signposts)
     relief('life-signpost', signpost, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
@@ -89,7 +74,6 @@ export function life() {
       0xffffff,
       k.facing - 180,
     )
-  relief('life-hose', () => hosepipe(hose, groundHeight), hose[0][0], 0, hose[0][1], 1, 1, 1, 0xffffff)
   // On the terrace beside the porch of Belgium, A47136S.
   relief('life-bench', whiteBench, 22.4, 0.02, -144.3, 1, 1, 1, 0xffffff, 90)
 }

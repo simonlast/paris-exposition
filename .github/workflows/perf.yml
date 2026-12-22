@@ -18,10 +18,13 @@ on:
   workflow_dispatch:
     inputs:
       measure:
-        description: Everything, or only the setup cost of the shaders, the passes of a frame, or the steps of the first view
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, or what flickers on a walk
         type: choice
-        options: [all, shaders, passes, first]
+        options: [all, shaders, passes, frame, first, comparisons, restless]
         default: all
+      views:
+        description: For the passes of a frame, the views to time
+        default: delza,garden,esplanade,gallery
 permissions:
   contents: read
 concurrency:
@@ -47,12 +50,34 @@ jobs:
           { echo '```'; node tools/shaderCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Passes of a frame
         if: inputs.measure == 'passes'
+        env:
+          VIEWS: ${{ inputs.views }}
         run: |
-          { echo '```'; node tools/perfPasses.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```'; node tools/perfPasses.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What a frame waits for
+        if: inputs.measure == 'frame'
+        run: |
+          { echo '```'; node tools/frameCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Steps of the first view
         if: inputs.measure == 'first'
         run: |
           { echo '```'; node tools/firstView.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Each photo comparison
+        if: inputs.measure == 'comparisons'
+        run: |
+          npx vite build --base=./
+          { echo '```'; node tools/comparisonCost.mjs --gpu --from=A45712S --steps=12
+            node tools/comparisonCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What flickers on a walk
+        if: inputs.measure == 'restless'
+        run: |
+          { echo '```'; node tools/restless.mjs .test/restless --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.measure == 'restless'
+        with:
+          name: restless
+          include-hidden-files: true
+          path: .test/restless
       - run: npm run perf:check -- --gpu
         if: (inputs.measure || 'all') == 'all'
       # Loading time, for this revision and for the main before it.

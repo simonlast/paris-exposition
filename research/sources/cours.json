@@ -26,11 +26,49 @@
    "src/banner.webp"
   ]
  },
+ "A45684S": {
+  "supports": [
+   "66",
+   "mural-stryjenska"
+  ],
+  "files": [
+   "paintings/polish-july.webp"
+  ]
+ },
+ "A45685S": {
+  "supports": [
+   "66",
+   "mural-stryjenska"
+  ]
+ },
+ "A47908": {
+  "supports": [
+   "76"
+  ],
+  "shows": "The arms of Queen Elizabeth over the door of the hall of honour.",
+  "files": [
+   "paintings/elizabeth-arms.webp"
+  ]
+ },
  "A47910": {
   "supports": [
    "83"
   ],
-  "shows": "Entrance hall with a Carrara marble niche, glass mosaic vault and a glass basin."
+  "shows": "Entrance hall of Italy: marble niche with inlaid panels, silver frieze of branches and birds, coffered vault and painted glass bowl.",
+  "files": [
+   "italy/frieze.webp"
+  ]
+ },
+ "A73293": {
+  "supports": [
+   "66",
+   "mural-stryjenska"
+  ],
+  "files": [
+   "paintings/polish-may.webp",
+   "paintings/polish-march.webp",
+   "paintings/polish-september.webp"
+  ]
  },
  "CNAM-II-23": {
   "supports": [
@@ -40,6 +78,26 @@
  "CNAM-II-82": {
   "supports": [
    "62"
+  ]
+ },
+ "GARVEST-1925": {
+  "supports": [
+   "66",
+   "mural-stryjenska"
+  ],
+  "type": "photograph",
+  "title": "Interior of the Polish pavilion, hall with the paintings of Zofia Stryjeńska",
+  "maker": "Not named by the source",
+  "date": "1925",
+  "archive": "garvest.com, by way of zpe.gov.pl",
+  "link": "https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx",
+  "licence": "CC BY 3.0",
+  "colour": false,
+  "shows": "The two walls beside the court door, which no colour photograph shows.",
+  "image": "photos/GARVEST-1925.jpg",
+  "files": [
+   "paintings/polish-november.webp",
+   "paintings/polish-january.webp"
   ]
  },
  "lombardia-italy": {

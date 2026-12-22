@@ -4751,5 +4751,77 @@
     0.98
    ]
   }
+ ],
+ "A47910": [
+  {
+   "name": "Glass basin on its scrolled feet",
+   "box": [
+    0.56,
+    0.66,
+    0.8,
+    0.83
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Niche arches and patterned tiles",
+   "box": [
+    0.54,
+    0.48,
+    0.86,
+    0.79
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Painted vault of the apse",
+   "box": [
+    0.52,
+    0.17,
+    0.87,
+    0.46
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Arched door and painted frieze",
+   "box": [
+    0.32,
+    0.33,
+    0.52,
+    0.82
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Columns and bronzes",
+   "box": [
+    0.29,
+    0.2,
+    0.53,
+    0.83
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Painted wall, urn and coffered vault",
+   "box": [
+    0.04,
+    0.05,
+    0.35,
+    0.65
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Marble floor and steps",
+   "box": [
+    0.05,
+    0.78,
+    0.95,
+    0.97
+   ],
+   "walk": 2.5
+  }
  ]
 }

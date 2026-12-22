@@ -417,13 +417,4 @@ export function lyon() {
   }
   relief('lyon-urn2', () => urn(2), -17.42, 1.25, 365.86, 0.85, 0.8, 0.85, 0xffffff)
   box(-17.35, 0, 365.94, 0.42, 1.27, 0.42, 0xe9e3d4, 40)
-  // Clipped cones and low planting along the front.
-  for (const [x, z, h] of [
-    [-13, 367, 3.1],
-    [-13.2, 374.2, 2.7],
-    [-13.2, 381.6, 2.7],
-  ])
-    planting('cone', x, 0, z, 1.25, h, 1.25)
-  for (let z = 368; z < 384; z += 1.25)
-    planting('mound', -14, 0, z, 1.2, 0.65, 1.3, [0xe8dfc8, 0xc65a4a])
 }

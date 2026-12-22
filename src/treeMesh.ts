@@ -65,9 +65,21 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
     const thick = nodes[6 * first + 3]
     const sides = coarse
       ? thick > 0.12 ? 7 : 3
-      : thick > 0.15 ? 18 : thick > 0.07 ? 9 : thick > 0.03 ? 6 : 4
+      : thick > 0.15 ? 24 : thick > 0.07 ? 9 : thick > 0.03 ? 6 : 4
     const path = chain.filter((_, j) => j % skip === 0 || j === chain.length - 1)
-    const points = path.map(at)
+    const rings = path.map((node) => ({ p: at(node), r: nodes[6 * node + 3], light: nodes[6 * node + 4] }))
+    // The bole spreads into its roots over the last half metre, too short a
+    // stretch for the grown nodes to show.
+    const rooted = from < 0 && !coarse
+    if (rooted)
+      for (const y of [-0.02, 0.05, 0.13, 0.25, 0.45, 0.8]) {
+        const j = rings.findIndex((ring) => ring.p.y > y)
+        if (j < 1 || rings[j].p.y - y < 0.02 || y - rings[j - 1].p.y < 0.02) continue
+        const [a, b] = [rings[j - 1], rings[j]]
+        const t = (y - a.p.y) / (b.p.y - a.p.y)
+        rings.splice(j, 0, { p: a.p.clone().lerp(b.p, t), r: T.MathUtils.lerp(a.r, b.r, t), light: T.MathUtils.lerp(a.light, b.light, t) })
+      }
+    const points = rings.map(({ p }) => p)
     const tangent = new T.Vector3(),
       right = new T.Vector3(1, 0, 0),
       turn = new T.Quaternion(),
@@ -88,25 +100,30 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
       right.applyQuaternion(turn)
       last.copy(tangent)
       across.crossVectors(tangent, right).normalize()
-      const node = path[j]
       const fork = from >= 0 && j === 0
       const end = j === points.length - 1
-      let r = fork ? Math.min(nodes[6 * node + 3] * 0.8, thick * 1.35) : nodes[6 * node + 3]
+      let r = fork ? Math.min(rings[j].r * 0.8, thick * 1.35) : rings[j].r
       if (end) r *= 0.4
       for (let k = 0; k <= sides; k++) {
         const a = (2 * Math.PI * (k % sides)) / sides
         // Buttressed foot and shallow flutes on the oldest wood.
         const old = T.MathUtils.smoothstep(thick, 0.12, 0.25)
         const foot = from < 0 ? Math.exp(-Math.max(0, p.y) * 2.6) : 0
+        // Six roots of unequal strength, each a ridge that dies out upwards.
+        const ridge = Math.max(0, Math.sin(3 * a + 0.9 * Math.sin(a + 0.7)) * Math.cos(1.5 * a + 0.4) + 0.25 * Math.sin(5 * a))
+        const spread = rooted ? Math.exp(-Math.max(0, p.y + 0.02) * 6.5) * (0.14 + 0.85 * ridge) : 0
         const flute =
           1 +
           old * (0.035 * Math.sin(3 * a + p.y * 0.7) + 0.022 * Math.sin(5 * a - p.y * 1.3)) +
-          foot * 0.16 * Math.sin(5 * a + 1.2)
+          foot * 0.16 * Math.sin(5 * a + 1.2) +
+          spread
         point.copy(right).multiplyScalar(Math.cos(a)).addScaledVector(across, Math.sin(a))
         out.position.push(p.x + point.x * r * flute, p.y + point.y * r * flute, p.z + point.z * r * flute)
+        point.y += 1.1 * spread
+        point.normalize()
         out.normal.push(point.x, point.y, point.z, 0)
         out.uv.push((k / sides) * repeats, along * scale)
-        const light = nodes[6 * node + 4] * (p.y < 0.35 ? 0.55 + 1.3 * Math.max(0, p.y) : 1)
+        const light = rings[j].light * (p.y < 0.35 ? 0.55 + 1.3 * Math.max(0, p.y) : 1)
         out.leaf.push(light, 0, T.MathUtils.clamp((0.05 - r) * 8, 0, 0.3), thick > 0.05 ? 1 : 0.4)
         if (j && k) {
           const q = row + j * (sides + 1) + k

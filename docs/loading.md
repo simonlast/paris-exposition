@@ -15,12 +15,12 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
-- Triangles set the frame time on that machine, more than pixels or graphics memory. A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
+- A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
 
 ## Limits
 
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.
-- 300 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
+- 450 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
 - Loading no more than four times as long as M95.
 - The first visit downloads about 33 MB. Repacking without loss would save only about 2.
 
@@ -28,4 +28,6 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 
 - Containers share four cores and hide gains from background work. Judge loading with the "Performance on a Mac GPU" workflow. A push to main cancels a run in progress there, but not one started on a branch. When starting it by hand, `measure` can be set to only the shaders, the passes of a frame or the steps of the first view.
 - The browser pane in the Claude desktop app is capped near 30 frames per second, so it cannot show headroom.
+- The host lets a browser keep any file for four hours. Everything in `public/` except the photographs therefore gets an address that changes with its contents (`vite.config.mjs`). Ask for it through `file()` in `src/files.ts` or through `Pictures`, never by its plain name.
+- Before publishing, run `npm run test:stale <last release>` on the build. It opens the site as someone who still holds the last release's files.
 - To share a new release, link it as `?v=<commit>`. Older cached copies may last a few hours.

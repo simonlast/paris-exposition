@@ -12,6 +12,7 @@ import {
   type Place,
   type View,
 } from './model.ts'
+import { beyond, edge, inFair } from './fair.ts'
 import { route } from './route.ts'
 
 // The map is the scene itself. A scroll rises straight from the pavement to
@@ -41,10 +42,11 @@ export function tilt(y: number) {
   return summit.pitch * up ** 1.455
 }
 
-// Never slide past the ground that is drawn.
-export function confine(v: View) {
-  v.x = clamp(v.x, west, east)
-  v.z = clamp(v.z, north, south)
+// Never slide past the ground that is drawn. Whoever is already further out, at
+// the camera of a photograph from the air, may only come closer.
+export function confine(v: View, from: Ground = { x: 0, z: 0 }) {
+  v.x = clamp(v.x, Math.min(west, from.x), Math.max(east, from.x))
+  v.z = clamp(v.z, Math.min(north, from.z), Math.max(south, from.z))
 }
 
 // Rise or sink on the spot. The heading never changes, and the gaze dips with
@@ -171,6 +173,12 @@ export function openGround(x: number, z: number): Ground | undefined {
   const clear = (x: number, z: number) =>
     walkable(x, z) && [-1, 1].every((s) => walkable(x + s, z) && walkable(x, z + s))
   if (clear(x, z)) return { x, z }
+  // From outside the fair, search from the nearest part of its edge.
+  if (!inFair(x, z)) {
+    const near = edge(x, z)
+    x = near.x
+    z = near.z
+  }
   for (let r = 1; r < 420; r += Math.max(1, r * 0.05))
     for (let i = 0; i < 32; i++) {
       const a = (i * Math.PI) / 16
@@ -188,7 +196,9 @@ export function landing(v: View, hit: { x: number; z: number; away: number }): V
   const back = Math.min(5, away * 0.5) / Math.max(1e-6, away)
   const spot = openGround(mix(x, v.x, back), mix(z, v.z, back))
   if (!spot) return
-  const aside = Math.hypot(x - spot.x, z - spot.z)
+  // Whoever is brought back from beyond the fence keeps the heading, or every
+  // such landing would look out at the scenery.
+  const aside = inFair(x, z) ? Math.hypot(x - spot.x, z - spot.z) : 0
   const yaw = aside > 0.5 ? v.yaw + turn(v.yaw, Math.atan2(x - spot.x, spot.z - z) / rad) : v.yaw
   return { ...spot, y: walkingEye, yaw, pitch }
 }
@@ -293,6 +303,10 @@ function soar(from: View, to: View): Flight {
 // top of whatever stands there.
 export function lowest(x: number, z: number) {
   if (walkable(x, z)) return walkingEye
+  // Beyond the fence the lowest way rises with the distance. The higher the
+  // eye, the further out it may go, and coming down leads back to the fair.
+  const out = beyond(x, z)
+  if (out) return Math.max(clearance(x, z, 0.5), 5 + out * 0.8)
   const low = flightFloor(x, z)
   return low < walkingEye ? low : Math.max(4, clearance(x, z, 0.5))
 }
@@ -303,6 +317,7 @@ export const pace = (y: number) => 1.35 + Math.max(0, y - walkingEye) * 0.4
 export function move(v: View, dx: number, dz: number) {
   if (standing(v)) return walkStep(v, dx, dz)
   // Whoever is already below a roof line may always leave.
+  const from = { x: v.x, z: v.z }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
   const clear = (x: number, z: number) => lowest(x, z) <= floor
   if (clear(v.x + dx, v.z + dz)) {
@@ -310,9 +325,9 @@ export function move(v: View, dx: number, dz: number) {
     v.z += dz
   } else if (clear(v.x + dx, v.z)) v.x += dx
   else if (clear(v.x, v.z + dz)) v.z += dz
-  confine(v)
+  confine(v, from)
 }
 // Over the river there is no ground to reach.
 export function overWater(x: number, z: number) {
-  return !walkable(x, z) && Math.abs(z - banks(x)) < 54 && flightFloor(x, z) < 0
+  return inFair(x, z) && !walkable(x, z) && Math.abs(z - banks(x)) < 54 && flightFloor(x, z) < 0
 }

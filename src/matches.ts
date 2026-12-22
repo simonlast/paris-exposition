@@ -23,6 +23,9 @@ export type Match = View & {
   ev?: number
   // Centre the sun map on the subject when it lies beyond the foreground.
   shadowTarget?: [x: number, z: number]
+  // Metres east by which the marker stands off the camera, where two plates
+  // were taken from one tripod. Opening the photograph still goes to the camera.
+  aside?: number
   // A photograph cropped from a printed sheet. The value names its holder.
   plate?: string
   // Only the reduced preview is held here, with no full scan.
@@ -206,6 +209,15 @@ export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id
 // the low quay. The orb and the accessible departure share a station.
 export function departureHeight(m: Match) {
   return m.flight ? Math.max(Math.min(m.eye, airspace.top - 1), flightFloor(m.x, m.z)) : walkingEye
+}
+// Stepping into the scene from a photograph: exactly where its camera stood,
+// with a lens that shows all of the plate on a screen of the given shape.
+export function departure(m: Match, aspect: number) {
+  const half = Math.tan((m.fov * Math.PI) / 360) * Math.max(1, m.aspect / aspect)
+  return {
+    view: { x: m.x, z: m.z, y: m.eye, ...walkingAxis(m) } as View,
+    fov: (Math.atan(half) * 360) / Math.PI,
+  }
 }
 
 // Centre ray of the shifted plate in the unrolled walking camera.

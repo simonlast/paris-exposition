@@ -72,7 +72,9 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
   const inscriptions = hall.children.filter((m) => m.geometry.name === 'Pomone transom lettering')
   assert.equal(inscriptions.length, 1)
   assert.equal(inscriptions[0].count, 1)
-  assert.ok(hall.children.length - inscriptions.length <= 8)
+  // The signs on the walls and doors share one more draw.
+  assert.equal(hall.children.filter((m) => m.geometry.name === 'Pomone signs').length, 1)
+  assert.ok(hall.children.length - inscriptions.length <= 9)
   let triangles = 0
   for (const mesh of hall.children) {
     assert.ok(mesh.isInstancedMesh && mesh.receiveShadow && mesh.userData.customFinish)
@@ -1512,7 +1514,8 @@ test('A47152S · flat paint on the exposed faces, plain interior and caps', asyn
       attr.getZ(i) > 1 && attr.getW(i) < 0 && new T.Vector3(1, 0, 0).transformDirection(matrix).z > 0.99
     )
   }
-  assert.equal(Array.from({ length: wall.count }, (_, i) => i).filter(salon).length, 1)
+  // The wall is laid in pieces round its windows. Each carries the mark.
+  assert.ok(Array.from({ length: wall.count }, (_, i) => i).filter(salon).length >= 1)
   function westSalon(x, y) {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
     const hit = ray.intersectObjects(hall.children)[0]
@@ -3401,12 +3404,13 @@ test('A45587S · one four-light garden opening, short inscription and stepped up
   check(206, 980, stone)
   check(105, 1164, metal)
   check(144, 1333, metal)
+  const sign = hall.children.find((m) => m.geometry.name === 'Pomone signs')
   // Open C, stem and bar of the H, E with a clear gap below its middle arm.
-  check(97, 1055, metal)
+  check(97, 1055, sign)
   check(109, 1055, stone)
-  check(119, 1058, metal)
-  check(129, 1053, metal)
-  check(141, 1059, metal)
+  check(119, 1058, sign)
+  check(129, 1053, sign)
+  check(141, 1059, sign)
   check(150, 1058, stone)
   const face = check(125, 766, stone)
   const surround = check(150, 766, stone)

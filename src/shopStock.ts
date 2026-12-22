@@ -5,9 +5,24 @@ import type { Pictures } from './renderer/pictures.ts'
 // One print atlas serves every finish of the shop.
 // SLT1: counts, then position, normal with light, uv and index per finish.
 export const stockScale = 6
-type Finish = 'cloth' | 'goods' | 'gloss' | 'wood' | 'wax' | 'fur'
+type Finish = 'cloth' | 'goods' | 'gloss' | 'glaze' | 'wood' | 'wax' | 'fur' | 'steel' | 'iron' | 'forge'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
+export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
+
+export const maxFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'fur']
+
+// Three shares of one hammered metal, because an index reaches 65,535 corners.
+export const kissFinishes: Finish[] = [
+  'steel',
+  'iron',
+  'forge',
+  'wood',
+  'goods',
+  'gloss',
+  'glaze',
+  'cloth',
+]
 
 export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = simultaneFinishes) {
   const words = 1 + 2 * finishes.length
@@ -47,12 +62,21 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
   map.anisotropy = 8
   // Shaded lamps behind the window head light the goods evenly, day and night.
   const lit = { map, vertexColors: true, emissive: 0xffe9c8, emissiveMap: map, emissiveIntensity: 0.17 }
+  // Forged iron, waxed: a soft metal sheen that follows every hammer mark.
+  const forged = () =>
+    new T.MeshStandardMaterial({ ...lit, metalness: 0.8, roughness: 0.34, envMapIntensity: 1.4 })
   const make: Record<Finish, () => T.MeshStandardMaterial> = {
     cloth: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }),
     goods: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.62 }),
     gloss: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.31 }),
+    // Glass fused to iron, bright at every edge.
+    glaze: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.13, envMapIntensity: 0.6 }),
     // Joinery on the street face takes daylight only.
-    wood: () => new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.36 }),
+    // A lamp of zero strength lets it share one program with the goods.
+    wood: () => new T.MeshStandardMaterial({ ...lit, emissiveIntensity: 0, roughness: 0.36 }),
+    steel: forged,
+    iron: forged,
+    forge: forged,
     wax: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.42 }),
     // Strands thin out from shell to shell through the alpha of the atlas.
     fur: () =>
@@ -66,7 +90,12 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
         envMapIntensity: 0.6,
       }),
   }
-  return finishes.map((finish) => make[finish]())
+  return finishes.map((finish) => {
+    const material = make[finish]()
+    // A pelt under many thin shells would speckle itself with shadow.
+    if (finish === 'fur') material.userData.fine = true
+    return material
+  })
 }
 
 export async function loadStock(

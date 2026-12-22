@@ -1,10 +1,12 @@
 import { Shape } from 'three'
 import { Finish, Mass } from './mass.ts'
+import { ionic, vase } from './orders.ts'
 import { flat, ring } from './petitPalais.ts'
 import { chariot, place } from './sculpture.ts'
 
-const stone = 0xcdbfa5,
-  pale = 0xd9ccb3,
+// Soot had greyed the stone by 1925 (A46137S).
+const stone = 0xb9ac93,
+  pale = 0xc7baa1,
   rib = 0xa3a39b,
   bronze = 0x65716a,
   zinc = 0x63645f,
@@ -103,42 +105,42 @@ function facade(m: Mass, length: number, porch: boolean) {
   // Local +z is outward and x runs along the front.
   m.box(0, 0, -2.8, length, 3.1, 7.2, stone)
   m.box(0, 3.1, -4.6, length, 12.2, 1.2, 0x8d806b, Finish.stone)
-  const bays = Math.round(length / 4.7),
+  // A46137S through its fitted camera: columns 3.7 m apart, an entablature
+  // from 13.8 to 17.1 m, the parapet to 19.7 m and a vase over every column.
+  const bays = Math.round(length / 3.7),
     bay = length / bays
   for (let i = 0; i < bays; i++) {
     const x = (i + 0.5) * bay - length / 2
     if (porch && Math.abs(x) < 20) continue
-    m.box(x, 4.2, -3.95, 2.5, 8.6, 0.16, 0x2a2f33, Finish.window)
+    m.box(x, 4.2, -3.95, 2, 7.6, 0.16, 0x2a2f33, Finish.window)
     // The mosaic frieze runs in the shade behind the columns.
-    m.box(x, 13.1, -3.95, bay - 0.4, 1.7, 0.14, i % 2 ? 0x8a7050 : 0x6f7672)
-    m.column(x + bay / 2, 3.1, -0.2, 0.62, 12, pale, 10)
+    m.box(x, 12, -3.95, bay - 0.4, 1.6, 0.14, i % 2 ? 0x8a7050 : 0x6f7672)
+    ionic(m, x + bay / 2, 3.1, -0.2, 0.5, 10.7)
   }
-  m.box(0, 15.1, -2.3, length, 1.5, 6, pale)
+  m.box(0, 13.8, -2.3, length, 0.95, 5, pale)
+  m.box(0, 14.75, -2.3, length, 1.05, 4.8, stone)
+  m.box(0, 15.8, -2.2, length + 0.6, 0.35, 5.6, pale)
   // Boxes have no underside, and the street looks up into the colonnade.
-  soffit(m, length, 15.1, -5.3, 0.7)
-  soffit(m, length + 1.4, 16.6, -5.5, 1.5)
-  m.box(0, 16.6, -2, length + 1.4, 0.55, 7, stone)
-  // Balustrade with vases over the columns.
-  m.box(0, 17.1, 0.4, length, 0.24, 0.6, stone)
-  m.box(0, 18, 0.4, length, 0.22, 0.6, pale)
+  soffit(m, length, 13.8, -4.8, 0.2)
+  soffit(m, length + 1.4, 16.4, -5.5, 1.5)
+  for (let i = 0; i < bays * 3; i++)
+    m.box(((i + 0.5) * bay) / 3 - length / 2, 16, 0.85, 0.42, 0.42, 1, stone)
+  m.box(0, 16.4, -2, length + 1.4, 0.7, 7, pale)
+  // Balusters alternate with solid panels.
+  m.box(0, 17.1, 0.3, length, 0.55, 0.8, stone)
+  m.box(0, 19.4, 0.3, length, 0.3, 0.86, pale)
   for (let i = 0; i <= bays; i++) {
     const x = i * bay - length / 2
-    m.box(x, 17.1, 0.4, 0.8, 1.2, 0.76, pale)
-    if (i % 2 === 0)
-      m.turned(
-        x,
-        0.4,
-        [
-          [0.2, 18.3],
-          [0.5, 18.9],
-          [0.28, 19.4],
-          [0.1, 20],
-        ],
-        7,
-        stone,
-      )
-    if (i < bays)
-      for (let j = 1; j < 6; j++) m.box(x + (j * bay) / 6, 17.3, 0.4, 0.26, 0.72, 0.26, stone)
+    if (porch && Math.abs(x) < 20) continue
+    m.box(x, 17.1, 0.3, 1.15, 2.7, 1.15, pale)
+    // The chariots have the corners to themselves.
+    if (length > 60 && Math.abs(x) < length / 2 - 6) vase(m, x, 19.8, 0.3)
+    if (i === bays) continue
+    if (i % 2) {
+      m.box(x + bay / 2, 17.6, 0.3, bay - 1, 1.8, 0.6, stone)
+      m.box(x + bay / 2, 17.9, 0.62, bay - 1.7, 1.2, 0.08, pale)
+      m.box(x + bay / 2, 18.1, 0.7, 0.4, 1, 0.2, stone)
+    } else for (let j = 1; j < 7; j++) m.box(x + (j * bay) / 7, 17.6, 0.3, 0.24, 1.8, 0.24, stone)
   }
   if (!porch) return
   // Three arches between coupled columns, raised above the long wings.
@@ -252,18 +254,52 @@ function aisles(m: Mass) {
       foot = -92.5 + side * 29.3
     const from = side > 0 ? -166 : -374,
       to = side > 0 ? -374 : -166
-    const mid = wall + (foot - wall) * 0.42
+    // The sheets round each end start along a line from (wall, 104) to
+    // (foot, 76.2) and rise evenly. Stop the long slopes on that line, or the
+    // two lie in one plane and flicker.
+    const share = 0.42,
+      mid = wall + (foot - wall) * share,
+      sign = Math.sign(to - from)
+    const stop = (t: number, end: number) => -270 + end * sign * (104 - 27.8 * t)
+    const edge = 17.65 + 4.75 * share
     // A flat lead gutter walk, a step, then the long slope with its rooflights.
-    m.quad([wall, 17.6, from], [wall, 17.6, to], [mid, 18.4, to], [mid, 18.4, from], zinc, Finish.lead)
-    m.quad([mid, 18.4, from], [mid, 18.4, to], [mid, 19.7, to], [mid, 19.7, from], 0x4c4d4a, Finish.lead)
     m.quad(
-      [mid, 19.7, from],
-      [mid, 19.7, to],
-      [foot, 22.4, to],
-      [foot, 22.4, from],
+      [wall, 17.6, stop(0, -1)],
+      [wall, 17.6, stop(0, 1)],
+      [mid, 18.4, stop(share, 1)],
+      [mid, 18.4, stop(share, -1)],
+      zinc,
+      Finish.lead,
+    )
+    m.quad(
+      [mid, 18.4, stop(share, -1)],
+      [mid, 18.4, stop(share, 1)],
+      [mid, edge, stop(share, 1)],
+      [mid, edge, stop(share, -1)],
+      0x4c4d4a,
+      Finish.lead,
+    )
+    m.quad(
+      [mid, edge, stop(share, -1)],
+      [mid, edge, stop(share, 1)],
+      [foot, 22.4, stop(1, 1)],
+      [foot, 22.4, stop(1, -1)],
       glazing,
       Finish.glassRoof,
     )
+    // The ends of the gutter walk, seen from both sides.
+    for (const end of [-1, 1])
+      for (const [a, b] of [
+        [0, share],
+        [share, 0],
+      ]) {
+        const at = (t: number, high: boolean): [number, number, number] => [
+          wall + (foot - wall) * t,
+          high ? 17.65 + 4.75 * t : 17.6 + (0.8 * t) / share,
+          stop(t, end),
+        ]
+        m.quad(at(a, false), at(b, false), at(b, true), at(a, true), 0x5c5d59, Finish.lead)
+      }
   }
 }
 
@@ -421,11 +457,12 @@ export function grandPalais(m: Mass) {
   aisles(m)
   west(m)
   m.at(-99, 0, -271, 0, () => vaultPair(m))
+  // The southern chariot was sighted in A46137S, the northern one mirrors it.
   // Stone piers at the four corners of the nave carry the bronze chariots on
   // the avenue and seated groups on the garden side.
   for (const [x, z, bearing, bronzes] of [
-    [-48.6, -163.4, -45, true],
-    [-48.6, -377, -135, true],
+    [-49, -171.5, -45, true],
+    [-49, -369.5, -135, true],
     [-131.4, -163, 45, false],
     [-131.4, -377.4, 135, false],
   ] as const) {
