@@ -42,9 +42,19 @@ async function exercise(mobile, part = 'all') {
   })
   page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
   if (quick)
-    await page.route(/\/world-[^/]*\.js/, (r) =>
-      r.fulfill({ contentType: 'text/javascript', body: 'export const world = async () => () => {}' }),
-    )
+    await page.route(/\/world-[^/]*\.js/, async (r) => {
+      // The bundler names the exports, and wraps them once another page shares the file.
+      const names = /export\s*\{([^{}]*)\}\s*;?\s*$/.exec(await (await r.fetch()).text())?.[1] ?? 'world'
+      const as = names.split(',').map((n) =>
+        n
+          .trim()
+          .split(/\s+as\s+/)
+          .at(-1),
+      )
+      const body = `const world = async () => () => {}; world.world = world
+export { ${as.map((n) => `world as ${n}`).join(', ')} }`
+      await r.fulfill({ contentType: 'text/javascript', body })
+    })
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (msg) => {
     // Large scans come from the museum's own server. The held copy stays if one fails.

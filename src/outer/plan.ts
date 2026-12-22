@@ -1,6 +1,9 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { cresHit } from './cresPlan.ts'
+import { officesHit } from './officesPlan.ts'
+import { presseHit } from './pressePlan.ts'
 import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
 import { moves } from '../south/sevresSites.ts'
@@ -12,6 +15,7 @@ import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
 import { pharmacieHit } from '../albert/pharmaciePlan.ts'
 import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
+import { bourgeoisHit } from '../albert/bourgeoisPlan.ts'
 import { bazarHit } from '../albert/bazarPlan.ts'
 import { sabotierHit } from '../albert/sabotierPlan.ts'
 import { tousHit } from '../albert/tousPlan.ts'
@@ -71,11 +75,18 @@ export const outer = {
   Poissonnerie: { x: -389.9, z: -63.4, bearing: -5.54 },
   Sabotier: { x: -389.9, z: -63.4, bearing: -5.54 },
   Bazar: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Bourgeois: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
   'Lower quay': { x: -389.9, z: -63.4, bearing: -5.54 },
   'Maison Carde': { x: -389.9, z: -63.4, bearing: -5.54 },
+  // The publisher Georges Crès on the esplanade, in site metres, .55 m south of plan IV as
+  // the lawn round it lies in the vertical photograph from the air.
+  Crès: { x: 0, z: 0.55, bearing: 0 },
+  // So that the trunks of esplanadeTrees.json stand in its piers.
+  'Restaurant de la Presse': { x: 0.6, z: 0.15, bearing: 0 },
+  'Station offices': { x: 0.6, z: 0.15, bearing: 0 },
   'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
@@ -87,6 +98,9 @@ export const outerSize: Partial<Record<keyof typeof outer, number>> = {
 }
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
+  '42': 'Crès',
+  '33': 'Restaurant de la Presse',
+  '34': 'Station offices',
   '62b': 'Restaurant japonais',
   '63': 'Autriche',
   '63b': 'Autriche',
@@ -111,6 +125,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '120b': 'Bazar',
   '120e': 'Tous',
   '120f': 'Mairie',
+  '120h': 'Bourgeois',
   '128': 'Bretagne',
   '136': 'Transformer',
 }
@@ -285,8 +300,10 @@ export const passages = [
 
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
-  // The tower is part of the quay it stands on.
   if (ref === '136') return quayHit(x, z, pad)
+  if (ref === '33') return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
+  if (ref === '34') return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
+  if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
   const {
     x: X,
     z: Z,
@@ -304,6 +321,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120c') return pharmacieHit(u, v, pad)
   if (ref === '120n') return poissonnerieHit(u, v, pad)
   if (ref === '120d') return sabotierHit(u, v, pad)
+  if (ref === '120h') return bourgeoisHit(u, v, pad)
   if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)

@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { beyond, edge, gates, inFair } from '../src/fair.ts'
 import { entrance, landing, lowest, move, openGround, overWater, sink, summit } from '../src/flight.ts'
-import { canLeave } from './leave.mjs'
 import { comparisonViews } from '../src/matches.ts'
 import { clearGround, places, walkable, walkingEye } from '../src/model.ts'
 
@@ -15,7 +14,8 @@ test('The outline holds every pavilion, entrance and photographer on the ground'
   assert.ok(inFair(entrance.x, entrance.z))
   for (const p of places) if (p.name !== 'Petit Palais') assert.ok(inFair(p.x, p.z), p.name)
   for (const g of gates) assert.ok(inFair(g.x, g.z) || edge(g.x, g.z).away < 25, g.name)
-  for (const m of comparisonViews) if (!m.flight) assert.ok(inFair(m.x, m.z) || canLeave(m), m.id)
+  // Two photographs of street gates solve to a few metres inside a house front.
+  for (const m of comparisonViews) if (!m.flight) assert.ok(inFair(m.x, m.z) || edge(m.x, m.z).away < 6, m.id)
 })
 test('A click beyond the fence leads to open ground just inside, facing as before', () => {
   assert.ok(outside.length > 150)

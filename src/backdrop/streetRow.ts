@@ -382,6 +382,28 @@ export const constantine: Front[] = [
   },
 ]
 
+// The rue Fabert as A-144_0046 shows it from behind: a garden with its wall
+// where a low house stands today. The wall's height is inferred.
+const fabertGarden: Front = {
+  from: [-139.5, 264.4],
+  to: [-139.7, 227.6],
+  eaves: 3.1,
+  tone: 0.92,
+  bays: [],
+  rows: [],
+  cornice: { high: 0.16, out: 0.08 },
+  thick: 0.45,
+}
+// Houses that stood lower or higher in 1925 than today's survey has them, by a
+// point on their outline. Nought is a house that was not there yet. Read off the
+// roof edges in the same plate, to about a metre and a half.
+export const changed: readonly { at: readonly [x: number, z: number]; eaves: number }[] = [
+  { at: [-139.6, 239.5], eaves: 0 },
+  { at: [-138, 479.9], eaves: 20 },
+  { at: [-146.9, 583.3], eaves: 21 },
+  { at: [-152.1, 608.2], eaves: 17 },
+]
+
 // Rows of fronts that a visitor sees from the edge of the fair, each packed
 // round its middle. Every street front that stands within `near` metres of
 // `box` (west, east, north, south) gets real depth.
@@ -392,7 +414,7 @@ export const streets: {
   fronts: readonly Front[]
 }[] = [
   { middle: [136, 380], box: [110, 125, 145, 620], near: 45, fronts: constantine },
-  { middle: [-140, 380], box: [-120, -100, 145, 625], near: 42, fronts: [] },
+  { middle: [-140, 380], box: [-120, -100, 145, 625], near: 42, fronts: [fabertGarden] },
   { middle: [-310, -170], box: [-300, -200, -160, -60], near: 75, fronts: [] },
 ]
 

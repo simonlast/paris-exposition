@@ -67,7 +67,7 @@ layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 7. Light on the lawn and lean-to is flatter and greyer than in 19.1
 8. Missing: clipped dark hedge behind the border, dark climber beside the shafts
 
-**Next:** The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.
+**Next:** The figure in front has no face, and arms that melt into the body. The photograph shows a face, arms at the sides and cut drapery.
 
 ## A45593S
 
@@ -204,7 +204,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 5. The upper window has opaque curtains where the photograph has deep glass, and the roof hedges are clipped boxes, too bright a green
 6. Large parasols on the terraces and a pale porch with a timber door are not in the photograph; the tall blue window has diamonds instead of a fan pattern
 
-**Next:** The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
+**Next:** The gilded group on the column is dull, with a blank face and a plain drum.
 
 ## A47096S
 
@@ -401,7 +401,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · be
 6. Grass humps under the bushes, hard lawn edge too close to the kerb
 7. Parasols and tables over the porch, a striped lamp post, a bright arcade interior and red and white towers are not in the plate
 
-**Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
+**Next:** Both figures on the columns are missing their true shape, folds and faces.
 
 ## A45587S
 
@@ -473,7 +473,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beau
 6. The flower border under the hedge is a flat, even band of pale mint
 7. The recess on the upper right block is nearly black
 
-**Next:** Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.
+**Next:** The relief on the walls reads as a thin line drawing without a cut edge.
 
 ## A47206S
 
@@ -521,7 +521,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 3.5 · light 2 · be
 3. The kiosk and low steps at the far right are missing.
 4. The sky is pale where the plate has a deep one.
 
-**Next:** The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.
+**Next:** The roses look like cut paper close up.
 
 ## A45590
 
@@ -588,7 +588,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 6. The left window holds a lattice and big leaves; the photograph shows vases and round ornaments
 7. The letters are a little too heavy, and one row has three bars where the photograph has four
 
-**Next:** The archer is broken: a square-topped thigh tube stands in front of the belly, the elbows have stepped collars, the head is a faceted ball and the bronze has wood grain. The plate has one slim body on tiptoe, both arms together, with a long tapering shaft.
+**Next:** The paving in front is a pale sheet whose joints dissolve.
 
 ## A45571X
 
@@ -620,7 +620,7 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 | Court behind | fail | fail | The building with the arch is missing |
 | Paving | fail | fail | A kerb and a road where the photograph has slabs |
 
-**Next:** The camera stands too far back: the photograph has a deep, close beam and one pillar left of centre, the scene shows extra pillars, the ceiling and much sky. Fit the camera and the pillar spacing again
+**Next:** The pillars are not spaced as in the photograph, which needs more height below the beam and perhaps a third row. The river side, built after A45590, fits as it is.
 
 ## A45499S
 
@@ -677,7 +677,7 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
 5. The shrubs are thin and light and push through the fence; the photograph has a dense dark mass behind it
 6. Two chairs behind the statue and bright red flowers on the far terraces are not in the photograph; its second chair by the post is missing
 
-**Next:** The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.
+**Next:** The nude is still a little waxy, and her leaves look like curled chips.
 
 ## A47152S
 
@@ -724,7 +724,7 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1
 6. Some bars of the great screen end in mid-air, and its scraps of glass look scattered
 7. The steps have too few and too regular stripes, and the ground is blank and cloudy. At the right an urn and a blank wall stand where the photograph has a dark doorway and a fuller fence
 
-**Next:** Wire screen over the door has a few loose fans on bare grey glass; the plate is packed edge to edge with overlapping fringed discs and dense darts
+**Next:** The marble is too smooth, and its drawing looks printed. The photograph's cut lines are crisp.
 
 ## A45532S
 
@@ -771,7 +771,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 6. The ground is a cloudy smear without joints or grit, and the jars show a faceted outline
 7. The nude's foliage is a crust with black holes, and a long orange flower bed crosses the view that the photograph does not show
 
-**Next:** A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
+**Next:** The figures on the columns are smooth, where the photograph has carved, gilded tiers.
 
 ## A45547
 
@@ -788,7 +788,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 2. The arched niche is a dark red disc with a few plants. The photograph has a high bank of pale flowers in it, and the arch is lighter, orange red.
 3. The ground of the avenue is smeared in long streaks. The big trees behind the garden are missing. The second statue is hidden in the bushes.
 
-**Next:** Cut the shaft tops as open leaves and fill the niche with its bank of flowers.
+**Next:** The arched niche needs its high bank of pale flowers.
 
 ## A46194S
 
@@ -804,6 +804,8 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 1. The scalloped backdrop and flower stand are a heavy flat brick red. The photograph shows a pale pink-cream fan with fine ribs and a pale stand with white pots; the posts are also too dark and too evenly red.
 2. The two statues are smooth simplified dolls. The photograph shows draped figures with folds, a clear pose and a natural outline; the scene has egg-like heads and tube-shaped bodies.
 3. The background is wrong. The photograph has dark trees behind the posts, and the round tea pavilion stands large and clear before the tower; the scene has bare blocky buildings, few trees, extra beige roofs at the left and a smaller, lower pavilion.
+
+**Next:** The two statues are smooth and simple. The photograph shows draped figures with folds.
 
 ## A45568S
 
@@ -879,7 +881,7 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 5. The bronze is a little soft and blotchy, with a simplified face and hands
 6. Striped wall panels like stretched texture on the shop front, and a kite-shaped ornament in the window
 
-**Next:** Sculpt the archer as one bronze body with a face and hands.
+**Next:** The kerb is far wider and brighter than in the photograph.
 
 ## A47099
 
@@ -975,7 +977,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 1.5 · beau
 2. Columns are matt corrugation where the plate has glossy lacquer
 3. Threads in the case make a moire pattern
 
-**Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
+**Next:** The capitals are tall cones of pebbles. The photograph has a low, wide mass with hanging bunches.
 
 ## A47102S
 
@@ -991,6 +993,8 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 1.5 · beau
 1. Dome: the photograph is thickly covered with raised, warm glass lenses, with darker ribs flush between them. The scene has a flat white cone with scattered blue and brown spots that look printed, and bright raised ribs.
 2. Climbing plants: the photograph has small, dense, muted leaves with fine trailing strands, and slim ivy columns. The scene has big, bright green leaves with white dots, and its two ivy columns are thick, blocky pillars.
 3. Sides and foreground: the photograph has a building with lace-like pattern at left, a hedge, and a low wall with a close row of chairs, with more steps and shrubs at right. The scene has a plain cream building at left, open ground and a distant townscape at right. Its walls are also darker, with coarser ribs.
+
+**Next:** The dome needs its thick cover of raised, warm lenses with darker ribs between them.
 
 ## A47967S
 
@@ -1087,4 +1091,4 @@ layout 1 · shape 1.5 · art 2.5 · materials 3 · planting 2 · light 1.5 · be
 2. Window figures are flat cut-outs under a grey veil
 3. Relief is soft clay without crisp edges
 
-**Next:** The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
+**Next:** The evergreens are thinner and paler than the dense dark ones of the photograph.
