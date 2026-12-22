@@ -27,6 +27,7 @@ function card() {
         },
       }),
       getUniformLocation: (_, name) => name,
+      uniform4fv: (name, value) => void (told[name] = value),
       uniform1i: (name, value) => void (told[name] = value),
       getParameter: () => 32,
       createBuffer: () => ({}),
@@ -86,6 +87,7 @@ function frame(renderer, scene, joined, eye) {
         return new T.Vector3(...numbers.subarray(v, v + 3)).applyMatrix4(m).toArray()
       }
       const found = call.list.map((name) => {
+        if (call.joinedShift === -(1 << 30) - 1) return corner(call.joinedBases[call.id], name)
         if (call.joinedShift !== -(1 << 30))
           return corner(image('joinedOrder')[call.id - 1 - call.joinedShift], name)
         const [base, first] = image('joinedSlots').subarray(4 * (name >> own))

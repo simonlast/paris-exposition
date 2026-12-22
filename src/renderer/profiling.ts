@@ -10,6 +10,8 @@ export interface RenderProbe {
   apart?: boolean
   // Send pieces that are out of view as well, to compare with lists of the view.
   loose?: boolean
+  // How far off a piece may be, in pixels.
+  error?: number
   frame(view: { x: number; z: number; yaw: number }): void
   present(calls: number, triangles: number): void
 }
