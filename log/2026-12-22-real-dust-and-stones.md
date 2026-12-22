@@ -18,6 +18,7 @@ Simon: "sevres arch looks fake. and the ground and stone around it ... all feels
 - Wheel tracks have relief: `rut` tilts the ground, so one lip is lit and the other shaded.
 - `kerbFoot` adds the round step of the Sèvres basin to the kerbs, so dust gathers there too.
 - Banked lawns get two rows of small uneven tufts at the foot (`bankFoot` in `src/gardens.ts`). Whole tiles sank into the curve there and bared the painted ground, which made the lawn look like a swollen cushion.
+- The pavement round the Sèvres garden is one smooth oval, up to 3 m from the halls, traced from the air photograph with its contrast raised: `sevresIsland` in `src/ground/layout.ts`. It had hard corners before. A47976 agrees within a metre in the north-west and lies 2 m farther out in the west.
 - Scans at 1024 pixels look the same as at 2048 in the scene.
 
 ## Did not work
