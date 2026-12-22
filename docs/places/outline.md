@@ -16,14 +16,14 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 | Université-Constantine (22) | A47114, plan III | The sides and back of the hall |
 | Université-Fabert (23) | A73233X, A48046S, A48047S | The far end of the hall |
 | Saint-Dominique-Fabert (21) | A47249S, plan III | The long walls and the garden end |
-| Saint-Dominique-Constantine (20) | A45673S, A45674S, plan III | The screen on the street. Janniot's bas-relief over the entrance is left out |
+| Saint-Dominique-Constantine (20) | A45673S, A45674S, plan III | The screen on the street, and the openings of the two ticket boxes on the kerb (plan III and the air photograph). Janniot's bas-relief over the entrance is left out |
 | Grenelle, both | Plan II, Levard's drawing | The pattern of the iron gates. The figures on the pedestals are left out |
 | Porte de Latour-Maubourg | A47245S, A47188S, plans V and VIII, the slanted air photographs | The board screen beyond the shop roofs, the passage under the stairs, the booths and the west side of the pylons. The words on the red boards and the notices above the parapet cannot be read, so they are left out |
 | Avenue Victor-Emmanuel III, both sides and the footbridge | Plans VII and IX, the slanted air photographs A-144_0028, 0029, 0032 and 0048 | No photograph from the ground is known. The ticket booths, turnstiles, doors, lamps, railing pattern, mouldings and colours are inferred |
 | Board fence, bills, gas lamps, Métro | A47114, A48046S, A47249S | The frames away from those views |
 | Board fence by the Porte d'Orsay, behind the gardens as far as the Porte de la Concorde, and along the avenue Victor-Emmanuel III | Lines from plans V, VI and VII, cart gates after A45693S | The boards repeat the esplanade's. East of x 132 on the quay the line follows the trees. Behind the galleries of the Champs-Élysées, which are not built, boards stand where their back walls were |
 | Porte Albert I<sup>er</sup>, the board fences on both banks as far as the Pont de l'Alma | Plans IX, X and XI | Everything above the ground. The four small pavilions with a pointed front, their turnstiles and the plank gates stand where plan XI draws them, but walls, windows and roofs are inferred. The gate at the Pont de l'Alma has plank leaves only, without its two piers |
-| Trees of the Cours Albert I<sup>er</sup> | 170 trunks read from plans IX and XI | 31 more fill gaps in the rows. Heights |
+| Trees of the Cours Albert I<sup>er</sup> | 170 trunks read from plans IX and XI | 29 more fill gaps in the rows. Heights |
 
 The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), the enclosure of the toy village to [its own page](toy-village.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
 

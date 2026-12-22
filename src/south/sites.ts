@@ -9,10 +9,12 @@ import * as hotels from './hotelSites.ts'
 import * as garden from './gardenPavilionSites.ts'
 import * as louvre from './louvreSites.ts'
 import * as diamonds from './diamantaireSites.ts'
+import * as crystal from './christofleSites.ts'
 import * as shop from './goldscheiderSites.ts'
+import { copenhagenHit } from './copenhagenSites.ts'
 import * as gates from '../gates/plan.ts'
 
-const all = [towers, court, mulhouse, sevres, hotels, louvre, garden, diamonds, shop, gates]
+const all = [towers, court, mulhouse, sevres, hotels, louvre, garden, diamonds, shop, crystal, gates]
 const solids = new Map<string, Solid[]>(all.flatMap((m) => Object.entries(m.solids)))
 const moves = new Map<string, Move>(all.flatMap((m) => Object.entries(m.moves)))
 
@@ -25,13 +27,15 @@ const keys = (ref: string, x: number, z: number) => {
 }
 type Site = { ref: string; x: number; z: number; w: number; d: number; h: number; rot: number }
 export function relocate<P extends Site>(p: P): P {
-  if (p.z < 200 || Math.abs(p.x) > 130) return p
+  if ((p.z < 200 && p.ref !== '45') || Math.abs(p.x) > 130) return p
   for (const k of keys(p.ref, p.x, p.z)) if (moves.has(k)) return { ...p, ...moves.get(k) }
   return p
 }
 // Undefined leaves the plain rectangle test in charge.
 export function southHit(p: Site, x: number, z: number, pad: number): boolean | undefined {
-  if (p.z < 200 || Math.abs(p.x) > 130) return
+  // The twins share a plot. Each keeps its own half.
+  if (p.ref === '43') return p.z < 172.58 === z < 172.58 && copenhagenHit(x, z, pad)
+  if ((p.z < 200 && p.ref !== '45') || Math.abs(p.x) > 130) return
   for (const k of keys(p.ref, p.x, p.z)) {
     const list = solids.get(k)
     if (!list) continue

@@ -15,7 +15,31 @@ const clip = new T.Vector4(),
   plane = new T.Plane(),
   centre = new T.Vector3()
 
-export function stillWater(width: number, depth: number) {
+function surface(w: number, d: number, step: number) {
+  if (!step) return new T.PlaneGeometry(w, d)
+  const [a, b, c, e] = [w / 2, d / 2, w / 2 - step, d / 2 - step]
+  const ring = [
+    [a, e],
+    [c, e],
+    [c, b],
+    [-c, b],
+    [-c, e],
+    [-a, e],
+    [-a, -e],
+    [-c, -e],
+    [-c, -b],
+    [c, -b],
+    [c, -e],
+    [a, -e],
+  ]
+  return new T.ShapeGeometry(new T.Shape(ring.map(([x, y]) => new T.Vector2(x, y))))
+}
+// `corner` is the side of a square step cut out of every corner.
+export function stillWater(
+  width: number,
+  depth: number,
+  { corner: step = 0, reach = poolMirror.reach } = {},
+) {
   const target = new T.WebGLRenderTarget(1, 1, { ...viewTarget, resolveDepthBuffer: false })
   const uniforms = {
     reflection: { value: target.texture },
@@ -46,8 +70,8 @@ export function stillWater(width: number, depth: number) {
       #include <colorspace_fragment>
     }`,
   })
-  const water = new T.Mesh(new T.PlaneGeometry(width, depth).rotateX(-Math.PI / 2), material)
-  water.name = 'Swedish basin'
+  const water = new T.Mesh(surface(width, depth, step).rotateX(-Math.PI / 2), material)
+  water.name = 'Still water'
   const mirror = new T.PerspectiveCamera()
   let ready = false,
     busy = false
@@ -56,7 +80,7 @@ export function stillWater(width: number, depth: number) {
     if (busy || !lens.isPerspectiveCamera) return
     centre.setFromMatrixPosition(water.matrixWorld)
     const level = centre.y
-    if (eye.position.distanceTo(centre) > poolMirror.reach || eye.position.y <= level) {
+    if (eye.position.distanceTo(centre) > Math.min(reach, poolMirror.reach) || eye.position.y <= level) {
       uniforms.mirrored.value = 0
       return
     }

@@ -552,19 +552,19 @@ function caseGoods(kind: number) {
     // Pale threads fanned from one point high in the long pane, over a dark
     // hill of stuff, with two cards.
     const threads = new Bits()
-    for (let i = 0; i < 170; i++) {
-      const t = clamp((i + 1.6 * (roll() - 0.5)) / 169),
+    for (let i = 0; i < 150; i++) {
+      const t = clamp((i + 1.6 * (roll() - 0.5)) / 149),
         side = t < 0.34
       const a: V3 = [0.25 + 0.05 * roll(), lo + 1.77, z + 0.06 + 0.08 * roll()]
       const b: V3 = side
         ? [-0.695, lo + 1.76 - 1.72 * (t / 0.34) ** 0.8 + 0.03 * roll(), z + 0.14]
         : [-0.66 + 1.22 * ((t - 0.34) / 0.66), lo + 0.03, z + 0.17 - (t > 0.85 ? 0.14 : 0)]
-      threads.thread(a, b, 0.0024, [0xffffff, 0xf3ead2, 0xffffff][i % 3])
+      threads.thread(a, b, 0.0024, [0xa9aba7, 0x9c9b92, 0xb9bab5][i % 3])
     }
     parts.push(threads.build())
     // The pane is dark behind them, as if the case were hung with a deep cloth.
-    parts.push(slab(0, lo - 0.01, front - 0.15, 1.385, 1.8, 0.01, 0x3b3f40))
-    for (const s of [-1, 1]) parts.push(slab(s * 0.686, lo - 0.01, front - 0.05, 0.008, 1.8, 0.2, 0x4a4e4e))
+    parts.push(slab(0, lo - 0.01, front - 0.15, 1.385, 1.8, 0.01, (_, y) => (y > lo + 1.2 ? 0x8d9294 : y > lo + 0.3 ? 0x70767a : 0x84857f)))
+    for (const s of [-1, 1]) parts.push(slab(s * 0.686, lo - 0.01, front - 0.05, 0.008, 1.8, 0.2, 0x8a8d8a))
     parts.push(
       sheet(16, 8, (u, v) => {
         const p = 1.1 * Math.exp(-(((u - 0.55) / 0.27) ** 2)) + 0.06 * Math.sin(u * 40) * (1 - v)
@@ -573,8 +573,25 @@ function caseGoods(kind: number) {
     )
     parts.push(card(0.2, lo + 0.02, z + 0.12, 0.3, 0.24, 5, -0.16), card(0.32, lo + 0.68, z + 0.02, 0.2, 0.15, 3))
   } else if (kind === 1) {
-    parts.push(slab(0, lo + 0.62, z, 1.24, 0.012, 0.24, 0xa9b8b2), slab(0, lo + 1.16, z, 1.24, 0.012, 0.24, 0xa9b8b2))
-    for (const [i, y] of [0, 0.632, 1.172].entries()) parts.push(...stock(33 + i, -0.16, lo + y, z - 0.03, 0.86, sets[1]))
+    // A white board with a ledge, a pale fringed cloth hung from it and a dark
+    // picture standing below, with a few pots before it. A47099.
+    parts.push(slab(0, lo, z - 0.13, 1.38, 1.8, 0.012, 0xd9d8d0), slab(0, lo + 1.58, z - 0.06, 1.38, 0.2, 0.12, 0x3a302a))
+    for (const [y, tall] of [[1.26, 0.05], [1.21, 0.022]]) parts.push(slab(0, lo + y, z - 0.09, 1.34, tall, 0.07, tall > 0.03 ? 0xe9e7de : 0x6b655c))
+    parts.push(
+      sheet(90, 10, (u, v) => {
+        const f = 0.014 * Math.sin(u * 71 + 1.5 * Math.sin(u * 13)) * (1.2 - v) + 0.007 * Math.sin(u * 163)
+        return [-0.6 + 1.2 * u, lo + 0.62 + 0.59 * v - 0.02 * Math.sin(u * 47) * (1 - v), z - 0.07 + f]
+      }, (x, y, d) => (Math.sin(x * 210) > 0.75 && y < lo + 1.05 ? 0xa3a29a : d > z - 0.07 ? 0xe6e4db : 0xbfbdb2)),
+    )
+    parts.push(slab(-0.12, lo + 0.02, z - 0.06, 0.94, 0.6, 0.03, 0x8a7a5c))
+    // The picture itself cannot be read: only its dark mottled tone.
+    parts.push(
+      sheet(40, 26, (u, v) => [-0.56 + 0.88 * u, lo + 0.05 + 0.54 * v, z - 0.042], (x, y) => {
+        const q = Math.sin(x * 31 + 3 * Math.sin(y * 17)) * Math.sin(y * 37 + 2 * Math.sin(x * 23))
+        return q > 0.35 ? 0x56544a : q > -0.2 ? 0x403f38 : 0x2c2d2a
+      }),
+    )
+    parts.push(...stock(33, -0.02, lo, z + 0.07, 0.8, sets[1]))
   } else if (kind === 2) {
     // Printed squares pinned in a cascade, gloves and a card.
     for (const [i, [u, y, r]] of [[-0.35, 1.05, 0.12], [0.02, 0.85, -0.2], [0.34, 1.12, 0.3], [-0.2, 0.42, 0.42], [0.3, 0.38, -0.1]].entries()) {

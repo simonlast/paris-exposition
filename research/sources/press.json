@@ -55,6 +55,20 @@
   ],
   "image": "photos/archive/champagne-tower.jpg"
  },
+ "pc-christofle": {
+  "type": "photograph",
+  "title": "Pavillon de Christofle et Baccarat",
+  "maker": "A.N., Paris",
+  "date": "1925",
+  "archive": "National Gallery of Victoria",
+  "link": "https://www.ngv.vic.gov.au/explore/collection/work/80193",
+  "licence": "Public domain",
+  "shows": "The front and the south end, with Chassaing’s panels, the clipped box on the roof and a shaft of Lambert’s garden.",
+  "supports": [
+   "45"
+  ],
+  "image": "photos/pc-christofle.jpg"
+ },
  "pc-concorde": {
   "type": "photograph",
   "title": "Porte de la Concorde",
@@ -96,7 +110,7 @@
   "supports": [
    "H"
   ],
-  "image": "photos/archive/esplanade-gate.jpg"
+  "image": "photos/pc-esplanade-gate.jpg"
  },
  "pc-esplanade-general": {
   "type": "photograph",

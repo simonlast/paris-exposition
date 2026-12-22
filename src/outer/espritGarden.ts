@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { bush, cone, globe, ledge, turfed } from '../gardens.ts'
+import { grow } from '../bedding.ts'
 import { group, groundBox } from '../kit.ts'
 import { painting } from '../paintings.ts'
 import { salon } from './espritRoom.ts'
@@ -173,9 +174,13 @@ export function espritGrounds() {
     )
     if (i % 2) plant(x + 0.4, near(x) + 1.5, 0.45, 0.7 + 0.2 * Math.sin(i))
   }
-  // A narrow column of thuja, widest above the middle.
-  globe(0.5, 1.4, 0.68, 1.35, rise(0.5, 1.4) - 0.05)
-  globe(0.47, 1.38, 0.78, 1.5, rise(0.5, 1.4) + 0.72)
+  // A narrow dark thuja with ragged leaders of unequal height, tallest behind.
+  const foot = rise(0.5, 1.4) - 0.06
+  grow('cypress', [
+    { x: 0.42, y: foot, z: 1.36, size: 0.8, height: 1.15, turn: 0.7, shade: 0.55 },
+    { x: 0.6, y: foot, z: 1.42, size: 0.72, height: 0.92, turn: 2.9, shade: 0.5 },
+    { x: 0.5, y: foot, z: 1.52, size: 0.66, height: 0.74, turn: 4.4, shade: 0.45 },
+  ])
   // Full laurels crowd the steps on both sides.
   for (const [x, z, r, h] of [
     [-1.75, 1.35, 0.75, 1.5],
@@ -204,7 +209,8 @@ export function espritGrounds() {
     [14.6, -13.6, 0.7, 1.1],
   ])
     plant(x, z, r, h)
-  globe(21, 7.4, 1, 1.05, 0.02)
+  bush(21, 7.4, 0.62, 1.05, 0.02)
+  bush(20.6, 7.9, 0.5, 0.8, 0.02)
   for (const [x, z, r, h] of [
     [21.8, 3.9, 0.7, 0.9],
     [22.8, 3.1, 0.6, 0.7],
@@ -269,5 +275,37 @@ export function espritGrounds() {
       0,
       { tone: 0x6b5a45 },
     ),
+  )
+  // Leafy shoots break from the trunk and both limbs under the round eye. They
+  // reach out and hang, thickest to the left and right of the fork, with bare
+  // wood between them (CNAM-II-65 and the view from the garden).
+  const shoot = (x: number, y: number, z: number, bearing: number, lift: number, size: number, turn: number) => ({
+    x,
+    y,
+    z,
+    size,
+    height: size * 1.25,
+    turn,
+    tilt: new Vector3(Math.cos(bearing), lift, Math.sin(bearing)).normalize(),
+    shade: 0.35,
+  })
+  grow(
+    'shoot',
+    [
+      [2.62, 4.75, -4.1, 2.9, 0.1, 0.95],
+      [2.66, 4.9, -4.08, 0.4, 0.25, 0.8],
+      [2.64, 5.25, -4.12, 3.5, -0.1, 1.25],
+      [2.64, 5.35, -4.1, 2.3, 0.2, 1.1],
+      [2.75, 5.45, -4.05, 0.1, -0.15, 1.3],
+      [2.85, 5.72, -3.98, 0.9, 0.05, 1.15],
+      [2.58, 5.9, -4.08, 3.1, 0.3, 1.35],
+      [2.5, 6.25, -4.06, 2.4, -0.2, 1.3],
+      [2.97, 6.1, -3.92, 5.9, 0.1, 1.2],
+      [3.08, 6.45, -3.84, 0.3, -0.1, 1.35],
+      [2.42, 6.6, -4.03, 3.8, 0.15, 1.2],
+      [2.7, 6.5, -4.14, 5, 0.1, 1.1],
+      [2.28, 7.15, -3.99, 3, -0.1, 1.4],
+      [3.2, 6.95, -3.78, 0.9, 0, 1.35],
+    ].map(([x, y, z, bearing, lift, size], i) => shoot(x, y, z, bearing, lift, size, i * 2.4)),
   )
 }

@@ -54,6 +54,9 @@ const own = new Set<T.Material>([glazing, quay, flags])
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+// A name beginning 'cast' is bronze: dark, with small hard lights on it.
+const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
+paintedMetal.userData.bankShadow = true
 const pond = pondWater()
 // Black lacquer shows what stands before it and next to nothing of its own, so
 // its vertex paint is the strength of the mirror.
@@ -97,10 +100,10 @@ export function group(x: number, y: number, z: number, bearing: number, fn: () =
   root = prev
 }
 // Scale everything placed inside, for a building whose fit fixes its
-// proportions and another source its size.
-export function sized(scale: number, fn: () => void) {
+// proportions and another source its size. `rise` is the scale of its heights.
+export function sized(scale: number, fn: () => void, rise = scale) {
   const prev = root
-  root = root.clone().scale(new T.Vector3(scale, scale, scale))
+  root = root.clone().scale(new T.Vector3(scale, rise, scale))
   fn()
   root = prev
 }
@@ -262,6 +265,24 @@ export function drum(
     Math.PI / sides,
   )
 }
+// A drum whose sides stay flat, with a crisp edge between them.
+export function prism(
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  c: number,
+  sides = 8,
+  taper = 1,
+) {
+  const shape = () => {
+    const g = new T.CylinderGeometry(taper, 1, 1, sides).toNonIndexed()
+    g.computeVertexNormals()
+    return g
+  }
+  place('f' + sides + ':' + taper, shape, x, y + h / 2, z, r, h, r, c, 0, Math.PI / sides)
+}
 export function oval(
   x: number,
   y: number,
@@ -371,7 +392,9 @@ export function flush(scene: T.Scene, ground: T.Material) {
             ? pond
             : shape.name.startsWith('glazed')
               ? paintedGlass
-              : paint
+              : shape.name.startsWith('cast')
+                ? paintedMetal
+                : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

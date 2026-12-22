@@ -4,15 +4,16 @@
 // sides are inferred.
 import * as T from 'three'
 import { both, group, relief } from '../kit.ts'
-import { dice, fuse, painted, slab, turned, type V3 } from '../southKit.ts'
+import { dice, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { bar } from './diamantaires.ts'
+import { mix } from './plumet.ts'
 import { gates } from './ironGateSites.ts'
 import { tiledFace, type Edge } from './roofTiles.ts'
 import { kiosk } from './kioskSites.ts'
 
-const wood = 0x7b4f36,
-  deep = 0x57382a,
-  worn = 0x92664a
+const wood = 0x9a6843,
+  deep = 0x744c36,
+  worn = 0xb48458
 const { half, eave, peak, post } = kiosk
 
 function roof() {
@@ -181,11 +182,12 @@ function mast() {
   const foot = turned(
     [
       [0.62, 0],
-      [0.62, 0.1],
-      [0.5, 0.2],
-      [0.26, 0.5],
-      [0.2, 0.62],
-      [0.17, 1.4],
+      [0.62, 0.12],
+      [0.5, 0.22],
+      [0.31, 0.52],
+      [0.27, 0.66],
+      [0.25, 1.32],
+      [0.17, 1.42],
     ],
     8,
     pale,
@@ -195,9 +197,9 @@ function mast() {
     turned(
       [
         [0.15, 1.38],
-        [0.1, 4.2],
-        [0.045, 4.3],
-        [0.04, 5.9],
+        [0.105, 4.2],
+        [0.07, 4.3],
+        [0.058, 5.9],
         [0.12, 5.93],
         [0.12, 5.97],
         [0.035, 6.0],
@@ -208,43 +210,51 @@ function mast() {
         [0, 6.9],
       ],
       12,
-      (_x, y) => (y > 4.25 ? 0xaeaca3 : pale),
+      (_x, y) => (y > 4.25 ? 0xcac6ba : pale),
     ),
   )
 }
-// Leaves and paper flowers on a cord between the two gateways.
+// A cord between the two gateways hung with dry leaves and faded strips,
+// close together and of uneven length, as A45560S shows them in the sun.
 function garland() {
   const parts: T.BufferGeometry[] = []
   const [near, far] = gates
   const roll = dice(97)
-  const from: V3 = [near.x, near.y + 4.35, near.z - near.wide],
-    to: V3 = [far.x, far.y + 4.35, far.z]
+  const from: V3 = [near.x, near.y + 3.45, near.z - near.wide],
+    to: V3 = [far.x, far.y + 3.05, far.z]
   const at = (t: number): V3 => [
     from[0] + (to[0] - from[0]) * t,
-    from[1] + (to[1] - from[1]) * t - 0.95 * 4 * t * (1 - t),
+    from[1] + (to[1] - from[1]) * t - 0.62 * 4 * t * (1 - t),
     from[2] + (to[2] - from[2]) * t,
   ]
   for (let i = 0; i < 40; i++) parts.push(bar(at(i / 40), at((i + 1) / 40), 0.012, 0x6d6248))
-  const tones = [0x8a8a4c, 0xa39a5a, 0xc2a95c, 0x737a42, 0xd8c48a, 0xb87f4a]
-  for (let i = 0; i < 620; i++) {
-    const p = at(roll()),
-      a = roll() * 6.283,
-      r = 0.02 + 0.075 * roll()
-    const leaf = new T.CircleGeometry(0.03 + 0.022 * roll(), 6)
-      .scale(1, 0.55, 1)
-      .rotateX(roll() * 6)
-      .rotateY(roll() * 6)
-      .rotateZ(roll() * 6)
-      .translate(
-        p[0] + r * Math.cos(a),
-        p[1] + r * Math.sin(a) - 0.05 * roll(),
-        p[2] + 0.04 * (roll() - 0.5),
+  const tones = [0x5f594c, 0x524c40, 0x6b6557, 0x4a453a, 0x4a4b3e, 0x5c5345]
+  const strands = 190
+  for (let i = 0; i < strands; i++) {
+    const p = at((i + 0.2 + 0.6 * roll()) / strands),
+      long = 0.14 + 0.26 * roll() ** 1.4,
+      wide = 0.022 + 0.02 * roll(),
+      turn = roll() * Math.PI,
+      curl = 0.9 * (roll() - 0.5),
+      drift = 0.05 * (roll() - 0.5),
+      tone = tones[Math.floor(roll() * tones.length)]
+    const strip = (back: boolean) =>
+      sheet(
+        1,
+        6,
+        (u, v): V3 => {
+          const a = turn + curl * v * 3,
+            w = (u - 0.5) * wide * (1 - 0.75 * v ** 4)
+          return [
+            p[0] + Math.cos(a) * w + drift * v * v,
+            p[1] - long * v + 0.012 * Math.sin(v * 9 + i),
+            p[2] + Math.sin(a) * w + 0.02 * Math.sin(v * 6 + i),
+          ]
+        },
+        (_x, y) => mix(tone, 0x7d7768, Math.max(0, 0.35 * Math.sin(y * 50 + i))),
+        back,
       )
-    const back = leaf.clone()
-    back.index!.array.reverse()
-    back.attributes.normal.array.forEach((v, k, n) => (n[k] = -v))
-    const tone = tones[Math.floor(roll() * tones.length)]
-    parts.push(painted(leaf, tone), painted(back, tone))
+    parts.push(strip(false), strip(true))
   }
   return fuse(...parts)
 }

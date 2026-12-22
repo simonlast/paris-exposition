@@ -455,9 +455,9 @@ function display(side) {
       run = wrist.clone().sub(elbow).normalize()
     const sleeve = blend(
       0.025,
-      capsule(shoulder, elbow, 0.045, 0.036),
-      capsule(elbow, full, 0.036, 0.037),
-      capsule(full, wrist, 0.036, 0.022),
+      capsule(shoulder, elbow, 0.052, 0.036),
+      capsule(elbow, full, 0.036, 0.041),
+      capsule(full, wrist, 0.039, 0.022),
     )
     const near = (p) => Math.exp(-((p.distanceTo(elbow) / 0.075) ** 2))
     const beyond = (p, q) => p.clone().sub(q).dot(run)
@@ -466,11 +466,12 @@ function display(side) {
         Math.max(
           // Slack cloth: long slanting folds, pinched at the elbow and the cuff.
           sleeve(p) -
-            0.007 * near(p) -
-            0.007 *
-              Math.max(0, Math.sin(p.y * 74 + p.x * 52 + 38 * p.z + 2 * noise(p.x * 2, p.y * 2))) **
-                1.6 -
-            0.004 * near(p) * Math.sin(p.y * 170 - p.x * 90 + 60 * p.z),
+            0.005 * near(p) -
+            0.008 *
+              (1 -
+                Math.abs(Math.sin(p.y * 43 + p.x * 35 + 30 * p.z + 2.6 * noise(p.x * 2, p.y * 2)))) **
+                1.5 -
+            0.009 * near(p) * (1 - Math.abs(Math.sin(p.y * 88 - p.x * 60 + 45 * p.z))) ** 1.4,
           p.distanceTo(wrist) < p.distanceTo(shoulder) ? beyond(p, cuff) : -1,
         ),
       [shoulder, elbow, cuff],
@@ -562,17 +563,20 @@ function display(side) {
       { both: true, ...opts },
     )
   }
-  // A soft skin thrown down on the floor of the window. Its folds are round on
-  // top and meet in sharp valleys, and they run together where it was dropped.
+  // A dressed skin thrown down on the floor of the window. Supple leather lies
+  // flat between a few narrow ridges, which run together where it was dropped.
   function heap(x, z, w, d, hue, { lift = 0.05, seed = 1, turn = 0 } = {}) {
     const c = Math.cos(turn),
       s = Math.sin(turn)
     const fold = (a, b, way, close, k) => {
       const run = a * Math.cos(way) + b * Math.sin(way),
         side = b * Math.cos(way) - a * Math.sin(way)
-      return Math.abs(
-        Math.sin(run * close + 1.7 * Math.sin(side * 3.1 + k) + 0.8 * Math.sin(side * 7.3 - 2 * k) + k),
+      const wave = Math.hypot(
+        Math.sin(run * close + 1.3 * Math.sin(side * 2.3 + k) + 0.5 * Math.sin(side * 4.9 - 2 * k) + k),
+        0.13,
       )
+      // Ridges rise and die away along their length.
+      return Math.max(0, 1 - wave) ** 1.35 * (0.55 + 0.45 * Math.sin(side * 3.7 + 2.3 * k))
     }
     grid(
       132,
@@ -592,10 +596,10 @@ function display(side) {
           out = far
         const body = 1 - out ** 2.6
         const slack =
-          0.55 * fold(px, py, seed * 1.3, 3.4, seed) +
-          0.3 * fold(px, py, seed * 1.3 + 0.9, 7.3, seed * 2.1) +
-          0.15 * fold(px, py, seed * 2.2 - 0.7, 14.5, seed * 0.7)
-        const h = body * (0.02 + lift * 0.62) * (0.3 + 0.85 * slack) + 0.007 * out * slack
+          0.95 * fold(px, py, seed * 1.3, 3.1, seed) +
+          0.55 * fold(px, py, seed * 1.3 + 0.55, 5.7, seed * 2.1) +
+          0.22 * fold(px, py, seed * 1.3 - 0.4, 11, seed * 0.7)
+        const h = body * (0.018 + lift * 0.44) * (0.22 + 0.9 * slack) + 0.012 * out * slack
         const i = (px * w) / 2,
           j = (py * d) / 2
         return V(
@@ -1298,6 +1302,9 @@ function thin({ p, n, c, index, runs }) {
 
 // The carved panels above the windows: flat floors with crisp edges, cut into
 // a plain wall and a shade darker than it, as in the plate.
+// The plate shows the ground among the figures paler than the wall, so the wall
+// itself is kept a little below white. gant.ts gives these two panels a lighter coat.
+const ground = 0.93
 function panel(name) {
   const { half, low, high } = gantPanel
   const out = { p: [], n: [], c: [], index: [] }
@@ -1306,6 +1313,49 @@ function panel(name) {
     return [v, v * (0.93 + 0.07 * t), v * (0.84 + 0.16 * t)]
   }
   const front = V(0, 0, 1)
+  // Light and shade of the panel in the two averaged plates, 1 on the plain wall.
+  // It fades out above the letters, which stand in the same picture.
+  const plate = PNG.sync.read(readFileSync(here(`gant-${name}.png`)))
+  const seen = (x, y) => {
+    const px = Math.min(plate.width - 1.01, Math.max(0, (x + 1.8) * 200)),
+      py = Math.min(plate.height - 1.01, Math.max(0, (1.6 - y) * 200))
+    const [i, j] = [Math.floor(px), Math.floor(py)],
+      at = (i, j) => plate.data[(j * plate.width + i) * 4]
+    const v =
+      (at(i, j) * (1 - px + i) + at(i + 1, j) * (px - i)) * (1 - py + j) +
+      (at(i, j + 1) * (1 - px + i) + at(i + 1, j + 1) * (px - i)) * (py - j)
+    const edge = Math.min(1, (1.8 - Math.abs(x)) / 0.25, (1.58 - y) / 0.2, (y - 0.2) / 0.07)
+    return ((v - 157) / 400) * Math.max(0, edge)
+  }
+  // Earcut leaves long triangles. Halve the longest side of each until the tone
+  // has points to stand on. Neighbours share the rule, so no seam opens.
+  const fine = (first, size, tone) => {
+    const mids = new Map()
+    const todo = out.index.splice(first),
+      done = []
+    while (todo.length) {
+      const t = todo.splice(-3)
+      const sides = [0, 1, 2].map((i) => out.p[t[i]].distanceTo(out.p[t[(i + 1) % 3]]))
+      const i = sides.indexOf(Math.max(...sides))
+      if (sides[i] < size) {
+        done.push(...t)
+        continue
+      }
+      const [a, b, c] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]]
+      const key = Math.min(a, b) + ' ' + Math.max(a, b)
+      if (!mids.has(key)) {
+        mids.set(key, out.p.length)
+        const p = out.p[a].clone().add(out.p[b]).multiplyScalar(0.5)
+        out.p.push(p)
+        out.n.push(out.n[a])
+        out.c.push(shade(tone(p.x, p.y)))
+      }
+      const m = mids.get(key)
+      todo.push(a, m, c, m, b, c)
+    }
+    for (const i of done) out.index.push(i)
+  }
+  const plain = (x, y) => ground * (1 + 1.25 * seen(x, y))
   // `floor` gives the height and tone at a point.
   const flat = (rim, holes, floor, normal = front) => {
     const k = out.p.length,
@@ -1318,7 +1368,7 @@ function panel(name) {
     }
     for (const t of ShapeUtils.triangulateShape(a, b)) out.index.push(...t.map((i) => k + i))
   }
-  const wall = () => [0, 1]
+  const wall = (x, y) => [0, plain(x, y)]
   const pieces = animals[name].map((piece) => ({ ...piece, ring: outline(piece) }))
   const edges = merged(pieces.map((piece) => piece.ring))
   const rim = [
@@ -1342,16 +1392,22 @@ function panel(name) {
         [],
         wall,
       )
+  fine(0, 0.03, plain)
   // The figure stands round inside its sunk outline. It rises from the foot of
   // the cut, quickly at first, over 3 cm or to the middle of a thin limb. In the
   // plate each piece is dark on its upper left and fades from there.
-  pieces.forEach(({ ring, deep, tone }, i) => {
+  pieces.forEach(({ ring, deep: cut, tone }, i) => {
+    const deep = 0.42 * cut
     const across = ring.map(([x, y]) => 0.8 * y - 0.6 * x),
       [low, high] = [Math.min(...across), Math.max(...across)]
     const n = ring.length,
       flush = i * 0.00013
     const paint = (x, y, up) =>
-      tone + 0.1 * (0.6 - (0.8 * y - 0.6 * x - low) / (high - low)) - 0.07 * (1 - up)
+      ground *
+      (1 +
+        0.3 * (tone - 1 + 0.1 * (0.6 - (0.8 * y - 0.6 * x - low) / (high - low))) +
+        2 * seen(x, y) -
+        0.05 * (1 - up))
     const inner = ring.map(([x, y], k) => {
       const a = ring[(k + n - 1) % n],
         b = ring[(k + 1) % n],
@@ -1392,7 +1448,7 @@ function panel(name) {
     const first = out.p.length
     for (const row of rows)
       for (const q of row) {
-        out.p.push(V(q.x, q.y, Math.max(q.z, -0.0275)))
+        out.p.push(V(q.x, q.y, Math.max(q.z, -0.0148)))
         out.n.push(q.normal)
         out.c.push(shade(paint(q.x, q.y, q.up)))
       }
@@ -1401,28 +1457,32 @@ function panel(name) {
         const [a, b] = [first + r * n + k, first + r * n + ((k + 1) % n)]
         out.index.push(a, b, b + n, a, b + n, a + n)
       }
+    const capped = []
     const cap = rows.at(-1).map(({ x, y }) => new Vector2(x, y))
     for (const t of ShapeUtils.triangulateShape(cap, []))
-      out.index.push(...t.map((k) => first + (rows.length - 1) * n + k))
+      capped.push(...t.map((k) => first + (rows.length - 1) * n + k))
+    const from = out.index.length
+    out.index.push(...capped)
+    fine(from, 0.03, (x, y) => paint(x, y, 1))
   })
-  const deep = -0.0275
+  const deep = -0.0148
   for (const [[ax, ay], [bx, by]] of edges) {
     const k = out.p.length,
       side = V(ay - by, bx - ax, 0).normalize()
     out.p.push(V(ax, ay, deep), V(bx, by, deep), V(bx, by, 0), V(ax, ay, 0))
     out.n.push(side, side, side, side)
     // The foot of a cut sees less of the sky than its lip.
-    out.c.push(shade(0.74), shade(0.74), shade(0.96), shade(0.96))
+    out.c.push(shade(0.8), shade(0.8), shade(0.92), shade(0.92))
     out.index.push(k, k + 2, k + 1, k, k + 3, k + 2)
   }
-  return out
+  return { ...out, runs: [[out.index.length, 0.0006]] }
 }
 
 // Kept as whole numbers: positions in 8192nds of a metre.
 const chunks = [Uint32Array.of(0x444e4147)]
 for (const side of ['south', 'north', 'leap', 'ridge']) {
   const carved = side === 'leap' || side === 'ridge'
-  const g = carved ? panel(side) : thin(display(side)),
+  const g = carved ? thin(panel(side)) : thin(display(side)),
     n = g.p.length
   const position = new Int16Array(n * 4),
     normal = new Int8Array(n * 4),

@@ -14,6 +14,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
+- Open, from `pc-esplanade-gate`: the pale lamp post 7.7 m high with two hanging lights on a round refuge at x 16.2, z -244.2, the low flower bed between it and the gate, and the seated stone group beside the Petit Palais steps (x 39, z -260, under 2 m high).
 
 ## Porte d'Orsay
 
@@ -95,6 +96,25 @@ A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/oute
 - Rope and dark rooms: visitors looked in from the door, so nobody enters.
 - Open: the walls of the house across the court, which no photograph shows; the neighbours, Franche-Comté and Le Clos normand, are still plain blocks.
 
+## Transformer tower and the lower quay (plot 136)
+
+By Pierre Patout for the Compagnie générale d'électricité. Code in `src/outer/transformer.ts`, `src/albert/quay.ts`, `src/albert/quayWalls.ts` and `src/albert/carde.ts`. [Measurements](../../research/atlas/transformer.md).
+
+- Behind the French village the bank has two levels: the Cours with its parapet, a strip of trees, then a quay 2.3 m lower. `lowerQuay` in `src/albert/quay.ts` holds its ends, walls, steps and height. Visitors walk down the steps beside the house.
+- It ends at plate x 22, just before the village restaurant, which is still a plain block at street level. Move `east` there, and `lowerQuayRun` in `src/landscape.ts` with it, once that is built.
+- The young trees beside the tower have their own heights in `src/gates/albertTrees.ts`. Full-grown ones hide it.
+- `gasLamp` is the street lamp of the Cours. Use it for the rest of the village.
+- Open: what stood on the lower quay besides the houses, and the rest of the steps on the plan.
+
+## The Soviet pavilion (plot 84)
+
+By Konstantin Melnikov. Code in `src/outer/ussr.ts`, measures in `src/outer/ussrPlan.ts`, the sign in `src/outer/ussrSign.ts`. [Measurements](../../research/atlas/ussr.md).
+
+- Two timber halls with a stair up, across and down between them, under five pairs of crossed boards. The plan is the same turned half round, so one half is modelled and turned.
+- Two of its photographs were taken before the hall of plot 85 stood in front of it. The fair of May 1925 has that hall, so we keep it, and `near` cuts it out of those two views.
+- The vertical air photograph sets its place. The slanted one is about 4 m off here and only serves for shapes.
+- Open: the east end repeats the west end. The long outer walls, the rooms and the goods on the racks are inferred.
+
 ## Plans from the official report
 
 The report's plans show the walls of every pavilion. They are for measuring and are not published here. On plan VII, turned 180 degrees, one metre is 12.74 pixels and north leans 6.5 degrees. The two north pylons of the bridge tie it to the scene to about 1.5 m.
@@ -113,3 +133,4 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
 - The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51).
+- Its signs are drawn letter by letter in `src/signs/relais.ts`. A surface that ends in the plane of a wall flickers there, so roof floors and side walls stop 2 to 5 cm short.

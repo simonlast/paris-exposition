@@ -1,6 +1,7 @@
 import * as T from 'three'
 import kerbs from './kerbs.json' with { type: 'json' }
 import concorde from './concordeKerbs.json' with { type: 'json' }
+import { albertKerbs } from '../albert/kerbs.ts'
 import { kerbWidth, roadway, verge, vergeHeight } from './layout.ts'
 import { settle } from '../renderer/settle.ts'
 
@@ -27,6 +28,7 @@ export function borderGeometry() {
   return sweepKerbs([
     ...kerbs.map((k) => ({ ...k, side: 0 })),
     ...concorde.map((k) => ({ ...k, side: 1 })),
+    ...albertKerbs().map((k) => ({ ...k, side: 1 })),
   ])
 }
 

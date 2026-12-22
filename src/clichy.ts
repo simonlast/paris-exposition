@@ -436,10 +436,12 @@ function arcade() {
     h = 3.238
   box((g.edge + g.back) * 0.5, 0, z, g.back - g.edge, level, d, 0xd4cbb9)
   steps()
-  // Continuous roof. A45571X gives the high east fascia, A45590 the opposing
-  // device on a much shorter raised strip.
+  // Continuous roof. Over the way through it is a foot higher from side to side,
+  // with the name to the east (A45571X) and the device to the west (A45590).
   box(center, h + 0.194, z, w + 0.35, 0.361, d, plaster)
   box(center, h + 0.555, z, w - 0.346, 0.043, d, edge)
+  box(center, h + 0.598, g.exit, w - 0.36, 0.33, 2.6, plaster)
+  box(center, h + 0.928, g.exit, w - 0.4, 0.043, 2.652, edge)
   // Where it meets each pavilion a taller, broader bay carries the fascia out
   // to the west. A45590 shows its corner pier, the aerial both of them.
   for (const [a, b] of [
@@ -457,7 +459,7 @@ function arcade() {
   }
   for (const x of [g.west, g.east]) {
     const west = x === g.west,
-      cap = west ? 0.322 : 0.96,
+      cap = 0.33,
       face = x + (west ? -0.181 : 0.181)
     const lo = g.porches[0] + 0.18,
       hi = g.porches[1] - 0.18
@@ -471,7 +473,7 @@ function arcade() {
     box(x, h + 0.598 + cap, g.exit, 0.402, 0.043, 2.652, edge)
     if (west) lettering('west', face, h + 0.46, g.exit, 90)
     else lettering('east', face, h, g.exit, -90)
-    for (const a of g.piers) {
+    for (const a of west ? g.piers : g.eastPiers) {
       box(x, level, a, 0.346, h - level, 0.346, plaster)
       box(x, level, a, 0.359, 0.188, 0.362, base)
       box(x, h - 0.052, a, 0.353, 0.052, 0.354, edge)

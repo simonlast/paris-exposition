@@ -139,12 +139,13 @@ function pennants(h: number, odd: number) {
 }
 
 // The two lawns before the gate. The point beside the pavement and the edge
-// along it are measured in 696 and A46137S, which agree to half a metre. The
+// along it are measured in 696 and A46137S, which agree to half a metre.
+// The western lamp stands on the paving before the grass (A46137S). The
 // round end by the cedar is read from 696 alone, the far ends from the plan.
 const gateLawns: Record<string, [x: number, z: number][]> = {
   west: [
-    [-9.4, -197.3],
-    [-9.5, -237],
+    [-10.9, -198.1],
+    [-10.9, -237],
     [-28, -237],
     [-28, -214],
     [-17, -201.8],

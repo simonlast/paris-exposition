@@ -322,7 +322,7 @@ export function nasturtium(w: Weave) {
       cut: 0.06,
     })
   }
-  const flowers = w.coarse > 9 ? 5 : w.coarse > 1 ? 15 : 20
+  const flowers = w.coarse > 20 ? 6 : w.coarse > 9 ? 10 : w.coarse > 1 ? 15 : 20
   for (let i = 0; i < flowers; i++) {
     w.part(2, i)
     const a = i * 2.39996 + 1,
@@ -948,6 +948,109 @@ export function begonia(w: Weave) {
       if (w.coarse === 1) w.stem([top, at], 0.0012, 0.0009, [0.4, 0.36, 0.22], 0.9, 0.6)
       const face = bearing(b, 0.9).add(V(w.jit(0.6), w.jit(0.3), w.jit(0.6))).normalize()
       w.floret(at, face, (0.0125 + 0.004 * w.rnd()) / (w.coarse > 1 ? w.grown * 0.8 : 1), white(w, 0.18), 1, 0.6, { petals: 4, wide: 0.95, curl: 0.25 })
+    }
+  }
+}
+
+// Dark red bedding set out plant by plant: one bare stalk, 30 cm high, with
+// pairs of broad drooping leaves that crowd at its head. A45673S, in the beds
+// of the patio.
+export function perilla(w: Weave) {
+  const dark: Rgb = [0.06, 0.02, 0.02],
+    fresh: Rgb = [0.3, 0.1, 0.055]
+  for (let k = 0; k < 3; k++) {
+    w.part(1, k)
+    const a = k * 2.2 + w.jit(0.6)
+    const tall = k ? 0.13 + 0.07 * w.rnd() : 0.3
+    const path = shoot(w, V(0, 0, 0), bearing(a, k ? 1.7 : 9), tall, 5, 0.09, 0)
+    if (w.coarse < 9) w.stem(path, 0.0034, 0.002, [0.2, 0.07, 0.05], 0.55, 0.3)
+    const pairs = k ? 2 : 4
+    for (let i = 0; i < 2 * pairs; i++) {
+      w.part(2, k, i)
+      const tier = i >> 1,
+        t = k ? 0.6 + 0.4 * tier : [0.42, 0.66, 0.86, 1][tier]
+      const b = tier * 1.5 + (i % 2) * Math.PI + a + w.jit(0.35)
+      const { p } = along(path, t)
+      const grown = (k ? 0.045 : [0.05, 0.068, 0.058, 0.034][tier]) * (0.8 + 0.4 * w.rnd())
+      const joint = p.clone().add(bearing(b, 0.35).multiplyScalar(0.018))
+      if (w.coarse < 4) w.stem([p, joint], 0.0014, 0.001, [0.2, 0.07, 0.05], 0.6, 0.3)
+      const young = w.rnd()
+      blade(w, joint, b, 0.45 * t + w.jit(0.3), grown, 0.82 * grown, mix(dark, fresh, 0.6 * young * young + 0.4 * t * w.rnd()), 0.35 + 0.65 * t, 0.35)
+    }
+  }
+}
+
+// Upright leafy shoots, bare at the foot, that let the sky through: 65 cm
+// high. A45673S, on the beams of the patio.
+export function sprig(w: Weave) {
+  const dark: Rgb = [0.034, 0.064, 0.024],
+    fresh: Rgb = [0.17, 0.225, 0.075]
+  for (let k = 0; k < 5; k++) {
+    w.part(1, k)
+    const a = k * 2.39996
+    const path = shoot(w, bearing(a, 0).multiplyScalar(0.05 + 0.05 * w.rnd()), bearing(a, 5 + 4 * w.rnd()), 0.4 + 0.27 * w.rnd(), 6, 0.1, 0)
+    if (w.coarse < 9) w.stem(path, 0.0036, 0.0016, [0.17, 0.13, 0.075], 0.6, 0.35)
+    const leaves = 30
+    for (let i = 0; i < leaves; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = 0.12 + 0.88 * ((i + w.rnd()) / leaves) ** 0.62,
+        b = i * 2.39996 + k
+      const { p } = along(path, t)
+      const at = p.clone().add(bearing(b, 0.6).multiplyScalar(0.012 + 0.05 * w.rnd() * t))
+      const size = 0.057 * (0.65 + 0.6 * w.rnd())
+      const young = w.rnd()
+      if (w.fine) w.stem([p, at], 0.001, 0.0008, [0.18, 0.2, 0.09], 0.6, 0.35)
+      w.oval(
+        at,
+        bearing(b, 0.35 + w.jit(0.5)).normalize(),
+        bearing(b, 1.4).add(V(w.jit(0.6), 0, w.jit(0.6))).normalize(),
+        size,
+        0.56 * size,
+        mix(dark, fresh, young * young * 0.75 + 0.25 * t),
+        0.45 + 0.55 * t,
+        0.4,
+      )
+    }
+  }
+}
+
+// Sprays that arch over a rim and hang 45 cm, with a few pale flowers near
+// their ends. The rim lies along x and they fall towards +z. A45673S.
+export function trailer(w: Weave) {
+  const dark: Rgb = [0.04, 0.075, 0.03],
+    fresh: Rgb = [0.19, 0.25, 0.1]
+  for (let k = 0; k < 4; k++) {
+    w.part(1, k)
+    const path = shoot(w, V(w.jit(0.14), 0, 0), V(w.jit(0.6), 0.55, 1), 0.3 + 0.3 * w.rnd(), 7, 0.16, 0.42)
+    for (const p of path) p.z = Math.max(0.015, Math.min(0.2, p.z))
+    if (w.coarse < 9) w.stem(path, 0.0026, 0.0014, [0.19, 0.21, 0.1], 0.6, 0.3)
+    for (let i = 0; i < 17; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = (i + w.rnd()) / 17
+      const { p } = along(path, t)
+      const at = p.clone().add(V(w.jit(0.06), w.jit(0.03), 0.01 + 0.045 * w.rnd()))
+      const young = w.rnd()
+      if (w.fine) w.stem([p, at], 0.0012, 0.001, [0.22, 0.22, 0.1], 0.55, 0.3)
+      w.disc(
+        at,
+        V(w.jit(0.8), -0.8, 0.4).normalize(),
+        V(w.jit(0.6), 0.7 + w.jit(0.4), 0.8).normalize(),
+        0.017 + 0.017 * w.rnd(),
+        mix(dark, fresh, young * young * 0.8 + 0.2 * t),
+        0.5 + 0.5 * t,
+        0.35,
+        { rim: 10, lobes: 5, cup: -0.1, kind: Kind.palmate, cut: 0.3 },
+      )
+    }
+    if (k < 2) {
+      w.part(3, k)
+      const { p } = along(path, 0.55 + 0.35 * w.rnd())
+      const at = p.clone().add(V(0, 0.02, 0.055))
+      for (let i = 0; i < 5; i++) {
+        const b = i * 1.257 + k,
+          q = at.clone().add(V(0.013 * Math.cos(b), 0.013 * Math.sin(b), 0.004))
+        w.oval(q, V(Math.cos(b), Math.sin(b), 0.25).normalize(), V(0, 0.2, 1).normalize(), 0.021, 0.018, white(w, 0.15), 1, 0.35)
+      }
     }
   }
 }

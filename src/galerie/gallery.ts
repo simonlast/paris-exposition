@@ -29,7 +29,7 @@ function outline(inset = 0): [number, number][] {
   // Slight reeds down the shaft break the reflections into streaks. A47099.
   for (let i = 1; i <= 42; i++) {
     const a = (i * Math.PI) / 84,
-      reed = inset - 0.011 * (1 - Math.abs(Math.cos(a * 7))) * Math.sin(2 * a) ** 0.5
+      reed = inset - 0.006 * (1 - Math.abs(Math.cos(a * 7))) * Math.sin(2 * a) ** 0.5
     o.push([0.5 + (half - 0.5 + reed) * Math.sin(a), -0.345 + (0.3 + reed) * Math.cos(a)])
   }
   return o
@@ -44,7 +44,7 @@ function brushed(x: number, y: number, z: number) {
   const dull = 0.5 + 0.5 * Math.sin(1.7 * y + 5 * a) * Math.sin(0.9 * y + 2)
   const b = Math.atan2(Math.abs(x) - 0.5, (front ? z : -heel - z) + 0.345)
   const gleam = Math.exp(-(((b - 0.62) / 0.055) ** 2)) + 0.6 * Math.exp(-(((b - 0.95) / 0.03) ** 2)) + 0.5 * Math.exp(-(((b - 0.25) / 0.025) ** 2))
-  const k = clamp(0.3 + 0.24 * pull + 0.12 * dull + 0.3 * gleam)
+  const k = clamp(0.3 + 0.17 * pull + 0.12 * dull + 0.55 * gleam)
   const mix = (lo: number, hi: number) => Math.round(lo + (hi - lo) * k)
   return (mix(0x1c, 0x78) << 16) | (mix(0x1d, 0x79) << 8) | mix(0x1e, 0x7c)
 }
@@ -163,7 +163,7 @@ function profile(): [d: number, y: number][] {
   return p
 }
 // Darker than the piers: the sunlit ground glows on it from below.
-const dim = 0x1d1c1a
+const dim = 0x2b2926
 function soffit() {
   const line = profile()
   const run = (from: number, to: number, l: [number, number][], color: number, lift = 0) =>
@@ -362,23 +362,23 @@ function leafy(seed: number) {
     blade([u + 0.02 * Math.cos(a), y, z + 0.02 * Math.sin(a)], a, 0.7 * roll(), 0.6, 0.06 + 0.035 * roll(), 0.036 + 0.014 * roll(), 0x7f9468, 0.95)
   }
   // Loose pale spikes of small five-petalled flowers, mostly at either end.
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 10; i++) {
     const s = i % 3 ? (i % 2 ? 1 : -1) : 0.2,
       u = s * (w - 0.13 - 0.2 * roll()),
       z = 0.08 + (room(u) - 0.03) * roll(),
       y = soil + 0.28 + 0.16 * roll()
     stalk((q) => [u, soil + (y + 0.05 - soil) * q, z], 0.0038, 0x7f8a52)
-    const heads = 8 + Math.floor(roll() * 6)
+    const heads = 14 + Math.floor(roll() * 8)
     for (let j = 0; j < heads; j++) {
       const a = j * 2.4,
         r = 0.018 + 0.04 * (1 - j / heads) + 0.008 * roll()
       const o: V3 = [u + r * Math.cos(a), y - 0.05 + (0.15 * j) / heads, z + r * Math.sin(a)]
-      const size = 0.02 + 0.01 * roll(),
+      const size = 0.016 + 0.008 * roll(),
         up = 0.25 + 0.5 * roll()
       parts.push(
-        sheet(15, 2, (p, q) => {
+        sheet(30, 2, (p, q) => {
           const b = -p * 2 * Math.PI,
-            k = size * q * (0.62 + 0.38 * Math.abs(Math.cos(2.5 * b)))
+            k = size * q * (0.12 + 0.88 * Math.abs(Math.cos(2.5 * b)) ** 0.6)
           const m = k * Math.cos(b) * Math.sin(up) + 0.35 * k
           return [o[0] + m * Math.cos(a) - k * Math.sin(b) * Math.sin(a), o[1] + k * Math.cos(b) * Math.cos(up), o[2] + m * Math.sin(a) + k * Math.sin(b) * Math.cos(a)]
         }, (x, h, d) => (Math.hypot(x - o[0], h - o[1], d - o[2]) < 0.004 ? 0xc9a860 : [0xece2cf, 0xe8d3c4, 0xf1ead8][i % 3])),

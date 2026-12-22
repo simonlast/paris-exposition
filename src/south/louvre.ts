@@ -7,7 +7,7 @@ import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
 import { heap } from '../flowerBeds.ts'
-import { turfed } from '../gardens.ts'
+import { grassPlot } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
   blooms,
@@ -325,71 +325,109 @@ function blinds() {
   return g
 }
 
-// White vase with a dome of gilt fruit and flowers, its foot at the origin.
+// White vase, its foot at the origin, heaped with cream and gold flowers. The
+// heap is wider than the bowl, open enough for deep shade between the heads, and
+// spills over the rim on one side (A45560S, A46181X).
 function urn() {
   const roll = dice(1925),
     parts: T.BufferGeometry[] = [
       vase(
         [
-          [0.2, 0],
-          [0.19, 0.06],
-          [0.1, 0.13],
-          [0.085, 0.2],
-          [0.15, 0.26],
-        ],
-        20,
-        white,
-      ),
-      turned(
-        [
-          [0.13, 0.25],
-          [0.27, 0.36],
+          [0.25, 0],
+          [0.25, 0.04],
+          [0.2, 0.09],
+          [0.12, 0.15],
+          [0.085, 0.21],
+          [0.1, 0.25],
+          [0.16, 0.28],
+          [0.27, 0.38],
           [0.35, 0.54],
-          [0.385, 0.76],
-          [0.4, 0.98],
-          [0.3, 1.02],
+          [0.385, 0.74],
+          [0.385, 0.93],
+          [0.4, 0.96],
+          [0.4, 0.99],
+          [0.36, 1.0],
         ],
-        12,
+        28,
         0xf1ece0,
       ),
+      // Dark stems and leaves behind the heads.
       vase(
         [
-          [0.41, 0.9],
-          [0.44, 1.15],
-          [0.42, 1.4],
-          [0.29, 1.62],
-          [0, 1.7],
+          [0.3, 0.9],
+          [0.4, 1.1],
+          [0.38, 1.4],
+          [0.25, 1.62],
+          [0, 1.68],
         ],
         14,
-        0xa5823f,
+        0x4d4527,
       ),
     ]
-  const tone = () => mix(0xb8954c, 0xf3e2b0, roll())
-  const out = new T.Vector3(),
-    q = new T.Quaternion(),
-    up = new T.Vector3(0, 0, 1)
-  for (let i = 0; i < 92; i++) {
-    // Golden-angle spacing over the dome, with looser fruit along the rim.
-    const v = (i + 0.5) / 92,
-      a = i * 2.39996,
-      y = v * 0.8,
-      r = 0.45 * Math.sqrt(1 - (y / 0.84) ** 2.6)
-    out.set(Math.sin(a), 0.2 + 1.2 * v * v, Math.cos(a)).normalize()
+  const q = new T.Quaternion(),
+    up = new T.Vector3(0, 0, 1),
+    out = new T.Vector3()
+  // One open head: rings of cupped petals round a darker heart.
+  const head = (size: number, tone: number, heart: number) => {
+    const petals: T.BufferGeometry[] = []
+    for (const [n, reach, lift, turn] of [
+      [6, 1, 0.12, 0],
+      [5, 0.72, 0.4, 0.5],
+      [3, 0.42, 0.62, 0.2],
+    ])
+      for (let i = 0; i < n; i++) {
+        const a = ((i + turn) / n) * Math.PI * 2 + roll() * 0.3,
+          long = size * reach * (0.88 + 0.24 * roll()),
+          wide = (size * reach * 4.4) / n
+        const c = Math.cos(a),
+          s = Math.sin(a)
+        petals.push(
+          sheet(
+            2,
+            2,
+            (u, v): V3 => {
+              const side = (u - 0.5) * wide * (0.45 + 1.1 * v - 0.5 * v * v),
+                far = long * v * (1 - 0.16 * (2 * u - 1) ** 2 * v)
+              const z = size * (lift * v + 0.55 * v * v * lift + 0.22 * (2 * u - 1) ** 2 * v)
+              return [far * c - side * s, far * s + side * c, z]
+            },
+            (x, y) => mix(heart, tone, clamp((1.5 * Math.hypot(x, y)) / size)),
+            true,
+          ),
+        )
+      }
+    return fuse(...petals)
+  }
+  const spill = 2.2
+  for (let i = 0; i < 210; i++) {
+    const v = (i + 0.5) / 210,
+      a = i * 2.39996 + roll() * 0.35
+    // The rim hangs lower where the flowers spill over.
+    const droop = 0.3 * clamp(Math.cos(a - spill)) * (1 - v) ** 3
+    const lump = 1 + 0.09 * Math.sin(a * 3 + 1) * Math.sin(v * 7 + 2) + 0.12 * (roll() - 0.5)
+    const y = 0.96 + 0.86 * v ** 0.92 - droop,
+      r = 0.53 * lump * Math.sqrt(1 - (0.985 * v) ** 2.3)
+    out.set(Math.sin(a), 0.05 + 1.5 * v * v + 0.5 * (roll() - 0.5), Math.cos(a)).normalize()
     q.setFromUnitVectors(up, out)
-    const at: V3 = [Math.sin(a) * r, 0.95 + y - 0.05 * roll() * (v < 0.12 ? 2 : 0), Math.cos(a) * r]
-    const s = 0.038 + 0.055 * roll() ** 1.5
-    const place = (g: T.BufferGeometry, c: number) =>
-      parts.push(painted(g.applyQuaternion(q).translate(...at), c))
-    if (i % 3) place(new T.SphereGeometry(s, 7, 5).scale(1, 1, 0.9), tone())
-    else {
-      // A rosette: two nested rings and a button.
-      const c = tone()
-      place(new T.TorusGeometry(s * 1.25, s * 0.34, 4, 9).scale(1, 1, 1.4), c)
-      place(
-        new T.TorusGeometry(s * 0.72, s * 0.3, 4, 8).translate(0, 0, s * 0.35),
-        mix(c, 0xf5e4b0, 0.3),
+    const gold = roll()
+    const tone = mix(gold < 0.35 ? 0xd2aa58 : 0xe8d6a0, 0xf8f1da, roll())
+    parts.push(
+      head(0.055 + 0.045 * roll(), tone, mix(0x9a7030, tone, 0.35))
+        .applyQuaternion(q)
+        .translate(Math.sin(a) * r, y, Math.cos(a) * r),
+    )
+    // A leaf shows in every third gap.
+    if (i % 3 === 0) {
+      const b = a + 0.2
+      parts.push(
+        painted(
+          new T.SphereGeometry(0.085, 5, 3)
+            .scale(0.42, 1, 0.12)
+            .applyQuaternion(q)
+            .translate(Math.sin(b) * r * 0.96, y - 0.05, Math.cos(b) * r * 0.96),
+          mix(0x4a5226, 0x7d7a3c, roll()),
+        ),
       )
-      place(new T.SphereGeometry(s * 0.35, 5, 4).translate(0, 0, s * 0.55), c)
     }
   }
   return fuse(...parts)
@@ -823,7 +861,8 @@ function corner(k: number) {
   }
 }
 
-// Closed lawn outline in metres east and south of the centre.
+// Closed lawn outline in metres east and south of the centre. A strip of gravel
+// more than a metre wide runs between them and the kerb (A45551).
 const lawns: [number, number][][] = [
   [
     [14.9, 4],
@@ -834,15 +873,15 @@ const lawns: [number, number][][] = [
     [17.7, -9],
     [19.4, -8.3],
     [19.9, -5],
-    [19.2, -1],
-    [17.6, 2.2],
+    [18.3, -1.7],
+    [16.2, 1.5],
   ],
   [
     [9.8, 8.4],
     [12.2, 7.2],
-    [14.4, 7.9],
-    [15.1, 9.6],
-    [14.6, 12],
+    [14.2, 7.9],
+    [14.1, 9.6],
+    [14.3, 12],
     [12.6, 13.2],
     [10.4, 11.9],
   ],
@@ -864,16 +903,17 @@ function turf(line: [number, number][]) {
     (u, v) => {
       const p = curve.getPoint(u % 1)
       const r = v ** 0.8
-      return [cx + (p.x - cx) * r, 0.075 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
+      return [cx + (p.x - cx) * r, 0.045 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
     },
     (x, _, z) =>
-      mix(0x76804a, 0xa7a96a, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
+      mix(0x4f4a34, 0x615a42, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
   )
 }
 function garden() {
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line))
-    turfed(
+    grassPlot(
+      'louvre-turf' + i,
       rounded(line)
         .getPoints(60)
         .slice(0, -1)
@@ -911,9 +951,9 @@ function garden() {
   row(beds[0], -1.1, -45)
   row(beds[1], 1.1, 135)
   for (const [x, z, b] of [
-    [18.4, 3.0, -60],
-    [18.85, 2.1, 100],
-    [18.1, 2.6, -120],
+    [15.5, 4.9, -60],
+    [15.95, 4.4, 100],
+    [15.05, 5.4, -120],
     [12.2, 6.3, 200],
     [11.6, 6.0, 170],
     [18.5, -3.0, 95],

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { emptyBays, emptyRoom } from '../src/emptyShop.ts'
 import { buildCase, shopCases } from '../src/displayCases.ts'
+import { solids } from '../src/casePieces.ts'
 import plan from '../src/casesPlan.json' with { type: 'json' }
 import { displays, museumViews } from '../src/shopDisplays.ts'
 
@@ -51,7 +52,13 @@ test('Daylight falls off from the window to the back, and a second window lifts 
     return color.getX(best)
   }
   const deep = room({ ...base, depth: 3.6 })
-  assert.ok(at(deep, -1) > 1.5 * at(deep, -3.4) && at(deep, -3.4) > 0.02)
+  assert.ok(at(deep, -0.3) > 1.5 * at(deep, -3.4) && at(deep, -3.4) > 0.02)
+  // No dark band where the piers begin.
+  const way = [-0.2, -0.5, -0.8, -1, -1.4, -2, -3, -3.4].map((z) => at(deep, z))
+  assert.deepEqual(
+    way,
+    way.toSorted((a, b) => b - a),
+  )
   const open = room({ ...base, depth: 2.75, far: opening })
   assert.ok(at(open, -2.7) > at(deep, -2.7))
   for (const part of [...deep, ...open])
@@ -66,31 +73,61 @@ test('Only shops without a photograph of their own window stand empty', () => {
   }
 })
 
-test('Every piece in a case is known, stands on its cloth and stays inside its glass', () => {
-  const pieces = { ...plan.vases, ...plan.plates }
+const ends = ['lalique', 'hebrard', 'blondell', 'vergne', 'salf', 'redfern', 'WNEnd3']
+test('Every piece on show is known, stands on its cloth and stays inside its glass', () => {
   for (const [name, spec] of Object.entries(shopCases)) {
-    assert.ok(name === 'lalique' || emptyBays[name], name)
+    assert.ok(ends.includes(name) || emptyBays[name], name)
+    for (const q of spec.pieces ?? [])
+      assert.ok(plan.vases[q.kind] || solids[q.kind] || ['large', 'small'].includes(q.kind))
+    for (const q of [...(spec.plates ?? []), ...(spec.sheets ?? []), ...(spec.cloths ?? [])])
+      assert.ok(plan.plates[q], q)
     const { parts, edges } = buildCase({ ...spec, x: 0 }, () => 0.5)
+    for (const [, g] of parts) {
+      for (const attribute of ['position', 'normal', 'uv', 'color'])
+        for (const v of g.attributes[attribute].array) assert.ok(Number.isFinite(v), name)
+      g.computeBoundingBox()
+      // On the floor, inside the pane, and clear of the back wall.
+      const b = g.boundingBox
+      assert.ok(b.min.y > (spec.floor ?? 0.234) - 0.001 && b.max.y < 2.3, name)
+      assert.ok(b.max.z < -0.05 && b.min.z > -1.2 && Math.abs(b.max.x) < 1.9, name)
+    }
+    if (!edges.length) continue
     const got = new Map(parts)
-    for (const q of spec.pieces ?? []) assert.ok(pieces[q.kind] || ['large', 'small'].includes(q.kind))
-    for (const q of spec.plates ?? []) assert.ok(pieces[q], q)
     const glass = new T.Box3().setFromPoints(
       edges.flatMap((e) => [e.from, e.to].map((p) => new T.Vector3(...p))),
     )
-    for (const kind of ['vase', 'crystal', 'print']) {
-      const g = got.get(kind)
-      if (!g) continue
-      g.computeBoundingBox()
-      const b = g.boundingBox
+    for (const kind of ['vase', 'crystal', 'print', 'silver', 'lacquer', 'card']) {
+      const b = got.get(kind)?.boundingBox
+      if (!b) continue
       assert.ok(b.min.x > glass.min.x + 0.01 && b.max.x < glass.max.x - 0.01, name + ' ' + kind)
       assert.ok(b.min.z > glass.min.z + 0.01 && b.max.z < glass.max.z - 0.01, name + ' ' + kind)
-      if (kind !== 'print') {
+      if (kind === 'vase' || (kind === 'crystal' && !got.has('silver'))) {
         assert.ok(Math.abs(b.min.y - spec.height) < 0.002, name + ' floats')
         assert.ok(b.max.y < glass.max.y - 0.05)
       }
     }
-    for (const [, g] of parts)
-      for (const attribute of ['position', 'normal', 'uv', 'color'])
-        for (const v of g.attributes[attribute].array) assert.ok(Number.isFinite(v), name)
+  }
+})
+
+test('Every sheet keeps its own proportions in the shared picture', () => {
+  const [wide, tall] = plan.sheet
+  for (const [name, { size, cell }] of Object.entries(plan.plates)) {
+    const drawn = ((cell[2] - cell[0]) * wide) / ((cell[1] - cell[3]) * tall)
+    assert.ok(Math.abs(drawn / (size[0] / size[1]) - 1) < 0.01, name)
+  }
+})
+
+test('Every piece in the round is closed to the light and stands on its cloth', () => {
+  for (const [name, { build }] of Object.entries(solids)) {
+    let low = 1
+    build((out, n, k, at) => {
+      for (let j = 0; j <= k; j++)
+        for (let i = 0; i <= n; i++) {
+          const q = at(i / n, j / k)
+          assert.ok(Math.abs(Math.hypot(...q.n) - 1) < 0.02, name + ' ' + out)
+          low = Math.min(low, q.p[1])
+        }
+    })
+    assert.ok(low > -0.003 && low < 0.003, name + ' ' + low)
   }
 })

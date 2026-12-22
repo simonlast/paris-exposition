@@ -152,7 +152,10 @@ export function roadway(x: number, z: number) {
     const round = Math.hypot(x - island.x, z - island.z) - island.r
     const drive = Math.abs(z + 0.1 * x + 156) / slope - 4.8
     const open = Math.max(Math.min(sweep(neck, square, 5), recess), -round)
-    const town = Math.max(sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3), -polygon(x, z, apron))
+    const town = Math.max(
+      sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3),
+      -polygon(x, z, apron),
+    )
     return x < -200 ? Math.min(town, polygon(x, z, victorAvenue)) : town
   }
   // South of the quay the avenue is wider than the bridge. Its kerbs are read
@@ -221,6 +224,18 @@ float quaySetts(vec2 p){
   return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
 }`
 
+// The street came up to a long straight kerb a pace before the statue at the
+// Porte de la Concorde (A47212S, A47214S), where it bulges out today. GLSL,
+// metres from that kerb, positive on the road.
+// `straighten` in tools/parisCity.py lays the stones on the same line.
+const concordeKerb = 19.3
+export const concordeGLSL = `
+float concorde(vec2 p){
+  vec2 q=p-vec2(338.3,-155.3);
+  float along=.995*q.y+.0995*q.x;
+  return min(min(.995*q.x-.0995*q.y-${concordeKerb.toFixed(1)},40.-q.x),min(along+17.5,25.7-along));
+}`
+
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
 // North of the river the whole square was trodden as smooth as the road, up
 // to the steps, the fences and the ironwork of the gate (A46151S, A45525,
@@ -243,6 +258,10 @@ export const slabCourt = [29, 52, 143, 206] as const
 // Flagstones between the glove pavilion and the lawn (A47096S). West, east,
 // north and south edges.
 export const flagCourt = [9.4, 29, 141, 160.4] as const
+
+// Brown sand in the patio of the Porte Saint-Dominique-Constantine (A45673S).
+// The spine between its two round ends, and the reach to either side.
+export const sandCourt = { x: 112.1, from: 400.6, to: 425.9, reach: 3.75 } as const
 
 // Clean pale gravel in the Polish court (A45678S). Centre, half length and half
 // width, along the turned plot.

@@ -10,7 +10,10 @@
 - The hall is lit by its two arched windows and the door. The upper lights are nearly dark, corners are deeper, and the bowl and columns stand in the way of the sun.
 - The bowl has real lead lines: scrolls, five waves, amber medallions, a scalloped lip and a waved foot. The urn holds a tall plant of curled metal.
 - A pool of sun on the steps now lights what stands near it, so the corners can stay deep. The water in the bowl is dark, not a lamp.
-- Italy's front has Flemish bond, closer stone tones and a darker studded door.
+- Italy's front has Flemish bond in stronger tones, cloudy stained stone instead of plain white, and a darker studded door. The strength of the sun in A45523S came down with it.
+- Third pass on the hall: colour in the painting is judged against tone, and three boxes round the large birds keep the plate's faint rust and olive. The bowl has leaf curls, torn amber patches and a waved lead on the lip instead of diamonds and discs. Six feet carry five arms with small paired coils. Every curl is placed by eye after the plate, not traced.
+- Outside stone is a neutral grey a quarter darker than before, and brick is browner, most of all from afar. A46137S makes the band under the eaves look like brick; A45523S and A47919S show that it is stained stone. A warm grey turned the front yellow in A45523S.
+- Gate: the lamp stands on paving, the grass starts 1.3 m behind it. The light in A46137S is softer, so the long shadow on the road is fainter.
 - Main gate (A46137S): the lamp and the light tree are back in their places, the eight panels are dark and crisp, and the metal is ivory in low morning light. The chariot on the Grand Palais lost two false wings, and the urns are carved.
 - The curtains of L'Esprit Nouveau are a form of their own that lets daylight through. As solid cloth they made the rooms behind them black.
 
@@ -23,5 +26,6 @@
 
 - Three dark bronzes by Cataldi stand on the columns in the plate, one with an arm raised to its head. Ours are missing.
 - The arched window's own frame is not visible in any picture. Its width is inferred from the pool of sun.
+- The lion heads under the roof read as flowers from close by.
 - The tram rails, the niche statues and the flag on Italy's front.
 - Plate 696 and A46137S disagree by about a metre on the lamp at the gate. We follow A46137S.
