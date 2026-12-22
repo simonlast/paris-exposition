@@ -59,6 +59,10 @@ import { cardeHouse } from '../albert/carde.ts'
 import { cres } from '../outer/cres.ts'
 import { ecureuil } from '../outer/ecureuil.ts'
 import { offices } from '../outer/offices.ts'
+import { coaster } from '../outer/coaster.ts'
+import { amusementPark } from '../outer/park.ts'
+import { parkDeck, parkStrut } from '../outer/parkDeck.ts'
+import { parkBay, parkCarving, parkGate, parkLace, parkNiche, parkPost, parkShops, parkTower, parkTowerCarving } from '../outer/parkFront.ts'
 import { parkHall } from '../outer/parkHall.ts'
 import { presse } from '../outer/presse.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
@@ -289,6 +293,25 @@ export const coursForms = {
   'Station offices': () => offices(),
   Écureuil: () => ecureuil(),
   'Hall of the park': () => parkHall(),
+  'Park bay': () => parkBay(),
+  'Park carving': () => parkCarving(true),
+  'Park carving far': () => parkCarving(false),
+  'Park niche': () => parkNiche(false),
+  'Park high niche': () => parkNiche(true),
+  'Park tower': () => parkTower(),
+  'Park tower carving': () => parkTowerCarving(true),
+  'Park tower carving far': () => parkTowerCarving(false),
+  'Park post': () => parkPost(),
+  'Park lace': () => parkLace(true),
+  'Park lace far': () => parkLace(false),
+  'Park strut': () => parkStrut(true, true),
+  'Park strut far': () => parkStrut(true, false),
+  'Park far strut': () => parkStrut(false, true),
+  'Park far strut far': () => parkStrut(false, false),
+  'Park shops': () => parkShops(),
+  'Park deck': () => parkDeck(),
+  'Park gate': () => parkGate(),
+  Coaster: () => coaster(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -410,6 +433,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  amusementPark(scene, (name) => cast.get(name) ?? castForm(name), materials)
   lampRows(scene, (name) => cast.get(name) ?? castForm(name), materials)
   // The far banks share one stretch of boards.
   for (const name of ['Fence stretch', 'Nails stretch'] as const)

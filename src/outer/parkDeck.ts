@@ -1,0 +1,251 @@
+import { Form, type XYZ } from '../cours/form.ts'
+import { rubble } from './masonry.ts'
+import { strokes } from './parkCarving.ts'
+import { deck, landings, quay, stair } from './parkPlan.ts'
+
+// The deck before the front, its rail, the iron under it, the stairs and the low quay. A48036S,
+// A48037S and A73796X show them from the bridge, A-144_0048 the whole length.
+const white = 0xddd5c4
+const plank = 0x9c9484
+const iron = 0x4b4640
+const stone = 0xb8b0a0
+const pickets = 0.49
+const rubbleTones = [0x6e6555, 0x857a68, 0x9a8f7c, 0x5f584c, 0xb3a996, 0x7b6f5c]
+export const every = 3.02
+const edgeAt = (x: number) => (x < deck.step ? deck.near : deck.far)
+
+export function parkDeck() {
+  const f = new Form(69)
+  boards(f)
+  // The rail, open where the stairs go down.
+  rail(f, deck.start, deck.step, deck.near, false)
+  let from: number = deck.step
+  for (const { l, r } of landings) {
+    rail(f, from, l, deck.far, true)
+    landing(f, l, r)
+    from = r
+  }
+  rail(f, from, deck.end, deck.far, true)
+  f.at(deck.step, 0, deck.near, -90, () => rail(f, -(deck.far - deck.near), 0, 0, true, true))
+  f.at(deck.end, 0, 0, -90, () => rail(f, -deck.far, 0, 0, true))
+  trestles(f)
+  lowQuay(f)
+  return f
+}
+
+function boards(f: Form) {
+  const w = 0.24
+  for (let x = deck.start; x < deck.end; x += w) {
+    f.use('wood', plank, f.vary(0.09))
+    const z = edgeAt(x + w / 2)
+    f.quad([x + 0.004, 0, z + 0.06], [x + w - 0.004, 0, z + 0.06], [x + w - 0.004, 0, -0.3], [x + 0.004, 0, -0.3])
+  }
+  f.use('wood', plank, 0.55)
+  for (const [l, r, z] of [[deck.start, deck.step, deck.near], [deck.step, deck.end, deck.far]]) {
+    f.box((l + r) / 2, -0.24, z - 0.02, r - l, 0.225, 0.14)
+    f.quad([l, -0.05, -0.3], [r, -0.05, -0.3], [r, -0.05, z], [l, -0.05, z])
+  }
+}
+
+// Flat pickets under a broad hand rail. Before the first bays it is open to three dark rails,
+// further on it is lined with boards.
+function rail(f: Form, l: number, r: number, z: number, lined: boolean, turned = false) {
+  const mid = (l + r) / 2
+  f.use('wood', white)
+  f.box(mid, deck.rail - 0.06, z, r - l, 0.06, 0.15, 0.012)
+  f.box(mid, 0.05, z, r - l, 0.07, 0.07)
+  const n = Math.max(1, Math.round((r - l) / pickets))
+  for (let i = 0; i <= n; i++) {
+    f.use('wood', white, f.vary(0.05))
+    f.box(l + ((r - l) * i) / n, -0.28, z + 0.05, 0.13, deck.rail + 0.22, 0.04, 0.006)
+  }
+  if (lined) {
+    f.use('wood', white, 0.9)
+    f.box(mid, 0.1, z - 0.01, r - l, deck.rail - 0.18, 0.025)
+  } else if (!turned) {
+    f.use('wood', 0x6b6458)
+    for (const y of [0.3, 0.52, 0.74]) f.box(mid, y, z - 0.04, r - l, 0.045, 0.03)
+    // A strip of wire mesh leans on it from inside.
+    f.use('metal', 0x4d4a45)
+    for (let x = l + 0.1; x < r; x += 0.17) f.quad([x, 0.1, z - 0.07], [x + 0.008, 0.1, z - 0.07], [x + 0.008, 0.9, z - 0.07], [x, 0.9, z - 0.07])
+  }
+}
+
+// A platform outside the edge, with a flight down on either side of it.
+function landing(f: Form, l: number, r: number) {
+  const [a, b] = [deck.far, deck.far + stair.wide]
+  const w = 0.24
+  for (let x = l; x < r; x += w) {
+    f.use('wood', plank, f.vary(0.09))
+    f.quad([x + 0.004, 0, b], [x + w - 0.004, 0, b], [x + w - 0.004, 0, a], [x + 0.004, 0, a])
+  }
+  rail(f, l + 1.1, r - 1.1, b, true)
+  f.use('wood', white, 0.92)
+  f.box((l + r) / 2, -0.5, b, r - l, 0.42, 0.05)
+  const n = Math.round((r - l - 2.2) / 0.3)
+  for (let i = 0; i < n; i++) {
+    f.use('wood', white, f.vary(0.07))
+    f.box(l + 1.1 + ((i + 0.5) * (r - l - 2.2)) / n, -1.72, b, (r - l - 2.2) / n - 0.012, 1.24, 0.03)
+  }
+  // Timber legs and braces under it.
+  f.use('wood', 0x6f675a)
+  const legs = 5
+  for (let i = 0; i < legs; i++) {
+    const x = l + 0.6 + (i * (r - l - 1.2)) / (legs - 1)
+    for (const z of [a + 0.15, b - 0.1]) f.box(x, quay.level, z, 0.16, -0.24 - quay.level, 0.16)
+    if (i) {
+      const o = l + 0.6 + ((i - 1) * (r - l - 1.2)) / (legs - 1)
+      f.bar([o, quay.level + 0.4, b - 0.1], [x, -1.9, b - 0.1], 0.1, 0.05)
+      f.bar([x, quay.level + 0.4, b - 0.05], [o, -1.9, b - 0.05], 0.1, 0.05)
+    }
+  }
+  for (const s of [-1, 1]) flight(f, s < 0 ? l + 1.1 : r - 1.1, s, a, b)
+}
+function flight(f: Form, top: number, s: number, a: number, b: number) {
+  const steps = 27
+  const [run, rise] = [stair.run / steps, -quay.level / steps]
+  for (let i = 0; i < steps; i++) {
+    f.use('wood', plank, f.vary(0.08))
+    f.box(top + s * (i + 0.5) * run, -(i + 1) * rise - 0.045, (a + b) / 2, run + 0.03, 0.045, b - a - 0.12)
+  }
+  const down = (t: number, up: number, z: number): XYZ => [top + s * t * stair.run, quay.level * t + up, z]
+  for (const z of [a + 0.03, b - 0.03]) {
+    f.use('wood', 0x7d766a)
+    f.bar(down(0, -0.12, z), down(1, 0.03, z), 0.06, 0.3)
+    f.use('wood', white)
+    f.bar(down(0, 0.98, z), down(1, 0.98, z), 0.09, 0.06)
+    f.use('wood', white, 0.88)
+    f.bar(down(0, 0.52, z), down(1, 0.52, z), 0.03, 0.62)
+    for (let i = 0; i <= 6; i++) {
+      const p = down(i / 6, -0.1, z)
+      f.box(p[0], p[1], z, 0.09, 1.1, 0.09, 0.008)
+    }
+  }
+}
+
+// Raking iron posts on stone feet, and a second row behind them, crossed.
+function trestles(f: Form) {
+  const y = quay.level
+  for (const [l, r, head] of [[deck.start, deck.step, 3.05], [deck.step, deck.end, 5.6]]) {
+    f.use('metal', iron)
+    f.box((l + r) / 2, -0.62, head - 0.1, r - l, 0.18, 0.1)
+  }
+  f.use('stone', stone)
+  for (let x: number = deck.start + 1; x < deck.end; x += every) f.box(x, y - 0.02, x < deck.step ? 2.55 : 4.7, 0.36, 0.32, 0.4, 0.03)
+  // The low fence of three rails before the first posts.
+  f.use('wood', 0x6b655a)
+  for (const h of [0.3, 0.62, 0.95]) f.box((deck.start + quay.from) / 2, y + h, 2.2, quay.from - deck.start, 0.09, 0.045)
+  for (let x = deck.start; x < quay.from; x += 1.6) f.box(x, y, 2.24, 0.1, 1.08, 0.1)
+}
+// One pair of them, on x 0. src/outer/park.ts sets a pair every 3.02 m.
+export function parkStrut(near: boolean, fine: boolean) {
+  const f = new Form(71)
+  const under = -0.3
+  const y = quay.level
+  const [foot, head, back] = near ? [2.55, 3.05, 1.95] : [4.7, 5.6, 2.1]
+  f.use('metal', iron)
+  const post = fine ? lattice : (g: Form, a: XYZ, b: XYZ) => g.bar(a, b, 0.13, 0.07)
+  post(f, [-0.35, y + 0.28, foot], [0, under, head])
+  post(f, [0.35, y, back], [0, under, near ? 0.6 : 3.2])
+  f.bar([0, under - 0.1, 0], [0, under - 0.1, head], 0.12, 0.2)
+  f.bar([0, -2.4, near ? 1.35 : 2.62], [0, -2.4, near ? 2.8 : 5.1], 0.07)
+  f.bar([0.35, y + 0.4, back], [every, -0.6, near ? 0.7 : 3.1], 0.05)
+  return f
+}
+function lattice(f: Form, a: XYZ, b: XYZ) {
+  for (const s of [-1, 1]) f.bar([a[0] + s * 0.07, a[1], a[2]], [b[0] + s * 0.07, b[1], b[2]], 0.035, 0.07)
+  const n = 14
+  for (let i = 0; i < n; i++) {
+    const p = (t: number, s: number): XYZ => [a[0] + (b[0] - a[0]) * t + s * 0.07, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+    f.bar(p(i / n, i % 2 ? 1 : -1), p((i + 1) / n, i % 2 ? -1 : 1), 0.02, 0.03)
+  }
+}
+
+// Squared stone in courses, each block a little lighter or darker, and dark where the river wets it.
+function courses(f: Form, [a, b]: [number, number], [c, d]: [number, number], low: number, high: number) {
+  const long = Math.hypot(c - a, d - b)
+  const rows = Math.max(1, Math.round((high - low) / 0.42))
+  const h = (high - low) / rows
+  const n = Math.max(1, Math.round(long / 1.15))
+  const p = (t: number, y: number, o: number): XYZ => {
+    const s = Math.min(1, Math.max(0, t / long))
+    return [a + (c - a) * s - ((d - b) / long) * o, y, b + (d - b) * s + ((c - a) / long) * o]
+  }
+  f.use('stone', 0x6f685b)
+  f.quad(p(0, low, 0), p(long, low, 0), p(long, high, 0), p(0, high, 0))
+  for (let j = 0; j < rows; j++) {
+    const y = low + j * h
+    const w = long / n
+    for (let i = j % 2 ? -0.5 : 0; i < n; i++) {
+      const [l, r] = [Math.max(0, i * w) + 0.008, Math.min(long, (i + 1) * w) - 0.008]
+      if (r - l < 0.05) continue
+      f.use('stone', stone, (0.9 + 0.16 * f.random()) * (j ? 1 : 0.62))
+      f.quad(p(l, y + 0.008, 0.015), p(r, y + 0.008, 0.015), p(r, y + h - 0.008, 0.015), p(l, y + h - 0.008, 0.015))
+    }
+  }
+}
+
+// Rough masonry by the bridge, then coursed stone behind a rounded corner, with a white balustrade.
+function lowQuay(f: Form) {
+  const { level, rough, edge, from, water } = quay
+  const end = deck.end + 40
+  const r = 3.4
+  const inner = -0.2
+  const line: [number, number][] = [[from, rough - 0.6]]
+  for (let i = 0; i <= 12; i++) {
+    const a = (i / 12) * (Math.PI / 2)
+    line.push([from + r - r * Math.cos(a), edge - r + r * Math.sin(a)])
+  }
+  for (let x = from + r + 12; x < end; x += 12) line.push([x, edge])
+  line.push([end, edge])
+  f.use('stone', stone, 0.95)
+  // Top, in strips to the bank.
+  f.quad([deck.start - 8, level, rough], [from, level, rough], [from, level, inner], [deck.start - 8, level, inner])
+  for (let i = 1; i < line.length; i++) {
+    const [[a, b], [c, d]] = [line[i - 1], line[i]]
+    if (c - a > 1e-4) f.quad([a, level, b], [c, level, d], [c, level, inner], [a, level, inner])
+    courses(f, [a, b], [c, d], water, level - 0.28)
+    f.use('stone', stone, 0.95)
+    // A coping that stands out a little.
+    f.quad([a, level - 0.28, b + 0.06], [c, level - 0.28, d + 0.06], [c, level + 0.02, d + 0.06], [a, level + 0.02, b + 0.06])
+    f.quad([a, level + 0.02, b + 0.06], [c, level + 0.02, d + 0.06], [c, level + 0.02, d - 0.5], [a, level + 0.02, b - 0.5])
+  }
+  f.use('roughcast', 0x9d9586)
+  f.quad([deck.start - 8, water, rough], [from, water, rough], [from, level, rough], [deck.start - 8, level, rough])
+  // Rubble set in it: brown and grey stones of every size, with wide mortar between them.
+  f.at(0, 0, rough, 0, () => {
+    for (let y = water; y < level - 0.2; ) {
+      const h = Math.min(0.2 + 0.16 * f.random(), level - 0.06 - y)
+      for (let x = deck.start - 8 + 0.2 * f.random(); x < from - 0.5; ) {
+        const w = 0.2 + 0.36 * f.random()
+        const own = h * (0.62 + 0.3 * f.random())
+        rubble(f, x + w / 2, y + (h - own) * f.random(), w, own, 0.03, 0.05, rubbleTones)
+        x += w + 0.05 + 0.12 * f.random()
+      }
+      y += h
+    }
+  })
+  f.use('stone', stone)
+  f.box((deck.start - 8 + from) / 2, level - 0.02, rough - 0.2, from - deck.start + 8, 0.06, 0.5, 0.02)
+  // Its balustrade: boards between flat posts, open at the foot.
+  let left = 0
+  for (let i = 1; i < line.length; i++) {
+    const [[a, b], [c, d]] = [line[i - 1], line[i]]
+    const long = Math.hypot(c - a, d - b)
+    const [ux, uz] = [(c - a) / long, (d - b) / long]
+    const p = (t: number, y: number, o: number): XYZ => [a + ux * t + uz * o, level + y, b + uz * t - ux * o]
+    f.use('wood', white)
+    f.bar(p(0, 1.02, 0.12), p(long, 1.02, 0.12), 0.13, 0.06)
+    f.use('wood', white, 0.92)
+    f.bar(p(0, 0.6, 0.14), p(long, 0.6, 0.14), 0.03, 0.72)
+    f.use('wood', white)
+    for (let t = left; t < long; t += 0.5) f.bar(p(t, 0, 0.09), p(t, 1, 0.09), 0.1, 0.05)
+    left = (Math.ceil((long - left) / 0.5) * 0.5 + left - long + 1e-6) % 0.5
+  }
+  // Little steps down to the water, with their gate posts (A48037S).
+  const x = 38
+  f.use('wood', 0x7d766a)
+  for (const o of [-0.8, 0.8]) f.box(x + o, level - 1.6, edge + 0.55, 0.14, 2.7, 0.14)
+  for (let i = 0; i < 7; i++) f.box(x, level - 0.2 - i * 0.24, edge + 0.4 + 0.1 * i, 1.5, 0.05, 0.24)
+  strokes(f, [[x - 0.8, level + 1], [x + 0.8, level + 1]], edge + 0.55, 0.07)
+}

@@ -494,7 +494,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           quayBox((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       const start = s > 0 ? westApron.start : farWest.start,
         end = s > 0 ? eastApron.underHall : underTerraces.end
-      if (s > 0) box((start - landWest) / 2, 0, 0, landWest + start, 1, 0.53, stone)
+      // The deck of the amusement park takes the place of the parapet (outer/parkDeck.ts).
+      const park = [-714, -239]
+      if (s > 0)
+        for (const [a, b] of [
+          [-landWest, park[0]],
+          [park[1], start],
+        ])
+          box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       else
         for (const [a, b] of [
           [-landWest, lowerQuayRun[0]],
@@ -505,6 +512,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if (s < 0 && i > lowerQuayRun[0] && i < lowerQuayRun[1]) continue
+        if (s > 0 && i > park[0] && i < park[1]) continue
         if (i > 0 && i < end) continue
         if (s < 0 && i > farBank.start && i < farBank.end) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
@@ -561,7 +569,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // The street comes round the Porte de la Concorde here (A-144_0005).
         if (s < 0 && x > 335) trees.pop()
         // The roller coaster and its long front stand here (A45420S, A48036S).
-        if (s > 0 && x < -180 && x > -480) trees.pop()
+        if (s > 0 && x < -180) trees.pop()
       }
       // The terraces of Japan and Austria take the place of four of the lamps by the river.
       else if (open(x, z) && !(s < 0 && x > 50 && x < 110)) lamp(x, z)
