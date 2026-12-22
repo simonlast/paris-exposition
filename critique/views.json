@@ -14295,5 +14295,81 @@
    }
   ],
   "pictures": []
+ },
+ "A47172": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "A tall cube of identical leaves on the left hides the near rim of the basin, the paving and the head of the channel. The photograph has a low, ragged hedge top there and shows all three.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "A tall cube of identical leaves on the left hides the near rim of the basin, the paving and the head of the channel. The photograph has a low, ragged hedge top there and shows all three.",
+     "The near jar rises over the left end of the long painting and stands on a bare grey block. In the photograph it stands clear below the painting, with its dark foot buried in hedge.",
+     "The gilt panels on the pillar are thin waxy figures, and the two panels mirror each other. The photograph shows full-bodied figures that fill the panel, with an arm bent over the head and dense folds.",
+     "The water is flat grey. In the photograph it mirrors the pillar and the rim, and a band of blue tile runs round the inside of the basin.",
+     "The right side has a broad blank walk and an extra pedestal, where the photograph has hedge and a narrow strip of path.",
+     "The edge of the roof is a row of separate white pegs; the photograph shows a fine, irregular, continuous fringe under one tall plain face."
+    ],
+    "holds": "The long painting and the left painting match the photograph.",
+    "close": [
+     {
+      "name": "01 striped jar",
+      "real": false,
+      "true": false,
+      "worst": "Bare hexagonal block under the jar"
+     },
+     {
+      "name": "02 pillar in the basin",
+      "real": false,
+      "true": false,
+      "worst": "Thin waxy figures, two mirrored panels"
+     },
+     {
+      "name": "03 long painting",
+      "real": false,
+      "true": false,
+      "worst": "The jar covers its lower left"
+     },
+     {
+      "name": "04 left painting",
+      "real": false,
+      "true": false,
+      "worst": "Waxy pillar figures in front"
+     },
+     {
+      "name": "05 coloured beds and grass",
+      "real": false,
+      "true": false,
+      "worst": "Cube of identical leaves"
+     },
+     {
+      "name": "06 roof and its edge",
+      "real": false,
+      "true": false,
+      "worst": "Separate white pegs for a fringe"
+     },
+     {
+      "name": "07 hedges and channels",
+      "real": false,
+      "true": false,
+      "worst": "Hedge block hides the basin rim"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
