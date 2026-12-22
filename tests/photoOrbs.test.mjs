@@ -1,0 +1,70 @@
+// Every photograph can be found by a visitor standing a few steps from it.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+import * as T from 'three'
+
+// Just enough of a page for the markers to be placed without a browser.
+const buttons = []
+function element(tag) {
+  const e = {
+    hidden: false,
+    dataset: {},
+    style: { setProperty() {} },
+    classList: { toggle() {} },
+    setAttribute() {},
+    append() {},
+    prepend() {},
+  }
+  if (tag === 'button') buttons.push(e)
+  return e
+}
+
+test('Each photo orb shows from beside its camera position', { timeout: 60000 }, async () => {
+  globalThis.document = { createElement: element, querySelector: () => element() }
+  globalThis.Image = function () {
+    return element()
+  }
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    logLevel: 'error',
+  })
+  try {
+    const { photoOrbs } = await server.ssrLoadModule('/src/photoOrbs.ts')
+    const { comparisonViews } = await server.ssrLoadModule('/src/matches.ts')
+    const { flightFloor, groundHeight, rad, walkable } = await server.ssrLoadModule('/src/model.ts')
+    for (const [width, height, fov] of [
+      [1270, 800, 55],
+      [393, 852, 70],
+    ]) {
+      Object.assign(globalThis, { innerWidth: width, innerHeight: height })
+      const camera = new T.PerspectiveCamera(fov, width / height, 0.12, 2500)
+      const place = photoOrbs(() => {})
+      const orbs = new Map(buttons.splice(0).map((b) => [b.dataset.photo, b]))
+      const lost = comparisonViews.filter((m) => {
+        const y = m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : 1.62
+        const back = (yaw) => [m.x - Math.sin(yaw * rad) * 2.5, m.z + Math.cos(yaw * rad) * 2.5]
+        const yaw = [0, 180, 90, -90].find((a) =>
+          m.flight ? y >= flightFloor(...back(a)) : walkable(...back(a)),
+        )
+        if (yaw === undefined) return true
+        const [x, z] = back(yaw)
+        camera.position.set(x, groundHeight(x, z) + y, z)
+        camera.rotation.set(0, -yaw * rad, 0)
+        camera.updateMatrixWorld(true)
+        place(camera)
+        return orbs.get(m.id).hidden
+      })
+      assert.deepEqual(
+        lost.map((m) => m.id),
+        [],
+        width + ' px wide',
+      )
+    }
+  } finally {
+    await server.close()
+    delete globalThis.document
+    delete globalThis.Image
+  }
+})
