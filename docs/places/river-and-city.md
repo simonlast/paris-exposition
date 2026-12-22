@@ -12,6 +12,8 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - Surveyed trees within 14 m of the fair's edge are drawn as full trees (`fenceTrees` in `src/backdrop/greenery.ts`). Farther ones are light.
 - Ground floors of town houses (shops, street doors, flats) are drawn in the shader of `src/backdrop/houses.ts`. Which house gets what is inferred.
 - The southern quay stairs, garden and lower trees are in `src/quayGarden.ts`.
+- A house closes the end of its own roof where it meets a neighbour (`raise` in `src/backdrop/paris.ts`). A strip along the slope is not enough: the sky shows through beneath it.
+- The columns and vases of both palaces are in `src/backdrop/orders.ts`.
 - Outside the fair, only improve what shows from inside it.
 - After moving buildings or roofs, check them from above too. The map is the scene itself.
 
