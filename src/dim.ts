@@ -1,14 +1,13 @@
 import * as T from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
-import { Mold } from './geometry/mold.ts'
-import { turned } from './turned.ts'
 
 // ESEnd4, plot 39. Rol 753, 28 April 1925, gives the pale frame, the bar at
 // 73% of its width, the name and the open view through to the river. A.P. 27
 // repeats that division and adds the door and the riser. It also shows a short
 // shade, which would hide the name. We show the open front of 753.
-// Depths, furniture and colours are estimates. See research/bridge-survey/dim.
+// Depths and colours are estimates. No photograph shows what stood in the room,
+// so it is empty. See research/bridge-survey/dim.
 const width = 4.9,
   head = 3.39,
   bar = width * 0.23,
@@ -16,7 +15,7 @@ const width = 4.9,
 const pale = 0xe9e1d0,
   shadow = 0x9b9182,
   oak = 0x8a5c38,
-  walnut = 0x563624,
+  dark = 0x4a3a2e,
   steel = 0x8f8a80
 // One room runs from the front to the partition with 37 (Z 54.24 on Plan V)
 // and is glazed on both flanks. The gallery core stops above its ceiling.
@@ -75,63 +74,6 @@ export const dimName = (() => {
   return g
 })()
 
-// A tub chair: one bent shell on a square seat, open at the front.
-const shell = (() => {
-  const g = new Mold()
-  const n = 20
-  const at = (i: number, r: number, y: number) => {
-    const a = Math.PI * (-0.12 + (1.24 * i) / n)
-    return new T.Vector3(r * Math.cos(a), y, -r * Math.sin(a))
-  }
-  // The rail falls from the back to the two arms.
-  const rail = (i: number) => 0.6 + 0.2 * Math.sin((Math.PI * i) / n) ** 1.5
-  const [a, b] = [0.335, 0.4]
-  g.span(n, (i) => [at(i, b, 0.2), at(i, b, rail(i))])
-  g.span(n, (i) => [at(i, b, rail(i)), at(i, a, rail(i))])
-  g.span(n, (i) => [at(i, a, rail(i)), at(i, a, 0.2)])
-  for (const i of [0, n]) g.span(1, (j) => [at(i, j ? b : a, 0.2), at(i, j ? b : a, rail(i))], i === n)
-  const s = g.geometry()
-  s.name = 'DIM · chair'
-  return s
-})()
-const disc = turned(
-  'DIM · disc',
-  [
-    [0, 0],
-    [0.985, 0],
-    [1, 0.3],
-    [0.985, 1],
-    [0, 1],
-  ],
-  28,
-)
-const vase = turned(
-  'DIM · vase',
-  [
-    [0, 0],
-    [0.52, 0],
-    [0.86, 0.22],
-    [1, 0.5],
-    [0.88, 0.76],
-    [0.5, 0.92],
-    [0.56, 1],
-    [0.46, 1],
-    [0.4, 0.93],
-    [0, 0.9],
-  ],
-  18,
-)
-const lampshade = turned(
-  'DIM · lampshade',
-  [
-    [0, 0],
-    [1, 0],
-    [0.62, 1],
-    [0, 1],
-  ],
-  20,
-)
-
 export function dimWindow(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.BufferGeometry) {
   const box = (
     x: number,
@@ -169,81 +111,18 @@ export function dimWindow(put: Put, m: Finishes, cube: T.BufferGeometry, plane: 
   box(0, 0.055, 0.05, width, 0.11, 0.36, 0xbdb2a1)
   put(dimName, m.stone, 0xfffaf0, left, 2.9, -0.032, 1, 1, 1)
 
-  // Room. Leave both flanks open between the piers.
+  // An empty room, dark at the back as in 753. Both flanks stay open between
+  // the piers.
   box(-0.15, floor - 0.05, back / 2 - 0.05, 5.4, 0.1, depth, oak)
   for (let i = 0; i < 13; i++)
     box(-0.15, floor + 0.001, back / 2 - 0.05 + (i - 6) * 0.44, 5.38, 0.003, 0.008, 0x5f3f28)
   box(-0.15, head + 0.03, back / 2 - 0.05, 5.4, 0.06, depth, 0xe7dfcd)
-  box(-0.15, head / 2, back, 5.4, head, 0.08, 0xcbbf9f)
-  box(-0.15, 0.36, back + 0.055, 5.38, 0.3, 0.03, walnut)
-  // A narrow gilt fillet divides the paper from the frieze.
-  box(-0.15, 2.86, back + 0.05, 5.38, 0.026, 0.02, 0xb8975a, m.bronze)
-
-  // Carpet, a round table with two chairs, a cabinet and a standing lamp.
-  const rug = { x: -0.62, z: -2.5 }
-  put(disc, m.stone, 0x374a52, rug.x, floor, rug.z, 1.42, 0.016, 1.42)
-  put(disc, m.stone, 0xc6ad82, rug.x, floor + 0.004, rug.z, 1.18, 0.016, 1.18)
-  put(disc, m.stone, 0x87483a, rug.x, floor + 0.008, rug.z, 0.86, 0.016, 0.86)
-  const y = floor + 0.024
-  put(disc, m.stone, walnut, rug.x, y, rug.z, 0.27, 0.05, 0.27)
-  put(disc, m.stone, walnut, rug.x, y + 0.05, rug.z, 0.09, 0.56, 0.09)
-  put(disc, m.stone, oak, rug.x, y + 0.61, rug.z, 0.47, 0.045, 0.47)
-  put(vase, m.stone, 0x9fb8ae, rug.x - 0.06, y + 0.655, rug.z, 0.125, 0.3, 0.125)
-  for (const [x, z, a, c] of [
-    [-1.62, -2.36, 1.35, 0xb98d55],
-    [0.4, -2.72, -1.45, 0x6f8580],
-  ]) {
-    const seat = floor + 0.016
-    put(shell, m.stone, walnut, x, seat, z, 1, 1, 1, 0, 0, a)
-    box(x, seat + 0.3, z, 0.53, 0.2, 0.56, c, m.stone, a)
-    box(x, seat + 0.42, z, 0.5, 0.06, 0.52, c, m.stone, a)
-    for (const u of [-0.24, 0.24])
-      for (const v of [-0.24, 0.24])
-        box(
-          x + u * Math.cos(a) + v * Math.sin(a),
-          seat + 0.105,
-          z + v * Math.cos(a) - u * Math.sin(a),
-          0.045,
-          0.21,
-          0.045,
-          walnut,
-          m.stone,
-          a,
-        )
-  }
-  // Two-door cabinet below a round mirror.
-  const cz = back + 0.32
-  box(-0.7, floor + 0.05, cz, 1.62, 0.1, 0.4, 0x2d211c)
-  box(-0.7, floor + 0.52, cz, 1.74, 0.84, 0.47, oak)
-  box(-0.7, floor + 0.955, cz, 1.8, 0.035, 0.5, walnut)
-  for (const s of [-1, 1]) {
-    box(-0.7 + s * 0.425, floor + 0.52, cz + 0.238, 0.8, 0.74, 0.012, 0xa2713f)
-    put(
-      disc,
-      m.bronze,
-      0xe6dfca,
-      -0.7 + s * 0.09,
-      floor + 0.55,
-      cz + 0.243,
-      0.05,
-      0.014,
-      0.05,
-      Math.PI / 2,
-    )
-  }
-  put(disc, m.bronze, 0xa9854b, -0.7, 2.06, back + 0.045, 0.48, 0.03, 0.48, Math.PI / 2)
-  put(disc, m.bronze, 0xd4dcdb, -0.7, 2.06, back + 0.06, 0.44, 0.022, 0.44, Math.PI / 2)
-  put(vase, m.stone, 0x35525c, -1.22, floor + 0.972, cz, 0.12, 0.34, 0.12)
-  put(vase, m.stone, 0xe0cfa9, -0.2, floor + 0.972, cz, 0.15, 0.22, 0.15)
-  const lx = 1.35,
-    lz = back + 0.62
-  put(disc, m.bronze, 0x584632, lx, floor, lz, 0.17, 0.035, 0.17)
-  put(disc, m.bronze, 0x8a7046, lx, floor + 0.03, lz, 0.018, 1.36, 0.018)
-  put(lampshade, m.opal, 0xfff0cf, lx, floor + 1.35, lz, 0.29, 0.31, 0.29)
+  box(-0.15, head / 2, back, 5.4, head, 0.08, 0x776d5e)
+  box(-0.15, 0.36, back + 0.055, 5.38, 0.3, 0.03, dark)
 }
 
 // The avenue and river lights share the low scallop outside. At 2.2 m from
-// the front they look straight through the room above the furniture.
+// the front they look straight through the room.
 export function dimSide(
   put: Put,
   m: Finishes,
