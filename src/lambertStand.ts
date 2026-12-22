@@ -7,15 +7,18 @@ import { keepTiers, tierShapes } from './renderer/tiers.ts'
 import { relief } from './kit.ts'
 import { front, plinths, pots, potHeight, shelves, trellis, turf, type Garden } from './lambertSites.ts'
 import { bar } from './life/seating.ts'
-import { ball, blend, fuse, limb, model, painted, slab, type Field, type V3 } from './southKit.ts'
+import { ball, blend, fuse, limb, model, painted, sheet, slab, type Field, type V3 } from './southKit.ts'
 
-// Faded salmon, as in A47096S.
-const orange = 0xdac0b2,
+// The paint of June, terracotta and cream: A45499S, A45568S, A45547 and A45591S.
+// By September, in A47096S, it had bleached to salmon and pink.
+const orange = 0xbf7e62,
   cream = 0xe8dfc8,
-  blue = 0x9db1dc
-// The lattice in June, A45499S and A45568S. By September it had bleached.
+  blue = 0xa9b6d2
 const terracotta = 0xc58a68,
   burnt = 0xb47656
+const rope = 0xa88c66,
+  umber = 0x77593f,
+  gilt = 0xa98a5c
 const turn = Math.PI * 2
 
 // Vertex paint in the same packed layout as painted().
@@ -42,8 +45,8 @@ function octagon(y0: number, y1: number, a0: number, a1: number, colour: number)
 // A46336S and A45591S, from half as far as any other plate. Orange below and
 // cream above, with a pale blue line on each arris. A first rope falls almost
 // to the seam. The next is caught up lower down and ends in tassels, and the
-// four tall shafts are tied round again beneath them. The closed bud is
-// striped along its folds and ends in a pale tip.
+// four tall shafts are tied round again beneath them. The bud is a pale core in
+// a cage of twelve dark gilt ribs that part at the head, on a heavy ring of lobes.
 export function beaconForm(h: number, tall: boolean) {
   const base = 0.82,
     top = 0.47,
@@ -91,40 +94,27 @@ export function beaconForm(h: number, tall: boolean) {
         path.push(spoke(((q + phase + t) * turn) / 4, y - dip * sink, 0.018 + 0.02 * sink))
       }
       // A moulding of two beads, the lower one darker.
-      parts.push(bar(path, 0.018, 0xfffaf0, 0, 4))
+      parts.push(bar(path, 0.024, rope, 0, 5))
       parts.push(
         bar(
           path.map(([x, v, z]): V3 => [x, v - 0.036, z]),
-          0.013,
-          0xeadac0,
+          0.017,
+          umber,
           0,
           3,
         ),
       )
       if (dip < 0.2 || phase === 0) continue
       const a = ((q + phase + 0.5) * turn) / 4
-      parts.push(bar([spoke(a, y - dip, 0.035), spoke(a, y - dip - 0.3, 0.03)], 0.034, 0xeee4cf, 0, 6))
+      parts.push(bar([spoke(a, y - dip, 0.035), spoke(a, y - dip - 0.3, 0.03)], 0.036, rope, 0, 6))
     }
-  // Collar of curled leaves, each a pair of ribs that rolls outwards.
-  for (let i = 0; i < 8; i++) {
-    const a = (i * turn) / 8
-    for (const s of [-1, 1]) {
-      const b = a + s * 0.13
-      const curl = [
-        [0.2, -0.13],
-        [0.255, -0.05],
-        [0.3, 0.03],
-        [0.315, 0.09],
-        [0.28, 0.13],
-        [0.235, 0.115],
-      ].map(([r, y]): V3 => [Math.sin(b) * r, neck + y, Math.cos(b) * r])
-      parts.push(bar(curl, 0.036, s < 0 ? 0xc9a184 : 0xeadfc9, 8, 5))
-    }
+  // Collar of eight pairs of lobes that roll out over a round moulding.
+  parts.push(painted(new T.TorusGeometry(0.235, 0.05, 7, 24).rotateX(Math.PI / 2).translate(0, neck - 0.035, 0), umber))
+  for (let i = 0; i < 16; i++) {
+    const a = ((i + 0.5) * turn) / 16
+    const lobe = new T.SphereGeometry(1, 9, 6).scale(0.062, 0.085, 0.075).translate(0, neck + 0.03, 0.272)
+    parts.push(painted(lobe.rotateY(a), (_x, y) => (y > neck + 0.06 ? gilt : i % 2 ? umber : 0x86684a)))
   }
-  // Six salmon petals, slightly hollow, between pale bands of three fine ribs.
-  // The petals close in points round a pale tip.
-  const n = 72,
-    each = n / 6
   const profile = [
     [0, 0.6],
     [0.07, 0.63],
@@ -143,39 +133,39 @@ export function beaconForm(h: number, tall: boolean) {
     [0.875, 0.56],
     [0.9, 0.46],
   ]
-  const xyz: number[] = [],
-    idx: number[] = []
-  for (const [y, w] of profile)
-    for (let j = 0; j < n; j++) {
-      const a = (j * turn) / n,
-        k = j % each
-      // Columns 0 to 5 are the band, with its ribs on 0, 2 and 4.
-      const fold = k < 5 ? (k % 2 ? -0.02 : 0.055) : -0.035 * Math.sin(((k - 4.5) / 7) * Math.PI)
-      const r = (budWidth / 2) * w * (1 + fold)
-      xyz.push(Math.sin(a) * r, neck + (0.06 + y * 0.92) * (budHeight / 1.05), Math.cos(a) * r)
-    }
-  for (let i = 1; i < profile.length; i++)
-    for (let j = 0; j < n; j++) {
-      const j1 = (j + 1) % n,
-        p = (i - 1) * n,
-        q = i * n
-      idx.push(p + j, p + j1, q + j, q + j, p + j1, q + j1)
-    }
-  const bud = new T.BufferGeometry()
-  bud.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-  bud.setIndex(idx)
-  bud.computeVertexNormals()
-  const flat = bud.toNonIndexed()
+  const lift = (y: number) => neck + (0.06 + y * 0.92) * (budHeight / 1.05)
+  const reach = (y: number) => {
+    const k = Math.max(1, profile.findIndex((q) => q[0] >= y))
+    const [a, b] = [profile[k - 1], profile[k]]
+    return (budWidth / 2) * (a[1] + ((b[1] - a[1]) * (y - a[0])) / (b[0] - a[0]))
+  }
   parts.push(
-    toned(flat, (i) => {
-      const cell = Math.floor(i / 6),
-        k = (cell % n) % each,
-        row = Math.floor(cell / n)
-      // The salmon narrows to a point at the head of each petal.
-      const trim = row > 14 ? 2 : row > 12 ? 1 : 0
-      return k >= 4 + trim && k < each - trim ? 0xd0aa98 : 0xece4d3
-    }),
+    painted(
+      new T.LatheGeometry(
+        profile.map(([y, w]) => new T.Vector2((budWidth / 2) * w * 0.84, lift(y))),
+        24,
+      ),
+      0xe9e1cf,
+    ),
   )
+  // Ribs: dark at the edges, worn bright along the ridge. Their points stand free.
+  for (let i = 0; i < 12; i++) {
+    const a = (i * turn) / 12,
+      high = i % 2 ? 0.9 : 0.86
+    const at = (u: number, v: number): V3 => {
+      const y = v * high,
+        side = 2 * u - 1
+      const free = Math.max(0, v - 0.82) / 0.18
+      const wide = 0.052 * (0.72 + 0.4 * Math.sin(Math.PI * Math.min(1, v * 1.15))) * (1 - free ** 1.7)
+      const out = reach(y) + 0.012 + 0.032 * (1 - side * side) + 0.035 * free ** 2
+      return [Math.sin(a) * out + Math.cos(a) * side * wide, lift(y), Math.cos(a) * out - Math.sin(a) * side * wide]
+    }
+    const colour = (x: number, _y: number, z: number) => {
+      const off = Math.abs(x * Math.cos(a) - z * Math.sin(a))
+      return off < 0.012 ? gilt : off < 0.034 ? 0x86684a : 0x5d4632
+    }
+    parts.push(sheet(4, 16, at, colour), sheet(4, 5, (u, v) => at(u, 0.7 + 0.3 * v), 0x5d4632, true))
+  }
   const tip = new T.LatheGeometry(
     [
       [0.32, 0.78],
@@ -240,13 +230,13 @@ function medallion(fine: number) {
       index.push(a + i, crown, a + j)
     }
   }
-  for (let i = 0; i < 16; i++) scale(0.85, ((i + 0.5) * turn) / 16, 0.17, 0, 8, 0.008)
+  for (let i = 0; i < 16; i++) scale(0.85, ((i + 0.5) * turn) / 16, 0.17, 0, 8, 0.02)
   for (let i = 0; i < 8; i++) {
-    scale(0.77, (i * turn) / 8, 0.25, 0.012 + 0.004 * (i % 2), 12, 0.009)
-    scale(0.6, ((i + 0.5) * turn) / 8, 0.21, 0.026 + 0.004 * (i % 2), 10, 0.009)
-    scale(0.37, (i * turn) / 8, 0.15, 0.04 + 0.004 * (i % 2), 8, 0.007)
+    scale(0.77, (i * turn) / 8, 0.25, 0.012 + 0.004 * (i % 2), 12, 0.027)
+    scale(0.6, ((i + 0.5) * turn) / 8, 0.21, 0.026 + 0.004 * (i % 2), 10, 0.024)
+    scale(0.37, (i * turn) / 8, 0.15, 0.04 + 0.004 * (i % 2), 8, 0.02)
   }
-  scale(0, 0, 0.22, 0.054, 16, 0.024)
+  scale(0, 0, 0.22, 0.054, 16, 0.036)
   // Leave out what lies under a higher scale.
   const seen: number[] = []
   let own = 0

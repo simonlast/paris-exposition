@@ -292,6 +292,10 @@ function exposure(id: string): {
       return { sun: paris(245, 10), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     // The left reveals of the shop windows are lit and the wall towards the
     // avenue is in shade, so the sun stands a little east of south.
+    // The flower tubs throw short shadows due west, one and a half times as
+    // long as the tubs are high.
+    case 'A45591S':
+      return { sun: paris(165, 7.7), haze: 0.12, strength: 3, sky: 0.86, environment: 0.75 }
     case 'A45499S':
       return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
