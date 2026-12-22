@@ -1808,3 +1808,10 @@ The new Seine, city, monuments and quay masonry are described in [the review](re
 Ground · [Before and after](research/reviews/ground/README.md). Rotating a scanned normal map exposes any lean in the scan. Under a low sun whole tiles went dark, which looked like a colour fault. Centre the slopes on level ground before packing. Skip the faint hex samples and tile plainly once a pixel covers the pattern. Kerbs stand on the bank at y = 0 with a verge easing back, so no camera or collision moved. Frame rate on the M5 is still to be measured.
 
 Bridge symmetry · [One bay system](research/bridge-survey/symmetry.md). The two halves of the east row had been fitted to different references, so each local fix pulled the row further apart. Fix the interval first, then hang the shops on it. Constants written as absolute stations had to move in 25 files. Derive them from the row in `src/model.ts`. A photograph taken close to the subject caught errors in height that the distant river view hid.
+
+## Ground against the photographs · 22 December 2026
+
+- The first new roads were dark grey asphalt with tyre marks. Five dry plates show pale dust, about as bright as the walls beside it. Measure tone against a neighbouring wall in the same plate, since the autochromes differ in exposure and tint.
+- A photograph taken after rain (A45525, A47136S, A47957S) shows wear patterns but not the dry tone.
+- `cast` is a reserved word in GLSL ES. A failed ground shader draws nothing and only logs `program not valid`.
+- Results are in [the ground review](research/reviews/ground/README.md).
