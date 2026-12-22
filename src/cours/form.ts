@@ -90,6 +90,15 @@ export class Form {
     this.frame = previous
     this.turn.setFromMatrix4(previous)
   }
+  private calm?: { way: T.Vector3; amount: number }
+  // Turn every normal made by `fn` towards one direction, or straight away from
+  // it on the far side. A bar thinner than a pixel then has one tone all round.
+  // With a bright edge on it, that edge would break up into sparks at a distance.
+  steady(way: XYZ, amount: number, fn: () => void) {
+    this.calm = { way: new T.Vector3(...way).applyMatrix3(this.turn).normalize(), amount }
+    fn()
+    this.calm = undefined
+  }
   private vertex(part: Part, p: XYZ, n: T.Vector3, u: number, v: number) {
     const e = this.frame.elements,
       [x, y, z] = p
@@ -100,6 +109,14 @@ export class Form {
     part.p[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
     part.p[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]
     q.copy(n).applyMatrix3(this.turn)
+    if (this.calm) {
+      const { way, amount } = this.calm
+      q.multiplyScalar(1 - amount).addScaledVector(
+        way,
+        q.dot(way) < -0.2 * (1 - amount) ? -amount : amount,
+      )
+      q.normalize()
+    }
     part.n[i] = q.x
     part.n[i + 1] = q.y
     part.n[i + 2] = q.z

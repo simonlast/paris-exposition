@@ -46,21 +46,29 @@ try {
         grey[i] = 0.21 * data[4 * i] + 0.72 * data[4 * i + 1] + 0.07 * data[4 * i + 2]
       return grey
     }
+    // On foot through a room, looking a little down at the floor.
+    window.stroll = ({ x, z, yaw, pitch }) =>
+      probe((k) => {
+        const a = (yaw * Math.PI) / 180
+        return { x: x + Math.sin(a) * k * 0.004, y: 1.7, z: z - Math.cos(a) * k * 0.004, yaw, pitch }
+      })
     window.climb = (start, y, step) =>
       probe((k) => ({ ...start, y: y + k * step, pitch: tilt(y + k * step) }))
     // On foot, from `far` metres off, looking at a point and closing in on it.
-    window.approach = ({ x, y, z, bearing, wide, tall }, far) => {
+    window.approach = ({ x, y, z, bearing, wide, tall }, far, round = false) => {
       // Only the object counts. The trees around it have edges of their own.
       const metre = canvas.height / 2 / Math.tan((55 * Math.PI) / 360) / Math.hypot(far, y - 1.7)
       const inside = (px, py) => Math.abs(px) < (wide / 2) * metre && Math.abs(py) < (tall / 2) * metre
       return probe((k) => {
-        const d = far * (1 + k * 0.0005),
-          a = (bearing * Math.PI) / 180
+        // Closing in, or walking round with the eyes on it.
+        const d = far * (1 + (round ? 0 : k * 0.0005)),
+          turn = bearing + (round ? k * 0.03 : 0),
+          a = (turn * Math.PI) / 180
         return {
           x: x + Math.sin(a) * d,
           y: 1.7,
           z: z - Math.cos(a) * d,
-          yaw: bearing + 180,
+          yaw: turn + 180,
           pitch: (Math.atan2(y - 1.7, far) * 180) / Math.PI,
         }
       }, inside)
@@ -118,19 +126,32 @@ try {
     }
   // Leaded glass, iron ribs and zinc of the Polish lantern, from either side.
   const lantern = { x: 201.9, y: 14, z: -121.5, wide: 8.4, tall: 13 }
-  for (const [name, bearing, distances] of [
+  for (const [name, bearing, distances, round] of [
     ['poland-east', 75, [20, 32, 39]],
     ['poland-west', -95, [18, 25, 31]],
+    ['poland-round', 75, [20, 32, 39], true],
+    ['poland-round', -95, [18, 31], true],
   ])
     for (const far of distances) {
       const { picture, ...row } = await page.evaluate(
-        ([p, d]) => window.approach(p, d),
-        [{ ...lantern, bearing }, far],
+        ([p, d, r]) => window.approach(p, d, r),
+        [{ ...lantern, bearing }, far, round],
       )
-      writeFileSync(`${out}/${name}-${far}.png`, Buffer.from(picture.split(',')[1], 'base64'))
+      writeFileSync(`${out}/${name}${bearing}-${far}.png`, Buffer.from(picture.split(',')[1], 'base64'))
       rows.push({ name, y: far, ...row })
       console.log(name, far, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
     }
+  // The painted hall below the lantern, whose floor once lay in two sheets.
+  for (const [name, view] of Object.entries({
+    'hall-in': { x: 197.5, z: -121.1, yaw: 95, pitch: -18 },
+    'hall-out': { x: 205.5, z: -121.9, yaw: -85, pitch: -18 },
+    'hall-aisle': { x: 202, z: -118.4, yaw: 30, pitch: -22 },
+  })) {
+    const { picture, ...row } = await page.evaluate((v) => window.stroll(v), view)
+    writeFileSync(`${out}/${name}.png`, Buffer.from(picture.split(',')[1], 'base64'))
+    rows.push({ name, y: 1.7, ...row })
+    console.log(name, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+  }
   writeFileSync(out + '/report.json', JSON.stringify(rows, null, 1))
   if (process.argv[2]) process.exit(0)
   // The lantern fills its own box with fine edges, so it may move a little more.

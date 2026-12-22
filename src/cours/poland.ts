@@ -322,14 +322,19 @@ function hall(f: Form) {
       f.bar([half, beam + 0.05, wall], [inner, beam + 0.05, kerb - 0.2], 0.16, 0.14)
       f.box(half - 0.05, floor, wall - 0.05, 0.14, beam - floor, 0.14)
       const [a, b, y] = [wall, half, floor + 0.02]
-      f.use('stone', 0x9d988d)
-      f.tri([0, y, 0], [-b, y, a], [b, y, a])
-      f.use('stone', 0x33373b)
-      f.tri([0, y + 0.004, 0], [-b * 0.42, y + 0.004, a * 0.42], [0, y + 0.004, a * 0.7])
-      f.tri([-b * 0.55, y + 0.004, a], [0, y + 0.004, a * 0.74], [0, y + 0.004, a])
-      f.use('stone', 0x6c6a66)
-      f.tri([0, y + 0.004, 0], [0, y + 0.004, a * 0.7], [b * 0.42, y + 0.004, a * 0.42])
-      f.tri([0, y + 0.004, a], [0, y + 0.004, a * 0.74], [b * 0.55, y + 0.004, a])
+      // The slabs meet edge to edge in one plane. Laid one on another, even
+      // 4 mm apart, they flicker as you walk.
+      const slab = (colour: number, ...at: [number, number][]) => {
+        f.use('stone', colour)
+        const [p, ...rest] = at.map(([u, v]): XYZ => [u * b, y, v * a])
+        for (let i = 1; i < rest.length; i++) f.tri(p, rest[i - 1], rest[i])
+      }
+      slab(0x33373b, [0, 0], [-0.42, 0.42], [0, 0.7])
+      slab(0x6c6a66, [0, 0], [0, 0.7], [0.42, 0.42])
+      slab(0x33373b, [0, 0.74], [-0.55, 1], [0, 1])
+      slab(0x6c6a66, [0, 0.74], [0, 1], [0.55, 1])
+      slab(0x9d988d, [-0.42, 0.42], [-1, 1], [-0.55, 1], [0, 0.74], [0, 0.7])
+      slab(0x9d988d, [0.42, 0.42], [0, 0.7], [0, 0.74], [0.55, 1], [1, 1])
     })
     const turn = ((k + 0.5) * Math.PI) / 4,
       r = (kerb - 0.3) / Math.cos(Math.PI / 8)
@@ -409,14 +414,18 @@ function tower(f: Form) {
           pane([mid, [0.5, 1, 0.5]], [foot, [low, 0, low]], [q, [0, 0, 1]])
         }
         // Main bars between the facets. The glass draws those along the zinc.
+        const out = circle(1, a + 22.5, 0.2),
+          corner = circle(1, a, 0.2)
         f.use('metal', iron)
         const w = 0.062 - 0.012 * i
-        for (const [p, q] of ends) {
-          f.bar(p, v, w)
-          f.bar(v, q, w * 0.9)
-        }
+        f.steady(out, 0.9, () => {
+          for (const [p, q] of ends) {
+            f.bar(p, v, w)
+            f.bar(v, q, w * 0.9)
+          }
+        })
         f.use('metal', 0x9aa09a)
-        f.tube(ends[0].slice() as XYZ[], 0.062 - 0.01 * i, 6)
+        f.steady(corner, 0.75, () => f.tube(ends[0].slice() as XYZ[], 0.062 - 0.01 * i, 6))
         // Zinc fall from each valley to the storey above.
         const apex = circle(above.r, a, above.foot)
         const next = circle(above.r, a + 45, above.foot)
@@ -429,10 +438,13 @@ function tower(f: Form) {
         // would flicker through it.
         if (i === tiers.length - 1) f.tri(v, next, apex)
         f.use('metal', 0x424b47)
-        f.bar(ends[0][1], v, 0.075, 0.055)
-        f.bar(v, ends[1][1], 0.075, 0.055)
-        f.bar(ends[0][1], apex, 0.05)
-        finial(f, ends[0][1][0], ends[0][1][1] - 0.18, ends[0][1][2], [1.55, 1.2, 0.95][i])
+        f.steady(out, 0.9, () => {
+          f.bar(ends[0][1], v, 0.075, 0.055)
+          f.bar(v, ends[1][1], 0.075, 0.055)
+        })
+        f.steady(corner, 0.9, () => f.bar(ends[0][1], apex, 0.05))
+        const [x, y, z] = ends[0][1]
+        f.steady(corner, 0.65, () => finial(f, x, y - 0.18, z, [1.55, 1.2, 0.95][i]))
       }
     }
     f.use('zinc', leaded)
@@ -547,7 +559,13 @@ function front(f: Form) {
     f.box(0, 5.06, z, 2 * (half + 0.06 - rim), 0.2, rim, 0.02)
   roof(f, half + 0.06 - rim, -0.78 - rim, poland.court - 0.06 + rim, rim)
   f.use('stone', shade)
-  f.box(0, 0, -0.84 - long / 2, 2 * half + 0.14, 0.36, long + 0.14, 0.015)
+  // A base course round the walls only, open at both doors. As one solid block
+  // its top lay in the plane of the hall floor.
+  for (const s of [-1, 1]) {
+    f.box(s * (half - 0.14), 0, -0.84 - long / 2, 0.42, 0.36, long + 0.14, 0.015)
+    f.box((s * (half - 0.35 + 1.64)) / 2, 0, -0.98, half - 0.35 - 1.64, 0.36, 0.42, 0.015)
+    f.box((s * (half - 0.35 + 1.14)) / 2, 0, poland.court + 0.14, half - 0.35 - 1.14, 0.36, 0.42, 0.015)
+  }
   for (const s of [-1, 1]) {
     f.use('stone', bright)
     f.box(s * 4.13, 0, 0.5, 0.94, floor + 0.17, 1.42, 0.018)
