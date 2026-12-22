@@ -34,10 +34,12 @@ vec3 bent(vec3 p){
 // a ray of the sun the same flecks fall on every leaf. 'open' is the chance of
 // sun, and leaves too small for flecks take the mean.
 export const dapple = `
-float fleck(vec2 p){ return fract(sin(dot(mod(p,997.),vec2(127.1,311.7)))*43758.5453); }
+// Four corners at once, and no sines, which are slow.
+vec4 four(vec4 n){ n=fract(n*.1031); n*=n+33.33; n*=n+n; return fract(n); }
 float flecks(vec2 p){
-  vec2 i=floor(p), f=p-i; f*=f*(3.-2.*f);
-  return mix(mix(fleck(i),fleck(i+vec2(1,0)),f.x),mix(fleck(i+vec2(0,1)),fleck(i+1.),f.x),f.y);
+  vec2 i=mod(floor(p),997.), f=fract(p); f*=f*(3.-2.*f);
+  vec4 c=four(i.x+57.*i.y+vec4(0.,1.,57.,58.));
+  c.xy=mix(c.xy,c.zw,f.y); return mix(c.x,c.y,f.x);
 }
 // wide is the ground under one pixel, taken outside any branch.
 float dapple(vec3 view, vec3 sun, float open, float wide){
@@ -82,12 +84,12 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
       plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
     shader.fragmentShader =
       `varying vec4 vLeaf; varying vec4 vBark;
-      float lump(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+      vec4 four(vec4 n){ n=fract(n*.1031); n*=n+33.33; n*=n+n; return fract(n); }
       float lumps(vec3 p){
         vec3 i=floor(p), f=p-i; f*=f*(3.-2.*f);
-        vec4 a=vec4(lump(i),lump(i+vec3(1,0,0)),lump(i+vec3(0,1,0)),lump(i+vec3(1,1,0)));
-        vec4 b=vec4(lump(i+vec3(0,0,1)),lump(i+vec3(1,0,1)),lump(i+vec3(0,1,1)),lump(i+vec3(1,1,1)));
-        a=mix(a,b,f.z); a.xy=mix(a.xy,a.zw,f.y); return mix(a.x,a.y,f.x);
+        vec4 n=i.x+57.*i.y+113.*i.z+vec4(0.,1.,57.,58.);
+        vec4 a=mix(four(n),four(n+113.),f.z);
+        a.xy=mix(a.xy,a.zw,f.y); return mix(a.x,a.y,f.x);
       }\n` +
       shader.fragmentShader
         .replace(

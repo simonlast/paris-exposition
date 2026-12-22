@@ -6,6 +6,8 @@
 - The dark spire in the bed by the house of Mulhouse is no yew. A47222 shows small glossy leaves and nearly straight sides, so it is drawn with `post`.
 - The roof hedges of La Maîtrise are darker and cut closer, and two slim thujas with a small one between them stand on its north lawn (A45572S).
 - The noises in the bark, and the flecks of sun on leaves, are left out where they are too small to see or where no sun falls.
+- The elm avenue went from 6.8 million triangles to 11.5 with oval leaflets of four triangles, and is back at 8.4 with two. The nearest leaves have a finer mesh of their own, so it looks the same.
+- The noise in the bark and the flecks works out four corners at once without sines.
 
 ## Did not work
 
