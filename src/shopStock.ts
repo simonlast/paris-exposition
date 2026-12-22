@@ -5,7 +5,8 @@ import type { Pictures } from './renderer/pictures.ts'
 // One print atlas serves every finish of the shop.
 // SLT1: counts, then position, normal with light, uv and index per finish.
 export const stockScale = 6
-type Finish = 'cloth' | 'goods' | 'gloss' | 'glaze' | 'wood' | 'wax' | 'fur' | 'steel' | 'iron' | 'forge'
+type Finish =
+  'cloth' | 'goods' | 'gloss' | 'glaze' | 'lustre' | 'wood' | 'wax' | 'fur' | 'steel' | 'iron' | 'forge'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
 export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
@@ -13,6 +14,8 @@ export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
 export const maxFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'fur']
 export const batikFinishes: Finish[] = ['gloss', 'glaze', 'wood', 'goods', 'wax', 'cloth']
 export const herbstFinishes = batikFinishes
+export const cecilFinishes: Finish[] = ['gloss', 'wood', 'goods', 'wax']
+export const jourdainFinishes: Finish[] = ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth']
 
 // Three shares of one hammered metal, because an index reaches 65,535 corners.
 export const kissFinishes: Finish[] = [
@@ -73,6 +76,8 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     gloss: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.31 }),
     // Glass fused to iron, bright at every edge.
     glaze: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.13, envMapIntensity: 0.6 }),
+    // Black glaze. The even daylight of the room must not turn it grey.
+    lustre: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.2, envMapIntensity: 0.22 }),
     // Joinery on the street face takes daylight only.
     // A lamp of zero strength lets it share one program with the goods.
     wood: () => new T.MeshStandardMaterial({ ...lit, emissiveIntensity: 0, roughness: 0.36 }),

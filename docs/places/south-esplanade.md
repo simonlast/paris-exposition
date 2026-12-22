@@ -11,7 +11,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Balustrade before the brick pavilion | z 251.3, x -65.5 to -58.9 |
 | Lamp at the Studium Louvre's door | -16.25, 221.3 |
 | Concrete post north of the lawn | -41, 255.6 |
-| Goldscheider (41) | -20, 206.3, front to the avenue |
+| Goldscheider (41) | -19.85, 206.3, front to the avenue. North side and lean-to from A45591S |
 | Copenhagen (43) | Backs on x -52.07, front corners on x -42.33, middles on z 155.75 and 189.41, terrace between them at 1.12 m. Two plates solved together to 2 pixels. All in `copenhagenSites.ts` |
 | Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
 | Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
@@ -40,6 +40,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - `tools/pavilion_panels.py` squares up a wall panel through a fitted camera. `tools/plate_fit.py` solves cameras and sizes together.
 - Pavilion 18 has a narrow slated arm from x 17.2 to 32.4 with its ridge on z 316, 7.5 m high at the ends and 9.8 m in the middle, crossed by the gables. A47971S and A45557S were read together.
 - The first eastern court ends in a plain gable with a door between two niches (`plainEnd` in `longGallery.ts`). The eave balls are white on both sides.
+- The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S.
 - The free posts of the western courts stand at x -46.1, the wall of the halls at -45.47.
 - After adding or moving a building run `tools/bounce.mjs`, `tools/bounce.py`, `npm run shelter` and `tools/groundZones.mjs`.
 - Large Albert-Kahn scans sit behind the `data-url` on the museum's document page.

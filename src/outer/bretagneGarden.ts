@@ -1,12 +1,14 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
-import { letters } from '../cours/form.ts'
+import { raised } from '../cours/form.ts'
 import { grassPlot } from '../gardens.ts'
+import { card, teaCard } from '../signs/teaCard.ts'
 import { chair, ellipse } from './alsace.ts'
 
 // The ground round Ti Breiz: kerb and turf of A45689S, the row of chairs of A47993, and
 // the tea terrace of A45610S, A45611S and A45612S, whose camera was solved on the house.
 // Same frame as the house.
+type P = [number, number]
 const white = [0xd2cec3, 0xd8d4ca, 0xccc7bb, 0xd4d0c5, 0xdad6cc]
 const rust = 0x502821
 const clay = 0x986349
@@ -107,9 +109,15 @@ function blade(f: Form, [x, y, z]: XYZ, r: number, facing: Vector3, spin: number
   const at = (a: number, k: number): XYZ => {
     const [c, s] = [Math.cos(a) * r * k, Math.sin(a) * r * k]
     const lift = 0.35 * Math.abs(c) - 0.1 * r
-    return [x + u.x * c + v.x * s + n.x * lift, y + u.y * c + v.y * s + n.y * lift, z + u.z * c + v.z * s + n.z * lift]
+    return [
+      x + u.x * c + v.x * s + n.x * lift,
+      y + u.y * c + v.y * s + n.y * lift,
+      z + u.z * c + v.z * s + n.z * lift,
+    ]
   }
-  const rim = Array.from({ length: 9 }, (_, i) => at((i * 2 * Math.PI) / 9, 0.92 + 0.12 * Math.sin(i * 4)))
+  const rim = Array.from({ length: 9 }, (_, i) =>
+    at((i * 2 * Math.PI) / 9, 0.92 + 0.12 * Math.sin(i * 4)),
+  )
   for (let i = 0; i < 9; i++) f.tri(at(0, 0), rim[i], rim[(i + 1) % 9])
 }
 const greens = [0x5e7440, 0x6b8049, 0x526a3a, 0x788a50, 0x657a3c]
@@ -122,7 +130,11 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
     const a = (i * 2 * Math.PI) / stems + f.random(),
       tall = r * (0.9 + 1.5 * f.random()),
       out = r * (0.45 + 0.75 * f.random())
-    const at = (t: number): XYZ => [x + Math.cos(a) * out * t ** 1.4 + 0.3 * r * Math.cos(a) * (1 - t) * 0.6, y + tall * t, z + Math.sin(a) * out * t ** 1.4 + 0.3 * r * Math.sin(a) * (1 - t) * 0.6]
+    const at = (t: number): XYZ => [
+      x + Math.cos(a) * out * t ** 1.4 + 0.3 * r * Math.cos(a) * (1 - t) * 0.6,
+      y + tall * t,
+      z + Math.sin(a) * out * t ** 1.4 + 0.3 * r * Math.sin(a) * (1 - t) * 0.6,
+    ]
     f.use('leaf', 0x6e7048)
     f.tube([0, 0.3, 0.6, 1].map(at), 0.0045, 5)
     for (let k = 0; k < 13; k++) {
@@ -149,9 +161,17 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
 // Thin climber on the wires: single stems that reach the beam, with loose round leaves.
 function runner(f: Form, x: number, y: number, z: number, top: number, lean: number) {
   const phase = 6 * f.random()
-  const at = (t: number): XYZ => [x + 0.03 * Math.sin(9 * t + phase), y + (top - y) * t, z + lean * t + 0.045 * Math.sin(7 * t + phase)]
+  const at = (t: number): XYZ => [
+    x + 0.03 * Math.sin(9 * t + phase),
+    y + (top - y) * t,
+    z + lean * t + 0.045 * Math.sin(7 * t + phase),
+  ]
   f.use('leaf', 0x5d5338)
-  f.tube(Array.from({ length: 14 }, (_, i) => at(i / 13)), 0.0035, 5)
+  f.tube(
+    Array.from({ length: 14 }, (_, i) => at(i / 13)),
+    0.0035,
+    5,
+  )
   const n = Math.round((top - y) * 34)
   for (let i = 0; i < n; i++) {
     // Thick low down, thin in the middle, with a tuft under the beam.
@@ -160,7 +180,11 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
     const p = at(t),
       b = 6.3 * f.random(),
       reach = 0.03 + 0.08 * f.random()
-    const tip: XYZ = [p[0] + 0.7 * reach * Math.cos(b), p[1] - 0.02 * f.random(), p[2] + reach * Math.sin(b)]
+    const tip: XYZ = [
+      p[0] + 0.7 * reach * Math.cos(b),
+      p[1] - 0.02 * f.random(),
+      p[2] + reach * Math.sin(b),
+    ]
     green(f)
     f.tube([p, tip], 0.0014, 3)
     blade(f, tip, 0.02 + 0.018 * f.random(), new Vector3(1, 0.5 * f.random(), 1.4 * Math.sin(b)), b)
@@ -222,7 +246,15 @@ export function teaTerrace(f: Form) {
     f.box(line - 0.16, 0.3, (a + b) / 2, 0.03, 0.25, a - b - 0.02, 0.006)
     f.use('stone', 0x3d3024)
     f.box(line - 0.02, 0.3, (a + b) / 2, 0.25, 0.2, a - b - 0.02)
-    for (let k = 0; k < 9; k++) runner(f, line - 0.02 + 0.05 * f.random(), 0.5, a + (b - a) * (0.1 + 0.1 * k), k % 3 ? 0.85 + 0.6 * f.random() : 2.1, 0.12 * (f.random() - 0.5))
+    for (let k = 0; k < 9; k++)
+      runner(
+        f,
+        line - 0.02 + 0.05 * f.random(),
+        0.5,
+        a + (b - a) * (0.1 + 0.1 * k),
+        k % 3 ? 0.85 + 0.6 * f.random() : 2.1,
+        0.12 * (f.random() - 0.5),
+      )
     // Wires for the climbers.
     f.use('metal', 0x8d8c86)
     for (let k = 1; k < 4; k++) {
@@ -259,19 +291,47 @@ export function teaTerrace(f: Form) {
   // Card on the first pier.
   f.at(line + 0.232, 0, piers[0], -90, () => {
     f.use('plaster', 0xe9e5d8)
-    f.box(0, 1.38, 0, 0.42, 0.3, 0.012, 0.003)
-    f.use('plaster', 0x2a2826)
-    letters(f, 'SALON', 0, 1.555, 0.008, 0.28, 0.065, 0.012, 0.003)
-    letters(f, 'THE', 0, 1.44, 0.008, 0.19, 0.065, 0.012, 0.003)
-    f.tube(
-      [
-        [-0.1, 1.68, 0.004],
-        [0, 1.78, 0.004],
-        [0.1, 1.68, 0.004],
-      ],
-      0.003,
-      4,
-    )
+    // Torn card on a cord, hanging a finger off the bricks.
+    const { width: w, height: h } = card
+    const edge: P[] = []
+    const side = (from: P, to: P) => {
+      for (let i = 0; i < 9; i++) {
+        const t = (i + 0.5 * f.random()) / 9
+        const out = 0.007 * (f.random() - 0.5)
+        const across = from[0] === to[0]
+        edge.push([
+          from[0] + (to[0] - from[0]) * t + (across ? out : 0),
+          from[1] + (to[1] - from[1]) * t + (across ? 0 : out),
+        ])
+      }
+    }
+    side([-w / 2, 0], [w / 2, 0])
+    side([w / 2, 0], [w / 2, h])
+    side([w / 2, h], [-w / 2, h])
+    side([-w / 2, h], [-w / 2, 0])
+    f.at(0, 1.36, 0.014, 0, () => {
+      f.slab(edge, 0, 0.006)
+      f.use('plaster', 0x2a2826)
+      raised(f, teaCard(), 0.004, 0.0072)
+      f.use('plaster', 0x4a4238)
+      f.tube(
+        [
+          [0, 0.4, 0],
+          [0, 0.5, -0.006],
+        ],
+        0.004,
+        5,
+      )
+      for (const x of [-0.085, 0.08])
+        f.tube(
+          [
+            [0, 0.405, 0],
+            [x, 0.345, 0.007],
+          ],
+          0.0025,
+          4,
+        )
+    })
   })
   // Granite kerb of the little lawn, with an upright stone at its end.
   for (const [x, w] of [
