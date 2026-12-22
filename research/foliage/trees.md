@@ -45,5 +45,5 @@ B lives only in this note. A won because visitors stand under these trees.
 
 ## Known gaps
 
-- Four forms repeat, turned and scaled. The elm grows by the same rules and differs in outline and leaf.
-- Under about 3 m, leaves are flat-coloured, without veins.
+- Four forms are grown. Each tree bends its form its own way (`treeHabit` in `src/treeMaterial.ts`: trunk, longer and shorter sides, uneven skirt). The branching pattern itself still repeats. Trees fitted to a photograph keep the form as grown (`exact`). The elm grows by the same rules and differs in outline and leaf.
+- Within 2.6 m of a crown, leaflets are folded and have veins, a pale rim and a stalk. Beyond that they are flat-coloured. Thick boughs still kink at the joints when seen from an arm's length.

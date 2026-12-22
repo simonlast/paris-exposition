@@ -1,0 +1,30 @@
+# Gardens by the bridge, and period furniture
+
+Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is in `src/life/`, and `sites.ts` lists every position with its photograph. Evidence: [furniture](../../research/reviews/life.md) and the atlas pages for [Pomone](../../research/atlas/pomone.md).
+
+## Settled positions (x, z)
+
+| What | Where |
+|---|---|
+| Ganterie | 14.9, 137.07 |
+| Pomone, centre | 41.28, 117.42 |
+| Clichy displays | 40.2, 159.7 and 40.15, 194.4, each 11.7 by 15.7 m |
+| Lambert gardens | mirrored about -1.05, 172.4 |
+| Archer | 36.42, 170.3 |
+| Small pale woman | 37.1, 172.4 |
+| Seated figure | 47.6, 173.1 |
+
+## Who does what here
+
+The trees owner grows the plants, the statues owner makes the figures, and this page's furniture is chairs, stands, pots and signs. Fill pots through `src/gardens.ts`.
+
+## Traps
+
+- `landscape.ts` plants avenue trees only where a visitor could walk. A new obstacle there deletes a tree and reshuffles the rest. `tests/life.test.mjs` checks it.
+- A whole number written into shader text (58, not 58.0) breaks the shader, and the surface vanishes without a word. Wrap it in `float()`. `perf:check` reports it as WebGL error 1282.
+
+## Open
+
+- The roof on the left in the Gant comparison (A47096S) is wrong.
+- A45499S puts La Maîtrise's garden figure near (36.4, 202.8). The scene has it at (35.98, 208.12). That garden may stand about 5 m too far south.
+- Not placed yet: the bicycle in A45506, notice boards in A45579S, the Polish kiosk in A47242S and A47243S, hedges behind the chairs in A45594S and A47095.

@@ -129,9 +129,9 @@ export const sideCenterAt = (z: number, x: number) =>
 // 696 and A46137S constrain the extent of the crowns against the clock.
 // Trunk centres and species are inferred, not individually surveyed.
 export const clockGrove = [
-  { x: -23.2, z: -164, height: 17.6, angle: 0.32, width: 0.91 },
-  { x: -23.75, z: -172.6, height: 21.15, angle: 3.21, width: 0.92 },
-  { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83 },
+  { x: -23.2, z: -164, height: 17.6, angle: 0.32, width: 0.91, exact: true },
+  { x: -23.75, z: -172.6, height: 21.15, angle: 3.21, width: 0.92, exact: true },
+  { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83, exact: true },
 ]
 export const honourGate = { inner: 7.45, pitch: 6.74, run: 11.4 }
 // Standing things around the gate, read off postcard 696 through its fitted
