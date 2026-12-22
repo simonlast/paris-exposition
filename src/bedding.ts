@@ -1016,7 +1016,7 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
-  petunia: { grow: petunia, fine: 2, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
+  petunia: { grow: petunia, fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
   // Shoots with broad leaves that break from old wood. CNAM-II-65.
   shoot: {
     grow: (w: Weave) =>
@@ -1043,11 +1043,11 @@ const species = {
   // Fewer and fuller heads, 6 to 13 cm across, deep in dark leaves. A47970.
   aster: { grow: (w: Weave) => bushDahlia(w, { heads: 1, bloom: 0.034, spread: 0.034 }), fine: 2.6, near: 8, coarse: 3, forms: 3 },
   potTrail: { grow: potTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 3 },
-  marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
+  marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 4.4, coarse: 3, forms: 4 },
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
-  lowLeaves: { grow: lowLeaves, fine: 1.2, near: 1.9, plain: 3.2, coarse: 2.2, forms: 4 },
+  lowLeaves: { grow: lowLeaves, fine: 1.1, near: 1.8, plain: 2.8, coarse: 2.2, forms: 4 },
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
-  phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
+  phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
@@ -1593,7 +1593,7 @@ function beddingMaterial(clock: { value: number }) {
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
             // Whole round leaves are smooth, with faint veins.
-            if(vPlant.y>4.5) net*=vec4(1.1,1.,1.,.5);
+            if(vPlant.y>4.5) net*=vec4(.8,1.,1.,.6);
             if(vPlant.y>.5){
               float r=length(vPlant.zw), way=atan(vPlant.z,vPlant.w);
               // The horseshoe of a zonal leaf follows its lobes.
@@ -1637,7 +1637,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.4+.09*net.z+.12*net.x;`,
+          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.47+.09*net.z+.12*net.x;`,
         )
         // Blades and stalks are too thin to have a dark side.
         .replace(
@@ -1667,7 +1667,7 @@ function beddingMaterial(clock: { value: number }) {
             float beam=mix(.12,1.,smoothstep(.1,.62,open));
             float facing=dot(normal,directLight.direction);
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
-            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
+            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);

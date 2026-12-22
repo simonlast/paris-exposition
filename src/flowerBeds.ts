@@ -695,7 +695,7 @@ export function mixedBorder(outline: readonly Corner[], { y = 0.04, front = () =
       const deep = Math.min(1, Math.max(0, front(px, pz))),
         here = drift(1.7 * px, 1.7 * pz),
         clump = drift(4.6 * px + 3, 4.6 * pz)
-      if (r() < 0.9) plants.crumbs.push({ x: px, y: y + dug(outline, px, pz), z: pz, size: 0.8 + 0.5 * r(), turn: 6.3 * r() })
+      if (depth > 0.16 && r() < 0.9) plants.crumbs.push({ x: px, y: y + dug(outline, px, pz), z: pz, size: 0.8 + 0.5 * r(), turn: 6.3 * r() })
       // Nothing shades the edge, so that more leaves grow there.
       for (let i = depth < 0.3 ? 3 : r() < 0.6 ? 2 : 1; i; i--) {
         const s = 0.75 + 0.6 * r()
@@ -705,9 +705,9 @@ export function mixedBorder(outline: readonly Corner[], { y = 0.04, front = () =
       if (depth < (walled ? 0.17 : 0.05)) continue
       // Kinds stand in clumps, with leaves alone here and there.
       if (r() < (clump < -0.15 ? 0.45 : 0.08)) continue
-      const kind = r() < 0.27 + 0.2 * deep + 0.12 * here + 0.4 * clump ? 'marigold' : 'phlox'
+      const kind = r() < 0.3 + 0.1 * deep + 0.12 * here + 0.4 * clump ? 'marigold' : 'phlox'
       const size = kind === 'phlox' ? 0.76 + 0.46 * r() : 0.88 + 0.2 * r()
-      const set = kind === 'phlox' ? shells : deep > 0.4 && here + r() > 1 ? petals.gold : buffs
+      const set = kind === 'phlox' ? shells : 0.6 * deep + 0.4 * here + 0.9 * r() > 1 ? petals.gold : buffs
       // Plants at the edge lean out, the others where they will.
       const e = 0.03,
         out = (walled ? -0.15 : 0.26 * (1 - deep)) * Math.max(0, 1 - depth / 0.35)
@@ -718,7 +718,7 @@ export function mixedBorder(outline: readonly Corner[], { y = 0.04, front = () =
         y: y + dug(outline, px, pz) - 0.01,
         z: pz,
         size,
-        height: size * (kind === 'phlox' ? 0.74 + 0.2 * deep + 0.15 * clump + 0.2 * r() : 0.9 + 0.36 * deep + 0.45 * r()),
+        height: size * (kind === 'phlox' ? 0.74 + 0.5 * deep + 0.15 * clump + 0.2 * r() : 0.8 + 0.4 * deep + 0.45 * r()),
         turn: 6.3 * r(),
         tilt: new T.Vector3(0.42 * (r() - 0.5) - out * gx, 1, 0.42 * (r() - 0.5) - out * gz).normalize(),
         colour: set[Math.floor(set.length * (0.25 + 0.25 * drift(3 * pz, 2 * px) + 0.499 * r()))],
@@ -735,7 +735,7 @@ export function mixedBorder(outline: readonly Corner[], { y = 0.04, front = () =
   earth(outline, y)
   for (const [kind, lot] of Object.entries(plants)) grow(kind as Species, lot)
 }
-const buffs = [0xe2c8a0, 0xdcb884, 0xe4d2b2, 0xd9a468, 0xdfbf94, 0xcf8d58]
+const buffs = [0xd6bb92, 0xd2ac78, 0xd8c4a2, 0xd09a60, 0xd3b286, 0xc68553]
 const shells = [0xeee6e2, 0xdcc3cc, 0xc7b2d2, 0xd9a5ae, 0xf1ece4]
 
 // Petunias heaped in a pot with nasturtium leaves trailing over its lip.

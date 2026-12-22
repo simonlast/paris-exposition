@@ -156,7 +156,7 @@ export function petunia(w: Weave) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.4),
       out = k ? 0.35 + 0.75 * w.rnd() : 0.1
-    const long = (k ? 0.24 + 0.16 * w.rnd() : 0.42) * (1.1 - 0.15 * out)
+    const long = (k ? 0.24 + 0.16 * w.rnd() : 0.35) * (1.1 - 0.15 * out)
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.03), bearing(a, 1 / out), long, 7, 0.17, 0.05)
     w.stem(path, 0.0034, 0.0018, stalk, 0.6, 0.4)
     return { path, a }
@@ -207,9 +207,9 @@ export function petunia(w: Weave) {
 function shield(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, size: number, c: Rgb, access: number) {
   if (w.coarse > 1) return w.disc(at, V(face.y, -face.x, 0.01).normalize(), face, size, c, access, 0.5, { rim: 12, cup: 0.02, cut: 0.05, whole: true, kind: Kind.palmate })
   const p = Array.from({ length: 4 }, () => 6.3 * w.rnd())
-  const cup = 0.04 + w.jit(0.26),
-    bend = w.jit(0.42),
-    wave = 0.04 + 0.1 * w.rnd()
+  const cup = 0.12 + w.jit(0.4),
+    bend = w.jit(0.6),
+    wave = 0.05 + 0.13 * w.rnd()
   const old = w.rnd() < 0.045
   fan(w, at, ahead, face, size, {
     rings: w.fine ? 4 : w.plain ? 1 : 2,
@@ -225,7 +225,7 @@ function shield(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, size
       const heart = 1 - smooth(12 * t),
         k = 0.92 + 0.12 * t + 0.06 * Math.sin(3 * a + p[1])
       const green: Rgb = [c[0] * k, c[1] * k, c[2] * k]
-      const aged = old ? mix(green, [0.4, 0.36, 0.1], 0.8 * smooth(2.4 * t - 1.6 + 1.1 * Math.sin(a + p[0]) + 0.5 * Math.sin(5 * a + p[2]) * t)) : green
+      const aged = old ? mix(green, [0.3, 0.28, 0.1], 0.8 * smooth(2.4 * t - 1.6 + 1.1 * Math.sin(a + p[0]) + 0.5 * Math.sin(5 * a + p[2]) * t)) : green
       return mix(aged, [0.3, 0.36, 0.17], 0.4 * heart)
     },
     mark: (a, t) => [t * Math.sin(a), t * Math.cos(a)],
@@ -238,6 +238,7 @@ function shield(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, size
 // whole round leaves on wiry stalks along a few lax stems.
 export function potTrail(w: Weave) {
   w.limp = true
+  w.supple = true
   const dark: Rgb = [0.045, 0.082, 0.032],
     fresh: Rgb = [0.115, 0.17, 0.06]
   for (let k = 0; k < 5; k++) {
@@ -245,7 +246,7 @@ export function potTrail(w: Weave) {
     const a = Math.PI / 2 + (k - 2) * 0.33 + w.jit(0.2)
     const long = 0.16 + 0.22 * w.rnd()
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.01), bearing(a + w.jit(0.5), 0.75), long, 9, 0.42, 0.24)
-    w.stem(path, 0.0019, 0.001, [0.2, 0.24, 0.1], 0.8, 0.3)
+    w.stem(path, 0.0023, 0.0013, [0.2, 0.24, 0.1], 0.8, 0.3)
     for (let i = 0; i < 8; i++) {
       if (w.part(2, k, i) >= 1) continue
       const t = 0.04 + (0.96 * (i + w.rnd())) / 8,
@@ -253,7 +254,7 @@ export function potTrail(w: Weave) {
       const { p } = along(path, t)
       const reach = 0.045 + 0.075 * w.rnd()
       const stalkPath = shoot(w, p, bearing(b, 0.9 + w.jit(0.6)), reach, 5, 0.34, -0.05)
-      if (w.coarse < 3) w.stem(stalkPath, 0.0013, 0.0011, [0.24, 0.28, 0.12], 0.8, 0.5)
+      if (w.coarse < 3) w.stem(stalkPath, 0.0018, 0.0014, [0.2, 0.235, 0.1], 0.8, 0.5)
       const face = bearing(b + w.jit(1.5), -0.1 + 1.9 * w.rnd()).normalize()
       const size = (0.013 + 0.024 * w.rnd()) * (1.12 - 0.5 * t * t)
       shield(w, stalkPath[stalkPath.length - 1], V(w.jit(0.6), -1, w.jit(0.6)), face, size, mix(dark, fresh, w.rnd()), 0.45 + 0.55 * smooth(t + 0.4))

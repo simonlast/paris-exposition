@@ -7,7 +7,7 @@ import { along, Kind, mix, shoot, smooth, V, type Rgb, type Weave } from './weav
 // too small to show is taken from modern photographs of the species: petals with
 // three teeth, a green cup of pointed bracts, broad soft leaves at the foot, and
 // seed heads of curled brown hooks.
-const stalk: Rgb = [0.135, 0.19, 0.06]
+const stalk: Rgb = [0.115, 0.152, 0.06]
 const dark: Rgb = [0.036, 0.066, 0.024],
   fresh: Rgb = [0.125, 0.165, 0.084]
 const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))
@@ -165,7 +165,7 @@ function head(w: Weave, key: number, at: T.Vector3, axis: T.Vector3, stage: Stag
         const a = ((i + 0.37 * row + 0.5 * (w.rnd() - 0.5)) / n) * 2 * Math.PI
         const long = size * reach * (0.9 + 0.16 * w.rnd())
         const root = heart.clone().addScaledVector(way(a), cup * (0.62 - 0.11 * row)).addScaledVector(axis, high)
-        ray(w, root, way(a), axis, long - 0.5 * cup, size * (0.215 + 0.03 * w.rnd()) * (w.plain && row > 1 ? 1.7 : 1), rise + young + w.jit(0.12), fall + w.jit(0.18), 0.88 + 0.12 * w.rnd(), 1 - 0.05 * row, row)
+        ray(w, root, way(a), axis, long - 0.5 * cup, size * (0.215 + 0.03 * w.rnd()) * (w.plain && row > 1 ? 1.7 : 1), rise + young + w.jit(0.12), fall + w.jit(0.18), 0.88 + 0.12 * w.rnd(), 1 - 0.13 * row, row)
       }
     // A small eye of closed florets.
     for (let i = 0; i < (w.fine ? 24 : 0); i++) {
@@ -200,7 +200,7 @@ function head(w: Weave, key: number, at: T.Vector3, axis: T.Vector3, stage: Stag
       outline: (t) => 0.5 - 0.3 * t,
       turn: ((bow, r) => (t: number) => r - bow * t)(1.2 + 2.6 * w.rnd(), 1.35 + w.jit(0.2)),
       hollow: (u, t) => 0.6 * u * Math.sin(5 * t + i),
-      tint: (_, t) => mix([0.42, 0.2, 0.05], [0.2, 0.1, 0.04], t),
+      tint: (_, t) => mix([0.3, 0.17, 0.075], [0.15, 0.09, 0.05], t),
       kind: Kind.stem,
       access: () => 0.9,
       swing: 0.7,
@@ -235,7 +235,7 @@ export function leaf(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, l
     phase = 6.3 * w.rnd(),
     sag = 0.35 + 1.1 * w.rnd(),
     roll = w.jit(0.25)
-  const old = w.rnd() < 0.05
+  const old = w.rnd() < 0.03
   sheet(w, at, out, face, long, wide, {
     // `broad` is where along its length the blade is widest.
     outline: (t) => 0.5 * Math.sin(Math.PI * Math.min(1, 0.09 + 0.91 * t) ** (Math.log(0.5) / Math.log(broad))) ** 0.72 * (t > 0.99 ? 0 : 1) + (t < 0.3 ? 0.09 * (1 - t) : 0),
@@ -244,12 +244,12 @@ export function leaf(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, l
     tint: (u, t) => {
       const k = 0.88 + 0.16 * Math.abs(u) + 0.08 * Math.sin(7 * t + phase)
       const green: Rgb = [c[0] * k, c[1] * k, c[2] * k]
-      return old ? mix(green, [0.38, 0.33, 0.1], smooth(1.5 * t + 0.4 * Math.abs(u) - 0.4)) : green
+      return old ? mix(green, [0.27, 0.25, 0.09], smooth(1.5 * t + 0.4 * Math.abs(u) - 0.4)) : green
     },
     kind: Kind.leaf,
     access: (t) => access * (0.6 + 0.4 * smooth(2 * t)),
     swing: 0.4,
-    rows: w.fine ? 8 : 3,
+    rows: w.fine ? 8 : wide > 0.012 ? 4 : 3,
     across: 2,
   })
 }
@@ -317,7 +317,11 @@ function star(w: Weave, at: T.Vector3, axis: T.Vector3, size: number, light: num
   const u = V(axis.y, -axis.x, 0.013).normalize(),
     v = V(0, 0, 0).crossVectors(axis, u)
   const turn = 6.3 * w.rnd(),
-    bend = 0.1 + 0.35 * w.rnd()
+    age = w.rnd()
+  // One in six is still half shut and one in nine is browning and limp.
+  const bend = age < 0.16 ? -1.1 - 0.5 * w.rnd() : age > 0.89 ? 1.3 : 0.6 * w.rnd() - 0.05
+  if (age < 0.16 || age > 0.89) size *= 0.72
+  if (age > 0.89) light *= 0.62
   if (!w.fine) {
     // A few steps away: five round petals with nicks between them, and the
     // colour of the eye running out from the middle.
@@ -414,7 +418,7 @@ export function annualPhlox(w: Weave) {
         w.stem([neck, mouth], 0.0011, 0.0009, [0.4, 0.34, 0.33], 0.7, 0.6)
       }
       if (w.plain) w.stem([top, mouth], 0.0012, 0.0012, stalk, 0.6, 0.6)
-      star(w, mouth, dir, 0.0108 + 0.003 * w.rnd(), (0.8 + 0.2 * w.rnd()) * (1 - 0.14 * r * r), 1 - 0.5 * r * r)
+      star(w, mouth, dir, 0.0108 + 0.003 * w.rnd(), (0.72 + 0.28 * w.rnd()) * (1 - 0.14 * r * r), 1 - 0.5 * r * r)
     }
   }
 }
@@ -427,16 +431,16 @@ export function lowLeaves(w: Weave) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.5),
       foot = bearing(a, 0).multiplyScalar(0.03 + 0.07 * w.rnd())
-    const path = shoot(w, foot, bearing(a, 0.35 + 1.5 * w.rnd()), 0.06 + 0.1 * w.rnd(), 5, 0.2, -0.04)
+    const path = shoot(w, foot, bearing(a, 0.2 + 1.2 * w.rnd()), 0.06 + 0.1 * w.rnd(), 5, 0.2, -0.04)
     w.stem(path, 0.0017, 0.0011, stalk, 0.4, 0.4)
-    const broad = w.rnd() < 0.36,
+    const broad = w.rnd() < 0.22,
       tiny = w.rnd() < 0.45
     for (let i = 0; i < 12; i++) {
       if (w.part(2, k, i) >= 1) continue
       const t = 0.06 + (0.92 * i) / 12,
         b = i * 2.39996 + k
       const { p } = along(path, t)
-      const long = (broad ? 0.075 : tiny ? 0.034 : 0.05) * (1.1 - 0.5 * t) * (0.7 + 0.6 * w.rnd())
+      const long = (broad ? 0.058 : tiny ? 0.034 : 0.05) * (1.1 - 0.5 * t) * (0.7 + 0.6 * w.rnd())
       const out = bearing(b, 0.35 + 0.7 * t + w.jit(0.5)).normalize()
       leaf(w, p, out, V(-out.x * out.y, 1 - out.y * out.y, -out.z * out.y).normalize(), long, (broad ? 0.38 : tiny ? 0.32 : 0.2) * long, broad ? 0.62 : 0.42, mix(dark, fresh, 0.1 + 0.8 * w.rnd()), 0.2 + 0.6 * smooth(p.y / 0.13))
     }

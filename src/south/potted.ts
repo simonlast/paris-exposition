@@ -172,10 +172,10 @@ export function mouldedPot() {
     [0.205, 0.16],
     [0.231, 0.25],
     [0.25, 0.33],
-    [0.258, 0.372],
-    [0.274, 0.38],
-    [0.291, 0.394],
-    [0.297, 0.42],
+    [0.257, 0.368],
+    [0.281, 0.37],
+    [0.294, 0.38],
+    [0.299, 0.41],
     [0.297, 0.452],
     [0.288, 0.466],
     [0.27, 0.466],
@@ -235,6 +235,9 @@ export function mouldedPot() {
         bead(t + dt + (0.0165 * Math.sin(a)) / 0.24, y + 0.0165 * Math.cos(a), 0.0055, 0.0055, 0)
       }
       bead(t + dt, y, 0.0055, 0.0055, 0)
+      // A45514 shows each medallion inside a raised ring.
+      const hoop = new T.TorusGeometry(0.0262, 0.0034, 5, 24).rotateX(0.27)
+      parts.push(painted(hoop.translate(0, y, wall(y) + 0.0005).rotateY(t + dt), 0xcbbba3))
     }
   }
   return fuse(...parts)
