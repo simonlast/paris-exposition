@@ -101,7 +101,7 @@ The floor visibility map uses world X and negative Z in metres, relative to a ch
 
 [ground.ts](src/ground.ts) constructs separate profiles for the road and footways. The walking view adds layer 6 for the dense profile and embedded aggregate. Reflection cameras add layer 7 with a coarse version of the same profiles. The 280 rounded curb stones are visible to both. Ground shading uses world metres. Run `npm test` to compare grain heights with ray intersections on the triangulated road.
 
-[shadow.ts](src/renderer/shadow.ts) snaps the shadow origin to whole texels in light space, with hysteresis to avoid refreshing on every step. Shadows fade with distance from the visitor before the map boundary. Flight changes map resolution at 16 m. Archive views use a fixed framing for reproducible detail crops.
+[shadow.ts](src/renderer/shadow.ts) snaps the shadow origin to whole texels in light space, with hysteresis to avoid refreshing on every step. Shadows fade with distance from the visitor before the map boundary. Between 6 and 26 m the crisp circle closes and leaves the fixed site map, so a flight never switches or redraws shadows. Archive views use a fixed framing for reproducible detail crops.
 
 Three submits a depth draw through `onBeforeShadow`. [Static batches](src/renderer/staticBatches.ts) use the fourth argument, the light camera, to trim trailing groups completely outside that frustum. The eye, river and shop masks never exclude a caster. Every draw restores the original instance count. The saving applies only when the map refreshes. A 33-position CPU check found about 294,000 fewer submitted triangles on a DELZA refresh and 106,000 fewer at the southwest passage. Measure frame times separately.
 

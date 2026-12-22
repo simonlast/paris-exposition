@@ -470,7 +470,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const u = (x - p.x) * c + (z - p.z) * s
     const { front } = italySteps
     // Hall, wing, porch, column pedestals and the low platform by the steps.
-    const on = (from: number, to: number, half: number) => u > from - pad && u < to + pad && dz < half + pad
+    const on = (from: number, to: number, half: number) =>
+      u > from - pad && u < to + pad && dz < half + pad
     return (
       on(front - 12.9, front - 0.3, 9.95) ||
       on(front - 0.7, front + 0.42, 8.6) ||
@@ -753,6 +754,12 @@ const bowCos = Math.cos(bow.local.angle * rad),
 
 // Fly low over the western arm of the river. Stop horizontal
 // travel at the embankment instead of teleporting the camera up.
+// Height of the eye above the datum. Steps and terraces lift a visitor on foot.
+// From the air they no longer do, or the view would jolt while passing over.
+export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
+  const u = Math.max(0, Math.min(1, (y - 12) / 48))
+  return y + groundHeight(x, z) * (1 - u * u * (3 - 2 * u))
+}
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
   // Clear flight across the blue landing. Approach from open water
