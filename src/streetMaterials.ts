@@ -67,6 +67,7 @@ import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
+import { sevresMarble } from './south/sevresMarble.ts'
 import { mirrorStreet } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { bentGlass } from './renderer/glass.ts'
@@ -155,6 +156,7 @@ export async function streetMaterials(
     galleryStone,
     brickwork,
     liftwork,
+    sevresVeins,
     simultane,
     weil,
     emailles,
@@ -205,6 +207,7 @@ export async function streetMaterials(
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
     loader.loadAsync('./south/lifts.webp'),
+    loader.loadAsync('./south/sevres.webp'),
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
@@ -904,6 +907,7 @@ export async function streetMaterials(
     gallery,
     brick,
     lifts,
+    sevres: sevresMarble(sevresVeins),
     amber: cathedralGlass(),
     valance,
     enamel,
