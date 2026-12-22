@@ -23,6 +23,7 @@ import { hangPaintings } from './paintings.ts'
 import { probe } from './renderer/profiling'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
+import { gantPanes } from './gantDisplay'
 import { quayHall } from './quayHall'
 import { quay } from './quay'
 import { street } from './street'
@@ -115,6 +116,7 @@ export function pavilions(
   }
   probe?.mark?.('landscape')
   quayHall(scene)
+  gantPanes(scene)
   flush(scene, finishes.bank)
   hangPaintings(scene, finishes.stucco)
   hangSigns(scene, 3)
@@ -252,7 +254,7 @@ export function pavilions(
     #ifdef USE_COLOR_ALPHA
       fresh=1.-vColor.a;
     #endif
-    diffuseColor.rgb*=(1.+variation*(1.-.85*fresh)*vec3(.90,1.,1.13))*(1.+.05*fresh);
+    diffuseColor.rgb*=(1.+variation*(1.-.65*fresh)*vec3(.90,1.,1.13))*(1.-.06*fresh);
     #ifndef USE_AOMAP
     diffuseColor.rgb*=1.-(vWorld.y<.08?.135*seam:0.);
     #endif`,

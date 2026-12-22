@@ -73,7 +73,7 @@ npm run bench
 
 After pushing, run `npm run verify:pages -- linaDisplay floatRail` with the GitHub CLI installed. The command waits for this commit’s Pages deployment and reopens the named links, then tests desktop and touch, both layouts and a departure from each archive camera. Omit the names to run the browser suites alone. Use the resulting files under `.test/snapshots/<revision>/` to inspect and share the same view.
 
-Pushing to main runs the checks on GitHub Actions. A successful run deploys only dist/ to GitHub Pages. Relative asset URLs work under the repository path. Recent immutable assets remain available for six hours so that cached copies of the page can still load during deployment. Photos and indexes are local. The external archive and museum links remain third-party resources.
+Merging to main publishes the build that the pull request checked. [How publishing works, and how to go back](docs/publishing.md). Photos and indexes are local. The external archive and museum links remain third-party resources.
 
 ## Architecture
 

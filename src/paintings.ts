@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { placement } from './kit.ts'
 import { file } from './files.ts'
 
@@ -21,6 +22,15 @@ type Surface = {
   oil?: boolean
 }
 const hangings: Hanging[] = []
+// Built forms that share one picture, already in site coordinates.
+const forms = new Map<string, { tone: number; shapes: T.BufferGeometry[] }>()
+
+// Add a form with its own places on a picture, standing in the current group.
+export function paintedForm(name: string, shape: T.BufferGeometry, tone: number) {
+  const form = forms.get(name) ?? { tone, shapes: [] }
+  forms.set(name, form)
+  form.shapes.push(shape.applyMatrix4(placement()))
+}
 
 // Hang a picture facing +z in the current group.
 export function painting(
@@ -115,6 +125,21 @@ function cutLines(s: T.WebGLProgramParametersWithUniforms) {
 // Trowelled lime under the paint. The relief shows close up in raking sun and
 // the uneven coat keeps the colour from looking printed.
 export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
+  for (const [name, { tone, shapes }] of forms) {
+    const map = new T.Texture(standIn(tone))
+    map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 8
+    map.needsUpdate = !!map.image
+    const mesh = new T.Mesh(
+      mergeGeometries(shapes),
+      new T.MeshStandardMaterial({ map, roughness: 0.86 }),
+    )
+    mesh.name = 'painted ' + name
+    mesh.castShadow = mesh.receiveShadow = true
+    scene.add(mesh)
+    if (map.image) void fetchPicture(map, './paintings/' + name + '.webp').catch((e) => console.warn(e))
+  }
+  forms.clear()
   for (const { name, outline, at, finish } of hangings.splice(0)) {
     const shape = new T.Shape(outline.map(([x, y]) => new T.Vector2(x, y)))
     const g = new T.ShapeGeometry(shape)

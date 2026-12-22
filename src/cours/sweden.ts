@@ -657,7 +657,15 @@ export function ironPot(f: Form, x: number, y: number, z: number) {
     24,
   )
   f.use('wood', 0x2e241b)
-  f.lathe(x, z, [[y + 0.4, 0.172], [y + 0.405, 0]], 16)
+  f.lathe(
+    x,
+    z,
+    [
+      [y + 0.4, 0.172],
+      [y + 0.405, 0],
+    ],
+    16,
+  )
 }
 // Clipped box in a moulded terracotta tub.
 export function tub(f: Form, x: number, y: number, z: number) {
@@ -902,15 +910,8 @@ function forecourt(f: Form) {
       )
   }
   for (const x of [5.24, -5]) tub(f, x, g, 21.65)
-  // Matted turf under the long grass, its low box edging and the path that
-  // crosses it.
-  f.use('lawn', 0xffffff)
-  for (const [x0, x1, z0, z1] of lawns)
-    for (let i = 0; i < 3; i++) {
-      const y = g + 0.085 + i * 0.006
-      f.level(i / 4)
-      f.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [x0, z1, x1, z1, x1, z0, x0, z0])
-    }
+  // The low box edging of the long grass and the path that crosses it. The
+  // grass is in swedenGrounds.ts.
   hedge(f, -10.5, 4.5, 21.05, g)
   hedge(f, 5.9, 11, 21.05, g)
   // Folding iron guards at the ends of the steps.

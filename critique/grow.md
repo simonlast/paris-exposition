@@ -130,8 +130,6 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A46180S: near-copy of A46179S
 - A46173S: near-copy of A46174S
 - A46176S: near-copy of A46175S
-- A47171: near-copy of A46175S
-- A47125S: near-copy of A47123S
 - A47173: near-copy of A47123S
 - A47124XS: near-copy of A73775XS
 - A45502S: near-copy of A45501S
@@ -167,7 +165,6 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A45569S: near-copy of A45568S
 - A45570: near-copy of A45568S
 - A45498S: near-copy of A45568S
-- A45499S: near-copy of A45568S
 - A45573S: near-copy of A45572S
 - A45574S: near-copy of A45572S
 - A45533S: near-copy of A45532S
@@ -186,7 +183,6 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A46335S: near-copy of A46334S
 - pc-sevres-night: near-copy of A46334S
 - A47216S: near-copy of A47217S
-- A45626S: near-copy of A45625S
 - A45627S: near-copy of A45625S
 - A46323: near-copy of A47063S
 - pc-japan: near-copy of A46150S
@@ -258,7 +254,6 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - pc-concorde: near-copy of A47212S
 - A46138S: near-copy of A46137S
 - A46339S: near-copy of A46338S
-- pc-gate-above: near-copy of 696
 - A47243S: near-copy of A47242S
 - A46151S: near-copy of A46150S
 - A47064S: near-copy of A47063S

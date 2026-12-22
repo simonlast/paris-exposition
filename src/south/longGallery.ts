@@ -24,6 +24,7 @@ import {
   type V3,
 } from '../southKit.ts'
 import { grow } from '../bedding.ts'
+import { lawn } from '../gardens.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { awning } from './galleryEave.ts'
 import {
@@ -608,6 +609,7 @@ function court(width: number) {
   // Paving with a panel of lawn, enclosed by hedges.
   box(0, 0.01, mid, width, 0.05, -deep, 0xc8bda8)
   box(0, 0.05, mid - 0.6, width - 4.6, 0.05, 11.2, 0x647b3e)
+  lawn(0, mid - 0.6, width - 4.6, 11.2, 0.103)
   hedge(0, 0.05, back + 0.7, width - 0.8, 2.3, 0.9)
   for (const i of both) hedge(i * (width / 2 - 1.8), 0.05, mid - 0.8, 0.6, 0.75, 9.8)
   blooms(0, 0.08, mid + 4.5, width - 6, 0.5, 0.8, [0xc8432f, 0xe7a54a, 0xe8dccb], false)
@@ -642,6 +644,7 @@ function sculptureCourt(width: number) {
   box(-7, 0.05, -18.45, 0.75, 0.55, 5.6, 0x5d6f66)
   hedge(-7, 0.5, -18.45, 0.7, 1.15, 5.5)
   box(-2.7, 0.05, -17.45, 5.6, 0.06, 5.7, 0x6a7d45)
+  lawn(-2.7, -17.45, 5.6, 5.7, 0.113)
   planting('ball', -2.7, 0.1, -19.4, 1.9, 1.5, 1.9)
   relief('gallery-fountain', fountain, -2.7, 0.05, -17.4, 1, 1, 1, white)
   // A47175S looks north through this gate to the Dutch door.

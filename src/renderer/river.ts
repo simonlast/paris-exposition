@@ -48,7 +48,9 @@ float daylight(vec2 p) {
   hi=max(hi, 14.-ray.x*top);
   float width=.42+fwidth(p.x)*.7;
   float lit=smoothstep(-width,width,max(lo-p.x,p.x-hi));
-  float bank=max(abs(p.y+.1*p.x),abs(p.y+.1*p.x+8.*(ray.y+.1*ray.x)));
+  // The right bank stands 17.5 m farther back beyond the low platform.
+  float set=17.5*step(142.,p.x), q=p.y+.1*p.x, far=q+8.*(ray.y+.1*ray.x);
+  float bank=max(max(q,-q-set),max(far,-far-set));
   // The straight banks turn away past the Alma and the Concorde.
   float straight=smoothstep(1000.,960.,-p.x)*smoothstep(400.,360.,p.x);
   return lit*(1.-straight*smoothstep(53.,55.,bank));
