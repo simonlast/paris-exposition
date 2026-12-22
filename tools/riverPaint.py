@@ -34,15 +34,17 @@ PLACES = {
     'shutter': (946, 1436, 120, 200),
 }
 SWATCHES = {
-    'white': (228, 222, 208), 'shade': (196, 189, 175), 'line': (96, 98, 104), 'grey': (142, 144, 152),
+    'white': (206, 199, 182), 'shade': (196, 189, 175), 'line': (96, 98, 104), 'grey': (142, 144, 152),
     'blue': (128, 152, 158), 'ochre': (205, 167, 98), 'yellow': (208, 178, 92), 'red': (134, 66, 48),
     'hull': (62, 78, 148), 'stripe': (158, 190, 180), 'lead': (150, 152, 150), 'rib': (92, 94, 98),
     'tar': (46, 44, 42), 'coral': (188, 108, 84), 'cerulean': (104, 128, 172), 'edge': (186, 170, 112),
     'orange': (214, 158, 100), 'aqua': (160, 192, 192), 'rose': (178, 112, 96), 'glass': (44, 48, 50),
+    'seam': (40, 50, 98),
 }
 BLUE, PALE, OCHRE, YELLOW = (112, 126, 152), (196, 208, 192), (186, 146, 112), (196, 180, 122)
-WHITE = (232, 224, 208)
-ROSE = (190, 150, 124)
+WHITE = (216, 208, 190)
+ROSE = (180, 149, 126)
+CLOTH = (188, 185, 165)
 
 
 def sheet(w, h, tone=WHITE):
@@ -63,7 +65,7 @@ def flat(plate, full, corners, w, h, left, right, top, bottom):
 
 def sprig():
     """The potted plant on the eastern corner cloth, lifted from A45418."""
-    plate = cv2.fastNlMeansDenoisingColored(cv2.imread(str(PLATES / 'A45418.jpg')), None, 11, 20, 5, 17)
+    plate = cv2.fastNlMeansDenoisingColored(cv2.imread(str(PLATES / 'A45418.jpg')), None, 8, 18, 5, 17)
     at = lambda u, v: (930 + u * 0.6, 370 + v * 0.6)
     # Hem and break corners in metres from the middle, and on the plate.
     full = [(-12.4, 0), (12.4, 0), (9.25, 1), (-9.25, 1)]
@@ -73,7 +75,7 @@ def sprig():
     im = flat(plate, full, corners, w, h, 6.9, 11.3, 0.99, 0.17)[:, :, ::-1].astype(np.float32)
     light = im @ (0.35, 0.5, 0.15)
     ground = cv2.GaussianBlur(cv2.dilate(light, np.ones((81, 81))), (0, 0), 50)
-    mask = np.clip((0.95 - light / ground) / 0.2, 0, 1)
+    mask = np.clip((0.93 - light / ground) / 0.11, 0, 1)
     # Keep the plant itself, away from seams and folds.
     keep = Image.new('L', (w, h))
     ImageDraw.Draw(keep).polygon([(0.55 * w, 0.04 * h), (0.63 * w, 0.15 * h), (0.72 * w, 0.4 * h), (0.93 * w, 0.68 * h), (0.93 * w, 0.85 * h), (0.6 * w, 0.99 * h), (0.1 * w, 0.97 * h),
@@ -81,8 +83,8 @@ def sprig():
     mask *= cv2.GaussianBlur(np.asarray(keep).astype(np.float32) / 255, (0, 0), 6)
     tint = im / light[..., None]
     paper = np.median(tint[mask < 0.05].reshape(-1, 3), 0)
-    tint = 1 + 2.6 * (tint / paper - 1)
-    ink = np.clip(np.float32((128, 136, 126)) * tint * (0.75 + 0.5 * np.clip(light / ground, 0.4, 1))[..., None], 0, 255)
+    tint = 1 + 1.6 * (tint / paper - 1)
+    ink = np.clip(np.float32((108, 114, 101)) * tint * (0.75 + 0.5 * np.clip(light / ground, 0.4, 1))[..., None], 0, 255)
     return ink, mask
 
 
@@ -104,7 +106,7 @@ def front():
     out[np.abs(down - head) < 0.05] = YELLOW
     inner = 9.25 - 3.5 * down / 3.55
     corner = np.abs(m) > inner
-    out[corner] = WHITE
+    out[corner] = CLOTH
     out[np.abs(np.abs(m) - inner) < 0.045] = YELLOW
     out = cv2.resize(out, (w, h), interpolation=cv2.INTER_AREA)
     ink, mask = sprig()
@@ -121,7 +123,7 @@ def crown():
     """The ornamented upper slope. The steps come from A73765X, their width
     and the swags from A45418."""
     x, y, w, h = PLACES['crown']
-    im, d = sheet(w, h)
+    im, d = sheet(w, h, CLOTH)
     k = 4 * w / 18.5
     px = lambda m, v: ((m + 9.25) * k, 4 * h * (1 - v))
     pitch = 4.12

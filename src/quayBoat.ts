@@ -1,8 +1,8 @@
 import { bowSeat } from './bowSeat.ts'
-import { ball } from './gardens.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes } from './planter.ts'
 import { carnationSides } from './carnations.ts'
+import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { group, box, beam, drum, relief, both } from './kit.ts'
@@ -13,7 +13,7 @@ import { waterLevel } from './renderer/riverCamera.ts'
 // +x toward the bridge, +z toward the left bank. Colours are estimates.
 const milk = 0xf1e9d8,
   iron = 0x536062,
-  navy = 0x3d506f,
+  navy = 0x3f4960,
   wine = 0x985437 // rust, against the white posts in A73765X
 const halfBeam = 2.5
 // Metres from the abutment wall to the edge moulding, inferred from
@@ -1051,7 +1051,7 @@ function bowLanding(start: number, end: number, cap: boolean) {
       shade.setHex(0xc6c1b3)
     } else if (Math.abs(point.x - 14.9) < 0.5 && Math.abs(point.z - 0.37) < 0.5) {
       shade.setHex(0x65594f).multiplyScalar(0.06 + (0.94 * (point.y - 0.597)) / (landing - 0.597))
-    } else shade.setHex(cap ? 0xc6c1b3 : 0x7589a2)
+    } else shade.setHex(cap ? 0xc6c1b3 : 0x616d80)
     color.setXYZ(i, shade.r, shade.g, shade.b)
   }
   g.setAttribute('color', color)
@@ -1154,7 +1154,7 @@ function bow() {
   // Cut the openings through the stair supports. Opposite reveals
   // share a solid centre. Neither photo resolves the space behind them.
   const wall = (left: number, right: number, low: number, high: number) =>
-    box((left + right) / 2, low, 0, right - left, high - low, 2.58, 0xbbbfc2)
+    box((left + right) / 2, low, 0, right - left, high - low, 2.58, 0x9b9fa4)
   for (const [index, [a, b, bottom, top]] of panels.entries()) {
     const mid = (a + b) / 2
     const left = start + Math.floor((a - start) / tread) * tread
@@ -1208,7 +1208,7 @@ function bow() {
             z,
             depth,
             raised ? 0.018 : 0.01,
-            raised ? 0x657999 : 0x9aa6af,
+            raised ? 0x4f5a72 : 0x838b95,
           )
         }
       }
@@ -1256,14 +1256,7 @@ function bow() {
       relief('boat-grille', stairGrille, x, y, a, 1, 1, 1, 0xb4bbc1)
       for (const row of both) {
         const b = x + row * 0.3
-        box(b, y - 0.018, a, 0.235, 0.25, 0.235, milk)
-        // Tight round heads of dark box, cut smooth. A45420S.
-        ball(
-          b,
-          a,
-          y + 0.212 + 0.006 * Math.cos(i * 2.35 + side + row),
-          1 + 0.05 * Math.sin(i * 3.6 + side * 2 + row),
-        )
+        tub(b, y - 0.018, a, i * 3 + side + 2 * row + 5)
       }
     }
   }
@@ -1273,7 +1266,7 @@ function bow() {
     drum(x, shaftFoot, z, shaftRadius, shaftHeight, 0x78523f, 12)
     // drum() adds half a facet. Put its edge beneath the spot centres.
     group(x, 1.75, z, 180 / 16 - bearing, () => {
-      drum(0, 0, 0, cuffRadius, cuffHeight, 0x8593ae, 16)
+      drum(0, 0, 0, cuffRadius, cuffHeight, 0x727d93, 16)
       relief('boat-head', standardHead, 0, 0, 0, 1, 1, 1, milk, -180 / 16)
     })
   }
@@ -1328,7 +1321,7 @@ function terrace(y: number, white: boolean) {
       ][setting],
     )
     drum(x, y, z, 0.017, rim - y + 0.44, 0x513a26, 6)
-    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, white ? 0xa45d4d : 0xe4c485, j * 11)
+    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, white ? 0x945a4e : 0xd6bd8c, j * 11)
   }
 }
 // A45420S x960–1260 y1190–1300. The inclined landing runs obliquely
@@ -1336,6 +1329,7 @@ function terrace(y: number, white: boolean) {
 // Work in blue boat coordinates. The offset berth is 2.88° to the quay.
 const accessX = -9.6
 function blueGangway(deck: number) {
+  // It lands on the higher end, beyond the three risers.
   const x = accessX,
     z = 2.305
   // The shore sill is centred in the 1.75 m opening at a −62.325.
@@ -1431,13 +1425,17 @@ export function quayBoat(p: Place) {
     )
     for (const side of both) {
       const z = side * 2.34
-      if (blue && side > 0) {
-        for (const [start, end] of [
+      if (blue) {
+        const parts = [
           [-14.95, accessX - 0.77],
           [accessX + 0.77, right],
-        ]) {
-          rails(start, end, z, deck, false)
-          flowerBoxes(start, end, deck, side * 2.51)
+        ]
+        for (const [start, end] of side > 0 ? parts : [[-14.95, right]])
+          flowerBoxes(start, end, deck, side * 2.51, { plant: thinSpray, every: 0.24 })
+        // The river side has wire screens instead, in blueTerrace.
+        if (side > 0) {
+          rails(-14.95, accessX - 0.77, z, deck + stage, false)
+          rails(risers[0], right, z, deck, false)
         }
         continue
       }
@@ -1450,12 +1448,12 @@ export function quayBoat(p: Place) {
         rails(-14.95, edge, z, deck, red)
         if (red) {
           flowerBoxes(-14.95, edge, deck, side * 2.51, { trough: false })
-        } else flowerBoxes(-14.95, edge, deck, side * 2.51)
+        }
       }
     }
     // A45420S shows an open landing at the head of the blue stair.
     for (const x of blue ? [-14.95] : [-14.95, right])
-      group(x, 0, 0, 90, () => rails(-2.34, 2.34, 0, deck, false))
+      group(x, 0, 0, 90, () => rails(-2.34, 2.34, 0, deck + (blue ? stage : 0), false))
     const centre = (p.x - 0.1 * (p.z - 56)) / Math.hypot(1, 0.1) + x
     const end = (56 - p.z - 0.1 * p.x) / Math.hypot(1, 0.1) - offset + westEdge(centre + 14.28)
     if (!blue) {
@@ -1519,22 +1517,14 @@ export function quayBoat(p: Place) {
       }
     }
     if (blue) {
-      blueGangway(deck)
+      blueGangway(deck + stage)
       group(3, 0, 0, 0, bow)
       // Mast and spreader visible from the bridge.
       drum(-11, deck, 0, 0.052, 5.35, 0xaa8356, 12)
       box(-11, deck + 4.08, 0, 0.041, 0.05, 1.54, milk)
       for (const side of both)
         beam(-11, deck + 5.14, 0, -11, deck + 4.1, side * 0.77, 0.022, 0.022, milk)
-      for (const x of [-13, -7.8, -3.6, 0.6])
-        for (const side of both)
-          cafe(
-            x,
-            deck,
-            side * 1.16,
-            x < -7 && side > 0 ? 0x899c88 : x < 0 && side < 0 ? 0x875e4a : navy,
-            [side * 12, 160 - side * 18],
-          )
+      blueTerrace(deck, meshGuard)
     }
   })
 }

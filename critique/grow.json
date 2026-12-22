@@ -181,13 +181,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "A45488",
-   "score": 79,
-   "guess": "x -37, z 352, looking south (yaw 188). Good: foreign gallery at right, Lyon back wall at left, tower and Invalides dome",
-   "why": "The lane behind Lyon, looking the other way from A45489. Solved at x -35.55, z 337.42 in d26705e0, but that now lies in the sunken garden's low wall: settle which is right first",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A46160",
    "score": 78,
    "guess": "Near x -42.0, z 461.5, eye 1.85, yaw -21, fov 38, shift 0.15, under the porch before the south end of the long foreign gallery. Posts at z 453.7 and 447.3, the pilaster and the string course fit to 0.5%, the far end of the gallery then lies 100 pixels too far left. Settle the width of the porch and the line of the far wall first. Our patio has the bench, but lacks the dancers’ frieze across the gable, the double door, the trellis piers with round caps and the boxed fir",

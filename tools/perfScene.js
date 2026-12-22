@@ -1,6 +1,7 @@
 // Runs in the page beside the app and shares its copy of three. Time one view
 // with each part of the scene hidden in turn. The difference is what it costs.
 import * as T from 'three'
+import { joinedIn } from '/src/renderer/joined.ts'
 let scene
 const add = T.Object3D.prototype.add
 T.Object3D.prototype.add = function (...children) {
@@ -31,4 +32,20 @@ export function parts() {
     row.triangles += ((g.index ?? g.attributes.position).count / 3) * (o.isInstancedMesh ? o.count : 1)
   })
   return found
+}
+
+// Every mesh of the scene and every part of a joined one, with a name to know it
+// by: its own, or else the key of its finish.
+export function meshes() {
+  const list = []
+  const add = (mesh) => {
+    if (!mesh.material) return
+    const m = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material
+    const finish = m.customProgramCacheKey?.() ?? ''
+    const kind = mesh.name.startsWith('Bedding') ? mesh.name : finish + ' ' + mesh.name
+    list.push({ mesh, kind, mask: mesh.layers.mask })
+  }
+  scene.traverse((o) => o.isMesh && !o.name.startsWith('joined ') && add(o))
+  for (const { items } of joinedIn(scene)?.groups ?? []) for (const { mesh } of items) add(mesh)
+  return list
 }

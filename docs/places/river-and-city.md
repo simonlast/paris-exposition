@@ -12,6 +12,9 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - The sun's glare has no memory: `watch` in `src/renderer/contact.ts` reads every pixel of the disc each frame, and the glare is as strong as the part in sight. Never delay it, a slow fade looks false (Simon, 08:35 UTC on 22 December). Only the exposure takes time.
 - One level surface per place on a roof. The courses of the Grand Palais are cut on the mitre at each corner (`course` in `src/backdrop/grandPalais.ts`), and `tests/onePlane.test.mjs` finds level surfaces less than 12 cm apart.
 - La Tamise, its houseboat and La Corne d'Or are in `src/river/`. They stand as in June, measured from A45418 and A73765X together. Their painted cloth is one sheet from `tools/riverPaint.py`, whose table of places must match `src/river/sheet.ts`.
+- The right bank from the Pont des Invalides to x -50 is `westPlatform` in `src/landscape.ts`: a low quay with its edge at z + 0.1x = -53.7 and the street wall 24 m behind. The wall stands where the surveyed stair by the bridge fixes it. The air photograph puts both 2 to 5 m farther north, about its own error there. Both restaurants moved 3.5 m north with it.
+- A bluish colour given to `quayBox` asks `src/backdrop/quayStone.ts` for the pale, finely jointed stone of A45418. Any other colour gives the coarse old masonry.
+- The Invalides dome takes its proportions from A45486 and A45492. The shell is 14.7 m high on a 9.3 m attic and the cross ends at 98 m. Published heights of 101 to 107 m differ; two older cameras also found the former 107 m too high.
 - Ground floors of town houses (shops, street doors, flats) are drawn in the shader of `src/backdrop/houses.ts`. Which house gets what is inferred.
 - The southern quay stairs, garden and lower trees are in `src/quayGarden.ts`.
 - A house closes the end of its own roof where it meets a neighbour (`raise` in `src/backdrop/paris.ts`). A strip along the slope is not enough: the sky shows through beneath it.
@@ -23,7 +26,7 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 
 ## Open
 
-- The right bank west of the bridge is too close to the river. On the vertical photograph the low quay edge lies at z + 0.1x = -58.5 and the upper wall at -81, x -150 to -36. Both restaurants stand about 6.6 m farther north there. The stretch moves as a whole, with the cameras of A45418, A73764X and A73765X.
+- The dome of the Turkish pavilion still stands a little right of its place in A45418.
 - Photographs of the houseboat disagree: bare on 10 June (A45418), painted blue on 22 June (A45566S). The painted state is built. Its bow and quay side are inferred.
 
 The order to take these in is in [the record](../../critique/views/river-and-city.md).
