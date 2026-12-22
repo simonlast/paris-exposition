@@ -9,33 +9,53 @@ Both need a Python with torch (CPU), numpy, scipy, scikit-image,
 opencv-python-headless, trimesh, embreex, xatlas, fast-simplification, pillow
 and safetensors. The relief route also needs diffusers and transformers.
 
-## Reliefs: about one minute each
+## First: name the piece
+
+Find out who made it and what it is called. Bronzes were cast in editions and
+plasters sit in museums, so a modern photograph of a surviving cast often shows
+what a 1925 plate cannot: the face, the far side, where one body ends and the
+next begins. The Lambert mother and child is Joseph Bernard's "Femme à
+l'enfant", and two gallery photographs of it settled more than any amount of
+work on the plate. An open scan is better still.
+
+Such photographs usually may not be published. Use them only to get the shape
+right, list them in `research/sources` as links, never copy them into the repo,
+and still fit and compare the result against the 1925 plate. Leave alone any
+photograph whose terms forbid this use.
+
+## Reliefs: about five minutes each
+
+Two things together keep the edges sharp: the shape comes from a sharpened
+plate, and the sharpened plate's own tone is laid over the stone.
 
 1. Choose the largest photograph taken nearly square on. The working rule is at
-   least 500 photo pixels across a panel. If several plates show it, line them
-   up and average them first (`research/paintings.md`): grain falls, tool marks
-   stay. Use the plate itself, not a thumbnail.
+   least 500 photo pixels across a panel. Use the plate itself, not a thumbnail.
 2. Solve the height field:
 
        python tools/sculpture/relief.py photo.jpg out/panel.npz \
-         --quad x,y,x,y,x,y,x,y --size 1232,768 --metres 3 \
-         --mask out/mask.png --prior out/normals.npy
+         --quad x,y,x,y,x,y,x,y --size 1848,1152 --metres 3 --mask out/mask.png
 
    `--quad` is the panel's corners in photo pixels, clockwise from top left.
-   `--size` is the working grid, with the panel's true proportions, about 1.6
+   `--size` is the working grid, with the panel's true proportions, about 2.4
    times the photo's own resolution. `--metres` is the panel's true width.
-   `--mask` is black where something stands in front, on the same grid.
-   `--prior` caches the normal estimate, the slow part of the first run.
-3. Look at `out/panel-flat.png` first and make sure the quad is right. Then
-   read `out/panel-check.png`: the photograph, the solved carving under the
-   light that was found, and the same carving under a lamp from the right. The
-   second must repeat the first. The third shows errors the photograph hides.
-   Streaks along the light mean too little smoothing: raise `--smooth` (0.12;
-   0.2 for grainy plates, 0.08 for very clean ones).
+   `--mask` is black where something stands in front. `--again` skips the slow
+   steps when only the later options change.
+
+   It runs in three stages. `sharpen.py` removes the grain and keeps the edges.
+   Marigold reads which way each point faces. Then the heights are fitted to
+   those slopes, and may break where the slopes disagree. `--ledge` adds the
+   drop under an undercut edge, which the normals mistake for a groove. It
+   follows the plate's narrow shadow lines, so `--light` must point towards the
+   light in the photograph (right, up).
+3. Look at `out/panel-flat.png`: the quad must be right, and no invented marks
+   may have crept in. Compare it with the plate, because the sharpener guesses.
+   `out/panel-check.png` shows the heights alone under a raking lamp.
 4. Pack it: `python tools/sculpture/panel.py out/panel.npz public/sculpture/name`.
    One photograph fixes the shape of the relief but not its full projection.
-   The solver tends to come out shallow, so set `--depth` from an oblique view
-   or the length of a cast shadow, and write down what you used.
+   Set `--depth` from an oblique view or the length of a cast shadow, and write
+   down what you used. Too deep shows at once: smoky hollows the plate lacks.
+   Then lay `panel-flat.png` over the stone as local tone, with broad unevenness
+   divided out, as `acropole.py` does for the bridge cast.
 5. Add a row to `sites`. The origin is the middle of the foot, on the wall. The
    panel faces +z at `facing: 0`.
 
@@ -44,14 +64,17 @@ statue route for each figure, or a relief with the free parts masked.
 
 ## Statues: about 30 minutes each, mostly unattended
 
-1. Average several exposures of the plate if they exist. Then cut the figure out
+1. Take the best picture there is: a surviving cast if one was found, or the
+   plate after `sharpen.py`. Average two exposures first with `average.py` if
+   they exist. Lift a near-black bronze so its forms read. Cut the figure out
    with a few points on it and around it, and look at `cut-check.png`:
 
        python tools/sculpture/cut.py crop.png out/cut.png --on "x,y;x,y" --off "x,y"
 2. `python tools/sculpture/trellis.py out/cut.png out/raw.npz` runs Microsoft's
    TRELLIS.2 (MIT) on the CPU. It writes the 512 mesh on the way. Judge that
    with `look.py` before waiting for the rest, and change `--seed` if the pose
-   is wrong. Weights: `microsoft/TRELLIS.2-4B`, safetensors only, plus a DINOv3
+   is wrong. From one view the far side is invented, and can be badly wrong: the
+   child grew a third arm. `--also other-side-cut.png` adds a second view. Weights: `microsoft/TRELLIS.2-4B`, safetensors only, plus a DINOv3
    ViT-L/16, in the folder named by `TRELLIS_CKPT`.
 3. Pack the 512 mesh once for a closed skin, then the fine one over it. The
    guide covers holes, which otherwise double the surface:
@@ -65,9 +88,6 @@ statue route for each figure, or a relief with the free parts masked.
    One plate cannot separate distance from size. Hold what the plan or plinth
    already gives: `--hold z` or `--hold z,facing`.
 5. Compare by eye with the plate: face, gesture, drapery, hands.
-
-An open scan of the real piece beats both routes. Check for one first, and
-check its licence.
 
 ## What to record
 
