@@ -21,7 +21,7 @@ function strip(rows: number[][][], name: string) {
   for (let i = 0; i + 1 < rows.length; i++)
     for (let j = 0; j + 1 < across; j++) {
       const k = i * across + j
-      index.push(k, k + 1, k + across + 1, k, k + across + 1, k + across)
+      index.push(k, k + across + 1, k + 1, k, k + across, k + across + 1)
     }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(position, 3))
@@ -60,7 +60,7 @@ function stern() {
     ]
   })
   const top = [-0.16, sheer(0), 0]
-  for (let j = 0; j < 2 * m; j++) v.push(...top, ...edge[j + 1], ...edge[j])
+  for (let j = 0; j < 2 * m; j++) v.push(...top, ...edge[j], ...edge[j + 1])
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(v, 3))
   g.computeVertexNormals()
@@ -73,7 +73,11 @@ const from = 0.09,
 function planks() {
   const n = 40
   const v: number[] = []
-  const at = (t: number, s: number) => [t * long + 0.34 * t ** 6, sheer(t) - 0.03, s * breadth(t) * 0.99]
+  const at = (t: number, s: number) => [
+    t * long + 0.34 * t ** 6 - 0.16 * (1 - t) ** 8,
+    sheer(t) - 0.03,
+    s * breadth(t) * 0.99,
+  ]
   for (let i = 0; i < n; i++) {
     const [t, u] = [i / n, (i + 1) / n]
     const open = t >= from && u <= to

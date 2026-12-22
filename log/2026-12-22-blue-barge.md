@@ -16,6 +16,7 @@ Poiret's blue barge beside A45420S, the June colour plate, once that plate had a
 ## Did not work
 
 - Sinking the whole boat. It put the deck half a metre too low.
+- Judging the launch from a preview that draws both sides of a face. In the scene its near side was missing, because the hull was wound inside out.
 - Long links for the cat. Each joint showed as a ring.
 
 ## Open
