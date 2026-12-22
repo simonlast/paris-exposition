@@ -26,6 +26,8 @@ const header = 16
 // edge of it has to be in view by as much.
 const small = [1024, 512]
 const coarser = 8
+// The radius below which nothing is asked to hide others, as a share of its distance.
+const smallest = 0.04
 const argsAt = 8
 
 /** What a view needs. */
@@ -174,6 +176,8 @@ ${behind}
   let some=chunks[pair.y];
   let at=stands(c,some.ball.xyz);
   if(outside(at,some.ball.w*c.most)){return;}
+  // Small things hide next to nothing.
+  if(look.solid>0u&&some.ball.w*c.most<${smallest}*distance(at,look.eye)){return;}
   // All of these are finer than anyone can see from here.
   if(some.error<1e19&&over(c,some.reach,some.error)<=1.){return;}
   if(behind(at,some.ball.w*c.most)){return;}
@@ -743,7 +747,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             const one = holder(got[a])
             store.ask(one.shape, got[a] - one.step, real[a + 1])
           }
-          if (before) {
+          if (before && got.length > tallySize / 4) {
             const solid = got.subarray(tallySize / 4)
             told.hiding = solid[3] / 3
             enough(solid, before)

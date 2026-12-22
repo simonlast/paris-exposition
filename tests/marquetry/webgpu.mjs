@@ -34,24 +34,32 @@ try {
     await page.route('**/scenes.html', (r) =>
       r.fulfill({
         contentType: 'text/html',
-        body: '<!doctype html><title>Scenes</title><canvas></canvas>',
+        body: '<!doctype html><title>Scenes</title>',
       }),
     )
     await page.goto(server.resolvedUrls.local[0] + 'scenes.html')
     const pictures = await page.evaluate(async (gpu) => {
-      const canvas = document.querySelector('canvas')
+      // The processor chooses 4 % finer than it must, so that its choice holds while the eye
+      // moves a little. Let the card do the same, or a few edges fall otherwise.
+      if (gpu) window.renderProbe = { error: 0.48 }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
-      if (gpu) {
-        const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
-        const over = await openWebGPU(canvas, { show: false })
-        return drawAll(canvas, over.gl, async () => (await over.read()).rows)
+      const { drawPieces } = await import('/tests/marquetry/pieces.js')
+      const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
+      const draw = async (scenes) => {
+        const canvas = document.createElement('canvas')
+        if (gpu) {
+          const over = await openWebGPU(canvas, { show: false })
+          return scenes(canvas, over.gl, async () => (await over.read()).rows, over.idle)
+        }
+        const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
+        const read = (w, h) => {
+          const rows = new Uint8Array(4 * w * h)
+          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rows)
+          return rows
+        }
+        return scenes(canvas, gl, read, () => new Promise((done) => setTimeout(done)))
       }
-      const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
-      return drawAll(canvas, gl, (w, h) => {
-        const rows = new Uint8Array(4 * w * h)
-        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rows)
-        return rows
-      })
+      return { ...(await draw(drawAll)), ...(await draw(drawPieces)) }
     }, gpu)
     await page.close()
     return pictures

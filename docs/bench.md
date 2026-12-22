@@ -47,7 +47,24 @@ Not a run over the places, so not in the history.
 | 28,480, standing still | WebGL | 4.2 | 25.7 | 53.2 |
 | | WebGPU | 0.1 | 18.5 | 36.7 |
 
-Ten times the plants stopped with an error: the trial's own lists on the card had a fixed size that was too small. A run on macos-15 at the same commit failed, and its log is gone. One Mac, one run, so the ratio counts and not the milliseconds.
+Once more on another Mac (macos-15, run 51182044919), with room for ten times the plants:
+
+| Plants | Way | Our own code, ms | Whole frame, ms | Slowest, ms |
+|---|---|---|---|---|
+| 7,120, moving | WebGL | 4.4 | 17.0 | 79.7 |
+| | WebGPU | 0.1 | 7.1 | 14.6 |
+| 7,120, standing still | WebGL | | 10.9 | |
+| | WebGPU | | 7.3 | |
+| 28,480, moving | WebGL | 13.4 | 41.8 | 75.6 |
+| | WebGPU | 0.2 | 19.4 | 64.9 |
+| 28,480, standing still | WebGL | | 25.9 | |
+| | WebGPU | | 18.7 | |
+| Ten times the first, moving | WebGL | 30.6 | 96.6 | 175.8 |
+| | WebGPU | 0.1 | 46.5 | 82.8 |
+| Ten times the first, standing still | WebGL | 16.8 | 71.8 | |
+| | WebGPU | 0.2 | 42.9 | |
+
+At ten times the plants both draw 27 to 28 million triangles. So the card's own time still grows with the triangles, and the next gains are fewer of them: those behind others, and those in shadows. A run on macos-15 at the first commit failed, and its log is gone. One Mac and one run each, so the ratio counts and not the milliseconds.
 
 ## The history
 
