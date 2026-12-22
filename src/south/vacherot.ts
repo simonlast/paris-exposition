@@ -5,7 +5,7 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
 import { boxEdge, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
-import { hedge, lawn as verge, turfed } from '../gardens.ts'
+import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
@@ -252,7 +252,7 @@ function paving() {
       z + gap,
     )
     tone
-      .setHex([0x9a9180, 0x8e8675, 0xa49a88, 0x877e6e, 0x978b79][Math.floor(roll() * 5)])
+      .setHex([0xaaa394, 0x9f9889, 0xb3ac9c, 0x979082, 0xa59d8d][Math.floor(roll() * 5)])
       .multiplyScalar(0.9 + 0.16 * roll())
     for (let i = 0; i < 4; i++) tones.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
     index.push(k, k + 1, k + 2, k, k + 2, k + 3)
@@ -1183,8 +1183,8 @@ function garden() {
     })
   group(0, -0.36, 0, 0, () => water('centre', () => new T.CircleGeometry(1.1, 48).rotateX(-Math.PI / 2)))
   const outer: [number, number][] = Array.from({ length: 40 }, (_, i) => [
-    1.98 * Math.sin((i * Math.PI) / 20),
-    1.98 * Math.cos((i * Math.PI) / 20),
+    2.05 * Math.sin((i * Math.PI) / 20),
+    2.05 * Math.cos((i * Math.PI) / 20),
   ])
   const tiles = Array.from({ length: 26 }, (_, i) => {
     const a = (i * Math.PI) / 13,
@@ -1232,17 +1232,21 @@ const ring = () => {
     turned(round, 72, pale),
     turned(
       [
+        // A thin dark edging, then turf right up to it.
         [2.0, floor],
-        [2.0, floor + 0.03],
-        [1.95, floor + 0.05],
-        [1.2, floor + 0.06],
+        [2.0, floor + 0.042],
+        [1.985, floor + 0.042],
+        [1.984, floor + 0.034],
+        [1.2, floor + 0.055],
       ],
       72,
-      (x, _y, z) => (Math.hypot(x, z) > 1.97 ? 0x5a5140 : 0x59633a),
+      (x, _y, z) => (Math.hypot(x, z) > 1.984 ? 0x4c463a : 0x5d6a39),
     ),
   )
 }
 function avenueBeds() {
+  // A clipped yew just north of the lamp. A45578S and A45549S.
+  cone(-13.85, 346.6, 0.5, 3.15, 0.03)
   // Avenue border, measured in A45549S: a strip of grass along the kerb, box
   // edging, pale geraniums with lobelia between, and behind them a clipped
   // hedge that shows its bare stems. Their ends are read from the aerial of 24 May.

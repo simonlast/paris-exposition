@@ -22,3 +22,10 @@
 ## Open
 - In A47222 the lamp stands about 1.3 m too far south.
 - A45514 shows two folding chairs in the court, and a dark mirror of water.
+
+## Second pass, same day
+- The roof tiles were a third too large. Counting courses between the slate bands in A45578S gives 12 cm a course and 16.5 cm a tile, near twenty courses from band to band. Cream and grey-white tiles lie in about equal numbers.
+- Each wing return has a broad curtained window against the main body and a slatted pier at the corner. A47222.
+- A clipped yew stands just north of the first lamp, z 346.6. A45578S and A45549S.
+- The avenue lamps stand 31.3 m apart, not 34. The beds of the air photograph, the pergola, Mulhouse and Lyon's corner in A45578S and A45549S were solved together with the spacing free. Anything from 30 to 31.5 m fits, 34 m does not. The first lamp is good to about 2 m.
+- Vacherot's round bed has a thin dark edging with turf right up to it, and eight dense claret bushes of small leaves. The bricks are paler. A46722S.
