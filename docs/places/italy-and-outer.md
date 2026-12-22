@@ -132,10 +132,26 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
 
 - Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
-- Built by "Map the fair's exact outline", which also takes Greece, Denmark, Turkey, Switzerland and Austria.
+- Built by "Map the fair's exact outline", which also built Greece and Denmark and takes Turkey, Switzerland and Austria.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
 - Open: the inside, which is on plan VII.
+
+## The Greek house (plot 80)
+
+By C. Skyrianos. Code in `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md).
+
+- Three photographs (A45553, A47119S, II-79) show all but the west side. The creepers, the irises and the clematis are traced from A45553.
+- The photographer of A45553 stood close to the corner of Denmark. Moving either house puts a wall in that view.
+- Open: the figure of the fountain by Caracos and the carving of its block. They need the method of the statues.
+
+## The Danish pavilion (plot 79)
+
+By Kay Fisker. Code in `src/outer/danemark.ts`, measures in `src/outer/danemarkPlan.ts`. [Measurements](../../research/atlas/denmark.md).
+
+- Everything is counted in courses of 0.19 m: bricks on edge, then white stone. The house is the same after a half turn.
+- The bricks use the shader of the Dutch pavilion turned a quarter, so a course is one quad.
+- Open: the bronze warrior at the south-east corner, seen in A47119S, and the inside.
 
 ## Plans from the official report
 

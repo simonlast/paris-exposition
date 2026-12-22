@@ -27,6 +27,8 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, quayLevel } from './albert/quay.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
+import { danemarkLevel } from './outer/danemarkPlan.ts'
+import { greceLevel } from './outer/grecePlan.ts'
 import { yougoslavieLevel } from './outer/yougoslaviePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
@@ -467,6 +469,20 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = yougoslavieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -160 && x < -144 && z > -84 && z < -69) {
+    const { x: X, z: Z, bearing } = outer.Grèce
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = greceLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -144 && x < -121 && z > -88 && z < -69) {
+    const { x: X, z: Z, bearing } = outer.Danemark
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   const quay = quayLevel(x, z)

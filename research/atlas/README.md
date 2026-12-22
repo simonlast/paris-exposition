@@ -43,6 +43,8 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Transformer tower](transformer.md) | None | [Plate II-42](../../public/photos/cnum/CNAM-II-42.jpg) |
 | [Soviet Union](ussr.md) | [18 June · A45540S](../../public/photos/A45540S.jpg) | [Rijksmuseum · RP-F-2012-96-158](../../public/photos/rijks/RP-F-2012-96-158.jpg) and [plate II-94](../../public/photos/cnum/CNAM-II-94.jpg) |
 | [Spain](espagne.md) | [18 June · A45542S](../../public/photos/A45542S.jpg) and [1 July · A45645S](../../public/photos/A45645S.jpg) | [Rijksmuseum · RP-F-2012-96-156](../../public/photos/rijks/RP-F-2012-96-156.jpg) and [plate II-75](../../public/photos/cnum/CNAM-II-75.jpg) |
+| [Greece](greece.md) | [18 June · A45553](../../public/photos/A45553.jpg) | [26 September · A47119S](../../public/photos/A47119S.jpg) |
+| [Denmark](denmark.md) | [26 September · A47119S](../../public/photos/A47119S.jpg), one corner | [Plate II-73](../../public/photos/cnum/CNAM-II-73.jpg) |
 | [Yugoslavia](yugoslavia.md) | [5 November · A47916S](../../public/photos/A47916S.jpg) | [Hribar's drawings](https://repozitorij.muo.hr/?pr=i&id=80842) |
 | [Bretagne](bretagne.md) | [8 July · A45689S](../../public/photos/A45689S.jpg) and [A47993](../../public/photos/A47993.jpg) | [Tea terrace · A45611S](../../public/photos/A45611S.jpg) |
 

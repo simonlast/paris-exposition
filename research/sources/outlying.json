@@ -1,4 +1,10 @@
 {
+ "A45553": {
+  "supports": [
+   "80"
+  ],
+  "shows": "The Greek house from the north-east: loggia, outer stair, porch, shutters and creepers."
+ },
  "A45611S": {
   "supports": [
    "128"
@@ -75,6 +81,19 @@
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
   ]
+ },
+ "A47119S": {
+  "supports": [
+   "80",
+   "79"
+  ],
+  "shows": "The Greek gallery and fountain, with the brick courses of the Danish pavilion behind."
+ },
+ "A47120S": {
+  "supports": [
+   "80"
+  ],
+  "shows": "The fountain of the Greek house again."
  },
  "A47915S": {
   "supports": [

@@ -111,13 +111,6 @@
    "owner": "Gardens by the bridge"
   },
   {
-   "id": "A45553",
-   "score": 79,
-   "guess": "x -142, z -92, yaw -135, looking south-west. Rough: bright open ground, perhaps the river, on the left and a low building on the right that may be Switzerland",
-   "why": "First view of the Greek house: porch, outside stair, shutters and climbing plants, in clear colour",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A46160",
    "score": 78,
    "guess": "Near x -42.0, z 461.5, eye 1.85, yaw -21, fov 38, shift 0.15, under the porch before the south end of the long foreign gallery. Posts at z 453.7 and 447.3, the pilaster and the string course fit to 0.5%, the far end of the gallery then lies 100 pixels too far left. Settle the width of the porch and the line of the far wall first. Our patio has the bench, but lacks the dancers’ frieze across the gable, the double door, the trellis piers with round caps and the boxed fir",
@@ -174,13 +167,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "CNAM-II-73",
-   "score": 74,
-   "guess": "x -124, z -97, yaw -145, looking south-west. Rough: only the shape and the trees help, so the side is not certain",
-   "why": "Only view we have of the Danish brick pavilion: stepped blocks, tall door slot and stairs",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A47208",
    "score": 72,
    "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
@@ -193,13 +179,6 @@
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
    "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47119S",
-   "score": 71,
-   "guess": "x -170, z -65, yaw 50, looking north-east. Rough: the brick at the far right looks like Denmark, which is east of Greece",
-   "why": "Fountain corner and arcade of Greece with Denmark's brick just behind. Tests how close the two stand",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "pc-theatre",
@@ -882,10 +861,6 @@
    "why": "near-copy of A45418, from a little further south on the bridge"
   },
   {
-   "id": "CNAM-II-79",
-   "why": "near-copy of A45553"
-  },
-  {
    "id": "A47120S",
    "why": "near-copy of A47119S"
   },
@@ -908,10 +883,6 @@
   {
    "id": "pc-ussr",
    "why": "near-copy of A45540S"
-  },
-  {
-   "id": "A47916S",
-   "why": "near-copy of A47915S"
   },
   {
    "id": "CNAM-II-95",
