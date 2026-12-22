@@ -146,18 +146,26 @@ const tier = (r: number, y: number, Y: number, strands: number, sweep = Math.PI 
     }
   return frames
 }
+// Six sides and two shoulders: round at a step's distance, and still light.
 const drop = (() => {
-  // Six sides and two shoulders: round at a step's distance, and still light.
-  const g = new T.LatheGeometry(
-    [
-      [0, -1],
-      [0.82, -0.42],
-      [0.9, 0.3],
-      [0, 1],
-    ].map(([x, y]) => new T.Vector2(x, y)),
-    6,
-  )
-  g.deleteAttribute('uv')
+  const at = [0, -1, 0],
+    index: number[] = []
+  for (const [r, y] of [
+    [0.82, -0.42],
+    [0.9, 0.3],
+  ])
+    for (let i = 0; i < 6; i++)
+      at.push(r * Math.sin((i * Math.PI) / 3), y, r * Math.cos((i * Math.PI) / 3))
+  at.push(0, 1, 0)
+  for (let i = 0; i < 6; i++) {
+    const a = 1 + i,
+      b = 1 + ((i + 1) % 6)
+    index.push(0, b, a, a, b, b + 6, a, b + 6, a + 6, a + 6, b + 6, 13)
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
   return g
 })()
 const beads = (frames: T.Matrix4[], size = 1, lit = false) => {
@@ -209,18 +217,30 @@ const veil = (r: number, y: number, Y: number, sweep = Math.PI * 2) => {
   )
 }
 function chandelier() {
-  put('chandelier beads', () =>
-    beads(
-      tiers.flatMap(([r, y, Y, n]) => [
-        ...tier(r, y, Y, Math.round(n * 1.45)),
-        // A close row round the top and the foot of every tier.
-        ...tier(r + 0.008, Y - 0.012, Y + 0.012, Math.round(n * 2.6), Math.PI * 2, 0.024),
-        ...tier(r + 0.004, y - 0.03, y, Math.round(n * 2.2), Math.PI * 2, 0.03),
-      ]),
-      1,
-      true,
-    ),
-  )
+  // One quarter, hung four times. Every row holds a whole number of strings in it.
+  const quarter = (r: number, y: number, Y: number, all: number, pitch?: number) => {
+    const n = Math.round(all / 4)
+    return tier(r, y, Y, n, ((Math.PI / 2) * (n - 1)) / n, pitch)
+  }
+  for (const turn of [0, 90, 180, 270])
+    put(
+      'chandelier beads',
+      () =>
+        beads(
+          tiers.flatMap(([r, y, Y, n]) => [
+            ...quarter(r, y, Y, n * 1.45),
+            // A close row round the top and the foot of every tier.
+            ...quarter(r + 0.008, Y - 0.012, Y + 0.012, n * 2.6, 0.024),
+            ...quarter(r + 0.004, y - 0.03, y, n * 2.2, 0.03),
+          ]),
+          1,
+          true,
+        ),
+      0,
+      0,
+      0,
+      turn,
+    )
   // Behind the strings in front hang those of the far side, seen as one veil.
   put('chandelier veil', () => cloth(...tiers.map(([r, y, Y]) => veil(r - 0.03, y + 0.01, Y))))
   put('chandelier frame', () =>
