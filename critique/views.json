@@ -2177,6 +2177,30 @@
      "The lawn is flat green felt, and the lettered post at the right edge is missing"
     ],
     "holds": "Trees stand before the tower with dappled shade on the low wing, the lamp nearly passes, and the draped women of the front frieze follow the photograph's poses"
+   },
+   {
+    "release": "release-26",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The tall dark mass of trees at the left has shrunk to one small tree, so a grey dome and a glazed wing show; the photograph has no gap there",
+     "A round pale slab lies loose on the paving in front",
+     "The side frieze is two or three smooth stock statues; the photograph has one crowded, interlocked relief with a wreath group below",
+     "The central figures have mask faces and tube necks, soft as clay",
+     "Stone is over-even with ruler-sharp blocks, the forecourt burnt out white, windows black without reflections",
+     "The right tree hides more of the tower than in the photograph"
+    ],
+    "holds": "The frieze's third figure leans and reaches as in the photograph, trees stand before the low wing and throw dappled shade, and no kerb cuts the steps any more"
    }
   ],
   "pictures": [
@@ -16393,6 +16417,28 @@
      "The parquet is clean and crisp; the plate has a worn, mottled floor. The runner is a blank grey strip.",
      "The oak of bench and table is too even and has no soft reflection."
     ]
+   },
+   {
+    "release": "release-26",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 1,
+     "materials": 2,
+     "light": 2.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The ceiling is almost black; the photograph has a mid grey with the beams readable",
+     "The light on the floor is flat: the photograph has a bright pool in the foreground and play of light across the bench",
+     "A sliver of yellow panel stands beside the front post, the flower panels have a visible seam with a doubled strip, and a flower column stands at the far left; the photograph shows none of these",
+     "The bench is even in grain with no wear and hardly a shadow under it",
+     "The posts have ruler-sharp facets, the lamp is a glossy dark ball"
+    ],
+    "holds": "The paintings are the real ones and glow against blue-black timber, the post stands where it should, and the raking light picks out its facets"
    }
   ],
   "pictures": [
