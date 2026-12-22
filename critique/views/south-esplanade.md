@@ -1634,6 +1634,15 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A46172S.webp" width="300" alt="Photograph A46172S"> | <img src="../../critique/pictures/A46172S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46172S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46172S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46172S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 53 | 57 | 57 |  |
 
+## A46179S
+
+**Les Jardins · Painting in the court walk** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46179S.webp" width="300" alt="Photograph A46179S"> |  |
+| Outline score |  |
+
 ## A46211S
 
 **Roubaix-Tourcoing · Gallery side** · matters 3 of 5
