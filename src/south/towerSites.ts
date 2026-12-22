@@ -30,10 +30,6 @@ for (const [end, z] of [
     ['E', tower.east],
   ] as const)
     moves['6' + end + side] = { x, z, w: 17.1, d: 17.1, h: 29.5 }
-// The long hall begins 2.2 m south of its first post, so the court reaches
-// farther than the plan shows.
-moves['8SW'] = { x: -52.68, z: 391.99, w: 15.51, d: 91.16, h: 7 }
-
 const shaft = 5.9
 export const solids: Record<string, Solid[]> = {
   '6W': [
