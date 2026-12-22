@@ -1,7 +1,5 @@
 import { Pictures } from './renderer/pictures.ts'
 import { tetardDoor } from './tetard.ts'
-import { cabinetFinishes } from './pleyelDisplay.ts'
-import stageURL from './pleyel-sky.png?url'
 import veneerURL from './rosewood.webp?url'
 import { renderStatic } from './renderer/staticBatches.ts'
 import { skyChart } from './renderer/sky.ts'
@@ -39,6 +37,8 @@ import cecilURL from './cecil.bin?url'
 import cecilPrintsURL from './cecil.webp?url'
 import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
+import pleyelURL from './pleyel.bin?url'
+import pleyelPrintsURL from './pleyel.webp?url'
 import herbstURL from './herbst.bin?url'
 import herbstPrintsURL from './herbst.webp?url'
 import kissURL from './kiss.bin?url'
@@ -53,6 +53,7 @@ import {
   enamelFinishes,
   cecilFinishes,
   jourdainFinishes,
+  pleyelFinishes,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -94,7 +95,16 @@ export async function streetMaterials(
   coats = loadFacade(),
   displays: Partial<
     Record<
-      'simultane' | 'weil' | 'emailles' | 'max' | 'batik' | 'herbst' | 'cecil' | 'jourdain' | 'kiss',
+      | 'simultane'
+      | 'weil'
+      | 'emailles'
+      | 'max'
+      | 'batik'
+      | 'herbst'
+      | 'cecil'
+      | 'jourdain'
+      | 'pleyel'
+      | 'kiss',
       ReturnType<typeof loadStock>
     >
   > = {},
@@ -151,7 +161,6 @@ export async function streetMaterials(
     fasciaRelief,
     diningField,
     veneer,
-    stageSky,
     facade,
     galleryStone,
     brickwork,
@@ -164,6 +173,7 @@ export async function streetMaterials(
     herbst,
     cecil,
     jourdain,
+    pleyel,
     kiss,
     castNormals,
     castTone,
@@ -201,7 +211,6 @@ export async function streetMaterials(
     loader.loadAsync(fasciaReliefURL),
     loader.loadAsync(diningURL),
     loader.loadAsync(veneerURL),
-    loader.loadAsync(stageURL),
     coats,
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
@@ -214,6 +223,7 @@ export async function streetMaterials(
     displays.herbst ?? loadStock(loader, herbstURL, herbstPrintsURL, 'Herbst', herbstFinishes),
     displays.cecil ?? loadStock(loader, cecilURL, cecilPrintsURL, 'Cécil', cecilFinishes),
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
+    displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -792,6 +802,7 @@ export async function streetMaterials(
     herbst,
     cecil,
     jourdain,
+    pleyel,
     kiss,
     linaSky,
     fanSky,
@@ -814,7 +825,6 @@ export async function streetMaterials(
     enamel,
     inlay,
     soffitPaint,
-    pleyel: cabinetFinishes(stone, bronze, veneer, stageSky),
     centralSoffit: {
       overhead: pavementReturn(stucco),
       plain: pavementReturn(stone),

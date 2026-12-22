@@ -52,7 +52,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 | 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32                                       | first version |
 |  26 river | Paul-René                                     | None     |                                                             | empty         |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                           | **done**      |
-|        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel                                   | first version |
+|        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December         | **done**      |
 |        29 | Paul Dumas, wallpaper                         | Photo    | MAD-Dumas. Herbst 25                                        | first version |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                   | empty         |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December              | **done**      |

@@ -185,6 +185,7 @@ slab(post.left, half, 0.2, base - 0.004, -0.06, 0.012, 'metal', 'gloss', 0.5)
   }
   slab(room.left, room.right, room.top, room.top + 0.02, -room.back, -0.05, 'plaster', 'goods', 0.8)
   slab(room.left, room.left + 0.014, floor, floor + 0.09, -room.back, -0.35, 'walnut', 'wood', 0.7)
+  slab(room.right - 0.014, room.right, floor, floor + 0.09, -room.back, -0.06, 'walnut', 'wood', 0.7)
   // Boards along the front.
   const w = 0.085
   let i = 0

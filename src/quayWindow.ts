@@ -123,7 +123,6 @@ export function quayWindow(
   plane: T.BufferGeometry,
   index: 2 | 4 | 5,
   glazing: T.Material,
-  facing: 'avenue' | 'river',
 ) {
   const dark = 0x443b30,
     pale = 0xd9cfbb
@@ -155,33 +154,12 @@ export function quayWindow(
   }
   put(cube, m.bronze, dark, 0, (3.58 + top) / 2, -0.036, 3.604, 3.58 - top, 0.122)
   // The two river photographs locate the subdivision to the viewer's
-  // left. EALP 1-67 confirms the Maciet door on the right inside the avenue.
-  const post = facing === 'avenue' ? 0.915 : sign ? -1.005 : -0.252
+  // left.
+  const post = sign ? -1.005 : -0.252
   put(cube, m.stone, pale, post, (bottom + 0.393) / 2, -0.004, 0.066, bottom - 0.393, 0.064)
   if (sign) {
-    put(
-      cube,
-      m.stone,
-      facing === 'avenue' ? 0xa69982 : pale,
-      0,
-      (bottom + top) / 2,
-      -0.024,
-      3.604,
-      top - bottom,
-      0.094,
-    )
-    put(
-      lettering,
-      m.stone,
-      facing === 'avenue' ? 0xfffaec : 0x66584a,
-      0,
-      top,
-      0.023,
-      3.604 / 1000,
-      (top - bottom) / 302,
-      0.0032,
-    )
-    if (facing === 'avenue') pleyelDoor(put, m, cube)
+    put(cube, m.stone, pale, 0, (bottom + top) / 2, -0.024, 3.604, top - bottom, 0.094)
+    put(lettering, m.stone, 0x66584a, 0, top, 0.023, 3.604 / 1000, (top - bottom) / 302, 0.0032)
   } else {
     // Rol x5705–6000, three thin verticals across four lights. The May
     // exposure has a pale strip at the same level. No name is resolved.
@@ -191,41 +169,6 @@ export function quayWindow(
     for (const x of [-0.906, 0, 0.906])
       put(cube, m.bronze, dark, x, (bottom + top) / 2, -0.008, 0.033, top - bottom, 0.092)
   }
-}
-
-// Maciet 309-20-39. Seven spaces in the grille. Each opposed pair
-// turns back at a different level. The lower loop projects off the glass.
-const pull = new T.TorusGeometry(0.286, 0.0055, 6, 56)
-pull.name = 'Pleyel circle'
-function pleyelDoor(put: Put, m: Finishes, cube: T.BufferGeometry) {
-  const middle = 1.358,
-    pitch = 0.116
-  const iron = (x: number, y: number, w: number, h: number, z = 0.025, d = 0.02) =>
-    put(cube, m.bronze, 0x32291f, x, y, z, w, h, d)
-  const top = 2.349,
-    foot = 0.397
-  iron(middle, top, 0.825, 0.016, 0.021, 0.037)
-  for (let j = 0; j < 4; j++) {
-    const hi = 2.002 - 0.165 * j,
-      lo = 1.202 - 0.165 * j
-    if (j < 3)
-      for (const sign of [-1, 1]) {
-        const x = middle + (j + 0.5) * pitch * sign
-        iron(x, (top + hi) / 2, 0.014, top - hi)
-        iron(x, (hi - 0.165 + lo) / 2, 0.014, hi - 0.165 - lo)
-        if (j < 2) iron(x, (foot + lo - 0.165) / 2, 0.014, lo - 0.165 - foot, 0.022, 0.026)
-      }
-    for (const y of j < 3 ? [hi, lo] : [hi]) {
-      if (!j) iron(middle, y, pitch, 0.013, 0.028, 0.02)
-      else for (const sign of [-1, 1]) iron(middle + j * pitch * sign, y, pitch, 0.013, 0.028, 0.02)
-    }
-  }
-  // Stiles and narrow webs seat the free ends of the central meander.
-  for (const sign of [-1, 1]) {
-    iron(middle + sign * 0.406, 1.405, 0.019, 2.036, 0.014, 0.046)
-    for (const y of [0.988, 1.238]) iron(middle + sign * 2.5 * pitch, y, 0.016, 0.02, 0.049, 0.058)
-  }
-  put(pull, m.bronze, 0xd8cca9, middle, 1.113, 0.076, 5.75 / 5.1, 1, 1)
 }
 
 // Street S4. Léon A47154 x695–742 y1288–1387. EALP 1-67 from
