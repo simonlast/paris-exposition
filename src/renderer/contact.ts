@@ -252,12 +252,15 @@ ${unveiled}  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unv
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
      sum+=vec2(log(clamp(l,.004,.8)),1.)*w;
     }
-    float wanted=clamp(pow(.27/exp(sum.x/sum.y),.8),1.,4.6);
+    float asked=pow(.27/exp(sum.x/sum.y),.8);
+    // A room lit by one window stays dim, and only the darkest open the eye
+    // further.
+    float wanted=clamp(asked,1.,4.6)*clamp(pow(asked/12.,1.4),1.,2.6);
     // Facing the sun, the eye narrows until the sky around it has colour.
     wanted*=1.-.42*unveiled();
     float before=texelFetch(opened,ivec2(0),0).x;
     // Eyes take longer to open than to close.
-    float pace=lapse<0.||!(before>=.4&&before<=8.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
+    float pace=lapse<0.||!(before>=.4&&before<=13.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
