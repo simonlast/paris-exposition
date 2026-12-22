@@ -5,6 +5,7 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
+import { finishFinePlants, openWithoutFinePlants, showFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
 import { passageLight } from './quay'
@@ -33,7 +34,7 @@ import {
   riverFarFromDeck,
 } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
-import { finishReady, prepareSurfaces } from './renderer/prepare.ts'
+import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
@@ -60,7 +61,8 @@ export async function world(
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
-  const workshop = openWorkshop()
+  const workshop = openWorkshop(!!opening)
+  if (opening) openWithoutFinePlants()
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
@@ -211,6 +213,14 @@ export async function world(
   // user turns towards a material outside the initial camera frustum.
   finishReady(renderer)
   renderer.setRenderTarget(null)
+  // What the first view does without.
+  let sendRest =
+    opening &&
+    (async () => {
+      await workshop.grow()
+      await finishFinePlants()
+      await showFinePlants((mesh) => prepareLate(renderer, scene, camera, mirror, mesh))
+    })
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
@@ -431,6 +441,8 @@ export async function world(
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     prepareRest?.()
     prepareRest = undefined
+    if (sendRest) void sendRest()
+    sendRest = undefined
   }
   return Object.assign(draw, { settled: () => refined })
 }
