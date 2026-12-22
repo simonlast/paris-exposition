@@ -261,6 +261,11 @@ function exposure(id: string): {
     // The south front in low autumn sun.
     case 'A47971S':
       return { sun: paris(300, 11.4), haze: 0.55, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Soft light from the south-west, high enough to pass over the hall in front.
+    case 'RP-F-2012-96-158':
+    case 'CNAM-II-94':
+    case 'A45540S':
+      return { sun: paris(169, 14.2), haze: 0.6, strength: 2.4, sky: 0.95, environment: 0.85 }
     // Hours read from the shadows. The report plates carry no date, so theirs
     // is a guess at late June.
     case 'A45494':
@@ -356,6 +361,9 @@ function exposure(id: string): {
     // the piers: a clear morning.
     case 'CNAM-II-74':
       return { sun: paris(151, 11.6), haze: 0.1, strength: 5, sky: 0.8, environment: 0.65 }
+    // The west side is lit and the north side is not: an afternoon.
+    case 'CNAM-II-42':
+      return { sun: paris(172, 14.7), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-33':
