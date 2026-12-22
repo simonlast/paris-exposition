@@ -11,8 +11,10 @@ export const canopy: { at: number; runs: [number, number][] }[] = [
   // house stands some 10 m from its place there, so in A46150S the first
   // trees would show on the wrong side of it.
   { at: -115, runs: [[56, 99]] },
-  { at: -122.5, runs: [[60, 232]] },
-  { at: -130, runs: [[65, 232]] },
+  // A gap where the cameras of A45629 and plate II-55 stood. Before the farm of Berry the
+  // row at -130 has young trees in guards instead, see src/outer/plan.ts.
+  { at: -122.5, runs: [[60, 196], [215, 232]] },
+  { at: -130, runs: [[65, 184], [219, 232]] },
   // Between the pavilions and the quay road.
   { at: -97, runs: [[61, 77]] },
   // Our pavilions stand up to 3 m nearer the river than on the photograph, and

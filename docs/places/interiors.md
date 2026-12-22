@@ -39,6 +39,7 @@ That a room was open to the public is inferred for most of them, from its use as
 
 | Plot | Building            | Room                                   | Photographs                       | Now                                                                       |
 | ---- | ------------------- | -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------- |
+| 71   | Berry-Nivernais     | Rooms of the farm                      | None found                        | A rope hangs across the open door, as in A45629. The rooms are dark       |
 | 76   | Grande-Bretagne     | Salon d'honneur, hall of religious art | A47908, A47909                    | Hall and gallery can be walked. The hall of religious art is closed       |
 | 83   | Italie              | Entrance hall                          | A47910                            | Walk in from the avenue                                                   |
 | 83   | Italie              | Office of the commissioner             | A47911                            | Closed. Not a public room                                                 |
