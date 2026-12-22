@@ -369,37 +369,6 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** Glass wall is opaque grey panels with a blank lit wall behind; the plate has cloud reflections over a dark deep interior
 
-## A47965S
-
-**French gallery · Decorators’ court** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47965S.webp" width="300" alt="Photograph A47965S"> |  |
-| Outline score |  |
-
-**release 20, round 1: 3.5 of 4 off**
-
-layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beauty 2.5
-
-1. Five statues are missing, among them two life-size nudes against leaf-covered trunks in the foreground. Empty cubes stand in their places.
-2. The doorway shows a flat grey and tan wall just behind two matching dark orange-brown leaves. The photograph shows a deep, dark opening beside a pale leaf, with a glazed leaf inside.
-3. Both reliefs are soft as wax: figures melt together and the square lattice behind them smears into dots. The photograph shows crisp cut stone.
-4. The beds are separate pale puffs with spiky red sprigs; the photograph has dense, low, scalloped bands.
-5. The tall shrubs, the blue trellis and the low building with a long eave are missing on the right; the tree there is thick and forks low, where the photograph has a slim, tall trunk.
-6. Sawtooth shadows run under the canopy and down both side reveals.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 statues in front | fail | fail | Two empty cubes for the life-size nudes |
-| 02 door and canopy | fail | fail | Flat wall just behind the open door |
-| 03 relief at the left | fail | fail | Lattice smears into dots |
-| 04 relief at the right | fail | fail | Blurred print on a flat board |
-| 05 garden statues and trees | fail | fail | Statues, shrubs and trellis missing |
-| 06 beds slabs and paving | fail | fail | Separate puffs instead of dense bands |
-
-**Next:** Five statues are missing, among them two life-size nudes against leaf-covered trunks in the foreground. Empty cubes stand in their places.
-
 ## A45520S
 
 **Nymphéas garden · On the axis** · matters 4 of 5
@@ -1482,6 +1451,48 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | Doors and glass | fail | fail | dark tunnel |
 
 **Next:** Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
+
+## A47965S
+
+**French gallery · Decorators’ court** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47965S.webp" width="300" alt="Photograph A47965S"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beauty 2.5
+
+1. Five statues are missing, among them two life-size nudes against leaf-covered trunks in the foreground. Empty cubes stand in their places.
+2. The doorway shows a flat grey and tan wall just behind two matching dark orange-brown leaves. The photograph shows a deep, dark opening beside a pale leaf, with a glazed leaf inside.
+3. Both reliefs are soft as wax: figures melt together and the square lattice behind them smears into dots. The photograph shows crisp cut stone.
+4. The beds are separate pale puffs with spiky red sprigs; the photograph has dense, low, scalloped bands.
+5. The tall shrubs, the blue trellis and the low building with a long eave are missing on the right; the tree there is thick and forks low, where the photograph has a slim, tall trunk.
+6. Sawtooth shadows run under the canopy and down both side reveals.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 statues in front | fail | fail | Two empty cubes for the life-size nudes |
+| 02 door and canopy | fail | fail | Flat wall just behind the open door |
+| 03 relief at the left | fail | fail | Lattice smears into dots |
+| 04 relief at the right | fail | fail | Blurred print on a flat board |
+| 05 garden statues and trees | fail | fail | Statues, shrubs and trellis missing |
+| 06 beds slabs and paving | fail | fail | Separate puffs instead of dense bands |
+
+**class seven 0fc1bc89, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. Every statue is missing, front and garden, and they are the subject of the photograph; the front pedestals are plain cubes, too low and without the stepped plan
+2. The reliefs are melted: waxy bodies at the left, a smeared print at the right
+3. The canopy has lost its bright, deep face and the two steps at the door are nearly gone
+4. Blocky, repeated stains on the wall beside the right relief
+5. A lamp post at the right stands before the tree where the photograph has none, and the trunk is too thick
+6. The beds are separate round cushions, and the bank of shrubs behind the garden is missing
+
+**Next:** Five statues are missing, among them two life-size nudes against leaf-covered trunks in the foreground. Empty cubes stand in their places.
 
 ## A47973
 

@@ -18665,6 +18665,30 @@
       "worst": "Separate puffs instead of dense bands"
      }
     ]
+   },
+   {
+    "release": "class seven 0fc1bc89",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Every statue is missing, front and garden, and they are the subject of the photograph; the front pedestals are plain cubes, too low and without the stepped plan",
+     "The reliefs are melted: waxy bodies at the left, a smeared print at the right",
+     "The canopy has lost its bright, deep face and the two steps at the door are nearly gone",
+     "Blocky, repeated stains on the wall beside the right relief",
+     "A lamp post at the right stands before the tree where the photograph has none, and the trunk is too thick",
+     "The beds are separate round cushions, and the bank of shrubs behind the garden is missing"
+    ],
+    "holds": "The door is pale wood with its notice and a dark opening at the right; the beds are low and dense with dark centres, the lawn runs on to the lower left, in warm dappled light"
    }
   ],
   "pictures": []
