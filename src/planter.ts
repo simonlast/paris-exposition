@@ -7,9 +7,17 @@ import type * as T from 'three'
 // plants with a few small yellow and rust heads, and a clipped ball of box over
 // each post. The species is uncertain.
 const heads = [0xe2b84a, 0xc9803a, 0xa8452c, 0xe7cf7a]
+// In May most of the heads on the flowered barge were still closed.
+const closed = [0x59612f, 0x4d5a30, 0x59612f, 0xe2b84a, 0x4d5a30, 0x66592c, 0x4d5a30, 0x59612f, 0x7a5a30, 0x4d5a30, 0xc9a03a]
 // Bays of the hull, from the middle. See quayBoat.ts.
 const posts = 2.26
-export function flowerBoxes(start: number, end: number, y: number, z: number, { trough = true } = {}) {
+export function flowerBoxes(
+  start: number,
+  end: number,
+  y: number,
+  z: number,
+  { trough = true, balls, quiet = false }: { trough?: boolean; balls?: number[]; quiet?: boolean } = {},
+) {
   const long = end - start,
     middle = (start + end) / 2
   if (trough) box(middle, y, z, long, 0.25, 0.32, 0xf1e9d8)
@@ -22,11 +30,10 @@ export function flowerBoxes(start: number, end: number, y: number, z: number, { 
     dome: 0.1,
     lean: 0.4,
     wave: 0.34,
-    colours: heads,
+    colours: quiet ? closed : heads,
   })
-  for (let i = -8; i < 8; i++) {
-    const x = posts * i
-    if (x > start + 0.2 && x < end - 0.2) ball(x, z, y + 0.3, 1.05 + 0.08 * Math.sin(5 * i + z))
+  for (const x of balls ?? Array.from({ length: 16 }, (_, i) => posts * (i - 8))) {
+    if (x > start + 0.2 && x < end - 0.2) ball(x, z, y + 0.3, 1.05 + 0.08 * Math.sin((5 * x) / posts + z))
   }
 }
 

@@ -48,7 +48,7 @@ arcs = np.array(
 
 def boat(x, y, z):
     a = np.deg2rad(5.71)
-    dx = x - 4.81
+    dx = x - 8.36
     dz = z - 1.79
     return [
         -85 + dx * np.cos(a) + dz * np.sin(a),
@@ -86,7 +86,7 @@ globes = np.array(
         ]
     ]
 )
-port = np.array([boat(13.64, 1.22, 2.472), boat(13.71, 3.61, 2.34)])
+port = np.array([boat(16.1, 1.22, 2.472), boat(11.5, 3.61, 2.34)])
 # Sample a continuous circle, then estimate its projected extremum with
 # a three-sample parabola. Mesh facets, depth of reveal and trellis vary.
 r = 2.26 * 0.77 / 2.04
@@ -133,7 +133,7 @@ def score(p, k):
 
 def solve(k):
     return least_squares(
-        score, [-101 - (2 - k) * 2.26, -4, 66.4, 58, 0, -0.5, 35, -0.12], args=(k,)
+        score, [-104.5 - (2 - k) * 2.26, -4, 66.4, 58, 0, -0.5, 35, -0.12], args=(k,)
     ).x
 
 
