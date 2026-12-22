@@ -5,10 +5,10 @@ import { flat, ring } from './petitPalais.ts'
 import { chariot, place } from './sculpture.ts'
 
 // Soot had greyed the stone by 1925 (A46137S).
-const stone = 0xb9ac93,
-  pale = 0xc7baa1,
+const stone = 0xaba28f,
+  pale = 0xb8af9b,
   rib = 0xa3a39b,
-  bronze = 0x65716a,
+  bronze = 0x434a44,
   zinc = 0x63645f,
   glazing = 0x8f938f
 
@@ -101,9 +101,42 @@ function vault(m: Mass, half: number) {
     for (let z = -half; z <= half; z += 4) m.beam([side * 6.3, 38.2, z], [side * 6.3, 39, z], 0.16, rib)
 }
 
-function facade(m: Mass, length: number, porch: boolean) {
+// A course of stone along one side of the outline, cut on the mitre at both
+// corners so that no two of them share a place. How far a course that stands a
+// metre out runs past each corner is `turn`.
+interface Side {
+  length: number
+  turn: [number, number]
+  // The next side is a short one, without a parapet of its own.
+  last: boolean
+}
+function course(
+  m: Mass,
+  side: Side,
+  y: number,
+  high: number,
+  back: number,
+  front: number,
+  color: number,
+) {
+  const from = (z: number) => -side.length / 2 - side.turn[0] * z,
+    to = (z: number) => side.length / 2 + side.turn[1] * z
+  const [a, b, c, d] = [from(front), to(front), to(back), from(back)],
+    top = y + high
+  m.quad([a, y, front], [b, y, front], [b, top, front], [a, top, front], color, Finish.stone, 0, y)
+  m.quad([a, top, front], [b, top, front], [c, top, back], [d, top, back], color)
+  if (y > 3) m.quad([d, y, back], [c, y, back], [b, y, front], [a, y, front], color)
+  if (y > 17)
+    m.quad([c, y, back], [d, y, back], [d, top, back], [c, top, back], color, Finish.stone, 0, y)
+  // Seen where the next side has other courses.
+  m.quad([b, y, front], [c, y, back], [c, top, back], [b, top, front], color, Finish.stone, 0, y)
+  m.quad([d, y, back], [a, y, front], [a, top, front], [d, top, back], color, Finish.stone, 0, y)
+}
+
+function facade(m: Mass, side: Side, porch: boolean) {
+  const { length } = side
   // Local +z is outward and x runs along the front.
-  m.box(0, 0, -2.8, length, 3.1, 7.2, stone)
+  course(m, side, 0, 3.1, -6.4, 0.8, stone)
   m.box(0, 3.1, -4.6, length, 12.2, 1.2, 0x8d806b, Finish.stone)
   // A46137S through its fitted camera: columns 3.7 m apart, an entablature
   // from 13.8 to 17.1 m, the parapet to 19.7 m and a vase over every column.
@@ -117,24 +150,23 @@ function facade(m: Mass, length: number, porch: boolean) {
     m.box(x, 12, -3.95, bay - 0.4, 1.6, 0.14, i % 2 ? 0x8a7050 : 0x6f7672)
     ionic(m, x + bay / 2, 3.1, -0.2, 0.5, 10.7)
   }
-  m.box(0, 13.8, -2.3, length, 0.95, 5, pale)
-  m.box(0, 14.75, -2.3, length, 1.05, 4.8, stone)
-  m.box(0, 15.8, -2.2, length + 0.6, 0.35, 5.6, pale)
-  // Boxes have no underside, and the street looks up into the colonnade.
-  soffit(m, length, 13.8, -4.8, 0.2)
-  soffit(m, length + 1.4, 16.4, -5.5, 1.5)
+  course(m, side, 13.8, 0.95, -4.8, 0.2, pale)
+  course(m, side, 14.75, 1.05, -4.7, 0.1, stone)
+  course(m, side, 15.8, 0.35, -5, 0.6, pale)
   for (let i = 0; i < bays * 3; i++)
     m.box(((i + 0.5) * bay) / 3 - length / 2, 16, 0.85, 0.42, 0.42, 1, stone)
-  m.box(0, 16.4, -2, length + 1.4, 0.7, 7, pale)
+  // The cornice ends under the parapet, where the flat roof begins.
+  course(m, side, 16.4, 0.7, 0, 1.5, pale)
   // Balusters alternate with solid panels.
-  m.box(0, 17.1, 0.3, length, 0.55, 0.8, stone)
-  m.box(0, 19.4, 0.3, length, 0.3, 0.86, pale)
+  course(m, side, 17.1, 0.55, -0.1, 0.7, stone)
+  course(m, side, 19.4, 0.3, -0.13, 0.73, pale)
   for (let i = 0; i <= bays; i++) {
     const x = i * bay - length / 2
     if (porch && Math.abs(x) < 20) continue
-    m.box(x, 17.1, 0.3, 1.15, 2.7, 1.15, pale)
+    // Two long sides share the pier on their corner.
+    if (i < bays || side.last) m.box(x, 17.1, 0.3, 1.15, 2.85, 1.15, pale)
     // The chariots have the corners to themselves.
-    if (length > 60 && Math.abs(x) < length / 2 - 6) vase(m, x, 19.8, 0.3)
+    if (length > 60 && Math.abs(x) < length / 2 - 9) vase(m, x, 19.95, 0.3)
     if (i === bays) continue
     if (i % 2) {
       m.box(x + bay / 2, 17.6, 0.3, bay - 1, 1.8, 0.6, stone)
@@ -180,7 +212,7 @@ function quadriga(m: Mass, x: number, y: number, z: number, bearing: number) {
   m.at(x, y, z, bearing, () => {
     m.box(0, 0, -1, 7.4, 1.4, 7.4, pale)
     m.box(0, 1.4, -1, 6.4, 1.4, 6.4, stone)
-    m.at(0, 2.8, -0.6, 0, () => place(m, chariot(), bronze, Finish.iron), 1.22)
+    m.at(0, 2.8, -0.6, 0, () => place(m, chariot(), bronze, Finish.iron), 1.02)
   })
 }
 
@@ -432,26 +464,29 @@ function west(m: Mass) {
   }
 }
 
-function soffit(m: Mass, long: number, y: number, back: number, front: number) {
-  const x = long / 2
-  m.quad([-x, y, back], [x, y, back], [x, y, front], [-x, y, front], pale, Finish.stone)
-}
-
 export function grandPalais(m: Mass) {
   flat(m, [ring(outline)], cornice, zinc, Finish.lead)
-  outline.forEach(([x, z], i) => {
+  const run = outline.map(([x, z], i) => {
     const [u, v] = outline[(i + 1) % outline.length]
-    const long = Math.hypot(u - x, v - z),
-      bearing = (Math.atan2(v - z, u - x) * 180) / Math.PI
-    // The outline turns with the building inside, so its left hand is the street.
-    m.at((x + u) / 2, 0, (z + v) / 2, bearing, () => {
-      if (long > 15) facade(m, long, i === 0)
-      else {
-        m.box(0, 0, -3, long + 0.6, cornice, 6, stone)
-        m.box(0, 15.1, -2.7, long + 1.4, 1.5, 7, pale)
-        soffit(m, long + 1.4, 15.1, -6.2, 0.8)
-        m.box(0, 17.1, 0.1, long, 1.15, 0.7, pale)
-      }
+    const length = Math.hypot(u - x, v - z)
+    return { x: (x + u) / 2, z: (z + v) / 2, length, along: [(u - x) / length, (v - z) / length] }
+  })
+  // The outline turns with the building inside, so its left hand is the street.
+  const turn = ([a, b]: number[], [c, d]: number[]) => (a * -d + b * c) / (1 + a * c + b * d)
+  run.forEach(({ x, z, length, along }, i) => {
+    const before = run.at(i - 1)!,
+      after = run[(i + 1) % run.length]
+    const side: Side = {
+      length,
+      turn: [turn(before.along, along), turn(along, after.along)],
+      last: after.length <= 15,
+    }
+    m.at(x, 0, z, (Math.atan2(along[1], along[0]) * 180) / Math.PI, () => {
+      if (length > 15) return facade(m, side, i === 0)
+      const half = length / 2
+      m.quad([-half, 0, 0], [half, 0, 0], [half, cornice, 0], [-half, cornice, 0], stone)
+      course(m, side, 15.1, 1.5, 0, 0.8, pale)
+      course(m, side, 17.1, 1.15, -0.25, 0.45, pale)
     })
   })
   aisles(m)

@@ -1,3 +1,4 @@
+import { movesAlone, whenSeen } from '../renderer/joined.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Form } from '../cours/form.ts'
@@ -7,12 +8,13 @@ import { body, core, lionSites } from './body.ts'
 import { door, entrance, leaf } from './front.ts'
 import { vestibule } from './hall.ts'
 import { ajar, italianMaterials, painted } from './materials.ts'
+import { file } from '../files.ts'
 import type { ItalianFinish, Mason } from './mould.ts'
 import { keptReliefs } from './reliefs.ts'
 import { panel } from './front.ts'
 
 // The painted frieze and the bowl, fetched when somebody comes near.
-const friezeURL = './italy/frieze.webp?v=2'
+const friezeURL = file('./italy/frieze.webp')
 // The street front, the hall behind it, and the two leaves of its door.
 export type ItalianPart = 'street' | 'core' | 'hall' | 'left' | 'right'
 export type ItalianCasting = {
@@ -70,6 +72,8 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
   filling.applyMatrix4(frame)
   hall.name = 'Italy · hall'
   scene.add(filling, hall, left, right)
+  movesAlone(left)
+  movesAlone(right)
   swing(0)
   // Nobody sees the hall while the doors are shut. They open for whoever comes
   // up to them, and the hall is drawn only then.
@@ -124,8 +128,7 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
       swing(Math.min(1, Math.max(0, ajar.value + Math.sign(want - ajar.value) * step * 0.9)))
   }
   const back = plan.back - 3
-  for (const mesh of scene.children)
-    if (mesh.name === 'Italy · travertine') mesh.onBeforeRender = (_r, _s, camera) => watch(camera)
+  for (const mesh of scene.children) if (mesh.name === 'Italy · travertine') whenSeen(mesh, watch)
   // Medallions on the piers, the Victories, their gilded parts and a lion head.
   keptReliefs()?.forEach(({ geometry, matrix }, k) => {
     const material = materials[k === 3 ? 'gilt' : 'marble']

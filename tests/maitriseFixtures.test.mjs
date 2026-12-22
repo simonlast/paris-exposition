@@ -3,18 +3,13 @@ import test from 'node:test'
 import * as T from 'three'
 import { flush } from '../src/kit.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
-import {
-  endFixtures as fixtures,
-  southSeats,
-  groundHeight,
-  walkable,
-} from '../src/model.ts'
+import { endFixtures as fixtures, southSeats, groundHeight, walkable } from '../src/model.ts'
 
 test('A45572S · the four freestanding pieces bear on the landing', () => {
   const scene = new T.Scene(),
     stone = new T.MeshStandardMaterial(),
     matrix = new T.Matrix4()
-  pomoneGarden(scene, new T.Texture(), stone, { map: new T.Texture(), relief: new T.Texture() })
+  pomoneGarden(scene, stone, { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, stone)
   const boxes = []
   for (const mesh of scene.children) {
@@ -28,7 +23,22 @@ test('A45572S · the four freestanding pieces bear on the landing', () => {
         boxes.push({ x, z, box: mesh.geometry.boundingBox.clone().applyMatrix4(matrix) })
     }
   }
-  for (const [x, z] of [...southSeats, [fixtures.board.x, fixtures.board.z]]) {
+  // The folding chairs are drawn whole, with their feet at the origin.
+  const chairs = scene.children.filter((m) => m.isInstancedMesh && m.geometry.type === 'BufferGeometry')
+  for (const [x, z] of southSeats) {
+    const on = chairs.flatMap((mesh) => {
+      mesh.geometry.computeBoundingBox()
+      return Array.from({ length: mesh.count }, (_, i) => {
+        mesh.getMatrixAt(i, matrix)
+        return { at: matrix.elements.slice(12, 15), box: mesh.geometry.boundingBox }
+      }).filter(({ at }) => Math.hypot(at[0] - x, at[2] - z) < 1e-3)
+    })
+    assert.equal(on.length, 1)
+    assert.ok(Math.abs(on[0].at[1] - groundHeight(x, z)) < 1e-6)
+    assert.ok(Math.abs(on[0].box.min.y) < 0.01)
+    assert.ok(!walkable(x, z))
+  }
+  for (const [x, z] of [[fixtures.board.x, fixtures.board.z]]) {
     const y = groundHeight(x, z)
     const legs = boxes.filter((p) => Math.hypot(p.x - x, p.z - z) < 0.39 && p.box.min.y <= y + 0.0001)
     assert.equal(legs.length, 4)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { checkNortheast } from './terrace.mjs'
 import { lens } from './galleryRoof.mjs'
-import { approach, places, walkable, walkStep } from '../src/model.ts'
+import { approach, places, standHeight, walkable, walkStep } from '../src/model.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
 import { survey as amours } from '../src/amoursSurvey.ts'
@@ -82,7 +82,7 @@ function checkTrestle(meshes, west, ray) {
 
 // Broad masonry and ground are instanced. Isolate their actual transforms
 // once so a deck, tree or handrail cannot masquerade as continuous terrain.
-function checkWestBank(meshes, ray, trees) {
+function checkWestBank(meshes, ray, trees, plants) {
   const floor = []
   const posts = [],
     beams = [],
@@ -160,17 +160,19 @@ function checkWestBank(meshes, ray, trees) {
   function check(a, d) {
     const [x, z] = at(a, d)
     const y = height(x, z),
-      canWalk = walkable(x, z)
+      // Only the street here; tests/quayWalk.test.mjs follows the quay below.
+      canWalk = walkable(x, z) && standHeight(x, z) > -1
     const mark = ' a,d ' + [a, d] + ' height ' + y
     if (canWalk) assert.ok(Math.abs(y) < 0.08, 'SW unsupported upper walk' + mark)
-    if (a > -140 && d > 0.1 && d < 21.3) {
+    // The wall's end stands 2 cm into the cut, clear of the ground behind it.
+    if (a > -139.975 && d > 0.1 && d < 21.3) {
       assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
     }
     if ((a < -140.6 && d > 2.2) || d > 21.9) assert.ok(canWalk, 'SW lost upper walk' + mark)
   }
   for (let a = -141; a <= -64; a += 0.25)
     for (const d of [0.01, 1, 11, 21.3, 21.39, 21.4, 21.41, 22.2]) check(a, d)
-  for (const a of [-140.75, -140.01, -140, -139.99, -92.01, -91.99, -65.01, -65, -64.99])
+  for (const a of [-140.75, -140.01, -140, -139.97, -92.01, -91.99, -65.01, -65, -64.99])
     for (let d = 0.25; d <= 22.5; d += 0.25) check(a, d)
   // Try to leave the supported upper rim with parallel and diagonal
   // steps. The resolver slides along world axes here, not the bank axes.
@@ -201,14 +203,14 @@ function checkWestBank(meshes, ray, trees) {
     if (
       o.isInstancedMesh &&
       (o.name === 'Trees · mirror and shadow' ||
-        (o.geometry.hasAttribute('bend') && o.geometry.name === 'Planter spray'))
+        (o.geometry.hasAttribute('bend') && /Planter spray|Thin spray/.test(o.geometry.name)))
     ) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, matrix)
         const { x, y, z } = p.setFromMatrixPosition(matrix.premultiply(o.matrixWorld))
         // Planter sprays share the leaf shader. Their origins must meet the
         // tops of the actual boat troughs, not the ground beside the boats.
-        if (o.geometry.name === 'Planter spray') {
+        if (/Planter spray|Thin spray/.test(o.geometry.name)) {
           ray.set(p.set(x, y + 0.08, z), down)
           ray.far = 0.1
           const [hit] = ray.intersectObjects(troughs, false)
@@ -234,6 +236,17 @@ function checkWestBank(meshes, ray, trees) {
         }
       }
     }
+  // The dark boxes of the red and white barges are bedding, listed as it is sown.
+  for (const { x, y, z } of plants) {
+    if (y > -3.8 || Math.hypot(x, z - 70) > 120) continue
+    ray.set(p.set(x, y + 0.08, z), down)
+    ray.far = 0.13
+    const [hit] = ray.intersectObjects(troughs, false)
+    if (!hit) continue
+    if (hit.object.geometry.name === 'Délices paint')
+      delicesSides.add(Math.sign(hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert()).z))
+    planted.add(hit.object)
+  }
   assert.equal(delicesSides.size, 2, 'Unplanted Délices trough')
   assert.ok(troughs.length && planted.size === troughs.length, 'Unplanted boat trough')
   assert.ok(rooted.size >= 7, 'Missing SW tree rows')
@@ -373,13 +386,17 @@ function checkWestBank(meshes, ray, trees) {
   const targets = places.filter((p) => p.kind === 'boat' || p.ref === '55')
   assert.equal(targets.length, 4)
   for (const { x, z } of [...targets.map(approach), { x: -50.5382, z: 85.5521 }]) {
-    assert.ok(walkable(x, z) && Math.abs(height(x, z)) < 0.08, 'SW unsupported approach ' + [x, z])
+    // The barges are approached from the quay, the rest from the street.
+    const floor = standHeight(x, z)
+    assert.ok(floor === 0 || floor < -5.5, 'SW approach at height ' + floor)
+    const gap = Math.abs(height(x, z) - floor)
+    assert.ok(walkable(x, z) && gap < (floor ? 0.2 : 0.08), 'SW unsupported approach ' + [x, z, gap])
   }
 }
 
 // Test the full district. Terrain, supporting blocks and lamp batches are
 // absent from a portal-only measurement and can eclipse a correct silhouette.
-export function checkAbutmentSightlines(scene, updateLamps) {
+export function checkAbutmentSightlines(scene, updateLamps, plants = []) {
   const camera = lens('751')
   scene.updateMatrixWorld()
   updateLamps(
@@ -630,8 +647,9 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     [-28, -75.4],
     [-31.4, -75],
     [-30, -73.4],
-    [-68.2, -71.32],
-    [-69.5, -71.14],
+    // West of the stair the back of La Tamise stands at the street wall.
+    [-68.2, -74.3],
+    [-69.5, -74.2],
   ]) {
     assert.ok(walkable(x, z), 'Blocked upper walk at ' + [x, z])
     const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -0.1, z))
@@ -681,13 +699,17 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   for (const [a, d] of [
     [29, 14.65],
     [32.6, 17.4],
+    // Past the stairs the street parapet stands further back.
+    [50, 21.4],
     [63, 21.4],
   ]) {
     for (const offset of [-3, 0, 1.6]) {
       const x = (a + 0.1 * (d + offset)) / Math.sqrt(1.01)
       const z = 56 + (d + offset - 0.1 * a) / Math.sqrt(1.01)
       const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
-      assert.equal(walkable(x, z), offset > 0, 'SE edge at ' + [a, d, offset])
+      // On the river side a visitor stands on the quay, never at street level.
+      const onQuay = offset < 0 && standHeight(x, z) < -5
+      assert.equal(walkable(x, z) && !onQuay, offset > 0, 'SE edge at ' + [a, d, offset])
       const y = hit?.point.y
       assert.ok(
         offset < 0 ? y < -5.5 : offset ? Math.abs(y) < 0.08 : y > 0.6,
@@ -702,7 +724,12 @@ export function checkAbutmentSightlines(scene, updateLamps) {
       z = 56 + (d - 0.1 * a) / Math.sqrt(1.01)
     const cap = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
     assert.ok(cap && Math.abs(cap.point.y + 1.17) < 0.12, 'SE stair wall at ' + cap?.point.y)
-    assert.ok(!walkable(x, z + 1.6), 'SE stairs open to walkers')
+    // Visitors use these stairs, so the floor under them is the flight itself.
+    const tread = first(new T.Vector3(x, 1.72, z + 1.6), new T.Vector3(x, -6.4, z + 1.6))
+    assert.ok(
+      walkable(x, z + 1.6) && tread && Math.abs(standHeight(x, z + 1.6) - tread.point.y) < 0.2,
+      'SE stairs shut, or a visitor floats: ' + [standHeight(x, z + 1.6), tread?.point.y],
+    )
   }
   // At A73764X a broad end wall used to interrupt the water just below
   // the bridge. Plot 54 still stands to the right of this sightline.
@@ -712,6 +739,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     meshes,
     ray,
     scene.children.filter((o) => o.name === 'Trees · mirror and shadow'),
+    plants,
   )
   // The 750 pair sits in front of the old SE wall ray. Retain the whole
   // segment for every other surface, including anything behind both forms.
@@ -772,7 +800,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     const p = obstructions(bank(-10), bank(1)).find((h) => h.object !== mooring)?.point
     assert.ok(p && Math.abs(p.z + 0.1 * p.x - expected) < 0.65, 'SE edge near ' + a)
   }
-  checkNortheast(first, walkable, scene.getObjectByName('Northeast landing'))
+  checkNortheast(first, { walkable, standHeight }, scene.getObjectByName('Northeast landing'))
   // The east faces are studies. Check passage clearance in both directions,
   // stopping before the upper bank or the join between the two barrels.
   for (const name of ['Western passage', 'Northwest passage', 'Northeast study', 'Southeast study']) {

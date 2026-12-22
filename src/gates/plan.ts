@@ -1,5 +1,7 @@
 import type { Move, Solid } from '../south/solid.ts'
 
+import { albert } from './albertPlan.ts'
+import { victor, victorHit } from './victorPlan.ts'
 // The street gates of the esplanade and the side halls behind them. Footprints
 // come from the plans of the official report, laid over the air photograph.
 // See docs/places/outline.md. x, z place each gate's origin on the site, and
@@ -16,6 +18,34 @@ export const gatePlan = {
   // Alfred Levard, rue de Grenelle. Plan II and his drawing.
   'Porte Grenelle-Fabert': { x: -62.28, z: 576.9, bearing: 0 },
   'Porte Grenelle-Constantine': { x: 58.4, z: 578.1, bearing: 0 },
+  // Plans V and VIII, A47245S and the slanted air photographs.
+  'Porte de Latour-Maubourg': { x: -183.4, z: 109.7, bearing: -6.6 },
+  // Plans VII and IX and four slanted air photographs. Its solids are its own.
+  'Porte Albert Ier': { x: albert.x, z: albert.z, bearing: albert.bearing },
+  'Porte Victor-Emmanuel III': { x: victor.x, z: victor.z, bearing: victor.bearing },
+}
+// The footbridge gate west of the toy village. x runs along the bridge.
+export const maubourg = {
+  deck: 6,
+  half: 3.95,
+  piers: -30.4,
+  pylons: -64.2,
+  west: -66.4,
+  booths: [
+    [-3.7, -2.4, -90],
+    [-5.9, -1.6, -62],
+    [-6.5, 0.3, -90],
+    [-5.6, 2.3, -118],
+    [-3.6, 3.1, -90],
+  ],
+}
+// Trees estimated for the avenue give way to the bridge and its stairs.
+export function maubourgClearing(x: number, z: number) {
+  const { x: X, z: Z, bearing } = gatePlan['Porte de Latour-Maubourg'],
+    a = (bearing * Math.PI) / 180
+  const u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+    v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+  return u > -96 && u < 32 && Math.abs(v) < (u < -66 ? 10 : 7.6)
 }
 export type Gate = keyof typeof gatePlan
 
@@ -85,9 +115,33 @@ const blocks: Record<Gate, readonly Box[]> = {
   ],
   'Porte Grenelle-Fabert': grenelle,
   'Porte Grenelle-Constantine': grenelle,
+  'Porte de Latour-Maubourg': [
+    ...[-1, 1].flatMap((s): Box[] => {
+      const z = s * 3.53
+      return [
+        [-3.3, 3.3, z - 0.5, z + 0.5],
+        [-32.6, -28.2, z - 0.6, z + 0.6],
+        [-67.7, -60.7, z - 0.6, z + 0.6],
+        [-64.7, -63.7, Math.min(s * 3, s * 6.7), Math.max(s * 3, s * 6.7)],
+      ]
+    }),
+    // The stairs, from the point where a visitor can no longer pass below.
+    // Below them the walls of the passage stop the way too.
+    [8.7, 22.9, -4, 4],
+    [2.4, 8.9, -4, -3.4],
+    [-86.9, -72.7, -4, 4],
+    [-72.9, -66.4, 3.4, 4],
+    ...maubourg.booths.map(([x, z]): Box => [x - 0.8, x + 0.8, z - 0.8, z + 0.8]),
+  ],
+  'Porte Victor-Emmanuel III': [],
+  'Porte Albert Ier': [
+    ...albert.kiosks.map((k): Box => [k - 1.1, k + 1.1, -1.05, 1.2]),
+    [-5, 5, -0.12, 0.12],
+  ],
 }
-const reach = 62
+const reach = 92
 export function gatesHit(x: number, z: number, pad: number) {
+  if (victorHit(x, z, pad)) return true
   for (const k in gatePlan) {
     const g = gatePlan[k as Gate],
       dx = x - g.x,

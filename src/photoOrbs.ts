@@ -66,6 +66,11 @@ function buildings() {
         part(f + far, f, l, r)
       continue
     }
+    // The Collectionneur's garden steps lie inside its plot, in the open. A45514.
+    if (place.ref === '19') {
+      walls.push(wall(x, z - 1.2, w, d - 2.4, h, rot))
+      continue
+    }
     if (kind !== 'honour') {
       walls.push(wall(x, z, w, d, h, rot))
       continue
@@ -113,6 +118,7 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
   preview.setAttribute('aria-hidden', 'true')
   const image = new Image()
   image.alt = ''
+  image.draggable = false
   image.decoding = 'async'
   preview.append(image)
   const load = () => {
@@ -219,8 +225,8 @@ export function photoOrbs(open: (m: Match) => void) {
       const px = Math.round(x),
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
-      // A circle of 22 cm, but never too small to find or large enough to block the way.
-      const across = Math.max(15, Math.min((0.22 * focal) / distance, 32))
+      // A circle of 30 cm, but never too small to find or large enough to block the way.
+      const across = Math.max(20, Math.min((0.3 * focal) / distance, 42))
       button.style.setProperty('--size', (across / 40).toFixed(3))
       // The circle itself is faint. It fades further only on arrival and at the
       // end of its reach.

@@ -7,8 +7,8 @@ import { britishMetal } from './britishMetal.ts'
 // light. See the crest's position against the nearer parapet in A45534.
 const pale = 0xf1e5ca,
   lead = 0x746d66,
-  pewter = 0x948d84,
-  brass = 0xc3a56e,
+  pewter = 0x949a90,
+  brass = 0xada288,
   frame = 0x635345
 const pi = Math.PI
 const path = (n: number, at: (i: number) => T.Vector3) => Array.from({ length: n + 1 }, (_, i) => at(i))
@@ -173,7 +173,7 @@ export function britishLantern(scene: T.Scene) {
       const j = post.vertex(corner(i % 4, 21.2))
       if (i) post.indices.push(crown, j - 1, j)
     }
-    turned(glints, p.x, p.z, 12, [
+    turned(steel, p.x, p.z, 12, [
       [21.18, 0.163],
       [21.25, 0.212],
       [21.284, 0.212],

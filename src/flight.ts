@@ -1,6 +1,7 @@
 import {
   banks,
   extent,
+  clearGround,
   eyeLevel,
   flightFloor,
   places,
@@ -12,6 +13,7 @@ import {
   type Place,
   type View,
 } from './model.ts'
+import { quayHeight } from './quayFloor.ts'
 import { beyond, edge, inFair } from './fair.ts'
 import { route } from './route.ts'
 
@@ -47,6 +49,17 @@ export function tilt(y: number) {
 export function confine(v: View, from: Ground = { x: 0, z: 0 }) {
   v.x = clamp(v.x, Math.min(west, from.x), Math.max(east, from.x))
   v.z = clamp(v.z, Math.min(north, from.z), Math.max(south, from.z))
+}
+
+// Height after a scroll, in pixels. Above the datum each pixel adds the same share
+// of the height, below it the same distance. Heights sit on one scale of pixels, so
+// one long scroll equals many short ones: Chrome merges the scrolls that arrive
+// during a slow frame, and none of them may be lost.
+export function rise(y: number, pixels: number) {
+  const base = 20 / 3,
+    share = 0.0018
+  const at = (y < 0 ? y / base : Math.log(y / base + 1)) + pixels * share
+  return base * (at < 0 ? at : Math.exp(at) - 1)
 }
 
 // Rise or sink on the spot. The heading never changes, and the gaze dips with
@@ -155,6 +168,15 @@ export function look(v: View, sx: number, sy: number, fov: number, aspect: numbe
     if (place && !walkable(x, z)) return { x, z, away: at * flat, place }
   }
   if (ground > 6000) return
+  // Past the edge of the street the line goes on down to the quay.
+  for (let at = ground; at < ground + 7 / -d.y; at += 0.25) {
+    const x = v.x + d.x * at,
+      z = v.z + d.z * at
+    if (clearGround(x, z)) break
+    const floor = quayHeight(x, z)
+    if (floor !== undefined && eye + d.y * at <= floor)
+      return { x, z, away: at * flat, place: undefined }
+  }
   return { x: v.x + d.x * ground, z: v.z + d.z * ground, away: ground * flat, place: undefined }
 }
 function within(x: number, z: number, y: number) {
@@ -312,10 +334,26 @@ export function lowest(x: number, z: number) {
 }
 export const standing = (v: View) => v.y < walkingEye + 0.05 && walkable(v.x, v.z)
 // Move across. Near the ground walls and edges stop the way, higher up they pass
-// below. Speed grows evenly with height, from a brisk walk to the whole site.
-export const pace = (y: number) => 1.35 + Math.max(0, y - walkingEye) * 0.4
+// below. Speed grows with height, from a brisk walk to the whole site, and picks
+// up quickly on leaving the ground. `held` is how long the key has been down, in
+// seconds: low flight builds up to 1.5 times over the first two. At eye level it
+// changes nothing, so rising and landing never jump.
+export function pace(y: number, held = 0) {
+  const h = Math.max(0, y - walkingEye)
+  const u = Math.min(1, held / 2)
+  const surge = (0.7 * u * u * (3 - 2 * u) * h * 30) / ((h + 1.5) * (h + 30))
+  return (1.65 + 0.52 * h + (10 * h) / (h + 8)) * (1 + surge)
+}
 export function move(v: View, dx: number, dz: number) {
-  if (standing(v)) return walkStep(v, dx, dz)
+  // A link from before the quays were open names a height over the river.
+  if (v.y < 1 && walkable(v.x, v.z)) v.y = walkingEye
+  // Low down a slow frame could step across a wall or a rail, so take it in parts.
+  const step = standing(v) ? walkStep : glide
+  const reach = step === walkStep ? 0.2 : 0.6
+  const parts = v.y < 40 ? Math.ceil(Math.hypot(dx, dz) / reach) : 1
+  for (let i = 0; i < parts; i++) step(v, dx / parts, dz / parts)
+}
+function glide(v: View, dx: number, dz: number) {
   // Whoever is already below a roof line may always leave.
   const from = { x: v.x, z: v.z }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
@@ -329,5 +367,5 @@ export function move(v: View, dx: number, dz: number) {
 }
 // Over the river there is no ground to reach.
 export function overWater(x: number, z: number) {
-  return inFair(x, z) && !walkable(x, z) && Math.abs(z - banks(x)) < 54 && flightFloor(x, z) < 0
+  return inFair(x, z) && !walkable(x, z) && Math.abs(z - banks(x)) < 52 && flightFloor(x, z) < 0
 }

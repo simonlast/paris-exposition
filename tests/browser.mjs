@@ -109,6 +109,100 @@ async function exercise(mobile, part = 'all') {
   await page.close()
   console.log(name, part, 'passed')
 
+  // What floats over the scene must not hold up a scroll or a drag.
+  async function overlays() {
+    const home = '#0,0,94,1.62,0,0,1,-1,explore'
+    const reset = async () => {
+      await page.evaluate((h) => (location.hash = h), home)
+      await rest((p) => p.y === 1.62 && p.yaw === 0, 'back on foot')
+    }
+    // The quick run has no scene to place the orbs, so hang one in the middle.
+    await page.evaluate(() => {
+      const orb = document.querySelector('.photo-orb').cloneNode(true)
+      orb.id = 'loose'
+      orb.hidden = false
+      orb.style.transform = `translate(${innerWidth / 2 - 22}px,${innerHeight / 2 - 22}px)`
+      orb.style.setProperty('--offset', '0px')
+      orb.querySelector('.orb-preview').style.height = '150px'
+      orb.onclick = () => (orb.dataset.opened = Number(orb.dataset.opened ?? 0) + 1)
+      document.querySelector('.photo-orbs').append(orb)
+    })
+    const opened = () =>
+      page.evaluate(() => Number(document.getElementById('loose').dataset.opened ?? 0))
+    const { width, height } = page.viewportSize()
+    const centre = async (selector) => {
+      const b = await page.locator(selector).boundingBox()
+      return [b.x + b.width / 2, b.y + b.height / 2]
+    }
+    if (mobile) {
+      const cd = await page.context().newCDPSession(page)
+      const touch = (type, ...points) =>
+        cd.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+        })
+      const [x, y] = [width / 2, height / 2]
+      await reset()
+      await touch('touchStart', [x, y])
+      for (let i = 1; i < 6; i++) await touch('touchMove', [x + i * 16, y])
+      await touch('touchEnd')
+      await rest((p) => Math.abs(p.yaw) > 5, 'a finger drags from an orb')
+      // Two fingers closing, one of them on the orb.
+      await reset()
+      await touch('touchStart', [x, y])
+      await touch('touchStart', [x, y], [x, y + 260])
+      for (let i = 1; i < 9; i++) await touch('touchMove', [x, y], [x, y + 260 - i * 24])
+      await touch('touchEnd')
+      await rest((p) => p.y > 3, 'a pinch over an orb rises')
+      assert.equal(await opened(), 0)
+      // Chrome drops a tap that follows straight after a drag, on any page.
+      await page.waitForTimeout(1000)
+      await page.touchscreen.tap(x, y)
+      assert.equal(await opened(), 1, 'a tap opens the photograph')
+    } else {
+      const up = process.platform === 'darwin' ? 200 : -200
+      for (const [name, selector] of [
+        ['an orb', '#loose'],
+        ['its photograph', '#loose .orb-preview'],
+        ['the name', '#brand'],
+        ['a tab', '#archiveBtn'],
+      ]) {
+        await reset()
+        await page.mouse.move(width / 2, height / 2 + 200)
+        if (selector.startsWith('#loose')) await page.mouse.move(width / 2, height / 2)
+        const [x, y] = await centre(selector)
+        await page.mouse.move(x, y, { steps: 6 })
+        await page.mouse.wheel(0, up)
+        await rest((p) => p.y > 3, 'scrolling over ' + name)
+        await reset()
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await page.mouse.move(x + 90, y + 6, { steps: 5 })
+        // Letting go over the same button is still not a click.
+        await page.mouse.move(x + 2, y + 6, { steps: 2 })
+        await page.mouse.move(x + 60, y, { steps: 5 })
+        await page.mouse.up()
+        await rest((p) => Math.abs(p.yaw) > 5, 'dragging from ' + name)
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await page.mouse.move(x + 40, y, { steps: 3 })
+        await page.mouse.move(x, y, { steps: 3 })
+        await page.mouse.up()
+        assert.ok(await page.isVisible('#explore'), name + ' opens nothing after a drag')
+      }
+      assert.equal(await opened(), 0)
+      await page.mouse.click(width / 2, height / 2)
+      assert.equal(await opened(), 1, 'a click opens the photograph')
+      // Over the archive the tabs pass the scroll on to the pictures.
+      await click('#archiveBtn')
+      await page.waitForSelector('.tile')
+      await page.mouse.wheel(0, 300)
+      await page.waitForFunction(() => document.getElementById('archive').scrollTop > 100)
+      await click('#exploreBtn')
+    }
+    await page.evaluate(() => document.getElementById('loose').remove())
+  }
+
   async function move() {
     if (mobile) {
       const cd = await page.context().newCDPSession(page)
@@ -148,12 +242,14 @@ async function exercise(mobile, part = 'all') {
       // Straight up, still facing the same way.
       const { x, z, yaw } = await pose()
       assert.deepEqual([x, z, yaw], [from.x, from.z, from.yaw])
-      for (let i = 0; i < 16; i++) await away(false)
+      // As after a slow frame, which merges many scrolls into one event.
+      await page.mouse.wheel(0, 16 * (process.platform === 'darwin' ? -200 : 200))
       await rest((p) => p.air === 0 && p.y === 1.62, 'scrolling down lands')
       const p = await pose()
       assert.deepEqual([p.x, p.z, p.yaw, p.pitch], [from.x, from.z, from.yaw, 0])
       assert.equal(await page.getAttribute('#exploreBtn', 'aria-pressed'), 'true')
     }
+    await overlays()
     // Over the river a scroll goes down to the water and stays there.
     await page.evaluate(() => (location.hash = '#0,-103,10,20,92,-8,1,-1,explore'))
     await rest((p) => p.y === 20, 'over the river')

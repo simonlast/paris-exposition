@@ -2,13 +2,13 @@
 import * as T from 'three'
 import { herbst } from '../../../tools/studies.mjs'
 import { lens } from '../../../tools/lens.mjs'
-import { herbstZ } from '../../../src/herbstShell.ts'
+import { decorator } from '../../../src/herbstPlan.ts'
 import { herbstName } from '../../../src/herbstName.ts'
 import { deck } from '../../../src/model.ts'
 const camera = lens(herbst)
 const world = new T.Matrix4()
   .makeRotationY(-Math.PI / 2)
-  .setPosition(8.56, deck(0, 20.6) + 2.839, herbstZ)
+  .setPosition(8.56, deck(0, 20.6) + 2.839, decorator.z)
 const g = herbstName()
 const faces = []
 for (let i = 0; i < g.index.count; i += 3) {

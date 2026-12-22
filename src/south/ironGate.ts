@@ -7,8 +7,8 @@ import { fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { bar } from './diamantaires.ts'
 import { blocks, decks, gates } from './ironGateSites.ts'
 
-const iron = 0x6a3d33,
-  dark = 0x43292a,
+const iron = 0x71544a,
+  dark = 0x4b3b39,
   pale = 0xd8d2c4
 const high = 4.62,
   lintel = 3.6
@@ -88,16 +88,16 @@ function pennant() {
   const root: V3 = [-0.42, 3.35, 0.24],
     end: V3 = [1.35, 5.95, 0.42]
   const at = (t: number): V3 => root.map((v, k) => v + (end[k] - v) * t) as V3
-  // The cloth is laced to the upper half of the staff and streams past its end.
+  // The cloth is laced to the upper half of the staff and narrows to its tip.
   return fuse(
     bar(root, end, 0.034, 0x3f3a36),
     sheet(
       40,
       8,
       (u, v): V3 => {
-        const p = at(0.42 + 0.95 * u),
+        const p = at(0.42 + 0.58 * u),
           fall = 0.42 * v * Math.pow(1 - u, 0.8) * (0.75 + 0.25 * Math.sin(5 * u + 1)),
-          wave = 0.09 * u * Math.sin(8 * u + 2 * v) + 0.05 * v * Math.sin(11 * u)
+          wave = 0.12 * fall * Math.sin(9 * u + 3 * v)
         return [p[0] + 0.75 * fall, p[1] - 0.62 * fall + 0.4 * wave, p[2] + wave]
       },
       (x, y) => (x + y > 5.35 ? 0x66778f : 0xe6e1d5),

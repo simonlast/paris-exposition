@@ -8,18 +8,20 @@ something of ordinary height stood there. Vertical photograph A-145_0002
 (IGN, 24 May 1925) confirms the outlines to about a metre.
 
   pip install numpy scipy shapely pillow
-  python3 tools/parisCity.py .test/bdtopo
+  python3 tools/parisCity.py .test/bdtopo            # --kerbs: only the kerbs of the Concorde
 
 The folder caches the download. Writes public/city/houses.bin (houses and
-trees, little endian, deflated), public/city/ground.webp and kerbs.webp.
+trees, little endian, deflated), public/city/ground.webp, kerbs.webp and
+outskirts.webp, and src/ground/concordeKerbs.json.
 """
 import json, math, subprocess, sys, time, urllib.parse, zlib
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.special import erfinv
 from PIL import Image, ImageDraw, ImageFilter
-from shapely import constrained_delaunay_triangles, make_valid, set_precision, transform, STRtree
+from shapely import constrained_delaunay_triangles, contains, distance, make_valid, points, prepare, set_precision, transform, STRtree
 from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, Polygon, box, shape
 from shapely.geometry.polygon import orient
 from shapely.ops import linemerge, unary_union
@@ -59,10 +61,32 @@ def fetch(kind, props):
             return out
 
 
-def local(p):
+def survey(p):
     c, s = math.cos(TURN), math.sin(TURN)
     e, n = p[:, 0] - EAST, p[:, 1] - NORTH
     return np.column_stack((c * e - s * n, -s * e - c * n))
+
+
+def smooth(a, b, v):
+    t = np.clip((v - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# The fair on the left bank was placed on plan-1925.jpg, which is about 2 per
+# cent too large. tools/airFrame.py measures that. Houses and streets there take
+# the frame of the fair. src/backdrop/frame.ts does the same for the monuments.
+FAIR = json.loads((ROOT / 'src/backdrop/frame.json').read_text())
+
+
+def settle(p):
+    x, z = p[:, 0], p[:, 1]
+    q = np.column_stack((x, z, np.ones(len(p)))) @ np.array(FAIR).T
+    w = smooth(0, 50, z + 0.1 * x) * (1 - smooth(1000, 1200, np.hypot(x, z)))
+    return p + (q[:, :2] / q[:, 2:] - p) * w[:, None]
+
+
+def local(p):
+    return settle(survey(p))
 
 
 def parts(g):
@@ -170,11 +194,11 @@ def pitched(p, flags, high, tiled, step):
 # Monuments and pavilions with their own models. x0, z0, x1, z1.
 OWN = unary_union([box(*b) for b in [
     (-134, 60, 128, 592),  # Esplanade and its station
-    (-110, 725, 102, 861),  # Hôtel des Invalides
-    (-38, 861, 28, 1000),  # Its two churches
+    (-110, 738, 108, 875),  # Hôtel des Invalides
+    (-38, 875, 32, 1016),  # Its two churches
     (-250, -385, -48, -150),  # Grand Palais
     (30, -345, 140, -195),  # Petit Palais
-    (384, 128, 394, 146),  # Portico of the Palais Bourbon
+    (391, 127, 401, 146),  # Portico of the Palais Bourbon
     (412, 475, 520, 615),  # Sainte-Clotilde
     (-1480, 550, -1220, 815),  # Eiffel Tower
     (515, -480, 775, -390),  # The two palaces on the Concorde
@@ -197,9 +221,9 @@ def pair(*corners):
     return [Polygon(corners), Polygon([(-3.6 - x, z) for x, z in corners])]
 
 
-MOAT = pair((-112.8, 722), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607), (-4.8, 613), (-15.3, 617),
-            (-43.5, 617), (-43.5, 623), (-104.3, 633), (-104.3, 722))
-FORECOURT = box(-104.3, 617, 100.7, 727)
+MOAT = pair((-112.8, 742), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607), (-4.8, 613), (-15.3, 617),
+            (-43.5, 617), (-43.5, 623), (-104.3, 633), (-104.3, 742))
+FORECOURT = box(-104.3, 617, 100.7, 744)
 LAWNS = (pair((-92, 647), (-31.3, 637.2), (-29, 642.4), (-92, 714))
          + pair((-20, 647), (-55.6, 718), (-86, 718)) + pair((-9.8, 650), (-9.8, 718), (-50.6, 718)))
 
@@ -212,9 +236,64 @@ SITE = unary_union([
     box(-34, -232, 34, -150),
     slant(-840, 374, 50, 70),
     slant(-150, 150, 50, 100),
+    slant(-845, -240, 50, 108),  # The fair west of the Esplanade
     box(-132, 60, 128, 588),
     *MOAT,
 ])
+
+# The Place de la Concorde of 1925. Kerbs traced in site metres from A-144_0005
+# and D-117_0002, both fitted on ten points of the ground (statues, fountain,
+# obelisk, bridge) as they lie in the survey. The two agree to about 2 m. The
+# kerb of the gate itself comes from plan VI of the official report.
+SQUARE = Polygon([
+    # North side of the street past the gate, then the Champs-Élysées gardens
+    (283, -217), (350, -191), (366, -184), (378, -177), (390, -181), (400, -190), (408, -203), (414.3, -217.5), (421.4, -241.4), (428.5, -263.5),
+    (448.2, -291), (461.3, -319.4), (469.6, -348.8), (476, -377.1), (480.3, -402.5),
+    # The two palaces, the terrace of the Tuileries and the quay
+    (566, -410), (590, -398), (608, -392), (610, -386), (680, -352), (705, -350), (705, -336), (686, -335), (675, -325),
+    (636, -213), (604, -140), (584, -84), (584, -72), (600, -59), (640, -42), (640, -22), (600, -36), (560, -52), (500, -74), (487, -76),
+    (476, -81), (472, -86), (455, -95), (400, -118), (378, -124), (372, -113), (340, -110), (340, -122.4),
+    # Pavement of the Porte de la Concorde
+    (353, -123.5), (356.8, -126.8), (369, -148.5), (370.8, -155.7), (370.5, -161.3), (362.4, -172.4), (359.4, -174), (333.5, -171.5),
+    (329.5, -175), (355.7, -177.6), (357.2, -179.6), (356.3, -181.8), (302.5, -202.5)])
+ISLANDS = [Polygon(p).buffer(-2, join_style='mitre').buffer(2) for p in [
+    # Six refuges with the statues of the towns
+    [(450.7, -263.3), (456.5, -262.5), (482.9, -252.6), (483.8, -247.8), (480.7, -238), (462, -180.6), (454.2, -179.6), (424.2, -177.5), (421.5, -189), (425.5, -200.5)],
+    [(462.8, -290.6), (463.8, -288.7), (493.2, -275.3), (497.2, -278.3), (503.5, -292.2), (524.2, -325.4), (523.4, -339.1), (511.5, -356), (506.6, -362.6), (496.6, -366.8), (489.6, -361.5)],
+    [(508.8, -374.4), (522.1, -386), (530.2, -386.6), (565.9, -367.2), (563.7, -354.2), (552.2, -350.5), (541.8, -346), (534.6, -343.6), (530.6, -345.4)],
+    [(600.3, -347.2), (605.6, -346.5), (652.9, -323.6), (645, -310), (611.5, -307.6), (595.9, -334), (596, -343)],
+    [(615.6, -297.7), (647.1, -304), (654.8, -299.2), (652.4, -290), (634.1, -227.3), (627.5, -221.1), (594.4, -230.6), (593.4, -236.6)],
+    [(578.2, -208.3), (583.5, -209.4), (619.6, -200.7), (622.8, -196.7), (621.6, -190.6), (592.8, -125), (587.4, -117), (582.1, -117.1), (559.4, -137.3), (555.3, -145.3), (556.5, -152.3)],
+    [(513.8, -114.1), (513.9, -120), (519.1, -128.8), (538.6, -133.5), (547.9, -136.4), (561.2, -119.4), (571.5, -109.2), (565.1, -100.3), (558.8, -96.5), (551.5, -98.6)],
+    [(424, -164.2), (439.4, -168), (461.9, -170), (466.7, -165.2), (470.4, -153.5), (479.2, -143.8), (479, -130.2), (472.1, -131.2), (429.4, -146), (423.8, -152.7)],
+    # Fountain, obelisk, fountain
+    [(511.3, -214.2), (515.4, -215.3), (537.7, -206.7), (539.7, -202.8), (537.5, -192.9), (529, -175.1), (521.7, -167.2), (511.6, -167.2), (503.6, -173), (501.7, -181.8)],
+    [(530.4, -264.8), (534.5, -265.9), (557, -259.6), (561.1, -253.8), (547.1, -218.8), (543, -216.7), (522.6, -224.2), (519.7, -230.1)],
+    [(558.9, -315.2), (567.2, -314.6), (575.4, -305), (575.3, -293.1), (567.6, -271.9), (563.4, -266.8), (540.8, -275.9), (539.8, -281.8), (546.3, -300.8)],
+    # Tram stops on either side of the bridge
+    [(422, -128), (426, -132), (430, -131.5), (471, -116), (472, -111.5), (468, -110.5), (424, -126)],
+    [(420, -115.5), (421, -120), (426, -120.5), (468, -105), (469, -102.5), (463, -98)],
+    [(507, -96), (511, -101), (515, -100.5), (553, -86), (554, -83), (551, -80)],
+    [(502, -86), (503, -91), (507, -91.5), (550, -75.5), (551, -72), (548, -69), (544, -68.5)],
+]] + [Point(393, -129).buffer(3.2)]
+# Streets of today that crossed none of this in 1925.
+CLEARED = unary_union([
+    SQUARE, box(300, -205, 480, -84), Polygon([(470, -110), (640, -60), (640, -15), (470, -75)]),
+    Polygon([(684, -334), (675, -325), (636, -213), (604, -140), (584, -84), (602, -84), (624, -140), (656, -213), (700, -334)]),
+    # The roads by the water, and their ramps, came with the motor car. Between
+    # the two bridges in the west this was the fair, up to its fence.
+    slant(-845, -600, -112, -48), slant(-705, -285, -122, -48), slant(-845, -250, 48, 110), slant(100, 395, 48, 80),
+    LineString([(300, 35), (345, 35), (520, 104)]).buffer(8),
+    Polygon([(296, 34), (341, 34), (341, 55.2), (306, 58.7)])])  # The slip road up from the port
+# The pavement above the river, up to the wall that src/concorde.ts draws. Its
+# two rows of trees stood behind the kerb, not on the port (A-144_0005).
+RIVERSIDE = Polygon([(372, -111), (378, -124), (400, -118), (455, -95), (474, -84), (480, -40), (380, -60)])
+QUAY_ROWS = [LineString([(383, -118.5), (401, -114.3), (456, -91)]), LineString([(418, -101.5), (452, -86)])]
+# Promenades under trees, trodden gravel in every photograph of the quays.
+# Their lawns are of today.
+GRAVEL = unary_union([slant(-845, -240, 50, 118), slant(-705, -285, -130, -110), slant(130, 420, 50, 110),
+                      slant(-1000, -690, -116, -40)])
+PLACE = SQUARE.buffer(-1.5, join_style='mitre').buffer(1.5).difference(unary_union(ISLANDS))
 
 # Woods the present survey no longer holds, clear of the pavilions among them.
 PLOTS = json.loads((ROOT / 'src/places.json').read_text())
@@ -241,7 +320,10 @@ def main():
         line = transform(shape(f['geometry']), local, include_z=False)
         lanes.append((line, q['largeur_de_chaussee'] or 6))
         ways.append(line.buffer(max(3.5, 0.62 * (q['largeur_de_chaussee'] or 6))))
-    roads = unary_union(ways).difference(FORECOURT)
+    roads = unary_union([unary_union(ways).difference(FORECOURT).difference(CLEARED), PLACE])
+    kerbstones(roads)
+    if '--kerbs' in sys.argv:
+        return
     kerbs = roads.buffer(4.5).difference(FORECOURT)
     # Lawns of the avenue and the court of the Petit Palais (A-144_0025).
     lawns = [box(x * 31 - 7, z - 11, x * 31 + 7, z + 11) for x in (-1, 1) for z in (-328,)]
@@ -258,7 +340,8 @@ def main():
             continue
         if OWN.contains(c) or any(math.hypot(c.x - x, c.y - z) < R for x, z, R in LANDMARKS):
             continue
-        if water.contains(c):
+        # The square has only its statues and fountains, modelled in landmarks.ts.
+        if water.contains(c) or SQUARE.contains(c):
             continue
         year = int(q['date_d_apparition'][:4]) if q['date_d_apparition'] else 0
         # Towers and slabs built since give way to the common gutter line.
@@ -337,7 +420,8 @@ def main():
     print('far blocks', len(blocks), sum(len(x) for b in blocks for x in b[0]))
 
     # Trees stand inside the surveyed canopy at a mature pitch.
-    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100), box(-132, 590, 128, 742)])
+    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100), box(-132, 590, 128, 756),
+                        SQUARE.buffer(1), RIVERSIDE])
     spots = []
     for g in green:
         if g.centroid.x**2 + g.centroid.y**2 > 2150**2:
@@ -366,6 +450,10 @@ def main():
                 a, b = x + rng.uniform(-1.7, 1.7), z + rng.uniform(-1.7, 1.7)
                 if g.contains(Point(a, b)):
                     spots.append((a, b, 13 + 5 * rng.random()))
+    for row in QUAY_ROWS:
+        for t in np.arange(1, row.length, 7.4):
+            q = row.interpolate(t)
+            spots.append((q.x + rng.uniform(-0.4, 0.4), q.y + rng.uniform(-0.4, 0.4), 12 + 3 * rng.random()))
     # Rows along every street wide enough to carry them, as A-144_0047 shows,
     # and a tree or two in the larger courts.
     grown = STRtree([Point(x, z) for x, z, _ in spots])
@@ -453,6 +541,28 @@ def main():
     outskirts(out, green, roads)
 
 
+def kerbstones(roads):
+    """Stones of the kerbs round the Place de la Concorde: x, z and the number
+    of metre stones from the start, with the road on the right."""
+    x0, z0, x1, z1 = SQUARE.bounds
+    out = []
+    for g in parts(roads.intersection(box(x0 - 40, z0 - 40, x1 + 40, z1 + 40))):
+        g = orient(g, -1.0)
+        for ring in [g.exterior, *g.interiors]:
+            line = LineString(ring.coords)
+            cut = line if SQUARE.buffer(1).covers(line) else line.intersection(SQUARE.buffer(0.5).intersection(box(300, z0, x1, z1)))
+            cut = linemerge(cut) if cut.geom_type == 'MultiLineString' else cut
+            for run in getattr(cut, 'geoms', [cut]):
+                if run.geom_type != 'LineString' or run.length < 10:
+                    continue
+                n = round(run.length)
+                stones = [run.interpolate(k / n, normalized=True) for k in range(n + 1)]
+                out.append({'closed': bool(run.is_ring), 'line': [v for k, p in enumerate(stones) for v in (round(p.x, 2), round(p.y, 2), k)]})
+    path = ROOT / 'src/ground/concordeKerbs.json'
+    path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    print(path.name, len(out), sum(len(k['line']) // 3 for k in out))
+
+
 def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     """Red: light left by houses and trees. Green: turf and gardens.
     Kerbs go in a picture of their own, as metres from the kerb line."""
@@ -487,7 +597,7 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     sun = 1 - np.asarray(light, 'f4') / 255
     sun *= 1 - tree_shade((w, d), (X0, Z0), CELL, trees, SUN)
     red = 255 * (0.12 + 0.88 * sun) * (1 - 0.55 * np.clip(near * 1.4, 0, 1))
-    turf = np.asarray(raster(green).resize((w, d), Image.BOX).filter(ImageFilter.GaussianBlur(1.2)))
+    turf = np.asarray(raster([q for p in green for q in parts(p.difference(GRAVEL))]).resize((w, d), Image.BOX).filter(ImageFilter.GaussianBlur(1.2)))
     # Carriageways: four metres off a front, or as surveyed in open ground.
     fine = lambda polys: np.asarray(raster(polys)) > 127
     front = distance_transform_edt(~fine([o[0] for o in inside])).astype('f4') * CELL / k
@@ -496,10 +606,27 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     street = fine(list(parts(roads.buffer(8)))) & ~fine([q for p in parts(filled) if p.area < 40000 for q in parts(p.buffer(-1))])
     lane = np.where(front < 10.5, (front > 4) & street & ((front < 9) | fine(list(parts(kerbs)))), road)
     # Drop slivers, then measure in metres from the kerb, positive on the road.
-    lane = gaussian_filter(lane.astype('f4'), 3.6) > 0.5
+    soft = gaussian_filter(lane.astype('f4'), 3.6)
+    lane = soft > 0.5
     outside, within = distance_transform_edt(~lane), distance_transform_edt(lane)
     edge = gaussian_filter(((within - outside) * CELL / k).astype('f4'), 1.2)
+    # Counting cells makes a kerb wander by half a cell. Next to it the slope of
+    # the blurred lane tells the distance more finely.
+    fine_edge = 3.6 * CELL / k * math.sqrt(2) * erfinv((2 * soft - 1).clip(-0.98, 0.98))
+    t = ((np.abs(edge) - 1) / 1.5).clip(0, 1)
+    edge = fine_edge * (1 - t) + edge * t
     edge = edge.reshape(d, k, w, k).mean(axis=(1, 3))
+    # The square was traced, so measure from its lines.
+    x0, z0, x1, z1 = SQUARE.bounds
+    i, j = [np.arange(int((a - o) / CELL), int((b - o) / CELL)) for a, b, o in ((x0, x1, X0), (z0, z1, Z0))]
+    spots = points(*[g.ravel() for g in np.meshgrid(X0 + (i + 0.5) * CELL, Z0 + (j + 0.5) * CELL)])
+    near = SQUARE.buffer(6)
+    prepare(near)
+    kerb = roads.intersection(box(x0 - 20, z0 - 20, x1 + 20, z1 + 20))
+    traced = np.where(contains(kerb, spots), 1, -1) * distance(kerb.boundary, spots)
+    keep = contains(near, spots) & (front[np.ix_(j * k, i * k)].ravel() > 10.5)
+    patch = edge[np.ix_(j, i)]
+    edge[np.ix_(j, i)] = np.where(keep, traced, patch.ravel()).reshape(patch.shape)
     im = Image.fromarray(np.rint((edge + KERB) / (2 * KERB) * 255).clip(0, 255).astype('u1'))
     path = ROOT / 'public/city/kerbs.webp'
     im.save(path, quality=92, method=6)
