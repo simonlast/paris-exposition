@@ -31,10 +31,27 @@ From IGN's open archive, Licence Ouverte 2.0. The files are in the shared projec
 
 - **Placing something read off IGN or OpenStreetMap on the left bank?** Carry it over with `settle` in `src/backdrop/frame.ts`. `tools/parisCity.py` does it for the houses and streets.
 - **Placing something read off `plan-1925.jpg` or fitted to pavilions?** Change nothing.
-- The right bank is still mixed. The palaces, L'Esprit Nouveau beside them and the Place de la Concorde stand in the survey, the pavilions of the Cours-la-Reine in the photograph. The palaces, the Porte d'Honneur and L'Esprit Nouveau are to move together.
+- **The right bank follows the survey.** Both palaces, the clock tower, L'Esprit Nouveau, the river walls and the Place de la Concorde are right against the bridge. The pavilions and the gate were read off `plan-1925.jpg` and stand too far north, by the table below. When you rebuild one of them, put it where `tools/airCamera.py` says.
+- Do not move the palaces north to meet the pavilions. We tried 6 m on 22 December: the clock tower left its place in A46137S and 696, and no comparison gained.
 - Beyond the edge of the photograph (x -330 to 400) the map is a guess. It fades out between 1,000 and 1,200 m from the bridge.
 - Heights: the scene is level, Paris is not. Against the bridge the esplanade lies 1 to 2.6 m lower, the front of the Invalides 2 m higher and its dome 3.7 m higher (IGN terrain model). The building carries that difference.
 - Measure it again with `tools/airFrame.py` (20 seconds).
+
+### How far the right bank is out
+
+From A-144_0025, whose camera is solved on the four pylons alone. Good to about 1 m. Metres that the scene's version has to move, east and south positive.
+
+| What                   |     East |     South |
+| ---------------------- | -------: | --------: |
+| Porte d'Honneur        |       -3 |        +6 |
+| Clock tower            |        0 |        +2 |
+| Italy                  |       +1 |  +4 to +5 |
+| Great Britain          | +1 to +2 |        +6 |
+| La Tamise, upper roof  |       +4 |        +4 |
+| Belgium                |        0 |        +6 |
+| Austria, the long hall | -1 to -5 | +7 to +10 |
+| Monaco                 |       -1 |        +8 |
+| Sweden                 | -1 to -3 |  +8 to +9 |
 
 ## Plumet's plan of 1925
 
