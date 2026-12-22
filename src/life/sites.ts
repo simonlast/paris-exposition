@@ -119,6 +119,13 @@ export const tables = Array.from({ length: 10 }, (_, i) => ({
   x: [136.1, 138.5, 140.9, 145.2, 147.5][i % 5] + 0.12 * Math.sin(i * 5.1),
   z: -140.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
 }))
+// Cnum plate II-51. Two files of tables before the open café of the
+// Halte-relais, from the stair to the far end, set out by floor rays.
+for (let i = 0; i < 13; i++) {
+  const u = 7 + (i % 7) * 1.75 + (i > 6 ? 0.8 : 0) + 0.2 * Math.sin(i * 4.3),
+    v = (i > 6 ? 3.55 : 1.2) + 0.25 * Math.sin(i * 2.9)
+  tables.push({ x: -161.8 + 0.6997 * u + 0.7145 * v, z: -170.2 - 0.7145 * u + 0.6997 * v })
+}
 for (const [i, { x, z }] of tables.entries())
   for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
     const a = i * 1.1 + k * 2.15,
