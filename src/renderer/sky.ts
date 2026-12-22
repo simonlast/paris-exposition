@@ -35,7 +35,7 @@ export function sunAt(
 // Solar position in each scan packed by tools/skyPlate.py. Project the upper
 // hemisphere onto an implied cloud layer. Match both solar elevation and
 // azimuth before applying any motion.
-const scans = {
+export const scans = {
   clear: { u: 0.60052, slope: Math.tan(43.0 * rad) },
   cloud: { u: 0.58191, slope: Math.tan(23.07 * rad) },
 }
