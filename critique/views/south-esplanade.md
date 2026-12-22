@@ -158,46 +158,6 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** Both large reclining nudes are missing: the plinth by the pool is empty and there is nothing white behind the clipped balls
 
-## A47957S
-
-**The avenue in November** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47957S.webp" width="300" alt="Photograph A47957S"> | <img src="../../critique/pictures/A47957S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47957S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47957S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47957S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47957S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47957S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47957S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 49 | 49 | 46 | 46 | 45 | 45 |  |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The whole near-left garden is missing or misplaced. The photograph has a deep bed of red flowers, a low hedge, grass and chairs in front of the wall; the scene has bare paving, then a narrow bed with dark bushes hiding the row of urns.
-2. The carving on the wall is badly wrong. The photograph shows a broad, shallow basket of flowers and fruit in low relief; the scene shows a narrow, thick lump with stretched ridges, sticking far out.
-3. The road is dry, pale and blank. In the photograph it is wet and dark, with patchy sheen, tyre tracks and reflections of the lamps and buildings. *Does not count: the wet road. Tyre tracks still count.*
-
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 2.5
-
-1. Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
-2. Carved relief on the wall: a wide, shallow, finely worked shield that grows out of the wall. The scene has a swollen lump of tubes and spikes on a pasted slab.
-3. Row of urns: seven different vessels in clear view. The scene hides the middle of the row behind a wide conifer with a black core, and the urns are faceted.
-4. Road: worn, with fine wheel tracks, patches and grain. The scene has a smooth beige fog over more than a third of the picture.
-5. Far end: one long high wall with figures on top at right. The scene has a low pavilion with windows, and bright orange statues on the bridge.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Carved arms on the wall | fail | fail | Foam rolls and torn dough, sides pulled into ribs |
-| Wine tower and pergola roof | fail | fail | Pergola is a comb of loose sticks |
-| Row of urns | fail | fail | A conifer hides the row |
-| Flower bed and kerb | fail | fail | The bed is missing |
-| Lamps down the avenue | fail | fail | Conifers show a black spike inside |
-| Far end | fail | fail | Another building at right |
-| Road | fail | fail | Could be a studio floor |
-| Relief, a few steps away | fail |  | No arm, hand or leaf can be named |
-| Urns, a few steps away | fail |  | Black core in the conifer |
-| Flower bed, a few steps away | fail |  | No bed at all |
-
-**Next:** Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
-
 ## A47981S
 
 **Collectionneur · Janniot group and the wine tower** · matters 5 of 5
@@ -1098,6 +1058,59 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 8. Gate posts by the steps and the oval plant labels are missing
 
 **Next:** The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
+
+## A47957S
+
+**The avenue in November** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47957S.webp" width="300" alt="Photograph A47957S"> | <img src="../../critique/pictures/A47957S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47957S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47957S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47957S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47957S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47957S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47957S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 49 | 49 | 46 | 46 | 45 | 45 |  |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The whole near-left garden is missing or misplaced. The photograph has a deep bed of red flowers, a low hedge, grass and chairs in front of the wall; the scene has bare paving, then a narrow bed with dark bushes hiding the row of urns.
+2. The carving on the wall is badly wrong. The photograph shows a broad, shallow basket of flowers and fruit in low relief; the scene shows a narrow, thick lump with stretched ridges, sticking far out.
+3. The road is dry, pale and blank. In the photograph it is wet and dark, with patchy sheen, tyre tracks and reflections of the lamps and buildings. *Does not count: the wet road. Tyre tracks still count.*
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 2.5
+
+1. Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
+2. Carved relief on the wall: a wide, shallow, finely worked shield that grows out of the wall. The scene has a swollen lump of tubes and spikes on a pasted slab.
+3. Row of urns: seven different vessels in clear view. The scene hides the middle of the row behind a wide conifer with a black core, and the urns are faceted.
+4. Road: worn, with fine wheel tracks, patches and grain. The scene has a smooth beige fog over more than a third of the picture.
+5. Far end: one long high wall with figures on top at right. The scene has a low pavilion with windows, and bright orange statues on the bridge.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Carved arms on the wall | fail | fail | Foam rolls and torn dough, sides pulled into ribs |
+| Wine tower and pergola roof | fail | fail | Pergola is a comb of loose sticks |
+| Row of urns | fail | fail | A conifer hides the row |
+| Flower bed and kerb | fail | fail | The bed is missing |
+| Lamps down the avenue | fail | fail | Conifers show a black spike inside |
+| Far end | fail | fail | Another building at right |
+| Road | fail | fail | Could be a studio floor |
+| Relief, a few steps away | fail |  | No arm, hand or leaf can be named |
+| Urns, a few steps away | fail |  | Black core in the conifer |
+| Flower bed, a few steps away | fail |  | No bed at all |
+
+**release 29, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The carved arms over Lyon's door are melted wax with comb-like stripes; the photograph has sharp cut fingers and spikes
+2. Shadows on the road end in jagged stair steps
+3. The urns along the wall are too round and smooth; the photograph's are flatter, wide-brimmed dishes
+4. The road is a smeared, even sheet
+5. The figures on the far great urns are blunt stumps
+6. Conifers are cones studded with leaves, two of them an artificial green
+7. Kerb and box edging are ruler-straight, and the small post in the grass is missing
+8. The bridge's gilded groups are bright gold where the photograph shows them dark
+
+**Next:** Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
 
 ## A47971S
 

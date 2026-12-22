@@ -190,6 +190,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "The blank cream forecourt"
+      },
+      "A45492": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "Pale, evenly lit buildings and recesses without real darkness"
       }
     },
     "walk": {

@@ -11987,6 +11987,32 @@
       "worst": "No bed at all"
      }
     ]
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The carved arms over Lyon's door are melted wax with comb-like stripes; the photograph has sharp cut fingers and spikes",
+     "Shadows on the road end in jagged stair steps",
+     "The urns along the wall are too round and smooth; the photograph's are flatter, wide-brimmed dishes",
+     "The road is a smeared, even sheet",
+     "The figures on the far great urns are blunt stumps",
+     "Conifers are cones studded with leaves, two of them an artificial green",
+     "Kerb and box edging are ruler-straight, and the small post in the grass is missing",
+     "The bridge's gilded groups are bright gold where the photograph shows them dark"
+    ],
+    "holds": "The near flower bed, hedge, lawn, chairs and row of urns stand where the photograph has them, in warm sun with real cast shadows"
    }
   ],
   "pictures": [
