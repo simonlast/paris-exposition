@@ -331,6 +331,7 @@ if __name__ == '__main__':
         np.save(previous + '.new.npy', field)
         os.replace(previous + '.new.npy', previous)
         print('pass', k, 'buried', buried, 'mean bounce', field[:, :3].mean(0), 'sky', field[:, 6].mean())
+    settle(field)
     q = np.empty((3, total, 4), 'u1')
     byte = lambda a: np.clip(np.round(a * 255), 0, 255).astype('u1')
     q[0, :, 0:3] = byte(np.sqrt(field[:, 0:3] / scale))
