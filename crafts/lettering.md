@@ -87,7 +87,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. The glass is with the south esplanade thread, in `src/south/diamantaires.ts` |
 | Ruhlmann | A45579S | Thin tube in a wire frame | Done |
 | Pomone, Au Bon Marché | A47152S, A45587S | Channels with a row of small round lamps in every stroke of POMONE and AU BON MARCHE; plain metal for the rest | Done. Depth of the channel inferred |
-| Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Lina Mouton, Siegel, Ecker, Delza, Gimel, L'Acropole, Devambez and Paul-René checked. The rest is next |
+| Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Lina Mouton, Siegel, Ecker, Delza, Gimel, L'Acropole, Batik, Fers Émaillés, MAX, Jourdain, Cécil, Devambez and Paul-René checked |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
 | Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
 | L'Esprit Nouveau | See research/atlas/outer.md | Paint and stencil | Done by the outer pavilions thread, in `src/outer/espritNouveau.ts` |
@@ -108,4 +108,9 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Toy village | A45675S, A47188S, A47198S | Orange paint with a dark edge on the wall, white on the gate plates, brush letters on the shop plates | Done. Two shop plates carry more words that cannot be read. La Pergola by the outline thread, traced |
 | Poiret's carousel, Parc d'Attractions | A45420S | Painted band and board | Done by the river thread, measured |
 | Netherlands | A45545, A45546, RP-F-2012-96-157 | Painted blocks on a board | Done, shapes by the Cours-la-Reine thread |
+| Italy | A45525, La Construction moderne plate 17 | Cut in the stone, ITALIA in red | Done. Feet of the letters inferred |
+| Japan | A46150S | Board with a rising sun, dark letters | Done. Shapes of the letters inferred |
+| Porte d'Orsay | A45693S | Pale gilt on the dark rim | Done, every letter measured |
+| Class 7 door | A47983 | Pale gilt, one broad stroke, tall L | Done. Middle of the second word inferred |
+| Nancy, Roubaix | A46213S, A46200 | Cut in plaster, and painted with dots on the I | Done, every letter measured |
 | Monaco | A45403 | | With the murals thread |

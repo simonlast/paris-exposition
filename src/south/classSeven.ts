@@ -12,7 +12,7 @@ import { both, group, relief } from '../kit.ts'
 import { painting, paper } from '../paintings.ts'
 import { dice, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { dutchGrille, plainLights } from './dutchFront.ts'
-import { letter, strip } from '../signs/sticks.ts'
+import { classe } from '../signs/classe.ts'
 import { solid } from '../signs/solid.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { slatHut } from './slatHut.ts'
@@ -384,32 +384,11 @@ function trowelled() {
   paper('court-plaster', points, uv, index, { tone: 0xebdecb, mirror: true })
 }
 
-// Two rows of thin gilt letters. The upper is plain in both plates. Of the lower
-// the first letters and the end can be read; the rest is the class's own title.
-function row(text: string, wide: number, y: number, h: number, t: number, paint: number) {
-  const pitch = wide / text.length
-  const forms = [...text].flatMap((c, k) => {
-    const x = door - wide / 2 + k * pitch
-    if (c === ' ') return []
-    if (c === '7')
-      return strip(
-        [
-          [x, y + h - t / 2],
-          [x + 0.78 * pitch, y + h - t / 2],
-          [x + 0.25 * pitch, y + t / 2],
-        ],
-        t,
-      )
-    const slim = c === 'I' ? 0.3 : 0
-    return letter(c, x + slim * pitch, x + (0.8 - slim) * pitch, y, h, t)
-  })
-  return painted(solid(forms, 0.07, 0.084), paint)
+// Two rows of thin pale gilt letters, flat on the plaster.
+const title = () => {
+  const g = solid(classe(), 0.069, 0.075)
+  return painted(g.translate(door - gap, head, 0), 0xeadfbd)
 }
-const title = () =>
-  fuse(
-    row('CLASSE 7', 1.42, 5.0, 0.24, 0.03, gilt),
-    row('ENSEMBLES MOBILIER', 2.86, 4.68, 0.17, 0.02, 0xe0d3b2),
-  )
 
 function paving() {
   const roll = dice(4798),
