@@ -30,14 +30,14 @@ export const form = {
   light: { half: 0.251, pitch: 0.749, low: 9.683, top: 10.378 },
   cap: 10.49,
 } as const
-// Clipped balls seen from two of the three cameras, and the beds by the entrance.
+// Clipped balls and the beds by the entrance. The three balls on the corners of
+// the large lawn come from all three cameras, through the middle of each ball.
 export const balls = [
-  [13.15, 3.25],
-  [9.85, -2.45],
-  [17.2, -7.1],
-  [12.04, 6.56],
-  [13.83, 9.85],
-  [14.7, -3.64],
+  [14.9, 2.9],
+  [14.2, -2.6],
+  [16.9, -6.45],
+  [12.04, 6.8],
+  [13.75, 10.2],
 ]
 // The aerial shows both beds beside the walk, 9.6 m long.
 export const beds = [

@@ -74,3 +74,9 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Shape of the sides: two plates each, surface directions by Marigold (OpenRAIL++), depth from points marked in both. The deepest figures stand about 9 cm out of the wall. The backs of the cups and the undersides of the wings are filled in.
 - Shape of the cross: outlines traced by hand and relief from tone, since it is painted and about 200 pixels wide. It hangs 9 to 17 m up.
 - Colour: the near plate of each side, with the light of the photograph divided out broadly.
+
+## Carving on the pylon of the Cour des Métiers
+
+- Plates: A47122S and A47125S, two faces of the pylon with the same carving, about 160 by 535 plate pixels each. Sculptor not known to us.
+- Shape: `tools/court_builder.py` lays both flat, fits one to the other and averages them. `relief.py` sharpens the mean with Swin2SR (Apache 2.0), takes surface directions from Marigold (OpenRAIL++) and fits the heights. `panel.py` cuts the mesh.
+- Seen: the whole figure, a nude with a mallet in the raised hand and a tool in the other, hair and drapery blown back. Inferred: the depth, 6 cm, and that all four faces carry it.

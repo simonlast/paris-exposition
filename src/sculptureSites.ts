@@ -7,6 +7,7 @@ import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -133,6 +134,15 @@ export const stuffs = {
     roughness: 0.42,
     metalness: 0.62,
     weather: 0.9,
+  },
+  // Stone washed with gold that has dulled to olive in the hollows (A47125S, A47122S).
+  courtGilt: {
+    colour: 0x9c8d62,
+    bloom: 0xbbae86,
+    hollow: 0x352e1c,
+    roughness: 0.52,
+    metalness: 0.3,
+    weather: 0.85,
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {
@@ -286,6 +296,8 @@ const SIDE: [string, number, number, number?][] = [
 // Where the stone nude stands, from three plates solved together: A45499S, A45572S
 // and A45532S. Her block is 0.84 by 0.92 m.
 export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
+// How far the back of the pylon's carving lies from its middle.
+const pylonFace = 0.302
 // Where the woman with the sword stands, solved from A45568S and A45590 together.
 export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
 // One bronze girl sits on each arch round the Nymphéas pool, looking outwards (A45501S,
@@ -303,6 +315,19 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   reach: 30,
 }))
 export const sites: Site[] = [
+  // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
+  // two faces and the same carving on both, so it stands on all four.
+  ...[0, 90, 180, 270].map((facing): Site => ({
+    name: 'Cour des Métiers · Carving on the pylon',
+    cast: 'court-builder',
+    stuff: 'courtGilt',
+    x: axis + pylonFace * Math.sin((facing * Math.PI) / 180),
+    y: 1.16 * courtFrames.yard.k,
+    z: courtFrames.yard.z + pylonFace * Math.cos((facing * Math.PI) / 180),
+    facing,
+    scale: 1.015,
+    reach: 30,
+  })),
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
   {
     name: 'Village church · West side of the porch',

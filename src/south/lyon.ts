@@ -6,7 +6,7 @@ import * as T from 'three'
 import { grow, type Seedling } from '../bedding.ts'
 import { lawn } from '../gardens.ts'
 import { backedPane, both, box, group, relief } from '../kit.ts'
-import { dice, ease, fuse, painted, sheet, slab, turned, vase, type Paint } from '../southKit.ts'
+import { clamp, dice, ease, fuse, painted, sheet, slab, turned, vase, type Paint } from '../southKit.ts'
 import { privets } from './privets.ts'
 import { lyon as site } from './mulhouseSites.ts'
 
@@ -20,7 +20,7 @@ const { half: A, side: B, round: r, wall: H, porch } = site
 // Head of every panel and slot, and their distance apart.
 const head = 3.42,
   slot = 1.03,
-  bays = [5.9, 8.7, 11.5, 14.3, 17.1, 19.9]
+  bays = [5.8, 8.77, 11.74, 14.71, 17.68, 20.65]
 
 // One end of the building, as a line along its foot from the east door round to
 // the west one. Returns a point set back from the face.
@@ -328,94 +328,178 @@ function stage(
 }
 const cap = () => painted(new T.CylinderGeometry(1, 1, 0.05, 8).rotateY(Math.PI / 8), roof)
 
-// The carving over the door, squared up from A47957S: two rounded shields side by
-// side under one heap of leaves, with a third round form lying over them. Its
-// outline, the ridge and the two hollows are traced. The plate shows leafage
-// but not each leaf, so the single leaves are inferred.
-const shield = { w: 4.7, h: 3.2 }
+// The carving over the door, traced from A47957S squared up and cleaned of its
+// grain (`trace` is in points of that picture, 4.1 mm each): one broad heap that
+// grows out of the wall along the top and overhangs in two lobes below, with a
+// smaller bag lying on its right half, a deep hollow and a curved cut over them,
+// and fine folds hanging from the hollow. Low on the left lie ragged layers. What they
+// are cannot be read, so they stay as plain as the plate shows them.
+const shield = { w: 4.9, h: 3.35 }
+const trace: [number, number][] = [
+  [55, 165],
+  [150, 120],
+  [330, 75],
+  [480, 55],
+  [640, 70],
+  [800, 65],
+  [1000, 90],
+  [1110, 150],
+  [1155, 250],
+  [1183, 400],
+  [1186, 560],
+  [1150, 650],
+  [1070, 755],
+  [940, 812],
+  [800, 850],
+  [690, 836],
+  [615, 806],
+  [560, 830],
+  [460, 852],
+  [330, 822],
+  [180, 740],
+  [60, 625],
+  [5, 520],
+  [5, 300],
+]
 function carving() {
-  const nx = 220,
-    ny = 150,
-    { w, h } = shield
-  const X = (i: number) => (i / nx - 0.5) * w,
-    Y = (j: number) => (j / ny - 0.5) * h
-  // Distance inside the outline, from three overlapping ovals.
-  const oval = (x: number, y: number, a: number, b: number, R: number, S: number) =>
-    1 - Math.hypot((x - a) / R, (y - b) / S)
-  const over = (x: number, y: number) => oval(x, y, 0.52, 0.33, 0.83, 0.86)
-  const inside = (x: number, y: number) =>
-    Math.max(
-      1.5 * oval(x, y, -0.72, -0.05, 1.5, 1.42),
-      1.45 * oval(x, y, 0.62, -0.05, 1.42, 1.42),
-      1.2 * over(x, y),
-      1.2 * oval(x, y, -0.1, 0.55, 1.65, 0.8),
-    )
-  const rise = new Float32Array((nx + 1) * (ny + 1))
+  const nx = 280,
+    ny = 190,
+    { w, h } = shield,
+    dot = 0.0041
+  // From points of the traced picture to metres about the middle.
+  const X = (px: number) => (px - 600) * dot,
+    Y = (py: number) => (455 - py) * dot
+  const ring = trace.map(([px, py]) => [X(px), Y(py)] as const)
+  const cut = (x: number, y: number, a: readonly [number, number], b: readonly [number, number]) => {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))
+    return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+  }
+  // Distance inside the outline, below zero outside it.
+  const inside = (x: number, y: number) => {
+    let near = 9,
+      odd = false
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length]
+      near = Math.min(near, cut(x, y, a, b))
+      if (a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) odd = !odd
+    })
+    return odd ? near : -near
+  }
+  const round = (d: number, r: number) => Math.sqrt(1 - Math.pow(1 - clamp(d / r), 2))
+  const oval = (x: number, y: number, px: number, py: number, R: number, S: number, turn = 0) => {
+    const dx = x - X(px),
+      dy = y - Y(py),
+      c = Math.cos(turn),
+      q = Math.sin(turn)
+    return 1 - Math.hypot((dx * c + dy * q) / R, (dy * c - dx * q) / S)
+  }
+  const roll = dice(1925)
+  // Soft swellings, so that no part of the heap is a clean dome.
+  const swell = Array.from({ length: 46 }, () => {
+    const r = 0.16 + 0.26 * roll()
+    return [
+      60 + 1100 * roll(),
+      150 + 640 * roll(),
+      r,
+      r * (0.45 + 0.4 * roll()),
+      1.2 * (roll() - 0.5),
+      0.02 + 0.035 * roll(),
+    ] as const
+  })
+  // The layers low on the left throw thin shadows in the plate. Ragged tongues,
+  // turned down and outwards and laid like tiles, close only to the lower rim.
+  const leaves = Array.from({ length: 900 }, () => {
+    const px = 1190 * roll(),
+      py = 520 + 330 * roll(),
+      x = X(px),
+      y = Y(py),
+      d = inside(x, y),
+      rim = ease(0.85, 0.15, d) * ease(1000, 500, px)
+    if (d < 0.03 || roll() > rim) return undefined
+    const long = 0.16 + 0.16 * roll()
+    return {
+      x,
+      y,
+      long,
+      wide: long * (0.5 + 0.3 * roll()),
+      turn: Math.atan2(y - Y(120), (x - X(600)) * 0.7) + 0.7 * (roll() - 0.5),
+      lift: (0.01 + 0.014 * roll()) * (0.5 + 0.7 * rim),
+    }
+  }).filter((v) => v !== undefined)
+  const rise = new Float32Array((nx + 1) * (ny + 1)),
+    leaf = new Float32Array(rise.length)
   const k = (i: number, j: number) => j * (nx + 1) + i
+  const at = (i: number) => (i / nx - 0.5) * w,
+    up = (j: number) => (j / ny - 0.5) * h
   for (let j = 0; j <= ny; j++)
     for (let i = 0; i <= nx; i++) {
-      const x = X(i),
-        y = Y(j),
+      const x = at(i),
+        y = up(j),
         d = inside(x, y)
       if (d <= 0) continue
-      // Undercut below and to the south, fading into the wall above.
-      const full = 0.2 + 0.09 * ease(0.9, -1.1, y) + 0.04 * ease(0.6, -1.6, x)
-      let q =
-        full * Math.sqrt(1 - Math.pow(1 - Math.min(1, d / 0.42), 2)) * (0.45 + 0.55 * ease(1.35, 0.6, y))
-      const o = over(x, y)
-      if (o > 0) q += 0.12 * Math.sqrt(1 - Math.pow(1 - Math.min(1, o / 0.3), 2)) * ease(1.1, 0.1, y)
-      for (const [a, b, R, S, deep] of [
-        [-0.78, 0.92, 0.32, 0.16, 0.16],
-        [-1.5, 0.75, 0.13, 0.26, 0.13],
-        [1.03, 1.05, 0.1, 0.09, 0.08],
-        [-0.62, 0.42, 0.2, 0.06, 0.05],
+      const low = ease(0.75, -1.1, y)
+      // Thick and undercut below, thinnest where it leaves the wall above.
+      let q = (0.09 + 0.27 * low) * round(d, 0.14 + 0.34 * low) * (1 - 0.25 * ease(0.8, 2.3, x))
+      for (const [px, py, R, S, turn, high] of swell)
+        q += high * ease(0, 0.8, oval(x, y, px, py, R, S, turn))
+      const bag = oval(x, y, 838, 330, 0.8, 0.66)
+      if (bag > 0) q += 0.17 * round(bag, 0.3) * ease(Y(150), Y(300), y)
+      // Folds that hang between the cut and the hollow, and down from it.
+      const fold = ease(0, 0.4, oval(x, y, 450, 270, 0.5, 0.48))
+      q += fold * (0.05 + 0.02 * Math.sin((x + 0.12 * y) * 46) + 0.01 * Math.sin(x * 91))
+      // The arm that runs down beside the curved cut.
+      q += 0.07 * ease(0, 0.5, oval(x, y, 385, 200, 0.17, 0.42, 0.25))
+      for (const [px, py, R, S, turn, deep] of [
+        [268, 200, 0.13, 0.33, 0.35, 0.22],
+        [335, 270, 0.07, 0.2, 0.3, 0.16],
+        [480, 150, 0.24, 0.15, -0.1, 0.36],
+        [545, 170, 0.3, 0.09, -0.02, 0.3],
+        [520, 192, 0.09, 0.12, 0, 0.3],
+        [370, 377, 0.14, 0.035, -0.2, 0.07],
+        [512, 382, 0.13, 0.03, -0.15, 0.07],
+        [962, 155, 0.09, 0.08, 0.2, 0.12],
+        [1010, 118, 0.2, 0.05, 0.2, 0.06],
+        [752, 155, 0.06, 0.13, 0, 0.06],
+        [830, 190, 0.26, 0.05, -0.1, 0.04],
       ])
-        q -= deep * ease(0, 0.5, oval(x, y, a, b, R, S))
+        q -= deep * ease(0, 0.55, oval(x, y, px, py, R, S, turn))
       rise[k(i, j)] = Math.max(0.004, q)
     }
-  // Pointed leaves with a cut midrib, each laid over the last and turned down
-  // and outwards, thicker towards the lower rim.
-  const leaf = new Float32Array(rise.length),
-    roll = dice(1925)
-  for (let n = 0; n < 620; n++) {
-    const x = (roll() - 0.5) * w,
-      y = (roll() - 0.5) * h
-    if (inside(x, y) < 0.05) continue
-    const long = 0.11 + 0.1 * roll(),
-      wide = long * (0.42 + 0.16 * roll()),
-      turn = Math.atan2(y - 0.9, x * 1.1) + 1.3 * (roll() - 0.5),
-      c = Math.cos(turn),
+  for (const { x, y, long, wide, turn, lift } of leaves) {
+    const c = Math.cos(turn),
       q = Math.sin(turn),
-      lift = 0.012 + 0.022 * roll()
-    const reach = Math.ceil((long / w) * nx) + 1,
+      reach = Math.ceil((long / w) * nx) + 1,
       rows = Math.ceil((long / h) * ny) + 1,
       ci = Math.round((x / w + 0.5) * nx),
       cj = Math.round((y / h + 0.5) * ny)
     for (let j = Math.max(0, cj - rows); j <= Math.min(ny, cj + rows); j++)
       for (let i = Math.max(0, ci - reach); i <= Math.min(nx, ci + reach); i++) {
-        const dx = X(i) - x,
-          dy = Y(j) - y,
+        const dx = at(i) - x,
+          dy = up(j) - y,
           u = (dx * c + dy * q) / long,
-          v = (dy * c - dx * q) / wide
-        const edge = 1 - u * u - Math.abs(v) * (1 + 0.35 * u)
+          v = (dy * c - dx * q) / wide,
+          edge = 1 - u * u - Math.abs(v) * (1 + 0.35 * u)
         if (edge <= 0) continue
-        const up = lift * (0.55 + 0.45 * u) + 0.02 * Math.sqrt(edge) - 0.012 * Math.exp(-v * v * 60)
-        leaf[k(i, j)] = Math.max(up, 0.45 * leaf[k(i, j)] + 0.4 * up)
+        const high =
+          lift * (0.7 + 0.5 * u) + 0.6 * lift * Math.sqrt(edge) - 0.4 * lift * Math.exp(-v * v * 40)
+        leaf[k(i, j)] = Math.max(high, 0.5 * leaf[k(i, j)] + 0.3 * high)
       }
   }
-  const depth = (u: number, v: number) => {
-    const at = k(Math.round(u * nx), Math.round(v * ny))
-    return rise[at] ? rise[at] + leaf[at] * Math.min(1, rise[at] / 0.06) : -0.02
-  }
+  const near = (u: number, v: number) => k(Math.round(u * nx), Math.round(v * ny))
   return sheet(
     nx,
     ny,
-    (u, v) => [(u - 0.5) * w, (v - 0.5) * h, depth(u, v)],
-    (x, y, z) => {
-      const at = k(Math.round((x / w + 0.5) * nx), Math.round((y / h + 0.5) * ny))
-      // Dust gathers between the leaves.
-      return z < 0.02 || leaf[at] > 0.02 ? white : 0xded7c6
+    (u, v) => {
+      const n = near(u, v)
+      return [
+        (u - 0.5) * w,
+        (v - 0.5) * h,
+        rise[n] ? rise[n] + leaf[n] * Math.min(1, rise[n] / 0.06) : -0.02,
+      ]
     },
+    (_x, _y, z) => (z < 0.02 ? white : 0xeee8db),
   )
 }
 
@@ -443,18 +527,20 @@ function urn(i: number) {
     return vase(
       [
         [0, 0],
-        [0.2, 0],
-        [0.2, 0.05],
-        [0.1, 0.13],
-        [0.085, 0.2],
-        [0.12, 0.27],
-        [0.25, 0.38],
-        [0.3, 0.52],
-        [0.31, 0.85],
-        [0.33, 1.02],
-        [lip, tall - 0.05],
+        [0.125, 0],
+        [0.12, 0.03],
+        [0.098, 0.06],
+        [0.092, 0.2],
+        [0.11, 0.27],
+        [0.2, 0.34],
+        [0.262, 0.46],
+        [0.285, 0.62],
+        [0.285, 0.88],
+        [0.3, 1.02],
+        [0.35, 1.12],
+        [lip, tall - 0.025],
         [lip, tall],
-        [lip - 0.05, tall - 0.01],
+        [lip - 0.03, tall],
         [0.27, 0.95],
         [0, 0.9],
       ],
@@ -479,7 +565,10 @@ function urn(i: number) {
   }
   // Four openings in the drum show its warm inside.
   parts.push(
-    painted(new T.CylinderGeometry(drum - 0.05, drum - 0.05, from, 20).translate(0, from / 2, 0), rose),
+    painted(
+      new T.CylinderGeometry(drum - 0.1, drum - 0.1, from, 20).translate(0, from / 2, 0),
+      0x7d5f4a,
+    ),
   )
   parts.push(
     turned(
@@ -519,7 +608,7 @@ function urn(i: number) {
           1,
           1,
           (u, v) => {
-            const q = drum - 0.05 * u
+            const q = drum - 0.1 * u
             return [q * Math.sin(a), 0.05 + (from - 0.12) * v, q * Math.cos(a)]
           },
           rose,
@@ -532,12 +621,14 @@ function urn(i: number) {
     vase(
       [
         [drum, from],
-        [drum + 0.03, from + 0.05 * rise],
-        [drum + (lip - drum) * 0.45, from + 0.38 * rise],
-        [lip - 0.05, from + 0.72 * rise],
-        [lip, from + 0.78 * rise],
+        [drum + 0.015, from + 0.02],
+        [drum + (lip - drum) * 0.3, from + 0.16 * rise],
+        [drum + (lip - drum) * 0.62, from + 0.42 * rise],
+        [drum + (lip - drum) * 0.8, from + 0.68 * rise],
+        [lip - 0.03, tall - 0.045],
+        [lip, tall - 0.035],
         [lip, tall],
-        [lip - 0.05, tall],
+        [lip - 0.035, tall],
         [lip * 0.6, from + 0.5 * rise],
         [0, from + 0.42 * rise],
       ],
@@ -776,17 +867,18 @@ export function lyon() {
         relief('lyon-bowl', bowl, x, 1.04, z, 1, 1, 1, 0xffffff)
       }
   })
-  // Twelve urns along the avenue, spaced as on the aerial.
+  // Twelve urns along the avenue. A47957S gives the six north of the door, evenly
+  // 3.08 m apart, and the others mirror them.
   const pier = (x: number, z: number, h: number, w: number) => {
     box(x, 0, z, w, h - 0.05, w, 0xefeadd)
     box(x, h - 0.05, z, w + 0.05, 0.05, w + 0.05, 0xf4efe4)
   }
   for (const [first, order] of [
-    [385.7, [0, 1, 2, 3, 4, 5]],
-    [411.35, [4, 2, 0, 5, 1, 3]],
+    [386.45, [0, 1, 2, 3, 4, 5]],
+    [414.15, [4, 2, 0, 5, 1, 3]],
   ] as const)
     order.forEach((k, i) => {
-      const z = first - i * 2.8
+      const z = first - i * 3.08
       pier(-17.5, z, 1.46, 0.54)
       relief('lyon-urn-' + k, () => urn(k), -17.5, 1.46, z, 1, 1, 1, 0xffffff)
     })

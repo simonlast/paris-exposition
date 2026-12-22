@@ -29,7 +29,7 @@ function louvre() {
         inscribe('louvre-banner', louvreBanner, 0, 7.15 * k, (form.wall - 0.12) * k)
         inscribe('louvre-banner-name', louvreBannerName, 0, 7.15 * k, (form.wall - 0.12) * k)
         if (side === 1)
-          inscribe('louvre-name', louvreName, 0, 3.32 * k, (form.wall - 0.12) * k, 0xf4ebd2)
+          inscribe('louvre-name', louvreName, 0, 3.32 * k, (form.wall - 0.12) * k, 0xf6dfa6)
       })
   })
 }
