@@ -2107,6 +2107,32 @@
      "The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing."
     ],
     "holds": "The airy tree, the lamp with its CHANGE plate, the umbrella, the board and the stall stand in place, with the palace and its urns behind."
+   },
+   {
+    "release": "release-15",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "Release 15 made this view worse than the gate branch it came from. The front tree is taller and thinner and now covers the chariot's horses, and the street lamp is too big, too far right and stands against the umbrella board. Put both back where the branch 15113be5 had them. The new grass verge under the tree is right and should stay.",
+     "The door reliefs are pale melted blobs with no faces or folds; the plate shows dark, deep carving.",
+     "The chariot on the palace is a shapeless green mass with a tube for a driver and plank wings; the plate has a driver with a raised arm and a second figure beside it.",
+     "The metal of the gate is slate blue in shade, and the openings are filled with grey; the plate has near-black openings behind pale rims. Close up the curves are faceted and their ends do not join.",
+     "The brick hall is pale with bright white bands; the plate has warm brown brick.",
+     "The balustrade has plain faceted urns, box brackets and bare columns; the plate has dark carved urns and Ionic capitals.",
+     "The hedge is leaves stuck on a dark box; the plate has a dense clipped hedge with ornate posts and a swagged chain.",
+     "The striped mast carries strings of small pennants; the plate shows one long hanging flag."
+    ],
+    "holds": "The stepped piers, doors, screens, clock tower, umbrella and brick hall stand in the right places."
    }
   ],
   "pictures": [
@@ -5310,6 +5336,32 @@
       "worst": "Diamond leaves float round the stems beside a bare conifer pole."
      }
     ]
+   },
+   {
+    "release": "ac947cf5",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The clay relief beside the seat is melted and unreadable, a smeared tan sheet; the plate shows a dark red-brown panel at this spot.",
+     "Large light green shrubs hide the feet of the pergola. In the plate its piers stand open to the ground, with a dark feathery conifer beside them; ours is a thin pole with drooping tufts.",
+     "The near pillar and a black downpipe fill the left edge and hide the entrance; the plate shows its dark door and window clearly.",
+     "The soffit is thin and mustard; the plate has a broad red-brown one. The tile ends are a row of identical black dots on fat white rolls.",
+     "The marble repeats one small blotchy pattern on every pillar; the plate has long diagonal veins.",
+     "The stepped white building is smooth grey without joints, stains or changes of tone.",
+     "The walk is smooth pale slabs; the plate has gravel.",
+     "The frieze holes are polygons and the porch ceiling is blank."
+    ],
+    "holds": "The pergola stands complete at the right with four chequered piers against the steps, both wine towers and their balconies show, and the seat has its arch, shoulders, tiles and trellis."
    }
   ],
   "pictures": [
@@ -5870,7 +5922,7 @@
  "A45534": {
   "owner": "Italy and the outer pavilions",
   "matters": 4,
-  "next": "",
+  "next": "The walls are smooth pale yellow sheets with regular faint streaks. The plate has warm grainy plaster with patches, dirt under the ledges and softened edges. It is the largest surface in the picture.",
   "simon": [],
   "verdicts": [
    {
@@ -5883,6 +5935,77 @@
      "The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them."
     ],
     "holds": "The facade shape, arch, medallions, coat of arms, ship, lamp post, potted trees and the wall shadow line up very closely."
+   },
+   {
+    "release": "release-15",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The walls are smooth pale yellow sheets with regular faint streaks. The plate has warm grainy plaster with patches, dirt under the ledges and softened edges. It is the largest surface in the picture.",
+     "At the left the stone lion group, the dark obelisk with its lamp base, the second tower and the broad striped awning are missing; blank white boxes and a balustrade stand there.",
+     "The medallions on the arch are flat grey and brown blotches with no readable figure, and the royal arms are clay animals over a lilac pipe. The plate has crisp undercut relief, mantling and a blue ribbon folded in about nine lettered steps.",
+     "The crown is a salmon paper fan; the plate has broad buff ribs standing forward with narrow pink recesses, a dark rounded cornice with knobs, and stepped corners.",
+     "The doorway shows a bright striped patch behind the case; the plate is a deep dark opening with only the case, table and chair lit. The door pots should be wide low troughs with a curling motif.",
+     "The clipped trees are angular leaf shards round a black core, their tubs closed by a dark board. The plate has tight dense domes, and taller fuller chestnuts at the right.",
+     "A bright red block stands above the trees at the right that the plate does not have.",
+     "The pagoda lamps are striped drums with loose pegs; the plate has glowing panels between dark tiers, with caps that sit on tubes running to the ground.",
+     "The ground is smeared smooth paving; the plate has coarse pale gravel and rough broken kerbs.",
+     "The white banner twists into a rope far below the parapet and its lions and dragon are clip-art; in the plate shaggy lions nearly fill the red banner. A ghost leaf pattern shows on the wall beside a tree close up."
+    ],
+    "holds": "The curved front, the arch with its zigzag door, the flags, the lamp post, the mast and the awning shadow all sit where the plate has them.",
+    "close": [
+     {
+      "name": "Great arch and its door",
+      "real": false,
+      "true": false,
+      "worst": "Blotches for carved medallions."
+     },
+     {
+      "name": "Arms over the arch",
+      "real": false,
+      "true": false,
+      "worst": "Clay animals over a pipe for a ribbon."
+     },
+     {
+      "name": "Pleated crown",
+      "real": false,
+      "true": false,
+      "worst": "A paper fan for heavy ribs."
+     },
+     {
+      "name": "Pagoda lamps and clipped trees",
+      "real": false,
+      "true": false,
+      "worst": "Leaf shards round a black core."
+     },
+     {
+      "name": "Painted edge and right wall",
+      "real": false,
+      "true": false,
+      "worst": "An even cream sheet."
+     },
+     {
+      "name": "Flags and ship",
+      "real": false,
+      "true": false,
+      "worst": "A banner that twists into a rope."
+     },
+     {
+      "name": "Lamp, trees and ground",
+      "real": false,
+      "true": false,
+      "worst": "The stone lion and obelisk are missing."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -6797,7 +6920,7 @@
  "A45536": {
   "owner": "Italy and the outer pavilions",
   "matters": 4,
-  "next": "",
+  "next": "The plaster walls fill most of the picture and are smooth cream with soft gradients. The plate has rough, stained, uneven render with streaks, marks and a dirty foot.",
   "simon": [],
   "verdicts": [
    {
@@ -6810,6 +6933,77 @@
      "The walls and entrance read as a clean render. The photograph has warm, blotchy plaster, and a golden arch lining and door; the scene has grey-white walls with ruled joints and thin vertical lines above the arch, a flat brown lining, a near-black door, and no grass strip at the wall foot."
     ],
     "holds": "Camera, massing, fan-shaped crest, coat of arms and roundels match closely."
+   },
+   {
+    "release": "release-15",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The plaster walls fill most of the picture and are smooth cream with soft gradients. The plate has rough, stained, uneven render with streaks, marks and a dirty foot.",
+     "The niche in the blue arch is an empty plank panel. The plate has a tall golden nude with raised arms under a blue draped canopy on a dark stepped base, the richest colour in the picture.",
+     "The hood of the blue arch is a thick white gutter that stops in mid-air; the plate has a thin pale shell that tapers into the wall, with softly shaded scales and small beads.",
+     "The entrance crown is identical salmon card folds with blank wedges at the return; the plate has narrow worn grey-buff pleats and thin spikes rising from round bosses. The big scroll behind has a fluted face.",
+     "The royal arms are smooth clay animals under a floating crown; the plate has a dense undercut group with curling mantling.",
+     "The garden at the left is missing: sculptures on white pedestals, dark conifers, shrubs, stacked chairs and the flower garland on the upper corner.",
+     "The tower roof is a fat brown bell with bright gold finials; the plate has a narrow faceted grey-green metal spire with seams.",
+     "The ground is a bleached cloudy sheet; the plate has gritty ground with a worn edge along a grass strip.",
+     "The blue tubs are flowerpots and the chairs heavy black and square; the plate has wide low bulging basins, and light chairs with round backs.",
+     "Close up, tree shadows on the wall are pale detached stencils, and a speckled shadow patch lies right of the flagpole."
+    ],
+    "holds": "The curved wings, both arches, the crown, the tower, the side windows and the poles all sit where the plate has them.",
+    "close": [
+     {
+      "name": "Great arch and its door",
+      "real": false,
+      "true": false,
+      "worst": "A flat cream wall and blotched medallions."
+     },
+     {
+      "name": "Arms over the arch",
+      "real": false,
+      "true": false,
+      "worst": "Clay animals and a crown that floats."
+     },
+     {
+      "name": "Pleated crown and corner scroll",
+      "real": false,
+      "true": false,
+      "worst": "Folded salmon card."
+     },
+     {
+      "name": "Blue arch and fountain",
+      "real": false,
+      "true": false,
+      "worst": "The golden figure is missing."
+     },
+     {
+      "name": "Curved wall and its painted edge",
+      "real": false,
+      "true": false,
+      "worst": "A smooth cylinder with a printed edge."
+     },
+     {
+      "name": "Clipped trees, blue tubs and chairs",
+      "real": false,
+      "true": false,
+      "worst": "A bleached white ground."
+     },
+     {
+      "name": "Restaurant tower and side windows",
+      "real": false,
+      "true": false,
+      "worst": "A brown bell for a seamed metal spire."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -10099,9 +10293,79 @@
  "A47910": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-15",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.",
+     "The three dark bronze figures on the columns are missing, one with an arm raised to its head.",
+     "The glass bowl carries a smeared picture with ribs that do not follow it. The plate has crisp leading, wavy lines and scrolls in glowing glass, a scalloped rim, a foot with dark wavy bands and slender scrolled iron; ours is thick faceted tube.",
+     "The doorway holds a flat pale green panel; the plate has a deep dark opening under a brick-lined arch.",
+     "The light is even. The plate has deep shade in the door, niches and left wall, and one pool of sun on the steps and the bowl, carried by a polished floor. Ours shows only a foggy white patch.",
+     "The steps are tan slabs with brown flecks; the plate has pale veined marble with a moulded edge. The floor tiles are larger, matt and flat.",
+     "The urn on the left is a small black bowl with a few wires; the plate has a deep footed vase with a tall dense metal plant.",
+     "The column flutes are soft and few and the capitals too wide; the plate has fine close flutes and compact capitals.",
+     "The niches are narrow and lit with white flames; in the plate they are wide, dark and lined with fine brick."
+    ],
+    "holds": "The plan of the hall, its apse, four niches, patterned tiles, arch, columns and coffers follow the plate closely, and the main branches in the apse are the right ones.",
+    "close": [
+     {
+      "name": "Glass basin on its scrolled feet",
+      "real": false,
+      "true": false,
+      "worst": "A smeared picture for leaded glass."
+     },
+     {
+      "name": "Niche arches and patterned tiles",
+      "real": false,
+      "true": false,
+      "worst": "White flames and coarse brick."
+     },
+     {
+      "name": "Painted vault of the apse",
+      "real": false,
+      "true": false,
+      "worst": "Streaks along its left edge."
+     },
+     {
+      "name": "Arched door and painted frieze",
+      "real": false,
+      "true": false,
+      "worst": "A flat green panel for a dark doorway."
+     },
+     {
+      "name": "Columns and bronzes",
+      "real": false,
+      "true": false,
+      "worst": "The bronzes are missing."
+     },
+     {
+      "name": "Painted wall, urn and coffered vault",
+      "real": false,
+      "true": false,
+      "worst": "The same two birds, mirrored again and again."
+     },
+     {
+      "name": "Marble floor and steps",
+      "real": false,
+      "true": false,
+      "worst": "Tan slabs with brown flecks."
+     }
+    ]
+   }
+  ],
   "pictures": []
  }
 }

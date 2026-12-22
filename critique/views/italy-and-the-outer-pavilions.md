@@ -112,6 +112,76 @@ layout 3.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · 
 
 **Next:** Find out which gate, and which side, the photograph shows.
 
+## A46137S
+
+**Tourisme · Across the gate** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46137S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 45 | 43 | 49 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Right side: the photograph has a thin, feathery tree through which the stone palace, its columns, balustrade and urns show clearly. The scene has a dense, large-leaved tree that hides the palace and most of the last screen.
+2. The openwork screens: the photograph has thick, tightly packed overlapping arcs like fish scales, filling the panel evenly. The scene has thin, sparse stems with branching fronds and large gaps, so it reads as a different pattern.
+3. The chariot group and street lamp at right: the photograph has a compact group of horses and figures and a slim dark lamp with a small lantern. The scene has crude horses, a figure with huge plank-like wings, and a fat green lamp with orange bands and a big globe.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 3
+
+1. A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+2. Front tree: tall, airy and fine-leaved, with the piers and the palace showing through. The scene has a dense ball of large chestnut leaves that hides a pier.
+3. Chariot: a detailed bronze group with a rearing horse and two figures. The scene has a faceless winged dummy, too far left.
+4. Lamp and stall: a slim dark lamp with a CHANGE sign, a yellow umbrella and a postcard rack. The scene has a thick green cone with orange rings, and no stall.
+5. Italian pavilion: a warm brown brick mass, darker than the pale piers. The scene has a cream building lighter than the piers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Metal screen | fail | fail | Thick stone-like slabs for thin bright ribbons |
+| Door and its relief | fail | fail | Pale, shallow, melted relief |
+| Chariot on the palace | fail | fail | No face, paddles for wings, a wobbling wheel |
+| Feathery tree, balustrade and urns | fail | fail | Wrong kind of tree, square blocks for balusters |
+| Stepped tops and the brick hall | fail | fail | Light and dark reversed |
+| Hedge, posts, lamp and stall | fail | fail | The lamp looks like a toy |
+| Screen, a few steps away | fail |  | Arches are visibly made of straight pieces, bars end in mid-air |
+| Relief, a few steps away | fail |  | Pitted, blistered plateaus |
+
+**river f535e562, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · beauty 2
+
+1. The new urns are smooth, with seams across them, and one stands before the chariot. The photograph has carved urns with handles.
+2. The horses of the chariot look melted.
+3. A dense chestnut hides the palace. The photograph has a feathery tree that shows the columns through it.
+
+**main gate 15113be5, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The chariot on the palace is a smooth blob group: horses without manes, a driver with plank wings and no face, too large and too far right. The plate shows a figure with a raised arm, a second beside it, and rearing horses.
+2. The door reliefs are melted wax and nearly invisible from afar; the plate has them dark and deeply cut.
+3. The plaster of pylons and doors is one even cold grey. The plate is light throughout, with dark reliefs.
+4. The screen has thick pale ribbons, short bars that end in the air and joints that do not meet.
+5. Urns are plain turnings without garlands and columns have no volutes or fluting. The brick hall is too pale; the plate has warm, darker brick.
+6. The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing.
+
+**release 15, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Release 15 made this view worse than the gate branch it came from. The front tree is taller and thinner and now covers the chariot's horses, and the street lamp is too big, too far right and stands against the umbrella board. Put both back where the branch 15113be5 had them. The new grass verge under the tree is right and should stay.
+2. The door reliefs are pale melted blobs with no faces or folds; the plate shows dark, deep carving.
+3. The chariot on the palace is a shapeless green mass with a tube for a driver and plank wings; the plate has a driver with a raised arm and a second figure beside it.
+4. The metal of the gate is slate blue in shade, and the openings are filled with grey; the plate has near-black openings behind pale rims. Close up the curves are faceted and their ends do not join.
+5. The brick hall is pale with bright white bands; the plate has warm brown brick.
+6. The balustrade has plain faceted urns, box brackets and bare columns; the plate has dark carved urns and Ionic capitals.
+7. The hedge is leaves stuck on a dark box; the plate has a dense clipped hedge with ornate posts and a swagged chain.
+8. The striped mast carries strings of small pennants; the plate shows one long hanging flag.
+
+**Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+
 ## CNAM-II-10
 
 **Porte d’honneur · From inside** · matters 5 of 5
@@ -237,63 +307,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 
 **Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
 
-## A46137S
-
-**Tourisme · Across the gate** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46137S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 45 | 43 | 49 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Right side: the photograph has a thin, feathery tree through which the stone palace, its columns, balustrade and urns show clearly. The scene has a dense, large-leaved tree that hides the palace and most of the last screen.
-2. The openwork screens: the photograph has thick, tightly packed overlapping arcs like fish scales, filling the panel evenly. The scene has thin, sparse stems with branching fronds and large gaps, so it reads as a different pattern.
-3. The chariot group and street lamp at right: the photograph has a compact group of horses and figures and a slim dark lamp with a small lantern. The scene has crude horses, a figure with huge plank-like wings, and a fat green lamp with orange bands and a big globe.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 3
-
-1. A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
-2. Front tree: tall, airy and fine-leaved, with the piers and the palace showing through. The scene has a dense ball of large chestnut leaves that hides a pier.
-3. Chariot: a detailed bronze group with a rearing horse and two figures. The scene has a faceless winged dummy, too far left.
-4. Lamp and stall: a slim dark lamp with a CHANGE sign, a yellow umbrella and a postcard rack. The scene has a thick green cone with orange rings, and no stall.
-5. Italian pavilion: a warm brown brick mass, darker than the pale piers. The scene has a cream building lighter than the piers.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Metal screen | fail | fail | Thick stone-like slabs for thin bright ribbons |
-| Door and its relief | fail | fail | Pale, shallow, melted relief |
-| Chariot on the palace | fail | fail | No face, paddles for wings, a wobbling wheel |
-| Feathery tree, balustrade and urns | fail | fail | Wrong kind of tree, square blocks for balusters |
-| Stepped tops and the brick hall | fail | fail | Light and dark reversed |
-| Hedge, posts, lamp and stall | fail | fail | The lamp looks like a toy |
-| Screen, a few steps away | fail |  | Arches are visibly made of straight pieces, bars end in mid-air |
-| Relief, a few steps away | fail |  | Pitted, blistered plateaus |
-
-**river f535e562, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · beauty 2
-
-1. The new urns are smooth, with seams across them, and one stands before the chariot. The photograph has carved urns with handles.
-2. The horses of the chariot look melted.
-3. A dense chestnut hides the palace. The photograph has a feathery tree that shows the columns through it.
-
-**main gate 15113be5, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. The chariot on the palace is a smooth blob group: horses without manes, a driver with plank wings and no face, too large and too far right. The plate shows a figure with a raised arm, a second beside it, and rearing horses.
-2. The door reliefs are melted wax and nearly invisible from afar; the plate has them dark and deeply cut.
-3. The plaster of pylons and doors is one even cold grey. The plate is light throughout, with dark reliefs.
-4. The screen has thick pale ribbons, short bars that end in the air and joints that do not meet.
-5. Urns are plain turnings without garlands and columns have no volutes or fluting. The brick hall is too pale; the plate has warm, darker brick.
-6. The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing.
-
-**Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
-
 ## A45525
 
 **Italy** · matters 4 of 5
@@ -374,6 +387,48 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
 
+## A45534
+
+**Britain · front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45534/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 60 | 59 | 60 |
+
+**release 8, first look: 1.5 of 4 off**
+
+1. The left background is wrong. The photograph has a stone lion group on a pedestal, a boldly striped awning, a stone obelisk and two white towers; the scene has one tower, a plain ribbed roof and a balustrade.
+2. Thin dark vertical lines run down the front wall from the cornice to the arch and past the coat of arms. The photograph shows smooth, plain plaster there.
+3. The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them.
+
+**release 15, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The walls are smooth pale yellow sheets with regular faint streaks. The plate has warm grainy plaster with patches, dirt under the ledges and softened edges. It is the largest surface in the picture.
+2. At the left the stone lion group, the dark obelisk with its lamp base, the second tower and the broad striped awning are missing; blank white boxes and a balustrade stand there.
+3. The medallions on the arch are flat grey and brown blotches with no readable figure, and the royal arms are clay animals over a lilac pipe. The plate has crisp undercut relief, mantling and a blue ribbon folded in about nine lettered steps.
+4. The crown is a salmon paper fan; the plate has broad buff ribs standing forward with narrow pink recesses, a dark rounded cornice with knobs, and stepped corners.
+5. The doorway shows a bright striped patch behind the case; the plate is a deep dark opening with only the case, table and chair lit. The door pots should be wide low troughs with a curling motif.
+6. The clipped trees are angular leaf shards round a black core, their tubs closed by a dark board. The plate has tight dense domes, and taller fuller chestnuts at the right.
+7. A bright red block stands above the trees at the right that the plate does not have.
+8. The pagoda lamps are striped drums with loose pegs; the plate has glowing panels between dark tiers, with caps that sit on tubes running to the ground.
+9. The ground is smeared smooth paving; the plate has coarse pale gravel and rough broken kerbs.
+10. The white banner twists into a rope far below the parapet and its lions and dragon are clip-art; in the plate shaggy lions nearly fill the red banner. A ghost leaf pattern shows on the wall beside a tree close up.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Great arch and its door | fail | fail | Blotches for carved medallions. |
+| Arms over the arch | fail | fail | Clay animals over a pipe for a ribbon. |
+| Pleated crown | fail | fail | A paper fan for heavy ribs. |
+| Pagoda lamps and clipped trees | fail | fail | Leaf shards round a black core. |
+| Painted edge and right wall | fail | fail | An even cream sheet. |
+| Flags and ship | fail | fail | A banner that twists into a rope. |
+| Lamp, trees and ground | fail | fail | The stone lion and obelisk are missing. |
+
+**Next:** The walls are smooth pale yellow sheets with regular faint streaks. The plate has warm grainy plaster with patches, dirt under the ledges and softened edges. It is the largest surface in the picture.
+
 ## A47919S
 
 **Italy · Front in low winter sun** · matters 4 of 5
@@ -419,21 +474,6 @@ layout 2.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** Both life-size draped figures beside the inscription are missing, so the centre of the front is two dark brick holes over blank pedestals.
 
-## CNAM-II-80
-
-**Italy · Corner** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-80/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 17 | 16 | 14 |
-
-**release 8, first look: 3 of 4 off**
-
-1. A tall striped flagpole with side posts stands in the foreground and cuts across the building's side wall and window. The photograph has no such pole there, only a pale lamp post further left.
-2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
-3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
-
 ## A45536
 
 **Britain · side** · matters 4 of 5
@@ -449,20 +489,82 @@ layout 2.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 2. The hood over that niche is wrong. The photograph has separate round, shaded shells stepping down inside a reddish border with a smoothly curving outline; the scene has flat overlapping blue scales with a white scalloped edge and a pointed lower end.
 3. The walls and entrance read as a clean render. The photograph has warm, blotchy plaster, and a golden arch lining and door; the scene has grey-white walls with ruled joints and thin vertical lines above the arch, a flat brown lining, a near-black door, and no grass strip at the wall foot.
 
-## A45534
+**release 15, round 1: 3 of 4 off**
 
-**Britain · front** · matters 4 of 5
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The plaster walls fill most of the picture and are smooth cream with soft gradients. The plate has rough, stained, uneven render with streaks, marks and a dirty foot.
+2. The niche in the blue arch is an empty plank panel. The plate has a tall golden nude with raised arms under a blue draped canopy on a dark stepped base, the richest colour in the picture.
+3. The hood of the blue arch is a thick white gutter that stops in mid-air; the plate has a thin pale shell that tapers into the wall, with softly shaded scales and small beads.
+4. The entrance crown is identical salmon card folds with blank wedges at the return; the plate has narrow worn grey-buff pleats and thin spikes rising from round bosses. The big scroll behind has a fluted face.
+5. The royal arms are smooth clay animals under a floating crown; the plate has a dense undercut group with curling mantling.
+6. The garden at the left is missing: sculptures on white pedestals, dark conifers, shrubs, stacked chairs and the flower garland on the upper corner.
+7. The tower roof is a fat brown bell with bright gold finials; the plate has a narrow faceted grey-green metal spire with seams.
+8. The ground is a bleached cloudy sheet; the plate has gritty ground with a worn edge along a grass strip.
+9. The blue tubs are flowerpots and the chairs heavy black and square; the plate has wide low bulging basins, and light chairs with round backs.
+10. Close up, tree shadows on the wall are pale detached stencils, and a speckled shadow patch lies right of the flagpole.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Great arch and its door | fail | fail | A flat cream wall and blotched medallions. |
+| Arms over the arch | fail | fail | Clay animals and a crown that floats. |
+| Pleated crown and corner scroll | fail | fail | Folded salmon card. |
+| Blue arch and fountain | fail | fail | The golden figure is missing. |
+| Curved wall and its painted edge | fail | fail | A smooth cylinder with a printed edge. |
+| Clipped trees, blue tubs and chairs | fail | fail | A bleached white ground. |
+| Restaurant tower and side windows | fail | fail | A brown bell for a seamed metal spire. |
+
+**Next:** The plaster walls fill most of the picture and are smooth cream with soft gradients. The plate has rough, stained, uneven render with streaks, marks and a dirty foot.
+
+## CNAM-II-80
+
+**Italy · Corner** · matters 3 of 5
 
 | Photograph | release 8 | release 9 | release 12 |
 |---|---|---|---|
-| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45534/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 60 | 59 | 60 |
+| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-80/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 17 | 16 | 14 |
 
-**release 8, first look: 1.5 of 4 off**
+**release 8, first look: 3 of 4 off**
 
-1. The left background is wrong. The photograph has a stone lion group on a pedestal, a boldly striped awning, a stone obelisk and two white towers; the scene has one tower, a plain ribbed roof and a balustrade.
-2. Thin dark vertical lines run down the front wall from the cornice to the arch and past the coat of arms. The photograph shows smooth, plain plaster there.
-3. The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them.
+1. A tall striped flagpole with side posts stands in the foreground and cuts across the building's side wall and window. The photograph has no such pole there, only a pale lamp post further left.
+2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
+3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
+
+## A47910
+
+**Italy · Entrance hall** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47910.webp" width="300" alt="Photograph A47910"> |  |
+| Outline score |  |
+
+**release 15, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · light 2.5 · beauty 2.5
+
+1. The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
+2. The three dark bronze figures on the columns are missing, one with an arm raised to its head.
+3. The glass bowl carries a smeared picture with ribs that do not follow it. The plate has crisp leading, wavy lines and scrolls in glowing glass, a scalloped rim, a foot with dark wavy bands and slender scrolled iron; ours is thick faceted tube.
+4. The doorway holds a flat pale green panel; the plate has a deep dark opening under a brick-lined arch.
+5. The light is even. The plate has deep shade in the door, niches and left wall, and one pool of sun on the steps and the bowl, carried by a polished floor. Ours shows only a foggy white patch.
+6. The steps are tan slabs with brown flecks; the plate has pale veined marble with a moulded edge. The floor tiles are larger, matt and flat.
+7. The urn on the left is a small black bowl with a few wires; the plate has a deep footed vase with a tall dense metal plant.
+8. The column flutes are soft and few and the capitals too wide; the plate has fine close flutes and compact capitals.
+9. The niches are narrow and lit with white flames; in the plate they are wide, dark and lined with fine brick.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Glass basin on its scrolled feet | fail | fail | A smeared picture for leaded glass. |
+| Niche arches and patterned tiles | fail | fail | White flames and coarse brick. |
+| Painted vault of the apse | fail | fail | Streaks along its left edge. |
+| Arched door and painted frieze | fail | fail | A flat green panel for a dark doorway. |
+| Columns and bronzes | fail | fail | The bronzes are missing. |
+| Painted wall, urn and coffered vault | fail | fail | The same two birds, mirrored again and again. |
+| Marble floor and steps | fail | fail | Tan slabs with brown flecks. |
+
+**Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
 
 ## CNAM-II-65
 
@@ -526,12 +628,3 @@ layout 2.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 |---|---|
 | <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 56 |
-
-## A47910
-
-**Italy · Entrance hall** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47910.webp" width="300" alt="Photograph A47910"> |  |
-| Outline score |  |
