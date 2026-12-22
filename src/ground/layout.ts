@@ -381,28 +381,43 @@ export function roadway(x: number, z: number) {
   // the aerial shows it. The basin has no kerb round it.
   const garden = polygon(x, z, sevresIsland)
   const middle = Math.max(Math.min(avenue, polygon(x, z, circus), south), -garden)
-  // It forks in front of the Cour des Métiers. The island keeps its point.
-  const east = lane(
-    x,
-    z,
+  // It forks in front of the Cour des Métiers. The island keeps its point. Both
+  // lanes pass below the curved walks, where they narrow, turn south beside the
+  // theatre and the library and end at the gates. Read from the air photograph
+  // of 24 May 1925 to about half a metre.
+  const forked = (near: [number, number][], far: [number, number][], half: number) =>
+    Math.min(lane(x, z, near, 4.6), lane(x, z, far, half))
+  const east = forked(
     [
       [3.2, 475.2],
-      [37.5, 504],
-      [57, 519],
-      [60, 560],
+      [29, 498.3],
+      [37, 506.6],
     ],
-    4.7,
+    [
+      [34.6, 505.2],
+      [48.6, 520.9],
+      [54.5, 526.8],
+      [57.6, 530.6],
+      [58.4, 536],
+      [58.4, 590],
+    ],
+    3.8,
   )
-  const west = lane(
-    x,
-    z,
+  const west = forked(
     [
       [-3, 475.2],
+      [-29, 498.4],
       [-37.5, 506],
-      [-57, 520],
-      [-60, 560],
     ],
-    4.7,
+    [
+      [-35, 505],
+      [-46, 516],
+      [-56.2, 526],
+      [-60.6, 530],
+      [-61.6, 536],
+      [-61.6, 590],
+    ],
+    4,
   )
   const fork = Math.min(middle, sweep(middle, east, 4), sweep(middle, west, 4))
   // The pavement before the glass fountain is round, not pointed.
@@ -573,7 +588,7 @@ export function vergeHeight(d: number) {
 }
 
 // South of the river it ends at x 128, and the last column runs on (tools/groundZones.mjs).
-export const chart = { x: -288, z: -352, width: 1232, height: 1792, cell: 0.5, range: 8 }
+export const chart = { x: -288, z: -352, width: 1232, height: 1856, cell: 0.5, range: 8 }
 export const southEnd = 127.75
 
 // Trace the zero contour with marching squares, then join the segments.
@@ -614,6 +629,8 @@ export function kerbPaths(step = 0.5) {
   for (const [key, { p }] of nodes)
     if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) || (p[1] > 0 && p[0] > southEnd))
       nodes.delete(key)
+  // South of z 544 the kerbs of the two side streets are in streetKerbs.json.
+  for (const [key, { p }] of nodes) if (p[1] > 544 && Math.abs(p[0]) > 90) nodes.delete(key)
   for (const n of nodes.values()) n.to = n.to.filter((k) => nodes.has(k))
   const used = new Set<string>()
   const paths: { points: [number, number][]; closed: boolean }[] = []
