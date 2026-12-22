@@ -1,4 +1,4 @@
-import { grow, type Seedling } from './bedding.ts'
+import { grow, thicket, type Seedling } from './bedding.ts'
 import { maitriseBank } from './flowerBeds.ts'
 import { bush, conifer, mound, turfed } from './gardens.ts'
 import {
@@ -29,7 +29,7 @@ import {
 } from 'three'
 import { box, beam, drum, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
-import { dice } from './southKit.ts'
+import { dice, sheet } from './southKit.ts'
 import { post } from './maitriseGoods.ts'
 import { walk } from './galerie/layout.ts'
 
@@ -75,7 +75,7 @@ function rails(x: number, z: number, span: number, bearing: number) {
       box((side * width) / 2, 0.99, 0, 0.144, 0.031, 0.144, rail)
     }
     for (const y of [0.069, 0.777]) box(0, y, 0, width - 0.13, 0.101, 0.089, rail)
-    for (let i = 1; i < gaps; i++) box(width * (i / gaps - 0.5), 0.169, 0, 0.053, 0.612, 0.053, rail)
+    for (let i = 1; i < gaps; i++) box(width * (i / gaps - 0.5), 0.169, 0, 0.086, 0.612, 0.04, rail)
   })
 }
 function flight(x: number, z: number, across: number, bearing: number) {
@@ -303,6 +303,14 @@ function bank() {
   ])
   return new ExtrudeGeometry(profile, { depth: 1, bevelEnabled: false })
 }
+const ledge = 0.6
+function swell(rise: (x: number) => number, span: number) {
+  const n = 14
+  return sheet(n, 2, (u, v) => {
+    const x = (run - ledge) * u
+    return [x, rise(head - run + x) - 0.025, span * (1 - v)]
+  }, 0xffffff)
+}
 // A45572S shows a low exposed curb. Roll the first 1.7 m of
 // turf down to it while preserving the steeper return beside the stair.
 function lawn() {
@@ -398,20 +406,46 @@ function planting() {
     [north, axis - half - 0.234 - north],
     [axis + half + 0.234, turf - axis - half - 0.234],
   ]) {
-    relief('maitrise-turf', bank, head - run, 0, z, run, 0.785, span, grass)
+    const heavy = z === north
+    // The northern bank swells up from its kerb to a pale ledge under the shop
+    // window, with a row of dark red leaves along the top. A45499S.
+    const rise = (x: number) =>
+      heavy
+        ? 0.25 + 0.4 * (1 - Math.max(0, 1 - (x - head + run) / (run - ledge)) ** 1.9)
+        : 0.785 * (0.09 + (0.91 * (x - head + run)) / run)
+    const back = heavy ? head - ledge : head
+    if (heavy) {
+      relief('maitrise-swell', () => swell(rise, span), head - run, 0, z, 1, 1, 1, grass)
+      box(head - ledge / 2, 0, z + span / 2, ledge, height, span, 0xe6e1d6)
+      thicket('bloodleaf', [back - 0.2, z + 0.18], [back - 0.2, z + span - 0.2], Math.ceil(span / 0.09), {
+        y: rise(back - 0.2) - 0.02,
+        size: 0.62,
+        depth: 0.34,
+        uneven: 0.35,
+      })
+    } else relief('maitrise-turf', bank, head - run, 0, z, run, 0.785, span, grass)
     turfed(
       [
-        [head - run, z],
-        [head, z],
-        [head, z + span],
+        [head - run, z + (heavy ? 0.12 : 0)],
+        [back - (heavy ? 0.3 : 0), z + (heavy ? 0.12 : 0)],
+        [back - (heavy ? 0.3 : 0), z + span],
         [head - run, z + span],
       ],
-      (x) => 0.785 * (0.09 + (0.91 * (x - head + run)) / run),
+      rise,
+      { tile: heavy ? 0.24 : 0.52 },
     )
-    // A heavy kerb of long blocks before the northern bank. A45499S, A45572S.
-    const heavy = z === north
-    for (let i = 0, n = heavy ? 5 : 1; i < n; i++)
-      box(head - run - (heavy ? 0.15 : 0.051), 0, z + ((i + 0.5) * span) / n, heavy ? 0.3 : 0.102, heavy ? 0.3 : 0.13, span / n - (heavy ? 0.012 : 0), stone)
+    // A heavy kerb of long blocks before the northern bank, of uneven length,
+    // some of them newer. A45499S, A45572S.
+    if (!heavy) {
+      box(head - run - 0.051, 0, z + span / 2, 0.102, 0.13, span, stone)
+      continue
+    }
+    const cuts = [0, 0.17, 0.31, 0.38, 0.58, 0.79, 1]
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const long = (cuts[i + 1] - cuts[i]) * span
+      const nudge = 0.006 * Math.sin(i * 4.3)
+      box(head - run - 0.15 + nudge, 0, z + cuts[i] * span + long / 2, 0.3, 0.3 + nudge / 2, long - 0.014, [0xbdb8ac, 0xb2aea4, 0xd6d1c4, 0xb8b2a6, 0xada9a0, 0xc4bfb3][i])
+    }
   }
   function level(x: number) {
     return 0.785 * (0.09 + (0.91 * (x - west)) / (head - west))
