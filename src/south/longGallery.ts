@@ -22,7 +22,7 @@ import {
   vase,
   type V3,
 } from '../southKit.ts'
-import { ledge } from '../gardens.ts'
+import { lawn, ledge } from '../gardens.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { awning } from './wineTower.ts'
 import {
@@ -71,9 +71,17 @@ function porch() {
   // Pale slabs, two to a bay, with a kerb along the path.
   for (const i of both)
     for (let k = 0; k < 3; k++)
-      parts.push(slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) => paving(x + i * 7, z + k * 3)))
+      parts.push(
+        slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) =>
+          paving(x + i * 7, z + k * 3),
+        ),
+      )
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
-  parts.push(slab(0, 5.2, -2.1, L, 0.1, 3.9, 0xffffff), slab(0, 4.97, -0.14, L, 0.6, 0.03, 0x2a2724), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
+  parts.push(
+    slab(0, 5.2, -2.1, L, 0.1, 3.9, 0xffffff),
+    slab(0, 4.97, -0.14, L, 0.6, 0.03, 0x2a2724),
+    slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4),
+  )
   // A shallow beam from each post to the wall.
   parts.push(slab(-L / 2, 4.95, -1.9, 0.3, 0.26, 3.7, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
@@ -544,7 +552,13 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
 // Roses and creepers in the trough above the tiles, thin in A45489 and thick
 // beyond the Dutch door in A46154.
 function roses(y: number, z: number, i: number) {
-  ledge(0, y, z, L, { depth: 0.3, rise: 0.5 + 0.14 * ((i * 7) % 3), drop: 0.6, flowers: i % 3 ? 'salmon' : 'mixed', bloom: 0.35 })
+  ledge(0, y, z, L, {
+    depth: 0.3,
+    rise: 0.5 + 0.14 * ((i * 7) % 3),
+    drop: 0.6,
+    flowers: i % 3 ? 'salmon' : 'mixed',
+    bloom: 0.35,
+  })
 }
 
 function court(width: number) {
@@ -553,6 +567,7 @@ function court(width: number) {
   // Paving with a panel of lawn, enclosed by hedges.
   box(0, 0.01, mid, width, 0.05, -deep, 0xc8bda8)
   box(0, 0.05, mid - 0.6, width - 4.6, 0.05, 11.2, 0x647b3e)
+  lawn(0, mid - 0.6, width - 4.6, 11.2, 0.103)
   hedge(0, 0.05, back + 0.7, width - 0.8, 2.3, 0.9)
   for (const i of both) hedge(i * (width / 2 - 1.8), 0.05, mid - 0.8, 0.6, 0.75, 9.8)
   blooms(0, 0.08, mid + 4.5, width - 6, 0.5, 0.8, [0xc8432f, 0xe7a54a, 0xe8dccb], false)
@@ -587,6 +602,7 @@ function sculptureCourt(width: number) {
   box(-7, 0.05, -18.45, 0.75, 0.55, 5.6, 0x5d6f66)
   hedge(-7, 0.5, -18.45, 0.7, 1.15, 5.5)
   box(-2.7, 0.05, -17.45, 5.6, 0.06, 5.7, 0x6a7d45)
+  lawn(-2.7, -17.45, 5.6, 5.7, 0.113)
   planting('ball', -2.7, 0.1, -19.4, 1.9, 1.5, 1.9)
   relief('gallery-fountain', fountain, -2.7, 0.05, -17.4, 1, 1, 1, white)
   // A47175S looks north through this gate to the Dutch door.
