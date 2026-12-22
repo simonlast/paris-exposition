@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { shoes } from '../src/cecilPlan.ts'
 import { decorator } from '../src/herbstPlan.ts'
 import { centralAt, deck, galleryAt, portals, westAxis } from '../src/model.ts'
 import { lens } from '../tools/lens.mjs'
@@ -597,8 +598,10 @@ function checkEastFrames(scene) {
       // Cécil has a single, small glazed case between two opaque folded
       // wings. The other eleven openings have full-width glazing.
       if (x > 8 && x < 9 && Math.abs(z - 31) < 0.2 && span < 2) {
+        const { left, right, bottom, top, lip } = shoes.box
         assert.ok(
-          Math.abs(span - (0.863 * 5.2) / 5.75) < 1e-5 && Math.abs(matrix.elements[5] - 1.05) < 1e-5,
+          Math.abs(span - ((right - left - 2 * lip) * 5.2) / 5.75) < 1e-5 &&
+            Math.abs(matrix.elements[5] - (top - bottom - 2 * lip)) < 1e-5,
         )
         cecil++
       }
