@@ -338,7 +338,7 @@ const paint = `
   }
   diffuseColor=vec4(tint,1.);
 `
-export function massMaterial(name = 'monument', perMetre?: number) {
+export function massMaterial(name = 'monument', perMetre?: number, tall = false) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9 })
   mat.name = name
   mat.customProgramCacheKey = () => name
@@ -356,7 +356,7 @@ export function massMaterial(name = 'monument', perMetre?: number) {
         .replace('#include <color_fragment>', paint)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93,.08,gloss);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metal;')
-        .replace('#include <opaque_fragment>', distantAir(perMetre))
+        .replace('#include <opaque_fragment>', distantAir(perMetre, tall))
   }
   return mat
 }

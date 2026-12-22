@@ -45,6 +45,9 @@ function exposure(id: string) {
     case 'A45525':
     case 'A46137S':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // A veiled July sky over the quay. The front has no cast shadow.
+    case 'A45693S':
+      return { sun: paris(198, 9.5), haze: 0.88, strength: 1.3, sky: 0.92, environment: 0.76 }
     // Summer morning. The hoods throw their shadow down to the left.
     case 'A46338S':
       return { sun: paris(195, 9.9), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.7 }
@@ -204,6 +207,17 @@ function exposure(id: string) {
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
     case 'A47092S':
       return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
+    // The two avenue plates are so exposed that sunlit and shaded plaster are
+    // both white, so the hour is chosen to graze the carving. A46211S has the
+    // morning sun of its shadows, and A47973 the portal still in shade.
+    case 'A46200':
+      return { sun: paris(249, 13.2), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
+    case 'A46211S':
+      return { sun: paris(249, 9.8), haze: 0.62, strength: 4, sky: 0.86, environment: 0.7 }
+    case 'A46213S':
+      return { sun: paris(249, 13.3), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
+    case 'A47973':
+      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2 }
     case 'A47970':
       return { sun: paris(262, 9), haze: 0.6, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A45517S':
@@ -219,6 +233,9 @@ function exposure(id: string) {
     case 'A47171':
     case 'A47125S':
     case 'A73775XS':
+    case 'A73293':
+    case 'A45684S':
+    case 'GARVEST-1925':
       return { sun: paris(id < 'A4716' ? 272 : 280, 13), haze: 0.97, strength: 0.6, sky: 1.1, environment: 0.95 }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
@@ -238,6 +255,10 @@ function exposure(id: string) {
     // about 30 mm to the left and 12 mm down for 65 mm of depth.
     case 'CH-Simultane':
       return { sun: paris(285, 15.2), haze: 0.86, strength: 1.5, sky: 1.35, environment: 1.2 }
+    // The cut edges of the letters are dark at the top and left, under a bright
+    // even sky: a veiled morning sun from the south-east.
+    case 'CNAM-XI-17':
+      return { sun: paris(200, 9.6), haze: 0.86, strength: 1.9, sky: 1.7, environment: 1.4 }
     // The passage lies in open shade. The plate shows no cast shadow at all.
     case 'CNAM-XI-10':
       return { sun: paris(200, 11), haze: 0.93, strength: 1.2, sky: 1.75, environment: 1.5 }

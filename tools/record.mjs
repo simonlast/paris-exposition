@@ -80,6 +80,13 @@ for (const [id, v] of Object.entries(views)) {
     )
   for (const j of v.verdicts)
     need(
+      (j.close ?? []).every(
+        (c) => c.name && [c.real, c.true ?? true].every((x) => typeof x === 'boolean'),
+      ),
+      'a close-up needs a name, "real" and, beside a photograph, "true"',
+    )
+  for (const j of v.verdicts)
+    need(
       Object.entries(j.parts ?? {}).every(([part, n]) => parts.includes(part) && n >= 0 && n <= 4),
       `grade these parts from 0 to 4: ${parts.join(', ')}`,
     )
@@ -146,7 +153,16 @@ for (const owner of owners) {
             const why = j.aside?.[i + 1]
             return `${i + 1}. ${f}${why ? ` *Does not count: ${why}*` : ''}`
           })
-          return [title, graded.join(' · '), finds.join('\n')].filter(Boolean).join('\n\n')
+          // Up close: would it pass for a photograph, and is it the same thing?
+          const close = (j.close ?? []).map(
+            (c) =>
+              `| ${cell(c.name)} | ${c.real ? 'pass' : 'fail'} | ${c.true === undefined ? '' : c.true ? 'pass' : 'fail'} | ${cell(c.worst)} |`,
+          )
+          if (close.length)
+            close.unshift('| Up close | Real | Accurate | Worst detail |', '|---|---|---|---|')
+          return [title, graded.join(' · '), finds.join('\n'), close.join('\n')]
+            .filter(Boolean)
+            .join('\n\n')
         })
         .join('\n\n'),
       v.next ? `**Next:** ${v.next}` : '',

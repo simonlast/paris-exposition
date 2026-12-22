@@ -105,6 +105,7 @@ for (const s of all) {
   need(types.includes(s.type), 'unknown type ' + s.type)
   need(s.title, 'no title')
   need(/^https?:\/\//.test(s.link ?? ''), 'no link')
+  if (/^https?:\/\/[^/]+\/?$/.test(s.link ?? '')) need(false, 'links to a home page, not to the item')
   need(licences[s.licence], 'no listed licence (' + s.licence + ')')
   need(s.supports.length, 'does not say what it supports')
   for (const id of s.supports) need(id === '*' || known.has(id), 'unknown subject ' + id)
