@@ -67,5 +67,33 @@
   "supports": [
    "13"
   ]
+ },
+ "A45415": {
+  "supports": [
+   "8",
+   "mural-wine-court"
+  ],
+  "shows": "West court from the garden, with the painted wall in full.",
+  "files": [
+   "paintings/adler.webp"
+  ]
+ },
+ "A46154": {
+  "supports": [
+   "8",
+   "mural-wine-court"
+  ]
+ },
+ "A47175S": {
+  "supports": [
+   "8",
+   "mural-wine-court"
+  ]
+ },
+ "A47176S": {
+  "supports": [
+   "8",
+   "mural-wine-court"
+  ]
  }
 }
