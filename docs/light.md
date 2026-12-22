@@ -28,6 +28,10 @@ How the scene is lit, what is settled, and how to check it. Bakes are run by the
 
 The last command writes the live picture, the same picture under path-traced light and a map of the difference to `.test/light/compare`. Red is too bright and blue too dark. Views are in `tools/light/views.json`. Run the bake and the tracer alone: they share about 2 GB of triangles.
 
+## The hour of a photograph
+
+`python3 tools/light/hours.py A47100:267` draws a photo's view with the sun at every hour of its day, beside the plate. Pick the tile whose shadows fall as in the plate and set that hour in `src/parisLight.ts`. The number is the day of the year; the museum's list dates its plates. It needs the triangles of `node tools/bounce.mjs`. A wrong hour looks like wrong paint: the Polish court wall was grey, and the Polish hall dull, until the sun stood where it did in July 1925.
+
 ## Checking the paint in the bake
 
     node tools/bounce.mjs
