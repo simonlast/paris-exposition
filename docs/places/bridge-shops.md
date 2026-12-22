@@ -9,7 +9,7 @@
 
 |      Plot | Shop                                          | Evidence | What we have                                                | State         |
 | --------: | --------------------------------------------- | -------- | ----------------------------------------------------------- | ------------- |
-|         1 | A. A. Hébrard, bronzes                        | None     | Hébrard's own casts survive in museums                      | stand-in      |
+|         1 | A. A. Hébrard, bronzes and silver             | Partly   | Report V-XXXI: a vase and a basket. Marinot's glass         | **done**      |
 |         2 | Lalique, glass                                | None     | Surviving pieces of 1925                                    | stand-in      |
 |         3 | Fourrures Blondell                            | Partly   | L'Illustration: mink cape. Herbst album, plate 35           | stand-in      |
 |         4 | Charles Bernel                                | None     |                                                             | stand-in      |
@@ -68,4 +68,10 @@ L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des
 
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
 
-Look in books on the craft as well as in books on shops. Kiss's display was in a book on ironwork. Leads: Révillon in the [1925 report, volume IX](https://cnum.cnam.fr/redir?4XAE94.9), plate XXI. Hébrard in [volume V](https://cnum.cnam.fr/redir?4XAE94.5), plate XXXI.
+Look in books on the craft as well as in books on shops. Kiss's display was in a book on ironwork.
+
+## What we know for the next ones
+
+- **Révillon.** [L'Illustration, 31 October 1925](https://hprints.com/en/item/49225/La-Fourrure-a-lExposition-internationale-des-Arts-decoratifs-et-industriels-modernes-1925-Fur-Coats) shows a room of its own: paper with large flowers in an ogee net, a tall mirror with a carved crest that reflects the second figure, a divan with a sunburst cushion, dark carpet. An ermine coat over a skirt of dark and white bands, and a long evening coat edged with mauve hare. That this is the bridge shop is likely, not stated under the picture. The [1925 report, volume IX, plate XXI](https://cnum.cnam.fr/redir?4XAE94.9) adds a cape in colour: bleached squirrel, brown to pink-beige velvet, gold sequins.
+- **Hébrard.** The [1925 report, volume V, plate XXXI](https://cnum.cnam.fr/redir?4XAE94.5) shows a copper vase inlaid with silver and a silver basket with grapes, both by Jean Serrière. Maurice Marinot's glass was in this very shop, says the [Marinot chronology, page 5](https://lestanzedelvetro.org/wp-content/uploads/2021/06/CS_Marinot_eng-2.pdf#page=5). Built from these, with a relief by Degas that the foundry cast in 1920. Bugatti's animals and the dancers wait until a good open 3D scan exists.
+- **Baignol & Farjon.** A [nib display of the firm](https://ecolemusee.boulogne-sur-mer.fr/presentoir-plumes-metalliques-baignol-et-farjon/) survives.

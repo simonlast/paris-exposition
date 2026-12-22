@@ -13,6 +13,7 @@ import { fourruresMax } from './max.ts'
 import { weilSetback } from './weilPlan.ts'
 import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
+import { hebrard } from './hebrard.ts'
 import { tetard } from './tetard.ts'
 import { eastBay, eastEnd, eastPair } from './eastStock.ts'
 import { westBay, westEnd, westShallow, redfernSide } from './westDisplay.ts'
@@ -749,6 +750,7 @@ function block(
       if (side < 0 && z === -galleryAt(-1, -1).edges[1]) return jungmann(put, m, cube, plane)
       room(2.95, 4.18, 0x372d22)
       if (side > 0 && detail) return tetard(put, m, cube, plane)
+      if (side > 0 && z < -60) return hebrard(put, m, plane)
       if (side > 0) eastEnd(put, m, cube, z)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
       if (side < 0) westEnd(put, m, cube, z, dir)
@@ -1195,6 +1197,10 @@ export function street(scene: T.Scene, m: Finishes) {
     {
       site: new T.Vector3(14, 2, -19.5),
       stock: m.kiss.filter((s) => !/wood/.test(s.geometry.name)),
+    },
+    {
+      site: new T.Vector3(11.25, 2, -61.5),
+      stock: m.hebrard.filter((s) => !/wood/.test(s.geometry.name)),
     },
     {
       site: new T.Vector3(-11.25, 2, -35.2),

@@ -39,10 +39,20 @@ import batikPrintsURL from './batik.webp?url'
 import { atelier } from './batikPlan.ts'
 import kissURL from './kiss.bin?url'
 import kissPrintsURL from './kiss.webp?url'
+import hebrardURL from './hebrard.bin?url'
+import hebrardPrintsURL from './hebrard.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
-import { batikFinishes, enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
+import {
+  batikFinishes,
+  enamelFinishes,
+  hebrardFinishes,
+  kissFinishes,
+  loadStock,
+  maxFinishes,
+  weilFinishes,
+} from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -75,7 +85,10 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
-    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss' | 'batik', ReturnType<typeof loadStock>>
+    Record<
+      'simultane' | 'weil' | 'emailles' | 'max' | 'kiss' | 'hebrard' | 'batik',
+      ReturnType<typeof loadStock>
+    >
   > = {},
 ) {
   const loader = new Pictures()
@@ -137,6 +150,7 @@ export async function streetMaterials(
     emailles,
     max,
     kiss,
+    hebrard,
     batik,
     castNormals,
     castTone,
@@ -175,6 +189,7 @@ export async function streetMaterials(
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
+    displays.hebrard ?? loadStock(loader, hebrardURL, hebrardPrintsURL, 'Hébrard', hebrardFinishes),
     displays.batik ?? loadStock(loader, batikURL, batikPrintsURL, 'Batik', batikFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -587,6 +602,7 @@ export async function streetMaterials(
     emailles,
     max,
     kiss,
+    hebrard,
     batik,
     linaSky,
     fanSky,
