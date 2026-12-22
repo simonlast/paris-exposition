@@ -49,5 +49,7 @@ test('a failing carving may give way to a less bad one', () => {
     faults(['a'], { a: { shape: 'now', verdict: 'fail', bad: 3, ...row } }, now, yes).length
   assert.equal(said({ instead: { shape: 'old', bad: 4 } }), 0)
   assert.equal(said({ instead: { shape: 'old', bad: 3 } }), 1)
-  assert.equal(said({ human: true, instead: { shape: 'old', bad: 4 } }), 1)
+  const human = { human: true, instead: { shape: 'old', bad: 4 } }
+  assert.equal(said(human), 1)
+  assert.equal(said({ ...human, ratios: { plate: 'A1', head: [14, 14], headWidth: [11, 11] } }), 0)
 })
