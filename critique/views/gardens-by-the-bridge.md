@@ -437,6 +437,18 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beau
 6. Zigzag relief under the upper cornice and the dark railing at the right end of the hedge are missing
 7. Jars are visibly polygonal; wall ornament reads as printed
 
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The relief on the walls reads as one thin line drawing repeated, without a cut edge, and the zigzag under the cornice is a hairline instead of a band
+2. The sunlit wall round the name is burnt out, with blank white panes, and the sky is plain white
+3. A smooth mown strip runs through the lawn at the left, the grass blades are pale spikes, and a white sliver lies at the bottom left edge
+4. The scrolls on the arcade are flat cut-outs, the grapes plain grey balls, and the piers are strongly fluted with orange rings where the plate shows plain dark piers
+5. The big jar has a faceted outline and stands in the plants instead of on the stone
+6. The flower border under the hedge is a flat, even band of pale mint
+7. The recess on the upper right block is nearly black
+
 **Next:** Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.
 
 ## A47206S

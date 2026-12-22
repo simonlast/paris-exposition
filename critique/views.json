@@ -6348,6 +6348,31 @@
      "Jars are visibly polygonal; wall ornament reads as printed"
     ],
     "holds": "Without walking views. Won against arcade e27785af on both counts for its planting: full terraces, loose hedge and flower bands."
+   },
+   {
+    "release": "release-25",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The relief on the walls reads as one thin line drawing repeated, without a cut edge, and the zigzag under the cornice is a hairline instead of a band",
+     "The sunlit wall round the name is burnt out, with blank white panes, and the sky is plain white",
+     "A smooth mown strip runs through the lawn at the left, the grass blades are pale spikes, and a white sliver lies at the bottom left edge",
+     "The scrolls on the arcade are flat cut-outs, the grapes plain grey balls, and the piers are strongly fluted with orange rings where the plate shows plain dark piers",
+     "The big jar has a faceted outline and stands in the plants instead of on the stone",
+     "The flower border under the hedge is a flat, even band of pale mint",
+     "The recess on the upper right block is nearly black"
+    ],
+    "holds": "The crown of the roof has its tone, relief and windows again, and the stepped mass, planted terraces, hedge, steps and arcade follow the photograph closely"
    }
   ],
   "pictures": [
