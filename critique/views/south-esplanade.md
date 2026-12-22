@@ -1723,6 +1723,17 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47170/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47170/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47170/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47170/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 75 | 73 | 74 | 74 |  |
 
+## A47208
+
+**Sèvres · The lily pool in October** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47208.webp" width="300" alt="Photograph A47208"> |  |
+| Outline score |  |
+
+**Next:** Move the pool about 1 m south with its cameras, and make the shrubs round and full.
+
 ## A47965S
 
 **French gallery · Decorators’ court** · matters 3 of 5
@@ -1760,6 +1771,17 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/A47983.webp" width="300" alt="Photograph A47983"> | <img src="../../critique/pictures/A47983/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
+
+## CNAM-II-12
+
+**Sèvres · A corner pool and its lilies** · matters 4 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-12.webp" width="300" alt="Photograph CNAM-II-12"> |  |
+| Outline score |  |
+
+**Next:** The near vase stands in front of the pots; the photograph shows it at the edge.
 
 ## pc-christofle
 

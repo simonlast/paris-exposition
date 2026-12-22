@@ -100,7 +100,7 @@ export const solids: Record<string, Solid[]> = {
       // Thinner than they are, because two photographers stood close: A47088S inside
       // the south piers, A45505 between two northern piers with the lens over the hedge.
       ...piers.x.map((x) => ({ x, z: v * piers.z, w: 0.55, d: 0.28 })),
-      ...[-1, 1].map((u) => ({ x: u * 8.4, z: v * 8, w: 10.5, d: 0.3 })),
+      ...[-1, 1].map((u) => ({ x: u * 6.03, z: v * 8, w: 5.75, d: 0.3 })),
       ...[-1, 1].map((u) => ({ x: u * 2.07, z: v * piers.z, w: 1.6, d: 0.28 })),
       ...[-1, 1].flatMap((u): Solid[] => {
         const at = (x0: number, x1: number, z0: number, z1: number): Solid => ({
