@@ -1304,22 +1304,27 @@ function garden() {
       const house = k === 2
       relief('vacherot-flight' + house, () => flight(!house), 0, 0, 0, 1, 1, 1, 0xffffff)
       if (!house) pergola()
-      if (k === 1) grow('spruce', [{ x: -5.4, y: -0.05, z: 7.7, size: 0.42, height: 0.75, turn: 2.2 }])
+      if (k === 1) grow('spruce', [
+        { x: 6.1, y: -0.05, z: 7.6, size: 0.6, height: 0.7, turn: 2.2 },
+        { x: 6.9, y: -0.05, z: 8.0, size: 0.5, height: 0.4, turn: 4.4 },
+        { x: 4.7, y: -0.05, z: 7.9, size: 0.34, height: 0.24, turn: 0.9 },
+      ])
       for (const s of both) {
         pot(s * 1.765, court.plinth.top, 5.96, k)
         // A45489 shows no clipped hedge along the gallery walk. Dark loose shrubs
         // stand there, and one feathery conifer taller than the pergola.
         if (k !== 1) hedge(s * 5.35, half + 0.34, 6.8, 0.6, 1.08)
-        else
+        // South of the pergola the piers stand open to the ground.
+        else if (s < 0)
           grow(
-            s > 0 ? 'laurel' : 'privet',
+            'laurel',
             Array.from({ length: 9 }, (_, i) => ({
               x: s * (2.55 + 0.68 * i),
               y: -0.02,
               z: half + 0.1 + 0.18 * Math.sin(i * 2.3),
               turn: i * 2.4,
-              size: (s > 0 ? 0.72 : 1.1) + 0.08 * Math.sin(i * 5.1),
-              height: (1.65 + 0.25 * Math.sin(i * 3.7)) / (s > 0 ? 2.3 : 0.98),
+              size: 0.72 + 0.08 * Math.sin(i * 5.1),
+              height: (1.65 + 0.25 * Math.sin(i * 3.7)) / 2.3,
             })),
           )
       }

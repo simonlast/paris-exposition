@@ -86,7 +86,7 @@ for (const [key, side, x] of [
     if (key === '8NW' && r.from === 3) {
       // The two fences with the hedges about them, either side of the gate.
       for (const i of [-1, 1]) {
-        list.push({ x: -54.98 + i * 4.6 - x, z: 336.05 - z, w: 5.6, d: 6.1 })
+        list.push({ x: -54.98 + i * 4.6 - x, z: 337.1 - z, w: 5.6, d: 6.6 })
         // Seat, pot and tub along the foot of the Dutch front.
         list.push({ x: -54.98 + i * 5.03 - x, z: 327.05 - z, w: 3.1, d: 0.85 })
         list.push({ x: -54.98 + i * 2.75 - x, z: 327.2 - z, r: 0.4 })

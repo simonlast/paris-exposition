@@ -232,7 +232,9 @@ function exposure(id: string): {
     case 'A46154':
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
-      return { sun: paris(280, 12), haze: 0.94, strength: 1.6, sky: 0.86, environment: 0.7 }
+      // The plate has no cast shadow at all, on a clouded October day. A higher
+      // sun keeps the shadow of the court's south side off the gate.
+      return { sun: paris(200, 12.4), haze: 0.97, strength: 1.6, sky: 0.86, environment: 0.7 }
     // The dome's shadow falls to the left as far as the plate shows it at 9.6 h
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':

@@ -16,7 +16,7 @@ import numpy as np
 plates = Path(sys.argv[1])
 out = Path(__file__).resolve().parent.parent / 'public/paintings'
 W, H = 464, 878
-clay = np.float32([0.64, 0.46, 0.29])  # linear, the lit clay of A46154
+clay = np.float32([0.37, 0.205, 0.13])  # linear, between the sunlit clay of A46154 and the dark one of A45489
 
 
 def linear(a):
@@ -86,7 +86,7 @@ g = even(g)
 rim = (np.abs(np.arange(H)[:, None] - edge[None]) < 5).astype('u1')
 rim[50:92, 84:120] = 1
 g = cv2.inpaint((np.clip(g, 0, 2) * 127).astype('u1'), rim, 5, cv2.INPAINT_TELEA) / 127
-save('pays-bas-west', g.astype('f4'), .85)
+save("pays-bas-west", g.astype("f4"), .6)
 
 # East panel. The slanting view is laid on the square one by four points of the
 # carving: two forks of the branch, a shoulder and a hand.
@@ -113,4 +113,4 @@ cv2.circle(spot, (357, 191), 12, 1, -1)
 a = cv2.inpaint((np.clip(a, 0, 2) * 127).astype('u1'), spot, 5, cv2.INPAINT_TELEA) / 127
 # The square view is flat and hazy, so its contrast is matched to the other.
 a = 1 + (a - 1) * 1.9
-save('pays-bas-east', a * seen + b * (1 - seen), 1)
+save('pays-bas-east', a * seen + b * (1 - seen), .7)
