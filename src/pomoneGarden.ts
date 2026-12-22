@@ -1,4 +1,5 @@
-import { lawn, turfed } from './gardens.ts'
+import { chair } from './life/index.ts'
+import { turfed } from './gardens.ts'
 import { wireChairs } from './pomoneWire.ts'
 import { gardenFinish } from './pomoneBeds.ts'
 import {
@@ -18,7 +19,6 @@ import {
   CylinderGeometry,
   BoxGeometry,
   type Scene,
-  type Texture,
   type MeshStandardMaterial,
   Vector2,
 } from 'three'
@@ -250,21 +250,7 @@ function foldingChairs() {
   for (const [x, z, bearing] of southSeats) foldingChair(x, z, bearing, southernTerrace.height)
 }
 function foldingChair(x: number, z: number, bearing: number, y: number) {
-  group(x, y, z, bearing, () => {
-    const iron = 0x4e493d,
-      ash = 0xac8861
-    for (const sign of [-1, 1]) {
-      const a = sign * 0.187
-      beam(a, 0, 0.203, a, 0.442, -0.185, 0.019, 0.022, iron)
-      beam(a, 0.439, -0.184, a, 0.813, -0.251, 0.019, 0.021, iron)
-      beam(a + sign * 0.018, 0, -0.209, a + sign * 0.018, 0.438, 0.191, 0.016, 0.022, iron)
-      box(a, 0.419, 0, 0.025, 0.019, 0.409, iron)
-      box(sign * 0.196, 0.217, 0.01, 0.044, 0.032, 0.032, iron)
-    }
-    for (let i = 0; i < 6; i++) box(0, 0.437, i * 0.069 - 0.173, 0.42, 0.016, 0.059, ash)
-    for (let i = 0; i < 2; i++)
-      box(0, 0.701 + i * 0.064, -0.222 - i * 0.012, 0.416, 0.05, 0.016, ash, 0, -0.178)
-  })
+  chair('slat', x, z, bearing + 180, y)
 }
 
 // The two diagonal courses narrow where they meet. A47153S resolves the
@@ -333,7 +319,6 @@ export function forecourtFurniture() {
 
 export function pomoneGarden(
   scene: Scene,
-  leaves: Texture,
   stucco: MeshStandardMaterial,
   charts: Chart,
 ) {
@@ -368,35 +353,40 @@ export function pomoneGarden(
   // Raised return at the far left of A45587S.
   box(36.498, 0, 127.989, 1.236, 0.687, 2.796, pale)
   box(36.498, 0.687, 127.989, 1.249, 0.021, 2.813, rim)
-  box(36.017, 0, 134.42, 1.897, 0.026, 10.03, 0x52602f)
-  // At the apron the turf runs diagonally to the paving. Floor rays
-  // through (465,1634) and (708,1801) of A45587S bound the visible strip.
+  // At the apron the turf of the great lawn runs down to the paving without a
+  // kerb, along a diagonal. Floor rays through (465,1634) and (708,1801) of
+  // A45587S bound its edge, and the plate shows its near corner cut square.
+  const rows = Array.from({ length: 27 }, (_, i) => 129.45 + (12.75 * i) / 26)
+  const inner = (z: number) => Math.min(37.1, 37.1 + (10.5 / 11.5) * (z - 133.9)) - 0.35
+  const outer = (z: number) => (z < 139.4 ? 37.53 + 0.0618 * (z - 129.47) : 38.14 - 0.33 * (z - 139.4))
+  const slope = (x: number, z: number) => 0.012 + 0.19 * Math.min(1, Math.max(0, (outer(z) - x) / (outer(z) - inner(z))))
   relief(
-    'pomone-turf',
+    'pomone-bank',
     () => {
-      const g = new BoxGeometry(),
-        p = g.attributes.position
-      for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) < 0 ? 0 : 0.875 + 0.6 * p.getZ(i))
+      const xyz: number[] = [],
+        index: number[] = []
+      rows.forEach((z, j) => {
+        for (let i = 0; i <= 8; i++) {
+          const x = inner(z) + ((outer(z) - inner(z)) * i) / 8
+          xyz.push(x, slope(x, z), z)
+          if (i && j) index.push(9 * j + i - 10, 9 * j + i - 1, 9 * j + i - 9, 9 * j + i - 9, 9 * j + i - 1, 9 * j + i)
+        }
+      })
+      const g = new BufferGeometry()
+      g.setAttribute('position', new Float32BufferAttribute(xyz, 3))
+      g.setIndex(index)
       g.computeVertexNormals()
       return g
     },
-    36.95,
-    0.009,
-    134.24,
+    0,
+    0,
+    0,
     1,
-    0.018,
-    9.54,
-    0x556130,
+    1,
+    1,
+    0x4c5a2c,
   )
-  lawn(36.017, 134.42, 1.897, 10.03, 0.03)
-  turfed(
-    [
-      [36.95, 129.47],
-      [37.53, 129.47],
-      [38.12, 139.01],
-      [36.95, 139.01],
-    ],
-    () => 0.03,
-  )
-  gardenFinish(scene, leaves, stucco)
+  // The blades reach over both edges.
+  turfed([...rows.map((z) => [inner(z) - 0.68, z] as const), ...rows.slice().reverse().map((z) => [outer(z) + 0.13, z] as const)], slope, { trim: true })
+  gardenFinish(scene, stucco)
 }

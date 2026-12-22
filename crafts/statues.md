@@ -9,7 +9,7 @@ Never model a figure or a carving by hand. Take the form from the photograph, ba
 - **Look for the real piece first.** Name the work and the sculptor. A surviving cast or an open scan beats any reconstruction.
 - **Carving on a wall.** `tools/sculpture/relief.py` solves a height for every point from the light and shade in the largest square-on plate, then `panel.py` packs it. It takes about a minute and wants 500 photo pixels or more across the panel.
 - **Figure seen from several sides.** `cut.py`, `trellis.py`, `pack.py`, then `fit.py` for size and place. It takes about 30 minutes on a CPU. The far side is always a guess.
-- **Reading a repeat through the grain.** Lay every repeat of a pattern over one another, folding mirrored halves, and average them. Then compare the result between photographs. It shows relief that no single repeat does. First used on the Gant tiles.
+- **Reading a repeat through the grain.** Lay every repeat of a pattern over one another, folding mirrored halves, and average them. Then compare the result between photographs. It shows relief that no single repeat does. First used on the Gant tiles, then on the arches and piers of the bridge (`tools/sculpture/bridge_casts.py`).
 - **Tone.** Laying the plate's own local tone lightly over the stone made the largest single gain in a carving's crispness.
 
 The full recipe is in `tools/sculpture/README.md`.
@@ -50,6 +50,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 - 22 December 2026, on the Lambert garden: “the statue's not perfect yet, but it's looking pretty good, to be honest”.
 - 22 December 2026: “we need to come up with state-of-the-art techniques for extracting these artistic pieces (murals, statues, ...) in a maximally lifelike way, where it actually expresses the artist and the exact details”.
 - 22 December 2026: the carved front of Belgium “needs a lot of work”, and at Weil the “carvings are not right”.
+- 22 December 2026, on the bridge: “You did a nice job on the fresco above the shops on the bridge”, but the one “on the pillar between the shops” and the one “in the big arch on the side” look “pretty bad”.
 
 ## Tried and dropped
 
@@ -58,6 +59,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 | Colour photographs on flat planes | The shading was in the colour, so shadows could never follow the sun |
 | Figures built from simple volumes | Read at once as mannequins. Pose and proportions were wrong |
 | Tracing a carving by hand as a chart of heights | Crisp, but the drawing was wrong, and mirroring one half invented the other |
+| Shading a carving with the plate's own soft tone and a soft height | Reads as dough. Cut the shadows with a clean edge and take the shade from the cut |
 | One pass from photograph to form | Right proportions, soft edges. Needs the second stage above |
 
 ## Next

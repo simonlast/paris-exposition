@@ -2,7 +2,15 @@ import * as T from 'three'
 import { box, group, oval, placement, relief } from './kit.ts'
 import type { Planting } from './foliage.ts'
 import type { PlantTextures } from './plantAtlas.ts'
-import { ballRadius, grow, plantBedding, tussockGLSL, tussocks, type Seedling } from './bedding.ts'
+import {
+  ballRadius,
+  grow,
+  plantBedding,
+  tuftLOD,
+  tussockGLSL,
+  tussocks,
+  type Seedling,
+} from './bedding.ts'
 
 // Beds, hedges, climbers and lawns. Constructors call these while they lay out
 // a garden, then plantGardens draws everything. World metres. Inside group()
@@ -96,6 +104,7 @@ export function blades(
   height: (x: number, z: number) => number,
   wild = false,
   size = 0.96,
+  mown = 1,
 ) {
   grow(
     wild ? 'rough' : 'sward',
@@ -104,7 +113,7 @@ export function blades(
       y: height(x, z),
       z,
       size,
-      height: uneven(x, z),
+      height: mown * uneven(x, z),
       turn: quarter(x, z),
       // Lie along the slope, or half of a tile would sink into it.
       tilt: new T.Vector3(
@@ -119,7 +128,7 @@ export function blades(
 export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
-  { wild = false, tile = 0.52, trim = false } = {},
+  { wild = false, tile = 0.52, trim = false, mown = 1 } = {},
 ) {
   const inside = (x: number, z: number) => {
     let odd = false
@@ -150,8 +159,8 @@ export function turfed(
               const small: [number, number] = [x + a, z + b]
               if (clear(...small, 0.17 * tile)) fine.push(small)
             }
-    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52))
-    return blades(at, height, wild)
+    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown)
+    return blades(at, height, wild, 0.96, mown)
   }
   for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
     for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
@@ -313,7 +322,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
-  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x1a2210)
+  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -345,7 +354,13 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
           turn: r() * 6.3,
           tilt: normal
             .clone()
-            .add(new T.Vector3(0.5 * (r() - 0.5) + 0.7 * east, 0.25 * r() + 0.7 * top, 0.5 * (r() - 0.5) + 0.7 * south))
+            .add(
+              new T.Vector3(
+                0.5 * (r() - 0.5) + 0.7 * east,
+                0.25 * r() + 0.7 * top,
+                0.5 * (r() - 0.5) + 0.7 * south,
+              ),
+            )
             .normalize(),
           shade: normal.y ? 0 : 0.25 * (1 - (py - y) / h),
         })
@@ -468,17 +483,18 @@ export function ball(x: number, z: number, y: number, size = 1) {
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S.
-export function bush(x: number, z: number, radius: number, h: number, y = 0) {
+export function bush(x: number, z: number, radius: number, h: number, y = 0, fine = false) {
   const r = dice(x, z)
-  // No two neighbours are of a kind.
-  const [kind, tall, wide] = (
-    [
+  // No two neighbours are of a kind. A `fine` thicket has small leaves only.
+  const mix = fine
+    ? ([['screen', 2.4, 0.9], ['privet', 0.98, 0.56]] as const)
+    : ([
       ['privet', 0.98, 0.56],
       ['laurel', 2.35, 0.95],
       ['privet', 0.98, 0.56],
       ['olive', 3.7, 1.35],
-    ] as const
-  )[Math.floor(4 * r())]
+    ] as const)
+  const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
     kind,
@@ -816,7 +832,7 @@ function turfMaterial(map: T.Texture) {
       )
     shader.fragmentShader =
       'varying vec2 vTurf;\n' +
-      '#define TUFT_LOD(s) max(0.,log2(length(fwidth(vTurf))*256./(s)))\n' +
+      tuftLOD('length(fwidth(vTurf))') +
       tussockGLSL +
       shader.fragmentShader
         .replace(
@@ -826,15 +842,16 @@ function turfMaterial(map: T.Texture) {
         // From above the gaps are too fine to see much sooner.
         float steep=smoothstep(.25,.8,abs(dot(normalize(vNormal),normalize(vViewPosition))));
         vec4 tuft=tussock(vTurf);
+        float strewn=shoots(vTurf,dFdx(vTurf),dFdy(vTurf));
         // Seen between the blades: shorter shoots, dead stalks and moss.
         vec3 scan=texture2D(map,vTurf/.62).rgb/textureLod(map,vTurf,9.).rgb;
         float litter=dot(scan,vec3(.3,.5,.2));
-        vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),tuft.x)*grassTone(tuft,.8)*shoots(vTurf)*mix(1.,litter,.25);
+        vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),tuft.x)*grassTone(tuft,.8)*strewn*mix(1.,litter,.25);
         // Where no blades stand, the same grass from afar, in the same light.
-        vec3 crown=vec3(.147,.158,.07)*mix(.86,1.12,tuft.x)*mix(1.,litter,.5*(1.-smoothstep(30.,70.,away)));
-        crown*=grassTone(tuft,1.);
+        vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,tuft.x)*mix(1.,litter,.5*(1.-smoothstep(30.,70.,away)));
+        crown*=grassTone(tuft,1.)*mix(1.,strewn/SHOOTS,.8);
         // It lightens with distance as the blades do.
-        float turfAway=smoothstep(3.,mix(17.,24.,steep),away);
+        float turfAway=smoothstep(1.5,mix(11.,17.,steep),away);
         diffuseColor.rgb=muted(mix(thatch,crown,turfAway));`,
         )
         .replace(

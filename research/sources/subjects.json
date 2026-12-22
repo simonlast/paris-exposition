@@ -1,7 +1,7 @@
 {
  "1": {
   "documented": "The front, turrets and fountain court follow colour photographs from June to September.",
-  "guessed": "The interior of the hall and most of its painted panels."
+  "guessed": "The interior of the hall."
  },
  "6": {
   "documented": "The tower profile and the west sculpture court follow colour photographs.",
@@ -332,10 +332,6 @@
   "name": "Home du Jour",
   "kind": "pavilion"
  },
- "pavilion-berry": {
-  "name": "Berry-Nivernais",
-  "kind": "pavilion"
- },
  "pavilion-renaissance": {
   "name": "La Renaissance de l’art français",
   "kind": "pavilion"
@@ -479,10 +475,6 @@
  },
  "halte-relais": {
   "name": "Halte-relais for motorists",
-  "kind": "pavilion"
- },
- "pavilion-bretagne": {
-  "name": "Maison de Bretagne",
   "kind": "pavilion"
  },
  "pavilion-esprit-nouveau": {

@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { relief } from '../kit.ts'
 import { dice, fuse, painted, type V3 } from '../southKit.ts'
+import { sage, tufted } from './potted.ts'
 
 type Leaf = {
   at: V3
@@ -199,25 +200,6 @@ const shapes: Record<string, () => T.BufferGeometry> = {
     }
     return spread(leaves, 242)
   },
-  // Low bush with broad dark red leaves, 0.38 m high. A47058S.
-  claret() {
-    const roll = dice(251),
-      leaves: Leaf[] = []
-    for (let i = 0; i < 300; i++) {
-      const t = roll() * 6.283,
-        q = Math.sqrt(roll()),
-        y = 0.05 + 0.33 * Math.sqrt(1 - 0.8 * q * q) * (0.45 + 0.6 * roll()),
-        r = 0.21 * q * (0.8 + 0.35 * roll())
-      leaves.push({
-        at: [Math.sin(t) * r, y, Math.cos(t) * r],
-        out: [Math.sin(t) * (0.4 + q), 0.7, Math.cos(t) * (0.4 + q)],
-        size: 0.024 + 0.018 * roll(),
-        tone: from([0x4a2a27, 0x57302b, 0x3b2220, 0x653c33, 0x4a3a28], roll()),
-        light: 0.55 + 1.35 * y,
-      })
-    }
-    return spread(leaves, 252)
-  },
   // Nasturtium mound, 1.2 m across, big round pale leaves.
   nasturtium() {
     const roll = dice(231),
@@ -274,9 +256,53 @@ const shapes: Record<string, () => T.BufferGeometry> = {
     }
     return fuse(...wood, spread(leaves, 242))
   },
+  // Dark growth hanging out of a trough, 0.6 m of it, thin enough to show the
+  // wall behind. A45486.
+  hanging() {
+    const roll = dice(243),
+      leaves: Leaf[] = [],
+      wood: T.BufferGeometry[] = []
+    for (let k = 0; k < 13; k++) {
+      const x = (roll() - 0.5) * 0.62,
+        long = 0.14 + 0.5 * roll() ** 1.4,
+        lean = (roll() - 0.5) * 0.22,
+        rise = 0.05 + 0.1 * roll(),
+        out = 0.1 + 0.08 * roll()
+      const at = (s: number): V3 =>
+        s < 0.35
+          ? [x, rise * Math.sin((s / 0.35) * 1.7), out * (s / 0.35)]
+          : [
+              x + lean * (s - 0.35),
+              rise - ((s - 0.35) / 0.65) * (long + rise),
+              out + 0.03 * Math.sin(s * 9),
+            ]
+      const stem = new T.CatmullRomCurve3(
+        [0, 0.2, 0.35, 0.6, 0.8, 1].map((q) => new T.Vector3(...at(q))),
+      )
+      wood.push(painted(new T.TubeGeometry(stem, 8, 0.003, 3), 0x4a4a30))
+      for (let j = 0; j < 30; j++) {
+        const s = roll(),
+          [a, b, c] = at(s)
+        leaves.push({
+          at: [a + (roll() - 0.5) * 0.08, b + (roll() - 0.5) * 0.05, c + (roll() - 0.5) * 0.06],
+          out: [roll() - 0.5, 0.35, 0.9],
+          size: 0.02 + 0.018 * roll(),
+          kind: 'round',
+          tone:
+            roll() < 0.05
+              ? from([0x8c2f2b, 0xa8453a], roll())
+              : from([0x36452a, 0x445534, 0x51613c, 0x2d3b25], roll()),
+        })
+      }
+    }
+    return fuse(...wood, spread(leaves, 244))
+  },
   // Loose pot plants with many open flowers.
   potted: () => bouquet([0xe08a35, 0xd9662c, 0xe8b04a, 0xdf7a3a], 261, 0.024),
   petunia: () => bouquet([0xeee6e4, 0xb59ac4, 0xd8c6dc, 0xf2ecea, 0x9a7db2], 262, 0.036),
+  // From A45514, see potted.ts.
+  tufted: () => tufted(205),
+  sage: () => sage(206),
   // Mixed bedding, 1.2 by 1.2 m, small stems and heads.
   bedding() {
     const roll = dice(251),

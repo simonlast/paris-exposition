@@ -115,6 +115,17 @@ varying vec3 vSpot, vPlace, vSide;
 
 float dice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 vec2 onFace(vec3 p,int axis){return axis==0?p.zy:(axis==1?p.xz:p.xy);}
+float grain3(vec3 p){
+  vec3 i=floor(p),f=fract(p);
+  f=f*f*(3.-2.*f);
+  vec4 a=vec4(dice(i.xy+i.z*37.),dice(i.xy+vec2(1.,0.)+i.z*37.),dice(i.xy+vec2(0.,1.)+i.z*37.),dice(i.xy+1.+i.z*37.));
+  float z=i.z*37.+37.;
+  vec4 b=vec4(dice(i.xy+z),dice(i.xy+vec2(1.,0.)+z),dice(i.xy+vec2(0.,1.)+z),dice(i.xy+1.+z));
+  vec4 c=mix(a,b,f.z);
+  return mix(mix(c.x,c.y,f.x),mix(c.z,c.w,f.x),f.y);
+}
+// A crease where smooth noise crosses its middle. w is its half width.
+float crease(float n,float w){return 1.-smoothstep(0.,w,abs(n-.5));}
 // Coverage of a line of half width w at distance d, no narrower than a pixel
 // and paler by the same factor.
 float hairline(float d,float w,float px){
@@ -152,10 +163,12 @@ Pane openPane(vec2 p,vec2 h,vec3 ray,vec3 sun,float seed,float shop,float px){
   vec2 q=p+lean*deep;
   if(!inside(q,h)){
     // The side of the opening. Take whichever wall the ray meets first.
-    vec2 reach=(h*sign(ray.xy)-p)/(ray.xy+vec2(1e-5));
+    // A level ray has to choose a wall too, or the row of the horizon burns white.
+    vec2 way=vec2(ray.x<0.?-1.:1.,ray.y<0.?-1.:1.);
+    vec2 reach=(h-p*way)/max(abs(ray.xy),vec2(1e-5));
     bool jamb=reach.x<reach.y;
     float z=min(reach.x,reach.y)*ray.z;
-    o.slope=jamb?vec3(-sign(ray.x),0.,0.):vec3(0.,-sign(ray.y),0.);
+    o.slope=jamb?vec3(-way.x,0.,0.):vec3(0.,-way.y,0.);
     vec2 hit=p+lean*z;
     vec2 from=hit+slant*z*.98;
     o.sun=sunny*float(inside(from,h+.001));
@@ -327,6 +340,44 @@ if(kind!=PLAIN){
       scale=.9;relief=.7;tint=.35;finishRough=.93;
       // A shade off white, or it burns out in full sun.
       diffuseColor.rgb*=.92;
+    }else if(skin==MARBLE){
+      relief=.08;tint=.03;finishRough=.3;
+      // One block of marble through the whole building, so veins pass round
+      // corners and from flute to flute. They lie aslant, as in plate 194.
+      vec3 bed=world-vec3(40.,0.,228.);
+      vec3 q=bed-.86*vec3(.46,.76,.46)*dot(bed,vec3(.46,.76,.46));
+      // Rough the bed at several sizes so that veins break and fork.
+      float drift=grain3(q*1.3+7.);
+      float rough=.55*grain3(bed*6.+3.)+.3*grain3(bed*13.+9.)+.15*grain3(bed*29.);
+      float close=1.-smoothstep(.012,.05,px);
+      if(vColor.g>.75){
+        float swell=smoothstep(.25,.75,grain3(bed*1.9+40.));
+        float broad=crease(grain3(q*3.4+1.5*drift+.62*rough),.02+.07*swell);
+        float fine=crease(grain3(q*8.7+1.6*drift+1.1*rough+11.),.05);
+        float smoke=smoothstep(.45,.9,grain3(q*4.4+1.2*drift+.8*rough+31.));
+        diffuseColor.rgb*=1.-vec3(.19,.175,.15)*broad*(.2+.8*swell)-vec3(.08,.074,.062)*fine*mix(.4,1.,close)*(1.-.6*swell)-vec3(.09,.083,.07)*smoke;
+        if(box){
+          // Slabs about 1.4 m long.
+          vec2 count=max(vec2(1.),floor(2.*reach/vec2(1.4,.95)+.5));
+          vec2 slab=2.*reach/count,at=spot+reach;
+          vec2 d=min(mod(at,slab),slab-mod(at,slab))+1.-step(vec2(.02),reach-abs(spot));
+          joint=.7*hairline(min(d.x,d.y),.0015,px);
+          tone=(dice(floor(at/slab)+vPart.w*71.)-.5)*.05;
+        }
+      }else{
+        // Breccia: angular pieces in a darker net.
+        vec3 cell=bed*10.+3.2*rough+.8*drift;
+        vec3 home=floor(cell);
+        float d1=9.,d2=9.,own=0.;
+        for(int k=0;k<27;k++){
+          vec3 o=home+vec3(float(k%3)-1.,float((k/3)%3)-1.,float(k/9)-1.);
+          vec3 at=o+.15+.7*vec3(dice(o.xy+o.z*7.),dice(o.yz+o.x*11.+3.),dice(o.zx+o.y*13.+5.));
+          float d=distance(at,cell);
+          if(d<d1){d2=d1;d1=d;own=dice(o.xz+o.y*17.);}else d2=min(d2,d);
+        }
+        float net=1.-smoothstep(.0,.03+.17*grain3(bed*4.)*rough*1.6,d2-d1);
+        diffuseColor.rgb*=(.9+.1*own*close+.1*drift)*(1.-vec3(.34,.37,.39)*net*(.35+.65*drift)*mix(.5,1.,close));
+      }
     }else if(skin==STAFF){
       // Plates about 2.4 by 1.45 m. The joints were stopped with plaster and
       // washed over, so most show only as a faint raised band. Some opened.
@@ -459,6 +510,8 @@ if(kind!=PLAIN){
     // reads as veined marble. On the wine towers of A45489 and A45415 even a
     // third of it looked like stained concrete, so keep a sixth.
     if(skin==PLASTER) cloud*=mix(1.,.16,whiteness);
+    if(skin==COAT) cloud*=.12;
+    if(skin==MARBLE) cloud*=.05;
      if(skin==COAT) cloud*=.12;
     if(skin==STAFF) cloud*=.28;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);

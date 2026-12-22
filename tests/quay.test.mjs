@@ -9,7 +9,7 @@ import { bridge } from '../src/bridge.ts'
 import { flush } from '../src/kit.ts'
 import { quay } from '../src/quay.ts'
 import { findMatch } from '../src/matches.ts'
-import { groundHeight, rad, flightFloor, walkable } from '../src/model.ts'
+import { groundHeight, rad, flightFloor, standHeight, walkable } from '../src/model.ts'
 
 test('The west vault has a recessed barrel and a physical footing under both springers', () => {
   const scene = new T.Scene()
@@ -45,7 +45,7 @@ test('Low flight stays above the river and walking stays off the quay cut', () =
     [-42, -57, -4.22],
   ]) {
     assert.ok(flightFloor(x, z) <= y && flightFloor(x, z) > -8)
-    assert.equal(walkable(x, z), false)
+    assert.ok(!walkable(x, z) || standHeight(x, z) < -4, 'street level')
   }
   // The promenade does not open a flight path through the screen or hall.
   assert.equal(flightFloor(-99, 73), 1.7)

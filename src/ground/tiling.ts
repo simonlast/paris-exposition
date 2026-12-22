@@ -1,5 +1,5 @@
 import layers from './layers.json' with { type: 'json' }
-import { quaySettsGLSL, concordeGLSL, chart, footwayGLSL } from './layout.ts'
+import { quaySettsGLSL, chart, footwayGLSL } from './layout.ts'
 
 // Mean albedo of each surface in linear light. The scans supply grain and
 // stone-to-stone variation. The plates supply the overall tone.
@@ -15,21 +15,26 @@ const vec = (v: number[]) => `vec3(${v.map((n) => n.toFixed(4)).join(',')})`
 const names = Object.keys(layers) as Layer[]
 export const layer = (name: Layer) => names.indexOf(name)
 
-export const groundPars = `
+// The scans on their own, for ground beyond the site.
+export const scanPars = `
 uniform highp sampler2DArray groundColour, groundRelief;
-uniform sampler2D wearMap, zoneMap;
 const float tileMetres[5]=float[5](${names.map((n) => layers[n].metres.toFixed(2)).join(',')});
 const vec3 tileTint[5]=vec3[5](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
+`
+
+export const groundPars = `
+${scanPars}
+uniform sampler2D wearMap, zoneMap;
 
 // Signed road distance, signed sett distance and distance to a footprint.
 ${quaySettsGLSL}
-${concordeGLSL}
 vec3 zoneAt(vec2 p){
   vec2 uv=(p-vec2(${chart.x.toFixed(1)},${chart.z.toFixed(1)}))/vec2(${(chart.width * chart.cell).toFixed(1)},${(chart.height * chart.cell).toFixed(1)});
   vec3 z=textureLod(zoneMap,uv,0.).rgb*${chart.range.toFixed(1)};
   z.xy=z.xy*2.-${chart.range.toFixed(1)};
-  // The chart ends before the Place de la Concorde. See the city's streets.
-  z.x=min(z.x,-concorde(p));
+  // Past the chart its last column runs on. The drive of the Cours-la-Reine
+  // ends before the ring of the Porte de la Concorde.
+  z.x=mix(z.x,8.,smoothstep(314.,322.,p.x)*step(p.y,0.));
   return vec3(z.x,min(z.y,quaySetts(p)),z.z);
 }
 ${footwayGLSL}

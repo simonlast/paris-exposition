@@ -10,10 +10,10 @@ const path = (n: number, at: (t: number) => P) => Array.from({ length: n + 1 }, 
 // A45536 separates the corner arches and shorter side blades.
 export function britishCrown(scene: T.Scene) {
   const parts = new Map<number, Mold>()
-  const pale = layer(parts, 0xc7af96),
-    trim = layer(parts, 0xaf9779),
+  const pale = layer(parts, 0xd0c0ab),
+    trim = layer(parts, 0xb5a48c),
     rim = layer(parts, 0x776458),
-    rose = layer(parts, 0xc08d78)
+    rose = layer(parts, 0xc4a897)
 
   // A closed section with independent normals at each fold. Winding
   // follows the perimeter in the horizontal (x,z) plane.

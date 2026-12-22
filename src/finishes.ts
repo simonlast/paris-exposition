@@ -15,8 +15,10 @@ export const finishes = {
   shopfront: 9,
   // Smooth white plaster a few months old, with no panel joints.
   coat: 10,
+  // Polished white marble with grey veins. A darker paint has a net of cracks.
+  marble: 11,
   // Large cast plates of staff on a timber frame, jointed and washed by hand.
-  staff: 11,
+  staff: 12,
 } as const
 export type Finish = keyof typeof finishes
 
@@ -33,6 +35,11 @@ const named = new Map<number, Finish>([
   [0xf3efe5, 'coat'],
   [0xf7f3ea, 'coat'],
   [0xd8d2c5, 'coat'],
+  // La Maîtrise: stairs, columns and parapets, then the backs of the porches.
+  [0xf0ece2, 'marble'],
+  [0xcfc6b4, 'marble'],
+  // The dark hall behind its open door. Any gloss would catch the low sun.
+  [0x0b0a08, 'coat'],
   // Belgium. La Construction moderne calls its walls large plates of staff on
   // a timber frame, with no imitation of stone.
   [0xdad0bf, 'staff'],
