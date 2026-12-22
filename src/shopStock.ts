@@ -11,6 +11,7 @@ export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth',
 export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
 
 export const maxFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'fur']
+export const batikFinishes: Finish[] = ['gloss', 'glaze', 'wood', 'goods', 'wax', 'cloth']
 
 export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = simultaneFinishes) {
   const words = 1 + 2 * finishes.length

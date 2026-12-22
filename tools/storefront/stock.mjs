@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Texture } from 'three'
 import {
+  batikFinishes,
   decodeStock,
   enamelFinishes,
   maxFinishes,
@@ -22,10 +23,12 @@ export const simultaneStock = read('simultane.bin')
 export const weilStock = read('weil.bin', 'Weil', weilFinishes)
 export const enamelStock = read('enamel.bin', 'Émaillés', enamelFinishes)
 export const maxStock = read('max.bin', 'MAX', maxFinishes)
+export const batikStock = read('batik.bin', 'Batik', batikFinishes)
 // Every display, for the tests and tools that build the street in Node.
 export const displays = {
   simultane: Promise.resolve(simultaneStock),
   weil: Promise.resolve(weilStock),
   emailles: Promise.resolve(enamelStock),
   max: Promise.resolve(maxStock),
+  batik: Promise.resolve(batikStock),
 }

@@ -56,7 +56,9 @@ export function stock(atlas) {
       for (let i = 0; i < nx; i++) o.f(rows[j][i], rows[j + 1][i], rows[j + 1][i + 1], rows[j][i + 1])
   }
   // A box whose worn arrises catch the light. Base at y = 0, front at +z.
-  function box(frame, w, h, d, side, face = side, bevel = 0.003, finish = 'goods', tint = 1) {
+  function box(frame, w, h, d, side, face = side, bevel = 0.003, finish = 'goods', tint = 1, print) {
+    // print is the size of the region in metres. Long faces then get a row of
+    // points at each repeat, where the mirrored print turns back.
     const b = Math.min(bevel, w / 3, h / 3, d / 3)
     for (const [n, sw, sh, sd] of [
       [0, w, h, d],
@@ -67,12 +69,17 @@ export function stock(atlas) {
       const m = frame.clone().multiply(new Matrix4().makeRotationY(n))
       const o = part(finish, n ? side : face, { frame: m, tint })
       const k = 0.12
+      const [across, along] = print ? [Math.ceil(sw / print[0]), Math.ceil(sh / print[1])] : [1, 1]
+      const [ku, kv] = print
+        ? [across > 1 ? across : sw / print[0], along > 1 ? along : sh / print[1]]
+        : [sw / k, sh / k]
+      const from = print && across === 1 ? random() * (1 - ku) : 0
       grid(
         o,
-        1,
-        1,
+        across,
+        along,
         (u, v) => [(u - 0.5) * (sw - 2 * b), b + (1 - v) * (sh - 2 * b), sd / 2],
-        (u, v) => (n || face === side ? [(u * sw) / k, (v * sh) / k] : [u, v]),
+        (u, v) => (n || face === side ? [from + u * ku, v * kv] : [u, v]),
       )
       o.done()
       const e = part(finish, side, { frame: m, tint: tint * 1.18 })
