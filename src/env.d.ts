@@ -12,3 +12,11 @@ declare module 'virtual:statues' {
   const url: string
   export default url
 }
+
+// Small versions of all large pictures behind each other, from tools/smallPictures.mjs.
+// For each: where it starts, its length, how often it was halved, the full width and
+// height, and whether it was averaged as colour. Empty while developing.
+declare module 'virtual:small-pictures' {
+  export const url: string
+  export const places: Record<string, [number, number, number, number, number, number]>
+}
