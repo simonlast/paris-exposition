@@ -4,47 +4,6 @@
 
 [All views](../climb.md)
 
-## A45504S
-
-**The avenue from its south end** · matters 5 of 5
-
-| Photograph | release 13 | release 15 | release 16 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> | <img src="../../critique/pictures/A45504S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45504S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45504S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 29 | 29 | 30 |
-
-**release 12, first look: 3 of 4 off**
-
-1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
-2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
-3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
-4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
-2. The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.
-3. The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.
-4. The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.
-5. The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.
-6. The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Dome and corner pavilion | fail | fail | A blank wall with drawn joints where the glazed corner door should be |
-| Wine tower and stepped gallery | fail | fail | A smooth green barrel roof in place of two tiers of windows |
-| Lamp and evergreens | fail | fail | Black cores inside sparse oversized leaves |
-| Stacked chairs and gravel | fail | fail | No chairs or tables at all |
-| Giant urns and the Grand Palais | fail | fail | Fused lobes like melted wax; bare dark cones without leaves |
-| East side of the avenue | fail | fail | A tall white front and a blank slab hide the low pavilion |
-| Road | fail | fail | A blurred sheet with a few faint lines |
-| Dome, a few steps away | fail |  | The dark letters look like stickers on cardboard |
-| Road, a few steps away | fail |  | A patch of fine stripes on the edge of the shadow |
-
-**Next:** The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
-
 ## A45522S
 
 **The east row from the avenue** · matters 5 of 5
@@ -244,6 +203,58 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beau
 | 07 | fail | fail | burnt-out ground, separate sprigs |
 
 **Next:** The picture is overexposed: urns, walls, ground and sky bleach to one white, where the photograph has toned stone, gravel and a deep sky with a bank of clouds
+
+## A45504S
+
+**The avenue from its south end** · matters 5 of 5
+
+| Photograph | release 13 | release 15 | release 16 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> | <img src="../../critique/pictures/A45504S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45504S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45504S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 29 | 29 | 30 |
+
+**release 12, first look: 3 of 4 off**
+
+1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
+2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
+3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
+4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
+2. The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.
+3. The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.
+4. The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.
+5. The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.
+6. The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Dome and corner pavilion | fail | fail | A blank wall with drawn joints where the glazed corner door should be |
+| Wine tower and stepped gallery | fail | fail | A smooth green barrel roof in place of two tiers of windows |
+| Lamp and evergreens | fail | fail | Black cores inside sparse oversized leaves |
+| Stacked chairs and gravel | fail | fail | No chairs or tables at all |
+| Giant urns and the Grand Palais | fail | fail | Fused lobes like melted wax; bare dark cones without leaves |
+| East side of the avenue | fail | fail | A tall white front and a blank slab hide the low pavilion |
+| Road | fail | fail | A blurred sheet with a few faint lines |
+| Dome, a few steps away | fail |  | The dark letters look like stickers on cardboard |
+| Road, a few steps away | fail |  | A patch of fine stripes on the edge of the shadow |
+
+**release 26, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The near lamp stands too far left and cuts the stepped gallery and the sign of the domed pavilion
+2. The domed pavilion has a blank block panel where the photograph has a deep glazed doorway, heavy dark letters instead of faint pale relief, a beaded cornice, and no seam round its dome
+3. The forecourt is empty, smeared ground; the photograph has gravel, chairs, a stack of chairs, trellis and shrubs at the left
+4. The cones along the lawn are cloned, one a glaring green
+5. Walls beside the urns and on the east side are blank
+6. The road is blurred like paint with tracks too faint and too regular
+
+**Next:** The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
 
 ## A47058S
 

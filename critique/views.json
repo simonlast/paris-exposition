@@ -15881,6 +15881,30 @@
       "worst": "A patch of fine stripes on the edge of the shadow"
      }
     ]
+   },
+   {
+    "release": "release-26",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The near lamp stands too far left and cuts the stepped gallery and the sign of the domed pavilion",
+     "The domed pavilion has a blank block panel where the photograph has a deep glazed doorway, heavy dark letters instead of faint pale relief, a beaded cornice, and no seam round its dome",
+     "The forecourt is empty, smeared ground; the photograph has gravel, chairs, a stack of chairs, trellis and shrubs at the left",
+     "The cones along the lawn are cloned, one a glaring green",
+     "Walls beside the urns and on the east side are blank",
+     "The road is blurred like paint with tracks too faint and too regular"
+    ],
+    "holds": "The stepped gallery of the wine tower rises in tiers with its rows of windows, and dense dark cones over hedge and border lead the eye down the avenue"
    }
   ],
   "pictures": [
