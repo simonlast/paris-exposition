@@ -27,7 +27,7 @@ vec3 houseMirror(vec3 at,vec3 ray,vec3 sky,vec3 day,vec3 sun,vec3 toSun){
   float along=atan(ray.x,ray.z)*${away}.+dot(at.xz,vec2(ray.z,-ray.x)/flat1);
   float soft=max(fwidth(along),fwidth(hit.y))+.05;
   float crowd=houseNoise(vec2(along*.1,3.)),crown=houseNoise(vec2(along*.42,hit.y*.42));
-  float leaves=mix((.65*houseNoise(vec2(along*1.5,hit.y*2.6))+.35*houseNoise(vec2(along*4.1,hit.y*6.))),.5,smoothstep(.2,.7,soft));
+  float leaves=mix((.65*houseNoise(vec2(along*1.5,hit.y*2.6))+.35*houseNoise(vec2(along*4.1,hit.y*6.))),.5,smoothstep(.12,.45,soft));
   float top=2.6+8.*crowd+2.4*crown+3.*(leaves-.5);
   float open=smoothstep(-.25-soft,.25+soft,hit.y-top);
   // Between the trees pale fronts show through, broken by leaves and by the
@@ -40,8 +40,11 @@ vec3 houseMirror(vec3 at,vec3 ray,vec3 sky,vec3 day,vec3 sun,vec3 toSun){
   // Crowns are round and full of shade. Fronts are flat and stand in the open.
   float turned=clamp(dot(vec3(back.x,.45,back.y),toSun),0.,1.);
   vec3 land=mix(tree*(day*.6+sun*turned*(.25+.9*leaves*crown)),stone*(day*.8+sun*turned),front);
-  // Below the eye of the pane lies the gravel, nearer than the trees.
-  vec3 gravel=vec3(.26,.24,.20)*(day+sun*max(toSun.y,0.)*.8);
+  // Below the eye of the pane lies the gravel, nearer than the trees, with their
+  // shade across it.
+  vec2 path=at.xz+ray.xz*min(max(at.y,.5)/max(-ray.y,.02),${away}.);
+  float shade=mix(.5,houseNoise(path*.45),1.-smoothstep(.3,1.2,length(fwidth(path))));
+  vec3 gravel=vec3(.26,.24,.20)*(day+sun*max(toSun.y,0.)*smoothstep(.3,.62,shade));
   land=mix(gravel,land,smoothstep(-.5-soft,.5+soft,hit.y+leaves*.5));
   return mix(land,sky,open);
 }
@@ -73,8 +76,8 @@ function houseGlass(s: Shader) {
         {
           vec2 sheet=vec2(vHouse.x+vHouse.z,vHouse.y);
           // Drawn glass has long waves up its height and a slower bow across it.
-          vec2 wave=vec2(sin(sheet.x*19.+vHang.x*40.+1.6*sin(sheet.y*2.3)),.45*sin(sheet.y*8.+vHang.z*30.))*.0009
-            +vec2(sin(sheet.x*3.7+vHang.y*20.),sin(sheet.y*3.1+vHang.x*20.))*.0016;
+          vec2 wave=vec2(sin(sheet.x*19.+vHang.x*40.+1.6*sin(sheet.y*2.3)),.45*sin(sheet.y*8.+vHang.z*30.))*.0003
+            +vec2(sin(sheet.x*3.7+vHang.y*20.),sin(sheet.y*3.1+vHang.x*20.))*.0008;
           float seen=1.-smoothstep(.03,.16,length(fwidth(sheet)));
           normal=paneTilt(normal,vViewPosition,sheet,(vHang.xy-.5)*.036+wave*seen);
         }`,

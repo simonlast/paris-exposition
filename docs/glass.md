@@ -35,4 +35,4 @@ A house window works out its mirror per pixel, without drawing anything twice. O
 - Cube pictures of 256 texels a side for each shop. Every texel was six pixels wide.
 - Tinted glass that reflects only an average sky. It looks like no glass at all, and 55 of the panes had it.
 - Mirrored fronts with crisp window openings, in house windows. They read as brown blocks with slanting black bars. Leaves break them up now.
-- Waves of half a degree in small panes. The mirrored trees turned into drips and wood grain. A tenth of that is enough; the tilt from pane to pane does the rest.
+- Waves of half a degree in small panes. The mirrored trees turned into drips and wood grain. A twentieth of that is enough; the tilt from pane to pane does the rest.
