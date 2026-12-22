@@ -1,3 +1,4 @@
+import { heartBed } from '../flowerBeds.ts'
 import { turfed } from '../gardens.ts'
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
@@ -629,24 +630,17 @@ function garden() {
           1,
           0xffffff,
         )
-        for (const [a, b, turn] of [
-          [2.9, 6.1, 0],
-          [6.1, 2.9, 90],
-        ] as const)
-          group(a, 0.06, -b, turn, () => {
-            for (const k of [-1, 1])
-              blooms(0.1 * k, 0, 0.36 * k, 3, 0.2, 0.75, [0xa9b04a, 0xbcc060, 0x949f3c])
-            for (const k of [-1, 1])
-              blooms(
-                -0.1 + 0.15 * k,
-                0.05,
-                (turn ? 1 : -1) * 0.2 + 0.2 * k,
-                2.2,
-                0.4,
-                0.6,
-                [0x54242f, 0x6a3440, 0x431c26],
-              )
-          })
+        const lawn = [
+          [1.2, -4.7],
+          [1.2, -7.65],
+          [6.52, -7.65],
+          [3.2, -4],
+        ] as const
+        heartBed(lawn, { y: 0.1 })
+        heartBed(
+          lawn.map(([x, z]) => [-z, -x] as const),
+          { y: 0.1 },
+        )
         group(0, 0, 0, 45, () => {
           for (const q of both) box(q * 0.24, 0, -6.5, 0.22, 0.1, 6, 0xe6dcc9)
           box(0, 0.01, -6.5, 0.28, 0.03, 6, 0x4d5a5a)

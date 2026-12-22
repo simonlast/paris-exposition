@@ -53,7 +53,7 @@ function clip(sprouts: Sprout[]) {
 }
 
 // Local seeds leave the shared layout sequence in kit.ts untouched.
-function dice(x: number, z: number) {
+export function dice(x: number, z: number) {
   const p = new T.Vector3(x, 0, z).applyMatrix4(placement())
   let a =
     Math.imul(Math.round(p.x * 100) ^ 0x5bd1e995, 0x9e3779b1) ^

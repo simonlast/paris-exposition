@@ -5,7 +5,8 @@ import { backdrop } from './backdrop/index.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayCanopy, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
-import { cone, flowerBed, lawn } from './gardens.ts'
+import { avenueBeds } from './flowerBeds.ts'
+import { flowerBed, lawn } from './gardens.ts'
 import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
@@ -507,10 +508,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue
-      // Between the kerb, 10 m from the axis on Plumet's plan, and the
-      // gallery fronts. A47957S.
-      bed(11.9 * s, z, 1.5, 19, 'scarlet')
-      for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
+      // These narrow beds gave way to those in flowerBeds.ts. Keep their draws.
+      bed(11.9 * s, z, 1.5, 19, 'scarlet', false)
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
@@ -542,6 +541,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   concorde()
   forecourtGarden()
   coursBeds()
+  // Behind the kerbstones of the carriageway in ground/layout.ts.
+  avenueBeds({ west: -10.36, east: 10.66 })
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
