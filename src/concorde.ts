@@ -1,4 +1,4 @@
-import { southTurn } from './bridgeSurvey.ts'
+import { landEast, southTurn } from './bridgeSurvey.ts'
 import * as T from 'three'
 import { both, box, group, relief, stone, trim, drum } from './kit'
 
@@ -124,19 +124,17 @@ export function bend(side: number, scene: T.Scene, bank: T.Material, tone: numbe
         [405, 50],
         [407.36, 51.22],
         [420.38, 57.97],
-        [484, 90.85],
-        [1600, 90.85],
+        [landEast, 88.8],
       ]
     : [
         [406, 0.33],
         [464.8, 30.55],
         [477.84, 37.29],
-        [534, 66.0],
-        [1600, 66.0],
+        [landEast, 38.4],
       ]
   const back = south ? 112 : -1.15
   const q = line.map(([x, d]) => new T.Vector2(x, -d))
-  q.push(new T.Vector2(1600, -back), new T.Vector2(line[0][0], -back))
+  q.push(new T.Vector2(landEast, -back), new T.Vector2(line[0][0], -back))
   const plan = new T.Shape(q)
   const opening = south ? 4 : 2
   // Keep the top material continuous with the rest of the upper walk.

@@ -557,7 +557,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       // Clipped hedges stand against both faces of the ironwork, except in
       // the passage beside the tourist office.
       const bare = k === 2 && x < p.x && side > pitch
-      if (k < 3 && Math.abs(side - pitch) < (bare ? 0.49 : 1.12) + pad && front < pad && front > -run - pad) return true
+      if (
+        k < 3 &&
+        Math.abs(side - pitch) < (bare ? 0.49 : 1.12) + pad &&
+        front < pad &&
+        front > -run - pad
+      )
+        return true
     }
     return false
   }
@@ -568,7 +574,12 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
 }
 // East and west ends of the grounds, on foot, in the air and in shared links.
 export const extent = { west: -840, east: 392 }
+// The working station of the Invalides, on both sides of the gardens.
+export const inStation = (x: number, z: number, pad = 0) =>
+  (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
+  (x > 69.4 - pad && x < 111.6 + pad && z > 121.6 - pad && z < 220.6 + pad)
 export function walkable(x: number, z: number) {
+  if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && Math.abs(x) < 20)
@@ -852,7 +863,7 @@ export const stops = [
     'Esplanade des Invalides',
     '19',
     'A45494',
-    'A curved central salon anchored this showcase for Émile-Jacques Ruhlmann. Compare the model’s stepped white volumes with the photograph. Only the exterior is represented.',
+    'A curved central salon anchored this showcase for Émile-Jacques Ruhlmann. The stepped tiers, Bernard’s frieze and Janniot’s group are fitted to three 1925 plates. The porch paintings are new compositions, the west side repeats the east, and only the exterior is represented.',
     2,
     305,
     2,

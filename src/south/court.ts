@@ -1,7 +1,20 @@
-import { ExtrudeGeometry, Shape } from 'three'
+import * as T from 'three'
+import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Place } from '../model.ts'
 import { backedPane, beam, both, box, drum, group, oval, relief } from '../kit.ts'
-import { blooms, ease, fuse, hedge, painted, planting, sheet, slab, turned, vase } from '../southKit.ts'
+import {
+  blooms,
+  dice,
+  ease,
+  fuse,
+  hedge,
+  painted,
+  planting,
+  sheet,
+  slab,
+  turned,
+  vase,
+} from '../southKit.ts'
 import { bronzes, braid, crafts, jar, mural, muse, niche, prism, stagger } from './courtArt.ts'
 import { front, sides, yard } from './courtSites.ts'
 import { lalique } from './lalique.ts'
@@ -373,13 +386,13 @@ function wings() {
 const rib = () => {
   // One bracket under the canopy, thickening toward the wall.
   const p = new Shape()
-  p.moveTo(0, 4.2)
+  p.moveTo(0, 5.15)
   for (let i = 0; i <= 9; i++) {
     const t = i / 9
-    p.lineTo(t * 3.5, 4.2 + 1.18 * Math.sin((t * Math.PI) / 2) ** 0.8)
+    p.lineTo(t * 4.86, 5.15 + 1.26 * Math.sin((t * Math.PI) / 2) ** 0.8)
   }
-  p.lineTo(3.5, 5.62)
-  for (let i = 9; i >= 0; i--) p.lineTo((i / 9) * 3.5, soffit(i / 9) + 0.04)
+  p.lineTo(4.86, 6.6)
+  for (let i = 9; i >= 0; i--) p.lineTo((i / 9) * 4.86, soffit(i / 9) + 0.04)
   p.closePath()
   const g = new ExtrudeGeometry(p, { depth: 0.24, bevelEnabled: false })
   g.rotateY(-Math.PI / 2).translate(0.12, 0, 0)
@@ -387,18 +400,18 @@ const rib = () => {
 }
 const sunk = (t: number) =>
   (t > 0.09 && t < 0.13) || (t > 0.45 && t < 0.55) || (t > 0.87 && t < 0.91) ? 1 : 0
-const soffit = (t: number) => 4.88 + 0.72 * Math.sin((t * Math.PI) / 2)
+const soffit = (t: number) => 5.6 + 0.97 * Math.sin((t * Math.PI) / 2)
 // One side of the cloister in its own frame: wall along x, court toward +z.
 function cloister(
   run: number,
-  murals: { key: Parameters<typeof mural>[0]; w: number }[],
+  murals: { key: Parameters<typeof mural>[0]; w: number; take?: number }[],
   key: string,
   open: [boolean, boolean],
 ) {
   const { canopy } = yard
-  box(0, 0.4, 0.02, run, 1.3, 0.12, 0xb9ac96)
-  box(0, 1.66, 0.05, run, 0.08, 0.2, shade)
-  box(0, 0.4, -0.12, run, 4.8, 0.2, shade)
+  box(0, 0.4, 0.02, run, 1.56, 0.12, 0xb9ac96)
+  box(0, 1.92, 0.05, run, 0.08, 0.2, shade)
+  box(0, 0.4, -0.12, run, 6.2, 0.2, shade)
   // Mitred at the corners where the two canopies meet.
   relief(
     'court-soffit' + key,
@@ -434,9 +447,9 @@ function cloister(
         r = run / 2 + (open[1] ? 0 : yard.cut - canopy),
         mid = (r - l) / 2
       return fuse(
-        slab(mid, 5.52, canopy, l + r, 0.12, 0.16, 0xe8decb),
-        slab(mid, 5.64, canopy + 0.03, l + r, 0.2, 0.24, 0xffffff),
-        slab(mid, 5.84, canopy + 0.08, l + r, 0.07, 0.36, 0xffffff),
+        slab(mid, 6.5, canopy, l + r, 0.12, 0.16, 0xe8decb),
+        slab(mid, 6.62, canopy + 0.03, l + r, 0.2, 0.24, 0xffffff),
+        slab(mid, 6.82, canopy + 0.08, l + r, 0.07, 0.36, 0xffffff),
       )
     },
     0,
@@ -448,31 +461,36 @@ function cloister(
     pale,
   )
   const span = run - (open[0] ? 0 : 0) + 2 * (yard.cut - canopy)
-  lamps(0, 5.62, canopy + 0.2, span, 0.3)
-  // Blind attic above the canopy, set back to the wing behind it.
-  box(0, 5.7, canopy / 2 - 0.4, run + 1, 2.9, canopy - 0.8, plaster)
-  box(0, 8.5, canopy / 2 - 0.36, run + 1, 0.14, canopy - 0.66, shade)
+  lamps(0, 6.6, canopy + 0.2, span, 0.3)
+  // Flat canopy roof, and a blind attic standing just behind the wall line.
+  const l = run / 2 + (open[0] ? 0 : yard.cut + 0.6),
+    r = run / 2 + (open[1] ? 0 : yard.cut + 0.6),
+    mid = (r - l) / 2
+  box(mid, 6.68, canopy / 2 - 0.4, l + r, 0.1, canopy + 0.4, plaster)
+  box(mid, 6.3, -0.76, l + r, 2.85, 0.5, plaster)
+  box(mid, 9.13, -0.74, l + r, 0.12, 0.62, shade)
   const piers = murals.length + 1,
-    free = run - piers * 1.9,
+    pier = 2.09,
+    free = run - piers * pier,
     total = murals.reduce((a, m) => a + m.w, 0)
   let x = -run / 2
   for (let i = 0; i < piers; i++) {
-    const c = x + 0.95
-    relief('court-niche', niche, c, 0.4, 0, 1, 1, 1, 0xffffff)
-    for (const s of both) relief('court-rib', rib, c + s * 0.72, 0, 0.1, 1, 1, 1, 0xf0e7d6)
+    const c = x + pier / 2
+    relief('court-niche', niche, c, 0.4, 0, pier / 1.9, 0.97, 1, 0xffffff)
+    for (const s of both) relief('court-rib', rib, c + s * 0.83, 0, 0.1, 1, 1, 1, 0xf0e7d6)
     box(c, 0.4, 0.5, 0.95, 0.12, 0.8, 0xe5dccb)
-    box(c, 0.5, 0.42, 0.44, 1.75, 0.44, pale)
-    relief('court-bronze' + (i % 2), bronzes[i % 2], c, 2.3, 0.4, 1, 1, 1, 0x4a4238, i * 24 - 30)
-    x += 1.9
+    box(c, 0.5, 0.42, 0.5, 2.14, 0.44, pale)
+    relief('court-bronze' + (i % 2), bronzes[i % 2], c, 2.69, 0.4, 1, 1, 1, 0x4a4238, i * 24 - 30)
+    x += pier
     const m = murals[i]
     if (!m) break
     const w = (m.w / total) * free,
       q = x + w / 2
     relief(
-      'court-mural-' + m.key,
-      () => mural(m.key, 7, 3.1, m.key.length * 919 + m.key.charCodeAt(0)),
+      'court-mural-' + m.key + (m.take ?? ''),
+      () => mural(m.key, 7, 3.57, m.key.length * 919 + m.key.charCodeAt(0) + 77 * (m.take ?? 0)),
       q,
-      1.76,
+      1.96,
       0.02,
       (w - 0.1) / 7,
       1,
@@ -481,12 +499,12 @@ function cloister(
     )
     // Bronze rail with a lower bar, turned ends and thin posts.
     for (const [y, z] of [
-      [1.62, 1],
-      [1.16, 1],
+      [1.9, 1],
+      [1.52, 1],
     ] as const)
       box(q, y, z, w, 0.045, 0.045, iron)
-    for (const s of both) oval(q + (s * w) / 2, 1.58, 1, 0.11, 0.11, 0.11, iron)
-    for (const u of [-0.42, 0, 0.42]) drum(q + u * w, 0.4, 1, 0.024, 1.24, iron, 6)
+    for (const s of both) oval(q + (s * w) / 2, 1.9, 1, 0.11, 0.11, 0.11, iron)
+    for (const u of [-0.42, 0, 0.42]) drum(q + u * w, 0.4, 1, 0.024, 1.55, iron, 6)
     x += w
   }
 }
@@ -519,74 +537,87 @@ const flat = (points: [number, number][], h: number, tone: number) => {
 }
 function garden() {
   const { centre: z, north, south, half } = yard
-  box(axis, 0, (north + south) / 2, half * 2, 0.4 - 0.12, south - north, 0xc3ad8d)
-  // Raised walk around a slightly lower garden.
-  for (const s of both) {
-    box(axis + s * 14.6, 0, (north + south) / 2, 6.6, 0.4, south - north, 0xd0bd9f)
-    box(axis, 0, z + s * 12.4 + (s > 0 ? 1.6 : 0), 22.6, 0.4, s > 0 ? 8.2 : 4, 0xd0bd9f)
+  // The basin is sunk through the garden floor, so the slab leaves it open.
+  const hole = 2.98,
+    ground = 0xc3ad8d
+  for (const t of both) {
+    box(axis + (t * (half + hole)) / 2, 0, (north + south) / 2, half - hole, 0.28, south - north, ground)
+    const end = t > 0 ? south - z : z - north
+    box(axis, 0, z + (t * (end + hole)) / 2, 2 * hole, 0.28, end - hole, ground)
   }
-  const edge = 9.7
+  relief(
+    'court-well',
+    () => {
+      const p = new Shape()
+      p.moveTo(-hole, -hole).lineTo(hole, -hole).lineTo(hole, hole).lineTo(-hole, hole).closePath()
+      const q = new Path()
+      for (let i = 0; i < 8; i++) {
+        const c = 2.95 * Math.cos(oct * (2 * i + 1)),
+          d = 2.95 * Math.sin(oct * (2 * i + 1))
+        if (i) q.lineTo(c, d)
+        else q.moveTo(c, d)
+      }
+      q.closePath()
+      p.holes.push(q)
+      const g = new ExtrudeGeometry(p, { depth: 0.28, bevelEnabled: false })
+      return painted(g.rotateX(-Math.PI / 2), ground)
+    },
+    axis,
+    0,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
+  // Raised walk around a slightly lower garden.
+  const walk = yard.hedge + 0.7
+  for (const s of both) {
+    box(
+      axis + (s * (half + walk)) / 2,
+      0,
+      (north + south) / 2,
+      half - walk,
+      0.4,
+      south - north,
+      0xd0bd9f,
+    )
+    const end = s > 0 ? south - z : z - north
+    box(axis, 0, z + (s * (end + walk)) / 2, 2 * walk, 0.4, end - walk, 0xd0bd9f)
+  }
+  const edge = yard.hedge,
+    gap = yard.gate
   // Marble slabs, each with its own tone.
   for (let j = 0; j < 26; j++)
     for (let i = 0; i < 18; i++) {
       const c = [0xcdb596, 0xc2a98a, 0xd6c0a2, 0xb9a288, 0xcbb79d][(i * 7 + j * 11 + i * j) % 5]
       const X = (i - 8.5 + (j % 2) * 0.25 - 0.12) * 1.12,
         Z = (j - 12.5) * 0.7
-      if (Math.abs(X) < 9.9) box(axis + X, 0.2, z + Z, 1.1, 0.1, 0.685, c)
+      if (Math.abs(X) < 9.2 && (Math.abs(X) > 3.5 || Math.abs(Z) > 3.3))
+        box(axis + X, 0.2, z + Z, 1.1, 0.1, 0.685, c)
     }
   for (const s of both) {
     for (const t of both) {
-      hedge(axis + s * 5.9, 0.28, z + t * edge, 7.6, 1.02, 0.75)
-      hedge(axis + s * 10.9, 0.28, z + t * 5.1, 0.75, 1.02, 7)
+      hedge(axis + s * 3.8, 0.28, z + t * edge, 5.4, 1, 0.8)
+      hedge(axis + s * edge, 0.28, z + t * 3.8, 0.8, 1, 5.4)
       // Low planted kites between the pale stone paths.
       group(axis, 0.28, z, s > 0 ? (t > 0 ? 180 : 90) : t > 0 ? 270 : 0, () => {
-        const wide = s === t ? 1.08 : 0.94
         relief(
-          'court-bed' + wide,
+          'court-bed',
           () => {
-            const w = 9.6 * wide,
-              d = 9.6 / wide
+            // One kite and its mirror image across the diagonal channel.
+            const kite = (k: number): [number, number][] => [
+              [1 + k, 4.5 + k],
+              [1 + k, 7.85 - k],
+              [7 - 2.4 * k, 7.85 - k],
+              [3.2, 3.7 + 1.5 * k],
+            ]
+            const twin = (k: number) =>
+              kite(k)
+                .map(([x, y]) => [y, x] as [number, number])
+                .reverse()
             return fuse(
-              flat(
-                [
-                  [1.2, w - 6],
-                  [1.2, w - 1],
-                  [d - 2.4, w - 1],
-                  [3.3, 3.9],
-                ],
-                0.07,
-                0xe6dcc9,
-              ),
-              flat(
-                [
-                  [1.4, w - 5.7],
-                  [1.4, w - 1.2],
-                  [d - 2.9, w - 1.2],
-                  [3.3, 4.2],
-                ],
-                0.1,
-                0x62753a,
-              ),
-              flat(
-                [
-                  [w - 6, 1.2],
-                  [3.9, 3.3],
-                  [w - 1, d - 2.4],
-                  [w - 1, 1.2],
-                ],
-                0.07,
-                0xe6dcc9,
-              ),
-              flat(
-                [
-                  [w - 5.7, 1.4],
-                  [4.2, 3.3],
-                  [w - 1.2, d - 2.9],
-                  [w - 1.2, 1.4],
-                ],
-                0.1,
-                0x62753a,
-              ),
+              ...[kite, twin].flatMap((f) => [flat(f(0), 0.07, 0xe6dcc9), flat(f(0.2), 0.1, 0x62753a)]),
             )
           },
           0,
@@ -598,28 +629,28 @@ function garden() {
           0xffffff,
         )
         for (const [a, b, turn] of [
-          [2.6, 6.7, 0],
-          [6.7, 2.6, 90],
+          [2.9, 6.1, 0],
+          [6.1, 2.9, 90],
         ] as const)
           group(a, 0.06, -b, turn, () => {
             for (const k of [-1, 1])
-              blooms(0.1 * k, 0, 0.36 * k, 3.4, 0.22, 0.85, [0xc4c455, 0xd6d273, 0xaeb648])
+              blooms(0.1 * k, 0, 0.36 * k, 3, 0.2, 0.75, [0xc4c455, 0xd6d273, 0xaeb648])
             for (const k of [-1, 1])
               blooms(
                 -0.1 + 0.15 * k,
                 0.05,
-                -0.2 + 0.2 * k,
-                2.5,
-                0.46,
-                0.65,
+                (turn ? 1 : -1) * 0.2 + 0.2 * k,
+                2.2,
+                0.4,
+                0.6,
                 [0x7a4456, 0x8d5566, 0x63394a],
               )
           })
         group(0, 0, 0, 45, () => {
-          for (const q of both) box(q * 0.26, 0, -7, 0.24, 0.1, 6.6, 0xe6dcc9)
-          box(0, 0.01, -7, 0.3, 0.03, 6.6, 0x4d5a5a)
-          shaft(0, 0, -11.4, 0.52, 0.12, pale, 6)
-          shaft(0, 0.1, -11.4, 0.42, 0.55, pale, 6)
+          for (const q of both) box(q * 0.24, 0, -6.5, 0.22, 0.1, 6, 0xe6dcc9)
+          box(0, 0.01, -6.5, 0.28, 0.03, 6, 0x4d5a5a)
+          shaft(0, 0, -yard.jar, 0.52, 0.12, pale, 6)
+          shaft(0, 0.1, -yard.jar, 0.42, 0.55, pale, 6)
           relief(
             'court-jar' + (s === t),
             () =>
@@ -640,7 +671,7 @@ function garden() {
               ),
             0,
             0.64,
-            -11.4,
+            -yard.jar,
             1,
             1,
             1,
@@ -650,61 +681,89 @@ function garden() {
       })
     }
     for (const t of both) {
-      relief('court-leaf', leaf, axis + s * 0.67, 0.28, z + t * edge, 1, 1, 1, iron)
-      relief('court-leaf', leaf, axis + s * 10.9, 0.28, z + t * 0.67, 1, 1, 1, iron, 90)
-      drum(axis + s * 1.42, 0.28, z + t * edge, 0.05, 1.12, iron, 6)
-      drum(axis + s * 10.9, 0.28, z + t * 1.42, 0.05, 1.12, iron, 6)
-      // Drinking fountains with hexagonal trays near the corners.
-      const X = axis + s * 13.2,
-        Z = z + t * 12 + 0.6
-      shaft(X, 0.4, Z, 0.36, 0.95, 0xd8cdb8, 6)
-      shaft(X, 1.35, Z, 0.8, 0.14, pale, 6)
-      drum(X, 1.22, Z, 0.45, 0.14, shade, 6, 1.7)
-      oval(X, 1.33, Z, 0.74, 0.5, 0.74, 0x8d867b)
-      oval(X, 1.8, Z, 0.09, 0.14, 0.09, 0x8d867b)
+      relief('court-leaf', leaf, axis + s * (gap / 2 + 0.02), 0.28, z + t * edge, 0.68, 1, 1, iron)
+      relief('court-leaf', leaf, axis + s * edge, 0.28, z + t * (gap / 2 + 0.02), 0.68, 1, 1, iron, 90)
+      drum(axis + s * (gap + 0.06), 0.28, z + t * edge, 0.05, 1.12, iron, 6)
+      drum(axis + s * edge, 0.28, z + t * (gap + 0.06), 0.05, 1.12, iron, 6)
+      // Hexagonal trays on tall stems, between each jar and its corner.
+      const X = axis + s * yard.tray,
+        Z = z + t * yard.tray
+      shaft(X, 0.4, Z, 0.36, 1.75, 0xd8cdb8, 6)
+      shaft(X, 2.26, Z, 0.8, 0.14, pale, 6)
+      drum(X, 2.13, Z, 0.45, 0.14, shade, 6, 1.7)
+      oval(X, 2.24, Z, 0.74, 0.5, 0.74, 0x8d867b)
+      oval(X, 2.71, Z, 0.09, 0.14, 0.09, 0x8d867b)
     }
   }
   // Octagonal basin with a mosaic margin, and the pylon of four gilt reliefs.
   relief(
     'court-basin',
     () => {
-      const rim = sheet(
-        256,
-        10,
-        (u, v) => {
-          const a = u * Math.PI * 2,
-            r = (2.35 + v * 0.75) / Math.cos(((a + Math.PI / 8) % (Math.PI / 4)) - Math.PI / 8)
-          return [r * Math.sin(a), 0.2 - 0.03 * v, r * Math.cos(a)]
-        },
-        (x, y, z) => {
-          // Fish scales with a blue drop in each, and a gilt line at the water.
-          const v = Math.round(((0.2 - y) / 0.03) * 10),
-            i = Math.round((Math.atan2(x, z) / Math.PI) * 128 + 512) + (v % 4 < 2 ? 0 : 2)
-          if (v === 0) return 0x8296ab
-          if (v === 1) return 0xcdb069
-          return i % 4 === 0 ? (v % 2 ? 0x8198b4 : 0xb9c3c6) : i % 4 === 2 && v % 2 ? 0xddcea3 : 0xe6e3d6
-        },
-        true,
-      )
-      return fuse(
-        rim,
+      // Pale mosaic falling toward the water, a gilt line, and rows of blue drops.
+      const lift = (r: number) => ((r - 2.73) / 0.42) * 0.14 - 0.07
+      const ring = (a: number, b: number, tone: number) =>
         turned(
           [
-            [2.55, 0],
-            [2.55, 0.19],
+            [b / Math.cos(oct), lift(b)],
+            [a / Math.cos(oct), lift(a)],
+          ],
+          8,
+          tone,
+          oct,
+        )
+      const drops: T.BufferGeometry[] = []
+      const roll = dice(41)
+      for (let side = 0; side < 8; side++)
+        for (let row = 0; row < 4; row++) {
+          const r = 2.86 + row * 0.082,
+            n = 9 + (row % 2)
+          for (let i = 0; i < n; i++) {
+            const x = ((i + 0.5) / n - 0.5) * 2 * r * Math.tan(oct),
+              k = 0.024 + 0.006 * row
+            const shape = [0, 1, 2, 3, 4, 5].map((j): [number, number] => {
+              const t = (j / 6) * Math.PI * 2
+              return [
+                x + k * Math.sin(t) * (j === 0 ? 0 : 1),
+                r + k * Math.cos(t) * (j === 0 ? 1.35 : 0.9),
+              ]
+            })
+            const g = new T.BufferGeometry()
+            g.setAttribute(
+              'position',
+              new T.Float32BufferAttribute(
+                shape.flatMap(([u, v]) => [u, lift(v) + 0.003, v]),
+                3,
+              ),
+            )
+            g.setIndex([0, 5, 1, 1, 5, 4, 1, 4, 2, 2, 4, 3].reverse())
+            g.computeVertexNormals()
+            if (g.attributes.normal.getY(0) < 0) g.setIndex([0, 5, 1, 1, 5, 4, 1, 4, 2, 2, 4, 3])
+            g.computeVertexNormals()
+            drops.push(painted(g.rotateY((side * Math.PI) / 4), roll() < 0.5 ? 0x5f7a9c : 0x7d8fa6))
+          }
+        }
+      return fuse(
+        ring(2.73, 2.79, 0x93a3b0),
+        ring(2.79, 2.81, 0xc9a552),
+        ring(2.81, 3.15, 0xe3dfd0),
+        ...drops,
+        turned(
+          [
+            [2.955, -0.07],
+            [2.955, -0.25],
           ],
           8,
           0x4b6a86,
-          Math.PI / 8 + Math.PI,
+          oct,
         ),
         turned(
           [
-            [3.36, 0],
-            [3.36, 0.17],
+            [3.41, 0],
+            [3.41, 0.07],
           ],
           8,
           0xe5dccb,
-          Math.PI / 8,
+          oct,
         ),
       )
     },
@@ -733,39 +792,54 @@ function garden() {
       return g
     },
     axis,
-    0.385,
+    0.1,
     z,
-    2.62,
+    2.95,
     1,
-    2.62,
+    2.95,
     0x39494a,
   )
+  // Pylon widths and levels as fitted. The four faces stand 2 cm proud of the core.
   for (const [y, w, h] of [
-    [0.28, 1.35, 0.5],
-    [0.78, 1.12, 0.62],
-    [1.4, 0.96, 1.7],
-    [3.1, 0.88, 0.1],
-    [3.2, 0.72, 0.1],
-    [3.3, 0.56, 0.08],
+    [0.05, 1.04, 0.36],
+    [0.41, 0.92, 0.13],
+    [0.54, 0.82, 0.43],
+    [0.97, 0.77, 0.09],
+    [1.06, 0.72, 1.72],
+    [2.78, 0.62, 0.08],
+    [2.86, 0.51, 0.05],
   ] as const)
     box(axis, y, z, w, h, w, pale)
+  drum(axis, 2.91, z, 0.35, 0.07, pale, 4, 0.05)
   for (let i = 0; i < 4; i++)
     group(axis, 0, z, i * 90, () => {
-      relief('court-muse' + (i % 2), () => muse(i % 2), 0, 1.5, 0.482, 1, 1, 1, 0xffffff)
-      for (const q of both) box(q * 0.33, 1.47, 0.484, 0.03, 1.56, 0.025, shade)
-      for (const y of [1.45, 3]) box(0, y, 0.484, 0.69, 0.03, 0.025, shade)
+      for (const q of both) box(q * 0.265, 1.06, 0.36, 0.09, 1.72, 0.05, pale)
+      for (const [y, h] of [
+        [1.06, 0.12],
+        [2.68, 0.1],
+      ])
+        box(0, y, 0.36, 0.44, h, 0.05, pale)
+      relief('court-muse' + (i % 2), () => muse(i % 2), 0, 1.18, 0.363, 0.957, 1, 0.75, 0xffffff)
     })
 }
 function corners() {
+  // A round floodlight on each inner corner of the canopy.
+  for (const s of both) {
+    const x = axis + s * (yard.half - yard.canopy - 0.1),
+      z = yard.south - yard.canopy - 0.1
+    box(x, 6.85, z, 0.55, 0.28, 0.55, pale, 45)
+    drum(x, 7.13, z, 0.06, 0.24, iron, 6)
+    oval(x, 7.55, z, 0.5, 0.5, 0.5, 0xd8d5c6)
+  }
   // The two canted doorways at the south end.
   for (const s of both) {
     const m = yard.half - yard.cut / 2,
       Z = yard.south - yard.cut / 2
     group(axis + s * m, 0, Z, s * 135 + 90 * (1 + s) - (s > 0 ? 180 : 0), () => {
       const w = yard.cut * Math.SQRT2
-      box(0, 0.4, 0.1, w, 4.5, 0.2, 0x2b2622)
-      box(0, 4.35, 0.25, w, 0.9, 0.3, shade)
-      box(0, 0.4, 0.3, 0.5, 4, 0.35, 0xc9bda7)
+      box(0, 0.4, 0.1, w, 5, 0.2, 0x2b2622)
+      box(0, 5.1, 0.25, w, 1.3, 0.3, shade)
+      box(0, 0.4, 0.3, 0.5, 4.7, 0.35, 0xc9bda7)
       for (const q of both) {
         for (let i = 0; i < 9; i++) box(q * (0.45 + i * 0.17), 0.4, 0.24, 0.025, 1.6, 0.03, iron)
         box(q * 1.15, 1.5, 0.24, 1.5, 0.05, 0.05, iron)
@@ -779,6 +853,24 @@ type Ring = [number, number][]
 function flank(s: number, h: number) {
   const { inner, outer, near, shoulder, turn, rear } = sides,
     low = 6.3
+  // A45486 shows a hall between the east turrets and A46166S has clear sky south
+  // of it, so the east hall ends at z 537. The west one is in neither.
+  const hall: Ring =
+    s > 0
+      ? [
+          [28, -537],
+          [41, -537],
+          [41, -528],
+          [36, -521],
+          [28, -521],
+        ]
+      : [
+          [inner + 5, -rear + 2],
+          [outer - 4, -rear + 2],
+          [outer - 4, -shoulder - 6],
+          [outer - 10, -shoulder - 1],
+          [inner + 5, -shoulder - 1],
+        ]
   const wall = (ring: Ring, base: number, top: number, trims: [number, number, number, number][]) => {
     const q = s > 0 ? ring : ring.map(([x, y]) => [-x, y] as [number, number]).reverse()
     const cx = q.reduce((a, p) => a + p[0], 0) / q.length,
@@ -810,21 +902,10 @@ function flank(s: number, h: number) {
             [low - 0.14, 0.42, 0.14, 0xffffff],
           ],
         ),
-        ...wall(
-          [
-            [inner + 5, -rear + 2],
-            [outer - 4, -rear + 2],
-            [outer - 4, -shoulder - 6],
-            [outer - 10, -shoulder - 1],
-            [inner + 5, -shoulder - 1],
-          ],
-          low,
-          h,
-          [
-            [h - 0.35, 0.22, 0.18, 0xe6dcc9],
-            [h - 0.17, 0.4, 0.2, 0xffffff],
-          ],
-        ),
+        ...wall(hall, low, h, [
+          [h - 0.35, 0.22, 0.18, 0xe6dcc9],
+          [h - 0.17, 0.4, 0.2, 0xffffff],
+        ]),
       ),
     axis,
     0,
@@ -835,12 +916,14 @@ function flank(s: number, h: number) {
     plaster,
   )
   // Hooded clerestory openings in the north face of the hall.
-  const from = inner + 6,
-    n = 8
+  const from = hall[4][0] + 0.7,
+    to = hall[3][0] - 0.7,
+    face = -hall[3][1],
+    n = s > 0 ? 6 : 8
   for (let i = 0; i < n; i++) {
-    const x = axis + s * (from + ((outer - 11 - from) * (i + 0.5)) / n)
-    backedPane(x, h - 2, shoulder + 0.98, 1, 0.66, 0.1, 0x35424a)
-    box(x, h - 1.34, shoulder + 0.75, 1.2, 0.07, 0.55, shade)
+    const x = axis + s * (from + ((to - from) * (i + 0.5)) / n)
+    backedPane(x, h - 2, face - 0.02, 1, 0.66, 0.1, 0x35424a)
+    box(x, h - 1.34, face - 0.25, 1.2, 0.07, 0.55, shade)
   }
   const dx = outer - turn,
     dz = shoulder - near
@@ -960,9 +1043,9 @@ export function court(p: Place): boolean {
       cloister(
         side,
         [
-          { key: 'garden', w: 7 },
-          { key: 'harvest', w: 6.6 },
-          { key: 'workshop', w: 7 },
+          { key: 'harvest', w: 7 },
+          { key: 'building', w: 6.95 },
+          { key: 'workshop', w: 7.1 },
         ],
         'E',
         [true, false],
@@ -984,15 +1067,15 @@ export function court(p: Place): boolean {
       cloister(
         2 * (yard.half - yard.cut),
         [
-          { key: 'building', w: 7 },
-          { key: 'workshop', w: 7 },
-          { key: 'garden', w: 7 },
+          { key: 'workshop', w: 7.1 },
+          { key: 'garden', w: 6.3, take: 1 },
+          { key: 'garden', w: 7.1 },
         ],
         'S',
         [false, false],
       ),
     )
-    flank(1, 14.6)
+    flank(1, 12.5)
     flank(-1, 10.5)
     forecourt()
   })

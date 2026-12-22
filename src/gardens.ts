@@ -194,6 +194,40 @@ export function cone(x: number, z: number, radius: number, h: number, y = 0) {
   plant('yew', sprouts)
 }
 
+// A young spruce or thuja left to grow: open whorls of unequal reach, some
+// bare gaps and a thin leader. A47095 shows five beside La Maîtrise.
+export function conifer(x: number, z: number, radius: number, h: number, y = 0) {
+  const r = dice(x, z)
+  const sprouts: Sprout[] = []
+  box(x, y, z, 0.07, h * 0.8, 0.07, 0x4a3b2b)
+  const whorls = Math.round(h * 5.5)
+  for (let k = 0; k < whorls; k++) {
+    const t = (k + 0.4 * r()) / whorls
+    const reach = radius * Math.pow(1 - t, 0.72) * (0.55 + 0.6 * r())
+    const n = Math.max(3, Math.round(5 + 9 * reach))
+    const from = 6.3 * r()
+    for (let i = 0; i < n; i++) {
+      const a = from + (i * 2 * Math.PI) / n + 0.5 * (r() - 0.5)
+      const out = reach * (0.75 + 0.4 * r())
+      for (let j = out > 0.3 ? 0 : 1; j < 2; j++) {
+        const q = j ? Math.max(0, out - 0.26) : 0.3 * out
+        const s = (0.7 + 0.35 * r()) * (1 - 0.35 * t)
+        sprouts.push({
+          x: x + Math.cos(a) * q,
+          y: y + 0.08 + t * (h - 0.5) + 0.12 * q,
+          z: z + Math.sin(a) * q,
+          w: s * 0.9,
+          h: s,
+          turn: r() * 6.3,
+          tilt: new T.Vector3(Math.cos(a), 0.35 + 1.1 * t + 0.3 * (r() - 0.5), Math.sin(a)).normalize(),
+        })
+      }
+    }
+  }
+  sprouts.push({ x, y: y + h - 0.42, z, w: 0.7, h: 0.95, turn: 0 })
+  plant('yew', sprouts)
+}
+
 // A young cedar in postcard 696. Level tiers of foliage around one trunk,
 // wider than the tree is high, with daylight between them.
 export function cedar(x: number, z: number, radius: number, h: number) {
@@ -245,40 +279,6 @@ export function cedar(x: number, z: number, radius: number, h: number) {
       }
     }
   }
-  plant('yew', sprouts)
-}
-
-// A young spruce or thuja left to grow: open whorls of unequal reach, some
-// bare gaps and a thin leader. A47095 shows five beside La Maîtrise.
-export function conifer(x: number, z: number, radius: number, h: number, y = 0) {
-  const r = dice(x, z)
-  const sprouts: Sprout[] = []
-  box(x, y, z, 0.07, h * 0.8, 0.07, 0x4a3b2b)
-  const whorls = Math.round(h * 5.5)
-  for (let k = 0; k < whorls; k++) {
-    const t = (k + 0.4 * r()) / whorls
-    const reach = radius * Math.pow(1 - t, 0.72) * (0.55 + 0.6 * r())
-    const n = Math.max(3, Math.round(5 + 9 * reach))
-    const from = 6.3 * r()
-    for (let i = 0; i < n; i++) {
-      const a = from + (i * 2 * Math.PI) / n + 0.5 * (r() - 0.5)
-      const out = reach * (0.75 + 0.4 * r())
-      for (let j = out > 0.3 ? 0 : 1; j < 2; j++) {
-        const q = j ? Math.max(0, out - 0.26) : 0.3 * out
-        const s = (0.7 + 0.35 * r()) * (1 - 0.35 * t)
-        sprouts.push({
-          x: x + Math.cos(a) * q,
-          y: y + 0.08 + t * (h - 0.5) + 0.12 * q,
-          z: z + Math.sin(a) * q,
-          w: s * 0.9,
-          h: s,
-          turn: r() * 6.3,
-          tilt: new T.Vector3(Math.cos(a), 0.35 + 1.1 * t + 0.3 * (r() - 0.5), Math.sin(a)).normalize(),
-        })
-      }
-    }
-  }
-  sprouts.push({ x, y: y + h - 0.42, z, w: 0.7, h: 0.95, turn: 0 })
   plant('yew', sprouts)
 }
 

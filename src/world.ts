@@ -1,4 +1,4 @@
-import { eyeDetail } from './renderer/detail.ts'
+import { aerialDetail, eyeDetail } from './renderer/detail.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
@@ -37,6 +37,7 @@ import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
+import { loadCity } from './backdrop/paris'
 import { rad, groundHeight, type View } from './model'
 
 export async function world(
@@ -61,6 +62,7 @@ export async function world(
     loadGilding(),
     reverse ? null : loadLighting(),
     loadForms(),
+    loadCity(),
   ])
   probe?.end()
   probe?.begin('setup')
@@ -141,6 +143,7 @@ export async function world(
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
+  const selectAerialDetail = aerialDetail(scene)
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
@@ -224,6 +227,7 @@ export async function world(
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     selectEyeDetail(camera, !!lens)
+    selectAerialDetail(lens ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
     const relit = previousLight !== light
