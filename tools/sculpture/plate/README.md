@@ -24,3 +24,9 @@ Each has its measures written in. They show the method; they are not general too
     halves the grain and invents nothing.
 14. `crisp.py`: closing a shape softens it. This moves the closed skin back towards the raw one in chosen zones only
     (hands, braid, folds). Over a whole body it brings ridges back into the hair, neck and arms.
+15. `rays.py`: a pixel of the plate and a depth give a point on the figure. `hands.py` builds every finger that way (`handlib.py`
+    is the hand of the Lambert group), cuts the old hand off and welds the new one on in a small box (`weldn.py`).
+16. `landmarks_face.py`: moves a face onto the plate's landmarks, then adds lids, lips and grooves in the same way.
+17. `fill.py`: a ragged hole on a side the plate does not show. The gap is outlined in a square-on view and grown back from its rim.
+    `soften.py` calms the surface inside a ball. `one.py` reads the whole figure once more as one distance field, so no weld shows.
+18. `bounce.py`: pale stone lights its own hollows, so its baked shade is lifted by the formula for the stone's own paleness.

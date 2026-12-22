@@ -132,6 +132,18 @@ export const toned = new Set<string>(['janniot-goujon'])
 export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 // Where the woman with the sword stands, solved from A45568S and A45590 together.
 export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
+// One bronze girl sits on each arch round the Nymphéas pool, looking outwards (A45501S,
+// A45492, A45520S). Middle of the ring and height of the arch tops: south/sevresSites.ts.
+export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
+  name: `Nymphéas · Seated girl ${a}`,
+  cast: 'nympheas-girl',
+  stuff: 'olive',
+  x: -0.8 + 7.26 * Math.sin((a * Math.PI) / 180),
+  y: 2.886,
+  z: 294.03 + 7.26 * Math.cos((a * Math.PI) / 180),
+  facing: a,
+  reach: 30,
+}))
 export const sites: Site[] = [
   {
     // On tiptoe on a half ball. Sculptor not known.
@@ -183,6 +195,7 @@ export const sites: Site[] = [
     z: -122.283,
     facing: 91.2,
   },
+  ...pondGirls,
   ...gatePanels(),
   ...hallCasts(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
