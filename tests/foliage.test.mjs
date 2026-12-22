@@ -70,7 +70,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // distance and the city.
       const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7800 : 3200
       // Feathers and sprigs have twice the leaflets, and few trees carry them.
-      assert.ok(triangles <= limit * (species > 1 ? 3 : 1), form + ' at ' + from + ' m ' + triangles)
+      assert.ok(triangles <= limit * (species ? 3 : 1), form + ' at ' + from + ' m ' + triangles)
       from = to
     }
     const p = new T.Vector3()

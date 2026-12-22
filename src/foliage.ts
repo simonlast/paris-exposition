@@ -59,6 +59,8 @@ export type Planting = {
   wall?: boolean
   // A thin crown of feathered leaves.
   airy?: boolean
+  // Tall, loose and forked, with small leaves.
+  elm?: boolean
   cedar?: boolean
   // A yew cut into a column, see `cone` in gardens.ts.
   clipped?: boolean
@@ -71,13 +73,13 @@ export type Planting = {
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
-export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir'>) => {
+export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir, elm }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm'>) => {
   if (fir) return 7
   if (clipped) return 6
   if (cedar) return 5
   if (airy) return 4
   if (wall) return 3
-  return z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40 ? 2 : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+  return elm || (z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40) ? 2 : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
 }
 // The surveyed heights were read against crowns whose leaves reach 0.89 of
 // the nominal height. The grown forms stand 12.9 m, so this keeps every

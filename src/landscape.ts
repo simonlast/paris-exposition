@@ -547,8 +547,15 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   coursBeds()
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
+  // The groves open towards the avenue with tall loose trees whose limbs show
+  // against the sky (A46334S from the east side, A45560S from the west).
+  const oldElm = (t: Planting): Planting => {
+    if (Math.abs(t.x) > 88 || t.z > 325) return t
+    const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
+  }
   // The measured rows replace the estimated trees that stood among them.
-  const measured = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
+  const measured = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees().map(oldElm), ...outerTrees]
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
