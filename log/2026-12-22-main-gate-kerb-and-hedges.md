@@ -18,3 +18,5 @@
 - The banded masts carry strings of pennants in A47920 and one furled banner in A46137S. We keep the pennants, which are the more festive.
 - The left neighbour in CNAM-III-5 has a colonnaded upper storey that the scene lacks.
 - Joints and wear in the plaster.
+
+A stray kerb crossed the gate line at z -168, where the broad pavement ended in a straight edge. The pavement now tapers into the western kerb by z -176.5. Inferred: no plate shows the ground there.

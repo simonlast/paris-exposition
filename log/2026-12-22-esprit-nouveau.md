@@ -38,3 +38,5 @@
 - The statue by Lipchitz on its plinth, by the statues thread.
 - The still life by Le Corbusier. Its frame hangs empty because his work is still protected.
 - White walls read grey in shade, and shaded walls show a fine woven grain near corners.
+
+After the join with release 15 the shade got darker and the exposure higher, and the great window turned into pale green camouflage. Its mirrored trees had fixed brightnesses. They are now a share of the light the open sky gives, so they stay dark at any exposure and the curtains show as in plate II-65.

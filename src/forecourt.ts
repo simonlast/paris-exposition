@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
-import { bush, cedar, hedge, lawn, sheet, sward, turfed } from './gardens.ts'
+import { bush, hedge, lawn, sheet, sward, turfed } from './gardens.ts'
 import { Mold } from './geometry/mold.ts'
 import { carriageGate } from './honour.ts'
 import { both, box, drum, group, oval, relief } from './kit.ts'
@@ -14,7 +14,7 @@ import {
   trefoil,
   writtenBoard,
 } from './honour/street.ts'
-import { forecourt, honourGate, places, walkable } from './model.ts'
+import { forecourt, honourGate, places, clearGround } from './model.ts'
 
 // The ground on both sides of the Porte d'honneur. Postcard 696 gives the
 // positions. A46138S shows the hedges, chains and lamp along the avenue, and
@@ -241,7 +241,6 @@ export function forecourtGarden() {
     sward('forecourt-' + key, () => sheet(line, () => 0.07, 6))
     turfed(line, () => 0.07)
   }
-  cedar(forecourt.cedar.x, forecourt.cedar.z, 5.4, 6.8)
 }
 
 // 696 shows closed crowns, 17 to 21 m high, on both sides behind the gate.
@@ -252,7 +251,7 @@ export function forecourtTrees(): Planting[] {
   const trees: Planting[] = []
   const open = (x: number, z: number, r: number) =>
     [0, 1, 2, 3, 4, 5, 6, 7].every((k) =>
-      walkable(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)),
+      clearGround(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)),
     )
   function row(offset: number, a: number, b: number, shift: number) {
     for (let x = a + shift, i = 0; x < b; x += 6.9, i++) {
@@ -282,5 +281,7 @@ export function forecourtTrees(): Planting[] {
   row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
   trees.push({ x: -11.3, z: -198.7, height: 16, width: 0.84, angle: 1.1, airy: true })
+  // The cedar that spreads over the lawn in 696.
+  trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
   return trees
 }

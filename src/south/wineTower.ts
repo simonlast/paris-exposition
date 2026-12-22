@@ -3,9 +3,11 @@
 import * as T from 'three'
 import { box, drum, group, relief, both } from '../kit.ts'
 import { fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { spread } from '../signs/block.ts'
+import { solid } from '../signs/solid.ts'
 import { ledge } from '../gardens.ts'
 import { awning } from './galleryEave.ts'
-import { lettering, mix, plate, shade, sweep } from './plumet.ts'
+import { mix, plate, shade, sweep } from './plumet.ts'
 import { columns, faceGlass, facePlants, faceShell, pane } from './towerBay.ts'
 import { repeats, screen, shaft, slots, strip, s } from './towerShaft.ts'
 
@@ -52,23 +54,27 @@ function entrance() {
     slab(0, 6.3, 12.15, 11, 0.12, 0.84, pale),
   )
   for (let i = -5; i <= 5; i++) add(slab(i, 5.45, 12.4, 0.2, 0.3, 0.5, wall))
-  // Shop wall, three wide bays under a dark header.
+  // Shop wall, three wide bays under a brown signboard. A46215S reads the
+  // two outer names and most of RESTAURANT. The word below it starts with G and
+  // seems to end in LL, so GRILL is inferred.
   add(slab(0, 0, 8.75, 10.9, 5.7, 0.3, 0xd6c8ae), slab(0, 4.62, 8.93, 10.6, 0.62, 0.06, 0xe2d6bd))
   for (const x of columns.concat([-5.3, 5.3])) add(slab(x, 0.1, 9, 0.3, 4.6, 0.26, 0xb4a184))
   for (const c of [-2.774, 0, 2.774]) {
     add(slab(c, 0.12, 8.94, 2.4, 0.7, 0.1, 0x7e6c52), slab(c, 3.3, 8.98, 2.4, 0.1, 0.08, 0x54452f))
     for (let k = -1; k <= 1; k++) add(slab(c + k * 0.8, 0.8, 8.98, 0.07, 3.75, 0.08, 0x54452f))
   }
-  add(slab(0, 4.68, 8.98, 10.4, 0.5, 0.04, 0x453a2c))
-  for (const [x, t] of [
-    [-3.5, 'VINS'],
-    [0, 'RESTAURANT'],
-    [3.5, 'DE FRANCE'],
-  ] as const)
-    add(...lettering(t, x, 4.77, 9.02, 0.32, 0xd9bd78))
+  add(slab(0, 3.95, 9.1, 10.4, 1.25, 0.1, 0x8c775a))
+  const names: [string, number, number, number, number][] = [
+    ['CHAMPAGNE', -2.78, 4.25, 2.5, 0.41],
+    ['RESTAURANT', 0, 4.7, 2.42, 0.27],
+    ['GRILL', 0, 4.08, 2.42, 0.25],
+    ['ALSACE', 2.76, 4.25, 2.1, 0.41],
+  ]
+  for (const [t, x, y, w, h] of names)
+    add(painted(solid(spread(t, x, y, w, h, h * 0.21), 9.1, 9.156), 0x1b1511))
   return fuse(...parts)
 }
-// Timber balustrade with cut-out lettering, on the avenue terrace in A46215S.
+// Timber balustrade of the avenue terrace in A46215S.
 function terrace() {
   const wood = 0x8a7a63,
     parts: T.BufferGeometry[] = []
@@ -77,7 +83,6 @@ function terrace() {
     parts.push(slab(x, 23.4, 9.46, 0.18, 0.92, 0.2, wood))
   for (let i = 0; i < 44; i++)
     parts.push(slab((i - 21.5) * 0.19, 23.5, 9.42, 0.035, 0.52, 0.03, 0x4a4032))
-  parts.push(...lettering('RESTAURANT', 0, 23.57, 9.5, 0.42, 0xb09f84))
   return fuse(...parts)
 }
 // The free fronts: three doors under a planted cornice. Only the wall's outline
@@ -179,7 +184,17 @@ export function wineTower(avenue: number, gallery: number) {
       group(s + strip, 0, s + strip, -45, () => {
         for (const [y, Y] of slots) {
           const n = repeats(Y - y)
-          relief('tower-screen-' + n, () => screen(n), 0, y, -0.21, 1, (Y - y) / (n * 0.46 + 0.08), 1, 0xffffff)
+          relief(
+            'tower-screen-' + n,
+            () => screen(n),
+            0,
+            y,
+            -0.21,
+            1,
+            (Y - y) / (n * 0.46 + 0.08),
+            1,
+            0xffffff,
+          )
         }
       })
       facePlants(a === avenue)
@@ -190,7 +205,13 @@ export function wineTower(avenue: number, gallery: number) {
         relief('gallery-awning', awning, 0, 0, 12.84, 10.7 / 6.36, 1, 1, 0xffffff)
         ledge(0, 6.42, 12.4, 10.6, { depth: 0.3, rise: 0.4, drop: 0.7, flowers: 'salmon', bloom: 0.35 })
         for (const i of both) {
-          ledge(i * 7.2, 6.45, 12.5, 1.8, { depth: 0.3, rise: 0.35, drop: 0.4, flowers: 'salmon', bloom: 0.35 })
+          ledge(i * 7.2, 6.45, 12.5, 1.8, {
+            depth: 0.3,
+            rise: 0.35,
+            drop: 0.4,
+            flowers: 'salmon',
+            bloom: 0.35,
+          })
           planting('ball', i * 5.9, 7.12, 12.84, 1.2, 1.45, 1.2)
         }
       } else if (a !== gallery) {

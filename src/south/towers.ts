@@ -2,6 +2,7 @@
 import type { Place } from '../model.ts'
 import { group } from '../kit.ts'
 import { lateral, longGallery } from './longGallery.ts'
+import { solids as gates } from '../gates/plan.ts'
 import { wineTower } from './wineTower.ts'
 
 export function towers(p: Place): boolean {
@@ -15,6 +16,7 @@ export function towers(p: Place): boolean {
     if (p.z < 330) group(-p.x, 0, -p.z, 0, () => longGallery(p.x < 0 ? 'west' : 'east'))
     return true
   }
-  lateral(p.w, p.d)
+  // The street gates draw the halls behind them, see src/gates.
+  if (!(p.ref in gates)) lateral(p.w, p.d)
   return true
 }

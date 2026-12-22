@@ -1,3 +1,4 @@
+import { heartBed } from '../flowerBeds.ts'
 import { turfed } from '../gardens.ts'
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
@@ -413,8 +414,8 @@ function cloister(run: number, murals: string[], key: string) {
           sunk(z / canopy)
             ? 0xffffff
             : sunk(z / canopy - 0.02) || sunk(z / canopy + 0.02)
-              ? 0xa2927a
-              : 0xe9dfcc,
+              ? 0xada491
+              : 0xf3efe8,
       ),
     0,
     0,
@@ -422,8 +423,7 @@ function cloister(run: number, murals: string[], key: string) {
     1,
     1,
     1,
-    // Cooler than the plaster, which gets warm light back from the paving.
-    0xe4eaf4,
+    0xfffdf9,
   )
   relief(
     'court-lip' + key,
@@ -629,24 +629,17 @@ function garden() {
           1,
           0xffffff,
         )
-        for (const [a, b, turn] of [
-          [2.9, 6.1, 0],
-          [6.1, 2.9, 90],
-        ] as const)
-          group(a, 0.06, -b, turn, () => {
-            for (const k of [-1, 1])
-              blooms(0.1 * k, 0, 0.36 * k, 3, 0.2, 0.75, [0xa9b04a, 0xbcc060, 0x949f3c])
-            for (const k of [-1, 1])
-              blooms(
-                -0.1 + 0.15 * k,
-                0.05,
-                (turn ? 1 : -1) * 0.2 + 0.2 * k,
-                2.2,
-                0.4,
-                0.6,
-                [0x54242f, 0x6a3440, 0x431c26],
-              )
-          })
+        const lawn = [
+          [1.2, -4.7],
+          [1.2, -7.65],
+          [6.52, -7.65],
+          [3.2, -4],
+        ] as const
+        heartBed(lawn, { y: 0.1 })
+        heartBed(
+          lawn.map(([x, z]) => [-z, -x] as const),
+          { y: 0.1 },
+        )
         group(0, 0, 0, 45, () => {
           for (const q of both) box(q * 0.24, 0, -6.5, 0.22, 0.1, 6, 0xe6dcc9)
           box(0, 0.01, -6.5, 0.28, 0.03, 6, 0x4d5a5a)
@@ -844,10 +837,14 @@ function forecourt() {
     [-5.8, 508.3, 200],
     [-8.2, 507.6, 90],
     [-12.4, 508.2, 175],
-    [3.4, 477.3, 20],
-    [-2.6, 477.6, 340],
-    [-8.4, 478.8, 60],
-    [9.2, 478.4, 280],
+    // On the island round the Lalique fountain, A45486.
+    [1.9, 482.35, 14],
+    [-0.7, 482.3, 350],
+    [-2.3, 482.4, 24],
+    [-3.5, 482.6, 336],
+    [-5.9, 484.3, 40],
+    [-6.8, 485.0, 118],
+    [-8.25, 487.8, 75],
     [-22.8, 508.4, 180],
     [-24.6, 508.3, 160],
   ])

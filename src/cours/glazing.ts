@@ -44,7 +44,7 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
     s.fragmentShader.replace(
       '#include <opaque_fragment>',
       `if(vColor.g-vColor.r>.1){
-         diffuseColor.rgb=vec3(.02,.024,.022);
+         diffuseColor.rgb=vec3(.002);
          vec3 ray=normalize(vSheet-cameraPosition);
          if(ray.z<0.){
            vec2 pane=floor(vSheet.xy*vec2(1.1,1.)),lean=vec2(speck(pane),speck(pane+9.))-.5;
@@ -62,10 +62,13 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
            }
            bole*=1.-smoothstep(6.,10.,at.y);
            float hedge=1.-smoothstep(.4,.8,at.y-1.3*drift(vec2(at.x*.5,2.)));
-           float lit=leaf*smoothstep(.5,.85,fine)*drift(at*.8+11.);
+           float lit=leaf*smoothstep(.42,.95,mix(mass,fine,.45))*drift(at*.5+11.);
            float open=(1.-leaf)*(1.-bole)*(1.-hedge)*smoothstep(1.,5.,at.y+2.*mass);
-           vec3 green=vec3(.016,.02,.013)+vec3(.045,.056,.026)*lit;
-           totalSpecular=mix(green,min(vec3(dot(totalSpecular,vec3(.3,.5,.2)))*vec3(2.5,2.6,2.65)+.05,vec3(.75)),open);
+           // Crowns give back a small part of the light the open sky does, so
+           // they stay dark whatever the exposure is.
+           vec3 above=dot(totalSpecular,vec3(.3,.5,.2))*vec3(2.5,2.6,2.65);
+           vec3 green=above*(vec3(.11,.125,.1)+vec3(.26,.3,.17)*lit);
+           totalSpecular=mix(green,min(above,vec3(.75)),open);
            diffuseColor.a=mix(.12,.9,smoothstep(3.7,4.3,vSheet.y));
          }else diffuseColor.a=.05;
          totalDiffuse=diffuseColor.rgb;

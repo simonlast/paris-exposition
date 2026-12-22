@@ -146,7 +146,11 @@ export function photoOrbs(open: (m: Match) => void) {
       marker(
         m.id,
         m.name,
-        new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
+        new Vector3(
+          m.x + (m.aside ?? 0),
+          groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55),
+          m.z,
+        ),
         photoPath(m),
         () => open(m),
       ),
@@ -215,10 +219,10 @@ export function photoOrbs(open: (m: Match) => void) {
       const px = Math.round(x),
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
-      // A ball of 26 cm, but never too small to find or large enough to block the way.
-      const across = Math.max(17, Math.min((0.26 * focal) / distance, 38))
+      // A circle of 22 cm, but never too small to find or large enough to block the way.
+      const across = Math.max(15, Math.min((0.22 * focal) / distance, 32))
       button.style.setProperty('--size', (across / 40).toFixed(3))
-      // The glass itself is faint. It fades further only on arrival and at the
+      // The circle itself is faint. It fades further only on arrival and at the
       // end of its reach.
       button.style.setProperty(
         '--light',
