@@ -803,6 +803,37 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
 
+## A47920
+
+**Porte d’honneur · Banded mast** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47920/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47920/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47920/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47920/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 56 | 55 | 56 | 56 |  |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.
+2. The tower crowns are smooth, soft tubes. The photograph shows crisp, beaded flutes with glinting edges and stacked, flared cups in the central slot.
+3. The road is a smeared grey-brown sheet with an extra pale pavement on the left. The photograph has setts with curving rails, and folding chairs by the hedge.
+4. The reliefs over the gate are melted lumps, and the archer group on the Grand Palais is mostly hidden behind the tower beside a nearly bare arch. In the photograph the group stands clear beside a richly moulded arch.
+5. The low gates on the left are narrow, with rows of large identical urns. The photograph has two wide leaves of fine scrollwork with small pale drops.
+6. The barrier posts are fat, evenly orange cylinders; the photograph's are slim and worn, with a pale stripe.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 tall gate towers | fail | fail | Smooth soft tubes for the crowns |
+| 02 metal screens at the right | fail | fail | Lattice dissolves, beige on beige |
+| 03 gates and piers at the left | fail | fail | Rows of large identical urns |
+| 04 grand palais roof | fail | fail | Archer group hidden, bare arch |
+| 05 barrier post and flag | fail | fail | Fat plastic orange posts |
+| 06 road and small things | fail | fail | No setts, no rails, chairs missing |
+
+**Next:** The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.
+
 ## A45693S
 
 **Porte d’Orsay · Boileau** · matters 3 of 5
@@ -908,12 +939,3 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/A45702S.webp" width="300" alt="Photograph A45702S"> | <img src="../../critique/pictures/A45702S/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 75 |
-
-## A47920
-
-**Porte d’honneur · Banded mast** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47920/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47920/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47920/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47920/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 56 | 55 | 56 | 56 |  |

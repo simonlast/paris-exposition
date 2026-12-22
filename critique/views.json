@@ -14560,9 +14560,71 @@
  "A47920": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.",
+     "The tower crowns are smooth, soft tubes. The photograph shows crisp, beaded flutes with glinting edges and stacked, flared cups in the central slot.",
+     "The road is a smeared grey-brown sheet with an extra pale pavement on the left. The photograph has setts with curving rails, and folding chairs by the hedge.",
+     "The reliefs over the gate are melted lumps, and the archer group on the Grand Palais is mostly hidden behind the tower beside a nearly bare arch. In the photograph the group stands clear beside a richly moulded arch.",
+     "The low gates on the left are narrow, with rows of large identical urns. The photograph has two wide leaves of fine scrollwork with small pale drops.",
+     "The barrier posts are fat, evenly orange cylinders; the photograph's are slim and worn, with a pale stripe."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 tall gate towers",
+      "real": false,
+      "true": false,
+      "worst": "Smooth soft tubes for the crowns"
+     },
+     {
+      "name": "02 metal screens at the right",
+      "real": false,
+      "true": false,
+      "worst": "Lattice dissolves, beige on beige"
+     },
+     {
+      "name": "03 gates and piers at the left",
+      "real": false,
+      "true": false,
+      "worst": "Rows of large identical urns"
+     },
+     {
+      "name": "04 grand palais roof",
+      "real": false,
+      "true": false,
+      "worst": "Archer group hidden, bare arch"
+     },
+     {
+      "name": "05 barrier post and flag",
+      "real": false,
+      "true": false,
+      "worst": "Fat plastic orange posts"
+     },
+     {
+      "name": "06 road and small things",
+      "real": false,
+      "true": false,
+      "worst": "No setts, no rails, chairs missing"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",

@@ -292,3 +292,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47186S, the lane of the toy village                 | release 20            | first critique  |               |                | 3: low roof for a lumpy dome, open window, fat blue awnings                  |
 | A47983, the door of class 7                          | release 20            | first critique  |               |                | 3.5: five statues missing, a trunk over the column                           |
 | A47965S, the decorators' court                       | release 20            | first critique  |               |                | 3.5: five statues missing, waxy reliefs, no room behind the door             |
+| A47920, the main gate with the Grand Palais          | release 20            | first critique  |               |                | 2.5: screens dissolve, soft tower crowns, road without setts                 |
