@@ -6897,6 +6897,30 @@
      "The ledges are thick and blunt; in the plate they are thin and sharp. The lamp is too small and plain."
     ],
     "holds": "The real front is there now: stepped blocks, narrow windows, porch, doors, lamps and steps, with the right fountain, basin and bed. The new version was closer in all 15 pictures."
+   },
+   {
+    "release": "south esplanade a6d53305",
+    "by": "round 2 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The child of the fountain is wax: button nose, pinprick eyes, no mouth and mitten hands. One arm hangs free; in the plate both hands meet.",
+     "The relief is a few embossed squiggles without readable figures. It rightly sinks into the wall, but the heads and crossed arms must be cut into it.",
+     "The plaster has lost nearly all grain, stains and joints and reads as grey card.",
+     "The ends of the canopies look like bent flaps instead of level slabs.",
+     "The grass of the round bed stops in a ragged line and leaves a bald green rim, and the water is opaque blue where the plate has a dark mirror.",
+     "ENTRÉE is in heavy black modern type, the paving is large high-contrast herringbone, and the bank of leaves before the hedge is too low and sparse."
+    ],
+    "holds": "Lamp, canopies, pale walls, door and window tracery follow the plate. The new version was closer in 13 of 15 pictures."
    }
   ],
   "pictures": []
@@ -7021,7 +7045,7 @@
  "A47222": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "Rebuild the front from this plate: patterned panels, two eight-sided doors, tall glass bay and white steps.",
+  "next": "The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.",
   "simon": [],
   "verdicts": [
    {
@@ -7034,6 +7058,83 @@
      "The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door."
     ],
     "holds": "The outline of gable, roofs and eaves fits, and so do the arcades on both sides."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3.5,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 3,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.",
+     "The forecourt is closed by a flower strip and a row of cone trees. The plate has an open pale path sweeping in from the kerb to a white stepped fountain with fluted tiers, steps, low walls and planted pots.",
+     "The glass bay is a narrow flat box with an even grid and painted blue panes. The plate has a wide canted bay with an irregular pattern of bars, dark depth and reflections.",
+     "The planting is squat cones with black cores and a thin strip of red. The plate has one tall dense column that reaches up the roof, clipped hedges, deep beds of pale leaves and many small blooms, and a grass verge with hoops.",
+     "The front verge sweeps out in a deep curve and the wall under it ends in jagged steps with a hole. The plate has nearly straight verges tight to the wall, small pale tiles with dashed bands, and a dark skirt at the eave.",
+     "The whole front is in dead grey-brown shade."
+    ],
+    "holds": "The outline of the house, its peak and the dormers down the side are recognisable.",
+    "close": [
+     {
+      "name": "Patterned gable",
+      "real": false,
+      "true": false,
+      "worst": "No pattern at all; three and four narrow windows for two and two"
+     },
+     {
+      "name": "Tall glass bay",
+      "real": false,
+      "true": false,
+      "worst": "Opaque flat blue panels"
+     },
+     {
+      "name": "Door with eight sides",
+      "real": false,
+      "true": false,
+      "worst": "The door is missing"
+     },
+     {
+      "name": "Tiled roof and dormers",
+      "real": false,
+      "true": false,
+      "worst": "Large scales like plastic discs, and a verge that swings away from the wall"
+     },
+     {
+      "name": "Steps and stone tub",
+      "real": false,
+      "true": false,
+      "worst": "The white stepped fountain and the steps are missing"
+     },
+     {
+      "name": "Flower bed and pointed evergreen",
+      "real": false,
+      "true": false,
+      "worst": "Squat cones with a black spike inside"
+     },
+     {
+      "name": "Pergola at the right",
+      "real": false,
+      "true": false,
+      "worst": "Saplings hide it, with bare poles at their tops"
+     },
+     {
+      "name": "Patterned gable, a few steps away",
+      "real": false,
+      "worst": "The wall stops short of the roof in a jagged step"
+     },
+     {
+      "name": "Door, a few steps away",
+      "real": false,
+      "worst": "A tree that stops above the ground round a dark disc"
+     }
+    ]
    }
   ],
   "pictures": []
@@ -7138,7 +7239,7 @@
  "A45591S": {
   "owner": "Gardens by the bridge",
   "matters": 5,
-  "next": "Replace the two statues with the draped women of the photograph and give Goldscheider its glazed lean-to and arched porch.",
+  "next": "The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.",
   "simon": [],
   "verdicts": [
    {
@@ -7152,6 +7253,83 @@
      "A straight bed of red flowers runs across the lawn. The photograph has an open lawn with one curving bed of yellow and orange flowers along the statues."
     ],
     "holds": "The shafts, the wine towers and the spire of the Invalides line up to 0.4%."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 3,
+     "light": 1.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.",
+     "The planting at the right is tall red bushes with a blue strip. The plate has a low dense band of orange and cream flowers, a strip of grass, a dense dark clipped hedge and a tall dark cone. Ours takes up the open lawn.",
+     "The lean-to building is a blank smeared wall with a loose ribbed wedge and a black door. The plate has a long sloping roof with upright seams, a light open porch, a white figure in it and a statue between dark shrubs.",
+     "The lamp in the middle is a heavy green post with three globes and gold bands. The plate has a slender dark post with one small lantern, further right and lower.",
+     "The buds on the shafts are closed striped balloons with thin cream cords. The plate has dark separate ribs with gaps and points round a pale core, a heavy ring of lobes, and thick dark ropes.",
+     "The folding chairs and the bench along the left edge are missing, and the tubs hold big round geranium balls where the plate has an airy mass of small mauve flowers."
+    ],
+    "holds": "The shafts step back in the right order beside the lawn, and light and long shadows are believable.",
+    "close": [
+     {
+      "name": "Statue in the foreground",
+      "real": false,
+      "true": false,
+      "worst": "A smooth egg for a head and arms melted into the chest"
+     },
+     {
+      "name": "Shafts with buds",
+      "real": false,
+      "true": false,
+      "worst": "Closed striped balloons with a grey cone on top"
+     },
+     {
+      "name": "Second statue and flower border",
+      "real": false,
+      "true": false,
+      "worst": "A ball on a stalk on a bare tube"
+     },
+     {
+      "name": "Lean-to with the arched porch",
+      "real": false,
+      "true": false,
+      "worst": "A blank wall with a loose grey triangle, and a black door"
+     },
+     {
+      "name": "Giant urns",
+      "real": false,
+      "true": false,
+      "worst": "A peg with fins where figures should sit"
+     },
+     {
+      "name": "Flower tubs with zigzags",
+      "real": false,
+      "true": false,
+      "worst": "Large crumpled flower balls of one size"
+     },
+     {
+      "name": "Lawn and path",
+      "real": false,
+      "true": false,
+      "worst": "Coarse blades stop along a line before a smooth green sheet"
+     },
+     {
+      "name": "Statue, a few steps away",
+      "real": false,
+      "worst": "From the side chest and arms are one swollen lump"
+     },
+     {
+      "name": "Flower tubs, a few steps away",
+      "real": false,
+      "worst": "Slabs bend over the step like soft cloth"
+     }
+    ]
    }
   ],
   "pictures": []
@@ -7257,7 +7435,7 @@
  "A45488": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "Rebuild the south-west side of Lyon: higher wall, tall recesses, hedge, stone basins and jars.",
+  "next": "The left side is bare ground and bare walls with one wrong bowl. The plate has a tall leafy shrub in front, clipped hedges, a grass verge, a line of rough stone blocks, a small carved stone piece, a ribbed tub on a tall white pier, a wide bowl and a row of big round jars.",
   "simon": [],
   "verdicts": [
    {
@@ -7271,6 +7449,83 @@
      "The lane ends at a low building with windows. The photograph has an open pergola there."
     ],
     "holds": "The pillars, bands, eaves and drainpipes of the gallery fall within 0.3%, and the wine tower with them."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The left side is bare ground and bare walls with one wrong bowl. The plate has a tall leafy shrub in front, clipped hedges, a grass verge, a line of rough stone blocks, a small carved stone piece, a ribbed tub on a tall white pier, a wide bowl and a row of big round jars.",
+     "The gallery wall repeats one long six-sided window between dark red panels. The plate has full-height glazed doors with splayed grey surrounds, alternating with smaller six-sided windows, on a tan upper wall over pale plaster.",
+     "The building at the left is a straight box with a black strip on top. In the plate its top edge sweeps in a curve that cuts across the round building behind, with one panel between two slots and tall openings down the side; further buildings hide part of the dome.",
+     "Ceiling, wall, floor and path sink into one murky grey-brown. In the plate even the shade stays pale: white ceiling, clear beams, light marble.",
+     "The downpipes are fat black hoses down the pillar faces; in the plate they are slim and at the edge. The pierced band is a row of thick ovals instead of fine crossing curves, and the creeper along the roof is a few separate sprigs.",
+     "A second near pillar cuts the right edge, so the camera or the spacing of the pillars is a little off."
+    ],
+    "holds": "The gallery with its pale pillars, the round stepped building, the tower and the dome are recognisable. The gravel holds up from close by.",
+    "close": [
+     {
+      "name": "Near pillar and eaves",
+      "real": false,
+      "true": false,
+      "worst": "A black hose that sags and bends like rubber"
+     },
+     {
+      "name": "Door and window in the gallery",
+      "real": false,
+      "true": false,
+      "worst": "A coffin-shaped window where the plate has a glazed door to the floor"
+     },
+     {
+      "name": "Row of pillars",
+      "real": false,
+      "true": false,
+      "worst": "The same window in every bay, and a dark net for marble"
+     },
+     {
+      "name": "Wall with stone vases",
+      "real": false,
+      "true": false,
+      "worst": "Hedges, stone blocks, jars and carved piece are all missing"
+     },
+     {
+      "name": "Round stepped building",
+      "real": false,
+      "true": false,
+      "worst": "A straight wall with a black strip where the plate has a curve"
+     },
+     {
+      "name": "Wine tower and the Invalides",
+      "real": false,
+      "true": false,
+      "worst": "The dome stands clear because the buildings before it are missing"
+     },
+     {
+      "name": "Gravel and shrub",
+      "real": false,
+      "true": false,
+      "worst": "No shrub"
+     },
+     {
+      "name": "Door and window, a few steps away",
+      "real": false,
+      "worst": "Glazing bars that stop in mid-pane"
+     },
+     {
+      "name": "Gravel, a few steps away",
+      "real": true,
+      "worst": "Towards the distance the stones smear into smooth grey"
+     }
+    ]
    }
   ],
   "pictures": []

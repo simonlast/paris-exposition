@@ -3144,5 +3144,74 @@
     0.68
    ]
   }
+ ],
+ "A46154": [
+  {
+   "name": "Fresco of the poet, left half",
+   "box": [
+    0.05,
+    0.05,
+    0.5,
+    0.48
+   ]
+  },
+  {
+   "name": "Fresco, right half and gable edge",
+   "box": [
+    0.45,
+    0.05,
+    0.85,
+    0.58
+   ]
+  },
+  {
+   "name": "Large relief and its bench",
+   "box": [
+    0.15,
+    0.48,
+    0.42,
+    0.95
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Door and ironwork",
+   "box": [
+    0.46,
+    0.45,
+    0.68,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Small relief, pots and bench",
+   "box": [
+    0.66,
+    0.58,
+    0.85,
+    0.87
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Potted evergreens",
+   "box": [
+    0.02,
+    0.52,
+    0.18,
+    0.97
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Pergola behind",
+   "box": [
+    0.8,
+    0.42,
+    0.99,
+    0.85
+   ]
+  }
  ]
 }

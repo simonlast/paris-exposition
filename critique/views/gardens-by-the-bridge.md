@@ -65,7 +65,30 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 3. A cast-iron lamp with three globes stands by the lawn. The photograph has a single slim post with one lantern.
 4. A straight bed of red flowers runs across the lawn. The photograph has an open lawn with one curving bed of yellow and orange flowers along the statues.
 
-**Next:** Replace the two statues with the draped women of the photograph and give Goldscheider its glazed lean-to and arched porch.
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 1.5 · beauty 2.5
+
+1. The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.
+2. The planting at the right is tall red bushes with a blue strip. The plate has a low dense band of orange and cream flowers, a strip of grass, a dense dark clipped hedge and a tall dark cone. Ours takes up the open lawn.
+3. The lean-to building is a blank smeared wall with a loose ribbed wedge and a black door. The plate has a long sloping roof with upright seams, a light open porch, a white figure in it and a statue between dark shrubs.
+4. The lamp in the middle is a heavy green post with three globes and gold bands. The plate has a slender dark post with one small lantern, further right and lower.
+5. The buds on the shafts are closed striped balloons with thin cream cords. The plate has dark separate ribs with gaps and points round a pale core, a heavy ring of lobes, and thick dark ropes.
+6. The folding chairs and the bench along the left edge are missing, and the tubs hold big round geranium balls where the plate has an airy mass of small mauve flowers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Statue in the foreground | fail | fail | A smooth egg for a head and arms melted into the chest |
+| Shafts with buds | fail | fail | Closed striped balloons with a grey cone on top |
+| Second statue and flower border | fail | fail | A ball on a stalk on a bare tube |
+| Lean-to with the arched porch | fail | fail | A blank wall with a loose grey triangle, and a black door |
+| Giant urns | fail | fail | A peg with fins where figures should sit |
+| Flower tubs with zigzags | fail | fail | Large crumpled flower balls of one size |
+| Lawn and path | fail | fail | Coarse blades stop along a line before a smooth green sheet |
+| Statue, a few steps away | fail |  | From the side chest and arms are one swollen lump |
+| Flower tubs, a few steps away | fail |  | Slabs bend over the step like soft cloth |
+
+**Next:** The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.
 
 ## A47206S
 

@@ -4,6 +4,46 @@
 
 [All views](../climb.md)
 
+## A47222
+
+**Mulhouse · The gable** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> |  |
+| Outline score |  |
+
+**release 11, first look: 3 of 4 off**
+
+1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
+2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
+3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
+
+**release 12, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty 3
+
+1. The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
+2. The forecourt is closed by a flower strip and a row of cone trees. The plate has an open pale path sweeping in from the kerb to a white stepped fountain with fluted tiers, steps, low walls and planted pots.
+3. The glass bay is a narrow flat box with an even grid and painted blue panes. The plate has a wide canted bay with an irregular pattern of bars, dark depth and reflections.
+4. The planting is squat cones with black cores and a thin strip of red. The plate has one tall dense column that reaches up the roof, clipped hedges, deep beds of pale leaves and many small blooms, and a grass verge with hoops.
+5. The front verge sweeps out in a deep curve and the wall under it ends in jagged steps with a hole. The plate has nearly straight verges tight to the wall, small pale tiles with dashed bands, and a dark skirt at the eave.
+6. The whole front is in dead grey-brown shade.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Patterned gable | fail | fail | No pattern at all; three and four narrow windows for two and two |
+| Tall glass bay | fail | fail | Opaque flat blue panels |
+| Door with eight sides | fail | fail | The door is missing |
+| Tiled roof and dormers | fail | fail | Large scales like plastic discs, and a verge that swings away from the wall |
+| Steps and stone tub | fail | fail | The white stepped fountain and the steps are missing |
+| Flower bed and pointed evergreen | fail | fail | Squat cones with a black spike inside |
+| Pergola at the right | fail | fail | Saplings hide it, with bare poles at their tops |
+| Patterned gable, a few steps away | fail |  | The wall stops short of the roof in a jagged step |
+| Door, a few steps away | fail |  | A tree that stops above the ground round a dark disc |
+
+**Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
+
 ## A47957S
 
 **The avenue in November** · matters 5 of 5
@@ -117,24 +157,70 @@ layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · be
 3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
 4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
 
-**Next:** Correct the lamps along the west kerb and the corner of Süe et Mare: door to the south, name on the avenue side.
+**release 12, round 1: 3 of 4 off**
 
-## A47222
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
 
-**Mulhouse · The gable** · matters 5 of 5
+1. The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
+2. The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.
+3. The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.
+4. The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.
+5. The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.
+6. The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Dome and corner pavilion | fail | fail | A blank wall with drawn joints where the glazed corner door should be |
+| Wine tower and stepped gallery | fail | fail | A smooth green barrel roof in place of two tiers of windows |
+| Lamp and evergreens | fail | fail | Black cores inside sparse oversized leaves |
+| Stacked chairs and gravel | fail | fail | No chairs or tables at all |
+| Giant urns and the Grand Palais | fail | fail | Fused lobes like melted wax; bare dark cones without leaves |
+| East side of the avenue | fail | fail | A tall white front and a blank slab hide the low pavilion |
+| Road | fail | fail | A blurred sheet with a few faint lines |
+| Dome, a few steps away | fail |  | The dark letters look like stickers on cardboard |
+| Road, a few steps away | fail |  | A patch of fine stripes on the edge of the shadow |
+
+**Next:** The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
+
+## A45522S
+
+**The east row from the avenue** · matters 5 of 5
 
 | Photograph |  |
 |---||
-| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> |  |
+| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> |  |
 | Outline score |  |
 
-**release 11, first look: 3 of 4 off**
+**release 11, first look: 2 of 4 off**
 
-1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
-2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
-3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
+1. One of our lamp posts stands in front of Mulhouse. The photograph has it farther on, by the Collectionneur.
+2. The gable of Mulhouse towards the avenue is glass and blue timber in the photograph. The scene shows mostly roof there.
+3. The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies.
 
-**Next:** Rebuild the front from this plate: patterned panels, two eight-sided doors, tall glass bay and white steps.
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.
+2. The Lyon pavilion is a few plain dull boxes. The plate has a bright, finely stepped front with a huge dark recessed portal, pale panels inside it and many small ledges.
+3. The garden strip: loose trees with black cores, a thin hedge on stalks and a loud red border on bare paving. The plate has dense clipped hedges, tall solid cones, low mixed borders with grass edges, a statue and an urn.
+4. About seven folding chairs on a sandy edge and pale gravel with many wheel tracks are missing. Ours has a heavy even kerb and a smooth blurred grey road.
+5. The urn figures are melted lumps on narrow seamed barrels; the plate has seated bodies on wide smooth bowls. The Grand Palais dome reads as sheet metal, and the dark sculpted block beside it is missing.
+6. The tower caps are low faceted lids over a band of speckled scallops. The plate has eight-sided drums with rounded domes over one crisp cornice.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tiled roof of Mulhouse | fail | fail | A blank building and a lamp where the roof should run on; tiles like confetti |
+| Wine tower | fail | fail | A speckled band of scallops under faceted lids |
+| Stepped pavilion of Lyon | fail | fail | No portal, only blank wall |
+| Lamps | fail | fail | The lamp is not where the plate has it |
+| Hedges and pointed evergreens | fail | fail | A dark spike with loose sprigs round it, on bare paving |
+| Urns and the Grand Palais | fail | fail | Melted forms on a stub, no body can be read |
+| Chairs and road | fail | fail | No chairs, a heavy kerb and a blurred road |
+| Hedges, a few steps away | fail |  | The tree ends in a clean circle that hovers over the ground |
+| Stepped pavilion, a few steps away | fail |  | The great window is an opaque blue sheet |
+
+**Next:** The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.
 
 ## A45486
 
@@ -247,6 +333,17 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 4. The great window is flat blue-grey with a few curls; the plate has a dense branching pattern across it.
 5. The bushes in the bed are domes of paper leaves, the hedge is a black box with leaves on it, and grass and white pellets lie on the stone.
 6. The ledges are thick and blunt; in the plate they are thin and sharp. The lamp is too small and plain.
+
+**south esplanade a6d53305, round 2 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The child of the fountain is wax: button nose, pinprick eyes, no mouth and mitten hands. One arm hangs free; in the plate both hands meet.
+2. The relief is a few embossed squiggles without readable figures. It rightly sinks into the wall, but the heads and crossed arms must be cut into it.
+3. The plaster has lost nearly all grain, stains and joints and reads as grey card.
+4. The ends of the canopies look like bent flaps instead of level slabs.
+5. The grass of the round bed stops in a ragged line and leaves a bald green rim, and the water is opaque blue where the plate has a dark mirror.
+6. ENTRÉE is in heavy black modern type, the paving is large high-contrast herringbone, and the bank of leaves before the hedge is too low and sparse.
 
 **Next:** The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
 
@@ -418,7 +515,30 @@ layout 1.5 · shape 4 · art 4 · materials 3 · planting 1.5 · light 2 · beau
 3. The dome of the Invalides stands too high above the end of the lane.
 4. The lane ends at a low building with windows. The photograph has an open pergola there.
 
-**Next:** Rebuild the south-west side of Lyon: higher wall, tall recesses, hedge, stone basins and jars.
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 3.5 · light 3 · beauty 2.5
+
+1. The left side is bare ground and bare walls with one wrong bowl. The plate has a tall leafy shrub in front, clipped hedges, a grass verge, a line of rough stone blocks, a small carved stone piece, a ribbed tub on a tall white pier, a wide bowl and a row of big round jars.
+2. The gallery wall repeats one long six-sided window between dark red panels. The plate has full-height glazed doors with splayed grey surrounds, alternating with smaller six-sided windows, on a tan upper wall over pale plaster.
+3. The building at the left is a straight box with a black strip on top. In the plate its top edge sweeps in a curve that cuts across the round building behind, with one panel between two slots and tall openings down the side; further buildings hide part of the dome.
+4. Ceiling, wall, floor and path sink into one murky grey-brown. In the plate even the shade stays pale: white ceiling, clear beams, light marble.
+5. The downpipes are fat black hoses down the pillar faces; in the plate they are slim and at the edge. The pierced band is a row of thick ovals instead of fine crossing curves, and the creeper along the roof is a few separate sprigs.
+6. A second near pillar cuts the right edge, so the camera or the spacing of the pillars is a little off.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Near pillar and eaves | fail | fail | A black hose that sags and bends like rubber |
+| Door and window in the gallery | fail | fail | A coffin-shaped window where the plate has a glazed door to the floor |
+| Row of pillars | fail | fail | The same window in every bay, and a dark net for marble |
+| Wall with stone vases | fail | fail | Hedges, stone blocks, jars and carved piece are all missing |
+| Round stepped building | fail | fail | A straight wall with a black strip where the plate has a curve |
+| Wine tower and the Invalides | fail | fail | The dome stands clear because the buildings before it are missing |
+| Gravel and shrub | fail | fail | No shrub |
+| Door and window, a few steps away | fail |  | Glazing bars that stop in mid-pane |
+| Gravel, a few steps away | pass |  | Towards the distance the stones smear into smooth grey |
+
+**Next:** The left side is bare ground and bare walls with one wrong bowl. The plate has a tall leafy shrub in front, clipped hedges, a grass verge, a line of rough stone blocks, a small carved stone piece, a ribbed tub on a tall white pier, a wide bowl and a row of big round jars.
 
 ## A45501S
 
@@ -714,23 +834,6 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 | Near the lawn | fail |  | A flat green sheet pokes through the kerb. |
 
 **Next:** The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
-
-## A45522S
-
-**The east row from the avenue** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> |  |
-| Outline score |  |
-
-**release 11, first look: 2 of 4 off**
-
-1. One of our lamp posts stands in front of Mulhouse. The photograph has it farther on, by the Collectionneur.
-2. The gable of Mulhouse towards the avenue is glass and blue timber in the photograph. The scene shows mostly roof there.
-3. The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies.
-
-**Next:** Move the lamp off the front of Mulhouse and give it its glazed gable.
 
 ## A46334S
 
