@@ -229,6 +229,8 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
+    // The panel below the bunch is a deeper gold than the bunch itself (A45572S).
+    low: { under: 2, colour: 0x8c7a56 },
   },
   // Its back, toward the shops: greyer fruit over flowers of a bright red.
   giltRed: {
@@ -261,15 +263,34 @@ export const stuffs = {
   // Indochina: cream render, and three glazes (A45449, A46141S).
   limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
   moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
-  olive: { colour: 0x716f58, bloom: 0xa09c84, hollow: 0x47463a, roughness: 0.27, metalness: 0, weather: 0.5 },
-  celadon: { colour: 0x4a625d, bloom: 0x93a8a2, hollow: 0x1a2927, roughness: 0.34, metalness: 0, weather: 0.6 },
+  // The same glaze where the plate gives the colours.
+  mossPlate: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.12, painted: true },
+  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.15, painted: true },
+  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.15, painted: true },
   // Colonial Art: green glaze and the dark timber (A46139S).
   jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
-  // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: { colour: 0x4b5555, bloom: 0xbcc2bc, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },
   // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
   wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
-  treacle: { colour: 0x20150f, bloom: 0x565a56, hollow: 0x0e0a07, roughness: 0.2, metalness: 0, weather: 1, runs: 0.5 },
+  // Runs of pale glaze over a dark body: the elephants of the court (A46203S). The runs are
+  // in each cast's tone map (tools/sculpture/plate/glaze.py), so nothing is added here.
+  drip: {
+    colour: 0x95a3a4,
+    bloom: 0x95a3a4,
+    hollow: 0x1d2323,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
+  treacle: {
+    colour: 0x5a4a3c,
+    bloom: 0x5a4a3c,
+    hollow: 0x120c08,
+    roughness: 0.18,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x5c4a40,
@@ -279,6 +300,8 @@ export const stuffs = {
     metalness: 0,
     weather: 0.4,
   },
+  // The same lime where the plate gives the tones.
+  limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -310,17 +333,18 @@ export const toned = new Set<string>([
   'clichy-sword',
   'lawn-nude',
   'clichy-marble',
+  'court-elephant',
+  'court-elephant-tusks',
 ])
 // Figure, metres right of the axis, metres up and scale. Made by tools/sculpture/frieze.py.
 const FRONT: [string, number, number, number?][] = [
   ['rock', 0.0, 0.05],
   ['labourer', -3.127, -0.013],
-  ['craftsman', -2.093, 0.095],
-  ['hooded', -1.72, 1.12, 1.16],
-  ['leaning', -1.227, 0.083],
-  ['seated', 0.09, 0.068],
-  ['beckoning', 1.195, 0.105],
-  ['boy', 1.6, 0.351],
+  ['craftsman', -2.16, 0.09],
+  ['hooded', -1.8, 0.93],
+  ['leaning', -1.223, 0.049],
+  ['seated', -0.025, 0.042],
+  ['greeting', 1.177, 0.07],
   ['old-woman', 2.502, 0.153],
   ['mother', 3.3, 0.153],
 ]
@@ -331,7 +355,7 @@ const SIDE: [string, number, number, number?][] = [
   ['mantle', 2.08, 0.32, 1.08],
   ['walkers', 4.6, 0.32, 1.06],
   ['mantle', 5.85, 0.32, 1.06],
-  ['beckoning', 7.4, 0.32],
+  ['greeting', 7.4, 0.32],
   ['old-woman', 9.4, 0.32],
   ['mother', 12.15, 0.32],
   ['old-woman', 1.5, -0.7, 0.45],
@@ -550,7 +574,7 @@ const placed: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'limePlate' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Silvestre's three panels over the doors of the architects' club.
@@ -605,6 +629,12 @@ const resting = new Set([
   'club-elements',
   'court-garland',
   'petit-venus',
+  'concorde-bordeaux',
+  'alpes-grapes',
+  'alpes-roses',
+  'alpes-vines',
+  'colonial-lion',
+  'colonial-lion-right',
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 

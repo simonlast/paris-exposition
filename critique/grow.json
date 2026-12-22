@@ -90,13 +90,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A47208",
-   "score": 72,
-   "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
-   "why": "The same check on the west side, in warm October light with planting",
-   "owner": "South esplanade"
-  },
-  {
    "id": "ign-D-117_0035",
    "score": 72,
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
@@ -108,13 +101,6 @@
    "score": 70,
    "guess": "x -150, z 590, about 25 m up, looking east-north-east (yaw 66). Fair: two wine towers and the Sainte-Clotilde spires at right",
    "why": "South-west corner from above. The long building in front looks like the library (3), not the theatre as titled",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "CNAM-II-12",
-   "score": 70,
-   "guess": "x -9, z 275, looking north-east (yaw 45). Good: La Maîtrise shows just left of the east pavilion",
-   "why": "Corner pool of the Sèvres court and the whole garden. Printed plate, less sharp",
    "owner": "South esplanade"
   },
   {
@@ -207,6 +193,14 @@
    "score": 10,
    "guess": "x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left",
    "why": "Ville de Paris pavilion and the bird garden",
+   "owner": "Italy and the outer pavilions",
+   "outside": true
+  },
+  {
+   "id": "A45608S",
+   "score": 5,
+   "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
+   "why": "The architects' club and its terrace",
    "owner": "Italy and the outer pavilions",
    "outside": true
   },
@@ -929,8 +923,8 @@
    "why": "near-copy of A45410S"
   },
   {
-   "id": "A45608S",
-   "why": "near-copy of A45607S"
+   "id": "A45607S",
+   "why": "near-copy of A45608S"
   },
   {
    "id": "A45617",
@@ -997,8 +991,8 @@
    "why": "near-copy of A45643S"
   },
   {
-   "id": "A45609",
-   "why": "near-copy of A45586"
+   "id": "A45586",
+   "why": "near-copy of A45609"
   },
   {
    "id": "A45701S",

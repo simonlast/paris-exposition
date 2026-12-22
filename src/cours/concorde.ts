@@ -226,11 +226,10 @@ function entrance(f: Form, side: number) {
     f.use('plaster', wall, f.vary(0.025))
     f.box(x, 0, -deep / 2, wide, tall, deep, 0.012)
     // The plates show a dark line across every pillar and a short one below it
-    // on the two nearest the ring. No plate can be read, so they are thin dark
-    // boards without words.
-    f.use('wood', 0x5a5146)
-    f.box(x, 2.23, 0.004, 0.98, 0.16, 0.012, 0.003)
-    if (i < 2) f.box(x, 2.09, 0.004, 0.42, 0.07, 0.012, 0.003)
+    // on the two nearest the ring. The words cannot be read, so the boards are bare.
+    f.use('wood', 0x3a342d)
+    f.box(x, 2.23, 0.006, 0.98, 0.13, 0.014)
+    if (i < 2) f.box(x, 2.09, 0.006, 0.42, 0.055, 0.014)
     if (i < count - 1) leaves(f, x + (side * pitch) / 2, pitch - wide)
     for (const [k, z] of posts.entries()) {
       f.use('plaster', wall, f.vary(0.03))

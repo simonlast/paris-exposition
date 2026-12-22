@@ -61,11 +61,17 @@ import { espagneGarden } from '../outer/espagneGarden.ts'
 import { club } from '../outer/club.ts'
 import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
+import { cres } from '../outer/cres.ts'
+import { offices } from '../outer/offices.ts'
+import { presse } from '../outer/presse.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
 import { pharmacie } from '../albert/pharmacie.ts'
 import { pharmacieGarden } from '../albert/pharmacieHouse.ts'
 import { pharmacieInside } from '../albert/pharmacieRooms.ts'
 import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
+import { bourgeois } from '../albert/bourgeois.ts'
+import { bourgeoisGarden } from '../albert/bourgeoisGarden.ts'
+import { bourgeoisInside } from '../albert/bourgeoisHall.ts'
 import { bazar } from '../albert/bazar.ts'
 import { bazarGarden } from '../albert/bazarGarden.ts'
 import { sabotier } from '../albert/sabotier.ts'
@@ -261,6 +267,8 @@ export const coursForms = {
   'Poissonnerie inside': () => poissonnerieInside(),
   Sabotier: () => sabotier(),
   Bazar: () => bazar(),
+  Bourgeois: () => bourgeois(),
+  'Bourgeois inside': () => bourgeoisInside(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -288,6 +296,9 @@ export const coursForms = {
   'Low quay by the souks': () => quayParapet('XI'),
   'Maison Carde': () => cardeHouse(),
   'Restaurant du village': () => villageRestaurant(),
+  Crès: () => cres(),
+  'Restaurant de la Presse': () => presse(),
+  'Station offices': () => offices(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -461,6 +472,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Sabotier(), sabotierPrints)
   within(outerFrames.Sabotier(), sabotierGarden)
   within(outerFrames.Bazar(), bazarGarden)
+  add('Bourgeois inside', outerFrames.Bourgeois())
+  within(outerFrames.Bourgeois(), bourgeoisGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)

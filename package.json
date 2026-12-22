@@ -18,6 +18,8 @@
     "check:sources": "node tools/sources.mjs --check",
     "crafts": "node tools/crafts.mjs",
     "check:crafts": "node tools/crafts.mjs --check",
+    "notes": "node tools/notes.mjs",
+    "check:notes": "node tools/notes.mjs --check",
     "record": "node tools/record.mjs",
     "check:record": "node tools/record.mjs --check",
     "check:statues": "node tools/statueCheck.mjs --check",
