@@ -82,7 +82,8 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
     assert.equal(mesh.castShadow, mesh.geometry.name !== 'Pomone stair inlay')
     triangles += (mesh.geometry.index.count / 3) * mesh.count
   }
-  assert.ok(triangles <= 50000, 'triangles ' + triangles)
+  // 50,000 for the building and 12,500 for the lamps in the two names.
+  assert.ok(triangles <= 62500, 'triangles ' + triangles)
   const mesh = hall.children.find((m) => m.material.vertexColors)
   const g = mesh.geometry
   const { position, normal } = g.attributes
@@ -715,7 +716,7 @@ test('A47152S · folded inner cups meet at the traced hubs on the backing plane'
     )
   }
 })
-test('A47152S · closed bevelled lettering, clear counters and seated dividers', () => {
+test('A47152S · closed bevelled lettering, clear counters and seated lamps', () => {
   const hall = build()
   const mesh = hall.children.find((m) => m.geometry.name === 'Pomone transom lettering')
   assert.equal(mesh.count, 1)
@@ -764,6 +765,14 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
     section.volume += (t.getNormal(new T.Vector3()).dot(t.a) * t.getArea()) / 3
   }
   for (const piece of parts) assert.ok(piece.volume > 0)
+  // Every lamp is a dome of 13 points, seated in one of the channels.
+  const lamps = parts.filter((a) => a.part.size === 13)
+  for (const lamp of lamps) parts.splice(parts.indexOf(lamp), 1)
+  assert.ok(lamps.length > 400, 'lamps ' + lamps.length)
+  for (const { box } of lamps) {
+    const c = box.getCenter(new T.Vector3())
+    assert.ok(parts.some((a) => a.box.containsPoint(c.setZ(box.min.z))))
+  }
   // Read adjacent occupied x intervals in each band independently of mesh order.
   function glyphs(upper) {
     const spans = parts
@@ -780,20 +789,16 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
   }
   assert.equal(glyphs(true).length, 6)
   assert.equal(glyphs(false).length, 11)
-  // Sweep all bars through their actual local triangles, including turned
-  // dividers on the O. Intersecting axis-aligned bounds alone do not prove contact.
-  const frame = [],
-    tabs = []
+  // Sweep the frame through its actual local triangles. Intersecting axis-aligned bounds alone do not prove contact.
+  const frame = []
   for (const member of hall.children)
     if (member.geometry.type === 'BoxGeometry')
       for (let i = 0; i < member.count; i++) {
         member.getMatrixAt(i, m)
         const c = new T.Vector3().setFromMatrixPosition(m)
         if (c.y > 5.4 || c.y < 4.18) continue
-        if (Math.abs(c.z - 7.124) < 0.0001) tabs.push(m.clone().invert())
         if (Math.abs(c.z - 7.1) < 0.0001) frame.push(m.clone().invert())
       }
-  assert.equal(tabs.length, 44)
   assert.equal(frame.length, 9)
   const cube = new T.Box3(new T.Vector3(-0.5, -0.5, -0.5), new T.Vector3(0.5, 0.5, 0.5))
   const local = new T.Triangle()
@@ -827,13 +832,6 @@ test('A47152S · closed bevelled lettering, clear counters and seated dividers',
         joined.add(b)
     }
   assert.equal(joined.size, parts.length)
-  // Require actual intersections near both tips of every divider.
-  for (const inv of tabs)
-    for (const sign of [-1, 1]) {
-      const end = new T.Matrix4().makeScale(1 / 0.32, 1, 1)
-      end.multiply(new T.Matrix4().makeTranslation(-0.34 * sign, 0, 0)).multiply(inv)
-      assert.ok(parts.some((b) => b.faces.some((q) => cuts(q, end))))
-    }
 })
 
 test('A47152S and A47153S · check the crescent ridges on both sides of the heart', () => {

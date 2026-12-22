@@ -368,3 +368,57 @@ test('shapes go to the card a part at a time, whole and in order', () => {
     wanted.map((list, i) => [...list, i ? 1 : 2]),
   )
 })
+test('each run of a long shape has true bounds, also with a spare fourth number', () => {
+  // A row of boxes long enough to be cut in several runs.
+  const boxes = 1200
+  const box = new T.BoxGeometry(1, 1, 1)
+  const n = box.attributes.position.count
+  const bounds = (size) => {
+    const place = new Int16Array(boxes * n * size)
+    const index = []
+    for (let b = 0; b < boxes; b++) {
+      for (let i = 0; i < n; i++) {
+        const at = (b * n + i) * size
+        place[at] = Math.round(((box.attributes.position.getX(i) + b) / boxes) * 32767)
+        place[at + 1] = Math.round((box.attributes.position.getY(i) / boxes) * 32767)
+        place[at + 2] = Math.round((box.attributes.position.getZ(i) / boxes) * 32767)
+      }
+      index.push(...Array.from(box.index.array, (v) => v + b * n))
+    }
+    const g = new T.BufferGeometry()
+    g.setIndex(index)
+    g.setAttribute('position', new T.BufferAttribute(place, size, true))
+    const mesh = new T.Mesh(g, finish())
+    mesh.scale.setScalar(boxes)
+    const scene = new T.Scene()
+    scene.add(mesh)
+    scene.updateMatrixWorld()
+    return joinParts(card(), scene).groups[0].boxes
+  }
+  const [three, four] = [bounds(3), bounds(4)]
+  assert.ok(four.length > 2)
+  assert.equal(four.length, three.length)
+  four.forEach((box, i) => {
+    assert.ok(box.min.distanceTo(three[i].min) < 0.01 && box.max.distanceTo(three[i].max) < 0.01)
+  })
+  assert.ok(four[0].max.x < boxes / 2)
+})
+test('the normal map of a statue turns with its own piece', () => {
+  const scene = new T.Scene()
+  const statue = new T.Mesh(new T.BoxGeometry(), finish())
+  statue.rotation.y = 1.2
+  scene.add(statue)
+  scene.updateMatrixWorld(true)
+  joinParts(card(), scene)
+  const [mesh] = scene.children
+  const { vertexShader, fragmentShader } = T.ShaderLib.standard
+  const shader = { vertexShader, fragmentShader, uniforms: {} }
+  mesh.material.onBeforeCompile(shader)
+  // Three turns this kind of map in the pixel, where its own normalMatrix is
+  // that of the whole joined object.
+  assert.match(shader.vertexShader, /joinedTurn=joinedNormal/)
+  assert.match(
+    shader.fragmentShader,
+    /#define normalMatrix joinedTurn\s+#endif\s+#include <normal_fragment_maps>\s+#undef normalMatrix/,
+  )
+})

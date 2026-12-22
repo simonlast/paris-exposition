@@ -59,6 +59,13 @@ export const seats: Seat[] = [
   [-16.4, 156.5, 262],
   [-17.0, 156.2, 85],
   ...row([-10.15, 163.4], [-10.05, 166.4], 5, 96),
+  // A45591S, June. Drawn up on the walk beside the southern half of the western
+  // lawn, and three iron ones by the bay of the kerb.
+  ...row([-11.35, 180.2], [-11.3, 184.2], 7, 86, [2]),
+  [-11.35, 185.1, 62, 'iron'],
+  [-11.75, 170.6, 200, 'iron'],
+  [-11.3, 171.6, 168, 'iron'],
+  [-11.9, 172.6, 120],
   // A45570 and A45568S. The group off the corner of the archer's lawn.
   [36.4, 164.5, 78],
   [36.85, 164.95, 172],
@@ -159,15 +166,15 @@ export const seats: Seat[] = [
   [-36.42, 333.6, 288],
   // A47963. Folding chairs left on the terraces by the iron gateways.
   // They stand side on in loose files, all turned from the pavilion.
-  ...row([-59.55, 265.0], [-59.38, 264.2], 4, 262),
-  [-58.85, 265.35, 256],
-  [-58.72, 264.75, 268],
-  ...row([-60.0, 253.0], [-59.86, 252.3], 4, 266),
-  ...row([-59.1, 253.2], [-58.98, 252.6], 4, 262),
-  [-59.02, 275.65, 318],
-  [-58.86, 275.3, 312],
-  [-58.72, 274.95, 330, 'iron'],
-  [-58.5, 274.75, 268],
+  ...row([-59.36, 268.1], [-59.1, 266.3], 4, 262),
+  [-58.37, 268.1, 256],
+  [-58.32, 267.45, 268],
+  ...row([-59.5, 256.8], [-59.32, 255.8], 4, 266),
+  ...row([-58.55, 256.7], [-58.42, 255.8], 4, 262),
+  [-58.5, 276.9, 292],
+  [-58.43, 276.5, 288],
+  [-58.34, 276.1, 320, 'iron'],
+  [-58.24, 275.7, 268],
   // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
   // the paving below, which A47058S and A46722S show clear.
   [-28.2, 326.9, 176],
@@ -221,9 +228,11 @@ for (const [i, { x, z }] of tables.entries())
   }
 
 // A45691. Green city benches on the far footway, facing the basin.
+// The last has its end in A45591S.
 export const benches = [
   { x: 151.9, z: -128.1, facing: 174 },
   { x: 143.4, z: -129.0, facing: 174 },
+  { x: -9.1, z: 170.9, facing: 176 },
 ]
 
 // Painted cases on short feet. A47967S and A47096S show dark conifers in

@@ -38,6 +38,9 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - The gallery's lacquer is any shape named `glazed lacquer`: its vertex paint is the strength of a dark mirror, so keep it a neutral grey. A cool one turns navy under the sky.
 - Solve a camera here with something on the ground as well as the building. A47095 was 45 cm too low until the kerb arc from the aerial (centre 20.3, 267.3, radius 21.7) went into the fit.
 - Count the piers of the arcade twice before you fit a camera to them. They are all alike, and A47095 was once solved one bay off, which hid that La Maîtrise stood 2.89 m too far south.
+- Lambert's flower tubs have six sides, a corner towards each end of the avenue, and two teeth to a side. In the west they stand 12.5 m from the garden's axis, two metres in from the kerb.
+- The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop. Ground in the vertical air photograph reads 0.75 m too far west here.
+- The street lamp south of the western garden has one lantern (`gardenLamp` in `src/south/avenueLamps.ts`). A45591S shows none with three.
 - Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`critique/rules.md`).
 - La Maîtrise's marble is the `marble` finish. Paint 0xf0ece2 gives white with grey veins, 0xcfc6b4 the brown net.
 
@@ -47,9 +50,11 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 
 - The panes of Place Clichy carry `userData.shopGlass`, so the shop windows' mirrors take them over once that work is joined. Look at A45499S then: the plate shows the white figure and the fence in the corner window.
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
+- Place Clichy gallery, seen from the shops in A45571X. Its pillars alone put the camera at (56.9, 177.7), but then the archer and Lambert's fence and shafts lie 40 to 150 pixels of 1200 too far right. Fence, shafts, archer and the north display together put it near (60, 178), and the two pillars beside the way through about 4 m farther east than ours, with the pair we call the eastern row behind them. The pillars are also 2.9 m or more from floor to beam, ours 2.5 m. A45590 fits the river side as built. Look for a third row, or a deeper gallery, before moving anything. Marks and solver: `/mnt/project-files/camera-fit/place-clichy`.
 - The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. The windows on the garden side are copies, because no photograph shows them.
 - The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
 - La Maîtrise's column figures (`src/maitriseCrest.ts`) are simple draped stand-ins. Four modelled groups, 1.8 to 1.9 m tall, replace them and their drums, feet at y 6.356.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.
 - La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in.
+- La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in. A47095 asks for the pavilion and the arcade to stand about 1.9 m farther apart in x.
 - Not placed yet: the bicycle in A45506, notice boards in A45579S, the Polish kiosk in A47242S and A47243S, hedges behind the chairs in A45594S.

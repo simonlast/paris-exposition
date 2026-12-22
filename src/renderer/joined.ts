@@ -136,6 +136,9 @@ const lookup = `
   vec3 joinedColor;
   mat3 joinedNormal;
   vec4 joinedOwn;
+  #ifdef USE_NORMALMAP_OBJECTSPACE
+    varying mat3 joinedTurn;
+  #endif
   vec4 joinedRow(int i){ return texelFetch(joinedTable,ivec2(i&${width - 1},i>>10),0); }
   void joinedPlace(){
     int piece=int(joinedFirst)+joinedShift+gl_DrawID;
@@ -162,7 +165,7 @@ type Table = { value: T.Texture | null }
 // The name and size of what each copy carries.
 type Own = Pick<NonNullable<Part['own']>, 'name' | 'size'>
 const rowsFor = (own?: Own) => (own && own.size > 1 ? 5 : 4)
-type Code = { vertexShader: string; uniforms: object }
+type Code = { vertexShader: string; fragmentShader: string; uniforms: object }
 function placed(shader: Code, table: Table, copied: boolean, own?: Own) {
   Object.assign(shader.uniforms, { joinedTable: table })
   // A finish may have no use for the numbers.
@@ -180,11 +183,33 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own) {
   }
   const start =
     '$&\n joinedPlace();' +
-    (copied ? '' : '\n joinedNormal=transpose(inverse(mat3(viewMatrix*joinedMatrix)));')
+    (copied
+      ? ''
+      : `
+      joinedNormal=transpose(inverse(mat3(viewMatrix*joinedMatrix)));
+      #ifdef USE_NORMALMAP_OBJECTSPACE
+        joinedTurn=joinedNormal;
+      #endif`)
   shader.vertexShader =
     lookup +
     (copied ? copiedPlace : alonePlace) +
     shader.vertexShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, start)
+  // The normal map of a statue is in the directions of the cast itself. Three
+  // turns it per pixel, so the pixel needs the turn of its own piece.
+  if (!copied)
+    shader.fragmentShader =
+      `#ifdef USE_NORMALMAP_OBJECTSPACE
+        varying mat3 joinedTurn;
+      #endif
+      ` +
+      shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>',
+        `#ifdef USE_NORMALMAP_OBJECTSPACE
+          #define normalMatrix joinedTurn
+        #endif
+        $&
+        #undef normalMatrix`,
+      )
 }
 
 // The same finish, reading places from the table. It follows whatever happens to
@@ -440,7 +465,13 @@ const gap = 512
 const error = 0.5
 const corner = new T.Vector3()
 // Three reads one number at a time, which takes seconds for the whole fair.
-function bounds(p: ArrayLike<number>, from: number, to: number, index?: ArrayLike<number>) {
+function bounds(
+  p: ArrayLike<number>,
+  size: number,
+  from: number,
+  to: number,
+  index?: ArrayLike<number>,
+) {
   let x = Infinity,
     y = Infinity,
     z = Infinity,
@@ -448,7 +479,7 @@ function bounds(p: ArrayLike<number>, from: number, to: number, index?: ArrayLik
     Y = -Infinity,
     Z = -Infinity
   for (let i = from; i < to; i++) {
-    const v = 3 * (index ? index[i] : i)
+    const v = size * (index ? index[i] : i)
     const a = p[v],
       b = p[v + 1],
       c = p[v + 2]
@@ -461,22 +492,24 @@ function bounds(p: ArrayLike<number>, from: number, to: number, index?: ArrayLik
   }
   return new T.Box3(new T.Vector3(x, y, z), new T.Vector3(X, Y, Z))
 }
-// The places of a shape, straight from its array, and what one is worth there.
+// The places of a shape, straight from its array, how many numbers each takes
+// (shapes of the workshop keep a spare fourth), and what one is worth there.
 function placesOf(g: T.BufferGeometry) {
   const p = g.attributes.position as T.BufferAttribute
   const straight = p.itemSize === 3 && p.isBufferAttribute && !(p instanceof T.Float16BufferAttribute)
   return {
     p: straight ? p.array : numbers(p, p.count),
+    size: p.itemSize,
     one: straight && p.normalized ? T.MathUtils.denormalize(1, p.array as Int16Array) : 1,
   }
 }
 function boxAt(
-  { p, one }: ReturnType<typeof placesOf>,
+  { p, size, one }: ReturnType<typeof placesOf>,
   from: number,
   to: number,
   index?: ArrayLike<number>,
 ) {
-  const box = bounds(p, from, to, index)
+  const box = bounds(p, size, from, to, index)
   if (one !== 1) {
     box.min.multiplyScalar(one).clampScalar(-1, 1)
     box.max.multiplyScalar(one).clampScalar(-1, 1)

@@ -25,6 +25,7 @@ export const christofleFront = (): Sign => ({
 export const christofleEnd = (): Sign => ({
   forms: names([-2.48, -0.4, 0.29, 2.43], [3.79, 0.38], [3.61, 0.125], 0.046, 0.026),
   depth: 0.035,
+  paint: 0x6d5a41,
 })
 // The two lists of craftsmen beside the porch. Only the lines that can be read
 // on the postcard are given.
@@ -42,7 +43,7 @@ export const christofleCraft = (): Sign => {
       ...line('BARILLET', 1.825, 0.055),
     ],
     depth: 0,
-    paint: 0x86745a,
+    paint: 0x75634a,
     cover: 1,
     fine: 700,
   }

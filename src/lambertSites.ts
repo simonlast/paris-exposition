@@ -40,7 +40,22 @@ export const [annexNear, annexFar] = [-22.3, -26.4]
 // The aerial photograph shows the eastern grass from x 16.75, right beside the
 // steps of the pavilion.
 export function annexEdge(v: number, side: 1 | -1): [number, number] {
-  return [side > 0 ? 17.55 : 18.5, 30.3 + annexNear - v]
+  if (side < 0) return westAnnex(v)
+  return [17.55, 30.3 + annexNear - v]
+}
+// The western one reaches 1.8 m nearer the street and ends towards the avenue
+// in a blunt nose, level with the great lawn. Like its twin it is part of an
+// octagon, which runs on behind the shop of Goldscheider. The air photograph
+// gives the outline. At ground level here it reads 0.75 m too far west, going
+// by the kerbs of the avenue and of the great lawn.
+export const westNear = -20.5,
+  westFar = -39.4
+function westAnnex(v: number): [number, number] {
+  const near = 10.5 + Math.max(0, v + 21.9) + 1.2 * Math.max(0, -23.2 - v)
+  // The cut corner is the flower bed before the Copenhagen pavilion, which has
+  // its own kerb. See copenhagenSites.ts.
+  if (v < annexFar) return [25.2, 37.2]
+  return [near, 30.5 + 0.946 * Math.max(0, -21.8 - v)]
 }
 // In the east the second lawn is the southern end of the great octagon that
 // wraps the glove pavilion. The aerial photograph of 24 May 1925 gives its
@@ -95,12 +110,18 @@ export function turf(u: number, v: number) {
   return sill + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
 }
 
-// Octagonal boxes along the avenue side.
+// Six-sided boxes along the avenue side.
 export const tubs = {
   east: [-10.5, -6.6, 6.6, 10.5].map((v) => ({ u: 13.35, v })),
-  west: [-11.6, -8.2, 8.2, 11.6].map((v) => ({ u: 11.75, v })),
+  // Two metres in from the kerb, by A46194S and A45591S together. A fifth
+  // stands in the nose of the southern lawn.
+  west: [
+    ...[-10.6, -7.1, 7.1, 10.6].map((v) => ({ u: 12.5, v })),
+    { u: 13.05, v: -22.1 },
+  ],
 }
-export const tubRadius = 0.95
+// From the middle to a corner. A corner points along the avenue.
+export const tubRadius = 1
 
 // Shafts, with the height of the bud above the paving.
 export type Shaft = { u: number; v: number; h: number }
@@ -215,14 +236,18 @@ export const trellis: Run[] = [
 ]
 
 export function inLambert(x: number, z: number) {
-  if (z < 122 || z > 202 || Math.abs(x) > 39) return false
+  if (z < 122 || z > 213 || Math.abs(x) > 39) return false
+  // CNAM-II-74 was taken from the grass behind Goldscheider's shop. A strip
+  // from there to the edge can be stepped on, so its view can be left.
+  if (z > 198.1 && z < 201 && x < -30.7) return false
   for (const g of gardens) {
     const [u, v] = locate(g, x, z)
     if (Math.abs(v) < half + 0.35) {
       const [a, b] = lawnEdge(Math.max(-half, Math.min(half, v)), g.kerb)
       if (u > a - 0.35 && u < b + 0.35) return true
     }
-    if (v < annexNear + 0.35 && v > annexFar - 0.35) {
+    const [from, to] = g.side > 0 ? [annexFar, annexNear] : [westFar, westNear]
+    if (v < to + 0.35 && v > from - 0.35) {
       const [a, b] = annexEdge(v, g.side)
       if (u > a - 0.35 && u < b + 0.35) return true
     }

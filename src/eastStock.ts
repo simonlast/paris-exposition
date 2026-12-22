@@ -1,50 +1,13 @@
 import type { BufferGeometry } from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
-import { jourdain } from './eastJourdain.ts'
-import { turned } from './turned.ts'
 import { glove } from './eastGoods.ts'
 
-// The two eastern shops whose goods a photograph shows without a bake of their
-// own: Gants Alexandre on the avenue and Francis Jourdain on the river.
-const vase = turned(
-  'East · bottle',
-  [
-    [0, 0],
-    [0.53, 0],
-    [0.94, 0.43],
-    [1, 0.63],
-    [0.92, 0.77],
-    [0.37, 0.92],
-    [0.4, 1],
-    [0.27, 1],
-    [0.24, 0.91],
-    [0, 0.87],
-  ],
-  8,
-)
-const dish = turned(
-  'East · tazza',
-  [
-    [0, 0],
-    [0.41, 0],
-    [0.25, 0.16],
-    [0.27, 0.42],
-    [0.82, 0.63],
-    [1, 1],
-    [0.93, 1],
-    [0.76, 0.76],
-    [0, 0.57],
-  ],
-  8,
-)
+// Gants Alexandre on the avenue, whose goods a photograph shows.
 const pair = [-1, 1]
 const ivory = 0xead7af,
   brass = 0xe3b76b,
   wood = 0x644133
-export const jourdainShop = (put: Put, m: Finishes, cube: BufferGeometry) =>
-  jourdain(put, m, cube, vase, dish)
-
 // EALP 0 222. The lining stands 1.56 m back and the floor at 230 mm.
 export function gloveShop(put: Put, m: Finishes, cube: BufferGeometry) {
   const wall = 0x362b2c,
