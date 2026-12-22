@@ -71,6 +71,8 @@ export async function exportScene() {
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
     if (!m.castShadow && !m.receiveShadow) return
+    // Copies of the city that only the sun sees.
+    if (m.name.startsWith('Shade of ')) return
     // Crowns come once, as the leaves that cast shadows. The coarse copy for
     // mirrors would thicken them, and close leaves are placed by the shader.
     const key = mat.customProgramCacheKey()
