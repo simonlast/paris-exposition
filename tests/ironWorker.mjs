@@ -78,10 +78,12 @@ async function checkBuild(site) {
   })
   const workers = [],
     builders = [],
+    cities = [],
     transcoders = []
   page.on('worker', (w) => {
     if (w.url().startsWith('blob:')) transcoders.push(w)
     else if (w.url().includes('build.worker-')) builders.push(w.url())
+    else if (w.url().includes('paris.worker-')) cities.push(w.url())
     else workers.push(w.url())
   })
   async function start() {
@@ -105,6 +107,7 @@ async function checkBuild(site) {
   assert.deepEqual(errors, [])
   assert.equal(transcoders.length, 2, 'One KTX2 transcoder per load')
   assert.equal(workers.length, 2)
+  assert.equal(cities.length, 2, 'One city worker per load')
   assert.ok(workers[0].startsWith(site + 'assets/cast.worker-'), workers[0])
   assert.equal(workers[0], workers[1])
   assert.ok(builders.length >= 4, 'The workshop did not open')
