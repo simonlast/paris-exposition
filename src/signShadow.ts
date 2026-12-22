@@ -41,38 +41,56 @@ export function boardPiece(
   return flat
 }
 
+// One byte per pixel: how much of it the letters cover, from four samples.
 function drawing(boards: Board[]) {
-  const canvas = document.createElement('canvas')
-  canvas.width = sheet.width * pixels
-  canvas.height = Math.round(sheet.height * pixels)
-  const c = canvas.getContext('2d')!
-  c.fillStyle = '#000'
-  c.fillRect(0, 0, canvas.width, canvas.height)
-  c.fillStyle = '#fff'
+  const width = sheet.width * pixels,
+    height = Math.round(sheet.height * pixels)
+  const cover = new Uint8Array(width * height),
+    taken = new Uint8Array(width * height)
   for (const b of boards)
     for (const g of b.letters) {
       const p = g.attributes.position,
         n = g.attributes.normal,
         ix = g.index!
-      c.beginPath()
+      const x = [0, 0, 0],
+        y = [0, 0, 0]
       for (let i = 0; i < ix.count; i += 3) {
         // Faces turned to the street outline the letters.
         if (n.getZ(ix.getX(i)) < 0.9) continue
         for (let k = 0; k < 3; k++) {
           const j = ix.getX(i + k)
-          const x = (b.column + p.getX(j) - b.left) * pixels,
-            y = canvas.height - (p.getY(j) - b.low) * pixels
-          k ? c.lineTo(x, y) : c.moveTo(x, y)
+          x[k] = (b.column + p.getX(j) - b.left) * pixels
+          y[k] = (p.getY(j) - b.low) * pixels
         }
-        c.closePath()
+        const side = (k: number, u: number, v: number) => {
+          const l = (k + 1) % 3
+          return (x[l] - x[k]) * (v - y[k]) - (y[l] - y[k]) * (u - x[k])
+        }
+        const top = Math.min(height - 1, Math.floor(Math.max(...y))),
+          right = Math.min(width - 1, Math.floor(Math.max(...x)))
+        for (let r = Math.max(0, Math.floor(Math.min(...y))); r <= top; r++)
+          for (let c = Math.max(0, Math.floor(Math.min(...x))); c <= right; c++)
+            for (let q = 0; q < 4; q++) {
+              const u = c + 0.25 + 0.5 * (q & 1),
+                v = r + 0.25 + 0.5 * (q >> 1)
+              if (side(0, u, v) >= 0 && side(1, u, v) >= 0 && side(2, u, v) >= 0)
+                taken[r * width + c] |= 1 << q
+            }
       }
-      c.fill()
     }
-  return canvas
+  for (let i = 0; i < cover.length; i++)
+    for (let q = 0; q < 4; q++) if (taken[i] & (1 << q)) cover[i] += q ? 64 : 63
+  const map = new T.DataTexture(cover, width, height, T.RedFormat)
+  map.unpackAlignment = 1
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  map.needsUpdate = true
+  return map
 }
 
 export function signFinishes(boards: Board[], depth: number) {
-  const map = new T.CanvasTexture(drawing(boards))
+  const map = drawing(boards)
   map.anisotropy = 4
   const board = new T.MeshStandardMaterial({ roughness: 0.52 })
   board.defines = { ...board.defines, USE_UV: '' }

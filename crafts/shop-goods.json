@@ -28,8 +28,55 @@
           "shape": 0.51,
           "detail": 0.27,
           "crisp": 1.06,
-          "result": "best",
+          "result": "beaten",
           "why": "The real cloths, album and arrangement, and a view through to the avenue. The two garments at the back are guesses from their outlines."
+        },
+        {
+          "n": 3,
+          "date": "2026-12-22",
+          "method": "Every object placed again with a refitted camera, letters as strips on edge with their own shadow",
+          "shape": 0.44,
+          "detail": 0.34,
+          "crisp": 1.21,
+          "result": "best",
+          "why": "Objects, screen and sign now fall where the photograph has them, and the letters are fine strips with shadows. Shape reads lower because the older window had a bright cloth where the photograph has reflected sky.",
+          "lost": [
+            "shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weil",
+      "name": "Fourrures Weil, whole front",
+      "photo": "CNAM-XI-10",
+      "size": [
+        760,
+        600
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Hand-modelled case, one running animal repeated in every panel",
+          "shape": 0.57,
+          "detail": 0.31,
+          "crisp": 0.71,
+          "result": "beaten",
+          "why": "The same running animal five times, and a pale painted case."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Panels traced part by part, reeded wood from its profile, fur in shells, figures from soft solids",
+          "shape": 0.83,
+          "detail": 0.41,
+          "crisp": 0.63,
+          "result": "best",
+          "why": "Five different carvings, reeded wood and the real sign. Each fur is a mantle on a figure. The plate's print screen counts as crisp detail.",
+          "lost": [
+            "crisp"
+          ]
         }
       ]
     }

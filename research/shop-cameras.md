@@ -5,7 +5,7 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 | Plate         | Shop                     | Points | RMS, percent of picture height | Main disagreement                                           |
 | ------------- | ------------------------ | -----: | -----------------------------: | ----------------------------------------------------------- |
 | CNAM-III-9    | Jungmann, north passage  |      8 |                            1.2 | Distant bank beyond the lamp                                |
-| CNAM-XI-10    | Fourrures Weil           |      8 |                            3.3 | Case fronts. The sign is 1.7 or better                      |
+| CNAM-XI-10    | Fourrures Weil           |     18 |                            4.5 | At 1,272 pixels wide, on the rebuilt case                   |
 | CNAM-XI-15    | Mme Pangon               |      9 |                            1.7 | Sign panels sit too low and are too short                   |
 | CNAM-XI-17    | Fers émaillés            |     10 |                            0.5 | Side pier                                                   |
 | CNAM-XI-21    | Chaussures Cécil         |     13 |                            1.9 | Cornice above the shop                                      |
