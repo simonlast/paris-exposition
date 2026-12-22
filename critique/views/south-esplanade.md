@@ -2449,6 +2449,18 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 7. Lyon pavilion is smooth plaster with knife-sharp corners
 8. Wire hoops along the lawn and the pale bust before the gallery are missing
 
+**release 25, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The lawn is a flat painted sheet with sprigs and ruler-straight edges, and a hard bare corner of paving cuts into it at the front
+2. The hedge is thinner than before, with stray black twigs, and the broad yellow-green shrubs above it are missing
+3. The rose standard is a crude bright cut-out in front of the middle conifer; the photograph has smaller, softer pink roses
+4. The roof has thick white tubes along its ridges and black cut-out dormers, and the pale vertical bands of tile are nearly lost
+5. Lyon's walls are one smooth grey, without the hanging basket of the photograph, and the sign stands too far left
+6. The gallery roof is flat stripes, and the branches of the conifers are bare poles
+7. The pergola stands too far right and hides less of the left side of the roof
+
 **Next:** The front of the bed is a black box with leaf chips on it and a crowd of saturated red heads. The plate has a low, dense, tiny-leaved box border round broad pale geranium leaves that overlap like plates, with scattered heads and many blue flowers low between them.
 
 ## A46181X
