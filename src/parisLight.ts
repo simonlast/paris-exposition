@@ -12,7 +12,7 @@ export function parisLight(id: string) {
   const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1 } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
-  const lift = id === 'walk' ? 1 : 1.35
+  const lift = id === 'walk' ? 1 : 1.25
   return { sun, haze, strength: strength * lift, sky: sky * (1 + 0.48 * haze), environment, bounce }
 }
 

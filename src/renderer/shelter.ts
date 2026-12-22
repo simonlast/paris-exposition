@@ -69,7 +69,7 @@ export const skyExposure = `
       #endif
       // The clear sky is brighter around the sun.
       vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
-      vec3 indirect=(skyIrradiance+traced.rgb*indirectScale.y*bounceTint)*BRDF_Lambert(material.diffuseColor);
+      vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(material.diffuseColor);
       #ifdef USE_AOMAP
         indirect*=ambientOcclusion;
       #endif
