@@ -3090,5 +3090,85 @@
    }
   ],
   "pictures": []
+ },
+ "A45583S": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "Make the arches of real pink marble with white veins, and lower the plants.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 2.5,
+    "finds": [
+     "The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins.",
+     "Tall plants stand all round inside the wall and hide the basin. The photograph has small low bushes, set apart.",
+     "The front of the west Sèvres pavilion is another design: the scene has dark square pillars and barred windows, the photograph a plain white wall over a low row of square posts with hedge and chains between them."
+    ],
+    "holds": "All five urns and the four arches fall where the plate has them."
+   }
+  ],
+  "pictures": []
+ },
+ "A46722S": {
+  "owner": "South esplanade",
+  "matters": 4,
+  "next": "Rebuild the two houses behind the garden: steep grey gables at left, brick with skylights at right.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 3,
+    "finds": [
+     "The house at left is a white box with a white roof edge. The photograph has steep grey gables with carved points and a balcony.",
+     "The fountain ring is flat green paint with bright geraniums and a high kerb. The photograph has real turf, dark-leaved bushes and a basin with three rounded steps on stone paving.",
+     "The pergola is bright red and thick, with orange flowers on it. The photograph has thin, dark brown beams and almost bare tops."
+    ],
+    "holds": "Fountain, pergola, kerbs, steps and the wine tower line up."
+   }
+  ],
+  "pictures": []
+ },
+ "A47222": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "Rebuild the front from this plate: patterned panels, two eight-sided doors, tall glass bay and white steps.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 3,
+    "finds": [
+     "The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.",
+     "The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.",
+     "The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door."
+    ],
+    "holds": "The outline of gable, roofs and eaves fits, and so do the arcades on both sides."
+   }
+  ],
+  "pictures": []
+ },
+ "A45522S": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "Move the lamp off the front of Mulhouse and give it its glazed gable.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 2,
+    "finds": [
+     "One of our lamp posts stands in front of Mulhouse. The photograph has it farther on, by the Collectionneur.",
+     "The gable of Mulhouse towards the avenue is glass and blue timber in the photograph. The scene shows mostly roof there.",
+     "The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies."
+    ],
+    "holds": "The tower, the dome of the Grand Palais, the pylons, urns and arches all line up over 650 metres."
+   }
+  ],
+  "pictures": []
  }
 }
