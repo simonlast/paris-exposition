@@ -18,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       measure:
-        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, or joined drawing against separate parts
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, joined drawing against separate parts, or what the planting costs
         type: choice
-        options: [all, shaders, passes, frame, first, comparisons, restless, draws, joined]
+        options: [all, shaders, passes, frame, first, comparisons, restless, draws, joined, green]
         default: all
       views:
         description: For the passes of a frame, the views to time
@@ -54,6 +54,10 @@ jobs:
           VIEWS: ${{ inputs.views }}
         run: |
           { echo '```'; node tools/perfPasses.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What the planting costs
+        if: inputs.measure == 'green'
+        run: |
+          { echo '```'; node tools/greenCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: What a frame waits for
         if: inputs.measure == 'frame'
         run: |
