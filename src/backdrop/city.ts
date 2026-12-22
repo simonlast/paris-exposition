@@ -37,6 +37,8 @@ const streets = `
   float square=concorde(vGround);
   road=max(min(road,-gateFloor(vGround)),square);
   plate.g*=1.-step(0.,square);
+  // The floor of the moat before the Invalides is grass from wall to wall.
+  if(vDown>1.) { plate=vec2(.78,1.); road=-6.; }
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.
   vec2 askew=mat2(.82,.57,-.57,.82)*vGround, other=mat2(.36,.93,-.93,.36)*vGround;
@@ -71,19 +73,20 @@ const streets = `
   vec3 earth=mix(vec3(.255,.236,.200),vec3(.215,.205,.184),smoothstep(.2,.8,patches))*(.72+.5*grain);
   // The Place de la Concorde was smooth, dry and pale (A47212S, A-144_0005).
   float place=smoothstep(300.,330.,vGround.x)*(1.-smoothstep(650.,700.,vGround.x))*smoothstep(-430.,-400.,vGround.y)*(1.-smoothstep(-40.,-10.,vGround.y));
-  vec3 tar=vec3(.196,.189,.176)*(.86+.2*grain)*(.84+.32*patches);
-  #ifdef SCANS
-  if(place>0. && close>0. && road>0.) {
-    Ground laid=hexGround(vGround,gx,gy,ASPHALT);
-    float speck=mix(1.,.7+.3*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
-    tar*=speck;
-    groundTilt=mix(groundTilt,laid.tilt*.6*close,place);
-  }
-  #endif
-  setts=mix(setts,tar,place);
   // The avenue between the palaces was tarred and dusty (A-144_0025). Its
   // surface runs on from the fair's own ground and fades towards the setts.
   float avenue=(1.-smoothstep(17.,24.,abs(vGround.x)))*smoothstep(-470.,-350.,vGround.y)*step(vGround.y,-300.);
+  vec3 tar=vec3(.196,.189,.176)*(.86+.2*grain)*(.84+.32*patches);
+  #ifdef SCANS
+  float tarred=max(place,avenue);
+  if(tarred>0. && close>0. && road>0.) {
+    Ground laid=hexGround(vGround,gx,gy,ASPHALT);
+    float speck=mix(1.,.7+.3*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
+    tar*=speck;
+    groundTilt=mix(groundTilt,laid.tilt*.6*close,tarred);
+  }
+  #endif
+  setts=mix(setts,tar,place);
   setts=mix(setts,tar*vec3(1.38,1.3,1.22),avenue);
   setts*=1.-.3*gutter;
   // Wheels keep to lines beside the kerb.
@@ -230,16 +233,16 @@ export function city(scene: T.Scene) {
       s.uniforms.outskirts = { value: plan.outskirts }
       s.vertexShader =
         (overSite ? 'attribute float rim; varying float vRim;\n' : '') +
-        'varying vec2 vGround;\n' +
+        'varying vec2 vGround; varying float vDown;\n' +
         s.vertexShader.replace(
           '#include <begin_vertex>',
-          `#include <begin_vertex>\n vGround=position.xz;${overSite ? ' vRim=rim;' : ''}`,
+          `#include <begin_vertex>\n vGround=position.xz; vDown=-position.y;${overSite ? ' vRim=rim;' : ''}`,
         )
       s.fragmentShader =
         // Leaving out pixels costs a hidden street its early depth test, so only
         // the strip over the site does it.
         (overSite ? '#define OVER_SITE\nvarying float vRim;\n' : '') +
-        'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
+        'varying vec2 vGround; varying float vDown; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
         (maps
           ? `#define SCANS\n#define STONES ${layer('gravel')}\n#define SAND ${layer('sand')}\n#define ASPHALT ${layer('asphalt')}\n#define SETTS ${layer('setts')}\n${scanPars}${hexTiling}`
           : '') +
