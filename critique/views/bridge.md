@@ -54,6 +54,14 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · be
 5. The far shops across the bridge: the white grille hangs in the opening and the yellow lettered awning is plain white
 6. Plinths do not meet at the corner, a blue ledge juts out, and shadows on the flutes are saw-toothed
 
+**9bb5d5d3, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. Shops across the bridge are now empty grey boxes; last night they were stocked and dark
+2. Shop glass is brownish and mirror-like
+3. Gable carving is shallow
+
 **Next:** The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
 
 ## 753
@@ -169,6 +177,14 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 8. No carved panels over the first awning shop, and the far end pier is a flat blank
 9. The road is a smooth blur with none of the plate's broken surface; the sky is empty white
 
+**9bb5d5d3, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · light 2 · beauty 2
+
+1. Square tile seams in the arch carving
+2. Mannequins are faceless and lack the lace
+3. Road is blank
+
 ## CNAM-XI-23
 
 **Fourrures MAX** · matters 3 of 5
@@ -258,6 +274,14 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 6. The lamp's mirror image is a faint overlay where the plate has a strong dark shape, and reflections of the roofline end in cut-off patches
 7. The dark table and object behind the armchair at the left are missing; the standard lamp is heavy black where the plate's is thin and pale
 
+**9bb5d5d3, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 1.5 · beauty 1.5
+
+1. Figure is wax with spike limbs
+2. White band above the fascia is blank
+3. Door picture is a blur; broken pixel lines on the door joints
+
 **Next:** The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
 
 ## CNAM-XI-10
@@ -337,6 +361,15 @@ layout 1 · shape 2 · art 2 · materials 3 · light 1.5 · beauty 1.5
 5. The patterned roll has hexagons where the plate has round spirals; the card's writing is repeated squiggles
 6. The ceiling painting is blurrier and duller than in the version before
 7. The sunlit boards burn out to white and the mat is a clean slab; the plate's strong reflection of the street is weak
+
+**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
+
+1. The strongest reflections of the plate are missing: reversed lettering, bright foliage, diagonal stripes
+2. Mannequin head is a wax blank with a moulded cap of hair; feet are seamed
+3. The corner cluster is one part mirrored four times
+4. The striped garment in the middle window is transparent
 
 **Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
 

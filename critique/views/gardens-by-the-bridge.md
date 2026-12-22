@@ -238,83 +238,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
 
-## A47095
-
-**La Maîtrise · From the south** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47095/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 52 | 52 | 49 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The front wall is brilliant sunlit white with soft tree shadows across it, and the entrance is veined marble. The scene's front is dull beige-grey in flat shade with plain plaster everywhere, under a vivid blue sky with large clouds that the photograph does not have.
-2. The column figures are angular, faceted pale groups on scaly bases. The scene has smooth, rounded tan dolls on rings of plain blocks. The entrance has heavy closed double doors where the photograph shows an open, cut-cornered doorway.
-3. The foreground is emptied: the row of about ten folding chairs and the small stone fountain are missing, and the lawns are thin flat slabs with hard edges. Three large coloured parasols stand over the entrance that are not in the photograph, while the pale one on the right terrace is missing.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
-2. The foreground: about a dozen folding chairs and armchairs, one deep chest-high mass of shrubs, a soft curved grass edge and a small stone fountain block. The scene has no chairs or block, sparse bushes and two thick slabs of turf with sharp corners.
-3. The two figures on the porch columns: tall, pale, deeply folded groups on carved drums. The scene has low mustard lumps with blank heads on plain bricks.
-4. Entrance and windows: an open passage with cut corners, sheer curtains behind reflecting glass, and figured glass in the tall windows. The scene has a closed plank door, a grey striped board, navy rectangles and black strips.
-5. The gilded arcade at the right runs out of the picture with dense overlapping rings and long pale steps. The scene ends it inside the picture with a blank panel, a dark side wall and sparse faceted rings.
-6. The roof hedges are thin, clipped bands. The scene has shaggy bands of paddle-shaped leaves, about twice as thick, and conifers of flat plastic-looking blades.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left column and its figure | fail | fail | A smooth lump with a paddle behind it, on mustard bricks. |
-| Porch, name and door | fail | fail | A closed plank door where the plate has an open passage. |
-| Middle column figure and roof hedges | fail | fail | A mannequin with an egg for a head beside a giant hand. |
-| Terrace with climbers | fail | fail | The large window is an opaque grey board with flat stripes. |
-| Gilded arcade front and steps | fail | fail | Sparse, faceted rings, and the front ends in a blank panel. |
-| Chairs, bushes and lawn | fail | fail | No chairs, and the lawn is a slab with a sharp corner. |
-| From 4 m: left column | fail |  | The figure is a stump with a fin. No body can be read. |
-| From 4 m: porch | fail |  | Two pointed slabs stick out above the door, and light leaks along the soffit. |
-| From 5 m: middle column | fail |  | From the side the figure is a grooved block. |
-| From 4 m: arcade | fail |  | Shards stuck to a bare dark box. |
-| From 3 m: lawn | fail |  | A raised tray of turf with cut sides. |
-
-**la maitrise 461bb9da, round 1 blind judge: 2 of 4 off, new version kept**
-
-1. The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.
-2. The two conifers have broad stiff blades like plastic laurel on bare trunks; the plate has feathery drooping sprays.
-3. The big shrubs have large flat leaves with bare black stems standing through them.
-4. The road in front is empty and smeared, and the sky pale.
-
-**release 16, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. Column figures are egg-headed wax mannequins with a giant hand and no face or cut folds, on rings of plain gold blocks; the plate shows pale, stone-like, deeply cut groups on carved capitals. Making them pale stone instead of yellow gold would help at once
-2. White walls burn out to nearly blank card without grain, joints or stains
-3. The foreground is a big empty smeared road with a hard shadow; the broad gravel forecourt is squeezed to a thin strip by the kerb
-4. The arcade's steps wash out into one cream slope and its frieze is white piping where the plate has dull gold and brown; a striped post in front is not in the plate
-5. Column reeds are glossy plastic tubes with hardly any marble veining or joints
-6. The crackle on the porch wall and ceiling is a drawn pattern of thin lines; the inner door is a black slab without its framed panel
-7. Climbers are four thin alike strips, thinner than the plate's hanging masses; bush leaves are large and paper-like
-8. Curtains have no sign of glass in front
-9. Parasols and a white table above the porch are not in the plate
-
-**fe4ca615, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
-
-1. The left figure is a hacked stump with no body, hands or face; the middle one has an egg head, tube arms and a separate ribbed shell for drapery (four modelled groups are coming)
-2. White walls are large, blank and one tone; marble veins look like a blurred print, flutes are evenly rounded plastic with a step in one, no joints or chips
-3. The two wall trees are too thin and wiry; the plate's right-hand tree is a fuller mass
-4. Arcade frieze is clean white icing on a grid, without worn broken glitter; its corner and a red railing show, which the plate does not
-5. Fruit baskets are heaps of grey pebbles and the step risers repeat one scalloped stain
-6. Chair shadows are detached dark smudges, and too few chairs fall in the frame at the left
-7. Parasols and a table stand above the porch and a striped lamp post before the arcade, which the plate does not show
-8. Slit windows have bold diagonal stripes where the plate has intricate figured glass
-9. A dark box shows inside the roof hedges
-
-**Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
-
 ## A47206S
 
 **La Maîtrise · The west front** · matters 5 of 5
@@ -519,6 +442,93 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** Sculpt the archer as one bronze body with a face and hands.
 
+## A47095
+
+**La Maîtrise · From the south** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47095/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 52 | 52 | 49 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The front wall is brilliant sunlit white with soft tree shadows across it, and the entrance is veined marble. The scene's front is dull beige-grey in flat shade with plain plaster everywhere, under a vivid blue sky with large clouds that the photograph does not have.
+2. The column figures are angular, faceted pale groups on scaly bases. The scene has smooth, rounded tan dolls on rings of plain blocks. The entrance has heavy closed double doors where the photograph shows an open, cut-cornered doorway.
+3. The foreground is emptied: the row of about ten folding chairs and the small stone fountain are missing, and the lawns are thin flat slabs with hard edges. Three large coloured parasols stand over the entrance that are not in the photograph, while the pale one on the right terrace is missing.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
+2. The foreground: about a dozen folding chairs and armchairs, one deep chest-high mass of shrubs, a soft curved grass edge and a small stone fountain block. The scene has no chairs or block, sparse bushes and two thick slabs of turf with sharp corners.
+3. The two figures on the porch columns: tall, pale, deeply folded groups on carved drums. The scene has low mustard lumps with blank heads on plain bricks.
+4. Entrance and windows: an open passage with cut corners, sheer curtains behind reflecting glass, and figured glass in the tall windows. The scene has a closed plank door, a grey striped board, navy rectangles and black strips.
+5. The gilded arcade at the right runs out of the picture with dense overlapping rings and long pale steps. The scene ends it inside the picture with a blank panel, a dark side wall and sparse faceted rings.
+6. The roof hedges are thin, clipped bands. The scene has shaggy bands of paddle-shaped leaves, about twice as thick, and conifers of flat plastic-looking blades.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left column and its figure | fail | fail | A smooth lump with a paddle behind it, on mustard bricks. |
+| Porch, name and door | fail | fail | A closed plank door where the plate has an open passage. |
+| Middle column figure and roof hedges | fail | fail | A mannequin with an egg for a head beside a giant hand. |
+| Terrace with climbers | fail | fail | The large window is an opaque grey board with flat stripes. |
+| Gilded arcade front and steps | fail | fail | Sparse, faceted rings, and the front ends in a blank panel. |
+| Chairs, bushes and lawn | fail | fail | No chairs, and the lawn is a slab with a sharp corner. |
+| From 4 m: left column | fail |  | The figure is a stump with a fin. No body can be read. |
+| From 4 m: porch | fail |  | Two pointed slabs stick out above the door, and light leaks along the soffit. |
+| From 5 m: middle column | fail |  | From the side the figure is a grooved block. |
+| From 4 m: arcade | fail |  | Shards stuck to a bare dark box. |
+| From 3 m: lawn | fail |  | A raised tray of turf with cut sides. |
+
+**la maitrise 461bb9da, round 1 blind judge: 2 of 4 off, new version kept**
+
+1. The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.
+2. The two conifers have broad stiff blades like plastic laurel on bare trunks; the plate has feathery drooping sprays.
+3. The big shrubs have large flat leaves with bare black stems standing through them.
+4. The road in front is empty and smeared, and the sky pale.
+
+**release 16, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Column figures are egg-headed wax mannequins with a giant hand and no face or cut folds, on rings of plain gold blocks; the plate shows pale, stone-like, deeply cut groups on carved capitals. Making them pale stone instead of yellow gold would help at once
+2. White walls burn out to nearly blank card without grain, joints or stains
+3. The foreground is a big empty smeared road with a hard shadow; the broad gravel forecourt is squeezed to a thin strip by the kerb
+4. The arcade's steps wash out into one cream slope and its frieze is white piping where the plate has dull gold and brown; a striped post in front is not in the plate
+5. Column reeds are glossy plastic tubes with hardly any marble veining or joints
+6. The crackle on the porch wall and ceiling is a drawn pattern of thin lines; the inner door is a black slab without its framed panel
+7. Climbers are four thin alike strips, thinner than the plate's hanging masses; bush leaves are large and paper-like
+8. Curtains have no sign of glass in front
+9. Parasols and a white table above the porch are not in the plate
+
+**fe4ca615, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The left figure is a hacked stump with no body, hands or face; the middle one has an egg head, tube arms and a separate ribbed shell for drapery (four modelled groups are coming)
+2. White walls are large, blank and one tone; marble veins look like a blurred print, flutes are evenly rounded plastic with a step in one, no joints or chips
+3. The two wall trees are too thin and wiry; the plate's right-hand tree is a fuller mass
+4. Arcade frieze is clean white icing on a grid, without worn broken glitter; its corner and a red railing show, which the plate does not
+5. Fruit baskets are heaps of grey pebbles and the step risers repeat one scalloped stain
+6. Chair shadows are detached dark smudges, and too few chairs fall in the frame at the left
+7. Parasols and a table stand above the porch and a striped lamp post before the arcade, which the plate does not show
+8. Slit windows have bold diagonal stripes where the plate has intricate figured glass
+9. A dark box shows inside the roof hedges
+
+**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Both column figures are lumps without head or cut cloth
+2. Upper walls are one flat tone
+3. The two conifers became thin and see-through
+4. Porch shrubs are too tall and hide the steps
+5. Zigzag reflection in the lower window
+
+**Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
+
 ## A45532S
 
 **La Maîtrise · North side** · matters 3 of 5
@@ -533,94 +543,6 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 1. The camera is misplaced, too far back and off to one side. The big jars and railings that frame the photograph are small and distant, and an empty floor, extra railing posts and steps fill the foreground.
 2. At right the photograph has dense dark shrubs and tall trees behind the jar and the carved pillar. The scene has almost no planting there, with a large extra building at the right edge and city roofs and chimneys on the skyline.
 3. The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings.
-
-## A47099
-
-**Galerie des boutiques** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47099.webp" width="300" alt="Photograph A47099"> | <img src="../../critique/pictures/A47099/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47099/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47099/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 48 | 48 | 47 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. Whole left half: the photograph shows one unbroken dark arcade with some fifteen decorated bays running to the vanishing point. The scene has two bays, then a plain cream colonnade with a red fence, and only a scrap of dark arcade far off.
-2. Frieze: the photograph shows dense, lace-like overlapping rings of beads, shells and petals, nearly filling the band. The scene has thin, angular, polygon-sided loops with coarse teeth and large empty areas of grid between them.
-3. Pillars and shopfronts: the photograph shows glossy black lacquer with bright reflections, creamy clusters of small rounded shells, and lit display cases. The scene has matt black posts, spiky faceted lumps for shells, and blank dark panels with nothing on show.
-
-**release 11, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 3
-
-1. The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
-2. The shops are black boards. The photograph has lit interiors, patterned walls, a framed glass case with cards and a showcase with bottles.
-3. Capitals and pilasters: dense, rounded white fruit and flowers. The scene has sharp shards and grey pebbles.
-4. Fascia: round, lace-like rings of beads and veined leaves over a flat band. The scene has kinked cords and blank tabs, with a marbled beam pushed through them.
-5. Lacquer: fluted, glossy black columns with slim copper bands. The scene has matt brown tubes with angular red bands.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Scrolls on the fascia | fail | fail | Straight segments, blank tabs for leaves |
-| Flower capital and pierced pilaster | fail | fail | Broken shells for flowers |
-| Planter | fail | fail | Two small plants at one side, bare soil |
-| Glass case | fail | fail | The case is missing |
-| Shop front behind | fail | fail | A blank black wall |
-| Row to the far end | fail | fail | Another building |
-| Capital, a few steps away | fail |  | Shards with no petal or fruit |
-| Planter, a few steps away | fail |  | Mostly bare soil, cuts into the column foot |
-| Shop front, a few steps away | fail |  | Blank charcoal boards |
-
-**arcade e27785af, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
-
-1. Broken shard garlands, spiky red flowers and wedges on the cases inside the gallery.
-2. The flower capitals are waxy: rounded edges, one tone and no tool mark.
-3. The frieze is one even cream, too bright against its ground; the plate has silvery rings that sink into the lattice.
-4. The planters repeat one folded leaf on bare straight stems.
-5. The black columns are blank and lack the streaked gloss of lacquer.
-
-**arcade 00b22229, round 1 blind judge: 2 of 4 off, new version dropped**
-
-layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. Lost on beauty only: the blank white sky and bleached forecourt fill a third of the picture, where the version before has a blue sky with clouds, warm sun and a shadow across the ground
-2. Scrolls are flat bands with a printed-looking net and equal paddle-shaped feather tips; stray fragments hang below the band by the pier
-3. Pillar grooves are blurry purple-grey streaks and the shafts are satin; the plate has glossy lacquer with sharp broken highlights
-4. Flower baskets are soapy rosettes with round-edged petals; the plate shows a compact heap of fruit and leaves with heavy bunches, and smaller crisper flowers on the pierced panels
-5. Planter leaves are crumpled, folded polygons with tiny pentagon flowers, lower and thinner than the plate's
-6. The glass case has a few thick rods for threads and no reflections
-7. The doorway behind is an almost empty beige recess; the plate has a panelled interior with dark bands and furniture
-8. The arcade ceiling is plain brown boards; the plate's is dark, glossy and patterned
-9. Gold fruit and red flowers behind are faceted polygons and the pots are toys
-
-**arcade 2f6ea0bc, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. Gourds in the baskets are too large, round and alike, and turn into a row of white balls down the arcade; the plate shows a tight peaked heap with gourds bedded in it
-2. Scroll bands are thin flat strips in one beige tone with a printed-looking net and plain paddle ends; the plate has fuller overlapping relief with grain and shade
-3. Flutes are too hard and regular; near the rings the plate shows a broad glossy front with sharp reflections
-4. Threads in the glass case are harsh stripes with moire and a glowing white frame, and the glass reflects nothing
-5. Planter flowers are flat pentagons on sticks and leaves are crumpled sheets; the tub is too clean, tall and narrow
-6. The second case holds toy pots in rows; the plate shows a pale draped display with a dark picture below
-7. Ceiling is close to dead black; inner garlands are faceted khaki
-8. Baskets are hollow shells from the side and hang as separate dark buckets; the big window is milky fog
-
-**3abe1dfa, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 1.5
-
-1. Baskets are now a mound of near-identical pellets, bunches of white bubbles down the row; the plate has a few larger segmented fruits at the centre and right among small ones
-2. The piers are matt charcoal where the plate has glossy black lacquer with sharp reflections
-3. Scrolls are flat beige cut-outs with a printed net, equal beads and broken stubby feather ends at the big scroll
-4. A stray dark block shows in the top corner of the curtain case, and the curtain's lower edge is ragged
-5. Threads are ruler straight, turn to grey noise from the side, and the case has a grey veil instead of the plate's dark reflected trees
-6. Planters are smooth clean boxes, too tall, and dark grey along the row where the plate's are all pale; planting is thin
-7. The ceiling is bright brown where the plate is near black
-
-**Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
 
 ## A45547
 
@@ -741,7 +663,111 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 8. The big shrub hides much of the pink fence and its round trellis ornament; the shaft is smooth plastic with tube ropes
 9. The cap over the outer pier stops short where the plate carries it on to the right
 
+**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 1.5 · art 2.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Boxed conifers are thin and pale where the plate has dense dark ones
+2. Window figures are flat cut-outs under a grey veil
+3. Relief is soft clay without crisp edges
+
 **Next:** The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
+
+## A47099
+
+**Galerie des boutiques** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47099.webp" width="300" alt="Photograph A47099"> | <img src="../../critique/pictures/A47099/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47099/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47099/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 48 | 48 | 47 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. Whole left half: the photograph shows one unbroken dark arcade with some fifteen decorated bays running to the vanishing point. The scene has two bays, then a plain cream colonnade with a red fence, and only a scrap of dark arcade far off.
+2. Frieze: the photograph shows dense, lace-like overlapping rings of beads, shells and petals, nearly filling the band. The scene has thin, angular, polygon-sided loops with coarse teeth and large empty areas of grid between them.
+3. Pillars and shopfronts: the photograph shows glossy black lacquer with bright reflections, creamy clusters of small rounded shells, and lit display cases. The scene has matt black posts, spiky faceted lumps for shells, and blank dark panels with nothing on show.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
+2. The shops are black boards. The photograph has lit interiors, patterned walls, a framed glass case with cards and a showcase with bottles.
+3. Capitals and pilasters: dense, rounded white fruit and flowers. The scene has sharp shards and grey pebbles.
+4. Fascia: round, lace-like rings of beads and veined leaves over a flat band. The scene has kinked cords and blank tabs, with a marbled beam pushed through them.
+5. Lacquer: fluted, glossy black columns with slim copper bands. The scene has matt brown tubes with angular red bands.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Scrolls on the fascia | fail | fail | Straight segments, blank tabs for leaves |
+| Flower capital and pierced pilaster | fail | fail | Broken shells for flowers |
+| Planter | fail | fail | Two small plants at one side, bare soil |
+| Glass case | fail | fail | The case is missing |
+| Shop front behind | fail | fail | A blank black wall |
+| Row to the far end | fail | fail | Another building |
+| Capital, a few steps away | fail |  | Shards with no petal or fruit |
+| Planter, a few steps away | fail |  | Mostly bare soil, cuts into the column foot |
+| Shop front, a few steps away | fail |  | Blank charcoal boards |
+
+**arcade e27785af, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Broken shard garlands, spiky red flowers and wedges on the cases inside the gallery.
+2. The flower capitals are waxy: rounded edges, one tone and no tool mark.
+3. The frieze is one even cream, too bright against its ground; the plate has silvery rings that sink into the lattice.
+4. The planters repeat one folded leaf on bare straight stems.
+5. The black columns are blank and lack the streaked gloss of lacquer.
+
+**arcade 00b22229, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Lost on beauty only: the blank white sky and bleached forecourt fill a third of the picture, where the version before has a blue sky with clouds, warm sun and a shadow across the ground
+2. Scrolls are flat bands with a printed-looking net and equal paddle-shaped feather tips; stray fragments hang below the band by the pier
+3. Pillar grooves are blurry purple-grey streaks and the shafts are satin; the plate has glossy lacquer with sharp broken highlights
+4. Flower baskets are soapy rosettes with round-edged petals; the plate shows a compact heap of fruit and leaves with heavy bunches, and smaller crisper flowers on the pierced panels
+5. Planter leaves are crumpled, folded polygons with tiny pentagon flowers, lower and thinner than the plate's
+6. The glass case has a few thick rods for threads and no reflections
+7. The doorway behind is an almost empty beige recess; the plate has a panelled interior with dark bands and furniture
+8. The arcade ceiling is plain brown boards; the plate's is dark, glossy and patterned
+9. Gold fruit and red flowers behind are faceted polygons and the pots are toys
+
+**arcade 2f6ea0bc, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Gourds in the baskets are too large, round and alike, and turn into a row of white balls down the arcade; the plate shows a tight peaked heap with gourds bedded in it
+2. Scroll bands are thin flat strips in one beige tone with a printed-looking net and plain paddle ends; the plate has fuller overlapping relief with grain and shade
+3. Flutes are too hard and regular; near the rings the plate shows a broad glossy front with sharp reflections
+4. Threads in the glass case are harsh stripes with moire and a glowing white frame, and the glass reflects nothing
+5. Planter flowers are flat pentagons on sticks and leaves are crumpled sheets; the tub is too clean, tall and narrow
+6. The second case holds toy pots in rows; the plate shows a pale draped display with a dark picture below
+7. Ceiling is close to dead black; inner garlands are faceted khaki
+8. Baskets are hollow shells from the side and hang as separate dark buckets; the big window is milky fog
+
+**3abe1dfa, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. Baskets are now a mound of near-identical pellets, bunches of white bubbles down the row; the plate has a few larger segmented fruits at the centre and right among small ones
+2. The piers are matt charcoal where the plate has glossy black lacquer with sharp reflections
+3. Scrolls are flat beige cut-outs with a printed net, equal beads and broken stubby feather ends at the big scroll
+4. A stray dark block shows in the top corner of the curtain case, and the curtain's lower edge is ragged
+5. Threads are ruler straight, turn to grey noise from the side, and the case has a grey veil instead of the plate's dark reflected trees
+6. Planters are smooth clean boxes, too tall, and dark grey along the row where the plate's are all pale; planting is thin
+7. The ceiling is bright brown where the plate is near black
+
+**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. Capitals are tall cones of pebbles; the plate has a low wide mass with hanging bunches
+2. Columns are matt corrugation where the plate has glossy lacquer
+3. Threads in the case make a moire pattern
+
+**Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
 
 ## A47102S
 

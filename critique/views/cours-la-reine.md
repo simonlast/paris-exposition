@@ -85,6 +85,15 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · beau
 8. The lamp shaft is a smooth round cone on a disc; the plate's is faceted on an angular base
 9. Slender open trees in front of the tower, the small lantern post, the sign mast and the kiosk at the right are missing
 
+**9bb5d5d3, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. Side frieze is missing: black openings
+2. Front frieze figures are wax
+3. Stone is browner and murkier than the plate
+4. Crown has long slots where the plate has three windows
+
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
 ## A45678S

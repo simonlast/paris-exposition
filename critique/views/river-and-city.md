@@ -134,6 +134,69 @@ layout 3.5 · shape 2.5 · art 2 · materials 2.5 · planting 3.5 · light 2 · 
 
 **Next:** The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
 
+## A45420S
+
+**Poiret · gangway** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45420S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 49 | 49 | 52 |
+
+**release 8, first look: 3 of 4 off**
+
+1. Far end of the quay, centre right: the photograph is crowded with the round striped 'Carrousel de la vie parisienne', a green timber pavilion, a tower, sheds and a long row of stepped fronts by the bridge. The scene has a bare quay wall, a few trees and a small white pavilion.
+2. Blue barge in front: the photograph shows a deck packed with blue chairs behind white panels, and a hull painted all over with pale figures and patterns. The scene has a few tables on an empty white deck and a plain blue hull.
+3. Left bank: the photograph has tall, loose trees growing on the lower quay in front of a dark wall, and rough sandy ground. The scene has low, clumped trees only above the wall, a clean orange wall, flat paving and a row of identical bright bushes; the Eiffel Tower therefore shows far more than it should.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
+2. The blue barge: its hull is painted from end to end with large pale shapes over a small pattern, with globe lamps on curved brackets and unevenly spaced windows. The scene has plain navy paint, equal windows and a white zigzag line.
+3. The decks: dozens of blue, yellow, red-brown and green chairs at all angles, mesh screens, pots and steps, with hardly any floor in view. The scene has about seven neat pairs of the same chair on an empty cream floor.
+4. The quay wall: coursed blocks with open joints, stains and a round hole under a broad worn coping, with a raw timber rail on long braces. The scene has a smooth brown plane under a cream beam, and an even brown rail.
+5. The Albert Lévy house: a pale weathered timber house on a few round, rough posts with a hanging lamp, and glass in the windows. The scene has a red-brown house on many square posts, with blank dark panels.
+6. The trees: separate crowns of very different heights with foliage low over the trunks. The scene has an even green bank that slopes to the right above a row of bare trunks.
+7. The ground under the house: uneven pale earth and gravel. The scene has a flat blue-grey paved sheet with a clean edge against the sand.
+8. The potted balls: tight, round, fine-leaved box standing clear of white boxes. The scene has loose rosettes of a few large leaves.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gangway and potted balls | fail | fail | Rosettes of large leaves like small cabbages instead of clipped balls. |
+| Blue barge side and deck | fail | fail | The painted decoration of the hull is missing. |
+| Quay rail and gravel | fail | fail | A flat blue-grey paved sheet where the plate has trodden earth. |
+| Albert Lévy house | fail | fail | Square red-brown posts instead of rough round trunks. |
+| Trees along the quay | fail | fail | One even bank of similar crowns over bare trunks. |
+| Far restaurants and bridge | fail | fail | The carousel, the pavilion, the tower and the gabled row are missing. |
+| Water | fail | fail | Pale curling streaks beside the hull and no reflection of the blue barge. |
+
+**murals e591b53d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The whole amusement quarter on the far quay is missing: the green Carrousel pavilion with its lettering, the tower, the crenellated range and the Parc d'Attractions sign; a tall blank wall stands there
+2. New: the Albert Lévy house's posts and beams carry block joints, so the timber reads as stacked masonry, and the balcony is dull grey where the plate is warm yellowish wood
+3. The barge's painted side is blurred and stretched with a plain blue hull band beneath
+4. The quay wall is a smooth beige box; the plate has coursed, stained dark stone with a round opening
+5. A flat blue-grey paved strip crosses what the plate shows as rough pale gravel
+6. Tree crowns fuse into one low hedge; the plate has separate rounded crowns with gaps
+7. The bridge pier has no sculpted arms and the arches no visible voussoirs
+8. White dog statue at the stair head and the mesh panels on the deck rail are missing; the stair side has framed windows where the plate has portholes
+9. The white barge has two leafy green rows where the plate has one bed of red flowers
+
+**9bb5d5d3, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Carousel and amusement park on the far quay are missing
+2. Trees are yellower and paler than the plate
+3. Brown hull band is not in the plate
+4. White statue on the deck is missing
+
+**Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
+
 ## A45418
 
 **La Tamise and La Corne d’Or** · matters 3 of 5
@@ -210,60 +273,6 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 1. Barge deck: the photograph shows tight rows of pale openwork chairs filling the deck behind the rail, with a number 3 sign. The scene shows a mostly empty deck with a few dark, blocky chairs and tables under three large red parasols that block part of the bridge.
 2. Lattice on the hull: in the photograph crossing curves form a dense, even diamond net that flows from arch to arch and fills the gaps. The scene has rings with straight spokes, which break into loose, tangled sticks between the arches.
 3. Plants and hull: the photograph has fine, trailing leaves with many small red flowers against a bright white hull. The scene has coarse, bright green clumps with few flowers against a dull beige hull. Blank wavy strips also cover the top of the lattice.
-
-## A45420S
-
-**Poiret · gangway** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45420S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 49 | 49 | 52 |
-
-**release 8, first look: 3 of 4 off**
-
-1. Far end of the quay, centre right: the photograph is crowded with the round striped 'Carrousel de la vie parisienne', a green timber pavilion, a tower, sheds and a long row of stepped fronts by the bridge. The scene has a bare quay wall, a few trees and a small white pavilion.
-2. Blue barge in front: the photograph shows a deck packed with blue chairs behind white panels, and a hull painted all over with pale figures and patterns. The scene has a few tables on an empty white deck and a plain blue hull.
-3. Left bank: the photograph has tall, loose trees growing on the lower quay in front of a dark wall, and rough sandy ground. The scene has low, clumped trees only above the wall, a clean orange wall, flat paving and a row of identical bright bushes; the Eiffel Tower therefore shows far more than it should.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
-2. The blue barge: its hull is painted from end to end with large pale shapes over a small pattern, with globe lamps on curved brackets and unevenly spaced windows. The scene has plain navy paint, equal windows and a white zigzag line.
-3. The decks: dozens of blue, yellow, red-brown and green chairs at all angles, mesh screens, pots and steps, with hardly any floor in view. The scene has about seven neat pairs of the same chair on an empty cream floor.
-4. The quay wall: coursed blocks with open joints, stains and a round hole under a broad worn coping, with a raw timber rail on long braces. The scene has a smooth brown plane under a cream beam, and an even brown rail.
-5. The Albert Lévy house: a pale weathered timber house on a few round, rough posts with a hanging lamp, and glass in the windows. The scene has a red-brown house on many square posts, with blank dark panels.
-6. The trees: separate crowns of very different heights with foliage low over the trunks. The scene has an even green bank that slopes to the right above a row of bare trunks.
-7. The ground under the house: uneven pale earth and gravel. The scene has a flat blue-grey paved sheet with a clean edge against the sand.
-8. The potted balls: tight, round, fine-leaved box standing clear of white boxes. The scene has loose rosettes of a few large leaves.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Gangway and potted balls | fail | fail | Rosettes of large leaves like small cabbages instead of clipped balls. |
-| Blue barge side and deck | fail | fail | The painted decoration of the hull is missing. |
-| Quay rail and gravel | fail | fail | A flat blue-grey paved sheet where the plate has trodden earth. |
-| Albert Lévy house | fail | fail | Square red-brown posts instead of rough round trunks. |
-| Trees along the quay | fail | fail | One even bank of similar crowns over bare trunks. |
-| Far restaurants and bridge | fail | fail | The carousel, the pavilion, the tower and the gabled row are missing. |
-| Water | fail | fail | Pale curling streaks beside the hull and no reflection of the blue barge. |
-
-**murals e591b53d, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 3 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The whole amusement quarter on the far quay is missing: the green Carrousel pavilion with its lettering, the tower, the crenellated range and the Parc d'Attractions sign; a tall blank wall stands there
-2. New: the Albert Lévy house's posts and beams carry block joints, so the timber reads as stacked masonry, and the balcony is dull grey where the plate is warm yellowish wood
-3. The barge's painted side is blurred and stretched with a plain blue hull band beneath
-4. The quay wall is a smooth beige box; the plate has coursed, stained dark stone with a round opening
-5. A flat blue-grey paved strip crosses what the plate shows as rough pale gravel
-6. Tree crowns fuse into one low hedge; the plate has separate rounded crowns with gaps
-7. The bridge pier has no sculpted arms and the arches no visible voussoirs
-8. White dog statue at the stair head and the mesh panels on the deck rail are missing; the stair side has framed windows where the plate has portholes
-9. The white barge has two leafy green rows where the plate has one bed of red flowers
-
-**Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
 
 ## 751
 

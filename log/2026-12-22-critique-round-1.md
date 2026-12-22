@@ -173,3 +173,28 @@ Lessons from release 15:
 - What fails first is nearly always a figure: the archer, the welcome statue, the Dutch reliefs and Britain's arms each hold a whole picture back.
 - A blank white sky loses a picture that is closer in everything else. The plates are pale because of the emulsion. Match the softness of their light on the building, and keep a sky with depth.
 - Compare the two drawings by eye before a judging. The arcade branch changed nothing that A45590 sees, so it was not judged.
+
+## Release 19 against last night
+
+Eighteen photographs of the live release (9bb5d5d3) were judged blind against the version live when the night began (36675529), whole views and close-ups only. Seventeen won on both accuracy and beauty. The view under the bridge arch was a split, because its shops had become empty.
+
+| Photo      | Release 19 against last night | Accuracy | Beauty        | Result |
+| ---------- | ----------------------------- | -------- | ------------- | ------ |
+| CNAM-XI-15 | 9bb5d5d3                      | new      | new           | 2      |
+| A47222     | 9bb5d5d3                      | new      | new           | 2      |
+| A47095     | 9bb5d5d3                      | new      | new           | 2      |
+| A45514     | 9bb5d5d3                      | new      | new           | 2      |
+| A47967S    | 9bb5d5d3                      | new      | new           | 2      |
+| A47963     | 9bb5d5d3                      | new      | new           | 2      |
+| A45489     | 9bb5d5d3                      | new      | new           | 2      |
+| A47099     | 9bb5d5d3                      | new      | new           | 2      |
+| A45415     | 9bb5d5d3                      | new      | new           | 2.5    |
+| A47910     | 9bb5d5d3                      | new      | new           | 2.5    |
+| A46722S    | 9bb5d5d3                      | new      | new           | 2.5    |
+| A46137S    | 9bb5d5d3                      | new      | new           | 2.5    |
+| A45557S    | 9bb5d5d3                      | new      | new           | 2      |
+| CNAM-XI-30 | 9bb5d5d3                      | new      | new           | 2.5    |
+| A47136S    | 9bb5d5d3                      | new      | new           | 2.5    |
+| A47154     | 9bb5d5d3                      | new      | new           | 2.5    |
+| A45420S    | 9bb5d5d3                      | new      | new           | 3      |
+| A45530     | 9bb5d5d3                      | new      | old, narrowly | 2.5    |
