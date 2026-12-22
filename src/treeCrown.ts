@@ -5,41 +5,21 @@ import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { woodGeometry, type Tree } from './treeMesh.ts'
 
-// Horse chestnuts with every leaf modelled, grown by
-// tools/plants/chestnut.mjs. Leaves are opaque, so the front of a crown hides
-// the rest at no cost, and no cutout or coverage mask is involved.
-// Distance is stochastic simplification (Cook et al. 2007): leaves come in an
-// order whose every prefix covers the crown. A tree draws the first share and
-// enlarges it to keep the area of the whole.
-export type Chestnut = { tree: Tree; leaves: DataView; count: number }
-
-export function readChestnuts(buffer: ArrayBuffer): Chestnut[] {
-  const head = new Uint32Array(buffer)
-  const words = new Float32Array(buffer)
-  let i = 1
-  const out = Array.from({ length: head[0] }, () => {
-    const n = head[i], count = head[i + 1], radius = words[i + 2], base = words[i + 3], middle = words[i + 4]
-    i += 5
-    const nodes = words.subarray(i, (i += 6 * n))
-    const leaves = new DataView(buffer, 4 * i, 20 * count)
-    i += 5 * count
-    return { tree: { nodes, shoots: [], boughs: [], radius, base, middle }, leaves, count }
-  })
-  if (i !== words.length) throw Error('Invalid chestnut file')
-  return out
-}
-export async function loadChestnuts() {
-  const response = await fetch(new URL('./chestnut.bin', import.meta.url).href)
-  if (!response.ok || !response.body) throw Error('Cannot load the chestnuts')
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
-  return readChestnuts(await new Response(stream).arrayBuffer())
-}
-
+// Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
+// opaque, so the front of a crown hides the rest at no cost, and no cutout or
+// coverage mask is involved. Distance is stochastic simplification (Cook et
+// al. 2007): leaves come in an order whose every prefix covers the crown. A
+// tree draws the first share and enlarges it to keep the area of the whole.
 type Shape = { position: number[]; normal: number[]; rib: number[]; index: number[] }
-// Palmate leaf in its own plane: y leaves the stalk, z faces the sky. Its
-// tips span one unit. Leaflets are widest beyond the middle.
-const fingers: [number, number][] = [[0, 0.64], [0.56, 0.58], [-0.56, 0.58], [1.16, 0.46], [-1.16, 0.46], [1.95, 0.3], [-1.95, 0.3]]
-function leafShape(kind: 'folded' | 'star' | 'fan' | 'chip'): Shape {
+type Blade = 'folded' | 'star' | 'fan' | 'chip'
+// Leaflets of one leaf in its own plane: y leaves the stalk, z faces the sky.
+// Root, direction, length and half width as a share of length. A horse
+// chestnut spreads seven from one point, widest beyond the middle. An elm
+// carries small leaves in two ranks along a twig.
+type Leaflet = [number, number, number, number, number]
+const chestnut: Leaflet[] = [[0, 0.64], [0.56, 0.58], [-0.56, 0.58], [1.16, 0.46], [-1.16, 0.46], [1.95, 0.3], [-1.95, 0.3]].map(([a, l]) => [0, 0, a, l, 0.22])
+const elm: Leaflet[] = [0.1, 1, -1, 0.95, -0.95, 0.9, -0.9].map((a, i) => [0, 0.62 - 0.21 * Math.ceil(i / 2), a, 0.4, 0.3])
+function leafShape(kind: Blade, species: number): Shape {
   const s: Shape = { position: [], normal: [], rib: [], index: [] }
   const put = (x: number, y: number, z: number, nx: number, ny: number, rib: number) => {
     s.position.push(x, y, z)
@@ -50,31 +30,35 @@ function leafShape(kind: 'folded' | 'star' | 'fan' | 'chip'): Shape {
   }
   if (kind === 'chip') {
     // Two triangles, folded along the middle.
-    const a = put(0, -0.3, 0, 0, -0.2, 0.5), b = put(0.4, 0.12, -0.05, 0.45, 0, 0.5), c = put(0, 0.62, -0.16, 0, 0.5, 0.5), d = put(-0.4, 0.12, -0.05, -0.45, 0, 0.5)
+    const a = put(0, -0.3, 0, 0, -0.2, 0.5),
+      b = put(0.4, 0.12, -0.05, 0.45, 0, 0.5),
+      c = put(0, 0.62, -0.16, 0, 0.5, 0.5),
+      d = put(-0.4, 0.12, -0.05, -0.45, 0, 0.5)
     s.index.push(a, b, c, a, c, d)
-  } else
-    for (const [i, [a, length]] of fingers.entries()) {
-      if (kind === 'star' && i > 4) break
-      if (kind === 'fan' && i > 2) break
-      const turn = kind === 'fan' ? a * 2.4 : kind === 'star' ? a * 1.3 : a
-      const [x, y] = [Math.sin(turn), Math.cos(turn)]
-      const half = length * (kind === 'fan' ? 0.36 : kind === 'star' ? 0.3 : 0.22)
+  } else {
+    // Fewer leaflets spread wider to fill the same outline.
+    const [many, wide, open] = { folded: [7, 1, 1], star: [5, 1.36, species ? 1 : 1.3], fan: [3, 1.64, species ? 1 : 2.4] }[kind]
+    for (const [px, py, a, length, slim] of (species ? elm : chestnut).slice(0, many)) {
+      const x = Math.sin(a * open),
+        y = Math.cos(a * open)
+      const half = length * slim * wide
       const drop = 0.24 * length
       const hang = 0.42
       if (kind === 'folded') {
-        const at = 0.64 * length
-        const root = put(0, 0, 0, 0, 0, 0)
-        const right = put(x * at + y * half, y * at - x * half, -0.35 * drop, y * 0.42 + x * hang * 0.5, -x * 0.42 + y * hang * 0.5, 1)
-        const tip = put(x * length, y * length, -drop, x * hang, y * hang, 0)
-        const left = put(x * at - y * half, y * at + x * half, -0.35 * drop, -y * 0.42 + x * hang * 0.5, x * 0.42 + y * hang * 0.5, 1)
+        const at = (species ? 0.45 : 0.64) * length
+        const root = put(px, py, 0, 0, 0, 0)
+        const right = put(px + x * at + y * half, py + y * at - x * half, -0.35 * drop, y * 0.42 + x * hang * 0.5, -x * 0.42 + y * hang * 0.5, 1)
+        const tip = put(px + x * length, py + y * length, -drop, x * hang, y * hang, 0)
+        const left = put(px + x * at - y * half, py + y * at + x * half, -0.35 * drop, -y * 0.42 + x * hang * 0.5, x * 0.42 + y * hang * 0.5, 1)
         s.index.push(root, right, tip, root, tip, left)
       } else {
-        const root = put(0, 0, 0, 0, 0, 0.3)
-        const right = put(x * length * 0.6 + y * half, y * length * 0.6 - x * half, -0.4 * drop, y * 0.35 + x * hang, -x * 0.35 + y * hang, 0.7)
-        const left = put(x * length - y * half * 0.35, y * length + x * half * 0.35, -drop, -y * 0.3 + x * hang, x * 0.3 + y * hang, 0.7)
+        const root = put(px, py, 0, 0, 0, 0.3)
+        const right = put(px + x * length * 0.6 + y * half, py + y * length * 0.6 - x * half, -0.4 * drop, y * 0.35 + x * hang, -x * 0.35 + y * hang, 0.7)
+        const left = put(px + x * length - y * half * 0.35, py + y * length + x * half * 0.35, -drop, -y * 0.3 + x * hang, x * 0.3 + y * hang, 0.7)
         s.index.push(root, right, left)
       }
     }
+  }
   // Every shape covers the same area as the full leaf.
   let area = 0
   const p = s.position
@@ -114,7 +98,7 @@ function bunchGeometry(shape: Shape) {
 const signed = (v: number) => Math.max(-1, v / 127)
 // Two texels to a leaf in full precision and one in bytes would need two
 // samplers. Three float texels keep it to one.
-function leafTexture({ leaves, count }: Chestnut) {
+function leafTexture({ leaves, count }: Tree) {
   const wide = 256 * 3
   const rows = Math.ceil(count / 256)
   const data = new Float32Array(4 * wide * rows)
@@ -136,7 +120,7 @@ function leafTexture({ leaves, count }: Chestnut) {
 }
 
 // The first leaves of a crown as one plain mesh, for mirrors and the sun.
-function crownGeometry({ leaves, count }: Chestnut, some: number, shape: Shape, swell = 1) {
+function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
   const n = shape.rib.length
   const position = new Float32Array(3 * n * some), normal = new Int8Array(4 * n * some), leaf = new Uint8Array(4 * n * some), beam = new Uint8Array(4 * n * some)
   const index = new Uint16Array(some * shape.index.length)
@@ -264,9 +248,9 @@ const bend = `
 `
 const light = `
   #include <lights_fragment_end>
-  float open=mix(.05,1.25,pow(vLeaf.x,.95));
+  float open=mix(.1,1.35,pow(vLeaf.x,.8));
   #if NUM_DIR_LIGHTS > 0
-    float beamed=mix(.02,1.,smoothstep(0.,.5,vBeam));
+    float beamed=mix(.04,1.,smoothstep(0.,.42,vBeam));
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
@@ -280,7 +264,7 @@ const light = `
   reflectedLight.indirectDiffuse*=open*green;
   reflectedLight.indirectSpecular*=open*open*.7;
 `
-function leafMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: { map: T.DataTexture; batches: number; leaves: number }) {
+function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: { map: T.DataTexture; batches: number; leaves: number }) {
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
   material.defines = {
     ...material.defines,
@@ -306,54 +290,66 @@ function leafMaterial(clock: { value: number }, crown: T.Vector4, round: number,
         .replace('#include <normal_fragment_maps>', bend)
         .replace('#include <lights_fragment_end>', light)
   }
-  material.customProgramCacheKey = () => 'chestnut-leaf' + (pull ? '-pull' : '')
+  material.customProgramCacheKey = () => 'tree-leaf' + (pull ? '-pull' : '')
   return material
 }
 
 // Eye distances at the walking field of view, the shape a leaf takes and the
 // finest wood drawn.
-export const chestnutLevels = [
-  { to: 4, shape: 'folded', wood: 0.0085, coarse: false, skip: 1, round: 0.12 },
-  { to: 13, shape: 'star', wood: 0.0115, coarse: false, skip: 1, round: 0.15 },
-  { to: 24, shape: 'fan', wood: 0.018, coarse: false, skip: 2, round: 0.22 },
-  { to: 50, shape: 'chip', wood: 0.034, coarse: true, skip: 2, round: 0.32 },
-  { to: 90, shape: 'chip', wood: 0.055, coarse: true, skip: 3, round: 0.42 },
-  { to: Infinity, shape: 'chip', wood: 0.09, coarse: true, skip: 4, round: 0.5 },
+export const crownLevels = [
+  { to: 4, blade: 'folded', wood: 0.0085, coarse: false, skip: 1, round: 0.12 },
+  { to: 13, blade: 'star', wood: 0.0115, coarse: false, skip: 1, round: 0.15 },
+  { to: 36, blade: 'fan', wood: 0.02, coarse: false, skip: 2, round: 0.22 },
+  { to: 50, blade: 'chip', wood: 0.034, coarse: true, skip: 2, round: 0.32 },
+  { to: 90, blade: 'chip', wood: 0.055, coarse: true, skip: 3, round: 0.42 },
+  { to: Infinity, blade: 'chip', wood: 0.09, coarse: true, skip: 4, round: 0.5 },
 ] as const
 // Share of the leaves drawn. A leaf then keeps about the same size on screen.
-export const chestnutShare = (distance: number) => T.MathUtils.clamp((9 / Math.max(1, distance)) ** 1.05, 0.045, 1)
+export const crownShare = (distance: number) => T.MathUtils.clamp((9 / Math.max(1, distance)) ** 0.88, 0.045, 1)
+
+// Elms are the third form.
+const speciesOf = (form: number) => (form === 2 ? 1 : 0)
+const crownOf = (tree: Tree) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), 0)
+
+// For belts of trees nobody walks up to: crown only, and no wind. Scale an
+// instance by treeScale(height). Instance matrices must be in world space,
+// because the sun's path reads them directly.
+export function distantCrown(tree: Tree, form: number, leaves = 300) {
+  return { geometry: crownGeometry(tree, leaves, leafShape('chip', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree), 0.55) }
+}
 
 type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3 }
-export function chestnutGrove(
+export function plantCrowns(
   scene: T.Scene,
-  grown: Chestnut[],
+  grown: Tree[],
   rows: Planting[][],
   bark: T.Material,
   clock: { value: number },
   matrixOf: (site: Planting) => T.Matrix4,
 ) {
-  const shapes = { folded: leafShape('folded'), star: leafShape('star'), fan: leafShape('fan'), chip: leafShape('chip') }
-  const forms = grown.map((plant, form) => {
-    const { tree, count } = plant
-    const crown = new T.Vector4(0.5 * (tree.middle + tree.base), tree.radius, 0.5 * (tree.middle - tree.base), 0)
-    const reach = new T.Box3(new T.Vector3(-tree.radius - 0.9, 0, -tree.radius - 0.9), new T.Vector3(tree.radius + 0.9, tree.middle + 0.5, tree.radius + 0.9))
+  const forms = grown.flatMap((tree, form) => {
+    if (!rows[form].length) return []
+    const { count } = tree
+    const shape = (kind: Blade) => leafShape(kind, speciesOf(form))
+    const crown = crownOf(tree)
+    const reach = new T.Box3(new T.Vector3(-tree.radius - 0.9, 0, -tree.radius - 0.9), new T.Vector3(tree.radius + 0.9, tree.top + 0.5, tree.radius + 0.9))
     const sites: Site[] = rows[form].map((t) => {
       const matrix = matrixOf(t)
       return { matrix, box: reach.clone().applyMatrix4(matrix), centre: new T.Vector3(t.x, t.height * 0.55, t.z) }
     })
-    const map = leafTexture(plant)
+    const map = leafTexture(tree)
     let last = 0
     const extent = new T.Box3()
     for (const site of sites) extent.union(site.box)
-    const batches = chestnutLevels.map(({ to, shape, wood, coarse, skip, round }) => {
-      const some = Math.min(count, count * chestnutShare(last))
+    const batches = crownLevels.map(({ to, blade, wood, coarse, skip, round }) => {
+      const some = Math.min(count, count * crownShare(last))
       last = to
       const per = Math.max(1, Math.floor(some / bunch))
-      const geometry = bunchGeometry(shapes[shape])
+      const geometry = bunchGeometry(shape(blade))
       const share = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1, false, per)
       share.setUsage(T.DynamicDrawUsage)
       geometry.setAttribute('share', share)
-      const leaves = new T.InstancedMesh(geometry, leafMaterial(clock, crown, round, { map, batches: per, leaves: count }), sites.length)
+      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, round, { map, batches: per, leaves: count }), sites.length)
       const stems = new T.InstancedMesh(woodGeometry(tree, wood, coarse, skip), bark, sites.length)
       leaves.instanceMatrix.meshPerAttribute = per
       stems.instanceMatrix.array = leaves.instanceMatrix.array
@@ -368,8 +364,8 @@ export function chestnutGrove(
         mesh.boundingSphere = extent.getBoundingSphere(new T.Sphere())
         scene.add(mesh)
       }
-      leaves.name = `Chestnuts ${form} · ${shape}`
-      stems.name = `Chestnuts ${form} · wood`
+      leaves.name = `Trees ${form} · ${blade}`
+      stems.name = `Trees ${form} · wood`
       return { leaves, stems, share, slots: new Array<T.Matrix4 | undefined>(sites.length) }
     })
     const blocks = new Map<string, Site[]>()
@@ -379,9 +375,9 @@ export function chestnutGrove(
       blocks.get(key)!.push(site)
     }
     const bounds = staticBatches()
-    const plain = leafMaterial(clock, crown, 0.5)
-    const mirrored = crownGeometry(plant, 560, shapes.chip)
-    const flecks = crownGeometry(plant, 2600, shapes.chip, 0.9)
+    const plain = crownMaterial(clock, crown, 0.5)
+    const mirrored = crownGeometry(tree, 560, shape('chip'))
+    const flecks = crownGeometry(tree, 2600, shape('chip'), 0.9)
     const limbs = woodGeometry(tree, 0.05, true)
     for (const group of blocks.values())
       for (const [g, m, layers] of [
@@ -397,11 +393,11 @@ export function chestnutGrove(
         mesh.castShadow = mesh.layers.isEnabled(lampShadow)
         mesh.receiveShadow = true
         mesh.renderOrder = 1
-        mesh.name = 'Chestnuts · mirror and shadow'
+        mesh.name = 'Trees · mirror and shadow'
         bounds(mesh)
         scene.add(mesh)
       }
-    return { sites, batches }
+    return [{ sites, batches }]
   })
 
   return (distanceTo: (box: T.Box3, centre: T.Vector3) => number) => {
@@ -410,7 +406,7 @@ export function chestnutGrove(
       for (const { matrix, box, centre } of sites) {
         const distance = distanceTo(box, centre)
         if (distance < 0) continue
-        const i = chestnutLevels.findIndex(({ to }) => distance <= to)
+        const i = crownLevels.findIndex(({ to }) => distance <= to)
         const { leaves, share, slots } = batches[i]
         const slot = counts[i]++
         if (slots[slot] !== matrix) {
@@ -418,7 +414,7 @@ export function chestnutGrove(
           leaves.setMatrixAt(slot, matrix)
           moved[i] = true
         }
-        const f = Math.fround(chestnutShare(distance))
+        const f = Math.fround(crownShare(distance))
         if (share.getX(slot) !== f) {
           share.setX(slot, f)
           share.needsUpdate = true

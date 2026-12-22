@@ -753,7 +753,7 @@ function gallery(scene: T.Scene, court: T.Texture) {
         `
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
     // Back-project the reflection through the actual piers and canopy lip.
-    float depth=port.x-${x};
+    float depth=port.x-float(${x});
     float span=depth/max(.008,-ray.x);
     vec3 at=port+span*ray;
     float pitch=${pomoneArcade.pitch};
@@ -1324,11 +1324,11 @@ function terraceLight(scene: T.Scene, stucco: T.MeshStandardMaterial) {
         '#include <aomap_fragment>',
         `
    #include <aomap_fragment>
-   float u=terracePoint.x-${back};
+   float u=terracePoint.x-float(${back});
    float clear=.5-.5*u*inversesqrt(u*u+${(4.19 * scale + datum - terrace) ** 2});
-   vec2 delta=vec2(terracePoint.x-${x},mod(terracePoint.z-${first}+${pomoneArcade.pitch / 2},${pomoneArcade.pitch})-${pomoneArcade.pitch / 2})/${scale};
+   vec2 delta=vec2(terracePoint.x-float(${x}),mod(terracePoint.z-${first}+${pomoneArcade.pitch / 2},${pomoneArcade.pitch})-${pomoneArcade.pitch / 2})/${scale};
    float pier=.44*.16/(dot(delta,delta)+.16);
-   float wall=${x + (recess - 0.128) * scale}-terracePoint.x;
+   float wall=float(${x + (recess - 0.128) * scale})-terracePoint.x;
    float gallery=.5+.5*wall*inversesqrt(wall*wall+${(4.19 * scale + datum - terrace) ** 2});
    float post=min(min(abs(terracePoint.z-129.06),abs(terracePoint.z-133.23)),abs(terracePoint.z-139.3));
    vec2 urn=vec2(terracePoint.x-44.645,post);
