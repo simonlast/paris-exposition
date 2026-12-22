@@ -42,12 +42,8 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - The kerbs of the avenue come from the same plans and end at the balustrade of the Pont des Invalides. The roadway is dark in every air photograph.
 - The studs on its walls are turned brass cups 0.29 m apart, with one large cup where the line dips.
 
-<<<<<<< HEAD
 - The board fence north of the river, and east of the Porte d'Orsay, stands where the plans draw it. Only the palaces interrupt it.
 - Plan V carries the fence across the low quay to the river at x 186. In A-144_0029, on 24 May 1925, the quay is open there and white boards close it at x 315, so that is where the walk ends.
-=======
-- The board fence north of the river, and east of the Porte d'Orsay, stands where the plans draw it.
->>>>>>> 1450ddc4
 - The far banks repeat one 24 m stretch of boards (`reaches` in `src/gates/fencePlan.ts`), so a kilometre of fence costs the memory of one stretch. Corners and gates between them are runs of their own.
 
 ## Traps
