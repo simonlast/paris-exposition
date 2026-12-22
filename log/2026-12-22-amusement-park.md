@@ -12,6 +12,9 @@
 - The parapet of the quay ran across the end of the Pont des Invalides, and the bridge's own ran 8 m on into the street. Both stop now where they meet.
 - Repeated parts are drawn as copies, a stretch of the front at a time, with lighter carving beyond 62 m.
 
+- Old stone needs more than one tone: low courses of uneven blocks, soot under the coping, runs and a dark foot made the squared quay look its age. New square blocks looked like a toy.
+- The scene's own quay wall stood in front of the one drawn under the deck. The bank's face is at z 2.13 in the frame of `parkPlan.ts`.
+
 ## By the quai d'Orsay
 - The low house at (150, 89) is one storey, 4 m to the eaves by its shadow in the photograph from straight above, where today's survey had made it two. Its windows now have real depth, like the streets beside the esplanade. The wall beside it with its opening is `src/outer/quaiWall.ts`.
 - Inferred: the row of windows and the plain face of the wall. Left out: the clipped trees in the court behind.
@@ -25,6 +28,7 @@
 - The near track between the hills. It lies hidden behind the front.
 - From bay 9 on, which openings are boarded in which colour. All shops are shut.
 - The timber posts that carry the gateway's wall towards the station. The photograph from the air shows only shade under it.
+- The small leaves between the flowers of the panels, which the plates show only as a dense tangle, and the scrolls in the points under them.
 - Sprigs beside the eyes of the slender towers. The plates show where they are, not their leaves.
 
 ## Open

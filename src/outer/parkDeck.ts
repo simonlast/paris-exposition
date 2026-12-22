@@ -145,7 +145,7 @@ export function parkStrut(near: boolean, fine: boolean) {
   const f = new Form(71)
   const under = -0.3
   const y = quay.level
-  const [foot, head, back] = near ? [2.55, 3.05, 1.95] : [4.7, 5.6, 2.1]
+  const [foot, head, back] = near ? [2.55, 3.05, 2.3] : [4.7, 5.6, 2.4]
   f.use('metal', iron)
   const post = fine ? lattice : (g: Form, a: XYZ, b: XYZ) => g.bar(a, b, 0.13, 0.07)
   post(f, [-0.35, y + 0.28, foot], [0, under, head])
@@ -275,7 +275,7 @@ function lowQuay(f: Form) {
       f.tri(q[0], q[2], q[3], undefined, undefined, [c[0], c[2], c[3]])
     }
   // The bank under the deck: the old wall of the quay, black with soot and damp.
-  courses(f, [deck.start - 8, 1.83], [deck.end, 1.83], level, -0.3, { tone: 0x6d6557, row: 0.42, dirt: 1.1 })
+  courses(f, [deck.start - 8, 2.15], [deck.end, 2.15], level, -0.3, { tone: 0x6d6557, row: 0.42, dirt: 1.1 })
   // Rubble set in it: pale and dark stones of every size, with wide mortar between them.
   f.at(0, 0, rough, 0, () => {
     for (let y: number = water; y < level - 0.12; y += 0.27)
