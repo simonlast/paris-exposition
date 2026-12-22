@@ -390,7 +390,7 @@ function vine(w: number, h: number, turns: number, paint: number) {
 
 // Pierced bands of small scrolls frame three leaded lights. Below, a pale leaf
 // stands shut on the left and a dark one a little open on the right.
-export function dutchDoor() {
+export function dutchDoor(wood = false) {
   const iron = 0x35332e,
     parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
@@ -436,8 +436,8 @@ export function dutchDoor() {
   add(slab(door, bar - 0.04, z + 0.03, 2 * gap, 0.1, 0.12, 0xb9b6ab))
   for (const i of both) add(slab(door + i * (gap - 0.03), sill, z, 0.06, bar - sill, 0.1, 0xb9b6ab))
   add(slab(door - 0.52, sill, z, 0.07, bar - sill, 0.1, 0xb9b6ab))
-  add(...leaf(0xc4c2b8, 1).map((g) => g.translate(door - 1.555, 0, z)))
-  add(...leaf(0x3a352d, -1).map((g) => g.rotateY(-0.42).translate(door + 1.555, 0, z + 0.03)))
+  add(...leaf(wood ? 0x9c7a55 : 0xc4c2b8, 1).map((g) => g.translate(door - 1.555, 0, z)))
+  add(...leaf(wood ? 0x7a5c3e : 0x3a352d, -1).map((g) => g.rotateY(-0.42).translate(door + 1.555, 0, z + 0.03)))
   // The room seen through the open bay: a pale wall over a dado, a mat.
   const deep = -2.7
   add(

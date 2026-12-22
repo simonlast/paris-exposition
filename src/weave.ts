@@ -44,6 +44,10 @@ export class Weave {
   coarse: number
   // For plants within arm's reach: scalloped leaves and separate petals.
   fine: boolean
+  // For plants a few steps off: every petal and leaf in its place, but flat.
+  plain = false
+  // Thin stalks keep their bends until a level thins the plant out.
+  limp = false
   seed: number
   // Where each vertex's own leaf is rooted, and the rank of that leaf from 0 to
   // 1, for plants that lose their leaves one by one with distance. Stalks have
@@ -131,11 +135,11 @@ export class Weave {
       worn = Math.max(0, 6 * own(12) - 5)
     const rows = [
       [0.1, 0.045],
-      [0.17, 0.4],
-      [0.28, 0.84],
-      [0.42, 1.12],
-      [0.57, 1.13],
-      [0.71, 0.9],
+      [0.17, 0.36],
+      [0.28, 0.76],
+      [0.42, 1.08],
+      [0.57, 1.17],
+      [0.71, 0.97],
       [0.84, 0.52],
       [0.94, 0.17],
     ]
@@ -154,7 +158,7 @@ export class Weave {
           .addScaledVector(side, -x * fold * 1.2 - twist * t)
           .normalize(),
         // The stalk is paler. A few leaves are browned at the tip or the rim.
-        t < 0.12 ? mix(c, [0.3, 0.32, 0.16], 0.35) : mix(c, [0.2, 0.13, 0.06], worn * smooth(1.6 * t - 0.75 + 0.35 * Math.abs(x))),
+        t < 0.12 ? mix(c, [0.3, 0.32, 0.16], 0.35) : mix(c, [0.2, 0.13, 0.06], 0.8 * worn * smooth(1.25 * t - 0.45 + 0.2 * Math.abs(x)) ** 2),
         access * (t < 0.12 ? 0.8 : 1),
         swing,
         Kind.leaf,
@@ -183,11 +187,12 @@ export class Weave {
       // The simple outline below fills less of its length and width.
       broad = width > 0.42 * length,
       // Needles stay simple, and so do leaves deep in the shade of a shrub.
-      round = this.steady && access > 0.2 && width > Math.max(0.016, 0.3 * length),
+      round = this.steady && access > 0.2 && width > Math.max(0.01, 0.3 * length),
       w = width * this.grown * 0.5 * (this.steady && this.coarse > 1 ? (broad ? (length < 0.05 ? 1.35 : 1.25) : round ? 1.25 : 1) : 1)
     const drop = 0.16 * l
+    // What never sways only darkens the gaps behind the leaves.
+    if (this.fine && this.steady && swing) return this.curved(at, along, side, n, l, broad ? 1.06 * w : w, c, access, swing)
     if (round && this.coarse === 1) {
-      if (this.fine) return this.curved(at, along, side, n, l, w, c, access, swing)
       if (!broad) {
         const ring = [this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])]
         const corner = (hand: number, t: number) =>
@@ -429,10 +434,14 @@ export class Weave {
       if (path.length > 3) path = [path[0], path[path.length >> 1], path[path.length - 1]]
     }
     // Only the closest plants show that a stalk is round and bent.
+    // A flat one vanishes from the side, and its flower would float.
     const wood = this.steady && this.coarse === 1
-    const sides = this.coarse > 1 || (from < 0.0032 && !this.fine) ? 2 : wood && this.fine && from > 0.007 ? 7 : 3
+    const sides = this.coarse > 1 || (from < (this.limp ? 0.0017 : 0.0032) && !this.fine) ? 2 : wood && this.fine && from > 0.007 ? 7 : 3
     let run = 0
-    if (from < 0.0032 && !this.fine && path.length > 2) path = [path[0], path[path.length - 1]]
+    if (from < 0.0032 && !this.fine && path.length > 2) {
+      const last = path.length - 1
+      path = this.limp && this.coarse === 1 ? (this.plain || last < 4 ? [0, 0.5, 1] : [0, 0.3, 0.65, 1]).map((t) => path[Math.round(t * last)]) : [path[0], path[last]]
+    }
     if (sides > 3) path = eased(path)
     for (const [i, p] of path.entries()) {
       const t = i / (path.length - 1)
@@ -542,6 +551,8 @@ export class Weave {
     const turn = this.rnd() * 6.3
     const way = (a: number) => u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
     if (this.fine) {
+      // On a shrub the petals fill what its flat flower fills a few steps away.
+      if (this.steady) wide *= 0.82
       for (let i = 0; i < petals; i++) {
         const out = way(turn + (i * 2 * Math.PI) / petals + this.jit(0.08))
         const own = face.clone().addScaledVector(out, this.jit(0.25)).normalize()
@@ -597,6 +608,30 @@ export class Weave {
         [this.coarse > 1 ? 0 : i % 2 ? 0.8 : -0.8, 1],
       )
       this.index.push(heart, heart + 1 + i, heart + 1 + ((i + 1) % n))
+    }
+  }
+  // Grow every petal and leaf about its own middle, to make up for those that a
+  // lighter level leaves out.
+  swell(petals: number, leaves: number) {
+    if (petals === 1 && leaves === 1) return
+    const n = this.position.length / 3
+    const chief = Array.from({ length: n }, (_, i) => i)
+    const find = (i: number): number => (chief[i] === i ? i : (chief[i] = find(chief[i])))
+    for (let i = 0; i < this.index.length; i += 3)
+      for (const k of [1, 2]) chief[find(this.index[i + k])] = find(this.index[i])
+    const middles = new Map<number, [x: number, y: number, z: number, count: number]>()
+    for (let i = 0; i < n; i++) {
+      const m = middles.get(find(i)) ?? [0, 0, 0, 0]
+      for (let k = 0; k < 3; k++) m[k] += this.position[3 * i + k]
+      m[3]++
+      middles.set(find(i), m)
+    }
+    for (let i = 0; i < n; i++) {
+      const kind = Math.round(this.data[4 * i + 2] / 32)
+      if (kind === Kind.stem) continue
+      const by = kind === Kind.petal ? petals : leaves,
+        m = middles.get(find(i))!
+      for (let k = 0; k < 3; k++) this.position[3 * i + k] = m[k] / m[3] + by * (this.position[3 * i + k] - m[k] / m[3])
     }
   }
   geometry(name: string) {

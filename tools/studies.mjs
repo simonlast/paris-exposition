@@ -45,8 +45,7 @@ export const studyCrops = [
 ]
 
 // Maciet 309-20-39. Private lens fit to 29 straight edges of the front.
-// The awning is lowered in the walking scene. Only the window below it
-// can be compared here. The source remains with the museum.
+// The source remains with the museum.
 export const pleyel = {
   id: 'MAD-Pleyel',
   x: -1.9267,

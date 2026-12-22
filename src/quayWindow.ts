@@ -144,7 +144,7 @@ export function quayWindow(
     // uprights at the quarters. Léon's September view confirms the
     // lower uprights. Keep the opening above the rail clear of stock.
     glass(bottom, top)
-    put(cube, m.stone, 0x776d61, 0, (bottom + top) / 2, -0.097, 3.604, top - bottom, 0.046)
+    put(cube, m.stone, 0xd6cdbb, 0, (bottom + top) / 2, -0.097, 3.604, top - bottom, 0.046)
     put(cube, m.bronze, dark, 0, 2.77, -0.012, 3.612, 0.026, 0.081)
     for (const i of [-3, -1, 0, 1, 3])
       put(cube, m.bronze, dark, 0.45 * i, (bottom + top) / 2, -0.006, 0.027, top - bottom, 0.061)

@@ -19,6 +19,7 @@ import { gloveShop } from './eastStock.ts'
 import { herbst as herbstShop } from './herbst.ts'
 import { decorator } from './herbstPlan.ts'
 import { pleyel } from './pleyel.ts'
+import { devambez, duranton, paulRene } from './quayFronts.ts'
 import { quayWindow, insetShop, quayInset, quayShift, manuelFront } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
@@ -677,10 +678,7 @@ function block(
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
     if (eastQuay && index === 2) return enamel(put, m, cube, plane)
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
-    if (piano) {
-      pleyel(put, m, plane, cube, wall)
-      return shade(put, m, cube, socket, 'linaNear')
-    }
+    if (piano) return pleyel(put, m, plane, cube, wall)
     if (max) return fourruresMax(put, m, cube, plane, outer)
     if (southEast && !outer) {
       if (index === 4) return cecil(put, m, cube, plane)
@@ -702,6 +700,9 @@ function block(
     if (!herbst && !furrierBack && !bare) room(3.72, 3.72, 0x443d36)
     if (southEast && !outer && index === 1) gloveShop(put, m, cube)
     if (southEast && outer && index === 5) return jourdain(put, m, plane)
+    if (river && index === 1) paulRene(put, m, cube)
+    if (river && index === 4) devambez(put, m, cube)
+    if (side < 0 && sign < 0 && !outer && index === 4) duranton(put, m, cube)
     if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass)
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
