@@ -163,3 +163,19 @@ Each picture comes from one autochrome by Auguste Léon, Musée départemental A
 | `mosaic-rim.webp`, `mosaic-column.webp`, `mosaic-bowl.webp` | A45673S | Cut from the two pools of the Porte Saint-Dominique-Constantine and mirrored round the parts that face away |
 | `affiche-nicolas.webp`, `affiche-heidsieck.webp` | A48046S | Squared and cleaned lightly |
 | `affiche-bouteilles.webp` | A48046S | A winter banner covers the top half. Only the line "fines bouteilles" can be read, so only that line is shown |
+
+## The flowers of the barge Délices · Paul Poiret
+
+`tools/barge.py`. A73765X, 12 May 1925, Auguste Léon, CC0, shows four windows of the red barge from the quay at 125 to 170 scan pixels to the metre.
+
+1. The camera already fitted for the plate and twelve corners of the window frames lay the side flat, to 6.5 pixels at worst.
+2. Film grain comes out as on Le Poète. Nothing is sharpened.
+3. The leaf, disc and lilac over the first window return over the fourth. The painting therefore repeats every three windows, 6 m. A73764X shows it along the whole river side, too small to check each flower.
+4. The white frames and the black middles of the discs fix the haze and the colour of the light. The plain panels take their rust from the same comparison.
+
+What was filled:
+
+- Behind the couple: half of the disc over the second window and the lilac between two windows, both taken from their neighbours.
+- The feet of the flowers, about 55 cm, hidden by the edge of the quay in every known view. They repeat flowers from beside the next window.
+- The painter is not recorded on the plate. The official report has not been searched for the name.
+- In May the boat lay about 4 m further from the bridge than in the scene, which follows the summer plates.
