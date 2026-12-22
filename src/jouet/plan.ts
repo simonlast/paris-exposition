@@ -98,7 +98,7 @@ export const pickets = [
 
 type Box = readonly [l: number, r: number, far: number, near: number]
 const boxes: readonly Box[] = [
-  [9.6, 17, -1.7, 3.35],
+  [9.6, 15.4, -1.7, 3.35],
   [mill.left - 4.2, mill.right, mill.far, mill.near],
   [-13, -7, -11, -7.3],
   [-13, -7, 9.4, 13],

@@ -149,7 +149,7 @@ function lamp(f: Form, x: number, z: number) {
 
 // Show cases of the Société française des bébés et jouets and of Jumeau, on a
 // low platform under one felt roof.
-const cases = { left: 9.7, right: 16.9, far: -1.65, near: 3.3 }
+const cases = { left: 9.7, right: 15.35, far: -1.65, near: 3.3 }
 function pavilion(f: Form) {
   const { left, right, far, near, y } = platform
   f.use('stone', 0xc0b8a4)
@@ -185,12 +185,12 @@ function pavilion(f: Form) {
   const pier = (x: number, z: number) => {
     let q = y
     for (const [a, b, colour] of [
-      [y + 0.02, y + 0.4, 0x5b6f94],
+      [y + 0.02, y + 0.4, 0x5c6675],
       [y + 0.4, y + 0.5, 0xe2dccb],
       [y + 0.5, y + 0.66, 0xb8664c],
       [y + 0.72, y + 0.8, 0xd8b56a],
       [2.78, 2.98, 0xb8664c],
-      [3.04, 3.24, 0x4c5f86],
+      [3.04, 3.24, 0x4d5866],
     ]) {
       f.use('plaster', paint.cream, 1.05)
       f.box(x, q, z, 0.42, a - q, 0.42)
@@ -201,7 +201,7 @@ function pavilion(f: Form) {
     f.use('plaster', paint.cream, 1.05)
     f.box(x, q, z, 0.42, under - q, 0.42)
   }
-  for (const x of [14.45]) for (const z of [c.far - 0.02, c.near + 0.02]) pier(x, z)
+  for (const x of [c.right - 0.19]) for (const z of [c.far + 0.19, c.near - 0.19]) pier(x, z)
   const side = (x: number, z: number, turn: number, w: number, lights: number) =>
     f.at(x, 0, z, turn, () => {
       f.use('plaster', paint.cream)
@@ -216,41 +216,124 @@ function pavilion(f: Form) {
       f.use('plaster', 0x6b645a)
       f.box(0, 1.12, -0.45, w - 0.1, 0.03, 0.7)
     })
-  const wide = 4.5,
-    x0 = c.left + wide / 2,
-    x1 = (14.7 + c.right) / 2
+  // The long sides carry one firm and the east end the other (A47224S, A47186S).
+  const long = c.right - 0.4 - c.left,
+    x0 = c.left + long / 2,
+    end = c.near - c.far - 0.8
   for (const [z, turn] of [
-    [c.near, 0],
-    [c.far, 180],
+    [c.near - 0.03, 0],
+    [c.far + 0.03, 180],
   ] as const) {
-    side(x0, z, turn, wide, 2)
-    side(x1, z, turn, c.right - 14.7, 1)
+    side(x0, z, turn, long, 2)
     f.use('plaster', 0x8c7058)
     f.at(x0, 0, z, turn, () =>
-      letters(f, 'SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS', 0, 2.88, 0.004, 3.7, 0.21, 0.014, 0.004),
+      letters(f, 'SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS', 0, 2.8, 0.004, 3.9, 0.22, 0.014, 0.004),
     )
-    f.at(x1, 0, z, turn, () => {
-      letters(f, 'BÉBÉ JUMEAU', 0, 3.08, 0.004, 1.2, 0.17, 0.013, 0.004)
-      letters(f, 'FABRIQUE DE BÉBÉS', 0, 2.82, 0.004, 1.6, 0.14, 0.012, 0.004)
+    // Small green tub on the board beside the pier.
+    f.at(x0, 0, z, turn, () => {
+      f.use('plaster', paint.green)
+      const x = (turn ? -1 : 1) * (long / 2 - 0.12)
+      f.lathe(
+        x,
+        0.13,
+        [
+          [1.62, 0],
+          [1.62, 0.09],
+          [1.84, 0.13],
+        ],
+        4,
+      )
+      f.box(x, 1.83, 0.13, 0.24, 0.03, 0.2, 0.006)
     })
   }
-  side(c.left, mid, 90, c.near - c.far, 2)
-  side(c.right, mid, -90, c.near - c.far, 2)
-  // Dolls and soft animals in rows on the shelf.
-  for (const [l, r] of [
-    [c.left + 0.25, 14.1],
-    [14.8, c.right - 0.25],
-  ])
-    for (const [z0, o] of [
-      [c.near - 0.32, -1],
-      [c.far + 0.32, 1],
-    ])
-      for (const [row, s] of [
-        [0, 0.42],
-        [0.32, 0.72],
+  side(c.right - 0.14, mid, -90, end, 1)
+  f.at(c.right - 0.14, 0, mid, -90, () => {
+    f.use('plaster', 0x8c7058)
+    letters(f, 'BÉBÉ JUMEAU', 0, 3.13, 0.004, 1.5, 0.17, 0.013, 0.004)
+    letters(f, 'FABRIQUE DE BÉBÉS ET JOUETS', 0, 2.87, 0.004, 3, 0.17, 0.013, 0.004)
+    letters(f, 'RUE PASTOURELLE', 0, 2.63, 0.004, 1.7, 0.13, 0.011, 0.004)
+  })
+  side(c.left, mid, 90, c.near - c.far - 0.1, 2)
+  // Shelf round the inside with a white toy fence before the dolls.
+  const front = [
+    [x0, c.near - 0.16, 0, long - 0.3],
+    [x0, c.far + 0.16, 180, long - 0.3],
+    [c.right - 0.28, mid, -90, end - 0.2],
+  ] as const
+  for (const [x, z, turn, w] of front)
+    f.at(x, 0, z, turn, () => {
+      f.use('plaster', paint.white, 1.05)
+      for (const h of [1.2, 1.29]) f.box(0, h, 0, w, 0.012, 0.01)
+      for (let u = -w / 2 + 0.02; u < w / 2; u += 0.065) f.box(u, 1.16, 0.006, 0.022, 0.18, 0.008)
+    })
+  // Dolls' houses stand among them.
+  const house = (x: number, z: number, turn: number, k: number) =>
+    f.at(x, 1.15, z, turn, () => {
+      f.use('plaster', 0xe3dac6)
+      f.box(0, 0, 0, 0.5 * k, 0.4 * k, 0.34 * k, 0.004)
+      f.slab(
+        [
+          [-0.25 * k, 0.4 * k],
+          [0.25 * k, 0.4 * k],
+          [0, 0.66 * k],
+        ],
+        -0.17 * k,
+        0.34 * k,
+        [],
+        true,
+      )
+      f.use('plaster', 0x7c4a3a)
+      for (const e of both)
+        f.at(0, 0, 0, e > 0 ? 0 : 180, () => {
+          f.quad(
+            [0, 0.69 * k, 0.21 * k],
+            [0.31 * k, 0.365 * k, 0.21 * k],
+            [0.31 * k, 0.365 * k, -0.21 * k],
+            [0, 0.69 * k, -0.21 * k],
+          )
+          f.quad(
+            [0, 0.665 * k, -0.21 * k],
+            [0.31 * k, 0.34 * k, -0.21 * k],
+            [0.31 * k, 0.34 * k, 0.21 * k],
+            [0, 0.665 * k, 0.21 * k],
+          )
+        })
+      f.box(0.12 * k, 0.52 * k, -0.06 * k, 0.06 * k, 0.22 * k, 0.06 * k)
+      f.use('plaster', 0x5f7f92)
+      f.box(0, 0, 0.17 * k, 0.09 * k, 0.2 * k, 0.012)
+      for (const e of both) f.box(e * 0.15 * k, 0.13 * k, 0.17 * k, 0.09 * k, 0.12 * k, 0.012)
+      f.use('plaster', 0xf1ece0)
+      for (const e of both) {
+        f.box(e * 0.15 * k, 0.186 * k, 0.178 * k, 0.09 * k, 0.008, 0.008)
+        f.box(e * 0.15 * k, 0.13 * k, 0.178 * k, 0.008, 0.12 * k, 0.008)
+        f.box(e * 0.15 * k, 0.115 * k, 0.18 * k, 0.11 * k, 0.012, 0.02)
+      }
+    })
+  for (const [z, turn] of [
+    [c.near - 0.62, 0],
+    [c.far + 0.62, 180],
+  ]) {
+    house(x0 + 0.55, z, turn, 1.25)
+    house(x0 - 1.7, z, turn, 0.85)
+  }
+  for (const [x, z, turn, w] of front)
+    f.at(x, 0, z, turn, () => {
+      for (const [back, s] of [
+        [0.16, 0.42],
+        [0.46, 0.68],
       ])
-        for (let x = l + 0.08; x < r; x += 0.24 + 0.14 * f.random())
-          doll(f, x, 1.15, z0 + o * row, s * f.vary(0.18), o < 0 ? 0 : 180)
+        for (let u = -w / 2 + 0.15; u < w / 2 - 0.1; u += 0.27 + 0.16 * f.random()) {
+          const at = turn === 180 ? x0 - u : x0 + u
+          // Leave room for the houses in the back row.
+          if (
+            back > 0.3 &&
+            turn !== -90 &&
+            (Math.abs(at - x0 - 0.55) < 0.5 || Math.abs(at - x0 + 1.7) < 0.38)
+          )
+            continue
+          doll(f, u, 1.15, -back, s * f.vary(0.18), 0)
+        }
+    })
 }
 
 // Figures sawn from board and painted, traced from A47245S and A47198S.
@@ -612,7 +695,7 @@ export function court(f: Form) {
       0.14,
     )
   }
-  for (const line of Object.values(lawns)) hoops(f, [...line, line[0]])
+  for (const line of Object.values(lawns)) hoops(f, [...line, line[0]], 0.32, 0.13)
   gardenFences(f)
 }
 
@@ -777,17 +860,6 @@ export function pictures() {
   ])
     for (const e of [-1, 0, 1])
       hang({ x: -10, z, turn }, e * 1.68, 1.68, -0.09, box(1.5, 1.36), view[(e + 2 + turn / 90) % 5])
-  // Displays in the show cases, back to back on a board down the middle.
-  for (const [z, turn] of [
-    [cases.near - 0.8, 0],
-    [cases.far + 0.8, 180],
-  ])
-    for (const [x, w, k] of [
-      [10.85, 2.1, 0],
-      [13.05, 2.1, 2],
-      [15.8, 2, 3],
-    ])
-      hang({ x, z, turn }, 0, 1.83, 0, box(w, 1.4), view[k])
   paper('jouet-1', at, uv, index, { tone: 0x8f8a80 })
 }
 export { archPapers }
