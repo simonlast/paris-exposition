@@ -4658,6 +4658,30 @@
      "Thick black double chains; the plate has thin ones"
     ],
     "holds": "Without walking views. Won against light 50c9c7c8: shrubs, concrete trees, and the dome behind the obelisk."
+   },
+   {
+    "release": "release-25",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The figures on the arches are bald wax without face, hair or fingers, and in the wrong pose: the photograph's right one sits with an arm out and legs to the side",
+     "A stepped arch cuts in at the left edge where the photograph has only a dark sliver, and the near left lamp stands too far left of the wine tower",
+     "The marble looks printed: veins like scattered worms, no slab joints or chips, a spotless ledge",
+     "Bare canes stand well above tidy, repeated bushes round the pool",
+     "The studs on the arches are rows of identical buttons in place of mosaic",
+     "The dome of the Invalides is smooth and simplified, and the obelisk is pale and glassy"
+    ],
+    "holds": "Red-brown stone with pale, mostly level veins, round steps, lily pads, chequered blocks and separate shrubs can all be read as in the photograph"
    }
   ],
   "pictures": [

@@ -268,98 +268,6 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
 
-## A45492
-
-**Nymphéas basin · To the Invalides** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45492.webp" width="300" alt="Photograph A45492"> | <img src="../../critique/pictures/A45492/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45492/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45492/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45492/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45492/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45492/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45492/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 57 | 57 | 56 | 57 | 57 | 57 | 60 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Arches and low wall round the pool: the photograph shows reddish brick-like facing covered in fine pale broken veins. The scene has smooth dark brown slabs with blurry blotches, and the near right arch is built of plain boxes.
-2. Left behind the arch: the photograph has a jumble of pale angled roofs and walls, a grey-brown block and a ribbed shell roof. The scene has one big flat red-brown brick box with a blank panel and little else.
-3. Light and distance: the photograph has dark, crisp towers and a dark Invalides dome and roofs. In the scene they fade to pale cream and white, with little contrast, and the road is a blank white sheet.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
-2. Planting round the pool: full, fine-leaved bushes. The scene has sticks with loose square chips, many hanging in the air.
-3. Pool: dark water that mirrors plants and wall, scattered with many small pads. The scene has a flat grey-green sheet without reflections.
-4. The two gilt statues are different figures with hair, bent limbs and drapery. The scene has the same bald, kneeling dummy twice.
-5. Invalides: a great arched bay under a curved slate roof, a richly worked dome, tall chimneys. The scene has a blank pale half-disc, stripes for a dome and no chimneys, all bleached.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left mosaic arch | fail | fail | A smooth bald doll, seen from behind |
-| Right mosaic arch | fail | fail | The same doll, and a chain that ends in mid-air |
-| Pool, lilies and tall plants | fail | fail | Water like painted board |
-| Facing of the low wall | fail | fail | One blurred brown smear, no slabs |
-| Invalides at the end | fail | fail | A blank half-disc stuck before the drum |
-| Wine tower at left | fail | fail | The slanted brick planes and the pier are missing |
-| Lyon roof and tower at right | fail | fail | Scales too large, a dormer that is not in the plate |
-| Arch, a few steps away | fail |  | Boxes show below the curve, the chain holds on to nothing |
-| Pool, a few steps away | fail |  | Flat square leaves, a blank platform |
-
-**river f535e562, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
-
-1. A grey-mauve veil lies over the Invalides, and the gilded ribs, pale drum and clear windows of the old version are lost.
-2. The mosaic arches, the two figures and the plants round the pool still decide the picture, and they are the same in both.
-
-**river 6398cc8e, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The arches and the low wall are a dark, blurred brown. The plate has brick-red mosaic with pale wavy veins and panel joints.
-2. The figures on the arches are bald, smooth and nearly alike. The plate has two different poses, with hair and cut folds.
-3. The tall plants have flat square leaves that float off bare sticks, and the pool is opaque without reflections.
-4. The great central arch of the Invalides is filled with broken diagonal bars that read as scrap.
-5. Two thick black chains hang in each arch, and their ends attach to nothing. The plate shows at most thin slack lines in the right arch.
-6. The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall.
-
-**release 14, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. A tie: better on accuracy for the Invalides, worse on beauty for the light. Paving, ledge and white fronts are bleached and the warm sun against cool shade is weaker.
-2. Wavy streaks lie across the road, and the shadow of the arch and the restaurant edge are saw-toothed.
-3. The arches and low wall are blurred dark brown. The plate has red mosaic in crisp courses with pale wriggling veins.
-4. The figures on the arches are bald wax dolls, and the right one sits in another pose.
-5. The pool is opaque grey. The plate has dark water that mirrors the plants, with many small lily pads.
-6. The tall plants are loose diamond cards on sticks.
-7. The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air.
-
-**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The arches and the low wall are blurred brown smears, nearly black in the main view. The plate has red-brown mosaic with crisp pale veins and slab joints. They fill the foreground.
-2. The figures on the arches are bald wax dolls without faces, hair or fingers; in the plate the right one sits with drawn-up legs, turned away and leaning on an arm.
-3. The climbing plants are loose flat diamonds on sticks and the pool is opaque grey without reflections, with dark triangles on it.
-4. The wine towers and the Invalides are bleached and flat in the distance; the plate has dark window bands and a dark ribbed dome. Broken letter-like shapes fill the great arch.
-5. The road is a bare cream sheet.
-6. Heavy double chains hang in the left arch with one end in the air; the plate has only thin lines in the right one.
-7. The near right lamp stands too far right and cuts across the tiled roof.
-8. The arch steps carry jutting dark boxes with scattered triangles, and the steps below are yellow like wood.
-
-**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. Arches and low wall are one blurred chocolate brown; the plate has red-brown marble with crisp pale squiggles and panel joints
-2. Bald wax figures in the wrong poses; the right one sits with its legs to one side and has hair
-3. Shrubs are too wide and merged and hide the pool; the plate has separate upright staked clumps with water between
-4. Pool water is opaque grey without reflections
-5. Thick black double chains; the plate has thin ones
-
-**Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
-
 ## A45506
 
 **Studium Louvre · Entrance side** · matters 4 of 5
@@ -956,6 +864,109 @@ layout 1 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 8. The wall is wide, smooth and even close up.
 
 **Next:** A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.
+
+## A45492
+
+**Nymphéas basin · To the Invalides** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45492.webp" width="300" alt="Photograph A45492"> | <img src="../../critique/pictures/A45492/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45492/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45492/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45492/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45492/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45492/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45492/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 57 | 57 | 56 | 57 | 57 | 57 | 60 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Arches and low wall round the pool: the photograph shows reddish brick-like facing covered in fine pale broken veins. The scene has smooth dark brown slabs with blurry blotches, and the near right arch is built of plain boxes.
+2. Left behind the arch: the photograph has a jumble of pale angled roofs and walls, a grey-brown block and a ribbed shell roof. The scene has one big flat red-brown brick box with a blank panel and little else.
+3. Light and distance: the photograph has dark, crisp towers and a dark Invalides dome and roofs. In the scene they fade to pale cream and white, with little contrast, and the road is a blank white sheet.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
+2. Planting round the pool: full, fine-leaved bushes. The scene has sticks with loose square chips, many hanging in the air.
+3. Pool: dark water that mirrors plants and wall, scattered with many small pads. The scene has a flat grey-green sheet without reflections.
+4. The two gilt statues are different figures with hair, bent limbs and drapery. The scene has the same bald, kneeling dummy twice.
+5. Invalides: a great arched bay under a curved slate roof, a richly worked dome, tall chimneys. The scene has a blank pale half-disc, stripes for a dome and no chimneys, all bleached.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left mosaic arch | fail | fail | A smooth bald doll, seen from behind |
+| Right mosaic arch | fail | fail | The same doll, and a chain that ends in mid-air |
+| Pool, lilies and tall plants | fail | fail | Water like painted board |
+| Facing of the low wall | fail | fail | One blurred brown smear, no slabs |
+| Invalides at the end | fail | fail | A blank half-disc stuck before the drum |
+| Wine tower at left | fail | fail | The slanted brick planes and the pier are missing |
+| Lyon roof and tower at right | fail | fail | Scales too large, a dormer that is not in the plate |
+| Arch, a few steps away | fail |  | Boxes show below the curve, the chain holds on to nothing |
+| Pool, a few steps away | fail |  | Flat square leaves, a blank platform |
+
+**river f535e562, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. A grey-mauve veil lies over the Invalides, and the gilded ribs, pale drum and clear windows of the old version are lost.
+2. The mosaic arches, the two figures and the plants round the pool still decide the picture, and they are the same in both.
+
+**river 6398cc8e, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The arches and the low wall are a dark, blurred brown. The plate has brick-red mosaic with pale wavy veins and panel joints.
+2. The figures on the arches are bald, smooth and nearly alike. The plate has two different poses, with hair and cut folds.
+3. The tall plants have flat square leaves that float off bare sticks, and the pool is opaque without reflections.
+4. The great central arch of the Invalides is filled with broken diagonal bars that read as scrap.
+5. Two thick black chains hang in each arch, and their ends attach to nothing. The plate shows at most thin slack lines in the right arch.
+6. The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall.
+
+**release 14, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. A tie: better on accuracy for the Invalides, worse on beauty for the light. Paving, ledge and white fronts are bleached and the warm sun against cool shade is weaker.
+2. Wavy streaks lie across the road, and the shadow of the arch and the restaurant edge are saw-toothed.
+3. The arches and low wall are blurred dark brown. The plate has red mosaic in crisp courses with pale wriggling veins.
+4. The figures on the arches are bald wax dolls, and the right one sits in another pose.
+5. The pool is opaque grey. The plate has dark water that mirrors the plants, with many small lily pads.
+6. The tall plants are loose diamond cards on sticks.
+7. The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air.
+
+**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The arches and the low wall are blurred brown smears, nearly black in the main view. The plate has red-brown mosaic with crisp pale veins and slab joints. They fill the foreground.
+2. The figures on the arches are bald wax dolls without faces, hair or fingers; in the plate the right one sits with drawn-up legs, turned away and leaning on an arm.
+3. The climbing plants are loose flat diamonds on sticks and the pool is opaque grey without reflections, with dark triangles on it.
+4. The wine towers and the Invalides are bleached and flat in the distance; the plate has dark window bands and a dark ribbed dome. Broken letter-like shapes fill the great arch.
+5. The road is a bare cream sheet.
+6. Heavy double chains hang in the left arch with one end in the air; the plate has only thin lines in the right one.
+7. The near right lamp stands too far right and cuts across the tiled roof.
+8. The arch steps carry jutting dark boxes with scattered triangles, and the steps below are yellow like wood.
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. Arches and low wall are one blurred chocolate brown; the plate has red-brown marble with crisp pale squiggles and panel joints
+2. Bald wax figures in the wrong poses; the right one sits with its legs to one side and has hair
+3. Shrubs are too wide and merged and hide the pool; the plate has separate upright staked clumps with water between
+4. Pool water is opaque grey without reflections
+5. Thick black double chains; the plate has thin ones
+
+**release 25, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2 · light 2 · beauty 2
+
+1. The figures on the arches are bald wax without face, hair or fingers, and in the wrong pose: the photograph's right one sits with an arm out and legs to the side
+2. A stepped arch cuts in at the left edge where the photograph has only a dark sliver, and the near left lamp stands too far left of the wine tower
+3. The marble looks printed: veins like scattered worms, no slab joints or chips, a spotless ledge
+4. Bare canes stand well above tidy, repeated bushes round the pool
+5. The studs on the arches are rows of identical buttons in place of mosaic
+6. The dome of the Invalides is smooth and simplified, and the obelisk is pale and glassy
+
+**Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
 ## A45560S
 
