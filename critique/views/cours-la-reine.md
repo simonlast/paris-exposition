@@ -277,3 +277,30 @@ light 1.5 · art 1.5 · planting 2
 1. The glass tower reads as an empty wire cage. The photograph shows dense, regular small lattice on mostly opaque grey glass with bright white diamonds; the scene shows sky, back walls and back finials through a tangle of crossing lines.
 2. The door leaves are wrong. The photograph shows curling wrought-iron leaves and stems filling each leaf, with light on the metal; the scene has a flat solid black strip up the middle with small jagged hooks at the sides.
 3. The large lamp post in the right foreground, with its faceted stone and metal base and brown shaft, is missing. The wire strung across the front is missing too.
+
+## A73293
+
+**Poland · Painted hall, March to June** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A73293.webp" width="300" alt="Photograph A73293"> | <img src="../../critique/pictures/A73293/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 33 |
+
+## GARVEST-1925
+
+**Poland · Painted hall toward the court** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 34 |
+
+## A45684S
+
+**Poland · Painted hall, July and August** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 36 |

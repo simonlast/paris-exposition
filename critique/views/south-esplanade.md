@@ -894,6 +894,33 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3.5 · light 2.5 · 
 2. Lettering: the photograph has slim, round letters, with the small lines in lower case. The scene has angular letters with cut corners and jagged edges, all in capitals.
 3. Windows and entrance: the photograph shows uneven gathered blinds, side curtains and varied objects on display, and a deep, open entrance. The scene has identical flat blinds, black panes with a few small vases, and closed doors under a blurred zigzag panel. The many light metal chairs are reduced to a few heavier wooden ones.
 
+## A46200
+
+**Roubaix-Tourcoing · From the avenue** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46200.webp" width="300" alt="Photograph A46200"> | <img src="../../critique/pictures/A46200/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 31 |
+
+## A47125S
+
+**Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 43 |
+
+## A73775XS
+
+**Cour des Métiers · Marret’s paintings lit at night** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A73775XS.webp" width="300" alt="Photograph A73775XS"> | <img src="../../critique/pictures/A73775XS/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 43 |
+
 ## pc-esplanade-day
 
 **Esplanade · From the Invalides roof** · matters 4 of 5
@@ -902,3 +929,84 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3.5 · light 2.5 · 
 |---|---|---|
 | <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 52 | 52 |
+
+## A46211S
+
+**Roubaix-Tourcoing · Gallery side** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 58 |
+
+## A46213S
+
+**Nancy · Avenue front** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 58 |
+
+## A47127S
+
+**Les Sports · Painting by Henri Marret** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47127S.webp" width="300" alt="Photograph A47127S"> | <img src="../../critique/pictures/A47127S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 67 |
+
+## A47169S
+
+**La Parure · Painting by Octave Guillonnet** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47169S.webp" width="300" alt="Photograph A47169S"> | <img src="../../critique/pictures/A47169S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 68 |
+
+## A47171
+
+**L’Enseignement · Painting by Henri Rapin** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47171.webp" width="300" alt="Photograph A47171"> | <img src="../../critique/pictures/A47171/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 72 |
+
+## A47170
+
+**Les Transports · Painting by Henri Marret** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 75 |
+
+## A47973
+
+**Nancy · Ironworkers over the portal** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 77 |
+
+## A47131S
+
+**L’Architecture · Painting by Henri Marret** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 79 |
+
+## A47165S
+
+**Les Jardins · Painting by Octave Guillonnet** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47165S.webp" width="300" alt="Photograph A47165S"> | <img src="../../critique/pictures/A47165S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 84 |

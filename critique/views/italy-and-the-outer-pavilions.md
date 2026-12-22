@@ -260,6 +260,15 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 2. Thin dark vertical lines run down the front wall from the cornice to the arch and past the coat of arms. The photograph shows smooth, plain plaster there.
 3. The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them.
 
+## CNAM-II-65
+
+**L’Esprit Nouveau · Le Corbusier** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-65.webp" width="300" alt="Photograph CNAM-II-65"> | <img src="../../critique/pictures/CNAM-II-65/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 26 |
+
 ## A45626S
 
 **Halte-relais · Café and sign tower** · matters 3 of 5
@@ -295,3 +304,21 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 |---|---|---|
 | <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 49 | 51 |
+
+## A46338S
+
+**Porte d’honneur · From the river** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46338S.webp" width="300" alt="Photograph A46338S"> | <img src="../../critique/pictures/A46338S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 52 |
+
+## A47920
+
+**Porte d’honneur · Banded mast** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 56 |
