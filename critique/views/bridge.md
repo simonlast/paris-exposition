@@ -62,6 +62,18 @@ layout 1.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · be
 2. Shop glass is brownish and mirror-like
 3. Gable carving is shallow
 
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · light 2 · beauty 2
+
+1. The pavement is one smooth beige sheet; the photograph has grit, a broken kerb line and slab edges, and it is the brightest thing in the picture
+2. The underside of the arch has diagonal streaks like brushed metal, and its red panels are flat and too orange; the photograph's ribs sag and bulge
+3. The carved gable is soft and shallow and burns out in the sun; the photograph's is crisp and deeply undercut
+4. The awning across the bridge is blank white; the photograph's is yellow with writing
+5. Cast shadows on the pavement end in jagged steps like a comb
+6. Far towers are as sharp as the near one; in the photograph they pale down the row
+7. Flutes and plinth are razor-sharp and unchipped
+
 **Next:** The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
 
 ## 753

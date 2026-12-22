@@ -1065,6 +1065,30 @@
      "Gable carving is shallow"
     ],
     "holds": "Judged directly against 36675529, without walking views. Split: new on accuracy, old narrowly on beauty."
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The pavement is one smooth beige sheet; the photograph has grit, a broken kerb line and slab edges, and it is the brightest thing in the picture",
+     "The underside of the arch has diagonal streaks like brushed metal, and its red panels are flat and too orange; the photograph's ribs sag and bulge",
+     "The carved gable is soft and shallow and burns out in the sun; the photograph's is crisp and deeply undercut",
+     "The awning across the bridge is blank white; the photograph's is yellow with writing",
+     "Cast shadows on the pavement end in jagged steps like a comb",
+     "Far towers are as sharp as the near one; in the photograph they pale down the row",
+     "Flutes and plinth are razor-sharp and unchipped"
+    ],
+    "holds": "The red flag flies over the shops, the towers and crowns are one material, and sunlit plaster keeps its stains instead of bleaching white"
    }
   ],
   "pictures": [

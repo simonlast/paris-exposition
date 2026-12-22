@@ -142,6 +142,22 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "Blank cream show windows and a smeared road"
+      },
+      "A45607S": {
+        "light": 4.0,
+        "exposure": 3.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "The porch that should be nearly black is lit like a showroom"
+      },
+      "A45530": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "The blank pavement"
       }
     }
   }
