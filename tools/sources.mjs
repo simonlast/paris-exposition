@@ -3,6 +3,8 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { catalogue, files, licences, subjects, thumb } from '../src/sources/catalogue.ts'
+
+const label = (licence) => licences[licence]?.label ?? licence
 import { comparisonViews } from '../src/matches.ts'
 import { places as plots } from '../src/model.ts'
 
@@ -26,7 +28,7 @@ const line = (s, place, w, h) =>
     archive: s.archive ?? '',
     link: s.link,
     // The archive's own name already stands beside its terms.
-    licence: licences[s.licence]?.label ?? s.licence,
+    licence: label(s.licence),
     colour: !!s.colour,
     place,
     type: s.type,
@@ -51,7 +53,8 @@ function build(looks) {
     // Léon and Dumas often exposed two plates. Keep the pair well apart.
     const n = seen.get(r.s.title) ?? 0
     seen.set(r.s.title, n + 1)
-    r.score = r.look - 0.45 * Math.min(n, 3) - (r.s.state === 'demolition' ? 2 : r.s.state === 'later' ? 3 : 0)
+    r.score =
+      r.look - 0.45 * Math.min(n, 3) - (r.s.state === 'demolition' ? 2 : r.s.state === 'later' ? 3 : 0)
     if (!thumb(r.s)) r.score -= 10
     if (r.s.type === 'material') r.score -= 10
     else if (r.s.type !== 'photograph') r.score -= 0.6
@@ -78,11 +81,16 @@ if (!check) {
   if (wanted.length)
     execFileSync('python3', ['tools/sourceThumbs.py'], {
       cwd: root,
-      input: JSON.stringify(wanted.map(({ id, image, large, colour }) => ({ id, image, large, plate: !!colour }))),
+      input: JSON.stringify(
+        wanted.map(({ id, image, large, colour }) => ({ id, image, large, plate: !!colour })),
+      ),
       stdio: ['pipe', 'inherit', 'inherit'],
     })
   console.log(wanted.length, 'thumbnails made')
-  writeFileSync(at(listing), build(JSON.parse(execFileSync('python3', ['tools/sourceLooks.py'], { cwd: root }))))
+  writeFileSync(
+    at(listing),
+    build(JSON.parse(execFileSync('python3', ['tools/sourceLooks.py'], { cwd: root }))),
+  )
 }
 
 const faults = [],
@@ -135,14 +143,16 @@ const pictures = [...walk('public/'), ...readdirSync(at('src/')).map((f) => 'src
 for (const f of pictures) {
   if (claimed.has(f) || Object.values(made).some((r) => r.test(f))) continue
   // A photograph's thumbnail, preview, crop and full scan share its name.
-  const held = f.match(/^public\/photos\/(?:thumbs\/|full\/|plates\/|controls\/)?([^/]+?)(?:-preview)?\.\w+$/)
+  const held = f.match(
+    /^public\/photos\/(?:thumbs\/|full\/|plates\/|controls\/)?([^/]+?)(?:-preview)?\.\w+$/,
+  )
   if (held && byId.has(held[1])) continue
   faults.push('No source listed for ' + f)
 }
 const listed = new Map((existsSync(at(listing)) ? read(listing) : []).map((r) => [r.id, r]))
-const plain = (s) => [s.title, s.link, s.licence, s.supports.join()].join('|')
+const plain = (s, licence = s.licence) => [s.title, s.link, licence, s.supports.join()].join('|')
 for (const s of all)
-  if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s)))
+  if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s, label(s.licence))))
     faults.push(s.id + ' · the built list is out of date. Run npm run sources')
 for (const id of listed.keys()) if (!byId.has(id)) faults.push(id + ' · still in the built list')
 const count = (f) => all.filter(f).length

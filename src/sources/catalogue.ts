@@ -14,14 +14,7 @@ import { places } from '../model.ts'
 // described in research/sources/README.md. Facts already held by the image
 // index or the research targets are read from there and never copied.
 export type SourceType =
-  | 'photograph'
-  | 'film'
-  | 'plan'
-  | 'plate'
-  | 'article'
-  | 'scan'
-  | 'material'
-  | 'drawing'
+  'photograph' | 'film' | 'plan' | 'plate' | 'article' | 'scan' | 'material' | 'drawing'
 export type Entry = {
   type?: SourceType
   title?: string
@@ -62,7 +55,7 @@ export type ImageRecord = {
   museum?: string
   scan?: [number, number] | number[]
 }
-type Terms = { url: string | null; show: boolean; note?: string }
+type Terms = { url: string | null; show: boolean; label?: string; note?: string }
 
 export const licences = licenceFile as Record<string, Terms>
 export const files: Record<string, Record<string, Entry>> = {
@@ -86,11 +79,7 @@ const clean = (title: string) =>
 function fromTarget(t: Target): Partial<Entry> {
   const [maker, archive] = t.credit.split(' · ')
   return {
-    type: t.id.startsWith('CNAM')
-      ? t.kind === 'Exhibition plan'
-        ? 'plan'
-        : 'plate'
-      : 'photograph',
+    type: t.id.startsWith('CNAM') ? (t.kind === 'Exhibition plan' ? 'plan' : 'plate') : 'photograph',
     title: t.title,
     state: t.kind === 'Later detail' ? 'later' : undefined,
     maker: archive ? maker : undefined,
@@ -122,7 +111,9 @@ export function catalogue(index: ImageRecord[]): Source[] {
   // Later records win. A held picture replaces the harvested one.
   const add = (id: string, entry: Partial<Entry>) => {
     const known = sources.get(id)
-    const facts = Object.fromEntries(Object.entries(entry).filter(([, v]) => v !== undefined && v !== ''))
+    const facts = Object.fromEntries(
+      Object.entries(entry).filter(([, v]) => v !== undefined && v !== ''),
+    )
     sources.set(id, {
       ...known,
       ...facts,
@@ -144,8 +135,7 @@ export function subjects(): Map<string, Subject> {
   for (const p of places)
     if (!all.has(p.ref))
       all.set(p.ref, { id: p.ref, name: p.name, kind: p.kind, x: p.x, z: p.z, ...notes[p.ref] })
-  for (const [id, s] of Object.entries(notes))
-    if (!all.has(id)) all.set(id, { id, ...s } as Subject)
+  for (const [id, s] of Object.entries(notes)) if (!all.has(id)) all.set(id, { id, ...s } as Subject)
   return all
 }
 
