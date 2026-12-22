@@ -18,7 +18,7 @@
    "62",
    "75"
   ],
-  "image": "photos/aerial/A-144_0025.jpg"
+  "image": "photos/A-144_0025.jpg"
  },
  "A-144_0047": {
   "type": "photograph",
@@ -36,7 +36,22 @@
    "48",
    "47"
   ],
-  "image": "photos/aerial/A-144_0047.jpg"
+  "image": "photos/A-144_0047.jpg"
+ },
+ "A-145_0002": {
+  "type": "photograph",
+  "title": "From the air · Vertical photograph of the esplanade, the bridge and both quays",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*",
+   "ground",
+   "planting"
+  ],
+  "image": "photos/A-145_0002.jpg"
  },
  "afgc-bridge": {
   "type": "article",
@@ -298,21 +313,6 @@
    "*"
   ],
   "image": "photos/aerial/A-144_0048.jpg"
- },
- "ign-A-145_0002": {
-  "type": "photograph",
-  "title": "From the air · Vertical photograph of the esplanade, the bridge and both quays",
-  "maker": "Compagnie Aérienne Française",
-  "date": "24 May 1925",
-  "archive": "IGN, Prises de vue aériennes",
-  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
-  "licence": "Etalab 2.0",
-  "supports": [
-   "*",
-   "ground",
-   "planting"
-  ],
-  "image": "photos/aerial/A-145_0002.jpg"
  },
  "ign-D-117_0024": {
   "type": "photograph",

@@ -1,6 +1,7 @@
 import type { Match } from './matches.ts'
 
-// The oblique plates of 24 May 1925 share one long lens, 2.08 plate widths.
+// The vertical plate A-145_0002 is turned north up by a homography about its own
+// station, so nothing in it is moved. The oblique plates of 24 May 1925 share one long lens, 2.08 plate widths.
 // A-144_0047 was set against the vertical plate of the same flight (44 marks on
 // the ground, median miss 0.1% of its width) and A-144_0025 against 13 marks and
 // the surveyed corners of both palaces.
@@ -42,6 +43,25 @@ export const survey: (Match & { scope: string })[] = [
     fov: 19.0885,
     shift: 0.00267,
     aspect: 3600 / 2634,
+  },
+  {
+    id: 'A-145_0002',
+    flight: true,
+    name: 'Esplanade · From straight above',
+    stop: 6,
+    ref: '6',
+    scope: 'Ground within 2 m · tall roofs lean outwards as on the plate',
+    near: 100,
+    x: -65,
+    y: 1000,
+    z: 352,
+    eye: 1000,
+    yaw: 45.0,
+    pitch: -84.74791,
+    roll: 45.12053,
+    fov: 46.2,
+    shift: 0,
+    aspect: 1860 / 3520,
   },
   {
     id: 'pc-esplanade-day',
