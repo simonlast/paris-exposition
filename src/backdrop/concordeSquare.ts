@@ -1,7 +1,17 @@
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
-import { columns, facing, fountains, lamps, level, obelisk, poles, towns, type Point } from './concordePlan.ts'
+import {
+  columns,
+  facing,
+  fountains,
+  lamps,
+  level,
+  obelisk,
+  poles,
+  towns,
+  type Point,
+} from './concordePlan.ts'
 import { Finish, type Mass } from './mass.ts'
 
 // The Place de la Concorde as a visitor at the gate of the fair sees it. Every
@@ -251,9 +261,11 @@ function pavilion(m: Mass, name: string) {
       }
       // The cornice steps out over the bay. A curved pediment closes a vault.
       const wide = bay + 0.36
-      m.box(0, 3.54, out - 0.2, 2 * bay + 0.16, 0.08, 0.6, stone)
-      m.box(0, 3.62, out - 0.15, 2 * wide - 0.16, 0.1, 0.86, pale)
-      m.box(0, 3.72, out - 0.12, 2 * wide, 0.12, 0.96, pale)
+      const step = (y: number, w: number, h: number, back: number, front: number, color: number) =>
+        m.box(0, y, (back + front) / 2, w, h, front - back, color)
+      step(3.54, 2 * bay + 0.16, 0.08, 2.41, out + 0.1, stone)
+      step(3.62, 2 * wide - 0.16, 0.1, 2.55, out + 0.28, pale)
+      step(3.72, 2 * wide, 0.12, 2.68, out + 0.36, pale)
       const arch = (r: number, rise: number) => {
         const R = (r * r + rise * rise) / (2 * rise),
           a = Math.asin(r / R)
@@ -283,10 +295,6 @@ function pavilion(m: Mass, name: string) {
           [...inner[i], out - 0.06],
           stone,
         )
-      // Cornice over the corners, with the same mouldings.
-      m.box(0, 3.54, 2.26, 4.7, 0.08, 0.3, stone)
-      m.box(0, 3.62, 2.3, 5.1, 0.1, 0.5, pale)
-      m.box(0, 3.72, 2.36, 5.36, 0.12, 0.64, pale)
       // Swag of flowers under the name, gathered at the corners.
       const lean = (y: number) => 1.52 + 0.42 * Math.max(0, (5.62 - y) / 0.64) ** 1.8
       for (let i = 0; i < 64; i++) {
@@ -307,10 +315,15 @@ function pavilion(m: Mass, name: string) {
           )
         }
     })
-  m.box(0, 3.84, 0, 4.26, 1.1, 4.26, stone)
+  // Cornice over the corners, with the same mouldings, in one mitred piece: no
+  // two tops may lie on each other, or they flicker from the air.
+  squared(m, [[2.24, 3.54], [2.41, 3.54], [2.41, 3.62]], stone) // prettier-ignore
+  squared(m, [[2.41, 3.62], [2.55, 3.62], [2.55, 3.72], [2.68, 3.72], [2.68, 3.84], [2.13, 3.84]], pale) // prettier-ignore
   squared(
     m,
     [
+      [2.13, 3.84],
+      [2.13, 4.94],
       [2.02, 4.94],
       [2, 4.98],
       ...Array.from({ length: 7 }, (_, i): Point => [
@@ -572,19 +585,19 @@ function basin(m: Mass) {
       m.at(0, 0, 0, 180 / sides, () => {
         const c = r / Math.cos(Math.PI / sides) - 0.02
         m.box(0, 0, c, 0.86, 0.16, 0.86, pale)
-        m.box(0, 0.16, c, 0.74, 0.86, 0.74, pale)
-        m.box(0, 1.02, c, 0.88, 0.1, 0.88, pale)
+        m.box(0, 0.16, c, 0.74, 0.88, 0.74, pale)
+        m.box(0, 1.04, c, 0.88, 0.13, 0.88, pale)
         m.turned(
           0,
           c,
           [
-            [0.44, 1.12],
-            [0.42, 1.2],
-            [0.22, 1.28],
-            [0.14, 1.32],
-            [0.17, 1.4],
-            [0.15, 1.52],
-            [0.02, 1.66],
+            [0.44, 1.17],
+            [0.42, 1.25],
+            [0.22, 1.33],
+            [0.14, 1.37],
+            [0.17, 1.45],
+            [0.15, 1.57],
+            [0.02, 1.71],
           ],
           10,
           bronze,
@@ -661,7 +674,7 @@ function needle(m: Mass) {
         }
       // The railing of the platform.
       const [r, n] = [8.6, 58]
-      m.box(0, 0, r, 2 * r + 0.5, 0.22, 0.5, stone)
+      m.box(0, 0, r, 2 * r + (q % 2 ? -0.5 : 0.5), 0.22, 0.5, stone)
       m.box(0, 1.1, r, 2 * r, 0.05, 0.05, dark, Finish.iron)
       m.box(0, 0.36, r, 2 * r, 0.05, 0.05, dark, Finish.iron)
       for (let i = 0; i <= n; i++)
