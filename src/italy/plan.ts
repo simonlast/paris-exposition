@@ -4,7 +4,7 @@
 // Local x runs north along the front, y up, z out towards the avenue. The
 // front piers stand in the plane z = 0.
 export const bearing = -95.71
-export const front = { x: -27.2, z: -124.9 }
+export const front = { x: -27.37, z: -126.6 }
 export const hall = {
   // The front and the attic above it share one width. The lower storeys step
   // out behind the front to the wider shoulders.
@@ -41,5 +41,7 @@ export const level = {
   ridge: 22.35,
 }
 export const steps = { count: 5, rise: 0.15, tread: 0.37, landing: 1.26, half: 3.25, spread: 0.3 }
-// The low platform that carries the café chairs along the foot of the front.
-export const platform = { half: 7.75, depth: 1.55, rise: 0.15 }
+// The two upper steps run on along the front as a ledge. A low kerb below it
+// carries the café chairs. Read from the foot of A47919S and A45523S.
+export const ledge = 7.05
+export const platform = { half: 7.75, depth: 2.42, rise: 0.15 }

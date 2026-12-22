@@ -356,7 +356,7 @@ export function groundHeight(x: number, z: number) {
     if (u > 0 && side < stepWidth / 2)
       return rise * Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread))
   }
-  if (x > -28 && x < -20 && z > -126 && z < -118) {
+  if (x > -28.5 && x < -22 && z > -131.5 && z < -121.5) {
     const { foot, tread, rise, count, half, spread } = italySteps
     const u = (x - italy.x) * italyCos + (z - italy.z) * italySin
     const side = Math.abs((z - italy.z) * italyCos - (x - italy.x) * italySin)
@@ -446,7 +446,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       on(front - 34.7, front - 12.4, 6.42) ||
       on(front - 40.02, front - 34.6, 6.82) ||
       (dz > 1.56 - pad && dz < 3.4 + pad && u > front && u < front + 0.98 + pad) ||
-      (dz > 3.2 - pad && dz < 7.75 + pad && u > front && u < front + 1.55 + pad)
+      (dz > 3.2 - pad && dz < 7.75 + pad && u > front && u < front + 2.42 + pad)
     )
   }
   if (
@@ -887,7 +887,7 @@ export const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =
 // wing. Give measured entrances a readable first view from a clear path.
 const entrances = new Map<Place, View>([
   [belgianSite, { x: 0, z: -102.1, y: walkingEye, yaw: 37, pitch: 11 }],
-  [italy, { x: 0, z: -127.62, y: walkingEye, yaw: -95.71, pitch: 17 }],
+  [italy, { x: 0, z: -129.32, y: walkingEye, yaw: -95.71, pitch: 17 }],
 ])
 export function approach(p: Place): View {
   const arrival = entrances.get(p)

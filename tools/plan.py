@@ -81,7 +81,7 @@ for row in [
 # Secondary mass at the quay estimated separately from A45687, see research/north-landing.md.
 (76,'Grande-Bretagne',863,345,111,26,12,'hall','A45687'),(76,'La Tamise',881,276,46,47,5.5,'hall','A73765X'),
 (78,'La Corne d’Or',979,267,43,48,10,'hall','A45418'),(78,'Turquie',988,327,40,24),(79,'Danemark',1037,320,27,24),
-(80,'Grèce',1077,317,24,22),(81,'Suisse',1118,313,28,22),(82,'Pavillon nº 82',1155,309,21,21),(83,'Italie',847.79,411.55,84.26,25.53,13,'colonnade','A45525'),
+(80,'Grèce',1077,317,24,22),(81,'Suisse',1118,313,28,22),(82,'Pavillon nº 82',1155,309,21,21),(83,'Italie',848.15,415.17,84.26,25.53,13,'colonnade','A45525'),
 (84,'URSS',945,402,62,23,11,'ussr'),(85,'Fédération des artistes',1002,402,18,34),
 ('85b','Fédération des artistes',1029,398,18,34),(86,'Yougoslavie',1071,385,35,20),
 (87,'Espagne',1126,382,29,18),(88,'Roseraie du Luxembourg',1180,377,31,43,6,'octagon'),

@@ -1,7 +1,7 @@
 import type { XYZ } from '../cours/form.ts'
-import { column, hall, level, platform, steps } from './plan.ts'
+import { column, hall, ledge, level, platform, steps } from './plan.ts'
 import { along, arc, cap, curve, lobe, run, type Mason, type Point } from './mould.ts'
-import { bead, corona, egg, meander, stone, tones } from './parts.ts'
+import { bead, egg, meander, stone, tones } from './parts.ts'
 
 const both = [-1, 1]
 const { recess, bay, setback } = hall
@@ -12,7 +12,7 @@ export function entrance(f: Mason) {
   approach(f)
   walls(f)
   for (const s of both) {
-    f.at(s * column.x, 0, 0, 0, () => pedestal(f, s))
+    f.at(s * column.x, 0, 0, 0, () => pedestal(f))
     f.at(s * column.x, 0, column.z, 0, () => shaft(f))
     f.at(s * column.x, 0, 0, 0, () => impost(f))
   }
@@ -25,7 +25,7 @@ function approach(f: Mason) {
   f.use('marble', tones.step)
   const { count, rise, tread, landing, half, spread } = steps
   for (let i = 0; i < count; i++) {
-    const w = half - i * spread,
+    const w = i > 2 ? ledge : half - i * spread,
       d = landing + (count - 1 - i) * tread
     // A rounded nosing over a small shadow line.
     const y = i * rise
@@ -49,6 +49,19 @@ function approach(f: Mason) {
       b = s * p.half
     const [l, r] = [Math.min(a, b), Math.max(a, b)]
     f.box((l + r) / 2, 0, p.depth / 2, r - l, p.rise, p.depth, 0.018)
+    // Upright face between the kerb and the ledge.
+    const face = landing + tread - 0.05,
+      [c, e] = [Math.min(s * 1.8, s * (ledge - 0.05)), Math.max(s * 1.8, s * (ledge - 0.05))]
+    f.box((c + e) / 2, p.rise, face / 2, e - c, 3 * rise - p.rise, face, 0.006)
+    // A short granite post stands loose on the kerb on either side.
+    f.use('travertine', 0x74685a)
+    f.lathe(s * 5.3, 2.05, [
+      [p.rise, 0.19],
+      [p.rise + 0.82, 0.165],
+      [p.rise + 0.9, 0.13],
+      [p.rise + 0.93, 0.001],
+    ], 14)
+    f.use('marble', tones.step)
   }
 }
 
@@ -58,7 +71,7 @@ function walls(f: Mason) {
     const mid = (s * (hall.half + recess)) / 2,
       wide = hall.half - recess
     f.use('travertine', tones.pier)
-    f.box(mid, level.band, z / 2 - 0.02, wide, level.meander - level.band, setback - 0.04)
+    f.box(mid, level.band, z / 2, wide, level.meander + 0.05 - level.band, setback)
     // Lower part of the recess, a framed blank panel under a corniced head.
     const [a, b] = [s * bay, s * recess]
     const [l, r] = [Math.min(a, b), Math.max(a, b)]
@@ -111,7 +124,7 @@ function walls(f: Mason) {
   }
   // Wall over the recesses. Its soffit is the straight architrave.
   f.use('travertine', tones.pier)
-  f.box(0, 14.3, z / 2 - 0.02, recess * 2, level.meander - 14.3, setback - 0.04)
+  f.box(0, 14.3, z / 2, recess * 2, level.meander + 0.05 - 14.3, setback)
   for (const s of both) {
     f.use('marble', tones.trim)
     const section: Point[] = [
@@ -169,7 +182,7 @@ export function scroll(f: Mason, r: number, depth: number, hand: number) {
   lobe(f, 0, 0, depth * 0.55, r * 0.2, r * 0.2, depth * 0.6)
 }
 
-function pedestal(f: Mason, s: number) {
+function pedestal(f: Mason) {
   const path = (w: number, d: number): Point[] => [
     [-w, 0],
     [-w, d],
@@ -179,9 +192,9 @@ function pedestal(f: Mason, s: number) {
   // Footing block, torus, die with a sunk panel, belt and cap, bottom to top.
   f.use('marble', tones.trim)
   run(f, path(0.86, 0.9), [
-    [0.04, 0.6],
-    [0.04, 0.76],
-    [0, 0.77],
+    [0.05, 0.6],
+    [0.05, 0.92],
+    [0, 0.935],
     [0, level.footing],
     ...stone.torus,
     [-0.03, level.torus + 0.02],
@@ -204,7 +217,6 @@ function pedestal(f: Mason, s: number) {
   f.use('marble', tones.trim)
   const frame = rect(-0.62, 1.8, 0.62, 2.38)
   f.slab(frame, z - 0.002, 0.028, [rect(-0.56, 1.86, 0.56, 2.32)])
-  void s
 }
 
 // Attic base, fluted shaft with entasis, and Brasini's composite capital.
@@ -356,7 +368,7 @@ function capital(f: Mason) {
           0.022,
           5,
         )
-      f.use('gilt')
+      f.use('bronze', 0x9c8764)
       lobe(f, 0, 14.36, 0.6, 0.105, 0.105, 0.1, 12, 4)
       f.use('marble', tones.column)
     })
@@ -406,7 +418,7 @@ function impost(f: Mason) {
 }
 // The great cornice over the columns: cavetto, eleven modillions, egg and dart.
 function canopy(f: Mason) {
-  const w = 3.12,
+  const w = 2.98,
     d = 0.6
   const path: Point[] = [
     [-w, 0],
@@ -433,18 +445,18 @@ function canopy(f: Mason) {
     [0.74, 16.62],
     [0.74, 16.66],
     ...curve([0.74, 16.66], [0.78, 16.86], -0.2, 4),
-    [0.82, 16.88],
-    ...curve([0.82, 16.9], [0.92, 17.05], 0.22, 4),
-    [0.92, 17.1],
+    [0.79, 16.88],
+    ...curve([0.79, 16.9], [0.87, 17.05], 0.22, 4),
+    [0.87, 17.1],
     [0.3, 17.32],
     [-0.6, 17.55],
   ])
   const count = 11
   for (let i = 0; i < count; i++) {
-    const x = ((i - 5) * 2 * (w + 0.25)) / count
+    const x = ((i - 5) * 2 * (w + 0.2)) / count
     f.at(x, 0, d, 0, () => modillion(f))
     if (i < count - 1)
-      f.at(x + (w + 0.25) / count, 16.24, d + 0.18, 0, () => {
+      f.at(x + (w + 0.2) / count, 16.24, d + 0.18, 0, () => {
         lobe(f, 0, 0, 0, 0.06, 0.06, 0.1)
       })
   }
@@ -452,26 +464,29 @@ function canopy(f: Mason) {
     f.at(s * w, 0, 0.35, s < 0 ? 90 : -90, () => {
       modillion(f)
     })
+  // Greek key on the wall behind the modillions and on each of their faces.
+  meander(f, path, 16.41, 0.16, 0.385, 0.2)
   egg(f, path, 16.77, 0.77, 0.185, 0.085)
   run(f, path, bead(16.89, 0.8, 0.018))
   // Tile lip and antefixes along the top of the cornice.
-  f.use('tile')
+  f.use('tile', 0xa29381)
   const top = path.map(([x, z]): Point => [x, z])
-  along(f, top, 17.1, 0.9, 0.42, () => antefix(f, 0.115))
+  along(f, top, 17.1, 0.85, 0.4, () => antefix(f, 0.092))
 }
 function modillion(f: Mason) {
-  f.box(0, 16.38, 0.53, 0.28, 0.2, 0.32, 0.01)
+  f.box(0, 16.3, 0.53, 0.27, 0.28, 0.32, 0.01)
   f.slab(
     [
-      [-0.14, 16.38],
-      [-0.115, 16.34],
-      [0.115, 16.34],
-      [0.14, 16.38],
+      [-0.135, 16.3],
+      [-0.11, 16.26],
+      [0.11, 16.26],
+      [0.135, 16.3],
     ],
     0.38,
     0.29,
   )
   f.box(0, 16.56, 0.54, 0.32, 0.05, 0.36, 0.006)
+  meander(f, [[-0.1, 0.69], [0.1, 0.69]], 16.35, 0.17, 0.002, 0.2)
 }
 export function antefix(f: Mason, r: number) {
   const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)]
@@ -498,7 +513,7 @@ function tablet(f: Mason) {
   for (const s of both) {
     const [[l, b], , [r, t]] = niche(s)
     const z = -0.52
-    f.use('brick', 0xb9a48c)
+    f.use('brick', 0xddd5ca)
     f.quad([l, b, z], [r, b, z], [r, t, z], [l, t, z])
     f.use('travertine', tones.shadow)
     f.quad([l, b, -0.3], [l, b, z], [l, t, z], [l, t, -0.3])
@@ -600,7 +615,7 @@ function bracket(f: Mason) {
   f.box(0, 9.34, 0.17, 0.27, 0.05, 0.3, 0.008)
 }
 function cone(f: Mason) {
-  f.use('gilt')
+  f.use('marble', 0xcdbd98)
   lobe(f, 0, 9.42, 0.07, 0.085, 0.14, 0.085, 10, 3)
   for (let r = 0; r < 5; r++)
     for (let i = 0; i < 6; i++) {
@@ -678,7 +693,7 @@ function doorway(f: Mason) {
     [o, 6.52],
     [-o, 6.52],
   ]
-  f.use('cipollino', 0xb4bdb8)
+  f.use('cipollino', 0xc9c6c0)
   f.slab(band, 0.05, 0.05)
   f.use('marble', tones.trim)
   for (const s of both) f.box((s * (i + o)) / 2, sill, 0.05, o - i + 0.06, 0.92, 0.14, 0.012)
@@ -741,9 +756,9 @@ function leaves(f: Mason, half: number, sill: number, top: number, z: number) {
   for (const s of both) {
     const c = (s * half) / 2,
       w = half - 0.02
-    f.use('walnut', 0x7d4f2b)
+    f.use('walnut', 0x73502f)
     f.box(c, sill, z - 0.05, w, top - sill, 0.08, 0.008)
-    f.use('bronze', 0x5e7a6c)
+    f.use('bronze', 0x53625a)
     f.box(c, sill, z - 0.008, w - 0.04, kick - 0.03, 0.022, 0.004)
     f.use('gilt')
     for (let a = 0; a < 6; a++)
@@ -764,18 +779,23 @@ function leaves(f: Mason, half: number, sill: number, top: number, z: number) {
         for (let q = 0; q < 4; q++) f.quad(A[q], A[(q + 1) % 4], B[(q + 1) % 4], B[q])
       }
       // Raised frame, sloping bevel, gilt fillet, then the sunk square.
-      ring(0.41, 0.385, 0, 0.055, 0x8a5a32)
-      ring(0.385, 0.33, 0.055, 0.055, 0x8f5f36)
-      ring(0.33, 0.24, 0.055, 0.012, 0xb48a55)
+      ring(0.41, 0.385, 0, 0.055, 0x80583a)
+      ring(0.385, 0.33, 0.055, 0.055, 0x86603f)
+      ring(0.33, 0.24, 0.055, 0.012, 0xa88a62)
       ring(0.24, 0.225, 0.012, 0.03, 0x6d4425)
-      f.use('bronze', 0x7e7a5e)
+      f.use('bronze', 0x6e6c62)
       const e = 0.225
       f.quad([c - e, m - e, z + 0.008], [c + e, m - e, z + 0.008], [c + e, m + e, z + 0.008], [c - e, m + e, z + 0.008])
-      f.use('bronze', 0xb3a987)
+      f.use('bronze', 0xc6c3b8)
       f.tube(arc(c, m, 0.17, 0, 2 * Math.PI, 20).map(([x, y]): XYZ => [x, y, z + 0.015]), 0.016, 5)
-      for (let q = 0; q < 8; q++) {
-        const a = (q * Math.PI) / 4
-        f.at(c, m, z + 0.01, 0, () => lobe(f, 0.095 * Math.cos(a), 0.095 * Math.sin(a), 0, 0.045, 0.045, 0.02, 7, 1))
+      // An inner ring interlaced with four loops, from A45523S.
+      f.tube(arc(c, m, 0.09, 0, 2 * Math.PI, 16).map(([x, y]): XYZ => [x, y, z + 0.017]), 0.012, 4)
+      for (let q = 0; q < 4; q++) {
+        const a = (q * Math.PI) / 2
+        const loop = arc(c + 0.13 * Math.cos(a), m + 0.13 * Math.sin(a), 0.062, 0, 2 * Math.PI, 12)
+        f.tube(loop.map(([x, y]): XYZ => [x, y, z + 0.021]), 0.011, 4)
+        const b = a + Math.PI / 4
+        lobe(f, c + 0.185 * Math.cos(b) * 1.1, m + 0.185 * Math.sin(b) * 1.1, z + 0.01, 0.022, 0.022, 0.016, 6, 1)
       }
       lobe(f, c, m, z + 0.01, 0.045, 0.045, 0.045, 9, 2)
       f.use('gilt')
@@ -785,12 +805,11 @@ function leaves(f: Mason, half: number, sill: number, top: number, z: number) {
   }
 }
 function grille(f: Mason, half: number, sill: number, head: number, z: number) {
-  f.use('bronze', 0x5f7d6e)
-  const h = head - sill,
+    const h = head - sill,
     m = sill + h / 2
   f.use('shade', 0x0d0d0c)
   f.quad([-half, sill, z - 0.08], [half, sill, z - 0.08], [half, head, z - 0.08], [-half, head, z - 0.08])
-  f.use('bronze', 0x64816f)
+  f.use('bronze', 0x5a6a60)
   for (const s of both) {
     const c = s * 0.72
     f.slab(rect(c - 0.36, sill, c + 0.36, head), z - 0.03, 0.03, [arc(c, m, 0.2, 0, 2 * Math.PI, 24).slice(0, -1)])
@@ -809,8 +828,6 @@ function grille(f: Mason, half: number, sill: number, head: number, z: number) {
   // Raised centre box.
   f.box(0, sill - 0.05, z - 0.02, 0.86, h - 0.04, 0.14, 0.012)
   for (const s of both) f.box(s * 0.36, sill - 0.05, z + 0.03, 0.09, h - 0.04, 0.1, 0.02)
-  f.use('bronze', 0x8b9a7c)
+  f.use('bronze', 0x68776b)
   f.slab(rect(-0.27, sill + 0.09, 0.27, head - 0.14), z + 0.05, 0.012)
 }
-void corona
-void meander

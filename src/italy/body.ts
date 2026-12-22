@@ -1,8 +1,8 @@
 import type { XYZ } from '../cours/form.ts'
 import { hall, level, wing } from './plan.ts'
-import { along, arc, cap, curve, lobe, run, type Mason, type Point } from './mould.ts'
+import { along, arc, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { egg, lily, meander, moulded, stone, tones } from './parts.ts'
-import { antefix, rect, scroll } from './front.ts'
+import { antefix, rect } from './front.ts'
 
 const both = [-1, 1]
 const { half, shoulder, setback, back } = hall
@@ -35,6 +35,10 @@ export function body(f: Mason) {
     f.at((s * (S + wing.half)) / 2, 0, back, 180, () => plain(f, (S - wing.half) / 2, L.band, L.meander))
     f.at((s * (wing.half + wing.porch)) / 2, 0, wing.joint, 0, () => plain(f, (wing.porch - wing.half) / 2, L.band, L.middle))
   }
+  // A plain core stops daylight showing through the joints between castings.
+  f.use('travertine', tones.shadow)
+  f.box(0, 0.8, (back - 1.35) / 2, 2 * half - 0.8, L.crown - 0.8, -1.35 - back - 0.35)
+  f.box(0, 0.8, (back - 35.9) / 2, 2 * wing.half - 1.2, L.middle - 0.8, back + 35.9)
   porch(f)
   roofs(f)
   bollards(f)
@@ -498,8 +502,8 @@ function roofs(f: Mason) {
     }
     hip(f, [-(w - d), L.ridge + 0.07, 0], [w - d, L.ridge + 0.07, 0], 0.15)
   })
-  f.use('tile', 0xbfae98)
-  along(f, ring, y - 0.02, o + 0.01, 0.39, () => antefix(f, 0.115), true)
+  f.use('tile', 0xa99a87)
+  along(f, ring, y - 0.02, o + 0.01, 0.39, () => antefix(f, 0.095), true)
   // Small tiles on the lip of the coping and over the front cornice.
   for (const [at, out] of [
     [L.crown, 0.35],
@@ -515,7 +519,7 @@ function roofs(f: Mason) {
     f.at(s * (S + 0.36), L.lip, (F + back) / 2, s * -90, () => {
       const w = (F - back) / 2 + 0.36
       slope(f, { half: w, rise: 0.36, reach: (q) => Math.min(reachIn, w + s * q) })
-      f.use('tile', 0xbfae98)
+      f.use('tile', 0xa99a87)
       along(f, [[-w, 0], [w, 0]], 0, 0, 0.42, () => antefix(f, 0.11))
     })
     f.at(s * (S + 0.36 - reachIn / 2), L.lip, F + 0.36, 0, () =>
@@ -535,22 +539,20 @@ function roofs(f: Mason) {
       const w = length / 2
       // West is towards +x here on the north side and -x on the south.
       slope(f, { half: w, rise: pitch, reach: (q) => Math.min(p, w - s * q) })
-      f.use('tile', 0xbfae98)
+      f.use('tile', 0xa99a87)
       along(f, [[-w, 0], [w, 0]], -0.02, 0, 0.39, () => antefix(f, 0.105))
     })
     hip(f, [s * p, eave + 0.06, tail], [0, ridge + 0.06, tail + p])
   }
   f.at(0, eave, tail, 180, () => {
     slope(f, { half: p, rise: pitch, reach: (q) => p - Math.abs(q) })
-    f.use('tile', 0xbfae98)
+    f.use('tile', 0xa99a87)
     along(f, [[-p, 0], [p, 0]], -0.02, 0, 0.39, () => antefix(f, 0.105))
   })
   hip(f, [0, ridge + 0.07, tail + p], [0, ridge + 0.07, back], 0.15)
   // Soffit between the wing wall and the wider eave of the porch.
   f.use('marble', tones.trim)
   for (const s of both) f.box((s * (e + p)) / 2, eave - 0.06, (back + wing.joint) / 2, p - e + 0.02, 0.05, back - wing.joint)
-  void cap
-  void scroll
 }
 // Round-headed stone bollards against the foot of the walls.
 function bollards(f: Mason) {

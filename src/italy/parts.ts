@@ -3,12 +3,12 @@ import { level } from './plan.ts'
 
 // Travertine reads warm grey with cloudy patches, the mouldings paler.
 export const tones = {
-  pier: 0xc9bfae,
-  wall: 0xc4baa9,
-  niche: 0xaea595,
+  pier: 0xc7c0b3,
+  wall: 0xc4bcaf,
+  niche: 0xb0a99c,
   tuff: 0x9d9280,
   shadow: 0x978d7e,
-  trim: 0xe0d9cb,
+  trim: 0xe0dace,
   tablet: 0xdcd6c9,
   column: 0xddd5c6,
   step: 0xd5cdbf,
@@ -27,8 +27,8 @@ const l = level
 export const stone: Record<string, Point[]> = {
   footing: [
     [0.42, 0],
-    [0.42, 0.62],
-    [0.36, 0.66],
+    [0.42, 0.92],
+    [0.36, 0.95],
     [0.36, l.footing],
   ],
   torus: half(l.footing, (l.torus - l.footing) / 2, 0.34),
@@ -109,7 +109,6 @@ export const stone: Record<string, Point[]> = {
     [0, l.eave],
   ],
 }
-export const corona = stone.middle
 
 // Egg and dart on the swelling member of a cornice.
 export function egg(f: Mason, path: Point[], y: number, o: number, pitch: number, h: number, closed = false) {
@@ -152,7 +151,7 @@ export function meander(f: Mason, path: Point[], y: number, h: number, o: number
 }
 // Three-petalled bronze lilies on the plinth band.
 export function lily(f: Mason) {
-  f.use('gilt', 0xc9b48a)
+  f.use('marble', 0xd6c69c)
   for (const s of [-1, 0, 1])
     f.at(0, 0, 0, 0, () => lobe(f, s * 0.075, s ? 0.03 : 0.055, 0, s ? 0.06 : 0.035, s ? 0.03 : 0.075, 0.035, 7, 2))
   lobe(f, 0, -0.05, 0, 0.03, 0.05, 0.03, 6, 2)

@@ -60,14 +60,14 @@ export const seats: Seat[] = [
   [28.1, 226.7, 40],
   [28.9, 227.2, 318],
   // A45525. Along the foot of the Italian front.
-  [-20.29, -132.22, 86],
-  [-20.90, -131.42, 98],
-  [-21.75, -132.97, 78],
-  [-21.78, -133.67, 104],
-  [-21.60, -134.32, 60],
-  [-24.25, -134.16, 88],
-  [-24.55, -134.82, 92],
-  [-24.66, -135.57, 40, 'folded'],
+  [-20.46, -133.92, 86],
+  [-21.07, -133.12, 98],
+  [-21.92, -134.67, 78],
+  [-21.95, -135.37, 104],
+  [-21.77, -136.02, 60],
+  [-24.42, -135.86, 88],
+  [-24.72, -136.52, 92],
+  [-24.83, -137.27, 40, 'folded'],
   // A47136S. On the grass strip and round the lamp by the Belgian portal.
   [24.4, -124.6, 236],
   [24.95, -124.0, 230],
@@ -154,15 +154,17 @@ export const crates: Crate[] = [
 // near rim gives .8 m across and .36 m high against the pier width.
 export const troughs = { x: 56.02, step: 0.62, width: 0.8, height: 0.36 }
 
-// A45525. Clipped heads on bare stems, in small round tubs along the Italian
-// front. They flank the steps and leave the door clear.
+// A45525. Clipped heads on bare stems, in small round tubs. Two stand on the
+// ledge along the Italian front, four on the ends of the steps. The seat is
+// the height of the step under each tub.
 export const standards = [
-  { x: -25.20, z: -117.77, top: 2.3, width: 0.72 },
-  { x: -23.20, z: -120.88, top: 2.2, width: 0.62 },
-  { x: -24.35, z: -122.07, top: 2.45, width: 0.6 },
-  { x: -24.75, z: -128.32, top: 2.45, width: 0.62 },
-  { x: -23.75, z: -128.52, top: 2.2, width: 0.62 },
-  { x: -26.55, z: -132.17, top: 2.35, width: 0.68 },
+  { x: -25.81, z: -120.09, top: 2.3, width: 0.72, seat: 0.75 },
+  { x: -24.53, z: -123.83, top: 2.2, width: 0.62, seat: 0.15 },
+  { x: -25.36, z: -124.6, top: 2.2, width: 0.66, seat: 0.45 },
+  { x: -26.25, z: -124.95, top: 2.2, width: 0.64, seat: 0.75 },
+  { x: -25.78, z: -128.75, top: 2.2, width: 0.66, seat: 0.45 },
+  { x: -25.14, z: -129.92, top: 2.2, width: 0.62, seat: 0.15 },
+  { x: -27.16, z: -133.52, top: 2.3, width: 0.68, seat: 0.75 },
 ]
 
 // A47096S, A45570 and A47977S see one signpost beside the last trellis panel.
@@ -171,7 +173,7 @@ export const signposts = [{ x: 30.35, z: 139.45, facing: 212 }]
 // A45525. White timber stand beyond the Italian pavilion, seen across the
 // avenue. A45534 looks past Britain at a darker one under the chestnuts.
 export const kiosks = [
-  { x: -33.6, z: -134.6, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
+  { x: -34.13, z: -139.85, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
   { x: -44.6, z: -108.9, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
 ]
 
