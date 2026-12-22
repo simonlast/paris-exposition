@@ -12,8 +12,13 @@
    "view-river",
    "view-cours",
    "H",
-   "61"
-  ]
+   "61",
+   "GP",
+   "C",
+   "62",
+   "75"
+  ],
+  "image": "photos/A-144_0025.jpg"
  },
  "A-144_0047": {
   "type": "photograph",
@@ -26,23 +31,27 @@
   "shows": "Every roof of the esplanade, the station, the streets of the 7th and the Invalides forecourt.",
   "supports": [
    "view-esplanade",
-   "6"
-  ]
+   "6",
+   "40",
+   "48",
+   "47"
+  ],
+  "image": "photos/A-144_0047.jpg"
  },
  "A-145_0002": {
   "type": "photograph",
-  "title": "The whole site from straight above",
+  "title": "From the air · Vertical photograph of the esplanade, the bridge and both quays",
   "maker": "Compagnie Aérienne Française",
   "date": "24 May 1925",
   "archive": "IGN, Prises de vue aériennes",
   "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
   "licence": "Etalab 2.0",
-  "shows": "Where every building, road, lawn and tree stood on 24 May 1925, from the Cours-la-Reine to the Invalides.",
   "supports": [
    "*",
    "ground",
    "planting"
-  ]
+  ],
+  "image": "photos/A-145_0002.jpg"
  },
  "afgc-bridge": {
   "type": "article",

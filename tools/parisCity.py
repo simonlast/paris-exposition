@@ -88,6 +88,9 @@ OWN = unary_union([box(*b) for b in [
     (-1480, 550, -1220, 815),  # Eiffel Tower
     (515, -480, 775, -390),  # The two palaces on the Concorde
 ]])
+# Outline of the Grand Palais, as in src/backdrop/grandPalais.ts.
+PALACE = Polygon([(-43.6, -157), (-43.6, -383), (-92, -389), (-135, -381), (-135, -321), (-199, -321), (-200, -340), (-245, -340),
+                  (-245, -250), (-232, -195), (-186, -195), (-187, -218), (-135, -218), (-135, -157), (-92, -150)])
 # Drawn by src/backdrop/landmarks.ts: name, x, z, radius.
 LANDMARKS = [(747, -693, 62), (69, -1373, 60)]
 
@@ -121,6 +124,16 @@ SITE = unary_union([
     box(-132, 60, 128, 588),
     *MOAT,
 ])
+
+# Woods the present survey no longer holds, clear of the pavilions among them.
+PLOTS = json.loads((ROOT / 'src/places.json').read_text())
+GROVES = [g.difference(unary_union([box(p['x'] - p['w'] / 2, p['z'] - p['d'] / 2, p['x'] + p['w'] / 2, p['z'] + p['d'] / 2)
+                                    .buffer(4.5) for p in PLOTS if p['ref'] not in ('H', 'GP') or p['z'] > -200]
+                                   + [PALACE.buffer(4)]))
+          for g in (box(-186, -217, -137, -166), box(-250, -194, -186, -168), box(-172, -152, -114, -143),
+                    Polygon([(-262, -350), (-249, -350), (-243, -200), (-254, -200)]),
+                    box(-199, -345, -137, -323), box(-250, -372, -200, -343), box(-134, -412, -52, -391),
+                    box(-40, -372, -29, -304))]
 
 
 def main():
@@ -274,6 +287,14 @@ def main():
             c = g.representative_point()
             if not keep.contains(c):
                 spots.append((c.x, c.y, 9 + 4 * rng.random()))
+    # Woods round the Grand Palais, closed over in A-144_0025.
+    for g in GROVES:
+        x0, z0, x1, z1 = g.bounds
+        for z in np.arange(z0 + 3, z1, 6.4):
+            for x in np.arange(x0 + 3, x1, 6.4):
+                a, b = x + rng.uniform(-1.7, 1.7), z + rng.uniform(-1.7, 1.7)
+                if g.contains(Point(a, b)):
+                    spots.append((a, b, 13 + 5 * rng.random()))
     solid_tree = STRtree([o[0] for o in out] + list(parts(roads)))
     bare = []
     for x, z, h in spots:

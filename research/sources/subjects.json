@@ -131,22 +131,30 @@
  "mural-sports": {
   "name": "Les Sports · Marret",
   "kind": "mural",
-  "place": "1"
+  "place": "1",
+  "documented": "Copied from three straight views.",
+  "guessed": "The bottom few centimetres of the border stand behind the rail."
  },
  "mural-parure": {
   "name": "La Parure · Guillonnet",
   "kind": "mural",
-  "place": "1"
+  "place": "1",
+  "documented": "Copied from two straight views.",
+  "guessed": "The bottom few centimetres of the border stand behind the rail."
  },
  "mural-jardins": {
   "name": "Les Jardins · Guillonnet",
   "kind": "mural",
-  "place": "1"
+  "place": "1",
+  "documented": "Copied from three straight views.",
+  "guessed": "The bottom few centimetres of the border stand behind the rail. Its left border is set in from Les Sports."
  },
  "mural-architecture": {
-  "name": "L’Architecture",
+  "name": "L’Architecture · Marret",
   "kind": "mural",
-  "place": "1"
+  "place": "1",
+  "documented": "Copied from three straight views.",
+  "guessed": "The bottom few centimetres of the border stand behind the rail."
  },
  "mural-metiers": {
   "name": "Painted panels · Rapin, Marret and Guillonnet",
@@ -422,6 +430,41 @@
  "view-demolition": {
   "name": "Taking the exhibition down",
   "kind": "view"
+ },
+ "mural-transports": {
+  "name": "Les Transports · Marret",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from one near oblique view and three distant ones.",
+  "guessed": "The left border is set in from Les Sports."
+ },
+ "mural-rue": {
+  "name": "La Rue · Marret",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from three distant views.",
+  "guessed": "Faces and lettering are softer than on the canvas. The right border is set in from Les Sports."
+ },
+ "mural-theatre": {
+  "name": "Le Théâtre · Guillonnet",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from seven distant views.",
+  "guessed": "Fine drawing is softer than on the canvas."
+ },
+ "mural-enseignement": {
+  "name": "L’Enseignement · Rapin",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from three near oblique views and four distant ones.",
+  "guessed": "The left twentieth comes from distant views and is softer. The left border is set in from Les Sports."
+ },
+ "mural-mobilier": {
+  "name": "Le Mobilier · Rapin",
+  "kind": "mural",
+  "place": "1",
+  "documented": "Copied from eight distant views.",
+  "guessed": "Fine drawing is softer than on the canvas. The left border is set in from Les Sports."
  },
  "pergola-douce-france": {
   "name": "Pergola de la Douce France",

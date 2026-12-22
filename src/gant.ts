@@ -1,12 +1,15 @@
-import { backedPane, beam, both, box, drum, group, relief } from './kit.ts'
+import { backedPane, beam, both, box, drum, group, oval, relief } from './kit.ts'
 import {
   gantCorners,
+  gantGlass,
   gantHood,
-  gantGable,
-  gantLeaf,
   gantPainting,
+  gantPorch,
+  gantProw,
+  gantRoof,
   gantTile,
   gantTitle,
+  roofHeight,
 } from './gantFace.ts'
 import type { Place } from './model.ts'
 
@@ -14,7 +17,7 @@ import type { Place } from './model.ts'
 // Long faces look across and away from the avenue. +Z is the rear stair.
 // Both autochromes put the walls level with sunlit paving, so the coat is
 // near white and only the shop panels hold a trace of buff.
-const coffee = 0xe2d9c8,
+const coffee = 0xe7e1d4,
   plaster = 0xece7dc,
   edge = 0xf4efe5,
   plasterShade = 0xcfc8ba
@@ -22,21 +25,38 @@ const ochre = 0xcdbb9a,
   goldLeaf = 0xdcc798,
   paint = 0x9a846e,
   joinery = 0x493c33,
-  tileLine = 0xd8cfbe,
-  leafShade = 0xb3a78f
+  face = 0xf2ede2,
+  coping = 0xb7ab95,
+  bar = 0x6b6962
 function title(y: number, z: number, scale = 1) {
   relief('gant-title', gantTitle, 0, y, z + 0.009, scale, 1, 1, goldLeaf)
 }
 
-// Square pressed tiles between the plinth and the band, nine courses high.
-// A47096S resolves the curl, its leaf and the open joints beside the door.
-function tiles(x: number, y: number, columns: number, rows: number, w = 0.55, z = 0.004) {
+// Pressed tiles between the plinth and the coping. `columns` counts half tiles
+// and `first` says whether the leftmost shows the left half.
+function tiles(
+  x: number,
+  y: number,
+  columns: number,
+  rows: number,
+  w: number,
+  first = false,
+  h = 0.598,
+) {
   for (let i = 0; i < columns; i++)
     for (let j = 0; j < rows; j++) {
-      const left = i % 2 === 0
-      const at = [x + i * w, y + j * 0.53, z, w, 0.53, 1] as const
-      relief('gant-tile-' + left, () => gantTile(left), ...at, tileLine)
-      relief('gant-leaf-' + left, () => gantLeaf(left), ...at, leafShade)
+      const left = (i % 2 === 0) === first
+      relief(
+        'gant-tile-' + left,
+        () => gantTile(left),
+        x + (i + 0.5) * w,
+        y + j * h,
+        0.003,
+        w,
+        h,
+        1,
+        face,
+      )
     }
 }
 
@@ -70,6 +90,15 @@ function caseFront(north: boolean) {
     box(0, y, 0.265, w, 0.178, 0.552, coffee)
     box(0, y + 0.156, 0.278, w + 0.042, 0.023, 0.578, ochre)
   }
+  // Milk glass globes stand on the lower steps at the southern end. A47967S.
+  for (const [step, u] of [
+    [0, 1.82],
+    [1, 1.32],
+  ]) {
+    const y = 6.068 + 0.168 * step
+    drum(u, y, 0.33, 0.07, 0.03, ochre, 12)
+    oval(u, y + 0.165, 0.33, 0.31, 0.31, 0.31, 0xf6f2e8)
+  }
   title(3.846, 0.549)
   relief(
     'gant-' + (north ? 'leap' : 'ridge'),
@@ -93,13 +122,13 @@ function rear() {
   }
   for (const a of both) {
     drum(a * 1.707, 0, 1.892, 0.31, 0.848, plaster, 8)
-    box(a * 2.113, 0, 0.226, 1.248, 4.956, 0.475, plaster)
-    box(a * 2.113, 4.95, 0.235, 1.302, 0.065, 0.529, ochre)
-    box(a * 1.66, 0, 0.502, 0.414, 3.597, 1.031, edge)
-    // Clipped shoulders of the porch and its two supporting cheeks.
-    beam(a * 1.503, 3.46, 0.489, a * 0.908, 4.067, 0.489, 1.068, 0.326, edge)
+    // Wall and coping run out to the prow and back.
+    // Below the porch roof only the outer face shows.
+    relief('gant-prow', gantProw(0, 0.97), a * 1.8, 4, 0, 1, 1, 1, plaster)
+    relief('gant-prow-' + a, gantProw(0, 4, a), a * 1.8, 0, 0, 1, 1, 1, plaster)
+    relief('gant-prow-cap', gantProw(0.035, 0.1), a * 1.8, 4.97, 0, 1, 1, 1, coping)
   }
-  box(0, 3.933, 0.493, 1.997, 0.327, 1.045, edge)
+  relief('gant-porch', gantPorch, 0, 0, 0, 1, 1, 1, edge)
   box(0, 0.679, 0.013, 1.014, 2.84, 0.057, joinery)
   relief('gant-corners', gantCorners, 0, 2.072, 0.059, 1, 1, 1, goldLeaf)
   backedPane(0, 0.704, 0.041, 0.896, 2.735, 0.027, 0x373133)
@@ -159,53 +188,56 @@ export function gant(p: Place) {
     end = p.d / 2
   box(0, 0, 0, p.w, p.h, p.d, plaster)
   box(0, 0.006, 0, p.w + 0.065, 0.179, p.d + 0.065, plasterShade)
-  box(0, 5.015, 0, p.w + 0.022, p.h - 5.017, p.d + 0.022, coffee)
-  box(0, 4.981, 0, p.w + 0.037, 0.043, p.d + 0.033, ochre)
-  for (const a of both)
-    relief(
-      'gant-gable',
-      gantGable,
-      0,
-      p.h - 0.03,
-      a * (end - 0.024),
-      west,
-      0.541,
-      1,
-      a > 0 ? coffee : plaster,
-      a > 0 ? 0 : 180,
-    )
+  // The coping passes over the tiles but not over the porch.
+  box(0, 4.97, -0.1, p.w + 0.09, 0.1, p.d - 0.11, coping)
+  for (const a of both) box(a * (west - 0.62), 4.97, end - 0.1, 1.33, 0.1, 0.29, coping)
   // Fit whole tiles between each projecting bay and the corner.
-  const side = (end - 5.06) / 3,
-    rearTile = (west - 2.765) / 2
-  const slope = Math.atan2(0.53, west)
-  for (const a of both) {
-    box(
-      (a * west) / 2,
-      p.h + 0.206,
-      0,
-      Math.hypot(west, 0.53) + 0.012,
-      0.094,
-      p.d - 0.039,
-      0x9f9e91,
-      0,
-      0,
-      -a * slope,
-    )
-    for (let i = -8; i <= 8; i++)
-      beam(0, p.h + 0.558, i * 0.854, a * west, p.h + 0.028, i * 0.854, 0.028, 0.038, joinery)
+  const side = (end - 5.06) / 6,
+    margin = (west - 2.78) / 4
+  for (const a of both)
     group(-a * west, 0, 0, 90 * a, () => {
-      tiles(-end + 0.02, 0.19, 3, 9, side)
-      tiles(-0.825, 0.19, 3, 9)
-      tiles(end - 0.02 - 3 * side, 0.19, 3, 9, side)
+      tiles(-end, 0.185, 6, 8, side)
+      tiles(-0.86, 0.185, 5, 8, 0.344)
+      tiles(end - 6 * side, 0.185, 6, 8, side)
       for (const b of both) group(b * 2.943, 0, 0, 0, () => caseFront(b * a < 0))
     })
-  }
+  roof(p.h)
   group(0, 0, end, 0, () => {
     rear()
-    tiles(0.02 - west, 0.19, 2, 9, rearTile)
-    tiles(2.745, 0.19, 2, 9, rearTile)
-    tiles(-1.45, 0.72, 2, 5, 0.465)
-    tiles(0.52, 0.72, 2, 5, 0.465)
+    tiles(-west, 0.185, 4, 8, margin)
+    tiles(2.78, 0.185, 4, 8, margin)
+    tiles(-1.45, 0.68, 3, 6, 0.314)
+    tiles(0.508, 0.68, 3, 6, 0.314)
   })
   group(0, 0, -end, 180, entrance)
+}
+// The aerial oblique A-144_0025 looks straight down on it: a glass roof hipped
+// at both ends, inside a plain parapet. A45593S and A47096S see its bars rise
+// above the garden wall, about 55 cm apart, and give the height of the ridge.
+function roof(eaves: number) {
+  const { x: X, z: Z, ridge } = gantRoof
+  relief('gant-glass', gantGlass, 0, eaves, 0, 1, 1, 1, 0xffffff)
+  const strip = (x: number, z: number, u: number, v: number, w: number) => {
+    const y = (a: number, b: number) => eaves + roofHeight(a, b) + 0.016
+    beam(x, y(x, z), z, u, y(u, v), v, w, 0.03, bar)
+  }
+  const step = 0.56
+  for (const a of both) {
+    // On the hips each bar stops where the long side begins.
+    for (let i = -6; i <= 6; i++) {
+      const u = i * step,
+        reach = (1 - Math.abs(u) / X) * (Z - ridge)
+      strip(u, a * Z, u, a * (Z - reach), 0.024)
+    }
+    for (let i = -12; i <= 12; i++) {
+      const v = i * step,
+        reach = Math.min(1, (Z - Math.abs(v)) / (Z - ridge))
+      strip(a * X, v, a * X * (1 - reach), v, 0.024)
+    }
+    for (const b of both) strip(a * X, b * Z, 0, b * ridge, 0.045)
+    // One purlin halfway up.
+    strip(-X / 2, (a * (Z + ridge)) / 2, X / 2, (a * (Z + ridge)) / 2, 0.016)
+    strip((a * X) / 2, -(Z + ridge) / 2, (a * X) / 2, (Z + ridge) / 2, 0.016)
+  }
+  strip(0, -ridge, 0, ridge, 0.05)
 }

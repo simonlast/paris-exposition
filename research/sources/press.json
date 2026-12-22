@@ -81,7 +81,8 @@
   "supports": [
    "view-esplanade",
    "6"
-  ]
+  ],
+  "image": "photos/pc-esplanade-day.jpg"
  },
  "pc-esplanade-gate": {
   "type": "photograph",
@@ -181,7 +182,8 @@
   "supports": [
    "view-esplanade",
    "H"
-  ]
+  ],
+  "image": "photos/pc-gate-above.jpg"
  },
  "pc-greece-opening": {
   "type": "photograph",

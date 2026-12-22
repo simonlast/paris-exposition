@@ -41,7 +41,6 @@ const covers: Record<string, [Cover, number]> = {
   '97': ['terrace', zinc],
   '101': ['long', zinc],
   '103': ['hip', lead],
-  '110': ['hip', slate],
   '118': ['hip', tile],
   '119': ['hip', tile],
   '122': ['long', zinc],
@@ -57,9 +56,7 @@ const covers: Record<string, [Cover, number]> = {
   '33': ['long', zinc],
   '34': ['long', zinc],
   '35': ['hip', tile],
-  '36': ['lantern', lead],
   '38': ['hip', lead],
-  '41': ['lantern', lead],
   '42': ['lantern', lead],
   '45': ['terrace', lead],
   '53': ['long', zinc],
@@ -184,14 +181,15 @@ function strip(m: Mass, x: number, z: number, wide: number, long: number, y: num
     })
 }
 
+export const plain = (p: Place) =>
+  !!covers[p.ref] &&
+  (['hall', 'gallery'].includes(p.kind) || p.ref === '63') &&
+  !(p.ref === '78' && p.d > 20)
+
 export function plainRoofs(m: Mass) {
   strip(m, -64.43, 181.42, 8.7, 108.8, 6.27)
   m.at(-94.04, 0, 129.72, 90, () => strip(m, 0, 0, 8.7, 53.4, 6.27))
   strip(m, 63.01, 163, 8.7, 74, 6.27)
-  const plain = (p: Place) =>
-    covers[p.ref] &&
-    (['hall', 'gallery'].includes(p.kind) || p.ref === '63') &&
-    !(p.ref === '78' && p.d > 20)
   for (const p of places)
     if (plain(p)) m.at(p.x, 0, p.z, p.rot, () => roof(m, ...covers[p.ref], p.w, p.d, p.h + 0.27))
 }

@@ -5,7 +5,7 @@ true size, matched to the others in light and colour, and averaged. The
 photographs share the painting but not their grain, so the grain falls away
 and the brushwork stays. research/paintings.md has the tests behind each step.
 
-python3 tools/paintings.py            write public/paintings/adler.webp
+python3 tools/paintings.py            write .test/adler.png, before cleaning
 python3 tools/paintings.py --single   the same from one plate, for comparison
 """
 import json
@@ -236,7 +236,7 @@ if __name__ == '__main__':
         name = 'A47175S'
         a, path = finish(develop(*seen[name][:2]), 5.5, 0.2), root / '.test/adler-single.png'
     else:
-        a, path = finish(combine(seen)), root / 'public/paintings/adler.webp'
+        a, path = finish(combine(seen)), root / '.test/adler.png'
     path.parent.mkdir(exist_ok=True)
     cv2.imwrite(str(path), np.uint8(trim(a) * 255 + 0.5)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 93])
     print(path.relative_to(root), path.stat().st_size // 1000, 'KB')
