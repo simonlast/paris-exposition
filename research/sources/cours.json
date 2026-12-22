@@ -425,5 +425,56 @@
   "files": [
    "paintings/holland-windows.webp"
   ]
+ },
+ "pop-00159174": {
+  "type": "photograph",
+  "title": "Pavillon de l’Élégance · front",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159174",
+  "licence": "Link only",
+  "shows": "The porch on two columns, the long window, the ironwork by Baguès and part of the patterned walls. Heights are scaled from it.",
+  "supports": [
+   "103"
+  ]
+ },
+ "pop-00159571": {
+  "type": "photograph",
+  "title": "Pavillon de l’Élégance · carved group",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159571",
+  "licence": "Link only",
+  "shows": "The pattern of leaves on the front wall, and winged figures that are not built yet.",
+  "supports": [
+   "103"
+  ],
+  "files": [
+   "paintings/elegance-leaves.webp"
+  ]
+ },
+ "pop-00159126": {
+  "type": "photograph",
+  "title": "Pavillon des Alpes-Maritimes · garden",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159126",
+  "licence": "Link only",
+  "shows": "The ring of pillars, the terrace and the wall with the relief.",
+  "supports": [
+   "101"
+  ]
+ },
+ "pop-00159127": {
+  "type": "photograph",
+  "title": "Pavillon des Alpes-Maritimes · garden with fountain",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159127",
+  "licence": "Link only",
+  "shows": "The urn, the pool and the eaves of the wall.",
+  "supports": [
+   "101"
+  ]
  }
 }

@@ -110,7 +110,7 @@ A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/oute
 - Both photographers stood on the avenue at about x 196, z -134. Keep that ground open (`outerClearing`).
 - `rubble()`, `quoins()` and `footing()` make rough stones for corners and wall feet. `roughcast` is now thrown mortar with clots of three sizes, damp patches and earth at the foot. All pavilions that use it changed with it.
 - Rope and dark rooms: visitors looked in from the door, so nobody enters.
-- Open: the walls of the house across the court, which no photograph shows; the neighbour to the west, Le Clos normand, is still a plain block.
+- Open: the walls of the house across the court, which no photograph shows. The neighbour to the west, Le Clos-Normand, is on [the page of the Cours-la-Reine](cours-la-reine.md).
 
 ## Transformer tower and the lower quay (plot 136)
 
