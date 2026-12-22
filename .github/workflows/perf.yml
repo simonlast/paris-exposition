@@ -1,8 +1,11 @@
 name: Performance on a Mac GPU
 # Standard macOS runners cost nothing for a public repository and expose the
-# host's Apple GPU through Metal. Advisory: it never blocks a merge.
+# host's Apple GPU through Metal. Advisory. It times the
+# combined scene after each merge: hosted Macs are scarce, and pull requests
+# need them for the browser checks.
 on:
-  pull_request:
+  push:
+    branches: [main]
     paths: ['src/**', 'public/**', 'package-lock.json', 'tools/perf*', '.github/workflows/perf.yml']
   workflow_dispatch:
 permissions:
