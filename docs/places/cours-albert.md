@@ -38,10 +38,14 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 
 ## Built
 
+- The church (E 120, `120a` in `src/places.json`): [measurements](../../research/atlas/eglise.md). Code in `src/albert/eglise*.ts`. Open: colours of the choir, the pictures and statues of the side chapels, the altar relief.
 - The transformer tower (A136A, plate CNAM-II-42), the house A136 beside it and the lower quay behind the village: see [the outer pavilions](italy-and-outer.md#transformer-tower-and-the-lower-quay-plot-136).
 
 ## Traps
 
+- The village lies west of the ground chart, which used to turn it into dark setts. `villageCourt` in `src/ground/layout.ts` makes it trodden sand.
+- The row of trees through the court is on plan IX, but the trees were slim: `src/albert/egliseTrees.ts` draws those before the church on stems of their own.
+- The other houses of the village are still one plain block, plot 120. Shorten it as each house is built.
 - A136 and A136A have each other's number on plate IX. The big one is the house of Carde, the small one the transformer.
 - North is at the foot of plates IX and XI.
 - The frames of both plates are tied to our older plots by a scale of 0.079 m a pixel. Neighbours on one plate agree to about 0.2 m. The whole bank may still be several metres off along the river, up to 7 m at the Pont de l'Alma. The fences and trees use the same tie, so nothing drifts apart.

@@ -76,6 +76,79 @@
    "sculpture/honour-trades-shade.webp"
   ]
  },
+ "A47107": {
+  "supports": [
+   "120a"
+  ],
+  "shows": "The tower from the south-east: octagon window, brackets, painted cross and porch.",
+  "files": [
+   "sculpture/eglise-cross-colour.webp",
+   "sculpture/eglise-cross-normal.webp",
+   "sculpture/eglise-cross-shade.webp",
+   "sculpture/eglise-cross.bin"
+  ]
+ },
+ "A47901SX": {
+  "supports": [
+   "120a"
+  ],
+  "shows": "The porch straight on: four angels, the verse over the door and the names of the makers.",
+  "files": [
+   "sculpture/eglise-west-colour.webp",
+   "sculpture/eglise-west-normal.webp",
+   "sculpture/eglise-west-shade.webp",
+   "sculpture/eglise-west.bin",
+   "sculpture/eglise-east-colour.webp",
+   "sculpture/eglise-east-normal.webp",
+   "sculpture/eglise-east-shade.webp",
+   "sculpture/eglise-east.bin"
+  ]
+ },
+ "A47903S": {
+  "supports": [
+   "120a"
+  ],
+  "files": [
+   "sculpture/eglise-west-colour.webp",
+   "sculpture/eglise-west-normal.webp",
+   "sculpture/eglise-west-shade.webp",
+   "sculpture/eglise-west.bin"
+  ]
+ },
+ "A47904": {
+  "supports": [
+   "120a"
+  ],
+  "files": [
+   "sculpture/eglise-east-colour.webp",
+   "sculpture/eglise-east-normal.webp",
+   "sculpture/eglise-east-shade.webp",
+   "sculpture/eglise-east.bin"
+  ]
+ },
+ "A47906S": {
+  "supports": [
+   "120a"
+  ],
+  "files": [
+   "sculpture/eglise-west-colour.webp",
+   "sculpture/eglise-west-normal.webp",
+   "sculpture/eglise-west-shade.webp",
+   "sculpture/eglise-west.bin"
+  ]
+ },
+ "A47985": {
+  "supports": [
+   "120a"
+  ],
+  "shows": "The church from the west in morning haze, with the chestnuts, seats and shrubs of its court.",
+  "files": [
+   "sculpture/eglise-cross-colour.webp",
+   "sculpture/eglise-cross-normal.webp",
+   "sculpture/eglise-cross-shade.webp",
+   "sculpture/eglise-cross.bin"
+  ]
+ },
  "A47993": {
   "supports": [
    "128"

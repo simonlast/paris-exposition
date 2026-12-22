@@ -43,7 +43,9 @@ export function decodeCast(data: ArrayBuffer, name = 'sculpture'): Cast {
   return cast
 }
 
-type Stock = Map<string, Cast & { normals: T.Texture; shade: T.Texture }>
+// `colour` is the photograph's own evened colour, for painted and glazed ware.
+type Maps = { normals: T.Texture; shade: T.Texture; colour?: T.Texture }
+type Stock = Map<string, Cast & Maps>
 let load: Promise<Stock> | undefined
 export function loadSculpture(pictures = new Pictures()): Promise<Stock> {
   const map = async (url: string) => {
@@ -54,20 +56,22 @@ export function loadSculpture(pictures = new Pictures()): Promise<Stock> {
   return (load ??= Promise.all(
     [...new Set(sites.map((s) => s.cast))].map(async (name) => {
       const path = './sculpture/' + name
-      const [response, normals, shade] = await Promise.all([
+      const [response, normals, shade, colour] = await Promise.all([
         fetch(file(path + '.bin')),
         map(path + '-normal.webp'),
         map(path + '-shade.webp'),
+        'painted' in stuffs[sites.find((s) => s.cast === name)!.stuff] ? map(path + '-colour.webp') : undefined,
       ])
       if (!response.ok) throw Error('Cannot load ' + name)
-      return [name, { ...decodeCast(await response.arrayBuffer(), name), normals, shade }] as const
+      if (colour) colour.colorSpace = T.SRGBColorSpace
+      return [name, { ...decodeCast(await response.arrayBuffer(), name), normals, shade, colour }] as const
     }),
   ).then((all) => new Map(all)))
 }
 
 // Weather collects in the hollows and runs down from the upper faces. The
 // occlusion map says where the hollows are.
-function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture }) {
+function weathered(kind: Stuff, maps?: Maps) {
   const s = stuffs[kind]
   const m = new T.MeshStandardMaterial({
     color: s.colour,
@@ -78,6 +82,10 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
     m.normalMap = maps.normals
     m.normalMapType = T.ObjectSpaceNormalMap
     m.aoMap = maps.shade
+    if (maps.colour) {
+      m.map = maps.colour
+      m.color.set(0xffffff)
+    }
   }
   const hollow = new T.Color(s.hollow),
     bloom = new T.Color(s.bloom)

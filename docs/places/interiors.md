@@ -44,6 +44,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 83 | Italie | Office of the commissioner | A47911 | Closed. Not a public room |
 | 87   | Espagne             | Andalusian patio and two side rooms    | A45637, La Construction moderne   | Walk in by the porch, round the sunk pool and into both side rooms. Upper storey and side rooms inferred |
 | 106 | Tourisme | Main hall | cca-tourism-hall, salvany-tourism | Can be walked |
+| 120a | Village church | Nave, choir and two side chapels | CNAM-II-25, ministry notices 00159593, 628, 629, 630 | Walk in through the glazed porch, up between the pews to the rail. Choir and chapels are seen over their rails. Vault and glass inferred |
 | 118 | L'Art en Alsace | Passage with shops, gallery | A45702S | Passage and gallery can be walked, the hall upstairs is closed |
 | 119 | Maison d'Alsace | Court and ground floor | A45706S, A48012 | Can be walked |
 | 112 | L'Esprit Nouveau | Hanging garden and living room | Search the catalogue | Walk in from the garden |

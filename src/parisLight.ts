@@ -238,6 +238,14 @@ function exposure(id: string): {
     case 'CNAM-II-94':
     case 'A45540S':
       return { sun: paris(169, 14.2), haze: 0.6, strength: 2.4, sky: 0.95, environment: 0.85 }
+    // Morning haze behind the church tower, whose west side lies in shade.
+    case 'A47985':
+      return { sun: paris(262, 8.6), haze: 0.85, strength: 1.2, sky: 0.5, environment: 0.45 }
+    case 'A47107':
+      return { sun: paris(267, 12.2), haze: 0.6, strength: 1.6, sky: 1.1, environment: 1 }
+    // A soft grey day at the end of October.
+    case 'A47901SX':
+      return { sun: paris(304, 12), haze: 1, strength: 0.8, sky: 0.92, environment: 0.84 }
     // Bright haze from the south-west on the front and the side door.
     case 'RP-F-2012-96-156':
     case 'A45542S':

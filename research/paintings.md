@@ -222,3 +222,7 @@ What was filled or guessed:
 - Berries and spokes at the bridge end, finer than a slanted view can show. They are borrowed from the same flowers nearer the camera.
 - The lamps' brackets on the west half, mirrored.
 - In the photographs the paint runs almost to the water. The scene keeps a plain blue band of hull below it, because the deck height follows other plates.
+
+## The choir of the village church · Denis, Desvallières, Marret, De Maistre
+
+`tools/egliseMurals.py`, hung by `src/albert/egliseArt.ts`. Plate II-25 of the official report, photograph by Marc Vaux. Measurements and what was filled in: [the church](atlas/eglise.md#the-painted-choir). The plate has a coarse screen and one tone. Only the screen is taken out. Nothing is sharpened and no colour is guessed, so all pictures keep one warm grey.

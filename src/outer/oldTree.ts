@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { branchGeometry } from '../treeGeometry.ts'
+import { stems as churchStems } from '../albert/egliseTrees.ts'
 import { stems } from './espagnePlan.ts'
 import { outer } from './plan.ts'
 
@@ -65,11 +66,16 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
   scene.add(trunk)
 }
 
-// The clear stems of the two trees before the Spanish pavilion, whose crowns start higher
-// than a grown tree's. Each ends in the bole of its crown, in the same bark, and carries the
+// The clear stems of young trees whose crowns start higher than a grown tree's: two before the
+// Spanish pavilion and the row before the village church. Each ends in the bole of its crown, in the same bark, and carries the
 // knots that both plates show.
 export function clearStems(scene: T.Scene, bark: T.MeshStandardMaterial) {
-  const { x: X, z: Z, bearing } = outer.Espagne
+  stand(scene, bark, 'Stems before the Spanish pavilion', outer.Espagne, stems)
+  stand(scene, bark, 'Stems before the village church', outer.Eglise, churchStems)
+}
+type Stem = { x: number; z: number; high: number; foot: number; top: number; knots: readonly (readonly number[])[] }
+function stand(scene: T.Scene, bark: T.MeshStandardMaterial, name: string, site: { x: number; z: number; bearing: number }, stems: readonly Stem[]) {
+  const { x: X, z: Z, bearing } = site
   const position: number[] = [],
     uv: number[] = [],
     leaf: number[] = [],
@@ -111,7 +117,7 @@ export function clearStems(scene: T.Scene, bark: T.MeshStandardMaterial) {
   g.setIndex(index)
   g.computeVertexNormals()
   const mesh = new T.InstancedMesh(g, bark, 1)
-  mesh.name = 'Stems before the Spanish pavilion'
+  mesh.name = name
   mesh.setMatrixAt(0, new T.Matrix4().makeRotationY((-bearing * Math.PI) / 180).setPosition(X, 0, Z))
   mesh.castShadow = mesh.receiveShadow = true
   mesh.userData.customFinish = true

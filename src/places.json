@@ -1549,14 +1549,27 @@
  {
   "ref": "120",
   "name": "Village français",
-  "x": -386.2,
+  "x": -387.9,
   "z": -59.55,
-  "w": 54.52,
+  "w": 51.0,
   "d": 12,
   "h": 10,
   "kind": "hall",
   "rot": -5.71,
   "photo": "A48011",
+  "evidence": "plan"
+ },
+ {
+  "ref": "120a",
+  "name": "Église du village",
+  "x": -353.88,
+  "z": -61.65,
+  "w": 13.6,
+  "d": 14.2,
+  "h": 18,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A47985",
   "evidence": "plan"
  },
  {

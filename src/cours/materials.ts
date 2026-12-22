@@ -173,6 +173,9 @@ const shades = `
     float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.7,vSite.y*.06)).r;
     float foot=1.-smoothstep(.05,.55+.9*damp,vSite.y);
     diffuseColor.rgb*=tone.x+tone.y*coat;
+    // Deep coats hold shade between the clots, even under a grey sky.
+    float pit=smoothstep(.62,.24,texture2D(map,vMapUv).g);
+    diffuseColor.rgb*=1.-.62*pit*clamp(relief-1.2,0.,1.);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
@@ -283,6 +286,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbles(), scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
     { roughness: 0.95 },
   )
+  // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.
+  const spatter = finish(
+    { kind: 'thrown', map: pebbles(), scale: [1.1, 1.1], tone: [0.5, 0.98], relief: 2.2 },
+    { roughness: 0.96 },
+  )
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -344,6 +352,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     plaster,
     roughcast,
     stucco,
+    spatter,
     stone,
     wood,
     weave,

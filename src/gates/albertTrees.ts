@@ -1,3 +1,5 @@
+import { stretch } from '../albert/egliseTrees.ts'
+
 // Trees of the Cours Albert Ier, x and z in site metres. Plans IX and XI of the
 // official report draw every trunk. 170 were read from the scans, and 29 fill
 // the places in a regular row where a trunk was hidden by other lines. The
@@ -57,6 +59,9 @@ const young: Record<number, { height?: number; width?: number }> = {
 export const albertTrees = [street, walk, river].flatMap((row, k) =>
   row.map(([x, z], i) => {
     const r = (i * 0.618 + k * 0.29) % 1
-    return { x, z, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width: 0.82 + 0.2 * ((i * 0.37) % 1), ...young[x] }
+    return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width: 0.82 + 0.2 * ((i * 0.37) % 1), ...young[x] }
   }),
 )
+  // Before the village church stand slim young trees with stems of their own.
+  .filter(({ x, row }) => !(row === 2 && x > stretch.from && x < stretch.to))
+  .map(({ row: _, ...tree }) => tree)

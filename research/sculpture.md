@@ -18,3 +18,10 @@ Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 - The sharpener can invent fine texture. Edges and marks were checked against the plate by eye. Chips and stains are kept where the plate shows them.
 - Local tone from the sharpened plate is laid over the stone in full.
 - A47154 supports the repeats, as before.
+
+## Porch and tower cross of the village church
+
+- Plates: Auguste Léon, A47901SX, A47903S, A47904 and A47906S, 31 October 1925, CC0, for the two glazed sides. A47985 (Roger Dumas, September 1925, CC BY-SA 4.0) and A47107 (Auguste Léon, 24 September 1925, CC0) for the cross, whose cast therefore carries CC BY-SA 4.0.
+- Shape of the sides: two plates each, surface directions by Marigold (OpenRAIL++), depth from points marked in both. The deepest figures stand about 9 cm out of the wall. The backs of the cups and the undersides of the wings are filled in.
+- Shape of the cross: outlines traced by hand and relief from tone, since it is painted and about 200 pixels wide. It hangs 9 to 17 m up.
+- Colour: the near plate of each side, with the light of the photograph divided out broadly.

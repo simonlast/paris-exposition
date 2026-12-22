@@ -42,6 +42,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Transformer tower](transformer.md) | None | [Plate II-42](../../public/photos/cnum/CNAM-II-42.jpg) |
 | [Soviet Union](ussr.md) | [18 June · A45540S](../../public/photos/A45540S.jpg) | [Rijksmuseum · RP-F-2012-96-158](../../public/photos/rijks/RP-F-2012-96-158.jpg) and [plate II-94](../../public/photos/cnum/CNAM-II-94.jpg) |
 | [Spain](espagne.md) | [18 June · A45542S](../../public/photos/A45542S.jpg) and [1 July · A45645S](../../public/photos/A45645S.jpg) | [Rijksmuseum · RP-F-2012-96-156](../../public/photos/rijks/RP-F-2012-96-156.jpg) and [plate II-75](../../public/photos/cnum/CNAM-II-75.jpg) |
+| [Village church](eglise.md) | [September · A47985](../../public/photos/A47985.jpg) and [31 October · A47901SX](../../public/photos/A47901SX.jpg) | [A47107](../../public/photos/A47107.jpg) and [plate II-25](../../public/photos/cnum/CNAM-II-25.jpg) |
 | [Bretagne](bretagne.md) | [8 July · A45689S](../../public/photos/A45689S.jpg) and [A47993](../../public/photos/A47993.jpg) | [Tea terrace · A45611S](../../public/photos/A45611S.jpg) |
 
 [Summer light, foliage and surfaces](environment.md) · [All mapped sites](../../src/places.json) · [Cameras](../../src/matches.ts) · [Candidate views](../../src/future.ts)

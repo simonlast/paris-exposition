@@ -65,6 +65,14 @@ plate, and the sharpened plate's own tone is laid over the stone.
 5. Add a row to `sites`. The origin is the middle of the foot, on the wall. The
    panel faces +z at `facing: 0`.
 
+A wall in several planes with figures on it, seen in two photographs, wants `splay.py`:
+`python tools/sculpture/splay.py tools/sculpture/sides/west.json out/west.npz`. The JSON names
+both pictures, their cameras, the plan of the wall, the outline of each figure and points marked
+in both plates. The marks fix the depth. `hidden` outlines what only the near plate sees. The
+pictures in the two files of the village church are paths on the machine that made them: fetch
+the originals of A47901SX, A47906S, A47903S and A47904 again first. `panel.py --cut` keeps an
+outline of its own instead of the full rectangle.
+
 A frieze with figures in very high relief (arms free of the wall) wants the
 statue route for each figure, or a relief with the free parts masked.
 

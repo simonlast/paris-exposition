@@ -10,6 +10,7 @@ export type Finish =
   | 'plaster'
   | 'roughcast'
   | 'stucco'
+  | 'spatter'
   | 'stone'
   | 'wood'
   | 'weave'
