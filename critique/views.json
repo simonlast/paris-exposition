@@ -22096,9 +22096,73 @@
  "A47066": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "Water should show between the dark leaves and the tiles; ours grow too thick.",
+  "next": "The fountain's bowl is buried under a wide trailing mass of flat leaves; the photograph shows a tall, streaked, weathered basin in full view, red heads on top and pale pink flowers below",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The fountain's bowl is buried under a wide trailing mass of flat leaves; the photograph shows a tall, streaked, weathered basin in full view, red heads on top and pale pink flowers below",
+     "The paving has a bold dark sawtooth star and a second wheel, every joint outlined alike; the photograph has a broad pale centre and a quiet grey ring",
+     "The low wall at the right is a short sagging saddle between crowded posts; the photograph has a long jointed coping, gently arched, between distant posts",
+     "The urn's crown is fat scrolls spread wide over loud scales; the photograph has slender drooping lobes close round the stem and a nearly plain drum",
+     "The medallion's figure is dough with dot eyes; the photograph is dense, crisp and angular. The fluting is too wide and blurred",
+     "The drawn figures are loose dark wires; at the left the photograph has a complete second head and body",
+     "Sunlit walls of the fountain burn to blank white",
+     "The yew is a loose bush instead of a tight dark cone, and the second one is missing"
+    ],
+    "holds": "The view's plan is close: tower, urn, medallions with their blue vases, stepped fountain and chains are where the photograph has them",
+    "close": [
+     {
+      "name": "Fountain bowl and flowers",
+      "real": false,
+      "true": false,
+      "worst": "a smooth bowl buried in trailing plants"
+     },
+     {
+      "name": "Stepped walls with drawn figures",
+      "real": false,
+      "true": false,
+      "worst": "unconnected curves like dark wire"
+     },
+     {
+      "name": "Medallion and blue vase, left",
+      "real": false,
+      "true": false,
+      "worst": "a dough body with dot eyes"
+     },
+     {
+      "name": "Tower and great urn",
+      "real": false,
+      "true": false,
+      "worst": "fat spiral scrolls for slender lobes"
+     },
+     {
+      "name": "Paving",
+      "real": false,
+      "true": false,
+      "worst": "a dark sawtooth star"
+     },
+     {
+      "name": "Chains, hedge and yew",
+      "real": false,
+      "true": false,
+      "worst": "a short sagging saddle for a long arched coping"
+     }
+    ]
+   }
+  ],
   "pictures": []
  },
  "A47087S": {

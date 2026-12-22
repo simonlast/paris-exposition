@@ -262,6 +262,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "Smooth grey stone, then the smeared blue pool rim"
+      },
+      "A47066": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "Smooth, burnt cream stone and the dough medallions"
       }
     },
     "walk": {

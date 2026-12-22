@@ -158,6 +158,39 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** Both large reclining nudes are missing: the plinth by the pool is empty and there is nothing white behind the clipped balls
 
+## A47066
+
+**Sèvres · The fountain and the east hall** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47066.webp" width="300" alt="Photograph A47066"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The fountain's bowl is buried under a wide trailing mass of flat leaves; the photograph shows a tall, streaked, weathered basin in full view, red heads on top and pale pink flowers below
+2. The paving has a bold dark sawtooth star and a second wheel, every joint outlined alike; the photograph has a broad pale centre and a quiet grey ring
+3. The low wall at the right is a short sagging saddle between crowded posts; the photograph has a long jointed coping, gently arched, between distant posts
+4. The urn's crown is fat scrolls spread wide over loud scales; the photograph has slender drooping lobes close round the stem and a nearly plain drum
+5. The medallion's figure is dough with dot eyes; the photograph is dense, crisp and angular. The fluting is too wide and blurred
+6. The drawn figures are loose dark wires; at the left the photograph has a complete second head and body
+7. Sunlit walls of the fountain burn to blank white
+8. The yew is a loose bush instead of a tight dark cone, and the second one is missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fountain bowl and flowers | fail | fail | a smooth bowl buried in trailing plants |
+| Stepped walls with drawn figures | fail | fail | unconnected curves like dark wire |
+| Medallion and blue vase, left | fail | fail | a dough body with dot eyes |
+| Tower and great urn | fail | fail | fat spiral scrolls for slender lobes |
+| Paving | fail | fail | a dark sawtooth star |
+| Chains, hedge and yew | fail | fail | a short sagging saddle for a long arched coping |
+
+**Next:** The fountain's bowl is buried under a wide trailing mass of flat leaves; the photograph shows a tall, streaked, weathered basin in full view, red heads on top and pale pink flowers below
+
 ## A47981S
 
 **Collectionneur · Janniot group and the wine tower** · matters 5 of 5
@@ -3302,17 +3335,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47131S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47131S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47131S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47131S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 79 | 78 | 78 | 78 | 78 |
-
-## A47066
-
-**Sèvres · The fountain and the east hall** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47066.webp" width="300" alt="Photograph A47066"> |  |
-| Outline score |  |
-
-**Next:** Water should show between the dark leaves and the tiles; ours grow too thick.
 
 ## A47087S
 
