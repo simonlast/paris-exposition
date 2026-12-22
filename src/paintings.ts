@@ -10,25 +10,30 @@ type Hanging = {
   // Outline in metres, anticlockwise. The picture fills its bounding box.
   outline: [number, number][]
   at: T.Matrix4
+  finish: Surface
+}
+type Surface = {
+  // Average colour, shown until the picture arrives.
   tone: number
+  // The picture holds the depth of cuts through pale plaster to a dark coat.
+  cut?: boolean
 }
 const hangings: Hanging[] = []
 
-// Hang a picture facing +z in the current group. Tone is its average colour,
-// shown until the picture arrives.
+// Hang a picture facing +z in the current group.
 export function painting(
   name: string,
   outline: [number, number][],
   x: number,
   y: number,
   z: number,
-  tone: number,
+  finish: Surface,
 ) {
   hangings.push({
     name,
     outline,
     at: placement().multiply(new T.Matrix4().makeTranslation(x, y, z)),
-    tone,
+    finish,
   })
 }
 
@@ -62,10 +67,40 @@ async function fetchPicture(map: T.Texture, url: string) {
   }
 }
 
+// Sgraffito. The pale coat is cut away to the slate coloured coat beneath, so
+// each line is a groove 3 mm deep with one bright and one shaded edge.
+function cutLines(s: T.WebGLProgramParametersWithUniforms, w: number, h: number) {
+  s.vertexShader =
+    'varying vec3 vAcross, vUpward;\n' +
+    s.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       vAcross=normalize((modelViewMatrix*vec4(1.,0.,0.,0.)).xyz);
+       vUpward=normalize((modelViewMatrix*vec4(0.,1.,0.,0.)).xyz);`,
+    )
+  s.fragmentShader =
+    'varying vec3 vAcross, vUpward;\n' +
+    s.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `float cut=texture2D(map,vMapUv).g;
+         diffuseColor.rgb=mix(vec3(.665,.637,.539),vec3(.112,.125,.142),cut);`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+         // Compare points 4 mm apart, a little less than the finest line.
+         vec2 near=vec2(.002)/vec2(${w.toFixed(3)},${h.toFixed(3)});
+         vec2 slope=vec2(
+           texture2D(map,vMapUv+vec2(near.x,0.)).g-texture2D(map,vMapUv-vec2(near.x,0.)).g,
+           texture2D(map,vMapUv+vec2(0.,near.y)).g-texture2D(map,vMapUv-vec2(0.,near.y)).g)*(.003/.004);
+         normal=normalize(normal+slope.x*vAcross+slope.y*vUpward);`,
+      )
+}
 // Trowelled lime under the paint. The relief shows close up in raking sun and
 // the uneven coat keeps the colour from looking printed.
 export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
-  for (const { name, outline, at, tone } of hangings.splice(0)) {
+  for (const { name, outline, at, finish } of hangings.splice(0)) {
     const shape = new T.Shape(outline.map(([x, y]) => new T.Vector2(x, y)))
     const g = new T.ShapeGeometry(shape)
     g.computeBoundingBox()
@@ -74,8 +109,8 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       uv = g.attributes.uv
     for (let i = 0; i < p.count; i++)
       uv.setXY(i, (p.getX(i) - min.x) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y))
-    const map = new T.Texture(standIn(tone))
-    map.colorSpace = T.SRGBColorSpace
+    const map = new T.Texture(standIn(finish.tone))
+    if (!finish.cut) map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     map.needsUpdate = !!map.image
     const material = new T.MeshStandardMaterial({
@@ -84,8 +119,9 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       normalScale: new T.Vector2(0.4, 0.4),
       roughness: 0.93,
     })
-    material.customProgramCacheKey = () => 'painting'
+    material.customProgramCacheKey = () => (finish.cut ? 'sgraffito' : 'painting')
     material.onBeforeCompile = (s) => {
+      if (finish.cut) cutLines(s, max.x - min.x, max.y - min.y)
       s.uniforms.lime = { value: plaster.map }
       s.vertexShader = s.vertexShader.replace(
         '#include <uv_vertex>',
@@ -94,8 +130,8 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       s.fragmentShader =
         'uniform sampler2D lime;\n' +
         s.fragmentShader.replace(
-          '#include <map_fragment>',
-          `#include <map_fragment>
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
            float coat=texture2D(lime,vNormalMapUv).g+.5*texture2D(lime,vNormalMapUv*3.7+.3).g;
            diffuseColor.rgb*=.86+.16*coat;`,
         )

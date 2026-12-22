@@ -5,17 +5,7 @@ import * as T from 'three'
 // also in metres, so one scan keeps its scale over every size of part.
 export type XYZ = readonly [number, number, number]
 export type Finish =
-  | 'plaster'
-  | 'stone'
-  | 'wood'
-  | 'weave'
-  | 'tile'
-  | 'metal'
-  | 'glass'
-  | 'lattice'
-  | 'leaf'
-  | 'mural'
-  | 'lawn'
+  'plaster' | 'stone' | 'wood' | 'weave' | 'tile' | 'metal' | 'glass' | 'lattice' | 'leaf' | 'lawn'
 type Part = {
   count: number
   room: number

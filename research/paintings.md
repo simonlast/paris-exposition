@@ -1,6 +1,6 @@
 # Paintings copied from photographs
 
-Murals and canvases in the scene are the works themselves, taken from period photographs. Nothing is redrawn, and no image generator touches them. `tools/paintings.py` writes the pictures into `public/paintings`, and `src/paintings.ts` hangs them.
+Murals and canvases in the scene are the works themselves, taken from period photographs. Nothing is redrawn, and no image generator touches them. `tools/paintings.py` and `tools/sgraffiti.py` write the pictures into `public/paintings`, and `src/paintings.ts` hangs them.
 
 ## Le Poète · Jean Adler
 
@@ -38,3 +38,22 @@ A learned upscaler was not used. The published ones that look sharpest also inve
 - One dark blot on the seated woman’s veil and a few emulsion spots were filled from the paint around them.
 - The outermost 5 cm of the border is continued from the border beside it, because a shadow falls there.
 - Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral.
+
+## Three sgraffiti · Joseph Bouchon
+
+Cut plaster panels over the doors of the Monaco pavilion. The official report names Bouchon, volume II, plate LXXXIII. The three make one scene of flower and fruit harvest beside a boat, 2.28 by 3.52 m each.
+
+A45403, 6 June 1925, Auguste Léon, CC0 1.0, shows them from the front at 131 scan pixels to the metre. The report plate was laid over it to check the lines. It is coarser and adds nothing that could be used.
+
+`tools/sgraffiti.py` works in this order.
+
+1. One homography from the nine visible corners lays all three panels flat.
+2. Sgraffito has two tones. Each point is scaled between the pale coat and the slate coat around it, which removes the shade of the trees.
+3. A coherence-enhancing shock filter smooths along each line and sharpens across it. It is mixed with a gentler threshold, because the filter alone closes eyes and fine hatching.
+4. The scene cuts the lines 3 mm into the wall, so their edges catch the light. The depth is an assumption from the technique.
+
+What was restored:
+
+- The upper left of the first panel stands behind a chestnut in both photographs. It is filled with palm fibre from the same panel and kept soft. A figure may have stood in its lower part. None was invented.
+- Two corners behind leaves in the second and third panels continue the sail and the sea beside them.
+- Nine spots of mould on the plate were cleared.

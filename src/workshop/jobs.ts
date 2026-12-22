@@ -1,8 +1,6 @@
 import * as T from 'three'
 import { architecture } from '../architecture.ts'
 import { castForm, coursForms, keepCastings, type CoursForm } from '../cours/index.ts'
-import { keepMurals } from '../cours/materials.ts'
-import { murals } from '../cours/murals.ts'
 import { harvest, reliefTemplate } from '../kit.ts'
 import { keepTiers, tierShapes } from '../renderer/tiers.ts'
 import { onEsplanade } from '../south/index.ts'
@@ -15,15 +13,13 @@ import { Packer, portable, unpack, type Pack } from './pack.ts'
 // has not built the esplanade before.
 const shares = 3
 export const needsFresh = (job: Job) => job.kind === 'esplanade'
-export type Job =
-  { kind: 'esplanade'; share: number } | { kind: 'cours'; name: CoursForm } | { kind: 'murals' }
+export type Job = { kind: 'esplanade'; share: number } | { kind: 'cours'; name: CoursForm }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
   ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
   { kind: 'cours', name: 'Sweden' },
   { kind: 'cours', name: 'Poland' },
-  { kind: 'murals' },
   ...(Object.keys(coursForms) as CoursForm[])
     .filter((name) => name !== 'Sweden' && name !== 'Poland')
     .map((name): Job => ({ kind: 'cours', name })),
@@ -33,13 +29,8 @@ type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
 export type Result =
   | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
   | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
-  | { kind: 'murals'; data: Uint8Array<ArrayBuffer> }
 
 export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
-  if (job.kind === 'murals') {
-    const data = murals()
-    return { result: { kind: 'murals', data }, transfer: [data.buffer] }
-  }
   const packer = new Packer()
   if (job.kind === 'cours') {
     const castings = castForm(job.name).map(({ finish, geometry, matrix }) => {
@@ -73,7 +64,6 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
 }
 
 export function receive(result: Result) {
-  if (result.kind === 'murals') return keepMurals(result.data)
   const shapes = unpack(result.pack)
   if (result.kind === 'cours')
     return keepCastings(

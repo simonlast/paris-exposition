@@ -109,7 +109,7 @@ export const survey: (Match & { scope: string })[] = [
     shift: 0.2253,
     aspect: 960 / 712,
     preview: true,
-    scope: 'Front, doors and jars · drawn panels simplified',
+    scope: 'Front, doors and jars · panels copied from this plate',
   },
   {
     id: 'A46150S',
