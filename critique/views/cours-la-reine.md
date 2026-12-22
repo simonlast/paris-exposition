@@ -8,10 +8,10 @@
 
 **Belgium** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47136S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47136S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47136S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 52 | 51 | 60 | 60 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47136S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47136S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47136S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47136S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 52 | 51 | 60 | 60 | 60 |
 
 - **Simon, release 12:** The lettering is pretty good. The stone carving around the door is not great and needs another pass. The statues inside the frieze are pretty bad and look very fake. Something is off with the texture of the stone: it looks too fake, like a 3D model.
 
@@ -60,10 +60,10 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 3.5 · light 1.5 · be
 
 **Poland · Court and Kuna’s Rhythm** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45678S.webp" width="300" alt="Photograph A45678S"> | <img src="../../critique/pictures/A45678S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45678S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45678S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45678S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 47 | 48 | 39 | 38 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45678S.webp" width="300" alt="Photograph A45678S"> | <img src="../../critique/pictures/A45678S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45678S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45678S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45678S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45678S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 47 | 48 | 39 | 38 | 52 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -101,10 +101,10 @@ layout 2 · shape 3 · art 3.5 · materials 3.5 · planting 2 · light 2.5 · be
 
 **Monaco · North front** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45403/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45403/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 51 | 59 | 59 | 57 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45403/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45403/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45403/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 51 | 59 | 59 | 57 | 58 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -120,29 +120,14 @@ light 1.5 · art 1.5 · planting 2
 2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
 3. The big agaves and flowers in the pots are missing.
 
-## A46201
-
-**Czechoslovakia · Garden in September** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46201.webp" width="300" alt="Photograph A46201"> | <img src="../../critique/pictures/A46201/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46201/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46201/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46201/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 39 | 41 | 42 | 43 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Right half: the photograph has a deep, continuous mass of dark chestnut trees with many trunks and shade below. The scene has one tall tree and a few small ones, leaving open sky, a big brown roof and a long windowed hall in view.
-2. The fountain statue: the photograph shows a twisting body with bent legs and a broad mass of hair and arms overhead. The scene has a stiff, straight, faceless doll with holes between arms and head, on a thicker, blockier pedestal.
-3. The pavilion front: the photograph has small, uneven, deep-red tiles and a dense, curling heraldic lion. The scene has large, flat, bright orange tiles and a thin, sprawling lion that is hard to recognise.
-
 ## CNAM-II-23
 
 **Porte de la Concorde · Statue of welcome** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-23.webp" width="300" alt="Photograph CNAM-II-23"> | <img src="../../critique/pictures/CNAM-II-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-23/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-23/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-23/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 43 | 43 | 43 | 43 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-23.webp" width="300" alt="Photograph CNAM-II-23"> | <img src="../../critique/pictures/CNAM-II-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-23/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-23/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-23/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-23/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 43 | 43 | 43 | 43 | 7 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -150,29 +135,29 @@ light 1.5 · art 1.5 · planting 2
 2. The statue: the photograph shows slim, polished metal with a clear face, open hands, clinging drapery and bright highlights. The scene is a matt beige dummy with a blank face, stumps for hands and a coarsely fluted skirt.
 3. Foreground and light: the photograph has a paved edge, a kerb, cobbles and curving tram rails, with strong shade on the left pier. The scene has one continuous sheet of gravel and flat, nearly shadeless walls.
 
-## A45526
+## A46201
 
-**Sweden · Portico and urn** · matters 3 of 5
+**Czechoslovakia · Garden in September** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45526.webp" width="300" alt="Photograph A45526"> | <img src="../../critique/pictures/A45526/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45526/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45526/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45526/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 55 | 56 | 46 | 44 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46201.webp" width="300" alt="Photograph A46201"> | <img src="../../critique/pictures/A46201/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46201/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46201/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46201/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46201/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 39 | 41 | 42 | 43 | 48 |
 
 **release 8, first look: 2.5 of 4 off**
 
-1. The planting looks artificial. The photograph shows a dense, fine-leaved box ball in a dark pot with a raised leafy ornament, standing in rough grass; the scene has a larger ball of loose flat flakes in a plain orange pot, on gravel with boxy hedge strips that the photograph does not have.
-2. The sculpture is crude. The bronze at right is a compact, knotted group in the photograph but a thin smooth green figure with a tail in the scene; the wall reliefs and the statue over the door are also simplified, faceless shapes.
-3. The big dark urn in front is the wrong shape. The photograph shows a tall tapering body with fine low relief on a plain block; the scene has a squat round bowl with angular handles, thick figures and a moulded pedestal with swags.
+1. Right half: the photograph has a deep, continuous mass of dark chestnut trees with many trunks and shade below. The scene has one tall tree and a few small ones, leaving open sky, a big brown roof and a long windowed hall in view.
+2. The fountain statue: the photograph shows a twisting body with bent legs and a broad mass of hair and arms overhead. The scene has a stiff, straight, faceless doll with holes between arms and head, on a thicker, blockier pedestal.
+3. The pavilion front: the photograph has small, uneven, deep-red tiles and a dense, curling heraldic lion. The scene has large, flat, bright orange tiles and a thin, sprawling lion that is hard to recognise.
 
 ## A45401S
 
 **Czechoslovakia · Prow and fountain** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45401S.webp" width="300" alt="Photograph A45401S"> | <img src="../../critique/pictures/A45401S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45401S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45401S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45401S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 52 | 51 | 52 | 53 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45401S.webp" width="300" alt="Photograph A45401S"> | <img src="../../critique/pictures/A45401S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45401S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45401S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45401S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45401S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 52 | 51 | 52 | 53 | 50 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -180,14 +165,29 @@ light 1.5 · art 1.5 · planting 2
 2. Lion panel at the foot of the tower: the photograph shows a crisp heraldic lion with curling mane, split tail and a shield, filling the panel. The scene has a thin, rubbery animal with stick limbs that does not read as the same emblem.
 3. Fountain and its base: the photograph shows weathered buff stone, a compact cluster of columns, a moulded basin edge and dark low urns. The scene is clean near-white, with a wider open pedestal, a plain blocky kerb and pale urns full of pink flowers.
 
+## A45526
+
+**Sweden · Portico and urn** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45526.webp" width="300" alt="Photograph A45526"> | <img src="../../critique/pictures/A45526/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45526/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45526/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45526/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45526/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 55 | 56 | 46 | 44 | 51 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The planting looks artificial. The photograph shows a dense, fine-leaved box ball in a dark pot with a raised leafy ornament, standing in rough grass; the scene has a larger ball of loose flat flakes in a plain orange pot, on gravel with boxy hedge strips that the photograph does not have.
+2. The sculpture is crude. The bronze at right is a compact, knotted group in the photograph but a thin smooth green figure with a tail in the scene; the wall reliefs and the statue over the door are also simplified, faceless shapes.
+3. The big dark urn in front is the wrong shape. The photograph shows a tall tapering body with fine low relief on a plain block; the scene has a squat round bowl with angular handles, thick figures and a moulded pedestal with swags.
+
 ## A46147S
 
 **Sweden · Avenue side and curved entrance** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46147S.webp" width="300" alt="Photograph A46147S"> | <img src="../../critique/pictures/A46147S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46147S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46147S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46147S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 31 | 32 | 30 | 30 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46147S.webp" width="300" alt="Photograph A46147S"> | <img src="../../critique/pictures/A46147S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46147S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46147S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46147S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46147S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 31 | 32 | 30 | 30 | 40 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -223,10 +223,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 
 **Japan · Entrance and Belgian tower** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46150S.webp" width="300" alt="Photograph A46150S"> | <img src="../../critique/pictures/A46150S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46150S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46150S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46150S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 47 | 47 | 44 | 43 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46150S.webp" width="300" alt="Photograph A46150S"> | <img src="../../critique/pictures/A46150S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46150S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46150S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46150S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46150S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 47 | 47 | 44 | 43 | 43 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -238,10 +238,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 
 **Sweden · Along the basin** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45691/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45691/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45691/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 49 | 50 | 51 | 52 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45691/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45691/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45691/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45691/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 49 | 50 | 51 | 52 | 55 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -253,10 +253,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 
 **Poland · Front across the basin** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45677/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45677/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 65 | 65 | 65 | 64 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45677/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45677/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45677/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 65 | 65 | 65 | 64 | 61 |
 
 - **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
 
@@ -270,10 +270,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 
 **Japan · House and garden wing** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45712S.webp" width="300" alt="Photograph A45712S"> | <img src="../../critique/pictures/A45712S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45712S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45712S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45712S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 55 | 55 | 55 | 56 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45712S.webp" width="300" alt="Photograph A45712S"> | <img src="../../critique/pictures/A45712S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45712S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45712S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45712S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45712S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 55 | 55 | 55 | 56 | 55 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -285,10 +285,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 
 **Japan · Garden veranda** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47063S.webp" width="300" alt="Photograph A47063S"> | <img src="../../critique/pictures/A47063S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47063S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47063S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47063S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 60 | 61 | 62 | 61 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47063S.webp" width="300" alt="Photograph A47063S"> | <img src="../../critique/pictures/A47063S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47063S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47063S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47063S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47063S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 60 | 61 | 62 | 61 | 62 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -300,10 +300,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 
 **Japan · Garden side and annexe** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-82.webp" width="300" alt="Photograph CNAM-II-82"> | <img src="../../critique/pictures/CNAM-II-82/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-82/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-82/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-82/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 43 | 43 | 42 | 42 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-82.webp" width="300" alt="Photograph CNAM-II-82"> | <img src="../../critique/pictures/CNAM-II-82/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-82/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-82/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-82/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-82/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 43 | 43 | 42 | 42 | 42 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -315,10 +315,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 
 **Porte de la Concorde · Ring of piers** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47212S.webp" width="300" alt="Photograph A47212S"> | <img src="../../critique/pictures/A47212S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47212S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47212S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47212S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 49 | 49 | 50 | 51 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47212S.webp" width="300" alt="Photograph A47212S"> | <img src="../../critique/pictures/A47212S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47212S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47212S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47212S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47212S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 49 | 49 | 50 | 51 | 54 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -330,10 +330,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 
 **Poland · Rear gate** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45411S.webp" width="300" alt="Photograph A45411S"> | <img src="../../critique/pictures/A45411S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45411S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45411S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45411S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 44 | 45 | 57 | 58 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45411S.webp" width="300" alt="Photograph A45411S"> | <img src="../../critique/pictures/A45411S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45411S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45411S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45411S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45411S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 44 | 45 | 57 | 58 | 57 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -341,29 +341,38 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 2. The door leaves are wrong. The photograph shows curling wrought-iron leaves and stems filling each leaf, with light on the metal; the scene has a flat solid black strip up the middle with small jagged hooks at the sides.
 3. The large lamp post in the right foreground, with its faceted stone and metal base and brown shaft, is missing. The wire strung across the front is missing too.
 
-## A73293
-
-**Poland · Painted hall, March to June** · matters 3 of 5
-
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A73293.webp" width="300" alt="Photograph A73293"> | <img src="../../critique/pictures/A73293/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73293/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 33 | 33 |
-
 ## GARVEST-1925
 
 **Poland · Painted hall toward the court** · matters 3 of 5
 
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/GARVEST-1925/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 34 | 34 |
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/GARVEST-1925/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/GARVEST-1925/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 34 | 34 | 35 |
+
+## A73293
+
+**Poland · Painted hall, March to June** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A73293.webp" width="300" alt="Photograph A73293"> | <img src="../../critique/pictures/A73293/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73293/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A73293/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 33 | 33 | 39 |
 
 ## A45684S
 
 **Poland · Painted hall, July and August** · matters 3 of 5
 
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45684S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 36 | 36 |
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45684S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45684S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 36 | 36 | 42 |
+
+## A47908
+
+**Britain · Hall of honour** · matters 3 of 5
+
+| Photograph | release 15 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47908.webp" width="300" alt="Photograph A47908"> | <img src="../../critique/pictures/A47908/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 57 |

@@ -8,10 +8,10 @@
 
 **Tourisme · Clock tower** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-6/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-6/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 22 | 24 | 22 | 19 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-6/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-6/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-6/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 22 | 24 | 22 | 19 | 32 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -23,10 +23,10 @@
 
 **Porte d’honneur · From above** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/696/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/696/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 42 | 44 | 43 | 44 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/696/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/696/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/696/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 42 | 44 | 43 | 44 | 45 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -71,10 +71,10 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty
 
 **Porte d’honneur · From inside** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-10/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-10/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-10/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 33 | 33 | 15 | 16 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-10/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-10/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-10/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-10/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 33 | 33 | 15 | 16 | 14 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -132,14 +132,71 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.
 
+## A46137S
+
+**Tourisme · Across the gate** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46137S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46137S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46137S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 45 | 43 | 49 | 53 | 51 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Right side: the photograph has a thin, feathery tree through which the stone palace, its columns, balustrade and urns show clearly. The scene has a dense, large-leaved tree that hides the palace and most of the last screen.
+2. The openwork screens: the photograph has thick, tightly packed overlapping arcs like fish scales, filling the panel evenly. The scene has thin, sparse stems with branching fronds and large gaps, so it reads as a different pattern.
+3. The chariot group and street lamp at right: the photograph has a compact group of horses and figures and a slim dark lamp with a small lantern. The scene has crude horses, a figure with huge plank-like wings, and a fat green lamp with orange bands and a big globe.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 3
+
+1. A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+2. Front tree: tall, airy and fine-leaved, with the piers and the palace showing through. The scene has a dense ball of large chestnut leaves that hides a pier.
+3. Chariot: a detailed bronze group with a rearing horse and two figures. The scene has a faceless winged dummy, too far left.
+4. Lamp and stall: a slim dark lamp with a CHANGE sign, a yellow umbrella and a postcard rack. The scene has a thick green cone with orange rings, and no stall.
+5. Italian pavilion: a warm brown brick mass, darker than the pale piers. The scene has a cream building lighter than the piers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Metal screen | fail | fail | Thick stone-like slabs for thin bright ribbons |
+| Door and its relief | fail | fail | Pale, shallow, melted relief |
+| Chariot on the palace | fail | fail | No face, paddles for wings, a wobbling wheel |
+| Feathery tree, balustrade and urns | fail | fail | Wrong kind of tree, square blocks for balusters |
+| Stepped tops and the brick hall | fail | fail | Light and dark reversed |
+| Hedge, posts, lamp and stall | fail | fail | The lamp looks like a toy |
+| Screen, a few steps away | fail |  | Arches are visibly made of straight pieces, bars end in mid-air |
+| Relief, a few steps away | fail |  | Pitted, blistered plateaus |
+
+**river f535e562, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · beauty 2
+
+1. The new urns are smooth, with seams across them, and one stands before the chariot. The photograph has carved urns with handles.
+2. The horses of the chariot look melted.
+3. A dense chestnut hides the palace. The photograph has a feathery tree that shows the columns through it.
+
+**main gate 15113be5, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The chariot on the palace is a smooth blob group: horses without manes, a driver with plank wings and no face, too large and too far right. The plate shows a figure with a raised arm, a second beside it, and rearing horses.
+2. The door reliefs are melted wax and nearly invisible from afar; the plate has them dark and deeply cut.
+3. The plaster of pylons and doors is one even cold grey. The plate is light throughout, with dark reliefs.
+4. The screen has thick pale ribbons, short bars that end in the air and joints that do not meet.
+5. Urns are plain turnings without garlands and columns have no volutes or fluting. The brick hall is too pale; the plate has warm, darker brick.
+6. The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing.
+
+**Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+
 ## CNAM-III-5
 
 **Porte d’honneur · Last gateway** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-5/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-III-5/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-III-5/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 36 | 37 | 33 | 33 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-5/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-III-5/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-III-5/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-III-5/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 36 | 37 | 33 | 33 | 53 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -190,71 +247,14 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** Find out which gate, and which side, the photograph shows.
 
-## A46137S
-
-**Tourisme · Across the gate** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46137S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46137S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 45 | 43 | 49 | 53 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Right side: the photograph has a thin, feathery tree through which the stone palace, its columns, balustrade and urns show clearly. The scene has a dense, large-leaved tree that hides the palace and most of the last screen.
-2. The openwork screens: the photograph has thick, tightly packed overlapping arcs like fish scales, filling the panel evenly. The scene has thin, sparse stems with branching fronds and large gaps, so it reads as a different pattern.
-3. The chariot group and street lamp at right: the photograph has a compact group of horses and figures and a slim dark lamp with a small lantern. The scene has crude horses, a figure with huge plank-like wings, and a fat green lamp with orange bands and a big globe.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 3
-
-1. A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
-2. Front tree: tall, airy and fine-leaved, with the piers and the palace showing through. The scene has a dense ball of large chestnut leaves that hides a pier.
-3. Chariot: a detailed bronze group with a rearing horse and two figures. The scene has a faceless winged dummy, too far left.
-4. Lamp and stall: a slim dark lamp with a CHANGE sign, a yellow umbrella and a postcard rack. The scene has a thick green cone with orange rings, and no stall.
-5. Italian pavilion: a warm brown brick mass, darker than the pale piers. The scene has a cream building lighter than the piers.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Metal screen | fail | fail | Thick stone-like slabs for thin bright ribbons |
-| Door and its relief | fail | fail | Pale, shallow, melted relief |
-| Chariot on the palace | fail | fail | No face, paddles for wings, a wobbling wheel |
-| Feathery tree, balustrade and urns | fail | fail | Wrong kind of tree, square blocks for balusters |
-| Stepped tops and the brick hall | fail | fail | Light and dark reversed |
-| Hedge, posts, lamp and stall | fail | fail | The lamp looks like a toy |
-| Screen, a few steps away | fail |  | Arches are visibly made of straight pieces, bars end in mid-air |
-| Relief, a few steps away | fail |  | Pitted, blistered plateaus |
-
-**river f535e562, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · beauty 2
-
-1. The new urns are smooth, with seams across them, and one stands before the chariot. The photograph has carved urns with handles.
-2. The horses of the chariot look melted.
-3. A dense chestnut hides the palace. The photograph has a feathery tree that shows the columns through it.
-
-**main gate 15113be5, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. The chariot on the palace is a smooth blob group: horses without manes, a driver with plank wings and no face, too large and too far right. The plate shows a figure with a raised arm, a second beside it, and rearing horses.
-2. The door reliefs are melted wax and nearly invisible from afar; the plate has them dark and deeply cut.
-3. The plaster of pylons and doors is one even cold grey. The plate is light throughout, with dark reliefs.
-4. The screen has thick pale ribbons, short bars that end in the air and joints that do not meet.
-5. Urns are plain turnings without garlands and columns have no volutes or fluting. The brick hall is too pale; the plate has warm, darker brick.
-6. The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing.
-
-**Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
-
 ## A45525
 
 **Italy** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45525/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45525/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 56 | 53 | 55 | 55 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45525/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45525/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45525/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 56 | 53 | 55 | 55 | 58 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -266,10 +266,10 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 
 **Italy · Front and brickwork in June** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45523S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45523S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 60 | 60 | 59 | 59 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45523S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45523S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45523S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 60 | 60 | 59 | 59 | 60 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -281,10 +281,10 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 
 **Italy · Corner** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-80/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-80/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 17 | 16 | 14 | 14 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-80/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-80/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-80/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 17 | 16 | 14 | 14 | 19 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -296,10 +296,10 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 
 **Italy · Front in low winter sun** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47919S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47919S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47919S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 65 | 67 | 66 | 66 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47919S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47919S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47919S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47919S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 65 | 67 | 66 | 66 | 65 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -311,10 +311,10 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 
 **Britain · side** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45536/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45536/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45536/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 70 | 70 | 71 | 71 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45536/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45536/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45536/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45536/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 70 | 70 | 71 | 71 | 69 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -326,10 +326,10 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 
 **Britain · front** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45534/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45534/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 60 | 59 | 60 | 60 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45534/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45534/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45534/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 60 | 59 | 60 | 60 | 62 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -337,65 +337,74 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 2. Thin dark vertical lines run down the front wall from the cornice to the arch and past the coat of arms. The photograph shows smooth, plain plaster there.
 3. The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them.
 
-## CNAM-II-65
-
-**L’Esprit Nouveau · Le Corbusier** · matters 3 of 5
-
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-65.webp" width="300" alt="Photograph CNAM-II-65"> | <img src="../../critique/pictures/CNAM-II-65/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-65/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 26 | 23 |
-
 ## A45626S
 
 **Halte-relais · Café and sign tower** · matters 3 of 5
 
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45626S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 33 | 31 |
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45626S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45626S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 33 | 31 | 37 |
 
 ## A45693S
 
 **Porte d’Orsay · Boileau** · matters 3 of 5
 
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45693S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 42 | 42 |
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45693S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45693S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 42 | 42 | 43 |
+
+## CNAM-II-65
+
+**L’Esprit Nouveau · Le Corbusier** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-65.webp" width="300" alt="Photograph CNAM-II-65"> | <img src="../../critique/pictures/CNAM-II-65/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-65/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-65/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 26 | 23 | 43 |
 
 ## CNAM-II-51
 
 **Halte-relais · Café and terrace** · matters 3 of 5
 
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-51.webp" width="300" alt="Photograph CNAM-II-51"> | <img src="../../critique/pictures/CNAM-II-51/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-51/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 45 | 44 |
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-51.webp" width="300" alt="Photograph CNAM-II-51"> | <img src="../../critique/pictures/CNAM-II-51/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-51/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-II-51/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 45 | 44 | 46 |
 
 ## A46338S
 
 **Porte d’honneur · From the river** · matters 3 of 5
 
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A46338S.webp" width="300" alt="Photograph A46338S"> | <img src="../../critique/pictures/A46338S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46338S/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 52 | 50 |
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46338S.webp" width="300" alt="Photograph A46338S"> | <img src="../../critique/pictures/A46338S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46338S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46338S/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 52 | 50 | 51 |
+
+## A47910
+
+**Italy · Entrance hall** · matters 3 of 5
+
+| Photograph | release 15 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47910.webp" width="300" alt="Photograph A47910"> | <img src="../../critique/pictures/A47910/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 54 |
 
 ## pc-gate-above
 
 **Porte d’honneur · From the Petit Palais** · matters 5 of 5
 
-| Photograph | release 9 | release 12 | release 13 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-gate-above/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 49 | 51 | 52 |
+| Photograph | release 9 | release 12 | release 13 | release 15 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-gate-above/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-gate-above/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 49 | 51 | 52 | 55 |
 
 ## A47920
 
 **Porte d’honneur · Banded mast** · matters 3 of 5
 
-| Photograph | release 12 | release 13 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47920/release-13.webp" width="300" alt="Scene, release-13"> |
-| Outline score | 56 | 55 |
+| Photograph | release 12 | release 13 | release 15 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47920/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47920/release-15.webp" width="300" alt="Scene, release-15"> |
+| Outline score | 56 | 55 | 56 |
