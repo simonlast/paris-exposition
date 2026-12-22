@@ -18571,6 +18571,30 @@
       "worst": "Lime-yellow puffs, white slab on the grass"
      }
     ]
+   },
+   {
+    "release": "class seven 0fc1bc89",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "All five statues are missing: two beside the door and three in the garden stand as bare plinths, and they are the photograph's subject",
+     "The large relief is soft as soap without a crisp cut, and the small one is a few scratched grooves",
+     "The paving swells up to the door like a ramp; the photograph has a low step",
+     "The leaves are large and alike and bite into the capital of the column",
+     "The planting glows acid yellow, and a black cube lies in the bed",
+     "The canopy is a clean slab, the gold letters are too legible, and its shadow does not fall across the wall"
+    ],
+    "holds": "The door stands open with its paper notice; the lamp, the slatted hut, the low fence, the column and the long beds stand where the photograph has them, under leaves lit from behind"
    }
   ],
   "pictures": []

@@ -400,38 +400,6 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 
 **Next:** Five statues are missing, among them two life-size nudes against leaf-covered trunks in the foreground. Empty cubes stand in their places.
 
-## A47983
-
-**French gallery · Door of class 7** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47983.webp" width="300" alt="Photograph A47983"> |  |
-| Outline score |  |
-
-**release 20, round 1: 3.5 of 4 off**
-
-layout 3 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. Five statues are missing: the nude against its rough mass and the dark standing figure beside the door, and three in the garden. Bare blocks stand in their places.
-2. A trunk and its boughs cover the column on the right, whose broad capital is clear in the photograph, and the crowns fill the frame where sky shows above a domed tree.
-3. The door is shut, orange-brown with brass bars. The photograph shows pale, weathered leaves, one open on a dark interior, under one deep slab of a canopy with a broad sloping underside.
-4. The wall is smooth cream and both reliefs are blurred like wax. The photograph shows mottled, trowelled plaster and crisp, deep carving.
-5. The beds are separate round lime-yellow puffs. The photograph has long, dense beds with red centres.
-6. A black faceted lump hovers over the bed, a blank white slab lies on the grass, and a long grey fence stands where the photograph has a slatted pavilion with a pale roof.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 carved relief | fail | fail | Contours melt into the ground like wax |
-| 02 door lintel and canopy | fail | fail | Shut brown doors with brass bars |
-| 03 statue beside the door | fail | fail | Statue missing, plain box |
-| 04 second statue | fail | fail | Statue missing, glossy relief behind |
-| 05 statues in the garden | fail | fail | All three missing, a black lump hovers |
-| 06 trees | fail | fail | A trunk covers the column |
-| 07 beds and wire fence | fail | fail | Lime-yellow puffs, white slab on the grass |
-
-**Next:** Five statues are missing: the nude against its rough mass and the dark standing figure beside the door, and three in the garden. Bare blocks stand in their places.
-
 ## A45520S
 
 **Nymphéas garden · On the axis** · matters 4 of 5
@@ -1543,6 +1511,49 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty
 | Glass behind the columns | fail | fail | other motifs |
 
 **Next:** Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
+
+## A47983
+
+**French gallery · Door of class 7** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47983.webp" width="300" alt="Photograph A47983"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. Five statues are missing: the nude against its rough mass and the dark standing figure beside the door, and three in the garden. Bare blocks stand in their places.
+2. A trunk and its boughs cover the column on the right, whose broad capital is clear in the photograph, and the crowns fill the frame where sky shows above a domed tree.
+3. The door is shut, orange-brown with brass bars. The photograph shows pale, weathered leaves, one open on a dark interior, under one deep slab of a canopy with a broad sloping underside.
+4. The wall is smooth cream and both reliefs are blurred like wax. The photograph shows mottled, trowelled plaster and crisp, deep carving.
+5. The beds are separate round lime-yellow puffs. The photograph has long, dense beds with red centres.
+6. A black faceted lump hovers over the bed, a blank white slab lies on the grass, and a long grey fence stands where the photograph has a slatted pavilion with a pale roof.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 carved relief | fail | fail | Contours melt into the ground like wax |
+| 02 door lintel and canopy | fail | fail | Shut brown doors with brass bars |
+| 03 statue beside the door | fail | fail | Statue missing, plain box |
+| 04 second statue | fail | fail | Statue missing, glossy relief behind |
+| 05 statues in the garden | fail | fail | All three missing, a black lump hovers |
+| 06 trees | fail | fail | A trunk covers the column |
+| 07 beds and wire fence | fail | fail | Lime-yellow puffs, white slab on the grass |
+
+**class seven 0fc1bc89, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. All five statues are missing: two beside the door and three in the garden stand as bare plinths, and they are the photograph's subject
+2. The large relief is soft as soap without a crisp cut, and the small one is a few scratched grooves
+3. The paving swells up to the door like a ramp; the photograph has a low step
+4. The leaves are large and alike and bite into the capital of the column
+5. The planting glows acid yellow, and a black cube lies in the bed
+6. The canopy is a clean slab, the gold letters are too legible, and its shadow does not fall across the wall
+
+**Next:** Five statues are missing: the nude against its rough mass and the dark standing figure beside the door, and three in the garden. Bare blocks stand in their places.
 
 ## A45489
 
