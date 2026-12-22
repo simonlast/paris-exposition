@@ -24,7 +24,7 @@ export const stems = row.map(([x, z, high, , foot], i) => ({
   z,
   high,
   foot,
-  top: foot * 0.76,
+  top: foot * 0.52,
   knots: [
     [high * 0.42, 1.3 + 2.1 * i, 0.02],
     [high * 0.68, 4.2 - i, 0.024],

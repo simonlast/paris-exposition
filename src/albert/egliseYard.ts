@@ -27,8 +27,15 @@ export function egliseGarden() {
   // The loose ones are crowns whose stems are below ground, so they leaf from the foot.
   sapling(-7.05, -1.95, 4.5, 0.58, -1.45)
   conifer(-4.3, -1.65, 0.44, 2.85, 0.03)
-  sapling(-3.45, -0.62, 2.75, 0.55, -0.95)
-  sapling(3.65, -0.35, 2.3, 0.68, -0.78)
+  // Two crowns grown into each other are as dense as the ones in the plates.
+  for (const [x, z, h, y] of [
+    [-3.45, -0.62, 2.75, -0.95],
+    [-3.3, -0.5, 2.3, -0.95],
+    [3.65, -0.35, 2.3, -0.78],
+    [3.8, -0.24, 2.05, -0.82],
+    [3.55, -0.2, 1.9, -0.86],
+  ])
+    sapling(x, z, h, 0.62, y)
   // Rough grass on the raised strips at the foot of the walls.
   const swell = (l: number, r: number, b: number, t: number) => (x: number, z: number) =>
     0.02 +

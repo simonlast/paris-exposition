@@ -1,4 +1,5 @@
 import { Form } from '../cours/form.ts'
+import { leads } from './egliseGlass.ts'
 import type { P } from '../outer/alsace.ts'
 import { mould, plate, worn } from '../outer/espagneTile.ts'
 import { weathered } from '../outer/masonry.ts'
@@ -106,15 +107,14 @@ function greatWindow(f: Form) {
     ]
     f.use('plaster', lime, 0.99)
     plate(f, octagon(1.51), -0.27, 0.14, holes)
-    plate2(f, holes)
+    panes(f, holes)
     for (const h of holes) mould(f, [...h, h[0]], -0.13, 0.03, 0.012)
   })
 }
-const glass = [0x3a5a8c, 0x8c3a34, 0x9a7a34, 0x47704e, 0x6a4a7c, 0x8fa3b4]
-// The lights: small leaded panes behind each opening.
-function plate2(f: Form, holes: P[][]) {
-  holes.forEach((h, i) => {
-    f.use('lattice', glass[i % glass.length])
+// The lights: clear glass in small leaded pieces behind each opening.
+function panes(f: Form, holes: P[][]) {
+  for (const h of holes) {
+    f.use('pane', 0xb9c4c2)
     plate(f, h, -0.2, 0)
     f.at(0, 0, -0.2, 180, () =>
       plate(
@@ -124,5 +124,6 @@ function plate2(f: Form, holes: P[][]) {
         0,
       ),
     )
-  })
+    leads(f, h, -0.2, { every: 0.075 })
+  }
 }
