@@ -20,6 +20,7 @@ import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
 import { flush } from './kit'
 import { hangPaintings } from './paintings.ts'
+import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from './renderer/profiling'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
@@ -117,6 +118,7 @@ export function pavilions(
   probe?.mark?.('landscape')
   quayHall(scene)
   gantPanes(scene)
+  vitrailHall(scene)
   flush(scene, finishes.bank)
   hangPaintings(scene, finishes.stucco)
   hangSigns(scene, 3)

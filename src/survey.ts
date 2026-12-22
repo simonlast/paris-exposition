@@ -17,6 +17,7 @@ import { survey as archive } from './archiveSurvey.ts'
 import { survey as general } from './generalSurvey.ts'
 import { survey as aerial } from './aerialSurvey.ts'
 import { survey as located } from './locatedSurvey.ts'
+import { survey as vitrail } from './vitrail/survey.ts'
 import type { Match } from './matches.ts'
 
 // A provisional survey camera tests a specific sightline. Keep these
@@ -100,4 +101,5 @@ export const survey: (Match & { scope: string })[] = [
   ...general,
   ...aerial,
   ...located,
+  ...vitrail,
 ]

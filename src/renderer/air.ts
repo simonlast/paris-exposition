@@ -133,7 +133,9 @@ export function airLight() {
       const mat = obj.material
       if (
         !(mat instanceof T.MeshStandardMaterial || mat instanceof T.MeshBasicMaterial) ||
-        processed.has(mat)
+        processed.has(mat) ||
+        // A dark room holds no daylit haze.
+        mat.userData.indoors
       )
         return
       processed.add(mat)

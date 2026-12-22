@@ -65,6 +65,7 @@ import {
   clearGround,
 } from './model'
 import { lamp } from './bridge'
+import { arm, middle, toSite } from './vitrail/plan.ts'
 import { mallKerbs } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
 
@@ -137,10 +138,10 @@ function southeastLanding() {
   // A low stone deck meets the existing low strip below the arch.
   box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xcbbca3)
   groundBox(
-    (end + eastApron.underHall) / 2,
+    (end + eastApron.hall) / 2,
     -9,
     (back + 18.6) / 2,
-    eastApron.underHall - end,
+    eastApron.hall - end,
     9,
     back - 18.6,
     bankTones,
@@ -157,7 +158,21 @@ function southeastLanding() {
   parapet(start - 0.4, back, end, back)
   steps(1)
   parapet(end, back, end, 18.5)
+  // The stretch under the Pavillon du Vitrail: a street wall, a parapet open at
+  // its two footbridges, and the wall where the cutting ends.
+  const { hall, underHall } = eastApron,
+    [west, east] = [-1, 1].map((k) => stationOf(toSite(k * middle, 0)))
+  quayBox((hall + underHall) / 2, -9, back - 0.05, underHall - hall, 8.99, 0.3, 0xb9a482)
+  quayBox(hall + 0.05, -9, (back + 18.6) / 2, 0.3, 8.99, back - 18.6, 0xb9a482)
+  quayBox(underHall - 0.05, -9, back / 2, 0.3, 8.98, back, 0xb9a482)
+  const gap = (arm.outer - arm.inner) / 2 + 0.05
+  parapet(hall, back, west - gap, back)
+  parapet(west + gap, back, east - gap, back)
+  parapet(east + gap, back, underHall, back)
+  parapet(underHall, back, underHall, 0)
 }
+// Distance along the south bank from the axis of the bridge.
+const stationOf = ([x, z]: [number, number]) => (x - (z - 56) * 0.1) / Math.sqrt(1.01)
 
 // A73764X looks under the west side of plot 55. The trestles and the
 // open promenade in A45420S put the high edge well behind the moorings.
@@ -631,12 +646,17 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // No tree grew over the station or the lawn north of its hall.
   // The surveyed houses east of the esplanade stand over a few more.
   const housed = (t: { x: number; z: number }) =>
-    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 204) || Math.hypot(t.x - 357, t.z - 103) < 2 || Math.hypot(t.x - 200, t.z - 489) < 2
+    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 204) ||
+    Math.hypot(t.x - 357, t.z - 103) < 2 ||
+    Math.hypot(t.x - 200, t.z - 489) < 2
   // Nor in the way of a gate whose place is known.
-  const barring = (t: { x: number; z: number }) => gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
+  const barring = (t: { x: number; z: number }) =>
+    gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
   const spare = (t: { x: number; z: number }) =>
     !housed(t) &&
-    !barring(t) && !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
+    !barring(t) &&
+    !inStation(t.x, t.z, 3) &&
+    !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)

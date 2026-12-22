@@ -94,6 +94,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | [Gardens by the bridge](places/gardens.md) | Lambert, Ganterie, Pomone, Clichy, and period furniture |
 | [South esplanade](places/south-esplanade.md) | Wine towers, galleries and pavilions south of z 120 |
 | [Cours-la-Reine](places/cours-la-reine.md) | Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium, the Concorde gate |
+| [Pavillon du Vitrail](places/vitrail.md) | The dark hall of stained glass on the south quay, and which windows may be shown |
 | [Italy and the outer pavilions](places/italy-and-outer.md) | Italy, L'Esprit Nouveau, the Halte-relais, the regions |
 | [River and city](places/river-and-city.md) | The Seine, Paris around the site, the sky, the view from above |
 
