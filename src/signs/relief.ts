@@ -94,6 +94,8 @@ export function layout(list: [string, Sign][]) {
 }
 
 function drawing(list: [string, Sign][], regions: Map<string, Region>, height: number) {
+  // Offline tools have no canvas and draw nothing.
+  if (typeof document === 'undefined') return new T.Texture()
   const canvas = document.createElement('canvas')
   canvas.width = sheet
   canvas.height = height
