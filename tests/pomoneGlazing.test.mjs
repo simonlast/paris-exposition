@@ -5,7 +5,8 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { OBB } from 'three/addons/math/OBB.js'
 import { closeCity, reflectedCity } from '../src/kit.ts'
-import { pomone } from '../src/pomone.ts'
+import { insidePomone, pomone } from '../src/pomone.ts'
+import { pomoneHall } from '../src/pomoneHall.ts'
 import { parisLight } from '../src/parisLight.ts'
 import { matches } from '../src/matches.ts'
 import { pomoneReceiver } from '../src/walkProbes.ts'
@@ -1635,13 +1636,27 @@ test('Pomone · drum surrounds and cornice beads on the exposed lips', () => {
       assert.ok(gap < 1e-5 && width > 0.03, 'overlapping or grazing bead strips')
       joins++
     }
-    // The twelve-stud returns stop at plain ledges.
-    assert.equal(joins, n === 12 ? 0 : n === 30 ? 1 : 2)
+    // The thirteen-stud rows run out along the pavilion wall and end there.
+    assert.equal(joins, n === 13 || n === 30 ? 1 : 2, n + ' studs')
   }
   assert.deepEqual([heads, jambs], [8, 16])
   assert.deepEqual(
     rows.sort((a, b) => a - b),
-    [12, 12, 12, 12, 12, 12, 30, 30, 30, 30, 30, 30, 85, 85, 85, 141, 141, 142, 142],
+    [
+      ...Array(6).fill(12),
+      ...Array(6).fill(13),
+      ...Array(6).fill(30),
+      56,
+      56,
+      56,
+      85,
+      85,
+      85,
+      141,
+      141,
+      142,
+      142,
+    ],
   )
 })
 
@@ -3306,4 +3321,32 @@ test('Painted gate returns have a single continuous face through the joint under
         assert.equal(wall.geometry.attributes.gardenChart.getZ(hits[0].instanceId) < 0, y < 4.171)
       }
     }
+})
+
+test('nothing of the stairs stands in front of the engraved wall by the doors', () => {
+  const hall = build(),
+    rooms = new T.Scene(),
+    ray = new T.Raycaster()
+  pomoneHall(rooms, hall.matrix, { floor: new T.Texture(), rooms: new T.Texture() })
+  rooms.updateMatrixWorld(true)
+  hall.updateMatrixWorld(true)
+  for (const y of [3, 5, 5.9])
+    for (const s of [-1, 1])
+      for (let z = 7.3; z < 9.6; z += 0.05) {
+        const from = hall.localToWorld(new T.Vector3(s * 2.9, y, z))
+        ray.set(
+          from,
+          hall
+            .localToWorld(new T.Vector3(s * 4, y, z))
+            .sub(from)
+            .normalize(),
+        )
+        const p = hall.worldToLocal(ray.intersectObjects(hall.children)[0].point.clone())
+        const inner = ray.intersectObjects(rooms.children)[0]
+        if (inner)
+          assert.ok(inner.distance > p.distanceTo(hall.worldToLocal(from.clone())), `stairs at z ${z}`)
+        // The outer skin is kept, and nothing of the rooms is nearer.
+        assert.ok(!insidePomone(p.clone().setX(p.x + s * 0.01)), `skin cut away at z ${z}`)
+        assert.ok(Math.abs(Math.abs(p.x) - Math.max(3.115, z - 6.354)) < 0.02, `${p.x} at z ${z}`)
+      }
 })
