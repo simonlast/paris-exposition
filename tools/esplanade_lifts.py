@@ -24,6 +24,7 @@ CAMS = {
     'A46200': (0.6869, 381.8906, 1.6964, 37.7201, -1.0307, -0.3889, 32.0907, 0.1617),
     'A46211S': (40.886, 338.1151, 1.7421, 215.4636, 0.3426, 0.2769, 36.0714, 0.2246),
     'A46213S': (0.9039, 409.7844, 1.7558, 38.2798, -0.0059, -0.1174, 35.9519, 0.1241),
+    'A47058S': (-25.3043, 337.5419, 1.2644, 3.8412, 1.4163, -0.5053, 45.0088, -0.046),
     'A47973': (-0.4351, 392.8669, 1.613, 87.7755, -0.1508, 0.4451, 28.7845, 0.2043),
 }
 STONE = np.array((226, 220, 208), np.float32)[::-1]
@@ -46,6 +47,36 @@ def calm(im, chroma=2.5, luma=6):
     lab[..., 0] = cv2.bilateralFilter(lab[..., 0], 5, luma * 3, 1.4)
     for i in (1, 2): lab[..., i] = cv2.GaussianBlur(lab[..., i], (0, 0), chroma)
     return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR).astype(np.float32)
+
+
+def over_door():
+    """The relief and the small sign over the Collectionneur's garden door. White on
+    white in soft light, so the plate's faint shading is made four times stronger."""
+    x, z, ppm = -24.717, 322.337, 300
+
+    def cut(x0, x1, y0, y1):
+        c = [(x + x0, y1, z), (x + x1, y1, z), (x + x1, y0, z), (x + x0, y0, z)]
+        return cv2.cvtColor(square('A47058S', c, x1 - x0, y1 - y0, ppm).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+
+    whole = cut(-.75, .75, 2.4, 4.75)
+    H, W = whole.shape
+    # The fountain child hides the right edge, which was plain wall, and the door
+    # begins just under the sign. Leave both out of the mean.
+    across = np.arange(W) / ppm - .75
+    seen = np.ones_like(whole) * (1 - np.clip((across - .40) / .07, 0, 1))
+    seen[round((4.75 - 2.455) * ppm):] = 0
+    mean = cv2.GaussianBlur(whole * seen, (0, 0), 60) / (cv2.GaussianBlur(seen, (0, 0), 60) + 1e-3)
+    v = np.clip((whole / np.maximum(mean, 1) - 1) * 700 + 128, 0, 255).astype(np.uint8)
+    v = cv2.fastNlMeansDenoising(v, None, 22, 9, 31).astype(np.float32)
+    v = (cv2.GaussianBlur(v, (0, 0), 1.2) - 128) / 700 * seen
+    v = np.clip(v * 4, -.5, .16)
+    stone = (1 + v)[..., None] * STONE
+    row = lambda y: round((4.75 - y) * ppm)
+    col = lambda u: round((u + .75) * ppm)
+    return {
+        'embrace': np.clip(stone[row(4.56):row(2.66), col(-.62):col(.62)], 0, 255),
+        'entree': np.clip(stone[row(2.585):row(2.46), col(-.27):col(.29)], 0, 255),
+    }
 
 
 def white(im, level, tone=STONE):
@@ -176,6 +207,100 @@ def lettered():
     return im
 
 
+
+def jars():
+    """The four enamelled jars of the Cour des Metiers, half way round each.
+
+    Redrawn line for line: 'jarNE' from A46168S, 'jarNW' from A46172S, 'jarSW' and
+    'jarSE' from A47172. They are too small in the plates to lift. Height runs from
+    foot to lip, as measured on each plate; the half turned away is inferred."""
+    S, W, H = 4, 300, 380
+    ground, gilt, dull, copper = (30, 33, 42), (104, 168, 194), (84, 128, 142), (56, 66, 104)
+
+    def blank():
+        im = np.zeros((H * S, W * S, 3), np.uint8)
+        im[:] = ground
+        return im
+
+    P = lambda a, v: (round(a * W * S), round((1 - v) * H * S))
+    path = lambda im, pts, tone, w: cv2.polylines(im, [np.int32([P(*p) for p in pts])], False, tone, round(w * S), cv2.LINE_AA)
+    fill = lambda im, pts, tone: cv2.fillPoly(im, [np.int32([P(*p) for p in pts])], tone, cv2.LINE_AA)
+
+    def zigzag(im, v, rise, n, tone, w, phase=0):
+        path(im, [((i + phase) / 2 / n, v + (rise if i % 2 else 0)) for i in range(-2, 2 * n + 3)], tone, w)
+
+    def wave(im, v, rise, n, tone, w):
+        path(im, [(t / 200, v + rise * np.sin(t / 200 * n * 2 * np.pi)) for t in range(201)], tone, w)
+
+    ne = blank()
+    for i in range(22): path(ne, [((i + .5) / 22, .855), ((i + .5) / 22, .905)], gilt, 3)
+    for k in range(5): zigzag(ne, .8 - .034 * k, -.05, 6, gilt if k % 2 else dull, 2.4)
+    n = 12
+    for i in range(n + 1):
+        for v, r, tone in ((.575, .03, gilt), (.545, .03, copper), (.605, .03, copper)):
+            c = (i + (0 if v == .575 else .5)) / n
+            fill(ne, [(c - .4 / n, v), (c, v + r), (c + .4 / n, v), (c, v - r)], tone)
+    zigzag(ne, .64, -.035, 12, gilt, 2)
+    for k in range(3): zigzag(ne, .5 - .03 * k, -.04, 6, dull, 2)
+    for i in range(7):
+        c = i / 6
+        path(ne, [(c, .4), (c, .08)], gilt, 2.2)
+        for v in np.arange(.12, .39, .025):
+            for q in (-1, 1): path(ne, [(c, v), (c + q * .025, v + .02)], dull, 1.6)
+
+    nw = blank()
+    for v in (.86, .885, .91): wave(nw, v, .006, 11, gilt, 3)
+    for k, v in enumerate((.815, .77, .725, .675, .62)): wave(nw, v, .009 + .002 * k, 8, gilt, 4)
+    wave(nw, .545, .016, 4, gilt, 5)
+    for c in (0, 1):
+        for i in range(-6, 7):
+            path(nw, [(c + i * .017, .56), (c + i * .017, .47)], gilt, 3.4)
+            path(nw, [(c + i * .017, .44), (c + i * .014, .3)], copper, 3)
+    for q in (0, 1):
+        g = lambda a: abs(q - a)
+        path(nw, [(g(.12), .55), (g(.24), .44), (g(.76), .44)], gilt, 3)
+    zigzag(nw, .41, .03, 8, gilt, 4)
+    fill(nw, [(0, .46), (.11, .46), (.11, .3), (0, .3)], ground)
+    fill(nw, [(1, .46), (.89, .46), (.89, .3), (1, .3)], ground)
+    for i in range(-6, 7):
+        for c in (0, 1): path(nw, [(c + i * .017, .44), (c + i * .014, .3)], copper, 2.6)
+    for i in range(6): path(nw, [(.25 + i * .1, .4), (.25 + i * .1, .07)], gilt, 3)
+
+    sw = blank()
+    zigzag(sw, .85, .04, 11, gilt, 2.6)
+    n = 8
+    for i in range(n + 1):
+        c = i / n
+        fill(sw, [(c - .014, .84), (c + .014, .84), (c + .02, .69), (c - .02, .69)], gilt)
+        fill(sw, [(c + .5 / n - .018, .7), (c + .5 / n + .018, .7), (c + .5 / n + .018, .47), (c + .5 / n - .018, .47)], dull)
+        fill(sw, [(c - .03, .66), (c + .03, .66), (c + .03, .6), (c - .03, .6)], copper)
+        fill(sw, [(c - .044, .595), (c + .044, .595), (c + .044, .515), (c - .044, .515)], gilt if i % 2 else dull)
+        fill(sw, [(c + .5 / n - .044, .505), (c + .5 / n + .044, .505), (c + .5 / n + .044, .42), (c + .5 / n - .044, .42)], dull if i % 2 else gilt)
+        fill(sw, [(c - .012, .505), (c + .012, .505), (c + .02, .42), (c - .02, .42)], copper)
+        fill(sw, [(c - .017, .41), (c + .017, .41), (c + .008, .08), (c - .008, .08)], gilt)
+
+    se = blank()
+    fill(se, [(0, .84), (1, .84), (1, .76), (0, .76)], dull)
+    for v in (.775, .795, .815): zigzag(se, v, .015, 22, ground, 2.4)
+    for k, v in enumerate((.745, .725, .705, .688)): path(se, [(0, v), (1, v)], copper if k % 2 else gilt, 3)
+    for i in range(9):
+        for v, o in ((.65, 0), (.575, .5)):
+            c = (i + o) / 8
+            fill(se, [(c - .038, v), (c, v + .036), (c + .038, v), (c, v - .036)], gilt if (i + (o > 0)) % 3 else copper)
+    for i in range(25): path(se, [(i / 24, .52), (i / 24, .4 - .16 * (i % 3 == 0))], copper if i % 3 else dull, 2.2)
+
+    roll = np.random.default_rng(5)
+    out = {}
+    for k, im in dict(NE=ne, NW=nw, SW=sw, SE=se).items():
+        im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)
+        # Hand-laid enamel: the tone drifts and each line is a little uneven.
+        g = cv2.resize(roll.normal(0, 1, (H // 5, W // 5)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+        out['jar' + k] = np.clip(im * (1 + .1 * g[..., None]), 0, 255)
+    return out
+
+
+images |= jars()
+images |= over_door()
 images['letters'], images['shown'] = lettered(), workshop(1)
 images['pylon'] = pylon()
 

@@ -231,6 +231,7 @@ function exposure(id: string) {
     case 'A47169S':
     case 'A47170':
     case 'A47171':
+    case 'A47172':
     case 'A47125S':
     case 'A73775XS':
     case 'A73293':

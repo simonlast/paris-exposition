@@ -109,9 +109,12 @@ export const seats: Seat[] = [
   [-44.5, 343.35, 118],
   [-45.55, 342.2, 160],
   [-45.87, 332.23, 78],
-  [-35.0, 335.5, 262],
-  [-35.2, 336.55, 288],
-  [-35.3, 338.6, 250, 'folded'],
+  [-36.6, 334.9, 262],
+  [-36.75, 336.3, 288],
+  [-36.4, 338.6, 250, 'folded'],
+  // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
+  // the paving below, which A47058S and A46722S show clear.
+  [-28.2, 326.9, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
   [157.5, -103.8, 84, 'arm'],
   [154.2, -104.05, 98, 'arm'],

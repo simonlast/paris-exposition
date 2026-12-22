@@ -58,7 +58,7 @@ const L = pitch,
   slate = 0x3c3f40
 type Side = 'west' | 'east'
 
-function post(side: Side, z: number, i: number) {
+export function post(side: Side, z: number, i: number) {
   const turn = i % 2 === 0
   relief('gallery-post-' + side + turn, () => postStone(side, turn), 0, 0, z, 1, 1, 1, 0xffffff)
   relief('gallery-bands-' + side, () => postBands(side), 0, 0, z, 1, 1, 1, 0xffffff)
