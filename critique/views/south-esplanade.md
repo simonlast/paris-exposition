@@ -388,6 +388,41 @@ layout 3 · shape 3 · art 4 · materials 3.5 · planting 2 · light 2 · beauty
 
 **Next:** Rebuild the arch as one closed solid with a true curve and sharp red marble.
 
+## A45494
+
+**Collectionneur · From the Nymphéas** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45494.webp" width="300" alt="Photograph A45494"> | <img src="../../critique/pictures/A45494/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45494/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45494/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 59 | 59 | 58 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Two mosaic arches in the left foreground: the photograph shows red, finely broken mosaic with pale veins and a dark side face with bold dotted lines. The scene has blurred brown blotches like rusty metal, and the near arch is built of thick overlapping boxes with jagged inner steps.
+2. Crouching figures on the arches: the photograph shows modelled, natural bodies, the near one curled with its head bent well down. The scene has smooth gold dolls with ball heads and sausage limbs, sitting upright.
+3. Drum frieze and statue group on the white pavilion: the photograph shows low, delicate, crowded carving and slim, graceful standing figures. The scene's frieze has fewer, thicker, cut-out figures with gaps between them, and the group is squat and lumpy.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2.5
+
+1. The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces
+2. Front arch is brown boxes with scattered triangles; the plate has bulging glazed veined blocks with looping rows of round beads
+3. The camera crops the small arch and its round step; the long low wall is nearly lost and the step is flat
+4. Relief on the round salon is puffy faceless mannequins, widely spaced; the plate is shallow, crowded and varied
+5. Gallery roof at the right shows leaves through it between floating strips; eaves have scallops instead of a fine diamond lattice, brackets and a second notice board are not in the plate
+6. Janniot's group melts at the raised arm and hair, folds without cut edges
+7. Road is smeared in bands; ropes and a dark curved object clutter the arch opening
+8. Curtains are regular stripes with almost no reflection in front
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Brick arch | fail | fail | bald glossy figure |
+| Gallery at the right | fail | fail | see-through roof |
+
+**Next:** The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces
+
 ## A45506
 
 **Studium Louvre · Entrance side** · matters 4 of 5
@@ -1343,21 +1378,6 @@ layout 1 · shape 1.5 · art 2 · materials 3 · planting 2.5 · light 2 · beau
 7. Ground is smooth beige; a stray dashed light streak lies in the shade
 
 **Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
-
-## A45494
-
-**Collectionneur · From the Nymphéas** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45494.webp" width="300" alt="Photograph A45494"> | <img src="../../critique/pictures/A45494/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45494/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45494/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 59 | 59 | 58 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Two mosaic arches in the left foreground: the photograph shows red, finely broken mosaic with pale veins and a dark side face with bold dotted lines. The scene has blurred brown blotches like rusty metal, and the near arch is built of thick overlapping boxes with jagged inner steps.
-2. Crouching figures on the arches: the photograph shows modelled, natural bodies, the near one curled with its head bent well down. The scene has smooth gold dolls with ball heads and sausage limbs, sitting upright.
-3. Drum frieze and statue group on the white pavilion: the photograph shows low, delicate, crowded carving and slim, graceful standing figures. The scene's frieze has fewer, thicker, cut-out figures with gaps between them, and the group is squat and lumpy.
 
 ## A45489
 

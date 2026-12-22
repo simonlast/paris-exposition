@@ -6430,7 +6430,7 @@
  "A45494": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces",
   "simon": [],
   "verdicts": [
    {
@@ -6443,6 +6443,45 @@
      "Drum frieze and statue group on the white pavilion: the photograph shows low, delicate, crowded carving and slim, graceful standing figures. The scene's frieze has fewer, thicker, cut-out figures with gaps between them, and the group is squat and lumpy."
     ],
     "holds": "The white pavilion's steps, drum, tall windows and porches are convincing in shape and position."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces",
+     "Front arch is brown boxes with scattered triangles; the plate has bulging glazed veined blocks with looping rows of round beads",
+     "The camera crops the small arch and its round step; the long low wall is nearly lost and the step is flat",
+     "Relief on the round salon is puffy faceless mannequins, widely spaced; the plate is shallow, crowded and varied",
+     "Gallery roof at the right shows leaves through it between floating strips; eaves have scallops instead of a fine diamond lattice, brackets and a second notice board are not in the plate",
+     "Janniot's group melts at the raised arm and hair, folds without cut edges",
+     "Road is smeared in bands; ropes and a dark curved object clutter the arch opening",
+     "Curtains are regular stripes with almost no reflection in front"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Brick arch",
+      "real": false,
+      "true": false,
+      "worst": "bald glossy figure"
+     },
+     {
+      "name": "Gallery at the right",
+      "real": false,
+      "true": false,
+      "worst": "see-through roof"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -7138,7 +7177,7 @@
  "A45532S": {
   "owner": "Gardens by the bridge",
   "matters": 3,
-  "next": "",
+  "next": "A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs",
   "simon": [],
   "verdicts": [
    {
@@ -7151,6 +7190,45 @@
      "The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings."
     ],
     "holds": "The stepped building with hedges, the white tower with three capped piers and the gilt figures on columns are all recognisable."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs",
+     "Jars are narrow pears with a long neck; the plate has broad globes with a rolled lip. The left jar is missing",
+     "Creepers are four thin columns under a bare pergola; the plate is smothered in climbing roses",
+     "Tablet, pillar figures and the vessels of the wine tower are different, waxy works: blank face, lumpy clay, plain blocks for swags",
+     "Leaded glass is a repeating diamond wallpaper; the plate has tall jagged peaks over fan shapes",
+     "Large moulded stone base and block at the left are missing",
+     "Ground is beige blotches; a grass wedge juts into the path and an extra post stands at the lower right",
+     "Fence is an even row of thin bars; the plate has bays of four between thick posts"
+    ],
+    "holds": "First critique, without walking views, on lambert 68e6dcfc, live in release 20.",
+    "close": [
+     {
+      "name": "Creepers and terrace windows",
+      "real": false,
+      "true": false,
+      "worst": "thin columns instead of roses"
+     },
+     {
+      "name": "Jar and carved tablet",
+      "real": false,
+      "true": false,
+      "worst": "wall across the view"
+     }
+    ]
    }
   ],
   "pictures": [

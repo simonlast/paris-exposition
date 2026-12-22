@@ -539,6 +539,41 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 
 **Next:** The archer is broken: a square-topped thigh tube stands in front of the belly, the elbows have stepped collars, the head is a faceted ball and the bronze has wood grain. The plate has one slim body on tiptoe, both arms together, with a long tapering shaft.
 
+## A45532S
+
+**La Maîtrise · North side** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45532S.webp" width="300" alt="Photograph A45532S"> | <img src="../../critique/pictures/A45532S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45532S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45532S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 38 | 37 | 33 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The camera is misplaced, too far back and off to one side. The big jars and railings that frame the photograph are small and distant, and an empty floor, extra railing posts and steps fill the foreground.
+2. At right the photograph has dense dark shrubs and tall trees behind the jar and the carved pillar. The scene has almost no planting there, with a large extra building at the right edge and city roofs and chimneys on the skyline.
+3. The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
+2. Jars are narrow pears with a long neck; the plate has broad globes with a rolled lip. The left jar is missing
+3. Creepers are four thin columns under a bare pergola; the plate is smothered in climbing roses
+4. Tablet, pillar figures and the vessels of the wine tower are different, waxy works: blank face, lumpy clay, plain blocks for swags
+5. Leaded glass is a repeating diamond wallpaper; the plate has tall jagged peaks over fan shapes
+6. Large moulded stone base and block at the left are missing
+7. Ground is beige blotches; a grass wedge juts into the path and an extra post stands at the lower right
+8. Fence is an even row of thin bars; the plate has bays of four between thick posts
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Creepers and terrace windows | fail | fail | thin columns instead of roses |
+| Jar and carved tablet | fail | fail | wall across the view |
+
+**Next:** A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
+
 ## A45568S
 
 **Place Clichy · Archer** · matters 3 of 5
@@ -603,21 +638,6 @@ layout 1.5 · shape 3.5 · art 3.5 · materials 3 · planting 2 · light 2 · be
 7. Paving is an even ruled grid, lettering too thick
 
 **Next:** Sculpt the archer as one bronze body with a face and hands.
-
-## A45532S
-
-**La Maîtrise · North side** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45532S.webp" width="300" alt="Photograph A45532S"> | <img src="../../critique/pictures/A45532S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45532S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45532S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 38 | 37 | 33 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The camera is misplaced, too far back and off to one side. The big jars and railings that frame the photograph are small and distant, and an empty floor, extra railing posts and steps fill the foreground.
-2. At right the photograph has dense dark shrubs and tall trees behind the jar and the carved pillar. The scene has almost no planting there, with a large extra building at the right edge and city roofs and chimneys on the skyline.
-3. The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings.
 
 ## A45547
 
