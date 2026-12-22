@@ -3,6 +3,21 @@ import type { Target } from './future.ts'
 // Colour plates from the source catalogue. Only the reduced picture is held.
 export const archiveSources: Target[] = [
   {
+    id: 'pc-christofle',
+    title: 'Pavilion of Christofle and Baccarat',
+    kind: 'Period photograph',
+    source: 'https://www.ngv.vic.gov.au/explore/collection/work/80193',
+    credit: 'A.N., Paris, 1925 · National Gallery of Victoria, Melbourne',
+    locator: 'pc-christofle',
+    question: 'Which of the southern plots did Christofle and Baccarat take?',
+    related: 'A45593S',
+    preview: 'photos/pc-christofle.jpg',
+    full: 'photos/pc-christofle.jpg',
+    size: '1280 × 820',
+    license: 'Public domain',
+    licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  {
     id: 'A45560S',
     title: 'Studium Louvre and the Bourgogne tower',
     kind: 'Period photograph',

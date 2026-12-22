@@ -530,7 +530,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
       // The one by the door of Studium Louvre has a single lantern. See avenueLamps.ts.
-      if (z < 244 && !(z === 219 && s < 0))
+      // Nor does the postcard of Christofle show one at its door.
+      if (z < 244 && !((z === 219 || z === 142) && s < 0))
         lamp(z < 100 ? s * 7.7 : s < 0 ? mallKerbs[0] - 1.4 : mallKerbs[1] + 1.4, z, 6.3, 0, true)
     }
     if (s === 1) {

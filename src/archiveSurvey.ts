@@ -5,6 +5,24 @@ import type { Match } from './matches.ts'
 // largest difference still to correct.
 export const survey: (Match & { scope: string })[] = [
   {
+    id: 'pc-christofle',
+    name: 'Christofle and Baccarat · From the avenue',
+    stop: 0,
+    ref: '45',
+    x: 1.3,
+    y: 1.72,
+    z: 156.0182,
+    eye: 1.8553,
+    yaw: -50.4217,
+    pitch: 0.8563,
+    roll: 0.1595,
+    fov: 34.0561,
+    shift: 0.1502,
+    aspect: 1280 / 820,
+    preview: true,
+    scope: 'Piers, porch, carvings, globes and beds · most lines of the craftsmen’s lists cannot be read',
+  },
+  {
     id: 'A45560S',
     name: 'Louvre · From the avenue',
     stop: 0,

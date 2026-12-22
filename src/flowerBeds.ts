@@ -685,18 +685,19 @@ const buffs = [0xe8d3a8, 0xe0be82, 0xe9dcc0, 0xd9a866, 0xe3c49a, 0xd08f58]
 const shells = [0xeee6e2, 0xdcc3cc, 0xc7b2d2, 0xd9a5ae, 0xf1ece4]
 
 // Petunias heaped in a pot with nasturtium leaves trailing over its lip.
-// `radius` is that of the soil and `rim` the top of the lip. A45514.
+// `radius` is that of the soil and `rim` the top of the lip. No leaves hang in
+// the direction `bare`, in radians from x toward z. A45514.
 export function petuniaPot(
   x: number,
   z: number,
   radius: number,
-  { y, rim, colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1], trail = true, scale = 1 }: { y: number; rim: number; colours?: number[]; trail?: boolean; scale?: number },
+  { y, rim, colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1], trail = true, bare }: { y: number; rim: number; colours?: number[]; trail?: boolean; bare?: number },
 ) {
   const r = dice(x + y, z)
   const ring = (n: number, out: number, tilt: number, size: number, from = y): Seedling[] =>
     Array.from({ length: n }, (_, i) => {
       const a = (6.283 * (i + 0.7 * r())) / n + 3 * out
-      const s = scale * size * (0.85 + 0.3 * r())
+      const s = size * (0.85 + 0.3 * r())
       return {
         x: x + out * radius * Math.cos(a),
         y: from - 0.01,
@@ -709,9 +710,9 @@ export function petuniaPot(
       }
     })
   const k = radius / 0.3
-  grow('petunia', [...ring(1, 0, 0, 0.95 + 0.25 * k), ...ring(Math.round((3 + 3 * k) / scale), 0.6, 0.35, 0.8 + 0.2 * k)])
+  grow('petunia', [...ring(1, 0, 0, 0.95 + 0.25 * k), ...ring(Math.round(3 + 3 * k), 0.6, 0.35, 0.8 + 0.2 * k)])
   if (!trail) return
-  const n = Math.round((9 * k + 3) / scale ** 0.5)
+  const n = Math.round(9 * k + 3)
   grow(
     'potTrail',
     Array.from({ length: n }, (_, i) => {
@@ -721,10 +722,14 @@ export function petuniaPot(
         x: x + out * radius * Math.cos(a),
         y: rim - 0.03,
         z: z + out * radius * Math.sin(a),
-        size: scale * (1 + 0.35 * r()),
-        height: scale * (0.9 + 0.5 * r()),
+        size: 1 + 0.35 * r(),
+        height: 0.9 + 0.5 * r(),
         turn: Math.atan2(Math.cos(a), Math.sin(a)) + 0.5 * (r() - 0.5),
       }
+    }).filter(({ x: u, z: v }) => {
+      if (bare === undefined) return true
+      const off = Math.atan2(v - z, u - x) - bare
+      return Math.cos(off) < 0.72
     }),
   )
 }

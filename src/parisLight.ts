@@ -181,6 +181,9 @@ function exposure(id: string): {
       return { sun: paris(200, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
     // The Louvre in June and the gallery gable in September, both under a veiled
     // sky with few shadows.
+    // A postcard under a thin veil of cloud, brightest on the avenue front.
+    case 'pc-christofle':
+      return { sun: paris(173, 8.6), haze: 0.7, strength: 2.7, sky: 0.95, environment: 0.8 }
     case 'A45560S':
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':

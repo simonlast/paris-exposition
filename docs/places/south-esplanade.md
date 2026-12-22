@@ -7,17 +7,20 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | What | Where |
 |---|---|
 | Diamantaires (36) | -50.5, 267.5 |
-| Iron gateways west of it | Near jambs at (-61.2, 263.4) and (-61.45, 249), on low terraces. `ironGateSites.ts` |
+| Iron gateways by the Diamantaires | -60.1, near jambs at z 268.7 and 259. `ironGateSites.ts` |
+| Balustrade before the brick pavilion | z 251.3, x -65.5 to -58.9 |
+| Lamp at the Studium Louvre's door | -16.25, 221.3 |
+| Concrete post north of the lawn | -41, 255.6 |
 | Goldscheider (41) | -20, 206.3, front to the avenue |
 | Copenhagen | -46, 189.3 and -46, 155.8 |
-| Plot 45 | -20, 137.6 |
+| Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
+| Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
 | French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 42.98. The eave reaches 1 m past the posts |
 | Foreign gallery (8) | Posts on x -41.63, every 6.36 m from z 307.2. Wall on -45.47. The middle of its sculpture court lies on the axis of Vacherot's garden. The wine tower north of it stands at (-54.47, 295.3) |
 | Nancy (14) | 23.49, 392. The round hall is open from front to back |
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
 | Collectionneur (19) | Centre line x -26.63, garden front z 326.4. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-1.87, 4.01) |
 | Vacherot's garden | Centre (-26.63, 335.79), paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
-| Refreshment stand by the Louvre | (-50.2, 248), roof 3.4 m square, from A45560S and A47963 |
 | Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart. Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
@@ -35,8 +38,6 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - `cathedralGlass.ts` is see-through amber wire glass. Its shadow drops every other texel, so half the sun comes through.
 - The Diamantaires' frieze is traced as real relief in `diamantaireFrieze.ts`, from faces squared up at 500 px a metre.
 - `tools/pavilion_panels.py` squares up a wall panel through a fitted camera. `tools/plate_fit.py` solves cameras and sizes together.
-- Pavilion 18 has a narrow slated arm from x 17.2 to 32.4 with its ridge on z 316, 7.5 m high at the ends and 9.8 m in the middle, crossed by the gables. A47971S and A45557S were read together.
-- The free posts of the western courts stand at x -46.1, the wall of the halls at -45.47.
 - After adding or moving a building run `tools/bounce.mjs`, `tools/bounce.py`, `npm run shelter` and `tools/groundZones.mjs`.
 - Large Albert-Kahn scans sit behind the `data-url` on the museum's document page.
 - Plan II of the official report (plate 0013, 1:400) gives true sizes at this end. Photographs taken in one closed place give shape but not size: the Cour des Métiers was fitted 10% too large until the plan was laid over it.
@@ -54,6 +55,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees stand in `martelTrees.ts`. The lowest tier and the far sides are inferred.
+- Christofle and Baccarat: the north end, the back, the walled bed behind it and the rooms are inferred or missing. The hall had a fountain chandelier by Baccarat under the dome; it can't be entered yet. Most lines of the two craftsmen's lists can't be read.
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
 - Differences from the air photograph, not yet built: the dome of Fontaine, Mulhouse 17 m wide.
 - A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
