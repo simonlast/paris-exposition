@@ -1,3 +1,6 @@
+import { africaHit } from '../albert/africaPlan.ts'
+import { maghrebHit } from '../albert/maghrebPlan.ts'
+import { hall as horticulture, hallHit } from '../albert/hallPlan.ts'
 import type { Place } from '../model.ts'
 import { outerHit, outerPlots } from '../outer/plan.ts'
 import { monacoHit } from './monacoPlan.ts'
@@ -202,7 +205,7 @@ function gate(x: number, z: number, pad: number) {
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
   p.ref in outerPlots ||
-  ['64', '65', '66', '68'].includes(p.ref) ||
+  ['123', '124', '125', '64', '65', '66', '68'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -238,6 +241,9 @@ export function coursHeight(x: number, z: number) {
 }
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
+  if (p.ref === '124') return maghrebHit(x, z, pad)
+  if (p.ref === '125') return africaHit(x, z, pad)
+  if (p.ref === '123') return hallHit(x, z, pad)
   if (p.ref in outerPlots) return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
@@ -266,7 +272,9 @@ const solid = (p: number[], x: number, z: number, w: number, d: number, h: numbe
 })
 const plot = [204.45, -121.73],
   japan0 = [japanSite.x, japanSite.z]
+const hallWall = { x: horticulture.box.x, z: horticulture.box.z, w: horticulture.long, d: 2 * horticulture.half, h: 5, rot: horticulture.bearing }
 export const coursWalls = [
+  hallWall,
   // Poland, open along its axis and in the painted hall.
   ...[-1, 1].flatMap((s) => [
     solid(plot, -5.27, s * 5.1, 27, 0.5, 6),

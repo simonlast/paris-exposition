@@ -5,7 +5,11 @@ import { coursFrames } from './cours/index.ts'
 import { monaco } from './cours/monaco.ts'
 import { bedding } from './cours/monacoGarden.ts'
 import { sweden, swedishPots } from './cours/sweden.ts'
+import { patioPlants } from './gates/patioBeds.ts'
 import { within } from './kit.ts'
+import { maghrebPlants } from './albert/maghrebPlants.ts'
+import { africaPlants } from './albert/africaPlants.ts'
+import { hallPlants } from './albert/hallPlants.ts'
 
 // Potted flowers of Sweden and Monaco, each in the frame of its pavilion.
 // Orange scarlet, as the red grains of the autochromes render it.
@@ -17,6 +21,10 @@ const mixed = (i: number) => {
 const lean = (x: number, z: number) => new T.Vector3(x, 1, z).normalize()
 
 export function coursBeds() {
+  patioPlants()
+  africaPlants()
+  maghrebPlants()
+  hallPlants()
   const frames = coursFrames()
   // A45691. No two pots are of a height. The fifth is the fullest, and the
   // one nearest the camera holds a cutting of three or four leaves.
