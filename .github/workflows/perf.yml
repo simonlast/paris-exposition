@@ -32,7 +32,7 @@ permissions:
   contents: read
 concurrency:
   # On main a running measurement finishes, and only the newest release waits.
-  group: perf-${{ github.ref }}-${{ inputs.measure }}
+  group: perf-${{ github.ref }}-${{ inputs.measure }}-${{ inputs.only }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   gpu:

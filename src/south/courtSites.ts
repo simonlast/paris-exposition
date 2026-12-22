@@ -50,7 +50,7 @@ export const yard = {
   // Middle piers of the open north side. A46172S looks past them freely.
   pier: 4.4,
 }
-export const fountain = { x: -0.1, z: 490.8, height: 14.69, rim: 7.85, band: 9 }
+export const fountain = { x: -0.1, z: 490.8, height: 14.69, rim: 6.4, edge: 7.85 }
 
 // Side galleries and back range, in metres. The parapet is 7.4 m high.
 export const range = { inner: 15.35, outer: 26.1, from: 509.6, south: 572.3, top: 7.4 }
@@ -95,7 +95,7 @@ export const solids: Record<string, Solid[]> = {
   ],
   '4E': [{ x: 0, z: 0, w: range.outer - range.inner, d: range.south - range.from }],
   '4W': [{ x: 0, z: 0, w: range.outer - range.inner, d: range.south - range.from }],
-  '9': [{ x: 0, z: 0, r: fountain.band }],
+  '9': [{ x: 0, z: 0, r: fountain.rim }],
 }
 export const moves: Record<string, Move> = {
   '1': { ...centre, w: 31, d: 62, h: 9 },
