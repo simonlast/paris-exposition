@@ -254,6 +254,14 @@
         "shape": 3.5,
         "air": 3.0,
         "first": "The radiator's solid hexagons and plank top"
+      },
+      "A47065X": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "Smooth grey stone, then the smeared blue pool rim"
       }
     },
     "walk": {

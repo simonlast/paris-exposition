@@ -359,6 +359,39 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** The laurel's leaves are flat, folded, pointed pieces like ivy; the photograph has narrow, blunt leaves in upright sprays on a slimmer cone that narrows into the flowers
 
+## A47065X
+
+**Sèvres · The garden and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
+| Outline score |  |
+
+**release 29, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed
+2. The pool rim is smeared violet-blue without joints; the photograph has small separate blue-green glazed tiles and a pale stone strip inside
+3. A leafy bush, a blue jar and a third urn fill the left edge where the photograph is open
+4. The urns' crown is a squat stepped pyramid of scrolls; the photograph has a tall central stem, two high upright lobes and small low outer ones. The ribs below shimmer
+5. The hall front: a puffy figure on a brown hole in a heavy frame instead of shallow crisp relief on the wall's own stone; the round fluted columns beside the door are a flat striped wall; the vase in the doorway is missing
+6. The ground is marble crazy paving with patches; the photograph has pale even gravel
+7. The fountain's basin is a small bowl under flowers; the photograph has a broad straight-sided green trough
+8. At the right a stepped pier with a sagging roll stands for a low curved jointed bench; the flagpole is missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tower with belvederes | fail | fail | the cornices break into dotted white lines |
+| Great urns on their piers | fail | fail | the crown is a squat stepped pyramid |
+| Clipped balls and yew cones | fail | fail | comb-like brown bars on the kerb, flat leaves in the corner |
+| Pool rim of blue tiles | fail | fail | smeared streaks without joints |
+| Fountain and red flowers | fail | fail | small round bowl; thick wire outlines for faint incised figures |
+| Hall front, medallion and vase | fail | fail | a soap-like figure in a heavy oval frame |
+
+**Next:** Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed
+
 ## A45415
 
 **Wine tower · Sculpture court** · matters 4 of 5
@@ -3269,17 +3302,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47131S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47131S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47131S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47131S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 79 | 78 | 78 | 78 | 78 |
-
-## A47065X
-
-**Sèvres · The garden and the wine tower** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
-| Outline score |  |
-
-**Next:** The cones are broader than in the plate, and the pools have no lilies yet.
 
 ## A47066
 

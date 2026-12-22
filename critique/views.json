@@ -22120,9 +22120,73 @@
  "A47065X": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "The cones are broader than in the plate, and the pools have no lilies yet.",
+  "next": "Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed",
+     "The pool rim is smeared violet-blue without joints; the photograph has small separate blue-green glazed tiles and a pale stone strip inside",
+     "A leafy bush, a blue jar and a third urn fill the left edge where the photograph is open",
+     "The urns' crown is a squat stepped pyramid of scrolls; the photograph has a tall central stem, two high upright lobes and small low outer ones. The ribs below shimmer",
+     "The hall front: a puffy figure on a brown hole in a heavy frame instead of shallow crisp relief on the wall's own stone; the round fluted columns beside the door are a flat striped wall; the vase in the doorway is missing",
+     "The ground is marble crazy paving with patches; the photograph has pale even gravel",
+     "The fountain's basin is a small bowl under flowers; the photograph has a broad straight-sided green trough",
+     "At the right a stepped pier with a sagging roll stands for a low curved jointed bench; the flagpole is missing"
+    ],
+    "holds": "Tower, urns, stepped fountain, clipped balls and yew stand where the photograph has them, and the pots carry their relief",
+    "close": [
+     {
+      "name": "Tower with belvederes",
+      "real": false,
+      "true": false,
+      "worst": "the cornices break into dotted white lines"
+     },
+     {
+      "name": "Great urns on their piers",
+      "real": false,
+      "true": false,
+      "worst": "the crown is a squat stepped pyramid"
+     },
+     {
+      "name": "Clipped balls and yew cones",
+      "real": false,
+      "true": false,
+      "worst": "comb-like brown bars on the kerb, flat leaves in the corner"
+     },
+     {
+      "name": "Pool rim of blue tiles",
+      "real": false,
+      "true": false,
+      "worst": "smeared streaks without joints"
+     },
+     {
+      "name": "Fountain and red flowers",
+      "real": false,
+      "true": false,
+      "worst": "small round bowl; thick wire outlines for faint incised figures"
+     },
+     {
+      "name": "Hall front, medallion and vase",
+      "real": false,
+      "true": false,
+      "worst": "a soap-like figure in a heavy oval frame"
+     }
+    ]
+   }
+  ],
   "pictures": []
  },
  "A47976": {
