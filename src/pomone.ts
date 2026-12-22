@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { pomoneNames } from './pomoneNames.ts'
 import lights from './pomonePanels.json' with { type: 'json' }
 import * as T from 'three'
-import { spread } from './signs/block.ts'
+import { block, spread } from './signs/block.ts'
 import { solid } from './signs/solid.ts'
 import { within, closeCity } from './kit.ts'
 import { places, pomoneFront, rad } from './model.ts'
@@ -984,6 +984,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       -Math.atan2(dx, dy),
     )
   }
+  const signs: T.BufferGeometry[] = []
   // Slim flat letters of one even strip. They stand free, so no wall takes
   // their shadow. Edges of the two door names are read from A47152S.
   function letters(
@@ -995,10 +996,25 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     thickness = 0.017,
     finish = steel,
   ) {
-    const g = solid(spread(text, 0, 0, width, height, height * 0.1), -thickness / 2, thickness / 2)
-    // The metal reads chart coordinates, which these small parts do not use.
-    g.setAttribute('uv', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2))
-    place(g, lead, 0, y, depth, 1, 1, 1, finish)
+    // The signs on the walls keep one even pitch, which A45587S confirms for
+    // the last letters. The names in the glass are spaced by eye.
+    const pitch = width / text.length
+    const forms =
+      finish === steel
+        ? spread(text, 0, 0, width, height, height * 0.1)
+        : [...text].flatMap((c, i) => {
+            const x = pitch * (i + 0.12) - width / 2
+            return c === ' ' ? [] : block(c, x, x + pitch * 0.76, 0, height, { s: height * 0.11 })
+          })
+    const g = solid(forms, depth - thickness / 2, depth + thickness / 2)
+    g.translate(0, y, 0).applyMatrix4(local)
+    // All of them share one draw and the metal of the names in the glass.
+    const c = new T.Color(finish)
+    const count = g.attributes.position.count
+    const paint = new Uint8Array(count * 3)
+    for (let i = 0; i < count; i++) paint.set([c.r * 255, c.g * 255, c.b * 255], i * 3)
+    g.setAttribute('color', new T.BufferAttribute(paint, 3, true))
+    signs.push(g)
   }
   function glasswork() {
     // The glass field, slender second set of cames and heavy main arcs
@@ -1545,6 +1561,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const metal = lead.clone()
     metal.vertexColors = true
     place(batch, metal, 0, 0, 0, 1, 1, 1, 0xffffff)
+    const lettering = mergeGeometries(signs)
+    lettering.name = 'Pomone signs'
+    place(lettering, metal, 0, 0, 0, 1, 1, 1, 0xffffff)
     // A narrow mortise at each stop, and the deep threshold of the
     // dark exit. Recess the material behind the return of the metal.
     box(-1.54, 1.42, 6.893, 1.052, 0.034, 0.424, frame)
