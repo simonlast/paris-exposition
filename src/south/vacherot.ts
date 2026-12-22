@@ -1281,6 +1281,21 @@ function planted(n: number) {
   else
     for (const [x, z] of [[2.95, 4.35], [3.35, 4.75], [2.7, 4.8], [4.35, 2.95], [4.75, 3.35], [4.8, 2.7]])
       heap('caneRose', x, z, 0.62, 0.56, { y: turf(x, z) - 0.01, tall: 0.6, size: 1.15, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
+  // A46722S has low roses with labels here in June. By late summer, in A45514,
+  // they had gone out of flower between the pale bushes.
+  if (avenue)
+    for (const [x, z] of [[2.35, 4.0], [2.62, 4.75], [4.0, 2.35], [4.75, 2.62]])
+      heap('caneRose', x, z, 0.5, 0.46, { y: turf(x, z) - 0.01, tall: 0.5, size: 1, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
+  // A bank of big leaves closes the border against the hedge. A46722S.
+  const leafy = [
+    ...run(2.7, 7.7, 0.34, 7.72, 0.2, 1.5, 1.45),
+    ...run(2.9, 7.4, 0.36, 7.4, 0.2, 1.25, 1.15),
+  ]
+  beds('broadleaf', leafy)
+  beds(
+    'broadleaf',
+    leafy.map(([x, z, size, tall]) => [z, x, size, tall]),
+  )
   grow(
     'spruce',
     [
