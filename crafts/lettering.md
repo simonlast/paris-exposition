@@ -87,7 +87,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. The glass is with the south esplanade thread, in `src/south/diamantaires.ts` |
 | Ruhlmann | A45579S | Thin tube in a wire frame | Done |
 | Pomone, Au Bon Marché | A47152S, A45587S | Channels with a row of small round lamps in every stroke of POMONE and AU BON MARCHE; plain metal for the rest | Done. Depth of the channel inferred |
-| Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Next |
+| Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Lina Mouton, Siegel, Ecker, Delza, Gimel, L'Acropole, Devambez and Paul-René checked. The rest is next |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
 | Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
 | L'Esprit Nouveau | See research/atlas/outer.md | Paint and stencil | Done by the outer pavilions thread, in `src/outer/espritNouveau.ts` |
@@ -104,5 +104,8 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Algeria | A48006S | Dark tile on a cream tile board | Done. Four letters measured, the first three follow them |
 | Copenhagen | CNAM-II-74, La Construction moderne plates 137 and 138 | Thin gilt letters on the blue band | Done on the south pavilion. After ROYALE the wording is worked out from its length. The north pavilion's name is inferred |
 | Spain | A45542S, the museum's 2048 pixel copy | Glazed letters in bronze and gold, 3.6 cm off the wall, S with two curls | Done. The painted signature of the architect is beside the right column. ARQUITECTO is read from its last five letters |
+| Éditions Albert Lévy | A45420S | Heavy pale letters 10 cm deep on a dark board | Done, every letter measured |
+| Toy village | A45675S, A47188S, A47198S | Orange paint with a dark edge on the wall, white on the gate plates, brush letters on the shop plates | Done. Two shop plates carry more words that cannot be read. La Pergola by the outline thread, traced |
+| Poiret's carousel, Parc d'Attractions | A45420S | Painted band and board | Done by the river thread, measured |
 | Netherlands | A45545, A45546, RP-F-2012-96-157 | Painted blocks on a board | Done, shapes by the Cours-la-Reine thread |
 | Monaco | A45403 | | With the murals thread |

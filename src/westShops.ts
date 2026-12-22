@@ -67,7 +67,7 @@ export function pairedShop(
     put(plane, m.glass.siegel.material, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)
     metal(-0.031, 0.52, -1.451, 2.095, 0.019, 0.034)
     metal(0, 3.74, -0.205, 2.22, 0.052, 0.066)
-    put(siegel, m.ceramic, 0xe9e3d5, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
+    put(siegel, m.ceramic, 0xdcc3ab, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
     put(rearDisplay(), cloth, 0xffffff, offset, 0, -1.84, 1, 1, 1)
     put(chain, bronze, 0xe9debc, offset, 0, 0, 1, 1, 1)
 
@@ -206,7 +206,7 @@ export function pairedShop(
     face(cube, bronze, dark, span / 2, 0.261, 0, span, 0.046, 0.061)
     // Collas separates the bright R FILS from the reflected roof. The
     // letter backs meet the actual pane with no opaque panel in between.
-    face(ecker, m.opal, 0xdbd4c7, span - 0.212, 2.578, 0.012, 0.307, 1.644, 0.024)
+    face(ecker, m.opal, 0xe2e4e4, span - 0.212, 2.578, 0.012, 0.307, 1.644, 0.024)
     // Pale left reveal and the return to the right jamb.
     bar(stone, pale, -1.699, 1.93, -0.792, 0.077, 3.41, 1.565)
     // Collas shows the dark neighbouring display raised above the main
