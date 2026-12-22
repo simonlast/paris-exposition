@@ -6777,6 +6777,33 @@
      "See-through slit beside the door panel shows sky from a few steps to the side"
     ],
     "holds": "Round blue columns with tall touching medallions and pale bases, beaded capitals, jointed platform and flags that stay on their poles."
+   },
+   {
+    "release": "esplanade 187d5192",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The dome is chalk-white opaque board with near-black, ruler-straight ribs; the plate has thin pale ribs on grey, softly lit panes",
+     "Relief frieze is smooth discs with evenly rounded edges and one tone, and the column ornaments are one coiled oval repeated, soft like clay",
+     "The large window is a blank grey board and the side windows are opaque; the plate shows glass one can see through at the right",
+     "A slit of open sky shows through the joint between wall and side window",
+     "1925 is a thin scrawl, not the plate's rounded numerals, and the door notice is an empty slab",
+     "The garland is a bare wire with sparse yellow leaf chips; the plate shows only a faint swag",
+     "The mast is a thin dark spike without its broad pale base; the kiosk is too dark and hard-edged",
+     "Flags are stiff folded sheets; brick reads as a printed pattern",
+     "Chairs stand in other places than in the plate, and the plate shows no row of posts and chain at the right"
+    ],
+    "holds": "The tiled kiosk, masts and swag of the plate, a pale brick front and quieter amber hoods."
    }
   ],
   "pictures": [
