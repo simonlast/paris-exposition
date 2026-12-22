@@ -7,6 +7,9 @@ import { grandPalais } from './grandPalais.ts'
 import { invalides } from './invalides.ts'
 import { concordeSquare, eiffel, horizon, leftBank, rightBank, westBridges } from './landmarks.ts'
 import { Mass, massMaterial } from './mass.ts'
+import { plainRoofs } from './plainRoofs.ts'
+import { station } from './station.ts'
+import { petitPalais } from './petitPalais.ts'
 
 // Distant water seen from the middle of the bridge mirrors only this layer.
 export const skyline = 22
@@ -28,6 +31,9 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
   raise('Invalides', near, invalides)
   const palais = raise('Grand Palais', near, grandPalais)
   palais.castShadow = true
+  raise('Petit Palais', near, petitPalais).castShadow = true
+  raise('Invalides station', near, station).castShadow = true
+  raise('Pavilion roofs', near, plainRoofs).castShadow = true
   raise('Left bank monuments', near, leftBank)
   raise('Right bank monuments', near, concordeSquare, rightBank)
   raise('West bridges', near, westBridges)

@@ -1,10 +1,10 @@
 import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
-import { southTurn } from './bridgeSurvey.ts'
+import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { quayRoadTrees } from './backdrop/greenery.ts'
-import { concorde, bend } from './concorde.ts'
-import { cone, flowerBed } from './gardens.ts'
+import { bend, concorde } from './concorde.ts'
+import { cone, flowerBed, lawn } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
@@ -36,8 +36,21 @@ import {
   pick,
 } from './kit'
 import { edgeKnots, westEdge } from './quayBoat.ts'
-import { banks, lambertPosts, clockGrove, eastApron, northApron, westApron, walkable } from './model'
+import {
+  banks,
+  lambertPosts,
+  clockGrove,
+  eastApron,
+  inStation,
+  northApron,
+  westApron,
+  walkable,
+} from './model'
 import { lamp } from './bridge'
+
+// Trees over the station are dropped at the end. Until then they must still
+// draw their numbers, or every later tree would change.
+const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
 
 function bed(x: number, z: number, w: number, d: number, flowers: 'scarlet' | 'mixed' = 'mixed') {
   flowerBed(x, z, w, d, { flowers })
@@ -269,31 +282,40 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const turn = s > 0 ? southTurn : 406
       if (s > 0) {
         groundBox(
-          (southTurn - 1600) / 2,
+          (southTurn - landWest) / 2,
           -10,
           601 + depth / 2,
-          1600 + southTurn,
+          landWest + southTurn,
           10,
           1202 - depth,
           bankTones,
         )
         groundBox(
-          (southTurn + 1600) / 2,
+          (southTurn + landEast) / 2,
           -10,
           (112 + 1202) / 2,
-          1600 - southTurn,
+          landEast - southTurn,
           10,
           1202 - 112,
           bankTones,
         )
-      } else groundBox(0, -10, -(601 + depth / 2), 3200, 10, 1202 - depth, bankTones)
+      } else
+        groundBox(
+          (landEast - landWest) / 2,
+          -10,
+          -(601 + depth / 2),
+          landEast + landWest,
+          10,
+          1202 - depth,
+          bankTones,
+        )
       bend(s, scene, bank, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.
       groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, bankTones)
       if (s > 0) {
         southeastLanding()
         for (const [a, b] of [
-          [-1600, westApron.start],
+          [-landWest, westApron.start],
           [eastApron.underHall, turn],
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
@@ -308,8 +330,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         quayBox(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
       } else {
         for (const [a, b] of [
-          [-1600, -68],
-          [northApron.end, 1600],
+          [-landWest, -68],
+          [northApron.end, landEast],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
           quayBox((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
@@ -329,7 +351,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       }
       if (s > 0)
         for (const [a, b] of [
-          [-1200, westApron.start],
+          [-landWest, westApron.start],
           [eastApron.underHall, turn],
         ])
           quayBox((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
@@ -337,10 +359,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         end = s > 0 ? eastApron.underHall : northApron.end
       // Stop the high curb at the west end of La Tamise and return it
       // against the two side piers of La Corne d’Or, clear of the glazing.
-      if (s > 0) box((start - 1131.5) / 2, 0, 0, 1131.5 + start, 1, 0.53, stone)
+      if (s > 0) box((start - landWest) / 2, 0, 0, landWest + start, 1, 0.53, stone)
       else
         for (const [a, b] of [
-          [-1131.5, -117.15],
+          [-landWest, -117.15],
           [-101.24, start],
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
@@ -401,8 +423,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // Move the three planted stations with the upper walk. Keep
         // their calls in order to preserve the other seeded crowns.
         z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s * 62)
-      if (walkable(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
-      else if (walkable(x, z)) lamp(x, z)
+      if (open(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
+      else if (open(x, z)) lamp(x, z)
     }
     for (let j = 0; j < 38; j++) {
       const x = j * 27 - 565
@@ -474,14 +496,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (let x = -217; x < 318; x += 9) {
       if (Math.abs(x) < 29) continue
       const z = banks(x) - 135 + s * 8
-      if (walkable(x, z) && x < 306) tree(x, z, 8 + rnd() * 5)
+      if (open(x, z) && x < 306) tree(x, z, 8 + rnd() * 5)
     }
     for (let x = -640; x < 332; x += 14) {
       if (Math.abs(x) < 31) continue
       // Give both crowns beside plot 106 room above the hall and tower.
       const station = x === -38 ? -42.5 : x
       const z = banks(station) - 168 + s * 6
-      if (walkable(station, z)) tree(station, z, 10 + rnd() * 7)
+      if (open(station, z)) tree(station, z, 10 + rnd() * 7)
     }
   }
   for (let i = -19; i <= 19; i++) {
@@ -492,12 +514,20 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   backdrop(scene, leaves)
   concorde()
   forecourtGarden()
+  // The lawn north of the station hall (A-145_0002).
+  lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
   const cours = [...coursTrees(), ...forecourtTrees()]
-  const kept = trees.concat(quayRoadTrees).filter((t) => cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
+  const kept = trees
+    .concat(quayRoadTrees)
+    .filter((t) => cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
+  // No tree grew over the station or the lawn north of its hall.
+  const spare = (t: { x: number; z: number }) =>
+    !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
+  trees.splice(0, trees.length, ...trees.filter(spare))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])

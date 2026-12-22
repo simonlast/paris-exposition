@@ -152,7 +152,6 @@ export function cone(x: number, z: number, radius: number, h: number, y = 0) {
   plant('yew', sprouts)
 }
 
-<<<<<<< HEAD
 // A young cedar in postcard 696. Level tiers of foliage around one trunk,
 // wider than the tree is high, with daylight between them.
 export function cedar(x: number, z: number, radius: number, h: number) {
@@ -190,7 +189,13 @@ export function cedar(x: number, z: number, radius: number, h: number) {
           turn: r() * 6.3,
           // Sprays lie nearly flat and point outwards.
           tilt: new T.Vector3(c * 1.5 - s * v, 0.35 + 0.7 * r(), s * 1.5 + c * v).normalize(),
-=======
+        })
+      }
+    }
+  }
+  plant('yew', sprouts)
+}
+
 // A young spruce or thuja left to grow: open whorls of unequal reach, some
 // bare gaps and a thin leader. A47095 shows five beside La Maîtrise.
 export function conifer(x: number, z: number, radius: number, h: number, y = 0) {
@@ -217,16 +222,10 @@ export function conifer(x: number, z: number, radius: number, h: number, y = 0) 
           h: s,
           turn: r() * 6.3,
           tilt: new T.Vector3(Math.cos(a), 0.35 + 1.1 * t + 0.3 * (r() - 0.5), Math.sin(a)).normalize(),
->>>>>>> origin/main
         })
       }
     }
   }
-<<<<<<< HEAD
-  plant('yew', sprouts)
-}
-
-=======
   sprouts.push({ x, y: y + h - 0.42, z, w: 0.7, h: 0.95, turn: 0 })
   plant('yew', sprouts)
 }
@@ -239,7 +238,6 @@ export function parapet(x: number, y: number, z: number, w: number, d: number, h
   }
 }
 
->>>>>>> origin/main
 // The clipped head of a standard bay: a short upright skirt below a dome.
 // Coordinates follow the envelope measured for Britain and Pomone.
 export function globe(x: number, z: number, w: number, h: number, y: number) {

@@ -33,7 +33,7 @@ export function parseBookmark(hash: string) {
     z < -424 ||
     z > 631 ||
     y < (f ? flightFloor(x, z) : walkingEye) ||
-    y > 165 ||
+    y > 620 ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))

@@ -373,7 +373,7 @@ function nearest() {
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
 function altitude(d: number) {
   if (!air) return
-  view.y = clamp(view.y + d, flightFloor(view.x, view.z), 165)
+  view.y = clamp(view.y + d, flightFloor(view.x, view.z), 620)
   dirty = true
 }
 function update(dt: number) {
