@@ -332,6 +332,8 @@ const shades = `
   }`
 export type CoursMaterials = Record<Finish, T.Material>
 export function coursMaterials(finishes: Finishes): CoursMaterials {
+  // Both thrown plasters read one map.
+  const pebbled = pebbles()
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
@@ -424,14 +426,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
   const roughcast = finish(
-    { kind: 'thrown', map: pebbles(), scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
+    { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
     { roughness: 0.95 },
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
   const stucco = finish(
-    { kind: 'thrown', map: pebbles(), scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
     { roughness: 0.95 },
   )
   const stone = render(1.7, 1.15, 0.55, 0.86)
