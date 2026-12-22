@@ -479,6 +479,7 @@ function restore() {
   }
 }
 window.addEventListener('hashchange', restore)
+window.addEventListener('picture', () => (dirty = true))
 window.addEventListener('resize', () => {
   plates.layout()
   dirty = true
