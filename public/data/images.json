@@ -2357,7 +2357,11 @@
   "id": "A45582",
   "title": "L'Exposition des arts décoratifs, L'esplanade des Invalides, le jardin des Nymphéas , le pavillon des Arts Appliqués aux Métiers et la tour de Champagne - A45582.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_L%27esplanade_des_Invalides%2C_le_jardin_des_Nymph%C3%A9as_%2C_le_pavillon_des_Arts_Appliqu%C3%A9s_aux_M%C3%A9tiers_et_la_tour_de_Champagne_-_A45582.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_L%27esplanade_des_Invalides%2C_le_jardin_des_Nymph%C3%A9as_%2C_le_pavillon_des_Arts_Appliqu%C3%A9s_aux_M%C3%A9tiers_et_la_tour_de_Champagne_-_A45582.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "22 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-l-esplanade-des-invalides-le-jardin-des-nympheas-le-pavillon-des-arts-appliques-aux-metiers-et-la-tour-de-champagne/617a7a42cf8b8968b337a3b1"
  },
  {
   "id": "A45521S",
@@ -4028,7 +4032,15 @@
   "id": "A47119S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Grèce, architecte C. Skyrianos, fontaine de Caracos - A47119S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_architecte_C._Skyrianos%2C_fontaine_de_Caracos_-_A47119S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_architecte_C._Skyrianos%2C_fontaine_de_Caracos_-_A47119S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "26 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/x/617a7a42cf8b8968b337a5b0",
+  "scan": [
+   2000,
+   1494
+  ]
  },
  {
   "id": "A47120S",
@@ -4040,7 +4052,15 @@
   "id": "A45553",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Grèce, une habitation paysanne - A45553.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_une_habitation_paysanne_-_A45553.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_une_habitation_paysanne_-_A45553.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "18 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/x/617a7a42cf8b8968b337a396",
+  "scan": [
+   2000,
+   1455
+  ]
  },
  {
   "id": "A45413S",
@@ -4107,7 +4127,11 @@
   "id": "A45505",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Manufacture Nationale de Sèvres - A45505.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Manufacture_Nationale_de_S%C3%A8vres_-_A45505.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Manufacture_Nationale_de_S%C3%A8vres_-_A45505.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "18 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-manufacture-nationale-de-sevres/617a7a39cf8b8968b333b358"
  },
  {
   "id": "A45412S",
@@ -5052,7 +5076,15 @@
   "id": "A47916S",
   "title": "L'Exposition des arts décoratifs, Royaume des Serbes, Croates et Slovènes - A47916S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Royaume_des_Serbes%2C_Croates_et_Slov%C3%A8nes_-_A47916S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Royaume_des_Serbes%2C_Croates_et_Slov%C3%A8nes_-_A47916S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "5 November 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/x/617a7a42cf8b8968b337acbb",
+  "scan": [
+   2000,
+   1516
+  ]
  },
  {
   "id": "A47183S",

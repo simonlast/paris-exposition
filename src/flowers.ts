@@ -89,7 +89,7 @@ export function pelargonium(
       outward.z += drape * 1.6 * at.z + w.jit(0.42)
       const face = outward.setY(1).normalize()
       const open = (at.y - 0.05) / (0.9 * height) + 0.42 * Math.hypot(at.x, at.z)
-      const access = pale ? 0.07 + 0.93 * smooth(1.25 * open - 0.3) : 0.14 + 0.86 * smooth(open)
+      const access = pale ? 0.05 + 0.95 * smooth(1.25 * open - 0.34 + w.jit(0.3)) : 0.14 + 0.86 * smooth(open)
       const old = w.rnd()
       const c: Rgb =
         old < (pale ? 0.008 : 0.025) * age ? [0.27, 0.24, 0.1] : mix(dark, fresh, 0.75 * w.rnd() ** 1.5 + 0.3 * (1 - age))
@@ -99,8 +99,8 @@ export function pelargonium(
         // Young leaves are funnels, old ones have opened and some turn over.
         cup = (0.34 - 0.36 * age + w.jit(0.3)) * (pale ? 0.6 : 1)
       // Nobody sees the outline of a leaf in the shade under the others.
-      if (!margin && (w.fine ? access > 0.3 : pale && w.coarse === 1)) zonal(w, at, bearing(b, -0.15).normalize(), face, wide, c, access, 0.3 * t, cup, w.rnd(), kind)
-      else w.disc(at, bearing(b, -0.15).normalize(), face, wide, c, access, 0.3 * t, pale ? { rim: 17, cup, cut: 0.05, kind, whole: true } : { lobes: 7, cup, cut: 0.17, ...(margin && old > 0.12 ? { margin: mix(c, margin, 0.55 + 0.45 * w.rnd()) } : {}) })
+      if (!margin && (w.fine ? access > 0.3 : pale && w.coarse === 1 && access > 0.4)) zonal(w, at, bearing(b, -0.15).normalize(), face, wide, c, access, 0.3 * t, cup, w.rnd(), kind)
+      else w.disc(at, bearing(b, -0.15).normalize(), face, wide, c, access, 0.3 * t, pale ? { rim: w.coarse > 1 || w.fine ? 17 : 11, cup, cut: 0.05, kind, whole: true } : { lobes: 7, cup, cut: 0.17, ...(margin && old > 0.12 ? { margin: mix(c, margin, 0.55 + 0.45 * w.rnd()) } : {}) })
     }
     if (k >= heads) continue
     // Heads stand clear of the leaves on long bare stalks.
@@ -138,13 +138,15 @@ function zonal(w: Weave, at: V, ahead: V, face: V, size: number, c: Rgb, access:
     form: (a, t) => {
       const back = Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI)))
       const notch = 0.72 * Math.exp(-((back / 0.24) ** 2))
-      const lobe = 0.05 * Math.cos(7 * a) + 0.028 * Math.cos(21 * a)
+      const lobe = kind === Kind.palmate ? 0.06 * Math.cos(7 * a) + 0.042 * Math.cos(21 * a) : 0.05 * Math.cos(7 * a) + 0.028 * Math.cos(21 * a)
       const reach = t * (1 + 0.05 * Math.sin(2 * a + p[0]) + t * t * lobe) * (1 - notch)
       const pleat = 0.045 * t * (1 - Math.abs(Math.cos(3.5 * a)) * 1.6)
       return [reach, cup * t * t + pleat + t * t * (0.1 * Math.sin(3 * a + p[1]) + 0.07 * Math.sin(5 * a + p[2]))]
     },
     tint: (a, t) => {
-      const k = 0.92 + 0.1 * t + 0.05 * Math.sin(3 * a + p[1])
+      // Pale kinds have only a breath of the dark zone, and a bright rim.
+      const zone = kind === Kind.palmate ? 0.2 * Math.exp(-(((t - 0.5) / 0.2) ** 2)) - 0.16 * t ** 6 : 0
+      const k = 0.92 + 0.1 * t + 0.05 * Math.sin(3 * a + p[1]) - zone
       return [c[0] * k, c[1] * k, c[2] * k]
     },
     mark: (a, t) => [t * Math.sin(a), t * Math.cos(a)],
@@ -158,10 +160,10 @@ function zonal(w: Weave, at: V, ahead: V, face: V, size: number, c: Rgb, access:
 // flowers among hanging buds, at 0, to a full ball at 1.
 export function umbel(w: Weave, key: number, at: V, axis: V, stage: number, floret = 1, loose = false) {
   const full = smooth(0.35 + 1.1 * stage)
-  const size = (0.022 + 0.016 * full) * (0.85 + 0.3 * w.rnd()) * (loose ? 0.6 + 0.42 * w.rnd() : 1)
+  const size = (0.022 + 0.016 * full) * (0.85 + 0.3 * w.rnd()) * (loose ? 0.74 + 0.42 * w.rnd() : 1)
   const q = new T.Quaternion().setFromUnitVectors(up, axis)
   // From across a lawn a head is a single spot of colour.
-  const n = w.coarse > 9 ? 1 : w.coarse > 1 ? (loose ? 20 : 14) : Math.round((loose ? 36 : w.fine ? 25 : 19) * (0.3 + 0.7 * full))
+  const n = w.coarse > 9 ? 1 : w.coarse > 1 ? (loose ? 20 : 14) : Math.round((loose ? 30 : w.fine ? 25 : 19) * (0.3 + 0.7 * full))
   for (let i = 0; i < n; i++) {
     w.part(4, key, i)
     const y = n === 1 ? 1 : 1 - (1.08 * (i + 0.5)) / n,
@@ -175,17 +177,17 @@ export function umbel(w: Weave, key: number, at: V, axis: V, stage: number, flor
     if (w.fine) w.stem([at, p], 0.0009, 0.0007, [0.24, 0.2, 0.1], 0.6, 0.7)
     const face = d
       .clone()
-      .add(V(w.jit(0.4), 0.16 + w.jit(0.3), w.jit(0.4)))
+      .add(V(w.jit(loose ? 0.9 : 0.4), 0.16 + w.jit(0.3), w.jit(loose ? 0.9 : 0.4)))
       .normalize()
     w.floret(
       p,
       face,
       (w.coarse > 9 ? 0.012 : w.coarse > 1 ? size * 0.2 : 0.0145 + 0.004 * w.rnd()) * floret,
-      white(w),
+      white(w, loose ? 0.4 : 0.28),
       // Lower florets are shaded by the upper ones.
-      0.5 + 0.5 * smooth(0.5 + 0.6 * y),
+      (loose ? 0.32 : 0.5) + (loose ? 0.68 : 0.5) * smooth(0.5 + 0.6 * y) * (loose ? 0.7 + 0.3 * w.rnd() : 1),
       0.7,
-      { wide: 0.82, curl: 0.15 },
+      loose ? { wide: 0.7, curl: 0.2, cleft: 0.42 } : { wide: 0.82, curl: 0.15 },
     )
   }
   if (!w.fine) return
@@ -556,7 +558,8 @@ export function salvia(w: Weave) {
 // leaves in pairs, 30 cm high. The front band in A46194S.
 export function bloodleaf(w: Weave) {
   const dark: Rgb = [0.034, 0.017, 0.017],
-    fresh: Rgb = [0.115, 0.043, 0.05]
+    fresh: Rgb = [0.108, 0.05, 0.043],
+    tip: Rgb = [0.2, 0.105, 0.092]
   for (let k = 0; k < 13; k++) {
     w.part(1, k)
     const a = k * 2.39996,
@@ -564,18 +567,19 @@ export function bloodleaf(w: Weave) {
     const tall = (0.24 + 0.1 * w.rnd()) * (1.1 - 1.4 * r)
     const path = shoot(w, V(Math.cos(a) * r * 0.5, 0, Math.sin(a) * r * 0.5), bearing(a, 0.4 / r), tall, 5, 0.08, 0)
     if (w.coarse === 1) w.stem(path, 0.003, 0.0016, [0.075, 0.03, 0.028], 0.6, 0.3)
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 28; i++) {
       if (w.part(2, k, i) >= 1) continue
-      const t = 0.14 + (0.86 * Math.floor(i / 2) * 2) / 20,
+      const t = 0.1 + (0.9 * Math.floor(i / 2) * 2) / 26,
         b = Math.floor(i / 2) * 1.5 + (i % 2) * Math.PI + k
       const { p } = along(path, t)
       const at = p.clone().add(bearing(b, 0.5).multiplyScalar(0.013))
-      const size = 0.041 * (0.6 + 0.65 * w.rnd()) * (1.25 - 0.55 * t)
+      const size = 0.036 * (0.6 + 0.65 * w.rnd()) * (1.25 - 0.55 * t)
       const young = w.rnd()
       // The pair at the tip stands up.
       const out = bearing(b, 0.35 + 0.9 * t ** 3 + w.jit(0.4)).normalize(),
         face = bearing(b, 1.7).add(V(w.jit(0.4), 0, w.jit(0.4))).normalize(),
-        c = mix(dark, fresh, young * young * 0.8 + 0.25 * t),
+        // The youngest pair at a tip is pink.
+        c = t > 0.8 && young > 0.72 ? mix(fresh, tip, w.rnd()) : mix(dark, fresh, young * young * 0.8 + 0.25 * t),
         access = 0.13 + 0.87 * smooth(p.y / 0.22 + 0.5 * r)
       if (w.fine) leaf(w, at, out, face, 1.1 * size, 0.42 * size, 0.38, c, access)
       else w.oval(at, out, face, size, 0.62 * size, c, access, 0.35)
@@ -812,46 +816,95 @@ export function standardRose(w: Weave) {
 // Dwarf box set close as an edging, 34 cm high and once clipped. Shoots fan out
 // from the root and each ends at its own height. A47957S, along the grass.
 export function edging(w: Weave) {
-  const dark: Rgb = [0.062, 0.09, 0.032],
-    fresh: Rgb = [0.2, 0.2, 0.11]
-  const shoots = 60
-  for (let k = 0; k < shoots; k++) {
-    w.part(1, k)
-    const a = k * 2.39996,
-      r = Math.sqrt((k + 0.4) / shoots)
-    // A rounded block, leafy to the ground at its sides.
-    // The shears leave four sides and a level top.
-    const wide = 0.145 * r * (1 + 0.8 * (1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) - 1))
-    const top = V(
-      Math.cos(a) * wide + w.jit(0.012),
-      (0.32 - 0.045 * r ** 9) * (0.95 + 0.07 * w.rnd()) + (w.rnd() < 0.05 ? 0.025 : 0),
-      Math.sin(a) * wide + w.jit(0.012),
+  const dark: Rgb = [0.058, 0.082, 0.032],
+    fresh: Rgb = [0.215, 0.21, 0.105]
+  const half = 0.135,
+    high = 0.31
+  // Behind the leaves stands the dark twiggy inside of the hedge, so that no
+  // one sees through it.
+  for (const [n, u] of [
+    [V(0, 1, 0), V(1, 0, 0)],
+    [V(0, 0, 1), V(1, 0, 0)],
+    [V(0, 0, -1), V(-1, 0, 0)],
+    [V(1, 0, 0), V(0, 0, -1)],
+    [V(-1, 0, 0), V(0, 0, 1)],
+  ] as const) {
+    const v = V(0, 0, 0).crossVectors(n, u)
+    const mid = V(0, 0.5 * (high - 0.045), 0).addScaledVector(n, n.y ? 0.5 * (high - 0.045) : half - 0.038)
+    const tall = n.y ? half - 0.038 : 0.5 * (high - 0.045)
+    const c = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([a, b]) =>
+      w.vertex(
+        mid
+          .clone()
+          .addScaledVector(u, a * (half - 0.038))
+          .addScaledVector(v, b * tall),
+        n,
+        [0.04, 0.05, 0.024],
+        0.3,
+        0,
+        Kind.stem,
+        [0, 0],
+      ),
     )
-    // The outer ones lie along the ground first and hide the foot.
-    const from = V(top.x * 0.96, 0, top.z * 0.96)
-    const path = [from, V(top.x * 1.04, 0.5 * top.y, top.z * 1.04), top]
-    // Only the stems inside: at the clipped sides they stood out like pales.
-    if (w.coarse === 1 && r < 0.7) w.stem([path[0], path[1]], 0.0022, 0.0012, [0.13, 0.12, 0.06], 0.4, 0.05)
-    const young = w.rnd()
-    for (let i = 0; i < 34; i++) {
+    w.index.push(c[0], c[1], c[2], c[0], c[2], c[3])
+  }
+  // Tufts of small leaves all over the clipped top and the long sides, fewer at
+  // the ends, where the next plant touches.
+  // Every third tuft sits deeper, in the shade of the others.
+  const tufts = 150
+  for (let k = 0; k < tufts; k++) {
+    w.part(1, k)
+    const pick = (k * 0.618034) % 1,
+      a = 2 * ((k * 0.7548777 + 0.02 * w.rnd()) % 1) - 1,
+      b = (k * 0.5698403 + 0.02 * w.rnd()) % 1
+    const top = pick < 0.31,
+      end = pick > 0.8,
+      side = k % 2 ? 1 : -1
+    const n = top ? V(0, 1, 0) : end ? V(side, 0, 0) : V(0, 0, side)
+    const at = top ? V(a * half, high, (2 * b - 1) * half) : end ? V(side * half, b * high, a * half) : V(a * half, b * high, side * half)
+    // The shoulder is worn round.
+    const shoulder = smooth((Math.max(Math.abs(at.z), 0) / half - 0.7) / 0.3) * smooth((at.y / high - 0.75) / 0.25)
+    at.y -= 0.022 * shoulder
+    at.z *= 1 - 0.1 * shoulder
+    const deep = k % 3 === 1
+    at.addScaledVector(n, w.jit(0.016) - (deep ? 0.02 : 0))
+    const young = w.rnd(),
+      u = top ? V(1, 0, 0) : V(n.z, 0, -n.x),
+      v = V(0, 0, 0).crossVectors(n, u)
+    const lit = (top ? 1 : 0.5 + 0.45 * (at.y / high)) * (deep ? 0.55 : 1)
+    for (let i = 0; i < 18; i++) {
       if (w.part(2, k, i) >= 1) continue
-      const t = (i + w.rnd()) / 34,
-        b = Math.floor(i / 2) * 1.57 + (i % 2) * Math.PI + k
-      const { p } = along(path, t)
-      // Twigs run every way inside, so no stem shows as a rib.
-      p.x += w.jit(0.05)
-      p.z += w.jit(0.05)
-      const size = 0.0165 * (0.8 + 0.4 * w.rnd())
-      const rim = Math.hypot(p.x, p.z) / 0.17
+      const turn = i * 2.39996 + k,
+        d = Math.sqrt((i + w.rnd()) / 18)
+      const out = u.clone().multiplyScalar(Math.cos(turn)).addScaledVector(v, Math.sin(turn))
+      const p = at
+        .clone()
+        .addScaledVector(out, 0.046 * d)
+        .addScaledVector(n, 0.008 - 0.02 * d * d + w.jit(0.008))
+      p.y = Math.max(0.004, p.y)
+      const size = (deep ? 0.021 : 0.0155) * (0.75 + 0.45 * w.rnd())
       w.oval(
         p,
-        bearing(b, 0.3 + 0.7 * t).normalize(),
-        bearing(b, 1.6).add(V(w.jit(0.5), 0, w.jit(0.5))).normalize(),
+        out
+          .clone()
+          .addScaledVector(n, 0.5 + w.jit(0.8))
+          .add(V(0, 0.35, 0))
+          .normalize(),
+        n
+          .clone()
+          .addScaledVector(out, 0.35)
+          .add(V(w.jit(0.7), 0.45 + w.jit(0.3), w.jit(0.7)))
+          .normalize(),
         size,
         0.62 * size,
-        mix(dark, fresh, 0.5 * t * t * young + 0.4 * w.rnd()),
-        0.16 + 0.84 * smooth(0.75 * (p.y / 0.3) ** 1.5 + 0.55 * rim * rim),
-        0.08 * t,
+        mix(dark, fresh, (0.45 * young + 0.45 * w.rnd()) * (0.5 + 0.5 * lit)),
+        lit * (1 - 0.55 * d * d * w.rnd()),
+        0.03,
       )
     }
   }
@@ -859,8 +912,8 @@ export function edging(w: Weave) {
 
 // Golden feather, the yellow-green feverfew that gardeners clip into bands: a
 // close cushion of small cut leaves, 15 cm high. A47172, round the dark beds.
-export function feather(w: Weave, dark: Rgb = [0.2, 0.24, 0.05], fresh: Rgb = [0.53, 0.51, 0.23]) {
-  const tufts = 34
+export function feather(w: Weave, dark: Rgb = [0.27, 0.285, 0.09], fresh: Rgb = [0.6, 0.575, 0.3]) {
+  const tufts = 42
   for (let k = 0; k < tufts; k++) {
     w.part(1, k)
     const a = k * 2.39996,
@@ -868,16 +921,16 @@ export function feather(w: Weave, dark: Rgb = [0.2, 0.24, 0.05], fresh: Rgb = [0
     const from = V(Math.cos(a) * 0.075 * r, 0, Math.sin(a) * 0.075 * r)
     const top = V(
       Math.cos(a) * 0.13 * r + w.jit(0.012),
-      (0.15 - 0.075 * r ** 4) * (0.85 + 0.3 * w.rnd()),
+      (0.15 - 0.1 * r ** 5) * (0.88 + 0.24 * w.rnd()),
       Math.sin(a) * 0.13 * r + w.jit(0.012),
     )
     const age = w.rnd()
     for (let i = 0; i < 13; i++) {
       if (w.part(2, k, i) >= 1) continue
-      const t = 0.25 + (0.75 * (i + 0.6 * w.rnd())) / 13,
+      const t = 0.12 + (0.88 * (i + 0.6 * w.rnd())) / 13,
         b = i * 2.39996 + k
       const p = from.clone().lerp(top, t)
-      const size = 0.034 * (0.7 + 0.5 * w.rnd()) * (1.15 - 0.45 * t)
+      const size = 0.029 * (0.7 + 0.5 * w.rnd()) * (1.2 - 0.45 * t)
       const ahead = bearing(b, 0.1 + 1.1 * t ** 3).normalize(),
         face = bearing(b, 1.5).add(V(w.jit(0.6), 0, w.jit(0.6))).normalize()
       const c = mix(dark, fresh, 0.3 * age + 0.7 * t * w.rnd() ** 0.6),

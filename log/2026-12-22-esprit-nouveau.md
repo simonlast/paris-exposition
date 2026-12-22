@@ -25,6 +25,9 @@
 - The balcony box is 1.4 m wide and 0.84 m deep. It was drawn 2 m wide and half as deep. Both front views show it as wide as the pair of lights that opens.
 - CNAM-II-65 has foliage hanging in from trees near the camera. We leave it out: a tree before the house hid it on the walk.
 
+- Third look, inside. The camera of one interior photograph of the Fondation Le Corbusier (link only) was solved from the room's own corners, and the big case, its open niche with jug and blossom, leather chairs, globe, rugs, pipes, black strip, tube lamps and model aeroplane were placed by its rays. The ladder and the block figure on the gallery are gone: no picture shows the ladder, and the figure is Lipchitz's.
+- The trees behind the house are taller and fuller, so dense crowns close the sky behind the roof as in the front views. No trunk moved. The first fuller crown pushed a bough through the east wall into the living room. Its turn and lean were then chosen by counting the branches inside the house: none are left.
+
 ## Did not work
 
 - Small trees set beside the limbs as shoots. Their stems hung in the air. One small crown inside the trunk read as a ball on a stick.
@@ -39,6 +42,9 @@
 - A tree 1.8 m from the wall grew into the living room. Leaning it away and turning it cleared all but two twigs.
 
 ## Open
+
+- The walls of the room read mid grey where the photographs are near white. The room meets the cap on indoor exposure, which belongs to the light work.
+- The type of the model aeroplane is not known. Its shape follows the photograph, its colours are inferred. The map on the globe is only a grid.
 
 - Photographs disagree on the curtains. II-65 has the right one swept back, two others have all of them closed round a tent-shaped gap. We follow II-65, the view that visitors compare.
 
