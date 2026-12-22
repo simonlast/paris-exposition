@@ -1594,10 +1594,10 @@ function beddingMaterial(clock: { value: number }) {
         }
         if(summerTime>0.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
-          float phase=dot(world.xz,vec2(.16,-.07))+.74*summerTime;
+          float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
           float gust=.16+.84*smoothstep(.35,1.45,sin(phase)+.52*sin(phase*1.43+world.z*.08));
           float own=world.x*9.+world.z*7.;
-          vec3 drift=smoothstep(0.,.7,summerTime)*data.y*gust*(vec3(-.93,.12,.36)*(.02+.01*sin(phase*2.7+own))
+          vec3 drift=.4*smoothstep(0.,.7,summerTime)*data.y*gust*(vec3(.93,.12,-.36)*(.02+.01*sin(phase*2.7+own))
             +.004*vec3(sin(5.1*summerTime+own),cos(4.3*summerTime+own*1.7),sin(4.7*summerTime+own*1.3)));
           mat3 place=mat3(instanceMatrix);
           transformed+=(drift*place)/vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
@@ -1718,11 +1718,14 @@ function beddingMaterial(clock: { value: number }) {
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
             // Light through a leaf is yellower than the leaf, but a red leaf stays
             // red and a cream one cream.
-            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.93,1.13,.46),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
+            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.1,1.12,.62) : mix(mix(vec3(1.12,1.16,.48),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
-            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.66+.12+glow);
+            // Wax and hairs scatter some of the sun before it meets any green, so lit
+            // leaves are pale beside the shade between them (as in treeCrown.ts).
+            reflectedLight.directDiffuse+=blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
+            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).
@@ -1735,7 +1738,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.34,1.62,open*open)*mix(vec3(.86,1.04,.74),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.26,1.62,open*open)*mix(vec3(.86,1.04,.74),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
