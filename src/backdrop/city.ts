@@ -304,7 +304,7 @@ export function city(scene: T.Scene) {
       [374, -156],
     ]),
     strip(northCorner()),
-    quay(-700, -285, -118, -111),
+    quay(-700, -285, -114, -107),
     quay(-840, -272, 108, 101),
     worn([
       [186, 59.4],
@@ -321,10 +321,10 @@ export function city(scene: T.Scene) {
       [371, 52],
     ]),
     worn([
-      [-700, -2],
-      [-700, -48],
-      [-692, -41.8],
-      [-692, -2.8],
+      [-700, 5.2],
+      [-700, -41],
+      [-692.8, -34.1],
+      [-690.9, 4.6],
     ]),
   ])
   add(strips, streetFinish(true), 'Palace lawns').position.y = 0.03

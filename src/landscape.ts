@@ -22,6 +22,7 @@ import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
+import { northTrees, onPlan } from './northTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { coursBeds } from './coursBeds.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
@@ -81,6 +82,7 @@ const outerClearing = (x: number, z: number) =>
   jouetClearing(x, z) ||
   maubourgClearing(x, z) ||
   victorClearing(x, z) ||
+  onPlan(x, z) ||
   // Estimated trunks do not stand in the boards round the gardens.
   (z < 0 && fenceHit(x, z, 0.45))
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
@@ -668,8 +670,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
     return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
   }
+  const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // The measured rows replace the estimated trees that stood among them.
+  const drawn = [...coursTrees(), ...outerTrees]
   const measured = [
+    ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
     ...esplanadeTrees().map(oldElm),
@@ -677,7 +682,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...albertTrees,
     ...jouetTrees,
   ]
-  const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
@@ -702,8 +706,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // Nor in the way of a gate whose place is known.
   const barring = (t: { x: number; z: number }) =>
     gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
+  // A45647S looks past the well at the library of Reims with nothing in the way.
+  const reading = (t: { x: number; z: number }) => Math.hypot(t.x - 313, t.z + 181.7) < 9
   const spare = (t: { x: number; z: number }) =>
     !housed(t) &&
+    !reading(t) &&
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
