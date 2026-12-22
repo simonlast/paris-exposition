@@ -209,7 +209,9 @@ export function fringe(
 // Clipped box: tiles of small leaves on a dark core. A visitor can bend over it.
 export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0) {
   const r = dice(x, z)
-  box(x, y, z, w - 0.1, h - 0.05, d - 0.1, 0x141a0c)
+  // The shears round every arris, so the core stays well behind it.
+  const inset = Math.min(0.1, 0.2 * Math.min(w, d))
+  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x1a2210)
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -225,7 +227,13 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
           (i + 0.5 + 0.5 * (r() - 0.5)) / nu - 0.5,
           (j + 0.5 + 0.3 * (r() - 0.5)) / nv,
         )
-        const out = 0.035 * swell(px, py, pz) - 0.055
+        // How near this tile lies to the edges of the hedge, 1 at an arris.
+        const edge = (gap: number) => Math.max(0, 1 - gap / 0.16)
+        const east = Math.sign(px - x) * edge(w / 2 - Math.abs(px - x)) * (normal.x ? 0 : 1),
+          top = edge(y + h - py) * (normal.y ? 0 : 1),
+          south = Math.sign(pz - z) * edge(d / 2 - Math.abs(pz - z)) * (normal.z ? 0 : 1)
+        const round = Math.min(1, Math.hypot(east, top, south))
+        const out = 0.035 * swell(px, py, pz) - 0.055 - 0.035 * round
         tiles.push({
           x: px + normal.x * out,
           y: py + normal.y * out,
@@ -235,7 +243,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
           turn: r() * 6.3,
           tilt: normal
             .clone()
-            .add(new T.Vector3(0.5 * (r() - 0.5), 0.25 * r(), 0.5 * (r() - 0.5)))
+            .add(new T.Vector3(0.5 * (r() - 0.5) + 0.7 * east, 0.25 * r() + 0.7 * top, 0.5 * (r() - 0.5) + 0.7 * south))
             .normalize(),
           shade: normal.y ? 0 : 0.25 * (1 - (py - y) / h),
         })
