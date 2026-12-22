@@ -8,6 +8,8 @@ import { district } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
+import { loadReliefs } from './italy/reliefs'
+import { loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
@@ -56,17 +58,20 @@ export async function world(
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   probe?.end()
   probe?.begin('assets')
-  const [finishes, visibility, leaves, shelter, bounce, gilding, install] = await Promise.all([
-    streetMaterials(),
-    new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
-    foliageTexture(renderer),
-    loadShelter(shelterURL),
-    loadBounce(bounceURL),
-    loadGilding(),
-    reverse ? null : loadLighting(),
-    loadForms(),
-    loadCity(),
-  ])
+  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
+    await Promise.all([
+      streetMaterials(),
+      new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+      foliageTexture(renderer),
+      loadShelter(shelterURL),
+      loadBounce(bounceURL),
+      loadGilding(),
+      reverse ? null : loadLighting(),
+      loadForms(),
+      loadCity(),
+      loadReliefs(),
+      loadSculpture(),
+    ])
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
@@ -128,6 +133,7 @@ export async function world(
     iron.layers,
     iron.lamps,
   )
+  sculpture(scene, casts)
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
@@ -327,7 +333,16 @@ export async function world(
     }
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
-    contact(renderer, scene, camera, 1, lens?.ev, !lens)
+    contact(
+      renderer,
+      scene,
+      camera,
+      1,
+      lens?.ev,
+      !lens,
+      air.uniforms.solarDirection.value,
+      1 - air.uniforms.cloudCover.value,
+    )
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
   }

@@ -96,10 +96,9 @@ export const stone: Record<string, Point[]> = {
   attic: [
     [0, l.attic - 0.02],
     [0.03, l.attic],
-    [0.03, l.attic + 0.17],
-    ...curve([0.05, l.attic + 0.18], [0.11, l.attic + 0.24], -0.3, 3),
-    [0.11, l.attic + 0.27],
-    [0.07, l.attic + 0.28],
+    ...curve([0.05, l.attic + 0.01], [0.11, l.attic + 0.07], -0.3, 3),
+    [0.11, l.attic + 0.1],
+    [0.07, l.attic + 0.11],
     [0.07, l.coping],
     [0.1, l.coping + 0.02],
     ...curve([0.1, l.coping + 0.04], [0.33, l.crown - 0.07], 0.12, 5),

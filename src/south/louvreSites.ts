@@ -1,9 +1,12 @@
 import type { Move, Solid } from './solid.ts'
 
 // Joint fit of A45551, A45506 and A46181X, metres from the centre. The plan
-// draws the octagon square to the avenue. The photographs fix its size and the
-// heights but not its bearing, so the bearing follows the plan.
-export const site = { x: -41.779, z: 229.95 }
+// draws the octagon square to the avenue, and the aerial of 24 May 1925 shows
+// the entrance path running east between two beds, so the front of the fit, local
+// +x, faces south-east. A46181X agrees: it looks north-east to the Clichy totems.
+// The fit gives proportions. The aerial gives the size, an eave 22.9 m across,
+// and the kerb and Goldscheider's front in the plates agree with it.
+export const site = { x: -42.2, z: 228.4, turn: 45, scale: 1.25 }
 export const form = {
   // Apothems: post fronts, corner cases, canopy eave, lantern wall and eave.
   wall: 8.37,
@@ -27,34 +30,45 @@ export const form = {
   light: { half: 0.251, pitch: 0.749, low: 9.683, top: 10.378 },
   cap: 10.49,
 } as const
-// Clipped balls seen from two of the three cameras, and the bed by the entrance.
+// Clipped balls seen from two of the three cameras, and the beds by the entrance.
 export const balls = [
   [13.15, 3.25],
   [9.85, -2.45],
-  [13.1, -7.5],
+  [17.2, -7.1],
   [12.04, 6.56],
   [13.83, 9.85],
   [14.7, -3.64],
 ]
-export const bed = { x: 9.55, z: -7, length: 5.4, turn: 0.33 }
+// The aerial shows both beds beside the walk, 9.6 m long.
+export const beds = [
+  [14.08, -7.64],
+  [6.79, -14.93],
+]
+export const bedLength = 7.7
 
-const slab = 2 * form.wall * Math.tan(Math.PI / 8)
+// Fitted plan to the site's bearing, clockwise from above, and size.
+const k = site.scale
+const about = (x: number, z: number) => ({
+  x: k * (x - z) * Math.SQRT1_2,
+  z: k * (x + z) * Math.SQRT1_2,
+})
+const slab = k * 2 * form.wall * Math.tan(Math.PI / 8)
 export const solids: Record<string, Solid[]> = {
   '39': [
     // Four crossed slabs make the octagon. The lawns stay open.
-    ...[0, 1, 2, 3].map((k) => ({
+    ...[0, 1, 2, 3].map((i) => ({
       x: 0,
       z: 0,
       w: slab,
-      d: 2 * (form.wall + 0.25),
-      turn: (k * Math.PI) / 4,
+      d: k * 2 * (form.wall + 0.25),
+      turn: (i * Math.PI) / 4,
     })),
-    ...balls.map(([x, z]) => ({ x, z, r: 0.3 })),
-    { x: bed.x, z: bed.z, w: 0.7, d: bed.length, turn: bed.turn },
+    ...balls.map(([x, z]) => ({ ...about(x, z), r: 0.3 })),
+    ...beds.map(([x, z]) => ({ ...about(x, z), w: k * bedLength, d: 1.2 })),
     // Drinking fountain in the foreground of A46181X.
-    { x: 9.84, z: 10.5, w: 0.7, d: 0.6 },
+    { ...about(9.84, 10.5), w: 0.7, d: 0.6, turn: Math.PI / 4 },
   ],
 }
 export const moves: Record<string, Move> = {
-  '39': { x: site.x, z: site.z, w: 18.3, d: 18.3, h: 11.6 },
+  '39': { x: site.x, z: site.z, w: 22.9, d: 22.9, h: 14.5 },
 }
