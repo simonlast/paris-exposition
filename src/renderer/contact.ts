@@ -68,7 +68,20 @@ export function contactPass() {
     magFilter: T.NearestFilter,
     depthBuffer: false,
   })
+  // The glare the eye has settled to, and the slower closing of the iris.
+  const settled = [0, 1].map(
+    () =>
+      new T.WebGLRenderTarget(1, 1, {
+        type: T.HalfFloatType,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+        depthBuffer: false,
+      }),
+  )
   const uniforms = {
+    meter: { value: settled[0].texture },
+    // Share of the way to go this frame, for the glare and for the iris.
+    haste: { value: new T.Vector2(1, 1) },
     shade: { value: shade.texture },
     coarse: { value: coarse.texture },
     frame: { value: target.texture },
@@ -98,7 +111,7 @@ export function contactPass() {
       depthTest: false,
       depthWrite: false,
       vertexShader: `varying vec2 st;uniform sampler2D frame;
-  uniform float walk; uniform sampler2D zBuffer; uniform vec4 sun,ray;
+  uniform float walk; uniform highp sampler2D meter;
   flat out float iris,glare;
   // The eye opens in deep shade. Read a coarse copy of the frame once per
   // vertex. Cap bright sky so one patch of it does not close the iris.
@@ -111,22 +124,7 @@ export function contactPass() {
     }
     return clamp(pow(.16/exp(sum/20.),.55),1.,2.6);
   }
-  // How much of the sun shows between leaves and roofs. The samples reach a
-  // little past its rim, so it slips behind an edge instead of going out.
-  float unveiled(){
-    if(sun.z>-.02)return 0.;
-    vec2 at=(sun.xy/-sun.z-ray.zw)/ray.xy, wide=vec2(.0085)/ray.xy;
-    float seen=0.;
-    for(int i=0;i<28;i++){
-      float r=sqrt((float(i)+.5)/28.),a=float(i)*2.39996;
-      vec2 u=at+wide*r*vec2(cos(a),sin(a));
-      seen+=textureLod(zBuffer,clamp(u,.001,.999),0.).x>=1.?1.:0.;
-    }
-    // Light still enters the lens for a while after the sun leaves the frame.
-    vec2 past=max(vec2(0.),abs(at-.5)-.5);
-    return seen/28.*sun.w*(1.-smoothstep(0.,.16,length(past)));
-  }
-  void main(){ iris=walk>0.?adapt():1.;glare=walk>0.?unveiled():0.;iris*=1.-.42*glare;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  void main(){ iris=walk>0.?adapt():1.;vec2 seen=texelFetch(meter,ivec2(0),0).xy;glare=walk>0.?seen.x:0.;if(walk>0.)iris*=1.-.42*seen.y;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession,crisp;uniform mat3 turned;uniform vec3 eye;
@@ -167,7 +165,11 @@ export function contactPass() {
     // Fine lashes of light, never a star.
     float lash=.5*ripple(turn,14./3.1416*2.,3.)+.5*ripple(turn,37./3.1416*2.,8.);
     lash=1.+(lash-.5)*1.1*smoothstep(.5,2.,away)*(1.-smoothstep(5.,16.,away));
-    float core=90.*exp(-away*away/1.4);
+    // The burnt core breaks up into glints where leaves stand before it.
+    float open=0.;
+    if(away<5.)for(int i=0;i<4;i++)
+     open+=textureLod(zBuffer,st+pixels*(vec2(i&1,i>>1)*2.-1.),0.).x>=1.?.25:0.;
+    float core=90.*exp(-away*away/1.4)*mix(.06,1.,open);
     float skirt=150./pow(1.+away*away/3.,1.7)*lash;
     float veil=.42/(1.+away*away/130.);
     return glare*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
@@ -186,7 +188,7 @@ export function contactPass() {
       +squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb)+squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb));
      vec3 c=squeeze(source);
      // Paintings, letters and carving take more than grass, which would sparkle.
-     float fine=1.7-.7*smoothstep(0.,.1,length(c-side));
+     float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
      source=expand(clamp(c+crisp*fine*(c-side),vec3(0.),vec3(.975)));
     }
     vec3 rgb=source;
@@ -312,6 +314,69 @@ export function contactPass() {
   )
   reduce.frustumCulled = false
   const steady = steadyPass(uniforms, contactShade)
+  // Leaves cover and uncover the sun many times a second as one walks. The
+  // eye follows more slowly, so the glare swells and fades instead.
+  const watch = new T.Mesh(
+    quad.geometry,
+    new T.ShaderMaterial({
+      uniforms: {
+        meter: uniforms.meter,
+        haste: uniforms.haste,
+        zBuffer: uniforms.zBuffer,
+        ray: uniforms.ray,
+        sun: uniforms.sun,
+      },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `uniform sampler2D zBuffer; uniform vec4 sun,ray;
+  flat out float seen;
+  // How much of the sun shows between leaves and roofs. The samples reach a
+  // little past its rim, so it slips behind an edge instead of going out.
+  float unveiled(){
+    if(sun.z>-.02)return 0.;
+    vec2 at=(sun.xy/-sun.z-ray.zw)/ray.xy, wide=vec2(.0085)/ray.xy;
+    float share=0.;
+    for(int i=0;i<28;i++){
+      float r=sqrt((float(i)+.5)/28.),a=float(i)*2.39996;
+      vec2 u=at+wide*r*vec2(cos(a),sin(a));
+      share+=textureLod(zBuffer,clamp(u,.001,.999),0.).x>=1.?1.:0.;
+    }
+    // Light still enters the lens for a while after the sun leaves the frame.
+    vec2 past=max(vec2(0.),abs(at-.5)-.5);
+    // Glare rises faster than linearly so that a few open leaves give a glint.
+    return pow(share/28.,1.4)*sun.w*(1.-smoothstep(0.,.16,length(past)));
+  }
+  void main(){ seen=unveiled();gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader: `uniform highp sampler2D meter;uniform vec2 haste;
+   flat in float seen;
+   void main(){
+    vec2 last=texelFetch(meter,ivec2(0),0).xy;
+    gl_FragColor=vec4(mix(last,vec2(seen),haste),0.,1.);
+   }`,
+    }),
+  )
+  watch.frustumCulled = false
+  const stood = new T.Vector3(),
+    faced = new T.Quaternion()
+  let then = 0,
+    dazzled = false
+  // A jump to another place starts afresh. Otherwise the glare takes about a
+  // third of a second to follow and the iris most of a second.
+  function haste(camera: T.PerspectiveCamera, time: number) {
+    const dt = (time - then) / 1000
+    const jumped =
+      !dazzled ||
+      dt <= 0 ||
+      dt > 1 ||
+      stood.distanceTo(camera.position) > 4 ||
+      faced.angleTo(camera.quaternion) > 0.6
+    then = time
+    dazzled = true
+    stood.copy(camera.position)
+    faced.copy(camera.quaternion)
+    if (jumped) return uniforms.haste.value.set(1, 1)
+    return uniforms.haste.value.set(1 - Math.exp(-dt / 0.3), 1 - Math.exp(-dt / 0.8))
+  }
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -323,6 +388,7 @@ export function contactPass() {
     walk = true,
     sun?: T.Vector3,
     clear = 1,
+    time = 0,
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -368,6 +434,13 @@ export function contactPass() {
       uniforms.crisp.value = 0
       uniforms.steady.value = target.texture
     }
+    if (sun && walk) {
+      haste(camera, time)
+      renderer.setRenderTarget(settled[1])
+      renderer.render(watch, screen)
+      settled.reverse()
+      uniforms.meter.value = settled[0].texture
+    } else dazzled = false
     renderer.setRenderTarget(null)
     renderer.render(quad, screen)
     probe?.end()
