@@ -235,5 +235,18 @@
    "*"
   ],
   "licence": "Link only"
+ },
+ "worldfairs-shops": {
+  "type": "article",
+  "title": "Les boutiques du pont Alexandre III",
+  "maker": "",
+  "date": "2019",
+  "archive": "Worldfairs Forum",
+  "link": "https://www.worldfairs.info/forum/viewtopic.php?t=4825",
+  "licence": "Link only",
+  "shows": "Larger scans of sixteen bridge shop plates from the official report. Used for measuring only.",
+  "supports": [
+   "61"
+  ]
  }
 }
