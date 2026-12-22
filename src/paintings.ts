@@ -178,6 +178,8 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       normalScale: finish.oil ? new T.Vector2(0.14, 0.14) : new T.Vector2(0.4, 0.4),
       roughness: finish.glaze ? 0.42 : finish.oil ? 0.78 : 0.93,
     })
+    // The light bake lets daylight through stained glass (tools/exportBounce.js).
+    if (finish.lit) material.userData.glass = finish.lit > 0 ? 'inner' : 'outer'
     // One shader program for every kind of picture, so each adds only a texture.
     material.customProgramCacheKey = () => 'painting'
     material.onBeforeCompile = (s) => {

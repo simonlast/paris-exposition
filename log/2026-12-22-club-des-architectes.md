@@ -14,6 +14,8 @@ Plot 97 was a plain box 33 m from where the pavilion stood. It is now Tournon's 
 - Laying a photograph flat on a curved wall with the solved camera. The palms had been drawn a third too small and without their groups, which no critic could name but both felt.
 - Tinting two grounds red and green for one picture, to see which of them made the seam.
 - Turning to the magazine again for the inside. Its plate 35 shows the drum round, where the plan alone had let us draw it six-sided.
+- Brightening a picture of the dim hall twofold before trusting it. Three false lights showed: sun at the joints of the thin lining, daylight from probes that stand outside the walls, and the light of the room on the fronts outside. A hidden core in the walls, and an outline of the room in `src/bounceGrid.json`, closed them.
+- Letting the bake see leaded glass as glass. It had taken the panels in the drum, which cover most of the windows, for boards.
 
 ## Did not work
 

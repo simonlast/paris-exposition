@@ -25,6 +25,15 @@ export const windowWall = (r: number): readonly [Point, Point] => {
 // A wall seen from inside. The frame faces out, so the room lies behind it.
 const within = (f: Form, p: Point, q: Point, fn: (long: number) => void) =>
   along(f, p, q, (long) => f.at(0, 0, 0, 180, () => fn(long)))
+// Gruber's window, and what is open in the wall from p to q.
+const lights = (p: Point) => Math.abs(p[0] - lining[9][0]) < 1e-6 && Math.abs(p[1] - lining[9][1]) < 1e-6
+function opening(p: Point, q: Point, long: number, grow = 0): P[] | undefined {
+  const low = floor + 0.001 - grow
+  if (q[1] > 4.8 && p[1] > 4.8 && long > 3.5) return segment(door.half + grow, low, door.spring, door.crown + grow)
+  const half = landing.half + grow
+  if (p[0] === -5.1 && q[0] === -7.52) return [[-half, low], [half, low], [half, 3.1 + grow], [-half, 3.1 + grow]]
+  return lights(p) ? windowLine(grow) : undefined
+}
 const n6 = 6
 export function hallForm(f: Form) {
   const ring = hexagon(hexApothem)
@@ -40,16 +49,8 @@ export function hallForm(f: Form) {
     within(f, p, q, (long) => {
       const [l, r] = [-long / 2, long / 2]
       const face: P[] = [[l, floor], [r, floor], [r, ceiling], [l, ceiling]]
-      const isDoor = q[1] > 4.8 && p[1] > 4.8 && long > 3.5
-      const isGate = p[0] === -5.1 && q[0] === -7.52
-      const isWindow = Math.abs(p[0] - lining[9][0]) < 1e-6 && Math.abs(p[1] - lining[9][1]) < 1e-6
-      const hole = isDoor
-        ? segment(door.half, floor + 0.001, door.spring, door.crown)
-        : isGate
-          ? ([[-1.5, floor + 0.001], [1.5, floor + 0.001], [1.5, 3.1], [-1.5, 3.1]] as P[])
-          : isWindow
-            ? windowLine()
-            : undefined
+      const isWindow = lights(p)
+      const hole = opening(p, q, long)
       f.use('plaster', isWindow || (p[0] > 5 && p[1] < 0) ? 0x605e59 : wall)
       plate(f, face, 0, 0, hole ? [hole] : [])
       if (isWindow) {
@@ -61,6 +62,7 @@ export function hallForm(f: Form) {
       if (!hole || isWindow) f.box(0, floor, 0.015, long, 0.16, 0.03, 0.004)
     })
   })
+  core(f)
   // Six piers with an arch between each pair.
   const w = hexApothem * Math.tan(Math.PI / 6)
   for (let i = 0; i < n6; i++)
@@ -70,7 +72,7 @@ export function hallForm(f: Form) {
         f.use('plaster', 0x7d7a73)
         f.slab([...arch, [-w, floor], [-w, ceiling], [w, ceiling], [w, floor]].map(([x, y]) => [x, y]), -0.55, 0.55, [], true)
         // Over the ceiling the wall thins, inside the face of the tower.
-        f.box(0, ceiling, -0.1, 2 * w, 0.8, 0.2)
+        f.box(0, ceiling, -0.1, 2 * w + 0.22, 0.8, 0.2)
         f.use('stucco', 0xb4b0a6)
         const wide = segment(pierHalf + 0.12, floor, 3.05, 4.47)
         f.slab([...wide, ...[...arch].reverse()].map(([x, y]) => [x, y]), 0, 0.025)
@@ -78,6 +80,47 @@ export function hallForm(f: Form) {
     )
   drum(f, ring)
   for (const c of chairs) chair(f, c.u, c.w)
+}
+// What fills the walls between the lining and the roughcast, and the ceiling under the roof.
+// No one sees it. Without it the shadow map, coarser than a board, lets sun through at every
+// joint of the lining.
+function core(f: Form) {
+  const near = 0.05,
+    far = 0.2
+  const count = lining.length
+  const next = (i: number, step: number) => {
+    let k = (i + step + count) % count
+    while (Math.hypot(lining[k][0] - lining[i][0], lining[k][1] - lining[i][1]) < 0.02) k = (k + step + count) % count
+    return lining[k]
+  }
+  const out = (p: Point, q: Point): Point => {
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1])
+    return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]
+  }
+  // The corners of the lining moved out by d, with the walls still parallel.
+  const grown = (d: number) =>
+    lining.map((p, i): Point => {
+      const [a, b] = [out(next(i, -1), p), out(p, next(i, 1))]
+      const k = d / Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1])
+      return [p[0] + (a[0] + b[0]) * k, p[1] + (a[1] + b[1]) * k]
+    })
+  const [inner, outer] = [grown(near), grown(far)]
+  f.use('plaster', dark)
+  lining.forEach((p, i) => {
+    const j = (i + 1) % count,
+      q = lining[j]
+    const long = Math.hypot(q[0] - p[0], q[1] - p[1])
+    if (long < 0.02) return
+    const [ux, uz] = [(q[0] - p[0]) / long, (q[1] - p[1]) / long]
+    const at = (v: Point) => (v[0] - (p[0] + q[0]) / 2) * ux + (v[1] - (p[1] + q[1]) / 2) * uz
+    const hole = opening(p, q, long, 0.04)
+    const face = (l: number, r: number): P[] => [[l, floor - 0.2], [r, floor - 0.2], [r, ceiling + far], [l, ceiling + far]]
+    along(f, p, q, () => plate(f, face(at(outer[i]), at(outer[j])), far, 0, hole ? [hole] : []))
+    within(f, p, q, () => plate(f, face(-at(inner[j]), -at(inner[i])), -near, 0, hole ? [hole] : []))
+  })
+  const ring = hexagon(hexApothem + 0.1)
+  flat(f, outer, ceiling + far, [ring])
+  flat(f, outer, ceiling + near, [ring], true)
 }
 // The landing inside the court door and the steps up from it, sunk in the floor of the hall.
 function entry(f: Form): Point[] {
@@ -130,6 +173,9 @@ function drum(f: Form, ring: Point[]) {
   }
   f.use('plaster', dark)
   flat(f, ring, foot, [loop(wheel)], true)
+  // Sun between the drum and the windows of the tower must not reach past its edge.
+  flat(f, hexagon(hexApothem + 0.24), foot + 0.18, [loop(wheel + 0.02)])
+  flat(f, hexagon(hexApothem + 0.24), foot + 0.03, [loop(wheel + 0.02)], true)
   // The windows stand behind the panels, a sixth of the round each.
   const sill = light.low - 0.05,
     lintel = light.high + 0.04
