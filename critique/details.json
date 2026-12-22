@@ -6681,5 +6681,54 @@
     0.9
    ]
   }
+ ],
+ "CNAM-XI-17": [
+  {
+   "name": "Name board and panels above",
+   "box": [
+    0.18,
+    0,
+    0.84,
+    0.34
+   ]
+  },
+  {
+   "name": "Door with its lozenge mirror",
+   "box": [
+    0.17,
+    0.33,
+    0.4,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Vases on their shelves",
+   "box": [
+    0.4,
+    0.52,
+    0.86,
+    0.93
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Curtain and glass",
+   "box": [
+    0.37,
+    0.28,
+    0.86,
+    0.62
+   ]
+  },
+  {
+   "name": "Pillars at the left",
+   "box": [
+    0,
+    0,
+    0.2,
+    1
+   ]
+  }
  ]
 }
