@@ -79,7 +79,7 @@ export function pondWater() {
              float x=abs(dot(o.xz+t*d.xz,u)),y=o.y+t*d.y;
              bool stone=(x<1.673&&y<.785)||(x<1.586&&y<1.09)||(x<1.5&&y<1.41)||(x<1.367&&y<1.71)||(x<1.183&&y<1.98)||(x<.95&&y<2.21)||(x<.683&&y<2.37)||(x<.418&&y<2.48);
              bool gap=x<${f(basin.open)}&&(y<1.31||x*x+(y-1.31)*(y-1.31)<${f(basin.open ** 2)});
-             if(stone&&!gap){near=t;way=vec3(-r.x,0.,-r.y);tone=mix(vec3(.135,.092,.074),vec3(.33,.28,.23),.6*smoothstep(.56,.72,pondNoise(vec2(x*11.+float(k)*9.,y*34.))));}
+             if(stone&&!gap){near=t;way=vec3(-r.x,0.,-r.y);tone=mix(vec3(.155,.115,.098),vec3(.31,.275,.235),.55*smoothstep(.62,.74,pondNoise(vec2(x*16.+float(k)*9.,y*52.))));}
            }
          }
          // The four floats just beside.
@@ -164,6 +164,8 @@ export function pondWater() {
              #endif
            }
            mirror=mix(mirror,vec3(.05,.062,.032)*(.7+.6*pondNoise(ray.xy*90.))*getIBLIrradiance(flat3)*.6,veil);
+           // Dust and pollen on still water take the edge off the brightest things.
+           if(lilies) mirror*=mix(.62,1.,exp(-1.4*dot(mirror,vec3(.33))));
            float grazing=1.-clamp(-dot(look,up),0.,1.);
            outgoingLight=totalDiffuse*.45+mirror*(.09+.91*pow(grazing,4.));
          }

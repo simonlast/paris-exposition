@@ -75,11 +75,12 @@ function pads() {
       d = Math.min(pool - 0.25, pool * (0.2 + 0.17 * (cluster % 5)) + (roll() - 0.5) * 0.7)
     const x = d * Math.sin(a),
       z = d * Math.cos(a)
-    const leaf = new T.CircleGeometry(0.045 + 0.055 * roll(), 12, roll() * 6, 5.9).rotateX(-Math.PI / 2)
+    const leaf = new T.CircleGeometry(0.045 + 0.06 * roll(), 14, roll() * 6, 5.9).rotateX(-Math.PI / 2)
+    // Wax on the leaves throws back the sky: nearly white from low down in A45501S.
     parts.push(
       painted(
         leaf.translate(x, 0.006 + roll() * 0.006, z),
-        [0x5d6b45, 0x74805a, 0x4b5c3b, 0x7d7650][i % 4],
+        [0x6f7d55, 0xa3ab8b, 0x5a6b47, 0xb4b89d, 0x8d8a63, 0x93a07c][i % 6],
       ),
     )
     if (i % 15) continue

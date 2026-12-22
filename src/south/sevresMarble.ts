@@ -345,12 +345,12 @@ export function sevresMarble(veins: T.Texture) {
             float cloud=(t.g*255.-128.)/300.;
             float soft=marbleNoise(q*vec2(9.,16.)+4.)-.5,grit=marbleNoise(q*vec2(46.,80.))-.5,dust=marbleNoise(q*vec2(230.,330.)+9.)-.5;
             float body=clamp(1.+1.1*cloud+mid*(.34*soft+.36*grit)+close*.3*dust,.45,1.8);
-            vec3 stone=vec3(.168,.104,.081)*body;
-            stone=mix(stone,vec3(.176,.087,.056)*body,mid*smoothstep(.0,.46,marbleNoise(q*vec2(21.,34.)+31.)-.5));
-            stone=mix(stone,vec3(.112,.069,.060)*body,mid*smoothstep(.02,.42,marbleNoise(q*vec2(15.,28.)+71.)-.5));
+            vec3 stone=vec3(.225,.142,.107)*body;
+            stone=mix(stone,vec3(.240,.122,.076)*body,mid*smoothstep(.0,.46,marbleNoise(q*vec2(21.,34.)+31.)-.5));
+            stone=mix(stone,vec3(.150,.090,.072)*body,mid*smoothstep(.02,.42,marbleNoise(q*vec2(15.,28.)+71.)-.5));
             // Pale threads and flecks between the veins, level like them.
             float haze=marbleNoise(q*vec2(38.,120.)+1.6*vec2(marbleNoise(q*17.),marbleNoise(q*19.+5.)));
-            stone=mix(stone,vec3(.30,.235,.19),mid*.42*(1.-smoothstep(.012,.05,abs(haze-.5)))*smoothstep(.42,.7,marbleNoise(q*vec2(13.,24.)+41.)));
+            stone=mix(stone,vec3(.38,.30,.24),mid*.42*(1.-smoothstep(.012,.05,abs(haze-.5)))*smoothstep(.42,.7,marbleNoise(q*vec2(13.,24.)+41.)));
             stone=mix(stone,vec3(.34,.27,.22),close*.35*smoothstep(.32,.45,marbleNoise(q*vec2(120.,230.)+3.)-.5));
             if(vCut.x<.5||(vCut.x>3.5&&vCut.x<4.5)){
               // Metres to the edge of the nearest traced vein, made ragged.
@@ -359,10 +359,10 @@ export function sevresMarble(veins: T.Texture) {
               // Too far off for an edge, the picture of the veins takes over.
               // Thin parts let the red through; the middle of a wide one is milky.
               float vein=mix(smoothstep(-edge,edge,d)*(.5+.3*t.b+.2*smoothstep(0.,.005,d+.002*grit)),t.b,smoothstep(.001,.0028,px));
-              vec3 calcite=vec3(.52,.455,.375)*(1.+close*.5*dust+mid*.5*grit+.3*soft);
+              vec3 calcite=vec3(.66,.585,.48)*(1.+close*.5*dust+mid*.5*grit+.3*soft);
               // Milky along the rim and clouded with the red ground inside, as cut calcite is.
               float inside=smoothstep(.0012,.0052,d);
-              calcite=mix(calcite,vec3(.335,.262,.212)*(1.+.9*grit),mid*inside*(.35+.75*marbleNoise(q*vec2(44.,90.)+50.)));
+              calcite=mix(calcite,vec3(.43,.345,.275)*(1.+.9*grit),mid*inside*(.35+.75*marbleNoise(q*vec2(44.,90.)+50.)));
               // Rust gathers along the edge of a vein.
               stone*=1.-.58*mid*exp(-max(0.,-d)*430.);
               stone=mix(stone,calcite,vein);
