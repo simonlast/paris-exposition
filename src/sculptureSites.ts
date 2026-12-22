@@ -9,6 +9,7 @@ import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { decorators } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { rhythm, size } from './cours/plan.ts'
 import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -466,13 +467,13 @@ export const sites: Site[] = [
     reach: 45,
   },
   {
-    // Henryk Kuna's marble « Rytm », on the octagonal block in cours/poland.ts.
+    // Henryk Kuna's marble « Rytm », on the octagonal block in cours/poland.ts. She
+    // moves and shrinks with the pavilion.
     name: 'Pologne · Rytm',
     cast: 'kuna-rytm',
     stuff: 'marble',
-    x: 215.773,
-    y: 0.9,
-    z: -122.283,
+    ...rhythm,
+    scale: size.poland,
     facing: 91.2,
   },
   ...pondGirls,

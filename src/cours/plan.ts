@@ -252,6 +252,13 @@ function polish(x: number, z: number) {
   const [u, v] = local(x, z, ...at('66'))
   return [v / size.poland, -(u + polishFront) / size.poland]
 }
+// Where Kuna's Rhythm stands: the middle of her block in poland.ts, and its top.
+export const rhythm = (() => {
+  const [cx, cz] = at('66')
+  const u = -polishPlan.statue * size.poland - polishFront,
+    v = 0.61 * size.poland
+  return { x: cx + u * cos - v * sin, y: 0.9 * size.poland, z: cz + u * sin + v * cos }
+})()
 // The Dutch front looks back at Poland, z = 0 at its front wall.
 function dutch(x: number, z: number) {
   const [u, v] = local(x, z, ...at('67'))
