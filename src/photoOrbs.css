@@ -14,6 +14,7 @@
 .photo-orb {
   transform: translate3d(0, 0, 0);
   --light: 0;
+  --size: 0.5;
   position: absolute;
   top: 0;
   left: 0;
@@ -33,19 +34,57 @@
   isolation: isolate;
   opacity: var(--light);
 }
+/* Warm light in the air around the ball. */
 .photo-orb::before {
-  width: 10px;
-  height: 10px;
-  background: radial-gradient(circle at 40% 34%, white 12%, #fff6ca 48%, #f8d395 83%);
-  box-shadow:
-    0 0 7px 3px #ffda93bb,
-    0 0 17px 6px #efb06170;
+  inset: -23px;
+  background: radial-gradient(
+    closest-side,
+    #ffcf7a00 34%,
+    #ffc566a8 43%,
+    #ffb95648 58%,
+    #ffb04a14 78%,
+    #ffb04a00
+  );
 }
+/* A lit ball of frosted glass, 40 px across before scaling. Sun from the upper
+   left, a glow within, a dark edge, and light returned from the ground. */
 .photo-orb::after {
-  width: 22px;
-  height: 22px;
-  border: 1px solid #fff9d8dc;
-  box-shadow: 0 0 1px 1px #32240e4a;
+  inset: 2px;
+  background:
+    radial-gradient(circle at 33% 27%, #fff 0 5%, #fffdf2d9 10%, #fff8dc00 25%),
+    radial-gradient(ellipse 62% 34% at 58% 91%, #ffe3a6b8, #ffd98a00),
+    radial-gradient(
+      circle at 37% 32%,
+      #fff6d6 0,
+      #ffe3a0 24%,
+      #f6bd62 47%,
+      #d18a38 68%,
+      #935320 86%,
+      #6d3a17 100%
+    );
+}
+.photo-orb::before,
+.photo-orb::after {
+  scale: var(--size);
+  animation: hover 3.4s ease-in-out infinite alternate;
+}
+.photo-orb[hidden]::before,
+.photo-orb[hidden]::after {
+  animation-play-state: paused;
+}
+@keyframes hover {
+  from {
+    translate: 0 2.5px;
+  }
+  to {
+    translate: 0 -2.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-orb::before,
+  .photo-orb::after {
+    animation: none;
+  }
 }
 .orb-preview {
   display: none;

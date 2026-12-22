@@ -43,6 +43,10 @@ function opal() {
         float trans=exp(-26.*vLens.y*(1.-vLens.x*vLens.x)*lengthScale);
         vec3 opal=mix(vec3(.22,.28,.32),vec3(.36,.26,.16),vLens.z);
         diffuseColor.rgb=mix(opal,vec3(.54,.505,.448),trans);
+        // Lenses smaller than a few pixels would sparkle. Show their average.
+        float far=smoothstep(.3,1.1,fwidth(vLens.x));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.385,.35),far);
+        roughnessFactor=mix(roughnessFactor,.85,far);
         #include <lights_physical_fragment>
         `,
       )
