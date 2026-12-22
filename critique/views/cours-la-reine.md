@@ -71,6 +71,20 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 11. The trees at the right are one solid wall; the plate has separate open crowns.
 12. The forecourt is one large blank pale surface.
 
+**release 16, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The whole side frieze and the small lower reliefs are missing: dark brown voids where the plate has bright carved figures
+2. The front frieze's figures are half-melted wax without eyes, fingers or cut folds, with black smears for undercutting, on an invented projecting slab with a stepped edge
+3. Stone is over-smooth cloudy mottling with ruler-sharp edges, few joints, no chips; it reads as dull grey in the shade
+4. Porch corner blocks are a ladder of equal flat tiles in a slot; the plate has deep shadowed teeth. A thin pale sliver stands loose in the porch opening
+5. Tower statues are dark bowling pins with ball heads and the roof is a flat brown cut-out; the dome is a flat black disc without its ornamented rim
+6. The lawn is a flat green sheet with a knife-sharp point; the hedge is too bright, with odd giant leaves
+7. The lattice fades and turns see-through from the side
+8. The lamp shaft is a smooth round cone on a disc; the plate's is faceted on an angular base
+9. Slender open trees in front of the tower, the small lantern post, the sign mast and the kiosk at the right are missing
+
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
 ## A45678S

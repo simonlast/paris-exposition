@@ -1525,6 +1525,33 @@
      "The forecourt is one large blank pale surface."
     ],
     "holds": "The porch has its slim stepped piers and recessed block strips, the tower has its crown and gable, and the hedge, lattice, window flowers and double lamp are in front as in the plate."
+   },
+   {
+    "release": "release-16",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The whole side frieze and the small lower reliefs are missing: dark brown voids where the plate has bright carved figures",
+     "The front frieze's figures are half-melted wax without eyes, fingers or cut folds, with black smears for undercutting, on an invented projecting slab with a stepped edge",
+     "Stone is over-smooth cloudy mottling with ruler-sharp edges, few joints, no chips; it reads as dull grey in the shade",
+     "Porch corner blocks are a ladder of equal flat tiles in a slot; the plate has deep shadowed teeth. A thin pale sliver stands loose in the porch opening",
+     "Tower statues are dark bowling pins with ball heads and the roof is a flat brown cut-out; the dome is a flat black disc without its ornamented rim",
+     "The lawn is a flat green sheet with a knife-sharp point; the hedge is too bright, with odd giant leaves",
+     "The lattice fades and turns see-through from the side",
+     "The lamp shaft is a smooth round cone on a disc; the plate's is faceted on an angular base",
+     "Slender open trees in front of the tower, the small lantern post, the sign mast and the kiosk at the right are missing"
+    ],
+    "holds": "Tower roof, statues, parapet and setback, a porch with stepped reveals, the double lamp, hedge, lawn, window flowers and lattice."
    }
   ],
   "pictures": [
