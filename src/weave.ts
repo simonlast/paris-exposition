@@ -57,6 +57,8 @@ export class Weave {
   // 1, for plants that lose their leaves one by one with distance. Stalks have
   // rank 0. Below 0 a part keeps its size at any distance.
   steady = false
+  // Each leaf as a disc of its area, with its first vertex.
+  discs: { c: V; n: V; r2: number; swing: number; first: number }[] = []
   // Needles or scales, which are drawn as sprigs up close.
   needled = false
   seat: number[] = []
@@ -123,6 +125,105 @@ export class Weave {
     const at = p.clone().addScaledVector(side, reach)
     const n = V(side.x * Math.sign(reach) * 0.99, rank, side.z * Math.sign(reach) * 0.99)
     return this.vertex(at, n, c, access, swing, Kind.stem, edge)
+  }
+  // Leaves shade each other. The sky that reaches a leaf past its neighbours
+  // makes the top of a shoot bright and the hollow under it dark.
+  hollow(known?: Float32Array) {
+    const { discs } = this
+    const n = discs.length
+    const open = known?.length === n ? known : n < 40 ? new Float32Array(n).fill(1) : this.openness()
+    let sum = 0,
+      moving = 0
+    for (let i = 0; i < n; i++) if (discs[i].swing) (sum += open[i]), moving++
+    // The plant as a whole keeps its light.
+    for (const [i, { first, swing }] of discs.entries()) {
+      if (!swing) continue
+      const gain = 0.35 + (0.65 * open[i] * moving) / sum
+      const last = discs[i + 1]?.first ?? this.position.length / 3
+      // Wood and flowers drawn after a leaf have roots of their own.
+      const same = (v: number) => [0, 1, 3].every((k) => this.seat[4 * v + k] === this.seat[4 * first + k])
+      for (let v = first; v < last && same(v); v++) this.data[4 * v] = Math.min(255, this.data[4 * v] * gain)
+    }
+    return open
+  }
+  private openness() {
+    const { discs } = this
+    const n = discs.length,
+      wide = 0.08,
+      reach = 0.45
+    const flat = new Float32Array(7 * n)
+    const low = [Infinity, Infinity, Infinity],
+      high = [-Infinity, -Infinity, -Infinity]
+    discs.forEach(({ c, n: up, r2 }, i) => {
+      flat.set([c.x, c.y, c.z, up.x, up.y, up.z, r2], 7 * i)
+      const r = Math.sqrt(r2)
+      for (const [k, v] of [c.x, c.y, c.z].entries()) {
+        low[k] = Math.min(low[k], v - r)
+        high[k] = Math.max(high[k], v + r)
+      }
+    })
+    // Every cell lists the leaves that reach into it, one list after another.
+    const [nx, ny, nz] = low.map((v, k) => Math.floor((high[k] - v) / wide) + 1)
+    const start = new Int32Array(nx * ny * nz + 1)
+    const each = (i: number, visit: (cell: number) => void) => {
+      const r = Math.sqrt(flat[7 * i + 6])
+      const [x0, y0, z0, x1, y1, z1] = [-r, r].flatMap((e) => low.map((v, k) => Math.floor((flat[7 * i + k] + e - v) / wide)))
+      for (let y = Math.max(0, y0); y <= Math.min(ny - 1, y1); y++)
+        for (let z = Math.max(0, z0); z <= Math.min(nz - 1, z1); z++)
+          for (let x = Math.max(0, x0); x <= Math.min(nx - 1, x1); x++) visit((y * nz + z) * nx + x)
+    }
+    for (let i = 0; i < n; i++) each(i, (cell) => start[cell + 1]++)
+    for (let k = 0; k < start.length - 1; k++) start[k + 1] += start[k]
+    const list = new Int32Array(start[start.length - 1]),
+      fill = start.slice()
+    for (let i = 0; i < n; i++) each(i, (cell) => (list[fill[cell]++] = i))
+    const rays = 10
+    const met = new Int32Array(n).fill(-1)
+    const open = new Float32Array(n).fill(1)
+    for (let own = 0; own < n; own++) {
+      if (!discs[own].swing) continue
+      const [cx, cy, cz] = [flat[7 * own], flat[7 * own + 1], flat[7 * own + 2]]
+      let sum = 0
+      for (let q = 0; q < rays; q++) {
+        const dy = Math.sqrt((q + 0.7) / 10.4),
+          level = Math.sqrt(1 - dy * dy),
+          dx = level * Math.cos(q * 2.39996),
+          dz = level * Math.sin(q * 2.39996)
+        const mark = own * rays + q
+        let light = 1,
+          seen = -1
+        for (let t = 0.02; t < reach && light > 0.03; t += 0.05) {
+          const x = Math.floor((cx + dx * t - low[0]) / wide),
+            y = Math.floor((cy + dy * t - low[1]) / wide),
+            z = Math.floor((cz + dz * t - low[2]) / wide)
+          if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) break
+          const cell = (y * nz + z) * nx + x
+          if (cell === seen) continue
+          seen = cell
+          for (let k = start[cell]; k < start[cell + 1]; k++) {
+            const i = list[k]
+            if (i === own || met[i] === mark) continue
+            const o = 7 * i
+            const slope = dx * flat[o + 3] + dy * flat[o + 4] + dz * flat[o + 5]
+            if (Math.abs(slope) < 0.02) continue
+            const ax = flat[o] - cx,
+              ay = flat[o + 1] - cy,
+              az = flat[o + 2] - cz
+            const s = (ax * flat[o + 3] + ay * flat[o + 4] + az * flat[o + 5]) / slope
+            if (s < 0.004 || s > reach) continue
+            const u = dx * s - ax,
+              v = dy * s - ay,
+              w = dz * s - az
+            if (u * u + v * v + w * w > flat[o + 6]) continue
+            met[i] = mark
+            light *= 0.18
+          }
+        }
+        sum += light
+      }
+      open[own] = sum / rays
+    }
+    return open
   }
   // A sprig of needles or scales with the area of a simple leaf. The needles of
   // one side share their feet along the twig, so eight pairs cost 25 vertices.
@@ -219,6 +320,7 @@ export class Weave {
       round = this.steady && access > 0.2 && width > Math.max(0.01, 0.3 * length),
       w = width * this.grown * 0.5 * (this.steady && this.coarse > 1 ? (broad ? (length < 0.05 ? 1.35 : 1.25) : round ? 1.25 : 1) : 1)
     const drop = 0.16 * l
+    if (this.steady) this.discs.push({ c: at.clone().addScaledVector(along, 0.45 * l), n, r2: (0.75 * l * w * 2) / Math.PI, swing, first: this.position.length / 3 })
     if (this.fine && this.needled && swing) return this.sprig(at, along, side, n, l, w, c, access, swing)
     // What never sways only darkens the gaps behind the leaves.
     if (this.fine && this.steady && swing) return this.curved(at, along, side, n, l, broad ? 1.06 * w : w, c, access, swing)
@@ -591,7 +693,7 @@ export class Weave {
       return
     }
     // Four corners reach further, to cover what six did.
-    const r = radius * this.grown * (this.steady && this.coarse > 9 ? 1.14 : 1)
+    const r = radius * this.grown * (!this.steady ? 1 : this.coarse > 9 ? 1.14 : this.fine ? 1 : 1.08)
     const heart = this.vertex(at, face, c, access * 0.8, swing, Kind.petal, [0, -1])
     // Uneven without a roll of the dice, or a coarser plant would grow otherwise.
     const uneven = (i: number) => (Math.abs(Math.sin(12.9898 * i + 78.233 * turn)) * 43758.5453) % 1
@@ -667,18 +769,26 @@ export class Weave {
   geometry(name: string) {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(this.position, 3))
-    g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(this.normal), 4, true))
-    g.setAttribute('tone', new T.BufferAttribute(Uint8Array.from(this.tone), 4, true))
-    g.setAttribute('data', new T.BufferAttribute(Uint8Array.from(this.data), 4, true))
+    g.setAttribute('normal', new T.BufferAttribute(new Int8Array(this.normal), 4, true))
+    g.setAttribute('tone', new T.BufferAttribute(new Uint8Array(this.tone), 4, true))
+    g.setAttribute('data', new T.BufferAttribute(new Uint8Array(this.data), 4, true))
     // Fifths of a millimetre, for plants of up to 6.5 metres.
-    const near = (v: number) => Math.round(Math.max(-32767, Math.min(32767, v)))
-    g.setAttribute('seat', new T.BufferAttribute(Int16Array.from(this.seat, (v, i) => near((i % 4 < 3 ? 5000 : 32767) * v)), 4, true))
+    const seat = new Int16Array(this.seat.length)
+    for (let i = 0; i < seat.length; i++) seat[i] = Math.round(Math.max(-32767, Math.min(32767, (i % 4 < 3 ? 5000 : 32767) * this.seat[i])))
+    g.setAttribute('seat', new T.BufferAttribute(seat, 4, true))
     if (this.steady) {
       // In order of rank, so that a lighter plant is a shorter run of the same.
-      const order = Array.from({ length: this.index.length / 3 }, (_, i) => 3 * i)
-      const rank = (i: number) => this.seat[4 * this.index[i] + 3]
-      order.sort((a, b) => rank(a) - rank(b) || a - b)
-      this.index = order.flatMap((i) => this.index.slice(i, i + 3))
+      // The triangles of one leaf stay together, which leaves few to sort.
+      const { index, seat } = this
+      const runs: [number, number, number][] = []
+      for (let i = 0; i < index.length; i += 3) {
+        const rank = seat[4 * index[i] + 3],
+          last = runs[runs.length - 1]
+        if (last?.[0] === rank) last[2] = i + 3
+        else runs.push([rank, i, i + 3])
+      }
+      runs.sort((a, b) => a[0] - b[0] || a[1] - b[1])
+      this.index = runs.flatMap(([, from, to]) => index.slice(from, to))
     }
     g.setIndex(this.index)
     g.computeBoundingSphere()

@@ -90,8 +90,18 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
       }
     // A limb leaves its parent through a collar.
     if (from >= 0 && !coarse && rings.length > 3 && thick > 0.03) {
-      const [a, b] = rings
-      for (const [t, wide] of [[0.75, 1.12], [0.45, 1.3]]) rings.splice(1, 0, { p: a.p.clone().lerp(b.p, t), r: Math.min(b.r * wide, a.r * 0.95), light: b.light })
+      // It has to swell outside the bark of the parent, so count from there.
+      const wide = nodes[6 * from + 3], own = rings[1].r
+      for (const [out, more] of [[0.75, 1.42], [1.1, 1.3], [1.6, 1.15], [2.4, 1.04]]) {
+        let left = out * wide, j = 1
+        while (j < rings.length - 1 && left > rings[j].p.distanceTo(rings[j - 1].p)) left -= rings[j].p.distanceTo(rings[j - 1].p), j++
+        const [a, b] = [rings[j - 1], rings[j]]
+        const t = left / a.p.distanceTo(b.p)
+        const r = Math.min(own * more, wide * 0.95)
+        if (t > 0.95 || t < 0.05) {
+          if (j > 1 || t > 0.5) rings[t > 0.5 ? j : j - 1].r = Math.max(r, rings[t > 0.5 ? j : j - 1].r)
+        } else rings.splice(j, 0, { p: a.p.clone().lerp(b.p, t), r: Math.max(r, j > 1 ? Math.min(a.r, b.r) : 0), light: b.light })
+      }
     }
     const points = rings.map(({ p }) => p)
     const tangent = new T.Vector3(),
@@ -146,7 +156,7 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
         out.normal.push(point.x, point.y, point.z, 0)
         out.uv.push((k / sides) * repeats, along * scale)
         const light = rings[j].light * (p.y < 0.35 ? 0.55 + 1.3 * Math.max(0, p.y) : 1)
-        out.leaf.push(light, 0, T.MathUtils.clamp((0.05 - r) * 8, 0, 0.3), 0.3 + 0.6 * T.MathUtils.smoothstep(r, 0.006, 0.055))
+        out.leaf.push(light, 0, T.MathUtils.clamp((0.05 - r) * 8, 0, 0.3), 0.3 + 0.6 * T.MathUtils.smoothstep(r, 0.006, 0.055) + 0.1 * T.MathUtils.smoothstep(r, 0.045, 0.24))
         if (j && k) {
           const q = row + j * (sides + 1) + k
           out.index.push(q - sides - 2, q - sides - 1, q - 1, q - sides - 1, q, q - 1)
