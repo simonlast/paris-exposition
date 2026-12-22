@@ -26,6 +26,22 @@
    "lamps-bridge"
   ]
  },
+ "bdtopo-ign": {
+  "type": "plan",
+  "title": "BD TOPO · Buildings, streets and water of Paris",
+  "maker": "IGN",
+  "date": "2026",
+  "archive": "IGN, Géoplateforme",
+  "link": "https://geoservices.ign.fr/bdtopo",
+  "licence": "Etalab 2.0",
+  "shows": "Surveyed outlines and heights of the city around the grounds.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "city/ground.webp"
+  ]
+ },
  "bhvp-stereo": {
   "type": "photograph",
   "title": "Photographies de l’exposition · stereo glass plates",
