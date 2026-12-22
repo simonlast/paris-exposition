@@ -202,55 +202,62 @@ function trial({ frames, sets }) {
         gl.drawElements(gl.TRIANGLES, n * corners, gl.UNSIGNED_INT, 0)
       })
     }
-    // What changes from frame to frame, in slots all over the list, sent one by
-    // one or together and then put in their places on the card.
-    const staged = gl.createBuffer()
-    gl.bindVertexArray(slots)
-    for (const share of [0.02, 0.1]) {
-      const some = Math.floor(most * share),
-        apart = Math.floor(most / some)
-      const patch = new Uint32Array(some * corners)
-      const slot = (f, i) => i * apart + (f % apart)
-      const write = (f) => {
-        for (let i = 0, at = 0; i < some; i++) {
-          const s = slot(f, i) << 8
-          for (let k = 0; k < corners; k++) patch[at++] = s | list[k]
+    // What changes from frame to frame. Rewriting part of a long list costs as
+    // much as going through all of it, so new slots go in a short list of their
+    // own, and a slot that is no longer wanted gets an empty place.
+    const table = (f, some) => {
+      const row = f % Math.ceil((4 * most) / 1024)
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, made[0])
+      const rows = Math.min(Math.ceil((4 * some) / 1024), Math.floor((4 * most) / 1024) - row)
+      if (rows > 0)
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, 1024, rows, gl.RGBA, gl.FLOAT, place, 4096 * row)
+    }
+    const chunk = (from, count) => {
+      const a = gl.createVertexArray()
+      gl.bindVertexArray(a)
+      const b = fill(gl.ELEMENT_ARRAY_BUFFER, named.subarray(from * corners, (from + count) * corners))
+      gl.bindVertexArray(null)
+      return { a, b, count }
+    }
+    for (const parts of [16, 128]) {
+      const each = Math.floor(most / parts)
+      const lists = Array.from({ length: parts }, (_, i) => chunk(i * each, each))
+      const draw = () => {
+        for (const { a, count } of lists) {
+          gl.bindVertexArray(a)
+          gl.drawElements(gl.TRIANGLES, count * corners, gl.UNSIGNED_INT, 0)
         }
       }
-      const amount = `${100 * share} % new, ${((some * corners * 4) / 1e6).toFixed(1)} MB`
-      rows[label(most) + `pool, ${amount}, each sent alone`] = time((f) => {
-        write(f)
+      rows[label(most) + `pool in ${parts} lists`] = time(() => {
         gl.useProgram(pool)
-        gl.bindVertexArray(slots)
-        for (let i = 0; i < some; i++)
-          gl.bufferSubData(
-            gl.ELEMENT_ARRAY_BUFFER,
-            slot(f, i) * corners * 4,
-            patch,
-            i * corners,
-            corners,
-          )
-        gl.drawElements(gl.TRIANGLES, most * corners, gl.UNSIGNED_INT, 0)
+        draw()
       })
-      rows[label(most) + `pool, ${amount}, sent together`] = time((f) => {
-        write(f)
-        gl.useProgram(pool)
-        gl.bindVertexArray(null)
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, staged)
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, patch, gl.STREAM_DRAW)
-        gl.bindBuffer(gl.COPY_READ_BUFFER, staged)
-        gl.bindBuffer(gl.COPY_WRITE_BUFFER, kept)
-        for (let i = 0; i < some; i++)
-          gl.copyBufferSubData(
-            gl.COPY_READ_BUFFER,
-            gl.COPY_WRITE_BUFFER,
-            i * corners * 4,
-            slot(f, i) * corners * 4,
-            corners * 4,
-          )
-        gl.bindVertexArray(slots)
-        gl.drawElements(gl.TRIANGLES, most * corners, gl.UNSIGNED_INT, 0)
-      })
+      for (const share of [0.02, 0.1]) {
+        const some = Math.floor(most * share)
+        const patch = new Uint32Array(some * corners)
+        rows[
+          label(most) +
+            `pool in ${parts} lists, ${100 * share} % new in a fresh one, ${((some * corners * 4) / 1e6).toFixed(1)} MB`
+        ] = time((f) => {
+          for (let i = 0, at = 0; i < some; i++) {
+            const s = ((i * 7 + f) % most) << 8
+            for (let k = 0; k < corners; k++) patch[at++] = s | list[k]
+          }
+          table(f, some)
+          gl.useProgram(pool)
+          const last = lists[f % parts]
+          gl.bindVertexArray(last.a)
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, last.b)
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, patch, gl.STATIC_DRAW)
+          last.count = some
+          draw()
+        })
+      }
+      for (const { a, b } of lists) {
+        gl.deleteVertexArray(a)
+        gl.deleteBuffer(b)
+      }
     }
     // A slot list that is short of its room: what is left over draws nothing.
     const holes = named.slice()
@@ -263,7 +270,7 @@ function trial({ frames, sets }) {
       gl.drawElements(gl.TRIANGLES, most * corners, gl.UNSIGNED_INT, 0)
     })
     gl.bindVertexArray(null)
-    for (const b of [...buffers, kept, staged]) gl.deleteBuffer(b)
+    for (const b of [...buffers, kept]) gl.deleteBuffer(b)
     for (const t of made) gl.deleteTexture(t)
   }
   return { on: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), rows }
