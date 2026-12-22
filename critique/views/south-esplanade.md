@@ -205,6 +205,46 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 
 **Next:** Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
 
+## A47981S
+
+**Collectionneur · Janniot group and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47981S.webp" width="300" alt="Photograph A47981S"> |  |
+| Outline score |  |
+
+**claude/project thread-mjz595, first look: 2 of 4 off**
+
+1. The children on the four arches are smooth stand-ins.
+2. The hall of Sèvres shows a dark window where the plate has a pale wall with a round relief.
+3. The hut with a flat roof between basin and trees is missing.
+4. The trees behind are a bright, even green. The plate has thin, dark, broken crowns.
+
+**south esplanade d9930200, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The picture is overexposed: urns, walls, ground and sky bleach to one white, where the photograph has toned stone, gravel and a deep sky with a bank of clouds
+2. The marble group is smooth and cold grey like clay, with a soft rolled band where the photograph has a crisp scalloped edge of cloth in warm sunlit stone; the figure behind is a lumpy slab
+3. The trees are one even, bright green wall on a row of like trunks; the photograph has separate, open crowns of different heights with leaves down to the ground
+4. The wine tower's caps look like thin wedges cut off upright, because their sunlit side melts into the sky; the photograph shows heavy faceted domes. The pergola's rafters stand up like spikes, and the tall windows break into coarse blue and cream steps
+5. The children on the arches are smooth gold dolls kneeling upright; the one at the right should lean forward on its arms
+6. Between the left and middle urns the photograph has an arched relief on a pale wall, not blank wall and a teal window, and the pale hut behind the basin is missing
+7. The shrubs in front of the group are five separate sprigs on grass; the photograph has one dark mass against the plinth, and the deep shade of a tree across the lawn
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | cold clay skin and a melted figure behind |
+| 02 | fail | fail | gold dolls on the arches |
+| 03 | fail | fail | blank wall and a teal window between the urns |
+| 04 | fail | fail | even green wall of trees |
+| 05 | fail | fail | caps cut to wedges, rafters like spikes |
+| 06 | fail | fail | window pattern in coarse steps |
+| 07 | fail | fail | burnt-out ground, separate sprigs |
+
+**Next:** The picture is overexposed: urns, walls, ground and sky bleach to one white, where the photograph has toned stone, gravel and a deep sky with a bank of clouds
+
 ## A47058S
 
 **Vacherot garden · Collectionneur door** · matters 5 of 5
@@ -1157,24 +1197,6 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 
 **Next:** The gable has a thin near-black edge. The plate has a deep pale plaster hood with a rounded lip, upswept feet and a broad shadow under it, so ours turns the main outline from light to dark.
 
-## A47981S
-
-**Collectionneur · Janniot group and the wine tower** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47981S.webp" width="300" alt="Photograph A47981S"> |  |
-| Outline score |  |
-
-**claude/project thread-mjz595, first look: 2 of 4 off**
-
-1. The children on the four arches are smooth stand-ins.
-2. The hall of Sèvres shows a dark window where the plate has a pale wall with a round relief.
-3. The hut with a flat roof between basin and trees is missing.
-4. The trees behind are a bright, even green. The plate has thin, dark, broken crowns.
-
-**Next:** The children on the arches, the pale medallion on the hall and the small hut behind the basin. The trees are brighter and rounder than on the plate.
-
 ## A46200
 
 **Roubaix-Tourcoing · From the avenue** · matters 3 of 5
@@ -1272,6 +1294,40 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3.5 · light 2 · beauty
 | 06 trees behind | fail | fail | Empty sky where tall trees stood |
 
 **Next:** Three orange awnings cover the upper windows. The photograph has none, and shows the lettering ET DES LAPIDAIRES and the names at the left. If another photograph shows them lowered, write that choice in the rules.
+
+## A46160
+
+**Foreign gallery · Joseph Bernard’s dancers** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46160.webp" width="300" alt="Photograph A46160"> |  |
+| Outline score |  |
+
+**galleries 60e7e5e8, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The row of shop fronts repeats one bay of streaky white boards with black-barred lights above; the photograph has veined marble surrounds and pale lights, and one glazed door standing open
+2. The gallery ends in a blank wall; the photograph opens to a bright view
+3. The dancers are soft as soap: legs and cloth melt into the ground and the faces are blank swellings, where the photograph has crisp cut folds and deep shadows
+4. The lamps on the fence are flared bells with a dome; the photograph has a globe on a straight drum. The rails stop at different heights with loose ends, and the panels on the posts are bold cobbles instead of fine shallow veins
+5. The hedge is loose spiky sprigs with a few dots of flowers; the photograph has a dense clipped dark block with a full pale mass of flowers, and a tall dense cone behind the second post
+6. The door has pale milky panes and heavy black crosses; in the photograph it is dark with thin glinting bars, above a white grille that is missing
+7. The floor has large diagonal slabs with smeared streaks, the near post blurs below its second band with a visible seam, and a sawtooth of light runs along the beams at the right
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | legs and cloth melt into the ground |
+| 02 | fail | fail | faint, soapy relief |
+| 03 | fail | fail | bell-shaped lamps, loose rail ends |
+| 04 | fail | fail | smooth cream plaster |
+| 05 | fail | fail | smeared veins with a seam |
+| 06 | fail | fail | milky panes, heavy crosses |
+| 07 | fail | fail | one bay repeated, blank end wall |
+| 08 | fail | fail | spiky sprigs instead of a clipped hedge |
+
+**Next:** The row of shop fronts repeats one bay of streaky white boards with black-barred lights above; the photograph has veined marble surrounds and pale lights, and one glazed door standing open
 
 ## A46172S
 
