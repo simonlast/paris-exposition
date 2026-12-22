@@ -566,41 +566,6 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The archer is broken: a square-topped thigh tube stands in front of the belly, the elbows have stepped collars, the head is a faceted ball and the bronze has wood grain. The plate has one slim body on tiptoe, both arms together, with a long tapering shaft.
 
-## A47152S
-
-**Pomone · front** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47152S.webp" width="300" alt="Photograph A47152S"> | <img src="../../critique/pictures/A47152S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47152S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47152S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47152S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47152S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47152S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47152S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 62 | 63 | 63 | 63 | 66 | 67 |  |
-
-**release 8, first look: 1.5 of 4 off**
-
-1. The large metal and glass panel over the door: the photograph is packed edge to edge with bright, crisp shells, petals and facets. The scene has thinner, broken fragments with large empty grey areas, and the upper sign is dark and hard to read.
-2. The two corner urns beside the steps: the photograph shows pale blue-green, translucent glass with frosted points. The scene has opaque beige boxes with thick, solid points.
-3. Walls and planting: the photograph's walls are pale grey with fine, sharp veining and the trees are dark, dense domes. The scene's walls are browner and darker with smudged veining, and the trees are bright green with a see-through outer shell of leaves.
-
-**release 20, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. Wire screen over the door has a few loose fans on bare grey glass; the plate is packed edge to edge with overlapping fringed discs and dense darts
-2. Right face of the roof crown glows cream-white like a lamp beside grey neighbours, probably a fault in the baked light
-3. Smooth blank slabs, pale strips and a dark slit stand round both piers; the plate has patterned wall there
-4. Wall drawing is faint smudges; the plate has crisp incised lines. Zigzag band under the cornice is nearly invisible
-5. Door glass shows a blurred pixelated skyline; the open metal leaf is a dozen bent tubes where the plate has dense drapery
-6. Uprights are flat brown, urns opaque beige; the plate has mottled dark gold and translucent patterned panels
-7. Step tiles repeat the same white clusters; road is a cloudy smear
-8. Round trees have even bright plastic leaves; the dark hedge and the long railing are missing
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Wire screen over the door | fail | fail | sparse fans |
-| Roof garden and crown | fail | fail | glowing face |
-
-**Next:** Wire screen over the door has a few loose fans on bare grey glass; the plate is packed edge to edge with overlapping fringed discs and dense darts
-
 ## A45571X
 
 **Place Clichy · Through the gallery** · matters 3 of 5
@@ -689,6 +654,53 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
 6. Two chairs behind the statue and bright red flowers on the far terraces are not in the photograph; its second chair by the post is missing
 
 **Next:** The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.
+
+## A47152S
+
+**Pomone · front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47152S.webp" width="300" alt="Photograph A47152S"> | <img src="../../critique/pictures/A47152S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47152S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47152S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47152S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47152S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47152S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47152S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 62 | 63 | 63 | 63 | 66 | 67 |  |
+
+**release 8, first look: 1.5 of 4 off**
+
+1. The large metal and glass panel over the door: the photograph is packed edge to edge with bright, crisp shells, petals and facets. The scene has thinner, broken fragments with large empty grey areas, and the upper sign is dark and hard to read.
+2. The two corner urns beside the steps: the photograph shows pale blue-green, translucent glass with frosted points. The scene has opaque beige boxes with thick, solid points.
+3. Walls and planting: the photograph's walls are pale grey with fine, sharp veining and the trees are dark, dense domes. The scene's walls are browner and darker with smudged veining, and the trees are bright green with a see-through outer shell of leaves.
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Wire screen over the door has a few loose fans on bare grey glass; the plate is packed edge to edge with overlapping fringed discs and dense darts
+2. Right face of the roof crown glows cream-white like a lamp beside grey neighbours, probably a fault in the baked light
+3. Smooth blank slabs, pale strips and a dark slit stand round both piers; the plate has patterned wall there
+4. Wall drawing is faint smudges; the plate has crisp incised lines. Zigzag band under the cornice is nearly invisible
+5. Door glass shows a blurred pixelated skyline; the open metal leaf is a dozen bent tubes where the plate has dense drapery
+6. Uprights are flat brown, urns opaque beige; the plate has mottled dark gold and translucent patterned panels
+7. Step tiles repeat the same white clusters; road is a cloudy smear
+8. Round trees have even bright plastic leaves; the dark hedge and the long railing are missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Wire screen over the door | fail | fail | sparse fans |
+| Roof garden and crown | fail | fail | glowing face |
+
+**release 25, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The marble is over-smooth with a faint, blurred, printed drawing; the photograph's cut lines are crisp
+2. The gilded relief door is reduced to white wire lines, and the walls beside the doors are blank beige
+3. The glass of the doors reflects a blocky grey city
+4. The dark marble strips on the piers repeat in visible square blocks
+5. Orange flowers cover the hedge on the roof and creepers hang down the right corner; the photograph has a clipped dark hedge without them, and a dense dark hedge below instead of low loose shrubs
+6. Some bars of the great screen end in mid-air, and its scraps of glass look scattered
+7. The steps have too few and too regular stripes, and the ground is blank and cloudy. At the right an urn and a blank wall stand where the photograph has a dark doorway and a fuller fence
+
+**Next:** Wire screen over the door has a few loose fans on bare grey glass; the plate is packed edge to edge with overlapping fringed discs and dense darts
 
 ## A45532S
 

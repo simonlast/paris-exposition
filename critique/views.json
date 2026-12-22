@@ -3570,6 +3570,31 @@
       "worst": "glowing face"
      }
     ]
+   },
+   {
+    "release": "release-25",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The marble is over-smooth with a faint, blurred, printed drawing; the photograph's cut lines are crisp",
+     "The gilded relief door is reduced to white wire lines, and the walls beside the doors are blank beige",
+     "The glass of the doors reflects a blocky grey city",
+     "The dark marble strips on the piers repeat in visible square blocks",
+     "Orange flowers cover the hedge on the roof and creepers hang down the right corner; the photograph has a clipped dark hedge without them, and a dense dark hedge below instead of low loose shrubs",
+     "Some bars of the great screen end in mid-air, and its scraps of glass look scattered",
+     "The steps have too few and too regular stripes, and the ground is blank and cloudy. At the right an urn and a blank wall stand where the photograph has a dark doorway and a fuller fence"
+    ],
+    "holds": "The stepped piers, the great screen with its packed discs and shards, the pale green glass fountains, the name and the roof crown all follow the photograph"
    }
   ],
   "pictures": [
