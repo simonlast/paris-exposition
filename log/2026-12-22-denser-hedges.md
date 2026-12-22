@@ -2,7 +2,7 @@
 
 ## Worked
 
-- Every `hedge` in the grounds: nine old, dark leaves lie flat under the shoots of each tile and close the gaps. The core sits up to 10 cm deep. Tiles near an edge lean outward, so the shears seem to have rounded the arrises. Seen in the Cour des Métiers (A47172).
+- Every `hedge` in the grounds: twelve old, dark leaves lie flat under the shoots of each tile and close the gaps. The core sits up to 10 cm deep. Tiles near an edge lean outward, so the shears seem to have rounded the arrises. Seen in the Cour des Métiers (A47172).
 
 ## Did not work
 

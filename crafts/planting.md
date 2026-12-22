@@ -10,7 +10,7 @@
 - **Flowers.** `src/flowers.ts` has one function per species, and `src/flowerBeds.ts` lays whole beds: `kerbBorder`, `paleBed`, `boxEdge`. Start each part with `w.part(…)` so that lighter copies keep it in place. Keep leaves paler and greyer than seems right and sink the heads among them. Draw a plant or a bed alone in seconds with `node tools/plants/studio.mjs <out folder> <shot.json>`.
 - **Rows and groves.** Read the spacing and the holes from the air photograph of 24 May 1925. Closed canopy goes in `src/canopy.ts` as rows and spans, then check the photographs taken from the ground for trunks that block a building.
 - **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `looseHedge`, `cone`, `conifer`, `sapling`, `soil` for bare earth under shrubs, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
-- **Cost.** Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
+- **Cost.** Do not thin what a visitor can see. Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
 
 ## Test pieces
 
@@ -84,3 +84,4 @@ Simon has not seen version 2 of the chestnuts yet.
 - Grass with texture and depth. It came up first in the Gant garden.
 - Plants on and around the wine towers.
 - Hollyhocks and lawns in the Lambert garden.
+- 22 December 2026, on frame time: “We should avoid removing details that we added, though, for performance.” “Instead, we should find efficient ways to get to our goal of having extreme levels of detail everywhere, but it still runs efficiently somehow.” So save on what cannot be seen, never on leaves, hedges or shrubs that a visitor can see.
