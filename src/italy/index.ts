@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { weld } from '../geometry/weld.ts'
 import { Form } from '../cours/form.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { bearing, front } from './plan.ts'
@@ -16,7 +15,7 @@ export function castItaly(): ItalianCasting[] {
   body(f)
   return [...f.parts.keys()].map((finish) => {
     const { geometry, matrix } = f.geometry(finish)
-    return { finish, geometry: weld(geometry), matrix }
+    return { finish, geometry, matrix }
   })
 }
 let cast: ItalianCasting[] | undefined
