@@ -111,11 +111,13 @@ function greatWindow(f: Form) {
     for (const h of holes) mould(f, [...h, h[0]], -0.13, 0.03, 0.012)
   })
 }
-// The lights: clear glass in small leaded pieces behind each opening.
+// The lights: clear glass in small leaded pieces behind each opening. By day it is dark
+// from the court (A47107) and lets the sky in from the choir.
 function panes(f: Form, holes: P[][]) {
   for (const h of holes) {
-    f.use('pane', 0xb9c4c2)
+    f.use('glass', 0x39413f)
     plate(f, h, -0.2, 0)
+    f.use('pane', 0xb9c4c2)
     f.at(0, 0, -0.2, 180, () =>
       plate(
         f,
