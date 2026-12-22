@@ -96,7 +96,7 @@ Release 13 against release 12, and branches against the release that they were b
 | A45678S, Polish court                | release 14               | new      | new    | kept, 3.5 to 3                                                                    |
 | A45492, avenue to the Invalides      | release 14               | tie      | tie    | not kept, 3                                                                       |
 | CNAM-III-5, outer gate               | release 14               | old      | old    | lost: milky haze and bleached stone                                               |
-| A46147S, Sèvres                      | release 14               | old      | old    | lost: green cast on white walls                                                   |
+| A46147S, Sweden                      | release 14               | old      | old    | lost: green cast on white walls                                                   |
 | A45418, houseboat and La Tamise      | release 14               | old      | new    | not kept, 2.5; the light bleaches the tent roof                                   |
 | A47222, Mulhouse                     | south esplanade 1b87531d | new      | new    | kept, 3.5 to 2.5; the front, fountain and beds are rebuilt from the plate         |
 | A45514, pergola garden               | south esplanade 1b87531d | new      | new    | kept, 2.5                                                                         |
@@ -109,9 +109,9 @@ Release 13 against release 12, and branches against the release that they were b
 | A47096S, Gant garden                 | signs bc19a233           | old      | old    | not kept, compared with 6f27a36d; the rougher lawn decided it                     |
 | A45568S, garden fence                | release 15               | new      | new    | kept; fence and rosettes got worse                                                |
 | A45678S, Polish court                | light 50c9c7c8           | new      | new    | kept; a new warm and blue seam on the side gallery                                |
-| CNAM-III-5, avenue                   | light 50c9c7c8           | new      | new    | kept, narrowly                                                                    |
-| A45492, main gate                    | light 50c9c7c8           | new      | new    | kept                                                                              |
-| A46147S, Sèvres                      | light 50c9c7c8           | new      | new    | kept, narrowly; brown stains on the gravel                                        |
+| CNAM-III-5, main gate                | light 50c9c7c8           | new      | new    | kept, narrowly                                                                    |
+| A45492, Nymphéas basin               | light 50c9c7c8           | new      | new    | kept                                                                              |
+| A46147S, Sweden                      | light 50c9c7c8           | new      | new    | kept, narrowly; brown stains on the gravel                                        |
 | CNAM-XI-30, René Herbst              | shops b5f40955           | new      | new    | kept, 3.5 to 2.5                                                                  |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
@@ -129,7 +129,7 @@ Release 13 against release 12, and branches against the release that they were b
 
 ## Open
 
-- The corrected light won all four. A warm and blue seam in the Polish court and brown stains at Sèvres are left.
+- The corrected light won all four. A warm and blue seam in the Polish court and brown stains beside Sweden are left.
 
 Lessons from release 15:
 
