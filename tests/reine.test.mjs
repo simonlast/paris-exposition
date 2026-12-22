@@ -82,10 +82,13 @@ test('7 and 9 · letters, flowers and panel stand where the plate has them', () 
     [1268, 609.5],
     [1363, 607],
     [1662, 599],
-  ])
-    // prettier-ignore
-    assert.equal(name(x, y), 'wood', `${x}, ${y}`)
-  // Gilded hearts of the star flowers, on both strips and on the splay.
+  ]) {
+    // Cut letters stand 34 mm before the painted board, which is baked with them.
+    assert.equal(name(x, y), 'goods', `${x}, ${y}`)
+    const [z] = seen(x, y).point.toArray().slice(2)
+    assert.ok(Math.abs(z - 0.034) < 0.003, `${x}, ${y}: ${z}`)
+  }
+  // Dull gilt hearts, proud of the board, of the star flowers, on both strips and on the splay.
   for (const [x, y] of [
     [1037, 744],
     [1071, 809],
@@ -95,7 +98,7 @@ test('7 and 9 · letters, flowers and panel stand where the plate has them', () 
     [1727, 736],
   ])
     // prettier-ignore
-    assert.equal(name(x, y), 'gloss', `${x}, ${y}`)
+    assert.equal(name(x, y), 'goods', `${x}, ${y}`)
   assert.equal(name(690, 670), 'goods')
 })
 

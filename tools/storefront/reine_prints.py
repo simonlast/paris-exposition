@@ -60,9 +60,9 @@ def fur(name, base, tip, x, y, long, lock, skins=0, n=5, w=200, tuft=0.55):
     stripe = np.ones((w, w))
     if skins:
         # Skins let out in narrow strips: dark along the back, pale at the seam.
-        xx = np.arange(w)[None] + 3 * np.sin(np.arange(w)[:, None] / 31)
+        xx = np.arange(w)[None] + 1.2 * np.sin(np.arange(w)[:, None] / 31.83)
         t = np.abs(((xx / w * skins) % 1) - 0.5) * 2
-        stripe = 0.62 + 0.72 * t**1.5
+        stripe = 0.7 + 0.6 * t * t * (3 - 2 * t)
     for i in range(n):
         s = i / (n - 1)
         alpha = np.clip((rank - (0.0 if i == 0 else 0.12 + 0.62 * s)) * 9 + 0.5, 0, 1)
@@ -72,7 +72,7 @@ def fur(name, base, tip, x, y, long, lock, skins=0, n=5, w=200, tuft=0.55):
         place(f'{name}{i}', np.dstack([c[None, None] * tone[..., None], a]), x + (w + 4) * i, y)
 
 
-fur('mink', (66, 46, 35), (104, 77, 59), 0, 0, 11, (6, 40), skins=2, tuft=0.1)
+fur('mink', (46, 33, 27), (88, 66, 51), 0, 0, 13, (9, 50), skins=2, tuft=0.06)
 fur('sable', (38, 28, 24), (80, 60, 47), 1024, 0, 11, (5, 34), tuft=0.2)
 fur('fox', (206, 194, 172), (244, 237, 222), 0, 204, 12, (3, 26))
 fur('grey', (92, 84, 76), (170, 158, 142), 1024, 204, 9, (4, 24))
@@ -80,7 +80,7 @@ fur('grey', (92, 84, 76), (170, 158, 142), 1024, 204, 9, (4, 24))
 # ---- Leopard: the wall round the window, 512 pixels to the metre ----------------
 k = 3
 w = 512
-base = rgb(128, 100, 68) * (1 + 0.05 * noise(w, w, 0.8, 3) + 0.035 * noise(w, w, 40))[..., None]
+base = rgb(98, 76, 52) * (1 + 0.05 * noise(w, w, 0.8, 3) + 0.035 * noise(w, w, 40))[..., None]
 s = np.zeros((w * k, w * k), np.uint8)
 spots = []
 for _ in range(9000):
@@ -95,16 +95,16 @@ for x, y in spots:
     for i in range(n if r > 11 else 3):
         a, q = a0 + i * 5.2 / n, r * rng.uniform(0.62, 0.78)
         c = (round((x + q * np.cos(a)) * k), round((y + q * np.sin(a)) * k))
-        size = (round(r * rng.uniform(0.38, 0.56) * k), round(r * rng.uniform(0.26, 0.38) * k))
+        size = (round(r * rng.uniform(0.46, 0.66) * k), round(r * rng.uniform(0.32, 0.46) * k))
         cv2.ellipse(s, c, size, np.degrees(a) + 90 + rng.uniform(-35, 35), 0, 360, 255, -1, cv2.LINE_AA)
-base = over(base, cv2.GaussianBlur(cv2.resize(heart, (w, w), interpolation=cv2.INTER_AREA), (0, 0), 2) * 0.6, (112, 74, 42))
+base = over(base, cv2.GaussianBlur(cv2.resize(heart, (w, w), interpolation=cv2.INTER_AREA), (0, 0), 2) * 0.7, (58, 40, 27))
 mask = cv2.resize(s, (w, w), interpolation=cv2.INTER_AREA)
-leopard = over(base, mask * 0.93, (34, 24, 20))
+leopard = over(base, mask * 0.9, (28, 20, 17))
 leopard = leopard * (1 + 0.05 * noise(w, w, 0.6, 2.5))[..., None]
 place('leopard', leopard, 0, 408)
 
 # ---- Curtain behind the perfumes: dark leaves and curls, woven tone on tone -----
-im = rgb(52, 40, 36) * (1 + 0.05 * noise(w, w, 0.7, 2) + 0.06 * noise(w, w, 40))[..., None]
+im = rgb(56, 45, 40) * (1 + 0.05 * noise(w, w, 0.7, 2) + 0.06 * noise(w, w, 40))[..., None]
 s = np.zeros((w * k, w * k), np.uint8)
 for gx in range(-1, 6):
     for gy in range(-1, 6):
@@ -121,7 +121,17 @@ for gx in range(-1, 6):
                 n = np.float32([-(e - q)[1], (e - q)[0]]) * 0.22
                 c = (q + e) / 2
                 cv2.fillPoly(s, [np.int32(np.float32([q, c + n, e, c - n]) * k * 16)], 255, cv2.LINE_AA, 4)
-place('curtain', over(im, cv2.resize(s, (w, w), interpolation=cv2.INTER_AREA) * 0.8, (112, 92, 74)), 516, 408)
+# Small leaves fill the ground between the curls, laid along a slow swirl.
+leaf = np.zeros_like(s)
+for _ in range(1500):
+    x, y = rng.uniform(0, w, 2)
+    a = 2 * np.pi * (np.sin(2 * np.pi * x / w) + np.cos(2 * np.pi * y / w)) + rng.uniform(-0.4, 0.4)
+    for ox in (-w, 0, w):
+        for oy in (-w, 0, w):
+            if -20 < x + ox < w + 20 and -20 < y + oy < w + 20:
+                cv2.ellipse(leaf, (round((x + ox) * k), round((y + oy) * k)), (round(7.5 * k), round(2.3 * k)), np.degrees(a), 0, 360, 255, -1, cv2.LINE_AA)
+im = over(im, cv2.resize(leaf, (w, w), interpolation=cv2.INTER_AREA) * 0.42, (92, 76, 63))
+place('curtain', over(im, cv2.resize(s, (w, w), interpolation=cv2.INTER_AREA) * 0.62, (98, 82, 68)), 516, 408)
 
 # ---- The painted panel over the door --------------------------------------------
 # reine_panel.json holds its tones as traced outlines at ten depths, on the
@@ -163,7 +173,7 @@ def cover(points, smooth=True, soft=1.2):
     return cv2.GaussianBlur(cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA), (0, 0), soft)
 
 
-dark, light = (np.ones((H, W, 3), np.float32) * np.float32(c) for c in ((62, 88, 50), (236, 232, 206)))
+dark, light = (np.ones((H, W, 3), np.float32) * np.float32(c) for c in ((56, 78, 46), (206, 202, 178)))
 span = np.ones((H, W, 3), np.float32) * np.float32((0.36, 0.8, 0))
 
 
@@ -253,8 +263,8 @@ def cloth(h, w, dark, light, sharp=1.6, wide=7):
     return (rgb(*dark) * (1 - t)[..., None] + rgb(*light) * t[..., None]) * (1 + 0.03 * noise(h, w, 0.6))[..., None]
 
 
-ground('wood', (104, 70, 48), 1032, 562, 256, 256, (0.1, 2.2, 60), 0.05)
-ground('cream', (238, 226, 198), 1292, 562, 256, 256, (0.012, 2, 2), 0.02)
+ground('wood', (64, 45, 35), 1032, 562, 256, 256, (0.1, 2.2, 60), 0.05)
+ground('cream', (246, 239, 222), 1292, 562, 256, 256, (0.012, 2, 2), 0.02)
 ground('carpet', (206, 190, 160), 1552, 562, 256, 256, (0.05, 0.8, 0.8), 0.03)
 ground('plain', (84, 60, 46), 1812, 562, 232, 256, (0.03, 1, 20), 0.03)
 ground('iron', (64, 58, 54), 1108, 924)
@@ -263,7 +273,7 @@ ground('gilt', (206, 166, 96), 1356, 924)
 ground('white', (246, 242, 232), 1480, 924)
 ground('ceiling', (120, 98, 78), 1604, 924)
 ground('silver', (198, 196, 190), 1728, 924)
-ground('moss', (92, 98, 84), 1976, 1048, 64, 200, (0.03, 1, 20), 0.03)
+ground('moss', (70, 76, 65), 1976, 1048, 64, 200, (0.03, 1, 20), 0.03)
 ground('sole', (150, 112, 78), 1976, 924, 64, 120)
 ground('porcelain', (250, 240, 228), 1852, 924, cloud=0.012)
 place('rose', cloth(200, 120, (150, 84, 84), (240, 196, 184)), 1108, 1048)
@@ -288,20 +298,30 @@ for i, (name, c) in enumerate((('topaz', (176, 104, 44)), ('emerald', (44, 104, 
 
 # The dark coat is worked all over with leaves and rings in relief.
 h, w = 480, 380
-im = rgb(48, 38, 36) * (1 + 0.06 * noise(h, w, 0.7, 2) + 0.06 * noise(h, w, 30))[..., None]
+im = rgb(40, 32, 31) * (1 + 0.06 * noise(h, w, 0.7, 2) + 0.06 * noise(h, w, 30))[..., None]
 s = np.zeros((h * k, w * k), np.uint8)
-for i in range(26):
-    x, y = (i * 0.618 % 1) * w, (i + 0.5) / 26 * h
-    r = 20 + 14 * ((i * 0.37) % 1)
-    cv2.circle(s, (round(x * k), round(y * k)), round(r * k), 255, round(4.5 * k), cv2.LINE_AA)
-    for j in range(7):
-        a = j * 0.9 + i
-        q = np.float32([x + r * np.cos(a), y + r * np.sin(a)])
-        e = q + 30 * np.float32([np.cos(a + 0.7), np.sin(a + 0.7)])
-        n = np.float32([-(e - q)[1], (e - q)[0]]) * 0.24
-        c = (q + e) / 2
-        cv2.fillPoly(s, [np.int32(np.float32([q, c + n, e, c - n]) * k * 16)], 255, cv2.LINE_AA, 4)
-place('embroidery', over(im, cv2.resize(s, (w, h), interpolation=cv2.INTER_AREA) * 0.85, (116, 92, 70)), 704, 1488)
+# The plate shows one large curl of leaves low on the coat and sprays round it.
+# The upper half is plain. The sprays are inferred where the glass is dark.
+def spray(cx, cy, r, turns, turn, sign):
+    for t in np.linspace(0, 1, 90):
+        a, q = turn + sign * 2 * np.pi * turns * t, r * (1 - 0.82 * t)
+        c = np.float32([cx + q * np.cos(a), cy + q * np.sin(a)])
+        cv2.circle(s, tuple(int(v) for v in c * k), round(k * (1 + 2.2 * np.sin(np.pi * t))), 255, -1, cv2.LINE_AA)
+    for i in range(round(26 * turns)):
+        t = i / (26 * turns)
+        a, q = turn + sign * 2 * np.pi * turns * t, r * (1 - 0.82 * t)
+        c = np.float32([cx + q * np.cos(a), cy + q * np.sin(a)])
+        for o in (0.55, -0.9):
+            l = (0.1 + 0.2 * (1 - t)) * r * (1 if o > 0 else 0.7)
+            e = c + l * np.float32([np.cos(a + sign * o), np.sin(a + sign * o)])
+            n = np.float32([-(e - c)[1], (e - c)[0]]) * 0.2
+            m = (c + e) / 2
+            cv2.fillPoly(s, [np.int32(np.float32([c, m + n, e, m - n]) * k * 16)], 255, cv2.LINE_AA, 4)
+
+
+for x, y, r, turns, turn, sign in ((110, 330, 74, 1.9, 0.4, 1), (285, 372, 62, 1.7, 2.4, -1), (200, 432, 40, 1.4, 4, 1), (300, 262, 42, 1.4, 1, 1), (55, 232, 32, 1.2, 3, -1), (190, 215, 26, 1.1, 5, 1), (48, 430, 34, 1.3, 1.4, 1), (345, 452, 24, 1.1, 0, 1)):
+    spray(x, y, r, turns, turn, sign)
+place('embroidery', over(im, cv2.resize(s, (w, h), interpolation=cv2.INTER_AREA) * 0.8, (88, 71, 58)), 704, 1488)
 
 # Face, skin, hair and shoes of Fourrures MAX.
 old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
@@ -316,3 +336,52 @@ for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1352, 1356, None)
 
 Image.fromarray(atlas).save(root / 'src/reine.webp', quality=90, method=6, exact=True)
 (root / 'tools/storefront/reine.json').write_text(json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n')
+
+
+# ---- Cut letters ------------------------------------------------------------------
+# The strokes of each sign are joined into one outline, so that no seam shows
+# where they meet. 5 pixels to the millimetre, in metres in the result.
+def strip(p, w):
+    """Outline of one stroke, mitred. Steep ends are sawn level."""
+    p = np.float64(p)
+    n = len(p)
+    closed = np.hypot(*(p[0] - p[-1])) < 1e-4
+    d = np.diff(p, axis=0)
+    d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]
+    sides = []
+    for i in range(n):
+        a = d[i - 1] if i else (d[-1] if closed else d[0])
+        b = d[i] if i < n - 1 else (d[0] if closed else a)
+        if not closed and i in (0, n - 1) and abs(a[1]) > 0.5:
+            sides.append((-np.sign(a[1]) / abs(a[1]), 0))
+            continue
+        m = np.float64((-(a[1] + b[1]), a[0] + b[0]))
+        m /= max(np.hypot(*m), 1e-9)
+        sides.append(m / max(0.35, m @ (-b[1], b[0])))
+    q = np.float64(sides) * w / 2
+    return [np.stack([p[i] + q[i], p[i + 1] + q[i + 1], p[i + 1] - q[i + 1], p[i] - q[i]]) for i in range(n - 1)]
+
+
+def joined(strokes, res=5000):
+    quads = [q for s in strokes for q in strip(s['p'], s['w'])]
+    low = np.min([q.min(0) for q in quads], 0) - 0.01
+    high = np.max([q.max(0) for q in quads], 0) + 0.01
+    m = np.zeros([round(v * res) for v in (high - low)[::-1]], np.uint8)
+    for q in quads:
+        cv2.fillConvexPoly(m, np.int32(np.round((q - low) * res * 16)), 255, cv2.LINE_8, 4)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    rings, tree = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    shapes = {}
+    for i, r in enumerate(rings):
+        r = cv2.approxPolyDP(r, 1.6, True)[:, 0]
+        if cv2.contourArea(r) < 400:
+            continue
+        ring = [[round(float(v), 4) for v in q / res + low] for q in r]
+        up = tree[0][i][3]
+        shapes.setdefault(i if up < 0 else up, []).append(ring) if up >= 0 else shapes.setdefault(i, []).insert(0, ring)
+    return list(shapes.values())
+
+
+trace = json.loads((root / 'tools/storefront/reine_trace.json').read_text())
+cut = {k: joined(trace[k]) for k in ('letters', 'florina')}
+(root / 'tools/storefront/reine_letters.json').write_text(json.dumps(cut, separators=(',', ':')) + '\n')

@@ -11,6 +11,10 @@
 - Fur in shells with a fine, even print. Tufts in the print look like bark from close by.
 - Lifting the lintel by 14 cm. The bands of the two shops are separate, with the pier running up between them.
 - Reading the roof edge, the lamps and the carvings off the same plate afterwards. The scallop sits 14 cm higher than it did, the lamps hang on stems from a cable 23 cm apart, and the casts keep their real width of 2.75 m.
+- Remaking most of it after a critic saw only the pictures. Darker joinery and leopard, a close dark cap and a combed crop in place of a pale hat, straight legs, a narrow satin hem, one large curl of leaves low on the first coat, and carvings 15 cm lower so that the curls end behind the lintel.
+- Laying the white hide as a grid that follows its hair from neck to tail. On rings the strands ran out from the middle like a star.
+- Joining the strokes of a sign into one outline before cutting it. Overlapping strokes showed a seam at every joint, however carefully they met.
+- Matt paint for the green woodwork. With a gloss, the sun bleached half of the sign.
 
 ## Did not work
 

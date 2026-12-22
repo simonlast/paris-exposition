@@ -265,7 +265,7 @@ const castSize = new T.Vector3(2.754, 1.73, 0.52)
 const westCuts = [
   [34, 226],
   [18, 164],
-  [104, 226],
+  [80, 206],
 ] as const
 // Both index levels stop at the same horizontal edge rows. A cut cast
 // can be wholly supported even when the unused grid extends below the wall.
@@ -596,7 +596,7 @@ function block(
         const cut = westCuts[2]
         const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 5.06, -0.003))
         const dx = i * 2.52,
-          y = 4.925
+          y = 4.775
         // The casts keep their real width beside the narrowed bay.
         const size = new T.Vector3(castSize.x / salonScale, castSize.y, castSize.z)
         b.panelAt(panel, m.cast, castStone, dx, y, 0.003, size, cut, support, westBounds[2])
@@ -710,7 +710,11 @@ function block(
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
     if (eastQuay && index === 2) return enamel(put, m, cube, plane)
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
-    if (piano) return pleyel(put, m, plane, cube, wall)
+    if (piano) {
+      pleyel(put, m, plane, cube, wall)
+      // Up in the plate of the front, let down in A47154.
+      return shade(put, m, cube, socket, 'linaNear')
+    }
     if (max) return fourruresMax(put, m, cube, plane, outer)
     if (southEast && !outer) {
       if (index === 4) return cecil(put, m, cube, plane)

@@ -839,6 +839,14 @@ export async function streetMaterials(
    vNormalMapUv=uv*vec2(.28,2.5);
   `,
     )
+    // Sun soaks through the canvas, so its underside glows for whoever stands below.
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `
+   #include <emissivemap_fragment>
+   totalEmissiveRadiance+=diffuseColor.rgb*.42*smoothstep(0.,.5,-inverseTransformDirection(normal,viewMatrix).y);
+  `,
+    )
   }
   scans.maps = groundMaps
   const kerb = mineral(groundMaps, front, 'edge')
