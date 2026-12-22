@@ -3,7 +3,7 @@ import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
 import { grove } from '../src/foliage.ts'
 import { readTrees } from '../src/treeMesh.ts'
-import { crownGeometry, leafShape } from '../src/treeCrown.ts'
+import { crownGeometry, leafShape, speciesOf } from '../src/treeCrown.ts'
 
 const raw = gunzipSync(readFileSync(new URL('../src/trees.bin', import.meta.url)))
 export const grown = readTrees(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength))
@@ -23,7 +23,7 @@ export function plot(trees) {
 
 // Every leaf of a form as two triangles. The scene reads them from a texture.
 const crowns = []
-const crown = (form) => (crowns[form] ??= crownGeometry(grown[form], grown[form].count, leafShape('chip', form === 2 ? 1 : 0)))
+const crown = (form) => (crowns[form] ??= crownGeometry(grown[form], grown[form].count, leafShape('chip', speciesOf(form))))
 export const leafy = (mesh) => /^Trees \d · (folded|star|fan|chip)$/.test(mesh.name)
 
 // World triangles of every drawn instance. A crown yields all its leaves.

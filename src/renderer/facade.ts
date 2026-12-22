@@ -323,6 +323,10 @@ if(kind!=PLAIN){
         if(px<.012) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.012;
       }
       scale=.62;relief=1.9;finishRough=.93;
+    }else if(skin==COAT){
+      scale=.9;relief=.7;tint=.35;finishRough=.93;
+      // A shade off white, or it burns out in full sun.
+      diffuseColor.rgb*=.92;
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
       if(box){
@@ -419,6 +423,7 @@ if(kind!=PLAIN){
     // reads as veined marble. On the wine towers of A45489 and A45415 even a
     // third of it looked like stained concrete, so keep a sixth.
     if(skin==PLASTER) cloud*=mix(1.,.16,whiteness);
+     if(skin==COAT) cloud*=.12;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.

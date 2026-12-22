@@ -5,9 +5,10 @@ import type { Pictures } from './renderer/pictures.ts'
 // One print atlas serves every finish of the shop.
 // SLT1: counts, then position, normal with light, uv and index per finish.
 export const stockScale = 6
-type Finish = 'cloth' | 'goods' | 'gloss' | 'wood' | 'wax' | 'fur'
+type Finish = 'cloth' | 'goods' | 'gloss' | 'glaze' | 'wood' | 'wax' | 'fur'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
+export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
 
 export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = simultaneFinishes) {
   const words = 1 + 2 * finishes.length
@@ -51,8 +52,11 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     cloth: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }),
     goods: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.62 }),
     gloss: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.31 }),
+    // Glass fused to iron, bright at every edge.
+    glaze: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.13, envMapIntensity: 0.6 }),
     // Joinery on the street face takes daylight only.
-    wood: () => new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.36 }),
+    // A lamp of zero strength lets it share one program with the goods.
+    wood: () => new T.MeshStandardMaterial({ ...lit, emissiveIntensity: 0, roughness: 0.36 }),
     wax: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.42 }),
     // Strands thin out from shell to shell through the alpha of the atlas.
     fur: () =>

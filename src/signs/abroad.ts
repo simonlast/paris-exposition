@@ -116,6 +116,14 @@ export const czechName = (): Sign => ({
   depth: 0.035,
 })
 
+// The kiosk beside it, A46201. Small dark capitals painted along the canopy.
+// The mast hides the U, and the last two letters are only just visible.
+export const czechKiosk = (): Sign => ({
+  forms: setLine('TCHECOSLOVAQUIE', -1.13, 1.37, -0.075, 0.15, { s: 0.022, t: 0.02 }, 0.45),
+  depth: 0,
+  paint: 0x4d443e,
+})
+
 // Goldscheider, A47970. White letters down three faces of a black box. Broad
 // uprights and hairline arms.
 const down = (edges: [string, number, number, number?][]): Sign => ({

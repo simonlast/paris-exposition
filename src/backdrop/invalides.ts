@@ -1,13 +1,14 @@
 import { Shape } from 'three'
 import { Finish, Mass } from './mass.ts'
 
-const stone = 0xcfbfa2,
-  pale = 0xdccdb2,
-  slate = 0x5a626d,
+// A45492 has the whole Hôtel far darker than the pavilions in front of it.
+const stone = 0x6d6558,
+  pale = 0x7c7365,
+  slate = 0x3a3f47,
   // Last regilded in 1869. Postcard 696 shows a dome darker than the sky in
   // every part, so the leaf is dull and the lead has weathered.
-  gilt = 0x97763f,
-  lead = 0x6a675b,
+  gilt = 0x544c39,
+  lead = 0x3f4142,
   bronze = 0x4b5247,
   dark = 0x25282a
 
@@ -190,7 +191,7 @@ function hotel(m: Mass) {
     // Local +z faces the river. The front has three storeys under slate.
     m.box(0, 0, -8, 196, 17.4, 16, stone, Finish.facade)
     m.box(0, 17.4, -8, 197.4, 0.9, 17.4, pale)
-    m.roof(0, 18.3, -8, 196, 7.2, 16.4, 7, slate)
+    m.roof(0, 18.3, -8, 196, 8.5, 16.4, 7, slate)
     for (const s of [-1, 1]) {
       m.box(s * 92, 0, -7.4, 15, 18.6, 18.4, stone, Finish.facade)
       m.box(s * 92, 18.6, -7.4, 16, 0.9, 19.4, pale)
@@ -205,8 +206,17 @@ function hotel(m: Mass) {
       if (i % 2) m.figure(x, 20.8, -0.7, 1.8, pale)
       else m.roof(x, 20.8, -0.7, 2.4, 0.9, 2.1, 0.4, slate)
     }
+    // Chimney stacks on the ridge, sighted in A45492 and mirrored where a
+    // lamp hides one. The innermost pair climbs the slope from lower down.
+    for (const x of [21.7, 49.6, 57, 66, 73, 80.7])
+      for (const s of [-1, 1]) {
+        const foot = x < 30 ? 21 : 25
+        m.box(s * x, foot, -7.6, 1.7, 28.6 - foot, 2.6, 0x7b6c58)
+        m.box(s * x, 28.6, -7.6, 2, 0.3, 2.9, pale)
+        for (const z of [-8.4, -7.6, -6.8]) m.box(s * x, 28.9, z, 0.36, 0.8, 0.36, 0x7a4a34)
+      }
     // The great portal under a semicircular pediment.
-    m.box(0, 0, -6, 21, 19.2, 14, 0xb5a78c)
+    m.box(0, 0, -6, 21, 19.2, 14, stone)
     const wall = new Shape()
     wall.moveTo(-10.5, 0)
     wall.lineTo(-4, 0)
@@ -216,7 +226,7 @@ function hotel(m: Mass) {
     wall.lineTo(10.5, 0)
     wall.lineTo(10.5, 19.2)
     wall.lineTo(-10.5, 19.2)
-    m.slab(wall, 1.45, 0.9, 0xb9aa8e)
+    m.slab(wall, 1.45, 0.9, stone)
     m.box(0, 0, 1.02, 5, 7.2, 0.12, 0x3b3129, Finish.iron)
     m.box(0, 7.4, 1.04, 7.4, 0.5, 0.4, pale)
     m.box(0, 13.9, 1.9, 7, 0.5, 0.5, pale)
@@ -227,17 +237,32 @@ function hotel(m: Mass) {
     m.box(0, 17.6, 1.6, 22.4, 0.7, 2.8, pale)
     m.box(0, 18.3, 1.8, 23, 0.7, 3.4, stone)
     for (const x of [-9, -6.6, 6.6, 9]) m.column(x, 0.6, 2.5, 0.62, 17, pale)
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI,
-        b = ((i + 1) / 10) * Math.PI
+    // The arch springs at 15.7 m and its crown just clears the roof (A45492).
+    // Mouldings step in to a deep, shaded field.
+    const steps = 24
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI,
+        b = ((i + 1) / steps) * Math.PI
       const at = (t: number, r: number, z: number): [number, number, number] => [
         -Math.cos(t) * r,
-        19 + Math.sin(t) * r * 0.86,
+        15.7 + Math.sin(t) * r,
         z,
       ]
-      m.quad(at(b, 10.6, 2.8), at(a, 10.6, 2.8), at(a, 8.7, 2.8), at(b, 8.7, 2.8), pale)
-      m.quad(at(b, 8.7, 2.1), at(a, 8.7, 2.1), [0, 19, 2.1], [0, 19, 2.1], stone)
-      m.quad(at(a, 10.6, 2.8), at(b, 10.6, 2.8), at(b, 10.6, -12), at(a, 10.6, -12), slate, Finish.slate)
+      const band = (r: number, q: number, z: number, tint: number) =>
+        m.quad(at(b, r, z), at(a, r, z), at(a, q, z), at(b, q, z), tint)
+      band(11.6, 10.9, 2.9, pale)
+      band(10.9, 10.2, 2.5, stone)
+      band(10.2, 9.5, 2.8, pale)
+      // Coffers follow the inside of the arch.
+      m.quad(
+        at(b, 9.5, 2.8),
+        at(a, 9.5, 2.8),
+        at(a, 9.2, 1.1),
+        at(b, 9.2, 1.1),
+        i % 2 ? 0x453f36 : 0x5d5549,
+      )
+      m.quad(at(b, 9.2, 1.1), at(a, 9.2, 1.1), [0, 15.7, 1.1], [0, 15.7, 1.1], 0x4c463c)
+      m.quad(at(a, 11.6, 2.9), at(b, 11.6, 2.9), at(b, 11.6, -12), at(a, 11.6, -12), slate, Finish.slate)
     }
     // Louis XIV on horseback, in high relief between two seated virtues.
     m.beam([-2.6, 22.2, 2.7], [1.9, 23.1, 2.7], 1.5, pale, Finish.stone)
@@ -250,7 +275,18 @@ function hotel(m: Mass) {
     ])
       m.beam([a, 22.2, 2.7], [b, 19.6, 2.7], 0.42, pale, Finish.stone)
     m.figure(-0.3, 22.9, 2.7, 3.6, pale)
-    for (const s of [-1, 1]) m.figure(s * 6, 19.2, 2.7, 3.8, pale)
+    for (const s of [-1, 1]) {
+      m.figure(s * 6, 19.2, 2.7, 3.8, pale)
+      // Flags and arms banked behind the virtues.
+      for (let k = 0; k < 4; k++)
+        m.beam(
+          [s * (3.4 + k * 1.3), 19.4, 1.5],
+          [s * (4.3 + k * 1.05), 23.4 - k * 0.8, 1.5],
+          0.4,
+          stone,
+          Finish.stone,
+        )
+    }
   })
   // Ranges around the courts and the long nave of Saint-Louis.
   for (const x of [-90, -58, -27, 27, 58, 90]) {
@@ -350,7 +386,7 @@ function dome(m: Mass) {
     const radius = (t: number) => 14.1 * Math.sqrt(Math.max(0, 1 - t ** 2.3)) * (1 - 0.02 * t)
     const profile = Array.from({ length: 19 }, (_, i): [number, number] => {
       const t = (i / 18) * 0.965
-      return [radius(t), 63 + 21.4 * t]
+      return [radius(t), 63 + 18.2 * t]
     })
     m.turned(0, 0, profile, 60, lead, Finish.lead)
     for (let i = 0; i < 12; i++)
@@ -358,8 +394,8 @@ function dome(m: Mass) {
         for (let j = 0; j < 17; j++) {
           const [r, y] = profile[j],
             [R, Y] = profile[j + 1]
-          const w = 0.32 + r * 0.05,
-            W = 0.32 + R * 0.05
+          const w = 0.24 + r * 0.03,
+            W = 0.24 + R * 0.03
           m.quad(
             [-w, y, r + 0.34],
             [w, y, r + 0.34],
@@ -413,9 +449,13 @@ function dome(m: Mass) {
       0,
       0,
       [
-        [4.4, 83.2],
-        [4.9, 83.8],
-        [4.9, 84.8],
+        [4.3, 80.1],
+        [4.9, 80.8],
+        [4.9, 81.7],
+        [4.3, 82.1],
+        [4.3, 84],
+        [4.8, 84.3],
+        [4.8, 84.8],
         [3.2, 85],
       ],
       24,

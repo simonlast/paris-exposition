@@ -35,7 +35,8 @@ export class Weave {
   // Sky access, swing and kind. The fourth number, with the fourth of tone,
   // is the place on the leaf. Turf keeps there how far it sinks.
   data: number[] = []
-  // Set for turf, which sinks into the ground with distance.
+  // Set for turf, which sinks into the ground with distance. 1 is mown, and
+  // long grass, which already has its own swells, is 0.8.
   low = 0
   index: number[] = []
   rnd: () => number
@@ -82,6 +83,21 @@ export class Weave {
       this.low ? 255 * this.low : 127.5 + 127.5 * y,
     )
     return this.position.length / 3 - 1
+  }
+  // One corner of a blade of grass, `reach` metres to its side.
+  blade(
+    p: V,
+    side: V,
+    reach: number,
+    rank: number,
+    c: Rgb,
+    access: number,
+    swing: number,
+    edge: number,
+  ) {
+    const at = p.clone().addScaledVector(side, reach)
+    const n = V(side.x * Math.sign(reach) * 0.99, rank, side.z * Math.sign(reach) * 0.99)
+    return this.vertex(at, n, c, access, swing, Kind.stem, edge)
   }
   // A leaf folded along its midrib. `along` leads from the stalk to the tip.
   oval(at: V, along: V, face: V, length: number, width: number, c: Rgb, access: number, swing: number) {

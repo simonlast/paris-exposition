@@ -1,114 +1,257 @@
-// Compare software-rendered frame time, draws and triangles between checkouts.
-// git worktree add /tmp/base origin/main && ln -s $PWD/node_modules /tmp/base/
-// node tools/frameCost.mjs before=/tmp/base after=. [--views=bridge,avenue]
-// Without a GPU the times are only meaningful as ratios. Use npm run perf:m5 on
-// the Mac for frame rates. CHROME sets the browser's path if Playwright's own
-// build is missing.
+// What kind of work a frame waits for. Repeats the same view while one kind of
+// work is taken away, in turn, so that a drifting machine affects all alike.
+// node tools/frameCost.mjs [--gpu] [--views=delza,garden] [--parts]
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { existsSync } from 'node:fs'
+import { installMeter, openWalk } from './perfPage.mjs'
+import { views } from './perfModel.mjs'
 
-const views = {
-  pavilion: [4, 194, 132, 4],
-  gallery: [48, 165, 75, 6],
-  avenue: [0, 100, 180, 4],
-  south: [6, 322, 160, 6],
-  cours: [78, -94, 62, 6],
-  bridge: [3, -25, 150, 4],
-}
-const args = process.argv.slice(2)
-const chosen = args
-  .find((a) => a.startsWith('--views='))
-  ?.slice(8)
-  .split(',')
+const gpu = process.argv.includes('--gpu')
+const chosen = (
+  process.argv.find((a) => a.startsWith('--views='))?.slice(8) ??
+  'delza,crossing,garden,esplanade,gallery'
+).split(',')
+const local = '/opt/pw-browsers/chromium'
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  ...(gpu ? { channel: 'chromium' } : {}),
+  ...(existsSync(local) ? { executablePath: local } : {}),
+  args: gpu
+    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
+    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
-const pages = {}
-let port = 5230
-for (const arg of args.filter((a) => !a.startsWith('--'))) {
-  const [label, root] = arg.split('=')
-  const server = await createServer({
-    root: resolve(root),
-    logLevel: 'silent',
-    server: {
-      port: port++,
-      host: '127.0.0.1',
-      hmr: false,
-      ws: false,
-      watch: null,
-      fs: { strict: false },
-    },
-    cacheDir: join(tmpdir(), 'frame-cost-' + port),
-  })
-  await server.listen()
-  const page = await browser.newPage({ viewport: { width: 800, height: 600 } })
-  page.setDefaultTimeout(300000)
-  page.on('pageerror', (e) => console.log(label, e.message))
-  const url = server.resolvedUrls.local[0] + 'frame-cost.html'
-  const body = '<canvas id="view" style="width:800px;height:600px;display:block"></canvas>'
-  await page.route(url, (r) => r.fulfill({ contentType: 'text/html', body }))
-  await page.goto(url)
-  await page.evaluate(async () => {
-    const count = (window.count = { draws: 0, triangles: 0 })
-    const proto = WebGL2RenderingContext.prototype
-    for (const [name, size, copies] of [
-      ['drawElements', 1],
-      ['drawArrays', 2],
-      ['drawElementsInstanced', 1, 4],
-      ['drawArraysInstanced', 2, 3],
-    ]) {
-      const draw = proto[name]
-      proto[name] = function (...a) {
-        count.draws++
-        if (a[0] === this.TRIANGLES) count.triangles += (a[size] / 3) * (copies ? a[copies] : 1)
-        return draw.apply(this, a)
+const server = await createServer({
+  cacheDir: '.test/perf/vite-frame',
+  logLevel: 'error',
+  server: { host: '127.0.0.1', hmr: false, watch: null },
+})
+await server.listen()
+
+// Runs before the page's own scripts. `without` names the work to leave out.
+function installSwitches() {
+  const gl = WebGL2RenderingContext.prototype
+  window.without = ''
+  const three = { drawElements: 1, drawArrays: 2, drawElementsInstanced: 1, drawArraysInstanced: 2 }
+  for (const [name, at] of Object.entries(three)) {
+    const draw = gl[name]
+    gl[name] = function (...a) {
+      if (window.without === 'draws') return
+      if (window.without === 'all but one triangle a draw') {
+        a[at] = Math.min(3, a[at])
+        if (name.endsWith('Instanced')) a[a.length - 1] = 1
       }
+      return draw.apply(this, a)
     }
-    const { world } = await import('/src/world.ts')
-    window.draw = await world(document.querySelector('#view'))
-  })
-  pages[label] = page
-}
-const median = (a) => a.sort((x, y) => x - y)[a.length >> 1]
-for (const [name, view] of Object.entries(views)) {
-  if (chosen && !chosen.includes(name)) continue
-  const results = Object.fromEntries(Object.keys(pages).map((l) => [l, { times: [] }]))
-  // Alternate between checkouts, so other load on the machine affects both.
-  for (let round = 0; round < 3; round++)
-    for (const [label, page] of Object.entries(pages)) {
-      const { times, ...counts } = await page.evaluate(
-        ([[x, z, yaw, pitch], round]) => {
-          const gl = document.querySelector('#view').getContext('webgl2')
-          const pixel = new Uint8Array(4)
-          const times = []
-          // The first two frames compile shaders and fill caches.
-          for (let i = round ? 0 : -2; i < 3; i++) {
-            count.draws = count.triangles = 0
-            const start = performance.now()
-            draw({ x: x + (i + round * 4) * 0.01, z, y: 1.72, yaw, pitch }, 0)
-            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
-            if (i >= 0) times.push(performance.now() - start)
-          }
-          return { times, ...count }
-        },
-        [view, round],
+  }
+  for (const name of ['bufferData', 'bufferSubData']) {
+    const send = gl[name]
+    gl[name] = function (...a) {
+      if (window.without !== 'buffer updates') return send.apply(this, a)
+    }
+  }
+  // Small programs of their own, a point each. Chrome on a Mac keeps a limited
+  // number of pipelines, and a frame that needs more builds them again.
+  window.drawExtra = (g, count) => {
+    const kept = (window.extra ??= [])
+    const was = g.getParameter(g.CURRENT_PROGRAM),
+      array = g.getParameter(g.VERTEX_ARRAY_BINDING)
+    window.bare ??= g.createVertexArray()
+    while (kept.length < count) {
+      const program = g.createProgram()
+      for (const [type, text] of [
+        [g.VERTEX_SHADER, 'void main(){gl_Position=vec4(0,0,0,1);gl_PointSize=1.;}'],
+        [
+          g.FRAGMENT_SHADER,
+          `precision highp float;out vec4 c;void main(){c=vec4(fract(gl_FragCoord.x*${(kept.length + 1.5) / 97}));}`,
+        ],
+      ]) {
+        const shader = g.createShader(type)
+        g.shaderSource(shader, '#version 300 es\n' + text)
+        g.compileShader(shader)
+        g.attachShader(program, shader)
+      }
+      g.linkProgram(program)
+      kept.push(program)
+    }
+    g.bindVertexArray(window.bare)
+    for (const program of kept.slice(0, count)) {
+      g.useProgram(program)
+      g.drawArrays(g.POINTS, 0, 1)
+    }
+    g.bindVertexArray(array)
+    g.useProgram(was)
+  }
+  // Textures that every frame reads, one texel each.
+  window.readBallast = (g) => {
+    if (!window.ballast) {
+      const shader = (type, text) => {
+        const s = g.createShader(type)
+        g.shaderSource(s, text)
+        g.compileShader(s)
+        return s
+      }
+      const program = g.createProgram()
+      g.attachShader(
+        program,
+        shader(
+          g.VERTEX_SHADER,
+          '#version 300 es\nvoid main(){gl_Position=vec4(0,0,0,1);gl_PointSize=1.;}',
+        ),
       )
-      results[label].times.push(...times)
-      Object.assign(results[label], counts)
-    }
-  const base = median(Object.values(results)[0].times)
-  console.log(
-    name.padEnd(9),
-    Object.entries(results)
-      .map(([label, { times, draws, triangles }]) => {
-        const ms = median(times)
-        return `${label} ${ms.toFixed()} ms ×${(ms / base).toFixed(2)}, ${draws} draws, ${(triangles / 1e6).toFixed(2)} M triangles`
+      g.attachShader(
+        program,
+        shader(
+          g.FRAGMENT_SHADER,
+          '#version 300 es\nprecision highp float;uniform sampler2D t;out vec4 c;void main(){c=texelFetch(t,ivec2(9),0);}',
+        ),
+      )
+      g.linkProgram(program)
+      const data = new Uint8Array(4096 * 2048 * 4).fill(127)
+      const textures = Array.from({ length: 16 }, () => {
+        const t = g.createTexture()
+        g.bindTexture(g.TEXTURE_2D, t)
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, 4096, 2048, 0, g.RGBA, g.UNSIGNED_BYTE, data)
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST)
+        return t
       })
-      .join(' | '),
-  )
+      window.ballast = { program, textures, empty: g.createVertexArray() }
+    }
+    const { program, textures, empty } = window.ballast
+    const was = {
+      program: g.getParameter(g.CURRENT_PROGRAM),
+      unit: g.getParameter(g.ACTIVE_TEXTURE),
+      array: g.getParameter(g.VERTEX_ARRAY_BINDING),
+    }
+    g.activeTexture(g.TEXTURE0)
+    const bound = g.getParameter(g.TEXTURE_BINDING_2D)
+    g.useProgram(program)
+    g.bindVertexArray(empty)
+    for (const t of textures) {
+      g.bindTexture(g.TEXTURE_2D, t)
+      g.drawArrays(g.POINTS, 0, 1)
+    }
+    g.bindTexture(g.TEXTURE_2D, bound)
+    g.activeTexture(was.unit)
+    g.bindVertexArray(was.array)
+    g.useProgram(was.program)
+  }
 }
-await browser.close()
-process.exit()
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 932 }, deviceScaleFactor: 2 })
+  page.setDefaultTimeout(900000)
+  page.on('pageerror', (e) => console.error(e.message))
+  await page.addInitScript(installSwitches)
+  await page.addInitScript(installMeter)
+  await page.route('**/perf.html', (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: '<body style="margin:0"><canvas id="view" style="width:1440px;height:932px"></canvas></body>',
+    }),
+  )
+  await page.goto(server.resolvedUrls.local[0] + 'perf.html')
+  await page.evaluate(() => import('/tools/perfScene.js'))
+  console.log(await page.evaluate(openWalk))
+  for (const { name, pose } of views.filter((v) => chosen.includes(v.name))) {
+    const rows = await page.evaluate(
+      async ({ pose: [x, z, y, yaw, pitch], pixels, frames, rounds, byPart }) => {
+        const { parts } = await import('/tools/perfScene.js')
+        const gl = document.querySelector('#view').getContext('webgl2')
+        const pixel = new Uint8Array(4)
+        const median = (list) => list.sort((a, b) => a - b)[list.length >> 1]
+        let step = 0
+        const run = ({
+          without = '',
+          still = false,
+          share = 1,
+          ballast = false,
+          discard = false,
+          extra = 0,
+          only,
+          hide,
+        }) => {
+          const masks = []
+          if (only || hide)
+            for (const [part, { meshes }] of Object.entries(parts()))
+              if (only ? part !== only : part === hide)
+                for (const m of meshes) {
+                  masks.push([m, m.layers.mask])
+                  m.layers.mask = 0
+                }
+          window.renderProbe.walkPixels = pixels * share
+          const cpu = [],
+            all = []
+          for (let i = 0; i < frames + 2; i++) {
+            step++
+            // The first two frames settle the change.
+            window.without = i > 1 ? without : ''
+            if (discard && i > 1) gl.enable(gl.RASTERIZER_DISCARD)
+            const began = performance.now()
+            const turn = still ? 0 : step % 2 ? 0.04 : -0.04
+            window.draw({ x, z, y, yaw: yaw + turn, pitch }, still ? 0 : step * 33)
+            if (ballast) window.readBallast(gl)
+            if (extra) window.drawExtra(gl, extra)
+            const sent = performance.now()
+            gl.finish()
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+            if (i > 1) {
+              cpu.push(sent - began)
+              all.push(performance.now() - began)
+            }
+            if (discard) gl.disable(gl.RASTERIZER_DISCARD)
+          }
+          window.without = ''
+          for (const [m, mask] of masks) m.layers.mask = mask
+          return [median(cpu), median(all)]
+        }
+        const kinds = {
+          'whole frame': {},
+          'standing still': { still: true },
+          'no buffer updates': { without: 'buffer updates' },
+          'no draws': { without: 'draws' },
+          'one triangle a draw': { without: 'all but one triangle a draw' },
+          'nothing rasterised': { discard: true },
+          'a quarter of the pixels': { share: 1 / 4 },
+          'a twentieth of the pixels': { share: 1 / 20 },
+          '538 MB more textures read': { ballast: true },
+        }
+        for (const extra of [10, 20, 30, 40, 45, 50, 55, 60, 70, 90])
+          kinds[`${extra} more pipelines`] = { extra }
+        if (byPart)
+          for (const part of Object.keys(parts())) {
+            kinds['only ' + part] = { only: part }
+            kinds['without ' + part] = { hide: part }
+          }
+        const taken = Object.fromEntries(Object.keys(kinds).map((k) => [k, []]))
+        for (let r = 0; r < rounds; r++)
+          for (const [k, kind] of Object.entries(kinds)) taken[k].push(run(kind))
+        return Object.fromEntries(
+          Object.entries(taken).map(([k, list]) => {
+            const all = list.map((v) => v[1])
+            return [
+              k,
+              {
+                ms: +median(all.slice()).toFixed(1),
+                least: +Math.min(...all).toFixed(1),
+                most: +Math.max(...all).toFixed(1),
+                'before the card': +median(list.map((v) => v[0])).toFixed(1),
+              },
+            ]
+          }),
+        )
+      },
+      {
+        pose,
+        pixels: gpu ? 2400000 : 200000,
+        frames: gpu ? 6 : 1,
+        rounds: gpu ? 5 : 1,
+        byPart: process.argv.includes('--parts'),
+      },
+    )
+    console.log(name)
+    console.table(rows)
+  }
+} finally {
+  await browser.close()
+  await server.close()
+}

@@ -9,12 +9,13 @@ import { czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
-import { polandPavilion } from './poland.ts'
+import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
-import { espritNouveau } from '../outer/espritNouveau.ts'
-import { halteRelais } from '../outer/halteRelais.ts'
+import { espritLawn, espritNouveau } from '../outer/espritNouveau.ts'
+import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
+import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -78,6 +79,7 @@ export const coursForms = {
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
   'Halte-relais': () => halteRelais(),
+  "Porte d'Orsay": () => porteOrsay(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -100,23 +102,29 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
       mesh.castShadow =
-        finish !== 'lattice' && finish !== 'pane' && finish !== 'glass' && finish !== 'lawn'
-      mesh.receiveShadow = true
+        finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
+      // The lantern's own bars and roofs would blot the glass with shadow. In
+      // the photographs a facet turned to the sun is evenly bright.
+      mesh.receiveShadow = finish !== 'lattice'
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
       scene.add(mesh)
     }
   }
   add('Poland', frames.poland, true)
+  within(frames.poland, hallPaintings)
   add('Sweden', frames.sweden, true)
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
+  within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  within(outerFrames["L'Esprit Nouveau"](), espritLawn)
+  within(outerFrames['Halte-relais'](), halteLawn)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)

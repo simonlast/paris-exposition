@@ -71,6 +71,8 @@ Grade each part that the photograph shows, then the whole. Skip a part that it d
 
 Grade beauty on the render alone, before looking for differences, as if it were a photograph of a place you might visit. Say what makes it so: the light, the colour, the depth, the richness of detail. A small fault in accuracy does not lower it, and a faithful copy of a dull plate does not raise it.
 
+**Close up.** Every close-up and walking view passes or fails twice: would you take it for a photograph of a real thing, and is it the same thing as in the plate? One that is plainly fake keeps the photograph open, whatever the whole gets.
+
 **The whole** is not the average. It is how soon someone who knows the photograph would see that this is a render. Large faults in the middle of the picture weigh most, and one part at 3 or more there keeps the whole at 2 or more.
 
 Accuracy and beauty are reported side by side and never averaged. A new version that gains one by losing the other does not win.

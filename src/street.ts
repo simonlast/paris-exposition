@@ -1178,6 +1178,10 @@ export function street(scene: T.Scene, m: Finishes) {
   const displays = [
     { site: new T.Vector3(-11.25, 2, -14.96), stock: m.simultane },
     {
+      site: new T.Vector3(14, 2, -24.7),
+      stock: m.emailles.filter((s) => !/wood/.test(s.geometry.name)),
+    },
+    {
       site: new T.Vector3(11.25, 2, -46.5),
       stock: m.weil.filter((s) => !/wood|gloss/.test(s.geometry.name)),
     },

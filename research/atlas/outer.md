@@ -27,3 +27,15 @@ D-117.24, good to about 0.5 m. Plumet's plan draws the building the other way ro
 - Inferred: colours of the rail panels and the lettered field, taken from the 1977 rebuilding in Bologna. Trunks and
   heights of the trees around it.
 - Missing: the statue by Lipchitz on the plinth.
+
+## Porte d'Orsay, Louis-Hippolyte Boileau
+
+Sources: the autochromes A45692S and A45693S of 17 July 1925 and Cnum plate II-49. Sizes and camera were solved together
+from the plates. The position across the Quai d'Orsay (x 107, z 79.5, turned 6.5 degrees) is good to about 2 m.
+
+- Documented: both piers with toothed edges, bands, fluted drums and side fins, beam, canvas with its boards and swags,
+  round canopy with gold letters and two lamps, iron grille, booth, four turnstiles, plank gates, two tram tracks.
+- Inferred: the inner side, which repeats the outer one with bare linen behind the picture, the depth of the piers, the
+  pattern at the foot of the grille and the length of the fences.
+- One leaf of the north gate stands open so that a visitor can pass. Plate II-49 shows a cart there.
+- Missing: the market stalls to the north, stop signs and notice boards.
