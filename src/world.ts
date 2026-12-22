@@ -20,6 +20,7 @@ import { lampShadow } from './bridgeLights'
 import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
+import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { riverSurface } from './renderer/river'
 import {
   reflectCamera,
@@ -125,7 +126,7 @@ export async function world(
   scene.add(sun, sun.target)
   probe?.end()
   const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
-  const { updateLamps, reflectStreet, landing, capitalMeshes } = built
+  const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
@@ -138,6 +139,9 @@ export async function world(
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
+  const reflectWindows = windowMirrors(
+    shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
+  )
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
@@ -156,7 +160,7 @@ export async function world(
   // and lights as the scene pass. The canvas has a different colour space.
   probe?.begin('shader preparation')
   renderer.setRenderTarget(mirror)
-  const restoreLight = install?.(renderer, finishes.glass)
+  const restoreLight = install?.(renderer, finishes.probes)
   restoreLight?.()
   const ready = Promise.all([
     prepareSurfaces(renderer, scene, camera, opening),
@@ -174,6 +178,7 @@ export async function world(
   renderer.setRenderTarget(null)
   probe?.end()
   let mirrorTime = -Infinity
+  let unsharp = false
   let previousHeight = 0
   let previousLight = ''
 
@@ -301,14 +306,34 @@ export async function world(
       updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
       water.material.uniforms.indirect.value = true
-      reflectStreet(renderer, camera, frustum, !!lens)
+      selectStreet(renderer, camera, !!lens)
       probe?.end()
       probe?.begin('windows', gl)
-      for (const pane of Object.values(finishes.glass))
+      for (const pane of Object.values(finishes.probes))
         pane.prepare(renderer, scene, camera, frustum, light)
       probe?.end()
       water.material.uniforms.indirect.value = false
       previous.copy(projection)
+    }
+    if (moved || relit || unsharp) {
+      probe?.begin('shop windows', gl)
+      water.material.uniforms.indirect.value = true
+      const update = {
+        renderer,
+        scene,
+        eye: camera,
+        frustum,
+        light,
+        still: !!lens,
+        hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
+      }
+      unsharp = reflectWindows(update)
+      for (const pane of Object.values(finishes.bent)) {
+        pane.prepare(update)
+        unsharp ||= pane.unfinished()
+      }
+      water.material.uniforms.indirect.value = false
+      probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
     // even when the eye rests. A plate or reduced-motion view holds time at 0.

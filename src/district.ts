@@ -57,10 +57,10 @@ export function promenade(
   probe?.mark?.('pylon')
   const landing = quay(scene, finishes.stucco, finishes.landingSky)
   probe?.mark?.('quay')
-  const reflectStreet = street(scene, finishes)
+  const selectStreet = street(scene, finishes)
   probe?.mark?.('arcades')
   probe?.end()
-  return { updateLamps, reflectStreet, landing, capitalMeshes, first }
+  return { updateLamps, selectStreet, landing, capitalMeshes, first }
 }
 
 // The offline sky integrator needs the same seeded construction order as a walk.

@@ -1,6 +1,6 @@
 # Materials that hold up close
 
-How wood, wool and plaster are drawn, and how to use them on another building. Pale plaster walls have [their own page](pale-walls.md) once the Belgian branch is in.
+How wood, wool and plaster are drawn, and how to use them on another building.
 
 ## Solid wood
 

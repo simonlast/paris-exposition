@@ -14,7 +14,6 @@ import type { ProbeLayout } from './renderer/probeAtlas'
 import acropoleURL from './acropole.webp?url'
 import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
-import { behindDelzaReturn, vestibule } from './renderer/vestibule.ts'
 import paintURL from './pomoneGold.png?url'
 import courtURL from './court.webp?url'
 import { aisleChart } from './pomoneSeats.ts'
@@ -44,7 +43,7 @@ import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
-import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
+import { bentGlass } from './renderer/glass.ts'
 import { reflectedRow } from './renderer/detail'
 import {
   deck,
@@ -372,19 +371,13 @@ export async function streetMaterials(
     forceSinglePass: true,
     depthWrite: false,
   })
-  const secondaryGlass = new T.MeshStandardMaterial({
+  // Every flat pane of a shop. renderer/glass.ts gives each its reflection once
+  // the scene is built.
+  const secondaryGlass = new T.MeshBasicMaterial({
+    name: 'shop window',
     transparent: true,
-    opacity: 0.105,
-    roughness: 0.095,
-    metalness: 0.84,
-    depthWrite: false,
+    opacity: 0.1,
   })
-  // Direct sun at the exposed quay can saturate the metallic approximation.
-  // Match its diffuse return with a dielectric, spreading the solar highlight.
-  const sunlitGlass = secondaryGlass.clone()
-  sunlitGlass.color.setHex(0x6f6f6f)
-  sunlitGlass.metalness = 0
-  sunlitGlass.roughness = 0.245
   oak.anisotropy = 8
   for (const tex of [veins, polish, smudge, satin, oak]) tex.wrapS = tex.wrapT = T.RepeatWrapping
   // Photographed marbles and mosaics of the French gallery, still polished.
@@ -492,84 +485,64 @@ export async function streetMaterials(
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
   veneer.anisotropy = 4
   const { edges } = galleryAt(-1, 1)
-  const west = galleryAt(-1, -1).edges
-  const quay = galleryAt(-1, -1).piers
-  const simultaneZ = -(quay[0] + 3 * quay[1]) / 4
   const delzaWall = eastAxis - eastCentral.half,
     tetardWall = eastAxis + eastCentral.half
-  const glass = {
+  const daylight = new T.Color(0.42, 0.5, 0.6)
+  const bent = {
+    delza: bentGlass(
+      {
+        x: 11.25,
+        // Just in front of the bow, so that its own fittings stay out of the picture.
+        z: delzaWall + 0.75,
+        ground: deck(11.25, delzaWall),
+        opposite: tetardWall - tetardDoor.rear,
+      },
+      smudge,
+      daylight,
+    ),
+    // Weil looks north to the opposite end of the cross-passage.
+    weil: bentGlass(
+      { x: 11.25, z: weilSetback - edges[1], ground: deck(11.25, -edges[1]), opposite: -edges[2] },
+      smudge,
+      daylight,
+    ),
+  }
+  const probes = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
       exposure: 0.68,
       blur: 0.89,
       fade: true,
       receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
-    acropole: showcase(8.18, acropoleZ, { exposure: 1.38, folded: smudge }),
-    jungmann: showcase(-11.25, -west[1] - 0.095, {
-      exposure: 0.84,
-      folded: smudge,
-      fade: true,
-      passage: { height: 1.32, opposite: -west[2] },
-    }),
-    redfern: showcase(redfernSite.x, redfernSite.z + 0.12, {
-      exposure: 0.61,
-      folded: smudge,
-      fade: true,
-      passage: { height: 1.54 },
-      receiver: new T.Sphere(new T.Vector3(redfernSite.x, 1.72, redfernSite.z), 3.32),
-    }),
-    // Weil looks north to the opposite end of the cross-passage.
-    weil: showcase(11.25, -edges[1] + weilSetback, {
-      exposure: 0.46,
-      folded: smudge,
-      fade: true,
-      passage: { height: 1.3, opposite: -edges[2] },
-    }),
-    dumas: showcase(8.18, 25.8, { exposure: 1.1, folded: smudge, fade: true }),
-    delza: showcase(11.25, delzaWall + 0.06, { exposure: 0.43, imperfections: smudge }),
-    transom: crossGlass(smudge, {
-      x: 11.25,
-      y: deck(11.25, delzaWall) + delzaFrame.centre,
-      z: delzaFrame.z + delzaFrame.pane,
-      width: delzaFrame.width,
-      height: delzaFrame.height,
-      facing: 1,
-      pixels: [512, 256],
-      hidden: behindDelzaReturn,
-    }),
-    tetard: crossGlass(smudge, {
-      x: 11.25,
-      y: deck(11.25, tetardWall) + (tetardDoor.h + tetardDoor.sill) / 2,
-      z: tetardWall - tetardDoor.rear,
-      width: tetardDoor.half * 2,
-      height: tetardDoor.h - tetardDoor.sill,
-      facing: -1,
-      pixels: [160, 480],
-    }),
-    becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
-    // The river window faces the bridge railing, 6.3 m away.
-    // The pane of Fers émaillés looks east over the river.
-    emailles: showcase(14.1, -24.7, {
-      exposure: 0.66,
-      folded: smudge,
-      fade: true,
-      facing: 20.3,
-    }),
-    simultane: showcase(-14.2, simultaneZ, {
-      exposure: 1.2,
-      folded: smudge,
-      fade: true,
-      facing: -20.3,
-      size: 512,
-    }),
-    siegel: vestibule(glassSamples),
-    lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
+    // Only the metal of the sign uses this one.
+    delza: showcase(11.25, delzaWall + 0.06, { exposure: 0.43, size: 512, far: 2500, lift: 1.64 }),
+  }
+  // What each shop glazes its window with. The flat ones share one glass.
+  const pane = { material: secondaryGlass }
+  const glass = {
+    pomone: probes.pomone,
+    delza: bent.delza,
+    weil: bent.weil,
+    acropole: pane,
+    jungmann: pane,
+    redfern: pane,
+    dumas: pane,
+    transom: pane,
+    tetard: pane,
+    becker: pane,
+    emailles: pane,
+    simultane: pane,
+    siegel: pane,
+    lina: pane,
   }
   const { board: signBoard, strip: signStrip } = signFinishes(Object.values(boards), signDepth)
   return {
     signBoard,
     signStrip,
     glass,
+    bent,
+    probes,
+    daylight,
     facade,
     jambStone,
     linaStock,
@@ -620,7 +593,6 @@ export async function streetMaterials(
     fold,
     cast,
     secondaryGlass,
-    sunlitGlass,
     herbstVeil,
     stone,
     gold,
@@ -631,143 +603,38 @@ export async function streetMaterials(
   }
 }
 export type Finishes = Awaited<ReturnType<typeof streetMaterials>>
-// Mirrors sample only the resolved colour and clear every time they render.
-const glassSamples = { ...viewTarget, resolveDepthBuffer: false }
-// One planar reflection serves the whole run of coplanar panes on each side.
-// The reflected camera sees the opposite row, never its own windows.
-export function shopGlass(
-  side: number,
-  frame: ReturnType<typeof mirrorFrame>,
-  outer?: { x: number; left: number; right: number },
-  target = new T.WebGLRenderTarget(1, 1, glassSamples),
-) {
-  const x = outer?.x ?? 8.49 * side
-  const panes = new T.Box3(
-    new T.Vector3(x, 0, outer?.left ?? -62),
-    new T.Vector3(x, 6, outer?.right ?? 62),
-  )
-  const camera = new T.PerspectiveCamera()
-  const projection = new T.Matrix4()
-  const material = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: {
-      reflection: { value: target.texture },
-      project: { value: projection },
-      attenuation: { value: outer ? 0.47 : 1 },
-    },
-    vertexShader: `varying vec3 pos;void main(){
-    pos=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
-    gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
-  }`,
-    fragmentShader: `uniform sampler2D reflection;uniform mat4 project;uniform float attenuation;varying vec3 pos;
-  void main(){
-   vec4 q=project*vec4(pos,1.);
-   vec2 uv=q.xy/q.w*.5+.5;
-   vec3 v=normalize(cameraPosition-pos);
-
-   uv+=${mirrorRipple}*vec2(sin(pos.z*8.+pos.y),sin(pos.y*4.+pos.z));
-   vec3 r=min(texture2D(reflection,uv).rgb,1.);
-   // Two uncoated glass-air interfaces with internal reflections.
-   float face=.042+.958*pow(1.-abs(v.x),5.);
-   float sheet=2.*face/(1.+face);
-   float opacity=sheet+.055*(1.-sheet);
-   gl_FragColor=vec4(r*vec3(.94,.98,1.)*(sheet/opacity)+vec3(.004,.005,.006),opacity*attenuation);
-   #include <colorspace_fragment>
-  }`,
-  })
-  // One virtual eye serves parallel recessed panes too. Reflect the
-  // sampling point about the shared plane so that its ray stays parallel
-  // to the true reflected ray. Keep object culling in the mirror camera.
-  const fold = new T.Matrix4().makeScale(-1, 1, 1).setPosition(2 * x, 0, 0)
-  const viewProjection = new T.Matrix4()
-  const prepareMask = paneMask(camera, material)
-  function render(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera) {
-    const { width, height } = renderer.domElement
-    const scale = Math.min(2 / 3, 960 / Math.max(width, height))
-    const w = Math.ceil(width * scale),
-      h = Math.ceil(height * scale)
-    camera.copy(eye)
-    // A horizontal crop offset reverses across a vertical mirror.
-    camera.projectionMatrix.elements[8] *= -1
-    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-    camera.position.x = 2 * x - eye.position.x
-    camera.rotation.y = -eye.rotation.y
-    // The outward-facing panes see the balustrade and the riverbank.
-    // There is no facing row beyond the rail.
-    camera.layers.disableAll()
-    if (!outer) camera.layers.enable(reflectedRow(side > 0 ? 2 : 1))
-    camera.rotation.z = -eye.rotation.z
-    camera.layers.enable(0)
-    camera.layers.enable(reflectedGround)
-    camera.layers.enable(reflectedCity)
-    camera.updateMatrixWorld()
-    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    projection.multiplyMatrices(viewProjection, fold)
-    const rect = prepareMask(scene, eye, viewProjection, w, h, projection)
-    if (rect === null) {
-      // street() rechecks the coarse row bounds before every render.
-      material.visible = false
-      return
-    }
-    target.setSize(w, h)
-    frame(camera, rect)
-    renderer.setRenderTarget(target)
-    renderStatic(renderer, scene, camera)
-    renderer.setRenderTarget(null)
-  }
-  return { panes, material, render, target }
-}
-
-// Each faceted showcase has several pane normals. A shared local radiance
-// probe gives the facets different reflections, without a camera per pane.
+// A soft picture of the surroundings of one spot, for metal and for panes that
+// are not shop windows. Those are in renderer/glass.ts.
 export function showcase(
   x: number,
   z: number,
   {
     exposure,
     blur = 0,
-    imperfections,
-    folded,
     fade = false,
     receiver,
-    passage,
-    facing,
-    size = imperfections ? 512 : 256,
+    size = 256,
+    far = 220,
+    lift,
   }: {
-    folded?: T.Texture
     fade?: boolean
     receiver?: T.Sphere
-    passage?: { height: number; opposite?: number }
     /** Texels along each cube face. */
     size?: number
-    /** World x of the surface that the pane reflects. */
-    facing?: number
+    far?: number
+    /** Height above the deck of the bridge. */
+    lift?: number
     exposure: number
     blur?: number
-    imperfections?: T.Texture
   },
 ) {
-  const curved = !!imperfections
-  const westPane = folded && x < 0 && !passage && facing === undefined
   const target = new T.WebGLCubeRenderTarget(size, {
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,
   })
-  // Curved cross-passage panes see a different wall from the longitudinal
-  // folded fronts. Keep the mesh normal and project onto the actual return.
-  const opposite = passage
-    ? passage.opposite === undefined
-      ? '27.'
-      : `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
-    : westPane
-      ? '(8.5-p.x)/max(.001,r.x)'
-      : facing !== undefined && facing > x
-        ? `(${facing.toFixed(2)}-p.x)/max(.001,r.x)`
-        : `(p.x+${(-(facing ?? -8.5)).toFixed(2)})/max(.001,-r.x)`
-  const camera = new T.CubeCamera(0.1, curved ? 2500 : westPane ? 77 : 220, target)
-  camera.position.set(x, passage ? deck(x, z) + passage.height : curved ? deck(x, z) + 1.64 : 3.22, z)
+  const camera = new T.CubeCamera(0.1, far, target)
+  camera.position.set(x, lift === undefined ? 3.22 : deck(x, z) + lift, z)
   camera.layers.enable(reflectedGround)
   camera.layers.enable(reflectedCity)
   camera.layers.enable(reflectedRow(1))
@@ -776,7 +643,6 @@ export function showcase(
     transparent: true,
     depthWrite: false,
     uniforms: {
-      surface: { value: imperfections ?? folded },
       exposure: { value: exposure },
       blur: { value: blur },
       env: { value: target.texture },
@@ -787,74 +653,21 @@ export function showcase(
    void main(){
     mat4 t=modelMatrix*instanceMatrix;
     p=(t*vec4(position,1.)).xyz;
-    n=normalize(${westPane ? 'cross(t[0].xyz,t[1].xyz)' : 'mat3(t)*normal'});
+    n=normalize(mat3(t)*normal);
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
-    fragmentShader: `uniform sampler2D surface; uniform float exposure, blur; uniform samplerCube env;uniform vec3 centre; uniform float cubeX;
+    fragmentShader: `uniform float exposure, blur; uniform samplerCube env;uniform vec3 centre; uniform float cubeX;
    varying vec3 p,n;
    void main(){
     vec3 eye=normalize(p-cameraPosition);
     vec3 ripple=.00031*vec3(sin(p.y*9.+p.z),cos(p.x*15.+p.y*7.),sin(p.z*11.));
-    ${
-      curved
-        ? `
-      vec2 pt=p.xy+vec2(.19,.39)*p.z;
-      float marks=texture2D(surface,pt*.88).r;
-      float waviness=texture2D(surface,pt*.26,3.).r;
-      ripple.xy+=.005*vec2(waviness-.2,cos(pt.y*11.+pt.x*3.)*.37);
-    `
-        : ''
-    }
-    ${
-      folded
-        ? `
-      // Project the shared street probe onto the pavement and opposite
-      // row from the actual pane. A side facet looks along the street.
-      vec2 st=vec2(${passage ? 'p.x+.37*p.z' : 'p.z+.37*p.x'},p.y);
-      float veil=texture2D(surface,st*.63).r;
-      ripple.${passage ? 'xy' : 'yz'}+=.0028*(veil-.28);
-      vec3 r=reflect(eye,normalize(n+ripple));
-      float street=${opposite};
-      // Intersect the tangent plane at the shop. Blend across the kerb,
-      // allowing for the road crown and the width of the reflected texels.
-      float rise=${(-deckSlope(z)).toFixed(6)};
-      float invDrop=1./max(.001,rise*r.z-r.y);
-      float pavement=(p.y-${groundHeight(x, z).toFixed(6)}-(p.z-centre.z)*rise)*invDrop;
-      float crossX=abs(p.x+r.x*clamp(min(street,pavement),.1,27.));
-      float road=1.-smoothstep(${(front - 0.5).toFixed(3)},${(front + 0.25).toFixed(3)},crossX);
-      pavement+=.114*road*invDrop;
-      float d=clamp(min(street,pavement),.1,27.);
-    `
-        : `
     vec3 r=reflect(eye,normalize(n+ripple));
     float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
-    `
-    }
-    vec3 col=textureCube(env,(p+r*d-centre)*vec3(cubeX,1.,1.),${curved ? '.65+marks*2.' : westPane ? '1.16+veil*.9' : folded ? 'veil*.42' : 'blur'}).rgb;
+    vec3 col=textureCube(env,(p+r*d-centre)*vec3(cubeX,1.,1.),blur).rgb;
     col*=exposure;
     float light=dot(col,vec3(.21,.72,.07));
     float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);
-    ${
-      curved
-        ? `
-      float recess = smoothstep(-.60,-.28,p.z-centre.z);
-      float reflectance = mix(.094,.18,recess);
-      // The entrance is in deep shade. Absorption darkens the transmitted
-      // room without dimming the street reflected at the outer surface.
-      float opacity=mix(.48,.88,grazing);
-      gl_FragColor=vec4(col*vec3(.83,.91,1.)*mix(reflectance,.83,grazing)/opacity+
-                        vec3(.021,.024,.029)+.029*marks,opacity);`
-        : folded
-          ? `
-    // Estimated reflectance of the display and glass together. Blend
-    // transmission and reflection separately in linear light.
-    float f=mix(.19,.86,grazing);
-    float a=f+.085*(1.-f);
-    gl_FragColor=vec4(col*(f/a)*vec3(.94,.98,1.)+veil*.073,a);
-    `
-          : `
-    gl_FragColor=vec4(col*vec3(.84,.94,.99)+vec3(.012,.015,.015),clamp(.16+.54*grazing+.27*light,.12,.73));`
-    }
+    gl_FragColor=vec4(col*vec3(.84,.94,.99)+vec3(.012,.015,.015),clamp(.16+.54*grazing+.27*light,.12,.73));
     ${fade ? 'gl_FragColor.a*=1.-smoothstep(28.,32.,distance(cameraPosition,centre));' : ''}
     #include <colorspace_fragment>
    }`,
@@ -907,121 +720,6 @@ export function showcase(
   }
   const bounds = receiver ?? new T.Sphere(camera.position, 3.1)
   return { material, prepare, metals, walking, target }
-}
-
-// Planar reflections in windows across an aisle. Use the actual pane
-// as an off-axis near plane, so nearby ornament and distant signs both
-// show the correct parallax. Facing is the sign of the pane normal's z.
-type CrossPane = {
-  x: number
-  y: number
-  z: number
-  width: number
-  height: number
-  facing: 1 | -1
-  pixels: [number, number]
-  hidden?: (eye: T.PerspectiveCamera, pane: T.Box3) => boolean
-}
-function crossGlass(smudge: T.Texture, { x, y, z, width, height, facing, pixels, hidden }: CrossPane) {
-  const bounds = new T.Box3(
-    new T.Vector3(x - width / 2, y - height / 2, z),
-    new T.Vector3(x + width / 2, y + height / 2, z),
-  )
-  const mirror = new T.PerspectiveCamera()
-  mirror.rotation.y = facing > 0 ? Math.PI : 0
-  mirror.layers.enable(reflectedGround)
-  mirror.layers.enable(reflectedCity)
-  mirror.layers.enable(reflectedRow(1))
-  mirror.layers.enable(reflectedRow(2))
-  // Keep both targets resident. Implicit mip selection follows the target
-  // dimensions, preserving the same roughness bias in pane coordinates.
-  const capture = (scale: number) =>
-    new T.WebGLRenderTarget(pixels[0] / scale, pixels[1] / scale, {
-      ...glassSamples,
-      generateMipmaps: true,
-      minFilter: T.LinearMipMapLinearFilter,
-    })
-  const full = capture(1),
-    small = capture(8)
-  let target = full
-  const material = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: {
-      reflection: { value: target.texture },
-      surface: { value: smudge },
-      extent: { value: new T.Vector2(width, height) },
-    },
-    vertexShader: `varying vec2 st;
-    void main(){
-      st=vec2(1.-uv.x,uv.y);
-      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
-    }`,
-    fragmentShader: `varying vec2 st;
-    uniform sampler2D reflection;
-    uniform sampler2D surface;
-    uniform vec2 extent;
-    void main(){
-      vec2 pt=st*extent;
-      float marks=texture2D(surface,pt*1.2).r;
-      float drawn=texture2D(surface,pt*.55,3.).r;
-      vec2 ripple=vec2(sin(st.y*18.+st.x*13.),sin(st.x*12.+st.y*9.))*.00125;
-      ripple+=.004*vec2(drawn-.23,sin(pt.y*12.+pt.x*7.)*.46);
-      vec3 reflected=min(texture2D(reflection,st+ripple,1.15+marks*2.).rgb,1.);
-      gl_FragColor=vec4(vec3(.009,.012,.018)+reflected*vec3(.113,.124,.157)+.032*marks,.76);
-      #include <colorspace_fragment>
-    }`,
-  })
-  const previous = new T.Vector3()
-  let light = ''
-  function prepare(
-    renderer: T.WebGLRenderer,
-    scene: T.Scene,
-    eye: T.PerspectiveCamera,
-    frustum: T.Frustum,
-    lighting: string,
-  ) {
-    const p = eye.position,
-      d = facing * (p.z - z)
-    material.visible = d > 0.02 && d < 32 && frustum.intersectsBox(bounds)
-    if (!material.visible) return
-    const { width, height } = renderer.domElement
-    const span = paneSpan(eye, bounds, width, height)
-    // Keep the same hysteresis across hidden frames. Only a rendered
-    // target can satisfy the position/lighting cache on re-entry.
-    target = span < (target === small ? 24 : 20) ? small : full
-    material.visible = !hidden?.(eye, bounds)
-    if (!material.visible) return
-    if (
-      previous.equals(p) &&
-      light === lighting &&
-      material.uniforms.reflection.value === target.texture
-    )
-      return
-    material.uniforms.reflection.value = target.texture
-    // West of the entire pane, every reflected ray travels east from
-    // its near plane. It cannot touch the opposite (negative x) row.
-    if (p.x < bounds.min.x - 0.01) mirror.layers.disable(reflectedRow(2))
-    else mirror.layers.enable(reflectedRow(2))
-    light = lighting
-    previous.copy(p)
-    mirror.position.set(p.x, p.y, z - facing * d)
-    mirror.near = d
-    mirror.far = 2500
-    mirror.projectionMatrix.makePerspective(
-      facing > 0 ? p.x - bounds.max.x : bounds.min.x - p.x,
-      facing > 0 ? p.x - bounds.min.x : bounds.max.x - p.x,
-      bounds.max.y - p.y,
-      bounds.min.y - p.y,
-      d,
-      mirror.far,
-    )
-    mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
-    renderer.setRenderTarget(target)
-    renderStatic(renderer, scene, mirror)
-    renderer.setRenderTarget(null)
-  }
-  return { material, prepare }
 }
 
 // A fine longitudinal grain follows the changing circumference of the folds.

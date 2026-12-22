@@ -99,6 +99,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | Page | Covers |
 |---|---|
 | [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
+| [Shop windows](glass.md) | One glass with true reflections, and how to use it |
 | [Materials](materials.md) | Wood, wool and plaster that hold up close, and how to use them |
 | [Interface](interface.md) | Flights, the archive and their checks |
 | [Publishing](publishing.md) | Checks, going live, and putting an earlier release back |
