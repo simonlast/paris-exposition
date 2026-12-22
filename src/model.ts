@@ -168,10 +168,10 @@ export const forecourt = {
   masts: [
     // Tall street lamps. A45523S, A45525 and 696 sight the first from three
     // sides, on the paved island, and the last two the one by the west kerb.
-    // The eastern one is on the detailed plan only.
+    // The eastern one is on the detailed plan only, just outside A45525.
     { x: -14.1, z: -134.7, h: 9, r: 0.5, banded: false },
     { x: -20.7, z: -112.5, h: 7.8, r: 0.5, banded: false },
-    { x: 13.4, z: -134.9, h: 7.8, r: 1.75, banded: false },
+    { x: 13.8, z: -134.4, h: 7.8, r: 1.75, banded: false },
     { x: 18.3, z: -156.1, h: 21.5, r: 0.95, banded: true },
     { x: -16.3, z: -156.7, h: 21.5, r: 0.95, banded: true },
   ],
@@ -450,7 +450,7 @@ export function groundHeight(x: number, z: number) {
     const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  if (x > -188 && x < -164 && z > -122 && z < -102) {
+  if (x > -188 && x < -164 && z > -122 && z < -94) {
     const { x: X, z: Z, bearing } = outer.Espagne
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)

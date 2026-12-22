@@ -147,7 +147,7 @@ const square: [number, number][] = [
 // Paved islands with tall lamps and masts.
 const islands = [
   { x: -14.1, z: -134.7, r: 1.75 },
-  { x: 13.4, z: -134.9, r: 1.75 },
+  { x: 13.8, z: -134.4, r: 1.75 },
   { x: -17, z: -99, r: 2 },
   { x: 17, z: -103.5, r: 1.8 },
   { x: 13.5, z: -93.5, r: 1.05 },

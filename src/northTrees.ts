@@ -16,9 +16,10 @@ export const onPlan = (x: number, z: number) =>
 // What a photograph tells about one tree, by its place on the plan.
 const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Before Monaco (A45403, A46149). Turned so that the drawn panels show between
-  // the two trunks, as they do in the plate. Their crowns start higher too.
-  { x: 119, z: -113, as: { height: 19.4, width: 0.68, angle: 3.2, exact: true } },
-  { x: 126, z: -114, as: { height: 19.4, width: 0.68, angle: 1.31, exact: true } },
+  // the two trunks, as they do in the plate. Both stand on its sight lines, the
+  // western one 1.5 m from its circle on the plan. Their crowns start higher too.
+  { x: 117.2, z: -113.6, as: { height: 19.4, width: 0.68, angle: 3.2, exact: true } },
+  { x: 125.6, z: -114.9, as: { height: 19.4, width: 0.68, angle: 1.31, exact: true } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
   { x: 159, z: -118, as: { height: 23, width: 0.72 } },
