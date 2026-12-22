@@ -6,11 +6,15 @@ import { groundPicture } from './backdrop/groundPicture.ts'
 // cells round the visitor, and every cell shares one arrangement of tiles.
 export const cell = 6
 // West, east, north and south edges.
-const gardens = [
+export const gardens = [
   [-300, -126, -225, -160],
   [126, 366, -300, -156],
 ] as const
 const reach = 40
+export const inGardens = (x: number, z: number, margin: number) =>
+  gardens.some(
+    ([x0, x1, z0, z1]) => x > x0 - margin && x < x1 + margin && z > z0 - margin && z < z1 + margin,
+  )
 
 // Cells with any grass, keyed by their place in the grid. The shader reads the
 // same picture and leaves out the blades that would stand on the paths.

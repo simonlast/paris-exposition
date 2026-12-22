@@ -2,7 +2,6 @@ import type * as T from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
 import { wrap, gown, mannequin, hanging } from './westStock.ts'
-import { pangon, pendant, scrolls } from './westPangon.ts'
 import { turned } from './turned.ts'
 
 // A47195 supplies the vocabulary of stepped stands, hollow ceramics and
@@ -411,25 +410,16 @@ export function westEnd(put: Put, m: Finishes, cube: T.BufferGeometry, z: number
   const north = z < 0,
     crossing = Math.abs(z) < 10,
     outer = Math.abs(z) > 48
-  // Five distinct cross-passage lights, counted from the central arch.
-  const batik = !north && !outer
-  const top = batik ? 3.228 : 2.991
-  const trim = north
-    ? crossing
-      ? 0x6e4040
-      : dir < 0
-        ? 0x476260
-        : 0x653e2a
-    : batik
-      ? 0x3f3935
-      : 0x51372f
-  board(0, top + 0.049, batik ? -0.092 : -0.074, 2.9, 4.051 - top, 0.103, trim)
+  // Distinct cross-passage lights, counted from the central arch.
+  const top = 2.991
+  const trim = north ? (crossing ? 0x6e4040 : dir < 0 ? 0x476260 : 0x653e2a) : 0x51372f
+  board(0, top + 0.049, -0.074, 2.9, 4.051 - top, 0.103, trim)
   board(0, top, -0.044, 2.9, 0.049, 0.089, brass, true)
   for (const side of both) {
     board(side * 1.421, 0.23, -0.043, 0.096, top - 0.23, 0.121, iron, true)
     board(side * 1.421, 0.237, 0.025, 0.027, top - 0.244, 0.019, brass, true)
   }
-  const base = crossing ? 0.635 : batik ? 0.542 : outer ? 0.678 : 0.602
+  const base = crossing ? 0.635 : outer ? 0.678 : 0.602
   stage(0, 2.71, base, north ? 0xc5ad90 : 0x765c4e)
   if (crossing) {
     // Vergne. Keep the dark wraps widely spaced opposite Lina.
@@ -439,57 +429,6 @@ export function westEnd(put: Put, m: Finishes, cube: T.BufferGeometry, z: number
       model(wrap, x, floor, -0.737, sign > 0 ? 0xf0ce9c : 0xf6e7fa, sign > 0 ? 1.184 : 1.255)
     }
     stack(0.0, base, -0.402, 0.383, tobacco)
-  } else if (batik) {
-    // EALP 0 223. Outer diamond profiles on deep sills, a wider middle
-    // light and two pale hanging forms. Approximate the visible ironwork.
-    board(0, 0.23, -0.067, 2.759, 0.304, 0.074, trim)
-    board(0, 0.507, -0.006, 2.758, 0.052, 0.06, brass, true)
-    board(0, 2.771, -0.028, 0.174, 0.017, 0.03, brass, true)
-    put(pendant, m.stone, 0xe2cc95, 0, 2.788, -0.029, 1, 1, 1)
-    board(0, 3.326, -0.046, 2.736, 0.036, 0.044, brass, true)
-    put(pangon, m.stone, vellum, 0, 3.362, -0.038, 1, 1.215, 1)
-    board(0, 3.668, -0.046, 2.736, 0.034, 0.044, brass, true)
-    for (const side of both) {
-      board(0.534 * side, 0.23, -0.025, 0.068, 3.836, 0.086, trim, true)
-      board(0.544 * side, 0.23, 0.021, 0.016, 3.837, 0.011, brass, true)
-      for (const i of [-1, 1]) {
-        const x = 0.951 * side
-        const bar = (a: number, b: number, y: number, t: number) => {
-          put(
-            cube,
-            m.bronze,
-            0x96785a,
-            (a + b) / 2,
-            (y + t) / 2,
-            0.001,
-            0.026,
-            Math.hypot(a - b, y - t),
-            0.036,
-            0,
-            Math.atan2(a - b, t - y),
-          )
-        }
-        bar(x, x + i * 0.304, 3.233, 1.424)
-        bar(x + i * 0.304, x + i * 0.205, 1.115, 0.53)
-        board(x + i * 0.304, 1.102, 0.001, 0.089, 0.335, 0.04, trim, true)
-        const plaque = (u: number) => {
-          put(scrolls, m.stone, 0xc4ab80, u, 1.11, 0.021, 1, 1, 1)
-          for (const y of [1.159, 1.261, 1.363])
-            put(cube, m.bronze, brass, u, y, 0.036, 0.029, 0.029, 0.011, 0, Math.PI * 0.25)
-        }
-        plaque(x + i * 0.304)
-        if (i < 0) {
-          bar(0.107 * side, 0.426 * side, 3.23, 1.413)
-          plaque(0.426 * side)
-          board(0.426 * side, 1.1, 0.001, 0.103, 0.327, 0.038, trim, true)
-          bar(0.426 * side, 0.278 * side, 1.107, 0.526)
-        }
-      }
-    }
-    model(gown, 0.131, base, -0.588, 0xffffff, 0.842)
-    model(wrap, -0.251, base, -0.97, 0xd0acaa, 0.905)
-    model(gown, -1.007, base, -0.715, 0xd4b88f, 1.223)
-    model(hanging, 0.933, base, -0.767, 0xffffff, 1.191)
   } else if (!north) {
     board(0, 0.23, -1.537, 2.77, 2.699, 0.05, 0xdec8a8)
     for (const side of both) board(side * 1.222, 0.23, -1.503, 0.077, 2.699, 0.024, trim)

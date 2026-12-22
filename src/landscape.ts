@@ -4,6 +4,8 @@ import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { oldTree } from './outer/oldTree.ts'
 import { court } from './south/gardenSites.ts'
+import { maubourgClearing } from './gates/plan.ts'
+import { victorClearing } from './gates/victorPlan.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
@@ -64,7 +66,8 @@ import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
-const outerClearing = (x: number, z: number) => outerGround(x, z) || jouetClearing(x, z)
+const outerClearing = (x: number, z: number) =>
+  outerGround(x, z) || jouetClearing(x, z) || maubourgClearing(x, z) || victorClearing(x, z)
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
 function bed(
@@ -358,15 +361,16 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           [northApron.end, farBank.start],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
-          quayBox((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
+          // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
+          quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
         }
         {
           const { start, back } = farBank,
             run = landEast - start
           groundBox(start + run / 2, -10, -(depth + back) / 2, run, 10, depth - back, bankTones)
-          quayBox((start + turn) / 2, -9, -back - 0.4, turn - start, 9, 1.46, 0xb9a482)
+          quayBox((start + turn) / 2, -9, -back - 0.4, turn - start, 9.01, 1.46, 0xb9a482)
           // The return wall beside the end of the low platform.
-          quayBox(start - 0.4, -9, -back / 2, 1.46, 9, back, 0xb9a482)
+          quayBox(start - 0.4, -9, -back / 2, 1.46, 9.01, back, 0xb9a482)
           box((start + turn) / 2, 0, -back, turn - start, 1, 0.53, stone)
           box(start, 0, -back / 2, 0.53, 1, back, stone)
           for (const z of [0, -back]) box(start, 0, z, 0.75, 1.35, 0.75, cream)
@@ -519,10 +523,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     // The street between the gardens is only paving, and this bed ends south
     // of it. Keep the samples of the longer beds that stood here before.
     for (let i = 0; i < (s < 0 ? 64 : 32); i++) rnd()
-    // A47970 shows none on the west side.
-    if (s > 0) flowerBed(15 * s, 195.2, 9, 4.2, { flowers: 'mixed' })
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
-    if (s > 0) bed(15, 226, 9, 16)
+    // La Maîtrise has beds of its own there now. See maitriseTrim.ts.
+    if (s > 0) bed(15, 226, 9, 16, 'mixed', false)
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue

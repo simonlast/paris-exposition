@@ -15,6 +15,10 @@ import {
   annexEdge,
   annexFar,
   annexNear,
+  cornerEdge,
+  cornerFar,
+  cornerNear,
+  cornerTub,
   courtEdge,
   courtFar,
   gardens,
@@ -68,6 +72,7 @@ const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.3, 4.9, 4, 2]
 const rows = [...lawnRows.map((v) => -v), 0, ...lawnRows.slice().reverse()]
 const annexRows = [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear]
 const courtRows = [courtFar, -47, -43.5, -38.5, -34, -31.4, -30.15, -28, annexFar]
+const cornerRows = [0.02, 0.14, 0.42, 0.8, 2.3, 3.7, 4.5, 4.98, 5.38, 5.64, 5.78].map((d) => cornerFar + d)
 const closer = (rows: number[]) =>
   rows.flatMap((v, i) => {
     if (!i) return [v]
@@ -245,6 +250,11 @@ export function lambert() {
         [near, annexNear],
       ])
       mow(courtFar, annexFar, courtEdge)
+      relief('lambert-corner', () => ground(cornerRows, cornerEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-corner', () => ground(cornerRows, cornerEdge))
+      kerb('lambert-kerb-corner', kerbRun(cornerRows, cornerEdge))
+      mow(cornerFar, cornerNear, cornerEdge)
+      relief('lambert-planter', planter, cornerTub.u, turf(cornerTub.u, cornerTub.v) - 0.02, cornerTub.v, 1, 1, 1, 0xffffff)
     }
     mow(-half, half, edge)
     mow(annexFar, annexNear, annexEdge)
@@ -383,6 +393,32 @@ function glovePavilionLawn() {
   shrubs('privet', [34.9, -8.9], [35.9, -7.4], 5, { size: 0.95, depth: 0.6, uneven: 0.25 })
 }
 
+// Beside the porch of the glove pavilion: a conifer rooted in the bed, broad
+// pale leaves at its foot, and pink pelargoniums in the tub. A47967S.
+function cornerBed() {
+  const { u, v } = cornerTub
+  group(u, turf(u, v) - 0.02, v, 0, () => pelargoniumTub(0, 0, 0.87, { y: soil, rim: soil + 0.03 }))
+  grow('cypress', [{ x: 12.95, y: turf(12.95, -26.7), z: -26.7, size: 1.3, height: 1.5, turn: 2 }])
+  const low = (n: number, from: Point, to: Point, size: number): Seedling[] =>
+    Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n,
+        a = 2.4 * i
+      const x = from[0] + ((i * 0.618) % 1) * (to[0] - from[0]),
+        z = from[1] + t * (to[1] - from[1])
+      return {
+        x,
+        y: turf(x, z) - 0.01,
+        z,
+        size: size * (0.85 + 0.3 * ((i * 0.37) % 1)),
+        height: size * (0.75 + 0.45 * ((i * 0.71) % 1)),
+        turn: a,
+        tilt: new T.Vector3(0.2 * Math.cos(a), 1, 0.2 * Math.sin(a)).normalize(),
+      }
+    })
+  grow('broadleaf', low(9, [12.3, -27.5], [13.5, -25.5], 0.85))
+  grow('pallid', low(15, [12.3, -27.4], [13.55, -25.2], 1.15))
+}
+
 const scarlet = [0xa53c2c, 0x963326, 0xb5503a],
   salmon = [0xc6634a, 0xd98466, 0xb8503a, 0xe0a486]
 export function lambertPlanting() {
@@ -451,7 +487,10 @@ export function lambertPlanting() {
       ])
     }
     shrubs('laurel', [21.3, -2.7], [21.3, 2.7], 15, { size: east ? 0.62 : 0.4, depth: 0.3, uneven: 0.3 })
-    if (east) glovePavilionLawn()
+    if (east) {
+      glovePavilionLawn()
+      cornerBed()
+    }
     // A47096S, behind the annex and round the recess: airy shrubs of three
     // to four metres, olive to the west and reddish in the middle.
     const [behind, screen] = [-25.45, -25.1]

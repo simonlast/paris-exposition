@@ -9,6 +9,56 @@ export const outer = {
   'Halte-relais': { x: -162.78, z: -169.2, bearing: -45.6 },
   // Across the Quai d'Orsay. Its front looks east, up the quay.
   "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
+  // By the Cours-la-Reine, west of the bridge. Its front looks east.
+  "Maison d'Alsace": { x: -299.44, z: -68.71, bearing: -95.71 },
+  // Across the court from it, looking back west.
+  "L'Art en Alsace": { x: -289.44, z: -69.71, bearing: 84.29 },
+}
+// The gallery on its piers. A stair turns up to a loggia at each end of the
+// front, both alike about the middle. See src/outer/artAlsace.ts.
+export const galleryStairs = {
+  half: 10.36,
+  inner: 4.5,
+  back: -2.45,
+  rise: 0.166,
+  // Nine steps to the landing. The first seven are curved about turnX.
+  fan: 9,
+  curved: 7,
+  turnX: -9.6,
+  floor: 2.95,
+}
+// Reach of one step along the front and out of it, and where its outer end lies.
+export const gallerySteps = (k: number) => ({
+  x: [4.2, 3.9, 3.45, 3.05, 2.6, 2.15, 1.7][k] ?? 1,
+  z: 2.2 - 0.34 * k,
+  left: k === 1 ? -10.1 : -9.75,
+})
+function galleryHeight(u: number, v: number) {
+  const { half, inner, back, rise, fan, curved, turnX, floor } = galleryStairs
+  const a = Math.abs(u)
+  if (a < inner || a > half + 0.3 || v < back) return 0
+  if (v < gallerySteps(fan - 1).z)
+    return Math.min(floor, rise * fan + Math.max(0, (8.6 - a) / 0.3) * rise)
+  // How many of the steps lie under the point.
+  let k = 0
+  while (k < fan) {
+    const { x, z } = gallerySteps(k)
+    const e = k < curved ? Math.max(0, (turnX + a) * -1) : 0
+    if (k < curved ? v > z * Math.sqrt(Math.max(0, 1 - (e / x) ** 2)) || e > x : v > z) break
+    k++
+  }
+  return rise * k
+}
+// The house round its court. Lengths in its own frame, see src/outer/alsace.ts.
+export const court = { door: 1.65 }
+export const alsaceStairs = {
+  foot: 1.32,
+  rise: 0.17,
+  tread: 0.23,
+  count: 10,
+  near: -0.42,
+  far: -2.05,
+  turn: -2.57,
 }
 // L'Esprit Nouveau was open to the public. A visitor goes up the steps beside
 // the diorama hall, through the hanging garden and into the living room. Each
@@ -76,7 +126,17 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     x: X,
     z: Z,
     bearing,
-  } = outer[ref === '110' ? 'Halte-relais' : ref === '106' ? 'Tourisme' : "L'Esprit Nouveau"]
+  } = outer[
+    ref === '118'
+      ? "L'Art en Alsace"
+      : ref === '110'
+        ? 'Halte-relais'
+        : ref === '106'
+          ? 'Tourisme'
+          : ref === '119'
+            ? "Maison d'Alsace"
+            : "L'Esprit Nouveau"
+  ]
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
@@ -110,6 +170,55 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       on(-3.4, -3.1, -7.3, -3.3) ||
       Math.hypot(u - 5.6, v - 11.4) < 1 + pad
     )
+  if (ref === '118') {
+    const a = Math.abs(u)
+    const at = (l: number, r: number, far: number, near: number) =>
+      a > l - pad && a < r + pad && v > far - pad && v < near + pad
+    return (
+      // Rooms either side of the passage, and the walls round the stairs.
+      at(4.5, 10.36, -15.9, -2.45) ||
+      at(4.4, 8.7, -0.15, 0.1) ||
+      at(4.3, 4.6, -2.45, 0) ||
+      at(9.8, 10.5, 0, 1.2) ||
+      at(10.26, 10.5, -2.45, 0) ||
+      at(4.85, 5.6, 0.1, 0.85) ||
+      // Columns, piers and posts.
+      at(2.3, 2.75, -0.95, 0.2) ||
+      [-1.3, -3.2, -7, -11.5].some((z) => on(-1.25, -0.95, z - 0.15, z + 0.15))
+    )
+  }
+  if (ref === '119') {
+    const { door } = court,
+      { foot, tread, far, turn } = alsaceStairs
+    return (
+      // Front of the south wing, the gate in the middle, then the porch.
+      on(-9.58, -1.45, -0.4, 0) ||
+      on(1.45, 4.71, -0.4, 0) ||
+      on(8.9, 9.52, -0.62, 0) ||
+      on(-9.58, -9.18, -15.2, 0) ||
+      on(9.12, 9.52, -15.2, -4.75) ||
+      on(-9.58, 9.52, -15.2, -14.8) ||
+      on(4.7, 9.52, -5.15, -4.75) ||
+      // Court walls, stairs and the wall behind them.
+      on(-4.6, -4.2, -6, 0) ||
+      on(4.36, 4.71, -6, 0) ||
+      on(-4.6, -door, -6.35, -6) ||
+      on(door, 4.71, -6.35, -6) ||
+      on(foot + tread, 4.4, turn, -0.4) ||
+      on(-4.4, -foot - tread, turn, -0.4) ||
+      on(3.1, 4.4, -6, turn) ||
+      on(-4.4, -3.1, -6, turn) ||
+      // Piers and dividing walls of the rooms, and their benches.
+      on(-5, -4.8, -15.2, -11.25) ||
+      on(4.85, 5.05, -15.2, -11.25) ||
+      on(-2.65, -2.15, -8.45, -7.95) ||
+      on(2.15, 2.65, -8.45, -7.95) ||
+      on(-2, 2, -14.45, -13.95) ||
+      on(-9, -8.5, -13.5, -9.5) ||
+      on(8.4, 8.9, -13.6, -9.6) ||
+      Math.hypot(u - 0.08, v - 5.38) < 0.3 + pad
+    )
+  }
   if (openInside(u, v)) return false
   return on(-0.1, 12.95, -15.5, 0.5) || Math.hypot((u + 6.5) / (8.2 + pad), (v + 7.4) / (7.7 + pad)) < 1
 }
@@ -198,6 +307,34 @@ export const outerTrees: {
       }
     }),
   ),
+  // Round the Maison d'Alsace: the young chestnut before its great window
+  // (A45704S), then the rows of the avenue and of the quay (A-144_0024).
+  ...(
+    [
+      [-10.42, 4.2, 10.2, 4.4, 0.5],
+      ...[-46.1, -38.6, -31.1, -23.6, -16.1, -8.6, -1.1, 6.4, 13.9, 21.4, 28.9].flatMap((v, i) => [
+        [16.4 + (i % 3) * 0.4, v, 14.6 + ((i * 1.7) % 2.6), (i * 0.83) % 3.1, 0.92],
+        [24.2 - (i % 2) * 0.5, v + 2.6, 15.4 + ((i * 2.3) % 2.4), (i * 1.31 + 0.4) % 3.1, 0.9],
+      ]),
+      ...[-41, -33, -25, -17, -9, -1, 7, 15, 23, 31].map((v, i) => [
+        -21.5 - (i % 2) * 0.6,
+        v,
+        12.6 + ((i * 1.9) % 2.2),
+        (i * 1.13) % 3.1,
+        0.9,
+      ]),
+    ] as [number, number, number, number, number][]
+  ).map(([u, v, height, angle, width]) => {
+    const { x, z, bearing } = outer["Maison d'Alsace"]
+    const a = (bearing * Math.PI) / 180
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      height,
+      angle,
+      width,
+    }
+  }),
 ]
 
 // The garden between the wings of the Grand Palais, planted above tree by
@@ -222,6 +359,14 @@ export const rise = (x: number, z: number) =>
     ease((z + 19) / 3) +
   0.012 * Math.sin(1.3 * x + 0.6 * z) * Math.sin(0.9 * z - 0.4 * x)
 export function gardenHeight(x: number, z: number) {
+  if (x < -270 && x > -300 && z < -45 && z > -85) {
+    const { x: X, z: Z, bearing } = outer["L'Art en Alsace"]
+    const a = (bearing * Math.PI) / 180
+    return galleryHeight(
+      (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      (z - Z) * Math.cos(a) - (x - X) * Math.sin(a),
+    )
+  }
   if (!palaceGarden(x, z) || z > -172) return 0
   const { x: X, z: Z } = outer["L'Esprit Nouveau"]
   const u = x - X,

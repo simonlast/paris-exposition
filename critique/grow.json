@@ -1215,6 +1215,18 @@
    "why": "near-copy of A47997S"
   },
   {
+   "id": "A47225S",
+   "why": "near-copy of A47224S"
+  },
+  {
+   "id": "A47187S",
+   "why": "near-copy of A47186S"
+  },
+  {
+   "id": "A47189S",
+   "why": "near-copy of A47188S"
+  },
+  {
    "id": "A45564S",
    "why": "near-copy of A45563S"
   },
@@ -1445,18 +1457,6 @@
   {
    "id": "A47246S",
    "why": "near-copy of A47245S"
-  },
-  {
-   "id": "A47189S",
-   "why": "near-copy of A47188S"
-  },
-  {
-   "id": "A47187S",
-   "why": "near-copy of A47186S"
-  },
-  {
-   "id": "A47225S",
-   "why": "near-copy of A47224S"
   }
  ]
 }

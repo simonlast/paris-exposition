@@ -9,7 +9,8 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - `tools/skyPlate.py` packs two sky scans, one for the walk and one for overcast photographs. Tell the release thread if the average sky light changes, so that it can retrace the bounce.
 - The Eiffel Tower is in `src/backdrop/eiffel.ts`, from Eiffel's own plates of 1900. [Notes](../../research/reviews/eiffel.md).
 - Beyond the fair's outline (`src/fair.ts`) haze thickens with height and distance until the far rim is only haze. It starts at 35 m and is complete at 380 m. Its strength is `fade` in `src/renderer/surroundings.ts`. Nothing changes at street level.
-- The sun's glare is measured on one pixel that remembers the last frame (`watch` in `src/renderer/contact.ts`). It follows the leaves over 0.3 s and the exposure over 0.8 s. A jump of more than 4 m starts afresh.
+- The sun's glare has no memory: `watch` in `src/renderer/contact.ts` reads every pixel of the disc each frame, and the glare is as strong as the part in sight. Never delay it, a slow fade looks false (Simon, 08:35 UTC on 22 December). Only the exposure takes time.
+- One level surface per place on a roof. The courses of the Grand Palais are cut on the mitre at each corner (`course` in `src/backdrop/grandPalais.ts`), and `tests/onePlane.test.mjs` finds level surfaces less than 12 cm apart.
 - La Tamise, its houseboat and La Corne d'Or are in `src/river/`. They stand as in June, measured from A45418 and A73765X together. Their painted cloth is one sheet from `tools/riverPaint.py`, whose table of places must match `src/river/sheet.ts`.
 - Ground floors of town houses (shops, street doors, flats) are drawn in the shader of `src/backdrop/houses.ts`. Which house gets what is inferred.
 - The southern quay stairs, garden and lower trees are in `src/quayGarden.ts`.

@@ -7,12 +7,13 @@ import { body, core, lionSites } from './body.ts'
 import { door, entrance, leaf } from './front.ts'
 import { vestibule } from './hall.ts'
 import { ajar, italianMaterials, painted } from './materials.ts'
+import { file } from '../files.ts'
 import type { ItalianFinish, Mason } from './mould.ts'
 import { keptReliefs } from './reliefs.ts'
 import { panel } from './front.ts'
 
 // The painted frieze and the bowl, fetched when somebody comes near.
-const friezeURL = './italy/frieze.webp?v=5'
+const friezeURL = file('./italy/frieze.webp')
 // The street front, the hall behind it, and the two leaves of its door.
 export type ItalianPart = 'street' | 'core' | 'hall' | 'left' | 'right'
 export type ItalianCasting = {
