@@ -43,6 +43,87 @@
    "mural-wine-court"
   ]
  },
+ "A46166S": {
+  "supports": [
+   "1",
+   "mural-mobilier"
+  ],
+  "files": [
+   "paintings/mobilier.webp"
+  ]
+ },
+ "A46167S": {
+  "supports": [
+   "1",
+   "mural-mobilier"
+  ]
+ },
+ "A46168S": {
+  "supports": [
+   "1",
+   "mural-enseignement",
+   "mural-mobilier"
+  ]
+ },
+ "A46169S": {
+  "supports": [
+   "1",
+   "mural-enseignement",
+   "mural-mobilier"
+  ]
+ },
+ "A46170S": {
+  "supports": [
+   "1",
+   "mural-mobilier",
+   "mural-theatre"
+  ]
+ },
+ "A46172S": {
+  "supports": [
+   "1",
+   "mural-mobilier",
+   "mural-theatre"
+  ]
+ },
+ "A46173S": {
+  "supports": [
+   "1",
+   "mural-enseignement"
+  ]
+ },
+ "A46174S": {
+  "supports": [
+   "1",
+   "mural-enseignement"
+  ]
+ },
+ "A46175S": {
+  "supports": [
+   "1",
+   "mural-enseignement"
+  ]
+ },
+ "A46176S": {
+  "supports": [
+   "1",
+   "mural-enseignement"
+  ]
+ },
+ "A46177S": {
+  "supports": [
+   "1",
+   "mural-mobilier",
+   "mural-theatre"
+  ]
+ },
+ "A46178S": {
+  "supports": [
+   "1",
+   "mural-mobilier",
+   "mural-theatre"
+  ]
+ },
  "A47109S": {
   "supports": [
    "7",
@@ -88,6 +169,76 @@
    "south/gallery.webp"
   ]
  },
+ "A47123S": {
+  "supports": [
+   "1",
+   "mural-metiers",
+   "mural-theatre"
+  ]
+ },
+ "A47124XS": {
+  "supports": [
+   "1",
+   "mural-metiers",
+   "mural-rue",
+   "mural-transports"
+  ],
+  "files": [
+   "paintings/rue.webp"
+  ]
+ },
+ "A47125S": {
+  "supports": [
+   "1",
+   "mural-metiers",
+   "mural-theatre"
+  ],
+  "files": [
+   "paintings/theatre.webp"
+  ]
+ },
+ "A47126S": {
+  "supports": [
+   "1",
+   "mural-sports"
+  ]
+ },
+ "A47127S": {
+  "supports": [
+   "1",
+   "mural-sports"
+  ],
+  "files": [
+   "paintings/sports.webp"
+  ]
+ },
+ "A47128S": {
+  "supports": [
+   "1",
+   "mural-sports"
+  ]
+ },
+ "A47129S": {
+  "supports": [
+   "1",
+   "mural-architecture"
+  ],
+  "files": [
+   "paintings/architecture.webp"
+  ]
+ },
+ "A47130S": {
+  "supports": [
+   "1",
+   "mural-architecture"
+  ]
+ },
+ "A47131S": {
+  "supports": [
+   "1",
+   "mural-architecture"
+  ]
+ },
  "A47152S": {
   "supports": [
    "48"
@@ -95,6 +246,85 @@
   "shows": "The front stair, the painted panels and the glazing.",
   "files": [
    "src/pomoneGold.png"
+  ]
+ },
+ "A47165S": {
+  "supports": [
+   "1",
+   "mural-jardins"
+  ],
+  "files": [
+   "paintings/jardins.webp"
+  ]
+ },
+ "A47166S": {
+  "supports": [
+   "1",
+   "mural-jardins"
+  ]
+ },
+ "A47167S": {
+  "supports": [
+   "1",
+   "mural-jardins"
+  ]
+ },
+ "A47168S": {
+  "supports": [
+   "1",
+   "mural-parure"
+  ]
+ },
+ "A47169S": {
+  "supports": [
+   "1",
+   "mural-parure"
+  ],
+  "files": [
+   "paintings/parure.webp"
+  ]
+ },
+ "A47170": {
+  "supports": [
+   "1",
+   "mural-metiers",
+   "mural-transports"
+  ],
+  "files": [
+   "paintings/transports.webp"
+  ]
+ },
+ "A47171": {
+  "supports": [
+   "1",
+   "mural-enseignement",
+   "mural-metiers"
+  ],
+  "files": [
+   "paintings/enseignement.webp"
+  ]
+ },
+ "A47172": {
+  "supports": [
+   "1",
+   "mural-metiers",
+   "mural-rue",
+   "mural-transports"
+  ]
+ },
+ "A47173": {
+  "supports": [
+   "1",
+   "mural-metiers",
+   "mural-theatre"
+  ]
+ },
+ "A47174": {
+  "supports": [
+   "1",
+   "mural-metiers",
+   "mural-mobilier",
+   "mural-theatre"
   ]
  },
  "A47175S": {
@@ -107,6 +337,14 @@
   "supports": [
    "8",
    "mural-wine-court"
+  ]
+ },
+ "A73775XS": {
+  "supports": [
+   "1",
+   "mural-metiers",
+   "mural-rue",
+   "mural-transports"
   ]
  },
  "CNAM-II-33": {
