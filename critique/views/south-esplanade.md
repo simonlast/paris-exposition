@@ -1213,6 +1213,35 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beau
 
 **Next:** Carve the real flower relief and draped crowns on the urns.
 
+## A46211S
+
+**Roubaix-Tourcoing · Gallery side** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 58 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
+2. Doorway is a dark tunnel with the doors half hidden; in the plate broad doors fill a shallow recess, with ENTREE DE L'AUTRE COTE above
+3. Leaf carving on the gable steps, sign corners and pier heads is a blurred print pasted on boxes, sides blank; the plate has crisp cut leaves on every face
+4. Ironwork in the windows is an out-of-focus picture without relief
+5. Corner stones of the upper block are brown brick strips; the plate has pale toothed quoins and pale eaves
+6. Windows of the Nancy pavilion are a mirrored smear; the plate has dark panes with paper notices
+7. Ground is smooth asphalt with straight verges; the plate has pale gravel and curved tapering beds with dense dark upright hedges
+8. Sign letters are a modern condensed face; the plate has angular ones with dotted capital I and a small raised D
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Brick wall and bands | fail | fail | large pale smooth bricks |
+| Doors and glass | fail | fail | dark tunnel |
+
+**Next:** Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
+
 ## A45578S
 
 **Mulhouse and Lyon** · matters 4 of 5
@@ -2353,15 +2382,6 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 |---|---|---|
 | <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 52 | 52 |
-
-## A46211S
-
-**Roubaix-Tourcoing · Gallery side** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 58 |
 
 ## A46213S
 

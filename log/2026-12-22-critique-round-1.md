@@ -268,3 +268,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A73764X, the bridge and the barges                  | release 20            | release 11      | new, narrowly | new            | kept, still 2.5: light, trees and the painted barge                   |
 | A45626S, the Halte-relais in colour                 | release 20            | first critique  |               |                | 3: no white building behind, empty terrace, chip flowers              |
 | A46334S, the great urns towards the wine tower      | release 20            | release 11      | new, narrowly | new            | kept, still 3: the wine tower is not in the view                      |
+| A46211S, Roubaix-Tourcoing                          | release 20            | first critique  |               |                | 3: pale smooth brick, printed carving, tunnel door                    |

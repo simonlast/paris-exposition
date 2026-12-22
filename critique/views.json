@@ -12836,9 +12836,49 @@
  "A46211S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints",
+     "Doorway is a dark tunnel with the doors half hidden; in the plate broad doors fill a shallow recess, with ENTREE DE L'AUTRE COTE above",
+     "Leaf carving on the gable steps, sign corners and pier heads is a blurred print pasted on boxes, sides blank; the plate has crisp cut leaves on every face",
+     "Ironwork in the windows is an out-of-focus picture without relief",
+     "Corner stones of the upper block are brown brick strips; the plate has pale toothed quoins and pale eaves",
+     "Windows of the Nancy pavilion are a mirrored smear; the plate has dark panes with paper notices",
+     "Ground is smooth asphalt with straight verges; the plate has pale gravel and curved tapering beds with dense dark upright hedges",
+     "Sign letters are a modern condensed face; the plate has angular ones with dotted capital I and a small raised D"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Brick wall and bands",
+      "real": false,
+      "true": false,
+      "worst": "large pale smooth bricks"
+     },
+     {
+      "name": "Doors and glass",
+      "real": false,
+      "true": false,
+      "worst": "dark tunnel"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",
