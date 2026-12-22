@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { uvSpan } from '../cours/form.ts'
 import type { Finishes } from '../streetMaterials.ts'
-import type { ItalianFinish } from './mould.ts'
+import { front, vestibule } from './plan.ts'
+import { hallPars, hallPatches } from './hallLight.ts'
+import type { HallFinish, ItalianFinish, StreetFinish } from './mould.ts'
 
 // Marks shared by every wall. vPlan is metres on the face, vSite the world.
 const common = `
@@ -26,7 +28,7 @@ vec3 aged(vec3 c,float porous){
 }
 `
 type Patch = { map: string; rough?: string; pars?: string }
-const patches: Record<ItalianFinish, Patch> = {
+const street: Record<StreetFinish, Patch> = {
   // The piers and walls are floated smooth in the photographs, a grey stone
   // finish with cloudy patches and hardly a joint.
   travertine: {
@@ -149,7 +151,8 @@ float proud(vec2 p,vec2 soft){
   iron: { map: '' },
   shade: { map: '' },
 }
-const surface: Record<ItalianFinish, { roughness: number; metalness?: number; bump?: number }> = {
+const patches: Record<ItalianFinish, Patch> = { ...street, ...hallPatches }
+const surface: Record<StreetFinish, { roughness: number; metalness?: number; bump?: number }> = {
   travertine: { roughness: 0.9, bump: 0.5 },
   marble: { roughness: 0.74, bump: 0.22 },
   brick: { roughness: 0.9, bump: 0.45 },
@@ -164,15 +167,29 @@ const surface: Record<ItalianFinish, { roughness: number; metalness?: number; bu
 // Every finish is one branch of a single program, chosen by a uniform. Chrome on
 // a Mac keeps only so many programs ready, and ten for one pavilion is too many.
 const order = Object.keys(patches) as ItalianFinish[]
+const firstInside = Object.keys(street).length
 const branch = (part: 'map' | 'rough') =>
   order
     .map((finish, i) => [patches[finish][part], i] as const)
     .filter(([text]) => text)
     .map(([text, i]) => `if(finish==${i}){${text}}`)
     .join('\n')
+// Shared by every finish of the hall: the painted sheet, fetched when somebody
+// first comes near, and how far the street door stands open.
+const blank = new T.DataTexture(new Uint8Array([214, 208, 196, 255]), 1, 1)
+blank.needsUpdate = true
+export const painted = { value: blank as T.Texture }
+export const ajar = { value: 0 }
 export function italianMaterials(finishes: Finishes) {
   const make = (finish: ItalianFinish) => {
-    const { roughness, metalness = 0, bump = 0 } = surface[finish]
+    const inside = finish in hallPatches
+    const {
+      roughness,
+      metalness = 0,
+      bump = 0,
+    } = inside
+      ? { roughness: 1 }
+      : (surface[finish as StreetFinish] as { roughness: number; metalness?: number; bump?: number })
     const m = new T.MeshStandardMaterial({
       vertexColors: true,
       roughness,
@@ -184,6 +201,8 @@ export function italianMaterials(finishes: Finishes) {
     m.customProgramCacheKey = () => 'italy'
     m.onBeforeCompile = (s) => {
       s.uniforms.finish = { value: order.indexOf(finish) }
+      s.uniforms.painted = painted
+      s.uniforms.ajar = ajar
       s.uniforms.grain = { value: finishes.stucco.map }
       s.uniforms.weather = { value: finishes.smudge }
       s.vertexShader =
@@ -202,12 +221,32 @@ export function italianMaterials(finishes: Finishes) {
         s.fragmentShader
           .replace(
             '#include <color_fragment>',
-            '#include <color_fragment>\nfloat body=1.;\n' + branch('map'),
+            '#include <color_fragment>\nfloat body=1.,raise=0.;gloss=.6;metal=0.;emitted=vec3(0.);\n' +
+              branch('map'),
           )
-          .replace('void main() {', order.map((k) => patches[k].pars ?? '').join('') + '\nvoid main() {')
+          .replace(
+            'void main() {',
+            order.map((k) => patches[k].pars ?? '').join('') + hallPars + '\nvoid main() {',
+          )
           .replace(
             '#include <roughnessmap_fragment>',
             '#include <roughnessmap_fragment>\n' + branch('rough'),
+          )
+          .replace(
+            '#include <opaque_fragment>',
+            `if(finish>=${firstInside}){
+              vec3 facing=normalize(vNormal);
+              if(raise>0.){
+                // The silvered leaves stand a little off the wall.
+                vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
+                vec3 rx=cross(py,facing),ry=cross(facing,px);float det=dot(px,rx);
+                vec3 slope=sign(det)*(dFdx(raise)*rx+dFdy(raise)*ry)*.02;
+                facing=normalize(abs(det)*facing-slope);
+              }
+              vec3 site=indoors(vSite-vec3(${front.x.toFixed(4)},${vestibule.floor.toFixed(4)},${front.z.toFixed(4)}));
+              outgoingLight=hallShade(diffuseColor.rgb,site,indoors(facing*mat3(viewMatrix)),indoors(normalize(vViewPosition)*mat3(viewMatrix)));
+            }
+            #include <opaque_fragment>`,
           )
     }
     return m

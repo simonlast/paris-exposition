@@ -24,7 +24,8 @@ A46338S, A47920 and A46138S were solved together from about 60 edges, to 3 to 5 
 | Screen | Openwork 8.48 long, 1.74 to 6.94 high. Stems every 0.834, courses 2.6 apart, neighbours half a course lower |
 | Last gateway | Pier to pier 8.09, opening 4.16, carving 5.0 by 1.76. Recess eight-sided, 6 wide and 4.4 deep (plan, CNAM-III-5) |
 | Banded masts | A pair, 21.5 high, at x 19.4 and -14.4, z -161.7. The plan has both. CNAM-III-5 shows the east one |
-| Tall street lamps | On round islands 3.5 wide, at (-15.04, -137.08) from A45523S, 9.37 high, and at (13.6, -138.3) from the plan, good to 2 m |
+| Tall street lamps | 7.8 high. One on the paved island at (-9.6, -138.8), sighted from A45523S, A45525 and 696. One by the west kerb at (-21.4, -116.4), from A45525 and 696. One at (13.6, -138.3) from the plan alone, good to 2 m |
+| Lawns before the gate | The western one comes to a point at (-9.4, -197.3) and runs north along x -9.5, in 696 and A46137S to 0.5 m. The eastern one has a round end near (18, -194.4), in 696 |
 
 The plan of a shaft comes from 24 folds and outlines in the three plates (3 pixels, worst 8). A regular octagon fits A47920 alone and is a third too wide in A46338S.
 

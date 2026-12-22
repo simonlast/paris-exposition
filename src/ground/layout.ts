@@ -54,8 +54,8 @@ const forecourt: [number, number][] = [
   [-5, -178],
   [-5.2, -166],
 ]
-// Paved island with a mast, on the west side of the north square.
-const island = { x: -8.3, z: -141.8, r: 2.5 }
+// Paved island with a tall lamp, on the west side of the north square.
+const island = { x: -9.4, z: -139.2, r: 2.5 }
 
 export const mallKerbs = [-10.7, 8.9] as const
 // Beside the Lambert gardens a stone walk moves both kerbs. Measured in
