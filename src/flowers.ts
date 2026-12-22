@@ -28,6 +28,8 @@ type Zonal = {
   height?: number
   dark?: Rgb
   fresh?: Rgb
+  // Colour of the leaf's edge, for variegated kinds.
+  margin?: Rgb
   lean?: number
 }
 // Zonal pelargonium, about 45 cm across and 40 cm high before scaling. The
@@ -42,6 +44,7 @@ export function pelargonium(
     height = 0.3,
     dark = [0.08, 0.12, 0.06],
     fresh = [0.29, 0.355, 0.195],
+    margin,
     lean = 1,
   }: Zonal = {},
 ) {
@@ -84,6 +87,7 @@ export function pelargonium(
         lobes: 7,
         cup: 0.16 - 0.22 * age,
         cut: 0.17,
+        ...(margin && old > 0.12 ? { margin: mix(c, margin, 0.55 + 0.45 * w.rnd()) } : {}),
       })
     }
     if (k >= heads) continue

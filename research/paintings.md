@@ -241,3 +241,10 @@ What was filled or guessed:
 - Tunisia's window: as photographed, except the foot, which palms hide. An inscription there is lost. Small squares from the clear corner stand in for it.
 - Algeria's tile: redrawn from the average of twelve tiles and their mirror images. Its finer lines are lost in the plate.
 - Morocco's bronze door: as photographed, without the scratch and with even light.
+
+## Glazes and boards of Indochina, Colonial Art and the flower court
+
+- Plates: A45449, A45446S, A45445S, A45447S and A46202 for Indochina, A46139S and A46140S for the stained glass of Colonial Art, A46203S and A46204S for the vase of the flower bed, A48001S for the road jar. Musée départemental Albert-Kahn.
+- Method: `tools/asie.py`, `tools/colonial.py` and `tools/court.py` lay each piece flat or unroll it, average the plates and take out grain and light. No line was drawn.
+- Seen: about a third of each jar. The strip goes round three or four times, with its ends melted together.
+- The window of Colonial Art is seen through the open door, so its lower right part is hidden. That part stays as dark as the plate shows it.
