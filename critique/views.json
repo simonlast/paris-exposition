@@ -7764,6 +7764,32 @@
       "worst": "A pale beige road and a washed-out dome."
      }
     ]
+   },
+   {
+    "release": "3ddb1796",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Far too few red and white blooms: the far bed is almost green where the plate is solid red, and the near bed is a pale leaf mass",
+     "The yellow climber on the pergola is gone and its pillars are too bare",
+     "Muddy brown shade on the main roof slope and on the pavilion's middle tier",
+     "A white jagged dashed line runs along the bed's edge, with black sticks poking out and plank-like soil",
+     "The timbers are dark teal with spotted panels where the plate has pale blue-grey and plain cream",
+     "The kerb is a raised moulded block where the plate has a flat, pale, worn edge with an open sandy entrance; the road is blank",
+     "Pavilion walls, pergola pillars and lamp shafts are over-smooth in one tone, and the relief is a soft lump",
+     "A glass-like obelisk stands at the end of the road that the plate does not show"
+    ],
+    "holds": "Dense dark evergreen cones in the plate's rhythm, and small roof tiles with faint grey bands."
    }
   ],
   "pictures": [
