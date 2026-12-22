@@ -156,7 +156,7 @@ export function rosetteForm() {
   const at: number[] = [],
     index: number[] = []
   const loop = (r: number, long: number, wide: number, z: number, angle: number, band: number) => {
-    const n = 14,
+    const n = 12,
       c = Math.cos(angle),
       s = Math.sin(angle)
     const first = at.length / 3

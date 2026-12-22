@@ -37,7 +37,7 @@ export const level = gallery.count * gallery.rise
 // The planted terrace south of the second pavilion. A45499S.
 export const terrace = { x: 45.32, east: 51, z: 196.62, south: 201.5, high: 0.828 }
 export function inClichy(x: number, z: number, pad = 0.32) {
-  if (x < 38 || x > 54 || z < 143 || z > 203) return false
+  if (x < 38 || x > 56 || z < 143 || z > 203) return false
   for (const bow of bows) {
     const u = x - bow.x,
       v = z - bow.z,
