@@ -9,6 +9,7 @@ import { court, courtFrame, courtGlazes } from '../albert/court.ts'
 import { africaFrame, africaPavilion } from '../albert/africa.ts'
 import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { thinsBy } from '../renderer/joined.ts'
 import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
@@ -35,6 +36,8 @@ import { provence } from './provencePlan.ts'
 import { reimsLibrary } from './reims.ts'
 import { alpesGarden, alpesPavilion } from './alpes.ts'
 import { alpes } from './alpesPlan.ts'
+import { limogesGarden, limogesPavilion } from './limoges.ts'
+import { limoges } from './limogesPlan.ts'
 import { francheHouse } from './franche.ts'
 import { francheGarden } from './francheGarden.ts'
 import { franche } from './franchePlan.ts'
@@ -162,6 +165,7 @@ export function coursFrames() {
       .makeRotationY(franche.turn * rad)
       .setPosition(franche.site.x, 0, franche.site.z),
     alpes: new T.Matrix4().makeRotationY(alpes.turn * rad).setPosition(alpes.site.x, 0, alpes.site.z),
+    limoges: new T.Matrix4().makeRotationY(limoges.turn * rad).setPosition(limoges.site.x, 0, limoges.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -193,6 +197,7 @@ export const coursForms = {
   'Library of Reims': () => reimsLibrary(),
   'Franche-Comté': () => francheHouse(),
   'Alpes-Maritimes': () => alpesPavilion(),
+  Limoges: () => limogesPavilion(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -342,6 +347,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.franche, francheGarden)
   add('Alpes-Maritimes', frames.alpes)
   within(frames.alpes, alpesGarden)
+  add('Limoges', frames.limoges)
+  within(frames.limoges, limogesGarden)
   within(frames.provence, provencePictures)
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
@@ -454,11 +461,27 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   }
   // The two waters of the Alpes-Maritimes lie inside round copings, which hide their corners.
   for (const [x, y, z, r] of [
-    [alpes.pool.x, 0.22, alpes.pool.z, alpes.pool.r],
+    [alpes.pool.x, 0.13, alpes.pool.z, alpes.pool.r],
     [0, 0.33, 0, 0.92],
   ]) {
     const still = stillWater(2 * r, 2 * r, { corner: 0.3 * r, reach: 9 })
     still.applyMatrix4(new T.Matrix4().makeTranslation(x, y, z).premultiply(frames.alpes))
+    scene.add(still)
+  }
+  // Three basins, each lower than the last, share one mirror.
+  {
+    const { half, wall, steps, end } = limoges.basin
+    const still = stillWater(end, 2 * (half - wall), { reach: 12 })
+    const level = steps[1][2]
+    const parts = steps.map(([to, , water], i) => {
+      const from = i ? steps[i - 1][0] : 0
+      return new T.PlaneGeometry(to - from, 2 * (half - wall))
+        .rotateX(-Math.PI / 2)
+        .translate((from + to) / 2, water - level, 0)
+    })
+    still.geometry.dispose()
+    still.geometry = mergeGeometries(parts)
+    still.applyMatrix4(new T.Matrix4().makeTranslation(0, level, 0).premultiply(frames.limoges))
     scene.add(still)
   }
   const { x0, x1, z0, z1, notch, y } = monacoPool

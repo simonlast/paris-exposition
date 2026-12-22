@@ -9,6 +9,7 @@ import { outerHit, outerPlots } from '../outer/plan.ts'
 import { monacoHit } from './monacoPlan.ts'
 import { holland, hollandHeight, hollandHit } from './netherlandsPlan.ts'
 import { provence, provenceHeight, provenceHit } from './provencePlan.ts'
+import { limoges, limogesFrame, limogesHeight, limogesHit } from './limogesPlan.ts'
 import { alpes, alpesFrame, alpesHeight, alpesHit } from './alpesPlan.ts'
 import { franche, francheFrame, francheHeight, francheHit } from './franchePlan.ts'
 
@@ -241,7 +242,7 @@ function gate(x: number, z: number, pad: number) {
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
   p.ref in outerPlots ||
-  ['123', '124', '125', '126', '127', '64', '65', '66', '67', '68', '69', '70', '101'].includes(p.ref) ||
+  ['123', '124', '125', '126', '127', '64', '65', '66', '67', '68', '69', '70', '101', '74'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -289,6 +290,10 @@ export function coursHeight(x: number, z: number) {
     const [u, v] = alpesFrame(x, z)
     return alpesHeight(u, v)
   }
+  if (x > 76 && x < 104 && z < -124 && z > -148) {
+    const [u, v] = limogesFrame(x, z)
+    return limogesHeight(u, v)
+  }
   if (x > 206 && x < 244 && z < -142 && z > -160) {
     const [u, v] = francheFrame(x, z)
     return francheHeight(u, v)
@@ -333,6 +338,10 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '69') {
     const [u, v] = provencal(x, z)
     return provenceHit(u, v, pad)
+  }
+  if (p.ref === '74') {
+    const [u, v] = limogesFrame(x, z)
+    return limogesHit(u, v, pad)
   }
   if (p.ref === '101') {
     const [u, v] = alpesFrame(x, z)
@@ -402,6 +411,10 @@ export const coursWalls = [
   ...alpes.rooms.map(([u0, v0, u1, v1, h]) =>
     solid([alpes.site.x, alpes.site.z], (u0 + u1) / 2, (v0 + v1) / 2, u1 - u0, v1 - v0, h),
   ),
+  // Limoges: the hall, the low room behind it and the carved pier.
+  solid([limoges.site.x, limoges.site.z], -7.05, 0, 8.3, 11.2, 6.4),
+  solid([limoges.site.x, limoges.site.z], -16.3, 0, 10.2, 10.7, 4.5),
+  solid([limoges.site.x, limoges.site.z], -0.3, 0.1, 0.8, 3.6, 4.2),
   // Franche-Comté, open through the hall.
   ...[-1, 1].map((s) => solid([franche.site.x, franche.site.z], s * 10.4, 0, 9, 9.2, 5)),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),
