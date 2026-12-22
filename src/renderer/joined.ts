@@ -283,9 +283,20 @@ function eligible(mesh: T.Object3D): mesh is T.Mesh {
   )
 }
 // What each copy of a mesh carries, as plain numbers.
+// The numbers of an attribute as the card reads them. Three's own way, one call
+// for each number, takes seconds for the whole fair.
 function numbers(a: T.BufferAttribute, count: number) {
-  const { itemSize: n } = a
-  return Float32Array.from({ length: count * n }, (_, i) => a.getComponent(Math.floor(i / n), i % n))
+  const { itemSize: n, array } = a
+  if (!a.isBufferAttribute)
+    return Float32Array.from({ length: count * n }, (_, i) => a.getComponent(Math.floor(i / n), i % n))
+  const out = new Float32Array(count * n)
+  if (a instanceof T.Float16BufferAttribute)
+    for (let i = 0; i < out.length; i++) out[i] = T.DataUtils.fromHalfFloat(array[i])
+  else if (a.normalized) {
+    const one = T.MathUtils.denormalize(1, array as Int16Array)
+    for (let i = 0; i < out.length; i++) out[i] = Math.max(array[i] * one, -1)
+  } else out.set(array.length === out.length ? array : array.subarray(0, out.length))
+  return out
 }
 function carried(mesh: T.Mesh): Part {
   const { geometry, matrixWorld } = mesh
@@ -359,10 +370,10 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
     const box = (mesh as T.InstancedMesh).boundingSphere!.getBoundingBox(new T.Box3())
     return [{ copies: Array.from({ length: count }, (_, i) => i), box }]
   }
-  if (!g.boundingBox) g.computeBoundingBox()
+  const own = boxOf(g)
   const copies = Array.from({ length: count }, (_, i) => ({
     i,
-    box: copyBox(g.boundingBox!, matrix, i),
+    box: copyBox(own, matrix, i),
   }))
     // A copy without a size is not there.
     .filter(({ i }) => matrix[i * 16 + 15])
@@ -424,40 +435,59 @@ const spareSlots = 1 << 20
 // How far off a piece may be drawn, in pixels of a window of `viewHeight`.
 const error = 0.5
 const corner = new T.Vector3()
-function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
-  if (count <= 2 * longest) {
-    if (!g.boundingBox) g.computeBoundingBox()
-    return [{ start: 0, count, box: g.boundingBox! }]
+// Three reads one number at a time, which takes seconds for the whole fair.
+function bounds(p: ArrayLike<number>, from: number, to: number, index?: ArrayLike<number>) {
+  let x = Infinity,
+    y = Infinity,
+    z = Infinity,
+    X = -Infinity,
+    Y = -Infinity,
+    Z = -Infinity
+  for (let i = from; i < to; i++) {
+    const v = 3 * (index ? index[i] : i)
+    const a = p[v],
+      b = p[v + 1],
+      c = p[v + 2]
+    if (a < x) x = a
+    if (a > X) X = a
+    if (b < y) y = b
+    if (b > Y) Y = b
+    if (c < z) z = c
+    if (c > Z) Z = c
   }
-  const { position } = g.attributes
-  const plain = position.array instanceof Float32Array && position.itemSize === 3
-  const p = plain
-    ? (position.array as Float32Array)
-    : numbers(position as T.BufferAttribute, position.count)
-  const index = g.index?.array
+  return new T.Box3(new T.Vector3(x, y, z), new T.Vector3(X, Y, Z))
+}
+// The places of a shape, straight from its array, and what one is worth there.
+function placesOf(g: T.BufferGeometry) {
+  const p = g.attributes.position as T.BufferAttribute
+  const straight = p.itemSize === 3 && p.isBufferAttribute && !(p instanceof T.Float16BufferAttribute)
+  return {
+    p: straight ? p.array : numbers(p, p.count),
+    one: straight && p.normalized ? T.MathUtils.denormalize(1, p.array as Int16Array) : 1,
+  }
+}
+function boxAt(
+  { p, one }: ReturnType<typeof placesOf>,
+  from: number,
+  to: number,
+  index?: ArrayLike<number>,
+) {
+  const box = bounds(p, from, to, index)
+  if (one !== 1) {
+    box.min.multiplyScalar(one).clampScalar(-1, 1)
+    box.max.multiplyScalar(one).clampScalar(-1, 1)
+  }
+  return box
+}
+const boxOf = (g: T.BufferGeometry) =>
+  (g.boundingBox ??= boxAt(placesOf(g), 0, g.attributes.position.count))
+function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
+  if (count <= 2 * longest) return [{ start: 0, count, box: boxOf(g) }]
+  const places = placesOf(g)
   const list: Cut[] = []
   for (let start = 0; start < count; start += longest) {
     const n = Math.min(longest, count - start)
-    let x = Infinity,
-      y = Infinity,
-      z = Infinity,
-      X = -Infinity,
-      Y = -Infinity,
-      Z = -Infinity
-    for (let i = first + start; i < first + start + n; i++) {
-      const v = 3 * (index ? index[i] : i)
-      const a = p[v],
-        b = p[v + 1],
-        c = p[v + 2]
-      if (a < x) x = a
-      if (a > X) X = a
-      if (b < y) y = b
-      if (b > Y) Y = b
-      if (c < z) z = c
-      if (c > Z) Z = c
-    }
-    const box = new T.Box3(new T.Vector3(x, y, z), new T.Vector3(X, Y, Z))
-    list.push({ start, count: n, box })
+    list.push({ start, count: n, box: boxAt(places, first + start, first + start + n, g.index?.array) })
   }
   return list
 }

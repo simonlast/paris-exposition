@@ -164,13 +164,15 @@ export async function world(
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
+  // Ends when every shape is cut. The pieces then come in one set a frame.
+  let refined = Promise.resolve()
   if (!probe?.apart) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     const core = new URLSearchParams(location.search).get('core')
     const joined = joinParts(renderer, scene, !!core)
     if (core) {
       const { cut, end } = cutters()
-      const refined = joined.refine(cut, core === 'ready').finally(end)
+      refined = joined.refine(cut, core === 'ready').finally(end)
       if (core === 'ready') await refined
     }
   }
@@ -416,5 +418,5 @@ export async function world(
     prepareRest?.()
     prepareRest = undefined
   }
-  return draw
+  return Object.assign(draw, { settled: () => refined })
 }
