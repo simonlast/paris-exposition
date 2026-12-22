@@ -1,17 +1,20 @@
 // Arthur Goldscheider's shop for La Stèle and L'Évolution, after A47970: a tall
 // glass front between stepped pylons, and a splayed porch on each side. Local x
 // runs north along the front and z toward the avenue. The south side mirrors
-// the north one, and the back, which no plate shows, is plain.
+// the north one. A45591S shows the long lean-to behind the porch, roofed in
+// seamed metal, and the aerial how it wraps round the back.
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, box, group, relief, sized } from '../kit.ts'
+import { hangPane } from '../shopPanes.ts'
 import { fuse, painted, slab, turned, type V3 } from '../southKit.ts'
 import { heap } from '../flowerBeds.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { polished, tile } from './galleryWall.ts'
+import { porchDoor, porchGlass, porchWall } from './goldscheiderPorch.ts'
 import { words } from './gardenPavilions.ts'
 import { bar, facet } from './diamantaires.ts'
 import { shop } from './goldscheiderSites.ts'
+import { goldscheiderWindow, room } from './goldscheiderWindow.ts'
 
 const wall = 0xf3eee4,
   metal = 0x8d8f90,
@@ -32,22 +35,43 @@ const mirror = (points: [number, number][], i: number) =>
   points.map(([x, z]): [number, number] => [i * x, z])
 
 function hull() {
-  const { half, wide, deep } = shop
+  const { half, wide, hall, deep } = shop
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  // Hall, higher in front, with a flat parapet.
-  add(slab(0, 0, -4.6, 2 * half, 5.72, 8.1, wall), slab(0, 0, -10.5, 2 * half, 5.1, 3.8, wall))
+  // Hall with a flat parapet.
+  const body = hall - 0.55
+  // Hollow behind the glass: goldscheiderWindow.ts lines the room.
+  // A gap of 3 cm keeps the two surfaces apart.
+  const gap = 0.03,
+    rear = room.back - gap,
+    head = room.ceiling + gap,
+    foot = room.floor - gap,
+    inside = room.front - rear,
+    side = half - room.half - gap
   add(
-    slab(0, 5.72, -4.6, 2 * half + 0.06, 0.08, 8.16, shade(wall, 0.92)),
-    slab(0, 5.1, -10.5, 2 * half + 0.06, 0.08, 3.86, shade(wall, 0.92)),
+    slab(0, 0, rear - (body - inside) / 2, 2 * half, 5.72, body - inside, wall),
+    slab(0, head, room.front - inside / 2, 2 * half, 5.72 - head, inside, wall),
+    slab(0, 0, room.front - inside / 2, 2 * half, foot, inside, wall),
+    ...both.map((i) =>
+      slab(i * (half - side / 2), foot, room.front - inside / 2, side, head - foot, inside, wall),
+    ),
   )
+  add(slab(0, 5.72, -0.55 - body / 2, 2 * half + 0.06, 0.08, body + 0.06, shade(wall, 0.92)))
   // Metal beam over the glass with its stepped ends.
   add(slab(0, 5.61, -0.1, 6, 0.26, 0.3, metal))
   for (const i of both)
     add(
-      slab(i * 3.2, 5.45, -0.45, 0.7, 0.44, 0.9, metal),
-      slab(i * 3.5, 5.5, -1.05, 0.2, 0.48, 0.8, shade(metal, 0.85)),
+      slab(i * 3.2, 5.45, -0.28, 0.7, 0.44, 0.56, metal),
+      slab(i * 3.44, 5.5, -0.7, 0.3, 0.48, 0.34, shade(metal, 0.85)),
     )
+  // Behind the beam a sheet-metal roof falls to the back, under the parapet
+  // after 3 m. A45591S shows its dark end as a wedge.
+  for (const [q, c] of [
+    [[[3.3, 5.7, -0.8], [3.3, 5.7, -3.9], [3.3, 5.96, -0.8]], 0x5d6062],
+    [[[-3.3, 5.7, -3.9], [-3.3, 5.7, -0.8], [-3.3, 5.96, -0.8]], 0x5d6062],
+    [[[-3.3, 5.96, -0.8], [3.3, 5.96, -0.8], [3.3, 5.7, -3.9], [-3.3, 5.7, -3.9]], 0x77797a],
+  ] as [V3[], number][])
+    add(facet(q, c))
   // Apron walls and sills either side of the door.
   for (const i of both) {
     add(
@@ -112,10 +136,19 @@ function hull() {
     // Low plinth and a gutter board.
     add(slab(i * (wide - 0.01), 0, (far - deep) / 2, 0.06, 0.4, deep + far, shade(wall, 0.86)))
     add(slab(i * wide, 3.44, (far - deep) / 2, 0.14, 0.1, deep + far, shade(wall, 0.9)))
+    // Two flat strips up the side wall, and the downpipe by the porch.
+    for (const [z, d] of [[-5, 0.24], [-7.6, 0.4]]) add(slab(i * (wide + 0.005), 0.4, z, 0.04, 3.04, d, shade(wall, 0.96)))
+    // Grey foot of the splayed wall. A47970.
+    for (const [u, w] of [[0.475, 0.95], [4.02, 0.74]]) {
+      const [x, z] = n(u, 0)
+      add(painted(new T.BoxGeometry(w, 0.4, 0.016).rotateY((i * Math.PI) / 4).translate(i * x, 0.2, z), shade(wall, 0.85)))
+    }
+    add(turned([[0.04, 0.05], [0.04, 3.4], [0.065, 3.41], [0.065, 3.46]], 10, 0xcfc9bb).translate(i * (wide + 0.07), 0, far - 0.2))
+    for (const y of [0.7, 1.9, 3.1]) add(slab(i * (wide + 0.05), y, far - 0.2, 0.12, 0.03, 0.1, 0xb9b3a5))
     const mid = n(2.23, 0)
     add(
       painted(
-        new T.BoxGeometry(4.5, 0.1, 0.16).rotateY((i * Math.PI) / 4).translate(i * mid[0], 3.49, mid[1]),
+        new T.BoxGeometry(4.5, 0.075, 0.07).rotateY((i * Math.PI) / 4).translate(i * mid[0], 3.49, mid[1]),
         shade(wall, 0.9),
       ),
     )
@@ -124,37 +157,54 @@ function hull() {
       A: V3 = [i * 3.5, 3.55, -0.5],
       B: V3 = [i * (wide + 0.06), 3.55, far + 0.02],
       E: V3 = [i * (wide + 0.06), 3.55, -4.4]
+    // Small slates 11 cm to the weather. Each course has a butt edge, so a low
+    // eye sees slate and not the gap under it.
     const slate = (f: V3, g: V3) => {
-      const rows = 15
+      const rows = 33,
+        eave = Math.hypot(g[0] - f[0], g[2] - f[2])
+      const at = (t: number, v: number, lift: number): V3 => {
+        const p = f.map((q, k) => q + (apex[k] - q) * t),
+          q = g.map((q, k) => q + (apex[k] - q) * t)
+        return [p[0] + (q[0] - p[0]) * v, p[1] + (q[1] - p[1]) * v + lift, p[2] + (q[2] - p[2]) * v]
+      }
+      const side = (q: V3[]) => (i > 0 ? q : q.reverse())
       for (let k = 0; k < rows; k++) {
-        const mix3 = (p: V3, t: number, lift: number): V3 => [
-          p[0] + (apex[0] - p[0]) * t,
-          p[1] + (apex[1] - p[1]) * t + lift,
-          p[2] + (apex[2] - p[2]) * t,
-        ]
-        const t0 = k / rows,
-          t1 = (k + 1) / rows
-        const c = Math.max(1, Math.round((1 - t0) * 11))
-        for (let j = 0; j < c; j++) {
-          const at = (t: number, v: number, lift: number): V3 => {
-            const p = mix3(f, t, lift),
-              q = mix3(g, t, lift)
-            return [p[0] + (q[0] - p[0]) * v, p[1] + (q[1] - p[1]) * v, p[2] + (q[2] - p[2]) * v]
-          }
-          const q = [
-            at(t0, j / c, 0.035),
-            at(t0, (j + 1) / c, 0.035),
-            at(t1, (j + 1) / c, 0.008),
-            at(t1, j / c, 0.008),
-          ]
-          add(facet(i > 0 ? q : q.reverse(), mix(0x55575a, 0x7d7d7b, cloud(k * 2.3 + j, j * 1.7))))
+        const [t0, t1] = [k / rows, (k + 1) / rows]
+        const across = eave * (1 - t0)
+        const cuts = [0]
+        for (let x = k % 2 ? 0.1 : 0.2; x < across - 0.05; x += 0.2) cuts.push(x / across)
+        cuts.push(1)
+        for (let j = 1; j < cuts.length; j++) {
+          const [a, b] = [cuts[j - 1], cuts[j]]
+          const up = 0.006 + 0.002 * cloud(k * 5.1 + j * 3.7, j * 2.3)
+          const tone = mix(0x7d7e80, 0xb3b1ac, 0.15 + 0.7 * cloud(k * 2.3 + j * 7.1, j * 1.7 + k))
+          add(facet(side([at(t0, a, up), at(t0, b, up), at(t1, b, 0.002), at(t1, a, 0.002)]), tone))
+          add(facet(side([at(t0, a, 0), at(t0, b, 0), at(t0, b, up), at(t0, a, up)]), shade(tone, 0.95)))
         }
       }
+      // Lead along the wall, and a narrow roll on the hip.
+      const roll = f === A ? 0.06 : 0.03
+      add(bar([f[0], f[1] + 0.02, f[2]], [apex[0], apex[1] + 0.02, apex[2]], roll, 0x8b8b89, 0.03))
     }
     slate(A, B)
     slate(B, E)
-    add(facet(i > 0 ? [[i * 3.5, 3.5, -4.5], E, apex] : [[i * 3.5, 3.5, -4.5], apex, E], wall))
-    add(slab(i * 5.2, 3.5, -4.52, 3.3, 0.16, 0.2, wall))
+    // An upright wall parts it from the lean-to and follows the slope.
+    const crest = new T.Shape(
+      [
+        [3.4, 3.4],
+        [wide + 0.1, 3.4],
+        [wide + 0.1, 3.78],
+        [half + 0.02, 5.02],
+        [3.4, 5.02],
+      ].map(([x, y]) => new T.Vector2(x, y)),
+    )
+    const crested = new T.ExtrudeGeometry(crest, { depth: 0.22, bevelEnabled: false }).translate(
+      0,
+      0,
+      -4.62,
+    )
+    if (i < 0) crested.rotateY(Math.PI).translate(0, 0, -9.02)
+    add(painted(crested, wall))
     // Step before the porch.
     const m = n(2.3, -0.35)
     add(
@@ -165,26 +215,59 @@ function hull() {
     )
   }
   add(slab(0, 0, 0.55, 2.2, step, 1.1, 0xcfc8b9))
+  leanTo(add)
   return fuse(...parts)
 }
 
-// Carved porch wall, set back 0.85 m, about a door 1.5 m wide.
-function porchStone() {
-  return polished(
-    both.map((i) => tile('porch', i * 0.675, 0.12, 1.35, 2.88, 0, i > 0 ? [0, 1] : [1, 0])),
-  )
-}
-function porchDoor() {
-  const parts = [
-    slab(0, 0.02, 0.02, 1.52, 2.24, 0.03, (x, y) => mix(0x17191b, 0x363a3e, 0.4 * y - 0.3 + 0.2 * x)),
-    slab(0, 0.02, -0.02, 2.7, 0.1, 0.1, 0xb9b1a2),
-  ]
-  for (const i of both) parts.push(slab(i * 0.78, 0.02, 0.03, 0.05, 2.28, 0.06, 0x6e6c67))
-  parts.push(slab(0, 2.26, 0.03, 1.6, 0.05, 0.06, 0x6e6c67))
-  parts.push(
-    ...words('ENTREE', 0, 2.36, 0.46, 0.08, 0.016, 0x2e2d2b).map((g) => g.translate(0, 0, 0.015)),
-  )
-  return fuse(...parts)
+// Pale sheet metal in three slopes with standing seams 41 cm apart, dark along
+// the ridge and the gutter. A45591S.
+function leanTo(add: (...q: T.BufferGeometry[]) => void) {
+  const { half, wide, hall, deep } = shop
+  const [low, high, out] = [3.52, 4.76, wide + 0.12]
+  const sheet = 0xc9c6b8,
+    seam = 0x77766e
+  // One slope: the ridge from a to b, the eave from c to d, seams running down.
+  const slope = (a: V3, b: V3, c: V3, d: V3) => {
+    const along = Math.hypot(d[0] - c[0], d[2] - c[2]),
+      n = Math.round(along / 0.385)
+    const step3: V3 = [(d[0] - c[0]) / n, 0, (d[2] - c[2]) / n]
+    const ridge = Math.hypot(b[0] - a[0], b[2] - a[2])
+    const start = ((a[0] - c[0]) * (d[0] - c[0]) + (a[2] - c[2]) * (d[2] - c[2])) / along
+    // Head of the seam that starts t metres along the eave: on the ridge or on a hip.
+    const head = (t: number): V3 => {
+      const foot: V3 = [c[0] + (d[0] - c[0]) * (t / along), low, c[2] + (d[2] - c[2]) * (t / along)]
+      const rise = Math.min(
+        1,
+        start > 0.01 ? t / start : 1,
+        along - start - ridge > 0.01 ? (along - t) / (along - start - ridge) : 1,
+      )
+      const run: V3 = [
+        a[0] - c[0] - ((d[0] - c[0]) * start) / along,
+        high - low,
+        a[2] - c[2] - ((d[2] - c[2]) * start) / along,
+      ]
+      return [foot[0] + run[0] * rise, foot[1] + run[1] * rise, foot[2] + run[2] * rise]
+    }
+    for (let k = 0; k < n; k++) {
+      const t = (k * along) / n,
+        T1 = ((k + 1) * along) / n
+      const p: V3 = [c[0] + step3[0] * k, low, c[2] + step3[2] * k],
+        q: V3 = [p[0] + step3[0], low, p[2] + step3[2]]
+      const [h, H] = [head(t), head(T1)]
+      const tone = mix(shade(sheet, 0.93), shade(sheet, 1.04), cloud(k * 1.7, along))
+      add(facet([p, q, H], tone))
+      if (Math.hypot(h[0] - p[0], h[2] - p[2]) > 0.02) add(facet([p, H, h], tone))
+      if (k) add(bar([p[0], p[1] + 0.02, p[2]], [h[0], h[1] + 0.02, h[2]], 0.035, seam, 0.05))
+    }
+    add(bar([a[0], a[1] + 0.03, a[2]], [b[0], b[1] + 0.03, b[2]], 0.09, seam, 0.07))
+    add(bar([c[0], c[1] - 0.03, c[2]], [d[0], d[1] - 0.03, d[2]], 0.1, seam, 0.1))
+  }
+  const [r, e] = [half + 0.02, 4.5]
+  slope([r, high, -e], [r, high, -hall], [out, low, -e], [out, low, -deep - 0.12])
+  slope([-r, high, -hall], [-r, high, -e], [-out, low, -deep - 0.12], [-out, low, -e])
+  slope([r, high, -hall], [-r, high, -hall], [out, low, -deep - 0.12], [-out, low, -deep - 0.12])
+  for (const i of both)
+    add(bar([i * r, high + 0.03, -hall], [i * out, low + 0.03, -deep - 0.12], 0.09, seam, 0.07))
 }
 
 function frontFrame() {
@@ -215,65 +298,10 @@ function frontFrame() {
     )
   }
   add(slab(0, 2.94, 0, 0.045, 2.64, 0.07, metal))
-  // Things in the windows: domed lamps and vases, as seen low on each side.
-  const vase = (x: number, r: number, h: number, paint: number) =>
-    add(
-      turned(
-        [
-          [r * 0.5, 1.3],
-          [r, 1.3 + h * 0.45],
-          [r * 0.8, 1.3 + h * 0.75],
-          [r * 0.35, 1.3 + h * 0.85],
-          [r * 0.5, 1.3 + h],
-        ],
-        14,
-        paint,
-      ).translate(x, 0, -0.3),
-    )
-  for (const [x, r] of [
-    [-1.76, 0.25],
-    [1.32, 0.18],
-  ]) {
-    add(
-      turned(
-        [
-          [0.1, 1.3],
-          [0.03, 1.34],
-          [0.03, 1.42],
-        ],
-        10,
-        0x54493a,
-      ).translate(x, 0, -0.32),
-    )
-    add(
-      turned(
-        [
-          [r, 1.4],
-          [r * 0.97, 1.46],
-          [r * 0.82, 1.4 + r * 0.8],
-          [r * 0.45, 1.4 + r * 1.15],
-          [0, 1.4 + r * 1.22],
-        ],
-        12,
-        (_x, y) => mix(0xe9dfc6, 0xf6f0de, (y - 1.4) * 4),
-      ).translate(x, 0, -0.32),
-    )
-  }
-  vase(2.55, 0.1, 0.17, 0xd9d2c0)
-  vase(-2.6, 0.07, 0.4, 0x4a4036)
-  vase(-1.18, 0.14, 0.3, 0x9a9484)
-  vase(1.72, 0.07, 0.15, 0xc9b48b)
   return fuse(...parts)
 }
 function frontGlass() {
-  const g = fuse(
-    slab(0, 2.94, -0.03, 5.6, 2.66, 0.02, (_x, y) => mix(0x5a6064, 0xaeb2b2, (y - 2.9) / 1.4)),
-    ...both.map((i) =>
-      slab(i * 1.88, 1.3, -0.62, 1.86, 1.66, 0.02, (x, y) =>
-        mix(0x25282a, 0x565a5b, (y - 1.3) / 1.6 + 0.1 * x),
-      ),
-    ),
-  )
+  const g = slab(0, 2.94, -0.03, 5.6, 2.66, 0.02, (_x, y) => mix(0x5a6064, 0xaeb2b2, (y - 2.9) / 1.4))
   g.name = 'glazed atelier'
   return g
 }
@@ -398,27 +426,52 @@ export function goldscheider(_p: Place) {
       whole('hull', hull)
       whole('frame', frontFrame)
       whole('glass', frontGlass)
+      goldscheiderWindow()
       whole('doors', doors)
       whole('door-glass', doorGlass)
       for (const i of both) {
         // Middle of the recess, 2.3 m along the splay and 0.84 m in.
         const x = i * (3.648 + 2.3 * s - 0.84 * s),
           z = -0.582 - 2.3 * s - 0.84 * s
-        whole('porch', porchStone, x, 0, z, i > 0 ? 315 : 45)
-        whole('porch-door', porchDoor, x, 0.1, z, i > 0 ? 315 : 45)
+        const turn = i > 0 ? 315 : 45
+        whole('porch', porchWall, x, 0, z, turn)
+        whole('porch-door' + i, () => porchDoor(i), x, 0.1, z, turn)
+        whole('porch-glass', porchGlass, x, 0.1, z, turn)
+        hangPane(x + i * 0.03 * s, 1.3, z + 0.03 * s, 1.5, 2.1, turn)
         // A bank of round pale heads against each pylon, low towards the street,
         // in a shaggy rim of grass. A47970 shows heads 5 to 13 cm across. China
         // asters or dwarf dahlias, too small in the plate to tell.
         const asters = [0xf1ece6, 0xe9e2ec, 0xf4efe6, 0xe2d3df, 0xefe4e0]
         box(i * 2.42, 0, 1, 2.9, 0.07, 1.36, 0x33291c)
-        heap('aster', i * 2.42, 0.86, 2.3, 0.95, { y: 0.06, tall: 0.92, size: 0.85, step: 0.27, power: 3, dome: 0.45, colours: asters })
-        heap('aster', i * 2.42, 1.4, 2.5, 0.42, { y: 0.05, tall: 0.5, size: 0.7, step: 0.25, power: 3, colours: asters })
+        heap('aster', i * 2.42, 0.86, 2.3, 0.95, {
+          y: 0.06,
+          tall: 0.92,
+          size: 0.85,
+          step: 0.27,
+          power: 3,
+          dome: 0.45,
+          colours: asters,
+        })
+        heap('aster', i * 2.42, 1.4, 2.5, 0.42, {
+          y: 0.05,
+          tall: 0.5,
+          size: 0.7,
+          step: 0.25,
+          power: 3,
+          colours: asters,
+        })
         for (const [w, d, v] of [
           [3.3, 0.42, 1.72],
           [0.42, 1.3, 1.0],
         ] as const)
           for (const s of w > 1 ? [0] : [-1, 1])
-            heap('rough', i * 2.42 + s * 1.5, v, w, d, { y: 0.04, tall: 1.25, size: 0.8, step: 0.12, dome: 0.2 })
+            heap('rough', i * 2.42 + s * 1.5, v, w, d, {
+              y: 0.04,
+              tall: 1.25,
+              size: 0.8,
+              step: 0.12,
+              dome: 0.2,
+            })
       }
     }),
   )

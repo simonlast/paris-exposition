@@ -140,6 +140,23 @@ const victorAvenue: [number, number][] = [
   [-243.6, -26],
 ]
 
+const sevresIsland: [number, number][] = [
+  [-19.5, 252.4],
+  [17.9, 252.4],
+  [26.6, 256.4],
+  [30.4, 261.5],
+  [31.2, 267.2],
+  [30.4, 272.5],
+  [27, 276.5],
+  [17.2, 281],
+  [-18.8, 281],
+  [-24.5, 278.8],
+  [-29.5, 275],
+  [-32.4, 267.2],
+  [-30.4, 259.4],
+  [-27.8, 256.6],
+]
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
@@ -164,13 +181,15 @@ export function roadway(x: number, z: number) {
   const mall = mallEdge(x, z)
   const avenue = Math.min(neck, mall)
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
-  // The carriageway opens round the Sèvres garden and the small basin.
+  // The carriageway opens round the Sèvres garden. The step of the Nymphéas
+  // basin stands on the road itself, without a kerb round it (A45520S).
   const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
   const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
   const south = box(x, z, -10, 10.3, 296, 478)
-  const garden = box(x, z, -30, 29.5, 254.5, 277.5, 2)
-  const basin = Math.hypot(x + 0.6, z - 292) - 7.6
-  const middle = Math.max(sweep(sweep(sweep(avenue, oval, 8), mouth, 6), south, 6), -garden, -basin)
+  // Its kerb runs before the urns and tapers to the ends of the two halls, as
+  // the aerial shows it. The basin has no kerb round it.
+  const garden = polygon(x, z, sevresIsland)
+  const middle = Math.max(sweep(sweep(sweep(avenue, oval, 8), mouth, 6), south, 6), -garden)
   // It forks in front of the Cour des Métiers. The island keeps its point.
   const east = lane(
     x,
@@ -222,6 +241,49 @@ export function setts(x: number, z: number) {
 export const quaySettsGLSL = `
 float quaySetts(vec2 p){
   return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+}`
+
+// A tramway crosses the setts to the steps of Italy: two rails with the current
+// slot between. Pixels of A45523S laid on the ground give the middle line, and
+// the rails come out 1.5 m apart. East of x 3 it is inferred, up to the island.
+// The dark squares are relaid setts in the vertical air view of 24 May 1925.
+// GLSL. x rails, y grooves, z tone of the stones.
+const tramway = [
+  [11.9, -136.8],
+  [1.3, -134.97],
+  [-2.35, -134.4],
+  [-10.8, -133.45],
+  [-24, -131.9],
+] as const
+const relaid = [
+  [-11, -152.5, -3.2, -141],
+  [-16, -136.4, -0.6, -128.6],
+  [3.4, -138.4, 13, -131.4],
+] as const
+export const crossingGLSL = `
+vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
+  vec2 line[${tramway.length}]=vec2[](${tramway.map(([x, z]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`).join()});
+  float d=99.;
+  if(p.x<line[0].x&&abs(p.y+134.)<5.)
+    for(int i=1;i<${tramway.length};i++){
+      vec2 along=line[i]-line[i-1],q=p-line[i-1];
+      d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
+    }
+  float rail=min(abs(d-.75),abs(d-.05)),groove=min(abs(d-.695),d);
+  // Whole stones are pale or dark, more of them pale where the wear is.
+  float row=floor(p.y/.14);
+  vec2 stone=vec2(floor(p.x/.23+.5*mod(row,2.)+.3*fract(sin(row*12.99)*437.58)),row);
+  float share=clamp(.36+1.1*(.6*wear.b+.4*fine.g-.5),.1,.66);
+  float own=fract(sin(dot(stone,vec2(39.35,11.13)))*753.55);
+  float chosen=smoothstep(-.06,.06,share-fract(sin(dot(stone,vec2(12.99,78.23)))*437.58));
+  float worn=mix(chosen,share,smoothstep(.05,.16,px));
+  float tone=mix(.36,.64,worn)*mix(.88+.24*own,1.,smoothstep(.05,.16,px));
+  vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
+  for(int i=0;i<${relaid.length};i++){
+    vec2 inside=min(p-square[i].xy,square[i].zw-p)+.12*(fine.b-.5);
+    tone*=1.-.2*smoothstep(0.,.05+px,min(inside.x,inside.y));
+  }
+  return vec3(clamp((.036-rail)/px+.5,0.,1.)*min(1.,.072/px),clamp((.019-groove)/px+.5,0.,1.)*min(1.,.038/px),tone);
 }`
 
 // The street came up to a long straight kerb a pace before the statue at the

@@ -11,12 +11,14 @@ export type Finish =
   | 'plaster'
   | 'roughcast'
   | 'mud'
+  | 'stucco'
   | 'stone'
   | 'wood'
   | 'oak'
   | 'weave'
   | 'drugget'
   | 'tile'
+  | 'glaze'
   | 'metal'
   | 'zinc'
   | 'glass'
@@ -24,6 +26,7 @@ export type Finish =
   | 'leaf'
   | 'pane'
   | 'cloth'
+  | 'brick'
 type Part = {
   count: number
   room: number
@@ -85,17 +88,20 @@ export class Form {
     return this
   }
   // Bearing is clockwise from above, like the kit and the site plan.
-  at(x: number, y: number, z: number, bearing: number, fn: () => void, tilt = 0) {
+  at(x: number, y: number, z: number, bearing: number, fn: () => void, tilt = 0, size = 1) {
     const previous = this.frame
     const next = new T.Matrix4()
       .makeRotationY((-bearing * Math.PI) / 180)
       .multiply(new T.Matrix4().makeRotationX(tilt))
+      .scale(new T.Vector3(size, size, size))
       .setPosition(x, y, z)
+    const turn = this.turn.clone()
     this.frame = previous.clone().multiply(next)
-    this.turn.setFromMatrix4(this.frame)
+    // Turns normals, so without the size.
+    this.turn.setFromMatrix4(this.frame).multiplyScalar(1 / this.frame.getMaxScaleOnAxis())
     fn()
     this.frame = previous
-    this.turn.setFromMatrix4(previous)
+    this.turn.copy(turn)
   }
   private calm?: { way: T.Vector3; amount: number }
   // Turn every normal made by `fn` towards one direction, or straight away from

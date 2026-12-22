@@ -45,7 +45,9 @@ export function fan(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, 
       w.vertex(point(a, t), n, f.tint(a, t), f.access(t), f.swing, f.kind, f.mark(a, t))
       if (!i || !j) continue
       const v = first + i * (f.rim + 1) + j
-      w.index.push(v - f.rim - 2, v - f.rim - 1, v, v - f.rim - 2, v, v - 1)
+      // At the heart the inner ring is a single point.
+      if (i > 1) w.index.push(v - f.rim - 2, v - f.rim - 1, v)
+      w.index.push(v - f.rim - 2, v, v - 1)
     }
 }
 

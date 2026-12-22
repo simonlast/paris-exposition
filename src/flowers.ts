@@ -30,6 +30,8 @@ type Zonal = {
   height?: number
   dark?: Rgb
   fresh?: Rgb
+  // Colour of the leaf's edge, for variegated kinds.
+  margin?: Rgb
   lean?: number
   // Broken heads with gaps in them, as after a few weeks in a bed.
   loose?: boolean
@@ -48,6 +50,7 @@ export function pelargonium(
     height = 0.3,
     dark = [0.08, 0.12, 0.06],
     fresh = [0.29, 0.355, 0.195],
+    margin,
     lean = 1,
     loose = false,
     pale = false,
@@ -95,8 +98,9 @@ export function pelargonium(
       const wide = leaf * (0.42 + 0.62 * age) * (0.85 + 0.3 * w.rnd()),
         // Young leaves are funnels, old ones have opened and some turn over.
         cup = (0.34 - 0.36 * age + w.jit(0.3)) * (pale ? 0.6 : 1)
-      if (w.fine) zonal(w, at, bearing(b, -0.15).normalize(), face, wide, c, access, 0.3 * t, cup, w.rnd(), kind)
-      else w.disc(at, bearing(b, -0.15).normalize(), face, wide, c, access, 0.3 * t, pale ? { rim: 17, cup, cut: 0.05, kind, whole: true } : { lobes: 7, cup, cut: 0.17 })
+      // Nobody sees the outline of a leaf in the shade under the others.
+      if (!margin && (w.fine ? access > 0.3 : pale && w.coarse === 1)) zonal(w, at, bearing(b, -0.15).normalize(), face, wide, c, access, 0.3 * t, cup, w.rnd(), kind)
+      else w.disc(at, bearing(b, -0.15).normalize(), face, wide, c, access, 0.3 * t, pale ? { rim: 17, cup, cut: 0.05, kind, whole: true } : { lobes: 7, cup, cut: 0.17, ...(margin && old > 0.12 ? { margin: mix(c, margin, 0.55 + 0.45 * w.rnd()) } : {}) })
     }
     if (k >= heads) continue
     // Heads stand clear of the leaves on long bare stalks.
@@ -128,8 +132,9 @@ export function pelargonium(
 function zonal(w: Weave, at: V, ahead: V, face: V, size: number, c: Rgb, access: number, swing: number, cup: number, luck: number, kind: number) {
   const p = [6.3 * luck, 40 * luck, 90 * luck]
   fan(w, at, ahead, face, size, {
-    rings: 2,
-    rim: 42,
+    // A few steps away the notch and the seven lobes still show.
+    rings: w.fine ? 2 : 1,
+    rim: w.fine ? 42 : 22,
     form: (a, t) => {
       const back = Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI)))
       const notch = 0.72 * Math.exp(-((back / 0.24) ** 2))
@@ -854,9 +859,7 @@ export function edging(w: Weave) {
 
 // Golden feather, the yellow-green feverfew that gardeners clip into bands: a
 // close cushion of small cut leaves, 15 cm high. A47172, round the dark beds.
-export function feather(w: Weave) {
-  const dark: Rgb = [0.2, 0.24, 0.05],
-    fresh: Rgb = [0.53, 0.51, 0.23]
+export function feather(w: Weave, dark: Rgb = [0.2, 0.24, 0.05], fresh: Rgb = [0.53, 0.51, 0.23]) {
   const tufts = 34
   for (let k = 0; k < tufts; k++) {
     w.part(1, k)

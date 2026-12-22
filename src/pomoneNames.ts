@@ -1,15 +1,122 @@
 import { setSmoothNormals } from './geometry/mold.ts'
 import { transom } from './pomoneLights.ts'
+import { block } from './signs/block.ts'
+import type { Form } from './signs/pen.ts'
 import * as T from 'three'
 
-// Transom chart of A47152S, centimetres from the upper left. Broad
-// rolled strokes on AU BON MARCHE, finer paired edges on POMONE.
-// The trough between the edges is an estimate of the section.
+// Letters of A47152S between their own edges, in centimetres from the
+// middle of the line.
+const measured = (letters: [string, number, number][], h: number, s: number): Form[] =>
+  letters.flatMap(([c, l, r]) => block(c, l / 100, r / 100, 0, h, { s }))
+export const atelier = () =>
+  measured(
+    [
+      ['A', -96, -79],
+      ['T', -76, -65],
+      ['E', -61, -51],
+      ['L', -47, -38],
+      ['I', -35, -33],
+      ['E', -23, -13],
+      ['R', -3, 9],
+      ['D', 24, 38],
+      ["'", 40.5, 42.5],
+      ['A', 45, 61],
+      ['R', 68, 80],
+      ['T', 82, 93],
+    ],
+    0.132,
+    0.0195,
+  )
+export const doorName = (exit: boolean) =>
+  measured(
+    exit
+      ? [
+          ['S', -24.5, -17],
+          ['O', -14.6, -7],
+          ['R', -3.6, 3.4],
+          ['T', 5, 11.8],
+          ['I', 14, 16],
+          ['E', 19, 24.4],
+        ]
+      : [
+          ['E', -27, -21.4],
+          ['N', -17.7, -9.4],
+          ['T', -7, -0.4],
+          ['R', 1.6, 8],
+          ['E', 10.6, 16],
+          ['E', 19.4, 25],
+        ],
+    0.133,
+    0.02,
+  )
+
+// Transom chart of A47152S, centimetres from the upper left. AU BON
+// MARCHE and POMONE are open channels with a row of small round lamps
+// 3 cm apart in every stroke. The depth of the channel is an estimate.
 export function pomoneNames(beam: Parameters<typeof transom>[0]) {
   const position: number[] = [],
     color: number[] = [],
     index: number[] = []
+  // One lamp: a low dome of glass that stands in the channel.
+  function lamp(x: number, y: number, r: number) {
+    const k = position.length / 3
+    const tone = [250, 236, 205]
+    position.push(x * 0.01 - 2.67, 8.55 - y * 0.01, 7.109 + 0.007 + r * 0.01)
+    color.push(...tone)
+    for (const [t, z] of [
+      [0.72, 0.68],
+      [1, -0.1],
+    ])
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3
+        position.push(
+          (x + r * t * Math.cos(a)) * 0.01 - 2.67,
+          8.55 - (y + r * t * Math.sin(a)) * 0.01,
+          7.109 + 0.007 + r * z * 0.01,
+        )
+        color.push(...tone.map((c) => Math.round(c * (z > 0 ? 0.94 : 0.5))))
+      }
+    for (let i = 0; i < 6; i++) {
+      const j = (i + 1) % 6
+      index.push(
+        k,
+        k + 1 + j,
+        k + 1 + i,
+        k + 1 + i,
+        k + 1 + j,
+        k + 7 + i,
+        k + 1 + j,
+        k + 7 + j,
+        k + 7 + i,
+      )
+    }
+    // Close it underneath.
+    for (let i = 1; i < 5; i++) index.push(k + 7, k + 7 + i, k + 8 + i)
+  }
+  // Evenly along the stroke. Where two strokes meet, one lamp serves both.
+  const lit: number[][] = []
+  function lamps(pts: number[], r: number, loop: boolean) {
+    const run = loop ? [...pts, pts[0], pts[1]] : pts
+    const lengths = [0]
+    for (let i = 2; i < run.length; i += 2)
+      lengths.push(lengths.at(-1)! + Math.hypot(run[i] - run[i - 2], run[i + 1] - run[i - 1]))
+    const total = lengths.at(-1)!,
+      inset = loop ? 0 : r * 1.35
+    const n = Math.max(1, Math.round((total - 2 * inset) / 3))
+    for (let j = 0; j < (loop ? n : n + 1); j++) {
+      const at = inset + ((total - 2 * inset) * j) / n
+      let i = 1
+      while (i < lengths.length - 1 && lengths[i] < at) i++
+      const t = (at - lengths[i - 1]) / (lengths[i] - lengths[i - 1])
+      const x = run[i * 2 - 2] + (run[i * 2] - run[i * 2 - 2]) * t,
+        y = run[i * 2 - 1] + (run[i * 2 + 1] - run[i * 2 - 1]) * t
+      if (lit.some(([u, v]) => Math.hypot(u - x, v - y) < r * 1.9)) continue
+      lit.push([x, y])
+      lamp(x, y, r)
+    }
+  }
   function stroke(w: number, pts: number[], upper = false, loop = false) {
+    lamps(pts, upper ? 0.75 : 1.28, loop)
     const n = pts.length / 2
     const first = position.length / 3
     function perp(i: number, j: number) {
@@ -24,7 +131,7 @@ export function pomoneNames(beam: Parameters<typeof transom>[0]) {
         .clone()
         .add(b)
         .multiplyScalar((w * 0.5) / (1 + a.dot(b)))
-      const lip = upper ? 0.28 : 0.83
+      const lip = upper ? 0.55 : 0.83
       function point(t: number, z: number, l: number) {
         position.push(
           (pts[i * 2] + off.x * t) * 0.01 - 2.67,
@@ -35,9 +142,9 @@ export function pomoneNames(beam: Parameters<typeof transom>[0]) {
       }
       point(-1, 0, 0.17)
       point(-1, 16, lip)
-      point(-0.68, 19, lip)
-      point(0, 8, upper ? 0.048 : 0.055)
-      point(0.68, 19, lip)
+      point(-0.8, 19, lip)
+      point(0, 6, 0.055)
+      point(0.8, 19, lip)
       point(1, 16, lip)
       point(1, 0, 0.17)
       if (loop || i + 1 < n) {
@@ -67,7 +174,7 @@ export function pomoneNames(beam: Parameters<typeof transom>[0]) {
       const a = (i * Math.PI) / 12
       p.push(cx + rx * Math.cos(a), cy + ry * Math.sin(a))
     }
-    stroke(upper ? 3.45 : 5.85, p, upper, true)
+    stroke(upper ? 3.45 : 6.6, p, upper, true)
   }
   function name(...points: number[]) {
     stroke(3.5, points, true)
@@ -110,7 +217,7 @@ export function pomoneNames(beam: Parameters<typeof transom>[0]) {
   name(338, 344, 358, 344)
 
   function base(...points: number[]) {
-    stroke(5.9, points)
+    stroke(6.6, points)
   }
   function A(x: number) {
     base(x - 17, 424, x, 397, x + 17, 424)

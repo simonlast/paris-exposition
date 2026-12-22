@@ -130,7 +130,8 @@ for (const m of comparisonViews)
 // Every picture the site serves needs an owner. These are the exceptions.
 const made = {
   // Drawn by the scene itself, or computed from its own geometry.
-  computed: /(-probe|-sky|court|dining-field)\.(webp|png)$|^public\/ground\/wear\.jpg$/,
+  computed:
+    /(-probe|-sky|court|dining-field|vitrail-(?:\w+-light|lining|ceiling|floor|plain|\w+-lean))\.(webp|png)$|^public\/ground\/wear\.jpg$/,
   // Kept only so that older releases still open.
   retired: /^public\/bridge\/(salons|merchandise|frieze|setts-\w+|paving-\w+)\.jpg$/,
 }

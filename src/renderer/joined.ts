@@ -136,6 +136,9 @@ const lookup = `
   vec3 joinedColor;
   mat3 joinedNormal;
   vec4 joinedOwn;
+  #ifdef USE_NORMALMAP_OBJECTSPACE
+    varying mat3 joinedTurn;
+  #endif
   vec4 joinedRow(int i){ return texelFetch(joinedTable,ivec2(i&${width - 1},i>>10),0); }
   void joinedPlace(){
     int piece=int(joinedFirst)+joinedShift+gl_DrawID;
@@ -162,7 +165,7 @@ type Table = { value: T.Texture | null }
 // The name and size of what each copy carries.
 type Own = Pick<NonNullable<Part['own']>, 'name' | 'size'>
 const rowsFor = (own?: Own) => (own && own.size > 1 ? 5 : 4)
-type Code = { vertexShader: string; uniforms: object }
+type Code = { vertexShader: string; fragmentShader: string; uniforms: object }
 function placed(shader: Code, table: Table, copied: boolean, own?: Own) {
   Object.assign(shader.uniforms, { joinedTable: table })
   // A finish may have no use for the numbers.
@@ -180,11 +183,33 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own) {
   }
   const start =
     '$&\n joinedPlace();' +
-    (copied ? '' : '\n joinedNormal=transpose(inverse(mat3(viewMatrix*joinedMatrix)));')
+    (copied
+      ? ''
+      : `
+      joinedNormal=transpose(inverse(mat3(viewMatrix*joinedMatrix)));
+      #ifdef USE_NORMALMAP_OBJECTSPACE
+        joinedTurn=joinedNormal;
+      #endif`)
   shader.vertexShader =
     lookup +
     (copied ? copiedPlace : alonePlace) +
     shader.vertexShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, start)
+  // The normal map of a statue is in the directions of the cast itself. Three
+  // turns it per pixel, so the pixel needs the turn of its own piece.
+  if (!copied)
+    shader.fragmentShader =
+      `#ifdef USE_NORMALMAP_OBJECTSPACE
+        varying mat3 joinedTurn;
+      #endif
+      ` +
+      shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>',
+        `#ifdef USE_NORMALMAP_OBJECTSPACE
+          #define normalMatrix joinedTurn
+        #endif
+        $&
+        #undef normalMatrix`,
+      )
 }
 
 // The same finish, reading places from the table. It follows whatever happens to
@@ -202,6 +227,8 @@ function finishFrom(material: T.Material, table: Table, copied: boolean, own?: O
   if (material.side === T.FrontSide && !(material instanceof T.MeshDepthMaterial))
     Object.defineProperties(joined, {
       side: { value: T.DoubleSide, writable: true },
+      // Three would draw what is see-through once for each side.
+      forceSinglePass: { value: true },
       shadowSide: { value: material.shadowSide ?? T.BackSide },
     })
   joined.customProgramCacheKey = () =>
@@ -975,9 +1002,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       }
       mesh.onAfterRender = (_renderer, _scene, _camera, _geometry, used) => {
         const culls = used === finish && material.side === T.FrontSide
-        if (culls) gl.enable(gl.CULL_FACE)
+        // Through three's own record, or it takes later backs for hidden.
+        if (culls) renderer.state.enable(gl.CULL_FACE)
         draw(group.colour, used)
-        if (culls) gl.disable(gl.CULL_FACE)
         settle(group)
       }
       mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
@@ -1115,10 +1142,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     middle.set(at[12], at[13], at[14])
     let slope = (error * least) / (most * focal)
     if (texel) {
-      // The sun is equally far from everything. Half a dot of its map is the measure.
+      // The sun is equally far from everything. A fifth of a dot of its map is the
+      // measure: the shape that is lit is finer, and must not stand in its own shade.
       middle.addVectors(box.min, box.max).multiplyScalar(0.5)
       middle.y += 1e4
-      slope = (texel * least) / (2e4 * most)
+      slope = (0.2 * texel * least) / (1e4 * most)
     }
     middle.applyMatrix4(back)
     cutTo(shape, middle.x, middle.y, middle.z, slope, (k) => {

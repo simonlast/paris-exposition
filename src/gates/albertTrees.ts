@@ -1,6 +1,8 @@
 // Trees of the Cours Albert Ier, x and z in site metres. Plans IX and XI of the
-// official report draw every trunk. 170 were read from the scans, and 29 fill
+// official report draw every trunk. 164 were read from the scans, and 27 fill
 // the places in a regular row where a trunk was hidden by other lines. The
+// The river row ends at the flower court. There the photographs show young
+// poplars, see albert/courtPlants.ts. The
 // heights are inferred from the closed rows of the slanted air photographs.
 type Point = readonly [x: number, z: number]
 // prettier-ignore
@@ -43,8 +45,7 @@ const river: readonly Point[] = [
   [-384.5, -44.7], [-389.3, -43.9], [-394.6, -43.5], [-400, -43.1], [-404.9, -42.6], [-409.2, -43],
   [-414, -42.5], [-419.3, -40.2], [-429.8, -35.7], [-440.1, -35.4],
   [-445.2, -34.3], [-577.3, -21], [-582.4, -20.5], [-587.4, -20.2], [-592.3, -19.9], [-597.2, -19.6],
-  [-602.4, -19.2], [-607.4, -18.8], [-612.4, -18.5], [-617.4, -18.2], [-622.5, -17.9], [-627.6, -17.7],
-  [-632.7, -17.3], [-637.8, -17], [-642.8, -16.7], [-647.9, -16.4],
+  [-602.4, -19.2], [-607.4, -18.8],
 ]
 // Beside the transformer tower stood a young tree, no taller than a bush, and one of
 // middling height (CNAM-II-42). The plate leaves no room for a trunk inside the tower,
@@ -57,6 +58,10 @@ const young: Record<number, { height?: number; width?: number }> = {
 export const albertTrees = [street, walk, river].flatMap((row, k) =>
   row.map(([x, z], i) => {
     const r = (i * 0.618 + k * 0.29) % 1
-    return { x, z, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width: 0.82 + 0.2 * ((i * 0.37) % 1), ...young[x] }
+    // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
+    // a few leaves at its left edge.
+    const slim = k === 1 && x > -306 && x < -289
+    const width = slim ? 0.38 : 0.82 + 0.2 * ((i * 0.37) % 1)
+    return { x, z, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
   }),
 )

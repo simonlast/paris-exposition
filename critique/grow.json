@@ -13,13 +13,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45630S",
-   "score": 92,
-   "guess": "x 229, z -122, yaw 76, looking east. Fair: the brick path runs to the door, the basin is on the right, and the front is in shade while the rear gable is sunlit in a plate taken near the morning view of Poland's east gate",
-   "why": "First view of the Dutch pavilion: roof, porch, basin and flower path. Tests the space between it and Poland's rear gate",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "pc-bridge-end-night",
    "score": 92,
    "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
@@ -32,13 +25,6 @@
    "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
    "why": "Shows the avenue, the eastern pavilions, the shop gallery and the station behind in one view",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A45413S",
-   "score": 88,
-   "guess": "x 285, z -137, yaw -108, looking west. Fair: morning sun on the brick gable, with the north flank just visible in shade",
-   "why": "First view of the brick rear wall and its lettering. The plan leaves only about 11 m to the Czech pavilion, so it tests both positions",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "A47917S",
@@ -193,13 +179,6 @@
    "guess": "x -203, z -112, yaw 86, looking east. Fair: the end with the five blue windows seen across roses, probably the Luxembourg rose garden",
    "why": "West end of Spain with the rose garden and part of its concrete kiosk, both new",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47965S",
-   "score": 75,
-   "guess": "x 51, z 342, looking north (yaw 5). Fair: same doorway as A46158S, trees of the east side at right",
-   "why": "Inside the decorators' patio: statues, carved panels, metal door and planting",
-   "owner": "South esplanade"
   },
   {
    "id": "A47915S",
@@ -843,24 +822,8 @@
    "why": "near-copy of A45677"
   },
   {
-   "id": "A45414S",
-   "why": "near-copy of A45413S"
-  },
-  {
-   "id": "A45545",
-   "why": "near-copy of A45630S"
-  },
-  {
-   "id": "A45546",
-   "why": "near-copy of A45630S"
-  },
-  {
-   "id": "A45631S",
-   "why": "near-copy of A45630S"
-  },
-  {
    "id": "RP-F-2012-96-157",
-   "why": "near-copy of A45630S, a little further back; shows the ridge of the roof"
+   "why": "near-copy of A45546, in black and white"
   },
   {
    "id": "pc-netherlands",
@@ -995,16 +958,8 @@
    "why": "near-copy of A47917S"
   },
   {
-   "id": "RP-F-2012-96-156",
-   "why": "near-copy of A47917S"
-  },
-  {
    "id": "A45633",
    "why": "near-copy of A47917S"
-  },
-  {
-   "id": "A45542S",
-   "why": "near-copy of A47116S"
   },
   {
    "id": "A45543S",
@@ -1027,19 +982,11 @@
    "why": "near-copy of A45638S"
   },
   {
-   "id": "A45645S",
-   "why": "near-copy of A45638S"
-  },
-  {
    "id": "A45635S",
    "why": "near-copy of A45634S"
   },
   {
    "id": "A46207S",
-   "why": "near-copy of A46206S"
-  },
-  {
-   "id": "CNAM-II-75",
    "why": "near-copy of A46206S"
   },
   {
@@ -1393,6 +1340,14 @@
   {
    "id": "pc-esplanade-general",
    "why": "near-copy of pc-esplanade-day"
+  },
+  {
+   "id": "A45630S",
+   "why": "near-copy of A45631S"
+  },
+  {
+   "id": "A45413S",
+   "why": "near-copy of A45414S"
   }
  ]
 }

@@ -16,11 +16,11 @@ const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
 
 test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
-  assert.equal(grown.length, 8)
+  assert.equal(grown.length, 9)
   for (const [form, tree] of grown.entries()) {
     // A visitor walks beneath a crown without touching it. The cedar hangs over
     // its lawn and the small evergreens start near the ground.
-    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2][form]
+    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
     const at = Array.from({ length: n }, (_, i) => new T.Vector3().fromArray(nodes, 6 * i))
@@ -64,8 +64,8 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
   for (const [form, tree] of grown.entries()) {
     const species = speciesOf(form)
     let from = 0
-    for (const { to, blade } of crownLevels) {
-      const triangles = (tree.count * crownShare(from) * leafShape(blade, species).index.length) / 3
+    for (const { to, blade, whole } of crownLevels) {
+      const triangles = (tree.count * crownShare(from) * leafShape(blade, species, whole).index.length) / 3
       // The walk, the middle distance and the city. Leaves at arm's length
       // are listed one by one, below.
       const limit = from < 3 ? 182000 : from < 12 ? 126000 : from < 20 ? 48000 : from < 32 ? 37000 : from < 50 ? 25000 : from < 85 ? 14000 : from < 150 ? 10500 : from < 210 ? 6200 : 3700
@@ -73,8 +73,10 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // large ones, which looked like a heap of plates.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.
       // A leaflet of a chestnut takes two triangles near by, or its end looks
-      // cut off, and the leaf has a stalk.
-      assert.ok(triangles <= limit * (species ? 3 : blade === 'pair' ? 1 : blade === 'chip' || blade === 'hand' ? 1.5 : 2), form + ' at ' + from + ' m ' + triangles)
+      // cut off, and the leaf has a stalk. From 12 to 20 m each leaflet still has
+      // both its halves, for the few trees that stand so near.
+      // An elm leaflet within a few steps is an oval of four triangles.
+      assert.ok(triangles <= limit * (species === 1 && blade === 'star' ? 4 : species ? 3 : blade === 'pair' ? 1 : blade === 'chip' || blade === 'hand' ? 1.5 : whole ? 4 : 2), form + ' at ' + from + ' m ' + triangles)
       from = to
     }
     const p = new T.Vector3()
@@ -215,7 +217,7 @@ test('Ground tiles cover every affected footprint, including dense crossings ove
 })
 
 // Triangles of the stalk, which come last.
-const stalk = (blade, species) => (blade === 'fine' ? 18 : blade === 'star' && !species ? 1 : 0)
+const stalk = (blade, species) => (blade === 'fine' ? (species ? 18 : 36) : blade === 'star' && !species ? 1 : 0)
 
 test('Every shape of a leaf turns its upper face to the sky', () => {
   for (const species of [0, 1, 2, 3])

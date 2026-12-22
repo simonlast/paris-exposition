@@ -159,7 +159,8 @@ export function kerbBorder(
 // Broad grey-green pelargoniums over blue lobelia. Heads of orange red and
 // white crowd together towards the hedge and thin out to a few at the front,
 // where the lobelia fills the gaps in clumps. A45549S and A45578S.
-export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) {
+// A `full` bed is taller and nearly covered with heads, as the one before Mulhouse.
+export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], full = false) {
   const r = dice(x0 + x1, z0)
   const leafy: Seedling[] = [],
     heads: Seedling[] = [],
@@ -189,14 +190,14 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
         })
       grit.push({ x: x + 0.3 * at(), y: 0.05, z: z + 0.3 * at(), size: 0.8 + 0.6 * r(), height: 0.8 + 0.6 * r(), turn: 6.3 * r() })
       if (clump && r() < 0.35) continue
-      const flowering = r() < 0.98 - 0.78 * front + 0.14 * here
-      const set = r() < 0.2 ? petals.white : petals.orange
+      const flowering = r() < (full ? 0.95 : 0.98 - 0.78 * front + 0.14 * here)
+      const set = r() < (full ? 0.14 : 0.2) ? petals.white : petals.orange
       ;(flowering ? heads : leafy).push({
         x,
         y: 0.04,
         z,
         size,
-        height: size * (0.92 + 0.35 * r() + 0.12 * here + 0.18 * (1 - front)),
+        height: size * ((full ? 1.3 : 0.92) + 0.35 * r() + 0.12 * here + 0.18 * (1 - front)),
         turn: 6.3 * r(),
         tilt: new T.Vector3(0.42 * (r() - 0.5) + 0.12 * front, 1, 0.42 * (r() - 0.5)).normalize(),
         colour: set[Math.floor(set.length * r())],
@@ -312,7 +313,7 @@ export function inside(outline: readonly Corner[], x: number, z: number) {
 
 // A carpet bed in a lawn: a dark red heart, knee high, in a close band of
 // yellow-green. `outline` is the edge of the lawn. A47172 and A47173.
-export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0 } = {}) {
+export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0, pale = false } = {}) {
   const xs = outline.map(([x]) => x),
     zs = outline.map(([, z]) => z)
   const r = dice(xs[0] + xs[1], zs[0])
@@ -334,7 +335,7 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
   }
   const lean = () => new T.Vector3(0.24 * (r() - 0.5), 1, 0.24 * (r() - 0.5)).normalize()
   grow(
-    'feather',
+    pale ? 'creamleaf' : 'feather',
     fill(0.12, grass + 0.03, grass + band, (x, z) => {
       const size = 0.85 + 0.25 * r()
       return { x, y, z, size, height: 1.15 + 0.3 * r(), turn: 6.3 * r(), tilt: lean() }

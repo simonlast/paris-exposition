@@ -71,7 +71,8 @@ export async function exportScene() {
     if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
-    if (!m.castShadow && !m.receiveShadow) return
+    // The lining of a room with its own light has no shadows, but closes it.
+    if (!m.castShadow && !m.receiveShadow && !m.userData.lining) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
@@ -105,6 +106,8 @@ export async function exportScene() {
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null
+    // The masonry of the quays keeps its tone in red, and other data in the rest.
+    const toned = vc && mat.userData.toned
     const albedo = mat.userData.albedo ?? painted[mat.name] ?? painted[mat.customProgramCacheKey()]
     const paper = mean(mat.map)
     const keep = mat.alphaTest > 0 ? paper[3] : 1
@@ -124,6 +127,9 @@ export async function exportScene() {
         p.fromBufferAttribute(pos, i)
           .applyMatrix4(world)
           .toArray(verts, i * 3)
+      // A mirrored copy turns its faces inside out, and the bake then takes the
+      // air inside it for solid stone.
+      const order = world.determinant() < 0 ? [0, 2, 1] : [0, 1, 2]
       tint.setRGB(1, 1, 1)
       if (m.instanceColor) m.getColorAt(c, tint)
       for (let i = 0; i < n; i += 3) {
@@ -136,12 +142,14 @@ export async function exportScene() {
           if (insidePomone(heart.divideScalar(3))) continue
         }
         for (let j = 0; j < 3; j++) {
-          const a = 3 * (index ? index.getX(i + j) : i + j)
+          const a = 3 * (index ? index.getX(i + order[j]) : i + order[j])
           positions.set(verts.subarray(a, a + 3), k * 9 + j * 3)
         }
         const base = albedo ?? [mat.color.r * tint.r, mat.color.g * tint.g, mat.color.b * tint.b]
         for (let j = 0; j < 3; j++) {
-          const value = base[j] * (albedo ? 1 : paper[j] * (vc ? vc.getComponent(v, j) : 1))
+          const value = toned
+            ? toned[j] * vc.getX(v)
+            : base[j] * (albedo ? 1 : paper[j] * (vc ? vc.getComponent(v, j) : 1))
           colours[k * 3 + j] = Math.round(255 * Math.min(0.92, Math.max(0, value)))
         }
         // Two-sided greenery also passes light to its far side.

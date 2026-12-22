@@ -17,7 +17,7 @@ const names = (
 ]
 // Over the porch: cut into the stucco.
 export const christofleFront = (): Sign => ({
-  forms: names([-3.27, -1.43, 1.76, 3.63], [3.76, 0.3], [3.53, 0.115], 0.026, 0.024),
+  forms: names([-3.27, -1.43, 1.76, 3.63], [3.76, 0.3], [3.53, 0.115], 0.034, 0.028),
   depth: -0.03,
   paint: 0xb7a78c,
 })
@@ -25,6 +25,7 @@ export const christofleFront = (): Sign => ({
 export const christofleEnd = (): Sign => ({
   forms: names([-2.48, -0.4, 0.29, 2.43], [3.79, 0.38], [3.61, 0.125], 0.046, 0.026),
   depth: 0.035,
+  paint: 0x6d5a41,
 })
 // The two lists of craftsmen beside the porch. Only the lines that can be read
 // on the postcard are given.
@@ -40,9 +41,15 @@ export const christofleCraft = (): Sign => {
       ...line('COLLABORATEURS', 2.235, 0.04, 0.29),
       ...line('VITRAUX', 1.9, 0.055),
       ...line('BARILLET', 1.825, 0.055),
+      ...line('MIROITERIE', 1.67, 0.055),
+      // A bush hides the end of this name.
+      ...line('BAUDEMAN', 1.595, 0.055, 0.31),
+      ...line('MARTIN ET', 1.385, 0.055),
+      ...line('GRAVURES', 1.21, 0.055),
+      ...line('MENUISERIE', 0.965, 0.055),
     ],
     depth: 0,
-    paint: 0x86745a,
+    paint: 0x75634a,
     cover: 1,
     fine: 700,
   }

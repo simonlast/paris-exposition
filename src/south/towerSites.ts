@@ -6,13 +6,15 @@ export const pitch = 6.36
 // The western row stands 2.5 m farther out than the eastern. Plan III puts the
 // house and garden before it 1.7 m farther west than the first fits, and
 // A45489 fixes the width of the walk between them.
+// The northeast one is 1.9 m north of the first fit: A46215S, A45514, A46722S
+// and plan III agree.
 // Centres of the towers. The northwest one stands farther out than its pair:
 // A45489 and the vertical air photograph agree to half a metre.
 export const tower = {
   reach: 8.55,
   west: -54.47,
   east: 52.19,
-  north: { west: 295.3, east: 297.6 },
+  north: { west: 295.3, east: 295.7 },
   south: 486.2,
 }
 // Post line, and the first post of the northern tower's gallery on each side.
@@ -36,6 +38,68 @@ export const runs = [
   { kind: 'court', from: 21, to: 24 },
   { kind: 'hall', from: 24, to: 27 },
 ] as const
+
+// The decorators' court, measured on the air photograph from the middle of the
+// hall and the face of its southern front. Also what a visitor bumps into.
+export const decorators = {
+  middle: line.east.post + 12.8,
+  north: line.east.start + 21 * pitch + 0.35,
+  south: 3 * pitch - 0.7,
+  // Marble under the statues: x, z, width, depth.
+  slabs: [
+    [-4.45, 6.8, 1.84, 3.07],
+    [-4.45, 10.9, 1.84, 3.07],
+    [5.52, 2.95, 2.85, 3],
+    [5.52, 14.45, 2.85, 3],
+  ],
+  // x, z, width, height, depth and foot. Two stand by the door.
+  plinths: [
+    [-2.45, 0.42, 0.52, 0.83, 0.52, 0.05],
+    [2.55, 0.42, 0.52, 0.86, 0.52, 0.05],
+    [-4.06, 6.79, 0.44, 0.5, 0.44, 0.14],
+    [-3.94, 10.7, 0.5, 0.6, 0.5, 0.14],
+    [5.35, 1.95, 0.42, 0.6, 0.42, 0.14],
+    [6.35, 2.95, 0.42, 0.6, 0.42, 0.14],
+    [5.35, 3.95, 0.42, 0.6, 0.42, 0.14],
+    [5.35, 13.45, 0.42, 0.6, 0.42, 0.14],
+    [6.35, 14.45, 0.42, 0.6, 0.42, 0.14],
+    [5.35, 15.45, 0.42, 0.6, 0.42, 0.14],
+  ],
+  // Low wire fences along the lawns, with the bay in the western one.
+  fences: [
+    [
+      [-7, 3.12],
+      [-5.75, 3.12],
+      [-5.55, 3.6],
+      [-4.3, 3.6],
+      [-4.1, 3.12],
+      [-1.98, 3.12],
+      [-1.98, 5.75],
+    ],
+    // The long side toward the paving is open (A47965S).
+    [
+      [-1.98, 11.75],
+      [-1.98, 15.48],
+      [-7, 15.48],
+    ],
+    [
+      [2.9, 0.75],
+      [2.36, 1.5],
+      [2.36, 4.5],
+      [2.95, 5.5],
+      [3.9, 6.08],
+      [8.55, 6.08],
+    ],
+    [
+      [8.55, 11.42],
+      [3.9, 11.42],
+      [2.95, 12],
+      [2.36, 12.9],
+      [2.36, 16.2],
+      [2.95, 17.3],
+    ],
+  ],
+} as const
 
 export const moves: Record<string, Move> = {}
 for (const [end, north] of [
@@ -109,9 +173,19 @@ for (const [key, side, x] of [
       list.push({ x: -63.83 - x, z: 337.45 - z, w: 1, d: 3 })
       list.push({ x: -62.83 - x, z: 330.8 - z, r: 0.3 })
       list.push({ x: -60.75 - x, z: 339.9 - z, w: 5.8, d: 0.8 })
-    }
-    // Hedge and rail closing the back of each court.
-    else {
+    } else if (key === '7NE' && r.from === 21) {
+      const { middle, north, plinths } = decorators
+      for (const [X, Z, w, d] of [
+        [-4.5, 9.3, 5.1, 12.4],
+        [5.45, 3.2, 6.2, 5.8],
+        [5.45, 14.5, 6.2, 6.2],
+      ])
+        list.push({ x: middle + X - x, z: north + Z - z, w, d })
+      for (const [X, Z, w, , d] of plinths.slice(0, 2))
+        list.push({ x: middle + X - x, z: north + Z - z, w, d })
+      list.push({ x: middle + 15.66 - x, z: north + 6.2 - z, r: 0.3 })
+    } else {
+      // Hedge and rail closing the back of each other court.
       list.push({
         x: side.body - Math.sign(side.body) * 0.55 - x,
         z: mid,

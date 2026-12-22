@@ -101,6 +101,24 @@ ${flags}
               g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
             }
             g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);
+            if(!raked){
+              // Trodden gravel is a mid grey, darker than the paving beside it, and
+              // pitted by heels (A45594S, A45595S, A45557S).
+              float trodden=(1.-patio)*(1.-smoothstep(0.,.45,smoothed)), px=length(fwidth(p));
+              g.colour*=mix(vec3(1.),vec3(.76,.78,.82),trodden);
+              // The walk before the French gallery lay darkest.
+              g.colour*=1.-.16*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
+              // Each size is left out where it has faded from sight.
+              if(px<.11&&trodden>0.){
+                vec3 pits=heelMarks(p)*vec3(1.15,1.15,.5)*(1.-smoothstep(.03,.11,px))*(.4+.8*midWear.g);
+                // Clods and toe marks, under half the size, in drifts.
+                if(px<.05) pits+=heelMarks(p.yx*2.7+9.4).yxz*(1.-smoothstep(.014,.05,px))*(.35+1.1*midWear.b);
+                pits*=trodden;
+                g.tilt+=pits.xy;
+                g.colour*=1.-.42*clamp(pits.z,-.5,1.);
+                if(px<.03) g.colour=mix(g.colour,vec3(.56,.53,.47),.85*paleStone(p,px)*trodden*(1.-smoothstep(.006,.03,px)));
+              }
+            }
             earth=g;
             }
             if(smoothed<=0.) g=earth;
@@ -113,22 +131,71 @@ ${flags}
             groundRough=.94;
           }`
 
-// Concrete slabs, half a metre square, scored into small pads. Each is cast
-// apart, so tone changes from slab to slab.
+// Tiles of 21 cm in the Clichy court, measured on A45499S, A45568S and A45572S
+// laid flat. The joints that run north to south are long and crisp. Those across
+// are faint, and dark only where dirt has gathered. A strip of smooth cement
+// lies between the lawns and the first row, and rough stones lie by the bank.
 const slabs = `
             g=hexGround(p,dx,dy,GRANITE);
-            vec2 cell=p*2.,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
-            vec2 gap=min(part,1.-part);
-            vec2 open=(1.-smoothstep(vec2(.007),.018+fw,gap))*min(vec2(1.),.03/fw);
-            float joint=max(open.x,open.y);
-            vec2 pad=fract(cell*6.),fine=fw*6.;
-            vec2 cut=(1.-smoothstep(vec2(.05),.13+fine,min(pad,1.-pad)))*(1.-smoothstep(.15,.5,max(fine.x,fine.y)));
-            float score=max(cut.x,cut.y);
-            float tint=fract(sin(dot(floor(cell),vec2(12.99,78.23)))*437.58);
-            g.colour=mix(vec3(.4,.38,.335),g.colour,.35)*(.9+.16*tint)*(1.-.36*joint)*(1.-.16*score);
-            g.tilt*=.35;
-            g.height=mix(g.height,0.,max(joint,.5*score));
-            groundRough=.82;`
+            vec4 near_=texture2D(wearMap,p*.31+.17), far_=texture2D(wearMap,p.yx*.093+.53), fleck=texture2D(wearMap,p*1.7);
+            float dust=smoothstep(.42,.68,far_.b*.6+near_.g*.3+fleck.b*.12);
+            // The first row is not quite straight: cement was smeared over it.
+            float tiled=smoothstep(-.012,.012,p.x-38.58-.05*(near_.r-.5)-.02*(fleck.r-.5));
+            vec2 cell=(p-vec2(38.58,0.))/.21,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
+            vec2 gap=min(part,1.-part), row=floor(cell);
+            vec2 open=(1.-smoothstep(vec2(.008),.02+.8*fw,gap))*min(vec2(1.),.034/fw);
+            vec4 lot=textureLod(wearMap,floor(cell+.5)*.21*.27+.4,1.);
+            float grime=smoothstep(.58,.7,lot.b*.7+lot.g*.3);
+            float joint=max(open.x*mix(.62,1.,lot.r)*(1.-.55*dust),open.y*mix(.16,.95,grime)*(1.-.7*dust))*tiled;
+            float tint=fract(sin(dot(row,vec2(12.99,78.23)))*437.58), seen=1.-smoothstep(.2,.8,max(fw.x,fw.y));
+            vec3 cement=mix(vec3(.55,.52,.455),g.colour,.2)*(.93+.12*near_.g);
+            vec3 tile=mix(vec3(.475,.455,.41),g.colour,.33)*(.94+.1*tint*seen);
+            // Dirt lies along the joints it has filled, in soft halos.
+            tile*=1.-.16*grime*seen*(1.-smoothstep(.02,.32,min(gap.x,gap.y)));
+            tile=mix(tile,vec3(.56,.525,.455)*(.95+.1*fleck.g),.75*dust);
+            g.colour=mix(cement,tile,tiled)*(1.-.55*joint);
+            g.tilt*=mix(.22,.35,tiled);
+            g.height=mix(g.height,0.,joint);
+            groundRough=.84;
+            // Loose stones trodden into dust before the southern half of the stair.
+            float stones=smoothstep(-.35,.35,p.y-206.5+1.5*(near_.b-.5))*(1.-smoothstep(-.3,.3,p.y-209.4+(near_.r-.5)))*smoothstep(-.2,.2,p.x-38.3)*step(p.x,45.);
+            if(stones>0.){
+              Ground rubble=hexGround(p*.42,dx*.42,dy*.42,GRAVEL);
+              float up=dot(rubble.colour,vec3(.33))/.385;
+              float bare=smoothstep(.35,.65,stones+.6*(rubble.height-.5));
+              g.colour=mix(g.colour,vec3(.47,.44,.38)*clamp(1.+2.2*(up-1.),.25,1.6),bare);
+              g.tilt=mix(g.tilt,rubble.tilt*.8,bare); g.height=mix(g.height,rubble.height,bare); groundRough=mix(groundRough,.94,bare);
+            }`
+
+// Dents and small heaps about the size of a heel, one to a cell of 17 cm, each
+// with its own place, size and depth. Slope in xy, depth in z. And pale stones
+// of one to two centimetres, scattered few and far between.
+const trampled = `
+vec3 dice3(vec2 c){
+  vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);
+  return fract((q.xxy+q.yzz)*q.zyx);
+}
+vec3 heelMarks(vec2 at){
+  vec2 p=at/.17, base=floor(p-.5); vec3 sum=vec3(0.);
+  for(int i=0;i<4;i++){
+    vec2 cell=base+vec2(i&1,i>>1);
+    vec3 roll=dice3(cell), more=dice3(cell+71.7);
+    vec2 d=p-cell-.5-.7*(roll.xy-.5);
+    float turn=6.283*more.x, c=cos(turn), s=sin(turn);
+    vec2 long_=vec2(c,s); d-=long_*dot(d,long_)*mix(.05,.55,more.y);
+    float r=mix(.16,.42,roll.z*roll.z), q=dot(d,d)/(r*r), e=exp(-q*q);
+    float deep=(more.z>.3?1.:-.6)*mix(.3,1.,more.y);
+    sum+=deep*e*vec3(-.8*q*d/r,1.);
+  }
+  return sum;
+}
+float paleStone(vec2 at,float px){
+  vec2 p=at/.21, cell=floor(p); vec3 roll=dice3(cell+13.3);
+  if(roll.z>.34) return 0.;
+  float r=mix(.022,.055,fract(roll.z*17.)); vec2 d=p-cell-.15-.7*roll.xy; d.x*=1.35;
+  return 1.-smoothstep(.8*r,r+px*2.4,length(d));
+}
+`
 
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
@@ -168,7 +235,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${hexTiling}
+      ${groundPars}${hexTiling}${trampled}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},SETTS=${layer('setts')},GRANITE=${layer('granite')};
@@ -279,6 +346,20 @@ ${slabs}
             if(surfacePoint.x<-200.&&surfacePoint.z<0.)
               g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
             groundRough=.78; paved=1.;
+            ${
+              bank
+                ? `// Before the main gate and the Porte d'Orsay the stones were mid grey with
+            // single pale ones (A45523S, A45525, A46338S, A47920, A45693S).
+            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+141.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
+              vec2 at=surfacePoint.xz;
+              vec3 way=crossing(at,length(fwidth(at)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
+              g.colour*=way.z;
+              g.colour=mix(g.colour,vec3(.38,.372,.355),way.x);
+              g.colour=mix(g.colour,vec3(.05,.048,.045),way.y);
+              g.tilt*=1.-way.x; groundRough=mix(groundRough,.42,way.x);
+            }`
+                : ''
+            }
           } else if(paved>.5){
             ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT); else ' : ''}g=plainGround(p,dx,dy,ASPHALT);
                         float track=traffic.r-.5;
@@ -326,20 +407,18 @@ ${slabs}
             g.colour*=1.-.34*wheels;`
                 : ''
             }
-            // The dust has flaked off in places, in crisp dark patches that run with
-            // the traffic and keep together (A45486, A47154). Few near the kerb.
+            // Dust lies thicker here and thinner there, without an edge. Close by there
+            // are shallow scuffs and small pale stones (753, A45520S). The crisp dark
+            // patches in A45486 are damp left by the hose, and this road is dry.
             float px=length(fwidth(surfacePoint.xz));
-            // Layers of unlike length, turned a little, so that no comb shows from above.
-            vec4 flakeA=texture2D(wearMap,lane*vec2(.283,.077)+.03*midWear.rg), flakeB=texture2D(wearMap,mat2(.98,.17,-.17,.98)*lane*vec2(.93,.29)+.6);
-            float bare=.5*flakeA.b+.38*flakeB.b+.12*g.height;
-            float herd=smoothstep(.5,.72,texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.7+.3*slowWear.r);
-            float edge_=mix(.72,.575,herd), rag=.012+.5*px;
-            float flaked=smoothstep(edge_-rag,edge_+rag,bare)*(.3+.6*herd)*mix(.55,1.1,flakeB.g)*(1.-.55*smoothstep(.02,.07,px));
-            // The road round the esplanade kept its dust (A45551), but for a few
-            // loose bands of patches (A45486).
-            flaked*=mix(1.,smoothstep(.65,1.,herd),smoothstep(110.,150.,surfacePoint.z));
-            g.colour=mix(g.colour,g.colour*vec3(.66,.67,.7),flaked);
-            g.height-=.25*flaked*close;
+            float thin=texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.6+slowWear.r*.25+midWear.b*.15;
+            g.colour*=1.03-.1*smoothstep(.35,.8,thin);
+            if(px<.05){
+              vec3 pits=heelMarks(surfacePoint.zx*4.3)*(1.-smoothstep(.008,.03,px))*smoothstep(.3,.7,midWear.g);
+              g.tilt+=.5*pits.yx; g.colour*=1.-.13*clamp(pits.z,-.5,1.);
+              float stones=max(paleStone(surfacePoint.xz*.62,px*.62),paleStone(surfacePoint.zx*1.1+3.7,px*1.1));
+              g.colour*=1.+.5*stones*(1.-smoothstep(.015,.05,px))*smoothstep(.2,.6,midWear.b);
+            }
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;
             g.colour*=mix(.84,1.,smoothstep(.2,.44,torn));
             g.tilt*=.75;

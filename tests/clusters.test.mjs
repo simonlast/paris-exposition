@@ -64,3 +64,37 @@ test('Triangles follow the distance', () => {
   assert.ok(far < near / 4, `${near / 3} near, ${far / 3} far`)
   assert.ok(far > 0)
 })
+
+test('A flat sheet with a front and a back keeps its outline', () => {
+  const position = [],
+    index = []
+  const n = 60
+  for (let back = 0; back < 2; back++)
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) position.push(i / n, 0, j / n)
+  const at = (back, i, j) => back * (n + 1) ** 2 + i * (n + 1) + j
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const [a, b, c, d] = [
+        [i, j],
+        [i, j + 1],
+        [i + 1, j],
+        [i + 1, j + 1],
+      ]
+      index.push(at(0, ...a), at(0, ...b), at(0, ...c), at(0, ...c), at(0, ...b), at(0, ...d))
+      index.push(at(1, ...a), at(1, ...c), at(1, ...b), at(1, ...c), at(1, ...d), at(1, ...b))
+    }
+  const sheet = clusters(new Float32Array(position), new Uint32Array(index), new Float32Array(0), [])
+  let area = 0,
+    corners = 0
+  cut(sheet, 0.5, 1, 0.5, 0.01, (i) => {
+    for (let t = sheet.first[i]; t < sheet.first[i] + sheet.count[i]; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => 3 * sheet.index[t + k])
+      const u = [position[b] - position[a], position[b + 2] - position[a + 2]]
+      const v = [position[c] - position[a], position[c + 2] - position[a + 2]]
+      area += Math.abs(u[0] * v[1] - u[1] * v[0]) / 2
+      corners += 3
+    }
+  })
+  assert.ok(Math.abs(area - 2) < 1e-4, `area ${area}`)
+  assert.ok(corners < index.length / 4, `corners ${corners} of ${index.length}`)
+})

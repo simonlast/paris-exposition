@@ -1,5 +1,9 @@
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { asieFrame, asieFront, asiePavilion, asiePictures } from '../albert/asie.ts'
+import { asie } from '../albert/asiePlan.ts'
+import { colonialFrame, colonialGlass, colonialPavilion } from '../albert/colonial.ts'
+import { court, courtFrame, courtGlazes } from '../albert/court.ts'
 import { africaFrame, africaPavilion } from '../albert/africa.ts'
 import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
@@ -18,11 +22,17 @@ import { monacoGarden } from './monacoGarden.ts'
 import { monacoPool } from './monacoPlan.ts'
 import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
+import { dutchPavilion } from './netherlands.ts'
+import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
+import { dutchHall, dutchWindows } from './netherlandsHall.ts'
+import { holland } from './netherlandsPlan.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
+import { espagne } from '../outer/espagne.ts'
+import { espagneGarden } from '../outer/espagneGarden.ts'
 import { lowerQuayWalls } from '../albert/quayWalls.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { berryFarm } from '../outer/berry.ts'
@@ -93,6 +103,7 @@ export function coursFrames() {
   // as a north front is in the middle of the day.
   const mo = find('64')
   const cz = find('68')
+  const nl = find('67')
   // The Belgian tower closes the view in A46150S. Sliding the fitted house
   // along that sight line until the tower lines up puts it here.
   const house = new T.Matrix4().makeRotationY(5.71 * rad).setPosition(japanSite.x, 0, japanSite.z)
@@ -102,6 +113,7 @@ export function coursFrames() {
     czech: site(cz, czechSite.prow, 0, -90),
     japan: house,
     poland,
+    netherlands: site(nl, nl.w / 2 - holland.east, 0, 90),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -127,6 +139,8 @@ export const coursForms = {
   Sweden: () => swedenPavilion(new Form(65)),
   'Concorde gate': () => concordeGate(),
   Czechoslovakia: () => czechPavilion(),
+  Netherlands: () => dutchPavilion(),
+  'Netherlands inside': () => dutchHall(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -147,6 +161,9 @@ export const coursForms = {
   'Porte Albert Ier': porteAlbert,
   // The Cours Albert Ier, see src/albert.
   Horticulture: horticulture,
+  Asie: asiePavilion,
+  Colonial: colonialPavilion,
+  'Flower court': court,
   Afrique: africaPavilion,
   Maghreb: maghrebPavilion,
   'Maghreb green': maghrebGreen,
@@ -166,6 +183,7 @@ export const coursForms = {
   Bretagne: () => bretonHouse(),
   Berry: () => berryFarm(),
   URSS: () => ussr(),
+  Espagne: () => espagne(),
   Transformer: () => transformer(),
   'Lower quay': () => lowerQuayWalls(),
   'Maison Carde': () => cardeHouse(),
@@ -207,6 +225,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       }
       if (name === 'Britain ridge') mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
+      mesh.userData.shopGlass = finish === 'pane'
       if (mirrored) mesh.layers.enable(poolLayer)
       const reach = goodsReach[name] ?? (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
@@ -227,6 +246,11 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Sweden', frames.sweden, true)
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)
+  add('Netherlands', frames.netherlands, true)
+  add('Netherlands inside', frames.netherlands)
+  within(frames.netherlands, dutchWindows)
+  within(frames.netherlands, dutchGarden)
+  within(frames.netherlands, dutchLawn)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco, true)
   add('Monaco garden', frames.monaco, true)
@@ -250,6 +274,13 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
   add('Horticulture', hallFrame())
   add('Afrique', africaFrame())
+  add('Asie', asieFrame())
+  within(asieFrame(), asiePictures)
+  within(asieFrame().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(asie.front, 0, 0)), asieFront)
+  add('Colonial', colonialFrame())
+  within(colonialFrame(), colonialGlass)
+  add('Flower court', courtFrame())
+  within(courtFrame(), courtGlazes)
   add('Maghreb', maghrebFrame())
   add('Maghreb green', maghrebFrame())
   within(maghrebFrame(), maghrebTiles)
@@ -292,6 +323,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames["L'Art en Alsace"](), artAlsaceGarden)
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
+  within(outerFrames.Espagne(), espagneGarden)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
@@ -301,6 +333,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       .premultiply(frames.sweden),
   )
   scene.add(water)
+  for (const s of [-1, 1]) {
+    const { x0, x1, z0, z1, water: level } = holland.pool
+    const still = stillWater(x1 - x0, z1 - z0, { reach: 22 })
+    still.applyMatrix4(
+      new T.Matrix4()
+        .makeTranslation((s * (x0 + x1)) / 2, holland.lift + level, (z0 + z1) / 2)
+        .premultiply(frames.netherlands),
+    )
+    scene.add(still)
+  }
   const { x0, x1, z0, z1, notch, y } = monacoPool
   const basin = stillWater(x1 - x0, z1 - z0, { corner: notch, reach: 16 })
   basin.applyMatrix4(

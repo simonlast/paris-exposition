@@ -14,13 +14,22 @@
 
 - Iron gates beside the Diamond pavilion: posts a third slimmer, lintel an open crate with quarter discs, a round-headed board on the farther gate, and pennants laced close to the staff, all read from A47963. The scrolls on the pavilion's columns no longer repeat.
 
+- Diamond pavilion, true size: A47963 stands too close to tell size from distance, so it was fitted together with A45560S, whose camera is held by the Louvre and the wine tower. The pavilion is 8.3 m across the corners, not 7.1, with a cornice at 5.7 and the top ring at 10.6 m. The air photograph agrees. Median error 1 px over 50 points. The iron gates, terraces, kiosk and chairs moved with it, and the cameras of A47963 and A47092S.
+- Its top now has a low sheet roof with a lid on each side, the eastern one propped open as in A47092S.
+
+- Vacherot's garden again (A45514): the pergola's pillars are single shafts with one joint near the foot, the yews are slimmer and lean to the right, the flight is a broad landing and two short steps, the painted ribbons on the pots are faint, bare rose stems wander over the whole face of a pillar, and the pool's shoulder is one low wave with thin shrubs over it.
+
 ## Did not work
 
+- Glazing bars as pale as the panes, tried against the near-black ones: the judge found that the facets melted together. They are now mid grey on the sides away from the sun. Folds in the blinds were wrong too, since the plate has them flat.
 - A47222 lost its geraniums to a new pale leaf stretched to one and a half times its height. The bed is mixed again.
 - Petunias at full size hid the near pot in Vacherot's garden. A pot 46 cm across takes them at 0.62.
 
+- Fitting A45560S's camera freely with the pavilion moved the Louvre by 28 px. It has to be held.
+
 ## Open
 
-- In A45560S the Diamond pavilion looks about a tenth larger than ours, and its dome taller in proportion. A47963 looks up at it from close by and cannot tell size from distance. Fit both together before changing it.
+- A47092S has the Diamond pavilion's canvas blinds rolled up, and A45560S has them out. A47963 shows the edge of one. They are out here.
+- The brick end pavilion stands about 0.4 m too low in A47963 by the new camera. Three plates set it, so all of them need fitting again before it moves.
 - Plot 42, opposite Goldscheider, is a plain box. The air photograph shows a stepped building with four fins toward the avenue and a walled garden behind. Not identified.
 - The ground falls slightly to the south-west in A45560S, by about 0.3 m at the gateways. Ours is level.

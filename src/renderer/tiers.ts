@@ -1,6 +1,7 @@
 // Distance tiers for the dense painted forms on the south esplanade.
 // Each template is drawn once per tier for the eye, however many buildings use
 // it. A reduced copy of every instance stands in for the sun and for mirrors.
+import { recordTiers } from '../workshop/made.ts'
 import * as T from 'three'
 import { eyeCover } from './cover.ts'
 import { staticBatches } from './staticBatches.ts'
@@ -115,12 +116,16 @@ const kept = new WeakMap<T.BufferGeometry, { size: T.Vector3; shapes: T.BufferGe
 export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
   const known = kept.get(shape)
   // A turned instance can measure a hair off its size.
-  if (known && known.size.distanceTo(size) < 1e-4) return known.shapes
+  if (known && known.size.distanceTo(size) < 1e-4) {
+    recordTiers(shape, size, known.shapes)
+    return known.shapes
+  }
   const shapes = [shape]
   for (const cell of cells.slice(1)) {
     const last = shapes[shapes.length - 1]
     shapes.push(simplify(last, cell, size) ?? last)
   }
+  recordTiers(shape, size, shapes)
   return shapes
 }
 // Tiers made in advance, by the workshop or by a template that knows better

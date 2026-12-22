@@ -336,20 +336,16 @@ function westFront(f: Form) {
 
   // Doorway, a plank door folded back into a dark hall, and the name over it.
   room(f, [5.95, 0.75, 8, 3.2], -0.42, 1.5)
-  f.use('plaster', blue)
-  rim(f, rect(5.95, 0.75, 8, 3.2), rect(6.05, 0.76, 7.9, 3.1), -0.14, 0.14)
   f.at(7.86, 0, -0.4, 84, () => {
     f.use('plaster', blue, 0.92)
     f.box(-0.5, 0.78, 0, 0.9, 2.3, 0.05, 0.006)
     f.paint(blue)
     for (const y of [1.0, 1.85, 2.75]) f.box(-0.5, y, 0.03, 0.86, 0.11, 0.03, 0.006)
   })
-  // Its name is painted on the long lintel, under a blue board (A47993).
-  block(f, 7, 3.2, 0.012, 2.6, 0.42, 0.12)
-  f.use('plaster', blue)
-  f.box(7, 3.63, 0.05, 2.6, 0.2, 0.12, 0.01)
+  // Its name stands on the long lintel, small and close under the tie of the porch (A47993).
+  block(f, 6.95, 3.07, 0.012, 3.4, 0.48, 0.12)
   f.use('plaster', 0x2b2a2c)
-  letters(f, 'BRETAGNE', 7, 3.31, 0.074, 1.5, 0.19, 0.03, 0.006)
+  letters(f, 'BRETAGNE', 7.14, 3.235, 0.076, 1.3, 0.165, 0.022, 0.04)
 }
 // Granite at the north-west corner, long and short by turns (plate II-60).
 function quoins(f: Form) {
@@ -409,7 +405,7 @@ function porch(f: Form) {
   carving(f)
 
   // The front slope carried on over the steps.
-  const [l, r, out, eave] = [5.2, 8.84, 1.83, 3.06]
+  const [l, r, out, eave] = [5.2, 8.78, 1.83, 3.06]
   const head = west(0.36)
   slates(
     f,
@@ -425,15 +421,43 @@ function porch(f: Form) {
   f.use('plaster', blue)
   for (const x of [l + 0.03, r - 0.03])
     f.bar([x, eave - 0.05, out - 0.02], [x, head - 0.05, 0.34], 0.05, 0.1)
-  for (const x of [5.62, 8.42]) {
-    // Post on a small console, a long brace and a tie.
-    f.box(x, 1.72, 0.1, 0.17, 2.7, 0.17, 0.012)
-    f.box(x, 1.6, 0.1, 0.13, 0.13, 0.13, 0.03)
-    f.bar([x, 2.05, 0.14], [x, 3.02, 1.52], 0.12, 0.15)
-    f.bar([x, 3.02, 0.1], [x, 3.02, 1.72], 0.1, 0.12)
-    f.bar([x, 3.06, 0.16], [x, 3.7, 0.82], 0.09, 0.1)
+  // Two frames of a post, a tie and a brace, measured on A47993 and A45689S. The tie
+  // runs out to the rafter just over the name. The post ends in a collar and a round foot.
+  for (const x of [5.97, 8.3]) {
+    f.box(x, 2.1, 0.11, 0.17, 2.3, 0.17, 0.012)
+    f.bar([x, 3.45, 0.1], [x, 3.45, 1.36], 0.13, 0.17)
+    f.bar([x, 2.3, 0.14], [x, 3.4, 1.26], 0.13, 0.17)
+    f.box(x, 1.9, 0.11, 0.165, 0.22, 0.165, 0.03)
+    f.paint(pale)
+    f.box(x, 2.1, 0.115, 0.2, 0.13, 0.2, 0.012)
+    f.paint(blue)
   }
-  f.box((l + r) / 2, 2.97, out - 0.16, r - l, 0.12, 0.1, 0.01)
+  // The purlin half way up, its cut end left pale.
+  f.box((l + r) / 2 - 0.02, 3.62, 0.86, r - l - 0.06, 0.12, 0.12, 0.01)
+  f.paint(pale)
+  f.box(r - 0.02, 3.62, 0.86, 0.06, 0.12, 0.12, 0.01)
+  // The gutter drains by a thin pipe that comes back to the brace and follows it down.
+  f.use('metal', zinc)
+  f.tube(
+    [
+      [8.2, eave - 0.03, out + 0.07],
+      [8.3, 2.98, 1.45],
+      [8.4, 2.95, 0.92],
+      [8.4, 2.42, 0.36],
+      [8.41, 2.3, 0.24],
+      [8.41, 1.95, 0.2],
+    ],
+    0.028,
+    8,
+  )
+  f.tube(
+    [
+      [8.78, 1.5, 0.05],
+      [8.78, 0.04, 0.05],
+    ],
+    0.03,
+    8,
+  )
 }
 
 // The carved stone at the head of the steps, a man in a round hat who bends forward. Its
@@ -767,7 +791,10 @@ function lowRooms(f: Form) {
     }
     // An upright slab guards the foot of the steps. Base stones go down to the ground.
     block(f, 4.15, 0, 0.06, 0.34, 1.92, 0.62)
-    for (const [from, to] of [[0, l], [r, length]]) {
+    for (const [from, to] of [
+      [0, l],
+      [r, length],
+    ]) {
       let x = from
       while (x < to - 0.05) {
         let w = 0.55 + 0.6 * f.random()
@@ -869,8 +896,28 @@ function lowRooms(f: Form) {
       // An arm from each of the two gutters that meet here.
       f.use('zinc', zinc)
       for (const s of [-1, 1]) {
-        f.tube([[s * 0.42, 3.24, 0.68], [s * 0.42, 3.12, 0.66], [s * 0.36, 3.02, 0.5], [s * 0.2, 2.96, 0.28], [s * 0.07, 2.9, 0.18], [s * 0.06, 2.82, 0.16]], 0.04, 12)
-        f.lathe(s * 0.42, 0.68, [[3.13, 0.046], [3.19, 0.052], [3.24, 0.052]], 12)
+        f.tube(
+          [
+            [s * 0.42, 3.24, 0.68],
+            [s * 0.42, 3.12, 0.66],
+            [s * 0.36, 3.02, 0.5],
+            [s * 0.2, 2.96, 0.28],
+            [s * 0.07, 2.9, 0.18],
+            [s * 0.06, 2.82, 0.16],
+          ],
+          0.04,
+          12,
+        )
+        f.lathe(
+          s * 0.42,
+          0.68,
+          [
+            [3.13, 0.046],
+            [3.19, 0.052],
+            [3.24, 0.052],
+          ],
+          12,
+        )
       }
       f.tube(
         [
