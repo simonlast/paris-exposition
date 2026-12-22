@@ -1,11 +1,14 @@
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Form } from '../cours/form.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { bearing, front } from './plan.ts'
-import { body } from './body.ts'
+import { body, lionSites } from './body.ts'
 import { entrance } from './front.ts'
 import { italianMaterials } from './materials.ts'
 import type { ItalianFinish, Mason } from './mould.ts'
+import { keptReliefs } from './reliefs.ts'
+import { panel } from './front.ts'
 
 export type ItalianCasting = { finish: ItalianFinish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
 // Finished shapes, one per material. The workshop casts them ahead of time.
@@ -33,4 +36,29 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
     mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
   }
+  // Medallions on the piers, the Victories, their gilded parts and a lion head.
+  keptReliefs()?.forEach(({ geometry, matrix }, k) => {
+    const material = materials[k === 3 ? 'gilt' : 'marble']
+    const sites = k === 4 ? lionSites() : [[0, 0, k > 1 ? panel : 0, 0]]
+    const placed = sites.map(([x, y, z, turn]) => {
+      const g = geometry.clone()
+      // Full-size positions, because a turned copy would leave the packed range.
+      g.setAttribute(
+        'position',
+        new T.Float32BufferAttribute(geometry.getAttribute('position').array, 3),
+      )
+      return g.applyMatrix4(
+        new T.Matrix4()
+          .makeRotationY((-turn * Math.PI) / 180)
+          .setPosition(x, y, z)
+          .multiply(new T.Matrix4().makeTranslation(0, 0, k === 4 ? 0.04 : 0))
+          .multiply(matrix),
+      )
+    })
+    const mesh = new T.Mesh(placed.length > 1 ? mergeGeometries(placed)! : placed[0], material)
+    mesh.name = 'Italy · relief ' + k
+    mesh.applyMatrix4(frame)
+    mesh.castShadow = mesh.receiveShadow = true
+    scene.add(mesh)
+  })
 }

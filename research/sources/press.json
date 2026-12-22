@@ -1,0 +1,526 @@
+{
+ "pc-belgium": {
+  "type": "photograph",
+  "title": "Pavillon de la Belgique",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_de_la_Belgique.jpg",
+  "licence": "Public domain",
+  "shows": "The main front and the tower.",
+  "supports": [
+   "75"
+  ],
+  "image": "photos/archive/belgium.jpg"
+ },
+ "pc-belgium-dining": {
+  "type": "photograph",
+  "title": "Pavillon de la Belgique · dining room",
+  "maker": "Photograph after Philippe Wolfers",
+  "date": "1925",
+  "archive": "Universiteitsbibliotheek Gent",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_internationale_des_arts_d%C3%A9coratifs_et_industriels_modernes_%C3%A0_Paris._Pavillon_de_la_Belgique._Salle_%C3%A0_manger_1925_barcode_800000047989.jpg",
+  "licence": "Public domain",
+  "shows": "The dining room designed by Philippe Wolfers.",
+  "supports": [
+   "75"
+  ],
+  "image": "photos/archive/belgium-dining.jpg"
+ },
+ "pc-bridge-end-night": {
+  "type": "photograph",
+  "title": "The esplanade at night, by the bridge",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_du_pont_Alexandre_III_-_btv1b53149110m.jpg",
+  "licence": "Public domain",
+  "shows": "An eight-sided pavilion lit from inside, with the bridge entrance behind.",
+  "supports": [
+   "view-esplanade"
+  ],
+  "image": "photos/archive/bridge-end-night.jpg"
+ },
+ "pc-champagne-tower": {
+  "type": "photograph",
+  "title": "Pavillon du Mobilier and the Champagne tower",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_du_mobilier_%26_tour_de_Champagne.jpg",
+  "licence": "Public domain",
+  "shows": "A pergola and planting, with the tower behind.",
+  "supports": [
+   "6"
+  ],
+  "image": "photos/archive/champagne-tower.jpg"
+ },
+ "pc-concorde": {
+  "type": "photograph",
+  "title": "Porte de la Concorde",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-entr%C3%A9e_Place_de_la_Concorde.jpg",
+  "licence": "Public domain",
+  "shows": "The tall brick piers and the statue.",
+  "supports": [
+   "C"
+  ],
+  "image": "photos/archive/concorde.jpg"
+ },
+ "pc-esplanade-day": {
+  "type": "photograph",
+  "title": "The esplanade des Invalides from above",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b53147853k.jpg",
+  "licence": "Public domain",
+  "shows": "The whole esplanade by day, with the four towers.",
+  "supports": [
+   "view-esplanade",
+   "6"
+  ]
+ },
+ "pc-esplanade-gate": {
+  "type": "photograph",
+  "title": "Porte d’honneur and the avenue to the esplanade",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_principale%29_-_btv1b531491023.jpg",
+  "licence": "Public domain",
+  "shows": "The main gate, with its lawn, trees and signs.",
+  "supports": [
+   "H"
+  ],
+  "image": "photos/archive/esplanade-gate.jpg"
+ },
+ "pc-esplanade-general": {
+  "type": "photograph",
+  "title": "The esplanade des Invalides",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-vue_esplanade_des_Invalides.jpg",
+  "licence": "Public domain",
+  "shows": "The whole esplanade from the Invalides end.",
+  "supports": [
+   "view-esplanade"
+  ],
+  "image": "photos/archive/esplanade-general.jpg"
+ },
+ "pc-esplanade-night": {
+  "type": "photograph",
+  "title": "The esplanade des Invalides at night",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides_-_btv1b53149112h.jpg",
+  "licence": "Public domain",
+  "shows": "Lit roofs and towers, with the glass roofs of the galleries.",
+  "supports": [
+   "view-esplanade",
+   "6"
+  ],
+  "image": "photos/archive/esplanade-night.jpg"
+ },
+ "pc-esplanade-night-2": {
+  "type": "photograph",
+  "title": "The esplanade at night, towards the river",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_du_pont_Alexandre_III_-_btv1b53149101n.jpg",
+  "licence": "Public domain",
+  "shows": "The lit pavilions and wet roads after dark.",
+  "supports": [
+   "view-esplanade"
+  ],
+  "image": "photos/archive/esplanade-night-2.jpg"
+ },
+ "pc-formose": {
+  "type": "photograph",
+  "title": "Restaurant chinois The Formose",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-Restaurant_chinois_The_Formose.jpg",
+  "licence": "Public domain",
+  "shows": "The terrace on its timber stilts.",
+  "supports": [
+   "view-river"
+  ],
+  "image": "photos/archive/formose.jpg"
+ },
+ "pc-fountain-avenue": {
+  "type": "photograph",
+  "title": "The Lalique fountain and the avenue",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-vue_g%C3%A9n%C3%A9rale.jpg",
+  "licence": "Public domain",
+  "shows": "The fountain, the towers and the crowd on the axis.",
+  "supports": [
+   "9",
+   "view-esplanade"
+  ],
+  "image": "photos/archive/fountain-avenue.jpg"
+ },
+ "pc-gate-above": {
+  "type": "photograph",
+  "title": "The Porte d’honneur and the esplanade from above",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b531478793.jpg",
+  "licence": "Public domain",
+  "shows": "Looking over the gate towards the Invalides.",
+  "supports": [
+   "view-esplanade",
+   "H"
+  ]
+ },
+ "pc-greece-opening": {
+  "type": "photograph",
+  "title": "Opening of the Greek pavilion",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:13-6-25%2C_inauguration_du_pavillon_grec_%28%C3%A0_l%27exposition_des_Arts_d%C3%A9coratifs%29%2C_Politis_%28en_chapeau_melon%2C_au_centre%29_-_btv1b531505216.jpg",
+  "licence": "Public domain",
+  "shows": "The arched door and its lettering, 13 June 1925.",
+  "supports": [
+   "80"
+  ],
+  "image": "photos/archive/greece-opening.jpg"
+ },
+ "pc-italy": {
+  "type": "photograph",
+  "title": "Pavillon de l’Italie",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_de_l%27Italie.jpg",
+  "licence": "Public domain",
+  "shows": "The front and one side.",
+  "supports": [
+   "83"
+  ],
+  "image": "photos/archive/italy.jpg"
+ },
+ "pc-japan": {
+  "type": "photograph",
+  "title": "Pavillon du Japon",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_du_Japon.jpg",
+  "licence": "Public domain",
+  "shows": "The street side with its fence.",
+  "supports": [
+   "62"
+  ],
+  "image": "photos/archive/japan.jpg"
+ },
+ "pc-lafayette": {
+  "type": "photograph",
+  "title": "La Maîtrise · Galeries Lafayette",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_des_Galeries_Lafayette.jpg",
+  "licence": "Public domain",
+  "shows": "The steps, statues and sunburst window.",
+  "supports": [
+   "40"
+  ],
+  "image": "photos/archive/lafayette.jpg"
+ },
+ "pc-lyon": {
+  "type": "photograph",
+  "title": "Pavillon de Lyon et Saint-Étienne",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_de_Lyon_%26_Saint-Etienne.jpg",
+  "licence": "Public domain",
+  "shows": "The front with its stepped lantern.",
+  "supports": [
+   "15"
+  ],
+  "image": "photos/archive/lyon.jpg"
+ },
+ "pc-lyon-elevation": {
+  "type": "drawing",
+  "title": "Pavillon de Lyon · elevation",
+  "maker": "Tony Garnier",
+  "date": "1925",
+  "archive": "Musée des Beaux-Arts de Lyon",
+  "link": "https://commons.wikimedia.org/wiki/File:Garnier-Tony%2C_pavillon_de_Lyon_%C3%A0_l%27exposition_1925_%282%29.jpg",
+  "licence": "CC BY-SA 4.0",
+  "shows": "The architect’s own elevation of the main front.",
+  "supports": [
+   "15"
+  ],
+  "image": "photos/archive/lyon-elevation.jpg"
+ },
+ "pc-lyon-inside": {
+  "type": "drawing",
+  "title": "Pavillon de Lyon · interior",
+  "maker": "Tony Garnier",
+  "date": "1925",
+  "archive": "Musée des Beaux-Arts de Lyon",
+  "link": "https://commons.wikimedia.org/wiki/File:Garnier-Tony%2C_pavillon_de_Lyon%2C_projet.jpg",
+  "licence": "CC BY-SA 4.0",
+  "shows": "The architect’s drawing of the columns and the grille.",
+  "supports": [
+   "15"
+  ],
+  "image": "photos/archive/lyon-inside.jpg"
+ },
+ "pc-lyon-view": {
+  "type": "drawing",
+  "title": "Pavillon de Lyon · drawing",
+  "maker": "Tony Garnier",
+  "date": "1925",
+  "archive": "Musée des Beaux-Arts de Lyon",
+  "link": "https://commons.wikimedia.org/wiki/File:Garnier-Tony%2C_pavillon_de_Lyon_%C3%A0_l%27exposition_1925_%281%29.jpg",
+  "licence": "CC BY-SA 4.0",
+  "shows": "The architect’s own perspective.",
+  "supports": [
+   "15"
+  ],
+  "image": "photos/archive/lyon-view.jpg"
+ },
+ "pc-metiers-court": {
+  "type": "photograph",
+  "title": "Cour des métiers and the Lalique fountain",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-cour_des_M%C3%A9tiers_%26_Fontaine_lumineuse.jpg",
+  "licence": "Public domain",
+  "shows": "The colonnade, with the Invalides dome behind.",
+  "supports": [
+   "1",
+   "9"
+  ],
+  "image": "photos/archive/metiers-court.jpg"
+ },
+ "pc-monaco-road": {
+  "type": "photograph",
+  "title": "Opening of the Monaco pavilion",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:12-6-25%2C_inauguration_du_pavillon_de_Monaco_aux_Arts_d%C3%A9coratifs_-_btv1b531505144.jpg",
+  "licence": "Public domain",
+  "shows": "The road beside the pavilion, 12 June 1925.",
+  "supports": [
+   "64"
+  ],
+  "image": "photos/archive/monaco-road.jpg"
+ },
+ "pc-monaco-steps": {
+  "type": "photograph",
+  "title": "On the steps of the Monaco pavilion",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:12-6-25%2C_le_prince_et_la_princesse_de_Monaco_%28Charlotte%29_inaugurent_le_pavillon_de_Monaco_%28%C3%A0_l%27exposition_des_Arts_d%C3%A9coratifs%29_-_btv1b53150519c.jpg",
+  "licence": "Public domain",
+  "shows": "The door surround, the steps and a large vase, 12 June 1925.",
+  "supports": [
+   "64"
+  ],
+  "image": "photos/archive/monaco-steps.jpg"
+ },
+ "pc-netherlands": {
+  "type": "photograph",
+  "title": "Pavillon des Pays-Bas",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_de_la_Hollande.jpg",
+  "licence": "Public domain",
+  "shows": "The mural over the entrance and the carved posts.",
+  "supports": [
+   "67"
+  ],
+  "image": "photos/archive/netherlands.jpg"
+ },
+ "pc-netherlands-hall": {
+  "type": "photograph",
+  "title": "Pavillon des Pays-Bas · hall",
+  "maker": "",
+  "date": "1925",
+  "archive": "Het Nieuwe Instituut",
+  "link": "https://commons.wikimedia.org/wiki/File:PaviljoenParijs.jpg",
+  "licence": "CC BY-SA 2.0",
+  "shows": "Seating, panelling and the high windows.",
+  "supports": [
+   "67"
+  ],
+  "image": "photos/archive/netherlands-hall.jpg"
+ },
+ "pc-nympheas": {
+  "type": "photograph",
+  "title": "Jardin des Nymphéas",
+  "maker": "",
+  "date": "1925",
+  "archive": "Département des Hauts-de-Seine",
+  "link": "https://commons.wikimedia.org/wiki/File:Carte_postale_-_S%C3%A8vres_-_Exposition_Internationale_des_Arts_D%C3%A9coratifs.jpg",
+  "licence": "Etalab 2.0",
+  "shows": "Laprade’s stepped arch, with the great Sèvres vases behind.",
+  "supports": [
+   "37a",
+   "37"
+  ],
+  "image": "photos/archive/nympheas.jpg"
+ },
+ "pc-poland": {
+  "type": "photograph",
+  "title": "Pavillon de la Pologne",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_de_Pologne.jpg",
+  "licence": "Public domain",
+  "shows": "The entrance and the glazed spire.",
+  "supports": [
+   "66"
+  ],
+  "image": "photos/archive/poland.jpg"
+ },
+ "pc-poland-court": {
+  "type": "photograph",
+  "title": "Musicians in the Polish pavilion",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:25-5-25%2C_exposition_des_arts_d%C3%A9coratifs%2C_M._Doumergue_au_pavillon_de_Pologne_-_btv1b53147860n.jpg",
+  "licence": "Public domain",
+  "shows": "Two of the city arms in sgraffito on the walls of the court, 25 May 1925.",
+  "supports": [
+   "66"
+  ],
+  "image": "photos/archive/poland-court.jpg"
+ },
+ "pc-poland-court-2": {
+  "type": "photograph",
+  "title": "Polish musicians at the pavilion",
+  "maker": "Agence Meurisse",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_Arts_d%C3%A9coratifs_-_musiciens_polonais_en_costumes_du_pays_-_btv1b9024244z.jpg",
+  "licence": "Public domain",
+  "shows": "The court wall behind the musicians.",
+  "supports": [
+   "66"
+  ],
+  "image": "photos/archive/poland-court-2.jpg"
+ },
+ "pc-pomone": {
+  "type": "photograph",
+  "title": "Pomone · Au Bon Marché",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_du_Bon_March%C3%A9.jpg",
+  "licence": "Public domain",
+  "shows": "The front with its large grille.",
+  "supports": [
+   "48"
+  ],
+  "image": "photos/archive/pomone.jpg"
+ },
+ "pc-primavera": {
+  "type": "photograph",
+  "title": "Primavera · Printemps",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_du_Printemps.jpg",
+  "licence": "Public domain",
+  "shows": "The two planted pillars and the studded dome.",
+  "supports": [
+   "47"
+  ],
+  "image": "photos/archive/primavera.jpg"
+ },
+ "pc-river-night": {
+  "type": "photograph",
+  "title": "The Seine at night",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_vue_sur_la_Seine%2C_le_pont_Alexandre_III_et_le_Grand_Palais_-_btv1b531491112.jpg",
+  "licence": "Public domain",
+  "shows": "The lit fountain on the river, the bridge and the Grand Palais.",
+  "supports": [
+   "view-river",
+   "61"
+  ],
+  "image": "photos/archive/river-night.jpg"
+ },
+ "pc-sevres-night": {
+  "type": "photograph",
+  "title": "Sèvres at night",
+  "maker": "",
+  "date": "1925",
+  "archive": "Département des Hauts-de-Seine",
+  "link": "https://commons.wikimedia.org/wiki/File:Carte_postale_-_S%C3%A8vres_-_Exposition_Internationale_des_Arts_D%C3%A9coratifs_-_Paris_1925_-_Les_illuminations._La_Manufacture_Nationle_de_S%C3%A8vres_%28P._Patout_et_Ventre%2C_architecte%29..jpg",
+  "licence": "Etalab 2.0",
+  "shows": "The great vases lit from below.",
+  "supports": [
+   "37"
+  ],
+  "image": "photos/archive/sevres-night.jpg"
+ },
+ "pc-sweden": {
+  "type": "photograph",
+  "title": "Pavillon de la Suède",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_de_Su%C3%A8de.jpg",
+  "licence": "Public domain",
+  "shows": "The columned front, the basin and the urn.",
+  "supports": [
+   "65"
+  ],
+  "image": "photos/archive/sweden.jpg"
+ },
+ "pc-theatre": {
+  "type": "photograph",
+  "title": "Le théâtre",
+  "maker": "LIP · Paris et ses merveilles",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-le_th%C3%A9%C3%A2tre.jpg",
+  "licence": "Public domain",
+  "shows": "The theatre from above, with the street beside the esplanade.",
+  "supports": [
+   "2",
+   "view-esplanade"
+  ],
+  "image": "photos/archive/theatre.jpg"
+ },
+ "pc-ussr": {
+  "type": "photograph",
+  "title": "Pavillon de l’URSS",
+  "maker": "",
+  "date": "1925",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:Pavillon_de_l%27URSS_Paris_%281925%29.jpg",
+  "licence": "Public domain",
+  "shows": "The diagonal stair and the glass front.",
+  "supports": [
+   "84"
+  ],
+  "image": "photos/archive/ussr.jpg"
+ }
+}
