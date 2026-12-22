@@ -37,11 +37,11 @@ export function pelargonium(
   {
     shoots = 7,
     heads = 4,
-    leaves = 15,
-    leaf = 0.036,
+    leaves = 17,
+    leaf = 0.039,
     height = 0.3,
-    dark = [0.05, 0.088, 0.034],
-    fresh = [0.2, 0.275, 0.11],
+    dark = [0.08, 0.12, 0.06],
+    fresh = [0.29, 0.355, 0.195],
     lean = 1,
   }: Zonal = {},
 ) {
@@ -90,7 +90,7 @@ export function pelargonium(
     // Heads stand clear of the leaves on long bare stalks.
     w.part(3, k)
     const { p } = along(path, 0.92)
-    const lift = V(Math.cos(a + 0.6) * 0.05, 0.075 + 0.075 * w.rnd(), Math.sin(a + 0.6) * 0.05)
+    const lift = V(Math.cos(a + 0.6) * 0.05, 0.045 + 0.085 * w.rnd(), Math.sin(a + 0.6) * 0.05)
     const top = p.clone().add(lift.add(V(w.jit(0.03), 0, w.jit(0.03))))
     w.stem(
       [
@@ -115,17 +115,17 @@ export function pelargonium(
 // flowers among hanging buds, at 0, to a full ball at 1.
 export function umbel(w: Weave, key: number, at: V, axis: V, stage: number) {
   const full = smooth(0.35 + 1.1 * stage)
-  const size = 0.024 + 0.014 * full
+  const size = (0.022 + 0.016 * full) * (0.85 + 0.3 * w.rnd())
   const q = new T.Quaternion().setFromUnitVectors(up, axis)
   // From across a lawn a head is a single spot of colour.
-  const n = w.coarse > 9 ? 1 : w.coarse > 1 ? 9 : Math.round((w.fine ? 32 : 25) * (0.3 + 0.7 * full))
+  const n = w.coarse > 9 ? 1 : w.coarse > 1 ? 14 : Math.round((w.fine ? 25 : 19) * (0.3 + 0.7 * full))
   for (let i = 0; i < n; i++) {
     w.part(4, key, i)
-    const y = n === 1 ? 1 : 1 - (1.28 * (i + 0.5)) / n,
+    const y = n === 1 ? 1 : 1 - (1.08 * (i + 0.5)) / n,
       r = Math.sqrt(Math.max(0, 1 - y * y)),
       a = i * 2.39996
     const d = V(Math.cos(a) * r, y, Math.sin(a) * r).applyQuaternion(q)
-    const p = at.clone().addScaledVector(d, size * (0.72 + 0.5 * w.rnd()) * (1 - 0.18 * Math.max(0, y)))
+    const p = at.clone().addScaledVector(d, size * (0.66 + 0.62 * w.rnd()) * (1 - 0.32 * Math.max(0, y)))
     if (w.fine) w.stem([at, p], 0.0009, 0.0007, [0.24, 0.2, 0.1], 0.6, 0.7)
     const face = d
       .clone()
@@ -134,7 +134,7 @@ export function umbel(w: Weave, key: number, at: V, axis: V, stage: number) {
     w.floret(
       p,
       face,
-      w.coarse > 9 ? 0.012 : w.coarse > 1 ? size * 0.29 : 0.0145 + 0.004 * w.rnd(),
+      w.coarse > 9 ? 0.012 : w.coarse > 1 ? size * 0.2 : 0.0145 + 0.004 * w.rnd(),
       white(w),
       // Lower florets are shaded by the upper ones.
       0.5 + 0.5 * smooth(0.5 + 0.6 * y),
@@ -155,10 +155,10 @@ export function umbel(w: Weave, key: number, at: V, axis: V, stage: number) {
 // A45691: a few bare woody stems, leaves only towards the ends and a head or
 // two at different stages. 62 cm high before scaling.
 export function leggy(w: Weave) {
-  const dark: Rgb = [0.058, 0.088, 0.045],
-    fresh: Rgb = [0.19, 0.245, 0.12]
+  const dark: Rgb = [0.075, 0.105, 0.062],
+    fresh: Rgb = [0.23, 0.28, 0.165]
   w.part(0)
-  const stems = 3 + Math.floor(2 * w.rnd())
+  const stems = 4 + Math.floor(2 * w.rnd())
   const first = w.rnd() * 6.3
   for (let k = 0; k < stems; k++) {
     w.part(1, k)
@@ -167,7 +167,7 @@ export function leggy(w: Weave) {
     const tall = k ? 0.2 + 0.26 * w.rnd() : 0.5 + 0.07 * w.rnd()
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.03), bearing(a, 1 / lean), tall, 7, 0.2, -0.07)
     w.stem(path, 0.0075, 0.0038, [0.15, 0.125, 0.07], 0.75)
-    const leaves = Math.round(26 * tall + 6)
+    const leaves = Math.round(36 * tall + 9)
     for (let i = 0; i < leaves; i++) {
       if (w.part(2, k, i) >= 1) continue
       const t = 0.22 + (0.78 * (i + 0.9 * w.rnd())) / leaves
@@ -190,7 +190,7 @@ export function leggy(w: Weave) {
         at,
         bearing(b, -0.6 * droop).normalize(),
         face,
-        (0.019 + 0.027 * age) * (0.75 + 0.45 * w.rnd()),
+        (0.021 + 0.031 * age) * (0.75 + 0.45 * w.rnd()),
         c,
         access,
         0.35,
@@ -216,22 +216,22 @@ export function leggy(w: Weave) {
 // spires of buds with open flowers up one side. A45593S, left foreground,
 // where many slender spires stand close together. 1.25 m before scaling.
 export function hollyhock(w: Weave) {
-  const dull: Rgb = [0.15, 0.2, 0.095],
-    pale: Rgb = [0.4, 0.45, 0.27]
+  const dull: Rgb = [0.19, 0.235, 0.14],
+    pale: Rgb = [0.46, 0.5, 0.36]
   for (let k = 0; k < 6; k++) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.6)
     const lean = 0.03 + 0.17 * w.rnd()
     const tall = k ? 0.5 + 0.62 * w.rnd() : 1.25
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.09), bearing(a, 1 / lean), tall, 8, 0.05, 0)
-    w.stem(path, 0.0075, 0.0026, [0.25, 0.3, 0.13], 0.85, 0.6)
-    const leaves = 15
+    w.stem(path, 0.009, 0.0032, [0.4, 0.44, 0.27], 0.9, 0.6)
+    const leaves = 26
     for (let i = 0; i < leaves; i++) {
       if (w.part(2, k, i) >= 1) continue
-      const t = 0.04 + (0.74 * (i + 0.7 * w.rnd())) / leaves
+      const t = 0.04 + (0.84 * (i + 0.7 * w.rnd())) / leaves
       const b = i * 2.39996 + a + w.jit(0.4)
       const { p } = along(path, t)
-      const reach = 0.2 * (1 - t) ** 1.4 * (0.6 + 0.6 * w.rnd()) + 0.03
+      const reach = 0.17 * (1 - t) ** 1.2 * (0.6 + 0.6 * w.rnd()) + 0.03
       const at = p.clone().add(bearing(b, 0.55).multiplyScalar(reach))
       if (w.coarse === 1) w.stem([p, at], 0.0028, 0.0018, [0.25, 0.3, 0.13], 0.6)
       const face = bearing(b, 1.25).add(V(w.jit(0.5), w.jit(0.3), w.jit(0.5))).normalize()
@@ -239,11 +239,11 @@ export function hollyhock(w: Weave) {
         at,
         bearing(b, -0.35).normalize(),
         face,
-        (0.085 * (1 - t) ** 1.2 + 0.024) * (0.75 + 0.45 * w.rnd()),
+        (0.048 * (1 - t) + 0.021) * (0.75 + 0.45 * w.rnd()),
         w.rnd() < 0.06 ? [0.42, 0.38, 0.16] : mix(dull, pale, w.rnd()),
         0.26 + 0.74 * smooth(p.y / 0.55 + 1.2 * reach),
         0.4,
-        { rim: 13, lobes: 5, cup: -0.14, kind: Kind.palmate, cut: 0.24 },
+        { rim: 13, lobes: 5, cup: -0.14, kind: Kind.palmate, cut: 0.13 },
       )
     }
     // Spire. Buds crowd the top, open flowers sit below them, seed below those.
@@ -258,9 +258,9 @@ export function hollyhock(w: Weave) {
       const out = bearing(b, 0.45).normalize()
       const plump = 1.5 - 1.05 * s
       const at = p.clone().addScaledVector(out, 0.016 + 0.014 * plump)
-      if (s < 0.72 && s > 0.1 && w.rnd() < 0.1) {
-        const face = bearing(b, 0.25).normalize()
-        w.floret(at, face, 0.034 + 0.012 * w.rnd(), white(w, 0.16), 1, 0.8, { wide: 1.25, curl: 0.45 })
+      if (s < 0.72 && s > 0.1 && w.rnd() < 0.09) {
+        const face = bearing(b, 0.25).add(V(w.jit(0.5), w.jit(0.3), w.jit(0.5))).normalize()
+        w.floret(at, face, (0.025 + 0.012 * w.rnd()) / (w.coarse > 1 ? w.grown : 1), white(w, 0.2), 1, 0.8, { wide: 1.2, curl: 0.75 })
         if (w.fine) w.stem([at, at.clone().addScaledVector(face, 0.017)], 0.0035, 0.002, [0.7, 0.62, 0.24], 1, 0.8)
         continue
       }
@@ -297,8 +297,8 @@ export function hollyhock(w: Weave) {
 // Nasturtiums: parasol leaves at every height on thin stalks, with open
 // flowers among them. The ragged ribbon in A45593S.
 export function nasturtium(w: Weave) {
-  const mid: Rgb = [0.13, 0.2, 0.065],
-    pale: Rgb = [0.35, 0.42, 0.18]
+  const mid: Rgb = [0.17, 0.235, 0.1],
+    pale: Rgb = [0.42, 0.48, 0.26]
   const leaves = 62
   for (let i = 0; i < leaves; i++) {
     if (w.part(1, i) >= 1) continue
@@ -327,12 +327,12 @@ export function nasturtium(w: Weave) {
     w.part(2, i)
     const a = i * 2.39996 + 1,
       r = 0.215 * Math.sqrt((i + 0.5) / flowers)
-    const h = (0.185 + 0.075 * w.rnd()) * (1.12 - 1.5 * r)
+    const h = (0.165 + 0.085 * w.rnd()) * (1.12 - 1.5 * r)
     const at = V(Math.cos(a) * r, h, Math.sin(a) * r)
     const face = bearing(a, 1.2).add(V(w.jit(0.6), 0, w.jit(0.6))).normalize()
     if (w.coarse === 1) w.stem([V(at.x * 0.7, 0.03, at.z * 0.7), at], 0.0013, 0.0011, [0.3, 0.33, 0.14], 0.6, 0.5)
     // A deep cup: the petals stand up from a narrow throat.
-    w.floret(at, face, (0.024 + 0.008 * w.rnd()) / (w.coarse > 1 ? w.grown * 0.88 : 1), white(w, 0.3), 1, 0.6, { wide: 0.95, curl: 0.5 })
+    w.floret(at, face, (0.019 + 0.007 * w.rnd()) / (w.coarse > 1 ? w.grown * 0.88 : 1), white(w, 0.3), 1, 0.6, { wide: 0.95, curl: 0.5 })
   }
 }
 
@@ -372,7 +372,7 @@ export function lobelia(w: Weave) {
       const face = bearing(b, 1).add(V(w.jit(0.4), 0, w.jit(0.4))).normalize()
       const at = p.clone().addScaledVector(face, 0.009)
       if (w.coarse > 1) {
-        w.floret(at, face, 0.0085, white(w, 0.35), 0.9, 0.4)
+        w.floret(at, face, 0.0062, white(w, 0.35), 0.9, 0.4)
         continue
       }
       // Three broad lobes below, two narrow ones above.
@@ -509,15 +509,15 @@ export function salvia(w: Weave) {
 // Blood-leaf, a bedding plant grown for dark red foliage: round puckered
 // leaves in pairs, 30 cm high. The front band in A46194S.
 export function bloodleaf(w: Weave) {
-  const dark: Rgb = [0.055, 0.018, 0.022],
-    fresh: Rgb = [0.27, 0.075, 0.07]
+  const dark: Rgb = [0.05, 0.022, 0.02],
+    fresh: Rgb = [0.21, 0.085, 0.06]
   for (let k = 0; k < 13; k++) {
     w.part(1, k)
     const a = k * 2.39996,
       r = 0.16 * Math.sqrt((k + 0.3) / 13)
     const tall = (0.24 + 0.1 * w.rnd()) * (1.1 - 1.4 * r)
     const path = shoot(w, V(Math.cos(a) * r * 0.5, 0, Math.sin(a) * r * 0.5), bearing(a, 0.4 / r), tall, 5, 0.08, 0)
-    w.stem(path, 0.0032, 0.0018, [0.2, 0.04, 0.045], 0.6, 0.3)
+    if (w.coarse === 1) w.stem(path, 0.0032, 0.0018, [0.14, 0.04, 0.04], 0.6, 0.3)
     for (let i = 0; i < 14; i++) {
       if (w.part(2, k, i) >= 1) continue
       const t = 0.18 + (0.82 * Math.floor(i / 2) * 2) / 13,
@@ -584,7 +584,7 @@ export function dahlia(w: Weave) {
     const top = path[path.length - 1]
     const face = bearing(a + w.jit(1), 0.9 + 0.8 * w.rnd()).normalize()
     if (w.coarse > 1) {
-      w.floret(top, face, 0.032, white(w), 1, 0.7)
+      w.floret(top, face, 0.031 / w.grown, white(w, 0.3), 1, 0.7)
       continue
     }
     for (const [row, petals] of w.fine
@@ -700,7 +700,7 @@ export function daisy(w: Weave) {
     w.part(3, i)
     const face = bearing(a, 2).add(V(w.jit(0.35), 0, w.jit(0.35))).normalize()
     if (w.coarse > 1) {
-      w.floret(top, face, 0.022, white(w, 0.06), 1, 0.7)
+      w.floret(top, face, 0.026 / Math.min(w.grown, 2), white(w, 0.06), 1, 0.7)
       continue
     }
     w.floret(top, face, 0.025, white(w, 0.08), 1, 0.7, { petals: w.fine ? 15 : 7, wide: w.fine ? 0.32 : 0.8, curl: 0.12 })
@@ -749,7 +749,7 @@ export function standardRose(w: Weave) {
     const top = path[path.length - 1]
     const face = bearing(a, 0.8 + w.rnd()).normalize()
     if (w.coarse > 1) {
-      w.floret(top, face, 0.03, white(w), 1, 0.7)
+      w.floret(top, face, 0.031 / w.grown, white(w, 0.3), 1, 0.7)
       continue
     }
     // Rows of petals close over the heart.
@@ -763,5 +763,47 @@ export function standardRose(w: Weave) {
         0.7,
         { petals: 5, wide: 1.25, curl: 0.3 + 0.35 * row },
       )
+  }
+}
+
+// Dwarf box set close as an edging, 34 cm high and once clipped. Shoots fan out
+// from the root and each ends at its own height. A47957S, along the grass.
+export function edging(w: Weave) {
+  const dark: Rgb = [0.062, 0.09, 0.032],
+    fresh: Rgb = [0.25, 0.3, 0.115]
+  const shoots = 42
+  for (let k = 0; k < shoots; k++) {
+    w.part(1, k)
+    const a = k * 2.39996,
+      r = Math.sqrt((k + 0.4) / shoots)
+    // A rounded block, leafy to the ground at its sides.
+    const top = V(
+      Math.cos(a) * 0.17 * r + w.jit(0.015),
+      (0.32 - 0.16 * r ** 7) * (0.93 + 0.12 * w.rnd()) + (w.rnd() < 0.08 ? 0.035 : 0),
+      Math.sin(a) * 0.17 * r + w.jit(0.015),
+    )
+    // The outer ones lie along the ground first and hide the foot.
+    const from = V(top.x * 0.96, 0, top.z * 0.96)
+    const path = [from, V(top.x * 1.04, 0.5 * top.y, top.z * 1.04), top]
+    if (w.coarse === 1) w.stem(path, 0.0026, 0.0012, [0.13, 0.12, 0.06], 0.4, 0.05)
+    const young = w.rnd()
+    for (let i = 0; i < 16; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = (i + w.rnd()) / 16,
+        b = Math.floor(i / 2) * 1.57 + (i % 2) * Math.PI + k
+      const { p } = along(path, t)
+      const size = 0.0235 * (0.8 + 0.4 * w.rnd())
+      const rim = Math.hypot(p.x, p.z) / 0.17
+      w.oval(
+        p,
+        bearing(b, 0.3 + 0.7 * t).normalize(),
+        bearing(b, 1.6).add(V(w.jit(0.5), 0, w.jit(0.5))).normalize(),
+        size,
+        0.62 * size,
+        mix(dark, fresh, 0.5 * t * t * young + 0.4 * w.rnd()),
+        0.16 + 0.84 * smooth(0.75 * (p.y / 0.3) ** 1.5 + 0.55 * rim * rim),
+        0.08 * t,
+      )
+    }
   }
 }

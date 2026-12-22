@@ -241,8 +241,13 @@ export class Weave {
     const n = face.clone().addScaledVector(along, -face.dot(along)).normalize()
     const side = V(0, 0, 0).crossVectors(along, n)
     const r = radius * this.grown
-    if (this.coarse > 1) rim = this.coarse > 9 ? 5 : 7
-    else if (this.fine) rim = lobes ? 4 * lobes : Math.round(1.6 * rim)
+    // Too few corners to follow the lobes would make a star of the leaf.
+    if (this.coarse > 1) {
+      rim = this.coarse > 9 ? 5 : 9
+      lobes = 0
+      cut *= 0.5
+    }
+    if (this.fine) rim = lobes ? 4 * lobes : Math.round(1.6 * rim)
     const heart = this.vertex(at, n, c, access * 0.85, swing, kind, [0, 0])
     const phase = this.rnd() * 6.3
     const first = heart + 1
@@ -277,6 +282,12 @@ export class Weave {
   }
   // Three-sided stem through the given points.
   stem(path: V[], from: number, to: number, c: Rgb, access: number, swing = 0) {
+    // Beyond the bed's edge a stalk is thinner than a pixel, and a trunk is
+    // three points.
+    if (this.coarse > 9) {
+      if (from < 0.006) return
+      if (path.length > 3) path = [path[0], path[path.length >> 1], path[path.length - 1]]
+    }
     // Only the closest plants show that a stalk is round and bent.
     const sides = this.coarse > 1 || (from < 0.0032 && !this.fine) ? 2 : 3
     if (from < 0.0032 && !this.fine && path.length > 2) path = [path[0], path[path.length - 1]]

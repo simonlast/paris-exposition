@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
-import { cone, dice, hedge, lawn } from './gardens.ts'
+import { cone, dice, lawn } from './gardens.ts'
 import { box, group } from './kit.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
@@ -8,8 +8,9 @@ import { box, group } from './kit.ts'
 // metre between neighbours. What grew in them is in A47957S and A45549S.
 
 const petals = {
-  scarlet: [0xb5301f, 0xa92a1c, 0xc23c26, 0xb8351f],
-  orange: [0xc2492a, 0xb9402a, 0xcb5733],
+  // Brick, rose and dark red side by side.
+  scarlet: [0xbc4630, 0x9c3429, 0xc9604a, 0xb9402c, 0xc25a52, 0xa83a2c],
+  orange: [0xc65636, 0xbb4932, 0xd0663f],
   white: [0xeee9de, 0xe6dfd2, 0xf1ece4],
   gold: [0xdf9a2e, 0xe6ad3c, 0xd9832a, 0xe9bd58],
   rose: [0xc9667a, 0xd57f8c, 0xb95468],
@@ -17,6 +18,27 @@ const petals = {
 // Slow drifts from -1 to 1, so that plants of a kind gather.
 const drift = (x: number, z: number) =>
   0.6 * Math.sin(0.83 * x + 1.31 * z) + 0.4 * Math.sin(2.1 * x - 0.77 * z + 1.7)
+
+// A row of dwarf box from one point to another, planted a little unevenly.
+export function boxEdge([x0, z0]: [number, number], [x1, z1]: [number, number], y = 0, r = dice(x0 + x1, z0)) {
+  const long = Math.hypot(x1 - x0, z1 - z0)
+  const n = Math.max(2, Math.round(long / 0.21))
+  grow(
+    'edging',
+    Array.from({ length: n }, (_, i) => {
+      const t = i / (n - 1)
+      return {
+        x: x0 + (x1 - x0) * t + 0.05 * (r() - 0.5),
+        y,
+        z: z0 + (z1 - z0) * t + 0.05 * (r() - 0.5),
+        size: 0.98 + 0.2 * r(),
+        height: 0.88 + 0.24 * r() - 2.4 * y,
+        turn: 6.3 * r(),
+        shade: 0.25 * r(),
+      }
+    }),
+  )
+}
 
 // A border along a kerb at x = 0, planted towards -x, from z0 to z1: mown
 // verge, a shaggy box edging, pelargoniums that fill the bed and lean over it,
@@ -31,9 +53,10 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
   const r = dice(z0, z1)
   const ends = [z0 + 0.42, z1 - 0.42]
   lawn(front / 2, middle, -front, long, 0.035)
-  box((front + back) / 2, -0.1, middle, front - back + 0.2, 0.15, long - 0.6, 0x33291c)
-  hedge(front, middle, 0.34, long - 0.7, 0.33, 0.02)
-  for (const z of ends) hedge((front + back) / 2, z, front - back - 0.3, 0.32, 0.31, 0.02)
+  box((front + back) / 2, -0.1, middle, front - back, 0.15, long - 1.25, 0x33291c)
+  boxEdge([front, ends[0]], [front, ends[1]], 0, r)
+  // The paths across are a step lower than the bed.
+  for (const z of ends) boxEdge([front - 0.1, z], [back, z], -0.1, r)
   const plants = {
     pelargonium: [] as Seedling[],
     foliage: [] as Seedling[],
@@ -67,12 +90,12 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
       const size = 0.98 + 0.26 * r()
       // Taller towards the hedge, in swells.
       const height = (0.95 + 0.42 * inward + 0.13 * here) * (0.88 + 0.26 * r())
-      const pale = r() < 0.13 + 0.1 * here
+      const pale = r() < 0.15 + 0.14 * here
       const set = pale ? petals.white : petals.scarlet
-      const kind = r() < 0.2 ? 'foliage' : r() < 0.12 ? 'pallid' : 'pelargonium'
+      const kind = r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
       plants[kind].push({ ...plant, size, height, colour: set[Math.floor(set.length * r())] })
       if (i < 2 && r() < 0.22)
-        plants.lobelia.push({ ...plant, x: x + 0.13, size: 1.05, height: 1.2, colour: 0x3a49a4 })
+        plants.lobelia.push({ ...plant, x: x + 0.13, size: 1.05, height: 1.2, colour: 0x5160b2 })
     }
   for (const [kind, lot] of Object.entries(plants)) grow(kind as Species, lot)
   grow(
@@ -129,8 +152,9 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
       }
       // Lobelia has closed over the soil wherever the leaves leave a gap.
       if (r() < 0.5 - 0.2 * here)
-        blue.push({ x: x + 0.17, y: 0.04, z: z + 0.17 * at(), size: 1.15, height: 1.35 + 0.35 * r(), turn: 6 * r(), colour: r() < 0.7 ? 0x3543a0 : 0x4c5ab8 })
-      const flowering = r() < 0.36
+        blue.push({ x: x + 0.17, y: 0.04, z: z + 0.17 * at(), size: 1.15, height: 1.35 + 0.35 * r(), turn: 6 * r(), colour: r() < 0.7 ? 0x6570bb : 0x8089cc })
+      // More of them towards the hedge.
+      const flowering = r() < 0.7 - 0.5 * ((i + 0.5) / nx)
       const set = r() < 0.32 ? petals.white : petals.orange
       ;(flowering ? heads : leafy).push({ ...plant, colour: set[Math.floor(set.length * r())] })
     }
@@ -140,13 +164,15 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
 }
 
 // Each side of the avenue from the Mulhouse house to the wine towers, from
-// the kerb outwards. Vacherot's garden has its own two beds at the north of
-// the west side.
+// the kerb outwards. The two beds at the north end of the west side belong to
+// Vacherot's garden. The air photograph of May has the gap of the west side at
+// z 388 to 397. A47957S, taken in November, has it at 381 to 388, narrower and
+// with the bed run on before the Lyon hall. The later layout is kept.
 const avenue = {
   west: [
-    [355, 362],
-    [366, 388.4],
-    [396.6, 417.3],
+    [352.6, 359.4],
+    [363.4, 381.2],
+    [388.4, 417.3],
     [423.8, 440.8],
   ],
   east: [
@@ -163,8 +189,9 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
   for (const [side, beds] of Object.entries(avenue))
     for (const [z0, z1] of beds) {
       const long = z1 - z0
-      const yews = long < 9 ? [long / 2] : [3.2, long - 3.2]
-      if (side === 'west') group(kerbs.west, 0, z0, 0, () => kerbBorder(0, long, { yews }))
-      else group(kerbs.east, 0, z1, 180, () => kerbBorder(0, long, { yews }))
+      // Only the beds beyond the Lyon hall have yews. A47957S.
+      const yews = z1 < 365 ? [1.2, long - 1.2] : []
+      if (side === 'west') group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews }))
+      else group(kerbs.east, 0.1, z1, 180, () => kerbBorder(0, long, { yews }))
     }
 }

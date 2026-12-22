@@ -205,10 +205,6 @@ export function roubaix() {
       0xcaa96b,
     )
   box(15.3, 0, 348.7, 1.4, 0.13, 4.4, 0xc9c1b0)
-  for (const z of [342, 345.4, 352, 355.4]) planting('cone', 13.9, 0, z, 1.05, 2.3, 1.05)
-  for (let z = 341.6; z < 356.4; z += 1.2)
-    if (Math.abs(z - 348.7) > 2.4)
-      planting('flowers', 14.5, 0, z, 1.1, 0.5, 1.25, [0xc8452c, 0xe8e2d6, 0xd9a83a])
 }
 
 export function nancy() {
@@ -429,7 +425,4 @@ export function nancy() {
     }
   }
   box(x0 - 0.7, 0, mid, 1.5, 0.13, 8.2, 0xcfc8b8)
-  for (const z of [370, 376.8, 397.4, 402.2, 408]) planting('cone', 13.6, 0, z, 1.1, 2.5, 1.1)
-  for (let z = 367; z < 415; z += 1.25)
-    if (Math.abs(z - mid) > 4.6) planting('mound', 14.2, 0, z, 1.15, 0.7, 1.3, [0xe8dfc8, 0xc65a4a])
 }

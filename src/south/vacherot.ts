@@ -4,8 +4,8 @@
 // the pergola floor rises gently to 0.28 m and the steps come down to the lawns.
 import * as T from 'three'
 import { grow, type Seedling } from '../bedding.ts'
-import { paleBed } from '../flowerBeds.ts'
-import { hedge, lawn as verge, turfed } from '../gardens.ts'
+import { boxEdge, paleBed } from '../flowerBeds.ts'
+import { lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { backedPane, box, drum, group, relief } from '../kit.ts'
 import {
@@ -760,7 +760,7 @@ export function vacherot() {
   // edging, pale geraniums with lobelia between, and behind them a clipped
   // hedge that shows its bare stems. The near bed runs from z 322.4 to 332.4.
   for (const middle of [327.4, 341.8]) {
-    box(-13.45, 0, middle, 4.8, 0.05, 9.9, 0x3d3325)
+    box(-13.55, 0, middle, 4.7, 0.05, 9.4, 0x3d3325)
     grow(
       'quickset',
       // The near hedge runs on past its bed towards the pergola.
@@ -780,10 +780,10 @@ export function vacherot() {
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.6, 0, cz + (middle < cz ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
     if (middle < cz) box(-15.42, 0, 333.8, 0.75, 0.045, 3, 0x3d3325)
-    hedge(-11.13, middle, 0.34, 10, 0.27)
-    for (const end of [-1, 1]) hedge(-13.05, middle + end * 4.83, 3.6, 0.34, 0.27)
+    boxEdge([-11.13, middle - 4.85], [-11.13, middle + 4.85])
+    for (const end of [-1, 1]) boxEdge([-11.33, middle + end * 4.83], [-14.85, middle + end * 4.83])
     verge(-10.58, middle, 0.76, 11.6, 0.19)
-    verge(-13.1, middle - 5.4, 4.3, 0.8)
+    verge(-13.1, middle - 5.22, 4.3, 1.16)
     paleBed([-14.95, -11.4], [middle - 4.55, middle + 4.55])
   }
   drum(cx, 0.02, cz, 0.3, 0.1, concrete, 8)

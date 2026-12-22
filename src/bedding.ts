@@ -6,6 +6,7 @@ import {
   bloodleaf,
   dahlia,
   daisy,
+  edging,
   hollyhock,
   ivy,
   leggy,
@@ -578,11 +579,11 @@ const broad = {
   leaves: 11,
   leaf: 0.052,
   height: 0.21,
-  dark: [0.2, 0.26, 0.135],
-  fresh: [0.46, 0.52, 0.31],
+  dark: [0.2, 0.25, 0.165],
+  fresh: [0.46, 0.515, 0.385],
 } as const
 const species = {
-  pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3.8, near: 10, coarse: 4.5, forms: 4 },
+  pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
   leggy: { grow: leggy, fine: 4, near: 14, coarse: 3, forms: 5 },
   // A cutting that has just taken. A45691, in the pot nearest the camera.
   cutting: {
@@ -593,19 +594,20 @@ const species = {
     forms: 1,
   },
   // Between flushes, and the fringe that hangs over a rim.
-  foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3.8, near: 10, coarse: 4.5, forms: 3 },
+  foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 3.2, near: 10, coarse: 4.5, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 3.2, near: 10, coarse: 4.5, forms: 4 },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
   lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, near: 8, coarse: 4, forms: 3 },
-  dahlia: { grow: dahlia, fine: 3.5, near: 11, coarse: 4, forms: 4 },
-  standardRose: { grow: standardRose, fine: 3.5, near: 12, coarse: 3, forms: 3 },
+  dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
+  standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, near: 2.5, coarse: 4.5, forms: 3 },
+  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
   yew: { grow: yew, near: 8, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), near: 13, coarse: 3.4, forms: 2 },
@@ -716,7 +718,7 @@ const species = {
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
-  quickset: { grow: quickset, near: 15, coarse: 3, forms: 4 },
+  quickset: { grow: quickset, near: 7, coarse: 3, forms: 4 },
   spruce: { grow: spruce, near: 15, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, coarse: 3, forms: 3 },
 }
@@ -750,9 +752,10 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia'])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia', 'edging'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
+  'edging',
   'box',
   'yew',
   'ivy',
