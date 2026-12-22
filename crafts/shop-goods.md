@@ -23,9 +23,9 @@
 15. **White fur** is a smooth solid with fine noise in its picture. Shells of strands look like torn paper in white.
 16. **Wrought iron and cut letters** are traced once from the straightened photograph (`batik_iron.py`) and cut as metal with a hammered, rounded edge (`wrought.mjs`). Set beads, buds and ties on top as separate solids.
 17. **Flat cut figures** come from their outline. Read it off the largest scan with a grid laid over it, one light blur first, and give the outline thickness and soft edges (`sawn` in `herbst.mjs`). Round limbs joined end to end looked like wax. Stripes on cloth go the same way: polygons with sharp corners, never a threshold of the plate, which melts them.
-17. **Long timber and boards** need the size of their print (`box(…, print)`). Without it the mirrored print is stretched along the whole length.
+18. **Long timber and boards** need the size of their print (`box(…, print)`). Without it the mirrored print is stretched along the whole length.
 
-16. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
+19. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
 
 Faces and shoes still give a mannequin away within 2 m.
 
@@ -103,6 +103,16 @@ Photograph: Rapport général, vol. XI, pl. XV, Cnum - Conservatoire numérique 
 
 Photograph: Rapport général, vol. XI, pl. XXX, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-30](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0125), Non-commercial.
 
+### Chaussures Cécil, lit case
+
+| Photograph | 1 · best |
+| --- | --- |
+| ![Chaussures Cécil, lit case, photograph](pictures/cecil/photo.jpg) | ![Chaussures Cécil, lit case, version 1](pictures/cecil/1.jpg) |
+
+- **1, 2026-12-22.** Objects read through the fitted camera, shoes lofted over a last with sole, Louis heel, piping and straps. Shape 0.69, detail 0.25, crisp 0.54. Boot, shoes, card and lamp stand where the plate has them, and read as real leather from every side. Dark leaves behind the boot are left out.
+
+Photograph: Rapport général, vol. XI, pl. XXI, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-21](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0107), Non-commercial.
+
 <!-- /pieces -->
 
 The low `detail` number has a known cause. The photograph is mostly a reflection of the street, which the scene does not repeat.
@@ -124,6 +134,7 @@ The low `detail` number has a known cause. The photograph is mostly a reflection
 | The averaged motif as the cloth's texture                | Soft. Redraw it as sharp shapes instead                        |
 | Relief read from the brightness of a coarse print        | Lumpy animals. Trace each part instead                         |
 | Pushing fur shells inwards                               | They turned grey, because their normals faced the skin         |
+| Shoes carved from a distance field                       | Saw-toothed soles and holes. Use `tools/storefront/shoes.mjs`  |
 | Two closed rooms for the two windows                     | Contradicted by the second photograph                          |
 
 ## Next
@@ -131,4 +142,4 @@ The low `detail` number has a known cause. The photograph is mostly a reflection
 - Simultané: brighter light at the front of the window, and a paler reflection of the sky.
 - Weil: the ragged white strips high in both windows. They may be hanging tails or reflections.
 - Fers émaillés: the word on the largest canister and the flowers on one small pot are too coarse to read.
-- Then one window with mannequins and one with shoes. Each becomes a test piece here.
+- Then one window with mannequins as a test piece here.
