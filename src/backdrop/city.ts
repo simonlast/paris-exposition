@@ -1,4 +1,6 @@
+import { courtGround } from './invalidesCourt.ts'
 import * as T from 'three'
+import { walks } from '../outer/clubPlan.ts'
 import { cityShade, closeCity } from '../kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
@@ -7,12 +9,13 @@ import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
+import { frontMaterial, railMaterial } from './frontMaterial.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
 import { gardens } from '../meadow.ts'
 import { geometry, surveyed } from './paris.ts'
-import { settle } from '../renderer/settle.ts'
+import { leaveOutSlivers, settle } from '../renderer/settle.ts'
 
 // The picture holds baked light and turf. A second one holds metres from the
 // kerb line, positive on the carriageway, so the edge stays crisp up close.
@@ -21,6 +24,8 @@ const streets = `
   // Round the toy village the ground of the fair is drawn instead.
   // West of it the ground runs on past the pylons as far as the quai d'Orsay.
   if(vGround.x>-272.&&vGround.x<-126.7&&vGround.y<(vGround.x>-233.?158.5:138.)&&vGround.y+.1*vGround.x>81.8) discard;
+  // So it is between the two palaces, up to the street north of the Petit Palais.
+  if(abs(vGround.x-1.5)<45.5&&vGround.y>-343.&&vGround.y<-190.) discard;
   vec2 spot=(vGround+vec2(1950.,1650.))/vec2(3900.,3000.);
   vec2 plate=texture2D(plan,spot).rg;
   float road=texture2D(kerbs,spot).r*12.-6.;
@@ -120,6 +125,10 @@ const streets = `
     pale*=(1.-.62*joint*step(road,-.3))*mix(1.,.86+.26*own,1.-smoothstep(.12,.5,px));
   }
   setts=mix(setts,tar,place);
+  // The avenue between the palaces was tarred and dusty (A-144_0025). Its
+  // surface runs on from the fair's own ground and fades towards the setts.
+  float avenue=(1.-smoothstep(17.,24.,abs(vGround.x)))*smoothstep(-470.,-350.,vGround.y)*step(vGround.y,-300.);
+  setts=mix(setts,tar*vec3(1.38,1.3,1.22),avenue);
   setts*=1.-.3*gutter;
   // Wheels keep to lines beside the kerb.
   float line=road+.9*noise2(other*.07)+.25*grain;
@@ -141,11 +150,18 @@ const streets = `
   if(garden>0.) {
     float damp=clamp(under*(.75+.7*noise2(other*.33))+.55*smoothstep(.12,.45,plate.g),0.,1.);
     vec3 gravel=vec3(.27,.243,.2)*(.82+.36*patches), soil=mix(vec3(.108,.086,.06),vec3(.082,.084,.046),noise2(askew*.5));
+    // The walks of the architects' club had fresh pale gravel, raked even (A45607S). They run
+    // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
+${walks('vGround')}
+    float raked=clubWalk;
+    damp*=1.-raked;
+    gravel=mix(gravel,vec3(.455,.4,.32)*(.8+.4*patches),raked);
+    soil=mix(soil,gravel*.8,raked);
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS
     // Only where a visitor can stand beside it.
-    if(away<45. && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870.)) {
-      bare=garden*(1.-smoothstep(20.,45.,away));
+    if(away<45.+45.*raked && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870.)) {
+      bare=garden*(1.-smoothstep(20.,45.,away-45.*raked));
       Ground stones=hexGround(vGround,gx,gy,STONES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
       float strewn=smoothstep(.45,.85,stones.height+.5*noise2(other*1.9)-.5*damp)*mix(1.,.55,damp);
       vec3 near=mix(soil*sand.colour/vec3(.39,.345,.275),mix(gravel,soil*2.,.6*damp)*stones.colour/vec3(.385,.347,.285),max(strewn,1.-damp));
@@ -248,6 +264,18 @@ export function city(scene: T.Scene) {
     shade.receiveShadow = false
     scene.add(shade)
   }
+  const stone = frontMaterial(),
+    iron = railMaterial()
+  for (const row of plan.fronts)
+    for (const [shape, finish] of [
+      [row.wall, stone],
+      [row.iron, iron],
+    ] as const) {
+      const mesh = add(geometry(shape), finish, finish.name)
+      mesh.scale.setScalar(0.01)
+      mesh.position.set(row.middle[0], 0, row.middle[1])
+      mesh.layers.set(closeCity)
+    }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
   const streetFinish = (overSite = false) => {
     const paving = new T.MeshStandardMaterial({
@@ -301,9 +329,11 @@ export function city(scene: T.Scene) {
           .replace('#include <opaque_fragment>', distantAir())
     }
     settle(paving, 0.002)
+    leaveOutSlivers(paving, 900)
     return paving
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
+  add(courtGround(), streetFinish(), 'Court of the Invalides')
   // The survey stops at the edge of the site, which cuts through the palace
   // gardens. Lay their turf and shaded earth over the gravel on this side.
   const strip = (corners: readonly (readonly [number, number])[]) => {
@@ -384,10 +414,10 @@ export function city(scene: T.Scene) {
       [371, 52],
     ]),
     worn([
-      [-700, 5.2],
+      [-700, -5.8],
       [-700, -41],
       [-692.8, -34.1],
-      [-690.9, 4.6],
+      [-691.45, -6.6],
     ]),
   ])
   add(strips, streetFinish(true), 'Palace lawns').position.y = 0.03

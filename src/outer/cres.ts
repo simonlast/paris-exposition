@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 import { reveal, rect, wall, type P } from './alsace.ts'
 import { shrub } from './shrub.ts'
-import { attic, axis, back, door, doors, front, half, heights as h, tub, wedges, wing, window as pane } from './cresPlan.ts'
+import { attic, axis, back, door, doors, front, half, heights as h, terrace, tub, wedges, wing, yard, window as pane } from './cresPlan.ts'
 
 // Georges Crès et Cie, publishers. The front follows the ministry's photograph 00158918 and A46181X,
 // the door its photograph 00159407 with the ironwork of Schwartz. The curls at the top of the door
@@ -20,6 +20,7 @@ export function cres() {
   for (const d of doors) bay(f, d.z, d.name)
   body(f)
   for (const s of [-1, 1]) side(f, s)
+  rear(f)
   ground(f)
   return f
 }
@@ -373,7 +374,9 @@ function body(f: Form) {
   f.use('metal', 0x777b78)
   for (let z = ridge[0]; z <= ridge[1] + 0.01; z += 0.52) for (const x of [sky.l, sky.r]) f.bar([x, y + 0.012, z], [mid, top + 0.012, z], 0.03)
   f.bar([mid, top + 0.015, ridge[0]], [mid, top + 0.015, ridge[1]], 0.06, 0.04)
-  // The room behind, a step lower and shut.
+  // One low step at its back (00158918), then the room behind, lower and shut.
+  f.use('plaster', cream)
+  f.box(r + 0.3, 4, axis, 0.62, h.step - 4, 2 * d - 0.02, 0.012)
   f.use('plaster', cream, 0.98)
   f.box((r + back.r) / 2, 0, axis, back.r - r, h.back, 2 * back.half, 0.012)
   f.use('plaster', shade)
@@ -418,14 +421,15 @@ function side(f: Form, s: number) {
   }
   // Flat roof as far as the hall, and the box hedge that shows over the wing.
   f.use('stone', 0xb7b0a1)
-  f.box((l + back.r - 1.6) / 2, h.flat - 0.25, axis + s * ((attic.half + h.slope) / 2), back.r - 1.6 - l, 0.25, h.slope - attic.half + 0.02)
+  f.box((l + r) / 2, h.flat - 0.25, axis + s * ((attic.half + h.slope) / 2), r - l, 0.25, h.slope - attic.half + 0.02)
   f.use('plaster', cream)
   f.box((l + r) / 2, h.wing, axis + s * (h.slope - 0.08), r - l, 0.2, 0.16, 0.008)
   for (let i = 0; i < 6; i++)
     shrub(f, { x: l + 0.75 + i * 0.98, z: axis + s * (h.slope - 0.42), y: h.flat - 0.05, rx: 0.56, rz: 0.26, h: 0.62 + 0.05 * f.random(), square: 5, crown: 0.16, leaf: 0.05, density: 620 })
-  // The porch at the back, cut off at the corner, with its door shut.
+  // The porch at the back, cut off at the corner, with its door shut. A45532S shows the stepped
+  // wall over it, so it stays lower than that.
   const [a, b, c, d]: Flat[] = [[r, 6.75], [21.6, 6.75], [23.1, 5.2], [23.1, back.half - 0.1]]
-  const top = h.flat + 0.05
+  const top = h.porch
   f.use('plaster', cream)
   const run = (p: Flat, q: Flat) => quad(at(p[0], 0, p[1]), at(q[0], 0, q[1]), at(q[0], top, q[1]), at(p[0], top, p[1]))
   run(a, b)
@@ -444,6 +448,37 @@ function side(f: Form, s: number) {
     f.use('stone', 0xb7b0a1)
     f.box(0, 0, 0.32, 1.4, 0.12, 0.6, 0.012)
   })
+}
+
+// The stepped wall behind the shop with its flowers, and the low wall round the lawn.
+function rear(f: Form) {
+  const { l, r, half: d, low, steps } = terrace
+  f.use('plaster', cream)
+  f.box(r - 0.14, 0, axis, 0.28, low, 2 * d, 0.012)
+  for (const s of [-1, 1]) f.box((l + r) / 2 - 0.14, 0, axis + s * (d - 0.14), r - l - 0.28, low, 0.28, 0.012)
+  steps.forEach(([inset, top], i) => {
+    const from = i ? steps[i - 1][1] : 0
+    f.box(l + 0.14, from, axis, 0.28, top - from, 2 * (d - inset), 0.012)
+  })
+  f.use('stone', 0x4b4034)
+  f.box((l + r) / 2, low - 0.3, axis, r - l - 0.5, 0.2, 2 * d - 0.5)
+  const { mid, bay, thick, half: e } = yard
+  f.use('plaster', cream, 0.97)
+  for (const x of [yard.l, yard.r]) f.box(x, 0, axis, thick, yard.h, 2 * e + thick, 0.012)
+  for (const s of [-1, 1]) {
+    for (const [a, b] of [[yard.l + thick / 2, mid - bay + thick / 2], [mid + bay - thick / 2, yard.r - thick / 2]])
+      f.box((a + b) / 2, 0, axis + s * e, b - a, yard.h, thick, 0.012)
+    const at = (radius: number, k: number, y: number): XYZ => {
+      const a = (Math.PI * (s > 0 ? k : 24 - k)) / 24
+      return [mid + radius * Math.cos(a), y, axis + s * (e + radius * Math.sin(a))]
+    }
+    const [near, far] = [bay - thick / 2, bay + thick / 2]
+    for (let k = 0; k < 24; k++) {
+      f.quad(at(far, k + 1, 0), at(far, k, 0), at(far, k, yard.h), at(far, k + 1, yard.h))
+      f.quad(at(near, k, 0), at(near, k + 1, 0), at(near, k + 1, yard.h), at(near, k, yard.h))
+      f.quad(at(far, k + 1, yard.h), at(far, k, yard.h), at(near, k, yard.h), at(near, k + 1, yard.h))
+    }
+  }
 }
 
 // Pavement before the doors, a step, and round tubs of flowers under the noses.

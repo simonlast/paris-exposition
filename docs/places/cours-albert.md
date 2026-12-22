@@ -23,33 +23,44 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A120 F | Town hall, Hector Guimard | A47117S, A47996S, A45617, A47999 | French village |
 | A120 E120 | Maison de Tous, Agache | A47987S, A47995, A45438, back A47106S | French village |
 | A120 C, B | Pharmacy and bazaar | A45698S, A45651S, A45652XS | French village |
-| A120 DD | Clog-maker's house | A45701S, A45700S | French village |
+| A120 DD | Clog-maker's house. **Built** | A45700S (a comparison), A45701S | French village |
 | A120 H, G | Bourgeois house, weaver's house | A45619S, A45441, A45436X, A48011 | French village |
 | A120 I | Inn La Potée lorraine | A45621S, A45613S, A47989S | French village |
 | A120 J | Bakery Au Pain de France | A47999, A48000, A45440, A45610S | French village |
 | A120 Q | Graveyard | A45615S, A45616S | French village |
 | A132 | School, Paul Génuys | A47054S, A47053S | French village |
 | A124 | Maison de Bretagne | A45689S, A47993, A45610S | French village |
-| A128 | Village restaurant and the benches beside it. **Built** | Roofs only, air photographs A-144_0024 and 0026 | Outline |
-| A142bis | Souks below the quay wall | None known | Outline |
-| A150bis | Maison isotherme | None known | Outline |
+| A128 | Village restaurant over the low quay. **Built** | Air photographs A-144_0024 and A-144_0026, postcard of the barge Maréchal Joffre | Interface |
+| A142bis | Souks on a deck over the low quay. **Built** | Air photograph A-144_0048 only | Interface thread |
+| A150bis | Maison isotherme, on the low quay. **Built** | None known | Interface thread |
 
 No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and the Cochu glasshouse. Keep those plain, with the outline of the plan.
 
 ## Built
 
+- The church (E 120, `120a` in `src/places.json`): [measurements](../../research/atlas/eglise.md). Code in `src/albert/eglise*.ts`. The glass over the seats is plain and leaded, as A47107 shows it from outside. Ministry notice 00159279 shows figured windows made for the village church, but in the Pavilion of Stained Glass. Open: colours of the choir, the pictures and statues of the side chapels, the altar relief.
+- The town hall by Hector Guimard (`120f`): [measurements](../../research/atlas/mairie.md). Code in `src/albert/mairie*.ts`. Open: the two paintings by Ligeron and the frieze of vultures by Andrieux, colours inside, the ground floor.
+- The Maison de Tous by Agache (`120e`): [measurements](../../research/atlas/tous.md). Code in `src/albert/tous*.ts`, glazed panels by `tools/tous.py`. Open: the monogram on its windows, the upper floor.
+- The pharmacy (`120c`): [measurements](../../research/atlas/pharmacie.md). Code in `src/albert/pharmacie*.ts`. Open: the fan of street signs at the corner of the tall house, and its upper windows.
+- The clog-maker's house (`120d`), with the orthopaedic shop in its slanting front: [measurements](../../research/atlas/sabotier.md). Code in `src/albert/sabotier*.ts`, prints by `tools/sabotier_prints.py`. Open: the carved sign by Lebeau at the corner. No picture of the shops inside is known, so their doors are shut.
+- The bazaar of the Magasins réunis (`120b`): [measurements](../../research/atlas/bazar.md). Code in `src/albert/bazar*.ts`. Its only photograph is link only and black and white. Open: any colour, the panel over the door, the flowers round the name.
+- The fishmonger's kiosk (`120n`): [measurements](../../research/atlas/poissonnerie.md). Code in `src/albert/poissonnerie*.ts`. Open: the panel on the river side. No picture of the room is known, so the door is shut.
 - The transformer tower (A136A, plate CNAM-II-42), the house A136 beside it and the lower quay behind the village: see [the outer pavilions](italy-and-outer.md#transformer-tower-and-the-lower-quay-plot-136).
-
-## Built
-
-- **Village restaurant**, A 128 (`src/albert/restaurant.ts`, numbers in `quay.ts`). No photograph from the ground is known. Seen in A-144_0024, whose camera is solved: the terrace roof with its bowed front, the glazed attic, the two towers, the white blinds between posts. Walls and posts are from plate IX. Inferred: colours, the street side, tables and chairs. The kitchens and stairs stay shut.
-- **Eight rows of benches** on a platform beside it, plot 8 of plate IX. Only the plan is known.
 - **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.
-- **French West Africa** (`src/albert/africa.ts`, numbers in `africaPlan.ts`). A45405 shows the west front from the road, A45442S to A45444S the east front over Tunisia's wall. Plate XI and A45405 agree on the building to 0.2 m. The beds of the terrace stood about 1.5 m further west than drawn.
-- **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. Inferred: the other three walls, the roofs behind the parapets, the hall behind the doors.
+- **Village restaurant** (`src/albert/restaurant.ts`, numbers in `restaurantPlan.ts`). Roofs, towers and outline come from A-144_0024, heights and the river side from the postcard. Inferred: the side towards the village, the stairs from the avenue, the colours. The two air photographs show every roof of the village, and are the best source for the rest of it.
+- **French West Africa** (`src/albert/africa.ts`, numbers in `africaPlan.ts`). A45405 shows the west front from the road, A45442S to A45444S the east front over Tunisia's wall. Plate XI and A45405 agree on the building to 0.2 m. The beds of the terrace stood about 1.5 m further west than drawn. Rolls and sticks of the dome are placed by `tools/africaDome.ts` from marks on both plates (`africaDome.json`); change the marks there, not the numbers. No picture shows the rooms, so there are none: both doors are shut, though A45405 and A45444S have them open on the dark. Inferred: the leaves of the doors, the back of the north and south walls, and the hollows of the parapet where no plate looks.
+- **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. The hall of Algeria (`algeriaHall.ts`) stands as in A47660, whose camera was solved on its four piers; Cauvy's paintings, the rugs and the lantern are copied from it by `tools/algerie_hall.py`. Inferred: the other three walls, the roofs behind the parapets, the south wall of the hall and what hangs there. The passage of Tunisia and the porches of Algeria and West Africa have their own light in `src/bounceGrid.json`, since the wide grid saw through their walls. Rails and cards at Tunisia's door come from A47100 (September), the palms and the full creeper from A45444S (June).
+- **Low quay** (`src/albert/lowQuay.ts`, parapet in `quayParapet.ts`, lines and stairs in `quayPlan.ts`, the tower and the house beside it in `quay.ts`). The parapet, 66 cm high without posts, is that of plate CNAM-II-42. Plates IX and XI draw a parapet, a planted strip, its wall and a quay about 16 m wide with nine flights of stairs. The low quay lies 5.6 m below the avenue, 2.4 m over the river: a 1925 postcard of the barge Maréchal Joffre, moored here, shows it close to the water (link only, [first published here](https://dreamonnarrowboat.blogspot.com/2020/06/la-peniche-marechal-joffre-de-larmee.html)), and A-144_0048 agrees when barges and quay edge are read together. It stood 2.7 m down before. The strip is 1.28 m down, counted from the treads. The house beside the transformer tower keeps its thirteen steps and stands on a terrace of its own. Inferred: the parapet's form, the length of the flights from the strip, the two flights from that terrace, what grows on the strip apart from the hedge below Horticulture.
+- **Moored boats** (`src/boats/`, places in `plan.ts`, floors in `decks.ts`). From the east: Marshal Joffre's barge (A126 on plate IX), a landing stage, the Brémaud restaurant (A138), an exhibition barge without a name, a second landing stage. Seen: the bow and quay side of Joffre, in a [1925 postcard](https://dreamonnarrowboat.blogspot.com/2020/06/la-peniche-marechal-joffre-de-larmee.html) and press photographs of 1923, link only. From the plans and A-144_0048: hulls, rooms, roofs and gangways of the others. Inferred: their woodwork, colours and furniture. Move a rail or a table and its floor in `decks.ts` moves too.
+- **Souks** (`src/albert/souks.ts`, numbers in `souksPlan.ts`). Seen in A-144_0048: flat pale roofs, white piers with dark stalls between them, the pale court. Read from the plan: counters, partition, windows to the river, three steps down from the avenue. Inferred: mouldings, glazing bars, the wooden boards.
+- **Insulated house** (`src/albert/insulated.ts`). Outline, entrance bay, terrace and stairs from the plan. Two floors, flat roof and windows are inferred.
 - **Indochina** (`src/albert/asie.ts`, numbers in `asiePlan.ts`, carvings by `tools/asie.py`, the dragons of the porch roof by `tools/dragons.py`). Seen: the east front with its porch, reliefs, roofs and vases, and part of both side wings. Inferred: the back and the rooms.
 - **Colonial Art** (`src/albert/colonial.ts`, numbers in `colonialPlan.ts`, carvings by `tools/colonial.py`). Seen: the entrance block and what the poplars leave open of the wings. Inferred: the river side, the short ends and the sides of the belt.
 - **Flower court** (`src/albert/court.ts`, `courtPlants.ts`, numbers in `courtPlan.ts`, glazes by `tools/court.py`). Seen: bed, basin, vase, two carp, nine elephants, jars, borders, benches, lamps and the north shoots. Inferred: the standing log, cut by the edge of two plates and perhaps something else, the far two carp, the piers along the walk's north side that hold nothing.
+
+## Prints of the ministry
+
+Records 00159187 to 00159212 and 00159267 to 00159271 on [pop.culture.gouv.fr](https://pop.culture.gouv.fr/notice/memoire/00159188) show the village in small copies: bazaar 188, pharmacy 189 and 190, clog-maker 191, bourgeois house 196 and 197, inn 198, graveyard 199 and 200, school 201 to 203. Link only: measure, do not publish.
 
 ## Large copies
 
@@ -70,9 +81,14 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 
 - Read ground positions only through a camera that also fits the foot of a wall (see the log of Indochina).
 - Colonial Art, the flower bed and the poplars stand 0.5 to 0.75 m east of the place where plate XI draws them.
-
+- The village lies west of the ground chart, which used to turn it into dark setts. `villageCourt` in `src/ground/layout.ts` makes it trodden sand.
+- The row of trees through the court is on plan IX, but the trees were slim: `src/albert/egliseTrees.ts` draws those before the church on stems of their own.
+- The other houses of the village are still one plain block, plot 120. Shorten it as each house is built.
+- A47106S looks from the Maison de Tous to the church tower and settles both against each other. The church stands 1.2 m further from the river than plate IX draws it. Its cameras, casts and young chestnuts moved with it.
 - A136 and A136A have each other's number on plate IX. The big one is the house of Carde, the small one the transformer.
 - North is at the foot of plates IX and XI.
 - The frames of both plates are tied to the river wall, its steps and the bridge on IGN's survey photographs, to about a metre. Plate XI turned by 2 degrees and moved 6 m when that was done, see [positions](positions.md). Cameras, trees and fences moved with their plate.
 - The plates have a fold near x = -4 (IX) and x = -20 (XI). Walls bend there on paper only.
+- The slanted air photograph A-144_0048 reaches as far west as the souks. `/mnt/project-files/outline/albert/air/camera_0048.py` holds its camera. In it, heights and the distance from the river trade against each other, so fix one from the plan before reading the other.
+- Both plates stand about 6 m too far south and 3 m too far east by that camera. Everything here is built in the frame of its plate, so changing `frames` in `plan.ts` moves it all.
 - The plan names the pavilions by their number in the report (A140), `src/places.json` by the number of an earlier map (123).

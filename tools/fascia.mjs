@@ -1,4 +1,4 @@
-import { linaStock } from './linaStock.mjs'
+import { linaStock } from './storefront/stock.mjs'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
@@ -30,7 +30,7 @@ workshop(put, {
   ceramic: stone,
   stucco: stone,
   stone,
-  glass: { lina: { material: stone } },
+  secondaryGlass: stone,
 }).endShop(false)
 for (const side of [-1, 1]) put(jamb(side), stone, 0, 0, 0, 0.075, 1, 1, 1)
 const reach = 0.28

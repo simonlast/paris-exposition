@@ -6,47 +6,11 @@ type Point = [number, number]
 // Maciet 309-20-34. Follow the strips on the face, in metres, removing
 // the convergence of the photographed baselines. Each strip returns into
 // the textured support, with a continuous arris around each corner.
-export function dumasName() {
-  const face = new Mold()
+export type Stroke = { width: number; points: Point[]; closed: boolean }
+export function dumasStrokes() {
+  const strokes: Stroke[] = []
   function strip(width: number, points: Point[], closed = false) {
-    const p = points.map(([x, y]) => new T.Vector2(x, y))
-    const n = p.length
-    const axes = p.map((a, i) => {
-      const b = p[(i + 1) % n]
-      return new T.Vector2(a.y - b.y, b.x - a.x).normalize()
-    })
-    const offsets = axes.map((b, i) => {
-      const a = axes[(i + n - 1) % n]
-      if (!closed && (i === 0 || i === n - 1)) return i === 0 ? b : a
-      return a
-        .clone()
-        .add(b)
-        .multiplyScalar(1 / Math.max(0.14, 1 + a.dot(b)))
-    })
-    // Front lip, two bevels and two square sides. No unseen rear face.
-    const section = [
-      [1, -0.002],
-      [1, 0.008],
-      [0.72, 0.01],
-      [-0.72, 0.01],
-      [-1, 0.008],
-      [-1, -0.002],
-    ]
-    const pt = (i: number, j: number) => {
-      const q = p[i % n].clone().addScaledVector(offsets[i % n], width * 0.5 * section[j][0])
-      return new T.Vector3(q.x, q.y, section[j][1])
-    }
-    for (let j = 0; j < 5; j++) {
-      // Keep sharp corners distinct from the smooth returns.
-      let start = 0
-      for (let i = 1; i <= (closed ? n : n - 1); i++) {
-        if (i === (closed ? n : n - 1) || axes[i - 1].dot(axes[i % n]) < 0.58) {
-          face.span(i - start, (k) => [pt(start + k, j), pt(start + k, j + 1)], true)
-          start = i
-        }
-      }
-    }
-    if (!closed) for (const i of [0, n - 1]) face.span(2, (j) => [pt(i, j), pt(i, 5 - j)], i === 0)
+    strokes.push({ width, points, closed })
   }
   const tall = 0.284
   function line(x: number, w: number, pts: Point[], h = tall, gauge = 0.014) {
@@ -208,9 +172,7 @@ export function dumasName() {
     [1, 0.327],
   ])
   sweep(1.39, 0.184)
-  const g = face.geometry()
-  g.name = 'IMPRESSIONS · PAUL · DUMAS'
-  return g
+  return strokes
 }
 
 // Maciet x930–1122. The small type is part of a fine seven-line
@@ -396,7 +358,7 @@ export function grille(mold: Mold) {
             ([u, v]) =>
               new T.Vector3(x + pitch * (0.14 + 0.72 * u), rails[index] + 0.002 + h * v, -0.604),
           ),
-          0.0019,
+          0.0027,
           4,
         )
       }

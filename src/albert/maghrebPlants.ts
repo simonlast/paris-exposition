@@ -3,6 +3,7 @@ import { lawn, soil } from '../gardens.ts'
 import { within } from '../kit.ts'
 import { maghrebFrame } from './maghreb.ts'
 import { maghreb, porchEnds } from './maghrebPlan.ts'
+import { planterRow, planters } from './tunisCourt.ts'
 
 // The narrow strip of plate XI along the walls: earth under Tunisia's palms,
 // grass by the porch (A48006S, A45694S), mixed flowers at Morocco's door.
@@ -17,7 +18,7 @@ export function maghrebPlants() {
     strip(76.1, porchEnds[0] - 0.4)
     strip(porchEnds[1] + 0.4, 102)
     strip(110.6, maghreb.east - 0.1)
-    soil([-7.35, -4.9, -2.3, 2.55, 4.95, 7.3].map((u) => ({ x: maghreb.tunisia + u, z: z + 0.75 })), 0.85)
+    soil([-7.35, -5.5, -3.74, 2.1, 4, 6.1].map((u) => ({ x: maghreb.tunisia + u, z: z + 0.5 })), 0.85)
     // A loose clump of red pelargoniums at the east end of the porch.
     const red: Seedling[] = []
     for (let i = 0; i < 15; i++) red.push({ x: porchEnds[1] + 0.75 + 1.9 * dice(i), y: 0.05, z: z + 0.2 + 0.55 * dice(i + 30), size: 0.9 + 0.3 * dice(i + 60), height: 0.9 + 0.5 * dice(i + 90), turn: 6.28 * dice(i + 120), colour: [0xb8442f, 0xc4553c, 0xb03a34][i % 3] })
@@ -30,6 +31,8 @@ export function maghrebPlants() {
     mixed('feather', 10, 102.4, 106.3, 300)
     mixed('leggy', 5, 110.5, 113, 400)
     mixed('daisy', 9, 110.4, 113.5, 500)
+    // Ferns in the boxes across the court of Tunisia (A47100).
+    grow('feather', planters.flatMap((x, k) => [-0.12, 0.02, 0.13].map((u, i) => ({ x: x + u, y: planterRow.y, z: planterRow.z + 0.05 * (dice(k * 3 + i + 700) - 0.5), size: 0.62 + 0.25 * dice(k * 3 + i + 720), height: 0.5 + 0.35 * dice(k * 3 + i + 740), turn: 6.28 * dice(k * 3 + i + 760) }))))
     soil(Array.from({ length: 7 }, (_, i) => ({ x: 102.7 + 0.6 * i, z: z + 0.5 })), 0.5)
   })
 }

@@ -131,11 +131,13 @@ export function contactPass() {
    ${contactShade}
    ${squeezing}
    // About four percent of the light spreads widely around bright sky and
-   // sunlit stone. Four rotated taps hide the blocks of each small level.
+   // sunlit stone. Four taps hide the blocks of each small level.
    // The same light says how bright this part of the view is. Only levels close
    // to the pixel count, so a dark tree against the sky gets no halo.
-   vec3 veil(float seed,float here,out float around){
-    vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
+   vec3 veil(float here,out float around){
+    // Half a texel each way makes four plain reads one smooth curve. A turn that
+    // varied from pixel to pixel drew fine ripples along every bright edge.
+    vec2 spin=vec2(.7071);
     vec3 sum=vec3(0.);
     vec2 near=vec2(here,1.)*.05;
     for(int k=0;k<4;k++){
@@ -222,7 +224,7 @@ export function contactPass() {
     vec3 plate=mix(min(c,1.),printLight,.54);
     if(walk>0.){
      float around;
-     vec3 scattered=veil(seed,log2(dot(source,vec3(.2126,.7152,.0722))+.002),around);
+     vec3 scattered=veil(log2(dot(source,vec3(.2126,.7152,.0722))+.002),around);
      // A wide open eye would turn the same veil into fog.
      c=mix(c,gain*iris*min(scattered,vec3(2.5)),.045/iris)*1.12;
      // Hold back bright parts and open up dark ones a little, as a printer

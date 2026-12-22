@@ -235,7 +235,9 @@ export function leaf(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, l
     phase = 6.3 * w.rnd(),
     sag = 0.35 + 1.1 * w.rnd(),
     roll = w.jit(0.25)
-  const old = w.rnd() < 0.03
+  const old = w.rnd() < 0.03,
+    // Red leaves wither brown, green ones yellow.
+    dead: Rgb = c[0] > 1.5 * c[1] ? [0.15, 0.075, 0.035] : [0.27, 0.25, 0.09]
   sheet(w, at, out, face, long, wide, {
     // `broad` is where along its length the blade is widest.
     outline: (t) => 0.5 * Math.sin(Math.PI * Math.min(1, 0.09 + 0.91 * t) ** (Math.log(0.5) / Math.log(broad))) ** 0.72 * (t > 0.99 ? 0 : 1) + (t < 0.3 ? 0.09 * (1 - t) : 0),
@@ -244,7 +246,7 @@ export function leaf(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, l
     tint: (u, t) => {
       const k = 0.88 + 0.16 * Math.abs(u) + 0.08 * Math.sin(7 * t + phase)
       const green: Rgb = [c[0] * k, c[1] * k, c[2] * k]
-      return old ? mix(green, [0.27, 0.25, 0.09], smooth(1.5 * t + 0.4 * Math.abs(u) - 0.4)) : green
+      return old ? mix(green, dead, smooth(1.5 * t + 0.4 * Math.abs(u) - 0.4)) : green
     },
     kind: Kind.leaf,
     access: (t) => access * (0.6 + 0.4 * smooth(2 * t)),

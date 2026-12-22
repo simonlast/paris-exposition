@@ -13,75 +13,244 @@ const stone = 0xcdbfa5,
   steel = 0x9a9995,
   paving = 0x8d877b
 
-// The booking hall of 1900, one tall storey of arches under a balustrade.
+// The booking hall of 1900: one low storey of arches under a balustrade with
+// urns. pc-esplanade-night-2 looks along its west front. Laid on the wall that
+// the air photograph gives, the arches come out 5.04 m apart, even about the
+// clock, and the front 97.6 m long, which is the length seen from the air.
+// The same clock, urns and arches show over the roof on the east side.
+const front = {
+  middle: 171.6,
+  bay: 5.04,
+  // Arched windows either side of the one under the clock.
+  aside: 5,
+  spring: 3,
+  radius: 1.6,
+  // Pavilion with a carved arch near each end, and the last window beyond it.
+  arch: 35.75,
+  last: 44.1,
+  cornice: 7.3,
+  rail: 8.85,
+} as const
 function hall(m: Mass) {
   const x = 99.6,
-    from = 122,
-    to = 220,
+    from = 122.8,
+    to = 220.4,
     wide = 22.6
-  const middle = (from + to) / 2,
-    long = to - from,
-    high = 9.4
-  m.box(x, 0, middle, wide, 0.9, long, stone)
-  m.box(x, 0.9, middle, wide - 0.6, high - 0.9, long - 0.6, stone)
-  m.box(x, high, middle, wide + 0.7, 0.5, long + 0.7, pale)
-  for (const s of [-1, 1]) {
-    m.box(x + (s * wide) / 2, high + 0.5, middle, 0.3, 1, long, pale)
-    m.box(x, high + 0.5, middle + (s * long) / 2, wide, 1, 0.3, pale)
+  const { middle, bay: step, aside, spring, radius, cornice: high, rail } = front,
+    long = to - from
+  m.box(x, 0, middle, wide, 0.7, long, stone)
+  m.box(x, 0.7, middle, wide - 0.6, high - 0.7, long - 0.6, stone)
+  m.box(x, high - 0.75, middle, wide - 0.3, 0.14, long - 0.3, pale)
+  m.box(x, high - 0.22, middle, wide + 0.1, 0.22, long + 0.1, pale)
+  m.box(x, high, middle, wide + 0.9, 0.28, long + 0.9, pale)
+  const outline = (r: number, foot: number) => {
+    const q = new Shape()
+    q.moveTo(-r, foot)
+    q.lineTo(r, foot)
+    q.lineTo(r, spring)
+    q.absarc(0, spring, r, 0, Math.PI, false)
+    return q
   }
-  const arch = new Shape()
-  arch.moveTo(-2.05, 0)
-  arch.lineTo(2.05, 0)
-  arch.lineTo(2.05, 5)
-  arch.absarc(0, 5, 2.05, 0, Math.PI, false)
-  const rim = new Shape()
-  rim.moveTo(-2.5, 0)
-  rim.lineTo(2.5, 0)
-  rim.lineTo(2.5, 5)
-  rim.absarc(0, 5, 2.5, 0, Math.PI, false)
-  rim.lineTo(-2.5, 0)
   // The opening reaches the sill, so it is part of the outline. A hole that
   // touches the edge is filled in wrongly, with a triangle across the glass.
-  rim.lineTo(-2.05, 0)
-  rim.lineTo(-2.05, 5)
-  rim.absarc(0, 5, 2.05, Math.PI, 0, true)
-  rim.lineTo(2.05, 0)
-  const bay = (u: number) =>
-    m.at(u, 0.9, 0, 0, () => {
-      m.slab(arch, 0.06, 0.1, 0x2a3032, Finish.window, 8)
-      m.slab(rim, 0.14, 0.32, pale, Finish.stone, 8)
-      m.box(0, 7.1, 0.3, 0.7, 0.9, 0.4, pale)
+  const ring = (r: number, R: number, foot: number, y: number = spring) => {
+    const q = new Shape()
+    q.moveTo(-R, foot)
+    q.lineTo(-R, y)
+    q.absarc(0, y, R, Math.PI, 0, true)
+    q.lineTo(R, foot)
+    q.lineTo(r, foot)
+    q.lineTo(r, y)
+    q.absarc(0, y, r, 0, Math.PI, false)
+    q.lineTo(-r, foot)
+    return q
+  }
+  const glass = outline(radius, 0.9),
+    rim = ring(radius, radius + 0.42, 0.7)
+  const inner = ring(radius * 0.55, radius * 0.55 + 0.1, spring)
+  const window = (u: number) =>
+    m.at(u, 0, 0, 0, () => {
+      m.slab(glass, 0.05, 0.1, 0x2a3032, Finish.window, 10)
+      m.slab(rim, 0.14, 0.3, pale, Finish.stone, 10)
+      // Fanlight: a transom, an inner arch and the bars between.
+      m.box(0, spring - 0.08, 0.15, 2 * radius, 0.16, 0.12, 0x5d5a50)
+      m.slab(inner, 0.12, 0.1, 0x5d5a50, Finish.stone, 8)
+      for (const v of [-0.55, 0.55]) m.box(v, 0.9, 0.15, 0.09, spring - 0.9, 0.1, 0x5d5a50)
+      m.box(0, spring + radius - 0.05, 0.3, 0.55, 0.75, 0.4, pale)
     })
-  const bays = 16
+  // A wide urn with two handles and a tall lid: from the air a cross.
+  const urn = (u: number, z: number, size: number, y = rail + 0.12) => {
+    m.turned(
+      u,
+      z,
+      (
+        [
+          [0.3, 0],
+          [0.3, 0.14],
+          [0.13, 0.24],
+          [0.13, 0.42],
+          [0.4, 0.66],
+          [0.5, 0.92],
+          [0.42, 1.06],
+          [0.26, 1.12],
+          [0.2, 1.3],
+          [0.22, 1.48],
+          [0.1, 1.62],
+          [0.02, 1.78],
+        ] as [number, number][]
+      ).map(([r, h]) => [r * size, y + h * size]),
+      12,
+      pale,
+    )
+    for (const s of [-1, 1]) {
+      m.box(u + s * 0.6 * size, y + 0.84 * size, z, 0.1 * size, 0.42 * size, 0.14 * size, pale)
+      m.box(u + s * 0.5 * size, y + 0.84 * size, z, 0.2 * size, 0.1 * size, 0.14 * size, pale)
+      m.box(u + s * 0.44 * size, y + 1.16 * size, z, 0.4 * size, 0.1 * size, 0.14 * size, pale)
+    }
+  }
+  // Balustrade between pedestals, from a to b along the edge.
+  const balusters = (a: number, b: number) => {
+    const w = b - a,
+      n = Math.max(2, Math.round(w / 0.36))
+    m.box((a + b) / 2, high + 0.28, 0, w, 0.24, 0.42, pale)
+    m.box((a + b) / 2, rail - 0.2, 0, w, 0.2, 0.46, pale)
+    for (let i = 0; i < n; i++) {
+      const u = a + ((i + 0.5) / n) * w
+      // Every fourth one is a solid block.
+      const solid = i % 5 === 2
+      m.box(u, high + 0.52, 0, solid ? 0.34 : 0.15, rail - 0.2 - high - 0.52, solid ? 0.34 : 0.17, pale)
+    }
+  }
+  const pedestal = (u: number, size: number) => {
+    m.box(u, high + 0.28, 0.02, 0.85 * size, rail - high - 0.2, 0.62, pale)
+    m.box(u, rail + 0.02, 0.02, 1.0 * size, 0.12, 0.74, pale)
+    urn(u, 0.02, size, rail + 0.12)
+  }
+  const cartouche = 3.75
   for (const [side, bearing] of [
     [1, -90],
     [-1, 90],
   ])
     m.at(x + side * (wide / 2 - 0.3), 0, middle, bearing, () => {
-      for (let i = 0; i < bays; i++) bay((i - (bays - 1) / 2) * (long / bays))
-      for (let i = 0; i <= bays; i++) {
-        const u = (i - bays / 2) * (long / bays) * 0.995
-        m.box(u, 0.9, 0.25, 0.7, high - 1, 0.5, pale)
-        m.turned(
-          u,
-          0.3,
-          [
-            [0.3, high + 1.5],
-            [0.42, high + 2],
-            [0.08, high + 2.6],
-          ],
-          6,
-          pale,
-        )
+      for (let i = -aside; i <= aside; i++) window(i * step)
+      const stops = [2.95]
+      for (let i = 1; i < aside; i++) {
+        const u = (i + 0.5) * step
+        stops.push(u)
+        for (const s of [-1, 1]) pedestal(s * u, 1)
       }
+      stops.push(28.5, front.arch - cartouche)
+      for (const s of [-1, 1]) {
+        for (let k = 1; k < stops.length; k++)
+          balusters(
+            ...((s > 0 ? [stops[k - 1], stops[k]] : [-stops[k], -stops[k - 1]]) as [number, number]),
+          )
+        balusters(
+          ...((s > 0 ? [front.arch + cartouche, long / 2] : [-long / 2, -front.arch - cartouche]) as [
+            number,
+            number,
+          ]),
+        )
+        window(s * front.last)
+        for (const u of [28.5, 40.9, 47.6]) pedestal(s * u, 1.25)
+        // The end pavilion stands out, in deep courses, under a carved arch.
+        const u = s * front.arch
+        for (const v of [-1, 1])
+          for (let k = 0; k < 9; k++) m.box(u + v * 3.05, 0.7 + k * 0.66, 0.3, 1.5, 0.6, 0.5, stone)
+        m.box(u, 0.9, 0.1, 2.9, 4.1, 0.1, 0x2a3032, Finish.window)
+        for (const v of [-0.48, 0.48]) m.box(u + v, 0.9, 0.18, 0.1, 4.1, 0.1, 0x5d5a50)
+        m.box(u, 3.2, 0.18, 2.9, 0.14, 0.1, 0x5d5a50)
+        for (const v of [-1, 1]) m.box(u + v * 1.62, 0.7, 0.3, 0.34, 4.5, 0.4, pale)
+        m.box(u, 5.0, 0.35, 3.9, 0.3, 0.55, pale)
+        m.at(u, 0, 0, 0, () => {
+          const half = new Shape()
+          half.moveTo(-cartouche + 0.3, 6.35)
+          half.absarc(0, 6.35, cartouche - 0.3, Math.PI, 0, true)
+          m.slab(half, 0.05, 0.55, stone, Finish.stone, 16)
+          m.slab(ring(cartouche - 0.75, cartouche, 6.2, 6.35), 0.1, 0.85, pale, Finish.stone, 16)
+          m.slab(ring(cartouche - 1.25, cartouche - 1.05, 6.2, 6.35), 0.1, 0.65, pale, Finish.stone, 14)
+          // A shield between two sprays, too dark on the plate to copy.
+          const shield = (k: number) => {
+            const q = new Shape()
+            q.moveTo(0, 7.75 - 1.15 * k)
+            q.bezierCurveTo(0.75 * k, 7.75 - 0.75 * k, 0.8 * k, 7.75, 0.7 * k, 7.75 + 0.85 * k)
+            q.quadraticCurveTo(0.35 * k, 7.75 + 0.7 * k, 0, 7.75 + 1.05 * k)
+            q.quadraticCurveTo(-0.35 * k, 7.75 + 0.7 * k, -0.7 * k, 7.75 + 0.85 * k)
+            q.bezierCurveTo(-0.8 * k, 7.75, -0.75 * k, 7.75 - 0.75 * k, 0, 7.75 - 1.15 * k)
+            return q
+          }
+          m.slab(shield(1.12), 0.42, 0.24, pale, Finish.stone, 10)
+          m.slab(shield(0.86), 0.54, 0.14, stone, Finish.stone, 10)
+          for (const s of [-1, 1])
+            for (let k = 0; k < 7; k++) {
+              const a = 0.25 + k * 0.17
+              const r = 2.15 - 0.03 * k
+              const leaf = new Shape()
+              const cx = s * r * Math.cos(a),
+                cy = 6.75 + r * Math.sin(a),
+                t = a + Math.PI / 2 + (k % 2 ? 0.5 : -0.5)
+              const dx = s * Math.cos(t),
+                dy = Math.sin(t)
+              leaf.moveTo(cx - dx * 0.08, cy - dy * 0.08)
+              leaf.quadraticCurveTo(
+                cx + dx * 0.25 - dy * 0.16,
+                cy + dy * 0.25 + dx * 0.16,
+                cx + dx * 0.55,
+                cy + dy * 0.55,
+              )
+              leaf.quadraticCurveTo(
+                cx + dx * 0.25 + dy * 0.16,
+                cy + dy * 0.25 - dx * 0.16,
+                cx - dx * 0.08,
+                cy - dy * 0.08,
+              )
+              m.slab(leaf, 0.42, 0.2, pale, Finish.stone, 5)
+            }
+        })
+        urn(u, 0.3, 0.85, 10.05)
+      }
+      // The clock breaks the balustrade over the middle window.
+      m.at(0, 0, 0, 0, () => {
+        const gable = new Shape()
+        gable.moveTo(-2.95, high + 0.28)
+        gable.lineTo(2.95, high + 0.28)
+        gable.lineTo(2.75, 9.1)
+        gable.quadraticCurveTo(1.75, 9.3, 1.6, 10.3)
+        gable.quadraticCurveTo(0.9, 11.3, 0, 11.35)
+        gable.quadraticCurveTo(-0.9, 11.3, -1.6, 10.3)
+        gable.quadraticCurveTo(-1.75, 9.3, -2.75, 9.1)
+        m.slab(gable, -0.25, 0.6, stone, Finish.stone, 10)
+        const disc = (r: number) => {
+          const q = new Shape()
+          q.absarc(0, 9.95, r, 0, 2 * Math.PI, false)
+          return q
+        }
+        m.slab(disc(1.12), 0.3, 0.16, pale, Finish.stone, 20)
+        m.slab(disc(0.92), 0.44, 0.04, 0xf0eadb, Finish.stone, 20)
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * 2 * Math.PI
+          m.box(0.76 * Math.sin(a), 9.95 + 0.76 * Math.cos(a) - 0.06, 0.49, 0.06, 0.13, 0.02, 0x23211d)
+        }
+        // Half past eleven, the night of the plate as far as it can be read.
+        m.box(0, 9.3, 0.5, 0.05, 0.65, 0.02, 0x23211d)
+        for (const [v, h] of [
+          [-0.03, 0.05],
+          [-0.07, 0.2],
+          [-0.11, 0.35],
+        ])
+          m.box(v, 9.95 + h - 0.05, 0.5, 0.08, 0.18, 0.02, 0x23211d)
+        for (const v of [-1, 1]) urn(v * 1.95, 0.05, 0.75, 9.95)
+        urn(0, 0.05, 1.05, 11.3)
+      })
     })
   for (const [side, bearing] of [
     [1, 0],
     [-1, 180],
   ])
     m.at(x, 0, middle + side * (long / 2 - 0.3), bearing, () => {
-      for (const u of [-6.6, 0, 6.6]) bay(u)
-      for (const u of [-10.6, -3.3, 3.3, 10.6]) m.box(u, 0.9, 0.25, 0.8, high - 1, 0.5, pale)
+      for (const u of [-7, 0, 7]) window(u)
+      for (const u of [-10.6, -3.5, 3.5, 10.6]) m.box(u, 0.7, 0.25, 0.8, high - 0.9, 0.5, pale)
+      balusters(-wide / 2, wide / 2)
     })
   // A low lead roof, broken near both ends by glazed bays.
   m.at(x, 0, 0, 90, () => {
@@ -94,7 +263,7 @@ function hall(m: Mass) {
     ])
       m.roof(
         (a + b) / 2,
-        high + 0.5,
+        high + 0.3,
         0,
         b - a,
         glass ? 1.9 : 1.6,

@@ -11,7 +11,7 @@ function element(tag) {
     hidden: false,
     dataset: {},
     style: { setProperty() {} },
-    classList: { toggle() {} },
+    classList: { toggle() {}, add() {}, remove() {}, contains: () => false },
     setAttribute() {},
     append() {},
     prepend() {},
@@ -21,7 +21,9 @@ function element(tag) {
 }
 
 test('Each photo orb shows from beside its camera position', { timeout: 60000 }, async () => {
-  globalThis.document = { createElement: element, querySelector: () => element() }
+  globalThis.document = { createElement: element, querySelector: () => element(), body: element() }
+  // Without fades an orb is hidden at once.
+  globalThis.matchMedia = () => ({ matches: true })
   globalThis.Image = function () {
     return element()
   }
@@ -60,7 +62,10 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
           camera.rotation.set(0, -yaw * rad, 0)
           camera.updateMatrixWorld(true)
           place(camera)
-          return !orbs.get(m.id).hidden
+          const orb = orbs.get(m.id)
+          // Some wait beside the picture, ready to come in.
+          const [px, py] = (orb.style.transform ?? '').match(/-?\d+(?=px)/g)?.map((v) => +v + 22) ?? []
+          return !orb.hidden && px > 0 && px < width && py > 0 && py < height
         })
       })
       assert.deepEqual(
@@ -73,5 +78,6 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
     await server.close()
     delete globalThis.document
     delete globalThis.Image
+    delete globalThis.matchMedia
   }
 })

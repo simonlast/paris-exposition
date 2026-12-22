@@ -542,6 +542,14 @@
   "documented": "Its line comes from the official plans, its boards, frames and bills from two photographs.",
   "guessed": "The frames away from those two views."
  },
+ "120a": {
+  "documented": "The tower, porch and west side follow three colour photographs, the choir a plate of the official report, the walls plan IX.",
+  "guessed": "The vault over the seats, the glass, the colours inside, and most of the two side chapels."
+ },
+ "120f": {
+  "documented": "Both long fronts, hood, tower, roof and ironwork follow colour photographs and published plates, the rooms a plan with dimensions and one picture of the wedding hall.",
+  "guessed": "Colours inside, the mayor's room, the lobby behind the river door, and all of the ground floor. Paintings and the frieze of vultures are left out."
+ },
  "86": {
   "documented": "The front, carved door, lettering and painting follow a colour photograph and the architect's drawings.",
   "guessed": "The back wall and the kinds of plants."
@@ -553,5 +561,70 @@
  "80": {
   "documented": "The house, gallery, stair, porch and planting follow two colour photographs and the official plan.",
   "guessed": "The west side, the slopes of the roof and the words over the porch."
+ },
+ "barge-joffre": {
+  "name": "Marshal Joffre’s barge",
+  "kind": "boat",
+  "x": -302,
+  "z": -17,
+  "documented": "The bow, the quay side and the awning follow a 1925 postcard and photographs of 1923.",
+  "guessed": "Colours, the river side and the furniture."
+ },
+ "barge-bremaud": {
+  "name": "Brémaud restaurant barge",
+  "kind": "boat",
+  "x": -487,
+  "z": 0,
+  "documented": "Hull, rooms, roof and gangway come from the official plan and the photograph from the air.",
+  "guessed": "All woodwork, colours and furniture, since no photograph from the ground is known."
+ },
+ "barge-halls": {
+  "name": "Exhibition barge",
+  "kind": "boat",
+  "x": -532,
+  "z": 3,
+  "documented": "The halls, white blocks and gangways are seen from the air and on the plan.",
+  "guessed": "Doors, windows and mouldings."
+ },
+ "120e": {
+  "documented": "The street side, the river side, the porch, glazed panels, letters, flower boxes and tubs follow four colour photographs solved in one frame, and the outline on plan IX.",
+  "guessed": "The wall under the bay window, the faces of the folded front that no plate shows, the monogram on the windows, and how the rooms lie. Chairs, curtains and the stair are seen only through openings."
+ },
+ "120c": {
+  "documented": "Both street fronts, the glazed roof, the gable and the goods in the windows follow three colour photographs, the outline follows plan IX, and the house behind follows gaps between the leaves and an air photograph.",
+  "guessed": "The room behind the windows, the open leaf of the door, and the upper openings and west side of the house behind."
+ },
+ "120n": {
+  "documented": "The front, the south-east corner, the name, the panel with a fish and the glass roof follow three colour photographs. The place follows two of them, whose cameras are solved, and plan IX.",
+  "guessed": "The west end, the closed back, the open door and the room."
+ },
+ "120d": {
+  "documented": "The two square fronts, the porch, the balcony, the sign, posters and toys follow two colour photographs. The front of the orthopaedic shop, the gable and the colours follow La Construction moderne of 14 February 1926, the wall towards the pharmacy two photographs of the pharmacy.",
+  "guessed": "The colour of the tiles, the slope of the roof over the oblique front and the flat roof behind it, known only from an air photograph. The shops are shut and dark, since no picture shows them."
+ },
+ "salon-collectionneur": {
+  "name": "Grand salon of the Hôtel du Collectionneur",
+  "kind": "room",
+  "place": "19",
+  "documented": "Six photographs of 1925, solved together, fix the size of the room, its dome, windows, columns and nearly every piece of furniture. Two colour plates give the grey silk and the blue carpet.",
+  "guessed": "Colours outside the two plates, the backs of pieces and the parts of the carpet and dome no photograph shows. The bronzes and busts are left out."
+ },
+ "97": {
+  "documented": "The front, terrace and left porch follow two colour photographs with solved cameras. Plan VI and La Construction moderne give the plan, the rear and the hall.",
+  "guessed": "The colours of the hall, the steps inside its door, the roofs, and the right porch, which mirrors the left. Sarrabezolles' gilded Minerva is still missing from its plinth."
+ },
+ "relief-club": {
+  "name": "Panels over the doors · Silvestre",
+  "kind": "relief",
+  "place": "97"
+ },
+ "glass-gruber-club": {
+  "name": "Window of the salon · Gruber",
+  "kind": "glass",
+  "place": "97"
+ },
+ "120b": {
+  "documented": "The street wall, the cut corner with the door, the name, the stepped upper floor and the terrace follow a photograph of the ministry, whose camera is solved on plan IX and the larger village plan.",
+  "guessed": "All colours, since that photograph is black and white. The wall towards the river beyond its first windows, the back, and the leaves of the door, which stood open on a dark shop."
  }
 }

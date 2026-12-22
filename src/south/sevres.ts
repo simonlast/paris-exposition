@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, box, group, relief, sized } from '../kit.ts'
-import { ease, fuse, painted, sheet, slab, turned, vase } from '../southKit.ts'
+import { dice, ease, fuse, painted, sheet, slab, turned, vase } from '../southKit.ts'
 import { back, fit, garden, urns } from './sevresSites.ts'
 import { sevresFlags, sevresHall, sevresTerrace } from './sevresHalls.ts'
 import { mix, noise, streaked, white } from './faience.ts'
@@ -9,35 +9,73 @@ import { nympheas } from './nympheas.ts'
 import { appliedArts } from './appliedArts.ts'
 
 const tau = Math.PI * 2
-// Overlapping flower heads in half-drop repeat, pressed about 2 cm into each tile.
-function flowers(x: number, y: number) {
-  let r = 0
-  const c = 0.31
-  for (const o of [0, 1]) {
-    const i = Math.round(x / c - o / 2) + o / 2,
-      j = Math.round(y / c - o / 2) + o / 2
-    const spin = 5 + ((Math.round(i * 2) * 7 + Math.round(j * 2) * 3) % 3)
-    const u = x - i * c,
-      v = y - j * c,
-      d = Math.hypot(u, v) / (c * 0.56),
-      a = Math.atan2(v, u)
-    const edge = 0.86 + 0.14 * Math.cos(spin * a)
-    if (d < edge)
-      r = Math.max(
+// Curling clouds of close concentric ridges, heaped over one another, with a
+// swirl at the heart of the larger ones. They cover the whole drum in A45505,
+// pressed about 1 cm deep. The order of the clouds is ours, not the potter's.
+const heaps = (() => {
+  const roll = dice(1925),
+    wide = tau * 1.4,
+    list: { x: number; y: number; r: number; turn: number; swirl: boolean }[] = []
+  for (let row = 0; row < 13; row++)
+    for (let i = 0; i < 44; i++) {
+      const r = 0.065 + 0.12 * roll() ** 1.4
+      list.push({
+        x: ((i + (row % 2) / 2 + 0.7 * roll()) / 44) * wide,
+        y: 3.5 + row * 0.128 + 0.07 * roll(),
         r,
-        d < 0.26 ? 1 : 0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, (d - 0.26) / (edge - 0.26))),
-      )
+        turn: tau * roll(),
+        swirl: roll() < 0.3,
+      })
+    }
+  // Those drawn last lie on top.
+  return list.sort((p, q) => q.y - p.y + 0.9 * (q.r - p.r) + 0.16 * (((p.x * 7) % 1) - ((q.x * 7) % 1)))
+})()
+const near: (typeof heaps)[] = []
+for (const h of heaps)
+  for (let k = Math.floor((h.x - 0.2) / 0.2); k <= Math.floor((h.x + 0.2) / 0.2); k++)
+    (near[(k + 88) % 44] ??= []).push(h)
+function flowers(x: number, y: number) {
+  const wide = tau * 1.4,
+    q = ((x % wide) + wide) % wide
+  const list = near[Math.floor(q / 0.2) % 44] ?? []
+  for (let i = list.length - 1; i >= 0; i--) {
+    const h = list[i]
+    let u = q - h.x
+    if (u > wide / 2) u -= wide
+    if (u < -wide / 2) u += wide
+    const v = y - h.y,
+      a = Math.atan2(v, u) - h.turn,
+      lobes = 1 + 0.07 * Math.abs(Math.sin(a * 2.5 + h.x * 9)),
+      d = Math.hypot(u, v) / (h.r * lobes)
+    if (d > 1) continue
+    const step = h.swirl && d < 0.45 ? a / tau : 0
+    const ridge = 0.5 + 0.5 * Math.cos(tau * ((d * h.r) / 0.036 + step))
+    return (0.45 + 0.55 * ridge ** 0.7) * ease(1.0, 0.93, d) + 0.35 * (1 - d)
   }
-  return r
+  return 0
 }
+// A string of small beads round the middle.
+const beads = (r: number, y: number, size: number, n: number) =>
+  sheet(
+    n * 4,
+    4,
+    (u, v) => {
+      const a = u * tau,
+        swell = 0.35 + 0.65 * Math.abs(Math.sin(u * n * Math.PI)),
+        t = (v - 0.5) * Math.PI
+      const q = r + size * swell * Math.cos(t)
+      return [q * Math.sin(a), y + size * swell * Math.sin(t), q * Math.cos(a)]
+    },
+    white,
+  )
 // Heights are above the ground beside the plinth. Radii from the silhouettes
 // at u2 and u3 in A46334S.
 function urn() {
   const parts: T.BufferGeometry[] = []
-  const N = 220
+  const tiles = 18
   const joint = (a: number, n: number) => {
     const t = (a / tau) * n
-    return Math.abs(t - Math.round(t)) * (tau / n) * 1.38 < 0.011 ? 0.016 : 0
+    return Math.abs(t - Math.round(t)) * (tau / n) * 1.38 < 0.009 ? 0.012 : 0
   }
   const skin = (
     y0: number,
@@ -45,6 +83,7 @@ function urn() {
     rows: number,
     radius: (a: number, y: number) => number,
     tint: (a: number, y: number) => number = () => 0,
+    N = 252,
   ) =>
     sheet(
       N,
@@ -60,25 +99,41 @@ function urn() {
         return mix(
           white,
           0x9c9587,
-          (joint(a, 11) ? 0.55 : 0) + tint(a, y) + 0.25 * noise(a * 6 + 20, y * 5) ** 2,
+          (joint(a, tiles) ? 0.24 : 0) + tint(a, y) + 0.25 * noise(a * 6 + 20, y * 5) ** 2,
         )
       },
     )
-  // Ringed foot, three quirks turned into it.
+  // Foot of three bands, each a net of small square studs with a bead above.
+  const net = (r: number, y0: number, y1: number, rows: number) =>
+    sheet(
+      198 * 2,
+      rows * 2,
+      (u, v) => {
+        const a = u * tau,
+          stud = Math.round(u * 396) % 2 && Math.round(v * rows * 2) % 2 ? 0.012 : 0
+        return [(r + stud) * Math.sin(a), y0 + (y1 - y0) * v, (r + stud) * Math.cos(a)]
+      },
+      (x, _y, z) => (Math.hypot(x, z) > r + 0.006 ? white : 0xc2baab),
+    )
   parts.push(
+    net(1.12, 2.13, 2.2, 2),
+    net(1.115, 2.235, 2.31, 3),
+    net(1.1, 2.35, 2.52, 5),
+    ...[2.215, 2.33].map((y) => beads(1.13, y, 0.014, 180)),
     vase(
       [
-        [1.12, 2.12],
-        [1.13, 2.2],
-        [1.1, 2.22],
-        [1.13, 2.24],
-        [1.13, 2.3],
-        [1.1, 2.32],
-        [1.13, 2.34],
-        [1.13, 2.42],
-        [1.1, 2.44],
-        [1.12, 2.46],
-        [1.12, 2.53],
+        [1.13, 2.12],
+        [1.13, 2.13],
+        [1.1, 2.13],
+      ],
+      72,
+      white,
+    ),
+    vase(
+      [
+        [1.1, 2.51],
+        [1.12, 2.52],
+        [1.12, 2.535],
         [1.05, 2.54],
       ],
       72,
@@ -88,55 +143,52 @@ function urn() {
   // Gadrooned bowl. Ridges die into a plain band.
   const bowl = (y: number) =>
     1.06 + 0.35 * Math.sin(Math.min(1, (y - 2.53) / 0.74) * (Math.PI / 2)) ** 0.8
-  const flutes = 148
+  const flutes = 190
   parts.push(
     sheet(
       flutes * 4,
-      9,
+      12,
       (u, v) => {
         const a = u * tau,
           y = 2.53 + 0.66 * v ** 1.25,
-          r = bowl(y) + 0.0055 * Math.cos(a * flutes) * ease(0, 0.08, v) * ease(1.0, 0.96, v)
+          r = bowl(y) + 0.0075 * Math.cos(a * flutes) * ease(0, 0.08, v) * ease(1.0, 0.96, v)
         return [r * Math.sin(a), y, r * Math.cos(a)]
       },
       white,
     ),
   )
-  parts.push(skin(3.19, 3.48, 2, (a) => 1.405 - joint(a, 11)))
+  parts.push(skin(3.19, 3.48, 2, (a) => 1.405 - joint(a, tiles)))
   // Beaded string course.
   parts.push(
     vase(
       [
-        [1.39, 3.47],
-        [1.425, 3.49],
-        [1.425, 3.52],
-        [1.38, 3.54],
+        [1.39, 3.475],
+        [1.41, 3.482],
+        [1.41, 3.488],
+        [1.4, 3.49],
+        [1.4, 3.52],
+        [1.41, 3.522],
+        [1.41, 3.528],
+        [1.38, 3.535],
       ],
       72,
       white,
     ),
   )
-  for (let i = 0; i < 128; i++) {
-    const a = (i / 128) * tau
-    parts.push(slab(1.425 * Math.sin(a), 3.486, 1.425 * Math.cos(a), 0.03, 0.036, 0.03, white))
-  }
-  // The drum: flower panels on alternate tiles, loose festoons between.
+  parts.push(beads(1.412, 3.505, 0.0165, 198))
+  // The drum, carved all over.
   parts.push(
     skin(
       3.53,
       5.08,
-      42,
-      (a, y) => {
-        const t = (a / tau) * 11,
-          panel = ((Math.floor(t) % 11) + 11) % 11
-        const bloom = flowers(a * 1.4, y)
-        // Scalloped festoons, no more than scratched into the glaze.
-        const row = (y - 3.6) % 0.52,
-          swag = ease(0.035, 0.005, Math.abs(row - 0.17 - 0.1 * Math.abs(Math.sin(a * 11))))
-        return 1.375 + (panel % 3 === 1 ? 0.017 * bloom : 0.006 * swag) - joint(a, 11)
-      },
-      // Glaze pools thinner in the hollows, which is what the plate records.
-      (a, y) => (Math.floor((a / tau) * 11) % 3 === 1 ? 0.34 * (1 - flowers(a * 1.4, y)) : 0),
+      130,
+      (a, y) =>
+        1.372 +
+        0.0075 * flowers(a * 1.4, y) * ease(3.53, 3.56, y) * ease(5.08, 5.05, y) -
+        joint(a, tiles),
+      // Dust lies in the hollows, which is what the plate records.
+      (a, y) => 0.06 * (1 - Math.min(1, flowers(a * 1.4, y))),
+      756,
     ),
   )
   parts.push(
@@ -152,10 +204,7 @@ function urn() {
       white,
     ),
   )
-  for (let i = 0; i < 112; i++) {
-    const a = (i / 112) * tau
-    parts.push(slab(1.392 * Math.sin(a), 5.095, 1.392 * Math.cos(a), 0.032, 0.036, 0.032, white))
-  }
+  parts.push(beads(1.392, 5.112, 0.0165, 198))
   // Ribbed lid in two lapped cones.
   for (const [r0, y0, r1, y1] of [
     [1.31, 5.19, 0.98, 5.42],
@@ -196,7 +245,12 @@ function urn() {
     ),
   )
   // Falling fronds. Each is a ribbed ribbon folded over a rounded cheek.
-  const frond = (bearing: number, path: [number, number][], w: number) => {
+  const frond = (
+    bearing: number,
+    path: [number, number][],
+    w: number,
+    eye: [number, number, number],
+  ) => {
     const shape = new T.Shape(path.map(([r, y]) => new T.Vector2(r, y)))
     const cheek = new T.ExtrudeGeometry(shape, { depth: w * 0.98, bevelEnabled: false }).translate(
       0,
@@ -206,7 +260,7 @@ function urn() {
     const lines = path.length - 3
     // Last three points only close the cheek inside the lid.
     const ribs = sheet(
-      28,
+      14,
       lines,
       (u, v) => {
         const i = Math.round(v * lines),
@@ -214,14 +268,38 @@ function urn() {
           [ra, ya] = path[Math.max(0, i - 1)],
           [rb, yb] = path[Math.min(lines, i + 1)]
         const l = Math.hypot(rb - ra, yb - ya) || 1,
-          lift = Math.round(u * 28) % 2 ? 0.014 : 0.002
+          lift = Math.round(u * 14) % 2 ? 0.014 : 0.002
         return [r + ((yb - ya) / l) * -lift, y + ((rb - ra) / l) * lift, (u - 0.5) * w]
       },
       (_x, y, z) =>
-        mix(white, 0xa39c8e, (Math.round((z / w + 0.5) * 28) % 2 ? 0 : 0.4) + 0.2 * noise(y * 3, w * 9)),
+        mix(white, 0xa39c8e, (Math.round((z / w + 0.5) * 14) % 2 ? 0 : 0.4) + 0.2 * noise(y * 3, w * 9)),
       true,
     )
-    parts.push(fuse(painted(cheek, white), ribs).rotateY(bearing))
+    // A raised button with a second one on it, the eye of the scroll. A45505.
+    const [ex, ey, er] = eye
+    const button = (r: number, out: number) =>
+      both.map((s) =>
+        turned(
+          [
+            [r, 0],
+            [r, out * 0.8],
+            [r * 0.94, out],
+            [0, out],
+          ],
+          28,
+          (_x, y) => mix(white, 0xb1a99a, y < out * 0.3 ? 0.5 : 0),
+        )
+          .rotateX((s * Math.PI) / 2)
+          .translate(ex, ey, s * w * 0.49),
+      )
+    parts.push(
+      fuse(
+        painted(cheek, white),
+        ribs,
+        ...button(er * 0.62, 0.022),
+        ...button(er * 0.27, 0.036),
+      ).rotateY(bearing),
+    )
   }
   const hook = (r: number, y: number, R: number, end: [number, number], close: [number, number][]) => {
     const path: [number, number][] = [[r - R * 0.8, y - R * 1.1]]
@@ -247,7 +325,8 @@ function urn() {
     end: [number, number],
     close: [number, number][],
   ) => {
-    for (let i = 0; i < n; i++) frond((i * tau) / n + turn, hook(r, y, R, end, close), w)
+    for (let i = 0; i < n; i++)
+      frond((i * tau) / n + turn, hook(r, y, R, end, close), w, [r + R * 0.06, y - R * 0.02, R])
   }
   tier(
     4,
@@ -277,20 +356,14 @@ function urn() {
       [0.3, 5.9],
     ],
   )
-  tier(
-    8,
-    0.59,
-    0.24,
-    0.99,
-    5.58,
-    0.19,
-    [1.3, 5.19],
-    [
-      [1.1, 5.2],
-      [0.95, 5.25],
-      [0.82, 5.35],
-    ],
-  )
+  // At the rim they stand in threes, the middle one taller and farther in.
+  const low: [number, number][] = [
+    [1.1, 5.2],
+    [0.95, 5.25],
+    [0.82, 5.35],
+  ]
+  tier(4, 0.2, 0.24, 0.93, 5.68, 0.19, [1.27, 5.19], low)
+  for (const e of both) tier(4, 0.2 + e * 0.31, 0.2, 1.06, 5.5, 0.15, [1.31, 5.18], low)
   return fuse(...parts)
 }
 // Local +z faces the avenue.
@@ -318,8 +391,8 @@ function plinth() {
     }
     parts.push(slab(0, y + h - 0.02, 0, w, 0.02, d, 0xe4dfd2))
   }
-  block(2 * garden.plinth, 2 * garden.foot, 0, 1.93, 3)
-  block(2.0, 1.95, 1.93, 0.2, 12)
+  block(2 * garden.plinth, 2 * garden.foot, 0, 1.68, 3)
+  block(2.0, 1.95, 1.68, 0.45, 12)
   return fuse(...parts)
 }
 
@@ -337,8 +410,7 @@ function court() {
         box(out * 1.72, 0.62, -0.35, 1.42, 0.05, 1.26, pave)
       }
     })
-  // Platform and four risers in every gap, climbing toward the garden.
-  box(0, 0, 0, 3 * pitch, floor, 2 * back, pave)
+  // Four risers in every gap, climbing toward the garden.
   for (const s of both)
     for (const i of [-1, 0, 1])
       for (let k = 1; k < 4; k++) {
@@ -353,64 +425,6 @@ function court() {
           k % 2 ? 0xeee8dc : pave,
         )
       }
-  // The basin reads 3.8 m across in the air photograph.
-  relief(
-    'sevres-fountain',
-    () => {
-      const glaze = (x: number, y: number) => mix(0xb9bfae, 0x6d7a6b, 1.4 * noise(x * 7, y * 6) - 0.2)
-      const dark = turned(
-        [
-          [1.02, 0.29],
-          [0, 0.292],
-        ],
-        32,
-        0x26302a,
-      )
-      const g = fuse(
-        vase(
-          [
-            [1.25, 0],
-            [1.25, 0.32],
-            [1.2, 0.36],
-            [1.05, 0.36],
-            [1.02, 0.28],
-          ],
-          32,
-          0xe5dccb,
-        ),
-        dark,
-        vase(
-          [
-            [0.3, 0.25],
-            [0.22, 0.5],
-            [0.16, 0.8],
-            [0.3, 0.94],
-            [0.72, 1.08],
-            [0.75, 1.13],
-            [0.68, 1.12],
-            [0.2, 1.04],
-            [0.12, 1.3],
-            [0.32, 1.44],
-            [0.33, 1.48],
-            [0.08, 1.46],
-            [0.06, 1.68],
-            [0, 1.72],
-          ],
-          28,
-          glaze,
-        ),
-      )
-      g.name = 'glazed-fountain'
-      return g
-    },
-    0,
-    floor,
-    0,
-    1.28,
-    1.1,
-    1.28,
-    0xffffff,
-  )
 }
 
 export function sevres(p: Place): boolean {
@@ -419,7 +433,7 @@ export function sevres(p: Place): boolean {
     sevresTerrace()
     sevresFlags()
   } else if (p.ref === '37b') sized(fit.scale, nympheas)
-  else if (p.ref === '37') sevresHall(p.x > 0 ? 1 : -1, flowers)
+  else if (p.ref === '37') sevresHall(p.x > 0 ? 1 : -1)
   else if (p.ref === '18') appliedArts()
   else return false
   return true

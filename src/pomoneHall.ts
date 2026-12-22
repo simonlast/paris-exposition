@@ -592,7 +592,7 @@ function walls(extra: Extras) {
     for (const s of both) {
       box(s * 5.96, 0, 4.1, 1.98, 3.85, 0.16, plaster)
       box(s * 5.06, 0, 3.6, 0.12, 3.3, 1.1, plaster)
-      box(s * 6.9, 0, 5.6, 0.12, 3.85, 3, plaster)
+      box(s * 6.9, 0, 5.53, 0.12, 3.85, 2.86, plaster)
       box(s * 2.8, 0, 6.84, 0.42, 3.85, 0.16, plaster)
       box(s * 5.62, 0, 6.88, 2.5, 3.85, 0.1, plaster)
       box(s * 3.7, 3.0, 6.84, 1.42, 0.85, 0.16, plaster)
@@ -702,13 +702,15 @@ function stairs(s: number) {
     )
   }
   for (let k = 2; k < 13; k++) {
-    box(s * 3.74, k * rise, 6.62 + 0.26 * (k - 2) + 0.14, 1.36, rise, 0.29, 0xe3d8c0)
-    box(s * 3.74, (k + 1) * rise, 6.62 + 0.26 * (k - 2) + 0.13, 0.86, 0.012, 0.27, 0x7d3f35)
+    box(s * 3.82, k * rise, 6.62 + 0.26 * (k - 2) + 0.14, 1.22, rise, 0.29, 0xe3d8c0)
+    box(s * 3.82, (k + 1) * rise, 6.62 + 0.26 * (k - 2) + 0.13, 0.8, 0.012, 0.27, 0x7d3f35)
   }
-  box(s * 3.02, 0, 8.2, 0.08, 4.4, 2.7, shadeSide)
+  // The skin of the tower ends 3.12 m from the axis. Anything nearer stands
+  // outside, in front of the engraved wall by the doors.
+  box(s * 3.18, 0, 8.125, 0.08, 4.4, 2.55, shadeSide)
   box(s * 4.46, 0, 8.2, 0.08, 4.4, 2.7, shadeSide)
-  box(s * 3.74, 0, 9.5, 1.5, 4.6, 0.08, plaster)
-  box(s * 3.74, 4.35, 8.2, 1.5, 0.08, 2.7, plaster)
+  box(s * 3.85, 0, 9.44, 1.3, 4.6, 0.08, plaster)
+  box(s * 3.82, 4.35, 8.15, 1.34, 0.08, 2.6, plaster)
 }
 
 // ------------------------------------------------------------ the lantern
@@ -1186,7 +1188,8 @@ function showcase(extra: Extras, seed: number) {
 }
 
 // Wares of the Atelier: tureens, vases, cut glass, tea sets, plates and
-// framed miniatures. Shapes follow the photograph, their decoration is guessed.
+// framed miniatures. Shapes follow the photograph, and they are plain: what is
+// painted on them cannot be read.
 const band = (tones: number[], at: number[]) => (_x: number, y: number) => {
   let i = 0
   while (i < at.length && y > at[i]) i++
@@ -1210,7 +1213,7 @@ const wares: Record<string, () => T.BufferGeometry> = {
         [0, 0.184],
       ],
       28,
-      band([0x9fb0c0, 0xf4eee0, 0x3f5878, 0xf4eee0, 0x3f5878], [0.02, 0.078, 0.092, 0.14]),
+      band([0xf4eee0, 0x5f7488, 0xf4eee0], [0.084, 0.09]),
     ),
   urn: () =>
     vase(
@@ -1229,7 +1232,7 @@ const wares: Record<string, () => T.BufferGeometry> = {
         [0, 0.286],
       ],
       28,
-      band([0xd8a24a, 0xf2ebdc, 0x9e3f38, 0xf2ebdc, 0xd8a24a], [0.02, 0.1, 0.13, 0.2]),
+      0xf2ebdc,
     ),
   crystal: () =>
     fuse(
@@ -1291,7 +1294,7 @@ const wares: Record<string, () => T.BufferGeometry> = {
         [0, 0.135],
       ],
       26,
-      band([0x2b2a30, 0x5a3b30, 0x2b2a30, 0xb08a4a], [0.03, 0.05, 0.096]),
+      0x2b2a30,
     ),
   cup: () =>
     fuse(
@@ -1313,7 +1316,7 @@ const wares: Record<string, () => T.BufferGeometry> = {
           [0.036, 0.055],
         ],
         24,
-        band([0xf6f0e2, 0x6d86a0, 0xf6f0e2], [0.036, 0.044]),
+        0xf6f0e2,
       ),
       strap(
         [
@@ -1342,7 +1345,7 @@ const wares: Record<string, () => T.BufferGeometry> = {
           [0, 0.127],
         ],
         26,
-        band([0xf6f0e2, 0x6d86a0, 0xf6f0e2, 0x6d86a0], [0.044, 0.058, 0.11]),
+        0xf6f0e2,
       ),
       strap(
         [
@@ -1376,10 +1379,7 @@ const wares: Record<string, () => T.BufferGeometry> = {
         [0.122, 0.02],
       ],
       36,
-      (x, _y, z) => {
-        const r = Math.hypot(x, z)
-        return r > 0.114 ? 0xb8913f : r > 0.098 && r < 0.108 ? 0x54708c : 0xf4eee0
-      },
+      0xf4eee0,
     ),
 }
 const shelves: [string, number, number, number][][][] = [

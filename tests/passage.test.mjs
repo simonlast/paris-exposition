@@ -99,10 +99,10 @@ test('From the quay one can point into the passage', () => {
 
 test('Low flight off the edge of a barge keeps its level', () => {
   for (const y of [1.9, 2.6, 3.6]) {
-    const v = { ...stand(-116, 65.6), y }
+    const v = { ...stand(-116, 66.2), y }
     const eye = eyeLevel(v)
     move(v, 0, 0.3)
-    assert.ok(v.z > 65.8 && v.y > y + 1 && Math.abs(eyeLevel(v) - eye) < 0.02, JSON.stringify(v))
+    assert.ok(v.z > 66.4 && v.y > y + 1 && Math.abs(eyeLevel(v) - eye) < 0.02, JSON.stringify(v))
   }
 })
 test('The way down over open water leads to the water, on both sides of the bridge', () => {

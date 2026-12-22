@@ -1,3 +1,4 @@
+import { reimsName } from './reims.ts'
 import { group, within } from '../kit.ts'
 import { coursFrames } from '../cours/index.ts'
 import { christofleCraft, christofleEnd, christofleFront } from './christofle.ts'
@@ -8,10 +9,12 @@ import { czechSite } from '../cours/plan.ts'
 import { form, site } from '../south/louvreSites.ts'
 import { czechKiosk, czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
+import { rise } from '../albert/eglisePlan.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { britishFrame } from '../britishMetal.ts'
 import { floor, gallery, hall, opening } from '../britishPlan.ts'
 import { bayLetter } from './britain.ts'
+import { givers, giversRule, makers, panels, verseBlue, verseRed } from './eglise.ts'
 import { tourismBoard, tourismDown } from './tourism.ts'
 import { notice, tourist } from '../outer/tourism.ts'
 import { spread } from './block.ts'
@@ -27,7 +30,7 @@ function louvre() {
         inscribe('louvre-banner', louvreBanner, 0, 7.15 * k, (form.wall - 0.12) * k)
         inscribe('louvre-banner-name', louvreBannerName, 0, 7.15 * k, (form.wall - 0.12) * k)
         if (side === 1)
-          inscribe('louvre-name', louvreName, 0, 3.32 * k, (form.wall - 0.12) * k, 0xf4ebd2)
+          inscribe('louvre-name', louvreName, 0, 3.32 * k, (form.wall - 0.12) * k, 0xf6dfa6)
       })
   })
 }
@@ -72,14 +75,7 @@ function cours() {
   within(frames.reims, () => inscribe('reims-library', reimsLines, 0, 0, 0.004))
 }
 // Painted capitals over the porch of the library of Reims, from A45647S.
-const reimsLines = (): Sign => ({
-  forms: [
-    ...spread('BIBLIOTHEQVE', -0.07, 6.22, 3.2, 0.29, 0.034),
-    ...spread('VILLE DE REIMS', -0.12, 6.72, 1.62, 0.12, 0.013),
-  ],
-  depth: 0,
-  paint: 0x6d6a63,
-})
+const reimsLines = (): Sign => ({ forms: reimsName(), depth: 0, paint: 0x7f7c73 })
 function tourism() {
   const red = 0x9a3024
   within(outerFrames.Tourisme(), () => {
@@ -88,6 +84,18 @@ function tourism() {
     inscribe('tourism-down', tourismDown, 0, 21.62, tourist.blade.south, red)
     inscribe('tourism-down', tourismDown, 0, 21.62, -tourist.blade.north, red, 180)
   })
+}
+function eglise() {
+  within(outerFrames.Eglise(), () =>
+    group(0, rise, 0, 0, () => {
+    inscribe('eglise-verse-blue', verseBlue, 0, 0, -0.829, 0x33477c)
+    inscribe('eglise-verse-red', verseRed, 0, 0, -0.829, 0x5d3a34)
+    const { z } = panels
+    inscribe('eglise-makers', makers, panels.makers.x, panels.makers.y, z)
+    inscribe('eglise-givers', givers, panels.givers.x, panels.givers.y, z)
+    inscribe('eglise-givers-rule', giversRule, panels.givers.x + 0.5, panels.givers.y - 0.949, z)
+    }),
+  )
 }
 function britain() {
   const { piers, aisle } = gallery
@@ -110,6 +118,7 @@ function britain() {
 export function placeSigns() {
   britain()
   tourism()
+  eglise()
   louvre()
   goldscheider()
   christofle()

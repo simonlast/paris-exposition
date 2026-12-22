@@ -576,7 +576,8 @@ function salon(f: Form, l: number, r: number, i: number) {
       f.box((p + q) / 2, floor, z, q - p, 0.62, 0.05, 0.005)
     }
   }
-  // Inside: pale walls, a parquet and a table under a blue cloth.
+  // Inside: pale walls and a parquet. Only the last salon is on a plate (A45649S), with a
+  // table under a blue cloth and a shelf that rises to a panel. The others stand empty.
   const far = z - 3.4,
     c = (l + r) / 2,
     half = 2.1
@@ -592,9 +593,9 @@ function salon(f: Form, l: number, r: number, i: number) {
     [c + half, floor + 0.01, far],
     [c - half, floor + 0.01, far],
   )
+  if (i < 4) return
   f.use('weave', 0x5d6b82)
-  f.box(c, floor, far + 1.5, i % 2 ? 2.2 : 2.8, 0.86, 0.7, 0.02)
-  // Its shelf rises to a panel at the back.
+  f.box(c, floor, far + 1.5, 2.8, 0.86, 0.7, 0.02)
   f.use('wood', 0x6a5a48)
   f.box(c, 2.02, far + 1.32, 2.4, 0.03, 0.3, 0.004)
   f.box(c, floor, far + 1.16, 2.6, 2.3, 0.04)

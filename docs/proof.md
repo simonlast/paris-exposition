@@ -19,6 +19,8 @@ Each version is built as it would be published. It is opened alone in a new brow
 
 The hosted Mac is a virtual M1. Its ratios say something about Simon's M5, its milliseconds do not.
 
+- To time a material, name a close view in `--only`, such as `sevres-marble` or `polish-floor`. They are listed as `close` in [views.mjs](../tools/proof/views.mjs); add yours.
+
 ## Load
 
 `node tools/proof.mjs load` opens each version again and again in new browsers and does nothing else. It reports a first visit, a second visit in the same browser, the download, and each stage of the opening. Files come from the same machine, so the network is not counted.

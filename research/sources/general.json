@@ -216,6 +216,38 @@
    "*"
   ]
  },
+ "girault-album-2": {
+  "type": "plan",
+  "title": "Recueil de photographies et plans du Petit Palais, volume 2",
+  "maker": "Charles Girault",
+  "date": "about 1900",
+  "archive": "Petit Palais, Paris",
+  "link": "https://petitpalais.paris.fr/sites/default/files/document/2026-08/M1111_PPL00205_P_va.pdf",
+  "licence": "Link only",
+  "shows": "The architect's own plans and square-on views of the front, the porch, the colonnade and the corner pavilions.",
+  "supports": [
+   "PP"
+  ]
+ },
+ "guerinet-1900": {
+  "type": "plate",
+  "title": "L'architecture et la sculpture à l'Exposition de 1900 · Petit Palais",
+  "maker": "Armand Guérinet",
+  "date": "1900",
+  "archive": "Internet Archive",
+  "link": "https://archive.org/details/larchitecturelas00pari",
+  "licence": "Public domain",
+  "shows": "Close views of the Petit Palais: gate, carvings, balcony panels, roofs and garden.",
+  "supports": [
+   "PP"
+  ],
+  "files": [
+   "sculpture/petit-lance-normal.webp",
+   "sculpture/petit-lance-shade.webp",
+   "sculpture/petit-venus-normal.webp",
+   "sculpture/petit-venus-shade.webp"
+  ]
+ },
  "ign-A-144_0005": {
   "type": "photograph",
   "title": "From the air · Place de la Concorde",

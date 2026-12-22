@@ -33,6 +33,7 @@ import {
   westFar,
   westNear,
   turf,
+  dip,
   type Garden,
 } from './lambertSites.ts'
 import { fuse, painted } from './southKit.ts'
@@ -148,7 +149,13 @@ const kerb = (key: string, line: Point[]) => {
   const run = line.filter(
     (p, i) => !i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > 0.05,
   )
-  relief('flag-' + key, () => moulding(run, kerbSection, 2.4, 0.003), 0, 0, 0, 1, 1, 1, pale)
+  const laid = () => {
+    const g = moulding(run, kerbSection, 2.4, 0.003)
+    const p = g.attributes.position
+    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - dip(p.getX(i), p.getZ(i)))
+    return g
+  }
+  relief('flag-' + key, laid, 0, 0, 0, 1, 1, 1, pale)
 }
 // Blades over the whole lawn, up to the coping.
 function mow(from: number, to: number, edge: (v: number) => Point) {
@@ -430,10 +437,12 @@ function glovePavilionLawn() {
     [33.9, -4.4, 0.8, 0.72],
   ])
   for (const [u, v, h, width] of [
-    [30.2, -28.8, 6.8, 0.9],
-    [31.2, -29, 5, 1.05],
-    [29.4, -28.4, 5.1, 1],
-    [30.4, -28.1, 4.4, 1.1],
+    // The russet peak behind the trellis in A47096S and the thicket of A45568S
+    // meet here, at 5.5 m high and 2.4 m across.
+    [30.3, -30.3, 5.9, 0.64],
+    [29.8, -29.9, 4.7, 0.62],
+    [30.85, -30.6, 4.5, 0.62],
+    [30.5, -29.7, 3.8, 0.7],
   ] as const)
     sapling(u, v, h, width, turf(u, v) - 0.3)
   // Low and spreading, at the kerb before the hedge, and twiggy by the archer.
@@ -456,7 +465,7 @@ function cornerBed() {
       [0, 0.7, 9, 0.08],
       [0.4, 0.6, 6, 0.06],
     ])
-      thicket('pelargonium', [x, -reach], [x, reach], count, {
+      thicket('ivyGeranium', [x, -reach], [x, reach], count, {
         y: soil + y,
         size: 1.15,
         depth: 0.35,
@@ -467,7 +476,7 @@ function cornerBed() {
   const [fu, fv] = [13.35, -27.35],
     y = turf(fu, fv)
   drum(fu, y, fv, 0.2, 0.42, 0x2f302f, 12, 1.12)
-  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.4, height: 0.45, turn: 1.1 }])
+  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.45, turn: 1.1 }])
   grow('standardRose', [
     { x: 12.95, y, z: -26.65, size: 0.62, height: 0.72, turn: 2, colour: 0xe8b8b4 },
   ])

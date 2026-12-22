@@ -1,16 +1,18 @@
 import * as T from 'three'
-import { box, relief, both, finish } from './kit.ts'
+import { box, relief, both, finish, group } from './kit.ts'
 import { picture } from './paintings.ts'
 
 // Poiret's blue barge. A47155S and A47156S show the quay side, painted with
 // carnations, and A45420S the river side. Each side has two windows, three
 // together, and two more, evenly about the middle of the cabin. Sizes come
-// from the camera solved in tools/carnations.py.
+// from the camera solved in tools/carnations.py. Their heights are counted from
+// the foot of the wall, which A45420S shows just above the water in June.
 const milk = 0xf0ece2
 const left = -15,
   foot = 0.58,
   head = 2.46,
   middle = -4.8
+export const carnationDrop = 0.51
 export const carnationSill = 1.05
 export const carnationHead = 2.08
 // Clear openings, from the bridge end of the quay side to the middle.
@@ -67,6 +69,19 @@ function skin(right: number, boxes: number[][]) {
     paint(x, a, carnationSill, carnationHead)
     x = b
   }
+  // The end wall, behind the gallery round the stern.
+  const k = position.length / 3
+  for (const [z, y] of [
+    [-2.4, foot],
+    [2.4, foot],
+    [2.4, head],
+    [-2.4, head],
+  ]) {
+    position.push(left - 0.056, y, z)
+    normal.push(-1, 0, 0)
+    uv.push((z + 2.4) / 20.3, ((y - foot) / (head - foot)) * (wall - 0.002))
+  }
+  index.push(k, k + 1, k + 2, k, k + 2, k + 3)
   for (const [a, b] of boxes) sheet(a, b, 2.575, 2.81, 2.677, wall + 0.004, 0.998)
   const g = new T.BufferGeometry()
   g.name = 'Carnation paint'
@@ -86,7 +101,7 @@ export function carnationFinish(base: T.MeshStandardMaterial) {
 // The cabin side, 0.22 m thick, with the paint on its face.
 export function carnationSides(right: number, boxes: number[][]) {
   // Gloss paint on joinery, not the plaster its pale colour suggests.
-  finish('paint', () => sides(right, boxes))
+  finish('paint', () => group(0, -carnationDrop, 0, 0, () => sides(right, boxes)))
 }
 function sides(right: number, boxes: number[][]) {
   const span = right - left

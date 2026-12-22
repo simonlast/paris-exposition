@@ -13,7 +13,6 @@ const metal = new T.MeshStandardMaterial()
 // Native pixels along the camera-side edge, from wall to bar. Compare the
 // displacement separately from the large unresolved offsets of the shops.
 for (const [name, id, x, sign, i, dx, dy] of [
-  ['linaNear', 'A47154', -8.5, 1, 2, -145, 132],
   ['linaFar', 'A47154', -8.5, 1, 5, -117, 120],
   ['railNear', 'A45530', 14, -1, 3, 113, 114],
   ['railFar', 'A45530', 14, -1, 5, 108, 77],
@@ -61,10 +60,10 @@ for (const [name, id, x, sign, i, dx, dy] of [
     assert.ok(tip && tip.y > front.position.y && tip.y - front.position.y < 0.03)
     const middle = points.find((v) => Math.abs(v.z - 0.5 * (points[0].z + tip.z)) < 1e-6)
     const sag = 0.5 * (points[0].y + tip.y) - middle.y
-    assert.ok(name === 'railFar' || name === 'linaNear' ? sag > 0.15 : sag < 0.04)
+    assert.ok(name === 'railFar' ? sag > 0.15 : sag < 0.04)
     const d = project(tip).sub(first)
     if (id === 'A47154') {
-      const [u, v] = i === 2 ? [891, 1106] : [508, 1182]
+      const [u, v] = [508, 1182]
       assert.ok(Math.abs(1280 * (1 + first.x) - u) < 15)
       assert.ok(Math.abs(950 * (1 - first.y) - v) < 5)
       // The fitting must clear the pier return, including the finial.

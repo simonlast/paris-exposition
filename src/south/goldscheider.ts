@@ -3,6 +3,7 @@
 // runs north along the front and z toward the avenue. The south side mirrors
 // the north one. A45591S shows the long lean-to behind the porch, roofed in
 // seamed metal, and the aerial how it wraps round the back.
+import { mast } from '../flags/mast.ts'
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, box, group, relief, sized } from '../kit.ts'
@@ -67,9 +68,31 @@ function hull() {
   // Behind the beam a sheet-metal roof falls to the back, under the parapet
   // after 3 m. A45591S shows its dark end as a wedge.
   for (const [q, c] of [
-    [[[3.3, 5.7, -0.8], [3.3, 5.7, -3.9], [3.3, 5.96, -0.8]], 0x5d6062],
-    [[[-3.3, 5.7, -3.9], [-3.3, 5.7, -0.8], [-3.3, 5.96, -0.8]], 0x5d6062],
-    [[[-3.3, 5.96, -0.8], [3.3, 5.96, -0.8], [3.3, 5.7, -3.9], [-3.3, 5.7, -3.9]], 0x77797a],
+    [
+      [
+        [3.3, 5.7, -0.8],
+        [3.3, 5.7, -3.9],
+        [3.3, 5.96, -0.8],
+      ],
+      0x5d6062,
+    ],
+    [
+      [
+        [-3.3, 5.7, -3.9],
+        [-3.3, 5.7, -0.8],
+        [-3.3, 5.96, -0.8],
+      ],
+      0x5d6062,
+    ],
+    [
+      [
+        [-3.3, 5.96, -0.8],
+        [3.3, 5.96, -0.8],
+        [3.3, 5.7, -3.9],
+        [-3.3, 5.7, -3.9],
+      ],
+      0x77797a,
+    ],
   ] as [V3[], number][])
     add(facet(q, c))
   // Apron walls and sills either side of the door.
@@ -81,19 +104,7 @@ function hull() {
     // Pylon in three depths, the outer strip stopping at 3.95 m.
     add(slab(i * 2.9, 0, -0.1, 0.25, 5.42, 0.36, wall), slab(i * 3.25, 0, 0, 0.58, 5.38, 0.76, wall))
     add(slab(i * 3.48, 0, -0.08, 0.3, 5.38, 0.66, wall), slab(i * 3.6, 0, -0.12, 0.26, 3.95, 0.56, wall))
-    // Flag pole and the name on two faces of a dark box.
-    add(
-      turned(
-        [
-          [0.035, 5.3],
-          [0.03, 9],
-          [0.05, 9.02],
-          [0, 9.06],
-        ],
-        8,
-        0xe6e1d4,
-      ).translate(i * 3.37, 0, 0.4),
-    )
+    // The name on two faces of a dark box.
     add(slab(i * 3.44, 1.7, 0.5, 0.27, 1.5, 0.27, 0x2b2c2d))
     // Side wing with the corner cut for the porch.
     const a: [number, number] = [3.648, -0.582],
@@ -137,18 +148,44 @@ function hull() {
     add(slab(i * (wide - 0.01), 0, (far - deep) / 2, 0.06, 0.4, deep + far, shade(wall, 0.86)))
     add(slab(i * wide, 3.44, (far - deep) / 2, 0.14, 0.1, deep + far, shade(wall, 0.9)))
     // Two flat strips up the side wall, and the downpipe by the porch.
-    for (const [z, d] of [[-5, 0.24], [-7.6, 0.4]]) add(slab(i * (wide + 0.005), 0.4, z, 0.04, 3.04, d, shade(wall, 0.96)))
+    for (const [z, d] of [
+      [-5, 0.24],
+      [-7.6, 0.4],
+    ])
+      add(slab(i * (wide + 0.005), 0.4, z, 0.04, 3.04, d, shade(wall, 0.96)))
     // Grey foot of the splayed wall. A47970.
-    for (const [u, w] of [[0.475, 0.95], [4.02, 0.74]]) {
+    for (const [u, w] of [
+      [0.475, 0.95],
+      [4.02, 0.74],
+    ]) {
       const [x, z] = n(u, 0)
-      add(painted(new T.BoxGeometry(w, 0.4, 0.016).rotateY((i * Math.PI) / 4).translate(i * x, 0.2, z), shade(wall, 0.85)))
+      add(
+        painted(
+          new T.BoxGeometry(w, 0.4, 0.016).rotateY((i * Math.PI) / 4).translate(i * x, 0.2, z),
+          shade(wall, 0.85),
+        ),
+      )
     }
-    add(turned([[0.04, 0.05], [0.04, 3.4], [0.065, 3.41], [0.065, 3.46]], 10, 0xcfc9bb).translate(i * (wide + 0.07), 0, far - 0.2))
-    for (const y of [0.7, 1.9, 3.1]) add(slab(i * (wide + 0.05), y, far - 0.2, 0.12, 0.03, 0.1, 0xb9b3a5))
+    add(
+      turned(
+        [
+          [0.04, 0.05],
+          [0.04, 3.4],
+          [0.065, 3.41],
+          [0.065, 3.46],
+        ],
+        10,
+        0xcfc9bb,
+      ).translate(i * (wide + 0.07), 0, far - 0.2),
+    )
+    for (const y of [0.7, 1.9, 3.1])
+      add(slab(i * (wide + 0.05), y, far - 0.2, 0.12, 0.03, 0.1, 0xb9b3a5))
     const mid = n(2.23, 0)
     add(
       painted(
-        new T.BoxGeometry(4.5, 0.075, 0.07).rotateY((i * Math.PI) / 4).translate(i * mid[0], 3.49, mid[1]),
+        new T.BoxGeometry(4.5, 0.075, 0.07)
+          .rotateY((i * Math.PI) / 4)
+          .translate(i * mid[0], 3.49, mid[1]),
         shade(wall, 0.9),
       ),
     )
@@ -302,7 +339,7 @@ function frontFrame() {
 }
 function frontGlass() {
   const g = slab(0, 2.94, -0.03, 5.6, 2.66, 0.02, (_x, y) => mix(0x5a6064, 0xaeb2b2, (y - 2.9) / 1.4))
-  g.name = 'glazed atelier'
+  g.name = 'glazed window, atelier'
   return g
 }
 
@@ -414,7 +451,7 @@ function doorGlass() {
   const g = slab(0, 0.2, 0, 1.8, 2.64, 0.02, (x, y) =>
     mix(0x1c2128, 0x4b5259, 0.35 * y - 0.2 + 0.25 * x),
   )
-  g.name = 'glazed atelier door'
+  g.name = 'glazed window, atelier door'
   return g
 }
 
@@ -430,6 +467,14 @@ export function goldscheider(_p: Place) {
       whole('doors', doors)
       whole('door-glass', doorGlass)
       for (const i of both) {
+        // Two long pale flags, A47970. Nothing on them can be made out: the left one
+        // hangs limp and the right one moved.
+        mast({ height: 3.76, foot: 0.045, tip: 0.035, colour: 0xe6e1d4, end: 'cap', cleat: 0.3 }, i * 3.37, 5.3, 0.4, {
+          kind: 'calm',
+          design: 'pale',
+          drop: 0.12,
+          size: 0.5,
+        })
         // Middle of the recess, 2.3 m along the splay and 0.84 m in.
         const x = i * (3.648 + 2.3 * s - 0.84 * s),
           z = -0.582 - 2.3 * s - 0.84 * s

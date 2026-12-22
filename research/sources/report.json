@@ -164,9 +164,19 @@
   "licence": "Non-commercial · Cnum",
   "shows": "J. Droz, architect. Frescoes by Marret and Maurice Denis, altarpiece by Desvallières, glass by Hébert-Stevens after Denis.",
   "supports": [
-   "120"
+   "120a"
   ],
-  "image": "photos/cnum/CNAM-II-25.jpg"
+  "image": "photos/cnum/CNAM-II-25.jpg",
+  "files": [
+   "paintings/eglise-denis.webp",
+   "paintings/eglise-face.webp",
+   "paintings/eglise-side.webp",
+   "paintings/eglise-side-east.webp",
+   "paintings/eglise-angel.webp",
+   "paintings/eglise-mary.webp",
+   "paintings/eglise-ceiling.webp",
+   "paintings/eglise-altar.webp"
+  ]
  },
  "CNAM-II-26": {
   "type": "plate",

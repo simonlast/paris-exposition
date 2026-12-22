@@ -1,55 +1,269 @@
-// Les Sources de France. Seventeen tiers of pressed-glass figures in an
-// octagonal shaft on a tiled base. Ring heights and widths come from A45486.
-import { BufferGeometry, Float32BufferAttribute } from 'three'
-import { box, group, oval, relief, sized } from '../kit.ts'
-import { blend, dice, ease, figure, fuse, limb, model, painted, sheet } from '../southKit.ts'
+// Les Sources de France, sixteen tiers of glass under a lantern. A45486 gives the
+// heights and widths. The postcard pc-fountain-avenue shows the order of each
+// tier: a pressed-glass figure on every corner, a dark pane between two rods in
+// the middle of every face, and a beaded rail with a scroll at the corners. The
+// Musée Lalique counts 128 figures of 47 to 70 cm in sixteen models, with fish,
+// shells, water lilies and reeds in their hands. Four models are drawn here, and
+// what they look like up close is inferred.
+import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute } from 'three'
+import { grassGround, turfed } from '../gardens.ts'
+import { box, group, relief, sized } from '../kit.ts'
+import {
+  ball,
+  blend,
+  dice,
+  ease,
+  fuse,
+  limb,
+  model,
+  painted,
+  sheet,
+  type Field,
+  type V3,
+} from '../southKit.ts'
 import { prism } from './courtArt.ts'
-import { fountain, frames } from './courtSites.ts'
+import { fountain } from './courtSites.ts'
+import { mix } from './plumet.ts'
 
 const rings = [
-  1.43, 2.4, 3.35, 4.26, 5.15, 6.03, 6.88, 7.67, 8.49, 9.31, 10.05, 10.75, 11.43, 12.13, 12.8,
+  1.43, 2.38, 3.33, 4.25, 5.14, 6.01, 6.86, 7.66, 8.44, 9.23, 9.97, 10.68, 11.37, 12.06, 12.73, 13.37,
+  13.99,
 ]
-const radius = (y: number) => 1.01 - ((y - 1.43) / 12.55) * 0.5
+const tiers = rings.length - 1
+// Out to the corners. The shaft hollows a little on its way up.
+const radius = (y: number) => 0.54 + 0.57 * Math.max(0, (rings[tiers] - y) / 12.56) ** 1.12
 
-// Pressed glass: figure, water-worn drapery and the frame in one casting.
-function nymph() {
-  const body = figure(0.92, 0.04, [0.25, 0.4], true)
-  const folds = [-0.13, -0.05, 0.05, 0.13].map((x) =>
-    limb([x, 0.02, 0.05], [x * 0.55, 0.62, 0.06], 0.022, 0.01),
-  )
-  return model(blend(0.03, body, ...folds), [-0.3, -0.02, -0.16], [0.3, 1, 0.2], 26, 0xffffff)
+// The outer skin of a field that stands round the y axis, seen from the front
+// and both sides; its back leans on the shaft. Normals come from the field, so
+// pleats finer than the mesh still catch the light, and hollows are darker.
+function turned(f: Field, low: number, high: number) {
+  const across = 44,
+    up = 88,
+    sweep = 1.42 * Math.PI
+  const p: number[] = [],
+    n: number[] = [],
+    c: number[] = [],
+    index: number[] = []
+  const tone = new Color()
+  for (let j = 0; j <= up; j++)
+    for (let i = 0; i <= across; i++) {
+      const y = low + ((high - low) * j) / up,
+        a = (i / across - 0.5) * sweep,
+        s = Math.sin(a),
+        k = Math.cos(a)
+      let outside = 0.17,
+        gap = f(outside * s, y, outside * k)
+      while (gap > 0.0004 && outside > 0.006) {
+        outside -= Math.max(0.0008, 0.6 * gap)
+        gap = f(outside * s, y, outside * k)
+      }
+      const r = Math.max(0.006, outside),
+        [x, z, e] = [r * s, r * k, 0.0025]
+      const u = f(x + e, y, z) - f(x - e, y, z),
+        v = f(x, y + e, z) - f(x, y - e, z),
+        w = f(x, y, z + e) - f(x, y, z - e),
+        l = Math.hypot(u, v, w) || 1,
+        o = 0.028 / l
+      p.push(x, y, z)
+      n.push(u / l, v / l, w / l)
+      const open = Math.max(0, Math.min(1, f(x + u * o, y + v * o, z + w * o) / 0.028))
+      // Frosted glass is brightest where it is thin.
+      tone.setHex(mix(0x84958f, 0xf2f5f0, open * Math.min(1, 0.6 + 3 * Math.abs(x) + 0.12 * y)))
+      c.push(255 * tone.r, 255 * tone.g, 255 * tone.b, 255)
+      if (!i || !j) continue
+      const q = p.length / 3 - 1,
+        d = q - across - 1
+      index.push(d - 1, d, q, d - 1, q, q - 1)
+    }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(p, 3))
+  g.setAttribute('normal', new Float32BufferAttribute(n, 3))
+  // The copies drawn from afar read four bytes a vertex, as painted() packs them.
+  g.setAttribute('color', new BufferAttribute(new Uint8Array(c), 4, true))
+  g.setIndex(index)
+  return painted(g)
 }
-function panel() {
-  const g = sheet(
-    18,
-    20,
-    (u, v) => [
-      (u - 0.5) * 0.96,
-      v,
-      0.03 * Math.cos(u * 44) * Math.min(1, 8 * v * (1 - v)) + 0.05 * ease(0.42, 0.5, Math.abs(u - 0.5)),
-    ],
-    (x, y) =>
-      Math.abs(x) > 0.42
-        ? 0xdde2db
-        : (Math.floor((x + 1) * 21) + Math.floor(y * 9)) % 2
-          ? 0xa9aea7
-          : 0xbcc1ba,
+// A water nymph one unit tall, facing +z: hair bound with flowers, both hands
+// before the breast, and a robe whose pleats run together at the feet.
+type Gift = 'fish' | 'shell' | 'lily' | 'reeds'
+// Height, half width, half depth, how deep the pleats are.
+const robe: [number, number, number, number][] = [
+  [0.05, 0.088, 0.075, 0.007],
+  [0.1, 0.074, 0.062, 0.007],
+  [0.28, 0.076, 0.062, 0.006],
+  [0.44, 0.09, 0.068, 0.0045],
+  [0.52, 0.092, 0.07, 0.003],
+  [0.62, 0.07, 0.056, 0.0025],
+  [0.72, 0.082, 0.066, 0.002],
+  [0.79, 0.096, 0.054, 0],
+  [0.825, 0.07, 0.044, 0],
+  [0.85, 0.03, 0.03, 0],
+  [0.9, 0.028, 0.03, 0],
+]
+function caryatid(gift: Gift) {
+  const column: Field = (x, y, z) => {
+    const v = Math.max(robe[0][0], Math.min(robe[robe.length - 1][0], y))
+    let i = 1
+    while (robe[i][0] < v) i++
+    const [y0, a0, b0, c0] = robe[i - 1],
+      [y1, a1, b1, c1] = robe[i],
+      s = ease(0, 1, (v - y0) / (y1 - y0))
+    const a = a0 + (a1 - a0) * s,
+      b = b0 + (b1 - b0) * s,
+      pleat = (c0 + (c1 - c0) * s) * Math.cos(17 * Math.atan2(x, z))
+    const side = (Math.hypot(x / a, z / b) - 1) * b * 0.9 - pleat
+    return Math.max(side, robe[0][0] - 0.02 - y, y - 0.9)
+  }
+  const arms = [-1, 1].flatMap((s) => [
+    limb([s * 0.088, 0.79, 0], [s * 0.112, 0.655, 0.028], 0.024, 0.019),
+    limb([s * 0.112, 0.655, 0.028], [s * 0.022, 0.7, 0.085], 0.019, 0.013),
+    ball([s * 0.017, 0.708, 0.088], 0.017, [0.8, 1.25, 0.8]),
+  ])
+  const bust = [-1, 1].map((s) => ball([s * 0.034, 0.752, 0.046], 0.026, [1, 1.1, 0.8]))
+  const head = [
+    ball([0, 0.925, 0.006], 0.042, [0.86, 1.18, 1]),
+    ball([0, 0.918, 0.046], 0.007, [0.7, 1.7, 1]),
+    // Brow, lips and chin.
+    limb([-0.022, 0.936, 0.036], [0.022, 0.936, 0.036], 0.0075),
+    ball([0, 0.899, 0.043], 0.006, [1.6, 0.7, 1]),
+    ball([0, 0.886, 0.037], 0.009),
+    // Hair rolled over both ears and bound above.
+    ball([-0.036, 0.918, -0.006], 0.02, [0.8, 1.5, 1.2]),
+    ball([0.036, 0.918, -0.006], 0.02, [0.8, 1.5, 1.2]),
+    ball([0, 0.962, -0.004], 0.04, [1.1, 0.5, 1.05]),
+  ]
+  const held: Field[] =
+    gift === 'fish'
+      ? [-1, 1].flatMap((s) => [
+          limb([s * 0.012, 0.745, 0.098], [s * 0.05, 0.665, 0.1], 0.012, 0.017),
+          limb([s * 0.05, 0.665, 0.1], [s * 0.066, 0.63, 0.1], 0.012, 0.004),
+          ball([s * 0.074, 0.615, 0.1], 0.016, [1.2, 0.7, 0.4]),
+        ])
+      : gift === 'shell'
+        ? [
+            (x, y, z) => {
+              const u = x,
+                v = y - 0.66,
+                r = Math.hypot(u, v),
+                rib = 0.004 * Math.cos(13 * Math.atan2(u, v))
+              return Math.max(r - 0.062 - rib, Math.abs(z - 0.098 - rib) - 0.014, -v - 0.006) * 0.8
+            },
+          ]
+        : gift === 'lily'
+          ? [
+              ball([0, 0.735, 0.1], 0.016),
+              ...Array.from({ length: 7 }, (_, i) => {
+                const a = (i * 2 * Math.PI) / 7
+                return limb(
+                  [0.012 * Math.sin(a), 0.735 + 0.012 * Math.cos(a), 0.1],
+                  [0.043 * Math.sin(a), 0.735 + 0.043 * Math.cos(a), 0.112],
+                  0.012,
+                  0.007,
+                )
+              }),
+              limb([0, 0.72, 0.098], [0.012, 0.42, 0.082], 0.008, 0.006),
+            ]
+          : // Three bulrushes laid on the breast, their stems hanging below the hands.
+            [-1, 0, 1].flatMap((s) => [
+              limb([s * 0.012, 0.7, 0.096], [s * 0.034, 0.775, 0.078], 0.006),
+              limb(
+                [s * 0.034, 0.775, 0.078],
+                [s * 0.046, 0.825 + 0.012 * (1 - s * s), 0.05],
+                0.0115,
+                0.009,
+              ),
+              limb([s * 0.01, 0.7, 0.094], [s * 0.026, 0.5, 0.074], 0.006, 0.005),
+            ])
+  const flowers = Array.from({ length: 7 }, (_, i): Field => {
+    const a = (i / 6 - 0.5) * 2.9
+    return ball([0.043 * Math.sin(a), 0.957 - 0.004 * Math.abs(i - 3), 0.043 * Math.cos(a)], 0.012)
+  })
+  // A bracket under her feet and a small cap that meets the rail above.
+  const foot = limb([0, 0.02, 0], [0, 0.05, 0], 0.07, 0.086),
+    cap = limb([0, 0.985, 0], [0, 1.0, 0], 0.034, 0.05)
+  const g = turned(
+    blend(
+      0.009,
+      blend(0.022, column, ...bust, ...arms, ...head.slice(0, 2)),
+      ...head.slice(2),
+      ...held,
+      ...flowers,
+      foot,
+      cap,
+    ),
+    0.004,
+    1.02,
   )
-  g.name = 'glazed glass panel'
+  g.name = 'glazed nymph with ' + gift
   return g
 }
-const ledge = () =>
-  prism(
-    [
-      [0.88, 0],
-      [1.1, 0.35],
-      [1.1, 0.8],
-      [0.86, 1],
-    ],
-    8,
-    0xffffff,
-    Math.PI / 8,
+const gifts: Gift[] = ['fish', 'lily', 'shell', 'reeds']
+
+// One face of a tier, one unit wide and high: clear panes behind the figures, a
+// darker one in the middle with faint vertical reeding.
+function pane() {
+  const g = sheet(
+    36,
+    10,
+    (u, v) => [u - 0.5, v, Math.abs(u - 0.5) < 0.27 ? 0.004 * Math.cos((u - 0.5) * 140) : -0.012],
+    (x, y) =>
+      Math.abs(x) < 0.27
+        ? mix(0x6b7671, 0x9aa49d, 0.35 + 0.3 * Math.cos(x * 9) + 0.25 * y)
+        : mix(0xa8b4b0, 0xd2dad5, Math.abs(x) * 2),
   )
+  g.name = 'glazed fountain pane'
+  return g
+}
+// Rail between two tiers, one unit long: two mouldings with a row of beads.
+function rail() {
+  const profile: [number, number][] = [
+    [0, 0],
+    [0.055, 0.012],
+    [0.07, 0.03],
+    [0.07, 0.05],
+    [0.05, 0.058],
+    [0.05, 0.09],
+    [0.075, 0.1],
+    [0.075, 0.118],
+    [0.02, 0.135],
+    [-0.05, 0.14],
+  ]
+  const n = profile.length - 1
+  const strip = sheet(
+    1,
+    n,
+    (u, v) => {
+      const [z, y] = profile[Math.round(v * n)]
+      return [u - 0.5, y, z]
+    },
+    0xdfe3da,
+  )
+  const beads = Array.from({ length: 11 }, (_, i) =>
+    model(ball([0, 0, 0], 0.02), [-0.03, -0.03, -0.03], [0.03, 0.03, 0.03], 5, 0xf2f4ec).translate(
+      (i - 5) / 11.5,
+      0.074,
+      0.055,
+    ),
+  )
+  return fuse(strip, ...beads)
+}
+// The curl on each corner of a rail, rising outward like a breaking wave.
+function scroll() {
+  const line: V3[] = Array.from({ length: 12 }, (_, i) => {
+    const t = i / 11,
+      a = -0.6 + 4.6 * t,
+      r = 0.056 * (1 - 0.72 * t)
+    return [0, 0.085 + r * Math.sin(a), 0.088 + r * Math.cos(a) * 0.9]
+  })
+  const parts = line.slice(1).map((p, i) => limb(line[i], p, 0.022 - 0.0009 * i, 0.021 - 0.0009 * i))
+  return model(
+    blend(0.008, limb([0, 0.05, -0.04], line[0], 0.04, 0.024), ...parts),
+    [-0.07, -0.02, -0.1],
+    [0.07, 0.2, 0.2],
+    30,
+    0xe9ece4,
+  )
+}
 // The base is a cross with four tapering arms. Its walls rise toward the shaft.
 // Each quarter runs tip, inner wall, short face between arms.
 const tip = { r: 5.06, half: 0.45, y: 0.97 }
@@ -180,18 +394,18 @@ const eight = (
 ) => relief('lalique-' + key, () => prism(profile, 8, 0xffffff, Math.PI / 8), 0, y, 0, r, h, r, tone)
 
 export function lalique() {
-  // The arrises stand a few degrees off the avenue. A45486 gives the shape, and
-  // its lens with the report's plan the size, 13.3 m to the tip.
-  group(0, 0, 0, 4, () => sized(frames.front.k, standing))
+  // The faces look along the avenue within a degree. A45486 gives the shape, and
+  // its size lies between what A45486 and the postcard want, 13.7 m to the tip.
+  group(0, 0, 0, 1, () => sized(fountain.k, standing))
   basin()
 }
-// The octagon of plan II, 15.7 m across, is the thin iron edging. In A45486 the
-// chairs stand on level paving inside it, and the pool with its low rim begins
-// behind them.
+// The pool, 15 m across, behind a low pale rim. Round it lies a band of grass with
+// a thin iron edging, where the chairs stand (A45486 and the vertical air
+// photograph of May 1925).
 function basin() {
   const eighth = Math.PI / 8,
     arris = 1 / Math.cos(eighth),
-    { rim, edge } = fountain
+    { rim } = fountain
   const ring = (points: [number, number][], tone: number) =>
     prism(
       points.map(([r, y]) => [r * arris, y]),
@@ -206,13 +420,20 @@ function basin() {
         ring(
           [
             [rim, 0],
-            [rim, 0.15],
-            [rim - 0.03, 0.18],
-            [rim - 0.42, 0.18],
-            [rim - 0.45, 0.15],
-            [rim - 0.45, 0.02],
+            [rim, 0.18],
+            [rim - 0.03, 0.21],
+            [rim - 0.31, 0.21],
+            [rim - 0.34, 0.18],
           ],
-          0xd3ccbd,
+          0xd9d3c5,
+        ),
+        // The postcard shows its inner face lined with the dark mosaic.
+        ring(
+          [
+            [rim - 0.34, 0.18],
+            [rim - 0.34, 0.02],
+          ],
+          0x55626a,
         ),
       ),
     0,
@@ -233,92 +454,173 @@ function basin() {
         ],
         0xffffff,
       )
-      g.name = 'glazed water'
+      g.name = 'glazed-water fountain'
       return g
     },
     0,
     0.07,
     0,
-    rim - 0.44,
+    rim - 0.33,
     1,
-    rim - 0.44,
+    rim - 0.33,
     0x2c3a38,
   )
-  for (let i = 0; i < 8; i++)
-    group(0, 0, 0, i * 45, () => {
-      const run = 2 * edge * Math.tan(eighth)
-      for (const y of [0.1, 0.2]) box(0, y, edge, run, 0.014, 0.014, 0x3d4a39)
-      for (let k = 0; k < 9; k++) box((k / 9 - 0.5) * run, 0, edge, 0.018, 0.24, 0.018, 0x3d4a39)
+  const level = () => 0.05
+  grassGround('fountain-ring', band(0), level)
+  turfed(band(0.03), level, { trim: true })
+  const line = band(-0.05).slice(0, 8)
+  line.forEach(([x0, z0], i) => {
+    const [x1, z1] = line[(i + 1) % 8],
+      run = Math.hypot(x1 - x0, z1 - z0),
+      posts = Math.round(run / 0.75)
+    group((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(z1 - z0, x1 - x0) / (Math.PI / 180), () => {
+      for (const y of [0.1, 0.2]) box(0, y, 0, run, 0.014, 0.014, 0x3d4a39)
+      for (let k = 0; k < posts; k++) box((k / posts - 0.5) * run, 0, 0, 0.018, 0.24, 0.018, 0x3d4a39)
     })
+  })
+}
+// Outline of the grass, `inset` metres within its true edge, and back along the
+// rim of the pool. The side of the avenue is cut a little shorter.
+function band(inset: number): [number, number][] {
+  const { rim, edge, north } = fountain,
+    t = Math.tan(Math.PI / 8)
+  const R = edge - inset,
+    N = north - inset,
+    // Where the shortened side meets the two slanting ones.
+    n = R * Math.SQRT2 - N,
+    r = rim + inset - 0.02
+  const outer: [number, number][] = [
+    [-n, -N],
+    [n, -N],
+    [R, -R * t],
+    [R, R * t],
+    [R * t, R],
+    [-R * t, R],
+    [-R, R * t],
+    [-R, -R * t],
+  ]
+  const inner = [
+    [-r * t, -r],
+    [-r, -r * t],
+    [-r, r * t],
+    [-r * t, r],
+    [r * t, r],
+    [r, r * t],
+    [r, -r * t],
+    [r * t, -r],
+  ] as [number, number][]
+  return [...outer, outer[0], ...[...inner.slice(0), inner[0]]]
 }
 function standing() {
   for (let i = 0; i < 4; i++) relief('lalique-base', quarter, 0, 0.1, 0, 1, 1, 1, 0xffffff, i * 90 - 2)
-  // The plinth of plain glass.
+  // The plinth: dark panes in pale frames, three to a side, under a flat step.
   const block: [number, number][] = [
     [1, 0],
     [1, 1],
     [0, 1],
   ]
-  eight('block', block, 1.2, 1.42, 0.13, 0xb4b7ae)
-  eight('block', block, 1.3, 1.17, 0.16, 0xa9aea6)
+  eight('block', block, 1.17, 1.36, 0.22, 0xd9d8cc)
+  eight('block', block, 1.39, 1.4, 0.05, 0xe4e3d8)
+  const inner = Math.cos(Math.PI / 8),
+    side = 2 * Math.sin(Math.PI / 8)
+  for (let k = 0; k < 8; k++)
+    group(0, 0, 0, k * 45, () => {
+      for (const i of [-1, 0, 1])
+        box((i * side * 1.36) / 3, 1.2, 1.36 * inner, (side * 1.36) / 3 - 0.05, 0.15, 0.02, 0x4c5754)
+    })
   for (const [i, y] of rings.entries()) {
-    const top = rings[i + 1] ?? 13.4,
-      h = top - y,
-      r = radius(y),
-      R = radius(top)
-    eight(
-      'shaft',
-      [
-        [1, 0],
-        [0.965, 1],
-      ],
-      y,
-      r * 1.02,
-      h,
-      0xc4cac4,
-    )
-    relief('lalique-ledge', ledge, 0, y - 0.05, 0, r * 1.1, 0.12, r * 1.1, 0xe6e9e2)
+    const r = radius(y)
     for (let k = 0; k < 8; k++)
       group(0, y, 0, k * 45, () => {
-        const w = 0.8 * r
-        if (i < 16) {
-          relief('lalique-panel', panel, 0, 0.06, (r + R) * 0.47, w, h - 0.06, 1, 0xffffff)
-          const s = Math.min(h * 0.98, w * 1.3)
+        relief('lalique-rail', rail, 0, -0.07, r * inner - 0.01, r * side + 0.05, 1, 1, 0xffffff)
+        group(0, 0, 0, 22.5, () => {
+          const s = 0.75 + 0.35 * r
+          relief('lalique-scroll', scroll, 0, -0.07, r - 0.02, s, s, s, 0xffffff)
+        })
+        if (i === tiers) return
+        // Each tier stands straight and steps in at the rail above.
+        const high = rings[i + 1] - y,
+          R = radius(rings[i + 1]) * 0.35 + r * 0.65,
+          wide = R * side,
+          deep = R * inner - 0.045
+        relief('lalique-pane', pane, 0, 0.05, deep, wide, high - 0.1, 1, 0xffffff)
+        for (const s of [-1, 1])
+          box(s * 0.27 * wide, 0.05, deep + 0.012, 0.022, high - 0.1, 0.03, 0xd9ddd4)
+        // The tier below the lantern is plain.
+        if (i === tiers - 1) return
+        const gift = gifts[(i * 3) % 4],
+          size = high - 0.14
+        group(0, 0, 0, 22.5, () =>
           relief(
-            'lalique-nymph',
-            nymph,
+            'lalique-' + gift,
+            () => caryatid(gift),
             0,
-            0.07,
-            (r + R) * 0.485 + 0.02,
-            s,
-            h * 0.94,
-            s * 0.8,
-            i % 2 ? 0xd3d9d2 : 0xcad1ca,
-          )
-        }
-        group(0, 0, 0, 22.5, () => oval(0, -0.04, r * 1.18, 0.1, 0.12, 0.1, 0xe8eae3))
+            0.06,
+            R - 0.075 * size,
+            size,
+            size,
+            size,
+            0xffffff,
+          ),
+        )
       })
   }
-  eight(
-    'cap',
-    // A ribbed ogive over the last ring of figures (A45486).
-    [
-      [1, 0],
-      [0.985, 0.03],
-      [0.93, 0.05],
-      [0.91, 0.24],
-      [0.87, 0.42],
-      [0.89, 0.44],
-      [0.8, 0.5],
-      [0.71, 0.66],
-      [0.57, 0.8],
-      [0.38, 0.91],
-      [0.18, 0.975],
-      [0, 1],
-    ],
-    13.4,
-    0.545,
-    fountain.height - 13.4,
-    0xd2d7d0,
+  // A ribbed ogive with one seam under its tip.
+  const cap: [number, number][] = [
+    [1, 0],
+    [1, 0.06],
+    [0.97, 0.2],
+    [0.9, 0.42],
+    [0.79, 0.64],
+    [0.72, 0.74],
+    [0.75, 0.76],
+    [0.7, 0.79],
+    [0.55, 0.9],
+    [0.3, 0.975],
+    [0, 1],
+  ]
+  const base = rings[tiers] + 0.06,
+    tall = fountain.height - base,
+    r = radius(rings[tiers]) * 0.93
+  relief(
+    'lalique-cap',
+    () => {
+      const g = prism(cap, 8, 0xd6ddd7, Math.PI / 8)
+      g.name = 'glazed cap'
+      return g
+    },
+    0,
+    base,
+    0,
+    r,
+    tall,
+    r,
+    0xffffff,
   )
+  for (let k = 0; k < 24; k++)
+    group(0, base, 0, k * 15, () => {
+      const at = Math.cos(Math.PI / 8) / Math.cos((((k * 15 + 22.5) % 45) - 22.5) * (Math.PI / 180))
+      relief(
+        'lalique-rib',
+        () =>
+          fuse(
+            ...cap.slice(1, 9).map(([q, v], i, all) => {
+              const [Q, V] = all[Math.min(i + 1, all.length - 1)]
+              return sheet(
+                1,
+                1,
+                (u, w) => [(u - 0.5) * 0.02, v + (V - v) * w, q + (Q - q) * w + 0.012],
+                0xf0f3ec,
+              )
+            }),
+          ),
+        0,
+        0,
+        0,
+        1,
+        tall,
+        r * at,
+        0xffffff,
+      )
+    })
 }
