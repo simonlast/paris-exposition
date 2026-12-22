@@ -43,6 +43,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45595S',
+    ev: 0.8,
     name: 'French gallery · Porch in marble',
     stop: 4,
     ref: '7',
@@ -63,6 +64,7 @@ export const survey: (Match & { scope: string })[] = [
   // from the plan. The west wall limits how far back A46166S can stand.
   {
     id: 'A46166S',
+    ev: 0.6,
     name: 'Cour des Métiers · East walk',
     stop: 5,
     ref: '1',
@@ -80,6 +82,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47122S',
+    ev: 1.3,
     name: 'Cour des Métiers · Gilt reliefs',
     stop: 5,
     ref: '1',
@@ -99,6 +102,7 @@ export const survey: (Match & { scope: string })[] = [
   // and both plates share the gable's fitted sizes.
   {
     id: 'A47175S',
+    ev: 0.4,
     name: 'Foreign gallery · Dutch entrance',
     stop: 4,
     ref: '8',

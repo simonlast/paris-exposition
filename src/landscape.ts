@@ -36,6 +36,7 @@ import {
 import { edgeKnots, westEdge } from './quayBoat.ts'
 import { banks, lambertPosts, clockGrove, eastApron, northApron, westApron, walkable } from './model'
 import { lamp } from './bridge'
+import { avenueLamps } from './south/avenueLamps.ts'
 
 function bed(x: number, z: number, w: number, d: number, flowers: 'scarlet' | 'mixed' = 'mixed') {
   flowerBed(x, z, w, d, { flowers })
@@ -433,13 +434,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // The two June exposures show neither a triple lamp across the
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
-      // South of the Sèvres court the kerbs stand about 9.5 m from the axis.
-      // The oval round the court itself has no lamps against the urns.
-      if (z === 253 || z === 282 || z === 481) continue
-      const x = s * (z < 244 ? 7.7 : 10.6)
-      lamp(x, z, 6.3, 0, true)
+      // The avenue south of the Sèvres court has its own concrete posts.
+      if (z < 244) lamp(s * 7.7, z, 6.3, 0, true)
     }
     if (s === 1) {
+      avenueLamps()
       // Keep the grove sequence after retiring sixteen pairs of clumps.
       for (let i = 0; i < 16 * 2 * 4; i++) rnd()
       lambert()
@@ -457,6 +456,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
     for (const z of s < 0 ? [197] : [197, 226]) bed(15 * s, z, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
+      // Vacherot's garden brings its own beds to the west kerb.
+      if (s < 0 && z === 323) continue
       // Between the kerb, 10 m from the axis on Plumet's plan, and the
       // gallery fronts. A47957S.
       bed(11.9 * s, z, 1.5, 19, 'scarlet')

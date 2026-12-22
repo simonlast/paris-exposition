@@ -353,6 +353,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A46723S',
+    ev: 1.1,
     name: 'Collectionneur · Janniot group',
     stop: 3,
     ref: '19',

@@ -242,13 +242,9 @@ export function mural(theme: Theme, w: number, h: number, seed: number) {
     Math.round(h * 26),
     (u, v) => [(u - 0.5) * w, v * h, 0],
     (x, y) => {
-      // Four samples a vertex keep the drawing from stepping.
-      const e = 0.011
-      return mix(
-        mix(canvas(x - e, y - e / 2), canvas(x + e, y + e / 2), 0.5),
-        mix(canvas(x + e / 2, y - e), canvas(x - e / 2, y + e), 0.5),
-        0.5,
-      )
+      // Two samples a vertex soften the steps in the drawing.
+      const e = 0.01
+      return mix(canvas(x - e, y - e / 2), canvas(x + e, y + e / 2), 0.5)
     },
   )
 }
