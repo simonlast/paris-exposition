@@ -207,46 +207,6 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
 
-## A46722S
-
-**Vacherot garden · Fountain of balance** · matters 4 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46722S.webp" width="300" alt="Photograph A46722S"> | <img src="../../critique/pictures/A46722S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 36 |
-
-**release 11, first look: 3 of 4 off**
-
-1. The house at left is a white box with a white roof edge. The photograph has steep grey gables with carved points and a balcony.
-2. The fountain ring is flat green paint with bright geraniums and a high kerb. The photograph has real turf, dark-leaved bushes and a basin with three rounded steps on stone paving.
-3. The pergola is bright red and thick, with orange flowers on it. The photograph has thin, dark brown beams and almost bare tops.
-
-**release 14, round 1: 3.5 of 4 off**
-
-layout 3 · shape 3.5 · art 4 · materials 3.5 · planting 3 · light 2 · beauty 3
-
-1. The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
-2. The fountain: thin round hollow basins on a tight cluster of shafts that rise from the water, and a rim of stepped mouldings. Ours has solid many-sided plates on three spread pipes on a square slab, and a plain ring.
-3. The round bed is a flat green sheet with straight seams, red and white geraniums and a thick kerb. The plate has rough grass, about eight compact dark purple shrubs and a thin low edge.
-4. The ground is gravel. The plate has jointed paving laid in a pattern and a smooth pale band round the bed.
-5. A hedge closes the pergola. The plate has an open sunlit way through it to distant pavilions.
-6. The house at the left turns its gable away and shows a blank white wall; the plate has a sweeping dark slate roof and two gables before the tower.
-7. The hedge is loose pale shoots and two big firs stand in front. The plate has a dense level dark hedge and slim black evergreens.
-8. Loose leaves of a plant that stands close to the camera hang in the picture by the right evergreen, as big as pots.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Child on the ball | fail | fail | A peg with a knob for a head, no legs |
-| Dish and columns | fail | fail | Solid polygon plates on three spread pipes |
-| Basin and round bed | fail | fail | A flat green sheet with geraniums |
-| Pergola and its pillars | fail | fail | A hedge closes the open way; timber like plastic |
-| Gabled house and tower | fail | fail | A blank wall where the slate roof and gables stand |
-| Hedge and evergreens | fail | fail | Leaves of a plant too close to the camera hang in the picture |
-| Herringbone paving | fail | fail | Gravel in place of paving |
-
-**Next:** The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
-
 ## A47058S
 
 **Vacherot garden · Collectionneur door** · matters 5 of 5
@@ -758,6 +718,60 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | Lawn, bicycle and neighbours | fail | fail | Hard brown dashes for soft relief on the neighbour. |
 
 **Next:** The door is a flat screen of two opaque grey panes with a smeared gold strip and two white sticks. The plate has a deep shaded porch with a pale rough pier, one glazed blue door with things visible inside, and a tall opening with cut corners in its right wall.
+
+## A46722S
+
+**Vacherot garden · Fountain of balance** · matters 4 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46722S.webp" width="300" alt="Photograph A46722S"> | <img src="../../critique/pictures/A46722S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 36 |
+
+**release 11, first look: 3 of 4 off**
+
+1. The house at left is a white box with a white roof edge. The photograph has steep grey gables with carved points and a balcony.
+2. The fountain ring is flat green paint with bright geraniums and a high kerb. The photograph has real turf, dark-leaved bushes and a basin with three rounded steps on stone paving.
+3. The pergola is bright red and thick, with orange flowers on it. The photograph has thin, dark brown beams and almost bare tops.
+
+**release 14, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3.5 · art 4 · materials 3.5 · planting 3 · light 2 · beauty 3
+
+1. The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
+2. The fountain: thin round hollow basins on a tight cluster of shafts that rise from the water, and a rim of stepped mouldings. Ours has solid many-sided plates on three spread pipes on a square slab, and a plain ring.
+3. The round bed is a flat green sheet with straight seams, red and white geraniums and a thick kerb. The plate has rough grass, about eight compact dark purple shrubs and a thin low edge.
+4. The ground is gravel. The plate has jointed paving laid in a pattern and a smooth pale band round the bed.
+5. A hedge closes the pergola. The plate has an open sunlit way through it to distant pavilions.
+6. The house at the left turns its gable away and shows a blank white wall; the plate has a sweeping dark slate roof and two gables before the tower.
+7. The hedge is loose pale shoots and two big firs stand in front. The plate has a dense level dark hedge and slim black evergreens.
+8. Loose leaves of a plant that stands close to the camera hang in the picture by the right evergreen, as big as pots.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Child on the ball | fail | fail | A peg with a knob for a head, no legs |
+| Dish and columns | fail | fail | Solid polygon plates on three spread pipes |
+| Basin and round bed | fail | fail | A flat green sheet with geraniums |
+| Pergola and its pillars | fail | fail | A hedge closes the open way; timber like plastic |
+| Gabled house and tower | fail | fail | A blank wall where the slate roof and gables stand |
+| Hedge and evergreens | fail | fail | Leaves of a plant too close to the camera hang in the picture |
+| Herringbone paving | fail | fail | Gravel in place of paving |
+
+**esplanade 3eb74533, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. The child is smooth clay: swollen face without eyes, fused mitten fingers, bolt upright where the plate's child leans forward with bent head and hands well in front
+2. The house at the left is a blank white slab; the plate has a steep gable with a round ornament, a pointed dormer and a dark sweeping slate roof
+3. Dish underside is two or three hard steps where the plate has one soft bowl-like curve; the stone is over-smooth with evenly rounded edges
+4. The pool is an opaque dark sheet with almost no reflection
+5. Grass in the round bed ends in ragged square patches over bare ground; the red shrubs are balls of flat angular leaf cards
+6. Orange and yellow discs on the beam where the plate has small pale growth; beams have no wood grain
+7. Two grey-green clumps and a small pool stand where the plate has rose bushes with oval labels
+8. The hedge is one wall of identical leaves; the pots carry a strong red zigzag the plate does not show
+9. Paving slabs are too clean, without worn edges or dark joints, and the pale border is a blank sheet with straight seams
+
+**Next:** The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
 
 ## A45560S
 

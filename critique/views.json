@@ -9835,6 +9835,33 @@
       "worst": "Gravel in place of paving"
      }
     ]
+   },
+   {
+    "release": "esplanade 3eb74533",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The child is smooth clay: swollen face without eyes, fused mitten fingers, bolt upright where the plate's child leans forward with bent head and hands well in front",
+     "The house at the left is a blank white slab; the plate has a steep gable with a round ornament, a pointed dormer and a dark sweeping slate roof",
+     "Dish underside is two or three hard steps where the plate has one soft bowl-like curve; the stone is over-smooth with evenly rounded edges",
+     "The pool is an opaque dark sheet with almost no reflection",
+     "Grass in the round bed ends in ragged square patches over bare ground; the red shrubs are balls of flat angular leaf cards",
+     "Orange and yellow discs on the beam where the plate has small pale growth; beams have no wood grain",
+     "Two grey-green clumps and a small pool stand where the plate has rose bushes with oval labels",
+     "The hedge is one wall of identical leaves; the pots carry a strong red zigzag the plate does not show",
+     "Paving slabs are too clean, without worn edges or dark joints, and the pale border is a blank sheet with straight seams"
+    ],
+    "holds": "The right fountain and bed: clustered columns, round dishes with dark gaps, stepped basin, dark red shrubs, herringbone paving and an open way through the pergola."
    }
   ],
   "pictures": [
