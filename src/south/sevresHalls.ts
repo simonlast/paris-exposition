@@ -481,7 +481,7 @@ export function sevresFlags() {
   for (const [x, z, height, drop, size, begin, bearing] of [
     [10, 259.4, 10.45, 0.55, 0.57, 14, windBearing],
     // The tower turns the air: in A46215S this one hangs to the south.
-    [29.2, 296.3, 15, 0.95, 1, 12.8, 30],
+    [29.2, 296.3, 15, 0.95, 1, 10.5, 30],
   ]) {
     relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
     mast(

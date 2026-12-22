@@ -19,11 +19,20 @@ export type Mast = {
 }
 const rope = 0x9c8d70
 function cord(points: V3[], r: number) {
-  const g = new T.TubeGeometry(new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))), 3 * points.length, r, 5)
+  const g = new T.TubeGeometry(
+    new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))),
+    3 * points.length,
+    r,
+    5,
+  )
   g.deleteAttribute('uv')
   return painted(g, rope)
 }
-export function pole({ height: h, foot, tip, colour, end = 'truck', endColour = colour, cleat }: Mast, top?: number, hoist = 0) {
+export function pole(
+  { height: h, foot, tip, colour, end = 'truck', endColour = colour, cleat }: Mast,
+  top?: number,
+  hoist = 0,
+) {
   const at = (y: number) => foot + ((tip - foot) * y) / h
   const parts = [
     turned(
@@ -38,10 +47,33 @@ export function pole({ height: h, foot, tip, colour, end = 'truck', endColour = 
   ]
   if (end === 'cap') parts.push(slab(0, h, 0, 5 * tip, 0.07, 5 * tip, endColour))
   if (end === 'truck')
-    parts.push(turned([[tip, h - 0.02], [1.9 * tip, h], [1.9 * tip, h + 0.035], [tip * 0.7, h + 0.06], [0, h + 0.065]], 14, endColour))
+    parts.push(
+      turned(
+        [
+          [tip, h - 0.02],
+          [1.9 * tip, h],
+          [1.9 * tip, h + 0.035],
+          [tip * 0.7, h + 0.06],
+          [0, h + 0.065],
+        ],
+        14,
+        endColour,
+      ),
+    )
   if (end === 'ball') {
     const r = 2.1 * tip
-    parts.push(turned([[tip, h - 0.05], [1.5 * tip, h - 0.03], [1.5 * tip, h], [0.8 * tip, h + 0.02]], 14, endColour))
+    parts.push(
+      turned(
+        [
+          [tip, h - 0.05],
+          [1.5 * tip, h - 0.03],
+          [1.5 * tip, h],
+          [0.8 * tip, h + 0.02],
+        ],
+        14,
+        endColour,
+      ),
+    )
     const g = new T.SphereGeometry(r, 18, 12).translate(0, h + 0.8 * r, 0)
     g.deleteAttribute('uv')
     parts.push(painted(g, endColour))
@@ -54,16 +86,34 @@ export function pole({ height: h, foot, tip, colour, end = 'truck', endColour = 
       return s > 0 ? [-0.3 * at(y) - slack * 0.6, y, at(y) + 0.012 + slack] : [at(y) + 0.012, y, -0.018]
     }
     const run = (from: number, to: number, s: number) =>
-      parts.push(cord(Array.from({ length: 7 }, (_, i) => free(from + ((to - from) * i) / 6, s)), 0.0065))
+      parts.push(
+        cord(
+          Array.from({ length: 7 }, (_, i) => free(from + ((to - from) * i) / 6, s)),
+          0.0065,
+        ),
+      )
     run(cleat, h - 0.03, 1)
     if (top !== undefined) {
       run(cleat, top - hoist, -1)
       run(top, h - 0.03, -1)
       // The rope in the hem of the hoist, and a toggle at each corner.
-      parts.push(cord([[at(top) + 0.022, top + 0.05, 0], [at(top) + 0.022, top - hoist / 2, 0], [at(top) + 0.022, top - hoist - 0.05, 0]], 0.008))
-      for (const y of [top + 0.05, top - hoist - 0.05]) parts.push(slab(at(top) + 0.022, y - 0.035, 0, 0.024, 0.07, 0.024, 0x6a5136))
+      parts.push(
+        cord(
+          [
+            [at(top) + 0.022, top + 0.05, 0],
+            [at(top) + 0.022, top - hoist / 2, 0],
+            [at(top) + 0.022, top - hoist - 0.05, 0],
+          ],
+          0.008,
+        ),
+      )
+      for (const y of [top + 0.05, top - hoist - 0.05])
+        parts.push(slab(at(top) + 0.022, y - 0.035, 0, 0.024, 0.07, 0.024, 0x6a5136))
     }
-    parts.push(slab(at(cleat) + 0.02, cleat - 0.02, 0, 0.05, 0.03, 0.03, 0x4c4740), slab(at(cleat) + 0.045, cleat - 0.1, 0, 0.022, 0.2, 0.022, 0x4c4740))
+    parts.push(
+      slab(at(cleat) + 0.02, cleat - 0.02, 0, 0.05, 0.03, 0.03, 0x4c4740),
+      slab(at(cleat) + 0.045, cleat - 0.1, 0, 0.022, 0.2, 0.022, 0x4c4740),
+    )
   }
   return fuse(...parts)
 }
@@ -97,7 +147,8 @@ export function mast(
     0xffffff,
     bearing - facing,
   )
-  if (kind) raise(kind, design!, x, y + top, z, m.foot + ((m.tip - m.foot) * top) / m.height + 0.022, more)
+  if (kind)
+    raise(kind, design!, x, y + top, z, m.foot + ((m.tip - m.foot) * top) / m.height + 0.022, more)
 }
 
 // Flies a flag from a pole that stands already. The top of the hoist is at y,

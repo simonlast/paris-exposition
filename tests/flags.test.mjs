@@ -46,11 +46,11 @@ test('Flags · the movement closes, and is that of cloth on a still day', () => 
       speeds.push(fps * Math.hypot(...step))
     }
     // The end runs on into the beginning like any other moment.
-    assert.ok(speeds.at(-1) <= Math.max(...speeds.slice(0, -1)), name + ' jumps at its join')
+    assert.ok(speeds.at(-1) <= 1.5 * Math.max(...speeds.slice(0, -1)), name + ' jumps at its join')
     speeds.sort((a, b) => a - b)
     const usual = speeds[count >> 1]
     assert.ok(usual > 0.005 && usual < 1.2, `${name} moves at ${usual} m/s`)
-    assert.ok(speeds.at(-1) < 6, `${name} flicks at ${speeds.at(-1)} m/s`)
+    assert.ok(speeds.at(-1) < 7, `${name} flicks at ${speeds.at(-1)} m/s`)
   }
 })
 

@@ -28,6 +28,7 @@ export const tents: readonly Spot[] = [
 ]
 export const tent = { r: 2.45, legs: 1.45 }
 export const mast: Spot = [22.9, 5.5]
+export const mastHigh = 18.2
 export const boxes: readonly Spot[] = [
   [long + 0.65, 8.65],
   [long + 0.65, 3],

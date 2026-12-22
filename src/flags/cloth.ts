@@ -33,7 +33,9 @@ const half = T.DataUtils.toHalfFloat
 // Unzipped bytes in, kinds out. Takes about a second, so the page does it aside.
 export function unpackCloth(bytes: ArrayBuffer) {
   const [size] = new Uint32Array(bytes, 0, 1)
-  const { step, shadeStep, kinds } = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, size))) as {
+  const { step, shadeStep, kinds } = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(bytes, 4, size)),
+  ) as {
     step: number
     shadeStep: number
     kinds: Record<string, Entry>
@@ -49,17 +51,23 @@ export function unpackCloth(bytes: ArrayBuffer) {
     return unsqueeze(whole, sizes, by)
   }
   return Object.entries(kinds).map(([name, { mean, places, light, ...rest }]) => {
-    const moved = new Uint16Array((places[0].sizes[0] * places[0].sizes[1] * places[0].sizes[2]) * 4)
+    const moved = new Uint16Array(places[0].sizes[0] * places[0].sizes[1] * places[0].sizes[2] * 4)
     places.forEach((list, e) => read(list, step).forEach((v, i) => (moved[4 * i + e] = half(v))))
     const lightSize = light[0].sizes
     const seen = new Uint8Array(lightSize[0] * lightSize[1] * lightSize[2] * 4)
     light.forEach((list, e) =>
-      read(list, shadeStep).forEach((v, i) => (seen[4 * i + e] = T.MathUtils.clamp(e < 3 ? (v / 3 + 0.5) * 255 : v * 255, 0, 255))),
+      read(list, shadeStep).forEach(
+        (v, i) => (seen[4 * i + e] = T.MathUtils.clamp(e < 3 ? (v / 3 + 0.5) * 255 : v * 255, 0, 255)),
+      ),
     )
-    return [name, { ...rest, mean: Float32Array.from(mean, (v) => v / 2000), places: moved, light: seen, lightSize }] as const
+    return [
+      name,
+      { ...rest, mean: Float32Array.from(mean, (v) => v / 2000), places: moved, light: seen, lightSize },
+    ] as const
   })
 }
-export const keepCloth = (kinds: ReturnType<typeof unpackCloth>) => kinds.forEach(([name, kind]) => known.set(name, kind))
+export const keepCloth = (kinds: ReturnType<typeof unpackCloth>) =>
+  kinds.forEach(([name, kind]) => known.set(name, kind))
 
 export async function loadCloth() {
   if (known.size) return

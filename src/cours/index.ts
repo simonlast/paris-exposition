@@ -49,7 +49,7 @@ import { autricheHall, autricheReception, autricheVelum, autricheWares } from '.
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { suisse } from '../outer/suisse.ts'
-import { turquie } from '../outer/turquie.ts'
+import { turquie, turquieFlag } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
@@ -417,6 +417,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
   within(outerFrames.Espagne(), espagneFlag)
+  within(outerFrames.Turquie(), turquieFlag)
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())

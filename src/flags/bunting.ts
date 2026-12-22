@@ -11,6 +11,9 @@ export type Design = {
   // Drawn on the first cloth in the second dye: the cross of Denmark, the crescent
   // and star of Turkey, or the small hammer, sickle and star of the Soviet Union.
   badge?: 'cross' | 'crescent' | 'sickle'
+  // A badge from badges.webp, for cloth that hangs from a bar: which one, how far below
+  // the bar it begins and how large its square is, in metres.
+  seal?: [which: number, from: number, size: number]
 }
 export const designs = {
   france: { dyes: [0x26304f, 0xe4ddcc, 0x96392d], cuts: [1 / 3, 2 / 3] },
@@ -20,6 +23,11 @@ export const designs = {
   turkey: { dyes: [0xad4238, 0xe9e4d6, 0xad4238], badge: 'crescent' },
   soviet: { dyes: [0x8c2b24, 0xd2a544, 0x8c2b24], badge: 'sickle' },
   poiret: { dyes: [0xad4437, 0xe9e4d6, 0xad4437], cuts: [1 / 3, 2 / 3], across: true },
+  // The banners of Britain: A45534 and A45525. The badges come from engravings of
+  // 1909, see research/banners.
+  wales: { dyes: [0xe2dccb, 0, 0], seal: [0, 0.2, 0.96] },
+  england: { dyes: [0x7a3227, 0, 0], seal: [1, 0.06, 1.16] },
+  ireland: { dyes: [0x2f3759, 0, 0], seal: [2, 0.12, 1] },
   // One cloth from end to end.
   poland: { dyes: [0x74392c, 0, 0] },
   red: { dyes: [0x96352a, 0, 0] },
@@ -30,6 +38,9 @@ export const designs = {
   pale: { dyes: [0xd0cfcc, 0, 0] },
 } satisfies Record<string, Design>
 export type DesignName = keyof typeof designs
+// Set once the picture has come. Until then the cloths are plain.
+export const badges = { value: new T.DataTexture(new Uint8Array(4), 1, 1) as T.Texture }
+badges.value.needsUpdate = true
 export const designNames = Object.keys(designs) as DesignName[]
 
 // One finish for every flag of the fair: wool bunting, sewn in strips, thin
@@ -39,8 +50,14 @@ export function buntingMaterial(kind: Kind) {
   const material = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide })
   const rows = designNames.map((k) => designs[k] as Design)
   const dyes = rows.flatMap((d) => d.dyes.map((c) => new T.Color(c)))
-  const cuts = rows.map(
-    ({ cuts = [2, 3], across, badge }) => new T.Vector4(...cuts, Number(!!across), 1 + ['cross', 'crescent', 'sickle'].indexOf(badge ?? '')),
+  const cuts = rows.map(({ cuts = [2, 3], across, badge, seal }) =>
+    seal
+      ? new T.Vector4(2 + seal[1], 2 + seal[2], 0, 4 + seal[0])
+      : new T.Vector4(
+          ...cuts,
+          Number(!!across),
+          1 + ['cross', 'crescent', 'sickle'].indexOf(badge ?? ''),
+        ),
   )
   material.userData.albedo = [0.3, 0.26, 0.25]
   material.onBeforeCompile = (shader) => {
@@ -51,6 +68,7 @@ export function buntingMaterial(kind: Kind) {
     shader.uniforms.coarse = { value: new T.Vector3(...kind.lightSize) }
     shader.uniforms.dyes = { value: dyes }
     shader.uniforms.cuts = { value: cuts }
+    shader.uniforms.badges = badges
     shader.vertexShader =
       `uniform highp sampler3D moves, seen; uniform highp sampler2D rest;
       uniform vec3 net, coarse;
@@ -97,7 +115,7 @@ export function buntingMaterial(kind: Kind) {
           #endif`,
         )
     shader.fragmentShader =
-      `uniform vec3 dyes[${dyes.length}]; uniform vec4 cuts[${cuts.length}];
+      `uniform sampler2D badges; uniform vec3 dyes[${dyes.length}]; uniform vec4 cuts[${cuts.length}];
       varying vec2 cloth; varying vec4 vSewn, vOpen;
       float layers;
       float strip(float d,float half_,float px){ return clamp((half_-abs(d))/max(px,1e-5)+.5,0.,1.)*min(1.,2.*half_/max(px,1e-5)); }
@@ -125,7 +143,17 @@ export function buntingMaterial(kind: Kind) {
           float a=clamp((along-cut.x)*reach/blur+.5,0.,1.), b=clamp((along-cut.y)*reach/blur+.5,0.,1.);
           vec3 dye=mix(mix(dyes[3*made],dyes[3*made+1],a),dyes[3*made+2],b);
           // The arms are a seventh of the hoist wide, and the first quarter square.
-          if(cut.w>1.5){
+          if(cut.w>3.5){
+            // The banners narrow to half towards the foot. Seen from the front, the
+            // hoist runs from right to left.
+            float square=cut.y-2.;
+            vec2 to=vec2(.5-(cloth.y-.5)*size.y*(1.-.5*cloth.x)/square,1.-(at.x-cut.x+2.)/square);
+            if(all(lessThan(abs(to-.5),vec2(.5)))){
+              vec2 cell=vec2(1./3.,1.);
+              vec4 mark=textureGrad(badges,(vec2(cut.w-4.,0.)+to)*cell,dFdx(at.yx)/square*cell,dFdy(at.yx)/square*cell);
+              dye=mix(dye,mark.rgb,mark.a);
+            }
+          }else if(cut.w>1.5){
             float fine=max(px.x,px.y)/size.y;
             float sign;
             if(cut.w<2.5){

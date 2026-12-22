@@ -96,7 +96,7 @@ export function pavilions(
   probe?.mark?.('architecture')
   britishLantern(scene)
   britishLamp(scene)
-  const breeze = britishBanners(scene, finishes.banner)
+  britishBanners(scene, finishes.banner)
   britishSide(scene)
   britishCrown(scene)
   probe?.mark?.('Britain')
@@ -117,7 +117,6 @@ export function pavilions(
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
   ) {
-    breeze(seconds)
     wave(seconds, eye)
     advanceGrove(seconds, eye, frustum, hidden)
   }

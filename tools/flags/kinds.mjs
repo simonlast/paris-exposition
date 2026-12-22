@@ -6,9 +6,9 @@ const pole = 0.055
 // The air of a nearly still summer day. Every kind breathes at the same moments
 // of its run: the middle, length and strength of each breath, for a large cloth
 // near the ground. Small cloths on roofs get more of it.
-const summer = (more, seed, still = 0.4) => ({
+const summer = (more, seed, still = 0.25) => ({
   still,
-  rough: 0.85,
+  rough: 1.1,
   breaths: [
     [8, 5.5, 0.55 * more],
     [21, 4, 0.42 * more],
@@ -72,7 +72,7 @@ export const kinds = {
     nx: 60,
     ny: 40,
     r: 0.045,
-    wind: summer(1.45, 23, 0.4),
+    wind: summer(2.6, 23, 0.4),
     seconds,
   }),
   // The swallow tail over the Danish pavilion, CNAM-II-74.
@@ -83,7 +83,7 @@ export const kinds = {
     nx: 68,
     ny: 34,
     r: 0.04,
-    wind: summer(1.45, 8, 0.4),
+    wind: summer(1.45, 8),
     seconds,
   }),
   // Small pointed flags that stand out on roofs and boats, A45530, A73765X.
@@ -106,7 +106,7 @@ export const kinds = {
     ny: 12,
     r: 0.005,
     bend: 3e-5,
-    wind: summer(1.2, 44, 0.35),
+    wind: summer(1.2, 44),
     seconds,
   }),
   // A large ordinary flag in still air. It falls together along the pole, so that
@@ -127,9 +127,9 @@ export const kinds = {
     rest: (u, v) => [u * 5.1, -0.07 - v * 0.68],
     // Gathered on the arm, so that it falls in upright folds.
     start: (u, v) => [
-      0.02 + 0.04 * Math.sin(17 * v + 0.6 * u) + 0.02 * Math.sin(5 * u + 7 * v),
+      0.02 + 0.045 * Math.sin(17 * v + 0.6 * u) + 0.02 * Math.sin(5 * u + 7 * v),
       -5.1 * u,
-      -0.07 - v * 0.52,
+      -0.07 - v * 0.42,
     ],
     held: (i) => i === 0,
     pole: { r: 0.055 },
@@ -138,8 +138,8 @@ export const kinds = {
   },
   // The banners of the British pavilion, A45534, A45536 and A45525: flat along the
   // bar, narrower all the way down with straight sides, and in long folds below,
-  // drawn together at the end and tied
-  // to the pole with some slack, so that they belly. The bar crosses in front.
+  // drawn together at the end and tied to the pole with some slack, so that they
+  // belly. The bar crosses in front of it.
   gonfalon: {
     nx: 112,
     ny: 28,

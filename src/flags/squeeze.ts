@@ -18,7 +18,8 @@ const spare = new Float32Array(4096)
 function apart(line: Float32Array, n: number, round: boolean) {
   lifts.forEach((k, s) => lift(line, n, k, s % 2 ? 0 : 1, round))
   const half = (n + 1) >> 1
-  for (let i = 0; i < n; i++) spare[i % 2 ? half + (i >> 1) : i >> 1] = i % 2 ? line[i] * wide : line[i] / wide
+  for (let i = 0; i < n; i++)
+    spare[i % 2 ? half + (i >> 1) : i >> 1] = i % 2 ? line[i] * wide : line[i] / wide
   for (let i = 0; i < n; i++) line[i] = spare[i]
 }
 function together(line: Float32Array, n: number, round: boolean) {
@@ -54,7 +55,11 @@ function through(data: Float32Array, ways: Way[], back: boolean) {
 // `sizes` go from the numbers that lie side by side to those farthest apart, and
 // the last is time, which is a ring.
 const ways = (sizes: number[]) =>
-  sizes.map((size, i) => ({ size, stride: sizes.slice(0, i).reduce((a, b) => a * b, 1), round: i === sizes.length - 1 }))
+  sizes.map((size, i) => ({
+    size,
+    stride: sizes.slice(0, i).reduce((a, b) => a * b, 1),
+    round: i === sizes.length - 1,
+  }))
 
 export function squeeze(data: Float32Array, sizes: number[], step: number) {
   const work = Float32Array.from(data)

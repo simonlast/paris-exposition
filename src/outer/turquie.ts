@@ -1,8 +1,9 @@
 import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 import { shrub } from './shrub.ts'
+import { raise } from '../flags/mast.ts'
 import { flowers, rosette, type P } from './turquieTiles.ts'
-import { band, block, boxes, deep, dome, eave, gate, long, mast, panels, plinth, porch, spring, tent, tents, wall } from './turquiePlan.ts'
+import { band, block, boxes, deep, dome, eave, gate, long, mast, mastHigh, panels, plinth, porch, spring, tent, tents, wall } from './turquiePlan.ts'
 
 // The Turkish pavilion by Maurice Fildier, with tiles after Alexandre Raymond: white walls with
 // sunk panels, a front of three pointed arches in a field of tiles, saw-toothed parapets and a
@@ -396,7 +397,7 @@ function garden(f: Form) {
   }
   // The mast, wound with a dark band.
   const [x, z] = mast
-  const [r, high, turns] = [0.115, 18.2, 34]
+  const [r, high, turns] = [0.115, mastHigh, 34]
   const parts = 24
   f.use('metal', 0x8d2f2a)
   for (let j = 0; j < turns * 2; j++)
@@ -413,69 +414,13 @@ function garden(f: Form) {
     }
   f.use('metal', 0xc3a14d)
   f.lathe(x, z, [[high - 0.02, 0.08], [high + 0.06, 0.1], [high + 0.15, 0.06], [high + 0.3, 0]], 14)
-  flag(f, x, high - 0.9, z)
   for (const [a, b] of tents) awning(f, a, b)
 }
 
-// The red flag with its white moon and star, hanging in folds beside the mast as on A45418.
-function flag(f: Form, x: number, y: number, z: number) {
-  const [fly, hoist] = [4.2, 2.8]
-  const at = (s: number, t: number, lift = 0): XYZ => {
-    const free = Math.min(1, s / 1.4)
-    const fold = 0.15 * free * Math.sin((2 * Math.PI * (s - t * 0.8)) / 0.95 + 0.5 * Math.sin(s * 1.3))
-    const point: XYZ = [x - 0.11 - s * 0.33, y - t - s * (0.93 - 0.05 * Math.sin(t * 2)), z + fold + 0.1 * s * 0.4]
-    if (!lift) return point
-    const n = normal(s, t)
-    return [point[0] + n[0] * lift, point[1] + n[1] * lift, point[2] + n[2] * lift]
-  }
-  const normal = (s: number, t: number): XYZ => {
-    const e = 0.01
-    const [a, b, c, d] = [at(s + e, t), at(s - e, t), at(s, t + e), at(s, t - e)]
-    const [p, q] = [a.map((v, i) => v - b[i]), c.map((v, i) => v - d[i])]
-    const n = [q[1] * p[2] - q[2] * p[1], q[2] * p[0] - q[0] * p[2], q[0] * p[1] - q[1] * p[0]]
-    const l = Math.hypot(n[0], n[1], n[2]) || 1
-    return [n[0] / l, n[1] / l, n[2] / l]
-  }
-  const sheet = (colour: number, cells: [P, P, P][], lift: number) => {
-    f.use('leaf', colour)
-    for (const [a, b, c] of cells) f.tri(at(...a, lift), at(...b, lift), at(...c, lift), [a, b, c].map((p) => new Vector3(...normal(...p))))
-  }
-  const cells: [P, P, P][] = []
-  const [n, m] = [48, 32]
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < m; j++) {
-      const [a, b, c, d] = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([u, v]): P => [(u * fly) / n, (v * hoist) / m])
-      cells.push([a, c, b], [a, d, c])
-    }
-  sheet(0xb3282a, cells, 0)
-  const white: [P, P, P][] = []
-  const [cx, cy, r] = [1.4, hoist / 2, hoist / 4]
-  // Points of the outer and the inner round of the moon, from horn to horn.
-  const [shift, q] = [hoist / 16, hoist / 5]
-  const horn = Math.acos((r * r + shift * shift - q * q) / (2 * r * shift))
-  const horn2 = Math.acos((r * r - shift * shift - q * q) / (2 * q * shift))
-  const parts = 40
-  const rim = (k: number, w: number): P => {
-    const e = (2 * k) / parts - 1
-    const [a, b] = [Math.PI - e * (Math.PI - horn), Math.PI - e * (Math.PI - horn2)]
-    const [u, v] = [[cx + r * Math.cos(a), cy + r * Math.sin(a)], [cx + shift + q * Math.cos(b), cy + q * Math.sin(b)]]
-    return [u[0] + (v[0] - u[0]) * w, u[1] + (v[1] - u[1]) * w]
-  }
-  for (let k = 0; k < parts; k++)
-    for (let w = 0; w < 4; w++) {
-      const [a, b, c, d] = [rim(k, w / 4), rim(k + 1, w / 4), rim(k + 1, (w + 1) / 4), rim(k, (w + 1) / 4)]
-      white.push([a, b, c], [a, c, d])
-    }
-  const star: P[] = Array.from({ length: 10 }, (_, k): P => {
-    const a = Math.PI + (k * Math.PI) / 5
-    const l = (hoist / 8) * (k % 2 ? 0.382 : 1)
-    return [cx + hoist / 3.05 + l * Math.cos(a), cy + l * Math.sin(a)]
-  })
-  const heart: P = [cx + hoist / 3.05, cy]
-  star.forEach((a, k) => white.push([heart, a, star[(k + 1) % 10]]))
-  for (const lift of [0.012, -0.012]) sheet(0xf1ece2, white, lift)
-}
-
+// Its red flag with the white moon and star, in the cloth of every flag. It hangs to the
+// west on A45418. Put up apart, because a worker makes the rest of the pavilion.
+export const turquieFlag = () =>
+  raise('limp', 'turkey', mast[0], mastHigh - 0.9, mast[1], 0.09, { size: 1.08, begin: 1.2, bearing: 185 })
 // A white tent on six pairs of posts that make a star on the plan. From the air it is a round
 // white flower. The postcard shows its sagging edge.
 function awning(f: Form, x: number, z: number) {

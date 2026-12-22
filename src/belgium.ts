@@ -257,7 +257,7 @@ function flag(x: number, y: number, z: number) {
     kind: 'limp',
     design: 'belgium',
     drop: 0.08,
-    begin: x > 0 ? 6 : 20,
+    begin: x > 0 ? 12.1 : 24.9,
   })
 }
 // Lower block between the hall and the galleries, with two rows of pierced
