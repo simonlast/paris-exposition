@@ -17,6 +17,7 @@
 - Soft joins on distances kept for only five cells: a ledge across the chest.
 
 ## Open
-- The first fresh critic failed it (22 views of hands, neck, child's back). Most of that is rebuilt; see the research page for what a second critic says.
+- Three fresh critics have failed it, each on a version that was then repaired. The last one passed 5 of 24 views, and all three answered "generic". The version in this commit repairs that critic's named faults (wrist ring, torn ear, pit in the hair, soles) and has not been judged since.
+- Still off against the 1937 photograph: her hair wants broad bands instead of combed lines, her face is narrower, her neck longer, the belly has too few planes, and the child is slimmer with his head a little high.
 - The bronze has a small support under her raised heel. Left out: in the garden light it read as a high heel.
 - Her back, the knot of hair and the child's front are inferred. No photograph shows them.

@@ -16,7 +16,10 @@ from fist import fist
 M=fit_hands(M,g,lo,Q['n'],h,bare=True)
 def put(F,c_,r_,fn,k_):
     i0=np.maximum(((np.array(c_)-r_-lo)/h).astype(int),0);i1=((np.array(c_)+r_-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));P_=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1);F[sl]=np.clip(sm_(F[sl],fn(P_)/h,k_/h),-5,5);return F
-M=put(M,(.133,-.005,.09),.075,her_left,.010);M=put(M,(-.055,.025,.07),.075,her_right,.010)
+# her left forearm stays whole down to the wrist: no ring where the hand begins
+M0_=np.load('fM0.npy',mmap_mode='r');i0=((np.array([.080,-.03,.045])-lo)/h).astype(int);i1=((np.array([.175,.13,.140])-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));xx,yy,zz=np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij')
+ax=np.interp(yy,[.02,.05,.08,.10,.13],[.1267,.1233,.1190,.1155,.1105]);az=np.interp(yy,[.02,.05,.08,.10,.13],[.0931,.0920,.0892,.0875,.0850]);M[sl]=np.where(np.hypot(xx-ax,zz-az)<.034,np.maximum(M0_[sl],(.020-yy)/h),M[sl])
+M=put(M,(.133,-.005,.09),.075,her_left,.0065);M=put(M,(-.055,.025,.07),.075,her_right,.010)
 K=put(K,(-.066,.006,.053),.045,lambda P:fist(P,np.array([-.0655,.0085,.0535]),np.array([-.02,1.,.12]),np.array([.25,0,1.])),.006)
 np.save('fM2.npy',M)
 hisL,hisR=np.array([.006,.064]),np.array([.027,.124]);K=feet(K,g,lo,h,top,[(hisR,(.92,-.30),1),(hisL,(-.80,-.55),-1)],hisL-hisR)
@@ -40,8 +43,7 @@ sl,d_,G_=along([[-.0988,.3699,.0267],[-.0896,.3553,.0400],[-.0657,.3518,.0445],[
 sl,d_,G_=along([[-.1075,.4480,.0030],[-.1090,.4500,.0060]],.03);ease(sl,S((.015-d_)/.009),.0032,6)
 sl,d_,G_=along([[-.0773,.4440,-.0130],[-.0773,.4107,-.0313],[-.0765,.3860,-.0430]],.03);M[sl]=np.clip(M[sl]+(.0008/h*np.exp(-(d_/.0105)**2)).astype('f4'),-5,5)
 sl,d_,G_=along([[-.0750,.3660,-.0520],[-.0745,.3640,-.0530]],.03);M[sl]=np.clip(M[sl]-(.0011/h*np.exp(-(d_/.0140)**2)).astype('f4'),-5,5)
-sl,d_,G_=along([[.1195,.080,.0892],[.1268,.012,.0940]],.05);ax_=np.array([[.1212,.0635,.0906],[.1262,.0200,.0936]]);e_=ax_[1]-ax_[0];tt_=(G_-ax_[0])@e_/(e_@e_);tc_=np.clip(tt_,0,1);tube=np.linalg.norm(G_-ax_[0]-tc_[...,None]*e_,axis=-1)-np.interp(tc_,[0,.25,.55,1],[.0120,.0186,.0190,.0176])
-M[sl]=np.clip(sm_(M[sl],tube/h,.005/h),-5,5);ease(sl,S((.034-d_)/.008)*S((G_[...,1]+.004)/.016)*S((.064-G_[...,1])/.022),.0030,5)
+sl,d_,G_=along([[.1255,.034,.0929],[.1268,.012,.0940]],.05);ease(sl,S((.034-d_)/.010)*S((G_[...,1]+.004)/.014)*S((.074-G_[...,1])/.014),.0030,4)
 sl,d_,G_=along([[-.0660,.070,.0230],[-.0600,.046,.0410]],.05);q_=(G_-[-.0592,.0435,.0440])@np.array([.07,-.55,.83]);ease(sl,S((.024-d_)/.006)*S((.004-q_)/.010)*S((q_+.045)/.02),.0026,3)
 # after two critics: smaller, firmer breasts that grow out of the chest, no pit beside the arm; a softer waist; a clean hand on the thigh
 def swell(F,pts,r_,k_):
@@ -56,6 +58,9 @@ sl,d_,G_=along([[-.0350,.0660,.0290],[-.0320,.0540,.0340],[-.0320,.0420,.0420],[
 sl,d_,G_=along([[-.0464,.3115,.0643],[-.0395,.3180,.0660],[-.0392,.3240,.0640]],.04);ease(sl,S((.018-d_)/.012),.0045,6)
 # the parting: a soft line, not a trench
 sl,d_,G_=along([[-.0832,.5071,.0481],[-.0820,.5000,.0790],[-.0816,.4880,.0979],[-.0816,.4652,.1131],[-.0832,.4461,.1190],[-.0847,.4340,.1168]],.03);ease(sl,.85*S((.0095-d_)/.007),.0024,5)
+# the pit in the hair behind her ear, filled and drawn into the roll
+swell(M,[[-.1050,.4590,.0270],[-.1065,.4540,.0205],[-.1070,.4490,.0125]],.0062,.008)
+sl,d_,G_=along([[-.1080,.4590,.0270],[-.1090,.4550,.0210],[-.1105,.4490,.0110]],.03);ease(sl,S((.0140-d_)/.009),.0030,6)
 # hair that ended in torn points: rounded off into the head
 for c_,r_ in(([-.0445,.4525,.0140],.016),([-.1206,.4558,.0330],.013),([-.1079,.4476,.0062],.012)):
     sl,d_,G_=along([c_,np.array(c_)+[0,1e-4,0]],.03);ease(sl,S((r_-d_)/.008),.0030,5)
@@ -66,6 +71,22 @@ def easeK(ln,r0,r1,s_,n_):
 # torn strips below his ears, and the swellings of his seat and thighs a little calmer
 easeK([[-.0672,-.0847,.1144],[-.0609,-.0928,.1131],[-.0710,-.1024,.1042],[-.0800,-.1080,.1000]],.006,.014,.0030,7)
 easeK([[-.0119,-.0820,.1535],[-.0137,-.0890,.1505],[-.0140,-.0976,.1485],[-.0101,-.1034,.1488]],.006,.014,.0030,7)
+# his ears: old ones smoothed into the skull, plain new ones set on
+n_=np.array([.795,.02,.606]);n_/=np.linalg.norm(n_);bk_=np.array([-.606,0,.795])
+def ear_(E,side):
+    o=n_*side;u=bk_*np.cos(.50)+o*np.sin(.50);v_=np.array([0,1.,0])+bk_*.18;v_/=np.linalg.norm(v_);w_=np.cross(u,v_);w_*=np.sign(w_@o)
+    def fn(P_):
+        q=P_-(E+o*.0006);a,b,c=q@u,q@v_,q@w_;d=np.full(a.shape,9.);T=np.radians(np.arange(-150,136,15));X=.0074*np.cos(T)*(1+.12*np.sin(T));Y_=.0112*np.sin(T)+.0008
+        from hand import seg
+        R_=np.stack([a,b,c],-1)
+        for i in range(len(T)-1):d=np.minimum(d,seg(R_,[X[i],Y_[i],.0012],[X[i+1],Y_[i+1],.0012],.0022,.0022))
+        lobe=np.linalg.norm(R_-[-.0030,-.0106,.0006],axis=-1)-.0032;d=sm_(d,lobe,.003)
+        disc=np.maximum(np.hypot(a/.0074,(b-.0008)/.0112)-1,0)*.0080;disc=np.hypot(disc,np.maximum(abs(c+.0022)-.0010,0))-.0012;d=sm_(d,disc,.0028)
+        return sm_(d,seg(R_,[-.0062,-.0010,.0005],[-.0058,-.0036,.0008],.0019,.0017),.002)
+    return fn
+for E,side,off in((np.array([-.0055,-.066,.163]),1,0.),(np.array([-.0750,-.068,.110]),-1,0.)):
+    easeK([E,E+[0,-.012,0]],.013,.021,.0048,12)
+    ray=E+np.outer(np.linspace(.02,-.03,200),n_*side);kv=nd.map_coordinates(K,((ray-lo)/h).T,order=1);s_=ray[np.argmax(kv<0)];print('ear on skull',s_.round(4));K=put(K,s_,.03,ear_(s_,side),.0032)
 j0,j1=int((-.36-lo[1])/h),int((-.19-lo[1])/h);yk=g[1][j0:j1][None,:,None];wb=(.75*S((yk+.36)/.05)*S((-.19-yk)/.04)).astype('f4');K[:,j0:j1]=K[:,j0:j1]*(1-wb)+nd.gaussian_filter(K[:,j0:j1],.0050/h)*wb
 # a roll of flesh under her right breast that the bronze does not have: taken down, then smoothed into the ribs
 rb=np.array([[-.108,.2600,.006],[-.106,.2625,.022],[-.101,.2665,.033],[-.092,.2715,.037]]);i0=((rb.min(0)-.04-lo)/h).astype(int);i1=((rb.max(0)+.04-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));gg=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1);dl=np.full(gg.shape[:3],9.)
