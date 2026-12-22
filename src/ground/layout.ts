@@ -430,7 +430,8 @@ export function roadway(x: number, z: number) {
 }
 // Stone setts on the two lanes of the Cour des Métiers. A45561S shows the east
 // one, from kerb to kerb, with smooth pale ground between its kerb and the steps.
-// The west lane, and where the stones begin at the avenue, are inferred. The
+// The west lane, where the stones begin at the avenue, and their run on to the
+// gates (one even tone from the air) are inferred. The
 // crossing before the main gate is laid with them from kerb to kerb (A46338S, A47920).
 // No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
 // has one even surface from the bridge to the pavilions.
@@ -438,7 +439,7 @@ export function roadway(x: number, z: number) {
 // avenue Victor-Emmanuel III, which the air photographs show as dark.
 export function setts(x: number, z: number) {
   return Math.min(
-    z > 470 && z < 540 ? Math.max(roadway(x, z), 13 - Math.abs(x)) : 1e3,
+    z > 470 && Math.abs(x) < 90 ? Math.max(roadway(x, z), 13 - Math.abs(x)) : 1e3,
     box(x, z, -26, 36, -162, -112),
     z < 0 && x < -200 ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,

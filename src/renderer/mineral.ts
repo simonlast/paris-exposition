@@ -409,10 +409,12 @@ ${slabs}
             // Rows run across the traffic. At the Porte d'Orsay the road runs east, so
             // its rows run north (A45693S).
             bool gate=abs(surfacePoint.x-5.)<32.&&abs(surfacePoint.z+137.)<26., orsay=surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.;
-            bool court=surfacePoint.z>470.&&abs(surfacePoint.x)<57.;
+            bool court=surfacePoint.z>470.&&abs(surfacePoint.x)<90.;
             // The lanes of the court run out at a slant.
             float side_=surfacePoint.x<0.?-1.:1.;
-            mat2 turn=court?mat2(-.643,side_*.766,.766*side_,.643):orsay?mat2(0.,1.,1.,0.):mat2(1.);
+            // Past the bend the rows lie square to the straight kerbs.
+            bool straight=surfacePoint.z+.35*abs(surfacePoint.x)>549.;
+            mat2 turn=court&&!straight?mat2(-.643,side_*.766,.766*side_,.643):orsay?mat2(0.,1.,1.,0.):mat2(1.);
             vec2 at=turn*p, atX=turn*dx, atY=turn*dy;
             vec3 way=vec3(0.);
             if(gate||orsay) way=crossing(at,length(fwidth(p)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
