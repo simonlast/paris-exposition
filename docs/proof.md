@@ -24,7 +24,7 @@ The hosted Mac is a virtual M1. Its ratios say something about Simon's M5, its m
 The slow reference is the mean of 64 pictures of a view, each moved by a part of a pixel, with shapes four times finer than needed and nothing blended from earlier frames. The old way of drawing makes it. Two commits that hold different things each get a reference of their own, so compare how far each is from its own.
 
 - **Difference** is [FLIP](https://research.nvidia.com/publication/2020-07_flip-difference-evaluator-alternating-images), for a 13-inch screen at half a metre. Ours gives the same numbers as NVIDIA's program to within 0.001. Look at the worst patch first. A mean hides one broken window.
-- **Flicker** is change from frame to frame that the reference does not make.
+- **Flicker** is change from frame to frame that the reference does not make. Read it from the movements named "slowly", less than a pixel a frame. At full speed a wrong shape that moves across the screen counts too.
 - `zoom-<view>.png` holds the place where the versions differ most, five times enlarged: old, new, reference.
 
 The reference is not perfect. It keeps the texture sharpness of an ordinary frame, and grass on lawns only follows its own distance rule. The report lists any rule that no longer found its line in the source ([patch.mjs](../tools/proof/patch.mjs)).

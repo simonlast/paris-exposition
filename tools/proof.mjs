@@ -401,7 +401,11 @@ async function scale() {
 
 async function looks() {
   // Software takes seconds for a frame. Enough there to see that all of it works.
-  const short = ({ name, lead, frames }) => ({ name, lead: 2, frames: frames.slice(lead - 2, lead + 3) })
+  const short = ({ lead, frames, ...rest }) => ({
+    ...rest,
+    lead: 2,
+    frames: frames.slice(lead - 2, lead + 3),
+  })
   const names = {
     stills: wanted(stills),
     clips: wanted(clips).map((c) => (gpu ? c : short(c))),
@@ -527,9 +531,9 @@ async function looks() {
     )
   }
   for (const { name } of names.stills) jobs.push(stillJob(name, 0, name))
-  for (const { name } of names.clips) {
+  for (const { name, slow } of names.clips) {
     // The last frame of a movement is what a walking visitor sees.
-    jobs.push(stillJob(name, files.old[name].length - 1, name + '-moving'))
+    if (!slow) jobs.push(stillJob(name, files.old[name].length - 1, name + '-moving'))
     jobs.push(async (page) => {
       const all = files.old[name].map((_, i) => triple(name, i))
       const pick = (kind, side) => all.map((t) => t[kind][side])
@@ -548,7 +552,10 @@ async function looks() {
       while (jobs.length) await jobs.shift()(page)
     }),
   )
-  const order = [...names.stills.map((v) => v.name), ...names.clips.map((v) => v.name + '-moving')]
+  const order = [
+    ...names.stills.map((v) => v.name),
+    ...names.clips.filter((v) => !v.slow).map((v) => v.name + '-moving'),
+  ]
   report.stills.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name))
   // Sheets for a judge who must not know: one place, the reference in the middle,
   // the versions left and right by chance. Every fourth shows one version twice.
@@ -590,7 +597,7 @@ async function looks() {
         `| ${r.name} | ${f(r.old.mean)} | ${f(r.new.mean)} | ${f(r.old.worst)} | ${f(r.new.worst)} | ${f(r.between.worst)} |`,
     ),
     '',
-    'Flicker, as change between frames that the reference does not make, in per cent of full brightness.',
+    'Change between frames that the reference does not make, in per cent of full brightness. "Slowly" moves by less than a pixel a frame and shows flicker alone. At full speed a wrong shape that moves counts too.',
     '',
     '| Movement | Old, whole | New, whole | Old, worst patch | New, worst patch | Old, largest jump | New, largest jump |',
     '|---|---:|---:|---:|---:|---:|---:|',

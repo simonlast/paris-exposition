@@ -22,8 +22,10 @@ export const flights = [
   ['over', [0, -150, 35, 180, -22], [0, 380, 35, 180, -22]],
 ].map(([name, from, to]) => ({ name, frames: between(from, to, steps) }))
 
-// Short pieces of ordinary movement at 30 frames a second, to look for flicker:
-// 1.4 metres a second on foot, 20 degrees a second turning, 12 metres a second aloft.
+// Short pieces of movement at 30 frames a second: 1.4 metres a second on foot, 20
+// degrees a second turning, 12 metres a second aloft. Each comes a second time at a
+// twentieth of the speed. There the picture moves by less than a pixel, so all that
+// jumps is flicker. At full speed a leaf of the wrong shape also counts as change.
 const lead = 10
 const count = 12
 const moving = (from, by) =>
@@ -40,4 +42,15 @@ export const clips = [
   ['sideways-redfern', [-11.9, 70.94, 1.62, 0, 10], [pace, 0, 0, 0, 0]],
   ['turn-cours', [-22.15, -184, 1.62, 180, 8], [0, 0, 0, 20 / 30, 0]],
   ['fly-esplanade', [0, 60, 35, 180, -22], [0, 0.4, 0, 0, 0]],
-].map(([name, from, by]) => ({ name, lead, frames: moving(from, by) }))
+].flatMap(([name, from, by]) => [
+  { name, lead, frames: moving(from, by) },
+  {
+    name: name + '-slowly',
+    slow: true,
+    lead,
+    frames: moving(
+      from,
+      by.map((v) => v / 20),
+    ),
+  },
+])
