@@ -65,12 +65,11 @@ function post() {
   }
   const half = (y: number) => 0.262 - 0.045 * (y / 2.6)
   // One skin round all four sides, so the arrises close. The render is nearly
-  // true. It is marked by the joints of its three lifts and by chipped arrises.
+  // true: one long shaft, with a single joint near its foot and chipped arrises.
   const rough = (a: number, y: number) =>
-    0.0011 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(31 * y + 4 * Math.sin(7 * a)) +
-    0.0009 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y) +
-    0.0016 * Math.pow(0.5 + 0.5 * Math.sin(17 * y + 6 * Math.sin(3 * a) + 3 * a), 9)
-  const joints = [0.6, 1.19, 1.77]
+    0.0009 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(11 * y + 6 * Math.sin(7 * a)) +
+    0.0009 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y)
+  const joints = [0.6]
   const joint = (y: number) => (joints.some((q) => Math.abs(q - y) < 0.003) ? 1 : 0)
   // 0 in the middle of a face, 1 on the arris.
   const arris = (a: number) => Math.pow(Math.abs(Math.sin(2 * a)), 14)
@@ -513,7 +512,7 @@ function potShape() {
     if (y > 0.384) {
       const wave = 0.418 + 0.013 * Math.sin(a * Math.PI)
       const spot = flower(((((a * 1 + 0.5) % 1) + 1) % 1) * 0.13 - 0.065, y - wave + 0.008, 0.017)
-      return spot || (Math.abs(y - wave) < 0.0065 ? 0x9a6a50 : clay())
+      return spot || (Math.abs(y - wave) < 0.0065 ? 0xb08a6c : clay())
     }
     if (y > 0.05) {
       // Ribbons leave the rim as points, widen, cross and end at the foot.
@@ -523,7 +522,7 @@ function potShape() {
           width = 0.075 * Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * t)) + 0.01
         for (const s of both) {
           const q = (((a + s * swing) % 1) + 1) % 1
-          if (Math.min(q, 1 - q) < width) return 0x9c7058
+          if (Math.min(q, 1 - q) < width) return 0xbd9d80
         }
       }
       for (const [level, shift] of [
@@ -866,14 +865,19 @@ function basin() {
     )
     // Shoulder at the head of the pool, highest beside the spill.
     kerb(
-      way([
-        [channel + 0.04, -0.02, mouth],
-        [channel + 0.09, 0.06, mouth + 0.01],
-        [channel + 0.17, 0.075, mouth + 0.02],
-        [channel + 0.27, 0.0, mouth + 0.04],
-        [0.5, -drop, mouth + 0.06],
-      ]),
-      0.1,
+      way(
+        // One low wave: it swells beside the spill and sinks into the kerb.
+        Array.from({ length: 19 }, (_, i): V3 => {
+          const t = i / 18
+          const swell = Math.sin(Math.PI * Math.min(1, 0.22 + 0.78 * t)) ** 1.6
+          return [
+            channel + 0.03 + (0.47 - channel) * t,
+            -drop + 0.105 * swell,
+            mouth - 0.03 * Math.sin(Math.PI * t) + 0.06 * t * t,
+          ]
+        }),
+      ),
+      0.125,
     )
     kerb(way(poolEdge.map(([x, z]): V3 => [x, -drop, z])), 0.085)
   }
@@ -1209,7 +1213,27 @@ function planted(n: number) {
     [2.45, 5.1],
     [5.1, 2.45],
   ])
-    leaves('tufted', x, turf(x, z) - 0.02, z, 1, 360 * roll())
+    // Both lean to the right as A45514 sees them.
+    leaves('tufted', x, turf(x, z) - 0.02, z, 1, (toView(x, z) * 180) / Math.PI - 90 + 30 * (roll() - 0.5), 1.02)
+  // Thin twiggy shrubs lean over both shoulders of the pool. A45514.
+  for (const u of [-0.72, 0.72]) {
+    const v = mouth - 0.12,
+      x = court.fountain + (u - v) * Math.SQRT1_2 * wider,
+      z = court.fountain - (u + v) * Math.SQRT1_2 * wider
+    grow(
+      'spray',
+      [0, 1, 2, 3].map((i) => ({
+        x: x + 0.1 * (roll() - 0.5),
+        y: turf(x, z) - 0.02,
+        z: z + 0.1 * (roll() - 0.5),
+        size: 0.3 + 0.14 * roll(),
+        height: 0.36 + 0.14 * roll(),
+        turn: 1.6 * i + roll(),
+        tilt: new T.Vector3(0.9 * (roll() - 0.5), 1, 0.9 * (roll() - 0.5)).normalize(),
+        colour: 0xd9cdbd,
+      })),
+    )
+  }
   // A pale clipped edging, then a loose summer border up to the hedge.
   // A45514 has turf right up to the flowers on the avenue side.
   const avenue = n === 0 || n === 3
@@ -1321,7 +1345,7 @@ function pot(x: number, y: number, z: number, arm: number) {
   if (arm === 2) {
     const u = x - 0.1 * Math.sign(x)
     relief('vacherot-moulded', mouldedPot, u, y, z, 1, 1, 1, 0xffffff, turn)
-    petuniaPot(u, z, 0.23, { y: y + 0.42, rim: y + 0.47, trail: true, bare: toView(u, z) })
+    petuniaPot(u, z, 0.2, { y: y + 0.42, rim: y + 0.47, trail: true, bare: toView(u, z) })
     return
   }
   relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)

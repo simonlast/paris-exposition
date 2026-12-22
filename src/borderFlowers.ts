@@ -208,7 +208,7 @@ export function boxShoot(w: Weave) {
 export function pillarRose(w: Weave) {
   const dark: Rgb = [0.055, 0.08, 0.035],
     fresh: Rgb = [0.23, 0.28, 0.13],
-    bark: Rgb = [0.12, 0.095, 0.06]
+    bark: Rgb = [0.25, 0.2, 0.14]
   for (let k = 0; k < 6; k++) {
     w.part(1, k)
     const tall = 2.5 * (0.6 + 0.4 * w.rnd()),
@@ -219,10 +219,11 @@ export function pillarRose(w: Weave) {
     const path = Array.from({ length: 13 }, (_, i) => {
       const t = i / 12
       return V(
-        foot * (1 - 1.1 * smooth(t * 2.2)) + lean * smooth(1.6 * t) + wind * Math.sin(phase + 7 * t) * t,
+        // Bare stems wander over the whole face.
+        foot * (0.75 - 0.35 * t) + lean * smooth(1.6 * t) + 1.7 * wind * Math.sin(phase + 6 * t) * smooth(3 * t),
         tall * t,
         // Rooted a little in front of the pier.
-        0.03 + 0.2 * (1 - smooth(t * 3.5)) + 0.012 * Math.sin(phase + 11 * t),
+        0.03 + 0.07 * (1 - smooth(t * 3.5)) + 0.012 * Math.sin(phase + 11 * t),
       )
     })
     w.stem(path, 0.0065, 0.0025, bark, 0.75, 0.05)
