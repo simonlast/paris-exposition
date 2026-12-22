@@ -307,8 +307,7 @@ const FRONT: [string, number, number][] = [
   ['hooded', -1.8, 0.93],
   ['leaning', -1.223, 0.049],
   ['seated', -0.025, 0.042],
-  ['beckoning', 1.195, 0.105],
-  ['boy', 1.6, 0.351],
+  ['greeting', 1.177, 0.07],
   ['old-woman', 2.502, 0.153],
   ['mother', 3.3, 0.153],
 ]
@@ -578,7 +577,7 @@ const placed: Site[] = [
 
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
-const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble', 'belgian-beckoning', 'belgian-boy'])
+const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble'])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(
