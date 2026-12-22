@@ -248,36 +248,36 @@ def everything():
 def tied(lines):
     """Ends every branch on another one. Where the pattern starts again the lines
     of both run past each other, and their loose ends would show as knobs."""
-    from scipy.spatial import cKDTree
 
-    dense, owner = [], []
-    for i, (line, _) in enumerate(lines):
-        n = np.maximum(1, np.hypot(*np.diff(line[:, :2], axis=0).T) // 2).astype(int)
-        fine = np.vstack([a + (b - a) * np.linspace(0, 1, k, endpoint=False)[:, None] for a, b, k in zip(line, line[1:], n)])
-        for shift in (-QUARTER, 0, QUARTER):
-            dense.append(fine + [shift, 0, 0])
-            owner.append(np.full(len(fine), 3 * i + shift // QUARTER + 1))
-    dense, owner = np.vstack(dense), np.concatenate(owner)
-    tree = cKDTree(dense[:, :2])
+    def gap(i, p):
+        """From a point to the edge of the nearest other line."""
+        best = 99.0
+        for k, (line, _) in enumerate(lines):
+            if k != i:
+                for shift in (-QUARTER, 0, QUARTER):
+                    a, b = line[:-1, :2] + [shift, 0], line[1:, :2] + [shift, 0]
+                    if a[:, 0].min() > p[0] + 60 or a[:, 0].max() < p[0] - 60:
+                        continue
+                    d = b - a
+                    t = np.clip(((p[:2] - a) * d).sum(1) / np.maximum(1e-9, (d * d).sum(1)), 0, 1)
+                    best = min(best, (np.hypot(*(a + d * t[:, None] - p[:2]).T) - line[1:, 2]).min())
+        return best
 
-    def meets(p, own, room):
-        near = np.array(tree.query_ball_point(p[:2], 40), int)
-        near = near[(owner[near] != own)]
-        return len(near) and (np.hypot(*(dense[near, :2] - p[:2]).T) - dense[near, 2]).min() < room
-
-    out = []
+    # One after the other, so that no line is cut back to a piece that is gone.
+    lines = list(lines)
     for i, (line, stout) in enumerate(lines):
-        if not stout and len(line) > 12:
-            for _ in range(2):
-                line = line[::-1]
-                if line[-1, 1] < 1000:
-                    continue
-                back = next((k for k in range(len(line) - 1, len(line) // 2, -1) if meets(line[k], 3 * i + 1, -4)), None)
-                if back:
-                    line = line[: back + 1].copy()
-                    line[-5:, 2] = np.minimum(line[-5:, 2], [9, 8, 7, 6, 5])
-        out.append((line, stout))
-    return out
+        if stout or np.ptp(line[:, 0]) > QUARTER - 1:
+            continue
+        for _ in range(2):
+            line = line[::-1]
+            if line[-1, 1] < 1000:
+                continue
+            back = next((k for k in range(len(line) - 1, len(line) // 2, -1) if gap(i, line[k]) < -2), None)
+            if back:
+                line = line[: back + 3].copy()
+                line[-5:, 2] = np.minimum(line[-5:, 2], [9, 8, 7, 6, 5])
+        lines[i] = (line, stout)
+    return lines
 
 
 def leaves():
