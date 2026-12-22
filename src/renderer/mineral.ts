@@ -311,9 +311,20 @@ ${slabs}
             // The noise is as long as it is wide: stretched north to south, it cut
             // the lines round the basin into short combs.
             float wheels=wheelLines(-zone.x,texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17),length(fwidth(surfacePoint.xz)));
-            g.colour*=1.-.26*wheels;`
+            g.colour*=1.-.34*wheels;`
                 : ''
             }
+            // The dust has flaked off in places, in crisp dark patches that run with
+            // the traffic and keep together (A45486, A47154). Few near the kerb.
+            float px=length(fwidth(surfacePoint.xz));
+            // Layers of unlike length, turned a little, so that no comb shows from above.
+            vec4 flakeA=texture2D(wearMap,lane*vec2(.283,.077)+.03*midWear.rg), flakeB=texture2D(wearMap,mat2(.98,.17,-.17,.98)*lane*vec2(.93,.29)+.6);
+            float bare=.5*flakeA.b+.38*flakeB.b+.12*g.height;
+            float herd=smoothstep(.5,.72,texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.7+.3*slowWear.r);
+            float edge_=mix(.72,.575,herd), rag=.012+.5*px;
+            float flaked=smoothstep(edge_-rag,edge_+rag,bare)*(.3+.6*herd)*mix(.55,1.1,flakeB.g)*(1.-.55*smoothstep(.02,.07,px));
+            g.colour=mix(g.colour,g.colour*vec3(.66,.67,.7),flaked);
+            g.height-=.25*flaked*close;
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;
             g.colour*=mix(.84,1.,smoothstep(.2,.44,torn));
             g.tilt*=.75;
@@ -329,8 +340,15 @@ ${soil}
           float kerbside=${bank ? 'zone.x' : `abs(surfacePoint.x)-${gutterX.toFixed(4)}`};
           float channel=paved*smoothstep(-.75,-.1,kerbside);
           ${deck ? 'if(walk) channel=0.;' : ''}
-          // Dust and dirt gather against the kerb.
-          g.colour*=1.-.2*channel;`
+          // Dust and dirt gather against the kerb, in a line of uneven width with
+          // loose grit in it.
+          if(channel>0.){
+            vec4 swept=texture2D(wearMap,surfacePoint.xz*.43+.31), grit=texture2D(wearMap,surfacePoint.xz*3.7);
+            float wide=.1+.42*swept.b;
+            float dirt=1.-smoothstep(.3*wide,wide,-kerbside+.12*(grit.b-.5));
+            g.colour*=1.-.12*channel;
+            g.colour=mix(g.colour,vec3(.2,.172,.132)*(.7+.6*grit.g),dirt*(.45+.4*swept.g)*paved);
+          }`
             : ''
         }
         // It has not rained for days (Simon, 22 December), so nothing is damp.
