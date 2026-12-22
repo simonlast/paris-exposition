@@ -28,8 +28,10 @@ export function leavesOf(g: T.BufferGeometry): Leaves {
   const first: number[] = [],
     root: number[] = []
   const kind = (i: number) => Math.floor(data.getZ(i) * 7.97 + 0.5)
+  // What never sways only backs the gaps.
+  const backs = (i: number) => !data.getY(i)
   for (let i = 0; i < data.count; ) {
-    if (kind(i) !== Kind.leaf || seat.getW(i) < 0) {
+    if (kind(i) !== Kind.leaf || seat.getW(i) < 0 || backs(i)) {
       i++
       continue
     }

@@ -125,7 +125,7 @@ export function leafShape(kind: Blade, species: number): Shape {
         return put(x * (out + fold * Math.sin(pitch)) + y * half * w, y * (out + fold * Math.sin(pitch)) - x * half * w, fold * Math.cos(pitch) - down, nx / nz, ny / nz, side, t)
       }
       if (plain) {
-        s.index.push(hub, at(0.82, 0.92), at(0.95, -0.8))
+        s.index.push(hub, at(0.76, 1), at(1, -0.45))
         continue
       }
       const root = at(0, 0), tip = at(1, 0)
@@ -188,8 +188,8 @@ export function leafShape(kind: Blade, species: number): Shape {
   if (kind === 'fine' || (!species && kind === 'star')) {
     // The stalk, back towards the twig, round and swollen at its foot up close.
     if (kind === 'fine') {
-      const ring = (y: number, z: number, r: number) => [0, 1, 2].map((k) => put(r * Math.cos(2.094 * k + 0.5), y, z + r * Math.sin(2.094 * k + 0.5), 1.5 * Math.cos(2.094 * k + 0.5), 0, 2))
-      const rings = [ring(0.01, 0, 0.011), ...(species ? [ring(-0.25, 0.035, 0.009), ring(-0.5, 0.11, 0.011), ring(-0.58, 0.14, 0.02)] : [ring(-0.4, 0.05, 0.009), ring(-0.78, 0.17, 0.011), ring(-0.88, 0.21, 0.02)])]
+      const ring = (y: number, z: number, r: number, x = 0) => [0, 1, 2].map((k) => put(x + r * Math.cos(2.094 * k + 0.5), y, z + r * Math.sin(2.094 * k + 0.5), 1.5 * Math.cos(2.094 * k + 0.5), 0, 2))
+      const rings = [ring(0.01, 0, 0.011), ...(species ? [ring(-0.25, 0.035, 0.009), ring(-0.5, 0.11, 0.011), ring(-0.58, 0.14, 0.02)] : [ring(-0.12, -0.012, 0.0085, 0.012), ring(-0.3, 0, 0.008, 0.03), ring(-0.52, 0.045, 0.0085, 0.036), ring(-0.72, 0.12, 0.01, 0.022), ring(-0.84, 0.185, 0.013, 0.006), ring(-0.88, 0.21, 0.02)])]
       for (let j = 1; j < rings.length; j++)
         for (let k = 0; k < 3; k++) {
           const [a, b, c, d] = [rings[j - 1][k], rings[j - 1][(k + 1) % 3], rings[j][k], rings[j][(k + 1) % 3]]

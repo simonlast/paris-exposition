@@ -433,13 +433,13 @@ function box(w: Weave) {
       const turn = w.jit(3.1)
       const along = V(Math.cos(turn), w.jit(0.35), Math.sin(turn)).normalize()
       w.oval(
-        V(Math.cos(a) * r, -0.035 + w.jit(0.015), Math.sin(a) * r).addScaledVector(along, -0.05),
+        V(Math.cos(a) * r, -0.048 + w.jit(0.012), Math.sin(a) * r).addScaledVector(along, -0.05),
         along,
         V(w.jit(0.4), 1, w.jit(0.4)).normalize(),
         0.1,
         0.072,
         mix(dark, fresh, 0.08 + 0.12 * w.rnd()),
-        0.3,
+        0.14,
         0,
       )
     }
@@ -725,7 +725,7 @@ const species = {
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
-  box: { grow: box, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
+  box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
   yew: { grow: yew, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
@@ -864,8 +864,8 @@ const species = {
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, near: 15, whole: 10, coarse: 3, forms: 2 },
-  quickset: { grow: quickset, near: 15, whole: 10, coarse: 3, forms: 4 },
-  ball: { grow: ball, near: 9, whole: 6, coarse: 3, forms: 2 },
+  quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
+  ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
   spruce: { grow: spruce, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
@@ -1349,7 +1349,7 @@ function beddingMaterial(clock: { value: number }) {
           vec3 root=6.5534*seat.xyz;
           if(seat.w>=0.) transformed=root+(transformed-root)*size;
           // Leaves within arm's reach have a mesh of their own.
-          if(dim.w>.5 && seat.w>=0. && kind<.5 && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
+          if(dim.w>.5 && seat.w>=0. && kind<.5 && data.y>0. && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
         }
         if(summerTime>0.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
