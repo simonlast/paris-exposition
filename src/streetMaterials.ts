@@ -1014,7 +1014,7 @@ export async function streetMaterials(
     gallery,
     brick,
     lifts,
-    sevres: sevresMarble(sevresVeins),
+    sevres: sevresMarble(sevresVeins, facade.stone),
     sevresFloor,
     amber: cathedralGlass(),
     valance,

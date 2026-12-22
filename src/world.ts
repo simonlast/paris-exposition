@@ -96,7 +96,7 @@ export async function world(
   const air = airLight()
   const walkLight = parisLight('walk')
   // The colour that the bounced light was baked with.
-  const bakedSun = new T.Color(0xffe4c6)
+  const bakedSun = new T.Color(0xffefd9)
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.

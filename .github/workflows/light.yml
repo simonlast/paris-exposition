@@ -1,5 +1,5 @@
 name: Trace the light
-# A full trace of the bounced light, shared by a dozen free Linux machines:
+# A full trace of the bounced light, shared by eighteen free Linux machines:
 # about 25 minutes where one machine needs 75. Every probe sends the same rays
 # wherever it is traced, so the result is the one a single machine would find.
 # Start it from any branch with a commit that has [trace light] in its message
@@ -12,11 +12,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: light-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[trace light]') }}
-  cancel-in-progress: true
 env:
-  PARTS: 12
+  PARTS: 18
   RAYS: 160
 jobs:
   scene:
@@ -43,7 +40,7 @@ jobs:
     needs: scene
     strategy:
       matrix:
-        part: &parts [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        part: &parts [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps: &trace
