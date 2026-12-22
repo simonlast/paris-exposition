@@ -81,11 +81,17 @@ async function exercise(mobile, part = 'all') {
     await page.goto('about:blank')
     await page.goto(link)
     await ready()
+    await page.waitForSelector('#poster', { state: 'hidden' })
     assert.equal(await address(page), link)
     return link
   }
   await page.goto(url)
   await ready()
+  // The poster stays until a click, and only a plain visit shows it.
+  assert.ok(await page.isVisible('#poster.ready img'))
+  await shot('poster')
+  await click('#poster')
+  await page.waitForSelector('#poster', { state: 'hidden' })
   const entry = await pose()
   assert.ok(
     entry.air === 0 && entry.z < -199 && walkable(entry.x, entry.z),
@@ -211,11 +217,21 @@ async function exercise(mobile, part = 'all') {
     await shot('archive')
     // One endless wall.
     const tiles = page.locator('.tile')
-    const all = await page.evaluate(async () =>
-      (await (await fetch('./data/sources.json')).json())
-        .filter((s) => s.thumb && s.type !== 'material')
-        .map((s) => s.id),
+    const listed = await page.evaluate(async () =>
+      (await (await fetch('./data/sources.json')).json()).filter(
+        (s) => s.thumb && s.type !== 'material',
+      ),
     )
+    const all = listed.map((s) => s.id)
+    // Whoever looks at a picture sees a link to the page it came from.
+    const sourced = async (selector, id) => {
+      const a = page.locator(selector).first()
+      assert.equal(await a.getAttribute('href'), listed.find((s) => s.id === id).link, id)
+      const box = await a.boundingBox()
+      const { width, height } = page.viewportSize()
+      assert.ok(box?.height > 8 && box.x >= 0 && box.y >= 0, id + ' source')
+      assert.ok(box.x + box.width <= width && box.y + box.height <= height, id + ' source')
+    }
     for (let i = 0; i < 80 && (await tiles.count()) < all.length; i++) {
       await page.evaluate(() => document.getElementById('archive').scrollTo(0, 1e7))
       await page.waitForTimeout(50)
@@ -237,7 +253,7 @@ async function exercise(mobile, part = 'all') {
     const single = all.find((id) => !comparisonViews.some((m) => m.id === id))
     await click('.tile[data-photo="' + single + '"]')
     assert.ok(await page.isVisible('#lightbox img'))
-    assert.ok((await page.locator('#lightbox .credit a').count()) >= 1)
+    await sourced('#lightbox .credit a', single)
     await shot('photograph')
     await click('#closePhoto')
     // One with a camera opens straight into the comparison.
@@ -249,6 +265,7 @@ async function exercise(mobile, part = 'all') {
       await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
       await page.locator('#original').evaluate((img) => img.decode())
       await page.waitForFunction(() => document.getElementById('pairCredit').textContent)
+      await sourced('#pairCredit a', m.id)
       const [close, photo, scene, footer] = await Promise.all(
         ['#closePair', '#frame', '#view', '#pair footer'].map((s) => page.locator(s).boundingBox()),
       )

@@ -139,16 +139,6 @@ header::before {
   place-items: center;
   background: var(--ink);
 }
-#load span {
-  font: 500 34px var(--serif);
-  animation: breathe 2.6s ease-in-out infinite alternate;
-}
-@keyframes breathe {
-  from {
-    opacity: 0.25;
-  }
-}
-
 #stick {
   display: none;
 }
