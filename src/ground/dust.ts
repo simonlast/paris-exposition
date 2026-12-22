@@ -26,8 +26,8 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more){
   float ribs=smoothstep(.44,.84,.62*a.b+.28*b.b+.22*(c.b-.3));
   float pale=smoothstep(.62,.8,.7*a.g+.35*b.g-.12+.16*(c.g-.5));
   // Far off, streaks a pixel deep smear into brush strokes, so they fade.
-  float far=smoothstep(.012,.07,min(length(dx),length(dy))+.35*px);
-  ribs=mix(ribs,.45,.7*far); pale*=1.-.6*far;
+  float far=smoothstep(.014,.075,px);
+  ribs=mix(ribs,.45,.8*far); pale*=1.-.6*far;
   float amount=clamp(mix(.25,.74,ribs)*(1.-.5*pale)+.1*(broad-.5)+more,0.,.95);
   d.loose=amount;
   Ground dust=hexGround(p,dx,dy,DUST), st=hexGround(p,dx,dy,STONES);

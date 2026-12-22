@@ -14,6 +14,9 @@ Simon: "sevres arch looks fake. and the ground and stone around it ... all feels
 - Blind judge on the scene: old road 3 of 10, new road 6. The slate-dark stones, smears far off and bare kerbs from that list were mended afterwards.
 - The black specks by the bridge kerbs were loose stones whose colours had rounded to nought: `setColorAt` writes fractions, and the array held bytes. Use `instanceColor.setXYZ` there.
 - Estimated frame time: 6 % more on the avenue, 1 % in the garden, with a similar spread between runs. Flicker at A45551 0.01 %.
+- The north square has the same ground in the warm tone of A45534. Its old speckle, one size of grain everywhere, got 3.5 of 10 from a second blind judge while the road by the arch got 6 to 7.5.
+- Wheel tracks have relief: `rut` tilts the ground, so one lip is lit and the other shaded.
+- `kerbFoot` adds the round step of the Sèvres basin to the kerbs, so dust gathers there too.
 - Scans at 1024 pixels look the same as at 2048 in the scene.
 
 ## Did not work
@@ -27,5 +30,5 @@ Simon: "sevres arch looks fake. and the ground and stone around it ... all feels
 ## Open
 
 - Long shadow edges step, and shade on pale ground turns blue. Both belong to the light.
-- The narrow crisp ruts of plate 753 are still fainter here than in the plate.
+- The second judge finds the lawn before La Maîtrise too smooth and swollen at its edge (4.5 of 10).
 - The two scans add 3.2 MB to the ground pictures.
