@@ -5,8 +5,8 @@
 ## Worked
 
 - The build runs the workers' jobs once and ships the finished shapes: 179 jobs in 18 files, 33 MB. In a container with four cores, the wait for shapes went from 9.4 to 0.2 seconds.
-- Reading numbers straight from their arrays while finishes are evened out and shapes are joined: 10.2 to 6.2 seconds. A checksum of all 279 joined groups is unchanged.
-- Together the scene is built after 21 seconds there instead of 36. Pictures from the gate, the Cours, the esplanade and from the air are the same, also when every file is refused and the workers build instead.
+- Reading numbers straight from their arrays while finishes are evened out, and boxes for detail from the air. `drawAlike` went from 2.3 to about 1 second, with the same checksums for all 279 joined groups. The same change to joining itself is in the drawing thread's release 19.
+- With both, and quicker joining, the scene is built after 21 seconds there instead of 36. Pictures from the gate, the Cours, the esplanade and from the air are the same, also when every file is refused and the workers build instead.
 
 ## Did not work
 

@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { boxOf, boxRound } from '../geometry/numbers.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -336,10 +335,10 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
     const box = (mesh as T.InstancedMesh).boundingSphere!.getBoundingBox(new T.Box3())
     return [{ copies: Array.from({ length: count }, (_, i) => i), box }]
   }
-  const shape = boxOf(g)
+  if (!g.boundingBox) g.computeBoundingBox()
   const copies = Array.from({ length: count }, (_, i) => ({
     i,
-    box: copyBox(shape, matrix, i),
+    box: copyBox(g.boundingBox!, matrix, i),
   }))
     // A copy without a size is not there.
     .filter(({ i }) => matrix[i * 16 + 15])
@@ -387,13 +386,19 @@ function writeCopy(
 type Cut = { start: number; count: number; box: T.Box3 }
 type Place = { start: number; count: number; vertices: number; base: number; cuts: Cut[] }
 const longest = 3 * 2048
+const corner = new T.Vector3()
 function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
-  if (count <= 2 * longest) return [{ start: 0, count, box: boxOf(g) }]
+  if (count <= 2 * longest) {
+    if (!g.boundingBox) g.computeBoundingBox()
+    return [{ start: 0, count, box: g.boundingBox! }]
+  }
   const { position } = g.attributes
   const list: Cut[] = []
   for (let start = 0; start < count; start += longest) {
+    const box = new T.Box3()
     const n = Math.min(longest, count - start)
-    const box = boxRound(new T.Box3(), position, g.index?.array, first + start, first + start + n)
+    for (let i = first + start; i < first + start + n; i++)
+      box.expandByPoint(corner.fromBufferAttribute(position, g.index ? g.index.array[i] : i))
     list.push({ start, count: n, box })
   }
   return list
