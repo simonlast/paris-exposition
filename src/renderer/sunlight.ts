@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { renderWith } from './joined.ts'
 
 // A stable high-resolution shadow frustum for static detail. The street-wide
 // map has ~22 mm texels, wider than the lettering and the door grille.
@@ -21,17 +22,14 @@ export function sunlight(centre: T.Vector3, extent: number, layer: number, size 
     if (previous.equals(direction)) return
     camera.position.copy(centre).addScaledVector(direction, 23)
     camera.lookAt(centre)
-    const oldMaterial = scene.overrideMaterial,
-      oldTarget = renderer.getRenderTarget()
+    const oldTarget = renderer.getRenderTarget()
     try {
-      scene.overrideMaterial = material
       renderer.setRenderTarget(target)
-      renderer.render(scene, camera)
+      renderWith(renderer, scene, camera, material)
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       previous.copy(direction)
     } finally {
       renderer.setRenderTarget(oldTarget)
-      scene.overrideMaterial = oldMaterial
     }
   }
   return { depth, matrix, update }

@@ -1,9 +1,6 @@
 import { Pictures } from './renderer/pictures.ts'
 import { tetardDoor } from './tetard.ts'
 import { cabinetFinishes } from './pleyelDisplay.ts'
-import { herbstFloor } from './herbstShell.ts'
-import paperURL from './herbstPaper.svg?url'
-import herbstURL from './herbst-sky.png?url'
 import stageURL from './pleyel-sky.png?url'
 import veneerURL from './rosewood.webp?url'
 import { renderStatic } from './renderer/staticBatches.ts'
@@ -37,12 +34,22 @@ import enamelPrintsURL from './enamel.webp?url'
 import batikURL from './batik.bin?url'
 import batikPrintsURL from './batik.webp?url'
 import { atelier } from './batikPlan.ts'
+import herbstURL from './herbst.bin?url'
+import herbstPrintsURL from './herbst.webp?url'
 import kissURL from './kiss.bin?url'
 import kissPrintsURL from './kiss.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
-import { batikFinishes, enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
+import {
+  enamelFinishes,
+  herbstFinishes,
+  kissFinishes,
+  loadStock,
+  batikFinishes,
+  maxFinishes,
+  weilFinishes,
+} from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -75,7 +82,10 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
-    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss' | 'batik', ReturnType<typeof loadStock>>
+    Record<
+      'simultane' | 'weil' | 'emailles' | 'max' | 'batik' | 'herbst' | 'kiss',
+      ReturnType<typeof loadStock>
+    >
   > = {},
 ) {
   const loader = new Pictures()
@@ -105,6 +115,7 @@ export async function streetMaterials(
   const [
     soffitPaint,
     stucco,
+    planks,
     groundMaps,
     sky,
     painted,
@@ -126,8 +137,6 @@ export async function streetMaterials(
     diningField,
     veneer,
     stageSky,
-    herbstSky,
-    paper,
     facade,
     galleryStone,
     brickwork,
@@ -136,13 +145,15 @@ export async function streetMaterials(
     weil,
     emailles,
     max,
-    kiss,
     batik,
+    herbst,
+    kiss,
     castNormals,
     castTone,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
+    scan('wood_floor', 0.7),
     groundTextures(),
     image('skies'),
     loader.loadAsync(acropoleURL),
@@ -164,8 +175,6 @@ export async function streetMaterials(
     loader.loadAsync(diningURL),
     loader.loadAsync(veneerURL),
     loader.loadAsync(stageURL),
-    loader.loadAsync(herbstURL),
-    loader.loadAsync(paperURL),
     coats,
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
@@ -174,8 +183,9 @@ export async function streetMaterials(
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
-    displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     displays.batik ?? loadStock(loader, batikURL, batikPrintsURL, 'Batik', batikFinishes),
+    displays.herbst ?? loadStock(loader, herbstURL, herbstPrintsURL, 'Herbst', herbstFinishes),
+    displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -342,6 +352,33 @@ export async function streetMaterials(
         diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,1.);`,
         )
   }
+  // The empty shops. Their daylight is baked into the vertex colours, and the
+  // same share of it is given off, because the street's light stops at the glass.
+  const bareRoom = {
+    plaster: new T.MeshStandardMaterial({
+      color: 0xe9e2d5,
+      normalMap: stucco.normalMap,
+      normalScale: new T.Vector2(0.16, 0.16),
+      roughness: 0.92,
+      vertexColors: true,
+    }),
+    floor: new T.MeshStandardMaterial({
+      map: planks.map,
+      normalMap: planks.normalMap,
+      roughnessMap: planks.roughnessMap,
+      normalScale: new T.Vector2(0.7, 0.7),
+      vertexColors: true,
+    }),
+  }
+  for (const material of Object.values(bareRoom)) {
+    material.customProgramCacheKey = () => 'bare-room'
+    material.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        'totalEmissiveRadiance+=diffuseColor.rgb*.45;',
+      )
+    }
+  }
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
     roughness: 0.35,
@@ -358,7 +395,10 @@ export async function streetMaterials(
   })
   const herbstVeil = new T.MeshStandardMaterial({
     transparent: true,
-    opacity: 0.33,
+    // Daylight fills the cloth, so little shows through it.
+    opacity: 0.985,
+    emissive: 0xfff6e4,
+    emissiveIntensity: 0.55,
     roughness: 0.93,
     side: T.DoubleSide,
     forceSinglePass: true,
@@ -468,14 +508,6 @@ export async function streetMaterials(
   const bank = mineral(groundMaps, front, 'bank')
   aisleSky.anisotropy = 4
   floorSky(bank, aisleSky, aisleChart)
-  paper.colorSpace = T.SRGBColorSpace
-  paper.wrapS = paper.wrapT = T.RepeatWrapping
-  paper.anisotropy = 8
-  // Maciet 71c. A single leaf is slightly under half a stool wide.
-  paper.repeat.set(4.675 / 0.544, 2.87 / 0.272)
-  const displayFloor = stone.clone()
-  displayFloor.roughness = 0.46
-  floorSky(displayFloor, herbstSky, herbstFloor)
   const street = mineral(groundMaps, front, 'road')
   const border = mineral(groundMaps, front, 'border')
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
@@ -586,8 +618,9 @@ export async function streetMaterials(
     weil,
     emailles,
     max,
-    kiss,
     batik,
+    herbst,
+    kiss,
     linaSky,
     fanSky,
     deckSky,
@@ -607,8 +640,6 @@ export async function streetMaterials(
     enamel,
     inlay,
     soffitPaint,
-    herbstFloor: displayFloor,
-    herbstPaper: new T.MeshStandardMaterial({ map: paper, roughness: 0.83 }),
     pleyel: cabinetFinishes(stone, bronze, veneer, stageSky),
     centralSoffit: {
       overhead: pavementReturn(stucco),
@@ -616,6 +647,7 @@ export async function streetMaterials(
       floral: pavementReturn(soffitPaint),
     },
     stucco,
+    bareRoom,
     paving,
     street,
     kerb,
