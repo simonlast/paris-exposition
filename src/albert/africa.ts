@@ -817,6 +817,6 @@ export function africaPavilion() {
   bench(f, 9.55, -10.72, 186, true)
   bench(f, 14.35, -5.7, 90, false)
   bench(f, 14.35, 6.4, 90, false)
-  for (const [x, z, h] of [[13.2, -9.5, 4.45], [6.35, -18.05, 6.4], [53, 8.2, 4.45]]) candelabrum(f, x, z, h)
+  for (const [x, z, h] of [[-5.67, -9.03, 4.45], [-5.82, 8.25, 4.45], [6.35, -18.05, 6.4], [53, 8.2, 4.45]]) candelabrum(f, x, z, h)
   return f
 }

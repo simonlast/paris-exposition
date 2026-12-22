@@ -1,4 +1,6 @@
 import { africaHit } from '../albert/africaPlan.ts'
+import { asieHit } from '../albert/asiePlan.ts'
+import { colonialHit } from '../albert/colonialPlan.ts'
 import { maghrebHit } from '../albert/maghrebPlan.ts'
 import { hall as horticulture, hallHit } from '../albert/hallPlan.ts'
 import type { Place } from '../model.ts'
@@ -203,7 +205,7 @@ function gate(x: number, z: number, pad: number) {
 }
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
-  ['106', '110', '112', '123', '124', '125', '64', '65', '66', '68'].includes(p.ref) ||
+  ['106', '110', '112', '123', '124', '125', '126', '127', '64', '65', '66', '68'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -240,6 +242,8 @@ export function coursHeight(x: number, z: number) {
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '124') return maghrebHit(x, z, pad)
+  if (p.ref === '126') return asieHit(x, z, pad)
+  if (p.ref === '127') return colonialHit(x, z, pad)
   if (p.ref === '125') return africaHit(x, z, pad)
   if (p.ref === '123') return hallHit(x, z, pad)
   if (p.ref === '106' || p.ref === '110' || p.ref === '112') return outerHit(p.ref, x, z, pad)

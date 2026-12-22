@@ -69,7 +69,7 @@ export const beasts: (Panel & { side: 'west' | 'east'; cast: string })[] = [
 export const masks = { out: 2.8, y: 7.1, w: 0.94, h: 0.86 }
 export const frieze: Panel = { x: 0, y: 7.12, w: 4, h: 0.8 }
 // Beds of the west terrace, as drawn, moved to where A45405 shows them.
-const [dx, dz] = [-1.5, 0.3]
+const [dx, dz] = [0, 0.2]
 const at = (list: number[][]) => list.map(([a, b]) => [a + dx, b + dz] as [number, number])
 export const beds = [
   {

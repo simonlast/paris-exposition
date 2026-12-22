@@ -1,5 +1,8 @@
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { asieFrame, asieFront, asiePavilion, asiePictures } from '../albert/asie.ts'
+import { asie } from '../albert/asiePlan.ts'
+import { colonialFrame, colonialGlass, colonialPavilion } from '../albert/colonial.ts'
 import { africaFrame, africaPavilion } from '../albert/africa.ts'
 import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
@@ -130,6 +133,8 @@ export const coursForms = {
   'Porte Albert Ier': porteAlbert,
   // The Cours Albert Ier, see src/albert.
   Horticulture: horticulture,
+  Asie: asiePavilion,
+  Colonial: colonialPavilion,
   Afrique: africaPavilion,
   Maghreb: maghrebPavilion,
   'Maghreb green': maghrebGreen,
@@ -216,6 +221,11 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
   add('Horticulture', hallFrame())
   add('Afrique', africaFrame())
+  add('Asie', asieFrame())
+  within(asieFrame(), asiePictures)
+  within(asieFrame().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(asie.front, 0, 0)), asieFront)
+  add('Colonial', colonialFrame())
+  within(colonialFrame(), colonialGlass)
   add('Maghreb', maghrebFrame())
   add('Maghreb green', maghrebFrame())
   within(maghrebFrame(), maghrebTiles)
