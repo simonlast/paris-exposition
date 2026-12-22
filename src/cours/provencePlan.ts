@@ -119,15 +119,17 @@ export const provence = {
   },
   well: { x: 45, z: -2.5, r: 0.74, step: 1.75 },
   // The library of Reims behind it, from A45647S. x, z is the left corner of
-  // its front, turned to the west by `turn`.
+  // its front, turned to the west by `turn`. The other measures grow by `scale`.
+  // Any nearer, it would show at the right edge of A45671S.
   library: {
-    x: 44.01,
-    z: -29.67,
+    x: 43.58,
+    z: -33.16,
     turn: 0.302,
+    scale: 1.09,
     half: 3.915,
     top: 7.35,
     floor: 0.7,
-    deep: 6,
+    deep: 4.8,
     plinth: 4.3,
     reach: 2.4,
   },
@@ -154,10 +156,11 @@ function shelves(x: number, z: number) {
   const { library: l } = provence
   const [c, s] = [Math.cos(l.turn), Math.sin(l.turn)]
   const [u, v] = [x - l.x, z - l.z]
-  return [u * c + v * s - l.half, v * c - u * s]
+  return [(u * c + v * s) / l.scale - l.half, (v * c - u * s) / l.scale]
 }
 function libraryHit(x: number, z: number, pad: number) {
-  const { half, deep, plinth, reach } = provence.library
+  const { half, deep, plinth, reach, scale } = provence.library
+  pad /= scale
   const [u, v] = shelves(x, z)
   if (v > reach + pad || v < -deep - pad || Math.abs(u) > plinth + pad) return false
   // The steps and the porch are open, the doors are shut.
@@ -228,10 +231,10 @@ export function provenceHit(x: number, z: number, pad: number) {
 
 export function provenceHeight(x: number, z: number) {
   if (z < -20) {
-    const { floor, reach, plinth } = provence.library
+    const { floor, reach, plinth, scale } = provence.library
     const [u, v] = shelves(x, z)
     if (v > reach || v < -2 || Math.abs(u) > plinth) return 0
-    return floor * Math.min(1, Math.max(0, Math.ceil((1 - v / reach) * 6) / 6))
+    return scale * floor * Math.min(1, Math.max(0, Math.ceil((1 - v / reach) * 6) / 6))
   }
   const { court, passage, gallery, floor, mas, well, range } = provence
   if (x > court.west && x < passage.west[0] && z < 0.62 && z > range.wall) {

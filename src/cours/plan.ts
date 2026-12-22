@@ -242,7 +242,7 @@ export function coursHeight(x: number, z: number) {
     const [u, v] = dutch(x, z)
     return hollandHeight(u, v)
   }
-  if (x > 246 && x < 320 && z < -155 && z > -200) {
+  if (x > 246 && x < 320 && z < -155 && z > -204) {
     const [u, v] = provencal(x, z)
     return provenceHeight(u, v)
   }
@@ -326,7 +326,7 @@ export const coursWalls = [
     [12.85, -10, 25.7, 8, 7],
     [36.4, -5.5, 12.8, 11, 7.4],
     [40.6, -13, 4.2, 4.8, 10],
-    [48.6, -31.4, 8.6, 7, 7.2],
+    [48.5, -34.3, 8.6, 7, 7.9],
   ].map(([u, v, w, d, h]) => solid([provence.site.x, provence.site.z], u, v, w, d, h)),
   solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
   solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),

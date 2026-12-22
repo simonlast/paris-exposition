@@ -37,6 +37,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Provence, inferred: the north side, most of the inside of the salons, and the walls beside the fireplace. No plate shows them.
 - Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.
 - The library of Reims behind the well (`src/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The sign for the fair of Lyon beside it and the bronze goat on its plinth (A45402) are missing.
+- A45671S and A45672S show a gravel drive east of the Provence house. The city's ground picture has a lawn there.
 - The shingled house on plot 70 behind the court (A46145S) is still a plain box.
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).

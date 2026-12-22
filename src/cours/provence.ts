@@ -427,6 +427,25 @@ function exhibitionGallery(f: Form) {
     )
   side(thick, straw)
   side(east + 0.1, straw, 0.24)
+  // Shadows are cast by the faces turned away from the sun, and a wall lets a
+  // thin line of light into its corner. A second skin inside it stops that.
+  facingWest(f, east + 0.02, () =>
+    f.slab(
+      [
+        [back - 0.1, 0],
+        [pass[0], 0],
+        ...arch(pass[0], pass[1], floor, pass[2]).slice(1, -1),
+        [pass[1], 0],
+        [-0.1, 0],
+        [-0.1, 4.2],
+        [-1.45, 5.1],
+        [-1.45, 6.2],
+        [back - 0.1, 6.2],
+      ],
+      0,
+      0,
+    ),
+  )
   for (const x of [thick / 2, east - thick / 2]) {
     f.use('pane', 0x39403e)
     facingWest(f, x, () => f.slab(oval(-8.26, 4.8, 0.74, 0.8), 0, 0))
@@ -492,6 +511,10 @@ function exhibitionGallery(f: Form) {
         thick: 0.1,
       }),
     )
+    // The same skin between the tiles and the boards under them.
+    const at = (z: number) => roof.eave + 0.05 + ((0.2 - z) * (roof.top - roof.eave)) / 6.15
+    f.use('plaster', 0x4b3c33)
+    f.quad([a, at(-6.1), -6.1], [b, at(-6.1), -6.1], [b, at(0.1), 0.1], [a, at(0.1), 0.1])
     // The eave rests on tile ends over a beam, which A45649S shows from below.
     beam(f, [a, roof.eave - 0.4, -0.2], [b, roof.eave - 0.4, -0.2], 0.24, 0.26, 0x54433a)
     f.at(0, roof.eave - 0.02, -0.08, 0, () => genoise(f, a, b, 2))

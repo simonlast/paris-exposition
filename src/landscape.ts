@@ -679,8 +679,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // Nor in the way of a gate whose place is known.
   const barring = (t: { x: number; z: number }) =>
     gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
+  // A45647S looks past the well at the library of Reims with nothing in the way.
+  const reading = (t: { x: number; z: number }) => Math.hypot(t.x - 313.3, t.z + 191.5) < 9
   const spare = (t: { x: number; z: number }) =>
     !housed(t) &&
+    !reading(t) &&
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)

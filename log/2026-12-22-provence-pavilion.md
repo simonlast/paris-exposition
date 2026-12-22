@@ -10,7 +10,8 @@
 - Court, gallery and house were solved from their own groups of photographs, then tied together by walls that two groups share. The fireplace was solved from four plates taken square to it, and gave the scale of the court.
 - Its pictures are the museum's own plates laid flat. Four plates averaged halve the grain without softening anything.
 - Trunks beside the edge of a photograph place trees well. Two dark edges in A45647S are chestnuts 5.2 m apart, the pitch of the row.
-- The size of the library was free along the sight line. A man on its steps set it, and the outline of the fair then left 2 m behind it.
+- The size of the library was free along the sight line. A man on its steps, the edge of A45671S, where it does not show, and the fence of the fair behind it leave about 5% either way.
+- A thin line of sun ran along the wall under the roof and down its corner. A second skin inside the roof and the wall stops it. See `exhibitionGallery` in `src/cours/provence.ts`.
 
 ## Did not work
 
@@ -23,5 +24,6 @@
 - The faun and nymph by Sartorio is missing at the west end of the court (A46145S). It needs the statue method.
 - The shingled house with blue edges on plot 70, right behind the court in A46145S, is still a plain box.
 - Inferred: the north side, most of what is in the salons, the sides and back of the library.
+- East of the house the ground is a lawn. A45671S shows gravel.
 - The trees hang lower than in the plates, where the walls show between bare trunks.
 - The new walls need a rebake of the sky light. Until then the west end of the court is too dark.

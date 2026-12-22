@@ -114,6 +114,7 @@ export function coursFrames() {
   const reims = provencal
     .clone()
     .multiply(new T.Matrix4().makeRotationY(-shelf.turn).setPosition(shelf.x, 0, shelf.z))
+    .multiply(new T.Matrix4().makeScale(shelf.scale, shelf.scale, shelf.scale))
     .multiply(new T.Matrix4().makeTranslation(shelf.half, 0, 0))
   return {
     gate: site(gate, 0, 0, -90),
