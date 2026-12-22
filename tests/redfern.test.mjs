@@ -167,9 +167,10 @@ test('Plot 40 · wings, opening, roller and lamp register on one unchanged garde
     const [u] = image(x + dx, 2, z)
     assert.ok(Math.abs(u - [390, 435, 568, 628][i]) < 14)
   }
+  // Flowers cover the foot of the nearer post, which shows down to 1398.
   for (const [i, p] of lambertPosts.entries()) {
     const [u, v] = image(p.x, 0, p.z)
-    assert.ok(Math.abs(u - [499, 734][i]) < 9 && Math.abs(v - [1371, 1398][i]) < 12, [u, v].join(','))
+    assert.ok(Math.abs(u - [499, 734][i]) < 9 && Math.abs(v - [1371, 1410][i]) < 12, [u, v].join(','))
     assert.ok(!walkable(p.x, p.z))
   }
 })
