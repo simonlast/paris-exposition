@@ -1704,5 +1704,66 @@
     0.76
    ]
   }
+ ],
+ "A45530": [
+  {
+   "name": "Painted panels under the arch",
+   "box": [
+    0.2,
+    0.05,
+    0.6,
+    0.48
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Lina shop front and disc",
+   "box": [
+    0.27,
+    0.56,
+    0.66,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Carved gable of the arch",
+   "box": [
+    0.5,
+    0.05,
+    0.68,
+    0.58
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Row of shops and towers",
+   "box": [
+    0.6,
+    0.16,
+    0.96,
+    0.92
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Shops across the bridge and spire",
+   "box": [
+    0.03,
+    0.4,
+    0.29,
+    0.86
+   ]
+  },
+  {
+   "name": "Pavement",
+   "box": [
+    0.04,
+    0.84,
+    0.96,
+    0.95
+   ],
+   "walk": 2.5
+  }
  ]
 }

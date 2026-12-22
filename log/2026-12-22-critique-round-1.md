@@ -9,6 +9,7 @@
 - The first ten photographs on release 11, one fresh critic each: no close-up passed. Each critic took under a minute and named faults that three earlier passes over whole pictures had missed, such as metre-wide leaves over the road to the main gate and daylight through the wall of the diamond pavilion.
 
 - The second ten, the same day on release 11: no close-up passed here either. A47058S, A45501S, 750, CNAM-XI-15, A45418, A45557S, A45594S, 753, 696 and A47095.
+- The third ten, the same day on release 11: no close-up passed for realism. In A45530 two passed for accuracy, the painted panels and the Delza disc. The ten are A45486, A45489, A45551, A47970, A73765X, A73764X, A45514, A46334S, A45530 and A45568S. The lines on the wine tower in A45489 and on the roof and the tiled building in A45551 are our own reading, not the critic's.
 
 ## What they have in common
 
@@ -21,6 +22,8 @@
 
 - The second ten differ most by whole things that are missing or stand in the wrong place: the entrance front of the Collectionneur, the houseboat, the tram line on the quay, the seated stone woman on the bridge pylon, the brick pavilion and hedges opposite the French gallery.
 - Far versions of objects sometimes stay when the camera is near. In 696 a tree in the forecourt is a heap of flat green polygons. In 753 the children on the bridge lamp are skittles, although the near version is good.
+- In the third ten the nearest objects are the weakest: the archer in A45568S, the big pot and evergreens in A45514, the glass fountain in A45486, the barge in A73765X. Evergreens are a black pole or cone inside loose blades in every garden view.
+- Critics given an incomplete folder still answer. One had only walking views because the drawing had not finished. Its report was thrown away and a fresh critic used. Pack a folder only once `whole.jpg` is there.
 
 ## Open
 
