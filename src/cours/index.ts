@@ -77,7 +77,7 @@ export function castForm(name: CoursForm): Casting[] {
   const form = coursForms[name]()
   return [...form.parts.keys()].map((finish) => {
     const { geometry, matrix } = form.geometry(finish)
-    return { finish, geometry: weld(geometry), matrix }
+    return { finish, geometry: geometry.index ? geometry : weld(geometry), matrix }
   })
 }
 const cast = new Map<CoursForm, Casting[]>()

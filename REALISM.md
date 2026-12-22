@@ -56,6 +56,18 @@ Fit each camera before detailing its building. Keep a second exposure back as a 
 4. Cours-la-Reine, river and backdrop.
 5. Whole-walk pass on the biggest remaining tells.
 
+## Order of work, 22 December 2026
+
+Simon's feedback after the second release, ranked. Each item merges as soon as it is ready.
+
+1. Trees and foliage rebuilt from the ground up, with the Gant garden stand.
+2. Murals taken from the photographs, and real statues.
+3. The wine towers and the galleries on the south esplanade.
+4. The Polish roof, then the Belgian frieze.
+5. An aerial pass, after the new trees.
+
+A catalogue of sources, shown in the scene, runs alongside.
+
 ## Accepting a change
 
 - Cross-reference with period photographs wherever one exists, in every stream. Before building, find the photographs that show the thing and work from them. In the review, put the photograph beside the same view and name what still differs. Where no photograph exists, say so and mark the detail as inferred.
