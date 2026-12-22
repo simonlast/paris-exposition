@@ -20,6 +20,7 @@
 - In the first frame after 27, about 60% of the time was sending pictures. The small pictures take most of that away, not yet timed.
 - Window mirrors went from 0.1 to 9 to 10 s in the first frame. At the gate two small, distant windows each drew the fair once more, and sent the pictures of all that they showed. Small mirrors now wait until the rest of the fair has arrived (`opening` in `src/renderer/glass.ts`). Large ones are drawn at once, so a visitor who comes near misses nothing.
 - Every release is now timed by itself on one kind of Mac: `docs/opening-times.md`.
+- All signs share one drawing, which had grown to 8,276 dots. Chips that take 8,192, and the software drawing in cloud containers, showed no sign at all. It is now wider and half as long, with the same change as in release 30.
 
 ## Open
 

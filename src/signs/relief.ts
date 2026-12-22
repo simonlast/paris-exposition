@@ -50,11 +50,8 @@ export function inscribe(
   }
 }
 
-// All signs share one drawing. Some graphics chips take no side beyond 8192, and
-// draw no sign at all when it is longer.
-const sheet = 4096,
-  most = 8192,
-  widest = 2040
+// Wide, as many cards take no more than 8192 pixels in height.
+const sheet = 4096
 type Region = { x: number; y: number; w: number; h: number; scale: number; left: number; low: number }
 // Pack the drawings on shelves, tallest first.
 export function layout(list: [string, Sign][]) {
@@ -65,7 +62,7 @@ export function layout(list: [string, Sign][]) {
     const margin = Math.max(0.03, sign.depth * 3)
     const width = b.right - b.left + 2 * margin,
       height = b.high - b.low + 2 * margin
-    const scale = Math.min(sign.fine ?? 420, widest / width)
+    const scale = Math.min(sign.fine ?? 420, (sheet - 8) / width)
     return {
       key,
       region: {
@@ -95,9 +92,7 @@ export function layout(list: [string, Sign][]) {
     shelf = Math.max(shelf, r.h)
     regions.set(key, r)
   }
-  const height = Math.max(4, Math.ceil((y + shelf + 4) / 4) * 4)
-  if (height > most) throw Error('The drawing of all signs is too long: ' + height)
-  return { regions, height }
+  return { regions, height: Math.max(4, Math.ceil((y + shelf + 4) / 4) * 4) }
 }
 
 function drawing(list: [string, Sign][], regions: Map<string, Region>, height: number) {
