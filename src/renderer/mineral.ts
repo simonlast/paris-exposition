@@ -70,10 +70,10 @@ ${flags}
             }
             if(smoothed<1.){
             // Walks are the same dust and stones as the road, sieved finer and
-            // trodden a little greyer (A45594S, A45595S, A45557S).
+            // trodden a little darker (A45446S, A45594S, A45595S, A45557S).
             if(!raked&&patio<1.){
               Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06);
-              earth.colour=walk_.colour*vec3(.8,.805,.82)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
+              earth.colour=walk_.colour*vec3(.825,.805,.78)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
               // The walk before the French gallery lay darkest.
               earth.colour*=1.-.12*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
               groundSun=walk_.sun;
