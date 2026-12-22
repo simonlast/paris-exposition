@@ -1,21 +1,16 @@
 """Bring "Le Poète" back to a clean, fresh wall.
 
-Starts from the plates that tools/paintings.py lays flat and averages. The
-grain of that average is measured where the paint is flat, and only marks that
-grain can explain are taken out (BM3D, which compares each patch with others
-like it). So the contours, profiles and folds stay as the painter drew them.
-One curve for the whole wall takes the haze off the lightness. Areas of paint
-decide only the hue and the broad stains, never a line. Nothing is added.
+Starts from the plates that tools/paintings.py lays flat. Marks that separate
+photographs share are the painter's. Marks that only one shows are grain,
+stains or damage, and go. Each area of paint then takes the colour it had in
+the June plate, held to the drawn edges. No figure or line is added.
 
 python3 tools/restore.py    write public/paintings/adler.webp
 
-Needs scipy and bm3d. Takes about six minutes on four cores.
+Needs scipy.
 """
 import json
-import os
-from concurrent.futures import ProcessPoolExecutor
-
-os.environ.setdefault('OMP_NUM_THREADS', '1')
+from itertools import combinations
 
 import cv2
 import numpy as np
@@ -27,8 +22,8 @@ from paintings import guided, peak, half, root, scale, screen, trim, work
 from sgraffiti import along_the_pen
 
 size = 4096, 1629
-# A46154 is oblique and its grain is drawn out, and A45415 stands closest.
-plates = {'A46154': 0.45, 'A45415': 1.3}
+# The two October plates share a day, so they say less about what is paint.
+trust = {('A47175S', 'A47176S'): 1.0}
 # Linear colour of each paint against the brightest cloud. Blue is read from
 # A45415, made in June, and the rest is as in tools/paintings.py.
 colours = {
@@ -39,18 +34,9 @@ colours = {
 # Lines drawn by hand through each area, in pixels of the trimmed wall at 160
 # to the metre. They say which paint is where, not where it ends.
 lines = json.loads((root / 'tools/adlerRegions.json').read_text())
-# How far each paint moves to its hue: green to red, blue to yellow.
-warm = {'flesh': (1, 1.5), 'tan': (1, 0), 'white': (0.3, 1.5), 'ground': (0, 0.5)}
-share = {'sky': 0.85, 'white': 1, 'ground': 0.8, 'flesh': 1, 'tan': 0.85, 'madder': 0.95,
-         'dress': 0.8, 'green': 0.8, 'hair': 0.5}
-# How far stains are evened out, broad (45 px) and then smaller (14 px).
-broad = {'sky': 0.85, 'white': 0.6, 'ground': 0.95}
-small = {'sky': 0.6, 'ground': 0.85, 'white': 0.3, 'tan': 0.45, 'flesh': 0.4}
-# Lightness of the plate and of the fresh wall.
-plate = 40, 58, 63, 67, 70, 74, 78, 82, 85.5, 89, 95, 100
-fresh = 22, 38, 47, 56, 62, 70.5, 78.5, 85.5, 90.3, 93.7, 96.5, 97.5
-# Two holes in the wall, in pixels of the finished picture.
-holes = (2637, 942), (3912, 1507)
+# How far broad stains are evened out, and how far light moves to the new paint.
+even = {'sky': 0.85, 'white': 0.5, 'ground': 0.6}
+reach = {'ground': 0.7, 'flesh': 0.7, 'tan': 0.7, 'madder': 0.8, 'green': 0.8, 'hair': 0.8}
 
 
 def soft(a, s):
@@ -76,76 +62,44 @@ def beyond(a, seen):
     return np.where(seen[..., None] > 0, a, out)
 
 
-def grain_like(a, spots, n, shape):
-    """Power spectrum of the grain, from flat patches, for a picture of this shape."""
-    window = np.outer(np.hanning(n), np.hanning(n))
-    window /= np.sqrt((window ** 2).mean())
-    power = 0
-    for y, x in spots:
-        q = a[y - n // 2:y + n // 2, x - n // 2:x + n // 2]
-        q = q - cv2.GaussianBlur(q, (0, 0), 10)
-        power = power + np.abs(np.fft.fft2(q * window)) ** 2
-    power = np.float32(np.fft.fftshift(power / len(spots)))
-    high, wide = shape
-    return np.fft.ifftshift(cv2.resize(power, (wide, high))) * (high * wide) / (n * n)
+def shared(mean, plates, faint=(0, 0, 0.35, 0.7, 1, 1)):
+    """The lightness on which separate plates agree, scale by scale.
 
+    Marks weaker than faint are weather and emulsion at the broad scales."""
+    scales = 1.2, 2.4, 5, 10, 20, 40
 
-def flattest(a, n, box, count, light):
-    """Middles of the patches with the least drawing in them, off the black edges."""
-    s = cv2.GaussianBlur(a, (0, 0), 5)
-    drawn = cv2.boxFilter((s - cv2.GaussianBlur(a, (0, 0), 20)) ** 2, -1, (n, n))
-    x0, x1, y0, y1 = box
-    h = n // 2
-    spots = [(drawn[y, x], y, x) for y in range(y0, y1, 24) for x in range(x0, x1, 24)
-             if light[y - h:y + h, x - h:x + h].min() > 25]
-    return [(y, x) for _, y, x in sorted(spots)[:count]]
+    def split(a):
+        out = []
+        for s in scales:
+            b = soft(a, s)
+            out.append(a - b)
+            a = b
+        return out, a
 
-
-def strip(job):
-    # NumPy 2 dropped a name that bm3d still calls.
-    if not hasattr(np, 'trapz'):
-        np.trapz = np.trapezoid
-    import bm3d
-    a, power, amount = job
-    return np.float32(bm3d.bm3d(np.float64(a), np.float64(power * amount)))
-
-
-def quiet(a, amount, light, strips=12, n=64):
-    """Take the grain out in upright strips, each with the grain found near it."""
-    high, wide = a.shape
-    edges = np.linspace(0, wide, strips + 1).astype(int)
-    jobs = []
-    for x0, x1 in zip(edges, edges[1:]):
-        box = max(40, x0 - 150), min(wide - 40, x1 + 150), min(200, high // 4), high - 60
-        spots = flattest(a, n, box, 25, light)
-        part = a[:, max(0, x0 - 24):x1 + 24]
-        jobs.append((part, grain_like(a, spots, n, part.shape), amount))
-    with ProcessPoolExecutor() as pool:
-        out = list(pool.map(strip, jobs))
-    return np.hstack([o[:, min(x0, 24):min(x0, 24) + x1 - x0] for o, x0, x1 in zip(out, edges, edges[1:])])
-
-
-def agreed(light, own, seen):
-    """How far separate plates share the soft shading, 0 to 1, for two broad scales.
-    Mottling left from the grain belongs to one plate and scores near 0."""
-    out = []
-    names = list(own)
-    for a, b in (3, 8), (8, 22):
-        band = {n: (soft(own[n], a) - soft(own[n], b)) for n in names}
-        both = power = 0
-        for i, n in enumerate(names):
-            for m in names[:i]:
-                w = seen[n] * seen[m]
-                both = both + soft(band[n] * band[m] * w, b)
-                power = power + soft((band[n] ** 2 + band[m] ** 2) / 2 * w, b)
-        g = np.clip(both / (power + 0.02), 0, 1)
-        out.append(np.clip((g - 0.12) / 0.4, 0, 1))
-    return out
+    bands, light = split(mean)
+    plates = {n: (split(np.where(m > 0, a, mean))[0], m) for n, (a, m) in plates.items()}
+    pairs = [(plates[a], plates[b], trust.get((a, b), 1.5)) for a, b in combinations(plates, 2)]
+    boost = 1.35, 1.3, 1.15, 1, 1, 1
+    for i, s in enumerate(scales):
+        r = max(4, s * 2.2)
+        both = power = count = 0
+        for (x, mx), (y, my), k in pairs:
+            m = mx * my * k
+            both = both + soft(x[i] * y[i] * m, r)
+            power = power + soft((x[i] ** 2 + y[i] ** 2) / 2 * m, r)
+            count = count + soft(m, r)
+        g = np.clip(both / (power + 1e-3), 0, 1)
+        g = 3 * g / (1 + 2 * g)  # an average of plates holds more than a pair
+        if faint[i]:
+            strength = np.sqrt(np.maximum(both / np.maximum(count, 1e-3), 0))
+            g = g * np.clip((strength - 0.6 * faint[i]) / (0.8 * faint[i]), 0, 1)
+        light = light + bands[i] * soft(np.float32(g), max(1, s * 0.7)) * boost[i]
+    return light
 
 
 def areas(light, hue):
     """Grow the hand-drawn lines to the edges of the paint (random walker)."""
-    q = np.dstack([soft(light, 1), *(soft(hue[..., i], 4) for i in (0, 1))]).astype(np.float32)
+    q = np.dstack([trim(soft(light, 1)), *(trim(soft(hue[..., i], 4)) for i in (0, 1))]).astype(np.float32)
     q = cv2.resize(q, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
     high, wide = q.shape[:2]
     mark = np.zeros((high, wide), np.uint8)
@@ -169,78 +123,33 @@ def areas(light, hue):
         out[known, k] = here
         out[~known, k] = solve(-(laplace[~known][:, known] @ here))
     out = out.reshape(high, wide, -1)
-    full = light.shape[::-1]
-    guide = light / 100
+    full = trim(light).shape[::-1]
+    guide = trim(light) / 100
     out = np.stack([guided(guide, cv2.resize(out[..., k], full), 3, 6e-5) for k in range(len(lines))], 2)
     out = np.clip(out, 0, 1) ** 6
-    return out / out.sum(2, keepdims=True)
+    return out / out.sum(2, keepdims=True), cv2.resize(q, full)
 
 
-def settle(part, light, hue, core):
-    """Hold each area to what the picture shows there, so hues end at the drawn edge."""
-    f = np.dstack([light * 0.6, *(guided(light / 100, hue[..., i], 4, 4e-5) * 1.6 for i in (0, 1))])
-    out = []
-    for k in range(part.shape[2]):
-        w = part[..., k]
-        sure = np.float32(w * (w > 0.8) * core)
-        near = np.maximum(soft(sure, 70), 1e-3)
-        mean = (f * sure[..., None]).sum((0, 1)) / sure.sum()
-        here = np.dstack([soft(f[..., j] * sure, 70) / near for j in range(3)])
-        t = np.clip(near / 0.03, 0, 1)[..., None]
-        far = ((f - here * t - mean * (1 - t)) ** 2 / np.float32([12, 6, 6])).sum(-1)
-        out.append((w ** 0.35 + 1e-4) * np.exp(-np.minimum(far / 2, 20)) * np.clip(soft(w, 5) * 8, 1e-6, 1))
-    out = np.stack(out, 2)
-    out = np.where(out.max(2, keepdims=True) > 1e-5, out, part)
-    out /= out.sum(2, keepdims=True)
-    out = np.stack([guided(light / 100, cv2.medianBlur(np.float32(out[..., k]), 5), 3, 5e-5)
-                    for k in range(out.shape[2])], 2)
-    out = np.clip(out, 0, 1) ** 2
-    out /= out.sum(2, keepdims=True) + 1e-6
-    return np.stack([soft(np.float32(out[..., k]), 0.8) for k in range(out.shape[2])], 2)
-
-
-def stains(a, part, core, reach, much):
-    """How far each paint strays from its own average over a given reach."""
-    out = 0
+def repaint(light, part, seen):
+    """Give each area its own colour and take broad stains out of it."""
+    new = [0, 0, 0]
+    channels = light, seen[..., 1], seen[..., 2]
     for k, name in enumerate(lines):
-        if name in much:
-            w = part[..., k]
-            sure = np.float32(w * (w > 0.6) * core)
-            near = soft(sure, reach)
-            stray = soft(a * sure, reach) / np.maximum(near, 1e-3) - (a * sure).sum() / sure.sum()
-            out = out + w * stray * np.clip(near / 0.01, 0, 1) * much[name]
-    return out
-
-
-def freshen(light, hue, part, core):
-    """Lift the haze with one curve, and give each paint its own hue."""
-    clean = light - stains(light, part, core, 45, broad)
-    clean = clean - stains(clean, part, core, 14, small)
-    new = np.interp(clean, plate, fresh).astype(np.float32)
-    names = list(lines)
-    sky, tan, flesh = (part[..., names.index(n)] for n in ('sky', 'tan', 'flesh'))
-    new = new + 0.3 * (new - soft(new, 2.2)) + 0.05 * (soft(new, 2.2) - soft(new, 8)) * (1 - sky)
-    new = new + 5 * sky + 3.5 * tan + 1.5 * flesh
-    out = [new]
-    for i in (0, 1):
-        c = hue[..., i]
-        move = 0
-        for k, name in enumerate(names):
-            want = cv2.cvtColor(screen(np.float32([[colours[name]]]) * paintings.albedo), cv2.COLOR_RGB2LAB)[0, 0]
-            w = part[..., k]
-            sure = np.float32(w * (w > 0.6) * core)
-            mean = (c * sure).sum() / sure.sum()
-            move = move + w * (want[i + 1] + warm.get(name, (0, 0))[i] - mean) * share[name]
-        move = move - stains(c, part, core, 45, dict.fromkeys(names, 0.75))
-        near = guided(light / 100, c, 5, 4e-5)
-        # Smooth the hue inside each paint and never across its edge.
-        inner = 0
-        for k in range(len(names)):
-            w = part[..., k] ** 2
-            inner = inner + part[..., k] * (soft(near * w, 11) + near * 1e-3) / (soft(w, 11) + 1e-3)
-        move = np.float32(move)
-        out.append(0.7 * inner + 0.3 * near + 0.6 * move + 0.4 * guided(light / 100, move, 3, 3e-5))
-    return np.float32(np.dstack(out))
+        m = part[..., k]
+        sure = m * (m > 0.6)
+        near = soft(sure, 48)
+        here = np.clip(near / 0.01, 0, 1)
+        want = cv2.cvtColor(screen(np.float32([[colours[name]]]) * paintings.albedo), cv2.COLOR_RGB2LAB)[0, 0]
+        mean = [float((c * sure).sum() / sure.sum()) for c in channels]
+        drift = [(soft(c * sure, 48) / np.maximum(near, 1e-3) - v) * here for c, v in zip(channels, mean)]
+        new[0] = new[0] + m * (reach.get(name, 1) * (want[0] - mean[0]) - even.get(name, 0.25) * drift[0])
+        keep = 0.25 if name in ('sky', 'white') else 0.4
+        for i, limit in ((1, 2), (2, 3)):
+            new[i] = new[i] + m * (want[i] + np.clip(drift[i] * keep, -limit, limit))
+    figures = 1 - sum(part[..., k] for k, n in enumerate(lines) if n in ('sky', 'white', 'ground'))
+    light = light + figures * (0.4 * (light - soft(light, 5)) + 0.15 * (soft(light, 5) - soft(light, 14)))
+    painted = 1 - part[..., list(lines).index('sky')]
+    return np.dstack([light + new[0] + 0.25 * (light - soft(light, 30)) * painted, new[1], new[2]])
 
 
 def frame(a):
@@ -254,71 +163,48 @@ def frame(a):
     return a * (1 - f[..., None]) + grey * f[..., None]
 
 
-def brush(a):
+def brush(a, size=size, tooth=1):
     """Draw the wall larger with crisp lines and a faint tooth of lime and brush."""
-    for wide in 2048, 3072, 4096:
-        a = cv2.resize(a, (wide, round(wide * size[1] / size[0])), interpolation=cv2.INTER_LANCZOS4)
-        light = a[..., 0]
-        a[..., 0] = light + 0.8 * (along_the_pen(light / 100, 3, 0.8, 2.2, 0.09) * 100 - light)
-    light = a[..., 0] + 0.9 * (a[..., 0] - soft(a[..., 0], 1.5)) + 0.15 * (a[..., 0] - soft(a[..., 0], 5))
+    a = cv2.resize(np.float32(a), size, interpolation=cv2.INTER_CUBIC)
+    light = a[..., 0]
+    pen = light + 0.8 * (along_the_pen(light / 100, 5, 1.2, 3.2, 0.16) * 100 - light)
+    pen = pen + 0.6 * (pen - soft(pen, 2.2))
+    wide, high = size
     random = np.random.default_rng(1925)
 
-    def noise(across, up):
-        n = cv2.GaussianBlur(np.float32(random.standard_normal(light.shape)), (0, 0), across, sigmaY=up)
+    def noise(s):
+        n = soft(np.float32(random.standard_normal((high, wide))), s)
         return n / n.std()
 
-    tooth = 0.5 * noise(0.9, 0.9) + 0.4 * noise(1.8, 1.4) * (1 + 0.4 * noise(24, 24))
-    a[..., 0] = np.clip(light + tooth, 0, 96.5)
-    a = np.uint8(np.clip(cv2.cvtColor(np.float32(a), cv2.COLOR_LAB2RGB), 0, 1) * 255 + 0.5)
-    spots = np.zeros(a.shape[:2], np.uint8)
-    for x, y in holes:
-        cv2.circle(spots, (x, y), 11, 1, -1)
-    return cv2.inpaint(a, spots, 5, cv2.INPAINT_TELEA)
+    # Fine noise drawn out along the forms, and slanted where the paint is flat.
+    base = soft(light, 5)
+    gx, gy = cv2.Sobel(base, cv2.CV_32F, 1, 0), cv2.Sobel(base, cv2.CV_32F, 0, 1)
+    turn = 0.5 * np.arctan2(2 * (soft(gx * gy, 14) + 0.2), soft(gx * gx, 14) - soft(gy * gy, 14))
+    yy, xx = np.mgrid[0:high, 0:wide].astype(np.float32)
+    grain, stroke = noise(1), 0
+    for d in range(-10, 11, 2):
+        moved = cv2.remap(grain, np.float32(xx - np.sin(turn) * d), np.float32(yy + np.cos(turn) * d),
+                          cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        stroke = stroke + (1 - abs(d) / 12) * moved
+    stroke /= stroke.std()
+    wash = cv2.resize(noise(3)[: high // 4, : wide // 4], size, interpolation=cv2.INTER_CUBIC)
+    a[..., 0] = pen + tooth * ((1 + 0.35 * noise(20)) * stroke * 0.5 + noise(1.1) * 0.45 + wash * 0.5)
+    a[..., 2] += 0.3 * wash
+    return np.clip(cv2.cvtColor(np.float32(a), cv2.COLOR_LAB2RGB), 0, 1)
 
 
 if __name__ == '__main__':
-    paintings.plates.update(plates)
-    laid = paintings.unfold()
-    mean = lab(trim(np.float32(paintings.combine(laid))))
-    own = {n: trim(lab(paintings.develop(p, c))[..., 0]) for n, (p, c, _, _) in laid.items()}
-    seen = {n: trim(cv2.erode(np.float32(c), np.ones((9, 9)))) for n, (_, c, _, _) in laid.items()}
-    own = {n: np.where(seen[n] > 0, own[n], mean[..., 0]) for n in own}
-    core = cv2.erode(trim(np.float32(work)), np.ones((7, 7)))
-    # Three strengths: the lightest on heads and hands, the strongest on open paint.
-    least, fine, calm = (quiet(mean[..., 0] / 100, k, mean[..., 0]) * 100 for k in (0.5, 1, 2))
-    drawn = np.clip((soft(np.abs(calm - soft(calm, 4)), 4) - 0.5) / 1.2, 0, 1)
-    light = calm + (fine - calm) * (0.35 + 0.65 * drawn)
-    busy = soft(np.float32(np.abs(calm - soft(calm, 3)) > 1.4), 7)
-    light = light + np.clip((busy - 0.12) / 0.2, 0, 1) * (least - light)
-    noise = mean[..., 0] - least
-    # Grain is coarser in the hues, so they are cleaned at half size.
-    less = cv2.resize(mean, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
-    hue = [cv2.resize(quiet(less[..., i] / 100, 1.3, less[..., 0], 4, 48) * 100, light.shape[::-1], interpolation=cv2.INTER_CUBIC)
-           for i in (1, 2)]
-    hue = [guided(light / 100, h, 7, 2e-4) for h in hue]
-    wall = np.float32(beyond(np.dstack([light, *hue]), core))
-    light, hue = wall[..., 0], wall[..., 1:]
-    part = areas(light, hue)
-    still = np.clip(1.5 - soft(np.abs(soft(calm, 1.5) - soft(calm, 7)), 5), 0, 1)
-    light = light + 0.6 * still * (guided(light / 100, light, 8, 4e-4) - light) * core
-    # Keep soft shading where plates share it, and let the drawn contours be.
-    a, b = agreed(light, own, seen)
-    line = np.clip((np.abs(soft(light, 1.2) - soft(light, 4)) - 0.7) / 1, 0, 1)
-    open_paint = (1 - cv2.dilate(np.float32(line), np.ones((5, 5)))) * core
-    flat = light - (1 - a) * (soft(light, 3) - soft(light, 8)) - (1 - b) * (soft(light, 8) - soft(light, 22))
-    light = np.float32(light + soft(np.float32(open_paint), 2) * (flat - light))
-    part = settle(part, light, hue, core)
-    # What was taken out still holds the finest touches of the brush. A little of
-    # it goes back, so the paint keeps its own surface.
-    light = light + 0.22 * np.clip(soft(noise, 0.7), -6, 6) * core
-    # The signature is too small to clean, so it stays as the plates show it.
-    x0, x1, y0, y1 = 2350, 2446, 916, 946
-    as_shot = (soft(mean[..., 0], 0.9) - soft(mean[..., 0], 14) + soft(light, 14))[y0:y1, x0:x1]
-    fade = np.zeros((y1 - y0, x1 - x0), np.float32)
-    fade[6:-6, 6:-6] = 1
-    fade = cv2.GaussianBlur(fade, (0, 0), 2.5)
-    light[y0:y1, x0:x1] += fade * (as_shot - light[y0:y1, x0:x1])
-    out = brush(frame(freshen(light, hue, part, core)))
+    seen = paintings.unfold()
+    core = cv2.erode(np.float32(work), np.ones((9, 9)))
+    colour = {n: lab(paintings.develop(p, c)) for n, (p, c, _, _) in seen.items()}
+    clear = {n: cv2.erode(np.float32(c) * core, np.ones((7, 7))) for n, (_, c, _, _) in seen.items()}
+    mean = beyond(lab(paintings.combine(seen)), core)
+    light = shared(mean[..., 0], {n: (colour[n][..., 0], clear[n]) for n in seen})
+    # The June plate holds the hues best, wherever nothing stands before it.
+    june = cv2.erode(clear['A45415'], np.ones((25, 25)))
+    june = (soft(june, 8) * june * 0.6)[..., None]
+    part, hue = areas(light, mean[..., 1:] * (1 - june) + colour['A45415'][..., 1:] * june)
+    out = brush(frame(repaint(trim(light), part, hue)))
     path = root / 'public/paintings/adler.webp'
-    cv2.imwrite(str(path), out[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90])
+    cv2.imwrite(str(path), np.uint8(out * 255 + 0.5)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90])
     print(path.relative_to(root), path.stat().st_size // 1000, 'KB')
