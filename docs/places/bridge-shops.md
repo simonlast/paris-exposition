@@ -43,7 +43,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        19 | Delza                                         | Photo    | A45530                                                       | first version |
 |        20 | H. Vergne, furs                               | Partly   | L'Illustration: one coat                                     | empty         |
 |        21 | Tétard Frères, silver                         | Photo    | MAD-Tetard. Herbst 3                                         | first version |
-|        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5                                             | first version |
+|        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5. Rebuilt 22 December                        | **done**      |
 | 23 avenue | L'Acropole                                    | Photo    | A47195, CNAM-XI-26, MAD-Acropole                             | first version |
 |  23 river | Dentifrices Bi-Oxyne                          | None     |                                                              | empty         |
 |        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December   | **done**      |

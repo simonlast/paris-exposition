@@ -232,7 +232,7 @@ The [M40 WebGPU experiment](research/reviews/M40-webgpu.md) replays a real DELZA
 
 ### Authoring small objects
 
-[Display study](research/lina/display.md) · Blender writes a GLB in local metres. The offline [packer](tools/blender/pack.mjs) accepts static indexed pieces with solid glTF metal/rough finishes and authored normals. Each part keeps its split normals and finish lookup while sharing one draw. The loader exposes the file as typed views. The first coordinate selects a palette column and the second carries [local visibility](tools/blender/occlusion.py) to the standard AO input. The 32 cm range on Lina is a local choice. Use a range below the scale of the district sky volume. The contact bake does not depend on a viewpoint. Keep textures, animation and meshes with more than 65,535 vertices outside this narrow format.
+Shop windows are cut, draped and baked in Node by the tools in [tools/storefront](tools/storefront/parts.mjs), one mesh a finish and one print atlas a shop. [Lina Mouton](research/lina/display.md) is a small complete example.
 
 [Walking and reflection measurements](research/reviews/M48-walk.md) · The slow start integrates distance over elapsed time. Stop on key release and reset after a hidden tab. Hold Shift in the original 4 m/s stress routes. Only the main view needs the planar river pass. The window and street mirrors shade water with the indirect branch.
 

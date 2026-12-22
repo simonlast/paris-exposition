@@ -245,7 +245,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       )
     }
   }
-  function hand(frame, wrist, tip, { spread = 1, region = 'wax', cell = 0.005, stub = 0.12 } = {}) {
+  function hand(frame, wrist, tip, { spread = 1, region = 'wax', cell = 0.005, stub = 0.12, root = 0.027 } = {}) {
     const dir = tip.clone().sub(wrist).normalize(),
       side = V(0, 1, 0).cross(dir).normalize(),
       lift = dir.clone().cross(side)
@@ -254,7 +254,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     // The palm is one soft mass. Fingers keep the gaps between them.
     const palm = blend(
       0.012,
-      capsule(f(-stub, 0, 0), f(0, 0, 0), 0.027, 0.0205),
+      capsule(f(-stub, 0, 0), f(0, 0, 0), root, 0.0205),
       capsule(f(0, 0.009, 0), f(0.052, 0.011, 0), 0.0155, 0.0145),
       capsule(f(0, -0.009, 0), f(0.052, -0.011, 0), 0.015, 0.014),
     )

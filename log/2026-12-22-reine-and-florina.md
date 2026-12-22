@@ -10,6 +10,7 @@
 - Placing about sixty perfume bottles, dolls and boxes one by one at the spots the plate gives.
 - Fur in shells with a fine, even print. Tufts in the print look like bark from close by.
 - Lifting the lintel by 14 cm. The bands of the two shops are separate, with the pier running up between them.
+- Reading the roof edge, the lamps and the carvings off the same plate afterwards. The scallop sits 14 cm higher than it did, the lamps hang on stems from a cable 23 cm apart, and the casts keep their real width of 2.75 m.
 
 ## Did not work
 

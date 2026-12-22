@@ -38,6 +38,7 @@ export const reineFinishes: Finish[] = [
   'fur',
   'glaze',
 ]
+export const linaFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'fur']
 export const pleyelFinishes: Finish[] = ['gloss', 'lustre', 'goods', 'steel', 'cloth']
 export const jourdainFinishes: Finish[] = ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth']
 

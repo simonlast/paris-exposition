@@ -93,12 +93,13 @@
   "supports": [
    "61"
   ],
-  "shows": "The carved front of the middle arch and a whole hanging panel, from the street.",
+  "shows": "The carved front of the middle arch and a whole hanging panel, from the street. The window of Lina Mouton with four dressed figures.",
   "files": [
    "sculpture/arch-normal.webp",
    "sculpture/arch-shade.webp",
    "sculpture/pier-normal.webp",
-   "sculpture/pier-shade.webp"
+   "sculpture/pier-shade.webp",
+   "src/lina.webp"
   ]
  },
  "A47155S": {
