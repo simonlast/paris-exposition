@@ -16,7 +16,7 @@ import numpy as np
 plates = Path(sys.argv[1])
 out = Path(__file__).resolve().parent.parent / 'public/paintings'
 W, H = 464, 878
-clay = np.float32([0.37, 0.205, 0.13])  # linear, between the sunlit clay of A46154 and the dark one of A45489
+clay = np.float32([0.285, 0.165, 0.115])  # linear, between the sunlit clay of A46154 and the dark one of A45489
 
 
 def linear(a):
