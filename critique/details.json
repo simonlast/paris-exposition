@@ -1383,6 +1383,16 @@
  ],
  "A47970": [
   {
+   "name": "Lamps, figure and jar in the windows",
+   "box": [
+    0.28,
+    0.62,
+    0.61,
+    0.77
+   ],
+   "walk": 3
+  },
+  {
    "name": "Gate and glass wall",
    "box": [
     0.26,
