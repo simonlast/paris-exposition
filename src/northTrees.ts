@@ -22,6 +22,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
   { x: 159, z: -118, as: { height: 23, width: 0.72 } },
+  // Before its portico. A45691 looks under the first two and past the third.
+  { x: 166.1, z: -101.4, as: { height: 21.5, width: 0.7 } },
+  { x: 170.6, z: -101.6, as: { height: 23, width: 0.66 } },
+  { x: 175.3, z: -102.7, as: { height: 23, width: 0.66 } },
 ]
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453

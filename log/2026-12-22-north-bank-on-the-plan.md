@@ -10,6 +10,7 @@
 - The river wall east of the bridge stands 6 m further out, at the street's true width.
 - The Victor-Emmanuel gate is 5 m wider, as in the air photograph. L'Art en Alsace leans against its back again.
 - The Cours Albert I<sup>er</sup> moved 4 m, and its west half turned by 2 degrees. The river wall is what gave it away: our frame crossed it.
+- Sweden was 16% too large and Poland 5%. The two had been fitted to each other, which leaves the size free. Trees gave it away: with the plan's trunks in place, one stood in front of the lens of A45691. Plate VI has the Swedish front 9 m wide, not 10.8. At that size, with the camera moved in proportion, all six pots, the lawn and the bronze across the basin fall into place.
 - The boards now run up to the wall of the Grand Palais.
 
 ## Did not work
@@ -17,11 +18,11 @@
 - Finding trunks by darkness alone missed half of them. Matching the plan's small ring found them all.
 - A-144_0025 disagreed with the plan by 3 to 4 m near the Concorde. We nearly corrected the plan. IGN shows that the photograph's camera is off there.
 - The gate exactly where plan VII draws it put the clock tower and the palace 1.5 degrees to the right in A46137S. It now stands between the two.
-- The Netherlands at their true place cover the spot from which A45411S was taken, because our Polish pavilion is 10 m too long. They wait east of it.
+- The Netherlands at their true place cover the spot from which A45411S was taken, because our Polish pavilion is still 9 m too deep. They wait 6 m east of it.
 
 ## Open
 
-- Shorten Poland: on plan VI it runs from x 181 to 208.5, ours to 221. Then move the Netherlands by (-10.5, 1.4) and Czechoslovakia by (-2.9, 0.3), with their cameras.
+- Shorten Poland: on plan VI the octagon is centred 10 m behind the front columns and the garden gate stands 27 m behind them. Ours are 16 and 36 m. Then move the Netherlands by (-6, 0.8), with their cameras.
 - Plots 69 to 74 are plain boxes at the right place. The plan draws real outlines for them.
 - The ring of piers at the Concorde has a radius of 15.3 m on the plan, ours 13.2.
 - The Czech fountain stands 6 m west of its star on the plan.
