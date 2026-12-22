@@ -58,6 +58,19 @@ layout 2 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · be
 | Building at right | fail | fail | An apartment house instead of the great roof. |
 | Water | fail | fail | The ripple breaks into dots and fine lines. |
 
+**release 20, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Panel between the columns is a blank tan mesh; the plate shows a painted picture
+2. A tree branch at the right edge covers the end of the raised pavilion
+3. Relief on the arch and piers is pale and shallow, shallower than in release 11; the shops under it are mostly blank
+4. Shop walls are even cream; the plate has dark patterned ones
+5. Column trophies are thin stuck-on wreaths, the gold groups waxy
+6. Bright yellow flowers and shrubs behind the pontoon are not in the plate
+7. The bridge's reflection has a straight upright edge and the ripples repeat
+8. An arched blue window stands where the plate has a white gabled front; the second rusticated arch is missing
+
 **Next:** The shops on the bridge: brown, rough, mottled walls with pale crests, white accents and busy windows. The scene has one smooth cream mass with a small relief patch over each shop.
 
 ## A73765X

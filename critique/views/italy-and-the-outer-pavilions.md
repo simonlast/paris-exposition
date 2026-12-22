@@ -664,6 +664,35 @@ layout 3 · shape 2 · art 4 · materials 3 · planting 3 · light 2.5 · beauty
 
 **Next:** The carved figure on its block in the middle of the lawn is missing: only a bare low slab
 
+## A45626S
+
+**Halte-relais · Café and sign tower** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 33 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The ornate white building with its oval cartouche, arched window and low canopied entrance that closes the path is missing; a plain beige wall stands behind leaves
+2. Left foreground is empty; the plate has dense dark shrubs, hoop edging, chairs and overhanging boughs of one massive dark trunk
+3. Terrace is nearly empty with a few thin dark chairs; the plate has a dense row of pale bentwood chairs and white cloths
+4. Stair flowers are square chips on a smooth orange slab; the plate buries the stepped piers under white blooms and long trailers
+5. Parasol is broken black and white blocks over orange; the plate has pale striped cloth with a scalloped fringe
+6. A straight kerb, green strip and fenced angular bed stand where pale gravel sweeps in a curve to the entrance
+7. Curtain pattern hangs at the top of the large window; the plate has it low along the sill with dark depth above
+8. Creepers on the pergola and grid wall are not in the plate; the grid window is too small and pale
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Sign tower | fail | fail | broken parasol |
+| Building behind the trees | fail | fail | plain wall |
+
+**Next:** The ornate white building with its oval cartouche, arched window and low canopied entrance that closes the path is missing; a plain beige wall stands behind leaves
+
 ## CNAM-II-51
 
 **Halte-relais · Café and terrace** · matters 3 of 5
@@ -807,15 +836,6 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 6. Canvas is paler and browner than the plate's deep blue; battens too straight
 7. Missing: pole signs at both sides, braced double gate at the left, the booth's arm, heavy turnstiles, the row of slim trunks at the right
 8. Pale columns and a low building at the right are not in the plate
-
-## A45626S
-
-**Halte-relais · Café and sign tower** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 33 |
 
 ## pc-gate-above
 

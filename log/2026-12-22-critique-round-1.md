@@ -265,3 +265,5 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A73765X, the painted barge and the far bank         | release 20            | second critique |               |                | 3: gangway and mast missing, sparse deck                              |
 | A73765X, the painted barge and the far bank         | release 20            | release 11      | new, narrowly | new            | kept, 3 to 2.5; the white restaurant across the river lost its arches |
 | A45587S, Pomone from the garden                     | release 20            | arcade e27785af | new           | new            | kept, still 2.5: planting; one wall panel burns white                 |
+| A73764X, the bridge and the barges                  | release 20            | release 11      | new, narrowly | new            | kept, still 2.5: light, trees and the painted barge                   |
+| A45626S, the Halte-relais in colour                 | release 20            | first critique  |               |                | 3: no white building behind, empty terrace, chip flowers              |

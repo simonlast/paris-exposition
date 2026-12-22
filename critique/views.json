@@ -4581,6 +4581,32 @@
       "worst": "The ripple breaks into dots and fine lines."
      }
     ]
+   },
+   {
+    "release": "release-20",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Panel between the columns is a blank tan mesh; the plate shows a painted picture",
+     "A tree branch at the right edge covers the end of the raised pavilion",
+     "Relief on the arch and piers is pale and shallow, shallower than in release 11; the shops under it are mostly blank",
+     "Shop walls are even cream; the plate has dark patterned ones",
+     "Column trophies are thin stuck-on wreaths, the gold groups waxy",
+     "Bright yellow flowers and shrubs behind the pontoon are not in the plate",
+     "The bridge's reflection has a straight upright edge and the ripples repeat",
+     "An arched blue window stands where the plate has a white gabled front; the second rusticated arch is missing"
+    ],
+    "holds": "Without walking views. Won against release 11: warmer light, finer trees and the denser painted barge; accuracy only narrowly."
    }
   ],
   "pictures": [
@@ -13072,9 +13098,49 @@
  "A45626S": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "The ornate white building with its oval cartouche, arched window and low canopied entrance that closes the path is missing; a plain beige wall stands behind leaves",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The ornate white building with its oval cartouche, arched window and low canopied entrance that closes the path is missing; a plain beige wall stands behind leaves",
+     "Left foreground is empty; the plate has dense dark shrubs, hoop edging, chairs and overhanging boughs of one massive dark trunk",
+     "Terrace is nearly empty with a few thin dark chairs; the plate has a dense row of pale bentwood chairs and white cloths",
+     "Stair flowers are square chips on a smooth orange slab; the plate buries the stepped piers under white blooms and long trailers",
+     "Parasol is broken black and white blocks over orange; the plate has pale striped cloth with a scalloped fringe",
+     "A straight kerb, green strip and fenced angular bed stand where pale gravel sweeps in a curve to the entrance",
+     "Curtain pattern hangs at the top of the large window; the plate has it low along the sill with dark depth above",
+     "Creepers on the pergola and grid wall are not in the plate; the grid window is too small and pale"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Sign tower",
+      "real": false,
+      "true": false,
+      "worst": "broken parasol"
+     },
+     {
+      "name": "Building behind the trees",
+      "real": false,
+      "true": false,
+      "worst": "plain wall"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",
