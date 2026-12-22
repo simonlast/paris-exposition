@@ -7,6 +7,7 @@ import {
   ball,
   blend,
   dice,
+  ease,
   fuse,
   limb,
   model,
@@ -126,7 +127,13 @@ function stoneArch() {
           const [x, y] = line[Math.round(u * (line.length - 1))]
           return [side * x, y, (v - 0.5) * thick]
         },
-        (x, y, z) => mix(griotte(z * 2 + 3, y), 0xb58c74, 0.4),
+        // Pale honed stone, veined along the arch, A45501S.
+        (x, y, z) =>
+          mix(
+            mix(0xdfcfb4, 0xb99b78, 0.9 * noise(z * 16, y * 1.7 + x)),
+            0x9a7a5c,
+            0.5 * ease(0.06, 0.015, Math.abs(noise(z * 9 + 5, y * 2.2) - 0.5)),
+          ),
         side < 0,
       ),
     )
@@ -163,6 +170,33 @@ function child() {
   )
   g.name = 'glazed-gilt child'
   return g
+}
+
+// One brass chain between two eyes in the jambs, its links set crosswise.
+function chain() {
+  const parts: T.BufferGeometry[] = []
+  const hang = (t: number): V3 => [(t * 2 - 1) * (open - 0.03), 0.82 - 0.345 * 4 * t * (1 - t), 0]
+  const links = 74
+  for (let i = 0; i < links; i++) {
+    const a = hang(i / links),
+      b = hang((i + 1) / links)
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const link = new T.TorusGeometry(0.011, 0.0032, 4, 10).scale((l * 0.72) / 0.0142, 1, 1)
+    parts.push(
+      painted(
+        link
+          .rotateX(i % 2 ? Math.PI / 2 : 0.2)
+          .rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0]))
+          .translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0),
+        i % 2 ? 0xa9956c : 0xc2ae82,
+      ),
+    )
+  }
+  for (const s of both)
+    parts.push(
+      painted(new T.TorusGeometry(0.02, 0.0055, 5, 14).translate(s * (open - 0.022), 0.82, 0), 0x8d7a55),
+    )
+  return fuse(...parts)
 }
 
 // Black water with floating leaves. The edge shades toward the sunk wall.
@@ -219,7 +253,13 @@ function pads() {
     }
     const lily = new T.BufferGeometry()
     lily.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-    lily.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3))
+    lily.setAttribute(
+      'normal',
+      new T.Float32BufferAttribute(
+        p.map((_, k) => (k % 3 === 1 ? 1 : 0)),
+        3,
+      ),
+    )
     lily.setIndex(Array.from({ length: p.length / 3 }, (_, k) => k))
     parts.push(painted(lily, 0xf3ece2))
   }
@@ -279,8 +319,9 @@ function wallRun(half: number) {
     )
   }
   for (const [r, y, d, h, tone] of [
-    [ring, height, 0.3, 0.035, 0x4a3a34],
-    [ring, height + 0.03, 0.11, 0.03, 0x231f1d],
+    [ring, height, 0.27, 0.014, 0x5b4a41],
+    // A pale honed coping over a dark joint, A45501S and A45583S.
+    [ring, height + 0.014, 0.3, 0.036, 0xd6c9b3],
   ])
     parts.push(
       turned(
@@ -418,14 +459,7 @@ export function nympheas() {
         )
       // The threshold stands a little proud of the steps that meet under it.
       box(0, 0, ring, 2 * open, 0.208, thick - 0.012, pale)
-      // Two slack chains close the threshold.
-      for (const [y, sag] of [
-        [0.98, 0.34],
-        [0.93, 0.42],
-      ]) {
-        const at = (t: number): V3 => [(t * 2 - 1) * open, y - sag * 4 * t * (1 - t), ring]
-        for (let k = 0; k < 10; k++) beam(...at(k / 10), ...at((k + 1) / 10), 0.018, 0.018, 0x54473e)
-      }
+      relief('nym-chain', chain, 0, 0, ring, 1, 1, 1, 0xffffff)
     })
   // Five trellised rose clumps in each interval, with a few before the pool.
   for (let q = 0; q < 4; q++)
