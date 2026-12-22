@@ -8841,6 +8841,31 @@
       "worst": "wall across the view"
      }
     ]
+   },
+   {
+    "release": "release-23",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "A blank grey pier fills the right edge where the photograph has open garden and sky, and a dark post stands in front of it",
+     "The left jar and the stone basin at the lower left are missing",
+     "The figures on the columns are smooth clay on plain drums; the photograph has carved, scalloped, gilded tiers",
+     "The creepers are hard acid-green strips without the roses of the photograph, and the pergola is almost bare",
+     "The tall blue window has a pattern of equal lozenges instead of its large figured design",
+     "The ground is a cloudy smear without joints or grit, and the jars show a faceted outline",
+     "The nude's foliage is a crust with black holes, and a long orange flower bed crosses the view that the photograph does not show"
+    ],
+    "holds": "The two great urns stand before the wine tower at the right size, the nude can be recognised under her leaves, and light and depth are close to the photograph"
    }
   ],
   "pictures": [

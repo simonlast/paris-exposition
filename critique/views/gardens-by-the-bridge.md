@@ -589,41 +589,6 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2.5 · be
 
 **Next:** Wire screen over the door has a few loose fans on bare grey glass; the plate is packed edge to edge with overlapping fringed discs and dense darts
 
-## A45532S
-
-**La Maîtrise · North side** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45532S.webp" width="300" alt="Photograph A45532S"> | <img src="../../critique/pictures/A45532S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45532S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45532S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45532S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45532S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45532S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45532S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 38 | 37 | 33 | 33 | 26 | 32 | 32 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The camera is misplaced, too far back and off to one side. The big jars and railings that frame the photograph are small and distant, and an empty floor, extra railing posts and steps fill the foreground.
-2. At right the photograph has dense dark shrubs and tall trees behind the jar and the carved pillar. The scene has almost no planting there, with a large extra building at the right edge and city roofs and chimneys on the skyline.
-3. The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings.
-
-**lambert 68e6dcfc, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
-2. Jars are narrow pears with a long neck; the plate has broad globes with a rolled lip. The left jar is missing
-3. Creepers are four thin columns under a bare pergola; the plate is smothered in climbing roses
-4. Tablet, pillar figures and the vessels of the wine tower are different, waxy works: blank face, lumpy clay, plain blocks for swags
-5. Leaded glass is a repeating diamond wallpaper; the plate has tall jagged peaks over fan shapes
-6. Large moulded stone base and block at the left are missing
-7. Ground is beige blotches; a grass wedge juts into the path and an extra post stands at the lower right
-8. Fence is an even row of thin bars; the plate has bays of four between thick posts
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Creepers and terrace windows | fail | fail | thin columns instead of roses |
-| Jar and carved tablet | fail | fail | wall across the view |
-
-**Next:** A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
-
 ## A45571X
 
 **Place Clichy · Through the gallery** · matters 3 of 5
@@ -712,6 +677,53 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
 6. Two chairs behind the statue and bright red flowers on the far terraces are not in the photograph; its second chair by the post is missing
 
 **Next:** The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.
+
+## A45532S
+
+**La Maîtrise · North side** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45532S.webp" width="300" alt="Photograph A45532S"> | <img src="../../critique/pictures/A45532S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45532S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45532S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45532S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45532S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45532S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45532S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 38 | 37 | 33 | 33 | 26 | 32 | 32 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The camera is misplaced, too far back and off to one side. The big jars and railings that frame the photograph are small and distant, and an empty floor, extra railing posts and steps fill the foreground.
+2. At right the photograph has dense dark shrubs and tall trees behind the jar and the carved pillar. The scene has almost no planting there, with a large extra building at the right edge and city roofs and chimneys on the skyline.
+3. The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings.
+
+**lambert 68e6dcfc, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
+2. Jars are narrow pears with a long neck; the plate has broad globes with a rolled lip. The left jar is missing
+3. Creepers are four thin columns under a bare pergola; the plate is smothered in climbing roses
+4. Tablet, pillar figures and the vessels of the wine tower are different, waxy works: blank face, lumpy clay, plain blocks for swags
+5. Leaded glass is a repeating diamond wallpaper; the plate has tall jagged peaks over fan shapes
+6. Large moulded stone base and block at the left are missing
+7. Ground is beige blotches; a grass wedge juts into the path and an extra post stands at the lower right
+8. Fence is an even row of thin bars; the plate has bays of four between thick posts
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Creepers and terrace windows | fail | fail | thin columns instead of roses |
+| Jar and carved tablet | fail | fail | wall across the view |
+
+**release 23, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. A blank grey pier fills the right edge where the photograph has open garden and sky, and a dark post stands in front of it
+2. The left jar and the stone basin at the lower left are missing
+3. The figures on the columns are smooth clay on plain drums; the photograph has carved, scalloped, gilded tiers
+4. The creepers are hard acid-green strips without the roses of the photograph, and the pergola is almost bare
+5. The tall blue window has a pattern of equal lozenges instead of its large figured design
+6. The ground is a cloudy smear without joints or grit, and the jars show a faceted outline
+7. The nude's foliage is a crust with black holes, and a long orange flower bed crosses the view that the photograph does not show
+
+**Next:** A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
 
 ## A45547
 
