@@ -15,12 +15,14 @@
 - Enlarging far flowers by counting alone. Ageratum is all fluff and shrank to nothing, so only the climbing rose may shrink.
 
 ## Critic
-- Five fresh critics gave 2.5, 2.5, 2, 2.5 and 2.5, where 0 is best. None passed the bed or the pot. Changed since and not judged: floating heads, a bloom through the slab, the width of the pot's plants, fuller marigolds and phlox.
+- Eight fresh critics, where 0 is best. The first five gave 2.5, 2.5, 2, 2.5 and 2.5. From the sixth the bed and the pot were graded apart: 2 and 3, then 2 and 2.5, then 1.5 and 2 three times. Neither has passed.
+- What helped most from the sixth to the eighth: soil up to the rim of the pot, nasturtium roots all through it, petunias turned so that they do not cut through each other, small flowers with five round lobes at every close level, and kinds mingled to the front edge instead of sorted by height.
 
 ## Inferred
 - Annual phlox for the pink, white and mauve clusters. The plate does not settle the kind. Crumbs and low leaves are inferred too.
 
 ## Open
-- The bed has not passed. Next: petunias with more different shapes, and leaves with more curl and blemish.
-- Shimmer in this view is 0.39% of the picture, against 0.44% before, measured before the last changes.
+- The bed has not passed. The last critics still name petunias with angular rims, one leaf through a petunia, marigold heads that are too flat from the side, straight bare stems, the smooth clay of the pot and its weak rim.
+- All flowers in a close view of this garden now take a little over 500,000 triangles, above the 400,000 agreed. Phlox is the largest share.
+- Shimmer in this view is 0.39% of the picture, against 0.44% before, measured before the changes that followed the sixth critic.
 - Frame time was not measured. The conifers, roses and lawn beside the bed now look coarser than it does.

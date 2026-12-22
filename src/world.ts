@@ -18,6 +18,7 @@ import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
+import { sunOnly } from './renderer/cast'
 import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
@@ -113,6 +114,7 @@ export async function world(
   skyLight.layers.enable(masonryLayer)
   skyLight.layers.enable(shopField.layer)
   sun.layers.enable(skyline)
+  sun.layers.enable(sunOnly)
   skyLight.layers.enable(skyline)
   sun.castShadow = true
   const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 4096
@@ -132,6 +134,9 @@ export async function world(
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
+  probe?.begin('unpacking')
+  await workshop.unpacked
+  probe?.end()
   const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
   const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
@@ -139,7 +144,7 @@ export async function world(
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
-  await workshop
+  await workshop.done
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   sculpture(scene, casts)
@@ -166,10 +171,12 @@ export async function world(
   eyeCover(scene, camera)
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
-  if (!probe?.apart) {
+  const joined = probe?.apart
+    ? undefined
+    : joinParts(renderer, scene, new URLSearchParams(location.search).has('core'))
+  if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     const core = new URLSearchParams(location.search).get('core')
-    const joined = joinParts(renderer, scene, !!core)
     if (core) {
       const { cut, end } = cutters()
       refined = joined.refine(cut, core === 'ready').finally(end)
@@ -191,6 +198,13 @@ export async function world(
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
+  // The driver compiles on threads of its own. Send the shapes meanwhile, a part
+  // at a time so that the poster keeps moving.
+  if (joined) {
+    probe?.begin('shapes to the card', gl)
+    while (joined.send(48e6)) await new Promise((resolve) => setTimeout(resolve))
+    probe?.end()
+  }
   let [prepareRest]: [(() => void) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the

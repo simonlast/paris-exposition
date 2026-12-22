@@ -1,6 +1,8 @@
-import { Form, letters } from '../cours/form.ts'
+import { Form, raised } from '../cours/form.ts'
 import { painting } from '../paintings.ts'
 import { both } from './parts.ts'
+import { block, setLine } from '../signs/block.ts'
+import { poly, type Pt } from '../signs/pen.ts'
 import { heart, lamps, metro, nailPiece, runs, stretch, type FenceRun, type Point } from './fencePlan.ts'
 
 // The board fence that closed the esplanade along its three streets. Its line
@@ -462,10 +464,23 @@ export function metroEntrance() {
   f.box(X((w + e) / 2 + 0.55), 0.004, Z((n + s) / 2), e - w - 1.3, 0.012, s - n - 0.24)
   // Long enamel plate on the railing.
   f.at(X(e + 0.03), 0, Z((n + s) / 2 + 0.3), -90, () => {
-    f.use('tile', blue, 0.72)
-    f.box(0, 0.36, 0, 3.5, 0.56, 0.03, 0.006)
+    f.use('tile', blue, 0.42)
+    f.box(0.47, 0.36, 0, 3.5, 0.56, 0.03, 0.006)
     f.use('plaster', pale)
-    letters(f, 'METRO', 0.1, 0.44, 0.02, 2.65, 0.4, 0.085, 0.01)
+    lettered(
+      f,
+      [
+        [-0.88, -0.4],
+        [-0.16, 0.21],
+        [0.34, 0.75],
+        [0.89, 1.27],
+        [1.51, 1.87],
+      ],
+      0.43,
+      0.41,
+      0.115,
+      0.016,
+    )
   })
   // Mast with a lit globe and the red letter board.
   f.at(X(104.95), 0, Z(303.85), -90, () => {
@@ -511,27 +526,87 @@ export function metroEntrance() {
     f.use('tile', 0x7a2f22)
     f.box(0.02, 2.88, 0, 1.2, 0.34, 0.06, 0.02)
     f.use('plaster', 0xe6dcc3)
-    letters(f, 'METRO', 0.02, 2.95, 0.034, 0.95, 0.2, 0.04, 0.01)
-    f.at(0, 0, 0, 180, () => letters(f, 'METRO', -0.02, 2.95, 0.034, 0.95, 0.2, 0.04, 0.01))
+    for (const [turn, x] of [
+      [0, 0.02],
+      [180, -0.02],
+    ])
+      f.at(x, 0, 0, turn, () =>
+        lettered(
+          f,
+          [
+            [-0.49, -0.345],
+            [-0.29, -0.15],
+            [-0.11, 0.03],
+            [0.075, 0.2],
+            [0.245, 0.415],
+          ],
+          2.935,
+          0.225,
+          0.036,
+          0.031,
+        ),
+      )
   })
-  // Two boards folded round the nearer street lamp point to the station.
+  // Boards on the street lamps point to the station. On the lamp by the stair
+  // they fold round the post. The other shows only the dark back of one.
+  const board = (x: number, z: number) =>
+    f.at(x, 0, z, 0, () => {
+      f.use('tile', 0x2b2822)
+      f.box(0, 2.13, -0.004, 0.72, 0.37, 0.014, 0.003)
+      f.use('tile', 0x22303a)
+      f.box(0, 2.132, 0.006, 0.716, 0.366, 0.008, 0.003)
+      f.use('plaster', pale)
+      // METRO with its accent.
+      lettered(
+        f,
+        [
+          [-0.31, -0.165],
+          [-0.135, -0.035],
+          [-0.03, 0.075],
+          [0.095, 0.2],
+          [0.215, 0.33],
+        ],
+        2.315,
+        0.133,
+        0.029,
+        0.011,
+      )
+      raised(
+        f,
+        [
+          poly([-0.09, 2.457], [-0.065, 2.457], [-0.05, 2.482], [-0.08, 2.482]),
+          // The last S is a plain leaning stroke.
+          ...setLine('INVALIDE', -0.31, 0.175, 2.178, 0.083, { s: 0.0165 }, 0.28),
+          poly([0.19, 2.178], [0.208, 2.178], [0.25, 2.261], [0.232, 2.261]),
+        ],
+        0.011,
+        0.015,
+      )
+      f.box(0.3, 2.205, 0.013, 0.075, 0.016, 0.004)
+    })
   for (const [i, [x, z]] of lamps.entries()) {
     if (x < 0) continue
     streetLamp(f, X(x), Z(z))
     f.at(X(x), 0, Z(z), -90, () => {
+      if (!i) return f.at(0, 0, 0, 180, () => board(0.44, 0.08))
       for (const t of [0, 180])
         f.at(0, 0, 0, t, () => {
-          f.use('tile', 0x22303a)
-          f.box(0, 2.13, 0.16, 0.72, 0.37, 0.02, 0.004)
-          f.use('plaster', pale)
-          letters(f, 'METRO', 0.02, 2.32, 0.173, 0.52, 0.13, 0.024, 0.004)
-          letters(f, 'INVALIDES', -0.04, 2.17, 0.173, 0.5, 0.075, 0.013, 0.004)
-          f.box(0.28, 2.205, 0.173, 0.1, 0.012, 0.004)
+          board(0.07, 0.16)
+          f.use('tile', 0x22303a, 0.8)
+          f.quad([-0.43, 2.13, -0.16], [-0.29, 2.13, 0.16], [-0.29, 2.5, 0.16], [-0.43, 2.5, -0.16])
         })
-      if (i) return
     })
   }
   return f
+}
+// The word on the boards of the station, edge by edge from A47114.
+function lettered(f: Form, edges: Pt[], y: number, h: number, stroke: number, z: number) {
+  raised(
+    f,
+    edges.flatMap(([l, r], i) => block('METRO'[i], l, r, y, h, { s: stroke })),
+    z,
+    z + 0.004,
+  )
 }
 // The two lamps on the rue Fabert, about the middle of the esplanade side.
 export function fabertLamps() {

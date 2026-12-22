@@ -9129,7 +9129,7 @@
  "A45501S": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "Rebuild the arch as one closed solid with a true curve and sharp red marble.",
+  "next": "Remake the child on the arch, then the domed kiosk at the right.",
   "simon": [],
   "verdicts": [
    {
@@ -9223,6 +9223,28 @@
       "worst": "A thin line of sticks, and no kiosk."
      }
     ]
+   },
+   {
+    "release": "c8b216f1",
+    "by": "second critic, on the branch",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "The bronze child on each arch is a bald, beaked mannequin in profile. The photograph has a child with bobbed hair and a pleated skirt, chest to us, one arm propping and one reaching along the base.",
+     "The white domed kiosk at the right is missing.",
+     "The urns have a ring of teeth, a beaded ring, fat scrolls and a lumpy skin. The photograph has plain drums with thin upright scrolls and fine joints.",
+     "Trees at the right are low, bright and alike; the photograph has tall dark crowns. Roses are sparse, the photograph has massed pink and white bloom.",
+     "The landing before the arch is one blank disc without joints or wear."
+    ],
+    "holds": "The marble has the same steps and veins as the plate, and a blind judge chose it over release 19.1 in every picture that shows it. More and paler lily leaves came after this verdict."
    }
   ],
   "pictures": [
@@ -10440,9 +10462,31 @@
  "A73293": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "Seams and the flower band in the murals, then wear on parquet and runner.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "hall 29d9e519",
+    "by": "blind judge against release 18",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 1.5,
+     "art": 1.5,
+     "materials": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The live hall got a 3. A fresh critic with close-ups still gives 2.5 and fails every close-up.",
+     "The pillars are too regular, with little wear.",
+     "The murals are lit evenly like a print, and a flower band stands beside the near pillar where the plate shows none.",
+     "The parquet is clean and crisp; the plate has a worn, mottled floor. The runner is a blank grey strip.",
+     "The oak of bench and table is too even and has no soft reflection."
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",
@@ -10465,9 +10509,31 @@
  "A45684S": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "A worn runner, darker beams in the sun, and softer whites in the mural.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "hall 29d9e519",
+    "by": "blind judge against release 18",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The live hall got a 2.5.",
+     "The runner is one flat tone with blurred streaks.",
+     "Whites in the middle of the mural are clipped.",
+     "The right-hand beam is pale raw timber in the sun; the plate has it dark.",
+     "The room is brighter than the plate, without its deep shade behind the right pillar."
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",

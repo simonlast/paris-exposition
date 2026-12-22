@@ -215,7 +215,7 @@ export function hollow(
     const e1 = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
       e2 = new T.Vector3(centre[0] - a[0], centre[1] - a[1], centre[2] - a[2])
     const n = e1.cross(e2).normalize()
-    f.worn(0.8, () => {
+    f.worn(0.6, () => {
       f.tri(outer[i], outer[j], b, [flat, flat, n])
       f.tri(outer[i], b, a, [flat, n, n])
     })
@@ -301,7 +301,7 @@ export function parquet(
       const cuts = pieces.map((piece) => common(block, piece)).filter((cut) => cut !== undefined)
       if (!cuts.length) continue
       const across = !!chequer && (i + j) % 2 !== 0
-      f.use('oak', colour, f.vary(chequer ? 0.16 : 0.1))
+      f.use('oak', colour, f.vary(chequer ? 0.24 : 0.16))
       f.board(across ? [-s, 0, c] : [c, 0, s], () => {
         for (const cut of cuts) {
           // Where a corner lies within its block, for the joints. See joints().

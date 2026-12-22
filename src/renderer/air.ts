@@ -80,10 +80,16 @@ vec3 veilLight(vec3 d){
   float down=smoothstep(.02,.45,-d.y)*smoothstep(12.,130.,cameraPosition.y);
   return horizonLight(d)*mix(vec3(1.),vec3(.66,.74,.86),down);
 }
+// The bright haze is outdoors. Air inside a room is as dim as the room, so a
+// surface that takes its light from a room's own probes has no veil before it.
+float roomAir=0.;
+// The share of a room's lantern that a surface reflects.
+float roomSky=0.;
 float aloft(){ return smoothstep(12.,130.,cameraPosition.y); }
 vec3 throughAir(vec3 radiance,vec3 offset){
   float metres=length(offset);
   vec3 d=offset/max(metres,.001);
+  metres=max(0.,metres-14.*roomAir);
   // Midpoint approximation to a shallow exponential layer over the river.
   // Above it the air clears. Optical depth increases at grazing sun angles.
   float altitude=max(0.,cameraPosition.y+.5*offset.y);
@@ -136,7 +142,9 @@ export function airLight() {
       const mat = obj.material
       if (
         !(mat instanceof T.MeshStandardMaterial || mat instanceof T.MeshBasicMaterial) ||
-        processed.has(mat)
+        processed.has(mat) ||
+        // A dark room holds no daylit haze.
+        mat.userData.indoors
       )
         return
       processed.add(mat)

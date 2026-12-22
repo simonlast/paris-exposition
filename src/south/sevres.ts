@@ -1,8 +1,9 @@
 import * as T from 'three'
 import type { Place } from '../model.ts'
-import { backedPane, both, box, group, relief } from '../kit.ts'
-import { blooms, ease, fuse, hedge, painted, planting, sheet, slab, turned, vase } from '../southKit.ts'
-import { garden, urns } from './sevresSites.ts'
+import { both, box, group, relief, sized } from '../kit.ts'
+import { ease, fuse, painted, sheet, slab, turned, vase } from '../southKit.ts'
+import { back, fit, garden, urns } from './sevresSites.ts'
+import { sevresFlags, sevresHall, sevresTerrace } from './sevresHalls.ts'
 import { mix, noise, streaked, white } from './faience.ts'
 import { nympheas } from './nympheas.ts'
 import { appliedArts } from './appliedArts.ts'
@@ -87,7 +88,7 @@ function urn() {
   // Gadrooned bowl. Ridges die into a plain band.
   const bowl = (y: number) =>
     1.06 + 0.35 * Math.sin(Math.min(1, (y - 2.53) / 0.74) * (Math.PI / 2)) ** 0.8
-  const flutes = 104
+  const flutes = 148
   parts.push(
     sheet(
       flutes * 4,
@@ -95,7 +96,7 @@ function urn() {
       (u, v) => {
         const a = u * tau,
           y = 2.53 + 0.66 * v ** 1.25,
-          r = bowl(y) + 0.01 * Math.cos(a * flutes) * ease(0, 0.08, v) * ease(1.0, 0.96, v)
+          r = bowl(y) + 0.0055 * Math.cos(a * flutes) * ease(0, 0.08, v) * ease(1.0, 0.96, v)
         return [r * Math.sin(a), y, r * Math.cos(a)]
       },
       white,
@@ -195,13 +196,7 @@ function urn() {
     ),
   )
   // Falling fronds. Each is a ribbed ribbon folded over a rounded cheek.
-  const frond = (
-    bearing: number,
-    path: [number, number][],
-    w: number,
-    eye: [number, number],
-    R: number,
-  ) => {
+  const frond = (bearing: number, path: [number, number][], w: number) => {
     const shape = new T.Shape(path.map(([r, y]) => new T.Vector2(r, y)))
     const cheek = new T.ExtrudeGeometry(shape, { depth: w * 0.98, bevelEnabled: false }).translate(
       0,
@@ -211,7 +206,7 @@ function urn() {
     const lines = path.length - 3
     // Last three points only close the cheek inside the lid.
     const ribs = sheet(
-      10,
+      28,
       lines,
       (u, v) => {
         const i = Math.round(v * lines),
@@ -219,28 +214,19 @@ function urn() {
           [ra, ya] = path[Math.max(0, i - 1)],
           [rb, yb] = path[Math.min(lines, i + 1)]
         const l = Math.hypot(rb - ra, yb - ya) || 1,
-          lift = Math.round(u * 10) % 2 ? 0.03 : 0.002
+          lift = Math.round(u * 28) % 2 ? 0.014 : 0.002
         return [r + ((yb - ya) / l) * -lift, y + ((rb - ra) / l) * lift, (u - 0.5) * w]
       },
       (_x, y, z) =>
-        mix(white, 0xa39c8e, (Math.round((z / w + 0.5) * 10) % 2 ? 0 : 0.6) + 0.2 * noise(y * 3, w * 9)),
+        mix(white, 0xa39c8e, (Math.round((z / w + 0.5) * 28) % 2 ? 0 : 0.4) + 0.2 * noise(y * 3, w * 9)),
       true,
     )
-    // Ribs coil into a volute on either cheek.
-    const curls = both.flatMap((s) =>
-      [1, 0.72, 0.44].map((k) =>
-        painted(
-          new T.TorusGeometry(R * k - 0.012, 0.014, 3, 12, Math.PI * (k === 1 ? 1 : 2)),
-          white,
-        ).translate(eye[0], eye[1], s * w * 0.49),
-      ),
-    )
-    parts.push(fuse(painted(cheek, white), ribs, ...curls).rotateY(bearing))
+    parts.push(fuse(painted(cheek, white), ribs).rotateY(bearing))
   }
   const hook = (r: number, y: number, R: number, end: [number, number], close: [number, number][]) => {
     const path: [number, number][] = [[r - R * 0.8, y - R * 1.1]]
-    for (let i = 0; i <= 9; i++) {
-      const a = Math.PI - (i / 9) * Math.PI * 0.94
+    for (let i = 0; i <= 18; i++) {
+      const a = Math.PI - (i / 18) * Math.PI * 0.94
       path.push([r + R * Math.cos(a), y + R * Math.sin(a)])
     }
     const [x0, y0] = path.at(-1)!
@@ -261,7 +247,7 @@ function urn() {
     end: [number, number],
     close: [number, number][],
   ) => {
-    for (let i = 0; i < n; i++) frond((i * tau) / n + turn, hook(r, y, R, end, close), w, [r, y], R)
+    for (let i = 0; i < n; i++) frond((i * tau) / n + turn, hook(r, y, R, end, close), w)
   }
   tier(
     4,
@@ -338,7 +324,7 @@ function plinth() {
 }
 
 function court() {
-  const { pitch, reach, floor } = garden
+  const { pitch, floor } = garden
   const pave = 0xe7e0d2
   for (const { x, z, s } of urns)
     group(x, 0, z, s > 0 ? 0 : 180, () => {
@@ -352,7 +338,6 @@ function court() {
       }
     })
   // Platform and four risers in every gap, climbing toward the garden.
-  const back = reach - 0.75
   box(0, 0, 0, 3 * pitch, floor, 2 * back, pave)
   for (const s of both)
     for (const i of [-1, 0, 1])
@@ -368,37 +353,7 @@ function court() {
           k % 2 ? 0xeee8dc : pave,
         )
       }
-  // Lamp posts beside the central gap (x478 and 540 in A46334S).
-  for (const s of both) {
-    for (const x of [-1.05, 1.05]) {
-      const z = s * 4
-      box(x, floor, z, 0.5, 1.84, 0.5, white)
-      box(x, floor + 0.32, z + s * 0.3, 0.42, 0.62, 0.22, white)
-      box(x, floor + 1.84, z, 0.56, 0.05, 0.56, pave)
-      box(x - Math.sign(x) * 0.27, floor + 0.82, z + s * 0.02, 0.06, 0.24, 0.22, 0x2c2925)
-    }
-    for (const x of [-3.9, 3.9]) {
-      box(x, floor, s * 4, 5.1, 0.28, 0.6, white)
-      hedge(x, floor + 0.26, s * 4, 4.9, 0.62, 0.46)
-    }
-    for (const x of [-7.4, 7.4]) box(x, floor, s * 4, 0.45, 1.5, 0.45, white)
-    for (const x of [-7.4, 7.4]) planting('ball', x, floor + 1.5, s * 4, 0.62, 0.62, 0.62)
-  }
-  // Rapin's cross beds with a turned stoneware fountain at the centre.
-  for (const u of both)
-    for (const v of both)
-      group(u * 3.4, floor, v * 1.95, 0, () => {
-        for (const s of both) {
-          box(0, 0, s * 1.02, 4.2, 0.16, 0.12, 0xe9e2d2)
-          box(s * 2.04, 0, 0, 0.12, 0.16, 2.16, 0xe9e2d2)
-        }
-        box(0, 0, 0, 4, 0.06, 1.95, 0x5a4a37)
-        hedge(0, 0.04, 0.78 * v, 3.9, 0.3, 0.3)
-        blooms(0, 0.05, -0.05 * v, 3.7, 0.34, 0.6, [0xe9e4d8, 0xd98f7d, 0xc64f3d])
-        blooms(0, 0.05, -0.6 * v, 3.7, 0.24, 0.45, [0x7d86b8, 0xe9e4d8])
-        planting('cone', 1.7, 0.05, 0.2 * v, 0.62, 1.4, 0.62)
-        planting('cone', -1.7, 0.05, 0.2 * v, 0.62, 1.4, 0.62)
-      })
+  // The basin reads 3.8 m across in the air photograph.
   relief(
     'sevres-fountain',
     () => {
@@ -451,168 +406,20 @@ function court() {
     0,
     floor,
     0,
-    1,
-    1,
-    1,
+    1.28,
+    1.1,
+    1.28,
     0xffffff,
   )
 }
 
-// Flowered faience panel, 1.5 by 2.7 m.
-const panel = () => {
-  const n = 1.5,
-    h = 2.7
-  return sheet(
-    62,
-    108,
-    (u, v) => {
-      const x = (u - 0.5) * n,
-        y = v * h
-      return [
-        x,
-        y,
-        0.02 * flowers(x, y) * ease(0, 0.03, Math.min(u, 1 - u)) * ease(0, 0.02, Math.min(v, 1 - v)),
-      ]
-    },
-    (x, y) => mix(white, 0x9fb4c4, 0.32 * (1 - flowers(x, y))),
-  )
-}
-// One wing, its front turned to the garden (local -x). Heights from the parts
-// visible between u1 and u3: fascia 3.85 to 4.8 m, with a deep dark opening.
-function wing(side: number) {
-  const w = 16.9,
-    d = 15.3,
-    wall = 0xf0ebdf,
-    shade = 0xd8d0c0,
-    bronze = 0x4a3f30
-  group(0, 0, 0, side > 0 ? 0 : 180, () => {
-    const front = -w / 2
-    // The entrance bay is recessed below a continuous fascia.
-    box(0.9, 0, 0, w - 1.8, 3.9, d - 0.5, wall)
-    for (const s of both) box(front + 0.95, 0, s * 5.55, 1.9, 3.9, 3.7, wall)
-    box(front + 1.72, 0.5, 0, 0.1, 3.35, 7.4, 0x2a2825)
-    for (let i = -3; i <= 3; i++) box(front + 1.6, 0.5, i * 1.05, 0.09, 3.35, 0.07, bronze)
-    for (const y of [1.45, 2.7]) box(front + 1.6, y, 0, 0.08, 0.05, 7.3, bronze)
-    for (const s of both) {
-      box(front + 0.42, 0.5, s * 2.05, 0.55, 3.4, 0.55, white)
-      relief('sevres-panel', panel, front - 0.02, 0.75, s * 5.55, 1, 1, 1, 0xffffff, 90)
-      box(front - 0.02, 0.55, s * 5.55, 0.12, 0.14, 1.9, white)
-      box(front - 0.02, 3.52, s * 5.55, 0.12, 0.14, 1.9, white)
-    }
-    box(front + 0.9, 0, 0, 2.2, 0.52, 7.6, 0xe7e0d2)
-    // Roof slab with a shadow line and a set-back lantern behind it.
-    box(0, 3.88, 0, w + 0.1, 0.1, d - 0.1, shade)
-    box(0, 3.98, 0, w + 0.7, 0.72, d + 0.5, wall)
-    box(0, 4.7, 0, w + 0.86, 0.1, d + 0.66, white)
-    box(1.4, 4.8, 0, w - 6, 1.15, d - 5, wall)
-    box(1.4, 5.95, 0, w - 5.6, 0.12, d - 4.6, white)
-    for (const s of both)
-      for (let i = 0; i < 7; i++) {
-        backedPane(-2.2 + i * 1.2, 5.0, s * ((d - 5) / 2 + 0.01), 0.95, 0.7, 0.06, 0x4a5a5c)
-        box(-2.8 + i * 1.2, 4.9, s * ((d - 5) / 2 + 0.05), 0.12, 0.95, 0.12, white)
-      }
-    // Long sides: paired pilasters, stepped window reveals and planting.
-    for (const s of both)
-      group(0, 0, (s * (d - 0.5)) / 2, s > 0 ? 0 : 180, () => {
-        box(0, 0, 0.09, w - 0.2, 0.42, 0.24, shade)
-        for (let i = 0; i < 4; i++) {
-          const x = -5.1 + i * 3.55
-          for (const k of [0, 1, 2]) {
-            const q = 0.13 * k
-            for (const e of both)
-              box(x + e * (0.96 - q), 0.95 - 0.02 * k, 0.17 - 0.05 * k, 0.13, 2.55 - q, 0.18, white)
-            box(x, 3.42 - q, 0.17 - 0.05 * k, 2.05 - 2 * q, 0.13, 0.18, white)
-          }
-          relief(
-            'sevres-curtain',
-            () => {
-              const g = sheet(
-                56,
-                1,
-                (u, v) => [(u - 0.5) * 1.34, v * 2.16, 0.018 * Math.sin(u * 88)],
-                (x) => mix(0xb9b6a6, 0x6b6f69, 0.5 + 0.5 * Math.sin((x / 1.34 + 0.5) * 88 + 1.2)),
-              )
-              g.name = 'glazed-sevres'
-              return g
-            },
-            x,
-            0.98,
-            0.045,
-            1,
-            1,
-            1,
-            0xffffff,
-          )
-          for (const e of [-0.67, 0, 0.67]) box(x + e, 0.98, 0.075, 0.045, 2.16, 0.05, bronze)
-          for (const y of [0.98, 2.4, 3.1]) box(x, y, 0.075, 1.38, 0.045, 0.05, bronze)
-          box(x, 0.66, 0.34, 2, 0.24, 0.42, white)
-          blooms(x, 0.86, 0.36, 1.8, 0.3, 0.36, [0xc64f3d, 0xe9e4d8, 0xd98f7d], true)
-          if (i < 3) planting('cone', x + 1.78, 0, 0.55, 0.75, 1.9, 0.75)
-        }
-        hedge(0.4, 0, 0.72, w - 2.6, 0.48, 0.4)
-      })
-    for (const z of [-1, 1]) {
-      relief('sevres-panel', panel, w / 2 + 0.02, 0.75, z * 5.1, 1, 1, 1, 0xffffff, 270)
-      for (const y of [0.55, 3.5]) box(w / 2 + 0.05, y, z * 5.1, 0.12, 0.14, 1.9, white)
-      for (const q of [-1, 1]) box(w / 2 + 0.05, 0.4, z * 5.1 + q * 1.5, 0.2, 3.48, 0.34, white)
-    }
-    box(w / 2 + 0.04, 0, 0, 0.22, 0.42, d - 0.5, shade)
-    // Outer end: a shallow curved bay on the west wing in the plan, a door east.
-    relief(
-      'sevres-apse',
-      () => {
-        const parts = [
-          turned(
-            [
-              [3.4, 0],
-              [3.4, 3.88],
-            ],
-            30,
-            wall,
-            0,
-            Math.PI,
-          ),
-          turned(
-            [
-              [3.5, 3.6],
-              [3.5, 3.9],
-            ],
-            30,
-            white,
-            0,
-            Math.PI,
-          ),
-        ]
-        for (let i = 1; i < 12; i++) {
-          const a = (i / 12) * Math.PI
-          parts.push(
-            turned(
-              [
-                [0.11, 0.4],
-                [0.11, 3.6],
-              ],
-              6,
-              white,
-            ).translate(3.42 * Math.sin(a), 0, 3.42 * Math.cos(a)),
-          )
-        }
-        return fuse(...parts)
-      },
-      w / 2 - 0.1,
-      0,
-      0,
-      0.42,
-      1,
-      1,
-      0xffffff,
-    )
-  })
-}
-
 export function sevres(p: Place): boolean {
-  if (p.ref === '37a') court()
-  else if (p.ref === '37b') nympheas()
-  else if (p.ref === '37') wing(p.x > 0 ? 1 : -1)
+  if (p.ref === '37a') {
+    sized(fit.scale, court)
+    sevresTerrace()
+    sevresFlags()
+  } else if (p.ref === '37b') sized(fit.scale, nympheas)
+  else if (p.ref === '37') sevresHall(p.x > 0 ? 1 : -1, flowers)
   else if (p.ref === '18') appliedArts()
   else return false
   return true
