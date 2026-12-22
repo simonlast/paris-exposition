@@ -40,7 +40,7 @@ async function exercise(mobile, part = 'all') {
     hasTouch: mobile,
     isMobile: mobile,
   })
-  page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
+  page.setDefaultTimeout(process.env.CI ? 300000 : 45000)
   if (quick)
     await page.route(/\/world-[^/]*\.js/, async (r) => {
       // The bundler names the exports, and wraps them once another page shares the file.

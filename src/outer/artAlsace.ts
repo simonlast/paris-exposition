@@ -14,7 +14,7 @@ import { galleryStairs, gallerySteps as steps } from './plan.ts'
 // report, the roof and its tower on the air photographs. See research/atlas/alsace.md.
 const blue = 0xa8adb0
 const pale = 0xdcdad0
-const white = 0xecebe3
+const white = 0xdfded6
 const stone = 0xcdcbc1
 const roofing = 0x8a8c8b
 const gilt = 0xc4b182
