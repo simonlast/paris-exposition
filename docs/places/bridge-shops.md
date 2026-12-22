@@ -1,7 +1,5 @@
 # Every shop on the bridge
 
-[Designs for the shops without a photograph](bridge-shop-designs.md)
-
 40 plots on the [official plan](../../research/atlas/plan-v.md). Eleven are split between the avenue and the river, and D.I.M. holds two, so there are 50 shops. Simon asked on 22 December 2026 for all of them: from photographs where we have them, otherwise a realistic reconstruction from the evidence.
 
 - **Photo**: the front and its goods can be measured.
