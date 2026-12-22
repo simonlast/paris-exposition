@@ -77,8 +77,8 @@ const east = (cast: string, x: number, y: number, back: number): Cast => ({ cast
 const band = porch.depth + porch.sunk
 export const casts: Cast[] = [
   west('africa-fruit', 0, 6.6, band),
-  west('africa-rose-north', -3.89, 6.7, band),
-  west('africa-rose-south', 3.89, 6.7, band),
+  west('africa-rose', -3.89, 6.7, band),
+  west('africa-rose', 3.89, 6.7, band),
   west('africa-serpent-north', -3.89, 2.85, band),
   west('africa-serpent-south', 3.89, 2.85, band),
   west('africa-whale', -4.35, 1.25, 0.2),
@@ -95,3 +95,12 @@ export const casts: Cast[] = [
   { cast: 'africa-mask', u: 36.86, v: 9.68, y: 6.72, bearing: 270 },
   { cast: 'africa-hippo', u: 36.83, v: 9.59, y: 1.25, bearing: 270 },
 ]
+// The dome: height and half width, read from both sides.
+export const centre = { x: 30.9, z: -0.42 }
+export const egg: [number, number][] = [[12.4, 3.4], [13.62, 3.32], [14.83, 3.18], [16.25, 2.95], [17.47, 2.74], [18.48, 2.48], [19.3, 2.17], [20.0, 1.84], [20.51, 1.5], [20.92, 1.1], [21.22, 0.66], [21.44, 0.32], [21.58, 0.18], [21.73, 0.17], [21.85, 0.13], [21.93, 0.02]]
+export const radius = (y: number) => {
+  const i = Math.max(1, egg.findIndex(([h]) => h >= y)),
+    [a, r] = egg[i - 1],
+    [b, s] = egg[i]
+  return r + ((s - r) * (y - a)) / (b - a)
+}

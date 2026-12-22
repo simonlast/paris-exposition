@@ -123,9 +123,9 @@ export const stuffs = {
   treacle: { colour: 0x2a1911, bloom: 0x4b4138, hollow: 0x120c08, roughness: 0.18, metalness: 0, weather: 1, runs: 0.3 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
-    colour: 0x664b40,
-    bloom: 0x775a4e,
-    hollow: 0x2c1c16,
+    colour: 0x57483f,
+    bloom: 0x67564b,
+    hollow: 0x241a16,
     roughness: 0.96,
     metalness: 0,
     weather: 0.4,

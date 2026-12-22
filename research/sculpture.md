@@ -36,10 +36,10 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 
 ## Carvings of the French West Africa pavilion
 
-- Plates: Auguste Léon, A45405 (west front) and A45443S (east front), 2000 pixels, about 60 pixels to the metre.
-- Shape: `tools/africa.py` lays each panel flat by its four corners, takes out the grain and fits heights to two signs at once: hollows are dark, and edges that face down are darker than edges that face up. `tools/sculpture/panel.py` cuts the meshes.
-- Seen: every outline and incised line of the fruit frieze, both serpents, whale, elephant, hippopotamus, mask, lion and the east band of signs. Inferred: the depth (7 to 10 cm) and the lower left corner of the lion's panel, which the statue hides.
-- The same mask and hippopotamus stand on both wings and on the east front in the plates, so one cast of each is used. The west end of the south wing is in no plate and repeats the north one. The two masks of the east front differ a little in life.
+- Plates: Auguste Léon, A45405 (west front), and Roger Dumas, A45442S, A45443S and A45444S (east front), 2000 pixels, about 55 pixels to the metre.
+- Shape: `tools/africa.py` lays each panel flat by its four corners. The three east plates are averaged, which takes out the grain, and the band of signs is read from that picture by its light alone. The others are cut with a clean edge along outlines traced on the flattened plate (`tools/africa_trace.py`), and the plate's own tone models the faces. `tools/sculpture/panel.py` cuts the meshes.
+- Seen: every outline of the fruit frieze, both serpents, whale, elephant, hippopotamus, mask, the beast of the east front and the signs. Inferred: the depth (5 to 12 cm), the hind part of that beast, which the statue hides, and the small waves and leaves behind the animals where the plate is too soft to count them.
+- The same mask and hippopotamus stand on both wings and on the east front in the plates, so one cast of each is used, and one of the wheel in both corners of the door. The west end of the south wing is in no plate and repeats the north one. The two masks of the east front differ a little in life.
 
 ## Carvings of the Indochina pavilion
 

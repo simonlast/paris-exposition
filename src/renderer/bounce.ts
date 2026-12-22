@@ -50,6 +50,7 @@ const halls: Record<string, { from: number; to: number; neck: number; end: numbe
 const fronts: Record<string, [number, number]> = {
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
+  'Porch of West Africa': [2.3, 3.1],
 }
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
