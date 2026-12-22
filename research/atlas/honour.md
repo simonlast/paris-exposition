@@ -6,15 +6,37 @@ A pair of stepped wings stood between the Grand and Petit Palais. Each had four 
 
 - [LIP · J. Cormault postcard](https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-Porte_d%27Honneur_%26_Pont_Alexandre_III.jpg), public domain, card dated 3 July 1925, photographer and exposure date unknown. The 3458 × 2265 scan (696) preserves the open central axis, the stagger of both wings and the western side walls.
 - [Auguste Léon, A46137S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-d-honneur-entre-grand-et-petit-palais/617a7a42cf8b8968b337a58b), 26 August 1925, Musée départemental Albert-Kahn, CC0. The 2560 × 1900 scan resolves the western piers against Italy, the clock and the trees. The [Rijksmuseum oblique](https://hdl.handle.net/10934/RM0001.COLLECT.557616) confirms the order of the returns. Its less certain lens gives it little weight in the dimensional fit.
-- Léon, [A46338S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-porte-d-honneur-entre-le-grand-et-le-petit-palais/617a7a42cf8b8968b337d2ac), 11 September, and [A47920](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-d-honneur-entre-grand-et-petit-palais/617a7a42cf8b8968b337acbf), 5 November 1925, same collection and licence. The photographs show a five-figure relief, a folded stepped terminal and closely spaced overlapping fountain arches. Rectifying one return to a 1000 × 500 chart gives about ten intervals across and staggered rows about 128 units apart. The role of the short loops in connecting the successive arch courses is visible. The relief simplifies the silhouettes and repeats one composition. Variations between portals, the reverse panels, hidden fixings and the exact depth of the ribs are unresolved.
+- Léon, [A46338S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-porte-d-honneur-entre-le-grand-et-le-petit-palais/617a7a42cf8b8968b337d2ac), 11 September, and [A47920](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-d-honneur-entre-grand-et-petit-palais/617a7a42cf8b8968b337acbf), 5 November 1925, same collection and licence. The photographs show a five-figure relief, a folded stepped terminal and closely spaced overlapping fountain arches. Rectifying one return to a 1000 × 500 chart gives about ten intervals across and staggered rows about 128 units apart. The role of the short loops in connecting the successive arch courses is visible. The reverse of the screens, hidden fixings and the exact depth of the ribs are unresolved.
+- Léon, A46138S, 26 August 1925: the same station as A46137S with the lens lower. It shows two carved gateways and the cell of the screens most clearly.
+- Report, vol. III, pl. V: the last gateway, walled up, with seven upright figures.
 
-### Fit and limits
+### Measurements, 22 December 2026
 
-The two principal cameras are independent of these screens. They use the bridge, Italy and the clock. A robust symmetric fit of post tops gave a centre at X +1.25 m, inner posts 7.44 m either side, pair spacing 6.94 m, first row Z −163.91 m and 11.28 m steps toward the north. The trial keeps the fitted 12.20 m height. It uses X +1.44 m, inner offset 7.45 m, spacing 6.74 m, Z −164 m and step 11.40 m to keep a clear passage beside Tourisme. The outside of the western third post is near X −26.89 m, the adjoining wall near −28.24 m.
+A46338S, A47920 and A46138S were solved together from about 60 edges, to 3 to 5 pixels in 2000. The gate had stood 3 m too far south and 1 m too far west.
 
-Run `node --test tests/honour.test.mjs tests/model.test.mjs`. The post check casts down onto all 16 terminal tops and projects the measured hits at the two fixed lenses. In source pixels, radial RMS is 20 west and 19 east in 696 and 28 west in A46137S. The largest residual is the fourth western tip in A46137S, about 48 pixels left of the photographic point. The upper controls constrain the fit and are regression checks. They are not withheld measurements. Ground levels, the outermost returns and the low planting are less secure.
+| Part | Metres |
+|---|---|
+| Axis, first row | x 2.48, z -167.1. Rows step north by 11.09 |
+| Shafts | Inner ones 7.12 either side of the axis, then every 6.72 |
+| Plan of a shaft | Eight-sided, 1.30 across the avenue and 1.96 along it. Narrow face 0.60, side face 1.14 |
+| Heights | Shaft 9.33, collar 9.82, tip 12.64 |
+| Doorway | Opening 3.06 wide, 4.67 high. Carving 3.5 by 1.76, foot at 5.17. Hood 6.93 to 7.35 |
+| Screen | Openwork 8.48 long, 1.74 to 6.94 high. Stems every 0.834, courses 2.6 apart, neighbours half a course lower |
+| Masts | A pair, 21.5 high, at x 19.4 and -14.4, z -161.7 |
 
-The walk check tests eight open paths, the central avenue, the six solid bases and samples both openings and solids in each upper grille. Turnstiles were documented, but their exact temporary arrangements and queue barriers are omitted to preserve circulation. The distant skyline, missing tree cover against Tourisme, temporary flags and street furniture remain outside this intervention.
+The plan of a shaft comes from 24 folds and outlines in the three plates (3 pixels, worst 8). A regular octagon fits A47920 alone and is a third too wide in A46338S.
+
+### The carvings
+
+`tools/honour/panels.py` makes the heights and `tools/sculpture/panel.py` packs them.
+
+- First gateways, craftsmen: four straightened views from A46338S and A46339S, averaged and sharpened. The normal estimate reads this plate well at 696 pixels across and sees a flat picture at 880 and above.
+- Second, dancers and players: A46138S averaged with A46137S. The estimate fails at every size. The outlines are traced over the plate, which then sets every edge itself. Heads and hands are only as clear as in the plates.
+- Third: another subject, too small in every photograph. It repeats the dancers.
+- Last, seven figures: one half-tone plate. Heads are inferred.
+- North faces repeat the south ones. A46138S shows carvings there.
+
+`node --test tests/honour.test.mjs` checks the ways through, the openwork and the tips against 696 and A46137S.
 
 ### Planting beside the clock
 

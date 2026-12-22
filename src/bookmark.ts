@@ -1,15 +1,4 @@
-import { summit } from './flight.ts'
-import {
-  airspace,
-  extent,
-  flightFloor,
-  places,
-  stops,
-  walkable,
-  walkingEye,
-  type Place,
-  type View,
-} from './model.ts'
+import { airspace, extent, places, stops, walkable, walkingEye, type Place, type View } from './model.ts'
 
 type State = { view: View; index: number; site?: Place; screen: string }
 
@@ -30,18 +19,17 @@ export function parseBookmark(hash: string) {
   const [pose, ...options] = hash.slice(1).split('&')
   const parts = pose.split(',')
   const [index, x, z, y, yaw, pitch, f, p] = parts.slice(0, 8).map(Number)
-  // Only a photograph taken from an aeroplane may stand above the map.
-  const sky = options.some((o) => o.startsWith('match=')) ? airspace : undefined
   if (
     parts.length !== 9 ||
     !stops[index] ||
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
-    x < (sky ?? extent).west ||
+    x < (f ? airspace : extent).west ||
     x > extent.east ||
-    z < -424 ||
-    z > (sky?.south ?? 640) ||
-    y < (f ? Math.min(walkingEye, flightFloor(x, z)) : walkingEye) ||
-    y > (sky?.top ?? summit.y) ||
+    z < airspace.north ||
+    z > (f ? airspace.south : 640) ||
+    // Not under the river. A tripod may stand lower than a visitor's eye.
+    y < (f ? -6.1 : 0) ||
+    y > airspace.top ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))

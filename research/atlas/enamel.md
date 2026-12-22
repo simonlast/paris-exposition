@@ -4,23 +4,20 @@
 
 ## The façade at ENRiver3
 
-The study follows the [full plate](../../public/photos/cnum/0099.P.17.1272.937.gif), including the margins. The [Cnum scan](https://cnum.cnam.fr/GIFS/4XAE94.11/0099.P.17.1272.937.gif) is credited to the Conservatoire numérique des Arts et Métiers. See its [reuse conditions](https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php). The model uses measured profiles and individually drawn letters. The photograph remains a reference.
+Rebuilt on 22 December 2026 from the plate and a larger scan of it on the [Worldfairs forum](https://www.worldfairs.info/forum/viewtopic.php?t=4825), used for measuring only.
 
-Rectify pixel corners (340,337), (956,298), (957,728), (340,675) to (0,0), (6,0), (6,1), (0,1). U counts transverse modules. V descends from the header to the sill. At x423, 516, 612, 715 and 826 the header seams yield U 0.99, 2.02, 3.01, 3.99 and 4.96. Six 594.5 mm modules fit the model's 3.569 m clearance. A provisional V span of 1.97 m puts the sill at 0.59 m and the rail at 2.56 m above the deck. The model runs from 0.23 to 3.70 m. The print crops the top. Absolute scale and depth remain uncertain.
+The camera was fitted again on the joints of the front, with 2 pixels of error at 1,272 wide. Pitch of the joints is 577 to 600 mm, sill at 0.59 m, underside of the lintel at 2.61 m and name board from 3.05 to 3.45 m. Shelves stand at 0.83, 1.15 and 1.43 m, about half a metre behind the glass.
 
-- The leaf occupies the **left** two modules. Its dark inset has clipped tips and short vertical sides. The top spans U .96–1.10 at V .11, the widest part U .40–1.72 at V .49–.55 and the bottom U .96–1.16 at V .92. A short handle sits near U 1.85, V .63. The single pane on the right leaves it clear. The low apron beneath the door is continuous. Only the three intermediate uprights beneath the display continue the head joints.
-- A pale mitred surround carries **FERS ÉMAILLÉS** across U .61–5.37, V −.37 to −.20. The separate leg of the R and the hooked S are visible. The acute accents are faint. Fastenings, the 9 mm projection of the cut letters and the precise colours are estimates.
-- One long shelf at V .81 carries five separated profiles. Two short tiers on each side at V .56 and .68 centre near U 3.12 and 5.44. The photograph also shows low dishes, lidded pots, a small striped form and vertical folds. Compare [XI, pl. XXXI](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0127) for thin stepped shelving. The model puts 21 vessels on four levels at 0.590, 0.910, 1.177 and 1.430 m. The exact number of rear canisters, their ornament and the concealed support structure remain uncertain.
+| Object                                       | Standing          | Basis                                                                                                |
+| -------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------- |
+| Front, door, bosses, waved iron, cut letters | Documented        | Read on the straightened plate                                                                       |
+| Outline and place of 21 pots                 | Documented        | Fitted camera. The backs repeat the fronts                                                           |
+| Patterns                                     | Partly documented | Bands, panels, rings and ribs are clear. The word on one canister and the flowers on one pot are not |
+| Cloth and curtain                            | Partly documented | Crumpled white cloth and broad folds are visible. The exact folds are solved                         |
+| Two twisted cords                            | Inferred          | Slanting marks at two places in front of the curtain                                                 |
+| All colours                                  | Inferred          | Tone only                                                                                            |
 
-## Fit and checks
-
-The [study camera](../../tools/studies.mjs) stands at X 19.45, Z −26.90061 m with the eye 1.67341 m above the walk. The unconstrained fit put X near 20.17 m, outside the walk. The chosen pose is a provisional sightline. Transferring the flat grid directly to the shelves put the upper left vessel over 50 px too far right. Reprojecting the supports at an assumed 54 cm setback puts the upper bases at (619,530) and (881,536), near the measured (621,530) and (882,538). Those points informed the fit.
-
-In M94 the pleats wrap both returns and meet the sill, jambs and ceiling. That resolves the unsupported top edge of the first trial. Raising the low metal joint by 45 mm brings the dark stroke at x430 from about y736 to y728. In the finished native study, average the grayscale values from x426 through 433 by row and inspect y720–733. The joint is darkest at y727–729, against y728 in the sheet. For the dark inset, blur grayscale by 1.4 px and examine y520 between x362 and 491. A threshold of 133 in the print gives x372–487. At 65 in the render the span is x366–479, two pixels narrower and centred seven pixels left. Different thresholds account for the unequal exposures.
-
-The main unresolved issue is the light behind the glass. The print has a dark region left of the first shelf against a lighter central field. That order reverses in the model. A reflected upright could contribute to the dark patch, so there is no added post or painted stripe. A second angle would help separate the return from reflections.
-
-Run `node --test tests/enamel.test.mjs` for the lettering, occupied and empty rays, supports, curtain contacts and vessel projections. Use `npm run compare -- --study` for `.test/studies/CNAM-XI-17-shop.png`. After building, `npm run snapshots -- enamelCase ENRiver3` checks the oblique case and the frontal view. The oblique view shows more of the low merchandise. [Façade](../../src/enamel.ts) and [ware](../../src/enamelWare.ts) use 92,344 bytes by the geometry test, counting shared primitives once and 76 bytes per placement.
+[Plan](../../src/enamelPlan.ts), [shell](../../src/enamel.ts), [pots](../../tools/storefront/enamel-ware.json). Run `enamel_prints.py`, then `enamel.mjs`, both in `tools/storefront`. Then bake the pane with `node tools/probe.mjs --emailles`.
 
 ## Other source checks
 

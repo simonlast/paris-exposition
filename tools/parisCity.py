@@ -14,14 +14,15 @@ The folder caches the download. Writes public/city/houses.bin (houses and
 trees, little endian, deflated), public/city/ground.webp and kerbs.webp.
 """
 import json, math, subprocess, sys, time, urllib.parse, zlib
+from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from PIL import Image, ImageDraw, ImageFilter
-from shapely import make_valid, set_precision, transform, STRtree
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, shape
+from shapely import constrained_delaunay_triangles, make_valid, set_precision, transform, STRtree
+from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, Polygon, box, shape
 from shapely.geometry.polygon import orient
-from shapely.ops import unary_union
+from shapely.ops import linemerge, unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / '.test/bdtopo')
@@ -30,6 +31,8 @@ EAST, NORTH, TURN = 649639.580, 6862845.079, math.radians(4.62)
 DETAIL, REACH = 1950, 3150
 # Ground picture in site metres.
 X0, X1, Z0, Z1, CELL = -1950, 1950, -1650, 1350, 1.25
+# A coarser picture carries roofs, streets and gardens on past the first.
+WIDE = 3270
 
 rng = np.random.default_rng(1925)
 
@@ -76,6 +79,92 @@ def shapes(features):
             yield p, f['properties']
 
 
+def pack(rows):
+    """Columns of steps from row to row, low bytes first, which deflate well."""
+    a = np.array(rows, 'i4')
+    steps = np.diff(a, axis=0, prepend=0).T.astype('<i2').tobytes()
+    return steps[::2] + steps[1::2]
+
+
+def thin(points, gap):
+    """Keep the first of any that stand closer than the gap."""
+    taken, out = {}, []
+    for x, z, h in points:
+        i, j = int(x // gap), int(z // gap)
+        near = (q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in taken.get((i + a, j + b), ()))
+        if all(math.hypot(x - q[0], z - q[1]) >= gap for q in near):
+            taken.setdefault((i, j), []).append((x, z))
+            out.append((x, z, h))
+    return out
+
+
+# How far in from the wall each slope runs, and how steeply it climbs.
+KNEE, DEEP = 1.15, 8.2
+
+
+def pitched(p, flags, high, tiled, step):
+    """Slopes that rise from every open side and die against party walls.
+    Returns corners with their height above the gutter, and triangles."""
+    open_, pitch = [], 0.72 if tiled else 0.36 if high else 0.5
+    for ring, f in zip([p.exterior, *p.interiors], flags):
+        c = list(ring.coords)
+        open_ += [LineString(c[i:i + 2]) for i, k in enumerate(f) if k < 2]
+    walls = unary_union(open_)
+    if walls.geom_type == 'MultiLineString':
+        walls = linemerge(walls)
+    rise = lambda d: (3 + pitch * (d - KNEE) if d >= KNEE else 3 * d / KNEE) if high else pitch * d
+    corners, triangles = [], []
+
+    def within(piece, d):
+        if walls.is_empty:
+            return []
+        g = piece.difference(walls.buffer(d, cap_style='square', join_style='mitre', mitre_limit=3))
+        return [q for q in parts(set_precision(g.simplify(0.25), 0.1)) if q.area > 0.8]
+
+    def lay(g, levels):
+        # Every corner sits on one of the outlines that made the band.
+        for t in constrained_delaunay_triangles(g).geoms:
+            tri = []
+            for x, z in list(t.exterior.coords)[:3]:
+                at = Point(x, z)
+                y = next((y for ring, y in levels if ring.distance(at) < 0.06), levels[-1][1])
+                tri.append((round(x, 1), round(z, 1), y))
+            if t.area > 0.05:
+                triangles.append(tri)
+
+    def climb(piece, d):
+        goal = KNEE if high and d == 0 else d + step
+        inner = within(piece, goal) if d < DEEP else []
+        if not inner and d < DEEP:
+            # Close on the ridge as near as the plan allows.
+            lo, hi = d, goal
+            for _ in range(4):
+                mid = (lo + hi) / 2
+                q = within(piece, mid)
+                if q:
+                    lo, inner = mid, q
+                else:
+                    hi = mid
+            goal = lo
+            if inner and goal - d > 0.25:
+                lay(piece.difference(unary_union(inner)), [(q.boundary, rise(goal)) for q in inner] + [(piece.boundary, rise(d))])
+                for q in inner:
+                    lay(q, [(q.boundary, rise(goal))])
+                return
+            inner = []
+        if not inner:
+            lay(piece, [(piece.boundary, rise(d))])
+            return
+        lay(piece.difference(unary_union(inner)), [(q.boundary, rise(goal)) for q in inner] + [(piece.boundary, rise(d))])
+        for q in inner:
+            climb(q, goal)
+
+    climb(p, 0.0)
+    index = {}
+    faces = [[index.setdefault(c, len(index)) for c in t] for t in triangles]
+    return list(index), faces
+
+
 # Monuments and pavilions with their own models. x0, z0, x1, z1.
 OWN = unary_union([box(*b) for b in [
     (-134, 60, 128, 592),  # Esplanade and its station
@@ -92,7 +181,7 @@ OWN = unary_union([box(*b) for b in [
 PALACE = Polygon([(-43.6, -157), (-43.6, -383), (-92, -389), (-135, -381), (-135, -321), (-199, -321), (-200, -340), (-245, -340),
                   (-245, -250), (-232, -195), (-186, -195), (-187, -218), (-135, -218), (-135, -157), (-92, -150)])
 # Drawn by src/backdrop/landmarks.ts: name, x, z, radius.
-LANDMARKS = [(747, -693, 62), (69, -1373, 60)]
+LANDMARKS = [(747, -693, 62), (69, -1373, 60), (-1837, 296, 110), (2517, 1775, 55), (2743, 1001, 72)]
 
 
 def slant(a, b, near, far):
@@ -142,12 +231,13 @@ def main():
     water = unary_union([p for p, q in shapes(fetch('surface_hydrographique', 'geometrie,nature,persistance')) if p.area > 3000])
     # Paths and works roads aside, today's carriageways keep the old lines.
     # Tunnels, slip roads and the low expressways came later.
-    ways = []
+    ways, lanes = [], []
     for f in fetch('troncon_de_route', 'geometrie,nature,importance,largeur_de_chaussee,position_par_rapport_au_sol'):
         q = f['properties']
         if q['position_par_rapport_au_sol'] != '0' or not q['nature'].startswith(('Route', 'Rond')) or q['importance'] > '5':
             continue
         line = transform(shape(f['geometry']), local, include_z=False)
+        lanes.append((line, q['largeur_de_chaussee'] or 6))
         ways.append(line.buffer(max(3.5, 0.62 * (q['largeur_de_chaussee'] or 6))))
     roads = unary_union(ways).difference(FORECOURT)
     kerbs = roads.buffer(4.5).difference(FORECOURT)
@@ -181,32 +271,16 @@ def main():
     # Blocks close the gaps between neighbours. What a block encloses is a court.
     solid = unary_union([o[0].buffer(0.6, join_style=2) for o in near])
     filled = unary_union([Polygon(p.exterior) for p in parts(solid)])
-    records = []
+    records, plans = [], []
     tidy = []
     for p, h, year, roof, nature, r in near:
-        q = set_precision(p.simplify(0.7 if r < 700 else 1.1), 0.1)
+        q = set_precision(p.simplify(0.7 if r < 700 else 1.1 if r < 1100 else 1.6), 0.1)
         for part in parts(q):
             if part.area > 20:
                 tidy.append((orient(part, 1.0), h, year, roof, nature, r))
     tree = STRtree([t[0] for t in tidy])
 
-    def inset(ring, d):
-        # Offset each side inwards by its own distance. Reject a folded result.
-        a, d = np.array(ring), np.array(d, 'f8')
-        b = np.roll(a, -1, 0) - a
-        n = np.column_stack((-b[:, 1], b[:, 0])) / np.hypot(*b.T)[:, None]
-        m, e = np.roll(n, 1, 0), np.roll(d, 1)
-        k = m[:, 0] * n[:, 1] - m[:, 1] * n[:, 0]
-        flat = np.abs(k) < 0.25
-        k = np.where(flat, 1, k)
-        q = np.column_stack((e * n[:, 1] - d * m[:, 1], d * m[:, 0] - e * n[:, 0])) / k[:, None]
-        q = a + np.where(flat[:, None], n * ((d + e) / 2)[:, None], q)
-        g = Polygon(q)
-        if not g.is_valid or g.area < 4 or not g.exterior.is_ccw == Polygon(a).exterior.is_ccw:
-            return None
-        return q
-
-    for i, (p, h, year, roof, nature, r) in enumerate(tidy):
+    for i, (p, h, year, cover, nature, r) in enumerate(tidy):
         holes = [x for x in p.interiors if Polygon(x).area > 12]
         rings = [list(p.exterior.coords)[:-1]] + [list(x.coords)[:-1] for x in holes]
         flags = []
@@ -231,17 +305,12 @@ def main():
                         kind = 0
                 f.append(kind)
             flags.append(f)
-        low = h < 7.5
-        whole = None
-        for d in ((6.5, 5.4, 4.4, 3.5, 2.6, 1.8) if not low else (3.2, 2.2, 1.2)):
-            q = [inset(x, [0 if k > 1 else d for k in f]) for x, f in zip(rings, flags)]
-            if any(v is None for v in q):
-                continue
-            g = Polygon(q[0], q[1:])
-            if g.is_valid and p.buffer(0.1).contains(g):
-                whole = d
-                break
-        records.append((rings, flags, h, whole or 0, year, roof, nature, r))
+        solid_p = Polygon(rings[0], rings[1:])
+        plans.append((solid_p if solid_p.is_valid else p, flags, h >= 7.5, cover == '1', 2.1 if r < 600 else 3.4))
+        records.append((rings, flags, h, 1, year, cover, nature, r))
+    with Pool() as pool:
+        roofs = pool.starmap(pitched, plans, 64)
+    print('roof triangles', sum(len(t) for _, t in roofs), 'corners', sum(len(c) for c, _ in roofs))
 
     # Simple masses to the horizon: every group of touching houses in one.
     far = []
@@ -266,7 +335,7 @@ def main():
     print('far blocks', len(blocks), sum(len(x) for b in blocks for x in b[0]))
 
     # Trees stand inside the surveyed canopy at a mature pitch.
-    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100), box(-112.8, 606, 109.2, 728)])
+    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100), box(-132, 590, 128, 742)])
     spots = []
     for g in green:
         if g.centroid.x**2 + g.centroid.y**2 > 2150**2:
@@ -295,6 +364,38 @@ def main():
                 a, b = x + rng.uniform(-1.7, 1.7), z + rng.uniform(-1.7, 1.7)
                 if g.contains(Point(a, b)):
                     spots.append((a, b, 13 + 5 * rng.random()))
+    # Rows along every street wide enough to carry them, as A-144_0047 shows,
+    # and a tree or two in the larger courts.
+    grown = STRtree([Point(x, z) for x, z, _ in spots])
+    fronts = STRtree([o[0] for o in out])
+    clear = lambda q, d: not len(fronts.query(q, predicate='dwithin', distance=d))
+    rows, courts = [], []
+    for line in lanes:
+        half = max(3.5, 0.62 * line[1]) + 2.0
+        g = line[0]
+        for side in (-half, half):
+            row, places = [], np.arange(4 + 3 * rng.random(), g.length - 4, 8.2)
+            for t in places:
+                a, b = g.interpolate(t), g.interpolate(t + 0.5)
+                L = max(a.distance(b), 1e-3)
+                q = Point(a.x - side * (b.y - a.y) / L + rng.uniform(-0.4, 0.4), a.y + side * (b.x - a.x) / L + rng.uniform(-0.4, 0.4))
+                if math.hypot(q.x, q.y) > 2100 or keep.contains(q) or not clear(q, 5.2):
+                    continue
+                if len(grown.query(q, predicate='dwithin', distance=6)):
+                    continue
+                row.append((q.x, q.y, 9 + 4 * rng.random()))
+            # Stray gaps between houses are no avenue.
+            if len(row) > 0.6 * len(places):
+                rows += row
+    for c in parts(filled.difference(solid)):
+        if c.area < 170 or keep.contains(c.centroid):
+            continue
+        for _ in range(min(5, int(c.area / 170))):
+            q = Point(rng.uniform(c.bounds[0], c.bounds[2]), rng.uniform(c.bounds[1], c.bounds[3]))
+            if rng.random() < 0.6 and c.contains(q) and clear(q, 3) and not len(grown.query(q, predicate='dwithin', distance=6)):
+                courts.append((q.x, q.y, 7 + 5 * rng.random()))
+    # A height below nought marks a tree that only the air can see.
+    spots += thin(rows, 5.5) + [(x, z, -h) for x, z, h in thin(courts, 5.5)]
     solid_tree = STRtree([o[0] for o in out] + list(parts(roads)))
     bare = []
     for x, z, h in spots:
@@ -304,9 +405,9 @@ def main():
     print('trees', len(bare))
 
     # The ground beyond the exposition, with quay walls where it meets water.
-    edge = unary_union([water.intersection(box(X0 - 50, -3000, WEST, 3000)),
-                        water.intersection(box(372, -3000, X1 + 50, 3000))])
-    land = box(X0, Z0, X1, Z1).difference(edge.simplify(0.8)).difference(SITE)
+    edge = unary_union([water.intersection(box(-WIDE, -WIDE, WEST, WIDE)),
+                        water.intersection(box(372, -WIDE, WIDE, WIDE))])
+    land = box(-WIDE, -WIDE, WIDE, WIDE).difference(edge.simplify(0.8)).difference(SITE)
     ground, seen = [], edge.buffer(0.5)
     for g in parts(land):
         if g.area < 60:
@@ -316,7 +417,7 @@ def main():
         flags = [[int(seen.contains(Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))) for a, b in zip(r, r[1:] + r[:1])] for r in rings]
         ground.append((rings, flags, 0, 0, 0, '', '', 0))
     river = [([list(g.exterior.coords)[:-1]] + [list(q.coords)[:-1] for q in g.interiors], None, 0, 0, 0, '', '', 0)
-             for g in map(lambda g: orient(g, 1.0), parts(edge.simplify(0.8).intersection(box(X0, Z0, X1, Z1))))]
+             for g in map(lambda g: orient(g, 1.0), parts(edge.simplify(0.8)))]
     river = [(r, [[0] * len(x) for x in r], *rest) for r, _, *rest in river]
 
     # Header, then houses: rings, corners in decimetres, a flag for each side.
@@ -338,11 +439,16 @@ def main():
     data += corners.astype('<i2').tobytes()
     data += sides.astype('<u2').tobytes()
     data += meta.tobytes()
+    data += bytes(-len(data) % 2)
+    data += np.array([[len(c), len(t)] for c, t in roofs], '<u2').tobytes()
+    data += pack([[small(x), small(z), small(y)] for c, _ in roofs for x, z, y in c])
+    data += pack([t for _, f in roofs for t in f])
     path = ROOT / 'public/city/houses.bin'
     path.write_bytes(zlib.compress(bytes(data), 9))
     print(path.name, len(data), '->', path.stat().st_size, 'corners', len(corners))
 
     paint(out, filled, green, water, bare, roads, kerbs, lawns)
+    outskirts(out, green, roads)
 
 
 def paint(out, filled, green, water, trees, roads, kerbs, lawns):
@@ -373,6 +479,7 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
         for a, b in zip(ring, ring[1:]):
             g.polygon(at([a, b, (b[0] + e[0], b[1] + e[1]), (a[0] + e[0], a[1] + e[1])]), fill=255)
     for x, z, h in trees:
+        h = abs(h)
         a = 0.62 * h * np.array([sx, sz])
         r = 0.33 * h
         x, z = x + a[0], z + a[1]
@@ -388,9 +495,11 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     fine = lambda polys: np.asarray(raster(polys)) > 127
     front = distance_transform_edt(~fine([o[0] for o in inside])).astype('f4') * CELL / k
     road = fine(list(parts(roads)))
-    lane = np.where(front < 10.5, (front > 4) & ((front < 9) | fine(list(parts(kerbs)))), road)
+    # Courts and yards away from any street carry none.
+    street = fine(list(parts(roads.buffer(8)))) & ~fine([q for p in parts(filled) if p.area < 40000 for q in parts(p.buffer(-1))])
+    lane = np.where(front < 10.5, (front > 4) & street & ((front < 9) | fine(list(parts(kerbs)))), road)
     # Drop slivers, then measure in metres from the kerb, positive on the road.
-    lane = gaussian_filter(lane.astype('f4'), 1.6) > 0.5
+    lane = gaussian_filter(lane.astype('f4'), 3.6) > 0.5
     outside, within = distance_transform_edt(~lane), distance_transform_edt(lane)
     edge = gaussian_filter(((within - outside) * CELL / k).astype('f4'), 1.2)
     edge = edge.reshape(d, k, w, k).mean(axis=(1, 3))
@@ -406,9 +515,46 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     print(path.name, im.size, path.stat().st_size)
 
 
+def outskirts(out, green, roads):
+    """The whole reach at 3.3 m. Red: roofs in their own tones above half,
+    lit ground below it. Green: turf and trees. Blue: carriageways."""
+    n, k = 2000, 2
+    at = lambda p: [((x + WIDE) / (2 * WIDE) * n * k, (z + WIDE) / (2 * WIDE) * n * k) for x, z in p]
+    tone, turf, lane = (Image.new('L', (n * k, n * k), v) for v in (96, 0, 0))
+    draw = [ImageDraw.Draw(im) for im in (tone, turf, lane)]
+    for p in green:
+        draw[1].polygon(at(p.exterior.coords), fill=255)
+    for p in parts(roads):
+        draw[2].polygon(at(p.exterior.coords), fill=255)
+        for x in p.interiors:
+            draw[2].polygon(at(x.coords), fill=0)
+    # Shade on the ground first, then the roofs over it.
+    sx, sz = SUN
+    for p, h, *_ in out:
+        ring = list(p.exterior.coords)
+        e = (0.7 * h * sx, 0.7 * h * sz)
+        for a, b in zip(ring, ring[1:]):
+            draw[0].polygon(at([a, b, (b[0] + e[0], b[1] + e[1]), (a[0] + e[0], a[1] + e[1])]), fill=34)
+    for p, h, *_ in sorted(out, key=lambda o: o[1]):
+        own = 150 + 90 * rng.random()
+        draw[0].polygon(at(p.exterior.coords), fill=int(own))
+        # The slope away from the sun lies in shade.
+        lee = p.intersection(transform(p, lambda q: q + [5.5, 0.8]))
+        for q in parts(lee):
+            draw[0].polygon(at(q.exterior.coords), fill=int(own * 0.86))
+        for x in p.interiors:
+            draw[0].polygon(at(x.coords), fill=30)
+        for im in draw[1:]:
+            im.polygon(at(p.exterior.coords), fill=0)
+    im = Image.merge('RGB', [c.resize((n, n), Image.BOX) for c in (tone, turf, lane)])
+    path = ROOT / 'public/city/outskirts.webp'
+    im.save(path, quality=60, method=6)
+    print(path.name, im.size, path.stat().st_size)
+
+
 # Metres on either side of a kerb that the picture can tell apart.
 KERB = 6
 # Shadow of a one metre post under the walking sun of src/parisLight.ts.
-SUN = (2.6014, 0.3725)
+SUN = (2.0756, 0.1032)
 if __name__ == '__main__':
     main()

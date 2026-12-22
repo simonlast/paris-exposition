@@ -41,24 +41,26 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
 test('Every inscription stands clear of the upper cornice on its own face', () => {
   const target = ['west', 'east', 'corner', 'front']
   for (const face of target) {
-    const shape = reliefTemplate('clichy-' + face)
+    const shape = reliefTemplate('sign-clichy-' + face)
+    const { position, normal: facing } = shape.attributes
+    const corner = (i) => new T.Vector3().fromBufferAttribute(position, shape.index.getX(i))
     let count = 0
-    // Probe the projected ink throughout the full height, not just the ends.
     for (const mesh of assembly.children.filter((m) => m.geometry === shape)) {
       for (let i = 0; i < mesh.count; i++) {
         const matrix = new T.Matrix4()
         mesh.getMatrixAt(i, matrix)
         const normal = new T.Vector3(0, 0, 1).transformDirection(matrix)
-        const samples = shape.getAttribute('position')
         let marks = 0
-        for (let j = 0; j < samples.count; j += 4) {
-          assert.ok(Number.isFinite(samples.getX(j)))
-          if (j % 20) continue
-          const a = new T.Vector3().fromBufferAttribute(samples, j)
-          const b = new T.Vector3().fromBufferAttribute(samples, j + 1)
-          const start = a.lerp(b, 0.5).applyMatrix4(matrix).addScaledVector(normal, 0.17)
+        // Probe the middle of the front faces, throughout the full height.
+        for (let j = 0; j < shape.index.count; j += 21) {
+          if (facing.getZ(shape.index.getX(j)) < 0.9) continue
+          const middle = corner(j)
+            .add(corner(j + 1))
+            .add(corner(j + 2))
+            .divideScalar(3)
+          assert.ok(Number.isFinite(middle.x))
+          const start = middle.applyMatrix4(matrix).addScaledVector(normal, 0.17)
           const hit = first(...start.toArray(), ...normal.clone().negate().toArray())
-          // Square-ended strokes can be missed exactly at the boundary.
           if (hit?.object === mesh) marks++
           else assert.ok(hit && hit.distance > 0.165, `${face} obstructed at ${start.toArray()}`)
         }
@@ -66,7 +68,8 @@ test('Every inscription stands clear of the upper cornice on its own face', () =
         count++
       }
     }
-    assert.equal(count, face === 'front' || face === 'corner' ? 2 : 1)
+    // The front's lines repeat on the west face of both displays.
+    assert.equal(count, { west: 1, east: 1, corner: 2, front: 4 }[face])
   }
 })
 test('Six risers at both sides, grade follows the visible treads and excludes sloped turf', () => {
