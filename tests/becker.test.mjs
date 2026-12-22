@@ -32,7 +32,7 @@ const seen = (px, py) => {
 }
 
 test('24 · every baked part is sound and keeps to its bay', () => {
-  assert.equal(solid.length, 5)
+  assert.equal(solid.length, 6)
   for (const o of solid) {
     const { position, normal, uv, color } = o.geometry.attributes
     assert.ok(position.count < 65536, o.geometry.name)

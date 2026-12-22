@@ -169,7 +169,7 @@ for x0 in (70, 198, 326, 454):
 place('tier', over(im, cv2.resize(s, (512, 170), interpolation=cv2.INTER_AREA), (74, 58, 50)), 1500, 0)
 
 # Sash in rust velvet, and the wide band of pale satin under it.
-place('sash', lame(420, 200, (74, 26, 16), (152, 66, 40), 1.2, 9), 1500, 174)
+place('sash', lame(420, 200, (60, 22, 14), (158, 72, 44), 1.5, 9), 1500, 174)
 place('satin', lame(420, 180, (128, 112, 98), (244, 232, 214), 1.7, 14), 1704, 174)
 place('white', rgb(244, 240, 228) * (1 + 0.012 * noise(120, 120, 20))[..., None], 1888, 480)
 place('sole', rgb(150, 128, 104) * (1 + 0.04 * noise(60, 60, 3))[..., None], 1888, 604)
@@ -183,16 +183,16 @@ for x0, y0, r0, a0, d in ((110, 130, 82, 0.4, 1), (300, 260, 92, 2.6, -1), (120,
     for t in np.linspace(0, 1, 90):
         a, r = a0 + d * t * 5.4, r0 * (1 - 0.82 * t)
         p = (round((x0 + r * np.cos(a)) * k), round((y0 + r * np.sin(a)) * k))
-        cv2.circle(s, p, round(k * (2 + 11 * np.sin(np.pi * min(1, t * 1.15)) ** 1.5)), 255, -1, cv2.LINE_AA)
+        cv2.circle(s, p, round(k * (2 + 21 * np.sin(np.pi * min(1, t * 1.15)) ** 1.5)), 255, -1, cv2.LINE_AA)
     for i in range(5):
         a = a0 + d * (0.3 + 0.62 * i)
         q = np.float32([x0 + r0 * np.cos(a), y0 + r0 * np.sin(a)])
         e = q + 52 * np.float32([np.cos(a + 0.7 * d), np.sin(a + 0.7 * d)])
-        n = np.float32([-(e - q)[1], (e - q)[0]]) * 0.2
+        n = np.float32([-(e - q)[1], (e - q)[0]]) * 0.34
         c = (q + e) / 2
         cv2.fillPoly(s, [np.int32(np.float32([q, c + n, e, c - n]) * k * 16)], 255, cv2.LINE_AA, 4)
-metal = lame(h, w, (96, 88, 78), (214, 202, 180), 1.5, 12)
-a = cv2.resize(s, (w, h), interpolation=cv2.INTER_AREA)[..., None] / 255 * 0.8
+metal = lame(h, w, (96, 88, 78), (238, 228, 206), 1.9, 12)
+a = cv2.resize(s, (w, h), interpolation=cv2.INTER_AREA)[..., None] / 255 * 0.95
 place('scroll', (im * (1 - a) + metal * a)[:500], 0, 904)
 
 # Shawls: one of pale silk woven with small flowers, one dark and plain.
@@ -216,9 +216,10 @@ im = np.empty((h, w, 3), np.float32)
 for i in range(8):
     tone = 1 + 0.07 * rng.normal()
     n = noise(64, w, 46, 1.1)
-    im[i * 64 : i * 64 + 64] = rgb(120, 96, 72) * tone * (1 + 0.08 * n + 0.03 * noise(64, w, 7, 0.7))[..., None]
-    im[i * 64 : i * 64 + 2] *= 0.45
-im *= (1 + 0.05 * noise(h, w, 40))[..., None]
+    im[i * 64 : i * 64 + 64] = rgb(96, 80, 64) * tone * (1 + 0.08 * n + 0.03 * noise(64, w, 7, 0.7))[..., None]
+    im[i * 64 : i * 64 + 1] *= 0.62
+# Worn by feet: pale scuffs and dull patches cross the boards.
+im *= (1 + 0.1 * noise(h, w, 40) + 0.05 * noise(h, w, 9) + 0.05 * noise(h, w, 2, 26))[..., None]
 place('boards', im, 1408, 976)
 place('paint', rgb(232, 226, 212) * (1 + 0.012 * noise(256, 256, 2, 14) + 0.012 * noise(256, 256, 40))[..., None], 1280, 1492)
 place('iron', rgb(52, 47, 43) * (1 + 0.05 * noise(64, 120, 1))[..., None], 1924, 908)

@@ -7,6 +7,7 @@ import { Matrix4 } from 'three'
 import { V } from './cloth.mjs'
 import { blend, capsule, egg, mesh } from './figure.mjs'
 import { on } from './parts.mjs'
+import { curve } from './shoes.mjs'
 
 const tau = 2 * Math.PI
 
@@ -91,8 +92,12 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       ...(crop < -0.15 ? [C([0, -0.17, -0.078], [0, -0.24, -0.07], 0.05, 0.09)] : []),
     )
     // An ear shows only when the hair is drawn back.
-    const shellOfEar = mirrored(E(0.0665, -0.008, -0.074, 0.0095, 0.0275, 0.0165))
-    const conch = mirrored(E(0.0765, -0.004, -0.0715, 0.0065, 0.0175, 0.0095))
+    const shellOfEar = blend(
+      0.004,
+      mirrored(E(0.0685, -0.004, -0.0735, 0.0125, 0.0245, 0.0165)),
+      mirrored(E(0.0665, -0.0285, -0.0665, 0.007, 0.0085, 0.0075)),
+    )
+    const conch = mirrored(E(0.0815, -0.0035, -0.0705, 0.0095, 0.0165, 0.0098))
     const ear = (p) => Math.max(shellOfEar(p), -conch(p))
     const flesh = (p) => {
       const a = blend(0.009, skull, nose)(p)
@@ -133,14 +138,14 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       E(0, -0.03, -0.12, 0.066, 0.058, 0.05),
       ...(knot ? [E(0, -0.035, -0.187, 0.044, 0.04, 0.034)] : []),
     )
-    // The hairline. Drawn back, it runs behind the ears and thins to nothing.
+    // The hairline, as how far forward the hair reaches at each height. Drawn
+    // back, it leaves the lobe of the ear free. A bob falls over the cheek in a
+    // wave that ends in a point.
+    const edge = knot
+      ? curve([[-0.12, -0.112], [-0.05, -0.1], [-0.018, -0.092], [0.004, -0.084], [0.017, -0.06], [0.045, -0.037], [0.062, -0.018], [0.073, 0.004], [0.084, 0.05]]) // prettier-ignore
+      : curve([[-0.12, -0.11], [-0.075, -0.082], [-0.052, -0.052], [-0.034, -0.028], [-0.014, -0.03], [0.008, -0.037], [0.024, -0.03], [0.036, -0.012], [0.045, 0.006], [0.056, 0.05]]) // prettier-ignore
     const covered = (p) => {
-      if (!knot) return Math.max(shell(p), Math.min(p.z + 0.028 + 0.35 * Math.abs(p.x), 0.05 - p.y))
-      const low = Math.max(0, Math.min(1, (0.045 - p.y) / 0.05))
-      const line = Math.min(
-        p.z + 0.03 + 0.3 * Math.abs(p.x) + 0.06 * low * low * (3 - 2 * low),
-        0.074 - p.y,
-      )
+      const line = 0.8 * (p.z - edge(p.y) + (knot ? 0.1 : 0.2) * Math.abs(p.x))
       return Math.max(shell(p) + 0.008 * Math.exp(line / 0.011), line)
     }
     solid(flesh, V(-0.1, -0.235, -0.18), V(0.1, 0.13, 0.034), painted ? 'face' : 'wax', {
@@ -184,13 +189,13 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     for (const [i, [fx, fz, yaw]] of feet.entries()) {
       const f = on(frame, fx, 0, fz, 0, yaw)
       const leg = blend(
-        0.02,
+        0.034,
         capsule(V(0, 0.09, -0.012), V(0, 0.2, -0.016), 0.0255, 0.0315),
         capsule(V(0, 0.2, -0.016), V(0, 0.33, -0.014), 0.0315, 0.0465),
         capsule(V(0, 0.33, -0.014), V(0, 0.46, 0.002), 0.046, 0.044),
         capsule(V(0, 0.46, 0.002), V(0, knee + 0.3, 0.004), 0.0465, 0.066),
-        egg(V(0, 0.335, -0.04), V(0.041, 0.09, 0.033)),
-        egg(V(0, 0.475, 0.026), V(0.032, 0.042, 0.026)),
+        egg(V(0, 0.335, -0.034), V(0.04, 0.1, 0.031)),
+        egg(V(0, 0.475, 0.018), V(0.03, 0.05, 0.022)),
         capsule(V(0, 0.082, -0.004), V(0, 0.036, 0.084), 0.03, 0.026),
         egg(V(0.0, 0.09, -0.012), V(0.034, 0.018, 0.026)),
       )

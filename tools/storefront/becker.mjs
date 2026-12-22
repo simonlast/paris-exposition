@@ -258,6 +258,7 @@ function sheath({
   k = 0.68,
   solids = trunk,
   from = 1.4,
+  gather = 0,
 }) {
   return drape({
     nx,
@@ -268,7 +269,7 @@ function sheath({
     at: (u, v) => {
       const a = tau * u - Math.PI,
         r = 0.105 + 0.066 * Math.min(1, v * 6) ** 0.6 + 0.022 * v
-      return round(r * (1 + fold * v * Math.sin(folds * a + Math.sin(3 * a))), a, mix(neck(a), hem, v), mix(0.62, k, v)) // prettier-ignore
+      return round(r * (1 + fold * (gather + (1 - gather) * v) * Math.sin(folds * a + Math.sin(3 * a))), a, mix(neck(a), hem, v), mix(0.62, k, v)) // prettier-ignore
     },
     rest: (a, b, w) => {
       const i = Math.min(Math.abs((a % w) - (b % w)), w - Math.abs((a % w) - (b % w))),
@@ -297,10 +298,24 @@ const shod = (f) =>
       region: 'shoe',
       lining: 'white',
       tint: 1.12,
-      finish: 'gloss',
-      straps: [{ z: 0.004, rise: 0.034, half: 0.0045, button: 'white' }],
+      finish: 'lustre',
+      straps: [{ z: 0.004, rise: 0.021, half: 0.0045, button: 'white' }],
     },
   )
+
+// Where a point of the print meets a height above the boards.
+const foot = (px, py, h = 0) => {
+  const q = collas(px, py, ((1.36 - h) * 1900) / (py - 300))
+  return V(q.x, floor + h, q.z)
+}
+// Ankle and turn of a shoe from its toe and heel in the print, as [x, z, turn]
+// in the frame of the figure.
+const step = (f, toe, heel) => {
+  const back = f.clone().invert(),
+    [a, b] = [toe, heel].map((q) => q.clone().applyMatrix4(back)),
+    d = V(a.x - b.x, 0, a.z - b.z).normalize()
+  return [a.x - 0.185 * d.x, a.z - 0.185 * d.z, Math.atan2(d.x, d.z)]
+}
 
 // ---- First figure --------------------------------------------------------------
 // She faces the avenue corner. Her hair is drawn back to a low knot, her head
@@ -308,8 +323,9 @@ const shod = (f) =>
 {
   const p = collas(300, 1075, 3.25)
   const f = pose(p.x, floor, p.z, 0, Math.PI / 4)
-  legs(f, [[-0.082, -0.035, -0.22], [0.052, 0.035, 0.62]], { top: 0.5, region: 'hose', shod }) // prettier-ignore
-  const look = on(f, 0.084, 1.645, 0.03, 0.02, 1.2, 0.02)
+  // One foot behind the other, both read off the boards.
+  legs(f, [step(f, foot(221, 1051), foot(249, 974, 0.07)), step(f, foot(380, 1092), foot(312, 1064))], { top: 0.5, region: 'hose', cell: 0.0078, shod }) // prettier-ignore
+  const look = on(f, 0.084, 1.64, 0.035, 0.24, 1.15, 0.02)
   head(look, { hair: 'hair', painted: true, bob: false, knot: true, crop: -0.135, cell: 0.0045 })
   const nape = V(0, -0.135, -0.077).applyMatrix4(look).applyMatrix4(f.clone().invert())
   const bust = blend(
@@ -322,10 +338,10 @@ const shod = (f) =>
 
   // Her left arm, bent across, with the fingers laid on the lamé.
   const shoulder = V(0.152, 1.362, -0.012),
-    elbow = V(0.215, 1.12, 0.06),
-    wrist = V(0.045, 1.185, 0.205),
-    tip = V(-0.055, 1.33, 0.19)
-  const arm = blend(0.03, capsule(shoulder, elbow, 0.045, 0.038), capsule(elbow, wrist, 0.037, 0.024))
+    elbow = V(0.24, 1.125, -0.01),
+    wrist = V(0.052, 1.19, 0.185),
+    tip = V(-0.05, 1.335, 0.175)
+  const arm = blend(0.03, capsule(shoulder, elbow, 0.042, 0.035), capsule(elbow, wrist, 0.035, 0.0205))
   solid(arm, V(0.0, 1.04, -0.08), V(0.28, 1.43, 0.25), 'wax', { frame: f, cell: 0.0075, tint: 1.05 })
   hand(f, wrist, tip, { cell: 0.0046, spread: 1.12, stub: 0.03 })
   // Her right arm stands off under the cape and carries it.
@@ -355,8 +371,18 @@ const shod = (f) =>
     tint: 1.1,
     fill: 0.15,
   })
-  const gown = sheath({ neck, hem: 0.575, girth: (v) => 0.58 + 0.46 * Math.min(1, v * 6) ** 0.7 + 0.24 * v, folds: 17, fold: 0.03 }) // prettier-ignore
+  const gown = sheath({ neck, hem: 0.575, girth: (v) => 0.68 + 0.44 * Math.min(1, v * 6) ** 0.7 + 0.24 * v, folds: 15, fold: 0.075, gather: 0.55 }) // prettier-ignore
   scallop(gown, 9, 0.022)
+  // Fine gathers fall from the neck. They are laid on after the cloth settles.
+  gown.p.forEach((q, i) => {
+    const v = Math.floor(i / gown.w) / gown.ny,
+      a = tau * ((i % gown.w) / gown.nx),
+      l = Math.hypot(q.x, q.z)
+    const d =
+      0.0055 * Math.sin(20 * a + 1.3 * Math.sin(5 * a) + 1.5 * v) + 0.004 * Math.sin(11 * a - 2 * v)
+    q.x *= 1 + (d * Math.min(1, v * 8 + 0.4)) / l
+    q.z *= 1 + (d * Math.min(1, v * 8 + 0.4)) / l
+  })
   gown.p.forEach((q) => q.applyMatrix4(f))
   emit(gown, 'tier', long(0.575), { tint: 1.14, fill: 0.18 })
   for (const sim of [gown, under])
@@ -378,23 +404,23 @@ const shod = (f) =>
       grid(o, 48, 14, (u, v) => {
         const w = s > 0 ? 1 - u : u // runs from the back to the front on each side
         const a = s * Math.PI * (1 - w)
-        const pull = ease((w - 0.35) / 0.65)
-        const y = mix(y0, y1, pull) + (0.5 - v) * 2 * mix(half0, half1, pull ** 1.6)
+        const pull = clamp((w - 0.66) / 0.33) ** 0.92
+        const y = mix(y0, y1, pull) + (0.5 - v) * 2 * mix(half0, half1, pull ** 1.3)
         const crease = 0.006 * ease(pull * 1.3) * (1 - 0.35 * pull) * Math.sin((v * folds + 0.5 * Math.sin(w * 7)) * tau) + 0.006 * pull * Math.sin(Math.PI * v)
         return round(hip(a, y) + mix(-0.012, lift + crease, ease((0.86 - Math.abs(a)) / 0.12)), a, y, 0.74).toArray()
       }, (u, v) => [v * 1.5, u * 2]) // prettier-ignore
       o.done()
     }
   }
-  wrap('satin', 0.835, 0.76, 0.062, 0.02, 0.013, 2.6, 1.08)
-  wrap('sash', 0.93, 0.785, 0.028, 0.017, 0.017, 1.6, 0.8)
+  wrap('satin', 0.875, 0.755, 0.078, 0.018, 0.014, 3.4, 1.12)
+  wrap('sash', 1.0, 0.785, 0.04, 0.02, 0.02, 1.8, 0.62)
   const knot = blend(
     0.012,
     egg(V(-0.008, 0.742, 0.155), V(0.05, 0.036, 0.032)),
     capsule(V(-0.045, 0.765, 0.15), V(0.03, 0.762, 0.158), 0.02, 0.022),
     capsule(V(0.005, 0.775, 0.166), V(0.012, 0.71, 0.166), 0.021, 0.024),
   )
-  solid((q) => knot(q) + 0.0035 * Math.sin(q.y * 190 + q.x * 60) + 0.0018 * Math.sin(q.x * 150 + q.y * 90), V(-0.09, 0.67, 0.09), V(0.08, 0.83, 0.22), 'sash', { frame: f, cell: 0.005, finish: 'cloth', tint: 0.95, uv: (q) => [q.x * 5, q.y * 3] }) // prettier-ignore
+  solid((q) => knot(q) + 0.0035 * Math.sin(q.y * 190 + q.x * 60) + 0.0018 * Math.sin(q.x * 150 + q.y * 90), V(-0.09, 0.67, 0.09), V(0.08, 0.83, 0.22), 'sash', { frame: f, cell: 0.005, finish: 'cloth', tint: 0.66, uv: (q) => [q.x * 5, q.y * 3] }) // prettier-ignore
   const tail = (x, y1, w0, w1, z, region, tint, turnUp = 0) => {
     const sim = { nx: 16, ny: 46, w: 17, closed: false, id: (i, j) => j * 17 + i, p: [] }
     for (let j = 0; j <= 46; j++)
@@ -410,13 +436,13 @@ const shod = (f) =>
     tube(side(sim, 0), 0.0018, region, { finish: 'cloth', sides: 4, tint })
     tube(side(sim, 16), 0.0018, region, { finish: 'cloth', sides: 4, tint })
   }
-  tail(-0.022, 0.17, 0.05, 0.098, 0.178, 'sash', 1)
+  tail(-0.022, 0.17, 0.05, 0.098, 0.178, 'sash', 0.68)
   tail(0.03, 0.185, 0.03, 0.062, 0.168, 'satin', 0.95, 0.12)
 
   // Long open robe of metal cloth. The opening widens from breast to hem.
   const rx = 116,
     ry = 58
-  const gap = (v) => [0.84 + 0.42 * v, 0.84 + 0.56 * v] // to her left, to her right
+  const gap = (v) => [0.5 + 0.5 * ease(v), 0.42 + 0.56 * ease(v)] // to her left, to her right
   const robe = drape({
     nx: rx,
     ny: ry,
@@ -431,11 +457,23 @@ const shod = (f) =>
     rest: (a, b, w) => {
       const i = Math.abs((a % w) - (b % w)),
         v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / ry
-      return Math.hypot(((0.5 + 0.34 * Math.min(1, v * 6) ** 0.7 + 0.26 * v) * i) / rx, ((Math.floor(a / w) - Math.floor(b / w)) * 1.0) / ry) // prettier-ignore
+      return Math.hypot(((0.58 + 0.38 * Math.min(1, v * 6) ** 0.7 + 0.22 * v) * i) / rx, ((Math.floor(a / w) - Math.floor(b / w)) * 1.0) / ry) // prettier-ignore
     },
     pins: Array.from({ length: rx + 1 }, (_, i) => [i, 0]),
     solids: [ellipsoid(V(0, 1.27, 0), V(0.2, 0.18, 0.126)), ellipsoid(V(0, 0.82, -0.005), V(0.196, 0.22, 0.146)), ellipsoid(V(0, 0.52, 0), V(0.192, 0.22, 0.142))], // prettier-ignore
   })
+  // Settled cloth hangs straight, so each row is opened again to its width.
+  for (let j = 0; j <= ry; j++) {
+    const turn = (q) => (Math.atan2(q.x, q.z / 0.72) + tau) % tau
+    const [a, b] = [turn(robe.p[robe.id(0, j)]), turn(robe.p[robe.id(rx, j)])],
+      [c, d] = [gap(j / ry)[0], tau - gap(j / ry)[1]]
+    for (let i = 0; i <= rx; i++) {
+      const q = robe.p[robe.id(i, j)],
+        l = Math.hypot(q.x, q.z / 0.72),
+        t = mix(c, d, clamp((turn(q) - a) / (b - a)))
+      q.set(l * Math.sin(t), q.y, 0.72 * l * Math.cos(t))
+    }
+  }
   robe.p.forEach((q) => q.applyMatrix4(f))
   emit(robe, 'lame', (u, v) => [u * 3, v], { tint: 1.05, fill: 0.12 })
   for (const i of [0, rx]) tube(side(robe, i), 0.0034, 'silver', { finish: 'cloth', sides: 5 })
@@ -476,6 +514,7 @@ const shod = (f) =>
       clear(capsule(other[0], other[1], 0.056, 0.05), 0.01),
       clear(reach, 0.01),
       clear(capsule(shoulder, elbow, 0.058, 0.05), 0.014),
+      clear(capsule(elbow, elbow.clone().lerp(wrist, 0.35), 0.05, 0.046), 0.012),
     ],
   })
   // Its front edges are cut in scallops, as the left one shows best.
@@ -537,14 +576,16 @@ const shod = (f) =>
   const collar = { nx: kx, ny: ky, w: kx + 1, closed: false, id: (i, j) => j * (kx + 1) + i, p: [] }
   for (let j = 0; j <= ky; j++)
     for (let i = 0; i <= kx; i++) {
+      // Its ends lie on the breast and it climbs to the jaw behind them.
       const v = j / ky,
-        a = mix(0.24 + 0.72 * v, tau - 0.24 - 0.72 * v, i / kx)
-      const front = Math.max(0, Math.cos(a)) ** 2
-      const r = mix(0.19, 0.098 + 0.02 * front, v ** 0.7) + 0.02 * v ** 3
-      const pleat = 0.0026 * Math.sin(i * 1.05) + 0.006 * Math.sin(a * 6 + 1)
-      collar.p.push(V((r + pleat) * Math.sin(a) + 0.006, mix(1.385, 1.552 - 0.045 * Math.exp(-Math.min(i, kx - i) / 9) - 0.02 * front + 0.004 * Math.sin(a * 9), v), 0.84 * (r + pleat) * Math.cos(a) - 0.012).applyMatrix4(f)) // prettier-ignore
+        a = mix(0.2 + 0.2 * v, tau - 0.2 - 0.2 * v, i / kx),
+        rise = ease((Math.min(i, kx - i) / kx) * 5.5)
+      const r = mix(0.178, mix(0.15, 0.108, rise), v ** 0.8) + 0.018 * v ** 3
+      const crush =
+        (0.3 + 0.7 * v) * (0.007 * Math.sin(a * 13 + 4 * v) + 0.0045 * Math.sin(a * 29 - 7 * v + 1)) + 0.0025 * Math.sin(a * 61 + 9 * v) // prettier-ignore
+      collar.p.push(V((r + crush) * Math.sin(a) + 0.006, mix(1.392, mix(1.43, 1.592, rise) + 0.005 * Math.sin(a * 9), v), 0.84 * (r + crush) * Math.cos(a) - 0.012).applyMatrix4(f)) // prettier-ignore
     }
-  emit(collar, 'white', (u, v) => [u * 6, v], { tint: 1.02, fill: 0.3, finish: 'silk' })
+  emit(collar, 'satin', (u, v) => [u * 7, v * 0.5], { tint: 1.25, fill: 0.35, finish: 'silk' })
   tube(ring(collar, ky), 0.0026, 'white', { finish: 'cloth', sides: 5 })
 }
 
@@ -554,18 +595,18 @@ const shod = (f) =>
 {
   const p = collas(872, 892, 4.3)
   const f = pose(p.x, floor, p.z, 0, -2.0)
-  legs(f, [[-0.075, 0.03, 0.5], [0.05, -0.02, 1.15]], { top: 0.5, region: 'hose', shod }) // prettier-ignore
-  const look = on(f, 0.03, 1.66, 0.045, 0.06, 0.9)
+  legs(f, [[-0.075, 0.03, 0.5], [0.05, -0.02, 1.15]], { top: 0.5, region: 'hose', cell: 0.0078, shod }) // prettier-ignore
+  const look = on(f, 0.03, 1.655, 0.05, 0.27, 0.85)
   head(look, { hair: 'dark', painted: true, bob: true, sleek: true, crop: -0.19, cell: 0.0048 })
   const nape = V(0, -0.15, -0.077).applyMatrix4(look).applyMatrix4(f.clone().invert())
   solid(blend(0.04, egg(V(0, 1.32, 0), V(0.165, 0.13, 0.1)), capsule(V(-0.1, 1.385, -0.012), V(0.1, 1.385, -0.012), 0.04), capsule(V(0, 1.36, -0.01), nape, 0.058, 0.05)), V(-0.21, 1.2, -0.15), V(0.21, 1.62, 0.15), 'wax', { frame: f, cell: 0.0095, tint: 1.04 }) // prettier-ignore
   const dress = sheath({ neck: (a) => 1.425 + 0.02 * Math.abs(Math.sin(a)), hem: 0.43, girth: (v) => 0.6 + 0.44 * Math.min(1, v * 6) ** 0.7 + 0.1 * v, folds: 9, fold: 0.05 }) // prettier-ignore
   dress.p.forEach((q) => q.applyMatrix4(f))
-  emit(dress, 'scroll', (u, v) => [u * 2 + 0.3, v * 1.6], { tint: 1.15, fill: 0.15 })
+  emit(dress, 'scroll', (u, v) => [u * 2 + 0.3, v * 1.15], { tint: 1.25, fill: 0.15 })
   tube(ring(dress, dress.ny), 0.003, 'silver', { finish: 'cloth', sides: 5 })
   const cx = 140,
     cy = 54
-  const [g0, g1] = [3.78, -2.84]
+  const [g0, g1] = [3.78, -2.04]
   const cape = drape({
     nx: cx,
     ny: cy,
@@ -580,26 +621,49 @@ const shod = (f) =>
     rest: (a, b, w) => {
       const i = Math.abs((a % w) - (b % w)),
         v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / cy
-      return Math.hypot(((0.5 + 0.62 * Math.min(1, v * 4.4) ** 0.75 + 0.5 * v) * i) / cx, ((Math.floor(a / w) - Math.floor(b / w)) * 1.0) / cy) // prettier-ignore
+      return Math.hypot((0.86 * (0.5 + 0.62 * Math.min(1, v * 4.4) ** 0.75 + 0.5 * v) * i) / cx, ((Math.floor(a / w) - Math.floor(b / w)) * 1.0) / cy) // prettier-ignore
     },
     pins: Array.from({ length: cx + 1 }, (_, i) => [i, 0]),
     solids: [ellipsoid(V(0, 1.36, 0), V(0.208, 0.13, 0.135)), ellipsoid(V(0, 1.1, 0), V(0.216, 0.26, 0.155)), ellipsoid(V(0, 0.7, 0), V(0.222, 0.34, 0.17))], // prettier-ignore
   })
   cape.p.forEach((q) => q.applyMatrix4(f))
   emit(cape, 'black', (u, v) => [u * 5, v * 2], { tint: 1, fill: 0.06 })
-  // The lining shows as a pale strip along the nearer edge.
-  for (const [i0, dir] of [
-    [0, 1],
-    [cx, -1],
+  // One broad band of satin runs down the edge at her left. Beside it the cape
+  // folds in again, dark, before the figured silk shows.
+  const strip = { nx: 7, ny: cy - 1, w: 8, closed: false, id: (i, j) => j * 8 + i, p: [] }
+  for (let j = 1; j <= cy; j++)
+    for (let i = 0; i <= 7; i++) {
+      const q = cape.p[cape.id(cx - i, j)].clone()
+      const c = V(0, q.y, 0).applyMatrix4(f)
+      strip.p.push(q.add(q.clone().sub(c).setY(0).normalize().multiplyScalar(0.004 + 0.004 * Math.sin(i * 1.3 + j * 0.2)))) // prettier-ignore
+    }
+  emit(strip, 'satin', (u, v) => [u * 0.4, v * 2], { tint: 0.92, fill: 0.08 })
+  const inside = { nx: 26, ny: cy, w: 27, closed: false, id: (i, j) => j * 27 + i, p: [] }
+  for (let j = 0; j <= cy; j++)
+    for (let i = 0; i <= 26; i++) {
+      const [u, v] = [i / 26, j / cy]
+      const rim = cape.p[cape.id(cx, j)].clone().applyMatrix4(f.clone().invert())
+      const a = mix(Math.atan2(rim.x, rim.z / 0.8), 2.72 + 0.1 * Math.sin(v * 5), u),
+        far = mix(
+          Math.hypot(rim.x, rim.z / 0.8),
+          0.128 + 0.07 * Math.min(1, v * 6) ** 0.6 + 0.05 * v,
+          ease(u * 1.6),
+        )
+      inside.p.push(V(far * (1 + 0.03 * v * Math.sin(u * 15)) * Math.sin(a), rim.y - 0.03 * u * v, 0.8 * far * (1 + 0.03 * v * Math.sin(u * 15)) * Math.cos(a)).applyMatrix4(f)) // prettier-ignore
+    }
+  emit(inside, 'black', (u, v) => [u * 2, v * 2], { tint: 0.9, fill: 0.05 })
+  // A soft standing collar closes the neck, faced with satin at her left.
+  for (const [region, a0, a1, off] of [
+    ['black', 0.5, tau - 0.5, 0],
+    ['satin', 1.7, 2.7, 0.004],
   ]) {
-    const strip = { nx: 5, ny: cy - 2, w: 6, closed: false, id: (i, j) => j * 6 + i, p: [] }
-    for (let j = 2; j <= cy; j++)
-      for (let i = 0; i <= 5; i++) {
-        const q = cape.p[cape.id(i0 + dir * i, j)].clone()
-        const c = V(0, q.y, 0).applyMatrix4(f)
-        strip.p.push(q.add(q.clone().sub(c).setY(0).normalize().multiplyScalar(0.004 + 0.004 * Math.sin(i * 1.3 + j * 0.2)))) // prettier-ignore
-      }
-    emit(strip, 'silver', (u, v) => [u * 0.4, v * 2], { tint: 0.8, fill: 0.08 })
+    const o = part(region === 'black' ? 'cloth' : 'silk', region, { frame: f, tint: 0.95, fill: 0.06 })
+    grid(o, 60, 8, (u, v) => {
+      const a = mix(a1, a0, u),
+        r = mix(0.135, 0.086, v ** 0.7) + off + 0.004 * Math.sin(7 * a + 5 * v)
+      return V(r * Math.sin(a), mix(1.45, 1.555, v), 0.86 * r * Math.cos(a) + 0.012 * v).toArray()
+    }, (u, v) => [u * 2, v * 0.4]) // prettier-ignore
+    o.done()
   }
   tube(ring(cape, 0), 0.007, 'black', { finish: 'cloth', sides: 6 })
 }
@@ -648,6 +712,7 @@ const shod = (f) =>
       spread = 1,
       slope = 0,
       lean = 0,
+      foot = () => 0,
       tint = 1,
       nx = 40,
       ny = 44,
@@ -663,15 +728,18 @@ const shod = (f) =>
         const f =
           deep * (0.35 + 0.65 * ease(v * 2)) * Math.sin(u * folds * tau + 1.2 * Math.sin(v * 3 + u0 * 9))
         q.addScaledVector(face, off + f + 0.012 * ease(1 - v * 14))
-        q.y = mix(a.y + 0.009, y1 + slope * (u - 0.5), v)
+        q.y = mix(a.y + 0.009, y1 + slope * (u - 0.5) + foot(u), v)
         sim.p.push(q)
       }
     emit(sim, region, (u, v) => [u * uv[0], v * uv[1]], { tint, fill: 0.12 })
     return sim
   }
   // The dark shawl spreads to the boards behind the figure, with a deep fringe.
-  const dark = hang('shawl', -0.05, 0.86, floor + 0.17, { off: -0.03, folds: 4, deep: 0.045, spread: 1.75, slope: -0.1, lean: -0.2, uv: [3, 3] }) // prettier-ignore
-  fringe(ring(dark, dark.ny), 0.2, 'shawl', 4)
+  // Its foot sweeps down and up again between them.
+  const sweep = (u) => 0.95 * (u - 0.56) ** 2
+  const dark = hang('shawl', -0.1, 0.86, floor + 0.21, { off: -0.03, folds: 4, deep: 0.045, spread: 1.75, lean: -0.2, foot: sweep, nx: 70, uv: [3, 3] }) // prettier-ignore
+  for (const n of [5, 5, 5]) fringe(ring(dark, dark.ny), 0.2, 'shawl', n)
+  tube(ring(dark, dark.ny), 0.011, 'shawl', { finish: 'cloth', sides: 6 })
   hang('satin', 0.18, 0.6, floor + 0.62, {
     off: 0.03,
     folds: 3,
@@ -731,27 +799,11 @@ const shod = (f) =>
     grid(o, 1, 1, (u, v) => [(u - 0.5) * 0.148, 0, (v - 0.5) * 0.198])
     o.done()
   }
-  // A47154 has a white card and a few small bottles low at the left, behind the
-  // first pane. Only their outlines can be read.
-  const c = [-2.24, 0.62]
-  box(
-    pose(c[0], floor + 0.002, -c[1], -0.16, 0.7),
-    0.2,
-    0.42,
-    0.004,
-    'paint',
-    'paint',
-    0.001,
-    'goods',
-    1.05,
-  )
-  for (const [x, d, r, h] of [[-2.12, 0.56, 0.022, 0.085], [-2.05, 0.6, 0.018, 0.1], [-1.98, 0.66, 0.026, 0.07], [-1.92, 0.7, 0.02, 0.09]]) // prettier-ignore
-    lathe(pose(x, floor, -d), [[0, 0], [r, 0], [r, h * 0.6], [r * 0.4, h * 0.72], [r * 0.4, h * 0.82], [r * 0.6, h * 0.84], [r * 0.6, h], [0, h]], 'boards', 16, 'gloss', 0.9) // prettier-ignore
 }
 
 for (const g of parts) for (const p of g.p) p.x /= becker.scale
 bake(new URL('../../src/becker.bin', import.meta.url), {
-  finishes: ['gloss', 'goods', 'wax', 'cloth', 'silk'],
+  finishes: ['gloss', 'goods', 'wax', 'cloth', 'silk', 'lustre'],
   cell: 0.022,
   low: V(-2.9, 0, -3.5),
   dims: [172, 170, 166],
