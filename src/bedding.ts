@@ -837,6 +837,28 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
+  // One bunch of cherry laurel, for a clipped shape seen from close by. The long
+  // leaves stand up and outward from the cut. A45582.
+  laurelSprig: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.17,
+        spread: 0.24,
+        leaders: 2,
+        shoots: 4,
+        leaves: 6,
+        length: 0.098,
+        width: 0.033,
+        dark: [0.034, 0.05, 0.03],
+        fresh: [0.12, 0.15, 0.08],
+        bare: 0,
+        upright: 1,
+        depth: 0.4,
+      }),
+    fine: 2.6, near: 11,
+    coarse: 2.4,
+    forms: 5,
+  },
   // A tall, airy screen of small leaves behind a trellis. A47096S, A45568S.
   screen: {
     grow: (w: Weave) =>

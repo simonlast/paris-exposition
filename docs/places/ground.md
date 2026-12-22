@@ -18,7 +18,7 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 - No painted green sheet under `turfed`: it stands above the short blades. `grassPlot` brings its own ground. The gain on the grass's sky light belongs after `aomap_fragment` in `bedding.ts` and `gardens.ts`; earlier it is overwritten ([log](../../log/2026-12-22-lawns-in-shade.md)).
 - The lawns before the Studium Louvre stand 1.5 m behind the kerb, with gravel between (A45551). The road there is even and dusty. The crisp dark patches in A45486 are damp from the hose: leave them out.
 - Kerbstones are square, 0.9 to 2.1 m long, with hairline joints and sand at the foot (A45551). The Lambert edging stands 21 cm above the walk: `kerbSection` in `src/lambert.ts` ([log](../../log/2026-12-22-square-kerbs.md)).
-- Street kerbs beside the Lambert gardens are at x 9.26 and -9.96 (A47096S, A46194S). Elsewhere on the avenue they are at 8.9 and -10.7.
+- Street kerbs beside the Lambert gardens are at x 9.26 and -9.96 (A47096S, A46194S). Elsewhere on the avenue they are at 8.9 and -10.7, and south of the basin at 9.2 and -10.9 (A45582).
 - Inside the site this owner sets road edges, kerbs, paving and tone. The same shader and pictures draw the streets outside, from `tools/parisCity.py`. The river owner places what stands on them.
 
 ## Kerbs measured from photographs, not built yet
