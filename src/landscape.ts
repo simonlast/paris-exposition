@@ -2,6 +2,7 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { court } from './south/gardenSites.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayCanopy, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
@@ -40,6 +41,7 @@ import {
   trim,
   rnd,
   pick,
+  placement,
 } from './kit'
 import { edgeKnots, westEdge } from './quayBoat.ts'
 import {
@@ -278,15 +280,26 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const depth = s > 0 ? eastApron.back : northApron.back
       const turn = s > 0 ? southTurn : 406
       if (s > 0) {
-        groundBox(
-          (southTurn - landWest) / 2,
-          -10,
-          601 + depth / 2,
-          landWest + southTurn,
-          10,
-          1202 - depth,
-          bankTones,
-        )
+        // The slab stops round the Collectionneur's sunken garden. The hole is square
+        // to the river, so four strips square to the garden close its corners.
+        const garden = new T.Vector3(court.x, 0, court.z).applyMatrix4(placement().invert()),
+          turn = 5.71059 * (Math.PI / 180),
+          cut = court.half * (Math.cos(turn) + Math.sin(turn))
+        const slab = (x0: number, x1: number, z0: number, z1: number) =>
+          groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
+        slab(-landWest, southTurn, depth, garden.z - cut)
+        slab(-landWest, southTurn, garden.z + cut, 1202)
+        slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
+        slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
+        const { half } = court,
+          reach = cut * (Math.cos(turn) + Math.sin(turn)) + 0.1,
+          wide = reach - half
+        group(garden.x, 0, garden.z, 5.71059, () => {
+          for (const s of both) {
+            groundBox(0, -1.004, s * (half + wide / 2), 2 * reach, 1, wide, bankTones)
+            groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * half, bankTones)
+          }
+        })
         groundBox(
           (southTurn + landEast) / 2,
           -10,
