@@ -23,7 +23,7 @@ import {
   type Flight,
 } from './flight'
 import { el } from './icons'
-import { departureHeight, findMatch, walkingAxis, type Match } from './matches'
+import { departure, findMatch, type Match } from './matches'
 import {
   approach,
   dist,
@@ -62,6 +62,11 @@ let flying: (Flight & { time: number }) | undefined
 let saved = 0
 let height: number | undefined
 let before: { view: View; screen: string } | undefined
+// The lens of the photograph just stepped out of. It holds while looking around
+// and widens to the usual view with the first movement.
+let zoom: number | undefined,
+  widening = false
+const usual = () => (canvas.clientWidth < canvas.clientHeight ? 70 : 55)
 
 function halt() {
   flying = height = undefined
@@ -78,8 +83,10 @@ function fly(to: View) {
   change('explore')
   halt()
   stride.stop()
+  widening = true
   if (reduceMotion.matches) {
     view = { ...to }
+    zoom = undefined
     settle()
   } else {
     flying = { ...flight(view, to), time: 0 }
@@ -154,9 +161,10 @@ function align(m: Match) {
 // Step out of the photograph and into the scene at the same spot.
 function leavePair() {
   if (!matched) return
-  Object.assign(view, walkingAxis(matched), { y: departureHeight(matched) })
-  // An aeroplane's station lies above the map. Leave it into the map view.
-  if (view.y > summit.y) view = { ...summit }
+  const { view: spot, fov } = departure(matched, innerWidth / innerHeight)
+  view = spot
+  zoom = fov
+  widening = false
   matched = undefined
   plates.hide()
   tabs()
@@ -166,19 +174,19 @@ function closePair() {
   leavePair()
   if (!before) return
   view = { ...before.view }
+  zoom = undefined
   change(before.screen)
   settle()
 }
 el('previousPlate').onclick = () => align(plates.step(-1))
 el('otherPlate').onclick = () => align(plates.step(1))
 
-const lens = () => (canvas.clientWidth < canvas.clientHeight ? 70 : 55)
 const sight = (p: { x: number; y: number }) =>
   [
     view,
     (p.x / canvas.clientWidth) * 2 - 1,
     1 - (p.y / canvas.clientHeight) * 2,
-    lens(),
+    zoom ?? usual(),
     canvas.clientWidth / canvas.clientHeight,
   ] as const
 // A click goes there and ends at eye level.
@@ -199,12 +207,20 @@ function scroll(pixels: number) {
   }
   const from = height ?? view.y
   if (pixels < 0 && standing(view) && height === undefined) return
+  widening = true
   height = clamp(
     from + clamp(pixels, -240, 240) * (0.012 + Math.max(0, from) * 0.0018),
     overWater(view.x, view.z) ? lowest(view.x, view.z) : walkingEye,
-    summit.y,
+    // Two photographs were taken from higher still. From there the way is down.
+    Math.max(summit.y, view.y),
   )
   tabs()
+}
+function widen(dt: number) {
+  if (zoom === undefined || !widening) return
+  zoom += (usual() - zoom) * (1 - Math.exp(-dt * 3))
+  if (Math.abs(usual() - zoom) < 0.05) zoom = undefined
+  dirty = true
 }
 function advance(dt: number) {
   if (flying) {
@@ -248,6 +264,9 @@ function update(dt: number) {
   const step = stride.step(dt, f, r, fast) * pace(view.y)
   if (!step) return
   leavePair()
+  widening = true
+  // Some tripods stood low. Straighten up while walking off.
+  if (standing(view)) view.y += (walkingEye - view.y) * (1 - Math.exp(-dt * 4))
   const a = rad * view.yaw
   move(view, (Math.sin(a) * f + Math.cos(a) * r) * step, (-Math.cos(a) * f + Math.sin(a) * r) * step)
   dirty = true
@@ -266,7 +285,7 @@ function save() {
   if (matched) {
     params.set('match', matched.id)
     plates.save(params)
-  }
+  } else if (zoom && !widening) params.set('fov', zoom.toFixed(2))
   const at = flying ? flying.to : view
   const hash = bookmark({ index, view: at, site, screen }, params)
   if (hash !== location.hash) history.replaceState(null, '', location.search + hash)
@@ -285,6 +304,7 @@ function frame(time: number) {
     if (delta > 0.25) stride.stop()
     update(dt)
     advance(dt)
+    widen(dt)
     // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
     const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && view.y < 3
     const motion = !matched && !reduceMotion.matches
@@ -293,7 +313,7 @@ function frame(time: number) {
     // Within the channel, glints change much faster than the drifting sky.
     const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty || (motion && (sky || water) && time - renderTime >= idleMs)) {
-      draw(view, motion ? time : 0, matched, matched && plates.crop())
+      draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
       if (dirty) {
         tabs()
         remember()
@@ -341,9 +361,10 @@ drag(canvas, {
       b = a && level(...sight(to))
     if (a && b) {
       // Hold the ground under the pointer.
+      const was = { x: view.x, z: view.z }
       view.x += a.x - b.x
       view.z += a.z - b.z
-      confine(view)
+      confine(view, was)
       nearest()
     } else {
       view.yaw -= (to.x - from.x) * 0.19
@@ -384,6 +405,7 @@ function restore() {
   wall.close()
   halt()
   leavePair()
+  zoom = undefined
   before = undefined
   if (!state) {
     view = { ...entrance }
@@ -407,6 +429,12 @@ function restore() {
   }
   change(state.screen === 'archive' || state.screen === 'comparisons' ? 'archive' : 'explore')
   settle()
+  const fov = Number(options.get('fov'))
+  if (fov > 5 && fov < 100) {
+    zoom = fov
+    widening = false
+    view = { ...state.view }
+  }
   index = state.index
   site = state.site
   describe()

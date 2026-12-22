@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
-import { comparisonViews, photoPath } from '../src/matches.ts'
+import { comparisonViews, departure, photoPath } from '../src/matches.ts'
 import { walkable } from '../src/model.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 import { address } from './address.mjs'
@@ -272,9 +272,34 @@ async function exercise(mobile, part = 'all') {
     assert.equal(await crop(), zoomed)
     await click('#frame')
     await page.waitForSelector('body:not(.enlarged)')
+    // Going there keeps the photographer's spot, height, direction and lens.
+    const { width, height } = page.viewportSize()
+    for (const m of comparisonViews) {
+      const { view, fov } = departure(m, width / height)
+      await page.evaluate((id) => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=' + id), m.id)
+      await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
+      await click('#fromHere')
+      assert.ok(await page.isHidden('#pair'))
+      const at = await pose()
+      for (const k of ['x', 'z', 'y', 'pitch'])
+        assert.ok(Math.abs(at[k] - view[k]) < 0.01, m.id + ' ' + k)
+      const link = await page.evaluate(() => location.hash)
+      assert.ok(
+        Math.abs(Number(link.match(/fov=([\d.]+)/)?.[1]) - fov) < 0.01,
+        m.id + ' lens in ' + link,
+      )
+    }
+    // Coming down from the highest one starts there, without a jump.
+    await page.evaluate(() => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=A-144_0025'))
+    await page.waitForSelector('#pair[data-photo="A-144_0025"]')
     await click('#fromHere')
-    assert.ok(await page.isHidden('#pair'))
-    assert.equal((await pose()).y, 1.62)
+    const top = await pose()
+    await page.evaluate(() =>
+      document.getElementById('view').dispatchEvent(new WheelEvent('wheel', { deltaY: 1 })),
+    )
+    const next = await pose()
+    assert.ok(Math.hypot(next.x - top.x, next.z - top.z) < 40 && Math.abs(next.y - top.y) < 40)
+    await page.evaluate(() => (location.hash = '#0,70,94,29,-37,-11,1,-1,explore'))
     // Closing goes back to where the photograph was opened.
     await click('#archiveBtn')
     await page.waitForSelector('.tile')
