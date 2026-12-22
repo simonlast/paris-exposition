@@ -1,0 +1,88 @@
+{
+  "release-28": {
+    "photo": {
+      "A45501S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Bright, evenly leafed trees and a solid hedge; the blank grey step"
+      },
+      "A45678S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.5,
+        "shape": 3.5,
+        "air": 2.5,
+        "first": "Blocky marble of the empty plinth; saw-toothed gold edges"
+      },
+      "696": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "Evenly lit, pale grey gates look like bare models"
+      },
+      "A45593S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Wiry flower border and card-like leaves; then the clay-like statue"
+      },
+      "A47096S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "Cut-out leaves and pompom flowers of the two near tubs"
+      },
+      "A45582": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "The laurel's big, sharp, paper-cut leaves"
+      },
+      "A46137S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "Oversized paper leaves and the solid green dome of the front tree"
+      },
+      "A48013": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Light: porch and passage never go dark"
+      },
+      "A-144_0047": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "A grey veil: no deep blacks in trees and river, no brilliant white fair"
+      }
+    },
+    "walk": {
+      "A45501S": {
+        "light": 2.5,
+        "exposure": 2,
+        "surfaces": 3,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "Pasted veins on the arches, blank putty platforms"
+      }
+    }
+  }
+}
