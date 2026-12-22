@@ -38,7 +38,7 @@ Simon made one exception: bridge shops without a photograph have a minimal case 
 
 Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk in from the outside." He then narrowed it to rooms the public could enter.
 
-- **No evidence of the inside, no inside.** Keep the doors closed. The one exception is an open archway or the like, where something has to be there: keep that plain. Simon, the same day.
+- **No evidence of the inside, no inside.** Keep the doors closed, and put darkness, a blind or a curtain behind the glass. The one exception is an open archway or the like, where something has to be there: keep that plain. Simon, the same day.
 - **Rooms the public could enter, and that we have evidence of,** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
 - **Other rooms**, such as the shops on the bridge, are built with what a photograph shows of them from outside. Nobody has to be able to go in.
 - Before you hand over a room, run `node tools/entrances.mjs` (one minute). It spreads out on foot from the bridge and shows how much of each building can be reached.
@@ -119,7 +119,6 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | [South esplanade](places/south-esplanade.md) | Wine towers, galleries and pavilions south of z 120 |
 | [Cours-la-Reine](places/cours-la-reine.md) | Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium, the Concorde gate |
 | [Pavillon du Vitrail](places/vitrail.md) | The dark hall of stained glass on the south quay, and which windows may be shown |
-| [Club des architectes](places/club.md) | Tournon's pavilion on its terrace, plot 97, with the mosaic fountains and Gruber's window |
 | [Italy and the outer pavilions](places/italy-and-outer.md) | Italy, L'Esprit Nouveau, the Halte-relais, the regions |
 | [River and city](places/river-and-city.md) | The Seine, Paris around the site, the sky, the view from above |
 

@@ -1,3 +1,4 @@
+import { facing as townFacing, level, townFoot, towns } from './backdrop/concordePlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
@@ -263,11 +264,28 @@ export const stuffs = {
   celadon: { colour: 0x4a625d, bloom: 0x93a8a2, hollow: 0x1a2927, roughness: 0.34, metalness: 0, weather: 0.6 },
   // Colonial Art: green glaze and the dark timber (A46139S).
   jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
-  // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: { colour: 0x4b5555, bloom: 0xbcc2bc, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },
   // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
   wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
-  treacle: { colour: 0x20150f, bloom: 0x565a56, hollow: 0x0e0a07, roughness: 0.2, metalness: 0, weather: 1, runs: 0.5 },
+  // Runs of pale glaze over a dark body: the elephants of the court (A46203S). The runs are
+  // in each cast's tone map (tools/sculpture/plate/glaze.py), so nothing is added here.
+  drip: {
+    colour: 0x95a3a4,
+    bloom: 0x95a3a4,
+    hollow: 0x1d2323,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
+  treacle: {
+    colour: 0x5a4a3c,
+    bloom: 0x5a4a3c,
+    hollow: 0x120c08,
+    roughness: 0.18,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x5c4a40,
@@ -308,9 +326,11 @@ export const toned = new Set<string>([
   'clichy-sword',
   'lawn-nude',
   'clichy-marble',
+  'court-elephant',
+  'court-elephant-tusks',
 ])
-// Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
-const FRONT: [string, number, number][] = [
+// Figure, metres right of the axis, metres up and scale. Made by tools/sculpture/frieze.py.
+const FRONT: [string, number, number, number?][] = [
   ['rock', 0.0, 0.05],
   ['labourer', -3.127, -0.013],
   ['craftsman', -2.16, 0.09],
@@ -322,7 +342,8 @@ const FRONT: [string, number, number][] = [
   ['mother', 3.3, 0.153],
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
-// the low openings, where A47136S shows about three robed heads in each.
+// the low openings, where A47136S shows about two robed heads and
+// a wreath (belgianCrown.ts) in each.
 const SIDE: [string, number, number, number?][] = [
   ['mantle', 2.08, 0.32, 1.08],
   ['walkers', 4.6, 0.32, 1.06],
@@ -330,9 +351,9 @@ const SIDE: [string, number, number, number?][] = [
   ['greeting', 7.4, 0.32],
   ['old-woman', 9.4, 0.32],
   ['mother', 12.15, 0.32],
-  ['old-woman', 1.75, -0.7, 0.45],
-  ['mother', 2.45, -0.7, 0.42],
-  ['labourer', 4.6, -0.7, 0.42],
+  ['old-woman', 1.5, -0.7, 0.45],
+  ['mother', 2.04, -0.7, 0.42],
+  ['labourer', 4.9, -0.7, 0.42],
   ['old-woman', 5.6, -0.7, 0.45],
   ['mother', 6.5, -0.7, 0.42],
   ['leaning', 7.5, -0.7, 0.4],
@@ -584,6 +605,7 @@ const placed: Site[] = [
     ),
   ),
   ...belgianFrieze(),
+  ...cities(),
 ]
 
 // Not good enough from every side yet (critique/round.md), so their places stay
@@ -599,8 +621,25 @@ const resting = new Set([
   'club-elements',
   'court-garland',
   'petit-venus',
+  'concorde-bordeaux',
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
+
+// The seated towns round the Place de la Concorde. Bordeaux and Nantes, 40 m from
+// the gate, are cast from Blancard's photographs of 1890. The other six are a
+// hundred metres off and more, and repeat one of these two until they have their own.
+function cities(): Site[] {
+  return towns.map((town) => ({
+    name: 'Place de la Concorde · ' + town.name[0] + town.name.slice(1).toLowerCase(),
+    cast: 'concorde-bordeaux',
+    stuff: 'stone',
+    x: town.at[0],
+    y: level + townFoot,
+    z: town.at[1],
+    facing: -townFacing(town).bearing,
+    reach: 60,
+  }))
+}
 
 function elephant(
   cast: string,
@@ -761,7 +800,7 @@ function belgianFrieze(): Site[] {
       reach: side ? 45 : 90,
     }
   }
-  const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
+  const front = FRONT.map(([cast, across, up, scale]) => ({ ...site(cast, across, up, 0, 0), ...(scale && { scale }) }))
   const sides = [-90, 90].flatMap((side) =>
     SIDE.map(([cast, depth, up, scale]) => ({
       ...site(cast, Math.sign(side) * (depth - 7.14), up, 0, side),

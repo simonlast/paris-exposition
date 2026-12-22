@@ -6851,7 +6851,9 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/89208e328c54a4f106271d5f4f8f19fa",
   "supports": [
-   "37a"
+   "37a",
+   "37b",
+   "garden-sevres"
   ]
  },
  "A47209": {

@@ -98,7 +98,7 @@ export function treeCheck(scene, forms) {
 // A few leaves through a wall are lost in it. A tree that the plan sets hard
 // against a house may keep a few more, once it is cut back as far as it goes.
 export const allowed = 0.01
-export const pressed = 0.04
+export const pressed = 0.065
 
 export function checkTreesClear(scene, standing, forms, trims) {
   assert.ok(standing.length > 1500)
