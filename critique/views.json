@@ -16882,9 +16882,77 @@
  "A47186S": {
   "owner": "Gates and toy village",
   "matters": 3,
-  "next": "",
+  "next": "The roof over the shop is a low, almost straight slope with a sagging clay rim. The photograph shows a tall, lumpy dome that swells above a straighter, rough, stained rim.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The roof over the shop is a low, almost straight slope with a sagging clay rim. The photograph shows a tall, lumpy dome that swells above a straighter, rough, stained rim.",
+     "The shop window reads as an open hole with cartoon dolls. The photograph has glass with hard white and blue reflections over dark, bulky contents.",
+     "The shops on the right have fat blue slabs, blunt posts and empty green pots. The photograph shows thin, dark, curved brackets under a dark awning, and tall, pale spires.",
+     "The mill has a near-black ball for a cap and full rings of colour. In the photograph it has a smaller brown dome and a large pale arched shape with a short green patch; the cottage below has a pale diamond pattern on its red wall.",
+     "The left panel of the pier shows only the end of one line of its sign; the photograph has a framed sign with three lines. A big green flowerpot hangs where the photograph has a small dark box.",
+     "The gravel is a pale, smeared sheet and the steps are smooth kerbs. The photograph shows coarse, speckled gravel and dark, weathered risers."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 case and lettering",
+      "real": false,
+      "true": false,
+      "worst": "Open hole with cartoon dolls"
+     },
+     {
+      "name": "02 shell of the roof",
+      "real": false,
+      "true": false,
+      "worst": "Low slope instead of a lumpy dome"
+     },
+     {
+      "name": "03 mill and lamps",
+      "real": false,
+      "true": false,
+      "worst": "Near-black ball for a cap"
+     },
+     {
+      "name": "04 banded pier",
+      "real": false,
+      "true": false,
+      "worst": "Sign cut to one letter"
+     },
+     {
+      "name": "05 shops at the right",
+      "real": false,
+      "true": false,
+      "worst": "Fat blue slabs for brackets"
+     },
+     {
+      "name": "06 lane of gravel",
+      "real": false,
+      "true": false,
+      "worst": "Smeared sheet without stones"
+     },
+     {
+      "name": "07 steps",
+      "real": false,
+      "true": false,
+      "worst": "Smooth pale kerbs"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-15",

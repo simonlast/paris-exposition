@@ -289,3 +289,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47249S, the gate on the rue Fabert                  | release 21            | first critique  |               |                | 3: smooth wall, branch in the way, sparse lattice                            |
 | A47245S, the painted arch of the toy village         | release 20            | first critique  |               |                | 3: blue bands on the arch, roof edge over the lamp, wide pickets             |
 | A47196S, the toy village from the north arch         | release 20            | first critique  |               |                | 3: left pavilion's sculpted roof and sign missing, yard fence open           |
+| A47186S, the lane of the toy village                 | release 20            | first critique  |               |                | 3: low roof for a lumpy dome, open window, fat blue awnings                  |

@@ -196,6 +196,38 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.
 
+## A47186S
+
+**Lane of the toy village** · matters 3 of 5
+
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47186S.webp" width="300" alt="Photograph A47186S"> | <img src="../../critique/pictures/A47186S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47186S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47186S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 46 | 47 | 47 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The roof over the shop is a low, almost straight slope with a sagging clay rim. The photograph shows a tall, lumpy dome that swells above a straighter, rough, stained rim.
+2. The shop window reads as an open hole with cartoon dolls. The photograph has glass with hard white and blue reflections over dark, bulky contents.
+3. The shops on the right have fat blue slabs, blunt posts and empty green pots. The photograph shows thin, dark, curved brackets under a dark awning, and tall, pale spires.
+4. The mill has a near-black ball for a cap and full rings of colour. In the photograph it has a smaller brown dome and a large pale arched shape with a short green patch; the cottage below has a pale diamond pattern on its red wall.
+5. The left panel of the pier shows only the end of one line of its sign; the photograph has a framed sign with three lines. A big green flowerpot hangs where the photograph has a small dark box.
+6. The gravel is a pale, smeared sheet and the steps are smooth kerbs. The photograph shows coarse, speckled gravel and dark, weathered risers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 case and lettering | fail | fail | Open hole with cartoon dolls |
+| 02 shell of the roof | fail | fail | Low slope instead of a lumpy dome |
+| 03 mill and lamps | fail | fail | Near-black ball for a cap |
+| 04 banded pier | fail | fail | Sign cut to one letter |
+| 05 shops at the right | fail | fail | Fat blue slabs for brackets |
+| 06 lane of gravel | fail | fail | Smeared sheet without stones |
+| 07 steps | fail | fail | Smooth pale kerbs |
+
+**Next:** The roof over the shop is a low, almost straight slope with a sagging clay rim. The photograph shows a tall, lumpy dome that swells above a straighter, rough, stained rim.
+
 ## A45673S
 
 **Patio of the Porte Saint-Dominique-Constantine** · matters 3 of 5
@@ -318,12 +350,3 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 |---|---|---|
 | <img src="../../public/photos/thumbs/A73233X.webp" width="300" alt="Photograph A73233X"> | <img src="../../critique/pictures/A73233X/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73233X/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 45 | 45 |
-
-## A47186S
-
-**Lane of the toy village** · matters 3 of 5
-
-| Photograph | release 15 | release 16 | release 17 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47186S.webp" width="300" alt="Photograph A47186S"> | <img src="../../critique/pictures/A47186S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47186S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47186S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 46 | 47 | 47 |
