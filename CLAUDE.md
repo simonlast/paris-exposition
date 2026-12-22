@@ -8,7 +8,8 @@ Read these before you start. They are short.
 2. [Expert areas](crafts/README.md), if you make a statue, carving, painting, garment, shop display, tree or garden. Use the best method there.
 3. [The page for the place](docs/README.md#places) you are changing. It lists settled positions, traps and what is open.
 4. [Climb and grow](critique/README.md): which photograph to improve or locate next, and how each view has changed.
-5. Search what was tried: `grep -ril <word> log docs crafts research LOG.md`.
+5. [What counts in a comparison](critique/rules.md): what to ignore in a photograph, which version we chose where photographs disagree, and how we grade.
+6. Search what was tried: `grep -ril <word> log docs crafts research LOG.md`.
 
 ## Rules
 

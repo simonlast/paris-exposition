@@ -122,7 +122,7 @@
 
 1. Leaves overhead: the photograph has open branches with sunlit yellow-green leaves and sky between them, leaving the porch, roof edge and column tops clear. The scene has a heavy, near-black mass hanging across the middle that hides the top half of the building.
 2. Light: the photograph has a deep shadow on the side wall against a brilliant white porch edge and sunlit grass. The scene is evenly dull, with a pale grey wall, dark flat grass and no strong sun on the porch.
-3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler.
+3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler. *Does not count: the fallen leaves.*
 
 ## A46150S
 
@@ -242,6 +242,6 @@
 
 **release 8, first look: 2 of 4 off**
 
-1. Trees: the photograph has a full tree directly behind the statue and between the towers, and light, twiggy autumn crowns on both sides. The scene leaves bare sky behind the statue and has solid, dark green masses at the sides.
+1. Trees: the photograph has a full tree directly behind the statue and between the towers, and light, twiggy autumn crowns on both sides. The scene leaves bare sky behind the statue and has solid, dark green masses at the sides. *Does not count: the autumn crowns. The missing tree still counts.*
 2. Low gate posts on both sides: the photograph shows close ranks of stone posts with several tall blocks overlapping at right. The scene has a thin, evenly spaced single row with black railings and far fewer tall blocks; the tall ornate street lamp at right is also missing.
 3. Foreground: the photograph shows one plain, even road up to a straight kerb. The scene has a pale curved path between two dark grey areas with hard edges, which draws the eye and is not in the photograph.

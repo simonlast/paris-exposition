@@ -17,7 +17,7 @@
 
 1. The whole foreground is missing. The photograph has two tram tracks on gravel with a tram, a stone kerb and a sloping railing from the lower left to the right; the scene has only open water and a bare paved ledge at the far right.
 2. The camera is misplaced: it seems to stand too far out over the river. The quay should fill the lower right half, but in the scene it is a thin strip at the right edge, and the bridge shows its full span to the right bank.
-3. At right the photograph has large dark tree trunks with bare branches, a lamp post, rubble and a stone wall, with scaffolding and a stone pier behind. The scene has a clean wall with a glazed building above it, and no trunks, pier or scaffolding.
+3. At right the photograph has large dark tree trunks with bare branches, a lamp post, rubble and a stone wall, with scaffolding and a stone pier behind. The scene has a clean wall with a glazed building above it, and no trunks, pier or scaffolding. *Does not count: the bare trees, rubble and scaffolding. The pier behind still counts.*
 
 ## A45418
 
@@ -61,7 +61,7 @@
 **release 8, first look: 2 of 4 off**
 
 1. Right bank behind the columns: the photograph has a tall painted panel or gateway between the columns and the ornate roof of a large palace-like building at far right. The scene has plain apartment blocks and round trees instead.
-2. Bridge end at right: the photograph shows a second arch under the near column, in stone that continues to the right behind timber scaffolding. The scene has a blank wall there, darker brown posts and a row of bright green bushes that the photograph does not have.
+2. Bridge end at right: the photograph shows a second arch under the near column, in stone that continues to the right behind timber scaffolding. The scene has a blank wall there, darker brown posts and a row of bright green bushes that the photograph does not have. *Does not count: the scaffolding.*
 3. Barges and gilding: the photograph has a near barge painted all over in pale mixed colours, dark low planting and pale, dull gold horses. The scene has a solid red hull with a few yellow rings, bright green planting and strong orange-gold statues. The column carving is also reduced to thin, simple shapes.
 
 ## A45420S

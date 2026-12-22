@@ -1,0 +1,71 @@
+// Draws trial cameras for a photograph that is not located yet, with the scene
+// position behind every pixel. See critique/README.md, "Locating a photograph".
+//
+//   node tools/locate.mjs <folder>
+//
+// Watches <folder> for <name>.json files that hold one camera: id, x, z, yaw,
+// pitch, fov, shift, eye, aspect, and long for a picture other than 1200 pixels. For each it writes <name>.jpg and <name>.xyz
+// (three 32-bit floats a pixel, top row first) and <name>.size.json. Loading the
+// scene takes a minute or two, each camera a few seconds. A file named stop ends it.
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+
+const folder = process.argv[2]
+if (!folder) {
+  console.error('node tools/locate.mjs <folder>')
+  process.exit(1)
+}
+const long = 1200
+mkdirSync(folder, { recursive: true })
+const server = await createServer({
+  logLevel: 'silent',
+  server: { host: '127.0.0.1', port: 5290, hmr: false, ws: false, watch: null },
+  cacheDir: join(tmpdir(), 'locate'),
+})
+await server.listen()
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+})
+const page = await browser.newPage({ viewport: { width: long + 100, height: long + 100 } })
+page.setDefaultTimeout(600000)
+page.on('pageerror', (e) => console.error(e.message))
+const url = server.resolvedUrls.local[0] + 'locate.html'
+await page.route(url, (r) =>
+  r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
+)
+await page.goto(url)
+await page.evaluate(async () => {
+  const { start } = await import('/tools/locatePage.js')
+  window.locate = await start(document.querySelector('#view'))
+})
+console.log('ready')
+
+const done = new Map()
+while (!existsSync(join(folder, 'stop'))) {
+  for (const file of readdirSync(folder)) {
+    if (!file.endsWith('.json') || file.endsWith('.size.json')) continue
+    const path = join(folder, file),
+      time = statSync(path).mtimeMs
+    if (done.get(file) === time) continue
+    const name = path.slice(0, -5)
+    done.set(file, time)
+    try {
+      const view = { y: 1.72, pitch: 0, shift: 0, eye: 1.55, fov: 38, ...JSON.parse(readFileSync(path)) }
+      const r = await page.evaluate(([v, l]) => window.locate(v, l), [view, view.long ?? long])
+      writeFileSync(name + '.jpg', Buffer.from(r.picture.split(',')[1], 'base64'))
+      writeFileSync(name + '.xyz', Buffer.from(r.points, 'base64'))
+      writeFileSync(name + '.size.json', JSON.stringify({ w: r.w, h: r.h, ground: r.ground }))
+      console.log(file)
+    } catch (e) {
+      console.error(file, e.message)
+    }
+  }
+  await wait(500)
+}
+await browser.close()
+await server.close()

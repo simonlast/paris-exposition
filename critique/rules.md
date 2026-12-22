@@ -1,0 +1,67 @@
+# What counts in a comparison
+
+Every critic, judge and improver gets this page whole. It says what to ignore, what to do when photographs disagree, and how to grade. The rules marked *proposed* are ours. The rest are Simon's, 22 December 2026.
+
+## The scene we are making
+
+One dry summer day in 1925. It has not rained for a few days, and the exposition is finished, open and empty of people. Pools, fountains and the river hold water, and nothing else is wet.
+
+## What does not count
+
+Never call these a difference, in either direction, and never add them to the scene.
+
+- People.
+- Rain, wet or damp ground, puddles, and reflections in wet paving.
+- Mess: litter, trash on the ground.
+- The time of day: where the sun stands, which side is lit, how long the shadows are, how warm the light is, and what the clouds do.
+- A detail settled the other way in the [list of choices](#when-photographs-disagree).
+- *Proposed:* building works and seasons. Scaffolding, crates, rubble, demolition, bare trees, autumn leaves.
+- *Proposed:* passing things. Cars, carts, boats under way.
+- *Proposed:* the camera and the plate. Blur, grain, haze, lens distortion, scratches, stains, retouching, and colour added by hand.
+- *Proposed:* colour, when the photograph is black and white. Take colour from an autochrome, a written source or a surviving piece. Light against dark still counts.
+
+A photograph with some of these in it stays useful. Ignore them, and judge the rest.
+
+## What still counts
+
+*Proposed.* The list above is no excuse for these.
+
+- Whether the light behaves: shade that is not dead grey, soft shadow edges, contact where things meet the ground, glass that reflects.
+- Wear and irregularity: worn paving, uneven grass, messy planting that hangs over an edge, marks on a wall.
+- Artful clutter: what stands in a shop window and how, chairs left at an angle.
+- Furniture, pots, signs, lamps and moored boats that belonged to the place.
+- Trees and shrubs: where they stood, how large, how dense in summer.
+
+## When photographs disagree
+
+The exposition changed between May and October. Where two photographs show a thing differently, pick the version we like better.
+
+1. One choice for each thing, used in every view. Never one version for one camera and another for the next.
+2. *Proposed:* the version must be in a photograph. Prefer the one with the richer detail, as long as our choices could have stood there together.
+3. Write it here in the same branch, with the photographs on each side. The place's owner decides.
+4. A critic does not mark down a choice in this list. A new conflict goes to the owner, not into the rating.
+
+| Thing | One version | The other | We show | Why |
+|---|---|---|---|---|
+| Hôtel du Collectionneur, sign on the roof | `RUHLMANN` in open letters over the front: A45579S, A45580S, 22 June | No sign: CNAM-II-41, undated. A45494, 18 June, has none over the front yet, and what looks like a man is at work on the side one | The sign | Richer. Both June plates of the front have it, and its frame is still there in September (A46728S) |
+| Walk beside the Lambert garden | Six chairs along the kerb: A45593S, June | Clear: A47096S, September | Clear | It shows the slabs and the moulded kerb |
+| Primavera, name over the door | `PRI…` in raised letters: A47102S, A47103S, September | Bare canopy in other photographs | The name | Richer. The letters after `PRI` are inferred |
+
+Still to be chosen: the deck of the barge Amours, with turned groups of chairs in June (A45420S) and tight rows in September (A47104S).
+
+## How to grade
+
+Grade each part that the photograph shows, then the whole. Skip a part that it does not show. Use half steps.
+
+| Part | 0: passes for the photograph | 1: close | 2: plainly a render | 3: large faults | 4: barely the same |
+|---|---|---|---|---|---|
+| **Layout** | Everything stands where it should | A small thing missing or slightly off | Several things missing, extra or shifted | A building or tree mass is wrong, or something blocks the view | Another place |
+| **Shape** | Outlines, depth and joins hold up enlarged | Right, a little soft or simple | Right mass, simplified parts, edges too clean | Wrong proportions, parts that float or cut into each other | Boxes |
+| **Art and lettering** | The same work, line for line | The same work with fine detail lost | Recognisable but blurred, thick or simplified | A crude copy, or another picture | Missing or invented |
+| **Materials** | Stone, metal, glass and ground read as themselves close up | Right, slightly too even | Smooth or repeating, glass without reflections | One flat colour, or the wrong material | No surface at all |
+| **Planting** | Dense, irregular, right kind and size | Right mass, some leaves too alike | Thin, tidy or repeating | Cut-outs, spikes or bare gaps | Missing |
+| **Light** | Behaves as light would at that place | Slightly flat | Shade too grey, or shadow edges too hard | Dead shade, or no contact with the ground | Unlit |
+
+**The whole** is not the average. It is how soon someone who knows the photograph would see that this is a render. Large faults in the middle of the picture weigh most, and one part at 3 or more there keeps the whole at 2 or more.
+
+The finds matter more than the numbers. Two critics can differ by a point on the whole and still name the same faults.

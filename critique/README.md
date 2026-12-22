@@ -15,6 +15,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 
 | Page | What it holds |
 |---|---|
+| [What counts](rules.md) | What to ignore, which version we chose where photographs disagree, and how to grade |
 | [Climb](climb.md) | All located photographs, the most left to gain first |
 | [Grow](grow.md) | Photographs to locate, the most useful first |
 | `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
@@ -23,11 +24,11 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 ## One round
 
 1. **Draw.** `node tools/matchScore.mjs <id> --size=1400 --out=.test/critique/<round>` with main merged in.
-2. **Criticise.** A fresh agent gets the photograph, the current render and the critic's brief below, and nothing else. The craft pages, the maker's reasoning, the scores and Simon's comments would tell it what to find.
+2. **Criticise.** Two or three fresh agents, who do not see each other's answers, each get the photograph, the current render, the critic's brief below and [what counts](rules.md), whole. Nothing else: the craft pages, the maker's reasoning, the scores and Simon's comments would tell them what to find. Keep what at least two of them name, and any single find that you can plainly see in the picture yourself.
 3. **Improve.** The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
-4. **Judge.** `node tools/blind.mjs <photo> <old> <new> <folder>` makes two pictures, A and B, in random order. Another fresh agent says which is closer to the photograph and why. The key stays out of its folder, in the file the tool names.
+4. **Judge.** `node tools/blind.mjs <photo> <old> <new> <folder>` makes two pictures, A and B, in random order. Another fresh agent, also with [what counts](rules.md), says which is closer to the photograph and why. The key stays out of its folder, in the file the tool names.
 5. **Keep or drop.** The new version stays only if the judge picks it and nothing else got worse. A tie goes to the old version.
-6. **Write.** Add the verdict to the view in `views.json` with its release, who judged (`round 1`), the rating, the finds and whether the new version was `kept`. Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
+6. **Write.** Add the verdict to the view in `views.json` with its release, who judged (`round 1`), the grade of each part (`parts`), the rating of the whole (`off`), the finds and whether the new version was `kept`. Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
 
 Stop after three rounds, or sooner when a round is lost or the critic finds nothing large. Then take the next photograph.
 
@@ -35,17 +36,23 @@ Stop after three rounds, or sooner when a round is lost or the critic finds noth
 
 > The first picture is a photograph from 1925. The second is a computer reconstruction from the same place. Your job is to find what gives the reconstruction away.
 >
-> Look at both whole, then go through them in the same nine tiles, zoomed in. Compare: what is missing, extra or blocking the view; shape and proportion; outlines and sharpness; the texture and variation of each surface; openwork and patterns; parts that cut into each other; glass and reflections; lettering; light and the softness of shadows; plants; colour.
+> Read the page on what counts first, and stay inside it. Do not guess at what the photograph does not show.
 >
-> Do not count people, damage to the photographic plate, or grain. Do not guess at what the photograph does not show.
+> Look at both whole, then go through them in the same nine tiles, zoomed in. Compare what is missing, extra or blocking the view, shape and proportion, outlines, surfaces, plants and light. Then answer these five one by one, because they are easy to miss:
 >
-> Name the five differences that matter most, largest first. For each give: where it is in the picture, what the photograph shows, what the reconstruction shows, and what would have to change. Then say in one line what already holds up, and rate how far off it is from 0 (could pass for the photograph) through 2 (right scene, plainly a render) to 4 (barely the same place).
+> 1. Joins: does any part float, cut into another, or meet it oddly?
+> 2. Glass: is it there, does it reflect, and can you see depth behind it?
+> 3. Gratings, railings and patterns: is it the same pattern, with the same number of parts?
+> 4. Lettering and art: the same letters and the same picture, or a simple copy?
+> 5. Materials: what would you say each large surface is made of, in each picture?
+>
+> Name the five differences that matter most, largest first. For each give: where it is in the picture, what the photograph shows, what the reconstruction shows, and what would have to change. Then say in one line what already holds up. Grade each part and the whole from 0 to 4 with the table on that page.
 >
 > Do not be kind, and do not soften anything. If something looks like a simple copy of a real work of art, say so.
 
 ## The judge's brief
 
-> The first picture is a photograph from 1925. A and B are two attempts to reconstruct it. Which is closer to the photograph? Look at the whole and then zoom in. Answer A, B or no real difference, and give the two reasons that decided it. Say if either one is worse in some part.
+> Read the page on what counts first, and stay inside it. The first picture is a photograph from 1925. A and B are two attempts to reconstruct it. Which is closer to the photograph? Look at the whole and then zoom in. Answer A, B or no real difference, and give the two reasons that decided it. Say if either one is worse in some part.
 
 ## At each release
 
@@ -63,7 +70,7 @@ Only views that the release changed get a new picture. If the pages conflict in 
 
 1. **Guess.** Read the caption, then look for something with a known place: a roof, a lamp, a tower, a kerb. Note the guess and how sure you are.
 2. **Compare.** If an existing view stands within a few metres and looks the same way, leave the photograph out and say so.
-3. **Fit.** Follow [finding positions](../docs/places/positions.md#adding-a-photo-comparison). Tie the fit to at least one point measured from another source.
+3. **Fit.** Follow [finding positions](../docs/places/positions.md#adding-a-photo-comparison). Tie the fit to at least one point measured from another source. `node tools/locate.mjs <folder>` draws trial cameras and gives the place in the scene behind every pixel, so matched points can be solved for the camera.
 4. **Read the misses.** Points that will not line up usually mean that the scene is wrong. Send what you measured to the place's owner.
 5. **Add it.** Put the camera in the survey file for that place, run `npm run sources`, and draw its first picture for the record. It then joins the climb.
 
@@ -77,12 +84,12 @@ Tried on 22 December 2026 on three views of release 8 that Simon had commented o
 | A45489, wine tower | Too much grey concrete, a curved window cut oddly into the wall, wrong grating, unrealistic foliage | Foliage, and grey, dead shade. Only hinted at the window, and missed the grating. Also: no gravel, a missing bench and a misplaced pergola |
 | A45415, sculpture court | Painting lacks detail and looks dirty | Yes. Also: the wing beside the painting is the wrong building, and the big trees are missing |
 
-So it finds most of what he sees and several large things nobody had listed. It is weak on openwork and on parts that cut into each other, and the brief now names both. One rating is only good to about a point: two critics gave A47096S 3 and 1.5. Trust the finds more than the number.
+So it finds most of what he sees and several large things nobody had listed. It is weak on openwork and on parts that cut into each other, and the brief now asks about both. One rating is only good to about a point: two critics gave A47096S 3 and 1.5. Trust the finds more than the number.
 
 ## Rules
 
 - Use a new agent for each critique and each judgement. One that saw the last round defends it.
-- Let critics disagree. Keep both objections instead of averaging them.
+- Do not average critics who disagree. Look at the picture and decide.
 - Outline scores catch regressions. They do not decide a round.
 - Do not criticise a photograph while its owner is rebuilding it.
 - Older reviews in [research/reviews](../research/reviews) used the same idea. [West](../research/reviews/west.md) is a good example.

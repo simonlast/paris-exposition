@@ -47,7 +47,7 @@
 
 1. The view through the gate is wrong. The photograph shows a dark recess closed by a wall with a darker panel, and dark low walls between the piers; the scene has an open gateway onto sky, distant trees and a lamp.
 2. The gate itself is wrong in detail. The photograph shows ribbed inner piers, a deep projecting canopy with cut corners and a wide relief of seven upright, separate figures; the scene has plain flat inner piers, a thin flat top and a narrower panel with five leaning, bloated figures, repeated on the next gate.
-3. The surroundings and light differ. The photograph shows pale, brightly lit piers, bare trees behind, and a building and lamp at left; the scene has dark grey piers in shade, a leafy branch covering the right side, and a distant hall with a horse group. The camera also seems lower and too far left, so the row of piers bunches up.
+3. The surroundings and light differ. The photograph shows pale, brightly lit piers, bare trees behind, and a building and lamp at left; the scene has dark grey piers in shade, a leafy branch covering the right side, and a distant hall with a horse group. The camera also seems lower and too far left, so the row of piers bunches up. *Does not count: the bare trees and which side the sun is on.*
 
 ## A46137S
 
@@ -121,7 +121,7 @@
 **release 8, first look: 3 of 4 off**
 
 1. A tall striped flagpole with side posts stands in the foreground and cuts across the building's side wall and window. The photograph has no such pole there, only a pale lamp post further left.
-2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky.
+2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
 3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
 
 ## A47919S
@@ -137,7 +137,7 @@
 
 1. The centre above the door has lost its sculpture and lettering. The photograph shows two standing statues, a long carved inscription and two winged figures; the scene has two empty dark slots and blank slabs.
 2. The two round carved reliefs low on the side walls, the row of small heads under the roofline and the word ITALIA over the door are missing, leaving plain wall.
-3. Seven small potted ball-shaped trees stand along the steps where the photograph has only stacked chairs and tables. The trees at the sides are in thick dark leaf instead of bare, and the damp, marked dark ground is a blank pale surface.
+3. Seven small potted ball-shaped trees stand along the steps where the photograph has only stacked chairs and tables. The trees at the sides are in thick dark leaf instead of bare, and the damp, marked dark ground is a blank pale surface. *Does not count: the bare trees and damp ground. The potted trees still count.*
 
 ## A45536
 

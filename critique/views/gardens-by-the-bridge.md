@@ -35,7 +35,7 @@
 **release 8, first look: 2.5 of 4 off**
 
 1. The statue at right is a crude dummy and too large. The photograph shows a slim bronze mother with a bent head, hair, face and modelled limbs leaning to her child; the scene has an upright blob with an egg head, no face and no hands.
-2. The tall plants at lower left look like cut-outs. The photograph shows a soft, dense mass of fine pale flower spikes; the scene has bare thin stalks with large flat separate leaves and pale discs. The zigzag flower tub and row of chairs behind are lost.
+2. The tall plants at lower left look like cut-outs. The photograph shows a soft, dense mass of fine pale flower spikes; the scene has bare thin stalks with large flat separate leaves and pale discs. The zigzag flower tub and row of chairs behind are lost. *Does not count: the row of chairs, which we chose to leave out.*
 3. The display at right is wrong. The photograph shows a wide bank of potted flowers and dense bushes covering the wall, below a lighter scalloped shell with raised ribs; the scene has a narrower heap, bare flat red wall and a dark flat shell.
 
 ## A47099
@@ -80,7 +80,7 @@
 **release 8, first look: 2.5 of 4 off**
 
 1. The column's crowning figure is a tall, angular, faceted pale group on a tiered scaly base. The scene has a smooth, rounded seated doll in tan on a ring of plain blocks.
-2. The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground.
+2. The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground. *Does not count: the damp marks.*
 3. The black pavilion's frieze is a dense chain of thick overlapping rings covered in pale studs. In the scene the rings are thin, dull and widely spaced, so the band reads mostly as plain brown. The roof hedges are also shaggy and too thick instead of neatly clipped.
 
 ## A45590
@@ -111,7 +111,7 @@
 
 1. The bronze figure at left is badly made. The photograph shows a modelled woman with face, muscles, open hand and two legs; the scene has a faceless dummy with stub hands, visible cuts at hip and arms, and what looks like a single leg.
 2. The garden at left is missing its planting. The photograph shows rough grass, a big cut shrub, a hedge, dark trees and a carved white stone post in front; the scene has flat plain green, a long low fence in a different place and an open view to shops and domes.
-3. The shop windows and paving differ. The photograph shows dark reflecting glass and worn, wet, uneven paving; the scene has clear openings with a brown garment and a vase on show, and a clean regular tile grid.
+3. The shop windows and paving differ. The photograph shows dark reflecting glass and worn, wet, uneven paving; the scene has clear openings with a brown garment and a vase on show, and a clean regular tile grid. *Does not count: the wet paving. Its wear, and the glass, still count.*
 
 ## A45532S
 

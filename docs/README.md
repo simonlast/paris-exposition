@@ -67,7 +67,7 @@ This is the standing work, and it has no end. Simon asked for it on 22 December 
 
 Growing helps climbing. A new photograph often shows that a building is wrong or stands in the wrong place, and that finding goes to the place's owner.
 
-Large, obvious jobs come first, such as a missing pavilion or a method that every view needs. [The rules, the briefs and both queues](../critique/README.md).
+Large, obvious jobs come first, such as a missing pavilion or a method that every view needs. [The briefs and both queues](../critique/README.md). [What counts, and how we grade](../critique/rules.md).
 
 ## Places
 

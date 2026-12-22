@@ -47,7 +47,7 @@
 
 1. Column at right: the photograph has a large seated stone woman with a sword on the pedestal, against the shaft. The scene has no statue there at all.
 2. Carving on the same column: the photograph shows deep, tangled trophies on the shaft and a full carved group on the pedestal. The scene has simple tube-like U shapes and sprigs, and strong regular stone bands that the photograph barely shows.
-3. Ground: the photograph shows rough, gritty paving with long joint or rail lines crossing it, stones and wet patches. The scene is a smooth beige sheet with faint blurry streaks, and it fills half the picture.
+3. Ground: the photograph shows rough, gritty paving with long joint or rail lines crossing it, stones and wet patches. The scene is a smooth beige sheet with faint blurry streaks, and it fills half the picture. *Does not count: the wet patches. The gritty paving and the rails still count.*
 
 ## A45530
 
@@ -212,6 +212,6 @@
 
 **release 8, first look: 1 of 4 off**
 
-1. Pavement in front: the photograph has a pale, wet-looking terrace with streaks and a low stone step across the whole width. The scene has a dark grey asphalt pavement and a speckled granite kerb.
+1. Pavement in front: the photograph has a pale, wet-looking terrace with streaks and a low stone step across the whole width. The scene has a dark grey asphalt pavement and a speckled granite kerb. *Does not count: the wet look. The step across the front still counts.*
 2. Shop frame: the photograph has rounded green posts on each side, set in a broad raised plaster surround. The scene has thin black and pale strips, a brown bar across the top, no green posts and only a flat wall.
 3. Relief above the door: the photograph has a crisp, crowded carving in the same warm tone as the wall. The scene's relief is cold grey against a beige wall, with softer, rubbery edges and dark outlines, and some small parts are lost.
