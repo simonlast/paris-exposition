@@ -240,7 +240,7 @@
     "animal": true
   },
   "court-garland": {
-    "shape": "ba82e42906dd87ee",
+    "shape": "35f36968da423158",
     "verdict": "fail",
     "human": true,
     "ratios": {
@@ -248,8 +248,8 @@
       "head": [14.4, 14.3],
       "headWidth": [12.9, 13.3]
     },
-    "bad": 3.5,
-    "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
+    "bad": 2.5,
+    "worst": "15: her left cheek and jaw are lumpy, eye and mouth smeared",
     "date": "2026-12-22"
   },
   "dejean-accueil": {
