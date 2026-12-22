@@ -263,18 +263,14 @@ export class Mass {
   figure(x: number, y: number, z: number, h: number, color: number, finish = Finish.stone) {
     this.at(x, y, z, 0, () => place(this, statue(x < 0), color, finish), h)
   }
-  finish(scene: T.Scene, material: T.Material, name: string) {
+  shape() {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
     g.setAttribute('normal', new T.BufferAttribute(new Int8Array(this.n), 4, true))
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
     g.setAttribute('color', new T.BufferAttribute(new Uint8Array(this.c), 4, true))
     g.setIndex(this.index)
-    const mesh = new T.Mesh(g, material)
-    mesh.name = name
-    mesh.receiveShadow = true
-    scene.add(mesh)
-    return mesh
+    return g
   }
 }
 

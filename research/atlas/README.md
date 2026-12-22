@@ -58,7 +58,9 @@ Each study compares one distinct sightline. An open structure, a boat or a skyli
 |---|---|---|
 | [Tourisme](tourism.md) and [Porte d’honneur](honour.md) | [696](../../public/photos/full/696.jpg) and [A46137S](../../public/photos/full/A46137S.jpg) | High view down the bridge axis, then the west clock at street level |
 | [Belgium](belgium.md) | [A47136S](../../public/photos/full/A47136S.jpg) | Southern flank and tower |
-| [Italy](italy.md) | [A45525](../../public/photos/full/A45525.jpg) | Four portico corners |
+| [Italy](italy.md) | [A45525](../../public/photos/full/A45525.jpg) | 18 corners of the front and north flank |
+| [Italy](italy.md) | [A47919S](../../public/photos/full/A47919S.jpg) | 18 corners of the front |
+| [Italy](italy.md) | [A45523S](../../public/photos/full/A45523S.jpg) | 13 corners of the front |
 | [Gant](gant.md) and [Lambert’s garden](lambert.md) | [A47967S](../../public/photos/full/A47967S.jpg), [A47096S](../../public/photos/full/A47096S.jpg) and [A45593S](../../public/photos/full/A45593S.jpg) | West display cases, clipped door against Pomone, rear elevation from the garden |
 | [Boats](boats.md) and [the quay edge](quay-edge.md) | [A47104S](../../public/photos/full/A47104S.jpg) and [A45420S](../../public/photos/full/A45420S.jpg) | Arches behind Amours and June landing in reverse |
 | [Riverbank](north-restaurants.md) | [A73765X](../../public/photos/full/A73765X.jpg) | Both restaurants against Italy and the Grand Palais |
