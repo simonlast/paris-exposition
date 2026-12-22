@@ -75,7 +75,7 @@ async function exercise(mobile, part = 'all') {
     }
     assert.fail(what + ' ' + JSON.stringify(await pose()))
   }
-  const onMap = (p) => p.y === 620 && p.x === 0 && p.z === 590 && p.pitch === -62
+  const onMap = (p) => p.y === 620 && p.pitch === -62
   const reload = async () => {
     const link = await address(page)
     await page.goto('about:blank')
@@ -126,25 +126,36 @@ async function exercise(mobile, part = 'all') {
 
     // Scroll from the pavement to the map and back down to a walk.
     if (!mobile) {
+      const from = await pose()
       const away = async (up) => page.mouse.wheel(0, (process.platform === 'darwin') === up ? 200 : -200)
       await page.mouse.move(720, 450)
       await away(true)
       await rest((p) => p.air === 1 && p.y > 3, 'scrolling up lifts off')
       for (let i = 0; i < 14; i++) await away(true)
       await rest(onMap, 'scrolling out arrives at the map')
-      assert.equal(await page.getAttribute('#mapBtn', 'aria-pressed'), 'true')
+      // Straight up, still facing the same way.
+      const { x, z, yaw } = await pose()
+      assert.deepEqual([x, z, yaw], [from.x, from.z, from.yaw])
       for (let i = 0; i < 16; i++) await away(false)
       await rest((p) => p.air === 0 && p.y === 1.62, 'scrolling down lands')
       const p = await pose()
-      assert.ok(walkable(p.x, p.z))
+      assert.deepEqual([p.x, p.z, p.yaw, p.pitch], [from.x, from.z, from.yaw, 0])
       assert.equal(await page.getAttribute('#exploreBtn', 'aria-pressed'), 'true')
     }
-    await click('#mapBtn')
-    await rest(onMap, 'the Map tab')
+    // Over the river a scroll goes down to the water and stays there.
+    await page.evaluate(() => (location.hash = '#0,-103,10,20,92,-8,1,-1,explore'))
+    await rest((p) => p.y === 20, 'over the river')
+    if (!mobile) {
+      for (let i = 0; i < 12; i++) await page.mouse.wheel(0, process.platform === 'darwin' ? -200 : 200)
+      await rest((p) => p.y === -6.1 && p.air === 1, 'scrolling down to the water')
+      await page.waitForTimeout(400)
+      const low = await pose()
+      assert.deepEqual([low.x, low.z, low.y, low.yaw], [-103, 10, -6.1, 92])
+    }
+    await page.evaluate(() => (location.hash = '#0,0,590,620,0,-62,1,-1,explore'))
+    await rest(onMap, 'the view from the top')
     await page.waitForFunction(
-      () =>
-        document.getElementById('title').textContent === 'The whole exhibition' &&
-        getComputedStyle(document.getElementById('mini')).visibility === 'hidden',
+      () => document.getElementById('title').textContent === 'The whole exhibition',
     )
     await shot('map')
     const size = page.viewportSize()
@@ -158,12 +169,6 @@ async function exercise(mobile, part = 'all') {
     const landed = await pose()
     assert.ok(walkable(landed.x, landed.z) && landed.z > 72 && landed.z < 560)
     await shot('landed')
-    // The small picture flies there too.
-    const mini = await page.locator('#mini').boundingBox()
-    const spot = [mini.x + mini.width * 0.46, mini.y + mini.height * 0.34]
-    if (mobile) await page.touchscreen.tap(...spot)
-    else await page.mouse.click(...spot)
-    await rest((p) => p.air === 0 && Math.abs(p.z) < 70, 'the small map')
     await click('#brand')
     await rest((p) => p.x === entry.x && p.z === entry.z, 'the name returns to the entrance')
     if (!mobile) {
@@ -172,10 +177,20 @@ async function exercise(mobile, part = 'all') {
       assert.ok(await page.isVisible('#view'))
       await page.keyboard.press('h')
       assert.ok(await page.isVisible('header'))
-      await page.keyboard.press('m')
-      await rest(onMap, 'M opens the map')
-      await page.keyboard.press('m')
-      await rest((p) => p.z === entry.z && p.y === 1.62, 'M returns')
+      // A click on the road ahead walks there, still facing the same way.
+      await page.evaluate(() => (location.hash = '#0,0.4,-215,1.62,180,6,0,-1,explore'))
+      await rest((p) => p.z === -215, 'a link opens at once')
+      const { x, z, yaw } = await pose()
+      await page.mouse.click(720, 640)
+      await rest((p) => p.z > z + 3 && p.y === 1.62 && p.air === 0, 'a click walks')
+      const there = await pose()
+      assert.ok(there.yaw === yaw && Math.abs(there.x - x) < 6 && walkable(there.x, there.z))
+      // The sky leads nowhere.
+      await page.evaluate(() => (location.hash = '#0,0.4,-215,1.62,180,6,0,-1,explore'))
+      await rest((p) => p.z === -215, 'a link opens at once')
+      await page.mouse.click(720, 120)
+      await page.waitForTimeout(300)
+      assert.deepEqual(await pose(), { x, z, yaw, y: 1.62, pitch: 6, air: 0 })
     }
     // Links made before the map became the scene.
     for (const [hash, check] of [
