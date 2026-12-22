@@ -181,25 +181,21 @@ export const letters = {
     [[2454, 55], [2540, 55], [2540, 15], [2636, 15], [2636, 300], [2543, 300], [2540, 80], [2454, 80]],
   ] as P[][],
 }
-// The rooms, inferred from the doors and windows.
+// The walls behind the windows, inferred from the doors and windows.
 export const rooms = {
   back: 11.8,
-  door: [14.9, 15.95],
   lobby: { west: 14.7 },
   loggia: { west: 14.7, north: 13.9 },
-  counter: { x: 10.6, z: 10.75, w: 3.4 },
   // The bar of the shop, whose glasses show through the open door on A47106S.
   bar: { x: 13.35, from: 13.1, to: 15.3 },
 }
 export const stair = { from: 18.7, to: 15.3, near: 15.45, count: 15 }
-// Tables of the tea room: x, z, bearing and chairs.
+// Tables behind the windows of the tea room: x, z, bearing and chairs.
 export const tables: readonly (readonly [number, number, number, number])[] = [
   [15.95, 10.35, 20, 3],
   [15.7, 8.35, 70, 3],
   [15.0, 6.95, 130, 3],
   [13.15, 7.05, 40, 3],
-  [13.4, 9.3, 100, 4],
-  [10.6, 8.7, 10, 3],
 ]
 // Square tubs with shrubs, and the folding chairs of A45617 on the street.
 export const tubs: readonly P[] = [
@@ -234,38 +230,29 @@ const solid: readonly Line[] = [
   line(saw[4], saw[6]),
   line(saw[7], saw[9]),
   line(saw[9], saw[11]),
-  part(...slant, 0, porch.door[0] + 0.02),
-  part(...slant, porch.door[1] - (porch.door[1] - porch.door[0]) / 2 - 0.03, 2.476),
+  part(...slant, 0, 2.476),
   line([porch.east - 0.15, porch.north], [porch.east - 0.15, loggia.wall[1]]),
   line([porch.east - 0.15, loggia.to + 0.05], [porch.east - 0.15, deep]),
-  line([wall.west, deep], [river.door.from + leafWide + 0.35, deep]),
-  line([river.door.to - leafWide + 0.02, deep], [21.2, deep]),
+  // Two leaves stand open as in A47106S, but nobody can go in.
+  line([wall.west, deep], [21.2, deep]),
   // The red leaf stands open against the wall.
   line([river.door.to - leafWide, river.door.z], [river.door.to - 0.07, river.door.z + 0.26]),
   line([river.show.from, wall.south + river.show.out], [river.show.to, wall.south + river.show.out]),
-  line([rooms.bar.x, rooms.bar.from], [rooms.bar.x, rooms.bar.to]),
   line([wall.west + 0.1, wall.north], [wall.west + 0.1, deep]),
-  line([wall.west, rooms.back], [rooms.door[0], rooms.back]),
-  line([rooms.door[1], rooms.back], [wall.east - 0.13, rooms.back]),
-  line([rooms.lobby.west, rooms.back], [rooms.lobby.west, deep]),
   line([rooms.lobby.west, rooms.loggia.north - 0.06], [porch.east, rooms.loggia.north - 0.06]),
   // The stair is seen but not climbed: the tea room lies under the floor it leads to.
   line([stair.from, stair.near + 0.1], [stair.to, stair.near + 0.1]),
   line([stair.from, stair.near + 0.1], [stair.from, deep]),
-  line([entry.from, entry.back], [wall.west, entry.back]),
+  line([last[0], entry.back], [wall.west, entry.back]),
   line([bay.from, entry.back], [bay.from, wall.north - bay.out]),
   line([bay.from, wall.north], [wall.west, wall.north]),
 ]
 const round: readonly (readonly [number, number, number])[] = [
   [column.x, column.z, column.r],
   ...tubs.map(([x, z]): [number, number, number] => [x, z, 0.32]),
-  ...tables.map(([x, z]): [number, number, number] => [x, z, 0.36]),
 ]
 export function tousHit(x: number, z: number, wide: number, pad = Math.min(wide, 0.25)) {
   if (x < wall.west - 0.5 || x > 22 || z < 3 || z > 18.5) return false
-  const counter = rooms.counter
-  if (Math.abs(x - counter.x) < counter.w / 2 + pad && z > counter.z - 0.33 - pad && z < rooms.back)
-    return true
   if (round.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + pad)) return true
   return solid.some(([a, b, c, d]) => {
     const [u, v] = [c - a, d - b]

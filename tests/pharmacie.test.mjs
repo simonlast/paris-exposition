@@ -4,36 +4,20 @@ import { groundHeight, walkable } from '../src/model.ts'
 import { toSite } from '../src/albert/plan.ts'
 import { pharmacie } from '../src/albert/pharmacie.ts'
 import { pharmacieInside } from '../src/albert/pharmacieRooms.ts'
-import { counter, shop } from '../src/albert/pharmaciePlan.ts'
 
 const site = (x, z) => toSite('IX', x, z)
-test('Pharmacy · in from the street by the open leaf', () => {
-  const path = [
-    [68.5, 19.17],
-    [65, 19.17],
-    [63.5, 19.8],
-  ]
-  let last = groundHeight(...site(...path[0]))
-  for (let i = 1; i < path.length; i++) {
-    const [p, q] = [path[i - 1], path[i]]
-    const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.05)
-    for (let k = 0; k <= n; k++) {
-      const at = [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]
-      assert(walkable(...site(...at)), `blocked at ${at}`)
-      const y = groundHeight(...site(...at))
-      assert(Math.abs(y - last) <= 0.21, `step of ${y - last} at ${at}`)
-      last = y
-    }
-  }
-  assert(Math.abs(last - shop.floor) < 1e-9, `ends at ${last}`)
+// No photograph shows the room behind the shop, so the door is shut.
+test('Pharmacy · up the steps to the shut door', () => {
+  assert(walkable(...site(66.7, 19)), 'blocked before the door')
+  assert(groundHeight(...site(66.35, 19)) > 0.1, 'no step')
+  assert(!walkable(...site(65.95, 19)), 'open')
 })
-test('Pharmacy · walls, the closed leaf and the counter hold', () => {
+test('Pharmacy · walls hold', () => {
   for (const at of [
     [66.4, 20.8],
     [66.4, 16.9],
     [65.95, 18.45],
     [64, 21.9],
-    [63.9, counter.z],
     [58, 21.4],
     [57, 18],
   ])

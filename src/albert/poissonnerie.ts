@@ -3,7 +3,7 @@ import { smooth } from '../jouet/parts.ts'
 import type { P } from '../outer/alsace.ts'
 import { block } from '../signs/block.ts'
 import { marble } from './mairieRooms.ts'
-import { canopy, door, kiosk, lantern, slab, wall } from './poissonneriePlan.ts'
+import { canopy, door, kiosk, lantern, wall } from './poissonneriePlan.ts'
 
 // The fishmonger's kiosk of the French village, from A47987S, A47996S and A45617: white fluted
 // corners, a flat canopy on a cove, a low glass roof, and dark panels with a fish drawn in pale lines.
@@ -512,12 +512,11 @@ function glazing(f: Form, open: number, back: number, sill: number, head: number
   if (!main) return
   f.use('oak', paint)
   f.box(door.from - cx + door.leaf, head - 0.07, z, 2 * door.leaf, 0.07, 0.06, 0.005)
-  for (const s of [-1, 1])
-    f.at((s < 0 ? door.from : door.to) - cx, 0, z - 0.02, s * 88, () => leaf(f, -s))
+  for (const s of [-1, 1]) f.at((s < 0 ? door.from : door.to) - cx, 0, z - 0.02, 0, () => leaf(f, -s))
 }
 // One leaf of the door, hung at x = 0.
 function leaf(f: Form, s: number) {
-  const w = door.leaf - 0.01
+  const w = door.leaf - 0.001
   const [low, high] = [0.085, wall.head - 0.075]
   f.use('oak', paint)
   for (const x of [0.03, w - 0.03]) f.box(s * x, low, 0, 0.06, high - low, 0.04, 0.004)
@@ -652,13 +651,13 @@ function glassRoof(f: Form) {
 // No photograph shows the room itself.
 export function poissonnerieInside() {
   const f = new Form(1210)
-  f.use('tile', 0x9b978c)
+  f.use('tile', 0x3a3935)
   const y = kiosk.floor
   const [l, r, s, n] = [west + 0.14, east - 0.14, south - 0.05, north + 0.14]
   f.quad([l, y, s], [r, y, s], [r, y, n], [l, y, n])
   const wallAt = (a: XYZ, b: XYZ) => f.quad(a, b, [b[0], 2.66, b[2]], [a[0], 2.66, a[2]])
-  f.use('tile', 0x4c5254)
-  const back = north + 0.24
+  f.use('tile', 0x1f2223)
+  const back = north + 0.3
   wallAt([l, y, back], [r, y, back])
   // Behind the piers and under the lintels.
   for (const [a, b] of [
@@ -667,15 +666,9 @@ export function poissonnerieInside() {
   ]) {
     f.box(west + 0.72, y, (a + b) / 2, 0.02, 2.59, b - a, 0)
     f.box(east - 0.72, y, (a + b) / 2, 0.02, 2.59, b - a, 0)
+    // And the ends of the piers, which look into the room.
+    const end = a > cz ? a - 0.02 : b + 0.02
+    for (const x of [west + 0.36, east - 0.36]) f.box(x, y, end, 0.72, 2.59, 0.02, 0)
   }
-  const { from, to, z, w, y: high } = slab
-  const mid = (from + to) / 2
-  f.use('tile', 0xb9b6ac)
-  f.box(mid, y, z - 0.02, to - from - 0.1, high - y - 0.05, w - 0.12, 0.004)
-  f.use('stone', 0xb8b3a8)
-  f.box(mid, high - 0.05, z, to - from, 0.05, w, 0.008)
-  f.at(0, high + 0.001, z + w / 2 - 0.006, 0, () =>
-    f.at(0, 0, 0, 0, () => marble(f, mid, -0.0, to - from - 0.02, w - 0.02, 4), -Math.PI / 2),
-  )
   return f
 }

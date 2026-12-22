@@ -513,11 +513,11 @@ function entrance(f: Form) {
     f.box(to - 0.008, 1.86, -0.23, 0.008, 0.36, 0.23, 0.002)
     f.use('plaster', 0x5e5a55)
     for (let i = 0; i < 9; i++) f.box(to - 0.0125, 1.9 + i * 0.033, -0.23, 0.001, 0.008, 0.17)
-    // Frame, the closed leaf, and the open one.
+    // Frame and both leaves, shut.
     f.use('oak', green, 0.8)
     f.box((from + to) / 2, head - 0.07, -back - 0.02, to - from, 0.07, 0.08, 0.004)
-    f.at(to - leaf / 2 - 0.005, 0, -back, 0, () => panelled(f))
-    f.at(from + 0.03, 0, -back - 0.03 - leaf / 2, 90, () => panelled(f))
+    f.at(to - leaf / 2 - 0.002, 0, -back, 0, () => panelled(f))
+    f.at(from + leaf / 2 + 0.002, 0, -back, 0, () => panelled(f))
     cross(f)
   })
 }

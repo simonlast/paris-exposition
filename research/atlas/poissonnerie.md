@@ -26,5 +26,8 @@ The two cameras differ by about 5 per cent in the heights. The scene follows A47
 ## Inferred
 
 - The west end and the back, which repeat what is seen. The back is a wall, because the shop looks dark right through.
-- The room, its dark tiles and its marble counter. The open door.
 - The fish on the panels to the river. Only the east one can be read.
+
+## Left out
+
+The inside. No picture of it is known, so the door is shut and the glass is dark.

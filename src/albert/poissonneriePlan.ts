@@ -27,23 +27,16 @@ export const lantern = {
   inset: 0.17,
   ridge: [12.27, 13.03, 3.57],
 } as const
-// The door takes the middle third of the front. Both leaves stand open (inferred).
+// The door takes the middle third of the front. Both leaves are shut.
 export const door = { from: 12.19, to: 13.11, leaf: 0.46 }
-// A marble counter runs along the back (inferred).
-export const slab = { from: 10.95, to: 14.35, z: -4.02, w: 0.6, y: 0.86 }
 
 type Line = readonly [ax: number, az: number, bx: number, bz: number]
 const { west, east, south, north } = kiosk
-const glass = south - wall.back
 const solid: readonly Line[] = [
-  [west, south, door.from - 0.1, south],
-  [door.to + 0.1, south, east, south],
-  [door.from, glass, door.from, glass - door.leaf],
-  [door.to, glass, door.to, glass - door.leaf],
+  [west, south, east, south],
   [east, south, east, north],
   [west, south, west, north],
   [west, north, east, north],
-  [slab.from, slab.z + slab.w / 2, slab.to, slab.z + slab.w / 2],
 ]
 export function poissonnerieHit(x: number, z: number, wide: number, pad = Math.min(wide, 0.25)) {
   if (x < west - 0.6 || x > east + 0.6 || z < north - 0.6 || z > south + 0.6) return false

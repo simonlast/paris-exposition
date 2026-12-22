@@ -30,8 +30,6 @@ The windows were dressed anew between 1 and 17 July. We show the goods of 17 Jul
 
 ## Inferred
 
-- The room: its counter, the colour of its walls and floor.
-- The left leaf of the door, which we leave open so that visitors can walk in.
 - The upper half of the house. Chestnuts hide it in every plate. The right edge of its gable, the block at the top and the string of bulbs are seen between leaves. The sizes of its two upper openings, the west slope and the back are guesses.
 
 ## Left out
@@ -39,3 +37,7 @@ The windows were dressed anew between 1 and 17 July. We show the goods of 17 Jul
 - Not known: what the two heads in the round holes were, and whether the cow was in relief. The ministry's print [00159190](https://pop.culture.gouv.fr/notice/memoire/00159190) (link only) shows the same board from the front with empty holes.
 - The veiled figure in the second window on the river side. It needs a carving that can be trusted.
 - A green frame on the brown roof, of which one edge shows between the leaves.
+
+## Left out
+
+The room behind the shop windows. No picture of it is known, so the door is shut and the shelves end in darkness.

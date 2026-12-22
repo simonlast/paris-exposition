@@ -35,8 +35,8 @@ export const southSide = {
   tips: [0.14, 2.27, 4.33],
   long: 4.45,
 }
-// The way in stands back between two posts. Its left leaf stands open (inferred).
-export const door = { from: 2.38, to: 3.51, back: 0.45, leaf: 0.55, head: 2.53 }
+// The way in stands back between two posts.
+export const door = { from: 2.38, to: 3.51, back: 0.45, leaf: 0.562, head: 2.53 }
 // Steps in front of the door: from, to, how far out, height.
 export const steps: readonly (readonly [number, number, number, number])[] = [
   [1.78, 3.47, 0.2, 0.15],
@@ -94,8 +94,7 @@ export const gable: { outer: readonly P[]; inner: readonly P[]; loft: readonly P
   ],
 }
 export const flowers = { from: 1.92, to: 3.2, top: 3.24, face: 3.0, tip: 2.69, out: 0.62 }
-// The counter and the shelves within (inferred, but for the shelves seen through the window).
-export const counter = { from: 62.75, to: 65.0, z: 17.35, w: 0.55 }
+// Shelves seen through the window.
 export const shelves = { x: 62.12, from: 16.1, to: 20.9 }
 
 type Line = readonly [ax: number, az: number, bx: number, bz: number]
@@ -106,12 +105,10 @@ const solid: readonly Line[] = [
   [east, south, west, south],
   [east, south, east, at(2.34)],
   [east, at(3.62), east, north],
-  // The closed leaf, and the open one against the wall beside it.
-  [inner, at(3.12), inner, at(3.62)],
-  [inner - 0.1, at(2.32), inner - 0.5, at(2.32)],
+  // Both leaves of the door are shut.
+  [inner, at(2.34), inner, at(3.62)],
   [west, north, east, north],
   [west, north, west, south],
-  [counter.from, counter.z, counter.to, counter.z],
   [house.west, house.south, house.east, house.south],
 ]
 export function pharmacieHit(x: number, z: number, wide: number, pad = Math.min(wide, 0.25)) {

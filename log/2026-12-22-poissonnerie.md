@@ -20,4 +20,4 @@ A47987S rose to 67.
 
 ## Open
 
-- The panel towards the river, and what was sold inside.
+- The panel towards the river.
