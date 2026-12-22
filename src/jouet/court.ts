@@ -24,7 +24,7 @@ const ink = 0x3c4660
 function lamp(f: Form, x: number, z: number) {
   f.at(x, 0, z, 0, () => {
     const mast = (y0: number, y1: number, a: number, b: number, colour: number) => {
-      f.use('wood', colour)
+      f.use('plaster', colour)
       const p = (s: number, y: number, i: number): XYZ => {
         const k = [
           [-1, 1],
@@ -37,9 +37,9 @@ function lamp(f: Form, x: number, z: number) {
       for (let i = 0; i < 4; i++)
         f.standing(() => f.quad(p(a, y0, i), p(a, y0, i + 1), p(b, y1, i + 1), p(b, y1, i)))
     }
-    f.use('wood', 0xd8cda2)
+    f.use('plaster', 0xd8cda2)
     f.box(0, 0, 0, 0.66, 0.16, 0.66, 0.012)
-    f.use('wood', paint.yellow)
+    f.use('plaster', paint.yellow)
     for (const [y, w] of [
       [0.16, 0.42],
       [0.25, 0.37],
@@ -51,7 +51,7 @@ function lamp(f: Form, x: number, z: number) {
     mast(3.36, 4.78, 0.205, 0.165, 0x7e8fac)
     mast(4.92, 5.3, 0.15, 0.13, 0x68779a)
     mast(5.3, 5.5, 0.13, 0.0, 0x68779a)
-    f.use('wood', paint.yellow)
+    f.use('plaster', paint.yellow)
     for (const y of [3.2, 3.29, 3.38])
       f.box(0, y, 0, y === 3.29 ? 0.25 : 0.29, 0.07, y === 3.29 ? 0.25 : 0.29, 0.016)
     for (const y of [4.74, 4.83, 4.92])
@@ -85,7 +85,7 @@ function lamp(f: Form, x: number, z: number) {
           low.push([x - nx * t, y - ny * t])
         })
         cut(f, paint.yellow, [...low, ...top.reverse()], -0.03, 0.06)
-        f.use('wood', paint.yellow, 1.05)
+        f.use('plaster', paint.yellow, 1.05)
         const ball = Array.from({ length: 9 }, (_, i) => {
           const a = -Math.PI / 2 + (i * Math.PI) / 8
           return [4.72 + 0.055 * Math.sin(a), 0.055 * Math.cos(a)]
@@ -105,7 +105,7 @@ function lamp(f: Form, x: number, z: number) {
         ]
         for (let i = 0; i < 4; i++) f.tri(lid[i], lid[(i + 1) % 4], [X, t + 0.13, 0])
         f.quad(lid[3], lid[2], lid[1], lid[0])
-        f.use('wood', paint.yellow)
+        f.use('plaster', paint.yellow)
         for (const y of [t - 0.03, t - h - 0.02]) {
           for (const e of both) {
             f.box(X, y, (e * w) / 2, w + 0.03, 0.03, 0.03)
@@ -207,13 +207,13 @@ function pavilion(f: Form) {
       f.use('plaster', paint.cream)
       f.box(0, y, -0.08, w, 1.12 - y, 0.16)
       f.box(0, 2.5, -0.08, w, under - 2.5, 0.16)
-      f.use('wood', 0xeee6cf)
+      f.use('plaster', 0xeee6cf)
       f.box(0, 1.12, -0.05, w, 0.05, 0.2, 0.006)
       for (let i = 0; i <= lights; i++)
         f.box(-w / 2 + (w * i) / lights, 1.12, -0.06, 0.13, 1.4, 0.13, 0.006)
       f.use('pane', 0xeef2ee)
       f.quad([-w / 2, 1.15, -0.03], [w / 2, 1.15, -0.03], [w / 2, 2.52, -0.03], [-w / 2, 2.52, -0.03])
-      f.use('weave', 0x55504a)
+      f.use('plaster', 0x6b645a)
       f.box(0, 1.12, -0.45, w - 0.1, 0.03, 0.7)
     })
   const wide = 4.5,
@@ -225,7 +225,7 @@ function pavilion(f: Form) {
   ] as const) {
     side(x0, z, turn, wide, 2)
     side(x1, z, turn, c.right - 14.7, 1)
-    f.use('wood', 0x8c7058)
+    f.use('plaster', 0x8c7058)
     f.at(x0, 0, z, turn, () =>
       letters(f, 'SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS', 0, 2.88, 0.004, 3.7, 0.21, 0.014, 0.004),
     )
@@ -328,7 +328,7 @@ function checks(
   const xs = outline.map((p) => p[0]),
     ys = outline.map((p) => p[1])
   const m = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]
-  f.use('wood', pale)
+  f.use('plaster', pale)
   for (let i = -9; i <= 9; i++)
     for (let j = -9; j <= 9; j++) {
       const co = Math.cos(lean),
@@ -383,7 +383,7 @@ function gardenFences(f: Form) {
       0.02,
     )
     figure(f, holes, place, 0.024)
-    f.use('wood', 0x7d95b8)
+    f.use('plaster', 0x7d95b8)
     for (const [a, b] of [
       [
         [494, 1094],
@@ -421,7 +421,7 @@ function gardenFences(f: Form) {
       [[535, 797], [534, 836], 0xc7a63a, 0.007],
       [[516, 836], [558, 834], 0xc7a63a, 0.007],
     ] as const) {
-      f.use('wood', c)
+      f.use('plaster', c)
       const [p, q] = [place([...a]), place([...b])]
       f.bar([p[0], p[1], 0.05], [q[0], q[1], 0.05], 0.006, w)
     }
@@ -452,7 +452,7 @@ function gardenFences(f: Form) {
       man,
       0.02,
     )
-    f.use('wood', 0x7f92b8)
+    f.use('plaster', 0x7f92b8)
     for (const [x, y] of [
       [790, 846],
       [816, 862],
@@ -467,7 +467,7 @@ function gardenFences(f: Form) {
       )
       f.slab(p, 0.034, 0.004)
     }
-    f.use('wood', 0x7f92b8)
+    f.use('plaster', 0x7f92b8)
     for (const y of [1222, 1242, 1262])
       f.slab(
         [
@@ -479,7 +479,7 @@ function gardenFences(f: Form) {
         0.036,
         0.003,
       )
-    f.use('wood', 0x2f2d2c)
+    f.use('plaster', 0x2f2d2c)
     for (const [a, b] of [
       [
         [798, 855],
@@ -519,7 +519,7 @@ function gardenFences(f: Form) {
         0.052,
         0.022,
       )
-      f.use('wood', 0x4b5c78)
+      f.use('plaster', 0x4b5c78)
       const p = goose([1530, 1143])
       f.slab(
         Array.from({ length: 10 }, (_, i) => [
@@ -546,17 +546,21 @@ const banks = [
 ] as const
 export function lawnBlades() {
   for (const line of Object.values(lawns)) turfed(line, () => 0.05)
+  // Level strips up the slope. Leaning blades would catch the full sun and turn white.
   for (const [l, r, a, b] of banks)
-    turfed(
-      [
-        [l, a],
-        [r, a],
-        [r, b],
-        [l, b],
-      ],
-      bank,
-      { tile: 0.34 },
-    )
+    for (let z = a; z < b - 0.17; z += 0.165) {
+      const y = bank(l, z + 0.17) + 0.02
+      turfed(
+        [
+          [l, z],
+          [r, z],
+          [r, z + 0.34],
+          [l, z + 0.34],
+        ],
+        () => y,
+        { tile: 0.339 },
+      )
+    }
 }
 
 export function court(f: Form) {
@@ -626,7 +630,7 @@ export function entrances(f: Form) {
       [1.32, 'SORTIE'],
     ] as const) {
       leaf(f, x, -0.42, 0.9, 2.1)
-      f.use('wood', 0xb9583c)
+      f.use('plaster', 0xb9583c)
       const plate = (e: number) => [
         [e * 0.3, 1.53],
         [e * 0.36, 1.62],
@@ -638,7 +642,7 @@ export function entrances(f: Form) {
         -0.4,
         0.02,
       )
-      f.use('wood', 0xf0e9da)
+      f.use('plaster', 0xf0e9da)
       letters(f, word, x, 1.603, -0.378, 0.52, 0.12, 0.021, 0.004)
       for (const e of both) f.box(x + e * 0.32, 1.653, -0.378, 0.02, 0.02, 0.004)
     }
@@ -646,7 +650,7 @@ export function entrances(f: Form) {
   })
   // Name on the wall beside the way in (A45675S).
   f.at(30.62, 0, 0, -90, () => {
-    f.use('wood', 0x7b4630)
+    f.use('plaster', 0x7b4630)
     letters(f, 'VILLAGE DU', 8.45, 2.86, 0.012, 1.9, 0.22, 0.05, 0.02)
     letters(f, 'JOUET', 8.25, 2.27, 0.012, 2.7, 0.5, 0.1, 0.02)
   })

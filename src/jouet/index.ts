@@ -11,7 +11,7 @@ const form = (seed: number, build: (f: Form) => void) => () => {
   for (const { c, count } of f.parts.values())
     for (let i = 0; i < count * 3; i += 3) {
       const grey = 0.3 * c[i] + 0.59 * c[i + 1] + 0.11 * c[i + 2]
-      for (let k = i; k < i + 3; k++) c[k] = grey + 0.78 * (c[k] - grey)
+      for (let k = i; k < i + 3; k++) c[k] = grey + 0.72 * (c[k] - grey)
     }
   return f
 }

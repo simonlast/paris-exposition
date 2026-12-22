@@ -165,13 +165,13 @@ export function archPapers() {
 
 export function arch(f: Form) {
   // Green foot, just proud of the paper.
-  f.use('wood', 0x5f7a66)
+  f.use('plaster', 0x5f7a66)
   for (const s of both) {
     f.box(s * 2.725, 0, -step / 2, 1.25, plinth, step + 0.03, 0.006)
     f.box(s * 2.555, 0, -(step + deep) / 2 - 0.01, 1.59, plinth, deep - step + 0.02, 0.006)
-    f.use('wood', paint.blue, 0.9)
+    f.use('plaster', paint.blue, 0.9)
     f.box(s * 3.65, 1.78, -0.36, 0.76, 0.03, 0.16, 0.004)
-    f.use('wood', 0x5f7a66)
+    f.use('plaster', 0x5f7a66)
     f.box(s * 3.65, 0, -0.36, 0.74, plinth, 0.15, 0.006)
   }
 }
@@ -182,10 +182,10 @@ export function leaf(f: Form, x: number, z: number, w: number, h: number) {
   for (let i = 0; i < n; i++) {
     const u = -w / 2 + 0.04 + ((w - 0.08) * i) / (n - 1),
       t = h - 0.24 * Math.pow(Math.abs(u) / (w / 2), 2)
-    f.use('wood', paint.white, f.vary(0.05))
+    f.use('plaster', paint.white, f.vary(0.05))
     f.box(x + u, 0.06, z, 0.072, t - 0.06, 0.024, 0.005)
   }
-  f.use('wood', paint.white, 0.97)
+  f.use('plaster', paint.white, 0.97)
   for (const y of [0.22, h - 0.62]) f.box(x, y, z - 0.03, w, 0.08, 0.036, 0.004)
   for (const e of both) f.box(x + e * (w / 2 - 0.02), 0, z - 0.04, 0.07, h - 0.42, 0.07, 0.006)
 }
@@ -193,7 +193,7 @@ export function shutters(f: Form) {
   // Four leaves close the north arch, as on 14 October.
   for (const x of [-1.33, -0.4, 0.53, 1.46]) {
     leaf(f, x, -1.15, 0.84, 1.7)
-    f.use('wood', paint.white, 0.98)
+    f.use('plaster', paint.white, 0.98)
     f.box(x + 0.465, 0, -1.17, 0.1, 1.3, 0.09, 0.012)
   }
 }

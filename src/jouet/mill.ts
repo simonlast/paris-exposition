@@ -34,7 +34,7 @@ export function cypress(
   f.at(x, 0, z, turn, () => {
     f.at(0, 0, 0, 14, () => cut(f, colour, side(1), 0, 0.03))
     f.at(0, 0, 0, -14, () => cut(f, colour, side(-1), 0, 0.03))
-    f.use('wood', colour, 0.75)
+    f.use('plaster', colour, 0.75)
     f.box(0, base, -0.03, 0.05, h - base - 0.2, 0.05)
   })
 }
@@ -44,7 +44,7 @@ function boards(f: Form, l: number, r: number, y0: number, y1: number, z: number
   for (let x = l + step; x < r - 0.02; x += step) f.box(x, y0, z, 0.007, y1 - y0, 0.003)
 }
 function window(f: Form, x: number, y: number, z: number, w: number, h: number) {
-  f.use('wood', 0x7f9cc4)
+  f.use('plaster', 0x7f9cc4)
   for (const e of both) f.box(x + e * (w / 2 + 0.04), y - 0.08, z + 0.02, 0.08, h + 0.16, 0.06, 0.006)
   for (const Y of [y - 0.08, y + h]) f.box(x, Y, z + 0.02, w, 0.08, 0.06, 0.006)
   // Checked curtain behind the glass, gathered in folds.
@@ -90,20 +90,20 @@ function house(f: Form) {
       [],
     )
     for (const e of both) f.box(e * (half - 0.05), y, -long / 2 - 0.1, 0.1, eave - y, long)
-    f.use('wood', 0xc9c2b0)
+    f.use('plaster', 0xc9c2b0)
     boards(f, -half, half, 1.72, eave, 0.001)
-    f.use('wood', 0xb8664c)
+    f.use('plaster', 0xb8664c)
     f.box(0, y, -0.02, 2 * half + 0.03, 1.08, 0.07)
-    f.use('wood', 0x8f4a37)
+    f.use('plaster', 0x8f4a37)
     boards(f, -half, half, y, y + 1.08, 0.016, 0.16)
     // Door of blue boards with a curtained light.
     const w = 0.76
-    f.use('wood', 0x7f9cc4)
+    f.use('plaster', 0x7f9cc4)
     for (const e of both) f.box(e * (w / 2 + 0.04), y, 0.03, 0.09, 2.44, 0.08, 0.008)
     f.box(0, y + 2.36, 0.03, w + 0.16, 0.09, 0.08, 0.008)
-    f.use('wood', 0x8fabce)
+    f.use('plaster', 0x8fabce)
     f.box(0, y, 0.015, w, 2.36, 0.05)
-    f.use('wood', 0x6684af)
+    f.use('plaster', 0x6684af)
     boards(f, -w / 2, w / 2, y + 0.02, y + 0.95, 0.042, 0.14)
     window(f, 0, y + 1.08, 0.03, w - 0.2, 1.15)
     f.use('metal', 0x8c7a4a)
@@ -133,7 +133,7 @@ function house(f: Form) {
       }
       f.use('plaster', paint.felt)
       quad(0.07, true)
-      f.use('wood', 0x8b8375)
+      f.use('plaster', 0x8b8375)
       quad(0, false)
       f.use('plaster', paint.felt, 0.8)
       f.bar([0, peak + 0.03, 0.4], [e * X, Y + 0.03, 0.4], 0.02, 0.1)
@@ -174,7 +174,7 @@ function tower(f: Form) {
   f.lathe(x, z, dome, 40)
   // Four pierced sails on the east side.
   f.at(x + 1.85, 9.05, z, -90, () => {
-    f.use('wood', sail, 0.9)
+    f.use('plaster', sail, 0.9)
     f.at(
       0,
       0,
@@ -211,7 +211,7 @@ function tower(f: Form) {
         const t = -1 + i / 4
         return [0.54 * -t, 3.2 + 0.09 * (1 - t * t)]
       })
-      f.use('wood', sail)
+      f.use('plaster', sail)
       f.slab(
         [[-0.4, 0.82], [0.4, 0.82], ...tip].map(p),
         0,
@@ -226,7 +226,7 @@ function tower(f: Form) {
         ],
         true,
       )
-      f.use('wood', sail, 0.82)
+      f.use('plaster', sail, 0.82)
       const [A, B] = [p([0, 0.1]), p([0, 1.5])]
       f.bar([A[0], A[1], -0.03], [B[0], B[1], -0.03], 0.11, 0.05)
       for (const v of [1.12, 3.05]) {
@@ -247,7 +247,7 @@ export function toadstool(
 ) {
   f.use('plaster', 0xd9d3c0)
   deck(f, outline, y, y, true)
-  f.use('wood', 0xe6dcae)
+  f.use('plaster', 0xe6dcae)
   cap(f, outline, middle, [
     [0, 0, y],
     [0, 0.02, y + band],
@@ -276,7 +276,7 @@ function shop(f: Form) {
   const r = -9.8
   f.use('plaster', paint.cream)
   f.box((left + r) / 2, y, (far + near) / 2 + 0.02, r - left, 2.35, near - far - 0.5, 0.01)
-  f.use('wood', 0xbdb498)
+  f.use('plaster', 0xbdb498)
   for (const e of both) {
     const z = (far + near) / 2 + 0.02 + e * ((near - far) / 2 - 0.25)
     for (let x = left + 0.22; x < r; x += 0.22) f.box(x, y, z, 0.007, 2.35, 0.004)
@@ -345,7 +345,7 @@ function shop(f: Form) {
   for (let i = 0; i < 4; i++) deck(f, arc(4.1 - i * 0.29), 0, 0.155 * (i + 1))
   // Shop front under the porch, with a painted band.
   f.at(left - 0.01, 0, 0.95, 90, () => {
-    f.use('wood', 0x4a4138)
+    f.use('plaster', 0x4a4138)
     f.box(0, y, 0.0, 1.1, 2.1, 0.05)
     for (const e of both) window(f, e * 1.75, y + 0.8, 0.01, 1.3, 1.15)
     for (const [Y, c] of [
@@ -353,7 +353,7 @@ function shop(f: Form) {
       [2.76, 0xb8664c],
       [2.66, 0xd8b56a],
     ] as const) {
-      f.use('wood', c)
+      f.use('plaster', c)
       f.box(0, Y, 0.012, 5.8, 0.085, 0.02)
     }
   })
@@ -417,11 +417,11 @@ export function windmill(f: Form) {
   f.box(-9.9, 0, (far + near) / 2, 9.9, y, near - far)
   for (const e of both) {
     const z = 0.95 + e * 1.95
-    f.use('wood', 0xd3cdac)
+    f.use('plaster', 0xd3cdac)
     f.box(-8.1, y, z, 3.3, 1.95, 0.07)
-    f.use('wood', 0xb1aa88)
+    f.use('plaster', 0xb1aa88)
     for (let x = -9.6; x < -6.5; x += 0.17) f.box(x, y, z + e * 0.036, 0.007, 1.95, 0.004)
-    f.use('wood', 0x4b566c)
+    f.use('plaster', 0x4b566c)
     const Z = 0.95 + e * 3.18
     for (const x of [-5.1, -7.1, -9.1, -11.1, -13.1]) f.box(x, y - 0.1, Z, 0.17, 1.0, 0.17, 0.012)
     for (const Y of [y + 0.32, y + 0.68]) f.box(-9.1, Y, Z, 8, 0.12, 0.06, 0.01)
@@ -500,7 +500,7 @@ export function wall(f: Form) {
         const low = east ? 2.15 : 2.4
         f.use('plaster', paint.cream)
         f.box(0, 0, 0, l + 0.05, low, 0.14)
-        f.use('wood', 0xc4bb9c)
+        f.use('plaster', 0xc4bb9c)
         for (let x = -l / 2 + 0.3; x < l / 2; x += 0.3)
           for (const e of both) f.box(x, 0.02, e * 0.0705, 0.006, low - 0.04, 0.003)
         f.use('zinc', 0x6d6a64)
@@ -508,7 +508,7 @@ export function wall(f: Form) {
         if (!east) return
         f.use('plaster', paint.cream, 1.04)
         f.box(0, low + 0.045, 0, l + 0.05, 3.12 - low, 0.12)
-        f.use('wood', 0xb9b096)
+        f.use('plaster', 0xb9b096)
         f.box(0, 3.16, 0, l + 0.06, 0.05, 0.17, 0.006)
       })
     }

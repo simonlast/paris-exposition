@@ -9,8 +9,8 @@ export const paint = {
   white: 0xe9e4d6,
   cream: 0xe0d8bc,
   yellow: 0xd9ca8c,
-  felt: 0xa99c8a,
-  roll: 0x9a7f6c,
+  felt: 0xc9baa2,
+  roll: 0xb09178,
   black: 0x2f2d2c,
   green: 0x6d8f72,
   red: 0xb0553c,
@@ -141,19 +141,19 @@ export function pickets(
   for (let i = 0; i <= n; i++) {
     const x = l + ((r - l) * i) / n,
       t = h * f.vary(0.012)
-    f.use('wood', colour, f.vary(0.04))
+    f.use('plaster', colour, f.vary(0.04))
     const head = Array.from({ length: 7 }, (_, k) => {
       const a = (k * Math.PI) / 6
       return [x + (w / 2) * Math.cos(a), t - w / 2 + (w / 2) * Math.sin(a)]
     })
     f.standing(() => f.slab([[x - w / 2, 0.03], [x + w / 2, 0.03], ...head], 0, 0.028, [], true))
   }
-  f.use('wood', colour, 0.97)
+  f.use('plaster', colour, 0.97)
   for (const y of [0.17, h - 0.24]) f.box((l + r) / 2, y, -0.02, r - l + w, 0.075, 0.035, 0.004)
 }
 // Board cut to an outline and painted one colour, 18 mm thick.
 export function cut(f: Form, colour: number, points: number[][], z = 0, depth = 0.018) {
-  f.use('wood', colour)
+  f.use('plaster', colour)
   const span = (k: number) => Math.max(...points.map((p) => p[k])) - Math.min(...points.map((p) => p[k]))
   const draw = () => f.slab(points, z, depth, [], true)
   if (span(1) > span(0)) f.standing(draw)
@@ -211,127 +211,224 @@ export function smooth(points: readonly (readonly number[])[], times = 2, open =
 export function doll(f: Form, x: number, y: number, z: number, s: number, turn: number) {
   const pick = <V>(list: readonly V[]) => list[Math.floor(f.random() * list.length)]
   const lace = [0xeae4d6, 0xe4d9c4, 0xdcc3b4, 0xc2cbd0, 0xe8ddc0, 0xb98d7c, 0xa9b3a0]
+  const fine = s > 0.36 ? 1 : 0
   const coat = pick(lace),
-    hair = pick([0x5a3d28, 0x8a5f34, 0x2f2926, 0xb08a4e])
+    hair = pick([0x4a3222, 0x7a5330, 0x2f2926, 0xa9834a]),
+    skin = 0xe9c9b0
   const sit = f.random() < 0.45,
     drop = sit ? 0.27 : 0
   f.at(x, y, z, turn + 40 * (f.random() - 0.5), () => {
-    const ring = (list: number[][], wave = 0, lobes = 0, n = 12) =>
+    const Y = (h: number) => (h - drop) * s
+    const ring = (list: number[][], n: number, wave = 0, lobes = 0) =>
       f.lathe(
         0,
         0,
-        list.map(([h, r]) => [(h - drop) * s, r * s]),
+        list.map(([h, r]) => [Y(h), r * s]),
         n,
         wave,
         lobes,
       )
-    f.use('weave', coat, f.vary(0.08))
-    // Two flounces, bodice and collar.
-    if (!sit) {
-      ring(
-        [
-          [0.16, 0.17],
-          [0.3, 0.125],
-          [0.31, 0.15],
-          [0.44, 0.09],
-        ],
-        0.1,
-        7,
-        14,
+    const orb = (cx: number, cy: number, cz: number, r: number, n = 8, tall = 1) =>
+      f.lathe(
+        cx * s,
+        cz * s,
+        Array.from({ length: fine ? 6 : 4 }, (_, i) => {
+          const a = -Math.PI / 2 + (i * Math.PI) / (fine ? 5 : 3)
+          return [Y(cy) + r * s * tall * Math.sin(a), Math.max(0, r * s * Math.cos(a))]
+        }),
+        fine ? n : 5,
       )
-      f.use('wood', 0xe0bb9c)
-      for (const e of both) f.box(e * 0.045 * s, 0.03 * s, 0, 0.05 * s, 0.15 * s, 0.05 * s)
-      f.use('wood', 0x4a3a30)
-      for (const e of both) f.box(e * 0.045 * s, 0, 0.015 * s, 0.055 * s, 0.035 * s, 0.09 * s)
-    } else {
-      ring(
-        [
-          [0.27, 0.19],
-          [0.34, 0.17],
-          [0.44, 0.09],
-        ],
-        0.1,
-        7,
-        14,
-      )
-      f.use('wood', 0xe0bb9c)
-      for (const e of both) f.box(e * 0.06 * s, 0.01 * s, 0.17 * s, 0.05 * s, 0.05 * s, 0.17 * s)
-      f.use('wood', 0x4a3a30)
-      for (const e of both) f.box(e * 0.06 * s, 0, 0.27 * s, 0.055 * s, 0.09 * s, 0.035 * s)
-    }
-    f.use('weave', coat)
-    ring([
-      [0.43, 0.09],
-      [0.52, 0.085],
-      [0.62, 0.07],
-      [0.655, 0.035],
-    ])
-    // Arms held a little forward.
-    for (const e of both) {
-      const lift = 0.02 + 0.1 * f.random()
-      const [a, b, c] = [
-        [e * 0.075, 0.6, 0],
-        [e * 0.135, 0.5, 0.03],
-        [e * 0.115, 0.44 + lift, 0.11],
-      ].map(([p, q, r]): XYZ => [p * s, (q - drop) * s, r * s])
-      f.use('weave', coat, 0.96)
-      f.tube([a, b], 0.03 * s, 6)
-      f.use('wood', 0xe0bb9c)
-      f.tube([b, c], 0.019 * s, 5)
-    }
-    // Head with painted eyes and mouth.
-    f.use('wood', 0xe6c4a8)
-    const globe = (r: number, from: number, to: number, n = 7) =>
-      Array.from({ length: n }, (_, i) => {
-        const a = from + ((to - from) * i) / (n - 1)
-        return [0.77 + r * 1.08 * Math.sin(a), Math.max(0.0001, r * Math.cos(a))]
-      })
+    const pleats = fine ? 36 : 14
+    f.use('plaster', coat, f.vary(0.08))
+    // Pleated skirt with a turned hem, then a lace edge below it.
+    const hem = sit ? 0.27 : 0.17
     ring(
       [
-        [0.64, 0.03],
-        [0.68, 0.03],
+        [hem, 0.165],
+        [hem + 0.012, 0.172],
+        [hem + 0.05, 0.16],
+        [0.38, 0.118],
+        [0.435, 0.078],
       ],
-      0,
-      0,
-      8,
+      pleats,
+      0.055,
+      11,
     )
-    ring(globe(0.1, -1.45, 1.5), 0, 0, 14)
-    f.use('wood', 0x33302e)
-    const h = (0.77 - drop) * s
-    for (const e of both) f.box(e * 0.036 * s, h, 0.091 * s, 0.019 * s, 0.017 * s, 0.012 * s)
-    f.use('wood', 0xa8493c)
-    f.box(0, h - 0.052 * s, 0.083 * s, 0.026 * s, 0.01 * s, 0.012 * s)
-    // Hair behind the face, then a bonnet, a bow or bare curls.
-    f.at(0, 0, -0.018 * s, 0, () => {
-      f.use('weave', hair)
-      ring(globe(0.112, 0.35, 1.5, 5), 0.05, 9, 14)
+    f.use('plaster', 0xf1ece0)
+    ring(
+      [
+        [hem - 0.018, 0.15],
+        [hem + 0.004, 0.158],
+      ],
+      pleats,
+      0.07,
+      11,
+    )
+    f.use('plaster', skin)
+    if (!sit)
+      for (const e of both)
+        f.lathe(
+          e * 0.05 * s,
+          0,
+          [
+            [Y(0.03), 0.018 * s],
+            [Y(0.1), 0.026 * s],
+            [Y(0.2), 0.024 * s],
+          ],
+          8,
+        )
+    else
       for (const e of both)
         f.tube(
           [
-            [e * 0.095 * s, h + 0.03 * s, 0],
-            [e * 0.112 * s, h - 0.04 * s, 0],
-            [e * 0.1 * s, h - 0.1 * s, 0],
+            [e * 0.055 * s, 0.045 * s, 0.1 * s],
+            [e * 0.065 * s, 0.04 * s, 0.31 * s],
           ],
-          0.03 * s,
-          6,
+          0.024 * s,
+          fine ? 8 : 5,
         )
+    f.use('plaster', pick([0x3b2f2a, 0xe6dfd0, 0x6e4034]))
+    for (const e of both)
+      if (sit) f.box(e * 0.066 * s, 0.012 * s, 0.32 * s, 0.05 * s, 0.085 * s, 0.035 * s, 0.01 * s)
+      else f.box(e * 0.052 * s, 0, 0.018 * s, 0.048 * s, 0.035 * s, 0.085 * s, 0.01 * s)
+    // Sash, bodice and collar.
+    f.use('plaster', pick([0xb56a62, 0x7f93a8, 0xd9c79a, 0x6f7f68]))
+    ring(
+      [
+        [0.425, 0.081],
+        [0.462, 0.079],
+      ],
+      fine ? 20 : 9,
+    )
+    f.use('plaster', coat)
+    ring(
+      [
+        [0.46, 0.077],
+        [0.55, 0.08],
+        [0.615, 0.068],
+        [0.645, 0.035],
+      ],
+      fine ? 20 : 9,
+    )
+    f.use('plaster', 0xf1ece0)
+    ring(
+      [
+        [0.6, 0.088],
+        [0.612, 0.09],
+        [0.648, 0.036],
+      ],
+      fine ? 22 : 10,
+      0.06,
+      9,
+    )
+    // Puffed sleeves and arms held a little forward.
+    for (const e of both) {
+      const lift = 0.02 + 0.1 * f.random()
+      const [a, b, c]: XYZ[] = [
+        [e * 0.092 * s, Y(0.565), 0.012 * s],
+        [e * 0.128 * s, Y(0.5), 0.04 * s],
+        [e * 0.1 * s, Y(0.445 + lift), 0.115 * s],
+      ]
+      f.use('plaster', coat, 0.97)
+      orb(e * 0.088, 0.58, 0.004, 0.036, 9)
+      f.use('plaster', skin)
+      f.tube([a, b, c], 0.015 * s, fine ? 6 : 3)
+      orb(e * 0.1, 0.448 + lift, 0.12, 0.018, 6)
+    }
+    // Head of bisque: cheeks, chin, nose, eyes under brows and a small mouth.
+    f.use('plaster', skin, 1.03)
+    ring(
+      [
+        [0.63, 0.027],
+        [0.69, 0.027],
+      ],
+      10,
+    )
+    const n = fine ? 18 : 9
+    f.lathe(
+      0,
+      0.004 * s,
+      [
+        [0.672, 0],
+        [0.677, 0.03],
+        [0.692, 0.058],
+        [0.717, 0.082],
+        [0.75, 0.095],
+        [0.785, 0.096],
+        [0.82, 0.087],
+        [0.85, 0.062],
+        [0.868, 0],
+      ].map(([h, r]) => [Y(h), r * s]),
+      n,
+    )
+    if (fine) orb(0, 0.745, 0.101, 0.0085, 6)
+    f.use('plaster', 0xdf9f8c)
+    if (fine) for (const e of both) orb(e * 0.05, 0.727, 0.0715, 0.0165, 7, 0.8)
+    f.use('plaster', 0xf3efe6)
+    if (fine) for (const e of both) orb(e * 0.034, 0.766, 0.0895, 0.0125, 8, 0.75)
+    f.use('plaster', 0x2c2624)
+    for (const e of both) orb(e * 0.034, 0.766, 0.0965, 0.0085, 7)
+    f.use('plaster', 0x5b4030)
+    for (const e of both) f.box(e * 0.035 * s, Y(0.786), 0.091 * s, 0.026 * s, 0.004 * s, 0.006 * s)
+    f.use('plaster', 0xb0483f)
+    orb(0, 0.707, 0.081, 0.0105, 7, 0.6)
+    // Curls round the face and down the neck.
+    f.use('plaster', hair, f.vary(0.08))
+    f.at(0, 0, -0.014 * s, 0, () => {
+      ring(
+        [
+          [0.79, 0.103],
+          [0.83, 0.1],
+          [0.865, 0.076],
+          [0.884, 0],
+        ],
+        n,
+      )
+      const count = fine ? 10 : 6
+      for (let i = 0; i < count; i++) {
+        const a = ((35 + (290 * i) / (count - 1)) * Math.PI) / 180,
+          r = 0.094,
+          low = 0.66 + 0.03 * f.random()
+        const p = (h: number, k: number): XYZ => [r * k * s * Math.sin(a), Y(h), r * k * s * Math.cos(a)]
+        f.tube(
+          [p(0.835, 0.92), p(0.77, 1.1), p(low + 0.03, 1.13), p(low, 1.02)],
+          0.0215 * s,
+          fine ? 5 : 3,
+        )
+      }
+      for (let i = 0; i < (fine ? 5 : 0); i++)
+        orb((i - 2) * 0.032, 0.838 - 0.004 * (i - 2) ** 2, 0.088 - 0.007 * (i - 2) ** 2, 0.02, 6)
       const hat = f.random()
-      f.use('weave', hat < 0.35 ? coat : pick(lace), 1.02)
-      if (hat < 0.6)
+      f.use('plaster', hat < 0.35 ? coat : pick(lace), 1.02)
+      if (hat < 0.55) {
+        // Soft bonnet, its brim lifted off the brow.
+        f.at(0, 0, 0, 0, () =>
+          ring(
+            [
+              [0.838, 0.15],
+              [0.846, 0.156],
+              [0.856, 0.112],
+              [0.895, 0.1],
+              [0.92, 0.07],
+              [0.928, 0],
+            ],
+            fine ? 26 : 12,
+            0.035,
+            9,
+          ),
+        )
+        f.use('plaster', pick([0xb56a62, 0x7f93a8, 0x6f7f68]))
         ring(
           [
-            [0.8, 0.17],
-            [0.815, 0.175],
-            [0.83, 0.115],
-            [0.89, 0.095],
-            [0.905, 0],
+            [0.857, 0.1115],
+            [0.874, 0.1075],
           ],
-          0.05,
-          9,
-          14,
+          n,
         )
-      else
-        for (const e of both) f.box(e * 0.045 * s, h + 0.105 * s, 0.02 * s, 0.07 * s, 0.05 * s, 0.02 * s)
+      } else if (hat < 0.85) {
+        for (const e of both) orb(e * 0.034, 0.893, 0.03, 0.03, 7, 0.75)
+        orb(0, 0.893, 0.036, 0.014, 6)
+      }
     })
   })
 }

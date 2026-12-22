@@ -42,7 +42,7 @@ const fish = (() => {
 })()
 function bracket(f: Form, x: number) {
   f.at(x, 0, 0.05, 90, () => {
-    f.use('wood', paint.deep)
+    f.use('plaster', paint.deep)
     f.slab(fish, -0.035, 0.07, [], true)
   })
 }
@@ -52,24 +52,24 @@ function toys(f: Form, w: number, y: number, far: number) {
   const pick = () => reds[Math.floor(f.random() * reds.length)]
   let x = -w / 2 + 0.16
   while (x < w / 2 - 0.12) {
-    const kind = Math.floor(f.random() * 8),
+    const kind = Math.floor(f.random() * 6.6),
       z = far - 0.13 * f.random()
     if (kind === 0) {
       const r = 0.045 + 0.05 * f.random()
-      f.use('wood', pick())
+      f.use('plaster', pick())
       const dome = Array.from({ length: 9 }, (_, i) => {
         const a = -Math.PI / 2 + (i * Math.PI) / 8
         return [y + r + r * Math.sin(a), r * Math.cos(a)]
       })
       f.lathe(x, z, dome.slice(0, 5), 14)
-      f.use('wood', pick())
+      f.use('plaster', pick())
       f.lathe(x, z, dome.slice(4), 14)
       x += 2 * r + 0.06
     } else if (kind === 1) {
       for (let i = 0; i < 4; i++) {
         const X = x + i * 0.06,
           Z = z + (i % 2) * 0.06
-        f.use('wood', i % 2 ? 0xe6dcc4 : 0xd8b27a)
+        f.use('plaster', i % 2 ? 0xe6dcc4 : 0xd8b27a)
         f.lathe(
           X,
           Z,
@@ -83,7 +83,7 @@ function toys(f: Form, w: number, y: number, far: number) {
           ],
           9,
         )
-        f.use('wood', 0xb4482f)
+        f.use('plaster', 0xb4482f)
         f.lathe(
           X,
           Z,
@@ -99,13 +99,13 @@ function toys(f: Form, w: number, y: number, far: number) {
       let h = y
       for (let i = 0; i < 3; i++) {
         const s = 0.1 - i * 0.02
-        f.use('wood', pick())
+        f.use('plaster', pick())
         f.at(x, h, z, f.random() * 50, () => f.box(0, 0, 0, s, s, s, 0.004))
         h += s
       }
       x += 0.17
     } else if (kind === 3) {
-      f.use('wood', pick())
+      f.use('plaster', pick())
       f.lathe(
         x + 0.03,
         z,
@@ -115,7 +115,7 @@ function toys(f: Form, w: number, y: number, far: number) {
         ],
         16,
       )
-      f.use('wood', 0xe6dcc4)
+      f.use('plaster', 0xe6dcc4)
       f.lathe(
         x + 0.03,
         z,
@@ -133,7 +133,7 @@ function toys(f: Form, w: number, y: number, far: number) {
       x += 0.22
     } else if (kind === 4) {
       // Horse on wheels, cut from board.
-      f.use('wood', 0xe6dcc4)
+      f.use('plaster', 0xe6dcc4)
       f.slab(
         [
           [x, y + 0.05],
@@ -158,7 +158,7 @@ function toys(f: Form, w: number, y: number, far: number) {
         [],
         true,
       )
-      f.use('wood', pick())
+      f.use('plaster', pick())
       f.box(x + 0.07, y + 0.035, z + 0.01, 0.2, 0.016, 0.07)
       f.box(x + 0.07, y, z + 0.01, 0.16, 0.035, 0.05, 0.01)
       x += 0.28
@@ -188,29 +188,29 @@ function stall(f: Form, s: Stall, i: number) {
   // Base, sill and sides.
   f.use('plaster', paint.white)
   f.box(0, 0, -0.05, w, sill, 0.1)
-  f.use('wood', 0xcfc8b6)
+  f.use('plaster', 0xcfc8b6)
   joints(f, -w / 2, w / 2, 0.02, () => sill - 0.01, 0.0005)
   f.use('plaster', paint.white)
   for (const e of both) f.box(e * (w / 2 - 0.05), 0, back / 2 - 0.05, 0.1, 2.4, s.d - 0.1)
   f.box(0, 0, back + 0.05, w, 2.4, 0.1)
-  f.use('wood', paint.white, 1.03)
+  f.use('plaster', paint.white, 1.03)
   f.box(0, sill, 0.0, w, 0.035, 0.16, 0.006)
   // Posts change from white to black to blue.
   const posts = s === great ? [-1, -0.33, 0.33, 1] : [-1, 1]
   for (const e of posts) {
     const x = e * (w / 2 - 0.09)
-    f.use('wood', paint.white)
+    f.use('plaster', paint.white)
     f.box(x, sill, 0, 0.18, 1.67 - sill, 0.13, 0.006)
-    f.use('wood', paint.black)
+    f.use('plaster', paint.black)
     f.box(x, 1.67, 0, 0.184, 0.06, 0.134)
-    f.use('wood', paint.deep)
+    f.use('plaster', paint.deep)
     f.box(x, 1.73, 0, 0.18, 0.84, 0.13, 0.006)
     bracket(f, x)
   }
-  f.use('wood', paint.deep)
+  f.use('plaster', paint.deep)
   f.box(0, 2.32, 0, w, 0.26, 0.12)
   // Dark box behind the glass. The display picture hangs at its back.
-  f.use('weave', 0x3a3630)
+  f.use('plaster', 0x3a3630)
   f.box(0, sill, -0.36, w - 0.3, 0.035, 0.6)
   f.quad(
     [-w / 2 + 0.1, 2.4, -0.66],
@@ -220,7 +220,7 @@ function stall(f: Form, s: Stall, i: number) {
   )
   for (const e of both) f.box(e * (w / 2 - 0.12), sill, -0.36, 0.03, 1.72, 0.6)
   // A step at the back holds a second row.
-  f.use('weave', 0x4a4a55)
+  f.use('plaster', 0x4a4a55)
   f.box(0, sill, -0.5, w - 0.34, 0.24, 0.26)
   toys(f, w - 0.36, sill + 0.04, -0.1)
   toys(f, w - 0.4, sill + 0.24, -0.42)
@@ -234,7 +234,7 @@ function stall(f: Form, s: Stall, i: number) {
   // Gable set back between the soffits.
   const g = -0.12,
     top = 2.6
-  f.use('wood', paint.blue)
+  f.use('plaster', paint.blue)
   const gable = () =>
     f.slab(
       [
@@ -248,7 +248,7 @@ function stall(f: Form, s: Stall, i: number) {
       0.03,
     )
   f.standing(gable)
-  f.use('wood', paint.deep)
+  f.use('plaster', paint.deep)
   joints(f, -w / 2, w / 2, top, (x) => roofAt(x) - 0.03, g + 0.001)
   // Awning of felt with an uneven lip and clipped corners.
   f.use('plaster', paint.felt, 1.08)
@@ -272,7 +272,7 @@ function stall(f: Form, s: Stall, i: number) {
   }
   // Name plate hung under the lip.
   const plate = 1.14
-  f.use('wood', 0xe6d795)
+  f.use('plaster', 0xe6d795)
   f.at(0, 2.15, 0.52, 0, () => {
     const end = (e: number) =>
       Array.from({ length: 7 }, (_, j) => {
@@ -290,7 +290,7 @@ function stall(f: Form, s: Stall, i: number) {
     for (const e of both) f.box(e * 0.45, 0.11, 0, 0.008, 0.06, 0.008)
     if (names[i]) {
       const t = names[i]
-      f.use('wood', 0xa34a33)
+      f.use('plaster', 0xa34a33)
       letters(f, t, 0, 0.026, 0.012, Math.min(1.0, t.length * 0.055), 0.068, 0.0085, 0.003)
     }
   })
@@ -317,11 +317,11 @@ function stall(f: Form, s: Stall, i: number) {
         y = peak + (ey - peak) * t + 0.05
       f.bar([x, y, z0], [x, y, z1], 0.012, 0.012)
     }
-    f.use('wood', paint.deep)
+    f.use('plaster', paint.deep)
     quad(0, false, z0, g - 0.03)
     for (let z = z0 - 0.17; z > g; z -= 0.17)
       f.bar([0, peak - 0.004, z], [e * ex, ey - 0.004, z], 0.006, 0.004)
-    f.use('wood', paint.blue)
+    f.use('plaster', paint.blue)
     f.bar([0, peak + 0.01, z0], [e * ex, ey + 0.01, z0], 0.03, 0.09)
     f.box(e * ex, ey - 0.02, (z0 + z1) / 2, 0.03, 0.07, z0 - z1)
   }
@@ -329,7 +329,7 @@ function stall(f: Form, s: Stall, i: number) {
   const n = 19,
     fin = (t: number) => 0.06 + 0.27 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.04 + t * 0.96)), 0.7)
   for (let j = 0; j < n; j++) {
-    f.use('wood', j % 2 ? 0xe9e6dc : 0x2c2b2b)
+    f.use('plaster', j % 2 ? 0xe9e6dc : 0x2c2b2b)
     const a = j / n,
       b = (j + 1) / n,
       lean = 0.06
@@ -355,14 +355,14 @@ function stall(f: Form, s: Stall, i: number) {
   // Tapered green flower boxes on the posts.
   for (const e of both) {
     const x = e * (w / 2 - 0.09)
-    f.use('wood', paint.green)
+    f.use('plaster', paint.green)
     f.at(x, 0, 0.16, 0, () => {
       const lathe = [
         [1.39, 0.105],
         [1.555, 0.145],
       ]
       f.lathe(0, 0, [[1.39, 0], ...lathe], 4)
-      f.use('wood', paint.green, 1.12)
+      f.use('plaster', paint.green, 1.12)
       f.box(0, 1.55, 0, 0.27, 0.03, 0.2, 0.006)
     })
     f.use('metal', paint.black)
@@ -370,7 +370,7 @@ function stall(f: Form, s: Stall, i: number) {
   }
   // Rail that keeps visitors off the glass. The shop by the arch has none.
   if (i === 7) return
-  f.use('wood', 0x3d4c68)
+  f.use('plaster', 0x3d4c68)
   f.box(0, 0.75, 0.7, w - 0.1, 0.07, 0.045, 0.006)
   for (const e of w > 3 ? [-1, 0, 1] : both)
     f.box(e * (w / 2 - 0.12), 0, 0.66, 0.085, 0.86, 0.085, 0.006)
@@ -383,9 +383,9 @@ const dome = (x: number, y: number, r: number, from: number, to: number, n: numb
   })
 function gap(f: Form, w: number) {
   const h = w / 2
-  f.use('wood', paint.blue, 0.8)
+  f.use('plaster', paint.blue, 0.8)
   f.box(0, 0, -0.42, w, 2.45, 0.04)
-  f.use('wood', paint.blue)
+  f.use('plaster', paint.blue)
   const right = [
     ...dome(h - 0.12, 1.49, 0.12, 0, 90, 4),
     ...dome(h * 0.48, 1.62, 0.085, 10, 125, 5),
@@ -405,7 +405,7 @@ function gap(f: Form, w: number) {
       true,
     )
   f.standing(panel)
-  f.use('wood', paint.deep, 0.8)
+  f.use('plaster', paint.deep, 0.8)
   for (const x of [-0.27, -0.09, 0.09, 0.27])
     if (Math.abs(x) < h - 0.03) f.box(x, 0.02, -0.0295, 0.005, 1.4, 0.002)
   // Zinc trough where the two roofs meet.
@@ -435,13 +435,13 @@ function rear(f: Form, s: Stall) {
         [0, 4.42],
         [-1.35, 2.35],
       ]
-      f.use('wood', paint.blue, 1.05)
+      f.use('plaster', paint.blue, 1.05)
       f.standing(() => f.slab(g, 0, 0.04))
-      f.use('wood', paint.deep)
+      f.use('plaster', paint.deep)
       joints(f, -1.35, 1.35, 1.82, (x) => 4.4 - 1.53 * Math.abs(x), 0.041, 0.18)
       for (const e of both) f.bar([0, 4.45, 0.05], [e * 1.42, 2.27, 0.05], 0.06, 0.07)
       // Scalloped hem.
-      f.use('wood', 0x55719c)
+      f.use('plaster', 0x55719c)
       for (let i = 0; i < 15; i++) f.slab(dome(-1.26 + i * 0.18, 1.83, 0.09, 180, 360, 5), 0.03, 0.03)
       f.use('plaster', paint.cream)
       f.box(0, 0, 0, 2.9, 1.82, 0.12)
