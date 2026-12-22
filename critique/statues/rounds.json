@@ -226,6 +226,18 @@
     "worst": "3: ankles pinched, feet barely settle on the dome",
     "date": "2026-12-22"
   },
+  "club-centre": {
+    "shape": "1c41a886390d9510",
+    "verdict": "waiting"
+  },
+  "club-elements": {
+    "shape": "3de3d1e3a2a792f5",
+    "verdict": "waiting"
+  },
+  "club-flora": {
+    "shape": "6ec71c9f5e1ebc59",
+    "verdict": "waiting"
+  },
   "colonial-gable": {
     "shape": "6df0522197bbcef4",
     "verdict": "fail",
