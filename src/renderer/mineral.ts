@@ -137,16 +137,17 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
   const bank = kind === 'bank',
     border = kind === 'border',
     edge = kind === 'edge',
-    road = kind === 'road',
+    deck = kind === 'road' || kind === 'walk',
     instanced = bank || edge
   const mat = new T.MeshStandardMaterial({ roughness: 1 })
   // The shader sets the colour. The light bake reads this mean instead.
   mat.userData.albedo =
     edge || border ? [0.36, 0.345, 0.31] : bank ? [0.36, 0.325, 0.265] : [0.295, 0.283, 0.257]
-  mat.vertexColors = road || kind === 'walk'
-  mat.customProgramCacheKey = () => 'ground-' + kind
+  mat.vertexColors = deck
+  mat.customProgramCacheKey = () => 'ground-' + (deck ? 'deck' : kind)
   mat.onBeforeCompile = (s) => {
     for (const [name, value] of Object.entries(maps)) s.uniforms[name] = { value }
+    s.uniforms.walk = { value: kind === 'walk' }
     s.vertexShader =
       `varying vec3 surfacePoint;
       ${border ? 'attribute vec4 strip; varying vec4 course;' : ''}\n` +
@@ -161,6 +162,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
     s.fragmentShader =
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;' : ''}
+      ${deck ? 'uniform bool walk;' : ''}
       ${groundPars}${hexTiling}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
@@ -267,18 +269,23 @@ ${slabs}
             // Dry setts are pale, with dark joints (A45561S).
             g.colour=mix(vec3(dot(g.colour,vec3(.33)))*vec3(1.07,1.01,.9),g.colour,.4);
             g.colour*=1.65*mix(.45,1.,smoothstep(.15,.5,g.height));
+            // The avenue by the Pont des Invalides was a dark town street, trodden
+            // paler beside the kerbs (air photographs of 24 May 1925).
+            if(surfacePoint.x<-200.&&surfacePoint.z<0.)
+              g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
             groundRough=.78; paved=1.;
           } else if(paved>.5){
-            g=${kind === 'walk' ? 'hexGround' : 'plainGround'}(p,dx,dy,ASPHALT);
-            ${kind === 'walk' ? 'g.colour=mix(vec3(.335,.316,.284),g.colour,.55)*1.12; g.tilt*=.6;' : ''}
-            float track=traffic.r-.5;
-            ${kind === 'walk' ? 'track=0.;' : ''}
+            ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT); else ' : ''}g=plainGround(p,dx,dy,ASPHALT);
+                        float track=traffic.r-.5;
             ${
-              kind === 'walk'
-                ? `
+              deck
+                ? `if(walk){
+            g.colour=mix(vec3(.335,.316,.284),g.colour,.55)*1.12; g.tilt*=.6;
             g.colour=mix(g.colour,vec3(.36,.327,.276),.34*smoothstep(.45,.95,drift));
-            groundRough=.86;`
-                : `
+            groundRough=.86;
+            } else {`
+                : '{'
+            }
             // Dry roads were as pale as the pavements (A45486, A47154, A47967S).
             // Packed dust covers the asphalt and thins in streaks along the
             // traffic. Wheels leave faint pale and dark lines.
@@ -314,18 +321,18 @@ ${slabs}
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;
             g.colour*=mix(.84,1.,smoothstep(.2,.44,torn));
             g.tilt*=.75;
-            groundRough=.93-.12*abs(track);`
+            groundRough=.93-.12*abs(track);
             }
           } else {
 ${soil}
           }`
         }
         ${
-          bank || road || kind === 'walk'
+          bank || deck
             ? `
           float kerbside=${bank ? 'zone.x' : `abs(surfacePoint.x)-${gutterX.toFixed(4)}`};
-          float channel=paved*smoothstep(${kind === 'walk' ? '9.,8.' : '-.75,-.1'},kerbside);
-          ${kind === 'walk' ? 'channel=0.;' : ''}
+          float channel=paved*smoothstep(-.75,-.1,kerbside);
+          ${deck ? 'if(walk) channel=0.;' : ''}
           // Dust and dirt gather against the kerb.
           g.colour*=1.-.2*channel;`
             : ''

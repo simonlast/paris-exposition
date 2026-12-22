@@ -35,7 +35,9 @@ export function decodeDisplay(data: ArrayBuffer) {
         3,
       ),
     )
-    // No alpha: nothing in the window weathers. See gantTile.ts.
+    // No alpha: nothing in the window weathers. See gantTile.ts. The carved
+    // panels are part of the wall and do.
+    if (side === 'leap' || side === 'ridge') for (let i = 3; i < color.length; i += 4) color[i] = 255
     g.setAttribute('color', new T.BufferAttribute(color, 4, true))
     g.setIndex(new T.BufferAttribute(index, 1))
     return [side, painted(g)] as const
@@ -47,7 +49,7 @@ export function decodeDisplay(data: ArrayBuffer) {
 export const bareDisplay = (side: Side) => {
   const g =
     side === 'leap' || side === 'ridge'
-      ? new T.PlaneGeometry(4.065, 2.259).translate(0, 0.9475, 0)
+      ? new T.PlaneGeometry(4.065, 2.196).translate(0, 0.916, 0)
       : new T.PlaneGeometry(3, 0.6).rotateX(-Math.PI / 2).translate(0, 0.85, -0.3)
   g.deleteAttribute('uv')
   g.setAttribute('color', new T.BufferAttribute(new Uint8Array(16).fill(120), 4, true))
@@ -72,11 +74,11 @@ export function gantPanes(scene: T.Scene) {
     new T.BoxGeometry(),
     new T.MeshStandardMaterial({
       // Pale, because it also mirrors the bright avenue.
-      color: 0x8d979c,
+      color: 0xb4bdc1,
       roughness: 0.08,
-      metalness: 0.025,
+      metalness: 0.55,
       transparent: true,
-      opacity: 0.15,
+      opacity: 0.2,
       depthWrite: false,
     }),
     4,

@@ -79,6 +79,18 @@
    "src/soffitRelief.webp"
   ]
  },
+ "A47154": {
+  "supports": [
+   "61"
+  ],
+  "shows": "The carved front of the middle arch and a whole hanging panel, from the street.",
+  "files": [
+   "sculpture/arch-normal.webp",
+   "sculpture/arch-shade.webp",
+   "sculpture/pier-normal.webp",
+   "sculpture/pier-shade.webp"
+  ]
+ },
  "A47155S": {
   "supports": [
    "56"
@@ -143,6 +155,92 @@
   ],
   "shows": "Boutique Simultané, shop 16. The quay window in full: the album, four patterned cloths, bags and scarves, with the shelves in the side recess."
  },
+ "Clouzot-32": {
+  "type": "plate",
+  "title": "Stèles, guéridon, grille d'intérieur, ensemble de la boutique du pont Alexandre III",
+  "maker": "Henri Clouzot, La ferronnerie moderne, plate 32. Photograph Chevojon",
+  "date": "1925",
+  "archive": "Musée des Arts décoratifs",
+  "link": "https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf",
+  "licence": "Link only",
+  "shows": "The ironwork Paul Kiss showed in his shop on the bridge. Page 25 of the PDF.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/kiss.webp"
+  ]
+ },
+ "CMA-1939.193": {
+  "type": "photograph",
+  "title": "Vase, Plumes",
+  "maker": "René Lalique",
+  "date": "1920",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1939.193",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Smoked glass moulded with feathers, green stain in the hollows. Copied for the case in Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-glass.webp",
+   "src/cases-relief.webp"
+  ]
+ },
+ "CMA-1963.247": {
+  "type": "photograph",
+  "title": "Vase, Perruches",
+  "maker": "René Lalique",
+  "date": "Designed about 1919",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1963.247",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Opalescent glass moulded with budgerigars. Copied for the case in Lalique's shop, 2. The museum dates this cast about 1930.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-glass.webp",
+   "src/cases-relief.webp"
+  ]
+ },
+ "CMA-2012.136": {
+  "type": "photograph",
+  "title": "Wine glass",
+  "maker": "René Lalique",
+  "date": "1925",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/2012.136",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Clear glass with an open stepped stem. Measured for the smaller glass in Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casesPlan.json"
+  ]
+ },
+ "CMA-2012.137": {
+  "type": "photograph",
+  "title": "Wine glass",
+  "maker": "René Lalique",
+  "date": "1925",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/2012.137",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "The larger glass of the same service. Measured for Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casesPlan.json"
+  ]
+ },
  "CNAM-II-6": {
   "supports": [
    "106"
@@ -164,6 +262,19 @@
   ]
  },
  "CNAM-III-9": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-III-53": {
+  "type": "plate",
+  "title": "Grille en fer forgé par P. Kiss",
+  "maker": "Rapport général, volume III, plate LIII. Photograph Chevojon",
+  "date": "1925",
+  "archive": "Cnum, Conservatoire national des arts et métiers",
+  "link": "https://cnum.cnam.fr/pgi/fpage.php?4XAE94.3/169/100/318/29/289",
+  "licence": "Link only",
+  "shows": "The grille of Paul Kiss's shop, with pheasants in the two middle leaves.",
   "supports": [
    "61"
   ]
@@ -191,6 +302,19 @@
   ],
   "licence": "Non-commercial · Cnum"
  },
+ "CNAM-V-31": {
+  "type": "plate",
+  "title": "Vase, cuivre incrusté d'argent. Corbeille aux raisins, argent",
+  "maker": "Jean Serrière, edited by Hébrard; photograph by R. Gautier",
+  "date": "1925",
+  "archive": "Cnum, Conservatoire national des arts et métiers",
+  "link": "https://cnum.cnam.fr/pgi/fpage.php?4XAE94.5/111/100/310/29/285#ill-32",
+  "licence": "Link only",
+  "shows": "Hébrard, shop 1. The copper vase and the silver basket the shop showed, from the report of 1925, volume V.",
+  "supports": [
+   "61"
+  ]
+ },
  "CNAM-XI-10": {
   "supports": [
    "61"
@@ -208,6 +332,9 @@
  "CNAM-XI-15": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/batik.webp"
   ]
  },
  "CNAM-XI-17": {
@@ -226,6 +353,9 @@
  "CNAM-XI-23": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/max.webp"
   ]
  },
  "CNAM-XI-26": {
@@ -236,6 +366,9 @@
  "CNAM-XI-30": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/herbst.webp"
   ]
  },
  "Collas-Becker": {
@@ -267,6 +400,19 @@
    "61"
   ],
   "licence": "Link only"
+ },
+ "HP-Illustration-fourreurs": {
+  "type": "plate",
+  "title": "Un groupe de fourreurs parisiens au Pont Alexandre-III",
+  "maker": "L'Illustration",
+  "date": "31 October 1925",
+  "archive": "Hprints",
+  "link": "https://hprints.com/en/item/49225/La-Fourrure-a-lExposition-internationale-des-Arts-decoratifs-et-industriels-modernes-1925-Fur-Coats",
+  "licence": "Link only",
+  "shows": "Furs photographed in the bridge shops of Blondell, À la Reine d'Angleterre, Corby, Jungmann, MAX, Vergne, Révillon and Heim. Names the MAX cape as ermine and skunk.",
+  "supports": [
+   "61"
+  ]
  },
  "Jarvis-486B": {
   "supports": [
@@ -408,6 +554,19 @@
   ],
   "licence": "Link only"
  },
+ "MET-196491": {
+  "type": "photograph",
+  "title": "The Apple Pickers",
+  "maker": "Edgar Degas, cast by A. A. Hébrard, 1920",
+  "date": "1920",
+  "archive": "The Metropolitan Museum of Art",
+  "link": "https://www.metmuseum.org/art/collection/search/196491",
+  "licence": "CC0 1.0",
+  "shows": "A relief Hébrard cast. Made for shop 1 and kept in tools/storefront for later. Not in the scene.",
+  "supports": [
+   "61"
+  ]
+ },
  "NYPL-Delaunay-1925": {
   "type": "plate",
   "title": "Sonia Delaunay: ses peintures, ses objets, ses tissus simultanés, ses modes",
@@ -442,22 +601,146 @@
   ],
   "licence": "Link only"
  },
+ "RM-bouoB": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 6 : L'Empire du monde / Robe du soir, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533606",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-fgeVT": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 7 : Le Belvédère / Robe-Manteau, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533613",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-LwKyG": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 9 : L'étoile du berger / Manteau de fourrure, de Max-A. Leroy",
+  "maker": "Charles Martin",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533638",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-mfewB": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1924 - No. 8, Pl. 42: La rose de l'infante / Costume, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519482",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-NDaag": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1924, No. 9, Pl. 51: Eros. Robe et manteau pour le soir, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519479",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-QSCjc": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 6 : L'hiver / Tailleur en fourrure, de Max-Leroy",
+  "maker": "Charles Martin",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533603",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Ready for a case, not yet shown.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-SVJjO": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches pour 1925 : La Cruche caffée",
+  "maker": "George Barbier",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519488",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-ZyNDM": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1923 - No. 2 : Deux heures du matin / Manteaux, de Worth",
+  "maker": "George Barbier",
+  "date": "1923",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533593",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
  "UB-Simultane": {
   "supports": [
    "61"
   ],
   "licence": "Link only"
- },
- "A47154": {
-  "supports": [
-   "61"
-  ],
-  "shows": "The carved front of the middle arch and a whole hanging panel, from the street.",
-  "files": [
-   "sculpture/arch-normal.webp",
-   "sculpture/arch-shade.webp",
-   "sculpture/pier-normal.webp",
-   "sculpture/pier-shade.webp"
-  ]
  }
 }

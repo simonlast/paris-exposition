@@ -58,10 +58,10 @@ export function promenade(
   probe?.mark?.('pylon')
   const landing = quay(scene, finishes.stucco, finishes.landingSky)
   probe?.mark?.('quay')
-  const reflectStreet = street(scene, finishes)
+  const selectStreet = street(scene, finishes)
   probe?.mark?.('arcades')
   probe?.end()
-  return { updateLamps, reflectStreet, landing, capitalMeshes, first }
+  return { updateLamps, selectStreet, landing, capitalMeshes, first }
 }
 
 // The offline sky integrator needs the same seeded construction order as a walk.
@@ -98,7 +98,7 @@ export function pavilions(
   coursLaReine(scene, finishes)
   italianPavilion(scene, finishes)
   probe?.mark?.('Cours-la-Reine')
-  pomoneGarden(scene, leaves.atlas, finishes.stucco, finishes.court)
+  pomoneGarden(scene, finishes.stucco, finishes.galerie)
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   life()

@@ -1,7 +1,6 @@
 import { bowSeat } from './bowSeat.ts'
-import { branchGeometry } from './treeGeometry.ts'
 import { wireEdges } from './wire.ts'
-import { flowerBoxes } from './planter.ts'
+import { flowerBoxes, sprayBoxes } from './planter.ts'
 import { carnationSides } from './carnations.ts'
 import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
 import * as T from 'three'
@@ -1460,7 +1459,7 @@ export function quayBoat(p: Place) {
           [accessX + 0.77, right],
         ]
         for (const [start, end] of side > 0 ? parts : [[-14.95, right]])
-          flowerBoxes(start, end, deck, side * 2.51, { plant: thinSpray, every: 0.24 })
+          sprayBoxes(start, end, deck, side * 2.51, thinSpray, 0.24)
         // The river side has wire screens instead, in blueTerrace.
         if (side > 0) {
           rails(-14.95, accessX - 0.77, z, deck + stage, false)

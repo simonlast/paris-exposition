@@ -9,6 +9,16 @@
    "paintings/adler.webp"
   ]
  },
+ "A45488": {
+  "supports": [
+   "15",
+   "8"
+  ],
+  "shows": "The foreign gallery looking south, with doors and windows in sun and Lyon opposite.",
+  "files": [
+   "photos/A45488.jpg"
+  ]
+ },
  "A45494": {
   "supports": [
    "19",
@@ -62,10 +72,49 @@
    "sculpture/lambert-mother-shade.webp"
   ]
  },
+ "A45673S": {
+  "supports": [
+   "20",
+   "gate-dominique-constantine"
+  ],
+  "shows": "The patio inside the gate: mosaic pools and bowls, planted beams and the front of the hall.",
+  "files": [
+   "paintings/mosaic-rim.webp",
+   "paintings/mosaic-column.webp",
+   "paintings/mosaic-bowl.webp"
+  ]
+ },
+ "A45674S": {
+  "supports": [
+   "20",
+   "gate-dominique-constantine"
+  ],
+  "shows": "The same view a moment apart."
+ },
+ "A45675S": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "The arch on the street with its gates, painted gables, the board with the name and the railing.",
+  "files": [
+   "paintings/jouet-1.webp"
+  ]
+ },
+ "A45676S": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "A second plate of the arch on the street, a few steps away."
+ },
  "A46154": {
   "supports": [
    "8",
    "mural-wine-court"
+  ],
+  "shows": "The Dutch front from the side in colour, with its door, seats, pots and carved terracottas.",
+  "files": [
+   "paintings/pays-bas-east.webp",
+   "paintings/pays-bas-west.webp"
   ]
  },
  "A46166S": {
@@ -223,6 +272,13 @@
   "files": [
    "south/gallery.webp"
   ]
+ },
+ "A47114": {
+  "supports": [
+   "22",
+   "gate-universite-constantine"
+  ],
+  "shows": "The whole gate from the rue de Constantine, with the fence, two gas lamps and the Métro entrance."
  },
  "A47123S": {
   "supports": [
@@ -386,12 +442,84 @@
   "supports": [
    "8",
    "mural-wine-court"
+  ],
+  "shows": "The Dutch front square on, with the gate and fences before it.",
+  "files": [
+   "paintings/pays-bas-east.webp"
   ]
  },
  "A47176S": {
   "supports": [
    "8",
    "mural-wine-court"
+  ]
+ },
+ "A47186S": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "The north lane with the show cases, their lettering, the mill and the round stands."
+ },
+ "A47188S": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "North row of shops from close by: gables, awnings, brackets, medallions, flower boxes and windows.",
+  "files": [
+   "paintings/jouet-1.webp"
+  ]
+ },
+ "A47196S": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "Inside the north arch: its painted reveal, the mill, a lamp, the round stand and a shop from the side.",
+  "files": [
+   "paintings/jouet-arch-1.webp",
+   "paintings/jouet-reveal-1.webp"
+  ]
+ },
+ "A47198S": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "The east garden with the cut-out man and geese, a lamp, the canopy and seven shops.",
+  "files": [
+   "paintings/jouet-1.webp"
+  ]
+ },
+ "A47224S": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "The show cases under their canopy, seen from the lane on the south side."
+ },
+ "A47245S": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "The west garden with three cut-out figures, the north arch, a shop and the round stand.",
+  "files": [
+   "paintings/jouet-arch-1.webp",
+   "paintings/jouet-1.webp"
+  ]
+ },
+ "A47247": {
+  "supports": [
+   "village-jouet"
+  ],
+  "shows": "The mill, its house and shop, two lamps and the fence."
+ },
+ "A47249S": {
+  "supports": [
+   "21",
+   "gate-dominique-fabert",
+   "fence-esplanade"
+  ],
+  "shows": "The arched porch straight on: vine paper, two painted figures, grille, gates and the fence on both sides.",
+  "files": [
+   "paintings/vigne.webp",
+   "paintings/nus.webp"
   ]
  },
  "A47961S": {
@@ -411,6 +539,33 @@
   "files": [
    "south/lifts.webp"
   ]
+ },
+ "A48046S": {
+  "supports": [
+   "23",
+   "gate-universite",
+   "fence-esplanade"
+  ],
+  "shows": "The gate from the south, with the board fence, its bills and a gas lamp in front.",
+  "files": [
+   "paintings/affiche-nicolas.webp",
+   "paintings/affiche-heidsieck.webp",
+   "paintings/affiche-bouteilles.webp"
+  ]
+ },
+ "A48047S": {
+  "supports": [
+   "23",
+   "gate-universite"
+  ],
+  "shows": "The same view a moment apart."
+ },
+ "A73233X": {
+  "supports": [
+   "23",
+   "gate-universite"
+  ],
+  "shows": "The whole gate from across the rue Fabert. Its caption guesses the rue de Grenelle."
  },
  "A73775XS": {
   "supports": [

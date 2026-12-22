@@ -81,6 +81,12 @@ Canvas 5.2 m wide and 12 m high on the Porte d'Orsay. The [official report](http
 
 `tools/voguet.py` averages the two autochromes, takes the clean one wherever a scratch or fleck makes them differ, removes the grain and brings back the contrast. The words LA SCULPTURE, LA MODE, LE MEUBLE, LE LIVRE, PEINTURE, FER FORGÉ, LES TISSUS, LA CÉRAMIQUE and ARCHITECTURE are as the plates give them. Small letters are at the limit of the plates and were not sharpened by hand. Absolute colour is an estimate: white is set from the lettering.
 
+## Le Balustre · Fernand Léger
+
+Oil on canvas of 1925, 129.5 by 97.2 cm, [Museum of Modern Art, 179.1952](https://www.moma.org/collection/works/79058). It hung in the living room of L'Esprit Nouveau, and the museum's provenance has it bought there. `public/paintings/leger-balustre.webp` is a photograph of the painting itself, cropped to the canvas and reduced to 760 by 1050 pixels. Léger died in 1955. The picture of it in the catalogue is a link only.
+
+The second frame in that room held a still life by Le Corbusier. It is empty here: the only copy found is 410 pixels wide.
+
 ## The nine paintings of the Cour des Métiers
 
 `tools/metiers.py` with `tools/metiers.json`. All plates are by Léon, CC0, 2000 × 1484. They are the full scans behind the `museum` links in `research/sources/albert-kahn.json`.
@@ -157,6 +163,18 @@ The National Museum in Warsaw keeps fragments and records of the six canvases. Z
 - September and October has a pale ground. Two leaf arcs frame three groups above: a bending figure, an embracing pair and a kneeling woman at a fire. Below stand a couple, a musician with a cello under a small roof, and a nobleman with a lady. Small words name the months and the dances.
 - Colour fragments of January and February (177 by 180 cm), July and August (164 by 275.5 cm) and November and December (174.5 by 275.5 cm), in [the publisher's list](https://boszart.pl/zofia-stryjenska-katalog-obrazow-paintings-catalog/) and [an article on Polish art deco](https://niezlasztuka.net/o-sztuce/polskie-art-deco/). They would give the colours of the two black and white walls.
 
+## Papers, mosaics and bills of the street gates
+
+Each picture comes from one autochrome by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. `src/paintings.ts` hangs them, and `paper()` there wraps a picture round a vault or a bowl.
+
+| Picture | Plate | How |
+|---|---|---|
+| `vigne.webp`, the vine paper of the Porte Saint-Dominique-Fabert | A47249S | The pattern repeats every 3.092 m across and 1.008 m up. The wall was squared, its light evened out, the repeats lined up by a slow warp and averaged. That takes away the grain and the bars of the grille in front, and draws nothing new |
+| `nus.webp`, the two reclining figures over its doors | A47249S | Squared and cleaned lightly. The grille's bars were filled from the paint beside them |
+| `mosaic-rim.webp`, `mosaic-column.webp`, `mosaic-bowl.webp` | A45673S | Cut from the two pools of the Porte Saint-Dominique-Constantine and mirrored round the parts that face away |
+| `affiche-nicolas.webp`, `affiche-heidsieck.webp` | A48046S | Squared and cleaned lightly |
+| `affiche-bouteilles.webp` | A48046S | A winter banner covers the top half. Only the line "fines bouteilles" can be read, so only that line is shown |
+
 ## The flowers of the barge Délices · Paul Poiret
 
 `tools/barge.py`. A73765X, 12 May 1925, Auguste Léon, CC0, shows four windows of the red barge from the quay at 125 to 170 scan pixels to the metre.
@@ -172,6 +190,18 @@ What was filled:
 - The feet of the flowers, about 55 cm, hidden by the edge of the quay in every known view. They repeat flowers from beside the next window.
 - The painter is not recorded on the plate. The official report has not been searched for the name.
 - In May the boat lay about 4 m further from the bridge than in the scene, which follows the summer plates.
+
+## Pictures of the toy village
+
+Autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. Hung by `src/jouet/court.ts` and `src/jouet/arches.ts`.
+
+| Picture | Plates | How |
+|---|---|---|
+| `jouet-arch-1.webp`, the flowered face of the arches | A47196S, A47245S | Whole clusters cut from the sharp reveal in A47196S, set where A47245S shows clusters. The plate is too grainy to read every cluster by itself |
+| `jouet-reveal-1.webp`, the inner sides | A47196S | Squared, then repeated with every other sheet turned by half a turn. Clusters cut by an edge were taken out |
+| `jouet-1.webp`: five oval paintings | A47198S, A47245S | Squared, with the shadow of the roof lifted. The ladybird and the lady are clear. The other three stay as soft as the plates |
+| `jouet-1.webp`: window displays | A47188S, A47198S | Cut from the plates with their reflections. Two were mirrored to fill the width |
+| `jouet-1.webp`: scroll ornament and flower | A45675S, A47188S | Traced by hand over the plates |
 
 ## The carnations of the blue barge · Paul Poiret
 

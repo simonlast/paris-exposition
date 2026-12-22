@@ -1,11 +1,20 @@
 import * as T from 'three'
-import { lamp } from './bridge.ts'
 import type { Planting } from './foliage.ts'
-import { bush, cedar, hedge, lawn } from './gardens.ts'
+import { bush, hedge, lawn, sheet, sward, turfed } from './gardens.ts'
 import { Mold } from './geometry/mold.ts'
 import { carriageGate } from './honour.ts'
 import { both, box, drum, group, oval, relief } from './kit.ts'
-import { forecourt, honourGate, places, walkable } from './model.ts'
+import {
+  avenueLamp,
+  changeSign,
+  pickets,
+  postcards,
+  streetLamp,
+  tallLamp,
+  trefoil,
+  writtenBoard,
+} from './honour/street.ts'
+import { forecourt, honourGate, places, clearGround } from './model.ts'
 
 // The ground on both sides of the Porte d'honneur. Postcard 696 gives the
 // positions. A46138S shows the hedges, chains and lamp along the avenue, and
@@ -26,7 +35,7 @@ function chain(x: number, a: number, b: number) {
     const z = a + i * span
     drum(x, 0, z, 0.04, 0.95, iron, 6)
     drum(x, 0, z, 0.075, 0.08, iron, 8)
-    drum(x, 0.95, z, 0.066, 0.2, iron, 6, 0.08)
+    relief('honour-trefoil', trefoil, x, 0.95, z, 1, 1, 1, iron, 90)
   }
   for (let i = 0; i < n; i++)
     relief('honour-chain' + span.toFixed(2), () => links(span), x, 0, a + i * span, 1, 1, 1, iron)
@@ -79,13 +88,18 @@ function bandedMast(h: number) {
   for (const s of both)
     for (const [k, c] of [0x8d4632, 0x8a7a45].entries())
       relief('honour-pennants' + k, () => pennants(h, k), 0, 0, 0, 1, 1, 1, c, s < 0 ? 180 : 0)
-  for (const s of both) relief('honour-halyard', () => halyard(h), 0, 0, 0, 1, 1, 1, 0x6b6250, s < 0 ? 180 : 0)
+  for (const s of both)
+    relief('honour-halyard', () => halyard(h), 0, 0, 0, 1, 1, 1, 0x6b6250, s < 0 ? 180 : 0)
 }
 const line = (h: number, t: number) =>
   new T.Vector3(1.32 - 1.22 * t - 0.18 * Math.sin(Math.PI * t), 3.1 + t * (h - 3.3), 0.16 * (1 - t))
 function halyard(h: number) {
   const g = new Mold()
-  g.cord(Array.from({ length: 15 }, (_, i) => line(h, i / 14)), 0.008, 3)
+  g.cord(
+    Array.from({ length: 15 }, (_, i) => line(h, i / 14)),
+    0.008,
+    3,
+  )
   return g.geometry()
 }
 // Narrow pennants hang from the halyard, alternately rust and olive.
@@ -100,7 +114,15 @@ function pennants(h: number, odd: number) {
     const row = (t: number) => {
       const p = b.clone().lerp(a, t)
       return [0, 0.5, 1].map((u) =>
-        p.clone().add(new T.Vector3(out * u * (1 - t * 0.2), -0.42 * u * (1 - t * 0.55), swing * u + 0.05 * Math.sin(5 * u + 3 * t + i))),
+        p
+          .clone()
+          .add(
+            new T.Vector3(
+              out * u * (1 - t * 0.2),
+              -0.42 * u * (1 - t * 0.55),
+              swing * u + 0.05 * Math.sin(5 * u + 3 * t + i),
+            ),
+          ),
       )
     }
     const rows = [row(0), row(0.5), row(1)]
@@ -116,6 +138,32 @@ function pennants(h: number, odd: number) {
   return g.geometry()
 }
 
+// The two lawns before the gate. The point beside the pavement and the edge
+// along it are measured in 696 and A46137S, which agree to half a metre. The
+// round end by the cedar is read from 696 alone, the far ends from the plan.
+const gateLawns: Record<string, [x: number, z: number][]> = {
+  west: [
+    [-9.4, -197.3],
+    [-9.5, -237],
+    [-28, -237],
+    [-28, -214],
+    [-17, -201.8],
+    [-15.4, -198.6],
+    [-13, -196.9],
+  ],
+  east: [
+    [14.3, -198.2],
+    [15.2, -195.8],
+    [18.2, -194.4],
+    [21.5, -194.5],
+    [23.9, -195.6],
+    [25, -198.2],
+    [28, -203.3],
+    [30, -205.6],
+    [30, -237],
+    [14.3, -237],
+  ],
+}
 export function forecourtGarden() {
   const gate = places.find((p) => p.kind === 'honour')!
   const { inner, pitch, run } = honourGate
@@ -128,19 +176,32 @@ export function forecourtGarden() {
       for (const side of both) {
         // No room is left beside the tourist office.
         if (k === 2 && s < 0 && side < 0) continue
-        hedge(x + side * 0.8, middle, 0.62, length, 0.92 + 0.07 * wave(k + 9 * side + s), 0)
-        lawn(x + side * 1.32, middle, 0.44, length, 0.03)
+        const h = 0.92 + 0.07 * wave(k + 9 * side + s)
+        if (side === s) {
+          hedge(x + side * 0.8, middle, 0.62, length, h, 0)
+          lawn(x + side * 1.5, middle, 0.8, length, 0.03)
+          continue
+        }
+        // Along the avenue it is one clipped hedge from door to door, which
+        // turns round the foot of the pillar. A46137S, CNAM-III-5.
+        const south = front - 1.1,
+          turn = front - run - 1.08
+        hedge(x - s, (south + turn - 0.62) / 2, 0.62, south - turn + 0.62, h, 0)
+        hedge(x + s * 0.53, turn - 0.31, 2.44, 0.62, h, 0)
+        lawn(x - s * 1.55, (south + turn - 1) / 2, 0.5, south - turn + 1, 0.03)
+        lawn(x + s * 0.2, turn - 0.86, 3.1, 0.5, 0.03)
       }
-      // Low planting at the foot of the corner tower. 696.
+      // The chain guards the grass on the side of the avenue.
+      chain(x - s * 1.95, front - 1.6, front - run + 1.6)
+      // The eastern corners had a rounded planting besides. 696.
+      if (s < 0) continue
       for (const [dx, dz, radius, h] of [
         [0, 0, 0.8, 0.85],
         [0.75, 0.3, 0.55, 0.6],
         [-0.7, 0.25, 0.6, 0.7],
         [0.1, -0.65, 0.5, 0.5],
       ])
-        bush(x - s * 1.1 + dx, front - run - 1.5 + dz, radius, h)
-      // The chain guards the grass on the side of the avenue.
-      chain(x - s * 1.72, front - 1.6, front - run + 1.6)
+        bush(x - s * 1.3 + dx, front - run - 2.1 + dz, radius, h)
     }
   // The carriageway. Two shut gates leave the middle open. A46338S.
   const [a, b, c, d] = forecourt.piers
@@ -152,14 +213,34 @@ export function forecourtGarden() {
   for (const m of forecourt.masts)
     if (m.banded) group(m.x, 0, m.z, 12, () => bandedMast(m.h))
     else {
-      drum(m.x, 0, m.z, 0.42, 0.5, silver, 12, 0.8)
-      drum(m.x, 0.4, m.z, 0.1, m.h - 0.4, silver, 10, 0.55)
-      oval(m.x, m.h, m.z, 0.24, 0.24, 0.24, 0xb99a54)
+      if (m.r > 1) {
+        drum(m.x, 0, m.z, m.r, 0.13, 0xb9b2a4, 40)
+        drum(m.x, 0.13, m.z, m.r - 0.25, 0.02, 0x9d978b, 40)
+      }
+      tallLamp(m.x, m.z)
     }
-  for (const { x, z } of forecourt.lamps) lamp(x, z, 3.7)
-  lawn(-16.2, -212, 13.6, 28.6)
-  lawn(22.4, -212, 15.4, 28.6)
-  cedar(forecourt.cedar.x, forecourt.cedar.z, 5.4, 6.8)
+  for (const { x, z } of forecourt.lamps) avenueLamp(x, z)
+  streetLamp(36.9, -209.4)
+  // By the kiosk beside Italy, in A45525.
+  streetLamp(-24.8, -138.9)
+  // Beside the first western lamp, as in A46137S and A46138S.
+  changeSign(-9.6, -202.9, 2.6, 38)
+  writtenBoard(-13.05, -199.5, 38)
+  postcards(-13.6, -203.6, 60)
+  // CNAM-III-5: a clipped box at the far foot of the last gateway and a low iron
+  // fence before it. The fence ends short of the next gateway, to leave a way in.
+  hedge(37.8, -202.35, 1.7, 1.25, 1, 0)
+  const line = [
+    [43, -204.8],
+    [30.2, -204.75],
+    [28.3, -202.8],
+    [25.4, -197.9],
+  ]
+  for (let i = 1; i < line.length; i++) pickets(line[i - 1], line[i])
+  for (const [key, line] of Object.entries(gateLawns)) {
+    sward('forecourt-' + key, () => sheet(line, () => 0.07, 6))
+    turfed(line, () => 0.07)
+  }
 }
 
 // 696 shows closed crowns, 17 to 21 m high, on both sides behind the gate.
@@ -169,7 +250,9 @@ export function forecourtGarden() {
 export function forecourtTrees(): Planting[] {
   const trees: Planting[] = []
   const open = (x: number, z: number, r: number) =>
-    [0, 1, 2, 3, 4, 5, 6, 7].every((k) => walkable(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)))
+    [0, 1, 2, 3, 4, 5, 6, 7].every((k) =>
+      clearGround(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)),
+    )
   function row(offset: number, a: number, b: number, shift: number) {
     for (let x = a + shift, i = 0; x < b; x += 6.9, i++) {
       const seed = x * 0.37 + offset
@@ -179,7 +262,13 @@ export function forecourtTrees(): Planting[] {
       // A47920 looks north-west from here with nothing in its way.
       if (u > 10 && u < 36 && v > -166) continue
       const r = wave(seed + 11)
-      trees.push({ x: u, z: v, height: 17.2 + 3.6 * r, width: 0.88 + 0.14 * wave(seed + 3), angle: 6.283 * wave(seed + 7) })
+      trees.push({
+        x: u,
+        z: v,
+        height: 17.2 + 3.6 * r,
+        width: 0.88 + 0.14 * wave(seed + 3),
+        angle: 6.283 * wave(seed + 7),
+      })
     }
   }
   // South of the drive, before Belgium. Then three rows north of it.
@@ -191,6 +280,8 @@ export function forecourtTrees(): Planting[] {
   // The curved end of the Grand Palais stands close behind them.
   row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
-  trees.push({ x: -14.4, z: -196.2, height: 16, width: 0.84, angle: 1.1, airy: true })
+  trees.push({ x: -13.7, z: -196.8, height: 14.6, width: 1.02, angle: 1.1, airy: true })
+  // The cedar that spreads over the lawn in 696.
+  trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
   return trees
 }

@@ -1,25 +1,22 @@
 // Studium Louvre, the pavilion of the Grands Magasins du Louvre by Albert
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
 // repeat the south-east front of A45551 and A45506, and the entrance is on the east.
+import { chair } from '../life/index.ts'
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
+import { heap } from '../flowerBeds.ts'
 import { turfed } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
-  ball,
-  blend,
   blooms,
   clamp,
   dice,
   ease,
-  figure,
   frieze,
   fuse,
   hedge,
-  limb,
-  model,
   painted,
   planting,
   sheet,
@@ -254,8 +251,10 @@ function rimmed(
     )
   return fuse(...parts)
 }
+const caseSide = 8.7085,
+  caseHalf = 0.848
 // Narrow side of the same grille, a stem with paired leaves.
-const flank = Math.hypot(8.94 - 8.7085, 0.848 - form.glass)
+const flank = Math.hypot(form.bay - caseSide, caseHalf - form.glass)
 function stem() {
   const w = flank - 0.03,
     h = form.grille[1] - form.grille[0] - 0.05
@@ -280,87 +279,51 @@ function stem() {
   )
 }
 
-// Gathered cloth at the back of a case.
-const drape = () =>
-  sheet(
-    72,
-    1,
-    (u, v) => [
-      (u - 0.5) * 2,
-      form.plinth + v * 2.82,
-      0.035 * Math.sin(u * 95) + 0.02 * Math.sin(u * 37),
-    ],
-    (x) => mix(0x3b4450, 0x8791a0, clamp(0.5 + 0.5 * Math.sin((x / 2 + 0.5) * 95 + 0.9))),
-  )
-// Three shop dummies: a striped coat, a blue dress and a seated girl in rose.
-const skin = 0xe3c3a6
-const dummies = [
-  () =>
-    model(
-      blend(
-        0.05,
-        figure(1.68, 0, [0.25, 0.35]),
-        limb([0, 0.46, 0.01], [0, 1.2, 0], 0.17, 0.12),
-        ball([0, 1.62, -0.01], 0.115, [1, 0.95, 1.05]),
-      ),
-      [-0.5, 0, -0.35],
-      [0.5, 1.8, 0.35],
-      62,
-      (_, y, z) =>
-        y > 1.6
-          ? 0xe9dfc8
-          : y > 1.4
-            ? z > 0
-              ? skin
-              : 0xe9dfc8
-            : y > 0.5
-              ? Math.floor((y - 0.5) / 0.13) % 2
-                ? 0x8a4b43
-                : 0xe4d8c4
-              : y > 0.4
-                ? 0xeee6d6
-                : skin,
-    ),
-  () =>
-    model(
-      blend(0.05, figure(1.64, 0.03, [1.1, 0.4]), limb([0, 0.44, 0], [0, 1.0, 0], 0.18, 0.13)),
-      [-0.6, 0, -0.35],
-      [0.6, 1.8, 0.4],
-      40,
-      (x, y, z) =>
-        y > 1.6 || (y > 1.45 && z < 0)
-          ? 0x3b2b22
-          : y > 1.34 || Math.abs(x) > 0.23 || y < 0.4
-            ? skin
-            : mix(0x3767a3, 0x8fb0d4, clamp(noise(x * 9, y * 5))),
-    ),
-  () =>
-    model(
-      blend(
-        0.05,
-        limb([-0.08, 0.5, 0], [-0.09, 0.52, 0.42], 0.1, 0.075),
-        limb([0.08, 0.5, 0], [0.07, 0.53, 0.42], 0.1, 0.075),
-        limb([-0.09, 0.52, 0.42], [-0.14, 0.04, 0.5], 0.06, 0.04),
-        limb([0.07, 0.53, 0.42], [-0.02, 0.04, 0.46], 0.06, 0.04),
-        limb([0, 0.52, -0.02], [0, 1.0, 0], 0.15, 0.14),
-        limb([0, 1.05, 0], [0, 1.14, 0], 0.055),
-        ball([0, 1.24, 0.02], 0.1, [0.88, 1.1, 1]),
-        limb([-0.17, 0.98, 0], [-0.22, 0.72, 0.1], 0.045, 0.04),
-        limb([-0.22, 0.72, 0.1], [-0.02, 0.62, 0.32], 0.04, 0.03),
-        limb([0.17, 0.98, 0], [0.2, 0.72, 0.1], 0.045, 0.04),
-        limb([0.2, 0.72, 0.1], [0.02, 0.62, 0.33], 0.04, 0.03),
-      ),
-      [-0.35, 0, -0.25],
-      [0.35, 1.4, 0.6],
-      40,
-      (x, y, z) =>
-        y > 1.28 || (y > 1.14 && z < 0)
-          ? 0xb0813f
-          : y > 1.0 || y < 0.42 || Math.abs(x) > 0.18 || (z > 0.27 && y > 0.6)
-            ? skin
-            : mix(0xb05f74, 0xd99aa6, clamp(noise(x * 9, y * 7))),
-    ),
-]
+// A cream blind drawn down behind each pane of a corner case, as in A46181X and
+// A45506. It stops short of the frame, so a dark slit stays at both sides and at
+// the foot. The painted cloth lies on the polished surface of the glass.
+const tilt = Math.atan2(form.bay - caseSide, caseHalf - form.glass)
+function blinds() {
+  const low = form.plinth + 0.03,
+    top = form.grille[0] - 0.02
+  const pane = (w: number, gap: number, seed: number) =>
+    fuse(cloth(w, gap, seed), slab(0, low, -0.02, w, top - low, 0.012, 0xb9ae99))
+  const cloth = (w: number, gap: number, seed: number) =>
+    sheet(
+      72,
+      28,
+      // Rows and columns gather at the slits, so their edges stay sharp.
+      (u, v) => {
+        const lines = [0, gap, gap + 0.004]
+        const k = Math.round(u * 72),
+          m = Math.min(k, 72 - k)
+        const x = m < 3 ? lines[m] : gap + 0.004 + ((w / 2 - gap - 0.004) * (m - 2)) / 34
+        const j = Math.round(v * 28)
+        const y = j < 3 ? [0, 0.024, 0.028][j] : 0.028 + ((top - low - 0.028) * (j - 2)) / 26
+        return [k < 36 ? x - w / 2 : w / 2 - x, low + y, 0]
+      },
+      (x, y) => {
+        const side = w / 2 - Math.abs(x),
+          foot = y - low
+        if (side < gap + 0.002 || foot < 0.026) return 0x2a2f31
+        // Soft pleats and the shade that the frame throws on the cloth.
+        const pleat = Math.sin(x * 21 + seed + 0.5 * Math.sin(y * 0.9)) * noise(x * 3 + seed, 0.4)
+        const shade = 0.16 * Math.exp((y - top) / 0.09) + 0.1 * Math.exp((gap - side) / 0.03)
+        const hem = foot > 0.058 && foot < 0.066 ? 0.1 : 0
+        return mix(0xe4dbc7, 0x9d927d, clamp(0.1 + 0.2 * pleat + shade * 2 + hem))
+      },
+    )
+  const parts = [pane(2 * form.glass, 0.022, 0.7).translate(0, 0, form.bay - 0.008)]
+  for (const s of both)
+    parts.push(
+      pane(flank, 0.016, 2 + s)
+        .rotateY(s * tilt)
+        .translate((s * (caseHalf + form.glass)) / 2, 0, (caseSide + form.bay) / 2 - 0.008),
+    )
+  const g = fuse(...parts)
+  g.name = 'glazed-blinds'
+  return g
+}
 
 // White vase with a dome of gilt fruit and flowers, its foot at the origin.
 function urn() {
@@ -620,19 +583,6 @@ function lantern() {
   return fuse(...parts)
 }
 
-// Slatted folding chair facing +z.
-function chair() {
-  const wood = 0xc4955a,
-    parts: T.BufferGeometry[] = []
-  for (let i = 0; i < 5; i++) parts.push(slab(0, 0.43, -0.17 + i * 0.085, 0.4, 0.018, 0.06, wood))
-  for (const y of [0.68, 0.79]) parts.push(slab(0, y, -0.25, 0.42, 0.06, 0.016, wood))
-  for (const s of both)
-    parts.push(
-      bar3([s * 0.19, 0, 0.24], [s * 0.19, 0.87, -0.26], 0.018, 0x5d6258),
-      bar3([s * 0.17, 0, -0.24], [s * 0.17, 0.43, 0.18], 0.018, 0x5d6258),
-    )
-  return fuse(...parts)
-}
 const table = () =>
   fuse(
     turned(
@@ -684,28 +634,15 @@ function ledge() {
 }
 // A filled trough: clipped length along x with flowers through the leaves.
 function border(x: number, y: number, z: number, w: number, h: number, d: number, bloom: number[]) {
-  const n = Math.max(1, Math.round(w / 0.85))
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n - 0.5) * w
-    planting(
-      'box',
-      x + t,
-      y,
-      z,
-      w / n + 0.06,
-      h * (0.86 + 0.28 * ((i * 0.618) % 1)),
-      d,
-      bloom,
-      (i % 2) * 180,
-    )
-  }
-  blooms(x, y + h * 0.55, z, w, h * 0.85, d, bloom)
+  // Dark leaves close the trough and lean over it. A45551.
+  heap('foliage', x, z, 0.97 * w, 0.8 * d, { y: y - 0.05, tall: h / 0.4, size: 0.8, step: 0.17, power: 12, lean: 0.6, dome: 0.15, shade: 0.4 })
+  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
 }
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
   const y = sill[1]
-  border(0, y - 0.02, wall - 0.16, 4.2, 0.3, 0.4, red)
-  border(0, y, wall - 0.36, 4.2, 0.5, 0.34, geranium)
+  border(0, y - 0.02, wall - 0.16, 4.2, 0.42, 0.4, red)
+  border(0, y, wall - 0.36, 4.2, 0.7, 0.34, geranium)
   for (let i = 0; i < 5; i++)
     planting('cone', -1.88 + i * 0.94, y, wall - 0.34, 0.48, 0.8 + 0.12 * ((i * k) % 3), 0.42)
   // Iron rail with crossed bars.
@@ -717,8 +654,8 @@ function terrace(k: number) {
   })
   for (const x of [-1.25, 0.15, 1.4]) {
     whole('table', table, x, y, 7.0)
-    whole('chair', chair, x + 0.6, y, 6.95, 90)
-    whole('chair', chair, x - 0.62, y, 7.05, -90)
+    chair('slat', x + 0.6, 6.95, 270, y)
+    chair('slat', x - 0.62, 7.05, 90, y)
   }
   // Glazed dining room behind the tables.
   const d = 5.6,
@@ -742,7 +679,7 @@ function front(k: number) {
     const x = (s * (trough.from + trough.to)) / 2,
       w = trough.to - trough.from
     box(x, trough.low, wall - 0.04, w, trough.top - trough.low, 0.37, white)
-    border(x, trough.top - 0.04, wall, w - 0.08, 0.27, 0.34, pink)
+    border(x, trough.top - 0.04, wall, w - 0.08, 0.42, 0.34, [...pink, ...red])
     box(s * 0.95, 4.62, wall - 0.04, 0.17, 0.09, 0.02, 0x3a3a36)
   }
   for (const x of [-0.045, 0.045]) box(x, 0.1, wall - 0.19, 0.05, 4.75, 0.4, white)
@@ -823,8 +760,6 @@ function niche() {
 }
 
 // A corner case on the bisector of two sides, facing +z.
-const caseSide = 8.7085,
-  caseHalf = 0.848
 function prism(y: number, h: number, out: number, paint: number, back = 7.9) {
   const s = new T.Shape([
     new T.Vector2(-caseHalf - out, -back),
@@ -869,7 +804,6 @@ function corner(k: number) {
   whole('case', vitrine)
   const mid = (form.grille[0] + form.grille[1]) / 2
   whole('swag', swag, 0, mid, form.bay - 0.01)
-  const tilt = (Math.atan2(caseSide - form.bay, caseHalf - form.glass) * 180) / Math.PI
   for (const s of both)
     whole(
       'stem',
@@ -877,18 +811,9 @@ function corner(k: number) {
       (s * (caseHalf + form.glass)) / 2,
       mid,
       (caseSide + form.bay) / 2 - 0.01,
-      s * tilt,
+      (-s * tilt * 180) / Math.PI,
     )
-  whole('drape', drape, 0, 0, 7.98)
-  whole(
-    'dummy' + (k % 3),
-    dummies[k % 3],
-    k % 3 ? 0.12 : -0.1,
-    form.plinth,
-    k % 3 === 2 ? 8.32 : 8.45,
-    25 - (k % 4) * 15,
-  )
-  if (k % 3 === 2) box(0.12, form.plinth, 8.24, 0.34, 0.42, 0.3, 0x6f6a78)
+  whole('blinds', blinds)
   const y = sill[1]
   whole('urn', urn, 0, y + 0.06, 8.72, k * 77)
   blooms(0, y - 0.04, 8.95, 1.7, 0.2, 0.3, [...pale, ...pink])
@@ -961,20 +886,19 @@ function garden() {
   // Two beds flank the entrance walk, white and then dark red.
   for (const [x, z] of beds)
     group(x, 0, z, -45, () => {
-      blooms(-0.28 * bedLength, 0, 0, 0.44 * bedLength, 0.5, 1.1, pale)
-      blooms(0.22 * bedLength, 0, 0, 0.56 * bedLength, 0.46, 1.1, red)
+      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, { tall: 1.5, size: 1.25, step: 0.2, dome: 0.15, colours: [...pale, 0xe0b4bd] })
+      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, { tall: 1.4, size: 1.25, step: 0.2, dome: 0.15, colours: red })
     })
   // Chairs along the front wall, on both sides of the south bed, on the walk
   // side of the north one, and loose on the path.
   const roll = dice(506)
   const seat = (x: number, z: number, bearing: number) =>
-    whole(
-      'chair',
-      chair,
+    chair(
+      'slat',
       x + (roll() - 0.5) * 0.12,
-      0,
       z + (roll() - 0.5) * 0.08,
-      bearing + (roll() - 0.5) * 14,
+      bearing + 180 + (roll() - 0.5) * 14,
+      0,
     )
   for (let i = 0; i < 9; i++) seat(9.35, 2.2 - i * 0.53, -90)
   const row = ([x, z]: number[], side: number, bearing: number) => {

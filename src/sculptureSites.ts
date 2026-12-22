@@ -1,5 +1,5 @@
-import { door } from './honour/door.ts'
-import { honourGate, honourPlace } from './model.ts'
+import { door, lastDoor } from './honour/door.ts'
+import { honourGate, honourPlace, honourWidth } from './model.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
@@ -30,11 +30,21 @@ export const stuffs = {
     metalness: 0,
     weather: 0.55,
   },
+  // The panels over the gateways are much darker than the plaster round them, with
+  // the figures in mid grey on a nearly black ground (A46137S, A46338S).
+  gatePanel: {
+    colour: 0xb3b0a5,
+    bloom: 0xbdbab0,
+    hollow: 0x25241f,
+    roughness: 0.62,
+    metalness: 0.15,
+    weather: 0.4,
+  },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
   hallStaff: {
-    colour: 0xd3c9b8,
-    bloom: 0xbfb4a1,
-    hollow: 0x5f5548,
+    colour: 0xcfcabf,
+    bloom: 0xbdb7aa,
+    hollow: 0x6d685e,
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
@@ -52,6 +62,8 @@ export type Site = {
   // Degrees about the upright. A cast faces +z at 0.
   facing: number
   scale?: number
+  // Stretch along the wall.
+  wide?: number
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
@@ -91,12 +103,14 @@ function gatePanels(): Site[] {
       [1, -1].map((face): Site => ({
         name: 'Main gate · ' + name,
         cast: 'honour-' + name,
-        stuff: 'staff',
-        x: honourPlace.x + s * (inner + (k + 0.5) * pitch),
+        stuff: 'gatePanel',
+        x: honourPlace.x + s * (inner + k * pitch + honourWidth(k) / 2),
+        wide: k === 3 ? lastDoor.relief / door.relief : 1,
         y: door.sill,
         z: honourPlace.z + (1.5 - k) * run + door.middle + face * 0.1,
         facing: face > 0 ? 0 : 180,
-        reach: 40,
+        // The view along the avenue sees them from 45 m.
+        reach: 110,
       })),
     ),
   )

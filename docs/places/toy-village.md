@@ -1,0 +1,46 @@
+# The toy village
+
+The Village du jouet, plan I.127 of the official report, stood on the west side of the esplanade between the Porte d'Honneur and the Porte de Latour-Maubourg. About thirty small shops ring an oval garden with a mill, two round stands and a glazed pavilion for the doll makers. It is walkable. The way in is the arch on the east side.
+
+## Evidence
+
+- Fifteen colour plates by Auguste Léon at the Musée Albert-Kahn, all CC0. Two show the street front on 8 July 1925, and thirteen the inside between 12 and 16 October.
+- Plate I of the [official plans](https://cnum.cnam.fr/pgi/redir.php?ident=GDFOLXAE11&onglet=c) draws every shop, column and lamp. Measure and link only.
+- Eight plates were solved together on that plan. The lens covered 39 degrees over the short side of the plate, not the 30 used for other Léon plates. The median miss is 2 to 11 pixels in 2,000.
+
+Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u runs along the oval, v across it, and the frame stands at x −175, z 132.5, turned by −6.2 degrees.
+
+## Settled
+
+| Part | Size or place | From |
+|---|---|---|
+| Shops | 3.08 m apart, ridge 4.43 m, awning lip 2.3 m | A47188S, A47198S |
+| Arches | 6.6 m wide, 5.8 m high, two steps deep | A47245S, A45675S |
+| Lamps | Mast 5.5 m, four lanterns | Five plates |
+| Pavilion | Platform 0.29 m, canopy 3.44 m, four columns | A47198S, A47186S, A47224S |
+| Mill | Top of the dome 10.8 m | A47247, A47186S |
+
+- The flowers on the arches, the oval paintings and the window displays are copied from the plates, see [paintings](../../research/paintings.md).
+- The mill's sails follow the October plates. In July they stood at 45 degrees.
+- Four shop names can be read: Marga Vasquez, Louxel, Mme Consuelo Fould with Mme Deverin, and Fédération. The other name plates stay blank.
+
+- The show case carries the Société française on its long sides and Bébé Jumeau, Rue Pastourelle, on its east end (A47224S). The house number cannot be read, so it is left out.
+- Twelve trees stand where the official plan marks trunks. Estimated trees inside the ring were removed.
+- The walkable edge passes east of the camera of A45693S, at (168, 78) in `src/fair.ts`.
+
+- The café La Pergola stands left of the way in, in `src/jouet/pergola.ts`. Plan I gives its walls to a few centimetres. A45675S and A45676S give the heights: slats 4.2 m, piers 5.2 m, urns 6.4 m. The illuminated name is traced from A45675S, letter by letter.
+- The base of the east arch is a deeper blue, with a stepped edge at 1.5 m (A45675S).
+- Toys and dolls are left out of the picture beyond 60 to 80 m, see `goodsReach`.
+
+## Inferred
+
+- The east half of the café repeats the west. The word La, the rooms behind, the bar and the seats are inferred: both plates show the hall in shadow.
+
+- The toys on the front shelves. The plates show dolls, small figures and boxes, too small to copy one by one.
+- Three of the oval paintings are soft, because the plates show them at 40 to 90 pixels. The other shops repeat the five that can be seen.
+- The back of the ring, the west end of the oval and the roof of the south round stand.
+
+## Open
+
+- The street before the café slopes down about 0.15 m in the plates. Ours is level, so its step is lower.
+- From the critic, still true: the glass hardly reflects, the front toys repeat from shop to shop, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.

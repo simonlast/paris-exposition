@@ -26,7 +26,6 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | Command | What to inspect |
 | --- | --- |
 | `node tools/architectureForms.mjs` | Regenerate the 20 fixed forms. Use `--check` for exact comparison with procedural construction. |
-| `node tools/herbstSky.mjs` | Rebuild the local indirect floor visibility after changing the room, curtains or display. Use `--check` to verify the occluder signature. |
 | `node tests/motion.mjs --m5 banks` | Measure three 16.8 m routes at the gate, clock and Lambert garden. Use `porteWest`, `clockWalk` or `lambert` for a single run. Follow with `npm run test:visibility` to compare the masked and unmasked images. |
 | `node tests/motion.mjs --m5 herbst` | Make a measured 100° turn past the two shop panes. Confirm the photo station occurs during the approach. |
 | `npm run daylight` | After changing DELZA geometry, its surroundings or the integration algorithm, regenerate and commit the visibility field. Requires WebGL 2 and floating point render targets. |
@@ -39,7 +38,6 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run test:motion` | After building, measure six high-density movement routes with camera turns. Read the raw traces in `.test/motion/`. |
 | `npm run test:court-motion` | Replay four ten-position strafes at Pomone and measure reflected light over a 41-position grazing arc. Ray-test the exposed paint across 15 cm steps as well as checking 0.6 mm shifts and exact returns. The isolated Node test builds indirect BVHs for detailed geometry, using nearest hits to preserve occlusion. The narrow panel uses a 14 px sampling grid. See [M69](research/reviews/M69.md). |
 | `node tests/performance.mjs --isolate=river` | After building, measure the submitted river mirror passes on the DELZA route. The deck can hide the river. Only explicit skips omit samples. Every moving frame counts toward pace. Repeat with `scene`, `contact`, `windows` or `none` for observer controls. |
-| `npm run test:glass-motion` | Test a 0.01° turn, a 0.5 mm strafe and an exact return at the windows. |
 | `npm run test:reflections` | After building, strafe past the shop. Compare projected patches of both panes with the enamel. Inspect the PNGs in `.test/`. |
 | `npm run test:weather` | After building, take fixed-eye screenshots and measure moving sky against the stationary road. Check reduced motion and plate stability, then inspect `.test/summer/`. |
 | `npm run qa` | Run the checkout suite serially, including GPU probes. Use `npm run qa -- --live` after Pages publishes HEAD to repeat against the deployed build. |
@@ -80,7 +78,7 @@ Use [local displacement checks](research/offsets.md) to locate residuals after a
 
 Build static forms from the same authoring functions as the offline surveys. [The generator](tools/architectureForms.mjs) preserves draw groups, seams, normals, custom attributes and indices. Check decoded arrays instead of comparing compressed streams across zlib versions. [The loader](src/architectureForms.ts) decompresses during the existing asset phase and registers immutable templates before building the district. Missing or invalid assets reject startup. Only add a form after checking cold load and total time alongside constructor latency. The [first trial](research/reviews/M81.md#local-evidence) reduced the architecture step. The [expanded pack](research/reviews/M82.md#rendering) includes indexed tubes and normalized byte colours. Measure the full launch with `node tests/construction.mjs` after rebuilding.
 
-The floor visibility map uses world X and negative Z in metres, relative to a chart on the horizontal receiver. Populate the bake with actual transformed instances. Omit the receiver, transparent glass and thin fabric. Opaque drapes and furnishings cast. Keep the indirect modulation in [floorSky](src/renderer/floorSky.ts), independent of the district surface shader. The material and survey chart belong to the building.
+The floor visibility map uses world X and negative Z in metres, relative to a chart on the horizontal receiver. Populate the bake with actual transformed instances. Omit the receiver, transparent glass and thin fabric. Opaque drapes and furnishings cast. Keep the indirect modulation in [floorSky](src/renderer/roomLight.ts), independent of the district surface shader. The material and survey chart belong to the building.
 
 ### Scene and passes
 
@@ -88,12 +86,12 @@ The floor visibility map uses world X and negative Z in metres, relative to a ch
 
 * The city groups instances in 100 m regions. Dense repeats on the bridge use 18 m runs so a batch outside the view can be culled. Other materials keep their original batches. Smaller runs can raise draw calls, so measure both. [MDN's WebGL guidance](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) explains the costs of many small draws and synchronous queries.
 * [detail.ts](src/renderer/detail.ts) compares a fine rectangular relief with its reduced triangles at the original vertices. It scales the deviation by instance size, then estimates pixels from the projection, buffer height and nearest depth of the batch bounds. The large mesh switches down below 0.8 px and returns at 1 px. Tiny bulbs use an estimated deviation. This is a selection heuristic. A new topology needs its own error measurement and images around the transition.
-* The main camera sees layers 0 through 3 for city, two rows and glass. Secondary cameras see the city and selected rows on 4 and 5. Mirrors use coarser relief and bulb geometry, sharing transforms. The sign, letters, tassels and door keep their geometry. The upper pane projects a mirror from the moving eye, while the curved window and polished metal reuse a local cube capture. Glass never sees itself. Expensive secondary views are reused when their inputs stay fixed.
+* The main camera sees layers 0 through 3 for city, two rows and glass. Secondary cameras see the city and selected rows on 4 and 5. Mirrors use coarser relief and bulb geometry, sharing transforms. The sign, letters, tassels and door keep their geometry. Flat panes project a mirror from the moving eye, while bent windows and polished metal reuse a local cube capture. Glass never sees itself. Expensive secondary views are reused when their inputs stay fixed.
 * [contact.ts](src/renderer/contact.ts) resolves a single 4× multisample linear HDR target (R11F G11F B10F) and depth, reconstructs view-space positions through the real lens, and compresses highlights. Contact shading has its own full-size target. Each pixel there reads 8 near depths up to 34 m and 8 wide ones from a quarter-size copy, turned by one of 16 angles that fill every block of four by four. The final pass averages that block, leaving out pixels off the plane of this one. Without the average, the angles show as a woven pattern of dots on every shaded wall. The screen quad uses a single-sample default framebuffer. It can miss occluders outside the frame. Measure the cost of multisample resolve and full-screen reads before adding more buffers, particularly on [tile-based GPUs](https://developer.apple.com/videos/play/wwdc2020/10632/).
 
 ## Sky, air and ground
 
-[parisLight.ts](src/parisLight.ts) selects a date, UTC hour and sky conditions for each camera. [sky.ts](src/renderer/sky.ts) calculates the solar direction and aligns the 6144 × 1536 upper hemisphere. The moving layer uses a slow, closed eight-minute path at an implied height, with displacement decreasing near the horizon and solar disk. The sun stays at the chosen hour. This is an animated photographic sky. It does not simulate evolving clouds or their shadows. The small light probe stays fixed. Cached window reflections refresh on viewpoint or lighting changes.
+[parisLight.ts](src/parisLight.ts) selects a date, UTC hour and sky conditions for each camera. [sky.ts](src/renderer/sky.ts) calculates the solar direction and aligns the 6144 × 1536 upper hemisphere. The moving layer uses a slow, closed eight-minute path at an implied height, with displacement decreasing near the horizon and solar disk. The sun stays at the chosen hour. This is an animated photographic sky. It does not simulate evolving clouds or their shadows. The small light probe stays fixed. Window reflections refresh when the eye moves or the light changes.
 
 [air.ts](src/renderer/air.ts) attenuates contrast along the view ray in linear light. The sky, opaque materials and river share the same horizon colour. The sun also drives highlights on ripples. The [weather study](research/bridge.md) distinguishes calculations from artistic decisions.
 
@@ -109,7 +107,7 @@ For a fixed single-instance relief on a solid support, `registerBacking` takes t
 
 ### Seine reflections
 
-[river.ts](src/renderer/river.ts) samples a seeded, periodic 128 × 128 slope map at three scales. Adjust current and wind speed in metres per second, then slope strength for the width of the sun path. Mipmaps average the slopes before normalization. At grazing angles the shader spreads unresolved ripples across the solar highlight and filters the reflection. Mirror depth determines how far a ripple can shift each reflected point, keeping the waterline steady. [The mirror camera](src/renderer/riverCamera.ts) flips the lens shift, leaves a guard band for ripples and clips submerged geometry using an oblique near plane. It refreshes when the camera moves or the light changes and twice a second at rest for drifting clouds. The surface keeps moving between those updates. The surface stays at −8 m, with no displaced waves or boat wakes.
+[river.ts](src/renderer/river.ts) samples a seeded, periodic 128 × 128 slope map at three scales. Adjust current and wind speed in metres per second, then slope strength for the width of the sun path. Mipmaps average the slopes before normalization. At grazing angles the shader spreads unresolved ripples across the solar highlight and filters the reflection. Mirror depth determines how far a ripple can shift each reflected point, keeping the waterline steady. [The mirror camera](src/renderer/riverCamera.ts) flips the lens shift, leaves a guard band for ripples and clips submerged geometry using an oblique near plane. It refreshes when the camera moves or the light changes and twice a second at rest for drifting clouds. The surface keeps moving between those updates. A frame pays for this second picture only if the river lies in view (`riverInView`) and the card found some water in one of the last frames ([glimpse.ts](src/renderer/glimpse.ts)). Until the answer comes, a frame or two after water appears, that water reflects a plain sky. The surface stays at −8 m, with no displaced waves or boat wakes.
 
 The shader projects the bridge and bank profiles along the sun direction. Check [the flight start](https://simonlast.org/paris-exposition/#0,-125,10,7,92,-8,1,-1,explore) against 751 and A73764X. In June the midspan shadow extends from about x = −3.5 to +55.6 m. Shaded water can still reflect the bright horizon through the arch. The galleries use a continuous envelope, so individual openings and boats cast no detailed shadows on the water.
 
@@ -208,19 +206,21 @@ Run `npm run test:rail` to rotate the camera in 0.4 pixel steps at a fixed time.
 
 The full district memory check measures retained backing stores, possible uploads by attribute identity and intermediate geometry allocations. The last number is cumulative, independent of garbage collection. It excludes unattached scratch arrays, texture storage, driver allocations and framebuffer memory. Use it to catch construction regressions, not to estimate a device's memory ceiling. The realism push raised the assembled ceilings from 63 and 64 MB to 150 MB, the district share from 40 to 125 MB and intermediates from 19 to 50 MB. The old values sat just above the M95 scene and were not device limits. After the first batch reached 148.5 MB they became 300 MB assembled and 100 MB intermediate. Load time is the limit that visitors feel, and `npm run perf:check` holds it.
 
-### Fixed-light shop reflections
+### Shop windows
 
-The scene owns the capture poses and face layouts in [walkProbes.ts](src/walkProbes.ts). Each identifier names a glass receiver created in [streetMaterials.ts](src/streetMaterials.ts). Its model sets the cube centre and resolution. The eye in the registry only sets the viewer and shadow focus. The viewport, time and sun are held constant during a bake. The renderer uses the layout to select the cube convention independently of window geometry.
+[glass.ts](src/renderer/glass.ts) sorts every pane of `secondaryGlass` into planes once the scene is built. Each plane in view gets a mirror drawn from the eye's own mirror image, cropped to its panes at one texel a pixel, with an oblique near plane on the glass. Windows over 6% of the picture are drawn every frame, the smaller ones in turn. Bent windows use a cube of 1536 texels a side, taken once from just in front of the glass. [How to use it](docs/glass.md).
 
-With no selector the baker processes every registered probe. Pass `--becker` or `--delza` for a single site. The same selectors apply to `--check`. Each capture opens a fresh document, installs a live receiver instead of loading files, and reads the six faces of that receiver's render target. New receivers need an entry in the registry and a route in [showcase.mjs](tests/showcase.mjs). The latter checks live versus baked appearance, cost on a real approach, and repeated historical relighting. Keep image crops and test approaches there.
+### Fixed-light probes
 
-For BECKER, Pomone, Lina Mouton and L’Acropole the street incident light at the normal walk sun is baked from the live secondary scene into six 256² sRGB faces in a lossless WebP. The walking reflection still depends on position, pane normal and distance to the pavement and opposite wall. The file replaces the first six-face render in the walk. A historical camera uses its own sun and the original cube pass. The reverse-light diagnostic also rerenders. A missing asset is an error.
+[walkProbes.ts](src/walkProbes.ts) holds the capture poses of the two baked probes left, the metal of the DELZA sign and the doorway of Pomone. The eye in the registry only sets the viewer and shadow focus. The viewport, time and sun are held constant during a bake.
+
+With no selector the baker processes every registered probe. Pass `--pomone` or `--delza` for a single site. The same selectors apply to `--check`. Each capture opens a fresh document, installs a live receiver instead of loading files, and reads the six faces of that receiver's render target. New receivers need an entry in the registry and a route in [showcase.mjs](tests/showcase.mjs). The latter checks live versus baked appearance, cost on a real approach, and repeated historical relighting. Keep image crops and test approaches there.
 
 After changing surrounding geometry, lighting, reflection layers or visibility fields, run `PYTHON=.venv/bin/python node tools/probe.mjs` from the repository root after the other bakes. Use Node 24, Chrome, and Python with Pillow and WebP. The generator disconnects the cache and checks the actual six faces. `PYTHON=.venv/bin/python node tools/probe.mjs --check` repeats the capture and compares encoded bytes on this machine. Different drivers and WebP encoders may round differently. Check direct arrival, an approach from outside 32 m and an archive detour. A reusable bake needs a fixed capture pose because the viewer-centred shadow focus can change the result even with a stationary cube.
 
-DELZA uses a 512² walk cube for both the glass and the sign's metal. Capture with `PYTHON=.venv/bin/python node tools/probe.mjs --delza` and verify with the same command plus `--check`. Rebuild all shop cubes after updating visibility. Three's prefilter reflects X for a file cubemap, so the encoder swaps ±X and mirrors the rows horizontally. The bowed window applies the same X conversion to its lookup. Live archive cubemaps keep their original coordinates. Set the metal environment before shader preparation and restore it before the first mirror on leaving an archive. Run `npm run test:showcase` to isolate each bake, compare full RGB, verify the cost change and check archive re-entry, including a turn away from the glass.
+DELZA uses a 512² walk cube for the sign's metal. Capture with `PYTHON=.venv/bin/python node tools/probe.mjs --delza` and verify with the same command plus `--check`. Rebuild all shop cubes after updating visibility. Three's prefilter reflects X for a file cubemap, so the encoder swaps ±X and mirrors the rows horizontally. Live archive cubemaps keep their original coordinates. Set the metal environment before shader preparation and restore it before the first mirror on leaving an archive. Run `npm run test:showcase` to isolate each bake, compare full RGB, verify the cost change and check archive re-entry, including a turn away from the glass.
 
-[Walk probe locations](src/walkProbes.ts) belong to the scene. The optional CLI selectors are their IDs. L’Acropole also has cold entries in [the showcase test](tests/showcase.mjs) from both ends of the street and after two minutes of sky movement. Compare each to the same final walk and plate. Compare RGB against a fresh live cube at its calibration pose. Log differences against live cubes captured elsewhere separately since those include shadow focus and arrival time.
+[Walk probe locations](src/walkProbes.ts) belong to the scene. The optional CLI selectors are their IDs. Compare RGB against a fresh live cube at its calibration pose. Log differences against live cubes captured elsewhere separately since those include shadow focus and arrival time.
 
 ### Measuring attachment cost
 
@@ -268,7 +268,7 @@ Run `node tools/motionWindows.mjs run1/avenue-shipping.json run2/avenue-shipping
 
 [Floor visibility](tools/floorSky.mjs) extracts triangles in the local ground frame from the same instanced geometry used for walking. The north landing and Pomone aisle share this step. The world origin of a chart is the corner with minimum x and maximum z. Columns increase with x and chart v increases toward decreasing z. The plane height is in metres. Reserve clear space around the chart so mip filtering and the edge fade stay outside the subject.
 
-Run `node tools/aisleSky.mjs` after moving furniture, then rebuild shelter and probes. A 704 × 704 single-channel PNG stores near-field sky visibility on 11 × 11 m of paving. The bake used 96 cosine-weighted rays per point with a reach of 1.1 m. The model supplies the chairs and rim. Existing tree visibility handles the large tubs. [The receiver](src/renderer/floorSky.ts) multiplies indirect light only on the paving plane. It samples a mipmapped texture with explicit derivatives inside the chart. The sun and moving shadow system stay separate. File size is 36,454 bytes for this geometry. The PNG encoding does not imply single-channel GPU allocation.
+Run `node tools/aisleSky.mjs` after moving furniture, then rebuild shelter and probes. A 704 × 704 single-channel PNG stores near-field sky visibility on 11 × 11 m of paving. The bake used 96 cosine-weighted rays per point with a reach of 1.1 m. The model supplies the chairs and rim. Existing tree visibility handles the large tubs. [The receiver](src/renderer/roomLight.ts) multiplies indirect light only on the paving plane. It samples a mipmapped texture with explicit derivatives inside the chart. The sun and moving shadow system stay separate. File size is 36,454 bytes for this geometry. The PNG encoding does not imply single-channel GPU allocation.
 
 Check the geometry signature with `node tools/aisleSky.mjs --check`. [The physical test](tests/pomoneForecourt.test.mjs) reads the samples beneath all seven chairs and across both edges of the planter, checks unshaded pavement and walks the aisle in 10 cm increments. `QA_DIR=.test/aisle node tests/motion.mjs --m5 canopy` now includes a 16.8 m sideways pass along that route with the original timing limits.
 
@@ -319,6 +319,7 @@ On the hosted Mac the longest part of loading is neither building nor downloadin
 Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then drops all but the last 64](https://github.com/google/angle/blob/main/src/libANGLE/renderer/metal/mtl_pipeline_cache.h). By our count a frame that needs more than about 85 rebuilds some of them every time it is drawn, which costs 25 to 40 ms on the hosted Mac. A pipeline is one program with one vertex layout (the type, stride and instance step of each attribute), one target and one blending. `npm run perf:check` counts them per view and the limit is 80. To stay under it:
 
 - Make a new finish a branch or a uniform of an existing program, as [italy/materials.ts](src/italy/materials.ts) and [cours/materials.ts](src/cours/materials.ts) do. A number in `defines`, or a missing map, makes a new program. For a missing normal map, give a shared one and set `normalScale` to zero.
+- [alike.ts](src/renderer/alike.ts) evens out finishes that differ only in maps, vertex colours and number formats. It does so by itself for plain finishes and for code that never asks which maps are there (`USE_MAP` and the like).
 - Reuse an existing vertex layout. Do not store colours as floats in one mesh and as bytes in the next.
 - Data that steps every few instances belongs in a texture, as in [treeCrown.ts](src/treeCrown.ts). Each step rate is a layout of its own.
 
@@ -332,6 +333,28 @@ About half the triangles of a street view stood behind walls. [cover.ts](src/ren
 - A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
 - To check, draw the same view with `Cover.prototype.hidden` returning false. Single pixels may differ in hairline seams between walls, where the full scene leaks through.
 
+### Joined drawing
+
+On a Mac every separate object costs 10 to 20 µs and a piece of a joined object about 1 µs, so the number of objects decides more than the number of triangles. [joined.ts](src/renderer/joined.ts) therefore takes all fixed parts apart after the scene is built and puts those with one finish into one object. Before each pass it chooses the pieces in view, and one call draws them. Places and colours are in a texture, which costs nothing measurable. Builders do not need to do anything: make meshes as usual, and share finishes.
+
+A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and receives shadow like its neighbours, and has no draw hooks. Some things need a word from the builder:
+
+| What the mesh does | What to do |
+|---|---|
+| Swaps its shape with distance | `hasVersions(mesh, { shapes, cells })`, finest first, with the largest thing each leaves out in metres. Or use `T.LOD` |
+| Draws fewer triangles with distance | `thinsBy(mesh, share)` |
+| Is filled again as the visitor walks | Give `instanceMatrix` dynamic usage and set `boundingSphere` |
+| Hangs from something that moves | `movesAlone(group)` |
+| Needs to know who looks at it | `whenSeen(mesh, tell)` |
+| Carries a number for each copy | One instanced attribute of up to four parts |
+| Shows, hides or changes layers | Nothing. The mesh object still decides |
+| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart |
+
+- After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
+- To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.
+- Finishes that differ only in `side` share a program when joined.
+- To compare, set `renderProbe.apart = true` before the scene opens. Everything is then drawn one by one. `node tools/joinedCost.mjs --gpu` times both.
+
 ### Profiling the first build
 
 Use `node tests/construction.mjs` for nine uninstrumented browser builds. The browser version, section times per build and summary are saved in `.test/construction.json`. Set `QA_DIR` to retain separate trials. Use measured total elapsed times when comparing builds. Summing separate section medians can give a different result. Compare the median through assets and both builders as well as each section. For attribution run `QA_DIR=.test/profile node tests/construction.mjs --profile`. Open the resulting `construction.cpuprofile` in Chrome DevTools Performance. The terminal shows samples inside the district builder attributed to the closest project source, including time spent in libraries called by it. Locations refer to Vite's transformed modules. Sampling changes the timing. Keep the two runs separate.
@@ -344,10 +367,6 @@ For an oblique glass fault, separate the visible layer before changing reflectio
 
 ```sh
 node research/folded-paving.mjs
-node tests/glassMotion.mjs
-node tests/glassOcclusion.mjs
-node tests/glassMotion.mjs --reflection-only
-node tests/glassOcclusion.mjs .test/engine/glass-reflected
 node tests/doorRead.mjs
 npm run build
 node tests/motion.mjs --m5 cases
@@ -357,7 +376,7 @@ node tests/motion.mjs --m5 cases
 
 Three’s colour compile misses shadow-only depth variants outside the initial light volume. A measured mid-walk compile triggered the new startup step. Prepare a zero-count instanced representative per distinct variant of standard caster. Include effective side, map, instance colour, normal and depth alpha-test features, including the 0.5 threshold Three uses for alpha-to-coverage. Share the attributes. Keep program references for the lifetime of the single renderer. Revisit the feature list on changes to Three, caster materials or the shadow mode. The two extra 16.8 m production walks check link queries, compilation and final position while the camera crosses the cases.
 
-[Street-facing display](research/reviews/M79.md#the-avenue-window). The opening approximation in src/renderer/windowLight.ts currently assumes a +X normal, a clear rectangular aperture and the first directional light. The cabinet material and position live with the exhibit. The stage uses the same near-field exposure bake as the aisle. Regenerate with `node tools/pleyelSky.mjs` after a change to the display. The ordinary check verifies the baked visibility against the actual transformed triangles. The diffuse term is an estimated street return. It has no full-scene occluder test or colour bleeding from the other room walls.
+[Street-facing display](research/reviews/M79.md#the-avenue-window). The opening approximation in [roomLight.ts](src/renderer/roomLight.ts) currently assumes a +X normal, a clear rectangular aperture and the first directional light. The cabinet material and position live with the exhibit. The stage uses the same near-field exposure bake as the aisle. Regenerate with `node tools/pleyelSky.mjs` after a change to the display. The ordinary check verifies the baked visibility against the actual transformed triangles. The diffuse term is an estimated street return. It has no full-scene occluder test or colour bleeding from the other room walls.
 
 [Pomone](research/reviews/M79.md#pomone). Keep all paint on the plaster shading path. Differentiate a continuous coordinate field before switching between atlas regions. Pad a signed region with its neutral byte, 128. Test the small view and a grazing walk as well as the two full exposures. The first atlas arrangement preserved registered detail at 1024 px but left only 22 texels per metre on a wall visible up close.
 
@@ -396,10 +415,10 @@ A sharp ground-height cutoff in the mineral finish can run through low vertical 
 node research/pomone-risers.mjs
 node research/pomone-gate.mjs --rear
 node --test tests/garden.test.mjs tests/pomoneGlazing.test.mjs
-PYTHON=.venv/bin/python node tools/gardenProbe.mjs
+node tools/galerieChart.mjs
 ```
 
-The last command regenerates the eleven-view court reflection after the district shelter bake. Rebuild the shop probes and dining field afterwards.
+The last command redraws the gilded fascia of the Galerie des boutiques from the same traced pieces as its relief. Rebuild the shop probes and dining field after a district shelter bake.
 
 ## Small shadows and input latency · M86
 
@@ -426,7 +445,6 @@ Use the same physical face IDs for the walking captions, inventory, camera censu
 
 - `node tests/orbs.mjs` checks source and camera markers on both inputs. The tests intercept outbound document requests and verify the URLs. Check the actual documents separately.
 - `node tests/motion.mjs --m5 district` runs ten routes, including verified crossings of the three long shop windows added in M94. Run without other GPU work. Record the slowest route and repeat outliers in isolation.
-- `node tests/glassMotion.mjs` and its `--reflection-only` companion separate metalwork, transmitted stock and the reflected street. Reflect the sample position around the common plane of the row when projecting a recessed parallel window. Apply that same transform to the pane mask. Test buildings against the ordinary mirror frustum.
 - M93 assembled geometry used 62,566,359 upload bytes and 63,541,207 allocated bytes. Normalized attributes on the ground mesh recover room for physical letters and stock. Budget reflection textures separately.
 
 M94 used 62,753,496 upload bytes and 63,728,344 allocated bytes. The four replacement windows cost 187,137 upload bytes after removing obsolete inventory. The stage has one additional material batch for dielectric glass in direct sunlight. The earlier solar disc saturated more than four thousand pixels. Check a central frame and a lateral displacement in both directions. A distant reflection should stay fixed for constant yaw while the merchandise moves across the screen.

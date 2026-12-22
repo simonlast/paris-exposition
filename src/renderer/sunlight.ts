@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { renderWith } from './joined.ts'
 
 // A stable high-resolution shadow frustum for static detail. The street-wide
 // map has ~22 mm texels, wider than the lettering and the door grille.
@@ -21,17 +22,14 @@ export function sunlight(centre: T.Vector3, extent: number, layer: number, size 
     if (previous.equals(direction)) return
     camera.position.copy(centre).addScaledVector(direction, 23)
     camera.lookAt(centre)
-    const oldMaterial = scene.overrideMaterial,
-      oldTarget = renderer.getRenderTarget()
+    const oldTarget = renderer.getRenderTarget()
     try {
-      scene.overrideMaterial = material
       renderer.setRenderTarget(target)
-      renderer.render(scene, camera)
+      renderWith(renderer, scene, camera, material)
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       previous.copy(direction)
     } finally {
       renderer.setRenderTarget(oldTarget)
-      scene.overrideMaterial = oldMaterial
     }
   }
   return { depth, matrix, update }
@@ -51,12 +49,19 @@ export const localVisibility = `
           }
 `
 export const masonryLayer = 13
+// By the end of a finish's key, a way to give another finish the same code
+// with the light switched off. See drawAlike.
+export const unlit = new Map<string, (material: T.Material) => void>()
 // A close map resolves self-shadow within one small, static assembly. The
 // scene shadow still supplies long-range occlusion from nearby buildings.
 export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, leftGutter = 0) {
   const resolution = 1024
   const field = sunlight(centre, extent, masonryLayer, resolution, leftGutter)
   const halfWidth = (extent * (resolution + leftGutter)) / resolution
+  const suffix = '-local-sun-' + extent + '-' + halfWidth
+  // Everything lies outside the light's map.
+  const outside = new T.Matrix4().set(0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 1)
+  unlit.set(suffix, (material) => receive(material, outside))
   // Only the first mesh in each group casts. Its siblings share the
   // same surface and transform across camera, LOD and reflection passes.
   for (const group of groups) {
@@ -66,10 +71,18 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, 
     const mat = source.clone()
     const key = source.customProgramCacheKey(),
       configure = source.onBeforeCompile
-    mat.customProgramCacheKey = () => key + '-local-sun-' + extent + '-' + halfWidth
+    mat.customProgramCacheKey = () => key
+    mat.onBeforeCompile = configure
+    receive(mat, field.matrix)
+    for (const mesh of group) mesh.material = mat
+  }
+  function receive(mat: T.Material, matrix: T.Matrix4) {
+    const key = mat.customProgramCacheKey(),
+      configure = mat.onBeforeCompile
+    mat.customProgramCacheKey = () => key + suffix
     mat.onBeforeCompile = (s, renderer) => {
       configure.call(mat, s, renderer)
-      s.uniforms.sunMatrix = { value: field.matrix }
+      s.uniforms.sunMatrix = { value: matrix }
       s.uniforms.sunDepth = { value: field.depth }
       s.vertexShader =
         'uniform mat4 sunMatrix; centroid varying vec3 lightUV;\n' +
@@ -104,7 +117,6 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, 
       `,
         )
     }
-    for (const mesh of group) mesh.material = mat
   }
   return field
 }

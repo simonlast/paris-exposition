@@ -1,7 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Texture } from 'three'
-import { decodeStock, enamelFinishes, stockMaterials, weilFinishes } from '../../src/shopStock.ts'
+import {
+  batikFinishes,
+  decodeStock,
+  enamelFinishes,
+  herbstFinishes,
+  kissFinishes,
+  maxFinishes,
+  stockMaterials,
+  weilFinishes,
+} from '../../src/shopStock.ts'
 
 // The packed display as the browser reads it, for offline bakes and ray tests.
 function read(file, shop, finishes) {
@@ -15,9 +24,17 @@ function read(file, shop, finishes) {
 export const simultaneStock = read('simultane.bin')
 export const weilStock = read('weil.bin', 'Weil', weilFinishes)
 export const enamelStock = read('enamel.bin', 'Émaillés', enamelFinishes)
+export const maxStock = read('max.bin', 'MAX', maxFinishes)
+export const batikStock = read('batik.bin', 'Batik', batikFinishes)
+export const herbstStock = read('herbst.bin', 'Herbst', herbstFinishes)
+export const kissStock = read('kiss.bin', 'Paul Kiss', kissFinishes)
 // Every display, for the tests and tools that build the street in Node.
 export const displays = {
   simultane: Promise.resolve(simultaneStock),
   weil: Promise.resolve(weilStock),
   emailles: Promise.resolve(enamelStock),
+  max: Promise.resolve(maxStock),
+  batik: Promise.resolve(batikStock),
+  herbst: Promise.resolve(herbstStock),
+  kiss: Promise.resolve(kissStock),
 }

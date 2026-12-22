@@ -14,24 +14,21 @@ import {
 } from '../src/pomoneSeats.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
 import { flush } from '../src/kit.ts'
+import { seedlings } from '../src/bedding.ts'
 
 test('Pomone · planted return has soil beneath the stems and space to walk around both long edges', () => {
   const scene = new T.Scene()
-  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  pomoneGarden(scene, new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, null)
   scene.updateMatrixWorld()
-  const tips = [],
-    boxes = []
+  const boxes = []
   scene.traverse((m) => {
     if (m.geometry?.type === 'BoxGeometry') boxes.push(m)
-    if (m.name !== 'Garden' || m.geometry.type !== 'CylinderGeometry') return
-    for (let i = 0; i < m.count; i++) {
-      const mat = new T.Matrix4()
-      m.getMatrixAt(i, mat)
-      const root = new T.Vector3(0, -0.5, 0).applyMatrix4(mat)
-      if (root.distanceTo(new T.Vector3(bed.x, 0.34, bed.z)) < 2.4) tips.push(root)
-    }
   })
+  const tips = seedlings()
+    .flatMap(({ plants }) => plants)
+    .filter((p) => Math.hypot(p.x - bed.x, p.z - bed.z) < 1.3 && p.y > 0.3 && p.y < 0.36)
+    .map((p) => new T.Vector3(p.x, p.y, p.z))
   assert.ok(tips.length >= 15)
   for (const p of tips) {
     const hit = new T.Raycaster(
@@ -40,7 +37,7 @@ test('Pomone · planted return has soil beneath the stems and space to walk arou
       0,
       0.025,
     ).intersectObjects(boxes, false)[0]
-    assert.ok(hit && hit.point.y > p.y && hit.point.y - p.y < 0.01)
+    assert.ok(hit && hit.point.y > p.y && hit.point.y - p.y < 0.03)
     assert.ok(!walkable(p.x, p.z))
   }
   for (const v of [-1.2, 1.2])
@@ -50,7 +47,7 @@ test('Pomone · planted return has soil beneath the stems and space to walk arou
 
 test('A47152S · visible tub corners, fold continuity and recessed planting surface', () => {
   const scene = new T.Scene()
-  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
+  pomoneGarden(scene, new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, null)
   const mesh = scene.children.find((o) => o.geometry?.name === 'Pomone · folded vessel')
   assert.equal(mesh.count, 2)

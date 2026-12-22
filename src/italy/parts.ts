@@ -1,18 +1,19 @@
 import { along, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { level } from './plan.ts'
 
-// Travertine reads warm grey with cloudy patches, the mouldings paler.
+// Travertine reads warm grey with cloudy patches. The mouldings are only a
+// tenth paler, measured on both plates of the front.
 export const tones = {
-  pier: 0xc7c3b9,
-  wall: 0xc4c0b6,
-  niche: 0xb0aca2,
+  pier: 0xc4beb2,
+  wall: 0xc1bbaf,
+  niche: 0xa5a299,
   tuff: 0x9d9280,
   shadow: 0x978d7e,
-  trim: 0xe0dcd3,
-  tablet: 0xdcd8cf,
-  column: 0xddd8ce,
-  step: 0xd5cdbf,
-  course: 0xddd8cd,
+  trim: 0xd5cfc3,
+  tablet: 0xd8d2c7,
+  column: 0xd2ccc0,
+  step: 0xccc3b4,
+  course: 0xd3cdc0,
   boss: 0xb0a899,
   ribbon: 0xe6e2d8,
 }

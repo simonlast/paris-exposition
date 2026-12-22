@@ -60,7 +60,7 @@ export const skyExposure = `
       float covered;
       vec3 mirrored;
       vec3 gaze=reflect(-geometryViewDir,normal)*mat3(viewMatrix);
-      vec4 traced=indirectLight(skyPoint,probeN,gaze,covered,mirrored);
+      vec4 traced=indirectLight(skyPoint,probeN,gaze,material.roughness,covered,mirrored);
       // The half-metre field sharpens the coarser traced visibility.
       float tracedDetail=mix(1.,clamp((openness*1.1+.09)/(traced.a+.09),.42,1.35),skyMix);
       float openShare=probeN.y>.3 ? traced.a*tracedDetail : traced.a*mix(1.,tracedDetail,.5);
@@ -69,7 +69,7 @@ export const skyExposure = `
       #endif
       // The clear sky is brighter around the sun.
       vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
-      vec3 indirect=(skyIrradiance+traced.rgb*indirectScale.y*bounceTint)*BRDF_Lambert(material.diffuseColor);
+      vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(material.diffuseColor);
       #ifdef USE_AOMAP
         indirect*=ambientOcclusion;
       #endif

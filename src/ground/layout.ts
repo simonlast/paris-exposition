@@ -54,8 +54,26 @@ const forecourt: [number, number][] = [
   [-5, -178],
   [-5.2, -166],
 ]
-// Paved island with a mast, on the west side of the north square.
-const island = { x: -8.3, z: -141.8, r: 2.5 }
+// Broad pavement before the first western gateway. Its long kerb crosses the
+// mouth of the drive (CNAM-II-10, six points within half a metre of a line).
+const apron: [number, number][] = [
+  [-15.6, -155],
+  [-14.2, -155.4],
+  [-11.9, -156.7],
+  [-9.1, -158.5],
+  [-4, -162],
+  [-1.2, -163.9],
+  [0, -165.3],
+  [-0.4, -167.6],
+  [-2, -171],
+  [-5.4, -176.5],
+  [-19.8, -176.5],
+  [-19.8, -158.86],
+  [-18.6, -158.2],
+  [-17.6, -156.2],
+]
+// Paved island with a tall lamp, on the west side of the north square.
+const island = { x: -9.4, z: -139.2, r: 2.5 }
 
 export const mallKerbs = [-10.7, 8.9] as const
 // Beside the Lambert gardens a stone walk moves both kerbs. Measured in
@@ -69,6 +87,59 @@ function mallEdge(x: number, z: number) {
   return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 262)
 }
 
+// Rue Fabert and rue de Constantine run past the outer fence. Kerbs come from
+// the official plans of 1931. The eastern one turns in to the forecourt of the
+// Porte Université-Constantine. The chart ends a metre into that road, and the
+// ground beyond repeats its edge. In the west the streets close round the
+// island of the toy village, whose kerb is drawn on plate I.
+function sideStreets(x: number, z: number) {
+  const u = 0.99415 * (x + 175) - 0.108 * (z - 132.5),
+    v = 0.99415 * (z - 132.5) + 0.108 * (x + 175)
+  const isle = box(u, v, -37.7, 35.6, -16.8, 17.9, u < 0 ? 17 : 6)
+  const square = Math.max(box(x, z, -233, -126.7, 80, 158.5, 5), (89.5 - z - 0.1 * x) / slope)
+  const fabert = Math.max(sweep(square, box(x, z, -136.6, -126.7, 112, 588.5, 5), 4), -isle)
+  const constantine = box(x, z, 121.5, 160, 232, 588.5, 5)
+  const forecourt = box(x, z - 0.055 * (x - 113.5), 111.9, 130, 288.6, 295.5)
+  return Math.min(fabert, sweep(constantine, forecourt, 4))
+}
+
+// Avenue Victor-Emmanuel III, from the Pont des Invalides to the edge of the
+// chart. The kerbs are those of plans VII and IX of the official report. In the
+// north-west the ring runs off the chart, where the ground of the city goes on.
+const victorAvenue: [number, number][] = [
+  [-231.9, -26],
+  [-233.7, -43],
+  [-234.4, -58],
+  [-233.2, -62.6],
+  [-230.9, -65.6],
+  [-230.4, -67.9],
+  [-231, -72.7],
+  [-231.6, -77.5],
+  [-233, -90.2],
+  [-233.7, -91.7],
+  [-235, -93.1],
+  [-237.7, -94.9],
+  [-238.9, -97.3],
+  [-240.2, -99.6],
+  [-240.4, -240],
+  [-310, -240],
+  [-310, -94],
+  [-280, -96.9],
+  [-276.6, -96.4],
+  [-272.8, -94.6],
+  [-267, -90.2],
+  [-260.5, -85.4],
+  [-255.1, -81.6],
+  [-252.4, -78.5],
+  [-251.6, -76],
+  [-250.6, -68.6],
+  [-249.9, -61],
+  [-248.2, -54.5],
+  [-246.4, -48],
+  [-245.9, -43],
+  [-243.6, -26],
+]
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
@@ -81,7 +152,8 @@ export function roadway(x: number, z: number) {
     const round = Math.hypot(x - island.x, z - island.z) - island.r
     const drive = Math.abs(z + 0.1 * x + 156) / slope - 4.8
     const open = Math.max(Math.min(sweep(neck, square, 5), recess), -round)
-    return sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3)
+    const town = Math.max(sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3), -polygon(x, z, apron))
+    return x < -200 ? Math.min(town, polygon(x, z, victorAvenue)) : town
   }
   // South of the quay the avenue is wider than the bridge. Its kerbs are read
   // from the aerial of 24 May 1925, and A47970 confirms the west one.
@@ -90,7 +162,7 @@ export function roadway(x: number, z: number) {
   const avenue = Math.min(neck, mall)
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden and the small basin.
-  const oval = box(x, z, -43.5, 42, 244.5, 289, 21)
+  const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
   const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
   const south = box(x, z, -10, 10.3, 296, 478)
   const garden = box(x, z, -30, 29.5, 254.5, 277.5, 2)
@@ -121,6 +193,7 @@ export function roadway(x: number, z: number) {
   )
   return Math.min(
     z < 200 ? sweep(avenue, quay, 6) : 1e3,
+    z > 90 ? sideStreets(x, z) : 1e3,
     middle,
     sweep(middle, east, 4),
     sweep(middle, west, 4),
@@ -130,8 +203,15 @@ export function roadway(x: number, z: number) {
 // before the main gate is laid with them from kerb to kerb (A46338S, A47920).
 // No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
 // has one even surface from the bridge to the pavilions.
+// The two side streets are paved in small blocks (A48046S, A47114). So is the
+// avenue Victor-Emmanuel III, which the air photographs show as dark.
 export function setts(x: number, z: number) {
-  return Math.min(box(x, z, -15, 15, 501, 511), box(x, z, -26, 36, -166, -116))
+  return Math.min(
+    box(x, z, -15, 15, 501, 511),
+    Math.max(box(x, z, -26, 36, -166, -116), -polygon(x, z, apron)),
+    z < 0 && x < -200 ? polygon(x, z, victorAvenue) : 1e3,
+    z > 90 ? sideStreets(x, z) : 1e3,
+  )
 }
 
 // The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
@@ -176,7 +256,7 @@ export function vergeHeight(d: number) {
   return 0.112 * (1 - t * t * (3 - 2 * t))
 }
 
-export const chart = { x: -128, z: -224, width: 512, height: 1536, cell: 0.5, range: 8 }
+export const chart = { x: -288, z: -224, width: 832, height: 1536, cell: 0.5, range: 8 }
 
 // Trace the zero contour with marching squares, then join the segments.
 export function kerbPaths(step = 0.5) {
@@ -211,8 +291,10 @@ export function kerbPaths(step = 0.5) {
     }
     row = next
   }
-  // The deck has its own kerbs up to the abutment.
-  for (const [key, n] of nodes) if (Math.abs(n.p[1]) < 70) nodes.delete(key)
+  // The deck has its own kerbs up to the abutment. Those of the avenue
+  // Victor-Emmanuel III run on to the balustrade of the Pont des Invalides.
+  for (const [key, { p }] of nodes)
+    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70)) nodes.delete(key)
   for (const n of nodes.values()) n.to = n.to.filter((k) => nodes.has(k))
   const used = new Set<string>()
   const paths: { points: [number, number][]; closed: boolean }[] = []

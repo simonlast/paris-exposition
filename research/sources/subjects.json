@@ -301,7 +301,8 @@
  },
  "gate-universite": {
   "name": "Porte Université-Fabert",
-  "kind": "gate"
+  "kind": "gate",
+  "place": "23"
  },
  "gate-dominique": {
   "name": "Portes Saint-Dominique",
@@ -329,10 +330,6 @@
  },
  "pavilion-home": {
   "name": "Home du Jour",
-  "kind": "pavilion"
- },
- "pavilion-berry": {
-  "name": "Berry-Nivernais",
   "kind": "pavilion"
  },
  "pavilion-renaissance": {
@@ -418,8 +415,10 @@
   "kind": "surface"
  },
  "gate-grenelle": {
-  "name": "Porte Grenelle-Fabert",
-  "kind": "gate"
+  "name": "Portes de Grenelle · Alfred Levard",
+  "kind": "gate",
+  "documented": "The plan sets out the pedestals, piers and turnstiles. The architect's drawing gives the heights.",
+  "guessed": "The pattern of the iron gates. The figures on the pedestals are left out, because no photograph shows them."
  },
  "view-cours": {
   "name": "Along the Cours-la-Reine",
@@ -478,10 +477,6 @@
   "name": "Halte-relais for motorists",
   "kind": "pavilion"
  },
- "pavilion-bretagne": {
-  "name": "Maison de Bretagne",
-  "kind": "pavilion"
- },
  "pavilion-esprit-nouveau": {
   "name": "Esprit Nouveau",
   "kind": "pavilion"
@@ -506,5 +501,32 @@
   "place": "66",
   "documented": "Copied from two colour photographs and one in black and white.",
   "guessed": "Strips behind the columns, and the whole of September and October, carry flower pilasters, garlands and grass taken from the other walls, with no figures. The colours of November to February are a guess from the other walls, because the open photograph is black and white. Fuller pictures exist but are in copyright."
+ },
+ "gate-universite-constantine": {
+  "name": "Porte Université-Constantine · Lucien Woog",
+  "kind": "gate",
+  "place": "22",
+  "documented": "The whole street front, from one photograph and the official plan.",
+  "guessed": "The sides of the hall and everything behind it."
+ },
+ "gate-dominique-fabert": {
+  "name": "Porte Saint-Dominique-Fabert",
+  "kind": "gate",
+  "place": "21",
+  "documented": "The porch, its painted paper, the grille and the front of the hall, from one photograph and the official plan.",
+  "guessed": "The long walls and the garden end of the hall."
+ },
+ "gate-dominique-constantine": {
+  "name": "Porte Saint-Dominique-Constantine",
+  "kind": "gate",
+  "place": "20",
+  "documented": "The patio and the front of the hall, from one photograph and the official plan.",
+  "guessed": "The screen on the street, which no photograph shows, and the bas-relief by Janniot, which is left out."
+ },
+ "fence-esplanade": {
+  "name": "Board fence of the esplanade",
+  "kind": "fence",
+  "documented": "Its line comes from the official plans, its boards, frames and bills from two photographs.",
+  "guessed": "The frames away from those two views."
  }
 }

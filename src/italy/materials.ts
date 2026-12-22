@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { uvSpan } from '../cours/form.ts'
 import type { Finishes } from '../streetMaterials.ts'
-import type { ItalianFinish } from './mould.ts'
+import { front, vestibule } from './plan.ts'
+import { hallPars, hallPatches } from './hallLight.ts'
+import type { HallFinish, ItalianFinish, StreetFinish } from './mould.ts'
 
 // Marks shared by every wall. vPlan is metres on the face, vSite the world.
 const common = `
@@ -26,7 +28,7 @@ vec3 aged(vec3 c,float porous){
 }
 `
 type Patch = { map: string; rough?: string; pars?: string }
-const patches: Record<ItalianFinish, Patch> = {
+const street: Record<StreetFinish, Patch> = {
   // The piers and walls are floated smooth in the photographs, a grey stone
   // finish with cloudy patches and hardly a joint.
   travertine: {
@@ -60,9 +62,9 @@ const patches: Record<ItalianFinish, Patch> = {
     c*=1.-.2*joint;
     diffuseColor.rgb=aged(c,.55);`,
   },
-  // Long Roman bricks, 4.45 cm to a course and about 36 cm to a stretcher by
-  // the spectrum of both plates. Cream, straw and rose, they stand proud of raked
-  // joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
+  // Flemish bond, 4.45 cm to a course. The spectrum of A47919S repeats every
+  // 36 cm, one stretcher and one header, and a single tone runs 22 cm. Cream,
+  // straw and rose, they stand proud of raked joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
   // The sun's angle to the wall decides where the joints and set-back bricks
   // lie in the shadow of their neighbours.
   brick: {
@@ -70,14 +72,20 @@ const patches: Record<ItalianFinish, Patch> = {
 const vec2 brickSize=vec2(.36,.0445);
 vec3 laid(vec2 p,out vec2 part){
   vec2 bed=p/brickSize;float row=floor(bed.y);
-  bed.x+=.5*mod(row,2.)+.2*(hash21(vec2(row,3.))-.5);
-  part=fract(bed);
-  return vec3(floor(bed.x),row,step(hash21(vec2(floor(bed.x),row)+41.),.2));
+  bed.x+=.5*mod(row,2.)+.06*(hash21(vec2(row,3.))-.5);
+  // The header fills the last third of each repeat.
+  float u=fract(bed.x),head=step(.66,u);
+  part=vec2(head>.5?(u-.66)/.34:u/.66,fract(bed.y));
+  float id=2.*floor(bed.x)+head;
+  return vec3(id,row,step(hash21(vec2(id,row)+41.),.24));
+}
+vec2 brickEdge(vec2 part,float id){
+  return min(part,1.-part)*vec2(brickSize.x*(mod(id,2.)>.5?.34:.66),brickSize.y);
 }
 // One where a brick stands at the face, nought in a joint or a set-back brick.
 float proud(vec2 p,vec2 soft){
   vec2 part;vec3 cell=laid(p,part);
-  vec2 near=min(part,1.-part)*brickSize;
+  vec2 near=brickEdge(part,cell.x);
   vec2 cut=smoothstep(vec2(.003,.0045)-soft*.5,vec2(.003,.0045)+soft*.5,near);
   return cut.x*cut.y*(1.-cell.z);
 }`,
@@ -85,17 +93,17 @@ float proud(vec2 p,vec2 soft){
     vec2 part,fw=max(fwidth(vPlan),vec2(1e-5));
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
-    float far=smoothstep(.3,1.1,max(fw.x/brickSize.x,fw.y/brickSize.y));
-    vec3 straw=vec3(.63,.56,.47),cream=vec3(.74,.685,.59),rose=vec3(.57,.465,.4),umber=vec3(.44,.385,.34);
-    vec3 fired=(pick<.42?cream:pick<.72?straw:pick<.92?rose:umber)*(.86+.28*tone);
-    fired=mix(fired,vec3(.645,.575,.49),far);
-    vec2 edge=min(part,1.-part)*brickSize;
+    float far=smoothstep(.3,1.1,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
+    vec3 straw=vec3(.6,.505,.375),cream=vec3(.73,.645,.51),rose=vec3(.54,.415,.325),umber=vec3(.345,.275,.225);
+    vec3 fired=(pick<.46?cream:pick<.72?straw:pick<.9?rose:umber)*(.86+.28*tone);
+    fired=mix(fired,vec3(.61,.515,.4),far);
+    vec2 edge=brickEdge(part,cell.x);
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.5,.455,.39)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.38,.33,.26)*(1.+.8*fine),fired*(1.+.9*fine),body);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);
@@ -149,7 +157,8 @@ float proud(vec2 p,vec2 soft){
   iron: { map: '' },
   shade: { map: '' },
 }
-const surface: Record<ItalianFinish, { roughness: number; metalness?: number; bump?: number }> = {
+const patches: Record<ItalianFinish, Patch> = { ...street, ...hallPatches }
+const surface: Record<StreetFinish, { roughness: number; metalness?: number; bump?: number }> = {
   travertine: { roughness: 0.9, bump: 0.5 },
   marble: { roughness: 0.74, bump: 0.22 },
   brick: { roughness: 0.9, bump: 0.45 },
@@ -164,15 +173,29 @@ const surface: Record<ItalianFinish, { roughness: number; metalness?: number; bu
 // Every finish is one branch of a single program, chosen by a uniform. Chrome on
 // a Mac keeps only so many programs ready, and ten for one pavilion is too many.
 const order = Object.keys(patches) as ItalianFinish[]
+const firstInside = Object.keys(street).length
 const branch = (part: 'map' | 'rough') =>
   order
     .map((finish, i) => [patches[finish][part], i] as const)
     .filter(([text]) => text)
     .map(([text, i]) => `if(finish==${i}){${text}}`)
     .join('\n')
+// Shared by every finish of the hall: the painted sheet, fetched when somebody
+// first comes near, and how far the street door stands open.
+const blank = new T.DataTexture(new Uint8Array([150, 149, 146, 255]), 1, 1)
+blank.needsUpdate = true
+export const painted = { value: blank as T.Texture }
+export const ajar = { value: 0 }
 export function italianMaterials(finishes: Finishes) {
   const make = (finish: ItalianFinish) => {
-    const { roughness, metalness = 0, bump = 0 } = surface[finish]
+    const inside = finish in hallPatches
+    const {
+      roughness,
+      metalness = 0,
+      bump = 0,
+    } = inside
+      ? { roughness: 1 }
+      : (surface[finish as StreetFinish] as { roughness: number; metalness?: number; bump?: number })
     const m = new T.MeshStandardMaterial({
       vertexColors: true,
       roughness,
@@ -182,8 +205,11 @@ export function italianMaterials(finishes: Finishes) {
     })
     if (finish === 'gilt') m.color.set(0xc9b07c)
     m.customProgramCacheKey = () => 'italy'
+    m.userData.solid = true
     m.onBeforeCompile = (s) => {
       s.uniforms.finish = { value: order.indexOf(finish) }
+      s.uniforms.painted = painted
+      s.uniforms.ajar = ajar
       s.uniforms.grain = { value: finishes.stucco.map }
       s.uniforms.weather = { value: finishes.smudge }
       s.vertexShader =
@@ -202,12 +228,32 @@ export function italianMaterials(finishes: Finishes) {
         s.fragmentShader
           .replace(
             '#include <color_fragment>',
-            '#include <color_fragment>\nfloat body=1.;\n' + branch('map'),
+            '#include <color_fragment>\nfloat body=1.,raise=0.;gloss=.6;metal=0.;emitted=vec3(0.);\n' +
+              branch('map'),
           )
-          .replace('void main() {', order.map((k) => patches[k].pars ?? '').join('') + '\nvoid main() {')
+          .replace(
+            'void main() {',
+            order.map((k) => patches[k].pars ?? '').join('') + hallPars + '\nvoid main() {',
+          )
           .replace(
             '#include <roughnessmap_fragment>',
             '#include <roughnessmap_fragment>\n' + branch('rough'),
+          )
+          .replace(
+            '#include <opaque_fragment>',
+            `if(finish>=${firstInside}){
+              vec3 facing=normalize(vNormal);
+              if(raise>0.){
+                // The silvered leaves stand a little off the wall.
+                vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
+                vec3 rx=cross(py,facing),ry=cross(facing,px);float det=dot(px,rx);
+                vec3 slope=sign(det)*(dFdx(raise)*rx+dFdy(raise)*ry)*.02;
+                facing=normalize(abs(det)*facing-slope);
+              }
+              vec3 site=indoors(vSite-vec3(${front.x.toFixed(4)},${vestibule.floor.toFixed(4)},${front.z.toFixed(4)}));
+              outgoingLight=hallShade(diffuseColor.rgb,site,indoors(facing*mat3(viewMatrix)),indoors(normalize(vViewPosition)*mat3(viewMatrix)));
+            }
+            #include <opaque_fragment>`,
           )
     }
     return m
