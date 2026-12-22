@@ -1392,6 +1392,36 @@
      "The steps and the low wall at the left run much too far."
     ],
     "holds": "The rebuilt front has its piers, left wing, stepped crown, flags and a frieze that can be read figure by figure. It won for accuracy and beauty against release 11."
+   },
+   {
+    "release": "cours 845bec74",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The frieze figures are still wax: blank faces, melted legs, folds like drips and black hollows between them.",
+     "The side frieze openings are empty; the plate has carved figures in every one, and carving in the small openings beside the name.",
+     "The stone is still too even and ruler-sharp, with no chips, stains or real difference between blocks, and in shade it is now grey, cold and blotchy like cloud. Keep the warm cream of the old version.",
+     "The hedge is loose leaves over a black hollow box, with a hard line where top meets front, and leaves float on the wall.",
+     "The white lattice fades to see-through at its right end.",
+     "The tower statues are dark skittles with ball heads, the roof gable is a flat brown cut-out and the dentils are pillows.",
+     "The lawn is flat green paint with a pointed end, the flowers are angular scraps and the conifer is big spikes.",
+     "The side window grille is a dark slab with a ragged edge and one loose bar, and the porch door shows a ragged brown patch behind the glass.",
+     "The dome is a smooth brown disc; the plate has an ornamented edge.",
+     "The lamp shaft is a fat cone on a round disc; the plate has a slim faceted shaft.",
+     "The trees at the right are one solid wall; the plate has separate open crowns.",
+     "The forecourt is one large blank pale surface."
+    ],
+    "holds": "The porch has its slim stepped piers and recessed block strips, the tower has its crown and gable, and the hedge, lattice, window flowers and double lamp are in front as in the plate."
    }
   ],
   "pictures": [
@@ -2559,6 +2589,32 @@
       "worst": "Three headless dummies on a bare floor behind a grey film."
      }
     ]
+   },
+   {
+    "release": "bridge shops bbc8f7da",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The mannequin is a doll: a painted face with red lips, cut-out edges at neck and shoulder, a dress like a flat printed board and a mitten hand. The plate shows only a pale blurred head; keep the face plainer and give the dress real folds.",
+     "The trees reflected in the glass break into large square pixels, and round pale blotches float on it.",
+     "The four corner ornaments are the same rings with many-sided beads; the plate has hand-made variation.",
+     "The hanging flower panel is flat and white; the plate has dense dark relief with light beads.",
+     "The post feet are pale with a mirrored pattern; the plate has a dark, nearly continuous base.",
+     "The mat is loud orange-brown noise with no thickness; the plate has a dark plain mat.",
+     "The plaster pier beside the shop is one even tone and its wavy ribbon looks extruded.",
+     "The dark dotted garment is see-through like a ghost, and the back of the shop vanishes in the walking views.",
+     "The card has scribble for writing."
+    ],
+    "holds": "The lettering follows the plate nearly line for line, and the bars, clasps, mannequin, jacket, framed card, bolster and curtains are all the right things in the right places."
    }
   ],
   "pictures": [
@@ -3819,7 +3875,7 @@
  "A45590": {
   "owner": "Gardens by the bridge",
   "matters": 4,
-  "next": "",
+  "next": "The archer is broken: a square-topped thigh tube stands in front of the belly, the elbows have stepped collars, the head is a faceted ball and the bronze has wood grain. The plate has one slim body on tiptoe, both arms together, with a long tapering shaft.",
   "simon": [],
   "verdicts": [
    {
@@ -3832,6 +3888,77 @@
      "The left side has the wrong objects: the short carved stone post on the lawn is missing, and a tall white signpost stands behind the statue that the photograph does not show. The walls are also dull beige with orange undersides instead of bright sunlit white."
     ],
     "holds": "The lettered corner front matches almost exactly, and the colonnade, steps and round emblem are well placed."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The archer is broken: a square-topped thigh tube stands in front of the belly, the elbows have stepped collars, the head is a faceted ball and the bronze has wood grain. The plate has one slim body on tiptoe, both arms together, with a long tapering shaft.",
+     "The two windows hold a stiff brown dress, two jars and a violet board, with no glass to be seen. The plate has deep dark reflecting glass over a row of pale lacy round pieces, a large ornate form and a carved upright piece.",
+     "The terrace has curtains where the plate has black polished shopfronts with tall light panels and big pale flower ornaments. The lettering over the far door and the brick roof behind the parapet are missing.",
+     "The crouching statue is a faceless lump and stands too far right; in the plate it is compact and close beside the column.",
+     "The walls are putty beige. The plate has bright white plaster with hairline cracks and stains; close up ours turns to shiny vertical drips.",
+     "The letters are about twice as heavy as the plate and stand off the wall like tubes; the narrow left face clots into black.",
+     "The flower bed is spaced red geraniums in troughs; the plate has one deep dark continuous bank.",
+     "The low wall is a tan plank; the plate has a tall dark weathered wall with a moulded top.",
+     "The paving is one grid of large equal tiles with a second faint grid printed in each. The plate has small slabs in close courses with a plain strip running diagonally.",
+     "The tablet is a small thin figure on a post; the plate has a tall squared slab with a curved top and a head carved on one side. The shrubs behind the fence are missing."
+    ],
+    "holds": "The pavilion, terrace, steps, lawns and fence stand where the plate has them, and the words on the wall are right.",
+    "close": [
+     {
+      "name": "Archer",
+      "real": false,
+      "true": false,
+      "worst": "The body breaks into parts at hip and elbows; no face."
+     },
+     {
+      "name": "Lettering over the windows",
+      "real": false,
+      "true": false,
+      "worst": "Right words in tubes twice as heavy as the plate."
+     },
+     {
+      "name": "Display windows",
+      "real": false,
+      "true": false,
+      "worst": "A brown board dress and two jars behind no glass."
+     },
+     {
+      "name": "Terrace, columns and monogram",
+      "real": false,
+      "true": false,
+      "worst": "Curtains for shopfronts, a row of equal blocks, a lump for a statue."
+     },
+     {
+      "name": "Steps, bed and low walls",
+      "real": false,
+      "true": false,
+      "worst": "Spaced red clumps in troughs, a tan plank for a wall."
+     },
+     {
+      "name": "Rosette fence and tablet",
+      "real": false,
+      "true": false,
+      "worst": "The tablet is a different object; rosettes are thick strips."
+     },
+     {
+      "name": "Paving and lawn edge",
+      "real": false,
+      "true": false,
+      "worst": "A printed grid in every tile and a swollen kerb."
+     }
+    ]
    }
   ],
   "pictures": [

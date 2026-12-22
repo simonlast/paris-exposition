@@ -44,45 +44,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2 · light 1.5 · be
 
 **Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
 
-## CNAM-XI-15
-
-**Mme Pangon · Le Batik Français** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-15.webp" width="300" alt="Photograph CNAM-XI-15"> | <img src="../../critique/pictures/CNAM-XI-15/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-15/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 44 | 45 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. The window contents and glass: the photograph has a mannequin in a diamond-patterned dress, patterned curtains, spread fabrics and strong street reflections. The scene has four dim, headless plain garments in an empty box, with almost no reflection.
-2. The sign band and metalwork: the photograph has bold letters filling panels framed by dense rosettes with bright bosses, and rich clusters on the slanting bars. The scene has thin letters with a few wire curls, a sparse outline ornament at centre and simple repeated knobs.
-3. Light and frame: the photograph is brightly lit, with dark double uprights and crossbars and a pale planked floor. The scene is so dark the display barely shows, with single posts, bright flat gold strips and a plain dark ground.
-
-**release 11, round 1: 3.5 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · light 3 · beauty 3
-
-1. The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
-2. The ironwork: the sign corners, six plaques and the pendant are dense pierced scrolls and crescents with bright bosses and beads. The scene has thin hooks, three repeated rosettes on black blocks and a stick plant.
-3. The letters: tall, bright, tapering and interlocked, with a small raised ME and a small LE. The scene has thin even sticks, and LE BATIK FRANCAIS is hard to read because border rods hide the crossbars.
-4. The frame: double uprights between bays, several crossbars above and below the signs, ribbed struts and one deep dark base. The scene has single posts, rails that stop short, large blank panels and an ochre sill bar.
-5. The glass: a layered reflection of buildings, trees and a bench over the goods. The scene has an even grey film over a near-black interior.
-6. The ground: pale boards, a dark mat and a bright edge along the base. The scene has plain asphalt.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Letters MME PANGON | fail | fail | One faceted hook in each corner instead of bosses, crescents and beads. |
-| Letters LE BATIK FRANÇAIS | fail | fail | The words can hardly be read. |
-| Mannequin and window | fail | fail | A flat, headless cloth shape with blurred smudges. |
-| Middle window and ironwork | fail | fail | The pendant is a stick plant, mostly empty air. |
-| Left window | fail | fail | An almost empty brown box. |
-| Sill and pavement | fail | fail | Plain asphalt instead of boards and a mat. |
-| From 2.5 m: sign | fail |  | Bent sticks on a blank slate-grey board. |
-| From 2.5 m: window | fail |  | Three headless dummies on a bare floor behind a grey film. |
-
-**Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
-
 ## CNAM-XI-30
 
 **René Herbst** · matters 3 of 5
@@ -221,6 +182,59 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 1. Whole picture is misplaced: the camera is too close or aimed too low. The photograph shows the full WEIL sign, wall above and hanging sign; the scene cuts off the top of the letters and nearly all of the hanging sign.
 2. Animal panels on the door and sign: the photograph shows pale plaques with different, finely drawn animals. The scene repeats one crude, folded-paper shape on every panel.
 3. Shop windows: the photograph shows draped furs and strips hanging from the top, dressed figures with a fluffy white trim and cloth heaped round the stands. The scene has blocky, faceless dolls on plain boxes in nearly empty windows, dimmed by streaky reflections.
+
+## CNAM-XI-15
+
+**Mme Pangon · Le Batik Français** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-15.webp" width="300" alt="Photograph CNAM-XI-15"> | <img src="../../critique/pictures/CNAM-XI-15/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-15/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 44 | 45 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The window contents and glass: the photograph has a mannequin in a diamond-patterned dress, patterned curtains, spread fabrics and strong street reflections. The scene has four dim, headless plain garments in an empty box, with almost no reflection.
+2. The sign band and metalwork: the photograph has bold letters filling panels framed by dense rosettes with bright bosses, and rich clusters on the slanting bars. The scene has thin letters with a few wire curls, a sparse outline ornament at centre and simple repeated knobs.
+3. Light and frame: the photograph is brightly lit, with dark double uprights and crossbars and a pale planked floor. The scene is so dark the display barely shows, with single posts, bright flat gold strips and a plain dark ground.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · light 3 · beauty 3
+
+1. The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
+2. The ironwork: the sign corners, six plaques and the pendant are dense pierced scrolls and crescents with bright bosses and beads. The scene has thin hooks, three repeated rosettes on black blocks and a stick plant.
+3. The letters: tall, bright, tapering and interlocked, with a small raised ME and a small LE. The scene has thin even sticks, and LE BATIK FRANCAIS is hard to read because border rods hide the crossbars.
+4. The frame: double uprights between bays, several crossbars above and below the signs, ribbed struts and one deep dark base. The scene has single posts, rails that stop short, large blank panels and an ochre sill bar.
+5. The glass: a layered reflection of buildings, trees and a bench over the goods. The scene has an even grey film over a near-black interior.
+6. The ground: pale boards, a dark mat and a bright edge along the base. The scene has plain asphalt.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Letters MME PANGON | fail | fail | One faceted hook in each corner instead of bosses, crescents and beads. |
+| Letters LE BATIK FRANÇAIS | fail | fail | The words can hardly be read. |
+| Mannequin and window | fail | fail | A flat, headless cloth shape with blurred smudges. |
+| Middle window and ironwork | fail | fail | The pendant is a stick plant, mostly empty air. |
+| Left window | fail | fail | An almost empty brown box. |
+| Sill and pavement | fail | fail | Plain asphalt instead of boards and a mat. |
+| From 2.5 m: sign | fail |  | Bent sticks on a blank slate-grey board. |
+| From 2.5 m: window | fail |  | Three headless dummies on a bare floor behind a grey film. |
+
+**bridge shops bbc8f7da, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 1.5
+
+1. The mannequin is a doll: a painted face with red lips, cut-out edges at neck and shoulder, a dress like a flat printed board and a mitten hand. The plate shows only a pale blurred head; keep the face plainer and give the dress real folds.
+2. The trees reflected in the glass break into large square pixels, and round pale blotches float on it.
+3. The four corner ornaments are the same rings with many-sided beads; the plate has hand-made variation.
+4. The hanging flower panel is flat and white; the plate has dense dark relief with light beads.
+5. The post feet are pale with a mirrored pattern; the plate has a dark, nearly continuous base.
+6. The mat is loud orange-brown noise with no thickness; the plate has a dark plain mat.
+7. The plaster pier beside the shop is one even tone and its wavy ribbon looks extruded.
+8. The dark dotted garment is see-through like a ghost, and the back of the shop vanishes in the walking views.
+9. The card has scribble for writing.
+
+**Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
 
 ## CNAM-Jourdain
 

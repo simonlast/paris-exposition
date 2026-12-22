@@ -225,6 +225,48 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
 
+## A45590
+
+**Place Clichy · Terrace and gallery** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45590.webp" width="300" alt="Photograph A45590"> | <img src="../../critique/pictures/A45590/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45590/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 61 | 62 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The archer statue is slim, muscular and finely modelled, with a thin tapering bow or shaft. The scene's figure is a lumpy, swollen mannequin with no clear face or muscles, holding a thick straight rod.
+2. The lawns are flat, smooth green sheets with no blades. The dense dark flower border under the colonnade has become a sparse row of large separate plants with red cups, and the shrubs behind the left railing are missing.
+3. The left side has the wrong objects: the short carved stone post on the lawn is missing, and a tall white signpost stands behind the statue that the photograph does not show. The walls are also dull beige with orange undersides instead of bright sunlit white.
+
+**release 14, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The archer is broken: a square-topped thigh tube stands in front of the belly, the elbows have stepped collars, the head is a faceted ball and the bronze has wood grain. The plate has one slim body on tiptoe, both arms together, with a long tapering shaft.
+2. The two windows hold a stiff brown dress, two jars and a violet board, with no glass to be seen. The plate has deep dark reflecting glass over a row of pale lacy round pieces, a large ornate form and a carved upright piece.
+3. The terrace has curtains where the plate has black polished shopfronts with tall light panels and big pale flower ornaments. The lettering over the far door and the brick roof behind the parapet are missing.
+4. The crouching statue is a faceless lump and stands too far right; in the plate it is compact and close beside the column.
+5. The walls are putty beige. The plate has bright white plaster with hairline cracks and stains; close up ours turns to shiny vertical drips.
+6. The letters are about twice as heavy as the plate and stand off the wall like tubes; the narrow left face clots into black.
+7. The flower bed is spaced red geraniums in troughs; the plate has one deep dark continuous bank.
+8. The low wall is a tan plank; the plate has a tall dark weathered wall with a moulded top.
+9. The paving is one grid of large equal tiles with a second faint grid printed in each. The plate has small slabs in close courses with a plain strip running diagonally.
+10. The tablet is a small thin figure on a post; the plate has a tall squared slab with a curved top and a head carved on one side. The shrubs behind the fence are missing.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Archer | fail | fail | The body breaks into parts at hip and elbows; no face. |
+| Lettering over the windows | fail | fail | Right words in tubes twice as heavy as the plate. |
+| Display windows | fail | fail | A brown board dress and two jars behind no glass. |
+| Terrace, columns and monogram | fail | fail | Curtains for shopfronts, a row of equal blocks, a lump for a statue. |
+| Steps, bed and low walls | fail | fail | Spaced red clumps in troughs, a tan plank for a wall. |
+| Rosette fence and tablet | fail | fail | The tablet is a different object; rosettes are thick strips. |
+| Paving and lawn edge | fail | fail | A printed grid in every tile and a swollen kerb. |
+
+**Next:** The archer is broken: a square-topped thigh tube stands in front of the belly, the elbows have stepped collars, the head is a faceted ball and the bronze has wood grain. The plate has one slim body on tiptoe, both arms together, with a long tapering shaft.
+
 ## A45587S
 
 **Pomone · garden** · matters 4 of 5
@@ -272,21 +314,6 @@ layout 1 · shape 1.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 5. The terrace planting is a thin string of bright leaves; the plate has a dense dark mass.
 
 **Next:** Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.
-
-## A45590
-
-**Place Clichy · Terrace and gallery** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45590.webp" width="300" alt="Photograph A45590"> | <img src="../../critique/pictures/A45590/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45590/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 61 | 62 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The archer statue is slim, muscular and finely modelled, with a thin tapering bow or shaft. The scene's figure is a lumpy, swollen mannequin with no clear face or muscles, holding a thick straight rod.
-2. The lawns are flat, smooth green sheets with no blades. The dense dark flower border under the colonnade has become a sparse row of large separate plants with red cups, and the shrubs behind the left railing are missing.
-3. The left side has the wrong objects: the short carved stone post on the lawn is missing, and a tall white signpost stands behind the statue that the photograph does not show. The walls are also dull beige with orange undersides instead of bright sunlit white.
 
 ## A47206S
 

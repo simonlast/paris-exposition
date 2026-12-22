@@ -89,6 +89,14 @@ Release 13 against release 12, and branches against the release that they were b
 | A47963, Diamond pavilion             | south esplanade a6d53305 | new      | new    | kept, 2.5 to 2, second round                                                      |
 | 696, gate from above                 | main gate 14d29def       | new      | new    | kept, 3 to 2.5, with its lawns back                                               |
 | A47095 and A47206S, La Maîtrise      | arcade 461bb9da          | new      | new    | kept, 3 to 2 each; judged by a fresh agent of its own thread, small changes since |
+| A45415, wine tower and its mural     | murals 054c11a4          | new      | tie    | kept, still 3; the blue and the dark moulding of the plate                        |
+| A46154, Le Poète                     | murals 054c11a4          | new      | new    | kept, still 3; the moulding decided it                                            |
+| CNAM-XI-15, Le Batik Français        | bridge shops bbc8f7da    | new      | new    | kept, 3.5 to 2, closer in all 11 pictures                                         |
+| A47136S, Belgium                     | Cours-la-Reine 845bec74  | new      | new    | kept, 3.5 to 2.5, second round; figures, side frieze and stone still fail         |
+| A45678S, Polish court                | release 14               | new      | new    | kept, 3.5 to 3                                                                    |
+| A45492, avenue to the Invalides      | release 14               | tie      | tie    | not kept, 3                                                                       |
+| CNAM-III-5, outer gate               | release 14               | old      | old    | lost: milky haze and bleached stone                                               |
+| A46147S, Sèvres                      | release 14               | old      | old    | lost: green cast on white walls                                                   |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
@@ -100,7 +108,9 @@ Release 13 against release 12, and branches against the release that they were b
 - Draw a branch against the release that it was built on. Against a newer one, the judge sees changes that belong to somebody else.
 - A new dome under a grey haze loses its beauty even when its shape is better.
 - The same branch moves the summer clock by half an hour. That changes which faces are in sun in the walking views, and the judge counted it. Compare light changes on their own.
+- Release 14's light won once, tied once and lost twice. Grass throws a green cast on shaded white walls, sunlit stone lost its warmth, and narrow edges show saw-toothed strips of light. Judge a change of light on at least four places before it goes out.
+- The shop that was rebuilt whole from its plate, frame, lettering and goods together, gained more in one step than any photograph that was corrected piece by piece.
 
 ## Open
 
-- Release 12 is live and has fixes for several of these photographs. They are being drawn again and judged next.
+- The light is judged again on the same four photographs after its correction.

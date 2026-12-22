@@ -54,6 +54,23 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 3.5 · light 1.5 · be
 5. Black arrow-shaped bars float beside the windows where the photograph has ornate grilles.
 6. The steps and the low wall at the left run much too far.
 
+**cours 845bec74, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The frieze figures are still wax: blank faces, melted legs, folds like drips and black hollows between them.
+2. The side frieze openings are empty; the plate has carved figures in every one, and carving in the small openings beside the name.
+3. The stone is still too even and ruler-sharp, with no chips, stains or real difference between blocks, and in shade it is now grey, cold and blotchy like cloud. Keep the warm cream of the old version.
+4. The hedge is loose leaves over a black hollow box, with a hard line where top meets front, and leaves float on the wall.
+5. The white lattice fades to see-through at its right end.
+6. The tower statues are dark skittles with ball heads, the roof gable is a flat brown cut-out and the dentils are pillows.
+7. The lawn is flat green paint with a pointed end, the flowers are angular scraps and the conifer is big spikes.
+8. The side window grille is a dark slab with a ragged edge and one loose bar, and the porch door shows a ragged brown patch behind the glass.
+9. The dome is a smooth brown disc; the plate has an ornamented edge.
+10. The lamp shaft is a fat cone on a round disc; the plate has a slim faceted shaft.
+11. The trees at the right are one solid wall; the plate has separate open crowns.
+12. The forecourt is one large blank pale surface.
+
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
 ## A45678S
