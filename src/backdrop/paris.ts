@@ -13,7 +13,10 @@ type Plot = {
   mark: number
   seed: number
   detailed: boolean
+  roof?: Roof
 }
+// Corners as x, z and height above the gutter, in decimetres.
+type Roof = { corners: Int16Array; faces: Uint16Array }
 type Survey = { plots: Plot[]; ground: Ring[][]; river: Ring[][]; trees: Float32Array }
 type Shape = {
   attributes: Record<string, [T.TypedArray, number, boolean?]>
@@ -28,7 +31,7 @@ export type Built = {
   river: Shape
   trees: Float32Array
 }
-type City = Built & { picture: T.Texture; kerbs: T.Texture }
+type City = Built & { picture: T.Texture; kerbs: T.Texture; outskirts: T.Texture }
 
 let loaded: City | undefined
 // The offline sky and geometry tools run without the city.
@@ -43,15 +46,16 @@ export async function loadCity() {
     worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
   })
   const pictures = new Pictures()
-  const [city, picture, kerbs] = await Promise.all([
+  const [city, picture, kerbs, outskirts] = await Promise.all([
     built,
     pictures.loadAsync('./city/ground.webp', undefined, false),
     pictures.loadAsync('./city/kerbs.webp', undefined, false),
+    pictures.loadAsync('./city/outskirts.webp', undefined, false),
   ])
   worker.terminate()
-  picture.anisotropy = kerbs.anisotropy = 4
+  picture.anisotropy = kerbs.anisotropy = outskirts.anisotropy = 4
   kerbs.format = T.RedFormat
-  loaded = { ...city, picture, kerbs }
+  loaded = { ...city, picture, kerbs, outskirts }
 }
 
 export function buildCity(data: ArrayBuffer): Built {
@@ -68,6 +72,17 @@ export function geometry({ attributes, index, low, high }: Shape) {
   g.boundingBox = new T.Box3(new T.Vector3(...low), new T.Vector3(...high))
   g.boundingSphere = g.boundingBox.getBoundingSphere(new T.Sphere())
   return g
+}
+
+// Each column holds steps from the row above. Low bytes come before high ones.
+function unpack(bytes: Uint8Array, columns: number) {
+  const n = bytes.length / 2,
+    rows = n / columns
+  const out = new Int16Array(n)
+  for (let c = 0; c < columns; c++)
+    for (let i = 0, v = 0, k = c * rows; i < rows; i++, k++)
+      out[i * columns + c] = v += bytes[k] | (bytes[n + k] << 8)
+  return out
 }
 
 function readCity(data: ArrayBuffer): Survey {
@@ -111,6 +126,25 @@ function readCity(data: ArrayBuffer): Survey {
     }
   }
   const all = Array.from({ length: houses + blocks + grounds + rivers }, (_, i) => take(i))
+  // The slopes of every detailed house follow the outlines.
+  at += 4 * all.length
+  at += at % 2
+  const counts = new Uint16Array(data, at, 2 * houses)
+  at += 4 * houses
+  let nc = 0,
+    nf = 0
+  for (let i = 0; i < houses; i++) {
+    nc += 3 * counts[2 * i]
+    nf += 3 * counts[2 * i + 1]
+  }
+  const tops = unpack(new Uint8Array(data, at, 2 * nc), 3)
+  const faces = new Uint16Array(unpack(new Uint8Array(data, at + 2 * nc, 2 * nf), 3).buffer)
+  nc = nf = 0
+  for (let i = 0; i < houses; i++)
+    all[i].roof = {
+      corners: tops.subarray(nc, (nc += 3 * counts[2 * i])),
+      faces: faces.subarray(nf, (nf += 3 * counts[2 * i + 1])),
+    }
   return {
     plots: all.slice(0, houses + blocks),
     ground: all.slice(houses + blocks, houses + blocks + grounds).map((p) => p.rings),
@@ -119,8 +153,8 @@ function readCity(data: ArrayBuffer): Survey {
   }
 }
 
-// Offset every side inwards by its own distance. Matches the check in the
-// bake, which already rejected depths that fold an outline.
+// Offset every side inwards by its own distance. The caller
+// picks distances that fold nothing.
 export function inset({ x, z }: Ring, by: (side: number) => number): Ring {
   const n = x.length
   const out = { x: new Float32Array(n), z: new Float32Array(n), side: new Uint16Array(0) }
@@ -234,18 +268,9 @@ function raise(pack: Pack, plot: Plot) {
     seed * 255,
     street + (mark & 1) * 8 + (detailed ? 0 : 16),
   ]
-  // Slate to a knee, then zinc to a flat crown. Party walls rise straight.
-  const knee = high ? 3 : 0,
-    crown = eaves + knee + (high ? 0.22 * depth : 0.42 * depth)
-  const lower = Math.min(1.15, depth * 0.4)
-  const cap: Ring[] = []
   for (const ring of rings) {
     const { x, z, side } = ring
     const n = x.length
-    const step = (d: number) => (d ? inset(ring, (i) => (side[i] > 1 ? 0 : d)) : ring)
-    const mid = step(high ? lower : 0),
-      top = step(depth)
-    cap.push(top)
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n
       const dx = x[j] - x[i],
@@ -268,11 +293,6 @@ function raise(pack: Pack, plot: Plot) {
           long,
           lot(party ? Part.party : kind ? Part.rear : Part.front, kind ? 1 : 2),
         )
-      if (depth) {
-        if (high)
-          pack.quad(span(ring, eaves, mid, eaves + knee), u, long, lot(party ? Part.party : Part.slate))
-        pack.quad(span(mid, eaves + knee, top, crown), u, long, lot(party ? Part.party : Part.zinc))
-      }
       if (!detailed || !high) continue
       const ux = dx / long,
         uz = dz / long
@@ -313,20 +333,46 @@ function raise(pack: Pack, plot: Plot) {
           L,
         )
       }
-      // Flues gather in the party walls and rise above both roofs.
+      // Party walls stand a little above both roofs and carry the flues.
       if ((kind === 2 || kind === 3) && near < 1500) {
-        const count = Math.max(1, Math.round(long / 9))
+        // A slope meets the wall at each end that faces the open air.
+        const from = side[(i + n - 1) % n] < 2,
+          to = side[j] < 2
+        const pitch = mark & 1 ? 0.72 : 0.36
+        const roofAt = (t: number) => {
+          const d = Math.min(from ? t : 9, to ? long - t : 9, 8.2)
+          return eaves + (d < 1.15 ? 2.6 * d : 3 + pitch * (d - 1.15))
+        }
+        const stops = [0, ...(from ? [1.15] : []), long / 2, ...(to ? [long - 1.15] : []), long]
+        const at = (t: number, off: number, y: number) => [
+          x[i] + ux * t + uz * off,
+          y,
+          z[i] + uz * t - ux * off,
+        ]
+        const L = lot(Part.party)
+        if (long > 5 && near < 1200)
+          for (let k = 1; k < stops.length; k++) {
+            const [a, b] = [stops[k - 1], stops[k]]
+            const [ya, yb] = [roofAt(a) + 0.55, roofAt(b) + 0.55]
+            const low = Math.min(ya, yb) - 1.1
+            const w = [a, b, b, a]
+            pack.quad([at(b, 0.2, low), at(a, 0.2, low), at(a, 0.2, ya), at(b, 0.2, yb)], w, long, L)
+            pack.quad([at(a, -0.2, low), at(b, -0.2, low), at(b, -0.2, yb), at(a, -0.2, ya)], w, long, L)
+            pack.quad([at(b, 0.2, yb), at(a, 0.2, ya), at(a, -0.2, ya), at(b, -0.2, yb)], w, long, L)
+          }
+        const count = Math.max(1, Math.round(long / 6.5))
         for (let k = 0; k < count; k++) {
-          const half = 0.8 + 0.9 * ((seed * 7 + k * 0.37) % 1)
+          const half = 0.8 + 1.1 * ((seed * 7 + k * 0.37) % 1)
           const along = ((k + 0.5) / count) * long
-          const tall = eaves + 5.2 + 0.9 * ((seed * 3 + k * 0.61) % 1)
-          block(along, 0, half, 0.28, eaves + 1.5, tall, Part.stack)
+          const foot = roofAt(along)
+          const tall = foot + 1.5 + 0.9 * ((seed * 3 + k * 0.61) % 1)
+          block(along, 0, half, 0.3, foot - 0.4, tall, Part.stack)
           block(along, 0, half - 0.1, 0.12, tall, tall + 0.5, Part.pot, near < 400)
         }
       }
       if (!kind && near < 420 && long > 3.5) {
         block(long / 2, 0.22, long / 2, 0.26, eaves - 0.45, eaves + 0.05, Part.ledge, false)
-        if (seed > 0.14 && depth) {
+        if (seed > 0.14) {
           const bays = Math.max(1, Math.round(long / 2.95))
           for (let k = 0; k < bays; k++)
             block(
@@ -343,16 +389,55 @@ function raise(pack: Pack, plot: Plot) {
       }
     }
   }
-  const flat = cap.flatMap((r) => Array.from(r.x, (v, i) => [v, r.z[i]]))
+  if (plot.roof)
+    return slopes(pack, plot.roof, eaves, (steep) =>
+      lot(steep ? Part.slate : Part.zinc, near < 420 ? 0 : 2),
+    )
+  const flat = rings.flatMap((r) => Array.from(r.x, (v, i) => [v, r.z[i]]))
   const first = pack.n
-  const y = depth ? crown : eaves
   const L = lot(Part.zinc)
-  for (const [a, b] of flat) pack.vertex(a, y, b, [0, 1, 0], Math.abs(a * 0.8 + b * 0.6) % 6000, 60, L)
-  for (const [a, b, c] of fill(cap)) {
+  for (const [a, b] of flat)
+    pack.vertex(a, eaves, b, [0, 1, 0], Math.abs(a * 0.8 + b * 0.6) % 6000, 60, L)
+  for (const [a, b, c] of fill(rings)) {
     const [p, q, r] = [flat[a], flat[b], flat[c]]
     const turn = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
     if (turn > 0) pack.index.push(first + a, first + c, first + b)
     else pack.index.push(first + a, first + b, first + c)
+  }
+}
+
+// Corners are shared only within a slope, so the hips stay crisp.
+function slopes(pack: Pack, { corners, faces }: Roof, eaves: number, lot: (steep: boolean) => number[]) {
+  const shared = new Map<number, number>()
+  for (let f = 0; f < faces.length; f += 3) {
+    let [a, b, c] = [faces[f], faces[f + 1], faces[f + 2]]
+    const at = (i: number) => [corners[3 * i] / 10, corners[3 * i + 2] / 10, corners[3 * i + 1] / 10]
+    const p = at(a)
+    const turn = (b: number, c: number) => {
+      const [q, r] = [at(b), at(c)]
+      const e = q.map((v, k) => v - p[k]),
+        g = r.map((v, k) => v - p[k])
+      return [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]
+    }
+    let normal = turn(b, c)
+    if (normal[1] < 0) {
+      ;[b, c] = [c, b]
+      normal = turn(b, c)
+    }
+    const l = Math.hypot(...normal)
+    if (l < 1e-3) continue
+    normal = normal.map((v) => v / l)
+    const L = lot(normal[1] < 0.62)
+    const facing = (Math.round(normal[0] * 20) + 20) * 41 + Math.round(normal[2] * 20) + 20
+    for (const i of [a, b, c]) {
+      const key = i * 2048 + facing
+      let v = shared.get(key)
+      if (v === undefined) {
+        const [x, y, z] = at(i)
+        shared.set(key, (v = pack.vertex(x, eaves + y, z, normal, 0, 60, L)))
+      }
+      pack.index.push(v)
+    }
   }
 }
 

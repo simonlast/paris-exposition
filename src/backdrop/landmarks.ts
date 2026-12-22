@@ -133,15 +133,26 @@ export function leftBank(m: Mass) {
   })
   // Sainte-Clotilde and its twin openwork spires.
   const { x, z } = locate(48.8585, 2.3193)
+  const sooty = 0x8d8576
   m.at(x, 0, z, 118, () => {
-    m.box(0, 0, -30, 19, 24, 86, grey)
+    // Bays of the nave: buttresses, aisle roofs, and lancets high and low.
+    for (let k = 0; k < 10; k++)
+      for (const s of [-1, 1]) {
+        const at = 5 - 7.2 * k
+        m.box(s * 18.6, 0, at, 2.2, 15, 1.3, sooty)
+        m.beam([s * 18.2, 14, at], [s * 9.4, 21, at], 0.8, sooty, Finish.stone)
+        m.box(s * 9.6, 15, at - 3.6, 0.12, 7, 2.6, dark, Finish.window)
+        m.box(s * 18.05, 3.5, at - 3.6, 0.12, 6, 2.2, dark, Finish.window)
+      }
+    for (const s of [-1, 1]) m.at(s * 13.7, 12, -30, 90, () => m.roof(0, 0, 0, 80, 9, 3, 0, slate))
+    m.box(0, 0, -30, 19, 24, 86, sooty)
     m.at(0, 0, -30, 90, () => m.roof(0, 24, 0, 86, 11, 20, 0, slate))
-    m.box(0, 0, -30, 36, 12, 80, grey, Finish.facade)
-    m.box(0, 0, -46, 46, 22, 14, grey)
+    m.box(0, 0, -30, 36, 12, 80, sooty)
+    m.box(0, 0, -46, 46, 22, 14, sooty)
     m.roof(0, 22, -46, 46, 10, 14, 0, slate)
-    m.box(0, 0, 14, 10, 30, 8, grey)
+    m.box(0, 0, 14, 10, 30, 8, sooty)
     for (const s of [-1, 1]) {
-      m.box(s * 9.4, 0, 14, 8.6, 38, 8.6, grey)
+      m.box(s * 9.4, 0, 14, 8.6, 38, 8.6, sooty)
       for (const h of [14, 26]) m.box(s * 9.4, h, 18.35, 2, 8, 0.12, dark, Finish.window)
       for (const a of [-1, 1])
         for (const b of [-1, 1])
@@ -154,7 +165,7 @@ export function leftBank(m: Mass) {
               [0, 48],
             ],
             4,
-            grey,
+            sooty,
           )
       m.turned(
         s * 9.4,
@@ -167,7 +178,7 @@ export function leftBank(m: Mass) {
           [0, 71.5],
         ],
         8,
-        grey,
+        sooty,
       )
     }
   })
@@ -373,10 +384,9 @@ export function rightBank(m: Mass) {
 // Landmarks beyond the far plane stand closer at a proportionate size. The
 // angle each one fills from the grounds is unchanged.
 export function horizon(m: Mass) {
-  const far = (lat: number, lon: number, base: number, turn: number, draw: () => void, limit = 2150) => {
+  const far = (lat: number, lon: number, base: number, turn: number, draw: () => void) => {
     const { x, z } = locate(lat, lon)
-    const k = Math.min(1, limit / Math.hypot(x, z))
-    m.at(x * k, base * k, z * k, turn, draw, k)
+    m.at(x, base, z, turn, draw)
   }
   const white = 0xe9e4d8
   far(48.8867, 2.3431, 92, 185, () => {
@@ -465,57 +475,50 @@ export function horizon(m: Mass) {
     )
   })
   // The old Palais du Trocadéro on its hill, with two slim towers.
-  far(
-    48.8622,
-    2.2882,
-    24,
-    90,
-    () => {
+  far(48.8622, 2.2882, 24, 90, () => {
+    m.turned(
+      0,
+      0,
+      [
+        [29, 0],
+        [29, 24],
+        [30, 25],
+        [27, 26],
+        [27, 31],
+        [24, 36],
+        [16, 42],
+        [6, 45],
+        [5, 49],
+        [0, 52],
+      ],
+      28,
+      stone,
+    )
+    for (const s of [-1, 1]) {
+      m.box(s * 33, 0, -4, 8.4, 66, 8.4, stone)
+      m.box(s * 33, 62, -4, 10, 6, 10, pale)
       m.turned(
-        0,
-        0,
+        s * 33,
+        -4,
         [
-          [29, 0],
-          [29, 24],
-          [30, 25],
-          [27, 26],
-          [27, 31],
-          [24, 36],
-          [16, 42],
-          [6, 45],
-          [5, 49],
-          [0, 52],
+          [4.4, 68],
+          [4, 73],
+          [1.6, 77],
+          [0, 82],
         ],
-        28,
-        stone,
+        8,
+        0x8a7a52,
+        Finish.lead,
       )
-      for (const s of [-1, 1]) {
-        m.box(s * 33, 0, -4, 8.4, 66, 8.4, stone)
-        m.box(s * 33, 62, -4, 10, 6, 10, pale)
-        m.turned(
-          s * 33,
-          -4,
-          [
-            [4.4, 68],
-            [4, 73],
-            [1.6, 77],
-            [0, 82],
-          ],
-          8,
-          0x8a7a52,
-          Finish.lead,
-        )
-        for (let i = 0; i < 9; i++) {
-          const a = 0.35 + i * 0.11
-          m.at(s * (42 + i * 17), -i * 0.6, 8 + i * i * 1.35, s * a * 30, () => {
-            m.box(0, 0, 0, 18.4, 13.4, 10, stone, Finish.facade)
-            m.roof(0, 13.4, 0, 18.4, 3.6, 10.6, 0, slate)
-          })
-        }
+      for (let i = 0; i < 9; i++) {
+        const a = 0.35 + i * 0.11
+        m.at(s * (42 + i * 17), -i * 0.6, 8 + i * i * 1.35, s * a * 30, () => {
+          m.box(0, 0, 0, 18.4, 13.4, 10, stone, Finish.facade)
+          m.roof(0, 13.4, 0, 18.4, 3.6, 10.6, 0, slate)
+        })
       }
-    },
-    1900,
-  )
+    }
+  })
   far(48.8738, 2.295, 26, 60, () => {
     const front = new Shape()
     front.moveTo(-22.4, 0)

@@ -73,7 +73,7 @@ export async function world(
   if (probe) renderer.info.autoReset = false
   const gl = renderer.getContext() as WebGL2RenderingContext
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
+    camera = new T.PerspectiveCamera(56, 1, 0.12, 20000)
   const air = airLight()
   const walkLight = parisLight('walk')
   const { water, mirror, reflection } = riverSurface(scene, air)
