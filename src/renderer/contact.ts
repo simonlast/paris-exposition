@@ -11,6 +11,8 @@ gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
+// The pixel read from each block of four by four.
+const reach = 2
 export function contactPass() {
   const target = new T.WebGLRenderTarget(1, 1, {
     ...viewTarget,
@@ -19,7 +21,17 @@ export function contactPass() {
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
   })
+  // Every fourth depth in metres. Wide samples land far apart, and reading
+  // them from the full buffer misses the cache of a tile-based card.
+  const coarse = new T.WebGLRenderTarget(1, 1, {
+    format: T.RedFormat,
+    type: T.FloatType,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
+  })
   const uniforms = {
+    coarse: { value: coarse.texture },
     frame: { value: target.texture },
     zBuffer: { value: target.depthTexture },
     ray: { value: new T.Vector4() },
@@ -69,10 +81,15 @@ export function contactPass() {
   }
   void main(){ iris=walk>0.?adapt():1.;glare=walk>0.?unveiled():0.;iris*=1.-.42*glare;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
-   uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain,walk;uniform vec4 sun;
+   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain,walk;uniform vec4 sun;
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
+   }
+   vec3 distant(vec2 u){
+    ivec2 cell=clamp(ivec2(u/(4.*pixels)),ivec2(0),textureSize(coarse,0)-1);
+    vec2 at=(vec2(cell)*4.+${reach}.5)*pixels;
+    return vec3(ray.xy*at+ray.zw,-1.)*texelFetch(coarse,cell,0).x;
    }
    vec3 closer(vec3 a,vec3 b){return dot(a,a)<dot(b,b)?a:b;}
    float contact(vec3 p,float seed){
@@ -85,6 +102,8 @@ export function contactPass() {
     vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
     mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
     float span=radius*focal/-p.z;
+    // The small reveals fade out at 34 m.
+    if(p.z> -34.){
     #pragma unroll_loop_start
     for ( int i = 0; i < 12; i ++ ) {
     {
@@ -100,6 +119,7 @@ export function contactPass() {
     }
     }
     #pragma unroll_loop_end
+    }
     // Eaves, corners, steps and furniture. Too small for the light probes.
     span=min(wide*focal/-p.z,.22/pixels.y);
     #pragma unroll_loop_start
@@ -107,8 +127,8 @@ export function contactPass() {
     {
      const float turn=2.39996323 * float(UNROLLED_LOOP_INDEX) + .7;
      float r=(float(UNROLLED_LOOP_INDEX)+fract(seed*7.31)+.2)/14.;
-     vec2 u=st+pixels*round(basis*vec2(cos(turn),sin(turn))*max(2.,r*span));
-     vec3 delta=point(u)-p;
+     vec2 u=st+pixels*basis*vec2(cos(turn),sin(turn))*max(4.,r*span);
+     vec3 delta=distant(u)-p;
      float d=length(delta);
      room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d));
     }
@@ -189,6 +209,21 @@ export function contactPass() {
     }),
   )
   quad.frustumCulled = false
+  const reduce = new T.Mesh(
+    quad.geometry,
+    new T.ShaderMaterial({
+      uniforms: { zBuffer: uniforms.zBuffer, depth: uniforms.depth },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `uniform sampler2D zBuffer;uniform vec2 depth;
+   void main(){
+    ivec2 at=min(ivec2(gl_FragCoord.xy)*4+${reach},textureSize(zBuffer,0)-1);
+    gl_FragColor=vec4(1./(depth.x*texelFetch(zBuffer,at,0).x+depth.y));
+   }`,
+    }),
+  )
+  reduce.frustumCulled = false
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -225,6 +260,11 @@ export function contactPass() {
     renderStatic(renderer, scene, camera)
     probe?.end()
     probe?.begin('contact', gl)
+    if (strength > 0) {
+      coarse.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
+      renderer.setRenderTarget(coarse)
+      renderer.render(reduce, screen)
+    }
     renderer.setRenderTarget(null)
     renderer.render(quad, screen)
     probe?.end()

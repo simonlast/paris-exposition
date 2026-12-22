@@ -28,7 +28,7 @@ export type Built = {
   river: Shape
   trees: Float32Array
 }
-type City = Built & { picture: T.Texture }
+type City = Built & { picture: T.Texture; kerbs: T.Texture }
 
 let loaded: City | undefined
 // The offline sky and geometry tools run without the city.
@@ -42,13 +42,16 @@ export async function loadCity() {
     worker.onerror = (e) => fail(Error(e.message || 'Cannot build the city'))
     worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
   })
-  const [city, picture] = await Promise.all([
+  const pictures = new Pictures()
+  const [city, picture, kerbs] = await Promise.all([
     built,
-    new Pictures().loadAsync('./city/ground.webp', undefined, false),
+    pictures.loadAsync('./city/ground.webp', undefined, false),
+    pictures.loadAsync('./city/kerbs.webp', undefined, false),
   ])
   worker.terminate()
-  picture.anisotropy = 4
-  loaded = { ...city, picture }
+  picture.anisotropy = kerbs.anisotropy = 4
+  kerbs.format = T.RedFormat
+  loaded = { ...city, picture, kerbs }
 }
 
 export function buildCity(data: ArrayBuffer): Built {

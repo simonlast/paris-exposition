@@ -12,7 +12,71 @@ const stone = 0xcfbfa2,
 // Hôtel des Invalides from the esplanade. The north front, court ranges and
 // church follow the published overall dimensions: a 196 m front, and a dome
 // about 107 m to the tip of its spire. The small ornament is interpretive.
+// Positions follow IGN's outlines: the front at z = 731, the dome at 964.
 export function invalides(m: Mass) {
+  forecourt(m)
+  m.at(-4.6, 0, 63, 0, () => hotel(m))
+}
+
+// Moat, battery and gate, measured on the vertical photograph A-145_0002.
+function forecourt(m: Mass) {
+  const axis = -1.8
+  const both = (x: number) => [x, 2 * axis - x]
+  const outer: [number, number][] = [
+    [-112.8, 722],
+    [-112.8, 626.5],
+    [-52, 616.3],
+    [-52, 607],
+    [-7.6, 607],
+  ]
+  const inner: [number, number][] = [
+    [-104.3, 722],
+    [-104.3, 633],
+    [-43.5, 623],
+    [-43.5, 617],
+    [-15.3, 617],
+  ]
+  for (const side of [0, 1]) {
+    const at = ([x, z]: [number, number], y: number): [number, number, number] => [both(x)[side], y, z]
+    for (let i = 1; i < outer.length; i++) {
+      const [a, b, c, d] = [outer[i - 1], outer[i], inner[i], inner[i - 1]]
+      // The ditch was grassed and lay in shade. Its floor is drawn at grade.
+      const floor = [at(d, 0.04), at(c, 0.04), at(b, 0.04), at(a, 0.04)]
+      if (!side) floor.reverse()
+      m.quad(floor[3], floor[2], floor[1], floor[0], 0x4a4c34, Finish.iron)
+      for (const [p, q] of [
+        [a, b],
+        [d, c],
+      ])
+        m.beam(at(p, 0.45), at(q, 0.45), 0.9, pale, Finish.stone)
+    }
+    for (const [x, z] of [
+      [-95, 637],
+      [-86.5, 635.6],
+      [-78, 634.2],
+      [-69, 632.8],
+      [-60, 631.3],
+      [-51, 629.8],
+      [-35, 621.5],
+      [-27, 621.5],
+    ]) {
+      const u = both(x)[side]
+      m.box(u, 0, z, 3.2, 0.3, 4.2, pale)
+      m.box(u, 0.3, z + 0.4, 0.9, 0.7, 2.2, 0x4b4a40, Finish.iron)
+      m.beam([u, 1.2, z + 1.4], [u, 1.6, z - 2.2], 0.45, 0x5b6255, Finish.iron)
+    }
+    // Lodges beside the gate.
+    const u = both(-11.3)[side]
+    m.box(u, 0, 620, 5.4, 4.6, 5.4, stone)
+    m.box(u, 4.6, 620, 6, 0.4, 6, pale)
+    m.roof(u, 5, 620, 5.8, 2.4, 5.8, 2.9, slate)
+    for (let x = -8.4; x < axis - 2.5; x += 0.5)
+      m.box(both(x)[side], 0, 618, 0.07, 3.4, 0.07, 0x25282a, Finish.iron)
+    m.box(both(-3.9)[side], 0, 618, 0.9, 4.4, 0.9, pale)
+  }
+}
+
+function hotel(m: Mass) {
   m.at(0, 0, 668, 180, () => {
     // Local +z faces the river. The front has three storeys under slate.
     m.box(0, 0, -8, 196, 17.4, 16, stone, Finish.facade)
@@ -81,20 +145,20 @@ export function invalides(m: Mass) {
   })
   // Ranges around the courts and the long nave of Saint-Louis.
   for (const x of [-90, -58, -27, 27, 58, 90]) {
-    m.box(x, 0, 735, 13, 16.4, 118, stone, Finish.facade)
-    m.at(x, 0, 735, 90, () => m.roof(0, 16.4, 0, 118, 6.4, 13.4, 4, slate))
+    m.box(x, 0, 738, 13, 16.4, 120, stone, Finish.facade)
+    m.at(x, 0, 738, 90, () => m.roof(0, 16.4, 0, 120, 6.4, 13.4, 4, slate))
   }
   for (const z of [740, 792]) {
     m.box(0, 0, z, 192, 16, 12, stone, Finish.facade)
     m.roof(0, 16, z, 192, 6, 12.6, 4, slate)
   }
-  m.box(0, 0, 790, 24, 22, 70, stone, Finish.facade)
-  m.at(0, 0, 790, 90, () => m.roof(0, 22, 0, 70, 9, 25, 0, slate))
+  m.box(0, 0, 834, 24, 22, 74, stone, Finish.facade)
+  m.at(0, 0, 834, 90, () => m.roof(0, 22, 0, 74, 9, 25, 0, slate))
   dome(m)
 }
 
 function dome(m: Mass) {
-  m.at(0, 0, 852, 0, () => {
+  m.at(0, 0, 901, 0, () => {
     // Square church, 56 m on a side, with two orders and a balustrade.
     m.box(0, 0, 0, 56, 30.5, 56, stone, Finish.facade)
     for (const y of [14.6, 29.6]) m.box(0, y, 0, 58, 1.1, 58, pale)
