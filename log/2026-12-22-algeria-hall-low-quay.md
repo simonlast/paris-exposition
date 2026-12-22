@@ -14,6 +14,10 @@
 
 - Two threads built the same quay from the same plan. They are now one: levels from the air photograph, the parapet from plate CNAM-II-42.
 - Lamp, chairs and tree of A45444S were placed by sending the foot of each through the solved camera onto the ground. The big lamp then comes out at 5.0 m and the far one at 4.9 m, which confirms the camera.
+- The creeper over Tunisia's door now hangs as in A45444S, in June. In September (A47100) it had lost most leaves and the name showed. The full one was chosen.
+- Limewash has no long runs, only soft patches (`tone.y` of the lime finish in `src/cours/materials.ts`).
+- The room light of Algeria's hall has gain 5, as the other rooms.
+- After the bank moved to its surveyed place, the lines of the two plates met 1 to 2 m apart at x -520.6. The end of plate XI's lines is bent to plate IX, and the parapet came out almost straight.
 
 ## Did not work
 - Scaling the focal length of the air camera from the cropped web picture. The crop is not the full plate, so distances came out 6 m wrong. Match the crop on features first.
