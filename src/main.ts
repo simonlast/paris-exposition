@@ -17,6 +17,7 @@ import {
   move,
   overWater,
   pace,
+  rise,
   sink,
   standing,
   summit,
@@ -209,7 +210,7 @@ function scroll(pixels: number) {
   if (pixels < 0 && standing(view) && height === undefined) return
   widening = true
   height = clamp(
-    from + clamp(pixels, -240, 240) * (0.012 + Math.max(0, from) * 0.0018),
+    rise(from, pixels),
     overWater(view.x, view.z) ? lowest(view.x, view.z) : walkingEye,
     // Two photographs were taken from higher still. From there the way is down.
     Math.max(summit.y, view.y),

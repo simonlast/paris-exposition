@@ -152,7 +152,8 @@ export function lift(e: WheelEvent) {
   const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
   const d = e.deltaY * unit
   // A pinch on a trackpad arrives as a wheel with Control. Closing rises.
-  if (e.ctrlKey) return d * 8
+  // A mouse wheel with Control comes in far bigger steps, so keep those in bounds.
+  if (e.ctrlKey) return Math.max(-480, Math.min(480, d * 8))
   const inverted = (e as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean })
     .webkitDirectionInvertedFromDevice
   return (inverted ?? mac) ? d : -d
