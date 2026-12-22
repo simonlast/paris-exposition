@@ -530,9 +530,9 @@ export function bellTower(f: Form) {
   for (let y = 7.9; y < 19.5; y += joint)
     levels.push(
       { y: y - 0.0001, inset: 0 },
-      { y: y + 0.0009, inset: 0.012 },
-      { y: y + 0.011, inset: 0.012 },
-      { y: y + 0.012, inset: 0 },
+      { y: y + 0.0009, inset: 0.005 },
+      { y: y + 0.006, inset: 0.005 },
+      { y: y + 0.0069, inset: 0 },
     )
   for (const y of [slot.foot, slot.top])
     levels.push({ y: y - 0.001, inset: 0 }, { y: y + 0.001, inset: 0 })
@@ -572,7 +572,7 @@ export function bellTower(f: Form) {
   const shade = worn(33, 7)
   for (let j = 1; j < levels.length; j++) {
     const [a, b] = [loop(levels[j - 1]), loop(levels[j])]
-    const dim = levels[j].inset || levels[j - 1].inset ? 0.72 : 1
+    const dim = levels[j].inset || levels[j - 1].inset ? 0.88 : 1
     for (let i = 1; i < a.length; i++) {
       const [p, q, r, s] = [a[i - 1], a[i], b[i], b[i - 1]]
       const well = i === a.length - 2 && levels[j].y > slot.foot && levels[j].y < slot.top
