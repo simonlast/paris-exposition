@@ -18,6 +18,7 @@ Nothing in the scene may be invented where it could have been left out. See [don
 
 - A painting, relief, sign, statue, ornament or piece of furniture that the photograph shows is bare there is a fault in layout or art, however pretty.
 - A closed door, a dark room or an empty wall is not a fault when no photograph shows what belongs there.
+- The bronzes on the Belgian tower are plain masses without faces or folds, because the best photograph shows them 25 dots wide. Judge their outline, place and height only.
 - An unseen side that plainly repeats the seen one is not a fault. A new feature on it is.
 
 ## What does not count

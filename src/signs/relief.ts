@@ -50,7 +50,9 @@ export function inscribe(
   }
 }
 
-const sheet = 2048
+// Many cards draw nothing from a picture taller than 8192, so the sheet is wide (checked in
+// tools/geometry.mjs).
+const sheet = 4096
 type Region = { x: number; y: number; w: number; h: number; scale: number; left: number; low: number }
 // Pack the drawings on shelves, tallest first.
 export function layout(list: [string, Sign][]) {

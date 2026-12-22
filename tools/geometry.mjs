@@ -24,6 +24,12 @@ const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
 const tracker = trackGeometry()
 try {
   const { scene: full, finishes: m, forms, plants, updateLamps, advanceTrees } = await assemble(mod)
+  const { signs, layout } = await mod('signs/relief')
+  const sheetHeight = layout([...new Map(signs.map((s) => [s.key, s.sign]))]).height
+  assert.ok(
+    sheetHeight <= 8192,
+    `The sheet of letters is ${sheetHeight} high: many cards draw none above 8192`,
+  )
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')
