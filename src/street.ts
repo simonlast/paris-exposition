@@ -43,6 +43,7 @@ import { refine } from './renderer/surfaces'
 import { shopField } from './shopField'
 import { carving, hanging } from './carving'
 import { delzaFrame } from './drapery'
+import { boards, displayCase, shopCases } from './displayCases'
 import { emptyRoom, emptyBays, plainFrame } from './emptyShop.ts'
 import { workshop, acropoleZ, twinShift } from './boutiques'
 import * as T from 'three'
@@ -473,10 +474,10 @@ function block(
       return { left, right, bottom: o.bottom, top: o.top }
     }
     const [left, right] = across(room.low, room.high)
-    emptyRoom(put, m, {
+    const lit = emptyRoom(put, m, {
       left,
       right,
-      floor: 0.23,
+      floor: boards,
       ceiling: 3.7,
       depth: room.depth,
       opening: opening(room.near),
@@ -484,6 +485,11 @@ function block(
       pier: 0.762,
       pane: room.near.pane,
     })
+    const stand = shopCases[bayName(index, sign, outer)]
+    if (stand) {
+      const [a, b] = across(room.near.along, room.near.along)
+      displayCase(put, m, cube, { ...stand, x: stand.x + (a + b) / 2 }, lit.key, lit.light)
+    }
     return true
   }
   // Cuts through the solid middle of the row, sorted along it.
@@ -829,7 +835,15 @@ function block(
         return tetard(put, m, cube, plane)
       }
       const opening = { left: -1.47, right: 1.47, bottom: 0.21, top: 4.09 }
-      emptyRoom(put, m, { left: -1.5, right: 1.5, floor: 0.2, ceiling: 4.1, depth: 2.1, opening })
+      const lit = emptyRoom(put, m, {
+        left: -1.5,
+        right: 1.5,
+        floor: 0.2,
+        ceiling: 4.1,
+        depth: 2.1,
+        opening,
+      })
+      if (side < 0) displayCase(put, m, cube, shopCases.lalique, lit.key, lit.light)
       plainFrame(put, m, cube, opening)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
     }
