@@ -4998,6 +4998,33 @@
      "The road in front is empty and smeared, and the sky pale."
     ],
     "holds": "Veined marble, the open porch with goods on its shelves, the climbers on the terrace and the lettering are those of the plate."
+   },
+   {
+    "release": "release-16",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Column figures are egg-headed wax mannequins with a giant hand and no face or cut folds, on rings of plain gold blocks; the plate shows pale, stone-like, deeply cut groups on carved capitals. Making them pale stone instead of yellow gold would help at once",
+     "White walls burn out to nearly blank card without grain, joints or stains",
+     "The foreground is a big empty smeared road with a hard shadow; the broad gravel forecourt is squeezed to a thin strip by the kerb",
+     "The arcade's steps wash out into one cream slope and its frieze is white piping where the plate has dull gold and brown; a striped post in front is not in the plate",
+     "Column reeds are glossy plastic tubes with hardly any marble veining or joints",
+     "The crackle on the porch wall and ceiling is a drawn pattern of thin lines; the inner door is a black slab without its framed panel",
+     "Climbers are four thin alike strips, thinner than the plate's hanging masses; bush leaves are large and paper-like",
+     "Curtains have no sign of glass in front",
+     "Parasols and a white table above the porch are not in the plate"
+    ],
+    "holds": "The right porch, open door, pot shelves, marble, white pergola, curtains, fringed parasol, chairs, fountain and planter."
    }
   ],
   "pictures": [
