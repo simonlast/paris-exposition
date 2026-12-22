@@ -14,6 +14,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from scipy import sparse
+from scipy.sparse.linalg import factorized
 
 from paintings import guided, soft
 
@@ -42,7 +44,7 @@ stand = {
     'january': [(2.3, 2.79), (2.79, 3.28)],
     'september': [(1.64, 2.24)],
 }
-# A leaf garland of March and a spray of July, outlined in pixels of the flat wall.
+# A garland of March and a spray of July, outlined in pixels of the flat wall.
 ARC = [(1182, 376), (1100, 393), (1025, 418), (968, 468), (928, 530), (913, 600), (922, 660), (948, 710), (975, 760), (1005, 798), (950, 808), (938, 852), (1010, 862), (1080, 844), (1150, 872), (1186, 862), (1160, 838), (1098, 790), (1052, 750), (1028, 700), (1018, 640), (1023, 560), (1042, 510), (1052, 480), (1100, 460), (1182, 426)]
 SPRAY = [(935, 445), (980, 460), (1025, 460), (1048, 470), (1042, 530), (1020, 595), (1012, 660), (1012, 710), (1010, 732), (1018, 770), (1032, 830), (1020, 835), (1000, 805), (960, 800), (910, 830), (872, 860), (865, 840), (885, 790), (930, 768), (985, 768), (998, 762), (988, 740), (960, 700), (928, 650), (918, 600), (905, 540), (920, 480)]
 
@@ -209,16 +211,52 @@ def toned(a):
     return cv2.cvtColor(np.float32(np.dstack([light, 1.2 * warm, 9 * warm])), cv2.COLOR_LAB2RGB)
 
 
+def ease(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def coloured(a, seeds, palette):
+    """Muted colours for a black and white wall. Each seed names one of the
+    colours measured on her colour walls, and it spreads until the light and
+    dark of the photograph change (Levin, Lischinski and Weiss, 2004). The light
+    and dark stay as photographed. The colours themselves are a guess."""
+    lab = cv2.cvtColor(np.float32(a), cv2.COLOR_RGB2LAB)
+    small = cv2.resize(lab[..., 0], None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+    h, w = small.shape
+    index = np.arange(h * w).reshape(h, w)
+    rows, cols, values = [], [], []
+    spread = np.maximum(cv2.blur(small**2, (3, 3)) - cv2.blur(small, (3, 3)) ** 2, 1.5)
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        here = index[: h - dy, max(0, -dx) : w - max(0, dx)]
+        there = index[dy:, max(0, dx) : w + min(0, dx)]
+        step = (small.flat[here] - small.flat[there]) ** 2
+        tie = np.exp(-step / (2 * np.minimum(spread.flat[here], spread.flat[there]))) + 1e-4
+        rows += [here.ravel(), there.ravel()]
+        cols += [there.ravel(), here.ravel()]
+        values += [tie.ravel()] * 2
+    ties = sparse.csr_matrix((np.concatenate(values), (np.concatenate(rows), np.concatenate(cols))), (h * w, h * w))
+    hold, want = np.zeros((h, w)), np.zeros((h, w, 2))
+    hold[small < 25] = 0.5  # the bare black ground
+    for name, points in seeds.items():
+        for x, y in points:
+            m = np.zeros((h, w), np.uint8)
+            cv2.circle(m, (x // 2, y // 2), 4, 1, -1)
+            hold[m > 0], want[m > 0] = 20, palette[name]
+    system = sparse.diags(np.asarray(ties.sum(1), float).ravel() + hold.ravel() + 1e-5) - ties
+    solve = factorized(system.tocsc())
+    ab = np.dstack([solve((hold * want[..., i]).ravel().astype(float)).reshape(h, w) for i in (0, 1)])
+    # Deep shade and bright light hold less colour.
+    light = lab[..., 0]
+    lab[..., 1:] = cv2.resize(np.float32(ab), (wide, high)) * (ease(light, 14, 42) * (1 - 0.45 * ease(light, 70, 95)))[..., None]
+    return np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+
+
 def spots(a, mould):
     m = np.zeros((high, wide), np.uint8)
     for x, y, r in mould:
         cv2.circle(m, (px(x), up(y)), px(r), 1, -1)
     return np.float32(cv2.inpaint(np.uint8(np.clip(a, 0, 1) * 255), m, 5, cv2.INPAINT_TELEA) / 255) if mould else a
-
-
-def ease(x, a, b):
-    t = np.clip((x - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
 
 
 def cut(a, outline, blue):
@@ -264,8 +302,12 @@ def main(folder):
     a = {k: level(flat(k, folder), t, want) for k, t in tiles.items()}
     for k in a:
         a[k] = finish(spots(a[k], walls[k].get('mould', [])), 7, 0.7)
+    palette = {}
+    for name, (k, x, y) in data['palette'].items():
+        spot = cv2.cvtColor(a[k][y - 12 : y + 12, x - 12 : x + 12], cv2.COLOR_RGB2LAB)
+        palette[name] = 0.85 * np.median(spot.reshape(-1, 3), 0)[1:]
     for k in ('november', 'january'):
-        a[k] = finish(toned(flat(k, folder)), 5, 0.45)
+        a[k] = coloured(finish(toned(flat(k, folder)), 5, 0.45), data['colours'][k], palette)
     a['september'] = np.zeros_like(a['may'])
     post = {'may': pilaster(a['may'], -1), 'march': pilaster(a['march'], 1), 'july': pilaster(a['july'], 1)}
     frieze = garlands(a['may'])
@@ -301,15 +343,12 @@ def main(folder):
     # Garlands with nobody in front of them, outlined by hand.
     arc = cut(a['march'], ARC, True)
     spray = cut(a['july'], SPRAY, False)
-    twig = [cv2.resize(np.float32(b), None, fx=0.6, fy=0.6, interpolation=cv2.INTER_AREA) for b in spray]
-    ring = [cv2.resize(np.float32(b), None, fx=0.78, fy=0.85, interpolation=cv2.INTER_AREA) for b in arc]
     # The gabled flower tile of the left May pilaster.
-    tile = post['may'][up(at['l3']) + 8 : up(at['l2']) - 4, 42:210]
-    tile = np.float32(tile)
-    house = np.zeros(tile.shape[:2], np.float32)
+    gable = post['may'][up(at['l3']) + 8 : up(at['l2']) - 4, 42:210]
+    house = np.zeros(gable.shape[:2], np.float32)
     n, h = house.shape[1], house.shape[0]
     cv2.fillPoly(house, [np.int32([(n // 2, 0), (n, 86), (n, h), (0, h), (0, 86)])], 1)
-    bloom = tile, soft(cv2.erode(house, np.ones((7, 7)), borderValue=0), 1)
+    bloom = np.float32(gable), soft(cv2.erode(house, np.ones((7, 7)), borderValue=0), 1)
     lawn = a['may'][up(at['foot']) - 46 : up(at['foot']), 252:372]
     lawn = np.hstack([lawn, lawn[:, ::-1]])
     lawn = np.tile(lawn, (1, wide // lawn.shape[1] + 1, 1))[:, :wide]
@@ -324,19 +363,33 @@ def main(folder):
         out = np.float32(plain * (1 + 2 * tooth[..., None]) * (1 - 0.3 * ease(y, 1.6, 2.6))[..., None])
         inside = (np.abs(xx - half) < at['picture']) & (y > at['foot']) & (y < at['top'])
         room = np.float32(1 - m) * inside[..., None]
-        ring_w, ring_h = ring[1].shape[1], ring[1].shape[0]
-        for a0, a1 in [(x0, px(1.57))] if k == 'march' else [(x0, px(1.64)), (px(2.24), x1)]:
-            mid = (a0 + a1) // 2
-            for row in range(2):
-                # Two mirrored garlands close into a wreath.
-                top = y0 + 14 + row * (ring_h + 34)
-                lay(out, ring, mid - ring_w + 3, top, room)
-                lay(out, ring, mid - 3, top, room, True)
-                if row == 0:
-                    lay(out, twig, mid - twig[1].shape[1] + 5, top + 100, room)
-                    lay(out, twig, mid - 5, top + 100, room, True)
-                else:
-                    lay(out, bloom, mid - bloom[1].shape[1] // 2, top + 78, room)
+
+        def pair(piece, mid, down, across, along, lap=3):
+            """A piece and its mirror image either side of a middle line."""
+            c = [cv2.resize(np.float32(b), None, fx=across, fy=along, interpolation=cv2.INTER_AREA) for b in piece]
+            lay(out, c, mid - c[1].shape[1] + lap, y0 + down, room)
+            lay(out, c, mid - lap, y0 + down, room, True)
+
+        def tile(mid, down):
+            lay(out, bloom, mid - bloom[1].shape[1] // 2, y0 + down, room)
+
+        # Three arrangements, so that no two panels are alike.
+        if k == 'march':
+            mid = (x0 + px(1.57)) // 2
+            pair(arc, mid, 18, 0.7, 0.8)
+            pair(spray, mid, 122, 0.55, 0.55, 5)
+            pair(spray, mid, 470, 0.98, 1.1, 5)
+        else:
+            mid = (x0 + px(1.64)) // 2
+            pair(arc, mid, 14, 0.78, 0.9)
+            pair(spray, mid, 122, 0.66, 0.66, 5)
+            tile(mid, 570)
+            pair(spray, mid, 560, 0.72, 0.85, -70)
+            mid = (px(2.24) + x1) // 2
+            tile(mid, 36)
+            pair(spray, mid, 48, 0.68, 0.8, -74)
+            pair(arc, mid, 440, 0.74, 0.92)
+            pair(spray, mid, 556, 0.58, 0.66, 5)
         g = ease(lawn.max(2), 0.2, 0.36)[..., None] * room[y1 - 46 : y1]
         out[y1 - 46 : y1] = out[y1 - 46 : y1] * (1 - g) + lawn * g
         return out
