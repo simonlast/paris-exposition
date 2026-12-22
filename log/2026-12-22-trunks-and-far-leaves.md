@@ -7,6 +7,7 @@
 - A chestnut stood in the arch of the Porte Saint-Dominique-Constantine. Trees within 4 m of a gate whose place is known to half a metre are now left out. The street row beside it is narrower, so its leaves no longer come through the wall.
 - Leaves hung before a house front at (138, 201) because the tree stood inside the house. It is gone.
 - La Maîtrise (A47095): small-leaved shrubs shoulder to shoulder in front of the porch and along the wall. The clipped roof hedges have twice the leaves at 25 m, over a lighter heart, so no black shows between them.
+- From the air the groves beside the esplanade were an even carpet. The width and height of each of the 1,241 crowns now follow how much ground it covers in the vertical photograph of 24 May 1925, and 64 trunks of the plan without a crown there are left out. The clearings of the photograph are back. Trees also differ in green, some bluer and darker and some yellower.
 
 ## Did not work
 
@@ -15,4 +16,4 @@
 ## Open
 
 - The soft shade of the removed gate tree stays on the ground until the light is baked again.
-- From the air the groves are still one height and one green, with straight sides.
+- The trees along the Cours-la-Reine still take their size at random, not from the photograph.
