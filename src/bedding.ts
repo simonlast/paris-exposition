@@ -1648,7 +1648,9 @@ function beddingMaterial(clock: { value: number }) {
             // They wander and fork a little on their way out.
             line+=.45*sin(7.*along+2.3*line)+.3*sin(15.*along-1.1*line);
             // Halfway out each line is joined by a finer one.
-            float rib=max(pow(.5+.5*cos(6.283*line),2.),.7*smoothstep(.35,.6,along)*pow(.5-.5*cos(6.283*line),6.));
+            // Rounding can take a cosine past 1, and pow() of less than nothing is no number.
+            float swing=clamp(cos(6.283*line),-.999,.999);
+            float rib=max(pow(.5+.5*swing,2.),.7*smoothstep(.35,.6,along)*pow(.5-.5*swing,6.));
             // No two lines are equally deep, and none runs the whole way.
             float vary=.55+.45*sin(1.7*line+5.*along+31.*vTone.r);
             tissue*=(1.-mix(.42,.14,smoothstep(.15,.75,along))*seen*vary*rib)*mix(.62,1.05,smoothstep(0.,.6,along));
