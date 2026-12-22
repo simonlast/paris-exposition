@@ -127,7 +127,11 @@ try {
   }
   await Promise.all(builds.map(open))
   for (const build of builds) {
+    // Keep the faster of two loads. A single one varies by a fifth.
+    const first = await build.page.evaluate(openWalk)
+    await build.page.reload()
     build.info = await build.page.evaluate(openWalk)
+    build.info.load = Math.min(first.load, build.info.load)
     build.system = await build.browser.newBrowserCDPSession()
     console.log(
       `${build.name} ${build.sha.slice(0, 12)} loaded in ${(build.info.load / 1000).toFixed(1)} s`,

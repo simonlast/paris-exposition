@@ -15,7 +15,7 @@ Each merge that touches the scene also runs all views on a free GitHub Mac runne
 
 ## Reading the result
 
-- **Fail**: a view is estimated over 28 ms on the M5 (30 fps is 33.3 ms) and your change adds to it, or draw calls, triangles, textures or geometry pass their ceiling. Reduce the cost before merging.
+- **Fail**: a view is estimated over 28 ms on the M5 (30 fps is 33.3 ms) and your change adds to it, or draw calls, triangles, textures or geometry pass their ceiling, or the scene takes more than four times as long to load as M95. Reduce the cost before merging.
 - **Warning**: your change takes more than 2.5 ms, loads over 30% slower, or main was already over. Merge if the result is worth it, and say so in the pull request.
 
 ## How the estimate works
