@@ -19,6 +19,7 @@ import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { bills, fabertLamps, fence, metroEntrance } from '../gates/fence.ts'
 import { fenceRuns, type FenceRun } from '../gates/fencePlan.ts'
+import { porteMaubourg } from '../gates/maubourg.ts'
 import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
 import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
@@ -105,6 +106,7 @@ export const coursForms = {
   'Porte Saint-Dominique-Constantine': porteDominiqueConstantine,
   'Porte Grenelle-Fabert': () => porteGrenelle(91),
   'Porte Grenelle-Constantine': () => porteGrenelle(92),
+  'Porte de Latour-Maubourg': () => porteMaubourg(93),
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
   // The Village du jouet, see src/jouet.
