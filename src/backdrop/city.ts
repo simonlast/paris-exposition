@@ -133,9 +133,6 @@ export function city(scene: T.Scene) {
       s.uniforms.kerbs = { value: plan.kerbs }
       s.uniforms.outskirts = { value: plan.outskirts }
       s.vertexShader =
-        // Leaving out pixels costs a hidden street its early depth test, so only
-        // the strip over the site does it.
-        (overSite ? '#define OVER_SITE\n' : '') +
         'varying vec2 vGround;\n' +
         s.vertexShader.replace(
           '#include <begin_vertex>',
