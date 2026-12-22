@@ -46,7 +46,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5                                            | first version |
 | 23 avenue | L'Acropole                                    | Photo    | A47195, CNAM-XI-26, MAD-Acropole                            | first version |
 |  23 river | Dentifrices Bi-Oxyne                          | None     |                                                             | empty         |
-|        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19                            | first version |
+|        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December  | **done**      |
 | 25 avenue | Gants Alexandre                               | Photo    | MAD-Alexandre. Herbst 24                                    | first version |
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                             | empty         |
 | 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32                                       | first version |

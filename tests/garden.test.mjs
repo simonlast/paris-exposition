@@ -258,4 +258,3 @@ function checkHedge(boxes, shrubs) {
     }
   }
 }
-

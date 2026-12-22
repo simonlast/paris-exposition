@@ -29,9 +29,11 @@ test('Soviet pavilion · up the stair, across and down the other side', () => {
 
 test('Soviet pavilion · both rooms can be entered, the walls and the tower hold', () => {
   for (const u of [-1.5, -0.5, 0, 0.5, 1.5, 2.4]) assert(walkable(...site(u, 1)), `west door at ${u}`)
-  for (const t of [1.5, 2.6, lane.wide, 3.6, 4.4]) assert(walkable(...way(19.15, t)), `upper door at ${t}`)
+  for (const t of [1.5, 2.6, lane.wide, 3.6, 4.4])
+    assert(walkable(...way(19.15, t)), `upper door at ${t}`)
   assert(Math.abs(groundHeight(...way(19.15, 4.4)) - floor) < 1e-9)
-  for (const [u, v] of [[0, 3], [0, 7], [6, 0], ...posts]) assert(!walkable(...site(u, v)), `wall at ${u} ${v}`)
+  for (const [u, v] of [[0, 3], [0, 7], [6, 0], ...posts])
+    assert(!walkable(...site(u, v)), `wall at ${u} ${v}`)
 })
 
 test('Soviet pavilion · the plan is the same turned half round, and no point is broken', () => {

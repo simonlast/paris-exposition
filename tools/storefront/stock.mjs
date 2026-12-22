@@ -5,6 +5,7 @@ import {
   batikFinishes,
   cecilFinishes,
   jourdainFinishes,
+  beckerFinishes,
   pleyelFinishes,
   decodeStock,
   enamelFinishes,
@@ -32,6 +33,7 @@ export const batikStock = read('batik.bin', 'Batik', batikFinishes)
 export const herbstStock = read('herbst.bin', 'Herbst', herbstFinishes)
 export const cecilStock = read('cecil.bin', 'Cécil', cecilFinishes)
 export const jourdainStock = read('jourdain.bin', 'Jourdain', jourdainFinishes)
+export const beckerStock = read('becker.bin', 'Becker', beckerFinishes)
 export const pleyelStock = read('pleyel.bin', 'Pleyel', pleyelFinishes)
 export const kissStock = read('kiss.bin', 'Paul Kiss', kissFinishes)
 // Every display, for the tests and tools that build the street in Node.
@@ -44,6 +46,7 @@ export const displays = {
   herbst: Promise.resolve(herbstStock),
   cecil: Promise.resolve(cecilStock),
   jourdain: Promise.resolve(jourdainStock),
+  becker: Promise.resolve(beckerStock),
   pleyel: Promise.resolve(pleyelStock),
   kiss: Promise.resolve(kissStock),
 }

@@ -284,7 +284,8 @@ export const emptyBays: Record<string, number | typeof both> = {
   WNRiver4: 3.6,
   WNStreet5: both,
   WNRiver5: both,
-  WSRiver1: 3.6,
+  // Up to the back wall of Becker on the avenue.
+  WSRiver1: 2.1,
   WSRiver2: 3.1,
   // Up to the back wall of Pleyel's shop on the avenue.
   WSRiver3: 2.1,

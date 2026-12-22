@@ -51,11 +51,11 @@ function cutout(rings, z, deep, region, { face = 1, edge = 1, size = 1.4 } = {})
     e.done()
   }
 }
-for (const p of plates) cutout(p, 0, 0.011, 'plaster', { edge: 0.8 })
-slab(-half, half, sign.bottom, 3.55, -0.05, -0.0095, 'plaster', 'gloss', 0.78)
+for (const p of plates) cutout(p, 0, 0.011, 'plaster', { edge: 1.12 })
+slab(-half, half, sign.bottom, 3.55, -0.05, -0.0095, 'plaster', 'gloss', 0.34)
 for (const l of Object.values(letters)) cutout(l, 0.019, 0.0195, 'white', { face: 1.06, edge: 0.86 })
 {
-  const o = part('gloss', 'signature', {})
+  const o = part('gloss', 'signature', { tint: 0.93 })
   grid(o, 1, 1, (u, v) => [1.425 + 0.152 * u, 3.262 - 0.054 * v, 0.0006 - recess])
   o.done()
 }
@@ -84,7 +84,7 @@ slab(post.left, half, 0.2, base - 0.004, -0.06, 0.012, 'metal', 'gloss', 0.5)
   slab(x0, x0 + 0.005, base, 2.416, -0.045, -0.004, 'metal', 'gloss', 0.8)
   slab(x0 + 0.005, door.left, base, 2.416, -0.045, -0.008, 'iron')
   slab(door.right, x1, base, 2.416, -0.045, -0.008, 'iron')
-  slab(door.left, door.right, door.top, 2.416, -0.045, -0.01, 'walnut', 'wood', 0.55)
+  slab(door.left, door.right, door.top, 2.416, -0.045, -0.01, 'walnut', 'lustre', 0.3)
   slab(door.left, door.right, base, door.bottom - 0.006, -0.045, -0.008, 'lacquer')
   slab(door.left, door.right, door.bottom - 0.006, door.bottom, -0.045, -0.004, 'metal', 'gloss', 0.6)
   lathe(pose(1.494, 0.33, -0.008 - recess, Math.PI / 2), [[0.011, 0], [0.011, 0.004], [0.006, 0.007], [0, 0.007]], 'metal', 14, 'gloss') // prettier-ignore
@@ -158,8 +158,8 @@ slab(post.left, half, 0.2, base - 0.004, -0.06, 0.012, 'metal', 'gloss', 0.5)
     for (let i = 0; i < xs.length - 1; i++)
       for (let j = 0; j < ys.length - 1; j++) {
         const o = part('goods', 'paper', { frame, tint })
-        const u0 = (((xs[i] + 1e-5 + start) / pw) % 1 + 1) % 1,
-          v0 = (((ys[j + 1] - 1e-5 - 1.6265) / ph) % 1 + 1) % 1
+        const u0 = ((((xs[i] + 1e-5 + start) / pw) % 1) + 1) % 1,
+          v0 = ((((ys[j + 1] - 1e-5 - 1.6265) / ph) % 1) + 1) % 1
         const n = 4
         grid(o, n, n, (u, v) => [xs[i] + (xs[i + 1] - xs[i]) * u, ys[j + 1] - (ys[j + 1] - ys[j]) * v, 0],
           (u, v) => [u0 + ((xs[i + 1] - xs[i]) / pw) * u * 0.9999, (1 - v0) % 1 + ((ys[j + 1] - ys[j]) / ph) * v * 0.9999]) // prettier-ignore
@@ -184,13 +184,25 @@ slab(post.left, half, 0.2, base - 0.004, -0.06, 0.012, 'metal', 'gloss', 0.5)
     o.done()
   }
   slab(room.left, room.right, room.top, room.top + 0.02, -room.back, -0.05, 'plaster', 'goods', 0.8)
-  slab(room.left, room.left + 0.014, floor, floor + 0.09, -room.back, -0.35, 'walnut', 'wood', 0.7)
-  slab(room.right - 0.014, room.right, floor, floor + 0.09, -room.back, -0.06, 'walnut', 'wood', 0.7)
+  // A wall behind the curtain, so that no daylight shows at its foot.
+  slab(
+    room.left,
+    room.right,
+    floor - 0.02,
+    room.top + 0.02,
+    -room.back - 0.03,
+    -room.back - 0.01,
+    'iron',
+    'goods',
+    0.5,
+  )
+  slab(room.left, room.left + 0.014, floor, floor + 0.09, -room.back, -0.35, 'walnut', 'lustre', 0.7)
+  slab(room.right - 0.014, room.right, floor, floor + 0.09, -room.back, -0.06, 'walnut', 'lustre', 0.7)
   // Boards along the front.
   const w = 0.085
   let i = 0
   for (let d = 0.02; d < room.back; d += w, i++) {
-    const o = part('wood', 'oak', { tint: 0.9 + 0.2 * ((i * 0.618) % 1) })
+    const o = part('lustre', 'oak', { tint: 0.9 + 0.2 * ((i * 0.618) % 1) })
     const x0 = d < 0.56 ? -1.72 : room.left
     grid(o, 3, 1, (u, v) => [x0 + (room.right - x0) * u, floor, -recess - d - (w - 0.0015) * (1 - v)], (u, v) => [((i * 0.37) % 1) * 0.6 + v * 0.38, u * 3 + (i * 0.29) % 1]) // prettier-ignore
     o.done()
@@ -223,9 +235,11 @@ const sheets = ['veneer0', 'veneer1', 'veneer2']
   const bend = soft([[1.108, 0], [1.2, 0.17], [1.35, 0.33], [1.435, 0.5], [1.4, 0.7], [1.24, 0.84], [1.04, 0.92], [0.86, 1.02], [0.72, 1.18], [0.62, wide]], 9) // prettier-ignore
   const plan = [[0, 0], [0.55, 0], ...bend, [0.3, wide], [0, wide]]
   const sheet = (h, up, tint, grow = 0) => {
-    const v = plan.map(([a, b]) => new Vector2(0.6 + (a - 0.6) * (1 + grow), 0.7 + (b - 0.7) * (1 + grow)))
+    const v = plan.map(
+      ([a, b]) => new Vector2(0.6 + (a - 0.6) * (1 + grow), 0.7 + (b - 0.7) * (1 + grow)),
+    )
     const ccw = ShapeUtils.area(v) > 0
-    const o = part('wood', 'crossed', { frame, tint })
+    const o = part('lustre', 'crossed', { frame, tint })
     const ids = v.map((p) => o.v(...at(p.x, h, p.y), p.x / 1.5, 0.03 + (p.y / wide) * 1.9))
     for (const f of ShapeUtils.triangulateShape(v, [])) {
       const g = f.map((i) => ids[i])
@@ -249,7 +263,7 @@ const sheets = ['veneer0', 'veneer1', 'veneer2']
     const total = run.at(-1),
       count = flute ? Math.round(total / 0.1108) : 24
     for (let k = 0; k < count; k++) {
-      const o = part('wood', flute ? sheets[(k * 2) % 3] : 'crossed', { frame, tint: tint * (0.94 + 0.12 * ((k * 0.618) % 1)) }) // prettier-ignore
+      const o = part('lustre', flute ? sheets[(k * 2) % 3] : 'crossed', { frame, tint: tint * (0.94 + 0.12 * ((k * 0.618) % 1)) }) // prettier-ignore
       grid(o, flute ? 8 : 2, 2, (u, v) => {
         const [a, b, na, nb] = along(((k + u) / count) * total)
         const dip = flute * 4 * u * (1 - u)
@@ -268,10 +282,10 @@ const sheets = ['veneer0', 'veneer1', 'veneer2']
   sheet(brim + 0.003, false, 0.6, 0.006)
   sheet(lid, true, 1.1, 0.006)
 }
-const rail = (a0, a1, h0, h1, b0, b1, region, finish = 'wood', tint = 1, bevel = 0.0015) =>
+const rail = (a0, a1, h0, h1, b0, b1, region, finish = 'lustre', tint = 1, bevel = 0.0015) =>
   box(on(frame, (a0 + a1) / 2, h0, (b0 + b1) / 2), a1 - a0, h1 - h0, b1 - b0, region, region, bevel, finish, tint, [1.5, 0.4]) // prettier-ignore
 // The front flap of the lid, folded back on it.
-rail(-0.018, 0.3, lid + 0.001, lid + 0.019, -0.006, wide + 0.006, 'crossed', 'wood', 1.12)
+rail(-0.018, 0.3, lid + 0.001, lid + 0.019, -0.006, wide + 0.006, 'crossed', 'lustre', 1.12)
 // Three long hinges on the street side.
 for (const a of [0.407, 0.672, 0.939]) {
   rail(a - 0.026, a + 0.026, 1.258, 1.27, -0.013, 0.004, 'brass', 'steel', 1.1, 0.002)
@@ -279,18 +293,24 @@ for (const a of [0.407, 0.672, 0.939]) {
 }
 {
   // Key cover, sloping down to the front between two cheeks.
-  const section = [[0.012, under + 0.002], [0.012, 1.262], [-0.012, 1.262], [-0.13, 1.023], [-0.132, 0.927]]
+  const section = [
+    [0.012, under + 0.002],
+    [0.012, 1.262],
+    [-0.012, 1.262],
+    [-0.13, 1.023],
+    [-0.132, 0.927],
+  ]
   const run = (b0, b1, inset, region, tint) => {
     const q = section.map(([a, h], i) => [i > 1 ? a + inset : a, h])
     for (const [b, flip] of [[b0, 0], [b1, 1]]) {
-      const o = part('wood', 'veneer1', { frame, tint })
+      const o = part('lustre', 'veneer1', { frame, tint })
       const ids = q.map(([a, h]) => o.v(...at(a, h, b), 0.1 + (a + 0.14) * 3, (1.3 - h) * 0.7))
       o.f(...(flip ? ids : ids.reverse()))
       o.done()
     }
     for (let i = 0; i < q.length; i++) {
       const [c, d] = [q[i], q[(i + 1) % q.length]]
-      const o = part('wood', region, { frame, tint })
+      const o = part('lustre', region, { frame, tint })
       grid(o, 6, 1, (u, v) => at(c[0] + (d[0] - c[0]) * v, c[1] + (d[1] - c[1]) * v, b0 + (b1 - b0) * u), (u, v) => [0.03 + ((b1 - b0) * u) / 1.5, 0.1 * i + 0.05 + v * 0.4]) // prettier-ignore
       o.done()
     }
@@ -306,7 +326,7 @@ for (const a of [0.407, 0.672, 0.939]) {
   const over = (t, b) => at(-0.0105 - 0.1175 * t, 1.2628 - 0.2385 * t, b)
   for (let i = 0; i < n; i++) {
     const c = b0 + (i + 0.5) * w
-    const o = part('wood', 'lozenge', { frame, tint: i % 2 ? 1 : 0.92 })
+    const o = part('lustre', 'lozenge', { frame, tint: i % 2 ? 1 : 0.92 })
     o.f(...[[0.03, c], [0.5, c + w / 2], [0.97, c], [0.5, c - w / 2]].map(([t, b], k) => o.v(...over(t, b), [0.5, 0.98, 0.5, 0.02][k], [0.02, 0.5, 0.98, 0.5][k])).reverse()) // prettier-ignore
     o.done()
   }
@@ -324,7 +344,7 @@ for (const a of [0.407, 0.672, 0.939]) {
   const leg = (a, b) => {
     const m = on(frame, a, floor, b)
     for (let s = 0; s < 4; s++) {
-      const o = part('wood', sheets[(s + 1) % 3], { frame: on(m, 0, 0, 0, 0, (s * Math.PI) / 2), tint: 1.08 }) // prettier-ignore
+      const o = part('lustre', sheets[(s + 1) % 3], { frame: on(m, 0, 0, 0, 0, (s * Math.PI) / 2), tint: 1.08 }) // prettier-ignore
       grid(o, 4, 30, (u, v) => {
         const h = rows[0][0] + (rows.at(-1)[0] - rows[0][0]) * (1 - v)
         let i = 1
@@ -426,18 +446,22 @@ for (const a of [0.407, 0.672, 0.939]) {
   // The long table seen through the door, edged with two pale lines, a stack
   // of music on it.
   const [x0, x1, d0, d1, h] = [0.19, 0.83, 1.385, 2.58, 1.0]
-  const t = (a, b, y0, y1, d, e, region = 'walnut', finish = 'wood', tint = 1) => slab(a, b, y0, y1, -e, -d, region, finish, tint, 0.0015, [0.7, 1.3]) // prettier-ignore
-  t(x0, x1, h - 0.03, h - 0.004, d0, d1, 'walnut', 'wood', 1.1)
+  const t = (a, b, y0, y1, d, e, region = 'walnut', finish = 'lustre', tint = 1) => slab(a, b, y0, y1, -e, -d, region, finish, tint, 0.0015, [0.7, 1.3]) // prettier-ignore
+  t(x0, x1, h - 0.03, h - 0.004, d0, d1, 'walnut', 'lustre', 1.1)
   for (const y of [h - 0.036, h - 0.006]) t(x0 - 0.004, x1 + 0.004, y, y + 0.006, d0 - 0.004, d1 + 0.004, 'metal', 'gloss') // prettier-ignore
-  t(x0 + 0.01, x1 - 0.004, floor, h - 0.036, d0 + 0.012, d0 + 0.034, 'walnut', 'wood', 0.95)
-  for (const [a, b] of [[d0 + 0.012, d0 + 0.22], [d1 - 0.28, d1 - 0.012]]) // prettier-ignore
+  t(x0 + 0.01, x1 - 0.004, floor, h - 0.036, d0 + 0.012, d0 + 0.034, 'walnut', 'lustre', 0.95)
+  for (const [a, b] of [
+    [d0 + 0.012, d0 + 0.22],
+    [d1 - 0.28, d1 - 0.012],
+  ])
+    // prettier-ignore
     for (const x of [x0 + 0.01, x1 - 0.034]) {
-      t(x, x + 0.03, floor + 0.05, h - 0.036, a, b, 'walnut', 'wood', 1.15)
+      t(x, x + 0.03, floor + 0.05, h - 0.036, a, b, 'walnut', 'lustre', 1.15)
       for (const d of [a, b]) t(x + 0.026, x + 0.032, floor + 0.05, h - 0.036, d - 0.003, d + 0.003, 'metal', 'gloss') // prettier-ignore
     }
-  t(x0 + 0.005, x1, floor, floor + 0.05, d0 + 0.008, d1 - 0.008, 'walnut', 'wood', 0.8)
+  t(x0 + 0.005, x1, floor, floor + 0.05, d0 + 0.008, d1 - 0.008, 'walnut', 'lustre', 0.8)
   // Its long side is closed by two doors that meet on a pale line.
-  t(x0 + 0.012, x0 + 0.03, floor + 0.05, h - 0.036, d0 + 0.03, d1 - 0.03, 'walnut', 'wood', 1.05)
+  t(x0 + 0.012, x0 + 0.03, floor + 0.05, h - 0.036, d0 + 0.03, d1 - 0.03, 'walnut', 'lustre', 1.05)
   t(x0 + 0.009, x0 + 0.013, floor + 0.05, h - 0.036, (d0 + d1) / 2 - 0.003, (d0 + d1) / 2 + 0.003, 'metal', 'gloss') // prettier-ignore
   let i = 0
   for (const [x, d, a, region] of [[0.55, 1.79, 0.05, 'cover'], [0.57, 1.78, -0.04, 'sheet'], [0.53, 1.81, 0.1, 'score'], [0.56, 1.76, 0.02, 'sheet'], [0.58, 1.8, -0.07, 'score']]) // prettier-ignore
@@ -450,8 +474,8 @@ for (const a of [0.407, 0.672, 0.939]) {
   o.done()
   // The case for music rolls, with its gilt label, against the back wall.
   const c = [-1.55, -0.72, 2.42, 2.9, 1.2]
-  t(c[0], c[1], floor, floor + c[4] - 0.4, c[2], c[3], 'walnut', 'wood', 0.8)
-  t(c[0] - 0.012, c[1] + 0.012, floor + c[4] - 0.4, floor + c[4] - 0.375, c[2] - 0.012, c[3], 'walnut', 'wood', 1.05) // prettier-ignore
+  t(c[0], c[1], floor, floor + c[4] - 0.4, c[2], c[3], 'walnut', 'lustre', 0.8)
+  t(c[0] - 0.012, c[1] + 0.012, floor + c[4] - 0.4, floor + c[4] - 0.375, c[2] - 0.012, c[3], 'walnut', 'lustre', 1.05) // prettier-ignore
   const l = part('gloss', 'label', {})
   grid(l, 1, 1, (u, v) => [-1.3 + 0.42 * u, 0.668 - 0.285 * v, -c[2] + 0.002 - recess])
   l.done()
@@ -460,7 +484,7 @@ for (const a of [0.407, 0.672, 0.939]) {
 // The bay is drawn a little wider than it is, and squeezed when it is placed.
 for (const g of parts) for (const p of g.p) p.x /= piano.scale
 bake(new URL('../../src/pleyel.bin', import.meta.url), {
-  finishes: ['gloss', 'wood', 'goods', 'steel', 'cloth'],
+  finishes: ['gloss', 'lustre', 'goods', 'steel', 'cloth'],
   cell: 0.022,
   low: V(-2.6, 0.15, -3.3),
   dims: [208, 158, 156],

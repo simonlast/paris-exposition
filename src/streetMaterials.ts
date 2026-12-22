@@ -37,6 +37,8 @@ import cecilURL from './cecil.bin?url'
 import cecilPrintsURL from './cecil.webp?url'
 import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
+import beckerURL from './becker.bin?url'
+import beckerPrintsURL from './becker.webp?url'
 import pleyelURL from './pleyel.bin?url'
 import pleyelPrintsURL from './pleyel.webp?url'
 import herbstURL from './herbst.bin?url'
@@ -54,6 +56,7 @@ import {
   enamelFinishes,
   cecilFinishes,
   jourdainFinishes,
+  beckerFinishes,
   pleyelFinishes,
   herbstFinishes,
   kissFinishes,
@@ -104,6 +107,7 @@ export async function streetMaterials(
       | 'herbst'
       | 'cecil'
       | 'jourdain'
+      | 'becker'
       | 'pleyel'
       | 'kiss',
       ReturnType<typeof loadStock>
@@ -175,6 +179,7 @@ export async function streetMaterials(
     herbst,
     cecil,
     jourdain,
+    becker,
     pleyel,
     kiss,
     castNormals,
@@ -226,6 +231,7 @@ export async function streetMaterials(
     displays.herbst ?? loadStock(loader, herbstURL, herbstPrintsURL, 'Herbst', herbstFinishes),
     displays.cecil ?? loadStock(loader, cecilURL, cecilPrintsURL, 'Cécil', cecilFinishes),
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
+    displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
@@ -876,7 +882,6 @@ export async function streetMaterials(
     dumas: pane,
     transom: pane,
     tetard: pane,
-    becker: pane,
     emailles: pane,
     simultane: pane,
     siegel: pane,
@@ -903,6 +908,7 @@ export async function streetMaterials(
     herbst,
     cecil,
     jourdain,
+    becker,
     pleyel,
     kiss,
     linaSky,

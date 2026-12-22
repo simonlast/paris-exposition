@@ -59,6 +59,21 @@ export const pleyel = {
   shift: 0.1669,
   aspect: 2000 / 3050,
 }
+// Collas print of Becker fils, 1134 x 1532 with its mount. Placed from the post,
+// the two figures and the skirting. The source is a link only.
+export const beckerFils = {
+  id: 'Collas-Becker',
+  x: -7.432,
+  z: 14.091,
+  y: 1.63,
+  eye: 1.445,
+  yaw: -135,
+  pitch: 0,
+  roll: 0,
+  fov: 43.9,
+  shift: -0.1085,
+  aspect: 1134 / 1532,
+}
 // Plate 37. Uprights, threshold and railing, with lettering held out.
 export const herbst = {
   id: 'Herbst-37',
@@ -184,6 +199,7 @@ for (const lens of maitrise)
 export const measurementLenses = [
   ...maitrise,
   mayQuay,
+  beckerFils,
   pleyel,
   eastQuay,
   herbst,

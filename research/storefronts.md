@@ -135,6 +135,13 @@ Two photographs, both link only: [Maciet 309-20-39](https://dr.madparis.fr/IMG/j
 - Documented: sign, letters, grooves, door grille and ring, the gilt label 88 PLEYELA 88, the piano's pose and outline, its lozenge key cover, handles and pedals, the long table, the leaf wallpaper.
 - Inferred: every colour, the right-hand wall, the first line of the label.
 
+## Becker fils
+
+Two photographs. The print by Collas (Collas-Becker, link only) looks in from about 45 degrees, and the open autochrome A47154 passes the same window. The plan in `src/beckerPlan.ts` satisfies both.
+
+- Documented: two parallel panes aslant, the second set back 0.7 m; the pale post; the name down the first pane and the framed sign with flowers; both figures and their dress; the hanging and scattered silks; the pale wall with its dark skirting. A47154 gives the cream dress, the rust sash and the white cape.
+- Inferred: the door, the right-hand wall, the ceiling, the colours of the second figure.
+
 ## Paul Kiss
 
 Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.

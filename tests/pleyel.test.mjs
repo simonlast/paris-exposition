@@ -35,7 +35,7 @@ const ahead = (x, y) => {
 }
 
 test('28 · every baked part is sound and keeps to its shop', () => {
-  assert.deepEqual(Object.keys(stock).sort(), ['cloth', 'gloss', 'goods', 'steel', 'wood'])
+  assert.deepEqual(Object.keys(stock).sort(), ['cloth', 'gloss', 'goods', 'lustre', 'steel'])
   const { room, recess, scale } = piano
   for (const [name, g] of Object.entries(stock)) {
     const { position, normal, uv, color } = g.attributes

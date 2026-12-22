@@ -301,7 +301,9 @@ const trimmedArt = [paintedBoard(-1, 13 / 14), ceilingArt, paintedBoard(1, 6 / 7
 const crown = (y: number) => arc(2.875, y, 0.708)
 // Full-size scallops step down the gallery. Keep the lower cut horizontal
 // and preserve the physical radius where each field meets its coping.
-const fields = [0, 0.34, 0.81, 1.34, 0.9].map((fall) => ({
+// The third lies between two photographs: the plate of Pleyel has its lip 8 cm
+// lower against the lintel, and A47154 up to 15 cm higher.
+const fields = [0, 0.34, 1, 1.34, 0.9].map((fall) => ({
   fall,
   shape: casting(crown(6.11), line(2.875, 3.766 + fall), true),
 }))
@@ -537,6 +539,8 @@ function block(
     // to its shaft than to its neighbour.
     const twin = southEast && !outer && index < 2
     const featured = twin && index === 0
+    // René Herbst's front for Pleyel stands back between the bare piers.
+    const piano = westAvenue && index === 2
     let shift = westAvenue ? shopShift(index) : 0
     if (river) shift = quayShift(index)
     if (twin) shift = index === 0 ? acropoleZ - z : -twinShift
@@ -611,12 +615,17 @@ function block(
     // Rol 751 shows two carved pairs, then a very low band with possible
     // lettering. Leave that last band clear until there is a legible view.
     if (section < 3) {
-      const dx = paired ? pairOffset(sign, shop) : southEast || westInset ? -offset : 0
+      const dx = paired ? pairOffset(sign, shop) : southEast || westInset || piano ? -offset : 0
       // In the short fields above GIMEL and on the quay the upper caps
       // and sweep remain full size. Only the tops of the paired loops survive.
       const cut = westCuts[section - 1]
+      // The plate of Pleyel sets its panel lower, close over the lintel. The lip
+      // of this pair hides the top of each panel.
+      const drop = section === 2 && side < 0 ? 0.81 : fall
       const y =
-        5.801 - 0.97 * fall + ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
+        (piano ? 5.7 : 5.801) -
+        0.97 * drop +
+        ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
       // The lower edge of the support stays level. Its arc falls
       // with the row. The double western bay has a different support.
       const reach = (full ? width / 2 : 2.875) - 0.025
@@ -658,8 +667,6 @@ function block(
     // In A47154 the near awning sits off centre in its bay.
     // Carry the complete shop opening and take up the change in the jambs.
     if (shift) at(x, deck(0, featured ? acropoleZ : z), z + shift, (dir * Math.PI) / 2, fit)
-    // René Herbst's front for Pleyel stands back between the bare piers.
-    const piano = westAvenue && index === 2
     for (const i of both) {
       const extra = i * offset + reveal
       // In each pair the two inner returns meet half a station from

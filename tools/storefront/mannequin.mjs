@@ -171,7 +171,15 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
   function legs(
     frame,
     feet,
-    { knee = 0.5, top: crop = 0.44, heel = 0.055, region = 'hose', shoe = 'shoe', cell = 0.0095 } = {},
+    {
+      knee = 0.5,
+      top: crop = 0.44,
+      heel = 0.055,
+      region = 'hose',
+      shoe = 'shoe',
+      cell = 0.0095,
+      shod,
+    } = {},
   ) {
     for (const [i, [fx, fz, yaw]] of feet.entries()) {
       const f = on(frame, fx, 0, fz, 0, yaw)
@@ -191,6 +199,11 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
         cell,
         uv: (p) => [0.5 + p.x * 4, p.y * 2],
       })
+      // A shoemaker's own shoe, set under the ankle, in place of the plain one.
+      if (shod) {
+        shod(f, i)
+        continue
+      }
       const last = blend(
         0.014,
         capsule(V(0, heel - 0.004, -0.028), V(0, 0.02, 0.062), 0.0255, 0.0285),
