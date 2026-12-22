@@ -130,12 +130,15 @@ export const outerTrees: {
     { x: 2.64, z: -4.1, height: 13, angle: 0.7, width: 1.05, lift: 5.6 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
     // second leans away, so that no branch enters the building.
-    { x: 14.2, z: 5.5, height: 21, angle: 5.2, width: 0.74 },
+    { x: 14.2, z: 5.5, height: 25, angle: 5.2, width: 0.5, lean: -0.09 },
     { x: 15.2, z: -6.5, height: 22, angle: 4.9, width: 0.42, lean: -0.15 },
     { x: 20.6, z: 4.8, height: 18.4, angle: 5.4, width: 0.9 },
-    // Beside the oval hall, over the walk before the front and along the palace.
+    // Across the walk from the first. The garden view shows it left of the
+    // first and as thick, so as near, and no view of the front has it.
+    { x: 13.4, z: 7.8, height: 25, angle: 5.9, width: 0.5, lean: -0.09 },
+    // Beside the oval hall and along the palace. No trunk stood before the
+    // front between here and the south-east corner: two photographs show it bare.
     { x: -11.6, z: 5.2, height: 16.4, angle: 3.3, width: 0.95 },
-    { x: -2.7, z: 7.4, height: 17.4, angle: 4.4, width: 1 },
     { x: 20.8, z: -14.2, height: 17, angle: 0.9, width: 0.85 },
     { x: 28.4, z: -9.8, height: 18.2, angle: 0.2, width: 0.9 },
     { x: 31.6, z: 2.4, height: 17.6, angle: 2.9, width: 0.8 },
@@ -146,10 +149,10 @@ export const outerTrees: {
   { x: -150.9, z: -186.6, height: 15.8, angle: 0.5, width: 0.9 },
   { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
-  // Behind the Halte-relais and beside its path, after A45626S.
-  { x: -170.7, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
-  { x: -164.4, z: -185.6, height: 16.2, angle: 0.4, width: 0.85 },
-  { x: -176.4, z: -176.6, height: 18.6, angle: 5.7, width: 0.95 },
+  // Behind the Halte-relais and beside its path. A45626S shows only their
+  // crowns, so the trunks keep clear of the view of L'Esprit Nouveau.
+  { x: -177.8, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
+  { x: -183.4, z: -176, height: 18.6, angle: 5.7, width: 0.95 },
   { x: -170, z: -160.6, height: 18.2, angle: 1.9, width: 1 },
   // The planes of the Quai d'Orsay outside the gate, from A45693S and plate
   // II-49. Their feet follow the kerbs, spacing and heights are estimates.

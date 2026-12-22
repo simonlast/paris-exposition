@@ -350,10 +350,10 @@ function eastWall(f: Form) {
     for (const [text, y, w, h] of [
       ['REVUE INTERNATIONALE', 3.24, 1.85, 0.115],
       ['DE', 3.1, 0.1, 0.05],
-      ['LACTIVITE', 2.92, 0.95, 0.12],
+      ["L'ACTIVITE", 2.92, 0.95, 0.12],
       ['CONTEMPORAINE', 2.74, 1.5, 0.12],
       ['OZENFANT', 1.94, 0.92, 0.12],
-      ['CH E JEANNERET', 1.7, 1.38, 0.12],
+      ['CH-E JEANNERET', 1.7, 1.38, 0.12],
     ] as const)
       letters(f, text, 7.75 + (y < 2 ? 0.15 : 0), y, -0.062, w, h, h * 0.2, 0.004)
     // Open service porch in the last bay.
@@ -605,7 +605,7 @@ function loggiaRoom(f: Form) {
     f.use('plaster', bright)
     letters(f, 'JARDIN SUSPENDU DE', -0.6, 2.7, 0.047, 0.5, 0.034, 0.007, 0.002)
     letters(f, 'CHAQUE VILLA DE', -0.6, 2.63, 0.047, 0.44, 0.034, 0.007, 0.002)
-    letters(f, 'L IMMEUBLE VILLAS', -0.6, 2.56, 0.047, 0.48, 0.034, 0.007, 0.002)
+    letters(f, "L'IMMEUBLE-VILLAS", -0.6, 2.56, 0.047, 0.48, 0.034, 0.007, 0.002)
     // Planting trough along the wall.
     f.box(-5.45, floor, 0.72, 7.3, 0.4, 0.07)
     f.box(-1.835, floor, 0.4, 0.07, 0.4, 0.6)
