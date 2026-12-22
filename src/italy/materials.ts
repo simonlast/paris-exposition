@@ -199,6 +199,7 @@ export function italianMaterials(finishes: Finishes) {
     })
     if (finish === 'gilt') m.color.set(0xc9b07c)
     m.customProgramCacheKey = () => 'italy'
+    m.userData.solid = true
     m.onBeforeCompile = (s) => {
       s.uniforms.finish = { value: order.indexOf(finish) }
       s.uniforms.painted = painted
