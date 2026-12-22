@@ -25,6 +25,7 @@
 - Twelve tiles of Algeria laid over each other show more than one does: thin pale lines that cross between tiles, a dark blue star and four rust leaves. `tools/maghreb.py` draws from that average.
 - Leaves printed into the picture of Tunisia's verse came out by colour: they are warmer and lighter than its grey field. The two medallions are joined where their patterns match best.
 - How much of a window's side shows gives its depth. Morocco's small windows are 8 cm deep and its three tall ones 24 cm. They had been 27 and 40.
+- The two tree rows of the avenue go on for 40 m west of plan XI, because A45446S shows dark trees behind Indochina's north wing. The sixteen are inferred. The tree beside that camera is now tall and slim, so the wing shows as in the plate.
 
 ## Did not work
 - Looking for the white lines by hiding one object at a time. The exposure adapts to what is left, and the window glass took the blame. Hold the exposure still when you compare.
