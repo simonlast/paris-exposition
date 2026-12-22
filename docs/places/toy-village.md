@@ -43,5 +43,4 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 ## Open
 
 - The street before the café slopes down about 0.15 m in the plates. Ours is level, so its step is lower.
-- The white building with bulbs behind the north arch (A47245S), which belongs to the Porte de Latour-Maubourg.
 - From the critic, still true: the glass hardly reflects, the front toys repeat from shop to shop, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.

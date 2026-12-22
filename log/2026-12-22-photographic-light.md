@@ -17,6 +17,7 @@
 - Strong dodging and burning (0.38 stops per stop) looked flat. It is now 0.09 and 0.12.
 - Letting photographs expose themselves made them all grey. They keep a fixed exposure.
 - Opening the eye 6.5 times made the Polish hall look like a lit screen. It stops at 4.6.
+- Leaving crisp shadow edges out of the two by two sharing, to smooth the small steps on the Belgian cornice (A47136S). The steps shrank, but rows of dashes appeared down the pilasters. Taken out again. The steps come from the shadow map, about 5 cm a texel in photographs.
 
 ## Open
 See [Light and exposure](../docs/light.md#open).

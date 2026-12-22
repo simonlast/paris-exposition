@@ -106,3 +106,20 @@ Three photographs of the same objects, and one of the front. The grille survives
 | Arrangement, floor, colours                                         | Inferred          | One pale object at the height of a stand's marble top shows in the left light on A45530                                                                                                                                                                                                                          |
 
 Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` for the display.
+
+## Le Batik Français
+
+Two photographs: the [report plate XV](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0095), from the right, and [EALP 0 223](https://dr.madparis.fr/IMG/jpg/ealp_0_223.jpg), from the front and very sharp. The ironwork is the same in both. The displays differ: **we show the one in plate XV**, because that is the comparison photograph.
+
+| Object                                                                | Standing          | Basis                                                                                             |
+| --------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
+| Ribbed bars, struts, six plaques, corner flowers, beads               | Documented        | Straightened EALP 0 223, scaled to the 3.18 m opening                                             |
+| Three names and the hanging flower                                    | Documented        | Outlines traced from the same picture (`batik_iron.py`)                                           |
+| Walnut frame, hammered plinth blocks, awning case                     | Documented        | EALP 0 223. Our lintel is 17 cm lower, so the awning case is squeezed                             |
+| Lattice dress, open waistcoat with corded edges, gauze sleeves        | Documented        | Plate XV through the fitted camera. Her head is turned away and fair, the face is inferred        |
+| Spotted side curtains, bolster with hexagons, note card, framed study | Documented        | Shape, place and motif from plate XV. The writing cannot be read                                  |
+| Cloths over the rail, panther cloth, jacket, dark beaded dress        | Partly documented | Place and outline. Small prints are inferred                                                      |
+| Deck boards and doormat                                               | Partly documented | Both photographs show the boards in front of the shop. Their reach across the passage is inferred |
+| Colours                                                               | Inferred          |                                                                                                   |
+
+Run `batik_iron.py` for the traced ironwork, `batik_prints.py` for the atlas and `batik.mjs` for the shop.

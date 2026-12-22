@@ -18,6 +18,8 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 | Saint-Dominique-Fabert (21) | A47249S, plan III | The long walls and the garden end |
 | Saint-Dominique-Constantine (20) | A45673S, A45674S, plan III | The screen on the street. Janniot's bas-relief over the entrance is left out |
 | Grenelle, both | Plan II, Levard's drawing | The pattern of the iron gates. The figures on the pedestals are left out |
+| Porte de Latour-Maubourg | A47245S, A47188S, plans V and VIII, the slanted air photographs | The board screen beyond the shop roofs, the passage under the stairs, the booths and the west side of the pylons. The words on the red boards and the notices above the parapet cannot be read, so they are left out |
+| Avenue Victor-Emmanuel III, both sides and the footbridge | Plans VII and IX, the slanted air photographs A-144_0028, 0029, 0032 and 0048 | No photograph from the ground is known. The ticket booths, turnstiles, doors, lamps, railing pattern, mouldings and colours are inferred |
 | Board fence, bills, gas lamps, Métro | A47114, A48046S, A47249S | The frames away from those views |
 
 The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), the enclosure of the toy village to [its own page](toy-village.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
@@ -30,15 +32,25 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - The painted vine paper repeats every 3.09 m. Stacking the repeats recovered one clean length, see [paintings](../../research/paintings.md).
 - The fence is 2.4 m high and stands 1.5 to 2 m inside the kerb.
 - The trees of the four groves stand at the trunks of the plans, in rows 5.33 m apart.
+- The Porte de Latour-Maubourg is a footbridge, not a gate in the fence: stairs up at the toy village, an iron bridge over the avenue at 6 m, two pylons 26 m tall, and stairs down on the far side. It is in `src/gates/maubourg.ts`.
+- The gate of the avenue Victor-Emmanuel III is two equal pavilions 27.6 m apart, with a deck at 5.45 m, fins of 8.3 m and pairs of 12 m. The heights come from the air photograph A-144_0048, solved on fifteen points of plan VII. The plan and the photograph then agree to about 0.3 m. The shape is in `src/gates/victor.ts`, the plan and the walls in `src/gates/victorPlan.ts`.
+- Plan IX lies about 3 m too far south at this gate. The bridge is straight, so the west pavilion follows the axis of plan VII.
+- The kerbs of the avenue come from the same plans and end at the balustrade of the Pont des Invalides. The roadway is dark in every air photograph.
+- The studs on its walls are turned brass cups 0.29 m apart, with one large cup where the line dips.
 
 ## Traps
 
+- The painted ground ends at x = -288. Anything built further west needs a wider chart in `src/ground/layout.ts`, and the city's own floor cut back in `src/backdrop/city.ts`.
 - The outline runs beyond the fence on purpose at the Porte d'Honneur, at the Porte de la Concorde and round the two station trenches.
 - The cameras of the street gates stand outside the fence, on the public pavement.
 - `src/model.ts` may not import three.js, so corners and collision live in `plan.ts` and `fencePlan.ts`, and the shapes elsewhere.
 
 ## Open
 
-- The gates of the avenue Victor-Emmanuel III, the Pont des Invalides, the Cours Albert I<sup>er</sup> and the Pont de l'Alma, and the fences by the river are mapped but not built.
+- The notices above the parapet in A47245S, of which only the ends of words show (…ARIS, …ÉE, an arrow).
+- West of the avenue Victor-Emmanuel III the river side of the gate had a tall wall with upright openings (A-144_0032). Ours repeats the other side.
+- Four curved bands sweep from the south fins of the east pavilion to the bridge in the air photographs. Plan VII draws them as the kerbs and tracks of the road along the river. Trees stand there in the scene, so the road is not drawn yet.
+- Nobody can climb the footbridges yet.
+- The gates of the Pont des Invalides, the Cours Albert I<sup>er</sup> and the Pont de l'Alma, and the fences by the river are mapped but not built.
 - The four street halls were open to visitors and cannot be entered yet.
 - The two small washhouses beside the Grenelle gates are missing.

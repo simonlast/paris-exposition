@@ -74,6 +74,26 @@ Six branches, each against the release that it was built on:
 | A45557S, French gallery north        | French gallery 8854191   | new      | new    | kept, 3.5 to 2                                               |
 | A45594S, French gallery south        | French gallery 8854191   | new      | new    | kept, 3 to 2                                                 |
 
+Release 13 against release 12, and branches against the release that they were built on:
+
+| Photograph                           | Version                  | Accuracy | Beauty | Outcome                                                                           |
+| ------------------------------------ | ------------------------ | -------- | ------ | --------------------------------------------------------------------------------- |
+| A47122S, Cour des Métiers            | release 13               | new      | new    | kept, 3 to 2.5; the vase and the lawns did it                                     |
+| A45415, wine tower and its mural     | release 13               | new      | tie    | kept, still 3; the painting is right, the posts and relief are not                |
+| A45560S, Studium Louvre              | release 13               | new      | new    | kept, 3 to 2.5, mostly by the refitted camera                                     |
+| A46154, Le Poète                     | release 13               | new      | new    | kept, still 3; only the painting changed                                          |
+| A47967S, Gant front                  | signs 6f27a36d           | new      | new    | kept, 3 to 2.5                                                                    |
+| A47967S, Gant window figures         | signs 20c00f79           | new      | new    | kept, 2.5; it answers the same critique, so no new round                          |
+| A47096S, Gant across to Pomone       | signs 6f27a36d           | new      | new    | kept, 3 to 2.5                                                                    |
+| A47058S, Collectionneur garden front | south esplanade a6d53305 | new      | new    | kept, 2.5, second round                                                           |
+| A47963, Diamond pavilion             | south esplanade a6d53305 | new      | new    | kept, 2.5 to 2, second round                                                      |
+| 696, gate from above                 | main gate 14d29def       | new      | new    | kept, 3 to 2.5, with its lawns back                                               |
+| A47095 and A47206S, La Maîtrise      | arcade 461bb9da          | new      | new    | kept, 3 to 2 each; judged by a fresh agent of its own thread, small changes since |
+
+- A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
+- Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
+- Objects placed for one photograph can block another. The post of A45415 stands right in front of the fresco in A46154, where the plate shows an open wall.
+
 - One cure can break another view. The gate's new forecourt was right in three street photographs and took the lawns out of the one from above. Draw every photograph that sees the place before you hand a branch over.
 
 - Judges are too kind to a version that is much better than the last. One gave the Belgian front's stone a 2. Simon saw the same stone, frieze and door carving live and called them very fake. Flat stone, waxy figures and block ornament are now plain fails in `critique/rules.md`, and judges grade against the real place, not against the other picture.

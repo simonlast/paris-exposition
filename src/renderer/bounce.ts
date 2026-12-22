@@ -75,6 +75,14 @@ uniform vec3 bounceTint;
 // Returns bounced irradiance in rgb and the cosine-weighted share of open
 // sky in a. indirectScale.w turns the volume off for a comparison.
 export const bounceLight = `
+// The colour plates show shade on white walls as almost neutral, close to trees
+// and lawns too: the eye and the plate take part of the colour of the light for
+// granted. Some of the blue of the sky goes, and most of the green.
+vec3 plainSky(vec3 c){return mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),.4);}
+vec3 plainBounce(vec3 c){
+  float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
+  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),.75*tinge);
+}
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};
