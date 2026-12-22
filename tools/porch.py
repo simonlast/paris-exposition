@@ -13,8 +13,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from marks import brush
 from paintings import guided, linear, root, screen, soft
-from restore import brush
 
 folder = Path(sys.argv[1])
 fine = 320  # pixels per metre

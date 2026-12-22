@@ -19,6 +19,9 @@ type Surface = {
   cut?: boolean
   // Canvas with a little sheen, in place of paint on trowelled lime.
   oil?: boolean
+  // Light given back to a picture that stands in open shade all day. The eye
+  // adapts to such a wall and still reads its white as white.
+  shade?: number[]
 }
 const hangings: Hanging[] = []
 
@@ -123,6 +126,7 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       normalScale: finish.oil ? new T.Vector2(0.14, 0.14) : new T.Vector2(0.4, 0.4),
       roughness: finish.oil ? 0.78 : 0.93,
     })
+    if (finish.shade) material.color.setRGB(...(finish.shade as [number, number, number]))
     // One shader program for every kind of picture, so each adds only a texture.
     material.customProgramCacheKey = () => 'painting'
     material.onBeforeCompile = (s) => {
