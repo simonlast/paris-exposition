@@ -540,7 +540,8 @@ function groundFloor(f: Form) {
   f.use('stone', 0xb8ae9b)
   f.box(L / 2, 0, -D / 2, L, 0.06, D)
   f.use('plaster', white)
-  f.box(L - 0.15, 0, -D / 2, 0.3, soffit, D)
+  // Behind the tiles at the corner, and a hair before their edge.
+  f.box(L - 0.148, 0, -D / 2 - 0.01, 0.304, soffit, D - 0.02)
   f.box(L / 2, 0, -D + 0.15, L, soffit, 0.3)
   f.use('plaster', 0xcfc6b3)
   f.quad([0, soffit, -D], [L, soffit, -D], [L, soffit, 0], [0, soffit, 0])
@@ -595,7 +596,7 @@ function shortFront(f: Form) {
     f.at(cr - 0.1, 0, 0, -90, () => glazed(f, [-terrace + 0.2, 4.3, -0.7, 6.1], 3, 2, 0))
     // Lower wall in shade, and a grey boarded screen before it.
     f.use('plaster', 0x5b4a40)
-    f.slab(rect(-D, 0, 0, soffit), -0.25, 0.25, [rect(-3.4, 0.06, -2, 2.4)])
+    f.slab(rect(-D, 0, -0.25, soffit), -0.25, 0.25, [rect(-3.4, 0.06, -2, 2.4)])
     f.use('wood', 0x4a3428)
     for (const x of [-3.05, -2.35]) f.box(x, 0.06, -0.12, 0.68, 2.34, 0.05)
     f.use('wood', 0xa9a99c)
