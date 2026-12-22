@@ -9,11 +9,13 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js'
+import { ShapeUtils, Vector2 } from 'three'
 import { V, drape, ellipsoid, floor } from './cloth.mjs'
 import { blend, capsule, egg, mesh } from './figure.mjs'
+import { animals, loops, merged, outline } from '../gant/animals.mjs'
 
 // The plate that carries the animals, from the middle of the name.
-const gantPanel = { half: 2.0325, low: -0.182, high: 2.077 }
+const gantPanel = { half: 2.0325, low: -0.182, high: 2.014 }
 const { PNG } = createRequire(import.meta.url)('pngjs')
 const here = (name) => new URL('./' + name, import.meta.url)
 const frames = JSON.parse(readFileSync(here('gant.json')))
@@ -145,141 +147,238 @@ function display(side) {
       hue,
     )
   }
-  // Head of a wax figure, after the ones Siégel made. `turn` is the yaw.
-  function head(c, turn, nod, hue, k = 1.62) {
-    const place = (x, y, z) => {
-      const q = V(x * k, y * k, z * k)
-      q.applyAxisAngle(V(1, 0, 0), nod).applyAxisAngle(V(0, 1, 0), turn)
-      return q
-    }
-    const inv = (p) =>
-      p
+  // Head of a wax figure: the long narrow face of 1925, built as in max.mjs.
+  // `c` is the middle of the skull, `turn` the yaw. Only what shows is kept.
+  function head(c, turn, nod, hue) {
+    const E = (x, y, z, a, b, d) => egg(V(x, y, z), V(a, b, d)),
+      C = (a, b, r, t) => capsule(V(...a), V(...b), r, t),
+      mirrored = (f) => (p) => f(V(Math.abs(p.x), p.y, p.z))
+    const place = (x, y, z) =>
+      V(x * 0.93, y * 1.035, z + 0.07)
+        .applyAxisAngle(V(1, 0, 0), nod)
+        .applyAxisAngle(V(0, 1, 0), turn)
+        .add(c)
+    const inv = (p) => {
+      const q = p
         .clone()
         .sub(c)
         .applyAxisAngle(V(0, 1, 0), -turn)
         .applyAxisAngle(V(1, 0, 0), -nod)
-    const P = (x, y, z) => V(x * k, y * k, z * k)
-    const eyes = [-1, 1].map((s) => egg(P(s * 0.0155, 0.004, 0.0425), P(0.0092, 0.0058, 0.0075)))
-    const face = blend(
-      0.014 * k,
-      egg(P(0, 0.01, -0.004), P(0.041, 0.052, 0.048)),
-      egg(P(0, -0.022, 0.012), P(0.029, 0.034, 0.033)),
-      egg(P(0, -0.046, 0.024), P(0.012, 0.011, 0.012)),
-      capsule(P(0, 0.008, 0.041), P(0, -0.009, 0.0525), 0.0032 * k, 0.0052 * k),
-      capsule(P(-0.007, -0.0245, 0.0425), P(0.007, -0.0245, 0.0425), 0.0038 * k),
-    )
-    const shape = (p) => {
-      const q = inv(p)
-      return Math.max(face(q), -Math.min(...eyes.map((e) => e(q))) - 0.0026 * k)
+      return V(q.x / 0.93, q.y / 1.035, q.z - 0.07)
     }
-    solid(shape, [c.clone()], 0.078 * k, 0.0075, hue)
-    // Painted brows, lashes and mouth, and a bob under the cap.
-    const line = (pts, r, paint) =>
+    const skull = blend(
+      0.022,
+      E(0, 0.026, -0.076, 0.07, 0.092, 0.092),
+      E(0, -0.012, -0.05, 0.062, 0.082, 0.066),
+      E(0, -0.066, -0.034, 0.041, 0.042, 0.05),
+      E(0, -0.088, -0.012, 0.0165, 0.014, 0.016),
+      mirrored(E(0.033, -0.026, -0.02, 0.02, 0.018, 0.018)),
+      mirrored(C([0.012, 0.02, 0.006], [0.043, 0.015, -0.013], 0.0075, 0.0065)),
+    )
+    const nose = blend(
+      0.007,
+      C([0, 0.013, 0.006], [0, -0.024, 0.024], 0.0048, 0.0058),
+      E(0, -0.0272, 0.0225, 0.0066, 0.0062, 0.0082),
+      mirrored(E(0.0088, -0.0285, 0.0095, 0.0052, 0.0052, 0.0062)),
+    )
+    const mouth = blend(
+      0.0035,
+      mirrored(C([0.002, -0.0482, 0.0118], [0.0165, -0.0512, 0.0035], 0.0036, 0.0018)),
+      C([-0.007, -0.0562, 0.0098], [0.007, -0.0562, 0.0098], 0.0045),
+    )
+    const lids = mirrored(E(0.031, 0.0022, -0.0078, 0.0142, 0.0102, 0.0112)),
+      sockets = mirrored(E(0.031, 0.003, 0.016, 0.0185, 0.0125, 0.0165))
+    const base = blend(0.009, skull, nose)
+    const flesh = (q) => {
+      const hollow = Math.max(base(q), -sockets(q))
+      return blend(
+        0.004,
+        () => hollow,
+        () => lids(q),
+        () => mouth(q),
+      )(q)
+    }
+    solid((p) => flesh(inv(p)), [c.clone()], 0.135, 0.0058, hue, { spread: 1.35 })
+    // Paint lies on the skin: find it straight in from the front.
+    const skin = (x, y) => {
+      let a = 0.05,
+        b = -0.06
+      for (let i = 0; i < 18; i++) {
+        const m = (a + b) / 2
+        if (flesh(V(x, y, m)) > 0) a = m
+        else b = m
+      }
+      return place(x, y, b + 0.0004)
+    }
+    const line = (points, r, paint) => {
+      const q = points.map(([x, y]) => skin(x, y))
       solid(
-        blend(
-          0.002,
-          ...pts
-            .slice(1)
-            .map((q, i) => capsule(place(...pts[i]).add(c), place(...q).add(c), r * k, r * k * 0.7)),
-        ),
-        pts.map((q) => place(...q).add(c)),
-        0.006,
-        0.0022,
+        blend(0.0015, ...q.slice(1).map((b, i) => capsule(q[i], b, r, r * 0.75))),
+        q,
+        0.005,
+        0.002,
         paint,
-        { spread: 1.1 },
+        {
+          spread: 1.1,
+        },
       )
-    for (const s of [-1, 1]) {
+    }
+    const arc = (sx, x0, x1, y, rise) =>
+      Array.from({ length: 7 }, (_, i) => {
+        const t = i / 6
+        return [sx * (x0 + (x1 - x0) * t), y + rise * Math.sin(Math.PI * t) - 0.002 * t]
+      })
+    for (const t of [-1, 1]) {
+      line(arc(t, 0.018, 0.045, -0.0005, 0.004), 0.0013, 0x2a2020)
+      line(arc(t, 0.0215, 0.041, -0.0035, -0.0028), 0.0006, 0x5a463c)
+      line(arc(t, 0.014, 0.05, 0.0175, 0.005), 0.0009, 0x4a3426)
       line(
         [
-          [s * 0.0075, 0.0045, 0.0438],
-          [s * 0.0155, 0.0078, 0.0428],
-          [s * 0.0235, 0.0045, 0.0375],
+          [t * 0.0005, -0.0475],
+          [t * 0.006, -0.0462],
+          [t * 0.015, -0.0508],
         ],
-        0.0012,
-        0x2a2020,
-      )
-      line(
-        [
-          [s * 0.0075, 0.0145, 0.0445],
-          [s * 0.016, 0.0175, 0.0418],
-          [s * 0.026, 0.0145, 0.0345],
-        ],
-        0.0009,
-        0x4a3426,
+        0.0021,
+        0xa2443c,
       )
     }
     line(
       [
-        [-0.0065, -0.0241, 0.0455],
-        [0, -0.0247, 0.0474],
-        [0.0065, -0.0241, 0.0455],
+        [-0.0085, -0.056],
+        [0, -0.0575],
+        [0.0085, -0.056],
       ],
-      0.0022,
-      0x8e3a34,
+      0.0028,
+      0xa2443c,
     )
-    const bob = blend(
-      0.012 * k,
-      egg(P(0, 0.014, -0.012), P(0.046, 0.052, 0.047)),
-      egg(P(-0.036, -0.012, -0.002), P(0.012, 0.03, 0.025)),
-      egg(P(0.036, -0.012, -0.002), P(0.012, 0.03, 0.025)),
+    // Shingled hair shows at the cheeks and the nape.
+    const hair = blend(
+      0.012,
+      mirrored(E(0.064, -0.012, -0.05, 0.0135, 0.042, 0.026)),
+      C([-0.034, -0.05, -0.142], [0.034, -0.05, -0.142], 0.022),
+      E(0, -0.01, -0.12, 0.066, 0.058, 0.05),
     )
     solid(
       (p) => {
         const q = inv(p)
-        return (
-          Math.max(bob(q), Math.min(q.z - 0.014 * k, 0.02 * k - q.y)) +
-          0.0012 * Math.sin(q.y * 330 + q.x * 60)
-        )
+        return hair(q) + 0.0016 * Math.sin(q.y * 170 + 5 * Math.atan2(q.x, q.z + 0.07))
       },
       [c.clone()],
-      0.075 * k,
-      0.0075,
-      0x33251d,
+      0.14,
+      0.0068,
+      0x3a281e,
     )
-    return { place: (...q) => place(...q).add(c), inv, k }
+    return { place, inv }
   }
-  // A close cap with a shallow peak over the brow.
-  function cap(h, hue, { tall = 0.047, peak = 0.02, wide = 0.0475 } = {}) {
-    const { k } = h
-    const P = (x, y, z) => V(x * k, y * k, z * k)
-    const crown = blend(
-      0.01 * k,
-      egg(P(0, 0.022, -0.006), P(wide, tall, wide + 0.003)),
-      egg(P(0, 0.028, 0.026), P(wide * 0.82, 0.0095, 0.026 + peak)),
-    )
-    const shape = (p) => {
-      const q = h.inv(p)
-      // It sits lower at the nape than over the eyes.
-      return Math.max(crown(q), k * (0.016 + 0.35 * Math.min(0.03, q.z / k)) - q.y)
+  // A cloche of felt, pulled down to the brows, with a narrow brim and a ribbon.
+  function cloche(h, hue, ribbon, { tall = 0.1, brim = 0.014, flat = 0 } = {}) {
+    const crown = egg(V(0, 0.04, -0.076), V(0.0845, tall, 0.106))
+    // Lower at the nape than over the eyes.
+    const edge = (q) => 0.024 + 0.24 * (q.z + 0.076) - q.y
+    const top = (q) => (flat ? Math.max(crown(q), q.y - flat) : crown(q))
+    const felt = (q) => {
+      const e = edge(q)
+      // The brim runs out over the last centimetre and a half.
+      const out = Math.max(0, 1 + e / 0.022)
+      const dent = 0.0025 * Math.sin(3 * Math.atan2(q.x, q.z + 0.076) + 1) * Math.max(0, q.y * 8)
+      return Math.max(top(q) - brim * Math.min(1, out) ** 2 + dent, e) * 0.85
     }
-    solid(shape, [h.place(0, 0.03, 0)], 0.085 * k, 0.0095, hue)
-  }
-  const limb = (r, ...pts) => pts.slice(1).map((p, i) => capsule(pts[i], p, r[i], r[i + 1]))
-  // Neck, sloping shoulders, chest and waist of a half figure in one skin.
-  function trunk(neck, sl, sr, foot, { chest = 0.1, waist = 0.082, deep = 0.72, more = [] } = {}) {
-    const mid = sl.clone().add(sr).multiplyScalar(0.5),
-      base = mid.clone().lerp(neck, 0.55)
-    // Flatter from front to back than from side to side.
-    const squash = (shape) => (p) => shape(V(p.x, p.y, mid.z + (p.z - mid.z) / deep)) * 0.86
-    const flat = (q) => V(q.x, q.y, mid.z + (q.z - mid.z) / deep)
-    const breast = mid.clone().lerp(foot, 0.3),
-      hollow = mid.clone().lerp(foot, 0.72)
-    return blend(
-      0.035,
-      capsule(neck.clone().setY(neck.y + 0.06), base, 0.043, 0.05),
-      squash(
-        blend(
-          0.06,
-          capsule(flat(base), flat(sl), 0.052, 0.046),
-          capsule(flat(base), flat(sr), 0.052, 0.046),
-          capsule(flat(mid), flat(breast), chest * 0.92, chest),
-          capsule(flat(breast), flat(hollow), chest, waist),
-          capsule(flat(hollow), flat(foot), waist, waist * 1.2),
-        ),
-      ),
-      ...more,
+    solid((p) => felt(h.inv(p)), [h.place(0, 0.03, -0.07)], 0.15, 0.0066, hue)
+    solid(
+      (p) => {
+        const q = h.inv(p),
+          e = -edge(q)
+        return Math.max(top(q) - 0.0035, 0.024 - e, e - 0.05)
+      },
+      [h.place(0, 0.03, -0.07)],
+      0.15,
+      0.0066,
+      ribbon,
+      { spread: 1.4 },
     )
   }
+  // A dressed body from its two outlines in the plate: rows of height, left and
+  // right, on the picture plane. The cloth falls in folds that open downwards.
+  function dressed(rows, z, hue, { deep = 0.74, folds = 0.05, phase = 0, opts } = {}) {
+    const soft = (k, y) => {
+      let i = 0
+      while (i < rows.length - 2 && y < rows[i + 1][0]) i++
+      const g = (n) => rows[Math.max(0, Math.min(rows.length - 1, n))]
+      const [o, a, b, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]
+      const t = Math.max(0, Math.min(1, (a[0] - y) / (a[0] - b[0])))
+      return (
+        0.5 *
+        (2 * a[k] +
+          (b[k] - o[k]) * t +
+          (2 * o[k] - 5 * a[k] + 4 * b[k] - d[k]) * t * t +
+          (3 * a[k] - o[k] - 3 * b[k] + d[k]) * t ** 3)
+      )
+    }
+    const high = rows[0][0],
+      low = rows.at(-1)[0]
+    // `turn` is measured from the front, towards the right.
+    const skin = (y, turn, out = 0) => {
+      const [l, r] = [at(soft(1, y), y, z), at(soft(2, y), y, z)]
+      const c = l.clone().add(r).multiplyScalar(0.5),
+        half = l.distanceTo(r) / 2
+      const down = (high - y) / (high - low),
+        gather =
+          folds *
+            Math.min(1, down * 2.2) *
+            (0.6 * Math.sin(9 * turn + phase + 3 * down) +
+              0.4 * Math.sin(17 * turn - 2 * phase - 5 * down)) +
+          0.02 * noise(turn * 0.9 + phase, y * 3, phase)
+      const reach = half * (1 + gather) + out
+      return V(c.x + reach * Math.sin(turn), c.y, c.z + reach * deep * Math.cos(turn))
+    }
+    grid(84, 52, (u, v) => skin(high + (low - high) * v, Math.PI * (2 * u - 1)), hue, opts)
+    return skin
+  }
+  // An arm in a sleeve that creases at the elbow, and a glove drawn up over it.
+  function arm(shoulder, elbow, wrist, to, palm, cloth, leather, { size = 0.86, fan = 0.06 } = {}) {
+    const full = elbow.clone().lerp(wrist, 0.28),
+      cuff = elbow.clone().lerp(wrist, 0.42),
+      run = wrist.clone().sub(elbow).normalize()
+    const sleeve = blend(
+      0.025,
+      capsule(shoulder, elbow, 0.045, 0.036),
+      capsule(elbow, full, 0.036, 0.037),
+      capsule(full, wrist, 0.036, 0.022),
+    )
+    const near = (p) => Math.exp(-((p.distanceTo(elbow) / 0.075) ** 2))
+    const beyond = (p, q) => p.clone().sub(q).dot(run)
+    solid(
+      (p) =>
+        Math.max(
+          sleeve(p) +
+            0.004 * near(p) * Math.sin(p.y * 150 + p.x * 90) +
+            0.002 * noise(p.x * 4, p.y * 3, 2),
+          p.distanceTo(wrist) < p.distanceTo(shoulder) ? beyond(p, cuff) : -1,
+        ),
+      [shoulder, elbow, cuff],
+      0.06,
+      0.0085,
+      cloth,
+    )
+    // Long kid gloves were worn pushed down into soft rings.
+    solid(
+      (p) => {
+        const a = beyond(p, cuff) + 0.022
+        return Math.max(
+          sleeve(p) - 0.006 - 0.004 * Math.exp(-a / 0.03) + 0.0022 * Math.sin(a * 330 + 40 * p.z),
+          -a,
+          beyond(p, wrist) - 0.012,
+        )
+      },
+      [cuff, wrist],
+      0.075,
+      0.007,
+      leather,
+    )
+    glove(wrist, to, palm, { size, hue: leather, fan, cuff: 0.02 })
+  }
+  const throat = (from, to, hue) =>
+    solid(capsule(from, to, 0.043, 0.052), [from, to], 0.07, 0.0085, hue, { spread: 1.4 })
   // Cloth over a body creases where it bends, a few millimetres deep. With an
   // axis it also falls in soft gathers from the shoulders down.
   const crease =
@@ -401,9 +500,9 @@ function display(side) {
     0x4c4844,
   )
 
-  const wax = 0xc9a892,
-    kid = 0xd9d2c8,
-    buff = 0xb9aea2
+  const wax = 0xd6ab92,
+    kid = 0xe2d6c2,
+    buff = 0xc0a98a
   if (side === 'south') {
     // A long pale skin drawn up to the top corner, and a second one behind it.
     band(
@@ -452,93 +551,150 @@ function display(side) {
       0x77706e,
       { folds: 5, deep: 0.012, nx: 50 },
     )
-    // First figure, leaning on one long glove and lifting the other.
+    // First figure in a pale cloche, leaning on one long glove.
     {
-      const z = -0.2
-      const [neck, sl, sr] = [at(-0.48, 1.47, z), at(-0.58, 1.385, z + 0.02), at(-0.36, 1.39, z - 0.04)]
-      const waist = at(-0.47, 0.82, z - 0.05)
-      const axis = neck.clone()
-      const body = crease(
-        trunk(neck, sl, sr, waist, {
-          chest: 0.088,
-          waist: 0.066,
-          more: [
-            capsule(sl, at(-0.545, 1.25, z + 0.05), 0.045, 0.048),
-            capsule(sr, at(-0.32, 1.28, z), 0.046, 0.05),
-          ],
-        }),
-        0.004,
-        1.6,
-        axis,
+      const z = -0.2,
+        grey = 0x9d878b
+      const skin = dressed(
+        [
+          [1.475, -0.5, -0.41],
+          [1.43, -0.57, -0.36],
+          [1.36, -0.6, -0.3],
+          [1.28, -0.595, -0.285],
+          [1.2, -0.57, -0.3],
+          [1.1, -0.535, -0.33],
+          [1, -0.515, -0.36],
+          [0.84, -0.52, -0.35],
+        ],
+        z,
+        grey,
+        { phase: 1 },
       )
-      solid(body, [neck, sl, sr, waist.clone().setY(FLOOR)], 0.14, 0.0125, 0x8c8688)
-      const elbow = at(-0.525, 1.05, z + 0.08),
-        hand = at(-0.68, 1.185, z + 0.13)
-      const arm = blend(0.02, ...limb([0.036, 0.029, 0.021], sl, elbow, hand))
-      solid(arm, [sl, elbow, hand], 0.06, 0.009, kid)
-      glove(hand, hand.clone().sub(elbow), V(0.4, 0.1, 1), { size: 0.62, hue: kid, fan: 0.05 })
-      const e2 = at(-0.29, 1.19, z + 0.03),
-        h2 = at(-0.46, 0.965, z + 0.12)
-      const arm2 = blend(0.02, ...limb([0.037, 0.03, 0.021], sr, e2, h2))
-      solid(arm2, [sr, e2, h2], 0.06, 0.009, kid)
-      glove(h2, V(-0.8, -0.42, 0.42), V(0.1, -1, 0.1), { size: 0.85, hue: kid, fan: 0.06 })
-      const h = head(at(-0.51, 1.61, z), -0.75, 0.28, wax)
-      cap(h, 0xb5aca6, { tall: 0.05, peak: 0.001 })
-    }
-    // The second rests one gloved hand and holds the other under the chin.
-    {
-      const z = -0.27
-      const [neck, sl, sr] = [at(-0.15, 1.55, z), at(-0.19, 1.45, z + 0.03), at(0.03, 1.42, z - 0.04)]
-      const foot = at(-0.09, 0.82, z)
-      const axis = neck.clone()
-      const body = crease(
-        trunk(neck, sl, sr, foot, {
-          chest: 0.112,
-          waist: 0.092,
-          more: [
-            capsule(sl, at(-0.2, 1.3, z + 0.07), 0.046, 0.05),
-            capsule(sr, at(0.04, 1.27, z + 0.02), 0.047, 0.052),
-          ],
-        }),
-        0.007,
-        1.6,
-        axis,
+      throat(at(-0.475, 1.6, z), at(-0.455, 1.47, z), wax)
+      arm(
+        skin(1.4, 0.95, -0.045),
+        at(-0.285, 1.16, z + 0.06),
+        at(-0.45, 0.95, z + 0.14),
+        V(-0.8, -0.42, 0.42),
+        V(0.1, -1, 0.1),
+        grey,
+        kid,
       )
-      solid(body, [neck, sl, sr, foot], 0.17, 0.0125, 0x9a9496)
-      const e1 = at(-0.21, 1.17, z + 0.1),
-        h1 = at(-0.33, 0.965, z + 0.17)
-      solid(blend(0.02, ...limb([0.037, 0.03, 0.021], sl, e1, h1)), [sl, e1, h1], 0.06, 0.009, kid)
-      glove(h1, V(-0.6, -0.5, 0.5), V(0.1, -1, 0), { size: 0.85, hue: kid, fan: 0.07 })
-      const e2 = at(0.05, 1.15, z + 0.08),
-        h2 = at(-0.1, 0.955, z + 0.16)
-      solid(blend(0.02, ...limb([0.039, 0.031, 0.022], sr, e2, h2)), [sr, e2, h2], 0.06, 0.009, kid)
-      glove(h2, V(-0.9, -0.3, 0.3), V(0, -1, 0.2), { size: 0.95, hue: kid, fan: 0.07 })
-      glove(at(-0.09, 1.46, z + 0.11), V(-0.08, 1, -0.05), V(-1, 0, -0.2), {
-        size: 0.8,
-        hue: 0xe6e0d6,
-        fan: 0.08,
-        curl: 0.5,
-      })
-      const h = head(at(-0.2, 1.68, z + 0.02), -0.55, 0.2, wax)
-      cap(h, 0x57525a, { tall: 0.05, peak: 0.014 })
+      const h = head(at(-0.515, 1.645, z + 0.01), -1.05, 0.3, wax)
+      cloche(h, 0xcbb898, 0x75604c)
+      // The end of a pale strip of kid stands behind it.
+      band(
+        [
+          [-0.74, 1.25, -0.2],
+          [-0.62, 1.15, -0.22],
+          [-0.51, 1.07, -0.25],
+        ],
+        [
+          [-0.74, 1.215, -0.18],
+          [-0.64, 1.09, -0.2],
+          [-0.51, 1.0, -0.23],
+        ],
+        kid,
+        { folds: 0.5, deep: 0.006, nx: 26, ny: 10 },
+      )
     }
-    // The third wears a dark coat over a pale front.
+    // The second has a high collar and rests both gloves on the floor.
     {
-      const z = -0.36
-      const [neck, sl, sr] = [at(0.37, 1.56, z), at(0.3, 1.45, z + 0.02), at(0.51, 1.43, z - 0.04)]
-      const foot = at(0.42, 0.82, z)
-      const axis = neck.clone()
-      const coat = crease(trunk(neck, sl, sr, foot, { chest: 0.13, waist: 0.135 }), 0.007, 1.6, axis)
-      solid(coat, [neck, sl, sr, foot], 0.2, 0.014, 0x34333f)
-      const front = (p) => {
-        const d = coat(p) - 0.007,
-          v = (1.62 - p.y) / 0.34
-        return Math.max(d, Math.abs(p.x - neck.x + 0.03 * v - 0.02) - 0.078 * (1 - v), 1.28 - p.y)
+      const z = -0.27,
+        pearl = 0x8f97ab
+      const skin = dressed(
+        [
+          [1.5, -0.13, 0],
+          [1.45, -0.18, 0.04],
+          [1.38, -0.2, 0.085],
+          [1.3, -0.185, 0.1],
+          [1.2, -0.165, 0.095],
+          [1.1, -0.145, 0.05],
+          [1, -0.13, 0.01],
+          [0.84, -0.14, 0.02],
+        ],
+        z,
+        pearl,
+        { phase: 2.6 },
+      )
+      throat(at(-0.13, 1.6, z), at(-0.08, 1.47, z), wax)
+      const loop = (y, tilt, r) =>
+        Array.from({ length: 11 }, (_, i) => {
+          const a = (i / 10) * 2 * Math.PI
+          const c = at(-0.085, y, z)
+          return V(c.x + r * Math.sin(a), c.y + tilt * Math.sin(a), c.z + 0.85 * r * Math.cos(a))
+        })
+      for (const [y, tilt, r, w] of [
+        [1.5, 0.012, 0.068, 0.034],
+        [1.555, 0.022, 0.07, 0.032],
+      ]) {
+        const q = loop(y, tilt, r)
+        solid(
+          crease(blend(0.02, ...q.slice(1).map((b, i) => capsule(q[i], b, w))), 0.005, 3),
+          q,
+          0.05,
+          0.0095,
+          0xc9c2bd,
+        )
       }
-      solid(front, [neck, at(0.33, 1.32, z + 0.1)], 0.12, 0.01, kid)
-      solid(capsule(at(0.37, 1.66, z), neck.clone().setY(1.46), 0.046, 0.055), [neck], 0.17, 0.011, wax)
-      const h = head(at(0.38, 1.7, z + 0.01), 0.25, 0.08, wax)
-      cap(h, 0x77727a, { tall: 0.05, peak: 0.01 })
+      arm(
+        skin(1.4, -0.75, -0.045),
+        at(-0.22, 1.16, z + 0.12),
+        at(-0.34, 0.955, z + 0.18),
+        V(-0.6, -0.5, 0.5),
+        V(0.1, -1, 0),
+        pearl,
+        kid,
+      )
+      arm(
+        skin(1.4, 0.95, -0.045),
+        at(0.075, 1.15, z + 0.08),
+        at(-0.08, 0.95, z + 0.17),
+        V(-0.9, -0.3, 0.3),
+        V(0, -1, 0.2),
+        pearl,
+        kid,
+      )
+      const h = head(at(-0.185, 1.7, z + 0.02), -0.8, 0.22, wax)
+      cloche(h, 0x5a5568, 0x24222c, { tall: 0.112, flat: 0.128 })
+    }
+    // The third wears a dark coat, open on a pale front.
+    {
+      const z = -0.36,
+        navy = 0x2b3049
+      const skin = dressed(
+        [
+          [1.545, 0.33, 0.42],
+          [1.48, 0.31, 0.48],
+          [1.4, 0.295, 0.545],
+          [1.3, 0.285, 0.56],
+          [1.2, 0.27, 0.57],
+          [1.1, 0.26, 0.58],
+          [0.84, 0.25, 0.59],
+        ],
+        z,
+        navy,
+        { phase: 4, folds: 0.035 },
+      )
+      throat(at(0.375, 1.64, z), at(0.375, 1.5, z), wax)
+      // The front narrows down to the button, between two turned lapels.
+      const open = (v) => 0.5 * (1 - v) + 0.02,
+        lean = -0.32
+      grid(16, 20, (u, v) => skin(1.535 - 0.25 * v, lean + open(v) * (2 * u - 1), 0.005), kid)
+      for (const t of [-1, 1])
+        grid(
+          8,
+          20,
+          (u, v) => {
+            const wide = 0.3 * Math.sin(Math.PI * Math.min(1, 0.25 + 0.75 * (1 - v))) + 0.04
+            const k = t < 0 ? 1 - u : u
+            return skin(1.54 - 0.26 * v, lean + t * (open(v) + wide * k), 0.013 - 0.007 * k)
+          },
+          navy,
+          { both: true, spread: 1.3 },
+        )
+      const h = head(at(0.385, 1.705, z + 0.01), 0.15, 0.06, wax)
+      cloche(h, 0x77727a, 0x24222b, { tall: 0.118, flat: 0.132 })
     }
     // A wire across the back with gloves and a dark dress on it.
     {
@@ -571,20 +727,22 @@ function display(side) {
     // Fourth figure at the end, half hidden from the avenue.
     {
       const z = -0.3
-      const c = at(1.07, 1.3, z)
-      const axis = at(1.02, 1.5, z)
-      const body = crease(
-        trunk(at(1.02, 1.5, z), at(0.97, 1.43, z + 0.03), at(1.17, 1.41, z - 0.03), at(1.06, 0.82, z), {
-          chest: 0.115,
-          waist: 0.115,
-        }),
-        0.006,
-        1.6,
-        axis,
+      dressed(
+        [
+          [1.48, 0.985, 1.06],
+          [1.43, 0.965, 1.12],
+          [1.35, 0.95, 1.16],
+          [1.2, 0.965, 1.17],
+          [1.05, 0.98, 1.17],
+          [0.84, 0.97, 1.18],
+        ],
+        z,
+        0x5e4236,
+        { phase: 5.2 },
       )
-      solid(body, [at(1.01, 1.55, z), at(1.06, 0.82, z)], 0.2, 0.014, 0x4b3d3b)
-      const h = head(at(1.01, 1.61, z), 0.2, 0.05, wax, 1.6)
-      cap(h, 0x4c4a55, { tall: 0.049, peak: 0.012 })
+      throat(at(1.02, 1.56, z), at(1.02, 1.45, z), wax)
+      const h = head(at(1.02, 1.62, z), 0.1, 0.05, wax)
+      cloche(h, 0x46506b, 0x23222b)
     }
     // Pale leather turned over at the corner, below the dress.
     band(
@@ -603,18 +761,29 @@ function display(side) {
       0x9c9797,
       { folds: 1, deep: 0.008, nx: 24, ny: 14 },
     )
-    // One glove stands on a form, others lie beside it.
-    glove(at(0.13, 1.05, -0.12), V(0.12, 1, 0), V(-0.3, 0, 1), {
-      size: 1.05,
-      hue: 0xa8a4a8,
-      fan: 0.05,
-      cuff: 0.14,
-      empty: true,
-    })
-    glove(at(0.42, 0.995, -0.05), V(-1, 0.02, 0.05), V(0, 1, 0.2), {
-      size: 1.15,
+    // A pale skin leans beside the second figure, its top edge turned over.
+    band(
+      [
+        [0.09, 1.13, -0.2],
+        [0.135, 1.24, -0.17],
+        [0.18, 1.25, -0.16],
+        [0.215, 1.16, -0.19],
+        [0.24, 1.05, -0.22],
+      ],
+      [
+        [0.06, 0.87, -0.12],
+        [0.13, 0.87, -0.08],
+        [0.21, 0.87, -0.1],
+        [0.29, 0.87, -0.07],
+        [0.36, 0.87, -0.13],
+      ],
+      0x968c86,
+      { folds: 0.8, deep: 0.012, nx: 44, ny: 34 },
+    )
+    glove(at(0.36, 0.915, -0.05), V(-1, 0.02, 0.05), V(0, 1, 0.2), {
+      size: 0.85,
       hue: kid,
-      cuff: 0.16,
+      cuff: 0.07,
       empty: true,
     })
     // Dark skins in a pile with pale kid thrown over.
@@ -751,42 +920,53 @@ function display(side) {
     )
     // Two dressed busts side by side, the nearer one with a hand to the ear.
     {
-      const z = -0.16,
-        c = at(0.61, 1.02, z)
-      const axis = at(0.62, 1.16, z)
-      const body = crease(
-        trunk(at(0.62, 1.16, z), at(0.49, 1.08, z + 0.03), at(0.75, 1.07, z - 0.03), at(0.62, 0.82, z), {
-          chest: 0.13,
-          waist: 0.13,
-        }),
-        0.009,
-        1.8,
-        axis,
+      const z = -0.16
+      dressed(
+        [
+          [1.165, 0.57, 0.66],
+          [1.1, 0.5, 0.74],
+          [1, 0.47, 0.79],
+          [0.84, 0.45, 0.8],
+        ],
+        z,
+        0x4f4a51,
+        { phase: 0.4 },
       )
-      solid(body, [at(0.45, 0.88, z), at(0.8, 1.2, z)], 0.14, 0.0125, 0x4f4a51)
-      const h = head(at(0.63, 1.245, z + 0.02), -0.5, 0.3, 0x8f8079, 1.6)
-      cap(h, 0x35313a, { tall: 0.049, peak: 0 })
-      const elbow = at(0.47, 1.02, z + 0.12),
-        wrist = at(0.545, 1.175, z + 0.13)
-      solid(blend(0.02, ...limb([0.04, 0.03], elbow, wrist)), [elbow, wrist], 0.06, 0.009, 0x5a545a)
-      glove(wrist, V(-0.3, 1, 0), V(0.3, 0, -1), { size: 0.7, hue: 0xe2dcd8, fan: 0.04, curl: 0.5 })
+      const h = head(at(0.63, 1.28, z + 0.02), -0.5, 0.3, wax)
+      cloche(h, 0x4a2f33, 0x6d5650)
+      // A long glove hangs round its neck.
+      band(
+        [
+          [0.5, 1.13, -0.03],
+          [0.57, 1.165, -0.06],
+          [0.66, 1.16, -0.06],
+          [0.73, 1.03, -0.02],
+        ],
+        [
+          [0.49, 1.07, -0.02],
+          [0.575, 1.12, -0.04],
+          [0.64, 1.115, -0.04],
+          [0.68, 1.0, 0],
+        ],
+        0xe2dcd8,
+        { folds: 0.8, deep: 0.004, nx: 34, ny: 10 },
+      )
     }
     {
-      const z = -0.26,
-        c = at(0.9, 1.02, z)
-      const axis = at(0.87, 1.2, z)
-      const body = crease(
-        trunk(at(0.87, 1.2, z), at(0.79, 1.12, z + 0.03), at(1, 1.1, z - 0.03), at(0.9, 0.82, z), {
-          chest: 0.12,
-          waist: 0.12,
-        }),
-        0.009,
-        1.8,
-        axis,
+      const z = -0.26
+      dressed(
+        [
+          [1.2, 0.82, 0.91],
+          [1.14, 0.78, 0.99],
+          [1, 0.76, 1.03],
+          [0.84, 0.75, 1.04],
+        ],
+        z,
+        0x272638,
+        { phase: 3.3 },
       )
-      solid(body, [c], 0.24, 0.0125, 0x272638)
-      const h = head(at(0.86, 1.28, z + 0.03), -0.35, 0.25, 0x877770, 1.7)
-      cap(h, 0x8b8381, { tall: 0.052, peak: 0.02, wide: 0.051 })
+      const h = head(at(0.87, 1.31, z + 0.03), -0.35, 0.25, wax)
+      cloche(h, 0xa08d73, 0x4a3b34)
       // A long pale glove is laid over the shoulder.
       glove(at(0.76, 1.14, z + 0.14), V(0.8, -0.5, 0.05), V(0, 0.2, 1), {
         size: 0.8,
@@ -905,7 +1085,9 @@ function colour(parts, { seen, pixel, eye }) {
       total.p.push(p)
       total.n.push(n[i])
       // The window lies in its own shade, which the scene adds again.
-      total.c.push(rgb.map((v, k) => (v * held * w + base[k] * own * (1 - w)) ** 0.8 * 0.88 + 0.035))
+      // Glare greyed the plate, so most of the hue is the piece's own.
+      const tint = rgb.map((v, k) => 0.35 * v + (0.65 * level * base[k]) / mean)
+      total.c.push(tint.map((v, k) => (v * held * w + base[k] * own * (1 - w)) ** 0.8 * 0.88 + 0.03))
     })
     for (const i of part.index) total.index.push(start + i)
   }
@@ -943,64 +1125,133 @@ function thin({ p, n, c, index }, error) {
   return out
 }
 
-// The carved panels above the windows. The plate gives the shading of the
-// carving, and the depth follows it: what is darker lies deeper.
+// The carved panels above the windows: flat floors with crisp edges, cut into
+// a plain wall and a shade darker than it, as in the plate.
 function panel(name) {
-  const tone = PNG.sync.read(readFileSync(here(`../gant/${name}.png`)))
-  const [half, low, high] = [gantPanel.half, gantPanel.low, gantPanel.high]
-  const sample = (x, y) => {
-    const u = (x + 1.75) * 400,
-      v = (1.95 - y) * 400
-    if (u < 1 || v < 1 || u > tone.width - 2 || v > tone.height - 2) return 1
-    const [i, j] = [Math.floor(u), Math.floor(v)],
-      [f, g] = [u - i, v - j]
-    const at = (a, b) => tone.data[(b * tone.width + a) * 4] / 230
-    return (
-      (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) +
-      (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g
+  const { half, low, high } = gantPanel
+  const out = { p: [], n: [], c: [], index: [] }
+  const shade = (t) => {
+    const v = t ** 2.1
+    return [v, v * (0.93 + 0.07 * t), v * (0.84 + 0.16 * t)]
+  }
+  const front = V(0, 0, 1)
+  // `floor` gives the height and tone at a point.
+  const flat = (rim, holes, floor, normal = front) => {
+    const k = out.p.length,
+      [a, ...b] = [rim, ...holes].map((ring) => ring.map(([x, y]) => new Vector2(x, y)))
+    for (const { x, y } of [a, ...b].flat()) {
+      const [z, tone] = floor(x, y)
+      out.p.push(V(x, y, z))
+      out.n.push(normal)
+      out.c.push(shade(tone))
+    }
+    for (const t of ShapeUtils.triangulateShape(a, b)) out.index.push(...t.map((i) => k + i))
+  }
+  const wall = () => [0, 1]
+  const pieces = animals[name].map((piece) => ({ ...piece, ring: outline(piece) }))
+  const edges = merged(pieces.map((piece) => piece.ring))
+  const rim = [
+    [-half, low],
+    [half, low],
+    [half, high],
+    [-half, high],
+  ]
+  // Lines that run the other way enclose wall left standing inside a piece.
+  const lines = loops(edges).map((line) => line.map(([x, y]) => new Vector2(x, y)))
+  const holes = lines.filter((line) => !ShapeUtils.isClockWise(line))
+  flat(
+    rim,
+    holes.map((line) => line.map(({ x, y }) => [x, y])),
+    wall,
+  )
+  for (const line of lines)
+    if (ShapeUtils.isClockWise(line))
+      flat(
+        line.map(({ x, y }) => [x, y]),
+        [],
+        wall,
+      )
+  // The figure stands round inside its sunk outline. It rises from the foot of
+  // the cut, quickly at first, over 3 cm or to the middle of a thin limb. In the
+  // plate each piece is dark on its upper left and fades from there.
+  pieces.forEach(({ ring, deep, tone }, i) => {
+    const across = ring.map(([x, y]) => 0.8 * y - 0.6 * x),
+      [low, high] = [Math.min(...across), Math.max(...across)]
+    const n = ring.length,
+      flush = i * 0.00013
+    const paint = (x, y, up) =>
+      tone + 0.1 * (0.6 - (0.8 * y - 0.6 * x - low) / (high - low)) - 0.07 * (1 - up)
+    const inner = ring.map(([x, y], k) => {
+      const a = ring[(k + n - 1) % n],
+        b = ring[(k + 1) % n],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1])
+      // The ring runs anticlockwise, so the inside lies on the left.
+      const [u, v] = [(a[1] - b[1]) / l, (b[0] - a[0]) / l]
+      let room = 0.03
+      for (let j = 0; j < n; j++) {
+        const [c, d] = [ring[j], ring[(j + 1) % n]]
+        if (j === k || (j + 1) % n === k) continue
+        const [ex, ey] = [d[0] - c[0], d[1] - c[1]],
+          det = u * ey - v * ex
+        if (Math.abs(det) < 1e-12) continue
+        const t = ((c[0] - x) * ey - (c[1] - y) * ex) / det,
+          s = ((c[0] - x) * v - (c[1] - y) * u) / det
+        if (t > 1e-6 && s >= 0 && s <= 1) room = Math.min(room, t * 0.4)
+      }
+      return [u * room, v * room, room]
+    })
+    const rise = (0.01 * deep * 0.62) / 0.03
+    const rows = [0, 0.3, 0.65, 1].map((t) =>
+      ring.map(([x, y], k) => {
+        const [u, v, room] = inner[k]
+        // The rim of a sphere, scaled to the room there is.
+        const up = Math.sqrt(1 - (1 - t) ** 2)
+        const z = -0.01 * deep - 0.004 - flush + up * room * rise + 0.004 * up
+        const lean = (1 - t) * 0.9,
+          k1 = Math.hypot(u, v) || 1
+        return {
+          x: x + u * t,
+          y: y + v * t,
+          z,
+          up,
+          normal: V((-u / k1) * lean, (-v / k1) * lean, 1).normalize(),
+        }
+      }),
     )
+    const first = out.p.length
+    for (const row of rows)
+      for (const q of row) {
+        out.p.push(V(q.x, q.y, Math.max(q.z, -0.0275)))
+        out.n.push(q.normal)
+        out.c.push(shade(paint(q.x, q.y, q.up)))
+      }
+    for (let r = 0; r < rows.length - 1; r++)
+      for (let k = 0; k < n; k++) {
+        const [a, b] = [first + r * n + k, first + r * n + ((k + 1) % n)]
+        out.index.push(a, b, b + n, a, b + n, a + n)
+      }
+    const cap = rows.at(-1).map(({ x, y }) => new Vector2(x, y))
+    for (const t of ShapeUtils.triangulateShape(cap, []))
+      out.index.push(...t.map((k) => first + (rows.length - 1) * n + k))
+  })
+  const deep = -0.0275
+  for (const [[ax, ay], [bx, by]] of edges) {
+    const k = out.p.length,
+      side = V(ay - by, bx - ax, 0).normalize()
+    out.p.push(V(ax, ay, deep), V(bx, by, deep), V(bx, by, 0), V(ax, ay, 0))
+    out.n.push(side, side, side, side)
+    // The foot of a cut sees less of the sky than its lip.
+    out.c.push(shade(0.74), shade(0.74), shade(0.96), shade(0.96))
+    out.index.push(k, k + 2, k + 1, k, k + 3, k + 2)
   }
-  const nx = 520,
-    ny = 280
-  const p = [],
-    c = [],
-    index = []
-  // The fine grid covers the carving, and its rim stretches to the panel's edge.
-  const span = (i, n, a, b, from, to) =>
-    i === 0 ? from : i === n ? to : a + ((b - a) * (i - 1)) / (n - 2)
-  for (let j = 0; j <= ny; j++)
-    for (let i = 0; i <= nx; i++) {
-      const x = span(i, nx, -1.68, 1.68, -half, half),
-        y = span(j, ny, 1.6, 0.06, high, low)
-      const t = sample(x, y),
-        s = Math.max(0, Math.min(1, (0.99 - t) / 0.27))
-      p.push(V(x, y, -0.021 * s ** 0.8))
-      const v = Math.min(1, 0.985 * Math.min(1, t) ** 0.95) ** 2.2
-      c.push([v, v * (0.93 + 0.07 * t), v * (0.84 + 0.16 * t)])
-    }
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const a = j * (nx + 1) + i,
-        b = a + nx + 1
-      index.push(a, b, b + 1, a, b + 1, a + 1)
-    }
-  const n = p.map(() => V(0, 0, 0)),
-    u = V(0, 0, 0),
-    w = V(0, 0, 0)
-  for (let k = 0; k < index.length; k += 3) {
-    const [r, s, t] = [index[k], index[k + 1], index[k + 2]]
-    u.subVectors(p[s], p[r]).cross(w.subVectors(p[t], p[r]))
-    for (const q of [r, s, t]) n[q].add(u)
-  }
-  n.forEach((v) => v.normalize())
-  return { p, n, c, index }
+  return out
 }
 
 // Kept as whole numbers: positions in 8192nds of a metre.
 const chunks = [Uint32Array.of(0x444e4147)]
 for (const side of ['south', 'north', 'leap', 'ridge']) {
   const carved = side === 'leap' || side === 'ridge'
-  const g = thin(carved ? panel(side) : display(side), carved ? 0.0009 : 0.002),
+  const g = carved ? panel(side) : thin(display(side), 0.002),
     n = g.p.length
   const position = new Int16Array(n * 4),
     normal = new Int8Array(n * 4),

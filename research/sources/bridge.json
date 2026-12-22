@@ -78,6 +78,24 @@
    "src/soffitPaint.webp"
   ]
  },
+ "A47155S": {
+  "supports": [
+   "56"
+  ],
+  "shows": "The painted quay side of Poiret's blue barge, with its windows, lattice and lamps.",
+  "files": [
+   "paintings/carnations.webp"
+  ]
+ },
+ "A47156S": {
+  "supports": [
+   "56"
+  ],
+  "shows": "The same side of the blue barge, a second plate from the same place.",
+  "files": [
+   "paintings/carnations.webp"
+  ]
+ },
  "A47195": {
   "supports": [
    "61"

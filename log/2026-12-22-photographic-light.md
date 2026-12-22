@@ -6,6 +6,7 @@
 - Traced 16 views with exact light and compared them with the live scene. Outside the old volume, Poland was 1.8 stops too bright and Monaco 1.0. With the volume carried along the right bank both are within about 0.15.
 - Gave the bake the real colour of leaves. 22 million triangles had counted as white paper.
 - A finer volume for the Polish hall and its hallways. Daylight now falls off from the lantern and doors. Median error fell from 0.4 stops to 0.05.
+- The same for L'Esprit Nouveau's living room and hanging garden. Its white walls had green stains, from rounding of very faint light.
 - Exposure adjusts to what the visitor looks at. Two test walks showed no pumping.
 - Shadow samples shared by blocks of two by two pixels removed the comb of dots under trees.
 - A less orange walking sun. White plaster is white again, on the Belgian front too.

@@ -8,11 +8,12 @@ import * as T from 'three'
 // Air in front of a tall thing cannot outshine the sky behind it, and that
 // sky darkens quickly above the horizon. `tall` dims the veil to match, so a
 // tower against the light stands out dark as it does in the plates.
-export const distantAir = (perMetre = 0.00062, tall = false) => `
+// Both can name uniforms instead.
+export const distantAir = (perMetre: number | string = 0.00062, tall?: string) => `
   {
     float metres=length(eyeOffset);
     vec3 heading=eyeOffset/max(metres,.001);
-    vec3 dimmed=${tall ? 'mix(vec3(1.),vec3(.50,.58,.68),smoothstep(.0,.17,heading.y))' : 'vec3(1.)'};
+    vec3 dimmed=${tall ? `mix(vec3(1.),vec3(.50,.58,.68),${tall}*smoothstep(.0,.17,heading.y))` : 'vec3(1.)'};
     vec3 near=heading*min(metres,720.);
     ${tall ? 'vec3 scattered=throughAir(vec3(0.),near);' : ''}
     outgoingLight=throughAir(outgoingLight,near)${tall ? '-scattered*(1.-dimmed)' : ''};

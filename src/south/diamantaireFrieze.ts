@@ -3,7 +3,7 @@
 // A47963 show it, on one face squared up at 500 px a metre. Its left edge is
 // at 0 and the cornice at 0. All eight faces had the same casting.
 import * as T from 'three'
-import { fuse, painted, sheet, turned, type V3 } from '../southKit.ts'
+import { dice, fuse, painted, sheet, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 
 type Kind =
@@ -154,10 +154,11 @@ const plate = (r: number, h: number, sides: number, paint: number, turn = 0) =>
   turned(
     [
       [r, 0],
-      [r, 0.65 * h],
-      [r - 0.35 * h, h],
-      [r - 0.35 * h, h],
-      [0, 1.12 * h],
+      [r, 0.85 * h],
+      [r, 0.85 * h],
+      [r - 0.15 * h, h],
+      [r - 0.15 * h, h],
+      [0, 1.06 * h],
     ],
     sides,
     paint,
@@ -167,15 +168,36 @@ const plate = (r: number, h: number, sides: number, paint: number, turn = 0) =>
 const scallop = (r: number, n: number) => (u: number) =>
   r * (0.9 + 0.12 * Math.abs(Math.sin(u * n * Math.PI)))
 
+// Small plain discs close the ground between the motifs, as in the plates, where
+// hardly any plaster shows. Their exact places are inferred.
+function filler(): Motif[] {
+  const roll = dice(36),
+    list: Motif[] = []
+  for (const size of [44, 34, 27, 21, 16])
+    for (let i = 0; i < 1500; i++) {
+      const x = 1390 * roll(),
+        y = 1130 * roll()
+      // Only on the wall above the window and the hood's feet.
+      const side = Math.abs(x - 695)
+      if (y > 600 && side < 340 + 0.53 * (y - 600)) continue
+      // Clear of the badge.
+      if (side < 105 + size && y > 200 - size && y < 575 + size) continue
+      const near = ([, X, Y, R]: Motif) => Math.hypot(X - x, Y - y) - R
+      if (motifs.every((m) => near(m) > 0.28 * size) && list.every((m) => near(m) > 0.72 * size))
+        list.push(['disc', Math.round(x), Math.round(y), Math.round(size * (0.9 + 0.2 * roll()))])
+    }
+  return list
+}
 export function heap() {
   const parts: T.BufferGeometry[] = []
-  motifs.forEach(([kind, px, py, size, turn = 0], i) => {
+  const small = filler()
+  ;[...small, ...motifs].forEach(([kind, px, py, size, turn = 0], i) => {
     const r = size / S,
       x = px / S - 1.39,
       y = 4.98 - py / S
     const bright = gilt(shade(0xe3dfd4, 0.9 + 0.1 * ((i * 0.618) % 1)), x, y),
       low = shade(bright, 0.86)
-    const h = 0.011 + 0.009 * ((i * 0.382) % 1)
+    const h = i < small.length ? 0.006 + 0.004 * ((i * 0.382) % 1) : 0.013 + 0.009 * ((i * 0.382) % 1)
     const g: T.BufferGeometry[] = []
     if (kind === 'disc') g.push(plate(r, h, 22, bright))
     else if (kind === 'three')
@@ -241,6 +263,6 @@ export function heap() {
 export function ground(outline: [number, number][]) {
   const q = new T.Shape(outline.map(([x, y]) => new T.Vector2(x, y)))
   return painted(new T.ShapeGeometry(q).toNonIndexed(), (x, y) =>
-    gilt(mix(0xaea99e, 0xc3beb2, cloud(x * 6, y * 6)), x, y),
+    gilt(mix(0x8f8b82, 0xa8a49a, cloud(x * 6, y * 6)), x, y),
   )
 }
