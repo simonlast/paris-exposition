@@ -2,7 +2,7 @@ import type { BufferGeometry, Material } from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
 import { signs } from './simultaneName.ts'
-import { stockScale } from './simultaneStock.ts'
+import { stockScale } from './shopStock.ts'
 
 const ivory = 0xffefce,
   ink = 0x241e28,
