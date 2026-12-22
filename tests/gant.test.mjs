@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { gant } from '../src/gant.ts'
 import { decodeDisplay, pane } from '../src/gantDisplay.ts'
-import { gantGlass, gantRoof, roofHeight } from '../src/gantFace.ts'
+import { gantGlass, gantGlobe, gantRoof, globe, roofHeight } from '../src/gantFace.ts'
 import { gantTile, gantTileSize } from '../src/gantTile.ts'
 import { flush, group } from '../src/kit.ts'
 import { approach, inside, places, walkable } from '../src/model.ts'
@@ -147,4 +147,22 @@ test('Ganterie collision covers built toes and both outer walks remain clear', (
   }
   const a = approach(p)
   assert.ok(walkable(a.x, a.z))
+})
+
+test('Ganterie globes rest in their collars, and the collars on the steps', () => {
+  const g = gantGlobe()
+  g.computeBoundingBox()
+  near(g.boundingBox.min.y, 0, 1e-6)
+  assert.ok(globe.sunk > 0.01)
+  near(g.boundingBox.max.y, globe.collar - globe.sunk + 2 * globe.r, 0.004)
+  for (const s of [-1, 1])
+    for (const z of [-2.943, 2.943])
+      for (const a of [-1, 1])
+        for (const [y, u] of [
+          [5.95, 1.74],
+          [6.27, 1.12],
+        ]) {
+          // The painted globe is pooled apart, so look for the coping under it.
+          near(hit(s * (half + 0.2), 9, z + a * u, 0, -1, 0).y, y, 0.002)
+        }
 })

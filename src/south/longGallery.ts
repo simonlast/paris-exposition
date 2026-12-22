@@ -450,7 +450,9 @@ function front(side: Side, i: number) {
   })
 }
 function bay(side: Side, kind: 'hall' | 'court', i: number) {
-  relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff)
+  const east = side === 'east',
+    eave = () => relief('gallery-awning-' + side, () => awning(1, east), 0, 0, 0, 1, 1, 1, 0xffffff)
+  eave()
   relief('gallery-porch', porch, 0, 0, 0, 1, 1, 1, 0xffffff)
   roses(6.3, -0.5, i, side)
   if (kind === 'hall') {
@@ -471,7 +473,7 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     box(0, 5.9, -12.4, L, low < 1 ? 1.84 : 2.4, 18.8, wall)
   } else {
     // The court side repeats the tiled lip and trough.
-    group(0, 0, wallAt, 180, () => relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff))
+    group(0, 0, wallAt, 180, eave)
   }
 }
 // Roses in the trough above the tiles. Single canes lean out over the lip,

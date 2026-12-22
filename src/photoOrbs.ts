@@ -219,8 +219,8 @@ export function photoOrbs(open: (m: Match) => void) {
       const px = Math.round(x),
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
-      // A circle of 22 cm, but never too small to find or large enough to block the way.
-      const across = Math.max(15, Math.min((0.22 * focal) / distance, 32))
+      // A circle of 30 cm, but never too small to find or large enough to block the way.
+      const across = Math.max(20, Math.min((0.3 * focal) / distance, 42))
       button.style.setProperty('--size', (across / 40).toFixed(3))
       // The circle itself is faint. It fades further only on arrival and at the
       // end of its reach.

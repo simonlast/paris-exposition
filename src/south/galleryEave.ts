@@ -13,7 +13,9 @@ export const ceiling = 5.21
 export const roofAt = (z: number) => 5.75 - 0.22 * z
 
 // A part bay keeps the same openings and tiles, only fewer of them.
-export function awning(part = 1) {
+// The western fascia is pale and jointed (A45488, A45489). The eastern one is
+// brown and runs on without joints to the eye (A45594S, A45595S).
+export function awning(part = 1, brown = false) {
   const parts: T.BufferGeometry[] = [],
     n = Math.max(1, Math.round(14 * part)),
     L = 6.36 * part
@@ -115,10 +117,10 @@ export function awning(part = 1) {
         (i - n + 0.5) * (L / 2 / n),
         4.9,
         0.972,
-        L / 2 / n - 0.018,
+        L / 2 / n - (brown ? 0.004 : 0.018),
         0.135,
         0.028,
-        mix(0xad9a8c, 0xcbb9aa, t),
+        brown ? mix(0x80664f, 0x927761, t) : mix(0xad9a8c, 0xcbb9aa, t),
       ),
     )
   }
