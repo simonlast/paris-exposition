@@ -4,6 +4,7 @@ import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
 import { delicesFinish } from './delices.ts'
+import { carnationFinish } from './carnations.ts'
 import { bowFinish } from './bowSeat.ts'
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
@@ -157,6 +158,10 @@ export function pavilions(
     }
     if (name === 'Délices paint') {
       obj.material = delicesFinish(obj.material as T.MeshStandardMaterial)
+      return
+    }
+    if (name === 'Carnation paint') {
+      obj.material = carnationFinish(obj.material as T.MeshStandardMaterial)
       return
     }
     if (name === 'patterned brick') {

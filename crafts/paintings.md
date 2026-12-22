@@ -9,13 +9,13 @@ The scene shows the work itself, copied from period photographs. Nothing is redr
 1. Name the work and the painter from the official report. Then look through all the plates of the site for every view of that wall, also those where it is small or at an angle.
 2. Lay every plate on the wall's true rectangle, and take out the slow bend of the lens.
 3. When something stands in front, look for a plate from another side. Cameras already fitted for photo comparisons lay the wall flat without hand-picked corners (`tools/porch.py`). An ornament that repeats does the same, and its brightness measures the light (`tools/polish_hall.py`).
-4. Look for a repeat. A pattern painted along a whole side may return after a few windows, and then one good stretch covers all of it (`tools/barge.py`).
+4. Look for a repeat. A pattern painted along a whole side may return after a few windows, and then one good stretch covers all of it (`tools/barge.py`). It may also run evenly out from the middle, and then half will do (`tools/carnations.py`).
 5. Match the colour of each plate to the others from patches of known paint.
 6. Average them, giving most weight to the plate that resolves each spot best. Drop a plate wherever it disagrees with the rest. This removes grain, scratches and whatever stood in front.
 7. Take out the film grain and nothing else. `tools/restore.py` measures the grain on flat patches and removes that much, then puts a little back so the paint keeps a surface. Never sharpen, smooth along lines or split the picture into scales. Those turned grain into outlines in two versions of Le Poète.
 8. Give each patch of paint one calm hue, found from lightness and hue together. Film speckles the hues far more coarsely than the drawing. Even out slow drifts of light from bare plaster. Hand-drawn lines that name the paints help to calm sky and skin, but must never set a hard edge or replace a colour.
 9. Lift the haze of the plate very gently. Stop before it looks darker or harsher than the photograph.
-10. Draw it larger without sharpening. The garden paintings look real because nearly all their texture is the photograph's own.
+10. Draw it larger without sharpening. The garden paintings look real because nearly all their texture is the photograph's own. Where a plate sees one end at a slant, borrow the finest detail from the same motif nearer the camera, matched after an equal blur (`tools/carnations.py`).
 11. Leave a gap where no plate shows the wall, or cover it with what stood there. Continue plain borders only.
 12. Look at it in place. Shade can hide a good copy, as it did at Monaco.
 

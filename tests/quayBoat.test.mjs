@@ -9,6 +9,7 @@ import { quayWorks } from '../src/quayWorks.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { quayBoat, blueCoping, poiretCoping } from '../src/quayBoat.ts'
 import { flush, group } from '../src/kit.ts'
+import { carnationWindows } from '../src/carnations.ts'
 
 const invalides = cameraAt('A73764X')
 function project(p) {
@@ -75,7 +76,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   console.log('Poiret', triangles, 'triangles', meshes.length, 'batches')
   // PC26 resolves two additional planted treads, the side rails and three apertures per flank.
   // The two recessed faces share one additional visibility-mapped batch.
-  assert.ok(triangles <= 68600 && meshes.length <= 36, 'Poiret geometry budget')
+  // A47155S and A45420S add eight hooked lamps a side to the blue boat, and its painted skin.
+  assert.ok(triangles <= 75400 && meshes.length <= 38, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -1716,4 +1718,50 @@ test('Rol 751 · the low flight crosses the blue bow and clears its standards', 
     }
   }
   assert.equal(seats, 2)
+})
+
+test('A47155S and A45420S · the blue barge has two windows, three together, and two', () => {
+  const middle = -4.8
+  assert.equal(carnationWindows.length, 7)
+  carnationWindows.forEach(([a, b], i) => {
+    const [c, d] = carnationWindows[6 - i]
+    assert.ok(
+      Math.abs(a + d - 2 * middle) < 1e-9 && Math.abs(b + c - 2 * middle) < 1e-9,
+      'even about the middle',
+    )
+  })
+  const gaps = carnationWindows.slice(1).map(([a], i) => a - carnationWindows[i][1])
+  // Only thin posts part the three in the middle.
+  assert.deepEqual(
+    gaps.map((g) => g < 0.2),
+    [false, false, true, true, false, false],
+  )
+
+  const boat = places.find((p) => p.kind === 'boat' && berth(p).blue)
+  const meshes = []
+  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+  flush({ add: (...items) => meshes.push(...items) }, null)
+  const skin = meshes.filter((o) => o.geometry.name === 'Carnation paint')
+  assert.equal(skin.length, 1)
+  const { position, uv, normal } = skin[0].geometry.attributes
+  for (let i = 0; i < position.count; i++) {
+    assert.ok(
+      uv.getX(i) >= 0 && uv.getX(i) <= 1 && uv.getY(i) >= 0 && uv.getY(i) <= 1,
+      'inside the picture',
+    )
+    assert.equal(Math.sign(position.getZ(i)), normal.getZ(i), 'faces outward')
+  }
+  // The paint leaves every window open.
+  const frame = new T.Matrix4()
+  skin[0].getMatrixAt(0, frame)
+  for (const [a, b] of carnationWindows)
+    for (const side of [-1, 1]) {
+      const look = (x, y) => {
+        const from = new T.Vector3(x, y, side * 4).applyMatrix4(frame)
+        const way = new T.Vector3(0, 0, -side).transformDirection(frame)
+        return new T.Raycaster(from, way, 0, 2).intersectObject(skin[0]).length
+      }
+      assert.equal(look((a + b) / 2, 1.5), 0)
+      assert.equal(look((a + b) / 2, 0.8), 1)
+    }
 })

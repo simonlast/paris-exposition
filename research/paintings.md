@@ -172,3 +172,23 @@ What was filled:
 - The feet of the flowers, about 55 cm, hidden by the edge of the quay in every known view. They repeat flowers from beside the next window.
 - The painter is not recorded on the plate. The official report has not been searched for the name.
 - In May the boat lay about 4 m further from the bridge than in the scene, which follows the summer plates.
+
+## The carnations of the blue barge · Paul Poiret
+
+`tools/carnations.py`, hung by `src/carnations.ts`. A47155S and A47156S, 5 October 1925, Auguste Léon, CC0, were made from one place on the quay. A45420S, 10 June 1925, shows the whole river side from the bridge. The archive's caption calls this boat Amours, a name that A47104S gives to the white one. This page only says the blue barge.
+
+1. Eighteen marks on the window frames, the head and the foot of the wall give the camera, within 8 pixels. The size comes from the 20.3 m cabin already in the scene. The wall is then 1.88 m high, which is what the scene had.
+2. Both photographs show two windows, then three in one frame, then two, even about the middle of the cabin. The scene had seven equal ones. In A45420S this layout fits all twenty corners within 10 pixels.
+3. The flowers also run evenly out from the middle, on both flanks. The quay plates show 13.3 m, so the west end is the bridge end mirrored.
+4. The two plates are averaged and only grain is taken out. Nothing is sharpened.
+5. Glare pales the far end. Its darkest and palest paint is brought to the tones of the near paint.
+6. October has faded the blue. In June the middle tone of the wall is a third as bright as the white frames and half again as blue, so the copy leans that way.
+7. The lattice above is one clear repeat, 32 cm, from between two lamps.
+
+What was filled or guessed:
+
+- The paint behind five lamps, from the paint around them.
+- A corner under the middle windows, below the edge of the plate.
+- Berries and spokes at the bridge end, finer than a slanted view can show. They are borrowed from the same flowers nearer the camera.
+- The lamps' brackets on the west half, mirrored.
+- In the photographs the paint runs almost to the water. The scene keeps a plain blue band of hull below it, because the deck height follows other plates.
