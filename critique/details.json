@@ -5839,5 +5839,39 @@
       "name": "Gallery and Collectionneur",
       "box": [0.74, 0.35, 0.98, 0.62]
     }
+  ],
+  "A45582": [
+    {
+      "name": "The clipped laurel",
+      "box": [0.13, 0.14, 0.36, 0.62]
+    },
+    {
+      "name": "Foot of the laurel and its bed",
+      "box": [0.03, 0.68, 0.45, 0.97]
+    },
+    {
+      "name": "Lamp above the laurel",
+      "box": [0.2, 0.03, 0.33, 0.22]
+    },
+    {
+      "name": "Garden of Sèvres and the bridge",
+      "box": [0.29, 0.47, 0.66, 0.64]
+    },
+    {
+      "name": "Curved pavilion, lamps and hedge",
+      "box": [0.62, 0.38, 0.98, 0.67]
+    },
+    {
+      "name": "Wine tower",
+      "box": [0.82, 0.08, 0.98, 0.45]
+    },
+    {
+      "name": "Rose bushes and stepped pavilion",
+      "box": [0.03, 0.34, 0.2, 0.75]
+    },
+    {
+      "name": "Kerb and road",
+      "box": [0.35, 0.68, 0.8, 0.97]
+    }
   ]
 }

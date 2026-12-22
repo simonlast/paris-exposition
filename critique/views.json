@@ -14615,6 +14615,30 @@
      "The bushes are thickets of bare canes that hide the steps of the right arch, and the road is smooth and empty"
     ],
     "holds": "The blank pavilion wall, square piers with hanging chains, red-brown arches with rounded steps and pale insides, urns and flag follow the photograph"
+   },
+   {
+    "release": "south esplanade f920f990",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The edges of the pavilion's piers are ribbed like stacked slats, new in this version and not in the photograph",
+     "The girl on the large arch is cleaner and stiffer than the photograph's, and her head turns the other way",
+     "The figure on the post is pale soap sitting upright; the photograph's is dark and leans forward with a bowed head",
+     "The ENTRÉE sign is missing and the broad steps are mostly lost",
+     "The pavilion's upper storey is a white slab with a hedge, without its window and dark bands",
+     "The marble is smooth with pasted worm-like veins, and the ground is a smeared grey sheet"
+    ],
+    "holds": "The figures on the arches are the photograph's seated children, with an arm stretched out, legs spread, hair and clothing; the urns have fine relief and a crowded crown"
    }
   ],
   "pictures": [

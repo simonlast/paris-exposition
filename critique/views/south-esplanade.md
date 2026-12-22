@@ -1926,6 +1926,17 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 5. The ENTRÉE sign is missing, a black slab stands behind the post, and the tower's window is lost
 6. The bushes are thickets of bare canes that hide the steps of the right arch, and the road is smooth and empty
 
+**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The edges of the pavilion's piers are ribbed like stacked slats, new in this version and not in the photograph
+2. The girl on the large arch is cleaner and stiffer than the photograph's, and her head turns the other way
+3. The figure on the post is pale soap sitting upright; the photograph's is dark and leans forward with a bowed head
+4. The ENTRÉE sign is missing and the broad steps are mostly lost
+5. The pavilion's upper storey is a white slab with a hedge, without its window and dark bands
+6. The marble is smooth with pasted worm-like veins, and the ground is a smeared grey sheet
+
 **Next:** The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
 
 ## A46215S
