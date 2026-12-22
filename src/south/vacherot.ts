@@ -28,7 +28,7 @@ import {
   type V3,
 } from '../southKit.ts'
 
-const timber = 0x68503f,
+const timber = 0x68483a,
   granite = 0xb9b2a2,
   concrete = 0xd5cfbf
 
@@ -45,13 +45,31 @@ const speck = (seed: number, tone = granite) => {
 // Mosaic post, 2.6 m tall including the three-row chequer cap.
 function post() {
   const parts: T.BufferGeometry[] = []
-  const tone = speck(3)
+  const grain = speck(3)
+  // Rain has run down from the cap, damp climbs from the ground, and each sweep
+  // of the float dried a shade of its own.
+  const tone = (x: number, y: number, z: number) => {
+    const a = Math.atan2(x, z)
+    const run =
+      Math.max(0, Math.sin(5 * a + 2) * Math.sin(17 * a + 0.5 * Math.sin(3 * y)) * Math.sin(3 * a + 0.8 * y) - 0.22) *
+      Math.max(0, Math.min(1, (y - 0.7 - 0.6 * Math.sin(7 * a)) / 1.4))
+    const foot = 0.3 + 0.1 * Math.sin(5 * a) + 0.05 * Math.sin(17 * a),
+      damp = Math.max(0, Math.min(1, (foot - y) / 0.26 + 0.12))
+    const sweep = Math.sin(9 * a + 5 * y + 2 * Math.sin(4 * y - 3 * a)) * Math.sin(6.5 * y - 4 * a)
+    return new T.Color(grain())
+      .lerp(new T.Color(0x6f695c), Math.min(0.62, 0.95 * run))
+      .lerp(new T.Color(0x77705a), 0.62 * damp)
+      .multiplyScalar(1 + 0.075 * sweep)
+      .getHex()
+  }
   const half = (y: number) => 0.262 - 0.045 * (y / 2.6)
   // One rough skin round all four sides, so the arrises close. Pits and lumps
   // are those of a hand-floated render.
   const rough = (a: number, y: number) =>
     0.0035 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(31 * y + 4 * Math.sin(7 * a)) +
-    0.0025 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y)
+    0.0025 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y) +
+    // Lips left where one stroke of the float overlaps the last.
+    0.0032 * Math.pow(0.5 + 0.5 * Math.sin(17 * y + 6 * Math.sin(3 * a) + 3 * a), 9)
   const grit = dice(5)
   const pits = Array.from({ length: 73 * 111 }, () => 0.005 * Math.pow(grit(), 3))
   parts.push(
@@ -1280,7 +1298,7 @@ function pot(x: number, y: number, z: number, arm: number) {
   if (arm === 2) {
     const u = x - 0.1 * Math.sign(x)
     relief('vacherot-moulded', mouldedPot, u, y, z, 1, 1, 1, 0xffffff, turn)
-    petuniaPot(u, z, 0.23, { y: y + 0.42, rim: y + 0.47, trail: true })
+    petuniaPot(u, z, 0.23, { y: y + 0.42, rim: y + 0.47, trail: true, scale: 0.62 })
     return
   }
   relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)

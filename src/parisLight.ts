@@ -79,6 +79,10 @@ function exposure(id: string): {
     // The entrance hall: sun from the south window reaches the bowl.
     case 'A47910':
       return { sun: paris(306, 9.8), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+    // The front faces the morning. The plate has it in soft sun from the left,
+    // the south slope of the roof lit and the north slope in blue shade.
+    case 'A47222':
+      return { sun: paris(200, 8.7), haze: 0.5, strength: 2.5, sky: 0.74, environment: 0.62 }
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':

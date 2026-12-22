@@ -160,9 +160,9 @@ function roof() {
     caps.push([[wx, 8.17, hz(8.1)], [wx, 8.17, cz + s * 0.9], 0.16])
   }
   // Ridge tiles alternate with raised white knobs.
-  for (let x = -25.9; x < -19.6; x += 0.31) {
-    faces.push(slab(x + 0.15, 9.55, cz, 0.3, 0.12, 0.26, 0x97a3a8))
-    faces.push(slab(x + 0.15, 9.65, cz, 0.11, 0.075, 0.12, white))
+  for (let x = -25.9; x < -19.6; x += 0.4) {
+    faces.push(slab(x + 0.2, 9.55, cz, 0.385, 0.12, 0.26, 0x97a3a8))
+    faces.push(slab(x + 0.2, 9.65, cz, 0.2, 0.05, 0.2, white), slab(x + 0.2, 9.69, cz, 0.13, 0.15, 0.14, white))
   }
   // Dormer hoods.
   for (const s of [-1, 1]) {

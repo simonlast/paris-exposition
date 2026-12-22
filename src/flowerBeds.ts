@@ -95,8 +95,8 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z
       const height = (0.95 + 0.42 * inward + 0.13 * here) * (0.88 + 0.26 * r())
       const light = r() < (pale ? 0.05 : 0.15 + 0.14 * here)
       const set = light ? petals.white : petals.scarlet
-      const kind = pale ? (r() < 0.24 ? 'pallid' : 'cream') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
-      plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.55 * height : height, colour: set[Math.floor(set.length * r())] })
+      const kind = pale ? (r() < 0.2 ? 'pallid' : r() < 0.5 ? 'cream' : 'pelargonium') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
+      plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.22 * height : height, colour: set[Math.floor(set.length * r())] })
       if (i < 2 && r() < 0.22)
         plants.lobelia.push({ ...plant, x: x + 0.13, size: 1.05, height: 1.2, colour: 0x5160b2 })
     }
@@ -576,13 +576,13 @@ export function petuniaPot(
   x: number,
   z: number,
   radius: number,
-  { y, rim, colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1], trail = true }: { y: number; rim: number; colours?: number[]; trail?: boolean },
+  { y, rim, colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1], trail = true, scale = 1 }: { y: number; rim: number; colours?: number[]; trail?: boolean; scale?: number },
 ) {
   const r = dice(x + y, z)
   const ring = (n: number, out: number, tilt: number, size: number, from = y): Seedling[] =>
     Array.from({ length: n }, (_, i) => {
       const a = (6.283 * (i + 0.7 * r())) / n + 3 * out
-      const s = size * (0.85 + 0.3 * r())
+      const s = scale * size * (0.85 + 0.3 * r())
       return {
         x: x + out * radius * Math.cos(a),
         y: from - 0.01,
@@ -595,9 +595,9 @@ export function petuniaPot(
       }
     })
   const k = radius / 0.3
-  grow('petunia', [...ring(1, 0, 0, 0.95 + 0.25 * k), ...ring(Math.round(3 + 3 * k), 0.6, 0.35, 0.8 + 0.2 * k)])
+  grow('petunia', [...ring(1, 0, 0, 0.95 + 0.25 * k), ...ring(Math.round((3 + 3 * k) / scale), 0.6, 0.35, 0.8 + 0.2 * k)])
   if (!trail) return
-  const n = Math.round(9 * k + 3)
+  const n = Math.round((9 * k + 3) / scale ** 0.5)
   grow(
     'potTrail',
     Array.from({ length: n }, (_, i) => {
@@ -607,8 +607,8 @@ export function petuniaPot(
         x: x + out * radius * Math.cos(a),
         y: rim - 0.03,
         z: z + out * radius * Math.sin(a),
-        size: 1 + 0.35 * r(),
-        height: 0.9 + 0.5 * r(),
+        size: scale * (1 + 0.35 * r()),
+        height: scale * (0.9 + 0.5 * r()),
         turn: Math.atan2(Math.cos(a), Math.sin(a)) + 0.5 * (r() - 0.5),
       }
     }),

@@ -127,7 +127,7 @@ function rosettes(
   const placed: [number, number, number][] = []
   const colours = [0xa9543c, 0xb8683f, 0xc08a3c, 0x9a4a3a, 0x8c8a5c, 0x7b8a86]
   const ring = (s: number, y: number, r: number, R: number, paint: number, wave: number) => {
-    const n = R > 0.05 ? 24 : R > 0.025 ? 16 : 10,
+    const n = R > 0.05 ? 24 : R > 0.025 ? 16 : 7,
       k = p.length / 3
     for (let i = 0; i < n; i++) {
       const a = (i * 2 * Math.PI) / n,
@@ -141,19 +141,19 @@ function rosettes(
     }
   }
   const [s0, s1, y0, y1] = box
-  const tries = Math.round((s1 - s0) * (y1 - y0) * 420)
+  const tries = Math.round((s1 - s0) * (y1 - y0) * 1500)
   for (let t = 0; t < tries; t++) {
     const s = s0 + (s1 - s0) * roll(),
       y = y0 + (y1 - y0) * roll(),
-      r = [0.085, 0.058, 0.036, 0.022][Math.min(3, Math.floor(roll() * 5))]
+      r = [0.085, 0.062, 0.04, 0.026, 0.017][Math.min(4, Math.floor(roll() * 9))] * (0.85 + 0.3 * roll())
     const paint = colours[Math.floor(roll() * colours.length)],
       other = colours[Math.floor(roll() * colours.length)]
     if (![0, 1.57, 3.14, 4.71].every((a) => inside(s + r * Math.cos(a), y + r * Math.sin(a)))) continue
-    if (placed.some(([a, b, q]) => Math.hypot(a - s, b - y) < q + r + 0.014)) continue
+    if (placed.some(([a, b, q]) => Math.hypot(a - s, b - y) < q + r + 0.007)) continue
     placed.push([s, y, r])
     if (r > 0.05) {
-      ring(s, y, r * 0.8, r * 0.95, paint, 0)
-      ring(s, y, r * 0.42, r * 0.56, other, 0)
+      ring(s, y, r * 0.8, r * 0.95, paint, 0.09 * roll())
+      ring(s, y, r * 0.42, r * 0.56, other, 0.16 * roll())
       ring(s, y, 0, r * 0.2, paint, 0)
     } else if (r > 0.03) {
       ring(s, y, r * 0.62, r * 0.95, paint, 0)
@@ -527,17 +527,17 @@ function interior() {
     mid = (wall - 0.16 + back) / 2
   const roll = dice(77)
   for (let v = -half; v < half; v += 0.19) {
-    const c = [0x5f4b37, 0x554330, 0x66503a, 0x5a4634][Math.floor(roll() * 4)]
+    const c = [0x43352a, 0x3b2f25, 0x49392b, 0x3f3227][Math.floor(roll() * 4)]
     // The boards run out into the bay between its posts.
     const out = Math.abs(v + 0.095) < 1.05 ? 0.58 : 0.02
     parts.push(slab(mid + out / 2, deck - 0.06, cz + v + 0.095, long + out, 0.06, 0.184, c))
   }
-  const cream = 0x9f9a8c
+  const cream = 0x5c5a52
   const panel = (g: (y: number, h: number, t: number, c: number) => T.BufferGeometry, top: number) => {
     parts.push(
-      g(deck, 0.95, 0.05, 0x465e68),
-      g(deck, 0.14, 0.075, 0x35484f),
-      g(deck + 0.95, 0.06, 0.09, 0x5d747c),
+      g(deck, 0.95, 0.05, 0x293a42),
+      g(deck, 0.14, 0.075, 0x1f2b30),
+      g(deck + 0.95, 0.06, 0.09, 0x36464c),
     )
     parts.push(g(deck + 1.01, top - deck - 1.01, 0.03, cream))
   }
@@ -545,7 +545,7 @@ function interior() {
   for (const s of both) {
     panel((y, h, t, c) => slab(mid, y, cz + s * (half - t / 2), long, h, t, c), ceiling)
     // Low ceilings beside the tall middle.
-    parts.push(slab(mid, ceiling, cz + s * (half / 2 + 0.85), long, 0.06, half - 1.7, 0x98938a))
+    parts.push(slab(mid, ceiling, cz + s * (half / 2 + 0.85), long, 0.06, half - 1.7, 0x4e4b46))
     parts.push(slab(mid, ceiling, cz + s * 1.72, long + 0.1, 0.2, 0.16, timber))
     parts.push(slab(mid, ceiling + 0.06, cz + s * 1.76, long + 0.1, 5.5 - ceiling, 0.08, cream))
     for (let i = 0; i < 5; i++)
@@ -563,14 +563,14 @@ function interior() {
     // Window in the end wall, seen from the door in the plate.
     parts.push(slab(back + 0.06, 1.35, cz + s * 2.55, 0.08, 1.16, 0.92, timber))
     for (const q of both)
-      parts.push(slab(back + 0.085, 1.42, cz + s * 2.55 + q * 0.21, 0.07, 1.02, 0.36, 0xb7bfae))
+      parts.push(slab(back + 0.085, 1.42, cz + s * 2.55 + q * 0.21, 0.07, 1.02, 0.36, 0x8c948a))
     // Door leaf folded back into the room, dark blue with a glazed head.
     const z = cz + s * (s > 0 ? 3.29 : 2.18)
-    parts.push(slab(wall - 0.7, deck, z, 1.04, 1.6, 0.045, 0x32505f))
-    parts.push(slab(wall - 0.7, deck + 0.12, z, 0.8, 0.62, 0.06, 0x27404d))
-    parts.push(slab(wall - 0.7, deck + 0.86, z, 0.8, 0.64, 0.055, 0x596a70))
+    parts.push(slab(wall - 0.7, deck, z, 1.04, 1.6, 0.045, 0x24404e))
+    parts.push(slab(wall - 0.7, deck + 0.12, z, 0.8, 0.62, 0.06, 0x1c323d))
+    parts.push(slab(wall - 0.7, deck + 0.86, z, 0.8, 0.64, 0.055, 0x3c4a50))
   }
-  parts.push(slab(mid, 5.46, cz, long + 0.6, 0.06, 3.5, 0x98938a))
+  parts.push(slab(mid, 5.46, cz, long + 0.6, 0.06, 3.5, 0x4e4b46))
   // A stand in the bay with lengths of striped cloth, one over another.
   parts.push(slab(-19.2, deck, cz + 0.1, 0.62, 0.6, 1.5, 0x5b4531))
   const stripes = [0x31446b, 0xd8cfc0, 0x9d3d3a, 0x2c6d8c, 0xe3dccb, 0x7c2f33, 0x25304a]

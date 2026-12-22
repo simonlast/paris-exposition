@@ -1,5 +1,6 @@
 import type { Move, Solid } from './solid.ts'
 import { gateSolids } from './ironGateSites.ts'
+import { rail } from './brickSites.ts'
 import { kioskSolids } from './kioskSites.ts'
 
 // The round roof in the aerial of 24 May 1925, 33 m north of the wine tower.
@@ -10,5 +11,6 @@ export const moves: Record<string, Move> = {
   '36': { x: dome.x, z: dome.z, w: 7.4, d: 7.4, h: 9.4 },
 }
 export const solids: Record<string, Solid[]> = {
-  '36': [{ x: 0, z: 0, r: 3.75 }, ...gateSolids(dome.x, dome.z), ...kioskSolids(dome.x, dome.z)],
+  '36': [{ x: 0, z: 0, r: 3.75 }, ...gateSolids(dome.x, dome.z), ...kioskSolids(dome.x, dome.z),
+    { x: rail.x - dome.x, z: rail.z - dome.z, w: rail.w, d: rail.d }],
 }

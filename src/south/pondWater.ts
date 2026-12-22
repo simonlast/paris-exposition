@@ -44,9 +44,9 @@ export function pondWater() {
            if(!garden){
              // The pool before the Maison de Mulhouse: its fountain, then the house.
              float t=pondBox(pondAt,ray,vec3(-16.1,.5,351.82),vec3(.2,.5,1.5));
-             if(t<near){near=t;tone=vec3(.42,.4,.35);}
-             t=pondBox(pondAt,ray,vec3(-19.6,3.6,351.82),vec3(.8,4.2,3.6));
-             if(t<near){near=t;tone=abs(pondAt.z+t*ray.z-351.82)<1.3?vec3(.07,.09,.1):vec3(.36,.34,.29);}
+             if(t<near){near=t;tone=vec3(.26,.25,.22);}
+             t=pondBox(pondAt,ray,vec3(-19.6,5.,351.82),vec3(.8,9.,6.));
+             if(t<near){near=t;tone=mix(vec3(.1,.115,.115),vec3(.24,.23,.2),smoothstep(.7,1.9,abs(pondAt.z+t*ray.z-351.82)));}
            }
            for(int k=0;k<3;k++){
              // Pergolas stand on the south, east and north arms.
