@@ -8,7 +8,7 @@ import drawn from './invalidesRelief.json' with { type: 'json' }
 // and the gate its plate 3, both to scale. IGN's laser survey gives the length,
 // 202 m, the depth and the heights: cornice 16.8 m, ridge 24.8 m, crown of the
 // arch 25.2 m above the court. Metres from the middle of the front.
-const stone = 0x685d4c,
+const stone = 0x5e5547,
   pale = 0x786d59,
   soot = 0x514839,
   slate = 0x3a3f47,
