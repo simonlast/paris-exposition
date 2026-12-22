@@ -1,0 +1,84 @@
+# How we work
+
+This folder, [crafts](../crafts/README.md) and [log](../log/README.md) are the project's shared memory. Several Claude threads work on the scene at once, and none of them remembers the last one. What is not written here is lost.
+
+## Every piece of work
+
+1. **Read.** The page for the craft, the page for the place, and the open rows in [FEEDBACK.md](../FEEDBACK.md).
+2. **Find the evidence.** The [source catalogue](../research/sources/README.md) lists every photograph, plan and plate, and what each shows.
+3. **Make it with the current best method.** If you have a better idea, try it on the craft's test pieces first.
+4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
+5. **Check.** Unit tests, types, `check:assets` and `perf:check`, with main merged in.
+6. **Write.** A note in `log/`, and whatever you learned on the craft or place page, in the same branch.
+7. **Hand over.** Push and tell the release thread. It combines branches, bakes the light once and publishes. Do not wait for it.
+
+## What Simon keeps noticing
+
+Check for these before you hand anything over.
+
+- Blur, or a sanded-down look. Outlines that should be sharp. Separate things melting together.
+- Flat, even surfaces: grass without texture, paving as one grey mass, plain grey concrete.
+- Glass without believable reflections. Lettering that looks solid and casts no shadow.
+- Shadows sharper than real ones.
+- Paintings that look dirty or lack fine detail.
+- Missing objects, wrong roofs, simplified shapes, parts cutting through each other.
+- Planting that is tidy, sparse or stiff.
+- Anything that looks like a childlike copy of the real art.
+
+## Who owns what
+
+A request goes to the owner of that craft, place or shared job. A new thread starts only when nobody fits.
+
+| Owner | Has |
+|---|---|
+| Statues | Statues, reliefs and carving, everywhere |
+| Murals | Paintings, frescoes and posters, everywhere |
+| Shop windows | Clothes, mannequins, shoes and shop goods, and the bridge |
+| Trees | Trees and all living plants |
+| Ground | Roads, kerbs, paving, lawns |
+| River | The Seine, the city, the sky and the view from above |
+| South esplanade, Cours-la-Reine, Italy and outer pavilions | Their buildings and layout |
+| Interface | Everything on screen that is not the scene |
+| Loading | Load time and how shapes and pictures are built |
+| Releases | Combining branches, shared light, publishing |
+| Sources and log | The source catalogue, this folder, `crafts/README.md` and `log/README.md` |
+
+Place owners use the craft owners' methods. A craft owner may work in any place, after telling its owner.
+
+## Who writes what, and when
+
+| Page | Who | When |
+|---|---|---|
+| `log/` | Whoever did the work | In the same branch |
+| Craft page | The craft's owner, and anyone who used the method elsewhere | When a method wins or loses, or Simon comments |
+| Place page | The place's owner | When a position is settled, a trap is found, or an open point closes |
+| FEEDBACK.md | Whoever Simon told | The same day. Change the state when a fix is live, and close it only when Simon is happy |
+| This page | Sources and log thread | When the way of working changes |
+
+Write what the next person needs and cannot see in the code. Replace what is no longer true instead of adding to it. Keep a page under about 100 lines. `check:assets` fails when a link here leads nowhere.
+
+## Critique rounds
+
+For improving one photo comparison at a time, by setting a critic against a maker. See [the brief and the rules](../critique/README.md).
+
+## Places
+
+| Page | Covers |
+|---|---|
+| [Finding positions](places/positions.md) | The 1925 air photographs, plans and camera fitting. Read it before placing anything |
+| [Ground](places/ground.md) | Roads, kerbs, lawns, paving |
+| [Bridge](places/bridge.md) | The two rows of shops |
+| [Gardens by the bridge](places/gardens.md) | Lambert, Ganterie, Pomone, Clichy, and period furniture |
+| [South esplanade](places/south-esplanade.md) | Wine towers, galleries and pavilions south of z 120 |
+| [Cours-la-Reine](places/cours-la-reine.md) | Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium, the Concorde gate |
+| [Italy and the outer pavilions](places/italy-and-outer.md) | Italy, L'Esprit Nouveau, the Halte-relais, the regions |
+| [River and city](places/river-and-city.md) | The Seine, Paris around the site, the sky, the view from above |
+
+## How things run
+
+| Page | Covers |
+|---|---|
+| [Interface](interface.md) | Flights, the archive and their checks |
+| [Loading and speed](loading.md) | What the wait is made of, and the traps |
+| [ENGINE.md](../ENGINE.md) and [PERF.md](../PERF.md) | The renderer, and the speed check |
+| [REALISM.md](../REALISM.md) | The plan |

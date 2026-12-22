@@ -34,4 +34,5 @@ Keep it under a screen. Link to the research note for measurements. Write what t
 | Measurements, plans, camera fits, evidence for one building | [research](../research/README.md) |
 | A photograph, plan or scan | The [source catalogue](../research/sources/README.md) |
 | Something Simon said about the scene | [FEEDBACK.md](../FEEDBACK.md), and the expert area if it is about a craft |
+| Settled positions, traps and open points for one place | Its page in [docs](../docs/README.md#places) |
 | How the engine, loading or speed checks work | [ENGINE.md](../ENGINE.md) and [PERF.md](../PERF.md) |

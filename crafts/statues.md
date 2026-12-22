@@ -63,4 +63,6 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 
 - Sharpen both test pieces and compare again.
 - Then Italy's two niche figures, the other Lambert figures, the Belgian frieze and Weil.
+- Later: the Dutch door terracottas (A46154), the Janniot group, La Maîtrise, the bridge groups, Kuna's marble and the Lalique fountain.
+- A scan of Janniot's “Hommage à Jean Goujon” exists under CC BY 4.0 on Sketchfab, as “A Primavera”.
 - One plate leaves the depth of a relief open. Find an oblique view or a cast shadow for L’Acropole.

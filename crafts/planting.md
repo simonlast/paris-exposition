@@ -7,9 +7,12 @@
 - **Trees.** `tools/plants/grow.mjs` grows limbs that compete for light, so the clear trunk, the layered boughs and the gaps are results and not drawings. Each tree has 14,000 solid leaves. Every leaf knows how much sky and sun reaches it, which makes the inside of a crown almost black. Distant trees draw fewer, larger leaves from the same tree.
 - **Beds and shrubs.** Work from the photograph plant by plant. Model each leaf and flower at its real size, mix species, vary the height, and leave dark gaps. Let growth hang over edges.
 - **Rows and groves.** Read the spacing and the holes from the air photograph of 24 May 1925.
+- **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `cone`, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
 - **Cost.** Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
 
 ## Test pieces
+
+The look to aim for: heaped tubs hanging unevenly over their rims (A47096S), ragged roof borders (A45587S), pale pelargoniums and creeper columns (A47102S), uneven hanging crowns (A45403, A45526), and mown lawn with longer grass at the kerbs.
 
 These are judged by eye. The numbers used for other crafts could not tell a good garden from a poor one.
 

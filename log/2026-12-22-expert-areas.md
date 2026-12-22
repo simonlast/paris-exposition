@@ -5,6 +5,7 @@
 ## Worked
 - One page per craft in [crafts](../crafts/README.md): the best method so far, fixed test pieces beside their photographs, Simon's comments, and what was dropped.
 - Scoring shape, detail and crispness apart. On the L'Acropole carving that shows what Simon saw: the drawing got better and the edges got softer. One score would have hidden it.
+- An entry page that every agent loads by itself, [CLAUDE.md](../CLAUDE.md), and a page on [how we work](../docs/README.md). Notes on each place moved here from private memory, where only some agents saw them.
 - 44 plates of the official report, ten period articles and 37 press photographs in the catalogue. A photograph can no longer be listed twice.
 
 ## Did not work
