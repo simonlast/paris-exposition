@@ -29,6 +29,9 @@ export const size = { sweden: 0.84, poland: 0.945 }
 // In units of the Polish model.
 export const forecourt = { gap: 27.2, shift: -0.2 }
 // Sizes before the enlargement by `scale`, as fitted to A47212S.
+// The official plan VI and the slanted air photograph A-144_0025 both give the
+// ring a radius of 15.4 m, so everything first set out at 13.2 m grows by this.
+export const gateGrowth = 1.167
 export const gateRing = {
   scale: 1.17,
   radius: 11.28,
@@ -36,9 +39,9 @@ export const gateRing = {
   angles: [20, 55, 90, 125, 163],
   statue: [-0.22, 14.4],
 }
-// Tramway mast at the kerb, in true metres to the right and forward of the ring.
+// Tramway mast at the kerb, before the growth, to the right and forward of the ring.
 export const gateMast = [12.4, 18.8]
-// Pillars and rows of posts on both sides of the ring, in true metres.
+// Pillars and rows of posts on both sides of the ring, before the growth.
 export const gateEntrance = {
   // Middle of the first pillar from the axis, and the front of the pillars from
   // the middle of the ring. The left row stands nearer the square.
@@ -190,6 +193,9 @@ function entrance(side: number, out: number, pad: number) {
   return box(u, out, row - 0.33, row + 0.33, posts[0] - 0.23, posts[posts.length - 1] + 0.23, pad)
 }
 function gate(x: number, z: number, pad: number) {
+  x /= gateGrowth
+  z /= gateGrowth
+  pad /= gateGrowth
   if (entrance(-z, x, pad) || Math.hypot(-z - gateMast[0], x - gateMast[1]) < 0.26 + pad) return true
   x /= gateRing.scale
   z /= gateRing.scale

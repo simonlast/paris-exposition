@@ -19,7 +19,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 34.1321,
     shift: 0.3525,
     aspect: 2560 / 1900,
-    scope: 'Front and north flank · niche statues to come',
+    scope: 'Front and north flank',
   },
   {
     id: 'A47919S',
@@ -36,7 +36,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 51.7542,
     shift: 0.2362,
     aspect: 1520 / 2048,
-    scope: 'Whole front · niche statues to come',
+    scope: 'Whole front',
   },
   {
     id: 'A45523S',
@@ -53,7 +53,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 40.4299,
     shift: 0.2554,
     aspect: 1520 / 2048,
-    scope: 'Whole front · niche statues to come',
+    scope: 'Whole front',
   },
   {
     id: 'A47910',

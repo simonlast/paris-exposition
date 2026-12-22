@@ -206,6 +206,9 @@ export function italianMaterials(finishes: Finishes) {
     if (finish === 'gilt') m.color.set(0xc9b07c)
     m.customProgramCacheKey = () => 'italy'
     m.userData.solid = true
+    m.name = 'italy-' + finish
+    // The light bake reads the paint without the shader. These are roots.
+    m.userData.roots = true
     m.onBeforeCompile = (s) => {
       s.uniforms.finish = { value: order.indexOf(finish) }
       s.uniforms.painted = painted

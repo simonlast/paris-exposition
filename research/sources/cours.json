@@ -21,7 +21,12 @@
   "supports": [
    "83"
   ],
-  "shows": "Sun raking the thin Roman bricks, the great cornice and the bronze-panelled door."
+  "shows": "Sun raking the thin Roman bricks, the great cornice and the bronze-panelled door.",
+  "files": [
+   "sculpture/italy-niche-right.bin",
+   "sculpture/italy-niche-right-normal.webp",
+   "sculpture/italy-niche-right-shade.webp"
+  ]
  },
  "A45534": {
   "supports": [

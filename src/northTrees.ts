@@ -48,7 +48,9 @@ const wave = (n: number) => {
   return v - Math.floor(v)
 }
 const open = (x: number, z: number) =>
-  [0, 1, 2, 3, 4, 5].every((k) => clearGround(x + 0.25 * Math.cos(k * 1.0472), z + 0.25 * Math.sin(k * 1.0472)))
+  [0, 1, 2, 3, 4, 5].every((k) =>
+    clearGround(x + 0.25 * Math.cos(k * 1.0472), z + 0.25 * Math.sin(k * 1.0472)),
+  )
 
 // Drawn one by one in coursTrees.ts and britainGarden.ts.
 const lean = (5.71 * Math.PI) / 180
@@ -71,6 +73,8 @@ export function northTrees(): Planting[] {
     if (elsewhere.some((t) => Math.hypot(t.x - x, t.z - z) < 3)) continue
     const known = measured.find((m) => Math.hypot(m.x - x, m.z - z) < 1.6)?.as
     if (!known && !open(x, z)) continue
+    // A47212S sees the ring of the Concorde gate open towards the square.
+    if (Math.hypot(x - 338, z + 147.1) < 17 && x > 333) continue
     const r = wave(i + 9)
     // Young trees on the parapet, seen one by one with 3 to 4 m crowns.
     if (row === 0 && x < 168)
@@ -78,17 +82,33 @@ export function northTrees(): Planting[] {
     // Between Sweden and the Czechs the row is sheared into a wall (A45526).
     // Neighbours close up into one face, turned end for end at random.
     else if (row === 2 && x > 138 && x < 300)
-      trees.push({ x, z, height: 14.2 + 0.5 * r, width: 0.95, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true, ...known })
+      trees.push({
+        x,
+        z,
+        height: 14.2 + 0.5 * r,
+        width: 0.95,
+        angle: 0.0997 + (r > 0.5 ? Math.PI : 0),
+        wall: true,
+        ...known,
+      })
     // Its twin on the river side. A45677 looks down between the two: crowns 14 m
     // high that reach 3 m towards the pavilions.
     else if (row === 1 && x > 140)
-      trees.push({ x, z, height: (x > 303 ? 10.4 : 13.6) + 1.2 * r, width: 0.5 + 0.06 * wave(i + 3), angle: 6.283 * wave(i + 7), ...known })
+      trees.push({
+        x,
+        z,
+        height: (x > 303 ? 11.6 : 13.6) + 1.2 * r,
+        width: 0.5 + 0.06 * wave(i + 3),
+        angle: 6.283 * wave(i + 7),
+        ...known,
+      })
     else
       trees.push({
         x,
         z,
         // Low about the ring at the Concorde: the sky shows above them in A47212S.
-        height: x > 303 && row > 1 ? 10.4 + 1.8 * r : 16.4 + 3.2 * r,
+        // The parapet row is taken to be as low as its neighbours.
+        height: x > 303 && row > 1 ? 11.6 + 2 * r : row === 0 ? 12.8 + 1.4 * r : 16.4 + 3.2 * r,
         width: 0.9 + 0.14 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         within: row > 0 && row < 7,
