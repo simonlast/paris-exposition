@@ -624,6 +624,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     side: T.DoubleSide,
     forceSinglePass: true,
   })
+  // Clean glass scatters next to nothing. White panes in the sun looked milky.
+  pane.color.setScalar(0.15)
   pane.onBeforeCompile = plateGlass
   const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
   // Hung cloths, all on one picture. See tools/britain_cloth.py.

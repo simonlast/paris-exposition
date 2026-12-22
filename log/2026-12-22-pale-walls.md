@@ -13,6 +13,7 @@
 - Architects' club: 0.76 to 0.91, now 0.55, its bands 0.61. With exact light that gives the photo's contrast between wall and porch (A45607S, 1 to 13).
 - White woodwork of the Alsace houses, the Halte-relais and Franche-Comté, Tourisme, the white of the Italian hall and the court plaster of Class 7: 0.74 to 0.86, now 0.62 to 0.75.
 - The net in the club's side doors is nearly black, as in A45607S.
+- Clear panes scattered light like a white sheet, a tenth of a white wall in the sun, which made doors look milky. They now only mirror.
 - True hours for A45607S (10:42 UTC) and A45501S (8:24 UTC), read from their shadows.
 
 ## Did not work
