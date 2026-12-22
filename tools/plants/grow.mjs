@@ -20,7 +20,7 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 // with feathered leaves beside the main gate (A46137S), read as a locust.
 const forms = [
   { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03, hang: true, tiers: 1.45 },
-  { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02, hang: true, tiers: 1.55 },
+  { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02, hang: true, tiers: 1.35, thick: 0.5 },
   { seed: 72, radius: 3.9, lobes: 0.42, lean: 0.07, broad: 9.6, loose: true },
   { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, wall: { along: 4, half: 2.2, base: 2.5 } },
   { seed: 19, radius: 5.1, lobes: 0.3, lean: 0.02, broad: 5.4, airy: true },
@@ -437,7 +437,7 @@ function shaped({ seed, habit }) {
 // under their own leaves and turn up again at the end, with shorter ones in
 // pairs along them (A48013). Each ends in one loose tuft, and little grows on
 // the wood between, so the bare twigs show against the sky.
-function hang(live, rnd, tiers) {
+function hang(live, rnd, tiers, thick = 0.24) {
   const thin = 0.0125
   const kept = [], index = new Map()
   live.forEach((n, i) => {
@@ -477,7 +477,7 @@ function hang(live, rnd, tiers) {
       const sink = weight * (1 - u) * 2.1 * step * (1 + 1.2 * length)
       const lift = u > 0.55 ? rise * (u - 0.55) * 5.2 * step * (d[1] < 0.5 ? 1 : 0) * (0.6 + 1.4 * weight) : 0
       d = unit(add(add(d, [0, lift * 2.4 - sink, 0]), jitter(rnd, 0.24)))
-      if (level) d = unit([d[0], d[1] * 0.7 + Math.max(-0.6, Math.min(0.6, 2 * sheet(p))), d[2]])
+      if (level) d = unit([d[0], d[1] * 0.7 + Math.max(-0.6, Math.min(0.6, (0.48 / thick) * sheet(p))), d[2]])
       // People and carts pass under it.
       if (p[1] < 3.7 && d[1] < 0) d = unit([d[0], d[1] * Math.max(0, (p[1] - 3) / 0.7), d[2]])
       p = add(p, d, step)
@@ -505,7 +505,7 @@ function hang(live, rnd, tiers) {
     shoot(from, unit(add(d, [at[0] / (out + 0.1), 0, at[2] / (out + 0.1)], 0.35)), (0.5 + 0.85 * rnd()) * (tiers ? 1.15 : 1) * (0.75 + 0.6 * weight), 0.0085, 1, weight)
   }
   // A twig without a leaf at its end would show as a bare stick.
-  const leafy = kept.map((n) => !n.shoot || (n.tip && n.shoot <= 0.24))
+  const leafy = kept.map((n) => !n.shoot || (n.tip && n.shoot <= thick))
   for (let i = kept.length - 1; i > 0; i--) if (leafy[i]) leafy[kept[i].parent] = true
   const place = new Map([[-1, -1]])
   live.length = 0
@@ -520,7 +520,7 @@ export function grow(form) {
   cell = form.cell ?? 0.3
   const { live, rnd, leaves = [] } = form.habit ? shaped(form) : growWood(form)
   const chestnut = !form.airy && !form.loose && !form.habit
-  if (form.hang) hang(live, rnd, form.tiers)
+  if (form.hang) hang(live, rnd, form.tiers, form.thick)
   const kids = live.map(() => 0)
   live.forEach((n) => n.parent >= 0 && kids[n.parent]++)
   live.forEach((n, i) => {
@@ -530,7 +530,7 @@ export function grow(form) {
     // angles. The lowest pair has the longest stalks and the largest leaves, so
     // each tier reaches out from under the one above it like a parasol. The
     // joints of the last summers still carry a leaf or two.
-    const count = n.shoot > 0.24 ? 0 : n.shoot ? (n.tip ? 5 + 2 * Math.floor(rnd() * 2.6) : rnd() < 0.07 ? 1 : 0) : form.hang ? 0 : chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
+    const count = n.shoot > (form.thick ?? 0.24) ? 0 : n.shoot ? (n.tip ? 5 + 2 * Math.floor(rnd() * 2.6) : rnd() < 0.07 ? 1 : 0) : form.hang ? 0 : chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
