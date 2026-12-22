@@ -4,7 +4,7 @@
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
-import { hedge, lawn as verge, turfed } from '../gardens.ts'
+import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
@@ -1313,18 +1313,25 @@ const ring = () => {
 function avenueBeds() {
   // Avenue border, measured in A45549S: a strip of grass along the kerb, box
   // edging, pale geraniums with lobelia between, and behind them a clipped
-  // hedge that shows its bare stems. The near bed runs from z 322.4 to 332.4.
-  for (const middle of [327.4, 342.95]) {
-    box(-13.45, 0, middle, 4.8, 0.05, 9.9, 0x3d3325)
+  // hedge that shows its bare stems. Their ends are read from the aerial of 24 May.
+  for (const [from, to] of [
+    [321.4, 333.6],
+    [338.3, 350.6],
+    [355.8, 362.4],
+  ]) {
+    const middle = (from + to) / 2,
+      long = to - from,
+      garden = middle < 350
+    box(-13.45, 0, middle, 4.8, 0.05, long, 0x3d3325)
     grow(
       'quickset',
       // The near hedge runs on past its bed towards the pergola.
-      Array.from({ length: middle < court.z ? 44 : 40 }, (_, i) => {
+      Array.from({ length: Math.round(long * 4) + (middle < court.z ? 4 : 0) }, (_, i) => {
         const r = (n: number) => (Math.sin((i + middle) * n) * 9137.31) % 1
         return {
           x: -15.42 + 0.05 * r(3.1),
           y: 0,
-          z: middle - 4.88 + 0.25 * i,
+          z: from + 0.07 + 0.25 * i,
           size: 1,
           height: 1 + 0.035 * r(5.7),
           // Along the avenue, either way round.
@@ -1333,21 +1340,24 @@ function avenueBeds() {
       }),
     )
     // Bare soil under the hedge and the shrubs behind it.
-    box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
-    if (middle < court.z) box(-15.42, 0, 333, 0.75, 0.045, 1.2, 0x3d3325)
-    hedge(-11.13, middle, 0.34, 10, 0.27)
-    for (const end of [-1, 1]) hedge(-13.05, middle + end * 4.83, 3.6, 0.34, 0.27)
-    verge(-10.58, middle, 0.76, 11.6, 0.19)
-    verge(-13.1, middle - 5.4, 4.3, 0.8)
+    if (garden) box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
+    // One tall clipped yew stands in the bed before the house. A47222.
+    if (!garden) cone(-14.5, 358.2, 0.62, 3.9, 0.04)
+    if (middle < court.z) box(-15.42, 0, 334.1, 0.75, 0.045, 1.2, 0x3d3325)
+    hedge(-11.13, middle, 0.34, long + 0.1, 0.27)
+    for (const end of [-1, 1]) hedge(-13.05, middle + end * (long / 2 - 0.12), 3.6, 0.34, 0.27)
+    verge(-10.58, middle, 0.76, long + 1.7, 0.19)
+    verge(-13.1, from - 0.45, 4.3, 0.8)
     const carpet: Seedling[] = [],
       blue: Seedling[] = []
+    const rows = Math.round((long - 0.9) / 0.335) + 1
     for (let i = 0; i < 11; i++)
-      for (let j = 0; j < 28; j++) {
-        const t = i * 28 + j
+      for (let j = 0; j < rows; j++) {
+        const t = i * rows + j
         const plant = {
           x: -14.85 + 0.335 * i + 0.09 * Math.sin(t * 3.1),
           y: 0.04,
-          z: middle - 4.5 + 0.335 * j + 0.09 * Math.cos(t * 2.3),
+          z: from + 0.45 + 0.335 * j + 0.09 * Math.cos(t * 2.3),
           turn: t * 2.4,
         }
         const height = 0.92 + 0.14 * Math.sin(t * 1.7)
@@ -1357,7 +1367,7 @@ function avenueBeds() {
           height,
           colour: [0xb8452e, 0xc4552f, 0xb23c28, 0xefe9de, 0xb8452e, 0xc4552f, 0xe8ded0][t % 7],
         })
-        if (t % 6 === 1)
+        if (garden && t % 6 === 1)
           blue.push({ ...plant, x: plant.x + 0.16, size: 0.7, height: 0.98, colour: 0x4f5da6 })
       }
     grow('carpet', carpet)

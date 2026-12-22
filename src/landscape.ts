@@ -520,9 +520,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue
+      const mulhouse = s < 0 && z === 354
       // Between the kerb, 10 m from the axis on Plumet's plan, and the
       // gallery fronts. A47957S.
-      bed(11.9 * s, z, 1.5, 19, 'scarlet')
+      bed(11.9 * s, z, 1.5, 19, 'scarlet', !mulhouse)
+      if (mulhouse) continue
       for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
