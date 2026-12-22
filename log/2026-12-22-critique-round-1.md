@@ -259,3 +259,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45532S, La Maîtrise, north side                    | release 20            | first critique |               |                | 3: a wall across the garden, wrong jars, few roses                  |
 | A45693S, Porte d'Orsay                              | italy a8b4e540        | italy 73d15237 | new           | new            | kept, 3 to 2: the two booths, clear dark trees                      |
 | CNAM-II-51, the Halte-relais                        | release 20            | first critique |               |                | 3: leaves like confetti, empty terrace, no great shrub              |
+| A46201, the fountain, the prow and the lion wall    | release 20            | first critique |               |                | 3: no chestnut wall, wax fountain figure                            |

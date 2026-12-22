@@ -2734,7 +2734,7 @@
  "A46201": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame",
   "simon": [],
   "verdicts": [
    {
@@ -2747,6 +2747,45 @@
      "The pavilion front: the photograph has small, uneven, deep-red tiles and a dense, curling heraldic lion. The scene has large, flat, bright orange tiles and a thin, sprawling lion that is hard to recognise."
     ],
     "holds": "The pavilion's angular shape, tiled pier, flagpole and basin sit almost exactly where they should."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame",
+     "Fountain figure is an upright wax doll with tube legs, no face and no hands; the plate has a twisting draped nude on clustered shafts with full capitals",
+     "Lion relief is a thin lizard with sausage limbs; the plate has a broad heraldic lion that fills its panel. The pier covers its head",
+     "Statue on the prow is a faceless mannequin with ball knees; the plate has one slim continuous bow with the legs together",
+     "Red cladding is a few large flat orange trays; the plate has many fine uneven mottled courses",
+     "Lawn is a raised slab with a dark cut edge and pixel-edged green patches spill over the gravel",
+     "Flowers are flat pink and green squares, some through the bowls",
+     "Kiosk opening is a flat black rectangle; the plate shows goods hanging and on the counter"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Fountain figure",
+      "real": false,
+      "true": false,
+      "worst": "wax doll"
+     },
+     {
+      "name": "Lion relief",
+      "real": false,
+      "true": false,
+      "worst": "lizard-like animal"
+     }
+    ]
    }
   ],
   "pictures": [
