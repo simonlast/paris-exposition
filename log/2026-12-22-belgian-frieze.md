@@ -18,6 +18,15 @@ Simon on release 12: the statues inside the frieze look "very, very fake". On th
 
 - Trusting the front that the reconstruction gives. It turns a figure drawn from the side to face the viewer. `frieze.py` now turns each one until its outline is the one on the plate, and logs how well it fits.
 
+## Critic
+
+A fresh critic, shown only the pictures, does not pass it yet. Two figures pass: the labourer and the bent old woman.
+
+- The reclining woman's thigh is bare and too round. The plate shows a draped knee.
+- The veiled woman in the middle is too slim, with a modern bodice. The plate shows a broad, heavy figure.
+- The figure on the right sits too upright. The plate shows a bent back.
+- Fixed since: the side openings looked empty, because depths were counted from the porch and not from the hall's front, 1.4 m further back. The tower's bronzes were too small.
+
 ## Also
 
 - The robed pairs also stand on the tower, in bronze, in place of the capsules that stood for Marcel Wolfers' groups.

@@ -114,7 +114,7 @@ const FRONT: [string, number, number][] = [
   ['rock', 0.0, 0.05],
   ['labourer', -3.127, -0.013],
   ['craftsman', -2.16, 0.09],
-  ['hooded', -1.787, 1.029],
+  ['hooded', -1.8, 0.93],
   ['leaning', -1.223, 0.049],
   ['seated', 0.001, 0.119],
   ['greeting', 1.177, 0.07],
@@ -124,21 +124,21 @@ const FRONT: [string, number, number][] = [
 // Figure, depth behind the front, metres up and scale. The small ones stand in
 // the low openings, where A47136S shows about three robed heads in each.
 const SIDE: [string, number, number, number?][] = [
-  ['mantle', 3.45, 0.32],
-  ['walkers', 6.35, 0.32],
-  ['greeting', 8.3, 0.32],
-  ['leaning', 9.7, 0.32],
-  ['old-woman', 11.05, 0.32],
-  ['mother', 13.55, 0.32],
-  ['mantle', 3.0, -0.7, 0.49],
-  ['walkers', 3.75, -0.7, 0.49],
-  ['walkers', 5.95, -0.7, 0.49],
-  ['mantle', 6.9, -0.7, 0.49],
-  ['walkers', 8.2, -0.7, 0.49],
-  ['mantle', 9.6, -0.7, 0.49],
-  ['walkers', 10.9, -0.7, 0.49],
-  ['mantle', 13.2, -0.7, 0.49],
-  ['walkers', 14.0, -0.7, 0.49],
+  ['mantle', 2.08, 0.32, 1.08],
+  ['walkers', 4.6, 0.32, 1.06],
+  ['mantle', 5.85, 0.32, 1.06],
+  ['greeting', 7.4, 0.32],
+  ['old-woman', 9.4, 0.32],
+  ['mother', 12.15, 0.32],
+  ['old-woman', 1.75, -0.7, 0.45],
+  ['mother', 2.45, -0.7, 0.42],
+  ['labourer', 4.6, -0.7, 0.42],
+  ['old-woman', 5.6, -0.7, 0.45],
+  ['mother', 6.5, -0.7, 0.42],
+  ['leaning', 7.5, -0.7, 0.4],
+  ['old-woman', 8.6, -0.7, 0.45],
+  ['mother', 9.6, -0.7, 0.42],
+  ['labourer', 12.1, -0.7, 0.42],
 ]
 export const sites: Site[] = [
   {
@@ -276,10 +276,10 @@ function towerGroups(): Site[] {
   })
   const [front, back] = [-34.45, -38.93]
   return [
-    at('mantle', -4.3, 24.65, front, -8, 1.72),
-    at('walkers', 4.3, 24.65, front, 8, 1.72),
-    at('walkers', -4.3, 24.65, back, 188, 1.72),
-    at('mantle', 4.3, 24.65, back, 172, 1.72),
+    at('mantle', -4.3, 24.65, front, -8, 2.05),
+    at('mantle', 4.3, 24.65, front, 24, 2.05),
+    at('walkers', -4.3, 24.65, back, 188, 2.05),
+    at('mantle', 4.3, 24.65, back, 172, 2.05),
     at('mantle', -6.7, 25.4, -36.69, -90, 1.25),
     at('walkers', 6.7, 25.4, -36.69, 90, 1.25),
   ]

@@ -121,7 +121,7 @@ function sideWall() {
 // Recessed upper stages, each with its own slab, and the low drum with its garland.
 // Every edge here was solved from plate 85 and A47136S together: the plate
 // alone made this part a metre too low, because it stands so far back.
-const gilt = 0x7d6e52
+const gilt = 0x5c4f3a
 function crown() {
   const z = middle - 0.8
   const lower = -4.9,
