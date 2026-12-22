@@ -79,6 +79,11 @@
  "CNAM-II-23": {
   "supports": [
    "C"
+  ],
+  "files": [
+   "sculpture/dejean-accueil-normal.webp",
+   "sculpture/dejean-accueil-shade.webp",
+   "sculpture/dejean-accueil.bin"
   ]
  },
  "CNAM-II-82": {

@@ -84,6 +84,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.6,
   },
+  // Patinated stone of the Welcome before the Porte de la Concorde (CNAM-II-23, A45416S).
+  welcome: {
+    colour: 0xcbc0a8,
+    bloom: 0xddd4c0,
+    hollow: 0x6f6450,
+    roughness: 0.74,
+    metalness: 0,
+    weather: 0.7,
+  },
   // White stone, little weathered, of the nude on the lawn (A45499S).
   white: {
     colour: 0xeae4d6,
@@ -205,6 +214,19 @@ const SIDE: [string, number, number, number?][] = [
 export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 // Where the woman with the sword stands, solved from A45568S and A45590 together.
 export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
+// Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
+// cours/plan.ts, enlarged and turned with the gate.
+export const welcome: Site = {
+  name: "Porte de la Concorde · L'Accueil",
+  cast: 'dejean-accueil',
+  stuff: 'welcome',
+  x: 355.09,
+  y: 5.008,
+  z: -156.72,
+  facing: 95.71,
+  scale: 1.17,
+  reach: 45,
+}
 // One bronze girl sits on each arch round the Nymphéas pool, looking outwards (A45501S,
 // A45492, A45520S). The front of her base is flush with the marble. Middle of the ring and
 // height of the arch tops: basin and archTop in south/sevresSites.ts and sevresMarble.ts.
@@ -216,7 +238,7 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   y: 2.949,
   z: 294.03 + 7.275 * Math.cos((a * Math.PI) / 180),
   facing: a,
-  scale: 1.09,
+  scale: 1.08,
   reach: 30,
 }))
 export const sites: Site[] = [
@@ -271,6 +293,7 @@ export const sites: Site[] = [
     facing: 91.2,
   },
   ...pondGirls,
+  welcome,
   ...gatePanels(),
   ...hallCasts(),
   ...nicheStatues(),
