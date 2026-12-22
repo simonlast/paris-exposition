@@ -8,17 +8,10 @@ import {
   Vector3,
   BoxGeometry,
   Color,
-  CustomBlending,
-  InstancedMesh,
-  Matrix4,
-  MeshStandardMaterial,
-  OneFactor,
-  OneMinusSrcAlphaFactor,
-  PlaneGeometry,
-  Quaternion,
   SplineCurve,
 } from 'three'
-import { beam, both, box, drum, group, placement, relief } from './kit.ts'
+import { beam, both, box, drum, group, relief } from './kit.ts'
+import { hangPane } from './shopPanes.ts'
 import { dice, ease, fuse, painted, sheet, type V3 } from './southKit.ts'
 import { bows, depth, figure, gallery, jar, level, pylon, terrace, turn, width } from './clichySites.ts'
 import { grow, thicket } from './bedding.ts'
@@ -162,8 +155,6 @@ function lozenge(x: number, y: number, z: number) {
   beam(x, y, z + 0.008, x, y + 0.6, z + 0.008, 0.01, 0.01, lead)
   beam(x - 0.2, y + 0.38, z + 0.008, x + 0.2, y + 0.38, z + 0.008, 0.01, 0.01, lead)
 }
-// Panes are collected while the pavilions go up and hung in one draw.
-const hung: Matrix4[] = []
 const glassy = -0.13
 function showcase(w: number, i: number) {
   const open = w - 0.47,
@@ -184,15 +175,7 @@ function showcase(w: number, i: number) {
   for (const y of [sill, head - 0.032]) box(0, y, glassy, open, 0.032, 0.05, lead)
   const bar = i === 1 ? -0.14 : 0.11
   box(bar, sill, glassy + 0.004, 0.024, high, 0.034, 0x6d665c)
-  hung.push(
-    placement().multiply(
-      new Matrix4().compose(
-        new Vector3(0, (sill + head) / 2, glassy + 0.012),
-        new Quaternion(),
-        new Vector3(open - 0.05, high - 0.06, 1),
-      ),
-    ),
-  )
+  hangPane(0, (sill + head) / 2, glassy + 0.012, open - 0.05, high - 0.06)
   if (i === 1) {
     relief('clichy-cloth', rosetteCloth, 0.33, sill, -0.3, 1, 1, 1, 0xffffff)
     lozenge(0.36, sill + 1.72, -0.29)
@@ -206,26 +189,6 @@ function showcase(w: number, i: number) {
   if (i === 2) box(at + 0.42, sill + 1.6, -0.27, 0.18, 0.08, 0.006, 0x8f8d86)
 }
 // Only a stand-in until the shop windows' own mirrors take the panes over.
-export function clichyPanes() {
-  const material = new MeshStandardMaterial({
-    color: 0x2b3036,
-    metalness: 1,
-    roughness: 0.05,
-    transparent: true,
-    opacity: 0.12,
-    depthWrite: false,
-    blending: CustomBlending,
-    blendSrc: OneFactor,
-    blendDst: OneMinusSrcAlphaFactor,
-  })
-  const mesh = new InstancedMesh(new PlaneGeometry(), material, hung.length)
-  hung.splice(0).forEach((m, i) => mesh.setMatrixAt(i, m))
-  mesh.name = 'Place Clichy · glass'
-  mesh.userData.customFinish = true
-  mesh.userData.shopGlass = true
-  mesh.computeBoundingSphere()
-  return mesh
-}
 function vase() {
   // A full shoulder over a narrow foot, drawn as one curve. A45499S.
   const body: [r: number, y: number][] = [

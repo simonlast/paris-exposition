@@ -11,7 +11,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Balustrade before the brick pavilion | z 251.3, x -65.5 to -58.9 |
 | Lamp at the Studium Louvre's door | -16.25, 221.3 |
 | Concrete post north of the lawn | -41, 255.6 |
-| Goldscheider (41) | -19.85, 206.3, front to the avenue. North side and lean-to from A45591S |
+| Goldscheider (41) | -19.85, 206.3, front to the avenue. North side and lean-to from A45591S. Porch pattern, glass door and slates from A47970, in `src/south/goldscheiderPorch.ts` |
 | Copenhagen (43) | Backs on x -52.07, front corners on x -42.33, middles on z 155.75 and 189.41, terrace between them at 1.12 m. Two plates solved together to 2 pixels. All in `copenhagenSites.ts` |
 | Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
 | Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
