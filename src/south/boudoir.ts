@@ -241,7 +241,7 @@ const mirror = () =>
         // Cabinet with its shelves, between two gilt strips.
         const shelf = Math.max(...[0.12, 0.35, 0.58].map((q) => ease(0.008, 0.003, Math.abs(v - q))))
         const pane = ease(-0.445, -0.435, x) * ease(-0.335, -0.345, x) * ease(0.72, 0.71, v)
-        c = mix(c, mix(0xb28a62, 0xe0d9c5, shelf), pane)
+        c = mix(c, mix(0x8f7a5e, 0xc9c0aa, shelf), pane)
         for (const q of [-0.455, -0.325])
           c = mix(c, 0xb39a68, ease(0.007, 0.003, Math.abs(x - q)) * corner)
         c = mix(c, mix(0x1f1a16, 0x3d342b, 0.5 + 0.5 * Math.sin(x * 90) * ease(0.18, 0.05, x)), opening)
@@ -1022,19 +1022,21 @@ function sheers() {
       (u, v) => {
         const z = to + (from - to) * u
         return [
-          -half - 0.05 + 0.014 * Math.sin(u * 95 + 1.5 * Math.sin(u * 31)),
+          -half - 0.1 + 0.014 * Math.sin(u * 95 + 1.5 * Math.sin(u * 31)),
           0.03 + (head - 0.05) * v,
           z,
         ]
       },
       (x, y) => {
-        const fold = clamp((x + half + 0.064) / 0.028)
-        return shade(mix(0x9fbfa4, 0xe4ebdd, 0.25 + 0.75 * fold), 0.86 + 0.14 * ease(0, 2.2, y))
+        const fold = clamp((x + half + 0.114) / 0.028)
+        return shade(mix(0x8fb096, 0xd3dccb, 0.2 + 0.8 * fold), 0.86 + 0.14 * ease(0, 2.2, y))
       },
     ),
   )
 }
-function curtains() {
+// Thin silk. Seen from the room it has the day behind it and carries its own
+// light, from the avenue it hangs in the shade of the glass.
+export function curtains(inside: boolean) {
   const { from, to, head } = room.window
   const parts: T.BufferGeometry[] = []
   for (const s of both) {
@@ -1043,43 +1045,41 @@ function curtains() {
     const reach = (y: number) => 0.52 - 0.34 * ease(head, 0.5, y) + 0.06 * ease(0.5, 0, y)
     const at = (u: number, y: number): V3 => {
       const wave = Math.sin(u * 34 + 0.8 * Math.sin(y * 2 + u * 4))
-      return [-half + 0.02 + 0.022 * wave * (0.6 + 0.4 * u), y, z0 + s * reach(y) * u]
+      return [-half - 0.012 + 0.022 * wave * (0.6 + 0.4 * u), y, z0 + s * reach(y) * u]
     }
     const silk = (x: number, y: number) => {
-      const fold = clamp((x + half) / 0.045)
-      return shade(mix(0x4f8a64, 0xaed3b2, fold), 0.85 + 0.15 * ease(0, 2.5, y))
+      const fold = clamp((x + half + 0.032) / 0.045)
+      return shade(mix(0x3f7a55, 0x9cc9a4, fold ** 1.5), (inside ? 0.72 : 0.85) + 0.15 * ease(0, 2.5, y))
     }
-    for (const f of [false, true])
-      parts.push(sheet(110, 60, (u, v) => at(u, 0.03 + (head - 0.05) * v), silk, s > 0 !== f))
+    parts.push(sheet(110, 60, (u, v) => at(u, 0.03 + (head - 0.05) * v), silk, s > 0 === inside))
     // The frill, gathered in waves along the free edge.
-    for (const f of [false, true])
-      parts.push(
-        sheet(
-          7,
-          560,
-          (u, v) => {
-            const y = 0.03 + (head - 0.35) * v
-            const [x, , z] = at(1, y)
-            // Tight pleats at the seam that fall open and overlap toward the hem.
-            const p = v * 150 + 2.4 * Math.sin(v * 23) + 1.3 * Math.sin(v * 57)
-            const w = Math.sin(p)
-            const broad = 0.075 + 0.018 * Math.sin(v * 41)
-            return [
-              x + 0.034 * u * w + 0.012 * Math.sin(p * 2 + 1) * u * u,
-              y - 0.05 * u * u - 0.02 * u * Math.cos(p),
-              z + s * u * broad * (1 + 0.14 * w),
-            ]
-          },
-          (x, y) =>
-            shade(
-              mix(0x7fb08c, 0xd9ead6, clamp((x + half + 0.03) / 0.09)),
-              0.85 + 0.15 * ease(0, 2.5, y),
-            ),
-          s > 0 !== f,
-        ),
-      )
+    parts.push(
+      sheet(
+        7,
+        560,
+        (u, v) => {
+          const y = 0.03 + (head - 0.35) * v
+          const [x, , z] = at(1, y)
+          // Tight pleats at the seam that fall open and overlap toward the hem.
+          const p = v * 150 + 2.4 * Math.sin(v * 23) + 1.3 * Math.sin(v * 57)
+          const w = Math.sin(p)
+          const broad = 0.075 + 0.018 * Math.sin(v * 41)
+          return [
+            x + 0.034 * u * w + 0.012 * Math.sin(p * 2 + 1) * u * u,
+            y - 0.05 * u * u - 0.02 * u * Math.cos(p),
+            z + s * u * broad * (1 + 0.14 * w),
+          ]
+        },
+        (x, y) =>
+          shade(
+            mix(0x5f9672, 0xc6e0c6, clamp((x + half + 0.062) / 0.09)),
+            (inside ? 0.72 : 0.85) + 0.15 * ease(0, 2.5, y),
+          ),
+        s > 0 === inside,
+      ),
+    )
   }
-  return named('mat', fuse(...parts))
+  return named(inside ? 'lit curtain' : 'mat', fuse(...parts))
 }
 
 export function boudoir() {
@@ -1122,5 +1122,6 @@ export function boudoir() {
   put('chandelier', chandelier, 0, 0, middle)
   put('hoops', hoops, 0, 0, middle)
   put('sheers', sheers)
-  put('curtains', curtains)
+  put('curtains', () => curtains(true))
+  put('curtains-back', () => curtains(false))
 }

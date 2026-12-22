@@ -424,7 +424,7 @@ function turf(line: Line) {
 }
 
 // Room for the boudoir in the body of the house, in this file's coordinates.
-const nook = { x: 6.2, north: 315.42, floor: 0.37, top: 3.79, window: 317.33 }
+export const nook = { x: 6.2, north: 315.42, floor: 0.37, top: 3.79, window: 317.33 }
 function masses() {
   const [t1, t2, t3, t4] = top,
     [w1, w2, w3, w4] = half,

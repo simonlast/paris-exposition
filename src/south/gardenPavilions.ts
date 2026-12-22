@@ -185,6 +185,8 @@ function pavilionLalique() {
     hoop([-half - L.lip, half + L.lip, -depth - L.lip, L.lip], L.soffit, 0.13, L.lip + 0.2, cement),
   )
   whole('lalique-skylight', skylight, 0, 7.82, -depth / 2)
+  // Frosted panes under its bars. The sun reaches the ceiling only as daylight.
+  backedPane(0, 7.8, -depth / 2, 7.3, 0.03, 7.3, 0xb9c0ba)
   // The wings, each with a wall of three doors at its end.
   for (const s of both) {
     const [a, b] = [half - 0.02, half + W.out]

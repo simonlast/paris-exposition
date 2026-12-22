@@ -345,7 +345,63 @@ function strand(line: { a: number; r: number; w: number; h: number }[]) {
     true,
   )
 }
-const branch = (points: Point[], mirror: number) => {
+// The plate loses the last hand's breadth before the wall in shadow. A branch
+// that ends there, clear of the ribs, runs on into the moulding.
+function rooted(points: Point[]) {
+  const line = [...points]
+  for (const first of [true, false]) {
+    const [p, q] = first ? [line[0], line[1]] : [line[line.length - 1], line[line.length - 2]]
+    const a = angle(p[0]),
+      far = edge(a),
+      r = radius(p[1])
+    const rib = Math.abs(((a / turn / 11.25 + 100) % 1) - 0.5) * 11.25 * turn * r
+    if (r < far * 0.8 || r > far * 0.97 || rib < 0.13 || p[1] > q[1]) continue
+    const y = -Math.log((far * 0.99) / 4.7) / reach
+    const lean = clamp((p[0] - q[0]) / Math.max(1, q[1] - p[1]), -0.6, 0.6)
+    const end: Point = [p[0] + lean * (p[1] - y), y]
+    if (first) line.unshift(end)
+    else line.push(end)
+  }
+  return line
+}
+// The plate hides some ends behind a rib. A branch that stops short runs on the
+// way it was going, until it meets a rib or another branch.
+function joined(line: Point[], all: Point[][]) {
+  const pitch = 11.25 / (0.05 * 0.9965)
+  const beside = ([x, y]: Point) => {
+    const k = (x - 1018) / pitch - 0.5
+    if (Math.abs(k - Math.round(k)) * pitch < 9) return true
+    for (const other of all) {
+      if (other[0][0] === lineX && other[0][1] === lineY) continue
+      for (let i = 1; i < other.length; i++) {
+        const [a, b] = [other[i - 1], other[i]]
+        const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+        const t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))
+        if (Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) < 7) return true
+      }
+    }
+    return false
+  }
+  const [lineX, lineY] = line[0]
+  const out = [...line]
+  for (const first of [true, false]) {
+    const [p, q] = first ? [out[0], out[1]] : [out[out.length - 1], out[out.length - 2]]
+    const d = Math.hypot(p[0] - q[0], p[1] - q[1])
+    const [dx, dy] = [(p[0] - q[0]) / d, (p[1] - q[1]) / d]
+    for (let t = 0; t < 170; t += 3) {
+      const at: Point = [p[0] + dx * t, p[1] + dy * t]
+      if (!beside(at)) continue
+      if (t) {
+        if (first) out.unshift(at)
+        else out.push(at)
+      }
+      break
+    }
+  }
+  return out
+}
+const branch = (traced: Point[]) => {
+  const points = rooted(traced)
   const curve = new T.CatmullRomCurve3(
     points.map(([x, y]) => new T.Vector3(x, y, 0)),
     false,
@@ -355,7 +411,7 @@ const branch = (points: Point[], mirror: number) => {
   return strand(
     Array.from({ length: n + 1 }, (_, i) => {
       const p = curve.getPoint(i / n)
-      const a = angle(p.x) * mirror,
+      const a = angle(p.x),
         r = Math.min(radius(p.y), edge(a))
       // A branch spreads where it leaves a rib.
       const end = Math.min(i, n - i) / 5
@@ -372,15 +428,13 @@ export function ceilingBranches() {
     ...side.flatMap((l) => both.map((s) => [l, s] as const)),
     ...corner.map((l) => [l, 1] as const),
   ]
-  for (const [line, s] of drawn) {
-    parts.push(branch(line, s))
-    // Inferred: the pattern goes on once more, finer, toward the middle.
-    parts.push(
-      branch(
-        line.map(([x, y]) => [x, y + 885]),
-        s,
-      ),
-    )
+  const all = drawn.map(([l, s]) => l.map(([x, y]): Point => [s > 0 ? x : 2036 - x, y]))
+  // The pattern repeats toward the middle, so a branch can end on the next row.
+  const around = [0, 885, -885].flatMap((d) => all.map((l) => l.map(([x, y]): Point => [x, y + d])))
+  for (const line of all.map((l) => joined(l, around))) {
+    parts.push(branch(line))
+    // Inferred: the pattern goes on, finer each time, to the boss in the middle.
+    for (const d of [885, 1770]) parts.push(branch(line.map(([x, y]) => [x, y + d])))
   }
   for (let k = 0; k < 8; k++) {
     const a = (k - 3.5) * 11.25 * turn
@@ -520,7 +574,7 @@ export function ceilingBoss() {
 }
 // Panes lit by the day above them. Drawn at their own brightness.
 export function ceilingPanes() {
-  const glow = (x: number, z: number) => mix(0xbfab7e, 0xd9c79c, cloud(x * 0.9 + 4, z * 0.9))
+  const glow = (x: number, z: number) => mix(0xa89e84, 0xc4b99c, cloud(x * 0.9 + 4, z * 0.9))
   const parts = [
     sheet(
       64,
@@ -557,7 +611,7 @@ export function ceilingPanes() {
         parts.push(
           painted(g, (px, py, pz) => {
             const deep = clamp((roll(Math.hypot(px, pz)) + 0.008 - py) / 0.02)
-            return mix(0x93703a, 0xcba868, ease(0, 0.9, deep))
+            return mix(0x857048, 0xb9a274, ease(0, 0.9, deep))
           }),
         )
       }

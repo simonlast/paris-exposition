@@ -1,8 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { clearGround, foothold, groundHeight } from '../src/model.ts'
 import { lalique, laliqueInside } from '../src/south/gardenPavilionSites.ts'
 import { roll } from '../src/south/laliqueCeiling.ts'
+const grid = JSON.parse(readFileSync(new URL('../src/bounceGrid.json', import.meta.url), 'utf8'))
 
 const turn = (lalique.bearing * Math.PI) / 180
 // The pavilion's own axes: u to the right of its front, v out of the front.
@@ -83,4 +85,17 @@ test('The ceiling runs down to the walls and into the corners in one curve', () 
     assert.ok(fall >= 0 && Math.abs(fall - slope) < 0.06, `kink at ${r}`)
     slope = fall
   }
+})
+
+test('Collectionneur · the light of the boudoir moves with the house', async () => {
+  const { salon, moved } = await import('../src/south/hotelSites.ts')
+  const { nook } = await import('../src/south/collectionneur.ts')
+  const room = grid.rooms.find((r) => r.name === 'Boudoir of the Collectionneur')
+  // The middle of the room, 1.8 m in from its chimney wall.
+  const at = [salon.x + moved.x + salon.half[3] - 0.16 - 1.37 * 0.9, nook.window + moved.z]
+  const miss = Math.hypot(room.at[0] - at[0], room.at[2] - at[1])
+  assert.ok(
+    miss < 0.02,
+    `Set "at" of ${room.name} in src/bounceGrid.json to x ${at[0].toFixed(3)}, z ${at[1].toFixed(3)}`,
+  )
 })
