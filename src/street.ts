@@ -18,6 +18,7 @@ import { gloveShop, jourdainShop } from './eastStock.ts'
 import { herbst as herbstShop } from './herbst.ts'
 import { decorator } from './herbstPlan.ts'
 import { pleyelDisplay } from './pleyelDisplay.ts'
+import { devambez, duranton, paulRene } from './quayFronts.ts'
 import { quayWindow, insetShop, quayInset, quayShift, manuelFront } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
@@ -686,6 +687,9 @@ function block(
     if (!herbst && !furrierBack && !bare) room(3.72, 3.72, 0x443d36)
     if (southEast && !outer && index === 1) gloveShop(put, m, cube)
     if (southEast && outer && index === 5) jourdainShop(put, m, cube)
+    if (river && index === 1) paulRene(put, m, cube)
+    if (river && index === 4) devambez(put, m, cube)
+    if (side < 0 && sign < 0 && !outer && index === 4) duranton(put, m, cube)
     if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
