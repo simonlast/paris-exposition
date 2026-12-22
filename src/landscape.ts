@@ -5,7 +5,7 @@ import { backdrop } from './backdrop/index.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
-import { cone, flowerBed, lawn } from './gardens.ts'
+import { cone, flowerBed, lawn, looseHedge } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
@@ -45,6 +45,7 @@ import {
   lambertPosts,
   clockGrove,
   eastApron,
+  galleryHedges,
   inStation,
   northApron,
   westApron,
@@ -547,6 +548,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   coursBeds()
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
+  for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
   const oldElm = (t: Planting): Planting => {

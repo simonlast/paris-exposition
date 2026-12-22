@@ -9,12 +9,14 @@ import {
   type Seedling,
   type Species,
 } from './bedding.ts'
-import { blades, sward } from './gardens.ts'
+import { blades, hedge, sapling, sward } from './gardens.ts'
 import { moulding, type Section } from './ground/masonry.ts'
 import {
   annexEdge,
   annexFar,
   annexNear,
+  courtEdge,
+  courtFar,
   gardens,
   half,
   lawnEdge,
@@ -65,6 +67,7 @@ function ground(rows: number[], edge: (v: number) => Point, sink = 0) {
 const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.3, 4.9, 4, 2]
 const rows = [...lawnRows.map((v) => -v), 0, ...lawnRows.slice().reverse()]
 const annexRows = [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear]
+const courtRows = [courtFar, -47, -43.5, -38.5, -34, -31.4, -30.15, -28, annexFar]
 const closer = (rows: number[]) =>
   rows.flatMap((v, i) => {
     if (!i) return [v]
@@ -229,7 +232,20 @@ export function lambert() {
     sward('lambert-' + garden.name, () => ground(closer(rows), edge))
     sward('lambert-annex', () => ground(closer(annexRows), annexEdge))
     kerb('lambert-kerb-' + garden.name, kerbRun(rows, edge))
-    kerb('lambert-kerb-annex', kerbRun([annexFar, annexNear], annexEdge))
+    if (garden.side < 0) kerb('lambert-kerb-annex', kerbRun([annexFar, annexNear], annexEdge))
+    else {
+      relief('lambert-court', () => ground(closer(courtRows), courtEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-court', () => ground(closer(courtRows), courtEdge))
+      const [near, far] = annexEdge(annexNear)
+      kerb('lambert-kerb-court', [
+        [near, annexNear],
+        [near, annexFar],
+        ...kerbRun(courtRows, courtEdge).slice(0, -1),
+        [far, annexNear],
+        [near, annexNear],
+      ])
+      mow(courtFar, annexFar, courtEdge)
+    }
     mow(-half, half, edge)
     mow(annexFar, annexNear, annexEdge)
     // A walk of long slabs, a little uneven, lies between the street kerb
@@ -328,6 +344,43 @@ const tall = (kind: 'olive' | 'bronze', at: [u: number, v: number, size: number,
     })),
   )
 
+// The far side of the pavilion's lawn from the south, A45568S. A clipped
+// hedge carries the line of the trellis on along the edge of the octagon.
+// Loose shrubs stand behind it, and a dense russet thicket, taller than a man could
+// clip. Its species is inferred.
+function glovePavilionLawn() {
+  const from: Point = [31.7, -25.8],
+    to: Point = [36.9, -31]
+  const u = (from[0] + to[0]) / 2,
+    v = (from[1] + to[1]) / 2
+  group(u, 0, v, -45, () => hedge(0, 0, Math.hypot(to[0] - from[0], to[1] - from[1]), 0.8, 1.18, turf(u, v) - 0.04))
+  tall('olive', [
+    [31.2, -27.2, 0.85, 0.72],
+    [33.1, -28.9, 0.8, 0.62],
+    [35.2, -31.3, 0.75, 0.56],
+    [36.3, -32.6, 0.7, 0.5],
+    // Behind the far trellis of the great lawn, close to the archer.
+    [33.9, -6.6, 0.95, 1.02],
+    [33.1, -8, 0.9, 0.9],
+  ])
+  tall('bronze', [
+    [30.6, -26.3, 0.8, 0.7],
+    [32.1, -28.2, 0.85, 0.74],
+    [34.3, -30.2, 0.75, 0.54],
+    [34.6, -5.2, 0.8, 0.72],
+  ])
+  for (const [u, v, h, width] of [
+    [30.2, -28.8, 6.8, 0.9],
+    [31.2, -29, 5, 1.05],
+    [29.4, -28.4, 5.1, 1],
+    [30.4, -28.1, 4.4, 1.1],
+  ] as const)
+    sapling(u, v, h, width, turf(u, v) - 0.3)
+  // Low and spreading, at the kerb before the hedge, and twiggy by the archer.
+  shrubs('privet', [35.7, -28.1], [37, -29.4], 6, { size: 1.15, depth: 0.7, uneven: 0.2 })
+  shrubs('privet', [34.9, -8.9], [35.9, -7.4], 5, { size: 0.95, depth: 0.6, uneven: 0.25 })
+}
+
 const scarlet = [0x9c2b22, 0x8c2220, 0xb04030],
   salmon = [0xc6634a, 0xd98466, 0xb8503a, 0xe0a486]
 export function lambertPlanting() {
@@ -394,6 +447,7 @@ export function lambertPlanting() {
       ])
     }
     shrubs('laurel', [21.3, -2.7], [21.3, 2.7], 15, { size: east ? 0.62 : 0.4, depth: 0.3, uneven: 0.3 })
+    if (east) glovePavilionLawn()
     // A47096S, behind the annex and round the recess: airy shrubs of three
     // to four metres, olive to the west and reddish in the middle.
     const [behind, screen] = [-25.35, -24.75]

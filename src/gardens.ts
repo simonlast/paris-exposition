@@ -257,6 +257,31 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
   grow('box', tiles)
 }
 
+// A hedge nobody has clipped since spring: a dense heart, then whips of uneven
+// height that lean out over a strip of long grass on its eastern side.
+export function looseHedge(x: number, from: number, to: number, w: number, h: number) {
+  const r = dice(x, from)
+  hedge(x, (from + to) / 2, w * 0.72, to - from - 0.2, h * 0.72)
+  const whips: Seedling[] = []
+  const n = Math.round((to - from) / 0.21)
+  for (const side of [-1, 0, 1])
+    for (let i = 0; i < n; i++) {
+      const z = from + ((i + 0.5 + 0.6 * (r() - 0.5)) / n) * (to - from)
+      whips.push({
+        x: x + side * 0.27 * w + 0.12 * (r() - 0.5),
+        y: 0,
+        z,
+        size: 1 + 0.3 * r(),
+        // Growth comes in swells, not whip by whip.
+        height: (h / 1.2) * (0.9 + 0.12 * swell(x, 0, z) + 0.2 * r()) * (side ? 0.94 : 1),
+        turn: Math.PI / 2 + (r() > 0.5 ? Math.PI : 0) + 0.7 * (r() - 0.5),
+        tilt: new T.Vector3(0.16 * side + 0.14 * (r() - 0.5), 1, 0.16 * (r() - 0.5)).normalize(),
+      })
+    }
+  grow('quickset', whips)
+  roughGrass([x + w / 2 - 0.12, x + w / 2 + 0.5, from - 0.2, to + 0.3], 0.01, { east: true })
+}
+
 // Clipped cones of yew beside the doors and along the avenue.
 export const topiary: Planting[] = []
 function planted(x: number, z: number, h: number, y: number): Planting {
@@ -272,6 +297,10 @@ export function cone(x: number, z: number, radius: number, h: number, y = 0) {
 // bare gaps and a thin leader. A47095 shows five beside La Maîtrise.
 export function conifer(x: number, z: number, radius: number, h: number, y = 0) {
   topiary.push({ ...planted(x, z, h, y), width: ((radius / h) * 12.9) / 2.6, fir: true })
+}
+// A young loose tree of small leaves. The width is a share of the grown form's.
+export function sapling(x: number, z: number, h: number, width = 1, y = 0) {
+  topiary.push({ ...planted(x, z, h, y), height: h, width, elm: true })
 }
 
 // Clipped box around the rim of a terrace, `t` wide, breaking over the edge.
