@@ -155,10 +155,11 @@ test('Portal cheek carries the same physical leaf and slope into the next repeat
     const ny = Math.round(0.98 / (position.getY((h - 1) * (w + 1)) - position.getY(h * (w + 1))))
     let slope = 0,
       pairs = 0
+    // Stay clear of the smooth margin beside the opening.
     const a = new T.Vector3(),
       b = new T.Vector3()
     for (let y = 4; y < ny - 7; y++)
-      for (let x = 5; x < w - nx - 5; x++) {
+      for (let x = 12; x < w - nx - 12; x++) {
         const i = (h - y) * (w + 1) + x
         a.fromBufferAttribute(normal, i)
         slope = Math.max(slope, Math.hypot(a.x, a.y))
