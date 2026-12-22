@@ -1,0 +1,394 @@
+// The two halls of Sèvres and the court between them, in metres. The plan is
+// read from the vertical air photograph of 24 May 1925. The heights and the
+// corners of the south faces come from A45501S, A45520S and A45583S solved
+// together. They agree with the plan within half a metre.
+import * as T from 'three'
+import { backedPane, beam, both, box, group, relief } from '../kit.ts'
+import { inscription } from '../lettering.ts'
+import { blooms, ease, fuse, hedge, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { fit, garden, hall, piers } from './sevresSites.ts'
+import { mix, noise, white } from './faience.ts'
+
+const wide = hall.long / 2,
+  half = hall.deep / 2
+const lip = 4.86,
+  top = 6.02,
+  dado = 2.95
+const bronze = 0x4a3f30
+type P2 = [x: number, z: number]
+// Eight sides, the two ends bowed. South face first, then round by the east.
+function outline(out = 0): P2[] {
+  const w = wide + out,
+    d = half + out,
+    [cx, cz] = hall.cut
+  const end = (s: number): P2[] =>
+    Array.from({ length: 13 }, (_, i) => {
+      const t = (i / 12) * 2 - 1
+      return [s * (w + 0.42 * (1 - t * t)), -s * t * (d - cz)]
+    })
+  return [[cx - w, d], [w - cx, d], ...end(1), [w - cx, -d], [cx - w, -d], ...end(-1), [cx - w, d]]
+}
+const run = (path: P2[]) => {
+  const at = [0]
+  for (let i = 1; i < path.length; i++)
+    at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
+  return at
+}
+// Lime wash over staff, darker where rain runs off the ledge.
+function wash(s: number, y: number, ledge: number) {
+  const below = ledge - y
+  const run = below > 0 ? 0.3 * ease(0.5, 0.85, noise(s * 3.1, 3)) * Math.exp(-below * 1.6) : 0
+  const joint = Math.abs(((s + 0.5) % 1.02) - 0.5) < 0.012 ? 0.2 : 0
+  const foot = 0.22 * ease(0.5, 0, y) * noise(s * 2, y * 5)
+  return mix(
+    0xf1ece1,
+    0x8f887a,
+    run + joint + foot + 0.16 * noise(s * 0.6, y * 0.9) + 0.1 * noise(s * 7, y * 7),
+  )
+}
+// A wall that follows `path`, reeded where `reed` is more than nothing.
+function along(path: P2[], y0: number, y1: number, ledge: number, reed = 0, skip?: (x: number, z: number) => boolean) {
+  const at = run(path),
+    parts: T.BufferGeometry[] = []
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1], path[i]],
+      l = at[i] - at[i - 1]
+    if (l < 1e-6 || skip?.((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue
+    const n: P2 = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l],
+      ribs = Math.max(1, Math.round(l / 0.17))
+    const nu = reed ? ribs * 6 : Math.max(1, Math.round(l / 0.25))
+    parts.push(
+      sheet(
+        nu,
+        reed ? 3 : 6,
+        (u, v) => {
+          // Round reeds with a narrow groove between them.
+          const lift = reed * (Math.abs(Math.sin(Math.PI * u * ribs)) ** 0.5 - 1)
+          return [a[0] + (b[0] - a[0]) * u + n[0] * lift, y0 + (y1 - y0) * v, a[1] + (b[1] - a[1]) * u + n[1] * lift]
+        },
+        (x, y, z) => {
+          const s = at[i - 1] + Math.hypot(x - a[0], z - a[1])
+          const groove = reed && Math.abs(((s - at[i - 1]) / l) * ribs % 1 - 0.5) > 0.42 ? 0.12 : 0
+          return mix(wash(s, y, ledge), 0x807868, groove)
+        },
+      ),
+    )
+  }
+  return fuse(...parts)
+}
+function plate(path: P2[], y: number, paint: number, down = false) {
+  const g = new T.ShapeGeometry(new T.Shape(path.map(([x, z]) => new T.Vector2(x, -z)))).rotateX(-Math.PI / 2)
+  if (down) g.scale(1, -1, 1).index!.array.reverse()
+  return painted(g.translate(0, y, 0), paint)
+}
+const porch = 4.5
+const inPorch = (x: number, z: number) => x < -wide + 0.02 && Math.abs(z) < porch + 0.3
+function shell() {
+  const face = outline(),
+    edge = outline(0.36),
+    inner = outline(-0.24)
+  const g = fuse(
+    along(face, 0, dado, lip, 0.009, inPorch),
+    along(outline(0.03), dado, dado + 0.05, lip, 0, inPorch),
+    along(face, dado + 0.05, lip, lip, 0, inPorch),
+    // The ledge throws the shadow line; the fascia stands flush with the wall.
+    along(edge, lip, lip + 0.1, lip + 0.1),
+    plate(edge, lip, 0xcfc8b9, true),
+    plate(edge, lip + 0.1, 0xe6e0d3),
+    along(outline(0.02), lip + 0.1, top, top),
+    along([...inner].reverse(), top - 0.42, top, top),
+    plate(inner, top - 0.42, 0x8d897f),
+  )
+  // Coping of the fascia, a strip that follows the plan.
+  const rim = outline(0.05)
+  const cap = sheet(
+    rim.length - 1,
+    1,
+    (u, v) => {
+      const i = Math.round(u * (rim.length - 1)),
+        q = v > 0.5 ? inner[i] : rim[i]
+      return [q[0], top, q[1]]
+    },
+    0xe9e4d8,
+  )
+  return fuse(g, cap)
+}
+// Flowered faience panel, 1.5 by 2.7 m.
+function panel(flowers: (x: number, y: number) => number) {
+  const n = 1.5,
+    h = 2.7
+  return sheet(
+    62,
+    108,
+    (u, v) => {
+      const x = (u - 0.5) * n,
+        y = v * h
+      return [
+        x,
+        y,
+        0.02 * flowers(x, y) * ease(0, 0.03, Math.min(u, 1 - u)) * ease(0, 0.02, Math.min(v, 1 - v)),
+      ]
+    },
+    (x, y) => mix(white, 0x9fb4c4, 0.32 * (1 - flowers(x, y))),
+  )
+}
+// Local -x faces the court. Two round columns carry the bowed fascia before a
+// deep porch. Its door and the tiles beside it are inferred.
+function porchFront(flowers: (x: number, y: number) => number) {
+  const y = garden.floor * fit.scale,
+    back = -wide + 2.1
+  const cheek = () =>
+    turned(
+      [
+        [0.7, 0],
+        [0.7, lip],
+      ],
+      40,
+      (x, h, z) => wash(8 + Math.atan2(x, z) * 0.7, h, lip),
+    )
+  for (const s of both) relief('sevres-cheek', cheek, -wide + 0.62, 0, s * (porch + 0.12), 1, 1, 1, 0xffffff)
+  const column = () =>
+    turned(
+      [
+        [0.4, 0],
+        [0.4, 0.16],
+        [0.34, 0.18],
+        [0.335, lip - y - 0.14],
+        [0.4, lip - y - 0.12],
+        [0.4, lip - y],
+      ],
+      36,
+      (x, h, z) => wash(2 + Math.atan2(x, z) * 0.34, h + y, lip),
+    )
+  for (const s of both) relief('sevres-column', column, -wide - 0.02, y, s * 1.6, 1, 1, 1, 0xffffff)
+  box(back + 0.15, 0, 0, 0.3, lip, 2 * porch + 0.6, 0xe9e3d6)
+  box(-wide + 1, 0, 0, 2.6, y, 2 * porch + 1, 0xd9d2c4)
+  box(-wide + 1, lip - 0.05, 0, 2.6, 0.05, 2 * porch + 1, 0xd8d2c5)
+  box(back - 0.03, y, 0, 0.1, 3.3, 3, 0x22211e)
+  for (const z of [-1.5, -0.75, 0, 0.75, 1.5]) box(back - 0.1, y, z, 0.07, 3.3, 0.07, bronze)
+  for (const h of [0.02, 0.9, 2.45, 3.25]) box(back - 0.1, y + h, 0, 0.06, 0.06, 3.05, bronze)
+  for (const z of [-1.12, -0.37, 0.37, 1.12]) backedPane(back - 0.09, y + 0.96, z, 0.03, 2.25, 0.68, 0x4a5a5c)
+  for (const s of both) {
+    relief('sevres-panel', () => panel(flowers), back - 0.02, y + 0.5, s * 3.05, 1, 1, 1, 0xffffff, 90)
+    for (const h of [0.36, 3.2]) box(back - 0.04, y + h, s * 3.05, 0.12, 0.14, 1.9, white)
+  }
+}
+function skylight(x: number, z: number, w: number, d: number, turn = 0) {
+  const y = top - 0.42
+  group(x, 0, z, turn, () => {
+    box(0, y, 0, w, 0.34, d, 0xe4dfd3)
+    backedPane(0, y + 0.34, 0, w - 0.2, 0.05, d - 0.2, 0xaab4b1)
+    const n = Math.max(2, Math.round(w / 0.7))
+    for (let i = 0; i <= n; i++) box((i / n - 0.5) * (w - 0.2), y + 0.34, 0, 0.05, 0.09, d - 0.1, 0xd9d4c8)
+  })
+}
+export function sevresHall(side: number, flowers: (x: number, y: number) => number) {
+  group(0, 0, 0, side > 0 ? 0 : 180, () => {
+    relief('sevres-shell', shell, 0, 0, 0, 1, 1, 1, 0xffffff)
+    porchFront(flowers)
+    // Roof lights of the air photograph. None shows above the fascia from the
+    // ground. The stepped roof behind them in A45583S stands further north.
+    if (side > 0) {
+      skylight(-2.35, -0.3, 7.2, 3.1)
+      skylight(-2.3, 4.6, 5.8, 3.2)
+      skylight(-2.3, -5.2, 5.8, 4.2)
+      for (const z of [-4.4, 4.7]) skylight(5.4, z, 3.5, 2.8)
+      skylight(-7.3, -3.9, 2, 2)
+    } else {
+      box(0.35, top - 0.42, 0, 8.3, 0.3, 8.3, 0xe4dfd3)
+      skylight(0.35, 0, 7.1, 7.1)
+      for (const u of both) for (const v of both) skylight(0.35 + u * 6.4, v * 5, 2.4, 2.3, 45)
+      for (const v of both) skylight(0.35, v * 5.75, 4.6, 2.1)
+    }
+  })
+}
+
+const swag = (a: V3, b: V3, sag: number) => {
+  const at = (t: number): V3 => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t),
+    a[2] + (b[2] - a[2]) * t,
+  ]
+  const n = 14
+  for (let i = 0; i < n; i++) beam(...at(i / n), ...at((i + 1) / n), 0.036, 0.05, 0x2b2a27)
+}
+// The board of A45583S, before the middle opening to the south.
+function board(z: number) {
+  const y = garden.floor * fit.scale
+  box(0, y, z, 1.5, 0.95, 0.09, 0xe8e2d5)
+  for (const [text, line, w, h] of [
+    ['MANUFACTURE NATIONALE', 0.8, 1.16, 0.065],
+    ['DE', 0.7, 0.08, 0.05],
+    ['SEVRES', 0.57, 0.36, 0.07],
+    ['ENTREE', 0.4, 0.5, 0.1],
+    ['PAR', 0.28, 0.13, 0.05],
+    ['LE PAVILLON DE DROITE', 0.14, 1.12, 0.065],
+  ] as const)
+    relief('sevres-word-' + text, () => painted(inscription(text), 0x3d3a35), 0, y + line, z + 0.047, w, h, 0.012, 0xffffff)
+  // Accents of SÈVRES and ENTRÉE.
+  box(-0.1, y + 0.615, z + 0.047, 0.03, 0.01, 0.01, 0x3d3a35, 0, 0, -0.5)
+  box(0.12, y + 0.462, z + 0.047, 0.04, 0.012, 0.01, 0x3d3a35, 0, 0, 0.5)
+}
+// Everything on the raised floor. Its middle is the group's.
+export function sevresTerrace() {
+  const y = garden.floor * fit.scale,
+    pave = 0xe7e0d2
+  for (const s of both) {
+    const z = s * piers.z
+    for (const x of piers.x) {
+      relief(
+        'sevres-pier',
+        () => {
+          const w = 0.55
+          const sides = [0, 1, 2, 3].map((k) =>
+            sheet(
+              8,
+              12,
+              (u, v) => [(u - 0.5) * w, 1.88 * v, w / 2],
+              (q, h) => wash(q + k * 3 + 1, h, 1.88),
+            ).rotateY((k * Math.PI) / 2),
+          )
+          return fuse(...sides, slab(0, 1.87, 0, w, 0.012, w, 0xe9e4d8))
+        },
+        x,
+        y,
+        z,
+        1,
+        1,
+        1,
+        0xffffff,
+      )
+      // Iron hooks for the chains on one cheek.
+      for (const e of both) box(x + e * 0.3, y + 0.9, z + s * 0.08, 0.07, 0.24, 0.12, 0x24231f)
+    }
+    piers.x.slice(1).forEach((x, i) => {
+      const from = piers.x[i]
+      swag([from + 0.33, y + 1.05, z + s * 0.08], [x - 0.33, y + 1.05, z + s * 0.08], 0.36)
+      // Clipped evergreen closes every opening but the middle one.
+      if (Math.abs(from + x) > 1) hedge((from + x) / 2, y, z - s * 0.62, x - from, 0.68, 0.5)
+    })
+  }
+  board(piers.z - 0.1)
+  // Bowl of red pelargoniums on a post behind the board, A45520S.
+  relief(
+    'sevres-bowl',
+    () =>
+      turned(
+        [
+          [0.2, 0],
+          [0.17, 0.9],
+          [0.22, 0.95],
+          [0.42, 1.12],
+          [0.45, 1.24],
+          [0.4, 1.24],
+          [0, 1.18],
+        ],
+        32,
+        white,
+      ),
+    0,
+    y,
+    piers.z - 0.75,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
+  blooms(0, y + 1.2, piers.z - 0.75, 0.8, 0.42, 0.7, [0xb93a30, 0xc64f3d, 0xd9705f], true)
+  // Four beds with a step in their inner corner and a clipped cone in each step.
+  const walled = (x: number, z: number, w: number, d: number) => box(x, y, z, w, 0.4, d, white)
+  for (const u of both)
+    for (const v of both) {
+      const e = 0.3
+      walled(u * 7.05, v * 7.55, 8.1, e)
+      walled(u * 3.1, v * 6.4, e, 2.6)
+      walled(u * 4.1, v * 5.2, 2.3, e)
+      walled(u * 5.1, v * 3.6, e, 3.5)
+      walled(u * 7.05, v * 2, 4.2, e)
+      box(u * 7.1, y, v * 4.7, 4, 0.3, 5.2, 0x5a4a37)
+      box(u * 4.2, y, v * 6.4, 2, 0.3, 2.2, 0x5a4a37)
+      hedge(u * 7, y + 0.28, v * 7.1, 7.6, 0.5, 0.5)
+      hedge(u * 7.1, y + 0.28, v * 6.3, 3.8, 0.42, 0.9)
+      blooms(u * 7.1, y + 0.3, v * 5.1, 3.6, 0.4, 0.9, [0xe9e4d8, 0xd98f7d, 0xc64f3d])
+      blooms(u * 7.1, y + 0.3, v * 3.9, 3.6, 0.36, 0.8, [0x7d86b8, 0xe9e4d8])
+      blooms(u * 4.3, y + 0.3, v * 6.2, 1.8, 0.36, 0.8, [0xe9e4d8, 0xd98f7d])
+      for (let i = 0; i < 6; i++) planting('ball', u * (5.6 + i * 0.66), y + 0.3, v * 2.5, 0.46, 0.46, 0.46)
+      box(u * 4.1, y, v * 4.35, 0.66, 0.5, 0.66, pave)
+      planting('cone', u * 4.1, y + 0.45, v * 4.35, 0.85, 1.35, 0.85)
+    }
+}
+
+// Tricolour hanging slack on a white pole with a tiled foot. `reach` is how far
+// the cloth stands out. Crop of A46215S; the foot is hidden in the others.
+function flagpole() {
+  const h = 11
+  const tiles = [0x9a7f5a, 0x7d8a74, 0xa8553c, 0x5c6f80, 0xc3a878, 0x8c4a38]
+  const parts: T.BufferGeometry[] = [
+    turned(
+      [
+        [0.13, 0],
+        [0.13, 3.1],
+        [0.09, 3.14],
+        [0.05, h],
+        [0, h],
+      ],
+      20,
+      (x, y, z) => {
+        if (y > 3.11) return 0xe9e6de
+        const row = Math.floor(y / 0.12),
+          col = Math.floor((Math.atan2(x, z) / Math.PI + 1) * 4)
+        return tiles[(row * 5 + col * 3 + ((row * col) % 4)) % 6]
+      },
+    ),
+    slab(0, h, 0, 0.3, 0.04, 0.3, 0xd9d4c8),
+  ]
+  for (let k = 0; k < 26; k++)
+    parts.push(
+      turned(
+        [
+          [0.1315, k * 0.12 - 0.004],
+          [0.1315, k * 0.12 + 0.004],
+        ],
+        20,
+        0xcfc6b3,
+      ),
+    )
+  // Bands run down the hoist as the cloth folds on itself.
+  const long = 3.3,
+    hoist = 2.1
+  const at = (u: number, v: number): V3 => {
+    const l = u * long,
+      fall = l * 0.92,
+      out = 0.62 * Math.sin(Math.min(1, u * 1.15) * 1.5) * (0.35 + 0.65 * v)
+    const fold = 0.13 * Math.sin(l * 2.2 + v * 9) * Math.min(1, u * 5)
+    return [0.06 + out * 0.9 + fold * 0.35, h - 0.35 - hoist * (1 - v) * (1 - 0.72 * u) - fall, fold]
+  }
+  for (const [u0, u1, tone] of [
+    [0, 1 / 3, 0x2f3f66],
+    [1 / 3, 2 / 3, 0xe8e4da],
+    [2 / 3, 1, 0xa83a30],
+  ])
+    for (const back of [false, true])
+      parts.push(
+        sheet(
+          14,
+          22,
+          (u, v) => {
+            const [x, y, z] = at(u0 + (u1 - u0) * u, v)
+            return [x, y, z + (back ? -0.004 : 0.004)]
+          },
+          (x, y, z) => mix(tone, 0x1c1a1a, 0.22 * noise(x * 5 + 3, y * 2) + (z < 0 ? 0.08 : 0)),
+          back,
+        ),
+      )
+  return fuse(...parts)
+}
+// Places solved from A45501S, A45520S and A45583S, and the southern one from
+// A46215S with the same height.
+export function sevresFlags() {
+  for (const [x, z, bearing] of [
+    [10, 259.4, 20],
+    [12.3, 293.6, 60],
+  ])
+    relief('sevres-flag', flagpole, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff, bearing)
+}

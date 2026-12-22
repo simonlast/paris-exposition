@@ -140,6 +140,23 @@ const victorAvenue: [number, number][] = [
   [-243.6, -26],
 ]
 
+const sevresIsland: [number, number][] = [
+  [-19.5, 252.4],
+  [17.9, 252.4],
+  [26.6, 256.4],
+  [30.4, 261.5],
+  [31.2, 267.2],
+  [30.4, 272.5],
+  [27, 276.5],
+  [17.2, 281],
+  [-18.8, 281],
+  [-24.5, 278.8],
+  [-29.5, 275],
+  [-32.4, 267.2],
+  [-30.4, 259.4],
+  [-27.8, 256.6],
+]
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
@@ -168,8 +185,10 @@ export function roadway(x: number, z: number) {
   const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
   const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
   const south = box(x, z, -10, 10.3, 296, 478)
-  const garden = box(x, z, -30, 29.5, 254.5, 277.5, 2)
-  const basin = Math.hypot(x + 0.6, z - 292) - 7.6
+  // Its kerb runs before the urns and tapers to the ends of the two halls, as
+  // the aerial shows it. The basin is that of sevresSites.ts.
+  const garden = polygon(x, z, sevresIsland)
+  const basin = Math.hypot(x + 0.8, z - 294.03) - 8.45
   const middle = Math.max(sweep(sweep(sweep(avenue, oval, 8), mouth, 6), south, 6), -garden, -basin)
   // It forks in front of the Cour des Métiers. The island keeps its point.
   const east = lane(
