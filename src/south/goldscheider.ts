@@ -70,29 +70,7 @@ function hull() {
         0xe6e1d4,
       ).translate(i * 3.37, 0, 0.4),
     )
-    add(slab(i * 3.44, 1.7, 0.33, 0.27, 1.5, 0.27, 0x3a3b3c))
-    const name = i > 0 ? 'EVOLUTION' : 'LA·STELE'
-    ;[...name].forEach((c, k) => {
-      if (c === '·')
-        return add(
-          painted(
-            new T.CircleGeometry(0.025, 10).translate(
-              i * 3.44,
-              3.1 - ((k + 0.5) / name.length) * 1.36,
-              0.47,
-            ),
-            0xf1ede2,
-          ),
-        )
-      const h = 0.118,
-        y = 3.06 - ((k + 1) / name.length) * 1.32
-      add(...words(c, 0, y, 0.1, h, 0.02, 0xf1ede2).map((g) => g.translate(i * 3.44, 0, 0.47)))
-      add(
-        ...words(c, 0, y, 0.1, h, 0.02, 0xf1ede2).map((g) =>
-          g.rotateY((i * Math.PI) / 2).translate(i * 3.58, 0, 0.33),
-        ),
-      )
-    })
+    add(slab(i * 3.44, 1.7, 0.5, 0.27, 1.5, 0.27, 0x2b2c2d))
     // Side wing with the corner cut for the porch.
     const a: [number, number] = [3.648, -0.582],
       b: [number, number] = [wide, -0.582 - (wide - 3.648)]

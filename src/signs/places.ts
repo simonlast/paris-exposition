@@ -1,5 +1,9 @@
-import { group } from '../kit.ts'
+import { group, within } from '../kit.ts'
+import { coursFrames } from '../cours/index.ts'
+import { shop } from '../south/goldscheiderSites.ts'
+import { poland as polish } from '../cours/poland.ts'
 import { form, site } from '../south/louvreSites.ts'
+import { czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
 import { inscribe } from './relief.ts'
 
@@ -17,6 +21,36 @@ function louvre() {
       })
   })
 }
+function goldscheider() {
+  const k = shop.scale
+  group(shop.x, 0, shop.z, 0, () =>
+    group((shop.front - shop.x) * k, 0, 0, 270, () => {
+      for (const i of [-1, 1]) {
+        // A thin film sits just off the box, on its front and both flanks.
+        const [key, make] =
+          i > 0 ? (['evolution', evolution] as const) : (['la-stele', laStele] as const)
+        const x = i * 3.44 * k,
+          y = 1.7 * k,
+          z = 0.5 * k,
+          half = 0.135 * k + 0.002
+        inscribe(key, make, x, y, z + half)
+        for (const side of [-1, 1]) inscribe(key, make, x + side * half, y, z, undefined, side * -90)
+      }
+    }),
+  )
+}
+function cours() {
+  const frames = coursFrames()
+  within(frames.czech, () => {
+    for (const s of [-1, 1]) inscribe('czech', czechName, s * 5.32, 2.55, -3.75, 0xe2dac6)
+  })
+  within(frames.poland, () => {
+    inscribe('poland-front', polandFront, 0.02, 4.63, 0)
+    group(0, 0, polish.gate, 180, () => inscribe('poland-gate', polandGate, 0.26, 4.62, 0.15))
+  })
+}
 export function placeSigns() {
   louvre()
+  goldscheider()
+  cours()
 }

@@ -8,10 +8,11 @@ import {
   gantProw,
   gantRoof,
   gantTile,
-  gantTitle,
   roofHeight,
 } from './gantFace.ts'
 import type { Place } from './model.ts'
+import { gantName, gantStair } from './signs/gant.ts'
+import { inscribe } from './signs/relief.ts'
 
 // A47967S, A47096S, A45593S and La Construction moderne, 4 Oct 1925.
 // Long faces look across and away from the avenue. +Z is the rear stair.
@@ -28,9 +29,6 @@ const ochre = 0xcdbb9a,
   face = 0xf2ede2,
   coping = 0xb7ab95,
   bar = 0x6b6962
-function title(y: number, z: number, scale = 1) {
-  relief('gant-title', gantTitle, 0, y, z + 0.009, scale, 1, 1, goldLeaf)
-}
 
 // Pressed tiles between the plinth and the coping. `columns` counts half tiles
 // and `first` says whether the leftmost shows the left half.
@@ -99,7 +97,7 @@ function caseFront(north: boolean) {
     drum(u, y, 0.33, 0.07, 0.03, ochre, 12)
     oval(u, y + 0.165, 0.33, 0.31, 0.31, 0.31, 0xf6f2e8)
   }
-  title(3.846, 0.549)
+  inscribe('gant', gantName, 0, 3.846, 0.549, edge)
   relief(
     'gant-' + (north ? 'leap' : 'ridge'),
     () => gantPainting(north),
@@ -163,7 +161,7 @@ function entrance() {
   }
   box(0, 1.836, 1.111, 1.176, 1.863, 0.397, coffee)
   for (let i = -4; i <= 4; i++) box(i * 0.24, 1.86, 1.313, 0.194, 1.27, 0.067, plaster)
-  title(3.363, 1.303, 0.669)
+  inscribe('gant-stair', gantStair, 0, 3.363, 1.303, edge)
   // One continuous curved soffit and a narrow lip. Leave the slots
   // between the eleven parapet blocks open, as in the avenue oblique.
   relief('gant-hood', gantHood, 0, 3.635, 0, 1, 0.342, 1, coffee)

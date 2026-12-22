@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
-import { Form, letters, type XYZ } from './form.ts'
+import { Form, type XYZ } from './form.ts'
 import { czechSite } from './plan.ts'
 
 // Czechoslovakia, Josef Gočár. Fitted jointly to A45401S, A46201 and plate
@@ -325,8 +325,6 @@ function wings(f: Form) {
     f.box(mid, 2.43, (front + body.back) / 2, out - body.half, 0.72, front - body.back, 0.012)
     f.use('stone', cement, 0.9)
     f.box(mid, 0, (front + body.back) / 2 + 0.2, out - body.half, 0.14, front - body.back + 0.4, 0.01)
-    f.use('metal', 0xc4b48a)
-    letters(f, 'REPUBLIQUE TCHECOSLOVAQUE', s * 5.32, 2.55, front + 0.012, 3.24, 0.17, 0.026, 0.02)
   }
   // Entrance on the right, its middle leaves folded open.
   f.use('stone', shadow)

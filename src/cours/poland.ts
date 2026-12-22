@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { sculpt, standing } from './figure.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
-import { Form, letters, type XYZ } from './form.ts'
+import { Form, type XYZ } from './form.ts'
 
 // République polonaise, Józef Czajkowski. Fitted jointly to A45677 (avenue
 // front), A45411S (rear gate) and A45678S (court). x runs right across the
@@ -462,9 +462,6 @@ function front(f: Form) {
   f.box(0, head + 1.03, -0.42, 2 * b + 0.05, top - head - 1.03, 0.88, 0.016)
   f.use('plaster', 0x918877)
   f.box(0, head + 1.005, -0.42, 2 * b - 0.03, 0.03, 0.8)
-  f.use('metal', 0x39352c)
-  letters(f, 'REPVBLIQVE', 0.02, 4.63, 0.004, 5.22, 0.27, 0.036, 0.014)
-  letters(f, 'POLONAISE', 0.02, 4.27, 0.004, 5.22, 0.27, 0.036, 0.014)
   f.use('plaster', bright)
   f.box(0, top, -0.42, 2 * b - 0.2, 0.05, 0.7)
   for (const [i, n] of [13, 10, 7, 4, 1].entries())
@@ -688,9 +685,6 @@ function gate(f: Form) {
       f.tri(tip(a, 0.2, 0), tip(a - spread, reach, 0), tip(a, reach * 0.98, 0.075))
       f.tri(tip(a, 0.2, 0), tip(a, reach * 0.98, 0.075), tip(a + spread, reach, 0))
     }
-    f.use('metal', gilt)
-    letters(f, 'REPVBLIQVE', c, 4.62, 0.156, 3.4, 0.27, 0.036, 0.014)
-    letters(f, 'POLONAISE', c, 4.16, 0.156, 3.4, 0.27, 0.036, 0.014)
     f.use('stone', 0xe0d9cb)
     for (let i = 0; i < 3; i++) f.box(c, (i * base) / 3, 0.62 - i * 0.32, 5.6, base / 3, 1.7, 0.012)
     // Two lower steps down to the gravel of the court.
