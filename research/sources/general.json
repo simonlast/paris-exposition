@@ -1,4 +1,34 @@
 {
+ "A-144_0025": {
+  "type": "photograph",
+  "title": "The bridge, the Grand Palais and the Cours-la-Reine from the air",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0025.tif",
+  "licence": "Etalab 2.0",
+  "shows": "Both palaces, the bridge with its shops, the quays and the north end of the esplanade.",
+  "supports": [
+   "view-river",
+   "view-cours",
+   "H",
+   "61"
+  ]
+ },
+ "A-144_0047": {
+  "type": "photograph",
+  "title": "The esplanade from the air",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0047.tif",
+  "licence": "Etalab 2.0",
+  "shows": "Every roof of the esplanade, the station, the streets of the 7th and the Invalides forecourt.",
+  "supports": [
+   "view-esplanade",
+   "6"
+  ]
+ },
  "afgc-bridge": {
   "type": "article",
   "title": "Pont Alexandre III · Structure",
@@ -39,7 +69,9 @@
    "*"
   ],
   "files": [
-   "city/ground.webp"
+   "city/ground.webp",
+   "city/kerbs.webp",
+   "city/houses.bin"
   ]
  },
  "bhvp-stereo": {

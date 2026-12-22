@@ -4,25 +4,30 @@ import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { geometry, surveyed } from './paris.ts'
 
-// The picture holds baked light, turf and the distance to the nearest front.
+// The picture holds baked light and turf. A second one holds metres from the
+// kerb line, positive on the carriageway, so the edge stays crisp up close.
 // Its corner lies at (-1950, -1650) and it covers 3900 by 3000 metres.
 const streets = `
-  vec3 plate=texture2D(plan,(vGround+vec2(1950.,1650.))/vec2(3900.,3000.)).rgb;
+  vec2 spot=(vGround+vec2(1950.,1650.))/vec2(3900.,3000.);
+  vec2 plate=texture2D(plan,spot).rg;
+  float road=texture2D(kerbs,spot).r*12.-6.;
   float px=max(length(fwidth(vGround)),.001);
   float grain=noise2(vGround*1.7)*.5+noise2(vGround*.21)*.5;
   float patches=noise2(vGround*.045);
-  float front=plate.b*20.;
-  // Footways run about four metres deep before the fronts, then a kerb.
+  // Footways run about four metres deep beside the carriageway.
   // Open courts and squares farther out are gravel and beaten earth.
-  float walk=1.-smoothstep(3.9-.5*px-.4,3.9+.5*px+.4,front);
-  float kerb=clamp(1.-abs(front-4.)/(.25+px),0.,1.)*min(1.,.4/px);
+  float walk=1.-smoothstep(-.5*px-.02,.5*px+.02,road);
+  float kerb=clamp((.17+.5*px-abs(road+.15))/px,0.,1.)*min(1.,.34/px);
+  // The gutter holds damp and dust.
+  float gutter=smoothstep(-.02,.02+px,road)*(1.-smoothstep(.15,.6+px,road));
   vec3 setts=vec3(.118,.113,.106)*(.72+.5*grain)*(.86+.28*patches);
   setts*=1.-.20*train(vGround.x/.19+.5*floor(vGround.y/.14),0.,.13,px/.19);
   vec3 pale=vec3(.285,.268,.238)*(.78+.4*grain);
   vec3 earth=mix(vec3(.255,.236,.200),vec3(.215,.205,.184),smoothstep(.2,.8,patches))*(.72+.5*grain);
+  setts*=1.-.3*gutter;
   diffuseColor.rgb=mix(setts,pale,walk);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.30),kerb*.7);
-  diffuseColor.rgb=mix(diffuseColor.rgb,earth,smoothstep(.88,.99,plate.b));
+  diffuseColor.rgb=mix(diffuseColor.rgb,earth,1.-smoothstep(-5.1,-4.5,road));
   float tuft=noise2(vGround*.9)*.45+noise2(vGround*.17)*.35+noise2(vGround*4.1)*.2;
   vec3 grass=mix(vec3(.040,.062,.020),vec3(.100,.110,.042),tuft)*(.8+.4*patches);
   float lawn=smoothstep(.35,.62,plate.g+.12*(tuft-.5));
@@ -59,11 +64,12 @@ export function city(scene: T.Scene) {
   paving.customProgramCacheKey = () => 'paris-streets'
   paving.onBeforeCompile = (s) => {
     s.uniforms.plan = { value: plan.picture }
+    s.uniforms.kerbs = { value: plan.kerbs }
     s.vertexShader =
       'varying vec2 vGround;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGround=position.xz;')
     s.fragmentShader =
-      'varying vec2 vGround; uniform sampler2D plan;\n' +
+      'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs;\n' +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', streets)

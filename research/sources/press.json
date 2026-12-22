@@ -1,0 +1,30 @@
+{
+ "pc-esplanade-day": {
+  "type": "photograph",
+  "title": "The esplanade des Invalides from above",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b53147853k.jpg",
+  "licence": "Public domain",
+  "shows": "The whole esplanade by day, with the four towers.",
+  "supports": [
+   "view-esplanade",
+   "6"
+  ]
+ },
+ "pc-gate-above": {
+  "type": "photograph",
+  "title": "The Porte d’honneur and the esplanade from above",
+  "maker": "Agence Rol",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b531478793.jpg",
+  "licence": "Public domain",
+  "shows": "Looking over the gate towards the Invalides.",
+  "supports": [
+   "view-esplanade",
+   "H"
+  ]
+ }
+}
