@@ -130,13 +130,15 @@ const width = 1024
 const lookup = `
   uniform highp sampler2D joinedTable;
   attribute float joinedFirst;
+  // Where the drawn part of the lists begins.
+  uniform int joinedShift;
   mat4 joinedMatrix;
   vec3 joinedColor;
   mat3 joinedNormal;
   vec4 joinedOwn;
   vec4 joinedRow(int i){ return texelFetch(joinedTable,ivec2(i&${width - 1},i>>10),0); }
   void joinedPlace(){
-    int piece=int(joinedFirst)+gl_DrawID;
+    int piece=int(joinedFirst)+joinedShift+gl_DrawID;
     // Below nought, every copy has a fifth row for what it carries.
     float base=joinedRow(piece>>2)[piece&3];
     int at=int(abs(base))+(base<0. ? 5 : 4)*gl_InstanceID;
@@ -432,6 +434,8 @@ type Place = {
 const longest = 3 * 2048
 // Room in the table for the pieces of shapes that are cut later.
 const spareSlots = 1 << 20
+// A shorter stretch of pieces left out costs less than another call.
+const gap = 512
 // How far off a piece may be drawn, in pixels of a window of `viewHeight`.
 const error = 0.5
 const corner = new T.Vector3()
@@ -653,6 +657,16 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   const multi = gl.getExtension('WEBGL_multi_draw')
   const groups: Group[] = []
   const table = { value: null as T.Texture | null }
+  // The card takes as long over a piece that is left out as over a small one that
+  // is drawn, and most of the fair is out of view. So send only the stretches of
+  // the lists that hold something.
+  const shifts = new WeakMap<WebGLProgram, WebGLUniformLocation | null>()
+  function shiftOf(used: T.Material) {
+    const { program } = (renderer.properties.get(used) as { currentProgram: { program: WebGLProgram } })
+      .currentProgram
+    if (!shifts.has(program)) shifts.set(program, gl.getUniformLocation(program, 'joinedShift'))
+    return shifts.get(program)!
+  }
   const sets = new Map<string, Part[]>()
   const add = (part: Part) => {
     const { mesh, shapes } = part
@@ -816,20 +830,30 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       shadow: choice(),
     }
     groups.push(group)
-    const draw = ({ counts, starts, copies, triangles }: Choice) => {
+    const draw = ({ counts, starts, copies, triangles }: Choice, used: T.Material) => {
       if (!triangles) return
-      multi!.multiDrawElementsInstancedWEBGL(
-        gl.TRIANGLES,
-        counts,
-        0,
-        gl.UNSIGNED_INT,
-        starts,
-        0,
-        copies,
-        0,
-        counts.length,
-      )
-      renderer.info.render.calls++
+      const shift = shiftOf(used)
+      const end = counts.length
+      for (let from = 0; from < end;) {
+        while (from < end && !counts[from]) from++
+        if (from === end) break
+        let to = from
+        for (let i = from + 1; i < end && i - to <= gap; i++) if (counts[i]) to = i
+        gl.uniform1i(shift, from)
+        multi!.multiDrawElementsInstancedWEBGL(
+          gl.TRIANGLES,
+          counts,
+          from,
+          gl.UNSIGNED_INT,
+          starts,
+          from,
+          copies,
+          from,
+          to + 1 - from,
+        )
+        renderer.info.render.calls++
+        from = to + 1
+      }
       renderer.info.render.triangles += triangles
     }
     mesh.onBeforeRender = (_renderer, _scene, camera) => {
@@ -838,7 +862,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     mesh.onAfterRender = (_renderer, _scene, _camera, _geometry, used) => {
       const culls = used === finish && material.side === T.FrontSide
       if (culls) gl.enable(gl.CULL_FACE)
-      draw(group.colour)
+      draw(group.colour, used)
       if (culls) gl.disable(gl.CULL_FACE)
       settle(group)
     }
@@ -849,8 +873,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       const texel = 2 / (sun.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? 2048))
       choose(group, group.shadow, sun.layers.mask & ~1 ? sun : eye, look(sun), undefined, texel)
     }
-    mesh.onAfterShadow = () => {
-      draw(group.shadow)
+    mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
+      draw(group.shadow, used)
       settle(group)
     }
     for (const { mesh } of members) retire(mesh)

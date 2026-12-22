@@ -5,17 +5,26 @@ import { hasVersions, joinParts, movesAlone, thinsBy, trimsOnly } from '../src/r
 
 // Stands in for the card and keeps what it is asked to draw.
 function card() {
-  const drawn = []
+  const drawn = [],
+    shifts = []
   const multi = { multiDrawElementsInstancedWEBGL: (...a) => drawn.push(a.map((v) => v.slice?.() ?? v)) }
   const gl = {
     getExtension: () => multi,
     TRIANGLES: 4,
+    getUniformLocation: () => 'shift',
+    uniform1i: (_, from) => shifts.push(from),
     UNSIGNED_INT: 5125,
     CULL_FACE: 1,
     enable() {},
     disable() {},
   }
-  return { drawn, getContext: () => gl, info: { render: { calls: 0, triangles: 0 } } }
+  return {
+    drawn,
+    shifts,
+    getContext: () => gl,
+    info: { render: { calls: 0, triangles: 0 } },
+    properties: { get: () => ({ currentProgram: { program: gl } }) },
+  }
 }
 function eye(z = 10) {
   const camera = new T.PerspectiveCamera(55, 1.5, 0.1, 1000)
@@ -254,4 +263,27 @@ test('a shape kept in short whole numbers leaves the view when it is out of it',
   away.updateMatrixWorld()
   joined.prepare(away, undefined, false)
   assert.equal(colour.triangles, 0)
+})
+
+test('only the stretches of the lists that hold something go to the card', () => {
+  const scene = new T.Scene(),
+    material = finish()
+  for (let i = 0; i < 3000; i++) {
+    const mesh = new T.Mesh(new T.BoxGeometry(), material)
+    // The first and the last few stand before the eye, the rest behind it.
+    mesh.position.set(0, 0, i < 3 || i > 2995 ? 0 : 500)
+    scene.add(mesh)
+  }
+  scene.updateMatrixWorld()
+  const { drawn, shifts, ...renderer } = card()
+  const joined = joinParts(renderer, scene)
+  const [{ mesh }] = joined.groups
+  const camera = eye()
+  joined.prepare(camera, undefined, false)
+  mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
+  assert.deepEqual(shifts, [0, 2996])
+  assert.deepEqual(
+    drawn.map((a) => a[8]),
+    [3, 4],
+  )
 })
