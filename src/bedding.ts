@@ -1064,17 +1064,17 @@ function box(w: Weave) {
     fresh: Rgb = [0.23, 0.29, 0.1]
   // Old leaves inside the hedge close the gaps between the shoots.
   if (w.coarse < 10)
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 9; i++) {
       const a = i * 2.39996,
-        r = 0.17 * Math.sqrt((i + 0.5) / 12)
+        r = 0.17 * Math.sqrt((i + 0.5) / 9)
       const turn = w.jit(3.1)
       const along = V(Math.cos(turn), w.jit(0.35), Math.sin(turn)).normalize()
       w.oval(
         V(Math.cos(a) * r, -0.035 + w.jit(0.015), Math.sin(a) * r).addScaledVector(along, -0.05),
         along,
         V(w.jit(0.4), 1, w.jit(0.4)).normalize(),
-        0.1 / w.grown,
-        0.072 / w.grown,
+        0.112 / w.grown,
+        0.084 / w.grown,
         mix(dark, fresh, 0.08 + 0.12 * w.rnd()),
         0.3,
         0,

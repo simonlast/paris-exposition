@@ -42,7 +42,7 @@ function crown(seed: number, detail: number, sprays = 0) {
     const y = 1 - (2 * (i + 0.5)) / sprays,
       a = i * 2.39996 + random()
     swell(v.set(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y)))
-    const size = 0.05 + 0.06 * random()
+    const size = 0.06 + 0.065 * random()
     for (let k = 0; k < 3; k++) {
       corner.set(random() - 0.5, random() - 0.5, random() - 0.5).normalize()
       points.push(...corner.multiplyScalar(size).add(v))
@@ -155,7 +155,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
         .replace('#include <opaque_fragment>', distantAir())
   }
   const stand = crown(5, 1)
-  const ragged = [crown(5, 1, 170), crown(11, 1, 170), crown(23, 1, 170)]
+  const ragged = [crown(5, 1, 110), crown(11, 1, 110), crown(23, 1, 110)]
   // The river's mirror takes whole blocks. The eye chooses among small clusters.
   const cell = ([x, z]: (typeof sites)[number], size: number) =>
     [Math.floor(x / size), Math.floor(z / size)].join()

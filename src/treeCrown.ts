@@ -423,7 +423,7 @@ export const crownShare = (distance: number) => T.MathUtils.clamp((4.4 / Math.ma
 // locust, a cedar, a yew and a young fir.
 export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3][form]
 // Small leaves need more of them to look small from afar.
-export const speciesShare = (species: number, distance: number) => Math.min(1, crownShare(distance) * (species ? 1 + 0.75 * T.MathUtils.smoothstep(distance, 4, 20) : 1))
+export const speciesShare = (species: number, distance: number) => Math.min(1, crownShare(distance) * (species ? 1 + 0.4 * T.MathUtils.smoothstep(distance, 4, 20) : 1))
 const crownOf = (tree: Tree) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), 0)
 
 // The same buffers with room for attributes of another set of instances.
