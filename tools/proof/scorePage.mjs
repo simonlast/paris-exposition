@@ -82,7 +82,7 @@ if (last) {
   if (now.worst) parts.push(than(now.worst, next.worst, 'closer to full detail', 'further from full detail', 'as close to full detail as today\\'s drawing'))
   $('title').textContent = 'Marquetry is ' + (parts.join(' and ') || 'not measured yet')
   $('lead').textContent = 'Newest attempt: ' + day(last) + ', version ' + last.sha + (last.mac ? ', on a hosted Mac.' : ', a quick run without a Mac, which cannot tell speed.') + (last.note ? ' ' + last.note : '')
-  $('heads').innerHTML = measures.filter(([k]) => ['ms', 'slow', 'longest', 'worst', 'flicker', 'ready', 'shapes', 'triangles'].includes(k) && now[k] != null)
+  $('heads').innerHTML = measures.filter(([k]) => ['ms', 'flow', 'slow', 'longest', 'more', 'worst', 'flicker', 'ready', 'shapes', 'triangles'].includes(k) && now[k] != null)
     .map(([k, n, u]) => '<div><small>' + n + '</small><b class="n">' + say(next[k], u) + '</b><small>today ' + say(now[k], u) + '</small></div>').join('')
   $('placing').textContent = last.visits ? 'Milliseconds for a usual frame, and distance from full detail in the worst patch.' : 'Millions of triangles, and distance from full detail in the worst patch.'
   const pick = last.visits ? (v) => v.ms : (v) => +(v.triangles / 1e6).toFixed(1)
@@ -126,7 +126,7 @@ if (last) {
   }
   $('all').innerHTML = '<thead><tr><th>Attempt</th>' + measures.map(([, n, u]) => '<th>' + n + (u ? ', ' + u : '') + '</th>').join('') + '</tr></thead><tbody>' +
     history.slice().reverse().map((e) => '<tr><td>' + safe(day(e) + ' · ' + e.sha + (e.mac ? '' : ', quick')) + (e.expected ? '<br><small>Expected: ' + safe(e.expected) + '</small>' : '') + (e.note ? '<br><small>' + (e.expected ? 'Happened: ' : '') + safe(e.note) + '</small>' : '') + '</td>' + measures.map(([k]) => '<td>' + (e.total.now[k] ?? '') + '<br>' + (e.total.next[k] ?? '') + '</td>').join('') + '</tr>').join('') + '</tbody>'
-  const charts = measures.map(([k, n, u]) => ({ k, n, u, list: (macs.length ? macs : history).filter((e) => e.total.now[k] != null) })).filter((c) => c.list.length && !['own', 'pictures'].includes(c.k))
+  const charts = measures.map(([k, n, u]) => ({ k, n, u, list: (macs.length ? macs : history).filter((e) => e.total.now[k] != null) })).filter((c) => c.list.length && !['own', 'pictures', 'same'].includes(c.k))
   $('lines').innerHTML = charts.map((c) => '<div><h3>' + c.n + '</h3><small>' + (c.u || 'worst patch, 0 to 1') + '</small><svg id="c-' + c.k + '" role="img" aria-label="' + c.n + ' for every attempt, listed in the table below"></svg></div>').join('')
   const draw = () => charts.forEach(({ k, u, list }) => {
     const svg = $('c-' + k), w = svg.clientWidth, h = 150, right = 62, base = h - 22

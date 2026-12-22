@@ -11,7 +11,7 @@ On a hosted Mac: the workflow "Performance on a Mac GPU" with `proof` set to `be
 
 Climb on both. They are never mixed into one, so a gain in one can't hide a loss in the other.
 
-- **Speed**: the usual frame, as the typical ratio over all places, and the slow frames while moving. The longest single frame shows freezes, which neither of them does.
+- **Speed**: the usual frame, as the typical ratio over all places, and the slow frames while moving. The longest single frame shows freezes, which neither of them does. Frames in a row are what a visitor gets: our own code and the card then work side by side. `--part=scale` measures the usual frame again with nine times the triangles.
 - **Closeness**: how far the worst patch of a picture is from full detail, as the mean over all places. Beside it, flicker.
 
 Opening time, memory, triangles and our own code are shown so that they can't get worse unseen. An attempt is better when one score improves and nothing else gets worse than its noise.

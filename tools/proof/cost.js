@@ -14,6 +14,7 @@ export function installCosts() {
     own = {},
     began = 0,
     draws = {}
+  const pipelines = new Set()
   const less = (level) => ({ pixels: 1, triangles: 2, draws: 3 })[without] >= level
   const real = {}
   for (const name of ['viewport', 'scissor']) {
@@ -166,6 +167,7 @@ export function installCosts() {
     if (!without) honest.set('last', said)
     return without ? (honest.get('last') ?? true) : said
   }
+  installOnCard()
   const { begin, end } = window.renderProbe
   const note = (now) => (own[stage || 'other'] = (own[stage || 'other'] ?? 0) + now - began)
   window.renderProbe.begin = (name, ...rest) => {
@@ -198,11 +200,121 @@ export function installCosts() {
       sent = { times: 0, bytes: 0 }
       own = {}
       draws = {}
+      pipelines.clear()
       began = performance.now()
     },
     stop() {
       note(performance.now())
-      return { sent, own, draws }
+      return { sent, own, draws, pipelines: pipelines.size }
     },
+  }
+
+  // The same for a version that draws with WebGPU.
+  function installOnCard() {
+    if (!window.GPURenderPassEncoder) return
+    const wrap = (type, name, make) => {
+      const was = type.prototype[name]
+      if (was) type.prototype[name] = make(was)
+    }
+    const sizes = new WeakMap()
+    wrap(
+      GPUTexture,
+      'createView',
+      (view) =>
+        function (d) {
+          const made = view.call(this, d)
+          const level = d?.baseMipLevel ?? 0
+          sizes.set(made, [Math.max(1, this.width >> level), Math.max(1, this.height >> level)])
+          return made
+        },
+    )
+    const scaled = (a) => a.map((v, i) => (i < 4 ? v / small : v))
+    const viewport = GPURenderPassEncoder.prototype.setViewport
+    const targets = new WeakMap()
+    wrap(
+      GPUCommandEncoder,
+      'beginRenderPass',
+      (open) =>
+        function (d) {
+          const made = open.call(this, d)
+          const target = d.colorAttachments?.find(Boolean)?.view ?? d.depthStencilAttachment?.view
+          const size = target instanceof GPUTexture ? [target.width, target.height] : sizes.get(target)
+          targets.set(made, size)
+          if (size) asked.viewport = [0, 0, ...size]
+          if (size && less(1)) viewport.call(made, ...scaled([0, 0, ...size]), 0, 1)
+          return made
+        },
+    )
+    GPURenderPassEncoder.prototype.setViewport = function (...a) {
+      asked.viewport = a
+      return viewport.apply(this, less(1) ? scaled(a) : a)
+    }
+    // A scissor is only ever smaller than the viewport, which rules already.
+    for (const name of [
+      'draw',
+      'drawIndexed',
+      'drawIndirect',
+      'drawIndexedIndirect',
+      'executeBundles',
+      'multiDrawIndirect',
+      'multiDrawIndexedIndirect',
+    ])
+      wrap(
+        GPURenderPassEncoder,
+        name,
+        (draw) =>
+          function (...a) {
+            if (!skips()) draw.apply(this, a)
+          },
+      )
+    wrap(
+      GPURenderPassEncoder,
+      'setPipeline',
+      (set) =>
+        function (p) {
+          pipelines.add(p)
+          return set.call(this, p)
+        },
+    )
+    // Work of the card that draws nothing, such as choosing pieces. Without it the
+    // last choice stays, so the picture and the triangles are the same.
+    for (const name of ['dispatchWorkgroups', 'dispatchWorkgroupsIndirect'])
+      wrap(
+        GPUComputePassEncoder,
+        name,
+        (run) =>
+          function (...a) {
+            draws['choosing on the card'] = (draws['choosing on the card'] ?? 0) + 1
+            if (without !== 'pass choosing on the card' && !less(3)) run.apply(this, a)
+          },
+      )
+    wrap(
+      GPUQueue,
+      'writeBuffer',
+      (send) =>
+        function (...a) {
+          const data = a[2]
+          const one = data.BYTES_PER_ELEMENT ?? 1
+          sent.times++
+          sent.bytes += a[4] === undefined ? data.byteLength - (a[3] ?? 0) * one : a[4] * one
+          if (without === 'nothing, sent twice') send.apply(this, a)
+          return send.apply(this, a)
+        },
+    )
+    wrap(
+      GPUQueue,
+      'writeTexture',
+      (send) =>
+        function (...a) {
+          const [, , { bytesPerRow = 0, rowsPerImage }, size] = a
+          const [, h = 1, d = 1] = size[Symbol.iterator]
+            ? size
+            : [size.width, size.height, size.depthOrArrayLayers]
+          sent.times++
+          sent.bytes += bytesPerRow * (rowsPerImage ?? h) * d
+          if (without === 'nothing, sent twice') send.apply(this, a)
+          return send.apply(this, a)
+        },
+    )
   }
 }

@@ -111,11 +111,12 @@ const launch = () =>
         ? ['--use-angle=metal', '--ignore-gpu-blocklist']
         : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']),
       '--enable-unsafe-webgpu',
+      ...(gpu ? [] : ['--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader']),
     ],
   })
 
 // Runs before the page's own scripts.
-function prepare({ flags, finer }) {
+function prepare({ flags, finer, soft }) {
   for (const flag of flags) window.renderProbe[flag] = true
   if (finer) {
     window.proofFiner = finer
@@ -151,7 +152,41 @@ function prepare({ flags, finer }) {
     if (name) window.proofStages[name] ??= performance.now() - start
   }
   if (!window.GPUAdapter) return
-  let bytes = 0
+  // Without a real card Chrome cannot show on a page what WebGPU draws, and falls over.
+  // Give such a version a picture of its own to draw into, which page.js reads back.
+  if (soft) {
+    const give = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+      if (kind !== 'webgpu') return this.proofShown ? null : give.call(this, kind, ...rest)
+      return (this.proofShown ??= {
+        canvas: this,
+        configure(o) {
+          this.set = o
+        },
+        unconfigure() {},
+        getConfiguration() {
+          return this.set
+        },
+        getCurrentTexture() {
+          const { width, height } = this.canvas
+          if (this.texture?.width !== width || this.texture.height !== height) {
+            this.texture?.destroy()
+            this.texture = this.set.device.createTexture({
+              size: [width, height],
+              format: this.set.format,
+              usage:
+                GPUTextureUsage.RENDER_ATTACHMENT |
+                GPUTextureUsage.COPY_SRC |
+                GPUTextureUsage.TEXTURE_BINDING |
+                GPUTextureUsage.COPY_DST,
+            })
+          }
+          return this.texture
+        },
+      })
+    }
+  }
+  const bytes = { createBuffer: 0, createTexture: 0 }
   const ask = GPUAdapter.prototype.requestDevice
   GPUAdapter.prototype.requestDevice = async function (...a) {
     const device = await ask.apply(this, a)
@@ -163,10 +198,10 @@ function prepare({ flags, finer }) {
     GPUDevice.prototype[type] = function (d) {
       const thing = make.call(this, d)
       const n = size(thing, d)
-      bytes += n
+      bytes[type] += n
       const free = thing.destroy
       thing.destroy = function () {
-        bytes -= n
+        bytes[type] -= n
         thing.destroy = free
         return free.call(this)
       }
@@ -181,7 +216,14 @@ function prepare({ flags, finer }) {
       t.width * t.height * t.depthOrArrayLayers * 4 * t.sampleCount * (t.mipLevelCount > 1 ? 4 / 3 : 1),
   )
   const { memory } = window.meter
-  window.meter.memory = () => ({ ...memory(), webgpu: bytes / 1e6 })
+  window.meter.memory = () => {
+    const m = memory()
+    return {
+      ...m,
+      buffers: m.buffers + bytes.createBuffer / 1e6,
+      textures: m.textures + bytes.createTexture / 1e6,
+    }
+  }
 }
 
 const faults = { old: new Set(), new: new Set() }
@@ -207,7 +249,7 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
     }
   }
   await page.addInitScript(installMeter)
-  await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer })
+  await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer, soft: !gpu })
   if (mode === 'cost') {
     if (together) await page.addInitScript(() => (window.renderProbe.plain = false))
     await page.addInitScript(installPipelines)
@@ -311,6 +353,7 @@ async function visit(server, side, { query, views, paths } = {}) {
       stages: info.stages,
       card: info.card,
       size: info.size,
+      idle: info.idle,
       detail: info.detail,
       stills: {},
       flights: {},
@@ -346,6 +389,12 @@ const sums = (visits, views, paths) => {
       unit: 'ms',
       ...of((v) => median(v.stills[name].all)),
     })),
+    ...views.map(({ name }) => ({
+      kind: 'frames in a row',
+      name,
+      unit: 'ms',
+      ...of((v) => v.stills[name].flow),
+    })),
     ...paths.flatMap(({ name }) => [
       { kind: 'flight', name, unit: 'ms', ...of((v) => median(v.flights[name].all)) },
       { kind: 'slowest frames', name, unit: 'ms', ...of((v) => slowest(v.flights[name].all)) },
@@ -363,7 +412,7 @@ const sums = (visits, views, paths) => {
       kind: 'memory',
       name: 'shapes',
       unit: 'MB',
-      ...of((v) => v.memory.buffers + (v.memory.webgpu ?? 0)),
+      ...of((v) => v.memory.buffers),
     },
     { kind: 'memory', name: 'pictures', unit: 'MB', ...of((v) => v.memory.textures) },
     { kind: 'memory', name: 'whole browser', unit: 'MB', ...of((v) => v.footprint) },
@@ -474,7 +523,7 @@ async function cost() {
           const all = (kept[name + who] ??= [])
           all.push(...found[i].rounds)
           const visits = [...(place[who]?.visits ?? []), median(found[i].rounds.map((r) => r[''].all))]
-          place[who] = { ...found[i], ...ledger(all), visits }
+          place[who] = { ...found[i], ...ledger(all), visits, idle: info.idle }
           say(who, name, place[who].parts.whole.toFixed(1), 'ms,', all.length, 'rounds')
         }
         // Neighbours in time, so what slows the machine down slows both.
@@ -520,6 +569,7 @@ async function cost() {
     plain('Million triangles', (s) => (s.triangles / 1e6).toFixed(2))
     plain('Draw calls', (s) => s.calls)
     plain('Pipelines', (s) => s.pipelines)
+    plain('Waiting for a card with nothing to do, ms', (s) => s.idle?.toFixed(1) ?? '')
     plain('KB sent a frame', (s) => ((s.sent.bytes ?? 0) / 1000).toFixed(0))
     plain('Whole frame, visit by visit', (s) => s.visits.map((v) => v.toFixed(0)).join(', '))
   }

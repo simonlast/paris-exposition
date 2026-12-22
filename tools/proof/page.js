@@ -4,23 +4,57 @@
 import * as T from 'three'
 import { world } from '/src/world.ts'
 import { finerScene } from './detail.js'
-import { atRest, lightness, mean, patches } from './measure.js'
+import { atRest, lightness, mean, median, patches } from './measure.js'
 
 const canvas = document.querySelector('#view')
 const query = new URLSearchParams(location.search)
 const gl = () => canvas.getContext('webgl2')
 const next = () => new Promise((done) => setTimeout(done))
 
+// A version may hand its frame over in the promises that follow its call. They run
+// before anything else does, so the picture is still there afterwards.
+const handed = async () => {
+  for (let i = 0; i < 20; i++) await undefined
+}
 // Returns once the card has finished. A page may use several cards' queues.
 async function finished() {
+  await handed()
   const context = window.proofDevices.length ? null : gl()
   if (context) context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, new Uint8Array(4))
   else await Promise.all(window.proofDevices.map((d) => d.queue.onSubmittedWorkDone()))
 }
 
+// Only without a real card, where the page itself stays empty (see prepare).
+async function readBack({ texture, set: { device, format } }) {
+  const { width, height } = texture
+  const bytesPerRow = Math.ceil(width / 64) * 256
+  const buffer = device.createBuffer({
+    size: bytesPerRow * height,
+    usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+  })
+  const encoder = device.createCommandEncoder()
+  encoder.copyTextureToBuffer({ texture }, { buffer, bytesPerRow }, [width, height])
+  device.queue.submit([encoder.finish()])
+  await buffer.mapAsync(GPUMapMode.READ)
+  const from = new Uint8Array(buffer.getMappedRange())
+  const image = new ImageData(width, height)
+  const [r, b] = format.startsWith('bgra') ? [2, 0] : [0, 2]
+  for (let y = 0, k = 0; y < height; y++)
+    for (let x = 0, i = y * bytesPerRow; x < width; x++, i += 4, k += 4) {
+      image.data[k] = from[i + r]
+      image.data[k + 1] = from[i + 1]
+      image.data[k + 2] = from[i + b]
+      image.data[k + 3] = 255
+    }
+  buffer.destroy()
+  return image
+}
+
 // The picture as shown. Has to be called in the same task as draw().
 const flat = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-function pixels() {
+async function pixels() {
+  await handed()
+  if (canvas.proofShown) return readBack(canvas.proofShown)
   const { width, height } = canvas
   if (flat.canvas.width !== width || flat.canvas.height !== height)
     Object.assign(flat.canvas, { width, height })
@@ -29,6 +63,9 @@ function pixels() {
   return flat.getImageData(0, 0, width, height)
 }
 async function png(image) {
+  const { width, height } = image
+  if (flat.canvas.width !== width || flat.canvas.height !== height)
+    Object.assign(flat.canvas, { width, height })
   flat.putImageData(image, 0, 0)
   const blob = await new Promise((done) => flat.canvas.toBlob(done, 'image/png'))
   const url = await new Promise((done) => {
@@ -84,6 +121,23 @@ async function rest(view, time) {
   return counts.length
 }
 
+const cardName = (i) =>
+  [i?.vendor, i?.architecture, i?.description, i?.isFallbackAdapter && 'swiftshader']
+    .filter(Boolean)
+    .join(' ')
+// What waiting for the card takes by itself, when it has nothing to do. The two ways
+// to wait differ, and this says by how much.
+async function wait() {
+  const list = []
+  for (let i = 0; i < 15; i++) {
+    const began = performance.now()
+    await finished()
+    list.push(performance.now() - began)
+    await next()
+  }
+  return median(list)
+}
+
 window.proof = {
   async open(opening) {
     const began = performance.now()
@@ -101,7 +155,10 @@ window.proof = {
       first,
       settled,
       stages: window.proofStages,
-      card: info ? gl().getParameter(info.UNMASKED_RENDERER_WEBGL) : 'WebGPU',
+      card: info
+        ? gl().getParameter(info.UNMASKED_RENDERER_WEBGL)
+        : 'WebGPU, ' + window.proofDevices.map((d) => cardName(d.adapterInfo)).join(', '),
+      idle: await wait(),
       size: [canvas.width, canvas.height],
       detail: window.proofDetailMade,
     }
@@ -121,7 +178,17 @@ window.proof = {
       own.push(sent - began)
       all.push(done - began)
     }
-    return { own, all, calls: window.meter.calls, triangles: window.meter.triangles }
+    // The same frames in a row. Our own code and the card then work side by side, as
+    // they do for a visitor, and a version that keeps both busy gains by it.
+    const row = frames.slice(0, 14)
+    const began = performance.now()
+    for (const view of row) {
+      draw(view, (window.proofClock += 33))
+      await handed()
+    }
+    await finished()
+    const flow = (performance.now() - began) / row.length
+    return { own, all, flow, calls: window.meter.calls, triangles: window.meter.triangles }
   },
   // What each kind of work costs in one view. Everything is measured in turn on the
   // same page, in a new order every round, so a machine that slows down harms all alike.
@@ -169,7 +236,7 @@ window.proof = {
       'pixels',
       'draws',
       'nothing, sent twice',
-      'pictures',
+      ...(window.proofDevices.length ? [] : ['pictures']),
       ...[...passes].map((p) => 'pass ' + p),
     ]
     const shuffled = (list) =>
@@ -201,9 +268,9 @@ window.proof = {
     const result = []
     for (const [k, { rounds, seen }] of found.entries()) {
       await swap(sides[k])
-      const pipelines = window
-        .pipelines(() => draw(view, (window.proofClock += 33)))
-        .reduce((n, rows) => n + rows.length, 0)
+      window.costs.start()
+      const programs = window.pipelines(() => draw(view, (window.proofClock += 33)))
+      const pipelines = window.costs.stop().pipelines || programs.reduce((n, rows) => n + rows.length, 0)
       await finished()
       const { triangles, calls } = window.meter
       const sums = Object.fromEntries(['own', 'draws', 'sent'].map((w) => [w, total(seen, (s) => s[w])]))
@@ -236,7 +303,7 @@ window.proof = {
     await rest(frames[0], 0)
     for (const [i, view] of frames.entries()) {
       draw(view, i * 33)
-      if (i >= lead) list.push(await png(pixels()))
+      if (i >= lead) list.push(await png(await pixels()))
       else await finished()
       await next()
     }
@@ -250,7 +317,7 @@ window.proof = {
       counts = []
     while (counts.length < 600 && !atRest(counts, 60)) {
       draw(view, 0)
-      const now = pixels()
+      const now = await pixels()
       const light = lightness(now.data, now.width, now.height)
       if (before) {
         const map = light.map((v, k) => Math.abs(v - before[k]))
@@ -278,7 +345,7 @@ window.proof = {
       const began = performance.now()
       draw(view, 0)
       own.push(performance.now() - began)
-      const now = pixels()
+      const now = await pixels()
       if (i >= frames - 1) {
         const same = last && now.data.every((v, k) => Math.abs(v - last.data[k]) <= 2)
         still = same ? still + 1 : 0
@@ -310,7 +377,7 @@ window.proof = {
       // Twice at first: the sun's shadow and the trees settle.
       if (!i) for (let k = window.proofQuiet === 0 ? 2 : 0; k < 3; k++) draw(view, time)
       draw(view, time)
-      last = pixels()
+      last = await pixels()
       sum ??= new Float32Array(last.data.length)
       for (let k = 0; k < sum.length; k++) sum[k] += last.data[k]
       await next()

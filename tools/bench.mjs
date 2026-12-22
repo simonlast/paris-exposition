@@ -118,7 +118,7 @@ else {
   const out = join(root, '.test/bench', option('name') ?? 'result')
   mkdirSync(out, { recursive: true })
   const looks =
-    part === 'speed'
+    part === 'speed' || part === 'scale'
       ? undefined
       : gpu
         ? run('looks', 'bench-looks', '--gpu', '--samples=32', '--clipSamples=12')
@@ -132,10 +132,22 @@ else {
             `--only=${option('only') ?? quick}`,
           )
   const speed =
-    gpu && part !== 'looks'
+    gpu && part !== 'looks' && part !== 'scale'
       ? run('speed', 'bench-speed', '--gpu', `--minutes=${option('minutes') ?? 50}`)
       : undefined
-  const entry = summary({ sha, now, next, gpu, looks, speed, date: new Date().toISOString() })
+  // How both do as the scene grows: today's triangles and nine times as many.
+  const scale =
+    part === 'scale'
+      ? run(
+          'scale',
+          'bench-scale',
+          '--gpu',
+          '--near=0,94,60',
+          '--detail=1,3',
+          '--only=garden,crossing,esplanade',
+        )
+      : undefined
+  const entry = summary({ sha, now, next, gpu, looks, speed, scale, date: new Date().toISOString() })
   writeFileSync(join(out, 'bench.json'), JSON.stringify(entry, null, 1))
   if (looks) {
     const from = join(root, '.test/proof', gpu ? 'bench-looks' : 'bench-' + key)

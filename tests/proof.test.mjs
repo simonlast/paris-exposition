@@ -230,3 +230,15 @@ test('where a frame goes joins the attempt it measured', () => {
   )
   assert.match(page([entry]), /"whole":5/)
 })
+
+test('the benchmark says what more detail costs', () => {
+  const visit = (side, ms) => ({ side, stills: { garden: { all: [ms, ms, ms] } } })
+  const scale = {
+    steps: [
+      { n: 1, visits: [visit('old', 100), visit('new', 50)] },
+      { n: 3, visits: [visit('old', 140), visit('new', 60), { side: 'new', failed: 'Out of memory' }] },
+    ],
+  }
+  const { total } = summary({ sha: 'abc', now: '', next: '?core=gpu', gpu: true, scale })
+  assert.deepEqual([total.now.more, total.next.more, total.now.same], [140, 60, 100])
+})
