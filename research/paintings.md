@@ -222,3 +222,7 @@ What was filled or guessed:
 - Berries and spokes at the bridge end, finer than a slanted view can show. They are borrowed from the same flowers nearer the camera.
 - The lamps' brackets on the west half, mirrored.
 - In the photographs the paint runs almost to the water. The scene keeps a plain blue band of hull below it, because the deck height follows other plates.
+
+## Stained glass of the Dutch pavilion · Richard Roland Holst
+
+`holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/paintings.ts` makes the picture glow as glass does with daylight behind it, and keeps it pale from outside. The drawings do not say which window stood where.

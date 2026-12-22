@@ -205,9 +205,6 @@ export const places = plan.map((p) => {
     const bow = bows[p.z < 170 ? 0 : 1]
     return { ...p, x: bow.x + bowWidth / 2, z: bow.z + chamfer - bowDepth / 2, w: bowWidth, d: bowDepth }
   }
-  // A45411S was taken 17 m behind the Polish gate, in the west end of the
-  // Dutch plot. Leave that end open for its garden.
-  if (p.ref === '67') return { ...p, x: 255.68, z: -127.89, w: 23.9 }
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }

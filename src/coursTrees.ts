@@ -34,7 +34,9 @@ export function coursTrees(): Planting[] {
     for (let i = row ? 16 : -2; i < 27; i++) {
       const known = row ? undefined : measured[i]
       const x = known?.x ?? 119.1 + pitch * i + (row && 3.1) + (i === 0 || i === 1 ? 0 : 0.5 * (wave(i + 40 * row) - 0.5))
-      const z = known?.z ?? z0 - 0.1 * x
+      // A45414S and A45546 show both rows 9.7 m from the middle of the Dutch
+      // pavilion, so the river row steps in beside it.
+      const z = known?.z ?? z0 - 0.1 * x - (row && x > 238 && x < 270 ? 6.2 : 0)
       // Leave gaps where a pavilion, a step or a wall took the place.
       if (!known && !open(x, z)) continue
       const r = wave(i + 71 * row + 9)
