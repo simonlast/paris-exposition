@@ -64,10 +64,12 @@ function core(skin: T.BufferGeometry) {
   return g
 }
 
-type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture }
+// `colour` is the photograph's own evened colour, for painted and glazed ware.
+type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture; colour?: T.Texture }
 // `late` when only the light shape is there yet. The maps are then still empty.
 type Stock = Map<string, Cast & Maps & { late?: boolean }>
 const reachOf = (site: Site) => site.reach ?? 55
+const painted = (name: string) => 'painted' in stuffs[sites.find((s) => s.cast === name)!.stuff]
 
 async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps> {
   const map = async (url: string) => {
@@ -76,7 +78,7 @@ async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps>
     return t
   }
   const path = './sculpture/' + name
-  const [data, normals, shade, tone] = await Promise.all([
+  const [data, normals, shade, tone, colour] = await Promise.all([
     fetch(file(path + '.bin')).then((response) => {
       if (!response.ok) throw Error('Cannot load ' + name)
       return response.arrayBuffer()
@@ -84,8 +86,10 @@ async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps>
     map(path + '-normal.webp'),
     map(path + '-shade.webp'),
     toned.has(name) ? map(path + '-tone.webp') : undefined,
+    painted(name) ? map(path + '-colour.webp') : undefined,
   ])
-  return { ...decodeCast(data, name), normals, shade, tone }
+  if (colour) colour.colorSpace = T.SRGBColorSpace
+  return { ...decodeCast(data, name), normals, shade, tone, colour }
 }
 
 // The file of tools/statues.mjs: for each statue the lengths of its name and of
@@ -129,7 +133,9 @@ export async function loadSculpture(
     if (!cast) throw Error('Missing ' + name)
     const empty = () => Object.assign(new T.Texture(), { flipY: false, anisotropy: 4 })
     const tone = toned.has(name) ? empty() : undefined
-    stock.set(name, { ...cast, normals: empty(), shade: empty(), tone, late: true })
+    const colour = painted(name) ? empty() : undefined
+    if (colour) colour.colorSpace = T.SRGBColorSpace
+    stock.set(name, { ...cast, normals: empty(), shade: empty(), tone, colour, late: true })
   }
   return stock
 }
@@ -151,6 +157,10 @@ function weathered(kind: Stuff, maps?: Maps) {
     m.normalMap = maps.normals
     m.normalMapType = T.ObjectSpaceNormalMap
     m.aoMap = maps.shade
+    if (maps.colour) {
+      m.map = maps.colour
+      m.color.set(0xffffff)
+    }
   }
   const hollow = new T.Color(s.hollow),
     bloom = new T.Color(s.bloom)
@@ -388,7 +398,7 @@ export async function lateStatues(
         cast.near.computeBoundingBox()
         cast.near.computeBoundingSphere()
         const own = stock.get(name)!
-        for (const key of ['normals', 'shade', 'tone'] as const) {
+        for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
           const [to, from] = [own[key], cast[key]]
           if (!to || !from) continue
           to.source = from.source

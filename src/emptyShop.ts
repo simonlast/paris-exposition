@@ -296,9 +296,11 @@ export const emptyBays: Record<string, number | typeof both> = {
   // Both plates of the avenue face show no daylight through this shop.
   WNStreet5: 2.7,
   WNRiver5: 2.7,
-  WSRiver1: 3.6,
+  // Up to the back wall of Becker on the avenue.
+  WSRiver1: 2.1,
   WSRiver2: 3.1,
-  WSRiver3: 3.6,
+  // Up to the back wall of Pleyel's shop on the avenue.
+  WSRiver3: 2.1,
   WSStreet4: both,
   WSRiver4: both,
   WSStreet5: both,

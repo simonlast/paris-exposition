@@ -105,7 +105,7 @@ function plate(path: P2[], y: number, paint: number, down = false) {
   if (down) g.scale(1, -1, 1).index!.array.reverse()
   return painted(g.translate(0, y, 0), paint)
 }
-const porch = 4.5
+const porch = 3.3
 const inPorch = (x: number, z: number) => x < -wide + 0.02 && Math.abs(z) < porch + 0.3
 function shell() {
   const face = outline(),
@@ -195,8 +195,8 @@ function porchFront(flowers: (x: number, y: number) => number) {
   for (const z of [-1.12, -0.37, 0.37, 1.12])
     backedPane(back - 0.09, y + 0.96, z, 0.03, 2.25, 0.68, 0x4a5a5c)
   for (const s of both) {
-    relief('sevres-panel', () => panel(flowers), back - 0.02, y + 0.5, s * 3.05, 1, 1, 1, 0xffffff, 90)
-    for (const h of [0.36, 3.2]) box(back - 0.04, y + h, s * 3.05, 0.12, 0.14, 1.9, white)
+    relief('sevres-panel', () => panel(flowers), back - 0.02, y + 0.5, s * 2.42, 1, 1, 1, 0xffffff, 90)
+    for (const h of [0.36, 3.2]) box(back - 0.04, y + h, s * 2.42, 0.12, 0.14, 1.9, white)
   }
 }
 function skylight(x: number, z: number, w: number, d: number, turn = 0) {

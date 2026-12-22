@@ -394,6 +394,20 @@
    "paintings/pays-bas-west.webp"
   ]
  },
+ "A46160": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The court with Joseph Bernard’s dancers from the porch: its front, trellis piers, bench and fence, and the long porch to the north.",
+  "files": [
+   "paintings/bernard-left.webp",
+   "paintings/bernard-middle.webp",
+   "paintings/bernard-right.webp",
+   "paintings/bernard-plaque-west.webp",
+   "paintings/bernard-plaque-east.webp",
+   "paintings/bernard-post.webp"
+  ]
+ },
  "A46166S": {
   "supports": [
    "1",

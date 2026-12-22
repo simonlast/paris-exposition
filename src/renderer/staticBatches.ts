@@ -273,6 +273,8 @@ function still(scene: T.Scene) {
     if (!mesh.frustumCulled || geometry instanceof T.InstancedBufferGeometry) return
     if (!geometry.hasAttribute('position')) return
     if (mesh instanceof T.InstancedMesh && mesh.instanceMatrix.usage === T.DynamicDrawUsage) return
+    // Joined shapes live on the card alone, so there is nothing left to measure.
+    if (!geometry.boundingBox && !geometry.attributes.position.array?.length) return
     if (!geometry.boundingBox) geometry.computeBoundingBox()
     list!.push({ mesh, bounds: new T.Box3(), placed: -1 })
   })

@@ -67,9 +67,31 @@ function hull() {
   // Behind the beam a sheet-metal roof falls to the back, under the parapet
   // after 3 m. A45591S shows its dark end as a wedge.
   for (const [q, c] of [
-    [[[3.3, 5.7, -0.8], [3.3, 5.7, -3.9], [3.3, 5.96, -0.8]], 0x5d6062],
-    [[[-3.3, 5.7, -3.9], [-3.3, 5.7, -0.8], [-3.3, 5.96, -0.8]], 0x5d6062],
-    [[[-3.3, 5.96, -0.8], [3.3, 5.96, -0.8], [3.3, 5.7, -3.9], [-3.3, 5.7, -3.9]], 0x77797a],
+    [
+      [
+        [3.3, 5.7, -0.8],
+        [3.3, 5.7, -3.9],
+        [3.3, 5.96, -0.8],
+      ],
+      0x5d6062,
+    ],
+    [
+      [
+        [-3.3, 5.7, -3.9],
+        [-3.3, 5.7, -0.8],
+        [-3.3, 5.96, -0.8],
+      ],
+      0x5d6062,
+    ],
+    [
+      [
+        [-3.3, 5.96, -0.8],
+        [3.3, 5.96, -0.8],
+        [3.3, 5.7, -3.9],
+        [-3.3, 5.7, -3.9],
+      ],
+      0x77797a,
+    ],
   ] as [V3[], number][])
     add(facet(q, c))
   // Apron walls and sills either side of the door.
@@ -137,18 +159,44 @@ function hull() {
     add(slab(i * (wide - 0.01), 0, (far - deep) / 2, 0.06, 0.4, deep + far, shade(wall, 0.86)))
     add(slab(i * wide, 3.44, (far - deep) / 2, 0.14, 0.1, deep + far, shade(wall, 0.9)))
     // Two flat strips up the side wall, and the downpipe by the porch.
-    for (const [z, d] of [[-5, 0.24], [-7.6, 0.4]]) add(slab(i * (wide + 0.005), 0.4, z, 0.04, 3.04, d, shade(wall, 0.96)))
+    for (const [z, d] of [
+      [-5, 0.24],
+      [-7.6, 0.4],
+    ])
+      add(slab(i * (wide + 0.005), 0.4, z, 0.04, 3.04, d, shade(wall, 0.96)))
     // Grey foot of the splayed wall. A47970.
-    for (const [u, w] of [[0.475, 0.95], [4.02, 0.74]]) {
+    for (const [u, w] of [
+      [0.475, 0.95],
+      [4.02, 0.74],
+    ]) {
       const [x, z] = n(u, 0)
-      add(painted(new T.BoxGeometry(w, 0.4, 0.016).rotateY((i * Math.PI) / 4).translate(i * x, 0.2, z), shade(wall, 0.85)))
+      add(
+        painted(
+          new T.BoxGeometry(w, 0.4, 0.016).rotateY((i * Math.PI) / 4).translate(i * x, 0.2, z),
+          shade(wall, 0.85),
+        ),
+      )
     }
-    add(turned([[0.04, 0.05], [0.04, 3.4], [0.065, 3.41], [0.065, 3.46]], 10, 0xcfc9bb).translate(i * (wide + 0.07), 0, far - 0.2))
-    for (const y of [0.7, 1.9, 3.1]) add(slab(i * (wide + 0.05), y, far - 0.2, 0.12, 0.03, 0.1, 0xb9b3a5))
+    add(
+      turned(
+        [
+          [0.04, 0.05],
+          [0.04, 3.4],
+          [0.065, 3.41],
+          [0.065, 3.46],
+        ],
+        10,
+        0xcfc9bb,
+      ).translate(i * (wide + 0.07), 0, far - 0.2),
+    )
+    for (const y of [0.7, 1.9, 3.1])
+      add(slab(i * (wide + 0.05), y, far - 0.2, 0.12, 0.03, 0.1, 0xb9b3a5))
     const mid = n(2.23, 0)
     add(
       painted(
-        new T.BoxGeometry(4.5, 0.075, 0.07).rotateY((i * Math.PI) / 4).translate(i * mid[0], 3.49, mid[1]),
+        new T.BoxGeometry(4.5, 0.075, 0.07)
+          .rotateY((i * Math.PI) / 4)
+          .translate(i * mid[0], 3.49, mid[1]),
         shade(wall, 0.9),
       ),
     )
