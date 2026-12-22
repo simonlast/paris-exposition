@@ -294,7 +294,7 @@ function gallery(f: Form) {
       0.3,
     ),
   )
-  ridge(f)
+  spray(f)
   // Hall for concerts, under the lantern.
   f.use('plaster', plaster, 0.97)
   f.box(0, eaves, -36, 11.6, 4.8, 11.5)
@@ -667,7 +667,7 @@ function dropped(f: Form, chart: Chart, c: number, w: number, end: number) {
 
 // The golden splay of the great arch and the painted screen inside it.
 function portal(f: Form) {
-  f.use('plaster', 0xa88762)
+  f.use('plaster', 0xab947a)
   const lining = (t: number, d: number): XYZ => {
     const w = 2.3 - 0.56 * d,
       h = 3.06 - 0.91 * d,
@@ -689,7 +689,7 @@ function portal(f: Form) {
     (u, v) => {
       // Gold paint, laid by hand in soft clouds.
       const n = Math.sin(u * 61 + 3 * Math.sin(v * 5)) * Math.sin(u * 23 + v * 7)
-      return new T.Color(0xa88762).multiplyScalar(1 + 0.045 * n)
+      return new T.Color(0xab947a).multiplyScalar(1 + 0.045 * n)
     },
   )
   // Cream bead on the arris with a sea-green line round it.
@@ -1085,6 +1085,107 @@ export function britishLawn() {
     [...rim, [back, last], [back, -11.6], [-7.62, -11.6], [-7.62, near]],
     () => 0.06,
   )
+}
+
+// Carved spray on the corner of the concert hall: a large yellow flower with a small
+// one beside it, long leaves and one hanging strand (A45536). Positions were read
+// through the camera of that plate. The other corner is in no photograph.
+function spray(f: Form) {
+  const [cx, cy, z] = [-5.27, 13.6, -30.24]
+  const greens = [0x7c8a6a, 0x6d7d60, 0x8a9573, 0x5f7056]
+  // A leaf with a raised rib. `a` is its direction from straight down.
+  const frond = (x: number, y: number, long: number, a: number, h: number, wide = 0.062) => {
+    const [dx, dy] = [Math.sin(a), -Math.cos(a)],
+      n = 7
+    const colour = greens[Math.floor(f.random() * greens.length)]
+    const curl = 0.25 * (f.random() - 0.5)
+    const at = (t: number, e: number): [number, number, number] => {
+      const w = e * wide * Math.sin(Math.PI * Math.min(1, t ** 0.75)) ** 0.8,
+        bow = curl * long * t * t
+      return [
+        x + dx * long * t - dy * (w + bow),
+        y + dy * long * t + dx * (w + bow),
+        z + 0.015 + h * Math.sin(Math.PI * (0.12 + 0.8 * t)) + (e ? 0 : 0.035 * Math.sin(Math.PI * t)),
+      ]
+    }
+    for (let i = 0; i < n; i++)
+      for (const e of both) {
+        const [t, u] = [i / n, (i + 1) / n]
+        f.use('plaster', e > 0 ? colour : 0xa9b08c, 0.9 + 0.2 * f.random())
+        face(f, [at(t, 0), at(u, 0), at(u, e), at(t, e)], new T.Vector3(0, 0, 1))
+      }
+  }
+  const flower = (x: number, y: number, r: number, h: number) => {
+    for (const [row, k, tint] of [
+      [15, 1, 0xe8d79a],
+      [11, 0.72, 0xe2c87c],
+    ])
+      for (let i = 0; i < row; i++) {
+        const a = (2 * Math.PI * (i + 0.5 * (k < 1 ? 1 : 0))) / row + 0.12 * (f.random() - 0.5)
+        const long = r * k * (0.92 + 0.16 * f.random()),
+          lift = h + (k < 1 ? 0.04 : 0)
+        const at = (t: number, e: number): [number, number, number] => {
+          const w = e * r * 0.17 * Math.sin(Math.PI * Math.min(1, 0.12 + 0.85 * t)) ** 0.7
+          return [
+            x + Math.cos(a) * long * t - Math.sin(a) * w,
+            y + Math.sin(a) * long * t + Math.cos(a) * w,
+            z + lift + 0.05 * Math.sin(Math.PI * t) - (e ? 0.012 : 0),
+          ]
+        }
+        f.use('plaster', tint, 0.93 + 0.14 * f.random())
+        for (let j = 0; j < 4; j++)
+          for (const e of both)
+            face(
+              f,
+              [at(j / 4, 0), at((j + 1) / 4, 0), at((j + 1) / 4, e), at(j / 4, e)],
+              new T.Vector3(0, 0, 1),
+            )
+      }
+    f.use('plaster', 0xc79a4e)
+    f.at(x, y, z + h + 0.03, 0, () => {
+      for (let i = 0; i < 19; i++) {
+        const [q, a] = [r * 0.22 * Math.sqrt(i / 19), i * 2.4]
+        f.ball(q * Math.cos(a), q * Math.sin(a), 0.03, r * 0.055, 0, [0xc79a4e])
+      }
+    })
+  }
+  // Leaves behind the flowers: a wide fan below, short ones along the coping.
+  for (let i = 0; i < 26; i++) {
+    const a = -1.15 + (2.3 * i) / 25 + 0.1 * (f.random() - 0.5)
+    // The corner of the wall cuts the fan short on the left.
+    const long = Math.min(0.62 + 0.3 * Math.cos(a) * f.random(), a < 0 ? 0.5 / Math.sin(-a) : 9)
+    frond(cx + 0.1 * Math.sin(a), cy - 0.05, long, a, 0.05 + 0.05 * f.random())
+  }
+  for (const [x, a] of [
+    [0.3, 1.25],
+    [0.42, 1.1],
+    [0.62, 1.35],
+    [0.72, 1.12],
+    [0.78, 0.95],
+  ])
+    frond(cx + x, cy - 0.1 - x * 0.18, 0.42, a, 0.05)
+  // The strand, in overlapping pairs.
+  for (let i = 0; i < 9; i++)
+    for (const s of both)
+      frond(
+        cx - 0.2 + 0.025 * Math.sin(i * 1.7) + s * 0.035,
+        cy - 0.6 - i * 0.255,
+        0.42,
+        s * (0.16 + 0.1 * f.random()),
+        0.05,
+        0.045,
+      )
+  flower(cx, cy, 0.33, 0.13)
+  flower(cx + 0.7, cy - 0.24, 0.17, 0.1)
+}
+
+// The gallery roof on its own. It keeps the sun out, but the bake of the sky looks
+// through it: the photographer of A47908 found the gallery as bright as day under
+// lights whose number and size nobody recorded.
+export function britishRidge() {
+  const f = new Form(4792)
+  ridge(f)
+  return f
 }
 
 export function britishBody() {

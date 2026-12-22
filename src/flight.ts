@@ -51,6 +51,17 @@ export function confine(v: View, from: Ground = { x: 0, z: 0 }) {
   v.z = clamp(v.z, Math.min(north, from.z), Math.max(south, from.z))
 }
 
+// Height after a scroll, in pixels. Above the datum each pixel adds the same share
+// of the height, below it the same distance. Heights sit on one scale of pixels, so
+// one long scroll equals many short ones: Chrome merges the scrolls that arrive
+// during a slow frame, and none of them may be lost.
+export function rise(y: number, pixels: number) {
+  const base = 20 / 3,
+    share = 0.0018
+  const at = (y < 0 ? y / base : Math.log(y / base + 1)) + pixels * share
+  return base * (at < 0 ? at : Math.exp(at) - 1)
+}
+
 // Rise or sink on the spot. The heading never changes, and the gaze dips with
 // height alone. What the visitor added by looking up or down fades with the
 // climb, so the site is always in view from the top.

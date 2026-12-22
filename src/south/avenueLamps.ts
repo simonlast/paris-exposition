@@ -7,7 +7,7 @@ import { relief } from '../kit.ts'
 import { fuse, painted, turned, vase, type V3 } from '../southKit.ts'
 import { prism } from './courtArt.ts'
 
-export const lampLine = { x: 12.6, z: [315, 349, 383, 417, 451] }
+export const lampLine = { x: 12.6, z: [316.7, 348, 379.3, 410.6, 441.9] }
 const concrete = 0xb7b2a3
 const iron = 0x6d756c,
   rust = 0x57493f,

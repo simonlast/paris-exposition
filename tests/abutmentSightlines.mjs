@@ -203,14 +203,14 @@ function checkWestBank(meshes, ray, trees) {
     if (
       o.isInstancedMesh &&
       (o.name === 'Trees · mirror and shadow' ||
-        (o.geometry.hasAttribute('bend') && o.geometry.name === 'Planter spray'))
+        (o.geometry.hasAttribute('bend') && /Planter spray|Thin spray/.test(o.geometry.name)))
     ) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, matrix)
         const { x, y, z } = p.setFromMatrixPosition(matrix.premultiply(o.matrixWorld))
         // Planter sprays share the leaf shader. Their origins must meet the
         // tops of the actual boat troughs, not the ground beside the boats.
-        if (o.geometry.name === 'Planter spray') {
+        if (/Planter spray|Thin spray/.test(o.geometry.name)) {
           ray.set(p.set(x, y + 0.08, z), down)
           ray.far = 0.1
           const [hit] = ray.intersectObjects(troughs, false)

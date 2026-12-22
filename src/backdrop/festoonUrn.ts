@@ -44,8 +44,8 @@ function festoon(): Skin {
 }
 
 export function festoonUrn(m: Mass, x: number, y: number, z: number) {
-  m.box(x, y, z, 1.36, 0.62, 1.36, color)
-  m.box(x, y + 0.62, z, 1.2, 0.1, 1.2, color)
+  m.box(x, y, z, 1.36, 0.53, 1.36, color)
+  m.box(x, y + 0.53, z, 1.2, 0.17, 1.2, color)
   m.turned(
     x,
     z,

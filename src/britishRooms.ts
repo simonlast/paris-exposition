@@ -15,16 +15,16 @@ const F = floor
 const both = [-1, 1]
 const lime = 0xd3ccbf,
   pale = 0xeeebdf,
-  ink = 0x27343c,
+  ink = 0x20292c,
   teal = 0x4f7d75,
   sage = 0xacb9ac,
   chalk = 0xf0eadb,
   tan = 0xb6967c,
-  salmon = 0xedbba2,
+  salmon = 0xf0ab82,
   rust = 0xa56548,
   ochre = 0xc98c55,
-  shaft = 0x8a807a,
-  slate = 0x4d5a66
+  shaft = 0x86786b,
+  slate = 0x4b535b
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
 
 // Flat piece of wall, ceiling or floor seen from one side only.
@@ -154,6 +154,9 @@ function honour(f: Form) {
   f.use('wood', ink)
   for (const s of both) f.box(s * (o.half + 0.09), F, far + 0.03, 0.18, o.top + 0.18, 0.1, 0.012)
   f.box(0, F + o.top, far + 0.03, 2 * o.half + 0.02, 0.18, 0.1, 0.012)
+  // Slate block at the foot of each jamb.
+  f.use('tile', 0x3a4450)
+  for (const s of both) f.box(s * (o.half + 0.085), F, far + 0.02, 0.27, 0.2, 0.2, 0.012)
   f.use('wood', teal)
   for (const s of both) f.box(s * (o.half + 0.195), F, far + 0.02, 0.03, o.top + 0.21, 0.07, 0.004)
   f.box(0, F + o.top + 0.18, far + 0.02, 2 * o.half + 0.42, 0.03, 0.07, 0.004)
@@ -201,7 +204,7 @@ function column(f: Form, k: number) {
   }
   const roll = (y: number, h: number, r: number, bulge: number) =>
     Array.from({ length: 9 }, (_, i) => [y + (h * i) / 8, r + bulge * Math.sin((Math.PI * i) / 8)])
-  turned(0xc06a2c, roll(0.1, 0.12, 0.29, 0.045))
+  turned(0xa85c33, roll(0.1, 0.12, 0.29, 0.045))
   turned(0x83797a, [
     [0.22, 0.31],
     [0.25, 0.295],
@@ -213,8 +216,8 @@ function column(f: Form, k: number) {
     [0.36, 0.262],
     [0.385, 0.262],
   ])
-  turned(0xc8702d, roll(0.385, 0.07, 0.25, 0.024))
-  turned(0xbb662a, roll(0.455, 0.045, 0.247, 0.018))
+  turned(0xab5f35, roll(0.385, 0.07, 0.25, 0.024))
+  turned(0xa35a33, roll(0.455, 0.045, 0.247, 0.018))
   turned(0x9fb0b4, [
     [0.5, 0.236],
     [0.58, 0.236],
@@ -234,7 +237,7 @@ function column(f: Form, k: number) {
       const gap = j > 1 ? 0.006 : 0
       const [b, t] = [joints[j - 1] + gap, joints[j]]
       const pale = j % 2 === 0
-      f.use('stone', pale ? 0xa39a90 : shaft, 1 + (pale ? 0.05 : 0.1) * Math.sin(j * 5 + i * 9))
+      f.use('stone', pale ? 0xa3988a : shaft, 1 + (pale ? 0.05 : 0.1) * Math.sin(j * 5 + i * 9))
       f.quad(corner(i, b), corner(i + 1, b), corner(i + 1, t), corner(i, t))
       if (gap) {
         f.use('stone', 0x5c5450)
@@ -247,7 +250,7 @@ function column(f: Form, k: number) {
   ])
   turned(0x9c4a30, roll(4.69, 0.03, 0.24, 0.014))
   // Dark crest along the wall, with an upturned roll at each end.
-  f.use('wood', 0x2a2627)
+  f.use('wood', 0x2e2b2a)
   const outer: number[][] = [
     [0.3, 4.72],
     [0.37, 4.735],
@@ -274,7 +277,7 @@ function column(f: Form, k: number) {
         0.011,
         5,
       )
-  f.use('wood', 0x2a2627)
+  f.use('wood', 0x2e2b2a)
   f.lathe(
     0,
     0,
@@ -306,7 +309,7 @@ function column(f: Form, k: number) {
   ])
   turned(0x9c4a30, roll(5.325, 0.05, 0.176, 0.014))
   turned(0x8f4531, roll(5.375, 0.04, 0.17, 0.01))
-  turned(0x4d342f, [
+  turned(0x5b3b30, [
     [5.41, 0.165],
     [5.5, 0.19],
     [5.68, 0.24],
@@ -374,14 +377,17 @@ function pier(f: Form, s: number, z: number) {
     (a, y, h) => [x - a, F + y, z - w - h],
     (a, y, h) => [x - s * (w + h), F + y, z + s * a],
   ]
+  // Heights of the points over the middle, read on the pier marked B.
   const nests: [number, number][] = [
-    [1.41, chalk],
-    [1.1, tan],
-    [0.865, chalk],
-    [0.757, sage],
-    [0.58, chalk],
-    [0.44, tan],
-    [0.355, 0x9bae98],
+    [1.44, chalk],
+    [1.37, 0xc9b9bd],
+    [1.33, chalk],
+    [1.19, tan],
+    [1.0, chalk],
+    [0.8, sage],
+    [0.65, chalk],
+    [0.475, tan],
+    [0.435, 0x9bae98],
   ]
   for (const chart of faces) {
     nests.forEach(([tall, colour], i) => {
@@ -392,7 +398,7 @@ function pier(f: Form, s: number, z: number) {
         [0, 1.9 + tall],
         [-tall / 5.4, 1.9],
       ]
-      fill(f, chart, clip(shape, w - 0.005, 0.32, g.beam), 0.003 + i * 0.0014)
+      fill(f, chart, clip(shape, w - 0.005, 0.32, g.beam), 0.003 + i * 0.0011)
     })
     // The outer points end in a row of white teeth above the foot.
     f.paint(chalk)
@@ -470,7 +476,22 @@ function pier(f: Form, s: number, z: number) {
     )
 }
 
-// Hung cloth in soft pleats, with the colours of its print in small patches.
+// The cloths of britain-cloth.webp: column and row of the picture, the size of one
+// repeat in metres as it hangs, and how deep its pleats are.
+type Cloth = { cell: Point; wide: number; tall: number; deep: number }
+const cloths: Cloth[] = [
+  { cell: [1, 0], wide: 0.36, tall: 0.665, deep: 0.12 },
+  { cell: [2, 0], wide: 0.62, tall: 2.5, deep: 1 },
+  { cell: [3, 0], wide: 0.17, tall: 0.86, deep: 1 },
+  { cell: [0, 1], wide: 0.6, tall: 1.25, deep: 1 },
+  { cell: [1, 1], wide: 0.24, tall: 0.5, deep: 1 },
+  { cell: [2, 1], wide: 0.24, tall: 0.5, deep: 1 },
+]
+// From a place in one repeat to the picture, a little inside the edge of its cell.
+const print = ([column, row]: Point, u: number, v: number): Point => [
+  (column + 0.006 + 0.988 * u) / 4,
+  (1 - row + 0.003 + 0.994 * v) / 2,
+]
 function curtain(
   f: Form,
   x0: number,
@@ -479,45 +500,35 @@ function curtain(
   s: number,
   top: number,
   low: number,
-  cloth: (u: number, v: number) => number,
+  { cell, wide, tall, deep }: Cloth,
+  tone = 1,
 ) {
-  const wide = Math.abs(x1 - x0),
-    n = Math.max(12, Math.round(wide * 34)),
-    folds = wide * 5.5
-  f.use('plaster')
+  const width = Math.abs(x1 - x0),
+    nu = Math.max(1, Math.round(width / wide)),
+    nv = Math.max(1, Math.round((top - low) / tall))
+  const fine = Math.max(4, Math.ceil((width * 64) / nu)),
+    rows = Math.ceil(30 / nv)
+  const folds = width * 6.5
+  f.use('cloth', 0xffffff, tone)
   sheet(
     f,
-    n,
-    46,
+    nu * fine,
+    nv * rows,
     (u, v) => {
-      const a = 2 * Math.PI * folds * u + 0.6 * Math.sin(u * 17)
-      const deep = 0.035 + 0.018 * (1 - v)
+      // Pinched at the rail, wider and less even towards the floor.
+      const a = 2 * Math.PI * folds * u + (0.5 + 0.7 * (1 - v)) * Math.sin(u * 17 + x0 * 5)
+      const fold = deep * (0.03 + 0.022 * (1 - v))
       return [
-        x0 + (x1 - x0) * u + 0.012 * Math.sin(2 * a),
+        x0 + (x1 - x0) * u + 0.014 * deep * Math.sin(2 * a),
         F + low + (top - low) * v,
-        z + s * (0.075 + deep * Math.sin(a)),
+        z + s * (0.012 + 0.063 * deep + fold * (Math.sin(a) + 0.22 * Math.sin(2 * a + 1 + u * 9))),
       ]
     },
     () => V(0, 0, s),
-    cloth,
+    undefined,
+    (u, v, i, j) => print(cell, u * nu - Math.floor(i / fine), v * nv - Math.floor(j / rows)),
   )
 }
-const pick = (list: number[], u: number, v: number, seed: number) => {
-  const r = Math.sin(u * 911.7 + v * 377.3 + seed * 71.9) * 43758.5
-  return list[Math.floor((r - Math.floor(r)) * list.length)]
-}
-// The five cloths that can be told apart in the plate.
-const cloths = [
-  (u: number, v: number) => pick([0x5a524c, 0x3f3937, 0x756a61, 0x4a4340], u, v, 1),
-  (u: number, v: number) => pick([0x20232a, 0xb9b7a8, 0x4d5d52, 0x8c9488, 0x2b2f35, 0x6f7a63], u, v, 2),
-  (u: number, v: number) =>
-    Math.floor(v * 23) % 3 === 1 || Math.floor(u * 9) % 3 === 1
-      ? pick([0x5a4470, 0x46365c, 0x6d5670], u, v, 3)
-      : pick([0xd3b984, 0xc7a56c, 0x8d6c52, 0xe0cfa4], u, v, 3),
-  (u: number, v: number) => pick([0xcdb79b, 0xb08a78, 0x9fa08c, 0xd9cbb4, 0x8d7466], u, v, 4),
-  (u: number, v: number) => pick([0x2f3f63, 0x36486e, 0x2a3757], u, v, 5),
-  (u: number, v: number) => (Math.floor(u * 40) % 4 ? pick([0x8a4634, 0x94503a], u, v, 6) : 0x5a3a34),
-]
 
 // Table on slim legs with a glass case on top.
 function vitrine(f: Form, x: number, z: number, w: number, d: number, stand: number, high: number) {
@@ -584,7 +595,7 @@ function nave(f: Form) {
   for (let i = 0; i < 26; i++) {
     const a = -g.aisle + (2 * g.aisle * i) / 26,
       b = -g.aisle + (2 * g.aisle * (i + 1)) / 26
-    f.use('wood', 0x433a35, 0.9 + 0.2 * f.random())
+    f.use('tile', 0x3f3a37, 0.92 + 0.16 * f.random())
     const cut = Math.floor(f.random() * rows) * 0.6
     flat(
       f,
@@ -598,7 +609,7 @@ function nave(f: Form) {
       1,
       0,
     )
-    f.use('wood', 0x433a35, 0.9 + 0.2 * f.random())
+    f.use('tile', 0x3f3a37, 0.92 + 0.16 * f.random())
     flat(
       f,
       [
@@ -622,9 +633,7 @@ function nave(f: Form) {
   f.use('wood', ink)
   for (const s of both) f.box(s * 1.02, F, far + 0.03, 0.12, 2.62, 0.09, 0.01)
   f.box(0, F + 2.5, far + 0.03, 1.9, 0.14, 0.09, 0.01)
-  curtain(f, -0.96, 0.96, far - 0.2, 1, 2.52, 0.02, (u, v) =>
-    pick([0x33302f, 0x3a3634, 0x2c2a2b], u, v, 9),
-  )
+  curtain(f, -0.96, 0.96, far - 0.2, 1, 2.52, 0.02, { ...cloths[0], deep: 1 }, 0.4)
 
   const run = near - far
   for (const s of both) {
@@ -725,7 +734,7 @@ function bay(f: Form, s: number, k: number) {
   const inner = s * (g.aisle + 0.01),
     outer = s * g.half
   // Blue carpet, from the second bay on a low step.
-  f.use('plaster', 0x566f96)
+  f.use('plaster', 0x566886)
   level(f, inner, outer, from, to, up + 0.016, 1)
   if (up) {
     f.use('wood', 0x9a8064)
@@ -856,34 +865,191 @@ function bay(f: Form, s: number, k: number) {
   }
 }
 
+// Table under the upright case: reeded legs, a panelled frieze and a striped runner
+// with a fringe (A47908). It keeps the place it has in A45534.
+function honourTable(f: Form) {
+  const [l, r, near, far] = [-0.6, 1.02, -4.25, -5.14]
+  const [x, z, w, d] = [(l + r) / 2, (near + far) / 2, r - l, near - far]
+  const top = 0.954,
+    oak = 0x8f7758
+  f.use('tile', 0x80684c)
+  f.box(x, F + top - 0.03, z, w, 0.03, d, 0.008)
+  f.use('wood', oak)
+  f.box(x, F + top - 0.05, z, w - 0.03, 0.022, d - 0.03, 0.006)
+  f.box(x, F + top - 0.21, z, w - 0.09, 0.165, d - 0.09, 0.006)
+  // Sunk panels round the frieze, each in a thin moulding.
+  const panel = (px: number, pz: number, wide: number, bearing: number) =>
+    f.at(px, F + top - 0.13, pz, bearing, () => {
+      f.use('wood', 0x6b523a)
+      f.box(0, -0.045, 0, wide, 0.09, 0.006)
+      f.use('wood', 0xa58b68)
+      for (const s of both) {
+        f.box(0, s * 0.047 - 0.004, 0.004, wide + 0.02, 0.008, 0.01, 0.002)
+        f.box((s * wide) / 2, -0.05, 0.004, 0.008, 0.1, 0.01, 0.002)
+      }
+    })
+  for (const s of both) {
+    panel(x + (s * w) / 4 - s * 0.03, near - 0.044, w / 2 - 0.19, 0)
+    panel(x + (s * w) / 4 - s * 0.03, far + 0.044, w / 2 - 0.19, 180)
+    panel(s > 0 ? r - 0.044 : l + 0.044, z, d - 0.26, s > 0 ? -90 : 90)
+  }
+  for (const a of both)
+    for (const b of both) {
+      const [lx, lz] = [x + a * (w / 2 - 0.05), z + b * (d / 2 - 0.05)]
+      f.use('wood', oak)
+      f.box(lx, F, lz, 0.05, top - 0.05, 0.05, 0.004)
+      for (const t of [-0.0165, 0, 0.0165]) {
+        f.use('wood', 0x9c845f)
+        for (const s of both) {
+          f.lathe(
+            lx + t,
+            lz + s * 0.025,
+            [
+              [F + 0.06, 0.0075],
+              [F + top - 0.07, 0.0075],
+            ],
+            6,
+          )
+          f.lathe(
+            lx + s * 0.025,
+            lz + t,
+            [
+              [F + 0.06, 0.0075],
+              [F + top - 0.07, 0.0075],
+            ],
+            6,
+          )
+        }
+      }
+    }
+  // Runner across the table, over both long edges.
+  const [a, b] = [-4.38, -4.96]
+  const stripes = [
+    [0.09, 0x80715a],
+    [0.03, 0x5f2b1d],
+    [0.012, 0x8c7d67],
+    [0.03, 0x5f2b1d],
+    [0.1, 0x726a63],
+    [0.05, 0x7f6745],
+    [0.1, 0x857864],
+    [0.03, 0x5f2b1d],
+    [0.09, 0x726a63],
+    [0.048, 0x80715a],
+  ]
+  const drop = 0.13
+  f.use('weave', 0xffffff)
+  let q = a
+  for (const [wide, colour] of stripes) {
+    f.paint(colour)
+    const e = q - wide
+    f.quad(
+      [l - 0.006, F + top + 0.004, q],
+      [r + 0.006, F + top + 0.004, q],
+      [r + 0.006, F + top + 0.004, e],
+      [l - 0.006, F + top + 0.004, e],
+    )
+    for (const s of both) {
+      const X = s > 0 ? r + 0.007 : l - 0.007
+      flat(
+        f,
+        [
+          [X, F + top + 0.004, q],
+          [X, F + top + 0.004, e],
+          [X + s * 0.004, F + top - drop, e],
+          [X + s * 0.004, F + top - drop, q],
+        ],
+        s,
+        0,
+        0,
+      )
+    }
+    q = e
+  }
+  // Knotted fringe, each thread a little different.
+  f.use('wood', 0xa8946d)
+  for (const s of both)
+    for (let i = 0; i <= 64; i++) {
+      const X = s > 0 ? r + 0.011 : l - 0.011,
+        t = a + ((b - a) * i) / 64
+      const lean = 0.014 * (f.random() - 0.5)
+      f.paint(0xa8946d, f.vary(0.18))
+      f.bar(
+        [X, F + top - drop + 0.004, t],
+        [X + s * 0.004, F + top - drop - 0.05 - 0.02 * f.random(), t + lean],
+        0.004,
+        0.004,
+      )
+    }
+}
+
 // What stands in the hall of honour beside opening A in the plate.
 function furnish(f: Form) {
-  // Clipped tree in a black pot.
-  const [x, z] = [2.62, -9.35]
-  f.use('tile', 0x2a2a2c)
+  // Clipped tree in a painted tub on a clay saucer. The tub stands where the plate
+  // meets the floor, and the crown is 0.56 m across.
+  const [x, z] = [2.36, -8.62]
+  f.use('tile', 0xa06a45)
   f.lathe(
     x,
     z,
     [
-      [F, 0.17],
-      [F + 0.4, 0.23],
-      [F + 0.45, 0.245],
-      [F + 0.45, 0.21],
-      [F + 0.38, 0],
+      [F + 0.012, 0.15],
+      [F + 0.035, 0.172],
+      [F + 0.045, 0.172],
+      [F + 0.03, 0.14],
+    ],
+    28,
+  )
+  f.use('wood', 0x4a4f54)
+  f.lathe(
+    x,
+    z,
+    [
+      [F + 0.03, 0.125],
+      [F + 0.355, 0.155],
+      [F + 0.355, 0.137],
+      [F + 0.3, 0.13],
+    ],
+    28,
+  )
+  f.use('metal', 0x3b4045)
+  for (const [y, r] of [
+    [0.1, 0.133],
+    [0.29, 0.151],
+  ])
+    f.lathe(
+      x,
+      z,
+      [
+        [F + y, r],
+        [F + y, r + 0.004],
+        [F + y + 0.03, r + 0.007],
+        [F + y + 0.03, r],
+      ],
+      28,
+    )
+  f.use('plaster', 0x3a2f27)
+  f.lathe(
+    x,
+    z,
+    [
+      [F + 0.32, 0.139],
+      [F + 0.335, 0.05],
+      [F + 0.335, 0],
     ],
     20,
   )
   f.use('wood', 0x4b3b2c)
   f.tube(
     [
-      [x, F + 0.35, z],
-      [x + 0.02, F + 1, z + 0.01],
-      [x, F + 1.75, z],
+      [x, F + 0.32, z],
+      [x + 0.012, F + 0.75, z + 0.008],
+      [x - 0.01, F + 1.2, z],
     ],
-    0.02,
-    6,
+    0.013,
+    8,
   )
-  f.ball(x, F + 2.02, z, 0.42, 1500, [0x2c3f27, 0x3b5230, 0x48603a, 0x57703f], 0.075, 0.95)
+  f.ball(x - 0.01, F + 1.37, z, 0.27, 1500, [0x23331f, 0x31452a, 0x3c5233, 0x4a6139], 0.052, 0.98)
+  honourTable(f)
   // Tall case with four shelves, at the left of the plate. Its depth is inferred.
   const [cx, cz] = [-1.42, -7.9]
   f.use('wood', 0x4a4038)
@@ -952,53 +1118,49 @@ export function britishTent() {
     [0, g.apex],
   ]
   const up = [V(0, 1, 0), V(0, 1, 0), V(0, 1, 0)]
-  const lit = (points: XYZ[]) => {
+  const lit = (points: XYZ[], picture?: Point[]) => {
     const [a, b, c] = points.map((p) => V(...p))
     const down = b.clone().sub(a).cross(c.clone().sub(a)).y < 0
-    const list = down ? points : [...points].reverse()
-    for (let i = 2; i < list.length; i++) f.tri(list[0], list[i - 1], list[i], up)
+    const order = points.map((_, i) => (down ? i : points.length - 1 - i))
+    for (let i = 2; i < order.length; i++) {
+      const t = [order[0], order[i - 1], order[i]]
+      f.tri(points[t[0]], points[t[1]], points[t[2]], up, picture && t.flatMap((k) => picture[k]))
+    }
   }
   const glow = (colour: number) => f.use('plaster', colour)
+  // Red lozenges read on the plate: 0.375 m apart up the slope and 0.74 m along the
+  // gallery. The first of each panel lies `foot` metres above its lower edge.
+  const [wide, tall, first] = [0.375, 0.74, -14.5]
+  const feet = [0.05, 0.17, 0.1]
+  const cuts = (from: number, to: number, pitch: number, origin: number) => {
+    const list = [from]
+    for (let k = Math.ceil((from - origin) / pitch + 1e-6); origin + k * pitch < to - 1e-6; k++)
+      list.push(origin + k * pitch)
+    return [...list, to]
+  }
   for (const s of both)
     for (let k = 1; k < profile.length; k++) {
       const [[x0, y0], [x1, y1]] = [profile[k - 1], profile[k]]
       const long = Math.hypot(x1 - x0, y1 - y0)
-      const [nx, ny] = [-(y1 - y0) / long, (x1 - x0) / long]
-      // a runs up the slope in metres, h hangs below the cloth.
-      const at = (a: number, z: number, h: number): XYZ => [
-        s * (x0 + ((x1 - x0) * a) / long + (k > 0 ? 1 : 0) * nx * h * (ny < 0 ? 1 : -1)),
-        F + y0 + ((y1 - y0) * a) / long + ny * h * (ny < 0 ? 1 : -1),
+      const at = (a: number, z: number): XYZ => [
+        s * (x0 + ((x1 - x0) * a) / long),
+        F + y0 + ((y1 - y0) * a) / long,
         z,
       ]
-      glow(k === 1 ? 0xd6a468 : k === 2 ? 0xbd8452 : 0xc78e58)
-      const steps = 8
-      for (let i = 0; i < steps; i++) {
-        const [z0, z1] = [near - ((near - far) * i) / steps, near - ((near - far) * (i + 1)) / steps]
-        lit([at(0, z0, 0), at(long, z0, 0), at(long, z1, 0), at(0, z1, 0)])
-      }
-      // Lozenges within lozenges.
-      const pitch = 0.62,
-        n = Math.round((near - far) / pitch)
-      const step = (near - far) / n
-      for (let row = 0; row < 2; row++)
-        for (let i = 0; i < n; i++) {
-          const z = near - step * (i + (row ? 1 : 0.5)),
-            a = long * (row ? 0.98 : 0.48)
-          if (z < far + 0.1) continue
-          const loz = (r: number, h: number) =>
-            [
-              [a - r * 0.62, z],
-              [a, z - r],
-              [a + r * 0.62, z],
-              [a, z + r],
-            ].map(([p, q]) => at(Math.min(long, Math.max(0, p)), q, h))
-          glow(0x7f3c1a)
-          lit(loz(0.105, 0.004))
-          for (const r of [0.16, 0.215, 0.27]) {
-            glow(0x86532c)
-            const [o, q] = [loz(r + 0.012, 0.003), loz(r - 0.012, 0.003)]
-            for (let e = 0; e < 4; e++) lit([o[e], o[(e + 1) % 4], q[(e + 1) % 4], q[e]])
-          }
+      // Lamps behind the lip brighten the foot of the cotton.
+      f.use('cloth', [0xffe3c8, 0xffcfac, 0xffdabd][k - 1], [0.92, 0.74, 0.82][k - 1])
+      const as = cuts(0, long, wide, feet[k - 1]),
+        zs = cuts(far, near, tall, first)
+      for (let i = 1; i < as.length; i++)
+        for (let j = 1; j < zs.length; j++) {
+          const [a, b, c, d] = [as[i - 1], as[i], zs[j - 1], zs[j]]
+          const [ta, tz] = [
+            Math.floor(((a + b) / 2 - feet[k - 1]) / wide),
+            Math.floor(((c + d) / 2 - first) / tall),
+          ]
+          const spot = (p: number, q: number) =>
+            print([0, 0], (p - feet[k - 1]) / wide - ta, (q - first) / tall - tz)
+          lit([at(a, c), at(b, c), at(b, d), at(a, d)], [spot(a, c), spot(b, c), spot(b, d), spot(a, d)])
         }
     }
   // White blinds over the bays. The plate shows their walls as bright as the

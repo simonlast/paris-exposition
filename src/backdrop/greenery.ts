@@ -2,7 +2,7 @@ import * as T from 'three'
 import { palaceGarden } from '../outer/plan.ts'
 import type { FoliageTextures, Planting } from '../foliage.ts'
 import { inCanopy } from '../canopy.ts'
-import { closeCity, reflectedCity } from '../kit.ts'
+import { cityShade, closeCity, reflectedCity } from '../kit.ts'
 import { Crowd } from '../renderer/crowd.ts'
 import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
@@ -98,6 +98,10 @@ function cityTrees() {
   const random = lcg(7919)
   for (let i = 0; i < plan.trees.length; i += 3) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
+    // Open paving in front of the Porte de la Concorde (A47212S).
+    if (x > 345 && x < 480 && z > -204 && z < -110) continue
+    // The rows of the Cours Albert Ier stand where the plans of 1925 put them.
+    if (x > -665 && x < -278 && z > -95 && z < -14) continue
     if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
@@ -192,6 +196,14 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     stand,
     120,
   )
+  const shade = new T.InstancedMesh(stand, new T.MeshStandardMaterial(), sites.length)
+  sites.forEach((t, i) => shade.setMatrixAt(i, place(t)))
+  shade.computeBoundingSphere()
+  shade.name = 'Shade of trees'
+  shade.userData.customFinish = true
+  shade.layers.set(cityShade)
+  shade.castShadow = true
+  scene.add(shade)
   const blocks = new Map<string, typeof sites>()
   for (const t of sites) {
     const court = inCourt(t)

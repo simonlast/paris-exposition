@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { closeCity } from '../kit.ts'
+import { cityShade, closeCity } from '../kit.ts'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks } from '../bedding.ts'
 import { scans } from '../ground/masonry.ts'
@@ -16,7 +16,8 @@ import { geometry, surveyed } from './paris.ts'
 // Its corner lies at (-1950, -1650) and it covers 3900 by 3000 metres.
 const streets = `
   // Round the toy village the ground of the fair is drawn instead.
-  if(vGround.x>-223.5&&vGround.x<-126.7&&vGround.y<158.5&&vGround.y+.1*vGround.x>81.8) discard;
+  // West of it the ground runs on past the pylons as far as the quai d'Orsay.
+  if(vGround.x>-272.&&vGround.x<-126.7&&vGround.y<(vGround.x>-233.?158.5:138.)&&vGround.y+.1*vGround.x>81.8) discard;
   vec2 spot=(vGround+vec2(1950.,1650.))/vec2(3900.,3000.);
   vec2 plate=texture2D(plan,spot).rg;
   float road=texture2D(kerbs,spot).r*12.-6.;
@@ -187,6 +188,13 @@ export function city(scene: T.Scene) {
     mesh.scale.setScalar(0.1)
     mesh.userData.fromAir = part.court
     if (!part.mirrored) mesh.layers.set(closeCity)
+    const shade = mesh.clone()
+    shade.name = 'Shade of houses'
+    shade.userData = { customFinish: true }
+    shade.layers.set(cityShade)
+    shade.castShadow = true
+    shade.receiveShadow = false
+    scene.add(shade)
   }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
   const streetFinish = (overSite = false) => {

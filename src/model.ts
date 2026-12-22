@@ -27,6 +27,7 @@ import { hallOpen } from './italy/plan.ts'
 import { gardenHeight, orsayHit } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { gatesHit } from './gates/plan.ts'
+import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
@@ -35,6 +36,7 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
@@ -184,6 +186,7 @@ const forecourtStems = [
   { x: -10, z: -201.8, r: 0.7 },
   { x: -11.5, z: -204.3, r: 0.85 },
   { x: 36.9, z: -209.4, r: 0.4 },
+  { x: -24.8, z: -138.9, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
   ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
   ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
@@ -208,7 +211,7 @@ export const places = plan.map((p) => {
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
-  if (p.kind !== 'shops') return relocate(p)
+  if (p.kind !== 'shops') return besideVictor(relocate(p))
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
   return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
@@ -299,6 +302,10 @@ export const belgianSteps = {
   stepWidth: 20.1,
   cheek: { width: 0.84, height: 1.45, back: -12.2 },
   sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
+  // Clipped hedge along the south side, and the lamp before it.
+  hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
+  lamp: { x: 20.5, z: 0.68 },
+  gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -386,6 +393,7 @@ export function groundHeight(x: number, z: number) {
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
+  if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -61 && x < -24 && z > -103 && z < -80) {
     const c = Math.cos(british.rot * rad),
       s = Math.sin(british.rot * rad)
@@ -502,8 +510,23 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
+    const across = (z - p.z) * c - (x - p.x) * s
+    const { hedge, lamp, gallery } = belgianSteps
+    if (
+      Math.abs(across - hedge.x) < hedge.half + pad &&
+      depth > -hedge.from - pad &&
+      depth < -hedge.to + pad
+    )
+      return true
+    if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
     const half =
-      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+      depth < -sideWing.front - pad
+        ? 4.75
+        : depth < -sideWing.back + pad
+          ? sideWing.half
+          : depth < -gallery.back + pad
+            ? gallery.half
+            : 8.05
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
@@ -621,7 +644,7 @@ export function clearGround(x: number, z: number) {
   if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
-  if (z < -105 && x > -23 && x < 44)
+  if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
   if (
     inMaitriseGarden(x, z) ||

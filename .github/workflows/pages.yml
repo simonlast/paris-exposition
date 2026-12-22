@@ -47,8 +47,11 @@ jobs:
           - { name: unit, run: 'check:unit' }
           - { name: assets, run: 'check:assets' }
           - { name: iron-worker, run: 'test:iron-worker' }
+          - { name: lost-worker, run: 'test:lost-worker' }
           - { name: walk-1, run: 'check:walk 1' }
           - { name: walk-2, run: 'check:walk 2' }
+          - { name: walk-3, run: 'check:walk 3' }
+          - { name: walk-4, run: 'check:walk 4' }
           - { name: stale, run: 'test:stale HEAD^1' }
     name: check (${{ matrix.name }})
     runs-on: ubuntu-latest
@@ -129,7 +132,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/digests"
           grep . *
-          [ "$(ls | wc -l)" = 7 ] && [ "$(cat * | sort -u | wc -l)" = 1 ]
+          [ "$(ls | wc -l)" = 10 ] && [ "$(cat * | sort -u | wc -l)" = 1 ]
           cp digest-site "$RUNNER_TEMP/digest"
           cd "$GITHUB_WORKSPACE" && echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v7

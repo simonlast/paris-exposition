@@ -80,6 +80,20 @@ export function roman(
       }
       case 'B':
         return [...stem(0), bowl(h * 0.5, h, w * 0.86), bowl(0, h * 0.5 + n, w)]
+      case 'C': {
+        // The ring of an O, open to the right, with an upright cut at the top.
+        const rx = w * 0.56,
+          ry = h / 2 + n * 0.3
+        return [
+          [
+            [
+              ...arc(rx, h / 2, rx, ry, 42, 318, 36),
+              ...arc(rx, h / 2, rx - b, ry - n * 1.1, 318, 42, 36),
+            ],
+          ],
+          rect(w * 0.9, h * 0.72, w * 0.9 + n * 0.8, h * 0.98),
+        ]
+      }
       case 'D':
         return [...stem(0), bowl(0, h, w)]
       case 'E':

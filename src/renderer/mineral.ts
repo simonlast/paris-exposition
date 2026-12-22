@@ -269,6 +269,10 @@ ${slabs}
             // Dry setts are pale, with dark joints (A45561S).
             g.colour=mix(vec3(dot(g.colour,vec3(.33)))*vec3(1.07,1.01,.9),g.colour,.4);
             g.colour*=1.65*mix(.45,1.,smoothstep(.15,.5,g.height));
+            // The avenue by the Pont des Invalides was a dark town street, trodden
+            // paler beside the kerbs (air photographs of 24 May 1925).
+            if(surfacePoint.x<-200.&&surfacePoint.z<0.)
+              g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
             groundRough=.78; paved=1.;
           } else if(paved>.5){
             ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT); else ' : ''}g=plainGround(p,dx,dy,ASPHALT);

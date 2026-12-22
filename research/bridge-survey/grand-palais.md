@@ -19,3 +19,25 @@ Run `python research/bridge-survey/grand-palais.py --cache /tmp/grand-palais.npy
 The independently selected A45530 gallery lens gives an upper envelope **65, 93, 97, 88, 85, 84 pixels too low** when projecting the modern point cloud in ±3 px neighbourhoods at x591, 610, 635, 660, 684 and 700. These are native scan residuals, not render pixels. The first two rays reach the apron and are less informative than the steep shoulder. Raising the permanent hall to remove the bias would fail the surveyed height test. The GIMEL jambs and balcony also show correlated offsets. Keep the roof and lettering on their supports while investigating the registration of the near DELZA wall against the rest of the bridge.
 
 The [subsequent DELZA registration](delza-depth.md) reports both the original pose and the revised camera used from M37 onward.
+
+## The whole building, December 2026
+
+The same tile, cut to E 649455–649650 and N 6863000–6863260 with heights up to 130 m, holds 848,064 returns. They were put in the bridge frame with `bridge()` from `axes/survey.py`. Heights count from the deck of the bridge; the avenue in front lies at −0.9 to −1.9 m. North and south mirror each other about Z −270.3.
+
+| What | X | Z | Height |
+|---|---|---|---|
+| Wing, edge of cornice | −42.8 | | 16.25 |
+| Wing, parapet | −45.4 to −44.3 | | 18.8 |
+| Urns, tops | −44.8 | −180.1, −184.1, −196.2, −200.1, −212.1, −216.1, −228.0, −232.0 | 22.7 |
+| Corner blocks beside the horses | −45 and −58.5 | −171.5 and −157.8 | 20.7 |
+| Horses, middle and highest point | −52.4, −50.4 | −165.6, −165.9 | 31.3 |
+| River front, edge of cornice | −92.5 ± d | −(150.4 + d²/133) | 16.2 |
+| Portal, edge of cornice | −39.8, stands −35.8 | ±17.4 and ±34.9 from the middle | 22.5 |
+| Portal, parapet | −42 | | 25.6 |
+| Stands, upper ledge 7.3 m square | −40.3 | ±25.3 | 29.3 |
+| Stone groups, highest point | −40 | ±25.3 | 38.5 |
+| Arched gable | −53 | | 39.2 |
+
+Roof from the avenue inwards, as distance from X −92.5: gutter walk 46.5 to 41 (17.6 to 17.0), step to 18.5, slope from 39 (19.6) to 30 (22.8), gutter 26.8 (20.8), kerb 24.6 (22.9), foot of the glass 22 (23.4), ridge 39.1.
+
+Dome about (−92.5, −270.2), radius and height: 24 at 35.8, 22 at 37.3, 20 at 38.5, 18.2 at 39.7, ring 17.9 at 41.9, 15 at 42.8, 12 at 44.1, 9 at 45, 7 at 45.6. Lantern: 5.6 at 46.8, 3.9 at 48.2, 3 at 50 to 53, 1 at 56, ball at 60, pole to 68.

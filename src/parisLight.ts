@@ -12,7 +12,7 @@ export function parisLight(id: string) {
   const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1 } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
-  const lift = id === 'walk' ? 1 : 1.35
+  const lift = id === 'walk' ? 1 : 1.25
   return { sun, haze, strength: strength * lift, sky: sky * (1 + 0.48 * haze), environment, bounce }
 }
 
@@ -42,6 +42,12 @@ function exposure(id: string): {
       return { sun: paris(132, 14.5), haze: 0.71, strength: 2.45 }
     case 'A47102S':
       return { sun: paris(267, 9.4), haze: 0.64, strength: 2.66 }
+    // The plants throw their shadow up to the right on a south wall in full
+    // sun, which puts it in the south-west, early in the afternoon.
+    case 'A47095':
+      return { sun: paris(267, 13.4), haze: 0.38, strength: 4.3, sky: 0.98, environment: 0.8 }
+    case 'A47206S':
+      return { sun: paris(267, 14.6), haze: 0.4, strength: 3.7, sky: 0.92, environment: 0.76 }
     case 'A45587S':
       return { sun: paris(173, 8.88), haze: 0.55, strength: 2.7, sky: 1.3, environment: 1.05 }
     case 'A45534':
@@ -109,6 +115,10 @@ function exposure(id: string): {
       return { sun: paris(132, 14.5), haze: 0.71, strength: 2.45 }
     case 'A45420S':
       return { sun: paris(161, 9.2), haze: 0.8, strength: 2.6, sky: 0.8, environment: 0.66 }
+    // South faces of the gate are lit and the faces along the avenue dark, so
+    // the sun stood in the south-east. The trees are bare, hence the low sun.
+    case 'CNAM-II-10':
+      return { sun: paris(95, 11.4), haze: 0.4, strength: 4.2, sky: 0.82, environment: 0.7 }
     case '696':
       return { sun: paris(june18, 10), haze: 0.7, strength: 3, sky: 0.82, environment: 0.68 }
     // Cours-la-Reine. Thin cloud veils most of these plates, so the direction
@@ -132,6 +142,16 @@ function exposure(id: string): {
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
+    // 17 July under thin cloud. The jambs of the arch shade softly to the right.
+    case 'A45702S':
+    case 'A45706S':
+      return { sun: paris(198, 9.6), haze: 0.85, strength: 2.4, sky: 1, environment: 0.85 }
+    // September. The shadow of the lamp gives a sun 30 degrees short of south.
+    case 'A48012':
+      return { sun: paris(258, 10.6), haze: 0.5, strength: 3.9, sky: 0.85, environment: 0.7 }
+    // The same day about noon. Light runs along the front, the porch lies in shade.
+    case 'A48013':
+      return { sun: paris(258, 12.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
     // Inside the hall, where the long exposure opened up the shade.
     case 'A47908':
       return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 7, environment: 4 }
@@ -187,6 +207,17 @@ function exposure(id: string): {
     case 'A45549S':
       return { sun: paris(172, 9.6), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
     // November. The east fronts are lit over a wet road.
+    // The eave's shadow crosses the gallery's wall 1.9 m up, and Lyon's reaches
+    // the porch: morning. The plate is so exposed that shade is pale.
+    case 'A45488':
+      return {
+        sun: paris(169, 8.4),
+        haze: 0.62,
+        strength: 3.4,
+        sky: 1.5,
+        environment: 1.25,
+        bounce: 1.6,
+      }
     case 'A47957S':
       return { sun: paris(306, 9.8), haze: 0.78, strength: 2.6, sky: 0.86, environment: 0.7 }
     case 'A45514':
@@ -275,6 +306,16 @@ function exposure(id: string): {
       return { sun: paris(200, 12.5), haze: 0.8, strength: 2.2, sky: 0.95, environment: 0.8 }
     case 'A45626S':
       return { sun: paris(182, 9.6), haze: 0.4, strength: 3.6, sky: 0.9, environment: 0.7 }
+    // Ti Breiz. An even grey day, a veiled one, a clear morning that lights the east
+    // walls and leaves the road in shade, and an early afternoon.
+    case 'A45689S':
+      return { sun: paris(189, 13), haze: 0.95, strength: 1.3, sky: 1.05, environment: 0.95 }
+    case 'A47993':
+      return { sun: paris(258, 12.5), haze: 0.6, strength: 2.6, sky: 1, environment: 0.85 }
+    case 'A45611S':
+      return { sun: paris(182, 8.8), haze: 0.2, strength: 4.4, sky: 0.8, environment: 0.7 }
+    case 'CNAM-II-60':
+      return { sun: paris(180, 14.6), haze: 0.4, strength: 3.4, sky: 0.9, environment: 0.75 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-33':
