@@ -24,9 +24,14 @@ import landingSkyURL from './landing-sky.png?url'
 import silkURL from './poiretSilk.svg?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
+import { signFinishes } from './signShadow.ts'
+import { boards, signDepth } from './simultaneName.ts'
 import stockURL from './simultane.bin?url'
 import printsURL from './simultane.webp?url'
-import { loadStock } from './simultaneStock.ts'
+import { weilSetback } from './weilPlan.ts'
+import weilURL from './weil.bin?url'
+import weilPrintsURL from './weil.webp?url'
+import { loadStock, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -85,6 +90,7 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   display?: ReturnType<typeof loadStock>,
+  furs?: ReturnType<typeof loadStock>,
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true) {
@@ -140,6 +146,7 @@ export async function streetMaterials(
     simultane,
     castNormals,
     castTone,
+    weil,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -170,6 +177,7 @@ export async function streetMaterials(
     display ?? loadStock(loader, stockURL, printsURL),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
+    furs ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
   ])
   castNormals.anisotropy = castTone.anisotropy = 8
   diningField.colorSpace = T.SRGBColorSpace
@@ -482,8 +490,8 @@ export async function streetMaterials(
       receiver: new T.Sphere(new T.Vector3(redfernSite.x, 1.72, redfernSite.z), 3.32),
     }),
     // Weil looks north to the opposite end of the cross-passage.
-    weil: showcase(11.25, -edges[1], {
-      exposure: 0.96,
+    weil: showcase(11.25, -edges[1] + weilSetback, {
+      exposure: 0.46,
       folded: smudge,
       fade: true,
       passage: { height: 1.3, opposite: -edges[2] },
@@ -512,7 +520,7 @@ export async function streetMaterials(
     becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
     // The river window faces the bridge railing, 6.3 m away.
     simultane: showcase(-14.2, simultaneZ, {
-      exposure: 0.92,
+      exposure: 1.2,
       folded: smudge,
       fade: true,
       facing: -20.3,
@@ -521,12 +529,16 @@ export async function streetMaterials(
     siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
+  const { board: signBoard, strip: signStrip } = signFinishes(Object.values(boards), signDepth)
   return {
+    signBoard,
+    signStrip,
     glass,
     facade,
     jambStone,
     linaStock,
     simultane,
+    weil,
     linaSky,
     fanSky,
     deckSky,
