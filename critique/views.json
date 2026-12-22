@@ -19378,5 +19378,69 @@
    }
   ],
   "pictures": []
+ },
+ "A47239S": {
+  "owner": "River and city",
+  "matters": 3,
+  "next": "One large black rectangle with a slanted top edge encloses the three lights; in the photograph each stands alone in continuous dark wall",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 1,
+     "materials": 3,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "finds": [
+     "One large black rectangle with a slanted top edge encloses the three lights; in the photograph each stands alone in continuous dark wall",
+     "The dark panes round it are too regular and easy to see, and a smooth grey bar runs above the middle light",
+     "The whites are burnt out: the Virgin's veil and beam, the white robe, the angels' faces and hands",
+     "The label with white lettering at the lower right is missing (L'AS…, JACQ…, EGLISE…)",
+     "The wall below is lighter and more yellow than the photograph's, with stretched stains, and the small works on it are blurred smears without frames",
+     "Marks of the plate are copied into the glass: a pale scratch and a black blot in the left light",
+     "The leads are soft dark lines without relief"
+    ],
+    "holds": "The three lights are the real ones, copied from the photograph: Virgin, kneeling figures and angels match pane by pane in deep colour",
+    "close": [
+     {
+      "name": "01 head of the Virgin",
+      "real": false,
+      "true": false,
+      "worst": "grey bar above, whites burnt"
+     },
+     {
+      "name": "02 robe and kneeling figures",
+      "real": false,
+      "true": false,
+      "worst": "face bleached, flat leads"
+     },
+     {
+      "name": "03 angels on the left",
+      "real": false,
+      "true": false,
+      "worst": "plate scratch kept in the glass"
+     },
+     {
+      "name": "04 angels on the right",
+      "real": false,
+      "true": false,
+      "worst": "black box with straight edges"
+     },
+     {
+      "name": "05 wall and small works",
+      "real": false,
+      "true": false,
+      "worst": "label missing, works blurred"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

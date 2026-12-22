@@ -461,6 +461,37 @@ layout 2 · shape 1.5 · art 1.5 · materials 2.5 · light 1.5 · beauty 1.5
 
 **Next:** Two lit panels and a white-rimmed roundel hang above the window in the photograph; we show only blank wall
 
+## A47239S
+
+**Pavillon du Vitrail · L'Assomption** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47239S.webp" width="300" alt="Photograph A47239S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2 of 4 off**
+
+layout 1.5 · shape 2 · art 1 · materials 3 · light 2 · beauty 1.5
+
+1. One large black rectangle with a slanted top edge encloses the three lights; in the photograph each stands alone in continuous dark wall
+2. The dark panes round it are too regular and easy to see, and a smooth grey bar runs above the middle light
+3. The whites are burnt out: the Virgin's veil and beam, the white robe, the angels' faces and hands
+4. The label with white lettering at the lower right is missing (L'AS…, JACQ…, EGLISE…)
+5. The wall below is lighter and more yellow than the photograph's, with stretched stains, and the small works on it are blurred smears without frames
+6. Marks of the plate are copied into the glass: a pale scratch and a black blot in the left light
+7. The leads are soft dark lines without relief
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 head of the Virgin | fail | fail | grey bar above, whites burnt |
+| 02 robe and kneeling figures | fail | fail | face bleached, flat leads |
+| 03 angels on the left | fail | fail | plate scratch kept in the glass |
+| 04 angels on the right | fail | fail | black box with straight edges |
+| 05 wall and small works | fail | fail | label missing, works blurred |
+
+**Next:** One large black rectangle with a slanted top edge encloses the three lights; in the photograph each stands alone in continuous dark wall
+
 ## A-144_0047
 
 **Esplanade · From the air** · matters 4 of 5
