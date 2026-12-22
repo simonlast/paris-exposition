@@ -356,11 +356,11 @@ export function grove(
     hidden?: (bounds: T.Box3) => boolean,
   ) => {
     clock.value = seconds
-    showGardens(eye)
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
     const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    showGardens(eye, zoom)
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
       if (!frustum.intersectsBox(box) || hidden?.(box)) return -1

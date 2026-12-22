@@ -45,9 +45,11 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
       s.lineTo(-w / 2, y1)
       s.closePath()
       for (const o of holes) {
+        // A threshold of 15 mm. Level with the paving it would flicker.
         const p = new T.Path(),
-          [l, r, t] = [o.x - o.w / 2, o.x + o.w / 2, o.y + o.h]
-        p.moveTo(l, o.y + 0.001)
+          [l, r, t] = [o.x - o.w / 2, o.x + o.w / 2, o.y + o.h],
+          foot = o.y + (o.door ? 0.015 : 0.001)
+        p.moveTo(l, foot)
         if (o.round === -1) {
           p.lineTo(l, t - o.w)
           p.quadraticCurveTo(l, t, r, t)
@@ -55,7 +57,7 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
         if (o.round === 1) {
           p.quadraticCurveTo(r, t, r, t - o.w)
         } else p.lineTo(r, t)
-        p.lineTo(r, o.y + 0.001)
+        p.lineTo(r, foot)
         p.closePath()
         s.holes.push(p)
       }
