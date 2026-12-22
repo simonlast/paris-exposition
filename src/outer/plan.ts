@@ -420,12 +420,12 @@ export const outerTrees: {
     { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
     // second leans away, so that no branch enters the building.
-    { x: 14.2, z: 5.5, height: 25, angle: 5.2, width: 0.5, lean: -0.09 },
-    { x: 15.2, z: -6.5, height: 22, angle: 4.9, width: 0.42, lean: -0.15 },
+    { x: 14.2, z: 5.5, height: 26, angle: 5.2, width: 0.74, lean: -0.09 },
+    { x: 15.2, z: -6.5, height: 27, angle: 4.9, width: 0.86, lean: -0.09 },
     { x: 20.6, z: 4.8, height: 18.4, angle: 5.4, width: 0.9 },
     // Across the walk from the first. The garden view shows it left of the
     // first and as thick, so as near, and no view of the front has it.
-    { x: 13.4, z: 7.8, height: 25, angle: 5.9, width: 0.5, lean: -0.09 },
+    { x: 13.4, z: 7.8, height: 26, angle: 5.9, width: 0.72, lean: -0.09 },
     // Beside the oval hall and along the palace. No trunk stood before the
     // front between here and the south-east corner: two photographs show it bare.
     { x: -11.6, z: 5.2, height: 16.4, angle: 3.3, width: 0.95 },

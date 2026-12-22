@@ -30,6 +30,9 @@ of the east parapet runs from (-160.1, -200.2) to (-161.1, -214.3). A-144.25 of 
   metre paving. The camera stood at (0.45, 2.53, -1.19) in the pavilion's frame, looking 99 degrees.
 - The same picture shows the back of the Halte-relais: 0.7 m of bare wall beside the lattice, three-light windows with
   their sills at 5.4 m, a dark string at 3.2 m, and tables in the shade of the overhang. The rest of that side is repeated.
+- Documented by the photograph of the living room from its south-west corner: the cases on legs, open niche, two leather
+  chairs, globe, model aeroplane, tube lamps, three pipes and their barrier. The camera stood at (8.25, 1.33 above the
+  floor, -4.24), looking 36 degrees east of north, 45 degrees high. The globe lamp and gallery come from a second view.
 - Colours: Le Corbusier's caption in the Almanach d'un Esprit Nouveau. The lettered field follows Bologna, its shading
   the photographs of 1925.
 - Inferred: heights of the trees, the shrubs beyond those in the pictures, and the wall behind the old tree's crown.
