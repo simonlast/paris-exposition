@@ -19,24 +19,32 @@ function row(a: [number, number], b: [number, number], n: number, facing: number
 
 export const seats: Seat[] = [
   // A47096S. Between the glove pavilion and Lambert's lawn.
-  [10.67, 144.58, 205],
-  [11.74, 142.14, 196],
-  [12.65, 140.22, 212],
-  [13.44, 140.71, 108],
-  [12.27, 147.01, 214],
-  [12.86, 147.5, 128],
-  ...row([20.05, 142.12], [22.55, 143.2], 6, 205, [3]),
-  [17.93, 147.36, 122],
-  [21.19, 147.25, 296],
-  [22.17, 147.04, 288],
-  [23.49, 146.96, 302],
-  [30.9, 140.25, 210],
-  [31.45, 139.9, 150],
+  [10.73, 152.64, 205],
+  [12.04, 149.7, 196],
+  [13.13, 147.4, 212],
+  [14.06, 147.96, 108],
+  [12.63, 155.66, 214],
+  [13.32, 156.27, 128],
+  ...row([21.65, 150.75], [24.44, 151.7], 6, 205, [3]),
+  [19.23, 156.11, 122],
+  [22.92, 155.98, 296],
+  [24.01, 155.74, 288],
+  [25.47, 155.65, 302],
+  [33.38, 148.3, 210],
+  [33.98, 147.9, 150],
   // A47967S. Three on the edge of the footway beyond the porch.
-  ...row([11.11, 138.6], [11.27, 139.9], 3, 262),
+  ...row([10.95, 148.8], [11.1, 150.1], 3, 262),
   // A45593S. The June row along the kerb of the lawn, backs to the garden.
-  ...row([9.36, 146.4], [9.3, 149.4], 6, 262),
-  ...row([9.28, 150.3], [9.2, 152.9], 4, 248),
+  ...row([8.95, 158.2], [9.08, 162.7], 6, 262),
+  // A46194S. Left about on the paving north of the western garden.
+  [-11.3, 157.3, 20],
+  [-11.95, 157.0, 352],
+  [-12.6, 156.6, 108],
+  [-14.3, 156.5, 15],
+  [-15.45, 156.65, 200],
+  [-16.4, 156.5, 262],
+  [-17.0, 156.2, 85],
+  ...row([-10.15, 163.4], [-10.05, 166.4], 5, 96),
   // A45570 and A45568S. The group off the corner of the archer's lawn. That
   // camera is not fitted, so the group is placed from the lawn's corner.
   [32.2, 148.75, 100],
@@ -141,16 +149,16 @@ export const benches = [
 // pale blue cases about 45 cm square and clipped yews in smaller ones.
 export type Crate = { x: number; z: number; size: number; plant: 'conifer' | 'clipped'; top: number }
 export const crates: Crate[] = [
-  { x: 9.95, z: 119.3, size: 0.56, plant: 'conifer', top: 3.5 },
-  { x: 9.95, z: 122.24, size: 0.58, plant: 'conifer', top: 3.85 },
-  { x: 9.8, z: 126.8, size: 0.46, plant: 'clipped', top: 1.42 },
-  { x: 10.05, z: 127.38, size: 0.58, plant: 'conifer', top: 3.75 },
-  { x: 9.8, z: 127.95, size: 0.46, plant: 'clipped', top: 1.44 },
-  { x: 9.7, z: 132.3, size: 0.46, plant: 'clipped', top: 1.38 },
-  { x: 9.95, z: 133.05, size: 0.58, plant: 'conifer', top: 3.4 },
+  { x: 9.75, z: 129.5, size: 0.56, plant: 'conifer', top: 3.5 },
+  { x: 9.75, z: 132.44, size: 0.58, plant: 'conifer', top: 3.85 },
+  { x: 9.6, z: 137.0, size: 0.46, plant: 'clipped', top: 1.42 },
+  { x: 9.85, z: 137.58, size: 0.58, plant: 'conifer', top: 3.75 },
+  { x: 9.6, z: 138.15, size: 0.46, plant: 'clipped', top: 1.44 },
+  { x: 9.5, z: 142.5, size: 0.46, plant: 'clipped', top: 1.38 },
+  { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
   // Either side of the porch in A47096S and A45593S.
-  { x: 12.0, z: 135.4, size: 0.54, plant: 'conifer', top: 2.95 },
-  { x: 18.25, z: 135.4, size: 0.54, plant: 'conifer', top: 2.85 },
+  { x: 11.8, z: 145.6, size: 0.54, plant: 'conifer', top: 2.95 },
+  { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
 ]
 
 // A47099. One octagonal box before each pier of the shopping gallery. The
@@ -169,7 +177,7 @@ export const standards = [
 ]
 
 // A47096S, A45570 and A47977S see one signpost beside the last trellis panel.
-export const signposts = [{ x: 30.35, z: 139.45, facing: 212 }]
+export const signposts = [{ x: 33.05, z: 147.3, facing: 212 }]
 
 // A45525. White timber stand beyond the Italian pavilion, seen across the
 // avenue. A45534 looks past Britain at a darker one under the chestnuts.
@@ -186,19 +194,19 @@ export const chests = [{ x: -62.05, z: 346.3, facing: 196 }]
 
 // A47096S. The gardeners' hose, left lying across the pavement.
 export const hose: [number, number][] = [
-  [11.3, 138.0],
-  [12.15, 138.3],
-  [11.9, 141.4],
-  [11.65, 143.9],
-  [12.0, 145.1],
-  [12.95, 145.5],
-  [15.2, 144.4],
-  [17.7, 143.72],
-  [20.3, 143.6],
-  [23.2, 143.35],
-  [26.6, 142.2],
-  [29.3, 141.55],
-  [30.3, 140.4],
+  [11.55, 144.9],
+  [12.56, 145.3],
+  [12.23, 148.75],
+  [11.91, 151.82],
+  [12.32, 153.3],
+  [13.45, 153.81],
+  [16.1, 152.49],
+  [18.99, 151.71],
+  [21.93, 151.9],
+  [25.15, 151.6],
+  [28.84, 150.7],
+  [31.71, 149.4],
+  [32.75, 148.3],
 ]
 
 // Shared with the walk, so nobody passes through a chair or a crate.
