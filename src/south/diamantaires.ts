@@ -183,10 +183,26 @@ function windowFrame() {
 type Show = 'letters' | 'shown' | 'blind'
 function windowBack(show: Show) {
   if (show === 'blind') {
+    // Holland cloth, let down in three widths. It hangs in soft folds, and the
+    // sun has yellowed it a little toward the foot.
+    const fold = (x: number) =>
+      0.5 * Math.sin(x * 17 + 1.3 * Math.sin(x * 5)) + 0.5 * Math.sin(x * 41 + 2)
     const cloth = (x: number, y: number) =>
-      mix(0xeeebe0, 0xfaf8ee, 0.5 * cloud(x * 2, y * 2) + 0.25 * y - 0.35)
+      shade(
+        mix(0xe6e0d0, 0xf3efe3, (y - sill) / 1.4 + 0.12 * (cloud(x * 1.2, y * 9) - 0.5)),
+        (Math.abs(((x + 1.13) / 0.753) % 1) < 0.02 ? 0.86 : 1) * (0.975 + 0.025 * fold(x)),
+      )
     return fuse(
-      sheet(8, 6, (u, v): V3 => [(u - 0.5) * 2.26, sill + (rail - sill) * v, wall - 0.07], cloth),
+      sheet(
+        72,
+        5,
+        (u, v): V3 => {
+          const x = (u - 0.5) * 2.26
+          return [x, sill + (rail - sill) * v, wall - 0.075 + 0.006 * fold(x) * (1.2 - v)]
+        },
+        cloth,
+      ),
+      slab(0, sill + 0.02, wall - 0.066, 2.2, 0.035, 0.014, 0xbdb39c),
       upperBlind(),
     )
   }
@@ -215,6 +231,8 @@ function doorFrame() {
     // Post between the case and the column.
     add(slab(i * 1.2, sill, wall - 0.12, 0.08, rail - sill, 0.08, stone))
     add(...blocks([i * 0.92, sill - 0.12, wall + 0.09], [0.5, 0.12, 0.3], 1, false, 0xd8d3c6))
+    // The back of the case closes it against the light of the room.
+    add(slab(i * 1.0, sill - 0.04, wall - 0.17, 0.72, rail - sill + 0.12, 0.03, 0x5d5a50))
     // Narrow cases stand forward on either side of the door.
     for (const x of [0.7, 0.86, 1.16]) add(slab(i * x, sill, wall + 0.14, 0.03, 1.75, 0.03, white))
     for (const y of [sill, 2.77]) add(slab(i * 0.93, y, wall + 0.14, 0.48, 0.035, 0.04, white))
@@ -477,7 +495,9 @@ function domeGlass(side: number, shaded: boolean) {
     // open sky over them in place of what comes through.
     if (shaded)
       for (const g of parts.slice(-5)) {
-        g.attributes.color.array.fill(255)
+        // Matt and a shade under white, each pane still a little its own.
+        const tint = g.attributes.color.array
+        for (let i = 0; i < tint.length; i += 4) for (let c = 0; c < 3; c++) tint[i + c] = 118 + 0.6 * tint[i + c]
         const n = g.attributes.normal
         const v = new T.Vector3()
         for (let i = 0; i < n.count; i++) {
@@ -492,7 +512,7 @@ function domeGlass(side: number, shaded: boolean) {
   return fuse(...parts)
 }
 // Slim white glazing bars with a line of grey putty on either side.
-function domeRibs() {
+function domeRibs(shaded: boolean) {
   const parts: T.BufferGeometry[] = []
   const rib = (a: V3, b: V3, w: number, d: number) =>
     parts.push(bar(a, b, w + 0.007, 0xa3a39b, 0.02), bar(a, b, w * 0.9, 0xf3f1e9, d * 0.6))
@@ -506,6 +526,16 @@ function domeRibs() {
     }
     if (!k) rib(foot[0], foot[1], 0.022, 0.05)
   }
+  // Behind the light they are seen against the open sky, like the panes there.
+  if (shaded)
+    for (const g of parts) {
+      const n = g.attributes.normal,
+        v = new T.Vector3()
+      for (let i = 0; i < n.count; i++) {
+        v.fromBufferAttribute(n, i).normalize().lerp(new T.Vector3(0, 1, 0), 0.6).normalize()
+        n.setXYZ(i, v.x, v.y, v.z)
+      }
+    }
   // Cornice under the glass.
   const s = Math.tan(eighth / 2)
   for (const [r, y, h] of [
@@ -674,7 +704,7 @@ export function diamantaires(_p: Place) {
     group(0, 0, 0, k * 45, () => {
       const shaded = k > 0 && k < 5
       whole('glass' + (k % 2) + shaded, () => domeGlass(k % 2, shaded))
-      whole('ribs', domeRibs)
+      whole('ribs' + shaded, () => domeRibs(shaded))
       whole('hood', hoodFrame)
       whole('hood-glass', hoodGlass)
       whole('ground', () => ground(outline).translate(0, 0, wall))
