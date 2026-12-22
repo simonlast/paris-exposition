@@ -113,7 +113,6 @@ A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/oute
 By Pierre Patout for the Compagnie générale d'électricité. Code in `src/outer/transformer.ts`, `src/albert/quay.ts`, `src/albert/quayParapet.ts` and `src/albert/carde.ts`. [Measurements](../../research/atlas/transformer.md).
 
 - The tower and the house stand on the low quay that runs along the whole Cours Albert I<sup>er</sup>, see [the Cours Albert Ier](cours-albert.md). `src/albert/quay.ts` holds the tower, the house and the thirteen steps beside it. The quay lies 2.72 m below the Cours, from an air photograph; the steps alone had suggested 2.3 m.
-- The village restaurant at plate x 29 to 55 is still a plain block at street level that stands across the quay.
 - The young trees beside the tower have their own heights in `src/gates/albertTrees.ts`. Full-grown ones hide it.
 - `gasLamp` is the street lamp of the Cours. Use it for the rest of the village.
 - Open: what stood on the lower quay besides the houses, and the rest of the steps on the plan.
@@ -142,7 +141,7 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
 
 - Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
-- Built by "Map the fair's exact outline", which also built Greece and Denmark and takes Turkey, Switzerland and Austria.
+- Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
 - Open: the inside, which is on plan VII.
@@ -162,6 +161,41 @@ By Kay Fisker. Code in `src/outer/danemark.ts`, measures in `src/outer/danemarkP
 - Everything is counted in courses of 0.19 m: bricks on edge, then white stone. The house is the same after a half turn.
 - The bricks use the shader of the Dutch pavilion turned a quarter, so a course is one quad.
 - Open: the bronze warrior at the south-east corner, seen in A47119S, and the inside.
+
+## The house of Swiss tourism (plot 81)
+
+Code in `src/outer/suisse.ts`, measures in `src/outer/suissePlan.ts`. [Measurements](../../research/atlas/switzerland.md).
+
+- A ministry photograph, which we may only link, fits plan V to about 5 cm. A45553 shows the east side in colour behind the Greek house.
+- Plan V fits the air photograph well at the bridge but drifts to the west. Here it is tied to the two trees in the photograph, to the Greek house and to the vertical air photograph. Those three agree on a place 2 m east of the plan.
+- Open: the pictures above the white beam, which cannot be read.
+- The doors are shut and the windows look on dark, because no picture shows the rooms.
+
+## The Turkish pavilion (plot 78b)
+
+By Maurice Fildier. Code in `src/outer/turquie.ts` and `src/outer/turquieTiles.ts`, measures in `src/outer/turquiePlan.ts`. [Measurements](../../research/atlas/turkey.md).
+
+- One postcard, which we may only link, shows the front to the garden. Its arches, tiles and flowers are traced from it. The other three fronts are inferred from the plan.
+- The dome is cream. A45418 shows it in colour, with the mast and the flag. Do not make it grey as on the postcard.
+- Shares its plan number with La Corne d'Or, which keeps `78`.
+- The doors are shut, because no picture shows the hall or its tiled fountain.
+- Open: a photograph of any other front.
+
+## The Austrian pavilion (plot 63)
+
+By Josef Hoffmann, with Oskar Strnad's organ tower and Peter Behrens's glass house. Code in `src/outer/autriche.ts` and its neighbours, measures in `src/outer/autrichePlan.ts`. [Measurements](../../research/atlas/austria.md).
+
+- Every wall is one section, `section` in `src/outer/swell.ts`. Change it there and the whole building follows.
+- Three photographs with solved cameras agree with plan VI to a few centimetres. Do not move the pavilion.
+- Its terrace and that of the Japanese restaurant stand on piles over the low quay. `underTerraces` in `src/model.ts` holds the ends of that stretch.
+- The door AUSTRIA is open. Steps lead to the reception room (`autricheRoom.ts`) and on to the long hall (`autricheHall.ts`), both from photographs of the museum in Vienna. A ramp goes down to the two show halls and the room of papers (`autricheShow.ts`), and the covered way leads out. What stands in the cases is in `autricheGoods.ts` and `autricheWares.ts`. It is one form of its own, drawn only within 26 m.
+- The white ceilings of the long hall and the room of papers shine with the daylight that falls on them (`dayCloth` in `src/cours/index.ts`). There is no lamp in these rooms.
+- The roof over the long hall and the white velum under it are marked `sheer`, so the baked light treats them as open sky. The flat roof has a hole there. Without either the hall goes black.
+- Open: the rooms by the river, from the organ tower and the tapestry room to the café, which the museum has photographed one by one; the bronze by Anton Hanak in the reception room and the small figures in the cases; the standing figure in a tub, the bronze and the reclining figure over the court; the name below the flutes.
+
+## The Japanese restaurant (plot 62b)
+
+Code in `src/outer/japonRestaurant.ts`, measures in `src/outer/japonPlan.ts`. Walls from plan V, roofs and parasols from A-144_0025. No view from the ground is known, so the rest follows the Japanese house.
 
 ## Plans from the official report
 

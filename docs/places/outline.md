@@ -51,7 +51,7 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - `Fence Petit Palais` ends at (86, -204.4), because our plot 63b stands on the rest of the line. Plan VI runs on to (65.5, -196).
 - The painted ground ends at x = -288. Anything built further west needs a wider chart in `src/ground/layout.ts`, and the city's own floor cut back in `src/backdrop/city.ts`.
 - The outline runs beyond the fence on purpose at the Porte d'Honneur, at the Porte de la Concorde and round the two station trenches.
-- The cameras of the street gates stand outside the fence, on the public pavement.
+- The cameras of the street gates stand outside the fence, on the public pavement. The outline opens there into the rue de l'Université and the rue Saint-Dominique, between the house fronts, never through a house (it did until 22 December 2026, and from inside the corner house one saw a bare plot). Cameras A73233X and A47249S solve to a few metres inside a front, so their place is a little wrong.
 - `src/model.ts` may not import three.js, so corners and collision live in `plan.ts` and `fencePlan.ts`, and the shapes elsewhere.
 
 ## Open

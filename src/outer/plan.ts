@@ -8,10 +8,17 @@ import { hallWay } from '../italy/plan.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
+import { pharmacieHit } from '../albert/pharmaciePlan.ts'
+import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
+import { tousHit } from '../albert/tousPlan.ts'
 import { crowns } from '../albert/egliseTrees.ts'
 import { ussrHit } from './ussrPlan.ts'
+import { autricheHit, trees as autricheTrees } from './autrichePlan.ts'
 import { danemarkHit } from './danemarkPlan.ts'
 import { greceHit } from './grecePlan.ts'
+import { japonHit } from './japonPlan.ts'
+import { suisseHit } from './suissePlan.ts'
+import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
@@ -35,29 +42,51 @@ export const outer = {
   Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
   // From the south-west corner of the house on plan VII. Its south side looks at the river.
   Grèce: { x: -157.8, z: -70.37, bearing: -5.96 },
+  // Josef Hoffmann's pavilion of Austria, from the north-west corner of its long hall.
+  Autriche: { x: 78.139, z: -105.833, bearing: -5.9 },
+  // The Japanese restaurant beside it, from the north-west corner of its dining hall.
+  'Restaurant japonais': { x: 63.1, z: -79.3, bearing: -5.9 },
+  // The house of Swiss tourism, from its south-west corner.
+  Suisse: { x: -176.37, z: -68.11, bearing: -5.96 },
+  // The Turkish pavilion, from its north-west corner.
+  Turquie: { x: -118.1, z: -85.8, bearing: -5.7 },
   // Kay Fisker's pavilion of Denmark, from its middle.
   Danemark: { x: -132.38, z: -78.37, bearing: -7.2 },
   // The pavilion of the Serbs, Croats and Slovenes, beside it.
   Yougoslavie: { x: -147.69, z: -104.63, bearing: -5.96 },
   // The church of the French village, from the middle of its front on plate IX.
-  Eglise: { x: -353.2, z: -50.68, bearing: -5.54 },
+  Eglise: { x: -353.316, z: -51.874, bearing: -5.54 },
   // The town hall of the village, from the middle of its front, which looks north to the street.
   Mairie: { x: -387.77, z: -59.49, bearing: 174.46 },
+  // The Maison de Tous is drawn in the frame of plate IX itself.
+  Tous: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Pharmacie: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Poissonnerie: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
   'Lower quay': { x: -389.9, z: -63.4, bearing: -5.54 },
   'Maison Carde': { x: -389.9, z: -63.4, bearing: -5.54 },
+  'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
 // the size.
-export const outerSize: Partial<Record<keyof typeof outer, number>> = { Bretagne: 0.883 }
+export const outerSize: Partial<Record<keyof typeof outer, number>> = {
+  Bretagne: 0.883,
+  // Plan V is drawn a little small. The dormers in the vertical air photograph stand 11.6 m apart.
+  Suisse: 1.08,
+}
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
+  '62b': 'Restaurant japonais',
+  '63': 'Autriche',
+  '63b': 'Autriche',
   '71': 'Berry',
   '84': 'URSS',
+  '78b': 'Turquie',
   '79': 'Danemark',
   '80': 'Grèce',
+  '81': 'Suisse',
   '86': 'Yougoslavie',
   '87': 'Espagne',
   '106': 'Tourisme',
@@ -66,6 +95,9 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
   '120a': 'Eglise',
+  '120c': 'Pharmacie',
+  '120n': 'Poissonnerie',
+  '120e': 'Tous',
   '120f': 'Mairie',
   '128': 'Bretagne',
   '136': 'Transformer',
@@ -217,6 +249,25 @@ export const passages = [
     { x: moves['37b'].x! - 6.6, z: moves['37b'].z! - 6.6 },
     { x: moves['37b'].x! - 3.9, z: moves['37b'].z! - 3.9 },
   ],
+  // By the door AUSTRIA through the reception room and the long hall, down into the show halls and
+  // out by the covered way.
+  [
+    [23.15, -5.4],
+    [23.15, 1.5],
+    [20.6, 3.05],
+    [17.75, 3.05],
+    [17.4, 4.2],
+    [2.72, 4.2],
+    [2.72, 7.6],
+    [2.72, 10.35],
+    [14.95, 10.35],
+    [14.95, 15.9],
+    [11, 15.9],
+  ].map(([u, v]) => {
+    const { x, z, bearing } = outer.Autriche
+    const [c, s] = [Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)]
+    return { x: x + c * u - s * v, z: z + s * u + c * v }
+  }),
 ]
 
 // Walking limits, in metres of each building's own frame.
@@ -237,10 +288,19 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '120a') return egliseHit(u, v, pad)
   if (ref === '120f') return mairieHit(u, v, pad)
+  if (ref === '120c') return pharmacieHit(u, v, pad)
+  if (ref === '120n') return poissonnerieHit(u, v, pad)
+  if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
+  if (ref === '62b') return japonHit(u, v, pad)
+  // Two plots: the house on the avenue with its court, and the terrace by the river.
+  if (ref === '63') return v < 19 && autricheHit(u, v, pad)
+  if (ref === '63b') return v >= 19 && autricheHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)
+  if (ref === '78b') return turquieHit(u, v, pad)
   if (ref === '80') return greceHit(u, v, pad)
+  if (ref === '81') return suisseHit(u, v, pad)
   if (ref === '86') return yougoslavieHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
@@ -460,6 +520,18 @@ export function outerClearing(x: number, z: number) {
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -42 && u < 17 && v > -16 && v < 14) return true
   }
+  // The terraces of Austria and of the Japanese restaurant. The trees of plan VI are kept.
+  for (const [name, l, r, n, s] of [
+    ['Autriche', -4, 28, 14.6, 42],
+    ['Autriche', -2.5, 28, -1.5, 12.6],
+    ['Restaurant japonais', -15, 15, -6, 17.5],
+  ] as const) {
+    const { x: X, z: Z, bearing } = outer[name]
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > l && u < r && v > n && v < s) return true
+  }
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
@@ -547,6 +619,23 @@ export const outerTrees: {
       width: young ? 0.74 : 0.86,
     }
   }),
+  // The five in the court and on the terrace of Austria, from plan VI. The avenue's own rows are
+  // in src/northTrees.ts.
+  ...autricheTrees
+    .filter(([, w]) => w > 20)
+    .map(([u, w], i) => {
+      const { x, z, bearing } = outer.Autriche
+      const a = (bearing * Math.PI) / 180
+      return {
+        x: x + u * Math.cos(a) - w * Math.sin(a),
+        z: z + u * Math.sin(a) + w * Math.cos(a),
+        // Plate II-69 shows a grown one on the terrace and lower crowns behind the covered way,
+        // photograph 00159515 of the ministry a low spreading one behind the figure.
+        height: [9.6, 9, 14.5, 5.2, 9.4][i],
+        angle: (i * 2.3 + 0.5) % 6.28,
+        width: [0.62, 0.6, 0.6, 1, 0.75][i],
+      }
+    }),
   // Round the Maison d'Alsace: the young chestnut before its great window
   // (A45704S), then the end of the avenue's rows and the row of the quay (A-144_0024).
   // West of x -281 the rows of the avenue are in src/gates/albertTrees.ts, from the plans.

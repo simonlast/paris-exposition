@@ -94,7 +94,7 @@ function frontWall(f: Form) {
   holes.push(rect(T, 2 * doorway.half, 0.03, doorway.top + 0.04))
   for (const k of [-1, 0, 1]) {
     holes.push(arch(T + k * arcade.step, arcade.half, arcade.sill, arcade.spring, arcade.peak))
-    holes.push(arch(M + k * lancets.step, lancets.half, lancets.sill, lancets.spring, lancets.peak, 0.55))
+    holes.push(arch(M + k * lancets.step, lancets.half, lancets.sill, lancets.spring, lancets.peak, 0.34))
   }
   for (const e of both) {
     holes.push(slotLine(T + e * 5.75, 0.11, 5.27, 5.9), slotLine(M + e * 5.0, 0.1, 5.55, 6.35))
@@ -199,6 +199,12 @@ function shelf(f: Form, c: number, from: number, to: number, y: number, h: numbe
       f.quad(at(a, y + h), at(b, y + h), wall(b, y + h + 0.03), wall(a, y + h + 0.03))
       // The underside slopes down to the wall.
       f.quad(wall(a, y - 0.1), wall(b, y - 0.1), at(b, y), at(a, y))
+    } else {
+      // Where the bow begins the two slopes part. Close the slit from both sides.
+      for (const [v, w] of [[y, y - 0.1], [y + h, y + h + 0.03]]) {
+        f.tri(wall(a, w), at(a, v), at(b, v))
+        f.tri(wall(a, w), at(b, v), at(a, v))
+      }
     }
   }
   for (const [p, s] of [[edge[0], 1], [edge.at(-1)!, -1]] as const) {
@@ -238,7 +244,7 @@ function tunisia(f: Form) {
   }
   for (const u of [T - 2.9, T - 1, T + 1.05, T + 2.9]) {
     f.use('wood', blue, 0.6)
-    f.box(u, 4.4, 0.62, 0.1, 2.27, 0.1, 0.008)
+    f.box(u, 4.4, 0.62, 0.07, 2.27, 0.07, 0.008)
     f.use('wood', 0x3f4448)
     f.box(u, 4.42, 0.62, 0.42, 0.34, 0.36, 0.01)
   }
@@ -268,7 +274,7 @@ function tunisia(f: Form) {
 }
 // Brown posts of the open door, and its boards folded back against the passage.
 function doorOfTunisia(f: Form) {
-  f.use('wood', 0x80594a)
+  f.use('wood', 0x5c4238)
   for (const e of both) {
     f.box(T + e * (doorway.half - 0.045), 0.05, south - 0.24, 0.08, doorway.top - 0.03, 0.12, 0.008)
     leafOfTunisia(f, e)
@@ -284,7 +290,7 @@ function leafOfTunisia(f: Form, e: number) {
     inner = 1.06
   // Laid with its face to the passage. Along the leaf is x, out of it z.
   f.at(T + e * inner, 0, south - 0.85, e > 0 ? 90 : 270, () => {
-    const wood = 0x80594a,
+    const wood = 0x5c4238,
       tone = () => f.use('wood', wood, f.vary(0.05))
     f.use('wood', wood, 0.9)
     f.box(0, bottom, -0.032, 1, top - bottom, 0.036, 0.004)
@@ -514,17 +520,14 @@ function innerFront(f: Form) {
     for (const e of both) {
       const n = 24
       for (let i = 0; i < n; i++) put(x + e * (inner.w / 2 + 0.06) - 0.05, 0.12 + (i * (inner.top - 0.04)) / n, 0.1, (inner.top - 0.04) / n - 0.004, i % 2 ? brown : 0x5b4434, 0.01)
-      f.use('wood', 0x3a2a20)
-      f.box(x + e * (inner.w / 2 - 0.05), 0.12, z - 0.2, 0.1, inner.top - 0.12, 0.14, 0.008)
-      // Leaves folded back inside.
-      f.box(x + e * (inner.w / 2 - 0.12), 0.14, z - 0.85, 0.045, inner.top - 0.25, 0.85, 0.005)
     }
-    f.use('wood', 0x3a2a20)
-    f.box(x, inner.top - 0.14, z - 0.2, inner.w, 0.14, 0.14, 0.008)
-    // Two steps up into the hall.
-    f.use('stone', 0xc9c3b5)
-    f.box(x, 0.1, z - 0.2, inner.w, 0.11, 0.42, 0.01)
-    f.box(x, 0.1, z - 0.55, inner.w, 0.22, 0.4, 0.01)
+    // The openings have no leaves (A48006S). Dark risers mark the shallow steps.
+    for (let i = 0; i < 4; i++) {
+      f.use('stone', 0xc9c3b5)
+      f.box(x, 0.1, z - 0.36 - i * 0.2, inner.w, 0.03 + 0.03 * i, 0.72 - 0.002 * i, 0.006)
+      f.use('tile', brown, 0.8)
+      f.box(x, 0.1 + 0.03 * i, z - 0.004 - i * 0.2, inner.w - 0.01, 0.022, 0.012)
+    }
   }
   // Dado of A48006S in squares of 5.3 cm, fourteen to a repeat: a stepped tree
   // between two posts, and long pointed shields of cream between the posts.
@@ -587,7 +590,14 @@ function innerFront(f: Form) {
     }
   }
   dado(porchEnds[0] + 0.1, b0 - 0.05)
-  dado(b1 + 0.05, porchEnds[1] - 0.1)
+  // The piers between the openings carry a narrow one: two dark lines and a stepped foot.
+  for (const s of both)
+    for (let j = 0; j < 23; j++)
+      for (let i = -3; i <= 3; i++) {
+        const steps = Math.max(0, 4 - Math.floor(j / 2.5)),
+          dark = j === 22 || j === 19 || Math.abs(i) < steps
+        put(A + (s * inner.step) / 2 + (i - 0.5) * 0.053, 0.1 + j * 0.053, 0.05, 0.05, dark ? (f.random() < 0.25 ? 0x6d5d52 : 0x5b473c) : [0xc9bd9f, 0xd1c6aa, 0xc2b596][Math.floor(f.random() * 3)], 0.008)
+      }
 }
 // Windows either side of the porch, under a curved hood.
 function hallWindows(f: Form) {
@@ -839,9 +849,9 @@ export function maghrebGreen() {
   creeper(
     f,
     [
-      { from: T - 0.9, to: T - 1.9, spread: 1.4, shoots: 86, drop: 1.6 },
-      { from: T + 1.2, to: T + 0.65, spread: 1.15, shoots: 64, drop: 1.25 },
-      { from: T + 2.2, to: T + 1.95, spread: 0.6, shoots: 20, drop: 1.85 },
+      { from: T - 0.5, to: T - 1.5, spread: 1.6, shoots: 100, drop: 1.6 },
+      { from: T + 1.7, to: T + 1.15, spread: 1, shoots: 105, drop: 1.4 },
+      { from: T + 2.7, to: T + 2.5, spread: 0.55, shoots: 22, drop: 1.95 },
     ],
     4.56,
     4.24,

@@ -13,6 +13,7 @@ and --mask takes one from a picture (white is kept).
 its left springing. --hollow r wraps it round the inside of an upright cylinder.
 cut keeps the heights as they are and leaves out all that lies behind the wall, for
 carving whose outline is not a rectangle.
+round bends the panel about an upright column of that radius, whose axis is x 0, z 0.
 """
 import argparse
 import cv2, fast_simplification, numpy as np
@@ -27,7 +28,7 @@ p.add_argument('--map', type=int, default=1024), p.add_argument('--depth', type=
 p.add_argument('--back', type=float, default=0.02)
 p.add_argument('--mask'), p.add_argument('--repeat', type=int, default=1), p.add_argument('--mirror', action='store_true')
 p.add_argument('--arch', type=float), p.add_argument('--hollow', type=float)
-p.add_argument('--cut', action='store_true')
+p.add_argument('--cut', action='store_true'), p.add_argument('--round', type=float, default=0)
 a = p.parse_args()
 d = dict(np.load(a.relief))
 if a.mask:
@@ -137,4 +138,16 @@ write.normals = turn(np.where(edge[:, None], ln, g), lv[:, 0], lv[:, 1])
 lv, fv = bend(lv), bend(fv)
 if a.mirror and a.arch:
     lf, ff = lf[:, ::-1], ff[:, ::-1]
+if a.round:
+
+    def turned(q, t):
+        """Turn directions by the angles t about the upright."""
+        c, s = np.cos(t), np.sin(t)
+        return np.stack([q[:, 0] * c + q[:, 2] * s, q[:, 1], q[:, 2] * c - q[:, 0] * s], 1).astype(np.float32)
+
+    def bent(q):
+        return turned(np.stack([0 * q[:, 0], q[:, 1], a.round + q[:, 2]], 1), q[:, 0] / a.round)
+
+    write.normals = turned(write.normals, lv[:, 0] / a.round)
+    lv, fv = bent(lv), bent(fv)
 write(a.out + '.bin', lv, uv, lf, (fv, ff))

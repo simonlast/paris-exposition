@@ -19,7 +19,7 @@ test('Lower quay · the steps lead down and every wall holds', () => {
     assert(y <= last + 1e-9 && last - y < 1.2, `height at ${v}`)
     last = y
   }
-  assert.equal(groundHeight(...site(-60, 40)), lowerQuay.floor)
+  assert.equal(groundHeight(...site(-60, 40)), levels.quay)
   assert.equal(groundHeight(...site(-60, 24)), 0)
   assert.equal(groundHeight(...site(-60, 27.8)), levels.strip)
   for (const [u, v] of [[-60, 26.25], [-20, 25.6], [-38, 27], [-38, 32], [-60, 47], [40, 46]])

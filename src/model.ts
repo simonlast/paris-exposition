@@ -29,9 +29,14 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
+import { pharmacieLevel } from './albert/pharmaciePlan.ts'
+import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
+import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
+import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
 import { danemarkLevel } from './outer/danemarkPlan.ts'
+import { autricheLevel } from './outer/autrichePlan.ts'
 import { greceLevel } from './outer/grecePlan.ts'
 import { yougoslavieLevel } from './outer/yougoslaviePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
@@ -268,6 +273,10 @@ export const eastApron = {
 // Inland from z + .1x = -56. The curved return reaches the first flight
 // at head. End lies just outside the western foundation of plot 62.
 export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
+// From the stairs to the east side of Austria the low platform runs on under the terraces of the
+// Japanese restaurant and the Austrian pavilion, which stand on piles in the photographs. The
+// street wall stands back behind it.
+export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // East of the low platform the old river wall ran straight on to the Concorde.
 // Plan VI draws the edge of the tram's ledge 12 to 13 m behind the edge of the
 // platform, the rails at 14 to 18 m, a row of trees at 20.5 m and the parapet of
@@ -476,8 +485,6 @@ export function groundHeight(x: number, z: number) {
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
-  if (low) return low
   if (x > -362 && x < -344 && z > -70 && z < -52) {
     const { x: X, z: Z, bearing } = outer.Eglise
     const c = Math.cos(bearing * rad),
@@ -499,6 +506,13 @@ export function groundHeight(x: number, z: number) {
     const level = yougoslavieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (x > 74 && x < 109 && z > -114 && z < -64) {
+    const { x: X, z: Z, bearing } = outer.Autriche
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = autricheLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
   if (x > -160 && x < -144 && z > -84 && z < -69) {
     const { x: X, z: Z, bearing } = outer.Grèce
     const c = Math.cos(bearing * rad),
@@ -513,6 +527,29 @@ export function groundHeight(x: number, z: number) {
     const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (x > -331 && x < -318 && z > -56 && z < -45) {
+    const { x: X, z: Z, bearing } = outer.Pharmacie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = pharmacieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -381 && x < -374 && z > -71 && z < -65) {
+    const { x: X, z: Z, bearing } = outer.Poissonnerie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = poissonnerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -384 && x < -365 && z > -63 && z < -45) {
+    const { x: X, z: Z, bearing } = outer.Tous
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = tousLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
+  if (low) return low
   const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico) return portico
   const danish = copenhagenHeight(x, z)
@@ -779,6 +816,7 @@ export function clearGround(x: number, z: number) {
     hitsLife(x, z) ||
     orsayHit(x, z, 0.35) ||
     quayHit(x, z, 0.35) ||
+    restaurantHit(x, z, 0.35) ||
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||
@@ -844,7 +882,7 @@ export function clearGround(x: number, z: number) {
     river < 56 + farWest.back * Math.sqrt(1.01) + 0.8
   )
     return false
-  if (z < 0 && northX > northApron.start - 0.8 && northX < northApron.end + 0.8) {
+  if (z < 0 && northX > northApron.start - 0.8 && northX < underTerraces.start + 0.3) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }

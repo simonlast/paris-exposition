@@ -385,6 +385,15 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 | <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45626S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45626S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45626S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45626S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 33 | 31 | 37 | 36 | 37 |
 
+## A45405
+
+**French West Africa** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45405.webp" width="300" alt="Photograph A45405"> | <img src="../../critique/pictures/A45405/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 39 |
+
 ## CNAM-II-65
 
 **L’Esprit Nouveau · Le Corbusier** · matters 3 of 5
@@ -412,6 +421,15 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 | <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45693S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45693S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45693S/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 42 | 42 | 43 | 43 |
 
+## A45444S
+
+**Tunisia and French West Africa** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45444S.webp" width="300" alt="Photograph A45444S"> | <img src="../../critique/pictures/A45444S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 46 |
+
 ## CNAM-II-51
 
 **Halte-relais · Café and terrace** · matters 3 of 5
@@ -430,6 +448,24 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 | <img src="../../public/photos/thumbs/A48012.webp" width="300" alt="Photograph A48012"> | <img src="../../critique/pictures/A48012/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 47 |
 
+## A46139S
+
+**Colonial Art across the flower bed** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46139S.webp" width="300" alt="Photograph A46139S"> | <img src="../../critique/pictures/A46139S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 49 |
+
+## A46149
+
+**Monaco · Garden and east windows** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46149.webp" width="300" alt="Photograph A46149"> | <img src="../../critique/pictures/A46149/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 50 |
+
 ## A46338S
 
 **Porte d’honneur · From the river** · matters 3 of 5
@@ -438,6 +474,15 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A46338S.webp" width="300" alt="Photograph A46338S"> | <img src="../../critique/pictures/A46338S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46338S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46338S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46338S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46338S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 52 | 50 | 51 | 51 | 51 |
+
+## A47100
+
+**Tunisian doorway** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47100.webp" width="300" alt="Photograph A47100"> | <img src="../../critique/pictures/A47100/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 51 |
 
 ## A47910
 
@@ -448,6 +493,15 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 | <img src="../../public/photos/thumbs/A47910.webp" width="300" alt="Photograph A47910"> | <img src="../../critique/pictures/A47910/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47910/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47910/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 54 | 54 | 54 |
 
+## A48001S
+
+**Blue jar and Colonial Art** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A48001S.webp" width="300" alt="Photograph A48001S"> | <img src="../../critique/pictures/A48001S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 54 |
+
 ## pc-gate-above
 
 **Porte d’honneur · From the Petit Palais** · matters 5 of 5
@@ -456,6 +510,15 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 |---|---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-gate-above/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-gate-above/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-gate-above/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/pc-gate-above/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 49 | 51 | 52 | 55 | 55 | 55 |
+
+## A45446S
+
+**Indochina across the court** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45446S.webp" width="300" alt="Photograph A45446S"> | <img src="../../critique/pictures/A45446S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 57 |
 
 ## A45706S
 
@@ -466,6 +529,51 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 | <img src="../../public/photos/thumbs/A45706S.webp" width="300" alt="Photograph A45706S"> | <img src="../../critique/pictures/A45706S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45706S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 56 | 57 |
 
+## A46203S
+
+**Flower bed with the glazed elephants** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46203S.webp" width="300" alt="Photograph A46203S"> | <img src="../../critique/pictures/A46203S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 58 |
+
+## A48006S
+
+**Algeria** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A48006S.webp" width="300" alt="Photograph A48006S"> | <img src="../../critique/pictures/A48006S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 59 |
+
+## A48004S
+
+**Indochina porch in autumn** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A48004S.webp" width="300" alt="Photograph A48004S"> | <img src="../../critique/pictures/A48004S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 64 |
+
+## A45449
+
+**Two colonial pavilions** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45449.webp" width="300" alt="Photograph A45449"> | <img src="../../critique/pictures/A45449/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 68 |
+
+## A47101S
+
+**Moroccan bronze door** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47101S.webp" width="300" alt="Photograph A47101S"> | <img src="../../critique/pictures/A47101S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 72 |
+
 ## A45702S
 
 **L’Art en Alsace · Front** · matters 3 of 5
@@ -475,6 +583,69 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 | <img src="../../public/photos/thumbs/A45702S.webp" width="300" alt="Photograph A45702S"> | <img src="../../critique/pictures/A45702S/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 75 |
 
+## A45540S
+
+**Stair of the Soviet pavilion** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45540S.webp" width="300" alt="Photograph A45540S"> | <img src="../../critique/pictures/A45540S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45542S
+
+**Porch of the Spanish pavilion** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45542S.webp" width="300" alt="Photograph A45542S"> | <img src="../../critique/pictures/A45542S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45611S
+
+**Bretagne · Tea terrace** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45611S.webp" width="300" alt="Photograph A45611S"> | <img src="../../critique/pictures/A45611S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45629
+
+**Berry-Nivernais · Farm court** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45629.webp" width="300" alt="Photograph A45629"> | <img src="../../critique/pictures/A45629/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45634S
+
+**Corner of the Spanish pavilion** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45634S.webp" width="300" alt="Photograph A45634S"> | <img src="../../critique/pictures/A45634S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45645S
+
+**The Spanish pavilion from the garden** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45645S.webp" width="300" alt="Photograph A45645S"> | <img src="../../critique/pictures/A45645S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A46205
+
+**Horticulture** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46205.webp" width="300" alt="Photograph A46205"> | <img src="../../critique/pictures/A46205/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
 ## A47920
 
 **Porte d’honneur · Banded mast** · matters 3 of 5
@@ -483,3 +654,66 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47920/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47920/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47920/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47920/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 56 | 55 | 56 | 56 |  |
+
+## A47993
+
+**Bretagne · September** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47993.webp" width="300" alt="Photograph A47993"> | <img src="../../critique/pictures/A47993/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## CNAM-II-42
+
+**Transformer tower of the Compagnie générale d’électricité** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-42.webp" width="300" alt="Photograph CNAM-II-42"> | <img src="../../critique/pictures/CNAM-II-42/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## CNAM-II-55
+
+**Berry-Nivernais · Farmhouse** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-55.webp" width="300" alt="Photograph CNAM-II-55"> | <img src="../../critique/pictures/CNAM-II-55/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## CNAM-II-75
+
+**The Spanish pavilion from the west** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-75.webp" width="300" alt="Photograph CNAM-II-75"> | <img src="../../critique/pictures/CNAM-II-75/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## CNAM-II-94
+
+**The Soviet pavilion from the road** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-94.webp" width="300" alt="Photograph CNAM-II-94"> | <img src="../../critique/pictures/CNAM-II-94/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## RP-F-2012-96-156
+
+**Pavilion of Spain** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/RP-F-2012-96-156.webp" width="300" alt="Photograph RP-F-2012-96-156"> | <img src="../../critique/pictures/RP-F-2012-96-156/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## RP-F-2012-96-158
+
+**Pavilion of the Soviet Union** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/RP-F-2012-96-158.webp" width="300" alt="Photograph RP-F-2012-96-158"> | <img src="../../critique/pictures/RP-F-2012-96-158/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |

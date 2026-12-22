@@ -57,13 +57,16 @@ export function asieHit(px: number, pz: number, pad: number) {
 }
 // Where the casts of tools/asie.py stand: plate metres, foot and the bearing of
 // the wall. The fret alone fills the walls whose own reliefs are not legible.
-type Cast = { cast: string; u: number; v: number; y: number; bearing: number }
+type Cast = { cast: string; u: number; v: number; y: number; bearing: number; mirrored?: boolean }
 const f: number = heights.field[0]
 const east = (cast: string, x: number, u: number, y = f): Cast => ({ cast, u: x, v: -u, y, bearing: 270 })
+const ridge = { out: 0.15, mid: 0.16, foot: 6.83, dragon: 1.508, beast: 3.665 }
 export const casts: Cast[] = [
   east('beast', asie.front, beasts.north),
   east('beast-south', asie.front, beasts.south),
-  east('crest', asie.front + 0.06, -0.02, 6.83),
+  // The ridge of the porch: a sun between two dragons, a beast at each end (tools/dragons.py).
+  east('ridge-sun', asie.front + ridge.out, ridge.mid, ridge.foot),
+  ...[false, true].flatMap((mirrored) => (['dragon', 'beast'] as const).map((piece) => ({ ...east('ridge-' + piece, asie.front + ridge.out, ridge.mid + (mirrored ? -1 : 1) * ridge[piece], ridge.foot), mirrored }))),
   east('porch-south', asie.front - 0.1, -2.71, 5.02),
   east('porch-middle', asie.front - 0.1, 0.095, 5.02),
   east('porch-north', asie.front - 0.1, 2.915, 5.02),

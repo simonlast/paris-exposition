@@ -35,6 +35,7 @@ import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
+import { trimmed } from './treeTrim.ts'
 import { britishPots } from './britainGarden.ts'
 import { pomonePots, pomoneTree, soilDepth } from './pomoneSeats.ts'
 import * as T from 'three'
@@ -68,6 +69,7 @@ import {
   inStation,
   northApron,
   farBank,
+  underTerraces,
   farWest,
   lowerQuayRun,
   westApron,
@@ -444,13 +446,22 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         for (const [a, b] of [
           [-landWest, quayWest],
           [quayEast, farWest.start],
-          [northApron.end, farBank.start],
+          [underTerraces.end, farBank.start],
         ]) {
           // The tram runs in under the last ten metres. See river/tramway.ts.
           const to = b === farBank.start ? b - 10 : b
           groundBox((a + to) / 2, -10, -depth / 2, to - a, 10, depth, bankTones)
           // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
           quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
+        }
+        {
+          // The low platform under the terraces of Japan and Austria, and the wall behind it.
+          const a = northApron.end,
+            { end: b, back } = underTerraces
+          groundBox((a + b) / 2, -10, -(depth + back) / 2, b - a, 10, depth - back, bankTones)
+          quayBox((a + b) / 2, -9, -back / 2, b - a, 3.015, back + 0.02, 0xb9a482)
+          quayBox((a + b) / 2, -9, -back - 0.4, b - a, 8.98, 1.46, 0xb9a482)
+          quayBox(b + 0.4, -9, -back / 2, 0.86, 8.98, back, 0xb9a482)
         }
         {
           const { back, end } = farBank,
@@ -482,7 +493,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         ])
           quayBox((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       const start = s > 0 ? westApron.start : farWest.start,
-        end = s > 0 ? eastApron.underHall : northApron.end
+        end = s > 0 ? eastApron.underHall : underTerraces.end
       if (s > 0) box((start - landWest) / 2, 0, 0, landWest + start, 1, 0.53, stone)
       else
         for (const [a, b] of [
@@ -551,7 +562,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         if (s < 0 && x > 335) trees.pop()
         // The roller coaster and its long front stand here (A45420S, A48036S).
         if (s > 0 && x < -180 && x > -480) trees.pop()
-      } else if (open(x, z)) lamp(x, z)
+      }
+      // The terraces of Japan and Austria take the place of four of the lamps by the river.
+      else if (open(x, z) && !(s < 0 && x > 50 && x < 110)) lamp(x, z)
     }
     for (let j = 0; j < 38; j++) {
       const x = j * 27 - 565
@@ -583,7 +596,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (const z of [94, 142, 186, 219, 253, 282, 315, 357, 404, 445, 481]) {
       // The two June exposures show neither a triple lamp across the
       // garden at (7.7,142) nor one beside the fluted west end at x395.
-      if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
+      // A45532S has only trees where the globes of one at (12.6, 219) would show.
+      if ((s > 0 && (z === 142 || z === 219)) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
       // The ones by Studium Louvre and Lambert's western garden have a single lantern. See avenueLamps.ts.
       // Nor does the postcard of Christofle show one at its door.
@@ -754,7 +768,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
-  const allTrees = trees.concat(gardens)
+  const allTrees = trimmed(trees.concat(gardens))
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)
