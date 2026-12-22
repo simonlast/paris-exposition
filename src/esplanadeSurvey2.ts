@@ -111,7 +111,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45595S',
-    ev: 0.8,
+    ev: 0.3,
     name: 'French gallery · Porch in marble',
     stop: 4,
     ref: '7',

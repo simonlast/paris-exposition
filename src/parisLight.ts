@@ -458,7 +458,14 @@ function exposure(id: string): {
     // mirrored in the black oak turned it grey.
     // July: the sun comes through the glass roof onto the left pillar, the mural and the bench.
     case 'A45684S':
-      return { sun: paris(189, 8.4), haze: 0.45, strength: 3.6, sky: 0.95, environment: 0.55, bounce: 1.8 }
+      return {
+        sun: paris(189, 8.4),
+        haze: 0.45,
+        strength: 3.6,
+        sky: 0.95,
+        environment: 0.55,
+        bounce: 1.8,
+      }
     case 'A73293':
       return {
         sun: paris(id < 'A4716' ? 272 : 280, 13),
