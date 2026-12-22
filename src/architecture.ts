@@ -191,8 +191,8 @@ function pavilion(p: Place) {
     const { x, z, width: across, height: up } = petitRoof
     const axis = x - p.x
     relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, cream)
-    relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x505865)
-    relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x737c85)
+    relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x565656)
+    relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x8f918e)
     return
   }
   const height = low ? Math.min(7, h * 0.68) : h
