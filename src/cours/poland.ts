@@ -74,9 +74,9 @@ function folds(
 // rises to meet it from below. The raking light on those facets carries the
 // whole pattern in A45677 and A45678S.
 function scales(f: Form, count: number, pitch: number, y: number, z: number, h: number, lip = 0.2) {
-  const steps = 8,
+  const steps = 14,
     part = 0.7
-  const reach = (t: number) => lip * (0.22 * t + 0.78 * t ** 2.6)
+  const reach = (t: number) => lip * (0.35 * t + 0.65 * t ** 2.2)
   for (let i = 0; i < count; i++) {
     const x = (i - (count - 1) / 2) * pitch
     const edge = (s: number, t: number) => {
@@ -1053,10 +1053,10 @@ function front(f: Form) {
   }
   passages(f)
   f.use('glass', 0x8d958f)
-  f.box(0, head - 0.55, -0.12, 1.5, 0.48, 0.02)
+  f.box(0, head - 0.57, -0.12, 1.5, 0.58, 0.02)
   f.use('plaster', bright)
   f.box(0, head - 0.6, -0.1, 1.5, 0.045, 0.05)
-  f.box(0, head - 0.55, -0.1, 0.04, 0.5, 0.05)
+  f.box(0, head - 0.57, -0.1, 0.04, 0.58, 0.05)
   // Lintel and its flat coping.
   f.use('plaster', bright)
   f.box(0, head, -0.42, 2 * b, 1.01, 0.84, 0.016)
