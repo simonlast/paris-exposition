@@ -439,8 +439,8 @@ function onFrontStair(r: number, d: number, pad: number) {
 }
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
-  [46.54, 208.89, -120],
-  [45.97, 208.57, 93],
+  [49.6, 213.8, -78],
+  [49.02, 214.15, 88],
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
@@ -866,7 +866,7 @@ export function clearGround(x: number, z: number) {
     (z < -280 && x > 185)
   )
     return false
-  if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
+  if (x > 48.4 && x < 50.2 && z > 213.2 && z < 214.8)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
   // The striped post beyond the arcade.
   if (Math.hypot(x - endFixtures.post.x, z - endFixtures.post.z) < 0.55) return false

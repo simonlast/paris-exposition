@@ -229,6 +229,8 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
+    // The panel below the bunch is a deeper gold than the bunch itself (A45572S).
+    low: { under: 2, colour: 0x8c7a56 },
   },
   // Its back, toward the shops: greyer fruit over flowers of a bright red.
   giltRed: {
