@@ -87,7 +87,7 @@ The avenue, both galleries, the other three towers, Studium Louvre, La Maîtrise
 | Large Sèvres jars | x -13.3, -4.2, 4.7, 13.3 | x -18, -7.5, 3, 13.3 | Wider spacing |
 | Tram loop | None | A dark oval, x -60 to -2, z 84 to 103 | Missing |
 | Round pavilion on the lower quay | None | 20 m across at (-157, 75) | Missing |
-| Pavillon du Vitrail (53) | A box, x 94 to 148 | Three gables side by side, x 88 to 120, z 40 to 55 | 28 m too long |
+| Pavillon du Vitrail (53) | x 91 to 128, z 41 to 66, two arms and a folded hall on posts | The same, from Plan V of the report and two slanted air photographs | Rebuilt |
 
 ## What this check does not say
 

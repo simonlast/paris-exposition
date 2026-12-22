@@ -69,12 +69,17 @@ for p in([-.004,-.292,.085],[.040,-.292,.135]):calm(K,[np.array(p)-[0,.012,0],np
 for c in(hisL,hisR):calm(K,[[c[0],top+.020,c[1]],[c[0],top+.045,c[1]]],.014,.034,.0040,3,lambda G:S((G[...,1]-top-.006)/.010))
 # the pinch where her left arm meets the chest
 q=at(404,146);print('pinch',q.round(3));calm(M,[at(398,140),q,at(408,154)],.006,.034,.0065,4);fill(M,[q],.012,.030,.0090,.9,3,.0030)
+# his left arm: no seam at the elbow where the new forearm starts, and one even roundness down to the wrist
+from hold import SHO,ELB,MID
+calm(K,[SHO-[.010,.004,0],ELB,MID],.030,.044,.0030,5);fill(K,[SHO,ELB,MID],.030,.044,.0060,1.,4)
+# and now, on the calm body, the folds of a stout child as the 1937 photograph draws them: waist, hip, seat, back of the knee
+K=press(K,[([(420,512),(436,516),(452,515)],.0180,.0012,(0,.5)),([(416,527),(432,532),(446,531),(456,528)],.0110,-.0013,(0,.5)),([(422,546),(438,553),(450,556)],.0210,.0018,(0,.6)),
+ ([(403,572),(414,581),(426,585),(438,584)],.0105,-.0014,(0,0)),([(404,543),(405,560),(405,576)],.0080,-.0018,(0,.3)),([(388,490),(390,515),(396,538)],.0110,-.0012,(0,0)),([(420,606),(434,610),(446,608)],.0130,-.0012,(0,.4))],g,lo,h,'am6.npz',top)
 np.save('fK3.npy',K);np.save('fM4.npy',M)
 def fillet(F):
-    for c_,r0,r1 in(((.135,-.045,.085),.030,.045),((-.085,.0,.075),.040,.055)):
+    for c_,r0,r1 in(((.112,-.055,.095),.034,.050),((-.085,.0,.075),.040,.055)):
         sl,w,_=zone([c_],r0,r1);k_=.0016/h;q_=np.clip(k_-abs(M[sl]-K[sl]),0,None)/k_;F[sl]=F[sl]-q_*q_*k_*.25*w;F[sl]=F[sl]*(1-w)+nd.gaussian_filter(F[sl],.0006/h)*w
-    # her left hand closes over his: the thumb's gap and the slits between the fingers filled, as in the plain mass of the bronze
-    fill(F,[[.128,-.020,.090],[.134,-.045,.090]],.024,.036,.0046,1.,4,.0012);fill(F,[[.137,-.050,.076]],.018,.028,.0030,1.,3,.0012);return F
+    return F
 B=np.load('base.npy');B=np.pad(B,[(0,K.shape[i]-B.shape[i]) for i in range(3)],mode='edge')
 F=nd.gaussian_filter(sm_(fillet(np.minimum(M,K)),B,.0030/h),.6);p,q,_,_=marching_cubes(F,0);mm=trimesh.Trimesh(p*h+lo,q[:,::-1],process=False);sp_=mm.split(only_watertight=False);mm=max(sp_,key=lambda e:e.area)
 if mm.volume<0:mm.invert()

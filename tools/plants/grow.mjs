@@ -9,6 +9,8 @@
 // bole, few limbs, layered boughs and holes, none of which is drawn by hand.
 // Every leaf is stored. Leaf order spreads any prefix evenly over the crown,
 // so a distant tree can draw the first few and enlarge them (Cook et al. 2007).
+import { availableParallelism } from 'node:os'
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
@@ -461,11 +463,13 @@ export function grow(form) {
       const span = chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
       const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
       let p = add(node, out, stalk)
-      const blade = unit([out[0], out[1] - 0.18 - 0.4 * rnd(), out[2]])
+      // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
+      // upper faces to someone in the street.
+      const blade = unit([out[0], out[1] - (chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       let up = unit([0.75 * (rnd() - 0.5) + out[0] * 0.3, 1, 0.75 * (rnd() - 0.5) + out[2] * 0.3])
       up = unit(add(up, blade, -dot(up, blade)))
       // The stalk drawn in treeCrown.ts then ends on the twig.
-      if (chestnut) p = add(add(node, blade, 0.93 * span), up, -0.225 * span)
+      if (chestnut) p = add(add(node, blade, 0.88 * span), up, 0.366 * span)
       leaves.push({ p, blade, up, span, tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.3 * Math.sin(i * 1.7) * (n.tip ? 1 : 0.5) })
     }
   })
@@ -525,6 +529,52 @@ export function grow(form) {
     const y = Math.sqrt((i + 0.5) / 36), s = Math.sqrt(1 - y * y), a = i * 2.39996
     domeRays.push([s * Math.cos(a), y, s * Math.sin(a)])
   }
+  // Within a metre the leaves themselves cast the shade, one by one. A leaf is
+  // a disc of its area, listed in every cell it reaches into. This gives each
+  // cluster its bright top leaves and the dark hollow under them.
+  let discs, cells
+  const wide = 0.3, span3 = 80
+  const cellOf = (x, y, z) => (Math.floor(y / wide) * span3 + Math.floor(z / wide) + span3 / 2) * span3 + Math.floor(x / wide) + span3 / 2
+  const settle = () => {
+    cells = new Map()
+    discs = new Float64Array(7 * leaves.length)
+    leaves.forEach((l, i) => {
+      const c = add(l.p, l.blade, 0.42 * l.span), r = Math.sqrt(l.area / Math.PI)
+      discs.set([...c, ...l.up, r * r], 7 * i)
+      const from = c.map((v) => Math.floor((v - r) / wide)), to = c.map((v) => Math.floor((v + r) / wide))
+      for (let y = from[1]; y <= to[1]; y++)
+        for (let z = from[2]; z <= to[2]; z++)
+          for (let x = from[0]; x <= to[0]; x++) {
+            const k = (y * span3 + z + span3 / 2) * span3 + x + span3 / 2
+            if (cells.has(k)) cells.get(k).push(i)
+            else cells.set(k, [i])
+          }
+    })
+  }
+  const reach = 1
+  const passes = (l, d) => {
+    const [ox, oy, oz] = add(l.p, l.blade, 0.42 * l.span)
+    let hits = 0, seen = -1
+    const met = []
+    for (let t = 0.05; t < reach; t += 0.1) {
+      const k = cellOf(ox + d[0] * t, oy + d[1] * t, oz + d[2] * t)
+      if (k === seen) continue
+      seen = k
+      for (const i of cells.get(k) ?? []) {
+        const o = 7 * i
+        const a = d[0] * discs[o + 3] + d[1] * discs[o + 4] + d[2] * discs[o + 5]
+        const x = discs[o] - ox, y = discs[o + 1] - oy, z = discs[o + 2] - oz
+        const s = (x * discs[o + 3] + y * discs[o + 4] + z * discs[o + 5]) / (Math.abs(a) < 0.02 ? 0.02 : a)
+        if (s < 0.015 || s > reach) continue
+        const u = d[0] * s - x, v = d[1] * s - y, w = d[2] * s - z
+        if (u * u + v * v + w * w > discs[o + 6] || leaves[i] === l || met.includes(i)) continue
+        met.push(i)
+        if (++hits > 3) return 0
+      }
+    }
+    // A leaf lets about a seventh of the light through.
+    return 0.14 ** hits
+  }
   const sky = (p) => domeRays.reduce((s, d) => s + Math.exp(-0.62 * through(p, d)), 0) / domeRays.length
   // A leaf that cannot pay for itself falls early, so the inside is bare.
   const wanted = form.airy ? 32000 : 24000
@@ -533,11 +583,16 @@ export function grow(form) {
   leaves.sort((a, b) => b.worth - a.worth)
   leaves.length = Math.min(leaves.length, wanted)
   measure()
+  settle()
+  const aims = [[0, 0, 0], [0.08, 0.02, 0], [-0.05, 0.03, 0.06], [0.01, -0.04, -0.08], [-0.06, -0.02, -0.03]]
   for (const l of leaves) {
-    l.light = sky(l.p)
+    l.light = domeRays.reduce((s, d) => s + passes(l, d) * Math.exp(-0.62 * through(l.p, d, reach)), 0) / domeRays.length
     l.sun = [0, 1, 2, 3].map((q) => {
       const a = (q * Math.PI) / 2, c = Math.cos(elevation)
-      return Math.exp(-0.62 * through(l.p, [c * Math.cos(a), Math.sin(elevation), c * Math.sin(a)], 0.18))
+      const d = [c * Math.cos(a), Math.sin(elevation), c * Math.sin(a)]
+      // Four baked bearings serve every hour, so each is a small cone.
+      const near = aims.reduce((s, o) => s + passes(l, unit(add(d, o))), 0) / aims.length
+      return near * Math.exp(-0.62 * through(l.p, d, reach))
     })
   }
   // Morton order read in bit-reversed steps: every prefix covers the crown.
@@ -560,10 +615,10 @@ export function grow(form) {
   const order = [...seen].sort((a, b) => a - b)
   const hidden = (v) => 1 - order.findIndex((o) => o >= v) / n
   const spread = leaves.map((l, i) => ({ l, k: ((i * 0.6180339887498949) % 1) + 0.8 * Math.max(0, hidden(seen[i]) - 0.45) })).sort((a, b) => a.k - b.k).map(({ l }) => l)
-  const reach = leaves.map((l) => Math.hypot(l.p[0], l.p[2])).sort((a, b) => a - b)
+  const radii = leaves.map((l) => Math.hypot(l.p[0], l.p[2])).sort((a, b) => a - b)
   const ys = leaves.map((l) => l.p[1]).sort((a, b) => a - b)
   const fit = crest / ys[n - 1]
-  const stats = { leaves: n, wood: live.length, area: total, r98: fit * reach[Math.floor(n * 0.98)], base: fit * ys[Math.floor(n * 0.01)], top: crest }
+  const stats = { leaves: n, wood: live.length, area: total, r98: fit * radii[Math.floor(n * 0.98)], base: fit * ys[Math.floor(n * 0.01)], top: crest }
   // Seat the foot below uneven ground.
   live[0].at[1] = -0.15
   const wood = new Float32Array(6 * live.length)
@@ -595,14 +650,22 @@ export function pack(trees) {
   return Buffer.concat(parts.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength)))
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (!isMainThread && Number.isInteger(workerData)) parentPort.postMessage(grow(forms[workerData]))
+else if (isMainThread && process.argv[1] === new URL(import.meta.url).pathname) {
   const only = process.argv.find((a) => a.startsWith('--only='))
   if (only) {
     // Try one form without waiting for the others. It writes nothing.
     console.log(JSON.stringify(grow(forms[only.slice(7)]).stats))
     process.exit()
   }
-  const trees = forms.map(grow)
+  // Each form grows on a core of its own.
+  const queue = forms.map((_, i) => i)
+  const trees = []
+  const hand = async () => {
+    for (let i = queue.shift(); i !== undefined; i = queue.shift())
+      trees[i] = await new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: i }).once('message', done).once('error', fail))
+  }
+  await Promise.all(Array.from({ length: Math.min(availableParallelism(), forms.length) }, hand))
   const raw = pack(trees)
   const file = new URL('../../src/trees.bin', import.meta.url)
   for (const { stats } of trees) console.log(JSON.stringify(stats))
