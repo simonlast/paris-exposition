@@ -73,6 +73,12 @@ Grade beauty on the render alone, before looking for differences, as if it were 
 
 **Close up.** Every close-up and walking view passes or fails twice: would you take it for a photograph of a real thing, and is it the same thing as in the plate? One that is plainly fake keeps the photograph open, whatever the whole gets.
 
+**Plain fails.** These fail a view at once and are graded 3 or more for that part, however much better they are than an earlier version. Simon turned down a front on 22 December 2026 that had won its judging, because the stone and the statues still looked like a 3D model.
+
+- Stone or plaster that is flat, even or over-smooth: one tone from edge to edge, ruler-sharp or evenly rounded arrises, no grain, joints, tool marks, chips, stains or change of tone from block to block.
+- Figures like wax, soap or clay: no eyes, fingers or cut folds, bodies that melt together, black hollows in place of real undercutting.
+- Carved ornament that is a row of equal blocks, a soft swelling or a printed pattern, with no cut edge that catches the light.
+
 **The whole** is not the average. It is how soon someone who knows the photograph would see that this is a render. Large faults in the middle of the picture weigh most, and one part at 3 or more there keeps the whole at 2 or more.
 
 Accuracy and beauty are reported side by side and never averaged. A new version that gains one by losing the other does not win.

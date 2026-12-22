@@ -947,8 +947,13 @@
  "A47136S": {
   "owner": "Cours-la-Reine",
   "matters": 4,
-  "next": "Judged on the old front. Draw it again when the rebuilt front and frieze are released.",
-  "simon": [],
+  "next": "Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.",
+  "simon": [
+   {
+    "release": "release-12",
+    "text": "The lettering is pretty good. The stone carving around the door is not great and needs another pass. The statues inside the frieze are pretty bad and look very fake. Something is off with the texture of the stone: it looks too fake, like a 3D model."
+   }
+  ],
   "verdicts": [
    {
     "release": "release-8",
@@ -1039,18 +1044,19 @@
    {
     "release": "release-12",
     "by": "round 1 blind judge",
-    "off": 2.5,
+    "off": 3,
     "parts": {
      "layout": 2.5,
      "shape": 2,
-     "art": 2.5,
-     "materials": 2,
+     "art": 3,
+     "materials": 3,
      "planting": 3.5,
      "light": 1.5,
      "beauty": 2
     },
     "kept": true,
     "finds": [
+     "The stone is flat and over-smooth, like a 3D model. The figures of the frieze are waxy, with black hollows. The carving round the door is a row of stuck-on blocks. The judge gave art 2.5 and materials 2, and the whole 2.5. Simon's look at the live front puts them at 3.",
      "The hedge, grass, window plants and small cypress along the side wall are missing, and so is the double lamp.",
      "The openings of the side frieze are empty dark holes. The photograph has carved figures in them.",
      "Raw brown blocks stand for the corner statues of the tower, and its pitched roof is missing.",

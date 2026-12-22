@@ -41,11 +41,12 @@ Release 12 against release 11, and the south esplanade branch at 9e9b609a agains
 | Photograph | Accuracy | Beauty | Outcome |
 |---|---|---|---|
 | CNAM-III-5, giant leaves gone from the gate | new | new | kept, still 3 |
-| A47136S, Belgian front and frieze | new | new | kept, 3 to 2.5 |
+| A47136S, Belgian front and frieze | new | new | kept, still 3 after Simon's look |
 | CNAM-II-10, small changes in the shade | new, barely | tie | kept, still 2.5 |
 | A47963, Diamond pavilion (branch) | new | old | open: the branch lacks release 11's cure for the dotted shade, and that cost it the beauty |
 | A45486, Cour des Métiers (branch) | old | new | open: an invented hedge rings the fountain |
 
+- Judges are too kind to a version that is much better than the last. One gave the Belgian front's stone a 2. Simon saw the same stone, frieze and door carving live and called them very fake. Flat stone, waxy figures and block ornament are now plain fails in `critique/rules.md`, and judges grade against the real place, not against the other picture.
 - Draw a branch against the release that it was built on. Against a newer one, the judge sees changes that belong to somebody else.
 - A new dome under a grey haze loses its beauty even when its shape is better.
 - The same branch moves the summer clock by half an hour. That changes which faces are in sun in the walking views, and the judge counted it. Compare light changes on their own.
