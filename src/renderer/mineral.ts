@@ -108,14 +108,16 @@ ${flags}
               g.colour*=mix(vec3(1.),vec3(.76,.78,.82),trodden);
               // The walk before the French gallery lay darkest.
               g.colour*=1.-.16*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
-              vec3 pits=heelMarks(p)*vec3(1.15,1.15,.5)*(1.-smoothstep(.03,.11,px))*(.4+.8*midWear.g);
-              // Clods and toe marks, under half the size, in drifts.
-              pits+=heelMarks(p.yx*2.7+9.4).yxz*(1.-smoothstep(.014,.05,px))*(.35+1.1*midWear.b);
-              pits*=trodden;
-              g.tilt+=pits.xy;
-              g.colour*=1.-.42*clamp(pits.z,-.5,1.);
-              float pale=paleStone(p)*trodden*(1.-smoothstep(.006,.03,px));
-              g.colour=mix(g.colour,vec3(.56,.53,.47),.85*pale);
+              // Each size is left out where it has faded from sight.
+              if(px<.11&&trodden>0.){
+                vec3 pits=heelMarks(p)*vec3(1.15,1.15,.5)*(1.-smoothstep(.03,.11,px))*(.4+.8*midWear.g);
+                // Clods and toe marks, under half the size, in drifts.
+                if(px<.05) pits+=heelMarks(p.yx*2.7+9.4).yxz*(1.-smoothstep(.014,.05,px))*(.35+1.1*midWear.b);
+                pits*=trodden;
+                g.tilt+=pits.xy;
+                g.colour*=1.-.42*clamp(pits.z,-.5,1.);
+                if(px<.03) g.colour=mix(g.colour,vec3(.56,.53,.47),.85*paleStone(p,px)*trodden*(1.-smoothstep(.006,.03,px)));
+              }
             }
             earth=g;
             }
@@ -187,11 +189,11 @@ vec3 heelMarks(vec2 at){
   }
   return sum;
 }
-float paleStone(vec2 at){
+float paleStone(vec2 at,float px){
   vec2 p=at/.21, cell=floor(p); vec3 roll=dice3(cell+13.3);
   if(roll.z>.34) return 0.;
   float r=mix(.022,.055,fract(roll.z*17.)); vec2 d=p-cell-.15-.7*roll.xy; d.x*=1.35;
-  return 1.-smoothstep(.8*r,r+length(fwidth(p))*.5,length(d));
+  return 1.-smoothstep(.8*r,r+px*2.4,length(d));
 }
 `
 
