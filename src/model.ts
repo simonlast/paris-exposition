@@ -153,7 +153,8 @@ export const forecourt = {
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
-    { x: -6, z: -206.5, r: 0.4 },
+    // A46138S, by its foot on the pavement.
+    { x: -9.6, z: -202.9, r: 0.4 },
     { x: 12.9, z: -201.1, r: 0.4 },
     { x: -6, z: -232, r: 0.4 },
     { x: 12.9, z: -227, r: 0.4 },
@@ -167,6 +168,10 @@ const forecourtStems = [
   ...forecourt.lamps,
   forecourt.cedar,
   ...forecourt.piers,
+  // The board with its parasol, the postcards and the other lamp.
+  { x: -13.05, z: -199.5, r: 0.7 },
+  { x: -13.6, z: -203.6, r: 0.85 },
+  { x: 36.9, z: -209.4, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
   ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
   ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
