@@ -78,7 +78,7 @@ function skin(right: number, boxes: number[][]) {
 
 export function carnationFinish(base: T.MeshStandardMaterial) {
   const mat = base.clone()
-  mat.map = picture('carnations', 0x9295a0)
+  mat.map = picture('carnations', 0x6c7080)
   mat.color.setScalar(0.86)
   return mat
 }

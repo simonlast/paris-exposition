@@ -13,6 +13,20 @@ export const outer = {
   "Maison d'Alsace": { x: -299.44, z: -68.71, bearing: -95.71 },
   // Across the court from it, looking back west.
   "L'Art en Alsace": { x: -289.44, z: -69.71, bearing: 84.29 },
+  // Ti Breiz stands on the quay side of the avenue. Its door looks west.
+  Bretagne: { x: -445.2, z: -63.9, bearing: 84.29 },
+  // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
+  Berry: { x: 195.1, z: -151.95, bearing: -5.71 },
+}
+// Which pavilion stands on a plot of the site plan.
+export const outerPlots: Record<string, keyof typeof outer> = {
+  '71': 'Berry',
+  '106': 'Tourisme',
+  '110': 'Halte-relais',
+  '112': "L'Esprit Nouveau",
+  '118': "L'Art en Alsace",
+  '119': "Maison d'Alsace",
+  '128': 'Bretagne',
 }
 // The gallery on its piers. A stair turns up to a loggia at each end of the
 // front, both alike about the middle. See src/outer/artAlsace.ts.
@@ -59,6 +73,39 @@ export const alsaceStairs = {
   near: -0.42,
   far: -2.05,
   turn: -2.57,
+}
+// Ti Breiz. Its outer walls from above, then the steps to the front door and the
+// porch on the road side. Lengths in its own frame, see src/outer/bretagne.ts.
+export const bretagne = {
+  walls: [
+    [0, 0],
+    [11.86, 0],
+    [16.5, -4.8],
+    [16.5, -17.5],
+    [12, -21.7],
+    [0, -21.7],
+  ],
+  steps: { first: 3.32, tread: 0.29, rise: 0.15, count: 5 },
+  porch: {
+    near: -7.5,
+    far: -13.6,
+    deep: 1.75,
+    floor: 0.76,
+    steps: { foot: 4.4, top: 5.5, tread: 0.275, count: 5 },
+  },
+}
+// The farm of Berry and Nivernais: the fence along the avenue with its two gates, and the
+// posts of the cart sheds. Lengths in its own frame, see src/outer/berry.ts.
+export const berryFence = { small: [1.16, 2.27], big: [5.75, 8.7], end: 14.1 }
+// Three young chestnuts before it, where the lines of sight of the two plates cross.
+export const berryTrees = [[-3.9, 2.5], [1, 2.5], [5.5, 2.5]]
+export const berrySheds = [
+  { l: -9.1, r: -0.2, end: 1 },
+  { l: 11.3, r: 19.7, end: -1 },
+] as const
+export const shedPosts = (l: number, r: number) => {
+  const n = Math.max(2, Math.round((r - l) / 2.9))
+  return Array.from({ length: n + 1 }, (_, i) => l + 0.15 + ((r - l - 0.3) * i) / n)
 }
 // L'Esprit Nouveau was open to the public. A visitor goes up the steps beside
 // the diorama hall, through the hanging garden and into the living room. Each
@@ -126,17 +173,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     x: X,
     z: Z,
     bearing,
-  } = outer[
-    ref === '118'
-      ? "L'Art en Alsace"
-      : ref === '110'
-        ? 'Halte-relais'
-        : ref === '106'
-          ? 'Tourisme'
-          : ref === '119'
-            ? "Maison d'Alsace"
-            : "L'Esprit Nouveau"
-  ]
+  } = outer[outerPlots[ref]]
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
@@ -185,6 +222,59 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       // Columns, piers and posts.
       at(2.3, 2.75, -0.95, 0.2) ||
       [-1.3, -3.2, -7, -11.5].some((z) => on(-1.25, -0.95, z - 0.15, z + 0.15))
+    )
+  }
+  if (ref === '71') {
+    const { small, big, end } = berryFence
+    return (
+      // The farmhouse: front wing, long range and back wing.
+      on(-9.1, 0, -3.35, 0) ||
+      on(-9.1, -4.12, -11.4, 0) ||
+      on(-9.1, -0.1, -11.4, -7.21) ||
+      // The house across the court.
+      on(14.1, 19.7, -11.3, -0.1) ||
+      on(11.1, 14.1, -11.3, -7.7) ||
+      // Fence, and the leaves of the cart gate that stand open.
+      on(0, big[0] + 0.08, -0.17, 0.2) ||
+      on(big[1] - 0.08, end, -0.17, 0.2) ||
+      on(big[0] - 0.95, big[0], -1.15, 0) ||
+      on(big[1], big[1] + 0.95, -1.15, 0) ||
+      on(small[0], small[1], 0, 0.24) ||
+      berryTrees.some(([x, z]) => Math.hypot(u - x, v - z) < 0.3 + pad) ||
+      // Dovecote posts, washing machine, stove, trough and tables.
+      [0, 1.74].some((x) => [-10.28, -8.54].some((z) => on(x - 0.15, x + 0.15, z - 0.15, z + 0.15))) ||
+      on(-0.1, 1.1, -9.5, -8.7) ||
+      on(0.6, 1.7, -10.7, -10) ||
+      on(1.55, 2.35, -10.25, -8.55) ||
+      on(-0.1, 2.85, -3.1, -2.2) ||
+      on(-1.5, -0.6, -7.2, -6.7) ||
+      on(-3.15, -2.75, -5.95, -5.55) ||
+      // Cart sheds: posts, back and end wall.
+      berrySheds.some(
+        ({ l, r, end: s }) =>
+          on(l, r, -20.4, -20.1) ||
+          (s > 0 ? on(l - 0.1, l + 0.25, -20.1, -16.4) : on(r - 0.25, r + 0.1, -20.1, -16.4)) ||
+          shedPosts(l, r).some((x) => on(x - 0.1, x + 0.1, -16.4, -16.2)),
+      )
+    )
+  }
+  if (ref === '128') {
+    // Every wall is straight and the corners are blunt, so a point is outside when it
+    // lies clear of one of them.
+    const { walls } = bretagne
+    const within = walls.every(([a, b], i) => {
+      const [c, d] = walls[(i + 1) % walls.length],
+        l = Math.hypot(c - a, d - b)
+      return ((c - a) * (v - b) - (d - b) * (u - a)) / l < pad
+    })
+    // Up the steps to the threshold, between the wall and the parapet.
+    return (
+      within ||
+      on(4.72, 5.71, 1.74, 2.1) ||
+      on(5.7, 8.45, 1.74, 2.1) ||
+      on(8.05, 8.45, 0, 2.1) ||
+      on(16.6, 17.2, -30.6, -24.95) ||
+      on(16.7, 17.4, -23.9, -20.7)
     )
   }
   if (ref === '119') {
@@ -243,6 +333,8 @@ export function orsayHit(x: number, z: number, pad: number) {
 export function outerClearing(x: number, z: number) {
   // Open ground round the tourist pavilion, from the road to the main gate (A-144_0025).
   if (x > -52 && x < -28.4 && z > -193 && z < -146) return true
+  // The avenue before the farm of Berry, where both of its cameras stood.
+  if (x > 184 && x < 218 && z > -153 && z < -139) return true
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
@@ -251,8 +343,8 @@ export function outerClearing(x: number, z: number) {
 }
 
 // Old trees of the Grand Palais garden that L'Esprit Nouveau was built among.
-// The first rises through the round eye of its roof. Its bare trunk is part
-// of the pavilion's own model, and `lift` sets the crown on top of it. The others follow the
+// The first rises through the round eye of its roof. Its bare trunk is in
+// oldTree.ts, and `lift` sets the crown on top of it. The others follow the
 // crowns in the photographs and the rows of today, with heights inferred.
 export const outerTrees: {
   x: number
@@ -264,7 +356,7 @@ export const outerTrees: {
   lift?: number
 }[] = [
   ...[
-    { x: 2.64, z: -4.1, height: 13, angle: 0.7, width: 1.05, lift: 5.6 },
+    { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
     // second leans away, so that no branch enters the building.
     { x: 14.2, z: 5.5, height: 25, angle: 5.2, width: 0.5, lean: -0.09 },
@@ -335,6 +427,51 @@ export const outerTrees: {
       width,
     }
   }),
+  // Round the farm of Berry: the young chestnuts in iron guards on the avenue, the two behind the court in A73816X, and the wood behind the roofs by eye.
+  ...(
+    [
+      ...berryTrees.map(([u, v], i) => [u, v, 12 + 0.5 * (i % 2), 1.4 + 2.2 * i, 0.46]),
+      [1.3, -13.4, 12.8, 0.7, 0.72],
+      [6.06, -13.4, 12.2, 3.6, 0.72],
+      [-9.8, -14.2, 13.8, 5.2, 0.85],
+      [-15.5, -12.5, 14.6, 0.4, 0.9],
+      [-13.8, -20.5, 15, 4.4, 0.9],
+      [-6.5, -22, 14.8, 2.9, 0.9],
+      [-4.2, -13.9, 13.2, 2.2, 0.8],
+      [10.9, -14.1, 13.4, 1.1, 0.8],
+    ] as [number, number, number, number, number][]
+  ).map(([u, v, height, angle, width]) => {
+    const { x, z, bearing } = outer.Berry
+    const a = (bearing * Math.PI) / 180
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      height,
+      angle,
+      width,
+    }
+  }),
+  // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
+  // plate, and the trees behind the house in A45689S and plate II-60, by eye.
+  ...(
+    [
+      [21.13, -19.4, 13.6, 1.2, 0.8],
+      [-9.5, -18.5, 12.4, 2.6, 0.9],
+      [-13, -8, 14.2, 0.4, 0.95],
+      [-12.5, 3.5, 13.2, 4.1, 0.9],
+      [-13.5, 14, 14, 5.3, 0.95],
+    ] as [number, number, number, number, number][]
+  ).map(([u, v, height, angle, width]) => {
+    const { x, z, bearing } = outer.Bretagne
+    const a = (bearing * Math.PI) / 180
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      height,
+      angle,
+      width,
+    }
+  }),
 ]
 
 // The garden between the wings of the Grand Palais, planted above tree by
@@ -349,7 +486,7 @@ const ease = (t: number) => {
   return u * u * (3 - 2 * u)
 }
 export const walk = (x: number) => 6 + 0.3 * Math.sin(x * 0.21 + 0.4) - 1.4 * ease((x - 14) / 3)
-export const side = 17
+export const side = 16.4
 export const rise = (x: number, z: number) =>
   0.12 +
   0.27 *
@@ -358,7 +495,21 @@ export const rise = (x: number, z: number) =>
     ease((side + 0.5 - x) / 3.4) *
     ease((z + 19) / 3) +
   0.012 * Math.sin(1.3 * x + 0.6 * z) * Math.sin(0.9 * z - 0.4 * x)
+// Height on the steps before the door of Ti Breiz.
+function breizHeight(u: number, v: number) {
+  const { first, tread, rise, count } = bretagne.steps
+  if (u < first || u > 8.4 || v < -0.1 || v > 1.74) return 0
+  return rise * Math.min(count, 1 + Math.floor((u - first) / tread))
+}
 export function gardenHeight(x: number, z: number) {
+  if (x < -435 && x > -455 && z < -45 && z > -70) {
+    const { x: X, z: Z, bearing } = outer.Bretagne
+    const a = (bearing * Math.PI) / 180
+    return breizHeight(
+      (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      (z - Z) * Math.cos(a) - (x - X) * Math.sin(a),
+    )
+  }
   if (x < -270 && x > -300 && z < -45 && z > -85) {
     const { x: X, z: Z, bearing } = outer["L'Art en Alsace"]
     const a = (bearing * Math.PI) / 180
@@ -377,8 +528,8 @@ export function gardenHeight(x: number, z: number) {
   const floor = 1.1,
     ramp = (t: number) => Math.min(1, Math.max(0, t))
   const lane = ramp((u + 1.2) / 0.3) * ramp((v + 1.9) / 0.3)
-  if (u > -1.2 && u < 0.3 && v > -1.9 && v < 0.5)
-    return Math.max(lawn, lawn + (floor - lawn) * lane * ramp((0.3 - v) / 0.9))
+  if (u > -1.2 && u < 0.3 && v > -1.9 && v < 0.8)
+    return Math.max(lawn, lawn + (floor - lawn) * lane * ramp((0.5 - v) / 1))
   const within =
     ramp((v < -0.6 && v > -1.6 ? 1 : u) / 0.4) *
     ramp((12.95 - u) / 0.4) *

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
 // The site's host caches every file for four hours, whatever its contents.
@@ -26,6 +27,8 @@ export default defineConfig(({ command, isPreview }) => {
   const building = command === 'build' && !isPreview
   return {
     define: { __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}) },
+    // A second working copy borrows the installed packages of the first.
+    server: { fs: { allow: [import.meta.dirname, fileURLToPath(new URL('..', import.meta.resolve('three')))] } },
     plugins: [
       {
         name: 'release',

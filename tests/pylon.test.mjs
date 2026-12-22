@@ -111,10 +111,10 @@ test('A45534 · walking and flight approaches agree with the two sides of the no
   for (const [x, z, blocked, onFoot] of [
     [18, -65, false, true],
     [30, -76, false, true],
-    // The original sight lines now fall over the northeast stair cut.
-    [30, -75, false, false],
-    [30, -69, true, false],
-    [30, -65, true, false],
+    // The original sight lines now fall over the northeast quay, six metres down.
+    [30, -75, false, true],
+    [30, -69, true, true],
+    [30, -65, true, true],
   ]) {
     assert.equal(walkable(x, z), onFoot)
     const eye = new T.Vector3(x, groundHeight(x, z) + 1.72, z)

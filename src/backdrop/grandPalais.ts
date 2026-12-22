@@ -5,10 +5,10 @@ import { flat, ring } from './petitPalais.ts'
 import { chariot, place } from './sculpture.ts'
 
 // Soot had greyed the stone by 1925 (A46137S).
-const stone = 0xb9ac93,
-  pale = 0xc7baa1,
+const stone = 0xaba28f,
+  pale = 0xb8af9b,
   rib = 0xa3a39b,
-  bronze = 0x65716a,
+  bronze = 0x434a44,
   zinc = 0x63645f,
   glazing = 0x8f938f
 
@@ -166,7 +166,7 @@ function facade(m: Mass, side: Side, porch: boolean) {
     // Two long sides share the pier on their corner.
     if (i < bays || side.last) m.box(x, 17.1, 0.3, 1.15, 2.85, 1.15, pale)
     // The chariots have the corners to themselves.
-    if (length > 60 && Math.abs(x) < length / 2 - 6) vase(m, x, 19.95, 0.3)
+    if (length > 60 && Math.abs(x) < length / 2 - 9) vase(m, x, 19.95, 0.3)
     if (i === bays) continue
     if (i % 2) {
       m.box(x + bay / 2, 17.6, 0.3, bay - 1, 1.8, 0.6, stone)
@@ -212,7 +212,7 @@ function quadriga(m: Mass, x: number, y: number, z: number, bearing: number) {
   m.at(x, y, z, bearing, () => {
     m.box(0, 0, -1, 7.4, 1.4, 7.4, pale)
     m.box(0, 1.4, -1, 6.4, 1.4, 6.4, stone)
-    m.at(0, 2.8, -0.6, 0, () => place(m, chariot(), bronze, Finish.iron), 1.22)
+    m.at(0, 2.8, -0.6, 0, () => place(m, chariot(), bronze, Finish.iron), 1.02)
   })
 }
 

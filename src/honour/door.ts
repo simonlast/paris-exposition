@@ -106,14 +106,14 @@ export function doorway(size = door) {
 // drawn on the detailed plan. CNAM-III-5 looks into it from the north and shows
 // a grey back wall with a dark board. The ceiling is inferred.
 const recess = [
-  [-2.5, 0.05],
+  [-2.5, -0.2],
   [-3, 0.9],
   [-3, 2.7],
   [-1.7, 4.4],
   [1.7, 4.4],
   [3, 2.7],
   [3, 0.9],
-  [2.5, 0.05],
+  [2.5, -0.2],
 ]
 export function niche() {
   const g = new Shape()
@@ -122,7 +122,14 @@ export function niche() {
     const [a, b] = [recess[i - 1], recess[i]]
     const long = Math.hypot(b[0] - a[0], b[1] - a[1])
     const turn = (-Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
-    g.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, turn, () => g.block(0, 0, 0, long + 0.06, top, 0.14))
+    g.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, turn, () => {
+      g.block(0, 0, 0, long + 0.2, top, 0.14)
+      // Boards with thin cover strips, on a low plinth. The joints are inferred.
+      g.block(0, 0, -0.085, long, 0.22, 0.03)
+      const n = Math.max(1, Math.round(long / 0.9))
+      for (let k = 1; k < n; k++)
+        g.block(-long / 2 + (k * long) / n, 0.22, -0.078, 0.045, top - 0.34, 0.016)
+    })
   }
   g.prism([...recess].reverse(), top - 0.12, top + 0.05, true)
   return g.geometry()
@@ -130,6 +137,12 @@ export function niche() {
 export function board() {
   const g = new Shape()
   g.block(0, 1.1, 4.29, 2.6, 2, 0.06)
+  return g.geometry()
+}
+export function boardFrame() {
+  const g = new Shape()
+  for (const y of [1.04, 3.07]) g.block(0, y, 4.27, 2.76, 0.09, 0.1)
+  for (const x of [-1.34, 1.34]) g.block(x, 1.04, 4.27, 0.09, 2.12, 0.1)
   return g.geometry()
 }
 

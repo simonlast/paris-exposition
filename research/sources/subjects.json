@@ -332,10 +332,6 @@
   "name": "Home du Jour",
   "kind": "pavilion"
  },
- "pavilion-berry": {
-  "name": "Berry-Nivernais",
-  "kind": "pavilion"
- },
  "pavilion-renaissance": {
   "name": "La Renaissance de l’art français",
   "kind": "pavilion"
@@ -479,10 +475,6 @@
  },
  "halte-relais": {
   "name": "Halte-relais for motorists",
-  "kind": "pavilion"
- },
- "pavilion-bretagne": {
-  "name": "Maison de Bretagne",
   "kind": "pavilion"
  },
  "pavilion-esprit-nouveau": {

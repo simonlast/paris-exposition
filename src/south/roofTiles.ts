@@ -18,21 +18,21 @@ const gap = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
 // Outline of one tile, across and down in tile units, with its shade.
 const outline = [
-  [0, 1.5, 0.5],
-  [1, 1.5, 0.5],
-  [1, 0.42, 0.95],
-  [0.78, 0.1, 1],
+  [0, 1.5, 0.2],
+  [1, 1.5, 0.2],
+  [1, 0.34, 0.97],
+  [0.8, 0.09, 1],
   [0.5, 0, 1.02],
-  [0.22, 0.1, 1],
-  [0, 0.42, 0.95],
+  [0.2, 0.09, 1],
+  [0, 0.34, 0.97],
 ]
 export function tiledFace(
   left: Edge,
   right: Edge,
   tone: Tone,
   seed: number,
-  row = 0.15,
-  wide = 0.19,
+  row = 0.12,
+  wide = 0.165,
   hidden?: (q: V3) => boolean,
 ) {
   // Outward is right of the walk from left to right, seen from outside.
@@ -86,14 +86,14 @@ export function tiledFace(
       const tilt = (roll() - 0.5) * 0.09,
         sway = (roll() - 0.5) * 0.07,
         drop = (roll() - 0.5) * 0.1,
-        light = 0.93 + 0.12 * roll()
+        light = 0.95 + 0.09 * roll()
       const first = p.length / 3
       for (const [x, y, shade] of outline) {
         const s = Math.min(1, Math.max(0, (i + shift + 0.02 + 0.96 * x) / count))
         const e = mix(a, b, s),
           f = mix(A, B, s),
           h = y + (y < 1 ? drop : 0),
-          lift = 0.024 - 0.016 * y
+          lift = 0.03 - 0.02 * y
         for (let k = 0; k < 3; k++) p.push(e[k] + (f[k] - e[k]) * h + normal.getComponent(k) * lift)
         for (let k = 0; k < 3; k++)
           n.push(normal.getComponent(k) + u.getComponent(k) * tilt + (v.getComponent(k) / row) * sway)

@@ -65,6 +65,10 @@ plate, and the sharpened plate's own tone is laid over the stone.
 5. Add a row to `sites`. The origin is the middle of the foot, on the wall. The
    panel faces +z at `facing: 0`.
 
+A cast that repeats needs no normal estimator, which reads fine low relief as
+flat paper. Average the copies first, then cut the shadows out with a clean
+edge. `bridge_casts.py` does this for the two casts of the bridge shops.
+
 A frieze with figures in very high relief (arms free of the wall) wants the
 statue route for each figure, or a relief with the free parts masked.
 

@@ -1,10 +1,12 @@
 // Studium Louvre, the pavilion of the Grands Magasins du Louvre by Albert
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
 // repeat the south-east front of A45551 and A45506, and the entrance is on the east.
+import { chair } from '../life/index.ts'
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
+import { heap } from '../flowerBeds.ts'
 import { turfed } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
@@ -581,19 +583,6 @@ function lantern() {
   return fuse(...parts)
 }
 
-// Slatted folding chair facing +z.
-function chair() {
-  const wood = 0xc4955a,
-    parts: T.BufferGeometry[] = []
-  for (let i = 0; i < 5; i++) parts.push(slab(0, 0.43, -0.17 + i * 0.085, 0.4, 0.018, 0.06, wood))
-  for (const y of [0.68, 0.79]) parts.push(slab(0, y, -0.25, 0.42, 0.06, 0.016, wood))
-  for (const s of both)
-    parts.push(
-      bar3([s * 0.19, 0, 0.24], [s * 0.19, 0.87, -0.26], 0.018, 0x5d6258),
-      bar3([s * 0.17, 0, -0.24], [s * 0.17, 0.43, 0.18], 0.018, 0x5d6258),
-    )
-  return fuse(...parts)
-}
 const table = () =>
   fuse(
     turned(
@@ -645,28 +634,15 @@ function ledge() {
 }
 // A filled trough: clipped length along x with flowers through the leaves.
 function border(x: number, y: number, z: number, w: number, h: number, d: number, bloom: number[]) {
-  const n = Math.max(1, Math.round(w / 0.85))
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n - 0.5) * w
-    planting(
-      'box',
-      x + t,
-      y,
-      z,
-      w / n + 0.06,
-      h * (0.86 + 0.28 * ((i * 0.618) % 1)),
-      d,
-      bloom,
-      (i % 2) * 180,
-    )
-  }
-  blooms(x, y + h * 0.55, z, w, h * 0.85, d, bloom)
+  // Dark leaves close the trough and lean over it. A45551.
+  heap('foliage', x, z, 0.97 * w, 0.8 * d, { y: y - 0.05, tall: h / 0.4, size: 0.8, step: 0.17, power: 12, lean: 0.6, dome: 0.15, shade: 0.4 })
+  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
 }
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
   const y = sill[1]
-  border(0, y - 0.02, wall - 0.16, 4.2, 0.3, 0.4, red)
-  border(0, y, wall - 0.36, 4.2, 0.5, 0.34, geranium)
+  border(0, y - 0.02, wall - 0.16, 4.2, 0.42, 0.4, red)
+  border(0, y, wall - 0.36, 4.2, 0.7, 0.34, geranium)
   for (let i = 0; i < 5; i++)
     planting('cone', -1.88 + i * 0.94, y, wall - 0.34, 0.48, 0.8 + 0.12 * ((i * k) % 3), 0.42)
   // Iron rail with crossed bars.
@@ -678,8 +654,8 @@ function terrace(k: number) {
   })
   for (const x of [-1.25, 0.15, 1.4]) {
     whole('table', table, x, y, 7.0)
-    whole('chair', chair, x + 0.6, y, 6.95, 90)
-    whole('chair', chair, x - 0.62, y, 7.05, -90)
+    chair('slat', x + 0.6, 6.95, 270, y)
+    chair('slat', x - 0.62, 7.05, 90, y)
   }
   // Glazed dining room behind the tables.
   const d = 5.6,
@@ -703,7 +679,7 @@ function front(k: number) {
     const x = (s * (trough.from + trough.to)) / 2,
       w = trough.to - trough.from
     box(x, trough.low, wall - 0.04, w, trough.top - trough.low, 0.37, white)
-    border(x, trough.top - 0.04, wall, w - 0.08, 0.27, 0.34, pink)
+    border(x, trough.top - 0.04, wall, w - 0.08, 0.42, 0.34, [...pink, ...red])
     box(s * 0.95, 4.62, wall - 0.04, 0.17, 0.09, 0.02, 0x3a3a36)
   }
   for (const x of [-0.045, 0.045]) box(x, 0.1, wall - 0.19, 0.05, 4.75, 0.4, white)
@@ -910,20 +886,19 @@ function garden() {
   // Two beds flank the entrance walk, white and then dark red.
   for (const [x, z] of beds)
     group(x, 0, z, -45, () => {
-      blooms(-0.28 * bedLength, 0, 0, 0.44 * bedLength, 0.5, 1.1, pale)
-      blooms(0.22 * bedLength, 0, 0, 0.56 * bedLength, 0.46, 1.1, red)
+      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, { tall: 1.5, size: 1.25, step: 0.2, dome: 0.15, colours: [...pale, 0xe0b4bd] })
+      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, { tall: 1.4, size: 1.25, step: 0.2, dome: 0.15, colours: red })
     })
   // Chairs along the front wall, on both sides of the south bed, on the walk
   // side of the north one, and loose on the path.
   const roll = dice(506)
   const seat = (x: number, z: number, bearing: number) =>
-    whole(
-      'chair',
-      chair,
+    chair(
+      'slat',
       x + (roll() - 0.5) * 0.12,
-      0,
       z + (roll() - 0.5) * 0.08,
-      bearing + (roll() - 0.5) * 14,
+      bearing + 180 + (roll() - 0.5) * 14,
+      0,
     )
   for (let i = 0; i < 9; i++) seat(9.35, 2.2 - i * 0.53, -90)
   const row = ([x, z]: number[], side: number, bearing: number) => {
