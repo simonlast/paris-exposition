@@ -260,9 +260,9 @@ def fur(name, base, tip, x, y, n=6, w=200, long=4.2, lock=(7, 16), wave=0.0):
         place(f'{name}{i}', np.dstack([c[None, None] * tone[..., None], a]), x + (w + 4) * i, y)
 
 
-fur('monkey', (22, 17, 16), (92, 70, 56), 0, 1026, long=16, lock=(5, 40), wave=5)
+fur('monkey', (22, 17, 16), (62, 48, 40), 0, 1026, long=22, lock=(3, 44), wave=3)
 
-fur('fox', (222, 214, 198), (248, 244, 234), 300, 1500, long=9, lock=(3, 16), wave=4)
+fur('fox', (234, 228, 214), (248, 244, 234), 300, 1500, long=10, lock=(2.2, 18), wave=2.5)
 
 # A painted wax face, seen from the front. 1 pixel is 0.75 mm.
 face = np.full((1320, 960, 3), (232, 194, 162), np.float32)

@@ -241,8 +241,9 @@ pair(() => {
 }
 
 // Awning. Its front edge stands 0.55 m out at 3.42 m: the plate shows that
-// edge twice, over the glass and mirrored in it, which fixes both numbers.
-pair(() => {
+// edge twice, over the glass and mirrored in it, which fixes both numbers. On
+// the river front the plate shows open sky, so nothing hangs there.
+{
   const [a, b] = [-1.73, 1.75]
   tube([V(-1.86, 3.773, 0.03), V(1.8, 3.773, 0.03)], 0.0115, 'nickel', { finish: 'gloss', sides: 10 })
   const line = [
@@ -302,7 +303,7 @@ pair(() => {
     10,
     'gloss',
   )
-})
+}
 
 // Shallow stages under pale carpet. Each has a rounded edge and a free end
 // that swings back in a curve. Both outlines were read from the plate.
@@ -352,7 +353,7 @@ const spline = (points, n) => {
       const p = (k) => points[Math.max(0, Math.min(points.length - 1, k))]
       const t = j / n
       out.push(
-        [0, 1].map((d) => {
+        points[0].map((_, d) => {
           const [a, b, c, e] = [p(i - 1)[d], p(i)[d], p(i + 1)[d], p(i + 2)[d]]
           return (
             0.5 *
@@ -462,10 +463,7 @@ pair(() => {
 box(pose(-1.625, stage, -0.095, -0.2, 0.18), 0.195, 0.112, 0.004, 'cape', 'label', 0.001)
 
 // A soft skin round a line of [x, y, z, radius], with its hair standing off it.
-function hide(
-  points,
-  { frame, pile = 0.02, flat = 1, tint = 1.1, sides = 28, seed = 0, hair = 1 } = {},
-) {
+function hide(points, { pile = 0.02, flat = 1, tint = 1.1, sides = 28, seed = 0 } = {}) {
   const line = spline(points, 5),
     ny = line.length - 1
   const at = line.map(([x, y, z]) => V(x, y, z))
@@ -487,19 +485,19 @@ function hide(
         .clone()
         .addScaledVector(side, r * Math.cos(a))
         .addScaledVector(top, r * flat * Math.sin(a))
-      ring.push(frame ? p.applyMatrix4(frame) : p)
+      ring.push(p)
     }
   }
   const length = at.slice(1).reduce((t, p, i) => t + p.distanceTo(at[i]), 0)
   shells(lay(ring, sides, ny, true), 'fox', {
     n: 6,
     pile,
-    su: Math.max(1, Math.round((2 * tau * points[Math.floor(points.length / 2)][3]) / 0.14)) * hair,
-    sv: (length / 0.14) * hair,
+    su: Math.max(1, Math.round((2 * tau * points[Math.floor(points.length / 2)][3]) / 0.09)),
+    sv: length / 0.09,
     droop: 0.35,
     tint,
-    root: 0.86,
-    fill: 0.55,
+    root: 0.92,
+    fill: 0.85,
     out: OUT(ring, sides, ny),
   })
 }
@@ -668,24 +666,44 @@ function hide(
     { finish: 'cloth', sides: 6 },
   )
   // Collar in close white fur. It lies broad and flat over her right shoulder,
-  // passes behind the neck and ends in a plump lobe by the chin.
-  hide(
-    [
-      [-0.098, 1.452, 0.088, 0.006],
-      [-0.108, 1.462, 0.076, 0.022],
-      [-0.12, 1.478, 0.046, 0.034],
-      [-0.116, 1.495, 0.0, 0.04],
-      [-0.09, 1.515, -0.045, 0.042],
-      [-0.045, 1.532, -0.075, 0.042],
-      [0.015, 1.538, -0.084, 0.042],
-      [0.072, 1.534, -0.056, 0.043],
-      [0.103, 1.527, -0.005, 0.047],
-      [0.108, 1.53, 0.045, 0.053],
-      [0.1, 1.54, 0.086, 0.05],
-      [0.092, 1.545, 0.118, 0.034],
-      [0.088, 1.546, 0.134, 0.008],
-    ],
-    { frame: f, pile: 0.013, flat: 1.12, tint: 1.1 },
+  // runs out in the cape, passes behind the neck and ends in a plump lobe by
+  // the chin.
+  const rope = [
+    [-0.1, 1.415, 0.094, 0.012],
+    [-0.118, 1.44, 0.08, 0.024],
+    [-0.128, 1.462, 0.045, 0.032],
+    [-0.122, 1.482, 0.0, 0.037],
+    [-0.095, 1.504, -0.045, 0.04],
+    [-0.05, 1.526, -0.076, 0.041],
+    [0.015, 1.536, -0.084, 0.041],
+    [0.076, 1.53, -0.054, 0.042],
+    [0.106, 1.518, 0.0, 0.045],
+    [0.106, 1.518, 0.05, 0.046],
+  ]
+  const fleece = blend(
+    0.03,
+    ...rope.slice(1).map(([x, y, z, r], i) => {
+      const [a, b, c, q] = rope[i]
+      return capsule(V(a, b, c), V(x, y, z), q, r)
+    }),
+    egg(V(0.094, 1.535, 0.088), V(0.047, 0.064, 0.05)),
+  )
+  solid(
+    (p) =>
+      fleece(p) +
+      0.0012 * Math.sin(p.x * 75 + 3 * Math.sin(p.y * 60)) * Math.sin(p.y * 70 + p.z * 50) +
+      0.0009 * Math.sin(p.x * 260 + p.z * 210 + 4 * Math.sin(p.y * 90)) * Math.sin(p.y * 230),
+    V(-0.2, 1.36, -0.16),
+    V(0.2, 1.63, 0.18),
+    'cape',
+    {
+      frame: f,
+      cell: 0.0058,
+      finish: 'cloth',
+      tint: 1.25,
+      fill: 0.45,
+      uv: (p) => [p.x * 5 + p.z * 4, p.y * 5],
+    },
   )
   // Cap of ocelot, pulled down on one side, over fair waves.
   const cap = []
@@ -766,6 +784,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
     hand(f, V(s * 0.116, 1.062, 0.202), V(s * 0.068, 1.012, 0.305), { cell: 0.0066 * cell })
   // Long fur at the hem: one full flounce that swells and turns in below, and
   // over its head a thin fall of hair that dies away into the cloth.
+  const deck = stage + 0.038
   const round = (height) => {
     const row = Math.min(ny, Math.max(0, ((1.54 - height) / 1.07) ** (1 / 1.03) * ny))
     const j = Math.min(ny - 1, Math.floor(row))
@@ -796,7 +815,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
         const out = 0.006 + swell * Math.sin(Math.PI * Math.min(1, v * 0.94 + 0.03)) ** 0.8 * lock
         const turnIn = tuck * Math.max(0, (v - 0.6) / 0.4) ** 2
         d.multiplyScalar(((r + out) * (1 - turnIn)) / r)
-        p.push(V(x + d.x, height, z + d.z))
+        p.push(V(x + d.x, deck + height, z + d.z))
       }
     return p
   }
@@ -809,8 +828,8 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
       n: 6,
       pile,
       from: first,
-      su: 8,
-      sv: (from - to) * 3.2,
+      su: 13,
+      sv: (from - to) * 5,
       droop: 1.1,
       tint: 0.36,
       root: 0.35,
@@ -862,7 +881,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
 // fold shows as a dark line between two soft ridges.
 hide(
   [
-    [1.315, stage + 0.03, -0.2, 0.012],
+    [1.315, stage + 0.03, -0.2, 0.002],
     [1.34, stage + 0.045, -0.28, 0.05],
     [1.39, stage + 0.065, -0.4, 0.072],
     [1.49, stage + 0.08, -0.49, 0.082],
@@ -870,18 +889,18 @@ hide(
     [1.68, stage + 0.08, -0.54, 0.07],
     [1.715, stage + 0.075, -0.54, 0.02],
   ],
-  { pile: 0.04, flat: 0.85, seed: 1 },
+  { pile: 0.026, flat: 0.85, seed: 1 },
 )
 hide(
   [
-    [1.42, stage + 0.02, -0.13, 0.012],
+    [1.42, stage + 0.02, -0.13, 0.002],
     [1.45, stage + 0.035, -0.19, 0.05],
     [1.52, stage + 0.045, -0.27, 0.075],
     [1.6, stage + 0.05, -0.31, 0.082],
     [1.67, stage + 0.05, -0.31, 0.07],
     [1.71, stage + 0.045, -0.3, 0.02],
   ],
-  { pile: 0.034, flat: 0.62, seed: 4 },
+  { pile: 0.022, flat: 0.62, seed: 4 },
 )
 
 // The figure at the river front, dark against the sky: a loose jacket with
@@ -1128,6 +1147,6 @@ bake(new URL('../../src/max.bin', import.meta.url), {
   finishes: ['gloss', 'goods', 'wax', 'cloth', 'fur'],
   cell: 0.026,
   low: V(-1.95, 0.05, -5.8),
-  dims: [152, 150, 236],
+  dims: [152, 150, 247],
   below: (q, p) => q.y < ground && p.y >= ground,
 })
