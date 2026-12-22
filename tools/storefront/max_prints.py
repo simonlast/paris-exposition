@@ -150,15 +150,14 @@ def skins(h, w, n, base, depth):
 cape = skins(620, 420, 3, rgb(240, 234, 220), 0.026)
 place('cape', cape, 444, 190)
 coat = skins(620, 420, 4, rgb(236, 229, 214), 0.024)
-# Braid down the middle of the coat: a dark cord with pale stitches, and the
-# piped edge that stands beside it.
+# Braid down the middle of the coat: a narrow dark cord with pale stitches.
 c = 210
 yy = np.arange(620)
-for dx, r, tone in ((0, 5.2, 0.24), (9, 1.6, 0.6), (-9, 1.6, 0.6)):
+for dx, r, tone in ((0, 3.1, 0.24),):
     band = np.clip(r - np.abs(np.arange(420) - c - dx) + 0.5, 0, 1)[None, :, None]
     coat = coat * (1 - band * (1 - tone))
 for y in range(3, 620, 9):
-    coat[y : y + 4, c - 2 : c + 3] = (206, 190, 160)
+    coat[y : y + 3, c - 1 : c + 2] = (150, 132, 108)
 place('coat', coat, 868, 190)
 place('piping', rgb(74, 56, 44) * (1 + 0.08 * noise(620, 40, 0.8))[..., None], 1292, 190)
 
@@ -225,7 +224,6 @@ def fur(name, base, tip, x, y, n=6, w=200, long=4.2, lock=(7, 16), wave=0.0):
         place(f'{name}{i}', np.dstack([c[None, None] * tone[..., None], a]), x + (w + 4) * i, y)
 
 
-fur('fox', (196, 182, 156), (252, 247, 234), 0, 820)
 fur('monkey', (22, 17, 16), (92, 70, 56), 0, 1026, long=16, lock=(5, 40), wave=5)
 
 # A painted wax face, seen from the front. 1 pixel is 0.75 mm.
