@@ -13271,9 +13271,76 @@
  "GARVEST-1925": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.",
+     "The white statue is not visible: a tunnel with an off-centre exit stands where the photograph opens almost directly onto the court, with the statue in the middle.",
+     "The end wall is bare boards. The photograph shows painted flowers and a garland round the door.",
+     "The upper room has dark beams and faint triangles. The photograph has a pale ceiling, a lamp and bold pale triangles.",
+     "The floor is a dead grey slab with streaks. The photograph has small, pale, worn blocks that carry the daylight inward.",
+     "Both paintings are blurred and murky, with yellow spilling over the outlines of the carter and the cart."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 left painting",
+      "real": false,
+      "true": false,
+      "worst": "Faces and bodies smeared black and white"
+     },
+     {
+      "name": "02 right painting",
+      "real": false,
+      "true": false,
+      "worst": "Blurred and sunk in brown murk"
+     },
+     {
+      "name": "03 door and hood",
+      "real": false,
+      "true": false,
+      "worst": "The glazed hood and lattice doors are missing"
+     },
+     {
+      "name": "04 statue",
+      "real": false,
+      "true": false,
+      "worst": "No statue visible"
+     },
+     {
+      "name": "05 benches",
+      "real": false,
+      "true": false,
+      "worst": "Short plank for an armrest, square feet"
+     },
+     {
+      "name": "06 posts and ceiling",
+      "real": false,
+      "true": false,
+      "worst": "Dark soffit instead of a pale ceiling, faint triangles"
+     },
+     {
+      "name": "07 floor",
+      "real": false,
+      "true": false,
+      "worst": "Smooth grey slab with streaks"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",

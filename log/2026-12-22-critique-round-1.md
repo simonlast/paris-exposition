@@ -275,3 +275,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47973, the portal of Nancy                         | release 20            | first critique  |               |                | 3: other glass panels, capsule fountain, floating light strips        |
 | A73293, the painted room with the carved posts      | release 20            | first critique  |               |                | 3: the painting is cut where a post hid it                            |
 | A45684S, the painted room in July and August        | release 20            | first critique  |               |                | 2.5: blank maroon wall where the glazed door stood, light too even    |
+| GARVEST-1925, the painted hall with its door open   | release 20            | first critique  |               |                | 3.5: no glazed hood, no lattice doors, statue hidden                  |

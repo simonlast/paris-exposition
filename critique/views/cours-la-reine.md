@@ -4,6 +4,38 @@
 
 [All views](../climb.md)
 
+## GARVEST-1925
+
+**Poland · Painted hall toward the court** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 34 |
+
+**release 20, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 3 · materials 3 · light 3 · beauty 3
+
+1. The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.
+2. The white statue is not visible: a tunnel with an off-centre exit stands where the photograph opens almost directly onto the court, with the statue in the middle.
+3. The end wall is bare boards. The photograph shows painted flowers and a garland round the door.
+4. The upper room has dark beams and faint triangles. The photograph has a pale ceiling, a lamp and bold pale triangles.
+5. The floor is a dead grey slab with streaks. The photograph has small, pale, worn blocks that carry the daylight inward.
+6. Both paintings are blurred and murky, with yellow spilling over the outlines of the carter and the cart.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 left painting | fail | fail | Faces and bodies smeared black and white |
+| 02 right painting | fail | fail | Blurred and sunk in brown murk |
+| 03 door and hood | fail | fail | The glazed hood and lattice doors are missing |
+| 04 statue | fail | fail | No statue visible |
+| 05 benches | fail | fail | Short plank for an armrest, square feet |
+| 06 posts and ceiling | fail | fail | Dark soffit instead of a pale ceiling, faint triangles |
+| 07 floor | fail | fail | Smooth grey slab with streaks |
+
+**Next:** The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.
+
 ## A45403
 
 **Monaco · North front** · matters 4 of 5
@@ -615,12 +647,3 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 1. The glass tower reads as an empty wire cage. The photograph shows dense, regular small lattice on mostly opaque grey glass with bright white diamonds; the scene shows sky, back walls and back finials through a tangle of crossing lines.
 2. The door leaves are wrong. The photograph shows curling wrought-iron leaves and stems filling each leaf, with light on the metal; the scene has a flat solid black strip up the middle with small jagged hooks at the sides.
 3. The large lamp post in the right foreground, with its faceted stone and metal base and brown shaft, is missing. The wire strung across the front is missing too.
-
-## GARVEST-1925
-
-**Poland · Painted hall toward the court** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 34 |
