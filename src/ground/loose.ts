@@ -205,6 +205,8 @@ export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[],
       // Swept clear by wheels. A few stones carry onto the road edge.
       float keep=zone.x>.31?mix(1.,.5,smoothstep(1.,4.,min(zone.x,zone.z))):
         zone.x>-.02?0.:.3*smoothstep(-1.1,-.1,zone.x)+.012;
+      // Footways are swept.
+      keep*=1.-.9*footway(at,zone.x,.5);
       if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
       float tone=.2+.42*fract(seat.w*57.);
       looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`,

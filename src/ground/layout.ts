@@ -28,15 +28,48 @@ function lane(x: number, z: number, line: [number, number][], half: number) {
   return d - half
 }
 
+// Signed distance to a simple polygon.
+function polygon(x: number, z: number, ring: [number, number][]) {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, az] = ring[i],
+      [bx, bz] = ring[j]
+    if (az > z !== bz > z && x < ax + ((z - az) * (bx - ax)) / (bz - az)) inside = !inside
+  }
+  return lane(x, z, [...ring, ring[0]], 0) * (inside ? -1 : 1)
+}
+// The avenue north of the Porte d'Honneur fills the gap between the gate
+// wings. Kerb points come from postcard 696, good to about two metres.
+const forecourt: [number, number][] = [
+  [-5.2, -150],
+  [8, -150],
+  [8, -165],
+  [15.2, -173],
+  [15.4, -178],
+  [12.2, -200],
+  [12, -240],
+  [-5, -240],
+  [-4.8, -209],
+  [-4, -195],
+  [-5, -178],
+  [-5.2, -166],
+]
+// Paved island with a mast, on the west side of the north square.
+const island = { x: -8.3, z: -141.8, r: 2.5 }
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
   if (z < 0) {
-    const neck = box(x, z, -kerbLine, kerbLine, -230, 60)
+    const neck = box(x, z, -kerbLine, kerbLine, -150, 60)
     // Open square between Britain and Belgium, then the Cours-la-Reine drive.
     const square = box(x, z, -21.5, 18, -152, -88, 5)
+    // Level ground up to the British steps, between the two verges (A45534).
+    const recess = box(x, z, -28.6, -18, -101.6, -90, 0.6)
+    const round = Math.hypot(x - island.x, z - island.z) - island.r
     const drive = Math.abs(z + 0.1 * x + 156) / slope - 4.8
-    return sweep(sweep(neck, square, 5), drive, 4)
+    const open = Math.max(Math.min(sweep(neck, square, 5), recess), -round)
+    return sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3)
   }
   const avenue = box(x, z, -kerbLine, kerbLine, -60, 262)
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
@@ -84,6 +117,18 @@ export function setts(x: number, z: number) {
   return Math.min(box(x, z, -15, 15, 501, 511), Math.max(Math.abs(a - 72.2) - 2.2, Math.abs(x) - 8))
 }
 
+// Smooth pale footways follow the kerb along the avenue (A47096S, A47957S),
+// and reach the ironwork north of the gate. The island is paved as well.
+// GLSL, from 0 to 1. Noise breaks up the outer edge.
+export const footwayGLSL = `
+float footway(vec2 p,float kerbside,float noise){
+  float x=abs(p.x),edge=.5*(noise-.5);
+  float south=step(98.,p.y)*step(x,14.5)*step(p.y,470.)*step(kerbside,3.2+edge);
+  float north=step(p.y,-165.)*step(x,24.)*step(kerbside,9.+edge);
+  float round=step(length(p-vec2(${island.x.toFixed(1)},${island.z.toFixed(1)})),${(island.r + 0.1).toFixed(1)});
+  return max(max(south,north),round);
+}`
+
 // Scored slabs in the Clichy court, between the lawn and the terrace steps
 // (A45590, A45570, A45499S). West, east, north and south edges.
 export const slabCourt = [31.4, 44.6, 146.5, 172] as const
@@ -96,7 +141,7 @@ export function vergeHeight(d: number) {
   return 0.112 * (1 - t * t * (3 - 2 * t))
 }
 
-export const chart = { x: -128, z: -192, width: 512, height: 1472, cell: 0.5, range: 8 }
+export const chart = { x: -128, z: -224, width: 512, height: 1536, cell: 0.5, range: 8 }
 
 // Trace the zero contour with marching squares, then join the segments.
 export function kerbPaths(step = 0.5) {

@@ -5,6 +5,14 @@ import type { GroundTextures } from '../ground/textures.ts'
 
 // Open ground beside the roads, shared by the bank and the kerb verge.
 const soil = `
+          if(footway(surfacePoint.xz,zone.x,midWear.b)>.5){
+            // Fine cement and sand, swept clean.
+            g=plainGround(p,dx,dy,ASPHALT);
+            float grain=dot(g.colour,vec3(.33))*20.;
+            g.colour=vec3(.4,.372,.318)*(.8+.2*min(grain,2.))*(.84+.3*drift);
+            g.tilt*=.35;
+            groundRough=.9;
+          } else {
             // Stabilised sand where people walk, loose gravel at the margins.
             float loose=smoothstep(.3,.85,drift+.34*(1.-smoothstep(.2,2.2,min(zone.z,zone.x)))-.1);
             int depthLayer=loose>.5?GRAVEL:SAND;
@@ -30,7 +38,8 @@ const soil = `
             // Feet and rakes darken and level the sand unevenly.
             g.colour*=.86+.28*drift;
             g.colour*=mix(.8,1.,smoothstep(0.,.9,zone.z+.3*midWear.g));
-            groundRough=.97;`
+            groundRough=.97;
+          }`
 
 // Concrete slabs, half a metre square, scored into small pads. Each is cast
 // apart, so tone changes from slab to slab.
@@ -47,7 +56,9 @@ const slabs = `
             g.colour=mix(vec3(.4,.38,.335),g.colour,.35)*(.9+.16*tint)*(1.-.36*joint)*(1.-.16*score);
             g.tilt*=.35;
             g.height=mix(g.height,0.,max(joint,.5*score));
-            wetness=.3; groundRough=.82;`
+            // Water lies by the lawn and the stone threshold (A45590).
+            vec2 pool=(p-vec2(34.1,164.5))/vec2(2.7,1.25),pool2=(p-vec2(36.9,160.6))/vec2(1.9,.7);
+            wetness=.02+.95*exp(-dot(pool,pool))+.6*exp(-dot(pool2,pool2)); groundRough=.82;`
 
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
@@ -65,7 +76,8 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
     instanced = bank || edge
   const mat = new T.MeshStandardMaterial({ roughness: 1 })
   // The shader sets the colour. The light bake reads this mean instead.
-  mat.userData.albedo = edge || border ? [0.36, 0.345, 0.31] : bank ? [0.36, 0.325, 0.265] : [0.295, 0.283, 0.257]
+  mat.userData.albedo =
+    edge || border ? [0.36, 0.345, 0.31] : bank ? [0.36, 0.325, 0.265] : [0.295, 0.283, 0.257]
   mat.vertexColors = road || kind === 'walk'
   mat.customProgramCacheKey = () => 'ground-' + kind
   mat.onBeforeCompile = (s) => {
@@ -196,7 +208,7 @@ ${slabs}
             if(close>0.)groundSun=1.-close*smoothstep(.12,.4,plainHeight(q+sunLean*.006,dx,dy,SETTS)-g.height-.12);
             // Dry setts are pale, with dark joints (A45561S).
             g.colour*=1.65*mix(.45,1.,smoothstep(.15,.5,g.height));
-            wetness=.02; groundRough=.78; paved=1.;
+            groundRough=.78; paved=1.;
           } else if(paved>.5){
             g=${kind === 'walk' ? 'hexGround' : 'plainGround'}(p,dx,dy,ASPHALT);
             ${kind === 'walk' ? 'g.colour=mix(vec3(.335,.316,.284),g.colour,.55)*1.12; g.tilt*=.6;' : ''}
@@ -212,18 +224,31 @@ ${slabs}
             // Packed dust covers the asphalt and thins in streaks along the
             // traffic. Wheels leave faint pale and dark lines.
             float grain=dot(g.colour,vec3(.33))*20.;
-            vec3 dust=vec3(.33,.3,.253)*(.62+.38*min(grain,2.));
+            vec3 dust=vec3(.33,.3,.253)*(${bank ? '.62' : '.5'}+.38*min(grain,2.));
             float cover=clamp(.6+.5*traffic.g+.3*(midWear.b-.5)+.25*track,0.,1.);
             g.colour=mix(g.colour*1.5,dust,cover*.94);
-            g.colour*=(1.+.24*track)*(.8+.22*traffic.g+.2*midWear.g);
-            // Bare asphalt shows where the skin of dust has torn away.
+            g.colour*=(1.+.34*track)*(.74+.2*traffic.g+.16*midWear.g+.18*slowWear.g);
+            // Asphalt shows faintly where the dust is thin (A45486).
+            // The north square was rolled gravel, pale and speckled (A45534).
+            ${
+              bank
+                ? `float rolled=step(surfacePoint.z,-87.)*step(-158.,surfacePoint.z);
+            if(rolled>.5){
+              Ground stones=plainGround(p*1.3,dx*1.3,dy*1.3,GRAVEL);
+              // Pale limestone. Stretch the contrast between stones.
+              vec3 lime=vec3(.53,.48,.4);
+              float speck=dot(stones.colour,vec3(.33))/.385;
+              g.colour=lime*clamp(1.+1.5*(speck-1.),.35,1.5)*(.96+.16*(traffic.g-.5));
+              g.tilt=stones.tilt*.45; g.height=.6;
+            }`
+                : ''
+            }
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;
-            g.colour*=mix(.62,1.,smoothstep(.24,.275,torn));
+            g.colour*=mix(.84,1.,smoothstep(.2,.44,torn));
             g.tilt*=.75;
             groundRough=.93-.12*abs(track);`
             }
-            // The crown of the avenue wears through first (A45486, A47957S).
-            wetness=${kind === 'walk' ? '0.' : '.2+.13*exp(-surfacePoint.x*surfacePoint.x*.35)'};
+            // Dry weather. Damp stays in the gutter, added below.
           } else {
 ${soil}
           }`
@@ -243,10 +268,10 @@ ${soil}
         {
           float low=mix(slowWear.g,traffic.g,.55)*.72+.28*midWear.g+.13*g.height;
           float limit=wetness*.72+.1;
-          float damp=1.-smoothstep(limit-.01,limit+.016,low);
+          float damp=1.-smoothstep(limit-.02,limit+.05,low);
           float film=(1.-smoothstep(limit-.075,limit-.045,low));
           damp*=step(.001,wetness); film*=step(.001,wetness);
-          g.colour*=mix(1.,.5,damp);
+          g.colour*=mix(1.,.6,damp);
           groundRough=mix(mix(groundRough,.58,damp),.16,film);
           g.tilt*=1.-.92*film;
           groundSun=mix(groundSun,1.,film);
