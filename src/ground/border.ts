@@ -1,6 +1,7 @@
 import * as T from 'three'
 import kerbs from './kerbs.json' with { type: 'json' }
 import concorde from './concordeKerbs.json' with { type: 'json' }
+import streets from './streetKerbs.json' with { type: 'json' }
 import { albertKerbs } from '../albert/kerbs.ts'
 import { kerbWidth, roadway, verge, vergeHeight } from './layout.ts'
 import { settle } from '../renderer/settle.ts'
@@ -20,27 +21,48 @@ const section: [out: number, y: number, tilt: number][] = [
   }),
 ]
 
+// The house side of the rue Fabert turns into its side streets, which the chart
+// of the fair knows nothing about. streetKerbs.json has it, with the rue de
+// Constantine, traced by tools/parisCity.py from the photograph from the air.
+function beforeFabert(line: number[]) {
+  const kept: number[] = []
+  for (let i = 0; i < line.length; i += 3)
+    if (line[i] > -130 || line[i + 1] < 158.9) kept.push(...line.slice(i, i + 3))
+  return kept
+}
+
+// On the house side the footway lies level with the kerb and runs in under the
+// fronts. Ten metres on `out` tell the material that these are slabs.
+const paved: [out: number, y: number, tilt: number, mark?: number][] = [
+  ...section.slice(0, 5),
+  [kerbWidth, 0.116, 0, 10],
+  [3, 0.117, 0, 10],
+  [6.6, 0.119, 0, 10],
+]
+
 // Sweep the section along every kerb. It rests on the level bank, which
 // keeps the walking surface and the archive cameras where they were.
 // The kerbs of the Place de la Concorde come from tools/parisCity.py, drawn
 // with the road on the right.
 export function borderGeometry() {
   return sweepKerbs([
-    ...kerbs.map((k) => ({ ...k, side: 0 })),
+    ...kerbs.map((k) => ({ ...k, line: beforeFabert(k.line), side: 0 })),
+    ...streets.map((k) => ({ ...k, side: 1, paved: !k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128) })),
     ...concorde.map((k) => ({ ...k, side: 1 })),
     ...albertKerbs().map((k) => ({ ...k, side: 1 })),
   ])
 }
 
-function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number }[]) {
-  const count = kerbs.reduce((n, k) => n + k.line.length / 3, 0)
-  const position = new Float32Array(count * section.length * 3)
-  // Stones along, millimetres out and the direction of the run.
-  const strip = new Int16Array(count * section.length * 4)
-  const normal = new Int8Array(count * section.length * 4)
+function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number; paved?: boolean }[]) {
+  const count = kerbs.reduce((n, k) => n + (k.line.length / 3) * (k.paved ? paved : section).length, 0)
+  const position = new Float32Array(count * 3)
+  // Stones along in 16ths, millimetres out and the direction of the run.
+  const strip = new Int16Array(count * 4)
+  const normal = new Int8Array(count * 4)
   const index: number[] = []
   let v = 0
-  for (const { line, closed, side: known } of kerbs) {
+  for (const { line, closed, side: known, paved: slabs } of kerbs) {
+    const across: typeof paved = slabs ? paved : section
     const n = line.length / 3
     const at = (i: number) => {
       const k = closed ? (i + n - 1) % (n - 1) : Math.max(0, Math.min(n - 1, i))
@@ -66,14 +88,14 @@ function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number }[]) 
         tz = sz / length
       const ox = -tz * side,
         oz = tx * side
-      for (const [k, [out, y, tilt]] of section.entries()) {
+      for (const [k, [out, y, tilt, mark = 0]] of across.entries()) {
         position.set([x + ox * out, y, z + oz * out], v * 3)
-        strip.set([line[3 * i + 2], Math.round(out * 1000), tx * 16384, tz * 16384], v * 4)
-        const across = Math.sin(tilt) * 127
-        normal.set([ox * across, Math.cos(tilt) * 127, oz * across, 0], v * 4)
+        strip.set([line[3 * i + 2] * 16, Math.round((out + mark) * 1000), tx * 16384, tz * 16384], v * 4)
+        const lean = Math.sin(tilt) * 127
+        normal.set([ox * lean, Math.cos(tilt) * 127, oz * lean, 0], v * 4)
         if (i > 0 && k > 0) {
-          const a = v - section.length - 1,
-            b = v - section.length,
+          const a = v - across.length - 1,
+            b = v - across.length,
             c = v - 1
           if (side > 0) index.push(a, b, c, b, v, c)
           else index.push(a, c, b, b, c, v)

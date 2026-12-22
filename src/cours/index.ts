@@ -74,11 +74,11 @@ import {
   fenceNails,
   fenceStretch,
   metroEntrance,
-  stretchNailing,
-} from '../gates/fence.ts'
+  stretchNailing, tall as tallLamp } from '../gates/fence.ts'
 import { copies, fenceRuns, nailForms, nailReach, stretch, type FenceRun } from '../gates/fencePlan.ts'
 import { porteMaubourg } from '../gates/maubourg.ts'
 import { porteVictor } from '../gates/victor.ts'
+import { lampForm, lampRows } from '../gates/streetLamps.ts'
 import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
 import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
@@ -205,6 +205,8 @@ export const coursForms = {
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
+  'Street lamp': lampForm(1),
+  'Tall street lamp': lampForm(tallLamp),
   // The Village du jouet, see src/jouet.
   ...jouetForms,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
@@ -346,6 +348,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  lampRows(scene, (name) => cast.get(name) ?? castForm(name), materials)
   // The far banks share one stretch of boards.
   for (const name of ['Fence stretch', 'Nails stretch'] as const)
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name))
