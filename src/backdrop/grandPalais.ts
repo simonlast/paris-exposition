@@ -310,8 +310,13 @@ export function grandPalais(m: Mass) {
   m.at(cx, 0, middle, 0, () => glass(m))
   // Récipon's bronze horses leap from the two corners of the main front.
   for (const s of [1, -1])
-    m.at(-52.6, 22.3, middle + s * (middle * -1 - 164.6), s > 0 ? -45 : -135, () =>
-      place(m, chariot(), bronze, Finish.iron),
+    m.at(
+      -52.6,
+      22.4,
+      middle + s * (middle * -1 - 164.6),
+      s > 0 ? -45 : -135,
+      () => place(m, chariot(), bronze, Finish.iron),
+      1.22,
     )
 }
 

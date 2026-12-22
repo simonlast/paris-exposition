@@ -199,86 +199,58 @@ const put = (limbs: Limb[], at: T.Vector3Tuple, turn: T.Vector3Tuple, size: numb
     ),
   )
 
-// Limbs one metre tall, bare to the waist, the left arm flung up and the
-// right held out (A73794X). Hair and a scarf stream back from the head.
-const victor: Limb[] = [
-  [[0, 0.93, 0.02], [0, 0.965, 0.03], 0.052, 0.048],
-  [[0, 0.95, -0.03], [-0.06, 1, -0.14], 0.045, 0.012],
-  [[0.02, 0.93, -0.03], [0.05, 0.92, -0.16], 0.04, 0.01],
-  [[0, 0.84, 0], [0, 0.9, 0.01], 0.032, 0.03],
-  [[-0.08, 0.79, 0], [0.08, 0.8, 0], 0.052, 0.052],
-  [[0, 0.76, 0.01], [0, 0.6, 0], 0.092, 0.066],
-  [[0, 0.56, 0], [0.01, 0.48, 0], 0.08, 0.095],
-  [[-0.05, 0.46, 0], [-0.07, 0.25, 0.04], 0.075, 0.05],
-  [[-0.07, 0.25, 0.04], [-0.07, 0.02, -0.02], 0.046, 0.03],
-  [[0.05, 0.46, 0.01], [0.1, 0.27, 0.12], 0.075, 0.05],
-  [[0.1, 0.27, 0.12], [0.11, 0.05, 0.02], 0.046, 0.03],
-  [[0.11, 0.81, 0], [0.21, 0.94, 0.02], 0.038, 0.03],
-  [[0.21, 0.94, 0.02], [0.27, 1.13, 0.04], 0.029, 0.018],
-  [[0.27, 1.13, 0.04], [0.28, 1.19, 0.05], 0.022, 0.014],
-  [[-0.11, 0.8, 0], [-0.25, 0.77, 0.05], 0.038, 0.03],
-  [[-0.25, 0.77, 0.05], [-0.4, 0.82, 0.08], 0.028, 0.02],
-  // Drapery round the hips, blown behind.
-  [[-0.08, 0.5, -0.04], [0.12, 0.46, -0.08], 0.05, 0.055],
-  [[0.12, 0.46, -0.08], [0.26, 0.32, -0.26], 0.055, 0.05],
-  [[0.26, 0.32, -0.26], [0.34, 0.3, -0.44], 0.05, 0.015],
-  [[-0.02, 0.44, -0.08], [-0.04, 0.12, -0.16], 0.08, 0.06],
-]
-
-// Four horses leap out over the corner, side by side and turned apart. The
-// victor stands 33 m above the avenue in the car behind them, and beaten
-// figures fall over the edge of the stand below (A73794X, A46137S). In metres,
-// 9.5 wide and 10.6 to the raised hand.
+// Four horses burst off the plinth ahead of a chariot. The victor stands
+// behind them and a beaten figure falls beneath the wheels.
 export const chariot = () =>
   once('chariot', () => {
     const parts: Limb[] = [
-      ...put(horse(1), [-3.4, 5.5, 0.9], [-0.2, -0.95, 0.14], 1.22),
-      ...put(horse(-1), [-1.4, 5.8, 1.9], [-0.42, -0.3, 0.05], 1.22),
-      ...put(horse(1), [1.4, 5.6, 2.1], [-0.3, 0.34, -0.05], 1.22),
-      ...put(horse(-1), [3.4, 5.6, 0.9], [-0.26, 0.98, -0.14], 1.22),
-      ...put(victor, [0, 6.6, -1.2], [0.1, 0, 0], 3.7),
-      ...put(person(false), [1.15, 5.4, -1.9], [0.05, 0.5, 0], 3.3),
-      // Fallen figures, one on his back and two that slide off the edge.
-      ...put(victor, [-1.7, 2.2, 1.7], [1.9, 1.1, 0], 2.7),
-      ...put(victor, [2, 2.3, 1.7], [1.7, -0.9, 0.3], 2.7),
-      ...put(person(false), [0.3, 3.2, 2.5], [2.5, 0.2, 0], 2.6),
+      ...put(horse(1), [-2.5, 2.7, 1.9], [-0.42, -0.62, 0.12], 1.3),
+      ...put(horse(-1), [-0.85, 3.2, 2.5], [-0.72, -0.18, 0.04], 1.3),
+      ...put(horse(1), [0.85, 3, 2.7], [-0.55, 0.2, -0.04], 1.3),
+      ...put(horse(-1), [2.5, 2.6, 1.8], [-0.34, 0.66, -0.12], 1.3),
+      ...put(person(true), [0, 3.1, -1.6], [0.14, 0, 0], 4.7),
+      ...put(person(false), [1.5, 1.4, 2.6], [1.25, 0.9, 0], 3.2),
       // Car: a curved front, two sides and the pole.
-      [[-1, 5.9, -0.5], [1, 5.9, -0.5], 0.42, 0.42],
-      [[-1.1, 6, -0.6], [-1.05, 5.8, -2.3], 0.36, 0.26],
-      [[1.1, 6, -0.6], [1.05, 5.8, -2.3], 0.36, 0.26],
-      [[0, 5.2, -1.5], [0, 5.6, 1.4], 0.45, 0.2],
+      [[-1.1, 3, -0.7], [1.1, 3, -0.7], 0.5, 0.5],
+      [[-1.2, 3, -0.8], [-1.1, 2.7, -2.4], 0.42, 0.3],
+      [[1.2, 3, -0.8], [1.1, 2.7, -2.4], 0.42, 0.3],
+      [[0, 2.2, -1.6], [0, 2.4, 1.6], 0.4, 0.2],
+      // Cloak streaming back over the car.
+      [[0.2, 6.6, -1.6], [0.9, 6.4, -3], 0.4, 0.42],
+      [[0.9, 6.4, -3], [1.9, 5.6, -4.1], 0.42, 0.12],
+      [[-0.2, 5.4, -1.9], [-0.6, 4.6, -3.4], 0.5, 0.2],
     ]
-    for (const s of [-1.6, 1.6])
+    for (const s of [-1.65, 1.65]) {
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * 2 * Math.PI,
           b = ((i + 1) / 12) * 2 * Math.PI
         parts.push([
-          [s, 4.9 + 1.15 * Math.sin(a), -1.7 + 1.15 * Math.cos(a)],
-          [s, 4.9 + 1.15 * Math.sin(b), -1.7 + 1.15 * Math.cos(b)],
-          0.13,
-          0.13,
+          [s, 1.9 + 1.25 * Math.sin(a), -1.7 + 1.25 * Math.cos(a)],
+          [s, 1.9 + 1.25 * Math.sin(b), -1.7 + 1.25 * Math.cos(b)],
+          0.15,
+          0.15,
         ])
         if (i % 2 === 0)
-          parts.push([[s, 4.9, -1.7], [s, 4.9 + 1.1 * Math.sin(a), -1.7 + 1.1 * Math.cos(a)], 0.1, 0.08])
+          parts.push([
+            [s, 1.9, -1.7],
+            [s, 1.9 + 1.2 * Math.sin(a), -1.7 + 1.2 * Math.cos(a)],
+            0.11,
+            0.09,
+          ])
       }
-    // Cloud and wreckage carry the weight down to the stand, narrow at the
-    // foot and spreading under the horses.
-    for (let i = 0; i < 70; i++) {
+    }
+    // Cloud and wreckage that carry the weight down to the plinth.
+    for (let i = 0; i < 11; i++) {
       const a = i * 2.4,
-        h = i / 70,
-        r = (0.9 + 1.1 * h) * (0.8 + 0.3 * Math.sin(i * 1.7))
-      const x = 1.35 * r * Math.cos(a),
-        z = 0.85 * r * Math.sin(a) + 0.1,
-        y = 0.1 + 4.9 * h
+        r = 0.6 + 0.2 * i
       parts.push([
-        [x, y, z],
-        [x + 0.7 * Math.sin(i * 2.1), y + 0.75, z + 0.6 * Math.cos(i * 1.3)],
-        0.5 - 0.12 * h,
-        0.16 + 0.12 * Math.sin(i) ** 2,
+        [r * Math.cos(a), 0.3, r * Math.sin(a) * 0.8],
+        [r * Math.cos(a) * 0.8 + 0.3, 1 + 0.7 * Math.sin(i * 1.7) ** 2, r * Math.sin(a) * 0.7 + 0.5],
+        0.75,
+        0.45,
       ])
     }
-    parts.push([[0, 0, 0], [0, 4.6, -0.5], 1.2, 1])
-    return skin(parts, 0.14, 0.08)
+    return skin(parts, 0.15, 0.1)
   })
 
 // The stone groups on the two stands of the main entrance: a robed woman with
