@@ -80,17 +80,26 @@ vec3 veilLight(vec3 d){
   float down=smoothstep(.02,.45,-d.y)*smoothstep(12.,130.,cameraPosition.y);
   return horizonLight(d)*mix(vec3(1.),vec3(.66,.74,.86),down);
 }
+// The bright haze is outdoors. Air inside a room is as dim as the room, so a
+// surface that takes its light from a room's own probes has no veil before it.
+float roomAir=0.;
+// The share of a room's lantern that a surface reflects.
+float roomSky=0.;
 float aloft(){ return smoothstep(12.,130.,cameraPosition.y); }
 vec3 throughAir(vec3 radiance,vec3 offset){
   float metres=length(offset);
   vec3 d=offset/max(metres,.001);
+  metres=max(0.,metres-14.*roomAir);
   // Midpoint approximation to a shallow exponential layer over the river.
   // Above it the air clears. Optical depth increases at grazing sun angles.
   float altitude=max(0.,cameraPosition.y+.5*offset.y);
   float low=exp(-altitude/72.);
   float cosine=dot(d,solarDirection);
   float mu=max(cosine,0.);
-  float depth=metres*(.00011+.00025*low*(1.+.72*mu*mu*mu+.6*cloudCover));
+  // The plates of A45492 and A46147S are clear for the first hundred metres
+  // and keep dark roofs and trunks at 300 m, and near black slate at 800 m.
+  float hazy=metres-90.*(1.-exp(-metres/90.));
+  float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float risen=aloft();
   depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen);
   float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low*(1.-risen));
@@ -107,7 +116,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
     float inv=inversesqrt(1.36-1.2*cosine);
     float phase=min(1.,.64*inv*inv*inv);
     float layer=basinSegment(cameraPosition.y,offset.y);
-    // The aerosol share is roughly .00025/(.00011+.00025).
+    // The aerosol share is roughly .00017/(.00008+.00017).
     // Multiple scattering through haze and cloud weakens directionality.
     float direct=(1.-smoothstep(.0,.85,cloudCover))*(1.-smoothstep(.12,.3,depth));
     source*=1.-.70*layer*(1.-phase)*direct;

@@ -8,6 +8,7 @@ its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
 depth stretches the carving when another photograph shows its true projection.
 cut keeps the heights as they are and leaves out all that lies behind the wall, for
 carving whose outline is not a rectangle.
+A `mask` in relief.npz leaves out the parts where it is 0, for an open frame.
 """
 import argparse
 import cv2, fast_simplification, numpy as np
@@ -32,6 +33,9 @@ cell = W / C
 H = R * cell
 
 
+kept = d['mask'] > 0 if 'mask' in d else None
+
+
 def sheet(z, rim=True):
     """A grid with its edges carried back to the wall."""
     r, c = z.shape
@@ -42,6 +46,13 @@ def sheet(z, rim=True):
     f = np.vstack([np.stack([A, D, B], 1), np.stack([B, D, E], 1)])
     if a.cut:
         f = f[(v[f, 2] > 0).any(1)]
+    if kept is not None:
+        m = cv2.resize(np.uint8(kept), (c, r), interpolation=cv2.INTER_NEAREST).ravel() > 0
+        f = f[m[f].all(1)]
+        used = np.unique(f)
+        at = np.zeros(len(v), int)
+        at[used] = np.arange(len(used))
+        v, f = v[used], at[f]
     elif rim:
         ring = np.concatenate([i[0, ::-1], i[1:, 0], i[-1, 1:], i[-2:0:-1, -1]])
         n = len(v)
@@ -75,6 +86,8 @@ m = fit(n, mw // 2, mh // 2).reshape(-1, 3)
 m /= np.linalg.norm(m, axis=1, keepdims=True)
 s = shade([caster(v, f)], q + m * cell, m, reach=H).reshape(mh // 2, mw // 2)
 s = ndimage.gaussian_filter(s, 0.6)
+if 'tone' in d:
+    s = s * np.clip((fit(d['tone'], mw // 2, mh // 2) - 0.62) / 0.36, 0.1, 1)
 Image.fromarray(np.round(s * 255).astype(np.uint8)).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)
 ln = normals(lv, lf)
 edge = lv[:, 2] < a.back * 0.5

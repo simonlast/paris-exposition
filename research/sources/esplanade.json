@@ -1,4 +1,31 @@
 {
+ "A45405": {
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "photos/A45405.jpg",
+   "sculpture/africa-fruit-normal.webp",
+   "sculpture/africa-fruit-shade.webp",
+   "sculpture/africa-rose-north-normal.webp",
+   "sculpture/africa-rose-north-shade.webp",
+   "sculpture/africa-rose-south-normal.webp",
+   "sculpture/africa-rose-south-shade.webp",
+   "sculpture/africa-serpent-north-normal.webp",
+   "sculpture/africa-serpent-north-shade.webp",
+   "sculpture/africa-serpent-south-normal.webp",
+   "sculpture/africa-serpent-south-shade.webp",
+   "sculpture/africa-whale-normal.webp",
+   "sculpture/africa-whale-shade.webp",
+   "sculpture/africa-elephant-normal.webp",
+   "sculpture/africa-elephant-shade.webp",
+   "sculpture/africa-hippo-normal.webp",
+   "sculpture/africa-hippo-shade.webp",
+   "sculpture/africa-mask-normal.webp",
+   "sculpture/africa-mask-shade.webp"
+  ],
+  "shows": "The west front of the French West Africa pavilion: carved doorway, dome with ribs and pegs, terrace with glazed vases and timber samples."
+ },
  "A45415": {
   "supports": [
    "8",
@@ -8,6 +35,163 @@
   "files": [
    "paintings/adler.webp"
   ]
+ },
+ "A45442S": {
+  "supports": [
+   "125",
+   "124"
+  ],
+  "shows": "The same view a moment apart."
+ },
+ "A45443S": {
+  "supports": [
+   "125",
+   "124"
+  ],
+  "files": [
+   "sculpture/africa-lion-normal.webp",
+   "sculpture/africa-lion-shade.webp",
+   "sculpture/africa-signs-normal.webp",
+   "sculpture/africa-signs-shade.webp"
+  ],
+  "shows": "The east front of the West Africa pavilion with its lion and carved signs, and the white wall of Tunisia."
+ },
+ "A45444S": {
+  "supports": [
+   "124",
+   "125"
+  ],
+  "shows": "The same view from a few steps further, in clearer colour.",
+  "files": [
+   "paintings/tunis-window.webp",
+   "photos/A45444S.jpg"
+  ]
+ },
+ "A45445S": {
+  "supports": [
+   "126"
+  ],
+  "files": [
+   "paintings/asie-porch.webp",
+   "sculpture/asie-beast-normal.webp",
+   "sculpture/asie-beast-shade.webp",
+   "sculpture/asie-beast-south-normal.webp",
+   "sculpture/asie-beast-south-shade.webp",
+   "sculpture/asie-crest-normal.webp",
+   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-dragon-normal.webp",
+   "sculpture/asie-dragon-shade.webp",
+   "sculpture/asie-fret-mid-normal.webp",
+   "sculpture/asie-fret-mid-shade.webp",
+   "sculpture/asie-fret-normal.webp",
+   "sculpture/asie-fret-shade.webp",
+   "sculpture/asie-fret-wide-normal.webp",
+   "sculpture/asie-fret-wide-shade.webp",
+   "sculpture/asie-porch-middle-normal.webp",
+   "sculpture/asie-porch-middle-shade.webp",
+   "sculpture/asie-porch-north-normal.webp",
+   "sculpture/asie-porch-north-shade.webp",
+   "sculpture/asie-porch-south-normal.webp",
+   "sculpture/asie-porch-south-shade.webp"
+  ],
+  "shows": "Indochina's east front, close to A45449."
+ },
+ "A45446S": {
+  "supports": [
+   "126"
+  ],
+  "files": [
+   "paintings/asie-board-north.webp",
+   "paintings/asie-board-south.webp",
+   "paintings/asie-porch.webp",
+   "photos/A45446S.jpg",
+   "sculpture/asie-beast-normal.webp",
+   "sculpture/asie-beast-shade.webp",
+   "sculpture/asie-beast-south-normal.webp",
+   "sculpture/asie-beast-south-shade.webp",
+   "sculpture/asie-crest-normal.webp",
+   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-dragon-normal.webp",
+   "sculpture/asie-dragon-shade.webp",
+   "sculpture/asie-fret-mid-normal.webp",
+   "sculpture/asie-fret-mid-shade.webp",
+   "sculpture/asie-fret-normal.webp",
+   "sculpture/asie-fret-shade.webp",
+   "sculpture/asie-fret-wide-normal.webp",
+   "sculpture/asie-fret-wide-shade.webp",
+   "sculpture/asie-porch-middle-normal.webp",
+   "sculpture/asie-porch-middle-shade.webp",
+   "sculpture/asie-porch-north-normal.webp",
+   "sculpture/asie-porch-north-shade.webp",
+   "sculpture/asie-porch-south-normal.webp",
+   "sculpture/asie-porch-south-shade.webp",
+   "sculpture/court-elephant-tusks-normal.webp",
+   "sculpture/court-elephant-tusks-shade.webp"
+  ],
+  "shows": "Indochina from the gate piers of the walk: a glazed elephant, jars, brick borders, benches and the lamp."
+ },
+ "A45447S": {
+  "supports": [
+   "126"
+  ],
+  "files": [
+   "paintings/asie-porch.webp",
+   "sculpture/asie-beast-normal.webp",
+   "sculpture/asie-beast-shade.webp",
+   "sculpture/asie-beast-south-normal.webp",
+   "sculpture/asie-beast-south-shade.webp",
+   "sculpture/asie-crest-normal.webp",
+   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-dragon-normal.webp",
+   "sculpture/asie-dragon-shade.webp",
+   "sculpture/asie-fret-mid-normal.webp",
+   "sculpture/asie-fret-mid-shade.webp",
+   "sculpture/asie-fret-normal.webp",
+   "sculpture/asie-fret-shade.webp",
+   "sculpture/asie-fret-wide-normal.webp",
+   "sculpture/asie-fret-wide-shade.webp",
+   "sculpture/asie-porch-middle-normal.webp",
+   "sculpture/asie-porch-middle-shade.webp",
+   "sculpture/asie-porch-north-normal.webp",
+   "sculpture/asie-porch-north-shade.webp",
+   "sculpture/asie-porch-south-normal.webp",
+   "sculpture/asie-porch-south-shade.webp"
+  ],
+  "shows": "Indochina's porch and north wing."
+ },
+ "A45449": {
+  "supports": [
+   "126",
+   "127"
+  ],
+  "files": [
+   "paintings/asie-band.webp",
+   "paintings/asie-board-north.webp",
+   "paintings/asie-board-south.webp",
+   "paintings/asie-porch.webp",
+   "photos/A45449.jpg",
+   "sculpture/asie-beast-normal.webp",
+   "sculpture/asie-beast-shade.webp",
+   "sculpture/asie-beast-south-normal.webp",
+   "sculpture/asie-beast-south-shade.webp",
+   "sculpture/asie-crest-normal.webp",
+   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-dragon-normal.webp",
+   "sculpture/asie-dragon-shade.webp",
+   "sculpture/asie-fret-mid-normal.webp",
+   "sculpture/asie-fret-mid-shade.webp",
+   "sculpture/asie-fret-normal.webp",
+   "sculpture/asie-fret-shade.webp",
+   "sculpture/asie-fret-wide-normal.webp",
+   "sculpture/asie-fret-wide-shade.webp",
+   "sculpture/asie-porch-middle-normal.webp",
+   "sculpture/asie-porch-middle-shade.webp",
+   "sculpture/asie-porch-north-normal.webp",
+   "sculpture/asie-porch-north-shade.webp",
+   "sculpture/asie-porch-south-normal.webp",
+   "sculpture/asie-porch-south-shade.webp"
+  ],
+  "shows": "The Indochina pavilion from the walk: porch, reliefs and roofs, with Colonial Art to the left."
  },
  "A45488": {
   "supports": [
@@ -68,6 +252,7 @@
   ],
   "shows": "The eastern garden from the south, with the bronze mother and child in front.",
   "files": [
+   "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
   ]
@@ -105,6 +290,89 @@
    "village-jouet"
   ],
   "shows": "A second plate of the arch on the street, a few steps away."
+ },
+ "A46139S": {
+  "supports": [
+   "127"
+  ],
+  "files": [
+   "paintings/colonial-glass.webp",
+   "photos/A46139S.jpg",
+   "sculpture/colonial-band-normal.webp",
+   "sculpture/colonial-band-shade.webp",
+   "sculpture/colonial-band-short-normal.webp",
+   "sculpture/colonial-band-short-shade.webp",
+   "sculpture/colonial-fret-normal.webp",
+   "sculpture/colonial-fret-shade.webp",
+   "sculpture/colonial-gable-normal.webp",
+   "sculpture/colonial-gable-shade.webp",
+   "sculpture/colonial-lattice-low-normal.webp",
+   "sculpture/colonial-lattice-low-shade.webp",
+   "sculpture/colonial-lattice-side-normal.webp",
+   "sculpture/colonial-lattice-side-shade.webp",
+   "sculpture/colonial-lattice-top-normal.webp",
+   "sculpture/colonial-lattice-top-shade.webp",
+   "sculpture/colonial-lion-normal.webp",
+   "sculpture/colonial-lion-right-normal.webp",
+   "sculpture/colonial-lion-right-shade.webp",
+   "sculpture/colonial-lion-shade.webp",
+   "sculpture/colonial-ridge-normal.webp",
+   "sculpture/colonial-ridge-right-normal.webp",
+   "sculpture/colonial-ridge-right-shade.webp",
+   "sculpture/colonial-ridge-shade.webp",
+   "sculpture/colonial-scroll-normal.webp",
+   "sculpture/colonial-scroll-right-normal.webp",
+   "sculpture/colonial-scroll-right-shade.webp",
+   "sculpture/colonial-scroll-shade.webp",
+   "sculpture/colonial-square-normal.webp",
+   "sculpture/colonial-square-shade.webp",
+   "sculpture/colonial-strip-normal.webp",
+   "sculpture/colonial-strip-shade.webp",
+   "sculpture/colonial-tablet-normal.webp",
+   "sculpture/colonial-tablet-shade.webp"
+  ],
+  "shows": "The whole court front of Colonial Art across the flower bed, with the poplars."
+ },
+ "A46140S": {
+  "supports": [
+   "127"
+  ],
+  "files": [
+   "paintings/colonial-glass.webp",
+   "sculpture/colonial-band-normal.webp",
+   "sculpture/colonial-band-shade.webp",
+   "sculpture/colonial-band-short-normal.webp",
+   "sculpture/colonial-band-short-shade.webp",
+   "sculpture/colonial-fret-normal.webp",
+   "sculpture/colonial-fret-shade.webp",
+   "sculpture/colonial-gable-normal.webp",
+   "sculpture/colonial-gable-shade.webp",
+   "sculpture/colonial-lattice-low-normal.webp",
+   "sculpture/colonial-lattice-low-shade.webp",
+   "sculpture/colonial-lattice-side-normal.webp",
+   "sculpture/colonial-lattice-side-shade.webp",
+   "sculpture/colonial-lattice-top-normal.webp",
+   "sculpture/colonial-lattice-top-shade.webp",
+   "sculpture/colonial-lion-normal.webp",
+   "sculpture/colonial-lion-right-normal.webp",
+   "sculpture/colonial-lion-right-shade.webp",
+   "sculpture/colonial-lion-shade.webp",
+   "sculpture/colonial-ridge-normal.webp",
+   "sculpture/colonial-ridge-right-normal.webp",
+   "sculpture/colonial-ridge-right-shade.webp",
+   "sculpture/colonial-ridge-shade.webp",
+   "sculpture/colonial-scroll-normal.webp",
+   "sculpture/colonial-scroll-right-normal.webp",
+   "sculpture/colonial-scroll-right-shade.webp",
+   "sculpture/colonial-scroll-shade.webp",
+   "sculpture/colonial-square-normal.webp",
+   "sculpture/colonial-square-shade.webp",
+   "sculpture/colonial-strip-normal.webp",
+   "sculpture/colonial-strip-shade.webp",
+   "sculpture/colonial-tablet-normal.webp",
+   "sculpture/colonial-tablet-shade.webp"
+  ],
+  "shows": "Colonial Art from almost the same place as A46139S."
  },
  "A46154": {
   "supports": [
@@ -203,6 +471,56 @@
    "16"
   ]
  },
+ "A46202": {
+  "supports": [
+   "126"
+  ],
+  "files": [
+   "paintings/asie-vase.webp"
+  ],
+  "shows": "A painted vase on the platform of Indochina."
+ },
+ "A46203S": {
+  "supports": [
+   "127"
+  ],
+  "files": [
+   "paintings/court-vase.webp",
+   "photos/A46203S.jpg",
+   "sculpture/court-elephant-normal.webp",
+   "sculpture/court-elephant-shade.webp",
+   "sculpture/court-elephant-tusks-normal.webp",
+   "sculpture/court-elephant-tusks-shade.webp"
+  ],
+  "shows": "The round bed close to: glazed elephants on their piers, the vase, basin, carp and geraniums."
+ },
+ "A46204S": {
+  "supports": [
+   "127"
+  ],
+  "files": [
+   "paintings/court-vase.webp",
+   "sculpture/court-elephant-normal.webp",
+   "sculpture/court-elephant-shade.webp",
+   "sculpture/court-elephant-tusks-normal.webp",
+   "sculpture/court-elephant-tusks-shade.webp"
+  ],
+  "shows": "The same view as A46203S, a little lower."
+ },
+ "A46205": {
+  "supports": [
+   "123"
+  ],
+  "files": [
+   "paintings/horticulture.webp",
+   "photos/A46205.jpg",
+   "sculpture/horticulture-block-normal.webp",
+   "sculpture/horticulture-block-shade.webp",
+   "sculpture/horticulture-frame-normal.webp",
+   "sculpture/horticulture-frame-shade.webp"
+  ],
+  "shows": "The west end of the Horticulture hall in the afternoon: boarding, trellis, carved door frame, painted flowers and tubs."
+ },
  "A46211S": {
   "supports": [
    "16",
@@ -227,6 +545,27 @@
   "files": [
    "south/lifts.webp"
   ]
+ },
+ "A47100": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/tunis-court.webp",
+   "paintings/tunis-door.webp",
+   "photos/A47100.jpg"
+  ],
+  "shows": "Tunisia's entrance: the tile frame, the horseshoe arch and the court."
+ },
+ "A47101S": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/maroc-door.webp",
+   "photos/A47101S.jpg"
+  ],
+  "shows": "Morocco's bronze door between two plaster brackets."
  },
  "A47109S": {
   "supports": [
@@ -349,6 +688,12 @@
    "1",
    "mural-architecture"
   ]
+ },
+ "A47150S": {
+  "supports": [
+   "123"
+  ],
+  "shows": "Inside the Horticulture hall: white cloth ceilings, beams and posts."
  },
  "A47152S": {
   "supports": [
@@ -532,6 +877,16 @@
    "36"
   ]
  },
+ "A47965S": {
+  "supports": [
+   "7",
+   "gate-or"
+  ],
+  "shows": "The same front from the opposite wall, over the marble slabs and the beds.",
+  "files": [
+   "paintings/classe-7-right.webp"
+  ]
+ },
  "A47973": {
   "supports": [
    "14"
@@ -539,6 +894,90 @@
   "files": [
    "south/lifts.webp"
   ]
+ },
+ "A47983": {
+  "supports": [
+   "7"
+  ],
+  "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
+  "files": [
+   "paintings/classe-7-left.webp"
+  ]
+ },
+ "A48001S": {
+  "supports": [
+   "127"
+  ],
+  "files": [
+   "paintings/court-jar.webp",
+   "photos/A48001S.jpg",
+   "sculpture/colonial-band-normal.webp",
+   "sculpture/colonial-band-shade.webp",
+   "sculpture/colonial-band-short-normal.webp",
+   "sculpture/colonial-band-short-shade.webp",
+   "sculpture/colonial-fret-normal.webp",
+   "sculpture/colonial-fret-shade.webp",
+   "sculpture/colonial-gable-normal.webp",
+   "sculpture/colonial-gable-shade.webp",
+   "sculpture/colonial-lattice-low-normal.webp",
+   "sculpture/colonial-lattice-low-shade.webp",
+   "sculpture/colonial-lattice-side-normal.webp",
+   "sculpture/colonial-lattice-side-shade.webp",
+   "sculpture/colonial-lattice-top-normal.webp",
+   "sculpture/colonial-lattice-top-shade.webp",
+   "sculpture/colonial-lion-normal.webp",
+   "sculpture/colonial-lion-right-normal.webp",
+   "sculpture/colonial-lion-right-shade.webp",
+   "sculpture/colonial-lion-shade.webp",
+   "sculpture/colonial-ridge-normal.webp",
+   "sculpture/colonial-ridge-right-normal.webp",
+   "sculpture/colonial-ridge-right-shade.webp",
+   "sculpture/colonial-ridge-shade.webp",
+   "sculpture/colonial-scroll-normal.webp",
+   "sculpture/colonial-scroll-right-normal.webp",
+   "sculpture/colonial-scroll-right-shade.webp",
+   "sculpture/colonial-scroll-shade.webp",
+   "sculpture/colonial-square-normal.webp",
+   "sculpture/colonial-square-shade.webp",
+   "sculpture/colonial-strip-normal.webp",
+   "sculpture/colonial-strip-shade.webp",
+   "sculpture/colonial-tablet-normal.webp",
+   "sculpture/colonial-tablet-shade.webp"
+  ],
+  "shows": "A blue glazed jar on its pier, the flower bed and the west half of Colonial Art."
+ },
+ "A48002S": {
+  "supports": [
+   "127"
+  ],
+  "files": [],
+  "shows": "The canopy and doorway of Colonial Art, closer."
+ },
+ "A48003S": {
+  "supports": [
+   "127"
+  ],
+  "files": [],
+  "shows": "The west side of the court with Indochina."
+ },
+ "A48004S": {
+  "supports": [
+   "126"
+  ],
+  "files": [
+   "photos/A48004S.jpg"
+  ],
+  "shows": "The court from the south-east: the flower bed, tiled piers, pale benches and Indochina's steps."
+ },
+ "A48006S": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/algerie-tile.webp",
+   "photos/A48006S.jpg"
+  ],
+  "shows": "Algeria's porch from the west: columns, tile bands, green roof, and Morocco's front beyond."
  },
  "A48046S": {
   "supports": [
@@ -588,6 +1027,136 @@
  "CNAM-II-48": {
   "supports": [
    "13"
+  ]
+ },
+ "janniot-scan": {
+  "type": "scan",
+  "title": "A Primavera, 3D scan of Janniot’s Hommage à Jean Goujon",
+  "maker": "Artur Coelho",
+  "date": "4 December 2022",
+  "archive": "Sketchfab · original in the Calouste Gulbenkian Museum, Lisbon, inv. 2333",
+  "link": "https://sketchfab.com/3d-models/a-primavera-5a6f22b007d9470eb018b75b7e6ad8d4",
+  "licence": "CC BY 4.0",
+  "colour": true,
+  "shows": "The original limestone group from every side, 235 cm wide, 129 cm deep and about 2 m high above its slab. The cast in the scene is adapted from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ],
+  "files": [
+   "sculpture/janniot-goujon-normal.webp",
+   "sculpture/janniot-goujon-shade.webp",
+   "sculpture/janniot-goujon-tone.webp",
+   "sculpture/janniot-goujon.bin"
+  ]
+ },
+ "janniot-steele-40658602060": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658602060)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658602060).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The antelope’s head, wreath and horns. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-40658608100": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658608100)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658608100).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana’s hand holding a bird. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-40658609740": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658609740)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658609740).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana in profile, her hair and the dove on her shoulder. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744313684": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744313684)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744313684).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The nymph at the right, head and shoulder. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744316224": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744316224)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744316224).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana’s face from the front. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744317964": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744317964)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744317964).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The nymph at the left, head, raised arm and plait. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "marseille-89-fi-43": {
+  "type": "photograph",
+  "title": "Foyer of the Marseille opera house, with Guénot's bronze mother and child",
+  "maker": "Archives de Marseille",
+  "date": "1 February 1937",
+  "archive": "Archives de Marseille, 89 Fi 43",
+  "link": "https://commons.wikimedia.org/wiki/File:Marseille_-_le_foyer_de_l%27op%C3%A9ra_et_le_plafond_de_Carrera_2.tif",
+  "licence": "Licence Ouverte 1.0",
+  "colour": false,
+  "shows": "The surviving bronze of the group in the Lambert garden, sharp and from its right side.",
+  "supports": [
+   "garden-lambert"
+  ],
+  "files": [
+   "sculpture/lambert-mother.bin",
+   "sculpture/lambert-mother-normal.webp",
+   "sculpture/lambert-mother-shade.webp"
   ]
  }
 }

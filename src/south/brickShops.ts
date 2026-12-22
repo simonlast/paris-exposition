@@ -207,9 +207,11 @@ function gallery() {
   box(0, 0, at(north), 2 * half, 7.1, 0.1, 0xcbb27f)
 }
 
+// Middle of the pier at the east end of the balustrade.
+const pier = -59.5
 function terrace() {
   const { half, x, z, south, north } = shops
-  const { west, wall, edge, east, top, tread, rise, count } = walk
+  const { west, wall, edge, east, top, tread, rise, count, garden, last } = walk
   const at = (q: number) => q - z,
     lx = (q: number) => q - x
   whole('walk', () => {
@@ -234,8 +236,8 @@ function terrace() {
       ]),
       deck([
         [x - half, south - 0.1],
-        [x - half, top + 1.6],
-        [west, top + 1.6],
+        [x - half, garden - 0.3],
+        [west, garden - 0.3],
         [west, south - 0.1],
       ]),
     ]
@@ -272,19 +274,52 @@ function terrace() {
     return fuse(...parts)
   })
   // Balustrade and its end pier, at the south edge.
-  const y = floor,
-    v = at(top + 1.5)
-  box(lx((x - half + west) / 2), y, v, west - x + half, 0.14, 0.34, stone)
-  box(lx((x - half + west) / 2), y + 0.74, v, west - x + half, 0.15, 0.36, stone)
-  for (let u = x - half + 0.25; u < west - 1.1; u += 0.29)
-    whole('baluster', baluster, lx(u), y + 0.14, v)
-  box(lx(west - 0.45), y, v, 0.95, 0.95, 0.5, 0xddd5c4)
+  const y = 1.6,
+    v = at(garden - 0.17),
+    from = last,
+    to = pier - 0.56,
+    c = lx((from + to) / 2),
+    long = to - from
+  whole('parapet', () => {
+    const parts: T.BufferGeometry[] = []
+    const tone = (s: number) => (u: number, h: number, w: number) =>
+      mix(0xc9c0ac, 0xe6dfcf, 0.5 + 0.25 * Math.sin(2.1 * u + s + 3 * h) + 0.25 * Math.sin(6.3 * h + 1.3 * u + w))
+    // Coursed base with open joints, a string course, then the plinth of the rail.
+    for (const [low, high, deep, len] of [
+      [0, 0.56, 0.4, 0.92],
+      [0.565, 1.1, 0.38, 0.78],
+      [1.17, 1.6, 0.34, 0.86],
+    ]) {
+      const n = Math.round(long / len)
+      for (let i = 0; i < n; i++)
+        parts.push(
+          slab(c + long * ((i + 0.5) / n - 0.5), low, v, long / n - 0.006, high - low, deep, tone(i * 1.9 + low * 7)),
+        )
+    }
+    parts.push(
+      slab(c, 1.1, v, long, 0.07, 0.46, tone(1)),
+      slab(c, y, v, long, 0.13, 0.36, tone(2)),
+      slab(c, y + 0.73, v, long, 0.05, 0.34, tone(4)),
+      slab(c, y + 0.78, v, long + 0.02, 0.09, 0.44, tone(3)),
+    )
+    // Broad end pier in four courses under a flat cap.
+    const p = lx(pier)
+    for (const [low, high, w] of [
+      [0, 0.56, 1.2],
+      [0.565, 1.1, 1.18],
+      [1.17, 1.72, 1.12],
+      [1.725, 2.3, 1.12],
+    ])
+      parts.push(slab(p, low, v, w, high - low, 0.62, tone(low * 5)))
+    parts.push(slab(p, 1.1, v, 1.26, 0.07, 0.7, tone(5)), slab(p, 2.3, v, 1.2, 0.09, 0.7, tone(6)))
+    return fuse(...parts)
+  })
+  for (let u = from + 0.2; u < to - 0.1; u += 0.27) whole('baluster', baluster, lx(u), y + 0.13, v)
   // Grass falls from the walk to the gardens, outside the Danish rooms.
   whole('bank', () => {
     const parts: T.BufferGeometry[] = []
     for (const [a, b] of [
       [north, 148.4],
-      [163.2, 181.9],
       [199.8, 218],
     ]) {
       const g = new T.PlaneGeometry(1, 1, 6, Math.ceil((b - a) * 2))
@@ -316,36 +351,6 @@ export function brickShops(_p: Place) {
   return true
 }
 
-// Copenhagen's faience rooms: white rendered walls, bowed toward the avenue.
-// Only the south wall is known, with its jars, benches and steps.
-function rooms() {
-  const { w, d, h } = faience
-  const line = [new T.Vector2(-w / 2, d / 2), new T.Vector2(-w / 2, -d / 2)]
-  for (let i = 0; i <= 16; i++) {
-    const t = (i / 16) * 2 - 1
-    line.push(new T.Vector2(w / 2 - 1 * t * t, (t * d) / 2))
-  }
-  const shell = (grow: number, foot: number, tall: number, tone: number) =>
-    painted(
-      new T.ExtrudeGeometry(new T.Shape(line.map((p) => p.clone().multiplyScalar(grow))), {
-        depth: tall,
-        bevelEnabled: false,
-      })
-        .rotateX(-Math.PI / 2)
-        .translate(0, foot, 0),
-      tone,
-    )
-  return fuse(
-    shell(1, 0, h, white),
-    shell(1.004, h, 0.07, 0x5a534a),
-    shell(0.985, h + 0.02, 0.12, 0xcfc8ba),
-  )
-}
-// "La Faïence de Copenhague".
-const danish = () => {
-  const parts = words('LA FAIENCE DE COPENHAGUE', 0, 0, 7.2, 0.33, 0.045, 0x4d5a68)
-  return fuse(...parts)
-}
 const jar = () => {
   const profile: [number, number][] = []
   for (let i = 0; i <= 18; i++) {
@@ -367,17 +372,9 @@ function bench() {
     for (const z of [-0.08, 0.32]) parts.push(slab(i * 0.92, 0, z, 0.07, z < 0 ? 1 : 0.44, 0.07, red))
   return fuse(...parts)
 }
-export function copenhague(_p: Place) {
-  const { w, d } = faience,
-    front = d / 2
-  whole('rooms', rooms)
-  whole('danish', danish, -1, 4.55, front + 0.02)
-  // Glazed door in the bow, an estimate.
-  group(w / 2 - 0.02, 0, 0, 270, () => {
-    box(0, 0, 0, 3.2, 3.5, 0.12, 0x3a3f42)
-    for (let i = -2; i <= 2; i++) box(i * 0.8, 0, 0.08, 0.08, 3.5, 0.06, white)
-    for (const y of [0, 1.1, 2.4, 3.44]) box(0, y, 0.08, 3.28, 0.07, 0.06, white)
-  })
+// Ledge along the south wall of Copenhagen's pavilion, from A45551.
+export function danishLedge() {
+  const front = faience.d / 2
   // Ledge with two jars and a bench between them.
   box(-1.9, 0, front + 0.8, 8.6, floor, 1.6, 0xe6dfd0)
   for (const x of [-5.6, -1.3]) {
@@ -386,9 +383,8 @@ export function copenhague(_p: Place) {
   }
   whole('bench', bench, -3.45, floor, front + 0.75)
   hedge(-2.6, 0, front + 1.95, 5.6, 0.62, 0.7)
-  hedge(3.2, 0, front + 1.5, 4.4, 1.6, 1.5)
+  hedge(1.9, 0, front + 1.5, 2.6, 1.6, 1.5)
   // Steps from the walk down to the garden, along the ledge.
   for (let i = 0; i < 5; i++) box(-7.1 + i * 0.34, 0, front + 2.5, 0.34, floor - i * 0.15, 1.8, 0xe2dbcb)
   box(-6.5, 0, front + 3.5, 1.9, 0.5, 0.25, 0xe6dfd0)
-  return true
 }

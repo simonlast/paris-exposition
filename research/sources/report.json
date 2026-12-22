@@ -626,5 +626,31 @@
    "*"
   ],
   "image": "photos/cnum/CNAM-III-28.jpg"
+ },
+ "CNAM-IV-30": {
+  "type": "plate",
+  "date": "1925",
+  "archive": "Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr",
+  "licence": "Non-commercial · Cnum",
+  "supports": [
+   "48"
+  ],
+  "title": "Pavillon Pomone, salon",
+  "maker": "Rapport général, vol. IV, pl. XXX",
+  "link": "https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.4/0141",
+  "shows": "Paul Follot's salon from the hall, with its furniture, carpet and lit ceiling."
+ },
+ "CNAM-IV-31": {
+  "type": "plate",
+  "date": "1925",
+  "archive": "Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr",
+  "licence": "Non-commercial · Cnum",
+  "supports": [
+   "48"
+  ],
+  "title": "Pavillon Pomone, dining room",
+  "maker": "Rapport général, vol. IV, pl. XXXI",
+  "link": "https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.4/0143",
+  "shows": "The dining room with its table, wall mirror and stepped ceiling."
  }
 }

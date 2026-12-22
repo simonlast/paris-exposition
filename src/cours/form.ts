@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
+import type { Form as Drawing } from '../signs/pen.ts'
 import { solid } from '../signs/solid.ts'
 
 // Merged geometry for one pavilion. Coordinates are metres in the frame set
@@ -9,11 +10,14 @@ export type XYZ = readonly [number, number, number]
 export type Finish =
   | 'plaster'
   | 'roughcast'
+  | 'mud'
   | 'stucco'
   | 'spatter'
   | 'stone'
   | 'wood'
+  | 'oak'
   | 'weave'
+  | 'drugget'
   | 'tile'
   | 'glaze'
   | 'metal'
@@ -23,6 +27,7 @@ export type Finish =
   | 'leaf'
   | 'pane'
   | 'cloth'
+  | 'brick'
 type Part = {
   count: number
   room: number
@@ -30,22 +35,28 @@ type Part = {
   n: Float32Array
   uv: Float32Array
   c: Float32Array
+  // Place in the tree and wear, for solid timber only. See boards().
+  g?: Float32Array
 }
-const store = (room: number): Part => ({
+const store = (room: number, solid: boolean): Part => ({
   count: 0,
   room,
   p: new Float32Array(room * 3),
   n: new Float32Array(room * 3),
   uv: new Float32Array(room * 2),
   c: new Float32Array(room * 3),
+  g: solid ? new Float32Array(room * 5) : undefined,
 })
 function grow(part: Part) {
-  const next = store(part.room * 2)
+  const next = store(part.room * 2, !!part.g)
   for (const k of ['p', 'n', 'uv', 'c'] as const) next[k].set(part[k])
+  if (part.g) next.g!.set(part.g)
   Object.assign(part, next, { count: part.count })
 }
 
 export const uvSpan = 64
+// Metres either side of the tree's middle that a board can reach.
+export const treeSpan = 4
 const common = (a: number, b: number): number => (b ? common(b, a % b) : a)
 
 export class Form {
@@ -99,6 +110,34 @@ export class Form {
     fn()
     this.calm = undefined
   }
+  private log = { along: new T.Vector3(1, 0, 0), up: new T.Vector3(0, 1, 0), at: new T.Vector3(), id: 0 }
+  // From 0, dirt that hands never reach, through 0.5 to 1, polished by use.
+  private touch = 0.5
+  // Cut the parts made by `fn` from one board. Its grain runs along `way`, in
+  // the axes of the frame that the parts are drawn in. Every face then shows
+  // the same piece of tree, with end grain where the board was sawn across.
+  board(way: XYZ, fn: () => void) {
+    const before = this.log
+    const along = new T.Vector3(...way).normalize()
+    const up = new T.Vector3(0, 0, 1)
+    if (Math.abs(along.z) > 0.7) up.set(0, 1, 0)
+    up.addScaledVector(along, -up.dot(along)).normalize()
+    // Boards come from beside the heart, never through it.
+    const at = new T.Vector3(
+      1.6 * (this.random() - 0.5),
+      0.12 + 0.3 * this.random(),
+      0.1 * this.random(),
+    )
+    this.log = { along, up, at, id: this.random() }
+    fn()
+    this.log = before
+  }
+  worn(touch: number, fn: () => void) {
+    const before = this.touch
+    this.touch = touch
+    fn()
+    this.touch = before
+  }
   // Everything drawn so far grows about the origin, and its surface with it.
   enlarge(k: number) {
     for (const part of this.parts.values()) {
@@ -132,14 +171,26 @@ export class Form {
     part.c[i] = this.tint.r
     part.c[i + 1] = this.tint.g
     part.c[i + 2] = this.tint.b
+    if (part.g) {
+      const { along, up, at, id } = this.log,
+        g = (i / 3) * 5
+      const [a, b] = [x * along.x + y * along.y + z * along.z, x * up.x + y * up.y + z * up.z]
+      // The third axis is square to both.
+      side.crossVectors(along, up)
+      part.g[g] = a + at.x
+      part.g[g + 1] = b + at.y
+      part.g[g + 2] = x * side.x + y * side.y + z * side.z + at.z
+      part.g[g + 3] = id
+      part.g[g + 4] = this.touch
+    }
   }
   private target() {
     let part = this.parts.get(this.finish)
-    if (!part) this.parts.set(this.finish, (part = store(1024)))
+    if (!part) this.parts.set(this.finish, (part = store(1024, this.finish === 'oak')))
     return part
   }
   // Project onto the dominant plane when no chart is supplied.
-  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[], tints?: XYZ[]) {
+  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[], tints?: XYZ[], touch?: number[]) {
     const part = this.target()
     ab.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     ac.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
@@ -150,6 +201,8 @@ export class Form {
       ay = Math.abs(face.y),
       az = Math.abs(face.z)
     const chart = (p: XYZ) => {
+      // Timber finds its place in the tree, so only parquet passes a chart.
+      if (this.finish === 'oak') return [0, 0]
       const [u, v] = ay > ax && ay > az ? [p[0], p[2]] : ax > az ? [p[2], p[1]] : [p[0], p[1]]
       return this.upright ? [v, u] : [u, v]
     }
@@ -157,8 +210,10 @@ export class Form {
     for (let i = 0; i < 3; i++) {
       const [u, v] = uv ? [uv[2 * i], uv[2 * i + 1]] : chart(list[i])
       if (tints) this.tint.setRGB(...tints[i])
+      if (touch) this.touch = touch[i]
       this.vertex(part, list[i], normals?.[i] ?? face, u, v)
     }
+    if (touch) this.touch = 0.5
   }
   // Counter-clockwise seen from the front.
   quad(a: XYZ, b: XYZ, c: XYZ, d: XYZ, uv?: number[]) {
@@ -287,8 +342,11 @@ export class Form {
         const [s, c, m] = ring(i),
           [S, C, M] = ring(i + 1)
         const p = (sn: number, cs: number, h: number, rr: number): XYZ => [x + rr * sn, h, z + rr * cs]
-        const normal = (sn: number, cs: number, e: number, f: number) =>
-          new T.Vector3(sn * e, -f, cs * e).normalize()
+        // Flutes drawn finely enough also turn their normals.
+        const normal = (sn: number, cs: number, e: number, f: number) => {
+          const lean = sides >= 4 * lobes && lobes ? wave * lobes * Math.sin(Math.atan2(sn, cs) * lobes) : 0
+          return new T.Vector3((sn + cs * lean) * e, -f, (cs - sn * lean) * e).normalize()
+        }
         const a = p(s, c, y, r * m),
           b = p(S, C, y, r * M),
           d = p(S, C, Y, R * M),
@@ -466,11 +524,13 @@ export class Form {
     const position = new Int16Array((count + 1) * 4),
       normal = new Int8Array((count + 1) * 4),
       uv = new Int16Array((count + 1) * 2),
-      colour = new Uint8Array((count + 1) * 4).fill(255)
+      colour = new Uint8Array((count + 1) * 4).fill(255),
+      grain = part.g && new Int16Array((count + 1) * 4)
     const place = new Int32Array(position.buffer),
       facing = new Int32Array(normal.buffer),
       chart = new Int32Array(uv.buffer),
-      paint = new Int32Array(colour.buffer)
+      paint = new Int32Array(colour.buffer),
+      tree = grain && new Int32Array(grain.buffer)
     const slots = new Int32Array(2 ** Math.ceil(Math.log2(count * 1.5 + 1))),
       mask = slots.length - 1
     const index = new Uint32Array(count)
@@ -485,9 +545,17 @@ export class Form {
           colour[used * 4 + m] = Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, part.c[a * 3 + m]))))
         }
         for (let m = 0; m < 2; m++) uv[used * 2 + m] = Math.round((32767 * part.uv[a * 2 + m]) / uvSpan)
+        if (grain) {
+          const at = part.g!
+          for (let m = 0; m < 3; m++)
+            grain[used * 4 + m] = Math.round((32767 * at[a * 5 + m]) / treeSpan)
+          grain[used * 4 + 3] = Math.round(32767 * at[a * 5 + 3])
+          colour[used * 4 + 3] = Math.round(255 * at[a * 5 + 4])
+        }
         const [p, q] = [place[used * 2], place[used * 2 + 1]]
         let h = Math.imul(p, 0x9e3779b1) ^ Math.imul(q, 0x85ebca6b)
         h = Math.imul(h ^ (h >>> 15) ^ facing[used], 0xc2b2ae35) ^ Math.imul(chart[used], 0x27d4eb2f)
+        if (tree) h ^= Math.imul(tree[used * 2] ^ tree[used * 2 + 1], 0x165667b1)
         h ^= h >>> 13
         for (; ; h++) {
           const seen = slots[h & mask] - 1
@@ -501,7 +569,8 @@ export class Form {
             place[seen * 2 + 1] === q &&
             facing[seen] === facing[used] &&
             chart[seen] === chart[used] &&
-            paint[seen] === paint[used]
+            paint[seen] === paint[used] &&
+            (!tree || (tree[seen * 2] === tree[used * 2] && tree[seen * 2 + 1] === tree[used * 2 + 1]))
           ) {
             index[face * 3 + k] = seen
             break
@@ -514,6 +583,7 @@ export class Form {
     g.setAttribute('normal', new T.BufferAttribute(normal.slice(0, used * 4), 4, true))
     g.setAttribute('uv', new T.BufferAttribute(uv.slice(0, used * 2), 2, true))
     g.setAttribute('color', new T.BufferAttribute(colour.slice(0, used * 4), 4, true))
+    if (grain) g.setAttribute('grain', new T.BufferAttribute(grain.slice(0, used * 4), 4, true))
     g.computeBoundingSphere()
     g.computeBoundingBox()
     const matrix = new T.Matrix4()
@@ -523,6 +593,7 @@ export class Form {
   }
 }
 const q = new T.Vector3(),
+  side = new T.Vector3(),
   ab = new T.Vector3(),
   ac = new T.Vector3(),
   face = new T.Vector3()
@@ -547,11 +618,14 @@ export function letters(
   depth: number,
 ) {
   // Bars used to be centred on z, so the face stays where it was.
-  relief(f, spread(text, x, y, width, height, stroke), z, depth)
+  raised(f, spread(text, x, y, width, height, stroke), z - depth / 2, z + depth / 2)
 }
-// Any drawn sign as flat pieces with square edges.
-export function relief(f: Form, forms: ReturnType<typeof spread>, z: number, depth: number) {
-  const g = solid(forms, z - depth / 2, z + depth / 2)
+// Any drawn sign as flat pieces with square edges, centred on z.
+export const relief = (f: Form, forms: ReturnType<typeof spread>, z: number, depth: number) =>
+  raised(f, forms, z - depth / 2, z + depth / 2)
+// A drawing from src/signs/ as part of a building, between two depths.
+export function raised(f: Form, drawing: Drawing[], back: number, front: number) {
+  const g = solid(drawing, back, front)
   const p = g.attributes.position,
     index = g.index!
   const at = (i: number): XYZ => [p.getX(index.getX(i)), p.getY(index.getX(i)), p.getZ(index.getX(i))]

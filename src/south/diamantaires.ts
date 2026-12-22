@@ -8,19 +8,20 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Place } from '../model.ts'
-import { both, group, relief } from '../kit.ts'
+import { both, group, relief, sized } from '../kit.ts'
 import { exitPlate, plaque } from '../signs/diamond.ts'
-import { fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { clamp, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { lift, lifted } from './lifts.ts'
 import { surface } from './cathedralGlass.ts'
 import { ironGates } from './ironGate.ts'
+import { kiosks } from './kiosk.ts'
 import { ground, heap } from './diamantaireFrieze.ts'
 import { dome } from './diamantaireSites.ts'
 
 const white = 0xe9e6dc,
   slate = 0x5c616a,
-  brass = 0x978b78,
+  brass = 0xc4b79c,
   wall = dome.wall,
   y0 = dome.step,
   sill = 1.05,
@@ -68,7 +69,7 @@ function hoodGlass() {
       return [v.dot(long), v.dot(wide)]
     })
     g.computeVertexNormals()
-    painted(g, 0x9a8145).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    painted(g, 0x93815a).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     parts.push(g)
   }
   return clear(parts)
@@ -90,7 +91,7 @@ function hoodFrame() {
   const parts: T.BufferGeometry[] = []
   for (const i of both) {
     const low = foot(i)
-    parts.push(bar(nose, low, 0.075, white, 0.05), bar(ridge, low, 0.05, shade(white, 0.85)))
+    parts.push(bar(nose, low, 0.052, white, 0.045), bar(ridge, low, 0.036, shade(white, 0.85)))
     const at = (p: V3, t: number) => p.map((v, k) => v + (low[k] - v) * t) as V3
     // Four rods carry each leaf, the third a flat bar.
     for (const [t, w] of [
@@ -164,14 +165,14 @@ function windowFrame() {
     slab(0, 0.42, wall + 0.005, 1.2, 0.26, 0.02, shade(slate, 1.12)),
     slab(0, 0.45, wall + 0.012, 1.12, 0.2, 0.02, shade(slate, 0.94)),
     ...blocks([0, sill - 0.12, wall + 0.05], [2.32, 0.12, 0.24], 3, false, 0xd8d3c6),
-    slab(0, rail - 0.02, z, 2.3, 0.04, 0.08, brass),
+    slab(0, rail - 0.013, z, 2.3, 0.026, 0.06, brass),
     slab(0, lintel - 0.03, z + 0.02, 1.5, 0.06, 0.1, 0xb9b4a6),
-    slab(0, sill, z, 2.3, 0.04, 0.08, brass),
+    slab(0, sill, z, 2.3, 0.03, 0.06, brass),
   ]
   for (const i of both) {
     parts.push(
-      slab(i * 0.57, sill, z, 0.034, lintel - sill, 0.07, brass),
-      slab(i * 1.14, sill, z, 0.045, rail - sill, 0.09, brass),
+      slab(i * 0.57, sill, z, 0.024, lintel - sill, 0.055, brass),
+      slab(i * 1.14, sill, z, 0.034, rail - sill, 0.07, brass),
     )
     parts.push(bar([i * 1.2, rail, z], [i * 0.74, lintel, z], 0.05, 0xb9b4a6))
   }
@@ -182,10 +183,26 @@ function windowFrame() {
 type Show = 'letters' | 'shown' | 'blind'
 function windowBack(show: Show) {
   if (show === 'blind') {
+    // Holland cloth in three widths, drawn taut on its rollers, so that it is flat
+    // but for a slight pucker. The sun has yellowed it a little toward the foot.
+    const fold = (x: number) =>
+      0.5 * Math.sin(x * 17 + 1.3 * Math.sin(x * 5)) + 0.5 * Math.sin(x * 41 + 2)
     const cloth = (x: number, y: number) =>
-      mix(0xdbd8cc, 0xeceade, 0.5 * cloud(x * 2, y * 2) + 0.25 * y - 0.35)
+      shade(
+        mix(0xe6e0d0, 0xf3efe3, (y - sill) / 1.4 + 0.12 * (cloud(x * 1.2, y * 9) - 0.5)),
+        (Math.abs(((x + 1.13) / 0.753) % 1) < 0.02 ? 0.86 : 1) * (0.992 + 0.008 * fold(x)),
+      )
     return fuse(
-      sheet(8, 6, (u, v): V3 => [(u - 0.5) * 2.26, sill + (rail - sill) * v, wall - 0.07], cloth),
+      sheet(
+        72,
+        5,
+        (u, v): V3 => {
+          const x = (u - 0.5) * 2.26
+          return [x, sill + (rail - sill) * v, wall - 0.075 + 0.0012 * fold(x) * (1.2 - v)]
+        },
+        cloth,
+      ),
+      slab(0, sill + 0.02, wall - 0.066, 2.2, 0.035, 0.014, 0xbdb39c),
       upperBlind(),
     )
   }
@@ -196,7 +213,7 @@ const upperBlind = () =>
     6,
     2,
     (u, v): V3 => [(u - 0.5) * 2 * (1.2 - 0.46 * v), rail + (lintel - rail) * v, wall - 0.07],
-    (x, y) => mix(0xd3d0c4, 0xe6e3d7, cloud(x * 2, y * 2)),
+    (x, y) => mix(0xe8e5da, 0xf6f4ea, cloud(x * 2, y * 2)),
   )
 const workshop = (show: 'letters' | 'shown') =>
   lifted([lift(show, 0, sill, 2.28, rail - sill, wall - 0.07)])
@@ -214,6 +231,8 @@ function doorFrame() {
     // Post between the case and the column.
     add(slab(i * 1.2, sill, wall - 0.12, 0.08, rail - sill, 0.08, stone))
     add(...blocks([i * 0.92, sill - 0.12, wall + 0.09], [0.5, 0.12, 0.3], 1, false, 0xd8d3c6))
+    // The back of the case closes it against the light of the room.
+    add(slab(i * 1.0, sill - 0.04, wall - 0.17, 0.72, rail - sill + 0.12, 0.03, 0x5d5a50))
     // Narrow cases stand forward on either side of the door.
     for (const x of [0.7, 0.86, 1.16]) add(slab(i * x, sill, wall + 0.14, 0.03, 1.75, 0.03, white))
     for (const y of [sill, 2.77]) add(slab(i * 0.93, y, wall + 0.14, 0.48, 0.035, 0.04, white))
@@ -362,29 +381,36 @@ function column() {
   const pitch = 0.262,
     a = 0.084,
     b = pitch / 2 - 0.001
-  const oval = (side: number, k: number) =>
-    sheet(
+  // Each was pressed and set by hand, so none quite repeats its neighbour.
+  const oval = (side: number, k: number) => {
+    const n = 7 * k + 3 * side,
+      lean = 0.05 * Math.sin(n * 1.9),
+      fat = 1 + 0.05 * Math.sin(n * 2.7)
+    return sheet(
       36,
       section.length - 1,
       (u, v): V3 => {
         const [q, h] = section[Math.round(v * (section.length - 1))]
         const t = -u * 2 * Math.PI,
           c = Math.cos(t),
-          s = Math.sin(t)
+          s = Math.sin(t),
+          cut = 1 + (v > 0 && v < 1 ? 0.03 * Math.sin(3 * t + n) + 0.015 * Math.sin(9 * t + 2 * n) : 0)
         const e = q / (Math.abs(c) ** 2.5 + Math.abs(s) ** 2.5) ** 0.4
-        const turn = side + (a * e * c) / shaft
+        const turn = side + (a * fat * cut * e * c + lean * b * e * s) / shaft
         return [
           (shaft + h) * Math.sin(turn),
-          0.291 + pitch * (k + 0.5) + b * e * s,
+          0.291 + pitch * (k + 0.5) + b * cut * e * s,
           (shaft + h) * Math.cos(turn),
         ]
       },
       (x, y, z) =>
         shade(
           Math.hypot(x, z) < shaft + 0.013 ? 0x9d988b : 0xeeeae0,
-          0.93 + 0.1 * cloud(x * 20 + z * 9, y * 14),
+          (0.84 + 0.2 * cloud(x * 20 + z * 9, y * 14)) *
+            (cloud(x * 61 + z * 47, y * 58) > 0.78 ? 0.78 : 1),
         ),
     )
+  }
   for (const i of both) for (let k = 0; k < 10; k++) parts.push(oval(i * 0.99, k))
   return fuse(...parts)
 }
@@ -432,12 +458,12 @@ function jewel() {
   return g
 }
 
-// Rings of the dome: corner radius and height.
+// Rings of the dome: corner radius and height, from A47963 and A45560S together.
 const rings = [
-  [3.512, 5.13],
-  [3.355, 6.46],
-  [2.678, 7.9],
-  [1.216, 9.315],
+  [3.564, 5.131],
+  [3.28, 6.579],
+  [2.608, 8.106],
+  [1.209, 9.636],
 ]
 // One of the eight sides, cut into a table and four bevels like a stone.
 function cut(k: number) {
@@ -458,7 +484,7 @@ function cut(k: number) {
   }
 }
 // Frosted panes, each a shade of its own, and hammered glass in the tables.
-const glassTone = [0xebece6, 0xe3e5e0, 0xf0f0ea, 0xe6e8e3, 0xedeee7, 0xdee1dd]
+const glassTone = [0xd9dbd6, 0xcfd2ce, 0xe0e1dc, 0xd3d6d2, 0xdcddd7, 0xc9cdca]
 function domeGlass(side: number, shaded: boolean) {
   const parts: T.BufferGeometry[] = []
   for (let k = 0; k < 3; k++) {
@@ -470,13 +496,16 @@ function domeGlass(side: number, shaded: boolean) {
           glassTone[(i * 2 + k * 5 + side * 3) % 6],
         ),
       )
-    parts.push(facet(inner, [0xd3d7d3, 0xcbd0cd, 0xd9dcd7][(k + side) % 3]))
+    parts.push(facet(inner, [0xc2c7c4, 0xb8bebc, 0xc9cdc9][(k + side) % 3]))
     // The sun behind the dome comes through frosted glass, so the sides turned
     // away from it stay nearly as pale as the rest. They take the light of the
     // open sky over them in place of what comes through.
     if (shaded)
       for (const g of parts.slice(-5)) {
-        g.attributes.color.array.fill(255)
+        // Matt and a shade under white, each pane still a little its own.
+        const tint = g.attributes.color.array
+        for (let i = 0; i < tint.length; i += 4)
+          for (let c = 0; c < 3; c++) tint[i + c] = 118 + 0.6 * tint[i + c]
         const n = g.attributes.normal
         const v = new T.Vector3()
         for (let i = 0; i < n.count; i++) {
@@ -490,11 +519,15 @@ function domeGlass(side: number, shaded: boolean) {
   }
   return fuse(...parts)
 }
-// White glazing bars with a dark line of putty and shade on either side.
-function domeRibs() {
+// Slim glazing bars with a line of grey putty on either side. Seen against the
+// sky, on the sides away from the sun, they draw the facets in grey, as in A47963.
+function domeRibs(shaded: boolean) {
   const parts: T.BufferGeometry[] = []
   const rib = (a: V3, b: V3, w: number, d: number) =>
-    parts.push(bar(a, b, w + 0.014, 0x7b7c75, 0.024), bar(a, b, w, 0xf0eee6, d))
+    parts.push(
+      bar(a, b, w + 0.012, shaded ? 0x66685f : 0x7b7c74, 0.02),
+      bar(a, b, w * 0.9, shaded ? 0x898b83 : 0xe9e7df, d * 0.6),
+    )
   for (let k = 0; k < 3; k++) {
     const { outer, inner, foot } = cut(k)
     rib(outer[1], outer[2], 0.05, 0.1)
@@ -505,6 +538,19 @@ function domeRibs() {
     }
     if (!k) rib(foot[0], foot[1], 0.022, 0.05)
   }
+  // Behind the light they are seen against the open sky, like the panes there.
+  if (shaded)
+    for (const g of parts) {
+      const n = g.attributes.normal,
+        v = new T.Vector3()
+      for (let i = 0; i < n.count; i++) {
+        v.fromBufferAttribute(n, i)
+          .normalize()
+          .lerp(new T.Vector3(0, 1, 0), 0.6)
+          .normalize()
+        n.setXYZ(i, v.x, v.y, v.z)
+      }
+    }
   // Cornice under the glass.
   const s = Math.tan(eighth / 2)
   for (const [r, y, h] of [
@@ -515,28 +561,44 @@ function domeRibs() {
     parts.push(slab(0, y, r - 0.14, 2 * r * s, h, 0.28, 0xd3cfc3))
   return fuse(...parts)
 }
+// Low sheet roof that closes the top, with a lid over each of its eight sides to
+// let the warm air out. A47092S has the eastern one propped open, and A47963 and
+// A45560S the edges of the others.
 function crown() {
-  // Sheet cap and the boards of two vents left standing open.
-  const r = 1.24
+  const [r, y] = rings[3],
+    apex = 10.24,
+    reach = r * Math.cos(eighth / 2)
+  const slope = Math.atan2(apex - y, reach)
+  const lead = (x: number, h: number, z: number) =>
+    mix(0x9fa19d, 0xc6c7c1, cloud(x * 6 + 3, z * 6 + h * 4))
   const parts = [
-    painted(new T.ConeGeometry(r, 0.1, 8, 1).rotateY(eighth / 2).translate(0, 9.36, 0), 0xb9bab5),
+    painted(
+      new T.ConeGeometry(r, apex - y, 8, 1, true).rotateY(eighth / 2).translate(0, (apex + y) / 2, 0),
+      lead,
+    ),
   ]
-  for (const i of both)
-    parts.push(
+  for (let k = 0; k < 8; k++) {
+    const open = k === 2 ? 1 : 0
+    const board = [
+      // The board, wider at its foot, and the stay that holds it.
       painted(
-        new T.BoxGeometry(0.56, 0.025, 0.24)
-          .rotateZ(i * 0.16)
-          .rotateY(0.5)
-          .translate(i * 0.62, 9.62, 0.5),
-        0xa9a89f,
+        new T.CylinderGeometry(0.3 / Math.SQRT2, 0.56 / Math.SQRT2, 0.5, 4, 1)
+          .rotateY(Math.PI / 4)
+          .scale(1, 1, 0.045)
+          .rotateX(slope - Math.PI / 2 + 0.02 + 0.3 * open)
+          .translate(0, y + (apex - y) * 0.46 + 0.055 + 0.1 * open, reach * 0.58),
+        lead,
       ),
-    )
+      ...(open ? [bar([0, y + 0.12, reach * 0.8], [0, y + 0.3, reach * 0.74], 0.02, 0x6a6963)] : []),
+    ]
+    for (const g of board) parts.push(g.rotateY(k * eighth))
+  }
   parts.push(
     turned(
       [
-        [0.05, 9.4],
-        [0.05, 9.75],
-        [0, 9.85],
+        [0.05, apex - 0.05],
+        [0.05, apex + 0.12],
+        [0, apex + 0.2],
       ],
       8,
       0x5b5a55,
@@ -552,7 +614,7 @@ function terrace() {
       new T.CylinderGeometry(r, r, y0 - 0.014, 8, 1)
         .rotateY(eighth / 2)
         .translate(0, (y0 - 0.014) / 2, 0),
-      0xa39c8d,
+      0xd2ccbe,
     ),
   ]
   const reach = r * Math.cos(eighth / 2)
@@ -627,7 +689,61 @@ function post(chain: boolean) {
   return fuse(...parts)
 }
 
+// Canvas blinds hung out over the windows toward the avenue (A45560S; A47963
+// has the edge of one on the south-east side).
+const blindTop = 2.84,
+  blindFoot = 2.04,
+  blindOut = 0.98
+function awning() {
+  const half = 1.13,
+    from = wall + 0.1
+  const cloth = (side: number) =>
+    sheet(
+      26,
+      8,
+      (u, v): V3 => {
+        const x = (u - 0.5) * 2 * half,
+          slack = 0.035 * Math.sin(Math.PI * v) * (1 + 0.35 * Math.cos(u * 19))
+        return [
+          x,
+          blindTop + (blindFoot - blindTop) * v - slack - side * 0.004,
+          from + (blindOut - 0.1) * v,
+        ]
+      },
+      (x, y) => {
+        const seam = Math.abs((((x + 5) / 0.38) % 1) - 0.5) > 0.47 ? 0.86 : 1
+        const v = (blindTop - y) / (blindTop - blindFoot)
+        return shade(mix(0xb0774e, 0xd2a678, clamp(0.25 + v + 0.25 * cloud(x * 2, y * 3))), seam)
+      },
+      side > 0,
+    )
+  const parts: T.BufferGeometry[] = [cloth(0), cloth(1)]
+  parts.push(
+    // Hem with its lath, and the roller box under the lintel.
+    slab(0, blindFoot - 0.055, wall + blindOut, 2 * half, 0.06, 0.018, 0xb77f49),
+    slab(0, blindTop - 0.03, wall + 0.07, 2 * half + 0.06, 0.1, 0.1, 0x8d8779),
+  )
+  for (const i of both)
+    parts.push(
+      bar(
+        [i * (half + 0.02), 1.98, wall + 0.08],
+        [i * (half + 0.02), blindFoot - 0.02, wall + blindOut],
+        0.022,
+        0x2f2d2b,
+      ),
+    )
+  return fuse(...parts)
+}
+
 export function diamantaires(_p: Place) {
+  sized(dome.scale, pavilion, dome.rise)
+  group(-dome.x, 0, -dome.z, 0, () => {
+    ironGates()
+    kiosks()
+  })
+  return true
+}
+function pavilion() {
   const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, w = 1, bearing = 0) =>
     relief('diamond-' + key, make, x, y, z, w, 1, 1, 0xffffff, bearing)
   whole('terrace', terrace)
@@ -636,7 +752,7 @@ export function diamantaires(_p: Place) {
     group(0, 0, 0, k * 45, () => {
       const shaded = k > 0 && k < 5
       whole('glass' + (k % 2) + shaded, () => domeGlass(k % 2, shaded))
-      whole('ribs', domeRibs)
+      whole('ribs' + shaded, () => domeRibs(shaded))
       whole('hood', hoodFrame)
       whole('hood-glass', hoodGlass)
       whole('ground', () => ground(outline).translate(0, 0, wall))
@@ -656,6 +772,7 @@ export function diamantaires(_p: Place) {
         whole('window-back' + (show === 'blind'), () => windowBack(show))
         if (show !== 'blind') whole('workshop-' + show, () => workshop(show))
         whole('window-pane', windowPane)
+        if (k > 4) whole('awning', awning)
       }
       group(0, 0, 0, 22.5, () => {
         whole('column', column, 0, 0, dome.corner)
@@ -663,7 +780,6 @@ export function diamantaires(_p: Place) {
         whole('jewel', jewel, 0, 0, dome.corner)
       })
     })
-  group(-dome.x, 0, -dome.z, 0, ironGates)
   // Along the terrace edge on the avenue side, from north-east to south-east.
   const reach = dome.terrace * Math.cos(eighth / 2) - 0.22
   for (const k of [5, 6, 7])
@@ -673,5 +789,4 @@ export function diamantaires(_p: Place) {
         whole('post' + chain, () => post(chain), i * 1.3 - 0.65, 0, reach)
       }
     })
-  return true
 }

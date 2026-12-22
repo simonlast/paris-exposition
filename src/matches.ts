@@ -1,5 +1,5 @@
 import { survey } from './survey.ts'
-import { airspace, flightFloor, walkingEye, type View } from './model.ts'
+import { airspace, eyeLevel, flightFloor, groundHeight, walkingEye, type View } from './model.ts'
 
 // Principal point offset is a fraction of the complete plate height, positive down.
 // A tripod may be lower than walking height. Keep both on the same ground point.
@@ -162,8 +162,8 @@ export const matches: Match[] = [
   {
     id: 'A45534',
     name: 'Britain · front',
-    x: 4.7081,
-    z: -98.8986,
+    x: 5.2081,
+    z: -94.7986,
     y: 1.72,
     yaw: -95.8063,
     pitch: 0.0066,
@@ -177,14 +177,14 @@ export const matches: Match[] = [
   {
     id: 'A45536',
     name: 'Britain · side',
-    x: -11.1635,
-    z: -73.4705,
+    x: -10.6635,
+    z: -69.3705,
     y: 1.72,
     yaw: -55.194,
     pitch: 0.6537,
     fov: 35.2996,
     shift: 0.27225,
-    eye: 1.6208,
+    eye: 1.5113,
     aspect: 1.3473684210526315,
     stop: 0,
     ref: '76',
@@ -210,13 +210,30 @@ export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id
 export function departureHeight(m: Match) {
   return m.flight ? Math.max(Math.min(m.eye, airspace.top - 1), flightFloor(m.x, m.z)) : walkingEye
 }
+// A camera height counts from the street. Over the river stairs a visitor's height
+// counts from the tread, so find the one that puts the eye where the lens was.
+function standpoint({ x, z, eye }: Match) {
+  const lens = eye + groundHeight(x, z)
+  if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.1) return eye
+  let low = eye,
+    high = eye + 8
+  for (let i = 0; i < 40; i++) {
+    const y = (low + high) / 2
+    if (eyeLevel({ x, z, y }) < lens) low = y
+    else high = y
+  }
+  return high
+}
+const widest = 78
 // Stepping into the scene from a photograph: exactly where its camera stood,
-// with a lens that shows all of the plate on a screen of the given shape.
+// with a lens that shows all of the plate on a screen of the given shape. On a
+// tall phone that lens would bend everything towards the corners, so there the
+// sides of a wide plate fall outside.
 export function departure(m: Match, aspect: number) {
   const half = Math.tan((m.fov * Math.PI) / 360) * Math.max(1, m.aspect / aspect)
   return {
-    view: { x: m.x, z: m.z, y: m.eye, ...walkingAxis(m) } as View,
-    fov: (Math.atan(half) * 360) / Math.PI,
+    view: { x: m.x, z: m.z, y: standpoint(m), ...walkingAxis(m) } as View,
+    fov: Math.max(m.fov, Math.min(widest, (Math.atan(half) * 360) / Math.PI)),
   }
 }
 

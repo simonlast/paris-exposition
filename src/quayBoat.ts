@@ -1,11 +1,11 @@
 import { bowSeat } from './bowSeat.ts'
 import { wireEdges } from './wire.ts'
-import { flowerBoxes } from './planter.ts'
+import { flowerBoxes, sprayBoxes } from './planter.ts'
 import { carnationSides } from './carnations.ts'
 import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { group, box, beam, drum, relief, both } from './kit.ts'
+import { group, box, beam, drum, relief, finish, both } from './kit.ts'
 import { berth, type Place } from './model.ts'
 import { waterLevel } from './renderer/riverCamera.ts'
 
@@ -50,6 +50,30 @@ function hull() {
     if (pos.getY(i) < 0.5) pos.setXYZ(i, pos.getX(i) * 0.965, 0, pos.getZ(i) * 0.88)
   }
   g.computeVertexNormals()
+  return g
+}
+
+// A47155S. Under the painted wall the blue barge shows weathered planks and a
+// projecting ledge, down to the water, on the lines of the hull.
+function strake() {
+  const course = (low: number, high: number, out: number) => {
+    const shape = new T.Shape()
+    const r = halfBeam + out
+    shape.moveTo(-15, -r)
+    shape.lineTo(15, -r)
+    shape.absarc(15, 0, r, -Math.PI / 2, Math.PI / 2, false)
+    shape.lineTo(-15, r)
+    shape.absarc(-15, 0, r, Math.PI / 2, Math.PI * 1.5, false)
+    const g = new T.ExtrudeGeometry(shape, { depth: high - low, bevelEnabled: false, curveSegments: 8 })
+    return g.rotateX(-Math.PI / 2).translate(0, low, 0)
+  }
+  const g = mergeGeometries([
+    course(-0.12, 0.13, 0.012),
+    course(0.14, 0.29, 0.024),
+    course(0.3, 0.45, 0.018),
+    course(0.46, 0.545, 0.07),
+  ])!
+  g.clearGroups()
   return g
 }
 
@@ -1278,8 +1302,8 @@ function terrace(y: number, white: boolean) {
   const row = white ? [6, 1.4, -3.2, -7.8, -12.4] : [13.9, 8.6, 3.3, 0.04, -3.22, -6.48]
   const rim = y + (white ? 1.68 : 1.99)
   const radius = white ? 0.88 : 0.79
-  const z = white ? -1.17 : -1.61
-  // Keep an aisle free along the landing side. The turned groups and mixed
+  const z = white ? -1.42 : -1.61
+  // Keep an aisle free, 0.7 m wide between the backs of the chairs. The turned groups and mixed
   // paints on Amours are based on A45420S, with individual seats unlocated.
   for (const [j, x] of row.entries()) {
     const setting = (white ? j : 5 - j) % 3
@@ -1312,7 +1336,7 @@ function terrace(y: number, white: boolean) {
     cafe(
       inside,
       y,
-      1.03,
+      white ? 1.24 : 1.03,
       nearPaint,
       [
         [15, 107, 185],
@@ -1368,12 +1392,16 @@ function deckSlab(length: number, row: number) {
 
 export function quayBoat(p: Place) {
   const { blue, white, red, deck, x, z: offset, angle } = berth(p)
-  const paint = blue ? navy : red ? wine : 0x2d3539
+  const paint = blue ? 0x3d3932 : red ? wine : 0x2d3539
   // Four standard positions in 751 extend the blue boat toward the
   // bridge. Preserve the separation at the other end in A73764X.
   const extra = blue ? 4.8 : 0
   group(x, waterLevel, offset, angle, () => {
     relief('boat-hull', hull, extra / 2, -0.72, 0, 1 + extra / 35, 1.32, 1, paint)
+    if (blue)
+      finish('timber', () => {
+        relief('boat-strake', strake, extra / 2, 0, 0, 1 + extra / 35, 1, 1, 0x6e6556)
+      })
     const right = blue ? stairEdge : 15
     if (white) {
       archedCabin(deck)
@@ -1431,7 +1459,7 @@ export function quayBoat(p: Place) {
           [accessX + 0.77, right],
         ]
         for (const [start, end] of side > 0 ? parts : [[-14.95, right]])
-          flowerBoxes(start, end, deck, side * 2.51, { plant: thinSpray, every: 0.24 })
+          sprayBoxes(start, end, deck, side * 2.51, thinSpray, 0.24)
         // The river side has wire screens instead, in blueTerrace.
         if (side > 0) {
           rails(-14.95, accessX - 0.77, z, deck + stage, false)

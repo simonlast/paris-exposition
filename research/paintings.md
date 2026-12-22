@@ -223,6 +223,32 @@ What was filled or guessed:
 - The lamps' brackets on the west half, mirrored.
 - In the photographs the paint runs almost to the water. The scene keeps a plain blue band of hull below it, because the deck height follows other plates.
 
+## Stained glass of the Dutch pavilion · Richard Roland Holst
+
+`holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/paintings.ts` makes the picture glow as glass does with daylight behind it, and keeps it pale from outside. The drawings do not say which window stood where.
+
+## Flowers over the door of the Horticulture hall
+
+- Plate: Auguste Léon, A46205, 7 September 1925. The 2000 pixel copy of the museum's portal.
+- Method: `tools/horticulture.py` solves the panel's four corners from the camera, lays it flat, evens the light and takes out the plate's grain. No line was drawn and nothing was sharpened.
+- Seen: the whole panel and the word HORTICULTURE. Smaller than about 2 cm the plate shows only colour, so petals are patches.
+
+## Tiles and doors of the North Africa pavilion
+
+- Plates: A47100 and A47101S, Auguste Léon, 24 September 1925. A45444S, Roger Dumas, 16 June 1925. A48006S, Roger Dumas, September 1925. The museum's 2000 pixel copies.
+- Method: `tools/maghreb.py` lays each piece flat from its corners and takes out the plate's grain.
+- Tunisia's door: the left column is copied and mirrored, because the right one lies half in shadow. The roundel of the name board is copied from the right. The seven letters are redrawn on strokes measured between the leaves.
+- Tunisia's window: as photographed, except the foot, which palms hide. An inscription there is lost. Small squares from the clear corner stand in for it.
+- Algeria's tile: redrawn from the average of twelve tiles and their mirror images. Its finer lines are lost in the plate.
+- Morocco's bronze door: as photographed, without the scratch and with even light.
+
+## Glazes and boards of Indochina, Colonial Art and the flower court
+
+- Plates: A45449, A45446S, A45445S, A45447S and A46202 for Indochina, A46139S and A46140S for the stained glass of Colonial Art, A46203S and A46204S for the vase of the flower bed, A48001S for the road jar. Musée départemental Albert-Kahn.
+- Method: `tools/asie.py`, `tools/colonial.py` and `tools/court.py` lay each piece flat or unroll it, average the plates and take out grain and light. No line was drawn.
+- Seen: about a third of each jar. The strip goes round three or four times, with its ends melted together.
+- The window of Colonial Art is seen through the open door, so its lower right part is hidden. That part stays as dark as the plate shows it.
+
 ## The choir of the village church · Denis, Desvallières, Marret, De Maistre
 
 `tools/egliseMurals.py`, hung by `src/albert/egliseArt.ts`. Plate II-25 of the official report, photograph by Marc Vaux. Measurements and what was filled in: [the church](atlas/eglise.md#the-painted-choir). The plate has a coarse screen and one tone. Only the screen is taken out. Nothing is sharpened and no colour is guessed, so all pictures keep one warm grey.

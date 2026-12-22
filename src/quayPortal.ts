@@ -434,6 +434,7 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
   mat.vertexColors = true
   mat.color.setRGB(0.96, 0.95, 0.925)
   mat.normalScale.setScalar(0.42)
+  mat.userData.toned = [0.47, 0.46, 0.43]
   mat.onBeforeCompile = (s) => {
     s.vertexShader =
       'varying vec3 localPosition;\n' +

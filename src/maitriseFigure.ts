@@ -153,14 +153,14 @@ function figure() {
 }
 // The same type at another size, standing on its own small block. A45499S.
 export function carvedFigure(s: number) {
-  box(0, 0, 0, 0.968 * s, 0.48 * s, 0.96 * s, 0xb8ac94)
-  box(-0.161 * s, 0.48 * s, 0, 0.208 * s, 2.399 * s, 0.53 * s, 0xede4ce)
-  relief('maitrise-figure', figure, 0, 0, 0, s, s, s, 0xe9e1ce)
+  box(0, 0, 0, 0.968 * s, 0.48 * s, 0.96 * s, 0xd0cabd)
+  box(-0.161 * s, 0.48 * s, 0, 0.208 * s, 2.399 * s, 0.53 * s, 0xf0ebdf)
+  relief('maitrise-figure', figure, 0, 0, 0, s, s, s, 0xefeade)
 }
 export function maitriseFigure() {
   group(gardenFigure.x, 0, gardenFigure.z, 0, () => {
-    box(0, 0, 0, 0.968, 0.48, 0.96, 0xb8ac94)
-    box(-0.161, 0.48, 0, 0.208, 2.399, 0.53, 0xede4ce)
-    relief('maitrise-figure', figure, 0, 0, 0, 1, 1, 1, 0xe9e1ce)
+    box(0, 0, 0, 0.968, 0.48, 0.96, 0xd0cabd)
+    box(-0.161, 0.48, 0, 0.208, 2.399, 0.53, 0xf0ebdf)
+    relief('maitrise-figure', figure, 0, 0, 0, 1, 1, 1, 0xefeade)
   })
 }

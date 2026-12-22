@@ -28,6 +28,8 @@ type Zonal = {
   height?: number
   dark?: Rgb
   fresh?: Rgb
+  // Colour of the leaf's edge, for variegated kinds.
+  margin?: Rgb
   lean?: number
 }
 // Zonal pelargonium, about 45 cm across and 40 cm high before scaling. The
@@ -42,6 +44,7 @@ export function pelargonium(
     height = 0.3,
     dark = [0.08, 0.12, 0.06],
     fresh = [0.29, 0.355, 0.195],
+    margin,
     lean = 1,
   }: Zonal = {},
 ) {
@@ -84,6 +87,7 @@ export function pelargonium(
         lobes: 7,
         cup: 0.16 - 0.22 * age,
         cut: 0.17,
+        ...(margin && old > 0.12 ? { margin: mix(c, margin, 0.55 + 0.45 * w.rnd()) } : {}),
       })
     }
     if (k >= heads) continue
@@ -322,7 +326,7 @@ export function nasturtium(w: Weave) {
       cut: 0.06,
     })
   }
-  const flowers = w.coarse > 9 ? 5 : w.coarse > 1 ? 15 : 20
+  const flowers = w.coarse > 20 ? 6 : w.coarse > 9 ? 10 : w.coarse > 1 ? 15 : 20
   for (let i = 0; i < flowers; i++) {
     w.part(2, i)
     const a = i * 2.39996 + 1,
@@ -810,9 +814,7 @@ export function edging(w: Weave) {
 
 // Golden feather, the yellow-green feverfew that gardeners clip into bands: a
 // close cushion of small cut leaves, 15 cm high. A47172, round the dark beds.
-export function feather(w: Weave) {
-  const dark: Rgb = [0.3, 0.33, 0.1],
-    fresh: Rgb = [0.7, 0.71, 0.31]
+export function feather(w: Weave, dark: Rgb = [0.3, 0.33, 0.1], fresh: Rgb = [0.7, 0.71, 0.31]) {
   const tufts = 34
   for (let k = 0; k < tufts; k++) {
     w.part(1, k)

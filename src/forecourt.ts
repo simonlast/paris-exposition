@@ -139,27 +139,28 @@ function pennants(h: number, odd: number) {
 }
 
 // The two lawns before the gate. The point beside the pavement and the edge
-// along it are measured in 696 and A46137S, which agree to half a metre. The
+// along it are measured in 696 and A46137S, which agree to half a metre.
+// The western lamp stands on the paving before the grass (A46137S). The
 // round end by the cedar is read from 696 alone, the far ends from the plan.
 const gateLawns: Record<string, [x: number, z: number][]> = {
   west: [
-    [-9.4, -197.3],
-    [-9.5, -237],
+    [-13.6, -193.6],
+    [-10.9, -237],
     [-28, -237],
-    [-28, -214],
-    [-17, -201.8],
-    [-15.4, -198.6],
-    [-13, -196.9],
+    [-30.7, -209.5],
+    [-19.7, -197.3],
+    [-18.1, -194.1],
+    [-15.7, -192.4],
   ],
   east: [
-    [14.3, -198.2],
-    [15.2, -195.8],
-    [18.2, -194.4],
-    [21.5, -194.5],
-    [23.9, -195.6],
-    [25, -198.2],
-    [28, -203.3],
-    [30, -205.6],
+    [11.6, -193.7],
+    [12.5, -191.3],
+    [15.5, -189.9],
+    [18.8, -190],
+    [21.2, -191.1],
+    [22.3, -193.7],
+    [25.3, -198.8],
+    [27.3, -201.1],
     [30, -237],
     [14.3, -237],
   ],
@@ -220,21 +221,21 @@ export function forecourtGarden() {
       tallLamp(m.x, m.z)
     }
   for (const { x, z } of forecourt.lamps) avenueLamp(x, z)
-  streetLamp(36.9, -209.4)
+  streetLamp(34.2, -204.9)
   // By the kiosk beside Italy, in A45525.
-  streetLamp(-24.8, -138.9)
+  streetLamp(-24.1, -135)
   // Beside the first western lamp, as in A46137S and A46138S.
-  changeSign(-7, -205, 2.6, 38)
-  writtenBoard(-10, -201.8, 38)
-  postcards(-11.5, -204.3, 60)
+  changeSign(-12.3, -198.4, 2.6, 38)
+  writtenBoard(-15.75, -195, 38)
+  postcards(-16.3, -199.1, 60)
   // CNAM-III-5: a clipped box at the far foot of the last gateway and a low iron
   // fence before it. The fence ends short of the next gateway, to leave a way in.
-  hedge(37.8, -202.35, 1.7, 1.25, 1, 0)
+  hedge(35.1, -197.85, 1.7, 1.25, 1, 0)
   const line = [
-    [43, -204.8],
-    [30.2, -204.75],
-    [28.3, -202.8],
-    [25.4, -197.9],
+    [40.3, -200.3],
+    [27.5, -200.25],
+    [25.6, -198.3],
+    [22.7, -193.4],
   ]
   for (let i = 1; i < line.length; i++) pickets(line[i - 1], line[i])
   for (const [key, line] of Object.entries(gateLawns)) {
@@ -243,44 +244,12 @@ export function forecourtGarden() {
   }
 }
 
-// 696 shows closed crowns, 17 to 21 m high, on both sides behind the gate.
-// They hide Belgium from the Grand Palais and stop just behind the ironwork.
-// Trunks are inferred: rows along the Cours-la-Reine drive, then the ground
-// between the gate and the pavilions.
+// The rows on both sides behind the gate, 17 to 21 m high in 696, are in
+// northTrees.ts.
 export function forecourtTrees(): Planting[] {
   const trees: Planting[] = []
-  const open = (x: number, z: number, r: number) =>
-    [0, 1, 2, 3, 4, 5, 6, 7].every((k) =>
-      clearGround(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)),
-    )
-  function row(offset: number, a: number, b: number, shift: number) {
-    for (let x = a + shift, i = 0; x < b; x += 6.9, i++) {
-      const seed = x * 0.37 + offset
-      const u = x + 1.5 * (wave(seed) - 0.5),
-        v = -156 - 0.1 * u + offset + 1.1 * (wave(seed + 5) - 0.5)
-      if (!open(u, v, 1.5)) continue
-      // A47920 looks north-west from here with nothing in its way.
-      if (u > 10 && u < 36 && v > -166) continue
-      const r = wave(seed + 11)
-      trees.push({
-        x: u,
-        z: v,
-        height: 17.2 + 3.6 * r,
-        width: 0.88 + 0.14 * wave(seed + 3),
-        angle: 6.283 * wave(seed + 7),
-      })
-    }
-  }
-  // South of the drive, before Belgium. Then three rows north of it.
-  row(7.2, 37, 62, 0)
-  row(-7, 24, 62, 2.2)
-  row(-14.2, 31, 45, 0)
-  row(-21.4, 38, 45, 0)
-  // The same rows beyond Italy and the clock tower.
-  // The curved end of the Grand Palais stands close behind them.
-  row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
-  trees.push({ x: -11.3, z: -198.7, height: 16, width: 0.84, angle: 1.1, airy: true })
+  trees.push({ x: -16.4, z: -192.3, height: 14.6, width: 1.02, angle: 1.1, airy: true })
   // The cedar that spreads over the lawn in 696.
   trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
   return trees
