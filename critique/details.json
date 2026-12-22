@@ -6182,5 +6182,135 @@
       "name": "Roof edge and beam",
       "box": [0.14, 0.03, 0.95, 0.34]
     }
+  ],
+  "A47916S": [
+    {
+      "name": "Carved door and grilles",
+      "box": [0.55, 0.44, 0.96, 0.88]
+    },
+    {
+      "name": "Lettering",
+      "box": [0.6, 0.48, 0.86, 0.62]
+    },
+    {
+      "name": "Painted group over the door",
+      "box": [0.6, 0.28, 0.88, 0.48]
+    },
+    {
+      "name": "White house behind",
+      "box": [0.2, 0.34, 0.52, 0.8]
+    },
+    {
+      "name": "Near trunk and boughs",
+      "box": [0.02, 0.05, 0.36, 0.95]
+    },
+    {
+      "name": "Ground, chairs and shrubs",
+      "box": [0.02, 0.74, 0.6, 0.98]
+    }
+  ],
+  "CNAM-II-73": [
+    {
+      "name": "Tall doorway",
+      "box": [0.15, 0.2, 0.46, 0.62]
+    },
+    {
+      "name": "Bands of brick",
+      "box": [0.42, 0.12, 0.74, 0.5]
+    },
+    {
+      "name": "Steps",
+      "box": [0.1, 0.56, 0.7, 0.75]
+    },
+    {
+      "name": "Corner and side wall",
+      "box": [0.6, 0.4, 0.95, 0.72]
+    },
+    {
+      "name": "Leaves overhead",
+      "box": [0.36, 0.02, 0.98, 0.36]
+    },
+    {
+      "name": "Ground and tub",
+      "box": [0.02, 0.62, 0.8, 0.98]
+    }
+  ],
+  "CNAM-II-79": [
+    {
+      "name": "Loggia arches",
+      "box": [0.14, 0.45, 0.42, 0.93]
+    },
+    {
+      "name": "Upper windows and eaves",
+      "box": [0.24, 0.05, 0.58, 0.45]
+    },
+    {
+      "name": "Climbers on the wall",
+      "box": [0.4, 0.4, 0.72, 0.93]
+    },
+    {
+      "name": "Stair and curved wall",
+      "box": [0.62, 0.32, 0.92, 0.98]
+    },
+    {
+      "name": "Side with the roof edge",
+      "box": [0.54, 0.03, 0.88, 0.45]
+    },
+    {
+      "name": "Trees and mast at the left",
+      "box": [0.0, 0.05, 0.24, 0.9]
+    }
+  ],
+  "A45553": [
+    {
+      "name": "Stair wall and steps",
+      "box": [0.52, 0.6, 0.92, 0.98]
+    },
+    {
+      "name": "Climbers and flowers",
+      "box": [0.26, 0.24, 0.72, 0.8]
+    },
+    {
+      "name": "Relief and arched door",
+      "box": [0.5, 0.04, 0.8, 0.46]
+    },
+    {
+      "name": "Upper windows and shutters",
+      "box": [0.14, 0.0, 0.48, 0.32]
+    },
+    {
+      "name": "Loggia arches",
+      "box": [0.0, 0.42, 0.28, 0.82]
+    },
+    {
+      "name": "Bed at the foot",
+      "box": [0.05, 0.76, 0.68, 0.97]
+    }
+  ],
+  "A47119S": [
+    {
+      "name": "Fountain and its statue",
+      "box": [0.02, 0.44, 0.28, 0.92]
+    },
+    {
+      "name": "Arcade",
+      "box": [0.6, 0.24, 0.84, 0.56]
+    },
+    {
+      "name": "Danish brick wall",
+      "box": [0.8, 0.18, 0.99, 0.64]
+    },
+    {
+      "name": "Garden chairs",
+      "box": [0.52, 0.62, 0.99, 0.98]
+    },
+    {
+      "name": "Small trees and climbers",
+      "box": [0.12, 0.24, 0.62, 0.8]
+    },
+    {
+      "name": "Shutter and wall",
+      "box": [0.0, 0.0, 0.32, 0.6]
+    }
   ]
 }
