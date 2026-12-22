@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { both, group, box, beam } from './kit.ts'
+import { both, group, box as part, beam, finish } from './kit.ts'
 
 // Éditions Albert Lévy, plot 55. The sign and balcony face the river in
 // A45420S. The side elevation and undercroft are visible in A73764X.
@@ -14,8 +14,14 @@ const frame = 0x878278,
   shadow = 0x413c38,
   infill = 0xe9dfc9,
   board = 0xb1aca3,
-  fresh = 0xafa492,
+  fresh = 0xb9a583,
   glass = 0x3c4246
+// All the framing is timber. Left to its colour, grey wood would be laid out
+// in courses like stone.
+function box(...[x, y, z, w, h, d, color]: Parameters<typeof part>) {
+  if (color === infill || color === glass) part(x, y, z, w, h, d, color)
+  else finish('timber', () => part(x, y, z, w, h, d, color))
+}
 
 // A45420S x=150…536, y=535…619. Condensed block capitals, without
 // accents on the photographic lettering. Units are twentieths of cap height.
@@ -172,9 +178,9 @@ export function quayHall(scene: T.Scene) {
     box(0, 6.11, 70.27, width - 0.18, 0.15, 10.1, shadow)
     for (const side of both) {
       for (let j = 0; j < 27; j++)
-        box(side * 5.94, 6.11, 70.27 + (j - 13) * 0.39, 0.41, 0.15, 0.126, 0x877d70)
+        box(side * 5.94, 6.11, 70.27 + (j - 13) * 0.39, 0.41, 0.15, 0.126, 0x988771)
       for (let j = 0; j < 31; j++)
-        box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0x877d70)
+        box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0x988771)
     }
     box(0, 6.26, 70.27, width + 0.72, 0.19, 11.11, fresh)
 
@@ -202,7 +208,7 @@ export function quayHall(scene: T.Scene) {
 
     // Guardrail over the Seine and short returns to the wall.
     function rail(span: number) {
-      box(0, 0.02, 0, span, 0.22, 0.19, 0x928b7f)
+      box(0, 0.02, 0, span, 0.22, 0.19, 0xa8987c)
       box(0, 1.11, 0, span, 0.092, 0.145, fresh)
       const count = Math.round(span / 0.226)
       for (let j = 0; j <= count; j++)
@@ -213,7 +219,7 @@ export function quayHall(scene: T.Scene) {
           0.056,
           0.9,
           0.078,
-          j % 7 === 3 ? 0x897f72 : j % 3 ? 0x978d7d : 0xaba090,
+          j % 7 === 3 ? 0x9c8b6e : j % 3 ? 0xb09c78 : 0xbaa684,
         )
     }
     group(0, 0, 61.1, 0, () => rail(width - 0.22))
