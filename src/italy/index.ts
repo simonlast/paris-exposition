@@ -1,3 +1,4 @@
+import { movesAlone, whenSeen } from '../renderer/joined.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Form } from '../cours/form.ts'
@@ -70,6 +71,8 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
   filling.applyMatrix4(frame)
   hall.name = 'Italy · hall'
   scene.add(filling, hall, left, right)
+  movesAlone(left)
+  movesAlone(right)
   swing(0)
   // Nobody sees the hall while the doors are shut. They open for whoever comes
   // up to them, and the hall is drawn only then.
@@ -124,8 +127,7 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
       swing(Math.min(1, Math.max(0, ajar.value + Math.sign(want - ajar.value) * step * 0.9)))
   }
   const back = plan.back - 3
-  for (const mesh of scene.children)
-    if (mesh.name === 'Italy · travertine') mesh.onBeforeRender = (_r, _s, camera) => watch(camera)
+  for (const mesh of scene.children) if (mesh.name === 'Italy · travertine') whenSeen(mesh, watch)
   // Medallions on the piers, the Victories, their gilded parts and a lion head.
   keptReliefs()?.forEach(({ geometry, matrix }, k) => {
     const material = materials[k === 3 ? 'gilt' : 'marble']
