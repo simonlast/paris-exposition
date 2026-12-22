@@ -8,10 +8,10 @@
 
 **Tourisme · Clock tower** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 22 | 24 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-6/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 22 | 24 | 22 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -23,10 +23,10 @@
 
 **Porte d’honneur · Outer pair** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-5/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 36 | 37 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-5/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-III-5/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 36 | 37 | 33 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -57,14 +57,51 @@ layout 3 · shape 2.5 · art 3.5 · materials 2 · planting 3.5 · light 2 · be
 
 **Next:** Find out which gate, and which side, the photograph shows.
 
+## 696
+
+**Porte d’honneur · From above** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/696/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 42 | 44 | 43 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Pillars of the gate, both rows: the photograph shows slender shafts with deep fluting and bright, glassy stepped tops made of separate tiers with light and dark between them. The scene has heavier shafts with blunt, solid grey stone caps and weak, streaky fluting.
+2. Middle left, beyond the gate: the photograph shows the open avenue running on past the left trees to the bridge, lined with small buildings. In the scene the left trees spread further right and hide it, and pale blocks and river wall show where the avenue should be.
+3. Foreground planting: the photograph has a broad, dark, layered conifer at bottom centre and a tall feathery one in front of the right-hand screens. The scene has a small sparse tree with a bare trunk, and a round leafy ball on a stick at right; the lawn is flat bright green.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+2. The bronze horses and a corner of the Grand Palais fill the right edge, melted into one smooth mass. The photograph has only trees, roofs and sky there.
+3. Two large, dark, layered conifers frame the forecourt. The scene has a see-through stick tree and a small round broadleaf.
+4. The gates: dark recessed or barred openings under deep, wide figure panels. The nearest gate in the scene is a blank grey slab with a black square, and the others are empty holes under small blurred reliefs.
+5. Dense dark walls of foliage on both sides make the pale pillars stand out. The scene has a few round crowns with bare ground below, and cold grey pillars on whitish paving.
+6. The Italian pavilion has a large side doorway and a long flag draped across the front. The scene hides one behind a tree and lacks the other, and striped masts stand where the photograph has a thin pole.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bridge, shops and dome | fail | fail | Smooth pale units without the deep shadows between the uprights. |
+| Italian pavilion | fail | fail | A tree covers the side doorway, and the brick is a fine printed streak. |
+| Clock tower | fail | fail | Melted bronze horses where the photograph has sky. |
+| Right row of pillars and screens | fail | fail | Both gateways are empty holes. |
+| Left pillars and frieze | fail | fail | The nearest gate is a flat grey slab with a black square. |
+| Conifer, road and lawn | fail | fail | Giant flat green polygons. |
+
+**Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+
 ## A46137S
 
 **Tourisme · Across the gate** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 45 | 43 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46137S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 45 | 43 | 49 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -95,51 +132,14 @@ layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 
 **Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
 
-## 696
-
-**Porte d’honneur · From above** · matters 5 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 42 | 44 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Pillars of the gate, both rows: the photograph shows slender shafts with deep fluting and bright, glassy stepped tops made of separate tiers with light and dark between them. The scene has heavier shafts with blunt, solid grey stone caps and weak, streaky fluting.
-2. Middle left, beyond the gate: the photograph shows the open avenue running on past the left trees to the bridge, lined with small buildings. In the scene the left trees spread further right and hide it, and pale blocks and river wall show where the avenue should be.
-3. Foreground planting: the photograph has a broad, dark, layered conifer at bottom centre and a tall feathery one in front of the right-hand screens. The scene has a small sparse tree with a bare trunk, and a round leafy ball on a stick at right; the lawn is flat bright green.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
-
-1. A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
-2. The bronze horses and a corner of the Grand Palais fill the right edge, melted into one smooth mass. The photograph has only trees, roofs and sky there.
-3. Two large, dark, layered conifers frame the forecourt. The scene has a see-through stick tree and a small round broadleaf.
-4. The gates: dark recessed or barred openings under deep, wide figure panels. The nearest gate in the scene is a blank grey slab with a black square, and the others are empty holes under small blurred reliefs.
-5. Dense dark walls of foliage on both sides make the pale pillars stand out. The scene has a few round crowns with bare ground below, and cold grey pillars on whitish paving.
-6. The Italian pavilion has a large side doorway and a long flag draped across the front. The scene hides one behind a tree and lacks the other, and striped masts stand where the photograph has a thin pole.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Bridge, shops and dome | fail | fail | Smooth pale units without the deep shadows between the uprights. |
-| Italian pavilion | fail | fail | A tree covers the side doorway, and the brick is a fine printed streak. |
-| Clock tower | fail | fail | Melted bronze horses where the photograph has sky. |
-| Right row of pillars and screens | fail | fail | Both gateways are empty holes. |
-| Left pillars and frieze | fail | fail | The nearest gate is a flat grey slab with a black square. |
-| Conifer, road and lawn | fail | fail | Giant flat green polygons. |
-
-**Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
-
 ## CNAM-II-10
 
 **Porte d’honneur · From inside** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-10/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 33 | 33 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-10/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-10/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 33 | 33 | 15 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -174,10 +174,10 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 
 **Italy** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 56 | 53 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45525/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 56 | 53 | 55 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -189,10 +189,10 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 
 **Italy · Front and brickwork in June** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 60 | 60 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45523S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 60 | 60 | 59 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -204,10 +204,10 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 
 **Italy · Corner** · matters 3 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 17 | 16 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-80/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 17 | 16 | 14 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -219,10 +219,10 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 
 **Italy · Front in low winter sun** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47919S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 65 | 67 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47919S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47919S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 65 | 67 | 66 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -234,10 +234,10 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 
 **Britain · side** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45536/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 70 | 70 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45536/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45536/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 70 | 70 | 71 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -249,10 +249,10 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 
 **Britain · front** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 60 | 59 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45534/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 60 | 59 | 60 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -260,11 +260,38 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 2. Thin dark vertical lines run down the front wall from the cornice to the arch and past the coat of arms. The photograph shows smooth, plain plaster there.
 3. The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them.
 
+## A45626S
+
+**Halte-relais · Café and sign tower** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 33 |
+
+## A45693S
+
+**Porte d’Orsay · Boileau** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 42 |
+
+## CNAM-II-51
+
+**Halte-relais · Café and terrace** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-51.webp" width="300" alt="Photograph CNAM-II-51"> | <img src="../../critique/pictures/CNAM-II-51/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 45 |
+
 ## pc-gate-above
 
 **Porte d’honneur · From the Petit Palais** · matters 5 of 5
 
-| Photograph | release 9 |
-|---|---|
-| <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 49 |
+| Photograph | release 9 | release 12 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 49 | 51 |
