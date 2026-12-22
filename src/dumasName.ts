@@ -358,7 +358,7 @@ export function grille(mold: Mold) {
             ([u, v]) =>
               new T.Vector3(x + pitch * (0.14 + 0.72 * u), rails[index] + 0.002 + h * v, -0.604),
           ),
-          0.0019,
+          0.0027,
           4,
         )
       }
