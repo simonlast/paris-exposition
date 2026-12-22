@@ -68,8 +68,17 @@ export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
 export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const random = lcg(7919)
   const sites: [number, number, number, number][] = []
-  const plant = (x: number, z: number, h: number) =>
-    sites.push([x + random() * 3 - 1.5, z + random() * 3 - 1.5, h * (0.8 + 0.4 * random()), random()])
+  const plant = (x: number, z: number, h: number) => {
+    const site: (typeof sites)[number] = [
+      x + random() * 3 - 1.5,
+      z + random() * 3 - 1.5,
+      h * (0.8 + 0.4 * random()),
+      random(),
+    ]
+    // Open paving in front of the Porte de la Concorde (A47212S).
+    if (x > 345 && x < 480 && z > -204 && z < -110) return
+    sites.push(site)
+  }
   // Champs-Élysées gardens, behind the palaces and out to the square.
   for (let z = -474; z < -416; z += 10)
     for (let x = -590; x < 400; x += 10.5) if (random() < 0.72 && Math.abs(x + 6) > 22) plant(x, z, 17)
