@@ -710,6 +710,9 @@ function nave(f: Form) {
     // Pale ground behind the lip, lit from above.
     f.use('plaster', 0xf2d9ae)
     level(f, inner, inner - s * 0.3, near, far, g.lip + 0.01, 1)
+    // Whitewash over the cotton, seen by the daylight only.
+    f.use('plaster', 0xe6e2d8)
+    along(f, inner, near, far, g.lip, 7.6, -s)
   }
   for (const z of g.piers) for (const s of both) pier(f, s, z)
 }
