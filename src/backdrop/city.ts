@@ -1,9 +1,12 @@
 import * as T from 'three'
 import { closeCity } from '../kit.ts'
-import { tussockGLSL, tussocks } from '../bedding.ts'
+import { tuftLOD, tussockGLSL, tussocks } from '../bedding.ts'
+import { scans } from '../ground/masonry.ts'
+import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
+import { gardens } from '../meadow.ts'
 import { geometry, surveyed } from './paris.ts'
 
 // The picture holds baked light and turf. A second one holds metres from the
@@ -43,6 +46,29 @@ const streets = `
   diffuseColor.rgb=mix(setts,pale,walk);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.30),kerb*.7);
   diffuseColor.rgb=mix(diffuseColor.rgb,earth,1.-smoothstep(-5.1,-4.5,road));
+  // Between the lawns of the palace gardens lie pale gravel in the open and
+  // trodden dark earth with moss below the trees (A47891, A47191S).
+  float away=length(vViewPosition);
+  float garden=(1.-smoothstep(-5.6,-5.,road))*(1.-beyond), under=1.-smoothstep(.5,.92,plate.r);
+  vec2 gx=dFdx(vGround), gy=dFdy(vGround);
+  float bare=0., lawn=0.; vec3 tread=vec3(0.);
+  if(garden>0.) {
+    float damp=clamp(under*(.75+.7*noise2(other*.33))+.55*smoothstep(.12,.45,plate.g),0.,1.);
+    vec3 gravel=vec3(.27,.243,.2)*(.82+.36*patches), soil=mix(vec3(.108,.086,.06),vec3(.082,.084,.046),noise2(askew*.5));
+    tread=mix(gravel,soil,damp)*(.86+.28*grain);
+    #ifdef SCANS
+    if(away<60.) {
+      bare=garden*(1.-smoothstep(25.,60.,away));
+      Ground stones=hexGround(vGround,gx,gy,STONES), sand=hexGround(vGround*1.37,gx*1.37,gy*1.37,SAND);
+      float strewn=smoothstep(.45,.85,stones.height+.5*noise2(other*1.9)-.5*damp)*mix(1.,.55,damp);
+      vec3 near=mix(soil*sand.colour/vec3(.39,.345,.275),mix(gravel,soil*2.,.6*damp)*stones.colour/vec3(.385,.347,.285),max(strewn,1.-damp));
+      tread=mix(tread,near,bare);
+      groundTilt=mix(sand.tilt*1.2,stones.tilt,max(strewn,1.-damp))*bare;
+      groundCavity=mix(1.,.55+.45*smoothstep(0.,.5,mix(sand.height,stones.height,max(strewn,1.-damp))),bare);
+    }
+    #endif
+    diffuseColor.rgb=mix(diffuseColor.rgb,tread,garden);
+  }
   float tuft=noise2(vGround*.9)*.45+noise2(vGround*.17)*.35+noise2(vGround*4.1)*.2;
   // The same grass as the gardens of the site, with thatch where blades stand.
   // Most of the city is street, so work it out only on lawns.
@@ -50,13 +76,17 @@ const streets = `
   vec3 facing=normalize(vNormal);
   if(plate.g>.2) {
     vec4 sod=tussock(vGround);
-    float away=length(vViewPosition), steep=smoothstep(.25,.8,abs(dot(facing,normalize(vViewPosition))));
-    vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*shoots(vGround)*vec3(.72,.8,.68);
-    vec3 crown=vec3(.147,.158,.07)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
-    vec3 grass=mix(thatch,crown,smoothstep(3.,mix(17.,24.,steep),away))*grassTone(sod,1.);
-    float lawn=smoothstep(.56,.62,plate.g+.3*(sod.x-.5)+.1*(tuft-.5)+.34*(shoots(vGround)-.72));
+    float fallen=shoots(vGround,gx,gy);
+    float steep=smoothstep(.25,.8,abs(dot(facing,normalize(vViewPosition))));
+    vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*fallen*vec3(.72,.8,.68);
+    vec3 crown=vec3(.134,.159,.066)*mix(1.,fallen/SHOOTS,.8)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
+    vec3 grass=mix(thatch,crown,smoothstep(1.5,mix(11.,17.,steep),away))*grassTone(sod,1.);
+    grass=mix(grass,tread*mix(.7,1.,fallen),.5*under*garden*(1.-smoothstep(.3,.55,sod.w)));
+    lawn=smoothstep(.56,.62,plate.g+.16*(sod.x-.5)+.1*(tuft-.5)+.3*(fallen-.72));
+    groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
+  if(overSite>.5 && max(lawn,garden*smoothstep(.55,.75,under+.5*(patches-.5)))<.5) discard;
   diffuseColor.rgb*=mix(.34,1.12,plate.r);
 `
 
@@ -81,30 +111,65 @@ export function city(scene: T.Scene) {
     if (!part.mirrored) mesh.layers.set(closeCity)
   }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
-  const paving = new T.MeshStandardMaterial({
-    roughness: 0.95,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -8,
-  })
-  paving.customProgramCacheKey = () => 'paris-streets'
-  paving.onBeforeCompile = (s) => {
-    s.uniforms.plan = { value: plan.picture }
-    s.uniforms.tussocks = { value: tussocks() }
-    s.uniforms.kerbs = { value: plan.kerbs }
-    s.uniforms.outskirts = { value: plan.outskirts }
-    s.vertexShader =
-      'varying vec2 vGround;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGround=position.xz;')
-    s.fragmentShader =
-      'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
-      'float soft;\n#define TUFT_LOD(s) max(0.,log2(soft*256./(s)))\n' +
-      tussockGLSL +
-      pulseGLSL +
-      s.fragmentShader
-        .replace('#include <color_fragment>', streets)
-        .replace('#include <opaque_fragment>', distantAir())
+  const streetFinish = (overSite: number) => {
+    const paving = new T.MeshStandardMaterial({
+      roughness: 0.95,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -8,
+    })
+    paving.customProgramCacheKey = () => 'paris-streets'
+    paving.onBeforeCompile = (s) => {
+      const { maps } = scans
+      if (maps) {
+        s.uniforms.groundColour = { value: maps.groundColour }
+        s.uniforms.groundRelief = { value: maps.groundRelief }
+      }
+      s.uniforms.overSite = { value: overSite }
+      s.uniforms.plan = { value: plan.picture }
+      s.uniforms.tussocks = { value: tussocks() }
+      s.uniforms.kerbs = { value: plan.kerbs }
+      s.uniforms.outskirts = { value: plan.outskirts }
+      s.vertexShader =
+        'varying vec2 vGround;\n' +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\n vGround=position.xz;',
+        )
+      s.fragmentShader =
+        'varying vec2 vGround; uniform float overSite; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
+        (maps
+          ? `#define SCANS\n#define STONES ${layer('gravel')}\n#define SAND ${layer('sand')}\n${scanPars}${hexTiling}`
+          : '') +
+        'float soft, groundCavity=1.; vec2 groundTilt=vec2(0.);\n' +
+        tuftLOD('soft') +
+        tussockGLSL +
+        pulseGLSL +
+        s.fragmentShader
+          .replace('#include <color_fragment>', streets)
+          .replace(
+            '#include <normal_fragment_maps>',
+            'normal=normalize(normal-.9*(viewMatrix*vec4(groundTilt.x,0.,groundTilt.y,0.)).xyz);',
+          )
+          .replace(
+            '#include <aomap_fragment>',
+            '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=groundCavity;',
+          )
+          .replace('#include <opaque_fragment>', distantAir())
+    }
+    return paving
   }
-  add(geometry(plan.ground), paving, 'Paris streets').position.y = 0.03
+  add(geometry(plan.ground), streetFinish(0), 'Paris streets').position.y = 0.03
+  // The survey stops at the edge of the site, which cuts through the palace
+  // gardens. Lay their turf and shaded earth over the gravel on this side.
+  const strips = new T.BufferGeometry()
+  const corners = gardens.flatMap(([x0, x1, , z1]) => {
+    const [w, e] = [Math.max(x0, -240), Math.min(x1, 374)]
+    return [w, 0, -196 - 0.1 * w, w, 0, z1, e, 0, z1, e, 0, -196 - 0.1 * e]
+  })
+  strips.setAttribute('position', new T.Float32BufferAttribute(corners, 3))
+  strips.setAttribute('normal', new T.Float32BufferAttribute(Array(8).fill([0, 1, 0]).flat(), 3))
+  strips.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
+  add(strips, streetFinish(1), 'Palace lawns').position.y = 0.03
   countryside(scene)
 }

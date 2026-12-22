@@ -710,14 +710,27 @@ function quickset(w: Weave) {
         if (!w.keep()) continue
         const at = along(twig, (j + w.rnd()) / leaves)
         const e = j * 2.4 + i
-        const point = at.d.clone().multiplyScalar(0.9).add(V(Math.cos(e), 0.25 + w.jit(0.5), Math.sin(e))).normalize()
+        const point = at.d
+          .clone()
+          .multiplyScalar(0.9)
+          .add(V(Math.cos(e), 0.25 + w.jit(0.5), Math.sin(e)))
+          .normalize()
         const face = V(w.jit(0.6) + 0.5 * Math.cos(b), 1, w.jit(0.6) + 0.5 * Math.sin(b)).normalize()
         // Light reaches the two faces and the top.
         const access = 0.1 + 0.9 * smooth(2.6 * Math.abs(at.p.z) - 0.2 + 0.75 * (at.p.y / 1.2) ** 2.5)
         const young = w.rnd()
         const c = mix(dark, fresh, 0.55 * young * young + 0.45 * t ** 5 * w.rnd())
         const size = 0.8 + 0.45 * w.rnd()
-        w.oval(at.p, point, face, 0.043 * size, 0.02 * size, c, access * (w.coarse > 1 ? 0.72 : 1), 0.15 + 0.3 * t)
+        w.oval(
+          at.p,
+          point,
+          face,
+          0.043 * size,
+          0.02 * size,
+          c,
+          access * (w.coarse > 1 ? 0.72 : 1),
+          0.15 + 0.3 * t,
+        )
       }
     }
   }
@@ -1246,13 +1259,18 @@ function sward(w: Weave) {
       h = (0.024 + 0.018 * w.rnd() + 0.022 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
     const half = 1.4 * (0.0021 + 0.0013 * w.rnd())
     const side = V(Math.cos(a), 0, Math.sin(a))
+    // Many lie over their neighbours, trodden or cut and fallen, and close the
+    // turf. Upright blades alone look like a brush.
+    const fallen = w.rnd() < 0.42 ? 0.35 + 0.65 * w.rnd() : 0
+    const falls = w.rnd() * 6.3
     const tip = at
       .clone()
-      .add(V(w.jit(0.017), h, w.jit(0.017)))
+      .add(V(w.jit(0.017), h * (1 - 0.62 * fallen), w.jit(0.017)))
       .addScaledVector(tuft.lean, loose ? 0 : 1)
-    const green = mix([0.27, 0.31, 0.14], [0.5, 0.535, 0.28], w.rnd())
+      .add(V(Math.cos(falls) * 0.045 * fallen, 0, Math.sin(falls) * 0.045 * fallen))
+    const green = mix([0.235, 0.31, 0.135], [0.455, 0.535, 0.265], w.rnd())
     const c =
-      w.rnd() < 0.04 + 0.1 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
+      w.rnd() < 0.03 + 0.07 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
     const low = mix(c, shade, 0.22)
     const root = w.blade(at, side, -half, rank, low, 0.45, 0, 0)
     w.blade(at, side, half, rank, low, 0.45, 0, 0)
@@ -1688,6 +1706,9 @@ export function thicket(
 // Mown grass is never level. Tufts a hand across stand above thin, dark
 // hollows, in the same places at every distance. The pattern repeats every
 // eight metres. x is the height from 0 to 1, yz the way the ground falls.
+// Pass the ground under one pixel, in metres.
+export const tuftLOD = (metres: string) =>
+  `#define TUFT_LOD(s) max(0.,log2(${metres}*${tuftPixels}./(s)))\n`
 export const tussockGLSL = `
   uniform sampler2D tussocks;
   // Height, the way the ground falls, and how lush the grass is, all from 0 to
@@ -1702,9 +1723,12 @@ export const tussockGLSL = `
   }
   // The short shoots that close the turf between the blades: how much light
   // each catches, evening out where they are too fine to see.
-  float shoots(vec2 p){
-    float a=textureLod(tussocks,p/.62,max(0.,TUFT_LOD(.62)-1.3)).w;
-    float b=textureLod(tussocks,mat2(.8,.6,-.6,.8)*p/.9+.21,max(0.,TUFT_LOD(.9)-1.3)).w;
+  const float SHOOTS=.68;
+  // Sampled along the slant of the view, or it would blur a few metres away.
+  float shoots(vec2 p,vec2 dx,vec2 dy){
+    const mat2 turn=mat2(.8,.6,-.6,.8);
+    float a=textureGrad(tussocks,p/.62,dx/.62,dy/.62).w;
+    float b=textureGrad(tussocks,turn*p/.9+.21,turn*dx/.9,turn*dy/.9).w;
     return .5+.95*smoothstep(.12,.78,.5*max(a,b)+.25*(a+b));
   }
   // The colour plates show greyer, quieter grass than one expects, with blue at
@@ -1716,10 +1740,11 @@ export const tussockGLSL = `
     return mix(vec3(1.),mix(vec3(1.05,1.01,.9),vec3(.88,.96,.9),t.w)*mix(.9,1.07,t.x),amount);
   }
 `
+const tuftPixels = 512
 let tufts: T.DataTexture | undefined
 export function tussocks() {
   if (tufts) return tufts
-  const n = 256
+  const n = tuftPixels
   const noise = (cells: number, seed: number) => {
     const r = random(seed)
     const h = Float32Array.from({ length: cells * cells }, r)
@@ -1740,36 +1765,43 @@ export function tussocks() {
   const broad = noise(17, 5),
     tuft = noise(45, 11),
     fine = noise(104, 23)
+  // The heaps are broad, so half the pixels do.
+  const half = n / 2
+  const heaps = new Float32Array(half * half)
+  for (let j = 0; j < half; j++)
+    for (let i = 0; i < half; i++) {
+      // Bend the grid so that its rows never show.
+      const u = i / half + 0.006 * Math.sin((2 * Math.PI * 11 * j) / half),
+        v = j / half + 0.006 * Math.sin((2 * Math.PI * 9 * i) / half)
+      const h = 0.5 * tuft(u, v) + 0.32 * broad(u, v) + 0.18 * fine(u, v)
+      heaps[j * half + i] = smooth((h - 0.2) / 0.6)
+    }
   const height = new Float32Array(n * n)
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
-      // Bend the grid so that its rows never show.
-      const u = i / n + 0.006 * Math.sin((2 * Math.PI * 11 * j) / n),
-        v = j / n + 0.006 * Math.sin((2 * Math.PI * 9 * i) / n)
-      const h = 0.5 * tuft(u, v) + 0.32 * broad(u, v) + 0.18 * fine(u, v)
-      height[j * n + i] = smooth((h - 0.2) / 0.6)
+      const a = i >> 1,
+        b = j >> 1,
+        c = ((i + 1) >> 1) % half,
+        d = ((j + 1) >> 1) % half
+      height[j * n + i] =
+        (heaps[b * half + a] + heaps[b * half + c] + heaps[d * half + a] + heaps[d * half + c]) / 4
     }
   // Short blades fallen across each other, the last ones on top. Drawn from
   // root to tip, dark at the root. Each is about 2 cm long at the size used.
   const lying = new Float32Array(n * n).fill(0.1)
   const r = random(41)
-  for (let k = 0; k < 5200; k++) {
+  for (let k = 0; k < 9600; k++) {
     const [x, y, way, bright] = [r() * n, r() * n, r() * 6.3, 0.35 + 0.65 * r()]
-    const long = 9 + 11 * r(),
-      bend = (r() - 0.5) * 0.09,
-      top = 0.35 + (0.65 * k) / 5200
-    for (let t = 0; t < long; t += 0.5) {
+    const long = 16 + 24 * r(),
+      bend = (r() - 0.5) * 0.045,
+      top = 0.35 + (0.65 * k) / 9600
+    for (let t = 0; t < long; t += 0.7) {
       const a = way + bend * t
-      const i = Math.round(x + t * Math.cos(a)),
-        j = Math.round(y + t * Math.sin(a))
-      for (const [di, dj] of t < 0.6 * long
-        ? [
-            [0, 0],
-            [1, 0],
-          ]
-        : [[0, 0]])
-        lying[((((j + dj) % n) + n) % n) * n + ((((i + di) % n) + n) % n)] =
-          top * bright * (0.35 + (0.65 * t) / long)
+      const i = Math.round(x + t * Math.cos(a)) & (n - 1),
+        j = (Math.round(y + t * Math.sin(a)) & (n - 1)) * n
+      const light = top * bright * (0.35 + (0.65 * t) / long)
+      lying[j + i] = light
+      if (t < 0.6 * long) lying[j + ((i + 1) & (n - 1))] = light
     }
   }
   const data = new Uint8Array(4 * n * n)
@@ -1778,13 +1810,17 @@ export function tussocks() {
       const h = height[j * n + i]
       const fall = (a: number, b: number) =>
         128 + 127 * Math.max(-1, Math.min(1, h - height[(b % n) * n + (a % n)]))
-      data.set([255 * h, fall(i + 2, j), fall(i, j + 2), 255 * lying[j * n + i]], 4 * (j * n + i))
+      data.set(
+        [255 * h, fall(i + n / 128, j), fall(i, j + n / 128), 255 * lying[j * n + i]],
+        4 * (j * n + i),
+      )
     }
   tufts = new T.DataTexture(data, n, n)
   tufts.wrapS = tufts.wrapT = T.RepeatWrapping
   tufts.magFilter = T.LinearFilter
   tufts.minFilter = T.LinearMipmapLinearFilter
   tufts.generateMipmaps = true
+  tufts.anisotropy = 4
   tufts.needsUpdate = true
   return tufts
 }
@@ -1797,7 +1833,7 @@ function beddingMaterial(clock: { value: number }) {
     shader.uniforms.cityPlan = { value: groundPicture.value ?? tussocks() }
     shader.vertexShader =
       `attribute vec4 tone, data; attribute float dim; uniform float summerTime;
-       varying vec3 vTone; varying vec3 vPlant;\n` +
+       varying vec3 vTone; varying vec3 vPlant; varying vec2 vStrand;\n` +
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
       shader.vertexShader
@@ -1818,7 +1854,9 @@ function beddingMaterial(clock: { value: number }) {
           // ground picture: grass in green, tree shade in red.
           if(dot(abs(modelMatrix[3].xz),vec2(1.))>.5) {
             grove=textureLod(cityPlan,(root.xz+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
-            cover=cover*smoothstep(.5,.72,grove.g+.36*(tuft.x-.5))-.004;
+            cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
+            // Below the trees it grows thin and long in turn (A47191S).
+            cover*=mix(1.,mix(.45,1.,smoothstep(.3,.55,tuft.w)),smoothstep(.85,.5,grove.r));
           }
           stand=cover>0. ? 1.-smoothstep(.78*cover,cover,rank) : 0.;
           // At the far end they sink in no order, into the turf.
@@ -1832,18 +1870,21 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
+        vStrand=vec2(0.,1.);
         vPlant=vec3(data.x*(1.-.8*dim),floor(data.z*3.+.5),tone.w);
         vTone=tone.rgb*tone.rgb;
         if(data.w>.5) {
           float mown=step(.9,data.w);
+          // The two sides of a blade follow each other in the buffer.
+          vStrand=vec2(length(normal.xz)>.5?float(gl_VertexID%2)*2.-1.:0.,broad);
           transformed.xz+=normal.xz*.0038*(broad-1.)*(1.-tone.w);
-          transformed.y*=mix(mix(.8,1.35,tuft.x),mix(.74,1.5,tuft.x),mown)*mix(.8,1.2,tuft.w)*stand;
+          transformed.y*=mix(mix(.8,1.35,tuft.x),mix(.74,1.5,tuft.x),mown)*mix(.8,1.2,tuft.w)*mix(mix(.6,1.5,smoothstep(.3,.7,tuft.w)),1.,smoothstep(.5,.85,grove.r))*stand;
           transformed.y-=.012*(1.-stand);
           transformed.xz+=.03*tone.w*tuft.yz;
           // Roots and hollows see little sky.
           vPlant.x*=mix(1.,mix(.85,1.,tuft.x)*mix(.78,1.,tone.w),mix(.4,1.,mown));
           // One blade is only a glint at a distance. Close in on the mean.
-          vec3 mean=mix(vec3(.17,.2,.09),vec3(.36,.385,.175),mown)*mix(.72,1.08,tone.w);
+          vec3 mean=mix(vec3(.17,.2,.09),vec3(.33,.385,.17),mown)*mix(.72,1.08,tone.w);
           vTone=mix(vTone,mean,.75*smoothstep(5.,26.,away));
           vTone*=mix(.34,1.12,grove.r);
           vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown)));
@@ -1867,7 +1908,7 @@ function beddingMaterial(clock: { value: number }) {
         )
         .replace('#include <color_vertex>', '')
     shader.fragmentShader =
-      'varying vec3 vTone; varying vec3 vPlant;\n' +
+      'varying vec3 vTone; varying vec3 vPlant; varying vec2 vStrand;\n' +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -1879,6 +1920,15 @@ function beddingMaterial(clock: { value: number }) {
           float zone=smoothstep(.34,.5,vPlant.z)*(1.-smoothstep(.62,.8,vPlant.z));
           if(abs(vPlant.y-1.)<.5) tissue*=1.-.34*zone;
           tissue*=1.+blade*(.16*vPlant.z-.08);
+          // Far off one broad blade stands for several. Draw them side by side,
+          // each with a tip of its own and shade between.
+          if(vStrand.y>1.4) {
+            float many=clamp(floor(vStrand.y+.5),2.,5.), at=(vStrand.x*.5+.5)*many;
+            float own=fract(sin(floor(at)*12.99+floor(vStrand.y*9.))*43.7);
+            float edge=1.-abs(fract(at)*2.-1.), thin=fwidth(at)*2.;
+            float drawn=smoothstep(-thin,thin,edge-.25-.55*vPlant.z*own);
+            tissue*=mix(.5,1.12,mix(drawn,.62,smoothstep(.5,1.6,thin)))*mix(.86,1.14,own);
+          }
           // Undersides are paler and duller.
           if(!gl_FrontFacing) tissue=mix(tissue,tissue*vec3(1.2,1.15,1.35)+.012,blade);
           diffuseColor.rgb=tissue;`,

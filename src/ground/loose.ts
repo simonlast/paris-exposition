@@ -2,6 +2,8 @@ import * as T from 'three'
 import { groundPars } from './tiling.ts'
 import type { GroundTextures } from './textures.ts'
 import { kerbWidth, verge } from './layout.ts'
+import { groundPicture } from '../backdrop/groundPicture.ts'
+import { inGardens } from '../meadow.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
 // place in a square tile of ground that repeats across both banks. The vertex
@@ -44,6 +46,8 @@ function finish(
   tile: number,
   place: string,
   extra: Record<string, T.IUniform> = {},
+  // Beyond the plan of the site the city's ground lies level.
+  site = true,
 ) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9, side })
   mat.customProgramCacheKey = () => 'loose-' + key
@@ -73,10 +77,11 @@ function finish(
         float turn=6.2831853*fract(seat.w*7.+pick*3.);
         mat2 spin=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
         vec3 size=vec3(0.);
+        float lying=0.;
         looseColour=vec3(0.);
         ${place}
         size*=1.-smoothstep(.72,.98,away);
-        if(!onBank(at)||zone.z<.12) size=vec3(0.);
+        ${site ? 'if(!onBank(at)||zone.z<.12) size=vec3(0.);' : ''}
         vec3 objectNormal=normal/max(size,vec3(.0005));
         objectNormal.xz=spin*objectNormal.xz;
         objectNormal=normalize(objectNormal);`,
@@ -86,7 +91,7 @@ function finish(
           `
         vec3 transformed=position*size;
         transformed.xz=spin*transformed.xz+at;
-        transformed.y+=vergeY(zone.x)+size.y*.35;`,
+        transformed.y+=${site ? 'vergeY(zone.x)' : '.034+.028*step(.55,lying)'}+size.y*.35;`,
         )
     s.fragmentShader =
       'varying vec3 looseColour;\n' +
@@ -101,6 +106,7 @@ function add(
   g: T.InstancedBufferGeometry,
   mat: T.Material,
   layer: number,
+  absent = (x: number, z: number) => Math.abs(x) < 24 && Math.abs(z) < 58,
 ) {
   const mesh = new T.Mesh(g, mat)
   mesh.name = name
@@ -111,7 +117,7 @@ function add(
   // Nothing to place on the deck or in high flight.
   mesh.onBeforeRender = (_r, _s, camera) => {
     const { x, y, z } = camera.position
-    g.instanceCount = y > 9 || (Math.abs(x) < 24 && Math.abs(z) < 58) ? 0 : count
+    g.instanceCount = y > 9 || absent(x, z) ? 0 : count
   }
   scene.add(mesh)
 }
@@ -237,5 +243,34 @@ export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[],
       { litterMap: { value: litterMap(trees) } },
     ),
     layer,
+  )
+  if (!groundPicture.value) return
+  // Dry leaves lie on the earth and in the grass below the trees of the palace
+  // gardens, in drifts (A47191S).
+  add(
+    scene,
+    'Garden litter',
+    scatter(leaf(), 3600, 19251012),
+    finish(
+      maps,
+      T.DoubleSide,
+      'garden-leaves',
+      26,
+      `
+      vec2 plate=textureLod(cityPlan,(at+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
+      float drift=smoothstep(.3,.6,textureLod(wearMap,at*.071,0.).b);
+      // Those in the grass rest on the blades.
+      lying=plate.g;
+      float keep=(1.-smoothstep(.5,.9,plate.r))*(.2+.8*drift)*mix(1.,.6,smoothstep(.4,.7,plate.g));
+      float metres=mix(.03,.075,pow(fract(seat.w*31.),1.6));
+      if(pick<keep) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      float dry=fract(seat.w*57.);
+      looseColour=mix(vec3(.17,.115,.055),vec3(.36,.25,.115),dry)*mix(.5,1.,plate.r);
+      if(dry>.86) looseColour=vec3(.12,.15,.055)*mix(.5,1.,plate.r);`,
+      { cityPlan: groundPicture as T.IUniform },
+      false,
+    ),
+    layer,
+    (x, z) => !inGardens(x, z, 20),
   )
 }
