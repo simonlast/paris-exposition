@@ -58,6 +58,16 @@ const forecourt: [number, number][] = [
 const island = { x: -8.3, z: -141.8, r: 2.5 }
 
 export const mallKerbs = [-10.7, 8.9] as const
+// Beside the Lambert gardens a stone walk moves both kerbs. Measured in
+// A47096S on the east and A46194S on the west, which mirror each other.
+function mallEdge(x: number, z: number) {
+  const ramp = (a: number, b: number) => {
+    const t = Math.min(1, Math.max(0, (z - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+  }
+  const beside = ramp(130, 156) - ramp(189, 215)
+  return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 262)
+}
 
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
@@ -76,7 +86,7 @@ export function roadway(x: number, z: number) {
   // South of the quay the avenue is wider than the bridge. Its kerbs are read
   // from the aerial of 24 May 1925, and A47970 confirms the west one.
   const neck = box(x, z, -kerbLine, kerbLine, -60, 130)
-  const mall = box(x, z, ...mallKerbs, 86, 262)
+  const mall = mallEdge(x, z)
   const avenue = Math.min(neck, mall)
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden and the small basin.
@@ -138,6 +148,10 @@ float footway(vec2 p,float kerbside,float noise){
 // Scored slabs in the Clichy court, between the lawn and the terrace steps
 // (A45590, A45570, A45499S). West, east, north and south edges.
 export const slabCourt = [29, 52, 143, 206] as const
+
+// Flagstones between the glove pavilion and the lawn (A47096S). West, east,
+// north and south edges.
+export const flagCourt = [9.4, 29, 141, 160.4] as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,

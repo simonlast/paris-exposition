@@ -5,12 +5,13 @@ import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite } from './plan.ts'
 import { stillWater, poolLayer } from './pool.ts'
 import { coursMaterials } from './materials.ts'
-import { czechPavilion } from './czech.ts'
+import { czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
+import { swedenGrounds } from './swedenGrounds.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { outerFrames } from '../outer/plan.ts'
 import { Form, type Finish } from './form.ts'
@@ -110,6 +111,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
+  within(frames.sweden, swedenGrounds)
+  within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
