@@ -23,6 +23,9 @@ function exposure(id: string) {
     case '750':
     case '751':
       return { sun: paris(111, 15.15), haze: 0.24, strength: 4.08, sky: 0.62, environment: 0.46 }
+    // 10 June. The river fronts and the faces towards the bridge are both lit.
+    case 'A45418':
+      return { sun: paris(161, 10), haze: 0.36, strength: 4.3, sky: 0.8, environment: 0.68 }
     case 'A73764X':
       return { sun: paris(132, 14.5), haze: 0.71, strength: 2.45 }
     case 'A47102S':

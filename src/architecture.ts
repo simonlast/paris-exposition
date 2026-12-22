@@ -5,7 +5,9 @@ import { honour } from './honour.ts'
 import { gant } from './gant.ts'
 import { clichy } from './clichy.ts'
 import { tourism } from './tourism.ts'
-import { corne, tamise } from './restaurants.ts'
+import { corne } from './river/corne.ts'
+import { houseboat } from './river/houseboat.ts'
+import { tamise } from './river/tamise.ts'
 import { belgium } from './belgium.ts'
 import { Shape, ExtrudeGeometry } from 'three'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
@@ -89,7 +91,12 @@ function pavilion(p: Place) {
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
   if (south(p)) return
   if (p.d > 20 && ref === '78') return corne()
-  if (p.d > 20 && ref === '76') return tamise()
+  if (p.d > 20 && ref === '76') {
+    tamise()
+    // Stern 8 m short of the stair, a metre off the quay.
+    group(-6.6, -8, 19, -2, houseboat)
+    return
+  }
   // These have models of their own in cours/.
   if (fittedCours(p)) return
   if (kind === 'tourism') return tourism()
