@@ -75,7 +75,16 @@ type Item = {
   }
 }
 // What to draw, for the eye or a mirror, and for the sun.
-type Choice = { counts: Int32Array; starts: Int32Array; copies: Int32Array; triangles: number }
+type Choice = {
+  counts: Int32Array
+  starts: Int32Array
+  copies: Int32Array
+  // The pieces that are drawn, in order. There are millions of others, so going
+  // through all of them takes longer than everything else.
+  used: number[]
+  many: number
+  triangles: number
+}
 type Group = {
   mesh: T.Mesh
   items: Item[]
@@ -86,6 +95,9 @@ type Group = {
   copies: Int32Array
   colour: Choice
   shadow: Choice
+  // The boxes of the items in one list, and which items move. Looking into every
+  // item for its box takes the processor longer than the test itself.
+  bounds?: { list: Float32Array; carried: number[] }
   // Where the drawn pieces of a choice stand in the lists of the whole view.
   packed?: { of: Choice; at: number; count: number }
   // The corners of its shapes in pieces, for the card to take after the next
@@ -838,9 +850,10 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       group.packed = undefined
       if (!colour.triangles) continue
       const first = group.mesh.geometry.attributes.joinedFirst.getX(0)
-      const { counts, starts, copies } = colour
-      for (let i = 0; i < counts.length; i++) {
-        const count = counts[i]
+      const { counts, starts, copies, used, many } = colour
+      for (let k = 0; k < many; k++) {
+        const i = used[k],
+          count = counts[i]
         if (!count) continue
         const base = places[first + i]
         // Neighbours in one shape are one piece to the card.
@@ -1083,6 +1096,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         counts: new Int32Array(counts.length),
         starts: Int32Array.from(starts),
         copies: Int32Array.from(copies),
+        used: [],
+        many: 0,
         triangles: 0,
       })
       const group: Group = {
@@ -1098,7 +1113,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       groups.push(group)
       added.push(group)
       const draw = (choice: Choice, used: T.Material) => {
-        const { counts, starts, copies, triangles } = choice
+        const { counts, starts, copies, triangles, used: pieces, many } = choice
         if (!triangles) return
         const shift = shiftOf(used)
         const { packed } = group
@@ -1120,12 +1135,10 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           renderer.info.render.triangles += triangles
           return
         }
-        const end = counts.length
-        for (let from = 0; from < end;) {
-          while (from < end && !counts[from]) from++
-          if (from === end) break
+        for (let k = 0; k < many;) {
+          const from = pieces[k]
           let to = from
-          for (let i = from + 1; i < end && i - to <= gap; i++) if (counts[i]) to = i
+          while (k < many && pieces[k] - to <= gap) to = pieces[k++]
           gl.uniform1i(shift, from)
           multi!.multiDrawElementsInstancedWEBGL(
             gl.TRIANGLES,
@@ -1139,7 +1152,6 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
             to + 1 - from,
           )
           renderer.info.render.calls++
-          from = to + 1
         }
         renderer.info.render.triangles += triangles
       }
@@ -1316,20 +1328,63 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         }
       }
       to.starts[i] = first[k] * 4
+      to.used[to.many++] = i
       to.counts[i++] = count[k]
       to.triangles += count[k] / 3
     })
+  }
+  function writeBox(list: Float32Array, at: number, { min, max }: T.Box3) {
+    list[at] = min.x
+    list[at + 1] = min.y
+    list[at + 2] = min.z
+    list[at + 3] = max.x
+    list[at + 4] = max.y
+    list[at + 5] = max.z
+  }
+  function boundsOf(items: Item[]) {
+    const list = new Float32Array(6 * items.length)
+    items.forEach(({ box }, n) => writeBox(list, 6 * n, box))
+    return { list, carried: [...items.keys()].filter((n) => items[n].carried) }
+  }
+  // The six sides of the view.
+  const planes = new Float64Array(24)
+  // As Frustum.intersectsBox, for a box in a list.
+  function outside(list: Float32Array, at: number) {
+    for (let i = 0; i < 24; i += 4) {
+      const x = planes[i],
+        y = planes[i + 1],
+        z = planes[i + 2]
+      const far =
+        x * list[x > 0 ? at + 3 : at] +
+        y * list[y > 0 ? at + 4 : at + 1] +
+        z * list[z > 0 ? at + 5 : at + 2]
+      if (far + planes[i + 3] < 0) return true
+    }
+    return false
   }
   function choose(group: Group, to: Choice, eye: T.Camera, view: T.Frustum, hidden?: Hidden, texel = 0) {
     const { items, boxes, counts, copies } = group
     const focal = (eye.projectionMatrix.elements[5] * viewHeight) / 2
     const at = eye.matrixWorld.elements
-    to.counts.fill(0)
+    for (let k = 0; k < to.many; k++) to.counts[to.used[k]] = 0
+    to.many = 0
     to.triangles = 0
-    for (const item of items) {
+    const { list, carried } = (group.bounds ??= boundsOf(items))
+    for (const n of carried) {
+      follow(items[n], boxes)
+      writeBox(list, 6 * n, items[n].box)
+    }
+    view.planes.forEach(({ normal, constant }, i) => {
+      planes[4 * i] = normal.x
+      planes[4 * i + 1] = normal.y
+      planes[4 * i + 2] = normal.z
+      planes[4 * i + 3] = constant
+    })
+    for (let n = 0; n < items.length; n++) {
+      if (outside(list, 6 * n)) continue
+      const item = items[n]
       const { mesh, chain, box, from, to: end, versions, share } = item
-      if (item.carried) follow(item, boxes)
-      if (!mesh.visible || !mesh.layers.test(eye.layers) || !view.intersectsBox(box)) continue
+      if (!mesh.visible || !mesh.layers.test(eye.layers)) continue
       if (!chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
       if (to === group.colour) item.tell?.(eye)
       if (item.steps) {
@@ -1351,12 +1406,14 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           let v = cells.length - 1
           while (v && away <= (cells[v] * 0.5 * focal) / 0.9) v--
           to.starts[i] = versions.starts[v]
+          to.used[to.many++] = i
           to.counts[i] = versions.counts[v]
           to.triangles += (versions.counts[v] / 3) * copies[i]
         }
         continue
       }
       if (item.refill) {
+        to.used[to.many++] = from
         to.counts[from] = counts[from]
         to.copies[from] = refill(item.refill)
         to.triangles += (counts[from] / 3) * to.copies[from]
@@ -1379,6 +1436,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         left -= counts[i]
         if (!n) break
         if (!one && (!view.intersectsBox(boxes[i]) || hidden?.(boxes[i], mesh))) continue
+        to.used[to.many++] = i
         to.counts[i] = n
         to.triangles += (n / 3) * copies[i]
       }
@@ -1465,6 +1523,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       counts: new Int32Array(counts.length),
       starts: Int32Array.from(starts),
       copies: Int32Array.from(copies),
+      used: [],
+      many: 0,
       triangles: 0,
     })
     const then = () => {
@@ -1476,6 +1536,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         copies: Int32Array.from(copies),
         colour: choice(),
         shadow: choice(),
+        bounds: undefined,
       })
       const from = group.mesh.geometry.attributes.joinedFirst as T.BufferAttribute
       from.setX(0, at)
