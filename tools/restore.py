@@ -62,8 +62,10 @@ def beyond(a, seen):
     return np.where(seen[..., None] > 0, a, out)
 
 
-def shared(mean, plates):
-    """The lightness on which separate plates agree, scale by scale."""
+def shared(mean, plates, faint=(0, 0, 0.35, 0.7, 1, 1)):
+    """The lightness on which separate plates agree, scale by scale.
+
+    Marks weaker than faint are weather and emulsion at the broad scales."""
     scales = 1.2, 2.4, 5, 10, 20, 40
 
     def split(a):
@@ -77,8 +79,6 @@ def shared(mean, plates):
     bands, light = split(mean)
     plates = {n: (split(np.where(m > 0, a, mean))[0], m) for n, (a, m) in plates.items()}
     pairs = [(plates[a], plates[b], trust.get((a, b), 1.5)) for a, b in combinations(plates, 2)]
-    # Marks fainter than this are weather and emulsion at the broad scales.
-    faint = 0, 0, 0.35, 0.7, 1, 1
     boost = 1.35, 1.3, 1.15, 1, 1, 1
     for i, s in enumerate(scales):
         r = max(4, s * 2.2)
@@ -163,7 +163,7 @@ def frame(a):
     return a * (1 - f[..., None]) + grey * f[..., None]
 
 
-def brush(a):
+def brush(a, size=size, tooth=1):
     """Draw the wall larger with crisp lines and a faint tooth of lime and brush."""
     a = cv2.resize(np.float32(a), size, interpolation=cv2.INTER_CUBIC)
     light = a[..., 0]
@@ -188,7 +188,7 @@ def brush(a):
         stroke = stroke + (1 - abs(d) / 12) * moved
     stroke /= stroke.std()
     wash = cv2.resize(noise(3)[: high // 4, : wide // 4], size, interpolation=cv2.INTER_CUBIC)
-    a[..., 0] = pen + (1 + 0.35 * noise(20)) * stroke * 0.5 + noise(1.1) * 0.45 + wash * 0.5
+    a[..., 0] = pen + tooth * ((1 + 0.35 * noise(20)) * stroke * 0.5 + noise(1.1) * 0.45 + wash * 0.5)
     a[..., 2] += 0.3 * wash
     return np.clip(cv2.cvtColor(np.float32(a), cv2.COLOR_LAB2RGB), 0, 1)
 

@@ -49,6 +49,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   # The journeys spent up to nine minutes drawing in software on Linux. Standard
   # Mac runners are free for a public repository and have a GPU.
+  # A release waits only for the short walk, about three minutes. The archive and
+  # touch suites step through every photograph and run alongside it.
   browser:
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
@@ -62,13 +64,46 @@ jobs:
           cache: npm
       # Hosted Macs sometimes lose their network for a minute.
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
-      - id: build
-        run: npm run build
+      - run: npm run build
       - run: npm run check:tour
-      - run: npm run check:archive
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-      - run: npm run check:touch
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-screenshots-tour
+          include-hidden-files: true
+          path: .test/*.jpg
+  sweep:
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [archive, touch]
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      # Hosted Macs sometimes lose their network for a minute.
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npm run build
+      - run: npm run check:${{ matrix.suite }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-screenshots-${{ matrix.suite }}
+          include-hidden-files: true
+          path: .test/*.jpg
+  # When the walk passed, main can skip it for the same files.
+  passed:
+    needs: browser
+    if: ${{ !cancelled() && needs.browser.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
       - run: |
           mkdir -p .test
           git rev-parse 'HEAD^{tree}' | tee .test/tree
@@ -79,12 +114,6 @@ jobs:
           include-hidden-files: true
           path: .test/tree
           retention-days: 3
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: browser-screenshots
-          include-hidden-files: true
-          path: .test/*.jpg
   package:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

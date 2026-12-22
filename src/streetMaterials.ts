@@ -45,6 +45,7 @@ import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
+import { cathedralGlass } from './south/cathedralGlass.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
@@ -151,6 +152,7 @@ export async function streetMaterials(
     facade,
     galleryStone,
     brickwork,
+    liftwork,
     simultane,
     weil,
     emailles,
@@ -185,6 +187,7 @@ export async function streetMaterials(
     coats,
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
+    loader.loadAsync('./south/lifts.webp'),
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
@@ -349,7 +352,7 @@ export async function streetMaterials(
           `#include <color_fragment>
         // Local tone from the plate: creases, chips and stains. The scene's
         // own light already gives part of the shading, so use a share of it.
-        diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,.75);`,
+        diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,1.);`,
         )
   }
   const paintedGlass = new T.MeshStandardMaterial({
@@ -402,6 +405,14 @@ export async function streetMaterials(
     map: brickwork,
     roughness: 0.82,
     bumpMap: brickwork,
+    bumpScale: 0.6,
+  })
+  liftwork.colorSpace = T.SRGBColorSpace
+  liftwork.anisotropy = 8
+  const lifts = new T.MeshStandardMaterial({
+    map: liftwork,
+    roughness: 0.84,
+    bumpMap: liftwork,
     bumpScale: 0.6,
   })
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
@@ -590,6 +601,8 @@ export async function streetMaterials(
     marble,
     gallery,
     brick,
+    lifts,
+    amber: cathedralGlass(),
     valance,
     enamel,
     inlay,

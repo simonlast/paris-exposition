@@ -1,3 +1,5 @@
+import { primaveraSign } from './signs/names.ts'
+import { inscribe } from './signs/relief.ts'
 import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -257,34 +259,31 @@ function title(text: string) {
   const g = new T.ExtrudeGeometry(shapes, { bevelEnabled: false, depth: 1 })
   return g.center().scale(1 / (cursor - 1), 1 / 9, 1)
 }
-function plaque() {
-  return mergeGeometries([
-    title('PRIMAVERA').scale(3.4, 0.405, 1).translate(0, 0.44, 0),
-    title("ATELIER D'ART").scale(1.98, 0.19, 1),
-    title('DES GRANDS MAGASINS DU PRINTEMPS').scale(4.93, 0.188, 1).translate(0, -0.34, 0),
-  ])
-}
 function enamel() {
-  const pts = [
-    [-0.495, -0.5],
-    [0.495, -0.5],
-    [0.495, 0.362],
-    [0.372, 0.55],
-    [0.172, 0.657],
-    [-0.172, 0.657],
-    [-0.372, 0.55],
-    [-0.495, 0.362],
-  ]
+  // Discs of glazed ware laid over each other by hand. A47102S.
   const xyz: number[] = [],
     index: number[] = []
-  for (let row = 0; row < 6; row++)
-    for (let j = -19; j < 20; j++) {
-      const x = (j - 0.22 + 0.48 * (row % 2)) * 0.188
-      const y = (row - 2.5) * 0.227
-      const k = xyz.length / 3
-      xyz.push(x + 0.018 * Math.sin(j * 2.34), y, 0.026 + 0.014 * Math.cos(j * 3.53 + row * 1.57))
-      for (const [u, v] of pts) xyz.push(x + 0.182 * u, y + 0.201 * v, 0.001)
-      for (let b = 0; b < 8; b++) index.push(k, k + b + 1, k + ((b + 1) % 8) + 1)
+  const roll = (n: number) => {
+    const v = Math.sin(n * 12.9898) * 43758.5453
+    return v - Math.floor(v)
+  }
+  for (let row = 0; row < 7; row++)
+    for (let j = -20; j < 21; j++) {
+      const n = row * 53 + j
+      const x = (j + 0.5 * (row % 2)) * 0.186 + (roll(n) - 0.5) * 0.034
+      const y = (row - 3) * 0.2 + (roll(n + 7.3) - 0.5) * 0.03
+      if (Math.abs(x) > 3.72) continue
+      const k = xyz.length / 3,
+        r = 0.106 + 0.016 * roll(n + 3.1)
+      // Each lower row lies over the one above it.
+      const lift = 0.012 - row * 0.0012 + 0.006 * roll(n + 5.7)
+      xyz.push(x, y, lift + 0.011)
+      for (let b = 0; b < 14; b++) {
+        const a = (b * Math.PI) / 7,
+          q = r * (1 + 0.05 * (roll(n + b * 1.7) - 0.5))
+        xyz.push(x + q * Math.cos(a), y + q * 0.95 * Math.sin(a), lift - 0.008 + 0.006 * Math.sin(a))
+        index.push(k, k + b + 1, k + ((b + 1) % 14) + 1)
+      }
     }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
@@ -318,11 +317,8 @@ function facade() {
         for (let j = -58; j <= 58; j++) box(j * 0.065, 0.48, 9.27, 0.042, 2.09, 0.038, 0xd4cabc)
         box(0, 2.55, 9.352, 7.66, 0.09, 0.14, stone)
         box(0, 2.56, 9.26, 7.68, 1.74, 0.075, 0x857e72)
-        relief('primavera-enamel', enamel, 0, 3.417, 9.298, 1, 1, 1, 0xb9af9f)
-        relief('primavera-plaque', plaque, (i === 1 ? 1 : -1) * 0.91, 3.37, 9.352, 1, 1, 0.111, light)
-        for (const x of both)
-          for (const y of [3.3, 3.44])
-            box((i === 1 ? 1 : -1) * 0.91 + x * 1.38, y, 9.351, 0.64, 0.045, 0.066, light)
+        relief('primavera-enamel', enamel, 0, 3.417, 9.298, 1, 1, 1, 0xd3cab4)
+        inscribe('primavera', primaveraSign, (i === 1 ? 1 : -1) * 0.91, 3.37, 9.32, light)
       }
       if (i === 6 || i === 2) {
         box(0, 0.66, 9.222, 7.56, 3.64, 0.061, 0xa49a8a)

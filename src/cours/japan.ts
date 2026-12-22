@@ -1791,43 +1791,6 @@ function picket(f: Form, line: Flat, height: number) {
   }
 }
 
-// Drooping Japanese cedar beside the house, clipped bamboo and shrubs.
-function conifer(f: Form, x: number, z: number, height: number, spread: number) {
-  f.use('wood', 0x54412f)
-  f.tube(
-    [
-      [x, 0, z],
-      [x + 0.03, height * 0.5, z],
-      [x, height, z],
-    ],
-    (t) => 0.085 * (1 - 0.92 * t),
-    7,
-  )
-  const rows = Math.round(height * 6.5)
-  for (let j = 0; j < rows; j++) {
-    const t = (j + 0.5) / rows,
-      y = 0.35 + (height - 0.35) * t,
-      reach = spread * (1 - t) ** 0.8 * (0.8 + 0.35 * f.random()) + 0.05
-    const arms = 7
-    for (let i = 0; i < arms; i++) {
-      const a = 2 * Math.PI * f.random() + i
-      const r = reach * (0.7 + 0.45 * f.random())
-      const at = (u: number): XYZ => [
-        x + Math.cos(a) * r * u,
-        y + 0.1 * r * u + (0.12 * i) / arms - 0.42 * r * u * u,
-        z + Math.sin(a) * r * u,
-      ]
-      f.use('wood', 0x54412f)
-      f.tube([at(0), at(0.5), at(1)], 0.008, 3)
-      const m = 6 + Math.round(r * 40)
-      for (let k = 0; k < m; k++) {
-        const p = at(0.12 + 0.9 * f.random())
-        const out = new Vector3(Math.cos(a) + f.random() - 0.5, -0.25, Math.sin(a) + f.random() - 0.5)
-        needle(f, p, out, 0.15, [0x465b34, 0x5a7040, 0x37492b])
-      }
-    }
-  }
-}
 function needle(f: Form, p: XYZ, out: Vector3, size: number, colours: number[]) {
   f.use('leaf', colours[Math.floor(f.random() * colours.length)], f.vary(0.25))
   const d = out.clone().normalize().multiplyScalar(size),
@@ -1846,50 +1809,8 @@ function needle(f: Form, p: XYZ, out: Vector3, size: number, colours: number[]) 
     [n, n, n],
   )
 }
-function clump(f: Form, x: number, z: number, height: number, spread: number, canes: number) {
-  for (let i = 0; i < canes; i++) {
-    const a = f.random() * 6.283,
-      r = spread * Math.sqrt(f.random()),
-      h = height * (0.65 + 0.4 * f.random())
-    const lean = 0.12 + 0.2 * f.random()
-    const at = (t: number): XYZ => [
-      x + Math.cos(a) * (r * 0.5 + lean * h * t * t),
-      h * t,
-      z + Math.sin(a) * (r * 0.5 + lean * h * t * t),
-    ]
-    f.use('wood', 0x8d8f52)
-    f.tube([at(0), at(0.4), at(0.75), at(1)], (t) => 0.013 * (1 - 0.7 * t), 4)
-    for (let k = 0; k < 85; k++) {
-      const t = 0.22 + 0.8 * f.random(),
-        p = at(t),
-        b = f.random() * 6.283,
-        q = 0.36 * f.random()
-      needle(
-        f,
-        [p[0] + q * Math.cos(b), p[1] + 0.12 * (f.random() - 0.5), p[2] + q * Math.sin(b)],
-        new Vector3(Math.cos(b), -0.45, Math.sin(b)),
-        0.15,
-        [0x74854a, 0x8a9a59, 0x5f7340],
-      )
-    }
-  }
-}
+// The plants are in coursBeds.ts.
 function garden(f: Form) {
-  conifer(f, 0.35, 1.75, 5.1, 1.05)
-  conifer(f, 11.1, 2.3, 5.2, 1.5)
-  conifer(f, 19.4, -1, 4.2, 1.2)
-  for (const [x, z, h, r, n] of [
-    [3.1, 1.9, 3.3, 0.7, 12],
-    [4.7, 1.8, 3.1, 0.7, 12],
-    [8.1, 2.6, 3, 0.6, 10],
-    [6.2, 2.7, 3, 0.5, 8],
-    [14.1, 0.5, 3.2, 0.5, 6],
-    [20.7, -4.6, 2.3, 0.8, 14],
-    [18.6, -6.6, 2.4, 1.1, 14],
-    [21.8, -2, 3, 0.8, 12],
-    [-0.8, -4.5, 1.3, 0.3, 5],
-  ] as const)
-    clump(f, x, z, h, r, n)
   // Slatted garden chairs folded against the paling.
   for (let i = 0; i < 7; i++) {
     const x = -4.1 + i * 1.15
