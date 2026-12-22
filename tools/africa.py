@@ -112,7 +112,9 @@ if __name__ == '__main__':
                 gone = np.zeros(c.shape[:2], np.uint8)
                 cv2.fillPoly(gone, [np.int32(np.array(before[name]) * k)], 1)
                 c = cv2.inpaint(c, gone, 9, cv2.INPAINT_TELEA)
-            colour = np.clip(c * (88 / c.mean()), 0, 255).astype(np.uint8)
+            # The plate leans to mauve. In the scene these sit in a wall of warm mud, so its
+            # hue is brought to where panel and wall stand to each other as in the plate.
+            colour = np.clip(c * (88 / c.mean()) * [0.743, 0.805, 0.888], 0, 255).astype(np.uint8)
             h = 0.01 + calm(colour, fine * k, 0.022 if name == 'mask' else 0.05)
             gy, gx = np.gradient(h * fine * k)
             n = np.dstack([-gx, gy, np.ones_like(h)])
