@@ -104,6 +104,10 @@ function exposure(id: string): {
       return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }
     // The east-facing carving catches a brighter sky than the sheltered
     // opening. A morning exposure is inferred, the precise hour is unknown.
+    // The amusement park in a mist that swallows the Eiffel Tower. The plate is of 16 November, the hour is a guess.
+    case 'A48037S':
+    case 'A73796X':
+      return { sun: paris(320, 11), haze: 0.95, strength: 1.1, sky: 1, environment: 0.84 }
     case 'A47154':
       return { sun: paris(278, 9.5), haze: 0.91, strength: 1.15, sky: 0.9, environment: 0.74 }
     case 'A47195':

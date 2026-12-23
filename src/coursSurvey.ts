@@ -59,6 +59,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45526',
+    ev: 0.9,
     name: 'Sweden · Portico and urn',
     stop: 6,
     ref: '65',
@@ -77,6 +78,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45691',
+    ev: 0.9,
     name: 'Sweden · Along the basin',
     stop: 6,
     ref: '65',
