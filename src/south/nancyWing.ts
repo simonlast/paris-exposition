@@ -5,9 +5,9 @@ import * as T from 'three'
 import { fuse, painted, sheet, type V3 } from '../southKit.ts'
 
 const stone = 0xe3e0db,
-  shade = 0xb9b1a2
+  shade = 0xd0cbc1
 // The cove leaves the wall upright and leans out under the cornice, in metres.
-export const cove = { foot: 3.84, head: 4.5, out: 0.32, pitch: 0.76 }
+export const cove = { foot: 3.84, head: 4.5, out: 0.24, pitch: 0.76 }
 const high = cove.head - cove.foot
 const bow = (v: number): [number, number] => {
   const a = (Math.max(0, v - 0.12) / 0.88) * (Math.PI / 2)
@@ -27,7 +27,8 @@ const leaves: [number, number, number, number, number][] = [
   [0.8, 1.0, 0.87, 0.7, 0.05],
   [0.93, 1.0, 0.99, 0.62, 0.05],
 ]
-// Height of the carving over the cove, 0 to 0.03 m. x runs from 0 to one pitch.
+// Height of the carving over the cove, 0 to 0.03 m. The leaves lie flat on the shells: higher
+// ones hang from the cornice like icicles. x runs from 0 to one pitch.
 function carving(x: number, v: number) {
   const y = v * high
   let h = 0
@@ -50,7 +51,7 @@ function carving(x: number, v: number) {
       const s = Math.abs(px * dy - py * dx) / Math.hypot(dx, dy)
       const half = w * Math.sin(Math.PI * Math.min(1, Math.max(0.12, t)) ** 0.7) + 0.004
       const near = smooth((half - s) / 0.018)
-      if (near > 0) h = h * (1 - near) + (0.03 - 0.01 * smooth(1 - s / 0.012)) * near
+      if (near > 0) h += (0.009 - 0.004 * smooth(1 - s / 0.012)) * near
     }
   return h
 }

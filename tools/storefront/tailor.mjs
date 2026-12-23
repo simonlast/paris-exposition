@@ -169,3 +169,20 @@ export function hung({
   writeFileSync(name, JSON.stringify({ p, light }))
   return { nx, ny, w, closed, id, p: p.map((q) => V(...q)), light }
 }
+
+// Turns a tube of cloth so that its outside is the side that emit() lights: the rows run
+// the other way round if its faces look inwards.
+export function turned(sim) {
+  const { p, w, ny, id } = sim,
+    j = Math.floor(ny / 2)
+  const c = V(0, 0, 0)
+  for (let i = 0; i < w; i++) c.addScaledVector(p[id(i, j)], 1 / w)
+  let out = 0
+  for (let i = 0; i < w; i++) {
+    const down = p[id(i, j + 1)].clone().sub(p[id(i, j)])
+    out += down.cross(p[id(i + 1, j)].clone().sub(p[id(i, j)])).dot(p[id(i, j)].clone().sub(c))
+  }
+  if (out > 0) return sim
+  const back = (a) => a.map((_, k) => a[k - (k % w) + ((w - (k % w)) % w)])
+  return { ...sim, p: back(p), light: back(sim.light) }
+}

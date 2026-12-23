@@ -1,11 +1,14 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
-import { bush, climber, grassPlot, ledge, mound, sow } from '../gardens.ts'
+import { grow, type Seedling } from '../bedding.ts'
+import { bush, climber, grassPlot, ledge, soil } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { chair, type P } from './alsace.ts'
 import { bench, half, young } from './espagnePlan.ts'
 import { curl, joints } from './espagneTile.ts'
 import { shrub } from './shrub.ts'
+import { hydrangea as bloom } from './clubPorch.ts'
+import { leafyMound } from '../flowerBeds.ts'
 import { cityLamp } from './cityLamp.ts'
 
 // Round the Spanish pavilion: lawns with low clipped scrolls, hydrangeas by the walls, bay
@@ -13,6 +16,20 @@ import { cityLamp } from './cityLamp.ts'
 // RP-F-2012-96-156, A45542S, A45544, A45634S, A45637, A45638S and A45645S. The animals of
 // polished stone that lay on the grass wait for a statue maker.
 const box = [0x2b3f24, 0x365030, 0x45613a, 0x587447]
+const whites = [0xf4f2ea, 0xecefdf, 0xe2e8d0, 0xf8f6f0]
+// Places, half widths and heights.
+const hydrangeas = [
+  [3.5, 0.95, 0.6, 0.46],
+  [2.6, 0.85, 0.45, 0.4],
+  [-9.2, -10.9, 0.8, 0.6],
+  [-8.2, -11.6, 0.8, 0.6],
+  [-7.1, -11.7, 0.7, 0.55],
+  [7.1, -11.0, 0.95, 0.62],
+  [8.2, 0.6, 0.6, 0.5],
+  [9.75, -0.9, 0.62, 0.42],
+  [10.2, -1.5, 0.45, 0.36],
+  [1.2, -12.0, 0.5, 0.42],
+] as const
 const broad = [0x35502d, 0x45653a, 0x587a48, 0x6d8d58]
 export function furniture(f: Form) {
   seat(f)
@@ -25,6 +42,15 @@ export function furniture(f: Form) {
   kerb(f, [11.97, -3.6], [13.85, -2.62])
   chair(f, 6.2, 5.2, 150)
   for (const [x, z] of bays) bay(f, x, z)
+  // White heads crowd together at the top of each bush, larger ones in the middle (A45638S).
+  for (const [x, z, r, h] of hydrangeas) {
+    const n = Math.round(30 * r)
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996 + x,
+        q = 0.62 * r * Math.sqrt((i + 0.3) / n)
+      bloom(f, [x + q * Math.cos(a), 0.06 + h * (1 - 0.45 * (q / r) ** 2) + 0.07 * f.random(), z + q * Math.sin(a)], 0.055 + 0.035 * f.random(), whites)
+    }
+  }
 }
 
 // Dressed kerbstones, a hand high, with open joints.
@@ -82,7 +108,7 @@ function hedges(f: Form) {
       }
     }
   }
-  for (const [x, z] of [[-10.4, -2.2], [-6.2, 2.2], [9.9, -7.3], [1.6, -13.4]])
+  for (const [x, z] of [[-10.4, -2.2], [-6.2, 2.2], [1.6, -13.4]])
     for (const s of [-1, 1]) {
       twig(x + s * 0.62, z, 0.5, s > 0 ? Math.PI : 0, s * 1.25)
       twig(x + s * 0.55, z + 0.55, 0.3, s > 0 ? Math.PI : 0, -s * 1.1)
@@ -185,29 +211,30 @@ function strip(f: Form, w: number, b: number, t: number) {
 }
 
 export function espagneGarden() {
-  // Hydrangeas in white, touched with green, before the walls.
-  for (const [x, z, r, h] of [
-    [3.5, 0.95, 0.6, 0.42],
-    [2.6, 0.85, 0.45, 0.34],
-    [-9.2, -10.9, 0.8, 0.5],
-    [-8.2, -11.6, 0.8, 0.5],
-    [-7.1, -11.7, 0.7, 0.45],
-    [7.1, -11.0, 0.95, 0.5],
-    [8.2, 0.6, 0.6, 0.4],
-    [9.75, -0.9, 0.62, 0.34],
-    [10.2, -1.5, 0.45, 0.28],
-    [1.2, -12.0, 0.5, 0.35],
-  ])
-    mound(x, z, r, { y: 0.04, rim: 0.12, rise: h, drop: 0.1, flowers: 'white' })
+  // Hydrangeas before the walls: glossy dark leaves. Their heads are in furniture().
+  for (const [x, z, r, h] of hydrangeas)
+    leafyMound('bigleaf', [x, 0.04, z], [1.8 * r, 0.72 * h, 1.8 * r], 3 * x + z, { step: 0.12, long: 0.22 })
   for (const [x, z, r, h] of [[-6.2, 0.75, 0.55, 0.42], [-5.1, 0.8, 0.45, 0.36], [6.0, 0.85, 0.5, 0.45], [9.0, 0.4, 0.5, 0.6]]) bush(x, z, r, h)
-  // A bed of small pink flowers in the grass to the east, between the two animals (A45638S).
-  sow(
-    'daisy',
-    Array.from({ length: 110 }, (_, i): [number, number, number, number, number] => {
-      const t = (i * 0.618034) % 1
-      return [9.65 - 1.2 * t + 0.9 * (((i * 0.37) % 1) - 0.5), 0.05, -5.7 - 2.7 * t, 0.6 + 0.4 * ((i * 0.73) % 1), i % 3 ? 0xc9a5bd : 0xe6dfe2]
-    }),
-  )
+  // A bed in the grass to the east, between the two animals: low plants with pale leaves close
+  // together, and rounded dull pink heads, most of them towards the far end (A45638S).
+  const leafy: Seedling[] = [],
+    pink: Seedling[] = []
+  for (let i = 0; i < 90; i++) {
+    const [u, v, k] = [(i * 0.618034) % 1, (i * 0.7548777) % 1, (i * 0.37) % 1]
+    const plant = {
+      x: 9.65 - 1.2 * u + 1.05 * (v - 0.5),
+      y: 0.04,
+      z: -5.7 - 2.9 * u,
+      size: 0.85 + 0.3 * k,
+      height: 0.55 + 0.25 * k,
+      turn: 2.4 * i,
+      colour: [0xe0b9c2, 0xe8cbd0, 0xd6a6b2][i % 3],
+    }
+    ;(k < 0.2 + 0.45 * u ? pink : leafy).push(plant)
+  }
+  grow('foliage', leafy)
+  grow('pelargonium', pink)
+  soil([...leafy, ...pink], 0.2)
   // Geraniums that hang from the terraces, and thin climbers by the balconies.
   for (const s of [-1, 1]) {
     group(s * 7.05, 0, -0.93, s * 90, () => ledge(0, 5.3, 0, 0.56, { depth: 0.2, rise: 0.4, drop: 0.45, flowers: 'salmon', bloom: 0.25 }))

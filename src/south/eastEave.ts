@@ -11,7 +11,7 @@ import { dice, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { east, pitch } from './towerSites.ts'
 
-const { beam, soffit, fascia, trough } = east.eave
+const { beam, soffit, fascia, trough, roof } = east.eave
 const iron = 0x57504a
 
 // One pierced web, 14 tall openings to a bay with curved triangles between them.
@@ -104,17 +104,21 @@ export function eastEave(part = 1) {
         1,
         (u, v): V3 => {
           const a = Math.PI * (1 - u)
-          return [x + 0.044 * Math.cos(a), fascia.top + 0.035 * Math.sin(a) + 0.09 * v, fascia.balls - 0.02 - (fascia.balls - trough.out) * v]
+          return [x + 0.044 * Math.cos(a), fascia.top + 0.035 * Math.sin(a) + (roof - fascia.top) * v, fascia.balls - 0.02 - (fascia.balls - trough.out) * v]
         },
         mix(0xe5e0d9, 0xc6baa6, t),
       ),
     )
   }
-  strip(fascia.balls - 0.03, fascia.top, trough.out - 0.01, fascia.top + 0.08, 0x9a8d7b)
+  strip(fascia.balls - 0.03, fascia.top, trough.out - 0.01, roof - 0.01, 0x9a8d7b)
   // The trough: rendered walls, a moulding below the rim, earth inside.
   const cast = (x: number, y: number, z: number) =>
     mix(0xf3f0eb, 0xd3c9b8, 0.5 * cloud(x * 1.6 + z, y * 2.5) * cloud(x * 6, y * 0.8) + 0.18 * cloud(x * 21, y * 17))
-  const foot2 = fascia.top + 0.03
+  const foot2 = trough.foot
+  // It rests on three blocks to a bay, and light comes through between them. A47960S.
+  const blocks = Math.max(1, Math.round(3 * part))
+  for (let i = 0; i < blocks; i++)
+    add(slab((i / blocks - 0.5) * L + 0.13, roof, trough.out - trough.deep / 2, 0.26, foot2 - roof, trough.deep, cast))
   for (const [z, thick] of [
     [trough.out - 0.03, 0.06],
     [trough.out - trough.deep, 0.06],

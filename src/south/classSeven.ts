@@ -140,6 +140,10 @@ function front({ base, shelf, ends, pier, dado }: Front = ours) {
     )
   }
   for (const x of [west + 0.01, east - 0.01]) add(slab(x, 0, -0.18, 0.02, 9.4, 0.36, plaster))
+  // On the porch side the wall steps out on a corbel, to close the end of the hall's eave.
+  if (pier)
+    for (let k = 0; k < 3; k++)
+      add(slab(west - 0.07 * (k + 1), 7.76 + 0.09 * k, -0.18, 0.14, 1.64 - 0.09 * k, 0.36 - 0.004 * k, streaked))
   // Back of the wall, open behind the door.
   for (const i of both) {
     const a = i < 0 ? west : east,
@@ -669,7 +673,16 @@ export function classFront(signed: boolean) {
     { tone: 0xb5a28b },
   )
 }
+// The dark board with the same two lines that hangs from the inner beam of the gallery,
+// on the axis of Gréber's garden (A47960S). It reads toward the avenue.
+const hanging = () =>
+  fuse(
+    slab(0, 0, 0, 4.05, 0.64, 0.03, 0x4a4146),
+    painted(solid(classe(), 0, 0.006).scale(1.13, 1.13, 1).translate(-1.66, 0.0, 0.017), 0xd9cfae),
+    ...both.map((s) => slab(s * 1.6, 0.64, 0, 0.02, 0.25, 0.02, 0x4a4146)),
+  )
 export function decoratorsCourt(middle: number) {
+  group(43.37, 3.96, 449.3, 90, () => relief('decorators-board', hanging, 0, 0, 0, 1, 1, 1, 0xffffff))
   group(middle, 0, north, 0, () => {
     relief('decorators-front', () => front(), 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('decorators-title', () => title(), 0, 0, 0, 1, 1, 1, 0xffffff)

@@ -19,7 +19,7 @@ import { cove, coveCorner, coveEnd, coveUnit, scale, scaleUnit } from './nancyWi
 
 const plaster = 0xe9e7e2,
   rim = 0xd6d3ce,
-  iron = 0x5b5a5a,
+  iron = 0x6c6a6a,
   strip = 0xb5b2aa,
   dark = 0x37352f
 const put = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) =>
@@ -154,7 +154,7 @@ function column() {
         1,
         1,
         (u, v) => at(a + e + (b - a - 2 * e) * u, C.r - 0.022, 0.12 + (h - 0.32) * v),
-        i % 2 ? 0x63615f : 0x575553,
+        i % 2 ? 0x7d7a78 : 0x706d6b,
       ),
       sheet(1, 1, (u, v) => at(a - e + 2 * e * u, C.r, 0.12 + (h - 0.32) * v), strip),
     )
@@ -370,13 +370,13 @@ function screen(a: number, b: number, holes: [number, number, number][], ends: [
   const m = (a + b) / 2,
     w = b - a
   parts.push(slab(m, 0, 0.02, w + 0.04, 0.16, 0.06, rim), slab(m, 3.84, 0.012, w, 0.035, 0.03, rim))
-  const on = 0.37 * Math.tan(Math.PI / 8)
+  const on = 0.29 * Math.tan(Math.PI / 8)
   const l = a - (ends[0] ? on : 0),
     r = b + (ends[1] ? on : 0)
   parts.push(
-    slab((l + r) / 2, cove.head - 0.02, 0.06, r - l, 0.205, 0.62, plaster),
-    slab((l + r) / 2, cove.head - 0.035, 0.055, r - l, 0.03, 0.57, rim),
-    slab((l + r) / 2, W.head - 0.02, 0.05, r - l, 0.04, 0.66, rim),
+    slab((l + r) / 2, cove.head - 0.02, 0.02, r - l, 0.205, 0.54, plaster),
+    slab((l + r) / 2, cove.head - 0.035, 0.015, r - l, 0.03, 0.49, rim),
+    slab((l + r) / 2, W.head - 0.02, 0.01, r - l, 0.04, 0.58, rim),
   )
   return fuse(...parts)
 }

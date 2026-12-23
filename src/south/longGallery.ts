@@ -152,9 +152,9 @@ function eastPorch(open: boolean) {
     back = open ? french.court - 0.3 : french.wall,
     deep = 0.19 - back,
     middle = 0.19 - deep / 2,
-    // The roof runs up to the troughs, one on each side of an open porch.
+    // The roof runs through below the troughs, one on each side of an open porch.
     behind = open ? french.court + eave.trough.out : french.wall + 0.02,
-    before = eave.trough.out - eave.trough.deep
+    before = eave.trough.out
   const paving = (x: number, z: number) => mix(0xe4ddd0, 0xcfc7b8, cloud(x * 2, z * 2))
   parts.push(slab(0, 0, middle, L, 0.094, deep + 0.05, open ? 0xcfc7b8 : 0x9b9384))
   for (const i of both)
@@ -167,7 +167,7 @@ function eastPorch(open: boolean) {
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
   const inner = open ? french.court + eave.beam.half : french.wall
   parts.push(slab(0, ceiling, (inner - eave.beam.half) / 2, L, 0.1, -inner - eave.beam.half + 0.1, 0xffffff))
-  const roof = eave.trough.top - 0.22
+  const roof = eave.roof
   parts.push(slab(0, roof, (before + behind) / 2, L, 0.06, before - behind, 0xb9b2a5))
   // Closed above both beams, so that no low sun comes in over them.
   for (const z of open ? [0, french.court] : [0])
@@ -195,18 +195,28 @@ function eave(x: number) {
     wall,
   )
 }
-function roofBay() {
+// Ridge and gable top over the French hall: A47960S sees the roof meet the front of the
+// decorators' court a hand's breadth below its coping.
+const ridgeOf = { west: 12.4, east: 11.42 }
+// On the French side the small windows stand right over the wall of the porch, under a thin
+// eave (A47960S). How far they lie behind and above those of the other gallery.
+const highWall = { back: 1.53, up: 0.19 }
+function roofBay(side: Side = 'west') {
+  const west = side === 'west',
+    ridge = ridgeOf[side]
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  const z = -2.7
+  const z = west ? -2.7 : -2.7 - highWall.back,
+    up = west ? 0 : highWall.up
   // Clerestory: five square lights between bracketed piers.
-  add(slab(0, 5.9, z - 0.15, L, 1.12, 0.3, wall), slab(0, 7.62, z - 0.15, L, 0.25, 0.3, wall))
-  for (let i = 0; i <= 5; i++) add(slab((i - 2.5) * 1.0, 7, z - 0.15, 0.42, 0.65, 0.3, wall))
+  add(slab(0, 5.9, z - 0.15, L, 1.12 + up, 0.3, wall), slab(0, 7.62 + up, z - 0.15, L, 0.25 + up, 0.3, wall))
+  for (let i = 0; i <= 5; i++) add(slab((i - 2.5) * 1.0, 7 + up, z - 0.15, 0.42, 0.65, 0.3, wall))
   for (const i of both)
     add(
       slab(i * (L / 2 - 0.16), 5.9, z, 0.32, 1.95, 0.42, wall),
-      slab(i * 2.86, 7, z - 0.15, 0.4, 0.65, 0.3, wall),
+      slab(i * 2.86, 7 + up, z - 0.15, 0.4, 0.65, 0.3, wall),
     )
+  if (west) {
   add(slab(0, 6.9, z + 0.05, L, 0.09, 0.2, pale))
   // Cornice on curved consoles, one at each bay line and one between.
   for (const x of [-L / 2, 0, L / 2]) {
@@ -236,6 +246,11 @@ function roofBay() {
   band(0.82, 7.98, 0.94, 8.06, pale)
   band(0.94, 8.06, 0.94, 8.32, pale)
   band(0.94, 8.32, 0.8, 8.4, shade(pale, 0.92))
+  } else {
+    // A plain eave a hand high, on one block at each bay line.
+    for (const i of both) add(slab(i * (L / 2 - 0.1), 7.84, z + 0.16, 0.2, 0.32, 0.32, wall))
+    add(slab(0, 8.14, z + 0.13, L, 0.13, 0.52, pale), slab(0, 8.27, z + 0.11, L, 0.04, 0.6, 0x8b877e))
+  }
   // Roof slopes: grey felt in long strips that lap downhill, streaked by rain.
   // pc-esplanade-night looks along them, A-144_0047 down on them by day.
   const course = 11,
@@ -248,33 +263,36 @@ function roofBay() {
       add(
         sheet(
           cell,
-          2,
+          3,
           (u, v): V3 => {
-            const t = a + (b - a) * v
-            return [(o > O ? u - 0.5 : 0.5 - u) * L, y + (Y - y) * t + 0.018 * (1 - v), o + (O - o) * t]
+            // Each strip turns down at its lower edge, or a low eye sees the sky through the lap.
+            const t = a + (b - a) * Math.max(0, 1.5 * v - 0.5)
+            return [(o > O ? u - 0.5 : 0.5 - u) * L, y + (Y - y) * t + (v ? 0.027 * (1 - v) : -0.004), o + (O - o) * t]
           },
           (x, _y, w) => {
             const run = cloud(x * 3.4, w * 0.35)
-            return shade(mix(0x5f5d59, 0x827f79, run), own - (w > -2.6 || w < back - 0.1 ? 0.08 : 0))
+            return shade(mix(0x5f5d59, 0x827f79, run), own - (w > z + 0.1 || w < back - 0.1 ? 0.08 : 0))
           },
         ),
       )
     }
   }
-  slope(-1.86, 8.38, -12.25, 12.4)
-  slope(back - 0.5, 8.5, -12.25, 12.4)
-  add(slab(0, 12.36, -12.25, L, 0.1, 0.34, 0x6f6d68))
+  slope(west ? -1.86 : z + 0.4, west ? 8.38 : 8.29, -12.25, ridge)
+  slope(back - 0.5, 8.5, -12.25, ridge)
+  add(slab(0, ridge - 0.04, -12.25, L, 0.1, 0.34, 0x6f6d68))
   return fuse(...parts)
 }
 // A long hall is lit from its ridge: wired glass 4.4 m down each slope, in bars
 // half a metre apart, with a batten halfway and a flat bar at every bay.
-function ridgeLight() {
+function ridgeLight(side: Side) {
   const parts: T.BufferGeometry[] = [],
-    rise = (12.4 - 8.38) / 10.39,
+    ridge = ridgeOf[side],
+    rises = side === 'west' ? [0.387, 0.387] : [(ridge - 8.5) / 10.09, (ridge - 8.29) / 8.42],
+    rise = Math.max(...rises),
     down = 4.4 / Math.hypot(1, rise),
     n = 24
   for (const i of both) {
-    const at = (t: number, up: number) => [12.47 - rise * down * t + up, -12.25 + i * (0.12 + down * t)]
+    const at = (t: number, up: number) => [ridge + 0.07 - rises[(i + 1) / 2] * down * t + up, -12.25 + i * (0.12 + down * t)]
     // One pane, or a bar over it, from a to b down the slope.
     const strip = (x: number, X: number, a: number, b: number, up: number, tone: number) =>
       parts.push(
@@ -371,13 +389,13 @@ function roofGlass() {
 }
 
 // A gable end. Outline follows the roof; front +z after it is turned.
-function gable(back0 = -3.88) {
+function gable(back0 = -3.88, top = 12.75, brow = -2.7) {
   const q = new T.Shape()
   q.moveTo(back0, 0)
   q.lineTo(back0, 5.9)
-  q.lineTo(-2.7, 5.9)
-  q.lineTo(-2.7, 8.5)
-  q.lineTo(-12.25, 12.75)
+  q.lineTo(brow, 5.9)
+  q.lineTo(brow, 8.5)
+  q.lineTo(-12.25, top)
   q.lineTo(back - 0.03, 8.75)
   q.lineTo(back - 0.03, 0)
   q.closePath()
@@ -392,8 +410,8 @@ function gable(back0 = -3.88) {
     const g = new T.BoxGeometry(0.5, 0.16, l).rotateX(-Math.atan2(Y - y, b - a))
     parts.push(painted(g.translate(-0.17, (y + Y) / 2 + 0.05, (a + b) / 2), pale))
   }
-  cap(-12.25, 12.75, -2.5, 8.45)
-  cap(back - 0.3, 8.8, -12.25, 12.75)
+  cap(-12.25, top, brow + 0.2, 8.45)
+  cap(back - 0.3, 8.8, -12.25, top)
   return fuse(...parts)
 }
 
@@ -573,14 +591,15 @@ function fountain() {
 // What each bay and post of the east wall carries. Doors and windows alternate:
 // A45557S shows a window in bay 6 and a door in bay 7, A45595S doors in bays 13,
 // 15 and 17 with windows between. The two mosaics take turns in the windows.
-const picture = (i: number) => (i % 2 ? 'door' : i % 4 ? 'flowers' : 'women')
+// A46158S shows a third picture, fans of fine lines, in the bay before the first court.
+const picture = (i: number) => (i === 2 ? 'fans' : i % 2 ? 'door' : i % 4 ? 'flowers' : 'women')
 // Posts 8, 12 and 14 stand by onyx and post 13 by black and white stone. The
 // other piers follow the mosaics beside them. Figures are seen at 12 and 14 in
 // June. A47113 shows the girl of post 14 in September between two mosaics, so she
 // had been moved: where to is not known.
 const figures: readonly number[] = galleryStatues.posts
 const pier = (i: number) =>
-  i % 3 === 2 || i === 15 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery'
+  i < 3 ? 'plain' : i % 3 === 2 || i === 15 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery'
 
 // The wall of one bay.
 function front(side: Side, i: number) {
@@ -627,10 +646,10 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     const low = side === 'west' ? dutchRoof : 1,
       front0 = frontOf[side]
     front(side, i)
-    relief('gallery-roof', roofBay, 0, 0, 0, 1, low, 1, 0xffffff)
+    relief('gallery-roof-' + side, () => roofBay(side), 0, 0, 0, 1, low, 1, 0xffffff)
     relief('gallery-eave', outerEave, 0, low < 1 ? 0.6 : 0, 0, 1, low, 1, 0xffffff)
-    relief('gallery-roof-glass', roofGlass, 0, 0, 0, 1, low, 1, 0xffffff)
-    if (i > 6 && i < 20) relief('gallery-ridge', ridgeLight, 0, 0, 0, 1, low, 1, 0xffffff)
+    relief('gallery-roof-glass', roofGlass, 0, east ? highWall.up : 0, east ? -highWall.back : 0, 1, low, 1, 0xffffff)
+    if (i > 6 && i < 20) relief('gallery-ridge-' + side, () => ridgeLight(side), 0, 0, 0, 1, low, 1, 0xffffff)
     // Two small lights near the north end, 13 m apart. The plate shows no others.
     if (!east && (i === 7 || i === 9))
       for (const glass of [true, false])
@@ -657,7 +676,8 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
       ])
         box((deep - L) / 2, 0, (a + b) / 2, deep, 5.9, b - a, wall)
     } else box(0, 0, (front0 - 21.85) / 2, L, 5.9, front0 + 21.85, wall)
-    box(0, 5.9, -12.4, L, low < 1 ? 1.84 : 2.4, 18.8, wall)
+    if (east) box(0, 5.9, -13.25, L, 2.35, 17.1, wall)
+    else box(0, 5.9, -12.4, L, 1.84, 18.8, wall)
   } else if (east) {
     // Through the rear beam A46158S shows the same orange soffit, so the same eave
     // is taken to run along the court.
@@ -962,9 +982,9 @@ export function longGallery(side: Side) {
       porchFloor(french.wall, L * rest)
       eastPlanting(40, L * rest)
     }
-    relief('gallery-roof', roofBay, 0, 0, 0, rest, dutchRoof, 1, 0xffffff)
+    relief('gallery-roof-' + side, () => roofBay(side), 0, 0, 0, rest, west ? dutchRoof : 1, 1, 0xffffff)
     box(0, 0, (frontOf[side] - 21.85) / 2, L * rest, 5.9, frontOf[side] + 21.85, wall)
-    box(0, 5.9, -12.4, L * rest, 1.84, 18.8, wall)
+    box(0, 5.9, west ? -12.4 : -13.25, L * rest, 1.84, west ? 18.8 : 17.1, wall)
     group(0, 0, wallAt[side], 0, () => {
       box(0, 0.1, 0.02, L * rest, 0.5, 0.08, pale)
       if (!west) return
@@ -998,7 +1018,7 @@ export function longGallery(side: Side) {
       const plain = plainEnd(side, i)
       if (i === 21 || i === 24 || (!west && (i === 3 || i === 6))) continue
       at(i, () => {
-        if (!north && !plain) relief('gallery-gable-' + side, () => gable(west ? -3.88 : french.wall - 0.04), flip ? 0 : 0.34, 0, 0, 1, west ? dutchRoof : 1, 1, 0xffffff)
+        if (!north && !plain) relief('gallery-gable-' + side, () => (west ? gable() : gable(french.wall - 0.04, ridgeOf.east + 0.35, french.wall + 0.4)), flip ? 0 : 0.34, 0, 0, 1, west ? dutchRoof : 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
         group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
           if (north)
