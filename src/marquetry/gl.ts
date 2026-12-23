@@ -127,6 +127,9 @@ type Program = {
   need: number
   /** It may leave dots out by itself, or say how deep they are. */
   holes?: boolean
+  /** Where a dot lies in the picture, if its dots ask, and for which part it was said. */
+  dots?: Location
+  view?: unknown
   pictures?: { name: string; binding: number; type: string; kind: Kind; shadow: boolean }[]
   units: Map<string, number>
   active: { name: string; size: number; type: number }[]
@@ -918,6 +921,8 @@ export async function glOver(
         })
       }
     })
+    p.dots = p.locations.get('dotView')
+    p.view = undefined
     for (const x of reflection.pictures) {
       const called = x.name + (x.list ? '[0]' : '')
       p.active.push({ name: called, size: 1, type: typeNames[x.type] })
@@ -1394,6 +1399,11 @@ export async function glOver(
     if (ringAt + p.need > ringSize || (asking && asked.length >= questions)) submit()
     const pass = openPass(f)
     ask(pass)
+    // Where a dot lies in the picture, for programs whose dots find their own place.
+    if (p.dots && p.view !== s.viewport) {
+      const [x, y, w, h] = (p.view = s.viewport)
+      setNumbers(p.dots, [x, y, 2 / w, 2 / h])
+    }
     let moved = false
     for (let i = 0; i < p.data.length; i++) {
       const d = p.data[i]

@@ -2137,18 +2137,12 @@ function beddingMaterial(clock: { value: number }) {
         }`,
         )
         .replace('#include <color_vertex>', '')
-        // The sun sees the sketch of a plant, whose leaves lie across the real
-        // ones and would draw steps on them. Shade falls from 5 cm away.
-        .replace(
-          '#include <shadowmap_vertex>',
-          `#include <shadowmap_vertex>
-          #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
-            if(vPlant.y<3.5 || vPlant.y>4.5) vDirectionalShadowCoord[0].z-=.05*length(vec3(directionalShadowMatrix[0][0].z,directionalShadowMatrix[0][1].z,directionalShadowMatrix[0][2].z));
-          #endif`,
-        )
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
       '#pragma centroid\nvarying vec2 vStrand;\n' +
+      // The sun sees the sketch of a plant, whose leaves lie across the real
+      // ones and would draw steps on them. Shade falls from 5 cm away.
+      '#define SUN_OFF (vPlant.y<3.5||vPlant.y>4.5 ? .05 : 0.)\n' +
       dapple +
       veins +
       shader.fragmentShader

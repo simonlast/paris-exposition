@@ -393,6 +393,10 @@ const sunShadow = `
   #else
   #define SUN_CLEAR 0.
   #endif
+  // Metres that stay free of shade between a surface and what stands before it.
+  #ifndef SUN_OFF
+  #define SUN_OFF 0.
+  #endif
   uniform vec4 shadowSpan;
   uniform vec2 shadowShift;
   uniform float sunBlur;
@@ -413,7 +417,7 @@ const sunShadow = `
   vec3 outward(vec3 n,vec3 sun){return vec3(acrossSun(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel){
     vec3 s=q.xyz/q.w;
-    s.z+=bias-SUN_CLEAR*shadowSpan.y;
+    s.z+=bias-(SUN_CLEAR+SUN_OFF)*shadowSpan.y;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
     // From here on where it lies in the picture, which repeats.
     s.xy+=shadowShift;

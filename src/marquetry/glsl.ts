@@ -3,6 +3,8 @@
 // every picture apart from its sampler, loose numbers in one block, a place for
 // everything that goes between the stages. Then glslang and naga do the rest.
 
+import { leaner } from './dots.ts'
+
 type Macro = { args?: string[]; body: string }
 const token = /[A-Za-z_]\w*|\d[\w.]*|\s+|[^\s\w]/g
 
@@ -274,6 +276,7 @@ export function toVulkan(
   whole: ReadonlySet<string> = new Set(),
   covers = false,
   alone?: 'counted' | 'pulled',
+  lean = true,
 ) {
   const reflection: Reflection = {
     attributes: [],
@@ -297,18 +300,17 @@ export function toVulkan(
     found.stages |= 1 << stage
     return found.binding
   }
-  const convert = (source: string, stage: number) => {
-    const lists = /^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source)
-    let s = source.replace(/^#version.*$/m, '').replace(/^\s*#extension.*$/gm, '')
-    s = preprocess(s, {
+  const plainly = (source: string) =>
+    preprocess(source.replace(/^#version.*$/m, '').replace(/^\s*#extension.*$/gm, ''), {
       GL_ES: '1',
       __VERSION__: '300',
       highp: '',
       mediump: '',
       lowp: '',
-      ...(lists && { GL_ANGLE_multi_draw: '1' }),
+      ...(/^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source) && { GL_ANGLE_multi_draw: '1' }),
     })
-    s = s.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
+  const convert = (source: string, stage: number) => {
+    let s = source.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
     const loose: Struct = [],
       known = new Set<string>(),
       maps = new Map<string, string>(),
@@ -520,6 +522,8 @@ export function toVulkan(
         : '')
     return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
   }
-  const stages = [convert(vertex, 0), convert(fragment, 1)]
+  const texts: [string, string] = [plainly(vertex), plainly(fragment)]
+  const [first, second] = lean ? leaner(...texts, !!usual) : texts
+  const stages = [convert(first, 0), convert(second, 1)]
   return { stages, reflection }
 }

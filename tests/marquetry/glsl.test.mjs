@@ -78,7 +78,7 @@ test('an attribute that comes as whole numbers is made into fractions', () => {
 
 test('a finish of tiny triangles is asked where they cover a dot', () => {
   const vertex =
-    '#version 300 es\n#define varying out\nvarying vec2 v;flat out int n;void main(){v=vec2(1.);n=1;}'
+    '#version 300 es\n#define varying out\nin vec2 at;varying vec2 v;flat out int n;void main(){v=at;n=1;}'
   const fragment = (first) =>
     first + '#define varying in\nvarying vec2 v;flat in int n;out vec4 c;void main(){c=vec4(v,n,1.);}'
   for (const stage of toVulkan(vertex, fragment('#pragma centroid\n')).stages) {
