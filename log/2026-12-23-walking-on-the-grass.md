@@ -11,11 +11,12 @@ Simon: "i want to be able to walk on the grass for example in the lambert garden
 - The rim of a lawn, 60 cm, slopes down to the walk. With 40 cm the hand-drawn outlines, which end up to 35 cm outside the turf, left invisible walls 5 cm thin. Only walking across in 3 cm strides showed them.
 - The join makes the map again at its geometry check, from the scene it has built anyway.
 
+- The two lawns behind the trellises of Lambert's garden: the plates show no way in. A visitor passes the fence at the step of its far corner (`lawnGates` in `src/lambertSites.ts`), where no camera is near in the west and only A45499S in the east. That is a choice for walking, not evidence. The fence is drawn as before.
+
 ## Did not work
 - Trees taken by the crown closed half the avenue lawns. Only what is lower than 90 cm counts.
 - Using the lawn's rules for steps and floors laid over grass shut the stairs of L'Esprit Nouveau and two house doors. Those keep their own rules.
 - Writing `src/lawns.json` while a tool has the scene loaded through Vite: the modules that read it start afresh and lose what they had built. Write last.
 
 ## Open
-- The two lawns behind the trellises of Lambert's garden stay shut. The plates show the trellis closed on three sides and the flower stand with its beds on the fourth.
 - `clearGround()` still counts whole gardens as taken, because trees are planted by it.
