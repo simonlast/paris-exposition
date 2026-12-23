@@ -1624,6 +1624,32 @@
   "evidence": "plan"
  },
  {
+  "ref": "120q",
+  "name": "Cimetière du village",
+  "x": -355.15,
+  "z": -72.80,
+  "w": 29.3,
+  "d": 9.0,
+  "h": 7,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A45615S",
+  "evidence": "plan"
+ },
+ {
+  "ref": "132",
+  "name": "École du village",
+  "x": -389.21,
+  "z": -30.41,
+  "w": 13.5,
+  "d": 9.6,
+  "h": 7.5,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A47054S",
+  "evidence": "plan"
+ },
+ {
   "ref": "120n",
   "name": "Poissonnerie du village",
   "x": -377.64,

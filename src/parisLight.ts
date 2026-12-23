@@ -374,6 +374,12 @@ function exposure(id: string): {
     // A hazy September morning in the village street, the bakery in its own shade.
     case 'A47999':
       return { sun: paris(260, 10), haze: 0.7, strength: 1.8, sky: 0.95, environment: 0.95 }
+    // Thin sun of September behind the school, whose front to the north lies in open shade.
+    case 'A47054S':
+      return { sun: paris(261, 12.5), haze: 0.6, strength: 1.9, sky: 1.05, environment: 0.95 }
+    // Early sun of July along the alley, through haze and the chestnuts over the graves.
+    case 'A45615S':
+      return { sun: paris(182, 8.4), haze: 0.7, strength: 1.8, sky: 0.6, environment: 0.55 }
     // The same morning a few steps further west, the light coming down the street.
     case 'A48000':
       return { sun: paris(260, 9.6), haze: 0.75, strength: 1.8, sky: 0.95, environment: 0.95 }

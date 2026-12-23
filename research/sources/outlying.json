@@ -889,5 +889,33 @@
    "120g",
    "120f"
   ]
+ },
+ "A47054S": {
+  "supports": [
+   "132",
+   "120"
+  ],
+  "shows": "The school of the village from the west: porch on two round columns, eaves with pear bulbs, the octagon with its tiled panels, terrace, steps and flower boxes."
+ },
+ "A47053S": {
+  "supports": [
+   "132",
+   "120"
+  ],
+  "shows": "The same view of the school a moment earlier, in flatter light."
+ },
+ "A45615S": {
+  "supports": [
+   "120q",
+   "120"
+  ],
+  "shows": "The alley of the graveyard: tombs in two rows, the Robin tomb with its iron scrolls, the gable with the pall and the open arch at the end."
+ },
+ "A45616S": {
+  "supports": [
+   "120q",
+   "120"
+  ],
+  "shows": "The same alley of the graveyard."
  }
 }

@@ -94,6 +94,10 @@ import { auberge, aubergeInside } from '../albert/auberge.ts'
 import { aubergeGarden } from '../albert/aubergeGarden.ts'
 import { boulangerie } from '../albert/boulangerie.ts'
 import { boulangerieGarden } from '../albert/boulangerieGarden.ts'
+import { cimetiere } from '../albert/cimetiere.ts'
+import { cimetiereGarden } from '../albert/cimetiereGarden.ts'
+import { ecole, ecoleInside } from '../albert/ecole.ts'
+import { ecoleGarden } from '../albert/ecoleGarden.ts'
 import { riverGarden } from '../albert/riverGarden.ts'
 import { tisserand } from '../albert/tisserand.ts'
 import { tisserandInside } from '../albert/tisserandHall.ts'
@@ -326,6 +330,9 @@ export const coursForms = {
   Auberge: () => auberge(),
   'Auberge inside': () => aubergeInside(),
   Boulangerie: () => boulangerie(),
+  Cimetiere: () => cimetiere(),
+  Ecole: () => ecole(),
+  'Ecole inside': () => ecoleInside(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -608,6 +615,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Auberge inside', outerFrames.Auberge())
   within(outerFrames.Auberge(), aubergeGarden)
   within(outerFrames.Boulangerie(), boulangerieGarden)
+  within(outerFrames.Cimetiere(), cimetiereGarden)
+  add('Ecole inside', outerFrames.Ecole())
+  within(outerFrames.Ecole(), ecoleGarden)
   within(outerFrames.Bourgeois(), bourgeoisGarden)
   within(outerFrames.Bourgeois(), riverGarden)
   add('Tous inside', outerFrames.Tous())
