@@ -53,7 +53,7 @@ async function open(plain, size = {}, canvas = document.createElement('canvas'),
       const picture = Array.from(await shown.read())
       if (joined) {
         await turn()
-        if (!window.renderProbe?.every && !joined.told().showing) throw Error('Nothing was drawn bare first')
+        if (!joined.told().showing) throw Error('Nothing was drawn bare first')
       }
       return picture
     },

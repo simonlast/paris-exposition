@@ -201,7 +201,7 @@ say(`${files.length} files, ${megabytes(bytes)}`)
 // change without new files: it makes no shape. If it ever did, the page would miss that shape
 // by its mark and cut it itself.
 const draws = new Set(
-  'again blend chooser gl glsl kept lists reading ready room sheet store support switches webgpu'
+  'again blend chooser dots gl glsl kept lists reading ready room sheet shows store support switches webgpu'
     .split(' ')
     .map((name) => `src/marquetry/${name}.ts`),
 )

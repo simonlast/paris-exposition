@@ -2337,7 +2337,7 @@ export function joinParts(
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
-          eye: chooser.view(1, false, !probe?.every),
+          eye: chooser.view(1, false, true),
           sun: chooser.view(1, true),
           others: new Map(),
         }

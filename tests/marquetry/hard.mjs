@@ -74,7 +74,7 @@ let failed = 0
 try {
   const open = async (room) => {
     const page = await browser.newPage()
-    if (room) await page.addInitScript((room) => (window.renderProbe = { room }), room)
+    await page.addInitScript((probe) => (window.renderProbe = probe), { ...(room && { room }) })
     page.setDefaultTimeout(600000)
     page.on('pageerror', (e) => console.log('  error:', e.message))
     page.on('console', (m) => {
