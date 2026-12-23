@@ -16,7 +16,7 @@ import { attic, beds, door, eave, fountain, front, level, near, opening, outline
 // A47657S and A47658S in colour; the ministry's 00159085 and 00159086. The carved figures
 // rest with the others: their panels are left plain.
 // The front stands at three quarters of the brightest gravel in A45409S, a light warm cream.
-const white = worn ? 0xe7e1d0 : 0xd6cfc0
+const white = worn ? 0xc5c2b7 : 0xd6cfc0
 const iron = 0x3c444e
 type P = number[]
 const rect = (l: number, r: number, b: number, t: number): P[] => [[l, b], [r, b], [r, t], [l, t]]
@@ -168,7 +168,7 @@ function window_(f: Form, steps: boolean, end: boolean) {
     f.box(x, level.plinth - 0.12, 0.05, r - l + 0.03, 0.12, 0.17, 0.03)
     f.box(e * (half + 0.06), level.plinth, 0.02, 0.11, 4.86 - level.plinth, 0.07, 0.006)
     f.box(e * (r - 0.06), level.plinth, 0.03, 0.12, 4.86 - level.plinth, 0.1, 0.008)
-    for (let i = 0; i < 5; i++) f.box(e * (half + 0.155 + 0.072 * i), level.plinth, 0.034, 0.052, 4.36 - level.plinth, 0.06, 0.014)
+    for (let i = 0; i < 5; i++) f.box(e * (half + 0.155 + 0.072 * i), level.plinth, 0.034, worn ? 0.069 : 0.052, 4.36 - level.plinth, 0.06, worn ? 0.017 : 0.014)
     f.box(e * (half + 0.3), 4.36, 0.03, 0.4, 0.5, 0.12, 0.01)
     f.use('limewash', white, 0.96)
     for (let i = 0; i < 4; i++)
@@ -670,7 +670,7 @@ function veins() {
     if (slab === birds) from += w.long
   }
   paper(worn ? 'ville-marble-quiet' : 'ville-marble', points, uv, index, { tone: 0xcbbfa8, oil: true, mirror: true })
-  if (own.index.length) paper('ville-marble-birds', own.points, own.uv, own.index, { tone: 0xcbbfa8, oil: true })
+  if (own.index.length) paper('ville-marble-birds', own.points, own.uv, own.index, { tone: 0xaba186, oil: true })
   // The field over the door, three slabs wide.
   // It is cut out round the arms.
   const [r, low, high] = [2.96, 8.14, 11.46]

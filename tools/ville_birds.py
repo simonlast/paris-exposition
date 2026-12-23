@@ -6,6 +6,7 @@ import numpy as np
 
 plate = cv2.imread('public/photos/full/A45409S.jpg').astype(np.float32)
 px, high = 160, 1.61
+STRONG = 1.0
 tall = round(px * high)
 # Top left, top right, bottom right, bottom left, and the length of the wall in metres.
 faces = [
@@ -46,8 +47,12 @@ for i, (corners, long) in enumerate(faces):
     wide = round(px * long)
     raw = straight(corners, wide) / stone * np.array([196, 209, 216], np.float32)
     grey = raw.mean(-1)
-    # The grain of the plate is coloured, so colour is smoothed far more than light and dark.
-    calm = soft(raw - grey[..., None], 16 if i == 2 else 9) + soft(grey, 2.0)[..., None]
+    # The grain of the plate is coloured, so colour is smoothed more than light and dark, and both
+    # along the veins rather than across them: like patches are averaged with like, so a vein keeps its edge.
+    even = np.uint8((raw * 150 / np.median(grey)).clip(0, 255))
+    clean = cv2.fastNlMeansDenoisingColored(even, None, 4, 12, 7, 25).astype(np.float32) * np.median(grey) / 150
+    tone = clean.mean(-1, keepdims=True)
+    calm = soft(clean - tone, 5) + soft(tone, 0.8)[..., None]
     b, g, r = [calm[..., k] for k in range(3)]
     level = np.median(soft(grey, 4))
     seen = np.ones(grey.shape, np.float32)
@@ -65,6 +70,9 @@ for i, (corners, long) in enumerate(faces):
 
 bare = sheets[3][8:-6, 16:-10]
 bare = cv2.resize(bare, (sheets[3].shape[1], tall))
+# The end of the slab beside the next wall stands in shade. Even that out from side to side.
+light = cv2.GaussianBlur(np.float32(np.percentile(bare.mean(-1), 75, 0))[None], (0, 0), 14)
+bare = bare * (light.mean() / light)[..., None]
 masks[3][:] = 1
 # Slabs laid end to end by half turns, veins to veins and pale stone to pale stone, with soft seams.
 lap = 40
@@ -86,12 +94,29 @@ for i, (sheet, seen) in enumerate(zip(sheets, masks)):
     mix = np.clip(soft(seen, 9) * 2 - 1, 0, 1)[..., None]
     image = sheet * mix + filling * (1 - mix)
     # The eaves shade the band from above. The stone alone should stay.
-    light = soft(image.mean(-1), 75)
+    light = soft(image.mean(-1), 60)
     out.append(image * (188 / light)[..., None])
 atlas = np.concatenate(out, 1)
-# The plate's veins are quiet beside its white stone. The paper white of the film made them louder.
+# The veins are as strong as in the plate (Simon, 23 December: "nice streaked marble").
 mean = soft(atlas, 90)
-atlas = mean + (atlas - mean) * 0.62
+atlas = mean + (atlas - mean) * STRONG
+# The stone runs from pale grey to golden brown and has no other colour. What the plate shows of
+# pink and green beside that is the grain of its starch.
+tone = atlas.mean(-1, keepdims=True)
+tint = atlas / tone - 1
+middle = tint.reshape(-1, 3).mean(0)
+way = np.linalg.eigh(np.cov((tint - middle).reshape(-1, 3).T))[1][:, -1]
+way = way * np.sign(way[2])
+gold = ((tint - middle) @ way)[..., None]
+# Only the golden veins are dark. Grey shade on pale stone came from the eaves, the next wall and
+# twigs, and round white spots are bare film.
+vein = np.clip((gold - np.percentile(gold, 25)) / np.ptp(np.percentile(gold, [25, 92])), 0, 1)
+low, top = 188 - 78 * vein, 200 - 52 * vein
+tone = np.where(tone < low, low - 0.3 * (low - tone), np.where(tone > top, top + 0.12 * (tone - top), tone))
+# What the enlarging of the plate softened.
+fine = tone[..., 0].astype(np.float32)
+tone = tone + 0.8 * (fine - soft(fine, 3))[..., None]
+atlas = tone * (1 + middle + 0.88 * gold * way)
 # The slab in full view shows its rim in shade. That is the joint, not the stone.
 atlas[:, -out[3].shape[1] :] = cv2.resize(atlas[8:-6, -out[3].shape[1] + 14 : -10], (out[3].shape[1], tall))
 cv2.imwrite('public/paintings/ville-marble-birds.webp', np.uint8(atlas.clip(0, 255)), [cv2.IMWRITE_WEBP_QUALITY, 90])
