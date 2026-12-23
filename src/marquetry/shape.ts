@@ -83,9 +83,10 @@ export async function cutShape({
   if (place.size === 4) position = position.filter((_, i) => i % 4 < 3)
   const n = position.length / 3
   const index = Uint32Array.from({ length: count }, (_, i) => (list ? list[from + i] : from + i))
-  // Where a place is kept in other numbers, no vertex can be added.
-  const mayThin = place.most === 1 && !place.half
-  if (!mayThin && loose(position, index) > 0.3) return
+  // Half numbers are too rough for leaves that grow.
+  const mayThin = !place.half
+  const leafy = loose(position, index)
+  if (!mayThin && leafy > 0.3) return
   const size = others.reduce((sum, { size }) => sum + size, 0)
   if (size > 32) return
   const extra = new Float32Array(n * size)
@@ -109,6 +110,9 @@ export async function cutShape({
     }
   }
   const shape = clusters(position, index, extra, weights, shades, mayThin)
+  // In a mass of leaves one that is a little off is hard to find. At one dot instead of
+  // half a dot it is still about as close to the whole plant as four samples a dot allow.
+  if (leafy > 0.6) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))
@@ -127,11 +131,15 @@ export async function cutShape({
       }
     })
     if (name !== 'position') continue
+    // What grows beyond the numbers there are stops at the last one.
+    const top = one > 1 ? one : type === 'byte' ? 127 : 32767
+    const whole = (value: number) =>
+      Math.round(Math.min(1, Math.max(-1, value / (one > 1 ? 1 : top))) * top)
     own.from.forEach((v, i) => {
       if (v < n) return
       for (let k = 0; k < 3; k++) {
         const value = shape.stand[3 * (v - n) + k]
-        write(view, i * stride + 4 * word + k * wide, type === 'float' ? value : Math.round(value))
+        write(view, i * stride + 4 * word + k * wide, type === 'float' ? value : whole(value))
       }
     })
   }

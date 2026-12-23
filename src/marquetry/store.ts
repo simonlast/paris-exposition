@@ -160,6 +160,8 @@ export function storeOf(
     strained = 0
   let away = 0,
     starved = false,
+    // What the reader had told when there was no room.
+    fullAt = -1,
     // Bytes of what cuts use now, and of the simplest pieces.
     needed = 0
 
@@ -200,30 +202,39 @@ export function storeOf(
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
   }
-  // The step that has been of no use the longest. What the card uses goes to the end.
-  // Goes through a part of them at a time. After a whole round in vain it waits until
-  // something is let go, or the card has told anew what it uses.
-  let tried = 0,
-    heard = 0
+  // The step that has been of no use the longest. What the card has in use is only known
+  // every few frames, so what can go is gathered once for each time it tells.
+  let going: number[] = [],
+    heard = -1
   function oldest() {
-    const now = store.reader?.heard() ?? 0
-    if (now !== heard) tried = 0
-    heard = now
-    if (tried > 0 && tried >= idle.size) return
-    for (let left = Math.min(idle.size, 512); left--; tried++) {
-      const [name] = idle
-      const shape = shapes[Math.floor(name / most)],
-        s = name % most
-      if (!shape.above[s] && !store.reader?.uses(shape, s)) return name
-      idle.delete(name)
-      idle.add(name)
+    const { reader } = store
+    if (!reader) {
+      for (const name of idle) if (!shapes[Math.floor(name / most)].above[name % most]) return name
+      return
+    }
+    if (reader.heard() !== heard) {
+      heard = reader.heard()
+      going = []
+      for (const name of [...idle]) {
+        const shape = shapes[Math.floor(name / most)],
+          s = name % most
+        if (reader.uses(shape, s)) {
+          // It goes to the end.
+          idle.delete(name)
+          idle.add(name)
+        } else going.push(name)
+      }
+      going.reverse()
+    }
+    while (going.length) {
+      const name = going.pop()!
+      if (idle.has(name) && !shapes[Math.floor(name / most)].above[name % most]) return name
     }
   }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
   // before it.
   function rest(shape: Inner, s: number) {
     idle.add(nameOf(shape, s))
-    tried = 0
     // There is room again for what had to wait.
     if (starved) store.version++
     starved = false
@@ -323,6 +334,11 @@ export function storeOf(
   function ask(shape: Shape, step: number, by: number) {
     const { state } = shape as Inner
     if (state[step]) return
+    // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
+    if (starved && store.reader) {
+      if (store.reader.heard() === fullAt) return
+      starved = false
+    }
     state[step] = 1
     store.reader?.turned(shape, step)
     asked.push({ shape: shape as Inner, step, by, call: calls })
@@ -387,8 +403,10 @@ export function storeOf(
     // What is still wanted will be asked for again.
     if (full) {
       starved = true
+      fullAt = store.reader?.heard() ?? -1
       // Unless what is out of view will do.
-      if (needed + store.read > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
+      if (needed + store.read > 0.8 * line * limit)
+        store.strain = Math.min(32, (store.reader ? 1.2 : 1.1) * store.strain)
       for (const { shape, step } of [...asked, ...came]) {
         shape.state[step] = 0
         store.reader?.turned(shape, step)

@@ -338,34 +338,53 @@ fn shows(a:vec3f,b:vec3f,c:vec3f)->bool{
   }}
   return false;
 }
+// Looking at each triangle pays only where most of them are about as small as a dot.
+fn large(c:Copy,ball:vec4f,corners:u32)->bool{
+  let w=(look.clip*vec4f(stands(c,ball.xyz),1.)).w;
+  if(w<=0.){return true;}
+  let up=vec3f(look.clip[0].y,look.clip[1].y,look.clip[2].y);
+  let r=ball.w*c.most*length(up)*.5*look.dots.y/w;
+  return r*r>f32(corners);
+}
+// Where the next corners of a group go.
+fn room(group:u32,n:u32)->u32{
+  let a=5u*group;
+  let first=atomicLoad(&draws[a+2u])+atomicAdd(&draws[a],n);
+  if(first+n<=look.corners){return first;}
+  // Beyond the room there is. More is made for the next frame.
+  atomicSub(&draws[a],n);
+  return 0xffffffffu;
+}
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let slot=g.x+g.y*1024u;
   if(k==0u&&slot<min(tally[1],look.seen)){
     let s=seen[slot];let p=pieces[s.y];let place=places[s.y];let wide=p.size>>16u;
-    let how=copies[s.x].group>>16u;
+    var how=copies[s.x].group>>16u;
+    if(look.samples==0u||p.texels/wide>${mostPlaces}u||large(copies[s.x],p.ball,p.size&65535u)){how=0u;}
     given=Task(p.size&65535u,p.texels/wide,4u*place,4u*place+p.texels,s.x,s.w,how,wide);
     textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),0.,0.));
   }
   let task=workgroupUniformLoad(&given);
   if(task.n==0u){return;}
   let many=task.n/3u;
-  if(look.samples>0u&&(task.how&3u)>0u&&task.places<=${mostPlaces}u){
-    for(var v=k;v<task.places;v+=64u){stand[v]=placed(v);}
-    workgroupBarrier();
-    for(var t=k;t<many;t+=64u){
-      if(shows(stand[corner(3u*t)],stand[corner(3u*t+1u)],stand[corner(3u*t+2u)])){atomicOr(&kept[t>>5u],1u<<(t&31u));}
-    }
-  }else{
-    for(var t=k;t<many;t+=64u){atomicOr(&kept[t>>5u],1u<<(t&31u));}
+  if((task.how&3u)==0u){
+    // All of them, as they are.
+    if(k==0u){begin=room(task.group,task.n);}
+    let first=workgroupUniformLoad(&begin);
+    if(first==0xffffffffu){return;}
+    for(var i=k;i<task.n;i+=64u){out[first+i]=(slot<<${own}u)|corner(i);}
+    return;
+  }
+  for(var v=k;v<task.places;v+=64u){stand[v]=placed(v);}
+  workgroupBarrier();
+  for(var t=k;t<many;t+=64u){
+    if(shows(stand[corner(3u*t)],stand[corner(3u*t+1u)],stand[corner(3u*t+2u)])){atomicOr(&kept[t>>5u],1u<<(t&31u));}
   }
   workgroupBarrier();
   if(k==0u){
     var n=0u;
     for(var i=0u;i<16u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}
-    let a=5u*task.group;
-    begin=atomicLoad(&draws[a+2u])+atomicAdd(&draws[a],n);
-    // Beyond the room there is. More is made for the next frame.
-    if(begin+n>look.corners){atomicSub(&draws[a],n);begin=0xffffffffu;}
+    begin=room(task.group,n);
   }
   let first=workgroupUniformLoad(&begin);
   if(first==0xffffffffu){return;}
