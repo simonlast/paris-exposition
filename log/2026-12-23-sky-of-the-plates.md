@@ -14,7 +14,8 @@ Judges found the photo views under an empty white or lilac sky. Eighty plates th
 - **Distance under the printed sky.** The sky of a photograph is printed darker (`held`), but the haze before far things was not, so hills and towers glowed against it. Both now share `skyHeld`.
 
 ## Learned
-- Judge the brightness of a photo's sky after the film: a sky at radiance 1 comes out white, since a hazy photograph also opens up by up to a stop. A plate's 205 to 215 needs about 0.6.
+- A sky at radiance 1 comes out white after the film. The plates' light grey of 205 to 215 needs about 0.6. A hazy photograph has an exposure of its own, so `sky.held` in `src/world.ts` takes that out again: the printed sky has one tone whatever the ground needs.
+- Two changes that both darken the sky made A45492 stormy. Only `sky.held` sets its brightness, and `veil` its cloud.
 
 ## Inferred
 - Which clouds stood over the fair. They are those of the walk, turned to the sun of each photograph.
