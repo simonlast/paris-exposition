@@ -80,7 +80,20 @@ await p.evaluate(async () => {
   const { cut } = cutters(true)
   window.hits = [0, 0]
   const bytes = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength)
+  // All shapes are asked for at once. Few at a time, or the page runs out of memory.
+  let busy = 0
+  const line = []
   renderProbe.cut = async (job) => {
+    if (busy >= 5) await new Promise((r) => line.push(r))
+    busy++
+    try {
+      return await one(job)
+    } finally {
+      busy--
+      line.shift()?.()
+    }
+  }
+  const one = async (job) => {
     const parts = [
       new TextEncoder().encode(
         JSON.stringify([
