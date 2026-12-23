@@ -109,6 +109,8 @@ const stone = /* glsl */ `
   vec3 polishOut = normalize((vec4(normalize(vNormal), 0.) * viewMatrix).xyz);
   vec3 polishAlong = abs(polishOut.x) > abs(polishOut.z) ? vec3(0., 0., 1.) : vec3(1., 0., 0.);
   vec2 polishUv = vec2(dot(polishAt, polishAlong) + floor(polishAt.x) * .37, polishAt.y);
+  // Two faces of a post show two cuts of the stone, not one folded round the corner.
+  polishUv += polishAlong.z * vec2(5.3, .37);
   vec3 polishX = dFdx(polishAt), polishY = dFdy(polishAt);
   vec2 polishDx = vec2(dot(polishX, polishAlong), polishX.y), polishDy = vec2(dot(polishY, polishAlong), polishY.y);
   float polishPx = max(length(polishX), length(polishY));
@@ -175,7 +177,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             if (low > 0.) c = breccia(polishUv * .8 + floor(polishAt.z / 2.12) * 1.7, polishDx * .8, polishDy * .8, .02, fleck, smear);
             // The pale breccia is quiet in A46158S: the lift from the plate had its veins too strong.
             float quiet = step(.48828, vMapUv.x) * step(vMapUv.x, .58594) * step(.33464, vMapUv.y) * step(vMapUv.y, .64714);
-            c = mix(c, c * .42 + vec3(.180, .160, .132), quiet);
+            c = mix(c, c * .42 + vec3(.142, .135, .115), quiet);
             // The mottled panels round the last window: grey brown patches on a pale ground.
             float spots = step(vMapUv.x, .4436) * step(.2705, vMapUv.y) * step(vMapUv.y, .3297);
             c = mix(c, mix(vec3(.150, .112, .080), vec3(.36, .31, .24), smoothstep(.16, .40, grey + .12 * fleck)), spots);
