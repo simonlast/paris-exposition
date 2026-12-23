@@ -577,7 +577,7 @@ const placed: Site[] = [
 
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
-const resting = new Set(['sweden-triton', 'court-garland'])
+const resting = new Set(['sweden-triton'])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(
@@ -603,15 +603,15 @@ function elephant(
   }
 }
 
-// A man with a mantle and a draped youth, beside the inscription on Italy's
-// front (La Construction moderne, 1 November 1925, page 5, and A47919S).
+// A man with a mantle and a woman in a clinging dress, beside the inscription on Italy's
+// front (La Construction moderne, 1 November 1925, page 5; size, place and turn from A47919S and A45523S).
 function nicheStatues(): Site[] {
   const turn = (-italyBearing * Math.PI) / 180
   const { x: out, z, sill, foot } = nicheStatue
   return (
     [
-      ['left', -out - 0.08, 10],
-      ['right', out, 0],
+      ['left', -out - 0.01, 10],
+      ['right', out - 0.17, 0],
     ] as const
   ).map(([side, x, look]) => ({
     name: 'Italy · statue in the ' + side + ' niche',
@@ -621,8 +621,7 @@ function nicheStatues(): Site[] {
     y: sill + foot,
     z: italyFront.z - x * Math.sin(turn) + z * Math.cos(turn),
     facing: look - italyBearing,
-    // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
-    scale: 0.94,
+    scale: 1,
     reach: 60,
   }))
 }
