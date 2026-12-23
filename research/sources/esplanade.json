@@ -714,7 +714,13 @@
    "37",
    "37a"
   ],
-  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases."
+  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases.",
+  "files": [
+   "sculpture/sevres-air-colour.webp",
+   "sculpture/sevres-air-normal.webp",
+   "sculpture/sevres-air-shade.webp",
+   "sculpture/sevres-air.bin"
+  ]
  },
  "A47092S": {
   "supports": [

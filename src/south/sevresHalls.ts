@@ -130,7 +130,7 @@ function bond(
     for (let k = 0; y < high; k++, y += tall) {
       const foot = Math.max(0, y),
         head = Math.min(high, y + tall - joint)
-      const tone = mix(0xe6e2da, 0xdad4c9, noise(i * 5.3, k * 3.1))
+      const tone = mix(0xe5e1d9, 0xded8ce, noise(i * 5.3, k * 3.1))
       if (head > foot)
         patch(q + joint, q + pitch, foot, head, mix(tone, 0x9c9486, 0.2 * ease(0.5, 0, foot)))
       if (y + tall > 0 && y + tall - joint < high)
@@ -218,7 +218,8 @@ function openFront(court: boolean) {
     let d = off - mouth.half - mouth.field + 0.01
     for (const s of court ? both : []) {
       const q = Math.hypot((z - s * mouth.relief) / oval.w, (y - mouth.up) / oval.h)
-      d = Math.min(d, (q - 0.972) * oval.w)
+      // The thin line round each relief is the edge of its hole.
+      d = Math.min(d, (q - 1) * oval.w)
     }
     return d
   }
@@ -262,7 +263,7 @@ function openFront(court: boolean) {
     const at = (q: number, y: number): [number, number, number] => {
       const { p, n: out } = path(q)
       const t = ((q / pitch) % 8) / 8
-      const lift = q < long ? 0.04 * (1 - (2 * t - 1) ** 2) : 0.006
+      const lift = q < long ? 0.065 * (1 - (2 * t - 1) ** 2) : 0.006
       return [p[0] + out[0] * lift, y, p[1] + out[1] * lift]
     }
     parts.push(bond(at, total, pitch, lip, s > 0))
@@ -287,18 +288,20 @@ function openPorch(side: number) {
     const z = s * mouth.relief,
       slope = (0.84 * z) / (half - hall.cut[1]) ** 2
     const name = names[side][s < 0 ? 0 : 1]
-    relief(
-      'sevres-blondat ' + name,
-      () => blondat(name),
-      -bow(z) - 0.008,
-      mouth.up,
-      z,
-      1,
-      1,
-      1,
-      0xffffff,
-      90 - (Math.atan(slope) * 180) / Math.PI,
-    )
+    // The boy of the air is a cast, in sculptureSites.ts.
+    if (name !== 'air')
+      relief(
+        'sevres-blondat ' + name,
+        () => blondat(name),
+        -bow(z) - 0.008,
+        mouth.up,
+        z,
+        1,
+        1,
+        1,
+        0xffffff,
+        90 - (Math.atan(slope) * 180) / Math.PI,
+      )
     vase(-wide - 0.6, z)
     // Pendant like a small balloon with a tassel.
     box(-wide + 1.4, 4.3, s * 0.62, 0.016, lip - 4.3, 0.016, bronze)

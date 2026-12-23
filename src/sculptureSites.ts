@@ -18,6 +18,7 @@ import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pit
 import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { nancyCasts, nancyPylons } from './south/nancySites.ts'
+import { airRelief } from './south/sevresSites.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
@@ -702,6 +703,7 @@ const placed: Site[] = [
   // middle of the same frieze on the two sides of the ring that lead to the wings.
   ...nancyCasts.map((cast): Site => ({ name: 'Nancy · Ironworkers', stuff: 'nancyPlaster', reach: 60, ...cast })),
   ...nancyPylons.map((cast): Site => ({ name: 'Nancy · Pylons', stuff: 'nancyPlaster', reach: 45, ...cast })),
+  { name: 'Sèvres · The boy of the air', stuff: 'nancyPlaster', reach: 40, ...airRelief },
   // Silvestre's three panels over the doors of the architects' club.
   ...clubCasts.map(({ cast, name, u, v, y, bearing }): Site => {
     const { x, z, bearing: turn } = outer.Club

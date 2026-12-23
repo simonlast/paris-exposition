@@ -221,7 +221,7 @@ export function pondWater() {
                c=vec3(${f(fit.x)}+(k==0?1.:-1.)*${f(hall.out - hall.long / 2 - 0.45)},0.,${f(fit.z + hall.z)});
                t=(c.x-pondAt.x)/ray.x;
                vec3 p=pondAt+t*ray-c; float a=abs(p.z);
-               if(t>0.&&t<near&&a>2.07&&a<6.35&&p.y<1.34+.5*(pondNoise(vec2(p.z*5.,3.))-.5)+.3*(pondNoise(vec2(p.z*17.,7.))-.5)){
+               if(t>0.&&t<near&&a>2.07&&a<6.35&&p.y<1.14+.5*(pondNoise(vec2(p.z*5.,3.))-.5)+.3*(pondNoise(vec2(p.z*17.,7.))-.5)){
                  near=t; tone=vec3(.05,.062,.032)*(.6+.9*pondNoise(p.zy*16.));
                }
                for(int e=0;e<2;e++){
@@ -232,7 +232,7 @@ export function pondWater() {
                  vec3 r=vec3(1.,.74,1.),m=(pondAt-g-vec3(0.,1.98,0.))*r,n=ray*r;
                  float b=dot(m,n)/dot(n,n),w=b*b-(dot(m,m)-.0467)/dot(n,n);
                  t=-b-sqrt(max(w,0.));
-                 if(w>0.&&t>0.&&t<near){near=t;tone=mix(vec3(.045,.10,.29),vec3(.20,.33,.52),smoothstep(1.8,2.2,pondAt.y+t*ray.y));}
+                 if(w>0.&&t>0.&&t<near){near=t;tone=mix(vec3(.05,.08,.17),vec3(.20,.28,.37),smoothstep(1.8,2.2,pondAt.y+t*ray.y));}
                }
              }
              // Nearer: the walks with their pots of box, the seats, the piers and hedges

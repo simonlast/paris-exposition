@@ -54,3 +54,7 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 ## Sèvres, the wall behind the pool
 
 A47088S enlarged shows no flutes beside the doors. They are narrow tiles with raised pale joints, 24 to a field, in three broad swells; A47066 has the same count. The corners carry the same tile up to 2.7 m, with two rows of ledges. Tiles and joints are laid beside each other, not on top, so nothing can flicker. The pool now mirrors wall, hedge, post and vase, worked out per pixel as before. The photograph gets its grey day.
+
+The boy of the air is a cast now (`tools/blondat_reliefs.py`), 10 cm deep, traced on A47088S flattened to the wall. The camera's eye stands on the garden's raised floor, so 0.62 m must be added before flattening. Earth was tried the same way and dropped: seen from the side it has a head, two arms and a body without any drawing, and came out as a peg doll. Fire and water are no better on A47066 and A47087S. All four lost the thick ridge round the oval, which is a hairline on every plate.
+
+Two blind judges preferred the new boy on every picture (3.5 against 4.5 for the drawn one). Still wrong: from steeply beside it the raised hand stands straight out of the ground, the feet are missing, the feathers are too neat for the ragged ones on the plate.

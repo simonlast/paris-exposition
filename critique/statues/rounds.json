@@ -1085,5 +1085,29 @@
       "shape": "flat picture lifted from A47973 until release 33",
       "bad": 3
     }
+  },
+  "sevres-air": {
+    "shape": "fb013dbab4661f61",
+    "verdict": "fail",
+    "bad": 3.5,
+    "worst": "round 16 and steep: the raised hand and arm stand straight out of the ground with blocky fingers; legs end without feet, wings are too neat",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47088S",
+      "head": [
+        25.4,
+        25.3
+      ],
+      "headWidth": [
+        20.3,
+        20.4
+      ]
+    },
+    "instead": {
+      "shape": "drawn in code from capsules until release 34",
+      "bad": 4.5
+    }
   }
 }
