@@ -440,7 +440,7 @@ function basin(f: Form) {
     f.at(0, 0, 0, 90 * k, () => {
       // Spout, small basin on the ground, and one of the boxes.
       f.use('metal', 0xa58a5a)
-      f.box(0, 1.76, w + 0.1, 0.12, 0.11, 0.5, 0.01)
+      f.box(0, 1.77, w - 0.02, 0.08, 0.075, 0.3, 0.01)
       f.use('limewash', 0xd3cbb9)
       f.slab([[-0.78, 0], [0.78, 0], [0.78, 0.09], [-0.78, 0.09]], w + 0.5, 0.12, [], true)
       for (const e of [-1, 1]) f.box(e * 0.72, 0, w + 0.22, 0.12, 0.09, 0.6)
@@ -462,7 +462,7 @@ function basin(f: Form) {
       })
     })
   // Four fluted feet carry the slab under the vase.
-  const gilt = 0xbfae83
+  const gilt = 0xcdbd95
   f.use('stone', gilt)
   for (const x of [-0.58, 0.58]) for (const z of [-0.58, 0.58]) f.lathe(x, z, [[top, 0.19], [top + 0.2, 0.18]], 28, 0.07, 9)
   f.box(0, top, 0, 0.9, 0.2, 0.9)
@@ -488,7 +488,7 @@ export function villeGarden() {
       hedge(x, z + e * (d / 2 - 0.22), w, 0.44, 0.86)
       hedge(x + e * (w / 2 - 0.22), z, 0.44, d - 0.88, 0.86)
     }
-    heap('bigleaf', x, z, w / 2 - 0.42, d / 2 - 0.42, { tall: 1.55, size: 1.5, step: 0.19, dome: 0.55, power: 2.4, lean: 1 })
+    heap('bigleaf', x, z, w / 2 - 0.42, d / 2 - 0.42, { tall: 1.95, size: 1.6, step: 0.19, dome: 0.55, power: 2.4, lean: 1 })
   }
   // Low hedge at the foot of the wings, then a clipped ball under each figure and pointed yews.
   for (const e of [-1, 1]) {

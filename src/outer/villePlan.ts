@@ -43,8 +43,8 @@ export const pot = { x: 39.5, z: 0.6 }
 export const trees: readonly (readonly [number, number, number, number, number])[] = [
   [-22.3, 9.2, 14.2, 0.4, 0.8], [-17.8, 9.2, 13.4, 2.6, 0.75], [-12.5, 9.2, 14.8, 4.9, 0.78], [-7.1, 9.0, 13.8, 1.5, 0.8],
   [8.0, 9.4, 14.5, 3.4, 0.8], [12.9, 9.6, 13.6, 5.6, 0.76], [17.8, 9.6, 14.4, 0.9, 0.78], [33.3, 9.4, 13.8, 2.2, 0.8], [39.0, 9.1, 12.6, 4.1, 0.9],
-  // Seen in A47657S alone.
-  [-3.3, 20.9, 14.6, 0.9, 0.72], [3.75, 18.9, 14.9, 2.9, 0.72],
+  // Seen in A47657S alone, bare to well over a man's reach.
+  [-3.3, 20.9, 19.2, 0.9, 0.5], [3.75, 18.9, 19.6, 2.9, 0.5],
 ]
 export const strip = { left: 41.4, right: 66, border: -1.1, lawn: -0.85, hedge: 0.02, end: 0.75 }
 export const kerb = { x: 41.2, runs: [[-11.7, -7.25], [-4.55, -0.3]] as readonly Point[] }

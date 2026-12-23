@@ -806,7 +806,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     // A misty day, under a sky as bright as the plaster.
     id: 'A48037S',
-    ev: 2,
+    ev: 1.1,
     name: 'Amusement park · the front from the bridge',
     scope: 'Front, deck, stairs and roller coaster · awnings as in November, shops shut',
     stop: 0,
@@ -838,6 +838,7 @@ export const survey: (Match & { scope: string })[] = [
     pitch: 0,
     roll: 0,
     fov: 22.75,
+    ev: 1.1,
     shift: 0.0819,
     aspect: 2000 / 1484,
   },
@@ -891,6 +892,7 @@ export const survey: (Match & { scope: string })[] = [
     pitch: 0,
     fov: 34.454,
     shift: 0.1658,
+    ev: 0.6,
     aspect: 2000 / 1484,
   },
   {

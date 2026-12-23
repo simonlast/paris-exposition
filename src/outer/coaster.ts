@@ -81,9 +81,10 @@ function mass(f: Form, { l, r, first }: (typeof hills)[number]) {
         stained(f, l, r, h, holes)
         if (first === hills[0].first) signBars(f, holes)
       }
-      f.use('plaster', plaster, 0.6)
+      // Black depth on the plate, darker than the shade alone would make it.
+      f.use('plaster', plaster, 0.2)
       for (const hole of holes) f.slab(flip(hole).map(([x, y]) => [x, y]), -recess, 0)
-      f.use('plaster', plaster, 0.86)
+      f.use('plaster', plaster, 0.45)
       for (const hole of holes) {
         const [[a, b], , [c, d]] = hole
         const [u, v] = turn ? [-c, -a] : [a, c]

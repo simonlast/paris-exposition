@@ -13,7 +13,7 @@ const stone = 0xc9c1b0
 // The stairs are painted a grey green in both photographs.
 const green = 0x8d9384
 const pickets = 0.49
-const rubbleTones = [0x9a907f, 0x8f8574, 0x5f584c, 0x6a6255, 0xaaa08f, 0x7c7364, 0x4c463d]
+const rubbleTones = [0x988c78, 0x8f8470, 0x786e5e, 0x81765f, 0xa39883, 0x867b69, 0x665d4f]
 export const every = 3.02
 const edgeAt = (x: number) => (x < deck.step ? deck.near : deck.far)
 
@@ -269,9 +269,9 @@ function rubbleBank(f: Form, l: number, r: number) {
   const { level, rough, water } = quay
   const lip = (x: number) => level - 0.34 - 0.1 * noise(x * 0.5, 3) - 0.07 * noise(x * 1.9, 8)
   const face = (x: number, y: number) => rough + 0.05 * noise(x * 0.8, y * 1.1) + 0.03 * noise(x * 3.1, y * 3.3) - 0.03 * (y - water) / 3
-  const mortar = aged(0xb5ab99, water, level, 0.7)
+  const mortar = aged(0x94897a, water, level, 0.7)
   const size = 0.2
-  f.use('roughcast', 0xb5ab99)
+  f.use('roughcast', 0x94897a)
   const put = (q: XYZ[]) => {
     const c = q.map((at) => mortar(at, 0.92 + 0.16 * noise(at[0] * 2.3, at[1] * 2.7)))
     f.tri(q[0], q[1], q[2], undefined, undefined, [c[0], c[1], c[2]])
@@ -348,7 +348,7 @@ function lowQuay(f: Form) {
   for (let i = 1; i < line.length; i++) {
     const [[a, b], [c, d]] = [line[i - 1], line[i]]
     if (c - a > 1e-4) f.quad([a, level, b], [c, level, d], [c, level, inner], [a, level, inner])
-    courses(f, [a, b], [c, d], water, level - 0.2, { tone: stone, turn: i <= 13 ? i : -1, dirt: 0.75 })
+    courses(f, [a, b], [c, d], water, level - 0.2, { tone: stone, turn: i <= 13 ? i : -1, dirt: 0.5 })
     // The top course is flush with the wall and hardly shows (A48037S).
     f.use('stone', stone, 0.86)
     f.quad([a, level - 0.2, b + 0.025], [c, level - 0.2, d + 0.025], [c, level + 0.02, d + 0.025], [a, level + 0.02, b + 0.025])
