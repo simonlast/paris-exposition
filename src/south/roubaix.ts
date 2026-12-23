@@ -414,7 +414,7 @@ function porch(shut: boolean) {
   const paint = 0xc3b0a1,
     line = 0xa4593f
   // Six leaves under a head with cut corners.
-  const headAt = (x: number) => 2.42 - Math.max(0, Math.abs(x) - 0.62) * 0.72
+  const headAt = (x: number) => 2.42 - Math.max(0, Math.abs(x) - 0.5) * 0.57
   const n = 6,
     w = 2.6 / n
   for (let i = 0; i < n; i++) {
