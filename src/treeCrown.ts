@@ -720,16 +720,19 @@ const paint = `
   // Leaves too small to see blend into the round of the crown.
   roundness=fixedRoundness>0.?fixedRoundness:clamp(.04+.13*log2(max(1.,vFar.x/12.)),.04,.6);
   near=fixedRoundness>0.?0.:1.-smoothstep(12.,30.,vFar.x);
-  // Dark, slightly blue upper face. Young leaves at the tips are lighter and
-  // the rib is pale.
+  // A dusty, slightly olive upper face. Young leaves at the tips are lighter and
+  // the rib is pale. Leaves of chestnut, lime and plane in August send back 1.1
+  // to 1.5 times as much green as red, 1.0 to 1.3 under city dust (PROSPECT-D).
+  // Against white stone ten plates give 0.8 to 1.1, but they mute green.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.053,.098,.025), young=vec3(.110,.174,.045);
+  vec3 old=vec3(.074,.089,.034), young=vec3(.124,.150,.055);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
-  // Conifers are darker and bluer, with fresh ends.
-  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.6,.62,.76),vec3(.95,.93,.88),smoothstep(.35,1.,vLeaf.w)),evergreen);
+  // Evergreens are nearly black inside and grey-green outside, never turquoise:
+  // in A45522S green is no stronger than red, measured against white stone.
+  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.33,.37,.37),vec3(.82,.93,.75),smoothstep(.35,1.,vLeaf.w)),evergreen);
   // Some trees are bluer and darker, others already yellowing.
-  diffuseColor.rgb*=mix(vec3(.8,.88,.98),vec3(1.1,1.04,.92),vFar.y);
+  diffuseColor.rgb*=mix(vec3(.83,.88,.94),vec3(1.08,1.04,.94),vFar.y);
   // Each half of a leaflet slopes away from the midrib and takes the light
   // its own way.
   float half1=clamp(vLeaf.y/max(.12,fwidth(vLeaf.y)),-1.,1.);
@@ -750,9 +753,9 @@ const paint = `
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.075,.03),.75*sharp*step(.8,self)*smoothstep(1.55,1.8,blot));
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
-    } else diffuseColor.rgb=vec3(.095,.12,.036);
+    } else diffuseColor.rgb=vec3(.103,.118,.042);
   }
-  if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.062),.55);
+  if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.094,.112,.066),.55);
 `
 const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
@@ -794,10 +797,10 @@ const light = `
     // is why sunlit boughs look pale beside the shade under them.
     reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.17,1.36,.5)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
+    vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*.5+.05+.2*glow*behind);
   #endif
-  vec3 green=mix(vec3(.87,1.,.7),vec3(1.),smoothstep(0.,.7,open));
+  vec3 green=mix(vec3(.95,1.,.78),vec3(1.),smoothstep(0.,.7,open));
   // In the shade a leaf takes its light from the gap it faces, and its foot
   // lies under the next leaf, so that no two layers are of one green.
   float upward=(vec4(normal,0.)*viewMatrix).y;
@@ -924,15 +927,17 @@ export const crownShare = (distance: number) => {
 
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar and the club's forked chestnut.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3, 1, 0, 0][form]
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0][form]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1]
+const clippedCone = 6
 const crownOf = (tree: Tree, form: number) =>
   new T.Vector4(
     0.5 * (tree.top + tree.base),
     tree.radius,
     0.5 * (tree.top - tree.base),
-    darkness[speciesOf(form)],
+    // The clipped cones are evergreens with broad leaves.
+    form === clippedCone ? 1 : darkness[speciesOf(form)],
   )
 
 // The same buffers with room for attributes of another set of instances.
