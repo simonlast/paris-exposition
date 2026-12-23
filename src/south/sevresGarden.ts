@@ -17,7 +17,7 @@ import { grassPlot, shorn } from '../gardens.ts'
 
 type P2 = [number, number]
 const floor = garden.floor * fit.scale
-const pave = 0xe4dccb
+const pave = 0xe0dcd5
 const reach = back * fit.scale
 
 // Stoneware floor, drawn by tools/sevres_floor.py from A47066 and A47087S: a pale ring
@@ -223,7 +223,7 @@ function kerb(long: number, white = long, shift = 0, ends = false) {
           white,
           0.046,
           rim - lace.deep + 0.04,
-          0xe9e5db,
+          0xe7e5e1,
         ),
       ),
     0,
@@ -349,7 +349,7 @@ function lilies(u: number, v: number) {
     parts: T.BufferGeometry[] = []
   for (const [x, z] of trays) {
     const half = 0.215,
-      wood = 0x5c5a48
+      wood = 0x26261d
     for (const s of both) {
       parts.push(slab(x + s * half, 0.001, z, 0.024, 0.002, 2 * half, wood))
       parts.push(slab(x, 0.001, z + s * half, 2 * half, 0.002, 0.024, wood))
@@ -584,8 +584,8 @@ function arm(k: number) {
   const paint = (x: number, y: number) =>
     mix(
       mix(
-        0xf2eee4,
-        0xe2dccd,
+        0xf0eeea,
+        0xdfdcd6,
         noise(Math.floor(x / 0.285) * 3.1 + 5, Math.floor((y - 0.076) / 0.153) * 7.7),
       ),
       0xc9c1af,
@@ -647,7 +647,7 @@ function arm(k: number) {
           const bed = Math.sin(v * Math.PI) ** 0.3
           return [x, 0.078 + 0.078 * v, z + s * (0.006 + 0.006 * bed + 0.005 * curl * bed)]
         },
-        (x, y) => mix(0xf6f2ea, 0xd5cebf, 0.5 * noise(x * 26, y * 40)),
+        (x, y) => mix(0xf4f2ef, 0xd1cec8, 0.5 * noise(x * 26, y * 40)),
       ),
       slab(1.2, -0.16, z + s * 0.004, 2.3, 0.236, 0.014, (x, y) =>
         mix(0x4b4b45, 0x77766c, noise(Math.floor(x / 0.15) * 3, y * 9)),
@@ -664,7 +664,7 @@ function arm(k: number) {
       }
     if (which)
       parts.push(
-        painted(new T.TorusGeometry(0.03, 0.009, 8, 20).translate(1.6, 0.17, z + s * 0.012), 0xe6e0d2),
+        painted(new T.TorusGeometry(0.03, 0.009, 8, 20).translate(1.6, 0.17, z + s * 0.012), 0xe3e0da),
         painted(
           new T.CylinderGeometry(0.028, 0.028, 0.004, 20)
             .rotateX(Math.PI / 2)
@@ -718,7 +718,7 @@ function arm(k: number) {
   parts.push(
     painted(
       new T.TorusGeometry(0.044, 0.016, 10, 24).rotateY(Math.PI / 2).translate(0.62, 1.265, 0),
-      0xe3dfd2,
+      0xe1dfd9,
     ),
     painted(
       new T.CylinderGeometry(0.042, 0.042, 0.1, 20, 1, true)
@@ -766,7 +766,7 @@ function trough() {
   )
   const w = 0.608
   const pier = (x: number, y: number, z: number) =>
-    mix(0xf2eee5, 0xcfc8b9, 0.55 * noise(x * 3 + z * 2, y * 3) + 0.4 * ease(0.2, 0, y))
+    mix(0xf0eeea, 0xcfc8b9, 0.55 * noise(x * 3 + z * 2, y * 3) + 0.4 * ease(0.2, 0, y))
   const g = fuse(
     bowl,
     painted(new T.CircleGeometry(0.54, 40).rotateX(-Math.PI / 2).translate(0, 1.385, 0), 0x3d3328),
@@ -874,7 +874,7 @@ function water() {
 const seatLong = 1.9
 function seat() {
   const tone = (x: number, y: number, z: number) =>
-    mix(0xf0ebe0, 0xc4bcac, 0.45 * noise(x * 3 + 2, z * 3 + y * 5))
+    mix(0xedebe6, 0xc4bcac, 0.45 * noise(x * 3 + 2, z * 3 + y * 5))
   const parts: T.BufferGeometry[] = []
   for (const e of both) {
     const z = (e * (seatLong - 0.5)) / 2
@@ -915,7 +915,7 @@ function planter(x: number, z: number) {
     1.14,
     0.4,
     0.36,
-    x > 0 ? [0xe9e4d8, 0xd98f7d, 0xe9e4d8] : [0xb5402e, 0xe9e4d8, 0xe9e4d8],
+    x > 0 ? [0xe6e4df, 0xd98f7d, 0xe6e4df] : [0xb5402e, 0xe6e4df, 0xe6e4df],
     true,
   )
 }
@@ -928,7 +928,7 @@ export function sevresGarden() {
       relief(
         key,
         () =>
-          slab(0, 0, 0, w, h, d, (a, b, c) => mix(0xe9e4d8, 0xc0b9aa, 0.4 * noise(a * 3 + c, b * 7))),
+          slab(0, 0, 0, w, h, d, (a, b, c) => mix(0xe6e4df, 0xc0b9aa, 0.4 * noise(a * 3 + c, b * 7))),
         x,
         y,
         z,
@@ -944,6 +944,27 @@ export function sevresGarden() {
       for (const v of both) {
         pool(u, v)
         relief('sevres-lilies ' + u + v, () => lilies(u, v), 0, pools.water, 0, 1, 1, 1, 0xffffff)
+        // A strip of brown brick laid flat in the walk, turning along the low seat (A47088S).
+        // How far it runs on toward the piers is inferred.
+        relief(
+          'sevres-brick strip ' + u + v,
+          () =>
+            mirrored(
+              fuse(
+                slab(2.51, 0, 5.45, 0.52, 0.006, 0.18, 0x7a6353),
+                slab(2.335, 0, 6.54, 0.17, 0.006, 2, 0x7a6353),
+              ),
+              u,
+              v,
+            ),
+          0,
+          floor,
+          0,
+          1,
+          1,
+          1,
+          0xffffff,
+        )
         const out = pools.out + 0.15,
           z = (v * (walk.inner + pools.walk)) / 2
         // The walks lie between raised edges: clipped box in pots beside those to
@@ -991,12 +1012,17 @@ export function sevresGarden() {
           floor,
           v * cz,
           [
-            [0.9 * r, 0.03],
-            [r, 0.16 * h],
-            [0.83 * r, 0.42 * h],
-            [0.56 * r, 0.76 * h],
-            [0.42 * r, 0.93 * h],
-            [0.3 * r, 0.985 * h],
+            // Cut in steps that have grown out a little, flat on top (A47088S, A47066).
+            [0.95 * r, 0.03],
+            [r, 0.2 * h],
+            [0.93 * r, 0.33 * h],
+            [0.83 * r, 0.35 * h],
+            [0.77 * r, 0.56 * h],
+            [0.67 * r, 0.58 * h],
+            [0.6 * r, 0.76 * h],
+            [0.5 * r, 0.78 * h],
+            [0.46 * r, 0.97 * h],
+            [0.38 * r, h],
             [0, h],
           ],
           0.9,

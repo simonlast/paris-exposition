@@ -9,8 +9,8 @@ import { grow, type Seedling, type Species } from '../bedding.ts'
 import { cloud, lamps, mix, plate, shade, sweep } from './plumet.ts'
 import { e, r, s } from './towerShaft.ts'
 
-const wall = 0xf6efe2,
-  pale = 0xfaf5ea,
+const wall = 0xf3efea,
+  pale = 0xf7f5f0,
   timber = 0x82786a,
   lintel = 0x9c9384,
   frame = 0x333d42,
@@ -225,7 +225,7 @@ export function faceShell() {
   for (const [i, { x, z, face }] of along(out + 0.01, 0.142).entries()) {
     const t = cloud(i * 1.7, 4)
     const tile = new T.BoxGeometry(0.139, 0.08, 0.05).rotateX(-0.3 - 0.1 * t).rotateY(face)
-    add(painted(tile.translate(x, 19.645 + 0.006 * t, z), mix(0xe9e2d3, 0xc6bdad, t)))
+    add(painted(tile.translate(x, 19.645 + 0.006 * t, z), mix(0xe5e2dc, 0xc6bdad, t)))
   }
   add(floor(0.6, 19.6, true, 0x54483a))
   add(
@@ -243,7 +243,7 @@ export function faceShell() {
         [0.06, 20.46],
         [-0.1, 20.46],
       ],
-      0xe4ddcf,
+      0xe0ddd7,
     ),
   )
   add(
@@ -254,7 +254,7 @@ export function faceShell() {
         [0.35, 20.29],
         [0.33, 20.29],
       ],
-      0xd8d3c6,
+      0xd5d3cd,
     ),
   )
   for (const { x, z } of along(0.34, 1.35)) add(slab(x, 19.6, z, 0.018, 0.68, 0.018, 0xc9c3b5))
@@ -354,16 +354,16 @@ export function faceShell() {
         [0.065, 23.685],
         [0.04, 23.685],
       ],
-      0xd8d3c6,
+      0xd5d3cd,
     ),
   )
   for (const { x, z, face } of along(0.1, 1.37)) {
     add(painted(new T.BoxGeometry(0.2, 0.66, 0.2).rotateY(face).translate(x, 23.15, z), pale))
-    add(slab(x, 23.48, z - 0.05 * Math.cos(face), 0.03, 0.2, 0.03, 0xd8d3c6))
+    add(slab(x, 23.48, z - 0.05 * Math.cos(face), 0.03, 0.2, 0.03, 0xd5d3cd))
   }
   // The upper room is dark timber, with a pale cheek beside each shaft.
   add(slab(0, 22.8, 7.95, 2 * g, 0.62, 0.3, 0x5d5243), slab(0, 25.12, 7.95, 2 * g, 0.32, 0.4, dark))
-  for (const i of both) add(slab(i * 4.76, 22.8, 7.75, 1, 2.5, 0.4, 0xd9d2c4))
+  for (const i of both) add(slab(i * 4.76, 22.8, 7.75, 1, 2.5, 0.4, 0xd5d2cc))
   for (const x of columns)
     add(slab(x, 23.3, 8.14, 0.22, 2.05, 0.2, dark), slab(x, 25.2, 8.1, 0.14, 0.2, 1.1, 0x3d382f))
   for (const x of bays) {
@@ -488,7 +488,7 @@ export function faceGlass() {
       pane(x, 17.93, front + 0.03, 0.58, 0.68, dim),
       slab(x, 18.27, front + 0.04, 0.56, 0.025, 0.025, frame),
     )
-  const blind = (u: number, v: number) => mix(0xd6d4cb, 0xb9bab4, 0.7 * v + 0.3 * u),
+  const blind = (u: number, v: number) => mix(0xd5d4d0, 0xb9bab4, 0.7 * v + 0.3 * u),
     room = (_u: number, v: number) => mix(0x1a1d1d, 0x302e29, v)
   // Three wide sashes: small lights with pale blinds, large ones onto the room.
   // The third is hung the other way up.
@@ -528,7 +528,7 @@ export function faceGlass() {
           paint,
         ),
       )
-    arc(bay.r - 0.08, foot, rail, 0xd3d1c8)
+    arc(bay.r - 0.08, foot, rail, 0xd2d1cd)
     arc(bay.r - 0.05, rail, head, 0xc6c6be)
     for (const y of [foot, rail - 0.03, head - 0.06]) arc(bay.r, y, y + 0.065, frame)
     const post = (a: number, y: number, Y: number, w: number) => {

@@ -30,6 +30,12 @@ export const seats: Seat[] = [
   // A45514. Two by the kerb of Vacherot's garden.
   [-24.17, 333.55, 237, 'folded'],
   [-24.7, 333.05, 228, 'folded'],
+  // CNAM-II-8. Before the west side of the pavilion of applied arts.
+  [16.5, 309.0, 300, 'iron'],
+  [15.64, 310.08, 285, 'iron'],
+  [14.6, 311.25, 222],
+  [14.85, 313.5, 224],
+  [14.4, 314.2, 46],
   // A45626S. Left about on both sides of the walk to the Halte-relais, by their feet.
   [-147.62, -151.95, 222, 'ochre'],
   [-146.95, -151.9, 231, 'ochre'],
@@ -123,8 +129,8 @@ export const seats: Seat[] = [
   [37.6, 164.4, 8],
   [36.9, 163.85, 352],
   // A45499S. Two before the low block of the southern pylon.
-  [38.45, 191.2, 268],
-  [38.6, 192.0, 236],
+  [38.72, 192.6, 268],
+  [39.06, 193.9, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
   ...([172.12, 172.73, 173.24, 173.93, 174.36, 174.89, 175.55].map((z, i) => [
     51.2 + 0.03 * Math.sin(i * 2.7),
@@ -133,8 +139,9 @@ export const seats: Seat[] = [
   ]) as Seat[]),
   ...([167.6, 168.24, 168.91, 169.81].map((z, i) => [51.22, z, 90 + 8 * Math.sin(i * 2.3)]) as Seat[]),
   // A45532S. Two by the marble box at the foot of La Maîtrise's north column.
-  [38.5, 213.45, 315],
-  [37.75, 213.2, 280],
+  // The camera of A45499S stood between them, so they are pushed a step nearer to the box.
+  [38.95, 214.05, 315],
+  [38.4, 214.35, 280],
   // A47206S. Along the path to La Maîtrise's great stair, on both sides.
   // They stand in loose groups on the gravel, turned as people left them.
   [15.4, 224.75, 158],
@@ -251,6 +258,18 @@ export const seats: Seat[] = [
   [140.31, -130.6, 160, 'arm'],
   [141.2, -130.9, 188, 'arm'],
   [143.5, -130.4, 175, 'arm'],
+  // The south-west corner of Roubaix, from A46200. Six look out over the path from the edge
+  // of the lawn and three look back at them. One stands by the wall.
+  [9.95, 363.05, 158],
+  [10.6, 362.75, 168],
+  [11.35, 362.5, 176],
+  [11.95, 362.45, 184],
+  [12.85, 362.1, 171],
+  [13.65, 361.95, 190],
+  [12.35, 363.75, 12],
+  [13.3, 363.7, 352],
+  [13.95, 363.6, 5],
+  [15.5, 360.6, 214],
 ]
 
 // A45691. The café terrace beyond the avenue. The plate shows two files of

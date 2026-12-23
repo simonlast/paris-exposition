@@ -25,4 +25,4 @@ A shift by one bay, 5.902 m, preserves the projected repeats. Plausible stations
 
 ## Pont des Invalides before rebuilding
 
-[Full PH2641](../public/photos/full/PH2641.jpg) · [Earlier crossing study](bridge-survey/invalides.md#eastern-footway-and-the-may-lens). Musée Carnavalet dates Collard's print to 1851–1861. It constrains plausible guard proportions. The differences in date, datum and structure prevent direct use as a June 1925 view. Keep it in Future comparisons.
+[Full PH2641](../research/photographs/full/PH2641.jpg) · [Earlier crossing study](bridge-survey/invalides.md#eastern-footway-and-the-may-lens). Musée Carnavalet dates Collard's print to 1851–1861. It constrains plausible guard proportions. The differences in date, datum and structure prevent direct use as a June 1925 view. Keep it in Future comparisons.

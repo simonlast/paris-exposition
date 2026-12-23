@@ -16,7 +16,7 @@ import { cloud, mix, shade } from './plumet.ts'
 import { east, firstCourt as plan, line } from './towerSites.ts'
 
 const white = 0xffffff,
-  chalk = 0xf4eee2
+  chalk = 0xf1eee9
 const paint = (x: number, y: number, z: number) =>
   mix(chalk, 0xd2cabb, 0.55 * cloud(x * 5 + z * 4, y * 3) * cloud(x * 23, y * 19 + z * 13) + (y < 0.12 ? 0.25 : 0))
 
@@ -62,7 +62,7 @@ function pier() {
   }
   // Each side of the block is a frame round a sunk panel of rough cast.
   add(slab(0, top - 0.005, 0, 2 * h - 0.03, 0.36, 2 * h - 0.03, (x, y, z) =>
-    mix(0xe6dfd2, 0xa89f90, 0.75 * cloud(x * 17 + 3, y * 21) * cloud(z * 17, y * 9 + x * 5) + 0.15 * cloud(x * 60, z * 60)),
+    mix(0xe3dfda, 0xa89f90, 0.75 * cloud(x * 17 + 3, y * 21) * cloud(z * 17, y * 9 + x * 5) + 0.15 * cloud(x * 60, z * 60)),
   ))
   for (const x of both) for (const z of both) add(slab(x * (h - 0.0325), top - 0.004, z * (h - 0.0325), 0.065, 0.36, 0.065, paint))
   for (const y of [top - 0.004, top + 0.31])
@@ -74,7 +74,7 @@ function pier() {
     turned(
       [[0, 2.1], [0.168, 2.1], [0.176, 2.108], [0.176, 2.2], [0.17, 2.205], [0.17, 2.215], [0.176, 2.22], [0.176, 2.322], [0.15, 2.33]],
       32,
-      (x, y, z) => mix(0xe9e3d7, 0xb3ab9d, cloud(Math.atan2(x, z) * 9, y * 24)),
+      (x, y, z) => mix(0xe6e3de, 0xb3ab9d, cloud(Math.atan2(x, z) * 9, y * 24)),
     ),
   )
   return fuse(...parts)
@@ -144,7 +144,7 @@ function seat() {
       add(
         painted(
           new T.CircleGeometry(0.018, 8).scale(1, 1.5, 1).translate(0, 0.046, 0).rotateZ((k * Math.PI) / 4).translate(X, 0.7775, 0.7685),
-          0xd6d0c1,
+          0xd3d0ca,
         ),
       )
     add(painted(new T.CircleGeometry(0.014, 10).translate(X, 0.7775, 0.769), 0xc2a566))
@@ -198,7 +198,7 @@ function wallSeat() {
     h = 0.4,
     r = 0.3
   const cast = (x: number, y: number, z: number) =>
-    mix(0xdcd5c7, 0xb7ae9e, 0.6 * cloud(x * 2.4 + z, y * 4) + 0.25 * cloud(x * 19, z * 17 + y * 13))
+    mix(0xd8d5cf, 0xb7ae9e, 0.6 * cloud(x * 2.4 + z, y * 4) + 0.25 * cloud(x * 19, z * 17 + y * 13))
   const outline = (e: number) => {
     const q = new T.Shape()
     q.moveTo(-w - e, 0)
@@ -227,7 +227,7 @@ function wallSeat() {
   for (let k = 0; k <= n; k++) {
     const x = -span / 2 + k * cell
     // The pale tile and its dark cross.
-    add(slab(x, 0.2, d + 0.002, 0.075, 0.105, 0.006, 0xe9dfc6))
+    add(slab(x, 0.2, d + 0.002, 0.075, 0.105, 0.006, 0xe4dfd5))
     for (const i of both)
       for (const j of both) add(slab(x + i * 0.021, 0.2525 + j * 0.03 - 0.012, d + 0.0055, 0.02, 0.024, 0.002, 0x6d4a3a))
     add(slab(x, 0.2525 - 0.013, d + 0.0055, 0.022, 0.026, 0.002, 0x6d4a3a))
@@ -252,11 +252,11 @@ function plaque() {
   for (let k = 0; k < 16; k++) {
     const a = ((k + 0.5) / 16) * Math.PI * 2,
       far = 0.198 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.75
-    disc(Math.sin(a) * far, Math.cos(a) * far, 0.013, 0.027, -a, 0.0125, 0xf1ece0)
+    disc(Math.sin(a) * far, Math.cos(a) * far, 0.013, 0.027, -a, 0.0125, 0xeeece7)
   }
-  disc(0, 0, 0.125, 0.155, 0, 0.0127, 0xeae5da)
+  disc(0, 0, 0.125, 0.155, 0, 0.0127, 0xe7e5e0)
   disc(0, 0, 0.103, 0.132, 0, 0.0131, 0x8f9ab8)
-  disc(0, 0, 0.094, 0.122, 0, 0.0135, 0xdedacd)
+  disc(0, 0, 0.094, 0.122, 0, 0.0135, 0xdcdad4)
   return fuse(...parts)
 }
 
@@ -313,7 +313,7 @@ function floor(x0: number, x1: number, z0: number, z1: number) {
     for (let k = 0; k < m; k++)
       parts.push(
         slab(x0 + (i + 0.5) * w, 0, z0 + (k + 0.5) * d, w - 0.009, 0.05, d - 0.009, (x, _y, z) =>
-          mix(shade(0xe6dfd2, 0.96 + 0.05 * cloud(i * 3.3, k * 5.1)), 0xcbc2b3, 0.7 * cloud(x * 2, z * 2)),
+          mix(shade(0xe3dfda, 0.96 + 0.05 * cloud(i * 3.3, k * 5.1)), 0xcbc2b3, 0.7 * cloud(x * 2, z * 2)),
         ),
       )
   return fuse(...parts)

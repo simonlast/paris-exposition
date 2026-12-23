@@ -535,8 +535,16 @@ function planted(x: number, z: number, h: number, y: number): Planting {
   return { x: p.x, z: p.z, lift: p.y, height: (h * 14.5) / 12.9, width: 1, angle: 7 * p.x + p.z }
 }
 export function cone(x: number, z: number, radius: number, h: number, y = 0) {
-  // The grown yew is 12.9 m high and 2.3 m in radius.
-  topiary.push({ ...planted(x, z, h, y), width: ((radius / h) * 12.9) / 2.3, clipped: true })
+  // The grown cone is 12.9 m high and 2.3 m in radius. No two along a walk are cut
+  // to one height, or stand quite straight.
+  const r = dice(x, z)
+  const tall = h * (0.93 + 0.12 * r())
+  topiary.push({
+    ...planted(x, z, tall, y),
+    width: ((radius / h) * 12.9 * (0.9 + 0.2 * r())) / 2.3,
+    lean: 0.05 * (r() - 0.5),
+    clipped: true,
+  })
 }
 
 // A young spruce or thuja left to grow: open whorls of unequal reach, some

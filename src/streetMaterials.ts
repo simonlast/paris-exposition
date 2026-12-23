@@ -37,6 +37,8 @@ import cecilPrintsURL from './cecil.webp?url'
 import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
 import beckerURL from './becker.bin?url'
+import gimelURL from './gimel.bin?url'
+import gimelPrintsURL from './gimel.webp?url'
 import linaURL from './lina.bin?url'
 import linaPrintsURL from './lina.webp?url'
 import beckerPrintsURL from './becker.webp?url'
@@ -67,6 +69,7 @@ import {
   cecilFinishes,
   jourdainFinishes,
   beckerFinishes,
+  gimelFinishes,
   linaFinishes,
   pleyelFinishes,
   reineFinishes,
@@ -129,6 +132,7 @@ export async function streetMaterials(
       | 'cecil'
       | 'jourdain'
       | 'becker'
+      | 'gimel'
       | 'lina'
       | 'pleyel'
       | 'reine'
@@ -205,6 +209,7 @@ export async function streetMaterials(
     cecil,
     jourdain,
     becker,
+    gimel,
     pleyel,
     siegel,
     dumas,
@@ -262,6 +267,7 @@ export async function streetMaterials(
     displays.cecil ?? loadStock(loader, cecilURL, cecilPrintsURL, 'Cécil', cecilFinishes),
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
     displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
+    displays.gimel ?? loadStock(loader, gimelURL, gimelPrintsURL, 'Gimel', gimelFinishes),
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
     displays.siegel ?? loadStock(loader, siegelURL, siegelPrintsURL, 'Siégel', siegelFinishes),
     displays.dumas ?? loadStock(loader, dumasURL, dumasPrintsURL, 'Dumas', dumasFinishes),
@@ -408,7 +414,7 @@ export async function streetMaterials(
   limestone.onBeforeCompile = limewash(0)
   // Two plates disagree: beside the dry road the sunlit wall is brown in A45530
   // (0.66 of its light) and nearly grey in A47154 (0.73). This lies between them.
-  stucco.color.setRGB(0.475, 0.454, 0.432)
+  stucco.color.setRGB(0.461, 0.44, 0.419)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -500,10 +506,11 @@ export async function streetMaterials(
     tone: T.Texture,
     chart: string,
     cover = false,
+    lean = 1,
   ) => {
     const cast = from.clone()
     const finish = from.onBeforeCompile
-    cast.customProgramCacheKey = () => 'carved-cast' + chart
+    cast.customProgramCacheKey = () => 'carved-cast' + chart + lean
     cast.onBeforeCompile = (s, r) => {
       finish(s, r)
       s.uniforms.carved = { value: normals }
@@ -529,8 +536,12 @@ export async function streetMaterials(
           .replace(
             '#include <normal_fragment_begin>',
             `#include <normal_fragment_begin>
-        vec3 tool=texture2D(carved,castChart).xyz*2.-1.;
-        normal=normalize(mix(normal,normalize(castX*tool.x+castY*tool.y+castZ*tool.z),castCover));`,
+        vec3 tool=texture2D(carved,castChart,-.7).xyz*2.-1.;
+        tool.xy*=${lean.toFixed(2)};
+        normal=normalize(mix(normal,normalize(castX*tool.x+castY*tool.y+castZ*tool.z),castCover));
+        // The grain of the plaster is laid on this frame next. Built before the line
+        // above, it would put the slopes of the mesh back.
+        tbn[2]=normal;`,
           )
           .replace(
             '#include <color_fragment>',
@@ -581,6 +592,8 @@ export async function streetMaterials(
     archTone,
     `vec2((position.x+${left.toFixed(4)})/${archTile.x},(${foot.toFixed(4)}-position.y)/${archTile.y})`,
     true,
+    // From across the street each petal is a few pixels wide and its slopes average out.
+    1.25,
   )
   // Petals 4 cm deep are finer than the street's shadow map, which smeared each one's
   // shade over the next. Their shade is in the map above, and the wall behind them casts.
@@ -923,6 +936,7 @@ export async function streetMaterials(
     cecil,
     jourdain,
     becker,
+    gimel,
     pleyel,
     siegel,
     dumas,
