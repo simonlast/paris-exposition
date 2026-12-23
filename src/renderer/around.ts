@@ -43,7 +43,9 @@ const kerb = 0.1
 const foot = 0.03
 const near = 0.04,
   far = 3000,
-  side = 1536
+  side = 1536,
+  // On the way there a side is drawn in quarters, one at a time, so that no frame waits long.
+  quarters = 4
 // Views that make up the two pictures: round and up, then round again.
 const sides = 9
 // Metres from which a pool is made ready, and at which it lets go of its place.
@@ -279,6 +281,7 @@ const sheet = new T.Mesh(
       vec3 d=vec3(sin(turn)*cos(rise),sin(rise),-cos(turn)*cos(rise));
       vec4 q=clip*vec4(d,1.);
       vec2 p=q.xy/q.w*.5+.5;
+      if(q.w<=0.||p!=clamp(p,0.,1.)) discard;
       vec4 c=textureLod(picture,p,0.);
       float deep=textureLod(depth,p,0.).r;
       float along=max(1e-4,dot(d,ahead));
@@ -364,20 +367,29 @@ export function poolPictures(scene: T.Scene) {
     return lens
   })
   let store: T.WebGLRenderTarget | undefined, flat: T.WebGLRenderTarget | undefined
-  const held: ({ pool: Water; light: string; sides: number } | undefined)[] =
+  const held: ({ pool: Water; light: string; sides: number; part: number } | undefined)[] =
     Array(slots).fill(undefined)
   const seat = new T.Vector3()
   let frame = 0
   const distance = (pool: Water, eye: T.Vector3) => pool.box.distanceToPoint(eye)
+
+  function drop() {
+    flat?.depthTexture?.dispose()
+    flat?.dispose()
+    flat = undefined
+  }
 
   function drawSide(
     renderer: T.WebGLRenderer,
     scene: T.Scene,
     slot: number,
     plant: AroundUpdate['plant'],
+    whole: boolean,
   ) {
     const own = held[slot]!,
-      turn = own.sides++,
+      turn = own.sides,
+      part = own.part,
+      size = whole ? side : side / 2,
       k = turn % 5,
       outer = turn > 4
     seat.copy(own.pool.spot)
@@ -392,16 +404,20 @@ export function poolPictures(scene: T.Scene) {
       (box.max.x - box.min.x) / 2,
       (box.max.z - box.min.z) / 2,
     )
-    const whole = own.pool.area > 0.75 * 4 * over.z * over.w
-    aroundUniforms.aroundLevel.value[slot].set(box.min.y - 0.4, box.max.y + 0.4, whole ? 0.72 : 0)
+    // A side begun in quarters is drawn again when it is wanted whole.
+    own.part = whole ? 0 : (part + 1) % quarters
+    if (!own.part) own.sides++
+    const brim = own.pool.area > 0.75 * 4 * over.z * over.w
+    aroundUniforms.aroundLevel.value[slot].set(box.min.y - 0.4, box.max.y + 0.4, brim ? 0.72 : 0)
     const { pillar } = own.pool
     const across = aroundUniforms.aroundAcross.value[slot].set(0, 0, 0, 0)
     if (pillar) across.set(2 * over.x - seat.x, seat.y, 2 * over.y - seat.z, 1)
     if (pillar && outer) seat.set(across.x, seat.y, across.z)
     plant(seat, everywhere)
-    flat ??= new T.WebGLRenderTarget(side, side, {
+    if (flat && flat.width !== size) drop()
+    flat ??= new T.WebGLRenderTarget(size, size, {
       ...viewTarget,
-      depthTexture: new T.DepthTexture(side, side, T.FloatType),
+      depthTexture: new T.DepthTexture(size, size, T.FloatType),
       resolveDepthBuffer: true,
     })
     store ??= new T.WebGLRenderTarget(wide, tall * slots, {
@@ -420,10 +436,10 @@ export function poolPictures(scene: T.Scene) {
     // Begin beyond whatever stands within three metres of the water.
     const edge = [seat.z - box.min.z, box.max.x - seat.x, box.max.z - seat.z, seat.x - box.min.x][k]
     const start = outer && !pillar ? Math.max(1, edge) + 2.9 : near
-    if (lens.near !== start) {
-      lens.near = start
-      lens.updateProjectionMatrix()
-    }
+    lens.near = start
+    if (whole) lens.clearViewOffset()
+    else lens.setViewOffset(side, side, (part % 2) * size, (part >> 1) * size, size, size)
+    lens.updateProjectionMatrix()
     lens.updateMatrixWorld()
     const clears = renderer.autoClear
     renderer.setRenderTarget(flat)
@@ -450,7 +466,7 @@ export function poolPictures(scene: T.Scene) {
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
     aroundUniforms.around.value = store.texture
-    if (own.sides === sides) drawMap(renderer, slot)
+    if (!own.part && own.sides === sides) drawMap(renderer, slot)
   }
 
   function drawMap(renderer: T.WebGLRenderer, slot: number) {
@@ -521,12 +537,12 @@ export function poolPictures(scene: T.Scene) {
             if (!others.length || (!still && others[0].away < away + 3)) continue
             slot = others[0].i
           }
-          held[slot] = { pool, light, sides: 0 }
+          held[slot] = { pool, light, sides: 0, part: 0 }
         }
         const own = held[slot]!
         if (own.light !== light) {
           own.light = light
-          own.sides = 0
+          own.sides = own.part = 0
         }
         const shown = aroundUniforms.aroundFrom.value[slot]
         if (own.sides === sides) {
@@ -537,20 +553,15 @@ export function poolPictures(scene: T.Scene) {
           continue
         }
         if (still) {
-          while (own.sides < sides) drawSide(renderer, scene, slot, plant)
+          while (own.sides < sides) drawSide(renderer, scene, slot, plant, true)
           shown.w = 1
         } else {
-          // One side every few frames on the way there, so that nobody waits for it.
-          if (frame % 3 === 0) drawSide(renderer, scene, slot, plant)
+          if (frame % 2 === 0) drawSide(renderer, scene, slot, plant, false)
           return true
         }
       }
       // The side view is large. Nobody needs it once every picture is whole.
-      if (flat && held.every((own) => !own || own.sides === sides)) {
-        flat.depthTexture?.dispose()
-        flat.dispose()
-        flat = undefined
-      }
+      if (flat && held.every((own) => !own || own.sides === sides)) drop()
       return fading
     },
   }
