@@ -173,8 +173,10 @@ try {
     'Check geometry construction against the 600 MB intermediate budget',
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 10_000_000, 'Bridge iron exceeds 10 MB')
+  // The street, gate and grounds of the places in their own build. 180.2 MB in release 37, whose
+  // new gardens and round balusters are drawn once each.
   assert.ok(
-    district.bytes > 0 && district.bytes <= 180_000_000,
+    district.bytes > 0 && district.bytes <= 200_000_000,
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')
