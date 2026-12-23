@@ -99,7 +99,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 06 round kiosk | fail | fail | Crumpled roof rim with gaps |
 | 07 path and grass | fail | fail | Smooth grey ground |
 
-**Next:** The pavilion at the left is a low, smooth cone. The photograph shows swollen, sculpted thatch.
+**Next:** The ground is smooth, instead of coarse, bright, loose gravel.
 
 ## A48046S
 
@@ -163,7 +163,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 | 06 white fence | fail | fail | Pickets far too wide |
 | 07 grass | fail | fail | Pale squiggles on a flat sheet |
 
-**Next:** Both feet of the arch carry a bright blue band. In the photograph the left foot has none.
+**Next:** A huge roof edge covers the lamp at the top right.
 
 ## A47188S
 
@@ -195,7 +195,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | 06 rail and low wall | fail | fail | Separate hoops with gaps |
 | 07 path and far end | fail | fail | Drooping roof on the round pavilion |
 
-**Next:** The windows all repeat the same toys. The photograph has another display in each.
+**Next:** The dolls and toys cannot be told apart in the photograph, so ours are plainer.
 
 ## A47198S
 
@@ -227,7 +227,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | 06 shop goods | fail | fail | The same toys in every stall |
 | 07 grass and paving | fail | fail | Thick black hoops for the wire edging |
 
-**Next:** The rolled eave is smooth brown clay and too large.
+**Next:** At the left the photograph has a shaded pier and the edge of a door, instead of a wide lettered front.
 
 ## A47247
 
@@ -259,7 +259,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 06 thatched roof and kiosk | fail | fail | Smooth pink clay instead of thatch |
 | 07 lamp foot bin and gravel | fail | fail | Straight drum with bent spikes for a bin |
 
-**Next:** A massive striped column covers the right side, where the photograph has an open view under the eave.
+**Next:** The mill stands against an empty sky, where the photograph has tall, dense trees.
 
 ## A47114
 
@@ -323,7 +323,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 lane of gravel | fail | fail | Smeared sheet without stones |
 | 07 steps | fail | fail | Smooth pale kerbs |
 
-**Next:** The roof over the shop is a low, straight slope. The photograph shows a tall, lumpy dome.
+**Next:** The window reads as an open hole, without the hard white and blue reflections.
 
 ## A45673S
 
