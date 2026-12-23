@@ -188,7 +188,8 @@ export async function world(
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
-  await workshop.done
+  // Whoever has lost the line hears it now, not after the pavilions are built as well.
+  await Promise.all([workshop.done, iron.arrived()])
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   const statues = sculpture(scene, casts)
