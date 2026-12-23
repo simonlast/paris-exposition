@@ -49,14 +49,19 @@ export const floorGLSL = `
   vec3 floorLight(vec3 p,vec3 n){
     float counts=0.,wide=0.;
     vec2 at=vec2(0.),low=vec2(0.);
-    ${choose}
-    const vec2 sheet=1./vec2(${plan.sheet.map(f)});
     // The sheet jumps where one place ends, so its scale is taken from the ground.
     vec2 dx=dFdx(p.xz),dy=dFdy(p.xz);
+    float level=smoothstep(.55,.8,n.y);
+    // Walls, and ground that no place covers, need no picture.
+    if(level<=0.) return vec3(0.,1.,0.);
+    ${choose}
+    counts*=level;
+    if(counts<=0.) return vec3(0.,1.,0.);
+    const vec2 sheet=1./vec2(${plan.sheet.map(f)});
     float detail=log2(max(1.,.6*sqrt(max(dot(dx,dx),dot(dy,dy)))*exp2(wide)));
-    counts*=smoothstep(.55,.8,n.y);
     float high=textureLod(floorMap,low*sheet,0.).r*${f(255 * plan.rise)}+${f(plan.low)};
     counts*=1.-smoothstep(.1,.22,abs(p.y-high));
+    if(counts<=0.) return vec3(0.,1.,0.);
     float root=textureLod(floorMap,at*sheet,detail).r;
     float about=textureLod(floorMap,at*sheet,max(wide,detail)).r;
     return vec3(root*root,clamp((root*root+.02)/(about*about+.02),.3,1.15),counts);
