@@ -1,3 +1,4 @@
+import { wornGLSL } from './renderer/worn.ts'
 import { Pictures } from './renderer/pictures.ts'
 import { tetardDoor } from './tetard.ts'
 import veneerURL from './rosewood.webp?url'
@@ -360,6 +361,7 @@ export async function streetMaterials(
       )
     s.uniforms.wear = { value: facade.wear }
     s.fragmentShader =
+      wornGLSL +
       'uniform sampler2D wear;uniform float render;varying vec3 onWall;varying vec2 underTop;\n' +
       s.fragmentShader
         .replace(
@@ -393,6 +395,15 @@ export async function streetMaterials(
        // Handfuls of the float, a few to the metre, still show from across the street.
        float float_=cloud(run*1.63+.61);
        diffuseColor.rgb*=1.+(.035*broad+.022*patchy+.012*float_)*vec3(.92,1.,1.1);
+       if(WORN>0.) {
+         // Coats and handfuls dried unevenly, and some patches took more soot than others.
+         float hand_=cloud(run.yx*4.3+.23),far_=cloud(run*vec2(.17,.21)+.71);
+         float cast_=.035*far_+.035*patchy+.028*float_+.018*hand_;
+         float soot=smoothstep(.5,2.,.7*far_+.8*patchy+.5*float_);
+         diffuseColor.rgb*=max(vec3(.25),1.+WORN*(cast_-.06*soot)*vec3(.92,1.,1.1));
+         float lies_=smoothstep(.6,.9,(normalize(vNormal)*mat3(viewMatrix)).y);
+         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.31,.27),clamp(WORN*lies_*(.10+.07*patchy),0.,.8));
+       }
        // The pale dust of the pavement lies on the lowest hand's breadth. In A45530 and
        // A47154 the feet of the piers and the plinths are lighter than the wall above.
        float dusty=exp(-max(0.,up)*(6.-2.*patchy));
@@ -410,12 +421,12 @@ export async function streetMaterials(
        vec3 along=abs(out_.x)>abs(out_.z)?vec3(0.,0.,1.):vec3(1.,0.,0.);
        vec2 hand=vec2(dot(onWall,along),onWall.y)*.21;
        float h=texture2D(wear,hand).g;
-       floatBump=(along*(texture2D(wear,hand+vec2(.012,0.)).g-h)+vec3(0.,texture2D(wear,hand+vec2(0.,.012)).g-h,0.))*-.55*(1.-smoothstep(.6,.8,abs(out_.y)));
+       floatBump=(along*(texture2D(wear,hand+vec2(.012,0.)).g-h)+vec3(0.,texture2D(wear,hand+vec2(0.,.012)).g-h,0.))*-(.55+.9*WORN)*(1.-smoothstep(.6,.8,abs(out_.y)));
        // Arrises lose their skin where people and ladders knock them.
        vec3 wx=dFdx(onWall),wy=dFdy(onWall),nx=dFdx(out_),ny=dFdy(out_);
        float bend=sqrt((dot(nx,nx)+dot(ny,ny))/max(dot(wx,wx)+dot(wy,wy),1e-10));
        float edge=smoothstep(30.,90.,bend);
-       float chip=edge*smoothstep(1.,1.9,cloud(run*2.3+onWall.x*.7)+.3*patchy);
+       float chip=edge*smoothstep(1.-.35*WORN,1.9-.3*WORN,cloud(run*2.3+onWall.x*.7)+.3*patchy);
        diffuseColor.rgb*=1.+.10*edge-.30*chip;
        floatBump.y-=.5*chip;
      }
