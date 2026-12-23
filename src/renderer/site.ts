@@ -1,11 +1,13 @@
-// Where a vertex stands in the world, for a finish that marks its surface by place.
-// A finish that is anywhere drawn in copies is drawn in copies everywhere, and each
-// copy then carries its place in instanceMatrix. Without it the marks follow the
-// frame of the pavilion: mud half way up a wall, grain drawn out into stripes.
-export const siteOf = (name: string) => `
+/**
+ * GLSL that puts where a vertex stands in the world into `name`. Joined drawing
+ * (joined.ts) may draw any finish as copies as soon as one of its users is a copy,
+ * and then the place is in instanceMatrix. With modelMatrix alone a pattern sits in
+ * the shape's own frame: mud halfway up a wall, stripes across it.
+ */
+export const siteOf = (name: string, at = 'position') => `
 #ifdef USE_INSTANCING
-${name}=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+  ${name}=(modelMatrix*instanceMatrix*vec4(${at},1.)).xyz;
 #else
-${name}=(modelMatrix*vec4(position,1.)).xyz;
+  ${name}=(modelMatrix*vec4(${at},1.)).xyz;
 #endif
 `
