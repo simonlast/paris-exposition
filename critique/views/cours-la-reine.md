@@ -1088,6 +1088,39 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The leaves at the right edge are nearly black in the photograph and greyer here.
 
+## A45681S
+
+**Poland · Covered walk with cut panels** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45681S.webp" width="300" alt="Photograph A45681S"> |  |
+| Outline score |  |
+
+**release 40, round 1: 2.5 of 4 off**
+
+layout 1 · shape 2.5 · art 1.5 · materials 3 · light 3 · beauty 2.5
+
+1. The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor, brighter than the sides of the beams
+2. The sun at the left is a small, blurred smudge. The photograph has a crisp, near-white patch over floor and wall
+3. The benches are two orange planks on scrolled legs. The photograph has one thick, dark, polished slab on solid pale blocks
+4. The floor is ruled by black lines in one direction. The photograph has mottled, worn slabs with faint, broken joints
+5. The painted shield of Poznań is blotched orange, and the green fields cloudy. The photograph has even, matt colour with a fine grain
+6. The cream lines are a dull tan and sink into a flat charcoal, for clear paint on a blue black with rubbed places
+7. Pale and dark dashes run across the right edge of the Wilno panel, and the stripes at the far left of the end panel are doubled
+8. The collars of the lamps are flat ochre rings, for stepped, glinting brass
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Poznań panel | fail | fail | Blotched orange shield |
+| Wilno panel | fail | fail | Broken dashes at the right edge |
+| Lwów panel | fail | fail | Split planks on scrolled legs |
+| End panel | fail | fail | A grey smudge for the sun |
+| Lamps and beams | fail | fail | A dark brown ceiling |
+| Benches and floor | fail | fail | Orange planks and ruled black joints |
+
+**Next:** The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor.
+
 ## A46198
 
 **Alpes-Maritimes · Wall with the painted niche** · matters 3 of 5

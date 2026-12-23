@@ -28692,5 +28692,76 @@
    }
   ],
   "pictures": []
+ },
+ "A45681S": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor, brighter than the sides of the beams",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-40",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2.5,
+     "art": 1.5,
+     "materials": 3,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor, brighter than the sides of the beams",
+     "The sun at the left is a small, blurred smudge. The photograph has a crisp, near-white patch over floor and wall",
+     "The benches are two orange planks on scrolled legs. The photograph has one thick, dark, polished slab on solid pale blocks",
+     "The floor is ruled by black lines in one direction. The photograph has mottled, worn slabs with faint, broken joints",
+     "The painted shield of Poznań is blotched orange, and the green fields cloudy. The photograph has even, matt colour with a fine grain",
+     "The cream lines are a dull tan and sink into a flat charcoal, for clear paint on a blue black with rubbed places",
+     "Pale and dark dashes run across the right edge of the Wilno panel, and the stripes at the far left of the end panel are doubled",
+     "The collars of the lamps are flat ochre rings, for stepped, glinting brass"
+    ],
+    "holds": "Panels, pillars, beams, lamps and benches lie where the photograph has them, and every painted figure is the real one",
+    "close": [
+     {
+      "name": "Poznań panel",
+      "real": false,
+      "true": false,
+      "worst": "Blotched orange shield"
+     },
+     {
+      "name": "Wilno panel",
+      "real": false,
+      "true": false,
+      "worst": "Broken dashes at the right edge"
+     },
+     {
+      "name": "Lwów panel",
+      "real": false,
+      "true": false,
+      "worst": "Split planks on scrolled legs"
+     },
+     {
+      "name": "End panel",
+      "real": false,
+      "true": false,
+      "worst": "A grey smudge for the sun"
+     },
+     {
+      "name": "Lamps and beams",
+      "real": false,
+      "true": false,
+      "worst": "A dark brown ceiling"
+     },
+     {
+      "name": "Benches and floor",
+      "real": false,
+      "true": false,
+      "worst": "Orange planks and ruled black joints"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
