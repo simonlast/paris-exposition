@@ -460,6 +460,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "faceless goddess and the empty plinth"
+      },
+      "A45530": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "blank pavement and flat panels"
       }
     }
   }

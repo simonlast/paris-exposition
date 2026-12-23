@@ -1189,6 +1189,31 @@
      "Across the bridge: a white awning where the photograph's is yellow, an empty Gimel window where goods stood"
     ],
     "holds": "The arch's underside is dark with the paintings sunk in shade, and sunlit ground stands clearly above shaded stone"
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The pavement is one smooth cream sheet without joints, grit or wear",
+     "The panels under the arch are flat brown and their ribs ruler-straight, where the photograph's cross-ribs sag",
+     "Brown curtains are drawn in the window right of Gimel, where the photograph has a dark, stocked window",
+     "The awning across the bridge is white and burns out; the photograph's is yellow",
+     "The joinery down the row is white-grey where the photograph's is blue, and a black lattice stands where it has a white-painted front",
+     "The carving of the gables is soft, without cut edges",
+     "The last tower of the row is missing and opens a view to a mast and colonnade",
+     "The flutes of the piers are ruler-sharp, their stains blotchy like print"
+    ],
+    "holds": "The soffit is dark but readable against bright carving, the door frame is brass, sun and shade separate, the pavement is sunlit"
    }
   ],
   "pictures": [
