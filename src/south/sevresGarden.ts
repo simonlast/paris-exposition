@@ -8,7 +8,7 @@
 import * as T from 'three'
 import { both, box, group, relief, sized } from '../kit.ts'
 import { blooms, dice, ease, fuse, hedge, painted, sheet, slab, turned } from '../southKit.ts'
-import { grow, pelargoniumTub, type Seedling } from '../bedding.ts'
+import { grow, pottedPelargoniums, type Seedling } from '../bedding.ts'
 import { back, cones, fit, fountain, garden, middle, piers, pools, walk } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
 import figures from './sevresFigures.json' with { type: 'json' }
@@ -518,8 +518,8 @@ function scale(x0: number, i: number) {
     const streak = noise(s * 34 + i * 7, t * 2.6)
     const dark =
       ease(0.35, 1, t) * (0.35 + 0.65 * streak) + (Math.abs(s) < 0.46 && flute < 0.2 ? 0.2 : 0)
-    const base = mix(0xc9ccbf, 0x98a599, 0.65 * noise(s * 5 + i * 3, t * 4) + 0.2)
-    return mix(base, 0x4d5b53, Math.min(0.9, 0.85 * dark))
+    const base = mix(0xc6c9c4, 0x9ea5a1, 0.65 * noise(s * 5 + i * 3, t * 4) + 0.2)
+    return mix(base, 0x666f6b, Math.min(0.9, 0.85 * dark))
   }
   const skin = (inside: number) =>
     sheet(
@@ -660,8 +660,8 @@ function arm(k: number) {
       for (let i = 1; i < stroke.length; i++) {
         const [a, b] = [stroke[i - 1], stroke[i]]
         const way = b[0] - a[0] >= 0 ? -1 : 1
-        quad(a, b, 0.0085, 0, z * 1.009, 0x7d796d, s)
-        quad(a, b, 0.006, way * 0.0065, z * 1.012, 0xfbf8f1, s)
+        quad(a, b, 0.0055, 0, z * 1.009, 0x99958a, s)
+        quad(a, b, 0.004, way * 0.0045, z * 1.012, 0xf8f5ee, s)
       }
     if (which)
       parts.push(
@@ -701,7 +701,7 @@ function arm(k: number) {
           const [x, y] = path[Math.round(u * (path.length - 1))]
           return [x, y + 0.004 - 0.032 * (1 - v), s * (half + 0.014)]
         },
-        (x, y) => mix(0x8e9a90, 0x5d6b63, noise(x * 12, y * 12)),
+        (x, y) => mix(0x969c98, 0x6d7571, noise(x * 12, y * 12)),
         s < 0,
       ),
       sheet(
@@ -740,8 +740,8 @@ function trough() {
     const a = Math.atan2(x, z)
     const run = noise(a * 26, y * 2.2)
     return mix(
-      mix(0xa4b0a4, 0x71857b, ease(0.25, 0.8, run)),
-      0xd3d8cb,
+      mix(0xa9afac, 0x838c89, ease(0.25, 0.8, run)),
+      0xcdd1cc,
       0.5 * ease(0.55, 0.85, noise(a * 9 + 4, y * 7)),
     )
   }
@@ -763,7 +763,7 @@ function trough() {
       [0.535, 1.37],
     ],
     72,
-    (x, y, z) => (y < 1.17 ? mix(tone(x, y, z), 0x5a6d64, 0.55) : tone(x, y, z)),
+    (x, y, z) => (y < 1.17 ? mix(tone(x, y, z), 0x6d7673, 0.55) : tone(x, y, z)),
   )
   const w = 0.608
   const pier = (x: number, y: number, z: number) =>
@@ -786,7 +786,14 @@ function water() {
     for (const k of [0, 1, 2, 3])
       relief('sevres-fountain arm' + k, () => arm(k), 0, 0, 0, 1, 1, 1, 0xffffff, k * 90)
     relief('sevres-fountain box', trough, 0, 0, 0, 1, 1, 1, 0xffffff, 45)
-    pelargoniumTub(0, 0, 0.47, { y: 1.37, rim: 1.436, colours: [0xb8402c, 0xa83626, 0xc4533a] })
+    // Upright geraniums that leave the whole bowl bare (A47087S, A47066).
+    pottedPelargoniums(
+      Array.from({ length: 19 }, (_, i) => {
+        const r = 0.47 * Math.sqrt((i + 0.4) / 19)
+        return { x: r * Math.sin(2.4 * i), y: 1.385, z: r * Math.cos(2.4 * i), radius: 0.145 }
+      }),
+      [0xa8432f, 0x96392a, 0xb5573f],
+    )
     const bed = full,
       shore = 1.93
     // Round kerb of green-grey stoneware, a ring of earth, and the water inside it.
@@ -870,38 +877,76 @@ function water() {
   group(0, floor, 0, 0, () => sized(size, work))
 }
 
-// Low white seat on the edge of a pool, hollowed along its top, between two
-// blocks that go up in steps. A small head stood on each block.
-const seatLong = 1.9
-function seat() {
+// The kerb between a pool and the walk to the piers: a square block with a small head
+// on it at either end, and between them low white tiled stones that swing out over the
+// water. A47066 shows the whole of it, A47088S one block close up. x is toward the
+// halls, and z runs from the middle of the garden outward.
+const kerbEnds = [4.98, 7.42]
+function curvedKerb() {
+  const [from, to] = kerbEnds,
+    down = walk.h + 0.35
   const tone = (x: number, y: number, z: number) =>
-    mix(0xedebe6, 0xc4bcac, 0.45 * noise(x * 3 + 2, z * 3 + y * 5))
+    mix(0xf0eeea, 0xcfc8b9, 0.45 * noise(x * 3 + 2, z * 3 + y * 5) + 0.25 * ease(0.07, 0, y))
   const parts: T.BufferGeometry[] = []
-  for (const e of both) {
-    const z = (e * (seatLong - 0.5)) / 2
+  for (const z of kerbEnds)
     parts.push(
-      slab(0, 0, z, 0.44, 0.27, 0.5, tone),
-      slab(0, 0.27, z, 0.37, 0.085, 0.42, tone),
-      slab(0, 0.355, z, 0.29, 0.065, 0.33, tone),
+      slab(0, 0, z, 0.4, 0.29, 0.42, tone),
+      slab(0, 0.29, z, 0.31, 0.055, 0.33, tone),
       smallHead()
-        .rotateY(e > 0 ? Math.PI / 2 : -Math.PI / 2)
-        .translate(0, 0.415, z),
+        .rotateY(z === from ? Math.PI / 2 : -Math.PI / 2)
+        .translate(0, 0.34, z),
     )
+  // Its section, from the foot on the walk over the level top to the water.
+  const wide = 0.15
+  const section: P2[] = [
+    [-wide, -0.02],
+    [-wide, 0.15],
+    [-wide, 0.15],
+    [-wide + 0.02, 0.166],
+    [-wide + 0.02, 0.166],
+    [wide - 0.02, 0.182],
+    [wide - 0.02, 0.182],
+    [wide, 0.166],
+    [wide, 0.166],
+    [wide, -down],
+  ]
+  const n = 40
+  const at = (u: number, k: number): [number, number, number] => {
+    const t = 2 * u - 1,
+      [out, y] = section[k],
+      long = to - from - 0.2
+    // The joints between its stones are a hair lower than their faces.
+    const crown = 0.035 * (1 - t * t)
+    const bow = 0.32 * (1 - t * t),
+      lean = Math.atan((-0.64 * t * 2) / long)
+    return [
+      bow + out * Math.cos(lean) - 0.02,
+      y > 0 ? y + crown : y,
+      (from + to) / 2 + (t * long) / 2 - out * Math.sin(lean),
+    ]
   }
   parts.push(
     sheet(
-      40,
-      16,
-      (u, v) => {
-        const z = (u - 0.5) * (seatLong - 0.8),
-          a = (v - 0.5) * Math.PI
-        const h = 0.17 + 0.1 * (2 * u - 1) ** 2
-        return [0.21 * Math.sin(a), h * Math.max(0, Math.cos(a)) ** 0.35, z]
-      },
-      tone,
+      n,
+      section.length - 1,
+      (u, v) => at(u, Math.round(v * (section.length - 1))),
+      (x, y, z) => mix(tone(x, y, z), 0xb9b2a4, Math.abs(((z - from) / 0.348) % 1) < 0.02 ? 0.7 : 0),
+      true,
     ),
+    sheet(n, section.length - 1, (u, v) => at(u, Math.round(v * (section.length - 1))), tone),
   )
   return fuse(...parts)
+}
+// A small notice that leans against the hedge in the south-east corner. Its lines
+// cannot be read in A47066, so they are only grey here.
+function notice() {
+  const roll = dice(66)
+  const parts = [slab(0, 0, 0, 0.34, 0.56, 0.018, 0xf0eee6)]
+  for (let i = 0; i < 11; i++) {
+    const w = 0.13 + 0.11 * roll()
+    parts.push(slab(0, 0.48 - 0.036 * i, 0.0095, w, 0.007, 0.001, 0xaaa79f))
+  }
+  return fuse(...parts).rotateX(-0.3)
 }
 function planter(x: number, z: number) {
   const green = 0x35443a
@@ -919,6 +964,18 @@ function planter(x: number, z: number) {
     x > 0 ? [0xe6e4df, 0xd98f7d, 0xe6e4df] : [0xb5402e, 0xe6e4df, 0xe6e4df],
     true,
   )
+}
+
+// Bricks on the flat, 17 cm long and 7 cm wide, side by side along x or along z from the
+// near corner of the row.
+function laidBricks(x: number, z: number, count: number, along: 'x' | 'z') {
+  return Array.from({ length: count }, (_, i) => {
+    const far = 0.036 + 0.0714 * i,
+      tone = mix(0x8a6a58, 0x65534a, noise(i * 5.3 + x, i * 2.9 + z))
+    return along === 'x'
+      ? slab(x + far, 0, z + 0.085, 0.064, 0.009, 0.168, tone)
+      : slab(x + 0.085, 0, z + far, 0.168, 0.009, 0.064, tone)
+  })
 }
 
 export function sevresGarden() {
@@ -952,8 +1009,10 @@ export function sevresGarden() {
           () =>
             mirrored(
               fuse(
-                slab(2.51, 0, 5.45, 0.52, 0.006, 0.18, 0x7a6353),
-                slab(2.335, 0, 6.54, 0.17, 0.006, 2, 0x7a6353),
+                slab(2.51, 0, 5.45, 0.52, 0.004, 0.18, 0x6f6458),
+                slab(2.335, 0, 6.54, 0.17, 0.004, 2, 0x6f6458),
+                ...laidBricks(2.25, 5.365, 7, 'x'),
+                ...laidBricks(2.25, 5.545, 28, 'z'),
               ),
               u,
               v,
@@ -984,8 +1043,19 @@ export function sevresGarden() {
           end = pools.up + 0.15,
           from = pools.plot - 0.05
         const x = u * (pools.path - wide / 2)
-        plain('sevres-edge', wide, tall, end - from, x, deep, (v * (end + from)) / 2)
-        relief('sevres-seat', seat, x, stand, v * (from + 0.04 + seatLong / 2), 1, 1, 1, 0xffffff)
+        // Level with the paving before the curved kerb.
+        plain('sevres-edge', wide, tall - walk.h + 0.004, end - from, x, deep, (v * (end + from)) / 2)
+        relief(
+          'sevres-kerb ' + u + v,
+          () => mirrored(curvedKerb(), u, v),
+          u * (pools.path - 0.52),
+          floor,
+          0,
+          1,
+          1,
+          1,
+          0xffffff,
+        )
         // Animals that lie on low bases and look to the fountain. The ram is the one
         // to the north-west and the curled animal the one to the north-east. The two
         // to the south are not seen, and repeat them.
@@ -1013,21 +1083,40 @@ export function sevresGarden() {
           floor,
           v * cz,
           [
-            // Cut in steps that have grown out a little, flat on top (A47088S, A47066).
-            [0.95 * r, 0.03],
-            [r, 0.2 * h],
-            [0.93 * r, 0.33 * h],
-            [0.83 * r, 0.35 * h],
-            [0.77 * r, 0.56 * h],
-            [0.67 * r, 0.58 * h],
-            [0.6 * r, 0.76 * h],
-            [0.5 * r, 0.78 * h],
-            [0.46 * r, 0.97 * h],
-            [0.38 * r, h],
+            // Straight sides, wide at the foot and flat on top (A47088S, A47066).
+            [0.97 * r, 0.03],
+            [r, 0.14 * h],
+            [0.86 * r, 0.34 * h],
+            [0.72 * r, 0.58 * h],
+            [0.58 * r, 0.8 * h],
+            [0.5 * r, 0.95 * h],
+            [0.43 * r, h],
             [0, h],
           ],
-          0.9,
+          0.55,
         )
+        // A slim pointed yew where the hedge ends, before the cut corner of each hall. Three
+        // of the four stand in A47066, A47087S and A47088S, and CNAM-II-12 was taken from
+        // where the fourth would be.
+        // The hedges of the garden and of the hall meet round its foot.
+        if (u > 0 || v < 0) {
+          hedge(u * 10.2, floor, v * 7.12, 0.45, 0.76, 1.56)
+          shorn(
+            u * 10.35,
+            floor,
+            v * 7.1,
+            [
+              [0.24, 0.02],
+              [0.31, 0.3],
+              [0.27, 0.7],
+              [0.18, 1.2],
+              [0.09, 1.62],
+              [0.02, 1.86],
+              [0, 1.88],
+            ],
+            0.7,
+          )
+        }
         const q = pools.plot - 0.1
         const line: P2[] = (
           [
@@ -1040,15 +1129,16 @@ export function sevresGarden() {
         ).map(([a, b]) => [u * Math.max(a, pools.path), v * b])
         grassPlot('sevres-corner' + u + v, line, () => floor + 0.012, { tile: 0.3 })
       }
+    relief('sevres-notice', notice, 4.4, floor + 0.08, 7.62, 1, 1, 1, 0xffffff, 130)
     water()
   })
   for (const s of both) {
     for (const u of both) planter(u * 2.07, s * (piers.z - 0.12))
     piers.x.slice(1).forEach((x, i) => {
       const from = piers.x[i]
-      // Clipped evergreen in the openings beside the pools. It stops short of the halls:
-      // the photographer of CNAM-II-12 stood in the gap.
-      const [a, b] = [Math.max(from, -8.9), Math.min(x, 8.9)]
+      // Clipped evergreen in the openings beside the pools, up to the pointed yews. To the
+      // south-west it stops short: the photographer of CNAM-II-12 stood in the gap.
+      const [a, b] = [Math.max(from, s > 0 ? -8.9 : -10.25), Math.min(x, 10.25)]
       if (Math.abs(from + x) / 2 > 3 && b > a)
         hedge((a + b) / 2, floor, s * (piers.z - 0.94), b - a, 0.68, 0.62)
     })
