@@ -28050,5 +28050,78 @@
    }
   ],
   "pictures": []
+ },
+ "CNAM-II-57": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The walls are one blank off-white with knife edges, without joints, chips or runs",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-39",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The walls are one blank off-white with knife edges, without joints, chips or runs",
+     "The hall is dim and closed. In the photograph it is open to bright garden light, with a blazing floor against black piers",
+     "The fountain is a smooth, black, tiered cone. The photograph has a tall, ragged stack of narrow, upright pieces, light against dark",
+     "The slabs have a few faint outlines on an empty field. The photograph has dense flowers and leaves",
+     "The pillars are dark with ruled white stripes, capitals and discs. The photograph has pale shafts that run straight to the lintel",
+     "The figures over the portal look like smooth clay, with blank faces and hands like mitts",
+     "The long flower boxes under the slabs are missing, and hedges and small pedestals stand there",
+     "Seams run down both ends of the block under the drum, and its discs are equal buttons",
+     "The road is smeared sideways, and the folding chairs are missing"
+    ],
+    "holds": "The front with its drum, the frieze with its groups, the name and the two slabs in their places",
+    "close": [
+     {
+      "name": "Relief of the ironworkers",
+      "real": false,
+      "true": false,
+      "worst": "Smooth clay with blank faces"
+     },
+     {
+      "name": "Hall, pillars and fountain",
+      "real": false,
+      "true": false,
+      "worst": "A smooth, black cone for the ragged fountain"
+     },
+     {
+      "name": "Drum of the roof",
+      "real": false,
+      "true": false,
+      "worst": "A blank wall with seams"
+     },
+     {
+      "name": "Left slab",
+      "real": false,
+      "true": false,
+      "worst": "Three thin rings on an empty field"
+     },
+     {
+      "name": "Right slab",
+      "real": false,
+      "true": false,
+      "worst": "Faint, wax-like carving"
+     },
+     {
+      "name": "Hedges, chairs and ground",
+      "real": false,
+      "true": false,
+      "worst": "The chairs are missing and the road is smeared"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

@@ -2072,6 +2072,40 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 
 **Next:** The five statues, two beside the door and three in the garden, are the subject of the photograph. One has been carved, but it does not look right from every side yet, so all five places are empty.
 
+## CNAM-II-57
+
+**Nancy · Front with its two pylons** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-57.webp" width="300" alt="Photograph CNAM-II-57"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The walls are one blank off-white with knife edges, without joints, chips or runs
+2. The hall is dim and closed. In the photograph it is open to bright garden light, with a blazing floor against black piers
+3. The fountain is a smooth, black, tiered cone. The photograph has a tall, ragged stack of narrow, upright pieces, light against dark
+4. The slabs have a few faint outlines on an empty field. The photograph has dense flowers and leaves
+5. The pillars are dark with ruled white stripes, capitals and discs. The photograph has pale shafts that run straight to the lintel
+6. The figures over the portal look like smooth clay, with blank faces and hands like mitts
+7. The long flower boxes under the slabs are missing, and hedges and small pedestals stand there
+8. Seams run down both ends of the block under the drum, and its discs are equal buttons
+9. The road is smeared sideways, and the folding chairs are missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Relief of the ironworkers | fail | fail | Smooth clay with blank faces |
+| Hall, pillars and fountain | fail | fail | A smooth, black cone for the ragged fountain |
+| Drum of the roof | fail | fail | A blank wall with seams |
+| Left slab | fail | fail | Three thin rings on an empty field |
+| Right slab | fail | fail | Faint, wax-like carving |
+| Hedges, chairs and ground | fail | fail | The chairs are missing and the road is smeared |
+
+**Next:** The walls are one blank off-white with knife edges, and seams show at both ends of the block under the drum.
+
 ## A45501S
 
 **Nymphéas garden · Two arches in line** · matters 4 of 5
