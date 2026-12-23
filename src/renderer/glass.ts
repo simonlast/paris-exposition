@@ -26,6 +26,8 @@ type Sheet = {
   held: T.Matrix4
   drawn: number
   light: string
+  // Where the eye was and how it looked when it was drawn.
+  seen: T.Matrix4
 }
 // Panes set a little in front of or behind each other still share a mirror.
 const stepped = 0.6
@@ -72,11 +74,16 @@ const bend = `
   vec3 ray=reflect(sight,normalize(n-side*tilt.x-rise*tilt.y));`
 const pane = `
   mirrored=mix(daylight,min(mirrored,vec3(24.)),shown);
-  // The sky of the scene is dimmer beside a shaded white wall than a real one. In the
-  // plates its reflection lies as a pale veil over the upper half of a window.
-  mirrored*=1.+1.1*smoothstep(.03,.16,ray.y)*smoothstep(.1,.32,dot(mirrored,vec3(.2126,.7152,.0722)));
-  // Both faces of the sheet reflect, and again inside it.
-  float face=.043+.957*pow(1.-min(1.,abs(dot(sight,n))),5.);
+  // Open sky in glass is a pale grey veil that never tints what stands behind. In the plate
+  // of MAX it is nearly white in the upper panes, with the towers opposite dark against it,
+  // and the figures below stand clear.
+  float bright=dot(mirrored,vec3(.2126,.7152,.0722)),open=smoothstep(.08,.26,ray.y)*smoothstep(.1,.32,bright);
+  mirrored=mix(mirrored,vec3(bright)*vec3(.97,1.,1.04)*3.,.8*open);
+  // Both faces of the sheet reflect, and again inside it: 4 percent each by the book, seen
+  // head-on. We take 3. The shops here get less light than real ones, where the street
+  // shines in and is thrown about, so at full strength the sunlit side of the bridge stands
+  // before the figures. At 2 the pillar and street that show in the plate of Batik are lost.
+  float face=.03+.97*pow(1.-min(1.,abs(dot(sight,n))),5.);
   float sheet=mix(2.*face/(1.+face),.84,coat);
   // A film of dust that shows where light falls on it, thicker at the edges.
   vec2 near=min(st,1.-st);
@@ -186,6 +193,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           held: new T.Matrix4(),
           drawn: -Infinity,
           light: '',
+          seen: new T.Matrix4(),
         }
         sheets.push(sheet)
       }
@@ -304,7 +312,8 @@ export function windowMirrors(sheets: Sheet[]) {
     mirror.layers.enable(layer)
   const spare: T.WebGLRenderTarget[] = []
   const box = new T.Box2(),
-    clip = new T.Matrix4()
+    clip = new T.Matrix4(),
+    look = new T.Matrix4()
   const views: T.Frustum[] = []
   let frame = 0
   function target(s: Sheet, width: number, height: number) {
@@ -374,14 +383,18 @@ export function windowMirrors(sheets: Sheet[]) {
       if (across < least && !still) continue
       const fresh = s.light === light
       const whole = fresh && holds(s, panes, fold)
-      // Large windows are drawn every frame. Small ones may lag by a few.
+      // From the same spot nothing changes but a leaf that sways.
+      look.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+      if (whole && !still && s.seen.equals(look) && frame - s.drawn < 20) continue
+      // A window that holds all it needs may lag: large ones by one frame, which at a walk
+      // is five centimetres of the eye's way, small ones by a few.
       const small = w * h < 0.06 * width * height
       if (!fresh && small && !still) s.material.uniforms.shown.value = 0
       jobs.push({
         s,
         box: part,
         pixels: w * h,
-        must: still || !small || (fresh && !whole),
+        must: still || (!small && (!whole || frame - s.drawn > 1)) || (fresh && !whole),
         age: frame - s.drawn,
         parts,
       })
@@ -417,6 +430,7 @@ export function windowMirrors(sheets: Sheet[]) {
       u.reflection.value = t.texture
       u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
       s.drawn = frame
+      s.seen.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
       s.light = light
     }
     if (due.length) renderer.setRenderTarget(null)
