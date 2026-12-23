@@ -20,6 +20,7 @@ export function parisLight(id: string, held = false) {
     bounce = 1,
     mist = 0,
     smoke = 1,
+    warm,
   } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
@@ -48,6 +49,7 @@ export function parisLight(id: string, held = false) {
     bounce,
     mist,
     smoke,
+    warm,
   }
 }
 // Stops that a photographer opens up under a thin or grey sky, so that a pale wall
@@ -76,6 +78,8 @@ function exposure(id: string): {
   // Morning mist on the ground, see inMist in renderer/air.ts.
   mist?: number
   smoke?: number
+  // How far a veiled sky leans from blue to cream, 0 to 1.6. Left out, `haze` decides.
+  warm?: number
 } {
   switch (id) {
     // Terrace of the architects' club. The tree throws its leaves on the pier right
@@ -86,9 +90,17 @@ function exposure(id: string): {
     case 'A47657S':
       return { sun: paris(297, 12.4), haze: 0.35, strength: 4.4, sky: 0.8, environment: 0.66 }
     // The same pavilion from the east under a pale grey sky: nothing throws a shadow, and what
-    // faces north-east is a little brighter.
+    // faces north-east is a little brighter. The light is cream on everything, gravel and
+    // marble as much as walls, which stand at four fifths of the gravel.
     case 'A45409S':
-      return { sun: paris(157, 8.5), haze: 0.97, strength: 0.3, sky: 1.55, environment: 1.3 }
+      return {
+        sun: paris(157, 8.5),
+        haze: 0.97,
+        strength: 0.9,
+        sky: 1.35,
+        environment: 1.1,
+        warm: 1.6,
+      }
     // Mist under the trees early in the afternoon, with a high sun in the south-west: the jars, the
     // tubs and the white fountain are lit on the side that faces the camera.
     case 'A45406S':

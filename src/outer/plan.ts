@@ -41,6 +41,7 @@ import { danemarkHit } from './danemarkPlan.ts'
 import { greceHit } from './grecePlan.ts'
 import { japonHit } from './japonPlan.ts'
 import { moranceHit, origin as morance } from './morancePlan.ts'
+import { origin as ploquin, ploquinHit } from './ploquinPlan.ts'
 import { moserHit, origin as moser, rise as moserRise, trunks as moserTrunks } from './moserPlan.ts'
 import { origin as rouxSpitz, rouxSpitzHit } from './rouxSpitzPlan.ts'
 import { suisseHit } from './suissePlan.ts'
@@ -83,6 +84,8 @@ export const outer = {
   Morancé: morance,
   // The garden of the nurserymen Moser beside it, number 43 of the same plan.
   Moser: moser,
+  // The garden by Ploquin between the club and the Ville de Paris, on the axis of the club.
+  Ploquin: ploquin,
   // The stepped fountain at the end of its axis, R48.
   'Roux-Spitz': rouxSpitz,
   // The railway in its cutting on the quay d'Orsay, west of the Pont des Invalides.
@@ -173,6 +176,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '94b': 'Ville de Paris',
   '96': 'Morancé',
   '43m': 'Moser',
+  '97b': 'Ploquin',
   '95': 'Roux-Spitz',
   '97': 'Club',
   '106': 'Tourisme',
@@ -436,6 +440,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '85b') return bernheimHit(u, v, pad)
   if (ref === '96') return moranceHit(u, v, pad)
   if (ref === '43m') return moserHit(u, v, pad)
+  if (ref === '97b') return ploquinHit(u, v, pad)
   if (ref === '95') return rouxSpitzHit(u, v, pad)
   if (ref === '97') return clubHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)

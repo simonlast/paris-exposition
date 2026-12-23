@@ -12,6 +12,9 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 - **Marble.** The pictures are the stone itself, from the plates (`tools/ville.py`). Over the door it gives back 0.97, 0.93 and 0.82 (red, green, blue) of the light of the white wall beside it.
 - **Portal, close up.** The frames of the door step back from the face of the wall, 16 cm wide each: every one has a shadow under the one outside it. The arms lie in a sunk square, with a full shield, a crown that widens upwards and a scroll at each shoulder. The two great vases have a pier of blocks up each side that becomes the handle and curls into a shell. Their stone is a neutral grey beside the wall, not blue.
 
+- **Cages.** 1.24 m square, floor 0.61 m and rim 1.73 m above the beds, from A45409S and plate LXXX solved together. Plan VI draws squares of 1.2 m.
+- **Portico, long view.** Plate LXXX of the report's volume XI ([Cnum](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11), link only) looks along it from the west end of the cages: seven slightly pointed arches on six pale columns, stepped blocks over the capitals, pots on a low wall 0.5 m above the platform, shrubs before it, slabs of dark marble on the back wall. The camera was solved on two cages and the six columns. At the far end stand the timber kiosks of the wines, R34 bis: OFFICE NATIONAL DU VIN, and VOUVRAY and SAUMUR on their friezes.
+
 ## Settled
 
 - The survey's lawns of today lie over the forecourt and the garden. `villeCourt` in `villePlan.ts` lays raked gravel there. It is part of `walks`, which the city's ground, the fair's ground and the travelling grass all read.
@@ -19,7 +22,7 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 - The sign over the marble works is cut by the edge of both plates after MARBRE and DE ST PON. The museum's title and the width of the door give MARBRERIES DE ST PONS.
 
 - **The avenue behind.** Plan VI has two rows of street trees along the back wall, one every five metres (`avenue` in `villePlan.ts`). They are the dark wall of leaves in A45409S and A45410S.
-- **The light of A45409S** is an even grey sky: nothing throws a shadow, on this plate or its twin.
+- **The light of A45409S** is an even pale sky: nothing throws a shadow, on this plate or its twin. It is cream on everything: red is one and a half times blue on walls and gravel alike, in linear light. Its own `warm` in `parisLight.ts` gives that.
 - **The forecourt.** Plan VI draws two small beds and a paved strip where A47657S has two large ones, close to the fountain, with a chestnut at the inner corner of each, big-leaved shrubs and a row of folding chairs. The photograph gives these (`near`). The plan keeps the rest.
 
 ## The fountain by Roux-Spitz
@@ -36,16 +39,13 @@ R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/outer/rouxSpitz.ts
 - On the arms of the city: the ship, the lilies and the sprays. The plate shows light and dark masses there; the city's arms are always these.
 - The back, which no photograph shows: plain, with the plinth and cornice of the front.
 - The foot of the great door. Colour plates show only its head and its scrolled border.
-- East half of the marble portico as a mirror of the west half, and its hall, which is plain. Columns stand where the plan has them and follow the one column on the plates.
+- East end of the marble portico as a mirror of the west end. The last two of the four slabs on its back wall.
 - Behind the glass is only a dark curtain. No room was photographed through these doors well enough to build.
-- The garden of the birds lay about 0.7 m above the forecourt. Ours is level. The two plates of the garden and the two of the portal give the same doors and eaves 0.7 m apart, and plan VI draws the flight of steps between them, near x 247, z -192. Until the garden is raised, the pavilion stands that much too high beside the cages in A45409S. Read again on 23 December, plan VI has two levels. A flight about 11 m long, in three bays between x 243 and 249, leads from the forecourt to a small square south of the garden. Two short flights, near (246.5, -197.5) and (269.7, -188.5), lead from there through the planted edge to the garden. So the square is probably about 0.35 m up and the garden 0.7 m.
-
-## Open
-
+- Did the garden of the birds lie above the forecourt? Plan VI has two levels: a flight about 11 m long, in three bays between x 243 and 249, leads from the forecourt to a small square south of the garden, and two short flights, near (246.5, -197.5) and (269.7, -188.5), lead from there through the planted edge. The height is not settled. An earlier reading of 0.7 m came mostly from cages that were drawn a fifth too small. With A45409S and plate LXXX solved together the garden lies anywhere from level to half a metre up, and level fits nearly as well. Ours stays level.
 - The paved gardens between the beds and the avenue, on plan VI.
 - The mosaic drinking fountain in the ministry's 00159489, a bowl about 2.5 m high before an end of the pavilion. Its place is not known: it is not R48.
 - Two more fountains of this garden survive in Boulogne-Billancourt, and [one page](https://vestiges-expositions.fr.gd/VESTIGES-1925.htm) shows each in 1925 and today: the *Fontaine du Rire* by Paul Moreau-Vauthier in glazed stoneware by Gentil and Bourdet (square Léon Blum), and the bronze *Fontaine des Cygnes* by Marcel Loyau (place Denfert-Rochereau; also plate LXXXI of the report's volume XI). The 1925 view of the swans has a basin, a trellis and white posts behind, which fits the round basin R46 (plot 95b); not proved. Where the *Fontaine du Rire* stood is not known. Both are figures, for the statue threads.
 - The dancers round the vase of R40. A47657S shows arms, backs and hanging cloth, but the heads are under the ivy and the bodies run into each other at 7 mm to the pixel. No name and no closer photograph turned up on 23 December.
 - A second fountain by Roux-Spitz, with bronze figures by Martial (plate LIX of the report's volume XI). Its place is not known.
 - Three benches before each wing are on the plan only, and their form is not known.
-- The kiosks R34 at the east end of the garden: plan only.
+- The kiosks R34 and R34 bis at the east end of the garden: not built. Plan VI has their outline, plate LXXX their roofs, posts, friezes and chairs.

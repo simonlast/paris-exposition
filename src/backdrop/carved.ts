@@ -74,6 +74,32 @@ export function boss(
   for (let k = 0; k < around; k++) m.triangle(rows[rings - 1][k], rows[rings - 1][(k + 1) % around], tip)
 }
 
+// One hanging leaf: narrow at its root, broad above the middle, pointed, with a ridge down its back
+// and a tip that turns away from the wall. `lean` swings it about the root.
+function leaf(m: Mass, x: number, y: number, z: number, wide: number, long: number, out: number, lean = 0) {
+  m = m.carving
+  const c = Math.cos(lean),
+    s = Math.sin(lean)
+  const at = (t: number, v: number): [number, number, number] => {
+    const half = (wide / 2) * (0.16 * (1 - t) + 1.06 * Math.sin(Math.PI * t ** 0.72) ** 0.85)
+    const rise = 0.3 + 0.7 * Math.sin(Math.PI * (0.12 + 0.62 * t)) + 0.25 * t ** 4
+    const section = [1, 0.62, 0.02][Math.round(2 * Math.abs(v))]
+    const [u, w] = [v * half, -t * long]
+    return [x + u * c - w * s, y + u * s + w * c, z + out * rise * section]
+  }
+  const rows = Array.from({ length: 8 }, (_, i) =>
+    [-1, -0.5, 0, 0.5, 1].map((v) => {
+      const t = i / 7
+      const p = at(t, v)
+      const [a, b] = [at(Math.max(0, t - 0.04), v), at(Math.min(1, t + 0.04), v)]
+      const [l, r] = [at(Math.min(0.94, Math.max(0.05, t)), Math.max(-1, v - 0.5)), at(Math.min(0.94, Math.max(0.05, t)), Math.min(1, v + 0.5))]
+      const [e, f] = [r.map((q, k) => q - l[k]), a.map((q, k) => q - b[k])]
+      return m.vertex(...p, e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0], plain, plain, pale, Finish.stone)
+    }),
+  )
+  for (let i = 1; i < rows.length; i++)
+    for (let k = 1; k < 5; k++) m.face(rows[i][k - 1], rows[i][k], rows[i - 1][k], rows[i - 1][k - 1])
+}
 // A chain of husks hung from a ring, the ornament that runs all over the front
 // (plates 70 and 83). Each husk opens into three leaves over the next.
 export function husks(m: Mass, x: number, y: number, z: number, length: number, wide = 0.3) {
@@ -82,23 +108,11 @@ export function husks(m: Mass, x: number, y: number, z: number, length: number, 
   for (let i = 0; i < count; i++) {
     const top = y - i * step,
       w = wide * (1 - 0.32 * (i / count))
-    boss(m, x, top - step * 0.16, z, w * 0.44, step * 0.4, w * 0.3)
-    for (const s of [-1, 1]) {
-      boss(m, x + s * w * 0.27, top - step * 0.52, z, w * 0.34, step * 0.86, w * 0.3, pale, s * 0.42)
-      boss(
-        m,
-        x + s * w * 0.13,
-        top - step * 0.66,
-        z + w * 0.08,
-        w * 0.24,
-        step * 0.8,
-        w * 0.32,
-        pale,
-        s * 0.14,
-      )
-    }
+    for (const s of [-1, 1]) leaf(m, x + s * w * 0.1, top - step * 0.16, z, w * 0.5, step * 0.92, w * 0.26, s * 0.42)
+    leaf(m, x, top - step * 0.2, z + w * 0.12, w * 0.52, step * 1.02, w * 0.3)
+    boss(m, x, top - step * 0.16, z, w * 0.4, step * 0.34, w * 0.34)
   }
-  boss(m, x, y - length - wide * 0.1, z, wide * 0.3, wide * 0.42, wide * 0.24)
+  boss(m, x, y - length - wide * 0.1, z, wide * 0.24, wide * 0.36, wide * 0.22)
 }
 
 // Leaves laid along a level band, all pointing outward from the middle.

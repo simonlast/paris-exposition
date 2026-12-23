@@ -33,7 +33,7 @@ export const near: readonly (readonly [number, number, number, number])[] = [[-7
 // The garden at the east end and the portico of Saint-Pons marble behind it (R36 and R36bis),
 // from the plan and the cameras of A45409S and A45410S.
 export const portico = {
-  left: 43.3, right: 62.9, front: -12.0, back: -14.75, floor: 0.7, head: 2.72, top: 4.5,
+  left: 43.3, right: 62.9, front: -12.0, back: -14.75, edge: -11.5, floor: 0.92, ledge: 1.42, head: 2.76, top: 5.1,
   piers: [43.65, 45.55, 60.65, 62.55], columns: [0, 1, 2, 3, 4, 5].map((k) => 47.7 + 2.16 * k), eave: 1.5,
 }
 export const brick = { z: -14.6, high: 2.3, runs: [[33.7, 43.3], [62.9, 69.8]] as readonly Point[] }
@@ -67,7 +67,9 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
   const r = (i * 0.618) % 1
   return { x, z, height: 14.4 + 2.8 * r, angle: (i * 2.4) % 6.283, width: 0.72 + 0.16 * ((i * 0.37) % 1), within: true }
 })
-export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.12, end: 0.75 }
+// Edging, grass and hedge between the garden and the gravel square by the river, across the feet
+// of A45409S.
+export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
 export const kerb = { x: 41.2, runs: [[-11.7, -7.25], [-4.55, -0.3]] as readonly Point[] }
 
 export function villeHit(x: number, z: number, pad: number) {
@@ -93,4 +95,4 @@ export const villeCourt = (place: string) => `
     vec2 ville=mat2(${c},-${t},${t},${c})*(${place}-vec2(${origin.x},${origin.z}));
     vec2 trod=ville+.3*sin(ville.yx*1.7)+.12*sin(ville.yx*5.3+1.);
     float villeWalk=smoothstep(-44.,-43.,trod.x)*(1.-smoothstep(41.,41.6,trod.x))*smoothstep(-1.5,-1.,ville.y)*(1.-smoothstep(38.,40.,trod.y));
-    villeWalk=max(villeWalk,step(41.2,ville.x)*(1.-smoothstep(68.,69.,trod.x))*step(-11.,ville.y)*step(ville.y,-1.1));`
+    villeWalk=max(villeWalk,step(41.2,ville.x)*(1.-smoothstep(68.,69.,trod.x))*step(-11.,ville.y)*(1.-smoothstep(9.,9.6,trod.y)));`

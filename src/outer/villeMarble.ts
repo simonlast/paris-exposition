@@ -12,8 +12,8 @@ import { brick, kerb, parterre, portico, pot, strip } from './villePlan.ts'
 // the first, and the hall is plain because no picture shows it.
 const white = 0xdbd5c8
 const gold = 0x8f8260
-const clay = [0xcdbf9f, 0xc4b491, 0xd6c9ab, 0xbfb08f]
-const dusk = [0x8e9296, 0x989a9b, 0x858b92]
+const clay = [0xe0d4b8, 0xd8caac, 0xe7dcc4, 0xd3c5a6]
+const dusk = [0x9aa0a8, 0xa4a8ac, 0x9198a2]
 
 export function villeMarble() {
   const f = new Form(36)
@@ -28,40 +28,67 @@ export function villeMarble() {
 
 type P = number[]
 const rect = (l: number, r: number, b: number, t: number): P[] => [[l, b], [r, b], [r, t], [l, t]]
+// Three pots in every arch but the middle one.
+const potted = () => {
+  const s = [portico.piers[1] + 0.4, ...portico.columns, portico.piers[2] - 0.4]
+  return s.slice(1).flatMap((r, i) => (i === 3 ? [] : [0.27, 0.5, 0.73].map((t) => s[i] + (r - s[i]) * t)))
+}
 function hall(f: Form) {
-  const { left, right, front, back, floor, head, top, piers, columns, eave } = portico
+  const { left, right, front, back, edge, floor, ledge, head, top, piers, columns, eave } = portico
   const long = right - left
   const mid = (left + right) / 2
-  // Platform and five steps that run round its front and ends.
+  // Platform with a planted strip before it, and a flight of six steps at either end (plan VI).
   f.use('limewash', white, 0.96)
-  for (let i = 0; i < 5; i++) {
-    const o = 0.32 + 0.24 * (4 - i)
-    f.box(mid, 0, (back + front + o) / 2, long + 2 * o, (floor * (i + 1)) / 5, front + o - back, 0.012)
-  }
+  f.box(mid, 0, (back + edge) / 2, long, floor, edge - back, 0.015)
+  for (const e of [-1, 1])
+    for (let i = 0; i < 5; i++) f.box((e < 0 ? left : right) + (e * 0.26 * (5 - i)) / 2, 0, -13.75, 0.26 * (5 - i), (floor * (i + 1)) / 6, 2, 0.012)
   f.use('stone', 0xb9ad9b)
   f.box(mid, floor, (front + back) / 2, long - 0.5, 0.012, front - back - 0.4)
-  // Front: a high plain wall on two piers at either end and six columns between.
+  // Front: a high wall on two piers at either end. Between them seven arches with a slight point
+  // stand on six columns, and those on a low wall (plate LXXX of the report's volume XI). Every arch springs from a block
+  // with a ledge at its foot, a step wider again above.
   const doors = [[piers[0] + 0.28, piers[1] - 0.4], [piers[2] + 0.4, piers[3] - 0.28]]
+  const stands = [piers[1] + 0.03, ...columns, piers[2] - 0.03]
+  const blocks = [[head, 0.38], [head + 0.18, 0.345], [head + 0.68, 0.385]] as const
+  const [spring, rise] = [head + 1.02, 0.8]
   f.at(0, 0, front - 0.42, 0, () => {
-    const holes: P[][] = [...doors.map(([a, b]) => rect(a, b, floor + 0.001, head)), rect(piers[1] + 0.4, piers[2] - 0.4, floor + 0.001, head)]
+    const arches = stands.slice(1).map((r, i): P[] => {
+      const l = stands[i]
+      const [c, half] = [(l + r) / 2, (r - l) / 2]
+      const jamb = (e: number) => blocks.flatMap(([y, w], k): P[] => [[c + e * (half - w), y], [c + e * (half - w), k < 2 ? blocks[k + 1][0] : spring]])
+      const wide = half - blocks[2][1]
+      const off = (rise * rise - wide * wide) / (2 * wide)
+      const turn = Math.acos(off / (wide + off))
+      const bow = (e: number) => Array.from({ length: 12 }, (_, k): P => [c + e * ((wide + off) * Math.cos((turn * (k + 1)) / 12) - off), spring + (wide + off) * Math.sin((turn * (k + 1)) / 12)])
+      return [...jamb(1), ...bow(1), ...bow(-1).slice(0, -1).reverse(), ...jamb(-1).reverse()]
+    })
     f.use('limewash', white)
-    f.slab(rect(left, right, floor, top), 0, 0.42, [...holes.map((h) => h.map(([x, y]) => [x, y < 1 ? floor + 0.002 : y])), ...doors.map(([a, b]) => rect(a, b, 3.2, 4.07))], true)
+    // The wall stands on the capitals. Below them only the four piers go down.
+    const under = arches.flatMap((o) => [...o].reverse())
+    f.slab([[left, head], ...under, [right, head], [right, top], [left, top]], 0, 0.42, doors.map(([a, b]) => rect(a, b, 3.55, 4.45)), true)
+    const foot = (a: number, b: number) => f.slab(rect(a, b, floor, head), 0, 0.42, [], true)
+    foot(left, doors[0][0]), foot(doors[0][1], piers[1] + 0.4), foot(piers[2] - 0.4, doors[1][0]), foot(doors[1][1], right)
     for (const [a, b] of doors) {
       // A sunk panel of grey marble over the letters.
       f.use('stone', 0x9d978b)
-      f.slab(rect(a - 0.01, b + 0.01, 3.19, 4.08), 0.3, 0.07)
+      f.slab(rect(a - 0.01, b + 0.01, 3.54, 4.46), 0.3, 0.07)
       f.use('metal', 0x6e5f45)
       const x = (a + b) / 2
-      letters(f, 'MARBRERIES', x, 3.045, 0.425, 1.12, 0.1, 0.013, 0.012)
-      letters(f, 'DE ST PONS', x, 2.895, 0.425, 1.12, 0.1, 0.013, 0.012)
+      letters(f, 'MARBRERIES', x, 3.3, 0.425, 1.12, 0.1, 0.013, 0.012)
+      letters(f, 'DE ST PONS', x, 3.15, 0.425, 1.12, 0.1, 0.013, 0.012)
     }
   })
-  for (const x of columns) f.at(x, floor, front - 0.21, 0, () => column(f, 0.15, head - floor, 0.24))
-  // A short column of dark marble on a block before each corner.
-  for (const x of [left + 0.17, right - 0.17]) f.at(x, floor, front + 0.13, 0, () => {
-    f.use('limewash', white)
-    f.box(0, 0, 0, 0.36, 0.34, 0.26, 0.012)
-    f.at(0, 0.34, 0, 0, () => column(f, 0.1, 1.53, 0.2))
+  f.use('limewash', white)
+  f.box((piers[1] + piers[2]) / 2, floor, front - 0.14, piers[2] - piers[1] - 0.7, ledge - floor, 0.68, 0.015)
+  for (const x of columns) f.at(x, ledge, front - 0.21, 0, () => column(f, 0.165, head - ledge, 0.24, [0xb9b4aa, 0xa5a099]))
+  // A column of dark marble before each corner, as high as the others.
+  for (const x of [left + 0.17, right - 0.17]) f.at(x, floor, front + 0.17, 0, () => column(f, 0.13, head - floor, 0.22, [0x3d3a3d, 0x8f8a88]))
+  // Pots of flowers stand along the low wall.
+  for (const [i, x] of potted().entries()) f.at(x, ledge, front + 0.02, 0, () => {
+    f.use('stucco', [0xa8674a, 0xb27355, 0x9d6047][i % 3], f.vary(0.08))
+    f.lathe(0, 0, [[0, 0.09], [0.22, 0.135], [0.22, 0.15], [0.27, 0.155], [0.27, 0.135], [0.23, 0.13]], 18)
+    f.use('mud', 0x3b3226)
+    f.lathe(0, 0, [[0.235, 0.132], [0.24, 0]], 10)
   })
   // Ends and back.
   f.use('limewash', white)
@@ -74,6 +101,19 @@ function hall(f: Form) {
     const n = 14
     for (let i = 0; i < n; i++) f.box(left + 0.3 + ((long - 0.6) * (i + 0.5)) / n, floor, 0.012, (long - 0.6) / n - 0.006, top - floor, 0.024, 0.002)
   })
+  // Tall slabs of dark marble in white frames on the back wall. The plate shows the first two, 4.1 m
+  // apart, and no colour.
+  for (let k = 0; k < 4; k++) f.at(48.25 + 4.1 * k, 0, back + 0.26, 0, () => {
+    f.use('limewash', white)
+    f.slab(rect(-0.5, 0.5, floor, 3.5), 0, 0.05, [rect(-0.35, 0.35, floor + 0.001, 3.35)])
+    f.use('glaze', 0x6b645d)
+    f.box(0, floor, 0.012, 0.7, 3.35 - floor, 0.02)
+    for (let i = 0; i < 7; i++) {
+      const [x, low, long] = [0.62 * f.random() - 0.31, floor + 1.4 * f.random(), 0.5 + f.random()]
+      f.use('glaze', 0x9c948a, 0.8 + 0.3 * f.random())
+      f.tube(Array.from({ length: 9 }, (_, j): XYZ => [Math.max(-0.34, Math.min(0.34, x + 0.05 * Math.sin(j * 1.1 + i) + 0.012 * j)), Math.min(3.34, low + (long * j) / 8), 0.02]), (t) => 0.003 + 0.004 * Math.sin(Math.PI * t), 5)
+    }
+  })
   // Thin roof with a wide eave and a dark lip.
   f.use('limewash', white, 1.02)
   f.box(mid, top, (front + back) / 2 + 0.2, long + 2 * eave, 0.2, front - back + 2 * eave - 0.4, 0.01)
@@ -81,18 +121,18 @@ function hall(f: Form) {
   f.box(mid, top + 0.2, (front + back) / 2 + 0.2, long + 2 * eave + 0.04, 0.03, front - back + 2 * eave - 0.36, 0.005)
   // White block with a plant beside the steps.
   f.use('limewash', white)
-  for (const x of [left - 1.62, right + 1.62]) f.box(x, 0, front + 0.35, 0.44, 0.52, 0.44, 0.015)
+  for (const x of [left - 1.62, right + 1.62]) f.box(x, 0, front - 0.05, 0.44, 0.52, 0.44, 0.015)
 }
-// Dark marble with pale veins that run down the shaft, under a white capital of leaves.
-function column(f: Form, r: number, high: number, cap: number) {
+// Marble with veins that run down the shaft, under a white capital of leaves.
+function column(f: Form, r: number, high: number, cap: number, [body, vein]: readonly [number, number]) {
   f.use('limewash', white)
   f.lathe(0, 0, [[0, r * 1.45], [0.05, r * 1.45], [0.07, r * 1.3], [0.1, r * 1.25], [0.12, r * 1.02]], 28)
-  f.use('glaze', 0x3d3a3d)
+  f.use('glaze', body)
   f.lathe(0, 0, [[0.12, r], [high - cap, r * 0.94]], 28)
   for (let i = 0; i < 9; i++) {
     const a = f.random() * 6.3
     const [low, long] = [0.14 + 0.3 * f.random() * high, (0.3 + 0.4 * f.random()) * high]
-    f.use('glaze', [0x8f8a88, 0x77706e, 0xa49d97][i % 3])
+    f.use('glaze', vein, 0.85 + 0.15 * (i % 3))
     const line: XYZ[] = Array.from({ length: 9 }, (_, k) => {
       const y = Math.min(high - cap - 0.02, low + (long * k) / 8)
       const b = a + 0.12 * Math.sin(k * 1.3 + i) + 0.03 * k
@@ -117,7 +157,7 @@ function column(f: Form, r: number, high: number, cap: number) {
 function fence(f: Form, long: number) {
   const [course, one] = [0.058, 0.214]
   const n = Math.round((brick.high - 0.25) / course)
-  f.use('stucco', 0xa79d86)
+  f.use('stucco', 0xbfb59d)
   f.box(long / 2, 0, -0.03, long, brick.high - 0.2, 0.2)
   const bays = Math.round(long / 0.64)
   const bay = long / bays
@@ -191,8 +231,9 @@ const swell = (r: number) => 0.285 * (1 - Math.min(1, r) ** 2.5) ** 1.7
 // Square cage on four short legs: gilt bars, fine wire, a moulded rim with discs at the corners and
 // four ribs that swing up to an egg.
 function cage(f: Form) {
-  const h = 0.53
-  const [low, rim] = [0.43, 1.44]
+  // Size from A45409S and plate LXXX together, whose cameras were solved on the same cages.
+  const h = 0.62
+  const [low, rim] = [0.61, 1.73]
   f.use('metal', 0x4c4233)
   for (const x of [-0.27, 0.27]) for (const z of [-0.27, 0.27]) f.box(x, 0, z, 0.07, low - 0.03, 0.07, 0.006)
   f.box(0, low - 0.05, 0, 0.8, 0.05, 0.8)
@@ -345,6 +386,14 @@ export function villeMarbleGarden() {
     const q = 0.36 * Math.sqrt((i + 0.4) / 13)
     return { x: pot.x + q * Math.cos(a), y: 1.06, z: pot.z + q * Math.sin(a), size: 0.8 + 0.25 * r(), turn: 6.3 * r(), tilt: new Vector3(1.2 * q * Math.cos(a), 1, 1.2 * q * Math.sin(a)).normalize(), colour: [0xb5534a, 0xc66a55, 0x6f78b8][i % 3] }
   }))
-  heap('lowLeaves', portico.left - 1.62, portico.front + 0.35, 0.4, 0.4, { y: 0.5, tall: 1.5, step: 0.14 })
-  heap('lowLeaves', portico.right + 1.62, portico.front + 0.35, 0.4, 0.4, { y: 0.5, tall: 1.5, step: 0.14 })
+  heap('lowLeaves', portico.left - 1.62, portico.front - 0.05, 0.4, 0.4, { y: 0.5, tall: 1.5, step: 0.14 })
+  heap('lowLeaves', portico.right + 1.62, portico.front - 0.05, 0.4, 0.4, { y: 0.5, tall: 1.5, step: 0.14 })
+  // Flowers in the pots, and shrubs with a low edge of flowers before the platform on either side
+  // of the path in the middle (plate LXXX).
+  for (const x of potted()) heap('pelargonium', x, portico.front + 0.02, 0.3, 0.3, { y: portico.ledge + 0.24, tall: 0.8, size: 0.9, step: 0.11, dome: 0.3, lean: 0.7, colours: [0xd98f86, 0xe0a79c, 0xc9786f] })
+  const middle = (portico.left + portico.right) / 2
+  for (const [a, b] of [[portico.left + 0.1, middle - 0.6], [middle + 0.6, portico.right - 0.1]]) {
+    heap('lowLeaves', (a + b) / 2, portico.edge + 0.42, b - a, 0.7, { y: 0.02, tall: 2.6, size: 1.5, step: 0.17, dome: 0.12, power: 10, lean: 0.35 })
+    heap('edging', (a + b) / 2, portico.edge + 0.95, b - a, 0.28, { y: 0.02, tall: 0.6, size: 0.7, step: 0.17, dome: 0.1, power: 20, lean: 0.3 })
+  }
 }

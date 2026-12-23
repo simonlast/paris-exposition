@@ -1,3 +1,4 @@
+import { clear as openGarden } from './outer/ploquinPlan.ts'
 import { lineCutting } from './outer/quayLinePlan.ts'
 import { gates } from './fair.ts'
 import { lambert, lambertPlanting } from './lambert.ts'
@@ -856,7 +857,8 @@ export function landscape(
   const surveyed = (t: Planting) =>
     (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) ||
     (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
-    (t.x > 150 && t.x < 216 && t.z > -194 && t.z < -177.5)
+    (t.x > 150 && t.x < 216 && t.z > -194 && t.z < -177.5) ||
+    openGarden(t.x, t.z)
   const kept = trees
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t) && !near(cours, t))

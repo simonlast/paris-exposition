@@ -87,6 +87,12 @@ export const plinth: Profile = [
   [0.45, 3.15],
   [-0.1, 3.2],
 ]
+const lid: Profile = [
+  [0.57, 0.25],
+  [-3, 0.25],
+  [-3, 0.32],
+  [0.57, 0.32],
+]
 export const wall: Profile = [
   [0, 3.15],
   [0, 14.4],
@@ -387,8 +393,9 @@ function seat(m: Mass) {
   m.box(0, 2.8, 1.05, 2.4, 0.5, 1.4, pale)
   laurel(m, 0, 2.88, 1.75, 2.2, 0.34)
   for (const s of [-1, 1]) {
-    boss(m, s * 0.9, 2.3, 1.7, 0.5, 0.6, 0.2)
-    husks(m, s * 0.9, 2.1, 1.7, 1, 0.3)
+    // The chains hang from a small knob under the cornice.
+    boss(m, s * 0.9, 2.42, 1.7, 0.13, 0.13, 0.09)
+    husks(m, s * 0.9, 2.42, 1.7, 1.3, 0.3)
   }
 }
 
@@ -728,6 +735,9 @@ export function walls(m: Mass) {
   const oval = (i: number) => level(i) > 30
   const solid = (i: number) => !atPorch(i) && !atWing(i) && !curved(i) && !centre(i) && !antinOpen(i - firstAntin)
   sweep(m, outline, plinth, stone, Finish.stone, (i) => !atPorch(i))
+  // A shelf inside the foot of the wall, never seen. Without it the sun shone on the ground within
+  // the hollow walls, and that light showed as a white line along their foot.
+  sweep(m, outline, lid, stone, Finish.stone)
   sweep(m, outline, wall, stone, Finish.stone, solid)
   crown(m, outline, (i) => !atPorch(i))
   const corner = (i: number) => {

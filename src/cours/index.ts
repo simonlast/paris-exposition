@@ -66,6 +66,7 @@ import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { morance, moranceGarden } from '../outer/morance.ts'
 import { moser, moserGarden, moserWater } from '../outer/moser.ts'
+import { ploquin, ploquinGarden } from '../outer/ploquin.ts'
 import { poolLevel, rouxSpitz, rouxSpitzGarden } from '../outer/rouxSpitz.ts'
 import { bernheim, maisonArtistes } from '../outer/bernheim.ts'
 import { quayLine } from '../outer/quayLine.ts'
@@ -408,6 +409,7 @@ export const coursForms = {
   Danemark: () => danemark(),
   Morancé: () => morance(),
   Moser: () => moser(),
+  Ploquin: () => ploquin(),
   'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
   'Ville de Paris garden': () => villeMarble(),
@@ -679,6 +681,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Club(), clubGarden)
   within(outerFrames.Morancé(), moranceGarden)
   within(outerFrames.Moser(), moserGarden)
+  within(outerFrames.Ploquin(), ploquinGarden)
   within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)
   within(outerFrames['Ville de Paris'](), villeMarbleGarden)

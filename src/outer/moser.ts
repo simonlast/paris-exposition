@@ -318,7 +318,7 @@ function convexCut(line: readonly Point[]) {
     return [n, p[0] * n[0] + p[1] * n[1]]
   })
 }
-function slabs(f: Form, line: readonly Point[], deep: number, long: number, low: number, thick: number, joint: number, free: (x: number, z: number, middle: boolean) => boolean = () => true) {
+export function slabs(f: Form, line: readonly Point[], deep: number, long: number, low: number, thick: number, joint: number, free: (x: number, z: number, middle: boolean) => boolean = () => true) {
   const edges = convexCut(line)
   for (const { poly, cut } of cells(line, deep, long, () => f.random())) {
     let p = poly
