@@ -1,0 +1,29 @@
+name: Opening time of a release
+# Every change of the site on main is timed on the same kind of Mac, so that a jump
+# has a name. `node tools/openings.mjs` collects the results in docs/opening-times.md.
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'index.html', 'vite.config.mjs', 'package-lock.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # None replaces another: each release gets its own number.
+  group: opening-${{ github.sha }}
+jobs:
+  opening:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install chromium
+      - run: npm run build > /dev/null
+      - name: Open the site three times
+        run: |
+          { echo '```'; node tools/opening.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
