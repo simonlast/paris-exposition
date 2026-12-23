@@ -5512,7 +5512,7 @@
  "A45691": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The carved figures on the blue wall are melted clay without heads, hands or folds, and the woman over the door is a smooth tube without feet",
   "simon": [],
   "verdicts": [
    {
@@ -5525,6 +5525,70 @@
      "Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves."
     ],
     "holds": "The blue porch, columns, roof, bowls, steps and shadow line are well placed. The view sits a little further right and wider than the photograph."
+   },
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The carved figures on the blue wall are melted clay without heads, hands or folds, and the woman over the door is a smooth tube without feet",
+     "The plinth beside the pool is empty; the photograph has the green bronze triton with raised arms",
+     "A large chestnut bough covers the left pier, the roof edge and a capital; the photograph has only a small fringe of leaves in the corner",
+     "The pool is a flat, pale blue sheet; the photograph's is almost black and mirrors trunks, café and statue",
+     "The porch is about one stop too dark: slate blue and beige instead of a glowing pale blue and white",
+     "The door is shut with two brown leaves; the photograph shows it open on a dark room with one leaf folded back",
+     "The flower pots are smooth buckets; the photograph has ribbed urns with a waist above the foot",
+     "A dark jar on the edge of the pool is not in the photograph, and the heavy bench at the right front is missing",
+     "The capitals have engraved spirals and a collar, the photograph plain rolled scrolls on softly fluted shafts"
+    ],
+    "holds": "Porch, columns, steps, bowls and the row of potted geraniums stand as in the photograph",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "faceless figure, bough over the capital"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "melted figures"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "tube figure, door shut"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "bucket pots"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "empty plinth, extra jar"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "pale blue sheet"
+     }
+    ]
    }
   ],
   "pictures": [

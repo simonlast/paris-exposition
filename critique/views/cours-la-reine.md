@@ -351,6 +351,46 @@ layout 3.5 · shape 2.5 · art 3 · materials 2.5 · light 2.5 · beauty 2.5
 
 **Next:** The door lacks its glazed, pointed hood with radiating bars over open lattice doors.
 
+## A45691
+
+**Sweden · Along the basin** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45691/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45691/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45691/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45691/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45691/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45691/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 49 | 50 | 51 | 52 | 55 | 55 | 55 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Pool and garden at right: the photograph has dark water with a sharp reflection of the statue and cafe. The scene has a pale, nearly white sheet with hardly any reflection.
+2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
+3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
+
+**release 32, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2
+
+1. The carved figures on the blue wall are melted clay without heads, hands or folds, and the woman over the door is a smooth tube without feet
+2. The plinth beside the pool is empty; the photograph has the green bronze triton with raised arms
+3. A large chestnut bough covers the left pier, the roof edge and a capital; the photograph has only a small fringe of leaves in the corner
+4. The pool is a flat, pale blue sheet; the photograph's is almost black and mirrors trunks, café and statue
+5. The porch is about one stop too dark: slate blue and beige instead of a glowing pale blue and white
+6. The door is shut with two brown leaves; the photograph shows it open on a dark room with one leaf folded back
+7. The flower pots are smooth buckets; the photograph has ribbed urns with a waist above the foot
+8. A dark jar on the edge of the pool is not in the photograph, and the heavy bench at the right front is missing
+9. The capitals have engraved spirals and a collar, the photograph plain rolled scrolls on softly fluted shafts
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | faceless figure, bough over the capital |
+| 02 | fail | fail | melted figures |
+| 03 | fail | fail | tube figure, door shut |
+| 04 | fail | fail | bucket pots |
+| 05 | fail | fail | empty plinth, extra jar |
+| 06 | fail | fail | pale blue sheet |
+
+**Next:** -
+
 ## A47908
 
 **Britain · Hall of honour** · matters 3 of 5
@@ -1032,23 +1072,6 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
 
 **Next:** A full, dark fir stands against the house in the photograph, with a tall pale lamp mast before it.
-
-## A45691
-
-**Sweden · Along the basin** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45691/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45691/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45691/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45691/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45691/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45691/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 49 | 50 | 51 | 52 | 55 | 55 | 55 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Pool and garden at right: the photograph has dark water with a sharp reflection of the statue and cafe. The scene has a pale, nearly white sheet with hardly any reflection.
-2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
-3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
-
-**Next:** The water is pale. The photograph's is dark, with a sharp reflection.
 
 ## A45712S
 

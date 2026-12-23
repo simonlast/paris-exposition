@@ -500,6 +500,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "the same curtain in every shop, flat leaf cards"
+      },
+      "A45691": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.5,
+        "air": 2.5,
+        "first": "wax wall figures"
       }
     }
   }
