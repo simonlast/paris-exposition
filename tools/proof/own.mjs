@@ -40,6 +40,22 @@ const s = await createServer({
   logLevel: 'error',
   server: { host: 'localhost', hmr: false, watch: null },
 })
+// By the server and not through the browser's own route, which keeps a copy of all of it.
+s.middlewares.stack.unshift({
+  route: '/cutcache',
+  handle(ask, answer) {
+    const f = '.test/cutcache/' + tag + '-' + ask.url.split('/').pop()
+    if (ask.method === 'POST') {
+      const parts = []
+      ask.on('data', (part) => parts.push(part))
+      ask.on('end', () => {
+        writeFileSync(f, Buffer.concat(parts))
+        answer.end('ok')
+      })
+    } else if (existsSync(f)) answer.end(readFileSync(f))
+    else answer.writeHead(204).end()
+  },
+})
 await s.listen()
 const p = await b.newPage({ viewport: { width: 1440, height: 932 } })
 p.setDefaultTimeout(1200000)
@@ -110,14 +126,6 @@ await p.route('**/own.html*', (r) =>
     body: '<body style="margin:0"><canvas id="view" style="width:1440px;height:932px"></canvas></body>',
   }),
 )
-await p.route('**/cutcache/*', async (r) => {
-  const f = '.test/cutcache/' + tag + '-' + r.request().url().split('/').pop()
-  if (r.request().method() === 'POST') {
-    writeFileSync(f, r.request().postDataBuffer() ?? Buffer.alloc(0))
-    return r.fulfill({ body: 'ok' })
-  }
-  return existsSync(f) ? r.fulfill({ body: readFileSync(f) }) : r.fulfill({ status: 204 })
-})
 await p.goto(s.resolvedUrls.local[0] + 'own.html?gpu&core=new')
 say('page')
 await p.evaluate(async () => {

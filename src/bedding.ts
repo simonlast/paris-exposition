@@ -2435,6 +2435,8 @@ export async function finishFinePlants() {
 }
 
 type Plot = { matrices: Float32Array; colours: Float32Array; shades: Uint8Array }
+// Set when a finer plant has come, so that the beds are looked at again.
+let arrived = false
 // Plants of one plot that a visitor can see singly. Each takes the detail its
 // own distance asks for, so that no bed changes all at once.
 class Close {
@@ -2467,6 +2469,7 @@ class Close {
     for (const mesh of this.levels) if (mesh) mesh.visible = false
   }
   take(mesh: T.InstancedMesh) {
+    arrived = true
     this.levels[0] = mesh
     this.last.setScalar(Infinity)
     this.chosen.fill(-1)
@@ -2790,7 +2793,14 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     grassLevel,
   )
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
+  const shownFor = V(Infinity, 0, 0)
+  let shownAt = 0
   const show = (eye: T.Vector3, zoom = 1) => {
+    // All of it only depends on where the visitor stands.
+    if (!arrived && shownFor.equals(eye) && shownAt === zoom) return
+    arrived = false
+    shownFor.copy(eye)
+    shownAt = zoom
     roam(eye)
     for (const levels of turf) {
       const { center, radius } = levels[0].boundingSphere!
