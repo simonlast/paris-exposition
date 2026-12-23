@@ -689,50 +689,19 @@ function post(chain: boolean) {
   return fuse(...parts)
 }
 
-// Canvas blinds hung out over the windows toward the avenue (A45560S; A47963
-// has the edge of one on the south-east side).
-const blindTop = 2.84,
-  blindFoot = 2.04,
-  blindOut = 0.98
-function awning() {
+// The canvas blinds toward the avenue are rolled up on the bar between the windows and their
+// gables, as in A47092S, so that all the lettering is seen. A45560S has them out.
+function rolledBlind() {
   const half = 1.13,
-    from = wall + 0.1
-  const cloth = (side: number) =>
-    sheet(
-      26,
-      8,
-      (u, v): V3 => {
-        const x = (u - 0.5) * 2 * half,
-          slack = 0.035 * Math.sin(Math.PI * v) * (1 + 0.35 * Math.cos(u * 19))
-        return [
-          x,
-          blindTop + (blindFoot - blindTop) * v - slack - side * 0.004,
-          from + (blindOut - 0.1) * v,
-        ]
-      },
-      (x, y) => {
-        const seam = Math.abs((((x + 5) / 0.38) % 1) - 0.5) > 0.47 ? 0.86 : 1
-        const v = (blindTop - y) / (blindTop - blindFoot)
-        return shade(mix(0xb0774e, 0xd2a678, clamp(0.25 + v + 0.25 * cloud(x * 2, y * 3))), seam)
-      },
-      side > 0,
-    )
-  const parts: T.BufferGeometry[] = [cloth(0), cloth(1)]
-  parts.push(
-    // Hem with its lath, and the roller box under the lintel.
-    slab(0, blindFoot - 0.055, wall + blindOut, 2 * half, 0.06, 0.018, 0xb77f49),
-    slab(0, blindTop - 0.03, wall + 0.07, 2 * half + 0.06, 0.1, 0.1, 0x8d8779),
+    y = 2.835
+  return fuse(
+    painted(
+      new T.CylinderGeometry(0.03, 0.03, 2 * half, 12).rotateZ(Math.PI / 2).translate(0, y, wall + 0.07),
+      0xb98a5f,
+    ),
+    slab(0, y - 0.042, wall + 0.085, 2 * half, 0.014, 0.022, 0xa07548),
+    slab(0, y + 0.026, wall + 0.06, 2 * half + 0.04, 0.012, 0.075, 0xc9c2b2),
   )
-  for (const i of both)
-    parts.push(
-      bar(
-        [i * (half + 0.02), 1.98, wall + 0.08],
-        [i * (half + 0.02), blindFoot - 0.02, wall + blindOut],
-        0.022,
-        0x2f2d2b,
-      ),
-    )
-  return fuse(...parts)
 }
 
 export function diamantaires(_p: Place) {
@@ -772,7 +741,7 @@ function pavilion() {
         whole('window-back' + (show === 'blind'), () => windowBack(show))
         if (show !== 'blind') whole('workshop-' + show, () => workshop(show))
         whole('window-pane', windowPane)
-        if (k > 4) whole('awning', awning)
+        if (k > 4) whole('rolled-blind', rolledBlind)
       }
       group(0, 0, 0, 22.5, () => {
         whole('column', column, 0, 0, dome.corner)
