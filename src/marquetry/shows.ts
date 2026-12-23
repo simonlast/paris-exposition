@@ -127,8 +127,10 @@ type Eye = { view: ArrayLike<number>; projection: ArrayLike<number> }
 export type List = { index: GPUBuffer; draws: GPUBuffer }
 /** What the draws with names need, the same for all lists on a card. */
 export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench['group']) {
-  // Without it every corner is drawn by itself, which is slower.
-  const counts = device.features.has('primitive-index' as GPUFeatureName)
+  // The card could tell which triangle it draws (`primitive-index`), and corners that are
+  // shared would be worked out once. But an M4 tells the wrong one for some, and what shows was
+  // left out. So every corner is drawn by itself, and brings the number with it.
+  const counts = false as boolean
   const { VERTEX, FRAGMENT } = GPUShaderStage
   const layout = group({
     entries: [
