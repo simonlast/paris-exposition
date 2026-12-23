@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { atlas, chart, spot, type Tile } from './atlas.ts'
-import { bay, blade, field, pieces, tie } from './scrolls.ts'
+import { bay, blade, field, gilding, pieces, tie } from './scrolls.ts'
 import { dice } from '../southKit.ts'
 
 // Local axes throughout: u south along the front, y up from the gallery floor,
@@ -215,7 +215,7 @@ export function raised(k: Carver, from: number, to: number, far = false) {
         last = undefined
         continue
       }
-      loose = p.kind !== 'stem' && Math.min(p.y, p.y + (p.kind === 'leaf' ? p.dy * p.length : -p.width)) < field.low + 0.01
+      loose = p.kind === 'bead' && Math.min(p.y, p.y + -p.width) < field.low + 0.01
       if (p.kind === 'stem') {
         const e = (s: number, d: number) => at(u - p.dy * s * p.width, p.y + p.du * s * p.width, d)
         // From afar every second ring of a stem will do.
@@ -237,20 +237,30 @@ export function raised(k: Carver, from: number, to: number, far = false) {
         })
         for (let j = 0; j < sides; j++) k.face(top, ring[j], ring[(j + 1) % sides])
       } else {
+        const gold = new T.Color().setRGB(...(gilding(p).vein as [number, number, number]))
         const e = (t: number, s: number, d: number) => {
           const x = t * p.length,
             v = s * 0.5 * p.width * blade(Math.min(t, 0.985))
-          return at(u + p.du * x - p.dy * v, p.y + p.dy * x + p.du * v, p.seat + p.rise * d)
+          k.slope = 1
+          const id = k.vertex(
+            [u + p.du * x - p.dy * v, p.y + p.dy * x + p.du * v, p.seat + p.rise * d],
+            spot('leaf', 0.5 + s / 2, t),
+            gold.getHex(),
+            // Dark where it is seated under the beads.
+            0.3 + 0.7 * T.MathUtils.smoothstep(t, -0.05, 0.4),
+          )
+          k.slope = 0
+          return id
         }
         if (far) {
-          const [root, back, tip] = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.5)]
+          const [root, back, tip] = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.75)]
           for (const side of [-1, 1]) {
             const edge = e(0.55, side, 0.4)
             for (const [a, b] of [[root, edge], [edge, tip]]) side < 0 ? k.face(a, b, back) : k.face(b, a, back)
           }
           continue
         }
-        const spine = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.5)]
+        const spine = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.75)]
         const right = [e(0, -1, 0.2), e(0.5, -1, 0.45), e(0.86, -1, 0.35)]
         const left = [e(0, 1, 0.2), e(0.5, 1, 0.45), e(0.86, 1, 0.35)]
         for (let j = 0; j < 2; j++) {
@@ -277,7 +287,7 @@ export function chestRing(y: number): [number, number][] {
 // fluted margins, with carved flowers below and above. The one toward the
 // shops is bright red.
 export const niche = { half: 0.37, low: 1.28, high: 3.25, depth: 0.16 }
-export function panel(k: Carver, color = 0xc0ab7c) {
+export function panel(k: Carver, color = 0xc1b088) {
   const back = -niche.depth,
     face = back + 0.085
   const { half } = niche

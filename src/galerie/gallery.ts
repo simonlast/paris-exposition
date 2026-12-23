@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { box, flagstone, group, relief } from '../kit.ts'
-import { clamp, dice, ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
+import { clamp, dice, ease, fuse, painted, sheet, slab, type Paint, type V3 } from '../southKit.ts'
 import { spot } from './atlas.ts'
 import { Carver, chestRing, chest, drawn, lattice, niche, panel, raised, type P } from './carving.ts'
 import { field } from './scrolls.ts'
@@ -14,7 +14,7 @@ const lacquer = 0x343537,
   // Its flat faces toward the garden are matter, and hold the sky. A47099, A45572S.
   slate = 0x666a74,
   // Dull copper red: plain in A47099, and still seen in the shade in A45572S.
-  red = 0x84503a,
+  red = 0x8a5c47,
   aisle = face - wall,
   heel = galerie.heel - face
 export type Chart = { map: T.Texture; relief: T.Texture }
@@ -105,8 +105,10 @@ function pier() {
         o[0] = [0.5, -0.039]
         if (f > 0) o.push([half + 0.006, -0.4])
         else o.splice(-3)
-        strip(o, y - 0.013, y + 0.013, red)
-        for (const e of [-0.013, 0.013])
+        // The shade of the upper edge lies over each, as in A47099.
+        strip(o, y - 0.02, y + 0.018, red)
+        strip(o, y + 0.018, y + 0.027, groove)
+        for (const e of [-0.02, 0.027])
           parts.push(
             sheet(
               o.length - 1,
@@ -116,7 +118,7 @@ function pier() {
                 const k = v * 0.014
                 return at(a - k * (a - 0.5 > 0.2 ? 1 : 0.3), y + e, d - k)
               },
-              0x4a2f28,
+              groove,
               e > 0 ? turned : !turned,
             ),
           )
@@ -124,6 +126,8 @@ function pier() {
     }
   // Square head that carries the front, and the sill under each niche.
   parts.push(slab(0, ceiling, -heel / 2 - 0.0, 2 * half, field.low + 0.02 - ceiling, heel, lacquer))
+  // Its face toward the garden holds the sky like the faces beside the niche.
+  flat([-half, ceiling, 0.001], [half, ceiling, 0.001], [half, field.low, 0.001], [-half, field.low, 0.001], slate)
   parts.push(slab(0, 1.16, -0.03, 2 * niche.half + 0.03, 0.12, 0.17, lacquer))
   parts.push(slab(0, 1.16, -heel + 0.03, 2 * niche.half + 0.03, 0.12, 0.17, lacquer))
   // Half-octagonal chest under the spray, on both faces.
@@ -136,7 +140,7 @@ function pier() {
         b = out(lower[i], chest.low),
         c = out(upper[i], chest.high),
         d = out(upper[i - 1], chest.high)
-      if (f > 0) flat(a, b, c, d)
+      if (f > 0) flat(a, b, c, d, i === 3 ? slate : lacquer)
       else flat(b, a, d, c)
     }
     for (const [r, y, up] of [[lower, chest.low, 0], [upper, chest.high, 1]] as const) {
@@ -170,10 +174,15 @@ function profile(): [d: number, y: number][] {
   return p
 }
 // Darker than the piers: the sunlit ground glows on it from below.
-const dim = 0x2b2926
+const dim = 0x1f1e1f,
+  copper = 0x7d5644,
+  groove = 0x17110f
+// Copper keeps its colour where the light reaches it, on the beam, and is dull
+// over the walk.
+const tarnish = (_u: number, y: number, d: number) => (d > -0.42 || y < ceiling - 0.03 ? copper : 0x4a3129)
 function soffit() {
   const line = profile()
-  const run = (from: number, to: number, l: [number, number][], color: number, lift = 0) =>
+  const run = (from: number, to: number, l: [number, number][], color: Paint, lift = 0) =>
     sheet(
       l.length - 1,
       1,
@@ -188,21 +197,51 @@ function soffit() {
       },
       color,
     )
-  const parts = [run(half, pitch - half, line, dim)]
+  // Thirteen bands to an opening, 31.8 cm apart: dull copper laid at the bottom
+  // of grooves in the lacquer. A47099 shows the shade under their upper end and
+  // along one side. They run on across the ceiling to the shops.
+  const ribs = line.slice(1),
+    deep = -0.012,
+    wide = 0.024
+  const parts: T.BufferGeometry[] = []
+  const grooves = (from: number, to: number, l: [number, number][], at: number[]) => {
+    let u = from
+    for (const c of at) {
+      parts.push(run(u, c - wide, l, dim), run(c - wide, c + wide, l, tarnish, deep))
+      for (const s of [-1, 1]) parts.push(bevel(c + s * wide, l, s))
+      u = c + wide
+    }
+    parts.push(run(u, to, l, dim))
+  }
+  // One side of a groove.
+  const bevel = (u: number, l: [number, number][], s: number) => {
+    const [a, b] = [run(u, u + 1, l, groove), run(u, u + 1, l, groove, deep)].map((g) => g.attributes.position)
+    return sheet(
+      l.length - 1,
+      1,
+      (t, v) => {
+        const i = Math.round(t * (l.length - 1)),
+          p = (v > 0.5) === s > 0 ? a : b
+        return [u, p.getY(i), p.getZ(i)] as V3
+      },
+      groove,
+    )
+  }
+  const middles = Array.from({ length: 13 }, (_, i) => pitch / 2 + (i - 6) * 0.318)
+  parts.push(run(half, pitch - half, line.slice(0, 2), dim))
+  grooves(half, pitch - half, ribs, middles)
+  for (const c of middles) {
+    const [d, y] = ribs[0]
+    parts.push(sheet(1, 1, (a, b) => [c + (a * 2 - 1) * wide, y, d + deep * (1 - b)], groove))
+  }
   // A lintel behind the quarter round and a sill under the threshold. Daylight
   // came through the joints between the walk and the shops.
   parts.push(slab(pitch / 2, 4.1, aisle - 0.12, pitch, 0.55, 0.2, dim), slab(pitch / 2, -0.25, aisle - 0.1, pitch, 0.246, 0.5, dim))
   // Behind the piers the ceiling runs on unbroken.
   const rear = line.filter(([d]) => d <= -heel)
   rear.unshift([-heel, ceiling])
-  parts.push(run(0, half, rear, dim), run(pitch - half, pitch, rear, dim))
-  // Thirteen red lines to an opening, 31.8 cm apart.
-  const ribs = line.slice(1)
-  for (let i = 0; i < 13; i++) {
-    const u = pitch / 2 + (i - 6) * 0.318
-    parts.push(run(u - 0.013, u + 0.013, ribs, 0x4c302a, 0.007))
-  }
-  for (const u of [0.25, 0.56]) for (const s of [0, 1]) parts.push(run((s ? pitch - u : u) - 0.012, (s ? pitch - u : u) + 0.012, rear, 0x4c302a, 0.006))
+  grooves(0, half, rear, [0.25, 0.56])
+  grooves(pitch - half, pitch, rear, [pitch - 0.56, pitch - 0.25])
   return glazed(fuse(...parts))
 }
 // Rounded dark coping, along any straight stretch one metre long.

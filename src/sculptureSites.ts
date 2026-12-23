@@ -251,7 +251,7 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
     // The panel below the bunch is yellower than the bunch and about as light (A45572S).
-    low: { under: 2, colour: 0xbda671 },
+    low: { under: 2, colour: 0xc0ae82 },
   },
   // Cream paint with old gold left in the hollows.
   gilt: {
