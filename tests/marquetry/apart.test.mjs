@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { isEmptied, wayOf, whereOf } from '../../src/marquetry/apart.ts'
+import { gistOf, isEmptied, wayOf, whereOf } from '../../src/marquetry/apart.ts'
 import { Packer, unpack } from '../../src/workshop/pack.ts'
 
 const layout = []
@@ -59,5 +59,20 @@ test('Whatever makes a cut differ has pieces of its own', () => {
   assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
   delete ball.userData.massed
   ball.setAttribute('normal', ball.attributes.normal.clone())
+  assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
+})
+
+test('A shape that was given another list on the way is known by what that comes to', () => {
+  const { pack, count } = lean()
+  const white = () => new T.BufferAttribute(new Float32Array(3 * 561).fill(1), 3)
+  const { array } = white()
+  pack.pieces[0].added = { color: gistOf({ array, size: 3 }) }
+  const [ball] = unpack(pack)
+  assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
+  ball.setAttribute('color', white())
+  assert.deepEqual(whereOf(ball, 0, count, 1, layout), [3, 4])
+  const red = white()
+  red.setY(300, 0.5)
+  ball.setAttribute('color', red)
   assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
 })

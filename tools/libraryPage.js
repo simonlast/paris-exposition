@@ -1,7 +1,7 @@
 import { BufferGeometry } from 'three'
 import stored from 'virtual:shapes'
 import { markOf } from '/src/marquetry/library.ts'
-import { wayOf } from '/src/marquetry/apart.ts'
+import { gistOf, wayOf } from '/src/marquetry/apart.ts'
 import { jobs } from '/src/workshop/jobs.ts'
 import { Packer } from '/src/workshop/pack.ts'
 
@@ -32,9 +32,20 @@ function pack(what) {
   return all
 }
 async function send(path, what) {
-  const answer = await fetch(path, { method: 'POST', body: pack(what) })
+  const body = pack(what)
+  const answer = await fetch(path, { method: 'POST', body })
+  tidy(body.length)
   if (!answer.ok) throw Error(await answer.text())
   return answer.json()
+}
+// The copies that are sent add up to several times the fair, and a browser is in no hurry
+// to clear them away.
+let sent = 0
+function tidy(bytes) {
+  sent += bytes
+  if (sent < 3e8) return
+  sent = 0
+  globalThis.gc?.()
 }
 const listsOf = (g) => [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]
 
@@ -43,13 +54,25 @@ const listsOf = (g) => [...Object.values(g.attributes), ...(g.index ? [g.index] 
 // shapes that it was built from, without the numbers that nothing but the cutting has read.
 export async function handOver() {
   const none = () => {}
+  const pictures = [],
+    decode = window.createImageBitmap
+  window.createImageBitmap = async (...from) => {
+    const picture = await decode(...from)
+    pictures.push(picture)
+    return picture
+  }
   const waiting = [],
     results = []
   // The numbers that somebody needs, by the list they are in.
   const needed = new Set(),
     watched = new Set()
+  // Lists that a builder wrote into, as they were before.
+  const before = new Map()
   let building = true
   const seen = new WeakSet()
+  function asItWas(array) {
+    if (!before.has(array)) before.set(array, array.slice())
+  }
   function watch(a) {
     if (seen.has(a)) return
     seen.add(a)
@@ -60,8 +83,15 @@ export async function handOver() {
       get(of, key) {
         if (key === 'constructor') return of.constructor
         needed.add(of)
+        if (/^(buffer|set|fill|sort|reverse|copyWithin|subarray)$/.test(String(key))) asItWas(of)
         const v = Reflect.get(of, key, of)
         return typeof v === 'function' ? v.bind(of) : v
+      },
+      set(of, key, v) {
+        needed.add(of)
+        asItWas(of)
+        of[key] = v
+        return true
       },
     })
     Object.defineProperty(a, 'array', {
@@ -84,16 +114,25 @@ export async function handOver() {
       present: none,
       unseen: true,
       unpacked(from, result, shapes) {
-        // A visitor opens without these. They come later and are drawn as they are.
-        if (result.kind === 'plants' && result.fine) return
         const job = 'job' in from ? from.job : stored.find(({ url }) => url === from.url).jobs[from.at]
-        results.push({ result, shapes, job: Math.min(job ?? 1e9, 1e9) })
         // Bounds are kept beside a shape, so they are no reason to need its numbers.
         building = false
         for (const g of shapes) {
           if (!g.boundingBox) g.computeBoundingBox()
           if (!g.boundingSphere) g.computeBoundingSphere()
         }
+        // As they arrive, since builders may give them more lists.
+        const packer = new Packer()
+        shapes.forEach((g, i) => {
+          if (packer.add(g) === i) return
+          // Its place counts, so one that is there twice comes twice.
+          const twin = new BufferGeometry()
+          for (const [name, a] of Object.entries(g.attributes)) twin.setAttribute(name, a)
+          twin.setIndex(g.index)
+          const { name, groups, drawRange, boundingBox, boundingSphere } = g
+          packer.add(Object.assign(twin, { name, groups, drawRange, boundingBox, boundingSphere }))
+        })
+        results.push({ result, packer, job: Math.min(job ?? 1e9, 1e9) })
         new Set(shapes.flatMap(listsOf)).forEach(watch)
         building = true
       },
@@ -118,6 +157,9 @@ export async function handOver() {
       for (const a of listsOf(geometry))
         needed.add(a.isInterleavedBufferAttribute ? a.data.array : a.array)
   })
+  scene = undefined
+  // From here on only the shapes matter. The pictures are 2 GB.
+  pictures.forEach((picture) => picture.close())
   const failed = [],
     pieces = []
   const hand = async () => {
@@ -140,21 +182,20 @@ export async function handOver() {
     pieces,
     ({ job }) => job.numbers.find(({ name }) => name === 'position').array,
   )
-  const cutFrom = new Set(
-    pieces.flatMap(({ job }) => [...job.numbers.map(({ array }) => array), job.index]),
-  )
-  const spare = (array) => watched.has(array) && cutFrom.has(array) && !needed.has(array)
-  for (const { result, shapes, job } of results.splice(0)) {
-    const packer = new Packer()
-    shapes.forEach((g, i) => {
-      if (packer.add(g) === i) return
-      // Its place counts, so one that is there twice comes twice.
-      const twin = new BufferGeometry()
-      for (const [name, a] of Object.entries(g.attributes)) twin.setAttribute(name, a)
-      twin.setIndex(g.index)
-      const { name, groups, drawRange, boundingBox, boundingSphere } = g
-      packer.add(Object.assign(twin, { name, groups, drawRange, boundingBox, boundingSphere }))
-    })
+  // A shape can be given another list on the way, but not other corners.
+  const packs = results.map(({ packer }) => new Set(packer.pack.arrays.map(({ array }) => array)))
+  const packOf = new Map(packs.flatMap((pack) => [...pack].map((array) => [array, pack])))
+  const keeps = ({ index, numbers }, has) =>
+    has(numbers.find(({ name }) => name === 'position').array) && (!index || has(index))
+  for (const { job } of pieces) {
+    const lists = [...job.numbers.map(({ array }) => array), ...(job.index ? [job.index] : [])]
+    const pack = packOf.get(job.numbers.find(({ name }) => name === 'position').array)
+    if (!keeps(job, (array) => pack?.has(array))) lists.forEach((array) => needed.add(array))
+  }
+  // What was neither read nor drawn nor cut is of no use to anybody.
+  const spare = (array) => watched.has(array) && !needed.has(array)
+  while (results.length) {
+    const { result, packer, job } = results.pop()
     const { arrays } = packer.pack
     // Two lists of the same numbers become one, so that it is clear which one was cut.
     const id = new Map()
@@ -174,15 +215,17 @@ export async function handOver() {
     const ways = []
     const own = arrays
       .flatMap(({ array }) => byPlace.get(array) ?? [])
-      .filter(({ job: { numbers, index } }) =>
-        [...numbers.map(({ array }) => array), ...(index ? [index] : [])].every((a) => id.has(a)),
-      )
+      .filter(({ job }) => keeps(job, (array) => id.has(array)))
       .map(({ job: { numbers, index, from, count, scale, massed, layout }, mark }) => {
         const way = wayOf(massed, layout)
         if (!ways.includes(way)) ways.push(way)
-        const lists = numbers.map(({ name, array }) => [name, id.get(array)])
+        const lists = numbers.flatMap(({ name, array }) =>
+          id.has(array) ? [[name, id.get(array)]] : [],
+        )
+        const added = numbers.filter(({ array }) => !id.has(array)).map((a) => [a.name, gistOf(a)])
         return {
           lists,
+          ...(added.length && { added: Object.fromEntries(added) }),
           index: index ? id.get(index) : -1,
           from,
           count,
@@ -191,11 +234,10 @@ export async function handOver() {
           mark,
         }
       })
-    const told = new Set(own.flatMap(({ lists, index }) => [...lists.map(([, i]) => i), index]))
     packer.pack.arrays = arrays.map((a, i) => {
       const { array, size } = a
       if (first[i] !== i) return { ...a, array: new array.constructor(0) }
-      if (!spare(array) || !told.has(i)) return a
+      if (!spare(array)) return { ...a, array: before.get(array) ?? array }
       const fits =
         array instanceof Float32Array && size === 3 && array.every((v) => Math.abs(v) < 1.0001)
       return { ...a, array: new array.constructor(0), empty: [array.length / size, fits] }

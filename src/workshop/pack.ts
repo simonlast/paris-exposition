@@ -16,6 +16,8 @@ type Plain = {
 /** A shape of these lists that is drawn from pieces, and where those lie in the library. */
 export type PackedPieces = {
   lists: [string, number][]
+  /** What the lists come to that it gets on the way. */
+  added?: Record<string, string>
   index: number
   from: number
   count: number

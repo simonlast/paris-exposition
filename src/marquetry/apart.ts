@@ -10,6 +10,8 @@ import type { Layout } from './sheet.ts'
 /** One shape that was cut: its lists by name, which corners, and where its pieces are. */
 export type Known = {
   lists: Record<string, T.BufferAttribute>
+  /** Lists that it was given on the way, such as white where it had no colour. See `gistOf`. */
+  added?: Record<string, string>
   index?: T.BufferAttribute
   from: number
   count: number
@@ -24,9 +26,27 @@ const short = new WeakSet<object>()
 /** What besides its numbers makes two cuts of a shape differ. */
 export const wayOf = (massed: unknown, layout: Layout) => JSON.stringify([massed ?? 0, layout])
 
+/** What a list comes to in a few thousand of its numbers. */
+export function gistOf({ array, size }: { array: ArrayLike<number>; size: number }) {
+  let sum = 0x811c9dc5
+  const step = Math.max(1, array.length / 4096)
+  for (let i = 0; i < array.length; i += step)
+    sum = Math.imul(sum ^ Math.round(array[Math.floor(i)] * 1e4), 0x01000193)
+  return [size, array.length, sum >>> 0].join()
+}
+const gists = new WeakMap<object, string>()
+function gist(a: T.BufferAttribute | T.InterleavedBufferAttribute | undefined) {
+  if (!a?.array) return
+  let known = gists.get(a)
+  if (known === undefined) gists.set(a, (known = gistOf({ array: a.array, size: a.itemSize })))
+  return known
+}
+
 /** A list of `count` entries without its numbers. `fits` says that none is beyond 1. */
 export function emptied(a: T.BufferAttribute, count: number, fits: boolean) {
   Object.assign(a, { count })
+  // Nobody should ever draw it.
+  a.onUpload(() => console.error('A list went to the card whose numbers stayed behind'))
   if (fits) short.add(a)
   return a
 }
@@ -58,6 +78,9 @@ export function whereOf(
       one.index === (g.index ?? undefined) &&
       Math.abs(one.scale - scale) <= 2e-5 * Math.max(1, scale) &&
       one.way === way &&
-      Object.entries(one.lists).every(([name, a]) => g.attributes[name] === a),
+      Object.entries(one.lists).every(([name, a]) => g.attributes[name] === a) &&
+      Object.entries(one.added ?? {}).every(
+        ([name, known]) => gist(g.attributes[name] as T.BufferAttribute) === known,
+      ),
   )?.where
 }

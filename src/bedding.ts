@@ -2857,6 +2857,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     const g = new T.BufferGeometry(),
       whole = shape(kind, form, level)
     g.boundingSphere = whole.boundingSphere
+    g.boundingBox = whole.boundingBox
     // Its third number tells leaf, stem and petal apart. The shader picks blades of grass.
     g.userData.massed = {
       by: 'data',

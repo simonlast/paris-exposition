@@ -6,6 +6,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { availableParallelism, totalmem } from 'node:os'
 import { join, relative } from 'node:path'
 import { promisify } from 'node:util'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -50,7 +52,18 @@ let shapes = 0,
   triangles = 0,
   kept = 0,
   told = 0
+// The copies that arrive are cleared away in time, and not only when memory runs short.
+setFlagsFromString('--expose-gc')
+const tidy = runInNewContext('gc')
+let arrived = 0
+function clear(bytes) {
+  arrived += bytes
+  if (arrived < 5e8) return
+  arrived = 0
+  tidy()
+}
 async function take(data) {
+  clear(data.length)
   const { job, places, mark } = unpack(data)
   const made = await cutters.cut(job)
   shapes++
@@ -77,6 +90,7 @@ async function take(data) {
 // The finished shapes of a job, without the numbers that only their pieces need.
 const lean = []
 async function keep(data) {
+  clear(data.length)
   const { result, job } = unpack(data)
   lean.push({ job, data: await pack(result) })
 }
@@ -114,6 +128,7 @@ const browser = await chromium.launch({
     '--use-webgpu-adapter=swiftshader',
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
+    '--js-flags=--expose-gc',
   ],
 })
 try {

@@ -15,6 +15,8 @@ import { unpack } from './pack.ts'
 // versions (src/renderer/later.ts).
 /** Where the shapes of a job come from: a file and its place there, or done by the page. */
 export type From = { url: string; at: number } | { job: number }
+// Files name them by their place here.
+const every = [...jobs, ...later]
 export function openWorkshop(
   around?: Around,
   // Other files than those that came with the build, and whether plants within arm's reach
@@ -43,8 +45,10 @@ export function openWorkshop(
   }
   let ring = () => {}
   const unpacked = new Promise<void>((resolve) => (ring = resolve))
-  const queue = jobs.filter((_, i) => !ready.has(i))
-  if (plants) queue.unshift(...later)
+  const waits = (_: Job, i: number) => !ready.has(i)
+  const queue = jobs.filter(waits)
+  const grown = later.filter((job) => waits(job, every.indexOf(job)))
+  if (plants) queue.unshift(...grown.splice(0))
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
   // How often a worker that never answered may still be replaced.
   let chances = 4
@@ -81,7 +85,7 @@ export function openWorkshop(
       worker.onmessage = ({ data }: MessageEvent<Answer>) => {
         answered = true
         // A light version stays where the full one is missing.
-        if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => jobs[i]))
+        if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => every[i]))
         else if (file?.whole !== undefined) {
           const shapes = data.flatMap(({ pack }) => unpack(pack))
           full.set(file.whole, shapes)
@@ -91,7 +95,7 @@ export function openWorkshop(
         } else
           data.forEach((result) => {
             const shapes = receive(result)
-            probe?.unpacked?.({ job: jobs.indexOf(job!) }, result, shapes)
+            probe?.unpacked?.({ job: every.indexOf(job!) }, result, shapes)
           })
         next()
       }
@@ -122,7 +126,8 @@ export function openWorkshop(
     // The visitor is walking by now, so leave most cores to the picture.
     async grow() {
       await done
-      queue.push(...later)
+      if (!grown.length) return
+      queue.push(...grown.splice(0))
       await Promise.all([bench(), bench()])
     },
   }

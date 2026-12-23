@@ -91,7 +91,7 @@ export async function world(
   // Pieces are cut from whole shapes, so it needs them all.
   const core = new URLSearchParams(location.search).get('core')
   const leanly = !!core && !!lean.length && !probe?.full
-  const workshop = openWorkshop(undefined, leanly ? { files: lean, plants: !opening } : {})
+  const workshop = openWorkshop(undefined, leanly ? { files: lean } : {})
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   const opened =
     core && pieces.length
