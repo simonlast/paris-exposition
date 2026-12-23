@@ -20,10 +20,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Before Monaco (A45403, A46149). Turned so that the drawn panels show between
   // the two trunks, as they do in the plate. Both stand on its sight lines, the
   // western one 1.5 m from its circle on the plan. Their crowns start higher too.
-  { x: 117.2, z: -113.6, as: { height: 23, width: 0.5, angle: 3.14, exact: true } },
-  { x: 125.6, z: -114.9, as: { height: 23, width: 0.5, angle: 1.83, exact: true } },
+  { x: 117.2, z: -113.6, as: { height: 22, width: 0.45, angle: 2.88, exact: true } },
+  { x: 125.6, z: -114.9, as: { height: 22, width: 0.36, angle: 1.83, exact: true } },
   // The four round the camera of A45403 leave all three paintings clear.
-  { x: 117.6, z: -122.1, as: { height: 13, width: 0.36, angle: 0.52 } },
+  { x: 117.6, z: -122.1, as: { height: 13, width: 0.45, angle: 4.97 } },
   { x: 124.6, z: -122.9, as: { height: 13, width: 0.55, angle: 4.71 } },
   { x: 116.8, z: -129.9, as: { height: 13, width: 0.36, angle: 3.4 } },
   { x: 123.9, z: -130.7, as: { height: 13, width: 0.36, angle: 3.4 } },
