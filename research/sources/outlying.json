@@ -14,6 +14,15 @@
   ],
   "shows": "The same house in June before its glazed figures were hung, with two roofs over the porch, tubs and folding chairs."
  },
+ "A45440": {
+  "supports": [
+   "120j",
+   "120i",
+   "120h",
+   "120"
+  ],
+  "shows": "The river walk with the oven stack of the bakery, the terrace of brick piers and flower pots, and the inn and the bourgeois house behind."
+ },
  "A45441": {
   "supports": [
    "120i",
@@ -412,6 +421,14 @@
    "120n"
   ],
   "shows": "The town hall along the village street: hood, clock, bell tower with its bells, brick front and steps, beside the bay window of the Maison de Tous."
+ },
+ "A47999": {
+  "supports": [
+   "120j",
+   "120i",
+   "120"
+  ],
+  "shows": "The village street with the bakery: hanging board, thick pillars, red tiles and tables with white cloths; the inn, the town hall and the church tower beyond."
  },
  "A48012": {
   "supports": [
@@ -813,22 +830,5 @@
    "120g",
    "120f"
   ]
- },
- "A47999": {
-  "supports": [
-   "120j",
-   "120i",
-   "120"
-  ],
-  "shows": "The village street with the bakery: hanging board, thick pillars, red tiles and tables with white cloths; the inn, the town hall and the church tower beyond."
- },
- "A45440": {
-  "supports": [
-   "120j",
-   "120i",
-   "120h",
-   "120"
-  ],
-  "shows": "The river walk with the oven stack of the bakery, the terrace of brick piers and flower pots, and the inn and the bourgeois house behind."
  }
 }
