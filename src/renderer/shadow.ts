@@ -342,6 +342,7 @@ const sunShadow = `
   #define SUN_CLEAR 0.
   #endif
   uniform vec4 shadowSpan;
+  uniform float sunBlur;
   uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
   uniform vec3 siteTexel;
@@ -377,7 +378,7 @@ const sunShadow = `
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy-r*(.5*k+.866*j),s.z-${sunEdges[2].beyond.toFixed(1)}*shadowSpan.y)));
-    float wide=dot(far,vec3(${steps.join()}))*shadowSpan.z;
+    float wide=sunBlur+dot(far,vec3(${steps.join()}))*shadowSpan.z;
     float least=radius/size.x;
     // Close to what casts it, the shadow is as crisp as the map allows. A cubic
     // B-spline in four samples keeps an edge at a slant from climbing in stairs.
@@ -464,6 +465,7 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
       previous.call(mat, shader, renderer)
       shader.uniforms.shadowFocus = { value: origin }
       shader.uniforms.shadowSpan = { value: span }
+      shader.uniforms.sunBlur = sunBlur
       Object.assign(shader.uniforms, site.uniforms)
       const { chunk, bridge, quay } =
         variants[/directLight\s*\.\s*color/.test(shader.fragmentShader) ? 1 : 0]
@@ -483,9 +485,14 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
 // In a room the disc of the sun stays small and level. A wide one, meant for a tree far
 // outside, reaches past the thin wall in between.
 const indoors = 0.25
+// Metres by which a glass roof spreads the sun. The small old panes of the Polish
+// lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
+const glazed: Record<string, number> = { 'Polish painted hall': 0.16 }
+const sunBlur = { value: 0 }
 function spread({ x, y, z }: View) {
   let within = 0
-  for (const { at, turn, size } of grid.rooms) {
+  sunBlur.value = 0
+  for (const { name, at, turn, size } of grid.rooms) {
     const dx = x - at[0],
       dz = z - at[2]
     if (y < at[1] - 0.5 || y > at[1] + size[1]) continue
@@ -494,7 +501,9 @@ function spread({ x, y, z }: View) {
       size[0] / 2 - Math.abs(Math.cos(a) * dx - Math.sin(a) * dz),
       size[2] / 2 - Math.abs(Math.sin(a) * dx + Math.cos(a) * dz),
     )
-    within = Math.max(within, T.MathUtils.smoothstep(inset, -0.5, 0.7))
+    const share = T.MathUtils.smoothstep(inset, -0.5, 0.7)
+    within = Math.max(within, share)
+    sunBlur.value = Math.max(sunBlur.value, share * (glazed[name] ?? 0))
   }
   return T.MathUtils.lerp(1, indoors, within)
 }
