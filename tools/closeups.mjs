@@ -132,7 +132,13 @@ const draw = async (view, size, file) => {
     await settled()
     r = await take()
   }
-  writeFileSync(file, Buffer.from(r.picture.split(',')[1], 'base64'))
+  const bytes = Buffer.from(r.picture.split(',')[1], 'base64')
+  // Out of memory the browser goes on, but every later picture is black.
+  if (bytes.length < 9000) {
+    console.error(`${file} is black: out of memory. Run again for the photos that are left.`)
+    process.exit(3)
+  }
+  writeFileSync(file, bytes)
   return r
 }
 
