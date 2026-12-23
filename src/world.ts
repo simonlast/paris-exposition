@@ -133,6 +133,7 @@ export async function world(
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
   const hazySun = new T.Color(0xfffaf2)
+  const ahead = new T.Vector3()
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -145,6 +146,7 @@ export async function world(
   camera.layers.enable(closeGround)
   camera.layers.enable(closeCity)
 
+  const creamSky = new T.Color(0xfff1dc)
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
   const sun = new T.DirectionalLight(0xffe0b5, 4.34)
@@ -294,8 +296,11 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
-  // What the windows in view show from behind the visitor's back.
-  let mirrored: ((box: T.Box3) => boolean) | undefined
+  const renewWindows = () => {
+    reflectWindows.renew()
+    for (const pane of Object.values(finishes.bent)) pane.renew()
+    unsharp = true
+  }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
@@ -398,6 +403,7 @@ export async function world(
       }
       if (reverse && !lens) lighting.sun.z *= -1
       skyLight.intensity = lighting.sky
+      skyLight.color.set(0xd0e4ff).lerp(creamSky, (lighting.warm ?? 0) / 1.6)
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
       air.uniforms.smoke.value = lighting.smoke
@@ -418,9 +424,10 @@ export async function world(
       // A closed sky is darker still: 83 against our 91 in lightness on the plates that
       // have one (critique/tones/35.json).
       const closed = 1 - 0.27 * T.MathUtils.smoothstep(lighting.haze, 0.76, 0.92) * (1 - fair)
-      sky.held.value = lens
-        ? T.MathUtils.lerp(0.96, 1.07 * (1 + 0.35 * fair) * 2 ** -stops, hazy) * closed
-        : 1
+      // Towards the sun the sky is bright enough (A45514).
+      camera.getWorldDirection(ahead)
+      const lift = 0.35 * fair * (1 - T.MathUtils.smoothstep(ahead.dot(lighting.sun), 0, 0.6))
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * (1 + lift) * 2 ** -stops, hazy) * closed : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -441,7 +448,7 @@ export async function world(
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
-        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0,
+        lighting.warm ?? (lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0),
         1,
       )
       walkScale.set(air.indirectScale.value.x, gain * daylight.bounce, daylight.warm, 1)
@@ -476,8 +483,7 @@ export async function world(
       complete = false
       aroundPools.renew()
       // A mirror drawn before the trees were there would keep shining with open sky.
-      reflectWindows.renew()
-      unsharp = true
+      renewWindows()
       poolsLeft = true
       detailSun.update(renderer, scene, sun)
       passageSun.update(renderer, scene, sun)
@@ -519,7 +525,9 @@ export async function world(
       opening: arriving,
       hidden,
     }
-    if (moved || relit) mirrored = reflectWindows.aim(mirrors)
+    // What the windows drawn in this frame show from behind the visitor's back. The trees that
+    // stand there are put out for them alone, and never for the main picture.
+    const mirrored = moved || relit || unsharp ? reflectWindows.plan(mirrors) : undefined
     advanceTrees(seconds, camera.position, frustum, hidden, mirrored)
     if (moved || relit) {
       previousHeight = canvas.height
@@ -544,6 +552,7 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
+      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
@@ -607,6 +616,7 @@ export async function world(
         .catch((e) => console.warn(e))
         .finally(() => {
           arriving = false
+          renewWindows()
           // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })

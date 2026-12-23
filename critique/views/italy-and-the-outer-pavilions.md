@@ -839,7 +839,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 04 avenue between the gates | fail | fail | toy houses |
 | 05 road paving | fail | fail | flat dashes |
 
-**Next:** The setts are pale and warm, brighter than the gate. In the photograph they are grey, and darker than it.
+**Next:** The walk before the gate is nearly white in the photograph. Ours is yellower and darker.
 
 ## A45405
 
@@ -1056,7 +1056,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 | 02 side door | fail | fail | stencilled brown doors |
 | 03 terrace and pergola | fail | fail | mustard tubes |
 
-**Next:** The heavy roof of chestnut leaves over the upper half is missing.
+**Next:** The boughs at the upper left are nearly black in the photograph, with larger leaves close to the eye. Ours are greyer.
 
 ## A46203S
 

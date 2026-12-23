@@ -83,8 +83,11 @@ test('Large windows are redrawn at once, small ones in turn, hidden ones never',
   const frustum = look(eye, [3, 1.7, 10])
   const renderer = recorder()
   const update = windowMirrors(sheets)
-  const frame = (options) =>
-    update({ renderer, scene, eye, frustum, light: 'walk', still: false, ...options })
+  const frame = (options) => {
+    const all = { renderer, scene, eye, frustum, light: 'walk', still: false, ...options }
+    update.plan(all)
+    return update(all)
+  }
   const more = frame({})
   assert.equal(renderer.drawn.length, 2)
   assert.ok(more)
@@ -106,15 +109,23 @@ test('Small windows wait while the scene opens', () => {
   const frustum = look(eye, [3, 1.7, 10])
   const renderer = recorder()
   const update = windowMirrors(sheets)
-  const frame = (opening) =>
-    update({ renderer, scene, eye, frustum, light: 'walk', still: false, opening })
+  const frame = (opening) => {
+    const all = { renderer, scene, eye, frustum, light: 'walk', still: false, opening }
+    update.plan(all)
+    return update(all)
+  }
   assert.ok(frame(true))
   assert.equal(renderer.drawn.length, 1)
-  // Until then they show no reflection, rather than a wrong one.
-  const without = sheets.filter((s) => s.material.visible && s.material.uniforms.shown.value === 0)
-  assert.ok(without.length > 0)
-  frame(false)
-  assert.equal(renderer.drawn.length, 3)
+  // Until then they show dim surroundings. Plain daylight would make them shine.
+  const waiting = () =>
+    sheets
+      .filter((s) => s.material.visible && s.material.uniforms.shown.value < 1)
+      .map((s) => s.material.uniforms.unseen.value)
+  assert.ok(waiting().some((light) => light < 0.5))
+  // Nothing may be left dark or bright after the last frame that is drawn.
+  while (frame(false));
+  assert.ok(renderer.drawn.length >= 4)
+  assert.ok(waiting().every((light) => light === 1))
 })
 
 test('Bent glass is refused, because a flat mirror would show it wrong', () => {
@@ -126,14 +137,49 @@ test('Bent glass is refused, because a flat mirror would show it wrong', () => {
   assert.throws(() => shopWindows(scene, glass, new T.Texture(), new T.Color()), /Bent glass/)
 })
 
+test('Windows long out of sight give their pictures back, and draw again when seen', () => {
+  // A long row of fronts, each on a line of its own, looked at one after another.
+  const count = 40
+  const { scene, sheets } = street(
+    ...Array.from({ length: count }, (_, i) => [40 * i, 2, -3 - 2 * i, 6, 4, 0]),
+  )
+  const mirrors = windowMirrors(sheets)
+  const renderer = recorder()
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  const visit = (i) => {
+    eye.position.set(40 * i, 1.6, 2 - 2 * i)
+    const frustum = look(eye, [40 * i, 2, -3 - 2 * i])
+    const update = { renderer, scene, eye, frustum, light: 'noon', still: true }
+    mirrors.plan(update)
+    mirrors(update)
+  }
+  const front = (i) => sheets.find((s) => Math.abs(s.offset - (-3 - 2 * i)) < 1e-6)
+  for (let i = 0; i < count; i++) {
+    visit(i)
+    assert.ok(front(i).target, 'front ' + i + ' has its picture')
+    const kept = sheets.filter((s) => s.target && s !== front(i))
+    const pixels = kept.reduce((sum, s) => sum + s.target.width * s.target.height, 0)
+    assert.ok(pixels <= 4e6, pixels + ' pixels kept after front ' + i)
+  }
+  assert.ok(!front(0).target && front(count - 2).target, 'the oldest goes first')
+  const before = renderer.drawn.length
+  visit(0)
+  assert.ok(front(0).target && renderer.drawn.length > before)
+})
+
 test('A window asks for what stands behind the visitor, and not for the rest', () => {
   const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI])
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   eye.position.set(0, 1.7, 0)
   const frustum = look(eye, [0, 1.7, 10])
-  const shows = windowMirrors(sheets).aim({ renderer: recorder(), scene, eye, frustum, light: 'walk' })
+  const mirrors = windowMirrors(sheets),
+    update = { renderer: recorder(), scene, eye, frustum, light: 'walk' }
+  const shows = mirrors.plan(update)
   const box = (x, z) => new T.Box3().setFromCenterAndSize(new T.Vector3(x, 2, z), new T.Vector3(2, 4, 2))
   assert.ok(shows(box(0, -20)))
   assert.ok(!shows(box(40, -5)))
   assert.ok(!shows(box(0, 20)))
+  // At rest no window is drawn anew, so nothing is put out for it.
+  mirrors(update)
+  assert.equal(mirrors.plan(update), undefined)
 })

@@ -895,7 +895,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · be
 5. The bronze of the garden and its block are both gone, so nothing marks its place
 6. A grey veil lies over the trees behind the roof
 
-**Next:** The figures on the wall are smooth clay without faces, with a dark, smudged halo round each.
+**Next:** The crowns and the lawn are far greener than the plate's dark olive.
 
 ## A45538
 
@@ -1038,7 +1038,7 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 | 04 steps and handrail | fail | fail | left rail missing |
 | 05 racks | fail | fail | plain, sparse vases |
 
-**Next:** Dark leaves cover the sign at the right edge. Here there is pale sky.
+**Next:** The leaves at the right edge are nearly black in the photograph and greyer here.
 
 ## A46198
 
