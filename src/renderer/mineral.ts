@@ -97,11 +97,11 @@ ${flags}
               earth.colour*=mix(1.,1.08-.2*worn_,(1.-sandy)*gallery_*step(0.,p.x));
               // A strip of paler, finer ground crossed the path there, 2.4 m wide with
               // straight edges that stood a little proud.
-              vec2 strip_=vec2(p.y-362.25,364.65-p.y)-.02*(p.x-36.)*vec2(1.,-1.)+.05*(midWear.g-.5)+.03*(texture2D(wearMap,p*.9).b-.5);
-              float across_=min(strip_.x,strip_.y)+(p.x<32.5?-9.:0.), soften_=.012+max(length(dx),length(dy));
+              vec2 strip_=vec2(p.y-362.25,364.65-p.y)-.02*(p.x-36.)*vec2(1.,-1.)+.12*(midWear.g-.5)+.22*(texture2D(wearMap,p*.9).b-.5)+.12*(texture2D(wearMap,p.yx*4.1).b-.5);
+              float across_=min(strip_.x,strip_.y)+(p.x<32.5?-9.:0.), soften_=.05+max(length(dx),length(dy));
               if(p.x>0.&&across_>-.3){
                 float on_=smoothstep(-soften_,soften_,across_);
-                earth.colour=mix(earth.colour*(1.-.3*smoothstep(-.07,-.01,across_)),mix(earth.colour,vec3(.43,.41,.37),.45)*1.12,on_);
+                earth.colour=mix(earth.colour*(1.-.14*smoothstep(-.14,-.02,across_)),mix(earth.colour,vec3(.43,.41,.37),.45)*1.12,on_);
                 earth.tilt*=1.-.45*on_;
               }
               groundSun=walk_.sun;
@@ -459,7 +459,7 @@ ${slabs}
             // A45523S). It is dry, so the two differ little in tone. On the lanes of the court the
             // stones are nearly square, with wide dark joints between rows (A45561S). Streets in use were swept darker (A48046S, A45693S).
             float dusted=gate?.56+.34*way.z:orsay?.3*way.z:court?.12+.2*drift:.1+.45*drift;
-            float rim=gate?max(smoothstep(-3.2,-.1,zone.y+1.6*(midWear.b-.5)),smoothstep(-.9,-.3,zone.y)):court?1.-smoothstep(13.3,17.,abs(surfacePoint.x)+2.*(midWear.b-.5)):0.;
+            float rim=gate?max(smoothstep(-5.,-.1,zone.y+1.6*(midWear.b-.5)),smoothstep(-.9,-.3,zone.y)):court?1.-smoothstep(13.3,17.,abs(surfacePoint.x)+2.*(midWear.b-.5)):0.;
             g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?1.:0.));
             g.tilt=g.tilt*turn;
             if(court) g.colour*=mix(1.,1.45,smoothstep(.25,.6,g.height));
@@ -471,7 +471,7 @@ ${slabs}
             // Gravel dust creeps in over the last stones, low places first.
             if(rim>.02){
               Dusty over_=dusty(p,lane,dx,dy,sunLean,0.,.5);
-              float buried=smoothstep(-.07,.07,rim*1.7-.12-1.05*g.height-.7*(midWear.g-.5));
+              float blur_=.07+3.*length(fwidth(p)), buried=smoothstep(-blur_,blur_,rim*1.7-.12-1.05*g.height-.7*(midWear.g-.5));
               g.colour=mix(g.colour,over_.colour*vec3(1.1,1.045,.955),buried); g.tilt=mix(g.tilt,over_.tilt,buried); groundSun=mix(1.,over_.sun,buried);
             }
             // Rails worn bright on top, and the dark slot beside them.
@@ -500,7 +500,10 @@ ${slabs}
             // Dry roads were as pale as the pavements (A45486, A47154, A47967S). Loose
             // stone gathers against the kerb.
             float verge_=${bank ? 'smoothstep(-.7,-.06,kerbFoot(surfacePoint.xz,zone.x))' : '0.'};
-            Dusty road=dusty(p,lane,dx,dy,sunLean,.3*verge_,.5);
+            // Tar behind the main gate kept no drifts of dust: an even, fine surface with
+            // a few long wheel lines (A46137S).
+            float tar_=${bank ? '(1.-smoothstep(-170.,-162.,surfacePoint.z))*step(-60.,surfacePoint.x)*step(surfacePoint.x,60.)' : '0.'};
+            Dusty road=dusty(p,lane*vec2(1.,tar_>0.?7.:1.),dx,dy,sunLean,.3*verge_-.2*tar_,.5-.2*tar_);
             // Roads lay a shade darker than the walks beside them: 0.92 of
             // their tone in the vertical air photograph of 24 May 1925. North of the river the
             // square is as pale as its walks (A45534).
@@ -538,7 +541,7 @@ ${slabs}
             g.tilt+=clamp(.007*slope,-.35,.35)*(1.-smoothstep(.012,.05,length(dx)+length(dy)));
             // Behind the main gate the road was tarred, half as pale as the
             // pavements (A46137S, A-144_0025).
-            g.colour*=mix(vec3(1.),vec3(.56,.56,.57),smoothstep(-162.,-170.,surfacePoint.z)*step(-60.,surfacePoint.x)*step(surfacePoint.x,60.));`
+            g.colour*=mix(vec3(1.),vec3(.61,.625,.65),tar_);`
                 : ''
             }
             groundRough=.94;

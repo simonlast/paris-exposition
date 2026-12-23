@@ -42,7 +42,9 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   float far=smoothstep(.014,.075,px);
   ribs=mix(ribs,.45,.8*far); pale*=1.-.6*far;
   float amount=clamp(mix(.25,.74,ribs)*(1.-.5*pale)+.1*(broad-.5)+more,0.,.95);
-  float slow=lies(p,0.), small=clods(p,px), bed=.38*slow+small;
+  // Up close dark patches look damp. There the stones and their shade tell the shape.
+  float calm=mix(.12,1.,smoothstep(.0025,.01,px));
+  float slow=lies(p,0.), small=clods(p,px), bed=(.38*slow+small)*calm;
   // Small hollows, a few to a pace, where the stones were kicked out.
   float pock=smoothstep(.42,.8,-small-.12*slow);
   // Loose stone lies in the thick places, and the hollows are trodden bare.
@@ -57,7 +59,7 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   ks=mix(vec3(1.),ks,.78); ks=max(ks,.55+.3*(ks-.55));
   float tone=(.94+.12*broad)*(.97+.06*texture(wearMap,p*.53+.2).b)*(.97+.06*texture(wearMap,p*1.9).b)*(1.+.17*pale)*(1.-.08*ribs);
   d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*(.74+.5*st.height),s);
-  d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*pock);
+  d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*calm*calm*pock);
   d.tilt=mix(dust.tilt*1.1,st.tilt*1.15,s);
   // Each stone throws its own short shadow.
   float near=1.-smoothstep(.004,.014,px); d.sun=1.;

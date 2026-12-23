@@ -9,10 +9,10 @@ export const settStones = `
 float dice1(vec2 c){vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z);}
 // 'at' is metres along and across the rows, 'dusted' from 0 to 1 how much dust
 // lies here. 'cut' is the length of a stone and how far the joints between rows
-// have opened, both in metres, then how much swept stones differ from dusty ones. 'height' is 1 on a stone and 0 in a joint.
+// have opened, both in metres, then 1 for the grey granite with pale worn stones of the square inside the main gate. 'height' is 1 on a stone and 0 in a joint.
 Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   const int SMOOTH=${layer('granite')}, FILL=${layer('dust')};
-  float px=max(length(dx),length(dy)), seen=1.-smoothstep(.03,.11,px);
+  float px=max(length(dx),length(dy)), seen=1.-smoothstep(.04,.13,px);
   // Rows sag and wander a little, as they do where carts have run.
   vec2 bent=at+vec2(0.,.06*(texture(wearMap,at*.04).b-.5));
   float row=floor(bent.y/.145);
@@ -25,11 +25,11 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec2 q=vec2((along-from)*cut.x,bent.y-row*.145)-.5*size;
   // Worn corners, and joints of about a centimetre that differ from stone to stone.
   vec2 half_=.5*size-.0025-.0035*vec2(own,other);
-  half_.y-=.5*cut.y*(.6+.8*own);
+  half_.y-=.5*cut.y*(.6+.8*own)+.006*cut.z*other;
   // Corners are knocked off, each by its own amount.
-  float knock=.004+.022*pow(dice1(stone+sign(q)*.31+7.),2.);
+  float knock=.004+(.022+.016*cut.z)*pow(dice1(stone+sign(q)*.31+7.),2.);
   vec2 corner=abs(q)-half_+knock;
-  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+.003*(texture(wearMap,at*4.7+own*9.).g-.5);
+  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+(.003+.007*cut.z)*(texture(wearMap,at*4.7+own*9.).g-.5);
   float top=smoothstep(.002+.7*px,-.003-.7*px,rim);
   Ground g=hexGround(at*1.3+vec2(own,other)*7.,dx*1.3,dy*1.3,SMOOTH);
   float grain=dot(g.colour,vec3(.33))/.43;
@@ -38,8 +38,23 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   float lies=smoothstep(-.42,.42,dusted-.3-.4*own+.22*(grain-1.));
   lies=mix(smoothstep(.02,.98,dusted),lies,seen);
   vec3 bare=vec3(.298,.284,.26)*mix(1.,.84+.32*other,seen), pale=dustTone*mix(.84,.74+.2*other,seen);
-  pale*=1.+.1*cut.z;
+  // Inside the gate it was grey granite (A46338S), under a thin, even film of dust.
+  bare=mix(bare,vec3(.19,.195,.199)*mix(1.,.86+.28*other,seen),cut.z);
+  pale=mix(pale,vec3(.216,.22,.221)*mix(1.,.86+.28*other,seen),cut.z);
+  // Granite came from more than one quarry: some stones are warmer, some bluer.
+  bare*=mix(vec3(1.),vec3(.95+.1*own,1.,1.05-.1*own),cut.z*seen);
   g.colour=mix(bare,pale,lies)*mix(1.,.72+.28*grain,.85);
+  if(cut.z>0.){
+    // Single stones worn nearly white lie among the grey, thick in some places and
+    // rare in others. The thick places still show where no stone can be told apart.
+    vec2 mid=mix(at,at-q,seen);
+    float many=.62*textureGrad(wearMap,mid*vec2(.052,.083)+.21,dx*.052,dy*.083).b+.38*textureGrad(wearMap,mid.yx*vec2(.43,.27)+.6,dx.yx*.43,dy.yx*.27).b;
+    float share=.05+.5*smoothstep(.47,.74,many), chance=dice1(stone+87.);
+    // From about 15 m whole runs of stones show as pale dashes along the rows (A47920).
+    float runs=smoothstep(.5,.72,texture(wearMap,at*vec2(.83,1.31)+.7).b)+smoothstep(.52,.72,texture(wearMap,at.yx*vec2(.47,.31)+.2).b);
+    float worn=mix(.5*share+.42*runs*(.45+share),smoothstep(-.16,.16,share-chance),seen)*(.7+.3*grain);
+    g.colour=mix(g.colour,vec3(.322,.324,.32),cut.z*worn);
+  }
   // Too far to tell one stone from the next, a street still looks uneven.
   // Two turned samples whose periods don't meet, or the picture's repeat shows as stripes.
   vec2 turned=mat2(.829,.559,-.559,.829)*at;
