@@ -2862,8 +2862,9 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       by: 'data',
       at: 2,
       stirred: grasses.has(kind),
-      // How much sky it sees, its colour and the way it faces.
-      mixes: { data: 1, tone: 3, normal: 3 },
+      // How much sky it sees, its colour and the way it faces. A blade of grass carries its
+      // rank there, and halfway between two ranks it would never stand.
+      mixes: grasses.has(kind) ? undefined : { data: 1, tone: 3, normal: 3 },
     }
     for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
     g.setIndex(whole.index)
