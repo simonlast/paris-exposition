@@ -748,7 +748,7 @@ function pavilion(turn: number, pylon: number, wear: number) {
   mast(turn, pylon, wear)
   // The glazed roof light, dark from above in the aerial plan.
   box(7.35, 6.27, -6, 5.6, 0.3, 6.7, plaster)
-  box(7.35, 6.57, -6, 5.3, 0.1, 6.4, 0x868c90)
+  box(7.35, 6.57, -6, 5.3, 0.1, 6.4, 0xb0b2b0)
   for (let i = -3; i <= 3; i++) box(7.35 + i * 0.84, 6.61, -6, 0.05, 0.09, 6.4, lead)
   for (let i = 0; i < perimeter.length; i++) {
     const [x, z] = perimeter[i],
@@ -1001,6 +1001,7 @@ function arcade() {
   box(center, g.roof, z, w - 0.3, 0.03, d, edge)
   box(center, g.roof, middle, w, cap, long, plaster)
   box(center, g.roof + cap, middle, w + 0.4, 0.018, long + 0.05, lip)
+  box(center, g.roof + cap + 0.012, middle, w + 0.3, 0.01, long - 0.05, tread)
   // Where it meets each pavilion a taller, broader bay carries the fascia out
   // to the west. A45590 shows its corner pier, the aerial both of them.
   for (const [a, b] of [
@@ -1019,6 +1020,7 @@ function arcade() {
     for (const x of [lo + rim / 2, hi - rim / 2])
       box(x, h - 0.03, (a + b) / 2, rim, up + 0.03, b - a, plaster)
     box((lo + hi) / 2, h + 0.98, (a + b) / 2, hi - lo + 0.06, 0.03, b - a + 0.06, lip)
+    box((lo + hi) / 2, h + 1.005, (a + b) / 2, hi - lo - 0.02, 0.01, b - a - 0.02, tread)
     const pier = a === g.north ? g.porches[0] : g.porches[1]
     box(g.porch, 0, pier, 0.346, h, 0.346, plaster)
     box(g.porch, 0, pier, 0.36, level + 0.188, 0.362, base)
@@ -1037,7 +1039,7 @@ function arcade() {
       [lo, near],
       [far, hi],
     ]) {
-      box(x, g.roof, (a + b) / 2, 0.39, 0.016, b - a, lip)
+      box(x, g.roof, (a + b) / 2, 0.39, 0.016, b - a, tread)
       const n = Math.round((b - a) / 0.95)
       for (let i = 1; i < n; i++) box(x, g.roof + 0.012, a + ((b - a) * i) / n, 0.394, 0.012, 0.022, lip)
     }
