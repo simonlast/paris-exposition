@@ -748,7 +748,7 @@ function hall(f: Form) {
       const outer = half + 0.12
       const back = wall + 0.1
       // Up to the zinc, or the sun finds a way in along the ceiling.
-      const crest = ceiling + (k % 4 === 2 ? 0.045 : 0.09)
+      const crest = ceiling + (open ? 0.09 : 0.045)
       // Over the doors each layer is one piece from corner to corner. The upright
       // end of a shorter one drew a hairline through the paint before it.
       const over = floor + 2.68
