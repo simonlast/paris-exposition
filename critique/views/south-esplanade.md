@@ -682,48 +682,6 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** The crown of the tree at the left swings too far right and covers the tower.
 
-## A45506
-
-**Studium Louvre · Entrance side** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45506.webp" width="300" alt="Photograph A45506"> | <img src="../../critique/pictures/A45506/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45506/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45506/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45506/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45506/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45506/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45506/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 62 | 62 | 64 | 64 | 68 | 69 |  |
-
-**release 8, first look: 2 of 4 off**
-
-1. Both sides of the pavilion: the photograph has a richly patterned building with steps at left, and a low grey wall, two big white jars, steps and shrubs at right. The scene has a large tree at left and a long plain arcade of dark windows at right.
-2. Corner showcases and entrance: the photograph shows the cases closed by plain white blinds, and one dark door beside a pale arched opening. The scene has open cases with crude faceless dummies, and two blue doors split by a gold post.
-3. Upper terrace and flowers: the photograph has tangled white chairs, tall shrubs and loose mixed flowers against a deep interior with arches. The scene has a flat black back wall and one even, bright green strip, and the flower balls in the urns are orange-gold beads rather than pale, carved blooms.
-
-**release 15, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The door is a flat screen of two opaque grey panes with a smeared gold strip and two white sticks. The plate has a deep shaded porch with a pale rough pier, one glazed blue door with things visible inside, and a tall opening with cut corners in its right wall.
-2. The fruit on the urns is a mustard dome with buttons, and the bowls are faceted in bands. The plate has pale crowded fruit and flowers, deeply cut, hanging over a smooth bowl.
-3. The balcony has a low strip of ivy-like leaves with a few red dots. The plate has a deep loose bank of pink and white bloom, a dark red band along the bottom and taller shrubs; the window boxes are mounds of pink.
-4. A row of about eight thin chairs stands on the near edge of the lawn in the plate and curves into a packed group at the right. We have straight rows behind the lawn and stray chairs on the road and the grass.
-5. The wall between the windows is cut into strips by black slots, and reliefs over the windows are blurred stumps, the same one twice. The plate has a broad plain white pier with fine stepped mouldings.
-6. The metal panels are swollen mustard scrolls with a lump in the middle; the plate has thin crisp pale scrollwork round a finely modelled basket.
-7. The lawn is smooth green paint with loose dark tufts; the plate has close worn turf. A sliver of lime green lies on the road side of the kerb.
-8. The eave is a wide pale blue board and the lantern grilles are flat printed tiles. The plate has a thin edge of tile ends with rafters under it, and open tracery.
-9. The upper floor is one near-black wall; the plate shows arches, pale panels and bent-frame chairs in depth.
-10. The glass has no reflections, and close up see-through rectangles and dotted lines cross the window bars.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Name over the door | fail | fail | A flat opaque screen for a deep porch. |
-| Balcony with its flowers | fail | fail | A green strip with almost no bloom. |
-| Giant baskets of fruit | fail | fail | Buttons on a mustard dome. |
-| Roof and lantern | fail | fail | Printed tiles for open tracery. |
-| Windows and evergreens | fail | fail | A white wall sliced by black slots. |
-| Rows of chairs | fail | fail | The front row is missing. |
-| Lawn, bicycle and neighbours | fail | fail | Hard brown dashes for soft relief on the neighbour. |
-
-**Next:** The scrolled metal panels are thicker than the thin, crisp ones of the photograph.
-
 ## A47970
 
 **Goldscheider · La Stèle and L’Évolution** · matters 4 of 5
@@ -2215,6 +2173,60 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 4. Marble veins are blurred
 
 **Next:** The brown relief looks like melted wax.
+
+## A45506
+
+**Studium Louvre · Entrance side** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45506.webp" width="300" alt="Photograph A45506"> | <img src="../../critique/pictures/A45506/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45506/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45506/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45506/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45506/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45506/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45506/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 62 | 62 | 64 | 64 | 68 | 69 |  |
+
+**release 8, first look: 2 of 4 off**
+
+1. Both sides of the pavilion: the photograph has a richly patterned building with steps at left, and a low grey wall, two big white jars, steps and shrubs at right. The scene has a large tree at left and a long plain arcade of dark windows at right.
+2. Corner showcases and entrance: the photograph shows the cases closed by plain white blinds, and one dark door beside a pale arched opening. The scene has open cases with crude faceless dummies, and two blue doors split by a gold post.
+3. Upper terrace and flowers: the photograph has tangled white chairs, tall shrubs and loose mixed flowers against a deep interior with arches. The scene has a flat black back wall and one even, bright green strip, and the flower balls in the urns are orange-gold beads rather than pale, carved blooms.
+
+**release 15, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The door is a flat screen of two opaque grey panes with a smeared gold strip and two white sticks. The plate has a deep shaded porch with a pale rough pier, one glazed blue door with things visible inside, and a tall opening with cut corners in its right wall.
+2. The fruit on the urns is a mustard dome with buttons, and the bowls are faceted in bands. The plate has pale crowded fruit and flowers, deeply cut, hanging over a smooth bowl.
+3. The balcony has a low strip of ivy-like leaves with a few red dots. The plate has a deep loose bank of pink and white bloom, a dark red band along the bottom and taller shrubs; the window boxes are mounds of pink.
+4. A row of about eight thin chairs stands on the near edge of the lawn in the plate and curves into a packed group at the right. We have straight rows behind the lawn and stray chairs on the road and the grass.
+5. The wall between the windows is cut into strips by black slots, and reliefs over the windows are blurred stumps, the same one twice. The plate has a broad plain white pier with fine stepped mouldings.
+6. The metal panels are swollen mustard scrolls with a lump in the middle; the plate has thin crisp pale scrollwork round a finely modelled basket.
+7. The lawn is smooth green paint with loose dark tufts; the plate has close worn turf. A sliver of lime green lies on the road side of the kerb.
+8. The eave is a wide pale blue board and the lantern grilles are flat printed tiles. The plate has a thin edge of tile ends with rafters under it, and open tracery.
+9. The upper floor is one near-black wall; the plate shows arches, pale panels and bent-frame chairs in depth.
+10. The glass has no reflections, and close up see-through rectangles and dotted lines cross the window bars.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Name over the door | fail | fail | A flat opaque screen for a deep porch. |
+| Balcony with its flowers | fail | fail | A green strip with almost no bloom. |
+| Giant baskets of fruit | fail | fail | Buttons on a mustard dome. |
+| Roof and lantern | fail | fail | Printed tiles for open tracery. |
+| Windows and evergreens | fail | fail | A white wall sliced by black slots. |
+| Rows of chairs | fail | fail | The front row is missing. |
+| Lawn, bicycle and neighbours | fail | fail | Hard brown dashes for soft relief on the neighbour. |
+
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 1.5 · materials 2 · planting 1.5 · light 2 · beauty 1.5
+
+1. The low dome on the lantern is dark grey. The plate has it nearly white
+2. The front is dull grey. In the plate it is white in the sun and far brighter than its shaded sides
+3. The blue of the panels is too strong
+4. White chairs are stacked on the balcony in the plate, and missing here
+5. Dark grooves run beside the windows, and the relief panels above them are missing
+6. The fruit on the urns looks like piped icing
+7. The bicycle is cut off by the edge of the picture, and a red flag stands at the right that the plate has not
+
+**Next:** The low dome on top is dark grey. The photograph has it nearly white.
 
 ## A45578S
 

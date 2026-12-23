@@ -5386,6 +5386,31 @@
       "worst": "Hard brown dashes for soft relief on the neighbour."
      }
     ]
+   },
+   {
+    "release": "release-34",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 2,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The low dome on the lantern is dark grey. The plate has it nearly white",
+     "The front is dull grey. In the plate it is white in the sun and far brighter than its shaded sides",
+     "The blue of the panels is too strong",
+     "White chairs are stacked on the balcony in the plate, and missing here",
+     "Dark grooves run beside the windows, and the relief panels above them are missing",
+     "The fruit on the urns looks like piped icing",
+     "The bicycle is cut off by the edge of the picture, and a red flag stands at the right that the plate has not"
+    ],
+    "holds": "One blue door with its strip of mosaic and dark niche, tiled eave, chairs in their rows, flower boxes and crisp ironwork, as in the photograph"
    }
   ],
   "pictures": [

@@ -656,6 +656,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "the snow-white road before a grey front"
+      },
+      "A45506": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.0,
+        "shape": 2.0,
+        "air": 2.0,
+        "first": "fruit like piped icing, then the grey stone"
       }
     }
   }
