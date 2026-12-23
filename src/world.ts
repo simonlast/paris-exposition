@@ -31,6 +31,8 @@ import * as T from 'three'
 import { again } from './arrive.ts'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
+import { poolPictures } from './renderer/around.ts'
+import { waterUniforms } from './renderer/water.ts'
 import { riverSurface } from './renderer/river'
 import {
   riverInView,
@@ -193,6 +195,7 @@ export async function world(
   const reflectWindows = windowMirrors(
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
+  const aroundPools = poolPictures(scene)
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
@@ -292,6 +295,19 @@ export async function world(
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
+  // Whether a pool near the eye still waits for its picture.
+  let poolsLeft = true
+  const stepPools = (light: string, still: boolean, seconds: number) =>
+    aroundPools.step({
+      renderer,
+      scene,
+      eye: camera,
+      frustum,
+      light,
+      still,
+      busy: arriving,
+      plant: (eye, all) => advanceTrees(seconds, eye, all),
+    })
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
@@ -377,6 +393,7 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
+      air.uniforms.smoke.value = lighting.smoke
       // Under haze a photograph's sky is printed to the tone of the plates, hardly
       // lighter than pale stone, whatever the exposure of the ground. On a clear day
       // its clouds are as white as the walls.
@@ -436,6 +453,8 @@ export async function world(
     // while nobody moves.
     if (complete && !late.left() && !moved) {
       complete = false
+      aroundPools.renew()
+      poolsLeft = true
       detailSun.update(renderer, scene, sun)
       passageSun.update(renderer, scene, sun)
       drawSite(renderer)
@@ -453,6 +472,16 @@ export async function world(
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
+    // Now and then the water stirs. A comparison shows it at rest.
+    waterUniforms.breeze.value = seconds
+    // What stands round the nearest pools, for the water to mirror.
+    if (moved || relit || poolsLeft) {
+      probe?.begin('pools', gl)
+      water.material.uniforms.indirect.value = true
+      poolsLeft = stepPools(light, !!lens, seconds)
+      water.material.uniforms.indirect.value = false
+      probe?.end()
+    }
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
     advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))

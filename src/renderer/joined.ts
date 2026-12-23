@@ -697,8 +697,12 @@ function join(members: Part[], fine: boolean) {
     const size = type.BYTES_PER_ELEMENT < 4 && a.itemSize === 3 ? 4 : a.itemSize
     const data = new type(vertices * size)
     for (const [g, { base, vertices: n }] of known) {
-      const { array } = g.attributes[name]
-      if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
+      const own = g.attributes[name] as T.BufferAttribute
+      const { array } = own
+      // A coarser version can hold its paint in bytes where the full one has fractions.
+      if (kind(own) !== kind(a))
+        data.set(inFormat(g, name, { ...formatOf(first, name), size }, 0, n), base * size)
+      else if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
       else
         for (let i = 0; i < n; i++)
           for (let k = 0; k < 3; k++) data[(base + i) * 4 + k] = array[i * 3 + k]

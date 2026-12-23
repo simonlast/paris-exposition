@@ -128,7 +128,7 @@ regions = {
 
 def layers(paths):
     from shape_layers import ridges, score as compare
-    b = rectify('public/photos/full/A47153S.jpg',second)[0]
+    b = rectify('research/photographs/full/A47153S.jpg',second)[0]
     # The tight PNG ends inside the bottom rail. Never filter through
     # missing samples, even when comparing it to a complete JPEG.
     complete = all(Image.open(path).size != (1280,950) for path in paths)

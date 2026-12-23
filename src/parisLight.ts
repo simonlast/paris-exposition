@@ -11,7 +11,7 @@ const june18 = 169,
   october12 = 285
 // `held` keeps the soft light of a plate that was judged with an `ev` of its own.
 export function parisLight(id: string, held = false) {
-  const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1 } = exposure(id)
+  const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1, smoke = 1 } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
   const lift = id === 'walk' ? 1 : 1.25
@@ -37,6 +37,7 @@ export function parisLight(id: string, held = false) {
     sky: open * fill,
     environment: around * fill,
     bounce,
+    smoke,
   }
 }
 // Stops that a photographer opens up under a thin or grey sky, so that a pale wall
@@ -54,6 +55,7 @@ export function greyDay(id: string) {
 // A clouded sky carries a larger share of the light.
 // `bounce` lifts the traced light where the photograph's sun reaches a floor
 // that the walking sun leaves in shade.
+// `smoke` thickens the air between the camera and what lies far off.
 function exposure(id: string): {
   sun: ReturnType<typeof paris>
   haze: number
@@ -61,6 +63,7 @@ function exposure(id: string): {
   sky?: number
   environment?: number
   bounce?: number
+  smoke?: number
 } {
   switch (id) {
     // Terrace of the architects' club. The tree throws its leaves on the pier right
@@ -125,25 +128,44 @@ function exposure(id: string): {
     // hours are guesses.
     case 'A47065X':
       return { sun: paris(262, 10.5), haze: 0.75, strength: 2.2, sky: 0.9, environment: 0.75 }
-    case 'A47066':
-      return { sun: paris(262, 11), haze: 0.92, strength: 1.4, sky: 0.86, environment: 0.7 }
+    // Judges found a flat grey day dead beside the thin sun of A47065X.
     case 'A47087S':
+      return {
+        sun: paris(262, 10.5),
+        haze: 0.7,
+        strength: 2.3,
+        sky: 1.15,
+        environment: 0.95,
+        bounce: 1.5,
+      }
+    // The hall turns its back to the sun and is still nearly as light as the paving.
+    case 'A47066':
+      return {
+        sun: paris(262, 10.5),
+        haze: 0.8,
+        strength: 1.6,
+        sky: 1.5,
+        environment: 1.25,
+        bounce: 1.8,
+      }
     case 'A47088S':
       return { sun: paris(264, 11), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     // Its west side in September, under high white clouds.
     case 'A47976':
-      return { sun: paris(258, 13.5), haze: 0.4, strength: 3.6, sky: 0.84, environment: 0.7 }
+      return { sun: paris(258, 13.5), haze: 0.25, strength: 4.2, sky: 0.95, environment: 0.8 }
     // 14 October: a low sun on the faces towards us, with long shade in front.
     case 'A47208':
       return { sun: paris(287, 10.5), haze: 0.35, strength: 3.8, sky: 0.8, environment: 0.7 }
-    // The amusement park in a mist that swallows the Eiffel Tower. The plate is of 16 November, the hour is a guess.
-    case 'A48037S':
-    case 'A73796X':
-      return { sun: paris(320, 11), haze: 0.95, strength: 1.1, sky: 1, environment: 0.84 }
+    // Veiled sun on the fronts: beside the road they have .78 of its light and the sides
+    // of the piers .39. Under a grey sky the same plaster looked like brown mud.
     case 'A47154':
-      return { sun: paris(278, 9.5), haze: 0.91, strength: 0.9, sky: 1.2, environment: 1 }
+      return { sun: paris(278, 9), haze: 0.5, strength: 3.2, sky: 0.85, environment: 0.7 }
     case 'A47195':
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
+    // 7 September, a clear morning. The sun is high on the left: the wall of newspapers has it
+    // full, the door side raking, and the hood throws its shade down the porch.
+    case 'A46208':
+      return { sun: paris(250, 11.3), haze: 0.4, strength: 4.2, sky: 0.8, environment: 0.7 }
     // Both façades face the morning. The plates show them evenly lit, so the
     // hour and the thin cloud are estimates.
     case 'A46137S':
@@ -192,6 +214,10 @@ function exposure(id: string): {
       return { sun: paris(165, 8.5), haze: 0.34, strength: 3.6, sky: 0.8, environment: 0.7 }
     // The camera studies below take their hour from the lit faces and cast
     // shadows in each plate, and the cloud from its sky. All are estimates.
+    // The garden end faces east, under a white August sky.
+    case 'A46130S':
+    case 'A73770X':
+      return { sun: paris(233, 10.2), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
     // Belgium: the south side is lit and the west porch is in half shade.
     case 'A47136S':
       return { sun: paris(267, 10.6), haze: 0.62, strength: 3, sky: 0.8, environment: 0.66 }
@@ -348,6 +374,9 @@ function exposure(id: string): {
     // Morning light on the east side of the court.
     case 'A45561S':
       return { sun: paris(172, 8.5), haze: 0.82, strength: 2.8, sky: 0.86, environment: 0.7 }
+    // Thick haze at the end of September. Nothing throws a shadow.
+    case 'A47133S':
+      return { sun: paris(215, 26), haze: 0.95, strength: 1.4, sky: 1, environment: 0.95 }
     // The sun is due east: the tower's south face is in shade, its chamfer is
     // lit, and the gallery wall is lit to 1.4 m below an eave 5 m high.
     case 'A45489':
@@ -362,14 +391,14 @@ function exposure(id: string): {
       return { sun: paris(173, 12.9), haze: 0.9, strength: 1.8, sky: 1.5, environment: 1.3 }
     case 'A45557S':
       // The sun stands behind the covered walk, so none of the light that the walk's
-      // afternoon sun throws in there comes back from its floor.
+      // afternoon sun throws in there comes back from its floor. What is left is the sky.
       return {
         sun: paris(172, 8.6),
         haze: 0.5,
         strength: 4.4,
-        sky: 0.78,
-        environment: 0.64,
-        bounce: 0.2,
+        sky: 1.05,
+        environment: 0.85,
+        bounce: 0.45,
       }
     // Mulhouse. The roof slope toward the avenue is lit.
     case 'A45504S':
@@ -509,18 +538,6 @@ function exposure(id: string): {
       return { sun: paris(262, 9.9), haze: 0.35, strength: 4.8, sky: 0.95, environment: 0.85 }
     case 'A46723S':
       return { sun: paris(258, 14.5), haze: 0.7, strength: 3, sky: 0.86, environment: 0.7 }
-    // The ring of the Alpes-Maritimes. The faces of the pier and pillars towards the
-    // right are lit, and the right jamb of the niche throws its shadow to the left.
-    case 'A45538':
-    case 'A45539':
-      return { sun: paris(180, 10.5), haze: 0.1, strength: 4.9, sky: 0.6, environment: 0.62 }
-    case 'A46198':
-      return { sun: paris(180, 11), haze: 0.05, strength: 4.9, sky: 0.45, environment: 0.5 }
-    // Limoges under a bright, even sky, without a shadow anywhere.
-    case 'A45563S':
-      return { sun: paris(180, 11.5), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
-    case 'A47895S':
-      return { sun: paris(290, 11.5), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     case 'A45551':
       return { sun: paris(169, 10.8), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'A45506':
@@ -575,7 +592,7 @@ function exposure(id: string): {
     case 'A46213S':
       return { sun: paris(249, 13.3), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
     case 'A47973':
-      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2 }
+      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2, bounce: 2 }
     case 'A47970':
       return { sun: paris(262, 9), haze: 0.6, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A45517S':
@@ -613,7 +630,6 @@ function exposure(id: string): {
     case 'A47165S':
     case 'A47169S':
     case 'A47170':
-    case 'A46179S':
     case 'A47171':
     case 'A47172':
     case 'A47125S':
@@ -623,8 +639,22 @@ function exposure(id: string): {
         sun: paris(id < 'A4716' ? 272 : 280, 13),
         haze: 0.97,
         strength: 0.6,
+        // Pale paving under a grey sky lights the wall under the canopy from below.
+        ...(id === 'A47125S' ? { sky: 0.9, bounce: 2.2 } : { sky: 1.1 }),
+        environment: 0.95,
+      }
+    // Clearing after rain at the end of September: no shadows, and an even, bright east side.
+    case 'A47098':
+      return { sun: paris(267, 11), haze: 0.9, strength: 2, sky: 1.05, environment: 0.95 }
+    // The same grey day under the canopy, lit from the bright court at its side.
+    case 'A46179S':
+      return {
+        sun: paris(272, 13),
+        haze: 0.97,
+        strength: 0.6,
         sky: 1.1,
         environment: 0.95,
+        bounce: 3,
       }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
@@ -680,6 +710,9 @@ function exposure(id: string): {
       return { sun: paris(172, 14.7), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Even light on the avenue front, with hardly a shadow beside the pylons: hazy sun from behind.
+    case 'CNAM-II-57':
+      return { sun: paris(205, 16), haze: 0.7, strength: 3, sky: 1, environment: 0.85 }
     case 'CNAM-II-33':
       return { sun: paris(180, 11), haze: 0.8, strength: 2.4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-40':
@@ -804,7 +837,8 @@ function exposure(id: string): {
     case 'pc-esplanade-day':
       // The sun stands high in the south-east and lights the white south fronts, the
       // brightest thing on the plate. Lower and further east, they stood in brown shade.
-      return { sun: paris(200, 10.4), haze: 0.2, strength: 4.6, sky: 0.62, environment: 0.52 }
+      // The far palace and the city sink back in the smoke, under a sky that stays blue.
+      return { sun: paris(200, 10), haze: 0.12, strength: 4.8, sky: 0.62, environment: 0.52, smoke: 2.2 }
     case 'pc-gate-above':
       return { sun: paris(200, 10), haze: 0.85, strength: 2.4, sky: 0.95, environment: 0.81 }
     // 24 May 1925. In the vertical plate the shadows of the four towers fall due north on the plan.

@@ -7,6 +7,7 @@ import {
   cecilFinishes,
   jourdainFinishes,
   beckerFinishes,
+  gimelFinishes,
   linaFinishes,
   pleyelFinishes,
   reineFinishes,
@@ -42,6 +43,7 @@ export const herbstStock = read('herbst.bin', 'Herbst', herbstFinishes)
 export const cecilStock = read('cecil.bin', 'Cécil', cecilFinishes)
 export const jourdainStock = read('jourdain.bin', 'Jourdain', jourdainFinishes)
 export const beckerStock = read('becker.bin', 'Becker', beckerFinishes)
+export const gimelStock = read('gimel.bin', 'Gimel', gimelFinishes)
 export const linaStock = read('lina.bin', 'Lina Mouton', linaFinishes)
 export const pleyelStock = read('pleyel.bin', 'Pleyel', pleyelFinishes)
 export const siegelStock = read('siegel.bin', 'Siégel', siegelFinishes)
@@ -65,6 +67,7 @@ export const displays = {
   cecil: Promise.resolve(cecilStock),
   jourdain: Promise.resolve(jourdainStock),
   becker: Promise.resolve(beckerStock),
+  gimel: Promise.resolve(gimelStock),
   lina: Promise.resolve(linaStock),
   pleyel: Promise.resolve(pleyelStock),
   siegel: Promise.resolve(siegelStock),
