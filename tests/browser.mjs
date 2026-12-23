@@ -51,7 +51,10 @@ async function exercise(mobile, part = 'all') {
           .split(/\s+as\s+/)
           .at(-1),
       )
-      const body = `const world = async () => () => {}; world.world = world
+      // It counts its frames, and asks for some more while it draws, as pictures on their way do.
+      const body = `window.drawn = window.wanted = 0
+const draw = () => { window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
+const world = async () => draw; world.world = world
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
     })
@@ -485,6 +488,17 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await click('#otherPlate')
     await page.waitForSelector('#pair[data-photo="A45530"]')
     await shot('match')
+    // A comparison is drawn once, and as often as the scene still asks while it draws.
+    if (quick) {
+      await page.evaluate(() => {
+        window.drawn = 0
+        window.wanted = 5
+        dispatchEvent(new Event('picture'))
+      })
+      await page.waitForFunction(() => window.drawn >= 6)
+      await page.waitForTimeout(200)
+      assert.equal(await page.evaluate(() => window.drawn), 6)
+    }
     // Both sides share one zoom, which a link keeps.
     await click('#frame')
     await page.waitForSelector('body.enlarged')

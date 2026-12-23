@@ -216,3 +216,66 @@ test('Of many pictures that come at once, few are unpacked at a time', async (t)
   while (made < 30 || open) await new Promise((resolve) => setTimeout(resolve, 5))
   assert.equal(most, 2)
 })
+
+test('A still view that is drawn only when asked gets what it lacks, also after a closer look', async (t) => {
+  const fetched = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(url)
+    return { ok: true, blob: async () => url }
+  })
+  globalThis.createImageBitmap = async () => ({ width: 1024, height: 1024, close() {} })
+  let asked = false
+  globalThis.dispatchEvent = () => (asked = true)
+  t.after(() => {
+    delete globalThis.createImageBitmap
+    delete globalThis.dispatchEvent
+  })
+  const own = { getExtension: () => null, isTexture: () => true, createTexture: () => ({}) }
+  const gl = new Proxy(own, {
+    get: (own, name) => own[name] ?? (/^[A-Z]/.test(name) ? name : () => {}),
+  })
+  const cards = new Map()
+  const renderer = {
+    getContext: () => gl,
+    state: { bindTexture() {}, bindFramebuffer() {}, pixelStorei() {} },
+    properties: {
+      get: (map) => (cards.has(map) ? cards : cards.set(map, { __webglTexture: {} })).get(map),
+    },
+    initTexture: (map) => map.onUpdate?.(),
+    ...targets,
+  }
+  const scene = new T.Scene()
+  const hang = (name, away) => {
+    const map = new T.Texture({ width: 128, height: 128, close() {} })
+    map.colorSpace = T.SRGBColorSpace
+    cameFrom(map, name, true, { width: 1024, height: 1024, level: 3, colour: true })
+    starting.set(map.source, { map, since: performance.now() })
+    const wall = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshStandardMaterial({ map }))
+    wall.position.z = -away
+    scene.add(wall)
+  }
+  hang('painting', 4)
+  hang('across the street', 60)
+  scene.updateMatrixWorld(true)
+  const kept = keepPictures(renderer)
+  kept.look(scene)
+  const camera = new T.PerspectiveCamera(50)
+  // As the page does with a comparison: it draws when something changed, and then only
+  // when the scene has asked, also while it was drawn.
+  const look = async () => {
+    asked = true
+    for (let idle = 0; idle < 20; idle++) {
+      await new Promise((resolve) => setTimeout(resolve, 1))
+      if (!asked) continue
+      asked = false
+      idle = 0
+      kept.step(camera, 600)
+    }
+  }
+  await look()
+  assert.deepEqual(fetched, ['painting'])
+  camera.zoom = 12
+  camera.updateProjectionMatrix()
+  await look()
+  assert.deepEqual(fetched, ['painting', 'across the street'])
+})

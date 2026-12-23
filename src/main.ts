@@ -343,12 +343,15 @@ function frame(time: number) {
     const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty) settling = matched ? 0 : 8
     if (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs)) {
+      // The scene may ask for another frame while it draws this one. A comparison is drawn
+      // only when asked, so that must not be lost, or its pictures stay as they opened.
+      const news = dirty
+      dirty = false
       draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
-      if (dirty) {
+      if (news) {
         tabs()
         remember()
       }
-      dirty = false
       renderTime = time
     }
   }
