@@ -1047,7 +1047,19 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2 · be
 6. The pillar at the right is bare orange. The plate has it dark with climbers
 7. Shadows on the frame of the niche are saw-toothed
 
-**Next:** The carved figure is softer than in the plate.
+**release 38, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The figure in the niche is glazed wax without the marks of tools, with highlights burnt flat
+2. The painting round the niche is a blurred copy
+3. The eave is ruler straight, with equal, brightly lit scallops. The photograph has a sagging edge of tiles over deep shade
+4. The mirror in the basin breaks into hard bands, and its rock is like clay
+5. The shrub at the left is coarse, repeated leaves on bare stems, and does not lean on the wall
+6. The slabs are clean, with wide joints, and the ivy on the post hangs flat
+7. The white cloudy flowers in the boxes are sparse, where the photograph has dense mounds of leaves
+
+**Next:** The figure in the niche is glazed wax without the marks of tools, with highlights burnt flat.
 
 ## CNAM-II-42
 

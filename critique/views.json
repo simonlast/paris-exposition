@@ -25869,6 +25869,31 @@
      "Shadows on the frame of the niche are saw-toothed"
     ],
     "holds": "Roof, eave, wall and painting stand open to view in warm sun, as in the photograph"
+   },
+   {
+    "release": "release-38",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The figure in the niche is glazed wax without the marks of tools, with highlights burnt flat",
+     "The painting round the niche is a blurred copy",
+     "The eave is ruler straight, with equal, brightly lit scallops. The photograph has a sagging edge of tiles over deep shade",
+     "The mirror in the basin breaks into hard bands, and its rock is like clay",
+     "The shrub at the left is coarse, repeated leaves on bare stems, and does not lean on the wall",
+     "The slabs are clean, with wide joints, and the ivy on the post hangs flat",
+     "The white cloudy flowers in the boxes are sparse, where the photograph has dense mounds of leaves"
+    ],
+    "holds": "The basin with its rounded kerb, band of mosaic and rock, and the post thick with creeper"
    }
   ],
   "pictures": []
