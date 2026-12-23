@@ -257,7 +257,7 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - Open to visitors on foot. Floor, furniture limits and the way in are `rooms`, `furniture` and `passages` in `src/outer/plan.ts`, checked by `tests/interiors.test.mjs`. The steps by the west door are inferred.
 - No trunk stands before the front. The photographs show it bare from the oval hall to the south-east corner, where two trees flank the walk. Keep new planting out of that view.
 - Photographs of the Fondation Le Corbusier are for study and links only.
-- The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
+- The diorama hall has straight sides and shallow curved ends, 10.9 by 18 m (`hall` in `src/outer/plan.ts`), after plate VII. It was an oval of 16.4 m before, which cut into the palace.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
 - The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51). It stands on plate VII, origin (-158.83, -171). Chairs are in `src/life/sites.ts`, plants in `src/outer/haltePlants.ts`, and the white octagon G.74 behind it in `src/outer/ronde.ts`. No tree stands at (-147.5, -145.1), though the plan rings one: three colour plates look through that spot.

@@ -254,7 +254,7 @@ const rooms = [
 ]
 const furniture = [
   // Tree, column, bench, table, planter, corner leaf and trough.
-  [2.44, 2.84, -4.3, -3.9],
+  [2.3, 2.96, -4.44, -3.76],
   [5, 5.32, -6.36, -6.04],
   [1, 5, -6.8, -6.6],
   [4.43, 5.29, -1.54, -0.2],
@@ -329,8 +329,10 @@ export const passages = [
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '136') return quayHit(x, z, pad)
-  if (ref === '33') return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
-  if (ref === '34') return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
+  if (ref === '33')
+    return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
+  if (ref === '34')
+    return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
   if (ref === '28') return ecureuilHit(x - outer.Écureuil.x, z - outer.Écureuil.z, pad)
   if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
   const { x: X, z: Z, bearing } = outer[outerPlots[ref]]
@@ -502,7 +504,9 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     )
   }
   if (openInside(u, v)) return false
-  return on(-0.1, 12.95, -15.5, 0.5) || Math.hypot((u + 6.5) / (8.2 + pad), (v + 7.4) / (7.7 + pad)) < 1
+  if (on(-0.1, 12.95, -15.5, 0.5)) return true
+  const reach = swell(u, pad)
+  return u > hall.west - pad && u < pad && v < hall.shoulder + reach && v > hall.back - reach
 }
 
 // The market booths up the quay from that gate, in its frame: north of the
@@ -647,11 +651,11 @@ export const outerTrees: {
   seen?: boolean
 }[] = [
   ...[
-    { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
+    { x: 2.87, z: -4.2, height: 13.4, angle: 0.7, width: 1.55, lift: 9.1 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
     // second leans away, so that no branch enters the building.
     { x: 14.2, z: 5.5, height: 26, angle: 5.2, width: 0.74, lean: -0.09 },
-    { x: 15.2, z: -6.5, height: 29, angle: 6.2, width: 0.7, lean: -0.07 },
+    { x: 15.2, z: -6.5, height: 29, angle: 6.26, width: 0.63, lean: -0.13 },
     { x: 20.6, z: 4.8, height: 18.4, angle: 5.4, width: 0.9 },
     // Across the walk from the first. The garden view shows it left of the
     // first and as thick, so as near, and no view of the front has it.
@@ -659,8 +663,9 @@ export const outerTrees: {
     // At the right of the round building G.74, where the colour plate A45626S has it dark
     // before the palace and leaves the bay with the cartouche clear. No trunk stood before the
     // front between here and the south-east corner: two photographs show it bare.
-    { x: -5.5, z: 8, height: 15.6, angle: 3.3, width: 0.62 },
-    { x: 20.8, z: -14.2, height: 17, angle: 0.9, width: 0.85 },
+    // Its boughs hang over the round hall in CNAM-II-65.
+    { x: -5.5, z: 8, height: 20, angle: 3.3, width: 1.05 },
+    { x: 20.8, z: -14.2, height: 19, angle: 0.9, width: 1.1 },
     { x: 28.4, z: -9.8, height: 18.2, angle: 0.2, width: 0.9 },
     { x: 31.6, z: 2.4, height: 17.6, angle: 2.9, width: 0.8 },
   ].map((tree) => {
@@ -848,7 +853,14 @@ export const outerTrees: {
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }), ...(u === kept.x && { seen: true }) })),
+  ).map(([u, v, height, angle, width, lift]) => ({
+    ...clubSpot(u, v),
+    height,
+    angle,
+    width,
+    ...(lift && { lift }),
+    ...(u === kept.x && { seen: true }),
+  })),
   // The row of chestnuts before the village church, on stems of their own.
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise
@@ -897,7 +909,14 @@ export const palaceGarden = (x: number, z: number) => x > -192 && x < -135 && z 
 
 // Ground of that garden in L'Esprit Nouveau's own frame: gravel walks, and the
 // lawn that rises to the building. See src/outer/espritGarden.ts.
-export const oval = { x: -6.5, z: -7.4, rx: 8.2, rz: 7.7 }
+// Plate VII draws the diorama hall with two straight sides between two shallow arcs. In
+// CNAM-II-65 its left edge and its first rib stand where that shape puts them.
+export const hall = { west: -10.9, shoulder: -2.7, back: -15.2, swell: 2.7 }
+const half = -hall.west / 2
+const curve = (half * half + hall.swell * hall.swell) / (2 * hall.swell)
+/** How far the arc of either end reaches past the shoulder, at x. `pad` grows the hall. */
+export const swell = (x: number, pad = 0) =>
+  Math.sqrt(Math.max(0, (curve + pad) ** 2 - (x + half) ** 2)) - (curve - hall.swell)
 const ease = (t: number) => {
   const u = Math.min(1, Math.max(0, t))
   return u * u * (3 - 2 * u)

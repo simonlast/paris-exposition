@@ -533,6 +533,12 @@ function leafTexture({ leaves, count }: Tree) {
   return map
 }
 
+// Windows large enough to show single leaves of the trees that stand opposite, and how far
+// from them that matters.
+const greatWindows = [{ x: -162.3, z: -199.7, reach: 40 }]
+const beforeGlass = ({ x, z }: T.Vector3) =>
+  greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
+
 // The first leaves of a crown as one plain mesh, for mirrors and the sun.
 export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
   const n = shape.rib.length
@@ -1084,13 +1090,23 @@ export function plantCrowns(
   const closed = (t: Planting) => {
     const sides = new Set<number>()
     for (const o of all) {
-      if (o === t || o.height < t.height - 0.3 || Math.abs(o.x - t.x) > 13 || Math.hypot(o.x - t.x, o.z - t.z) > 13) continue
+      if (
+        o === t ||
+        o.height < t.height - 0.3 ||
+        Math.abs(o.x - t.x) > 13 ||
+        Math.hypot(o.x - t.x, o.z - t.z) > 13
+      )
+        continue
       const a = Math.atan2(o.z - t.z, o.x - t.x)
       for (const spread of [-0.45, 0, 0.45]) sides.add(Math.floor((a + spread + 7) / (Math.PI / 3)) % 6)
     }
     return sides.size === 6
   }
-  const deep = (t: Planting) => all.reduce((n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10), 0) > 7 && closed(t)
+  const deep = (t: Planting) =>
+    all.reduce(
+      (n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10),
+      0,
+    ) > 7 && closed(t)
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
     const { count } = tree
@@ -1227,8 +1243,13 @@ export function plantCrowns(
         [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark, [reflectedCity, lampShadow]],
         [mirrored, plain, [reflectedCity]],
         [flecks, plain, [lampShadow]],
+        [flecks, plain, [reflectedCity]],
       ] as const) {
-        const shown = g === mirrored ? group.filter((site) => site.hidden < 5) : group
+        // Trees that stand before a great window are mirrored leaf by leaf, all others as masses.
+        const close = m === plain && layers[0] === reflectedCity
+        const shown = close
+          ? group.filter((site) => site.hidden < 5 && beforeGlass(site.centre) === (g === flecks))
+          : group
         if (!shown.length) continue
         const mesh = new T.InstancedMesh(shell(g), m, shown.length)
         mesh.geometry.setAttribute(
