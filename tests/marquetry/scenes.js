@@ -271,5 +271,50 @@ export async function drawAll(canvas, context, read) {
     }),
   )
   await show('many attributes', new T.Scene().add(many))
+
+  // Whether something shows is asked while the pictures it needs are only just loaded and
+  // made smaller, so the pass ends with the question open. The answers are drawn as colours.
+  const wares = (far, colour) => {
+    const map = new T.DataTexture(
+      new Uint8Array(4 * 64 * 64).map((_, i) => [colour, 90, 40, 255][i % 4]),
+      64,
+      64,
+    )
+    map.minFilter = T.LinearMipmapLinearFilter
+    map.generateMipmaps = map.needsUpdate = true
+    const mesh = new T.Mesh(new T.PlaneGeometry(0.4, 0.4), new T.MeshBasicMaterial({ map }))
+    mesh.position.z = far
+    return mesh
+  }
+  const front = new T.Mesh(new T.PlaneGeometry(1, 2), new T.MeshBasicMaterial({ color: 0x336699 }))
+  front.renderOrder = -1
+  const shows = wares(0.2, 250),
+    hides = wares(-0.2, 60)
+  const above = new T.OrthographicCamera(-1, 1, 1, -1, -1, 1)
+  const asked = [shows, hides].map((mesh) => {
+    const question = context.createQuery()
+    mesh.onBeforeRender = () => context.beginQuery(context.ANY_SAMPLES_PASSED_CONSERVATIVE, question)
+    mesh.onAfterRender = () => {
+      // Something else of the same question, after its pass has ended once more.
+      renderer.initTexture(wares(0, 9).material.map)
+      context.endQuery(context.ANY_SAMPLES_PASSED_CONSERVATIVE)
+    }
+    return question
+  })
+  const stall = new T.Scene().add(front, shows, hides)
+  await show('questions', stall, above)
+  shows.onBeforeRender = hides.onBeforeRender = shows.onAfterRender = hides.onAfterRender = () => {}
+  for (
+    let i = 0;
+    i < 100 && !asked.every((q) => context.getQueryParameter(q, context.QUERY_RESULT_AVAILABLE));
+    i++
+  ) {
+    context.flush()
+    await new Promise((done) => setTimeout(done, 20))
+  }
+  const [yes, no] = asked.map((q) => +!!context.getQueryParameter(q, context.QUERY_RESULT))
+  sheet.material = new T.MeshBasicMaterial({ color: new T.Color(yes, no, 1) })
+  await show('answers', flat, above)
+  if (!yes || no) console.error(`Answers were ${yes} and ${no}`)
   return pictures
 }

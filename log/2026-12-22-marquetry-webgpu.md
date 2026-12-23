@@ -84,3 +84,9 @@ Milliseconds of a frame and, after the slash, of our own code. One visit each, s
 - **The first try of that was worse** (b5236f44): 22.2 million in the garden. It tried only every half step, so many plants stayed one step too fine, and it held shapes a few dots wide to a bar that no step could pass. Now it goes up in small steps, and shapes under 24 dots keep the old rule.
 - **One finish stopped the whole picture.** The floor of tiles that came with release 32.1 ends a function of its shader in another way than the others, and joined shaders then had a function that only answers behind switches. WebGPU refuses that, so nothing was drawn (found on the mini). The floor now says it like the others, and such finishes are no longer joined.
 - **Tried, no gain: rougher steps deep inside a plant,** by how much leaf lies before them as seen from the eye. Steps from 30 m on are nearly as large as the plant, so none lies deep enough (privet at 32 m: 29,737 instead of 30,943).
+
+### 23 December, 06:10 UTC: a question left open spoilt whole frames
+
+Since release 32.1 was joined, the far road was drawn as dark six-sided patches and the far Seine black on the Mac mini. Nothing was wrong with the pieces. `glimpse.ts` asks the card whether any water shows. If a picture loads during that draw, its pass has to end, and it ended with the question open. The card then refuses everything handed over with it, also the smaller steps of the pictures.
+
+Now a question goes on in the next pass and its answer is yes if any part says yes. Two new scenes in `check:webgpu` load pictures while a question is open and look at the answers. Found by the thread that compares the two renderers.
