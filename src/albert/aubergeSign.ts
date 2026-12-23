@@ -6,7 +6,7 @@ import { flue, lozenge, wall, wheel } from './aubergePlan.ts'
 // The three signs of the inn. The wheel over the street was read in A45619S, the lantern shape
 // over the river walk in A47989S, and the tiler's board under the river gutter in A45613S.
 const iron = 0x24262a
-const cream = 0xd8d0b8
+const cream = 0xe4ddc6
 
 // Cut from sheet metal, with a face on both sides.
 function cut(f: Form, forms: Drawing[], thick: number, z = 0) {
@@ -18,8 +18,8 @@ const ring = (r: number, w: number, n = 48): Drawing => [
   arc(0, 0, r - w / 2, r - w / 2, 0, 360, n).slice(0, n),
 ]
 const spiral = (x: number, y: number, r: number, from: number, turns: number, inner = 0.18): Pt[] =>
-  Array.from({ length: 30 }, (_, i) => {
-    const t = i / 29
+  Array.from({ length: 64 }, (_, i) => {
+    const t = i / 63
     const a = ((from + turns * 360 * t) * Math.PI) / 180
     const k = r * (1 - (1 - inner) * t)
     return [x + k * Math.cos(a), y + k * Math.sin(a)]
@@ -54,7 +54,7 @@ function street(f: Form) {
   // Drawn as seen from the place, to the west.
   f.at(x, y, z, -90, () => {
     f.use('metal', iron)
-    cut(f, [ring(r - 0.012, 0.024), ring(r - 0.075, 0.016), ring(0.195, 0.022, 32)], 0.03)
+    cut(f, [ring(r - 0.017, 0.034), ring(r - 0.08, 0.018), ring(0.195, 0.022, 32)], 0.03)
     // A thin band that waves between the two rings.
     const wave: Pt[] = Array.from({ length: 145 }, (_, i) => {
       const a = (i * Math.PI) / 72
@@ -71,9 +71,9 @@ function street(f: Form) {
     const foot = 0.222
     const tall = 0.205
     for (const [c, turn] of round) {
-      const w = c === 'I' ? 0.026 : 0.098
+      const w = c === 'I' ? 0.032 : 0.112
       const a = (-turn * Math.PI) / 180
-      const place = block(c, -w / 2, w / 2, foot, tall, { s: 0.026, t: 0.024 })
+      const place = block(c, -w / 2, w / 2, foot, tall, { s: 0.032, t: 0.029 })
       cut(
         f,
         place.map((d) =>
@@ -88,17 +88,17 @@ function street(f: Form) {
       )
     }
     // The pot in the middle, a pale shape with a round lid.
-    f.use('stucco', 0xd2b878)
+    f.use('stucco', 0xdcd6c2)
     cut(
       f,
       [
         [
           [
-            [-0.085, -0.1],
-            [0.085, -0.1],
-            [0.095, 0.035],
-            ...arc(0, 0.035, 0.095, 0.062, 0, 180, 12).slice(1, -1),
-            [-0.095, 0.035],
+            [-0.11, -0.12],
+            [0.11, -0.12],
+            [0.122, 0.045],
+            ...arc(0, 0.045, 0.122, 0.078, 0, 180, 12).slice(1, -1),
+            [-0.122, 0.045],
           ],
         ],
       ],

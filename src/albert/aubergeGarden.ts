@@ -27,7 +27,7 @@ export function terraceTables(f: Form) {
   for (const [x, z, turn] of outside) f.at(x, level, z, turn, () => folding(f))
   for (const [x, y, z, r] of pots) pot(f, x, y, z, r)
 }
-function folding(f: Form) {
+export function folding(f: Form) {
   const [w, d, high] = [0.72, 0.56, 0.725]
   const n = 7
   const wide = d / n
@@ -108,5 +108,5 @@ export function aubergeGarden() {
   ])
     chair('slat', x, z, facing, level)
   for (const [i, [x, y, z, r, kind]] of pots.entries())
-    grow(kind, [{ x, y: y + r * 1.55, z, size: r * 9.5, turn: 2.1 * i }])
+    grow(kind, [{ x, y: y + r * 1.55, z, size: r * (5.6 + 0.9 * (i % 3)), turn: 2.1 * i }])
 }

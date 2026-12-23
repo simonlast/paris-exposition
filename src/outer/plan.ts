@@ -17,6 +17,7 @@ import { mairieHit } from '../albert/mairiePlan.ts'
 import { pharmacieHit } from '../albert/pharmaciePlan.ts'
 import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
 import { bourgeoisHit } from '../albert/bourgeoisPlan.ts'
+import { boulangerieHit } from '../albert/boulangeriePlan.ts'
 import { aubergeHit } from '../albert/aubergePlan.ts'
 import { tisserandHit } from '../albert/tisserandPlan.ts'
 import { bazarHit } from '../albert/bazarPlan.ts'
@@ -44,7 +45,7 @@ export const outer = {
   "L'Art en Alsace": { x: -288.84, z: -61.24, bearing: 84.29 },
   // Ti Breiz stands on the quay side of the avenue. Its door looks west. Six corners
   // fitted to plate IX, within 0.6 m.
-  Bretagne: { x: -447.66, z: -53.84, bearing: 83.6 },
+  Bretagne: { x: -448.51, z: -54.79, bearing: 83.6 },
   // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
   Berry: { x: 184.3, z: -140, bearing: -5.71 },
   // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
@@ -89,6 +90,7 @@ export const outer = {
   Bourgeois: { x: -389.9, z: -63.4, bearing: -5.54 },
   Tisserand: { x: -389.9, z: -63.4, bearing: -5.54 },
   Auberge: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Boulangerie: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
@@ -136,6 +138,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '120h': 'Bourgeois',
   '120g': 'Tisserand',
   '120i': 'Auberge',
+  '120j': 'Boulangerie',
   '128': 'Bretagne',
   '136': 'Transformer',
 }
@@ -332,6 +335,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120h') return bourgeoisHit(u, v, pad)
   if (ref === '120g') return tisserandHit(u, v, pad)
   if (ref === '120i') return aubergeHit(u, v, pad)
+  if (ref === '120j') return boulangerieHit(u, v, pad)
   if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
@@ -446,8 +450,8 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       on(4.72, 5.71, 1.74, 2.1) ||
       on(5.7, 8.45, 1.74, 2.1) ||
       on(8.05, 8.45, 0, 2.1) ||
-      on(16.6, 17.2, -30.6, -24.95) ||
-      on(16.7, 17.4, -23.9, -20.7)
+      on(16.6, 17.2, -31.1, -25.35) ||
+      on(16.7, 17.4, -23.8, -20.7)
     )
   }
   if (ref === '119') {

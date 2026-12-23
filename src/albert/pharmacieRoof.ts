@@ -8,7 +8,7 @@ const silver = [0x74777c, 0x797c81, 0x6e7177, 0x7d7f84, 0x72757a, 0x6a6d73]
 const brown = [0x6d4c3d, 0x775545, 0x5f4236, 0x805e4b]
 const black = 0x35383f
 // A place on a roof: u along the eave, s up the slope, and how far it stands off the boards.
-type Slope = (u: number, s: number, lift: number) => XYZ
+export type Slope = (u: number, s: number, lift: number) => XYZ
 type Limit = (s: number) => number
 type Tiling = { wide: number; long: number; colours: readonly number[]; finish?: 'glaze' | 'tile' }
 const flat: Tiling = { wide: 0.23, long: 0.29, colours: silver }

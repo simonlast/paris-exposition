@@ -1637,6 +1637,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "120j",
+  "name": "Boulangerie Au Pain de France",
+  "x": -424.64,
+  "z": -52.80,
+  "w": 8.4,
+  "d": 13.6,
+  "h": 10,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A47999",
+  "evidence": "plan"
+ },
+ {
   "ref": "120n",
   "name": "Poissonnerie du village",
   "x": -377.64,
@@ -1756,8 +1769,8 @@
  {
   "ref": "128",
   "name": "Maison de Bretagne",
-  "x": -437.6,
-  "z": -48.2,
+  "x": -438.45,
+  "z": -49.15,
   "w": 19.27,
   "d": 13.63,
   "h": 10,

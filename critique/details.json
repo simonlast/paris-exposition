@@ -6580,5 +6580,99 @@
     0.7
    ]
   }
+ ],
+ "A47999": [
+  {
+   "name": "Hanging board and slab",
+   "box": [
+    0.44,
+    0.42,
+    0.8,
+    0.72
+   ]
+  },
+  {
+   "name": "Red tiles and cement hip",
+   "box": [
+    0.6,
+    0.02,
+    0.86,
+    0.5
+   ]
+  },
+  {
+   "name": "Pillars, cards and plant stand",
+   "box": [
+    0.58,
+    0.6,
+    0.98,
+    0.95
+   ]
+  },
+  {
+   "name": "Tables with white cloths",
+   "box": [
+    0.4,
+    0.8,
+    0.8,
+    0.96
+   ]
+  },
+  {
+   "name": "Inn and street beyond",
+   "box": [
+    0.36,
+    0.3,
+    0.66,
+    0.9
+   ]
+  }
+ ],
+ "A45440": [
+  {
+   "name": "Oven stack",
+   "box": [
+    0.08,
+    0.05,
+    0.27,
+    0.5
+   ]
+  },
+  {
+   "name": "Low rooms, plaque and door",
+   "box": [
+    0.07,
+    0.38,
+    0.35,
+    0.78
+   ]
+  },
+  {
+   "name": "Piers, shelf and pots",
+   "box": [
+    0.33,
+    0.42,
+    0.58,
+    0.9
+   ]
+  },
+  {
+   "name": "Low wall and flower pots",
+   "box": [
+    0.08,
+    0.7,
+    0.42,
+    0.97
+   ]
+  },
+  {
+   "name": "Inn gable and roofs beyond",
+   "box": [
+    0.25,
+    0.18,
+    0.7,
+    0.6
+   ]
+  }
  ]
 }

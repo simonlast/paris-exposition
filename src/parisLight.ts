@@ -320,6 +320,12 @@ function exposure(id: string): {
     // A misty morning in September under the chestnuts of the river walk.
     case 'A47989S':
       return { sun: paris(260, 9.8), haze: 0.9, strength: 1.8, sky: 0.9, environment: 0.9 }
+    // A hazy September morning in the village street, the bakery in its own shade.
+    case 'A47999':
+      return { sun: paris(260, 10), haze: 0.7, strength: 1.8, sky: 0.95, environment: 0.95 }
+    // Soft sun of July through haze over the river walk.
+    case 'A45440':
+      return { sun: paris(182, 14.5), haze: 0.7, strength: 1.7, sky: 1, environment: 0.95 }
     // High sun over the river in June, the north front in soft shade.
     case 'A45441':
       return { sun: paris(167, 11), haze: 0.4, strength: 2, sky: 0.9, environment: 0.8 }

@@ -1,0 +1,16 @@
+# The bakery of the French village
+
+23 December 2026 · French village
+
+## Worked
+
+- Solving the river side with the inn, then the street side on two pillars and the inn. A tiny ministry picture then fixed the roof, once its corner was left free: with the corner held at a guess it missed by 90 pixels.
+- Checking the roof against A45619S, a camera solved days earlier on another house. It agrees within 40 cm and shows that the board is lettered on both sides.
+- Finding that the tea terrace of Ti Breiz and the terrace of the bakery are the same brick piers. The house moved 1.3 m, and its east wall then also fell in place.
+
+## Did not work
+
+- The air photographs. On 24 May the houses at this end were unfinished or are at the edge of the plate, so no roof line can be trusted.
+- Taking the brown discs under the shelf of A45611S for tile ends. A45440 shows them from the sunny side: they are round clear bulbs.
+
+Measures and what is inferred: [atlas](../research/atlas/boulangerie.md).

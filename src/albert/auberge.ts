@@ -1,4 +1,4 @@
-import { Form, type XYZ } from '../cours/form.ts'
+import { Form, raised, type XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import {
   floor,
@@ -18,13 +18,14 @@ import {
 import { orange, roofs } from './aubergeRoof.ts'
 import { terraceTables } from './aubergeGarden.ts'
 import { signs } from './aubergeSign.ts'
+import { block } from '../signs/block.ts'
 import { border, gap, skin, type Gap, type Skin } from './mairieSkin.ts'
 import { deck, facing } from './tousShell.ts'
 
 // The inn La Potée Lorraine: rough render the colour of sand, wide openings without glass over a
 // low wall, a deep cove under the street eave, orange doors and windows and ochre shutters.
-export const render = 0xb0a792
-const ochre = 0xa67d3d
+export const render = 0xb7b3a3
+const ochre = 0xa88b4c
 const slab = 0x8e8a80
 const { thick } = wall
 const plain = (f: Form): Skin => ({ f, curve: () => 0, tone: worn })
@@ -178,6 +179,56 @@ export function card(f: Form, x: number, y: number, w: number, h: number) {
     [x + w / 2 - 0.01, y + h - 0.01, 0.012],
     [x - w / 2 + 0.01, y + h - 0.01, 0.012],
   )
+}
+// The printed bill beside the door, from A47989S. Only its ribbon and the figure 12 can be read, so
+// the lines of text are bars.
+function bill(f: Form, x: number, y: number, w: number, h: number) {
+  f.use('oak', 0x2e2a27)
+  f.box(x - 0.008, y, 0.012, w + 0.012, h, 0.022, 0.003)
+  f.use('stucco', 0xd3ccc0)
+  f.box(x, y + 0.004, 0.02, w - 0.006, h - 0.008, 0.012, 0.002)
+  f.at(x - w / 2, y, 0.0265, 0, () => {
+    const at = (u: number, v: number): number[] => [u * w, (1 - v) * h]
+    const flat = (points: number[][]) => f.slab(points, 0, 0.0012)
+    f.use('plaster', 0x7d4a34)
+    flat([
+      at(0.12, 0.07),
+      at(0.3, 0.06),
+      at(0.62, 0.1),
+      at(0.8, 0.14),
+      at(0.94, 0.165),
+      at(0.92, 0.215),
+      at(0.76, 0.2),
+      at(0.6, 0.155),
+      at(0.32, 0.105),
+      at(0.12, 0.11),
+    ])
+    f.use('plaster', 0x5a3a30)
+    raised(f, block('1', 0.4 * w, 0.5 * w, 0.62 * h, 0.075 * h, { s: 0.008 }), 0, 0.0012)
+    raised(f, block('2', 0.52 * w, 0.74 * w, 0.62 * h, 0.075 * h, { s: 0.008 }), 0, 0.0012)
+    raised(f, block('1', 0.56 * w, 0.62 * w, 0.115 * h, 0.05 * h, { s: 0.005 }), 0, 0.0012)
+    raised(f, block('2', 0.65 * w, 0.8 * w, 0.115 * h, 0.05 * h, { s: 0.005 }), 0, 0.0012)
+    f.use('plaster', 0x77706c)
+    for (const [u, v, long] of [
+      [0.1, 0.2, 0.6],
+      [0.1, 0.225, 0.56],
+      [0.12, 0.29, 0.18],
+      [0.12, 0.335, 0.2],
+      [0.18, 0.44, 0.36],
+      [0.2, 0.465, 0.34],
+      [0.08, 0.52, 0.2],
+      [0.62, 0.53, 0.24],
+      [0.08, 0.58, 0.16],
+      [0.6, 0.59, 0.16],
+      [0.08, 0.63, 0.18],
+      [0.6, 0.64, 0.24],
+      [0.08, 0.69, 0.17],
+      [0.08, 0.745, 0.2],
+      [0.62, 0.735, 0.22],
+      [0.34, 0.9, 0.5],
+    ])
+      flat([at(u, v), at(u + long, v), at(u + long, v + 0.011), at(u, v + 0.011)])
+  })
 }
 // The window of the loft: open, with ochre shutters of three boards, each with a slot at its head.
 function window(f: Form, l: number, r: number) {
@@ -416,7 +467,7 @@ function riverFront(f: Form) {
       from = r
     }
     // Bills of fare beside the doors.
-    card(f, holes[1].to + 0.3, 1.42, 0.19, 0.62)
+    bill(f, holes[1].to + 0.3, 1.5, 0.2, 0.66)
     // The pipe from the gutter crosses back to the wall.
     f.use('metal', 0x8d8c86)
     const [x, y] = [at(pipe), roof.river.y]
@@ -544,7 +595,7 @@ export function aubergeInside() {
           gaps.push(gap(a - north, Math.max(b, north) - north, open.sill, open.head))
       if (i === 0) gaps.push(gap(open.gap[0] - north, open.gap[1] - north, floor, open.sill))
       if (i === 5) for (const [a, b] of holes.north) gaps.push(gap(a - W, b - W, open.sill, open.head))
-      skin({ f, curve: () => 0, tone: () => 1 }, 'plaster', 0x5e5444, gap(0, long, floor, ceiling), gaps)
+      skin({ f, curve: () => 0, tone: () => 1 }, 'plaster', 0x484036, gap(0, long, floor, ceiling), gaps)
     })
   })
   // The double door to the hall, shut.
@@ -577,7 +628,7 @@ function dining(f: Form, x: number, z: number) {
 // The pale chairs of A45441: a broad board down the middle of the back, and a rush seat. The
 // bearing is where the back is, with 0 towards the river.
 export function splat(f: Form, x: number, z: number, bearing: number, y: number = floor) {
-  const hue = f.random() < 0.5 ? 0xbfa677 : 0xb08a55
+  const hue = f.random() < 0.7 ? 0xcabf9f : 0xb79a68
   f.at(x, y, z, -bearing, () => {
     f.use('oak', hue, f.vary(0.05))
     f.board([0, 1, 0], () => {

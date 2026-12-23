@@ -98,7 +98,7 @@ Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretag
 - Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
 - The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.
 - The house is 15% larger than plan IX draws it. Chairs, doors and steps in the photographs agree on that.
-- The block of plain houses (plot 120) was moved 11 m east to free the tea terrace.
+- On 23 December the house, its terrace and its cameras moved 1.3 m to the north-west, onto the places solved with the bakery next door. The terrace belongs to that bakery.
 - Open: rooms, which no photograph shows; the painting by Caribaux; the brick house beyond the terrace; the village post office at the north-west.
 
 ## Berry-Nivernais (plot 71)

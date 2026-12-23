@@ -27,7 +27,7 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A120 H | Bourgeois house and the fountain. **Built** | A45441, A45613S (comparisons), A45436X, A47989S, A45619S, A45620S | French village |
 | A120 G | Weaver's house. **Built** | A45441, A45613S (comparisons), A45436X, A47989S, A48011 | French village |
 | A120 I | Inn La Potée Lorraine. **Built** | A45619S, A47989S, A45441, A45613S (comparisons), A45440, A45620S, A47999 | French village |
-| A120 J | Bakery Au Pain de France | A47999, A48000, A45440, A45610S | French village |
+| A120 J | Bakery Au Pain de France. **Built** | A47999, A45440 (comparisons), A45619S, A48000, A45610S | French village |
 | A120 Q | Graveyard | A45615S, A45616S | French village |
 | A132 | School, Paul Génuys | A47054S, A47053S | French village |
 | A124 | Maison de Bretagne | A45689S, A47993, A45610S | French village |
@@ -48,6 +48,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 - The weaver's house (`120g`): [measurements](../../research/atlas/tisserand.md). Code in `src/albert/tisserand*.ts`. Open: any picture of the workshop, or a larger one of Gruber's glass in the dining room.
 - The bourgeois house and the fountain (`120h`): [measurements](../../research/atlas/bourgeois.md). Code in `src/albert/bourgeois*.ts` and `fontaine.ts`. Its river side is in A45613S (a comparison) and A47989S. Open: the flower picture in the hall, any picture of the upper floor. `120` is the village as a whole and draws nothing.
 - The inn La Potée Lorraine (`120i`): [measurements](../../research/atlas/auberge.md). Code in `src/albert/auberge*.ts`. The room behind the wide openings can be walked into, the rest is shut. Open: any picture of the rooms inside, the words on the menu cards.
+- The bakery Au Pain de France (`120j`): [measurements](../../research/atlas/boulangerie.md). Code in `src/albert/boulangerie*.ts`. The hall between the pillars can be walked into. Its terrace on the river walk is `teaTerrace` in `src/outer/bretagneGarden.ts`. Ti Breiz stands against its west side, so move the two together. Open: the words on the price cards, any picture of the oven inside.
 - The fishmonger's kiosk (`120n`): [measurements](../../research/atlas/poissonnerie.md). Code in `src/albert/poissonnerie*.ts`. Open: the panel on the river side. No picture of the room is known, so the door is shut.
 - The transformer tower (A136A, plate CNAM-II-42), the house A136 beside it and the lower quay behind the village: see [the outer pavilions](italy-and-outer.md#transformer-tower-and-the-lower-quay-plot-136).
 - **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.

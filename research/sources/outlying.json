@@ -58,7 +58,8 @@
  },
  "A45611S": {
   "supports": [
-   "128"
+   "128",
+   "120j"
   ],
   "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
  },
@@ -82,6 +83,7 @@
  "A45619S": {
   "supports": [
    "120i",
+   "120j",
    "120h",
    "120g",
    "120"
@@ -811,5 +813,22 @@
    "120g",
    "120f"
   ]
+ },
+ "A47999": {
+  "supports": [
+   "120j",
+   "120i",
+   "120"
+  ],
+  "shows": "The village street with the bakery: hanging board, thick pillars, red tiles and tables with white cloths; the inn, the town hall and the church tower beyond."
+ },
+ "A45440": {
+  "supports": [
+   "120j",
+   "120i",
+   "120h",
+   "120"
+  ],
+  "shows": "The river walk with the oven stack of the bakery, the terrace of brick piers and flower pots, and the inn and the bourgeois house behind."
  }
 }

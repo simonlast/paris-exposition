@@ -16,6 +16,8 @@ Forty-five points of the house, seen in up to three plates, gave the three camer
 
 Since release 22 the plan sets the size: `outerSize` in `src/outer/plan.ts` scales the model and the cameras by 0.883, and six corners then agree with plan IX within 0.6 m. The table gives the units of the model.
 
+On 23 December the house moved 0.85 m west and 0.95 m north. The bakery beside it, solved with the inn on plan IX, shares the brick piers and the east wall, and both then fit.
+
 | Part | Units |
 |---|---|
 | North side, length | 21.7 |

@@ -4,7 +4,9 @@ import { crest, gutter, lining, plainTiles, plank } from './bourgeoisRoof.ts'
 
 // The roofs of the inn: rough flat tiles, grey with a little moss, orange boards along the gables,
 // a long dormer over the street, two small ones over the river, and an iron flue with a lantern.
-export const orange = 0xad5f35
+export const orange = 0xa35c36
+// The boards of the gables had bleached in the sun.
+const honey = 0x9a7150
 const tiles = [0x89847c, 0x918b82, 0x7f7b74, 0x98928a, 0x868078, 0x8d877b, 0x79766f, 0x9a9488]
 const under = 0x8c4c2c
 const lead = 0xb9b3a6
@@ -72,33 +74,39 @@ export function roofs(f: Form) {
   eaves(f)
   for (const d of dormers) dormer(f, d)
   chimney(f)
+  flueOf(f)
 }
 // Orange boards along the slopes with a pale strip of lead over them, and the ends of the purlins.
 function boards(f: Form, n: number, s: number) {
-  const edge = (x: number, a: number, b: number, wide = 0.19) => {
+  const edge = (x: number, a: number, b: number, wide = 0.17, hex = 0xa4664a) => {
     const [p, q]: XYZ[] = [
       [x, roofAt(a), a],
       [x, roofAt(b), b],
     ]
-    plank(f, p, q, wide, 0.035, orange, 0.1)
+    plank(f, p, q, wide, 0.035, hex, 0.1)
     f.use('stucco', lead)
     f.bar([p[0], p[1] + 0.02, p[2]], [q[0], q[1] + 0.02, q[2]], 0.13, 0.08)
   }
-  edge(E, eave.z, n, 0.12)
+  edge(E, eave.z, n + 0.02, 0.085, honey)
   edge(W, eave.z, ridge.z)
   edge(W, ridge.z, knee.z)
   edge(W, knee.z, low.z)
   const purlin = (x: number, z: number, y: number, long: number) => {
-    f.use('oak', orange, 0.9)
+    f.use('oak', honey, 0.86)
     f.board([1, 0, 0], () => f.box(x, y - 0.34, z, long, 0.2, 0.11, 0.008))
   }
-  for (const z of [2.25, 2.85, 4.68, 6.56, 7.85]) purlin(E - 0.13, z, roofAt(z), 0.42)
+  for (const z of [2.25, 2.85, 4.68, 6.56]) purlin(E - 0.13, z, roofAt(z), 0.42)
   for (const z of [4, 6.5, 9, 11.4, 13.85, 17.3]) purlin(W + 0.18, z, roofAt(z), 0.42)
   // The level eave of the half hip.
   const y = hip.y - 0.03
-  plank(f, [hip.x, y, n - 0.06], [hip.x, y, s + 0.06], 0.16, 0.03, orange, 0.1)
+  plank(f, [hip.x, y, n - 0.06], [hip.x, y, s + 0.06], 0.1, 0.03, honey, 0.09)
+  // The raking edge runs in under the last cap of the hip and closes the corner.
+  f.use('stucco', lead)
+  f.bar([E, street(n - 0.12) + 0.02, n - 0.12], [hip.x + 0.02, y + 0.03, n - 0.03], 0.13, 0.09)
+  plank(f, [E, y - 0.02, n], [hip.x, y - 0.02, n], 0.12, 0.03, honey, 0.09)
   f.at(hip.x, 0, 0, 90, () => gutter(f, [n - 0.1, y, 0.02], [s + 0.1, y, 0.02], 0.06, zinc))
-  for (const z of [n + 0.25, s - 0.25]) purlin(hip.x - 0.35, z, y + 0.12, 0.62)
+  purlin(hip.x - 0.35, n + 0.16, y + 0.12, 0.62)
+  purlin(hip.x - 0.35, s - 0.25, y + 0.12, 0.62)
 }
 function eaves(f: Form) {
   gutter(f, [W, eave.y - 0.03, eave.z - 0.01], [E + 0.03, eave.y - 0.03, eave.z - 0.01], 0.07, zinc)
@@ -107,10 +115,9 @@ function eaves(f: Form) {
   f.at(0, 0, 0, 180, () =>
     gutter(f, [-far + 0.45, y - 0.03, -z - 0.01], [-W, y - 0.03, -z - 0.01], 0.075, zinc),
   )
-  plank(f, [W, y - 0.1, z - 0.03], [far, y - 0.1, z - 0.03], 0.14, 0.03, orange)
   const fall = (knee.y - low.y) / (low.z - knee.z)
   for (let x = W + 0.3; x < far; x += 0.52)
-    plank(f, [x, y - 0.14, z - 0.02], [x, y - 0.14 + fall * 0.66, z - 0.68], 0.1, 0.07, 0xb9855d)
+    plank(f, [x, y - 0.1, z - 0.05], [x, y - 0.1 + fall * 0.63, z - 0.68], 0.1, 0.065, 0x9a6242)
   for (let k = 0; k < 4; k++) {
     const back = z - 0.12 - k * 0.15
     plank(
@@ -119,7 +126,7 @@ function eaves(f: Form) {
       [far, y - 0.115 + fall * (z - back), back],
       0.12,
       0.018,
-      orange,
+      0x6a3a28,
     )
   }
   gutter(f, [wall.east, link.y - 0.03, link.z - 0.01], [far, link.y - 0.03, link.z - 0.01], 0.06, zinc)
@@ -161,12 +168,12 @@ function dormer(f: Form, d: Dormer) {
   laid(f, cover)
   lining(f, cover, under, 0.06)
   for (const x of [L, R]) {
-    plank(f, [x, y, z], [x, Y, top], 0.13, 0.03, orange, 0.05)
+    plank(f, [x, y, z], [x, Y, top], 0.1, 0.03, honey, 0.05)
     f.use('stucco', lead)
     f.bar([x, y + 0.035, z], [x, Y + 0.035, top], 0.1, 0.02)
   }
-  plank(f, [L, y, z], [R, y, z], 0.12, 0.028, orange, 0.05)
-  f.use('oak', orange, 0.9)
+  plank(f, [L, y, z], [R, y, z], 0.1, 0.028, 0x7d4a32, 0.05)
+  f.use('oak', honey, 0.86)
   for (const x of [l, r])
     f.board([0, 0, 1], () =>
       f.box(x, y - 0.17, (z + d.z) / 2, 0.09, 0.11, Math.abs(z - d.z) + 0.3, 0.006),
@@ -199,7 +206,7 @@ function dormer(f: Form, d: Dormer) {
     f.quad([0, foot, -0.09], [long, foot, -0.09], [long, head, -0.09], [0, head, -0.09])
     f.use('pane', 0x7d898c)
     f.quad([0, foot, -0.03], [long, foot, -0.03], [long, head, -0.03], [0, head, -0.03])
-    f.use('oak', orange, 0.95)
+    f.use('oak', orange, 0.8)
     f.board([1, 0, 0], () => {
       f.box(long / 2, foot - 0.09, 0.01, long + 0.04, 0.1, 0.14, 0.008)
       f.box(long / 2, head - 0.05, 0, long, 0.1, 0.09, 0.006)
@@ -249,10 +256,10 @@ function chimney(f: Form) {
         [x + i * 0.15, top - 0.02, z + j * 0.15],
         [x + i * 0.12, box[0] + 0.02, z + j * 0.12],
       ],
-      0.024,
+      0.017,
       10,
     )
-  f.use('metal', 0x6d4a35)
+  f.use('metal', 0x8b8471)
   f.box(x, box[0], z, 0.46, box[1] - box[0], 0.46, 0.012)
   // Rows of small holes on each side.
   f.use('metal', 0x2e211a)
@@ -275,4 +282,28 @@ function chimney(f: Form) {
   f.use('stucco', 0xaaa396)
   const tip = ring(cap, 0.05)
   f.quad(tip[0], tip[1], tip[2], tip[3])
+}
+
+// The white chimney at the west gable, read in A45619S: its sides lean in and the top corners are cut.
+function flueOf(f: Form) {
+  const [x0, x1] = [W + 0.5, W + 1.1]
+  const line: [z: number, y: number][] = [
+    [9.86, 8.5],
+    [9.96, 10.18],
+    [10.08, 10.62],
+    [10.86, 10.62],
+    [10.98, 10.2],
+    [11.1, 7.6],
+  ]
+  f.use('roughcast', 0xc9c5b8)
+  // Looked at from the east, z runs to the left.
+  f.at(x0, 0, 0, -90, () =>
+    f.slab(
+      line.map(([z, y]) => [-z, y]),
+      -(x1 - x0),
+      x1 - x0,
+      [],
+      true,
+    ),
+  )
 }

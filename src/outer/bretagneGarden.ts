@@ -3,7 +3,8 @@ import type { Form, XYZ } from '../cours/form.ts'
 import { raised } from '../cours/form.ts'
 import { grassPlot } from '../gardens.ts'
 import { card, teaCard } from '../signs/teaCard.ts'
-import { chair, ellipse } from './alsace.ts'
+import { globes } from '../albert/boulangerieRoof.ts'
+import { chair } from './alsace.ts'
 
 // The ground round Ti Breiz: kerb and turf of A45689S, the row of chairs of A47993, and
 // the tea terrace of A45610S, A45611S and A45612S, whose camera was solved on the house.
@@ -275,15 +276,8 @@ export function teaTerrace(f: Form) {
   f.use('plaster', rust)
   f.box(line, 2.14, -26.95, 0.34, 0.14, 8, 0.008)
   f.box(line + 0.18, 2.12, -26.95, 0.025, 0.18, 8, 0.005)
-  for (let z = -23.08; z > -30.9; z -= 0.2)
-    f.at(line + 0.193, 2.2, z, -90, () => {
-      f.use('tile', 0x4d2620)
-      f.slab(
-        ellipse(0, 0, 0.032, 0.032, 12).map((p) => [...p]),
-        0,
-        0.016,
-      )
-    })
+  // Clear round bulbs along its edge: bright against the shade in A45440, dark rings in A45611S.
+  globes(f, [line + 0.215, 2.27, -23.05], [line + 0.215, 2.27, -30.9], 0.038, 0.2, 'pane')
   for (const [x, y, z, r] of pots) {
     pot(f, x, y - 0.03, z, r)
     pelargonium(f, x, y + r * 1.5, z, r)
@@ -348,24 +342,29 @@ export function teaTerrace(f: Form) {
     [14.6, -23.6, 20],
     [15.6, -24.1, 260],
     [14.3, -24.9, 170],
-    [12.9, -24.4, 95],
+    [12.2, -23.7, 95],
     [15.2, -26.3, 15],
     [15.9, -27, 285],
     [14.3, -27.3, 120],
-    [12.2, -26.2, 40],
-    [11.4, -27.4, 160],
-    [13, -28.7, 30],
+    [14.1, -26.2, 40],
+    [14.3, -28.6, 160],
+    [13.9, -29.7, 30],
     [15.5, -29.1, 340],
     [14.5, -30.1, 200],
-    [11.2, -24.6, 310],
+    [11.1, -23.4, 310],
+    [14, -25.4, 190],
+    [15.7, -25.2, 60],
+    [15.9, -28.2, 250],
+    [15.6, -30.3, 115],
+    [15.3, -23.3, 340],
   ]
   for (const [x, z, turn] of seats) chair(f, x, z, turn, 0x7e3a30)
   for (const [x, z] of [
     [14.8, -24.3],
     [15.1, -26.95],
-    [12, -26.9],
+    [14.4, -28.1],
     [14.2, -29.3],
-    [12.1, -24.5],
+    [12.3, -23],
   ])
     table(f, x, z)
   // The ladder against the east wall.

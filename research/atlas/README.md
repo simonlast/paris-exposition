@@ -60,6 +60,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Bourgeois house and fountain](bourgeois.md) | [Bay and gable · A45441](../../public/photos/A45441.jpg) | A45436X, A45619S, A45620S, [hall, notice 00159197](https://pop.culture.gouv.fr/notice/memoire/00159197), link only |
 | [Weaver's house](tisserand.md) | [Bay and balcony · A45441](../../public/photos/A45441.jpg) | A45436X, [front, notice 00159580](https://pop.culture.gouv.fr/notice/memoire/00159580) and [dining room, notice 00159195](https://pop.culture.gouv.fr/notice/memoire/00159195), link only |
 | [Inn La Potée Lorraine](auberge.md) | [From the square · A45619S](../../public/photos/A45619S.jpg) and [river walk · A47989S](../../public/photos/A47989S.jpg) | A45441, A45613S, A45440, A45620S, A47999 |
+| [Bakery Au Pain de France](boulangerie.md) | [The street · A47999](../../public/photos/A47999.jpg) and [river walk · A45440](../../public/photos/A45440.jpg) | A45619S, A45610S, A48000 |
 | [Bazaar of the Magasins réunis](bazar.md) | None that may be shown | [Notice 00159188](https://pop.culture.gouv.fr/notice/memoire/00159188), link only |
 | [Village pharmacy](pharmacie.md) | [Shop corner · A45698S](../../public/photos/A45698S.jpg) | [Morning, with the house behind · A45652XS](../../public/photos/A45652XS.jpg) |
 | [Maison de Tous](tous.md) | [September · A47987S](../../public/photos/A47987S.jpg) and [A47995](../../public/photos/A47995.jpg) | [24 September, river side · A47106S](../../public/photos/A47106S.jpg) |

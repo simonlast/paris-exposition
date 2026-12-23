@@ -28,9 +28,11 @@ The cameras are those solved for the two houses beside it. Points of the inn see
 | River doors, sill and head | 0.74, 2.36 |
 | Wheel sign | 1.06 across, middle at 4.2 |
 | Lantern-shaped sign | 0.62 across, middle at 2.25 |
+| White chimney at the west gable | 0.9 to 1.2 wide, top at 10.6 |
 
 ## Inferred
 
+- How deep the white chimney is, and that it stands at the west gable. A45619S alone shows it, and the foot of its right side meets the roof there.
 - The glazing of the two openings on the street side below their upper lights, and the leaves of the arched door, which is shut.
 - The walls and ceiling of the room, plain plaster, and its back door. The plates show it dark behind the chairs. The tables stand as on the furnished plan.
 - The wall over the party wall of the bourgeois house. No plate shows it, so the roughcast goes on.
@@ -39,6 +41,6 @@ The cameras are those solved for the two houses beside it. Points of the inn see
 ## Left out
 
 - The kitchen, the hall and the rooms upstairs. No picture shows them, so the doors to the river are shut and the windows dark.
-- What stands on the menu cards. It cannot be read.
+- The words of the printed bill beside the river door. Only its ribbon and two figures 12 can be read, so the lines are bars.
 - The small ornament at the end of the arm of the wheel sign, perhaps a bird.
 - The painted scene on the pot in the middle of the wheel.

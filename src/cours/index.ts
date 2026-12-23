@@ -73,6 +73,8 @@ import { bourgeoisGarden } from '../albert/bourgeoisGarden.ts'
 import { bourgeoisInside } from '../albert/bourgeoisHall.ts'
 import { auberge, aubergeInside } from '../albert/auberge.ts'
 import { aubergeGarden } from '../albert/aubergeGarden.ts'
+import { boulangerie } from '../albert/boulangerie.ts'
+import { boulangerieGarden } from '../albert/boulangerieGarden.ts'
 import { riverGarden } from '../albert/riverGarden.ts'
 import { tisserand } from '../albert/tisserand.ts'
 import { tisserandInside } from '../albert/tisserandHall.ts'
@@ -280,6 +282,7 @@ export const coursForms = {
   'Tisserand inside': () => tisserandInside(),
   Auberge: () => auberge(),
   'Auberge inside': () => aubergeInside(),
+  Boulangerie: () => boulangerie(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -485,6 +488,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Tisserand inside', outerFrames.Tisserand())
   add('Auberge inside', outerFrames.Auberge())
   within(outerFrames.Auberge(), aubergeGarden)
+  within(outerFrames.Boulangerie(), boulangerieGarden)
   within(outerFrames.Bourgeois(), bourgeoisGarden)
   within(outerFrames.Bourgeois(), riverGarden)
   add('Tous inside', outerFrames.Tous())

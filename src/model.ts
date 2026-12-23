@@ -30,6 +30,7 @@ import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
 import { bourgeoisLevel } from './albert/bourgeoisPlan.ts'
+import { boulangerieLevel } from './albert/boulangeriePlan.ts'
 import { aubergeLevel } from './albert/aubergePlan.ts'
 import { tisserandLevel } from './albert/tisserandPlan.ts'
 import { pharmacieLevel } from './albert/pharmaciePlan.ts'
@@ -608,6 +609,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = aubergeLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -432 && x < -419 && z > -60 && z < -48) {
+    const { x: X, z: Z, bearing } = outer.Boulangerie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = boulangerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -384 && x < -365 && z > -63 && z < -45) {
