@@ -770,27 +770,8 @@
     "before": "0cf969c9d87ec3f2"
   },
   "greber-herm": {
-    "shape": "f961d2d7226309e5",
-    "verdict": "fail",
-    "human": true,
-    "bad": 2,
-    "worst": "7: the hair ends run into the shaft like wax and no neck shows. 15 and 16: a dark notch between side lock and back hair, pits between the leaves, the two sides cut differently. The face would pass alone",
-    "date": "2026-12-23",
-    "parts": {
-      "face-neck": "no",
-      "whole": "no"
-    },
-    "ratios": {
-      "plate": "A47177",
-      "head": [
-        14.9,
-        14.2
-      ],
-      "headWidth": [
-        14.2,
-        14.4
-      ]
-    }
+    "shape": "354447da24aa0792",
+    "verdict": "waiting"
   },
   "hanak": {
     "shape": "1a5623e43adf6b07",
