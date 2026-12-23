@@ -1835,6 +1835,36 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2.5 · beauty
 
 **Next:** The ground is a smooth blue-grey sheet. The photograph has pale, warm gravel.
 
+## A47054S
+
+**The school of the village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47054S.webp" width="300" alt="Photograph A47054S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The walls carry coarse, repeated lumps. The photograph has fine, nearly smooth plaster with broad, soft stains
+2. Steps and landing are blue-grey with a slight sheen. The photograph has pale, dry, cream concrete
+3. The undersides of the roof and the porch are clean peach, like plywood. The photograph has grey, stained concrete
+4. Both clipped trees are twice as wide as the slim cones of the photograph
+5. The tiles of the octagon are saturated and regular. The photograph has small, uneven tiles in broad, pale joints
+6. The low wall at the right is clean, sharp blocks that begin abruptly. In the photograph a long, worn wall runs on from the foot of the parapet
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Octagon with tiled panels | fail | fail | saturated, regular tiles |
+| Bulbs, ribs and letters | fail | fail | an underside like plywood |
+| Porch, windows and column | fail | fail | a broad shrub before the wall band |
+| Door, steps and cone | fail | fail | blue-grey steps with a sheen |
+| Stained parapet and flower box | fail | fail | a few wide, blurred stripes |
+
+**Next:** The walls carry coarse, repeated lumps. The photograph has fine, nearly smooth plaster with broad stains.
+
 ## A47101S
 
 **Moroccan bronze door** · matters 3 of 5

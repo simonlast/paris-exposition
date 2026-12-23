@@ -1004,6 +1004,14 @@
         "shape": 3.5,
         "air": 3.0,
         "first": "grey embossed plaster, then giant leaves"
+      },
+      "A47054S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "lumpy plaster and a peach soffit"
       }
     }
   },

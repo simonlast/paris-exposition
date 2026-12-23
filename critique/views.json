@@ -26738,5 +26738,69 @@
    }
   ],
   "pictures": []
+ },
+ "A47054S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The walls carry coarse, repeated lumps. The photograph has fine, nearly smooth plaster with broad, soft stains",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The walls carry coarse, repeated lumps. The photograph has fine, nearly smooth plaster with broad, soft stains",
+     "Steps and landing are blue-grey with a slight sheen. The photograph has pale, dry, cream concrete",
+     "The undersides of the roof and the porch are clean peach, like plywood. The photograph has grey, stained concrete",
+     "Both clipped trees are twice as wide as the slim cones of the photograph",
+     "The tiles of the octagon are saturated and regular. The photograph has small, uneven tiles in broad, pale joints",
+     "The low wall at the right is clean, sharp blocks that begin abruptly. In the photograph a long, worn wall runs on from the foot of the parapet"
+    ],
+    "holds": "The octagon, the row of bulbs under the eave, the porch with its two columns, the letters and the blue door",
+    "close": [
+     {
+      "name": "Octagon with tiled panels",
+      "real": false,
+      "true": false,
+      "worst": "saturated, regular tiles"
+     },
+     {
+      "name": "Bulbs, ribs and letters",
+      "real": false,
+      "true": false,
+      "worst": "an underside like plywood"
+     },
+     {
+      "name": "Porch, windows and column",
+      "real": false,
+      "true": false,
+      "worst": "a broad shrub before the wall band"
+     },
+     {
+      "name": "Door, steps and cone",
+      "real": false,
+      "true": false,
+      "worst": "blue-grey steps with a sheen"
+     },
+     {
+      "name": "Stained parapet and flower box",
+      "real": false,
+      "true": false,
+      "worst": "a few wide, blurred stripes"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
