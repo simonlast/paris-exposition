@@ -104,7 +104,7 @@ const gravelPlace = `
       if(ville_&&pick<(.62+.6*smoothstep(.2,.65,lies_))*min(1.,.45+.55*WORN)){
         size=(kind==4?mix(.0065,.0165,grade*grade):metres)*vec3(1.,.5+.4*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
         float shade_=fract(seat.w*57.);
-        tone=shade_<.34?mix(.13,.26,shade_*2.9):shade_<.7?mix(.36,.48,(shade_-.34)*2.8):mix(.60,.72,(shade_-.7)*3.3);
+        tone=shade_<.3?mix(.13,.27,shade_*3.3):shade_<.7?mix(.31,.38,(shade_-.3)*2.5):mix(.42,.50,(shade_-.7)*3.3);
       }
       // The underside sits in its own shade.
       looseColour=tone*mix(vec3(1.,.955,.88),vec3(.95,.98,1.),fract(seat.w*91.)*.7)*mix(.8,1.06,smoothstep(-.7,.3,position.y));`
