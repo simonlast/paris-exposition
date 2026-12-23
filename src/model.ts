@@ -358,6 +358,28 @@ export const belgianSteps = {
   lantern: { x: 15, z: -9.2 },
   gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
+// The stand for visits of Paris, in Belgium's frame: x to the south, z towards the
+// avenue, from the middle of the pier under its mast. Belgium stands wider here than on
+// the plan, 21.8 m against about 16, and A47136S was fitted to that width. `x`, `z` and
+// `scale` put the stand where that photograph shows it. On the plan and from the air it
+// is at (39.7, -114.6) with a scale of 1. See docs/places/cours-la-reine.md.
+export const visitStand = {
+  x: 19.2,
+  z: -18.5,
+  scale: 1.19,
+  room: { from: 1, to: 3.5, half: 1.15 },
+  // Outline of the roof, blunt towards the avenue.
+  roof: [
+    [-1.45, -3.85],
+    [-1.5, 0],
+    [-1.3, 0.5],
+    [-0.65, 0.75],
+    [0.65, 0.75],
+    [1.3, 0.5],
+    [1.5, 0],
+    [1.45, -3.85],
+  ],
+}
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
   italySin = Math.sin(italy.rot * rad)
@@ -739,6 +761,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       return true
     if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
     if (Math.hypot(across - lantern.x, depth + lantern.z) < 0.2 + pad) return true
+    // The visits stand: its pier, then its room.
+    const { scale, room } = visitStand
+    const away = (depth + visitStand.z) / scale,
+      aside = Math.abs(across - visitStand.x) / scale,
+      near = pad / scale
+    if (Math.abs(away) < 0.48 + near && aside < 0.37 + near) return true
+    if (away > room.from - near && away < room.to + near && aside < room.half + 0.12 + near) return true
     const half =
       depth < -sideWing.front - pad
         ? 4.75
@@ -1039,7 +1068,8 @@ export function standHeight(x: number, z: number) {
 // Under both ends of the bridge a passage joins the quays, so one place has two
 // floors there. `low` is on a visitor who is on the lower one.
 export type Spot = { x: number; z: number; low?: boolean }
-export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
+export const floorAt = ({ x, z, low }: Spot) =>
+  (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
 // The floor that a stride leads to. Steps are at most 32 cm, higher edges are walls.
 export function foothold(from: Spot, x: number, z: number): Spot | undefined {
   if (!inFair(x, z)) return
