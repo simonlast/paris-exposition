@@ -7636,6 +7636,30 @@
      "The grass strip has a ruler-straight edge, the hedge a yellow patch, and the round chair seat visible corners."
     ],
     "holds": "Hedge, grass, chairs and pale pavilions stand in place and leave the dome clear, and the pierced beam has whole rings."
+   },
+   {
+    "release": "release-34",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "A thick mass of flowering creeper runs along the roof. In this plate the trough is nearly bare, with small tufts",
+     "The bold black and white marble of the wall is washed out and mirrored, and thin garlands and loops are drawn round the doors",
+     "The hedge is one deep, unbroken mass that hides the backs of the chairs and the strip of grass. The plate has loose bushes with gaps",
+     "The Invalides dome is too dark and hard against the sky",
+     "The blocks at the right are dark and heavy, where the plate has them pale in haze",
+     "The gravel is smeared into streaks in the middle distance"
+    ],
+    "holds": "Red marble posts, orange eave, a band of sun along the marble wall, the round-seated chair and the dome in its place"
    }
   ],
   "pictures": [

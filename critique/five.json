@@ -680,6 +680,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "the mirrored, patterned marble of the wall"
+      },
+      "A45594S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "the hard dark dome and the repeated eaves"
       }
     }
   }

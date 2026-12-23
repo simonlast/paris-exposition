@@ -3496,7 +3496,18 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 6. The roof edge is a row of fat, smooth white rolls. In the plate it is finer and more broken.
 7. The grass strip has a ruler-straight edge, the hedge a yellow patch, and the round chair seat visible corners.
 
-**Next:** The statues are plain dolls. The photograph has a modelled head, shoulders and drapery.
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. A thick mass of flowering creeper runs along the roof. In this plate the trough is nearly bare, with small tufts
+2. The bold black and white marble of the wall is washed out and mirrored, and thin garlands and loops are drawn round the doors
+3. The hedge is one deep, unbroken mass that hides the backs of the chairs and the strip of grass. The plate has loose bushes with gaps
+4. The Invalides dome is too dark and hard against the sky
+5. The blocks at the right are dark and heavy, where the plate has them pale in haze
+6. The gravel is smeared into streaks in the middle distance
+
+**Next:** A thick creeper runs along the roof. The trough is nearly bare in this photograph, and full in the one of the last day of August.
 
 ## A46160
 
