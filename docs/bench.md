@@ -49,6 +49,30 @@ Not a run over the places, so not in the history.
 
 Ten times the plants stopped with an error: the trial's own lists on the card had a fixed size that was too small. A run on macos-15 at the same commit failed, and its log is gone. One Mac, one run, so the ratio counts and not the milliseconds.
 
+## When Marquetry becomes the default
+
+Simon, 23 December 2026: "Once the render is shown to fully work and it's clearly faster than the old one, we should go ahead and ship it. But then we should keep hill climbing." These bars were written before the first real numbers of the version where the card chooses the pieces. Loosen one only in writing, with the reason. All of them have to hold for the same commit.
+
+**Fully works**
+
+1. Closeness to full detail, at all 20 places: no worst patch more than 0.01 further off than today's, and the mean over all places no worse.
+2. Movement: on all six walks and flights no more flicker than today, and no shape that visibly jumps where today's does not.
+3. Every comparison photograph drawn both ways (`proof.mjs twins --photos=`), each view settled first. Every sheet where a patch differs by more than 0.02 goes to a blind judge, who may not find a loss in any. The set has to include foliage, water and its mirror, shop glass, stained glass, interiors, statues, lettering and the view straight down.
+4. No warning from the card at any of them. One refused pipeline blackens the whole frame.
+5. The checks of a release pass with it switched on: walking, the archive, resizing, a hidden page that comes back.
+6. A browser without WebGPU, or a card that is lost, gets today's renderer without the visitor doing anything.
+
+**Clearly faster**, from at least eight visits a side on two hosted Macs
+
+7. The usual frame, frames in a row: at most 0.8 of today's as the typical ratio over all places, with the whole 95 % range below 0.9.
+8. No single place slower: no ratio above 1.05, unless its range includes 1 and a second run brings it below.
+9. No new hitches: on each walk and flight the slow frames and the longest frame are no longer than today's.
+10. Opening time and memory, the page and the card together: no more than 1.05 of today's.
+
+A bar that is missed is named with its number. The old renderer stays in the code behind a switch after that, so that the benchmark can go on holding one against the other and a visitor's fault can be told apart.
+
+After it ships, [the log](../log/2026-12-22-proof-of-the-renderer.md) keeps a ranked list of what costs most, from `proof.mjs cost`, and the next attempt takes the first line.
+
 ## The history
 
 `node tools/bench.mjs --add=.test/bench/result --note='What changed'` puts a result into [bench.json](bench.json) and rebuilds the page `bench.html`.
