@@ -6860,5 +6860,213 @@
       "name": "Windows and marble plinth",
       "box": [0.02, 0.4, 0.34, 0.88]
     }
+  ],
+  "A46179S": [
+    {
+      "name": "Painting of the garden, near half",
+      "box": [0.54, 0.12, 0.98, 0.8]
+    },
+    {
+      "name": "Its title and lower edge",
+      "box": [0.6, 0.6, 0.86, 0.82]
+    },
+    {
+      "name": "Paintings farther along",
+      "box": [0.17, 0.35, 0.46, 0.78]
+    },
+    {
+      "name": "Bronze on its bracket",
+      "box": [0.42, 0.42, 0.56, 0.78]
+    },
+    {
+      "name": "Coffered ceiling",
+      "box": [0.04, 0.02, 0.62, 0.42]
+    },
+    {
+      "name": "Rail and floor",
+      "box": [0.12, 0.68, 0.98, 0.98]
+    }
+  ],
+  "A45563S": [
+    {
+      "name": "Carved pier and steps",
+      "box": [0.32, 0.22, 0.68, 0.74]
+    },
+    {
+      "name": "Pergola and painting at the left",
+      "box": [0.04, 0.3, 0.36, 0.76]
+    },
+    {
+      "name": "Pergola and painting at the right",
+      "box": [0.58, 0.36, 0.8, 0.72]
+    },
+    {
+      "name": "Striped lawn, stone edges, path",
+      "box": [0.1, 0.7, 0.78, 0.97]
+    },
+    {
+      "name": "Round trees at the right",
+      "box": [0.74, 0.04, 0.98, 0.92]
+    },
+    {
+      "name": "Top of the walls against the trees",
+      "box": [0.04, 0.12, 0.7, 0.38]
+    }
+  ],
+  "A47895S": [
+    {
+      "name": "Carved pier and basin",
+      "box": [0.38, 0.22, 0.72, 0.7]
+    },
+    {
+      "name": "Peacock fountain",
+      "box": [0.03, 0.42, 0.2, 0.76]
+    },
+    {
+      "name": "Pergola and painting at the right",
+      "box": [0.72, 0.24, 0.97, 0.66]
+    },
+    {
+      "name": "Lawns in stripes and paths",
+      "box": [0.03, 0.62, 0.86, 0.94]
+    },
+    {
+      "name": "Bare trees and lamp",
+      "box": [0.04, 0.06, 0.42, 0.46]
+    },
+    {
+      "name": "Folding chairs",
+      "box": [0.78, 0.66, 0.96, 0.98]
+    }
+  ],
+  "A45538": [
+    {
+      "name": "Fountain pillar and its basket of flowers",
+      "box": [0.44, 0.14, 0.6, 0.68]
+    },
+    {
+      "name": "Ring of beams and pillars at the left",
+      "box": [0.1, 0.28, 0.4, 0.74]
+    },
+    {
+      "name": "Ring at the right and the trunk",
+      "box": [0.64, 0.02, 0.92, 0.76]
+    },
+    {
+      "name": "Tall jar and agave",
+      "box": [0.56, 0.54, 0.76, 0.86]
+    },
+    {
+      "name": "Paving in broken slabs",
+      "box": [0.1, 0.64, 0.6, 0.94]
+    },
+    {
+      "name": "Chairs in the foreground",
+      "box": [0.02, 0.68, 0.62, 0.97]
+    }
+  ],
+  "A45539": [
+    {
+      "name": "Basket of flowers on the pillar",
+      "box": [0.16, 0.04, 0.38, 0.28]
+    },
+    {
+      "name": "Figure and basin of the fountain",
+      "box": [0.14, 0.44, 0.46, 0.86]
+    },
+    {
+      "name": "Beams of the ring",
+      "box": [0.04, 0.24, 0.94, 0.44]
+    },
+    {
+      "name": "Pillars with climbers",
+      "box": [0.56, 0.3, 0.94, 0.94]
+    },
+    {
+      "name": "Broken paving",
+      "box": [0.1, 0.8, 0.98, 0.97]
+    },
+    {
+      "name": "Trees behind",
+      "box": [0.36, 0.04, 0.98, 0.4]
+    }
+  ],
+  "A46198": [
+    {
+      "name": "Figure and jar in the niche",
+      "box": [0.36, 0.38, 0.6, 0.76]
+    },
+    {
+      "name": "Painted wall round the niche",
+      "box": [0.27, 0.3, 0.7, 0.76]
+    },
+    {
+      "name": "Tiled eave and its lattice",
+      "box": [0.1, 0.06, 0.9, 0.24]
+    },
+    {
+      "name": "Eight-sided basin",
+      "box": [0.18, 0.82, 0.7, 0.98]
+    },
+    {
+      "name": "Shrub at the left",
+      "box": [0.01, 0.24, 0.26, 0.8]
+    },
+    {
+      "name": "Broken paving and flower boxes",
+      "box": [0.2, 0.7, 0.98, 0.92]
+    }
+  ],
+  "A48037S": [
+    {
+      "name": "Round-topped front, near bays",
+      "box": [0.02, 0.26, 0.4, 0.56]
+    },
+    {
+      "name": "Balustrade and lattice under it",
+      "box": [0.03, 0.52, 0.62, 0.78]
+    },
+    {
+      "name": "Stairs to the water",
+      "box": [0.38, 0.5, 0.82, 0.76]
+    },
+    {
+      "name": "Pillars and domes farther off",
+      "box": [0.46, 0.28, 0.97, 0.56]
+    },
+    {
+      "name": "Grey vault at the left",
+      "box": [0.02, 0.03, 0.3, 0.36]
+    },
+    {
+      "name": "Quay wall and water",
+      "box": [0.03, 0.64, 0.97, 0.97]
+    }
+  ],
+  "A73796X": [
+    {
+      "name": "Round-topped front, near bays",
+      "box": [0.03, 0.32, 0.4, 0.68]
+    },
+    {
+      "name": "Balustrade and lattice under it",
+      "box": [0.03, 0.6, 0.56, 0.84]
+    },
+    {
+      "name": "Stairs to the water",
+      "box": [0.42, 0.58, 0.68, 0.88]
+    },
+    {
+      "name": "Chimneys and the great arch",
+      "box": [0.4, 0.3, 0.8, 0.62]
+    },
+    {
+      "name": "Eiffel Tower and trees",
+      "box": [0.03, 0.04, 0.24, 0.38]
+    },
+    {
+      "name": "Quay wall and water",
+      "box": [0.1, 0.72, 0.97, 0.97]
+    }
   ]
 }
