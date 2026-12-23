@@ -22,8 +22,16 @@ import { avenueBeds } from './flowerBeds.ts'
 import { flowerBed, lawn, looseHedge } from './gardens.ts'
 import { houseBridge } from './quayHall.ts'
 import { eastGrove, eastQuay, lowQuay } from './eastQuay.ts'
-import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
-import { quayBeds, quayShrubs } from './quayBeds.ts'
+import {
+  gradeRow,
+  gradeRuns,
+  pontGrove,
+  quayGarden,
+  quayGrove,
+  steps,
+  westTerrace,
+} from './quayGarden.ts'
+import { posterBorder } from './river/posterFence.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
@@ -45,6 +53,7 @@ import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
 import {
   groundBox,
+  groundForm,
   groundSheet,
   quayBox,
   oval,
@@ -259,7 +268,7 @@ function southwestLanding() {
   // The backing overlaps neighbouring solids. On the survey seam the
   // rounded instance transforms can otherwise leave a hairline gap.
   box(middle, -9, back / 2, width + 0.04, 2.55, back + 0.04, 0xcbbca3)
-  relief(
+  groundForm(
     'west-grade',
     () => {
       const p: number[] = [],
@@ -290,17 +299,10 @@ function southwestLanding() {
       g.computeVertexNormals()
       return g
     },
-    0,
-    0,
-    0,
-    1,
-    1,
-    1,
-    0xcbbca3,
+    0xd2c19f,
   )
-  box(middle, -6.5, back + 0.02, width, 6.5, 0.12, stone)
-  // A45420S, courses beneath the tree line and a projecting cap.
-  for (let i = 1; i < 8; i++) box(middle, -0.81 * i, back - 0.05, width, 0.045, 0.08, 0x998774)
+  // Cut courses in the shade of the trees, below a projecting cap (A45420S).
+  quayBox(middle, -6.5, back - 0.02, width, 6.5, 0.2, 0xa9a294)
   box(middle, -0.29, back - 0.12, width, 0.29, 0.4, stone)
   box(middle, 0, back, width, 1, 0.53, stone)
   box(start, 0, back / 2, 0.53, 1, back, stone)
@@ -447,7 +449,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         westTerrace(depth, bankTones)
         steps(-1)
         quayGarden()
-        quayBeds()
+        posterBorder()
         // The road side of the southwest curb falls below the backing
         // slab between 0.72 and 2.98 m from the bank. Recess this strip.
         quayBox(-47.25, -9, 0.25, 35.5, 3.015, 0.5, 0xa99880)
@@ -769,6 +771,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
+  trees.splice(0, trees.length, ...trees.filter((t) => !near(pontGrove, t)), ...pontGrove)
   trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
   trees.push(...ledgeTrees)
@@ -822,7 +825,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     oldTree(scene, bark)
     clearStems(scene, bole)
     britishPlanting(plant)
-    quayShrubs(scene, material)
     plant(
       'Pomone',
       pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: p.rim - soilDepth - 0.014 })),
