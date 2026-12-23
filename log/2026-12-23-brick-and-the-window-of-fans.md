@@ -1,0 +1,39 @@
+# Brick by brick at Roubaix, and the window of fans
+
+23 December 2026 · south esplanade · materials
+
+Third round on A45557S. The marble before it is in [its own note](2026-12-23-waxed-marble.md).
+
+## Worked
+
+- **Brick without a picture.** `src/renderer/brick.ts` draws each brick from its place in the world: a colour from the kiln, grain from the stone scan, a slight tilt, joints that lie back in the shade of the brick above. It closes to one tone from afar, and a wall needs one rectangle where it had many. `courses` in `src/south/lifts.ts` gives it to Roubaix. Any wall whose picture holds only brick can take it with `brickMaterial`.
+- The white courses of Roubaix have slow grey stretches (`weathered`).
+- **The window beside the first court.** A46158S shows inlaid fans of fine lines, small arcs, a chevron and two mottled panels where the scene repeated the flower mosaic of another window. Traced as shares of the panel and built as thin strips, `fanLines` in `src/south/galleryWall.ts`. The slabs beside it are pale and quiet there, no longer the eyed onyx.
+- **Plinth and frieze are the stone of the pillars** (A46158S).
+- **A red breccia with many tones.** `breccia` in `src/south/galleryPolish.ts` lays three sizes of the marble scan over each other: a dark ground from black to red brown, pieces from brown to cream with a paler heart, white threads, thick in one place and thin in the next. On the pillars the picture lifted from the plates still decides where the pieces lie. A third blind judge preferred it at the pillar (85 %) and at the wall (90 %).
+
+## Did not work
+
+- One threshold between dark and pale, however fine its edge: two judges in a row called it a camouflage print. Stone needs tones within each piece.
+- The same cut on both faces of a post: chevrons folded round the corner. The faces are taken from different places now.
+- The plinth from the pillars' picture laid on its side: long drops, all running the same way.
+- Its pale pieces from one threshold at the middle of the scan: a net of worms. The scan's fleck channel is bright nearly everywhere, so the threshold sits low and the grit shifts it.
+- White marble inside the fans: paper umbrellas. In the plate they are hardly paler than the ground.
+- Dark bricks one in seven with strong contrast: a patchwork. The plates show close tones.
+- One blur for both directions of the wall. Seen from the side its joints went first and the bricks ran into long planks; a blind judge preferred the old picture. The blur is taken along and across the courses apart now.
+- Dark mortar and warm brick, the same judge: orange laminate. A46211S has grey tan brick with paler joints.
+- Choosing brick by its place in the picture without a margin: white threads at the seams between sheets.
+
+## Judged
+
+Three fresh blind judges against da73d8a3b. First: brick worse than before, plinth better. Second: ahead in the photograph's view and at the chairs. Third (f16df26c0, with the light of release 35): ahead on foot in all four views, behind in A45557S, 2.5 against 2, because the floor under the roof went nearly black. All still say "plainly a render"; they hesitated only over the near gravel, the lower pillar with its paving, and the inlaid lady.
+
+## Inferred
+
+- Each brick's own tone, the grime on the white courses, and the left third of the window of fans, which the frame hides in part and which repeats the right.
+
+## Open
+
+- Named most by all three: nothing polished reflects anything clearly, things barely touch the ground, white pavilions look like plaster models.
+- Not timed: the brick reads the scan twice a pixel, the breccia three times.
+- The first pillar of A46160 is blurred from close by.

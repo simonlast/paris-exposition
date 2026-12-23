@@ -46,6 +46,10 @@ When a plate shows a wall square on, take its real veins. `tools/sevres_marble.p
 
 No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edges rounded by 8 mm: the normal turns over the rounding, so the edge catches a line of light. It has 44 triangles, so use it for what is seen from close by.
 
+## Brick
+
+`brickMaterial` in `src/renderer/brick.ts` draws brickwork brick by brick from its place in the world, with sunk joints and no repeating picture. Measure the course height and the tones on a plate first. Roubaix: 64.5 mm a course.
+
 ## What made it look real, largest effect first
 
 1. **The right object.** The pillars were too thick with the wrong cut, and the benches had their arches in the wrong place. No texture could have saved them. Measure on two photographs first.

@@ -438,6 +438,8 @@ ${soil}
               ? `
           float sett=smoothstep(.05,-.05,zone.y+(midWear.b-.5)*.12);
           paved=smoothstep(.06,-.06,zone.x);
+          // The pavements before the main gate were plain and worn, not laid in street stones (A47920).
+          if(zone.x>0.&&abs(surfacePoint.x-5.)<32.&&surfacePoint.z<-146.&&surfacePoint.z>-163.) sett=0.;
           vec2 porch_=upright?vec2(0.):porchFloor(surfacePoint);
           if(porch_.x>0.){
             g=porchSlabs(p,dx,dy,porch_,midWear);
@@ -559,7 +561,7 @@ ${slabs}
             vec2 run_=vec2(surfacePoint.x*.41,surfacePoint.z*.053);
             float streak=.62*texture2D(wearMap,run_+.11).b+.38*texture2D(wearMap,run_*vec2(.37,.61)+.47).b;
             float beside=(1.-smoothstep(.15,1.7,${gutterX.toFixed(4)}-abs(surfacePoint.x)));
-            g.colour*=1.-.2*smoothstep(.6-.16*beside,.86-.16*beside,streak);`
+            g.colour*=1.05-.12*beside*smoothstep(.42,.72,streak)-.05*smoothstep(.55,.85,streak);`
                 : ''
             }
             groundRough=.94;
