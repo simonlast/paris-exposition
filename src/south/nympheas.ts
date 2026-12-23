@@ -128,8 +128,8 @@ function pads() {
           long * (0.92 + 0.16 * roll()),
           wide,
           rise / open + 0.15 * (roll() - 0.5),
-          0xe6dfcd,
-          0xf6f1e8,
+          0xe2dfd7,
+          0xf4f1ed,
         ),
       ).flat(),
     )
@@ -146,8 +146,8 @@ function pads() {
 }
 const rad = Math.PI / 180
 export function nympheas() {
-  const pale = 0xe4dbc8,
-    cast = 0xd8d0c0
+  const pale = 0xdfdbd3,
+    cast = 0xd4d0c9
   // Paved garden floor, then the low kerb round the outside.
   relief(
     'nym-floor',
@@ -221,7 +221,7 @@ export function nympheas() {
     [0.95, -1.4, 180],
     [-0.6, 2.15, 40],
   ])
-    group(x, down, z, turn, () => box(0, -0.02, 0, 0.2, 0.22, 0.012, 0xe9e5da, 0, -0.35))
+    group(x, down, z, turn, () => box(0, -0.02, 0, 0.2, 0.22, 0.012, 0xe7e5e0, 0, -0.35))
   const gap = Math.atan2(leg - 0.03, ring) * (180 / Math.PI)
   for (const [i, b] of [0, 90, 180, 270].entries())
     relief(
@@ -277,7 +277,7 @@ export function nympheas() {
   // A45520S from the road.
   // The other plates show the rest pale yellow, with a flower here and there.
   const salmon = [0xe0a294, 0xe8b9ac, 0xd98d80, 0xf0dcd2],
-    blush = [0xf6ece6, 0xf2ddd6, 0xf8f2ea, 0xecc4ba]
+    blush = [0xf6ece6, 0xf2ddd6, 0xf5f2ef, 0xecc4ba]
   const inFlower: Record<string, { colours: number[]; share: number }> = {
     '0 -2': { colours: salmon, share: 0.55 },
     '0 -1': { colours: blush, share: 0.85 },
@@ -314,7 +314,8 @@ export function nympheas() {
         )
         // The five nearest the camera of A45492 stand well over the wall before
         // them, the middle ones as high as those by the arches.
-        roseClump(11 * q + i + 3, 0.05, r, inFlower[`${q} ${i}`], q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined)
+        const strong = q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined
+        roseClump(11 * q + i + 3, 0.05, r, inFlower[`${q} ${i}`], strong)
       })
     }
 }

@@ -406,7 +406,7 @@ export function grove(
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
-    showTrees(distanceTo, eye)
+    showTrees(distanceTo, eye, frustum, zoom)
   }
   return Object.assign(advance, { material })
 }

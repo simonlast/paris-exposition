@@ -464,8 +464,8 @@ export function roadway(x: number, z: number) {
     ],
     [
       [-35, 505],
-      [-46, 516],
-      [-56.2, 526],
+      [-46.4, 515.6],
+      [-56.6, 525.8],
       [-60.6, 530],
       [-61.6, 536],
       [-61.6, 590],
@@ -518,6 +518,34 @@ const tramway = [
   [-10.1, -129.55],
   [-23.3, -128],
 ] as const
+// Two more tracks bend round before the gate, as middle lines. A47920 laid on the ground
+// shows three of their rails from x 8 to 19, A46338S the bend from x -8 to 3. The two
+// agree to about a metre. The fourth rail, and how they run on to both sides, is inferred.
+const gateTracks = [
+  [
+    [40, -150.6],
+    [19, -150.55],
+    [12, -150.75],
+    [7.5, -151.3],
+    [3, -152.35],
+    [0, -152.85],
+    [-4, -152.5],
+    [-8, -151.2],
+    [-14, -148.6],
+    [-28, -141.6],
+  ],
+  [
+    [40, -148.45],
+    [19, -148.4],
+    [10, -148.35],
+    [4, -148.5],
+    [0, -148.55],
+    [-4, -148],
+    [-8, -146.9],
+    [-14, -144.6],
+    [-28, -138],
+  ],
+] as const
 const relaid = [
   [-11.8, -144, -3.4, -137.2],
   [-14, -136.6, -3.2, -120.4],
@@ -532,7 +560,26 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
       vec2 along=line[i]-line[i-1],q=p-line[i-1];
       d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
     }
-  float rail=min(abs(d-.75),abs(d-.05)),groove=min(min(abs(d-.718),abs(d-.779)),d);
+  float bend=9.;
+  if(abs(p.y+147.)<10.){
+${gateTracks
+  .map(
+    (
+      line,
+      i,
+    ) => `    vec2 bend${i}[${line.length}]=vec2[](${line.map(([x, z]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`).join()});
+    float off${i}=9.;
+    for(int i=1;i<${line.length};i++){
+      vec2 along=bend${i}[i]-bend${i}[i-1],q=p-bend${i}[i-1];
+      off${i}=min(off${i},length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
+    }
+    bend=min(bend,abs(off${i}-.72));`,
+  )
+  .join('\n')}
+  }
+  // Dirt packs along each rail, so from afar it is a dark line.
+  // The grooves of the bend lie on both sides of its rails.
+  float rail=min(bend,min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,abs(bend-.03)));
   // Dust lies in patches, drawn out along the rows (A45523S).
   float tone=smoothstep(.12,.82,.52*wear.b+.06*fine.g+.42*textureLod(wearMap,p*vec2(.17,.62)+.4,2.5).b);
   vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
@@ -541,7 +588,7 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
     vec2 inside=min(at-square[i].xy,square[i].zw-at);
     tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));
   }
-  return vec3(clamp((.02-rail)/px+.5,0.,1.)*min(1.,.04/px),clamp((.009-groove)/px+.5,0.,1.)*min(1.,.018/px),tone);
+  return vec3(clamp((.02-rail)/px+.5,0.,1.)*min(1.,.04/px),clamp((.009-groove)/px+.5,0.,1.)*min(1.,.018/px)+.4*clamp((.05-min(bend,abs(d-.75)))/px+.5,0.,1.)*min(1.,.1/px),tone);
 }`
 
 // Tram tracks of the place at the Pont des Invalides, as middle lines. First the line of

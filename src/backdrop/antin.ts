@@ -2,7 +2,7 @@ import { Shape } from 'three'
 import { Finish, type Mass } from './mass.ts'
 import { balusters, boss, face, husks, scroll, shield, stamp } from './carved.ts'
 import { vase } from './orders.ts'
-import type { Point } from './palaisWalls.ts'
+import { antinEnd } from './palaisPlan.ts'
 
 // The garden end of the Palais d'Antin, by Albert Thomas: the south-west corner
 // of the Grand Palais, behind the Halte-relais. Plates 99 and 100 of Guérinet's
@@ -15,28 +15,6 @@ const stone = 0xb1ada2,
   joint = 0x7d7a71,
   glass = 0x2a2f33,
   wood = 0xa9a698
-
-export const antinEnd: Point[] = [
-  [-232.1, -204.5],
-  [-231.8, -200.1],
-  [-231.3, -197],
-  [-229, -197.3],
-  [-228.7, -194.8],
-  [-219.8, -195.9],
-  [-219.5, -193.4],
-  [-218.8, -192.6],
-  [-195.4, -195],
-  [-194.7, -196.2],
-  [-194.9, -198.3],
-  [-186.1, -199.4],
-  [-185.9, -201.8],
-  [-185, -201.9],
-  [-186.1, -212.4],
-  [-187.1, -213.2],
-  [-187.6, -213.3],
-  [-187.8, -217],
-  [-187.3, -218.7],
-]
 const sides = { left: 4, front: 7, right: 10, end: 13, last: 16 }
 const row = 'antin'
 
