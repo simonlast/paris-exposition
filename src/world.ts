@@ -225,14 +225,20 @@ export async function world(
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
-  const { update: updateShadow, draw: drawShadow, drawSite } = streetShadows(scene, sun)
+  const {
+    update: updateShadow,
+    draw: drawShadow,
+    drawSite,
+    renewSite,
+    stepSite,
+  } = streetShadows(scene, sun)
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
     () => detailSun.update(renderer, scene, sun, true),
     () => passageSun.update(renderer, scene, sun, true),
-    () => drawSite(renderer),
   ]
   const stale: (() => void)[] = []
+  let siteWaits = false
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
@@ -456,6 +462,7 @@ export async function world(
       tint.multiplyScalar(1 / (0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b))
       probe?.begin('sun shadow', gl)
       for (const draw of keptShadows) draw()
+      drawSite(renderer)
       stale.length = 0
       probe?.end()
     }
@@ -466,7 +473,12 @@ export async function world(
     // that no frame has to wait for all. A photograph holds still.
     stale.shift()?.()
     const settled = complete && !late.left() && !moved
-    if (settled) complete = false
+    if (settled) {
+      complete = false
+      renewSite()
+    }
+    // The large map gets its shapes a part at a time, once the view has its own.
+    siteWaits = stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
@@ -474,7 +486,7 @@ export async function world(
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
     const again = !!joined?.mirrorsLate()
-    if (again && !stale.length) stale.push(...keptShadows.slice(0, 2))
+    if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     const seconds = lens ? 0 : time * 0.001
@@ -623,7 +635,8 @@ export async function world(
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
     if (here !== last) stills = 0
     last = here
-    if (asked || stills++ >= 600 || (stills >= answers && !rough())) return
+    if (asked || stills++ >= (siteWaits ? 3000 : 600)) return
+    if (stills >= answers && !rough() && !siteWaits) return
     asked = true
     const again = () => {
       asked = false
@@ -635,5 +648,7 @@ export async function world(
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
   }
-  return Object.assign(drawn, { settled: () => refined, kept, expect })
+  /** Whether nothing in view and no shadow still waits for finer shapes. */
+  const resting = () => !siteWaits && !rough()
+  return Object.assign(drawn, { settled: () => refined, kept, expect, resting })
 }

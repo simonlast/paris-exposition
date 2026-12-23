@@ -68,8 +68,8 @@ export function aerialDetail(scene: T.Scene) {
       )
     size *= field ? mesh.matrixWorld.getMaxScaleOnAxis() : 1
     // An empty matrix belongs to a moving part that has yet to be placed.
-    // Carved panels hold far more than their few pixels can show.
-    if (size < 5) size *= Math.min(1, 1500 / (cornersOf(geometry) / 3))
+    // Carved panels hold far more than their few pixels can show, unless drawn in pieces.
+    if (size < 5 && !cutting) size *= Math.min(1, 1500 / (cornersOf(geometry) / 3))
     if (size && size < 0.8) items.push({ mesh, size, mask: 0 })
   })
   items.sort((a, b) => a.size - b.size)
