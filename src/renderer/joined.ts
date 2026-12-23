@@ -1712,7 +1712,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       slope: slopeFor(eye, texel),
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
-      flat: 0.2 * texel,
+      flat: (probe?.flat ?? 0.2) * texel,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:

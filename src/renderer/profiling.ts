@@ -21,6 +21,8 @@ export interface RenderProbe {
   sorted?: boolean
   // With ?gpu, also draw triangles that make no dot in the picture.
   uncut?: boolean
+  // With ?gpu, how far off shapes in the sun's shadow may be, as a share of its texel (0.2).
+  flat?: number
   // With ?gpu, make every draw anew instead of repeating those that were written down.
   anew?: boolean
   // Bytes on the card for shapes in pieces.
