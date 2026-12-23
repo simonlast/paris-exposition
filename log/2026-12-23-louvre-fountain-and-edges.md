@@ -20,6 +20,13 @@
 - The copy of `pc-esplanade-day` in the repository is 907 px wide. The same print is on Commons at 3840 px, and there the walls can be read: iron cages before the lower windows, a band pierced by holes and slots across the great window of the library, small blocks under the coping of the cement wall, smooth surrounds and broad sills, a string course on the theatre. The bars and the triangles that stood there before were guesses. There are no joints on these walls: what looks like courses in the small copy comes from its compression.
 - Commons refuses the original size at the moment and asks for its standard widths (`Special:FilePath/…?width=3840`).
 
+## After the verdicts on Nancy and the court
+
+- Three of four judges said the same: too dark in the shade, and carving that got too deep.
+- White walls under a roof came out at a third of the light of the stone in the open. In the plate they have three quarters. `bounce` in `parisLight.ts` now goes far higher for these views (8 in A47125S, 4.5 in A73775XS, 9 in A47973), with a smaller `ev` so that the open stays the same. The walk is untouched.
+- To compare such settings, let one page draw them all: a scene keeps its light until the photograph's id changes, so a trial must change that key too, or every picture after the first is a copy.
+- Beside a plate in full sun, a carving that looks right alone looks puffy. Compare depth under the plate's own light, never on a sheet.
+
 ## Open
 
 - The tall arch with a half dome west of the library, near (-71, 504) if it stands on the ground. Only this one view shows it, from behind.

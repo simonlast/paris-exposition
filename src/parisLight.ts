@@ -578,7 +578,7 @@ function exposure(id: string): {
     case 'A46213S':
       return { sun: paris(249, 13.3), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
     case 'A47973':
-      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2 }
+      return { sun: paris(262, 13.6), haze: 0.7, strength: 2.4, sky: 1.35, environment: 1.2, bounce: 9 }
     case 'A47970':
       return { sun: paris(262, 9), haze: 0.6, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A45517S':
@@ -627,6 +627,9 @@ function exposure(id: string): {
         strength: 0.6,
         sky: 1.1,
         environment: 0.95,
+        // Two plates show the whole court: the walls under the canopy are three quarters as
+        // light as the pillar in the open. Lit as traced they came out at a third.
+        bounce: { A47125S: 8, A73775XS: 4.5 }[id] ?? 1,
       }
     // The same grey day under the canopy, lit from the bright court at its side.
     case 'A46179S':

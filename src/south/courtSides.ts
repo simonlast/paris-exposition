@@ -232,7 +232,8 @@ function volume(
     const face = faces[f]
     if (!face) continue
     group(u, 0, v, turn, () => {
-      wall(key + '-' + f, run, base, b.top - 0.1, face.holes ?? [], face.piers)
+      // The side walls end just short of the front ones, whose faces they would share.
+      wall(key + '-' + f, turn % 180 ? run - 0.03 : run, base, b.top - 0.1, face.holes ?? [], face.piers)
       if (base) return
       // The foot stops at each doorway.
       let from = -run / 2 - 0.05

@@ -7,7 +7,7 @@ import { fuse, painted, sheet, type V3 } from '../southKit.ts'
 const stone = 0xe3e0db,
   shade = 0xd0cbc1
 // The cove leaves the wall upright and leans out under the cornice, in metres.
-export const cove = { foot: 3.84, head: 4.5, out: 0.32, pitch: 0.76 }
+export const cove = { foot: 3.84, head: 4.5, out: 0.24, pitch: 0.76 }
 const high = cove.head - cove.foot
 const bow = (v: number): [number, number] => {
   const a = (Math.max(0, v - 0.12) / 0.88) * (Math.PI / 2)
