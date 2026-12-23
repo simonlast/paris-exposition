@@ -7,7 +7,7 @@
 - Belgium's new pale colours had lost their material, because `finishes.ts` finds a material by its exact colour. They are listed there again. A repainted wall needs the same.
 - One trunk of the avenue stood before the lens of A46130S. It moved 0.8 m.
 - Alpes-Maritimes (A45539): the ring keeps its curve, but is made of short straight boards from rafter to rafter, with a thin joint at each. The urn's four lobes are slimmer, so the ribbed bowl shows between them, and thin strands hang over its rim. Paving stones are smaller, with more grass.
-- Alpes-Maritimes (A46198): the pool from its sharp plate. A rounded lip with three rows of mosaic, a bead, a dark band with studs, broken pale stone, mortar, and a heap of stones in lower, darker water. Leaves wrap the pillars beside it.
+- Alpes-Maritimes (A46198): the pool from its sharp plate. A rounded lip with three rows of mosaic, a bead, a dark band with studs, broken pale stone, mortar, and a heap of stones in lower, darker water. The ground needs a hole there, or it covers the water, and stones are cut along the rim. Leaves wrap the pillars beside it.
 
 Seen from: both photographs' places, from the north, the south and the air, beside the well, and close to the windows.
 
