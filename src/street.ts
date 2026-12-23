@@ -680,9 +680,11 @@ function block(
       quayWindow(put, m, cube, plane, index, m.secondaryGlass)
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
     else if (westAvenue && index === 3) insetShop(put, m, cube, plane, glass)
-    else if (!herbst)
+    // The river front of À la Reine d'Angleterre stands back, behind an open porch.
+    else if (!herbst && !furrierBack)
       put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
-    if (!herbst || outer) put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
+    if ((!herbst || outer) && !furrierBack)
+      put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
     if (herbst && !outer) {
       at(x, deck(0, z), decorator.z, -Math.PI / 2)

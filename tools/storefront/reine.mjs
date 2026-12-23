@@ -308,12 +308,18 @@ origin = pair.shops[0]
       // prettier-ignore
       rod([a, b], -0.05, 0.0065)
   }
+  // Three scrolls in a row hang between two short rods at the head of the door, over the bar
+  // that joins the guard rods.
+  for (const x of [0.973, 1.108, 1.243]) rod(scroll(x, 2.556, 0.053, -Math.PI / 2, 2.2, 1), -0.045, 0.0072) // prettier-ignore
+  for (const x of [0.9, 1.313]) rod([[x, 2.611], [x, 2.47]], -0.045, 0.0062) // prettier-ignore
+  for (const [a, b] of [[0.9, 0.92], [1.026, 1.055], [1.161, 1.19], [1.296, 1.313]]) rod([[a, 2.556], [b, 2.556]], -0.045, 0.0062) // prettier-ignore
+  rod([[0.8, 2.489], [1.452, 2.489]], -0.045, 0.0068) // prettier-ignore
   // Guard rods on the door, rolled up at head and foot, and its lever.
   for (const s of [-1, 1]) {
     const x = s < 0 ? 0.766 : 1.486,
-      r = 0.028
+      r = 0.034
     const foot = (y, up) => scroll(x - s * r, y, r, s < 0 ? Math.PI : 0, 1.6, s * up * -1)
-    rod([...foot(2.49, 1).reverse(), ...foot(0.7, -1)], -0.045, 0.0072)
+    rod([...foot(2.455, 1).reverse(), ...foot(0.7, -1)], -0.045, 0.0072)
     for (const y of [2.2, 1.6, 0.95])
       rod(
         [
@@ -349,11 +355,12 @@ origin = pair.shops[0]
 }
 // ---- Inside: raised floor, entrance, walls and the river front ---------------------
 {
+  const { river } = pair
   const [l, r] = [-1.7, 1.7]
   // The step runs aslant from the post, as the plate shows through the door.
   const edge = [[0.34, -0.13], [0.42, -0.4], [0.64, -0.95], [0.98, -1.4], [1.7, -1.75]] // prettier-ignore
   const line = spline(edge, 5)
-  const outline = [[l, -0.13], ...line, [r, -back], [l, -back]].map(([x, z]) => new Vector2(x, -z))
+  const outline = [[l, -0.13], ...line, [r, river.z], [l, river.z]].map(([x, z]) => new Vector2(x, -z))
   const top = part('goods', 'carpet', { frame: at(0, 0, 0) })
   // Cut the outline along the repeats of the pile.
   const cell = 0.5
@@ -381,15 +388,15 @@ origin = pair.shops[0]
   sheet(at(0.2, entry, -0.13, -Math.PI / 2), 1.5, 1.8, 'carpet', 0.5, { tint: 0.95 })
   // Panelled sides in dark wood, with a pilaster at each bay.
   for (const s of [-1, 1]) {
-    const wall = pose(origin + s * 1.7, entry, s < 0 ? -0.1 : -back, 0, -s * (Math.PI / 2))
-    sheet(wall, back - 0.1, 3.2, 'wood', 0.62, { finish: 'wood', tint: 0.8 })
-    for (const z of [-0.95, -1.75, -3.4, -4.6]) {
+    const wall = pose(origin + s * 1.7, entry, s < 0 ? -0.1 : river.z, 0, -s * (Math.PI / 2))
+    sheet(wall, -river.z - 0.1, 3.2, 'wood', 0.62, { finish: 'wood', tint: 0.8 })
+    for (const z of [-0.95, -1.75, -3.4]) {
       const f = pose(origin + s * 1.672, floor, z, 0, -s * (Math.PI / 2))
       box(f, 0.17, 2.32, 0.05, 'plain', 'plain', 0.006, 'wood', 1.2)
       box(on(f, 0, 2.32, 0.012), 0.23, 0.07, 0.085, 'plain', 'plain', 0.01, 'wood', 1.35)
       for (const x of [-0.045, 0, 0.045]) box(on(f, x, 0.12, 0.026), 0.022, 2.06, 0.012, 'plain', 'plain', 0.004, 'wood', 1.15) // prettier-ignore
     }
-    for (const y of [0.1, 2.44]) box(pose(origin + s * 1.68, floor + y, -back / 2, 0, -s * (Math.PI / 2)), back - 0.2, 0.05, 0.03, 'plain', 'plain', 0.006, 'wood', 1.3) // prettier-ignore
+    for (const y of [0.1, 2.44]) box(pose(origin + s * 1.68, floor + y, river.z / 2, 0, -s * (Math.PI / 2)), -river.z - 0.2, 0.05, 0.03, 'plain', 'plain', 0.006, 'wood', 1.3) // prettier-ignore
   }
   // A screen hung with figured cloth shuts off the left half behind the figures.
   {
@@ -404,19 +411,26 @@ origin = pair.shops[0]
     bar(-0.56, -0.5, floor, 3.0, z - 0.05, z + 0.05, 'plain')
     bar(-1.7, -0.5, floor, 2.98, z - 0.055, z - 0.04, 'plain', 'wood', 0.7)
   }
-  sheet(at(-1.72, 3.56, -back, Math.PI / 2), 3.44, back - 0.06, 'ceiling', 0.7, { tint: 0.75 })
-  // River front from within: the same grille, seen in reverse, with three
-  // scrolls in a row over it. Its lower rails stand against the balustrade.
-  const z = -back + 0.05
-  for (const [x0, x1] of [[-1.7, -1.62], [0.55, 0.62], [1.4, 1.7]]) bar(-x1, -x0, floor, 3.55, z - 0.06, z + 0.02) // prettier-ignore
-  bar(-1.7, 1.7, 2.7, 2.745, z - 0.06, z + 0.02)
-  bar(-1.7, 1.7, 3.5, 3.56, z - 0.06, z + 0.02)
-  bar(-1.7, 1.7, floor - 0.02, floor + 0.1, z - 0.06, z + 0.03)
-  const raised = (list, dy) => list.map((p) => [-p[0] - 0.12, p[1] + dy])
-  for (const [a, b] of trace.lines) rod(raised([a, b], 0.06), z, 0.0052, 'iron', 6)
-  rod(raised([[-1.4165, 2.701], [0.5535, 2.701], [0.5535, 3.3955], [-1.4165, 3.3955], [-1.4165, 2.701]], 0.06), z, 0.0085) // prettier-ignore
-  for (const { w, p } of trace.letters) ribbon(raised(p, 0.06).reverse(), w, z - 0.008, z + 0.008, 'iron', { tint: 1.2 }) // prettier-ignore
-  for (let i = 0; i < 3; i++) rod(scroll(-0.62 + 0.13 * i, 3.41, 0.05, -Math.PI / 2, 2.2, 1), z, 0.006)
+  sheet(at(-2.03, 3.56, -back, Math.PI / 2), 3.75, back - 0.06, 'ceiling', 0.7, { tint: 0.75 })
+  // River front from within: the window and the sign of the avenue front once more, turned
+  // round to the river. The sign's own letters give the distance.
+  const z = river.z,
+    rail = pair.transom.map((y) => y + river.lift)
+  const [a, b] = river.left,
+    [c, d] = river.door
+  for (const [x0, x1] of [[-1.7, a], [b, c], [d, 1.7]]) bar(x0, x1, entry - 0.05, 3.56, z - 0.06, z + 0.03) // prettier-ignore
+  bar(-1.7, 1.7, ...rail, z - 0.06, z + 0.03)
+  bar(-1.7, 1.7, 3.5, 3.56, z - 0.06, z + 0.03)
+  bar(-1.7, 1.7, entry - 0.05, river.sill, z - 0.06, z + 0.03)
+  const turned = (list) => list.map((p) => [a + pair.reine.left[1] - p[0], p[1] + river.lift])
+  for (const l of trace.lines) if (l[1][0] < 0.56) rod(turned(l), z + 0.012, 0.0052, 'iron', 6)
+  rod(turned([[-1.4165, 2.701], [0.5535, 2.701], [0.5535, 3.3955], [-1.4165, 3.3955], [-1.4165, 2.701]]), z + 0.012, 0.0085) // prettier-ignore
+  for (const { w, p } of trace.letters) ribbon(turned(p).reverse(), w, z + 0.006, z + 0.02, 'iron', { tint: 1.2 }) // prettier-ignore
+  // The porch before it, plain. Inferred.
+  bar(-2.03, 1.7, 0.25, entry - 0.02, -back, z - 0.06, 'cream', 'goods', 0.7)
+  bar(-2.03, -1.7, entry - 0.02, 3.56, z - 0.06, z + 0.03, 'cream', 'goods', 0.8)
+  sheet(at(-2.03, entry - 0.02, z - 0.06, 0, Math.PI / 2), back + z - 0.06, 3.2, 'cream', 0.62, { tint: 0.8 }) // prettier-ignore
+  sheet(at(1.7, entry - 0.02, -back, 0, -Math.PI / 2), back + z - 0.06, 3.2, 'cream', 0.62, { tint: 0.8 }) // prettier-ignore
 }
 // Sutherland and Hodgman, for a square cell against the outline of the floor.
 function clip(cell, outline) {

@@ -114,7 +114,7 @@ test('7 · the figures stand clear of each other, with the river front behind', 
 })
 
 test('7 and 9 · each light has its pane, facing out', () => {
-  assert.equal(panes.length, 7)
+  assert.equal(panes.length, 11)
   for (const o of panes) assert.ok(o.getWorldDirection(new T.Vector3()).z > 0.99)
 })
 
