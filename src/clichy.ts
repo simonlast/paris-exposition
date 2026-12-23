@@ -40,6 +40,7 @@ const plaster = 0xf5f2ec,
   ink = 0x666a7c,
   bronze = 0x5d5450,
   lip = 0x85868a,
+  tread = 0xdcd9d1,
   sill = 0.816,
   head = 3.4,
   // Under side of the lowest metal lip.
@@ -694,6 +695,9 @@ function step(y: number, high: number, by: number, thin: number) {
     )
   slabOf('clichy-step', inset(by), y, high, plaster)
   slabOf('clichy-step-lip', inset(by - 0.065), y + high, thin, lip)
+  // White again behind the lip. An air photograph of 9 October 1925 (IGN D-117_0035)
+  // shows every tread white, and only the flat top grey.
+  slabOf('clichy-tread', inset(by + 0.03), y + high + thin - 0.003, 0.006, tread)
   clips(y + high + thin, inset(by - 0.04))
 }
 // Small clips hold the lips down, 1.3 m apart.
@@ -732,6 +736,7 @@ function pavilion(turn: number, pylon: number, wear: number) {
   // the wall and throws a thin shadow on it. A45499S.
   relief('clichy-cove', cove, cx, rim - 0.12, cz, 1, 1, 1, edge)
   course(rim, 0.013, 0.138, lip)
+  course(rim + 0.01, 0.006, 0.03, tread)
   // The upper steps stand well back, so their cut corners grow shorter. A45499S
   // shows 285 and 135 pixels of them over the 478 of the front.
   step(4.932, 0.685, 1.45, 0.013)
@@ -743,7 +748,7 @@ function pavilion(turn: number, pylon: number, wear: number) {
   mast(turn, pylon, wear)
   // The glazed roof light, dark from above in the aerial plan.
   box(7.35, 6.27, -6, 5.6, 0.3, 6.7, plaster)
-  box(7.35, 6.57, -6, 5.3, 0.1, 6.4, 0x6d7378)
+  box(7.35, 6.57, -6, 5.3, 0.1, 6.4, 0x868c90)
   for (let i = -3; i <= 3; i++) box(7.35 + i * 0.84, 6.61, -6, 0.05, 0.09, 6.4, lead)
   for (let i = 0; i < perimeter.length; i++) {
     const [x, z] = perimeter[i],
@@ -766,6 +771,22 @@ function pavilion(turn: number, pylon: number, wear: number) {
         wall(0, from)
         wall(w - 0.075, w)
         lettering('north', w / 2 - 1.56, head, 0)
+      } else if (i === 4) {
+        // The northern one has a window by the corner and a doorway toward the road by the
+        // river. IGN D-117_0035. The leaves of the door are inferred.
+        const wide = 3.2,
+          from = w - 0.075 - wide,
+          [a, b] = [2.5, 4.15]
+        group(from + (wide - w) / 2, 0, 0, 0, () => showcase(wide, 4))
+        wall(0, from)
+        wall(w - 0.075, w)
+        const mid = (a + b - w) / 2
+        box(mid, 0, 0.03, b - a + 0.2, head, 0.1, edge)
+        for (const k of both) {
+          box(mid + (k * (b - a)) / 4, 0.03, 0.055, (b - a) / 2 - 0.02, head - 0.13, 0.07, 0x2b2927)
+          box(mid + (k * (b - a)) / 4, 0.9, 0.06, (b - a) / 2 - 0.22, head - 1.2, 0.07, 0x1c1f22)
+          box(mid + k * 0.07, 1.25, 0.11, 0.025, 0.35, 0.03, lip)
+        }
       } else if (i < 2 || i === 5) showcase(w, i === 5 ? 6 : i)
       else wall(0, w)
       // The west face carries three lines too. Too oblique to read, so they repeat.
