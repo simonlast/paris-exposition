@@ -181,13 +181,16 @@ export const centralAt = (x: number) =>
 export const sideCenterAt = (z: number, x: number) =>
   x < 0 ? (z < 0 ? westNorthCenter : portals.south.center) : z < 0 ? eastNorthCenter : eastSouthCenter
 
-// 696 and A46137S constrain the extent of the crowns against the clock: closed
-// round heads, a slim one before a broad one, fitted to the outline in A46137S.
-// Trunk centres and species are inferred, not individually surveyed.
+// The trees behind the western screen of the main gate. Postcard RP-F-2012-96-155 shows five upright,
+// dense heads from the roof of the Petit Palais, and its camera is solved: each stands on its line of
+// sight with its top. How far back they stand on that line comes from 696 and A46137S, which show the
+// row against the clock tower. The species is inferred.
 export const clockGrove = [
-  { x: -23.2, z: -164, height: 20, angle: 4.71, width: 0.65, exact: true, round: true },
-  { x: -23.75, z: -172.6, height: 22, angle: 3.67, width: 0.9, exact: true, round: true },
-  { x: -24.88, z: -182.2, height: 15, angle: 0, width: 0.7, exact: true, round: true },
+  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, elm: true, exact: true },
+  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, elm: true, exact: true },
+  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, elm: true, exact: true },
+  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, elm: true, exact: true },
+  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, elm: true, exact: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
@@ -982,7 +985,7 @@ export function clearGround(x: number, z: number) {
   if (inStation(x, z, 0.3)) return false
   // The court behind the Grand Palais was reached through the palace, which is closed.
   if ((z < -250 && x < -44) || (z < -196 && x < -243)) return false
-  if (x < -22 && x > -26 && z < -163 && z > -184)
+  if (x < -22 && x > -26 && z < -156 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
