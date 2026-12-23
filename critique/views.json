@@ -25361,5 +25361,63 @@
    }
   ],
   "pictures": []
+ },
+ "CNAM-II-8": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The slates are blurred dashes smeared over a smooth sheet. The plate has fine, crisp, unbroken courses that turn up along the edges of the dormer",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-34",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The slates are blurred dashes smeared over a smooth sheet. The plate has fine, crisp, unbroken courses that turn up along the edges of the dormer",
+     "The flowers of the balustrade are spiky lumps like crumpled paper, on thin forks with wide gaps. The plate has rounded, curling blooms along the whole foot, and thick, close, deeply shaded balusters",
+     "The ovals of the gables hold a thin monogram on blank black. The plate fills them with dense interlaced work and a patterned rim",
+     "The west door is a dark panel with three battens. In the plate a leaf with bright upright ironwork stands open past the jamb",
+     "The coping of the gables is a glossy roll like icing. The plate has a flatter band that ends on a small dark bracket",
+     "The seated figure, the flower bed and the metal chairs in front are missing"
+    ],
+    "holds": "The wavy roof, both gables, the bay, the balustrade with its step and every opening stand where the plate has them",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "coping like icing, thin monogram"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "paper flowers, thin forks"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "battens for the iron door"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "smeared slates"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

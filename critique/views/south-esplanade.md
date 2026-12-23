@@ -3032,6 +3032,35 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The flowers are brighter against their leaves than in the photograph, and the kerb of Lambert's lawn shows behind the northern band.
 
+## CNAM-II-8
+
+**Art appliqué aux métiers · From the lily garden** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-8.webp" width="300" alt="Photograph CNAM-II-8"> |  |
+| Outline score |  |
+
+**release 34, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The slates are blurred dashes smeared over a smooth sheet. The plate has fine, crisp, unbroken courses that turn up along the edges of the dormer
+2. The flowers of the balustrade are spiky lumps like crumpled paper, on thin forks with wide gaps. The plate has rounded, curling blooms along the whole foot, and thick, close, deeply shaded balusters
+3. The ovals of the gables hold a thin monogram on blank black. The plate fills them with dense interlaced work and a patterned rim
+4. The west door is a dark panel with three battens. In the plate a leaf with bright upright ironwork stands open past the jamb
+5. The coping of the gables is a glossy roll like icing. The plate has a flatter band that ends on a small dark bracket
+6. The seated figure, the flower bed and the metal chairs in front are missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | coping like icing, thin monogram |
+| 02 | fail | fail | paper flowers, thin forks |
+| 03 | fail | fail | battens for the iron door |
+| 04 | fail | fail | smeared slates |
+
+**Next:** The west door has an ornamented iron leaf that stands open. Ours is dark with three battens.
+
 ## A46163S
 
 **Foreign gallery · Painted gable** · matters 3 of 5
