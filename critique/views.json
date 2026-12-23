@@ -16871,6 +16871,32 @@
      "The road is blurred like paint with tracks too faint and too regular"
     ],
     "holds": "The stepped gallery of the wine tower rises in tiers with its rows of windows, and dense dark cones over hedge and border lead the eye down the avenue"
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Sunlit and shaded walls are nearly the same tan, and no plaster comes near white; the photograph has white fronts",
+     "The sky is flat and lavender, where 26 had modelled cloud",
+     "The dome is smooth as wax, with ribs like rubber piping",
+     "The road is one even speckle with faint tracks; the photograph shows worn, streaked gravel",
+     "The cones along the lawn are clipped copies of each other, and the edge of the grass is saw-toothed",
+     "The stacked chairs are too neat and barely touch the ground",
+     "The tops of the far urns are blocky, and the Grand Palais is a grey silhouette",
+     "Heavy black panels beside the sign, and a tower at the right edge, which the photograph does not show"
+    ],
+    "holds": "The glazed door, hedge, stacked and loose chairs are there, and the near lamp stands in its place"
    }
   ],
   "pictures": [

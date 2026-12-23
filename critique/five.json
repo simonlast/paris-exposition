@@ -572,6 +572,14 @@
         "shape": 3.5,
         "air": 2.5,
         "first": "the radiator of blocks and sticks"
+      },
+      "A45504S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "beige throughout, sun and shade alike"
       }
     }
   }
