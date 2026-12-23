@@ -372,22 +372,22 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "ad8629d4ae2be76d",
+    "shape": "8f744319e21f13e3",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "15: the mound between the two groups reads as a swelling, smooth heads in the seated group",
+    "bad": 2,
+    "worst": "15: cloth of the flying dancer breaks into ripples, far-left child a jumble, kneeling child's head merges with the arms, grooves across the faces. Blind pair beside the marble: 2 against 4.5",
     "date": "2026-12-23",
     "human": true,
     "relief": true,
     "ratios": {
       "plate": "bernard-danse-nantes",
       "head": [
-        15.2,
+        15.3,
         15.2
       ],
       "headWidth": [
-        13,
-        13.7
+        11.0,
+        10.8
       ]
     },
     "instead": {
@@ -417,26 +417,26 @@
     "excepted": "fb014098dfd32946"
   },
   "bernard-right": {
-    "shape": "7636547971db5a29",
+    "shape": "e1de0e93d61a1879",
     "verdict": "fail",
     "bad": 2,
-    "worst": "15: the pair behind the middle dancer have slab skirts and hollow faces, the right end is bare. 2.5 on its sheet",
+    "worst": "15: the children are a knot of lumps, the seated man's head merges with the arm behind, faces of the standing pair vague. Blind pair beside the marble: 2 against 3.5",
     "date": "2026-12-23",
     "human": true,
     "ratios": {
-      "plate": "bernard-danse-nantes",
+      "plate": "bernard-danse-marble",
       "head": [
-        11.8,
-        12
+        13.0,
+        13.1
       ],
       "headWidth": [
-        12.9,
-        13.4
+        10.5,
+        10.3
       ]
     },
     "instead": {
-      "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
-      "bad": 4
+      "shape": "7636547971db5a29",
+      "bad": 2.5
     },
     "excepted": "7636547971db5a29"
   },
