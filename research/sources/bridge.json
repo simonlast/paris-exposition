@@ -623,6 +623,20 @@
   ],
   "licence": "Link only"
  },
+ "SI-Greek-Slave-head": {
+  "type": "scan",
+  "title": "Model of the Greek Slave, plaster cast",
+  "maker": "Hiram Powers",
+  "date": "1843",
+  "archive": "Smithsonian American Art Museum",
+  "link": "https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/resources/greek-slave-plaster-cast-full_resolution-obj.zip",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "The carved head that the shop mannequins wear, tools/storefront/heads.",
+  "supports": [
+   "61"
+  ]
+ },
  "UB-Simultane": {
   "supports": [
    "61"
