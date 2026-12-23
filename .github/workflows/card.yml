@@ -22,11 +22,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   card:
-    # Hosted Macs are often short, so ask for three kinds. One answer is enough.
+    # Hosted Macs are often short, so ask for two kinds. One answer is enough.
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, macos-15, macos-14]
+        mac: [macos-26, macos-15]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
