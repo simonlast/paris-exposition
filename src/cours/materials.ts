@@ -250,7 +250,7 @@ const shades = `
   float bloom=0.,spangle=0.,bed=0.;
   // Scanned stone under plaster, stone and thrown mortar. tone.y of plain faces
   // says how much of it they take.
-  float skin=finish==1?tone.y:finish==8?.55:0.;
+  float skin=finish==1?tone.y:finish==8?.3:0.;
   vec3 skinBump=vec3(0.);
   float skinDull=0.;
   // Brickwork in half bond, drawn from the metres in uv: u along the course and
