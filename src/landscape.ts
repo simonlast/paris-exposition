@@ -94,7 +94,7 @@ const outerClearing = (x: number, z: number) =>
   victorClearing(x, z) ||
   // Nothing grew on the place at the Pont des Invalides but the rows of the Cours
   // (A-144_0024).
-  (x > -300 && x < -244 && z > -150 && z < -92) ||
+  (x > -300 && x < -244 && z > -152 && z < -92) ||
   onPlan(x, z) ||
   // Nor on its roadway.
   (x < -228 && z < -60 && roadway(x, z) < 0.6) ||
