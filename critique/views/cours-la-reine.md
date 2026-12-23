@@ -441,7 +441,20 @@ layout 3 · shape 2 · art 3.5 · materials 2.5 · planting 2 · light 3 · beau
 | 05 | fail | fail | lamp lost in black leaves |
 | 06 | fail | fail | black bars for chair frames |
 
-**Next:** The peacock on its shell basin is missing, and it is the heart of this picture.
+**release 34, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The peacock on its shell fountain is missing. It fills the left of the picture
+2. Behind it stands a blank dark building, where the plate has a white front with arches, parasols and café chairs
+3. The relief on the pier is a few thin arcs round a dark hole, and the basin's water is blank white
+4. The front is evenly grey now, without sun or shadow under the pergola
+5. The leaves are an even mint green without depth
+6. The gravel is scattered dark chips and stops short of the path's end
+7. The lamp has a flat hood, where the plate has a tapered lantern
+8. The kerb corners end in round stubs that overlap
+
+**Next:** The peacock on its shell fountain is missing.
 
 ## A45403
 

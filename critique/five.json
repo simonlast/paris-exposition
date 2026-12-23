@@ -640,6 +640,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "waxy carving burnt to cream"
+      },
+      "A47895S": {
+        "light": 3.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "even mint leaves over a grey front"
       }
     }
   }
