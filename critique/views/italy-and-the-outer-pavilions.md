@@ -1733,63 +1733,6 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 
 **Next:** The door is a flat picture without relief, with marks of the old photograph on it.
 
-## A47920
-
-**Porte d’honneur · Banded mast** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47920/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47920/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47920/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47920/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 56 | 55 | 56 | 56 |  |
-
-**release 20, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.
-2. The tower crowns are smooth, soft tubes. The photograph shows crisp, beaded flutes with glinting edges and stacked, flared cups in the central slot.
-3. The road is a smeared grey-brown sheet with an extra pale pavement on the left. The photograph has setts with curving rails, and folding chairs by the hedge.
-4. The reliefs over the gate are melted lumps, and the archer group on the Grand Palais is mostly hidden behind the tower beside a nearly bare arch. In the photograph the group stands clear beside a richly moulded arch.
-5. The low gates on the left are narrow, with rows of large identical urns. The photograph has two wide leaves of fine scrollwork with small pale drops.
-6. The barrier posts are fat, evenly orange cylinders; the photograph's are slim and worn, with a pale stripe.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 tall gate towers | fail | fail | Smooth soft tubes for the crowns |
-| 02 metal screens at the right | fail | fail | Lattice dissolves, beige on beige |
-| 03 gates and piers at the left | fail | fail | Rows of large identical urns |
-| 04 grand palais roof | fail | fail | Archer group hidden, bare arch |
-| 05 barrier post and flag | fail | fail | Fat plastic orange posts |
-| 06 road and small things | fail | fail | No setts, no rails, chairs missing |
-
-**release 29, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The mast stands too far right, across the tall tower; in the photograph it stands between the gate and the tower and leaves the tower clear
-2. Solid bright green trees hide the long glass roof of the Grand Palais; the photograph shows thin brownish crowns with the ribbed roof through them
-3. The pediment of the Grand Palais has shifted into the open, with a tall cartouche that the photograph does not show there
-4. The screen's arches are looser than the photograph's dense ones, and its openings are pale instead of dark
-5. The gate's relief is soft like wax
-6. The road is a blurred even sheet without setts, tram rails or gutter
-7. The mast's posts are too thick and smooth like plastic; the photograph's paint is faceted, faded and scuffed
-8. Towers are one even tone, without the beaded sparkle of the crowns
-
-**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. One beige veil lies over plaster, shade and road; the photograph has cool white plaster beside dark, weathered stone
-2. The Grand Palais pediment is as pale as the gates, three times too bright; in the photograph it is dark brown stone
-3. The road is a smeared brown sheet without setts or tram rails
-4. The screens have curls and fans where the photograph has tiers of plain arches
-5. The crowns of the towers are smooth tubes, without the glittering, beaded facets
-6. The mast stands too far right, across the tall pier, and its posts are smooth plastic tubes
-7. The relief figures over the opening are wax, without cut folds
-8. Folding chairs, the wooden barrier by the hedge and the overhanging branch at the right are missing
-
-**Next:** The plaster is still a little creamier than the bluish plate, and the shade darker.
-
 ## A47993
 
 **Bretagne · September** · matters 3 of 5
@@ -1958,6 +1901,74 @@ layout 1 · shape 3 · art 1 · materials 2 · light 2 · beauty 1.5
 5. The left panes of the oval are flat lilac grey, the lilies greyed, so the glass looks printed instead of lit
 
 **Next:** The radiator has solid hexagons in two columns. The photograph shows pierced rosettes on curved wire.
+
+## A47920
+
+**Porte d’honneur · Banded mast** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47920/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47920/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47920/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47920/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 56 | 55 | 56 | 56 |  |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.
+2. The tower crowns are smooth, soft tubes. The photograph shows crisp, beaded flutes with glinting edges and stacked, flared cups in the central slot.
+3. The road is a smeared grey-brown sheet with an extra pale pavement on the left. The photograph has setts with curving rails, and folding chairs by the hedge.
+4. The reliefs over the gate are melted lumps, and the archer group on the Grand Palais is mostly hidden behind the tower beside a nearly bare arch. In the photograph the group stands clear beside a richly moulded arch.
+5. The low gates on the left are narrow, with rows of large identical urns. The photograph has two wide leaves of fine scrollwork with small pale drops.
+6. The barrier posts are fat, evenly orange cylinders; the photograph's are slim and worn, with a pale stripe.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 tall gate towers | fail | fail | Smooth soft tubes for the crowns |
+| 02 metal screens at the right | fail | fail | Lattice dissolves, beige on beige |
+| 03 gates and piers at the left | fail | fail | Rows of large identical urns |
+| 04 grand palais roof | fail | fail | Archer group hidden, bare arch |
+| 05 barrier post and flag | fail | fail | Fat plastic orange posts |
+| 06 road and small things | fail | fail | No setts, no rails, chairs missing |
+
+**release 29, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The mast stands too far right, across the tall tower; in the photograph it stands between the gate and the tower and leaves the tower clear
+2. Solid bright green trees hide the long glass roof of the Grand Palais; the photograph shows thin brownish crowns with the ribbed roof through them
+3. The pediment of the Grand Palais has shifted into the open, with a tall cartouche that the photograph does not show there
+4. The screen's arches are looser than the photograph's dense ones, and its openings are pale instead of dark
+5. The gate's relief is soft like wax
+6. The road is a blurred even sheet without setts, tram rails or gutter
+7. The mast's posts are too thick and smooth like plastic; the photograph's paint is faceted, faded and scuffed
+8. Towers are one even tone, without the beaded sparkle of the crowns
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. One beige veil lies over plaster, shade and road; the photograph has cool white plaster beside dark, weathered stone
+2. The Grand Palais pediment is as pale as the gates, three times too bright; in the photograph it is dark brown stone
+3. The road is a smeared brown sheet without setts or tram rails
+4. The screens have curls and fans where the photograph has tiers of plain arches
+5. The crowns of the towers are smooth tubes, without the glittering, beaded facets
+6. The mast stands too far right, across the tall pier, and its posts are smooth plastic tubes
+7. The relief figures over the opening are wax, without cut folds
+8. Folding chairs, the wooden barrier by the hedge and the overhanging branch at the right are missing
+
+**release 35, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The shafts are almost toneless and smooth like plastic. The plate shows fine grain and stains
+2. The screens carry scrolls and stalks, where the plate has dense tiers of arches
+3. The figures of the relief are fused, with black hollows
+4. The road is an almost blank grey sheet. The plate has setts and tracks
+5. The mast is too fat, smooth and saturated, with heavy gold caps
+6. The trees are still denser than on the plate, and the branch at the upper right and the folding chairs are missing
+
+**Next:** The shafts are smooth and nearly without tone.
 
 ## CNAM-II-60
 
