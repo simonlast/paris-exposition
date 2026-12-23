@@ -24,3 +24,20 @@ export const arrive = (url: string | URL, waits?: number[]) =>
     const { status, headers } = response
     return new Response(response.ok ? await response.blob() : null, { status, headers })
   }, waits)
+
+/** Lets only so many pieces of work run at a time. The others wait in the order they came. */
+export function few(most: number) {
+  const line: (() => void)[] = []
+  let busy = 0
+  return async <R>(work: () => Promise<R>): Promise<R> => {
+    if (busy < most) busy++
+    else await new Promise<void>((resolve) => line.push(resolve))
+    try {
+      return await work()
+    } finally {
+      const next = line.shift()
+      if (next) next()
+      else busy--
+    }
+  }
+}
