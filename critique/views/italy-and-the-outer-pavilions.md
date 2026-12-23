@@ -860,7 +860,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 04 avenue between the gates | fail | fail | toy houses |
 | 05 road paving | fail | fail | flat dashes |
 
-**Next:** The setts are pale and warm, brighter than the gate. In the photograph they are grey, and darker than it.
+**Next:** The walk before the gate is nearly white in the photograph. Ours is yellower and darker.
 
 ## A45405
 

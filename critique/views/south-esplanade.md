@@ -3082,7 +3082,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 2. Lower foreground: the photograph shows small stone setts in clear curved rows across the whole road, meeting pale gravel. The scene has a smooth, blurred beige road with a raised kerb and no setts.
 3. Left edge: the photograph shows a neighbouring gallery with a dark tiled eave, pierced beam, patterned marble pillar and flowers above. The scene has only a blank grey wall. The thick lamp post at the right edge is missing too.
 
-**Next:** The street before the kerb is laid with setts in the photograph and is smooth here.
+**Next:** The far kerb is a pale band in the photograph, hardly darker than the walk. Ours is darker.
 
 ## CNAM-II-48
 
@@ -3138,7 +3138,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 52 | 52 | 52 | 52 | 52 |
 
-**Next:** A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
+**Next:** A tall arch with a half dome, west of the library, is missing.
 
 ## A45488
 
