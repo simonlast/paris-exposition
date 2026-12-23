@@ -46,7 +46,8 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   ribs=mix(ribs,.45,.8*far); pale*=1.-.6*far;
   float amount=clamp(mix(.25,.74,ribs)*(1.-.5*pale)+.1*(broad-.5)+more,0.,.95);
   // Up close dark patches look damp. There the stones and their shade tell the shape.
-  float calm=mix(.12,1.,smoothstep(.005,.022,px));
+  // On loose gravel they stay weak: seen flat, a dark patch a hand wide turns into a dash.
+  float calm=mix(.12,mix(1.,.3,crisp),smoothstep(.005,.022,px));
   float slow=lies(p,0.), small=clods(p,px), bed=(mix(.38,.16,crisp)*slow+small)*calm;
   // Small hollows, a few to a pace, where the stones were kicked out.
   float pock=smoothstep(.42,.8,-small-.12*slow);
@@ -62,8 +63,8 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   ks=mix(vec3(1.),ks,.78); ks=max(ks,.55+.3*(ks-.55));
   float tone=(.94+.12*broad)*(.97+.06*texture(wearMap,p*.53+.2).b)*(.97+.06*texture(wearMap,p*1.9).b)*(1.+.17*pale)*(1.-.08*ribs);
   // Loose gravel keeps the full contrast of its scan: each stone lit on top and dark between.
-  ks=mix(ks,max(vec3(.25),1.+1.55*(ks-1.)),crisp);
-  float gaps=mix(.74+.5*st.height,.42+.92*st.height,crisp);
+  ks=mix(ks,max(vec3(.25),1.+mix(1.55,1.2,far)*(ks-1.)),crisp);
+  float gaps=mix(.74+.5*st.height,.42+.92*st.height,crisp*(1.-.6*far));
   d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*gaps,s);
   d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*calm*calm*pock);
   d.tilt=mix(dust.tilt*1.1,st.tilt*1.15,s);
@@ -82,7 +83,7 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   d.tilt-=.9*vec2(hollows(p+vec2(e,0.))-h,hollows(p+vec2(0.,e))-h)/e;
   if(uneven>0.){
     float w=.02+px, soft=lies(p,1.);
-    d.tilt-=.024*uneven*vec2(lies(p+vec2(w,0.),1.)-soft,lies(p+vec2(0.,w),1.)-soft)/w;
+    d.tilt-=.024*uneven*(1.-.7*far*crisp)*vec2(lies(p+vec2(w,0.),1.)-soft,lies(p+vec2(0.,w),1.)-soft)/w;
   }
   return d;
 }

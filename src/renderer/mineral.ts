@@ -98,10 +98,12 @@ ${flags}
               // A strip of paler, finer ground crossed the path there, 2.4 m wide with
               // straight edges that stood a little proud.
               vec2 strip_=vec2(p.y-362.25,364.65-p.y)-.02*(p.x-36.)*vec2(1.,-1.)+.12*(midWear.g-.5)+.22*(texture2D(wearMap,p*.9).b-.5)+.12*(texture2D(wearMap,p.yx*4.1).b-.5);
-              float across_=min(strip_.x,strip_.y)+(p.x<32.5?-9.:0.), soften_=.05+max(length(dx),length(dy));
-              if(p.x>0.&&across_>-.3){
-                float on_=smoothstep(-soften_,soften_,across_);
-                earth.colour=mix(earth.colour*(1.-.14*smoothstep(-.14,-.02,across_)),mix(earth.colour,vec3(.43,.41,.37),.45)*1.12,on_);
+              float across_=min(strip_.x,strip_.y), soften_=.05+max(length(dx),length(dy));
+              // The plate shows it from x 33 on. Before that it runs out, walked into the gravel.
+              float shown_=smoothstep(30.5,35.5,p.x+2.4*(midWear.b-.5)+1.2*(slowWear.g-.5));
+              if(shown_>0.&&across_>-.3){
+                float on_=shown_*smoothstep(-soften_,soften_,across_);
+                earth.colour=mix(earth.colour*(1.-.14*shown_*smoothstep(-.14,-.02,across_)),mix(earth.colour,vec3(.43,.41,.37),.45)*1.12,on_);
                 earth.tilt*=1.-.45*on_;
               }
               groundSun=walk_.sun;
@@ -534,8 +536,10 @@ ${slabs}
             // waves: fine noise made them wriggle like the veins of marble.
             vec4 along=texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17);
             along.rb=.5+.5*sin(surfacePoint.xz*mat2(.113,.071,-.093,.157)+.8*sin(surfacePoint.zx*.049));
-            float wheels=wheelLines(-zone.x,along,length(fwidth(surfacePoint.xz)));
-            g.colour*=1.-.14*wheels*(.4+1.2*road.loose);
+            // A line that runs away from the eye stays as wide as it is across, so only that counts.
+            float wheels=wheelLines(-zone.x,along,min(length(fwidth(surfacePoint.xz)),.01+1.5*fwidth(zone.x)));
+            float south_=smoothstep(70.,110.,surfacePoint.z);
+            g.colour*=1.-(.14+.06*south_)*wheels*(.4+1.2*road.loose);
             // Round the southern garden traffic runs north to south on every side.
             bool east=abs(surfacePoint.x)>14.&&surfacePoint.z<200.;
             float turn_=surfacePoint.z<200.?smoothstep(.3,2.5,abs(abs(surfacePoint.x)-14.)):1.;
@@ -580,7 +584,8 @@ ${soil}
           // loose grit in it.
           if(channel>0.){
             vec4 swept=texture2D(wearMap,surfacePoint.xz*.43+.31), grit=texture2D(wearMap,surfacePoint.xz*3.7);
-            float wide=.08+.26*swept.b;
+            // Along the southern avenue the strip is broader (A45504S, A46213S).
+            float wide=.08+.26*swept.b${bank ? '+smoothstep(70.,110.,surfacePoint.z)*(.06+.3*swept.g)' : ''};
             float dirt=1.-smoothstep(.3*wide,wide,-kerbside+.12*(grit.b-.5));
             g.colour*=1.-.12*channel;
             g.colour=mix(g.colour,vec3(.25,.225,.185)*(.7+.6*grit.g),dirt*(.35+.4*swept.g)*paved);
