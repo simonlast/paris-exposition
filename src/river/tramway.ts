@@ -1,5 +1,19 @@
 import * as T from 'three'
-import { beam, box, both, drum, finish, groundBox, quayBox, relief, stone, trim } from '../kit.ts'
+import {
+  beam,
+  box,
+  both,
+  drum,
+  finish,
+  groundBox,
+  group,
+  placement,
+  quayBox,
+  relief,
+  stone,
+  trim,
+  within,
+} from '../kit.ts'
 import { lcg } from '../backdrop/haze.ts'
 import { keepTiers } from '../renderer/tiers.ts'
 import { farBank } from '../model.ts'
@@ -7,13 +21,13 @@ import trunks from '../northTrees.json' with { type: 'json' }
 import type { Planting } from '../foliage.ts'
 
 // The tram line on its ledge between the river and the street wall, east of
-// the fair. Rol 100133 (21 April 1925) looks along it towards the bridge, and
+// the fair, and its ramp up to the street before the Pont de la Concorde. Rol 100133 (21 April 1925) looks along it towards the bridge, and
 // its solved camera gives the distances between things here. Plan VI places
 // them: rails, trees and parapet are all drawn. The
 // line ran in under the terraces of the riverside pavilions. Metres along the
 // bank and inland from it. The heap of rubble in the plate is left out: it
 // lay there for the works.
-const { start, back, street, end, ledge } = farBank
+const { start, back, street, climb, turn, inner, end, ledge } = farBank
 const bed = 5.8
 const tracks = [15.15, 17.45]
 const gauge = 1.44
@@ -25,6 +39,27 @@ const steel = 0xb3afa7,
   wire = 0x2c2b29,
   railing = 0x5b625e,
   gravel = 0x7a7368
+
+// The ramp, in the axes of the bank: how high the ledge has climbed and how far the line has
+// moved inland. A-144_0005 and D-117_0002 show it from two sides, and give these points to about
+// a metre. At its head the rails lie level with the street.
+type Station = [along: number, level: number, shift: number]
+const ramp: Station[] = [
+  [climb, ledge, 0],
+  [turn, -4.17, 4],
+  [340, -2.57, 4],
+  [end, -0.17, 4],
+]
+export function rampAt(x: number) {
+  const i = Math.max(
+    1,
+    ramp.findIndex(([a]) => a >= x),
+  )
+  const [a, y, d] = ramp[i - 1],
+    [b, Y, D] = ramp[i]
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
+  return { level: x > end ? 0 : y + (Y - y) * t, shift: d + (D - d) * t }
+}
 
 // The wall across the end of the ledge, with the opening the line runs into.
 function mouth(x: number, toward: number, river: number) {
@@ -176,49 +211,118 @@ function pole(x: number) {
   drum(x, y + 3.52, -d + 0.42, 0.045, 0.16, iron, 8)
 }
 
-export function tramway() {
-  const run = end - start,
-    mid = (start + end) / 2
-  // The river wall stands where it stood, lower. A pale kerb closes the gravel.
-  quayBox(mid, -9, -back - 0.33, run, 9 + ledge, 1.6, 0xb9a482)
-  // It was laid in one, without joints, and its edges were rough.
-  finish('plaster', () => box(mid, ledge - 0.35, -back - 0.25, run, 0.48, 0.52, 0xbdb5a5))
-  groundBox(mid, -9, -(back + street) / 2, run, 9 + ledge - 0.02, street - back - 0.6, 0xb5aa98)
+// Gravel, sleepers, rails and wires of one straight run, level with the ledge. The stones
+// are laid from the far end, so that none run out over the street at the head of the ramp.
+function line(from: number, to: number) {
+  const run = to - from,
+    mid = (from + to) / 2
   groundBox(mid, ledge - 0.3, -middle, run, 0.345, bed - 0.35, gravel)
   // Sleepers and stones share one pitch, so that the stones lie between them.
-  for (let x = start - 9.6 + heap / 2, i = 0; x < end + 9.6 + heap / 2; x += heap, i++)
-    relief('tram-ballast', ballast, x, ledge + 0.05, -middle, 1, 1, 1, i % 2 ? 0xdcd3c3 : 0xe4dccd)
+  const n = Math.ceil(run / heap)
+  for (let i = 0; i < n; i++)
+    relief(
+      'tram-ballast',
+      ballast,
+      to - (i + 0.5) * heap,
+      ledge + 0.05,
+      -middle,
+      1,
+      1,
+      1,
+      i % 2 ? 0xdcd3c3 : 0xe4dccd,
+    )
   // The thin edging on the far side of the gravel.
   box(mid, ledge - 0.3, -19.2, run, 0.36, 0.14, 0xbdb6a8)
   for (const track of tracks) {
-    for (let x = start - 9.6; x < end + 9.6; x += pitch) {
+    for (let x = to - heap / 2; x > from; x -= pitch) {
       const shift = Math.sin(x * 12.9)
       box(x, ledge - 0.07, -track + 0.05 * shift, 0.23, 0.15, 2.45, shift > 0.3 ? 0x776c5e : 0x685d50)
     }
     for (const s of both) {
       const d = -track + (s * gauge) / 2
-      box(mid, ledge + 0.08, d, run + 19.6, 0.016, 0.13, rust)
-      box(mid, ledge + 0.09, d, run + 19.6, 0.1, 0.02, rust)
-      box(mid, ledge + 0.185, d, run + 19.6, 0.034, 0.066, steel)
+      box(mid, ledge + 0.08, d, run, 0.016, 0.13, rust)
+      box(mid, ledge + 0.09, d, run, 0.1, 0.02, rust)
+      box(mid, ledge + 0.185, d, run + 0.04, 0.034, 0.066, steel)
     }
-    finish('timber', () => box(mid, ledge + 6, -track, run + 19, 0.011, 0.011, 0x1c1a18))
+    finish('timber', () => box(mid, ledge + 6, -track, run, 0.011, 0.011, 0x1c1a18))
   }
-  // Dressed courses, a string course at half height and a heavy coping.
-  quayBox(mid, -9, -street - 0.25, run, 8.99, 1.06, 0xc9bda7)
-  quayBox(mid, -2.75, -street + 0.3, run, 0.32, 0.36, trim)
-  quayBox(mid, -0.62, -street + 0.2, run, 0.22, 0.3, 0xc9bda7)
-  for (let x = start; x < end - 0.1; x += 2.05)
-    box(x + 1.02, -0.42, -street, Math.min(2.04, end - x), 0.86 + 0.004 * Math.sin(x * 7), 0.78, stone)
+}
+
+// The three straight runs of the ramp, each turned and tilted about the middle of the line.
+function climbing() {
+  const pivot = (tracks[0] + tracks[1]) / 2
+  for (let i = 1; i < ramp.length; i++) {
+    const [a, y, d] = ramp[i - 1],
+      [b, Y, D] = ramp[i]
+    const flat = Math.hypot(b - a, D - d),
+      long = Math.hypot(flat, Y - y)
+    const frame = placement()
+      .multiply(new T.Matrix4().makeTranslation(a, y, -pivot - d))
+      .multiply(new T.Matrix4().makeRotationY(Math.atan2(D - d, b - a)))
+      .multiply(new T.Matrix4().makeRotationZ(Math.atan2(Y - y, flat)))
+      .multiply(new T.Matrix4().makeTranslation(-a, -ledge, pivot))
+    within(frame, () => {
+      line(a, a + long)
+      // The earth below it, as far as the wall of the street.
+      const river = back + 0.75
+      groundBox(a + long / 2, ledge - 5, -(river + 22.6) / 2, long, 4.98, 22.6 - river, 0xb5aa98)
+    })
+    // The low wall that holds it above the promenade, in bays that follow the slope.
+    const bays = Math.ceil((b - a) / 2.45),
+      w = (b - a) / bays
+    for (let k = 0; k < bays; k++) {
+      const { level, shift } = rampAt(a + (k + 0.5) * w)
+      const turned = (-Math.atan2(D - d, b - a) * 180) / Math.PI
+      quayBox(a + (k + 0.5) * w, -9, -back - 0.62 - shift, w + 0.03, 8.9 + level, 0.4, 0xb9a482, turned)
+    }
+    beam(a, y, -back - 0.6 - d, b, Y, -back - 0.6 - D, 0.5, 0.24, 0xbdb5a5)
+  }
+}
+
+// Dressed courses, a string course at half height and a heavy coping, from one end to the other.
+function streetWall(a: number, b: number, from: number, to: number) {
+  const long = Math.hypot(b - a, to - from)
+  group(a, 0, -from, (-Math.atan2(to - from, b - a) * 180) / Math.PI, () => {
+    quayBox(long / 2, -9, -0.25, long, 8.99, 1.06, 0xc9bda7)
+    quayBox(long / 2, -2.75, 0.3, long, 0.32, 0.36, trim)
+    quayBox(long / 2, -0.62, 0.2, long, 0.22, 0.3, 0xc9bda7)
+    for (let x = 0; x < long - 0.1; x += 2.05) {
+      const w = Math.min(2.04, long - x)
+      box(x + w / 2, -0.42, 0, w, 0.86 + 0.004 * Math.sin((a + x) * 7), 0.78, stone)
+    }
+  })
+}
+
+export function tramway() {
+  // The river wall stands where it stood, lower. A pale kerb closes the gravel. It goes on
+  // beside the ramp until the timber promenade takes its place (river/concordeQuay.ts).
+  const run = turn - start,
+    mid = (start + turn) / 2
+  quayBox(mid, -9, -back - 0.33, run, 9 + ledge, 1.6, 0xb9a482)
+  // It was laid in one, without joints, and its edges were rough.
+  finish('plaster', () => box(mid, ledge - 0.35, -back - 0.25, run, 0.48, 0.52, 0xbdb5a5))
+  groundBox(mid, -9, -(back + inner) / 2, run, 9 + ledge - 0.02, inner - back - 0.6, 0xb5aa98)
+  line(start - 9.8, climb)
+  climbing()
+  streetWall(start, climb, street, street)
+  streetWall(climb, turn, street, inner)
+  // The parapet stops where the ramp is nearly up. From there only a kerb holds the street.
+  streetWall(turn, 358, inner, inner)
+  quayBox((358 + end) / 2, -9, -inner - 0.25, end - 358, 9.02, 1.06, 0xc9bda7)
+  box((358 + end) / 2, -0.12, -inner + 0.1, end - 358, 0.28, 0.34, stone)
+  box(358, -0.42, -inner, 0.84, 1.02, 0.86, stone)
   mouth(start, 1, back - 0.33)
-  mouth(end, -1, back - 0.33)
-  for (let x = 121; x < end - 10; x += 36) pole(x)
+  for (let x = 121; x < end - 10; x += 36) {
+    const { level, shift } = rampAt(x)
+    group(0, level - ledge, -shift, 0, () => pole(x))
+  }
   // The braced iron railing begins beside the first tall pole of the plate.
   const rail = ledge + 0.13
-  for (let x = 203; x < end - 1; x += 2) {
+  for (let x = 203; x < turn; x += 2) {
     const d = -back + 0.02,
       foot = x + 1.05
     box(x, rail - 0.3, d, 0.04, 1.3, 0.04, railing)
-    if (x + 2 >= end - 1) break
+    if (x + 2 >= turn) break
     box(x + 1, rail + 0.965, d, 2, 0.04, 0.045, railing)
     // From the foot in the middle of each bay a strut rises to the head of the
     // post nearer the bridge. A thin rod sags from it to the middle of the other.
@@ -235,9 +339,11 @@ export function tramway() {
 // The street above was a public footway, so its side of the great crowns is cut to walk under.
 export const ledgeTrees: Planting[] = (trunks as [number, number, number][])
   .filter(([x, , row]) => row === 0 && x > start)
-  .map(([x, z], i) =>
-    x < 168
-      ? { x, z, height: 7.6 + 0.5 * (i % 3), width: 0.8, angle: 2.4 * i + 0.6, lift: ledge, elm: true }
+  .map(([x, z], i) => {
+    // The foot follows the tram's ramp.
+    const lift = rampAt((x - (z + 56) * 0.1) / Math.sqrt(1.01)).level
+    return x < 168
+      ? { x, z, height: 7.6 + 0.5 * (i % 3), width: 0.8, angle: 2.4 * i + 0.6, lift, elm: true }
       : {
           x,
           z,
@@ -245,9 +351,9 @@ export const ledgeTrees: Planting[] = (trunks as [number, number, number][])
           width: 0.8 + 0.03 * (i % 4),
           // Across the ledge, which runs 6 degrees off the parallel.
           angle: (i % 2 ? -1.46 : 1.68) + 0.14 * Math.sin(5 * i),
-          lift: ledge,
+          lift,
           street: i % 2 ? 1 : 0,
           elm: true,
           exact: true,
         },
-  )
+  })

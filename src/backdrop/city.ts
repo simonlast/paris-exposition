@@ -4,8 +4,11 @@ import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
 import { cityShade, closeCity } from '../kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { upstreamStreet } from '../bridgeSurvey.ts'
+import { tramTrack } from './concordePlan.ts'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
+import { concordeDeck, deckHalf } from '../concorde.ts'
 import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL, officeCourtGLSL } from '../ground/layout.ts'
 import { moserFloor } from '../outer/moserPlan.ts'
@@ -47,7 +50,15 @@ const streets = `
   float inner=step(-210.,vGround.x)*step(vGround.x,-138.7)*step(165.,vGround.y)*step(vGround.y,560.)
     *step(8.,abs(vGround.y-306.+.05*(vGround.x+139.)))*step(8.5,abs(vGround.y-437.+.12*(vGround.x+139.)));
   road=mix(road,-6.,inner);
+  // By the river wall above the low quay lay trodden ground, not today's lawn (D-117_0002).
+  if(vGround.x>372. && vGround.x<476.) plate.g*=smoothstep(26.,28.,-56.-vGround.y-.1*vGround.x);
   plate.g*=1.-step(0.,square);
+  #ifdef DECK
+  // Across the Pont de la Concorde, positive upstream. Road from ledge to ledge.
+  float across=dot(vGround-vec2(444.8,0.),vec2(.9291,.3698));
+  plate=vec2(.8,0.);
+  road=${deckHalf.toFixed(2)}-abs(across);
+  #endif
   // The floor of the moat before the Invalides is grass from wall to wall.
   if(vDown>1.) { plate=vec2(.78,1.); road=-6.; }
   float px=max(length(fwidth(vGround)),.001);
@@ -86,6 +97,9 @@ const streets = `
   vec3 earth=mix(vec3(.255,.236,.200),vec3(.215,.205,.184),smoothstep(.2,.8,patches))*(.72+.5*grain);
   // The Place de la Concorde was smooth, dry and pale (A47212S, A-144_0005).
   float place=smoothstep(300.,330.,vGround.x)*(1.-smoothstep(650.,700.,vGround.x))*smoothstep(-430.,-400.,vGround.y)*(1.-smoothstep(-40.,-10.,vGround.y));
+  #ifdef DECK
+  place=1.;
+  #endif
   // Rue de Constantine and rue Fabert: smooth and dark, with a fine nap along the
   // wheels (A48046S, A47114), and footways of slabs a little
   // under a metre square, laid in courses along the esplanade.
@@ -184,7 +198,12 @@ const streets = `
   if(place>0.) {
     // Where the traffic ran it was dark and polished, and dust lay between. The blue of the
     // plan holds that wear, read off A-144_0005 by tools/concordeWear.py.
-    float wear=clamp((texture2D(plan,spot).b*255.-128.)/95.+.35*(noise2(askew*.23)-.5)+.25*(noise2(other*.9)-.5),-1.,1.);
+    float driven_=(texture2D(plan,spot).b*255.-128.)/95.;
+    #ifdef DECK
+    // The upstream half was the darker one, and the edges stayed pale (A-144_0005).
+    driven_=.12-.62*exp(-pow((across-2.7)/1.9,2.))-.2*exp(-pow((across+2.6)/1.4,2.))+.5*smoothstep(4.5,5.4,abs(across));
+    #endif
+    float wear=clamp(driven_+.35*(noise2(askew*.23)-.5)+.25*(noise2(other*.9)-.5),-1.,1.);
     vec3 trodden=tar*mix(vec3(1.),wear>0.?vec3(1.42,1.39,1.33):vec3(.6,.605,.62),abs(wear));
     // Drips where cars waited, and streaks along the way they ran.
     trodden*=1.+.16*(noise2(vec2(dot(vGround,vec2(.93,.37))*1.7,dot(vGround,vec2(-.37,.93))*.12))-.5);
@@ -283,29 +302,15 @@ ${walks('vGround')}
   street=max(street,flank*step(-.02,road));
   if(max(street,max(lawn,garden*smoothstep(.55,.75,under+.5*(patches-.5))))<.5) discard;
   #endif
+  // At the head of the ramp from the river the rails cross the open ground before the road.
+  if(vGround.x>368. && vGround.x<403. && vGround.y>-132.)
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.205,.195),tramRails(vGround,px));
   diffuseColor.rgb*=mix(.34,1.12,plate.r);
 `
 
-// The two tracks of the quai, read from D-117_0002: out of the ledge by the
-// river, round the lamp and between the tram stops.
-const track = [
-  [330, -112.5],
-  [352, -114],
-  [370, -118.5],
-  [385, -124.5],
-  [397, -127.3],
-  [408, -127.4],
-  [421, -123.8],
-  [470, -106.8],
-  [503, -94.5],
-  [551, -76.5],
-  [566, -69.5],
-  [600, -49],
-  [660, -24],
-]
 const tramRails = `${stretchGLSL('toTrack')}
 float tramRails(vec2 p,float px){
-  float d=min(99.,${nearLine('toTrack', 'p', track)});
+  float d=min(99.,${nearLine('toTrack', 'p', tramTrack)});
   // Four rails, of two tracks 3 m apart.
   d=abs(abs(d-1.5)-.72);
   return clamp((.035+.5*px-d)/px,0.,1.)*min(1.,.07/px);
@@ -352,12 +357,18 @@ export function city(scene: T.Scene) {
       mesh.layers.set(closeCity)
     }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
-  const streetFinish = (overSite = false, forecourt = false) => {
+  const streetFinish = (overSite = false, forecourt = false, deck = false) => {
     const paving = new T.MeshStandardMaterial({
       roughness: 0.95,
     })
     paving.customProgramCacheKey = () =>
-      forecourt ? 'invalides-court' : overSite ? 'palace-lawns' : 'paris-streets'
+      deck
+        ? 'concorde-deck'
+        : forecourt
+          ? 'invalides-court'
+          : overSite
+            ? 'palace-lawns'
+            : 'paris-streets'
     paving.onBeforeCompile = (s) => {
       const { maps } = scans
       if (maps) {
@@ -381,6 +392,7 @@ export function city(scene: T.Scene) {
         // Leaving out pixels costs a hidden street its early depth test, so only
         // the strip over the site does it.
         (overSite ? '#define OVER_SITE\nvarying float vRim;\n' : '') +
+        (deck ? '#define DECK\n' : '') +
         'varying vec2 vGround; varying float vDown; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
         (maps
           ? `#define SCANS\n#define PEBBLES ${layer('gravel')}\n#define SAND ${layer('sand')}\n#define ASPHALT ${layer('asphalt')}\nuniform sampler2D wearMap;\n${scanPars}${hexTiling}${dustRoad}${settStones}`
@@ -414,6 +426,7 @@ export function city(scene: T.Scene) {
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
   add(courtGround(), streetFinish(false, true), 'Court of the Invalides')
+  add(concordeDeck(), streetFinish(false, false, true), 'Road of the Pont de la Concorde')
   // The survey stops at the edge of the site, which cuts through the palace
   // gardens. Lay their turf and shaded earth over the gravel on this side.
   const strip = (corners: readonly (readonly [number, number])[]) => {
@@ -479,11 +492,15 @@ export function city(scene: T.Scene) {
     strip([
       [282, -156],
       [282, -125],
-      [340, -109.5],
-      [374, -111],
+      // From here the wall above the tram, and then the head of its ramp.
+      [325.8, -113.4],
+      [371.7, -118],
+      [372.4, -110.7],
+      [374, -109.4],
       [374, -156],
     ]),
     strip(northCorner()),
+    strip(upstreamStreet),
     quay(-840, -272, 108, 101),
     worn([
       [186, 59.4],
