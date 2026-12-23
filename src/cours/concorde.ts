@@ -54,7 +54,8 @@ function pier(f: Form, x: number, z: number, bearing: number) {
       })
     // Shallow dish, wider than the pier and lipped like a lamp shade.
     // It bellies down over the balusters and hides their heads.
-    f.use('plaster', 0xb5ab97)
+    // A47212S: a third as bright as the wall under it, and browner.
+    f.use('plaster', 0x857a67)
     f.lathe(
       0,
       0,

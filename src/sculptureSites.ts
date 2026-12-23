@@ -5,6 +5,7 @@ import {
   towns,
   fountains as concordeFountains,
 } from './backdrop/concordePlan.ts'
+import { courtFloor } from './clichySites.ts'
 import { alpes, niche, pier } from './cours/alpesPlan.ts'
 import { limoges } from './cours/limogesPlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
@@ -127,9 +128,9 @@ export const stuffs = {
   },
   // The pylons of the bridge after twenty-five years of coal smoke (Rol 753, A45499S).
   pylonStone: {
-    colour: 0xbcb3a4,
-    bloom: 0xcbc3b4,
-    hollow: 0x5d574d,
+    colour: 0xc3bcb0,
+    bloom: 0xd0cabe,
+    hollow: 0x68625a,
     roughness: 0.88,
     metalness: 0,
     weather: 0.8,
@@ -466,9 +467,9 @@ export const stuffs = {
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S). The runs are
   // in each cast's tone map (tools/sculpture/plate/glaze.py), so nothing is added here.
   drip: {
-    colour: 0x95a3a4,
-    bloom: 0x95a3a4,
-    hollow: 0x1d2323,
+    colour: 0xb4baae,
+    bloom: 0xb4baae,
+    hollow: 0x2a2729,
     roughness: 0.3,
     metalness: 0,
     weather: 0,
@@ -537,15 +538,20 @@ export const toned = new Set<string>([
   'gallery-basket-girl',
 ])
 // Where the lowest points of the pylons' carvings stand, as panel.py gives them.
-const [trophyFoot, prowFoot] = [9.982, 1.531]
-// The front as one carving in five pieces: metres right of the axis and metres up.
-// Made by tools/belgium from A48040S and A48041S.
+const [trophyFoot, prowFoot] = [9.982, 1.681]
+// Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py. A later
+// cut in five pieces (belgian-front-…, tools/belgium) lost to this one when judged: its
+// bodies were smooth and its faces melted.
 const FRONT: [string, number, number][] = [
-  ['front-labourers', -2.734, -0.021],
-  ['front-reclining', -1.211, -0.021],
-  ['front-seated', 0.164, -0.021],
-  ['front-greeting', 1.266, -0.021],
-  ['front-elders', 2.839, -0.021],
+  ['rock', 0.0, 0.05],
+  ['labourer', -3.127, -0.013],
+  ['craftsman', -2.16, 0.09],
+  ['hooded', -1.8, 0.93],
+  ['leaning', -1.223, 0.049],
+  ['seated', -0.025, 0.042],
+  ['greeting', 1.177, 0.07],
+  ['old-woman', 2.502, 0.153],
+  ['mother', 3.3, 0.153],
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
 // the low openings, where A47136S shows about two robed heads and
@@ -574,18 +580,18 @@ export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 const pylonFace = 0.302
 // Where the woman with the sword stands, solved from A45571X and A45590 together
 // with the gallery and Lambert's fence.
-export const swordBearer = { x: 36.47, y: 0.341, z: 170.5 }
+export const swordBearer = { x: 36.47, y: 0.341 + courtFloor, z: 170.5 }
 // Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
 // cours/plan.ts, enlarged and turned with the gate.
 export const welcome: Site = {
   name: "Porte de la Concorde · L'Accueil",
   cast: 'dejean-accueil',
   stuff: 'welcome',
-  x: 355.09,
-  y: 5.008,
-  z: -156.72,
+  x: 357.594,
+  y: 5.844,
+  z: -148.757,
   facing: 95.71,
-  scale: 1.17,
+  scale: 1.3654,
   reach: 45,
 }
 // One bronze girl sits on each arch round the Nymphéas pool, looking outwards (A45501S,
@@ -743,7 +749,7 @@ const placed: Site[] = [
     cast: 'clichy-marble',
     stuff: 'marble',
     x: 37.15,
-    y: 0.24,
+    y: 0.24 + courtFloor,
     z: 172.9,
     facing: 98,
     reach: 30,
@@ -982,7 +988,7 @@ function porcelain(): Site[] {
     reach: 30,
   })
   return [
-    site('women', 'two women', -0.17, 0.52, -0.03, 90),
+    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'stone' },
     // Turned as in A47896S, which looks at it from the north-east.
     {
       ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21),
