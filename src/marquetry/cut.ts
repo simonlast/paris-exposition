@@ -445,7 +445,10 @@ function thin(
     const some = loose.slice(i, i + 8)
     const most = long(some[some.length - 1])
     // Leaves should not wait for the stem they stand on. It can go in a later step.
-    if (left < 0.75 * index.length && most / apart > 1.5 * error) break
+    // Of anything but leaves each part counts, like a letter of a sign. One that
+    // goes leaves a hole of its own size.
+    const hole = massed ? most / apart : Math.sqrt(Math.max(...some.map(({ area }) => area)))
+    if (left < 0.75 * index.length && hole > 1.5 * error) break
     some.sort((a, b) => a.from[0] - b.from[0])
     const all = some.reduce((sum, bit) => sum + bit.area, 0)
     const stay = some.filter((_, k) => (k + i / 8) % 2)
@@ -460,7 +463,7 @@ function thin(
         gone.add(bit)
         left -= 3 * bit.from.length
       }
-    error = Math.max(error, most / apart, massed ? 0 : growth(most, by))
+    error = Math.max(error, hole, massed ? 0 : growth(most, by))
     if (error >= worst) return
   }
   if (!gone.size) return
@@ -738,7 +741,7 @@ export function loose(position: Float32Array, index: Uint32Array, most = 12) {
 
 /** Whether a shape is a mass of leaves: small loose parts that face every way, unlike tiles or boards. */
 export function leafy(position: Float32Array, index: Uint32Array) {
-  if (loose(position, index, 8) <= 0.6) return false
+  if (loose(position, index, 24) <= 0.6) return false
   const ways = new Set<number>()
   const at = (v: number, k: number) => position[3 * v + k]
   for (let i = 0; i < index.length && ways.size <= 60; i += 3) {

@@ -124,6 +124,9 @@ test('A lawn of loose blades does not go bald far off', () => {
     corners,
     new Float32Array(position.length),
     [0, 0, 0],
+    [0, 0, 0],
+    true,
+    true,
   )
   const p = [...position]
   // Vertices added for blades that grew.
@@ -185,4 +188,40 @@ test('Loose bars grow no further out than their error tells', () => {
       assert.ok(Math.max(-y, y - 4) <= 4 * error + 1e-4, `${y} with an error of ${error}`)
     }
   })
+})
+
+test('A sign keeps every letter that can be read', () => {
+  // Forty boxes of 6 by 10 cm in rows, as raised letters, each a part of its own.
+  const position = [],
+    index = []
+  for (let n = 0; n < 40; n++) {
+    const [x, y] = [(n % 10) * 0.1, Math.floor(n / 10) * 0.2]
+    const box = [
+      [0, 0],
+      [0.06, 0],
+      [0.06, 0.1],
+      [0, 0.1],
+    ]
+    const from = position.length / 3
+    for (const z of [0, 0.015]) for (const [u, v] of box) position.push(x + u, y + v, z)
+    index.push(4, 5, 6, 4, 6, 7)
+    for (let k = 0; k < 4; k++) {
+      const next = (k + 1) % 4
+      index.push(k, next, 4 + next, k, 4 + next, 4 + k)
+    }
+    for (let i = index.length - 30; i < index.length; i++) index[i] += from
+  }
+  const p = new Float32Array(position)
+  const sign = clusters(p, new Uint32Array(index), new Float32Array(p.length), [0, 0, 0])
+  const given = p.length / 3
+  // At 100 m a letter is a dot and a half high. A missing one would still leave a gap.
+  const letters = new Set()
+  cut(sign, 0.5, 0.4, 100, 0.5 / 1400, (i) => {
+    for (let k = sign.first[i]; k < sign.first[i] + sign.count[i]; k++) {
+      const v = sign.index[k]
+      const [x, y] = v < given ? p.subarray(3 * v) : sign.stand.slice(3 * (v - given))
+      letters.add(10 * Math.floor((y + 0.05) / 0.2) + Math.floor((x + 0.02) / 0.1))
+    }
+  })
+  assert.equal(letters.size, 40)
 })
