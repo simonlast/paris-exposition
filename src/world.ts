@@ -40,6 +40,7 @@ import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { greyDay, parisLight } from './parisLight'
+import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
@@ -329,13 +330,20 @@ export async function world(
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
-    const light = lens?.id || 'walk'
+    const day = daylight()
+    const light = lens?.id || (day.key === 'A' ? 'walk' : 'walk ' + day.key)
     const relit = previousLight !== light
     if (relit) {
       // Restore walk lighting before a surface can appear in a mirror.
       if (!lens && previousLight) restoreLight?.()
       previousLight = light
-      const lighting = parisLight(light, lens?.ev !== undefined)
+      const lighting = parisLight(lens?.id || 'walk', lens?.ev !== undefined)
+      if (!lens?.id) {
+        lighting.sun = day.sun
+        lighting.strength = day.strength
+        lighting.sky *= day.shade
+        lighting.environment *= day.shade
+      }
       if (reverse && !lens) lighting.sun.z *= -1
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
@@ -360,15 +368,19 @@ export async function world(
           : lighting.bounce
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
-        turned * gain,
-        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0, 0.6) : 0,
+        lens?.id ? turned * gain : gain * day.bounce,
+        lens?.id
+          ? lens.ev === undefined
+            ? T.MathUtils.smoothstep(lighting.haze, 0, 0.6)
+            : 0
+          : day.warm,
         1,
       )
       finishes.pleats.envMapRotation.copy(scene.environmentRotation)
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(0xffefd9)
+      sun.color.set(lens?.id ? 0xffefd9 : day.colour)
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
         ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [
