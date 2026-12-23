@@ -26075,5 +26075,75 @@
    }
   ],
   "pictures": []
+ },
+ "A45711S": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The right side is open sky, a thin tree, a pale building and flowers. The plate has a continuous, dark wall of chestnuts",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The right side is open sky, a thin tree, a pale building and flowers. The plate has a continuous, dark wall of chestnuts",
+     "The roughcast is one grey tone with even pimples. The plate has a coarse, directional throw with pale and dark patches",
+     "The front and the ground are evenly dim. On the plate bright sun lies in patches on the wall and the forecourt",
+     "A bough covers the second gable at the left, and a spray of leaves hangs before the front without a twig",
+     "The gates have open diamonds with single rosettes. The plate has denser, interlaced loops",
+     "The bay trees are perfect balls, and the lattice under the windows has too many bars"
+    ],
+    "holds": "The outline of the front gable, its frescoes, the rose of glass, the windows and the lamps",
+    "close": [
+     {
+      "name": "Large fresco and scallops",
+      "real": false,
+      "true": false,
+      "worst": "one grey tone with even pimples, thin scallops"
+     },
+     {
+      "name": "Rose of glass and arch",
+      "real": false,
+      "true": false,
+      "worst": "dull shallow dishes, a smooth vault"
+     },
+     {
+      "name": "Iron gates and doorway",
+      "real": false,
+      "true": false,
+      "worst": "open diamonds instead of interlaced loops"
+     },
+     {
+      "name": "Left window, small fresco and trellis",
+      "real": false,
+      "true": false,
+      "worst": "perfect balls of tiny leaves"
+     },
+     {
+      "name": "Right window, trees and cafe seats",
+      "real": false,
+      "true": false,
+      "worst": "a pale building where the plate has dark leaves"
+     },
+     {
+      "name": "Ground and shadows",
+      "real": false,
+      "true": false,
+      "worst": "a smeared ground and a ruler-straight kerb"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

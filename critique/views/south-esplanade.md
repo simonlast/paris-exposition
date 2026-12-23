@@ -1939,6 +1939,37 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 3 · beauty
 
 **Next:** The pavilion stands in a dead, dark grey. The photograph has pale, warm stone.
 
+## A45711S
+
+**Morancé and Corcellet · the front** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45711S.webp" width="300" alt="Photograph A45711S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The right side is open sky, a thin tree, a pale building and flowers. The plate has a continuous, dark wall of chestnuts
+2. The roughcast is one grey tone with even pimples. The plate has a coarse, directional throw with pale and dark patches
+3. The front and the ground are evenly dim. On the plate bright sun lies in patches on the wall and the forecourt
+4. A bough covers the second gable at the left, and a spray of leaves hangs before the front without a twig
+5. The gates have open diamonds with single rosettes. The plate has denser, interlaced loops
+6. The bay trees are perfect balls, and the lattice under the windows has too many bars
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Large fresco and scallops | fail | fail | one grey tone with even pimples, thin scallops |
+| Rose of glass and arch | fail | fail | dull shallow dishes, a smooth vault |
+| Iron gates and doorway | fail | fail | open diamonds instead of interlaced loops |
+| Left window, small fresco and trellis | fail | fail | perfect balls of tiny leaves |
+| Right window, trees and cafe seats | fail | fail | a pale building where the plate has dark leaves |
+| Ground and shadows | fail | fail | a smeared ground and a ruler-straight kerb |
+
+**Next:** On the right a dense wall of trees closes the photograph. Ours lets the garden of Moser and the sky through.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5
