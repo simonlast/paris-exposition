@@ -24,9 +24,9 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
 - No photograph shows a door leaf in the Belgian openings, only darkness.
 - The Place de la Concorde is `src/backdrop/concordeSquare.ts`. Its lamps, balustrades and columns are placed from A-144_0005, its pavilions and towns from Blancard's photographs of about 1890. It is made to be seen from the gate, not walked round ([how](../../log/2026-12-22-concorde-square.md)).
-- Belgium's tower stands right, 33 m behind the front, by A47136S and A-144_0025. From straight above, the 9 m deep roof at x 43 to 52 looks like the tower, but it is the low block before it.
+- Belgium's tower stands 30 m behind the front. A47136S gives its shape, and A45563S, from behind, its distance: its north edge stands between the chestnut leaves at 20 percent of the plate's width. A46150S would have it another metre or two nearer. From straight above, the 9 m deep roof at x 43 to 52 looks like the tower, but it is the low block before it.
 - The five pavilions north of the avenue (plots 72, 73, 74, 101, 103) replaced invented halls on 22 December. Their measures are in `limogesPlan.ts`, `alpesPlan.ts`, `elegancePlan.ts` and `northPlan.ts`. [How, and what is inferred](../../log/2026-12-22-five-invented-halls.md).
-- Limoges: A45563S and A47895S were solved together and agree within 5 cm. The Alpes-Maritimes: A45538, A45539 and A46198 were solved on plan VI.
+- Limoges: A45563S and A47895S were solved together and agree within 5 cm. The Alpes-Maritimes: A45538 and A45539 were solved together from their sixteen pillars, the kerb and the fountain, and A46198 on plan VI.
 
 ## Traps
 

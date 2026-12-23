@@ -21,7 +21,7 @@ const lime = 0xeee5d2
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
 const blue = 0x545e70
-const red = 0xa66a52
+const red = 0xb27f69
 const shutter = 0x7d9a90
 type P = [number, number]
 const rad = Math.PI / 180
@@ -513,6 +513,60 @@ function rafter(f: Form) {
   }
 }
 
+// Low carving on the boxes of the fountain, from A45539: strands that hang side by side
+// and end in a small curl, crossed by a stem with an opening bud. It stands 1 to 2 cm
+// proud of a face w wide and h high, whose middle is at 0 and whose foot is at 0.
+function strands(f: Form, w: number, h: number, bud = true) {
+  const gap = 0.027,
+    count = Math.floor((w - 0.02) / gap)
+  for (let i = 0; i < count; i++) {
+    const x = (i - (count - 1) / 2) * gap + 0.006 * (f.random() - 0.5)
+    const top = h - 0.012 - 0.05 * h * f.random(),
+      foot = 0.03 + 0.55 * h * f.random() ** 1.6,
+      s = f.random() < 0.5 ? -1 : 1
+    const sway = 0.004 * (f.random() - 0.5)
+    f.tube(
+      [
+        [x, top, -0.004],
+        [x + sway, top - 0.02, 0.004],
+        [x - sway, (top + foot) / 2, 0.003],
+        [x, foot + 0.012, 0.005],
+        [x + 0.004 * s, foot, 0.007],
+        [x + 0.012 * s, foot + 0.002, 0.007],
+      ],
+      (t) => 0.0068 + 0.0035 * t * t,
+      6,
+    )
+  }
+  if (!bud) return
+  const lean = f.random() < 0.5 ? -1 : 1
+  const end: P = [-lean * 0.16 * w, 0.66 * h]
+  f.tube(
+    [
+      [lean * 0.42 * w, 0.06 * h, 0.004],
+      [lean * 0.2 * w, 0.3 * h, 0.014],
+      [end[0], end[1], 0.014],
+    ],
+    0.007,
+    6,
+  )
+  for (const [turn, long] of [
+    [-34, 0.055],
+    [34, 0.055],
+    [0, 0.07],
+  ]) {
+    const a = (turn + lean * 38) * rad
+    f.tube(
+      [0, 0.35, 0.7, 1].map((t): XYZ => [
+        end[0] - Math.sin(a) * long * t,
+        end[1] + Math.cos(a) * long * t,
+        0.012 + 0.008 * Math.sin(Math.PI * t),
+      ]),
+      (t) => 0.004 + 0.016 * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.12)),
+      8,
+    )
+  }
+}
 const eight = (r: number, k: number): P => {
   const a = ((k + 0.5) * Math.PI) / 4,
     R = r / Math.cos(Math.PI / 8)
@@ -547,7 +601,7 @@ function pools(f: Form) {
         for (let j = 0; j < 2; j++) {
           const [p, q] = [mid(c, d, i / n), mid(c, d, (i + 0.94) / n)]
           const [lo, hi] = [top - 0.06 - (j + 0.95) * 0.075, top - 0.06 - j * 0.075]
-          f.use('glaze', (i + j) % 2 ? 0x4c6f7c : 0xd9d3bf, f.vary(0.08))
+          f.use('glaze', (i + j) % 2 ? 0xb9bcb9 : 0xd9d3c2, f.vary(0.08))
           f.quad([q[0], lo, q[1]], [p[0], lo, p[1]], [p[0], hi, p[1]], [q[0], hi, q[1]])
         }
       f.use('stone', 0x6c6a55, 0.6)
@@ -653,11 +707,30 @@ function pools(f: Form) {
         6,
       )
     })
+    // The same strands beside and under the carving, and down the corners of the shaft.
+    f.at(0, terrace, 0, k * 90, () => {
+      f.use('limewash', lime)
+      const { wide, foot, high } = pier.panel
+      const side = (2 * (c * Math.SQRT2 - q) - wide) / 2
+      for (const s of [-1, 1])
+        f.at((s * (wide + side)) / 2, foot, q, 0, () => strands(f, side, 0.74 * high, false))
+      for (const s of [-1, 1])
+        f.at(s * (0.14 + (wide / 2 - 0.14) / 2), 0.1, q, 0, () =>
+          strands(f, wide / 2 - 0.14, foot - 0.13, false),
+        )
+      f.at(0, 0.46, q, 0, () => strands(f, 0.26, foot - 0.49, false))
+    })
     f.at(0, terrace, 0, 45 + k * 90, () => {
+      f.use('limewash', lime)
+      f.at(0, 0, c, 0, () =>
+        strands(f, 2 * (q * Math.SQRT2 - c), 0.98 * pier.panel.foot + 0.78 * pier.panel.high, false),
+      )
       for (const [z0, z1, h] of steps) {
         f.use('stone', 0xdcd2ba, f.vary(0.05))
         const [w, m, d] = [0.36, (z0 + z1) / 2, z1 - z0]
         f.box(0, 0, m, w, h - 0.05, d, 0.008)
+        for (const s of [-1, 1]) f.at((s * w) / 2, 0, m, -s * 90, () => strands(f, d, h - 0.05, h > 0.5))
+        f.at(0, 0, z1, 0, () => strands(f, w, h - 0.05, h > 0.5))
         // An open box with earth in it.
         for (const s of [-1, 1]) f.box((s * (w - 0.035)) / 2, h - 0.05, m, 0.035, 0.05, d, 0.005)
         for (const z of [z0 + 0.0175, z1 - 0.0175]) f.box(0, h - 0.05, z, w - 0.07, 0.05, 0.035, 0.005)
@@ -818,11 +891,11 @@ function folding(f: Form) {
   for (const [x, z, way] of alpes.chairs)
     f.at(x, 0, z, way, () => {
       f.use('wood', 0x82674a, f.vary(0.07))
-      for (let i = 0; i < 9; i++) f.box(0, 0.445, 0.18 - i * 0.044, 0.4, 0.014, 0.032, 0.002)
+      for (let i = 0; i < 9; i++) f.box(0, 0.415, 0.18 - i * 0.042, 0.38, 0.012, 0.03, 0.002)
       for (const s of [-1, 1]) {
-        f.bar([s * 0.19, 0, 0.2], [s * 0.19, 0.45, -0.17], 0.012, 0.026)
-        f.bar([s * 0.205, 0, -0.22], [s * 0.205, 0.45, 0.16], 0.012, 0.026)
-        f.bar([s * 0.19, 0.45, -0.17], [s * 0.19, 0.84, -0.25], 0.012, 0.026)
+        f.bar([s * 0.18, 0, 0.2], [s * 0.18, 0.42, -0.17], 0.01, 0.022)
+        f.bar([s * 0.194, 0, -0.22], [s * 0.194, 0.42, 0.16], 0.01, 0.022)
+        f.bar([s * 0.18, 0.42, -0.17], [s * 0.18, 0.765, -0.24], 0.01, 0.022)
       }
       f.box(0, 0.12, 0.1, 0.38, 0.018, 0.018)
       f.box(0, 0.12, -0.12, 0.4, 0.018, 0.018)
@@ -831,14 +904,14 @@ function folding(f: Form) {
         const n = 6
         for (let i = 0; i < n; i++) {
           const at = (k: number): [number, number] => [
-            (k / n - 0.5) * 0.42,
-            -0.035 * (1 - (2 * k) / n) * -(1 - (2 * k) / n),
+            (k / n - 0.5) * 0.41,
+            -0.045 * (1 - (2 * k) / n) * -(1 - (2 * k) / n),
           ]
           const [[x0, d0], [x1, d1]] = [at(i), at(i + 1)]
           const p = (u: number, d: number, up: number, t: number): XYZ => [
             u,
             y + up,
-            z - 0.035 + d - 0.2 * up + t,
+            z - 0.045 + d - 0.2 * up + t,
           ]
           f.quad(
             p(x0, d0, 0, 0.006),
@@ -861,8 +934,8 @@ function folding(f: Form) {
           f.quad(p(x1, d1, 0, 0.006), p(x0, d0, 0, 0.006), p(x0, d0, 0, -0.006), p(x1, d1, 0, -0.006))
         }
       }
-      slat(0.75, -0.232, 0.082)
-      slat(0.61, -0.204, 0.055)
+      slat(0.69, -0.226, 0.078)
+      slat(0.555, -0.2, 0.05)
     })
 }
 
@@ -1037,20 +1110,20 @@ export function alpesPavilion(f = new Form(101)) {
       x,
       z,
       [
-        [foot - 0.01, 0.13],
-        [foot + 0.05, 0.15],
-        [foot + 0.18, 0.205],
-        [foot + 0.34, 0.25],
-        [foot + 0.5, 0.272],
-        [foot + 0.62, 0.262],
-        [foot + 0.74, 0.215],
-        [foot + 0.83, 0.158],
-        [foot + 0.855, 0.152],
-        [foot + 0.875, 0.166],
-        [foot + 0.905, 0.166],
-        [foot + 0.905, 0.132],
-        [foot + 0.82, 0.128],
-        [foot + 0.82, 0],
+        [foot - 0.011, 0.117],
+        [foot + 0.053, 0.135],
+        [foot + 0.191, 0.184],
+        [foot + 0.36, 0.225],
+        [foot + 0.53, 0.245],
+        [foot + 0.657, 0.236],
+        [foot + 0.784, 0.194],
+        [foot + 0.88, 0.142],
+        [foot + 0.906, 0.137],
+        [foot + 0.927, 0.149],
+        [foot + 0.959, 0.149],
+        [foot + 0.959, 0.119],
+        [foot + 0.869, 0.115],
+        [foot + 0.869, 0.0],
       ],
       36,
     )
@@ -1065,7 +1138,7 @@ export function alpesPavilion(f = new Form(101)) {
     0.011,
     6,
   )
-  for (const [i, [x, z]] of alpes.agaves.entries()) striped(f, x, 0.03, z, 0.78 + 0.06 * i)
+  for (const [i, [x, z]] of alpes.agaves.entries()) striped(f, x, 0.03, z, 0.6 + 0.05 * i)
   return f
 }
 
@@ -1241,18 +1314,18 @@ export function alpesGarden() {
   // The urn overflows.
   const up: Seedling[] = [],
     over: Seedling[] = []
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < 64; i++) {
     const a = i * 2.4,
-      d = 0.44 * Math.sqrt(i / 34)
+      d = 0.44 * Math.sqrt(i / 64)
     up.push({
       x: d * Math.sin(a),
       y: terrace + pier.head + 0.72,
       z: d * Math.cos(a),
-      size: 1.2 + 0.45 * r(),
-      height: (1.25 + 0.5 * r()) * (1 - 0.35 * (d / 0.44) ** 2),
+      size: 0.72 + 0.3 * r(),
+      height: (1.1 + 0.45 * r()) * (1 - 0.35 * (d / 0.44) ** 2),
       turn: 6.3 * r(),
       tilt: new T.Vector3(0.55 * d * Math.sin(a), 0.5, 0.55 * d * Math.cos(a)).normalize(),
-      colour: [0xe0a3ae, 0xe9c4c4, 0xd68c9c][i % 3],
+      colour: [0xe6bcc2, 0xeed6d2, 0xdfa7b0][i % 3],
     })
   }
   // A skirt of shoots that hangs over the rim, longest between the lobes.
@@ -1272,8 +1345,8 @@ export function alpesGarden() {
         x: 0.47 * Math.sin(a),
         y: terrace + pier.head + 0.76,
         z: 0.47 * Math.cos(a),
-        size: 0.85 + 0.35 * r(),
-        height: 0.8,
+        size: 0.6 + 0.25 * r(),
+        height: 0.6,
         turn: 6.3 * r(),
         tilt: new T.Vector3(Math.sin(a), 0.15 - 0.6 * r(), Math.cos(a)).normalize(),
         colour: [0xe0a3ae, 0xe9c4c4, 0xd68c9c][i % 3],

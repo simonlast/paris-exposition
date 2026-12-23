@@ -2,7 +2,7 @@ import { mast } from './flags/mast.ts'
 import * as T from 'three'
 import { belgianCrown } from './belgianCrown.ts'
 import { belgianGround } from './belgianGround.ts'
-import { both, box, backedPane, drum, group, relief } from './kit.ts'
+import { both, box, backedPane, drum, group, relief, sized } from './kit.ts'
 import { belgianSteps } from './model.ts'
 
 // A47136S, A47137S, A45555. Local z = 0 is the face of the three
@@ -291,7 +291,7 @@ function belfry() {
   const { half, front, back } = tower
   const mid = (front + back) / 2,
     deep = front - back
-  box(0, 0, mid, 2 * half, 22.9, deep, face)
+  box(0, -0.3, mid, 2 * half, 23.2, deep, face)
   for (const a of [0, 180])
     group(0, 0, mid, a, () =>
       group(0, 0, deep / 2, 0, () => {
@@ -446,11 +446,12 @@ function galleries() {
 }
 
 export function belgium() {
+  const shift = belgianSteps.tower
   group(-belgianSteps.front, 0, 0, 90, () => {
     hall()
     entrance()
     galleries()
-    belfry()
+    group(shift.x, shift.y, shift.z, 0, () => sized(shift.scale, belfry))
     belgianGround()
   })
 }

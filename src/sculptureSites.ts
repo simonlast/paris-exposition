@@ -15,7 +15,7 @@ import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
-import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { moved, salon } from './south/hotelSites.ts'
@@ -963,18 +963,27 @@ function belgianFrieze(): Site[] {
 // plate: draped figures close together. Only their mass, height and place are
 // known, so they carry no face, hand or fold (tools/sculpture/mass.py).
 function towerGroups(): Site[] {
+  const { tower } = belgianSteps
   const turn = -84.29 * (Math.PI / 180)
-  const at = (cast: string, x: number, y: number, z: number, yaw: number, scale: number): Site => ({
-    name: 'Belgique · tower group',
-    cast: 'belgian-' + cast,
-    stuff: 'bronze',
-    x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
-    y,
-    z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
-    facing: -84.29 + yaw,
-    scale,
-    reach: 30,
-  })
+  const at = (cast: string, across: number, up: number, deep: number, yaw: number, scale: number): Site => {
+    // Set on the tower where `belgium` puts it.
+    const [x, y, z] = [
+      tower.x + tower.scale * across,
+      tower.y + tower.scale * up,
+      tower.z + tower.scale * deep,
+    ]
+    return {
+      name: 'Belgique · tower group',
+      cast: 'belgian-' + cast,
+      stuff: 'bronze',
+      x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
+      y,
+      z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
+      facing: -84.29 + yaw,
+      scale: tower.scale * scale,
+      reach: 30,
+    }
+  }
   const [front, back] = [-34.45, -38.93]
   return [
     at('mass-one', -4.3, 24.65, front, -8, 2.05),

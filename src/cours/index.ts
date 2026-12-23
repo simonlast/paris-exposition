@@ -43,7 +43,7 @@ import { provence } from './provencePlan.ts'
 import { reimsLibrary } from './reims.ts'
 import { alpesGarden, alpesPavilion } from './alpes.ts'
 import { alpes } from './alpesPlan.ts'
-import { eleganceGarden, elegancePavilion } from './elegance.ts'
+import { eleganceGarden, eleganceLeaves, elegancePavilion } from './elegance.ts'
 import { elegance } from './elegancePlan.ts'
 import { closGarden, closNormand, ringuetGarden, ringuetPavilion } from './north.ts'
 import { clos, ringuet } from './northPlan.ts'
@@ -263,6 +263,7 @@ export const coursForms = {
   'Alpes-Maritimes': () => alpesPavilion(),
   Limoges: () => limogesPavilion(),
   Élégance: () => elegancePavilion(),
+  'Élégance leaves': () => eleganceLeaves(),
   Ringuet: () => ringuetPavilion(),
   'Clos-Normand': () => closNormand(),
   Japan: () => japanPavilion(),
@@ -469,6 +470,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       if (mirrored) mesh.layers.enable(poolLayer)
       const reach =
         goodsReach[name] ??
+        (name === 'Élégance leaves' ? 24 : undefined) ??
         (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ??
         (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
@@ -503,6 +505,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Limoges', frames.limoges, true)
   within(frames.limoges, limogesGarden)
   add('Élégance', frames.elegance)
+  add('Élégance leaves', frames.elegance)
   within(frames.elegance, eleganceGarden)
   add('Ringuet', frames.ringuet, true)
   within(frames.ringuet, ringuetGarden)

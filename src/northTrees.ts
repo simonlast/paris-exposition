@@ -46,7 +46,7 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 64.1, z: -141.1, as: { height: 14 } },
   { x: 62.5, z: -148.4, as: { height: 14 } },
   // Beside the ring of Alpes-Maritimes, whose paving lies in the sun (A45538).
-  { x: 77, z: -160.7, as: { height: 18, width: 0.5 } },
+  { x: 77, z: -160.7, as: { height: 13, width: 0.4 } },
   { x: 85.4, z: -161.8, as: { height: 18, width: 0.5 } },
   // Before the café Ringuet, by lines of sight from A45691 and A73813X. In both the
   // nearest of its round-headed windows stands clear of their trunks.
