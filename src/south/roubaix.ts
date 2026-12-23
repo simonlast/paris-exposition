@@ -458,11 +458,20 @@ function shrubs() {
     [R.z + 3.2, 2.6],
     [R.z - 3.1, 3.2],
   ]) {
-    lawn(32.95, z, 1.9, long + 1.4)
-    privets(32.45, z - long / 2, z + long / 2, 1.4)
+    lawn(R.x + 9.35, z, 1.9, long + 1.4)
+    privets(R.x + 8.85, z - long / 2, z + long / 2, 1.4)
   }
   for (const [i, w] of [0.95, 0.8, 0.7].entries())
-    box(31.75 + i * 0.86, 0, R.z + 6.9 - 0.32 * i, w, 0.2 + 0.03 * (i % 2), 0.34, 0xb3aa99, 14 + 5 * i)
+    box(
+      R.x + 8.15 + i * 0.86,
+      0,
+      R.z + 6.9 - 0.32 * i,
+      w,
+      0.2 + 0.03 * (i % 2),
+      0.34,
+      0xb3aa99,
+      14 + 5 * i,
+    )
 }
 
 export function roubaix() {
