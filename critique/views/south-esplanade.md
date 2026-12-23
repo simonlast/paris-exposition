@@ -3000,7 +3000,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 4. Brown streaks down the shaded sides of the statues; light on them is harder than in the plate
 5. Curtain folds too blue and bold; thick black window frames
 
-**Next:** The frieze is softer than in the photograph: the bodies of its middle group run together, and the ground between the groups is too smooth and empty.
+**Next:** The faces and hands of the frieze are softer than in the photograph.
 
 ## A47175S
 
