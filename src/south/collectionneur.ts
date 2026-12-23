@@ -1,7 +1,7 @@
 // Hôtel du Collectionneur by Patout for Ruhlmann. Dimensions come from the joint
 // fit in hotelSites.ts. The front and the avenue side are photographed in
-// A45579S, A45494 and A46723S, part of the garden side in A47055S. The west side
-// repeats the east.
+// A45579S, A45494 and A46723S, part of the garden side in A47055S, the west side in
+// plate 57 of Ruhlmann's album.
 import { chair } from '../life/index.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -14,7 +14,19 @@ import { clamp, dice, figure, fuse, hedge, painted, sheet, slab, type V3 } from 
 import { boudoir } from './boudoir.ts'
 import { clear } from './laliqueHall.ts'
 import { grandSalon } from './grandSalon.ts'
-import { frieze, grand, janniot, moved, rise, salon, scale } from './hotelSites.ts'
+import {
+  bathroom,
+  bedroom,
+  dining,
+  frieze,
+  grand,
+  janniot,
+  moved,
+  rise,
+  salon,
+  scale,
+  study,
+} from './hotelSites.ts'
 import plate from './embrace.json' with { type: 'json' }
 import { painting } from '../paintings.ts'
 import { mix, noise } from './plumet.ts'
@@ -313,16 +325,6 @@ const door = () =>
       return q < cell * 0.55 && line < 0.16 ? 0x77736a : 0x1e2125
     },
   )
-const drape = () => {
-  const g = sheet(
-    40,
-    2,
-    (u, v) => [(u - 0.5) * 1.02, v * 2.82, 0],
-    (x) => gather(x * 1.3 + 0.4),
-  )
-  g.name = 'glazed-side curtain'
-  return g
-}
 const loop = (x: number, y: number, q: number, arcs = Math.PI * 2, turn = 0) =>
   painted(new T.TorusGeometry(q, 0.011, 5, 30, arcs).rotateZ(turn).translate(x, y, 0), iron)
 const balconet = () =>
@@ -445,6 +447,18 @@ function turf(line: Line) {
 // Room for the boudoir in the body of the house, in this file's coordinates.
 export const nook = { x: 6.2, north: 315.42, floor: 0.37, top: 3.79, window: 317.33 }
 // The round salon, its gallery and the passage from the avenue door.
+const { bay } = dining
+const north = grand.z + dining.z,
+  south = north + dining.d
+// The two west windows, in this file's heights and z.
+const westLights = [
+  { ...dining.window, from: north + dining.window.from, to: north + dining.window.to },
+  { ...bay, from: grand.z + bay.from, to: grand.z + bay.to, transom: 0 },
+].map((l) => ({
+  ...l,
+  sill: grand.y + grand.step + l.sill,
+  top: grand.y + grand.step + l.top,
+}))
 function publicRooms(): Room[] {
   const { a, b, y, z, step, gallery: g, passage: p } = grand
   const foot = y + step - 0.01
@@ -455,6 +469,46 @@ function publicRooms(): Room[] {
     [2.9, p.x, foot, y + p.high + 0.05, z + p.north - 0.06, z + p.south + 0.05],
     [p.x - 0.01, half[3] + 0.01, foot, y + p.door.head, z + p.door.near, z + p.door.far],
     [p.boudoir.from, p.boudoir.to, foot, y + p.boudoir.head, z + p.south, z + p.south + 0.2],
+    // Dining room and the end of the gallery before it, with their two windows.
+    [dining.x - 0.04, dining.x + dining.w + 0.1, foot, foot + 3.9, north - 0.04, south + 0.35],
+    [dining.x - 0.04, -g.end + 0.02, foot, foot + 3.05, south, z + bay.south + 0.1],
+    // The bedroom, its window and its opening to the passage.
+    [
+      bedroom.x - 0.03,
+      bedroom.x + bedroom.w + 0.03,
+      foot,
+      foot + 3.5,
+      z + bedroom.z - 0.03,
+      z + p.north,
+    ],
+    [
+      bedroom.x + bedroom.w,
+      half[3] + 0.01,
+      foot + bedroom.window.sill,
+      foot + bedroom.window.top,
+      z + bedroom.z + bedroom.window.at - bedroom.window.half,
+      z + bedroom.z + bedroom.window.at + bedroom.window.half,
+    ],
+    // The bathroom, down to the bottom of its bath, open to the gallery over a kerb.
+    [
+      bathroom.x - bathroom.w - 0.04,
+      bathroom.x + 0.04,
+      foot - 0.34,
+      foot + 3.05,
+      z + g.low - 0.1,
+      z + bathroom.z,
+    ],
+    // The study and its broad opening.
+    [study.x - study.wide - 0.05, study.x + 0.04, foot, foot + 3.2, z + 7.0, z + study.z],
+    [study.x - study.wide - 0.05, -g.side, foot, foot + 3.05, z + g.low - 0.1, z + 7.1],
+    ...westLights.map(({ from, to, sill, top }): Room => [
+      -half[3] - 0.01,
+      dining.x,
+      sill,
+      top,
+      from,
+      to,
+    ]),
   ]
 }
 function masses() {
@@ -571,27 +625,42 @@ function gardenSide() {
   for (const s of both) {
     const q = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a]) as [number, number]
     // Outer bay. Only the west one has its tall window, as on the plan.
-    pierced(...q(w1 - 0.2, w2), 0, 3.78, z2, s < 0 ? [[-6.76, 1.13, 0.7, 2.39]] : [])
+    // The study's windows are open to its own nets.
+    if (s < 0) cutWall(-w2, 0.2 - w1, 0, 3.78, z2, 0.17, [[-6.76, 1.13, 0.7, 2.39]])
+    else pierced(...q(w1 - 0.2, w2), 0, 3.78, z2, [])
     span(...q(w1 - 0.2, w2), 3.95, 5.07, back - 0.2, z2)
     // On the east side it stops at the boudoir's chimney wall.
-    span(...q(w2 - 0.22, w2), 0, 3.78, back - (s > 0 ? 0.03 : 0.1), z2)
+    if (s > 0) span(w2 - 0.22, w2, 0, 3.78, back - 0.03, z2)
+    else {
+      // Its second window looks west, as on the plan; its height is that of the first.
+      const [near, far] = study.window.west.map((v) => grand.z + study.z - v).reverse()
+      span(-w2, 0.17 - w2, 0, 1.13, back - 0.1, z2)
+      span(-w2, 0.17 - w2, 3.52, 3.78, back - 0.1, z2)
+      span(-w2, 0.17 - w2, 1.13, 3.52, back - 0.1, near)
+      span(-w2, 0.17 - w2, 1.13, 3.52, far, z2)
+    }
     whole('ledge-outer', () => ledge(w2 - w1 + 0.2, 0.42), s * (w1 - 0.2), 3.77, z2, 0, s)
     crest(...q(w1 - 0.2, w2 + 0.03), 5.07, z2)
     // Low wall with four slits, its parapet stepping down before the tower.
-    pierced(
-      ...q(w0 - 0.1, w1),
-      0,
-      3.04,
-      z1,
-      slits.map((x) => [s * x, 1.17, 0.253, 1.1]),
-    )
+    const holes = slits.map((x): [number, number, number, number] => [s * x, 1.17, 0.253, 1.1])
+    if (s > 0) {
+      // Thin before the bathroom, whose own net hangs behind these.
+      cutWall(w0 - 0.1, w1, 0, 3.04, z1, 0.08, holes)
+      for (const [c, foot, w, h] of holes) light(c, foot, z1 + 0.07, w, h)
+    } else cutWall(-w1, 0.1 - w0, 0, 3.04, z1, 0.17, holes)
     box(s * 4.54, 1.1, z1 + 0.02, 1.96, 0.045, 0.07, pale)
     span(...q(w0 - 0.1, 3.18), 3.0, 3.44, z1 - 0.22, z1)
     crest(...q(w0 - 0.1, 3.2), 3.44, z1)
     span(...q(3.0, 3.18), 3.0, 3.44, upper.z, z1 - 0.2)
     crest(...q(3.18, 4.56), 3.04, z1)
-    span(...q(w0 - 0.1, 4.6), 2.86, 2.98, upper.z - 0.1, z1 - 0.2, 0xb9b5a8)
-    span(...q(4.55, w1), 3.0, 5.07, upper.z - 0.1, z1)
+    // On the east side the bathroom's coffered ceiling reaches a little way under this
+    // roof and under the block beside it. `clear` and `over` are its edge and its top.
+    const clear = s > 0 ? grand.z + bathroom.z - bathroom.cove.z + 0.03 : upper.z - 0.1,
+      over = s > 0 ? 3.41 : 3.0
+    span(...q(w0 - 0.1, 4.6), 2.86, 2.98, clear, z1 - 0.2, 0xb9b5a8)
+    if (s > 0) span(w0 - 0.1, 4.6, over, over + 0.02, upper.z - 0.1, clear + 0.02, 0xb9b5a8)
+    if (s > 0) span(4.55, w1, 3.0, over, clear, z1)
+    span(...q(4.55, w1), over, 5.07, upper.z - 0.1, z1)
     whole('ledge-inner', () => ledge(w1 - 4.25, z1 - upper.z, true), s * 4.25, 3.77, z1, 0, s)
     crest(...q(4.52, w1 + 0.03), 5.07, z1)
     span(...q(w1 - 0.2, w1), 0, 3.1, z2 - 0.1, z1)
@@ -604,9 +673,17 @@ function gardenSide() {
   crest(-half[0] - 0.03, half[0] + 0.03, top[0], 317.72)
   // Upper wall round the broad window, in one piece.
   const [gx, gX, gy, gY] = upper.glass
-  cutWall(-6.12, 6.12, 2.9, upper.top, upper.z, upper.z - back + 0.2, [
+  cutWall(-3.18, 3.18, 2.9, upper.top, upper.z, upper.z - back + 0.2, [
     [(gx + gX) / 2, 2.9, gX - gx, gY - 2.9],
   ])
+  // Beside it the wall is thin below, over the ceilings of study and bathroom.
+  for (const [x, X] of [
+    [-6.12, -3.18],
+    [3.18, 6.12],
+  ]) {
+    span(x, X, 3.6, upper.top, back - 0.2, upper.z)
+    span(x, X, x > 0 ? 3.41 : 2.9, 3.6, upper.z - 0.2, upper.z)
+  }
   crest(-6.15, 6.15, upper.top, upper.z)
   span(-6.1, 6.1, upper.top - 0.06, upper.top + 0.01, back - 0.3, upper.z - 0.2, 0xb9b5a8)
   // The panes are half as bright as the wall in A47058S, and darker in A45522S.
@@ -873,33 +950,45 @@ const entree = () => {
     painted(solid(forms, 0.01, 0.016), 0x77756c),
   )
 }
-function flank(s: number) {
+// The west side has no door but two windows of different height, the broad one of the
+// dining room and a lower one at the end of the gallery (Ruhlmann's album, plate 57).
+function westFlank() {
+  group(-half[3], 0, 0, 90, () => {
+    // Local x runs south here.
+    for (const [i, { from, to, sill, top }] of westLights.entries()) {
+      const x = (from + to) / 2,
+        w = to - from
+      for (const q of [-1, 1]) box(x + q * (w / 2 + 0.09), 0.38, 0.035, 0.18, 3.38, 0.07, pale)
+      box(x, sill - 0.12, 0.1, w + 0.1, 0.12, 0.24, pale)
+      const n = i ? 1 : 3
+      for (let k = 0; k < n; k++)
+        group(x + ((k + 0.5) / n - 0.5) * w, sill - 0.04, 0.2, 0, () =>
+          whole('balconet' + n, () => balconet().scale(w / n / 1.34, 1, 1), 0, 0, 0),
+        )
+      whole('west pane' + i, () => clear([[0, 0, 0, w - 0.06, top - sill]]), x, sill, -0.1)
+      if (!i) continue
+      for (const q of [-1, 0, 1]) box(x + q * (w / 2 - 0.03), sill, -0.12, 0.05, top - sill, 0.05, iron)
+      box(x, top - 0.05, -0.12, w, 0.05, 0.05, iron)
+    }
+  })
+}
+function flank() {
   // Local x runs north on the avenue side. The door is the middle bay.
-  group(s * half[3], 0, 314.84, s * -90, () => {
+  group(half[3], 0, 314.84, -90, () => {
     for (const x of [-2.49, 2.49]) {
-      if (s > 0 && x < 0) whole('pane', () => clear([[0, 0, 0, 1.2, 2.96]]), x, 0.5, 0.02)
-      else {
-        box(x, 0.5, 0.012, 1.3, 3.0, 0.02, iron)
-        whole('drape', drape, x, 0.56, 0.03)
-      }
+      whole('pane', () => clear([[0, 0, 0, 1.2, 2.96]]), x, 0.5, 0.02)
       for (const q of [-0.53, 0.53]) box(x + q, 0.5, 0.04, 0.05, 3, 0.05, iron)
       for (const y of [2.28, 3.42]) box(x, y, 0.04, 1.1, 0.05, 0.05, iron)
       for (const q of [-0.72, 0.72]) box(x + q, 0.4, 0.035, 0.16, 3.36, 0.07, pale)
       box(x, 0.34, 0.12, 1.6, 0.12, 0.28, pale)
       whole('balconet', balconet, x, 0.46, 0.24)
     }
-    if (s > 0) {
-      // The leaf stands open into the passage.
-      group(0.51, 0, -0.16, 86, () => {
-        whole('door', door, -0.51, 0.4, 0.012)
-        whole('door', door, -0.51, 0.4, -0.012, 180)
-      })
-    } else {
-      box(0, 0.38, 0.012, 1.24, 3.1, 0.02, 0x17191c)
-      whole('drape', drape, 0, 0.5, 0.03)
-    }
+    // The leaf stands open into the passage.
+    group(0.51, 0, -0.16, 86, () => {
+      whole('door', door, -0.51, 0.4, 0.012)
+      whole('door', door, -0.51, 0.4, -0.012, 180)
+    })
     for (const q of [-0.7, 0.7]) box(q, 0.38, 0.045, 0.16, 3.38, 0.09, pale)
-    if (s < 0) return
     box(0, 0, 0.55, 2.0, 0.38, 1.1, white)
     box(0, 0, 0.72, 2.6, 0.25, 1.44, white)
     box(0, 0, 0.88, 3.1, 0.125, 1.76, white)
@@ -966,7 +1055,8 @@ export function collectionneur(_: Place) {
     // A47058S and A45494 show one even brilliant white, with no joints or stains.
     finish('coat', () => {
       joined('body', masses)
-      for (const s of both) flank(s)
+      flank()
+      westFlank()
       // Its own sizes come out a tenth too large for the house, see the log.
       group(half[3] - 0.16 - 1.37 * 0.9, nook.floor + 0.01, nook.window + 1.8, 180, () =>
         sized(0.9, boudoir, 0.94),
