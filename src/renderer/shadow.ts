@@ -2,6 +2,7 @@ import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
 import { castShadows } from './cast.ts'
 import { trimsOnly } from './joined.ts'
+import grid from '../bounceGrid.json' with { type: 'json' }
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
 import {
@@ -335,7 +336,7 @@ const sunShadow = `
   #else
   #define SUN_CLEAR 0.
   #endif
-  uniform vec2 shadowSpan;
+  uniform vec3 shadowSpan;
   uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
   uniform vec3 siteTexel;
@@ -368,7 +369,7 @@ const sunShadow = `
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy-r*(.5*k+.866*j),s.z-${sunEdges[2].beyond.toFixed(1)}*shadowSpan.y)));
-    float wide=dot(far,vec3(${steps.join()}));
+    float wide=dot(far,vec3(${steps.join()}))*shadowSpan.z;
     float least=radius/size.x;
     // Close to what casts it, the shadow is as crisp as the map allows. A cubic
     // B-spline in four samples keeps an edge at a slant from climbing in stairs.
@@ -404,7 +405,7 @@ const sunShadow = `
 // Fade relative to the viewer's ground point, not the moving map edge. The
 // guard band contains the full filter footprint on BOTH sides of a refresh.
 // Mirrors sample the same weights as the main view.
-function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: ReturnType<typeof siteSun>) {
+function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector3, site: ReturnType<typeof siteSun>) {
   // A photograph has no fade radius. It hands over at the edge of its map.
   const fade = `farWeight(vDirectionalShadowCoord[ i ].xy)`
   const lights = T.ShaderChunk.lights_fragment_begin
@@ -469,10 +470,31 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: Retu
   })
 }
 
+// The map keeps only what the sun meets first. In a room that can be a tree far
+// outside, and a shadow spread for that tree reaches past the edge of the thin wall
+// in between, as a strip of sun along a corner. Indoors the edges stay close to
+// those of the sun's own disc behind a window frame.
+const indoors = 0.25
+function spread({ x, y, z }: View) {
+  let within = 0
+  for (const { at, turn, size } of grid.rooms) {
+    const dx = x - at[0],
+      dz = z - at[2]
+    if (y < at[1] - 0.5 || y > at[1] + size[1]) continue
+    const a = (turn * Math.PI) / 180
+    const inset = Math.min(
+      size[0] / 2 - Math.abs(Math.cos(a) * dx - Math.sin(a) * dz),
+      size[2] / 2 - Math.abs(Math.sin(a) * dx + Math.cos(a) * dz),
+    )
+    within = Math.max(within, T.MathUtils.smoothstep(inset, -0.5, 0.7))
+  }
+  return T.MathUtils.lerp(1, indoors, within)
+}
+
 export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const focus = new T.Vector3()
-  // Map units per metre, across the light and along it.
-  const span = new T.Vector2()
+  // Map units per metre, across the light and along it, then how wide a shadow spreads.
+  const span = new T.Vector3(0, 0, 1)
   const site = siteSun(sun)
   bindFade(scene, focus, span, site)
   const right = new T.Vector3(),
@@ -489,6 +511,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   let wasPhoto = false
   const update = (v: View, lens?: Match) => {
     const photo = !!lens
+    span.z = spread(v)
     incoming.subVectors(sun.position, target.position).normalize()
     const reset = photo !== wasPhoto || incoming.distanceToSquared(direction) > 1e-16
     wasPhoto = photo
@@ -547,7 +570,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
     shadow.radius = r === 32 ? 2.4 : detail ? 1.6 : 1
     Object.assign(camera, { left: -r, right: r, top: r, bottom: -r })
     camera.updateProjectionMatrix()
-    span.set(1 / (2 * r), 1 / (camera.far - camera.near))
+    span.set(1 / (2 * r), 1 / (camera.far - camera.near), span.z)
     sun.position.copy(target.position).addScaledVector(direction, 270)
     return true
   }
