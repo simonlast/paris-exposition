@@ -26,6 +26,12 @@ type Sheet = {
   held: T.Matrix4
   drawn: number
   light: string
+  // How the eye stood then, and which panes were in view. Between two of them nothing
+  // is drawn.
+  eye: T.Matrix4
+  // Pixels for each unit of height, at a distance of one.
+  lens: number
+  shows: Set<Pane>
 }
 // Panes set a little in front of or behind each other still share a mirror.
 const stepped = 0.6
@@ -171,6 +177,9 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           held: new T.Matrix4(),
           drawn: -Infinity,
           light: '',
+          eye: new T.Matrix4(),
+          lens: 0,
+          shows: new Set(),
         }
         sheets.push(sheet)
       }
@@ -264,6 +273,15 @@ function narrow(mirror: T.PerspectiveCamera, box: T.Box2, normal: T.Vector3, off
   inverse.copy(proj).invert()
 }
 
+// How far an eye has turned, in radians, or Infinity if it stands somewhere else.
+function turnedBy({ elements: a }: T.Matrix4, { elements: b }: T.Matrix4) {
+  if (a.every((n, i) => n === b[i])) return 0
+  if (a[12] !== b[12] || a[13] !== b[13] || a[14] !== b[14]) return Infinity
+  const trace = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + (a[4] * b[4] + a[5] * b[5] + a[6] * b[6])
+  const cos = (trace + a[8] * b[8] + a[9] * b[9] + a[10] * b[10] - 1) / 2
+  return Math.max(1e-6, Math.acos(Math.min(1, Math.max(-1, cos))))
+}
+
 const round = (n: number) => {
   for (const size of [64, 128, 256, 384, 512, 768, 1024, 1280, 1600]) if (n <= size) return size
   return 2048
@@ -277,6 +295,8 @@ export type WindowUpdate = {
   light: string
   /** Draw every reflection afresh, as for a photograph. */
   still: boolean
+  /** Finer shapes have come for what the windows show. */
+  anew?: boolean
   /** The scene has just opened. Reflections in small, distant windows can wait. */
   opening?: boolean
   hidden?: (box: T.Box3) => boolean
@@ -291,6 +311,7 @@ export function windowMirrors(sheets: Sheet[]) {
   const box = new T.Box2(),
     clip = new T.Matrix4()
   const views: T.Frustum[] = []
+  const last = new T.Matrix4()
   let frame = 0
   function target(s: Sheet, width: number, height: number) {
     const [w, h] = [round(width), round(height)]
@@ -309,8 +330,11 @@ export function windowMirrors(sheets: Sheet[]) {
     for (const p of panes) spread(p.corners, fold, s.held, box)
     return Math.max(-box.min.x, -box.min.y, box.max.x, box.max.y) < 1
   }
-  return ({ renderer, scene, eye, frustum, light, still, opening, hidden }: WindowUpdate) => {
+  return ({ renderer, scene, eye, frustum, light, still, anew, opening, hidden }: WindowUpdate) => {
     frame++
+    const rests = last.equals(eye.matrixWorld)
+    last.copy(eye.matrixWorld)
+    let dull = false
     const { width, height } = renderer.domElement
     const from = v.setFromMatrixPosition(eye.matrixWorld).clone()
     const jobs: {
@@ -320,6 +344,7 @@ export function windowMirrors(sheets: Sheet[]) {
       must: boolean
       age: number
       parts: T.Box2[]
+      panes: Pane[]
     }[] = []
     for (const s of sheets) {
       s.material.visible = false
@@ -359,6 +384,17 @@ export function windowMirrors(sheets: Sheet[]) {
       if (across < least && !still) continue
       const fresh = s.light === light
       const whole = fresh && holds(s, panes, fold)
+      // An eye that only turns sees the same picture behind the glass. It is not as sharp
+      // where a pane has come nearer to the edge, so it is drawn again once the eye has
+      // turned a little, or rests.
+      if (whole && !anew && !still && panes.every((p) => s.shows.has(p))) {
+        const turned = turnedBy(s.eye, eye.matrixWorld)
+        if (turned === 0 && s.lens === lens[5] * height) continue
+        if (!rests && turned < 0.12 && s.lens === lens[5] * height) {
+          dull = true
+          continue
+        }
+      }
       // Large windows are drawn every frame. Small ones may lag by a few.
       const small = w * h < 0.06 * width * height
       if (!fresh && small && !still) s.material.uniforms.shown.value = 0
@@ -369,6 +405,7 @@ export function windowMirrors(sheets: Sheet[]) {
         must: still || !small || (fresh && !whole),
         age: frame - s.drawn,
         parts,
+        panes,
       })
     }
     const waiting = jobs
@@ -376,7 +413,7 @@ export function windowMirrors(sheets: Sheet[]) {
       .sort((a, b) => b.age * b.pixels ** 0.5 - a.age * a.pixels ** 0.5)
     const must = jobs.filter((j) => j.must)
     const due = [...must, ...waiting.slice(0, opening ? 0 : must.length ? 1 : 2)]
-    for (const { s, box, pixels, parts } of due) {
+    for (const { s, box, pixels, parts, panes } of due) {
       behind(eye, s.normal, s.offset, mirror)
       // Between two windows of a row stands a wall. Skip what only it could show.
       parts.forEach((part, i) => {
@@ -403,10 +440,13 @@ export function windowMirrors(sheets: Sheet[]) {
       u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
       s.drawn = frame
       s.light = light
+      s.eye.copy(eye.matrixWorld)
+      s.lens = eye.projectionMatrix.elements[5] * height
+      s.shows = new Set(panes)
     }
     if (due.length) renderer.setRenderTarget(null)
     // Whether another frame would still sharpen something.
-    return due.length < jobs.length
+    return dull || due.length < jobs.length
   }
 }
 const corner3 = new T.Vector3(),

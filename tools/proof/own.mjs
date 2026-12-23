@@ -212,50 +212,57 @@ for (const name of list) {
       return i
     }, v),
   )
-  await cdp.send('Profiler.start')
-  const ms = await p.evaluate(async (v) => {
-    const t = []
-    for (let i = 0; i < 60; i++) {
-      const a = performance.now()
-      draw({ ...v, yaw: v.yaw + (i % 2 ? 0.04 : -0.04) }, 5000 + i * 33)
-      t.push(performance.now() - a)
-      await queue.onSubmittedWorkDone()
-    }
-    return t.sort((a, b) => a - b)[30]
-  }, v)
-  const { profile } = await cdp.send('Profiler.stop')
-  writeFileSync('/tmp/own-' + name + '.json', JSON.stringify(profile))
-  const self = new Map(),
-    node = new Map(profile.nodes.map((q) => [q.id, q])),
-    up = new Map()
-  for (const q of profile.nodes) for (const c of q.children ?? []) up.set(c, q.id)
-  const key = (q) =>
-      q.callFrame.functionName +
-      ' ' +
-      q.callFrame.url.split('/').pop().split('?')[0] +
-      ':' +
-      q.callFrame.lineNumber,
-    all = new Map()
-  profile.samples.forEach((id, i) => {
-    const d = profile.timeDeltas[i]
-    self.set(key(node.get(id)), (self.get(key(node.get(id))) ?? 0) + d)
-    const seen = new Set()
-    for (let x = id; x; x = up.get(x)) {
-      const k = key(node.get(x))
-      if (!seen.has(k)) {
-        seen.add(k)
-        all.set(k, (all.get(k) ?? 0) + d)
+  for (const way of ['turning', 'walking']) {
+    const walks = way === 'walking'
+    await cdp.send('Profiler.start')
+    const ms = await p.evaluate(
+      async ([v, walks]) => {
+        const t = []
+        for (let i = 0; i < 60; i++) {
+          const a = performance.now()
+          const step = walks ? { z: v.z + 0.04 * i } : { yaw: v.yaw + 0.8 * i }
+          draw({ ...v, ...step }, 5000 + i * 33)
+          t.push(performance.now() - a)
+          await queue.onSubmittedWorkDone()
+        }
+        return t.sort((a, b) => a - b)[30]
+      },
+      [v, walks],
+    )
+    const { profile } = await cdp.send('Profiler.stop')
+    writeFileSync(`/tmp/own-${name}-${way}.json`, JSON.stringify(profile))
+    const self = new Map(),
+      node = new Map(profile.nodes.map((q) => [q.id, q])),
+      up = new Map()
+    for (const q of profile.nodes) for (const c of q.children ?? []) up.set(c, q.id)
+    const key = (q) =>
+        q.callFrame.functionName +
+        ' ' +
+        q.callFrame.url.split('/').pop().split('?')[0] +
+        ':' +
+        q.callFrame.lineNumber,
+      all = new Map()
+    profile.samples.forEach((id, i) => {
+      const d = profile.timeDeltas[i]
+      self.set(key(node.get(id)), (self.get(key(node.get(id))) ?? 0) + d)
+      const seen = new Set()
+      for (let x = id; x; x = up.get(x)) {
+        const k = key(node.get(x))
+        if (!seen.has(k)) {
+          seen.add(k)
+          all.set(k, (all.get(k) ?? 0) + d)
+        }
       }
+    })
+    say(name, way, ms.toFixed(1) + ' ms a frame of own code')
+    for (const [t, m] of [
+      ['self', self],
+      ['total', all],
+    ]) {
+      console.log(' ' + t)
+      for (const [k, v] of [...m].sort((a, b) => b[1] - a[1]).slice(0, 28))
+        console.log('  ', (v / 60000).toFixed(2), k)
     }
-  })
-  say(name, ms.toFixed(1) + ' ms a frame of own code')
-  for (const [t, m] of [
-    ['self', self],
-    ['total', all],
-  ]) {
-    console.log(' ' + t)
-    for (const [k, v] of [...m].sort((a, b) => b[1] - a[1]).slice(0, 28))
-      console.log('  ', (v / 60000).toFixed(2), k)
   }
 }
 await b.close()

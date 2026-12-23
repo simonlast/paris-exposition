@@ -98,6 +98,28 @@ test('Large windows are redrawn at once, small ones in turn, hidden ones never',
   assert.ok(sheets.every((s) => !s.material.visible))
 })
 
+test('An eye that only turns keeps what a window shows, until it rests', () => {
+  const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI])
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(1, 1.7, -3)
+  const renderer = recorder()
+  const update = windowMirrors(sheets)
+  const frame = (x, options) => {
+    renderer.drawn.length = 0
+    const frustum = look(eye, [x, 1.7, 4])
+    const more = update({ renderer, scene, eye, frustum, light: 'walk', still: false, ...options })
+    return [renderer.drawn.length, more]
+  }
+  assert.deepEqual(frame(0), [1, false])
+  assert.deepEqual(frame(0.1), [0, true], 'a little further round it is as good')
+  assert.deepEqual(frame(0.1), [1, false], 'and is made sharp at rest')
+  assert.deepEqual(frame(0.1), [0, false])
+  assert.deepEqual(frame(0.1, { anew: true }), [1, false], 'finer shapes have come')
+  assert.deepEqual(frame(1.5), [1, false], 'far round it is drawn again')
+  eye.position.x += 0.01
+  assert.deepEqual(frame(1.5), [1, false], 'and after each step')
+})
+
 test('Small windows wait while the scene opens', () => {
   const far = Array.from({ length: 3 }, (_, i) => [8.5 + i, 2, 30 + 6 * i, 1, 1, Math.PI])
   const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI], ...far)

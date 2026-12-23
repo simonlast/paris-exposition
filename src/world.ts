@@ -474,6 +474,7 @@ export async function world(
         frustum,
         light,
         still: !!lens,
+        anew: again,
         opening: arriving,
         hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
       }
