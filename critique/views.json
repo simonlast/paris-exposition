@@ -1263,6 +1263,31 @@
      "The flutes of the piers are ruler-sharp, their stains blotchy like print"
     ],
     "holds": "The soffit is dark but readable against bright carving, the door frame is brass, sun and shade separate, the pavement is sunlit"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The sunlit and the shaded face of the corner pier are too close in tone, so it reads as overcast despite the cast shadows",
+     "The wavy mouldings sink into the pier. Before, they caught the sun",
+     "The plain red fields under the arch are nearly black, and the battens a slate blue",
+     "The flowers in the gable are harsh black scratches",
+     "The goods in Gimel's window are cut-out white blobs",
+     "The pavement is a blank, poured sheet, where the photograph has a kerb and joints",
+     "The shafts of the towers are smooth and uniform",
+     "The first shop's door is white, where the photograph has blue"
+    ],
+    "holds": "The white panelled front, the stocked window of Gimel, the yellow shade, the bowed battens and the single hook on the tower"
    }
   ],
   "pictures": [
