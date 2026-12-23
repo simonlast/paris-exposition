@@ -40,7 +40,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
 | Guévrékian's garden | Corner of the pool (-59.9, 512.6), from plan II. All places and heights are in `guevrekianPlan.ts`. [How it was measured](../../research/atlas/guevrekian.md) |
 | Museum (13), Fontaine (12), Art et Décoration (11) | Middles (-26, 432.1), (23.65, 431.8) and (-26.2, 467.1), three octagons 16.1 m across. The dome of 12 is lower than that of 13 (A47177). Vertical air photograph less the lean of their height, and pc-esplanade-night |
-| Garden I.97 bis | South of the museum, in `jardinSites.ts`. Plan II and A-144_0047. No plate shows flowers there, so the beds are plain grass |
+| Pacon's rose garden, I.97 bis | South of the museum, in `jardins.ts` and `jardinSites.ts`. Plate LXXXIX of the report's volume on gardens, 00158873 and the air photograph solved together. Its colours are inferred. [The log](../../log/2026-12-23-pacon-rose-garden.md) |
 | Gréber's garden, I.55 bis | Middle (23.79, 448.62), kerb 1.7 m out, busts 5.34 m, towers 6.9 m in six rows of four. A47177, A47960S, 00158993 and plan III solved together. `greberGarden.ts`, [the log](../../log/2026-12-23-greber-garden.md) |
 | French gallery, roof and trough | Ridge 11.42 m, just below the coping of the decorators' court. The trough stands on blocks over the beam, foot 6.49, top 6.93 (A46158S and A47960S together) |
 | Seen from the wine tower | pc-esplanade-night, pc-bridge-end-night and pc-esplanade-night-2 look south, north and north east from the terrace of the north west tower. They fix roofs over the whole esplanade. [What they show](../../log/2026-12-22-from-the-wine-tower.md) |

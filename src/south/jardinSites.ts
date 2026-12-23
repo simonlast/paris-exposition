@@ -4,12 +4,19 @@ import type { Solid } from './solid.ts'
 // the review Art et Décoration, I.55 bis between Fontaine and Lalique. Outlines
 // from plans II and III of the 1925 report, set on the vertical air photograph of
 // 24 May. World metres, x east and z south.
-export const patio = { west: -29.3, east: -22.7, north: 441.6, south: 446.5, wall: 0.62 } as const
 export const westBeds: { x0: number; x1: number; z0: number; z1: number }[] = [
   { x0: -35.4, x1: -30.9, z0: 451.9, z1: 456.5 },
   { x0: -28.4, x1: -23.8, z0: 451.9, z1: 456.5 },
   { x0: -21.7, x1: -17.7, z0: 451.9, z1: 456.5 },
 ]
+// Pacon's terrace before his fountain, 26 cm up, with one step to it. World places.
+export const terraceFloor = 0.26
+export function terraceLevel(x: number, z: number) {
+  const across = Math.abs(x + 26)
+  if (z < 442.3 || z > 446.57 || across > 3.15) return 0
+  if (z <= 445.7 || (z <= 446.27 && across <= 1.58)) return terraceFloor
+  return z > 446.27 && across <= 1.66 ? terraceFloor / 2 : 0
+}
 // Gréber's garden. Its middle, and every outline from there, east and south positive. Read
 // from plans II and III, A47177, A47960S and the ministry's 00158993, whose three cameras
 // were solved together: they agree within about 20 cm. The north east quarter stands for
@@ -88,12 +95,15 @@ export const herm = 5.34
 const rad = Math.PI / 180
 // Walking stops at the walls, the stepped beds and the hedges. World places.
 export const gardenSolids: Solid[] = [
-  { x: (patio.west + patio.east) / 2, z: patio.north - 0.1, w: patio.east - patio.west + 0.5, d: 0.9 },
-  { x: -26, z: patio.north + 0.7, r: 1.35 },
-  { x: patio.west - 0.2, z: 444.1, w: 0.7, d: 5 },
-  { x: patio.east + 0.2, z: 444.1, w: 0.7, d: 5 },
-  { x: -33, z: 446, w: 2, d: 4.4 },
-  { x: -19, z: 446, w: 2, d: 4.4 },
+  // Pacon's fountain and wings, the seats, the tubs and the roses beside the steps. The
+  // terrace itself can be stepped on.
+  { x: -26, z: 442.65, w: 4.5, d: 0.75 },
+  ...[-1, 1].flatMap((s) => [
+    { x: -26 + s * 2.6, z: 445.03, w: 0.7, d: 1.3 },
+    { x: -26 + s * 3.3, z: 448.3, r: 0.45 },
+    { x: -26 + s * 5.7, z: 445.1, w: 5, d: 6.6 },
+    { x: -26 + s * 4.95, z: 447.05, w: 6.4, d: 2.7 },
+  ]),
   ...westBeds.map(({ x0, x1, z0, z1 }) => ({
     x: (x0 + x1) / 2,
     z: (z0 + z1) / 2,
