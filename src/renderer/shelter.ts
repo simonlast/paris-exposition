@@ -109,7 +109,24 @@ export const skyExposure = `
         // send back is the sky on their wax.
         vec3 shadedLeaf=mix(material.diffuseColor,dot(material.diffuseColor,vec3(.2126,.7152,.0722))*vec3(1.08,1.,.84),.35);
         reflectedLight.indirectDiffuse=mix(legacyDiffuse*.6,around*BRDF_Lambert(shadedLeaf),covered*indirectScale.w);
+        // On foot a crown seen from below glows with the day that its leaves let through,
+        // each by its place, tilt and depth. The traced light knows only what they send back,
+        // and left them half as bright and grey-brown in 38. A photograph has at least twice
+        // the sky of the walk and keeps its dark leaves.
+        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,legacyDiffuse*vec3(.94,1.04,.8),.85*(1.-smoothstep(1.2,1.9,indirectScale.x)));
       #endif
       reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
+    #endif
+    #ifndef CROWN_LIGHT
+      // Paint, iron and oiled wood that stand outdoors carry dust, and none of them sends
+      // back less than some four percent. On 56 plates dark things are two to three times
+      // as light as they were here with a paint of one or two percent.
+      vec3 duskyPaint=max(material.diffuseColor,vec3(.002));
+      vec3 dustedPaint=1.+vec3(.036,.034,.031)*exp(-dot(duskyPaint,vec3(8.,12.,5.)))/duskyPaint;
+      #if defined(BOUNCE)
+        dustedPaint=mix(dustedPaint,vec3(1.),roomAir);
+      #endif
+      reflectedLight.directDiffuse*=dustedPaint;
+      reflectedLight.indirectDiffuse*=dustedPaint;
     #endif
    `
