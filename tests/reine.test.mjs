@@ -52,7 +52,9 @@ test('7 and 9 · every baked part is sound and keeps between the piers', () => {
   assert.equal(baked.length, 8)
   for (const o of baked) {
     const { position, normal, uv, color } = o.geometry.attributes
-    assert.ok(position.count < 65536, o.geometry.name)
+    // The furs are one batch of long hair. Past 65,535 points the stock is read with wide indices.
+    assert.ok(position.count < 100000, o.geometry.name)
+    if (position.count > 65535) assert.ok(o.geometry.index.array instanceof Uint32Array)
     for (const a of [normal, uv, color]) assert.equal(a.count, position.count)
     const box = new T.Box3().setFromObject(o)
     assert.ok(Math.max(-box.min.x, box.max.x) * pair.scale < 4.25, o.geometry.name)

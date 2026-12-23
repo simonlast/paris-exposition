@@ -12,7 +12,7 @@ The camera is solved, and both panes come back within 9 pixels. `plate(x, y, dep
 
 | Figure | Seen | Height |
 |---|---|---|
-| By the door | Long white dress with full sleeves. Net runs level from the head to the left, falls in two bands to the breast and sweeps from the left shoulder to the floor | 1.63 m |
+| By the door | Long white dress: a bodice that falls a little over a low waist, a skirt in three or four broad folds to the ankle, sleeves that widen to the wrist, and one round ornament at the front of the waist. Net runs level from the head to the left, falls in two bands to the breast and sweeps from the left shoulder to the floor | 1.63 m |
 | Behind it, left | Grey blue skirt with a dark band at the hem, dark hair | about 1.6 m |
 | Middle, set back | Mauve sleeveless dress, gathered skirt with a paler flounce, both arms held off | 1.6 m |
 | Right, close to the glass | A girl in rose: cap sleeves, skirt flared from a low waist with a petal hem, hands together, white stockings, auburn hair, head turned to the door and raised | 1.36 m |
@@ -23,7 +23,7 @@ A thin spray hangs above the girl, pale pink at the top and green at the lower e
 
 - The bright band on row 1300 with toothed edges, and the slope above it. They cross the head of the mauve figure and are most likely a reflection. Our own glass shows the far bank and the bridge there.
 - A small dark thing on the floor at the lower right corner. Left out.
-- Faces, wreath, sash, ribbons, shoes, the brown hangings and the carpet are inferred. The plate only shows that the room is dark brown and its floor a lighter grey brown.
+- Faces, wreath, the cut of the flower, shoes, the brown hangings and the carpet are inferred. The plate only shows that the room is dark brown and its floor a lighter grey brown.
 
 ## Build
 

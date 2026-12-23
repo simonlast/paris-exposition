@@ -48,7 +48,7 @@ Plot 37, the smaller of D.I.M.'s two, is closed too: the photographs show 39.
 |  18 river | Henri Miault                                  | None     |                                                                        | closed                        |
 |        19 | Delza                                         | Photo    | A45530. Mirrored in EALP 0 221. Trimmings remade 23 December           | second round                  |
 |        20 | H. Vergne, furs                               | Partly   | L'Illustration: one coat                                               | closed                        |
-|        21 | Tétard Frères, silver                         | Photo    | EALP 0 221. Herbst 3. Rebuilt 22 December                              | second round                  |
+|        21 | Tétard Frères, silver                         | Photo    | EALP 0 221. Herbst 3. Iron beaten again 23 December                    | third round                   |
 |        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5. Rebuilt 22 December                                  | **done**                      |
 | 23 avenue | L'Acropole                                    | Photo    | A47195, Maciet 309-20-39, CNAM-XI-26. Second round 22 December         | second round                  |
 |  23 river | Dentifrices Bi-Oxyne                          | None     |                                                                        | closed                        |
