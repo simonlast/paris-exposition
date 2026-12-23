@@ -14,12 +14,11 @@
 ## Worked
 - **Left slab.** Marigold on A47983 gives every fold and joint, but no idea how far a body stands off the lattice. The shadows on the plate show that. So each body is outlined by hand, lowest first, and rounded, and the fitted relief lies on top. The leaves are flat chips at a few levels, the lattice openings are cut. It stands up to 13 cm deep: `tools/class_seven_relief.py`.
 - **Right slab.** Known only square on, in full sun: A47965S and A47966S laid over each other. Squeezing the bright tones apart (power 2.2 after a small blur) made it legible: a figure in a long pleated dress with her arms up in the leaves, one at each side, a big fish at the lower right.
-- **Cour des Métiers.** A45561S at 2,000 pixels and the ministry's 00159320, both flattened to one panel and laid over each other, agree on where the bodies are. The grain is calmed and the stone leans up to 3 cm with what is left of light and dark: `tools/court_relief.py`, cast `court-relief`.
 - **Bernard's rock.** The evened crop of A46160 shows two ledges and hollows round the child. The hollows are cut as deep as they are dark, except along the edge of the eave's shadow, which is light and not carving.
 
 ## Did not work
 - The first reading of the right slab closed the middle figure with a round head. No plate shows that edge, and it looked wrong. Where an edge can't be seen, the forms now run into each other.
-- Tracing the panel of the Cour des Métiers. Its sixteen shadow lines, cut as lines, looked like a stick drawing. Bodies traced between them were dolls. Under 180 plate pixels, only light and shade itself is safe.
+- The panel over the doors of the Cour des Métiers, tried four times from A45561S at 2,000 pixels and the ministry's 00159320 laid over each other. Its sixteen shadow lines cut as lines looked like a stick drawing, bodies traced between them were dolls, and light and shade turned into depth looked like damaged plaster to a blind critic (3.5; the made-up craftsmen got 3 as stone, but are further from the photograph). The panel is under 180 pixels wide. It is a plain pale slab now, all but flush, until a better photograph turns up.
 - The left slab without the plate's fine tones: a blind judge missed the face, the hair and the folds, and called the forms balloons. The wide shadows are at half strength now, the fine ones stay whole.
 - Marigold on the right slab: too few tones for it.
 - Leaves read from the right plate alone: only their deepest gaps show in full sun, and the critic saw "holes punched in a board". They now continue the chips of the left slab, turned over, with the plate's own gaps laid in.
@@ -31,13 +30,12 @@
 - Blind, in place, against the flat pictures. First cut: right slab better (3 against 4), left slab less liked (3 against 2 from the front, 3 against 2.5 from the side), for its black outlines and square leaves.
 - After the bevels, a fresh critic, both at one exposure: left 1.5 against 3, right 2 against 4, from the side 1.5 against 3.5.
 - On their sheets the slabs get 2.5 and 3, so they stay marked as failing: a blank ball for the seated head, hands without fingers, streaked walls where a figure drops to the ground.
-- Cour des Métiers: 4 on its sheet, because no figure is whole. The two plates give no more.
 
 ## Left as it is
 - The two small plaques beside Bernard's door. Each is 50 plate pixels wide in A46160, and nobody can tell whether they are carved, cast or painted. They stay pictures.
 
 ## Inferred
 - The leaves of the right slab between the gaps the plate shows, taken from the left one.
-- Everything between the lines on the right slab: plain rounded stone, no faces, no hands. That the western panel of the Cour is like the eastern one.
+- Everything between the lines on the right slab: plain rounded stone, no faces, no hands. That the western panel of the Cour is like the eastern one, also plain.
 - The slabs of the wall across the decorators' court stay plain. No plate shows them.
 - The side doors of the long gallery are plain panelled doors now. No plate shows them, and they were never carved.
