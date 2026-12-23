@@ -5,7 +5,7 @@ import { aim, inView, placedAt } from '../../src/marquetry/aim.ts'
 import { listsOf, slotTable } from '../../src/marquetry/lists.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { storeOf } from '../../src/marquetry/store.ts'
+import { notches, notchOf, storeOf } from '../../src/marquetry/store.ts'
 import { card } from './card.mjs'
 
 const ball = new T.SphereGeometry(1, 160, 120)
@@ -117,37 +117,37 @@ test('What was asked for comes even if nobody asks for what stands beside it', a
   assert.ok(late.here[s])
 })
 
-// A reader as the card is one. It chooses by itself, its answers are two looks old, and only
-// now and then does it tell what it used.
-async function chosen(room, many) {
+// A reader as the card is one. It chooses by itself, its answers are some looks old, and only
+// now and then does it tell what it needs.
+async function chosen(room, many, late = 2) {
   const store = storeOf(card(), 31, room, true)
   const shapes = []
   for (let i = 0; i < many; i++) shapes.push(await store.add(head.slice(), inMemory))
-  const never = () => new Map(shapes.map((s) => [s, new Int32Array(s.bytes.length).fill(-1000)]))
-  const marks = never(),
-    used = never()
+  const never = (what) => new Map(shapes.map((s) => [s, new Float32Array(s.bytes.length).fill(what)]))
+  const since = never(-1000)
+  let needed = never(0)
   let frame = 0,
     heard = 0,
-    toldAt = 0
+    toldAt = 0,
+    asOf = 0,
+    wants = { above: new Float64Array(notches + 1), floor: 1 }
   store.reader = {
     moved() {},
-    turned: (shape, s) => shape.here[s] && (used.get(shape)[s] = frame),
-    uses: (shape, s) => used.get(shape)[s] + 90 > frame,
+    turned: (shape, s) => shape.here[s] && (since.get(shape)[s] = frame),
+    uses: (shape, s) => needed.get(shape)[s] > store.strain || since.get(shape)[s] >= asOf,
     heard: () => heard,
+    wants: () => wants,
   }
   const answers = []
-  function tell(then) {
-    let bytes = 0
-    for (const [shape, list] of then) {
-      const last = used.get(shape)
+  function tell(then, floor, at) {
+    asOf = at
+    needed = then
+    wants = { above: new Float64Array(notches + 1), floor }
+    for (const [shape, list] of then)
       for (let s = list.length; s--;) {
-        last[s] = Math.max(last[s], list[s])
-        if (!shape.here[s] || last[s] + 90 <= frame) continue
-        bytes += shape.bytes[s]
-        for (const u of shape.under[s]) last[u] = Math.max(last[u], last[s])
+        for (const u of shape.under[s]) list[u] = Math.max(list[u], list[s])
+        if (list[s] > 1) wants.above[notchOf(list[s])] += shape.bytes[s]
       }
-    }
-    store.read = bytes
     heard++
   }
   return {
@@ -156,34 +156,39 @@ async function chosen(room, many) {
     look(far) {
       frame++
       store.load(4e6)
-      const missed = []
+      const missed = [],
+        needs = never(0),
+        { strain } = store,
+        near = Math.min(1.25, strain)
       let rough = 0
       shapes.forEach((shape, n) => {
         const over = (s) => {
           const [x, y, z, r, error] = shape.steps.subarray(5 * s, 5 * s + 5)
           const away = Math.hypot(x + 3 * (n - many / 2), y, z - far) - r
-          return away > 0 ? error / (5e-4 * store.strain * away) : 1e9
+          return away > 0 ? error / (5e-4 * strain * away) : 1e9
         }
         for (let i = 0; i < shape.count.length; i++) {
           const taker = shape.taker[i],
             own = shape.step[i]
-          if (taker >= 0 && over(taker) <= 1) continue
+          const above = taker < 0 ? 2 : over(taker)
+          if (above * near <= 1) continue
+          if (taker >= 0) needs.get(shape)[taker] = Math.max(needs.get(shape)[taker], above * strain)
+          if (above <= 1) continue
           const by = own < 0 ? 0 : over(own)
-          if (by > 1) {
-            if (shape.here[own]) continue
-            rough++
-            if (!shape.state[own]) missed.push([shape, own, by])
-          }
-          if (taker >= 0 && shape.here[taker]) marks.get(shape)[taker] = frame
+          if (by <= 1) continue
+          needs.get(shape)[own] = Math.max(needs.get(shape)[own], by * strain)
+          if (shape.here[own]) continue
+          rough++
+          if (!shape.state[own]) missed.push([shape, own, by])
         }
       })
       answers.push(() => missed.forEach((one) => store.ask(...one)))
       if (frame - toldAt > 20) {
         toldAt = frame
-        const then = [...marks].map(([shape, list]) => [shape, list.slice()])
-        answers.push(() => tell(then))
+        const at = frame
+        answers.push(() => tell(needs, strain / near, at))
       }
-      if (answers.length > 2) answers.shift()()
+      while (answers.length > late) answers.shift()()
       return rough
     },
   }
@@ -201,4 +206,26 @@ test('With too little room for a view everything gets a little coarser, and then
   for (let i = 0; i < 3000; i++) look(80)
   assert.equal(store.strain, 1)
   assert.equal(look(80), 0)
+})
+
+test('A view that does not fit ends the same, whichever way it was come to', async () => {
+  const ends = new Set()
+  for (const [late, before] of [
+    [0, []],
+    [2, [80]],
+    [9, [1, 80, 2]],
+    [25, [30, 1]],
+  ]) {
+    const { store, look } = await chosen(1.5 * 2 ** 20, 12, late)
+    for (const far of before) for (let i = 0; i < 170; i++) look(far)
+    let most = 0
+    for (let i = 0; i < 900; i++) {
+      look(4)
+      if (i > 60) most = Math.max(most, store.strain)
+    }
+    assert.equal(look(4), 0)
+    if (!before.length) assert.equal(most, store.strain)
+    ends.add(store.strain)
+  }
+  assert.equal(ends.size, 1, [...ends].join())
 })

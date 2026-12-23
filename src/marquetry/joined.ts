@@ -1734,9 +1734,9 @@ export function joinParts(
   }
   // The same for what is drawn in pieces, alone or in a set that is filled again. There the
   // card chooses.
-  const travellers = new Map<Item, { group: number; copy: number }>()
+  const travellers = new Map<Item, { group: number; copy: number; thing: number }>()
   function travel() {
-    for (const [item, { group, copy }] of travellers) {
+    for (const [item, { group, copy, thing }] of travellers) {
       if (item.gone) {
         travellers.delete(item)
         continue
@@ -1768,6 +1768,7 @@ export function joinParts(
       box.makeEmpty()
       for (const cut of cuts) box.union(round.copy(cut).applyMatrix4(world))
       box.expandByScalar(0.005)
+      all.moved(thing)
       chooser!.move(group, copy, world.elements)
     }
   }
@@ -1920,6 +1921,8 @@ export function joinParts(
       shown: bits,
     })
   }
+  // Whether a picture that is kept lacks what is there by now, or was made with less room.
+  const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3() }
   let going: { to: T.Vector3; until: number } | undefined
@@ -2167,7 +2170,13 @@ export function joinParts(
         group.solid && group.sheet!.layout.fields[0].type === 'float',
         stillIn(group),
       )
-      travelling.forEach((item, i) => travellers.set(item, { group: made.number!, copy: begins[i] }))
+      travelling.forEach((item, i) =>
+        travellers.set(item, {
+          group: made.number!,
+          copy: begins[i],
+          thing: first + items.indexOf(item),
+        }),
+      )
       // The card knows them now, and there are hundreds of thousands.
       for (const item of items) item.steps = []
     }
@@ -2324,11 +2333,11 @@ export function joinParts(
     async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
-      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
+      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 1024 : 512) * 2 ** 20, !!card)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
-          eye: chooser.view(1, false, !!probe?.bare),
+          eye: chooser.view(1, false, !probe?.every),
           sun: chooser.view(1, true),
           others: new Map(),
         }
@@ -2407,15 +2416,17 @@ export function joinParts(
     },
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
-    /** The same for the sun, whose picture is kept: it is whole once `came` is 0 and `short` false. */
+    /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
+    /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
+    sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,
     /** How many draws of a camera are repeated, and how many are made the usual way. */
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told
-      if (!told || !(told.came || told.short)) return false
+      if (!told || !behindOf(told)) return false
       // One that was cut short for want of room has holes, so it is drawn again as soon as
       // there is more. What came late only makes it finer: that waits while more is on its
       // way. With a full store what comes for one part of the scene may push out that of
@@ -2439,7 +2450,7 @@ export function joinParts(
       for (const { seen, used } of views?.others.values() ?? []) {
         if (frames - used > 200) continue
         short ||= seen.told.short
-        came ||= seen.told.came > 0
+        came ||= behindOf(seen.told)
       }
       if (!short && !came) return false
       if (frames - mirroredAt < (short ? 3 : store!.waits() || store!.crowded() ? 120 : 30)) return false

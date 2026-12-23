@@ -12,8 +12,8 @@ export interface Switches {
   unhidden?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
-  // First find out which triangles show, and draw only those (shows.ts).
-  bare?: boolean
+  // Give every triangle its finish, also those that do not show (shows.ts).
+  every?: boolean
   // Also draw triangles that make no dot in the picture.
   uncut?: boolean
   // How far off shapes in the sun's shadow may be, as a share of its texel (0.2).

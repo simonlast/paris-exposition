@@ -51,7 +51,7 @@ async function exercise(mobile, part = 'all') {
           .split(/\s+as\s+/)
           .at(-1),
       )
-      const body = `const world = async () => () => {}; world.world = world
+      const body = `const world = async () => Object.assign(() => {}, { expect() {} }); world.world = world
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
     })

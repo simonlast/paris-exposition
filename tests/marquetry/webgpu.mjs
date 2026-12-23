@@ -23,7 +23,7 @@ const server = await createServer({
 await server.listen()
 let failed = 0
 try {
-  const draw = async (gpu, bare) => {
+  const draw = async (gpu, every) => {
     const page = await browser.newPage()
     page.on('pageerror', (e) => console.log(e.message))
     page.on('console', (m) => {
@@ -40,10 +40,10 @@ try {
     )
     await page.goto(server.resolvedUrls.local[0] + 'scenes.html')
     const pictures = await page.evaluate(
-      async ([gpu, bare]) => {
+      async ([gpu, every]) => {
         // The processor chooses 4 % finer than it must, so that its choice holds while the eye
         // moves a little. Let the card do the same, or a few edges fall otherwise.
-        if (gpu) window.renderProbe = { error: 0.48, bare }
+        if (gpu) window.renderProbe = { error: 0.48, every }
         const { drawAll } = await import('/tests/marquetry/scenes.js')
         const { drawPieces } = await import('/tests/marquetry/pieces.js')
         const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
@@ -63,7 +63,7 @@ try {
           }
           return scenes(canvas, gl, read, () => new Promise((done) => setTimeout(done)))
         }
-        if (bare !== undefined) return draw(drawPieces)
+        if (every !== undefined) return draw(drawPieces)
         const all = await draw(drawAll)
         if (gpu) {
           // Once more with the shaders from a file, as visitors get them.
@@ -74,7 +74,7 @@ try {
         }
         return { ...all, ...(await draw(drawPieces)) }
       },
-      [gpu, bare],
+      [gpu, every],
     )
     await page.close()
     return pictures
@@ -85,8 +85,8 @@ try {
   const [then, now, whole, bare] = await Promise.all([
     alone ? {} : draw(false),
     alone ? {} : draw(true),
-    draw(true, false),
     draw(true, true),
+    draw(true, false),
   ])
   for (const name in bare) {
     then[name + ', what shows'] = whole[name]

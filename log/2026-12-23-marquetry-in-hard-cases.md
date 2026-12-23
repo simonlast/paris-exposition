@@ -14,7 +14,7 @@
 ## Did not work
 
 - Drawing the test frames as fast as the page allows. The card in software falls hundreds of frames behind and its answers come seconds late, which looks like pieces that never arrive. The test waits for the card in every frame.
-- Making everything coarser by large steps when the store is full. It rests sooner, but overshoots and looks worse. The lead's smaller steps stayed.
+- Making everything coarser by large steps when the store is full. It rests sooner, but overshoots and looks worse. The lead's smaller steps stayed, until [both were replaced](2026-12-23-marquetry-little-room.md).
 
 ## Open
 

@@ -15,5 +15,5 @@
 
 ## Open
 
-- Pictures and times on the Mac mini.
+- On the Mac mini the south esplanade went from 45.6 and 47.3 ms to 40.1 and 36.9, but the store was full in both of the new runs, so how much of it is real is open. The garden shows no clear gain. Together with [only what shows](2026-12-23-only-what-shows.md) it is timed there.
 - `vColor` keeps its fourth number where it is always 1.

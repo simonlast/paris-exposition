@@ -90,7 +90,7 @@ export async function drawPieces(canvas, context, read, wait) {
       draw()
     }
     pictures[name] = Array.from(await read(wide, high))
-    if (window.renderProbe?.bare) {
+    if (window.renderProbe && !window.renderProbe.every) {
       const { triangles, showing } = joined.told()
       console.info(`${name}: ${Math.round(showing)} of ${Math.round(triangles)} triangles show`)
       if (!(showing > 0 && showing < triangles)) console.error('Nothing was left out')
