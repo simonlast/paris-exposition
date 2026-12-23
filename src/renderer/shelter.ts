@@ -109,6 +109,11 @@ export const skyExposure = `
         // send back is the sky on their wax.
         vec3 shadedLeaf=mix(material.diffuseColor,vec3(dot(material.diffuseColor,vec3(.2126,.7152,.0722))),.4);
         reflectedLight.indirectDiffuse=mix(legacyDiffuse*.6,around*BRDF_Lambert(shadedLeaf),covered*indirectScale.w);
+        // On foot a crown seen from below glows with the day that its leaves let through,
+        // each by its place, tilt and depth. The traced light knows only what they send back,
+        // and left them half as bright and grey-brown in 38. A photograph has at least twice
+        // the sky of the walk and keeps its dark leaves.
+        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,legacyDiffuse*vec3(.94,1.04,.8),.85*(1.-smoothstep(1.2,1.9,indirectScale.x)));
       #endif
       reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
     #endif
