@@ -646,7 +646,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)
   const { pool, landing } = sweden
-  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.17 })
+  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13 })
   water.applyMatrix4(
     new T.Matrix4()
       .makeTranslation((pool.left + pool.right) / 2, 0.07 - landing, (pool.near + pool.far) / 2)

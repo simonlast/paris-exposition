@@ -7,6 +7,8 @@ import { settled } from '../renderer/settle.ts'
 // and the sky are drawn once more below the water, on a layer of their own so
 // that the rest of the city costs nothing.
 export const poolLayer = 21
+// The only basin with tall trees over it is Sweden's. Those round it are drawn in the water.
+export const mirroredTrees = { x: 163.7, z: -110.1, reach: 36 }
 // Tuning for slower machines. Zero reach leaves plain sky in the water.
 export const poolMirror = { reach: 48, scale: 0.5, limit: 900 }
 
@@ -84,8 +86,8 @@ export function stillWater(
         if(bank<1.)side=mix(wall(hit+ray.xz*edge(hit,ray.xz),basin.y-min(up,basin.y)),side,bank);
         bank=bank+(1.-bank)*twin*.8;
       }
-      // A basin sheltered by buildings and trees. Only a breath of movement.
-      vec2 slope=.0016*vec2(sin(at.x*5.1+at.z*2.3)+.6*sin(at.x*13.7-at.z*7.9),
+      // Sheltered by buildings and trees. In A45691 the edge of a trunk in it is dead straight.
+      vec2 slope=.0004*vec2(sin(at.x*5.1+at.z*2.3)+.6*sin(at.x*13.7-at.z*7.9),
                             sin(at.z*4.3-at.x*3.1)+.6*sin(at.z*12.1+at.x*9.3));
       vec4 q=project*vec4(at,1.);
       vec2 uv=q.xy/q.w*.5+.5+slope*vec2(1.,2.2)/(1.+.04*reach);
