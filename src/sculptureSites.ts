@@ -14,7 +14,7 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
@@ -89,6 +89,15 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,
+  },
+  // The clay of the Dutch panels, between its sunlit face in A46154 and its shaded one in A45489.
+  terracotta: {
+    colour: 0xbfa287,
+    bloom: 0xc9ae95,
+    hollow: 0x8a6c55,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0,
   },
   // Limestone of the Petit Palais after 25 years of coal smoke.
   sooty: {
@@ -652,6 +661,7 @@ const placed: Site[] = [
   ...hallCasts(),
   ...nicheStatues(),
   ...courtFigures(),
+  ...dutchPanels(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
     return {
@@ -896,6 +906,22 @@ function courtFigures(): Site[] {
     facing,
     scale,
     reach: 45,
+  }))
+}
+
+// The terracottas either side of « Le Poète », A46154 and A47175S.
+function dutchPanels(): Site[] {
+  const { x, scale, face, panels, foot } = dutchEnd
+  return ['west', 'east'].map((side, i) => ({
+    name: 'Pays-Bas · ' + side + ' panel',
+    cast: 'dutch-' + side,
+    stuff: 'terracotta',
+    x: line.west.post + x + panels[i] * scale,
+    y: foot * scale,
+    z: line.west.start + 3 * pitch + face + 0.009 * scale,
+    facing: 0,
+    scale,
+    reach: 40,
   }))
 }
 
