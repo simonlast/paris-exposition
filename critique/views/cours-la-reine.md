@@ -389,7 +389,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 2.5 · light 2.5 �
 | 05 | fail | fail | empty plinth, extra jar |
 | 06 | fail | fail | pale blue sheet |
 
-**Next:** -
+**Next:** The figures on the blue wall are melted shapes without heads, hands or folds.
 
 ## A47908
 

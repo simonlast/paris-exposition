@@ -452,7 +452,7 @@ layout 2.5 · shape 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
 | 03 | fail | fail | saw-toothed downpipe |
 | 04 | fail | fail | torn leaf chips, no haze |
 
-**Next:** -
+**Next:** The light is even and grey. The photograph has blazing gravel against almost black shade.
 
 ## A45700S
 
