@@ -11,10 +11,10 @@ import { corner as hollowAt, hollows, wingFoot } from './palaisColumns.ts'
 export type Point = [x: number, z: number]
 export type Profile = [out: number, y: number][]
 
-export const stone = 0x7c776d,
-  pale = 0x858076,
-  shade = 0x7c715f,
-  shaded = 0x6c675d,
+export const stone = 0xb1ada2,
+  pale = 0xbcb8ac,
+  shade = 0xa5a297,
+  shaded = 0x949086,
   zinc = 0x63645f
 
 // The avenue lies 1.6 m below the deck of the bridge and is drawn level with
@@ -440,7 +440,7 @@ const archway = (r: number, y0: number, y: number) => {
   s.closePath()
   return s
 }
-const ground = 0x6e5f49
+const ground = 0x918e84
 function galleryWindow(m: Mass) {
   const ring = archway(1.42, floor, 7.75)
   ring.holes.push(archway(1.15, floor + 0.01, 7.75))
@@ -459,7 +459,7 @@ function galleryBlind(m: Mass) {
   ring.holes.push(archway(0.95, floor + 0.01, 7.2))
   m.at(0, 0, behind, 0, () => {
     m.slab(ring, 0.08, 0.24, stone, Finish.stone, 14)
-    m.slab(archway(0.95, floor, 7.2), 0.02, 0.05, 0x676153, Finish.stone, 14)
+    m.slab(archway(0.95, floor, 7.2), 0.02, 0.05, 0x918e84, Finish.stone, 14)
     // Oval among straps and scrolls, with a carved tail over the arch.
     m.at(0, 11.95, 0, 0, () => {
       shield(m, 0, 0, 0.05, 1.7, 2.3)
