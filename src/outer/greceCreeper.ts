@@ -200,10 +200,8 @@ export function porchRoses() {
   grow('standardRose', [{ x: 1.72, y: 0.03, z: -9.98, size: 0.95, height: 1.16, turn: 2.2, colour: 0xf0dcd6 }])
   heap('roseSprig', 1.75, -9.75, 0.95, 0.5, { tall: 2.4, size: 1.2, step: 0.17, power: 2, dome: 0.35, lean: 0.9 })
   heap('roseSprig', 0.35, -9.75, 0.6, 0.45, { tall: 2.1, size: 1.1, step: 0.18, power: 2, dome: 0.4, lean: 0.9 })
-  // Dark shrubs stand higher than a man between them and the wall.
-  bush(0.75, -9.32, 0.4, 1.9)
-  bush(-0.1, -9.38, 0.42, 2.5)
-  bush(-0.95, -9.3, 0.4, 2.1)
+  // A dark shrub as high as a man stands by the wall behind them.
+  bush(-0.35, -9.12, 0.14, 1.5)
   const flowers: Seedling[] = []
   for (let i = 0; i < 6; i++) flowers.push({ x: 1 + 1.5 * r(), y: 0.03, z: -9.5 - 0.55 * r(), size: 0.9 + 0.3 * r(), height: 1.1 + 0.3 * r(), turn: 6.3 * r(), colour: i % 2 ? 0xf0dcd6 : 0xf1e9dd })
   grow('lowRose', flowers)
