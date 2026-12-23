@@ -17,7 +17,7 @@ import { bearing as italyBearing, front as italyFront, nicheStatue } from './ita
 import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
-import { axis, frames as courtFrames, front as courtFront } from './south/courtSites.ts'
+import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
@@ -497,19 +497,6 @@ const placed: Site[] = [
     z: courtFrames.yard.z + pylonFace * Math.cos((facing * Math.PI) / 180),
     facing,
     scale: 1.05,
-    reach: 30,
-  })),
-  // The low relief over both front doors (tools/court_relief.py). Two plates show the
-  // eastern one, none the western, which is given the same.
-  ...[-1, 1].map((side): Site => ({
-    name: 'Cour des Métiers · Relief over the door',
-    cast: 'court-relief',
-    stuff: 'coated',
-    x: axis + (side * (courtFront.inner + courtFront.outer) * courtFrames.front.k) / 2,
-    y: 6.236 * courtFrames.front.k,
-    z: courtFrames.front.z + (courtFront.wall - courtFrames.front.z0) * courtFrames.front.k + 0.004,
-    facing: 180,
-    scale: courtFrames.front.k,
     reach: 30,
   })),
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.

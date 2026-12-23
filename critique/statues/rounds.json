@@ -384,7 +384,7 @@
         15.2
       ],
       "headWidth": [
-        13.0,
+        13,
         13.7
       ]
     },
@@ -423,7 +423,7 @@
       "plate": "bernard-danse-nantes",
       "head": [
         11.8,
-        12.0
+        12
       ],
       "headWidth": [
         12.9,
@@ -501,6 +501,41 @@
     },
     "instead": {
       "shape": "flat figures drawn in code",
+      "bad": 4
+    }
+  },
+  "classe-seven-left": {
+    "shape": "5a6f2002dbc142a1",
+    "verdict": "fail",
+    "bad": 1.5,
+    "worst": "10: her right side drops to the ground as a streaked wall, the seated head is a blank ball, raised hands without fingers. 2.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "A47983",
+      "head": [
+        17.1,
+        16.6
+      ],
+      "headWidth": [
+        12.7,
+        12.9
+      ]
+    },
+    "instead": {
+      "shape": "flat picture, public/paintings/classe-7-left.webp until release 33",
+      "bad": 3
+    }
+  },
+  "classe-seven-right": {
+    "shape": "ec7de5c8b8db5cc8",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "7: the big body at the left is a blank slab, the leaves are gouges. 3 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat picture, public/paintings/classe-7-right.webp until release 33",
       "bad": 4
     }
   },
@@ -952,40 +987,5 @@
     "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
-  },
-  "classe-seven-left": {
-    "shape": "5a6f2002dbc142a1",
-    "verdict": "fail",
-    "bad": 1.5,
-    "worst": "10: her right side drops to the ground as a streaked wall, the seated head is a blank ball, raised hands without fingers. 2.5 on its sheet",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "A47983",
-      "head": [
-        17.1,
-        16.6
-      ],
-      "headWidth": [
-        12.7,
-        12.9
-      ]
-    },
-    "instead": {
-      "shape": "flat picture, public/paintings/classe-7-left.webp until release 33",
-      "bad": 3
-    }
-  },
-  "classe-seven-right": {
-    "shape": "ec7de5c8b8db5cc8",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "7: the big body at the left is a blank slab, the leaves are gouges. 3 on its sheet",
-    "date": "2026-12-23",
-    "ornament": true,
-    "instead": {
-      "shape": "flat picture, public/paintings/classe-7-right.webp until release 33",
-      "bad": 4
-    }
   }
 }

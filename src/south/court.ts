@@ -235,6 +235,9 @@ function doorway(x: number) {
   }
   box(x, doorTop, z + 0.5, out * 2, lip - doorTop, 1, plaster)
   box(x, doorTop - 0.02, z + 0.9, out * 2, 0.16, 0.9, shade)
+  // A pale panel, all but flush. Its low carving shows as a few broken lines in A45561S
+  // and can't be read, so none is carved here.
+  box(x, 6.236, z - 0.005, 3.756, 1.393, 0.05, pale)
   relief(
     'court-gate',
     gate,
