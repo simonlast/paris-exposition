@@ -288,7 +288,13 @@ function streetFront(f: Form) {
     const area = gap(0, long, -0.05, cove.foot)
     skin(outer, 'roughcast', render, area, [...holes, door])
     f.use('roughcast', render, 0.94)
-    for (const g of [...holes, door]) border(outer, g, -thick, 0)
+    for (const g of holes) border(outer, g, -thick, 0)
+    // The arch is deep and dark all the way round in A47999, with a red frame at its back.
+    f.use('roughcast', 0x6a6055, 0.9)
+    border(outer, door, -thick, 0)
+    f.use('oak', 0x5c2a1c)
+    for (const s of [-1, 1])
+      f.box(c + s * (arch.half - 0.03), floor, -0.31, 0.06, arch.spring - floor, 0.07, 0.006)
     // The cove from the wall out to the eave.
     f.use('roughcast', render, 0.96)
     const n = 12
@@ -332,7 +338,7 @@ function streetFront(f: Form) {
     sash(f, g.from, g.to, mid, open.head, z, 4, 2)
     sash(f, g.from, g.to, open.sill, mid, z, 4, 2)
     // The door: upright boards, shut.
-    f.use('oak', 0x59402b)
+    f.use('oak', 0x3d3027)
     for (let i = 0; i < 7; i++) {
       const w = (2 * arch.half) / 7
       const x = c - arch.half + (i + 0.5) * w

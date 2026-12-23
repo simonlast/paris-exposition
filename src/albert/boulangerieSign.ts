@@ -20,13 +20,13 @@ function lettering(f: Form, place: (from: number, to: number) => number = (a) =>
   f.use('plaster', ink)
   ;[...name].forEach((c, i) => {
     const l = first + 0.03 + i * pitch
-    const [w, y, h] = [c === 'I' ? 0.06 : pitch - 0.075, 3.6, 0.34]
+    const [w, y, h] = [c === 'I' ? 0.078 : pitch - 0.062, 3.6, 0.35]
     const s = l + (pitch - 0.045 - w) / 2 - 0.012
-    if (c === '=') for (const d of [0.09, 0.2]) f.box(s + w / 2, y + d, 0.0135, w, 0.052, 0.003)
-    else raised(f, block(c, s, s + w, y, h, { s: 0.06, t: 0.055 }), 0.012, 0.0145)
+    if (c === '=') for (const d of [0.09, 0.2]) f.box(s + w / 2, y + d, 0.0135, w, 0.06, 0.003)
+    else raised(f, block(c, s, s + w, y, h, { s: 0.077, t: 0.066 }), 0.012, 0.0145)
   })
   for (const [text, a, b, y, h] of letters)
-    raised(f, spread(text, place(a, b) + (b - a) / 2, y, (b - a) / 0.86, h, 0.021), 0.012, 0.0145)
+    raised(f, spread(text, place(a, b) + (b - a) / 2, y, (b - a) / 0.86, h, 0.024), 0.012, 0.0145)
   f.use('plaster', ink)
   for (const [c, l, w, foot, h] of [
     ['T', -0.2, 0.12, -0.07, 0.17],
@@ -73,27 +73,21 @@ export function sign(f: Form) {
       true,
     )
     lettering(f)
-    // The iron that holds it, with a scroll over the beam.
-    f.use('metal', 0x2a2b2d)
-    for (const s of [0.95, 2.35])
-      f.tube(
-        [
-          [s, 4.5, 0],
-          [s, beam[1], 0],
-        ],
-        0.014,
-        8,
-      )
-    f.box(0.95, beam[1], 0, 0.05, 0.34, 0.05, 0.006)
-    f.box(0.86, 4.4, 0, 0.13, 0.12, 0.05, 0.006)
-    f.tube(
-      Array.from({ length: 13 }, (_, i) => {
-        const t = (i / 12) * Math.PI
-        return [1.2 - 0.22 * Math.cos(t), beam[1] + 0.13 * Math.sin(t), 0] as const
-      }),
-      0.013,
-      8,
-    )
+    // Short posts under the slab hold it, each between two bent knees (A47999). A timber runs
+    // back from the first to the second, and the end of another shows beside it.
+    f.use('oak', 0x6a6052)
+    for (const s of [0.95, 2.35]) {
+      f.board([0, 1, 0], () => f.box(s, beam[1] - 0.01, 0, 0.08, 4.51 - beam[1], 0.08, 0.006))
+      for (const d of [-1, 1]) {
+        const knee = Array.from({ length: 7 }, (_, i) => {
+          const t = (i / 6) * (Math.PI / 2)
+          return [s + d * (0.04 + 0.24 * Math.sin(t)), beam[1] + 0.02 + 0.13 * Math.cos(t)] as const
+        })
+        knee.slice(1).forEach((p, i) => f.bar([...knee[i], 0], [...p, 0], 0.045, 0.05))
+      }
+    }
+    f.board([1, 0, 0], () => f.box(1.65, 4.33, 0, 1.4, 0.07, 0.06, 0.006))
+    f.board([0, 0, 1], () => f.box(0.72, 4.33, 0, 0.17, 0.17, 0.5, 0.008))
   })
   // A45619S shows the same words on the side to the inn, where they run the other way along z.
   const both = 2 * first + name.length * pitch - 0.015

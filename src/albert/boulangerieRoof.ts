@@ -52,11 +52,11 @@ function band(f: Form, a: XYZ, b: XYZ, wide = 0.25) {
     a[1] + (b[1] - a[1]) * t,
     a[2] + (b[2] - a[2]) * t,
   ]
-  f.use('roughcast', 0xb3ada0)
-  f.bar(a, b, wide, 0.11)
-  f.bar(a, b, wide * 0.72, 0.15)
-  const line = Array.from({ length: n + 1 }, (_, i) => at(i / n))
-  f.tube(line, wide * 0.24, 10)
+  // Trowelled nearly flat, with a crooked edge.
+  f.use('stucco', 0xb5a991, 0.94)
+  for (let i = 0; i < n; i++) {
+    f.bar(at(i / n), at((i + 1.02) / n), wide * f.vary(0.07), 0.17 * f.vary(0.06))
+  }
 }
 
 export function roofs(f: Form) {
@@ -89,7 +89,7 @@ export function roofs(f: Form) {
     [E, S],
   ]) {
     // Its foot stops on the corner of the slab, bedded in mortar.
-    f.use('roughcast', 0xb3ada0)
+    f.use('stucco', 0xb5a991, 0.94)
     f.box(
       x - 0.045 * Math.sign(x - top.x),
       eave - 0.02,

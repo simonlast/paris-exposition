@@ -41,7 +41,7 @@ export function brickwork(
   y1: number | ((x: number) => number),
   holes: readonly Hole[] = [],
   tone = 1,
-  { bricks, joint } = bare,
+  { bricks, joint, filled = 0 }: { bricks: readonly number[]; joint: number; filled?: number } = bare,
 ) {
   const topAt = typeof y1 === 'number' ? () => y1 : y1
   const most = typeof y1 === 'number' ? y1 : Math.max(...[l, r, (l + r) / 2].map(topAt), y1(l), y1(r))
@@ -79,7 +79,9 @@ export function brickwork(
         if (X - x < 0.012) continue
         f.use('stucco', bricks[Math.floor(f.random() * bricks.length)], f.vary(0.07) * tone)
         const [d, D] = [0.0012 * f.random(), 0.0012 * f.random()]
-        const [s, t] = [a + 0.0055, b - 0.0055]
+        // Whitewash runs into some of the joints and closes them, wholly or in part.
+        const gap = filled && f.random() < filled ? 0.0045 * f.random() ** 1.5 : 0.0055
+        const [s, t] = [a + gap, b - gap]
         f.quad([x, s, d], [X, s, D], [X, t, D], [x, t, d])
         f.quad([x, t, d], [X, t, D], [X, t, -0.009], [x, t, -0.009])
         f.quad([x, s, -0.009], [X, s, -0.009], [X, s, D], [x, s, d])

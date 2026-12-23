@@ -8,7 +8,7 @@ import { hall, pillar, pillars, tables } from './boulangeriePlan.ts'
 const level = (z: number) => (z > hall.kerb ? hall.floor : 0)
 export const pots: readonly (readonly [x: number, y: number, z: number, r: number])[] = [
   [-32.38, 1.74, 2.5, 0.09],
-  [-38.8, 1.8, 2.62, 0.1],
+  [-41.4, 1.76, 1.31, 0.1],
 ]
 export function furniture(f: Form) {
   for (const [x, z, turn, kind] of tables)
@@ -16,12 +16,17 @@ export function furniture(f: Form) {
   for (const [x, z, turn, kind] of tables)
     if (kind === 'cloth') f.at(x, level(z), z, turn, () => cloth(f))
   stand(f)
-  // A little bench for the pot on the parapet of Ti Breiz.
+  // A little bench for the pot, on the coping of the parapet of Ti Breiz.
   f.use('oak', 0x4b3d30)
-  f.board([1, 0, 0], () => f.box(-38.8, 1.76, 2.62, 0.95, 0.04, 0.24, 0.006))
+  f.board([1, 0, 0], () => f.box(-41.4, 1.69, 1.31, 0.92, 0.07, 0.22, 0.008))
   f.board([0, 1, 0], () => {
-    for (const s of [-1, 1]) f.box(-38.8 + 0.4 * s, 1.63, 2.62, 0.05, 0.13, 0.2, 0.005)
+    for (const s of [-0.34, 0.08]) f.box(-41.4 + s, 1.575, 1.31, 0.055, 0.12, 0.18, 0.005)
   })
+  for (const [x, z, y] of [
+    [-36.52, 0.9, 0.748],
+    [-35.5, 2.42, 0.748],
+  ] as const)
+    f.at(x, y + level(z), z, 0, () => glass(f))
   // Cards with prices on the pillars. A47999 is too small to read more than the figures.
   const pin = (i: number, bearing: number, y: number, w: number, h: number, figure = '') => {
     const [x, z] = pillars[i]
@@ -32,7 +37,31 @@ export function furniture(f: Form) {
   pin(1, 196, 1.66, 0.2, 0.56)
   pin(1, 218, 1.6, 0.3, 0.2, '4')
   pin(1, 246, 1.8, 0.36, 0.22, '4')
-  pin(0, 226, 1.96, 0.38, 0.4, '10')
+  // It hangs past the edge of its pillar, a little askew.
+  pin(0, 182, 1.93, 0.36, 0.36, '10')
+  // One leans on the third step of the stand.
+  f.at(-32.08, 1.155, 2.44, -236, () => price(f, 0, 0.21, 0.31, '1'), -0.16)
+}
+// A wine glass on its stem.
+function glass(f: Form) {
+  f.use('glass', 0xb9bfbd)
+  f.lathe(
+    0,
+    0,
+    [
+      [0.001, 0.034],
+      [0.006, 0.03],
+      [0.011, 0.005],
+      [0.075, 0.004],
+      [0.085, 0.018],
+      [0.105, 0.032],
+      [0.13, 0.036],
+      [0.16, 0.031],
+      [0.16, 0.028],
+      [0.115, 0.001],
+    ],
+    20,
+  )
 }
 // A price card tacked to the plaster. Lines of print too small to read are thin bars.
 function price(f: Form, y: number, w: number, h: number, figure: string) {
@@ -165,9 +194,11 @@ export function boulangerieGarden() {
       const out = 0.62 + 0.16 * roll(i * 3 + k)
       const [px, pz] = [x - out * Math.sin(a), z + out * Math.cos(a)]
       if (pillars.some(([p, q]) => Math.hypot(px - p, pz - q) < pillar.r + 0.3)) continue
+      // None stands in the parapet of Ti Breiz.
+      if (px < -40 && pz > 0.75) continue
       chair('slat', px, pz, (a * 180) / Math.PI + 26 * (roll(7 * i + k) - 0.5), level(pz))
     }
   })
   for (const [i, [x, y, z, r]] of pots.entries())
-    grow(i ? 'leggy' : 'pelargonium', [{ x, y: y + r * 1.55, z, size: r * 9.5, turn: 1.7 + i }])
+    grow('pelargonium', [{ x, y: y + r * 1.55, z, size: r * 7, turn: 1.7 + i, colour: 0xc2553a }])
 }

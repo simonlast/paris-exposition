@@ -14,7 +14,8 @@ import { deck, facing } from './tousShell.ts'
 // street under a tall red roof, with the oven behind it in whitewashed brick.
 const white = {
   bricks: [0xcfcabd, 0xd6d1c5, 0xc8c3b6, 0xd2cdc0, 0xdad6ca, 0xc4beb0] as readonly number[],
-  joint: 0x9b9588,
+  joint: 0x8f897c,
+  filled: 0.6,
 }
 const tar = {
   bricks: [0x2b2926, 0x312e2a, 0x262422, 0x35322e] as readonly number[],

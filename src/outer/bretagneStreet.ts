@@ -74,10 +74,11 @@ function coursed(f: Form, l: number, r: number, z: number, deep: number, top: nu
   for (let j = 0; j < n; j++) {
     const h = (top - low) / n
     for (let a = l, k = 0; a < r - 0.01; k++) {
-      let b = a + (k || j % 2 ? 0.78 : 0.42) * f.vary(0.12)
-      if (r - b < 0.25) b = r
-      f.use('stucco', 0x9b968a, 0.92 * f.vary(0.08))
-      f.box((a + b) / 2, low + j * h, z, b - a - 0.009, h - 0.009, deep + 0.012 * f.random(), 0.018)
+      // A47999: a short block at the end of each course, then long worn ones.
+      let b = a + (k ? 1.05 : j % 2 ? 0.44 : 0.37) * f.vary(0.08)
+      if (r - b < 0.3) b = r
+      f.use('stucco', 0x908979, 0.88 * f.vary(0.1))
+      f.box((a + b) / 2, low + j * h, z, b - a - 0.006, h - 0.006, deep + 0.012 * f.random(), 0.03)
       a = b
     }
   }
@@ -129,15 +130,13 @@ export function stoop(f: Form) {
   f.use('stucco', cement, 0.95)
   const mid = (post.z1 + post.z1 - parapet.deep) / 2
   coursed(f, back, post.l, mid, parapet.deep, parapet.top - 0.18)
-  f.box(
-    (back + post.l) / 2,
-    parapet.top - 0.18,
-    mid,
-    post.l - back + 0.02,
-    0.2,
-    parapet.deep + 0.05,
-    0.02,
-  )
+  // The coping is jointed.
+  const joints = [back - 0.01, back + 0.42, back + 1.12, post.l + 0.01]
+  for (let i = 0; i < 3; i++) {
+    const [a, b] = [joints[i], joints[i + 1]]
+    f.use('stucco', cement, 0.95 * f.vary(0.05))
+    f.box((a + b) / 2, parapet.top - 0.18, mid, b - a - 0.005, 0.2, parapet.deep + 0.05, 0.016)
+  }
   // The wall across the end of the landing.
   const [a, z] = [-0.8, post.z1 - parapet.deep]
   f.at(back + 0.14, 0, z, 90, () => coursed(f, a - z, 0, 0, 0.28, parapet.cross - 0.18))
