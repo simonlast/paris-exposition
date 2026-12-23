@@ -1826,6 +1826,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     shown.add(made)
     scene.add(mesh)
   }
+  let recastAt = -1
   let recasts = 0
   let atOnce = false,
     frames = 0
@@ -1868,7 +1869,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           }
       }
       held.send()
-      store?.load(4e6)
+      store?.load(4e6, 2)
       pack()
       if (views && !probe?.plain) {
         ask(views.eye, camera)
@@ -1952,8 +1953,12 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     chooser: () => chooser,
     /** Whether shadows lacked something that has come since. */
     recast() {
-      if (!views?.sun.told.short || store!.waits() || frames - recasts < 30) return false
+      const { version } = store!
+      if (!views?.sun.told.short || version === recastAt) return false
+      // While more is on its way, only now and then.
+      if (frames - recasts < (store!.waits() ? 120 : 30)) return false
       recasts = frames
+      recastAt = version
       views.sun.told.short = false
       return true
     },

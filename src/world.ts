@@ -39,6 +39,7 @@ import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
+import shadersURL from './shaders.json?url'
 import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
@@ -54,6 +55,16 @@ import { skyline } from './backdrop/index'
 import { loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
+// Draws with WebGPU. The file has the shaders that were translated when the site was built.
+// While the scene is worked on it is always behind, and then all are translated here.
+async function openCard(canvas: HTMLCanvasElement) {
+  const [{ openWebGPU }, kept] = await Promise.all([
+    import('./marquetry/webgpu.ts'),
+    import.meta.env.DEV ? undefined : fetch(shadersURL).then((r) => r.json()),
+  ])
+  return openWebGPU(canvas, { show: !probe?.unseen, kept })
+}
+
 export async function world(
   canvas: HTMLCanvasElement,
   markers?: (camera: T.PerspectiveCamera) => void,
@@ -68,9 +79,7 @@ export async function world(
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   // Draws with WebGPU. Behind this switch until it is better everywhere.
-  const over = new URLSearchParams(location.search).has('gpu')
-    ? await (await import('./marquetry/webgpu.ts')).openWebGPU(canvas, { show: !probe?.unseen })
-    : undefined
+  const over = new URLSearchParams(location.search).has('gpu') ? await openCard(canvas) : undefined
   if (probe) probe.over = over
   const renderer = new T.WebGLRenderer({
     canvas,

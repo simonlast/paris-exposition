@@ -1,10 +1,12 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
+import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection } from './glsl.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
-export type Compile = (text: string, stage: 'vertex' | 'fragment') => string
+/** Gives the WGSL of a stage, at once if it is known already. */
+export type Compile = (text: string, stage: 'vertex' | 'fragment') => string | Promise<string>
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any
 
@@ -93,6 +95,8 @@ type Program = {
   points: number[]
   groups: Map<string, GPUBindGroup>
   numbers?: GPUBindGroupLayout
+  /** How many stages are still being translated. Until then nothing is drawn with it. */
+  waits: number
   loose?: GPUBindGroup
   failed?: string
 }
@@ -158,7 +162,7 @@ export async function glOver(
   { say = console.warn, show = true }: { say?: (text: string) => void; show?: boolean } = {},
 ) {
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
-  if (!adapter) throw Error('This browser has no WebGPU')
+  if (!adapter) throw Error(noWebGPU)
   const features = (
     ['float32-filterable', 'float32-blendable', 'rg11b10ufloat-renderable'] as GPUFeatureName[]
   ).filter((f) => adapter.features.has(f))
@@ -183,7 +187,10 @@ export async function glOver(
   const once = (text: string) => {
     if (!told.has(text) && told.add(text).size < 60) say(text)
   }
-  void device.lost.then((e) => say('The card was lost: ' + e.message))
+  void device.lost.then((e) => {
+    say('The card was lost: ' + e.message)
+    if (e.reason !== 'destroyed') canvas.dispatchEvent(new Event('webglcontextlost'))
+  })
   device.addEventListener('uncapturederror', (e) => once((e as GPUUncapturedErrorEvent).error.message))
   const has = (f: string) => device.features.has(f as GPUFeatureName)
   // Software cannot always put its picture on the page. `read` works without.
@@ -794,18 +801,24 @@ export async function glOver(
     p.about = reflection
     p.sources = [vertex, fragment]
     // glslang tells only what is really used, as WebGL does.
-    const wgsl = stages.map((text, i) => compile(text, i ? 'fragment' : 'vertex'))
-    const seen = wgsl.map(reached)
-    for (const x of reflection.pictures) {
-      x.stages = 0
-      wgsl.forEach((text, i) => {
-        const v = text.match(RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`))?.[1]
-        if (v && seen[i].has(v)) x.stages |= 1 << i
-      })
+    const made = stages.map((text, i) => compile(text, i ? 'fragment' : 'vertex'))
+    const arrive = (wgsl: string[]) => {
+      const seen = wgsl.map(reached)
+      for (const x of reflection.pictures) {
+        x.stages = 0
+        wgsl.forEach((text, i) => {
+          const v = text.match(
+            RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`),
+          )?.[1]
+          if (v && seen[i].has(v)) x.stages |= 1 << i
+        })
+      }
+      reflection.pictures = reflection.pictures.filter((x) => x.stages)
+      p.stages.set('fragment', shaderOf(wgsl[1]))
+      p.stages.set('', shaderOf(wgsl[0]))
     }
-    reflection.pictures = reflection.pictures.filter((x) => x.stages)
-    p.stages.set('fragment', shaderOf(wgsl[1]))
-    p.stages.set('', shaderOf(wgsl[0]))
+    if (made.every((text) => typeof text === 'string')) arrive(made)
+    else arriving(p, Promise.all(made), arrive)
     p.data = reflection.loose.map(({ size }) => {
       const f = new Float32Array(size / 4)
       return { f, i: new Int32Array(f.buffer), dirty: true, at: 0 }
@@ -848,6 +861,16 @@ export async function glOver(
       ],
     })
   }
+  function arriving<X>(p: Program, made: Promise<X>, arrive: (made: X) => void) {
+    p.waits++
+    made.then(arrive).then(
+      () => void p.waits--,
+      (e) => {
+        p.failed = String((e as Error).message)
+        once('Program: ' + p.failed.slice(0, 600))
+      },
+    )
+  }
   const shaderOf = (code: string) => {
     const module = device.createShaderModule({ code: 'diagnostic(off,derivative_uniformity);\n' + code })
     void module.getCompilationInfo().then((i) => {
@@ -856,31 +879,25 @@ export async function glOver(
     })
     return module
   }
-  const coverStage = (p: Program) => {
-    let made = p.stages.get('cover')
-    if (!made) {
-      const { stages } = toVulkan(p.sources[0], p.sources[1], new Set(), true)
-      p.stages.set(
-        'cover',
-        (made = shaderOf(
-          compile(stages[1], 'fragment').replace(
-            /@location\(15\)( @interpolate\([^)]*\))?/,
-            '@builtin(sample_mask)',
-          ),
-        )),
-      )
-    }
-    return made
+  // A stage that is only needed for some draws. Nothing until it is translated.
+  function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl) {
+    const found = p.stages.get(key)
+    if (found) return found
+    const keep = (wgsl: string) => void p.stages.set(key, shaderOf(turn(wgsl)))
+    const made = compile(text(), key === 'cover' ? 'fragment' : 'vertex')
+    if (typeof made === 'string') keep(made)
+    else arriving(p, made, keep)
+    return p.stages.get(key)
   }
-  const vertexStage = (p: Program, cast: string[]) => {
-    const key = cast.join()
-    let made = p.stages.get(key)
-    if (!made) {
-      const { stages } = toVulkan(p.sources[0], p.sources[1], new Set(cast))
-      p.stages.set(key, (made = shaderOf(compile(stages[0], 'vertex'))))
-    }
-    return made
-  }
+  const coverStage = (p: Program) =>
+    extra(
+      p,
+      'cover',
+      () => toVulkan(p.sources[0], p.sources[1], new Set(), true).stages[1],
+      (wgsl) => wgsl.replace(/@location\(15\)( @interpolate\([^)]*\))?/, '@builtin(sample_mask)'),
+    )
+  const vertexStage = (p: Program, cast: string[]) =>
+    extra(p, cast.join(), () => toVulkan(p.sources[0], p.sources[1], new Set(cast)).stages[0])
 
   // ---------------------------------------------------------------- attributes
   const card = GPUBufferUsage
@@ -1218,7 +1235,7 @@ export async function glOver(
   function ready(mode: number) {
     const p = s.program!
     const f = s.draw
-    if (p.failed || !p.about) return
+    if (p.failed || !p.about || p.waits) return
     // Pictures first, as what they are decides the layout.
     const { about } = p
     const entries: GPUBindGroupEntry[] = []
@@ -1277,7 +1294,11 @@ export async function glOver(
     const key = `${p.id}|${mode}|${how}|${stateKey}|${feed.key}|${samples}|${f.depth?.picture.format}|${colors.map((c) => c?.picture.format)}`
     if (key !== pipelineKey || !pipeline) {
       let made = pipelines.get(key)
-      if (!made) pipelines.set(key, (made = pipelineOf(p, mode, how, colors, f, samples)))
+      if (!made) {
+        made = pipelineOf(p, mode, how, colors, f, samples)
+        if (!made) return
+        pipelines.set(key, made)
+      }
       pipeline = made
       pipelineKey = key
     }
@@ -1489,9 +1510,12 @@ export async function glOver(
     if (!written.size) written.add(0)
     const covers = samples > 1 && on.has(C.SAMPLE_ALPHA_TO_COVERAGE) && !!colors[0]
     const keepsOpacity = covers && channels(colors[0]!.picture.format) === 4
+    const vertex = vertexStage(p, feed.cast),
+      fragment = covers && !keepsOpacity ? coverStage(p) : p.stages.get('fragment')
+    if (!vertex || !fragment) return
     return device.createRenderPipeline({
       layout: layout.whole,
-      vertex: { module: vertexStage(p, feed.cast), entryPoint: 'main', buffers: feed.layout },
+      vertex: { module: vertex, entryPoint: 'main', buffers: feed.layout },
       primitive: {
         topology,
         // Pictures are kept upside down for WebGPU, so what turned left turns right.
@@ -1521,7 +1545,7 @@ export async function glOver(
           }
         : undefined,
       fragment: {
-        module: covers && !keepsOpacity ? coverStage(p) : p.stages.get('fragment')!,
+        module: fragment,
         entryPoint: 'main',
         targets: colors.map((c, i) => {
           if (!c) return null
@@ -2125,6 +2149,7 @@ export async function glOver(
         locations: new Map(),
         points: [],
         groups: new Map(),
+        waits: 0,
       }
       programs.add(p)
       return p
@@ -2151,7 +2176,9 @@ export async function glOver(
           ? (p.about?.attributes.length ?? 0)
           : k === C.LINK_STATUS
             ? !p.failed
-            : true,
+            : k === 0x91b1
+              ? !p.waits
+              : true,
     getActiveUniform: (p: Program, i: number) => p.active[i],
     getActiveAttrib(p: Program, i: number) {
       const a = p.about!.attributes[i]

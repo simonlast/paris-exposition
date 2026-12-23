@@ -93,7 +93,8 @@ function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAG
       for (let i = 0; i < order.length;) {
         const from = order[i]
         let to = from + 1
-        while (order[++i] === to) to++
+        // A call costs as much as some kilobytes, so take what lies between as well.
+        while (order[++i] - to < 16) to = order[i] + 1
         device.queue.writeBuffer(
           buffer,
           4 * page * from,
@@ -219,6 +220,7 @@ ${behind}
       if(s.state==2u){return;}
       // Rougher than was asked for, so it may cover what is in plain sight.
       if(look.solid>0u){return;}
+      atomicAdd(&tally[4],1u);
       if(s.state==0u&&atomicMax(&marks[2u*p.own-1u],look.frame)<look.frame){
         let n=atomicAdd(&tally[2],1u);
         if(n<${asks}u){
@@ -745,7 +747,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       triangles: 0,
       // Of these many went into the picture that tells what is hidden.
       hiding: 0,
+      // Steps asked for now, and pieces drawn rougher than they should be.
       missed: 0,
+      rough: 0,
       seen: 0,
       chunks: 0,
       counts: new Uint32Array(most),
@@ -761,12 +765,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
-          if (got[2] || got[1] > lists.seen || got[3] > lists.corners) told.short = true
+          if (got[4] || got[1] > lists.seen || got[3] > lists.corners) told.short = true
           Object.assign(told, {
             frame: at,
             chunks: got[0],
             seen: got[1],
             missed: got[2],
+            rough: got[4],
             triangles: got[3] / 3,
           })
           told.counts.set(got.subarray(header, header + most))

@@ -45,10 +45,12 @@ try {
       const { drawAll } = await import('/tests/marquetry/scenes.js')
       const { drawPieces } = await import('/tests/marquetry/pieces.js')
       const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
-      const draw = async (scenes) => {
+      const { keep } = await import('/src/marquetry/kept.ts')
+      let over
+      const draw = async (scenes, kept) => {
         const canvas = document.createElement('canvas')
         if (gpu) {
-          const over = await openWebGPU(canvas, { show: false })
+          over = await openWebGPU(canvas, { show: false, kept })
           return scenes(canvas, over.gl, async () => (await over.read()).rows, over.idle)
         }
         const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
@@ -59,7 +61,15 @@ try {
         }
         return scenes(canvas, gl, read, () => new Promise((done) => setTimeout(done)))
       }
-      return { ...(await draw(drawAll)), ...(await draw(drawPieces)) }
+      const all = await draw(drawAll)
+      if (gpu) {
+        // Once more with the shaders from a file, as visitors get them.
+        const again = await draw(drawAll, keep(over.shaders))
+        if (over.translating.made) console.error('Shaders missing in the file')
+        for (const name in again)
+          if (again[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
+      }
+      return { ...all, ...(await draw(drawPieces)) }
     }, gpu)
     await page.close()
     return pictures

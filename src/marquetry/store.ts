@@ -325,8 +325,12 @@ export function storeOf(
     const s = shape.taker[i]
     if (s >= 0) letGo(shape as Inner, s)
   }
-  /** Send up to so many bytes of what was asked for, what is missed most first. */
-  function load(bytes: number) {
+  /**
+   * Send up to so many bytes of what was asked for, what is missed most first, and take no
+   * longer than so many milliseconds.
+   */
+  function load(bytes: number, long = Infinity) {
+    const until = performance.now() + long
     const before = store.sent
     let full = false
     calls++
@@ -344,6 +348,7 @@ export function storeOf(
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {
+      if (long < Infinity && performance.now() > until) break
       const next = came.pop()
       if (next) {
         full = !land(next.shape, next.step, next.bytes)
