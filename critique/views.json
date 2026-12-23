@@ -25303,5 +25303,63 @@
    }
   ],
   "pictures": []
+ },
+ "CNAM-II-4": {
+  "owner": "Gardens by the bridge",
+  "matters": 3,
+  "next": "The plate has a chest-high hedge of broad leaves right across the front, with long rows of folding chairs before it. The scene has bare paving, tubs and a low box",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-34",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The plate has a chest-high hedge of broad leaves right across the front, with long rows of folding chairs before it. The scene has bare paving, tubs and a low box",
+     "Two clipped ball trees in square tubs hide the entrance. The plate shows one loose, dark crown there",
+     "The marble is thin brown squiggles and stamped fans on smooth beige. The plate has dense, mottled veining",
+     "Everything is one middle beige. In the plate brilliant walls stand against dark cornices, posts and grilles",
+     "The points under the cornice are a thin line on a flat wall. In the plate they are bold and light over a deep dark band",
+     "The white wall ends in a ruler edge that drops lower beside the window, over a blank black base"
+    ],
+    "holds": "The masses of the building, its three-step towers, the lantern, the round window and both roof gardens agree with the plate to about 3 pixels",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "two ball trees over the entrance, stamped marble"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "a thin zigzag for the saw of points, pale lantern"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "cut-sheet edge of the wall, blank black base"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "bare paving for hedge and chairs"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

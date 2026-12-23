@@ -720,6 +720,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "the flat trees and the smooth quadriga"
+      },
+      "CNAM-II-4": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "the twin ball trees at the entrance"
       }
     }
   }
