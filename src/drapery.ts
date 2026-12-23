@@ -69,8 +69,8 @@ export function drapery() {
     indices: number[] = [],
     colors: number[] = [],
     uv: number[] = []
-  const gold = new T.Color(0xead2b5),
-    shadow = new T.Color(0xb88e73)
+  const gold = new T.Color(0xcfc0a5),
+    shadow = new T.Color(0x887260)
   function section(path: T.CatmullRomCurve3, t: number) {
     const p = path.getPointAt(t)
     const tangent = path.getTangentAt(t)
