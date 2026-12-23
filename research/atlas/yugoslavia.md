@@ -13,7 +13,7 @@ Stjepan Hribar, 1925, plot 86. Code: `src/outer/yougoslavie.ts`, measures in `sr
 
 ## How it was measured
 
-The camera was solved from the drawn door, the pitch of the windows under the roof and the edges of the wall, to about 4 pixels of 2000. Heights in the drawings are above the ground.
+The camera was solved from the drawn door, the pitch of the windows under the roof and the edges of the wall, to about 4 pixels of 2000. On 23 December the camera and the place of the house were solved again together with the gallery and a window of Spain, which stand behind it: 5 pixels of 2000, a level camera 2.2 m above the ground, and the house 1.07 m west and 1.67 m south of where plan VII puts it. Heights in the drawings are above the ground.
 
 | Part | Metres |
 |---|---|

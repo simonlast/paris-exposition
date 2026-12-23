@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Scene, Vector3, MeshBasicMaterial, Matrix4, Raycaster } from 'three'
 import { group, flush } from '../src/kit.ts'
 import { maitriseTrim } from '../src/maitriseTrim.ts'
-import { maitriseGardenHeight, inMaitriseGarden, mast, terrace, thirdJar } from '../src/maitriseGarden.ts'
+import { maitriseGardenHeight, inMaitriseGarden, terrace, thirdJar } from '../src/maitriseGarden.ts'
 import { lawnNude } from '../src/sculptureSites.ts'
 
 const scene = new Scene()
@@ -26,13 +26,10 @@ test('The six edges of the garden stair and the south flight support the walking
   for (const z of [203.1, 205.2, 207.3]) {
     for (let i = 0; i < 6; i++)
       assert.ok(Math.abs(verify(43.57 + 0.3 * i, z) - ((i + 1) * 0.8) / 6) < 1e-4)
-    // The mast stands on the landing in line with the stair, with room to pass.
-    for (let x = 43.12; x < terrace.rear - 0.1; x += 0.137)
-      if (z > 204 && Math.abs(x - mast.x) < mast.reach + 0.2) continue
-      else verify(x, z)
+    // Nothing stands on the landing: the mast of June had gone by September.
+    for (let x = 43.12; x < terrace.rear - 0.1; x += 0.137) verify(x, z)
   }
-  assert.ok(inMaitriseGarden(mast.x, mast.z))
-  for (const s of [-1, 1]) assert.ok(inMaitriseGarden(mast.x + s * 1.5, mast.z + 1.5))
+  assert.ok(!inMaitriseGarden(51.6, 205.8))
   for (const x of [54.5, 54.9]) for (let z = 197; z < 235; z += 0.13) verify(x, z)
   for (const z of [197, 209, 212, 217, 230, 232.2]) assert.ok(Math.abs(verify(58.55, z) - 0.8) < 1e-5)
 })

@@ -82,6 +82,8 @@ try {
   }
   for (const name of share) {
     if (part < 2 || name !== share[0]) {
+      // Off the photo marks: the preview of one was counted as burnt out ground.
+      await page.mouse.move(1, 1)
       await page.evaluate((h) => (location.hash = h), places[name])
       await page.waitForTimeout(4000)
     }

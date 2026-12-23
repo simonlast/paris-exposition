@@ -687,21 +687,25 @@ bool officeCourt(vec2 p){
 }
 `
 
-// Smooth pale footways follow the kerb along the avenue (A47096S, A47957S) and
+// Smooth pale footways follow the kerb along the avenue by the Lambert gardens (A47096S) and
 // round the north square (A45525, A46138S). Behind them, up to the fences and
 // under the trees, the north side was trodden sand (A46151S, A46147S, A45534).
-// The islands are paved as well.
+// The islands are paved as well. From the shop of the Louvre south, pale trodden sand lay
+// behind the kerb, and frayed into the grass (A45506, A45578S, A45504S, A47957S): `verge`.
 // GLSL, from 0 to 1. It fades over about two metres, broken by noise, because
 // loose grit is always carried over such an edge.
 export const footwayGLSL = `
 float footway(vec2 p,float kerbside,float noise){
   float x=abs(p.x),stray=2.6*(noise-.5);
   float strip=1.-smoothstep(1.6,5.6,kerbside+.6*stray);
-  float south=step(98.,p.y)*step(p.y,470.)*strip*(1.-smoothstep(13.5,16.5,x+.6*stray));
+  float south=step(98.,p.y)*(1.-smoothstep(212.,218.,p.y+stray))*strip*(1.-smoothstep(13.5,16.5,x+.6*stray));
   float north=(1.-smoothstep(-69.,-66.,p.y))*strip*(1.-smoothstep(54.,64.,x+2.*stray));
   float round=0.;
 ${islands.map((i) => `  round=max(round,step(length(p-vec2(${i.x.toFixed(1)},${i.z.toFixed(1)})),${(i.r + 0.1).toFixed(2)}));`).join('\n')}
   return max(max(south,north),round);
+}
+float verge(vec2 p,float kerbside,float noise){
+  return smoothstep(212.,218.,p.y+2.6*(noise-.5))*(1.-smoothstep(478.,486.,p.y))*(1.-smoothstep(3.,7.,kerbside+2.6*(noise-.5)));
 }`
 
 // Scored slabs in the Clichy court, between the lawn and the terrace steps
