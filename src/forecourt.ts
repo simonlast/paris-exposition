@@ -233,8 +233,11 @@ export function forecourtTrees(): Planting[] {
   const trees: Planting[] = []
   // The thin tree beside the avenue in A46138S.
   trees.push({ x: -16.4, z: -192.3, height: 14.6, width: 1.02, angle: 1.1, airy: true })
-  // The cedar that spreads over the lawn in 696.
-  trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
+  // The cedars on the lawn. 696 gives the spread of the old one from above, and
+  // CCA 361426 the height of both and the open tiers of the younger.
+  const [old, young] = forecourt.cedars
+  trees.push({ x: old.x, z: old.z, height: 10.4, width: 0.72, angle: 0.4, exact: true, cedar: true })
+  trees.push({ x: young.x, z: young.z, height: 10.9, width: 0.34, angle: 2.9, exact: true, cedar: true })
   // Plan VI stops short of the gate here. Postcard 696 shows one dark mass of
   // crowns from the pavilions up to the pillars, A46338S the same crowns behind
   // the right-hand pillars. Plan VII has this trunk, and the one inside the Nacrolaque.

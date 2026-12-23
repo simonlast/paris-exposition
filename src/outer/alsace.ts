@@ -894,23 +894,23 @@ function leaded(f: Form, x: number, y: number, z: number, turn: number) {
   f.quad([x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z])
 }
 // Arched shop window with its stepped plaster reveal. Centre x, facing +z at z = 0.
-function greatWindow(f: Form, x: number, thick: number, shade = 1) {
+function greatWindow(f: Form, x: number, thick: number) {
   const outer = arch(x, 1.62, 0.73, 1.97, 3.24),
     step = arch(x, 1.46, 0.73, 1.97, 3.13),
     frame = arch(x, 1.3, 0.87, 1.97, 3.01)
-  f.use('roughcast', ochre, shade)
+  f.use('roughcast', ochre)
   reveal(f, outer, outer, 0, -0.13, true)
   for (let i = 1; i < outer.length - 1; i++) {
     const [a, b, c, d] = [outer[i], outer[i + 1], step[i + 1], step[i]]
     f.quad([a[0], a[1], -0.13], [b[0], b[1], -0.13], [c[0], c[1], -0.13], [d[0], d[1], -0.13])
   }
-  f.use('plaster', pale, 0.96 * shade)
+  f.use('plaster', pale, 0.96)
   reveal(f, step, frame, -0.13, -0.3, true)
   reveal(f, frame, frame, -0.3, -thick, true)
-  f.use('plaster', white, shade)
+  f.use('plaster', white)
   f.box(x, 0.73, -0.14, 3.3, 0.14, 0.5, 0.015)
   // Painted bars, too thin for the grain to show.
-  f.use('plaster', white, 1.02 * shade)
+  f.use('plaster', white, 1.02)
   const inner = arch(x, 1.255, 0.915, 1.97, 2.965)
   rim(f, frame, inner, -0.27, 0.09)
   const top = (u: number) => 1.97 + 1.04 * Math.sqrt(Math.max(0, 1 - (u / 1.3) ** 2))
@@ -922,12 +922,8 @@ function greatWindow(f: Form, x: number, thick: number, shade = 1) {
   ])
     f.box(x + (l + r) / 2, 1.94, -0.305, r - l, 0.045, 0.08, 0.006)
   f.use('pane', 0x9aa8a4)
-  const glass = arch(x, 1.27, 0.9, 1.97, 2.98)
-  f.slab(
-    glass.map((p) => [...p]),
-    -0.31,
-    0,
-  )
+  // One upright rectangle, so that it gets a true mirror. The wall hides its upper corners.
+  f.quad([x - 1.27, 0.9, -0.31], [x + 1.27, 0.9, -0.31], [x + 1.27, 2.98, -0.31], [x - 1.27, 2.98, -0.31])
   leaded(f, x - 0.94, 1.56, -0.36, 1)
   leaded(f, x + 0.93, 1.56, -0.36, -1)
 }
@@ -1504,26 +1500,27 @@ function rooms(f: Form) {
     lights(f, [-1.5, 4.9, 1.5, 7.2], -0.15, { transom: 6.3 })
     for (const x of [-3.6, 3.7]) lights(f, [x - 0.4, 4, x + 0.4, 6.1], -0.15, { cols: 1, bars: [1, 3] })
   })
-  // The bake of the sky does not reach this far west, so the paint of the rooms
-  // carries their shade.
+  // The light in here is traced ("House of Alsace" in src/bounceGrid.json), so all paint has
+  // its plain tone.
   const ceiling = 3.55
   // Floors and ceilings.
-  f.use('wood', 0x4d3f29)
+  f.use('wood', 0x86704e)
   for (const [x, w, z, d] of [
     [0, 18.3, -10.6, 8.5],
-    [-6.9, 4.6, -3.35, 5.95],
+    [-6.9, 4.72, -3.3, 6.05],
   ]) {
     const n = Math.round(w / 0.16)
     for (let i = 0; i < n; i++) {
-      f.paint(0x4d3f29, f.vary(0.1))
+      f.paint(0x86704e, f.vary(0.1))
       f.box(x - w / 2 + ((i + 0.5) * w) / n, 0, z, w / n - 0.003, 0.035, d)
     }
-    f.use('plaster', 0x5e5b54)
+    f.use('plaster', 0xe0dbcd)
     f.box(x, ceiling, z, w, 0.06, d)
-    f.use('wood', 0x4d3f29)
+    f.use('wood', 0x86704e)
   }
-  const cream = 0x6e6a61
-  // The south room: its north wall is panelled, as seen through the great window.
+  const cream = 0xd8d1bf
+  // The south room: its north wall is panelled, as seen through the great window. The
+  // panels are pale even through the glass (A45706S), so they keep their true tone.
   f.use('plaster', cream)
   f.box(-9.15, 0, -7.4, 0.03, ceiling, 0.01)
   f.at(-4.6, 0, -0.42, 90, () => panelling(f, -main.front - 0.1))
@@ -1532,15 +1529,15 @@ function rooms(f: Form) {
     [-8.55, -5.2],
     [-7.1, -6.4],
   ]) {
-    f.use('wood', 0x271f16)
+    f.use('wood', 0x3a2b1d)
     f.box(x, 0, z, 1.15, 2.15, 0.5, 0.012)
     f.box(x, 2.15, z, 1.25, 0.09, 0.58, 0.015)
     for (const s of [-1, 1]) {
       f.box(x + s * 0.28, 0.14, z + 0.255, 0.5, 0.75, 0.02, 0.008)
       f.box(x + s * 0.28, 1.0, z + 0.255, 0.5, 1.05, 0.02, 0.008)
     }
-    f.use('metal', 0x7a6c44)
-    for (const s of [-1, 1]) f.ball(x + s * 0.07, 1.06, z + 0.28, 0.018, 0, [0x7a6c44])
+    f.use('metal', 0xbfa865)
+    for (const s of [-1, 1]) f.ball(x + s * 0.07, 1.06, z + 0.28, 0.018, 0, [0xbfa865])
   }
   // Dividing walls beside the passage, with the wide openings of the plan.
   f.use('plaster', cream)
@@ -1548,13 +1545,13 @@ function rooms(f: Form) {
   f.box(4.95, 0, -13.2, 0.18, ceiling, 3.9)
   for (const x of [-2.4, 2.4]) {
     f.box(x, 0, -8.2, 0.5, ceiling, 0.5, 0.015)
-    f.use('wood', 0x3d301f)
+    f.use('wood', 0x6b563a)
     f.box(x, 0, -8.2, 0.54, 0.16, 0.54, 0.008)
     f.use('plaster', cream)
   }
   f.box(0, 3.05, -8.2, 9.6, 0.5, 0.42, 0.01)
   // Plain benches under the windows. The show itself was not photographed.
-  f.use('wood', 0x453822)
+  f.use('wood', 0x7a6440)
   for (const [x, z, w, d] of [
     [0, back + 1, 4, 0.45],
     [-8.75, -11.5, 0.45, 4],
@@ -1577,28 +1574,28 @@ function rooms(f: Form) {
 function panelling(f: Form, length: number) {
   const n = 3,
     w = length / n
-  f.use('plaster', 0x68645a)
-  f.box(-length / 2, 0, -0.03, length, 3.55, 0.06)
+  f.use('plaster', 0xe4ded0)
+  f.box(-length / 2, 0, -0.03, length, 3.6, 0.06)
   for (let i = 0; i < n; i++) {
     const x = -w * (i + 0.5)
-    f.use('wood', 0x32291f)
+    f.use('wood', 0x6b5e4a)
     f.box(x + w / 2 - 0.04, 0, 0.02, 0.09, 3.55, 0.05)
-    f.use('plaster', 0x706c62)
+    f.use('plaster', 0xebe6da)
     f.box(x, 0.82, 0.015, w - 0.2, 0.06, 0.05, 0.01)
     f.box(x, 2.92, 0.015, w - 0.2, 0.06, 0.05, 0.01)
     f.box(x, 3.3, 0.015, w - 0.2, 0.05, 0.05, 0.01)
     const [frame, inside] = [arch(x, 0.62, 1.02, 2.25, 2.78), arch(x, 0.55, 1.09, 2.25, 2.71)]
     rim(f, frame, inside, 0.035, 0.03)
     const [border, picture] = [arch(x, 0.45, 1.19, 2.22, 2.58), arch(x, 0.42, 1.22, 2.22, 2.55)]
-    f.use('wood', 0x53472a)
+    f.use('wood', 0xa08f62)
     rim(f, border, picture, 0.04, 0.03)
-    f.use('plaster', 0x4e4b3e)
+    f.use('plaster', 0x98937e)
     f.slab(
       picture.map((p) => [...p]),
       0.012,
       0,
     )
-    f.use('leaf', 0x52513b)
+    f.use('leaf', 0x86835f)
     for (const s of [-1, 1])
       for (let k = 0; k < 40; k++) {
         const t = k / 39
@@ -1606,10 +1603,10 @@ function panelling(f: Form, length: number) {
           [x + s * (0.74 - 0.02 * Math.sin(t * 20)), 1.1 + 1.75 * t, 0.012],
           new Vector3(0, 0.2, 1),
           0.05,
-          [0x5b5940, 0x6e6545, 0x6e5340],
+          [0x86835f, 0xa39768, 0xa37b60],
         )
       }
-    f.use('plaster', 0x615c4f)
+    f.use('plaster', 0xcfc8b6)
     const oval = ellipse(x, 0.42, 0.13, 0.2, 24)
     rim(f, oval, ellipse(x, 0.42, 0.11, 0.18, 24), 0.03, 0.02)
   }
