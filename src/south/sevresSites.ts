@@ -91,9 +91,25 @@ const grown = (list: Solid[]): Solid[] => {
 // Eight-sided roofs of the air photograph. `cut` is the corner taken off.
 export const hall = { out: 19.9, z: 0.17, long: 19.9, deep: 15.8, cut: [3.1, 2.6] }
 // The bowed ends stand out in their middle. A47092S was taken close beside one.
+// The corners are cut off, and CNAM-II-12 was taken from the wedge that leaves.
 const bowed: Solid[] = [
-  { x: 0, z: 0, w: hall.long - 0.84, d: hall.deep },
+  { x: 0, z: 0, w: hall.long - 0.84, d: hall.deep - 2 * hall.cut[1] },
+  { x: 0, z: 0, w: hall.long - 2 * hall.cut[0], d: hall.deep },
   { x: 0, z: 0, w: hall.long, d: 6.5 },
+  ...[-1, 1].flatMap((u) =>
+    [-1, 1].map((v): Solid => {
+      const [a, b] = hall.cut
+      const long = Math.hypot(a, b)
+      // A slab along the cut, 0.8 m to either side of its middle line.
+      return {
+        x: u * (hall.long / 2 - a / 2 - (0.8 * b) / long),
+        z: v * (hall.deep / 2 - b / 2 - (0.8 * a) / long),
+        w: long,
+        d: 1.6,
+        turn: -u * v * Math.atan2(b, a),
+      }
+    }),
+  ),
 ]
 // Steps before the street doors. A47092S was taken from beside them.
 const steps = (s: number): Solid[] => [{ x: s * 11, z: 0, w: 1.6, d: 6.4 }]
@@ -105,7 +121,7 @@ export const solids: Record<string, Solid[]> = {
       // Thinner than they are, because two photographers stood close: A47088S inside
       // the south piers, A45505 between two northern piers with the lens over the hedge.
       ...piers.x.map((x) => ({ x, z: v * piers.z, w: 0.55, d: 0.28 })),
-      ...[-1, 1].map((u) => ({ x: u * 8.4, z: v * 8, w: 10.5, d: 0.3 })),
+      ...[-1, 1].map((u) => ({ x: u * 6.03, z: v * 8, w: 5.75, d: 0.3 })),
       ...[-1, 1].map((u) => ({ x: u * 2.07, z: v * piers.z, w: 1.6, d: 0.28 })),
       ...[-1, 1].flatMap((u): Solid[] => {
         const at = (x0: number, x1: number, z0: number, z1: number): Solid => ({
@@ -123,8 +139,9 @@ export const solids: Record<string, Solid[]> = {
         ]
       }),
     ]),
-    // Chains, planters and the sign close the south row.
-    { x: 0, z: piers.z, w: 27.4, d: 0.28 },
+    // Chains, planters and the sign close the south row. Beside the halls one can step
+    // over the chain, as the photographer of CNAM-II-12 must have done.
+    { x: 0, z: piers.z, w: 2 * piers.x[11], d: 0.28 },
     { x: middle.x, z: middle.z, r: fountain.arm },
   ],
   '37E': [...bowed, ...steps(1)],

@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../src/matches.ts'
+import { nextStep } from './notes.mjs'
 
 const root = new URL('../', import.meta.url).pathname
 const at = (path) => join(root, path)
@@ -24,6 +25,8 @@ const grow = load('critique/grow.json')
 const sources = new Map(load('public/data/sources.json').map((s) => [s.id, s]))
 const names = new Map(comparisonViews.map((m) => [m.id, m.name]))
 const faults = []
+// Where a photograph has a note, its first remaining difference is the next step.
+for (const [id, v] of Object.entries(views)) v.todo = nextStep(id) ?? v.next
 const picture = (id, r) => `critique/pictures/${id}/${r}.webp`
 
 if (release) {
@@ -49,7 +52,14 @@ if (release) {
     const kept = views[id].pictures.filter((p) => p.release !== release)
     views[id].pictures = [...kept, { release, score: scores[id]?.score ?? null }]
   }
-  writeFileSync(at('critique/views.json'), JSON.stringify(views, null, 1) + '\n')
+  writeFileSync(
+    at('critique/views.json'),
+    JSON.stringify(views, (key, value) => (key === 'todo' ? undefined : value), 1) + '\n',
+  )
+  // When it was recorded, for the notes that nobody has read again since.
+  const times = load('critique/releases.json')
+  times[release] ??= new Date().toISOString().slice(0, 16) + 'Z'
+  writeFileSync(at('critique/releases.json'), JSON.stringify(times, null, 1) + '\n')
   console.log(`${changed.length} of ${jobs.length} views changed in ${release}`)
 }
 
@@ -125,7 +135,7 @@ pages['critique/climb.md'] = [
     ...ranked.map(([id, v], i) => {
       const now = v.pictures.at(-1)
       const link = `[${cell(names.get(id))}](views/${slug(v.owner)}.md#${id.toLowerCase()})<br>${id}`
-      return `| ${i + 1} | ${photo(id, 170, '../')} | ${drawn(id, now, 170, '../')} | ${link} | ${v.owner} | ${v.matters} × ${off(v) ?? '?'} | ${cell(v.next || v.verdicts.at(-1)?.finds[0])} |`
+      return `| ${i + 1} | ${photo(id, 170, '../')} | ${drawn(id, now, 170, '../')} | ${link} | ${v.owner} | ${v.matters} × ${off(v) ?? '?'} | ${cell(v.todo || v.verdicts.at(-1)?.finds[0])} |`
     }),
   ].join('\n'),
 ]
@@ -165,7 +175,7 @@ for (const owner of owners) {
             .join('\n\n')
         })
         .join('\n\n'),
-      v.next ? `**Next:** ${v.next}` : '',
+      v.todo ? `**Next:** ${v.todo}` : '',
     ])
   pages[`critique/views/${slug(owner)}.md`] = [`# ${owner}`, note, '[All views](../climb.md)', ...body]
 }
@@ -202,3 +212,4 @@ if (faults.length) {
 console.log(
   `${ranked.length} of ${names.size} comparisons recorded, ${grow.photos.length} photographs to locate`,
 )
+if (release) execFileSync('node', [at('tools/notes.mjs'), 'due'], { stdio: 'inherit' })

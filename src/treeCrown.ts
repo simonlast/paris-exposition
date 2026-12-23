@@ -350,6 +350,7 @@ varying vec4 vLeaf;
 varying vec3 vCrown;
 varying float vBeam;
 varying vec2 vFar;
+varying float vExit;
 #ifdef PULL
   uniform highp sampler2D blades;
   uniform highp sampler2D trees;
@@ -422,12 +423,12 @@ const begin = `
       blade3.xz=mat2(cos(turn3),sin(turn3),-sin(turn3),cos(turn3))*blade3.xz;
     }
     if(summerTime>0.){
-      // Each blade nods on its own stalk.
+      // Each blade nods on its own stalk, barely: it is a still summer day.
       float own=rank*811.;
       float quick=smoothstep(0.,.7,summerTime);
       vec3 where=(instanceMatrix*vec4(bud,1.)).xyz;
-      float gust=.25+.75*smoothstep(-.2,1.2,sin(dot(where.xz,vec2(.16,-.07))+.74*summerTime));
-      float nod=quick*gust*.22*sin(4.1*summerTime+own), roll=quick*gust*.2*sin(5.3*summerTime+own*1.7);
+      float gust=.25+.75*smoothstep(-.2,1.2,sin(dot(where.xz,vec2(-.16,.07))+.74*summerTime));
+      float nod=quick*gust*.08*sin(2.6*summerTime+own), roll=quick*gust*.075*sin(3.3*summerTime+own*1.7);
       blade3+=vec3(0.,-blade3.z*nod,blade3.y*nod+blade3.x*roll);
     }
     // A leaf that swells for its neighbours grows from the foot of its stalk,
@@ -449,6 +450,11 @@ const begin = `
   vec4 near4=max(vec4(0.),vec4(side.x,side.y,-side.x,-side.y));
   near4*=near4;
   vBeam=dot(beam,near4);
+  // The way out of the crown towards the sun.
+  vec3 girth3=vec3(1.2*crown.y,1.1*crown.z,1.2*crown.y);
+  vec3 inside=(transformed-vec3(0.,crown.x,0.))/girth3, onward=ray/stretch/girth3;
+  float a3=dot(onward,onward), b3=dot(inside,onward);
+  vExit=max(0.,(sqrt(max(0.,b3*b3-a3*(dot(inside,inside)-1.)))-b3)/a3)+1.5;
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
   vFar.y=habit>0.?fract(habit*41.7):.5;
@@ -456,10 +462,10 @@ const begin = `
   if(summerTime>0.){
     // Boughs swing slowly, further towards their ends.
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
-    float phase=dot(world.xz,vec2(.16,-.07))+.74*summerTime;
+    float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
     float gust=.16+.84*smoothstep(.35,1.45,sin(phase)+.52*sin(phase*1.43+world.z*.08));
     float limb=.2+.8*smoothstep(1.,4.5,length(transformed.xz));
-    vec3 drift=smoothstep(0.,.7,summerTime)*limb*gust*vec3(-.93,.2*sin(phase*2.1),.36)*(.045+.02*sin(phase*2.7+world.y*.6));
+    vec3 drift=smoothstep(0.,.7,summerTime)*limb*gust*vec3(.93,.2*sin(phase*2.1),-.36)*(.018+.008*sin(phase*2.7+world.y*.6));
     transformed+=(drift*place)/stretch;
   }
 `
@@ -474,10 +480,10 @@ const paint = `
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.042,.084,.024), young=vec3(.098,.168,.038);
+  vec3 old=vec3(.051,.085,.025), young=vec3(.104,.152,.049);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Conifers are darker and bluer, with fresh ends.
-  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.6,.86),vec3(.9,.95,.9),smoothstep(.35,1.,vLeaf.w)),evergreen);
+  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.6,.62,.76),vec3(.95,.93,.88),smoothstep(.35,1.,vLeaf.w)),evergreen);
   // Some trees are bluer and darker, others already yellowing.
   diffuseColor.rgb*=mix(vec3(.8,.88,.98),vec3(1.1,1.04,.92),vFar.y);
   // Each half of a leaflet slopes away from the midrib and takes the light
@@ -521,7 +527,7 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
-  float open=mix(.2,3.2,vLeaf.x);
+  float open=mix(mix(.32,.62,near),2.8,vLeaf.x);
   // Far off, the shade between the leaves is finer than the few that are drawn.
   float shaded=mix(1.,.5,smoothstep(20.,130.,vFar.x));
   open*=shaded;
@@ -530,7 +536,7 @@ const light = `
     // leaf is lit or not, which leaves flecks of sun beside deep shade. Far off
     // the few that are drawn stand for many.
     float chance=.04+.46*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
-    float beamed=mix(.03,1.,mix(smoothstep(chance-.06,chance+.06,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
+    float beamed=mix(.03,1.,mix(smoothstep(chance-.17,chance+.17,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
     float pixel=length(fwidth(vViewPosition));
     // Not worth working out in the shade or far off.
     if(near>.02 && vLeaf.y<1.5 && beamed*directLight.color.g>.02) beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam,pixel),near);
@@ -539,25 +545,29 @@ const light = `
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
     sunlight*=mix(1.,shaded,.6);
     reflectedLight.directDiffuse*=beamed*mix(1.,shaded,.6);
-    reflectedLight.directSpecular*=beamed*.6;
+    reflectedLight.directSpecular*=beamed*1.3;
+    // The wax on a leaf scatters some of the sun before it meets any green, which
+    // is why sunlit boughs look pale beside the shade under them.
+    reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.25,1.6,.45);
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.35+.06+.8*glow*behind);
+    vec3 passing=diffuseColor.rgb*vec3(1.13,1.24,.54)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.1+.06+.45*glow*behind);
   #endif
-  vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
+  vec3 green=mix(vec3(.87,1.,.7),vec3(1.),smoothstep(0.,.7,open));
   // In the shade a leaf takes its light from the gap it faces, and its foot
   // lies under the next leaf, so that no two layers are of one green.
   float upward=(vec4(normal,0.)*viewMatrix).y;
   float apart=mix(.5,1.45,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
-  reflectedLight.indirectDiffuse*=open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
+  // A leaf lets through nearly as much of the sky behind it as it sends back.
+  reflectedLight.indirectDiffuse*=1.5*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.
     // Across a street no single leaf stands out from its cluster.
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
-    vec3 through=mix(vec3(1.,1.25,.46),mix(vec3(2.7,3.3,1.3),vec3(4.7,5.6,1.9),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
+    vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.205,.205,.09)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);
@@ -569,6 +579,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     ...material.defines,
     SUN_TAPS: 5,
     CROWN_LIGHT: '.38',
+    SUN_CLEAR: 'vExit',
     ...(pull && { PULL: '' }),
   }
   material.onBeforeCompile = (shader) => {
@@ -630,7 +641,7 @@ export const crownLevels = [
 // larger leaves, so this sets how large a leaf looks: about 17 thousandths of
 // the distance at 30 m, 10 at 50 m, 6 at 100 m and 4.5 from 200 m on. Leaves
 // any larger make a far crown look like a heap of plates.
-const shares = [[4.4, 1], [7, 0.68], [12, 0.52], [20, 0.44], [32, 0.31], [50, 0.27], [85, 0.21], [150, 0.125], [210, 0.073], [300, 0.038], [600, 0.0095]]
+const shares = [[70, 1], [110, 0.21], [150, 0.125], [210, 0.073], [300, 0.038], [600, 0.0095]]
 export const crownShare = (distance: number) => {
   const i = shares.findIndex(([d]) => d > distance)
   if (i < 1) return i ? 0.0095 : 1

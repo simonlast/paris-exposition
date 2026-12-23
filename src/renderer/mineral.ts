@@ -526,6 +526,10 @@ ${soil}
         // No light is baked this far west, so the warmth that the pale walls throw back is in the paint.
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.98,.8),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
+        // Soil under the trees on the low quay west of the bridge, browner than gravel and
+        // worn paler where feet and carts went (westPlatform in landscape.ts).
+        if(!upright&&surfacePoint.y<-5.5&&surfacePoint.x<-66.&&surfacePoint.x>-222.&&surfacePoint.z<0.)
+          diffuseColor.rgb*=mix(vec3(.5,.39,.27),vec3(.74,.62,.47),smoothstep(.3,.7,.6*slowWear.b+.4*midWear.g));
       `,
         )
         .replace('#include <color_fragment>', bank ? '' : '#include <color_fragment>')

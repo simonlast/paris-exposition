@@ -53,6 +53,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Yugoslavia](yugoslavia.md) | [5 November · A47916S](../../public/photos/A47916S.jpg) | [Hribar's drawings](https://repozitorij.muo.hr/?pr=i&id=80842) |
 | [Fishmonger's kiosk](poissonnerie.md) | [Behind the Maison de Tous · A47987S](../../public/photos/A47987S.jpg) | [September, from the street · A47996S](../../public/photos/A47996S.jpg) |
 | [Clog-maker's house](sabotier.md) | [Corner with porch and balcony · A45700S](../../public/photos/A45700S.jpg) | [A45701S](../../public/photos/A45701S.jpg) |
+| [Bourgeois house and fountain](bourgeois.md) | [Bay and gable · A45441](../../public/photos/A45441.jpg) | A45436X, A45619S, A45620S, [hall, notice 00159197](https://pop.culture.gouv.fr/notice/memoire/00159197), link only |
 | [Bazaar of the Magasins réunis](bazar.md) | None that may be shown | [Notice 00159188](https://pop.culture.gouv.fr/notice/memoire/00159188), link only |
 | [Village pharmacy](pharmacie.md) | [Shop corner · A45698S](../../public/photos/A45698S.jpg) | [Morning, with the house behind · A45652XS](../../public/photos/A45652XS.jpg) |
 | [Maison de Tous](tous.md) | [September · A47987S](../../public/photos/A47987S.jpg) and [A47995](../../public/photos/A47995.jpg) | [24 September, river side · A47106S](../../public/photos/A47106S.jpg) |

@@ -111,7 +111,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45595S',
-    ev: 0.8,
+    ev: 0.3,
     name: 'French gallery · Porch in marble',
     stop: 4,
     ref: '7',
@@ -132,7 +132,7 @@ export const survey: (Match & { scope: string })[] = [
   // when the report's plan gave the true size.
   {
     id: 'A46166S',
-    ev: 0.6,
+    ev: 1.5,
     name: 'Cour des Métiers · South walk',
     stop: 5,
     ref: '1',
@@ -150,7 +150,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47122S',
-    ev: 1.3,
+    ev: 1.2,
     name: 'Cour des Métiers · Gilt reliefs',
     stop: 5,
     ref: '1',

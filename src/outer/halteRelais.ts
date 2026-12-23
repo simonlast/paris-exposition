@@ -24,7 +24,7 @@ export const relais = {
 }
 const { length: L, depth: D, floor, soffit, roof, parapet, tall, top, beam, terrace, balcony } = relais
 
-const white = 0xece7da,
+const white = 0xe1dcd0,
   cream = 0xe3dccb,
   red = 0x9c6b56,
   tile = 0x744639,

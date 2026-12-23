@@ -10,7 +10,8 @@ import { cases, fronts, panes, threads } from './shops.ts'
 // Local axes: u south, y up from the floor, d out from the face of the piers.
 const { bays, pitch, first, x: face, wall, half, ceiling, lip, top, back, end } = galerie
 const lacquer = 0x343537,
-  red = 0x7c4634,
+  // Barely lighter than the lacquer in A45572S and A47095.
+  red = 0x4a2f28,
   aisle = face - wall,
   heel = galerie.heel - face
 export type Chart = { map: T.Texture; relief: T.Texture }
@@ -109,7 +110,7 @@ function pier() {
                 const k = v * 0.014
                 return at(a - k * (a - 0.5 > 0.2 ? 1 : 0.3), y + e, d - k)
               },
-              0x7a3a28,
+              0x4a2f28,
               e > 0 ? turned : !turned,
             ),
           )
@@ -193,9 +194,9 @@ function soffit() {
   const ribs = line.slice(1)
   for (let i = 0; i < 13; i++) {
     const u = pitch / 2 + (i - 6) * 0.318
-    parts.push(run(u - 0.013, u + 0.013, ribs, 0x8a4c37, 0.007))
+    parts.push(run(u - 0.013, u + 0.013, ribs, 0x4c302a, 0.007))
   }
-  for (const u of [0.25, 0.56]) for (const s of [0, 1]) parts.push(run((s ? pitch - u : u) - 0.012, (s ? pitch - u : u) + 0.012, rear, 0x84472f, 0.006))
+  for (const u of [0.25, 0.56]) for (const s of [0, 1]) parts.push(run((s ? pitch - u : u) - 0.012, (s ? pitch - u : u) + 0.012, rear, 0x4c302a, 0.006))
   return glazed(fuse(...parts))
 }
 // Rounded dark coping, along any straight stretch one metre long.
@@ -592,7 +593,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
       relief('galerie-stub', () => glazed(fuse(sheet(1, 1, (a, b) => [a * 0.9, ceiling, -0.7 - (1 - b) * 2.5], lacquer))), s < 0 ? -0.9 : bays * pitch, y, 0, 1, 1, 1, 0xffffff)
       relief('galerie-coping', coping, s < 0 ? -end : bays * pitch, y, 0, end, 1, 1, 0xffffff)
       group(s < 0 ? -end : bays * pitch + end, y, 0, 0, () =>
-        group(0, 0, 0, s < 0 ? -90 : 90, () =>
+        group(0, 0, 0, s < 0 ? 90 : -90, () =>
           relief('galerie-coping', coping, s < 0 ? -returned : 0, 0, 0, returned, 1, 1, 0xffffff),
         ),
       )

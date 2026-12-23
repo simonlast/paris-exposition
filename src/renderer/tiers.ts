@@ -20,8 +20,7 @@ const cells = [0, 0.04, 0.1, 0.22, 0.5]
 // a sixth of its area takes a finer grid, and stays as it is when none will do.
 export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   const p = g.attributes.position.array as Float32Array,
-    n = g.attributes.normal.array as Int8Array,
-    c = g.attributes.color.array as Uint8Array,
+    { normal, color } = g.attributes,
     index = g.index!.array
   const count = p.length / 3
   const parent = new Uint32Array(count).map((_, i) => i)
@@ -126,7 +125,9 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   const seen = new Map<number, number>()
   const P: number[] = [],
     N: number[] = [],
-    C: number[] = []
+    C: number[] = [],
+    S: number[] = [],
+    seams = g.getAttribute('seams')
   const vertex = (i: number) => {
     if (to[i] >= 0) return to[i]
     const k = island[i]
@@ -140,8 +141,10 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
       const mid = (lo[k * 3 + a] + hi[k * 3 + a]) / 2 / (s[a] || 1)
       P.push(mid + (p[i * 3 + a] - mid) * grow[k])
     }
-    N.push(n[i * 4], n[i * 4 + 1], n[i * 4 + 2], 0)
-    C.push(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], 255)
+    // Read as numbers, as some shapes keep them packed and some do not.
+    N.push(...[normal.getX(i), normal.getY(i), normal.getZ(i)].map((v) => Math.round(127 * v)), 0)
+    C.push(...[color.getX(i), color.getY(i), color.getZ(i)].map((v) => Math.round(255 * v)), 255)
+    if (seams) S.push(seams.getX(i), seams.getY(i), seams.getZ(i), seams.getW(i))
     return (to[i] = P.length / 3 - 1)
   }
   const tris: number[] = []
@@ -158,6 +161,7 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   out.setAttribute('position', new T.Float32BufferAttribute(P, 3))
   out.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 4, true))
   out.setAttribute('color', new T.BufferAttribute(new Uint8Array(C), 4, true))
+  if (seams) out.setAttribute('seams', new T.Float32BufferAttribute(S, 4))
   out.setIndex(tris)
   out.name = g.name
   return out

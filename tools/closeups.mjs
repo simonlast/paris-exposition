@@ -66,7 +66,7 @@ const url = server.resolvedUrls.local[0] + 'closeups.html'
 await page.route(url, (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
 )
-// A painting is fetched and decoded when it is first drawn, so count both.
+// A painting is fetched and decoded when it is first drawn, so count all of it.
 await page.addInitScript(() => {
   window.asked = window.busy = 0
   for (const name of ['fetch', 'createImageBitmap']) {
@@ -77,6 +77,23 @@ await page.addInitScript(() => {
       return plain(...args).finally(() => window.busy--)
     }
   }
+  // Some textures arrive as plain images, for example the branches in Italy's hall.
+  const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    ...src,
+    set(value) {
+      window.asked++
+      window.busy++
+      const done = () => {
+        window.busy--
+        this.removeEventListener('load', done)
+        this.removeEventListener('error', done)
+      }
+      this.addEventListener('load', done)
+      this.addEventListener('error', done)
+      src.set.call(this, value)
+    },
+  })
 })
 const asked = () => page.evaluate(() => window.asked)
 const settled = async () => {
