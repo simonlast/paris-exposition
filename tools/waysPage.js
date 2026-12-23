@@ -1,7 +1,7 @@
 // Opens the fair as for a visitor, goes to the places of the benchmark, and hands over every
 // way of drawing that was asked for, those of the first view first.
 import { places } from '/tools/proof/views.mjs'
-import { entrance } from '/src/model.ts'
+import { entrance } from '/src/flight.ts'
 
 export async function handOver() {
   const none = () => {}

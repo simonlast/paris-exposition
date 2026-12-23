@@ -303,6 +303,8 @@ export async function world(
   const ready = Promise.all([
     prepareSurfaces(renderer, scene, camera, opening),
     prepareCasterPrograms(renderer, scene, camera),
+    // What the card has not made by now it would make again, one after the other.
+    over?.prepared,
   ])
   // The driver compiles on threads of its own. Send the shapes meanwhile, a part
   // at a time so that the poster keeps moving.
@@ -316,7 +318,7 @@ export async function world(
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
-  let [prepareRest]: [(() => Promise<void>) | undefined, unknown] = await ready
+  let [prepareRest]: [(() => Promise<void>) | undefined, ...unknown[]] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.

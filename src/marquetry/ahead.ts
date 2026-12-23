@@ -102,13 +102,18 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       used.set(key, { plain, made })
       return made
     },
-    /** Asks for what a file knows. `text` gives a shader by its name there. */
-    ahead({ layouts, ways }: Ways, text: (name: string) => string | undefined) {
+    /**
+     * Asks for what a file knows, and ends when the card has made it all. `text` gives a
+     * shader by its name there. A few at a time, as the page stands still while more is
+     * sent to the card than it can take.
+     */
+    async ahead({ layouts, ways }: Ways, text: (name: string) => string | undefined, most = 16) {
       const known = layouts.map(group)
-      return Promise.all(
-        ways.map(async (way) => {
+      const next = ways.values()
+      async function some() {
+        for (const way of next) {
           const code = [way.vertex, way.fragment].map((s) => s && text(s.module))
-          if (code[0] === undefined || (way.fragment && code[1] === undefined)) return
+          if (code[0] === undefined || (way.fragment && code[1] === undefined)) continue
           const whole = {
             ...way,
             layout: layout(way.layout.map((n) => known[n])),
@@ -116,14 +121,15 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
             ...(way.fragment ? { fragment: { ...way.fragment, module: shader(code[1]!) } } : {}),
           } as Way
           const key = JSON.stringify(tell(whole))
-          if (asked.has(key)) return
+          if (asked.has(key) || used.has(key)) continue
           asked.add(key)
           told.asked++
           // This card may lack what the other one had. Then nothing asks for it either.
           const made = await device.createRenderPipelineAsync(whole).catch(() => {})
           if (made && !used.has(key)) early.set(key, made)
-        }),
-      )
+        }
+      }
+      await Promise.all(Array.from({ length: most }, some))
     },
     /** Every way that was drawn with so far, in that order. `name` keeps a shader by a name. */
     ways: (name: (code: string) => string): Ways => ({

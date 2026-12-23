@@ -260,7 +260,7 @@ export async function glOver(
   device.addEventListener('uncapturederror', (e) => once((e as GPUUncapturedErrorEvent).error.message))
   const makes = bench(device, once)
   const { shader, group: groupLayout, layout: pipelineLayout } = makes
-  if (known) void makes.ahead(known.ways, known.text)
+  const prepared = known ? makes.ahead(known.ways, known.text) : Promise.resolve()
   const has = (f: string) => device.features.has(f as GPUFeatureName)
   // Software cannot always put its picture on the page. `read` works without.
   const shows = show ? canvas.getContext('webgpu')! : undefined
@@ -2950,6 +2950,8 @@ export async function glOver(
     device,
     count,
     makes,
+    /** Ends when the card has made what it was asked for in advance. */
+    prepared,
     read,
     idle: () => queue.onSubmittedWorkDone(),
   }

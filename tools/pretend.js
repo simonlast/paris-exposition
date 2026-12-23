@@ -33,3 +33,8 @@ for (const { prototype } of [GPURenderPassEncoder, GPURenderBundleEncoder]) {
   for (const name of ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect'])
     prototype[name] = none
 }
+// Nor does anyone look at what is sent to it, which would take 5 GB.
+for (const name of ['writeBuffer', 'writeTexture', 'copyExternalImageToTexture'])
+  GPUQueue.prototype[name] = none
+for (const name of ['dispatchWorkgroups', 'dispatchWorkgroupsIndirect'])
+  GPUComputePassEncoder.prototype[name] = none

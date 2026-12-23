@@ -28,9 +28,9 @@ const browser = await chromium.launch({
   args: [
     '--enable-unsafe-webgpu',
     '--enable-features=Vulkan',
-    '--use-webgpu-adapter=swiftshader',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
+    ...(process.platform === 'darwin'
+      ? []
+      : ['--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
     '--disable-gpu-watchdog',
   ],
 })
