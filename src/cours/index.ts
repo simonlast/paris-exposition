@@ -488,10 +488,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   const dayLit = new Set<CoursForm>(['Autriche velum', 'Autriche paper sky', 'Monaco roof light'])
   const add = (name: CoursForm, frame: T.Matrix4) => {
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name)) {
-      const mesh = new T.Mesh(
-        geometry,
-        dayLit.has(name) ? dayCloth : materials[finish],
-      )
+      const mesh = new T.Mesh(geometry, dayLit.has(name) ? dayCloth : materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
       mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
