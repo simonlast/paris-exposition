@@ -12066,6 +12066,30 @@
      "Gable step blocks are blank"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3.5,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 3
+    },
+    "kept": false,
+    "finds": [
+     "A creeper in flower runs along the whole roof. The plate has a bare edge with its row of balls and the tower's balconies in sight above it",
+     "The road is one dead charcoal under a grey sky, far darker than the brick. The plate has lit gravel with shade only near the gallery",
+     "A torn band of reflection cuts across the painted wall, and the pillars have greenish, glowing sides",
+     "The door is a blank brown slab. The plate shows a glazed door with panels",
+     "The wine tower sits too low",
+     "The steps of the gable are blank, where the plate has a carving on each"
+    ],
+    "holds": "The deep shade under the roof, the slates of the end pavilion and the chairs, which face as in the plate"
    }
   ],
   "pictures": [

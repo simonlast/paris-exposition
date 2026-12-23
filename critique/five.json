@@ -884,6 +884,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "waxy carving and new-looking masonry"
+      },
+      "A45557S": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.5,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "the charcoal road under a grey sky"
       }
     }
   }
