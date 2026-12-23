@@ -149,7 +149,11 @@ const launch = () =>
 
 // Runs before the page's own scripts.
 function prepare({ flags, finer, soft }) {
-  for (const flag of flags) window.renderProbe[flag] = true
+  for (const flag of flags) {
+    // +error:1 gives a number, and a plain +anew says yes.
+    const [name, value] = flag.split(':')
+    window.renderProbe[name] = value === undefined ? true : Number(value)
+  }
   if (finer) {
     window.proofFiner = finer
     // Many moved pictures a pixel can hold sharper textures than one frame may show.

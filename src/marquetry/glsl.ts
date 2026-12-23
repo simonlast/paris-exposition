@@ -259,17 +259,51 @@ const isDeep = (text: string, at: number) => {
   return deep > 0
 }
 
+/** Reads pictures and measures change as if pixels were smaller. */
+function sharper(text: string, finer: number) {
+  const bias = Math.log2(finer).toFixed(4)
+  const more: [at: number, text: string][] = []
+  for (const { index, 0: call } of text.matchAll(/\btexture\s*\(/g)) {
+    let deep = 1,
+      parts = 1,
+      at = index + call.length
+    // A picture that compares has no choice of steps.
+    if (/^\s*\w*Shadow\b/.test(text.slice(at, at + 40))) continue
+    for (; deep; at++) {
+      if (text[at] === '(') deep++
+      else if (text[at] === ')') deep--
+      else if (text[at] === ',' && deep === 1) parts++
+    }
+    more.push([at - 1, parts > 2 ? `+(${bias})` : `,${bias}`])
+  }
+  let made = '',
+    from = 0
+  for (const [at, words] of more.sort((a, b) => a[0] - b[0])) {
+    made += text.slice(from, at) + words
+    from = at
+  }
+  const by = finer.toFixed(4)
+  return (
+    `#define dFdx(p) (${by}*dFdx(p))\n#define dFdy(p) (${by}*dFdy(p))\n#define fwidth(p) (${by}*fwidth(p))\n` +
+    made +
+    text.slice(from)
+  )
+}
+
 /** Both stages of a program as Vulkan would have them, and what they ask for. The
  *  attributes in `whole` arrive as whole numbers and become fractions here. A plus
  *  behind the name means that they have no sign. `covers`: the opacity of the first
  *  output chooses how many of the four samples are drawn. The card does that itself, but
  *  in WebGPU only for a picture that keeps opacity. The mask leaves at place 15, and has
- *  to be named the sample mask in WGSL, which naga cannot do. */
+ *  to be named the sample mask in WGSL, which naga cannot do.
+ *  `finer`: how wide a pixel shown is, next to one drawn. When a picture is put together
+ *  from several coarser ones, each has to look as sharp as the whole will be. */
 export function toVulkan(
   vertex: string,
   fragment: string,
   whole: ReadonlySet<string> = new Set(),
   covers = false,
+  finer = 1,
 ) {
   const reflection: Reflection = {
     attributes: [],
@@ -500,6 +534,7 @@ export function toVulkan(
           .map(([, n]) => `#define ${bare(n)} (${bare(n)}_b!=0)`)
           .join('\n')}\n`
       : ''
+    if (stage && finer !== 1) s = sharper(s, finer)
     const structsFirst = [...head].sort((a, b) => +/^struct/.test(b) - +/^struct/.test(a))
     // Which draw it is comes from here when copies have attributes of their own, as
     // those are then counted from the first.

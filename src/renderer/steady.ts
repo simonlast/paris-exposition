@@ -12,7 +12,7 @@ export const squeezing = `
 // out as the eye moves. The scene stands still, so the depth of a pixel tells
 // where it was in the frame before. Blend with what was seen there.
 // The alpha channel holds the contact shade, which is steadied the same way.
-export function steadyPass(shared: Record<string, T.IUniform>, contactShade: string) {
+export function steadyPass(shared: Record<string, T.IUniform>, contactShade: string, share = 1) {
   const make = () =>
     new T.WebGLRenderTarget(1, 1, {
       type: T.HalfFloatType,
@@ -27,6 +27,8 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
     // From this frame's clip space to that of the last one.
     back: { value: new T.Matrix4() },
     fresh: { value: 1 },
+    // Whether the eye has moved since the last frame.
+    moves: { value: 1 },
   }
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -37,7 +39,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 st;uniform sampler2D frame,past;uniform highp sampler2D zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;
-   uniform highp mat4 back;uniform float fresh;
+   uniform highp mat4 back;uniform float fresh,moves;uniform vec2 shift;
    ${squeezing}
    // A sharp cubic in five reads. A plain one blurs a little more each frame.
    vec3 seen(vec2 u,vec2 size){
@@ -53,32 +55,38 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
    }
    ${contactShade}
    void main(){
-    float dim=settled();
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(frame,0)-1;
+    ivec2 last=textureSize(frame,0)-1;
+    ${share < 1 ? 'vec2 q=st*vec2(last+1)+shift;ivec2 at=clamp(ivec2(q),ivec2(0),last);' : 'ivec2 at=ivec2(gl_FragCoord.xy);'}
+    float dim=settled(at);
     vec3 here=squeeze(texelFetch(frame,at,0).rgb);
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
     // The nearest surface around the pixel, so that an edge moves with what
     // stands in front.
-    vec3 sum=vec3(0.),square=vec3(0.);
+    vec3 sum=vec3(0.),square=vec3(0.),close=vec3(0.);
+    float weight=0.;
     float z=1.;
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
      ivec2 p=clamp(at+ivec2(i,j),ivec2(0),last);
      vec3 c=squeeze(texelFetch(frame,p,0).rgb);
      sum+=c;square+=c*c;
+     ${share < 1 ? `vec2 off=(vec2(p)+.5-q)*${(1 / share).toFixed(4)};float w=exp(-2.*dot(off,off));close+=w*c;weight+=w;` : ''}
      z=min(z,texelFetch(zBuffer,p,0).x);
     }
+    ${share < 1 ? 'here=close/max(weight,1e-4);' : ''}
     vec4 was=back*vec4(st*2.-1.,z*2.-1.,1.);
     vec2 u=was.xy/was.w*.5+.5;
     if(was.w<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
-    vec3 mean=sum/9.,spread=sqrt(max(vec3(0.),square/9.-mean*mean))*1.25;
-    vec3 old=squeeze(seen(u,vec2(last+1)));
+    vec3 mean=sum/9.,spread=sqrt(max(vec3(0.),square/9.-mean*mean))*${share < 1 ? 'mix(4.,1.25,moves)' : '1.25'};
+    vec3 old=squeeze(seen(u,vec2(textureSize(past,0))));
     // What the surroundings do not show was hidden or has moved.
     vec3 away=(old-mean)/max(spread,vec3(1e-4));
     old=mean+(old-mean)/max(1.,max(away.x<0.?-away.x:away.x,max(abs(away.y),abs(away.z))));
     float held=clamp(textureLod(past,u,0.).a,dim-.35,dim+.35);
-    gl_FragColor=vec4(expand(mix(old,here,.16)),mix(held,dim,.16));
+    // A pixel that this frame hit only from the side changes less.
+    float part=${share < 1 ? 'mix(.07,.16,moves)*min(1.,weight*1.2)' : '.16'};
+    gl_FragColor=vec4(expand(mix(old,here,part)),mix(held,dim,part));
    }`,
     }),
   )
@@ -115,6 +123,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
         .premultiply(before)
       uniforms.past.value = past.texture
       uniforms.fresh.value = Number(!known)
+      uniforms.moves.value = Number(!before.equals(view))
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.

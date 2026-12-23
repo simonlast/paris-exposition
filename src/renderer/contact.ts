@@ -3,6 +3,8 @@ import * as T from 'three'
 import { squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
+import { shiftOf, viewShare } from './viewShare.ts'
+import type { Card } from '../marquetry/gl.ts'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
@@ -24,8 +26,8 @@ const contactShade = `
    // Average the block of four by four in which every turn of the samples occurs
    // once. On a flat face one over the depth is linear across the screen. A pixel
    // off the plane of this one lies on another face and stays out.
-   float settled(){
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(shade,0)-1;
+   float settled(ivec2 at){
+    ivec2 last=textureSize(shade,0)-1;
     vec2 here=texelFetch(shade,at,0).xy;
     if(here.y<1./160.)return 1.;
     float l=here.y-texelFetch(shade,max(at-ivec2(1,0),ivec2(0)),0).y;
@@ -101,6 +103,10 @@ export function contactPass() {
     ray: { value: new T.Vector4() },
     depth: { value: new T.Vector2() },
     pixels: { value: new T.Vector2() },
+    // The size of a pixel on the page, where the view is drawn with fewer.
+    shown: { value: new T.Vector2() },
+    // By how much of a pixel this frame is shifted.
+    shift: { value: new T.Vector2() },
     focal: { value: 1 },
     strength: { value: 1 },
     gain: { value: 1 },
@@ -125,7 +131,7 @@ export function contactPass() {
   flat out float iris;flat out vec3 glare;
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
-   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
+   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,shown;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession,crisp;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
@@ -197,8 +203,8 @@ export function contactPass() {
      // Reading the last frame between its pixels softens the picture a little.
      // The result stays between its neighbours, or every leaf before the sky
      // gets a black rim.
-     vec3 e=squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb);
-     vec3 n=squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb);
+     vec3 e=squeeze(textureLod(steady,st+vec2(shown.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(shown.x,0.),0.).rgb);
+     vec3 n=squeeze(textureLod(steady,st+vec2(0.,shown.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,shown.y),0.).rgb);
      vec3 c=squeeze(source);
      vec3 side=.25*(e+w+n+s);
      // Paintings, letters and carving take more than grass, which would sparkle.
@@ -210,7 +216,7 @@ export function contactPass() {
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=mix(walk>0.?held.a:settled(),1.,lit*.7);
+     rgb*=mix(walk>0.?held.a:settled(ivec2(gl_FragCoord.xy)),1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
@@ -431,7 +437,9 @@ export function contactPass() {
     faced.copy(camera.quaternion)
     uniforms.lapse.value = jumped ? -1 : dt
   }
-  const steady = steadyPass(uniforms, contactShade)
+  const wide = viewShare()
+  let frames = 0
+  const steady = steadyPass(uniforms, contactShade, wide)
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -459,7 +467,10 @@ export function contactPass() {
     uniforms.strength.value = strength
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
-    const { width, height } = renderer.domElement
+    const full = renderer.domElement
+    const share = walk ? wide : 1
+    const width = Math.ceil(full.width * share),
+      height = Math.ceil(full.height * share)
     // Only the near-field contact pass samples the resolved depth.
     target.resolveDepthBuffer = strength > 0
     target.setSize(width, height)
@@ -469,9 +480,16 @@ export function contactPass() {
     uniforms.ray.value.set(2 * m[0], 2 * m[5], m[12] - m[0], m[13] - m[5])
     uniforms.depth.value.set(2 * m[11], m[15] - m[11])
     uniforms.pixels.value.set(1 / width, 1 / height)
+    uniforms.shown.value.set(1 / full.width, 1 / full.height)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
+    if (share < 1) {
+      const [x, y] = shiftOf(frames++)
+      uniforms.shift.value.set(x, y)
+      ;(gl.getExtension('MARQUETRY_card') as Card | null)?.shift(x, y, width, height)
+    }
     renderStatic(renderer, scene, camera)
+    if (share < 1) (gl.getExtension('MARQUETRY_card') as Card | null)?.shift(0, 0, 0, 0)
     probe?.end()
     probe?.begin('contact', gl)
     if (strength > 0) {
@@ -498,7 +516,7 @@ export function contactPass() {
     eyes.reverse()
     // A photograph is compared as a single exact frame.
     if (walk) {
-      uniforms.steady.value = steady.render(renderer, camera, width, height)
+      uniforms.steady.value = steady.render(renderer, camera, full.width, full.height)
       uniforms.crisp.value = steady.crisp()
     } else {
       steady.reset()

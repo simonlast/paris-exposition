@@ -48,6 +48,7 @@ import { joinParts } from './renderer/joined'
 import { cutters } from './marquetry/shape'
 import { keepPictures } from './renderer/keep'
 import { contactPass } from './renderer/contact'
+import { viewShare } from './renderer/viewShare.ts'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
@@ -62,7 +63,7 @@ async function openCard(canvas: HTMLCanvasElement) {
     import('./marquetry/webgpu.ts'),
     import.meta.env.DEV ? undefined : fetch(shadersURL).then((r) => r.json()),
   ])
-  return openWebGPU(canvas, { show: !probe?.unseen, kept })
+  return openWebGPU(canvas, { show: !probe?.unseen, kept, finer: viewShare() })
 }
 
 export async function world(

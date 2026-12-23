@@ -46,6 +46,7 @@ export type Card = {
   device: GPUDevice
   epoch(): number
   submit(): void
+  shift(x: number, y: number, width: number, height: number): void
   encoder(): GPUCommandEncoder
   after(then: () => void): void
   textureOf(picture: WebGLTexture): GPUTexture
@@ -182,7 +183,11 @@ const texelBytes = (format: GPUTextureFormat) =>
 export async function glOver(
   canvas: HTMLCanvasElement,
   compile: Compile,
-  { say = console.warn, show = true }: { say?: (text: string) => void; show?: boolean } = {},
+  {
+    say = console.warn,
+    show = true,
+    finer = 1,
+  }: { say?: (text: string) => void; show?: boolean; finer?: number } = {},
 ) {
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
   if (!adapter) throw Error(noWebGPU)
@@ -577,6 +582,8 @@ export async function glOver(
   const s = {
     viewport: [0, 0, canvas.width, canvas.height],
     scissor: [0, 0, canvas.width, canvas.height],
+    /** By how much of a pixel a view of this size is drawn to the side. */
+    shift: { x: 0, y: 0, width: 0, height: 0 },
     color: [0, 0, 0, 0],
     depth: 1,
     stencil: 0,
@@ -824,7 +831,7 @@ export async function glOver(
     const [vertex, fragment] = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
       (t) => p.shaders.find((x) => x.type === t)!.text,
     )
-    const { stages, reflection } = toVulkan(vertex, fragment)
+    const { stages, reflection } = toVulkan(vertex, fragment, undefined, false, finer)
     p.about = reflection
     p.sources = [vertex, fragment]
     // glslang tells only what is really used, as WebGL does.
@@ -922,7 +929,7 @@ export async function glOver(
     extra(
       p,
       'cover',
-      () => toVulkan(p.sources[0], p.sources[1], new Set(), true).stages[1],
+      () => toVulkan(p.sources[0], p.sources[1], new Set(), true, finer).stages[1],
       (wgsl) => wgsl.replace(/@location\(15\)( @interpolate\([^)]*\))?/, '@builtin(sample_mask)'),
     )
   const vertexStage = (p: Program, cast: string[]) =>
@@ -1438,7 +1445,8 @@ export async function glOver(
     }
     if (set.view !== s.viewport) {
       const [x, y, w, h] = s.viewport
-      pass.setViewport(x, y, w, h, 0, 1)
+      const its = w === s.shift.width && h === s.shift.height
+      pass.setViewport(its ? x + s.shift.x : x, its ? y + s.shift.y : y, w, h, 0, 1)
       set.view = s.viewport
     }
     const scissor = on.has(C.SCISSOR_TEST) ? s.scissor : everything
@@ -1989,6 +1997,12 @@ export async function glOver(
       /** Goes up when what was asked of the card so far has been handed over. */
       epoch: () => epoch,
       submit,
+      /** Draw views of this size a part of a pixel to the side, until told otherwise.
+       *  Others, such as those from the sun, stay where they are. */
+      shift(x: number, y: number, width: number, height: number) {
+        s.shift = { x, y, width, height }
+        s.viewport = [...s.viewport]
+      },
       /** Where the work that belongs before the next draw is written down. */
       encoder() {
         endPass()
