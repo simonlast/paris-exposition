@@ -1948,7 +1948,20 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 5. The lettering of the entrance slab is almost invisible and the chains are too heavy
 6. The beds are separate clumps of small repeated leaves with few blooms
 
-**Next:** The veins of the marble look like scattered squiggles, without joints between the slabs.
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Sunlit and shaded stone are nearly the same beige, under a flat mauve-grey sky
+2. The undersides of the arches glow orange and look like wood
+3. The ground is coarse, even grit like a carpet
+4. The veins of the marble are repeated worms, without joints
+5. The bushes stand thin and apart, with the wall showing between them; the photograph has one dense row
+6. The flutes and scrolls of the urns are ruler-even and look printed
+7. The bronze children are waxy
+8. The skyline behind is a hard cut-out
+
+**Next:** Sunlit and shaded stone are nearly the same beige, under a flat sky.
 
 ## A45501S
 
