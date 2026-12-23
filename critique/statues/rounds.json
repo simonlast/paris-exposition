@@ -240,17 +240,17 @@
     "animal": true
   },
   "court-garland": {
-    "shape": "f3183966b8c9ffec",
+    "shape": "5640c166e0b78f75",
     "verdict": "pass",
-    "bad": 1.5,
-    "worst": "14: her raised hand is a square stump from the front; the back slab is one even texture",
-    "date": "2026-12-23",
+    "bad": 2,
+    "worst": "14: the raised upper arm is short and swells round a dark slit; best of four sheets for a fresh critic",
     "human": true,
     "ratios": {
       "plate": "A47965S",
       "head": [14.4, 14.3],
       "headWidth": [12.9, 13.3]
-    }
+    },
+    "date": "2026-12-23"
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
