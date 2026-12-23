@@ -1,3 +1,4 @@
+import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { letters } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
@@ -527,129 +528,109 @@ function canopy(f: Form) {
   }
 }
 
-// The bell tower. Its faces lean in to three rolled ribs at the top. Sheets of cladding
-// leave a fine joint at every course.
+// The bell tower. Its faces lean in to three rolled ribs at the top.
 export function bellTower(f: Form) {
-  const levels: { y: number; inset: number }[] = []
-  for (let y = tower[0][0]; y <= 19.8 + 1e-6; y += 0.2) levels.push({ y, inset: 0 })
-  const joint = 0.94
-  for (let y = 7.9; y < 19.5; y += joint)
-    levels.push(
-      { y: y - 0.0001, inset: 0 },
-      { y: y + 0.0009, inset: 0.005 },
-      { y: y + 0.006, inset: 0.005 },
-      { y: y + 0.0069, inset: 0 },
-    )
-  for (const y of [slot.foot, slot.top])
-    levels.push({ y: y - 0.001, inset: 0 }, { y: y + 0.001, inset: 0 })
-  levels.sort((a, b) => a.y - b.y)
-  const loop = ({ y, inset }: { y: number; inset: number }): XYZ[] => {
-    const [h, near, far] = towerAt(y).map((v, k) => v - (k === 2 ? -inset : inset))
+  const top = tower[tower.length - 1][0]
+  const levels: number[] = [slot.foot, slot.top].flatMap((y) => [y - 0.001, y + 0.001])
+  for (let y = tower[0][0]; y < top - 0.05; y += 0.2) levels.push(y)
+  levels.push(top)
+  levels.sort((a, b) => a - b)
+  const turns = 9
+  const loop = (y: number): XYZ[] => {
+    const [h, near, far] = towerAt(y)
     const r = Math.min(0.3 * h + 0.06, 0.42 * (near - far))
-    const o: XYZ[] = []
-    const corner = (cx: number, cz: number, from: number) => {
-      for (let i = 0; i <= 5; i++) {
-        const a = from + (i * Math.PI) / 10
-        o.push([cx + r * Math.cos(a), y, cz + r * Math.sin(a)])
-      }
-    }
-    // Round from the slot at the front to the right, back, left and front again.
-    const inside = y > slot.foot && y < slot.top
     const m = Math.min(slot.half, h - r)
-    o.push([m, y, near])
-    // Clockwise from above.
+    // Round from the slot at the front to the right, back, left and front again.
+    const o: XYZ[] = [[m, y, near]]
     for (const [cx, cz, a] of [
       [h - r, near - r, Math.PI / 2],
       [h - r, far + r, 0],
       [-h + r, far + r, -Math.PI / 2],
       [-h + r, near - r, -Math.PI],
-    ]) {
-      const part: XYZ[] = []
-      const keep = o.splice(0)
-      corner(cx, cz, a - Math.PI / 2)
-      part.push(...o.splice(0).reverse())
-      o.push(...keep, ...part)
-    }
+    ])
+      for (let i = 0; i <= turns; i++) {
+        const t = a - (i * Math.PI) / 2 / turns
+        o.push([cx + r * Math.cos(t), y, cz + r * Math.sin(t)])
+      }
     o.push([-m, y, near])
-    const d = inside ? near - slot.deep : near
+    const d = y > slot.foot && y < slot.top ? near - slot.deep : near
     o.push([-m, y, d], [m, y, d], [m, y, near])
     return o
   }
   const shade = worn(33, 7)
-  for (let j = 1; j < levels.length; j++) {
-    const [a, b] = [loop(levels[j - 1]), loop(levels[j])]
-    const dim = levels[j].inset || levels[j - 1].inset ? 0.88 : 1
-    for (let i = 1; i < a.length; i++) {
-      const [p, q, r, s] = [a[i - 1], a[i], b[i], b[i - 1]]
-      const well = i === a.length - 2 && levels[j].y > slot.foot && levels[j].y < slot.top
-      f.use('plaster', well ? 0x3a3733 : white, well ? 1 : 1.04 * dim * shade(p[0] + p[2], p[1]))
-      f.quad(p, q, r, s)
-    }
+  const rows = levels.map(loop)
+  const outside = 4 * (turns + 1) + 1
+  // The shaft is one smooth skin, so its light turns without facets.
+  const [u, v] = [new Vector3(), new Vector3()]
+  const normal = (j: number, i: number) => {
+    const [p, q] = [rows[j][Math.max(0, i - 1)], rows[j][Math.min(outside, i + 1)]]
+    const [r, s] = [rows[Math.max(0, j - 2)][i], rows[Math.min(rows.length - 1, j + 2)][i]]
+    u.set(q[0] - p[0], q[1] - p[1], q[2] - p[2])
+    v.set(s[0] - r[0], s[1] - r[1], s[2] - r[2])
+    return new Vector3().crossVectors(u, v).normalize()
   }
+  for (let j = 1; j < rows.length; j++)
+    for (let i = 1; i < rows[j].length; i++) {
+      const [p, q, r, s] = [rows[j - 1][i - 1], rows[j - 1][i], rows[j][i], rows[j][i - 1]]
+      const well = i === outside + 2 && levels[j] > slot.foot && levels[j] < slot.top
+      f.use('plaster', well ? 0x3a3733 : white, well ? 1 : 1.04 * shade(p[0] + p[2], p[1]))
+      if (i > outside) f.quad(p, q, r, s)
+      else {
+        const [a, b, c, d] = [normal(j - 1, i - 1), normal(j - 1, i), normal(j, i), normal(j, i - 1)]
+        f.tri(p, q, r, [a, b, c])
+        f.tri(p, r, s, [a, c, d])
+      }
+    }
   crownOfRibs(f)
   carillon(f)
   for (const s of both) shoulderRib(f, s)
 }
-// Three slim ribs stand on the front and sides of the shaft and curl over at the top.
+// One rib on each front corner of the shaft and a lower one between them. Each rolls
+// forward at its head, and the shaft closes in a round cap behind.
 function crownOfRibs(f: Form) {
-  f.use('plaster', white, 1.05)
-  const rib = (x: number, z: number, from: number, top: number, r: number, way: number) => {
+  const rib = (x: number, z: number, from: number, top: number, r: number) => {
     const line: XYZ[] = []
-    for (let i = 0; i <= 12; i++) line.push([x, from + ((top - r * 1.6 - from) * i) / 12, z])
-    // The head rolls forward like a fern.
-    for (let i = 1; i <= 12; i++) {
-      const a = (i / 12) * Math.PI * 1.35
-      const q = r * 1.5 * (1 - 0.35 * (i / 12))
-      line.push([
-        x + way * q * (1 - Math.cos(a)),
-        top - r * 1.6 + q * Math.sin(a) * 1.05,
-        z + 0.5 * q * (1 - Math.cos(a)),
-      ])
+    const neck = top - r * 1.9
+    for (let i = 0; i <= 14; i++) line.push([x, from + ((neck - from) * i) / 14, z])
+    for (let i = 1; i <= 14; i++) {
+      const a = (i / 14) * Math.PI * 1.3
+      const q = r * 1.05 * (1 - 0.3 * (i / 14))
+      line.push([x, neck + q * Math.sin(a), z + q * (1 - Math.cos(a))])
     }
-    f.tube(line, (t) => r * (t < 0.12 ? 0.35 + 5.4 * t : t > 0.62 ? 1.15 : 1), 10)
-    f.at(x + way * r * 1.6, top - r * 1.75, z + r * 0.8, 0, () => knob(f, r * 1.25))
+    f.use('plaster', white, 1.05)
+    f.tube(line, (t) => r * Math.min(1, 0.12 + 6 * t), 14)
+    f.use('plaster', ink)
+    f.at(x, neck - 0.02, z + r * 1.05, 0, () => knob(f, r * 0.42))
   }
-  rib(-0.29, 0.1, 16.9, 20.62, 0.1, -1)
-  rib(0.29, 0.1, 16.9, 20.62, 0.1, 1)
-  rib(0, 0.3, 16.9, 19.05, 0.085, 1)
-  // The shaft itself closes in a round cap between them.
-  const [h, near, far] = towerAt(19.8)
+  for (const s of both) rib(s * 0.3, 0.14, 16.45, 18.95, 0.13)
+  rib(0, 0.3, 15.62, 17.5, 0.105)
+  const y0 = tower[tower.length - 1][0]
+  const [h, near, far] = towerAt(y0)
   const m = (near + far) / 2,
     d = (near - far) / 2
-  const n = 20
+  const n = 28
   const at = (i: number, k: number): XYZ => {
     const a = (i * 2 * Math.PI) / n,
-      e = (k / 5) * (Math.PI / 2)
+      e = (k / 7) * (Math.PI / 2)
     const pow = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), 0.62)
     return [
       h * pow(Math.sin(a)) * Math.cos(e),
-      19.79 + 0.72 * Math.sin(e),
+      y0 - 0.01 + 0.4 * Math.sin(e),
       m + d * pow(Math.cos(a)) * Math.cos(e),
     ]
   }
-  for (let k = 0; k < 5; k++)
+  f.use('plaster', white, 1.04)
+  for (let k = 0; k < 7; k++)
     for (let i = 0; i < n; i++) f.quad(at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1))
-  f.use('plaster', white, 1.02)
-  for (const s of both)
-    for (const y of [19.65, 18.2])
-      f.tube(
-        Array.from({ length: 9 }, (_, i): XYZ => {
-          const a = (i / 8) * Math.PI
-          const [hh, nn, ff] = towerAt(y)
-          return [s * (hh - 0.06 + 0.075 * Math.sin(a)), y, ff + 0.08 + ((nn - ff - 0.1) * i) / 8]
-        }),
-        0.018,
-        6,
-      )
 }
 // Bells on their beams in the slot, with the hammers that show in A47996S.
 function carillon(f: Form) {
-  const n = 8
+  const n = 15
   for (let i = 0; i < n; i++) {
-    const y = 12.95 + i * 0.5
+    const y = 12.95 + i * 0.185
     const [, near] = towerAt(y)
     const z = near + 0.06
-    const r = 0.17 - i * 0.012
+    const r = 0.078 - i * 0.0022
     f.use('metal', 0x35322d)
     f.box(0, y + r * 1.32, z - 0.12, 2 * slot.half + 0.02, 0.05, 0.06, 0.004)
     f.use('metal', 0x6d5b37)
@@ -670,8 +651,8 @@ function carillon(f: Form) {
       ),
     )
     f.use('metal', ink)
-    f.bar([0.05, y + 0.08, z + 0.02], [0.05, y + 0.1, z + 0.3], 0.022)
-    f.at(0.05, y + 0.1, z + 0.3, 0, () => knob(f, 0.034))
+    f.bar([0.05, y + 0.08, z + 0.02], [0.05, y + 0.1, z + 0.17], 0.014)
+    f.at(0.05, y + 0.1, z + 0.17, 0, () => knob(f, 0.026))
   }
   // Raised edges of the slot, studded like the hood.
   for (const s of both) {
@@ -688,13 +669,13 @@ function carillon(f: Form) {
   f.use('metal', 0x4a4640)
   f.tube(
     [
-      [0, 15.05, towerAt(15)[1]],
-      [0, 17.95, 1.35],
+      [0, 14.65, towerAt(14.65)[1]],
+      [0, 16.6, 1.19],
     ],
     0.022,
     7,
   )
-  f.bar([0, 15.95, towerAt(16)[1] + 0.02], [0, 15.9, 0.52], 0.02)
+  f.bar([0, 15.4, towerAt(15.4)[1] + 0.02], [0, 15.34, 0.68], 0.02)
 }
 // The fluted post that grows out of each shoulder of the tower, with a pierced knob.
 function shoulderRib(f: Form, s: number) {

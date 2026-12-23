@@ -80,29 +80,40 @@ export const tower = [
   [7.2, 2.98, -0.36, -2.0],
   [8, 2.76, -0.3, -1.93],
   [9, 2.48, -0.2, -1.82],
-  [10, 2.17, -0.08, -1.68],
-  [11, 1.84, 0.06, -1.55],
-  [12, 1.53, 0.2, -1.4],
-  [13, 1.29, 0.3, -1.28],
-  [14, 1.06, 0.3, -1.15],
-  [15, 0.88, 0.26, -1.0],
-  [16, 0.73, 0.23, -0.88],
-  [17, 0.6, 0.2, -0.78],
-  [18, 0.5, 0.2, -0.68],
-  [19, 0.43, 0.22, -0.6],
-  [19.8, 0.4, 0.26, -0.54],
+  [10, 2.17, -0.08, -1.6],
+  [11, 1.84, 0.06, -1.38],
+  [12, 1.53, 0.2, -1.12],
+  [13, 1.29, 0.3, -0.92],
+  [14, 1.06, 0.3, -0.75],
+  [15, 0.88, 0.26, -0.58],
+  [16, 0.73, 0.23, -0.45],
+  [17, 0.6, 0.2, -0.35],
+  [18, 0.49, 0.2, -0.27],
+  [18.5, 0.46, 0.22, -0.22],
 ] as const
+// A smooth curve through the rows.
 export const towerAt = (y: number) => {
-  for (let i = 1; i < tower.length; i++)
-    if (y <= tower[i][0]) {
-      const [a, b] = [tower[i - 1], tower[i]]
-      const t = (y - a[0]) / (b[0] - a[0])
-      return [1, 2, 3].map((k) => a[k] + t * (b[k] - a[k])) as [number, number, number]
-    }
-  return tower[tower.length - 1].slice(1) as [number, number, number]
+  const last = tower.length - 1
+  const at = Math.min(tower[last][0], Math.max(tower[0][0], y))
+  let i = 1
+  while (i < last && at > tower[i][0]) i++
+  const row = (k: number) => tower[Math.min(last, Math.max(0, k))]
+  const [a, b, c, d] = [row(i - 2), row(i - 1), row(i), row(i + 1)]
+  const step = c[0] - b[0],
+    t = (at - b[0]) / step
+  return [1, 2, 3].map((k) => {
+    const [m, n] = [
+      ((c[k] - a[k]) / (c[0] - a[0])) * step,
+      d === c ? c[k] - b[k] : ((d[k] - b[k]) / (d[0] - b[0])) * step,
+    ]
+    const [t2, t3] = [t * t, t * t * t]
+    return (
+      (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * n
+    )
+  }) as [number, number, number]
 }
 // Slot in the front of the tower for the carillon.
-export const slot = { half: 0.27, foot: 12.42, top: 17.35, deep: 0.42 }
+export const slot = { half: 0.27, foot: 12.42, top: 15.75, deep: 0.42 }
 
 // The back, seen from the river, x to the right there.
 export const rear = {

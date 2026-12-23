@@ -22,7 +22,7 @@ The plan gives 11.30 by 12 m. The square view of the street front and A47996S we
 |---|---|
 | Front, depth | 11.3, 12.75 |
 | Eaves, ridge | 6.9, 13.05 |
-| Top of the hood, middle of the dial, top of the tower | 12.42, 11.68, 19.8 |
+| Top of the hood, middle of the dial, top of the tower | 12.42, 11.68, 18.95 |
 | Street door | 2 by 3.3 to 3.66 |
 | Floor of the entry and of the wedding hall | 0.36, 2.71 |
 | Great lights on the river, five | 0.7 wide, 3.6 to 6.48 |
