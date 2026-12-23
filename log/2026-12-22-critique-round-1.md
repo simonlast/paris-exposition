@@ -433,3 +433,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45492, A45551                                           | Release 31 with a neutral film for photographs, blind against 29 | A45492 wins (2.5 to 2). A45551 loses narrowly on its black terrace wall, no longer on colour |
 | A46179S                                                  | First critique, release 32 with neutral film                     | 3. Paintings close to the plate; bronzes missing, carving waxy, ceiling yellow               |
 | A45563S                                                  | First critique, release 32 with neutral film                     | 3. Boughs over the roofline, blotched dark front, carved women in fragments                  |
+| A45538                                                   | First critique, release 32 with neutral film                     | 3. Three stops too dark, fountain without its carving, clean paving                          |

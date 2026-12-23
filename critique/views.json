@@ -23737,5 +23737,77 @@
    }
   ],
   "pictures": []
+ },
+ "A45538": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "The whole garden lies in near-black gloom, about three stops too dark in every tone; the photograph is a sunlit clearing whose shade stays warm and readable",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 3,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The whole garden lies in near-black gloom, about three stops too dark in every tone; the photograph is a sunlit clearing whose shade stays warm and readable",
+     "The fountain is blank: carved figures in its niches, the relief on its steps and the ribbed bowl on thick feet are missing, and a few blooms stand where a broad mass of pink geraniums hangs over",
+     "The ring's beam is straight pieces with a joint and runs on behind the left trunk; the photograph shows a smooth curve with bold rafter ends and a rounded end clear of the trunk",
+     "The paving is large clean polygons with even gaps; the photograph has smaller rough slabs with thick tufts of grass",
+     "The jar is a broad, faceted pot standing below the kerb; the photograph has a slender, stained jar on the paving with plants spilling down",
+     "The agave is thin stiff spikes; the photograph has broad straps that fold over",
+     "The chairs have square posts and flat boards; the photograph has thin bent frames and narrow bowed slats",
+     "A bulky skirt of ivy swallows the trunk's foot, bark is stretched streaks, leaves are small where chestnut fans should hang"
+    ],
+    "holds": "Ring, fountain, jar, trunk and chairs are all there in the photograph's order; the pillars' red and painted heads are right",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "empty niches, blank slabs"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "beam in straight pieces"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "ivy skirt, streaked bark"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "faceted jar, spiky agave"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "clean polygons"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "heavy square chairs"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

@@ -388,6 +388,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "crushed blacks under a canopy that should be open sky"
+      },
+      "A45538": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "crushed black foreground, before any object is looked at"
       }
     }
   }
