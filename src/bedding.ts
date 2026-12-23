@@ -920,12 +920,13 @@ function sprawl(w: Weave) {
     const path = shoot(w, root, V(Math.cos(yaw), rise + 0.16, Math.sin(yaw) - 0.18 * root.z), length, 9, 0.11, 0.022)
     path.forEach((q) => (q.y = Math.max(0.025, q.y)))
     w.stem(path, 0.0065 + 0.005 * w.rnd(), 0.0025, mix(bark, grey, w.rnd()), 0.75, 0.35)
-    // Short dead side twigs on the bare half.
-    if (w.coarse < 3)
-      for (let i = 0; i < 4; i++) {
-        const { p, d } = along(path, 0.12 + 0.4 * w.rnd())
-        w.stem(shoot(w, p, d.clone().add(V(w.jit(0.7), 0.35 + w.jit(0.5), w.jit(0.7))), 0.12 + 0.24 * w.rnd(), 3, 0.25, 0), 0.0035, 0.001, bark, 0.7, 0.5)
-      }
+    // Short dead side twigs on the bare half. From afar they are not drawn, but
+    // still take their numbers, or every leaf after them would move.
+    for (let i = 0; i < 4; i++) {
+      const { p, d } = along(path, 0.12 + 0.4 * w.rnd())
+      const twig = shoot(w, p, d.clone().add(V(w.jit(0.7), 0.35 + w.jit(0.5), w.jit(0.7))), 0.12 + 0.24 * w.rnd(), 3, 0.25, 0)
+      if (w.coarse < 3) w.stem(twig, 0.0035, 0.001, bark, 0.7, 0.5)
+    }
     const shoots = 20
     for (let i = 0; i < shoots; i++) {
       const at = 0.42 + 0.58 * ((i + w.rnd()) / shoots) ** 0.8
