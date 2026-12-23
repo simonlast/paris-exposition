@@ -3236,7 +3236,18 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 2 · light 2.5 · be
 5. The mirror in the pool is nearly black, with a wavy cut-off edge
 6. The vase carries stuck-on scales, and the cream edge of the beds is too bright and even
 
-**Next:** The niches in the wall are empty. The photograph shows a bronze in each.
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 3 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The niches are closed by a flat panel, where the winning picture had a real recess. The bronzes are still missing
+2. The figure on the pillar is waxy and soft, with a dark halo round it
+3. The walk lies in flat, dim shade. In the photograph its wall is bright and warm
+4. The paving is long planks of stone
+5. Yellow borders too wide, so that little grass is left
+6. The mirror in the pool is speckled, with a ragged strip of flowers
+
+**Next:** The niches are closed by a flat panel. The state before had a real recess, and the photograph shows a bronze in each.
 
 ## A47973
 

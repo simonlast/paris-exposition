@@ -1124,6 +1124,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "a leaden sky behind a sunlit front"
+      },
+      "A47125S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "flat, dim shade under the walk, and a wax figure"
       }
     }
   }
