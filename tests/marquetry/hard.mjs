@@ -74,7 +74,7 @@ let failed = 0
 try {
   const open = async (room) => {
     const page = await browser.newPage()
-    if (room) await page.addInitScript((room) => (window.renderProbe = { room }), room)
+    await page.addInitScript((probe) => (window.renderProbe = probe), { ...(room && { room }) })
     page.setDefaultTimeout(600000)
     page.on('pageerror', (e) => console.log('  error:', e.message))
     page.on('console', (m) => {
@@ -92,7 +92,7 @@ try {
     return { names: Object.keys(cases), settings }
   })
   await first.close()
-  for (const name of names.filter((n) => n.includes(part))) {
+  for (const name of names.includes(part) ? [part] : names.filter((n) => n.includes(part))) {
     const start = Date.now()
     const run = async (plain) => {
       const page = await open(asked ? asked * 2 ** 20 : settings[name]?.room)
@@ -117,6 +117,8 @@ try {
     console.log(`${name} · ${Math.round((Date.now() - start) / 1000)} s`)
     for (const { broke } of [then, now])
       if (broke) (failed++, console.log('  BROKE', broke.slice(0, 700)))
+    for (const [key, more] of Object.entries(now.told))
+      if (!now.pictures[key]) console.log(`  ${key}:`, JSON.stringify(more))
     for (const key of new Set([...Object.keys(then.pictures), ...Object.keys(now.pictures)])) {
       const a = then.pictures[key],
         b = now.pictures[key]
@@ -129,7 +131,8 @@ try {
       const bad =
         a.length !== b.length ||
         share > (settings[name]?.most ?? most) ||
-        now.told[key]?.rested === false
+        now.told[key]?.rested === false ||
+        now.told[key]?.rough > now.told[key]?.mostRough
       if (bad) failed++
       console.log(
         `  ${bad ? 'DIFFERS' : 'same'}  ${key}: ${share.toFixed(2)} % of the pixels`,

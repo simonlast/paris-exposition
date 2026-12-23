@@ -27,6 +27,7 @@ try {
     const page = await browser.newPage()
     page.on('pageerror', (e) => console.log(e.message))
     page.on('console', (m) => {
+      if (m.type() === 'info') console.log(m.text())
       if (m.type() !== 'error' && !(gpu && m.type() === 'warning')) return
       if (gpu) failed++
       console.log(m.text().slice(0, 600))

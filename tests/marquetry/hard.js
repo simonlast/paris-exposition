@@ -33,10 +33,16 @@ async function open(plain, size = {}, canvas = document.createElement('canvas'),
         shown.draw()
         await turn()
         const short =
-          joined && (k < 24 || joined.recast() || joined.store()?.waits() || joined.store()?.sent > from)
+          joined &&
+          (k < 24 ||
+            joined.recast() ||
+            joined.sunBehind() ||
+            joined.store()?.waits() ||
+            joined.store()?.sent > from)
         if (short) renderer.shadowMap.needsUpdate ||= k % 8 === 0
         still = short ? 0 : still + 1
-        if (still > (joined?.store()?.full() ? 60 : 2)) return { frames: k, rested: true }
+        // With little room left the card may still have more to say.
+        if (still > (joined?.store()?.crowded() ? 60 : 2)) return { frames: k, rested: true }
       }
     },
     async picture() {
@@ -44,7 +50,12 @@ async function open(plain, size = {}, canvas = document.createElement('canvas'),
       // A picture without new shadows takes the fast way, once its draws were written down.
       for (let k = 0; k < 3 && joined && !shown.repeated(); k++) shown.draw()
       if (joined && !shown.repeated()) throw Error('Nothing was repeated')
-      return Array.from(await shown.read())
+      const picture = Array.from(await shown.read())
+      if (joined) {
+        await turn()
+        if (!joined.told().showing) throw Error('Nothing was drawn bare first')
+      }
+      return picture
     },
     close() {
       renderer.dispose()
@@ -71,9 +82,34 @@ async function crowded(plain, told) {
     const rest = await it.rest()
     const store = it.joined?.store()
     told[name] = { ...rest, held: store?.used, sent: store?.sent, strain: store?.strain }
+    if (store) Object.assign(told[name], { rough: it.joined.told().rough, full: store.full() })
     pictures[name] = await it.picture()
   }
   return pictures
+}
+
+// Two places far apart in the valley: x, z and where one looks.
+const there = [44, -40, 2.4],
+  elsewhere = [-46, 38, -0.8]
+// Each has houses like no others, or near ones would bring all that is needed there.
+function spread() {
+  const world = valley({ trees: 90, grass: 3000, houses: 8, walkers: 60 })
+  const { finishes, scene } = world
+  ;[there, elsewhere].forEach(([x, z, yaw], place) => {
+    for (let k = 0; k < 6; k++) {
+      const one = house(finishes, 500 + 10 * place + k)
+      const [side, away] = [(k % 3) * 4 - 4, 5 + 5 * Math.floor(k / 3)]
+      const at = [
+        x + side * Math.cos(yaw) - away * Math.sin(yaw),
+        z - side * Math.sin(yaw) - away * Math.cos(yaw),
+      ]
+      one.position.set(at[0], ground(...at), at[1])
+      one.rotation.y = yaw + k
+      one.scale.setScalar(0.35)
+      scene.add(one)
+    }
+  })
+  return world
 }
 
 /** The bytes that the store may take, and how far a picture may then be off, in percent. */
@@ -134,7 +170,76 @@ export const cases = {
       if (k && k % 160 === 0) {
         const name = `after ${k} frames`
         pictures[name] = await it.picture()
-        told[name] = { strain: it.joined?.store().strain }
+        told[name] = { strain: it.joined?.store().strain, rough: it.joined?.told().rough }
+      }
+    }
+    return pictures
+  },
+  // A leap to a far place that was told of before, and one that was not. What the eye needs
+  // there has come on the way, though nothing of it was in view.
+  async 'a leap to a far place'(plain, told) {
+    const it = await open(plain, {}, undefined, spread())
+    await it.ready
+    const { camera } = it.world
+    const pictures = {}
+    const here = [0, 9, 0]
+    for (const [name, [x, z, yaw], known] of [
+      ['told before', there, true],
+      ['not told', elsewhere, false],
+    ]) {
+      look(camera, ...here)
+      await it.rest()
+      if (known) it.joined?.expect(x, ground(x, z) + 1.7, z)
+      // However long the way is, there is time until nothing is on its way any more.
+      for (let k = 0; !plain && k < 600 && (k < 60 || it.joined.store().waits()); k++) {
+        it.draw()
+        await it.turn()
+      }
+      look(camera, x, z, yaw)
+      // The very first picture, before the card can ask for anything.
+      it.renderer.shadowMap.needsUpdate = true
+      it.draw()
+      await it.turn()
+      const { rough, seen } = it.joined?.told() ?? {}
+      told[name] = {
+        rough: +((100 * rough) / seen).toFixed(2),
+        held: it.joined?.store().used,
+        ...(known ? { mostRough: 1 } : {}),
+      }
+      if (known) pictures[name] = await it.picture()
+      else await it.rest()
+    }
+    return pictures
+  },
+  // Over the whole valley in two seconds, low enough to see leaves.
+  async 'a fast flight'(plain, told) {
+    const it = await open(plain, {}, undefined, spread())
+    await it.ready
+    const { camera } = it.world
+    const pictures = {}
+    const path = (k) => look(camera, -50 + 0.8 * k, 50 - 0.8 * k, -0.785 + 0.004 * k, 5, -0.1)
+    path(0)
+    await it.rest()
+    let rough = 0,
+      seen = 0,
+      worst = 0
+    for (let k = 0; k <= 120; k++) {
+      if (plain && k % 60) continue
+      path(k)
+      it.renderer.shadowMap.needsUpdate ||= k % 6 === 0
+      it.draw()
+      await it.turn()
+      if (!plain) {
+        const now = it.joined.told()
+        rough += now.rough
+        seen += now.seen
+        worst = Math.max(worst, now.rough / now.seen)
+      }
+      if (k && k % 60 === 0) {
+        const name = `after ${k} frames`
+        pictures[name] = await it.picture()
+        const share = (n) => +(100 * n).toFixed(2)
+        told[name] = { rough: share(rough / seen), mostRough: 1, worst: share(worst) }
       }
     }
     return pictures

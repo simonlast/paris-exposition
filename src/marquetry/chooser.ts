@@ -3,7 +3,7 @@ import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
-import type { Shape, Store } from './store.ts'
+import { notches, notchOf, type Shape, type Store, type Wants } from './store.ts'
 
 // Has the card choose the pieces. Going through every copy in view and handing over
 // what changed takes the processor longer the more detail there is, while a card looks
@@ -17,11 +17,14 @@ import type { Shape, Store } from './store.ts'
 const chunk = 64
 const slotsWide = 1024
 /** What can be missed in one look. The rest is asked for next time. */
+// Choices so close to each other belong to one drawing of a kept picture.
+const atOnce = 16
 const asks = 4096
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
-// Frames for which a step stays after its last use.
-const lately = 90
+// With too little room, the main view also tells of what is finer than drawn by this much, or
+// nobody would know what more room could hold.
+const spare = 1.25
 const header = 16
 // What hides is drawn small, and coarser by this much. So whatever could look past an
 // edge of it has to be in view by as much.
@@ -29,6 +32,12 @@ const small = [1024, 512]
 const coarser = 8
 // The radius below which nothing is asked to hide others, as a share of its distance.
 const smallest = 0.04
+
+// A shadow may be rough long before a shape may. So with too little room it first gives way
+// by the strain to this power, up to so many times coarser, and from there on like the rest.
+const yields = 6
+const dark = 32
+const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yields))
 
 /** What is known of a group whose shader leaves every vertex where the shape has it. */
 export interface Still {
@@ -130,7 +139,7 @@ function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAG
 }
 
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,};
 struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
@@ -201,7 +210,7 @@ ${behind}
   // Small things hide next to nothing.
   if(look.solid>0u&&some.ball.w*c.most<${smallest}*distance(at,look.eye)){return;}
   // All of these are finer than anyone can see from here.
-  if(some.error<1e19&&over(c,some.reach,some.error)<=1.){return;}
+  if(some.error<1e19&&over(c,some.reach,some.error)*look.near<=1.){return;}
   if(behind(at,some.ball.w*c.most)){return;}
   work[atomicAdd(&tally[0],1u)]=vec2u(pair.x,(some.first<<7u)|some.count);
 }`
@@ -213,11 +222,21 @@ const pieces = /* wgsl */ `
 @group(0) @binding(4) var<storage,read> work:array<vec2u>;
 @group(0) @binding(5) var<storage,read_write> tally:array<atomic<u32>>;
 @group(0) @binding(6) var<storage,read_write> seen:array<vec4u>;
-// For each step the last frame that used it, and the last that missed it.
+// For each step the last frame that missed it.
 @group(0) @binding(7) var<storage,read_write> marks:array<atomic<u32>>;
-@group(0) @binding(8) var front:texture_2d<f32>;
+// For each step how much rougher than it should be this view is without it. That is told
+// whether or not the step is there, and as if there were room for everything.
+@group(0) @binding(8) var<storage,read_write> needs:array<atomic<u32>>;
+@group(0) @binding(9) var front:texture_2d<f32>;
 ${shared}
 ${behind}
+fn need(step:u32,by:f32){
+  if(look.strain<=0.){return;}
+  // Light can do with less, and gives way first.
+  let light=.2*by*look.strain;
+  let all=select(by*look.strain,select(light,pow(light,1./${yields}.),light<${dark}.),look.flat>0.);
+  atomicMax(&needs[step],bitcast<u32>(all));
+}
 @compute @workgroup_size(${chunk}) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let id=g.x+g.y*1024u;
   if(id>=atomicLoad(&tally[0])){return;}
@@ -227,24 +246,31 @@ ${behind}
   let i=(some.y>>7u)+k;
   let p=pieces[i];
   var ready=true;
+  var by=2.;
   if(p.taker>0u){
     let s=steps[p.taker-1u];
-    if(over(c,s.ball,s.error)<=1.){return;}
+    by=over(c,s.ball,s.error);
+    if(by*look.near<=1.){return;}
     ready=s.state==2u;
   }
   let at=stands(c,p.ball.xyz);
   if(look.around==0u&&(outside(at,p.ball.w*c.most)||behind(at,p.ball.w*c.most))){return;}
+  if(p.taker>0u){need(p.taker-1u,by);}
+  // Finer than what is drawn.
+  if(by<=1.){return;}
   if(p.own>0u){
     let s=steps[p.own-1u];
     let by=over(c,s.ball,s.error);
     if(by>1.){
+      // Told whether it is there or not, or what is needed would depend on what came.
+      need(p.own-1u,by);
       if(s.state==2u){return;}
       // Rougher than was asked for, so it may cover what is in plain sight.
       if(look.solid>0u){return;}
       // Light takes what is there, and only asks for what its picture could show.
       let asks=look.flat<=0.||by>5.;
       if(asks){atomicAdd(&tally[4],1u);}
-      if(asks&&s.state==0u&&atomicMax(&marks[2u*p.own-1u],look.frame)<look.frame){
+      if(asks&&s.state==0u&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
         let n=atomicAdd(&tally[2],1u);
         if(n<${asks}u){
           atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
@@ -254,7 +280,6 @@ ${behind}
     }
   }
   if(!ready){return;}
-  if(p.taker>0u){atomicMax(&marks[2u*p.taker-2u],look.frame);}
   if(look.around>0u){return;}
   let slot=atomicAdd(&tally[1],1u);
   if(slot>=look.seen){return;}
@@ -450,8 +475,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     steps = growing(device, 8),
     places = growing(device, 1)
   const all = [copies, pairs, shapes, parts, steps, places]
-  // When each step was last in use, as far as is known here.
-  let used = new Uint32Array(1024)
+  // When each step came, and how much it is needed by the views as they were a moment ago.
+  let since = new Uint32Array(1024),
+    needed = new Float32Array(1024)
   let frame = 1,
     groups = 0,
     version = 0
@@ -495,7 +521,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const jobs = {
     chunks: pipe(modules.chunks, layoutOf('urrrrwwf')),
     some: pipe(modules.count, between, 'some'),
-    pieces: pipe(modules.pieces, layoutOf('urrrrwwwf')),
+    pieces: pipe(modules.pieces, layoutOf('urrrrwwwwf')),
     all: pipe(modules.count, between, 'all'),
     corners: pipe(modules.corners, layoutOf('urrrrrwwts')),
   }
@@ -602,13 +628,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       steps.whole()[8 * (one.step + s) + 5] = state
       steps.change(one.step + s)
       // What has just come is not the first to go.
-      if (state === 2) used[one.step + s] = frame
+      if (state === 2) since[one.step + s] = frame
     },
     uses(shape, s) {
       const one = known.get(shape)
-      return !!one && used[one.step + s] + lately > frame
+      if (!one) return false
+      return needed[one.step + s] > store.strain || since[one.step + s] >= asOf
     },
     heard: () => heard,
+    wants: () => wants,
   }
 
   // A ball round some balls, given as x, y, z, radius in a list.
@@ -641,10 +669,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     one.chunks = shapes.add(one.many)
     known.set(shape, one)
     byStep.push(one)
-    if (used.length < steps.count) {
-      const wider = new Uint32Array(2 * steps.count)
-      wider.set(used)
-      used = wider
+    if (since.length < steps.count) {
+      const [a, b] = [new Uint32Array(2 * steps.count), new Float32Array(2 * steps.count)]
+      a.set(since)
+      b.set(needed)
+      since = a
+      needed = b
     }
     const p = parts.whole(),
       pr = parts.real()
@@ -678,12 +708,20 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     return one
   }
 
+  // How much coarser what hides is drawn. As long as it can, that stays the same with little
+  // room, or what is hidden, and so what is needed, would depend on how coarse all is just now.
+  const hidesBy = () => Math.max(coarser, store.strain)
+
   /** The lists that the card writes for one choice. `share` is how much of the first room they get. */
-  function listsOf(share: number) {
+  function listsOf(share: number, bare = false) {
+    // Finds out which of the chosen triangles show, so that no others get their finish.
+    const shows = bare ? card.shows() : undefined
     const look = make(352, UNIFORM | COPY_DST)
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
     const args = make(32, STORAGE | INDIRECT)
     const draws = make(20 * most, STORAGE | INDIRECT | COPY_SRC)
+    // What it needs of each step, if it is a view that tells. Others write into the void.
+    let needs = make(16, STORAGE)
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
@@ -700,15 +738,27 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       need: [262144 * share, first * share],
       picture: () => picture,
       end() {
-        const all = [look, tally, args, draws, seen, out, slots]
+        const all = [look, tally, args, draws, seen, out, slots, needs]
         lists.again?.end()
+        shows?.close()
         card.after(() => all.forEach((x) => x?.destroy()))
       },
       /** Draws of one camera that are kept and repeated. */
       again: undefined as Repeats | undefined,
+      shows,
       draw(group: number, keep = false) {
-        const kept = keep && lists.again && { by: lists.again, as: group }
+        const kept = keep && lists.again && { by: lists.again, as: group, shows }
         card.drawIndirect(out!, draws, 20 * group, kept || undefined)
+      },
+      /** Room to tell what it needs. */
+      needs() {
+        if (needs.size < 4 * steps.count) {
+          const old = needs
+          card.after(() => old.destroy())
+          needs = make(8 * Math.max(1024, steps.count), STORAGE | COPY_SRC | COPY_DST)
+          bound = ''
+        }
+        return needs
       },
       ready() {
         const [a, b] = [
@@ -734,6 +784,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
+          shows?.take({ index: out, draws })
           lists.again?.clear()
           bound = ''
         }
@@ -743,21 +794,29 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         encoder: GPUCommandEncoder,
         to: Look,
         slope: number,
-        how: { hide?: boolean; solid?: boolean; around?: [from: number, to: number] },
+        how: {
+          hide?: boolean
+          solid?: boolean
+          around?: [from: number, to: number]
+          /** Tell what it needs, and also what it would need if all was finer by so much. */
+          near?: number
+        },
       ) {
         const words = new Float32Array(88)
         const whole = new Uint32Array(words.buffer)
         words.set(to.sides)
         words.set(to.eye, 24)
-        words[27] = slope * store.strain
+        words[27] = slope * (how.solid ? hidesBy() : store.strain)
         whole.set([pairs.count, how.solid ? 0 : frame, groups, lists.seen, lists.corners], 28)
-        words[33] = (to.flat ?? 0) * store.strain
+        words[33] = (to.flat ?? 0) * lightly(store.strain)
         whole[34] = how.solid ? 1 : 0
         whole[35] = how.hide ? 1 : 0
         const [begin, end] = how.around ?? [0, pairs.count]
         whole[28] = end
         whole[64] = begin
         whole[65] = how.around ? 1 : 0
+        words[86] = how.near ? (to.flat ? lightly : Number)(store.strain) : 0
+        words[87] = how.near ? (to.flat ? lightly : Number)(how.near) : 1
         if (to.picture && !how.solid) {
           const { clip, size, samples, faces } = to.picture
           whole[66] = faces ? 1 : 0
@@ -768,7 +827,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         if (to.hide) {
           const { view, projection: p } = to.hide
           // How far off what hides may be, as a share of its distance.
-          words[36] = slope * coarser * store.strain
+          words[36] = slope * hidesBy()
           words.set([p[0], p[5], p[8], p[9]], 40)
           words.set(view, 44)
           words.set([p[10], p[14], p[14] / (p[10] - 1)], 60)
@@ -808,6 +867,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               tally,
               seen!,
               marks!,
+              needs,
               front,
             ],
             all: [look, tally, args, draws],
@@ -866,9 +926,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     for (const list of all) list.send()
     const named = (buffer: GPUBuffer, name: string) =>
       Object.assign(buffer, { label: name + ' ' + buffer.size })
-    if (!marks || marks.size < 8 * steps.count) {
+    if (!marks || marks.size < 4 * steps.count) {
       marks?.destroy()
-      marks = named(make(16 * Math.max(1024, steps.count), STORAGE | COPY_SRC), 'marks')
+      marks = named(make(8 * Math.max(1024, steps.count), STORAGE), 'marks')
     }
     if (!work || work.size < 8 * pairs.count) {
       work?.destroy()
@@ -884,8 +944,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   /**
    * What one view shows. `share` is how much of the first room it gets. A view that is
    * `kept` once it is drawn is told in `came` how much of what it missed is there now.
+   * With `bare`, draws that repeat first find out which triangles show, and draw those.
    */
-  function view(share = 1, kept = false) {
+  function view(share = 1, kept = false, bare = false) {
     const missing = new Set<number>()
     const follow = (step: number) => void (missing.delete(step) && told.came++)
     if (kept) waiting.add(follow)
@@ -897,7 +958,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         else missing.add(step)
       }
     }
-    const lists = listsOf(share)
+    const lists = listsOf(share, bare)
+    const mine: Needs = { from: () => undefined, many: 0, floor: 1 }
+    // The parts of a kept picture that have told what they need, by the size of their dots, and
+    // when each did.
+    const parts = new Map<number, number>()
+    let written: GPUBuffer | undefined
+    views.add(mine)
     // A coarser choice of the solid groups, to see what they hide.
     let before: ReturnType<typeof listsOf> | undefined
     let last: { numbers: number[]; shown: Uint32Array } | undefined
@@ -905,6 +972,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       lastFrame = 0
     const told = {
       triangles: 0,
+      // With `bare`, how many of them showed in the frame before.
+      showing: 0,
       // How many there were before those that make no dot were left out.
       offered: 0,
       // Of these many went into the picture that tells what is hidden.
@@ -920,6 +989,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       short: false,
       // For a view that is kept: steps that were missed and have come since this was 0.
       came: 0,
+      /** How many times coarser everything was when it was chosen last. */
+      strain: 1,
     }
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
@@ -944,12 +1015,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             offered: got[3] / 3,
             triangles: 0,
           })
-          const drawn = got.subarray(got.length - 5 * most)
+          const showing = lists.shows ? 5 * most : 0
+          const drawn = got.subarray(got.length - 5 * most - showing)
+          told.showing = 0
+          if (showing)
+            for (let g = 0; g < groups; g++) told.showing += got[got.length - showing + 5 * g] / 3
           for (let g = 0; g < groups; g++) told.triangles += (told.counts[g] = drawn[5 * g]) / 3
           enough(got, lists)
           ask(got)
           if (kept) miss(got)
-          if (before && got.length > tallySize / 4 + 5 * most) {
+          if (before && got.length > tallySize / 4 + 5 * most + showing) {
             const solid = got.subarray(tallySize / 4, tallySize / 2)
             told.hiding = solid[3] / 3
             enough(solid, before)
@@ -1002,23 +1077,50 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           before.ready()
         }
         const encoder = card.encoder()
-        if (hide) before!.choose(encoder, to, to.slope * coarser, { solid: true })
-        lists.choose(encoder, to, to.slope, { hide })
-        const back = make((before ? 2 : 1) * tallySize + 20 * most, COPY_DST | MAP_READ)
+        if (hide) before!.choose(encoder, to, to.slope, { solid: true })
+        // What is kept may not be chosen again for long, so it tells everything at once.
+        const tells = kept || (!reading && frame - asked > (store.full() ? 0 : 20))
+        const near = kept ? store.strain : Math.min(spare, store.strain)
+        if (tells) {
+          const needs = lists.needs()
+          // A map of the sun is drawn in parts and tiles, one after the other. It needs what
+          // all of them do, until one is drawn anew.
+          const size = to.flat || to.slope
+          if (!kept || needs !== written || frame - (parts.get(size) ?? frame) > atOnce) {
+            encoder.clearBuffer(needs)
+            parts.clear()
+          }
+          parts.set(size, frame)
+          written = needs
+          Object.assign(mine, { from: () => needs, many: steps.count, floor: store.strain / near })
+        }
+        told.strain = store.strain
+        lists.choose(encoder, to, to.slope, { hide, near: tells ? near : undefined })
+        const back = make(
+          (before ? 2 : 1) * tallySize + (lists.shows ? 40 : 20) * most,
+          COPY_DST | MAP_READ,
+        )
         encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
         if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
-        encoder.copyBufferToBuffer(lists.draws, 0, back, back.size - 20 * most, 20 * most)
+        const { shows } = lists
+        encoder.copyBufferToBuffer(lists.draws, 0, back, back.size - (shows ? 40 : 20) * most, 20 * most)
+        if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, back.size - 20 * most, 20 * most)
         const at = frame
         card.after(() => answer(back, at))
-        if (frame - asked > 20) remember(encoder)
+        if (tells && !kept) remember(encoder)
+        // What shows is found out ahead of the picture, but after this.
+        if (shows) card.submit()
       },
       /** The slots, for whatever draws. */
       slots: () => lists.picture(),
       draw: (group: number, keep = false) => lists.draw(group, keep),
       /** Its draws, written down and repeated. `likely` names numbers that change with the camera. */
-      again: (likely?: string[]) => (lists.again ??= card.repeats(likely)),
+      again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
+      /** What finds out which of its triangles show, if it was asked to. */
+      shows: lists.shows,
       /** Give back what it takes on the card. */
       end() {
+        views.delete(mine)
         lists.end()
         before?.end()
         waiting.delete(follow)
@@ -1090,42 +1192,69 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   // A part of the answer at each look, or every so many frames would take longer.
   function learnUse() {
     if (!reading) return
-    const { back, got, many } = reading
+    const { got, lists, above } = reading
+    if (!got) return
     const end = Math.min(byStep.length, reading.next + Math.ceil(byStep.length / 8))
     for (; reading.next < end; reading.next++) {
       const { shape, step } = byStep[reading.next]
-      // It came after the question.
-      if (step >= many) continue
-      // What stands on a step needs it as well, though it is not drawn any more. Those
-      // come after it.
-      for (let s = shape.here.length; s--;) {
-        const last = (used[step + s] = Math.max(used[step + s], got[2 * (step + s)]))
-        if (!shape.here[s] || last + lately <= frame) continue
-        reading.bytes += shape.bytes[s]
-        for (const u of shape.under[s]) used[step + u] = Math.max(used[step + u], last)
+      const many = shape.here.length
+      needed.fill(0, step, step + many)
+      for (const { at, many: known } of lists)
+        for (let s = step; s < Math.min(known, step + many); s++)
+          if (got[at + s] > needed[s]) needed[s] = got[at + s]
+      // What stands on a step needs it as well, though it may be out of view. Those come after it.
+      for (let s = many; s--;) {
+        const by = needed[step + s]
+        if (!by) continue
+        for (const u of shape.under[s]) needed[step + u] = Math.max(needed[step + u], by)
+        if (by > 1) above[notchOf(by)] += shape.bytes[s]
       }
     }
     if (reading.next < byStep.length) return
-    store.read = reading.bytes
+    wants = reading
+    asOf = reading.frame
     heard++
-    back.destroy()
     reading = undefined
   }
   let asked = 0
-  // Learn from the card which steps it used of late.
-  let heard = 0
+  // Learn from the card what the views need: each as it was chosen last, all at one moment.
+  let heard = 0,
+    // The frame that the last answer was about. Whether what came later is needed is not known.
+    asOf = 0
+  type Needs = { from: () => GPUBuffer | undefined; many: number; floor: number }
+  const views = new Set<Needs>()
+  let wants: Wants = { above: new Float64Array(notches + 1), floor: 1 }
   let reading:
-    { back: GPUBuffer; got: Uint32Array; many: number; next: number; bytes: number } | undefined
+    | (Wants & {
+        got?: Float32Array
+        frame: number
+        lists: { at: number; many: number }[]
+        next: number
+      })
+    | undefined
   function remember(encoder: GPUCommandEncoder) {
     asked = frame
-    const many = steps.count
-    if (!many || reading) return
-    const back = make(8 * many, COPY_DST | MAP_READ)
-    encoder.copyBufferToBuffer(marks!, 0, back, 0, 8 * many)
+    const told = [...views].filter((one) => one.many)
+    let size = 0
+    const lists = told.map(({ many }) => ({ at: (size += many) - many, many }))
+    if (!size) return
+    const back = make(4 * size, COPY_DST | MAP_READ)
+    told.forEach(({ from, many }, i) =>
+      encoder.copyBufferToBuffer(from()!, 0, back, 4 * lists[i].at, 4 * many),
+    )
+    const mine = (reading = {
+      frame,
+      lists,
+      next: 0,
+      above: new Float64Array(notches + 1),
+      floor: Math.max(...told.map(({ floor }) => floor)),
+      got: undefined as Float32Array | undefined,
+    })
     card.after(() =>
       back.mapAsync(GPUMapMode.READ).then(
         () => {
-          reading = { back, got: new Uint32Array(back.getMappedRange()), many, next: 0, bytes: 0 }
+          mine.got = new Float32Array(back.getMappedRange().slice(0))
+          back.destroy()
         },
         () => {},
       ),

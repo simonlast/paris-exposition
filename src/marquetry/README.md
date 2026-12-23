@@ -60,7 +60,7 @@ Leaves and grass: set `geometry.userData.massed = true` on a shape made of many 
 
 | Case                                         | What happens                                                                                                                                                                                  |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Too little room on the card                  | Everything in view becomes coarser together, over a few seconds, and then rests. Nothing goes missing                                                                                         |
+| Too little room on the card                  | Shadows and then everything in view become coarser together, as far as the view needs, and then it rests. The same view always ends the same. Nothing goes missing                            |
 | The simplest pieces of all shapes do not fit | `refine` fails with "No room on the card for the simplest shapes"                                                                                                                             |
 | The card is lost                             | The canvas gets `webglcontextlost`, and drawing does nothing from then on. Call `joined.end()`, which gives the scene back, and open it again on the same canvas. For both `more` must be set |
 | No WebGPU                                    | `openWebGPU` fails                                                                                                                                                                            |
@@ -88,8 +88,8 @@ A few marks have to be set before joining: `movesAlone(object)`, `hasVersions(me
 
 ## Tests
 
-| Command                                  | Checks                                                                                                                                                     |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `node --test tests/marquetry/*.test.mjs` | The parts, without a card                                                                                                                                  |
-| `npm run check:webgpu`                   | WebGPU draws what WebGL draws                                                                                                                              |
-| `npm run check:hard`                     | The example against three.js alone: things added early, thousands that move, a small store, a lost card, a changing window. Give part of a name to run one |
+| Command                                  | Checks                                                                                                                                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node --test tests/marquetry/*.test.mjs` | The parts, without a card                                                                                                                                                             |
+| `npm run check:webgpu`                   | WebGPU draws what WebGL draws                                                                                                                                                         |
+| `npm run check:hard`                     | The example against three.js alone: things added early, thousands that move, a small store, a far leap, a fast flight, a lost card, a changing window. Give part of a name to run one |

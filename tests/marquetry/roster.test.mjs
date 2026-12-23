@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import * as T from 'three'
+import { roster } from '../../src/marquetry/roster.ts'
+
+test('a thing that moves is looked for where it is now', () => {
+  const all = roster()
+  const things = [0, 1].map((x) => {
+    const mesh = new T.Mesh()
+    return { mesh, chain: [mesh], box: new T.Box3(new T.Vector3(x, 0, 0), new T.Vector3(x + 1, 1, 1)) }
+  })
+  all.add(things)
+  // As its owner does: the box stays the same object.
+  things[1].box.translate(new T.Vector3(50, 0, 0))
+  all.moved(1)
+  assert.deepEqual([...all.boxes().subarray(0, 12)], [0, 0, 0, 1, 1, 1, 51, 0, 0, 52, 1, 1])
+})

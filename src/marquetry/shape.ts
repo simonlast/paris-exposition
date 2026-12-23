@@ -250,10 +250,11 @@ function stretch(p: Float32Array, uv: Float32Array, index: Uint32Array, size: nu
 }
 
 // A few workers that take one shape after another. A page that is walked in
-// needs the rest of the machine.
+// needs the rest of the machine. More than four at once ask for so many files that
+// Chrome turns some down.
 export function cutters(alone = false) {
   const cores = navigator.hardwareConcurrency || 4
-  const count = alone ? cores : Math.max(1, Math.min(4, cores - 3))
+  const count = Math.min(4, alone ? cores : Math.max(1, cores - 3))
   type Task = { job: Job; done: (c: Packed | undefined) => void; failed: (e: Error) => void }
   const waiting: Task[] = []
   const free: Worker[] = []

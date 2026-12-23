@@ -12,8 +12,12 @@
 // While the eye turns, a dozen names change for hundreds of draws in every frame. So a value
 // that many draws hold is kept once, and the card itself writes it to each of them.
 
+import type { Shows } from './shows.ts'
+
 /** One draw, as the card takes it. */
 export interface Drawn {
+  /** Draws only where it stands and which triangle it is (shows.ts). */
+  bare?: GPURenderPipeline
   program: {
     data: { i: Int32Array }[]
     numbers?: GPUBindGroupLayout
@@ -102,6 +106,8 @@ const spread = /* wgsl */ `
   if(i<arrayLength(&to)){numbers[to[i].x]=values[to[i].y];}
 }`
 
+type Bundles = { full: GPURenderBundle; bare?: GPURenderBundle }
+
 export function againOn(device: GPUDevice) {
   let pipeline: GPUComputePipeline | undefined
   // Names get numbers, as there are a hundred in each program and a few draws are compared
@@ -130,8 +136,11 @@ export function againOn(device: GPUDevice) {
     }
     return fields
   }
-  /** One list, for one camera. `likely` are names of numbers that will change. */
-  return function repeats(likely: string[] = []) {
+  /**
+   * One list, for one camera. `likely` are names of numbers that will change. With `shows`
+   * whatever can be drawn bare draws only the triangles that show.
+   */
+  return function repeats(likely: string[] = [], shows?: Shows) {
     const kept = new Map<number, Kept>()
     /** What each name does. One that is not in it yet is still. */
     const ways: number[] = []
@@ -165,7 +174,7 @@ export function againOn(device: GPUDevice) {
     const touched = new Set<Kept>()
     let uses: Set<object> | undefined
     let groups = new Map<GPUBindGroupLayout, GPUBindGroup>()
-    let bundles: (GPURenderBundle | undefined)[] = []
+    let bundles: (Bundles | undefined)[] = []
     const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0 }
     const repeated = (k: Kept) => k.ripe && !k.own && !k.watched
     function join(k: Kept) {
@@ -451,6 +460,7 @@ export function againOn(device: GPUDevice) {
           const { drawn: before } = old
           const same =
             before.pipeline === drawn.pipeline &&
+            before.bare === drawn.bare &&
             before.pictures === drawn.pictures &&
             before.index === drawn.index &&
             before.args === drawn.args &&
@@ -491,7 +501,7 @@ export function againOn(device: GPUDevice) {
         moved = true
       },
       /** What repeats all that was not drawn the usual way. */
-      play(): GPURenderBundle[] {
+      play(): Bundles[] {
         carry()
         if (!buffer || buffer.size < numbers.byteLength) {
           buffer?.destroy()
@@ -534,10 +544,20 @@ export function againOn(device: GPUDevice) {
           if (some) some.push(k)
           else anew.set(part, [k])
         }
-        const play: GPURenderBundle[] = []
+        const play: Bundles[] = []
         if (whole) return play
-        for (let part = 0; part < parts; part++)
-          if (part !== turn && many[part]) play.push((bundles[part] ??= bundleOf(anew.get(part)!)))
+        for (let part = 0; part < parts; part++) {
+          if (part === turn || !many[part]) continue
+          if (!bundles[part]) {
+            const some = anew.get(part)!
+            const able = shows ? some.filter(({ drawn }) => drawn.bare) : []
+            bundles[part] = {
+              full: bundleOf(some),
+              bare: able.length ? bundleOf(able, true) : undefined,
+            }
+          }
+          play.push(bundles[part]!)
+        }
         return play
       },
       /** Leave out what can no longer be drawn. It is drawn the usual way and kept anew. */
@@ -572,9 +592,11 @@ export function againOn(device: GPUDevice) {
         for (const one of [buffer, places, values]) one?.destroy()
       },
     }
-    function bundleOf(some: Kept[]) {
+    function bundleOf(some: Kept[], bare = false) {
       told.made++
-      const to = device.createRenderBundleEncoder(some[0].drawn.into)
+      const to = device.createRenderBundleEncoder(
+        bare ? shows!.into(some[0].drawn.into.sampleCount) : some[0].drawn.into,
+      )
       some.sort((a, b) => (a.drawn.pipeline.label < b.drawn.pipeline.label ? -1 : 1))
       let [pipeline, pictures, index]: [Drawn['pipeline']?, GPUBindGroup?, GPUBuffer?] = []
       to.setBindGroup(2, some[0].drawn.list, [0])
@@ -592,7 +614,8 @@ export function againOn(device: GPUDevice) {
               })),
             })),
           )
-        if (pipeline !== drawn.pipeline) to.setPipeline((pipeline = drawn.pipeline))
+        const how = bare ? drawn.bare! : drawn.pipeline
+        if (pipeline !== how) to.setPipeline((pipeline = how))
         to.setBindGroup(
           0,
           group,
@@ -600,8 +623,13 @@ export function againOn(device: GPUDevice) {
         )
         if (pictures !== drawn.pictures) to.setBindGroup(1, (pictures = drawn.pictures))
         drawn.vertices.forEach(({ gpu, offset }, i) => to.setVertexBuffer(i, gpu, offset))
-        if (index !== drawn.index) to.setIndexBuffer((index = drawn.index), 'uint32')
-        to.drawIndexedIndirect(drawn.args, drawn.offset)
+        if (bare) {
+          shows!.draw(to, drawn.offset)
+          continue
+        }
+        const from = shows && drawn.bare ? shows.to : { index: drawn.index, draws: drawn.args }
+        if (index !== from.index) to.setIndexBuffer((index = from.index), 'uint32')
+        to.drawIndexedIndirect(from.draws, drawn.offset)
       }
       return to.finish()
     }
