@@ -419,8 +419,8 @@ export async function world(
       // have one (critique/tones/35.json).
       const closed = 1 - 0.27 * T.MathUtils.smoothstep(lighting.haze, 0.76, 0.92) * (1 - fair)
       sky.held.value = lens
+        ? T.MathUtils.lerp(0.96, 1.07 * (1 + 0.35 * fair) * 2 ** -stops, hazy) * closed
         : 1
-      air.uniforms.mist.value = lighting.mist
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
