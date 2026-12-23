@@ -456,7 +456,11 @@
   "shows": "The Dutch front from the side in colour, with its door, seats, pots and carved terracottas.",
   "files": [
    "sculpture/dutch-east.bin",
-   "sculpture/dutch-west.bin"
+   "sculpture/dutch-east-normal.webp",
+   "sculpture/dutch-east-shade.webp",
+   "sculpture/dutch-west.bin",
+   "sculpture/dutch-west-normal.webp",
+   "sculpture/dutch-west-shade.webp"
   ]
  },
  "A46160": {

@@ -88,7 +88,7 @@ export const stuffs = {
     hollow: 0x8a6c55,
     roughness: 0.92,
     metalness: 0,
-    weather: 0.02,
+    weather: 0,
   },
   // Limestone of the Petit Palais after 25 years of coal smoke.
   sooty: {

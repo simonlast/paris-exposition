@@ -123,7 +123,11 @@ def masses(name):
         d = cv2.distanceTransform(np.uint8(m), cv2.DIST_L2, 5)
         # Round across, and steepest at the rim.
         rise = np.sqrt(1 - (1 - np.clip(d / max(min(d.max(), 34), 1), 0, 1)) ** 2)
-        h = np.maximum(h, tall * (.12 + .88 * rise) * m)
+        part = tall * (.12 + .88 * rise) * m
+        if tall < 10:
+            # A robe that hardly swells. Its traced rim is no edge of the carving.
+            part = cv2.GaussianBlur(part, (0, 0), 20)
+        h = np.maximum(h, part)
     return cv2.GaussianBlur(h, (0, 0), 3)
 
 
@@ -135,9 +139,15 @@ def save(name, g, deep, top, right, fade, fine):
     y, x = np.mgrid[:H, :W]
     f = np.minimum(np.minimum(x / 14, (right - x) / fade), np.minimum((y - top) / 34, (H - 1 - y) / 14))
     f = np.clip(f, 0, 1)
-    h = cv2.resize(np.float32(h * f * f * (3 - 2 * f)), (W * 2, H * 2), interpolation=cv2.INTER_CUBIC)
+    f = f * f * (3 - 2 * f)
+    # The solve rounds every edge. The plate's own thin darks are the cuts: they go in again, a few
+    # mm deep, and a part of their shade is kept, because the cuts are finer than the mesh.
+    g = cv2.GaussianBlur(np.clip(g, .1, 1.3).astype('f4'), (0, 0), .8)
+    dark = np.clip((cv2.GaussianBlur(np.maximum(g, .8), (0, 0), 30) - g - .15) / .4, 0, 1) * f
+    big = lambda q: cv2.resize(np.float32(q), (W * 2, H * 2), interpolation=cv2.INTER_CUBIC)
+    h = big(h * f - 6 * dark)
     print(name, np.percentile(h, [0, 5, 50, 95, 100]).round(1))
-    np.savez_compressed(out / (name + '.npz'), h=h / 1000, metres=1.74)
+    np.savez_compressed(out / (name + '.npz'), h=h / 1000, metres=1.74, tone=.98 - .36 * .6 * np.clip(big(dark), 0, 1))
 
 
 side, front = load('A46154', 6), load('A47175S', 7)

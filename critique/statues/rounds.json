@@ -533,15 +533,15 @@
     "before": "a4287313c9cec331"
   },
   "dutch-east": {
-    "shape": "cc9033547df2cc5c",
+    "shape": "45123829db67a9cb",
     "verdict": "fail",
     "human": true,
-    "bad": 3,
-    "worst": "14: the head at the left is a roll with a slot under it, and the arm has lost its roundness. An earlier judge, with half of it in shadow, called it level with the flat picture",
+    "bad": 3.5,
+    "worst": "1: the long arm sinks into lumpy ground",
     "date": "2026-12-23",
     "instead": {
       "shape": "pays-bas-east.webp, a flat picture",
-      "bad": 4
+      "bad": 4.5
     },
     "ratios": {
       "plate": "A47175S, left head in percent of the panel, read by eye",
@@ -556,18 +556,18 @@
     }
   },
   "dutch-west": {
-    "shape": "10c42499c9ad1964",
+    "shape": "bea64a0710a519a9",
     "verdict": "fail",
     "human": true,
     "bad": 3,
-    "worst": "head and hair run together in one smooth roll, and the right forearm is a scoop",
+    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
     "date": "2026-12-23",
     "instead": {
       "shape": "pays-bas-west.webp, a flat picture",
-      "bad": 4
+      "bad": 3.5
     },
     "ratios": {
-      "plate": "A46154, percent of crown to hem",
+      "plate": "A46154, percent of crown to hem, read by eye",
       "head": [
         18.5,
         19.1
