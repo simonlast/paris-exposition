@@ -427,7 +427,14 @@ export function roadway(x: number, z: number) {
   const neck = box(x, z, -kerbLine, kerbLine, -60, 130)
   const mall = mallEdge(x, z)
   const avenue = Math.min(neck, mall)
-  const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
+  // East of the avenue the air photograph has the garden side of the quay about
+  // two metres nearer the river, with the row of trees behind that kerb.
+  const ease = (from: number, to: number) => {
+    const t = Math.min(1, Math.max(0, (x - from) / (to - from)))
+    return t * t * (3 - 2 * t)
+  }
+  const across = (z + 0.1 * x - 89.5) / slope
+  const quay = Math.max(-across, across + 2.2 * ease(12, 26) * (1 - ease(104, 122))) - 7.4
   // The carriageway opens round the Sèvres garden. The step of the Nymphéas
   // basin stands on the road itself, without a kerb round it (A45520S).
   // The aerial and A45582 agree on both kerbs of the avenue south of it.
