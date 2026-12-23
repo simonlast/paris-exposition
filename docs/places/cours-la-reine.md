@@ -32,6 +32,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - The five pavilions north of the avenue (plots 72, 73, 74, 101, 103) replaced invented halls on 22 December. Their measures are in `limogesPlan.ts`, `alpesPlan.ts`, `elegancePlan.ts` and `northPlan.ts`. [How, and what is inferred](../../log/2026-12-22-five-invented-halls.md).
 - Élégance: the west side follows the ministry's photograph 00159555. Its camera was solved from the round kiosk in front and plan VII. The kiosk hides the southern half, which repeats the northern as the plan does. The east side and the back are inferred.
 - Limoges: A45563S and A47895S were solved together and agree within 5 cm. The Alpes-Maritimes: A45538 and A45539 were solved together from their sixteen pillars, the kerb and the fountain, and A46198 on plan VI.
+- The tiled kiosk north of Limoges is R 42b on plan VI. A45563S puts it 7.8 m east and 4 m south of the plan, between the trunks at (93.2, -143.1) and (100.3, -143.8).
 
 ## Traps
 

@@ -15,8 +15,13 @@
 - Sweden's basin mirrored leaves the size of doors. The mirror draws the chestnuts above it from 2800 leaves a crown, each swollen to fill the crown. Now 9000, in the shape of a hand of leaflets.
 - The ring of pillars of the Alpes-Maritimes, after the judging of A45538: roses wind up the shafts in three shoots, tall shrubs shut the view behind the ring, ivy stands round the trunk, the rope sags, and no grass grows out of the kerb.
 - The Polish dome from inside had pure white patches that read as holes to the sky. They were the undersides of the zinc falls, lit by a low sun through the glass opposite and drawn at the hall's long exposure. They are dull now.
+- The dark box at the right of A45563S is the kiosk R 42b of plan VI, an octagon. The corner between two walls faces the lens; its width on the plan and in the plate give 24 m, a few metres east of where the plan has it, midway between two trunks. Its wall of sample tiles is copied tile by tile (`tools/limogesKiosk.py`).
+- Belgium's flags hung like curtains, 1 m wide. The 2560 px copy of A47136S shows a strip half as wide that almost reaches its block (`stretch` of the limp flag).
+- A dotted bright line by the front door of the Polish hall: the rail's rounded back edge only met the wall, and daylight came through the notch. Rails now run 2 cm into it.
 
 ## Inferred
+
+- The other walls of the kiosk repeat the one panel. Its openings stay shut. What it sold is not known.
 
 - The kind of the tall shrubs behind the ring, and their line round the east side. The plate shows only dark leaves.
 
@@ -28,3 +33,4 @@
 
 - Shadows of far trees on the piers of the Concorde gate are squares 30 cm wide in A47212S.
 - The row of folding chairs before the paling in A45712S. They stand where our fence and the plan put the garden, so the end of the fence there needs another look.
+- A47212S: a far spire over the trees and the piers of the ring do not fit one camera. The piers alone fit; with the spire the gate would have to turn by 5 degrees, and plan VI allows one.

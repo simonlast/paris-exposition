@@ -270,14 +270,16 @@ function flag(x: number, y: number, z: number) {
   drum(x, y, z, 0.3, 0.12, cap, 12)
   drum(x, y + 0.12, z, 0.2, 0.34, bed, 10, 0.7)
   mast(
-    { height: 7.5, foot: 0.06, tip: 0.035, colour: 0x4a4540, end: 'ball', cleat: 1.2 },
+    { height: 7.5, foot: 0.06, tip: 0.035, colour: 0x4a4540, cleat: 1.2 },
     x,
     y + 0.4,
     z,
     {
       kind: 'limp',
       design: 'belgium',
-      drop: 0.08,
+      drop: 0.04,
+      // Furled by its own weight to a strip 55 cm wide that almost reaches the block.
+      stretch: [1.13, 0.55],
       begin: x > 0 ? 18.6 : 27.4,
     },
   )
