@@ -14,11 +14,11 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
-import { axis, frames as courtFrames } from './south/courtSites.ts'
-import { moved, salon } from './south/hotelSites.ts'
+import { axis, frames as courtFrames, front as courtFront } from './south/courtSites.ts'
+import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -62,6 +62,15 @@ export const stuffs = {
     roughness: 0.82,
     metalness: 0,
     weather: 0.7,
+  },
+  // Carved in the coat of the wall round it, so no paler than that wall is drawn (A45579S).
+  coated: {
+    colour: 0xc9c4b7,
+    bloom: 0xd0cbbf,
+    hollow: 0x8f8878,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.5,
   },
   // Grey limestone, darker than the plaster behind it in A47966S.
   greystone: {
@@ -354,9 +363,14 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
-// Casts with name-tone.webp: Janniot's from the photograph's own light and shade
-// (tools/sculpture/plate.py), the others from years outdoors (plate/patina.py).
+// Casts with name-tone.webp: Janniot's and Bernard's from the photograph's own light and
+// shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
 export const toned = new Set<string>([
+  'bernard-left',
+  'bernard-middle',
+  'bernard-right',
+  'classe-seven-left',
+  'classe-seven-right',
   'janniot-goujon',
   'nympheas-girl',
   'dejean-accueil',
@@ -426,14 +440,48 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   name: `Nymphéas · Seated girl ${a}`,
   cast: 'nympheas-girl',
   stuff: 'pondBronze',
-  x: -0.8 + 7.275 * Math.sin((a * Math.PI) / 180),
+  x: -1.08 + 7.275 * Math.sin((a * Math.PI) / 180),
   y: 2.949,
-  z: 294.03 + 7.275 * Math.cos((a * Math.PI) / 180),
+  z: 295.26 + 7.275 * Math.cos((a * Math.PI) / 180),
   facing: a,
   scale: 1.08,
   reach: 30,
 }))
+// Joseph Bernard's dance in the court of the French gallery. The State bought it for this
+// court and records it there in two parts, so both fronts carry it.
+const dancers = ([
+  [bernard.north, 0],
+  [bernard.south, 180],
+] as const).flatMap(([z, facing]) =>
+  bernardPanels.at.map(({ cast, x }): Site => {
+    const s = facing ? -1 : 1
+    return {
+      name: 'French gallery · Bernard, La Danse',
+      cast,
+      stuff: 'limestone',
+      x: bernard.middle + s * x,
+      y: bernardPanels.foot,
+      z: z - s * (bernardPanels.sunk - 0.004),
+      facing,
+      reach: 45,
+    }
+  }),
+)
+// The two white slabs beside the door of class 7 (tools/class_seven_relief.py). No plate shows
+// the wall across the court, whose slabs stay plain.
+const slabs = (['left', 'right'] as const).map((side): Site => ({
+  name: 'Decorators’ court · Carved slab, ' + side,
+  cast: 'classe-seven-' + side,
+  stuff: 'limestone',
+  x: decorators.middle + decorators.carved[side],
+  y: decorators.carved.foot,
+  z: decorators.north - decorators.carved.sunk,
+  facing: 0,
+  reach: 45,
+}))
 const placed: Site[] = [
+  ...dancers,
+  ...slabs,
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.
@@ -446,6 +494,19 @@ const placed: Site[] = [
     z: courtFrames.yard.z + pylonFace * Math.cos((facing * Math.PI) / 180),
     facing,
     scale: 1.05,
+    reach: 30,
+  })),
+  // The low relief over both front doors (tools/court_relief.py). Two plates show the
+  // eastern one, none the western, which is given the same.
+  ...[-1, 1].map((side): Site => ({
+    name: 'Cour des Métiers · Relief over the door',
+    cast: 'court-relief',
+    stuff: 'coated',
+    x: axis + (side * (courtFront.inner + courtFront.outer) * courtFrames.front.k) / 2,
+    y: 6.236 * courtFrames.front.k,
+    z: courtFrames.front.z + (courtFront.wall - courtFrames.front.z0) * courtFrames.front.k + 0.004,
+    facing: 180,
+    scale: courtFrames.front.k,
     reach: 30,
   })),
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
@@ -533,11 +594,21 @@ const placed: Site[] = [
     name: 'Collectionneur · Hommage à Jean Goujon',
     cast: 'janniot-goujon',
     stuff: 'limestone',
-    x: salon.x + moved.x + salon.group.x,
+    x: janniot.x,
     y: salon.group.h,
-    z: moved.z + salon.group.z + salon.group.d / 2,
+    z: janniot.z + salon.group.d / 2,
     facing: 180,
   },
+  // Joseph Bernard's dancers on the round salon, bent to its wall (tools/rotunda_frieze).
+  ...Object.entries(frieze.panels).map(([side, middle]) => ({
+    name: 'Collectionneur · Dancers, ' + side,
+    cast: 'bernard-round-' + side,
+    stuff: 'coated' as const,
+    ...ground(0, salon.round.z),
+    y: frieze.foot * rise,
+    facing: 180 + middle,
+    reach: 45,
+  })),
   {
     // A woman before a slab hung with leaves. Sculptor not known.
     name: 'La Maîtrise · Stone nude on the lawn',
@@ -580,6 +651,7 @@ const placed: Site[] = [
     x: line.east.wall - galleryStatues.out,
     y: galleryStatues.height,
     z: line.east.start + 14 * pitch + galleryStatues.along,
+    scale: 1.107,
     facing: -90,
     reach: 30,
   },

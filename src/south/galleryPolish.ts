@@ -4,7 +4,7 @@
 // posts cross them as dark bars. A probe cannot hold that, so the shader finds
 // what a reflected ray meets: posts, eave, ground, pavilions or sky.
 import type * as T from 'three'
-import { line, pitch } from './towerSites.ts'
+import { east, line, pitch } from './towerSites.ts'
 import { nancy } from './nancySites.ts'
 import { roubaix } from './roubaixSites.ts'
 
@@ -33,10 +33,11 @@ const body = /* glsl */ `
       open *= mix(1., smoothstep(.18 - w, .18 + w, d), smoothstep(${f(pitch)}, 1., w));
     }
     // Under the eave everything above its lip is dark.
-    a = (p.x - line + .97) / -r.x;
+    a = (p.x - line + mix(${f(east.eave.fascia.out)}, .97, west)) / -r.x;
     if (a > 0.) {
       float y = p.y + r.y * a, w = grain * a + .5 * fwidth(y) + .01;
-      open *= 1. - smoothstep(4.9 - w, 4.9 + w, y);
+      float lip = mix(${f(east.eave.fascia.foot)}, 4.9, west);
+      open *= 1. - smoothstep(lip - w, lip + w, y);
     }
     // Fronts across the walk, by their height at the place the ray arrives.
     a = (p.x - 32.1) / -r.x;

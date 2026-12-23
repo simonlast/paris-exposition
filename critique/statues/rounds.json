@@ -365,6 +365,140 @@
     "date": "2026-12-22",
     "before": "7f23b496aa6190f8"
   },
+  "bernard-left": {
+    "shape": "ad8629d4ae2be76d",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: the mound between the two groups reads as a swelling, smooth heads in the seated group",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-nantes",
+      "head": [
+        15.2,
+        15.2
+      ],
+      "headWidth": [
+        13.0,
+        13.7
+      ]
+    },
+    "instead": {
+      "shape": "7952ff219cd1f47b",
+      "bad": 3
+    }
+  },
+  "bernard-middle": {
+    "shape": "fb014098dfd32946",
+    "verdict": "pass",
+    "bad": 1,
+    "worst": "15: the hand on the partner's back is a fingerless mitten",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-paris",
+      "head": [
+        12.8,
+        12.8
+      ],
+      "headWidth": [
+        12.9,
+        12.8
+      ]
+    }
+  },
+  "bernard-right": {
+    "shape": "7636547971db5a29",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "15: the pair behind the middle dancer have slab skirts and hollow faces, the right end is bare. 2.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-nantes",
+      "head": [
+        11.8,
+        12.0
+      ],
+      "headWidth": [
+        12.9,
+        13.4
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
+      "bad": 4
+    }
+  },
+  "bernard-round-left": {
+    "shape": "32e80bbfdc5cb49b",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "the half-hidden heads behind the women are missing, faces soft",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "nav-4D28255",
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
+    },
+    "instead": {
+      "shape": "flat figures drawn in code",
+      "bad": 4
+    }
+  },
+  "bernard-round-middle": {
+    "shape": "1f229fb15d30bebb",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "the bodies of the central group run together, ground too smooth and empty",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "nav-4D28255",
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
+    },
+    "instead": {
+      "shape": "flat figures drawn in code",
+      "bad": 4
+    }
+  },
+  "bernard-round-right": {
+    "shape": "8ba327fda48d90a9",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "crisper than the two others, speckle at its edge",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "nav-4D28255",
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
+    },
+    "instead": {
+      "shape": "flat figures drawn in code",
+      "bad": 4
+    }
+  },
   "clichy-marble": {
     "shape": "0afbdbd3f7ed6921",
     "verdict": "fail",
@@ -555,7 +689,7 @@
     "ratios": {
       "plate": "A47113",
       "head": [
-        16.0,
+        16,
         16.4
       ],
       "headWidth": [
@@ -566,6 +700,13 @@
     "bad": 1.5,
     "worst": "10: right hand and flowers melt into one clump",
     "date": "2026-12-22"
+  },
+  "hanak": {
+    "shape": "1a5623e43adf6b07",
+    "verdict": "waiting",
+    "bad": 2,
+    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
+    "date": "2026-12-23"
   },
   "honour-dance": {
     "shape": "432ed4da08393d66",
@@ -714,7 +855,7 @@
       "plate": "Guérinet 1900, plate 18, laid flat",
       "head": [
         18.5,
-        19.0
+        19
       ],
       "headWidth": [
         19.5,
@@ -799,11 +940,39 @@
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
   },
-  "hanak": {
-    "shape": "1a5623e43adf6b07",
-    "verdict": "waiting",
+  "classe-seven-left": {
+    "shape": "5a6f2002dbc142a1",
+    "verdict": "fail",
+    "bad": 1.5,
+    "worst": "10: her right side drops to the ground as a streaked wall, the seated head is a blank ball, raised hands without fingers. 2.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "A47983",
+      "head": [
+        17.1,
+        16.6
+      ],
+      "headWidth": [
+        12.7,
+        12.9
+      ]
+    },
+    "instead": {
+      "shape": "flat picture, public/paintings/classe-7-left.webp until release 33",
+      "bad": 3
+    }
+  },
+  "classe-seven-right": {
+    "shape": "ec7de5c8b8db5cc8",
+    "verdict": "fail",
     "bad": 2,
-    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
-    "date": "2026-12-23"
+    "worst": "7: the big body at the left is a blank slab, the leaves are gouges. 3 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat picture, public/paintings/classe-7-right.webp until release 33",
+      "bad": 4
+    }
   }
 }

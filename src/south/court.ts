@@ -1,13 +1,13 @@
 import { chair } from '../life/index.ts'
 import { grow, type Seedling } from '../bedding.ts'
 import { heartBed } from '../flowerBeds.ts'
-import { ledge, turfed } from '../gardens.ts'
+import { shorn, turfed } from '../gardens.ts'
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Place } from '../model.ts'
 import { backedPane, beam, both, box, drum, group, oval, relief, sized } from '../kit.ts'
 import { blooms, dice, ease, fuse, painted, planting, sheet, slab, turned, vase } from '../southKit.ts'
-import { braid, crafts, jar, prism, stagger } from './courtArt.ts'
+import { braid, jar, prism, stagger } from './courtArt.ts'
 import { dado, pier as carvedPier, rail as handrail } from './courtPier.ts'
 import { painting } from '../paintings.ts'
 import { axis as middle, frames, front, landing, range, yard } from './courtSites.ts'
@@ -15,10 +15,50 @@ import { gateLeaf } from './courtGate.ts'
 import { courtSides } from './courtSides.ts'
 import { lalique } from './lalique.ts'
 
-// A dark leafy band that hangs over the face of its trough, with hardly a
-// flower. A45486.
-const trail = (y: number, long: number) =>
-  ledge(0, y, -0.42, long, { depth: 0.7, rise: 0.5, drop: 1, flowers: 'salmon', bloom: 0.04 })
+// Dark growth that hangs from the top of a trough in strands and leaves some of its
+// face bare, with loose shoots standing above the edge. It faces +z. A45561S from close
+// by, A45486 from across the square. `cover` is how much of the face is hidden.
+function curtain(foot: number, top: number, z: number, long: number, cover: number) {
+  const r = dice(Math.round(31 * long + 17 * top))
+  const dark: Seedling[] = [],
+    ivy: Seedling[] = []
+  const strands = Math.round(long * 8)
+  for (let i = 0; i < strands; i++) {
+    const x = ((i + r()) / strands - 0.5) * long
+    // Growth comes in drifts, so the wall shows in uneven gaps.
+    const drift = 0.5 + 0.42 * Math.sin(x * 2.1 + long) + 0.38 * Math.sin(x * 5.3 + 1.7 * long)
+    const thick = Math.max(0, Math.min(1, drift + 2 * cover - 1))
+    const fall = (top - foot - 0.08) * Math.min(1, thick * (0.35 + 0.75 * r()))
+    for (let y = 0.02; y < fall; y += 0.11) {
+      const plant = {
+        x: x + 0.16 * (r() - 0.5),
+        y: top - y,
+        z: z + 0.03 + 0.05 * r(),
+        size: 0.5 + 0.4 * r(),
+        turn: r() * 6.3,
+        tilt: new T.Vector3(1.1 * (r() - 0.5), -0.75 + 0.5 * r(), 0.55 + 0.35 * r()).normalize(),
+        shade: 0.12 * r(),
+      }
+      if (r() < 0.5) dark.push(plant)
+      else ivy.push({ ...plant, size: 0.55 * plant.size })
+    }
+    // Shoots above the edge, few of them long.
+    if (thick < 0.15) continue
+    for (let k = 0; k < 2; k++)
+      dark.push({
+        x: x + 0.14 * (r() - 0.5),
+        y: top - 0.03,
+        z: z - 0.04 - 0.2 * r(),
+        size: 0.55 + 0.3 * r(),
+        height: 0.55 + 0.5 * r() + (r() < 0.12 ? 0.8 : 0),
+        turn: r() * 6.3,
+        tilt: new T.Vector3(0.7 * (r() - 0.5), 1, 0.5 * r()).normalize(),
+        shade: 0.1 * r(),
+      })
+  }
+  grow('darkSprig', dark)
+  grow('ivyGreen', ivy)
+}
 
 const plaster = 0xfaf4e8,
   shade = 0xeae1d0,
@@ -102,22 +142,25 @@ function turret(x: number) {
   shaft(x, 0, z, a * arris, eave - 0.9, plaster)
   shaft(x, 0, z, (a + 0.05) * arris, 0.62, tan)
   shaft(x, eave - 0.95, z, (a - 0.04) * arris, 1, shade)
-  // Lampshade soffit with fine slats, fascia of three mouldings, plain cap.
+  // Soffit with fine slats, a thin fascia of three fillets, plain cap. A45561S.
   relief(
     'court-shade',
     () =>
       prism(
         [
-          [a - 0.02, 0.36],
-          [rim - 0.06, 0.58],
-          [rim, 0.58],
-          [rim, 0.68],
-          [rim - 0.06, 0.7],
-          [rim - 0.06, 0.76],
-          [rim + 0.02, 0.8],
-          [rim + 0.02, 0.88],
-          [rim - 0.05, 0.93],
-          [a, 1.02],
+          [a - 0.02, 0.46],
+          [rim - 0.07, 0.71],
+          [rim - 0.03, 0.71],
+          [rim - 0.03, 0.765],
+          [rim - 0.05, 0.77],
+          [rim - 0.05, 0.785],
+          [rim - 0.01, 0.79],
+          [rim - 0.01, 0.84],
+          [rim - 0.03, 0.845],
+          [rim - 0.03, 0.86],
+          [rim + 0.01, 0.865],
+          [rim + 0.01, 0.9],
+          [a, 0.98],
         ].map(([r, y]) => [r * arris, y] as [number, number]),
         8,
         0xffffff,
@@ -136,17 +179,19 @@ function turret(x: number) {
   for (let i = 0; i < 8; i++)
     group(x, 0, z, i * 45, () => {
       const w = 0.828 * a
-      relief('court-stagger', stagger, 0, eave - 1.78, a + 0.01, w * 0.8, 1.2, 1, 0xffffff)
-      for (const s of both) box(s * w * 0.46, eave - 1.9, a + 0.01, w * 0.09, 1.35, 0.05, plaster)
-      box(0, eave - 1.92, a + 0.02, w * 1.02, 0.08, 0.09, shade)
-      relief('court-braid', braid, 0, eave - 2.36, a + 0.01, w * 0.96, 0.36, 1, 0xffffff)
+      relief('court-stagger', stagger, 0, eave - 1.78, a + 0.002, w * 0.78, 1.16, 0.6, 0xffffff)
+      for (const s of both) box(s * w * 0.46, eave - 1.9, a, w * 0.1, 1.4, 0.05, plaster)
+      box(0, eave - 1.9, a, w, 0.09, 0.05, plaster)
+      // One dark groove between the panels and the braid.
+      box(0, eave - 1.935, a, w * 1.005, 0.03, 0.012, 0x9d9382)
+      relief('court-braid', braid, 0, eave - 2.3, a, w * 0.98, 0.33, 0.6, 0xffffff)
       const run = 0.828 * rim
-      lamps(0, eave - 0.33, rim + 0.03, run, 0.2)
+      lamps(0, eave - 0.26, rim - 0.05, run, 0.2, 1.35)
       for (let j = 0; j < 7; j++)
-        oval(((j + 0.5) / 7 - 0.5) * run, eave - 0.03, rim - 0.06, 0.065, 0.08, 0.065, bulb)
+        oval(((j + 0.5) / 7 - 0.5) * run, eave - 0.02, rim - 0.04, 0.036, 0.055, 0.036, bulb)
       for (let j = 0; j < 11; j++) {
         const u = (j / 10 - 0.5) * 0.94
-        beam(u * w, eave - 0.6, a + 0.03, u * run, eave - 0.42, rim - 0.05, 0.028, 0.035, 0xb7ab95)
+        beam(u * w, eave - 0.51, a + 0.03, u * run, eave - 0.29, rim - 0.08, 0.028, 0.03, 0xb7ab95)
       }
     })
 }
@@ -154,9 +199,9 @@ const gate = () => {
   // Bronze grille: a border of glass squares, a lit panel and barred leaves.
   const W = 3.3,
     H = 5.4,
-    parts = [slab(0, 0, -0.06, W, H, 0.04, 0x17191a)],
+    parts = [slab(0, 0, -0.06, W, H, 0.04, 0x1d1916)],
     metal = 0x2c2a27,
-    lens = 0x8d9190
+    lens = 0x74746e
   const cell = W / 9
   for (let j = 0; j < 14; j++)
     for (const s of both) {
@@ -166,7 +211,7 @@ const gate = () => {
   for (let i = 1; i < 8; i++)
     for (const y of [H - 0.36, 3.22, 2.86])
       parts.push(slab((i - 4) * cell, y, 0.01, cell * 0.66, 0.25, 0.05, lens))
-  parts.push(slab(0, 3.95, 0.02, 1.7, 0.72, 0.04, 0x565e60))
+  parts.push(slab(0, 3.95, 0.02, 1.7, 0.72, 0.04, 0x5d5c57))
   for (const y of [3.62, 4.78]) parts.push(slab(0, y, 0.02, 1.9, 0.2, 0.05, 0x24221f))
   for (const s of both) parts.push(slab(s * 1.02, 3.75, 0.02, 0.16, 1.1, 0.05, 0x3b3a37))
   for (const y of [2.78, 3.5, H - 0.42]) parts.push(slab(0, y, 0.02, W - 2 * cell, 0.045, 0.08, metal))
@@ -175,7 +220,7 @@ const gate = () => {
   for (const s of both) parts.push(slab(s * 0.6, 1.95, 0.05, 0.42, 0.42, 0.03, 0x6d6f6c))
   return fuse(...parts)
 }
-function doorway(x: number, seed: number) {
+function doorway(x: number) {
   const { wall: z, door: half, doorTop, lip, inner, outer, floor } = front
   const reach = (outer - inner) / 2,
     out = half + 0.42
@@ -202,27 +247,15 @@ function doorway(x: number, seed: number) {
     0xffffff,
     180,
   )
-  relief(
-    'court-crafts' + seed,
-    () => crafts(seed),
-    x,
-    6.236,
-    z - 0.03,
-    3.756 / 3.94,
-    1.393 / 1.45,
-    1,
-    0xffffff,
-    180,
-  )
   // Lip, lamps and the flower trough above it.
   const run = reach * 2 - 2.2
   box(x, lip - 0.04, z - 0.1, run, 0.1, 0.72, shade)
   box(x, lip + 0.05, z - 0.14, run + 0.06, 0.08, 0.84, pale)
   group(x, 0, z - 0.5, 180, () => {
     lamps(0, lip - 0.02, 0, run, 0.26)
-    trail(lip + 0.5, run - 0.3)
   })
-  box(x, lip + 0.13, z + 0.34, run, 0.66, 0.5, shade)
+  box(x, lip + 0.13, z + 0.34, run, 0.66, 0.5, 0xcac1b0)
+  group(x, 0, z + 0.09, 180, () => curtain(lip + 0.13, lip + 0.77, 0, run - 0.2, 0.5))
   box(x, 0, 509.6, 5.6, floor, 1.6, 0xd5cbb8)
   // Steps up between the planters.
   for (let i = 0; i < 3; i++) box(x, 0, 507.95 + 0.2 * i, 5.6, 0.12 * (i + 1), 1.9 - 0.4 * i, 0xd5cbb8)
@@ -267,8 +300,27 @@ function planter(x: number) {
   box(x, 0.98, z, 2.78, 0.1, d + 0.04, 0xcfc7b7)
   box(x, 1.05, z, 2.46, 0.04, d - 0.3, 0x4b3d2c)
   relief('court-bench', bench, x, 0, front, 0.98, 0.92, 1, 0xd9d2c4, 180)
-  // Clipped tight, about a metre wide and two high over the kerb (A45486).
-  planting('cone', x, 1.02, front + 0.85, 1, 2, 0.98)
+  // Clipped tight, a little over a metre wide and two and a half high. Of each pair in A45561S the
+  // one farther from the middle is blunt and full, the other drawn to a point.
+  const blunt: [number, number][] = [
+    [0.52, 0],
+    [0.57, 0.25],
+    [0.52, 0.85],
+    [0.43, 1.4],
+    [0.32, 1.95],
+    [0.21, 2.28],
+    [0, 2.45],
+  ]
+  const pointed: [number, number][] = [
+    [0.52, 0],
+    [0.57, 0.25],
+    [0.49, 0.8],
+    [0.37, 1.4],
+    [0.24, 1.95],
+    [0.11, 2.4],
+    [0, 2.62],
+  ]
+  shorn(x, 1.02, front + 0.85, Math.abs(x) > 22 ? blunt : pointed, 0.42)
   const petals = [0xd9714c, 0xcf5f3d, 0xb9c49a, 0x9fae80]
   for (const s of both) blooms(x + s * 0.82, 1.06, front + 0.95, 0.9, 0.42, 1.2, petals)
   blooms(x, 1.06, front + 0.42, 2.4, 0.4, 0.6, petals)
@@ -318,19 +370,19 @@ function peristyle() {
   box(axis, head + 0.79, z - 0.36, 2 * half - 0.2, 0.1, 2.05, pale)
   group(axis, 0, z - 1.36, 180, () => {
     lamps(0, head + 0.7, 0, 2 * half - 0.4, 0.27)
-    trail(head + 1.2, 2 * half - 0.9)
   })
-  box(axis, head + 0.86, z - 0.2, 2 * half - 0.4, 0.5, 0.8, 0xc9c0b0)
+  box(axis, head + 0.86, z - 0.2, 2 * half - 0.4, 1, 0.8, 0xbdb4a4)
+  group(axis, 0, z - 0.6, 180, () => curtain(head + 0.89, head + 1.86, 0, 2 * half - 0.6, 0.72))
   // The hall roof stands back behind the trough.
   // The roofs of the Invalides show over it in A45486, which fixes its height.
-  box(axis, 6, 520.6, 2 * half, 1.87, 12.9, plaster)
-  box(axis, 7.79, 520.6, 2 * half + 0.04, 0.12, 13.4, shade)
-  box(axis, 7.9, 520.6, 2 * half + 0.1, 0.09, 13.6, pale)
-  group(axis, 0, 513.8, 180, () => lamps(0, 7.83, 0, 2 * half, 0.4))
+  box(axis, 6, 520.6, 2 * half, 1.67, 12.9, plaster)
+  box(axis, 7.59, 520.6, 2 * half + 0.04, 0.12, 13.4, shade)
+  box(axis, 7.7, 520.6, 2 * half + 0.1, 0.09, 13.6, pale)
+  group(axis, 0, 513.8, 180, () => lamps(0, 7.63, 0, 2 * half, 0.4))
   for (const x of pairs)
     for (const s of both) {
-      box(axis + s * x, 7.97, 520.6, 0.42, 0.42, 12.4, shade)
-      box(axis + s * x, 8.37, 520.6, 0.24, 0.12, 11.6, pale)
+      box(axis + s * x, 7.77, 520.6, 0.42, 0.42, 12.4, shade)
+      box(axis + s * x, 8.17, 520.6, 0.24, 0.12, 11.6, pale)
     }
 }
 // The ceiling of the canopy. Beams and lip were measured on A46172S along the ribs
@@ -1396,7 +1448,7 @@ export function court(p: Place): boolean {
           turret(axis + s * t)
           planter(axis + s * (t + 0.33))
         }
-        doorway(axis + (s * (inner + outer)) / 2, s > 0 ? 17 : 29)
+        doorway(axis + (s * (inner + outer)) / 2)
       }
       peristyle()
       forecourt()

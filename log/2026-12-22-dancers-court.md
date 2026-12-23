@@ -22,5 +22,5 @@
 - The western ends of the hedges, the seats under the two small pictures (the back of one shows over the fence) and the pots of the northern half.
 
 ## Open
-- The end of the middle panel is behind a post and the upper corner of the right one behind the eave. Both are plain stone here. The marble "La Danse" in the Musée d'Orsay (<https://www.musee-orsay.fr/fr/oeuvres/la-danse-15159>) is the smaller first version, and could settle them if a free photograph turns up.
+- The end of the middle panel and the upper corner of the right one were plain stone here. Settled on 23 December from the surviving plasters: [the dancers, whole](2026-12-23-dancers-whole.md).
 - What the two small pictures show.
