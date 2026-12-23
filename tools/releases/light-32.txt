@@ -1,0 +1,9 @@
+// The 16:00 light: rooms, then tree shadows under a lower sun. See tools/releasePictures.mjs.
+salon=#0,-28,315.2,1.82,45,4,1,-1,explore
+salon-back=#0,-23.2,310.4,1.82,225,4,1,-1,explore
+lalique=#0,20.2,470.2,2.07,45,4,1,-1,explore
+avenue-shadows=#0,-4,-190,1.62,0,6,1,-1,explore
+avenue-shadows-down=#0,-8,-196,1.62,20,-14,1,-1,explore
+garden-path=#0,20,250,1.62,180,-12,1,-1,explore
+grove=#0,-80,285,1.62,180,3,1,-1,explore
+bridge-slant=#0,0,205,100,180,-38,1,-1,explore
