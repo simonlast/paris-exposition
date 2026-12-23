@@ -52,14 +52,24 @@ export function coursTrees(): Planting[] {
   // Young chestnuts right before the Provence front, by their feet in A46128S,
   // A46192S and A73815X. They fork at 3 m and let the walls show through.
   const lean = (5.71 * Math.PI) / 180
-  for (const [i, u] of provence.trees.entries())
+  // Three of them are traced; the others are the same three, turned.
+  const feet = [
+    [252.6, -145.3],
+    [258, -146.2],
+    [264.3, -147.3],
+  ]
+  for (const [i, u] of provence.trees.entries()) {
+    const foot = feet[i - 1]
     trees.push({
-      x: provence.site.x + u * Math.cos(lean) + 2.1 * Math.sin(lean),
-      z: provence.site.z - u * Math.sin(lean) + 2.1 * Math.cos(lean),
-      height: 14.2 + 1.8 * wave(i + 90),
-      width: 0.6,
-      angle: 6.283 * wave(i + 104),
+      x: foot?.[0] ?? provence.site.x + u * Math.cos(lean) + 2.1 * Math.sin(lean),
+      z: foot?.[1] ?? provence.site.z - u * Math.sin(lean) + 2.1 * Math.cos(lean),
+      height: foot ? 15.06 : 14.2 + 1.8 * wave(i + 90),
+      width: 1,
+      angle: foot ? 0 : 6.283 * wave(i + 104),
+      traced: (5 + ((i + 2) % 3)) as 5 | 6 | 7,
+      ...(foot && { exact: true, seen: true }),
     })
+  }
   // The row before the house of Franche-Comté and the two that shade the
   // restaurant behind it, on plan VI.
   for (const [i, [u, v]] of franche.trees.entries())

@@ -133,9 +133,10 @@ export const provence = {
     plinth: 4.3,
     reach: 2.4,
   },
-  // Trunks along the front, from A46128S and the plan. The last two stand at
+  // Trunks along the front, from A46128S and the plan; the second to the
+  // fourth stand on their feet in A46192S. The last two stand at
   // both edges of A45647S.
-  trees: [-19.6, -13.85, -9.7, -5.05, 0.05, 5.3, 10.2, 14.4, 18.4, 25.8, 30.2, 35.2, 40, 44.6, 49.8],
+  trees: [-19.6, -15.9, -10.45, -4.06, 0.05, 5.3, 10.2, 14.4, 18.4, 25.8, 30.2, 35.2, 40, 44.6, 49.8],
 }
 
 // Height of the banks in the court, level with its gravel along their edge.

@@ -14,6 +14,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { hangingElm } from './hangingElm.mjs'
+import { provenceTrees } from './provenceTrees.mjs'
 import { tracedTrees } from './tracedTrees.mjs'
 
 // Two natural horse chestnuts, an elm with a few forked limbs that rise to
@@ -44,6 +45,8 @@ const forms = [
   ...tracedTrees.map((traced, i) => ({ seed: 67 + i, habit: 'traced', tall: 14.6, traced })),
   // The old elm at the garden of the birds, whose boughs hang before the pavilion (A45409S).
   { seed: 71, habit: 'traced', tall: 14.2, cell: 0.42, traced: hangingElm, sprays: { droop: 1.7, low: 2.4, leaf: 0.1, share: 0.75 } },
+  // The three young chestnuts before the court of Provence (A46192S). Much sky shows through.
+  ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, traced })),
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -525,13 +528,21 @@ function forked(rnd) {
 
 // Whether a place lies above the lower rim of the leaves in a plate, and under the upper
 // one where the plate shows sky over a bough.
-function clearOf({ eye, right, ahead, edge, over }, p, hang = 0.28) {
+function clearOf({ eye, right, ahead, edge, over, tufts, frame }, p, hang = 0.28) {
   const d = add(p, eye, -1)
   const z = dot(d, ahead)
   // Beside and behind the camera nothing hangs into the picture.
   if (z < 0.5) return p[1] > 3
   const across = dot(d, right) / z,
     rise = dot(d, cross(right, ahead)) / z
+  // Where the bunches of leaves were read one by one, the rest of the picture is open.
+  if (tufts)
+    return (
+      rise > frame[2] + (0.4 * hang) / z ||
+      across < frame[0] ||
+      across > frame[1] ||
+      tufts.some(([x, y, r]) => Math.hypot(across - x, rise - y) < r - (0.03 + 0.15 * hang) / z)
+    )
   const at = (rim) => {
     const i = rim.findIndex(([x]) => x > across)
     if (i < 1) return
@@ -1015,6 +1026,11 @@ export function grow(form) {
   if (form.airy || form.sprays || form.wall) {
     // People walk under it, so its lowest sprays are cut (A46137S).
     const kept = leaves.filter((l) => l.p[1] > 2.45 && (!form.traced || clearOf(form.traced.seen, l.p, 0.05)))
+    leaves.length = 0
+    leaves.push(...kept)
+  }
+  if (form.traced?.seen.tufts) {
+    const kept = leaves.filter((l) => clearOf(form.traced.seen, l.p, 0))
     leaves.length = 0
     leaves.push(...kept)
   }
