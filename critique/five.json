@@ -1340,6 +1340,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "pillar and kerbs burnt to white"
+      },
+      "A47172": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 2.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "large paper leaves and a repeated, waxy figure"
       }
     }
   }

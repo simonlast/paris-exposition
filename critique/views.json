@@ -19886,6 +19886,31 @@
       "worst": "Hedge block hides the basin rim"
      }
     ]
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 2,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The two bronzes are missing, and their pedestals and niches stand bare",
+     "The light is cold, grey and without sun, and nothing warm comes back from the ground",
+     "The leaves of the hedge are large, sharp and like paper, and hide part of the yellow border",
+     "The pillar repeats one smooth figure on both faces. The photograph has two different ones",
+     "The kerbs jump to chalk white beside hedges that sink to black",
+     "The near jar shows its facets, and its gold is blotchy",
+     "The brackets of the roof are too heavy, and its plaster cold and over-clean"
+    ],
+    "holds": "Jar, hedges, beds, channel and basin in the photograph's places, dark water with its reflections, the tiled lining and the patterned walls"
    }
   ],
   "pictures": [
