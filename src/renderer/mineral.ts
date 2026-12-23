@@ -82,14 +82,14 @@ ${flags}
               // patches (A46151S), with fewer loose stones.
               float packed=1.-smoothstep(-72.,-62.,p.y);
               Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06-.13*packed);
-              earth.colour=walk_.colour*vec3(.825,.805,.78)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
+              earth.colour=walk_.colour*vec3(.885,.862,.832)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
               float scuff=smoothstep(.56,.76,.7*texture2D(wearMap,p*vec2(.19,.43)+.37).g+.3*midWear.b);
               earth.colour*=1.-packed*(.17*scuff+.07*smoothstep(.45,.75,slowWear.b));
               // So did the verge of the southern avenue, as pale as its kerb.
               float sandy=max(packed,verge(p,zone.x,midWear.b));
-              earth.colour*=mix(vec3(1.),vec3(1.2,1.155,1.085),sandy);
+              earth.colour*=mix(vec3(1.),vec3(1.12,1.08,1.02),sandy);
               // The walk before the French gallery lay darkest.
-              earth.colour*=1.-.12*(1.-sandy)*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
+              earth.colour*=1.-.18*(1.-sandy)*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
               groundSun=walk_.sun;
             }
             // Raked gravel, and the sand of the Dutch court.
@@ -483,7 +483,10 @@ ${slabs}
             // stone gathers against the kerb.
             float verge_=${bank ? 'smoothstep(-.7,-.06,kerbFoot(surfacePoint.xz,zone.x))' : '0.'};
             Dusty road=dusty(p,lane,dx,dy,sunLean,.3*verge_);
-            g.colour=road.colour*(.94+.12*slowWear.g); g.tilt=road.tilt; g.height=1.; groundSun=road.sun;
+            // Roads lay a shade darker than the walks beside them: 0.92 of
+            // their tone in the vertical air photograph of 24 May 1925. North of the river the
+            // square is as pale as its walks (A45534).
+            g.colour=road.colour*(1.-.07*smoothstep(70.,110.,surfacePoint.z))*(.94+.12*slowWear.g); g.tilt=road.tilt; g.height=1.; groundSun=road.sun;
             // The north square was rolled gravel, pale and speckled (A45534).
             ${
               bank
