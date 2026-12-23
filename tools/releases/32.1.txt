@@ -1,0 +1,9 @@
+// What to look at in release 32.1. See tools/releasePictures.mjs.
+air=#0,60,-60,160,20,-40,1,-1,explore
+airhigh=#0,0,-40,110,0,-60,1,-1,explore
+entrance=#0,0,-215,1.62,180,2,0,-1,explore
+vitrail=#1,121.5079,43.6222,3.6736,257.8528,-11.1215,1,56,explore
+A47240S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47240S
+A47195=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47195
+CNAM-XI-26=#0,70,94,29,-37,-11,1,-1,comparisons&match=CNAM-XI-26
+dumas=#0,1.5,25.8,1.62,90,1,1,-1,explore
