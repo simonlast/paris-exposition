@@ -17,6 +17,18 @@
 
 - **Remembering which triangles showed a frame ago**, to draw those first and write only what could show beside them (counted, not built; a bed of 2,340 plants at 1920 by 1200). It is exact, but saves little as soon as the eye moves: 1 to 4 % fewer triangles at a walk, 9 to 17 % with the last eight frames remembered, against a third to a half while standing still. Triangles smaller than a dot are met by chance. A step to the side meets others, so what showed before leaves holes in the depth everywhere.
 
+## On the Mac mini
+
+Milliseconds a frame, two runs each, alone on the machine (b95d2e89 against 7d3d4880).
+
+| | South esplanade | of it the card | Garden | of it the card |
+|---|---|---|---|---|
+| Before | 45.6 / 47.3 | 37.6 / 40.0 | 37.4 / 38.8 | 22.1 / 24.7 |
+| With fewer numbers handed on | 40.1 / 36.9 | 33.4 / 29.9 | 36.6 / 33.0 | 23.4 / 22.6 |
+| And only what shows | **28.8 / 33.7** | 17.5 / 19.1 | **27.4 / 32.4** | 14.8 / 21.4 |
+
+In several runs the store was full, which draws coarser and so cheaper. The only pair with room on both sides is 47.3 against 33.7 ms at the esplanade, 29 % less. By eye the pictures are the same. Nothing is proven for `+uncut`. The Cours and the map are not timed.
+
 ## Open
 
 - Its times with a store that is never full. In most of the runs above it was.

@@ -2413,12 +2413,14 @@ function beddingMaterial(clock: { value: number }) {
         }
         // Leaves within arm's reach have a mesh of their own.
         if(dim.w>.25 && seat.w>=0. && (kind<.5 || (dim.w<.75 && seat.w>0.)) && data.y>0. && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
-        if(summerTime>0.){
+        // Farther off the wind moves a leaf by less than half a dot, and it need not be worked out.
+        float still=smoothstep(30.,45.,distance(cameraPosition,instanceMatrix[3].xyz)*1.921/projectionMatrix[1][1]);
+        if(summerTime>0. && still<1.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
           float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
           float gust=.16+.84*smoothstep(.35,1.45,sin(phase)+.52*sin(phase*1.43+world.z*.08));
           float own=world.x*9.+world.z*7.;
-          vec3 drift=.4*smoothstep(0.,.7,summerTime)*data.y*gust*(vec3(.93,.12,-.36)*(.02+.01*sin(phase*2.7+own))
+          vec3 drift=.4*(1.-still)*smoothstep(0.,.7,summerTime)*data.y*gust*(vec3(.93,.12,-.36)*(.02+.01*sin(phase*2.7+own))
             +.004*vec3(sin(5.1*summerTime+own),cos(4.3*summerTime+own*1.7),sin(4.7*summerTime+own*1.3)));
           mat3 place=mat3(instanceMatrix);
           transformed+=(drift*place)/vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));

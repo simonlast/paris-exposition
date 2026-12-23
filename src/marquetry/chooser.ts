@@ -300,15 +300,53 @@ ${shared}
 fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[at+2u]=1u;}
 @compute @workgroup_size(1) fn some(){spread(0u,tally[0]);}
 @compute @workgroup_size(1) fn all(){
-  spread(4u,min(tally[1],look.seen));
+  let many=min(tally[1],look.seen);
+  // Pieces that are taken whole are written by fours, and all is known about them here.
+  let whole=look.samples==0u;
+  spread(4u,select(many,(many+3u)/4u,whole));
   var at=0u;
   for(var g=0u;g<look.groups;g++){
     let n=tally[${header}u+g];let a=5u*g;
     let begin=min(at,look.corners);
-    draws[a]=0u;draws[a+1u]=1u;draws[a+2u]=begin;draws[a+3u]=0u;draws[a+4u]=0u;
+    draws[a]=select(0u,min(n,(look.corners-begin)/3u*3u),whole);draws[a+1u]=1u;draws[a+2u]=begin;draws[a+3u]=0u;draws[a+4u]=0u;
     at+=n;
   }
   tally[3]=at;
+}`
+// The corners of what was chosen, all of them. Where each piece goes was settled when it was
+// chosen, so nobody waits for anybody, and small pieces share a group.
+const whole = /* wgsl */ `
+@group(0) @binding(0) var<uniform> look:Look;
+@group(0) @binding(2) var<storage,read> pieces:array<Piece>;
+@group(0) @binding(1) var<storage,read> copies:array<Copy>;
+@group(0) @binding(3) var<storage,read> places:array<u32>;
+@group(0) @binding(4) var<storage,read> seen:array<vec4u>;
+@group(0) @binding(5) var<storage,read> tally:array<u32>;
+@group(0) @binding(6) var<storage,read_write> draws:array<u32>;
+@group(0) @binding(7) var<storage,read_write> out:array<u32>;
+@group(0) @binding(8) var held:texture_2d<u32>;
+@group(0) @binding(9) var slots:texture_storage_2d<rgba32float,write>;
+${shared}
+@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
+  let slot=4u*(g.x+g.y*1024u)+(k>>4u);
+  if(slot>=min(tally[1],look.seen)){return;}
+  let s=seen[slot];let p=pieces[s.y];let place=places[s.y];
+  if((k&15u)==0u){
+    textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),0.,0.));
+  }
+  let n=p.size&65535u;
+  let first=draws[5u*s.w+2u]+s.z;
+  // Eight corners lie in one texel.
+  for(var w=k&15u;8u*w<n;w+=16u){
+    let at=4u*place+p.texels+w;
+    let eight=textureLoad(held,vec2u(at%${across}u,at/${across}u),0);
+    for(var j=0u;j<8u;j++){
+      let i=8u*w+j;
+      // Beyond the room there is. More is made for the next frame.
+      if(i>=n||first+i>=look.corners){break;}
+      out[first+i]=(slot<<${own}u)|((eight[j>>1u]>>(16u*(j&1u)))&65535u);
+    }
+  }
 }`
 // The corners of what was chosen, but only of triangles that make a dot in the picture. The
 // rest would cost the card as much as any other: those that face away, those beside the
@@ -392,7 +430,7 @@ fn room(group:u32,n:u32)->u32{
   if(k==0u&&slot<min(tally[1],look.seen)){
     let s=seen[slot];let p=pieces[s.y];let place=places[s.y];let wide=p.size>>16u;
     var how=copies[s.x].group>>16u;
-    if(look.samples==0u||p.texels/wide>${mostPlaces}u||large(copies[s.x],p.ball,p.size&65535u)){how=0u;}
+    if(p.texels/wide>${mostPlaces}u||large(copies[s.x],p.ball,p.size&65535u)){how=0u;}
     given=Task(p.size&65535u,p.texels/wide,4u*place,4u*place+p.texels,s.x,s.w,how,wide);
     textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),0.,0.));
   }
@@ -497,6 +535,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     pieces: device.createShaderModule({ code: pieces }),
     count: device.createShaderModule({ code: count }),
     corners: device.createShaderModule({ code: corners }),
+    whole: device.createShaderModule({ code: whole }),
   }
   const kinds: Record<string, GPUBindGroupLayoutEntry> = {}
   kinds.d = { binding: 0, visibility: 0, texture: { sampleType: 'depth' } }
@@ -523,12 +562,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }),
   })
   const between = layoutOf('uwww')
+  const written = layoutOf('urrrrrwwts')
   const jobs = {
     chunks: pipe(modules.chunks, layoutOf('urrrrwwf')),
     some: pipe(modules.count, between, 'some'),
     pieces: pipe(modules.pieces, layoutOf('urrrrwwwwf')),
     all: pipe(modules.count, between, 'all'),
-    corners: pipe(modules.corners, layoutOf('urrrrrwwts')),
+    corners: pipe(modules.corners, written),
+    whole: pipe(modules.whole, written),
   }
   type Job = keyof typeof jobs
   type Bound = (GPUBuffer | GPUTextureView)[]
@@ -822,7 +863,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         whole[65] = how.around ? 1 : 0
         words[86] = how.near ? (to.flat ? lightly : Number)(store.strain) : 0
         words[87] = how.near ? (to.flat ? lightly : Number)(how.near) : 1
-        if (to.picture && !how.solid) {
+        // Where it is found out what shows, looking at each triangle before that saves nothing.
+        const cuts = to.picture && !how.solid && !shows
+        if (to.picture && cuts) {
           const { clip, size, samples, faces } = to.picture
           whole[66] = faces ? 1 : 0
           whole[67] = samples > 1 ? 4 : 1
@@ -851,7 +894,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         ].join()
         if (key !== bound) {
           bound = key
-          const lists: Record<Job, Bound> = {
+          const lists: Record<Exclude<Job, 'whole'>, Bound> = {
             chunks: [
               look,
               copies.buffer(),
@@ -892,6 +935,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           binds = {}
           for (const [job, list] of Object.entries(lists) as [Job, Bound][])
             binds[job] = groupOf(jobs[job].layout, list)
+          binds.whole = binds.corners
           solids = how.solid
             ? groupOf(hiding!.layout, [
                 look,
@@ -917,7 +961,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         run('pieces', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
         if (how.around) return
         run('all', (pass) => pass.dispatchWorkgroups(1))
-        run('corners', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
+        run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
         if (how.solid) hiding!.go(encoder, solids!, out!, draws)
       },
     }

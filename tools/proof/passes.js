@@ -94,13 +94,17 @@ export function installPasses() {
     back.destroy()
     const ms = (a, b) => Number(b - a) / 1e6
     // A card may begin a pass while it still works on the last. Only what a pass adds
-    // to the end of all before it counts as its own.
-    let done = times[0]
-    return passes.map((p, i) => {
+    // to the end of all before it counts as its own. Before means as the card came to them:
+    // work that was handed over ahead of a pass that was already open is told of after it.
+    const order = passes.map((_, i) => i).sort((a, b) => Number(times[2 * a] - times[2 * b]))
+    let done = times[2 * order[0]]
+    const all = []
+    for (const i of order) {
       const [from, to] = [times[2 * i], times[2 * i + 1]]
       const own = to > done ? ms(from > done ? from : done, to) : 0
       if (to > done) done = to
-      return { ...p, own, long: to > from ? ms(from, to) : 0 }
-    })
+      all.push({ ...passes[i], own, long: to > from ? ms(from, to) : 0 })
+    }
+    return all
   }
 }
