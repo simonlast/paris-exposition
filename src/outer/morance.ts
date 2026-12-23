@@ -91,7 +91,7 @@ function edging(f: Form, right: readonly Point[], from: number, deep: number, { 
     return { x: p[0] + (q[0] - p[0]) * k, y: p[1] + (q[1] - p[1]) * k, d }
   }
   // A band along the very edge, with the short straight moulding at each foot.
-  f.use('roughcast', plaster, 1.03)
+  f.use('stucco', plaster, 1.03)
   const cut = line.length
   for (let i = 1; i < cut; i++) {
     const [p, q] = [line[i - 1], line[i]]
@@ -114,7 +114,7 @@ function edging(f: Form, right: readonly Point[], from: number, deep: number, { 
     const inward = [-d[1], d[0]]
     const r = w * (0.54 + 0.03 * f.random())
     const lift = 0.046 + 0.01 * f.random()
-    f.use('roughcast', plaster, f.vary(0.05))
+    f.use('stucco', plaster, f.vary(0.05))
     // The face of one tile: a half round that leans out at its foot.
     const rim = Array.from({ length: 10 }, (_, k) => {
       const a = (k / 9) * Math.PI
@@ -192,7 +192,7 @@ const prints = [[0.79, 1.0, 1.033, 1.28], [1.042, 1.252, 1.038, 1.283], [1.282, 
 
 function front(f: Form) {
   const holes = [ring(arch.r, arch.spring), ...shops.map(({ l, r }) => rect(l, r, shop.low, shop.high)), ...Object.values(boxes)]
-  f.use('roughcast', plaster)
+  f.use('stucco', plaster)
   f.slab(full(frontGable), -thick, thick, holes, true)
   // The frescoes lie two fingers deep in trowelled plaster.
   f.use('limewash', trowelled)
@@ -212,7 +212,7 @@ function front(f: Form) {
     for (let i = 8; i >= 0; i--) row.push([-r, (arch.spring * i) / 8, -z])
     return row
   })
-  f.use('roughcast', plaster, 0.98)
+  f.use('stucco', plaster, 0.98)
   skin(f, rows, ([x, y]) => [-x, Math.min(0, arch.spring - y), 1])
   f.slab(ring(arch.r - 0.9, arch.spring, -0.2), -arch.deep - door.deep, door.deep, [ring(door.half, door.spring, -0.1)], true)
   rose(f)
@@ -310,7 +310,7 @@ function block_(f: Form) {
       const flat = (p: number, q: number) => [Math.min(X(p), X(q)), Math.max(X(p), X(q))]
       const [l, r] = flat(-b, -a)
       const [wl, wr] = flat(long.from, long.to)
-      f.use('roughcast', plaster, 0.99)
+      f.use('stucco', plaster, 0.99)
       f.slab(rect(l, r, 0, 3.26), -0.24, 0.24, [rect(wl, wr, long.low, long.high)], true)
       f.use('wood', blue)
       for (const y of [long.low, long.high - 0.07]) f.box((wl + wr) / 2, y, -0.02, wr - wl, 0.07, 0.12, 0.006)
@@ -325,7 +325,7 @@ function block_(f: Form) {
       f.box((wl + wr) / 2, long.low - 0.06, -0.36, wr - wl + 0.4, 0.04, 0.26)
     })
     // End wall of the shop towards the hall, and the plain wall of the passage.
-    f.use('roughcast', plaster, 0.98)
+    f.use('stucco', plaster, 0.98)
     f.box(e * (half + passage) / 2, 0, a + 0.12, half - passage, 3.26, 0.24)
     f.use('limewash', trowelled)
     const deep = hall.r + hall.z + hall.wall
@@ -414,7 +414,7 @@ function roundHall(f: Form) {
     }
     f.use('limewash', trowelled)
     wall(hall.r, 1, hall.spring)
-    f.use('roughcast', plaster, 0.98)
+    f.use('stucco', plaster, 0.98)
     wall(outer, -1, 3.2)
     for (const [a, s] of [[p, 1], [q, -1]]) {
       const [[x0, z0], [x1, z1]] = [polar(a, hall.r), polar(a, outer)]
@@ -467,7 +467,7 @@ function roundHall(f: Form) {
 
 function rearFront(f: Form) {
   f.at(rear.x, 0, rear.z, rear.bearing, () => {
-    f.use('roughcast', plaster)
+    f.use('stucco', plaster)
     const hole = ring(rear.arch, hall.spring).map(([x, y]) => [x + rear.off, y])
     f.slab(full(rearGable), -rear.thick, rear.thick, [hole], true)
     edging(f, rearGable, shoulder.rear, rear.thick, { behind: true })
@@ -522,14 +522,14 @@ function shut(f: Form, a: Point, b: Point, at: number, y: number, h: number, w =
 
 function court(f: Form) {
   const y = terrace
-  f.use('roughcast', plaster)
+  f.use('stucco', plaster)
   wall(f, west, 0, wallTop)
   wall(f, westEnd, 0, wallTop)
   // The way in between them.
   wall(f, [west[1], westEnd[0]], 2.95, wallTop)
   prism(f, shed, 0, wallTop - 0.05)
   prism(f, north, 0, wallTop)
-  f.use('roughcast', plaster, 0.99)
+  f.use('stucco', plaster, 0.99)
   prism(f, kitchen, 0, 3.4)
   prism(f, annexe, 0, 3.12)
   shut(f, shed[1], shed[0], 0.95, 0.05, 2.2, 0.62)

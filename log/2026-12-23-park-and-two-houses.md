@@ -14,6 +14,8 @@
 - The public copy of A-144_0025 is a crop. Full pixels are divided by 1.79 and moved by (84, 86), or every height reads 8 m off.
 - A piece of shader without a newline at its end glued itself to a `#define`. The material failed silently and every plant, hedge and blade of grass vanished from the pictures. `tools/locate.mjs` now prints the errors of the page.
 
+- Cutting the railway out of the city's ground alone. The left bank is also one slab ten metres thick (`src/landscape.ts`), which filled the cutting to the brim. It now leaves room for the line.
+
 ## Open
 - The kiosk and the shed at the west end of the park.
 - No photograph of the Maison des Artistes from the ground is known.

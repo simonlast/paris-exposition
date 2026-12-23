@@ -103,17 +103,26 @@ function landing(f: Form, l: number, r: number) {
 // The screen under it, down to the quay (A73796X): boards of every length side by side at the top,
 // then only the long ones, tied by short slats that hang at no common height.
 function screen(f: Form, l: number, r: number, z: number) {
-  const n = Math.round((r - l) / 0.21)
+  const old = 0xa89d89
+  const n = Math.round((r - l) / 0.17)
   const w = (r - l) / n
   for (let i = 0; i < n; i++) {
-    const x = l + (i + 0.5) * w
-    const long = i % 4 === 0 || i === n - 1
-    const foot = long ? quay.level : -1.25 - 0.95 * f.random() ** 1.5
-    f.use('wood', white, 0.8 + 0.16 * f.random())
-    f.box(x, foot, z, w - 0.03, -0.28 - foot, 0.035)
-    if (!long || i > n - 4) continue
-    f.use('wood', white, 0.86 + 0.14 * f.random())
-    for (let y = -1.7 - 0.5 * f.random(); y > quay.level + 0.5; y -= 0.95 + 0.4 * f.random()) f.box(x + 2 * w, y, z + 0.035, 4.6 * w, 0.13, 0.03)
+    const foot = -1.3 - 0.35 * f.random()
+    f.use('wood', old, 0.86 + 0.2 * f.random())
+    f.box(l + (i + 0.5) * w, foot, z, w - 0.025, -0.28 - foot, 0.03)
+  }
+  // Stout posts carry it, with a few short planks nailed across, no two at one height.
+  const posts = 4
+  const gap = (r - l - 0.12) / (posts - 1)
+  for (let i = 0; i < posts; i++) {
+    const x = l + 0.06 + i * gap
+    f.use('wood', old, 0.8 + 0.14 * f.random())
+    f.box(x, quay.level, z - 0.07, 0.115, -0.28 - quay.level, 0.1)
+    if (i === posts - 1) continue
+    for (let y = -1.75 - 0.35 * f.random(); y > quay.level + 0.6; y -= 1.05 + 0.5 * f.random()) {
+      f.use('wood', old, 0.95 + 0.2 * f.random())
+      f.box(x + gap / 2, y, z + 0.03, gap + 0.14, 0.17, 0.03)
+    }
   }
 }
 function flight(f: Form, top: number, s: number, a: number, b: number) {

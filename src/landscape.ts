@@ -1,3 +1,4 @@
+import { lineCutting } from './outer/quayLinePlan.ts'
 import { gates } from './fair.ts'
 import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
@@ -388,6 +389,17 @@ export function landscape(
         // Half a millimetre over the wall, so that rounding opens no crack at its edge.
         let from = depth - 0.0005
         const lily = { x: lilies.x, z: lilies.z, half: lilies.hole }
+        // The railway runs in its cutting beside the amusement park. The city's ground covers the
+        // slivers that its slight turn leaves along the sides.
+        const line = lineCutting()
+          .flat()
+          .map(([x, z]) => new T.Vector3(x, 0, z).applyMatrix4(placement().invert()))
+        const ends = [Math.min(...line.map((p) => p.x)), Math.max(...line.map((p) => p.x))],
+          sides = [Math.min(...line.map((p) => p.z)), Math.max(...line.map((p) => p.z))]
+        slab(-landWest, southTurn, from, sides[0])
+        slab(-landWest, ends[0], sides[0], sides[1])
+        slab(ends[1], southTurn, sides[0], sides[1])
+        from = sides[1]
         for (const { x, z, half } of [lily, court, { x: axis, z: frames.yard.z, half: yard.well }]) {
           const garden = new T.Vector3(x, 0, z).applyMatrix4(placement().invert()),
             cut = half * (Math.cos(turn) + Math.sin(turn))
