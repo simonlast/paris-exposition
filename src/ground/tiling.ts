@@ -1,5 +1,5 @@
 import layers from './layers.json' with { type: 'json' }
-import { quaySettsGLSL, crossingGLSL, chart, footwayGLSL } from './layout.ts'
+import { quaySettsGLSL, crossingGLSL, squareRailsGLSL, chart, footwayGLSL } from './layout.ts'
 
 // Mean albedo of each surface in linear light. The scans supply grain and
 // stone-to-stone variation. The plates supply the overall tone. Dust and
@@ -44,6 +44,7 @@ vec3 zoneAt(vec2 p){
 }
 ${footwayGLSL}
 ${crossingGLSL}
+${squareRailsGLSL}
 // Wheel lines beside the kerbs, dark and close together, as the air photograph
 // of 24 May 1925 shows them along the avenue and round the basin. 'out_' is the
 // distance from the kerb in metres, 'along' any slow noise that breaks them,

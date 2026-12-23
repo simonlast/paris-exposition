@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { chrome } from './chrome.mjs'
 
 const base = '/paris-exposition/'
 const config = { base, logLevel: 'error' }
@@ -18,7 +19,6 @@ const app = built
       preview: { host: '127.0.0.1', headers: { 'Cache-Control': 'public, max-age=600' } },
     })
   : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
-const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }
 const browser = await chromium.launch(chrome)
 // Opening without a graphics card takes about a minute, and more than two on a
 // slow hosted machine. These checks are not about speed, so wait as the walks do.
@@ -84,6 +84,7 @@ async function checkBuild(site) {
   const errors = []
   const workers = [],
     cities = [],
+    flags = [],
     builders = [],
     transcoders = []
   // On a hosted machine a page that has just opened is busy drawing for up to two
@@ -100,6 +101,7 @@ async function checkBuild(site) {
       if (w.url().startsWith('blob:')) transcoders.push(w)
       else if (w.url().includes('build.worker-')) builders.push(w.url())
       else if (w.url().includes('paris.worker-')) cities.push(w.url())
+      else if (w.url().includes('cloth.worker-')) flags.push(w.url())
       else workers.push(w.url())
     })
     let report
@@ -127,6 +129,7 @@ async function checkBuild(site) {
   assert.equal(transcoders.length, 2, 'One KTX2 transcoder per load')
   assert.equal(workers.length, 2)
   assert.equal(cities.length, 2, 'One city worker per load')
+  assert.equal(flags.length, 2, 'One worker for the flags per load')
   assert.ok(workers[0].startsWith(site + 'assets/cast.worker-'), workers[0])
   assert.equal(workers[0], workers[1])
   assert.ok(builders.length >= 4, 'The workshop did not open')

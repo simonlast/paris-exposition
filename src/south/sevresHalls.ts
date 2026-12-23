@@ -2,15 +2,17 @@
 // read from the vertical air photograph of 24 May 1925. The heights and the
 // corners of the south faces come from A45501S, A45520S and A45583S solved
 // together. They agree with the plan within half a metre.
+import { windBearing } from '../flags/index.ts'
 import { mast } from '../flags/mast.ts'
 import * as T from 'three'
-import { backedPane, beam, both, box, group, relief } from '../kit.ts'
+import { backedPane, beam, both, box, finish, group, relief } from '../kit.ts'
 import { inscription } from '../lettering.ts'
 import {
   blooms,
   ease,
   fuse,
   hedge,
+  jointed,
   painted,
   planting,
   sheet,
@@ -49,17 +51,13 @@ const run = (path: P2[]) => {
     at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
   return at
 }
-// Lime wash over staff, darker where rain runs off the ledge.
+// Lime wash over staff, a little darker where rain runs off the ledge. The
+// joints, threads of rain and grain belong to the finish `cast`: painted on
+// this coarse mesh they turned into blurred smudges.
 function wash(s: number, y: number, ledge: number) {
   const below = ledge - y
-  const run = below > 0 ? 0.14 * ease(0.5, 0.85, noise(s * 3.1, 3)) * Math.exp(-below * 1.6) : 0
-  const joint = Math.abs(((s + 0.5) % 1.02) - 0.5) < 0.012 ? 0.2 : 0
-  const foot = 0.22 * ease(0.5, 0, y) * noise(s * 2, y * 5)
-  return mix(
-    0xf1ece1,
-    0x8f887a,
-    run + joint + foot + 0.09 * noise(s * 0.6, y * 0.9) + 0.09 * noise(s * 7, y * 7),
-  )
+  const run = below > 0 ? 0.08 * noise(s * 3.1, 3) * Math.exp(-below * 1.6) : 0
+  return mix(0xf1ece1, 0x8f887a, run + 0.03 * noise(s * 0.6, y * 0.9))
 }
 // A wall that follows `path`, reeded where `reed` is more than nothing.
 function along(
@@ -78,25 +76,31 @@ function along(
     if (l < 1e-6 || skip?.((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue
     const n: P2 = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l],
       ribs = Math.max(1, Math.round(l / 0.17))
+    // Joints between the cast pieces, about a metre apart (A45501S).
+    const pieces = Math.max(1, Math.round(l / 1.02))
     const nu = reed ? ribs * 6 : Math.max(1, Math.round(l / 0.25))
     parts.push(
-      sheet(
-        nu,
-        reed ? 3 : 6,
-        (u, v) => {
-          // Round reeds with a narrow groove between them.
-          const lift = reed * (Math.abs(Math.sin(Math.PI * u * ribs)) ** 0.5 - 1)
-          return [
-            a[0] + (b[0] - a[0]) * u + n[0] * lift,
-            y0 + (y1 - y0) * v,
-            a[1] + (b[1] - a[1]) * u + n[1] * lift,
-          ]
-        },
-        (x, y, z) => {
-          const s = at[i - 1] + Math.hypot(x - a[0], z - a[1])
-          const groove = reed && Math.abs(((((s - at[i - 1]) / l) * ribs) % 1) - 0.5) > 0.42 ? 0.12 : 0
-          return mix(wash(s, y, ledge), 0x807868, groove)
-        },
+      jointed(
+        sheet(
+          nu,
+          reed ? 3 : 6,
+          (u, v) => {
+            // Round reeds with a narrow groove between them.
+            const lift = reed * (Math.abs(Math.sin(Math.PI * u * ribs)) ** 0.5 - 1)
+            return [
+              a[0] + (b[0] - a[0]) * u + n[0] * lift,
+              y0 + (y1 - y0) * v,
+              a[1] + (b[1] - a[1]) * u + n[1] * lift,
+            ]
+          },
+          (x, y, z) => {
+            const s = at[i - 1] + Math.hypot(x - a[0], z - a[1])
+            const groove = reed && Math.abs(((((s - at[i - 1]) / l) * ribs) % 1) - 0.5) > 0.42 ? 0.12 : 0
+            return mix(wash(s, y, ledge), 0x807868, groove)
+          },
+        ),
+        ([x, , z]) =>
+          reed ? [0.5, 9, 0.5, 9] : [(Math.hypot(x - a[0], z - a[1]) / l) * pieces, l / pieces, 0.5, 9],
       ),
     )
   }
@@ -150,7 +154,9 @@ function shell(side: number) {
     },
     0xe9e4d8,
   )
-  return fuse(g, cap)
+  const whole = fuse(g, cap)
+  whole.name = 'jointed shell'
+  return whole
 }
 // A bowed front with its mouth, and toward the garden the holes for the two reliefs.
 // A47976 shows the street front of the west hall as its twin.
@@ -485,7 +491,7 @@ function skylight(x: number, z: number, w: number, d: number, turn = 0) {
 }
 export function sevresHall(side: number) {
   group(0, 0, 0, side > 0 ? 0 : 180, () => {
-    relief('sevres-shell' + side, () => shell(side), 0, 0, 0, 1, 1, 1, 0xffffff)
+    finish('cast', () => relief('sevres-shell' + side, () => shell(side), 0, 0, 0, 1, 1, 1, 0xffffff))
     openPorch(side)
     streetSide()
     // Roof lights of the air photograph. None shows above the fascia from the
@@ -662,9 +668,10 @@ function tiledFoot() {
 // high, and its three bands 2.5, 3 and 2.9 m long. The hoists are inferred: the
 // cloth never opens in a photograph.
 export function sevresFlags() {
-  for (const [x, z, height, drop, size, begin] of [
-    [10, 259.4, 10.45, 0.55, 0.57, 14],
-    [29.2, 296.3, 15, 0.95, 1, 7.67],
+  for (const [x, z, height, drop, size, begin, bearing] of [
+    [10, 259.4, 10.45, 0.55, 0.57, 18.8, windBearing],
+    // The tower turns the air: in A46215S this one hangs to the south.
+    [29.2, 296.3, 15, 0.95, 1, 4, 40],
   ]) {
     relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
     mast(
@@ -672,7 +679,7 @@ export function sevresFlags() {
       x - fit.x,
       0,
       z - fit.z,
-      { kind: 'streamer', design: 'france', drop, size, begin },
+      { kind: 'streamer', design: 'france', drop, size, begin, bearing },
     )
   }
 }

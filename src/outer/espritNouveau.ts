@@ -553,14 +553,21 @@ function loggiaRoom(f: Form) {
   f.at(loggia, 0, 0, 90, () => {
     const door = rect(-1.75, floor, -0.95, 3)
     const corner = rect(-8.95, 4.35, -6.5, 6.25)
+    // The low window of the living room. No plate shows it from this side.
+    const hatch = rect(-9.05, 2.02, -6.96, 2.93)
     f.use('plaster', sienna)
-    f.slab(rect(-9.3, floor, -0.28, ceiling), 0, 0, [door, corner])
+    f.slab(rect(-9.3, floor, -0.28, ceiling), 0, 0, [door, corner, hatch])
     // Smooth below, two sunk panels above, with a skirting of splashed earth.
-    f.slab(rect(-9.3, floor, -0.28, band + 0.1), 0, 0.045, [rect(-1.75, floor, -0.95, 3)])
+    f.slab(rect(-9.3, floor, -0.28, band + 0.1), 0, 0.045, [door, hatch])
     for (const u of [-0.36, -bay, -2 * bay])
       f.box(u, band + 0.1, 0.0225, 0.18, ceiling - band - 0.1, 0.045)
     f.box(-3.2, ceiling - 0.1, 0.0225, 6, 0.1, 0.045)
     glazed(f, corner, [-8.2, -7.3], 5.15)
+    f.use('metal', iron)
+    for (const u of [-9.03, -8, -6.98]) f.box(u, 2.02, 0.01, 0.045, 0.91, 0.06)
+    for (const y of [2.02, 2.885]) f.box(-8.005, y, 0.01, 2.09, 0.045, 0.06)
+    f.use('pane', 0x93a5a3)
+    f.slab(hatch, -0.02, 0)
     // Door frame and the name of the hanging garden beside it.
     f.use('metal', 0xd8d3c6)
     for (const u of [-1.75, -0.95]) f.box(u, floor, 0, 0.05, 1.9, 0.08)

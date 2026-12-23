@@ -21,6 +21,8 @@ import {
   terraceEdge,
   thirdJar,
 } from './maitriseGarden.ts'
+import { axis as shopAxis, terrace as shopBack, tub, wedges } from './outer/cresPlan.ts'
+import { outer } from './outer/plan.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
 import {
   ExtrudeGeometry,
@@ -33,13 +35,14 @@ import {
   BufferGeometry,
   Float32BufferAttribute,
 } from 'three'
-import { box, beam, drum, group, both, relief } from './kit.ts'
+import { box, drum, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
 import { dice, sheet } from './southKit.ts'
 import { post } from './maitriseGoods.ts'
 
-const stone = 0xcfcabd,
-  coping = 0xe3dbc8,
+// Grey cast stone, a shade lighter where it is dressed. A45572S.
+const stone = 0xbcb7ab,
+  coping = 0xcbc6ba,
   rail = 0x8f766a,
   grass = 0x61633a
 const { north, south, head, axis, half, urn, height, rear, tread, count, wall, turf, west } = terrace
@@ -96,15 +99,43 @@ function rails(x: number, z: number, span: number, bearing: number, bays = 1) {
     }
   })
 }
+const thick = 0.34,
+  toe = 0.58
 function flight(x: number, z: number, across: number, bearing: number) {
   // Local +X uphill. The landing itself is the sixth edge.
   group(x, 0, z, bearing, () => {
     for (let i = 0; i < count - 1; i++)
       box(-run + (i + 0.5) * tread, 0, 0, tread, ((i + 1) * height) / count, across, stone)
     for (const s of both) {
-      const u = s * (across / 2 + 0.117)
-      box(-run - 0.095, 0, u, 0.19, 0.49, 0.234, stone)
-      box(-run - 0.095, 0.49, u, 0.21, 0.042, 0.26, coping)
+      // The cheeks are thick, with a coping in two shallow steps. A45572S.
+      const u = s * (across / 2 + thick / 2)
+      box(-run - 0.14, 0, u, 0.28, toe, thick, stone)
+      for (const [i, inset] of [0.015, 0.045].entries())
+        relief(
+          'maitrise-cheek-coping-' + i,
+          () => {
+            const rise = (height + 0.19 - toe) / run,
+              low = 0.028 * i
+            const line = [
+              [0, height + 0.19],
+              [-run, toe],
+              [-run - 0.28 + inset, toe],
+            ]
+            const p = line.map(([x, y]) => new Vector2(x, y + low))
+            const q = [...line].reverse().map(([x, y]) => new Vector2(x + (x ? 0.007 * rise : 0), y + low + 0.028))
+            return new ExtrudeGeometry(new Shape([...p, ...q]), {
+              depth: thick - 2 * inset,
+              bevelEnabled: false,
+            })
+          },
+          0,
+          0,
+          u - thick / 2 + inset,
+          1,
+          1,
+          1,
+          coping,
+        )
       // The planar top of each sloping cheek meets the short flat on its toe.
       relief(
         'maitrise-cheek',
@@ -112,20 +143,19 @@ function flight(x: number, z: number, across: number, bearing: number) {
           const profile = new Shape([
             new Vector2(0, 0),
             new Vector2(-run, 0),
-            new Vector2(-run, 0.49),
+            new Vector2(-run, toe),
             new Vector2(0, height + 0.19),
           ])
-          return new ExtrudeGeometry(profile, { depth: 0.234, bevelEnabled: false })
+          return new ExtrudeGeometry(profile, { depth: thick, bevelEnabled: false })
         },
         0,
         0,
-        u - 0.117,
+        u - thick / 2,
         1,
         1,
         1,
         stone,
       )
-      beam(-run, 0.51, u, 0, height + 0.21, u, 0.044, 0.26, coping)
     }
   })
 }
@@ -248,49 +278,89 @@ function fountainBlock() {
 }
 
 function vase() {
-  // Traced from the two whole jars in A45532S: a wide foot, the fullest girth
-  // below the middle, hardly any neck and a thin lip turned outwards.
+  // The outline is measured every few centimetres on the whole jar in A45572S: a
+  // foot set back under the belly, the fullest girth a little below the middle,
+  // a short neck and a blunt lip that hardly turns out.
   return turned(
     'Terrace urn',
     [
       [0, 0],
-      [0.278, 0],
-      [0.29, 0.012],
-      [0.34, 0.045],
-      [0.4, 0.093],
-      [0.452, 0.16],
-      [0.497, 0.245],
-      [0.526, 0.34],
-      [0.54, 0.44],
-      [0.541, 0.54],
-      [0.53, 0.66],
-      [0.508, 0.78],
-      [0.474, 0.89],
-      [0.432, 1.0],
-      [0.392, 1.1],
-      [0.365, 1.18],
-      [0.353, 1.24],
-      [0.361, 1.28],
-      [0.392, 1.305],
-      [0.41, 1.318],
-      [0.412, 1.336],
-      [0.402, 1.345],
-      [0.36, 1.342],
-      [0.325, 1.31],
-      [0.315, 1.26],
-      [0, 1.26],
+      [0.325, 0],
+      [0.33, 0.012],
+      [0.33, 0.062],
+      [0.345, 0.078],
+      [0.4, 0.112],
+      [0.448, 0.158],
+      [0.492, 0.216],
+      [0.524, 0.284],
+      [0.546, 0.36],
+      [0.558, 0.44],
+      [0.562, 0.525],
+      [0.556, 0.63],
+      [0.535, 0.735],
+      [0.499, 0.845],
+      [0.451, 0.95],
+      [0.403, 1.055],
+      [0.37, 1.145],
+      [0.354, 1.215],
+      [0.357, 1.258],
+      [0.37, 1.283],
+      [0.38, 1.305],
+      [0.38, 1.33],
+      [0.37, 1.345],
+      [0.335, 1.343],
+      [0.318, 1.315],
+      [0.312, 1.25],
+      [0, 1.25],
     ],
-    40,
+    48,
   )
+}
+// A few leggy plants stand in the middle of a jar with pink heads at the top, and
+// two or three shoots trail over the lip. Most of the lip is bare. A45572S and
+// A45532S. Their leaves look like roses, but the plates do not settle it.
+function jarPlants(x: number, z: number, lip: number) {
+  const r = dice(Math.round(97 * x + 31 * z))
+  drum(x, lip - 0.12, z, 0.315, 0.02, 0x3a2f20, 20)
+  const stand: Seedling[] = [],
+    trail: Seedling[] = []
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4 + 0.6 * r(),
+      q = 0.15 * Math.sqrt((i + 0.3) / 7)
+    stand.push({
+      x: x + q * Math.cos(a),
+      y: lip - 0.11,
+      z: z + q * Math.sin(a),
+      size: 0.95 + 0.35 * r(),
+      height: (i < 3 ? 0.62 : 0.38) + 0.14 * r(),
+      turn: 6.3 * r(),
+      tilt: new Vector3(1.3 * q * Math.cos(a), 1, 1.3 * q * Math.sin(a)).normalize(),
+      colour: [0xe6bccb, 0xdcb2c8, 0xeccfd2][i % 3],
+    })
+  }
+  for (let i = 0; i < 4; i++) {
+    // They hang on two sides, not all round.
+    const a = (i % 2 ? 0.4 : 3.3) + 1.5 * (r() - 0.5)
+    trail.push({
+      x: x + 0.31 * Math.cos(a),
+      y: lip - 0.02,
+      z: z + 0.31 * Math.sin(a),
+      size: 0.5 + 0.25 * r(),
+      height: 0.55 + 0.35 * r(),
+      turn: 6.3 * r(),
+      tilt: new Vector3(Math.cos(a), 0.5 - 0.6 * r(), Math.sin(a)).normalize(),
+      colour: 0xe6bccb,
+    })
+  }
+  grow('tiedRose', stand)
+  grow('ivyGreen', trail)
 }
 function jarAt(x: number, z: number, low = false) {
   const foot = low ? 0.08 : 0.183
   box(x, height, z, 1.132, foot, low ? 1.0 : 1.29, stone)
   box(x, height + foot, z, 1.05, 0.092, low ? 0.94 : 1.2, coping)
-  relief('maitrise-urn', vase, x, height + foot + 0.092, z, 1, 1, 1, 0xdcd4c1)
-  // Open leafy branches trail from each urn over a few flowers. A45532S.
-  const lip = height + foot + 1.41
-  mound(x, z, 0.29, { y: lip - 0.05, rim: lip + 0.04, rise: 0.4, drop: 0.2, flowers: 'pale' })
+  relief('maitrise-urn', vase, x, height + foot + 0.092, z, 1, 1, 1, 0xd3ccbd)
+  jarPlants(x, z, height + foot + 0.092 + 1.34)
 }
 // The mast on the walk behind La Maîtrise. A45532S has the corner of its foot
 // a few metres away: a square pyramid with cut corners over a round moulding,
@@ -437,28 +507,33 @@ function swell(rise: (x: number) => number, span: number) {
 }
 // A45572S shows a low exposed curb. Roll the first 1.7 m of
 // turf down to it while preserving the steeper return beside the stair.
+const lawnRise = (x: number, z: number) => {
+  const roll = Math.max(0, 1 + (x - head) / run),
+    even = (x - west) / (head - west),
+    k = Math.min(1, (z - turf) / 1.7)
+  return 0.785 * (0.09 + 0.91 * (roll + (even - roll) * k))
+}
+// Finely cut, as the blades follow the same curve. On a sheet of four quads they
+// stood below the surface over half the slope.
 function lawn() {
-  const p: number[] = [],
-    idx: number[] = []
-  for (const z of [turf, turf + 1.7, wall]) {
-    for (const x of [west, head - run, head]) {
-      const t = z === turf ? Math.max(0, 1 + (x - head) / run) : (x - west) / (head - west)
-      p.push(x - west, 0.785 * (0.09 + 0.91 * t), z - turf)
-    }
-  }
-  for (const i of [0, 1, 3, 4]) idx.push(i, i + 3, i + 1, i + 1, i + 3, i + 4)
-  const g = new BufferGeometry()
-  g.setIndex(idx)
-  g.setAttribute('position', new Float32BufferAttribute(p, 3))
-  g.computeVertexNormals()
-  return g
+  const long = wall - turf
+  return sheet(
+    26,
+    18,
+    (u, v) => {
+      const x = (head - west) * u,
+        z = long * (1 - v)
+      return [x, lawnRise(west + x, turf + z) - 0.012, z]
+    },
+    0xffffff,
+  )
 }
 // A square marble box at the foot of each column, with clipped box in it.
 // A47206S and plate 194.
 function planter(x: number, z: number, bearing: number) {
   group(x, 0, z, bearing, () => {
-    const w = 1.26,
-      h = 0.78
+    const w = 1.12,
+      h = 0.86
     for (const s of both) {
       box((s * (w - 0.1)) / 2, 0, 0, 0.1, h, w, white)
       box(0, 0, (s * (w - 0.1)) / 2, w - 0.2, h, 0.1, white)
@@ -483,36 +558,11 @@ function planter(x: number, z: number, bearing: number) {
   })
 }
 const white = 0xf0ece2
-// The two loose dark spires against the south wall. Boughs stand out in uneven
-// tiers with the wall showing between them, and the tip leans. A47095.
-function fir(x: number, z: number, r: number, h: number, y: number, seed: number) {
-  const roll = dice(4709 + seed)
-  drum(x, y, z, 0.035, h * 0.9, 0x4a3b2c, 6, 0.3)
-  const tufts: Seedling[] = []
-  for (let up = 0.18, k = 0; up < h; k++) {
-    const t = up / h
-    const reach = r * (1 - t) ** 0.75 * (0.72 + 0.5 * roll()) + 0.05
-    const a = k * 2.4 + 0.5 * roll()
-    const lean = 0.06 * h * t * t
-    for (let d = 0.12; d <= reach + 0.06; d += 0.13) {
-      const e = d / (reach + 0.06)
-      tufts.push({
-        x: x + d * Math.cos(a) + lean,
-        y: y + up + 0.3 * d - 0.22 * d * e + 0.03 * roll(),
-        z: z + d * Math.sin(a),
-        size: 0.62 + 0.28 * roll(),
-        height: 0.85 + 0.35 * roll(),
-        turn: 6.3 * roll(),
-        tilt: new Vector3(0.85 * Math.cos(a), 0.75, 0.85 * Math.sin(a)).normalize(),
-        shade: 0.75 * (1 - e),
-        colour: roll() < 0.3 ? 0xc3d2b4 : 0xa9bfa4,
-      })
-    }
-    up += (0.05 + 0.04 * roll()) * (1 + 0.6 * t)
-  }
-  for (let i = 0; i < 4; i++)
-    tufts.push({ x: x + 0.06 * h, y: y + h - 0.32 + 0.09 * i, z, size: 0.4, height: 1.1, turn: i * 2 })
-  grow('yew', tufts)
+// How far the turf before the south wall swells up behind its edge. In A47095
+// the feet of the shrubs stand clear above the grass that runs down to the walk.
+const southRise = (x: number, z: number) => {
+  const t = Math.max(0, Math.min(1, (lawnEdge(x) - z) / 2.6))
+  return 0.28 * (1 - (1 - t) ** 2)
 }
 function planting() {
   // Pair of upright trees, then lower dense forms around the centre
@@ -525,12 +575,7 @@ function planting() {
       [head, wall],
       [west, wall],
     ],
-    (x, z) => {
-      const roll = Math.max(0, 1 + (x - head) / run),
-        even = (x - west) / (head - west),
-        k = Math.min(1, (z - turf) / 1.7)
-      return 0.785 * (0.09 + 0.91 * (roll + (even - roll) * k))
-    },
+    lawnRise,
   )
   box(west - 0.037, 0, (wall + turf) / 2, 0.074, 0.1, wall - turf, stone)
   southLawn()
@@ -604,16 +649,51 @@ function planting() {
     [38.97, 236.95, 4.01],
     [42.99, 236.87, 5.36],
   ].entries()) {
-    const y = (z > wall ? 0.114 : level(x)) - 0.01,
+    const y = (z > wall ? southRise(x, z) : level(x)) - 0.01,
       h = tip - y
-    // Two slim dark thujas with ragged tops and a small one between them, in
+    // Two slim dark ones with ragged tops and a small one between them, in
     // front of the shrubs. A45572S.
     if (z < wall)
-      grow('cypress', [
-        { x, y, z, size: 0.36 * h - 0.05, height: h / 2.05, turn: 2.1 * i, shade: 0.5, tilt: new Vector3(0.03, 1, 0.02 * (i - 1)) },
+      grow(
+        'thuja',
+        // Two stems from one root, as they are close and dark in the plate.
+        [0, 1].map((k) => ({
+          x: x + 0.05 * k,
+          y,
+          z: z - 0.04 * k,
+          size: 0.26 + 0.115 * h,
+          height: (h * (1 - 0.13 * k)) / 4,
+          turn: 2.1 * i + 1.7 * k,
+          shade: 0.45,
+          colour: 0xc2ccb4,
+          tilt: new Vector3(0.03, 1, 0.02 * (i - 1) + 0.02 * k),
+        })),
+      )
+    // The two loose ones against the south wall, whose shoots hang. A47095.
+    else
+      grow('thuja', [
+        { x, y, z, size: 0.62 + 0.1 * h, height: h / 4, turn: 2.6 * i, tilt: new Vector3(0.02, 1, 0) },
       ])
-    else fir(x, z, 0.3 + 0.1 * h, h, y, i)
   }
+  // One round evergreen stands on the bank between the stair and the first
+  // thuja, higher than the rail. A45572S.
+  grow(
+    'thicket',
+    Array.from({ length: 13 }, (_, i): Seedling => {
+      const a = i * 2.4,
+        q = 0.115 * Math.sqrt(i)
+      return {
+        x: 43.95 + q * Math.cos(a),
+        y: level(43.95) - 0.02,
+        z: 209.75 + q * Math.sin(a),
+        size: 0.8,
+        // Highest in the middle, so that the whole is round.
+        height: (1.36 * Math.sqrt(1 - (q / 0.6) ** 2)) / 1.3,
+        turn: a,
+        colour: 0xa3b094,
+      }
+    }),
+  )
   // Loose shrubs of every height fill in beneath.
   for (const [x, z, r, h] of [
     [38.75, 236.86, 0.5, 0.85],
@@ -628,26 +708,39 @@ function planting() {
   ]) {
     // Dark and close, touching their neighbours, in the plate.
     const clump: Seedling[] = []
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 6; i++) {
       const a = i * 2.4 + 5 * x,
-        q = i ? 0.55 * r : 0,
-        tall = h * (i ? 0.72 + 0.08 * i : 1.05)
+        q = i ? 0.62 * r : 0,
+        tall = h * (i ? 0.62 + 0.07 * i : 1.05)
       clump.push({
         x: x + q * Math.cos(a),
-        y: 0.08,
+        y: southRise(x, z) - 0.03,
         z: z + q * Math.sin(a) * 0.7,
         size: r / 0.62,
         height: tall / 1.3,
         turn: a,
-        colour: 0xb4cbaa,
+        colour: 0x9cae90,
       })
     }
     grow('thicket', clump)
   }
-  for (let i = 0; i < 9; i++) {
-    const x = 38.5 + i * 0.7
-    bush(x, wall - 1.14 + 0.5 * Math.cos(i * 9.1), 0.6, 1.1 + 0.4 * Math.sin(i * 3.73), level(x) - 0.02)
+  // Before the north wall they close into one dark mass, chest high and higher
+  // under the lozenge window. A45572S.
+  const mass: Seedling[] = []
+  for (let i = 0; i < 34; i++) {
+    const x = 38.3 + 0.17 * i,
+      tall = (1.12 + 0.36 * Math.sin(i * 0.93) + 0.1 * Math.sin(i * 5.1)) * (x > 42 ? 1.12 : 1)
+    mass.push({
+      x,
+      y: lawnRise(x, wall - 0.7) - 0.03,
+      z: wall - 0.72 + 0.26 * Math.sin(i * 2.4),
+      size: 0.85 + 0.12 * Math.sin(i * 3.7),
+      height: tall / 1.3,
+      turn: i * 2.4,
+      colour: [0x9cae90, 0xa9b596, 0x90a488][i % 3],
+    })
   }
+  grow('thicket', mass)
   shrubbery()
 }
 function apron(key: string, line: Corner[], y: number, bank?: (x: number, z: number) => number) {
@@ -688,7 +781,7 @@ function southLawn() {
     line.push([x, lawnEdge(x)])
   }
   line.push([east, back])
-  apron('maitrise-south-lawn', ragged(line), 0.025)
+  apron('maitrise-south-lawn', ragged(line), 0.025, southRise)
 }
 // Smooth closed line through a few surveyed points.
 function smooth(points: [number, number][], out = 0) {
@@ -730,12 +823,12 @@ function trimmed(points: [number, number][], out: number) {
   })
 }
 function figureGround() {
-  const outer = trimmed(figureLawn, 0.5),
-    [x0, z0] = outer[0]
+  const edge = trimmed(figureLawn, 0.5),
+    [x0, z0] = edge[0]
   relief(
     'flag-maitrise-lawn-edge',
     () =>
-      new ExtrudeGeometry(new Shape(outer.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
+      new ExtrudeGeometry(new Shape(edge.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
         depth: 0.1,
         bevelEnabled: false,
       }).rotateX(-Math.PI / 2),
@@ -786,6 +879,75 @@ function figureGround() {
     })
   }
   grow('privet', mass)
+  bookshopPlants()
+}
+// Round the pavilion of Crès. The south side is read through the camera of the ministry's
+// photograph 00158918: five small firs before the wall, a low bush in flower at the kerb and
+// dark shrubs that rise behind it. The shrubs of the north side stand where plan IV draws them.
+function bookshopPlants() {
+  for (const [x, z, h] of [
+    [11.85, 211.95, 0.95],
+    [12.25, 212.35, 1.05],
+    [12.7, 212.85, 0.9],
+    [13.1, 213.2, 1.1],
+    [13.6, 213.6, 1],
+  ])
+    conifer(x, z, 0.36, h, 0.1)
+  conifer(14.7, 213.9, 0.55, 2.05, 0.1)
+  conifer(15.7, 213.7, 0.6, 2.4, 0.1)
+  for (const [x, z, r, h] of [
+    [15.3, 214.6, 0.7, 1.7],
+    [16.7, 214.5, 1, 2.9],
+    [18.2, 214.1, 1, 3.3],
+    [19.9, 214.6, 1.2, 4.1],
+    [21.6, 214, 1.1, 3.4],
+    [23.3, 214.4, 1.1, 2.9],
+    [17.6, 215.3, 0.7, 1.4],
+    [15.8, 196.9, 0.55, 1.2],
+    [17.5, 196.9, 0.6, 1.5],
+    [18.2, 195.8, 0.6, 1.7],
+    [18.7, 197, 0.65, 1.6],
+    [20.5, 196.6, 0.7, 2],
+    [22.4, 196.2, 0.9, 2.4],
+    // Round the walled lawn at the back.
+    [22.6, 198.1, 0.8, 1.9],
+    [24.2, 195.6, 0.9, 2.3],
+    [25, 197.6, 0.9, 2.1],
+    [26.6, 195.6, 0.9, 2.5],
+    [28, 197.6, 0.8, 2.1],
+    [24.6, 199.6, 0.7, 1.5],
+    [30.6, 199.8, 0.7, 1.9],
+    [24.3, 211.3, 0.7, 1.7],
+    [25.4, 213.4, 0.9, 2.3],
+    [27.4, 213.3, 0.9, 2.5],
+    [29.2, 212.6, 0.8, 2.2],
+    [30.6, 211.2, 0.7, 2],
+  ])
+    bush(x, z, r, h, 0.1)
+  // Flowers in the stepped wall behind the shop, A45532S.
+  const { l, half, low, steps } = shopBack
+  for (let z = -half + 0.5; z < half - 0.4; z += 0.42)
+    mound(l + 0.52, shopAxis + outer.Crès.z + z, 0.22, { y: low - 0.1, rim: low, rise: 0.2, drop: 0.1, flowers: 'pale' })
+  for (let z = 0.3 - steps[2][0]; z < steps[2][0] - 0.2; z += 0.42)
+    mound(shopBack.in - 0.5, shopAxis + outer.Crès.z + z, 0.22, { y: 4.27, rim: 4.4, rise: 0.46, drop: 0.05, flowers: 'pale' })
+  // And on the porches, before the steps.
+  for (const s of [-1, 1])
+    for (const [x, v] of [
+      [22.3, 5.4],
+      [21.85, 5.85],
+    ])
+      mound(x, shopAxis + outer.Crès.z + s * v, 0.2, { y: 3.8, rim: 3.86, rise: 0.22, drop: 0.05, flowers: 'pale' })
+  mound(10.4, 215.3, 0.95, { y: 0.1, rise: 0.62, flowers: 'white' })
+  mound(11.35, 215.75, 0.7, { y: 0.1, rise: 0.5, flowers: 'white' })
+  // The round tubs under the three noses, loosely filled.
+  for (const w of wedges) {
+    const [x, z] = [w.nose + 0.3, w.at + outer.Crès.z]
+    mound(x, z, tub - 0.14, { y: 0.14, rim: 0.215, rise: 0.4, drop: 0.12, flowers: 'white' })
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * (0.5 + (i + 0.5) / 5)
+      bush(x + 0.62 * Math.cos(a), z + 0.62 * Math.sin(a), 0.26, 0.62 + 0.13 * Math.sin(i * 2.7 + z), 0.13, true)
+    }
+  }
 }
 function roses() {
   for (const [k, { x, z, w, d }] of roseBeds.entries()) {
@@ -817,8 +979,10 @@ function shrubbery() {
       const jx = px + 0.24 * Math.sin(k * 12.9),
         jz = pz + 0.24 * Math.sin(k * 7.7 + 2)
       if (!inFrontShrubs(jx, jz)) continue
+      // East of the porch steps only a knee-high bush stands, so the steps show.
+      const low = jx > 34.6 - 0.13 * (jz - 242.5)
       const near = inFrontShrubs(jx, jz, -0.55)
-      const h = (near ? 1.08 : 0.9) + 0.17 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
+      const h = (low ? 0.5 : near ? 1.08 : 0.9) + 0.17 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
       plants.push({
         x: jx,
         y: 0.03,
@@ -836,7 +1000,8 @@ function shrubbery() {
 export function maitriseTrim() {
   for (const s of both) {
     planter(-9.72, 3.72 * s, 0)
-    planter(-3.44, 9.72 * s, 0)
+    // Its west face stands 0.3 m from the corner of the porch in A47095.
+    planter(-3.22, 9.72 * s, 0)
   }
   group(-maitriseAt.x, 0, -maitriseAt.z, 0, () => {
     terraceWorks()

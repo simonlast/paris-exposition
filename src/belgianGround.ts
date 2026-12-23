@@ -1,6 +1,7 @@
 import { thicket } from './bedding.ts'
 import { conifer, grassPlot, hedge } from './gardens.ts'
-import { beam, both, box, drum, oval, prism } from './kit.ts'
+import * as T from 'three'
+import { both, box, drum, oval, prism, relief } from './kit.ts'
 import { streetLamp } from './honour/street.ts'
 import { belgianSteps } from './model.ts'
 
@@ -64,6 +65,27 @@ export function belgianGround() {
   streetLamp(belgianSteps.lantern.x, belgianSteps.lantern.z)
 }
 
+// Out and up from the collar, over, then down to the lantern.
+const lampArm = () =>
+  new T.TubeGeometry(
+    new T.CatmullRomCurve3(
+      [
+        [0.08, 9.3],
+        [0.3, 9.42],
+        [0.5, 9.68],
+        [0.68, 9.9],
+        [0.88, 9.98],
+        [1.06, 9.9],
+        [1.17, 9.72],
+        [1.2, 9.5],
+        [1.2, 9.12],
+      ].map(([out, y]) => new T.Vector3(0, y, out)),
+    ),
+    48,
+    0.032,
+    10,
+  )
+
 // The city's double lamp: a tapering eight-sided shaft on a taller foot, with
 // two bell lanterns hung from scrolled arms.
 function lamp() {
@@ -80,23 +102,7 @@ function lamp() {
   drum(x, 9.52, z, 0.15, 0.06, iron, 16)
   oval(x, 9.7, z, 0.26, 0.26, 0.26, iron)
   for (const s of both) {
-    // Out and up from the collar, over, then down to the lantern.
-    const arm = [
-      [0.08, 9.3],
-      [0.3, 9.42],
-      [0.5, 9.68],
-      [0.68, 9.9],
-      [0.88, 9.98],
-      [1.06, 9.9],
-      [1.17, 9.72],
-      [1.2, 9.5],
-      [1.2, 9.25],
-    ]
-    for (let i = 1; i < arm.length; i++) {
-      const [a, b] = [arm[i - 1], arm[i]]
-      beam(x, a[1], z + s * a[0], x, b[1], z + s * b[0], 0.055, 0.055, iron)
-      oval(x, b[1] - 0.03, z + s * b[0], 0.06, 0.06, 0.06, iron)
-    }
+    relief('belgian-lamp-arm', lampArm, x, 0, z, 1, 1, 1, iron, s < 0 ? 180 : 0)
     const v = z + s * 1.2
     drum(x, 9.12, v, 0.24, 0.07, iron, 16, 0.6)
     drum(x, 8.84, v, 0.16, 0.3, iron, 16, 0.85)

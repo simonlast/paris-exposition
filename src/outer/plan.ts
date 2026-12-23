@@ -1,6 +1,11 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { cresHit } from './cresPlan.ts'
+import { ecureuilHit } from './ecureuilPlan.ts'
+import { officesHit } from './officesPlan.ts'
+import { parkHallHit } from './parkHallPlan.ts'
+import { presseHit } from './pressePlan.ts'
 import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
 import { moves } from '../south/sevresSites.ts'
@@ -96,6 +101,16 @@ export const outer = {
   // The quay itself and the house on it are drawn in the frame of plate IX.
   'Lower quay': { x: -389.9, z: -63.4, bearing: -5.54 },
   'Maison Carde': { x: -389.9, z: -63.4, bearing: -5.54 },
+  // The publisher Georges Crès on the esplanade, in site metres, .55 m south of plan IV as
+  // the lawn round it lies in the vertical photograph from the air.
+  Crès: { x: 0, z: 0.55, bearing: 0 },
+  // So that the trunks of esplanadeTrees.json stand in its piers.
+  'Restaurant de la Presse': { x: 0.6, z: 0.15, bearing: 0 },
+  // West of the Pont des Invalides, through the camera of A-144_0048.
+  'Hall of the park': { x: -306.1, z: 116.35, bearing: -5.71 },
+  'Station offices': { x: 0.6, z: 0.15, bearing: 0 },
+  "Wall on the quai d'Orsay": { x: 165.4, z: 89.0, bearing: -2.3 },
+  Écureuil: { x: 0.6, z: 0.15, bearing: 0 },
   'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
@@ -107,6 +122,11 @@ export const outerSize: Partial<Record<keyof typeof outer, number>> = {
 }
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
+  '42': 'Crès',
+  '33': 'Restaurant de la Presse',
+  '34': 'Station offices',
+  '28': 'Écureuil',
+  '60': 'Hall of the park',
   '62b': 'Restaurant japonais',
   '63': 'Autriche',
   '63b': 'Autriche',
@@ -328,13 +348,12 @@ export const passages = [
 
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
-  // The tower is part of the quay it stands on.
   if (ref === '136') return quayHit(x, z, pad)
-  const {
-    x: X,
-    z: Z,
-    bearing,
-  } = outer[outerPlots[ref]]
+  if (ref === '33') return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
+  if (ref === '34') return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
+  if (ref === '28') return ecureuilHit(x - outer.Écureuil.x, z - outer.Écureuil.z, pad)
+  if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
+  const { x: X, z: Z, bearing } = outer[outerPlots[ref]]
   const size = outerSize[outerPlots[ref]] ?? 1
   const a = (bearing * Math.PI) / 180,
     u = ((x - X) * Math.cos(a) + (z - Z) * Math.sin(a)) / size,
@@ -353,6 +372,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120j') return boulangerieHit(u, v, pad)
   if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)
+  if (ref === '60') return parkHallHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
   if (ref === '88') return roseraieHit(u, v, pad)
@@ -544,7 +564,9 @@ export function orsayHit(x: number, z: number, pad: number) {
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   if (v > 13)
     return (
-      stalls.out.some((out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad) ||
+      stalls.out.some(
+        (out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad,
+      ) ||
       Math.hypot(u - 6.66, v - 24.75) < 0.4 + pad ||
       (Math.abs(u - cart.x) < 0.62 + pad && v > cart.z - 2.4 - pad && v < cart.z + 2.1 + pad)
     )
@@ -646,6 +668,7 @@ export const outerTrees: {
   lean?: number
   lift?: number
   forked?: boolean
+  seen?: boolean
 }[] = [
   ...[
     { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
@@ -732,15 +755,12 @@ export const outerTrees: {
       }
     }),
   // Round the Maison d'Alsace: the young chestnut before its great window
-  // (A45704S), then the end of the avenue's rows and the row of the quay (A-144_0024).
+  // (A45704S), then the last tree of the avenue's walk and the row of the quay (A-144_0024).
   // West of x -281 the rows of the avenue are in src/gates/albertTrees.ts, from the plans.
   ...(
     [
       [-10.42, 4.2, 10.2, 4.4, 0.5],
-      ...[28.9].flatMap((v) => [
-        [16.8, v, 16, 2.1, 0.92],
-        [24.2, v + 2.6, 16.8, 1.1, 0.9],
-      ]),
+      [16.8, 28.9, 16, 2.1, 0.92],
       ...[-41, -33, -25, -17, -9, -1, 7, 15, 23, 31].map((v, i) => [
         -21.5 - (i % 2) * 0.6,
         v,
@@ -837,7 +857,7 @@ export const outerTrees: {
   },
   ...(
     [
-      [kept.x, kept.z, 15, 2.2, 0.95, 4.6],
+      [kept.x, kept.z, 15.5, 2.2, 1.2, 4.6],
       [-12.25, -2.8, 24, 0.6, 0.72, 0.3],
       [-8.9, -10.75, 25, 2.7, 0.75, 0.2],
       [-12.05, -12, 24.4, 4.6, 0.75],
@@ -850,12 +870,16 @@ export const outerTrees: {
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }) })),
+  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }), ...(u === kept.x && { seen: true }) })),
   // The row of chestnuts before the village church, on stems of their own.
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise
     const a = (bearing * Math.PI) / 180
-    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), ...tree }
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      ...tree,
+    }
   }),
   // Before the door of the Yugoslav pavilion: two chestnuts that A47916S shows whole. Plan VII
   // leaves a gap of two in its row just here.

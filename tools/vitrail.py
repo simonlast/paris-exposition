@@ -422,7 +422,18 @@ def surfaces():
     save("vitrail-floor", encode(v[..., None] * np.float32([0.5, 0.82, 1.18])), 88)
 
 
+# The glass is shown at its tone on the plate times this, in the units of the
+# scene. The open sky and the sun of the walk are then so much stronger.
+DIM = 0.245
+# The pictures of light go up to this, so that sun on the floor is not clipped.
+RANGE = 2.0
+
+
 def light():
+    """Light of the hall from its windows, its doorways and the sun through them.
+
+    Nothing else is added: a corner that no window reaches is left dark.
+    """
     script = (
         "import('%s/src/vitrail/plan.ts').then(async m=>{const l=await import('%s/src/parisLight.ts');"
         "const s=l.parisLight('walk').sun;console.log(JSON.stringify({panels:m.panels.map(p=>({...p,door:m.isDoor(p)})),"
@@ -508,7 +519,7 @@ def light():
                     M.append([inward[i][0], 0, inward[i][1]])
                     A.append(d["arm"]["width"] * 3.5 / 112)
                     # Boards and street in the sun below, sky and trees above.
-                    G.append(np.float32([0.92, 0.95, 0.98]) * (1.0 if y < 2 else 0.85))
+                    G.append(np.float32([0.92, 0.95, 0.98]) * (0.4 if y < 2 else 0.3) / DIM)
     Q, M, A, G = [np.float32(v) for v in (Q, M, A, G)]
 
     def sunlight(p, n):
@@ -538,8 +549,10 @@ def light():
                 got += g * near[:, None]
                 weight += near
             got /= weight[:, None] + 1e-6
-            # Strength of the walking sun, over pi.
-            out += got * (open_ * np.clip(n @ sun, 0, None))[:, None] * 4.9 / np.pi * 1.0 * np.float32([0.57, 0.78, 1.0])
+            # The plate shows each piece before a sky and quay of about .35, which
+            # gives its paint. Of the sun behind it, six tenths go straight on.
+            through = 0.6 * DIM / 0.35
+            out += got * (open_ * np.clip(n @ sun, 0, None))[:, None] * through * 4.9 / np.pi / DIM * np.float32([0.57, 0.78, 1.0])
         return out
 
     def sheet(v):
@@ -602,7 +615,7 @@ def light():
         return (h, w), (s < run[-1]) & (gap > 0.235) & ~hidden[back], p, np.float32(np.stack([inward[i][:, 0], 0 * s, inward[i][:, 1]], -1))
 
     parts = {"floor": (flat, (0.0, True), 0.15), "ceiling": (flat, (top, False), 0.09), "walls": (round_, (), 0.17)}
-    # One turn of the light from floor, walls and ceiling, on a coarse grid.
+    # The light from floor, walls and ceiling, on a coarse grid.
     coarse = []
     for name, (make, args, white) in parts.items():
         res = 1
@@ -610,6 +623,10 @@ def light():
         E = gather(p[inside], n[inside], Q, M, A, G, True) + sunlight(p[inside], n[inside])
         coarse.append((p[inside], n[inside], np.full(inside.sum(), 1 / res**2, np.float32), E * white))
     back = [np.concatenate(c) for c in zip(*coarse)]
+    first = back[3]
+    white = np.concatenate([np.full(len(c[0]), w, np.float32) for c, (_, _, w) in zip(coarse, parts.values())])[:, None]
+    for _ in range(3):
+        back[3] = first + white * gather(*back[:2], *back)
     for name, (make, args, _) in parts.items():
         shape, inside, p, n = make(8, *args)
         E = np.zeros((len(p), 3), np.float32)
@@ -632,20 +649,21 @@ def light():
         S[fi] = sunlight(fp[fi], fn[fi])
         size = (fine[1], fine[0])
         out = cv2.resize(E, size, interpolation=cv2.INTER_CUBIC) + cv2.resize(B, size, interpolation=cv2.INTER_LINEAR)
-        out = np.clip(out, 0, None) + S.reshape(*fine, 3) + 0.012
-        if name == "walls":  # as measured down the plate, on both sides of La Pêche
-            w = next(w for w in d["works"] if w["name"] == "peche")
-            along = (np.arange(fine[1]) + 0.5) / 18 - run[w["wall"]] - L[w["wall"]] / 2
-            y = top - (np.arange(fine[0]) + 0.5) * top / fine[0]
-            low = np.clip(1 - (y - w["foot"]) / (0.5 * w["h"]), 0, 1) ** 1.6
-            side = np.where(along < 0, 2.2, 1.1) * np.exp(-((np.maximum(0, np.abs(along) - 1.2) / 1.1) ** 2))
-            out *= 1 + (low[:, None] * side[None])[..., None]
+        out = np.clip(out, 0, None) + S.reshape(*fine, 3)
         print(name, "median", np.median(out[fi.reshape(fine)]).round(4), "peak", out.max().round(3))
         # The browser reads these as sRGB.
-        v = np.clip(out, 0, 1)
+        v = np.clip(out / RANGE, 0, 1)
         v = np.where(v < 0.0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - 0.055) * 255
         v += np.random.default_rng(1).random(v.shape) - 0.5
         save("vitrail-" + name + "-light", np.clip(v + 0.5, 0, 255).astype(np.uint8), 95)
+    # The mean tone of each window, for its reflection in the boards.
+    tones = {}
+    for w in d["works"]:
+        key = w.get("glass", w["name"])
+        pic = decode(cv2.imread(OUT + "vitrail-" + key + ".webp"))
+        tones[key] = [round(float(v), 3) for v in pic.mean((0, 1))[::-1]]
+    with open(os.path.join(HERE, "src/vitrail/tones.json"), "w") as f:
+        f.write(json.dumps(tones) + "\n")
 
 
 if __name__ == "__main__":

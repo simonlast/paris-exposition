@@ -73,7 +73,7 @@ import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { inVitrail } from './vitrail/plan.ts'
 import { courtHeight } from './south/courtSites.ts'
-import { terraceHeight } from './south/sevresSites.ts'
+import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
@@ -290,7 +290,10 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // Plan VI draws the edge of the tram's ledge 12 to 13 m behind the edge of the
 // platform, the rails at 14 to 18 m, a row of trees at 20.5 m and the parapet of
 // the street at 22.5 m. Rol 100133 shows the same order, see river/tramway.ts.
-export const farBank = { start: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
+// The low platform itself goes on beside the ledge as far as `quay`, a step
+// lower: A-145_0002 shows both from the end of the Austrian terrace, with the
+// two tracks, their trees and the shade of the step.
+export const farBank = { start: 108.3, quay: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
@@ -444,8 +447,8 @@ function onFrontStair(r: number, d: number, pad: number) {
 }
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
-  [46.54, 208.89, -120],
-  [45.97, 208.57, 93],
+  [49.6, 213.8, -78],
+  [49.02, 214.15, 88],
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
@@ -475,6 +478,7 @@ export function groundHeight(x: number, z: number) {
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
+  if (z > 286 && z < 302 && x > -9 && x < 7.4) return liliesHeight(x, z)
   if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -60.5 && x < -23.5 && z > -98.9 && z < -75.9) {
     const c = Math.cos(british.rot * rad),
@@ -913,7 +917,7 @@ export function clearGround(x: number, z: number) {
     (z < -280 && x > 185)
   )
     return false
-  if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
+  if (x > 48.4 && x < 50.2 && z > 213.2 && z < 214.8)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
   // The striped post beyond the arcade.
   if (Math.hypot(x - endFixtures.post.x, z - endFixtures.post.z) < 0.55) return false

@@ -194,11 +194,21 @@
   ],
   "shows": "The front of the Maison d’Alsace, gateway, great window and beds."
  },
+ "A46137S": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The western screens from inside, a second view of the carving over the second gateway.",
+  "files": [
+   "sculpture/honour-dance-normal.webp",
+   "sculpture/honour-dance-shade.webp"
+  ]
+ },
  "A46138S": {
   "supports": [
    "H"
   ],
-  "shows": "The western screens from inside, with the dancers over the second gateway.",
+  "shows": "The western screens from inside, with men at work and women carrying bundles over the second gateway.",
   "files": [
    "sculpture/honour-dance-normal.webp",
    "sculpture/honour-dance-shade.webp"
@@ -209,6 +219,16 @@
    "H"
   ],
   "shows": "The gate from the river side, with the craftsmen over the first gateways.",
+  "files": [
+   "sculpture/honour-trades-normal.webp",
+   "sculpture/honour-trades-shade.webp"
+  ]
+ },
+ "A46339S": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The gate from the river side, a second view of the craftsmen.",
   "files": [
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
@@ -498,6 +518,37 @@
    "63"
   ],
   "licence": "Link only"
+ },
+ "mak-hanak-front": {
+  "type": "photograph",
+  "title": "The Burning Man by Anton Hanak in the Austrian pavilion",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Museum of Applied Arts, Vienna",
+  "link": "https://sammlung.mak.at/en/collect/x_259256",
+  "licence": "Link only",
+  "shows": "The bronze from the front, before the south wall of the same room.",
+  "supports": [
+   "63"
+  ]
+ },
+ "mak-hanak-side": {
+  "type": "photograph",
+  "title": "The Burning Man by Anton Hanak in the Austrian pavilion",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Museum of Applied Arts, Vienna",
+  "link": "https://sammlung.mak.at/en/collect/x_258867",
+  "licence": "Link only",
+  "shows": "The bronze from its left on a pale block, before the window of the reception room.",
+  "supports": [
+   "63"
+  ],
+  "files": [
+   "sculpture/hanak-normal.webp",
+   "sculpture/hanak-shade.webp",
+   "sculpture/hanak.bin"
+  ]
  },
  "mak-hoffmann": {
   "type": "photograph",

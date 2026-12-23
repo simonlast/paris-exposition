@@ -528,7 +528,7 @@ def mesh():
     # last number is how much of the pane each point sees: `glow` in the scene.
     deep = np.clip((blur(np.maximum(high, 0), 5) - high) / 9, 0, 1)
     side = np.clip((at(web) + 4.5) / 3.5, 0, 1)
-    glazed = np.clip((y - np.where(np.abs(x - AXIS) < 325, 490, 440)) / 25, 0, 1)
+    glazed = np.clip((y - np.where(np.abs(np.abs(x - AXIS) - 200) < 125, 490, 440)) / 25, 0, 1)
     groove_ = np.exp(-((at(groove) / 2.4) ** 2)) * (at(web) < -4)
     shade = 0.92 - 0.12 * at(deep) * (1 - side) - 0.08 * groove_ - 0.05 * side
     glow = side**1.5 * glazed * np.clip((3 - at(web)) / 4, 0.45, 1)

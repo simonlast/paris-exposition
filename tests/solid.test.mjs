@@ -110,6 +110,21 @@ export function backs(shape, roofs = false, rays = 6000) {
   return { hits, wrong }
 }
 
+async function petitWalls(server) {
+  const { petitSide, petitCorner, petitBack, petitRound } = await server.ssrLoadModule('/src/petit/sides.ts')
+  const make = { side: petitSide, drum: petitCorner, back: petitBack }
+  const round = petitRound
+  return round.flatMap(({ name, x, z, turn }) => {
+    const at = new T.Matrix4().makeRotationY((turn * Math.PI) / 180).setPosition(x, 0, z)
+    return [...make[name.split(' ').at(-1)]().parts.values()].map(({ p, count }) => {
+      const g = new T.BufferGeometry()
+      g.setAttribute('position', new T.BufferAttribute(new Float32Array(p.slice(0, count * 3)), 3))
+      g.setIndex(Array.from({ length: count }, (_, i) => i))
+      return g.applyMatrix4(at)
+    })
+  })
+}
+
 function joined(a, b) {
   const g = a.clone()
   const first = a.attributes.position.count
@@ -135,7 +150,9 @@ test('no monument shows the back of a wall or roof', async () => {
     for (const name of Object.keys(monuments)) {
       // Small carving has no back, so look at it on the wall that carries it.
       const wall = name.endsWith(' carving') ? raiseMonument(name.replace(' carving', '')) : undefined
-      const shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
+      let shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
+      // The walls of the Petit Palais are forms of their own. Stand them round it.
+      if (name === 'Petit Palais') for (const part of await petitWalls(server)) shape = joined(shape, part)
       const { hits, wrong } = backs(shape, name === 'Pavilion roofs')
       if (process.env.HOLES)
         console.log(name, hits, wrong.length, wrong.slice(0, +process.env.HOLES).join(' | '))

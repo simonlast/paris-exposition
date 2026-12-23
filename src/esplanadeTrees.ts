@@ -1,6 +1,8 @@
 import trunks from './esplanadeTrees.json' with { type: 'json' }
 import type { Planting } from './foliage.ts'
 import { clearGround } from './model.ts'
+import { inEcureuil } from './outer/ecureuilPlan.ts'
+import { inPresse } from './outer/pressePlan.ts'
 
 // The four groves beside the esplanade. The official plans of 1931 mark every
 // trunk with a small ring. The rings were read off plates 13, 16 and 19 after
@@ -20,7 +22,7 @@ export function esplanadeTrees(): Planting[] {
   const trees: Planting[] = []
   trunks.forEach(([x, z, cover], i) => {
     if (cover < 0.2) return
-    if (![-1, 1].every((k) => clearGround(x + k, z + 1) && clearGround(x + k, z - 1))) return
+    if (!inPresse(x, z) && !inEcureuil(x, z) && ![-1, 1].every((k) => clearGround(x + k, z + 1) && clearGround(x + k, z - 1))) return
     const r = wave(i + x)
     trees.push({
       x,

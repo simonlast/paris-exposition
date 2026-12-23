@@ -143,92 +143,149 @@ function ground() {
     box((u * (front + wide)) / 2, floor - 0.02, 0, wide - front, 0.02, 2 * reach, pave)
 }
 
-// Rim of a pool, `long` metres of it. The water is on the +z side. Blue tiles
-// 11 cm square, clouded, every other one with a dark flower; upright tiles of
-// uneven blue go down into the water.
+// Rim of a pool, `long` metres of it, laid tile by tile. The water is on the +z side.
+// Measured in the 2000 pixel scan of A47088S, turned square on: on top a dark disc every
+// 18.4 cm, 9 cm from the edge, in a pale ring, and behind it a point of lace between dark
+// triangles; toward the water upright tiles 6 cm wide with rounded heads, by turns deep
+// blue and pale turquoise, over a thin ledge. A strip of white stone closes the back.
 const rim = 0.36
-function kerb(long: number, white = long, shift = 0, ends = false) {
-  const n = Math.round(long / 0.0275),
-    m = 16,
-    side = 7,
-    edge = 0.03
-  const top = pools.top - floor
+const lace = { wide: 0.184, deep: 0.285, high: 0.125 }
+function flowerTile() {
+  const { wide, deep } = lace
   const g = sheet(
-    n,
-    m + side,
-    (u, v) => {
-      const k = v * (m + side),
-        x = (u - 0.5) * long
-      if (k <= m) {
-        const z = rim * (1 - k / m)
-        return [x, top - 0.014 * ease(edge, 0, rim - z) ** 2, z]
+    24,
+    36,
+    (u, v) => [(u - 0.5) * wide, 0, v * -deep],
+    (x, _y, z) => {
+      // Out from the edge of the water, and round the disc.
+      const back = -z,
+        r = Math.hypot(x, back - 0.092),
+        a = Math.atan2(x, back - 0.092)
+      const glaze = mix(0x9da9ac, 0xbcc2bf, noise(x * 30 + 4, back * 30))
+      let c = glaze
+      const petals = 0.068 + 0.005 * Math.cos(8 * a)
+      c = mix(c, 0x7f93a6, 0.55 * ease(0.006, 0.002, Math.abs(r - petals)))
+      c = mix(c, 0xced3cf, 0.8 * ease(0.007, 0.003, Math.abs(r - 0.05)))
+      c = mix(c, mix(0x505a80, 0x7d86a2, noise(x * 60, back * 60 + 9)), ease(0.042, 0.036, r))
+      // The lace: its point stands behind the disc, and the ground widens to the back.
+      const side = Math.abs(x) - (0.092 - 0.075 * ease(0.185, 0.285, back))
+      if (back > 0.18) {
+        c = mix(c, 0x6f7b98, 0.9 * ease(-0.003, 0.003, side))
+        c = mix(c, 0xced3cf, 0.7 * ease(0.006, 0.002, Math.abs(side)))
+        c = mix(c, 0x5a6885, 0.7 * ease(0.012, 0.007, Math.hypot(Math.abs(x) - 0.02, back - 0.235)))
       }
-      return [x, top - 0.014 - ((k - m) / side) * 0.36, 0]
+      // Joints: through the middle of the disc, and along the front row.
+      const joint = Math.min(Math.abs(x), Math.abs(back - 0.183), Math.abs(back - 0.004))
+      return mix(c, 0x737a80, 0.5 * ease(0.004, 0.001, joint))
     },
-    () => 0,
   )
-  // Turn the sheet over: its rows ran from the water outward.
-  const p = g.attributes.position
-  for (let i = 0; i < p.count; i++) p.setZ(i, p.getY(i) < top - 0.0145 ? rim + 0.004 : rim - p.getZ(i))
-  g.index!.array.reverse()
-  g.deleteAttribute('normal')
-  g.deleteAttribute('color')
-  g.computeVertexNormals()
-  const out = painted(g, (x, y, z) => {
-    const i = Math.floor(x / 0.11 + 100),
-      j = Math.floor(z / 0.11)
-    const own = noise(i * 7.3, j * 5.1 + (y < top - 0.02 ? 40 : 0))
-    const u = x / 0.11 + 100 - i - 0.5,
-      w = z / 0.11 - j - 0.5
-    if (y < top - 0.016) {
-      const joint = Math.abs(u) > 0.42 ? 0.45 : 0
-      return mix(
-        mix(mix(0x27407f, 0x86a3cf, own), 0xb8c6d8, 0.4 * noise(x * 40, y * 22)),
-        0xd5d8d4,
-        joint,
-      )
-    }
-    const cloud = noise(x * 34, z * 34)
-    const flower =
-      (i + j) % 2 && Math.hypot(u, w) < 0.27 + 0.07 * Math.cos(5 * Math.atan2(u, w)) ? 0.72 : 0
-    return mix(
-      mix(mix(0x5472a8, 0xa3b7d3, 0.7 * cloud + 0.25 * own), 0x24376f, flower),
-      0xc6cdd4,
-      Math.max(Math.abs(u), Math.abs(w)) > 0.44 ? 0.35 : 0,
+  g.name = 'glazed-pool lace'
+  return g
+}
+function upright() {
+  const w = 0.0575,
+    round = 0.026
+  const g = sheet(
+    8,
+    9,
+    (u, v) => {
+      // From the foot up the face, over the head and back.
+      const x = (u - 0.5) * w,
+        bulge = 0.006 * (1 - (2 * u - 1) ** 4)
+      const k = v * 9
+      if (k <= 4) return [x, -lace.high + (k / 4) * (lace.high - round), bulge]
+      const a = ((k - 4) / 5) * (Math.PI / 2)
+      return [x, round * (Math.sin(a) - 1) + 0.4 * bulge, round * (Math.cos(a) - 1) + bulge]
+    },
+    (x, y) =>
+      mix(0xffffff, 0xb9c4cc, 0.6 * noise(x * 50 + 3, y * 24) + 0.4 * ease(0.021, 0.028, Math.abs(x))),
+  )
+  g.name = 'glazed-pool upright'
+  return g
+}
+function kerb(long: number, white = long, shift = 0, ends = false) {
+  const top = pools.top - floor,
+    foot = top - lace.high
+  const wet = (x: number, y: number) => mix(0x6d6f68, 0x3c423e, 0.5 * noise(x * 6, y * 20) + 0.3)
+  box(0, foot - 0.3, rim / 2 - 0.02, long, 0.3, rim - 0.06, 0x5d615a)
+  relief(
+    'sevres-kerb ' + [long, white, shift].map((q) => q.toFixed(2)),
+    () =>
+      fuse(
+        slab(0, foot - 0.2, (rim - 0.012) / 2, long, 0.2 + lace.high - 0.012, rim - 0.012, wet),
+        // The ledge under the upright tiles.
+        slab(0, foot - 0.016, rim - 0.01, long, 0.014, 0.05, 0xb7b3a3),
+        // White stone outside, level with the floor and a little under the glaze.
+        slab(
+          shift,
+          top - 0.05,
+          (rim - lace.deep) / 2 - 0.02,
+          white,
+          0.046,
+          rim - lace.deep + 0.04,
+          0xe9e5db,
+        ),
+      ),
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
+  const tiles = Math.max(1, Math.round(long / lace.wide)),
+    each = long / tiles
+  for (let i = 0; i < tiles; i++)
+    relief(
+      'sevres-lace',
+      flowerTile,
+      (i + 0.5) * each - long / 2,
+      top,
+      rim - 0.024,
+      each / lace.wide,
+      1,
+      1,
+      mix(0xffffff, 0xd3dce2, noise(i * 3.7, long * 9)),
     )
-  })
-  const parts = [out, slab(0, -0.32, -0.002, long, 0.32 + top - 0.004, 0.004, 0xd8d4c8)]
-  // A narrow border of white stone outside, level with the floor.
-  parts.push(slab(shift, -0.02, -0.05, white, 0.028, 0.1, 0xe9e5db))
-  if (ends)
-    for (const e of both)
-      parts.push(slab(e * (long / 2 + 0.002), -0.32, rim / 2, 0.004, 0.33 + top - 0.02, rim, 0x4f6da6))
-  const all = fuse(...parts)
-  all.name = 'glazed-pool rim'
-  return all
+  const row = (n: number, at: (q: number) => [number, number, number], width: number) => {
+    for (let i = 0; i < n; i++) {
+      const [x, z, turn] = at((i + 0.5) / n)
+      const own = noise(i * 5.1, long * 7 + turn)
+      const tint = i % 2 ? mix(0x4f5f92, 0x7784ab, own) : mix(0x90acb3, 0xb3c4c4, own)
+      relief('sevres-upright', upright, x, top, z, width / n / 0.0605, 1, 1, tint, turn)
+    }
+  }
+  row(tiles * 3, (q) => [(q - 0.5) * long, rim, 0], long)
+  if (ends) row(6, (q) => [long / 2, q * rim, -90], rim)
+  if (ends) row(6, (q) => [-long / 2, q * rim, 90], rim)
 }
 function pool(u: number, v: number) {
   const { walk: near, path, plot, up, water } = pools,
     out = pools.out,
     side = u > 0 ? 'east' : 'west'
-  const along = (
-    key: string,
-    long: number,
-    make: () => T.BufferGeometry,
-    a: number,
-    b: number,
-    bearing: number,
-  ) =>
-    relief('sevres-rim ' + key + long.toFixed(2), make, u * a, floor, v * b, 1, 1, 1, 0xffffff, bearing)
+  const along = (make: () => void, a: number, b: number, bearing: number) =>
+    group(u * a, floor, v * b, bearing, make)
   // Round the plot with the cone, where the pool turns its corner.
   const leg = plot - near
-  along('plot', leg, () => kerb(leg, leg - 0.1, -0.05 * u * v), plot, near + leg / 2, u > 0 ? -90 : 90)
+  const stone = rim - lace.deep
+  along(
+    () => kerb(leg + stone - 0.024, leg, (0.012 - stone / 2) * u * v),
+    plot,
+    near + (leg + stone) / 2 - 0.012,
+    u > 0 ? -90 : 90,
+  )
   const arm = plot + rim - path
-  along('corner', arm, () => kerb(arm, arm - rim, 0, true), path + arm / 2, plot, v > 0 ? 0 : 180)
+  along(
+    () => kerb(arm, arm - lace.deep, (-lace.deep / 2) * u * v, true),
+    path + arm / 2,
+    plot,
+    v > 0 ? 0 : 180,
+  )
   // The far sides, toward the hall and toward the piers.
-  along('out', up - near, () => kerb(up - near), out, (near + up) / 2, u > 0 ? 90 : -90)
+  along(() => kerb(up - near), out, (near + up) / 2, u > 0 ? 90 : -90)
   const long = out - rim - path
-  along('up', long, () => kerb(long), path + long / 2, up, v > 0 ? 180 : 0)
+  along(() => kerb(long), path + long / 2, up, v > 0 ? 180 : 0)
   relief(
     'sevres-pool ' + side + v,
     () => {
@@ -253,6 +310,69 @@ function pool(u: number, v: number) {
     0xffffff,
     0,
   )
+}
+// Water lilies in square wooden trays that stand just under the water. CNAM-II-12 shows
+// the pool to the south-west from above, and A47088S the same pool in late September with
+// larger rafts. Trays, rafts and single pads are measured in both, in metres out from the
+// middle of the garden. The other three pools repeat it.
+const trays: P2[] = [
+  [8.14, 5.49],
+  [7.36, 6.34],
+  [7.02, 4.62],
+  [4.69, 5.5],
+]
+const rafts: [x: number, z: number, reach: number, pads: number][] = [
+  [8.1, 5.42, 0.13, 3],
+  [7.84, 5.24, 0.08, 2],
+  [7.12, 6.02, 0.2, 12],
+  [7.27, 6.38, 0.07, 3],
+  [6.85, 4.3, 0.24, 13],
+  [6.63, 5.62, 0.1, 4],
+  [7.88, 5.97, 0.02, 1],
+  [8.13, 5.97, 0.06, 3],
+  [7.79, 6.28, 0.01, 1],
+  [4.6, 5.52, 0.12, 5],
+  [4.4, 6.07, 0.24, 9],
+  [3.95, 5.37, 0.26, 9],
+  [3.86, 6.1, 0.2, 5],
+  [8.62, 6.28, 0.3, 11],
+  [7.6, 4.72, 0.26, 13],
+  [8.15, 4.05, 0.1, 3],
+  [7.0, 2.85, 0.25, 11],
+  [7.8, 2.45, 0.18, 6],
+  [6.25, 2.68, 0.16, 7],
+  [5.4, 6.0, 0.24, 14],
+  [5.5, 6.5, 0.22, 10],
+]
+function lilies(u: number, v: number) {
+  const roll = dice(97),
+    parts: T.BufferGeometry[] = []
+  for (const [x, z] of trays) {
+    const half = 0.215,
+      wood = 0x5c5a48
+    for (const s of both) {
+      parts.push(slab(x + s * half, 0.001, z, 0.024, 0.002, 2 * half, wood))
+      parts.push(slab(x, 0.001, z + s * half, 2 * half, 0.002, 0.024, wood))
+    }
+  }
+  let k = 0
+  for (const [x, z, reach, count] of rafts)
+    for (let i = 0; i < count; i++, k++) {
+      const a = i * 2.4 + roll(),
+        d = reach * Math.sqrt((i + 0.3) / count)
+      const leaf = new T.CircleGeometry(0.042 + 0.03 * roll(), 18, roll() * 6, 5.95)
+        .rotateX(-Math.PI / 2)
+        .translate(x + d * Math.sin(a), 0.005 + 0.0012 * (i % 6), z + d * Math.cos(a))
+      parts.push(
+        painted(
+          leaf,
+          [0x4c5a40, 0x59633f, 0x465840, 0x5f6248, 0x4c5a40, 0x59633f, 0x4f5c3e, 0x68604a][k % 8],
+        ),
+      )
+    }
+  const g = mirrored(fuse(...parts), u, v)
+  g.name = 'glazed-water leaves of Sèvres'
+  return g
 }
 // A shape for the other side, with its faces turned back out.
 function mirrored(g: T.BufferGeometry, u: number, v: number) {
@@ -823,6 +943,7 @@ export function sevresGarden() {
     for (const u of both)
       for (const v of both) {
         pool(u, v)
+        relief('sevres-lilies ' + u + v, () => lilies(u, v), 0, pools.water, 0, 1, 1, 1, 0xffffff)
         const out = pools.out + 0.15,
           z = (v * (walk.inner + pools.walk)) / 2
         // The walks lie between raised edges: clipped box in pots beside those to
@@ -898,9 +1019,11 @@ export function sevresGarden() {
     for (const u of both) planter(u * 2.07, s * (piers.z - 0.12))
     piers.x.slice(1).forEach((x, i) => {
       const from = piers.x[i]
-      // Clipped evergreen in every opening but the middle three.
-      if (Math.abs(from + x) / 2 > 3)
-        hedge((from + x) / 2, floor, s * (piers.z - 0.94), x - from, 0.68, 0.62)
+      // Clipped evergreen in the openings beside the pools. It stops short of the halls:
+      // the photographer of CNAM-II-12 stood in the gap.
+      const [a, b] = [Math.max(from, -8.9), Math.min(x, 8.9)]
+      if (Math.abs(from + x) / 2 > 3 && b > a)
+        hedge((a + b) / 2, floor, s * (piers.z - 0.94), b - a, 0.68, 0.62)
     })
   }
 }

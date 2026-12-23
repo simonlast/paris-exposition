@@ -98,93 +98,8 @@ export function leftBank(m: Mass) {
   })
 }
 
-// The eight towns on their pavilions stand where IGN's survey has them. The
-// balustrade beside each runs along the edge of its refuge to a pedestal, read
-// from A-144_0005 as in tools/parisCity.py. The masses are simplified.
-const towns: [x: number, z: number, toX: number, toZ: number][] = [
-  [432.9, -153.5, 474, -136.5],
-  [428.9, -191, 455, -258],
-  [493.5, -353.5, 471.5, -300],
-  [522.2, -378, 562, -361],
-  [648.2, -328, 603, -344],
-  [652.4, -290.6, 624, -224],
-  [587.9, -127.9, 612, -198],
-  [559.3, -103.3, 522, -118],
-]
-const fountains = [
-  [517, -181.3],
-  [564.3, -299.9],
-]
-
-function town(m: Mass, [x, z, toX, toZ]: (typeof towns)[number]) {
-  const run = Math.hypot(toX - x, toZ - z)
-  m.at(x, 0, z, (Math.atan2(x - toX, toZ - z) * 180) / Math.PI, () => {
-    m.box(0, 0, 0, 5.4, 0.9, 5.4, stone)
-    m.box(0, 0.9, 0, 4.5, 4.4, 4.5, stone)
-    for (const [px, pz] of [
-      [2.27, 0],
-      [-2.27, 0],
-      [0, 2.27],
-      [0, -2.27],
-    ])
-      m.box(px, 1.3, pz, px ? 0.1 : 1.3, 2.9, px ? 1.3 : 0.1, 0x6f6352)
-    m.box(0, 5.3, 0, 5.3, 0.5, 5.3, pale)
-    m.box(0, 5.8, 0, 3.4, 0.9, 3.4, stone)
-    m.figure(0, 6.7, 0, 3.6, pale)
-    // Plinth, dies and coping, with the gaps between balusters in shade.
-    const from = 2.8,
-      length = run - from
-    m.box(0, 0, from + length / 2, 0.6, 0.3, length, stone)
-    m.box(0, 0.3, from + length / 2, 0.26, 0.6, length, grey)
-    for (let d = from; d < run; d += 3.4) m.box(0, 0.3, d, 0.5, 0.6, 0.7, stone)
-    m.box(0, 0.9, from + length / 2, 0.56, 0.18, length, pale)
-    m.box(0, 0, run + 0.6, 1.5, 1.5, 1.5, stone)
-  })
-}
-
-export function concordeSquare(m: Mass) {
-  for (const t of towns) town(m, t)
-  m.at(540.7, 0, -240.6, 21, () => {
-    m.box(0, 0, 0, 6, 1.6, 6, grey)
-    m.box(0, 1.6, 0, 3.6, 6.6, 3.6, grey)
-    m.at(0, 0, 0, 45, () =>
-      m.turned(
-        0,
-        0,
-        [
-          [1.75, 8.2],
-          [1.15, 29],
-          [0, 31.2],
-        ],
-        4,
-        0xc99a78,
-      ),
-    )
-  })
-  for (const [x, z] of fountains)
-    m.at(x, 0, z, 0, () => {
-      m.turned(
-        0,
-        0,
-        [
-          [8.2, 0],
-          [8.2, 0.8],
-          [7.7, 0.8],
-          [1.4, 0.9],
-          [1.2, 4],
-          [3.4, 4.6],
-          [1, 4.9],
-          [0.8, 7],
-          [1.9, 7.5],
-          [0.2, 8],
-          [0, 9],
-        ],
-        20,
-        0x4c5a50,
-        Finish.iron,
-      )
-    })
-  // Gabriel's two fronts, either side of the rue Royale.
+// Gabriel's two fronts, either side of the rue Royale.
+export function rueRoyale(m: Mass) {
   const north = locate(48.8673, 2.3225)
   m.at(north.x, 0, north.z, 22, () => {
     for (const s of [-1, 1])
@@ -218,6 +133,8 @@ function arches(
   top: number,
   crown: number,
   tint: number,
+  // Footways and parapets. They stop where the quays begin.
+  run = length + 12,
 ) {
   const span = (length - pier * (count - 1)) / count
   const face = new Shape()
@@ -241,9 +158,9 @@ function arches(
   face.lineTo(a - 6, top - 0.3)
   m.slab(face, 0, deck, tint)
   // Stone setts between two paved footways.
-  m.box(0, top - 0.1, 0, length + 12, 0.14, deck * 0.62, 0x8d8a84)
+  m.box(0, top - 0.1, 0, run, 0.14, deck * 0.62, 0x8d8a84)
   for (const s of [-1, 1])
-    m.box(0, top - 0.1, s * deck * 0.405, length + 12, 0.28, deck * 0.19, 0xb3aa9a)
+    m.box(0, top - 0.1, s * deck * 0.405, run, 0.28, deck * 0.19, 0xb3aa9a)
   for (const s of [-1, 1]) {
     // Voussoirs drawn as a slightly proud ring.
     for (let i = 0; i < count; i++) {
@@ -274,12 +191,12 @@ function arches(
       m.box(x, -3.4, s * (deck / 2 + 0.35), pier * 0.55, top + 3.3, 1.1, stone)
       m.box(x, top - 0.5, s * (deck / 2 + 0.4), pier * 0.8, 1.7, 1.8, pale)
     }
-    m.box(0, top - 0.5, s * (deck / 2 + 0.2), length + 12, 0.42, 1.1, pale)
-    m.box(0, top - 0.08, s * (deck / 2), length + 12, 0.24, 0.5, stone)
-    m.box(0, top + 0.86, s * (deck / 2), length + 12, 0.2, 0.52, pale)
-    const posts = Math.round((length + 12) / 0.62)
+    m.box(0, top - 0.5, s * (deck / 2 + 0.2), run, 0.42, 1.1, pale)
+    m.box(0, top - 0.08, s * (deck / 2), run, 0.24, 0.5, stone)
+    m.box(0, top + 0.86, s * (deck / 2), run, 0.2, 0.52, pale)
+    const posts = Math.round(run / 0.62)
     for (let i = 0; i < posts; i++) {
-      const x = (i + 0.5) * 0.62 - (length + 12) / 2
+      const x = (i + 0.5) * 0.62 - run / 2
       m.box(x, top + 0.14, s * (deck / 2), i % 10 ? 0.2 : 0.6, 0.74, i % 10 ? 0.2 : 0.46, stone)
     }
   }
@@ -290,7 +207,7 @@ export function westBridges(m: Mass) {
   // The straight-down photograph of 24 May 1925 has its axis at x -239 on
   // the right bank and -229 on the left.
   m.at(-234, 0, 22, 84.95, () => {
-    arches(m, 124, 4, 3.6, 17.4, -0.14, -2.0, 0xc6b699)
+    arches(m, 124, 4, 3.6, 17.4, -0.14, -2.0, 0xc6b699, 116.5)
     for (const s of [-1, 1]) m.figure(0, -3, s * 10.4, 3.6, pale)
   })
   // Pont de l'Alma, 1856: three wide arches with the soldiers at the piers.

@@ -14,8 +14,9 @@ export const shell = `
  <footer>
   <div>${button('previousPlate', 'Previous photograph', 'ChevronLeft')}<h2 id="historical"></h2>${button('otherPlate', 'Next photograph', 'ChevronRight')}</div>
   <small id="pairCredit"></small>
-  <button id="fromHere">Go here ${icon('ArrowRight', 16)}</button>
+  <div id="pairTools"><button id="openNotes" aria-controls="notes" hidden>Notes</button><button id="fromHere">Go here ${icon('ArrowRight', 16)}</button></div>
  </footer>
+ <aside id="notes" aria-label="Notes" tabindex="-1" hidden></aside>
 </section>
 <main id="archive" hidden></main>
 <dialog id="lightbox"></dialog>
