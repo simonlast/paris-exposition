@@ -13,7 +13,7 @@ export const distantAir = (perMetre: number | string = 0.00062, tall?: string) =
   {
     float metres=length(eyeOffset);
     vec3 heading=eyeOffset/max(metres,.001);
-    vec3 dimmed=${tall ? `mix(vec3(1.),vec3(.50,.58,.68),${tall}*smoothstep(.0,.17,heading.y))` : 'vec3(1.)'};
+    vec3 dimmed=${tall ? `mix(vec3(1.),vec3(.70,.75,.83),${tall}*smoothstep(.0,.17,heading.y))` : 'vec3(1.)'};
     vec3 near=heading*min(metres,720.);
     ${tall ? 'vec3 scattered=throughAir(vec3(0.),near);' : ''}
     outgoingLight=throughAir(outgoingLight,near)${tall ? '-scattered*(1.-dimmed)' : ''};

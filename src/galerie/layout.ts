@@ -25,7 +25,7 @@ export const galerie = {
   end: 0.9,
   // Glass cases on the black walls behind the piers.
   case: { half: 0.7, depth: 0.3 },
-  planter: { half: 0.69, depth: 0.62, height: 0.52 },
+  planter: { half: 0.73, depth: 0.64, height: 0.44 },
 }
 // The raised walk in front, from Pomone's terrace to La Maîtrise's. It lies
 // level with the paving behind the Clichy pavilions (A45571X, A47098).

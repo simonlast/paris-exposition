@@ -25,7 +25,16 @@ export const level = {
   post: 19.3,
 }
 export const order = { foot: 0.56, neck: 0.49 }
-export const wing = { first: 13, bay: 3.75, bays: 9, column: 8.63, wall: 8, glass: 7.05, face: 9.15, foot: 9.4 }
+export const wing = {
+  first: 13,
+  bay: 3.75,
+  bays: 9,
+  column: 8.63,
+  wall: 8,
+  glass: 7.05,
+  face: 9.15,
+  foot: 9.4,
+}
 export const pavilion = {
   axis: 54.7,
   half: 7.2,
@@ -116,7 +125,9 @@ export function petitHeight(x: number, z: number) {
   const { rise, apron, tread, low, foot, long, wide } = stairs
   if (u > low.half || v > low.front + low.bulge || v < 9) return 0
   const swell = u < low.chord ? low.bulge * (1 - (u / low.chord) ** 2) : 0
-  const base = rise * Math.max(0, Math.min(apron, (low.front + swell - v) / tread + 0.5, (low.half - u) / tread + 0.5))
+  const base =
+    rise *
+    Math.max(0, Math.min(apron, (low.front + swell - v) / tread + 0.5, (low.half - u) / tread + 0.5))
   const t = (foot + 1.2 * Math.max(0, 1 - (u / wide) ** 2) - v) / long
   if (t <= 0 || u > wide - stairs.narrows * Math.min(1, t)) return base
   return base + (level.gate - rise * apron) * Math.min(1, t)
@@ -124,7 +135,8 @@ export function petitHeight(x: number, z: number) {
 export function petitHit(x: number, z: number, r: number) {
   const [u, v] = local(x, z)
   if (v > 22 || v < 0) return false
-  if (Math.abs(u - pedestal.x) < pedestal.half + r && Math.abs(v - pedestal.z) < pedestal.deep + r) return true
+  if (Math.abs(u - pedestal.x) < pedestal.half + r && Math.abs(v - pedestal.z) < pedestal.deep + r)
+    return true
   if (Math.abs(u - pavilion.axis) < pavilion.half + r) return v < pavilion.step + 0.5 + r
   if (u > 10.8 + r) return v < wing.foot + 0.1 + r
   // The foot of the porch steps in towards the gate.

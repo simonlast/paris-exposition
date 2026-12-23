@@ -6,32 +6,11 @@
  },
  "photos": [
   {
-   "id": "A47917S",
-   "score": 88,
-   "guess": "x -195, z -89, yaw 38, looking north-east. Fair: the ESPAÑA front faces the avenue (see A47915S and A45638S) and the west end is on the left",
-   "why": "Spain whole from the corner, with bare trees so the towers and both sides are clear",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "CNAM-II-26",
    "score": 83,
    "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
    "why": "Full front of the Lyon pavilion: medallion, stepped lantern, reliefs and lamp",
    "owner": "South esplanade"
-  },
-  {
-   "id": "RP-F-2012-96-155",
-   "score": 82,
-   "guess": "x 47, z -222, about 20 m up on the Petit Palais corner, yaw -125, looking south-west. Fair: Italy, the tourism tower with the Eiffel Tower beside it, and the Grand Palais line up",
-   "why": "The gate from above in a new direction. Gives a strict check of Italy, the tower and the gate against the Eiffel Tower",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47211S",
-   "score": 82,
-   "guess": "x 185, z 82, looking west along the quai d'Orsay (yaw -95). Fair: a gate frame stands on the quay east of the bridge in aerial ign-D-117_0024, and the name over the gate faces outwards",
-   "why": "The tall painted Porte d'Orsay, a landmark missing from the building list",
-   "owner": "Italy and the outer pavilions"
   },
   {
    "id": "ign-D-117_0024",
@@ -46,41 +25,6 @@
    "guess": "x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene",
    "why": "Primavera entrance head on and its other side wall. Our located view shows it only from the side",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A47155S",
-   "score": 78,
-   "guess": "x -66, z 63, looking east-north-east (yaw 60), from above. Rough: hull runs towards the bridge arch, water at right",
-   "why": "The barge with the blue flower hull. The located barge view shows a different hull",
-   "owner": "River and city"
-  },
-  {
-   "id": "A45625S",
-   "score": 77,
-   "guess": "x -180, z -205, yaw 120, looking south-east. Rough: a carved Grand Palais front with a small white entrance stands behind on the left; near number 110 or 114 on the plan",
-   "why": "New ground beside the Grand Palais: the motoring rest stop with its roof terrace, stair and café. It is not the tourism pavilion it is filed under",
-   "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "CNAM-II-4",
-   "score": 76,
-   "guess": "x 8, z 130, looking east (yaw 70). Fair: entrance at left, south wing and shop gallery at right",
-   "why": "Pomone from the corner, showing how the entrance joins the south side",
-   "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A46206S",
-   "score": 76,
-   "guess": "x -203, z -112, yaw 86, looking east. Fair: the end with the five blue windows seen across roses, probably the Luxembourg rose garden",
-   "why": "West end of Spain with the rose garden and part of its concrete kiosk, both new",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47915S",
-   "score": 75,
-   "guess": "x -145, z -93, yaw -50, looking north-west. Rough: Spain is on the left with its ball-shaped shrubs and a tall building behind",
-   "why": "The Yugoslav doorway with Spain beside it in one view. A strong test of the space between them",
-   "owner": "Italy and the outer pavilions"
   },
   {
    "id": "ign-D-117_0035",
@@ -123,20 +67,6 @@
    "guess": "x 54, z 154, looking south-west (yaw 212). Rough: the south shop at left, buildings seen through the posts",
    "why": "Place Clichy gallery looking the other way, with the seated statue",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "CNAM-II-8",
-   "score": 64,
-   "guess": "x 8, z 297, looking south-east (yaw 140). Rough: could be another corner. A gallery shows at left",
-   "why": "Two faces of the metalwork pavilion. Located A47971S shows only one",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A45638S",
-   "score": 62,
-   "guess": "x -161, z -120, yaw -125, looking south-west. Fair: the walk, trees and bright ground beyond are on the left; the same ball-shaped shrubs show in A47915S",
-   "why": "East side of Spain with its flower bed, small bronzes and shrubs. Shows the walk between Spain and Yugoslavia",
-   "owner": "Italy and the outer pavilions"
   },
   {
    "id": "A45674S",
@@ -204,6 +134,13 @@
    "why": "Street of the French village with Guimard's town hall",
    "owner": "Italy and the outer pavilions",
    "outside": true
+  },
+  {
+   "id": "A47155S",
+   "score": 40,
+   "guess": "Located: x -64.62, z 60.83, 1.2 m above the low quay, yaw 59.05, pitch -6.58, roll -2.41, fov 33.3. In October the barge lay some 2 m off the quay. Ours lies against it as in June, so the quay hides the painted hull",
+   "why": "The painted hull of Poiret’s blue barge in colour, close up",
+   "owner": "Sky and river"
   }
  ],
  "skipped": [
@@ -1178,6 +1115,22 @@
   {
    "id": "A45402",
    "why": "near-copy of A45647S, three weeks earlier"
+  },
+  {
+   "id": "A47917S",
+   "why": "same corner as RP-F-2012-96-156, which is located; used for its colours"
+  },
+  {
+   "id": "A47915S",
+   "why": "near-copy of A47916S"
+  },
+  {
+   "id": "A47211S",
+   "why": "near-copy of A45693S, in autumn; its sun shows the colours of the canvas best"
+  },
+  {
+   "id": "A45625S",
+   "why": "near-copy of A45626S, taken from the same spot"
   }
  ]
 }

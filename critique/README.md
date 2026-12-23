@@ -31,6 +31,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 
 1. **Draw.** List the details that matter for this photograph in `details.json`: lettering, art, statues, glass, railings, plants, joins and ground, and the main objects to walk up to. Then, with main merged in, `node tools/closeups.mjs .test/rounds/<release> <id>`. It cuts each detail from the largest scan we hold, draws the scene at the same crop in full resolution, and looks at the main objects from walking distance.
 2. **Criticise.** One fresh agent gets [the critic's brief](critic.md), [what counts](rules.md) and that folder. Check every find yourself against the close-ups, and drop what you cannot see.
+   Then look at the same things [from every side](../docs/README.md#from-every-side): add `--around`. A gap found there counts like one found in the photograph.
 3. **Improve.** The goal is a picture that is accurate and also makes you stop and look. The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
 4. **Judge.** Draw the new version, then `node tools/blind.mjs <old folder> <new folder> <folder>` lays out every close-up as photograph, A and B, in random order. Another fresh agent gets [the judge's brief](judge.md), [what counts](rules.md) and that folder. The key stays out of it, in the file the tool names.
 5. **Keep or drop.** The new version stays only if the judge picks it for accuracy or for beauty, and does not pick the old one for the other. Nothing else may get worse. A tie on both goes to the old version.
@@ -72,12 +73,13 @@ Then draw the site from above and update [the layout check](layout.md), and [wal
 
 Simon, 22 December 2026: "We should make sure that we're not just optimizing for the photos, but also we're walking around and make sure it's all coherent. That could be like an extra QA step."
 
-Run it on the live version straight after a release, so that it never holds one up. It takes about ten minutes to draw, in a checkout of the release.
+Run it on the live version straight after a release, so that it never holds one up. One container needs over an hour for it, so twelve hosted machines draw it in about 15 minutes. Not while the next release is being checked, which needs the same machines.
 
 ```
-node tools/walk.mjs jobs .test/walk release-10
-node tools/locate.mjs .test/walk        # to go faster, split the files over three folders and run three
+gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispatches -f ref=main -f 'inputs[release]=32'
 ```
+
+The pictures are the run's artifacts, `route-0` to `route-11`. To draw a few views here: `node tools/walk.mjs jobs .test/walk release-32 0/12`, then `node tools/locate.mjs .test/walk --once`.
 
 When a new building stands on a station, `node tools/walk.mjs mend` moves it and adds stations on newly opened ground.
 
@@ -88,7 +90,7 @@ It draws the fixed stations at eye level, each along the path and at the nearest
 3. Look at the climbs, and at the site from above at 60, 120 and 300 m, for one question: does anything repeat? There must be no visible repeats from the air: no rows of equal spots, evenly spaced marks, square weave or stain that comes round again. Compare the ground with the air photographs of 24 May 1925.
 4. Update [walk.md](walk.md): mark what was cured, add what is new, with its link, owner and rank. Send each owner their largest.
 5. Run `node tools/entrances.mjs`. Every public room that is built must be reachable on foot from outside. Then look from the threshold, both ways. Bring [rooms and doors](../docs/places/interiors.md) up to date.
-6. Look for flicker, which no still picture shows. Run the workflow "Performance on a Mac GPU" with `measure` set to `restless` on the release. Three Macs share 727 stops: past every pavilion, along the route, through every room, just above every roof, and round from the air. Each scene point is followed from frame to frame at walking speed, in a picture as large as a visitor's. Rank by the worst small patch, never by the whole picture: a few flickering squares on a roof vanish in an average. Look at the `-strip` picture before you believe a score, because a pattern painted behind glass also scores. To try a fix, name its stops in `only`, such as `roof-48,place-52`. Then list the causes in [restless.md](restless.md). `node tools/sharedPlanes.mjs x,y,z` names the faces that share a plane at a spot.
+6. Look for flicker, which no still picture shows. Run the workflow "Performance on a Mac GPU" with `measure` set to `restless` on the release. Three Macs share 727 stops: past every pavilion, along the route, through every room, just above every roof, and round from the air. Each scene point is followed from frame to frame at walking speed, in a picture as large as a visitor's. Rank by the worst small patch, never by the whole picture: a few flickering squares on a roof vanish in an average. Look at the `-strip` picture before you believe a score, because a pattern painted behind glass also scores. One run cannot take them all: start one with `only` set to `roof,air` and one with `place,route,turn,inside,photo`. To try a fix, name its stops in `only`, such as `roof-48,place-52`. Then list the causes in [restless.md](restless.md). `node tools/sharedPlanes.mjs x,y,z` names the faces that share a plane at a spot.
 7. When a kind of fault keeps coming back and a script could see it, write a test for it.
 
 > You are walking through a computer reconstruction of the 1925 Paris exposition. It should look like a real place on its most beautiful summer day, with nobody about. There is no photograph to compare with. Your job is to find whatever breaks the illusion.

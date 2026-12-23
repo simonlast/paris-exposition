@@ -4,7 +4,7 @@ import { ball, blades, climber } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { paintedForm } from '../paintings.ts'
 import { spread } from '../signs/block.ts'
-import { alpes, alpesHeight, alpesHit, niche, pier, pillarPairs, steps, urn } from './alpesPlan.ts'
+import { alpes, alpesHeight, alpesHit, apart, niche, pier, pillarPairs, steps, urn } from './alpesPlan.ts'
 import { Form, raised, type XYZ } from './form.ts'
 import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 
@@ -21,7 +21,7 @@ const lime = 0xeee5d2
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
 const blue = 0x545e70
-const red = 0xa66a52
+const red = 0xb27f69
 const shutter = 0x7d9a90
 type P = [number, number]
 const rad = Math.PI / 180
@@ -229,7 +229,7 @@ function flags(f: Form) {
   const terraceEdges = (x: number, z: number) =>
     loop(paving)
       .filter((_, i) => i !== 4 && !(i === 5 && x > -4.5))
-      .concat(z > 4.2 && Math.abs(x) < 5 ? round : [])
+      .concat(z > 5 && Math.abs(x) < 5 ? round : [])
   const area = (edge: P[], inset: number, edges: (x: number, z: number) => Edge[]) => {
     const [x0, x1] = [Math.min(...edge.map((p) => p[0])), Math.max(...edge.map((p) => p[0]))]
     const [z0, z1] = [Math.min(...edge.map((p) => p[1])), Math.max(...edge.map((p) => p[1]))]
@@ -262,19 +262,29 @@ function flags(f: Form) {
           if ((!di && !dj) || !o) continue
           const [mx, mz] = [(x + o[0]) / 2, (z + o[1]) / 2]
           const [px, pz] = [o[0] - x, o[1] - z]
-          cell = cut(cell, [mx, mz], [mx - pz, mz + px], 0.012 + 0.026 * f.random())
+          cell = cut(cell, [mx, mz], [mx - pz, mz + px], 0.018 + 0.042 * f.random() ** 1.5)
           if (cell.length < 3) return
         }
       for (const [a, b] of edges(x, z)) if (cell.length > 2) cell = cut(cell, a, b, inset)
       if (cell.length < 3) return
-      // Corners knocked off, so that no two stones share a shape.
+      // Corners knocked off and edges broken with a hammer, so that no two stones share
+      // a shape and none has a straight side.
       const blunt = cell.flatMap((p, i): P[] => {
         const [a, b] = [cell[(i + cell.length - 1) % cell.length], cell[(i + 1) % cell.length]]
-        const t = 0.04 + 0.08 * f.random()
-        return [
+        const [t, u] = [0.05 + 0.13 * f.random(), 0.05 + 0.13 * f.random()]
+        const out: P[] = [
           [p[0] + (a[0] - p[0]) * t, p[1] + (a[1] - p[1]) * t],
-          [p[0] + (b[0] - p[0]) * t, p[1] + (b[1] - p[1]) * t],
+          [p[0] + (b[0] - p[0]) * u, p[1] + (b[1] - p[1]) * u],
         ]
+        const long = Math.hypot(b[0] - p[0], b[1] - p[1])
+        for (const m of long > 0.22 ? [0.35, 0.65] : long > 0.12 ? [0.5] : []) {
+          const q = m + 0.16 * (f.random() - 0.5)
+          const dent = 0.014 * f.random()
+          const [ex, ez] = [p[0] + (b[0] - p[0]) * q, p[1] + (b[1] - p[1]) * q]
+          const away = Math.hypot(x - ex, z - ez)
+          out.push([ex + ((x - ex) / away) * dent, ez + ((z - ez) / away) * dent])
+        }
+        return out
       })
       f.use(
         'stone',
@@ -284,7 +294,7 @@ function flags(f: Form) {
       const y = terrace + 0.006 * (f.random() - 0.5)
       const [lx, lz] = [0.012 * (f.random() - 0.5), 0.012 * (f.random() - 0.5)]
       const at = ([u, v]: P, h = 0): XYZ => [u, y + lx * (u - x) + lz * (v - z) - h, v]
-      for (let i = 1; i < blunt.length - 1; i++) f.tri(at(blunt[0]), at(blunt[i + 1]), at(blunt[i]))
+      blunt.forEach((p, i) => f.tri(at([x, z], -0.002), at(blunt[(i + 1) % blunt.length]), at(p)))
       blunt.forEach((p, i) => {
         const q = blunt[(i + 1) % blunt.length]
         f.quad(at(p), at(q), at(q, 0.03), at(p, 0.03))
@@ -355,26 +365,70 @@ function flags(f: Form) {
   })
 }
 
-// Red pillars in pairs carry two blue beams, with short battens across them.
-const post = 2.42
+// Red pillars in pairs carry two blue boards, with thick short rafters across them.
+const post = 2.36
 const pillars = pillarPairs.flatMap(([x, z, way]) =>
-  [-1, 1].map((s): P => [x + s * 0.24 * Math.cos(way * rad), z + s * 0.24 * Math.sin(way * rad)]),
+  [-1, 1].map((s): P => [x + s * apart * Math.cos(way * rad), z + s * apart * Math.sin(way * rad)]),
 )
-// The beams from pillar to pillar, and how far each runs past its ends. Worked out
-// here and not while building: the carpentry comes ready-made from a file.
-const bay = (a: number[], b: number[], ends: number) => ({
-  a,
-  ends,
-  long: Math.hypot(b[0] - a[0], b[1] - a[1]),
-  way: Math.atan2(b[1] - a[1], b[0] - a[0]),
-})
-const bays = [
-  ...ring.map((a, i) => bay(a, ring[(i + 1) % ring.length], 0.08)),
-  bay(ring[7], walk[0][0], 0.05),
-  bay(walk[0][0], walk[0][1], 0.35),
-  bay(ring[6], walk[1][0], 0.05),
-  bay(walk[1][0], walk[1][1], 0.35),
-]
+// The line that the boards follow: one closed curve through the eight pairs of the ring,
+// and a second one round the pool. Points and their outward directions, 12 cm apart.
+type Mark = { x: number; z: number; nx: number; nz: number; run: number }
+function sweep(knots: P[], closed: boolean): Mark[] {
+  const curve = new T.CatmullRomCurve3(
+    knots.map(([x, z]) => new T.Vector3(x, 0, z)),
+    closed,
+    'centripetal',
+  )
+  const long = curve.getLength(),
+    n = Math.round(long / 0.12)
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const p = curve.getPointAt(i / n),
+      t = curve.getTangentAt(i / n)
+    return { x: p.x, z: p.z, nx: t.z, nz: -t.x, run: (i / n) * long }
+  })
+}
+// Which pillars carry each line, by number.
+const lines = [
+  {
+    line: sweep(
+      ring.map(([x, z]): P => [x, z]),
+      true,
+    ),
+    on: pillars.slice(0, 2 * ring.length),
+  },
+  // Beside the pool two straight ones run from north to south. A46198 and photograph
+  // 159127 show the western one with its far end.
+  ...[0, 1].map((i) => {
+    const [[x0, z0], [x1, z1]] = [walk[0][i], walk[1][i]]
+    const first = 2 * ring.length
+    return {
+      line: sweep(
+        [
+          [x0, z0 - apart - 0.35],
+          [x0 / 2 + x1 / 2, z0 / 2 + z1 / 2],
+          [x1, z1 + apart + 0.35],
+        ],
+        false,
+      ),
+      on: [i, i + 2].flatMap((k) => pillars.slice(first + 2 * k, first + 2 * k + 2)),
+    }
+  }),
+].map(({ line, on }) => ({
+  line,
+  // The place along the line of every pillar under it, in order.
+  held: on
+    .map(([x, z]) =>
+      line.reduce((best, m, i) => {
+        const o = line[best]
+        return i < line.length - 1 && Math.hypot(m.x - x, m.z - z) < Math.hypot(o.x - x, o.z - z)
+          ? i
+          : best
+      }, 0),
+    )
+    .sort((p, q) => p - q),
+}))
+// Boards: how far out each face lies, bottom and top.
+const board = { near: 0.05, far: 0.125, foot: 0.02, high: 0.21 }
 function pergola(f: Form) {
   for (const [u, v] of pillars) {
     f.use('plaster', red, f.vary(0.06))
@@ -382,52 +436,137 @@ function pergola(f: Form) {
       u,
       v,
       [
-        [terrace, 0.158],
-        [post - 0.345, 0.15],
-        [post - 0.342, 0.146],
-        [post - 0.04, 0.146],
-        [post - 0.036, 0.153],
-        [post + 0.02, 0.153],
+        [terrace, 0.152],
+        [post - 0.32, 0.146],
+        [post - 0.317, 0.142],
+        [post - 0.03, 0.142],
+        [post - 0.026, 0.149],
+        [post + 0.02, 0.149],
         [post + 0.02, 0],
       ],
       22,
     )
   }
-  for (const { a, ends, long: l, way } of bays) {
-    f.at(a[0], 0, a[1], way / rad, () => {
-      for (const s of [-0.085, 0.085]) {
-        f.use('wood', blue, f.vary(0.07))
-        f.box(l / 2, post + 0.02, s, l + 2 * ends, 0.2, 0.075, 0.008)
+  const y0 = post + board.foot,
+    y1 = y0 + board.high
+  for (const [which, { line, held }] of lines.entries()) {
+    const at = (m: Mark, d: number, y: number): XYZ => [m.x + m.nx * d, y, m.z + m.nz * d]
+    f.use('wood', blue)
+    for (const s of [-1, 1])
+      for (let i = 1; i < line.length; i++) {
+        const [m, o] = [line[i - 1], line[i]]
+        const [a, b] = [s * board.near, s * board.far]
+        const strip = (d: number, e: number, y: number, h: number) =>
+          f.quad(at(m, d, y), at(o, d, y), at(o, e, h), at(m, e, h))
+        const [lo, hi] = s > 0 ? [a, b] : [b, a]
+        strip(hi, hi, y1, y0)
+        strip(lo, lo, y0, y1)
+        strip(hi, lo, y0, y0)
+        strip(lo, hi, y1, y1)
       }
-      const n = Math.round(l / 0.46)
-      for (let i = 0; i < n; i++)
-        f.at(((i + 0.5) * l) / n, post + 0.22, 0, 2 * (f.random() - 0.5), () => {
-          // Battens with their undersides cut back at the ends.
-          f.use('wood', blue, 1.1 * f.vary(0.09))
-          const [e, w, h] = [0.5 + 0.03 * f.random(), 0.036, 0.08]
-          for (const s of [-1, 1]) {
-            const p = (x: number, y: number, z: number): XYZ => [s * x, y, s * z]
-            f.quad(p(-w, h, 0), p(-w, h, e), p(w, h, e), p(w, h, 0))
-            f.quad(p(-w, h, e), p(-w, 0.03, e), p(w, 0.03, e), p(w, h, e))
-            f.quad(p(-w, 0.03, e), p(-w, 0, e - 0.2), p(w, 0, e - 0.2), p(w, 0.03, e))
-            f.quad(p(-w, 0, e - 0.2), p(-w, 0, 0), p(w, 0, 0), p(w, 0, e - 0.2))
-            for (const t of [-1, 1]) {
-              const edge = [
-                p(t * w, 0, 0),
-                p(t * w, 0, e - 0.2),
-                p(t * w, 0.03, e),
-                p(t * w, h, e),
-                p(t * w, h, 0),
-              ]
-              if (t > 0) edge.reverse()
-              for (let k = 1; k < 4; k++) f.tri(edge[0], edge[k + 1], edge[k])
-            }
-          }
-        })
+    if (which)
+      for (const [m, t] of [
+        [line[0], -1],
+        [line[line.length - 1], 1],
+      ] as const)
+        for (const s of [-1, 1]) {
+          const [d, e] = [s * board.near, s * board.far]
+          const face = [at(m, d, y0), at(m, e, y0), at(m, e, y1), at(m, d, y1)]
+          if (s * t < 0) face.reverse()
+          f.quad(face[0], face[1], face[2], face[3])
+        }
+    // One rafter over every pillar and, between two pairs, two or three more.
+    const last = line.length - 1
+    const stops = [...held]
+    held.forEach((p, i) => {
+      const next = held[i + 1] ?? (which ? p : held[0] + last)
+      const n = Math.round((next - p) / 5.7)
+      for (let k = 1; k < n; k++) stops.push(Math.round(p + ((next - p) * k) / n) % last)
     })
+    for (const i of stops) {
+      const m = line[i]
+      f.at(m.x, y1, m.z, Math.atan2(m.nx, m.nz) / rad + 2 * (f.random() - 0.5), () => rafter(f))
+    }
+  }
+}
+// A rafter with its ends cut back from a short upright nose, as in A45538.
+function rafter(f: Form) {
+  f.use('wood', blue, 1.1 * f.vary(0.09))
+  const [e, w, h, nose] = [0.56 + 0.03 * f.random(), 0.043, 0.125, 0.05]
+  for (const s of [-1, 1]) {
+    const p = (x: number, y: number, z: number): XYZ => [s * x, y, s * z]
+    f.quad(p(-w, h, 0), p(-w, h, e), p(w, h, e), p(w, h, 0))
+    f.quad(p(-w, h, e), p(-w, h - nose, e), p(w, h - nose, e), p(w, h, e))
+    f.quad(p(-w, h - nose, e), p(-w, 0, e - 0.24), p(w, 0, e - 0.24), p(w, h - nose, e))
+    f.quad(p(-w, 0, e - 0.24), p(-w, 0, 0), p(w, 0, 0), p(w, 0, e - 0.24))
+    for (const t of [-1, 1]) {
+      const edge = [
+        p(t * w, 0, 0),
+        p(t * w, 0, e - 0.24),
+        p(t * w, h - nose, e),
+        p(t * w, h, e),
+        p(t * w, h, 0),
+      ]
+      if (t > 0) edge.reverse()
+      for (let k = 1; k < 4; k++) f.tri(edge[0], edge[k + 1], edge[k])
+    }
   }
 }
 
+// Low carving on the boxes of the fountain, from A45539: strands that hang side by side
+// and end in a small curl, crossed by a stem with an opening bud. It stands 1 to 2 cm
+// proud of a face w wide and h high, whose middle is at 0 and whose foot is at 0.
+function strands(f: Form, w: number, h: number, bud = true) {
+  const gap = 0.027,
+    count = Math.floor((w - 0.02) / gap)
+  for (let i = 0; i < count; i++) {
+    const x = (i - (count - 1) / 2) * gap + 0.006 * (f.random() - 0.5)
+    const top = h - 0.012 - 0.05 * h * f.random(),
+      foot = 0.03 + 0.55 * h * f.random() ** 1.6,
+      s = f.random() < 0.5 ? -1 : 1
+    const sway = 0.004 * (f.random() - 0.5)
+    f.tube(
+      [
+        [x, top, -0.004],
+        [x + sway, top - 0.02, 0.004],
+        [x - sway, (top + foot) / 2, 0.003],
+        [x, foot + 0.012, 0.005],
+        [x + 0.004 * s, foot, 0.007],
+        [x + 0.012 * s, foot + 0.002, 0.007],
+      ],
+      (t) => 0.0068 + 0.0035 * t * t,
+      6,
+    )
+  }
+  if (!bud) return
+  const lean = f.random() < 0.5 ? -1 : 1
+  const end: P = [-lean * 0.16 * w, 0.66 * h]
+  f.tube(
+    [
+      [lean * 0.42 * w, 0.06 * h, 0.004],
+      [lean * 0.2 * w, 0.3 * h, 0.014],
+      [end[0], end[1], 0.014],
+    ],
+    0.007,
+    6,
+  )
+  for (const [turn, long] of [
+    [-34, 0.055],
+    [34, 0.055],
+    [0, 0.07],
+  ]) {
+    const a = (turn + lean * 38) * rad
+    f.tube(
+      [0, 0.35, 0.7, 1].map((t): XYZ => [
+        end[0] - Math.sin(a) * long * t,
+        end[1] + Math.cos(a) * long * t,
+        0.012 + 0.008 * Math.sin(Math.PI * t),
+      ]),
+      (t) => 0.004 + 0.016 * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.12)),
+      8,
+    )
+  }
+}
 const eight = (r: number, k: number): P => {
   const a = ((k + 0.5) * Math.PI) / 4,
     R = r / Math.cos(Math.PI / 8)
@@ -462,7 +601,7 @@ function pools(f: Form) {
         for (let j = 0; j < 2; j++) {
           const [p, q] = [mid(c, d, i / n), mid(c, d, (i + 0.94) / n)]
           const [lo, hi] = [top - 0.06 - (j + 0.95) * 0.075, top - 0.06 - j * 0.075]
-          f.use('glaze', (i + j) % 2 ? 0x4c6f7c : 0xd9d3bf, f.vary(0.08))
+          f.use('glaze', (i + j) % 2 ? 0xb9bcb9 : 0xd9d3c2, f.vary(0.08))
           f.quad([q[0], lo, q[1]], [p[0], lo, p[1]], [p[0], hi, p[1]], [q[0], hi, q[1]])
         }
       f.use('stone', 0x6c6a55, 0.6)
@@ -506,7 +645,7 @@ function pools(f: Form) {
     }
   }
   const shaft = around(q, c)
-  const head = terrace + 2.57
+  const head = terrace + pier.head
   f.use('limewash', lime)
   for (let k = 0; k < 8; k++) {
     const [a, b] = [shaft[k], shaft[(k + 1) % 8]]
@@ -568,11 +707,30 @@ function pools(f: Form) {
         6,
       )
     })
+    // The same strands beside and under the carving, and down the corners of the shaft.
+    f.at(0, terrace, 0, k * 90, () => {
+      f.use('limewash', lime)
+      const { wide, foot, high } = pier.panel
+      const side = (2 * (c * Math.SQRT2 - q) - wide) / 2
+      for (const s of [-1, 1])
+        f.at((s * (wide + side)) / 2, foot, q, 0, () => strands(f, side, 0.74 * high, false))
+      for (const s of [-1, 1])
+        f.at(s * (0.14 + (wide / 2 - 0.14) / 2), 0.1, q, 0, () =>
+          strands(f, wide / 2 - 0.14, foot - 0.13, false),
+        )
+      f.at(0, 0.46, q, 0, () => strands(f, 0.26, foot - 0.49, false))
+    })
     f.at(0, terrace, 0, 45 + k * 90, () => {
+      f.use('limewash', lime)
+      f.at(0, 0, c, 0, () =>
+        strands(f, 2 * (q * Math.SQRT2 - c), 0.98 * pier.panel.foot + 0.78 * pier.panel.high, false),
+      )
       for (const [z0, z1, h] of steps) {
         f.use('stone', 0xdcd2ba, f.vary(0.05))
         const [w, m, d] = [0.36, (z0 + z1) / 2, z1 - z0]
         f.box(0, 0, m, w, h - 0.05, d, 0.008)
+        for (const s of [-1, 1]) f.at((s * w) / 2, 0, m, -s * 90, () => strands(f, d, h - 0.05, h > 0.5))
+        f.at(0, 0, z1, 0, () => strands(f, w, h - 0.05, h > 0.5))
         // An open box with earth in it.
         for (const s of [-1, 1]) f.box((s * (w - 0.035)) / 2, h - 0.05, m, 0.035, 0.05, d, 0.005)
         for (const z of [z0 + 0.0175, z1 - 0.0175]) f.box(0, h - 0.05, z, w - 0.07, 0.05, 0.035, 0.005)
@@ -581,31 +739,39 @@ function pools(f: Form) {
       }
     })
   }
-  // The urn: four plain lobes and fluted fields between them.
+  // The urn: a ribbed bowl held by four smooth lobes, which run down past it as thick feet
+  // and stand over the corners of the shaft (A45539).
   f.use('stone', 0xe2dac9)
-  const y = terrace + 2.65
-  const round = 128
+  const y = terrace + pier.head + 0.08
+  const round = 192
+  // Height, the bowl, and the middle and thickness of a lobe.
   const profile = [
-    [0, 0.27],
-    [0.07, 0.27],
-    [0.1, 0.2],
-    [0.16, 0.2],
-    [0.24, 0.27],
-    [0.36, 0.36],
-    [0.5, 0.42],
-    [0.62, 0.445],
-    [0.7, 0.44],
-    [0.72, 0.42],
-    [0.66, 0.38],
+    [0, 0.1, 0.23, 0.115],
+    [0.08, 0.1, 0.235, 0.115],
+    [0.14, 0.13, 0.245, 0.12],
+    [0.2, 0.22, 0.26, 0.128],
+    [0.28, 0.31, 0.28, 0.14],
+    [0.38, 0.375, 0.305, 0.155],
+    [0.5, 0.42, 0.33, 0.17],
+    [0.6, 0.44, 0.345, 0.178],
+    [0.67, 0.445, 0.35, 0.18],
+    [0.72, 0.44, 0.35, 0.172],
+    [0.735, 0.42, 0.345, 0.15],
+    [0.69, 0.38, 0.33, 0.12],
   ]
   const shell = (k: number, i: number): XYZ => {
     const a = (k / round) * 2 * Math.PI
-    const [h, r] = profile[i]
-    const t = Math.max(0, Math.min(1, (h - 0.12) / 0.3))
-    const lobe = Math.cos(4 * a)
-    const swell = lobe > 0 ? 0.075 * Math.sqrt(lobe) : -0.03 + 0.03 * Math.abs(Math.cos(12 * a)) * -lobe
-    const R = r * (1 + t * swell)
-    return [R * Math.sin(a), y + h + (i > 7 ? 0.03 * t * Math.max(0, lobe) : 0), R * Math.cos(a)]
+    const [h, bowl, away, thick] = profile[i]
+    const off = ((((a / (Math.PI / 2)) % 1) + 1) % 1) - 0.5
+    const side = away * Math.sin((off * Math.PI) / 2)
+    const lobe =
+      Math.abs(side) < thick
+        ? away * Math.cos((off * Math.PI) / 2) + Math.sqrt(thick ** 2 - side ** 2)
+        : 0
+    // Seven ribs to a field.
+    const ribs = bowl * (1 - 0.045 * (1 - Math.abs(Math.cos(14 * a))))
+    const R = Math.max(ribs, lobe)
+    return [R * Math.sin(a), y + h - (i > 7 && lobe < ribs ? 0.03 : 0), R * Math.cos(a)]
   }
   const smooth = (k: number, i: number): T.Vector3 => {
     const [a, b] = [shell(k - 1, i), shell(k + 1, i)]
@@ -725,29 +891,64 @@ function folding(f: Form) {
   for (const [x, z, way] of alpes.chairs)
     f.at(x, 0, z, way, () => {
       f.use('wood', 0x82674a, f.vary(0.07))
-      for (let i = 0; i < 9; i++) f.box(0, 0.445, 0.18 - i * 0.044, 0.4, 0.014, 0.032, 0.002)
+      for (let i = 0; i < 9; i++) f.box(0, 0.415, 0.18 - i * 0.042, 0.38, 0.012, 0.03, 0.002)
       for (const s of [-1, 1]) {
-        f.bar([s * 0.19, 0, 0.2], [s * 0.19, 0.45, -0.17], 0.018, 0.03)
-        f.bar([s * 0.205, 0, -0.22], [s * 0.205, 0.45, 0.16], 0.018, 0.03)
-        f.bar([s * 0.19, 0.45, -0.17], [s * 0.19, 0.84, -0.25], 0.018, 0.03)
+        f.bar([s * 0.18, 0, 0.2], [s * 0.18, 0.42, -0.17], 0.01, 0.022)
+        f.bar([s * 0.194, 0, -0.22], [s * 0.194, 0.42, 0.16], 0.01, 0.022)
+        f.bar([s * 0.18, 0.42, -0.17], [s * 0.18, 0.765, -0.24], 0.01, 0.022)
       }
       f.box(0, 0.12, 0.1, 0.38, 0.018, 0.018)
       f.box(0, 0.12, -0.12, 0.4, 0.018, 0.018)
-      f.at(0, 0.74, -0.222, 0, () => f.box(0, 0, 0, 0.42, 0.095, 0.014, 0.003), -0.2)
-      f.at(0, 0.58, -0.19, 0, () => f.box(0, 0, 0, 0.4, 0.06, 0.012, 0.003), -0.2)
+      // Two narrow slats bowed to the back.
+      const slat = (y: number, z: number, high: number) => {
+        const n = 6
+        for (let i = 0; i < n; i++) {
+          const at = (k: number): [number, number] => [
+            (k / n - 0.5) * 0.41,
+            -0.045 * (1 - (2 * k) / n) * -(1 - (2 * k) / n),
+          ]
+          const [[x0, d0], [x1, d1]] = [at(i), at(i + 1)]
+          const p = (u: number, d: number, up: number, t: number): XYZ => [
+            u,
+            y + up,
+            z - 0.045 + d - 0.2 * up + t,
+          ]
+          f.quad(
+            p(x0, d0, 0, 0.006),
+            p(x1, d1, 0, 0.006),
+            p(x1, d1, high, 0.006),
+            p(x0, d0, high, 0.006),
+          )
+          f.quad(
+            p(x1, d1, 0, -0.006),
+            p(x0, d0, 0, -0.006),
+            p(x0, d0, high, -0.006),
+            p(x1, d1, high, -0.006),
+          )
+          f.quad(
+            p(x0, d0, high, 0.006),
+            p(x1, d1, high, 0.006),
+            p(x1, d1, high, -0.006),
+            p(x0, d0, high, -0.006),
+          )
+          f.quad(p(x1, d1, 0, 0.006), p(x0, d0, 0, 0.006), p(x0, d0, 0, -0.006), p(x1, d1, 0, -0.006))
+        }
+      }
+      slat(0.69, -0.226, 0.078)
+      slat(0.555, -0.2, 0.05)
     })
 }
 
 // An agave with cream borders. Its older leaves fold over at the tip. A45538.
 function striped(f: Form, x: number, y: number, z: number, size: number) {
-  const count = 17,
-    n = 9
+  const count = 14,
+    n = 12
   for (let i = 0; i < count; i++) {
     const t = i / (count - 1)
     const turn = i * 2.399963 + 0.3 * f.random()
     const rise = 0.45 + 0.95 * t
     const long = size * (0.9 + 0.25 * f.random())
-    const fold = (1 - t) * (0.5 + 0.9 * f.random())
+    const fold = (1 - 0.8 * t) * (0.9 + 1.1 * f.random())
     const [c, s] = [Math.cos(turn), Math.sin(turn)]
     const spine: P[] = [[0.03, 0]]
     for (let k = 1; k <= n; k++) {
@@ -759,7 +960,7 @@ function striped(f: Form, x: number, y: number, z: number, size: number) {
     }
     const at = (k: number, u: number): XYZ => {
       const e = k / n
-      const w = 0.055 * size * (0.7 + 1.1 * e - 0.6 * e * e) * (1 - e ** 3) * u
+      const w = 0.088 * size * (0.7 + 1.1 * e - 0.6 * e * e) * (1 - e ** 3) * u
       return [
         x + c * spine[k][0] - s * w,
         y + spine[k][1] + 0.35 * Math.abs(w),
@@ -909,17 +1110,20 @@ export function alpesPavilion(f = new Form(101)) {
       x,
       z,
       [
-        [foot - 0.038, 0.124],
-        [foot + 0.076, 0.167],
-        [foot + 0.342, 0.291],
-        [foot + 0.608, 0.329],
-        [foot + 0.798, 0.285],
-        [foot + 0.927, 0.192],
-        [foot + 0.965, 0.205],
-        [foot + 1.011, 0.217],
-        [foot + 1.011, 0.167],
-        [foot + 0.912, 0.155],
-        [foot + 0.912, 0],
+        [foot - 0.011, 0.117],
+        [foot + 0.053, 0.135],
+        [foot + 0.191, 0.184],
+        [foot + 0.36, 0.225],
+        [foot + 0.53, 0.245],
+        [foot + 0.657, 0.236],
+        [foot + 0.784, 0.194],
+        [foot + 0.88, 0.142],
+        [foot + 0.906, 0.137],
+        [foot + 0.927, 0.149],
+        [foot + 0.959, 0.149],
+        [foot + 0.959, 0.119],
+        [foot + 0.869, 0.115],
+        [foot + 0.869, 0.0],
       ],
       36,
     )
@@ -934,7 +1138,7 @@ export function alpesPavilion(f = new Form(101)) {
     0.011,
     6,
   )
-  for (const [i, [x, z]] of alpes.agaves.entries()) striped(f, x, 0.03, z, 0.62 + 0.06 * i)
+  for (const [i, [x, z]] of alpes.agaves.entries()) striped(f, x, 0.03, z, 0.6 + 0.05 * i)
   return f
 }
 
@@ -1009,24 +1213,36 @@ function pictures() {
       return { at: [p(a, 0), p(b, 0), p(b, high), p(a, high)], uv: corners(u / wide, v / wide) }
     }),
   )
-  // Each bay of the ring from pillar to pillar, on its outer and its inner side.
+  // The gilt waves, with a knot over every pillar, on the outer and the inner side. The
+  // picture is one stretch from knot to knot, 3.2 m long. A shorter one leaves out its middle.
   pieces(
     'alpes-beam',
     0x5a6478,
-    bays.flatMap(({ a, long, way }) => {
-      const p = (u: number, y: number, v: number): XYZ => [
-        a[0] + u * Math.cos(way) - v * Math.sin(way),
-        y,
-        a[1] + u * Math.sin(way) + v * Math.cos(way),
-      ]
-      const [y0, y1, out] = [post + 0.026, post + 0.214, 0.129]
-      return [
-        { at: [p(0, y0, out), p(long, y0, out), p(long, y1, out), p(0, y1, out)], uv: corners(0, 1) },
-        {
-          at: [p(long, y0, -out), p(0, y0, -out), p(0, y1, -out), p(long, y1, -out)],
-          uv: corners(0, 1),
-        },
-      ]
+    lines.flatMap(({ line, held }, which) => {
+      const last = line.length - 1
+      const [y0, y1] = [post + board.foot + 0.006, post + board.foot + board.high - 0.006]
+      const ends = which ? [0, ...held, last] : [...held, held[0] + last]
+      return ends.slice(1).flatMap((to, k) => {
+        const from = ends[k]
+        const picture = (i: number, near: number) => {
+          const step = 0.12 / 3.2
+          // Before the first pillar and after the last there is only one knot.
+          const start =
+            which && !k ? false : which && k === ends.length - 2 ? true : near < (from + to) / 2
+          return start ? (i - from) * step : 1 - (to - i) * step
+        }
+        return Array.from({ length: to - from }, (_, j) => {
+          const i = from + j
+          const [m, o] = [line[i % last], line[(i % last) + 1]]
+          const p = (q: Mark, y: number, d: number): XYZ => [q.x + q.nx * d, y, q.z + q.nz * d]
+          const d = board.far + 0.004
+          const [u, v] = [picture(i, i + 0.5), picture(i + 1, i + 0.5)]
+          return [
+            { at: [p(o, y0, d), p(m, y0, d), p(m, y1, d), p(o, y1, d)], uv: corners(v, u) },
+            { at: [p(m, y0, -d), p(o, y0, -d), p(o, y1, -d), p(m, y1, -d)], uv: corners(u, v) },
+          ]
+        }).flat()
+      })
     }),
   )
   // Painted panels round the head of each pillar.
@@ -1038,9 +1254,9 @@ function pictures() {
       Array.from({ length: n }, (_, i) => {
         const p = (j: number, y: number): XYZ => {
           const a = (j / n) * 2 * Math.PI + k * 1.7
-          return [x + 0.151 * Math.sin(a), y, z + 0.151 * Math.cos(a)]
+          return [x + 0.147 * Math.sin(a), y, z + 0.147 * Math.cos(a)]
         }
-        const [y0, y1] = [post - 0.342, post - 0.04]
+        const [y0, y1] = [post - 0.317, post - 0.03]
         const half = n / 2,
           u = (i % half) / half
         return {
@@ -1057,7 +1273,7 @@ export function alpesGarden() {
   const canes: Seedling[] = []
   for (const [i, [x, z, way]] of pillarPairs.entries()) {
     for (const s of [-1, 1]) {
-      const [u, v] = [x + s * 0.24 * Math.cos(way * rad), z + s * 0.24 * Math.sin(way * rad)]
+      const [u, v] = [x + s * apart * Math.cos(way * rad), z + s * apart * Math.sin(way * rad)]
       // Roses on thin canes, few of them still in flower. The red shows between them.
       const side = 6.3 * r()
       for (let k = 0; k < 14; k++) {
@@ -1074,7 +1290,7 @@ export function alpesGarden() {
         })
       }
     }
-    const [c, q] = [0.42 * Math.cos(way * rad), 0.42 * Math.sin(way * rad)]
+    const [c, q] = [0.55 * Math.cos(way * rad), 0.55 * Math.sin(way * rad)]
     // Low pink flowers round the foot, on both sides of a clipped ball.
     const colours = [0xc98f9f, 0xb8788c, 0xd9b3b4]
     thicket('bedding', [x - c, z - q], [x + c, z + q], 18, {
@@ -1089,9 +1305,9 @@ export function alpesGarden() {
   grow('caneRose', canes)
   // Grass has grown in the joints of the paving.
   const turf: P[] = []
-  for (let u = -16; u < 7; u += 0.33)
-    for (let v = -6.8; v < 7; v += 0.33) {
-      const [a, b] = [u + 0.3 * r(), v + 0.3 * r()]
+  for (let u = -16; u < 7; u += 0.26)
+    for (let v = -6.8; v < 8; v += 0.26) {
+      const [a, b] = [u + 0.26 * r(), v + 0.26 * r()]
       if (r() < 0.72 && alpesHeight(a, b) === terrace && !alpesHit(a, b, 0.02)) turf.push([a, b])
     }
   blades(turf, () => terrace - 0.055, true, 0.72)
@@ -1153,11 +1369,11 @@ export function alpesGarden() {
     colours: [0xb79ac8, 0xe8dcd2],
   })
   for (const [x, z, foot] of alpes.jars) {
-    thicket('foliage', [x - 0.06, z], [x + 0.06, z], 4, { y: foot + 0.94, size: 0.5, depth: 0.12 })
-    thicket('ivy', [x - 0.12, z + 0.05], [x + 0.12, z + 0.05], 3, {
-      y: foot + 0.98,
-      size: 0.6,
-      depth: 0.1,
+    thicket('foliage', [x - 0.06, z], [x + 0.06, z], 6, { y: foot + 0.84, size: 0.6, depth: 0.2 })
+    thicket('ivy', [x - 0.12, z + 0.05], [x + 0.12, z + 0.05], 7, {
+      y: foot + 0.88,
+      size: 0.8,
+      depth: 0.24,
     })
   }
   // A few thin strands of ivy on the trunk within the paving. Its outline shows.

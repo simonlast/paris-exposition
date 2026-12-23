@@ -583,7 +583,7 @@ function fountain(f: Form) {
     for (const s of sides) {
       const z = s * (half - wall / 2)
       // The brick outside is painted on in fountainFaces().
-      f.use('plaster', 0x9d7a68)
+      f.use('plaster', 0xa58d7c)
       f.box((from + to) / 2, 0, z, to - from, y - 0.03, wall)
       f.use('stone', 0xe2d8c6)
       f.box((from + to) / 2 + 0.006, y - 0.035, z, to - from + 0.012, 0.035, wall + 0.016, 0.008)
@@ -658,7 +658,7 @@ function fountainFaces() {
   g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.computeVertexNormals()
-  paintedForm('limoges-basin', g, 0x9d7a68)
+  paintedForm('limoges-basin', g, 0x9f8f88)
 }
 
 // Half-round stones along the lawns, about a metre long.
@@ -702,7 +702,7 @@ function borders(f: Form) {
       else f.tri(p(a), p(c), p(b))
     }
   }
-  f.use('roughcast', 0x969085)
+  f.use('roughcast', 0xbdb7aa)
   flat(
     [
       [4.5, 2.02],
@@ -716,6 +716,29 @@ function borders(f: Form) {
     ],
     0.014,
   )
+  // Loose stones on it, a thumbnail to a walnut in size.
+  for (let i = 0; i < 5200; i++) {
+    const u = 4.62 + 7.6 * f.random()
+    const outer = Math.min(5.4, 2.02 + ((u - 4.62) * 3.5) / 6.58) - 0.12,
+      inner = u < 6.5 ? 0 : 1.2 + ((u - 6.62) * 4.3) / 7.63 + 0.12
+    if (inner > outer) continue
+    const v = (inner + (outer - inner) * f.random()) * (f.random() < 0.5 ? -1 : 1)
+    const r = 0.006 + 0.012 * f.random() ** 2,
+      turn = 6.3 * f.random(),
+      long = 1 + 0.5 * f.random()
+    f.use('stone', [0xc9c2b4, 0xb3aca0, 0xd8d2c6, 0xa59a8b][i % 4], f.vary(0.08))
+    const ring = [0, 1, 2, 3].map((k): XYZ => {
+      const a = turn + (k * Math.PI) / 2,
+        w = r * (k % 2 ? 1 : long) * (0.8 + 0.4 * f.random())
+      return [u + w * Math.cos(a), 0.014 + 0.35 * r, v + w * Math.sin(a)]
+    })
+    const top: XYZ = [u + 0.3 * r, 0.014 + (0.9 + 0.4 * f.random()) * r, v]
+    ring.forEach(([x, y, z], k) => {
+      const [X, Y, Z] = ring[(k + 1) % 4]
+      f.tri(top, [X, Y, Z], [x, y, z])
+      f.quad([x, y, z], [X, Y, Z], [X, 0.012, Z], [x, 0.012, z])
+    })
+  }
   f.use('stone', 0xcfc7b6)
   const slabs = (x0: number, x1: number, z0: number, z1: number, n: number) => {
     for (let i = 0; i < n; i++) {

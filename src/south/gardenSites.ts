@@ -1,11 +1,12 @@
 // The sunken garden between the Collectionneur and Mulhouse. Plan III of the
-// official report (plate 0016) places its centre. A47058S and a front view in La
+// official report (plate 0016) and the air photograph place its centre, on one axis
+// with the house. A47058S and a front view in La
 // Construction moderne, solved together on the architect's plan of the house
 // (median 1.4 px at 2000 px), give the depth, the kerb line, the steps and the
 // centre fountain. The three other sides repeat the north one, as on the plan.
 export const court = {
-  x: -25.4,
-  z: 336.3,
+  x: -26.15,
+  z: 336.15,
   floor: -0.458,
   // Half the square cut out of the esplanade. Hedges stand on its rim.
   half: 8.2,

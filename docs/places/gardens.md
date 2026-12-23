@@ -15,7 +15,7 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 | Raised walk before it | x 52 to 57.55, z 141.62 to 196.5, level with the Clichy platform |
 | La Maîtrise, centre | 40.90, 226.00. Front faces west. Steps, porches and lobbies in `src/maitriseSites.ts`, gardens round it in `src/maitriseGarden.ts` |
 | Steps south of it | top edge starts at 45.3, 236.3 and bows out to 238.6 at x 55.6 |
-| Mast on La Maîtrise's terrace | 51.6, 205.8, about 8 m high by its shadow, four stone arms on the diagonals, 2.3 m long. `mast` in `src/maitriseGarden.ts` |
+| Mast on La Maîtrise's terrace | Left out. It stood at 51.6, 205.8 in May and June (A45532S, the air photographs). A47099 of 24 September looks straight at that spot and shows open ground |
 | Third great jar | 45.5, 215.32, at the corner of the pavilion, behind the end of the fence |
 | White figure and the eight-sided lawn west of the steps | 36.2, 205.45. Outline `figureLawn` in `src/maitriseGarden.ts`, read from the aerial |
 | Clichy displays | 40.2, 159.7 and 39.95, 194.06, each 11.7 by 15.7 m. The southern one must stay out of the right edge of A45532S |
@@ -41,11 +41,13 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - The Ganterie's plaster is the `coat` finish in `src/finishes.ts`, named by its four colours. Vertex paint with zero alpha gets the same clean white (`src/gantTile.ts`).
 - `simplify()` in `src/renderer/tiers.ts` thins loose parts at random, which tears a cut face open far away. Such a template hands in its own distance shapes with `keepTiers`. They fit one size only: place it at any other scale and they are dropped without a word.
 
-- The scrolls of the gallery's fascia live in `src/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the far bays will not match the near ones.
+- The scrolls of the gallery's fascia live in `src/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the paint will not match the carving. The drawing alone is used beyond 75 m only; nearer, every bead and leaf is solid.
 - The gallery's lacquer is any shape named `glazed lacquer`: its vertex paint is the strength of a dark mirror, so keep it a neutral grey. A cool one turns navy under the sky.
 - Solve a camera here with something on the ground as well as the building. A47095 was 45 cm too low until the kerb arc from the aerial (centre 20.3, 267.3, radius 21.7) went into the fit.
 - Count the piers of the arcade twice before you fit a camera to them. They are all alike, and A47095 was once solved one bay off, which hid that La Maîtrise stood 2.89 m too far south.
 - Lambert's flower tubs have six sides, a corner towards each end of the avenue, and two teeth to a side. In the west they stand 12.5 m from the garden's axis, two metres in from the kerb. They hold ivy-leaved geraniums, white to lilac pink (`ivyGeranium`, A47096S).
+- Lambert's shafts are of two kinds. On the four tall ones the upper ropes cross and the lower rows hang from two opposite sides. On the low ones the ropes hang side by side, a second row half a step round. Buds have six broad leaves and six narrow ones (A45591S, A46194S, A47096S).
+- Behind the woman with the sword: one dense russet peak, 5.8 m high and 3.8 m across, and by her a shrub pressed to one side, bare at the left and in leaf at the right (A45568S).
 - Before Lambert's eastern flower stand, from the wall out: dark bushes, a row of red pelargoniums, a low pale hedge from plinth to plinth (A45593S). Pomone's troughs: a narrow-leaved evergreen with few red heads (A45588S).
 - The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop. Ground in the vertical air photograph reads 0.75 m too far west here.
 - The western garden is planted as in September (A46194S, A46336S): petunias in the tubs, a low dark red carpet, a broken blue band, a bank of geraniums, a leafy column on each side of the stand and dark shrubs behind its wings. See [the log](../../log/2026-12-23-lambert-west-planting.md).
@@ -58,16 +60,18 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 ## Open
 
 - The bed between La Maîtrise and the wine tower is orange and knee high, but low and pink with an open path through it in A45532S (18 June). A47206S, from another month, has it high.
-- The mast's round head, and the back door side of number 42, are inferred.
+- The back door side of number 42 is inferred.
 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
 - The panes of Place Clichy carry `userData.shopGlass`, so the shop windows' mirrors take them over once that work is joined. Look at A45499S then: the plate shows the white figure and the fence in the corner window.
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
 - Place Clichy's gallery is settled from A45571X, A45590 and A45568S, solved together. Two rows of pillars at x 47.8 and 50.55, and z 165.4, 169.95, 172.05 and 177.4; beam 3.34 m above the floor, roof 4.02. There is no third row: what looked like one is the eastern row. The lawn pavilion's red and gold posts stand 5.4 and 6.4 m from its middle. Don't fit any one of these cameras alone.
+- Place Clichy is one smooth pale coat, with no joints or blotches (A45571X, A45499S): its two plaster colours are named `coat` in `src/finishes.ts`. The arcade's planters are 44 cm high and 1.46 m wide, read from A47099.
+- The drawing in the open screen on Place Clichy's roofs, a fountain between saplings, is traced in `screenRods` in `src/clichy.ts` from A45571X laid flat on its four clipped corners.
 - The beds of Place Clichy's gallery (`beds` in `src/clichySites.ts`) stop for the way through. From the front: red pelargoniums, a grey-blue ribbon, then cannas and mixed flowers. A45571X.
 - The woman with the sword stands at (36.47, 170.5). A45568S and A45590 agree on it. In A45571X she then stands about 2% of the width too far right.
-- The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. No photograph shows the windows on the garden side. There the grey curtain of the street windows is drawn across, `drawnCurtain` in `src/gantDisplay.ts`.
+- The mannequins in the Ganterie windows wear the carved head of the bridge's mannequins ([how](../../tools/storefront/heads/README.md)). Their clothes are still plain up close. No photograph shows the windows on the garden side. There the grey curtain of the street windows is drawn across, `drawnCurtain` in `src/gantDisplay.ts`.
 - The small stone post beside the woman with the sword is a fountain: a girl with raised arms under a scroll of flowers, on a disc over a round basin (A45568S, A45590). It is the casting `clichy-marble`. It is not a horned mask, although it looks like one at low resolution.
 - Lambert's great lawns and their kerb come down 16.5 cm to the court on the far side (`dip`, from A45568S and A45590). The turf by the small fountain and the woman with the sword is at y 0.14. The western lawn is taken to match.
 - The rosettes of the fence are eight white loops that cross, eight more behind, and a ringed boss, over swelling olive ground (`medallion()` in `src/lambertStand.ts`). A45571X shows them closest.

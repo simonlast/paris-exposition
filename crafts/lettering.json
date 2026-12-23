@@ -6,10 +6,7 @@
       "id": "studium-louvre",
       "name": "Studium-Louvre, over the door",
       "photo": "A45551",
-      "size": [
-        1000,
-        280
-      ],
+      "size": [1000, 280],
       "versions": [
         {
           "n": 1,
@@ -30,9 +27,7 @@
           "crisp": 0.65,
           "result": "best",
           "why": "The broad and thin strokes, the hooked S, the drooping T and the hyphen are the real ones. The pale colour comes from the plate. Edges look softer than the old bars from this far.",
-          "lost": [
-            "crisp"
-          ]
+          "lost": ["crisp"]
         }
       ]
     },
@@ -40,10 +35,7 @@
       "id": "place-clichy",
       "name": "Place Clichy, corner window",
       "photo": "A45499S",
-      "size": [
-        1000,
-        500
-      ],
+      "size": [1000, 500],
       "versions": [
         {
           "n": 1,
@@ -62,12 +54,20 @@
           "shape": 0.88,
           "detail": 0.39,
           "crisp": 0.8,
-          "result": "best",
+          "result": "beaten",
           "why": "Every letter sits in its place, with the odd spacing of the plate. The strips end round and cast their own shadow. In full sun the shadow still makes each stroke look a little heavy.",
-          "lost": [
-            "crisp",
-            "detail"
-          ]
+          "lost": ["crisp", "detail"]
+        },
+        {
+          "n": 3,
+          "date": "2026-12-23",
+          "method": "Thinner strips with air behind them, in dark blue-grey, and no shadow laid over their own faces",
+          "shape": 0.83,
+          "detail": 0.4,
+          "crisp": 0.91,
+          "result": "best",
+          "why": "Strokes as thin as in the photograph, in its dark blue-grey. The shadow of each letter falls clear of it on the wall. Our sun grazes this face, which was in shade when the photograph was taken.",
+          "lost": ["shape", "crisp"]
         }
       ]
     },
@@ -75,10 +75,7 @@
       "id": "poland-gate",
       "name": "République Polonaise, over the court gate",
       "photo": "A45411S",
-      "size": [
-        1000,
-        240
-      ],
+      "size": [1000, 240],
       "versions": [
         {
           "n": 1,
