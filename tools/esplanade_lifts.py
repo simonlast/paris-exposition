@@ -253,7 +253,8 @@ def jars():
     'jarSE' from A47172. They are too small in the plates to lift. Height runs from
     foot to lip, as measured on each plate; the half turned away is inferred."""
     S, W, H = 4, 300, 380
-    ground, gilt, dull, copper = (30, 33, 42), (104, 168, 194), (84, 128, 142), (56, 66, 104)
+    # Blue-black glaze and pale lustre, as in A47172 and A47125S.
+    ground, gilt, dull, copper = (42, 34, 31), (148, 192, 208), (98, 128, 136), (58, 62, 94)
 
     def blank():
         im = np.zeros((H * S, W * S, 3), np.uint8)
@@ -312,8 +313,8 @@ def jars():
         fill(sw, [(c - .014, .84), (c + .014, .84), (c + .02, .69), (c - .02, .69)], gilt)
         fill(sw, [(c + .5 / n - .018, .7), (c + .5 / n + .018, .7), (c + .5 / n + .018, .47), (c + .5 / n - .018, .47)], dull)
         fill(sw, [(c - .03, .66), (c + .03, .66), (c + .03, .6), (c - .03, .6)], copper)
-        fill(sw, [(c - .044, .595), (c + .044, .595), (c + .044, .515), (c - .044, .515)], gilt if i % 2 else dull)
-        fill(sw, [(c + .5 / n - .044, .505), (c + .5 / n + .044, .505), (c + .5 / n + .044, .42), (c + .5 / n - .044, .42)], dull if i % 2 else gilt)
+        fill(sw, [(c - .033, .595), (c + .033, .595), (c + .033, .515), (c - .033, .515)], gilt if i % 2 else dull)
+        fill(sw, [(c + .5 / n - .033, .505), (c + .5 / n + .033, .505), (c + .5 / n + .033, .42), (c + .5 / n - .033, .42)], dull if i % 2 else gilt)
         fill(sw, [(c - .012, .505), (c + .012, .505), (c + .02, .42), (c - .02, .42)], copper)
         fill(sw, [(c - .017, .41), (c + .017, .41), (c + .008, .08), (c - .008, .08)], gilt)
 

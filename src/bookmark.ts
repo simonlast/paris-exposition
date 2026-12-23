@@ -28,7 +28,8 @@ export function parseBookmark(hash: string) {
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
     x < (f ? airspace : extent).west ||
     x > extent.east ||
-    z < airspace.north ||
+    // The camera of October 1925 looked at the fair from further north, 664 m up.
+    z < (f && y > 600 ? -840 : airspace.north) ||
     z > (f ? airspace.south : 640) ||
     // Not under the river. A tripod may stand lower than a visitor's eye.
     y < (f ? -6.1 : 0) ||

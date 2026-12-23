@@ -7,7 +7,7 @@
 // out from the garden's own `middle`.
 import * as T from 'three'
 import { both, box, group, relief, sized } from '../kit.ts'
-import { blooms, dice, ease, fuse, hedge, painted, sheet, slab, turned } from '../southKit.ts'
+import { blooms, dice, ease, fuse, hedge, painted, sheet, slab, softSlab, turned } from '../southKit.ts'
 import { grow, pottedPelargoniums, type Seedling } from '../bedding.ts'
 import { back, cones, fit, fountain, garden, middle, piers, pools, walk } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
@@ -770,10 +770,10 @@ function trough() {
   const g = fuse(
     bowl,
     painted(new T.CircleGeometry(0.54, 40).rotateX(-Math.PI / 2).translate(0, 1.385, 0), 0x3d3328),
-    slab(0, 0.06, 0, w, 0.8, w, pier),
-    slab(0, 0.86, 0, w + 0.035, 0.035, w + 0.035, pier),
-    slab(0, 0.895, 0, w + 0.06, 0.065, w + 0.06, pier),
-    slab(0, 0.96, 0, w + 0.03, 0.03, w + 0.03, pier),
+    softSlab(0, 0.06, 0, w, 0.8, w, pier),
+    softSlab(0, 0.86, 0, w + 0.035, 0.035, w + 0.035, pier),
+    softSlab(0, 0.895, 0, w + 0.06, 0.065, w + 0.06, pier),
+    softSlab(0, 0.96, 0, w + 0.03, 0.03, w + 0.03, pier),
     slab(0, -0.16, 0, w + 0.02, 0.23, w + 0.02, 0x50504a),
   )
   g.name = 'glazed-fountain box'
@@ -851,9 +851,11 @@ function water() {
     )
     const roll = dice(91),
       leaves: Seedling[] = []
-    for (let i = 0; i < 400; i++) {
-      const r = shore + 0.03 + (bed - shore - 0.17) * Math.sqrt(roll()),
-        a = (i + 0.7 * roll()) * ((2 * Math.PI) / 400)
+    // Dark red bedding, plant by plant on bare stalks, uneven in height. The kerb stays
+    // clear (A47087S).
+    for (let i = 0; i < 430; i++) {
+      const r = shore + 0.05 + (bed - shore - 0.23) * Math.sqrt(roll()),
+        a = (i + 0.7 * roll()) * ((2 * Math.PI) / 430)
       const px = r * Math.sin(a),
         pz = r * Math.cos(a)
       if (Math.min(Math.abs(px), Math.abs(pz)) < half + 0.08) continue
@@ -861,17 +863,14 @@ function water() {
         x: px,
         y: 0.03,
         z: pz,
-        size: 0.66 + 0.4 * roll(),
-        height: 0.5 + 0.42 * roll(),
+        size: 0.62 + 0.32 * roll(),
+        height: 0.5 + 0.34 * roll() + 0.3 * roll() ** 4,
         turn: roll() * 6.3,
-        tilt: new T.Vector3(
-          0.3 * (roll() - 0.5) + 0.1 * Math.sin(a),
-          1,
-          0.3 * (roll() - 0.5) + 0.1 * Math.cos(a),
-        ).normalize(),
+        tilt: new T.Vector3(0.3 * (roll() - 0.5), 1, 0.3 * (roll() - 0.5)).normalize(),
+        shade: 0.5,
       })
     }
-    grow('claret', leaves)
+    grow('perilla', leaves)
   }
   group(0, floor, 0, 0, () => sized(size, work))
 }
@@ -889,8 +888,8 @@ function curvedKerb() {
   const parts: T.BufferGeometry[] = []
   for (const z of kerbEnds)
     parts.push(
-      slab(0, 0, z, 0.4, 0.29, 0.42, tone),
-      slab(0, 0.29, z, 0.31, 0.055, 0.33, tone),
+      softSlab(0, 0, z, 0.4, 0.29, 0.42, tone),
+      softSlab(0, 0.29, z, 0.31, 0.055, 0.33, tone),
       smallHead()
         .rotateY(z === from ? Math.PI / 2 : -Math.PI / 2)
         .translate(0, 0.34, z),
@@ -985,7 +984,9 @@ export function sevresGarden() {
       relief(
         key,
         () =>
-          slab(0, 0, 0, w, h, d, (a, b, c) => mix(0xe6e4df, 0xc0b9aa, 0.4 * noise(a * 3 + c, b * 7))),
+          softSlab(0, 0, 0, w, h, d, (a, b, c) =>
+            mix(0xe6e4df, 0xc0b9aa, 0.4 * noise(a * 3 + c, b * 7)),
+          ),
         x,
         y,
         z,
@@ -1062,8 +1063,8 @@ export function sevresGarden() {
           'sevres-animal' + u,
           () =>
             fuse(
-              slab(0, 0, 0, 1.06, 0.045, 0.6, 0x8d8a80),
-              slab(0, 0.045, 0, 1.02, 0.15, 0.56, white),
+              softSlab(0, 0, 0, 1.06, 0.045, 0.6, 0x8d8a80),
+              softSlab(0, 0.045, 0, 1.02, 0.15, 0.56, white),
               (u < 0 ? lyingRam() : curledAnimal().rotateY(Math.PI)).translate(0, 0.19, 0),
             ),
           u * 4.85,

@@ -252,7 +252,7 @@ const colour = `
   } else if(kind==float(${Part.stack})) {
     // The plates of May 1925 show most stacks rendered as pale as the walls.
     tint=mix(lime*.82,vec3(.215,.140,.105),step(.82,hash1(seed*29.)))*(.7+.4*grime);
-    tint*=1.-.45*smoothstep(eaves+4.6,eaves+6.1,y);
+    tint*=1.-.3*smoothstep(eaves+5.4,eaves+7.4,y);
   } else if(kind==float(${Part.pot})) {
     tint=vec3(.225,.130,.090)*(.6+.6*hash1(floor(vFace.x*3.)+seed*80.));
   } else if(kind==float(${Part.dormer})) {
