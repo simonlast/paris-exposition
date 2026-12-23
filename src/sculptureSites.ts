@@ -29,6 +29,7 @@ import { rhythm, size } from './cours/plan.ts'
 import { nancyCasts, nancyPylons } from './south/nancySites.ts'
 import { airRelief } from './south/sevresSites.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
+import { herm, ring } from './south/jardinSites.ts'
 import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
@@ -612,6 +613,18 @@ const dancers = (
     }
   }),
 )
+// The two busts on tapering shafts in Jacques Gréber's garden (A47177). The far one faces north
+// in a photograph of the ministry; its head is too small there to read, so the same bust stands twice.
+const herms = [-1, 1].map((s): Site => ({
+  name: 'Jardin de Gréber · Herm',
+  cast: 'greber-herm',
+  stuff: 'limestone',
+  x: ring.x,
+  y: 0,
+  z: ring.z + s * herm,
+  facing: s < 0 ? 0 : 180,
+  reach: 30,
+}))
 // The two white slabs beside the door of class 7 (tools/class_seven_relief.py). No plate shows
 // the wall across the court, whose slabs stay plain.
 const slabs = (['left', 'right'] as const).map((side): Site => ({
@@ -639,6 +652,7 @@ const placed: Site[] = [
     facing: 95.71,
     reach: 40,
   },
+  ...herms,
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.
@@ -922,6 +936,8 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
+  // Gréber's busts: face and size hold, nape and neck do not yet (critique/statues/rounds.json).
+  'greber-herm',
   'sweden-triton',
   'kuna-rytm',
   'clichy-marble',
