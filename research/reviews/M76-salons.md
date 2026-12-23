@@ -2,7 +2,7 @@
 
 [Wall dossier](../atlas/pomone.md#outer-wall-decoration) · [Earlier stair returns](M74.md)
 
-Roger Dumas photographed the garden twice on 22 June 1925. [A45587S](../../public/photos/full/A45587S.jpg) and [A45588S](../../public/photos/full/A45588S.jpg) show nearly identical geometry with different exposures. For attribution and licences see the [archive note](../atlas/pomone.md#outer-wall-decoration). Coordinates here are native A45587S pixels from top left. The second image was registered by an affine fit on fourteen scene patches, RMS 0.32 px. It is a second exposure at effectively the same station.
+Roger Dumas photographed the garden twice on 22 June 1925. [A45587S](../../public/photos/full/A45587S.jpg) and [A45588S](../../research/photographs/full/A45588S.jpg) show nearly identical geometry with different exposures. For attribution and licences see the [archive note](../atlas/pomone.md#outer-wall-decoration). Coordinates here are native A45587S pixels from top left. The second image was registered by an affine fit on fourteen scene patches, RMS 0.32 px. It is a second exposure at effectively the same station.
 
 ## Evidence
 

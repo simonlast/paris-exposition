@@ -82,6 +82,236 @@ HEADS = {
 }
 
 
+# The three children crouching at the right. The Nantes plaster was also photographed from the left, near by, and there
+# their bodies are clear: `he_mB` in the readings of tools/rotunda_frieze.py. Cells of that photograph, and the same
+# points here.
+CHILDREN = [
+    ((153.5, 280.0), (874, 450)),
+    ((144.5, 262.1), (860, 421)),
+    ((139.0, 298.1), (848, 479)),
+    ((136.7, 275.8), (842, 442)),
+    ((98.6, 322.1), (777, 523)),
+    ((131.2, 334.3), (836, 543)),
+    ((151.8, 322.1), (869, 523)),
+    ((117.8, 295.6), (819, 494)),
+    ((61.5, 267.9), (711, 427)),
+    ((59.2, 308.2), (713, 488)),
+    ((107.1, 298.8), (794, 479)),
+    ((99.5, 289.5), (779, 463)),
+    ((93.8, 289.3), (780, 458)),
+    ((98.2, 253.3), (779, 409)),
+    ((80.0, 253.9), (744, 396)),
+    ((80.4, 265.7), (748, 419)),
+]
+BODIES = [(704, 408), (872, 408), (886, 450), (886, 520), (868, 544), (780, 544), (764, 520), (742, 488), (704, 486)]
+# The first child's leg lies outside that photograph's view.
+LEG = [(690, 525), (709, 506), (724, 494), (743, 490), (762, 506), (767, 522), (756, 534), (738, 535), (709, 545), (692, 545)]
+
+
+def children():
+    """Slopes of the children's bodies."""
+    there, here = (np.float32([pair[i] for pair in CHILDREN]) for i in (0, 1))
+    y, x = np.mgrid[400:560:2, 684:900:2]
+    to = RBFInterpolator(here, there * 4, smoothing=20)(np.c_[x.ravel(), y.ravel()].astype('f4')).reshape(*x.shape, 2)
+    size = int(216 * S), int(160 * S)
+    to = cv2.resize(to.astype('f4'), size, interpolation=cv2.INTER_CUBIC)
+    n = np.dstack([np.zeros((H, W, 2), 'f4'), np.ones((H, W), 'f4')])
+    y, x = int(400 * S), int(684 * S)
+    seen = cv2.remap(np.load('he_mB_1.npy').astype('f4'), to[..., 0], to[..., 1], cv2.INTER_LINEAR)
+    n[y : y + size[1], x : x + size[0]] = seen[: H - y]
+    where = outer.poly(BODIES, 5)
+    yield [a * where for a in slopes(n, np.ones((H, W), 'f4'), 0.1 * W)]
+    m = np.zeros((H, W), 'u1')
+    cv2.fillPoly(m, [np.int32(np.float32(LEG) * S)], 1)
+    r = np.clip(cv2.distanceTransform(m, cv2.DIST_L2, 5) / (16 * S), 0, 1)
+    z = cv2.GaussianBlur(m * (0.003 + 0.009 * np.sqrt(1 - (1 - r) ** 2)), (0, 0), 3)
+    # What stands out is bright on the plaster, lit from the front, and the gaps between limbs are dark.
+    im = outer.lay('s2', 838, 992, outer.aff(5.15, 908, 715, 5.24, 83, 185, 838))[1].clip(0, 255) / 255
+    limbs = np.clip(cv2.GaussianBlur(im, (0, 0), 3) - outer.bl(im, 45), -0.35, 0.25)
+    down, right = np.gradient((z + 0.018 * limbs * outer.poly(CROUCH, 4) * (1 - where)) / (4.57 / W))
+    yield right, down
+
+
+def again(kept, picture, box, times, size):
+    """One part of the plaster, read once more at a larger size, laid on the panel."""
+    x0, x1, y0, y1 = (int(v * S) for v in box)
+    kept = Path(kept)
+    if not kept.exists():
+        import torch
+
+        c = cv2.GaussianBlur(picture.clip(0, 255), (0, 0), 1)[y0:y1, x0:x1]
+        low, high = np.percentile(c, (1, 99))
+        c = ((c - low) / (high - low) * 225 + 12).clip(0, 255).astype('u1')
+        c = cv2.resize(c, None, fx=times, fy=times, interpolation=cv2.INTER_CUBIC)
+        # The photograph's grain reads as scratches in the cloth, other ones with every seed. The average keeps the folds.
+        read, total = normals(), 0
+        for seed in range(2, 6):
+            rng = torch.Generator().manual_seed(seed)
+            total = total + read(np.dstack([c] * 3), num_inference_steps=4, processing_resolution=size, generator=rng)
+        np.save(kept, total / np.linalg.norm(total, axis=2, keepdims=True))
+    n = np.dstack([np.zeros((H, W, 2), 'f4'), np.ones((H, W), 'f4')])
+    part = cv2.resize(np.load(kept).astype('f4'), (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+    n[y0:y1, x0:x1] = part
+    seen = np.zeros((H, W), 'f4')
+    seen[y0:y1, x0:x1] = 1
+    inside = np.clip(cv2.distanceTransform(seen.astype('u1'), cv2.DIST_L2, 5) / 30, 0, 1)
+    return [a * inside for a in slopes(n, seen, 0.1 * W)]
+
+
+CROUCH = [(690, 408), (880, 408), (880, 548), (690, 548)]
+# Bodies that the plaster shows better than the marble, whose reading leaves notches at the waists. Each comes from one
+# reading of tools/rotunda_frieze.py: the corner of its crop in the Nantes photograph, where that lies on the panel, the
+# points that bring its outline onto the marble's cloth, the part that is used, how soft its edge is and its share.
+FIGURES = [
+    (
+        'hats',
+        (604, 42),
+        (5.13, 645, 165),
+        [
+            ((160, 509), (168, 508)),
+            ((214, 477), (221, 474)),
+            ((317, 509), (326, 500)),
+            ((262, 552), (269, 548)),
+            ((221, 378), (234, 374)),
+            ((340, 237), (357, 246)),
+            ((339, 192), (357, 192)),
+            ((264, 211), (262, 218)),
+            ((280, 144), (301, 141)),
+            ((298, 333), (317, 337)),
+            ((314, 76), (330, 84)),
+            ((349, 96), (378, 97)),
+            ((266, 378), (282, 384)),
+        ],
+        [
+            (301, 102),
+            (330, 90),
+            (358, 93),
+            (378, 109),
+            (378, 166),
+            (366, 211),
+            (366, 256),
+            (349, 301),
+            (325, 346),
+            (323, 397),
+            (334, 499),
+            (317, 531),
+            (275, 557),
+            (262, 550),
+            (291, 512),
+            (291, 448),
+            (279, 397),
+            (253, 429),
+            (232, 477),
+            (195, 518),
+            (160, 512),
+            (163, 499),
+            (214, 448),
+            (227, 384),
+            (256, 301),
+            (257, 237),
+            (272, 192),
+            (296, 147),
+        ],
+        4,
+        1,
+    ),
+    (
+        'dancer',
+        (836, 45),
+        (5.15, 908, 715),
+        [
+            ((595, 101), (581, 93)),
+            ((451, 549), (442, 543)),
+            ((512, 544), (515, 536)),
+            ((624, 496), (630, 477)),
+            ((570, 547), (570, 550)),
+            ((627, 256), (622, 250)),
+            ((506, 371), (502, 372)),
+            ((528, 237), (525, 237)),
+            ((634, 122), (618, 116)),
+            ((566, 122), (556, 106)),
+            ((566, 144), (554, 148)),
+            ((579, 342), (576, 343)),
+            ((550, 390), (557, 372)),
+        ],
+        [
+            (550, 109),
+            (576, 96),
+            (611, 96),
+            (624, 122),
+            (630, 211),
+            (630, 256),
+            (618, 301),
+            (592, 349),
+            (605, 384),
+            (640, 477),
+            (630, 496),
+            (579, 556),
+            (563, 550),
+            (592, 493),
+            (554, 384),
+            (534, 410),
+            (518, 525),
+            (506, 541),
+            (436, 545),
+            (438, 534),
+            (470, 514),
+            (493, 474),
+            (499, 371),
+            (518, 307),
+            (520, 237),
+            (547, 186),
+            (544, 147),
+        ],
+        4,
+        1,
+    ),
+    (
+        'fiddler',
+        (885, 42),
+        (5.15, 908, 715),
+        [],
+        [
+            (854, 106),
+            (941, 96),
+            (1018, 96),
+            (1053, 115),
+            (1096, 192),
+            (1091, 410),
+            (1040, 410),
+            (1030, 349),
+            (973, 349),
+            (896, 307),
+            (819, 246),
+            (819, 221),
+            (854, 211),
+        ],
+        7,
+        1.4,
+    ),
+    ('fiddler', (885, 42), (5.15, 908, 715), [], [(666, 26), (816, 26), (816, 224), (678, 224)], 12, 1.6),
+]
+# The dancers of the left panel below their heads. For the fair Bernard changed them: A46160 and the plaster show skirts
+# that end at the knee and bare legs, where the marble has long folds down to the ground.
+DANCERS = [
+    (661, 543),
+    (659, 470),
+    (684, 425),
+    (697, 340),
+    (714, 250),
+    (724, 190),
+    (740, 132),
+    (1075, 132),
+    (1085, 205),
+    (1130, 225),
+    (1182, 306),
+    (1212, 306),
+    (1230, 335),
+    (1230, 445),
+    (1200, 543),
+]
+
+
 def heads(name):
     z = np.zeros((H, W), 'f4')
     for high, wide, p in HEADS[name]:
@@ -127,8 +357,7 @@ def flat(k, photo):
     )
 
 
-def facing(k, im):
-    """Read in three overlapping parts, each about as large as the model likes."""
+def normals():
     import torch
     from diffusers import MarigoldNormalsPipeline
     from PIL import Image
@@ -136,11 +365,18 @@ def facing(k, im):
     pipe = MarigoldNormalsPipeline.from_pretrained(
         'prs-eth/marigold-normals-v1-1', use_safetensors=True, torch_dtype=torch.float32
     )
-    parts = []
+    return lambda im, **how: pipe(Image.fromarray(im), **how).prediction[0].astype('f4')
+
+
+def facing(k, im):
+    """Read in three overlapping parts, each about as large as the model likes."""
+    import torch
+
+    read, parts = normals(), []
     for x0, x1 in k.parts:
         c = im[: int(588 * S), int(x0 * S) : int(x1 * S), ::-1].copy()
         rng = torch.Generator().manual_seed(3)
-        parts.append(pipe(Image.fromarray(c), num_inference_steps=4, processing_resolution=768, generator=rng).prediction[0])
+        parts.append(read(c, num_inference_steps=4, processing_resolution=768, generator=rng))
     return parts
 
 
@@ -165,6 +401,36 @@ def level(k, a):
     y = np.where(y < 45, top + y * (45 - top) / 45, y)
     y = np.where(y > 470, 470 + (y - 470) * (ledge - 470) / 82.5, y)
     return cv2.remap(a, x * S, y * S, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
+def body(reading, corner, across, points):
+    """Slopes of one figure of the plaster, laid on the panel."""
+    n = np.load(reading + '.npy').astype('f4')
+    if reading == 'hats':
+        # A chip in the plaster at the first dancer's hip.
+        chip = cv2.GaussianBlur(cv2.circle(np.zeros(n.shape[:2], 'f4'), (247, 214), 20, 1, -1), (0, 0), 5)[..., None]
+        n = n * (1 - chip) + cv2.GaussianBlur(n, (0, 0), 16) * chip
+        # The far edge of the standing leg is ragged in the reading.
+        edge = np.zeros(n.shape[:2], 'f4')
+        edge[305:385, 236:264] = 1
+        edge = cv2.GaussianBlur(edge, (0, 0), 4)[..., None]
+        n = n * (1 - edge) + cv2.GaussianBlur(n, (0, 0), 1.5, sigmaY=14) * edge
+    y, x = np.mgrid[0:H:8, 0:W:8].astype('f4') / S
+    if points:
+        there, here = (np.float32([p[i] for p in points]) for i in (0, 1))
+        off = RBFInterpolator(here, there - here, smoothing=5, kernel='linear')(np.c_[x.ravel(), y.ravel()])
+        x, y = x + off[:, 0].reshape(x.shape), y + off[:, 1].reshape(y.shape)
+    wide, at, unit = across
+    x, y = ((x - unit) / wide + at - corner[0]) * 4, ((y - 185) / 5.24 + 83 - corner[1]) * 4
+    x, y = (cv2.warpAffine(a.astype('f4'), np.float32([[8, 0, 0], [0, 8, 0]]), (W, H), borderMode=1) for a in (x, y))
+    seen = cv2.remap(np.ones(n.shape[:2], 'f4'), x, y, cv2.INTER_LINEAR)
+    n = cv2.remap(n, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return [a * seen for a in slopes(n, seen, 0.1 * W)]
+
+
+def covered():
+    """Where the right panel is not read from the marble."""
+    return np.maximum.reduce([0.85 * outer.poly(CROUCH, 4)] + [outer.poly(f[4], f[5]) for f in FIGURES])
 
 
 def plaster(name):
@@ -199,7 +465,18 @@ def plaster(name):
         parts = (a, poly(dancers, 14), 0.15, 3), (b, poly(nude, 10), 0.3, 3), (b, poly(group, 10), 0.8, 1.2)
     for (n, _), where, share, soft in parts:
         pair = slopes(n / np.linalg.norm(n, axis=2, keepdims=True), np.ones((H, W), 'f4'), 0.1 * W)
+        if name == 'right':
+            where = where * (1 - covered())
+        else:
+            where = where * (1 - poly(DANCERS, 7))
         yield [cv2.GaussianBlur(np.clip(a, -2, 2).astype('f4'), (0, 0), soft) * where * share for a in pair]
+    if name == 'right':
+        yield from children()
+        for f in FIGURES:
+            yield [a * poly(f[4], f[5]) * f[6] for a in body(*f[:4])]
+    else:
+        picture = lay('s4', 270, 408, aff(5.39, 287, 655, 5.1, 57, 62, 270))[1]
+        yield [a * poly(DANCERS, 7) * 0.85 for a in again('left-dancers.npy', picture, (640, 1190, 40, 560), 1, 768)]
 
 
 def carve(name, im, parts):
@@ -214,10 +491,9 @@ def carve(name, im, parts):
     # Chisel marks along the top, which read as damage from the ground.
     for p in k.calm:
         n[..., :2] *= 1 - 0.65 * outer.poly(p, 12)[..., None]
-    if name == 'right':
-        # The three standing heads: the marble's reading breaks up here, so the plaster leads.
-        n[..., :2] *= 1 - 0.7 * outer.poly([(664, 16), (808, 16), (808, 98), (664, 98)], 6)[..., None]
-    n[..., :2] *= 1.45
+    # Here the plaster was read again, close up.
+    led = 1 - (covered() if name == 'right' else outer.poly(DANCERS, 7))
+    n[..., :2] *= 1.45 * led[..., None]
     grey = im.mean(2)
     # The hooks that hold the marble and the wall beyond it are not carving.
     X, Y = np.meshgrid(np.arange(W) / S, np.arange(H) / S)
@@ -229,8 +505,8 @@ def carve(name, im, parts):
     n = n * (1 - away) + np.float32([0, 0, 1]) * away
     gx, gy = slopes(n, np.ones((H, W), 'f4'), 0.1 * W)
     a, b = fine(cv2.cvtColor(grey.clip(0, 255).astype('u1'), cv2.COLOR_GRAY2BGR), (-0.6, 0.75), 0.5, 9)
-    gx += a * (1 - away[..., 0])
-    gy += b * (1 - away[..., 0])
+    gx += a * led * (1 - away[..., 0])
+    gy += b * led * (1 - away[..., 0])
     for a, b in plaster(name):
         gx += a
         gy += b

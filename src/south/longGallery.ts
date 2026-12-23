@@ -2,9 +2,10 @@
 // with halls behind it and two planted courts. Bays run along x, avenue at +z,
 // and the post line is z = 0. A45489, A45557S, A45594S and A47055S.
 import * as T from 'three'
-import { box, group, relief, both, sized } from '../kit.ts'
+import { box, group, groundForm, relief, both, sized } from '../kit.ts'
 import { painting } from '../paintings.ts'
-import { dice, fuse, painted, sheet, slab, turned, vase, type V3 } from '../southKit.ts'
+import { dice, fuse, painted, sheet, slab,
+  softSlab, turned, vase, type V3 } from '../southKit.ts'
 import { grow } from '../bedding.ts'
 import { lawn } from '../gardens.ts'
 import { cloud, mix, shade } from './plumet.ts'
@@ -63,6 +64,7 @@ import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
 import { firstCourt } from './firstCourt.ts'
 import { eastEave, eastPlanting } from './eastEave.ts'
+import { porchEdge, porchFloorLift } from '../ground/porch.ts'
 import { courtAt, dutchEnd, east as french, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
 
 const L = pitch,
@@ -85,6 +87,21 @@ export function post(side: Side, z: number, i: number) {
   if (side === 'west') greyPost(z, i)
   else redPost(z, i)
   relief('gallery-bands-' + side, () => postBands(side), 0, 0, z, 1, 1, 1, 0xffffff)
+}
+
+// The face of the slabs under one bay. The ground's shader draws each slab, so no two
+// bays are alike. See ground/porch.ts.
+function porchFloor(back: number, long = L) {
+  const front = porchEdge.kerb
+  const deep = front - back
+  groundForm(
+    'gallery-floor-' + deep.toFixed(2) + (long < L ? '-stub' : ''),
+    () =>
+      new T.PlaneGeometry(long, deep)
+        .rotateX(-Math.PI / 2)
+        .translate(0, porchFloorLift, front - deep / 2),
+    0xffffff,
+  )
 }
 
 // Structure of one bay over the porch, common to halls and courts.
@@ -120,7 +137,7 @@ function porch(open = false, wide = false) {
   // sun came in over the beam as a row of teeth.
   parts.push(slab(0, 5.27, -0.04, L, 0.5, 0.1, 0x5b5146))
   // A shallow beam from each post to the wall.
-  parts.push(slab(-L / 2, 4.95, -1.9 - more / 2, 0.3, 0.26, 3.7 + more, 0xf0ede6))
+  parts.push(softSlab(-L / 2, 4.95, -1.9 - more / 2, 0.3, 0.26, 3.7 + more, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
   parts.push(slab(0, 6, -0.62, L, 0.34, 0.5, pale), slab(0, 6.32, -0.6, L, 0.08, 0.6, pale))
   parts.push(slab(0, 6.4, -0.62, L, 0.02, 0.44, 0x5c4c37))
@@ -156,7 +173,7 @@ function eastPorch(open: boolean) {
   for (const z of open ? [0, french.court] : [0])
     parts.push(slab(0, eave.beam.top, z, L, roof - eave.beam.top, 0.12, 0x5b5146))
   // A shallow beam from each post to the wall (A46158S).
-  parts.push(slab(-L / 2, 5.48, (inner - eave.beam.half) / 2, 0.3, ceiling - 5.47, -inner - eave.beam.half, 0xf0ede6))
+  parts.push(softSlab(-L / 2, 5.48, (inner - eave.beam.half) / 2, 0.3, ceiling - 5.47, -inner - eave.beam.half, 0xf0ede6))
   return fuse(...parts)
 }
 
@@ -595,11 +612,13 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
   if (east) {
     relief('gallery-eave-east', () => eastEave(), 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('gallery-porch-east' + (open ? '-open' : ''), () => eastPorch(open), 0, 0, 0, 1, 1, 1, 0xffffff)
+    porchFloor(open ? french.court - 0.3 : french.wall)
     eastPlanting(i)
   } else {
     relief('gallery-awning-west', () => awning(), 0, 0, 0, 1, 1, 1, 0xffffff)
     if (open) relief('gallery-porch-open-west', () => porch(true, true), 0, 0, 0, 1, 1, 1, 0xffffff)
     else relief('gallery-porch', () => porch(), 0, 0, 0, 1, 1, 1, 0xffffff)
+    porchFloor(open ? courtAt - 0.15 : wallAt.west)
     roses(6.3, -0.5, i)
   }
   if (kind === 'hall') {
@@ -936,9 +955,11 @@ export function longGallery(side: Side) {
     if (west) {
       relief('gallery-awning-stub-west', () => awning(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
       relief('gallery-porch', () => porch(), 0, 0, 0, rest, 1, 1, 0xffffff)
+      porchFloor(wallAt.west, L * rest)
     } else {
       relief('gallery-eave-stub', () => eastEave(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
       relief('gallery-porch-east', () => eastPorch(false), 0, 0, 0, rest, 1, 1, 0xffffff)
+      porchFloor(french.wall, L * rest)
       eastPlanting(40, L * rest)
     }
     relief('gallery-roof', roofBay, 0, 0, 0, rest, dutchRoof, 1, 0xffffff)

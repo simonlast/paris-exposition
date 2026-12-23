@@ -1,11 +1,13 @@
-// Reads off the finished scene where visitors can walk on grass. Run it after a
-// lawn, a bed or anything standing on grass has moved: node tools/lawns.mjs
-// Writes src/lawns.json, which src/lawnGround.ts unpacks. About four minutes.
+// Reads off the finished scene where visitors can walk on grass, and what stands in
+// their way elsewhere. Run it after a lawn, a bed or a building has moved:
+// node tools/lawns.mjs. Writes src/lawns.json, which src/lawnGround.ts unpacks, and
+// src/solids.json for src/solidGround.ts. About five minutes.
 // The join does the same at its geometry check.
 import { writeFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { assemble } from './assemble.mjs'
 import { bakeLawns, cell, place } from './lawnMap.mjs'
+import { bakeSolids } from './solidMap.mjs'
 
 const server = await createServer({
   server: { middlewareMode: true, hmr: false },
@@ -15,13 +17,17 @@ const server = await createServer({
 try {
   const mod = (name) => server.ssrLoadModule('/src/' + name + '.ts')
   const { scene, beds } = await assemble(mod)
-  const map = await bakeLawns(scene, beds, mod)
+  const solid = await bakeSolids(scene, beds, mod)
+  const map = await bakeLawns(scene, beds, mod, solid.map)
   await writeFile(new URL('../src/lawns.json', import.meta.url), map.text)
+  await writeFile(new URL('../src/solids.json', import.meta.url), solid.text)
   const area = (n) => Math.round(n * cell * cell) + ' m²'
   const open = [...map.lawn.keys()].filter((k) => !map.shut.has(k)).length
   console.log(
     `${area(map.lawn.size)} of lawn, ${area(open)} to walk on, ${area(map.lost.length)} shut in`,
   )
+  console.log(`${area(solid.map.size)} closed beside solid things`)
+  console.log(`${area(solid.heights.size)} of floor higher or lower than the rules know`)
   // Shut in between beds or walls. Mend the big ones where they are planted.
   const pockets = new Map()
   for (const k of map.lost) {

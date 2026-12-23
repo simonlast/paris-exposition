@@ -302,7 +302,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 6. The shaft is plastic-clean and its rosettes swirl like pinwheels
 7. A gold figure at the far left, a blue-green statue at the right and an orange bed are not in the photograph
 
-**Next:** Both tubs spill low over their zigzag band, and their flowers stand closer together. In the photograph the band is clear and more leaves show between the heads.
+**Next:** Both tubs still spill over parts of their zigzag band. In the photograph most of it is clear.
 
 ## A47095
 

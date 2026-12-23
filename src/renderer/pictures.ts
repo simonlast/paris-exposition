@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { file } from '../files.ts'
+import { again, arrive } from '../arrive.ts'
 
 // Where a picture came from, so that it can be had again. One that is still on its
 // way has no size yet. `level` says how often the version that arrived was halved,
@@ -29,7 +30,7 @@ export const starting = new Map<T.Texture['source'], Start>()
 /** From here on pictures arrive small. Only for a scene with a `keepPictures`. */
 export function openSmall(url: string, places: Places) {
   if (!url) return
-  const file = fetch(url).then(
+  const file = arrive(url).then(
     (response) => (response.ok ? response.blob() : undefined),
     () => undefined,
   )
@@ -65,7 +66,7 @@ export class Pictures extends T.TextureLoader {
   ): Promise<T.Texture<any>> {
     // Tests load no pictures. A bitmap cannot be made from an SVG file.
     if (typeof createImageBitmap === 'undefined' || /\.svg|^data:image\/svg/.test(url)) {
-      const map = await super.loadAsync(url)
+      const map = await again(() => super.loadAsync(url))
       map.flipY = flip
       return map
     }
@@ -85,7 +86,7 @@ export class Pictures extends T.TextureLoader {
   }
 }
 export async function picture(url: string, flip = false) {
-  const response = await fetch(file(url))
+  const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   return decoded(await response.blob(), flip)
 }

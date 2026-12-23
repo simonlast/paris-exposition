@@ -1138,7 +1138,7 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 5. Roof is pale and shows no slates; saw-toothed shadows under eave and sill
 6. The tricolour is not in the plate
 
-**Next:** The coping of the gable is a smooth tube, without its deep hood and shadow.
+**Next:** The flag on the house is not in the photograph.
 
 ## A46200
 
@@ -1167,7 +1167,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | Nancy pavilion | fail | fail | black slot and printed arcs |
 | Roubaix gable and door | fail | fail | floating boxes |
 
-**Next:** The pavilion of Nancy cuts off the sign after the first word.
+**Next:** The kerb stands about a metre farther off than in the photograph, and is not worn.
 
 ## A47172
 
@@ -1270,7 +1270,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | 07 | fail | fail | one bay repeated, blank end wall |
 | 08 | fail | fail | spiky sprigs instead of a clipped hedge |
 
-**Next:** The three children at the right are still hard to tell apart, and the cloth of the flying dancer breaks into ripples.
+**Next:** The three children at the right run together, and the second dancer's raised foot has no toes.
 
 ## A46172S
 
@@ -1362,7 +1362,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | Brick wall and bands | fail | fail | large pale smooth bricks |
 | Doors and glass | fail | fail | dark tunnel |
 
-**Next:** The bricks are large, smooth and pale. The photograph has small, rough, dark brown courses.
+**Next:** The bricks are smoother than in the photograph, which shows small, rough courses.
 
 ## A47965S
 
@@ -2759,7 +2759,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 6. The gallery roof is flat stripes, and the branches of the conifers are bare poles
 7. The pergola stands too far right and hides less of the left side of the roof
 
-**Next:** The lawn is flat, with ruler-straight edges.
+**Next:** The grass is a little paler and more upright than the tufted, half fallen grass here.
 
 ## A46181X
 

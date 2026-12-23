@@ -15,7 +15,9 @@ import { flat, ring } from './petitPalais.ts'
 import { chariot, place } from './sculpture.ts'
 
 // Soot had greyed the stone by 1925 (A46137S).
+// The ribs were painted pale, far paler than the glass (A47920).
 const rib = 0xa3a39b,
+  painted = 0xcfccc2,
   bronze = 0x59645d,
   glazing = 0x8f938f
 
@@ -85,7 +87,7 @@ function vault(m: Mass, half: number, end = -Infinity) {
       m.face(a, d, c, b)
       along += length
       if (k % arc === 3)
-        for (const j of [0, 1]) m.beam(between(rows[i - 1], k, j), between(rows[i], k, j), 0.3, rib)
+        for (const j of [0, 1]) m.beam(between(rows[i - 1], k, j), between(rows[i], k, j), 0.34, painted)
     }
     run += rise
   }
@@ -96,9 +98,21 @@ function vault(m: Mass, half: number, end = -Infinity) {
           m.beam(
             [side * section[i - 1][0], section[i - 1][1], z + pair],
             [side * section[i][0], section[i][1], z + pair],
-            0.3,
-            rib,
+            0.34,
+            painted,
           )
+  // A plate closes the gap between the two, a little lower.
+  for (const side of [-1, 1])
+    for (let z = 10 - half; z < half - 5; z += 8)
+      for (let i = 1; i < section.length; i++) {
+        const [[r, y], [q, h]] = [section[i - 1], section[i]]
+        const at = (x: number, high: number, off: number): [number, number, number] => [
+          side * (x + 0.1),
+          high + 0.1,
+          z - side * off,
+        ]
+        m.quad(at(r, y, -0.4), at(r, y, 0.4), at(q, h, 0.4), at(q, h, -0.4), 0xb5b2a8)
+      }
   // Raised ventilating roof along the ridge.
   m.box(0, 36.9, 0, 12.6, 1.3, 2 * half + 12.6, 0x5d615d, Finish.lead, Finish.lead)
   m.at(0, 0, 0, 90, () => m.roof(0, 38.2, 0, 2 * half + 12.6, 0.9, 12.6, 0, rib, Finish.glassRoof))
@@ -294,10 +308,6 @@ function west(m: Mass) {
       glazing,
       Finish.glassRoof,
     )
-    for (const s of [-1, 1]) {
-      m.box(x + s * 10.6, 17.2, z, 4, 2.6, 4, pale)
-      m.figure(x + s * 10.6, 19.8, z, 4, stone)
-    }
   }
 }
 
@@ -305,8 +315,15 @@ function west(m: Mass) {
 export function grandPalaisCarving(m: Mass) {
   const rest = new Mass()
   rest.fine = m
+  rest.garden = new Mass()
   walls(rest)
   porch(rest)
+}
+export function antinCarving(m: Mass) {
+  const rest = new Mass()
+  rest.fine = new Mass()
+  rest.garden = m
+  walls(rest)
 }
 export function grandPalais(m: Mass) {
   m.fine = new Mass()
@@ -365,7 +382,15 @@ function glass(m: Mass) {
         for (let i = 1; i < rows.length; i++) {
           const a = rows[i - 1],
             b = rows[i]
-          m.beam([gap, a[1] + 0.1, a[0]], [gap, b[1] + 0.1, b[0]], thick, rib)
+          m.beam([gap, a[1] + 0.1, a[0]], [gap, b[1] + 0.1, b[0]], thick, painted)
+          if (gap > 0) {
+            const at = (x: number, [out, y]: [number, number]): [number, number, number] => [
+              x,
+              y + 0.12,
+              out + 0.1,
+            ]
+            m.quad(at(-0.42, a), at(0.42, a), at(0.42, b), at(-0.42, b), 0xb5b2a8)
+          }
         }
       }
       ribs(lower, -0.55, 0.26)

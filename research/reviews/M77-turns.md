@@ -1,6 +1,6 @@
 # Pomone · the two returning garden walls
 
-[Garden pattern](M76-salons.md) · [Archive and attribution](../atlas/pomone.md#outer-wall-decoration) · [A45587S](../../public/photos/full/A45587S.jpg) · [A45588S](../../public/photos/full/A45588S.jpg)
+[Garden pattern](M76-salons.md) · [Archive and attribution](../atlas/pomone.md#outer-wall-decoration) · [A45587S](../../public/photos/full/A45587S.jpg) · [A45588S](../../research/photographs/full/A45588S.jpg)
 
 The two exposures from 22 June 1925 show a staggered run of shells and dots on the projecting salon end and on the tall perpendicular wall beyond the corner. On the forward planes the centres are pale. On the two returns most of them are dark. The outlines stay dark on both. A colour negative of the complete drawing would reverse the joints as well.
 

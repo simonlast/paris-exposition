@@ -2,12 +2,13 @@
 // the shop's own frame: x to the right, y up from the deck and z towards the
 // avenue, with 0 at the jamb faces and the river front at -5.5. Positions come
 // from the plate through the fitted camera. See research/storefronts.md.
-import { ShapeUtils, Vector2 } from 'three'
+import { Matrix3, ShapeUtils, Vector2 } from 'three'
 import { V, drape, floor, ellipsoid } from './cloth.mjs'
 import { blend, capsule, egg } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
 import { maxSign } from './max_sign.mjs'
 import { pose, on, stock } from './parts.mjs'
+import { whiteCape } from './max_cape.mjs'
 import { salon } from '../../src/maxPlan.ts'
 
 const kit = stock(new URL('./max.json', import.meta.url))
@@ -517,194 +518,50 @@ function hide(points, { pile = 0.02, flat = 1, tint = 1.1, sides = 28, seed = 0 
     { top: 0.325, region: 'wax', shoe: 'satin' },
   )
   const look = on(f, 0.012, 1.65, 0.082, 0.27, 0.42, -0.19)
-  head(look, { hat: true })
+  head(look, { hat: true, sheen: 'goods' })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
-  // Coat. Hung from the neck, a little eased at the hem.
-  const nx = 112,
-    ny = 40
-  const body = [
-    ellipsoid(V(0, 1.3, 0), V(0.205, 0.17, 0.12)),
-    ellipsoid(V(0, 1.03, -0.005), V(0.165, 0.2, 0.125)),
-    ellipsoid(V(0, 0.8, -0.005), V(0.175, 0.2, 0.13)),
-  ]
-  const gown = drape({
-    nx,
-    ny,
-    closed: true,
-    steps: 230,
-    bend: 0.1,
-    at: (u, v) => {
-      const a = tau * u - Math.PI,
-        r = 0.048 + 0.155 * Math.min(1, v * 5.5) ** 0.7 + 0.03 * v
-      return at(r * (1 + 0.02 * v * Math.sin(5 * a)), a, 1.495 - 1.185 * v ** 1.04, 0.66 + 0.1 * v)
-    },
-    rest: (a, b, w) => {
-      const i = Math.min(Math.abs((a % w) - (b % w)), w - Math.abs((a % w) - (b % w))),
-        v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / ny
-      const girth = 0.32 + 0.82 * Math.min(1, v * 5.2) ** 0.75 + 0.1 * v
-      return Math.hypot((girth * i) / w, ((Math.floor(a / w) - Math.floor(b / w)) * 1.17) / ny)
-    },
-    pins: Array.from({ length: nx }, (_, i) => [i, 0]),
-    solids: body,
-  })
-  // Where the cape covers it, the coat lies a finger deeper.
-  gown.p.forEach((p) => {
-    const a = Math.atan2(p.x, p.z)
-    const under = Math.max(0, Math.min(1, (Math.max(a - 0.42, -a - 0.68) + 0.04) / 0.12))
-    const l = Math.hypot(p.x, p.z)
-    p.x *= 1 - (0.014 * under) / l
-    p.z *= 1 - (0.014 * under) / l
-  })
-  gown.p.forEach((p) => p.applyMatrix4(f))
-  emit(gown, 'coat', (u, v) => [u, v], { tint: 1.15, fill: 0.25 })
-  // Turned-up hem, so the edge has thickness.
-  const edge = Array.from({ length: nx + 1 }, (_, i) => gown.p[gown.id(i % nx, ny)].clone())
-  tube(edge, 0.0065, 'cape', { finish: 'cloth', sides: 6 })
-
-  // Cape. Its two front edges stand 26 and 40 degrees off the middle.
-  const cx = 150,
-    cy = 56
-  const open = [0.78, 0.52]
-  const ang = (u) => open[1] + (tau - open[0] - open[1]) * u // from her left, round the back, to her right
-  // Her left forearm is bent across at waist height under the cape.
-  const elbow = V(0.29, 1.17, 0.0),
-    wrist = V(0.13, 0.99, 0.215)
-  // Where the edge of the cape lies over it.
-  const over = V(0.135, 1.035, 0.235)
-  const limb = capsule(elbow, wrist, 0.052, 0.04)
-  const upper = capsule(V(0.15, 1.385, -0.01), elbow, 0.055, 0.05)
-  const other = capsule(V(-0.15, 1.385, -0.01), V(-0.235, 1.05, -0.02), 0.055, 0.048)
-  const push = (sdf, skin) => {
-    const e = 0.002,
-      g = V(0, 0, 0)
-    return (p, q) => {
-      const d = sdf(p) - skin
-      if (d >= 0) return
-      g.set(
-        sdf(V(p.x + e, p.y, p.z)) - sdf(V(p.x - e, p.y, p.z)),
-        sdf(V(p.x, p.y + e, p.z)) - sdf(V(p.x, p.y - e, p.z)),
-        sdf(V(p.x, p.y, p.z + e)) - sdf(V(p.x, p.y, p.z - e)),
-      ).normalize()
-      p.addScaledVector(g, -d)
-      q.lerp(p, 0.4)
-    }
+  // Coat and cape are real cloth, cut and dropped in max_cape.mjs.
+  const { coat, cape } = whiteCape({ stages: 2 })
+  const worn = (cloth, region, uv, look) => {
+    const o = part('cloth', region, look)
+    const turn = new Matrix3().setFromMatrix4(f)
+    const ids = cloth.flat.map(({ id, at }) => {
+      const p = V(...cloth.P.slice(3 * id, 3 * id + 3)).applyMatrix4(f)
+      const n = V(...cloth.N.slice(3 * id, 3 * id + 3))
+        .applyMatrix3(turn)
+        .normalize()
+      return o.v(...p, ...uv(...at), 0.45 + 0.6 * cloth.light[id] ** 0.85, n)
+    })
+    for (const q of cloth.faces) o.f(...q.map((i) => ids[i]))
+    o.done()
   }
-  const hem = 0.62
-  const neck = at(0.082, open[1], 1.49, 0.72)
-  const grip = (v, u) =>
-    v < hem
-      ? neck
-          .clone()
-          .lerp(over, v / hem)
-          .add(V(0, 0, 0.09 * Math.sin((Math.PI * v) / hem)))
-      : over
-          .clone()
-          .add(V(0.03 * Math.sin(u * 160), -1.235 * (v - hem), 0.02 + 0.035 * Math.cos(u * 190)))
-  const cape = drape({
-    nx: cx,
-    ny: cy,
-    steps: 250,
-    bend: 0.07,
-    at: (u, v) => {
-      const a = ang(u)
-      const e = Math.exp(-((u / 0.05) ** 2))
-      const r = 0.082 + 0.175 * Math.min(1, v * 5) ** 0.75 + 0.2 * v
-      const lift = 0.13 * Math.exp(-(((a - 1.0) / 0.55) ** 2)) * v
-      const free = at(
-        r * (1 + 0.05 * v * Math.sin(8 * a + 0.6) + 0.03 * v * Math.sin(15 * a)),
-        a,
-        1.49 - 1.21 * v ** 1.05 + lift,
-        0.72 + 0.16 * v,
-      )
-      if (e < 0.02) return free
-      // The front edge runs from the collar to her wrist, then falls away.
-      const held = grip(v, u)
-      return free.lerp(held, e)
-    },
-    rest: (a, b, w) => {
-      const i = Math.abs((a % w) - (b % w)),
-        v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / cy
-      const girth = 0.44 + 0.84 * Math.min(1, v * 4.6) ** 0.75 + 1.75 * v
-      return Math.hypot((girth * i) / cx, ((Math.floor(a / w) - Math.floor(b / w)) * 1.235) / cy)
-    },
-    pins: [
-      ...Array.from({ length: cx + 1 }, (_, i) => [i, 0]),
-      ...[0, 1, 2, 3].map((i) => [i, Math.round(hem * cy) + i]),
-    ],
-    solids: [
-      ellipsoid(V(0, 1.35, 0), V(0.2, 0.125, 0.115)),
-      ellipsoid(V(0, 1.16, 0), V(0.195, 0.24, 0.142)),
-      ellipsoid(V(0, 0.75, 0), V(0.2, 0.36, 0.16)),
-      push(limb, 0.008),
-      push(upper, 0.008),
-      push(other, 0.008),
-    ],
-  })
-  // Where the edge is held the cloth gathers in soft folds, not in a knot.
-  for (let k = 0; k < 40; k++) {
-    const old = cape.p.map((p) => p.clone()),
-      mid = Math.round(hem * cy)
-    for (let j = mid - 9; j <= mid + 12; j++)
-      for (let i = 0; i < 16; i++) {
-        const w = 0.6 * (1 - i / 16) * Math.min(1, (j - mid + 10) / 5, (mid + 13 - j) / 5)
-        const near = [old[cape.id(i, j - 1)], old[cape.id(i, j + 1)]]
-        if (i) near.push(old[cape.id(i - 1, j)], old[cape.id(i + 1, j)])
-        const m = near.reduce((a, q) => a.add(q), V(0, 0, 0)).multiplyScalar(1 / near.length)
-        cape.p[cape.id(i, j)].lerp(m, w)
-      }
-  }
-  cape.p.forEach((p) => p.applyMatrix4(f))
-  emit(cape, 'cape', (u, v) => [u * 3, v], { tint: 1.2, fill: 0.25 })
-  // Lining, piped front edges and a rolled hem.
-  const col = (i) => Array.from({ length: cy + 1 }, (_, j) => cape.p[cape.id(i, j)].clone())
-  tube(col(0), 0.0042, 'piping', { finish: 'cloth', sides: 6 })
-  tube(col(cx), 0.0042, 'piping', { finish: 'cloth', sides: 6 })
-  tube(
-    Array.from({ length: cx + 1 }, (_, i) => cape.p[cape.id(i, cy)].clone()),
-    0.0062,
-    'cape',
-    { finish: 'cloth', sides: 6 },
-  )
+  const line = (points) => points.map((p) => p.clone().applyMatrix4(f))
+  worn(coat, 'coat', (u, v) => [u, v], { tint: 1.25, fill: 0.3 })
+  worn(cape, 'cape', (u, v) => [u * 3, v], { tint: 1.2, fill: 0.12 })
+  // Turned-up hems, so that the edges have thickness, and the piped front edges.
+  tube(line(coat.edges.hem), 0.0055, 'cape', { finish: 'cloth', sides: 6 })
+  tube(line(cape.edges.hem), 0.0055, 'cape', { finish: 'cloth', sides: 6 })
+  tube(line(cape.edges.start), 0.0042, 'piping', { finish: 'cloth', sides: 6 })
+  tube(line(cape.edges.end), 0.0042, 'piping', { finish: 'cloth', sides: 6 })
   // Collar in close white fur. It lies broad and flat over her right shoulder,
   // runs out in the cape, passes behind the neck and ends in a plump lobe by
   // the chin.
   const rope = [
-    [-0.1, 1.415, 0.094, 0.012],
-    [-0.118, 1.44, 0.08, 0.024],
-    [-0.128, 1.462, 0.045, 0.032],
-    [-0.122, 1.482, 0.0, 0.037],
-    [-0.095, 1.504, -0.045, 0.04],
-    [-0.05, 1.526, -0.076, 0.041],
-    [0.015, 1.536, -0.084, 0.041],
-    [0.076, 1.53, -0.054, 0.042],
-    [0.106, 1.518, 0.0, 0.045],
-    [0.106, 1.518, 0.05, 0.046],
+    [-0.156, 1.31, 0.112, 0.003],
+    [-0.15, 1.37, 0.1, 0.017],
+    [-0.145, 1.425, 0.072, 0.026],
+    [-0.128, 1.475, 0.01, 0.034],
+    [-0.09, 1.505, -0.05, 0.036],
+    [0.0, 1.53, -0.082, 0.036],
+    [0.08, 1.53, -0.05, 0.037],
+    [0.112, 1.535, 0.015, 0.041],
+    [0.1, 1.54, 0.072, 0.046],
+    [0.104, 1.49, 0.09, 0.04],
+    [0.114, 1.43, 0.094, 0.02],
+    [0.122, 1.37, 0.098, 0.003],
   ]
-  const fleece = blend(
-    0.03,
-    ...rope.slice(1).map(([x, y, z, r], i) => {
-      const [a, b, c, q] = rope[i]
-      return capsule(V(a, b, c), V(x, y, z), q, r)
-    }),
-    egg(V(0.094, 1.535, 0.088), V(0.047, 0.064, 0.05)),
-  )
-  solid(
-    (p) =>
-      fleece(p) +
-      0.0012 * Math.sin(p.x * 75 + 3 * Math.sin(p.y * 60)) * Math.sin(p.y * 70 + p.z * 50) +
-      0.0009 * Math.sin(p.x * 260 + p.z * 210 + 4 * Math.sin(p.y * 90)) * Math.sin(p.y * 230),
-    V(-0.2, 1.36, -0.16),
-    V(0.2, 1.63, 0.18),
-    'cape',
-    {
-      frame: f,
-      cell: 0.0058,
-      finish: 'cloth',
-      tint: 1.25,
-      fill: 0.45,
-      uv: (p) => [p.x * 5 + p.z * 4, p.y * 5],
-    },
-  )
+  const fleece = rope.map(([x, y, z, r]) => [...V(x, y, z).applyMatrix4(f).toArray(), r])
+  hide(fleece, { pile: 0.012, tint: 1.1, sides: 32, seed: 2 })
   // Cap of ocelot, pulled down on one side, over fair waves.
   const cap = []
   for (let j = 0; j <= 18; j++)
@@ -748,7 +605,12 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
     { cell: 0.011 * cell },
   )
   const look = on(f, 0.0, 1.625, 0.068, 0.12, -0.22)
-  head(look, { small: cell > 1 && 'skin' })
+  head(look, {
+    other: true,
+    small: cell > 1 && 'skin',
+    sheen: 'goods',
+    build: cell > 1 ? [0.98, 0.99, 1] : undefined,
+  })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   const nx = 120,
     ny = 44
@@ -916,7 +778,7 @@ hide(
     ],
     { cell: 0.013 },
   )
-  head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', small: 'skin' })
+  head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', small: 'skin', sheen: 'goods' })
   const at = (r, a, h, k = 0.68) => V(r * Math.sin(a), h, k * r * Math.cos(a)).applyMatrix4(f)
   // A point on the outside of the jacket.
   const cape = (a, h) => {

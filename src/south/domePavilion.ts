@@ -39,7 +39,7 @@ function plaster(s: number, y: number, ledge: number) {
   const below = ledge - y
   const run = below > 0 ? 0.34 * ease(0.5, 0.85, noise(s * 4.1, 7)) * Math.exp(-below * 1.5) : 0
   return mix(
-    0xf3eee4,
+    0xf0eeea,
     0x8f887a,
     run +
       0.2 * ease(0.7, 0, y - floor) * noise(s * 2.3, y * 4) +
@@ -110,7 +110,7 @@ function arris() {
         const w = 0.028 + 0.03 * Math.abs(Math.sin(Math.PI * v * beads)) ** 0.7
         return [w * Math.sin(a), y + n[1] * w * Math.cos(a), r - 0.012 + n[0] * w * Math.cos(a)]
       },
-      (x, y, z) => mix(0xf5f0e6, 0x9a9282, 0.25 * noise(x * 30, y * 9)),
+      (x, y, z) => mix(0xf2f0ec, 0x9a9282, 0.25 * noise(x * 30, y * 9)),
     ),
   )
   return fuse(...parts)
@@ -141,7 +141,7 @@ function crown() {
   for (let k = 0; k < 8; k++)
     for (let i = 0; i < 13; i++)
       teeth.push(
-        slab(((i + 0.5) / 13 - 0.5) * 1.58, 9.5, 1.95, 0.07, 0.07, 0.1, 0xe9e3d6).rotateY(
+        slab(((i + 0.5) / 13 - 0.5) * 1.58, 9.5, 1.95, 0.07, 0.07, 0.1, 0xe6e3dd).rotateY(
           (k * Math.PI) / 4,
         ),
       )
@@ -202,10 +202,10 @@ function front() {
       cheek(s * opening, deep, block, sill, head, -s),
     ]),
     slab(0, head, (deep + block) / 2, 2 * opening, 0.02, block - deep, 0xc9c2b3),
-    slab(0, sill - 0.05, (deep + block) / 2 + 0.03, 2 * opening, 0.06, block - deep + 0.06, 0xe5dfd2),
+    slab(0, sill - 0.05, (deep + block) / 2 + 0.03, 2 * opening, 0.06, block - deep + 0.06, 0xe2dfda),
     // Fillet under the parapet, and its thin coping.
-    slab(0, lip, (back + block) / 2 + 0.035, 2 * half + 0.14, 0.09, block - back + 0.07, 0xece6da),
-    slab(0, spring, (back + block) / 2 + 0.015, 2 * half + 0.05, 0.045, block - back + 0.03, 0xf0ebdf),
+    slab(0, lip, (back + block) / 2 + 0.035, 2 * half + 0.14, 0.09, block - back + 0.07, 0xe9e6e1),
+    slab(0, spring, (back + block) / 2 + 0.015, 2 * half + 0.05, 0.045, block - back + 0.03, 0xedebe6),
   )
 }
 const door = 0.72,
@@ -275,7 +275,7 @@ const curtain = () =>
       v,
       0.05 * Math.sin(u * 58 + Math.sin(u * 9) * 2) * (1 - 0.3 * v),
     ],
-    (x, y) => mix(0xe6dfcf, 0xa99f8a, 0.4 * (0.5 + 0.5 * Math.sin((x + 0.5) * 58)) + 0.1 * y),
+    (x, y) => mix(0xe2dfd8, 0xa99f8a, 0.4 * (0.5 + 0.5 * Math.sin((x + 0.5) * 58)) + 0.1 * y),
   )
 
 // Glazing in a brown frame. The pale strip is a drawn curtain in A45501S.
@@ -357,7 +357,7 @@ function pavilion() {
     1,
     1,
     1,
-    0xf2ede2,
+    0xefede8,
   )
   relief('dome-crown', crown, 0, 0, 0, 1, 1, 1, paint)
   relief(
