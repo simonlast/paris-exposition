@@ -47,8 +47,6 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 
 - Towers, court and houses in one line of sight. Move one of them and it shows here first.
 - White fronts, bright against the dark trees.
-- Towers, court and houses in one line of sight. Move one of them and it shows here first.
-- White fronts, bright against the dark trees.
 - The paved road and the cobbled diagonals of the forecourt, and the jointed roofs with their skylights.
 
 ## History
