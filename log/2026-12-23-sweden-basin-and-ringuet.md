@@ -17,3 +17,6 @@ A45526 was the weakest comparison here. The museum's own site has it at 2000 pix
 
 ## Open
 - The stall behind Limoges in A47895S.
+
+## A trap
+- In release 31 the plaster of every pavilion showed stripes, and Sweden a brown band half way up. The park draws its plaster in copies, `joined.ts` then draws all of that finish in copies, and a shader that reads only `modelMatrix` loses its place. Use `siteOf` from `src/renderer/site.ts` for a finish that marks its surface by place.
