@@ -10,7 +10,7 @@ import { capsule, egg } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
 import { on, pose, stock } from './parts.mjs'
 import { cobbler, curve } from './shoes.mjs'
-import { sail, tautBow } from '../../src/awning.ts'
+import { sail } from '../../src/awning.ts'
 import { fronts, gimelScale } from '../../src/gimelPlan.ts'
 
 const kit = stock(new URL('./gimel.json', import.meta.url))
@@ -284,7 +284,7 @@ const rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] // pre
   const long = Math.hypot(drop, reach)
   // x and y as fractions of the shade, from its upper left corner.
   const cloth = (x, y) =>
-    V((x - 0.5) * 2 * half, top + drop * sail(tautBow, x, y).y + 0.03, 0.054 + reach * y + 0.012)
+    V((x - 0.5) * 2 * half, top + drop * sail(x, y).y + 0.03, 0.054 + reach * sail(x, y).z + 0.012)
   // Points on the shade 1400 wide and 560 deep.
   const pen = (points) => {
     const o = part('goods', 'ink', { tint: 0.8 })

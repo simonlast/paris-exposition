@@ -138,6 +138,6 @@ export function life() {
       k.facing - 180,
     )
   // At both ends of the terrace of Belgium, turned to each other, A47136S.
-  relief('life-bench', whiteBench, 20.9, 0.7, -138.2, 1, 1, 1, 0xffffff, -6)
-  relief('life-bench', whiteBench, 21.75, 0.7, -119.7, 1, 1, 1, 0xffffff, 174)
+  relief('life-bench', whiteBench, 21.45, 0.565, -135.38, 1, 1, 1, 0xffffff, -6)
+  relief('life-bench', whiteBench, 22.80, 0.565, -121.94, 1, 1, 1, 0xffffff, 174)
 }

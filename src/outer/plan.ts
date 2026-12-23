@@ -23,6 +23,12 @@ import { mairieHit } from '../albert/mairiePlan.ts'
 import { pharmacieHit } from '../albert/pharmaciePlan.ts'
 import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
 import { bourgeoisHit } from '../albert/bourgeoisPlan.ts'
+import { boulangerieHit } from '../albert/boulangeriePlan.ts'
+import { cimetiereHit } from '../albert/cimetierePlan.ts'
+import { marbrierHit } from '../albert/marbrierPlan.ts'
+import { sanitaireHit } from '../albert/sanitairePlan.ts'
+import { ecoleHit } from '../albert/ecolePlan.ts'
+import { aubergeHit } from '../albert/aubergePlan.ts'
 import { tisserandHit } from '../albert/tisserandPlan.ts'
 import { bazarHit } from '../albert/bazarPlan.ts'
 import { sabotierHit } from '../albert/sabotierPlan.ts'
@@ -30,10 +36,15 @@ import { tousHit } from '../albert/tousPlan.ts'
 import { crowns } from '../albert/egliseTrees.ts'
 import { ussrHit } from './ussrPlan.ts'
 import { autricheHit, trees as autricheTrees } from './autrichePlan.ts'
+import { bernheim, bernheimHit, maison, maisonHit } from './bernheimPlan.ts'
 import { danemarkHit } from './danemarkPlan.ts'
 import { greceHit } from './grecePlan.ts'
 import { japonHit } from './japonPlan.ts'
+import { moranceHit, origin as morance } from './morancePlan.ts'
+import { moserHit, origin as moser } from './moserPlan.ts'
 import { suisseHit } from './suissePlan.ts'
+import { origin as line, overLine } from './quayLinePlan.ts'
+import { origin as ville, trees as villeTrees, villeHit } from './villePlan.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -49,7 +60,7 @@ export const outer = {
   "L'Art en Alsace": { x: -288.84, z: -61.24, bearing: 84.29 },
   // Ti Breiz stands on the quay side of the avenue. Its door looks west. Six corners
   // fitted to plate IX, within 0.6 m.
-  Bretagne: { x: -447.66, z: -53.84, bearing: 83.6 },
+  Bretagne: { x: -448.51, z: -54.79, bearing: 83.6 },
   // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
   Berry: { x: 184.3, z: -140, bearing: -5.71 },
   // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
@@ -67,6 +78,17 @@ export const outer = {
   // The club of the architects beside the Petit Palais, from the middle of its six-sided hall.
   // R44 on plan VI of the official report. Its terrace looks down the Cours-la-Reine.
   Club: { x: 135.98, z: -211.7, bearing: -68.5 },
+  // The publisher Morancé and the coffee of Corcellet, R48A on plan VI, from the middle of its front.
+  Morancé: morance,
+  // The garden of the nurserymen Moser beside it, number 43 of the same plan.
+  Moser: moser,
+  // The railway in its cutting on the quay d'Orsay, west of the Pont des Invalides.
+  'Quay line': line,
+  // The art publishers Bernheim-Jeune and the Maison des Artistes, G94 and G94 bis on plan VII.
+  'Bernheim-Jeune': bernheim,
+  'Maison des Artistes': maison,
+  // The Ville de Paris, R38 on plan VI, from the middle of its portal. It faces the river.
+  'Ville de Paris': ville,
   // From the south-west corner of the house on plan VII. Its south side looks at the river.
   Grèce: { x: -157.8, z: -70.37, bearing: -5.96 },
   // Josef Hoffmann's pavilion of Austria, from the north-west corner of its long hall.
@@ -93,6 +115,12 @@ export const outer = {
   Bazar: { x: -389.9, z: -63.4, bearing: -5.54 },
   Bourgeois: { x: -389.9, z: -63.4, bearing: -5.54 },
   Tisserand: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Auberge: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Boulangerie: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Cimetiere: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Marbrier: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Sanitaire: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Ecole: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
@@ -133,9 +161,15 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '79': 'Danemark',
   '80': 'Grèce',
   '81': 'Suisse',
+  '85': 'Maison des Artistes',
+  '85b': 'Bernheim-Jeune',
   '86': 'Yougoslavie',
   '87': 'Espagne',
   '88': 'Roseraie',
+  '94': 'Ville de Paris',
+  '94b': 'Ville de Paris',
+  '96': 'Morancé',
+  '43m': 'Moser',
   '97': 'Club',
   '106': 'Tourisme',
   '110': 'Halte-relais',
@@ -154,6 +188,12 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '120f': 'Mairie',
   '120h': 'Bourgeois',
   '120g': 'Tisserand',
+  '120i': 'Auberge',
+  '120j': 'Boulangerie',
+  '120q': 'Cimetiere',
+  '120a2': 'Marbrier',
+  '120l': 'Sanitaire',
+  '132': 'Ecole',
   '128': 'Bretagne',
   '136': 'Transformer',
 }
@@ -210,9 +250,11 @@ export const bretagne = {
     [0, 0],
     [11.86, 0],
     [16.5, -4.8],
-    [16.5, -17.5],
-    [12, -21.7],
-    [0, -21.7],
+    // Seen from both sides in A45440 and A45610S, two metres further along than on plate IX.
+    [17.1, -19.5],
+    [12, -22.4],
+    [0.8, -21.7],
+    [0, -20.25],
   ],
   steps: { first: 3.32, tread: 0.29, rise: 0.15, count: 5 },
   porch: {
@@ -222,6 +264,20 @@ export const bretagne = {
     floor: 0.76,
     steps: { foot: 4.4, top: 5.5, tread: 0.275, count: 5 },
   },
+  // The side to the village street, from A48000: the front ends beside its door, and the
+  // stairs, their post and their parapet stand out from it.
+  recess: { at: -20.25, deep: 0.8 },
+  stoop: {
+    nosing: -16.85,
+    tread: 0.3,
+    rise: 0.1875,
+    count: 4,
+    out: 1.95,
+    inner: 1.32,
+    post: { l: -19.27, r: -18.77, z0: 0.98, z1: 1.7, top: 1.87 },
+    parapet: { end: -21.26, deep: 0.4, top: 1.77, cross: 1.7 },
+  },
+  sign: { x: -17.55, arm: 4.63 },
 }
 // The farm of Berry and Nivernais: the fence along the avenue with its two gates, and the
 // posts of the cart sheds. Lengths in its own frame, see src/outer/berry.ts.
@@ -254,7 +310,7 @@ const rooms = [
 ]
 const furniture = [
   // Tree, column, bench, table, planter, corner leaf and trough.
-  [2.44, 2.84, -4.3, -3.9],
+  [2.3, 2.96, -4.44, -3.76],
   [5, 5.32, -6.36, -6.04],
   [1, 5, -6.8, -6.6],
   [4.43, 5.29, -1.54, -0.2],
@@ -329,8 +385,10 @@ export const passages = [
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '136') return quayHit(x, z, pad)
-  if (ref === '33') return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
-  if (ref === '34') return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
+  if (ref === '33')
+    return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
+  if (ref === '34')
+    return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
   if (ref === '28') return ecureuilHit(x - outer.Écureuil.x, z - outer.Écureuil.z, pad)
   if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
   const { x: X, z: Z, bearing } = outer[outerPlots[ref]]
@@ -348,6 +406,12 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120d') return sabotierHit(u, v, pad)
   if (ref === '120h') return bourgeoisHit(u, v, pad)
   if (ref === '120g') return tisserandHit(u, v, pad)
+  if (ref === '120i') return aubergeHit(u, v, pad)
+  if (ref === '120j') return boulangerieHit(u, v, pad)
+  if (ref === '120q') return cimetiereHit(u, v, pad)
+  if (ref === '120a2') return marbrierHit(u, v, pad)
+  if (ref === '120l') return sanitaireHit(u, v, pad)
+  if (ref === '132') return ecoleHit(u, v, pad)
   if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '60') return parkHallHit(u, v, pad)
@@ -361,6 +425,13 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   // Two plots: the house on the avenue with its court, and the terrace by the river.
   if (ref === '63') return v < 19 && autricheHit(u, v, pad)
   if (ref === '63b') return v >= 19 && autricheHit(u, v, pad)
+  // Two plots: the building with its forecourt, and the garden with the marble portico.
+  if (ref === '94') return u < 41.2 && villeHit(u, v, pad)
+  if (ref === '94b') return u >= 41.2 && villeHit(u, v, pad)
+  if (ref === '85') return maisonHit(u, v, pad)
+  if (ref === '85b') return bernheimHit(u, v, pad)
+  if (ref === '96') return moranceHit(u, v, pad)
+  if (ref === '43m') return moserHit(u, v, pad)
   if (ref === '97') return clubHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)
   if (ref === '78b') return turquieHit(u, v, pad)
@@ -453,7 +524,8 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '128') {
     // Every wall is straight and the corners are blunt, so a point is outside when it
     // lies clear of one of them.
-    const { walls } = bretagne
+    const { walls, stoop } = bretagne
+    const { post, parapet } = stoop
     const within = walls.every(([a, b], i) => {
       const [c, d] = walls[(i + 1) % walls.length],
         l = Math.hypot(c - a, d - b)
@@ -465,8 +537,11 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       on(4.72, 5.71, 1.74, 2.1) ||
       on(5.7, 8.45, 1.74, 2.1) ||
       on(8.05, 8.45, 0, 2.1) ||
-      on(16.6, 17.2, -30.6, -24.95) ||
-      on(16.7, 17.4, -23.9, -20.7)
+      on(-post.z1, -post.z0, post.l, post.r) ||
+      on(-post.z1, parapet.deep - post.z1, parapet.end, post.l) ||
+      on(-post.z1, 0.8, parapet.end - 0.1, parapet.end + 0.28) ||
+      on(16.6, 17.2, -31.1, -25.35) ||
+      on(17, 17.4, -23.8, -19.8)
     )
   }
   if (ref === '119') {
@@ -502,7 +577,9 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     )
   }
   if (openInside(u, v)) return false
-  return on(-0.1, 12.95, -15.5, 0.5) || Math.hypot((u + 6.5) / (8.2 + pad), (v + 7.4) / (7.7 + pad)) < 1
+  if (on(-0.1, 12.95, -15.5, 0.5)) return true
+  const reach = swell(u, pad)
+  return u > hall.west - pad && u < pad && v < hall.shoulder + reach && v > hall.back - reach
 }
 
 // The market booths up the quay from that gate, in its frame: north of the
@@ -562,6 +639,8 @@ export function outerClearing(x: number, z: number) {
   if (x > -169 && x < -160 && z > -62 && z < -52) return true
   // The estimated rows stood where the lower quay is.
   if (belowAvenue(x, z)) return true
+  // The cutting of the railway beside the amusement park.
+  if (overLine(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
   if (x > 173.2 && x < 207.2 && z > -141 && z < -127) return true
   // The avenue before the Soviet pavilion, open in all of its photographs.
@@ -582,6 +661,14 @@ export function outerClearing(x: number, z: number) {
       u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -24 && u < 24 && v > -15 && v < 27) return true
+  }
+  // The Ville de Paris, its forecourt and the garden with the marble portico.
+  {
+    const { x: X, z: Z, bearing } = outer['Ville de Paris']
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -42 && u < 70 && v > -15 && v < (Math.abs(u) < 14 ? 37 : 18)) return true
   }
   // The garden of the Spanish pavilion, whose own trees are listed below.
   {
@@ -647,11 +734,11 @@ export const outerTrees: {
   seen?: boolean
 }[] = [
   ...[
-    { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
+    { x: 2.87, z: -4.2, height: 13.4, angle: 0.7, width: 1.55, lift: 9.1 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
     // second leans away, so that no branch enters the building.
     { x: 14.2, z: 5.5, height: 26, angle: 5.2, width: 0.74, lean: -0.09 },
-    { x: 15.2, z: -6.5, height: 29, angle: 6.2, width: 0.7, lean: -0.07 },
+    { x: 15.2, z: -6.5, height: 29, angle: 6.26, width: 0.63, lean: -0.13 },
     { x: 20.6, z: 4.8, height: 18.4, angle: 5.4, width: 0.9 },
     // Across the walk from the first. The garden view shows it left of the
     // first and as thick, so as near, and no view of the front has it.
@@ -659,8 +746,9 @@ export const outerTrees: {
     // At the right of the round building G.74, where the colour plate A45626S has it dark
     // before the palace and leaves the bay with the cartouche clear. No trunk stood before the
     // front between here and the south-east corner: two photographs show it bare.
-    { x: -5.5, z: 8, height: 15.6, angle: 3.3, width: 0.62 },
-    { x: 20.8, z: -14.2, height: 17, angle: 0.9, width: 0.85 },
+    // Its boughs hang over the round hall in CNAM-II-65.
+    { x: -5.5, z: 8, height: 20, angle: 3.3, width: 1.05 },
+    { x: 20.8, z: -14.2, height: 19, angle: 0.9, width: 1.1 },
     { x: 28.4, z: -9.8, height: 18.2, angle: 0.2, width: 0.9 },
     { x: 31.6, z: 2.4, height: 17.6, angle: 2.9, width: 0.8 },
   ].map((tree) => {
@@ -714,6 +802,12 @@ export const outerTrees: {
       angle: (i * 2.1 + 5.2) % 6.28,
       width: young ? 0.74 : 0.86,
     }
+  }),
+  // Chestnuts before the Ville de Paris, from plan VI. A47657S shows the inner four.
+  ...villeTrees.map(([u, v, height, angle, width]) => {
+    const { x, z, bearing } = outer['Ville de Paris']
+    const a = (bearing * Math.PI) / 180
+    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), height, angle, width }
   }),
   // The five in the court and on the terrace of Austria, from plan VI. The avenue's own rows are
   // in src/northTrees.ts.
@@ -848,7 +942,14 @@ export const outerTrees: {
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }), ...(u === kept.x && { seen: true }) })),
+  ).map(([u, v, height, angle, width, lift]) => ({
+    ...clubSpot(u, v),
+    height,
+    angle,
+    width,
+    ...(lift && { lift }),
+    ...(u === kept.x && { seen: true }),
+  })),
   // The row of chestnuts before the village church, on stems of their own.
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise
@@ -872,10 +973,10 @@ export const outerTrees: {
       width: [0.33, 0.33][i],
     }
   }),
-  // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
-  // plate. Those behind the house in A45689S and plate II-60 are in the rows of the
+  // By Ti Breiz: the young chestnut of A45610S and A45611S beside the walk. Foot, height and
+  // crown were read on the first, whose camera stands on the bakery. Those behind the house in A45689S and plate II-60 are in the rows of the
   // avenue, src/gates/albertTrees.ts.
-  ...([[21.13, -19.4, 13.6, 1.2, 0.8]] as [number, number, number, number, number][]).map(
+  ...([[21.82, -20.7, 8.4, 1.2, 0.5]] as [number, number, number, number, number][]).map(
     ([u, v, height, angle, width]) => {
       const { x, z, bearing } = outer.Bretagne
       const a = (bearing * Math.PI) / 180,
@@ -897,7 +998,14 @@ export const palaceGarden = (x: number, z: number) => x > -192 && x < -135 && z 
 
 // Ground of that garden in L'Esprit Nouveau's own frame: gravel walks, and the
 // lawn that rises to the building. See src/outer/espritGarden.ts.
-export const oval = { x: -6.5, z: -7.4, rx: 8.2, rz: 7.7 }
+// Plate VII draws the diorama hall with two straight sides between two shallow arcs. In
+// CNAM-II-65 its left edge and its first rib stand where that shape puts them.
+export const hall = { west: -10.9, shoulder: -2.7, back: -15.2, swell: 2.7 }
+const half = -hall.west / 2
+const curve = (half * half + hall.swell * hall.swell) / (2 * hall.swell)
+/** How far the arc of either end reaches past the shoulder, at x. `pad` grows the hall. */
+export const swell = (x: number, pad = 0) =>
+  Math.sqrt(Math.max(0, (curve + pad) ** 2 - (x + half) ** 2)) - (curve - hall.swell)
 const ease = (t: number) => {
   const u = Math.min(1, Math.max(0, t))
   return u * u * (3 - 2 * u)
@@ -914,12 +1022,15 @@ export const rise = (x: number, z: number) =>
   0.012 * Math.sin(1.3 * x + 0.6 * z) * Math.sin(0.9 * z - 0.4 * x)
 // Height on the steps before the door of Ti Breiz.
 function breizHeight(u: number, v: number) {
+  const { nosing, tread: deep, rise: up, count: steps, out, inner, parapet, post } = bretagne.stoop
+  if (u > -out && u < 0.9 && v < nosing && v > (u < -inner ? post.l - 0.13 : parapet.end))
+    return up * Math.min(u < -inner ? 2 : steps, 1 + Math.floor((nosing - v) / deep))
   const { first, tread, rise, count } = bretagne.steps
   if (u < first || u > 8.4 || v < -0.1 || v > 1.74) return 0
   return rise * Math.min(count, 1 + Math.floor((u - first) / tread))
 }
 export function gardenHeight(x: number, z: number) {
-  if (x < -435 && x > -455 && z < -36 && z > -60) {
+  if (x < -429 && x > -455 && z < -36 && z > -60) {
     const { x: X, z: Z, bearing } = outer.Bretagne
     const a = (bearing * Math.PI) / 180
     const k = outerSize.Bretagne!

@@ -96,7 +96,7 @@ import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
 import { sevresMarble } from './south/sevresMarble.ts'
-import { mirrorStreet } from './south/galleryPolish.ts'
+import { mirrorStreet, polishScans } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { bentGlass } from './renderer/glass.ts'
 import { reflectedRow } from './renderer/detail'
@@ -357,40 +357,62 @@ export async function streetMaterials(
     s.uniforms.wear = { value: facade.wear }
     s.fragmentShader =
       'uniform sampler2D wear;uniform float render;varying vec3 onWall;\n' +
-      s.fragmentShader.replace(
-        '#include <map_fragment>',
-        `
-     float lime=texture2D(map,vMapUv).g;
-     float grain=texture2D(map,vMapUv*3.87).g;
-     diffuseColor.rgb*=clamp(.59+.35*lime+.27*grain,.56,.94);
-     // Coats of limewash dry unevenly over metres of wall.
-     float coat=2.*texture2D(wear,vMapUv*.095).g-1.;
-     diffuseColor.rgb*=1.+coat*vec3(.75,.84,.96);
-     if(render>0.) {
+      s.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
+     vec3 floatBump=vec3(0.);
+     if(render==0.) {
+       float lime=texture2D(map,vMapUv).g;
+       float grain=texture2D(map,vMapUv*3.87).g;
+       diffuseColor.rgb*=clamp(.59+.35*lime+.27*grain,.56,.94);
+       // Coats of limewash dry unevenly over metres of wall.
+       float coat=2.*texture2D(wear,vMapUv*.095).g-1.;
+       diffuseColor.rgb*=1.+coat*vec3(.75,.84,.96);
+     } else {
+       // One sheet of sandy cement, sprayed for the season: A47154 and A47195 show
+       // no rain and no joints, only sand, faint clouds and knocked edges. The scan
+       // gives grains up to 2 cm. Its own clouds would show how it repeats.
+       vec2 small=vMapUv*2.9+.31;
+       float sand=texture2D(map,vMapUv).g/max(.05,textureLod(map,vMapUv,4.7).g)-1.;
+       float fine=texture2D(map,small).g/max(.05,textureLod(map,small,4.7).g)-1.;
        // Metres along the wall and above the crown of the pavement.
        vec2 run=vec2(onWall.x+onWall.z,onWall.y);
        float up=run.y-max(0.,.981-.0085*abs(onWall.z)-.00016*onWall.z*onWall.z);
-       // The day's work of one plasterer, and patches made good later.
        float broad=2.*texture2D(wear,run*vec2(.071,.093)).g-1.;
        float patchy=2.*texture2D(wear,run*.29+.37).g-1.;
-       // Rain runs down in thin lines, wetter and darker towards the foot.
-       float drip=2.*texture2D(wear,vec2(run.x*.83,run.y*.031)).g-1.;
-       float fine=2.*texture2D(wear,vec2(run.x*2.9+.4,run.y*.06)).g-1.;
-       float soil=drip+.7*fine+.4*patchy;
-       float splash=exp(-max(0.,up)*(3.1-6.*patchy));
-       vec3 stain=vec3(.8,1.,1.25);
-       diffuseColor.rgb*=1.+.9*broad+.7*patchy;
-       diffuseColor.rgb*=max(vec3(.5),1.+min(0.,1.6*soil)*stain);
-       diffuseColor.rgb*=1.-.34*splash*stain;
+       diffuseColor.rgb*=.70*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
+       diffuseColor.rgb*=1.+(.24*broad+.10*patchy)*vec3(.92,1.,1.1);
+       // Dust and mud of the street on the lowest hand's breadth.
+       float splash=exp(-max(0.,up)*(9.-14.*patchy));
+       diffuseColor.rgb*=1.-.20*splash*vec3(.8,1.,1.25);
+       // The float leaves slow waves that low sun picks out.
+       vec3 out_=normalize(vNormal)*mat3(viewMatrix);
+       vec3 along=abs(out_.x)>abs(out_.z)?vec3(0.,0.,1.):vec3(1.,0.,0.);
+       vec2 hand=vec2(dot(onWall,along),onWall.y)*.21;
+       float h=texture2D(wear,hand).g;
+       floatBump=(along*(texture2D(wear,hand+vec2(.012,0.)).g-h)+vec3(0.,texture2D(wear,hand+vec2(0.,.012)).g-h,0.))*-.55*(1.-smoothstep(.6,.8,abs(out_.y)));
+       // Arrises lose their skin where people and ladders knock them.
+       vec3 wx=dFdx(onWall),wy=dFdy(onWall),nx=dFdx(out_),ny=dFdy(out_);
+       float bend=sqrt((dot(nx,nx)+dot(ny,ny))/max(dot(wx,wx)+dot(wy,wy),1e-10));
+       float edge=smoothstep(30.,90.,bend);
+       float chip=edge*smoothstep(.10,.30,2.*texture2D(wear,run*2.3+onWall.x*.7).g-1.+.5*patchy);
+       diffuseColor.rgb*=1.+.10*edge-.30*chip;
+       floatBump.y-=.5*chip;
      }
     `,
-      )
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+     normal=normalize(normal+mat3(viewMatrix)*floatBump);`,
+        )
   }
   const limestone = stucco.clone()
   limestone.onBeforeCompile = limewash(0)
-  // In A47154 the sunlit wall gives two thirds of the light of the dry road and
-  // little more than half that of a white awning.
-  stucco.color.setRGB(0.6, 0.603, 0.6)
+  // Two plates disagree: beside the dry road the sunlit wall is brown in A45530
+  // (0.66 of its light) and nearly grey in A47154 (0.73). This lies between them.
+  stucco.color.setRGB(0.475, 0.454, 0.432)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -415,7 +437,7 @@ export async function streetMaterials(
         `
       #include <roughnessmap_fragment>
       roughnessFactor *= mix(.84,.53,polish);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.81,.71),polish*.40);
+      diffuseColor.rgb*=1.+.12*polish;
     `,
       )
     // The two broad facets see different parts of the sky even in shade.
@@ -564,6 +586,9 @@ export async function streetMaterials(
     `vec2((position.x+${left.toFixed(4)})/${archTile.x},(${foot.toFixed(4)}-position.y)/${archTile.y})`,
     true,
   )
+  // Petals 4 cm deep are finer than the street's shadow map, which smeared each one's
+  // shade over the next. Their shade is in the map above, and the wall behind them casts.
+  arch.userData.fine = true
   const plain = relief.clone()
   plain.onBeforeCompile = (s) => {
     stoneFinish(s)
@@ -683,7 +708,9 @@ export async function streetMaterials(
   galleryStone.anisotropy = 8
   const gallery = mirrorStreet(
     new T.MeshStandardMaterial({ map: galleryStone, roughness: 0.2, envMapIntensity: 0.6 }),
+    'wall',
   )
+  polishScans.value = facade.stone
   brickwork.colorSpace = T.SRGBColorSpace
   brickwork.anisotropy = 8
   const brick = new T.MeshStandardMaterial({
@@ -757,28 +784,61 @@ export async function streetMaterials(
   const gold = new T.MeshStandardMaterial({ metalness: 0.78, roughness: 0.29, envMapIntensity: 1.4 })
   const bronze = new T.MeshStandardMaterial({ metalness: 0.66, roughness: 0.28 })
   const light = new T.MeshBasicMaterial({ color: 0xffefc6 })
-  const awning = new T.MeshStandardMaterial({
-    side: T.DoubleSide,
-    roughness: 0.95,
-    normalMap: stucco.normalMap,
-    normalScale: new T.Vector2(0.32, 0.32),
-  })
+  // Unbleached cotton canvas: breadths of 61 cm sewn into flat seams, a plain weave for
+  // whoever comes close, and a season of rain and dust. uv runs over the whole shade.
+  const awning = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.95 })
   awning.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace(
-      '#include <uv_vertex>',
-      `
-   #include <uv_vertex>
-   vNormalMapUv=uv*vec2(.28,2.5);
-  `,
-    )
-    // Sun soaks through the canvas, so its underside glows for whoever stands below.
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      `
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vCanvas;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvCanvas=uv*vec2(3.654,2.1);')
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+   varying vec2 vCanvas;
+   float canvasHash(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+   float canvasNoise(vec2 p){
+     vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
+     return mix(mix(canvasHash(i),canvasHash(i+vec2(1,0)),f.x),mix(canvasHash(i+vec2(0,1)),canvasHash(i+1.),f.x),f.y);
+   }
+   float canvasThick=1.;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+   {
+     vec2 p=vCanvas,w=fwidth(p)+1e-5;
+     // Each breadth took the dye and the sun a little differently.
+     float breadth=floor(p.x/.609);
+     float tone=1.-.05*canvasHash(vec2(breadth,3.));
+     // Rain draws the dust down the slope and leaves it above the bar.
+     tone*=1.-.13*smoothstep(.45,.85,canvasNoise(p*vec2(7.,.9))*.65+canvasNoise(p*vec2(23.,2.1)+9.)*.35);
+     tone*=1.-.1*canvasNoise(p*3.1+4.);
+     tone*=1.-.12*smoothstep(.3,0.,p.y)*canvasNoise(vec2(p.x*9.,p.y*4.));
+     // The seams are four layers thick, 14 mm wide, with a row of stitches at each side.
+     float off=abs(fract(p.x/.609+.5)-.5)*.609;
+     float seam=1.-smoothstep(.007,.007+max(w.x,.0012),off);
+     float edge=1.-smoothstep(0.,max(w.x,.0016),abs(off-.0075));
+     canvasThick=1.-.55*seam*min(1.,.014/w.x);
+     tone*=1.-.05*seam-.24*edge*min(1.,.0032/w.x);
+     // The threads of the weave, 1 mm apart.
+     vec2 t=p*6283.2/1.1;
+     float weave=sin(t.x)*sin(t.y);
+     tone*=1.+.09*weave*(1.-smoothstep(.2,.5,max(w.x,w.y)*1000.));
+     // Slubs, thick places in the yarn, both ways.
+     float slub=canvasNoise(p*vec2(700.,18.))+canvasNoise(p*vec2(18.,700.)+7.)-1.;
+     tone*=1.+.12*slub*(1.-smoothstep(.0007,.0022,max(w.x,w.y)));
+     diffuseColor.rgb*=tone;
+   }`,
+      )
+      // Sun soaks through the canvas, so its underside glows for whoever stands below.
+      .replace(
+        '#include <emissivemap_fragment>',
+        `
    #include <emissivemap_fragment>
-   totalEmissiveRadiance+=diffuseColor.rgb*.42*smoothstep(0.,.5,-inverseTransformDirection(normal,viewMatrix).y);
+   totalEmissiveRadiance+=diffuseColor.rgb*.42*canvasThick*smoothstep(0.,.5,-inverseTransformDirection(normal,viewMatrix).y);
   `,
-    )
+      )
   }
   scans.maps = groundMaps
   const kerb = mineral(groundMaps, front, 'edge')

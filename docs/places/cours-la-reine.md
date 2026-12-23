@@ -19,14 +19,15 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - The front frieze of Belgium is one carving in five pieces, made from A48040S and A48041S, which show it square on. Most figures are nudes. See [the method](../../tools/belgium/README.md). The side openings still hold older figures made from plate 85.
 - The Polish hall has its own glass dome inside the tower, on a white faceted frieze: plate 154 of La Construction moderne, 28 June 1925 ([log](../../log/2026-12-23-polish-dome.md)). The real ceiling stood about half a metre higher than ours.
 - The eight pillars of the Polish hall are bog oak raised from the Vistula, by the section's own catalogue. They stand 3.65 m from the middle, from both photographs, within 0.16 m. The panelling under the paintings is 1.18 m high. They are straight octagons with twelve sunk pyramids up each face (A73293, A45684S, A45685S). The benches are by Karol Stryjeński, 2.4 m long, with an arch behind every post.
-- The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925.
+- The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925 (A45684S, A45685S); plate 154 of La Construction moderne, printed in June, shows none that can be made out. We keep the runner.
 - The double doors to the court stand open into the hall. One leaf 90 cm wide at 97 degrees fits both photographs, so the opening was about 1.9 m wide.
 - A pale oak table stands under the March painting (A73293) and another across from it (A45684S). Only one end shows, so their length and depth are inferred.
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
 - No photograph shows a door leaf in the Belgian openings, only darkness.
 - The stand for visits of Paris, with T C R P up its mast, stands south of Belgium (`src/cours/visitStand.ts`, [how](../../log/2026-12-23-visits-of-paris-stand.md)). It follows Belgium's frame.
 - The Place de la Concorde is `src/backdrop/concordeSquare.ts`. Its lamps, balustrades and columns are placed from A-144_0005, its pavilions and towns from Blancard's photographs of about 1890. It is made to be seen from the gate, not walked round ([how](../../log/2026-12-22-concorde-square.md)).
-- Belgium's tower stands 30 m behind the front. A47136S gives its shape, and A45563S, from behind, its distance: its north edge stands between the chestnut leaves at 20 percent of the plate's width. A46150S would have it another metre or two nearer. From straight above, the 9 m deep roof at x 43 to 52 looks like the tower, but it is the low block before it.
+- Belgium's size is settled: 15.5 m across the wings, the tower 12.3 m wide with its front 29.3 m behind the portal, right against the block before it. A47136S, plates 85 and 86 of La Construction moderne, A-144_0025 and plan VII were solved together ([log](../../log/2026-12-23-belgium-true-size.md)). It is drawn in the units of A47136S and set to metres by `inMetres` in `belgium.ts`. Do not size it from one photograph again.
+- The low hall behind the tower is on plan VII and in A46130S and A73770X, which show its garden, well and leaded windows. Only its plain shape is built.
 - The five pavilions north of the avenue (plots 72, 73, 74, 101, 103) replaced invented halls on 22 December. Their measures are in `limogesPlan.ts`, `alpesPlan.ts`, `elegancePlan.ts` and `northPlan.ts`. [How, and what is inferred](../../log/2026-12-22-five-invented-halls.md).
 - Limoges: A45563S and A47895S were solved together and agree within 5 cm. The Alpes-Maritimes: A45538 and A45539 were solved together from their sixteen pillars, the kerb and the fountain, and A46198 on plan VI.
 
@@ -51,6 +52,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Alpes-Maritimes, Limoges: every inside is shut. No photograph shows one.
 - Polish court: the slab at the door is 32 cm high, because the hall floor is. A45678S shows about 25.
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
+- Trees over the Swedish basin are drawn in it on a layer of their own: `mirroredTrees` in `src/cours/pool.ts`.
 - The Swedish door is shut (A45526). A45691 shows it open on a hall that cannot be seen.
 - A second mast is missing beside the Swedish pool (A45526).
 - The Dutch hall: which of Roland Holst’s windows hung where, and the floor pattern are inferred. Tapestry and carpets are plain, and Raedecker's head and the bronze St Anne are left out, until a picture shows them clearly. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.

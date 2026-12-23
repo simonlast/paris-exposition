@@ -29,7 +29,9 @@ const plaster = 0xf5f2ec,
   bronze = 0x5d5450,
   lip = 0x85868a,
   sill = 0.816,
-  head = 3.27
+  head = 3.4,
+  // Under side of the lowest metal lip.
+  rim = 4.92
 // The three oblique views share the same chamfer. Preserve it on the
 // sill and all the stepped cornices. The aerial shows it again at the
 // north-west corner and square corners on the river road.
@@ -44,6 +46,23 @@ const perimeter = [
   [turn, turn - depth],
   [0, 2 * turn - depth],
 ]
+// One smooth quarter round, swept along the same outline as every course.
+function cove() {
+  const parts: BufferGeometry[] = []
+  perimeter.forEach(([ax, az], i) => {
+    const [bx, bz] = perimeter[(i + 1) % perimeter.length]
+    parts.push(
+      sheet(1, 14, (u, v) => {
+        const a = (v * Math.PI) / 2,
+          out = v < 1 ? 0.012 + 0.1 * (1 - Math.cos(a)) : 0.112
+        const px = ax + (bx - ax) * u - cx,
+          pz = az + (bz - az) * u - cz
+        return [px * (1 + out / cx), 0.12 * Math.sin(a), pz * (1 + out / (depth / 2))]
+      }, 0xffffff),
+    )
+  })
+  return fuse(...parts)
+}
 function course(y: number, h: number, out: number, c: number) {
   relief(
     'clichy-shell',
@@ -169,8 +188,12 @@ function showcase(w: number, i: number) {
     box(s * (open / 2 - 0.014), sill, glassy, 0.028, high, 0.045, lead)
     // The arms of the rolled awning hang down either side.
     const x = s * (open / 2 + 0.07)
-    beam(x, head - 0.02, 0.035, x + 0.012 * s, head - 1.06, 0.05, 0.016, 0.016, ink)
-    beam(x + 0.012 * s, head - 1.06, 0.05, x - 0.03 * s, head - 0.98, 0.012, 0.012, 0.012, ink)
+    beam(x, head - 0.02, 0.035, x + 0.02 * s, head - 1.04, 0.05, 0.012, 0.012, ink)
+    // A cord with a wooden toggle hangs from the left one. A45499S.
+    if (s < 0) {
+      beam(x - 0.02, head - 1.04, 0.05, x - 0.045, sill + 0.14, 0.02, 0.004, 0.004, ink)
+      drum(x - 0.037, sill + 0.34, 0.03, 0.017, 0.055, ink, 8)
+    }
   }
   box(0, head - 0.045, 0.03, open + 0.24, 0.03, 0.035, 0x4b4640)
   for (const y of [sill, head - 0.032]) box(0, y, glassy, open, 0.032, 0.05, lead)
@@ -224,9 +247,10 @@ function vase() {
 // Two gilded fins stand one behind the other, each under a crystal of leaded
 // glass. A white blade wall carries the taller one back over the roof. The
 // gilding is flat and weathered into long dark runs: A45499S, and nearly clean
-// in A45568S. In A45571X the open finial is square-shouldered with two clipped
+// in A45568S. Their western corners are cut: A45499S, A45568S and A45590 all
+// show a lighter face a third as wide as the whole beside the southern one. In A45571X the open finial is square-shouldered with two clipped
 // upper corners.
-const fins = { x: -0.05, wide: 0.82, deep: 0.8, tall: 6.72, low: 5.95, gap: 2.35 }
+const fins = { x: -0.05, wide: 0.82, deep: 0.8, cut: 0.28, tall: 7, low: 6.8, gap: 3 }
 // Smooth noise on a square lattice.
 function drift(x: number, y: number) {
   const hash = (a: number, b: number) => {
@@ -245,11 +269,11 @@ function drift(x: number, y: number) {
 // thickest above a seam at 45% of the height, and the shaft below is a warmer
 // ochre, almost whole. Read from A45499S.
 function gilded(high: number, wear: number) {
-  const { wide, deep } = fins
-  const gold = new Color(0xc2a66f),
-    pale = new Color(0xd0bd92),
-    worn = new Color(0x4d4238),
-    earth = new Color(0xb98f4b),
+  const { wide, deep, cut } = fins
+  const gold = new Color(0xa39470),
+    pale = new Color(0xb6ab8a),
+    worn = new Color(0x3b342c),
+    earth = new Color(0xa08855),
     tone = new Color()
   const seam = 0.45 * high
   const paint = (x: number, y: number, z: number) => {
@@ -259,35 +283,40 @@ function gilded(high: number, wear: number) {
     tone.lerp(earth, (0.4 + 0.6 * wear) * (1 - upper) * (0.35 + 0.4 * drift(s * 3, y * 0.6)))
     // Three sizes of stroke, each broken along its length.
     const strokes = Math.max(
-      ease(0.54, 0.74, drift(s * 74, y * 4.2)),
-      ease(0.6, 0.78, drift(s * 44 + 40, y * 2.3)),
-      0.8 * ease(0.55, 0.78, drift(s * 90 + 9, y * 11)),
+      ease(0.54, 0.74, drift(s * 74, y * 2)),
+      ease(0.6, 0.78, drift(s * 44 + 40, y * 1.1)),
+      0.8 * ease(0.55, 0.78, drift(s * 90 + 9, y * 6)),
     )
     const rubbed = 0.6 + 0.4 * drift(s * 1.9 + 5, y * 0.9)
-    tone.lerp(worn, wear * strokes * rubbed * (0.1 + 0.55 * upper))
+    tone.lerp(worn, wear * strokes * rubbed * (0.18 + 0.67 * upper))
     // Rain and hands have dulled the foot, and the seam shows as a dark line.
     tone.lerp(worn, 0.35 * ease(0.5, 0, y) + 0.4 * ease(0.025, 0, Math.abs(y - seam)))
     return tone.getHex()
   }
-  const face = (turn: number, w: number, d: number) => {
-    const c = Math.cos(turn),
-      n = Math.sin(turn)
-    return sheet(84, Math.round(high * 14), (u, v) => {
-      const a = (u - 0.5) * w
-      return [a * c + (d / 2) * n, v * high, -a * n + (d / 2) * c]
-    }, paint)
-  }
+  const X = wide / 2,
+    Z = deep / 2
+  const plan = [[cut - X, Z], [X, Z], [X, -Z], [cut - X, -Z], [-X, cut - Z], [-X, Z - cut]]
   return fuse(
-    face(0, wide, deep),
-    face(Math.PI / 2, deep, wide),
-    face(Math.PI, wide, deep),
-    face(-Math.PI / 2, deep, wide),
+    ...plan.map(([ax, az], i) => {
+      const [bx, bz] = plan[(i + 1) % plan.length]
+      const across = Math.round(100 * Math.hypot(bx - ax, bz - az))
+      return sheet(across, Math.round(high * 14), (u, v) => [ax + (bx - ax) * u, v * high, az + (bz - az) * u], paint)
+    }),
   )
 }
 function fin(z: number, high: number, wear: number) {
-  const { x, wide, deep } = fins
+  const { x, wide, deep, cut } = fins
   relief('clichy-fin-' + high + wear, () => gilded(high, wear), x, 0, z, 1, 1, 1, 0xffffff)
-  box(x, high, z, wide + 0.03, 0.04, deep + 0.03, 0x6f5f48)
+  relief(
+    'clichy-fin-cap',
+    () => {
+      const X = wide / 2 + 0.015,
+        Z = deep / 2 + 0.015
+      const plan = [[cut - X, Z], [X, Z], [X, -Z], [cut - X, -Z], [-X, cut - Z], [-X, Z - cut]]
+      return new ExtrudeGeometry(new Shape(plan.map(([a, b]) => new Vector2(a, -b))), { depth: 0.04, bevelEnabled: false }).rotateX(-Math.PI / 2)
+    },
+    x, high, z, 1, 1, 1, 0x6f5f48,
+  )
   crystal(x - 0.1, high + 0.04, z)
 }
 // Pale panes in thin leads. Six five-sided panes stand round the foot, twelve
@@ -381,8 +410,8 @@ function mast(turn: number, pylon: number, wear: number) {
     // The blade wall, and the wire that steadies the finial.
     box(2.1, head, 0, 3.4, tall - head - 0.06, 0.42, plaster)
     box(2.1, tall - 0.06, 0, 3.46, 0.05, 0.5, edge)
-    box(-0.55, 0, -gap / 2 + 0.05, 1.3, sill - 0.05, 4.1, plaster)
-    box(-0.55, sill - 0.05, -gap / 2 + 0.05, 1.36, 0.05, 4.16, edge)
+    box(-0.55, 0, -gap / 2 + 0.05, 1.3, sill - 0.05, gap + 1.75, plaster)
+    box(-0.55, sill - 0.05, -gap / 2 + 0.05, 1.36, 0.05, gap + 1.81, edge)
     // Beside the crystal stands an open screen of two bent tubes with clipped
     // upper corners, 2 m each way. Seen from its side in A45590 and A45568S, and
     // nearly full in A45571X.
@@ -414,9 +443,33 @@ function mast(turn: number, pylon: number, wear: number) {
     beam(x + 0.1, tall + 0.95, 0, 3.7, tall, 0, 0.02, 0.02, lead)
   })
 }
+// The outline moved in by the same distance on every side.
+function inset(by: number) {
+  const line = perimeter.slice(1).map(([x, z], i, all) => {
+    const [X, Z] = all[(i + 1) % all.length],
+      long = Math.hypot(X - x, Z - z)
+    return { x: x + (by * (Z - z)) / long, z: z - (by * (X - x)) / long, u: (X - x) / long, v: (Z - z) / long }
+  })
+  return line.map((b, i) => {
+    const a = line[(i + line.length - 1) % line.length]
+    const t = ((b.x - a.x) * b.v - (b.z - a.z) * b.u) / (a.u * b.v - a.v * b.u)
+    return [a.x + a.u * t, a.z + a.v * t]
+  })
+}
+// One upper step of the roof, `by` back from the front, under its metal lip.
+function step(y: number, high: number, by: number, thin: number) {
+  const slabOf = (name: string, ring: number[][], from: number, h: number, colour: number) =>
+    relief(
+      name + by,
+      () => new ExtrudeGeometry(new Shape(ring.map(([x, z]) => new Vector2(x, -z))), { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2),
+      0, from, 0, 1, h, 1, colour,
+    )
+  slabOf('clichy-step', inset(by), y, high, plaster)
+  slabOf('clichy-step-lip', inset(by - 0.065), y + high, thin, lip)
+  clips(y + high + thin, inset(by - 0.04))
+}
 // Small clips hold the lips down, 1.3 m apart.
-function clips(y: number, out: number) {
-  const ring = perimeter.map(([x, z]) => [cx + (x - cx) * (1 + out / cx), cz + (z - cz) * (1 + out / (depth / 2))])
+function clips(y: number, ring: number[][]) {
   ring.forEach(([ax, az], i) => {
     const [bx, bz] = ring[(i + 1) % ring.length]
     const long = Math.hypot(bx - ax, bz - az),
@@ -436,29 +489,21 @@ function pavilion(turn: number, pylon: number, wear: number) {
   course(0.181, sill - 0.181, 0, plaster)
   course(sill - 0.036, 0.036, 0.024, edge)
   course(sill, head - sill, -0.497, 0x141317)
-  course(head, 1.504, 0, plaster)
+  course(head, rim - 0.116 - head, 0, plaster)
   // A shallow cove, then on every step a sheet-metal lip that stands clear of
   // the wall and throws a thin shadow on it. A45499S.
-  for (let i = 0; i < 12; i++) {
-    const a = ((i + 1) / 12) * (Math.PI / 2)
-    course(head + 1.5 + i * 0.0125, 0.0135, 0.012 + 0.1 * Math.sin(a), edge)
-  }
-  course(head + 1.65, 0.013, 0.138, lip)
-  course(4.932, 0.505, -0.338, plaster)
-  course(5.437, 0.013, -0.275, lip)
-  course(5.45, 0.62, -1.368, plaster)
-  course(6.07, 0.013, -1.3, lip)
-  for (const [y, out] of [
-    [4.933, 0.11],
-    [5.45, -0.3],
-    [6.083, -1.325],
-  ])
-    clips(y, out)
+  relief('clichy-cove', cove, cx, rim - 0.12, cz, 1, 1, 1, edge)
+  course(rim, 0.013, 0.138, lip)
+  // The upper steps stand well back, so their cut corners grow shorter. A45499S
+  // shows 285 and 135 pixels of them over the 478 of the front.
+  step(4.932, 0.685, 1.45, 0.013)
+  step(5.63, 0.64, 2.75, 0.013)
+  clips(4.933, perimeter.map(([x, z]) => [cx + (x - cx) * (1 + 0.11 / cx), cz + (z - cz) * (1 + 0.22 / depth)]))
   mast(turn, pylon, wear)
   // The glazed roof light, dark from above in the aerial plan.
-  box(7.35, 6.06, -6, 6.3, 0.3, 6.7, plaster)
-  box(7.35, 6.36, -6, 6, 0.1, 6.4, 0x6d7378)
-  for (let i = -3; i <= 3; i++) box(7.35 + i * 0.95, 6.4, -6, 0.05, 0.09, 6.4, lead)
+  box(7.35, 6.27, -6, 5.6, 0.3, 6.7, plaster)
+  box(7.35, 6.57, -6, 5.3, 0.1, 6.4, 0x6d7378)
+  for (let i = -3; i <= 3; i++) box(7.35 + i * 0.84, 6.61, -6, 0.05, 0.09, 6.4, lead)
   for (let i = 0; i < perimeter.length; i++) {
     const [x, z] = perimeter[i],
       [X, Z] = perimeter[(i + 1) % perimeter.length],

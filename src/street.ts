@@ -823,16 +823,22 @@ function block(
         4.21,
         0.496,
       )
-      const centre = i * (half + jamb / 2)
+      // Each course of the plinth turns the corner. It runs on to the face of the
+      // side plinth, 12 cm out, and 2 mm past it, or a notch or a seam stays between the two blocks.
+      const foot = (paint: number, inner: number, y: number, z: number, h: number, d: number) => {
+        const from = half - inner,
+          to = 2.75 + projection / 2 + 0.122
+        put(cube, stucco, paint, (i * (from + to)) / 2, y, z, to - from, h, d)
+      }
       if (delza) {
-        put(cube, stucco, 0xb1a698, centre, 0.302, -0.224, jamb + 0.065, 0.267, 0.66)
-        put(cube, stucco, 0xd8cdbd, centre, 0.442, -0.222, jamb + 0.07, 0.018, 0.674)
-        put(cube, stucco, 0x9c9385, centre, 0.145, -0.202, jamb + 0.11, 0.09, 0.74)
+        foot(0xe6dccd, 0.033, 0.302, -0.224, 0.267, 0.66)
+        foot(0xf4ebdd, 0.035, 0.442, -0.222, 0.018, 0.674)
+        foot(0xcfc4b4, 0.055, 0.145, -0.202, 0.09, 0.74)
       } else if (lina) {
-        put(cube, stucco, 0xc4baaa, centre + 0.035 * i, 0.32, -0.145, jamb + 0.053, 0.306, 0.568)
-        put(cube, stucco, 0xe1dacc, centre + 0.043 * i, 0.479, -0.144, jamb + 0.081, 0.024, 0.607)
-        put(cube, stucco, 0xb8b0a2, centre + 0.04 * i, 0.171, -0.135, jamb + 0.08, 0.075, 0.633)
-      } else put(cube, stucco, 0xd8cfbe, centre, 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
+        foot(0xc4baaa, -0.009, 0.32, -0.145, 0.306, 0.568)
+        foot(0xe1dacc, -0.002, 0.479, -0.144, 0.024, 0.607)
+        foot(0xb8b0a2, 0, 0.171, -0.135, 0.075, 0.633)
+      } else foot(0xd8cfbe, 0.02, 0.303, -0.223, 0.442, 0.669)
       // In A47154 the sharp ridges have the same pitch as on DELZA.
       if (carved) {
         put(carvedJamb(i, 2, delza), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
@@ -1206,7 +1212,7 @@ function block(
       ) => {
         const central = opening === middle
         const paint = (col + row) % 2 === 0
-        const fieldFinish = stone
+        const fieldFinish = overhead
         const artFinish = central ? floral : m.soffitPaint
         const face = trim ? trimmedArt[j] : ceilingArt
         // The first slope faces the other springing. Reverse both local axes
@@ -1219,7 +1225,7 @@ function block(
           turn * width,
           0.034,
           turn * depth,
-          paint ? 0xffffff : central ? 0x735c50 : soffitRed,
+          paint ? 0xffffff : soffitRed,
           paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )
