@@ -215,9 +215,12 @@ function habits(scene) {
   const found = {}
   scene.traverse(({ name, geometry: g }) => {
     const [, species] = /^Bedding · (\w+)/.exec(name) ?? []
-    if (!species || found[species] || !g?.attributes.position?.count) return
+    if (!species || !g?.attributes.position?.count) return
     g.computeBoundingBox()
-    found[species] = { top: g.boundingBox.max.y, reach: g.boundingBox.max.x }
+    // Each is drawn in several forms. The tallest and widest count.
+    const { top, reach } = found[species] ?? { top: 0, reach: 0 }
+    const { max } = g.boundingBox
+    found[species] = { top: Math.max(top, max.y), reach: Math.max(reach, max.x) }
   })
   return found
 }

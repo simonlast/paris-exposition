@@ -10,7 +10,7 @@
   - `quayDepth` runs in curves through its grid, not in straight pieces. Its corners tipped the eye.
   - The rolling ground is read from squares of 2 m, blended, so a wall no longer passes the points one by one.
   - Over a wall the height that keeps the eye on its course is searched for outwards. The old loop did not settle where the eye sinks as the height grows. The search costs under 1 ms, because `footing` keeps its last answer.
-- Hedges and shrubs off the lawns stop a visitor. `shrubs` in `tools/solidMap.mjs` takes every sown plant that stands higher than a hip and closes the inner half of its spread. Heights come from the drawn patterns, so a new species needs no entry. About 1,370 m² closed, most of it on the low quays, where one stood inside the bushes.
+- Hedges and shrubs off the lawns stop a visitor. `shrubs` in `tools/solidMap.mjs` takes every sown plant that stands higher than a hip and closes the inner half of its spread. Heights come from the drawn patterns, so a new species needs no entry. About 1,730 m² of the map closed, 410 m² of which one could walk on before, as on the low quay, where one stood inside the bushes.
   - A walk over the whole fair on squares of 25 cm shows one part cut off: the yard behind the screen of shrubs at the far western end.
   - A click on the low quay walks round what stands there. `lowerWay` had not asked about solid things.
 - Looked at: about 70 frames along the routes, and a rise from the entrance and a landing, every tenth of a second. The light follows the view, and nothing comes in late.
