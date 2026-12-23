@@ -61,6 +61,77 @@ export function facePaint(p) {
   })
 }
 
+// The body under the clothes, 1.68 m tall to the crown, slim as the figures of
+// 1925: distance to the skin in metres, negative inside, for a point in the
+// frame of the figure (floor between the feet, facing +z). It is closed, with no
+// head. Arms are given as [elbow, wrist], left of the picture first, feet as in
+// legs(). grow makes room for underclothes.
+export function body({
+  arms = [
+    [V(-0.215, 1.13, -0.015), V(-0.205, 0.89, 0.05)],
+    [V(0.215, 1.13, -0.015), V(0.205, 0.89, 0.05)],
+  ],
+  feet = [
+    [-0.065, 0, -0.1],
+    [0.065, 0.03, 0.1],
+  ],
+  heel = 0.055,
+  neck = V(0, 1.5, -0.012),
+  grow = 0,
+} = {}) {
+  const both = (f) => [-1, 1].map(f)
+  const trunk = blend(
+    0.05,
+    egg(V(0, 0.905, -0.012), V(0.162, 0.115, 0.103)),
+    egg(V(0, 1.06, 0.002), V(0.118, 0.13, 0.084)),
+    egg(V(0, 1.235, -0.008), V(0.138, 0.15, 0.092)),
+    ...both((i) => egg(V(i * 0.062, 0.885, -0.058), V(0.078, 0.082, 0.072))),
+    capsule(V(-0.12, 1.372, -0.022), V(0.12, 1.372, -0.022), 0.042),
+    capsule(V(0, 1.38, -0.02), neck, 0.06, 0.044),
+  )
+  const chest = blend(
+    0.028,
+    trunk,
+    ...both((i) => egg(V(i * 0.066, 1.238, 0.062), V(0.05, 0.054, 0.034))),
+  )
+  const limbs = [
+    ...arms.map(([elbow, wrist], i) =>
+      blend(
+        0.006,
+        egg(V(i ? 0.158 : -0.158, 1.358, -0.02), V(0.047, 0.05, 0.047)),
+        capsule(V(i ? 0.164 : -0.164, 1.35, -0.02), elbow, 0.041, 0.034),
+        capsule(elbow, elbow.clone().lerp(wrist, 0.3), 0.034, 0.035),
+        capsule(elbow.clone().lerp(wrist, 0.3), wrist, 0.035, 0.0225),
+      ),
+    ),
+    ...feet.map(([x, z, turn], i) => {
+      const s = i ? 1 : -1,
+        to = (l) => V(x + l * Math.sin(turn), 0, z + l * Math.cos(turn))
+      const ankle = to(-0.02).setY(heel + 0.045),
+        ball = to(0.085).setY(0.03),
+        knee = V((x + s * 0.068) / 2, 0.475, z * 0.5 + 0.012),
+        calf = ankle
+          .clone()
+          .lerp(knee, 0.62)
+          .add(V(s * 0.004, 0, -0.018))
+      return blend(
+        0.006,
+        capsule(V(s * 0.082, 0.84, -0.01), knee, 0.083, 0.047),
+        capsule(knee, calf, 0.047, 0.047),
+        capsule(calf, ankle, 0.048, 0.029),
+        capsule(ankle, ball, 0.029, 0.026),
+      )
+    }),
+  ]
+  // Legs and arms stay apart from each other, and each flows into the trunk.
+  return (p) => {
+    const t = chest(p)
+    let d = t
+    for (const limb of limbs) d = Math.min(d, blend(0.045, () => t, limb)(p))
+    return d - grow
+  }
+}
+
 // Hairs stay above the floor and behind the front glass.
 export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity } = {}) {
   // Smooth solids, meshed and printed. The face takes its paint from the front.
