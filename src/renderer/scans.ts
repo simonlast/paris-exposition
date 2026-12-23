@@ -49,6 +49,10 @@ vec4 scanStone(sampler2D scans,vec2 p,vec2 dx,vec2 dy){
   w=pow(w,vec3(6.)); w/=w.x+w.y+w.z;
   return textureGrad(scans,p+scanDice(i),dx,dy)*w.x+textureGrad(scans,p+scanDice(b),dx,dy)*w.y+textureGrad(scans,p+scanDice(i+1.),dx,dy)*w.z;
 }
+// Grains of the scan as lighter and darker specks. New plaster is one even sheet of
+// sand (A47154, A47195). A rare black scar is seen again wherever the scan comes back,
+// so the specks have a floor.
+float specks(float g){ return clamp(g-1.,-.24,.3); }
 // Threads of rain on an upright face: thin dark lines a few centimetres apart,
 // in groups, each starting and stopping at its own height (the plinths in
 // A45501S). 'at' is metres along and up, px metres to a pixel, many how thick
@@ -70,8 +74,8 @@ float rainThreads(vec2 at,float px,float many){
   }
   return min(1.,sum);
 }
-// Plaster floated by hand and mended since. Slope of its slow waves in xy, and
-// in z the tone of patches, each a little lighter or darker, with a hard edge.
+// Plaster floated by hand. Slope of its slow waves in xy, and in z the tone of the
+// day's patches, hardly lighter or darker than the rest.
 vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
   vec2 p=at*.13+.4,gx=dx*.13+vec2(.006,0.),gy=dy*.13+vec2(0.,.006);
   float h=textureGrad(scans,p,gx,gy).a;
@@ -79,7 +83,7 @@ vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
   float mend=textureGrad(scans,at*.043+.17,dx*.043+vec2(.002,0.),dy*.043+vec2(0.,.002)).a*2.-1.;
   float edge=max(.012,px*.6);
   float patch_=smoothstep(.10,.10+edge,mend)-smoothstep(.13,.13+edge,-mend);
-  return vec3(-rise*.9*(1.-smoothstep(.05,.15,px)),.085*patch_);
+  return vec3(-rise*.9*(1.-smoothstep(.05,.15,px)),.03*patch_);
 }
 // What a scan and the weather give to a painted face: pores and grit with their
 // relief, slow stains, waves of the float, mud and a dark line at
@@ -99,7 +103,7 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
   vec2 dx=vec2(dot(wx,along),dot(wx,across)),dy=vec2(dot(wy,along),dot(wy,across));
   float px=max(length(wx),length(wy)),upright=1.-smoothstep(.6,.8,abs(out_.y));
   bump=vec3(0.);
-  float stain=textureGrad(scans,uv*.19,dx*.19,dy*.19).a*2.-1.,tone=.26*stain;
+  float stain=textureGrad(scans,uv*.19,dx*.19,dy*.19).a*2.-1.,tone=.12*stain;
   dull=.16*stain;
   float keep=1.-smoothstep(.008,.022,px);
   if(keep>0.){
@@ -111,7 +115,7 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
     // Some patches are pitted, others trowelled smooth.
     float rough=keep*clamp(1.+1.1*stain,.3,1.8);
     bump=-(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*rough*much;
-    tone+=rough*(.42*(grit.g-1.)+.10*(h*2.-1.));
+    tone+=rough*(.42*specks(grit.g)+.10*(h*2.-1.));
     // High grains are rubbed smooth, pores stay dull.
     dull-=keep*.22*(h*2.-1.);
   }

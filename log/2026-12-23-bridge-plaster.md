@@ -12,6 +12,7 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 - Reading the colour from two plates. Beside the dry road the sunlit wall is brown in A45530 (0.66 of its light, a sixth more red) and nearly grey in A47154 (0.73). The finish lies between them.
 - Blunt edges of 13 mm, with a chipped skin where the normal turns fast.
 - The central arch has its own colour for the plain panels. They now share `soffitRed` and the finish of the beams.
+- Taking the same recipe to every other building: `stoneSkin` and its twin in `facade.ts` now have a floor under the dark specks (`specks`), half the slow stain and a third of the mended patches. Each building keeps its colour and coarseness. Looked at beside the older version on the pharmacy (A45698S) and in the French gallery (A45557S).
 
 ## Failed
 
