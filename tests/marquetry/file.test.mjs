@@ -96,3 +96,37 @@ test('Whatever has come so far makes one closed shape', () => {
   }
   assert.equal(last, index.length)
 })
+
+test('Rounded numbers are as near as promised, the same in every piece, and take less room', () => {
+  const step = 2 ** -10
+  const round = writePieces(shape, own, new Uint8Array(rows.slice().buffer), 16, MeshoptEncoder, [
+    { at: 0, size: 3, step, real: true },
+  ])
+  assert.ok(round.body.length < 0.8 * body.length)
+  const then = readPieces(head),
+    now = readPieces(round.head)
+  const known = new Map()
+  for (let i = 0; i < then.count.length; i++) {
+    const a = readPiece(then, i, body),
+      b = readPiece(now, i, round.body)
+    assert.deepEqual(a.corner, b.corner)
+    const [x, y] = [a, b].map(({ rows }) => new Float32Array(rows.buffer))
+    for (let v = 0; v < x.length; v += 4) {
+      assert.equal(x[v + 3], y[v + 3])
+      const place = [...y.subarray(v, v + 3)]
+      for (let k = 0; k < 3; k++) assert.ok(Math.abs(x[v + k] - place[k]) <= step / 2)
+      const key = [...x.subarray(v, v + 3)].join()
+      assert.deepEqual(known.get(key) ?? place, place)
+      known.set(key, place)
+    }
+  }
+})
+
+test('What is too large for the steps stays as it is', () => {
+  const step = 2 ** -30
+  const same = writePieces(shape, own, new Uint8Array(rows.slice().buffer), 16, MeshoptEncoder, [
+    { at: 0, size: 3, step, real: true },
+  ])
+  assert.deepEqual(same.body, body)
+  assert.deepEqual(readPieces(same.head).grains, [])
+})
