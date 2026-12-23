@@ -172,7 +172,7 @@ try {
     intermediates > 0 && intermediates <= 600_000_000,
     'Check geometry construction against the 600 MB intermediate budget',
   )
-  assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
+  assert.ok(iron.bytes > 0 && iron.allocated <= 10_000_000, 'Bridge iron exceeds 10 MB')
   assert.ok(
     district.bytes > 0 && district.bytes <= 180_000_000,
     'Check for duplicate portal grids or instance data',

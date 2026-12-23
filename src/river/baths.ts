@@ -108,7 +108,7 @@ function deligny(m: Mass) {
   roof(m, [8.8, long - 8], [-0.3, pool.z[0]], [eaves, eaves + 0.45], true)
   roof(m, [8.8, long - 8], [pool.z[1], 25.9], [eaves + 0.45, eaves - 0.6], true)
   roof(m, [long - 8, long + 0.3], [-0.3, deep + 0.3], [eaves + 0.45, eaves], false)
-  m.box(8.8, eaves + 0.1, deep / 2, 0.12, 0.66, deep + 0.6, boards)
+  m.box(8.87, eaves + 0.1, deep / 2, 0.12, 0.66, deep + 0.6, boards)
   // Gallery round the pool. Its river side is an arcade of twenty-four arches.
   const n = 24,
     step = (pool.x[1] - pool.x[0]) / n,
