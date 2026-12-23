@@ -343,6 +343,22 @@
       }
     },
     {
+      "name": "Hall of Monaco",
+      "at": [122.043, 0.45, -106.768],
+      "turn": 5.71,
+      "size": [10.72, 7.4, 7.1],
+      "slices": 18,
+      "lift": 3
+    },
+    {
+      "name": "Low room of Monaco",
+      "at": [122.504, 0.45, -102.161],
+      "turn": 5.71,
+      "size": [11.46, 2.95, 2.2],
+      "slices": 18,
+      "lift": 3
+    },
+    {
       "name": "Grand salon of the Commissariat",
       "at": [-181.61, 0.48, -164.45],
       "turn": 45.7,
