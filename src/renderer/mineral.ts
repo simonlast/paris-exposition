@@ -2,6 +2,7 @@ import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
 import { settStones } from '../ground/settStones.ts'
+import { porchFloors } from '../ground/porch.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
 import { walks } from '../outer/clubPlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
@@ -81,7 +82,9 @@ ${flags}
               // North of the river it was packed sand, scuffed dark in short
               // patches (A46151S), with fewer loose stones.
               float packed=1.-smoothstep(-72.,-62.,p.y);
-              Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06-.13*packed);
+              // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
+              float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
+              Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06-.13*packed+.2*gallery_,.7+.6*gallery_);
               earth.colour=walk_.colour*vec3(.885,.862,.832)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
               float scuff=smoothstep(.56,.76,.7*texture2D(wearMap,p*vec2(.19,.43)+.37).g+.3*midWear.b);
               earth.colour*=1.-packed*(.17*scuff+.07*smoothstep(.45,.75,slowWear.b));
@@ -304,7 +307,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${hexTiling}${dustRoad}${settStones}${wheelMarks}
+      ${groundPars}${hexTiling}${dustRoad}${settStones}${wheelMarks}${bank ? porchFloors : ''}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
@@ -416,7 +419,11 @@ ${soil}
               ? `
           float sett=smoothstep(.05,-.05,zone.y+(midWear.b-.5)*.12);
           paved=smoothstep(.06,-.06,zone.x);
-          if(upright){
+          vec2 porch_=upright?vec2(0.):porchFloor(surfacePoint);
+          if(porch_.x>0.){
+            g=porchSlabs(p,dx,dy,porch_,midWear);
+            groundRough=.86; paved=0.;
+          } else if(upright){
             g=hexGround(p,dx,dy,GRANITE);
             groundRough=.92; paved=0.;
           } else if(all(greaterThan(p,vec2(${slabCourt[0].toFixed(2)},${slabCourt[2].toFixed(2)})))&&all(lessThan(p,vec2(${slabCourt[1].toFixed(2)},${slabCourt[3].toFixed(2)})))){
@@ -452,7 +459,7 @@ ${slabs}
             if(surfacePoint.x<-228.&&surfacePoint.z<-25.) way.xy=squareRails(surfacePoint.xz,length(fwidth(surfacePoint.xz)));
             // Gravel dust creeps in over the last stones, low places first.
             if(rim>.02){
-              Dusty over_=dusty(p,lane,dx,dy,sunLean,0.);
+              Dusty over_=dusty(p,lane,dx,dy,sunLean,0.,.5);
               float buried=smoothstep(-.07,.07,rim*1.7-.12-1.05*g.height-.7*(midWear.g-.5));
               g.colour=mix(g.colour,over_.colour*vec3(1.1,1.045,.955),buried); g.tilt=mix(g.tilt,over_.tilt,buried); groundSun=mix(1.,over_.sun,buried);
             }
@@ -472,7 +479,7 @@ ${slabs}
             // patches, thickest along the edges (A45530).
             float strewn_=.75*smoothstep(.46,.74,.55*drift+.45*midWear.b);
             if(strewn_>.02){
-              Dusty grit_=dusty(p,p.yx,dx,dy,sunLean,-.22);
+              Dusty grit_=dusty(p,p.yx,dx,dy,sunLean,-.22,.5);
               float lies_=strewn_*smoothstep(.1,.75,grit_.loose+.5*midWear.r);
               g.colour=mix(g.colour,grit_.colour*vec3(1.04,1.01,.97),lies_); g.tilt=mix(g.tilt,grit_.tilt,lies_); groundSun=mix(1.,grit_.sun,lies_);
             }
@@ -482,7 +489,7 @@ ${slabs}
             // Dry roads were as pale as the pavements (A45486, A47154, A47967S). Loose
             // stone gathers against the kerb.
             float verge_=${bank ? 'smoothstep(-.7,-.06,kerbFoot(surfacePoint.xz,zone.x))' : '0.'};
-            Dusty road=dusty(p,lane,dx,dy,sunLean,.3*verge_);
+            Dusty road=dusty(p,lane,dx,dy,sunLean,.3*verge_,.5);
             // Roads lay a shade darker than the walks beside them: 0.92 of
             // their tone in the vertical air photograph of 24 May 1925. North of the river the
             // square is as pale as its walks (A45534).

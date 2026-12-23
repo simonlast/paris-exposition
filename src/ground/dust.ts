@@ -17,8 +17,15 @@ const vec3 dustTone=vec3(.45,.428,.386);
 float hollows(vec2 p){
   return .035*texture(wearMap,p*.043+.2).b+.011*texture(wearMap,p.yx*.17+.6).b;
 }
-// 'lane' is metres across and along the traffic, 'more' extra loose stone.
-Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more){
+// How the ground lies between shape and grain, 5 cm to 3 m: raked thin here and thick
+// there, pressed by heels, settled. Two turned samples whose repeats never meet. The
+// picture is as rough at every size as the path in A45557S. Mean 0, about -1 to 1.
+float lies(vec2 p,float blur){
+  vec2 a=mat2(.8,.6,-.6,.8)*p, b=mat2(.342,-.94,.94,.342)*p;
+  return 1.1*texture(wearMap,a*.287+.13,blur).b+.9*texture(wearMap,b*.0817+.41,blur).b-1.;
+}
+// 'lane' is metres across and along the traffic, 'more' extra loose stone, 'uneven' how roughly it lies.
+Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven){
   Dusty d; float px=max(length(dx),length(dy));
   vec2 l=vec2(lane.x+.5*sin(lane.y*.13)+.22*sin(lane.y*.31+2.),lane.y);
   vec4 a=texture(wearMap,l*vec2(.31,.034)+.13), b=texture(wearMap,l*vec2(.093,.021)+.57), c=texture(wearMap,p*.23+.31);
@@ -29,6 +36,9 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more){
   float far=smoothstep(.014,.075,px);
   ribs=mix(ribs,.45,.8*far); pale*=1.-.6*far;
   float amount=clamp(mix(.25,.74,ribs)*(1.-.5*pale)+.1*(broad-.5)+more,0.,.95);
+  float bed=lies(p,0.);
+  // Loose stone lies in the thick places, and the hollows are trodden bare.
+  amount=clamp(amount+.42*uneven*bed,0.,.97);
   d.loose=amount;
   Ground dust=hexGround(p,dx,dy,DUST), st=hexGround(p,dx,dy,STONES);
   float up=st.height-(1.-amount), s=smoothstep(-.085,.085,up);
@@ -39,6 +49,7 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more){
   ks=mix(vec3(1.),ks,.78); ks=max(ks,.55+.3*(ks-.55));
   float tone=(.94+.12*broad)*(.97+.06*texture(wearMap,p*.53+.2).b)*(.97+.06*texture(wearMap,p*1.9).b)*(1.+.17*pale)*(1.-.08*ribs);
   d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*(.74+.5*st.height),s);
+  d.colour*=max(.5,1.+.36*uneven*bed);
   d.tilt=mix(dust.tilt*1.1,st.tilt*1.15,s);
   // Each stone throws its own short shadow.
   float near=1.-smoothstep(.004,.014,px); d.sun=1.;
@@ -53,6 +64,10 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more){
   // Hollows and ruts turn towards the sun and away from it.
   float e=.05+px, h=hollows(p);
   d.tilt-=.9*vec2(hollows(p+vec2(e,0.))-h,hollows(p+vec2(0.,e))-h)/e;
+  if(uneven>0.){
+    float w=.02+px, soft=lies(p,1.);
+    d.tilt-=.024*uneven*vec2(lies(p+vec2(w,0.),1.)-soft,lies(p+vec2(0.,w),1.)-soft)/w;
+  }
   return d;
 }
 `
