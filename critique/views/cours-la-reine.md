@@ -404,41 +404,6 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 
 **Next:** The floor is matt. The photograph has dark polished boards that mirror the pillars.
 
-## A46130S
-
-**Belgium · Garden and well** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46130S.webp" width="300" alt="Photograph A46130S"> |  |
-| Outline score |  |
-
-**release 39, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. The kneeling woman, her veined blue marble block and the pale pedestal are missing. They are the centre of the photograph
-2. The plaster is a cold, dull grey. The photograph's walls are a warm cream that nearly reaches white
-3. The road is a smeared noise. The photograph has single setts, bands of rail and a drain in the kerb
-4. The drum of the well is grey with blurred, pale streaks. The photograph has crisp carving in black and white
-5. The red border is of separate, dark maroon clumps. The photograph has one unbroken, coppery band
-6. The clipped balls are shaggy bushes, and dark shards of leaf stick out of the hedge
-7. The curtain ends in a stepped edge, and the blue glass is one flat ultramarine
-8. The ironwork of the well is of even, bent tube without its tufts and knots
-9. The cornice and its blocks are razor-edged and spotless
-10. The kerb is too tall, clean and straight
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Woman on the marble block | fail | fail | No statue, only bare wall |
-| Well of wrought iron and carved stone | fail | fail | Blurred, pale worms on smooth grey |
-| Leaded windows and frame | fail | fail | Near-black side panes, and the centre empty |
-| Roof edge with its dentils | fail | fail | Razor-edged, clean boxes |
-| Flower beds, balls and hedge | fail | fail | Separate maroon clumps with bare soil |
-| Grass edge and setts | fail | fail | A smeared noise instead of setts |
-
-**Next:** The kneeling woman, her veined marble block and the pedestal are missing. They are the centre of the photograph.
-
 ## A47895S
 
 **Limoges · Garden by Nivet** · matters 3 of 5
@@ -1120,6 +1085,52 @@ layout 1 · shape 2.5 · art 1.5 · materials 3 · light 3 · beauty 2.5
 | Benches and floor | fail | fail | Orange planks and ruled black joints |
 
 **Next:** The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor.
+
+## A46130S
+
+**Belgium · Garden and well** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46130S.webp" width="300" alt="Photograph A46130S"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The kneeling woman, her veined blue marble block and the pale pedestal are missing. They are the centre of the photograph
+2. The plaster is a cold, dull grey. The photograph's walls are a warm cream that nearly reaches white
+3. The road is a smeared noise. The photograph has single setts, bands of rail and a drain in the kerb
+4. The drum of the well is grey with blurred, pale streaks. The photograph has crisp carving in black and white
+5. The red border is of separate, dark maroon clumps. The photograph has one unbroken, coppery band
+6. The clipped balls are shaggy bushes, and dark shards of leaf stick out of the hedge
+7. The curtain ends in a stepped edge, and the blue glass is one flat ultramarine
+8. The ironwork of the well is of even, bent tube without its tufts and knots
+9. The cornice and its blocks are razor-edged and spotless
+10. The kerb is too tall, clean and straight
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Woman on the marble block | fail | fail | No statue, only bare wall |
+| Well of wrought iron and carved stone | fail | fail | Blurred, pale worms on smooth grey |
+| Leaded windows and frame | fail | fail | Near-black side panes, and the centre empty |
+| Roof edge with its dentils | fail | fail | Razor-edged, clean boxes |
+| Flower beds, balls and hedge | fail | fail | Separate maroon clumps with bare soil |
+| Grass edge and setts | fail | fail | A smeared noise instead of setts |
+
+**release 41, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 4 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The kneeling woman, her marble block and the pedestal, the centre of the photograph, are missing
+2. The well is a smooth drum with blurred painted veins and no carving, on a stepped brick base the photograph does not show
+3. The curtain hem behind the windows is jagged like stairs, and the glass is one flat royal blue
+4. The plaster is blank and even, the cornice sharp as a ruler
+5. The red-leaved edging looks like paper cut-outs with stray white flowers on it, and the bushes are loose where the photograph has clipped balls
+6. The road is a noisy smear without setts, tram tracks or drain
+
+**Next:** The kneeling woman, her marble block and her pedestal are missing. They are the centre of the photograph.
 
 ## A46198
 

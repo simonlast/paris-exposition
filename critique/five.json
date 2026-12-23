@@ -1524,6 +1524,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "The front frieze burns white, as if lit from within"
+      },
+      "A46130S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "The kneeling woman on her marble block is missing"
       }
     }
   }

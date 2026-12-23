@@ -28385,6 +28385,30 @@
       "worst": "A smeared noise instead of setts"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The kneeling woman, her marble block and the pedestal, the centre of the photograph, are missing",
+     "The well is a smooth drum with blurred painted veins and no carving, on a stepped brick base the photograph does not show",
+     "The curtain hem behind the windows is jagged like stairs, and the glass is one flat royal blue",
+     "The plaster is blank and even, the cornice sharp as a ruler",
+     "The red-leaved edging looks like paper cut-outs with stray white flowers on it, and the bushes are loose where the photograph has clipped balls",
+     "The road is a noisy smear without setts, tram tracks or drain"
+    ],
+    "holds": "White sunlit walls against clear shade, the corner of the roof in view, a dense band of white flowers and a continuous red edging"
    }
   ],
   "pictures": []
