@@ -733,7 +733,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beau
 6. The paving is a smear without joints
 7. The medallion's relief is melted
 
-**Next:** A hard black upright line runs down the curved wall of the British pavilion.
+**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours is greyer now, but its shade is still too dark.
 
 ## CNAM-II-80
 
@@ -1147,7 +1147,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | 03 | fail | fail | coarse steps in the opening of the tower, spiky tiles |
 | 04 | fail | fail | one thicket for four layers |
 
-**Next:** The garden in front is one thicket. The photograph has rose trees, a dark hedge, low pale planting and a broad clipped edge.
+**Next:** The walls are clean, bright white in the photograph and speckled grey here.
 
 ## A47100
 

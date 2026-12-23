@@ -7650,5 +7650,41 @@
       "name": "Bush and flower bed in front",
       "box": [0.4, 0.68, 0.98, 0.98]
     }
+  ],
+  "A45681S": [
+    {
+      "name": "Poznań panel",
+      "check": "Keys, crown and letters of the shield cut crisply, pale stems in fives, dark ground",
+      "box": [0.63, 0.1, 0.98, 0.92],
+      "walk": 2.5
+    },
+    {
+      "name": "Wilno panel",
+      "check": "Saint Christopher in the pointed oval, crossed bands of stems, celadon leaves",
+      "box": [0.39, 0.27, 0.6, 0.93],
+      "walk": 2.5
+    },
+    {
+      "name": "Lwów panel",
+      "check": "Lion and shield, arches of fine stripes",
+      "box": [0.28, 0.37, 0.38, 0.87],
+      "walk": 2.5
+    },
+    {
+      "name": "End panel",
+      "box": [0.03, 0.44, 0.28, 0.88],
+      "walk": 2.5
+    },
+    {
+      "name": "Lamps and beams",
+      "check": "Frosted bowls in brass rings on a pale ceiling between square beams",
+      "box": [0.03, 0.03, 0.62, 0.45]
+    },
+    {
+      "name": "Benches and floor",
+      "check": "Oak planks on curled white consoles, polished grey strips of stone",
+      "box": [0.03, 0.8, 0.62, 0.96],
+      "walk": 2
+    }
   ]
 }

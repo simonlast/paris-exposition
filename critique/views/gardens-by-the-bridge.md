@@ -302,7 +302,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 6. The shaft is plastic-clean and its rosettes swirl like pinwheels
 7. A gold figure at the far left, a blue-green statue at the right and an orange bed are not in the photograph
 
-**Next:** Both tubs still spill over parts of their zigzag band. In the photograph most of it is clear.
+**Next:** Both tubs spill low over their zigzag band, and their flowers stand closer together. In the photograph the band is clear and more leaves show between the heads.
 
 ## A47095
 
@@ -649,7 +649,7 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2.5 · beau
 | 03 | fail | fail | cut-sheet edge of the wall, blank black base |
 | 04 | fail | fail | bare paving for hedge and chairs |
 
-**Next:** A tall hedge stands across the front here, with crooked rows of chairs before it. We have the open front and the clipped trees in tubs of A47152S, from October.
+**Next:** Rows of folding chairs stand before the hedge in the photograph.
 
 ## A45499S
 

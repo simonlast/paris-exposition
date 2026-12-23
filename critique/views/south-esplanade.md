@@ -490,7 +490,7 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · beau
 5. The star in the paving is far crisper than on the plate
 6. A short dipping bench stands where the plate has a long, low, curved kerb
 
-**Next:** The walls are dull beside very bright paving. In the photograph they are close in tone.
+**Next:** The hedges grow too thick over the water. The photograph shows water between dark leaves and tiles.
 
 ## A47087S
 
@@ -534,7 +534,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 5. The hedge stops and leaves a gap to the road, and the slim conical yew by the pole is missing
 6. The medallion is soft, with a cartoon face
 
-**Next:** The light is grey. The photograph is bright, with nearly white walls in soft light.
+**Next:** The groups between the urn and La Maîtrise differ.
 
 ## A47976
 
@@ -1504,7 +1504,7 @@ layout 2 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · be
 5. The paving is a crazy pattern where the plate shows plain pale ground
 6. A bush and a large blue jar stand near at the left, and the flagpole is missing
 
-**Next:** The medallion and the stone beasts are too smooth.
+**Next:** The wine tower stands about 3 m too far to one side and is about 2.5 m too low.
 
 ## A47088S
 
@@ -2517,7 +2517,7 @@ layout 1.5 · shape 2 · art 1.5 · materials 2 · planting 1.5 · light 2 · be
 6. The fruit on the urns looks like piped icing
 7. The bicycle is cut off by the edge of the picture, and a red flag stands at the right that the plate has not
 
-**Next:** The low dome on top is dark grey. The photograph has it nearly white.
+**Next:** The scrolled metal panels are thicker than the thin, crisp ones of the photograph.
 
 ## A45578S
 
@@ -3299,7 +3299,7 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 2 · light 2.5 · be
 5. The mirror in the pool is nearly black, with a wavy cut-off edge
 6. The vase carries stuck-on scales, and the cream edge of the beds is too bright and even
 
-**Next:** The wall round the court is far too dark. In the photograph it is white, and the paintings are light.
+**Next:** The niches in the wall are empty. The photograph shows a bronze in each.
 
 ## A47973
 
@@ -3649,7 +3649,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 3 · beauty
 | 05 | fail | fail | swollen lawn, ranks of like chairs |
 | 06 | fail | fail | a black dome with a ball for a cast fountain |
 
-**Next:** The tap in front is a plain dark dome. The photograph shows a cast body with a spout, a cup and a stepped stone base.
+**Next:** The low stepped white building and the red columns at the right are simpler than in the photograph.
 
 ## A45579S
 

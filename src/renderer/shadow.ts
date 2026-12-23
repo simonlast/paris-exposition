@@ -365,7 +365,7 @@ const steps = sunEdges.map(({ radius }, i) => (radius - (i ? sunEdges[i - 1].rad
 // The part of the sun that such a roof lets through as a beam. The rest it scatters, and
 // the traced light holds that. In A45684S a panel in the patch is about two and a half
 // times as light as its twin in the shade, never white.
-const beams: Record<string, number> = { 'Polish painted hall': 0.24 }
+const beams: Record<string, number> = { 'Polish painted hall': 0.19 }
 function throughGlass() {
   const rooms = grid.rooms.flatMap(({ name, at, turn, size }) => {
     if (!beams[name]) return []
@@ -383,6 +383,14 @@ function throughGlass() {
 }
 
 const sunShadow = `
+  // Leaves set fewer. Their own texture hides the grain, and their normals
+  // are those of the crown, so they keep to a plain step off the leaf.
+  #ifdef SUN_TAPS
+  #define SUN_STEP 1.
+  #else
+  #define SUN_TAPS 16
+  #define SUN_STEP 0.
+  #endif
   // The card shades pixels in blocks of two by two, and a derivative is the
   // difference within a block. Each corner takes its own quarter of the samples,
   // and the block then shares the mean. A turn that varied across the screen
@@ -409,9 +417,14 @@ const sunShadow = `
   // Only the crisp map deals its samples out over a block. Each pixel reads the map of
   // the site in full, and the mean would cut that shadow into squares of two by two.
   // Where the ground runs away from the eye, a block covers a stripe of ground, and its
-  // mean would draw the edge of a shadow in steps.
+  // mean would draw the edge of a shadow in steps. With 16 samples or more each pixel has
+  // enough of its own, the same for all, and an edge runs through the blocks as a line.
   float sharedSun(float far,float lit,float v,float run){
-    return mix(litMean(lit,v),v,max(smoothstep(.6,1.,far),smoothstep(.3,.6,run)));
+    #if SUN_TAPS<16
+      return mix(litMean(lit,v),v,max(smoothstep(.6,1.,far),smoothstep(.3,.6,run)));
+    #else
+      return v;
+    #endif
   }
   // A coat of varnish has a normal of its own, so it always asks.
   float facesSun(float facing){
@@ -421,14 +434,6 @@ const sunShadow = `
       return facing>0. ? 1. : 0.;
     #endif
   }
-  // Leaves set fewer. Their own texture hides the grain, and their normals
-  // are those of the crown, so they keep to a plain step off the leaf.
-  #ifdef SUN_TAPS
-  #define SUN_STEP 1.
-  #else
-  #define SUN_TAPS 16
-  #define SUN_STEP 0.
-  #endif
   // Metres towards the sun that the surface answers for itself. A leaf knows the
   // shade of its own crown, and the map holds that crown again.
   #ifdef SUN_CLEAR
@@ -458,7 +463,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
     // A pixel that covers a long strip keeps its own light, see sharedSun. All four then
     // take the same samples, or patches of sun come out woven.
-    float corner=length(stretch.xy)<.25*shadowSpan.x ? quadCorner() : 0.;
+    float corner=SUN_TAPS<16&&length(stretch.xy)<.25*shadowSpan.x ? quadCorner() : 0.;
     float a=.39+.3927*corner;
     vec2 k=vec2(cos(a),sin(a)),j=vec2(-k.y,k.x);
     vec2 r=shadowSpan.x*vec2(.07);
@@ -487,7 +492,14 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       return low.y*(low.x*texture(map,vec3(p,s.z))+high.x*texture(map,vec3(q.x,p.y,s.z)))
         +high.y*(low.x*texture(map,vec3(p.x,q.y,s.z))+high.x*texture(map,vec3(q,s.z)));
     }
+    #ifdef SUN_CARVED
+    // A carved face turns away within the width of the disc. Its plane would run far up
+    // towards the eave that shades it, and a step off the face goes another way at every
+    // pixel. Both cut the edge of the shadow into a comb. So it steps towards the sun.
+    s.z-=1.5*wide*shadowSpan.y;
+    #else
     s+=SUN_STEP*lift*max(0.,wide-clear);
+    #endif
     // Along the eye's line the samples run the length of the pixel. Leaves take a disc.
     r=vec2(max(least,max(wide,SUN_STEP*pixel)*shadowSpan.x));
     // Every sample is compared with the depth of the face at that spot, so a
@@ -498,19 +510,38 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     // drew a strip of light down the corner. There the small disc stays level.
     vec3 along=(1.-SUN_STEP)*(1.-room)*stretch;
     vec2 slope=(1.-SUN_STEP)*(1.-room)*shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
-    // Each corner has a full disc of its own, turned and shifted to fall
-    // between the samples of the others.
-    a=vec4(0.,1.9,.95,2.85)[int(corner)];
-    float shift=vec4(.125,.625,.375,.875)[int(corner)];
-    k=vec2(cos(a),sin(a));
     float light=0.;
-    for(int i=0;i<SUN_TAPS;i++){
-      vec2 off=sqrt((float(i)+shift)/float(SUN_TAPS))*r*k;
-      vec3 run=along*(2.*fract(float(i)*.618+shift)-1.);
-      light+=texture(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z));
-      k=k*-.73737+vec2(-k.y,k.x)*.67549;
-    }
-    return light/float(SUN_TAPS);
+    #if SUN_TAPS<16
+      // Each corner has a full disc of its own, turned and shifted to fall
+      // between the samples of the others.
+      a=vec4(0.,1.9,.95,2.85)[int(corner)];
+      float shift=vec4(.125,.625,.375,.875)[int(corner)];
+      k=vec2(cos(a),sin(a));
+      for(int i=0;i<SUN_TAPS;i++){
+        vec2 off=sqrt((float(i)+shift)/float(SUN_TAPS))*r*k;
+        vec3 run=along*(2.*fract(float(i)*.618+shift)-1.);
+        light+=texture(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z));
+        k=k*-.73737+vec2(-k.y,k.x)*.67549;
+      }
+      return light/float(SUN_TAPS);
+    #else
+      // A spiral of 48, every third first. In plain sun or shade these agree and are
+      // enough. In the soft rim all are taken, or a gap between leaves the size of a
+      // hand falls apart into a rosette of dots.
+      for(int turn=0;turn<3;turn++){
+        a=2.39996*float(turn);
+        k=vec2(cos(a),sin(a));
+        for(int i=0;i<16;i++){
+          float at=float(3*i+turn);
+          vec2 off=sqrt((at+.5)/48.)*r*k;
+          vec3 run=along*(2.*fract(at*.618)-1.);
+          light+=texture(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z));
+          k=k*.60847+vec2(-k.y,k.x)*.79358;
+        }
+        if(turn==0&&(light<.01||light>15.99))return light/16.;
+      }
+      return light/48.;
+    #endif
   }
 `
 
