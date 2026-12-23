@@ -829,7 +829,9 @@ async function profile() {
   const at = await servers('speed')
   report.profile = {}
   const text = []
-  for (const side of [sides.old, sides.new]) {
+  // Today's drawing changes little, so --sides=new saves half of the wait.
+  const which = option('sides')?.split(',') ?? ['old', 'new']
+  for (const side of [sides.old, sides.new].filter((s) => which.includes(s.side))) {
     const browser = await launch()
     try {
       const { page } = await open(browser, at[side.side].base, side)
