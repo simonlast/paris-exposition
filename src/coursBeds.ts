@@ -90,7 +90,7 @@ export function coursBeds() {
       const plants: Seedling[] = [0, 1].map((i) => ({
         x: x + 0.05 * (i - 0.5),
         y,
-        z: 1.5,
+        z: 1.68,
         size: 0.85,
         height: 0.7 + 0.15 * mixed(i + s),
         turn: 2.6 * i + s,
@@ -105,7 +105,7 @@ export function coursBeds() {
           return {
             x: x + 0.12 * Math.cos(a),
             y: y + 0.07,
-            z: 1.5 + 0.12 * Math.sin(a),
+            z: 1.68 + 0.12 * Math.sin(a),
             size: 0.5,
             height: 0.55 + 0.5 * mixed(i + 11 * s),
             turn: a * 3,

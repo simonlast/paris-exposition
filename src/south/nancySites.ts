@@ -3,7 +3,7 @@
 // (median 1.5 to 4 px at 2000 px). The air photograph sets the size and place.
 // The two long fronts are alike, and so are the two wings.
 export const nancy = {
-  x: 23.49,
+  x: 22.94,
   z: 392,
   // Front of the four pylons from the middle, their sides and head.
   front: 8.715,

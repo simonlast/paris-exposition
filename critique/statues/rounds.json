@@ -57,7 +57,6 @@
   },
   "alpes-grapes": {
     "shape": "18fb49890365e185",
-    "before": "18fb49890365e185",
     "verdict": "pass",
     "bad": 1.5,
     "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
@@ -72,7 +71,8 @@
         18
       ]
     },
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "before": "18fb49890365e185"
   },
   "alpes-roses": {
     "shape": "fc097bfa7ff8cbf3",
@@ -372,32 +372,32 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "7952ff219cd1f47b",
-    "excepted": "7952ff219cd1f47b",
+    "shape": "cc3bf12e823117c2",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "6: smooth blank heads in the seated group beside sharply carved dancers. 3.5 on its sheet",
+    "worst": "in the court: the reclining child's head is a cap and its limb ends in a paddle, the far-left heads fuse, soft ripples in hill and cloth. Blind pair there, new against present: 2.5 against 4.5",
     "date": "2026-12-23",
     "human": true,
+    "relief": true,
     "ratios": {
       "plate": "bernard-danse-nantes",
       "head": [
-        15.2,
+        15.3,
         15.2
       ],
       "headWidth": [
-        13,
-        13.7
+        11.0,
+        10.8
       ]
     },
     "instead": {
-      "shape": "flat picture lifted from A46160, public/paintings/bernard-left.webp until release 31",
-      "bad": 3.5
-    }
+      "shape": "7952ff219cd1f47b",
+      "bad": 4.5
+    },
+    "excepted": "7952ff219cd1f47b"
   },
   "bernard-middle": {
     "shape": "fb014098dfd32946",
-    "excepted": "fb014098dfd32946",
     "verdict": "pass",
     "bad": 1,
     "worst": "15: the hand on the partner's back is a fingerless mitten",
@@ -413,101 +413,106 @@
         12.9,
         12.8
       ]
-    }
+    },
+    "excepted": "fb014098dfd32946"
   },
   "bernard-right": {
-    "shape": "7636547971db5a29",
-    "excepted": "7636547971db5a29",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "15: the pair behind the middle dancer have slab skirts and hollow faces, the right end is bare. 2.5 on its sheet",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "bernard-danse-nantes",
-      "head": [
-        11.8,
-        12.0
-      ],
-      "headWidth": [
-        12.9,
-        13.4
-      ]
-    },
-    "instead": {
-      "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
-      "bad": 4
-    }
-  },
-  "bernard-round-left": {
-    "shape": "f9b3121f75eb5499",
-    "excepted": "f9b3121f75eb5499",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "14: the musicians' heads are blank and their bodies run together",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "nav-4D28255",
-      "head": [
-        13.7,
-        13.95
-      ],
-      "headWidth": [
-        13.7,
-        14.4
-      ]
-    },
-    "instead": {
-      "shape": "flat figures drawn in code",
-      "bad": 4
-    }
-  },
-  "bernard-round-middle": {
-    "shape": "075e6a912638639e",
-    "excepted": "075e6a912638639e",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "15: faces and hands are smeared",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "nav-4D28255",
-      "head": [
-        13.7,
-        13.95
-      ],
-      "headWidth": [
-        13.7,
-        14.4
-      ]
-    },
-    "instead": {
-      "shape": "flat figures drawn in code",
-      "bad": 4
-    }
-  },
-  "bernard-round-right": {
-    "shape": "a80023b4d17b93ec",
-    "excepted": "a80023b4d17b93ec",
+    "shape": "2991d2a4c7184309",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: the two women at the right have no eyes",
+    "worst": "in the court: the seated man's arms and the hands at the chest are hard to read, the standing pair's faces a little like masks, three children knotted. Blind pair there, new against present: 2.5 against 3.5",
     "date": "2026-12-23",
     "human": true,
+    "relief": true,
     "ratios": {
-      "plate": "nav-4D28255",
+      "plate": "bernard-danse-marble",
       "head": [
-        13.7,
-        13.95
+        13.0,
+        13.1
       ],
       "headWidth": [
-        13.7,
-        14.4
+        10.5,
+        10.3
       ]
     },
     "instead": {
-      "shape": "flat figures drawn in code",
+      "shape": "7636547971db5a29",
+      "bad": 3.5
+    },
+    "excepted": "7636547971db5a29"
+  },
+  "bernard-round-left": {
+    "shape": "38f3e25fa138f922",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: the standing woman's chest is flat with a hard ledge below it, and the neighbour's raised hands have no fingers",
+    "date": "2026-12-23",
+    "human": true,
+    "instead": {
+      "shape": "f9b3121f75eb5499",
+      "bad": 4.5
+    },
+    "relief": true
+  },
+  "bernard-round-middle": {
+    "shape": "8a9f31419f9e1277",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "15: the cymbal player's face is broken by gouges round eye and mouth, and the winged dancer's body is flat",
+    "date": "2026-12-23",
+    "human": true,
+    "instead": {
+      "shape": "075e6a912638639e",
+      "bad": 3.5
+    },
+    "relief": true
+  },
+  "bernard-round-right": {
+    "shape": "3b57700d1c377758",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "14: the second dancer's eye is a dark hole and her far hand a mitten, the women behind have scarred chests, the children are melted",
+    "date": "2026-12-23",
+    "human": true,
+    "instead": {
+      "shape": "a80023b4d17b93ec",
+      "bad": 3.5
+    },
+    "relief": true
+  },
+  "classe-seven-left": {
+    "shape": "5a6f2002dbc142a1",
+    "verdict": "fail",
+    "bad": 1.5,
+    "worst": "10: her right side drops to the ground as a streaked wall, the seated head is a blank ball, raised hands without fingers. 2.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47983",
+      "head": [
+        17.1,
+        16.6
+      ],
+      "headWidth": [
+        12.7,
+        12.9
+      ]
+    },
+    "instead": {
+      "shape": "flat picture, public/paintings/classe-7-left.webp until release 33",
+      "bad": 3
+    }
+  },
+  "classe-seven-right": {
+    "shape": "ec7de5c8b8db5cc8",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "7: the big body at the left is a blank slab, the leaves are gouges. 3 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat picture, public/paintings/classe-7-right.webp until release 33",
       "bad": 4
     }
   },
@@ -857,78 +862,6 @@
     "ornament": true,
     "date": "2026-12-23"
   },
-  "nancy-mill": {
-    "shape": "1c75cf33f9b13386",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "15: small head on the kneeling man's round back, which is the plate's own; faces are blank wedges. 3 on its sheet",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "ratios": {
-      "plate": "A47973",
-      "head": [
-        14.6,
-        15.2
-      ],
-      "headWidth": [
-        12.3,
-        12.0
-      ]
-    },
-    "instead": {
-      "shape": "flat picture lifted from A47973 until release 33",
-      "bad": 3
-    }
-  },
-  "nancy-pylon-left": {
-    "shape": "ea2d4c7c66c5d2fa",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
-    "date": "2026-12-23",
-    "ornament": true,
-    "instead": {
-      "shape": "flat blurred picture lifted from A46213S until release 33",
-      "bad": 4
-    }
-  },
-  "nancy-pylon-right": {
-    "shape": "34ea2f1a065392d1",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
-    "date": "2026-12-23",
-    "ornament": true,
-    "instead": {
-      "shape": "flat blurred picture lifted from A46213S until release 33",
-      "bad": 4
-    }
-  },
-  "nancy-workers": {
-    "shape": "6dbaa77a68868c4b",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "walk: trousers and backs look inflated, faces are blank wedges under their caps. 3 on its sheet, for the round back of the kneeling man, which is the plate's own",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "ratios": {
-      "plate": "A47973",
-      "head": [
-        14.6,
-        15.2
-      ],
-      "headWidth": [
-        12.3,
-        12.0
-      ]
-    },
-    "instead": {
-      "shape": "flat picture lifted from A47973 until release 33",
-      "bad": 3
-    }
-  },
   "nympheas-girl": {
     "shape": "f1d5e32c2a0a1358",
     "verdict": "fail",
@@ -939,7 +872,6 @@
   },
   "petit-lance": {
     "shape": "83fd45330b914b25",
-    "before": "83fd45330b914b25",
     "verdict": "pass",
     "bad": 2.5,
     "worst": "16: from her right the face is a smeared edge without readable eye or mouth. No joint fault, ranked above the mother and child",
@@ -954,7 +886,8 @@
         19.5,
         19.6
       ]
-    }
+    },
+    "before": "83fd45330b914b25"
   },
   "petit-tympanum-high": {
     "shape": "10f11ae3bd0b62fe",
@@ -1032,5 +965,125 @@
     "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
+  },
+  "dutch-west": {
+    "shape": "bea64a0710a519a9",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3,
+    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-west.webp, a flat picture",
+      "bad": 3.5
+    },
+    "ratios": {
+      "plate": "A46154, percent of crown to hem, read by eye",
+      "head": [
+        18.5,
+        19.1
+      ],
+      "headWidth": [
+        27.1,
+        27.9
+      ]
+    },
+    "relief": true
+  },
+  "dutch-east": {
+    "shape": "45123829db67a9cb",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3.5,
+    "worst": "1: the long arm sinks into lumpy ground",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-east.webp, a flat picture",
+      "bad": 4.5
+    },
+    "ratios": {
+      "plate": "A47175S, left head in percent of the panel, read by eye",
+      "head": [
+        9.9,
+        10.1
+      ],
+      "headWidth": [
+        10.7,
+        11.3
+      ]
+    },
+    "relief": true
+  },
+  "nancy-mill": {
+    "shape": "1c75cf33f9b13386",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: small head on the kneeling man's round back, which is the plate's own; faces are blank wedges. 3 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47973",
+      "head": [
+        14.6,
+        15.2
+      ],
+      "headWidth": [
+        12.3,
+        12.0
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A47973 until release 33",
+      "bad": 3
+    }
+  },
+  "nancy-pylon-left": {
+    "shape": "ea2d4c7c66c5d2fa",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat blurred picture lifted from A46213S until release 33",
+      "bad": 4
+    }
+  },
+  "nancy-pylon-right": {
+    "shape": "34ea2f1a065392d1",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat blurred picture lifted from A46213S until release 33",
+      "bad": 4
+    }
+  },
+  "nancy-workers": {
+    "shape": "6dbaa77a68868c4b",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "walk: trousers and backs look inflated, faces are blank wedges under their caps. 3 on its sheet, for the round back of the kneeling man, which is the plate's own",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47973",
+      "head": [
+        14.6,
+        15.2
+      ],
+      "headWidth": [
+        12.3,
+        12.0
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A47973 until release 33",
+      "bad": 3
+    }
   }
 }

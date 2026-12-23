@@ -74,6 +74,7 @@ import { courtHeight } from './south/courtSites.ts'
 import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
+import { lawnHeight, lawnRoom } from './lawnGround.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -344,6 +345,10 @@ const british = places.find((p) => p.ref === '76' && p.w > 40)!
 const belgianSite = places.find((p) => p.ref === '75')!
 export const belgianSteps = {
   front: belgianSite.w / 2,
+  // The tower was measured on A47136S, and one plate cannot tell its size from its distance.
+  // A45563S, taken from behind, shows its north edge over the roof of Limoges. So it is drawn
+  // 5 percent smaller and as much nearer to that camera, which sees no difference.
+  tower: { x: 1.67, y: 0.1, z: 1.55, scale: 0.95 },
   count: 5,
   tread: 0.46,
   rise: 0.14,
@@ -357,6 +362,28 @@ export const belgianSteps = {
   lamp: { x: 20.5, z: 0.68 },
   lantern: { x: 15, z: -9.2 },
   gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
+}
+// The stand for visits of Paris, in Belgium's frame: x to the south, z towards the
+// avenue, from the middle of the pier under its mast. Belgium stands wider here than on
+// the plan, 21.8 m against about 16, and A47136S was fitted to that width. `x`, `z` and
+// `scale` put the stand where that photograph shows it. On the plan and from the air it
+// is at (39.7, -114.6) with a scale of 1. See docs/places/cours-la-reine.md.
+export const visitStand = {
+  x: 19.2,
+  z: -18.5,
+  scale: 1.19,
+  room: { from: 1, to: 3.5, half: 1.15 },
+  // Outline of the roof, blunt towards the avenue.
+  roof: [
+    [-1.45, -3.85],
+    [-1.5, 0],
+    [-1.3, 0.5],
+    [-0.65, 0.75],
+    [0.65, 0.75],
+    [1.3, 0.5],
+    [1.5, 0],
+    [1.45, -3.85],
+  ],
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -739,6 +766,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       return true
     if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
     if (Math.hypot(across - lantern.x, depth + lantern.z) < 0.2 + pad) return true
+    // The visits stand: its pier, then its room.
+    const { scale, room } = visitStand
+    const away = (depth + visitStand.z) / scale,
+      aside = Math.abs(across - visitStand.x) / scale,
+      near = pad / scale
+    if (Math.abs(away) < 0.48 + near && aside < 0.37 + near) return true
+    if (away > room.from - near && away < room.to + near && aside < room.half + 0.12 + near) return true
     const half =
       depth < -sideWing.front - pad
         ? 4.75
@@ -859,7 +893,8 @@ export const galleryHedges = [
   { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
   { x: 32.3, w: 1.05, from: 396.4, to: 415 },
 ] as const
-// Ground with nothing standing on it, in the fair or beyond.
+// Ground with nothing standing on it, in the fair or beyond. Trees are planted by
+// this too, so whole gardens count as taken. Visitors go by `walkable`.
 export function clearGround(x: number, z: number) {
   const hall = inVitrail(x, z)
   if (hall !== undefined) return hall
@@ -1029,23 +1064,28 @@ function near(x: number, z: number) {
   }
   return found
 }
-// Where a visitor can stand. Beyond the fence the city is only scenery.
-export const walkable = (x: number, z: number) => inFair(x, z) && (clearGround(x, z) || quayRoom(x, z))
+// Where a visitor can stand. Beyond the fence the city is only scenery. On a lawn
+// only what grows or stands there is in the way, never the outline of its plot.
+const room = (x: number, z: number) => lawnRoom(x, z) ?? (clearGround(x, z) || quayRoom(x, z))
+export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.
-export function standHeight(x: number, z: number) {
+export const standHeight = (x: number, z: number) => lawnHeight(x, z) ?? pavedHeight(x, z)
+// The same without the turf.
+export function pavedHeight(x: number, z: number) {
   const quay = quayHeight(x, z)
   return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
 }
 // Under both ends of the bridge a passage joins the quays, so one place has two
 // floors there. `low` is on a visitor who is on the lower one.
 export type Spot = { x: number; z: number; low?: boolean }
-export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
+export const floorAt = ({ x, z, low }: Spot) =>
+  (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
 // The floor that a stride leads to. Steps are at most 32 cm, higher edges are walls.
 export function foothold(from: Spot, x: number, z: number): Spot | undefined {
   if (!inFair(x, z)) return
   const here = floorAt(from)
-  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
+  if (room(x, z) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
   if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 0.45) return { x, z, low: true }
 }
 // Resolve oblique contact in rail coordinates. A world-axis slide can get

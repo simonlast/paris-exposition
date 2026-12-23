@@ -24,6 +24,8 @@
   "CNAM-II-42": ["cnum/CNAM-II-42.jpg", [0, 0, 623, 880]],
   "CNAM-II-55": ["cnum/CNAM-II-55.jpg", [0, 0, 880, 630]],
   "CNAM-II-60": ["cnum/CNAM-II-60.jpg", [0, 0, 880, 635]],
+  "CNAM-II-4": ["cnum/CNAM-II-4.jpg", [0, 13, 880, 649]],
+  "CNAM-II-8": ["cnum/CNAM-II-8.jpg", [0, 0, 880, 586]],
   "CNAM-II-65": ["cnum/CNAM-II-65.jpg", [0, 0, 880, 632]],
   "CNAM-II-69": ["cnum/CNAM-II-69.jpg", [0, 0, 960, 686]],
   "CNAM-II-73": ["cnum/CNAM-II-73.jpg", [0, 0, 616, 880]],
@@ -32,6 +34,7 @@
   "CNAM-II-94": ["cnum/CNAM-II-94.jpg", [0, 0, 652, 880]],
   "CNAM-II-25": ["cnum/CNAM-II-25.jpg", [0, 5, 617, 880]],
   "CNAM-II-75": ["cnum/CNAM-II-75.jpg", [0, 6, 617, 880]],
+  "RP-F-2012-96-155": ["rijks/RP-F-2012-96-155.jpg", [83, 60, 1729, 1106]],
   "RP-F-2012-96-156": ["rijks/RP-F-2012-96-156.jpg", [48, 38, 1134, 1792]],
   "RP-F-2012-96-158": ["rijks/RP-F-2012-96-158.jpg", [10, 10, 1136, 1600]]
 }

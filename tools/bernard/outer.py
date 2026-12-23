@@ -1,9 +1,11 @@
-"""The outer panels: the Nantes figures laid on the places A46160 gives them.
+"""The outer panels: the Nantes figures laid on the places A46160 gives them. Since 23 December marble.py carves both
+panels from the marble and takes only the plaster's depth from here.
 
 python tools/bernard/outer.py left|right, in the folder nantes.py wrote to. The left one also wants
 old-left.png, the panel as tools/bernard_court.py lifts it from A46160, for the rock and the second
 child, which no other picture shows. Writes <name>-panel.npz for tools/sculpture/panel.py,
-<name>-tone.png and <name>-look.png."""
+<name>-tone.png and <name>-look.png. The panels are packed with --faces 40000 --far 3000 --map 2048
+--depth 1.25 --back 0.005."""
 
 import sys
 from pathlib import Path
@@ -151,50 +153,73 @@ if __name__ == '__main__':
         A = lay('s3', 6, 110, aff(5.25, 75, 345, 5.18, 57, 53, 6))
         B = lay('s4', 270, 408, aff(5.39, 287, 655, 5.1, 57, 62, 270))
         # The rock and the second child stand only in A46160: traced there, in panel units of 1/280 m.
-        G = [
+        # She kneels against it, head bowed over her drawn-up knee.
+        child = [
             (
-                22,
+                40,
                 [
-                    (395, 341),
-                    (418, 311),
-                    (476, 291),
-                    (535, 278),
-                    (576, 264),
-                    (611, 264),
-                    (657, 278),
-                    (751, 288),
-                    (751, 589),
-                    (395, 589),
+                    (498, 402),
+                    (478, 422),
+                    (458, 446),
+                    (446, 474),
+                    (448, 504),
+                    (462, 530),
+                    (484, 545),
+                    (512, 543),
+                    (516, 515),
+                    (500, 490),
+                    (496, 462),
+                    (506, 436),
                 ],
             ),
-            (36, [(532, 361), (548, 321), (581, 300), (634, 286), (751, 294), (751, 589), (552, 589), (567, 449), (536, 396)]),
-            (
-                48,
-                [
-                    (487, 408),
-                    (505, 399),
-                    (523, 408),
-                    (517, 431),
-                    (501, 444),
-                    (493, 461),
-                    (498, 490),
-                    (508, 519),
-                    (505, 540),
-                    (479, 540),
-                    (460, 519),
-                    (441, 490),
-                    (445, 469),
-                ],
-            ),
-            (56, [(496, 406), (512, 397), (529, 404), (538, 421), (533, 435), (521, 438), (504, 433), (494, 420)]),
-            (54, [(493, 450), (507, 447), (524, 472), (531, 495), (521, 497), (505, 479), (496, 465)]),
-            (58, [(523, 448), (536, 449), (542, 465), (536, 477), (526, 468)]),
-            (50, [(498, 520), (529, 515), (548, 525), (565, 520), (588, 534), (548, 542), (505, 542)]),
+            (46, [(474, 520), (498, 508), (530, 512), (560, 520), (588, 535), (572, 544), (530, 547), (488, 547)]),
+            (50, [(496, 520), (508, 496), (528, 470), (541, 466), (548, 478), (540, 502), (526, 528), (506, 536)]),
+            (54, [(486, 446), (500, 440), (512, 462), (532, 474), (545, 468), (548, 480), (532, 490), (508, 482), (492, 466)]),
+            (58, [(500, 398), (518, 394), (533, 404), (539, 422), (533, 440), (518, 446), (502, 438), (494, 418)]),
         ]
-        R = forms.facing(cv2.GaussianBlur(cv2.resize(forms.heights((588, 1280), 1, G), (W, H)), (0, 0), 2.2), 4.57 / W)
+        back = [
+            (395, 345),
+            (410, 318),
+            (440, 304),
+            (490, 294),
+            (540, 281),
+            (580, 266),
+            (611, 262),
+            (660, 276),
+            (751, 287),
+            (780, 589),
+            (395, 589),
+        ]
+        front = [
+            (541, 352),
+            (552, 326),
+            (580, 302),
+            (612, 291),
+            (645, 287),
+            (751, 297),
+            (780, 589),
+            (470, 589),
+            (505, 500),
+            (536, 420),
+        ]
         q = plate('left')
         q = cv2.GaussianBlur(q, (0, 0), 2)
         d = (q - bl(q, 60)) / 255
+        stone = np.zeros((H, W), 'f4')
+        for height, wide, p in ((28, 45, back), (54, 80, front)):
+            m = np.zeros((H, W), 'u1')
+            cv2.fillPoly(m, [np.int32(np.float32(p) * S)], 1)
+            r = np.clip(cv2.distanceTransform(m, cv2.DIST_L2, 5) / (wide * S), 0, 1)
+            r = np.sqrt(1 - (1 - r) ** 2)
+            stone = np.maximum(stone, height * (m > 0) * (0.25 + 0.75 * r))
+        # The hollows of the rock are the dark places of A46160, evened: round the child and along the dancer.
+        # The edge of the eave's shadow (y 340 to 400) is light, not carving.
+        Y = np.arange(H)[:, None] / S
+        eave = 1 - np.exp(-(((Y - 370) / 28) ** 2))
+        stone += 170 * eave * np.clip(cv2.GaussianBlur(d, (0, 0), 5), -0.2, 0.04) * (stone > 0)
+        G = cv2.resize(forms.heights((588, 1280), 1, child), (W, H))
+        G = np.maximum(G, cv2.GaussianBlur(stone, (0, 0), 3).astype('f4') / 1000)
+        R = forms.facing(cv2.GaussianBlur(G, (0, 0), 2), 4.57 / W)
         T = np.clip(1 + d * 2.2, 0.5, 1.05).astype('f4')
         R = R.astype('f4')
         build(

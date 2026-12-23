@@ -17,7 +17,7 @@ const ornament =
   /^(arcade-fruit|petit-(fruit|band|arch|horn|crest)|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
 // Carving that a wall closes off behind. Seen from the front half only.
 const walls =
-  /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|bernard-|club-|nancy-|petit-|court-builder$|belgian-((craftsman|hooded|seated)$|front-))/
+  /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|bernard-|classe-|dutch-|club-|nancy-|petit-|court-builder$|belgian-((craftsman|hooded|seated)$|front-))/
 export const wall = (cast) => walls.test(cast)
 export const fingerprint = (cast) =>
   createHash('sha256')

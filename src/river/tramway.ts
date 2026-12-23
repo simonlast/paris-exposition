@@ -36,7 +36,8 @@ function mouth(x: number, toward: number, river: number) {
   // Ten metres of the covered way, with timber sides, then darkness.
   const deep = 10,
     x1 = x - toward * (deep / 2)
-  groundBox(x1, -10, -(a + river) / 2, deep, 10, a - river, 0xcdc8c1)
+  // Its face lies 5 cm behind that of the quay wall, or the two would flicker.
+  groundBox(x1, -10, -(a + river + 0.05) / 2, deep, 10, a - river - 0.05, 0xcdc8c1)
   box(x1, -9, -(a + b) / 2, deep, 9 + ledge - 0.1, b - a, gravel)
   box(x1, -0.9, -(a + b) / 2, deep, 0.89, b - a, 0x3a342d)
   for (const d of [a - 0.05, b + 0.05]) box(x1, ledge - 0.2, -d, deep, 5.6, 0.12, timber)

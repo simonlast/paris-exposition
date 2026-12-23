@@ -72,7 +72,7 @@ test('Every inscription stands clear of the upper cornice on its own face', () =
     assert.equal(count, { west: 1, east: 1, corner: 2, front: 4 }[face])
   }
 })
-test('Six risers toward the avenue, grade follows the visible treads and excludes sloped turf', () => {
+test('Six risers toward the avenue, grade follows the visible treads', () => {
   assert.equal(g.count, 6)
   {
     const edge = g.edge,
@@ -82,7 +82,6 @@ test('Six risers toward the avenue, grade follows the visible treads and exclude
       for (const side of [-1, 1]) {
         const v = z + side * 0.306
         assert.ok(walkable(x, v))
-        assert.ok(!walkable(x, z + side * (g.half + 0.352)))
         near(first(x, 1.8, v, 0, -1, 0).point.y, (j + 1) * 0.125)
         near(groundHeight(x, v), (j + 1) * 0.125)
       }

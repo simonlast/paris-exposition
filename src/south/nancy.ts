@@ -551,8 +551,8 @@ function hedges() {
     [N.z - 20.5, N.z - 1.9],
     [N.z + 1.9, N.z + 19.5],
   ]) {
-    lawn(33, (a + b) / 2, 1.55, b - a + 1.1)
-    privets(32.6, a, b, 1.5)
+    lawn(N.x + 9.51, (a + b) / 2, 1.55, b - a + 1.1)
+    privets(N.x + 9.11, a, b, 1.5)
   }
 }
 

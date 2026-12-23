@@ -13,6 +13,7 @@ import { spread } from '../signs/block.ts'
 import * as signs from '../signs/report.ts'
 import { solid } from '../signs/solid.ts'
 import { dice, fuse, hedge, blooms, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
+import { leafyMound } from '../flowerBeds.ts'
 import { fontaineGarden, museumGarden } from './jardins.ts'
 import { mix, noise } from './plumet.ts'
 import { laliqueDining } from './laliqueDining.ts'
@@ -343,10 +344,11 @@ function pavilionLalique() {
   })
   // Cones in the two re-entrant corners, over a kerbed strip.
   for (const s of both) {
-    planting('cone', s * (half + 1.55), 0.1, -1.05, 1.15, 3.35, 1.15)
+    planting('cone', s * (half + 1.55), 0.1, -1.05, 0.8, 3.3, 0.8)
     box(s * (half + W.out / 2), 0, -1.1, W.out - 0.1, 0.16, 1.9, 0x4a3b2a)
-    hedge(s * (half + W.out / 2), 0.1, -1.75, W.out - 0.3, 0.45, 0.5)
   }
+  // A dark round bush grows beside the left cone only. CNAM-II-33.
+  leafyMound('darkSprig', [-half - 2.45, 0.08, -0.95], [0.8, 0.8, 0.75], 33)
   // Low pale rail from the terrace toward the gallery.
   finish('paint', () => {
     const a = [4.98, 4.05],

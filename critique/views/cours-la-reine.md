@@ -45,7 +45,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
-**Next:** The iron of the doors is made of angular hooks, where the photograph has round spirals in groups of three.
+**Next:** The crowns are pale green against the sky. The photograph has them nearly black, and heavier at both sides.
 
 ## A45677
 
