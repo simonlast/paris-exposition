@@ -998,7 +998,7 @@ layout 3 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beau
 | Stone gables and low roof | fail | fail | A flat pale wall where the deep recess and round opening should be |
 | Porch to the road and turf | fail | fail | A blank grey wall closes the porch |
 
-**Next:** The piers look like bevelled tile. The photograph shows rough brick under thick limewash.
+**Next:** The porch is shallow and closed. The photograph shows a deep, dark entrance with lit glass behind.
 
 ## A45615S
 
