@@ -118,7 +118,7 @@ async function difference(images) {
   }, images)
 }
 try {
-  const sun = sunAt(169, 17, 48.863646, 2.313536, 4)
+  const sun = sunAt(240, 9, 48.863646, 2.313536, 4)
   const tileZ = (9 * Math.hypot(sun.x, sun.z) - 18 * sun.z) / -sun.x
   const failures = []
   for (const [name, x, z, yaw, pitch, lateral] of [
@@ -147,10 +147,10 @@ try {
   // Travel along the west side of the span. Start at the centre of the
   // 48 m light-space tile so its 9 m threshold is crossed between captures.
   const station = (distance) => (distance * Math.hypot(sun.x, sun.z) + 29 * sun.z) / -sun.x
-  await frame('span-start', -29, station(48), 48, 4, true)
+  await frame('span-start', -29, station(-48), 48, 4, true)
   const pair = []
   for (const offset of [-0.0003, 0.0003])
-    pair.push(await frame('span-' + offset, -29, station(57) + offset, 48, 4, true))
+    pair.push(await frame('span-' + offset, -29, station(-57) + offset, 48, 4, true))
   const span = await difference(pair)
   console.log('span', span)
   if (span.mean <= 0 || span.mean > 0.45 || span.percent > 0.7) failures.push('span')

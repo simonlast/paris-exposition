@@ -13,6 +13,8 @@
    "sculpture/africa-serpent-north-shade.webp",
    "sculpture/africa-serpent-south-normal.webp",
    "sculpture/africa-serpent-south-shade.webp",
+   "sculpture/africa-whale-normal.webp",
+   "sculpture/africa-whale-shade.webp",
    "sculpture/africa-elephant-normal.webp",
    "sculpture/africa-elephant-shade.webp",
    "sculpture/africa-hippo-normal.webp",
@@ -69,8 +71,10 @@
    "paintings/asie-porch.webp",
    "sculpture/asie-beast-normal.webp",
    "sculpture/asie-beast-shade.webp",
+   "sculpture/asie-beast-colour.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
+   "sculpture/asie-beast-south-colour.webp",
    "sculpture/asie-ridge-beast-normal.webp",
    "sculpture/asie-ridge-dragon-normal.webp",
    "sculpture/asie-ridge-sun-normal.webp",
@@ -79,6 +83,7 @@
    "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
+   "sculpture/asie-dragon-colour.webp",
    "sculpture/asie-fret-mid-normal.webp",
    "sculpture/asie-fret-mid-shade.webp",
    "sculpture/asie-fret-normal.webp",
@@ -87,10 +92,13 @@
    "sculpture/asie-fret-wide-shade.webp",
    "sculpture/asie-porch-middle-normal.webp",
    "sculpture/asie-porch-middle-shade.webp",
+   "sculpture/asie-porch-middle-colour.webp",
    "sculpture/asie-porch-north-normal.webp",
    "sculpture/asie-porch-north-shade.webp",
+   "sculpture/asie-porch-north-colour.webp",
    "sculpture/asie-porch-south-normal.webp",
-   "sculpture/asie-porch-south-shade.webp"
+   "sculpture/asie-porch-south-shade.webp",
+   "sculpture/asie-porch-south-colour.webp"
   ],
   "shows": "Indochina's east front, close to A45449."
  },
@@ -105,8 +113,10 @@
    "photos/A45446S.jpg",
    "sculpture/asie-beast-normal.webp",
    "sculpture/asie-beast-shade.webp",
+   "sculpture/asie-beast-colour.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
+   "sculpture/asie-beast-south-colour.webp",
    "sculpture/asie-ridge-beast-normal.webp",
    "sculpture/asie-ridge-dragon-normal.webp",
    "sculpture/asie-ridge-sun-normal.webp",
@@ -115,6 +125,7 @@
    "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
+   "sculpture/asie-dragon-colour.webp",
    "sculpture/asie-fret-mid-normal.webp",
    "sculpture/asie-fret-mid-shade.webp",
    "sculpture/asie-fret-normal.webp",
@@ -123,12 +134,16 @@
    "sculpture/asie-fret-wide-shade.webp",
    "sculpture/asie-porch-middle-normal.webp",
    "sculpture/asie-porch-middle-shade.webp",
+   "sculpture/asie-porch-middle-colour.webp",
    "sculpture/asie-porch-north-normal.webp",
    "sculpture/asie-porch-north-shade.webp",
+   "sculpture/asie-porch-north-colour.webp",
    "sculpture/asie-porch-south-normal.webp",
    "sculpture/asie-porch-south-shade.webp",
+   "sculpture/asie-porch-south-colour.webp",
    "sculpture/court-elephant-tusks-normal.webp",
-   "sculpture/court-elephant-tusks-shade.webp"
+   "sculpture/court-elephant-tusks-shade.webp",
+   "sculpture/court-elephant-tusks-tone.webp"
   ],
   "shows": "Indochina from the gate piers of the walk: a glazed elephant, jars, brick borders, benches and the lamp."
  },
@@ -140,8 +155,10 @@
    "paintings/asie-porch.webp",
    "sculpture/asie-beast-normal.webp",
    "sculpture/asie-beast-shade.webp",
+   "sculpture/asie-beast-colour.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
+   "sculpture/asie-beast-south-colour.webp",
    "sculpture/asie-ridge-beast-normal.webp",
    "sculpture/asie-ridge-dragon-normal.webp",
    "sculpture/asie-ridge-sun-normal.webp",
@@ -150,6 +167,7 @@
    "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
+   "sculpture/asie-dragon-colour.webp",
    "sculpture/asie-fret-mid-normal.webp",
    "sculpture/asie-fret-mid-shade.webp",
    "sculpture/asie-fret-normal.webp",
@@ -158,10 +176,13 @@
    "sculpture/asie-fret-wide-shade.webp",
    "sculpture/asie-porch-middle-normal.webp",
    "sculpture/asie-porch-middle-shade.webp",
+   "sculpture/asie-porch-middle-colour.webp",
    "sculpture/asie-porch-north-normal.webp",
    "sculpture/asie-porch-north-shade.webp",
+   "sculpture/asie-porch-north-colour.webp",
    "sculpture/asie-porch-south-normal.webp",
-   "sculpture/asie-porch-south-shade.webp"
+   "sculpture/asie-porch-south-shade.webp",
+   "sculpture/asie-porch-south-colour.webp"
   ],
   "shows": "Indochina's porch and north wing."
  },
@@ -178,8 +199,10 @@
    "photos/A45449.jpg",
    "sculpture/asie-beast-normal.webp",
    "sculpture/asie-beast-shade.webp",
+   "sculpture/asie-beast-colour.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
+   "sculpture/asie-beast-south-colour.webp",
    "sculpture/asie-ridge-beast-normal.webp",
    "sculpture/asie-ridge-dragon-normal.webp",
    "sculpture/asie-ridge-sun-normal.webp",
@@ -188,6 +211,7 @@
    "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
+   "sculpture/asie-dragon-colour.webp",
    "sculpture/asie-fret-mid-normal.webp",
    "sculpture/asie-fret-mid-shade.webp",
    "sculpture/asie-fret-normal.webp",
@@ -196,10 +220,13 @@
    "sculpture/asie-fret-wide-shade.webp",
    "sculpture/asie-porch-middle-normal.webp",
    "sculpture/asie-porch-middle-shade.webp",
+   "sculpture/asie-porch-middle-colour.webp",
    "sculpture/asie-porch-north-normal.webp",
    "sculpture/asie-porch-north-shade.webp",
+   "sculpture/asie-porch-north-colour.webp",
    "sculpture/asie-porch-south-normal.webp",
-   "sculpture/asie-porch-south-shade.webp"
+   "sculpture/asie-porch-south-shade.webp",
+   "sculpture/asie-porch-south-colour.webp"
   ],
   "shows": "The Indochina pavilion from the walk: porch, reliefs and roofs, with Colonial Art to the left."
  },
@@ -347,6 +374,7 @@
    "sculpture/colonial-fret-shade.webp",
    "sculpture/colonial-gable-normal.webp",
    "sculpture/colonial-gable-shade.webp",
+   "sculpture/colonial-gable-colour.webp",
    "sculpture/colonial-lattice-low-normal.webp",
    "sculpture/colonial-lattice-low-shade.webp",
    "sculpture/colonial-lattice-side-normal.webp",
@@ -356,7 +384,9 @@
    "sculpture/colonial-lion-normal.webp",
    "sculpture/colonial-lion-right-normal.webp",
    "sculpture/colonial-lion-right-shade.webp",
+   "sculpture/colonial-lion-right-colour.webp",
    "sculpture/colonial-lion-shade.webp",
+   "sculpture/colonial-lion-colour.webp",
    "sculpture/colonial-ridge-normal.webp",
    "sculpture/colonial-ridge-right-normal.webp",
    "sculpture/colonial-ridge-right-shade.webp",
@@ -388,6 +418,7 @@
    "sculpture/colonial-fret-shade.webp",
    "sculpture/colonial-gable-normal.webp",
    "sculpture/colonial-gable-shade.webp",
+   "sculpture/colonial-gable-colour.webp",
    "sculpture/colonial-lattice-low-normal.webp",
    "sculpture/colonial-lattice-low-shade.webp",
    "sculpture/colonial-lattice-side-normal.webp",
@@ -397,7 +428,9 @@
    "sculpture/colonial-lion-normal.webp",
    "sculpture/colonial-lion-right-normal.webp",
    "sculpture/colonial-lion-right-shade.webp",
+   "sculpture/colonial-lion-right-colour.webp",
    "sculpture/colonial-lion-shade.webp",
+   "sculpture/colonial-lion-colour.webp",
    "sculpture/colonial-ridge-normal.webp",
    "sculpture/colonial-ridge-right-normal.webp",
    "sculpture/colonial-ridge-right-shade.webp",
@@ -552,8 +585,10 @@
    "photos/A46203S.jpg",
    "sculpture/court-elephant-normal.webp",
    "sculpture/court-elephant-shade.webp",
+   "sculpture/court-elephant-tone.webp",
    "sculpture/court-elephant-tusks-normal.webp",
-   "sculpture/court-elephant-tusks-shade.webp"
+   "sculpture/court-elephant-tusks-shade.webp",
+   "sculpture/court-elephant-tusks-tone.webp"
   ],
   "shows": "The round bed close to: glazed elephants on their piers, the vase, basin, carp and geraniums."
  },
@@ -565,8 +600,10 @@
    "paintings/court-vase.webp",
    "sculpture/court-elephant-normal.webp",
    "sculpture/court-elephant-shade.webp",
+   "sculpture/court-elephant-tone.webp",
    "sculpture/court-elephant-tusks-normal.webp",
-   "sculpture/court-elephant-tusks-shade.webp"
+   "sculpture/court-elephant-tusks-shade.webp",
+   "sculpture/court-elephant-tusks-tone.webp"
   ],
   "shows": "The same view as A46203S, a little lower."
  },
@@ -1157,6 +1194,7 @@
    "sculpture/colonial-fret-shade.webp",
    "sculpture/colonial-gable-normal.webp",
    "sculpture/colonial-gable-shade.webp",
+   "sculpture/colonial-gable-colour.webp",
    "sculpture/colonial-lattice-low-normal.webp",
    "sculpture/colonial-lattice-low-shade.webp",
    "sculpture/colonial-lattice-side-normal.webp",
@@ -1166,7 +1204,9 @@
    "sculpture/colonial-lion-normal.webp",
    "sculpture/colonial-lion-right-normal.webp",
    "sculpture/colonial-lion-right-shade.webp",
+   "sculpture/colonial-lion-right-colour.webp",
    "sculpture/colonial-lion-shade.webp",
+   "sculpture/colonial-lion-colour.webp",
    "sculpture/colonial-ridge-normal.webp",
    "sculpture/colonial-ridge-right-normal.webp",
    "sculpture/colonial-ridge-right-shade.webp",
@@ -1494,6 +1534,19 @@
    "sculpture/lambert-mother-shade.webp"
   ]
  },
+ "pop-00158918": {
+  "type": "photograph",
+  "title": "Pavillon Georges Crès et Cie",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Ministère de la Culture, Mémoire",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00158918",
+  "shows": "The front from the south-west in the rain, printed mirrored: wedges, frieze, shop windows, wing with its rooflight, shrubs.",
+  "supports": [
+   "42"
+  ],
+  "licence": "Link only"
+ },
  "pop-00159226": {
   "type": "photograph",
   "title": "French West Africa · from the north-east",
@@ -1537,6 +1590,19 @@
    "sculpture/africa-ape-normal.webp",
    "sculpture/africa-ape-shade.webp"
   ]
+ },
+ "pop-00159407": {
+  "type": "photograph",
+  "title": "Pavillon Georges Crès et Cie",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Ministère de la Culture, Mémoire",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159407",
+  "shows": "The double door of wrought iron by Schwartz, the oval with the monogram and the word ENTRÉE.",
+  "supports": [
+   "42"
+  ],
+  "licence": "Link only"
  },
  "stephany-silk-aic": {
   "type": "scan",

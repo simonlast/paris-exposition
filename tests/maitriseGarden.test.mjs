@@ -50,7 +50,7 @@ test('Three June urns sit on closed plinths outside the stair. Rails and plantin
       assert.ok(Math.abs(x - (third ? thirdJar.x : 45.03)) < 0.001 && Math.abs(y - (third ? 0.972 : 1.075)) < 0.001)
       assert.ok(inMaitriseGarden(x, z))
       assert.ok(Math.abs(surface(x, z, y + 0.1) - y) < 0.001)
-      down.set(new Vector3(x + 0.402, 3, z), new Vector3(0, -1, 0))
+      down.set(new Vector3(x + 0.37, 3, z), new Vector3(0, -1, 0))
       assert.ok(Math.abs(down.intersectObject(m)[0].point.y - y - 1.345) < 0.002)
     }
   assert.equal(axes.length, 3)

@@ -1,14 +1,15 @@
 """Lay a street front of 1925 flat, from two photographs taken from the air.
 
-A-144_0046 and A-144_0047 (24 May 1925) look down on the rue de Constantine.
+A-144_0046 and A-144_0047 (24 May 1925) look down on the rue de Constantine,
+A-144_0024 on the place at the Pont des Invalides.
 Both cameras were solved together on corners of the bridge, the Invalides and
 the surveyed houses, and on points that both plates show. Heights then agree to
 about 0.3 m, places along the street to 0.4 m. src/backdrop/streetRow.ts was
 read off these sheets.
 
-  python3 tools/streetFronts.py out.jpg x,z x,z [low high]   metres, left end first as seen from the street
+  python3 tools/streetFronts.py [--place] out.jpg x,z x,z [low high]   metres, left end first as seen from the street
 
-Writes one elevation from each plate, 24 pixels to the metre, with a tick for
+With --place it reads A-144_0024, else both others. Writes one elevation from each plate, 24 pixels to the metre, with a tick for
 every metre along the head and up the left side. Needs the full scans in
 /mnt/project-files/aerial (IGN, open licence).
 """
@@ -23,6 +24,8 @@ CAMERAS = {
     'A-144_0046': (-673.162, 760.226, 1112.367, 40.1899, -40.1101, 2.0242),
     'A-144_0047': (-951.936, 778.724, 986.869, 56.3649, -36.6745, -1.1703),
 }
+# Solved on the piers, lamps and stairs of the Pont des Invalides. Its pavement is at 0.
+PLACE = {'A-144_0024': (-851.454, 843.922, 569.656, 38.8356, -39.5497, 1.7313)}
 
 
 def project(camera, points):
@@ -53,7 +56,9 @@ def elevation(plate, a, b, low, high):
 
 
 if __name__ == '__main__':
-    out, *rest = sys.argv[1:]
+    out, *rest = (v for v in sys.argv[1:] if v != '--place')
+    if '--place' in sys.argv:
+        CAMERAS, FOCUS, CENTRE, GROUND = PLACE, 14680.0, (3374.0, 2524.0), 0
     a, b = (tuple(map(float, p.split(','))) for p in rest[:2])
     low, high = map(float, rest[2:4]) if len(rest) > 3 else (-2, 26)
     cv2.imwrite(out, np.vstack([elevation(plate, a, b, low, high) for plate in CAMERAS]))

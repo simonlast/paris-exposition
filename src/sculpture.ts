@@ -381,7 +381,7 @@ export function lateStatues(
   }
   const once = new Map([...stock.keys()].map((name) => [name, () => bring(name)]))
   return waiting.map(({ site, lod, near, far }) => ({
-    ball: far.geometry.boundingSphere!.clone().applyMatrix4(far.matrixWorld),
+    balls: [far.geometry.boundingSphere!.clone().applyMatrix4(far.matrixWorld)],
     reach: reachOf(site),
     patience: 2,
     ready: once.get(site.cast)!,

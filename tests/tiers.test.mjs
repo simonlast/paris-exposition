@@ -48,3 +48,15 @@ test('a broad rounded form still becomes much simpler', () => {
   assert(far.index.count < whole.index.count / 5)
   assert(shown(far, new T.Vector3(0, 0, 1)) > 0.8 * shown(whole, new T.Vector3(0, 0, 1)))
 })
+
+test('a shape with loose normals and colours keeps them when it is made simpler', () => {
+  const g = new T.PlaneGeometry(4, 4, 80, 80).rotateX(-Math.PI / 2)
+  const { count } = g.attributes.position
+  g.setAttribute('color', new T.BufferAttribute(new Float32Array(3 * count).fill(0.4), 3))
+  assert.ok(g.attributes.normal.array instanceof Float32Array)
+  const less = simplify(g, 0.22, new T.Vector3(1, 1, 1))
+  for (let i = 0; i < less.attributes.normal.count; i++) {
+    assert.ok(less.attributes.normal.getY(i) > 0.99)
+    assert.ok(Math.abs(less.attributes.color.getX(i) - 0.4) < 0.01)
+  }
+})

@@ -130,8 +130,8 @@ export const decorators = {
   figures: [
     {
       cast: 'court-garland',
-      x: -4.14,
-      z: 10.98,
+      x: -4.127,
+      z: 10.995,
       foot: 0.14,
       height: 0.477,
       scale: 0.933,

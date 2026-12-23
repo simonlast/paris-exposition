@@ -3,6 +3,7 @@ import { plainNumbers } from '../geometry/numbers.ts'
 import { lampFinish } from '../bridgeLights.ts'
 import { lit, roomLight } from './roomLight.ts'
 import { unlit } from './sunlight.ts'
+import { followsFrom } from './later.ts'
 
 // Chrome on a Mac keeps about 85 graphics pipelines ready, and a frame that
 // needs more loses 25 to 40 ms building them again. A pipeline is one program
@@ -102,8 +103,15 @@ function facets(drawn: Drawn[]) {
     if (mesh.geometry instanceof T.BoxGeometry && mesh.geometry.hasAttribute('normal')) continue
     let g = cut.get(mesh.geometry)
     if (!g) {
-      g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
-      g.computeVertexNormals()
+      const flat = (g: T.BufferGeometry) => {
+        const own = g.index ? g.toNonIndexed() : g.clone()
+        own.computeVertexNormals()
+        return own
+      }
+      g = followsFrom(mesh.geometry, flat(mesh.geometry), flat, ({ corners }) => ({
+        vertices: corners,
+        corners,
+      }))
       cut.set(mesh.geometry, g)
     }
     mesh.geometry = g
@@ -133,7 +141,12 @@ function backs(drawn: Drawn[]) {
   )
   const turned = new Map<T.BufferGeometry, T.BufferGeometry>()
   for (const { mesh } of sheets) {
-    const g = turned.get(mesh.geometry) ?? twoFaced(mesh.geometry)
+    const g =
+      turned.get(mesh.geometry) ??
+      followsFrom(mesh.geometry, twoFaced(mesh.geometry), twoFaced, ({ vertices, corners }) => ({
+        vertices: 2 * vertices,
+        corners: 2 * corners,
+      }))
     turned.set(mesh.geometry, g)
     mesh.geometry = g
   }
@@ -234,6 +247,7 @@ function colourless(g: T.BufferGeometry) {
     copy.boundingBox = g.boundingBox
     copy.boundingSphere = g.boundingSphere
     copy.userData = g.userData
+    followsFrom(g, copy)
     bare.set(g, copy)
   }
   return copy

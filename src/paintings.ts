@@ -33,11 +33,19 @@ type Surface = {
 }
 const hangings: Hanging[] = []
 // Built forms that share one picture, already in site coordinates.
-const forms = new Map<string, { tone: number; finish: number | 'polished'; shapes: T.BufferGeometry[] }>()
+const forms = new Map<
+  string,
+  { tone: number; finish: number | 'polished'; shapes: T.BufferGeometry[] }
+>()
 
 // Add a form with its own places on a picture, standing in the current group.
-// Polished stone mirrors the path before Plumet's galleries.
-export function paintedForm(name: string, shape: T.BufferGeometry, tone: number, finish: number | 'polished' = 0.86) {
+// `finish` is a roughness, or 'polished': stone that mirrors the path before Plumet's galleries.
+export function paintedForm(
+  name: string,
+  shape: T.BufferGeometry,
+  tone: number,
+  finish: number | 'polished' = 0.86,
+) {
   const form = forms.get(name) ?? { tone, finish, shapes: [] }
   forms.set(name, form)
   form.shapes.push(shape.applyMatrix4(placement()))
@@ -180,8 +188,6 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       normalScale: finish.oil ? new T.Vector2(0.14, 0.14) : new T.Vector2(0.4, 0.4),
       roughness: finish.glaze ? 0.42 : finish.oil ? 0.78 : 0.93,
     })
-    // The light bake lets daylight through stained glass (tools/exportBounce.js).
-    if (finish.lit) material.userData.glass = finish.lit > 0 ? 'inner' : 'outer'
     // One shader program for every kind of picture, so each adds only a texture.
     material.customProgramCacheKey = () => 'painting'
     material.onBeforeCompile = (s) => {

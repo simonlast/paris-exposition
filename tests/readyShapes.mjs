@@ -1,6 +1,7 @@
 // The whole fair, put together with the ready-made files of a build and without
 // them, must be the same to the last bit. A builder that passes through made() of
-// src/workshop/made.ts with a key that leaves something out fails here.
+// src/workshop/made.ts with a key that leaves something out fails here. So does a
+// large shape whose light version is told apart wrongly from the full one.
 //   npm run check:ready
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -12,7 +13,7 @@ import { readyShapes } from '../tools/shapes.mjs'
 import { open } from '../src/workshop/stored.ts'
 
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
-const files = await readyShapes(root)
+const { files, later } = await readyShapes(root)
 const sum = ({ array, itemSize, normalized, isFloat16BufferAttribute: half = false }) =>
   createHash('sha1')
     .update(new Uint8Array(array.buffer, array.byteOffset, array.byteLength))
@@ -30,7 +31,18 @@ async function build(ready) {
   })
   if (ready) {
     const { receive } = await server.ssrLoadModule('/src/workshop/jobs.ts')
-    for (const { path } of files) (await open(gunzipSync(readFileSync(path)))).forEach(receive)
+    const { unpack } = await server.ssrLoadModule('/src/workshop/pack.ts')
+    const read = async ({ path }) => open(gunzipSync(readFileSync(path)))
+    const whole = []
+    for (const file of later) whole.push((await read(file)).flatMap(({ pack }) => unpack(pack)))
+    for (const file of files)
+      for (const result of await read(file))
+        receive(result, (note) => {
+          const g = whole[note.file][note.at]
+          assert.equal(g.attributes.position.count, note.vertices)
+          assert.equal((g.index ?? g.attributes.position).count, note.corners)
+          return g
+        })
   }
   const begun = performance.now()
   const { scene } = await assemble((file) => server.ssrLoadModule('/src/' + file + '.ts'))

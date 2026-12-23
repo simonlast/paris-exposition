@@ -51,19 +51,19 @@ def over(im, mask, colour):
 
 def painted(h, w, colour):
     """Limewash brushed down a board, with drips, scuffs and a dirty foot."""
-    t = 1 + 0.012 * noise(h, w, 1.4, 40) + 0.02 * noise(h, w, 9, 120) + 0.016 * noise(h, w, 40) + 0.007 * noise(h, w, 0.6)
+    t = 1 + 0.012 * noise(h, w, 1.4, 40) + 0.012 * noise(h, w, 9, 120) + 0.016 * noise(h, w, 40) + 0.007 * noise(h, w, 0.6)
     y = np.linspace(0, 1, h)[:, None]
     foot = np.clip((y - 0.95) / 0.05, 0, 1) * (0.1 + 0.05 * noise(h, w, 5, 9))
     im = rgb(*colour) * (t - foot)[..., None]
     m = np.zeros((h, w), np.uint8)
-    for _ in range(16):
+    for _ in range(7):
         x0, y0 = rng.uniform(4, w - 4), rng.uniform(0.35, 0.99) ** 0.6 * h
         cv2.ellipse(m, (round(x0 * 8), round(y0 * 8)), (round(rng.uniform(3, 14)), round(rng.uniform(5, 40))), rng.uniform(-25, 25), 0, 360, 255, -1, cv2.LINE_AA, 3)
-    return over(im, m * 0.5, np.float32(colour) * 0.62)
+    return over(im, m * 0.2, np.float32(colour) * 0.62)
 
 
 place('pale', painted(1100, 240, (232, 229, 217)), 0, 0)
-place('stripe', painted(1100, 240, (170, 157, 136)), 250, 0)
+place('stripe', painted(1100, 240, (158, 150, 137)), 250, 0)
 place('grey', painted(1100, 160, (172, 171, 164)), 500, 0)
 place('wall', painted(400, 300, (206, 200, 186)), 670, 0)
 
@@ -160,7 +160,7 @@ def shaded(im):
 # Face, skin, hair and shoes of Fourrures MAX.
 old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/max.json').read_text())
-for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1362, 1356, None), ('hose', 1496, 1356, None), ('shoe', 1630, 1356, (188, 186, 180)), ('hair', 1108, 1700, (56, 39, 32))):
+for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1362, 1356, None), ('hose', 1496, 1356, None), ('shoe', 1630, 1356, (214, 202, 182)), ('hair', 1108, 1700, (56, 39, 32))):
     a, b, c, d = (round(q * S) for q in regions[name])
     im = old[b : b + d, a : a + c].astype(np.float32)
     if name == 'face':

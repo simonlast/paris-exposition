@@ -98,7 +98,7 @@ export const matches: Match[] = [
   {
     id: 'A73764X',
     near: 4,
-    ev: -0.57,
+    ev: 0.6,
     shadowTarget: [0, 10],
     name: 'Invalides',
     x: -225,
@@ -145,7 +145,7 @@ export const matches: Match[] = [
   },
   {
     id: 'A45587S',
-    ev: 1,
+    ev: 0.9,
     name: 'Pomone · garden',
     x: 36.7898,
     z: 149.8068,

@@ -57,6 +57,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47910',
+    ev: 1.3,
     name: 'Italy · Entrance hall',
     ref: '83',
     stop: 0,

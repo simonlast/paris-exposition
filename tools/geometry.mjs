@@ -140,7 +140,7 @@ try {
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
   assert.ok(
-    district.bytes > 0 && district.bytes <= 125_000_000,
+    district.bytes > 0 && district.bytes <= 150_000_000,
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')

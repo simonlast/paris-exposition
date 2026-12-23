@@ -1,3 +1,6 @@
+import { facing as townFacing, level, townFoot, towns, fountains as concordeFountains } from './backdrop/concordePlan.ts'
+import { alpes, niche, pier } from './cours/alpesPlan.ts'
+import { limoges } from './cours/limogesPlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
@@ -5,6 +8,7 @@ import { casts as colonialCasts, colonial, fromColonial } from './albert/colonia
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { tousCasts } from './albert/tousCasts.ts'
+import { front as austriaFront, hanak } from './outer/autrichePlan.ts'
 import { clubCasts } from './outer/clubPlan.ts'
 import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
@@ -79,9 +83,9 @@ export const stuffs = {
   },
   // Limestone of the Petit Palais after 25 years of coal smoke.
   sooty: {
-    colour: 0xa29c90,
-    bloom: 0xb4aea1,
-    hollow: 0x5b564c,
+    colour: 0x969084,
+    bloom: 0xa8a294,
+    hollow: 0x5f5a50,
     roughness: 0.88,
     metalness: 0,
     weather: 0.7,
@@ -105,7 +109,7 @@ export const stuffs = {
     weather: 0.45,
   },
   // The same coat as the front of the architects' club, warm grey in A45607S.
-  clubRender: { colour: 0xd8ceb9, bloom: 0xe2d9c6, hollow: 0x968b76, roughness: 0.92, metalness: 0, weather: 0.45 },
+  clubRender: { colour: 0xd0c7b4, bloom: 0xd6cebd, hollow: 0x9c927d, roughness: 0.95, metalness: 0, weather: 0.6 },
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
@@ -236,6 +240,8 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
+    // The panel below the bunch is a deeper gold than the bunch itself (A45572S).
+    low: { under: 2, colour: 0x8c7a56 },
   },
   // Its back, toward the shops: greyer fruit over flowers of a bright red.
   giltRed: {
@@ -256,6 +262,15 @@ export const stuffs = {
     metalness: 0.45,
     weather: 1.05,
   },
+  // Bronze kept indoors, nearly black and waxed (photograph 258867).
+  gallery: {
+    colour: 0x46382b,
+    bloom: 0x675947,
+    hollow: 0x120e0b,
+    roughness: 0.42,
+    metalness: 0.6,
+    weather: 0.25,
+  },
   // Cream plaster of the Horticulture hall (A46205).
   buff: {
     colour: 0xcbbf98,
@@ -268,15 +283,34 @@ export const stuffs = {
   // Indochina: cream render, and three glazes (A45449, A46141S).
   limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
   moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
-  olive: { colour: 0x716f58, bloom: 0xa09c84, hollow: 0x47463a, roughness: 0.27, metalness: 0, weather: 0.5 },
-  celadon: { colour: 0x4a625d, bloom: 0x93a8a2, hollow: 0x1a2927, roughness: 0.34, metalness: 0, weather: 0.6 },
+  // The same glaze where the plate gives the colours.
+  mossPlate: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.12, painted: true },
+  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.15, painted: true },
+  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.15, painted: true },
   // Colonial Art: green glaze and the dark timber (A46139S).
   jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
-  // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: { colour: 0x4b5555, bloom: 0xbcc2bc, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },
   // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
   wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
-  treacle: { colour: 0x20150f, bloom: 0x565a56, hollow: 0x0e0a07, roughness: 0.2, metalness: 0, weather: 1, runs: 0.5 },
+  // Runs of pale glaze over a dark body: the elephants of the court (A46203S). The runs are
+  // in each cast's tone map (tools/sculpture/plate/glaze.py), so nothing is added here.
+  drip: {
+    colour: 0x95a3a4,
+    bloom: 0x95a3a4,
+    hollow: 0x1d2323,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
+  treacle: {
+    colour: 0x5a4a3c,
+    bloom: 0x5a4a3c,
+    hollow: 0x120c08,
+    roughness: 0.18,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x5c4a40,
@@ -286,6 +320,8 @@ export const stuffs = {
     metalness: 0,
     weather: 0.4,
   },
+  // The same lime where the plate gives the tones.
+  limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -319,23 +355,23 @@ export const toned = new Set<string>([
   'sweden-triton',
   'clichy-sword',
   'lawn-nude',
-  'gallery-basket-girl',
   'clichy-marble',
+  'court-elephant',
+  'court-elephant-tusks',
+  'gallery-basket-girl',
 ])
-// Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
+// The front as one carving in five pieces: metres right of the axis and metres up.
+// Made by tools/belgium from A48040S and A48041S.
 const FRONT: [string, number, number][] = [
-  ['rock', 0.0, 0.05],
-  ['labourer', -3.127, -0.013],
-  ['craftsman', -2.16, 0.09],
-  ['hooded', -1.8, 0.93],
-  ['leaning', -1.223, 0.049],
-  ['seated', -0.025, 0.042],
-  ['greeting', 1.177, 0.07],
-  ['old-woman', 2.502, 0.153],
-  ['mother', 3.3, 0.153],
+  ['front-labourers', -2.734, -0.021],
+  ['front-reclining', -1.211, -0.021],
+  ['front-seated', 0.164, -0.021],
+  ['front-greeting', 1.266, -0.021],
+  ['front-elders', 2.839, -0.021],
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
-// the low openings, where A47136S shows about three robed heads in each.
+// the low openings, where A47136S shows about two robed heads and
+// a wreath (belgianCrown.ts) in each.
 const SIDE: [string, number, number, number?][] = [
   ['mantle', 2.08, 0.32, 1.08],
   ['walkers', 4.6, 0.32, 1.06],
@@ -343,9 +379,9 @@ const SIDE: [string, number, number, number?][] = [
   ['greeting', 7.4, 0.32],
   ['old-woman', 9.4, 0.32],
   ['mother', 12.15, 0.32],
-  ['old-woman', 1.75, -0.7, 0.45],
-  ['mother', 2.45, -0.7, 0.42],
-  ['labourer', 4.6, -0.7, 0.42],
+  ['old-woman', 1.5, -0.7, 0.45],
+  ['mother', 2.04, -0.7, 0.42],
+  ['labourer', 4.9, -0.7, 0.42],
   ['old-woman', 5.6, -0.7, 0.45],
   ['mother', 6.5, -0.7, 0.42],
   ['leaning', 7.5, -0.7, 0.4],
@@ -417,10 +453,10 @@ const placed: Site[] = [
     cast: 'court-builder',
     stuff: 'courtGilt',
     x: axis + pylonFace * Math.sin((facing * Math.PI) / 180),
-    y: 1.16 * courtFrames.yard.k,
+    y: 0.98 * courtFrames.yard.k,
     z: courtFrames.yard.z + pylonFace * Math.cos((facing * Math.PI) / 180),
     facing,
-    scale: 1.015,
+    scale: 1.05,
     reach: 30,
   })),
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
@@ -593,7 +629,7 @@ const placed: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'limePlate' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Silvestre's three panels over the doors of the architects' club.
@@ -611,6 +647,22 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
+  // Anton Hanak's bronze in the reception room of Austria, seen from the side in photograph 258867
+  // and from the front in another of the museum in Vienna. He looks at the door on the avenue.
+  ((): Site => {
+    const { x, z, bearing } = outer.Autriche
+    const a = (bearing * Math.PI) / 180
+    return {
+      name: 'Austria · bronze by Anton Hanak',
+      cast: 'hanak',
+      stuff: 'gallery',
+      x: x + hanak.x * Math.cos(a) - hanak.z * Math.sin(a),
+      y: austriaFront.sill + hanak.block,
+      z: z + hanak.x * Math.sin(a) + hanak.z * Math.cos(a),
+      facing: 180 - bearing,
+      reach: 24,
+    }
+  })(),
   // Four round the bed look outwards (A46203S), the larger two east along the
   // walk (A45446S).
   ...pierSpots.map((p): Site => elephant('court-elephant', 'drip', p.x, p.z, 0.45, p.turn, 1)),
@@ -631,6 +683,9 @@ const placed: Site[] = [
     ),
   ),
   ...belgianFrieze(),
+  ...cities(),
+  ...riviera(),
+  ...porcelain(),
 ]
 
 // Not good enough from every side yet (critique/round.md), so their places stay
@@ -640,14 +695,95 @@ const resting = new Set([
   'kuna-rytm',
   'clichy-marble',
   'club-centre',
-  'club-flora',
-  'court-builder',
-  'petit-lance',
-  'club-elements',
   'court-garland',
   'petit-venus',
+  'concorde-bordeaux',
+  'concorde-nantes',
+  'limoges-peacock',
+  'alpes-roses',
+  'colonial-lion',
+  'colonial-lion-right',
+  'hanak',
+  'petit-tympanum-low',
+  'petit-tympanum-high',
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
+
+// Limoges: the two women and the spout on its pier, from A45563S.
+function porcelain(): Site[] {
+  const turn = (limoges.turn * Math.PI) / 180
+  const site = (cast: string, name: string, u: number, y: number, v: number, facing: number): Site => ({
+    name: 'Limoges · ' + name,
+    cast: 'limoges-' + cast,
+    stuff: 'limestone',
+    x: limoges.site.x + u * Math.cos(turn) + v * Math.sin(turn),
+    y,
+    z: limoges.site.z - u * Math.sin(turn) + v * Math.cos(turn),
+    facing: limoges.turn + facing,
+    reach: 30,
+  })
+  return [
+    site('women', 'two women', -0.17, 0.52, -0.03, 90),
+    // Turned as in A47896S, which looks at it from the north-east.
+    { ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21), stuff: 'stone' },
+  ]
+}
+// The garden of the Alpes-Maritimes: its tablet from A46198, and the panels and
+// planted boxes of its fountain from A45539. That plate shows the south side. The
+// west side has another woman, too small to copy, so the one we know is repeated.
+function riviera(): Site[] {
+  const turn = (alpes.turn * Math.PI) / 180
+  const site = (cast: string, name: string, u: number, y: number, v: number, facing: number): Site => ({
+    name: 'Alpes-Maritimes · ' + name,
+    cast: 'alpes-' + cast,
+    stuff: 'limestone',
+    x: alpes.site.x + u * Math.cos(turn) + v * Math.sin(turn),
+    y: alpes.terrace + y,
+    z: alpes.site.z - u * Math.sin(turn) + v * Math.cos(turn),
+    facing: alpes.turn + facing,
+    reach: 30,
+  })
+  const round = [0, 90, 180, 270].map((a): [number, number, number] => [
+    a,
+    Math.sin((a * Math.PI) / 180),
+    Math.cos((a * Math.PI) / 180),
+  ])
+  const back = pier.apothem - 0.088
+  return [
+    site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
+    ...round.map(([a, x, z]) => site('roses', 'woman with roses', back * x, pier.panel.foot, back * z, a)),
+  ]
+}
+
+// The seated towns round the Place de la Concorde. Bordeaux and Nantes, 40 m from
+// the gate, are cast from Blancard's photographs of 1890. The other six are a
+// hundred metres off and more, and repeat one of these two until they have their own.
+function cities(): Site[] {
+  const place = (name: string) => 'Place de la Concorde · ' + name
+  return [
+    ...towns.map((town, i): Site => ({
+      name: place(town.name[0] + town.name.slice(1).toLowerCase()),
+      cast: i % 2 ? 'concorde-nantes' : 'concorde-bordeaux',
+      stuff: 'stone',
+      x: town.at[0],
+      y: level + townFoot,
+      z: town.at[1],
+      facing: -townFacing(town).bearing,
+      reach: 60,
+    })),
+    // Both fountains follow the one that PH73541 shows. The other has figures of the seas.
+    ...concordeFountains.map(([x, z]): Site => ({
+      name: place('fountain'),
+      cast: 'concorde-fountain',
+      stuff: 'bronze',
+      x,
+      y: level + 0.1,
+      z,
+      facing: -21,
+      reach: 60,
+    })),
+  ]
+}
 
 function elephant(
   cast: string,
@@ -746,19 +882,36 @@ function petitCasts(): Site[] {
   })
   const [middle, r] = [pavilion.axis + bowCentre, bowRadius - 0.36]
   const all: Site[] = []
-  const ready = ['petit-lance', 'petit-venus']
   // Moncel's Venus with the child faces the Seine, the woman with the lance the
   // Champs-Élysées (album, plate 61: the avenue lies to the right of her).
   for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
   // Beside and over the door.
   for (const s of [-1, 1]) for (const k of [0, 1]) all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
-  return all.filter((a) => ready.includes(a.cast))
+  // In two pieces, so that each keeps its detail.
+  all.push(at('tympanum-low', 0, 12.65, 12.2), at('tympanum-high', 0, 12.65 + 4.254, 12.2))
+  // Crown, shield and ship of Paris in both gables. The two women beside them,
+  // the children over the wing windows and the nudes in the hollows wait for a
+  // solve that holds up close (research/petit-palais.md).
+  for (const s of [-1, 1]) all.push(at('crest', s * pavilion.axis, 15.417, 10.83))
+  // Horns of plenty spill from the ends of the pediment on both bows.
+  for (const s of [-1, 1])
+    for (const k of [-1, 1]) {
+      const a = (k * 11.4 * Math.PI) / 180
+      const out = bowRadius - 0.42
+      // Seen from outside, k turns right on the south bow and left on the north.
+      all.push(at(s * k > 0 ? 'horn-left' : 'horn-right', s * (pavilion.axis + bowCentre + out * Math.cos(a)), 17.213, out * Math.sin(a), s * 90 - s * k * 11.4))
+    }
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 4; k++) all.push(at(s < 0 ? 'band' : 'band-right', s * 5.155, 6 + k * 2.6, 12.98, 0, { scale: 0.963, wide: 1.038 }))
+    all.push(at(s < 0 ? 'arch-left' : 'arch-right', s * 5.155, 16.4, 12.98))
+  }
+  return all
 }
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
-// Craftsmen over the first gateway, dancers and players over the second, and
-// seven figures over the last. The third is too small in every photograph, so
-// it repeats the dancers.
+// Craftsmen over the first gateway, men hauling and women with bundles over the
+// second, and seven figures over the last. The third is too small in every
+// photograph, so it repeats the second.
 function gatePanels(): Site[] {
   const { inner, pitch, run } = honourGate
   return ['trades', 'dance', 'dance', 'seven'].flatMap((name, k) =>

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Form, letters } from './form.ts'
+import { Form } from './form.ts'
 import { gateEntrance, gateGrowth, gateMast, gateRing } from './plan.ts'
 
 // Porte de la Concorde, Pierre Patout. Fitted to A47212S, taken in October
@@ -226,11 +226,10 @@ function entrance(f: Form, side: number) {
     f.use('plaster', wall, f.vary(0.025))
     f.box(x, 0, -deep / 2, wide, tall, deep, 0.012)
     // The plates show a dark line across every pillar and a short one below it
-    // on the two nearest the ring. No plate can be read, so they are thin dark
-    // boards without words.
-    f.use('wood', 0x5a5146)
-    f.box(x, 2.23, 0.004, 0.98, 0.16, 0.012, 0.003)
-    if (i < 2) f.box(x, 2.09, 0.004, 0.42, 0.07, 0.012, 0.003)
+    // on the two nearest the ring. The words cannot be read, so the boards are bare.
+    f.use('wood', 0x3a342d)
+    f.box(x, 2.23, 0.006, 0.98, 0.13, 0.014)
+    if (i < 2) f.box(x, 2.09, 0.006, 0.42, 0.055, 0.014)
     if (i < count - 1) leaves(f, x + (side * pitch) / 2, pitch - wide)
     for (const [k, z] of posts.entries()) {
       f.use('plaster', wall, f.vary(0.03))
@@ -303,7 +302,7 @@ const fronds: [number, number, number, number, number, number, number][] = [
   [18, 98, 12, 90, 5, 96, 4],
 ]
 // Corner of the block with those leaves and, below them, lines of small letters
-// that the plate is too coarse to read. Their words are left as broken strokes.
+// that the plate is too coarse to read. They are worn ridges, not words.
 function relief(f: Form, x: number, y: number, z: number) {
   const [w, drop] = [2.06, 1.6]
   const inside = (u: number, v: number) => u > 0.03 && v > 0.03 && u / w + v / drop < 0.97
@@ -421,15 +420,19 @@ function relief(f: Form, x: number, y: number, z: number) {
   for (let j = 0; j < 12; j++) {
     const v = 0.72 + j * 0.068
     for (let u = v < 1 ? 0.36 - (v - 0.72) : 0.05; inside(u + 0.09, v + 0.05);) {
-      const l = 0.02 + 0.016 * f.random(),
-        h = 0.034 + 0.012 * f.random()
-      if (f.random() > 0.17) {
-        // One upright, and a bar or a second upright: the look of a letter from the road.
-        f.box(x + u + 0.004, y - v - h, z + 0.012, 0.007, h, 0.01)
-        if (f.random() > 0.4) f.box(x + u + l - 0.004, y - v - h, z + 0.012, 0.007, h, 0.01)
-        const bar = [0, 0.5, 0.86][Math.floor(3 * f.random())]
-        f.box(x + u + l / 2, y - v - h + bar * h, z + 0.012, l, 0.007, 0.01)
-      }
+      const l = 0.012 + 0.03 * f.random()
+      // Low worn ridges at uneven heights: a line of writing from the road, no letters close up.
+      if (f.random() > 0.22)
+        for (let n = 0; n < 2; n++)
+          f.box(
+            x + u + l / 2,
+            y - v - 0.012 - 0.03 * f.random(),
+            z + 0.011,
+            l * (0.5 + 0.5 * f.random()),
+            0.005 + 0.007 * f.random(),
+            0.005,
+            0.002,
+          )
       u += l + 0.012
     }
   }

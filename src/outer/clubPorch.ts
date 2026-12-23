@@ -11,8 +11,8 @@ import { cut, worn } from './espagneTile.ts'
 // seen in a mirror, so `s` is 1 to the right of the hall and -1 to its left. All lengths are for
 // the right one. Read from A45586, A45609 and A45607S.
 const { x: X, z: Z, r: R } = porch
-const lime = 0xddd5c4,
-  band = 0xe6e0d2
+const lime = 0xcac3b3,
+  band = 0xd3cdc0
 export const dado = 2.87
 const wallTop = 5.25
 // Place on the wall of the room, by its length from the middle of the back. The camera of
@@ -169,7 +169,7 @@ const flip = (s: number) => {
 }
 export function roomForm(f: Form, s: number) {
   const to = flip(s)
-  const stucco = { smooth: lime, band, cap: 0xd9d5ca, earth: 0x352c22 } as Record<string, number>
+  const stucco = { smooth: lime, band, cap: 0xc7c3b9, earth: 0x352c22 } as Record<string, number>
   room((kind, p) => {
     if (!(kind in stucco)) return
     f.use(kind === 'earth' ? 'stone' : 'stucco', stucco[kind])
@@ -214,7 +214,7 @@ function gable(f: Form, s: number) {
     }), [-half - 0.2, 0]]
     f.use('stucco', band)
     f.slab(m([...wide, ...[...arch].reverse()]).map(([x, y]) => [x, y]), 0, 0.035)
-    f.use('stucco', 0xd4ccbb)
+    f.use('stucco', 0xc2bbab)
     const cope = [[-2.65, high + 0.02], [-1.05, 6.95], [1.1, 6.95], [2.62, high + 0.02]] as P[]
     for (let i = 0; i < 3; i++) {
       const [a, b] = [cope[i], cope[i + 1]]
@@ -222,7 +222,7 @@ function gable(f: Form, s: number) {
     }
     for (const [a, b] of [[l, -2.6], [2.57, r]]) if (b > a) f.box((s * (a + b)) / 2, high - 0.12, -thick / 2 + 0.05, b - a + 0.12, 0.16, thick + 0.2, 0.012)
     // Skirting.
-    f.use('stucco', 0xddd8cb)
+    f.use('stucco', 0xcac6ba)
     for (const [a, b] of [[l, -half - 0.2], [half + 0.2, r]]) if (b > a) f.box((s * (a + b)) / 2, 0, 0.02, b - a, 0.3, 0.05, 0.01)
   })
 }
@@ -236,7 +236,7 @@ function ring(f: Form, quad: (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => void) {
     const a = (i * 2 * Math.PI) / n
     return [q * Math.sin(a), h, -q * long * Math.cos(a)]
   }
-  f.use('stucco', 0xe7e2d6)
+  f.use('stucco', 0xd4cfc4)
   const hoop = (section: P[]) => {
     for (let i = 0; i < n; i++)
       section.forEach(([q, h], k) => {
@@ -284,16 +284,16 @@ function outside(f: Form, s: number) {
       }), [-wide1, 0]].map(([x, y]): P => [x + c, y])
       const open = i === 2
       if (open) {
-        f.use('stucco', 0xd9d1c0)
+        f.use('stucco', 0xc7bfb0)
         f.slab([...way, [l, 0], [l, high - 0.05], [r, high - 0.05], [r, 0]].map(([x, y]) => [x, y]), -0.12, 0.12)
         f.use('stucco', band)
         const wide = way.map(([x, y], k): P => [c + (x - c) * 1.09, k && k < way.length - 1 ? y + 0.1 * Math.sqrt(1 - Math.min(1, ((x - c) / 1.2) ** 2) * 0.99) : y])
         f.slab([...wide, ...[...way].reverse()].map(([x, y]) => [x, y]), 0, 0.03)
       } else cut(f, [l, 0, r, high - 0.05], [], 0, worn(20 + i, 0, [[l, r, high, 0.8]]), 0xd9d1c0)
-      f.use('stucco', 0xd4ccbb)
+      f.use('stucco', 0xc2bbab)
       f.box(0, high - 0.17, -0.12, long + 0.08, 0.17, 0.46, 0.012)
       // Foot of the wall where the ground falls away behind.
-      f.use('stucco', 0xcfc8b8)
+      f.use('stucco', 0xbdb7a8)
       f.box(0, -terrace, -0.06, long, terrace - 0.03, 0.12)
     })
   })

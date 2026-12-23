@@ -69,8 +69,8 @@ export function drapery() {
     indices: number[] = [],
     colors: number[] = [],
     uv: number[] = []
-  const gold = new T.Color(0xead2b5),
-    shadow = new T.Color(0xb88e73)
+  const gold = new T.Color(0xcfc0a5),
+    shadow = new T.Color(0x887260)
   function section(path: T.CatmullRomCurve3, t: number) {
     const p = path.getPointAt(t)
     const tangent = path.getTangentAt(t)
@@ -81,8 +81,8 @@ export function drapery() {
     return 1 - step(Math.abs(t - centre), 0.075, 0.116)
   }
   function sweep(path: T.CatmullRomCurve3, drop: boolean, centre: number) {
-    const n = drop ? 96 : 156,
-      sides = 56
+    const n = drop ? 96 : 152,
+      sides = 60
     const start = positions.length / 3
     for (let j = 0; j <= n; j++) {
       const t = j / n
@@ -103,7 +103,7 @@ export function drapery() {
       for (let k = 0; k < sides; k++) {
         const a = (tau * k) / sides
         const twist = drop ? 0.37 * t - 0.24 : -0.3 * Math.sin(5.7 * t) + 0.13 * Math.sin(17 * t)
-        const fold = (a + twist) * (drop ? 11 : 7)
+        const fold = (a + twist) * (drop ? 15 : 12)
         const ridge = 0.5 + 0.5 * Math.cos(fold + 0.52 * Math.sin(2 * a + 3 * t))
         // Only the middle is bunched. Short, obliquely pinched folds meet
         // over the face, then run out into the lengthwise ridges.
