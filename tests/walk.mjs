@@ -37,7 +37,14 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
-  const page = await browser.newPage({ viewport: { width: 480, height: 300 }, reducedMotion: 'reduce' })
+  // One screenshot takes several frames, and at full size each cost a slow machine up
+  // to 200 s. The first part keeps the full size, the others draw a quarter as many
+  // points of the same page.
+  const page = await browser.newPage({
+    viewport: { width: 480, height: 300 },
+    deviceScaleFactor: part > 1 ? 0.5 : 1,
+    reducedMotion: 'reduce',
+  })
   // A slow hosted machine took 390 s for the first picture of the bridge, twice what
   // another took for the same work.
   page.setDefaultTimeout(600000)
@@ -77,8 +84,10 @@ try {
     console.log('open')
   }
   for (const name of share) {
-    await page.evaluate((h) => (location.hash = h), places[name])
-    await page.waitForTimeout(4000)
+    if (part < 2 || name !== share[0]) {
+      await page.evaluate((h) => (location.hash = h), places[name])
+      await page.waitForTimeout(4000)
+    }
     await see(name)
   }
   assert.deepEqual(errors, [])
