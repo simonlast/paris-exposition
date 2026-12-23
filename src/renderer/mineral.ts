@@ -615,8 +615,9 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
-        // The street of the village was nearly grey, like its walls (A47999, A48000).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.97,1.,1.05),village);
+        // The street of the village was nearly grey, like its walls, and half as light again
+        // as the gravel elsewhere, in sun and in shade (A47996S, A47999, A48000).
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.4,1.5,1.65),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and
         // worn paler where feet and carts went (westPlatform in landscape.ts).

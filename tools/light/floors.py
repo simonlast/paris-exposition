@@ -88,7 +88,9 @@ def trace(job):
 sheet = np.zeros(plan['sheet'][::-1], 'u1')
 at = 'public/light/ground.webp'
 if names and os.path.exists(at):
-    sheet[:] = np.asarray(Image.open(at).convert('L'))
+    # The sheet may have grown since.
+    old = np.asarray(Image.open(at).convert('L'))
+    sheet[: old.shape[0], : old.shape[1]] = old
 
 
 def lay(picture, put, turned):
