@@ -48,6 +48,7 @@ const halls: Record<string, { from: number; to: number; neck: number; end: numbe
 // Rooms without a front wall. Between these two depths their own light gives way
 // to that of the street, and a wall further out belongs to the street alone.
 const fronts: Record<string, [number, number]> = {
+  'Eastern covered walk': [1.8, 2.5],
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
