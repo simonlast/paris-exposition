@@ -1920,6 +1920,8 @@ export function joinParts(
       shown: bits,
     })
   }
+  // Whether a picture that is kept lacks what is there by now, or was made with less room.
+  const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3() }
   let going: { to: T.Vector3; until: number } | undefined
@@ -2403,15 +2405,17 @@ export function joinParts(
     },
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
-    /** The same for the sun, whose picture is kept: it is whole once `came` is 0 and `short` false. */
+    /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
+    /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
+    sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,
     /** How many draws of a camera are repeated, and how many are made the usual way. */
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told
-      if (!told || !(told.came || told.short)) return false
+      if (!told || !behindOf(told)) return false
       // One that was cut short for want of room has holes, so it is drawn again as soon as
       // there is more. What came late only makes it finer: that waits while more is on its
       // way. With a full store what comes for one part of the scene may push out that of
@@ -2435,7 +2439,7 @@ export function joinParts(
       for (const { seen, used } of views?.others.values() ?? []) {
         if (frames - used > 200) continue
         short ||= seen.told.short
-        came ||= seen.told.came > 0
+        came ||= behindOf(seen.told)
       }
       if (!short && !came) return false
       if (frames - mirroredAt < (short ? 3 : store!.waits() || store!.crowded() ? 120 : 30)) return false
