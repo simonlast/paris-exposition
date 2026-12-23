@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { arrive } from '../arrive.ts'
+import { file } from '../files.ts'
 import plan from '../../tools/light/floors.json' with { type: 'json' }
 
 // The share of the sky that each spot of the ground sees, traced every 5 or 10 cm by
@@ -9,7 +11,7 @@ const blank = new T.DataTexture(new Uint8Array([255]), 1, 1, T.RedFormat)
 blank.needsUpdate = true
 export const floorUniforms = { floorMap: { value: blank as T.Texture } }
 export async function loadFloor() {
-  const response = await fetch(import.meta.env.BASE_URL + 'light/ground.webp')
+  const response = await arrive(file('./light/ground.webp'))
   if (!response.ok) throw Error('Cannot load the shade of the ground')
   const image = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none' })
   const map = new T.Texture(image)
