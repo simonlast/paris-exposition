@@ -2185,6 +2185,68 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 
 **Next:** The figures on the lawn and beside the door are missing. One has been carved, but it does not look right from every side yet.
 
+## A47973
+
+**Nancy · Ironworkers over the portal** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 77 | 77 | 78 | 77 |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
+2. Glass panels behind the columns show other motifs, flat and blurred; the plate has a sunburst, a large flower and a bird with a scaled tail, over white-veined black marble
+3. Light strips on the columns are thick cream bars that hang clear of the shaft; in the plate they are fine lines set into the edges, without plinths
+4. Ironworkers frieze is waxy with shading that looks printed; dark domed plugs stick up over the capitals
+5. Letters over the portal are narrow, heavy and flat; the plate has wide thin cut ones
+6. Door jambs have coarse rows of identical grey spikes; the plate has small dense bright studs, also in the soffit
+7. Shrubs stand behind the fountain where the plate has mottled marble and pale ground
+8. A raised step, blotchy paving and a kerb; the plate has a flush threshold and coarse gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fountain in the middle | fail | fail | smooth capsules |
+| Glass behind the columns | fail | fail | other motifs |
+
+**release 36, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The hall sinks into black and the front is a lifeless brown grey. The plate has luminous shade, a sunlit floor and a pale front in the sun
+2. The ironworkers of the front frieze are inflated and soapy with thick black outlines, and the press is simplified. The plate is shallower and finer
+3. The glass behind the columns is smeared and shows other pictures. The plate has a sunburst, a large flower and a bird
+4. Shrubs stand behind the hall, which the plate has not
+5. The letters are flat brown paint, not cut in
+
+**release 40, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The front frieze glows white inside a shaded opening. Its bodies are waxy with black outlines, and the folds are lost. Release 20 had soft folds and faces, and won on beauty for it
+2. The hall is dead black, and no sun falls on its floor. The photograph has a strip of sun and a lit grille at the left
+3. The white walls are burnt flat
+4. The fountain is of smooth, dark plastic
+5. The glass panels are not those of the photograph, which has a sunburst and a peacock
+6. Hedges stand before the glass, where the photograph has none
+7. The ground is a smeared, repeating grain
+8. A black slab stands behind the columns at the right
+
+**release 41, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The front frieze burns white inside a shaded opening, as if lit from within, with black outlines round the figures; the workers behind are reduced to blocks
+2. The white walls and jambs are burnt flat while the hall behind is crushed black; the photograph has a strip of sun on the floor and a bright grille at the left
+3. The marble panel by the glass is burnt white, and the glass figure at the right is the wrong one
+4. Columns are clean plastic shafts with identical studs
+5. The floor is a stretched, streaky grain, with a raised step the photograph hardly shows
+
+**Next:** The front frieze glows white inside a shaded opening, with waxy bodies and black outlines. In 20 its folds and faces were soft and readable, as in the photograph.
+
 ## A47983
 
 **French gallery · Door of class 7** · matters 3 of 5
@@ -3459,58 +3521,6 @@ layout 2.5 · shape 3 · art 2.5 · materials 2.5 · planting 2 · light 2.5 · 
 8. A globe stands on the corner of the roof, which the photograph does not show
 
 **Next:** The niches are closed by a flat panel. The state before had a real recess, and the photograph shows a bronze in each.
-
-## A47973
-
-**Nancy · Ironworkers over the portal** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 77 | 77 | 78 | 77 |  |
-
-**release 20, round 1: 3 of 4 off**
-
-layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
-2. Glass panels behind the columns show other motifs, flat and blurred; the plate has a sunburst, a large flower and a bird with a scaled tail, over white-veined black marble
-3. Light strips on the columns are thick cream bars that hang clear of the shaft; in the plate they are fine lines set into the edges, without plinths
-4. Ironworkers frieze is waxy with shading that looks printed; dark domed plugs stick up over the capitals
-5. Letters over the portal are narrow, heavy and flat; the plate has wide thin cut ones
-6. Door jambs have coarse rows of identical grey spikes; the plate has small dense bright studs, also in the soffit
-7. Shrubs stand behind the fountain where the plate has mottled marble and pale ground
-8. A raised step, blotchy paving and a kerb; the plate has a flush threshold and coarse gravel
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Fountain in the middle | fail | fail | smooth capsules |
-| Glass behind the columns | fail | fail | other motifs |
-
-**release 36, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. The hall sinks into black and the front is a lifeless brown grey. The plate has luminous shade, a sunlit floor and a pale front in the sun
-2. The ironworkers of the front frieze are inflated and soapy with thick black outlines, and the press is simplified. The plate is shallower and finer
-3. The glass behind the columns is smeared and shows other pictures. The plate has a sunburst, a large flower and a bird
-4. Shrubs stand behind the hall, which the plate has not
-5. The letters are flat brown paint, not cut in
-
-**release 40, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
-
-1. The front frieze glows white inside a shaded opening. Its bodies are waxy with black outlines, and the folds are lost. Release 20 had soft folds and faces, and won on beauty for it
-2. The hall is dead black, and no sun falls on its floor. The photograph has a strip of sun and a lit grille at the left
-3. The white walls are burnt flat
-4. The fountain is of smooth, dark plastic
-5. The glass panels are not those of the photograph, which has a sunburst and a peacock
-6. Hedges stand before the glass, where the photograph has none
-7. The ground is a smeared, repeating grain
-8. A black slab stands behind the columns at the right
-
-**Next:** The front frieze glows white inside a shaded opening, with waxy bodies and black outlines. In 20 its folds and faces were soft and readable, as in the photograph.
 
 ## CNAM-II-74
 

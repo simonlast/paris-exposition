@@ -1514,5 +1514,17 @@
         "first": "the missing deep shade of the terrace"
       }
     }
+  },
+  "release-41": {
+    "photo": {
+      "A47973": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "The front frieze burns white, as if lit from within"
+      }
+    }
   }
 }
