@@ -330,10 +330,10 @@ function exposure(id: string): {
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2, bounce: 1.5 }
-    // 28 August. The wall towards the morning is lit under thin cloud, and the
-    // eave throws only a narrow shadow.
+    // 28 August, under a white sky. Nothing throws an edge: the palm and the eave only
+    // darken the wall softly, on the side away from a sun low in the south-east.
     case 'A46149':
-      return { sun: paris(240, 9.3), haze: 0.4, strength: 3.2, sky: 0.36, environment: 0.3 }
+      return { sun: paris(240, 9.05), haze: 0.88, strength: 1.5, sky: 1.15, environment: 1 }
     // 12 May, middle of the afternoon. The south jamb and the crown of the arch lie in shade.
     // By the evening of the walk the houses across the street shade this front.
     case 'A47249S':
