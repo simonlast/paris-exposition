@@ -1,11 +1,11 @@
 import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
-import { bush, grassPlot, mound } from '../gardens.ts'
-import { group } from '../kit.ts'
+import { bush, grassPlot } from '../gardens.ts'
 import { chair } from '../life/index.ts'
 import type { P } from './alsace.ts'
 import { box, cut, muslin, worn } from './espagneTile.ts'
 import { back, corner, east, eave, entry, first, gallery, north, notch, partition, pier, pool, porch, post, second, stair, storey } from './grecePlan.ts'
+import { creeperGarden, creeperStems, hangingThreads, potGarden } from './greceCreeper.ts'
 import { shrub } from './shrub.ts'
 
 // The Greek pavilion by Costas Skyrianos: a plastered island house with horseshoe arches on
@@ -436,8 +436,8 @@ function steps(f: Form) {
     f.use('plaster', foot, f.vary(0.03))
     f.box((x0 + x1) / 2, 0, (n + s) / 2, x1 - x0 + 0.004, plinth, s - n + 0.004, 0.01)
   }
-  wall(r, outer, -9.86, -8.94, 2.65, true)
-  wall(r, outer, -8.94, notch.z, 3.04, true)
+  wall(r, outer, -9.86, -8.94, 2.45, true)
+  wall(r, outer, -8.94, notch.z, 2.85, true)
   f.use('plaster', cement, 0.9)
   f.box(l - 0.225, 0, -9.945, 0.45, 2.15, 0.41, 0.02)
   wall(l - 0.35, l, -9.74, -9.02, 2.2)
@@ -674,7 +674,6 @@ function hoops(f: Form, line: P[]) {
 const bedSouth: P[] = [[3.0, 0.02], [2.5, 0.5], [2.75, 1.1], [3.4, 1.35], [8.9, 1.35], [9.3, 1.1], [9.35, 0.02]]
 const bedCorner: P[] = [[-0.02, -1.0], [-1.2, -1.0], [-1.75, -0.6], [-1.75, 0.95], [-1.35, 1.35], [0.3, 1.35], [0.95, 1.05], [1.15, 0.5], [0.95, 0.02], [-0.02, 0.02]]
 const bedWest: P[] = [[-0.02, -3.32], [-1.6, -3.32], [-1.75, -3.6], [-1.6, -9.2], [-1.3, -9.75], [3.3, -9.75], [3.3, -9.0], [-0.02, -9.0]]
-const bedEast: P[] = [[east + 0.02, -2.4], [12.4, -2.4], [12.75, -2.8], [12.85, -8.1], [12.0, -8.12], [11.98, -8.18], [11.7, -8.18], [11.44, -9.0], [11.44, -7.2], [east + 0.02, -7.2]]
 
 export function grece() {
   seed = 11
@@ -717,33 +716,8 @@ function evergreens(f: Form) {
   mast(f)
   weeping(f)
   creepers(f)
-  flags(f)
 }
 
-// Shoots of the great creeper on the east side and of the clematis on the stair, traced on
-// A45553: distance along the wall and height.
-const shoots: Record<'east' | 'stair' | 'north', [number, number][][]> = {
-  east: [
-    [[-6.57, 0.43], [-6.51, 1.43], [-6.40, 2.53], [-6.05, 3.44], [-5.68, 4.04], [-5.24, 4.42], [-4.69, 4.21]],
-    [[-6.61, 0.43], [-6.56, 1.65], [-6.50, 2.75], [-6.18, 3.88], [-5.61, 4.62], [-5.16, 4.43]],
-    [[-6.68, 0.46], [-6.74, 1.65], [-6.66, 2.96], [-6.46, 4.18], [-5.97, 4.80], [-5.38, 5.23]],
-    [[-6.74, 0.46], [-6.83, 1.87], [-6.82, 3.16], [-6.73, 4.25], [-6.39, 4.85], [-6.32, 5.13]],
-    [[-6.81, 0.49], [-6.93, 1.87], [-6.99, 3.26], [-6.92, 4.34], [-6.72, 5.18]],
-    [[-6.74, 0.57], [-6.13, 0.98], [-5.40, 1.13], [-4.71, 1.23], [-4.33, 1.65]],
-    [[-6.94, 0.58], [-7.12, 1.87], [-7.21, 3.45], [-7.25, 5.03]],
-  ],
-  stair: [
-    [[-7.46, 0.51], [-7.48, 1.65], [-7.59, 2.69]],
-    [[-7.48, 0.51], [-7.72, 1.45], [-8.18, 2.26], [-8.73, 2.63], [-9.25, 2.70]],
-    [[-7.48, 0.56], [-7.96, 1.15], [-8.52, 1.85], [-9.05, 2.33], [-9.65, 2.30]],
-    [[-9.26, 0.71], [-9.05, 1.47], [-9.25, 2.13], [-9.75, 2.21]],
-  ],
-  north: [
-    [[11.09, 2.90], [10.95, 3.73], [10.64, 4.57], [9.95, 5.26]],
-    [[11.13, 2.95], [11.10, 3.92], [10.98, 4.71], [11.11, 5.16]],
-  ],
-}
-const thick = [0x33452a, 0x3d5130, 0x4a5f38, 0x2c3c26, 0x566b40]
 const bine = [0x4a5a36, 0x55653c, 0x627147, 0x6f7d52, 0x415131]
 function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number) {
   const at = (t: number) => {
@@ -777,44 +751,8 @@ function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number
   }
 }
 function creepers(f: Form) {
-  const [toE, toN] = [new Vector3(1, 0, 0), new Vector3(0, 0, -1)]
-  for (const line of shoots.east) for (const d of [0, 0.09]) shoot(f, [[east + 0.02, 0, line[0][0] + d], ...line.map(([s, y], i): XYZ => [east + 0.03, y + d * i * 0.4, s + d * (1 - i * 0.7)])], toE, d ? 0.008 : 0.014, 40)
-  for (const line of shoots.stair) for (const d of [0, 0.1]) shoot(f, [[stair.outer + 0.02, 0, line[0][0] - d], ...line.map(([s, y], i): XYZ => [stair.outer + 0.03, y - d * i * 0.6, s - d])], toE, d ? 0.007 : 0.011, 46)
-  for (const line of shoots.north) shoot(f, line.map(([s, y]): XYZ => [s, y, notch.z - 0.03]), toN, 0.008, 40)
-  // Where the growth is thick enough to hide the wall, from A45553 (plate II-79
-  // has it much thicker): distance along the wall
-  // and height of the middle, half sizes, and leaves to the square metre.
-  for (const [x, z, y, w, h, n] of [
-    [east, -6.62, 3.1, 0.42, 0.8, 90], [east, -6.5, 1.4, 0.3, 0.9, 70], [east, -5.7, 1.1, 0.9, 0.18, 120],
-    [stair.outer, -7.65, 1.62, 0.36, 0.62, 330], [stair.outer, -9.42, 1.5, 0.42, 0.86, 420], [stair.outer, -8.6, 2.12, 0.62, 0.3, 240], [stair.outer, -8.5, 0.5, 1.15, 0.5, 260],
-  ] as const) {
-    for (let i = 0; i < Math.PI * w * h * n * 1.5; i++) {
-      // Thickest in the middle and frayed at the edge.
-      const [a, r] = [f.random() * 6.283, f.random() ** 0.62 * (1 + 0.14 * Math.sin(5 * z + 3 * i))]
-      const [u, v] = [r * Math.cos(a), r * Math.sin(a)]
-      if (y + h * v < 0.05) continue
-      const deep = 0.03 + 0.24 * (1 - Math.min(1, r) ** 2) * f.random()
-      f.leaf([x + deep, y + h * v - 0.05 * f.random(), z + w * u], toE, 0.062 * f.vary(0.4), thick)
-    }
-  }
-  for (let i = 0; i < 260; i++) {
-    const [a, r] = [f.random() * 6.283, f.random() ** 0.62]
-    f.leaf([11.12 + 0.26 * r * Math.cos(a), 4.0 + 1.05 * r * Math.sin(a), notch.z - 0.03 - 0.16 * (1 - r * r) * f.random()], toN, 0.058 * f.vary(0.4), thick)
-  }
-  // Clematis in flower over the parapet.
-  for (let i = 0; i < 230; i++) {
-    const [u, v] = [f.random() + f.random() - 1, f.random() + f.random() - 1]
-    const p: XYZ = [stair.outer + 0.09 + 0.05 * f.random(), 2.0 + 0.42 * v - 0.12 * u, -9.2 + 0.72 * u]
-    f.use('leaf', [0x8d76a8, 0x7a6397, 0xa28dba, 0x6c5686][i % 4], f.vary(0.12))
-    // Four petals round a pale eye.
-    const [a0, s] = [f.random() * 1.57, 0.036 * f.vary(0.25)]
-    for (let k = 0; k < 4; k++) {
-      const a = a0 + k * 1.571
-      const q = (b: number, r: number, o: number): XYZ => [p[0] + o, p[1] + r * Math.sin(b), p[2] - r * Math.cos(b)]
-      f.quad(p, q(a - 0.5, s * 0.75, 0.008), q(a, s * 1.25, 0.002), q(a + 0.5, s * 0.75, 0.008))
-    }
-    if (i % 2) f.leaf([p[0] - 0.03, p[1] - 0.05, p[2] + 0.04], toE, 0.055 * f.vary(0.3), bine)
-  }
+  creeperStems(f)
+  hangingThreads(f)
   // Roses by the south door and the corner: a few bare canes with leaves near the top.
   for (const [x, z, n, h] of [[0.75, 0.3, 5, 2.1], [2.55, 0.34, 6, 2.3], [-0.12, 0.25, 4, 2.7], [1.0, 0.45, 3, 1.3]] as const)
     for (let i = 0; i < n; i++) {
@@ -822,29 +760,6 @@ function creepers(f: Form) {
       shoot(f, [[x + a, 0, z], [x + a + 0.2 * b, h * 0.4, z - 0.04], [x + a + 0.6 * b, h * 0.75, z - 0.08], [x + a + b, h * (0.85 + 0.25 * f.random()), z - 0.12]], new Vector3(0.3, 0, 1).normalize(), 0.008, 15)
     }
 }
-// Irises in the east bed, in loose clumps of arching blades.
-function flags(f: Form) {
-  // Low leafy growth between them, up to the foot of the wall.
-  for (let i = 0; i < 2600; i++) {
-    const [x, z] = [east + 0.08 + 1.15 * f.random(), -2.4 - 5.3 * f.random()]
-    f.leaf([x, 0.04 + 0.26 * f.random() * (1 - 0.6 * (x - east)), z], new Vector3(0.5, 0.9, 0.2 * (f.random() - 0.5)).normalize(), 0.07 * f.vary(0.4), i % 3 ? thick : bine)
-  }
-  for (const [x, z] of [[12.0, -5.9], [12.15, -5.2], [11.95, -4.7], [12.2, -4.1], [12.05, -3.4], [11.95, -6.6], [12.25, -2.8], [11.9, -7.2], [12.5, -5.6], [12.45, -4.8], [12.55, -3.9], [12.4, -6.4], [12.5, -3.2], [12.3, -7.0]]) {
-    for (let i = 0; i < 30; i++) {
-      const [a, long, lean] = [f.random() * 6.283, 0.3 + 0.28 * f.random(), 0.25 + 0.75 * f.random()]
-      const [c, s] = [Math.cos(a), Math.sin(a)]
-      const [px, pz] = [x + 0.09 * c * f.random(), z + 0.09 * s * f.random()]
-      const at = (t: number, w: number): XYZ => {
-        const r = long * lean * t * (0.5 + 0.5 * t)
-        const k = w * 0.014 * (1 - t ** 3)
-        return [px + r * c - k * s, 0.03 + long * (t - 0.62 * lean * t * t), pz + r * s + k * c]
-      }
-      f.use('leaf', [0x7d8d72, 0x8b9a7d, 0x6d8062, 0x98a588][i % 4], f.vary(0.1))
-      for (let k = 0; k < 5; k++) f.quad(at(k / 5, 1), at(k / 5, -1), at((k + 1) / 5, -1), at((k + 1) / 5, 1))
-    }
-  }
-}
-
 // The round pier that leans out at the south-east corner, with the flagstaff in its head. Plate
 // II-79 shows it whole. The staff leaves that plate, but the air photograph D-117_0024 shows its
 // head, 13.2 m up to within a metre, and the flag of `greece()` in src/flags/stray.ts.
@@ -892,17 +807,11 @@ export function greceGarden() {
   grassPlot('grece-south', bedSouth, low)
   grassPlot('grece-corner', bedCorner, low)
   grassPlot('grece-west', bedWest, low)
-  grassPlot('grece-east', bedEast, low)
+  creeperGarden()
   // Leaves in the beds, thinner by the walk.
   for (let i = 0; i < 16; i++) bush(3.4 + i * 0.36, 0.45 + 0.35 * Math.sin(i * 2.7), 0.3, 0.35 + 0.35 * ((i * 0.618) % 1), 0.03)
-  for (let i = 0; i < 9; i++) bush(east + 0.3 + 0.12 * Math.sin(i * 3.1), -2.9 - i * 0.56, 0.28, 0.3 + 0.25 * ((i * 0.618) % 1), 0.03)
   for (let i = 0; i < 7; i++) bush(-0.6 - 0.35 * Math.sin(i * 2.1), 0.7 - i * 0.14, 0.24, 0.3, 0.03)
-  // Pelargoniums along the terrace, at the porch window and in the pots.
-  group(east + 0.03, 0, -0.9, -90, () => {
-    for (let i = 0; i < 9; i++) mound(-1 + i * 0.26, 0, 0.17, { y: 5.3, rim: 5.3, rise: 0.2, drop: i < 3 ? 0.6 : 0.12, flowers: 'salmon' })
-  })
-  for (let i = 0; i < 4; i++) mound(east + 0.02, -3.65 + i * 0.36, 0.16, { y: 1.34, rim: 1.36, rise: 0.2, drop: 0.15, flowers: 'scarlet' })
-  for (const [x, y, z] of potted) mound(x, z, 0.17, { y: y + 0.17, rim: y + 0.2, rise: 0.22, drop: 0.12, flowers: 'salmon' })
+  potGarden(potted)
   // Iron chairs in a loose row before the south bed, as in A47119S.
   for (const [x, z, facing] of [[-0.5, 1.75, 175], [0.45, 1.95, 170], [1.25, 1.85, 185], [2.0, 1.8, 172], [8.25, 1.9, 178], [9.1, 1.85, 170], [10.0, 1.9, 184]]) chair('arm', x, z, facing, 0)
 }

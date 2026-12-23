@@ -1,8 +1,35 @@
-import { along, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
+import { along, mix, shoot, smooth, V, type Rgb, type V as Vector, type Weave } from './weave.ts'
 import { leaf } from './calendula.ts'
 
 // Plants on and against a wall. A45706S, A48012 and A48013.
 const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))
+
+// One leaf of Virginia creeper on its stalk's end `hub`: five pointed leaflets that hang tip
+// down. `hand` is the side of the shoot it grows on, and `small` its size.
+export function fiveLeaf(w: Weave, hub: Vector, hand: number, small: number, tone: Rgb, access: number) {
+  // The leaf as a whole: which way it hangs and which way it looks.
+  const lean = w.jit(0.42)
+  const face = V(w.jit(0.45) + 0.2 * hand, 0.35 + 0.6 * w.rnd(), 1).normalize()
+  const down = V(Math.sin(lean), -Math.cos(lean), 0.34)
+  down.addScaledVector(face, -down.dot(face)).normalize()
+  const side = V(0, 0, 0).crossVectors(down, face)
+  const long = (0.05 + 0.034 * w.rnd()) * small
+  const fingers = w.coarse > 9 ? [[0, 1.1]] : [[0, 1], [-0.82, 0.9], [0.82, 0.9], [-1.72, 0.64], [1.72, 0.64]]
+  for (const [turn, size] of fingers) {
+    const a = turn + w.jit(0.13)
+    const way = down.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a))
+    // Leaflets fold back a little from the middle one.
+    const look = face.clone().addScaledVector(side, 0.3 * Math.sin(a) + w.jit(0.16)).addScaledVector(down, w.jit(0.2)).normalize()
+    const l = long * size * (0.92 + 0.16 * w.rnd())
+    const k = 0.9 + 0.2 * w.rnd()
+    const green: Rgb = [tone[0] * k, tone[1] * k, tone[2] * k]
+    if (w.coarse === 1 && !w.fine) {
+      w.oval(hub.clone().addScaledVector(way, 0.011), way, look, l, 0.425 * l, green, access, 0.4)
+      continue
+    }
+    leaf(w, hub.clone().addScaledVector(way, w.coarse > 9 ? 0.004 : 0.011), way, look, l, l * (w.coarse > 9 ? 1 : w.coarse > 1 ? 0.5 : 0.43), 0.6, green, access)
+  }
+}
 
 // Virginia creeper on a wall that stands at z = 0: a length of 0.6 m, about
 // 0.35 m wide. Every leaf hangs from a long stalk as five pointed leaflets, one
@@ -33,28 +60,7 @@ export function woodbine(w: Weave, young = false) {
       const age = w.rnd()
       const tone = mix(dark, fresh, 0.85 * age ** 2.4 + (young ? 0.45 * t : 0))
       if (w.coarse === 1) w.stem([p, p.clone().lerp(hub, 0.5).add(V(0, 0.008, 0)), hub], 0.0011, 0.0009, red, access * 0.8, 0.4)
-      // The leaf as a whole: which way it hangs and which way it looks.
-      const lean = w.jit(0.42)
-      const face = V(w.jit(0.45) + 0.2 * hand, 0.35 + 0.6 * w.rnd(), 1).normalize()
-      const down = V(Math.sin(lean), -Math.cos(lean), 0.34)
-      down.addScaledVector(face, -down.dot(face)).normalize()
-      const side = V(0, 0, 0).crossVectors(down, face)
-      const long = (0.05 + 0.034 * w.rnd()) * small
-      const fingers = w.coarse > 9 ? [[0, 1.1]] : [[0, 1], [-0.82, 0.9], [0.82, 0.9], [-1.72, 0.64], [1.72, 0.64]]
-      for (const [turn, size] of fingers) {
-        const a = turn + w.jit(0.13)
-        const way = down.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a))
-        // Leaflets fold back a little from the middle one.
-        const look = face.clone().addScaledVector(side, 0.3 * Math.sin(a) + w.jit(0.16)).addScaledVector(down, w.jit(0.2)).normalize()
-        const l = long * size * (0.92 + 0.16 * w.rnd())
-        const k = 0.9 + 0.2 * w.rnd()
-        const green: Rgb = [tone[0] * k, tone[1] * k, tone[2] * k]
-        if (w.coarse === 1 && !w.fine) {
-          w.oval(hub.clone().addScaledVector(way, 0.011), way, look, l, 0.425 * l, green, access, 0.4)
-          continue
-        }
-        leaf(w, hub.clone().addScaledVector(way, w.coarse > 9 ? 0.004 : 0.011), way, look, l, l * (w.coarse > 9 ? 1 : w.coarse > 1 ? 0.5 : 0.43), 0.6, green, access)
-      }
+      fiveLeaf(w, hub, hand, small, tone, access)
     }
   }
 }
