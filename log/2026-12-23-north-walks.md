@@ -1,6 +1,6 @@
-# The walks of the north square are sand
+# The walks of the north square are sand, and lawns have worn edges
 
-23 December 2026 · Ground · north square, islands, footways of the avenue
+23 December 2026 · Ground · north square, footways of the avenue, brick shops, all lawns
 
 ## Worked
 
@@ -8,6 +8,8 @@
 - A46151S shows packed sand there, with short dark scuffs before the Japanese house. A46147S and A45534 show fine gravel under the trees and before the doors. They now use `dusty` with fewer loose stones than a road.
 - Paving stays as a strip of about 4 m behind the kerb, as in A45525 and A46138S. Grit lies over it in uneven patches.
 - Sand and paving need nearly the same brightness. With the tone of the southern walks the sand was too brown, and the edge between the two looked like a stain.
+- Every lawn was cut with a ruler. `trodden` in `src/gardens.ts` takes up to 8 cm off straight sides and rounds the corners (A45582, A45551). Rectangles from `lawn` get the same line in the turf shader. Loose blades along the rim do the rest.
+- The walk before the brick shops was a painted slab. Gravel lies on it now, up to a stone edge at the steps.
 
 ## Did not work
 
@@ -16,3 +18,5 @@
 ## Inferred
 
 - The width of the paved strip where no photograph shows the kerb.
+- Gravel on the walk before the brick shops. No photograph looks down on it. A45551 shows gravel at its foot.
+- Worn edges on lawns that no photograph shows close up.

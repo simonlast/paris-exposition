@@ -5,7 +5,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Place } from '../model.ts'
-import { both, box, group, relief } from '../kit.ts'
+import { both, box, group, groundForm, relief } from '../kit.ts'
 import { grassPlot } from '../gardens.ts'
 import { fuse, hedge, painted, planting, slab, turned } from '../southKit.ts'
 import { mix } from './plumet.ts'
@@ -215,10 +215,37 @@ function terrace() {
   const { west, wall, edge, east, top, tread, rise, count, garden, last } = walk
   const at = (q: number) => q - z,
     lx = (q: number) => q - x
+  const outline = (points: [number, number][]) =>
+    new T.Shape(points.map(([u, v]) => new T.Vector2(lx(u), -at(v))))
+  // No photograph looks down on the walk. The gravel at its foot goes on over it,
+  // up to a stone edge at the head of the steps.
+  const strew = (name: string, points: [number, number][]) =>
+    groundForm(
+      'brick-walk-' + name,
+      () => new T.ShapeGeometry(outline(points)).rotateX(-Math.PI / 2).translate(0, floor + 0.006, 0),
+      0xcdc8c1,
+    )
+  strew('north', [
+    [wall, north],
+    [wall, top - 0.34],
+    [east - 0.35, top - 0.34],
+    [-52.9, 233.7],
+    [-52.9, 218],
+    [edge, 218],
+    [edge, north],
+  ])
+  strew('south', [
+    [x - half, south],
+    [x - half, garden - 0.3],
+    [west - 0.3, garden - 0.3],
+    [west - 0.3, top - 0.34],
+    [wall, top - 0.34],
+    [wall, south],
+  ])
   whole('walk', () => {
     const deck = (points: [number, number][]) =>
       painted(
-        new T.ExtrudeGeometry(new T.Shape(points.map(([u, v]) => new T.Vector2(lx(u), -at(v)))), {
+        new T.ExtrudeGeometry(outline(points), {
           depth: floor,
           bevelEnabled: false,
         }).rotateX(-Math.PI / 2),
