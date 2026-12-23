@@ -4,6 +4,7 @@
 // The list is a text file with one name=#address on each line. Every picture opens
 // the site anew, waits until it stands still, and is saved as <name>.jpg. What the
 // browser complained about is in console.txt, and how long each took in times.txt.
+// With --first every view is also kept as it looked 1.5 s after opening.
 // units.txt names the programs that read the most pictures in one shader stage: a card
 // has to allow 16, and most Macs allow no more. Counted from the text, so rather too many.
 import { execFileSync } from 'node:child_process'
@@ -127,11 +128,14 @@ try {
       await page.goto(base + address)
       await page.waitForSelector('#load[hidden]', { state: 'attached' })
       // Pictures and finer shapes still arrive. Flags and water never rest, so not for ever.
-      let last, picture
-      for (let i = 0; i < (gpu ? 6 : 1); i++) {
+      let last, picture, looks
+      for (looks = 1; looks <= (gpu ? 6 : 1); looks++) {
         await page.waitForTimeout(gpu ? 1500 : 4000)
         last = picture
         picture = await page.screenshot({ type: 'jpeg', quality: 90 })
+        // Beside the last one it shows what came late: --first keeps it.
+        if (looks === 1 && args.includes('--first'))
+          writeFileSync(join(out, name + '-first.jpg'), picture)
         if (last?.equals(picture)) break
       }
       writeFileSync(join(out, name + '.jpg'), picture)
@@ -140,7 +144,7 @@ try {
       if (size < 40) failed++
       note(
         took,
-        `${name}: ${((Date.now() - start) / 1000).toFixed(0)} s, ${size} KB${size < 40 ? ', LOOKS EMPTY' : ''}`,
+        `${name}: ${((Date.now() - start) / 1000).toFixed(0)} s, ${size} KB${size < 40 ? ', LOOKS EMPTY' : ''}, ${looks > 6 ? 'still changing after 9 s' : `at rest after ${looks} looks`}`,
       )
       const heavy = await page.evaluate(() => window.programsByPictures().slice(0, 4))
       for (const { shader, vertex, fragment, all, names } of heavy)
