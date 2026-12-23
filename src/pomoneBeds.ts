@@ -42,11 +42,11 @@ export function gardenFinish(scene: T.Scene, stucco: T.MeshStandardMaterial) {
     // The bed turns a corner at its far end.
     group(-1.278, 0, 1.062, 90, () => shrubRow(1.18, 0.4, 0.34, { rise: 0.7, flowers: true }))
   })
-  // A dense hedge as high as the black plinth behind it. A47152S.
+  // A dense hedge about 1.15 m high before the black plinth. A47152S.
   group(pomoneHedge.x, 0, pomoneHedge.z, 135, () => {
     const { length, width, rim } = pomoneHedge
     shrubRow(length - 0.2, width, rim - soilDepth, { rise: 0.75 })
-    for (const at of [-0.24, 0.02, 0.26]) terraceRow(0, rim - soilDepth + 0.02, at, length - 0.2, { depth: 0.2, rise: 0.92 })
+    for (const at of [-0.24, 0.02, 0.26]) terraceRow(0, rim - soilDepth + 0.02, at, length - 0.2, { depth: 0.2, rise: 0.8 })
   })
   // Low rough planting to the left of the apron in the June plate.
   const thorn = Array.from({ length: 26 }, (_, i) => ({
