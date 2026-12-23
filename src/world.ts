@@ -6,6 +6,7 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
+import { laterShapes, type Around } from './workshop/later.ts'
 import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
@@ -23,7 +24,7 @@ import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
 import { sunOnly } from './renderer/cast'
-import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
+import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
@@ -40,6 +41,7 @@ import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { greyDay, parisLight } from './parisLight'
+import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
@@ -58,6 +60,17 @@ import { skyline } from './backdrop/index'
 import { loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
+// What the first view can show, whatever way it is drawn. `focal` is in pixels.
+function around(view: View, canvas: HTMLCanvasElement, focal: number): Around {
+  const { clientWidth: w, clientHeight: h } = canvas
+  const eye = new T.PerspectiveCamera(w < h ? 70 : 55, w / h, 0.1, 5000)
+  eye.position.set(view.x, eyeLevel(view), view.z)
+  eye.rotation.set(view.pitch * rad, -view.yaw * rad, 0, 'YXZ')
+  eye.updateMatrixWorld()
+  const all = eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse)
+  return { eye: eye.position, view: new T.Frustum().setFromProjectionMatrix(all), focal }
+}
+
 export async function world(
   canvas: HTMLCanvasElement,
   markers?: (camera: T.PerspectiveCamera) => void,
@@ -67,7 +80,11 @@ export async function world(
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
-  const workshop = openWorkshop(!!opening)
+  // The sharpest that the first view can be, whatever the screen.
+  const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
+  // The new core cuts whole shapes, so it needs them all.
+  const core = new URLSearchParams(location.search).get('core')
+  const workshop = openWorkshop(opening && core === null ? around(opening, canvas, sharpest) : undefined)
   if (opening) {
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
@@ -75,6 +92,9 @@ export async function world(
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
+  // Three counts the pictures of both stages together but warns by the limit of one. That
+  // is a message for every draw with much light on it. Each stage has its own check.
+  renderer.capabilities.maxTextures = renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
   const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
@@ -101,6 +121,8 @@ export async function world(
     camera = new T.PerspectiveCamera(56, 1, 0.12, 20000)
   const air = airLight()
   const walkLight = parisLight('walk')
+  const walkScale = new T.Vector4(1, 1, 0, 1),
+    plainScale = new T.Vector4(1, 1, 0, 1)
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
   const { water, mirror, reflection } = riverSurface(scene, air)
@@ -186,17 +208,12 @@ export async function world(
   probe?.begin('pictures')
   kept?.look(scene)
   probe?.end()
-  // The sharpest that the first view can be, whatever the screen.
-  const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
   probe?.begin('joining')
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
-  const joined = probe?.apart
-    ? undefined
-    : joinParts(renderer, scene, new URLSearchParams(location.search).has('core'))
+  const joined = probe?.apart ? undefined : joinParts(renderer, scene, core !== null)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
-    const core = new URLSearchParams(location.search).get('core')
     for (const { items } of joined.groups)
       for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
     if (core) {
@@ -239,6 +256,9 @@ export async function world(
   renderer.setRenderTarget(null)
   // What the first view does without.
   const late = lateShapes(camera)
+  // Shadows that were drawn from light versions: those around the visitor, and all.
+  let recast = false,
+    complete = false
   let sendRest =
     opening &&
     (async () => {
@@ -250,7 +270,15 @@ export async function world(
         await late.start()
       }
       late.add(...lateStatues(statues, renderer, prepare, kept || undefined))
+      if (joined)
+        late.add(
+          ...laterShapes(scene, joined, sharpest, (balls) => {
+            recast ||= balls.some((ball) => ball.distanceToPoint(camera.position) < 70)
+          }),
+        )
       await Promise.all([late.start(), plants()])
+      complete = true
+      window.dispatchEvent(new Event('picture'))
     })
   probe?.end()
   let mirrorTime = -Infinity
@@ -335,7 +363,11 @@ export async function world(
       // Restore walk lighting before a surface can appear in a mirror.
       if (!lens && previousLight) restoreLight?.()
       previousLight = light
-      const lighting = parisLight(light, lens?.ev !== undefined)
+      const lighting = parisLight(lens?.id || 'walk', lens?.ev !== undefined)
+      if (!lens?.id) {
+        lighting.sky *= daylight.shade
+        lighting.environment *= daylight.shade
+      }
       if (reverse && !lens) lighting.sun.z *= -1
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
@@ -361,14 +393,15 @@ export async function world(
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
-        0,
+        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0, 0.6) : 0,
         1,
       )
+      walkScale.set(air.indirectScale.value.x, gain * daylight.bounce, daylight.warm, 1)
       finishes.pleats.envMapRotation.copy(scene.environmentRotation)
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(0xffefd9)
+      sun.color.set(lens?.id ? 0xffefd9 : daylight.colour)
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
         ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [
@@ -384,16 +417,28 @@ export async function world(
       drawSite(renderer)
       probe?.end()
     }
-    if (updateShadow(v, lens)) {
+    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    const moved = !projection.equals(previous) || previousHeight !== canvas.height
+    // Once everything is there, the shadows that are drawn once are drawn again,
+    // while nobody moves.
+    if (complete && !late.left() && !moved) {
+      complete = false
+      detailSun.update(renderer, scene, sun)
+      passageSun.update(renderer, scene, sun)
+      drawSite(renderer)
+      recast = true
+    }
+    if (updateShadow(v, lens) || recast) {
+      recast = false
       sun.updateMatrixWorld()
       sun.target.updateMatrixWorld()
       renderer.shadowMap.needsUpdate = true
     }
+    // The chosen daylight belongs out of doors. A room keeps the light traced for it.
+    if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
-    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    const moved = !projection.equals(previous) || previousHeight !== canvas.height
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)

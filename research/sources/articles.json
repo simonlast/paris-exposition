@@ -283,6 +283,22 @@
    "GP"
   ]
  },
+ "heraldry-1909": {
+  "type": "drawing",
+  "title": "A Complete Guide to Heraldry · the royal arms and the dragon passant",
+  "maker": "Arthur Charles Fox-Davies",
+  "date": "1909",
+  "archive": "Project Gutenberg",
+  "link": "https://www.gutenberg.org/ebooks/41617",
+  "licence": "Public domain",
+  "shows": "The lions of England, the harp of Ireland and a dragon like the one of Wales, as drawn at the time.",
+  "supports": [
+   "76"
+  ],
+  "files": [
+   "src/flags/badges.webp"
+  ]
+ },
  "knob-staal-1925": {
   "type": "article",
   "title": "Amsterdamse School in Parijs. Het Nederlands paviljoen",

@@ -51,16 +51,15 @@ const body = smooth([
 ])
 const parts = {
   head: smooth([
-    [0.3, -0.03],
-    [0.47, -0.03],
-    [0.515, 0.05],
-    [0.49, 0.115],
-    [0.41, 0.165],
-    [0.375, 0.225],
-    [0.345, 0.262],
-    [0.28, 0.262],
-    [0.258, 0.215],
-    [0.275, 0.1],
+    [0.29, -0.03],
+    [0.5, -0.03],
+    [0.505, 0.08],
+    [0.45, 0.155],
+    [0.395, 0.212],
+    [0.358, 0.236],
+    [0.33, 0.222],
+    [0.292, 0.14],
+    [0.28, 0.05],
   ]),
   shin: smooth([
     [0.065, 0.32],
@@ -178,7 +177,7 @@ const ground = 0.34
 const lay = (h: number, d: number, high: number, round: number) =>
   d > 0
     ? ground + (high - ground) * Math.sqrt(1 - (1 - clamp(d / round)) ** 2)
-    : h - (h - 0.02) * ease(0.012, 0.001, -d) * ease(-0.1, 0.75, 0.8 * toward[1] - 0.6 * toward[0])
+    : h - (h - 0.05) * ease(0.0085, 0.001, -d) * ease(-0.1, 0.75, 0.8 * toward[1] - 0.6 * toward[0])
 
 // A leafy stem: bright and round, with lobed leaves that rise from it by turns
 // and a round pip in the crook of each. x and y in units of the row height.
@@ -288,6 +287,9 @@ function rearing(u: number, up: number) {
     const d = within(line, u, v)
     if (d > -0.018) h = lay(h, d, high, round)
   }
+  // A fine line runs on from the muzzle down the chest.
+  if (v > 0.23 && v < 0.33)
+    h -= 0.2 * Math.exp(-((((u - 0.36) * wide) / 0.0035) ** 2)) * ease(0.33, 0.29, v)
   for (const { line, at, strands } of tresses) {
     let near = 9,
       side = 0,

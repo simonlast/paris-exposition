@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
+import { officeCourtGLSL } from './ground/layout.ts'
 import { cell, meadow } from './meadow.ts'
 import type { Late } from './renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
@@ -12,6 +13,7 @@ import {
   begonia,
   bloodleaf,
   broadleaf,
+  canna,
   dahlia,
   daisy,
   edging,
@@ -128,7 +130,11 @@ function shrub(w: Weave, h: Habit) {
           .normalize()
         // Each slopes back over the one behind it like a tile, so that none
         // cuts through its neighbour.
-        const face = V(w.jit(0.14) + 0.3 * lean1 + 0.35 * Math.cos(b), 1, w.jit(0.14) + 0.3 * lean2 + 0.35 * Math.sin(b))
+        const face = V(
+          w.jit(0.14) + 0.3 * lean1 + 0.35 * Math.cos(b),
+          1,
+          w.jit(0.14) + 0.3 * lean2 + 0.35 * Math.sin(b),
+        )
           .addScaledVector(at.d, 0.5)
           .normalize()
         const rim = Math.hypot(at.p.x, at.p.z) / Math.max(0.1, 0.55 * spread)
@@ -139,10 +145,22 @@ function shrub(w: Weave, h: Habit) {
         const old = w.rnd()
         let c = mix(h.dark, h.fresh, 0.5 * young * young + 0.1 * old * old + 0.4 * s * access)
         if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.75 + 0.8 * young + w.jit(0.12)))
-        const size = (0.72 + 0.62 * w.rnd()) * (1.08 - 0.4 * s ** 4) * Math.min(1, 0.6 + (0.45 * reach) / (leaves * h.width))
+        const size =
+          (0.72 + 0.62 * w.rnd()) *
+          (1.08 - 0.4 * s ** 4) *
+          Math.min(1, 0.6 + (0.45 * reach) / (leaves * h.width))
         // The blade stands off the shoot on a stalk of its own.
         w.stalk = (0.16 + 0.1 * old) * h.length * size
-        w.oval(at.p.addScaledVector(point, w.stalk), point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
+        w.oval(
+          at.p.addScaledVector(point, w.stalk),
+          point,
+          face,
+          h.length * size,
+          h.width * size,
+          c,
+          access,
+          0.35 + 0.5 * t,
+        )
         w.stalk = 0
       }
       if (h.bloom && w.rnd() < h.bloom) {
@@ -153,14 +171,7 @@ function shrub(w: Weave, h: Habit) {
           // A closer flower draws more numbers, which must not move the leaves.
           const { rnd } = w
           w.rnd = random(977 * k + 31 * i + f)
-          w.floret(
-            at,
-            face,
-            h.flower ?? 0.021,
-            [0.9, 0.9, 0.9],
-            0.95,
-            0.8,
-          )
+          w.floret(at, face, h.flower ?? 0.021, [0.9, 0.9, 0.9], 0.95, 0.8)
           w.rnd = rnd
         }
       }
@@ -334,7 +345,14 @@ function spruce(w: Weave, free = false) {
           .clone()
           .addScaledVector(out, reach * u)
           .addScaledVector(side, bend * u * u)
-          .add(V(0, (free ? lift * reach * u ** 1.4 : t > 0.6 ? 0.3 * reach * u : 0.06 * u) - sag * Math.sin(2.35 * u) * u ** 0.6, 0))
+          .add(
+            V(
+              0,
+              (free ? lift * reach * u ** 1.4 : t > 0.6 ? 0.3 * reach * u : 0.06 * u) -
+                sag * Math.sin(2.35 * u) * u ** 0.6,
+              0,
+            ),
+          )
       const path = [0, 0.25, 0.5, 0.75, 1].map(bough)
       w.stem(path, 0.006 + 0.009 * reach, 0.0025, bark, 0.42, 0.35)
       const twigs = Math.round(7 + 15 * reach)
@@ -384,6 +402,163 @@ function spruce(w: Weave, free = false) {
     }
     y += free ? 0.2 + 0.2 * w.rnd() : 0.3 + 0.14 * w.rnd()
     k++
+  }
+}
+
+// The two young false cypresses beside the door of the glove pavilion, A47096S. The
+// stem is slim and shows all the way up. Few boughs leave it, each with a handful of
+// flat sprays that hang over at the tip, so the outline is separate dark tufts with
+// daylight between them. Six metres high like `spruce`, to be planted small.
+function falseCypress(w: Weave) {
+  const deep: Rgb = [0.03, 0.042, 0.023],
+    fresh: Rgb = [0.105, 0.125, 0.058],
+    dry: Rgb = [0.13, 0.095, 0.05]
+  const bark: Rgb = [0.12, 0.092, 0.066]
+  const H = 6
+  const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.03, 0)
+  w.stem(trunk, 0.062, 0.01, bark, 0.6, 0.2)
+  const boughs = 46
+  for (let k = 0; k < boughs; k++) {
+    const t = 0.13 + 0.84 * ((k + 0.7 * w.rnd()) / boughs) ** 0.94
+    const a = k * 2.39996 + w.jit(0.5)
+    // Widest a third of the way up, and no two boughs of one length.
+    const wide = 1.75 * Math.min(1, 0.62 + 1.5 * t) * (1 - t) ** 1.05 + 0.13
+    const reach = wide * (0.52 + 0.6 * w.rnd())
+    const out = V(Math.cos(a), 0, Math.sin(a)),
+      side = V(-out.z, 0, out.x)
+    const root = along(trunk, t).p
+    const rise = 0.25 + 0.6 * t + w.jit(0.2),
+      bend = w.jit(0.2) * reach
+    const bough = (u: number) =>
+      root
+        .clone()
+        .addScaledVector(out, reach * u)
+        .addScaledVector(side, bend * u * u)
+        .add(V(0, reach * (rise * u - 0.32 * u ** 3), 0))
+    w.stem([0, 0.25, 0.5, 0.75, 1].map(bough), 0.008 + 0.007 * reach, 0.003, bark, 0.5, 0.35)
+    const sprays = Math.round(5 + 6 * reach)
+    for (let j = 0; j < sprays; j++) {
+      const u = j === sprays - 1 ? 0.98 : 0.3 + (0.68 * (j + w.rnd())) / sprays
+      const hand = j % 2 ? 1 : -1
+      const length = (0.34 + 0.2 * reach) * (0.7 + 0.6 * w.rnd())
+      const dir = out
+        .clone()
+        .addScaledVector(side, j === sprays - 1 ? w.jit(0.3) : hand * (0.5 + 0.7 * w.rnd()))
+        .add(V(0, 0.15 + w.jit(0.35), 0))
+        .normalize()
+      const axis = shoot(w, bough(u), dir, length, 5, 0.12, 0.1 + 0.16 * w.rnd())
+      if (w.coarse < 3) w.stem(axis, 0.007, 0.002, bark, 0.5, 0.4)
+      // The blades of a spray lie in one plane, tipped to one side.
+      const tip = w.jit(0.8)
+      const flat = V(-dir.z, 0, dir.x)
+        .normalize()
+        .multiplyScalar(Math.cos(tip))
+        .add(V(0, Math.sin(tip), 0))
+      const young = w.rnd(),
+        brown = w.rnd() < 0.12 ? 0.6 : 0
+      const n = 22
+      for (let q = 0; q < n; q++) {
+        if (!w.keep()) continue
+        const s = (q + 0.6 * w.rnd()) / n
+        const { p, d } = along(axis, s)
+        const point = d
+          .clone()
+          .addScaledVector(flat, q > n - 2 ? 0 : (q % 2 ? 1 : -1) * (1.05 - 0.55 * s))
+          .add(V(w.jit(0.14), -0.12 - 0.2 * s + w.jit(0.14), w.jit(0.14)))
+          .normalize()
+        const face = V(0, 0, 0)
+          .crossVectors(point, flat)
+          .cross(point)
+          .cross(point)
+          .add(V(w.jit(0.4), 0.3 + w.jit(0.3), w.jit(0.4)))
+          .normalize()
+        const access = 0.12 + 0.88 * smooth(0.95 * u * (0.5 + 0.5 * s) + 0.35 * t - 0.1)
+        const blade = (0.15 + 0.07 * w.rnd()) * (1.2 - 0.55 * s)
+        w.oval(
+          p,
+          point,
+          face,
+          blade,
+          Math.max(0.032, 0.25 * blade),
+          mix(mix(deep, fresh, 0.15 + 0.45 * young * s + 0.3 * u * w.rnd()), dry, brown * s),
+          access,
+          0.25 + 0.5 * u,
+        )
+      }
+    }
+  }
+}
+
+// A young thuja left to grow, 4 m high and 1.7 m across. Short boughs leave the
+// stem all the way up, arch over and hang flat fans of scale leaves from their
+// ends, so the outline is a ragged stack of tassels with light between them and
+// the tip is thin. The two before the south wall of La Maîtrise, A47095.
+function thuja(w: Weave) {
+  const deep: Rgb = [0.034, 0.046, 0.026],
+    fresh: Rgb = [0.2, 0.21, 0.115]
+  const bark: Rgb = [0.1, 0.075, 0.052]
+  const H = 4
+  const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.02, 0)
+  w.stem(trunk, 0.045, 0.005, bark, 0.5, 0.15)
+  const boughs = 88
+  for (let k = 0; k < boughs; k++) {
+    const t = 0.03 + 0.95 * ((k + 0.7 * w.rnd()) / boughs)
+    const a = k * 2.39996 + w.jit(0.5)
+    // Whole boughs stand out or fall short of their neighbours.
+    const reach = (0.74 * Math.pow(1 - t, 0.8) + 0.06) * (0.42 + 0.85 * w.rnd())
+    const root = along(trunk, t).p
+    const out = V(Math.cos(a), 0, Math.sin(a)),
+      side = V(-out.z, 0, out.x)
+    const lift = 0.36 + 0.5 * t + w.jit(0.3),
+      bend = w.jit(0.2) * reach
+    const bough = (u: number) =>
+      root
+        .clone()
+        .addScaledVector(out, reach * u)
+        .addScaledVector(side, bend * u * u)
+        .add(V(0, reach * (lift * u - (0.16 + 0.16 * (1 - t)) * u ** 2.6), 0))
+    w.stem([0, 0.35, 0.7, 1].map(bough), 0.004 + 0.006 * reach, 0.0018, bark, 0.42, 0.35)
+    const fans = Math.round(6 + 15 * reach)
+    for (let j = 0; j < fans; j++) {
+      const u = 0.16 + (0.84 * (j + w.rnd())) / fans
+      const hand = j % 2 ? 1 : -1
+      const l =
+        (0.12 + 0.17 * Math.sin(Math.PI * Math.min(0.95, 0.2 + 0.65 * u))) * (0.7 + 0.6 * w.rnd())
+      const dir = out
+        .clone()
+        .multiplyScalar(0.5 + 0.5 * u)
+        .addScaledVector(side, hand * (0.95 - 0.6 * u))
+        .add(V(0, 0.12 - 0.35 * u * w.rnd(), 0))
+        .normalize()
+      const at = bough(u),
+        flat = V(-dir.z, w.jit(0.5), dir.x).normalize()
+      const droop = 0.2 + 0.7 * w.rnd()
+      const n = Math.round(12 + 46 * l)
+      for (let q = 0; q < n; q++) {
+        if (!w.keep()) continue
+        const s = (q + 0.6 * w.rnd()) / n
+        const p = at
+          .clone()
+          .addScaledVector(dir, l * s)
+          .add(V(0, -droop * l * s * s, 0))
+        const point = dir
+          .clone()
+          .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.85 - 0.5 * s))
+          .add(V(0, -1.1 * droop * s + w.jit(0.15), 0))
+          .normalize()
+        const access = 0.14 + 0.86 * smooth(0.95 * u * (0.6 + 0.4 * s) + 0.3 * t - 0.1)
+        w.oval(
+          p,
+          point,
+          V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+          (0.046 + 0.026 * w.rnd()) * (1.1 - 0.35 * s),
+          0.017,
+          mix(deep, fresh, 0.55 * w.rnd() * u + 0.45 * s * u),
+          access,
+          0.2 + 0.5 * u,
+        )
+      }
+    }
   }
 }
 
@@ -471,22 +646,22 @@ function box(w: Weave) {
     fresh: Rgb = [0.23, 0.29, 0.1]
   // Old leaves inside the hedge close the gaps between the shoots.
   for (let i = 0; i < 12; i++) {
-      w.keep()
-      const a = i * 2.39996,
-        r = 0.17 * Math.sqrt((i + 0.5) / 12)
-      const turn = w.jit(3.1)
-      const along = V(Math.cos(turn), w.jit(0.35), Math.sin(turn)).normalize()
-      w.oval(
-        V(Math.cos(a) * r, -0.048 + w.jit(0.012), Math.sin(a) * r).addScaledVector(along, -0.05),
-        along,
-        V(w.jit(0.4), 1, w.jit(0.4)).normalize(),
-        0.1,
-        0.072,
-        mix(dark, fresh, 0.08 + 0.12 * w.rnd()),
-        0.14,
-        0,
-      )
-    }
+    w.keep()
+    const a = i * 2.39996,
+      r = 0.17 * Math.sqrt((i + 0.5) / 12)
+    const turn = w.jit(3.1)
+    const along = V(Math.cos(turn), w.jit(0.35), Math.sin(turn)).normalize()
+    w.oval(
+      V(Math.cos(a) * r, -0.048 + w.jit(0.012), Math.sin(a) * r).addScaledVector(along, -0.05),
+      along,
+      V(w.jit(0.4), 1, w.jit(0.4)).normalize(),
+      0.1,
+      0.072,
+      mix(dark, fresh, 0.08 + 0.12 * w.rnd()),
+      0.14,
+      0,
+    )
+  }
   const shoots = 34
   for (let i = 0; i < shoots; i++) {
     const a = i * 2.39996,
@@ -727,11 +902,11 @@ function rough(w: Weave) {
 const olive: Habit = {
   height: 3.7,
   spread: 1.5,
-  leaders: 15,
-  shoots: 42,
+  leaders: 19,
+  shoots: 46,
   leaves: 21,
-  length: 0.088,
-  width: 0.034,
+  length: 0.062,
+  width: 0.025,
   dark: [0.045, 0.078, 0.027],
   fresh: [0.12, 0.175, 0.05],
   bare: 0.1,
@@ -772,16 +947,59 @@ const species = {
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // Broad dark red leaves in low tufts, probably iresine. A47058S.
-  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.034, 0.015, 0.015], fresh: [0.075, 0.032, 0.026] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
+  claret: {
+    grow: (w: Weave) =>
+      pelargonium(w, {
+        heads: 0,
+        height: 0.24,
+        leaf: 0.034,
+        dark: [0.034, 0.015, 0.015],
+        fresh: [0.075, 0.032, 0.026],
+      }),
+    fine: 3,
+    near: 7.5,
+    coarse: 3,
+    forms: 3,
+  },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 5.5, coarse: 2, forms: 4 },
+  carpet: {
+    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }),
+    fine: 1.9,
+    near: 5.5,
+    coarse: 2,
+    forms: 4,
+  },
   // Many small heads over the same leaves. A47222.
-  cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 5.5, coarse: 2, forms: 4 },
+  cream: {
+    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }),
+    fine: 2.8,
+    near: 7.5,
+    coarse: 2.6,
+    forms: 4,
+  },
+  pallid: {
+    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }),
+    fine: 1.9,
+    near: 5.5,
+    coarse: 2,
+    forms: 4,
+  },
   // Green leaves with a wide cream edge (A46203S).
-  edged: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }), fine: 2.8, near: 8, coarse: 2.6, forms: 5 },
-  edgedLeaf: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }), fine: 2.8, near: 8, coarse: 2.6, forms: 4 },
+  edged: {
+    grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }),
+    fine: 2.8,
+    near: 8,
+    coarse: 2.6,
+    forms: 5,
+  },
+  edgedLeaf: {
+    grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }),
+    fine: 2.8,
+    near: 8,
+    coarse: 2.6,
+    forms: 4,
+  },
   lobelia: { grow: lobelia, fine: 1.8, near: 4.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
@@ -791,8 +1009,14 @@ const species = {
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
   feather: { grow: feather, fine: 1.7, near: 4.5, coarse: 2.2, forms: 4 },
   // The same tufts in cream and grey-green. A47965S, A47983.
-  creamleaf: { grow: (w: Weave) => feather(w, [0.24, 0.28, 0.14], [0.64, 0.62, 0.42]), near: 6, coarse: 2.2, forms: 4 },
+  creamleaf: {
+    grow: (w: Weave) => feather(w, [0.24, 0.28, 0.14], [0.64, 0.62, 0.42]),
+    near: 6,
+    coarse: 2.2,
+    forms: 4,
+  },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
+  canna: { grow: canna, fine: 3, near: 10, coarse: 2.4, forms: 4 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
@@ -803,18 +1027,42 @@ const species = {
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
   // The same loose habit with bronze young growth.
+  // Oleander, open and loose, its long narrow leaves pale in the sun. A46198.
+  oleander: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        ...olive,
+        height: 3,
+        spread: 1.35,
+        leaders: 13,
+        shoots: 34,
+        leaves: 24,
+        length: 0.125,
+        width: 0.021,
+        dark: [0.06, 0.085, 0.045],
+        fresh: [0.27, 0.31, 0.17],
+        bare: 0.22,
+      }),
+    reach: 4,
+    near: 13,
+    whole: 9,
+    coarse: 3.4,
+    forms: 3,
+  },
   bronze: {
     grow: (w: Weave) =>
       shrub(w, {
         ...olive,
         height: 3.9,
-        length: 0.09,
-        width: 0.037,
+        length: 0.06,
+        width: 0.023,
+        upright: 1.05,
         dark: [0.042, 0.07, 0.024],
         fresh: [0.125, 0.16, 0.05],
         tip: [0.17, 0.115, 0.05],
       }),
-    reach: 4.6, near: 13,
+    reach: 4.6,
+    near: 13,
     whole: 9,
     coarse: 3.4,
     forms: 2,
@@ -835,7 +1083,8 @@ const species = {
         bare: 0.08,
         upright: 0.85,
       }),
-    reach: 3.6, near: 13,
+    reach: 3.6,
+    near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 2,
@@ -859,7 +1108,9 @@ const species = {
         depth: 0.4,
       }),
     // Blunt leaves as far as their outline can be told.
-    fine: 2.6, near: 3, plain: 12,
+    fine: 2.6,
+    near: 3,
+    plain: 12,
     coarse: 2.4,
     forms: 5,
   },
@@ -870,17 +1121,18 @@ const species = {
         height: 2.4,
         spread: 0.8,
         leaders: 15,
-        shoots: 24,
-        leaves: 17,
-        length: 0.052,
-        width: 0.022,
+        shoots: 28,
+        leaves: 19,
+        length: 0.042,
+        width: 0.018,
         dark: [0.05, 0.075, 0.034],
         fresh: [0.12, 0.17, 0.055],
         tip: [0.21, 0.19, 0.1],
         bare: 0.06,
         upright: 0.85,
       }),
-    reach: 4.6, near: 13,
+    reach: 4.6,
+    near: 13,
     whole: 9,
     coarse: 3.2,
     forms: 3,
@@ -925,7 +1177,8 @@ const species = {
         upright: 0.5,
         sag: 0.04,
       }),
-    reach: 3.6, near: 13,
+    reach: 3.6,
+    near: 13,
     whole: 9,
     coarse: 3.4,
     forms: 2,
@@ -946,13 +1199,38 @@ const species = {
         tip: [0.24, 0.25, 0.1],
         bloom: 0.14,
       }),
-    reach: 3.6, near: 13,
+    reach: 3.6,
+    near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 2,
   },
-  // The row on Pomone's terraces: upright shoots with narrow leaves. A45588S.
-  willowleaf: { grow: (w: Weave) => spindle(w, { dark: [0.042, 0.066, 0.03], fresh: [0.27, 0.315, 0.165], long: 0.29, leaf: 0.046, wide: 0.34, spread: 0.12, shoots: 10, nodes: 13 }), fine: 2, near: 7, coarse: 2.6, forms: 5 },
+  // The close bushy row on Pomone's terraces: blunt leaves to the foot, upright,
+  // and here and there a dull pink flower. A45587S and A47152S.
+  garland: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.56,
+        spread: 0.4,
+        leaders: 13,
+        shoots: 12,
+        leaves: 13,
+        length: 0.056,
+        width: 0.034,
+        dark: [0.05, 0.07, 0.032],
+        fresh: [0.15, 0.185, 0.08],
+        tip: [0.2, 0.225, 0.1],
+        bare: 0.04,
+        upright: 0.85,
+        sag: 0.02,
+        // From afar the few flowers grew into one red edge that no plate shows.
+        bloom: w.coarse > 1 ? 0.028 : 0.11,
+        flower: 0.02,
+      }),
+    near: 22,
+    coarse: 3.4,
+    forms: 3,
+  },
   // Knee to waist high, with long pointed leaves in loose whorls, before the
   // plinth of Pomone's salon. A45587S.
   bay: {
@@ -997,10 +1275,60 @@ const species = {
         bloom: 0.3,
         flower: 0.036,
       }),
-    reach: 3.6, near: 13,
+    reach: 3.6,
+    near: 13,
     whole: 9,
     coarse: 2.6,
     forms: 3,
+  },
+  // A loose hank of a climbing rose, a metre long, for posts and beams: small
+  // dark leaves and many pale double flowers that nod. A45532S.
+  wallRose: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.95,
+        spread: 0.27,
+        leaders: 6,
+        shoots: 14,
+        leaves: 10,
+        length: 0.04,
+        width: 0.025,
+        dark: [0.05, 0.075, 0.035],
+        fresh: [0.15, 0.19, 0.085],
+        tip: [0.2, 0.19, 0.1],
+        bare: 0.03,
+        sag: 0.14,
+        upright: 0.5,
+        bloom: 0.13,
+        flower: 0.034,
+      }),
+    near: 10,
+    coarse: 2.2,
+    forms: 4,
+  },
+  // Bush roses in a trough, half a metre high. A45532S.
+  troughRose: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.48,
+        spread: 0.3,
+        leaders: 5,
+        shoots: 9,
+        leaves: 9,
+        length: 0.046,
+        width: 0.03,
+        dark: [0.045, 0.075, 0.035],
+        fresh: [0.14, 0.185, 0.08],
+        tip: [0.2, 0.17, 0.09],
+        bare: 0.05,
+        sag: 0.06,
+        upright: 0.55,
+        bloom: 0.2,
+        flower: 0.042,
+      }),
+    near: 9,
+    coarse: 2.3,
+    forms: 4,
   },
   // Roses trained on canes round the lily pool: upright, leafy to the ground
   // and as high as the wall behind. A45492.
@@ -1052,6 +1380,8 @@ const species = {
     forms: 2,
   },
   petunia: { grow: petunia, fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
+  // Late in summer, nearly all leaves.
+  petuniaLate: { grow: (w: Weave) => petunia(w, 0.055), fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
   // Shoots with broad leaves that break from old wood. CNAM-II-65.
   shoot: {
     grow: (w: Weave) =>
@@ -1076,7 +1406,13 @@ const species = {
   },
   bushDahlia: { grow: (w: Weave) => bushDahlia(w), fine: 2.2, near: 7, coarse: 3, forms: 3 },
   // Fewer and fuller heads, 6 to 13 cm across, deep in dark leaves. A47970.
-  aster: { grow: (w: Weave) => bushDahlia(w, { heads: 1, bloom: 0.034, spread: 0.034 }), fine: 2.6, near: 8, coarse: 3, forms: 3 },
+  aster: {
+    grow: (w: Weave) => bushDahlia(w, { heads: 1, bloom: 0.034, spread: 0.034 }),
+    fine: 2.6,
+    near: 8,
+    coarse: 3,
+    forms: 3,
+  },
   potTrail: { grow: potTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 3 },
   marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 4.4, coarse: 3, forms: 4 },
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
@@ -1091,19 +1427,135 @@ const species = {
   woodbineTip: { grow: (w: Weave) => woodbine(w, true), fine: 1.9, near: 9, coarse: 2, forms: 4 },
   spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
   // The loose shrubs before it: branching, with a skin of small drooping leaves.
-  bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.05, 0.08, 0.035], fresh: [0.23, 0.275, 0.14], long: 0.2, leaf: 0.041, wide: 0.6, spread: 0.17, shoots: 13, nodes: 9, droop: 0.75 }), fine: 1.6, near: 5.5, coarse: 2.4, forms: 6 },
+  bigleaf: {
+    grow: (w: Weave) =>
+      spindle(w, {
+        dark: [0.06, 0.082, 0.046],
+        fresh: [0.205, 0.24, 0.145],
+        long: 0.2,
+        leaf: 0.034,
+        wide: 0.55,
+        spread: 0.17,
+        shoots: 12,
+        nodes: 10,
+        droop: 0.75,
+      }),
+    fine: 1.6,
+    near: 7,
+    coarse: 1.6,
+    forms: 6,
+  },
+  // The end of a climbing rose: a few arching shoots with hanging leaves.
+  roseSprig: {
+    grow: (w: Weave) =>
+      spindle(w, {
+        dark: [0.046, 0.07, 0.034],
+        fresh: [0.23, 0.275, 0.14],
+        long: 0.19,
+        leaf: 0.037,
+        wide: 0.6,
+        spread: 0.13,
+        shoots: 7,
+        nodes: 8,
+        droop: 0.8,
+      }),
+    fine: 1.6,
+    near: 7,
+    coarse: 1.6,
+    forms: 6,
+  },
   // Dark shrubs in shade, at the foot of the Lambert stand.
-  darkSprig: { grow: (w: Weave) => spindle(w, { dark: [0.036, 0.054, 0.026], fresh: [0.125, 0.16, 0.07], long: 0.23, leaf: 0.036, wide: 0.52, spread: 0.15, shoots: 10, nodes: 11, droop: 0.2 }), fine: 1.4, near: 5, coarse: 2.6, forms: 6 },
+  darkSprig: {
+    grow: (w: Weave) =>
+      spindle(w, {
+        dark: [0.036, 0.054, 0.026],
+        fresh: [0.125, 0.16, 0.07],
+        long: 0.23,
+        leaf: 0.036,
+        wide: 0.52,
+        spread: 0.15,
+        shoots: 10,
+        nodes: 11,
+        droop: 0.2,
+      }),
+    fine: 1.4,
+    near: 5,
+    coarse: 2.6,
+    forms: 6,
+  },
   // The young shoots of privet, small and dull.
-  privetSprig: { grow: (w: Weave) => spindle(w, { dark: [0.064, 0.084, 0.038], fresh: [0.3, 0.33, 0.175], long: 0.19, leaf: 0.028, wide: 0.5, spread: 0.15, shoots: 13, nodes: 12, droop: 0.3 }), fine: 1.4, near: 5, coarse: 2.5, forms: 6 },
+  privetSprig: {
+    grow: (w: Weave) =>
+      spindle(w, {
+        dark: [0.064, 0.084, 0.038],
+        fresh: [0.3, 0.33, 0.175],
+        long: 0.19,
+        leaf: 0.028,
+        wide: 0.5,
+        spread: 0.15,
+        shoots: 13,
+        nodes: 12,
+        droop: 0.3,
+      }),
+    fine: 1.4,
+    near: 5,
+    coarse: 2.5,
+    forms: 6,
+  },
   // Large soft leaves that hang, for the deep bank under a window.
-  bankleaf: { grow: (w: Weave) => spindle(w, { dark: [0.055, 0.088, 0.038], fresh: [0.22, 0.275, 0.125], long: 0.3, leaf: 0.074, wide: 0.66, spread: 0.15, shoots: 7, nodes: 9, droop: 1.15 }), fine: 2, near: 7, coarse: 2.2, forms: 5 },
+  bankleaf: {
+    grow: (w: Weave) =>
+      spindle(w, {
+        dark: [0.055, 0.088, 0.038],
+        fresh: [0.22, 0.275, 0.125],
+        long: 0.3,
+        leaf: 0.074,
+        wide: 0.66,
+        spread: 0.15,
+        shoots: 7,
+        nodes: 9,
+        droop: 1.15,
+      }),
+    fine: 2,
+    near: 7,
+    coarse: 2.2,
+    forms: 5,
+  },
   fringe: { grow: fringe, fine: 1.6, near: 9, coarse: 2.4, forms: 6 },
   // Grey-green and soft, a hand and a half high.
-  greyleaf: { grow: (w: Weave) => spindle(w, { dark: [0.1, 0.13, 0.08], fresh: [0.36, 0.39, 0.27], long: 0.18, leaf: 0.032, spread: 0.13, wide: 0.36 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
+  greyleaf: {
+    grow: (w: Weave) =>
+      spindle(w, {
+        dark: [0.1, 0.13, 0.08],
+        fresh: [0.36, 0.39, 0.27],
+        long: 0.18,
+        leaf: 0.032,
+        spread: 0.13,
+        wide: 0.36,
+      }),
+    fine: 1.4,
+    near: 4,
+    coarse: 2.6,
+    forms: 4,
+  },
   // A low edging with small silver leaves.
-  silver: { grow: (w: Weave) => spindle(w, { dark: [0.2, 0.235, 0.17], fresh: [0.6, 0.62, 0.5], long: 0.1, leaf: 0.024, spread: 0.12, wide: 0.6 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
-  tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
+  silver: {
+    grow: (w: Weave) =>
+      spindle(w, {
+        dark: [0.2, 0.235, 0.17],
+        fresh: [0.6, 0.62, 0.5],
+        long: 0.1,
+        leaf: 0.024,
+        spread: 0.12,
+        wide: 0.6,
+      }),
+    fine: 1.4,
+    near: 4,
+    coarse: 2.6,
+    forms: 4,
+  },
+  tiedRose: { grow: (w: Weave) => tiedRose(w), fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
+  trussRose: { grow: (w: Weave) => tiedRose(w, 2), fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 3, near: 7, coarse: 1.7, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -1112,7 +1564,9 @@ const species = {
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
   spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
+  thuja: { grow: thuja, reach: 4, near: 27, whole: 14, coarse: 2.4, forms: 2 },
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
+  falseCypress: { grow: falseCypress, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
@@ -1140,6 +1594,7 @@ const singles = new Set<Species>([
   'hollyhock',
   'pillarRose',
   'tiedRose',
+  'trussRose',
   'ivyGeranium',
   'ivyGreen',
   'woodbine',
@@ -1149,6 +1604,7 @@ const singles = new Set<Species>([
   'bigleaf',
   'privetSprig',
   'darkSprig',
+  'roseSprig',
   'bankleaf',
   'fringe',
   'greyleaf',
@@ -1158,10 +1614,11 @@ const singles = new Set<Species>([
   'standardRose',
   'spruce',
   'plume',
+  'falseCypress',
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'willowleaf', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1192,12 +1649,15 @@ const small = new Set<Species>([
   'dahlia',
   'bushDahlia',
   'petunia',
+  'petuniaLate',
   'potTrail',
   'marigold',
   'phlox',
   'crumbs',
   'lowLeaves',
   'caneRose',
+  'wallRose',
+  'troughRose',
   'spray',
   'perilla',
   'sprig',
@@ -1259,7 +1719,15 @@ export function pelargoniumTub(
   // Heads come in patches, with green between them.
   const patch = (a: number, out: number) =>
     0.5 + 0.32 * Math.sin(3 * a + crest + 2.3 * out) + 0.26 * Math.sin(5 * a - 2 * crest + 4 * out)
-  const add = (a: number, out: number, at: number, tall: number, lean: number, shade: number, bloom = patch(a, out)) =>
+  const add = (
+    a: number,
+    out: number,
+    at: number,
+    tall: number,
+    lean: number,
+    shade: number,
+    bloom = patch(a, out),
+  ) =>
     (r() < 0.42 + 0.75 * bloom ? flowers : green).push({
       x: x + Math.cos(a) * radius * out,
       y: at,
@@ -1267,7 +1735,11 @@ export function pelargoniumTub(
       size: 0.9 + 0.25 * r(),
       height: tall,
       turn: r() * 6.3,
-      tilt: V(Math.cos(a) * lean + 0.2 * (r() - 0.5), 1, Math.sin(a) * lean + 0.2 * (r() - 0.5)).normalize(),
+      tilt: V(
+        Math.cos(a) * lean + 0.2 * (r() - 0.5),
+        1,
+        Math.sin(a) * lean + 0.2 * (r() - 0.5),
+      ).normalize(),
       colour: colours[Math.floor(r() * colours.length)],
       shade,
     })
@@ -1292,7 +1764,8 @@ export function pelargoniumTub(
     const a = crest + 0.75 * (r() + r() - 1)
     add(a, 0.97, rim - 0.01, 0.95 + 0.25 * r(), 1.5 + 2.6 * r(), 0.12 * r(), 0.55)
   }
-  for (const a of [crest + 1.5, crest + 3.7, crest + 3.85]) add(a, 0.97, rim - 0.01, 0.85, 2.2 + r(), 0.1, 0.3)
+  for (const a of [crest + 1.5, crest + 3.7, crest + 3.85])
+    add(a, 0.97, rim - 0.01, 0.85, 2.2 + r(), 0.1, 0.3)
   grow('ivyGeranium', flowers)
   grow('ivyGreen', green)
 }
@@ -1516,6 +1989,7 @@ function beddingMaterial(clock: { value: number }) {
        varying vec3 vTone; varying vec4 vPlant; varying vec2 vStrand;\n` +
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
+      officeCourtGLSL +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -1540,6 +2014,7 @@ function beddingMaterial(clock: { value: number }) {
             cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
             // Below the trees it grows thin and long in turn (A47191S).
             cover*=mix(1.,mix(.45,1.,smoothstep(.3,.55,tuft.w)),smoothstep(.85,.5,grove.r));
+            if(officeCourt(root.xz)) cover=0.;
           }
           stand=cover>0. ? 1.-smoothstep(.78*cover,cover,rank) : 0.;
           // At the far end they sink in no order, into the turf.
@@ -1765,13 +2240,24 @@ export function habit(kind: Species) {
   if (row.whole === undefined) return
   if (!habits.has(kind)) {
     const { whole, coarse } = row
-    const fall = Math.min(2, Math.log(Math.max(10, 4 * coarse)) / Math.log(close / whole), Math.log(40) / Math.log(remote / whole))
+    const fall = Math.min(
+      2,
+      Math.log(Math.max(10, 4 * coarse)) / Math.log(close / whole),
+      Math.log(40) / Math.log(remote / whole),
+    )
     habits.set(kind, { whole, fall: Math.round(64 * fall) / 64 })
   }
   return habits.get(kind)!
 }
 // Metres from which a mesh serves, where its share of the leaves is complete.
-type Level = { name: string; coarse: number; fine?: boolean; plain?: boolean; until: number; from?: number }
+type Level = {
+  name: string
+  coarse: number
+  fine?: boolean
+  plain?: boolean
+  until: number
+  from?: number
+}
 const ladder = (kind: Species): Level[] => {
   const steady = habit(kind)
   if (steady) {
@@ -1779,7 +2265,12 @@ const ladder = (kind: Species): Level[] => {
     const own: { near: number; reach?: number } = species[kind]
     const { whole, fall } = steady
     const second = Math.round(3.2 * whole) / 2
-    const level = (name: string, from: number, until: number) => ({ name, from, until, coarse: Math.max(1, (from / whole) ** fall) })
+    const level = (name: string, from: number, until: number) => ({
+      name,
+      from,
+      until,
+      coarse: Math.max(1, (from / whole) ** fall),
+    })
     return [
       ...(own.reach ? [{ ...level(' · fine', whole, own.reach), fine: true }] : []),
       level('', whole, second),
@@ -1808,7 +2299,12 @@ const ladder = (kind: Species): Level[] => {
 }
 // What the shader needs with every plant: its shade, then where its mesh begins
 // in half metres and how fast the leaves close, or nothing.
-const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
+const terms = (kind: Species, level: Level) => [
+  0,
+  2 * (level.from ?? 0),
+  64 * (habit(kind)?.fall ?? 0),
+  level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0,
+]
 export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
@@ -1838,11 +2334,15 @@ export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
 // turn, because the levels of one plant differ most in how long they take.
 // `fine` asks for those within arm's reach alone, or for the others.
 const dealt = (share: number, of: number, fine?: boolean) =>
-  nursery.filter(({ level }) => fine === undefined || fine === !!level.fine).filter((_, i) => i % of === share)
+  nursery
+    .filter(({ level }) => fine === undefined || fine === !!level.fine)
+    .filter((_, i) => i % of === share)
 export const raisePlants = (share = 0, of = 1, fine?: boolean) =>
   dealt(share, of, fine).map(({ kind, form, level }) => shape(kind, form, level))
 export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1, fine?: boolean) =>
-  dealt(share, of, fine).forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
+  dealt(share, of, fine).forEach(({ kind, form, level }, i) =>
+    shapes.set(kind + form + level.name, grown[i]),
+  )
 
 // The plants within arm's reach are a sixth of all triangles, and the visitor
 // starts away from any. The site opens without them. The next lighter plant
@@ -1858,7 +2358,7 @@ export function lateBeds(prepare: (mesh: T.Mesh) => Promise<unknown>): Late[] {
   return beds.splice(0).map(({ bed, ball, build }) => {
     let mesh: T.InstancedMesh
     return {
-      ball,
+      balls: [ball],
       reach: 1.12 * bed.until[0],
       async ready() {
         await new Promise((resolve) => setTimeout(resolve))
@@ -1893,7 +2393,13 @@ class Close {
   zoom = 1
   // Whether its nearest mesh still waits for its needles.
   sprigs: boolean
-  constructor(levels: (T.InstancedMesh | undefined)[], until: number[], whole: Plot, own: number[], sprigs: boolean) {
+  constructor(
+    levels: (T.InstancedMesh | undefined)[],
+    until: number[],
+    whole: Plot,
+    own: number[],
+    sprigs: boolean,
+  ) {
     this.sprigs = sprigs
     this.levels = levels
     this.until = until
@@ -1934,7 +2440,14 @@ class Close {
     if (!mesh.visible || !full) return
     for (let i = 0; i < this.own.length; i++) {
       const at = this.own[i]
-      if (this.chosen[i] === 0) out.push({ shape, matrix: this.whole.matrices, at, shade: this.whole.shades[at] / 255, needled: full < 255 })
+      if (this.chosen[i] === 0)
+        out.push({
+          shape,
+          matrix: this.whole.matrices,
+          at,
+          shade: this.whole.shades[at] / 255,
+          needled: full < 255,
+        })
     }
   }
   sort(eye: T.Vector3) {
@@ -1944,7 +2457,8 @@ class Close {
     for (let i = 0; i < own.length; i++) {
       const o = 16 * own[i]
       const distance =
-        this.zoom * Math.hypot(matrices[o + 12] - eye.x, matrices[o + 13] - eye.y, matrices[o + 14] - eye.z)
+        this.zoom *
+        Math.hypot(matrices[o + 12] - eye.x, matrices[o + 13] - eye.y, matrices[o + 14] - eye.z)
       const was = chosen[i]
       let level = until.findIndex((d) => distance < d)
       // Someone standing at the limit should not see a plant change its mind.
@@ -1998,7 +2512,13 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; away: Away }[] = []
   // From the air a bed is a few pixels deep. There every third plant stands for
   // its neighbours too, and all plots of one kind in a wide cell are one mesh.
-  type Away = { kind: Species; plants: Required<Seedling>[]; end: number; mesh?: T.InstancedMesh; ball: T.Sphere }
+  type Away = {
+    kind: Species
+    plants: Required<Seedling>[]
+    end: number
+    mesh?: T.InstancedMesh
+    ball: T.Sphere
+  }
   const wideCell = 48
   const aways = new Map<string, Away>()
   const away = (kind: Species, plants: Required<Seedling>[]) => {
@@ -2094,7 +2614,11 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * own.length), 3)
         mesh.instanceColor.setUsage(T.DynamicDrawUsage)
         const set = terms(kind, level)
-        const dim = new T.InstancedBufferAttribute(Uint8Array.from({ length: 4 * own.length }, (_, i) => set[i % 4]), 4, true)
+        const dim = new T.InstancedBufferAttribute(
+          Uint8Array.from({ length: 4 * own.length }, (_, i) => set[i % 4]),
+          4,
+          true,
+        )
         mesh.geometry.setAttribute('dim', dim.setUsage(T.DynamicDrawUsage))
         mesh.boundingSphere = ball
         mesh.visible = false

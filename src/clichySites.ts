@@ -3,24 +3,31 @@
 // together put the display corners within 30 cm of them.
 // Origins are the break between the west wall and angled display.
 export const bows = [
-  { x: 40.2, z: 159.7 },
+  { x: 40.65, z: 159.7 },
   { x: 39.95, z: 194.06 },
 ]
 export const turn = 2.13,
   depth = 15.7,
   width = 11.7
-// The bronze pylon on the west wall, from its corner to its axis.
-export const pylon = -6.4
+// The gilded pylon on either west wall, from its corner to its axis. The
+// northern one from A45571X, A45590 and A45568S together, the southern one from
+// A45499S.
+export const pylons = [-5.4, -6.4]
 const north = bows[0].z + turn,
   south = bows[1].z + turn - depth
 export const gallery = {
   north,
   south,
-  // Axes of the two rows of piers.
-  west: 46.62,
-  east: 50.05,
-  // Broader bays join it to either pavilion, on a line further west.
-  porch: 45.36,
+  // Axes of the two rows of piers. A45590 from the avenue and A45571X from the
+  // shops, solved together, and the roof in the air photograph agree on them.
+  west: 47.8,
+  east: 50.55,
+  // Underside of the beams, and top of the roof over them.
+  soffit: 3.34,
+  roof: 4.02,
+  // Broader bays join it to either pavilion, on a line further west. No plate
+  // shows a pier between the one by the way through and the southern bay.
+  porch: 46.3,
   porches: [165.4, 177.4],
   edge: 44.42,
   // The paving runs on to the arcade, level with this gallery. A45571X, A47098.
@@ -30,11 +37,17 @@ export const gallery = {
   count: 6,
   half: 0.68,
   entry: 172,
-  exit: 171.4,
-  piers: [165.4, 170.3, 172.5, 175.2, 177.4],
+  exit: 171,
+  piers: [165.4, 169.95, 172.05, 177.4],
   // The bay south of the way through is open towards the shops in A45571X.
-  eastPiers: [165.4, 170.3, 172.5, 177.4],
+  eastPiers: [165.4, 169.95, 172.05, 177.4],
 }
+// The flower beds take in the piers. Each runs from either pavilion to the way
+// through, with a stone edge toward the walk. A45571X.
+export const beds = [
+  { from: 45.25, to: 48.42, gap: [169.72, 172.72] },
+  { from: 50.36, to: 50.94, gap: [169.74, 172.26] },
+] as const
 export const level = gallery.count * gallery.rise
 // The planted terrace south of the second pavilion. A45499S.
 // It is the northern bank of La Maîtrise's terrace. Only the jar by the
@@ -43,7 +56,7 @@ export const terrace = { x: 44.92, east: 51, z: 196.62, south: 200.95, high: 0.8
 export const jar = { x: 44.62, z: 197.4 }
 export function inClichy(x: number, z: number, pad = 0.32) {
   if (x < 38 || x > 56 || z < 143 || z > 203) return false
-  for (const bow of bows) {
+  for (const [i, bow] of bows.entries()) {
     const u = x - bow.x,
       v = z - bow.z,
       w = 2 * turn - depth - v
@@ -57,7 +70,7 @@ export function inClichy(x: number, z: number, pad = 0.32) {
     )
       return true
     // The low block at the foot of the pylon.
-    if (u > -1.25 - pad && u < 0 && Math.abs(v - pylon) < 2.1 + pad) return true
+    if (u > -1.25 - pad && u < 0 && Math.abs(v - pylons[i]) < 2.1 + pad) return true
   }
   const t = terrace
   if (x > t.x - 1.55 - pad && x < t.east + pad && z > t.z - pad && z < t.south + pad) return true
@@ -65,10 +78,10 @@ export function inClichy(x: number, z: number, pad = 0.32) {
   if (z < g.north - pad || z > g.south + pad) return false
   const span = g.tread * g.count
   if (x < g.edge - span - pad || x > g.back) return false
-  // Inclined turf on either side of the steps, then the flower edges.
-  if (x < g.west - 0.2 + pad && Math.abs(z - g.entry) > g.half - pad) return true
-  if (x > g.east - 0.59 - pad && x < g.east + 0.72 + pad && Math.abs(z - g.exit) > g.half - pad)
-    return true
+  // Inclined turf on either side of the steps, then the flower beds.
+  if (x < beds[0].from + pad && Math.abs(z - g.entry) > g.half - pad) return true
+  for (const { from, to, gap } of beds)
+    if (x > from - pad && x < to + pad && (z < gap[0] + pad || z > gap[1] - pad)) return true
   if (x > g.west - 0.2 - pad && x < g.east + 0.2 + pad)
     for (const [row, piers] of [
       [g.west, g.piers],
@@ -76,11 +89,11 @@ export function inClichy(x: number, z: number, pad = 0.32) {
     ] as const)
       if (Math.abs(x - row) < 0.18 + pad && piers.some((at) => Math.abs(z - at) < 0.18 + pad))
         return true
-  if (Math.hypot(x - figure.x, z - figure.z) < 0.46 + pad) return true
+  if (Math.hypot(x - figure.x, z - figure.z) < 0.36 + pad) return true
   return false
 }
 // The seated stone figure behind the entrance bay.
-export const figure = { x: 47.6, z: 173.1 }
+export const figure = { x: 49.3, z: 171.3 }
 export function clichyHeight(x: number, z: number) {
   const g = gallery
   if (z < g.north || z > g.south) return 0

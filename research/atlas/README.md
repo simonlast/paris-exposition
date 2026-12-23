@@ -43,6 +43,10 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Transformer tower](transformer.md) | None | [Plate II-42](../../public/photos/cnum/CNAM-II-42.jpg) |
 | [Soviet Union](ussr.md) | [18 June · A45540S](../../public/photos/A45540S.jpg) | [Rijksmuseum · RP-F-2012-96-158](../../public/photos/rijks/RP-F-2012-96-158.jpg) and [plate II-94](../../public/photos/cnum/CNAM-II-94.jpg) |
 | [Spain](espagne.md) | [18 June · A45542S](../../public/photos/A45542S.jpg) and [1 July · A45645S](../../public/photos/A45645S.jpg) | [Rijksmuseum · RP-F-2012-96-156](../../public/photos/rijks/RP-F-2012-96-156.jpg) and [plate II-75](../../public/photos/cnum/CNAM-II-75.jpg) |
+| [Commissariat général](commissariat.md) | None that may be shown | [Notice 00159175](https://pop.culture.gouv.fr/notice/memoire/00159175) and [the salon, 00159176](https://pop.culture.gouv.fr/notice/memoire/00159176), link only |
+| [Rose garden of Luxembourg](roseraie.md) | None that may be shown | [Notice 00159162](https://pop.culture.gouv.fr/notice/memoire/00159162) and [00159272](https://pop.culture.gouv.fr/notice/memoire/00159272), link only |
+| [Post office](postes.md) | None that may be shown | [Notice 00159542](https://pop.culture.gouv.fr/notice/memoire/00159542), [00159543](https://pop.culture.gouv.fr/notice/memoire/00159543) and [the hall, 00159151](https://pop.culture.gouv.fr/notice/memoire/00159151), link only |
+| [Telephone exchange](central.md) | None known | Plate VII only |
 | [Village church](eglise.md) | [September · A47985](../../public/photos/A47985.jpg) and [31 October · A47901SX](../../public/photos/A47901SX.jpg) | [A47107](../../public/photos/A47107.jpg) and [plate II-25](../../public/photos/cnum/CNAM-II-25.jpg) |
 | [Town hall of the village](mairie.md) | [September · A47996S](../../public/photos/A47996S.jpg) | [26 September · A47117S](../../public/photos/A47117S.jpg) |
 | [Austria and the Japanese restaurant](austria.md) | [Plate II-69](../../public/photos/cnum/CNAM-II-69.jpg) | [From the air · A-144_0025](../../public/photos/full/A-144_0025.jpg) |
@@ -54,6 +58,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Fishmonger's kiosk](poissonnerie.md) | [Behind the Maison de Tous · A47987S](../../public/photos/A47987S.jpg) | [September, from the street · A47996S](../../public/photos/A47996S.jpg) |
 | [Clog-maker's house](sabotier.md) | [Corner with porch and balcony · A45700S](../../public/photos/A45700S.jpg) | [A45701S](../../public/photos/A45701S.jpg) |
 | [Bourgeois house and fountain](bourgeois.md) | [Bay and gable · A45441](../../public/photos/A45441.jpg) | A45436X, A45619S, A45620S, [hall, notice 00159197](https://pop.culture.gouv.fr/notice/memoire/00159197), link only |
+| [Weaver's house](tisserand.md) | [Bay and balcony · A45441](../../public/photos/A45441.jpg) | A45436X, [front, notice 00159580](https://pop.culture.gouv.fr/notice/memoire/00159580) and [dining room, notice 00159195](https://pop.culture.gouv.fr/notice/memoire/00159195), link only |
 | [Bazaar of the Magasins réunis](bazar.md) | None that may be shown | [Notice 00159188](https://pop.culture.gouv.fr/notice/memoire/00159188), link only |
 | [Village pharmacy](pharmacie.md) | [Shop corner · A45698S](../../public/photos/A45698S.jpg) | [Morning, with the house behind · A45652XS](../../public/photos/A45652XS.jpg) |
 | [Maison de Tous](tous.md) | [September · A47987S](../../public/photos/A47987S.jpg) and [A47995](../../public/photos/A47995.jpg) | [24 September, river side · A47106S](../../public/photos/A47106S.jpg) |

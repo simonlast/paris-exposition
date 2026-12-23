@@ -12,22 +12,31 @@ import type { Move, Solid } from './solid.ts'
 // into metres on the ground. The two rows of urns stand 23.2 m apart, which
 // A45520S and the air photograph both give; the old frame had them too close.
 export const axis = 0.3
-export const fit = { x: -0.8, z: 266.1, scale: 1.19 }
+// Garden, urns, halls and pool then moved together, 0.28 m west and 1.23 m south, to
+// where the air photograph has them. A45501S, A46215S, A46334S and A47208 fix the pool
+// to the garden, A45494 and A47981S fix it to the ground, and now both hold.
+export const fit = { x: -1.08, z: 267.33, scale: 1.19 }
 export const garden = { z: 265.1, reach: 9.79, pitch: 8.8, plinth: 1.1, foot: 1.13, floor: 0.52 }
 export const urns = [-1.5, -0.5, 0.5, 1.5].flatMap((i) =>
   [-1, 1].map((s) => ({ x: i * garden.pitch, z: s * garden.reach, s })),
 )
 export const basin = {
-  // Where the air photograph has it, (-1.08, 295.33) on the ground. A45494 and
-  // A47981S solve with it there, now that the Collectionneur stands right too.
-  aside: -0.28,
-  z: 289.663,
+  aside: 0,
+  z: 288.57,
   // Middle of the wall and arches, then the pool and the outside kerb.
   ring: 6.1,
   pool: 2.9,
-  kerb: 6.95,
-  // Half disc before each arch, round the middle of the wall.
-  disc: 1.5,
+  // The kerb and what lies before the arches were measured on the ground of A45501S:
+  // a round step in the road, 1.53 m from the middle of the arch, and in it a landing
+  // that is sunk to the level of the road. A45492 shows the landing go on as a full
+  // circle inside, with a last step and the garden's floor a quarter of a metre below
+  // the road. The kerb agrees with the air photograph.
+  kerb: 6.76,
+  disc: 1.285,
+  landing: { r: 0.85, y: 0.012 },
+  top: 0.16,
+  tread: -0.1,
+  floor: -0.21,
   arch: 45,
   open: 1.035,
   leg: 1.673,
@@ -63,6 +72,20 @@ export function terraceHeight(x: number, z: number) {
     v = Math.abs(z - fit.z) / fit.scale
   if (u > 1.5 * garden.pitch || v > back + 1.33) return 0
   return fit.scale * garden.floor * Math.max(0, Math.min(1, (back + 1.33 - v) / 1.52))
+}
+// Middle of the lily garden on the ground, and the eight-sided hole in the bank under it.
+export const lilies = { x: fit.x, z: fit.z + fit.scale * (basin.z - garden.z), hole: 7.25 }
+// Walking height in the lily garden: down over the landing of an arch.
+export function liliesHeight(x: number, z: number) {
+  const u = Math.abs(x - lilies.x) / fit.scale,
+    v = Math.abs(z - lilies.z) / fit.scale
+  if (Math.hypot(u, v) > basin.ring) return 0
+  const from = Math.hypot(u - basin.ring * Math.SQRT1_2, v - basin.ring * Math.SQRT1_2)
+  return (
+    fit.scale *
+    basin.floor *
+    Math.max(0, Math.min(1, (from - basin.landing.r) / (basin.disc - basin.landing.r)))
+  )
 }
 const rad = Math.PI / 180
 const arches = [0, 1, 2, 3].map((i) => (i < 2 ? 1 : -1) * basin.arch + (i % 2) * 180)
@@ -165,7 +188,7 @@ export const moves: Record<string, Move> = {
   },
   '37b': {
     x: fit.x + basin.aside,
-    z: fit.z + fit.scale * (basin.z - garden.z),
+    z: lilies.z,
     w: 14.3 * fit.scale,
     d: 14.3 * fit.scale,
     h: 3.8,

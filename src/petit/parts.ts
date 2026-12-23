@@ -9,11 +9,11 @@ export type Mason = Italian & { use(finish: Finish, colour?: number, scale?: num
 // Limestone greyed by coal smoke. Undersides and hollows keep the soot, and
 // edges washed by rain stay pale (A46338S, A47920).
 export const tone = {
-  wall: 0x959083,
-  pale: 0xa29c90,
-  low: 0x868175,
-  deep: 0x625e55,
-  step: 0x989388,
+  wall: 0xafaca0,
+  pale: 0xbab6aa,
+  low: 0x9f9b91,
+  deep: 0x75736a,
+  step: 0xb1ada2,
   iron: 0x23241f,
   gilt: 0xb08b3e,
   dark: 0x15181a,
@@ -245,6 +245,8 @@ export const entablature = (): { architrave: Point[]; frieze: Point[]; cornice: 
       [0.92, c - 0.04],
       [0.92, c],
       [0, c + 0.09],
+      // Back under the parapet and the pediments, so nobody flying over looks through.
+      [-0.75, c + 0.091],
     ],
   }
 }

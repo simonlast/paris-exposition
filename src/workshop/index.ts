@@ -1,18 +1,35 @@
-import stored from 'virtual:shapes'
+import type * as T from 'three'
+import stored, { later as whole } from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
-import { jobs, later, needsFresh, receive } from './jobs.ts'
+import { jobs, later, needsFresh, receive, type Result } from './jobs.ts'
+import { neededAt, type Around } from './later.ts'
+import { unpack } from './pack.ts'
 
 // Heavy pavilions come ready-made with the build (tools/shapes.mjs). Spare cores
 // unpack them while the pictures load, and build whatever has no file. Await
 // `unpacked` before promenade() and `done` before pavilions(), whose builders then
 // find their shapes ready. If a worker cannot start or a job fails, they build that
-// part themselves. With `open`, some work is left for grow(), after the first view.
-export function openWorkshop(open = false) {
+// part themselves. With `around`, the place where the site opens, some work is left
+// for grow(), after the first view, and large shapes further off come as light
+// versions (src/renderer/later.ts).
+export function openWorkshop(around?: Around) {
+  const open = !!around
   const ready = new Set(stored.flatMap((file) => file.jobs))
-  const files = stored.slice()
-  let closed = stored.length
-  let unpack = () => {}
-  const unpacked = new Promise<void>((resolve) => (unpack = resolve))
+  const files: { url: string; jobs?: number[]; whole?: number }[] = [
+    ...neededAt(around).map((file) => ({ url: whole[file].url, whole: file })),
+    ...stored,
+  ]
+  let closed = files.length
+  // Builders take their shapes once, so wait until the full ones are there too.
+  const results: Result[] = []
+  const full = new Map<number, T.BufferGeometry[]>()
+  const handOver = () => {
+    for (const result of results.splice(0)) receive(result, ({ file, at }) => full.get(file)?.[at])
+    full.clear()
+    ring()
+  }
+  let ring = () => {}
+  const unpacked = new Promise<void>((resolve) => (ring = resolve))
   const queue = jobs.filter((_, i) => !ready.has(i))
   if (!open) queue.unshift(...later)
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
@@ -30,7 +47,7 @@ export function openWorkshop(open = false) {
       const order = (order: Order) => worker.postMessage(order)
       // Files first: the bridge waits for them. Building can go on beside it.
       const next = () => {
-        if (file && !--closed) unpack()
+        if (file && !--closed) handOver()
         file = undefined
         file = files.shift()
         if (file) return order({ url: new URL(file.url, document.baseURI).href })
@@ -45,8 +62,15 @@ export function openWorkshop(open = false) {
         resolve(job ? bench() : undefined)
       }
       worker.onmessage = ({ data }: MessageEvent<Answer>) => {
-        if (data === 'missing') queue.push(...file!.jobs.map((i) => jobs[i]))
-        else data.forEach(receive)
+        // A light version stays where the full one is missing.
+        if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => jobs[i]))
+        else if (file?.whole !== undefined)
+          full.set(
+            file.whole,
+            data.flatMap(({ pack }) => unpack(pack)),
+          )
+        else if (file) results.push(...data)
+        else data.forEach((result) => receive(result))
         next()
       }
       // A worker that failed to load would never answer again. Leave its job
@@ -61,7 +85,8 @@ export function openWorkshop(open = false) {
       next()
     })
   const all = Promise.all(Array.from({ length: Math.min(spare, queue.length + files.length) }, bench))
-  const done = all.then(() => {})
+  // Also when a worker died over its file.
+  const done = all.then(() => (results.length ? handOver() : undefined))
   // Files hold shapes for the bridge too, which is built first. There is nothing to
   // wait for without files, or once no worker is left to open them.
   return {

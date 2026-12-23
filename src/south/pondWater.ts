@@ -93,7 +93,7 @@ export function pondWater() {
          }
          // The four floats just beside.
          for(int k=0;k<4;k++){
-           float t=pondBox(o,d,vec3(k<2?1.07:-1.07,.07,k==0||k==2?1.07:-1.07),vec3(.09,.1,.09));
+           float t=pondBox(o,d,vec3(k<2?1.07:-1.07,${f(0.04 + basin.floor)},k==0||k==2?1.07:-1.07),vec3(.09,.1,.09));
            if(t<near){near=t;way=vec3(0.);tone=vec3(.07,.068,.064);}
          }
          // The low wall, and rose bushes with light between them.
@@ -107,7 +107,7 @@ export function pondWater() {
            else{
              float clump=abs(fract(turn/11.6+.5)-.5)*2.;
              vec2 leaf=vec2(turn+400.,p.y*10.);
-             float ragged=1.02-.55*clump*clump+.5*(pondNoise(leaf*vec2(.8,.6))-.5)+.25*(pondNoise(leaf*2.1)-.5);
+             float ragged=${f(0.99 + basin.floor)}-.55*clump*clump+.5*(pondNoise(leaf*vec2(.8,.6))-.5)+.25*(pondNoise(leaf*2.1)-.5);
              if(off>16.&&p.y<ragged) veil=smoothstep(0.,.22,ragged-p.y)*smoothstep(.18,.5,pondNoise(leaf*1.3)*.6+pondNoise(leaf*3.1)*.4+.1);
            }
          }
@@ -127,6 +127,13 @@ export function pondWater() {
            bool metiers=max(abs(pondAt.x-(${f(metiers.x)})),abs(pondAt.z-${f(metiers.z)}))<${yd(yard.half - yard.canopy)};
            float stir=lilyPool(pondAt)?.0018:metiers?.0016:.006;
            vec3 up=normalize(vec3(stir*sin(pondAt.x*21.+2.*sin(pondAt.z*13.)),1.,stir*sin(pondAt.z*24.+2.*sin(pondAt.x*11.))));
+           if(lilyPool(pondAt)){
+             // Lazy swells between the leaves, and a fine shiver that softens the edges
+             // of what the water mirrors, as in A45501S.
+             vec2 q=pondAt.xz*2.3+1.1*vec2(pondNoise(pondAt.zx*1.7),pondNoise(pondAt.xz*1.5+7.));
+             up.xz+=.011*(vec2(pondNoise(q),pondNoise(q+19.))-.5)+.007*(vec2(pondNoise(pondAt.xz*31.),pondNoise(pondAt.xz*31.+11.))-.5);
+             up=normalize(up);
+           }
            // The glass fountain stirs its pool: rings that run out from the shaft and
            // break up in small waves without a pattern.
            vec2 round=pondAt.xz-vec2(${f(fountain.x)},${f(fountain.z)});

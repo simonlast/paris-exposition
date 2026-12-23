@@ -57,7 +57,8 @@ const fronts: Record<string, [number, number]> = {
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
-  'Grand salon of the Collectionneur': 'dot(d.xz/vec2(4.025,4.22),d.xz/vec2(4.025,4.22))<1.',
+  // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
+  'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
   // Up to the inner face of the avenue wall, and not into the boudoir beside it.
   'Gallery of the Collectionneur': 'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)',
 }
@@ -226,7 +227,12 @@ export const bounceLight = `
 // The colour plates show shade on white walls as almost neutral, close to trees
 // and lawns too: the eye and the plate take part of the colour of the light for
 // granted. Some of the blue of the sky goes, and most of the green.
-vec3 plainSky(vec3 c){return mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),.4);}
+// Haze scatters the light of the sun itself, so a veiled sky is nearly as warm as the
+// sun and not blue. indirectScale.z says how veiled it is.
+vec3 plainSky(vec3 c){
+  float grey=dot(c,vec3(.2126,.7152,.0722));
+  return mix(mix(c,vec3(grey),.4),grey*vec3(1.07,1.,.9),indirectScale.z);
+}
 vec3 plainBounce(vec3 c){
   float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
   return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),.75*tinge);
@@ -269,6 +275,15 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   // What a reflection meets. Walls and paving stand in for the sky that the
   // ray cannot reach, as a share of the open sky's own light.
   float clear=clamp(a.a+dot(open,gaze),0.,1.);
+  // Two harmonics spread the few gaps of a grove over half the sky, and windows under
+  // the trees shone as if they faced open country.
+  clear*=mix(smoothstep(0.,.35,a.a),1.,roomAir);
+  // They are too smooth for a skyline as well. Out of doors a level ray meets trees and
+  // fronts about 9 m high, some 40 m off, unless the place is wide open.
+  #ifndef OWN_SKYLINE
+  float skyline=smoothstep(-.06,.06,gaze.y-(9.-p.y)/40.);
+  clear*=mix(skyline,1.,max(max(roomAir,rough),smoothstep(.6,.95,a.a)));
+  #endif
   if(lantern>=0.) clear=0.;
   roomSky=max(0.,lantern);
   vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));

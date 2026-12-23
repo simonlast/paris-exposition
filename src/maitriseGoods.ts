@@ -54,7 +54,7 @@ export class Facets {
 // with the folds in its paint. `parted` leaves dark gaps between the lengths,
 // `clear` one gap at a given place, as shares of the width.
 type Gap = readonly [from: number, to: number]
-function sheer(folds: number, seed: number, parted: number, mirror: boolean, clear: Gap = [0, 0]) {
+function sheer(folds: number, seed: number, parted: number, mirror: boolean, clear: Gap = [0, 0], white = 170) {
   const r = dice(seed)
   const tones = [0.98, 1, 0.84, 0.58, 0.36, 0.56, 0.82]
   const edges: number[] = [0]
@@ -90,7 +90,7 @@ function sheer(folds: number, seed: number, parted: number, mirror: boolean, cle
         0.36 + 0.3 * u + 0.1 * Math.sin(u * 14 + 1) + 0.05 * Math.sin(u * 41) + 0.03 * Math.sin(u * 97)
       if (mirror) light *= 0.8 + 0.2 * clamp((v - crowns) / 0.3 + 0.5)
       // The glass before it takes about a third of the light.
-      color.set([172 * light, 166 * light, 148 * light, 255], k * 4)
+      color.set([white * light, 0.982 * white * light, 0.918 * white * light, 255], k * 4)
       normal.set([0, 0, 127, 0], k * 4)
       if (i && j) index.push(k - n - 1, k - n, k, k - n - 1, k, k - 1)
     }
@@ -114,12 +114,12 @@ export function curtained(
   y: number,
   h: number,
   seed: number,
-  { tint = 0xffffff, parted = 0.05, mirror = false, clear = undefined as Gap | undefined } = {},
+  { tint = 0xffffff, parted = 0.05, mirror = false, bare = false, white = 170, clear = undefined as Gap | undefined } = {},
 ) {
   const folds = Math.max(4, Math.round(w * 15))
   relief(
     `maitrise-sheer-${folds}-${seed}-${mirror}`,
-    () => sheer(folds, seed, parted, mirror, clear),
+    () => sheer(folds, seed, parted, mirror, clear, white),
     0,
     y,
     0.012,
@@ -128,7 +128,9 @@ export function curtained(
     1,
     tint,
   )
-  frame(w, y, h)
+  // Where no frame shows, only the shadow along the edge of the wall. A45532S.
+  if (bare) frame(w, y, h, 0.011, 0x6a655c, 0.02)
+  else frame(w, y, h)
 }
 
 // The four lights that climb the curved stair, traced from A47095 enlarged five
@@ -355,7 +357,7 @@ function starWindow(w: number, h: number) {
 }
 export function featherLight(w: number, y: number, h: number) {
   relief('maitrise-star-window', () => starWindow(w, h), 0, y, 0.014, 1, 1, 1, 0xffffff)
-  frame(w, y, h, 0.05)
+  frame(w, y, h, 0.018)
 }
 
 // Pots and dishes packed along the glass shelves in A47095 and plate 193.
@@ -634,16 +636,16 @@ function canopy(deep: boolean) {
     const hole = (row === 2 || row === 3) && column % 3 === 1
     if (hole) c.setXYZ(i, 0.6, 0.54, 0.43)
   }
+  // Thin white cotton in the sun is nearly as bright from below, as over the end
+  // terrace in A47095. So the underside keeps the light of the upper side.
   const back = (g: T.BufferGeometry) => {
     const b = g.clone(),
-      ix = b.index!.array,
-      n = b.attributes.normal.array
+      ix = b.index!.array
     for (let i = 0; i < ix.length; i += 3) {
       const t = ix[i]
       ix[i] = ix[i + 1]
       ix[i + 1] = t
     }
-    for (let i = 0; i < n.length; i++) n[i] = -n[i]
     return b
   }
   return fuse(top, border, back(top), back(border))
@@ -818,6 +820,68 @@ export function rambler(x: number, y: number, z: number, h: number, seed: number
         colour: [0xf2e6dc, 0xe9c4bd][(seed + i) % 2],
       },
     ])
+}
+const blush = [0xf2e4da, 0xe9c6bf, 0xf3ece2, 0xe2b2ac]
+// The same rose grown full: hanks from the sill to the beam, thickest at the
+// top, where they lean out and hang. A45532S.
+export function roseColumn(x: number, y: number, z: number, h: number, seed: number) {
+  const r = dice(seed)
+  const n = Math.round(h * 5)
+  grow(
+    'wallRose',
+    Array.from({ length: n }, (_, i) => {
+      const t = i / n
+      return {
+        x: x + (0.12 + 0.2 * t) * (r() - 0.5) * 2,
+        y: y + t * (h - 0.55),
+        z: z + 0.06 + 0.1 * t * r(),
+        size: 0.62 + 0.35 * t + 0.15 * r(),
+        height: 0.62 + 0.25 * r(),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.7 * (r() - 0.5), 1, 0.25 + 0.35 * r() * t).normalize(),
+        colour: blush[Math.floor(4 * r())],
+        shade: 0.15 * r(),
+      }
+    }),
+  )
+}
+// Shoots lying over the beams, and ends that hang down between them.
+export function roseOver(x: number, y: number, z: number, w: number, seed: number) {
+  const r = dice(seed)
+  grow(
+    'wallRose',
+    Array.from({ length: Math.round(w * 12) }, (_, i) => {
+      const hangs = i % 4 === 3
+      return {
+        x: x + w * (r() - 0.5),
+        y: y - (hangs ? 0.08 : 0),
+        z: z + 0.8 * (r() - 0.4),
+        size: 0.72 + 0.34 * r(),
+        height: hangs ? 0.42 : 0.34 + 0.24 * r(),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(r() - 0.5, hangs ? -0.9 : 0.75, 0.8 * (r() - 0.4)).normalize(),
+        colour: blush[Math.floor(4 * r())],
+      }
+    }),
+  )
+}
+// Pale bush roses in a row before a window. A45532S.
+export function roseRow(x: number, y: number, z: number, w: number, seed: number) {
+  const r = dice(seed)
+  const n = Math.round(w * 5)
+  grow(
+    'troughRose',
+    Array.from({ length: n }, (_, i) => ({
+      x: x + w * ((i + 0.5 + 0.7 * (r() - 0.5)) / n - 0.5),
+      y,
+      z: z + 0.12 * (r() - 0.5),
+      size: 0.8 + 0.3 * r(),
+      height: 0.65 + 0.4 * r(),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.4 * (r() - 0.5), 1, 0.35 * r()).normalize(),
+      colour: blush[Math.floor(4 * r())],
+    })),
+  )
 }
 // Low mixed plants along a trough: leafy sprigs with a few small flowers.
 export function windowRow(x: number, y: number, z: number, w: number, tall: number, seed: number, flowering = 0.12) {

@@ -53,11 +53,13 @@ export function boxShoot(w: Weave) {
 export function pillarRose(w: Weave) {
   const dark: Rgb = [0.055, 0.08, 0.035],
     fresh: Rgb = [0.23, 0.28, 0.13],
-    bark: Rgb = [0.25, 0.2, 0.14]
-  for (let k = 0; k < 6; k++) {
+    bark: Rgb = [0.17, 0.132, 0.092]
+  for (let k = 0; k < 8; k++) {
     w.part(1, k)
     const tall = 2.5 * (0.6 + 0.4 * w.rnd()),
-      foot = (k - 2.5) * 0.11 + w.jit(0.06),
+      reach = (k - 3.5) * 0.085 + w.jit(0.06),
+      // Two old plants. Their canes leave the ground together and fan out.
+      root = (k % 3 ? -0.09 : 0.11) + w.jit(0.035),
       lean = w.jit(0.13),
       phase = 6.3 * w.rnd()
     const wind = 0.035 + 0.04 * w.rnd()
@@ -65,7 +67,7 @@ export function pillarRose(w: Weave) {
       const t = i / 12
       return V(
         // Bare stems wander over the whole face.
-        foot * (0.75 - 0.35 * t) + lean * smooth(1.6 * t) + 1.7 * wind * Math.sin(phase + 6 * t) * smooth(3 * t),
+        root + (reach - root) * smooth(2.6 * t) * (1 - 0.35 * t) + lean * smooth(1.6 * t) + 1.7 * wind * Math.sin(phase + 6 * t) * smooth(5 * t),
         tall * t,
         // Rooted a little in front of the pier.
         0.03 + 0.07 * (1 - smooth(t * 3.5)) + 0.012 * Math.sin(phase + 11 * t),
@@ -76,7 +78,7 @@ export function pillarRose(w: Weave) {
       w.part(2, k, i)
       const t = 0.12 + 0.88 * ((i + w.rnd()) / 26)
       const height = (t * tall) / 2.5
-      if (w.rnd() > 0.35 + 0.9 * smooth((height - 0.1) * 6) * smooth((1.02 - height) * 2.1)) continue
+      if (w.rnd() > 0.22 + 0.75 * smooth((height - 0.1) * 6) * smooth((1.02 - height) * 2.1)) continue
       const { p } = along(path, t)
       const b = 0.2 + w.rnd() * 2.74
       const twig = shoot(w, p, V(1.2 * Math.cos(b), 0.35 + w.jit(0.9), 0.75 * Math.sin(b)), 0.09 + 0.17 * w.rnd(), 3, 0.25, 0.05)
@@ -242,7 +244,9 @@ function rose(w: Weave, at: T.Vector3, face: T.Vector3, open: number) {
 }
 // A young rose tied up a thin stick, 1.05 m: one or two wiry canes that wind
 // round it, leaves from the ankle to the tip, and a flower or two. A45492.
-export function tiedRose(w: Weave) {
+// `trusses` is how many heads each cane carries near its tip instead, for the
+// clumps in full flower beside the south-west arch. A45501S.
+export function tiedRose(w: Weave, trusses = 0) {
   w.limp = true
   const dark: Rgb = [0.05, 0.064, 0.038],
     fresh: Rgb = [0.158, 0.175, 0.11],
@@ -273,6 +277,22 @@ export function tiedRose(w: Weave) {
       // Young leaves at the tip are bronze.
       const c = mix(mix(dark, fresh, 0.8 * w.rnd() ** 1.3), [0.2, 0.125, 0.075], 0.7 * smooth(6 * t - 5) * w.rnd())
       roseLeaf(w, [3, k, i], p, b, (0.072 + 0.04 * w.rnd()) * (1.1 - 0.35 * t), c, access)
+    }
+    // Loose heads of four to seven, facing every way, with a bud or two between.
+    for (let i = 0; i < trusses; i++) {
+      w.part(5, k, i)
+      const t = i ? 0.62 + 0.36 * w.rnd() : 1,
+        b = 6.3 * w.rnd()
+      const { p } = along(path, t)
+      const neck = p.clone().add(bearing(b, 1.2).multiplyScalar(0.05 + 0.05 * w.rnd()))
+      if (w.coarse < 9) w.stem([p, p.clone().lerp(neck, 0.5).add(V(0, 0.01, 0)), neck], 0.0018, 0.0013, bark, 0.8, 0.5)
+      const blooms = 4 + Math.floor(4 * w.rnd())
+      for (let j = 0; j < blooms; j++) {
+        const face = bearing(j * 2.39996 + b, 0.15 + 1.2 * w.rnd()).normalize()
+        const end = neck.clone().addScaledVector(face, 0.034 + 0.018 * w.rnd())
+        if (w.coarse < 2) w.stem([neck, end], 0.0011, 0.0009, fresh, 0.8, 0.5)
+        rose(w, end, face, j && w.rnd() < 0.2 ? 0.05 : 0.45 + 0.5 * w.rnd())
+      }
     }
     // Flowers on short side shoots, mostly in the upper half.
     for (let i = 0; i < 2; i++) {

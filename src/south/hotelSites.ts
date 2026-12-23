@@ -96,6 +96,14 @@ const fitted = (x: number, z: number) => ({
 })
 // Janniot's group keeps the size of the scan. The air photograph shows its block
 // between z 305 and 306.3, off the end of the lawns.
+// Joseph Bernard's frieze round the salon: angles from the middle of each panel
+// between its strips, foot and top in the numbers of the fit. A46723S gives the foot,
+// A45579S the height, 1.9 m.
+export const frieze = {
+  foot: 5.855,
+  top: 7.71,
+  panels: { left: -48.1, middle: 0, right: 48.1 },
+} as const
 export const janniot = { x: salon.x + moved.x + salon.group.x, z: 305.09 }
 // The way in from the avenue as points, for whoever is sent there by a click.
 export const salonWay = [

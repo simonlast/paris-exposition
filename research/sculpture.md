@@ -103,3 +103,17 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Plates: A46213S from the right, about 260 pixels wide, and CNAM-II-57 from straight ahead, about 100 pixels wide each.
 - Shape: `tools/nancy_pylons.py`, leaf by leaf, then `panel.py`.
 - Seen: frame, bar and panels, the right rosette, discs and rings, the garland's large leaves, flowers and drilled eyes at their heights, and that the slab stands out about 14 cm. The left panel is read from CNAM-II-57 alone and is rougher. Inferred: small leaves between the large ones, the garland on the inner edge, which repeats the outer one because its eyes sit at the same heights, and the foot behind the geraniums.
+
+## Girl with a flower basket, French gallery
+
+- Plates: A47113 (Auguste Léon, 26 September 1925, CC0) from the front, A45594S and A45595S (Roger Dumas, 22 June 1925, CC BY-SA 4.0) from her left side, about 100 pixels high. Sculptor not known. White marble.
+- Shape: TRELLIS from the cut-out of A47113, read into one distance field. Outline within 4% of the plate. The hair is carved into the field from the outline in the plate, the block squared.
+- Size, from the slabs of the wall behind her in A47113: 1.58 m with her block, on a pedestal 0.52 m wide and 1.12 m high.
+- Seen: outline, bob with a straight fringe, long nose, cape to the thigh with its two front edges, basket on an octagonal pillar, robe, block. Inferred: lids, mouth, strands of hair, the kinds of flower, and the whole back, where the pleats of the cape run on.
+
+## The Burning Man by Anton Hanak, Austria
+
+- Photographs: 258867 (from the side) and 259256 (from the front) of the Museum of Applied Arts in Vienna, both 2,500 pixels, in the very room. Measured and linked, not published.
+- Shape: the side view gives the body. Its outline from the front is then drawn to the front photograph, height by height. The hands are built finger by finger over both photographs and grow out of the forearms without a seam. The head is modelled the same way: widths and heights from the front view, the profile, the crown and the nape from the side view (`tools/sculpture/plate/shouting_head.py`).
+- Seen: both outlines, the bent legs, ribs, the hollow belly, the hands, the stepped base, the mass of curls, the drawn-up brow and the open mouth. Inferred: the back, the far flank, the run of each single curl and the right half of the face, which lies in shadow.
+- Place and size: the camera of 258867 solved on the walls of the room, whose height it gives to 1 per cent. Block 0.49 m wide and 0.53 m high, bronze 2.40 m with its base.

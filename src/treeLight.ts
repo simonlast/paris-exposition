@@ -4,7 +4,12 @@ import { treeDepth, treeScale, type Planting } from './foliage.ts'
 // World-space sky visibility at a ground receiver. Store only the trees and
 // planters affecting each 8 m tile. One lookup on open paving, no pass or draw.
 type Pot = { x: number; z: number; radius: number }
-export function treeLight(bank: T.MeshStandardMaterial, trees: Planting[], pots: Pot[]) {
+export function treeLight(
+  bank: T.MeshStandardMaterial,
+  border: T.MeshStandardMaterial,
+  trees: Planting[],
+  pots: Pot[],
+) {
   // The ground scatters leaf litter below the crowns.
   bank.userData.trees = trees
   const width = 160,
@@ -49,11 +54,16 @@ export function treeLight(bank: T.MeshStandardMaterial, trees: Planting[], pots:
   data.set(lists, info.length + entries.length)
   const field = new T.DataTexture(data, width, rows, T.RGBAFormat, T.FloatType)
   field.needsUpdate = true
-  const compile = bank.onBeforeCompile
-  const key = bank.customProgramCacheKey()
-  bank.customProgramCacheKey = () => key + '-grove'
-  bank.onBeforeCompile = (s, renderer) => {
-    compile.call(bank, s, renderer)
+  shaded(bank, field, 0.015)
+  // Kerbs and the verges behind them stand up to 12 cm high.
+  shaded(border, field, 0.13)
+}
+function shaded(ground: T.MeshStandardMaterial, field: T.DataTexture, high: number) {
+  const compile = ground.onBeforeCompile
+  const key = ground.customProgramCacheKey()
+  ground.customProgramCacheKey = () => key + '-grove'
+  ground.onBeforeCompile = (s, renderer) => {
+    compile.call(ground, s, renderer)
     s.uniforms.groveLight = { value: field }
     s.fragmentShader =
       `
@@ -97,7 +107,7 @@ export function treeLight(bank: T.MeshStandardMaterial, trees: Planting[], pots:
         '#include <aomap_fragment>',
         `
    #include <aomap_fragment>
-   if(abs(surfacePoint.y)<.015){
+   if(abs(surfacePoint.y)<${high.toFixed(3)}){
     float visibleSky=skyVisibility(surfacePoint.xz);
     reflectedLight.indirectDiffuse*=visibleSky;
     reflectedLight.indirectSpecular*=visibleSky;
