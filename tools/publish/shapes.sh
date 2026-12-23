@@ -5,7 +5,7 @@
 #
 #   R2_ACCOUNT=.. R2_KEY_ID=.. R2_SECRET=.. bash tools/publish/shapes.sh [bucket]
 set -euo pipefail
-bucket=${1:-paris-shapes}
+bucket=${1:-paris-exhibition}
 [ -d dist-shapes ] || { echo 'No shapes of their own in this build'; exit 0; }
 export AWS_ACCESS_KEY_ID=$R2_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET AWS_DEFAULT_REGION=auto
 home=(--endpoint-url "https://$R2_ACCOUNT.r2.cloudflarestorage.com")
