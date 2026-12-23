@@ -64,10 +64,11 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 
 Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 
-- The tower is 29.1 m high at x -33.9, z -162. Do not raise it to the published 35 m: three photographs from three sides rule that out.
+- The tower is 29.1 m high at x -33.9, z -162. Three photographs from three sides rule out the published 35 m, but a sharp print of the porch asks for it. Read [the conflict](../../research/atlas/tourism.md#open-how-tall-is-it) before you touch the height.
 - The words on the board are those of the plate. The architect's drawing has other ones.
 - The booking hall is open: walk in under the tower, between the counters. The walls you meet are in `outerHit` in `src/outer/plan.ts`.
-- Open: the subjects of the glass frieze, the row of curved iron seats before the entrance (CNAM-II-6), the lamp post in front of the coach stand, and the big tree right of the porch: its trunk stands near x -20, z -140.5 in the plate.
+- The hall and porch follow four sharp prints of 1925. Code in `src/outer/tourismHall.ts`. The west doors stay shut.
+- Open: the two Martel reliefs in the hall, left blank until they are real carving, the row of curved iron seats before the entrance (CNAM-II-6), the lamp post in front of the coach stand, and the big tree right of the porch: its trunk stands near x -20, z -140.5 in the plate.
 
 ## Britain (plot 76)
 
