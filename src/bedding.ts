@@ -2228,6 +2228,7 @@ export function tussocks() {
 
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
+  m.defines = { ...m.defines, SUN_OFF: 'freeOfShade' }
   m.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.uniforms.reached = reached
@@ -2338,11 +2339,11 @@ function beddingMaterial(clock: { value: number }) {
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
       '#pragma centroid\nvarying vec2 vStrand;\n' +
-      // The sun sees the sketch of a plant, whose leaves lie across the real
-      // ones and would draw steps on them. Shade falls from 5 cm away.
-      '#define SUN_OFF (vPlant.y<3.5||vPlant.y>4.5 ? .05 : 0.)\n' +
       dapple +
       veins +
+      // The sun sees the sketch of a plant, whose leaves lie across the real
+      // ones and would draw steps on them. Shade falls from 5 cm away.
+      'float freeOfShade(){return vPlant.y<3.5||vPlant.y>4.5 ? .05 : 0.;}\n' +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',

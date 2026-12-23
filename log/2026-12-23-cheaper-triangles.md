@@ -9,6 +9,8 @@ Branch `claude/project-thread-f0rpf8`, after 20c4368b. At the south esplanade th
 - **Plants go on getting simpler** (`fewest` in [cut.ts](../src/marquetry/cut.ts)). No shape was simplified below 48 triangles, and at the esplanade 108,000 plants stand more than 160 m away, each about 20 dots large. Leaves now go on to 6 triangles, by the errors that [measure.ts](../src/marquetry/measure.ts) finds in pictures. Counted without what hides, beyond 160 m: 4.63 to 1.95 million triangles, all beds in view 14.2 to 11.7. A lawn stays as it was: its blades leave by a rule of their own, which pictures of the shape cannot measure.
 - **No wind where it moves less than half a dot.** Eight sines for each corner of a leaf. It fades out from 30 to 45 m in beds and from 50 to 80 m in crowns, farther with a long lens.
 
+- **Bedding draws again in the old renderer.** Since [dots find their place](2026-12-23-dots-find-their-place.md) its finish set `SUN_OFF` behind the text that uses it. three.js alone refused the program and every bed and hedge was gone, and Marquetry used 0 instead of 5 cm. A finish now names a function for it. Found by looking at a picture of the Gant garden (A47096S), which no test does.
+
 ## Did not work, counted only
 
 - **Whole pieces hidden by others.** In the example valley 67 to 85 % of all pieces show at least one triangle, so there is little to skip.

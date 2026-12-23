@@ -442,9 +442,12 @@ const sunShadow = `
   #else
   #define SUN_CLEAR 0.
   #endif
-  // Metres that stay free of shade between a surface and what stands before it.
-  #ifndef SUN_OFF
-  #define SUN_OFF 0.
+  // Metres that stay free of shade between a surface and what stands before it. A finish that
+  // needs them names a function of its own, which comes further down.
+  #ifdef SUN_OFF
+  float SUN_OFF();
+  #else
+  #define SUN_OFF() 0.
   #endif
   uniform vec2 shadowShift;
   uniform float sunBlur;
@@ -465,7 +468,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
   vec3 offSun(vec3 n,vec3 sun){return vec3(alongMap(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel,vec3 stretch){
     vec3 s=q.xyz/q.w;
-    s.z+=bias-(SUN_CLEAR+SUN_OFF)*shadowSpan.y;
+    s.z+=bias-(SUN_CLEAR+SUN_OFF())*shadowSpan.y;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
     // From here on where it lies in the picture, which repeats.
     s.xy+=shadowShift;
