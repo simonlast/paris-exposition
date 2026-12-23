@@ -23953,5 +23953,77 @@
    }
   ],
   "pictures": []
+ },
+ "A47895S": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "The peacock on its shell basin and rockwork, the focus of the photograph, is missing; only grass is there",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The peacock on its shell basin and rockwork, the focus of the photograph, is missing; only grass is there",
+     "The pale building with an arched door and hanging plants at the left is a black void",
+     "Crowns cover the sky, the stepped parapet and the lamp's lantern, and leave shade up to four stops too dark; fuller leaves are right in summer, this blockage is not",
+     "The big leaning trunk that frames the photograph at the right is missing, and a trunk stands at the left where it has none",
+     "The carving on the pier is soft dents with a dark hook at the centre; the photograph has fine cut lines",
+     "The basin's water is a flat, opaque pale sheet; the photograph's is dark and deep",
+     "The path is a smooth brown weave, the paving a blank sheet; the photograph has loose gravel, cracks and joints",
+     "The painting in the porch is blurred where the sun strikes it and near black elsewhere"
+    ],
+    "holds": "The four folding chairs, the kerbs, lawns and porches stand where the photograph has them; sunlit tones are right",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "carving like pressed clay, opaque water"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "no peacock, black void behind"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "blurred painting, thick wire railing"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "smooth brown path"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "lamp lost in black leaves"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "black bars for chair frames"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

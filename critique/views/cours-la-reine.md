@@ -540,6 +540,39 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 3 · beauty 3
 
 **Next:** A bough hangs across roof, wall and painting. The photograph is open there.
 
+## A47895S
+
+**Limoges · Garden by Nivet** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47895S.webp" width="300" alt="Photograph A47895S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3.5 · materials 2.5 · planting 2 · light 3 · beauty 2.5
+
+1. The peacock on its shell basin and rockwork, the focus of the photograph, is missing; only grass is there
+2. The pale building with an arched door and hanging plants at the left is a black void
+3. Crowns cover the sky, the stepped parapet and the lamp's lantern, and leave shade up to four stops too dark; fuller leaves are right in summer, this blockage is not
+4. The big leaning trunk that frames the photograph at the right is missing, and a trunk stands at the left where it has none
+5. The carving on the pier is soft dents with a dark hook at the centre; the photograph has fine cut lines
+6. The basin's water is a flat, opaque pale sheet; the photograph's is dark and deep
+7. The path is a smooth brown weave, the paving a blank sheet; the photograph has loose gravel, cracks and joints
+8. The painting in the porch is blurred where the sun strikes it and near black elsewhere
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | carving like pressed clay, opaque water |
+| 02 | fail | fail | no peacock, black void behind |
+| 03 | fail | fail | blurred painting, thick wire railing |
+| 04 | fail | fail | smooth brown path |
+| 05 | fail | fail | lamp lost in black leaves |
+| 06 | fail | fail | black bars for chair frames |
+
+**Next:** The peacock on its shell basin is missing, and it is the heart of this picture.
+
 ## A46201
 
 **Czechoslovakia · Garden in September** · matters 3 of 5

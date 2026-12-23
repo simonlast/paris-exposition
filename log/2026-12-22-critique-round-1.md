@@ -436,3 +436,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45538                                                   | First critique, release 32 with neutral film                     | 3. Three stops too dark, fountain without its carving, clean paving                          |
 | A45539                                                   | First critique, release 32 with neutral film                     | 3. Empty niche and bare steps at the heart of the picture, four stops too dark               |
 | A46198                                                   | First critique, release 32 with neutral film                     | 3. A bough hides roof and painting, waxy figure, wrong pool lining                           |
+| A47895S                                                  | First critique, release 32 with neutral film                     | 3. Peacock missing, black building at the left, crowns over the sky                          |

@@ -412,6 +412,14 @@
         "shape": 4.0,
         "air": 3.0,
         "first": "black cut-out leaves across the top"
+      },
+      "A47895S": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "the black left half, and no peacock"
       }
     }
   }
