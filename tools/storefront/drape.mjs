@@ -415,6 +415,24 @@ export function solid(f) {
   }
 }
 
+// A slow distance function, read once on a grid and then between its points.
+export function sampled(f, low, high, step = 0.01) {
+  const n = low.map((l, i) => Math.ceil((high[i] - l) / step) + 1)
+  const g = new Float32Array(n[0] * n[1] * n[2])
+  for (let k = 0, o = 0; k < n[2]; k++)
+    for (let j = 0; j < n[1]; j++)
+      for (let i = 0; i < n[0]; i++) g[o++] = f(low[0] + i * step, low[1] + j * step, low[2] + k * step)
+  return (x, y, z) => {
+    const p = [x, y, z].map((v, i) => Math.max(0, Math.min(n[i] - 1.001, (v - low[i]) / step)))
+    const [i, j, k] = p.map(Math.floor),
+      [u, v, w] = [p[0] - i, p[1] - j, p[2] - k]
+    const at = (a, b, c) => g[((k + c) * n[1] + j + b) * n[0] + i + a]
+    const row = (b, c) => at(0, b, c) + (at(1, b, c) - at(0, b, c)) * u
+    const sheet = (c) => row(0, c) + (row(1, c) - row(0, c)) * v
+    return sheet(0) + (sheet(1) - sheet(0)) * w
+  }
+}
+
 // ---- What comes out --------------------------------------------------------------------
 // One mesh with its own normals. flat holds each point's place in the pattern as
 // [panel, across, down], in metres. Panels named in `turn` are seen from the far side.

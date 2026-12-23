@@ -16,6 +16,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from dumas_roses import chintz, printed
+
 root = Path(__file__).resolve().parents[2]
 S = 2048
 H = 1536
@@ -151,58 +153,19 @@ def check(n=640):
 place('check', check(), 0, 0, 8)
 
 # ---- The flowered print -------------------------------------------------------------
-# One repeat is 130 x 161 pixels of the plate, or 0.32 x 0.40 m. Its outlines are
-# traced from the flat gown by dumas_trace.py, at eight tones from the ground up.
-trace = json.loads((Path(__file__).with_name('dumas_trace.json')).read_text())
-W0, H0 = trace['size']
-
-
-def drawn(polygons, w, h, k=3):
-    """Outlines of the trace as a wrapped mask, holes left open."""
-    m = np.zeros((h * k, w * k), np.uint8)
-    s = np.float32([w / W0, h / H0]) * k
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            layer = [np.int32((np.float32(p) + (dx * W0, dy * H0)) * s * 16) for p in polygons]
-            each = np.zeros_like(m)
-            cv2.fillPoly(each, layer, 255, cv2.LINE_AA, 4)
-            m = np.maximum(m, each)
-    return small(m, w, h).astype(np.float32) / 255
-
-
-def floral(ground, halo, leaf, flower, w=560, h=694):
-    """Print the tones one over another, foliage and flowers each in their own inks."""
-    soft = lambda a, s: cv2.GaussianBlur(np.pad(a, 24, mode='wrap'), (0, 0), s)[24:-24, 24:-24]
-    bloom = np.clip(soft(drawn(trace['flowers'], w, h), 5) * 1.5 - 0.1, 0, 1)[..., None]
-    masks = [drawn(t, w, h) for t in trace['tones']]
-    im = np.ones((h, w, 3), np.float32) * rgb(*ground)
-    # On pale cloth the same bunches lie on dark leaves: what is dark between the petals
-    # of the gown is foliage here, and it frays out into the open ground.
-    if halo:
-        near = 0.95 * soft(masks[2], 13) + 0.6 * soft(masks[1], 4) + 0.12 * noise(h, w, 5, wrap=True) + 0.12 * noise(h, w, 14, wrap=True)
-        for ink, edge, amount in halo:
-            im += (rgb(*ink) - im) * np.clip((near - edge) * 7, 0, 1)[..., None] * amount
-        # Petals and leaves shade off softly, as a block print of many tones does.
-        tone = sum(soft(m, 1.9) for m in masks)
-        tone += 0.7 * (tone - soft(tone, 6))
-        shade = lambda inks: np.stack([np.interp(tone, np.linspace(2.2, len(masks), len(inks)), c) for c in zip(*inks)], -1)
-        ink = shade(leaf) * (1 - bloom) + shade(flower) * bloom
-        im += (ink - im) * np.clip((tone - 1.5) / 1.6, 0, 1)[..., None]
-        masks = []
-    steps = np.linspace(0, len(leaf) - 1, len(masks))
-    between = lambda inks, t: tuple(np.interp(t, range(len(inks)), c) for c in zip(*inks))
-    for m, t in zip(masks, steps):
-        a, b = between(leaf, t), between(flower, t)
-        ink = rgb(*a) * (1 - bloom) + rgb(*b) * bloom
-        im += (ink - im) * soft(m, 0.45)[..., None]
-    im *= (1 + 0.035 * noise(h, w, 1.3, wrap=True) + 0.02 * noise(h, w, 12, wrap=True))[..., None]
-    return weave(im)
-
-
-# Aubergine ground with pale flowers; the same on cream; and on a greyed sage.
-place('night', floral((44, 36, 41), None, [(52, 48, 48), (66, 68, 58), (88, 94, 74), (116, 120, 94), (150, 148, 118), (186, 178, 148)], [(62, 44, 50), (98, 64, 68), (136, 92, 88), (174, 130, 116), (204, 172, 150), (228, 212, 190)]), 672, 0, 8)
-place('cream', floral((226, 217, 196), [((168, 166, 138), 0.3, 0.6), ((118, 122, 94), 0.46, 0.8), ((84, 91, 68), 0.68, 0.7)], [(94, 101, 77), (124, 129, 100), (160, 161, 130)], [(164, 116, 108), (206, 164, 149), (236, 218, 200)]), 1264, 0, 8)
-place('sage', floral((196, 188, 163), [((140, 138, 112), 0.3, 0.6), ((108, 110, 86), 0.48, 0.75), ((78, 83, 62), 0.72, 0.65)], [(74, 79, 60), (96, 100, 77), (124, 125, 100)], [(134, 98, 89), (172, 140, 125), (226, 211, 192)]), 0, 712, 8)
+# Drawn once in numbered inks (dumas_roses.py) and printed in three colourings:
+# aubergine, cream and a greyed sage. Ground, four leaf tones, five bloom tones.
+sheet = chintz()
+colourings = {
+    'night': ([(44, 36, 41), (76, 80, 62), (112, 114, 86), (146, 144, 112), (186, 178, 146), (72, 46, 50), (126, 84, 80), (170, 126, 112), (206, 174, 154), (232, 216, 196)], 672, 0),
+    'cream': ([(234, 226, 206), (66, 74, 53), (94, 102, 74), (134, 138, 106), (172, 170, 136), (92, 54, 54), (144, 92, 84), (186, 138, 122), (218, 184, 164), (240, 224, 206)], 1264, 0),
+    'sage': ([(204, 197, 173), (60, 67, 49), (86, 93, 68), (122, 126, 96), (158, 156, 124), (84, 50, 50), (132, 86, 78), (174, 130, 114), (206, 174, 154), (232, 218, 200)], 0, 712),
+}
+for name, (inks, x, y) in colourings.items():
+    im = printed(sheet, inks, 560, 694)
+    # Ink sinks into the cloth a little unevenly.
+    im *= (1 + 0.03 * noise(694, 560, 1.3, wrap=True) + 0.02 * noise(694, 560, 12, wrap=True))[..., None]
+    place(name, weave(im), x, y, 8)
 
 # ---- A small dappled print, on the stand by the river side ---------------------------
 n = 320
