@@ -1645,7 +1645,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     }
     if (!group.views) return choose(group, to, eye, view, hidden, texel)
     if (group.number !== undefined) {
-      if (camera === chosen) return choose(group, to, eye, view, hidden)
+      if (camera === chosen) return choose(group, to, eye, view, hidden, texel)
       // Three comes to one group after the other. The card chooses for all at once.
       const { drawn } = passing
       if (passing.camera === camera && !drawn.has(group)) return void drawn.add(group)
@@ -1702,6 +1702,12 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       samples: target?.samples ?? 1,
       faces,
     }
+  }
+  // A camera without perspective, such as that of a small map of the sun, sees all things
+  // equally large: the width of a dot, in metres, whatever the distance.
+  function dotOf(eye: T.Camera) {
+    if (!(eye instanceof T.OrthographicCamera)) return 0
+    return 2 / (eye.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? viewHeight))
   }
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
@@ -1986,8 +1992,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       ongoing.add(camera)
       player.visible = !!list
       if (list && !player.parent) scene.add(player)
+      const dot = dotOf(camera)
       for (const group of shown) {
-        regard(group, 'colour', camera, hidden)
+        regard(group, 'colour', camera, hidden, dot)
         // A camera that has not looked for a while leaves its room to others.
         for (const [other, { lists, used }] of group.views ?? [])
           if (frames - used > 200) {
@@ -1999,7 +2006,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       store?.load(4e6, 2)
       pack()
       if (views && !probe?.plain) {
-        ask(seenBy(camera), camera, 0, camera, !!hidden)
+        ask(seenBy(camera), camera, dot, camera, !!hidden)
         if (camera.layers.isEnabled(3)) lookAhead(camera)
       }
       // Only now it is known which draws can be repeated: the lists may have grown.

@@ -189,7 +189,14 @@ export async function world(
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
-  const { update: updateShadow, drawSite } = streetShadows(scene, sun)
+  const { update: updateShadow, draw: drawShadow, drawSite } = streetShadows(scene, sun)
+  // The shadows that are drawn once, and those of them that are to be drawn again.
+  const keptShadows = [
+    () => detailSun.update(renderer, scene, sun, true),
+    () => passageSun.update(renderer, scene, sun, true),
+    () => drawSite(renderer),
+  ]
+  const stale: (() => void)[] = []
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
@@ -364,19 +371,18 @@ export async function world(
       )
       tint.multiplyScalar(1 / (0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b))
       probe?.begin('sun shadow', gl)
-      detailSun.update(renderer, scene, sun)
-      passageSun.update(renderer, scene, sun)
-      drawSite(renderer)
+      for (const draw of keptShadows) draw()
+      stale.length = 0
       probe?.end()
     }
-    // Shapes that were on their way when a shadow was drawn.
-    const recast = joined?.recast()
-    if (recast) drawSite(renderer)
-    if (updateShadow(v, lens) || recast) {
-      sun.updateMatrixWorld()
-      sun.target.updateMatrixWorld()
-      renderer.shadowMap.needsUpdate = true
-    }
+    // Shapes that were on their way when a shadow was drawn. The shadows that stay are drawn
+    // again one a frame, so that no frame has to wait for all. A photograph holds still.
+    stale.shift()?.()
+    const recast = !stale.length && joined?.recast()
+    if (recast) stale.push(...keptShadows)
+    if (lens) for (const draw of stale.splice(0)) draw()
+    updateShadow(v, lens)
+    drawShadow(renderer, camera, recast)
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
@@ -384,6 +390,7 @@ export async function world(
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
     // Shapes that were on their way when a mirror was drawn.
     const late = !!joined?.mirrorsLate()
+    if (late && !stale.length) stale.push(...keptShadows.slice(0, 2))
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)

@@ -122,3 +122,61 @@ test('An under-deck receiver retains continuous map weight at shadow tile crossi
   assert.equal(weights.at(-1), 1)
   assert.ok(tiles >= 2)
 })
+test('A walk draws only new tiles of the shadow map, and each lies where it is looked up', () => {
+  const scene = new T.Scene()
+  const mesh = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial())
+  mesh.receiveShadow = true
+  const sun = new T.DirectionalLight()
+  scene.add(mesh, sun, sun.target)
+  const { update, draw } = streetShadows(scene, sun),
+    s = { uniforms: {}, fragmentShader: '#include <lights_fragment_begin>' }
+  mesh.material.onBeforeCompile(s)
+  const shift = s.uniforms.shadowShift.value
+  sun.position.copy(parisLight('walk').sun).multiplyScalar(270)
+  const { shadow } = sun
+  // What each square of the picture holds: the middle of its tile, across the light.
+  const side = 16,
+    squares = new Array(side * side)
+  let drawn = 0
+  const across = new T.Vector3(),
+    above = new T.Vector3(),
+    back = new T.Vector3()
+  const renderer = {
+    shadowMap: {},
+    getRenderTarget: () => null,
+    setRenderTarget() {},
+    render() {
+      shadow.updateMatrices(sun)
+      const { left, right, bottom, top, matrixWorld } = shadow.camera
+      matrixWorld.extractBasis(across, above, back)
+      const { x, y, z, w } = shadow.getViewport(0)
+      const [wide, high] = [z * side, w * side]
+      drawn += wide * high
+      for (let i = 0; i < wide; i++)
+        for (let j = 0; j < high; j++)
+          squares[x * side + i + side * (y * side + j)] = [
+            sun.target.position.dot(across) + left + ((i + 0.5) / wide) * (right - left),
+            sun.target.position.dot(above) + bottom + ((j + 0.5) / high) * (top - bottom),
+          ]
+    },
+  }
+  let most = 0
+  for (let i = 0; i <= 900; i++) {
+    const eye = { x: -60 + i * 0.13, z: 50 * Math.sin(i / 90), y: 1.6, pitch: 0, yaw: 0 }
+    const before = drawn
+    update(eye)
+    draw(renderer, new T.PerspectiveCamera())
+    if (i) most = Math.max(most, drawn - before)
+    for (let k = 0; k < 24; k++) {
+      const far = k % 2 ? 37.9 : 15
+      const p = new T.Vector3()
+        .addScaledVector(across, eye.x * across.x + eye.z * across.z + far * Math.cos(k))
+        .addScaledVector(above, eye.x * above.x + eye.z * above.z + far * Math.sin(k))
+      const uv = p.clone().applyMatrix4(shadow.matrix)
+      const [u, v] = [uv.x + shift.x, uv.y + shift.y].map((n) => Math.floor((n % 1) * side))
+      const [a, b] = squares[u + side * v]
+      assert.ok(Math.abs(a - p.dot(across)) < 3.001 && Math.abs(b - p.dot(above)) < 3.001, `step ${i}`)
+    }
+  }
+  assert.ok(most <= 2 * side, `${most} tiles in one step`)
+})
