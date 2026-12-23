@@ -1,20 +1,10 @@
-// Whether WebGPU draws what WebGL does: small scenes, drawn with both in software.
-// node tests/marquetry/webgpu.mjs
-import { chromium } from 'playwright'
+// Whether WebGPU draws what WebGL does: small scenes, drawn with both, in software or on the card.
+// node tests/marquetry/webgpu.mjs [--gpu]
 import { createServer } from 'vite'
-import { existsSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { onCard, openBrowser, sheet } from './browser.mjs'
 
-const local = '/opt/pw-browsers/chromium'
-const browser = await chromium.launch({
-  ...(existsSync(local) ? { executablePath: local } : {}),
-  args: [
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--enable-unsafe-webgpu',
-    '--enable-features=Vulkan',
-    '--use-webgpu-adapter=swiftshader',
-  ],
-})
+const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-webgpu',
   logLevel: 'error',
@@ -23,6 +13,19 @@ const server = await createServer({
 await server.listen()
 let failed = 0
 try {
+  if (onCard) {
+    const page = await browser.newPage()
+    await page.goto(server.resolvedUrls.local[0] + 'src/marquetry/README.md')
+    const card = await page.evaluate(async () => {
+      const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
+      if (!adapter) return null
+      const { vendor, architecture, description, isFallbackAdapter } = adapter.info
+      return { vendor, architecture, description, isFallbackAdapter, features: [...adapter.features] }
+    })
+    await page.close()
+    console.log('The card:', JSON.stringify(card))
+    if (!card) throw Error('This browser has no WebGPU')
+  }
   const draw = async (gpu) => {
     const page = await browser.newPage()
     page.on('pageerror', (e) => console.log(e.message))
@@ -90,7 +93,12 @@ try {
     for (let i = 0; i < a.length; i += 4)
       if ([0, 1, 2].some((k) => !(Math.abs(a[i + k] - b[i + k]) <= 4))) off++
     const share = (400 * off) / a.length
-    if (share > 0.05) failed++
+    if (share > 0.05) {
+      failed++
+      mkdirSync('.test/marquetry', { recursive: true })
+      const path = `.test/marquetry/${name.replaceAll(' ', '-')}.png`
+      writeFileSync(path, sheet(a, b, 320, a.length / 1280))
+    }
     console.log(`${share > 0.05 ? 'DIFFERS' : 'same'}  ${name}: ${share.toFixed(2)} % of the pixels`)
   }
 } finally {
