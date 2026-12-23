@@ -46,7 +46,7 @@ function gist(a: T.BufferAttribute | T.InterleavedBufferAttribute | undefined) {
 export function emptied(a: T.BufferAttribute, count: number, fits: boolean) {
   Object.assign(a, { count })
   // Nobody should ever draw it.
-  a.onUpload(() => console.error('A list went to the card whose numbers stayed behind'))
+  a.onUpload(() => console.error(`${count} entries were drawn whose numbers stayed behind`))
   if (fits) short.add(a)
   return a
 }

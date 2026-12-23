@@ -157,7 +157,10 @@ export async function handOver() {
       for (const a of listsOf(geometry))
         needed.add(a.isInterleavedBufferAttribute ? a.data.array : a.array)
   })
+  const later = scene.userData.later ?? []
   scene = undefined
+  // Nor is what joins the scene only when somebody comes near, such as a meadow.
+  for (const geometry of later) for (const { array } of listsOf(geometry)) needed.add(array)
   // From here on only the shapes matter. The pictures are 2 GB.
   pictures.forEach((picture) => picture.close())
   const failed = [],
@@ -192,8 +195,13 @@ export async function handOver() {
     const pack = packOf.get(job.numbers.find(({ name }) => name === 'position').array)
     if (!keeps(job, (array) => pack?.has(array))) lists.forEach((array) => needed.add(array))
   }
-  // What was neither read nor drawn nor cut is of no use to anybody.
-  const spare = (array) => watched.has(array) && !needed.has(array)
+  const cutFrom = new Set(
+    pieces.flatMap(({ job }) => [...job.numbers.map(({ array }) => array), job.index]),
+  )
+  // Some versions of plants are neither read nor cut nor drawn: only the old way to draw has
+  // a use for them. Any other shape like that may still be wanted later.
+  const spare = (array, kind) =>
+    watched.has(array) && !needed.has(array) && (cutFrom.has(array) || kind === 'plants')
   while (results.length) {
     const { result, packer, job } = results.pop()
     const { arrays } = packer.pack
@@ -237,7 +245,7 @@ export async function handOver() {
     packer.pack.arrays = arrays.map((a, i) => {
       const { array, size } = a
       if (first[i] !== i) return { ...a, array: new array.constructor(0) }
-      if (!spare(array)) return { ...a, array: before.get(array) ?? array }
+      if (!spare(array, result.kind)) return { ...a, array: before.get(array) ?? array }
       const fits =
         array instanceof Float32Array && size === 3 && array.every((v) => Math.abs(v) < 1.0001)
       return { ...a, array: new array.constructor(0), empty: [array.length / size, fits] }

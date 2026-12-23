@@ -15,6 +15,7 @@
 
 - Cutting ran out of memory again and again as the fair grew. The ready-made shapes were made twice at the same time, because the root of the site was written in two ways. The page also held 2.3 GB of pictures that cutting never looks at, now closed. It takes about 5 GB for the page and 4 GB beside it.
 - Noting the lists of a shape at the end of building: by then builders had given it more of them. They are noted as they arrive.
+- Leaving out every list that was neither read, cut nor drawn while the build looked. Meadow grass joins the scene only when somebody comes near, so the page drew empty lists there and the whole picture went black. The first view and the comparison of all shapes had not shown it, only going somewhere else did. What will be drawn later says so in `scene.userData.later`, and the build listens to that now. If an empty list is ever drawn, the console says how long it was.
 
 ## Open
 
