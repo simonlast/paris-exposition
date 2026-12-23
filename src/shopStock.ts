@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Pictures } from './renderer/pictures.ts'
+import { arrive } from './arrive.ts'
 
 // A shop's display, cut and draped offline by the tools in tools/storefront.
 // One print atlas serves every finish of the shop.
@@ -196,7 +197,7 @@ export async function loadStock(
   shop = 'Simultané',
   finishes = simultaneFinishes,
 ) {
-  const [map, response] = await Promise.all([loader.loadAsync(prints), fetch(mesh)])
+  const [map, response] = await Promise.all([loader.loadAsync(prints), arrive(mesh)])
   if (!response.ok || !response.body) throw Error('Cannot load the display of ' + shop)
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const materials = stockMaterials(map, finishes)

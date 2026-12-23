@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { arrive } from './arrive.ts'
 
 // Mature trees grown offline by tools/plants/grow.mjs. Wood is a tree of
 // nodes. Every leaf is stored, twenty bytes each, in an order whose every
@@ -15,7 +16,7 @@ export type Tree = {
 }
 
 export async function loadTrees(url: string) {
-  const response = await fetch(url)
+  const response = await arrive(url)
   if (!response.ok || !response.body) throw Error('Cannot load the trees')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   return readTrees(await new Response(stream).arrayBuffer())
