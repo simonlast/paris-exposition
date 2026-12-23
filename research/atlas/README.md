@@ -8,7 +8,7 @@ Start with a place. Follow a photograph to the full scan or a study to the measu
 
 The walk now identifies concessions on both sides. See [east displays](east-stock.md), [west displays](west-stock.md), [the furrier, Florina and Cécil](../bridge-survey/salons/README.md) and the fitted fronts for [Delaunay and Heim](delaunay.md), [Fers émaillés](enamel.md) and [Redfern](redfern.md).
 
-The [east](east.md) and [west](west.md) registers cover all visible faces including returns and through views. The [northern approach](north-approach.md) continues the walk towards [Italy](italy.md) and [Belgium](belgium.md), with a detour to [the two waterfront restaurants](north-restaurants.md). The [southern approach](south-approach.md) lists the sites on the way to the Invalides gardens. The [outer pavilions](outer.md) lie west along the Cours-la-Reine and south across the Quai d'Orsay. Check the [numbering hypothesis](shop-order.md) before assigning any further shop names.
+The [east](east.md) and [west](west.md) registers cover all visible faces including returns and through views. The [northern approach](north-approach.md) continues the walk towards [Italy](italy.md) and [Belgium](belgium.md), with a detour to [the two waterfront restaurants](north-restaurants.md). The [southern approach](south-approach.md) lists the sites on the way to the Invalides gardens, among them [Guévrékian's garden](guevrekian.md). The [outer pavilions](outer.md) lie west along the Cours-la-Reine and south across the Quai d'Orsay. Check the [numbering hypothesis](shop-order.md) before assigning any further shop names.
 
 | Shop | First photograph | Detail worth checking |
 |---|---|---|
