@@ -7,6 +7,18 @@ import { layer } from './tiling.ts'
 // Needs scanPars, hexTiling, wearMap and dustRoad.
 export const settStones = `
 float dice1(vec2 c){vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z);}
+// Tone and wear of the stones under one long pixel: four of them, or a street smears
+// from 15 m on. The photographs keep single stones to the far kerb (A46338S, A47920).
+vec2 settsAfar(vec2 at,vec2 across,float cut,float share){
+  vec2 sum=vec2(0.);
+  for(int i=0;i<4;i++){
+    vec2 to=at+across*(float(i)*.25-.375);
+    float row=floor(to.y/.145);
+    vec2 stone=vec2(floor(to.x/cut+.5*row+.6*dice1(vec2(row,3.7))),row);
+    sum+=vec2(dice1(stone+53.),smoothstep(-.16,.16,share-dice1(stone+87.)));
+  }
+  return .25*sum;
+}
 // 'at' is metres along and across the rows, 'dusted' from 0 to 1 how much dust
 // lies here. 'cut' is the length of a stone and how far the joints between rows
 // have opened, both in metres, then 1 for the grey granite with pale worn stones of the square inside the main gate. 'height' is 1 on a stone and 0 in a joint.
@@ -38,21 +50,28 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   float lies=smoothstep(-.42,.42,dusted-.3-.4*own+.22*(grain-1.));
   lies=mix(smoothstep(.02,.98,dusted),lies,seen);
   vec3 bare=vec3(.298,.284,.26)*mix(1.,.84+.32*other,seen), pale=dustTone*mix(.84,.74+.2*other,seen);
+  float share=0.;
+  if(cut.z>0.){
+    vec2 mid=mix(at,at-q,seen);
+    float many=.62*textureGrad(wearMap,mid*vec2(.052,.083)+.21,dx*.052,dy*.083).b+.38*textureGrad(wearMap,mid.yx*vec2(.43,.27)+.6,dx.yx*.43,dy.yx*.27).b;
+    share=.05+.5*smoothstep(.47,.74,many);
+  }
+  float still=1.-smoothstep(.35,.8,px);
+  vec2 afar=vec2(.5);
+  if(seen<1.&&still>0.) afar=settsAfar(bent,dot(dx,dx)>dot(dy,dy)?dx:dy,cut.x,share);
   // Inside the gate it was grey granite (A46338S), under a thin, even film of dust.
   bare=mix(bare,vec3(.19,.195,.199)*mix(1.,.86+.28*other,seen),cut.z);
   pale=mix(pale,vec3(.216,.22,.221)*mix(1.,.86+.28*other,seen),cut.z);
   g.colour=mix(bare,pale,lies)*mix(1.,.72+.28*grain,.85);
   // Granite came from more than one quarry: some stones are warmer, some bluer.
   g.colour*=mix(vec3(1.),vec3(.95+.1*own,1.,1.05-.1*own),cut.z*seen);
+  g.colour*=1.+.5*(afar.x-.5)*(1.-seen)*still;
   if(cut.z>0.){
     // Single stones worn nearly white lie among the grey, thick in some places and
     // rare in others. The thick places still show where no stone can be told apart.
-    vec2 mid=mix(at,at-q,seen);
-    float many=.62*textureGrad(wearMap,mid*vec2(.052,.083)+.21,dx*.052,dy*.083).b+.38*textureGrad(wearMap,mid.yx*vec2(.43,.27)+.6,dx.yx*.43,dy.yx*.27).b;
-    float share=.05+.5*smoothstep(.47,.74,many), chance=dice1(stone+87.);
-    // From about 15 m whole runs of stones show as pale dashes along the rows (A47920).
-    float runs=smoothstep(.5,.72,texture(wearMap,at*vec2(.83,1.31)+.7).b)+smoothstep(.52,.72,texture(wearMap,at.yx*vec2(.47,.31)+.2).b);
-    float worn=mix(.5*share+.42*runs*(.45+share),smoothstep(-.16,.16,share-chance),seen)*(.7+.3*grain);
+    float chance=dice1(stone+87.);
+    float worn=mix(share,smoothstep(-.16,.16,share-chance),seen);
+    worn=mix(worn,mix(share,afar.y,.9),(1.-seen)*still)*(.7+.3*grain);
     g.colour=mix(g.colour,vec3(.322,.324,.32),cut.z*worn);
   }
   // Too far to tell one stone from the next, a street still looks uneven.

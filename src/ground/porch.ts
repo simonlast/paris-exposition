@@ -43,7 +43,7 @@ Ground porchSlabs(vec2 p,vec2 dx,vec2 dy,vec2 in_,vec4 wear){
   vec2 round_=1.-smoothstep(wide,wide+.014,edge);
   Ground g=hexGround(p*.9+vec2(own,other)*5.,dx*.9,dy*.9,FACE);
   float grain=dot(g.colour,vec3(.33))/.43;
-  vec3 face=vec3(.52,.492,.44)*(.85+.25*own)*mix(vec3(1.),vec3(1.015,1.,.965),third)*(.72+.28*grain);
+  vec3 face=vec3(.505,.487,.45)*(.85+.25*own)*mix(vec3(1.),vec3(1.015,1.,.965),third)*(.72+.28*grain);
   // Clouds in the cast, and stains that stop at the joint.
   face*=.93+.14*broad.b;
   // Feet keep a band along the middle clean. Dust stays by the wall, in the lee of
@@ -61,7 +61,7 @@ Ground porchSlabs(vec2 p,vec2 dx,vec2 dy,vec2 in_,vec4 wear){
   Ground grit=hexGround(p,dx,dy,GRIT);
   float lies_=smoothstep(-.04,.05,grit.height-1.+strewn*(.35+.75*broad.r));
   g.colour*=1.+.07*max(round_.x,round_.y)*(1.-joint);
-  float fill=mix(.42,.86,smoothstep(.3,.75,texture(wearMap,p*.63+.4).b+.5*dust));
+  float fill=mix(.6,.9,smoothstep(.3,.75,texture(wearMap,p*.63+.4).b+.5*dust));
   g.colour=mix(g.colour,dustTone*fill,joint);
   g.colour=mix(g.colour,dustTone*(.45+.55*grit.colour/.4),.85*lies_);
   // Each slab leans its own way by up to 4 mm in a metre, and dips where it settled.

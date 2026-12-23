@@ -588,7 +588,7 @@ ${gateTracks
     vec2 inside=min(at-square[i].xy,square[i].zw-at);
     tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));
   }
-  return vec3(clamp((.02-rail)/px+.5,0.,1.)*min(1.,.04/px),clamp((.009-groove)/px+.5,0.,1.)*min(1.,.018/px)+.5*clamp((.075-min(bend,abs(d-.75)))/px+.5,0.,1.)*min(1.,.15/px),tone);
+  return vec3(clamp((.02-rail)/px+.5,0.,1.)*min(1.,.04/px),clamp((.009-groove)/px+.5,0.,1.)*min(1.,.018/px)+.4*clamp((.05-min(bend,abs(d-.75)))/px+.5,0.,1.)*min(1.,.1/px),tone);
 }`
 
 // Tram tracks of the place at the Pont des Invalides, as middle lines. First the line of

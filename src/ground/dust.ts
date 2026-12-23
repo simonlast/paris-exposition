@@ -43,7 +43,7 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   ribs=mix(ribs,.45,.8*far); pale*=1.-.6*far;
   float amount=clamp(mix(.25,.74,ribs)*(1.-.5*pale)+.1*(broad-.5)+more,0.,.95);
   // Up close dark patches look damp. There the stones and their shade tell the shape.
-  float calm=mix(.12,1.,smoothstep(.0025,.01,px));
+  float calm=mix(.12,1.,smoothstep(.005,.022,px));
   float slow=lies(p,0.), small=clods(p,px), bed=(.38*slow+small)*calm;
   // Small hollows, a few to a pace, where the stones were kicked out.
   float pock=smoothstep(.42,.8,-small-.12*slow);
