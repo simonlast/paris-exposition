@@ -2,7 +2,7 @@
 // from one region of the shop's atlas, then packs them with their own shade.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import { Vector3, Matrix4, Euler, Quaternion } from 'three'
+import { Vector3, Matrix3, Matrix4, Euler, Quaternion } from 'three'
 import { V } from './cloth.mjs'
 
 export const pose = (x, y, z, rx = 0, ry = 0, rz = 0) =>
@@ -25,14 +25,17 @@ export function stock(atlas) {
   function part(finish, region, { both = false, tint = 1, fill = 0, frame } = {}) {
     const r = uvs[region]
     if (!r) throw Error('No print ' + region)
+    const turned = frame && new Matrix3().getNormalMatrix(frame)
     const g = { p: [], uv: [], index: [], shade: [], both, tint, fill, finish }
     return {
       g,
       // shade darkens one point, as in the hollow of a fold.
-      v(x, y, z, s, t, shade = 1) {
+      // n is its own normal, for a shape thinned out from a finer one.
+      v(x, y, z, s, t, shade = 1, n) {
         const p = V(x, y, z)
         if (frame) p.applyMatrix4(frame)
         g.p.push(p)
+        if (n) (g.n ??= [])[g.p.length - 1] = frame ? n.clone().applyNormalMatrix(turned) : n
         g.shade.push(shade)
         const m = 0.5 / 2048
         g.uv.push(r[0] + m + pong(s) * (r[2] - 2 * m), r[1] + m + pong(t) * (r[3] - 2 * m))
@@ -303,13 +306,15 @@ export function stock(atlas) {
           else seam.get(k).add(n[i])
         })
         g.p.forEach((p, i) => {
-          const m = seam
-            .get(
+          const m = (
+            g.n?.[i] ??
+            seam.get(
               p
                 .toArray()
                 .map((x) => Math.round(x * 2e4))
                 .join(),
             )
+          )
             .clone()
             .normalize()
           const k = v + i

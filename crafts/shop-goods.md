@@ -20,12 +20,12 @@
 8. **Say what is known.** List each object as surviving, documented, partly documented or inferred.
 
 9. **Fur** is six thin shells over the draped garment, each with fewer hairs than the last (`shells` in `weil.mjs`). Garments under it come from the cloth solver.
-10. **Small mannequins** are soft solids melted into one skin (`figure.mjs`). This is good enough at 3 m. Faces are still simple.
+10. **Small mannequins** are soft solids melted into one skin (`figure.mjs`). This is good enough at 3 m.
 11. **Carved shop panels** are traced part by part over the straightened photograph, each part with its own dome and a cut around it (`weil_carving.py`). Relief from brightness alone came out lumpy.
 12. **Pots and vessels** (`enamel.mjs`). Read the width at six or seven heights through the fitted camera and turn that outline. Press it to flat sides where the plate shows facets. Paint each pattern on its own unrolled strip, with the middle facing the photographer.
 13. **A flat front** straightens into a picture in metres. Read every bar, joint and letter from it.
 
-14. **Large mannequins** (`mannequin.mjs`: `head`, `legs`, `hand`, `yoke`). Legs, shoes and hands are soft solids, the coat comes from the cloth solver, the face is painted on a fitted oval. Aim each hand along the forearm or it floats off the wrist. Where one garment covers another, sink the lower one by 14 mm.
+14. **Large mannequins** (`mannequin.mjs`: `head`, `legs`, `hand`, `yoke`). Legs, shoes and hands are soft solids, the coat comes from the cloth solver, the head is a really carved one (step 20). Aim each hand along the forearm or it floats off the wrist. Where one garment covers another, sink the lower one by 14 mm.
 15. **White fur** is a smooth solid with fine noise in its picture. Shells of strands look like torn paper in white.
 16. **Wrought iron and cut letters** are traced once from the straightened photograph (`batik_iron.py`) and cut as metal with a hammered, rounded edge (`wrought.mjs`). Set beads, buds and ties on top as separate solids.
 17. **Flat cut figures** come from their outline. Read it off the largest scan with a grid laid over it, one light blur first, and give the outline thickness and soft edges (`sawn` in `herbst.mjs`). Round limbs joined end to end looked like wax. Stripes on cloth go the same way: polygons with sharp corners, never a threshold of the plate, which melts them.
@@ -33,7 +33,9 @@
 
 19. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
 
-Faces and shoes still give a mannequin away within 2 m.
+20. **A mannequin's face** starts from a carved face, never from soft solids. Ellipsoids with painted eyes looked frightening at every size. `head` in `mannequin.mjs` uses the Smithsonian's open scan of Powers's Greek Slave ([how it is made](../tools/storefront/heads/README.md)). Let the carving do the work and keep the paint thin (`face.py`): warm cheeks, soft lips, a thin brow. Marble eyes have no pupils and stare when painted. Paint the lid over the upper half of the eye and the iris below it, looking down. Fully closed lids look dead through glass. For a bare neck use `bust`, which makes head, neck and chest one surface. Any line under the chin looks like a severed head. Hair gets its waves from the carving, and its print only a fine comb. Stripes in the print look like wood.
+
+Shoes still give a mannequin away within 2 m.
 
 ## Test pieces
 
