@@ -107,6 +107,7 @@ float roomSky=0.;
 // that shows it asks for it.
 uniform float mist;
 vec3 inMist(vec3 radiance,vec3 offset,float metres){
+  if(mist<=0.) return radiance;
   float height=max(0.,cameraPosition.y+.6*offset.y);
   // Near things stay clear: the veil grows with the square of the first thirty metres.
   float lost=1.-exp(-mist*metres*metres/(metres+30.)*exp(-height/24.));
