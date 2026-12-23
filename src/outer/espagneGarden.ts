@@ -26,6 +26,8 @@ const hydrangeas = [
   [-7.1, -11.7, 0.7, 0.55],
   [7.1, -11.0, 0.95, 0.62],
   [8.2, 0.6, 0.6, 0.5],
+  [9.75, -0.9, 0.62, 0.42],
+  [10.2, -1.5, 0.45, 0.36],
   [1.2, -12.0, 0.5, 0.42],
 ] as const
 const broad = [0x35502d, 0x45653a, 0x587a48, 0x6d8d58]
@@ -38,7 +40,6 @@ export function furniture(f: Form) {
   f.at(11.8, 0, 1.9, 0, () => cityLamp(f, 0, 0), 0, 0.8)
   // The kerb across the walk, to the lawn on its other side.
   kerb(f, [11.97, -3.6], [13.85, -2.62])
-  chair(f, -8.55, -4.5, -80)
   chair(f, 6.2, 5.2, 150)
   for (const [x, z] of bays) bay(f, x, z)
   // White heads crowd together at the top of each bush, larger ones in the middle (A45638S).

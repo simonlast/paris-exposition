@@ -46,7 +46,7 @@ The side door is shut in the photographs of June and July and open in those of S
 - The upper storey of the patio, and its ceiling. One plate shows the patio and looks into the east room. The west room is left out, behind curtains.
 - Pots and glass in the showcases, after the kinds of ware the article names.
 - The rear between the two blind arches, apart from its window.
-- The panels of the side door, read from a coarse plate.
+- The knot inside the oval of the side door, which A45634S shows too small to read. The rest of the door follows that plate.
 - The plan of the garden beyond the views.
 
 ## Left out for now

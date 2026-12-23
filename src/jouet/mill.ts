@@ -47,7 +47,7 @@ export function cypress(
     f.box(0, base, -0.03, 0.05, h - base - 0.2, 0.05)
   })
 }
-const fir = { dark: 0x475053, mid: 0x6a7d55, pale: 0x76946a }
+const fir = { dark: 0x59625c, mid: 0x6a7d55, pale: 0x76946a }
 
 function boards(f: Form, l: number, r: number, y0: number, y1: number, z: number, step = 0.2) {
   for (let x = l + step; x < r - 0.02; x += step) f.box(x, y0, z, 0.007, y1 - y0, 0.003)
@@ -183,7 +183,7 @@ function tower(f: Form) {
   band(7.68, 8.08, 0x7f9a72)
   band(8.08, 9.8, paint.white)
   // Dark dome, a little more than half a ball.
-  f.use('zinc', 0x46444a)
+  f.use('plaster', 0x79767a)
   const R = 1.7,
     c = 10.78
   const dome = [[9.6, 1.1]]
@@ -543,7 +543,7 @@ export function windmill(f: Form) {
           planks(0.9, high, s * 0.024)
         }
       })
-      f.use('plaster', 0x555d6b)
+      f.use('plaster', 0x5f6770)
       const Z = e * 3.18
       const post = (x: number, z: number) => f.box(x, y - 0.1, z, 0.17, 1.06, 0.17, 0.012)
       post(-4.65, e * 2.2)
