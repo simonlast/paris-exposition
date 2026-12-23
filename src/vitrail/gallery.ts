@@ -137,7 +137,12 @@ export function vitrail() {
       box(s * middle, 3.3, arm.end + 0.02, arm.outer - arm.inner - 0.4, 0.24, 0.2, frame)
       box(s * middle, roof, (arm.door + arm.end) / 2, arm.outer - arm.inner + 0.3, 0.11, 1.6, frame)
     }
-    box(0, -0.36, 0, 36, 0.31, 4.6, timber)
+    // The floor follows the folded walls. A bearer under each fold carries it to the posts there.
+    for (let x = -18.4; x < 18.5; x += 0.4) {
+      const [a, b] = cut(x, 0, -6, 5.5)
+      if (b - a > 0.2) box(x, -0.36, (a + b) / 2, 0.4, 0.31, b - a, timber)
+    }
+    for (const s of both) box(s * 5.5, -0.72, 0, 0.24, 0.36, 9.74, timber)
   })
 }
 

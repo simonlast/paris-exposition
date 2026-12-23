@@ -11,6 +11,7 @@ import { footing, souks } from './souksPlan.ts'
 // the hedge that plate IX draws.
 const gravel = 0xcdc8c1
 const pale = 0xb9a482
+const coping = 0xb9af9a
 const inFrame = (plate: Plate, fn: () => void) =>
   group(frames[plate].x, 0, frames[plate].z, frames[plate].bearing, fn)
 
@@ -69,7 +70,7 @@ export function albertQuay() {
           run(strip, a, b, (long) => {
             groundSheet(0, levels.strip, (p - q) / 2 - 0.2, long + 0.02, q - p, gravel)
             quayBox(0, -9, -0.2, long + 0.02, 9.02 + levels.strip, 0.42, pale)
-            box(0, levels.strip + 0.02, -0.2, long + 0.02, 0.14, 0.5, stone)
+            flagstone(0, levels.strip + 0.02, -0.2, long + 0.02, 0.14, 0.5, coping)
           })
         }
         run(lip, a, b, (long) => {
@@ -101,7 +102,8 @@ export function albertQuay() {
       for (const l of landings) {
         if (l.plate !== plate) continue
         const [a, b, c, d] = l.box
-        box((a + b) / 2, -9, (c + d) / 2, b - a, 9.03 + l.y, d - c, stone)
+        quayBox((a + b) / 2, -9, (c + d) / 2, b - a, 8.89 + l.y, d - c, pale)
+        flagstone((a + b) / 2, l.y - 0.11, (c + d) / 2, b - a + 0.06, 0.14, d - c + 0.06, coping)
       }
       for (const f of flights) {
         if (f.plate !== plate || f.cased) continue
@@ -124,8 +126,14 @@ export function albertQuay() {
             const s = f.from + ((f.to - f.from) * (k + 0.5)) / m,
               y = f.top + ((f.foot - f.top) * k) / m,
               t = f.at + side * (f.wide / 2 + 0.12)
-            if (f.along === 'x') box(s, -9, t, long / m, 9.1 + y, 0.24, stone)
-            else box(t, -9, s, 0.24, 9.1 + y, long / m, stone)
+            // Its side is the same wall as the bank, under a coping.
+            if (f.along === 'x') {
+              quayBox(s, -9, t, long / m, 8.96 + y, 0.24, pale)
+              flagstone(s, y - 0.04, t, long / m, 0.14, 0.3, coping)
+            } else {
+              quayBox(t, -9, s, 0.24, 8.96 + y, long / m, pale)
+              flagstone(t, y - 0.04, s, 0.3, 0.14, long / m, coping)
+            }
           }
         }
       }
@@ -135,7 +143,7 @@ export function albertQuay() {
         for (const [x0, x1, z1] of footing) {
           const [x, z0] = [(x0 + x1) / 2, souks.north]
           quayBox(x, -9, (z0 + z1) / 2, x1 - x0 + 0.1, 9 + souks.coping - 0.13, z1 - z0 + 0.1, pale)
-          box(x, souks.coping - 0.14, (z0 + z1) / 2, x1 - x0 + 0.24, 0.14, z1 - z0 + 0.24, stone)
+          flagstone(x, souks.coping - 0.14, (z0 + z1) / 2, x1 - x0 + 0.24, 0.14, z1 - z0 + 0.24, coping)
         }
       // The hedge that plate IX draws along the strip below Horticulture.
       if (plate === 'IX')

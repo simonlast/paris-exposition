@@ -14,12 +14,23 @@ vec2 stoneGrain(vec2 st, float px) {
   if(keep.z>0.) g+=.42*(noise2(q*190.+9.)-.5)*keep.z+.36*(noise2(q*430.)-.5)*keep.w;
   return vec2(g,smoothstep(.73,.93,crumb*.62+mottle*.38+.12*noise2(q*7.))*keep.y);
 }
+// How far a course is pushed along: each breaks the joints of the one below.
+float bond(float course) { return .5*mod(course,2.)+.36*hash1(course*3.1+7.); }
+// Mortar still fills some of a joint.
+float open(vec2 st) { return .25+.75*smoothstep(.3,.7,noise2(st*2.9+31.)); }
 float relief(vec2 st, vec2 size, vec2 slit, float px) {
-  float course=floor(st.y/size.y), slot=st.x/size.x+hash1(course*3.1+7.)*.9;
+  float course=floor(st.y/size.y), slot=st.x/size.x+bond(course);
   vec2 off=abs(fract(vec2(slot,st.y/size.y)-.5*slit+.5)-.5)*size;
-  float groove=(1.-smoothstep(.003,.012+px,min(off.x,off.y)))*min(1.,.012/px);
+  float groove=(1.-smoothstep(.003,.012+px,min(off.x,off.y)))*min(1.,.012/px)*open(st);
   vec2 speck=px<.012 ? stoneGrain(st,px) : vec2(0.);
-  return .022*noise2(st*13.)+.05*noise2(st*2.3)-.009*groove+.0032*speck.x-.0032*speck.y;
+  // Dressed flat, as in A45420S and A48037S. Each block sits a little askew, sinks a little
+  // and has lost some of its edge.
+  vec2 id=vec2(floor(slot),course), at=(fract(vec2(slot,st.y/size.y))-.5)*size;
+  vec2 askew=vec2(hash2(id+3.),hash2(id+17.))-.5;
+  float edge=min(off.x,off.y), chip=noise2(st*9.);
+  float worn=smoothstep(.0,.006+.07*chip*chip*chip,edge);
+  return .012*dot(askew,at)+.004*worn+.0034*noise2(st*13.)+.0024*noise2(st*37.)*(1.-smoothstep(.006,.02,px))+.011*noise2(st*1.7)
+    -.009*groove+.0032*speck.x-.0032*speck.y;
 }
 `
 
@@ -60,15 +71,15 @@ export function quayStone() {
           float dressed=step(.8,diffuseColor.b/max(.01,diffuseColor.r));
           vec2 size=flat_ ? vec2(1.35,.72) : mix(vec2(1.18,.46),vec2(1.02,.335),dressed);
           float course=floor(st.y/size.y);
-          float shift=hash1(course*3.1+7.)*.9;
+          float shift=bond(course);
           float slot=st.x/size.x+shift;
           float which=hash2(vec2(floor(slot),course));
           float joint=max(train(st.y/size.y,0.,mix(.035,.028,dressed),px/size.y),train(slot,0.,mix(.014,.008,dressed),px/size.x));
           // One plain coping course over the dressed wall.
-          joint*=1.-dressed*(flat_ ? .6 : smoothstep(-6.5,-6.46,vWall.y));
+          joint*=mix(open(st),1.,max(dressed,smoothstep(.02,.1,px)))*(1.-dressed*(flat_ ? .6 : smoothstep(-6.5,-6.46,vWall.y)));
           float coarse=noise2(st*vec2(.33,.41)+3.), mid=noise2(st*2.3), fine=noise2(st*13.);
           vec3 lime=vec3(.375,.335,.262)*(.80+.34*which)*(.72+.36*coarse+.18*mid+.10*fine);
-          lime=mix(lime,lime*vec3(1.07,.985,.88),smoothstep(.72,.95,hash2(vec2(course,floor(slot))+9.)));
+          lime=mix(lime,lime*vec3(1.035,.99,.93),smoothstep(.72,.95,hash2(vec2(course,floor(slot))+9.)));
           lime=mix(lime,vec3(.56,.535,.475)*(.93+.10*which)*(.80+.24*coarse+.12*mid+.08*fine),dressed);
           if(px<.012) {
             vec2 speck=stoneGrain(st,px);
