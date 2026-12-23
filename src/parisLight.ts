@@ -144,6 +144,10 @@ function exposure(id: string): {
       return { sun: paris(278, 9.5), haze: 0.91, strength: 0.9, sky: 1.2, environment: 1 }
     case 'A47195':
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
+    // 7 September, a clear morning. The sun is high on the left: the wall of newspapers has it
+    // full, the door side raking, and the hood throws its shade down the porch.
+    case 'A46208':
+      return { sun: paris(250, 11.3), haze: 0.4, strength: 4.2, sky: 0.8, environment: 0.7 }
     // Both façades face the morning. The plates show them evenly lit, so the
     // hour and the thin cloud are estimates.
     case 'A46137S':
@@ -192,6 +196,10 @@ function exposure(id: string): {
       return { sun: paris(165, 8.5), haze: 0.34, strength: 3.6, sky: 0.8, environment: 0.7 }
     // The camera studies below take their hour from the lit faces and cast
     // shadows in each plate, and the cloud from its sky. All are estimates.
+    // The garden end faces east, under a white August sky.
+    case 'A46130S':
+    case 'A73770X':
+      return { sun: paris(233, 10.2), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
     // Belgium: the south side is lit and the west porch is in half shade.
     case 'A47136S':
       return { sun: paris(267, 10.6), haze: 0.62, strength: 3, sky: 0.8, environment: 0.66 }
@@ -366,11 +374,11 @@ function exposure(id: string): {
     case 'A45557S':
       // The sun stands behind the covered walk, so none of the light that the walk's
       // afternoon sun throws in there comes back from its floor.
-      return { sun: paris(172, 8.6), haze: 0.5, strength: 4.4, sky: 0.78, environment: 0.64, bounce: 0.2 }
+      return { sun: paris(172, 8.6), haze: 0.5, strength: 4.4, sky: 1.05, environment: 0.85, bounce: 0.25 }
     // Mulhouse. The roof slope toward the avenue is lit.
     case 'A45504S':
       // Walls toward the east are bright, those toward the west in shade.
-      return { sun: paris(172, 8.6), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
+      return { sun: paris(172, 8.6), haze: 0.25, strength: 3.9, sky: 0.62, environment: 0.52 }
     case 'A45522S':
       // Southern and eastern faces both lie in sun, and the dormers shade downhill.
       return { sun: paris(172, 9.8), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
@@ -609,7 +617,6 @@ function exposure(id: string): {
     case 'A47165S':
     case 'A47169S':
     case 'A47170':
-    case 'A46179S':
     case 'A47171':
     case 'A47172':
     case 'A47125S':
@@ -625,6 +632,23 @@ function exposure(id: string): {
     // Clearing after rain at the end of September: no shadows, and an even, bright east side.
     case 'A47098':
       return { sun: paris(267, 11), haze: 0.9, strength: 2, sky: 1.05, environment: 0.95 }
+    // The same grey day under the canopy, lit from the bright court at its side.
+    case 'A46179S':
+      return {
+        sun: paris(272, 13),
+        haze: 0.97,
+        strength: 0.6,
+        sky: 1.1,
+        environment: 0.95,
+        bounce: 3,
+      }
+    // The same grey day of September. Both reliefs and the tiles are lit evenly.
+    case 'A47066':
+      return { sun: paris(268, 13.5), haze: 0.95, strength: 1.3, sky: 1.1, environment: 1.05 }
+    // Late September, a white sky, brightest in the south-east. Nothing throws a shadow, and
+    // the wall towards the garden is as light as the ground.
+    case 'A47088S':
+      return { sun: paris(268, 9.8), haze: 0.92, strength: 2.1, sky: 1.1, environment: 1.05 }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     // The shadow of the garden room on the hall gives a high sun, just past
@@ -679,6 +703,9 @@ function exposure(id: string): {
       return { sun: paris(172, 14.7), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Even light on the avenue front, with hardly a shadow beside the pylons: hazy sun from behind.
+    case 'CNAM-II-57':
+      return { sun: paris(205, 16), haze: 0.7, strength: 3, sky: 1, environment: 0.85 }
     case 'CNAM-II-33':
       return { sun: paris(180, 11), haze: 0.8, strength: 2.4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-40':
@@ -801,7 +828,9 @@ function exposure(id: string): {
       return { sun: paris(173, 13), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
     // Press pictures from the roofs, under broken cloud.
     case 'pc-esplanade-day':
-      return { sun: paris(200, 11), haze: 0.25, strength: 4.4, sky: 0.8, environment: 0.68 }
+      // The sun stands high in the south-east and lights the white south fronts, the
+      // brightest thing on the plate. Lower and further east, they stood in brown shade.
+      return { sun: paris(200, 10.4), haze: 0.2, strength: 4.6, sky: 0.62, environment: 0.52 }
     case 'pc-gate-above':
       return { sun: paris(200, 10), haze: 0.85, strength: 2.4, sky: 0.95, environment: 0.81 }
     // 24 May 1925. In the vertical plate the shadows of the four towers fall due north on the plan.

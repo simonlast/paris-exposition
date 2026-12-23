@@ -54,6 +54,10 @@ const fronts: Record<string, [number, number]> = {
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
 }
+// Traced but not read yet. Their boxes take in the fronts on the road and the open arches,
+// which came out dark brown below a level line where the box ends (A47154). Light only
+// what stands behind the glass before these are used.
+const resting = ['Eastern shops of the bridge', 'Western shops of the bridge']
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
@@ -63,6 +67,8 @@ const shapes: Record<string, string> = {
   'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
   // Up to the inner face of the avenue wall, and not into the boudoir beside it.
   'Gallery of the Collectionneur': 'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)',
+  // High only in the middle. The outside of the high walls stands over the low sides.
+  Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }
 const within = (name: string) => {
   if (shapes[name]) return shapes[name] + '&&'
@@ -120,7 +126,10 @@ const boxes = grid.rooms.map((r) => {
   return {
     x: r.at[0],
     z: r.at[2],
-    reach,
+    half: {
+      x: (Math.abs(Math.cos(a)) * r.size[0] + Math.abs(Math.sin(a)) * r.size[2]) / 2,
+      z: (Math.abs(Math.sin(a)) * r.size[0] + Math.abs(Math.cos(a)) * r.size[2]) / 2,
+    },
     test: `
   {
     vec3 d=p-${vec(r.at)};
@@ -148,10 +157,10 @@ function choose(list: Box[]): string {
   let best: { axis: 'x' | 'z'; cut: number; low: Box[]; high: Box[] } | undefined
   if (list.length > 1)
     for (const axis of ['x', 'z'] as const)
-      for (const { [axis]: at, reach } of list) {
-        const cut = at + reach + 0.01
-        const low = list.filter((b) => b[axis] + b.reach < cut),
-          high = list.filter((b) => b[axis] - b.reach > cut)
+      for (const { [axis]: at, half } of list) {
+        const cut = at + half[axis] + 0.01
+        const low = list.filter((b) => b[axis] + b.half[axis] < cut),
+          high = list.filter((b) => b[axis] - b.half[axis] > cut)
         if (!high.length || low.length + high.length < list.length) continue
         const uneven = Math.abs(low.length - high.length)
         if (!best || uneven < Math.abs(best.low.length - best.high.length))
@@ -162,7 +171,7 @@ function choose(list: Box[]): string {
   return `
   if(p.${axis}<${cut.toFixed(2)}){${choose(low)}}else{${choose(high)}}`
 }
-const rooms = choose(boxes)
+const rooms = choose(boxes.filter((_, i) => !resting.includes(grid.rooms[i].name)))
 
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening

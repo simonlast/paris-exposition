@@ -83,9 +83,9 @@
     },
     {
       "name": "Tourism",
-      "at": [-34.7, 0.1, -178.75],
+      "at": [-34.4, 0.13, -178.27],
       "turn": 0,
-      "size": [9.7, 5.2, 22.4],
+      "size": [9.84, 5.26, 21.6],
       "slices": 56,
       "lift": 1
     },
@@ -422,6 +422,22 @@
       "turn": 270,
       "size": [136, 5.9, 5.3],
       "slices": 18,
+      "lift": 1
+    },
+    {
+      "name": "Eastern shops of the bridge",
+      "at": [10.45, 0.1, 0],
+      "turn": 270,
+      "size": [128, 5.9, 6.9],
+      "slices": 14,
+      "lift": 1
+    },
+    {
+      "name": "Western shops of the bridge",
+      "at": [-10.45, 0.1, 0],
+      "turn": 90,
+      "size": [128, 5.9, 6.9],
+      "slices": 14,
       "lift": 1
     }
   ],

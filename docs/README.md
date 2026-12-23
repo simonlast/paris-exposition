@@ -154,6 +154,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 |---|---|
 | [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
 | [Shop windows](glass.md) | One glass with true reflections, and how to use it |
+| [Pools](water.md) | Dark still water that mirrors what stands around it, and how to use it |
 | [Materials](materials.md) | Wood, wool and plaster that hold up close, and how to use them |
 | [Interface](interface.md) | Flights, the archive and their checks |
 | [Proof](proof.md) | Whether one version draws faster, or looks better, than another |

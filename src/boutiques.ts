@@ -122,7 +122,7 @@ export function workshop(put: Put, m: Finishes) {
   function core(
     p: Place,
     wall: number,
-    passages: [axis: number, radius: number, head?: number][] = [],
+    passages: [axis: number, radius: number, head?: number, keep?: number][] = [],
     step = -Infinity,
   ) {
     const half = p.d / 2 - 2.26
@@ -146,10 +146,12 @@ export function workshop(put: Put, m: Finishes) {
     }
     // Through rooms have a window at each end. Carry the backing
     // over their ceilings and keep the adjoining rooms solid.
-    for (const [axis, radius, head = 3.9] of passages) {
+    // `keep` leaves that much of the wall behind a room that is deep but closed.
+    for (const [axis, radius, head = 3.9, keep] of passages) {
       const centre = axis - p.z
       fill(start, centre - radius)
       fill(centre - radius, centre + radius, head)
+      if (keep) put(cube, stucco, wall, keep / 2 - 0.93, (head - 0.292) / 2, centre, keep, head + 0.292, 2 * radius) // prettier-ignore
       start = centre + radius
     }
     fill(start, half)

@@ -21,7 +21,7 @@ import { kiosks } from './kiosk.ts'
 import { ground, heap } from './diamantaireFrieze.ts'
 import { dome } from './diamantaireSites.ts'
 
-const white = 0xe9e6dc,
+const white = 0xe7e6e2,
   slate = 0x5c616a,
   brass = 0xc4b79c,
   wall = dome.wall,
@@ -166,7 +166,7 @@ function windowFrame() {
     ...corners(),
     slab(0, 0.42, wall + 0.005, 1.2, 0.26, 0.02, shade(slate, 1.12)),
     slab(0, 0.45, wall + 0.012, 1.12, 0.2, 0.02, shade(slate, 0.94)),
-    ...blocks([0, sill - 0.12, wall + 0.05], [2.32, 0.12, 0.24], 3, false, 0xd8d3c6),
+    ...blocks([0, sill - 0.12, wall + 0.05], [2.32, 0.12, 0.24], 3, false, 0xd5d3cd),
     slab(0, rail - 0.013, z, 2.3, 0.026, 0.06, brass),
     slab(0, lintel - 0.03, z + 0.02, 1.5, 0.06, 0.1, 0xb9b4a6),
     slab(0, sill, z, 2.3, 0.03, 0.06, brass),
@@ -191,7 +191,7 @@ function windowBack(show: Show) {
       0.5 * Math.sin(x * 17 + 1.3 * Math.sin(x * 5)) + 0.5 * Math.sin(x * 41 + 2)
     const cloth = (x: number, y: number) =>
       shade(
-        mix(0xe6e0d0, 0xf3efe3, (y - sill) / 1.4 + 0.12 * (cloud(x * 1.2, y * 9) - 0.5)),
+        mix(0xe3e0d9, 0xf1efea, (y - sill) / 1.4 + 0.12 * (cloud(x * 1.2, y * 9) - 0.5)),
         (Math.abs(((x + 1.13) / 0.753) % 1) < 0.02 ? 0.86 : 1) * (0.992 + 0.008 * fold(x)),
       )
     return fuse(
@@ -215,19 +215,19 @@ const upperBlind = () =>
     6,
     2,
     (u, v): V3 => [(u - 0.5) * 2 * (1.2 - 0.46 * v), rail + (lintel - rail) * v, wall - 0.07],
-    (x, y) => mix(0xe8e5da, 0xf6f4ea, cloud(x * 2, y * 2)),
+    (x, y) => mix(0xe6e5e0, 0xf5f4ef, cloud(x * 2, y * 2)),
   )
 const workshop = (show: 'letters' | 'shown') =>
   lifted([lift(show, 0, sill, 2.28, rail - sill, wall - 0.07)])
 // The painted words stand on the glass itself, a hand in front of the workshop. A47093S has
 // traces of the same lines on the next window.
-const words = () => painted(solid(taillerie(), 0, 0).translate(0, sill, wall - 0.033), 0xf1ecdc)
+const words = () => painted(solid(taillerie(), 0, 0).translate(0, sill, wall - 0.033), 0xeeece5)
 const windowPane = () => clear([pane(2.26, rail - sill, 0, sill, wall - 0.035)])
 
 function doorFrame() {
   const parts: T.BufferGeometry[] = corners()
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  const stone = 0xd3cec1,
+  const stone = 0xd0cec8,
     z = wall + 0.09
   for (const i of both) {
     add(...blocks([i * 0.6, y0, wall], [0.14, lintel - y0, 0.2], 5, true, stone))
@@ -235,19 +235,19 @@ function doorFrame() {
     add(...dado(i * 0.92, 0.5))
     // Post between the case and the column.
     add(slab(i * 1.2, sill, wall - 0.12, 0.08, rail - sill, 0.08, stone))
-    add(...blocks([i * 0.92, sill - 0.12, wall + 0.09], [0.5, 0.12, 0.3], 1, false, 0xd8d3c6))
+    add(...blocks([i * 0.92, sill - 0.12, wall + 0.09], [0.5, 0.12, 0.3], 1, false, 0xd5d3cd))
     // The back of the case closes it against the light of the room.
     add(slab(i * 1.0, sill - 0.04, wall - 0.17, 0.72, rail - sill + 0.12, 0.03, 0x5d5a50))
     // Narrow cases stand forward on either side of the door.
     for (const x of [0.7, 0.86, 1.16]) add(slab(i * x, sill, wall + 0.14, 0.03, 1.75, 0.03, white))
     for (const y of [sill, 2.77]) add(slab(i * 0.93, y, wall + 0.14, 0.48, 0.035, 0.04, white))
     for (let k = 1; k < 4; k++)
-      add(slab(i * 0.93, sill + 0.17 * k, wall + 0.1, 0.44, 0.012, 0.12, 0xdedbd0))
+      add(slab(i * 0.93, sill + 0.17 * k, wall + 0.1, 0.44, 0.012, 0.12, 0xdcdbd6))
     add(bar([i * 1.2, rail, wall], [i * 0.74, lintel, wall], 0.05, stone))
   }
   add(
     slab(0, lintel - 0.06, wall, 1.34, 0.08, 0.2, stone),
-    slab(0, 2.7, wall - 0.03, 1.08, 0.95, 0.06, 0xd9d5ca),
+    slab(0, 2.7, wall - 0.03, 1.08, 0.95, 0.06, 0xd7d5d0),
   )
   add(slab(0, y0, wall + 0.04, 1.1, 0.1, 0.24, 0xb9b3a5))
   // Wrought grille, read from A47961S.
@@ -321,7 +321,7 @@ const doorPane = () =>
 // The south door was the way out.
 const notice = () =>
   fuse(
-    slab(0, 1.09, wall + 0.12, 0.47, 0.78, 0.012, 0xe6e1d3),
+    slab(0, 1.09, wall + 0.12, 0.47, 0.78, 0.012, 0xe3e1db),
     exitPlate().translate(1.43, 1.685, wall + 0.09),
   )
 
@@ -365,7 +365,7 @@ function column() {
       (x, y, z) =>
         y > 0.275 && y < 2.93
           ? shade(slate, 0.9 + 0.2 * cloud(x * 9 + z * 5, y * 2.3))
-          : mix(0xc9c4b6, 0xdedace, cloud(x * 12 + z * 9, y * 9)),
+          : mix(0xc9c4b6, 0xdcdad5, cloud(x * 12 + z * 9, y * 9)),
     ),
   ]
   for (let k = 0; k < 26; k++) {
@@ -410,7 +410,7 @@ function column() {
       },
       (x, y, z) =>
         shade(
-          Math.hypot(x, z) < shaft + 0.013 ? 0x9d988b : 0xeeeae0,
+          Math.hypot(x, z) < shaft + 0.013 ? 0x9d988b : 0xeceae6,
           (0.84 + 0.2 * cloud(x * 20 + z * 9, y * 14)) *
             (cloud(x * 61 + z * 47, y * 58) > 0.78 ? 0.78 : 1),
         ),
@@ -563,7 +563,7 @@ function domeRibs(shaded: boolean) {
     [3.5, 5.01, 0.07],
     [3.42, 5.08, 0.06],
   ])
-    parts.push(slab(0, y, r - 0.14, 2 * r * s, h, 0.28, 0xd3cfc3))
+    parts.push(slab(0, y, r - 0.14, 2 * r * s, h, 0.28, 0xd1cfca))
   return fuse(...parts)
 }
 // Low sheet roof that closes the top, with a lid over each of its eight sides to
@@ -619,7 +619,7 @@ function terrace() {
       new T.CylinderGeometry(r, r, y0 - 0.014, 8, 1)
         .rotateY(eighth / 2)
         .translate(0, (y0 - 0.014) / 2, 0),
-      0xd2ccbe,
+      0xcfccc6,
     ),
   ]
   const reach = r * Math.cos(eighth / 2)
@@ -660,7 +660,7 @@ function terrace() {
         .rotateX(-Math.PI / 2)
         .translate(0, y0 - 0.014, 0)
       g.deleteAttribute('uv')
-      const tone = mix(0xd2ccbe, 0xe6e1d6, cloud(i * 2.7 + 9, j * 3.3))
+      const tone = mix(0xcfccc6, 0xe3e1dc, cloud(i * 2.7 + 9, j * 3.3))
       parts.push(painted(g, (p, _y, q) => shade(tone, 0.95 + 0.08 * cloud(p * 3, q * 3))))
     }
   return fuse(...parts)
@@ -681,7 +681,7 @@ function post(chain: boolean) {
         [0, 1.1],
       ],
       10,
-      0xdad6ca,
+      0xd8d6d1,
     ),
   ]
   let last: V3 | undefined

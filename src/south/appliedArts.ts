@@ -35,8 +35,8 @@ const relief: typeof kit.relief = (key, make, x, y, z, w, h, d, tone, bearing) =
 const hedge = (x: number, y: number, z: number, w: number, h: number, d: number) =>
   clipped(x * K, y * K, z * K, w * K, h * K, d * K)
 
-const wall = 0xebe7de,
-  pale = 0xf3efe7,
+const wall = 0xe9e7e3,
+  pale = 0xf1efec,
   shade = 0xc2bcb0,
   slate = 0x8b9098,
   iron = 0x4a4540

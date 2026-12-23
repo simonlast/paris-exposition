@@ -72,12 +72,21 @@ const cheek = gusset()
 // Local +x runs to the right of the opening, +z points into the street.
 // Dimensions are estimates in metres. Keep fittings on the stiles and
 // move them with the window if the corresponding opening is re-surveyed.
+type Fitting = {
+  cover: T.BufferGeometry
+  top: number
+  reach: number
+  drop: number
+  pivot: number
+  linen: number
+  wide?: number
+}
 const fittings = {
   linaNear: { cover: loose, top: 3.874, reach: 1.57, drop: 1.385, pivot: 2.183, linen: 0xd9cfba },
   linaFar: { cover: screened, top: 3.948, reach: 1.695, drop: 1.565, pivot: 2.32, linen: 0xd9cfba },
   railNear: { cover: taut, top: 3.705, reach: 1.412, drop: 1.404, pivot: 2.204, linen: 0xd3c2a0 },
   railFar: { cover: loose, top: 3.705, reach: 1.63, drop: 1.262, pivot: 2.286, linen: 0xcbb084 },
-  opposite: { cover: taut, top: 3.705, reach: 0.95, drop: 1.17, pivot: 2.48, linen: 0xd3c2a0 },
+  opposite: { cover: taut, top: 3.705, reach: 0.95, drop: 1.17, pivot: 2.48, linen: 0xd3c2a0, wide: 0.955 },
 }
 export function shade(
   put: Put,
@@ -86,17 +95,17 @@ export function shade(
   rod: T.BufferGeometry,
   name: keyof typeof fittings,
 ) {
-  const { cover, top, reach, drop, pivot, linen } = fittings[name]
+  const { cover, top, reach, drop, pivot, linen, wide = 1 }: Fitting = fittings[name]
   const foot = top - drop,
     depth = 0.054,
     iron = 0x554a3e
-  put(cover, m.awning, linen, 0, top, depth, 3.654, drop, reach)
-  put(cube, m.bronze, iron, 0, top + 0.031, 0.024, 3.7, 0.072, 0.068)
-  put(rod, m.bronze, iron, 0, top, depth, 0.019 * drop, 3.64, 0.019 * drop, 0, Math.PI / 2)
-  put(rod, m.bronze, iron, 0, foot, depth + reach, 0.0125 * drop, 3.64, 0.0118 * reach, 0, Math.PI / 2)
+  put(cover, m.awning, linen, 0, top, depth, 3.654 * wide, drop, reach)
+  put(cube, m.bronze, iron, 0, top + 0.031, 0.024, 3.7 * wide, 0.072, 0.068)
+  put(rod, m.bronze, iron, 0, top, depth, 0.019 * drop, 3.64 * wide, 0.019 * drop, 0, Math.PI / 2)
+  put(rod, m.bronze, iron, 0, foot, depth + reach, 0.0125 * drop, 3.64 * wide, 0.0118 * reach, 0, Math.PI / 2)
   const span = Math.hypot(reach, foot - pivot)
   for (const i of [-1, 1]) {
-    const x = i * 1.806
+    const x = i * 1.806 * wide
     if (cover === screened) put(cheek, m.awning, 0xc9bfaa, i * 1.827, top, depth, 1, drop, reach)
     put(cube, m.bronze, iron, x, pivot, 0.042, 0.042, 0.106, 0.061)
     put(

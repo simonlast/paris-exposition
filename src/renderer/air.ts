@@ -3,7 +3,8 @@ import { waterLevel, skew, drift, railOffset } from '../bridgeSurvey.ts'
 import { halfSpan } from '../bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
-import { floorGLSL, floorUniforms } from './floor.ts'
+import { hasRoom } from './blend.ts'
+import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
 // represents forward scattering by dust. Work in linear light.
@@ -17,7 +18,7 @@ vec3 horizonLight(vec3 ray){
   vec3 cool=vec3(.69,.758,.838);
   vec3 warm=vec3(1.,.789,.548);
   vec3 tone=mix(cool,warm,.2+.79*mu*mu);
-  return mix(tone+vec3(.32,.243,.16)*pow(mu,12.),vec3(.76,.775,.81),cloudCover);
+  return mix(tone+vec3(.32,.243,.16)*pow(mu,12.),vec3(.785,.775,.755),cloudCover);
 }
 `
 
@@ -116,7 +117,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float risen=aloft();
   depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen);
-  vec3 transmission=exp(-depth*blueing(metres))*(1.-smoothstep(760.,1510.,metres)*low*(1.-risen));
+  vec3 transmission=exp(-depth*blueing(metres))*(1.-.6*smoothstep(760.,1510.,metres)*low*(1.-risen));
   // Attenuation through air is unchanged. Only the light scattered into
   // the eye falls in the shadow. The diffuse share rises in cloud.
   vec3 horizon=veilLight(d);
@@ -185,17 +186,20 @@ export function airLight() {
             s.fragmentShader = '#define LOCAL_SKY\nvarying float localSky;\n' + s.fragmentShader
           }
           s.uniforms.skyVolume = { value: shelter }
+          const floor = traced && hasRoom(mat, s.fragmentShader)
           if (traced) {
             s.uniforms.bounceColour = { value: bounce[0] }
             s.uniforms.bounceAxis = { value: bounce[1] }
             s.uniforms.skyAxis = { value: bounce[2] }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
-            Object.assign(s.uniforms, floorUniforms)
+            if (floor) Object.assign(s.uniforms, floorUniforms)
           }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
-            (traced ? '#define BOUNCE\n' + bounceUniforms + bounceLight + floorGLSL : '') +
+            (traced
+              ? '#define BOUNCE\n' + bounceUniforms + bounceLight + (floor ? floorGLSL : noFloorGLSL)
+              : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }
         s.vertexShader =

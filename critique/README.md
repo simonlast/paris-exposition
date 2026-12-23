@@ -81,7 +81,7 @@ gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispa
 
 The pictures are the run's artifacts, `route-0` to `route-11`. To draw a few views here: `node tools/walk.mjs jobs .test/walk release-32 0/12`, then `node tools/locate.mjs .test/walk --once`.
 
-When a new building stands on a station, `node tools/walk.mjs mend` moves it and adds stations on newly opened ground.
+When a new building stands on a station, the walk moves it to the nearest open ground and says so. `node tools/walk.mjs mend` keeps the move in `walk.json` and adds stations on newly opened ground.
 
 It draws the fixed stations at eye level, each along the path and at the nearest thing beside it, 10 random ones, and 3 climbs. `walk.json` holds the stations. Leave them alone, so that a fault can be seen to go away. `links.txt` in the folder has the address of every view on the live site.
 

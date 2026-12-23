@@ -110,22 +110,24 @@ function base(w: Wall, side: Side) {
       to === side.long && way < 0 ? to : to - (to > 5 ? 0.46 : 0.28),
     ]
     f.use('brick', 0x9d9c98)
-    block(w, l, r, -0.1, heights.plinth + 0.02, -0.5, -0.2, 0)
+    // Clear of the back of the cement coat, which lies at -0.2.
+    block(w, l, r, -0.1, heights.plinth + 0.02, -0.5, -0.193, 0)
     // Cement covers the foot. Where it has come off, it broke along the joints of the bricks
     // (A45698S, both fronts).
     f.use('stucco', cream, 0.95)
     const start = from === 0 ? l - 0.012 : l
     const full = heights.plinth + 0.015
-    const wash: P[] = [
-      [start, -0.1],
-      [start, full],
-    ]
+    const wash: P[] = [[start, -0.1]]
+    let open = start
     for (const [a, b, rows] of worn[way > 0 ? 'east' : 'south']) {
       if (a < l || b > r) continue
       const y = full - rows * 0.067
-      wash.push([a, full], [a, y + 0.008 * f.random()], [b, y - 0.008 * f.random()], [b, full])
+      // Bare patches that touch are one gap, or a hair of cement stands between them.
+      if (a > open + 0.001) wash.push([open, full], [a, full])
+      wash.push([a, y + 0.008 * f.random()], [b, y - 0.008 * f.random()])
+      open = b
     }
-    wash.push([r, full], [r, -0.1])
+    wash.push([open, full], [r, full], [r, -0.1])
     f.slab(line(way, wash), -0.2, 0.012)
     f.use('oak', black)
     block(
@@ -138,11 +140,14 @@ function base(w: Wall, side: Side) {
       0.012,
       0.012,
     )
-    const cut = from === 0 ? 0.19 : 0
+    const cut = from === 0
+    // The underside runs on into the bricks. Stopped at their face, it let light through.
+    const inner = 0.23
+    const plinth = heights.plinth - ((low + 0.01 - heights.plinth) * 0.04) / 0.2015
     sheet(
       w,
-      [from + cut, heights.plinth, -0.19],
-      [r, heights.plinth, -0.19],
+      [from + (cut ? inner : 0), plinth, -inner],
+      [r, plinth, -inner],
       [to, low + 0.01, 0.0115],
       [from - (cut ? 0.0115 : 0), low + 0.01, 0.0115],
     )
@@ -151,7 +156,7 @@ function base(w: Wall, side: Side) {
       const [e, k, o] = from === 0 ? [to, r, 1] : [from, from, -1]
       const [p, q, t]: XYZ[] = [
         [e, low + 0.01, 0.0115],
-        [k, heights.plinth, -0.19],
+        [k, plinth, -inner],
         [e, low, -0.3],
       ]
       if (o > 0) f.tri(q, t, p)

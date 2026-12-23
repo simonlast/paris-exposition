@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:34Z
+seen: 2026-12-23T07:55Z
 expect: 6
 why: The mannequins' faces and hands are the largest gap.
 ---
@@ -23,9 +23,8 @@ The ermine cape is known from a magazine of the time as well.
 ## What still differs
 
 - The figures have doll faces, and hair like a helmet.
-- The dark-coated figure disappears behind reflections.
 - The carpet has scattered sprigs, where the photograph has sweeping bands.
-- The upper panes are nearly black, instead of bright sky.
+- The upper panes mirror the sky, the awning and the towers opposite, but the sky in them is grey instead of nearly white.
 - The show card is a crude drawing.
 
 ## Must not be lost
