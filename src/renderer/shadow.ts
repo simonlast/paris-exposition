@@ -362,6 +362,26 @@ export const sunEdges = [
   { beyond: 7, radius: 0.1 },
 ]
 const steps = sunEdges.map(({ radius }, i) => (radius - (i ? sunEdges[i - 1].radius : 0)).toFixed(4))
+// The part of the sun that such a roof lets through as a beam. The rest it scatters, and
+// the traced light holds that. In A45684S a panel in the patch is about two and a half
+// times as light as its twin in the shade, never white.
+const beams: Record<string, number> = { 'Polish painted hall': 0.24 }
+function throughGlass() {
+  const rooms = grid.rooms.flatMap(({ name, at, turn, size }) => {
+    if (!beams[name]) return []
+    const a = (turn * Math.PI) / 180
+    const [c, s, w, d] = [Math.cos(a), Math.sin(a), size[0] / 2, size[2] / 2].map((v) => v.toFixed(5))
+    return `
+    d=p-vec3(${at.map((v) => v.toFixed(3)).join()});
+    if(d.y>-.3&&d.y<${(size[1] - 0.1).toFixed(2)}&&abs(${c}*d.x-${s}*d.z)<${w}&&abs(${s}*d.x+${c}*d.z)<${d})return ${beams[name].toFixed(3)};`
+  })
+  return `  float throughGlass(vec3 p){
+    vec3 d;${rooms.join('')}
+    return 1.;
+  }
+`
+}
+
 const sunShadow = `
   // The card shades pixels in blocks of two by two, and a derivative is the
   // difference within a block. Each corner takes its own quarter of the samples,
@@ -388,8 +408,10 @@ const sunShadow = `
   }
   // Only the crisp map deals its samples out over a block. Each pixel reads the map of
   // the site in full, and the mean would cut that shadow into squares of two by two.
-  float sharedSun(float far,float lit,float v){
-    return mix(litMean(lit,v),v,smoothstep(.6,1.,far));
+  // Where the ground runs away from the eye, a block covers a stripe of ground, and its
+  // mean would draw the edge of a shadow in steps.
+  float sharedSun(float far,float lit,float v,float run){
+    return mix(litMean(lit,v),v,max(smoothstep(.6,1.,far),smoothstep(.3,.6,run)));
   }
   // A coat of varnish has a normal of its own, so it always asks.
   float facesSun(float facing){
@@ -415,7 +437,7 @@ const sunShadow = `
   #define SUN_CLEAR 0.
   #endif
   uniform float sunBlur;
-  uniform highp sampler2DShadow siteMap;
+${throughGlass()}  uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
   uniform vec3 siteTexel;
   uniform mat4 cityMatrix;
@@ -434,7 +456,9 @@ const sunShadow = `
     vec3 s=q.xyz/q.w;
     s.z+=bias-SUN_CLEAR*shadowSpan.y;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
-    float corner=quadCorner();
+    // A pixel that covers a long strip keeps its own light, see sharedSun. All four then
+    // take the same samples, or patches of sun come out woven.
+    float corner=length(stretch.xy)<.25*shadowSpan.x ? quadCorner() : 0.;
     float a=.39+.3927*corner;
     vec2 k=vec2(cos(a),sin(a)),j=vec2(-k.y,k.x);
     vec2 r=shadowSpan.x*vec2(.07);
@@ -509,7 +533,7 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
       // Where one map has all the weight, the other is not read.
-      `sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1.)`,
+      `throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
     )
   }
   const variants = [false, true].map((through) => ({
@@ -564,7 +588,7 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
 const indoors = 0.25
 // Metres by which a glass roof spreads the sun. The small old panes of the Polish
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
-const glazed: Record<string, number> = { 'Polish painted hall': 0.16 }
+const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
 const sunBlur = { value: 0 }
 // How far the visitor stands inside one of the traced rooms, from 0 to 1.
 export const housed = { value: 0 }

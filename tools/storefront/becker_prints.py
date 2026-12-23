@@ -209,7 +209,7 @@ place('shawl', rgb(40, 36, 40) * (1 + 0.07 * noise(300, 240, 0.8, 3) + 0.1 * noi
 place('gauze', rgb(86, 84, 80) * (1 + 0.1 * noise(200, 120, 0.7, 6))[..., None], 648, 1208)
 
 # Room: plaster, a dark skirting, worn boards and pale paint.
-place('wall', rgb(172, 178, 179) * (1 + 0.014 * noise(512, 512, 1.2) + 0.022 * noise(512, 512, 60))[..., None], 892, 908)
+place('wall', rgb(214, 218, 216) * (1 + 0.014 * noise(512, 512, 1.2) + 0.022 * noise(512, 512, 60))[..., None], 892, 908)
 place('skirt', rgb(44, 40, 38) * (1 + 0.06 * noise(64, 256, 9, 1))[..., None], 1408, 908)
 h, w = 512, 512
 im = np.empty((h, w, 3), np.float32)

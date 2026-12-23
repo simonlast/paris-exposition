@@ -64,6 +64,12 @@ import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autr
 import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
+import { morance, moranceGarden } from '../outer/morance.ts'
+import { moser, moserGarden, moserWater } from '../outer/moser.ts'
+import { bernheim, maisonArtistes } from '../outer/bernheim.ts'
+import { quayLine } from '../outer/quayLine.ts'
+import { ville, villeGarden } from '../outer/ville.ts'
+import { villeMarble, villeMarbleGarden } from '../outer/villeMarble.ts'
 import { suisse } from '../outer/suisse.ts'
 import { turquie, turquieFlag } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
@@ -107,6 +113,16 @@ import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
 import { bourgeois } from '../albert/bourgeois.ts'
 import { bourgeoisGarden } from '../albert/bourgeoisGarden.ts'
 import { bourgeoisInside } from '../albert/bourgeoisHall.ts'
+import { auberge, aubergeInside } from '../albert/auberge.ts'
+import { aubergeGarden } from '../albert/aubergeGarden.ts'
+import { boulangerie } from '../albert/boulangerie.ts'
+import { boulangerieGarden } from '../albert/boulangerieGarden.ts'
+import { marbrier } from '../albert/marbrier.ts'
+import { sanitaire } from '../albert/sanitaire.ts'
+import { cimetiere } from '../albert/cimetiere.ts'
+import { cimetiereGarden } from '../albert/cimetiereGarden.ts'
+import { ecole, ecoleInside } from '../albert/ecole.ts'
+import { ecoleGarden } from '../albert/ecoleGarden.ts'
 import { riverGarden } from '../albert/riverGarden.ts'
 import { tisserand } from '../albert/tisserand.ts'
 import { tisserandInside } from '../albert/tisserandHall.ts'
@@ -363,6 +379,14 @@ export const coursForms = {
   'Bourgeois inside': () => bourgeoisInside(),
   Tisserand: () => tisserand(),
   'Tisserand inside': () => tisserandInside(),
+  Auberge: () => auberge(),
+  'Auberge inside': () => aubergeInside(),
+  Boulangerie: () => boulangerie(),
+  Cimetiere: () => cimetiere(),
+  Marbrier: () => marbrier(),
+  Sanitaire: () => sanitaire(),
+  Ecole: () => ecole(),
+  'Ecole inside': () => ecoleInside(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -381,6 +405,10 @@ export const coursForms = {
   'Autriche reception': () => autricheReception(),
   'Restaurant japonais': () => japonRestaurant(),
   Danemark: () => danemark(),
+  Morancé: () => morance(),
+  Moser: () => moser(),
+  'Ville de Paris': () => ville(),
+  'Ville de Paris garden': () => villeMarble(),
   Suisse: () => suisse(),
   Turquie: () => turquie(),
   Grèce: () => grece(),
@@ -396,6 +424,9 @@ export const coursForms = {
   "Wall on the quai d'Orsay": () => quaiWall(),
   Écureuil: () => ecureuil(),
   'Hall of the park': () => parkHall(),
+  'Quay line': () => quayLine(),
+  'Bernheim-Jeune': () => bernheim(),
+  'Maison des Artistes': () => maisonArtistes(),
   'Park bay': () => parkBay(),
   'Park bay far': () => parkBay(0, false),
   'Park bay 2': () => parkBay(1),
@@ -646,6 +677,11 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Espagne(), espagneFlag)
   within(outerFrames.Turquie(), turquieFlag)
   within(outerFrames.Club(), clubGarden)
+  within(outerFrames.Morancé(), moranceGarden)
+  within(outerFrames.Moser(), moserGarden)
+  within(outerFrames['Ville de Paris'](), villeGarden)
+  within(outerFrames['Ville de Paris'](), villeMarbleGarden)
+  add('Ville de Paris garden', outerFrames['Ville de Paris']())
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())
@@ -656,6 +692,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Bazar(), bazarGarden)
   add('Bourgeois inside', outerFrames.Bourgeois())
   add('Tisserand inside', outerFrames.Tisserand())
+  add('Auberge inside', outerFrames.Auberge())
+  within(outerFrames.Auberge(), aubergeGarden)
+  within(outerFrames.Boulangerie(), boulangerieGarden)
+  within(outerFrames.Cimetiere(), cimetiereGarden)
+  add('Ecole inside', outerFrames.Ecole())
+  within(outerFrames.Ecole(), ecoleGarden)
   within(outerFrames.Bourgeois(), bourgeoisGarden)
   within(outerFrames.Bourgeois(), riverGarden)
   add('Tous inside', outerFrames.Tous())
@@ -667,7 +709,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)
   const { pool, landing } = sweden
-  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.17 })
+  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13 })
   water.applyMatrix4(
     new T.Matrix4()
       .makeTranslation((pool.left + pool.right) / 2, 0.07 - landing, (pool.near + pool.far) / 2)
@@ -723,4 +765,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     new T.Matrix4().makeTranslation(0.16, 0.218, 23.28).premultiply(outerFrames.Commissariat()),
   )
   scene.add(round)
+  // The ring of water in Moser's garden, and its canal with the second pool.
+  for (const { level, shape, tiles } of moserWater()) {
+    const still = stillWater(1, 1, { reach: 20, tiles, trees: true })
+    still.geometry.dispose()
+    still.geometry = shape
+    still.applyMatrix4(new T.Matrix4().makeTranslation(0, level, 0).premultiply(outerFrames.Moser()))
+    scene.add(still)
+  }
 }

@@ -226,9 +226,11 @@ def sample():
 def compose():
     """Skin, neck and three ways to wear the hair."""
     h = 0.0008
-    lo = np.array([-0.095, -0.2, -0.215])
-    N = np.array([238, 406, 300])
-    S = np.load(work / 'S.npy')
+    # Hair stands wider than the scan was sampled.
+    wide = 15
+    lo = np.array([-0.095 - wide * h, -0.2, -0.215])
+    N = np.array([238 + 2 * wide, 406, 300])
+    S = np.pad(np.load(work / 'S.npy'), ((wide, wide), (0, 0), (0, 0)), 'reflect', reflect_type='odd')
     S0 = gaussian_filter(S, 1.6)
 
     X, Y, Z = np.meshgrid(
@@ -291,14 +293,14 @@ def compose():
             (-62, 2.9),
             (-50, 4.2),
             (-35, 5.3),
-            (-20, 6.0),
-            (0, 6.5),
-            (15, 6.1),
-            (30, 5.6),
-            (40, 4.8),
-            (52, 3.9),
-            (62, 2.8),
-            (70, 1.5),
+            (-23, 6.0),
+            (-10, 5.7),
+            (0, 5.3),
+            (15, 4.6),
+            (30, 4.0),
+            (45, 3.4),
+            (58, 2.6),
+            (69, 1.4),
             (78, 0.1),
             (86, -0.9),
             (93, -1.4),
@@ -314,7 +316,39 @@ def compose():
     )
 
     def hairline(t):
-        return np.interp(t, HL[:, 0], HL[:, 1]) / 100
+        # Locks end unevenly on the brow.
+        uneven = 0.0008 * np.sin(t * 0.36) + 0.0003 * np.sin(t * 0.83 + 1)
+        return np.interp(t, HL[:, 0], HL[:, 1]) / 100 + uneven * (np.abs(t) < 66)
+
+    # The hair is combed away from a parting on its right side, which runs from the
+    # brow to the crown. How far a point lies from it, and where along the comb.
+    def unit(q):
+        return np.array(q) / np.linalg.norm(q)
+
+    size = np.array([0.076, 0.098, 0.098])
+    brow = unit(np.array([-0.028, 0.061, 0.062]) / size)
+    crown = unit(np.array([-0.012, 0.094, -0.035]) / size)
+    side = unit(np.cross(brow, crown))
+    along = np.cross(side, brow)
+    end = np.arctan2(crown @ along, crown @ brow)
+
+    def comb(x, y, z):
+        p = np.stack([x / size[0], y / size[1], (z + 0.08) / size[2]], -1)
+        p = p / np.linalg.norm(p, axis=-1, keepdims=True)
+        turn = np.clip(np.arctan2(p @ along, p @ brow), 0, end)
+        near = np.cos(turn)[..., None] * brow + np.sin(turn)[..., None] * along
+        far = np.arccos(np.clip((p * near).sum(-1), -1, 1)) * 0.09
+        # Behind the crown and before the brow the strands fan out.
+        aside = np.abs(p @ side) + 1e-6
+        behind = np.arctan2(p @ np.cross(side, crown), aside) * (turn >= end - 1e-6)
+        before = np.arctan2(-(p @ along), aside) * (turn <= 1e-6)
+        return far, turn * 0.09 + (np.maximum(behind, 0) - np.maximum(before, 0)) * 0.055
+
+    def ridges(far, lane, length, first):
+        # Crests keep about the same distance and wander, each in step with the last.
+        start = np.clip((far - first) / 0.02, 0, 1)
+        swing = 0.95 * np.sin(lane * 88 + 0.6) + 0.35 * np.sin(lane * 39 + 2)
+        return 2 * np.pi * (far - first) / length + swing, start * start * (3 - 2 * start)
 
     # the neck of the scan turns, so it gives way to a straight slim one
     # the ends of the bands that held the hair stand out behind the ears
@@ -461,9 +495,14 @@ def compose():
             fs_.append(np.vstack([r[:, [0, 1, 2]], r[:, [0, 2, 3]]]))
         return V.astype(np.float32), np.vstack(fs_).astype(np.int32)
 
-    def make(name, skull, nhair=8000):
-        cut(name, skull, 11000, nhair, 1.5, 2.6)
-        cut(name + '-small', skull, 4200, 2800, 3, 4)
+    def make(name, skull, nhair=8000, wave=(0.029, 0.026, 0.0065)):
+        cut(name, skull, 11000, nhair, 1.5, 2.6, wave)
+        cut(name + '-small', skull, 4200, 2800, 3, 4, wave)
+
+    def strand(far, lane, length, first, sway):
+        # Which strand passes here, as it swings one way over a crest and back through the hollow.
+        phase, weight = ridges(far, lane, length, first)
+        return lane + sway * weight * np.sin(phase)
 
     # A wave of hair lies over the top of each ear, as it was worn in 1925.
     def over_ear(x, y, z):
@@ -471,7 +510,7 @@ def compose():
         d = (np.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2) - 1) * 0.0165
         return d + 0.0008 * np.sin(y * 620 - 190 * z) + 0.0004 * np.sin((y - 0.3 * z) * 1700)
 
-    def cut(name, skull, nskin, nhair, ga1, ga2, lift=0.0004):
+    def cut(name, skull, nskin, nhair, ga1, ga2, wave, lift=0.0004):
         F = body(skull)
         V, Fc = nets(F)
         t = np.degrees(np.arctan2(V[:, 0], V[:, 2] + 0.075))
@@ -530,6 +569,7 @@ def compose():
         )(*T.query(p, k=k))
         sn = look(out['skin'][0], 6)
         hn = look(out['hair'][0], 6)
+        far, lane = comb(*out['hair'][0].T)
         raw = b''.join(
             [
                 np.array(
@@ -546,37 +586,46 @@ def compose():
                     out[k][1].astype('<u2'),
                 )
             ]
+            # How the hair is combed, for its print: along the parting and away from it.
+            + [np.round(np.stack([far, strand(far, lane, *wave)], 1) * 1e5).astype('<i2').tobytes()]
         )
         (heads / f'{name}.bin').write_bytes(gzip.compress(raw, 9, mtime=0))
 
     waved = head * (1 - w0) + back(bare) * w0
     waved = smin(waved, over_ear(X, Y, Z), 0.012)
-    make('waved', waved)
-    # combed flat with oil
-    over = np.clip((Y - hairline(TH)) / 0.006, 0, 1) * np.clip((np.abs(Z + 0.2) > 0) * 1.0, 0, 1)
-    calm = gaussian_filter(gaussian_filter(waved, 7), 4)
+    over = np.clip((Y - hairline(TH)) / 0.012, 0, 1)
     ear = (np.abs(X) > 0.064) & (Y < -0.012) & (np.abs(TH) < 121)
     over = gaussian_filter(np.where(ear, 0, over).astype(np.float32), 2)
-    # one long wave from the parting to the temple, as on Siegel's figure
-    d = Y - 0.045 - 0.5 * (-Z - 0.03)
-    sweep = (
-        np.exp(-((d / 0.008) ** 2))
-        * np.clip((-0.02 - Z) / 0.03, 0, 1)
-        * np.clip((-0.02 - Y + 0.12) / 0.02, 0, 1)
-    )
-    comb = (
-        0.00022 * np.sin((Y - 0.5 * Z) * 1500)
-        - 0.0022 * sweep
-        + 0.0009 * np.exp(-(((d - 0.016) / 0.01) ** 2)) * np.clip((-0.02 - Z) / 0.03, 0, 1)
-    )
-    slick = waved * (1 - over) + (calm + comb + 0.0012) * over
-    make('slick', slick, nhair=6000)
+    calm = gaussian_filter(gaussian_filter(waved, 7), 5)
+    slabs = [comb(X[i : i + 20], Y[i : i + 20], Z[i : i + 20]) for i in range(0, len(X), 20)]
+    far, lane = (np.concatenate(q).astype(np.float32) for q in zip(*slabs))
+    del slabs
+    # The parting is a sharp furrow from which the hair rises.
+    root = 0.0035 * np.exp(-far / 0.009) + 0.0016 * np.exp(-((far / 0.0016) ** 2))
+
+    # It lies close to the temples and over the ears.
+    volume = np.interp(far, [0.03, 0.085], [0.0042, 0.0012]).astype(np.float32)
+
+    def locks(*wave):
+        q = strand(far, lane, *wave)
+        return 0.00026 * np.sin(q * 820) + 0.00016 * np.sin(q * 1370 + 1.3)
+
+    # Water waves, set with the fingers.
+    phase, weight = ridges(far, lane, 0.029, 0.026)
+    crest = (0.5 + 0.5 * np.cos(phase)) ** 1.5
+    set_ = calm - (volume - root + 0.0034 * weight * (crest - 0.35) + locks(0.029, 0.026, 0.0065))
+    set_ = waved * (1 - over) + set_ * over
+    make('waved', set_)
+    # Combed flat with oil: one long wave from the parting to the temple, as on Siegel's figure.
+    phase, weight = ridges(far, lane, 0.05, 0.03)
+    slick = calm - (0.7 * volume - root + 0.0013 * weight * np.cos(phase) + 0.6 * locks(0.05, 0.03, 0.003))
+    make('slick', waved * (1 - over) + slick * over, 6000, (0.05, 0.03, 0.003))
     # drawn back to a low knot
     c = (0, -0.030, -0.172)
     R = np.hypot(X, (Y - c[1]) * 1.15)
     A = np.arctan2(X, Y - c[1])
     coil = 0.0016 * np.sin(2 * A + R * 330) + 0.0006 * np.sin(5 * A + R * 900)
-    knot = smin(waved, egg(c, (0.041, 0.034, 0.027)) + coil * np.clip(R / 0.012, 0, 1), 0.007)
+    knot = smin(set_, egg(c, (0.041, 0.034, 0.027)) + coil * np.clip(R / 0.012, 0, 1), 0.007)
     make('knot', knot)
 
 

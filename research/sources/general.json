@@ -544,6 +544,34 @@
    "*"
   ]
  },
+ "panoramax-gabriel": {
+  "type": "photograph",
+  "title": "Gabriel's two palaces on the Place de la Concorde today",
+  "maker": "Immergis for the City of Paris",
+  "date": "May 2025",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=3c90e34a-dc4a-42d5-b40d-f4ed6f27523a",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "Arcade, open gallery, pavilions and pediments of the Navy and the Hôtel de Crillon, unchanged since 1925.",
+  "supports": [
+   "view-river"
+  ]
+ },
+ "panoramax-palais-bourbon": {
+  "type": "photograph",
+  "title": "The river front of the Palais Bourbon today",
+  "maker": "Immergis for the City of Paris",
+  "date": "November 2024",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=c9774dd9-ce59-44de-b4cf-caecf9bab895",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The twelve columns, the pediment by Cortot, the reliefs by Rude and Pradier, the statues on the stairs and the four ministers on the street, unchanged since 1925.",
+  "supports": [
+   "view-river"
+  ]
+ },
  "panoramax-pont-des-invalides": {
   "type": "photograph",
   "title": "The houses by the Pont des Invalides today, a picture every few metres",
