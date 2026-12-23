@@ -66,11 +66,14 @@ const body = /* glsl */ `
     // The line of shade under a cornice.
     stone *= 1. - .3 * smoothstep(-w, w, y - top + .95) * smoothstep(-w, w, top - .7 - y);
     float hedge = (1. - smoothstep(1.4 - w, 1.4 + w, y)) * step(1.9, o) * step(o, 20.);
-    stone = mix(stone, vec3(.07, .09, .04), hedge);
+    // Far away along the walk the hedge and the wall above it run into one tone.
+    // Without this the pillars turned green under a strong morning sun.
+    hedge = mix(hedge, .2 * step(1.9, o) * step(o, 20.), smoothstep(.25, 1., w));
+    stone = mix(stone, vec3(.055, .062, .04), hedge);
     vec3 seen = mix(1.4 * stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
     float facing = clamp(dot(n, toEye), 0., 1.);
     // A little above bare stone: these slabs were waxed.
-    float shine = .08 + .92 * pow(1. - facing, 3.);
+    float shine = .08 + .92 * pow(1. - facing, 4.5);
     // A round arris turns away within a pixel and would draw a white thread.
     float bent = smoothstep(.12, .5, length(fwidth(n)));
     shine = mix(shine, .1, bent);
@@ -152,7 +155,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             vec2 q = polishUv * .21, gx = polishDx * .21, gy = polishDy * .21;
             float h = textureGrad(stoneScans, q, gx, gy).a;
             vec2 rise = vec2(textureGrad(stoneScans, q + vec2(.008, 0.), gx, gy).a, textureGrad(stoneScans, q + vec2(0., .008), gx, gy).a) - h;
-            normal = normalize(normal - mat3(viewMatrix) * (polishAlong * rise.x + vec3(0., rise.y, 0.)) * .10);
+            normal = normalize(normal - mat3(viewMatrix) * (polishAlong * rise.x + vec3(0., rise.y, 0.)) * .10 * (1. - smoothstep(.006, .02, polishPx)));
           }`,
         )
   }
