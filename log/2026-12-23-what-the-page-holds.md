@@ -1,6 +1,10 @@
 # What the page holds on the graphics card
 
+23 December 2026 · shop windows, photo comparisons · branch claude/project-thread-hawuqn
+
 GitHub's Mac lost the 3D view on release 38: on the first flight up to the map, and minutes after the archive opened. So the question was whether a visitor who pages through the photographs loses it too.
+
+## Worked
 
 - `node tools/comparisonCost.mjs` now prints, after each photograph, what the page holds on the card: shapes, pictures, and the surfaces it draws into. `--rounds=2` goes through all of them twice, `--scale=2` draws as sharp as a visitor's screen. Every 25th line names the largest pictures. The counting is in `tests/cardMemory.mjs` and any other check can use it.
 - Release 38.1 holds 4.5 GB for the first photograph: 2.7 GB of shapes and 1.8 GB of pictures. The scene's pictures reach 2.1 GB after ten photographs and stay there. A Mac with 7 GB for everything, as GitHub's, is too small for it.
