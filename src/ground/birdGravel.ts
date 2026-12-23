@@ -34,9 +34,9 @@ vec3 birdGravel(vec2 q,vec2 bed,vec3 look,float dot_,out vec3 tilt){
   int sort_=0;float far_=1e3;
   if(fine_>0.) standing(q,look,.0135,mix(.95,.78,earth),s_);
   if(s_.far<far_){far_=s_.far;sort_=1;}
-  if(mid_>0.) standing(aside*q+3.7,look2,.024,mix(.40,.36,earth),s_);
+  if(mid_>0.) standing(aside*q+3.7,look2,.021,mix(.32,.32,earth),s_);
   if(s_.far<far_){far_=s_.far;sort_=2;s_.normal.xz=s_.normal.xz*aside;}
-  if(big_>0.) standing(aside*aside*q+9.1,look3,.050,mix(.02,.13,earth)+.05*broad,s_);
+  if(big_>0.) standing(aside*aside*q+9.1,look3,.050,mix(.008,.12,earth)+.03*broad,s_);
   if(s_.far<far_){far_=s_.far;sort_=3;s_.normal.xz=s_.normal.xz*aside*aside;}
   float shown_=sort_==3?big_:sort_==2?mid_:fine_;
   vec3 mean=mix(vec3(.345,.311,.265),vec3(.185,.16,.132),earth);
@@ -45,7 +45,7 @@ vec3 birdGravel(vec2 q,vec2 bed,vec3 look,float dot_,out vec3 tilt){
   if(sort_==0) rock=mix(vec3(.29,.258,.215),vec3(.125,.105,.086),earth);
   else{
     rock=t<.08?vec3(.17,.154,.134):t<.30?vec3(.29,.265,.232):t<.70?vec3(.375,.342,.296):t<.93?vec3(.475,.44,.388):vec3(.38,.295,.215);
-    if(sort_==1) rock=mix(rock,vec3(.365,.33,.282),.5);
+    if(sort_<3) rock=mix(rock,vec3(.365,.33,.282),sort_==1?.5:.25);
     // Crumbs of earth and curled leaves among the largest pieces.
     if(sort_==3&&t<.6) rock=mix(vec3(.075,.06,.046),vec3(.16,.125,.09),fract(t*37.));
     else rock=mix(rock,rock*vec3(.62,.575,.52),earth*(sort_==1?1.:.45));
