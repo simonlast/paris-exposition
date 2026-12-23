@@ -143,8 +143,8 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
       P.push(mid + (p[i * 3 + a] - mid) * grow[k])
     }
     // Read as numbers, as some shapes keep them packed and some do not.
-    N.push(normal.getX(i), normal.getY(i), normal.getZ(i))
-    C.push(color.getX(i), color.getY(i), color.getZ(i))
+    N.push(...[normal.getX(i), normal.getY(i), normal.getZ(i)].map((v) => Math.round(127 * v)), 0)
+    C.push(...[color.getX(i), color.getY(i), color.getZ(i)].map((v) => Math.round(255 * v)), 255)
     if (seams) S.push(seams.getX(i), seams.getY(i), seams.getZ(i), seams.getW(i))
     return (to[i] = P.length / 3 - 1)
   }
@@ -160,22 +160,9 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   if (!tris.length || tris.length >= index.length * 0.75) return
   const out = new T.BufferGeometry()
   out.setAttribute('position', new T.Float32BufferAttribute(P, 3))
-  // Kept just as the full shape keeps them, because joined.ts lays all versions into one list.
-  // Bytes among floats were read as light of 255, and the kiosk at the gate burnt white.
-  const like = (from: T.BufferAttribute | T.InterleavedBufferAttribute, list: number[], wide = 3) => {
-    const Kind = from.array.constructor as Float32ArrayConstructor,
-      { itemSize, normalized } = from
-    const Own = from instanceof T.Float16BufferAttribute ? T.Float16BufferAttribute : T.BufferAttribute
-    const own = new Own(new Kind((list.length / wide) * itemSize), itemSize, normalized)
-    for (let i = 0; i < own.count; i++) {
-      for (let k = 0; k < wide; k++) own.setComponent(i, k, list[i * wide + k])
-      if (itemSize > wide) own.setComponent(i, 3, from.getComponent(0, 3))
-    }
-    return own
-  }
-  out.setAttribute('normal', like(normal, N))
-  out.setAttribute('color', like(color, C))
-  if (seams) out.setAttribute('seams', like(seams, S, 4))
+  out.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 4, true))
+  out.setAttribute('color', new T.BufferAttribute(new Uint8Array(C), 4, true))
+  if (seams) out.setAttribute('seams', new T.Float32BufferAttribute(S, 4))
   out.setIndex(tris)
   out.name = g.name
   return out
