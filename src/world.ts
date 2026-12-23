@@ -294,8 +294,11 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
-  // What the windows in view show from behind the visitor's back.
-  let mirrored: ((box: T.Box3) => boolean) | undefined
+  const renewWindows = () => {
+    reflectWindows.renew()
+    for (const pane of Object.values(finishes.bent)) pane.renew()
+    unsharp = true
+  }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
@@ -476,8 +479,7 @@ export async function world(
       complete = false
       aroundPools.renew()
       // A mirror drawn before the trees were there would keep shining with open sky.
-      reflectWindows.renew()
-      unsharp = true
+      renewWindows()
       poolsLeft = true
       detailSun.update(renderer, scene, sun)
       passageSun.update(renderer, scene, sun)
@@ -519,7 +521,9 @@ export async function world(
       opening: arriving,
       hidden,
     }
-    if (moved || relit) mirrored = reflectWindows.aim(mirrors)
+    // What the windows drawn in this frame show from behind the visitor's back. The trees that
+    // stand there are put out for them alone, and never for the main picture.
+    const mirrored = moved || relit || unsharp ? reflectWindows.plan(mirrors) : undefined
     advanceTrees(seconds, camera.position, frustum, hidden, mirrored)
     if (moved || relit) {
       previousHeight = canvas.height
@@ -544,6 +548,7 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
+      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
@@ -607,6 +612,7 @@ export async function world(
         .catch((e) => console.warn(e))
         .finally(() => {
           arriving = false
+          renewWindows()
           // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })
