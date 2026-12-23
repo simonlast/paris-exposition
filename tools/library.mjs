@@ -21,7 +21,9 @@ const fits = () =>
 export const translators = () =>
   digest(
     [
-      ...['ahead', 'gl', 'glsl', 'kept', 'webgpu'].map((name) => `src/marquetry/${name}.ts`),
+      ...['again', 'ahead', 'chooser', 'gl', 'glsl', 'kept', 'store', 'webgpu'].map(
+        (name) => `src/marquetry/${name}.ts`,
+      ),
       'package-lock.json',
     ]
       .map(digestOf)

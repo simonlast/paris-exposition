@@ -146,7 +146,7 @@ function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAG
 }
 
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,};
 struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
@@ -165,8 +165,32 @@ fn over(c:Copy,ball:vec4f,error:f32)->f32{
   return error*c.most/(look.slope*away);
 }`
 // Whether a ball is behind what was drawn small. The picture holds the farthest depth in
-// ever larger squares, so a few looks cover any ball.
+// ever larger squares, so a few looks cover any ball. A slit between two of its dots is not in
+// there, nor one that the coarse shapes have closed. So nothing hides where one saw past it in
+// the last picture, which has every dot. What that lets in is seen by itself from then on.
 const behind = /* wgsl */ `
+fn open(at:vec3f,r:f32)->bool{
+  if(look.pasts==0u){return false;}
+  let v=look.past*vec4f(at,1.);
+  let far=-v.z+r;
+  let near=-v.z-r;
+  if(far<=0.){return false;}
+  if(near<=look.pastNear){return true;}
+  let lens=look.pastLens;
+  let a=(min((v.xy-r)/near,(v.xy-r)/far)*lens.xy-lens.zw)*.5+.5;
+  let b=(max((v.xy+r)/near,(v.xy+r)/far)*lens.xy-lens.zw)*.5+.5;
+  // Nobody looked there.
+  if(any(a>=vec2f(1.))||any(b<=vec2f(0.))){return false;}
+  let from_=clamp(a*look.pastSize,vec2f(0.),look.pastSize-1.);
+  let to=clamp(b*look.pastSize,vec2f(0.),look.pastSize-1.);
+  let level=u32(max(0.,ceil(log2(max(to.x-from_.x,to.y-from_.y)/3.))));
+  if(level>=textureNumLevels(last)){return true;}
+  let begin=vec2u(from_)>>vec2u(level);let end=vec2u(to)>>vec2u(level);
+  for(var y=begin.y;y<=end.y;y++){for(var x=begin.x;x<=end.x;x++){
+    if(textureLoad(last,vec2u(x,y),level).x>=near*.999){return true;}
+  }}
+  return false;
+}
 fn behind(at:vec3f,r:f32)->bool{
   if(look.hides==0u){return false;}
   let v=look.view*vec4f(at,1.);
@@ -187,7 +211,7 @@ fn behind(at:vec3f,r:f32)->bool{
   for(var y=begin.y;y<=end.y;y++){for(var x=begin.x;x<=end.x;x++){
     if(textureLoad(front,vec2u(x,y),level).x>=z){return false;}
   }}
-  return true;
+  return !open(at,r);
 }`
 const chunks = /* wgsl */ `
 struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};
@@ -199,6 +223,7 @@ struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};
 @group(0) @binding(5) var<storage,read_write> work:array<vec2u>;
 @group(0) @binding(6) var<storage,read_write> tally:array<atomic<u32>>;
 @group(0) @binding(7) var front:texture_2d<f32>;
+@group(0) @binding(8) var last:texture_2d<f32>;
 ${shared}
 ${behind}
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
@@ -235,6 +260,7 @@ const pieces = /* wgsl */ `
 // whether or not the step is there, and as if there were room for everything.
 @group(0) @binding(8) var<storage,read_write> needs:array<atomic<u32>>;
 @group(0) @binding(9) var front:texture_2d<f32>;
+@group(0) @binding(10) var last:texture_2d<f32>;
 ${shared}
 ${behind}
 fn need(step:u32,by:f32){
@@ -566,9 +592,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const between = layoutOf('uwww')
   const written = layoutOf('urrrrrwwts')
   const jobs = {
-    chunks: pipe(modules.chunks, layoutOf('urrrrwwf')),
+    chunks: pipe(modules.chunks, layoutOf('urrrrwwff')),
     some: pipe(modules.count, between, 'some'),
-    pieces: pipe(modules.pieces, layoutOf('urrrrwwwwf')),
+    pieces: pipe(modules.pieces, layoutOf('urrrrwwwwff')),
     all: pipe(modules.count, between, 'all'),
     corners: pipe(modules.corners, written),
     whole: pipe(modules.whole, written),
@@ -764,7 +790,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   function listsOf(share: number, bare = false) {
     // Finds out which of the chosen triangles show, so that no others get their finish.
     const shows = bare ? card.shows() : undefined
-    const look = make(352, UNIFORM | COPY_DST)
+    const look = make(448, UNIFORM | COPY_DST)
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
     const args = make(32, STORAGE | INDIRECT)
     const draws = make(20 * most, STORAGE | INDIRECT | COPY_SRC)
@@ -850,7 +876,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           near?: number
         },
       ) {
-        const words = new Float32Array(88)
+        const words = new Float32Array(112)
         const whole = new Uint32Array(words.buffer)
         words.set(to.sides)
         words.set(to.eye, 24)
@@ -882,6 +908,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           words.set(view, 44)
           words.set([p[10], p[14], p[14] / (p[10] - 1)], 60)
         }
+        const past = how.hide ? shows?.last : undefined
+        if (past) {
+          const { view, projection: p, size } = past
+          words.set(view, 88)
+          words.set([p[0], p[5], p[8], p[9], ...size, p[14] / (p[10] - 1)], 104)
+          whole[111] = 1
+        }
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
         const front = how.hide ? hiding!.front : nothing
@@ -893,6 +926,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           held.label,
           held.height,
           how.hide,
+          past?.id,
         ].join()
         if (key !== bound) {
           bound = key
@@ -906,6 +940,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               work!,
               tally,
               front,
+              past?.far ?? nothing,
             ],
             some: [look, tally, args, draws],
             pieces: [
@@ -919,6 +954,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               marks!,
               needs,
               front,
+              past?.far ?? nothing,
             ],
             all: [look, tally, args, draws],
             corners: [
@@ -1026,7 +1062,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     let before: ReturnType<typeof listsOf> | undefined
     let last: { numbers: number[]; shown: Uint32Array } | undefined
     let lastVersion = -1,
-      lastFrame = 0
+      lastFrame = 0,
+      // How often it still looks again, as what is hidden follows from the picture before.
+      settles = 0
     const told = {
       triangles: 0,
       // With `bare`, how many of them showed in the frame before.
@@ -1123,7 +1161,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const news = all.some((list) => list.waits())
         if (news) version++
         // Now and then it looks again, so that what is in use stays known.
-        if (same && !news && lastVersion === version && frame - lastFrame < 30) return
+        const still = same && !news && lastVersion === version
+        if (!still) settles = to.hide && lists.shows ? 3 : 0
+        else if (settles > 0) settles--
+        else if (frame - lastFrame < 30) return
         last = { numbers, shown: to.shown.slice() }
         lastVersion = version
         lastFrame = frame
@@ -1172,6 +1213,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         told.strain = store.strain
         lists.choose(encoder, to, to.slope, { hide, near: tells ? near : undefined })
+        lists.shows?.by(to.hide)
         const back = make(
           (before ? 2 : 1) * tallySize + (lists.shows ? 40 : 20) * most,
           COPY_DST | MAP_READ,
