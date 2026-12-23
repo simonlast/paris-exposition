@@ -16,6 +16,8 @@ Guides: [docs/proof.md](../docs/proof.md), [docs/bench.md](../docs/bench.md). Ti
 
 - `proof.mjs profile` times every pass on the card and names our slowest functions. The main view takes 14 to 21 ms of the card everywhere. On the map the river's mirror takes another 17, whatever its size in pixels.
 
+- Release 31 costs today's renderer 5 to 10 % more than release 30, at all four places. About half a millisecond at the esplanade was the warning about 18 texture units, written for every draw. Three counts both stages together there, so its limit is now that of both.
+
 ## Did not work
 
 - The name of a sampler in WebGL's list of uniform kinds: 0x8dc6 to 0x8dc8 are whole numbers, not pictures. A range counted too many.
