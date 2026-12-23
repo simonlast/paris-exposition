@@ -135,9 +135,9 @@ export function tramway() {
   quayBox(mid, -0.62, -street + 0.2, run, 0.22, 0.3, 0xc9bda7)
   for (let x = start; x < end - 0.1; x += 2.05)
     box(x + 1.02, -0.42, -street, Math.min(2.04, end - x), 0.86 + 0.004 * Math.sin(x * 7), 0.78, stone)
-  mouth(start, 1, 0)
+  mouth(start, 1, back - 0.33)
   mouth(end, -1, back - 0.33)
-  for (let x = start + 12.5; x < end - 10; x += 36) pole(x)
+  for (let x = 121; x < end - 10; x += 36) pole(x)
   // The braced iron railing begins beside the first tall pole of the plate.
   const rail = ledge + 0.13
   for (let x = 203; x < end - 1; x += 2) {

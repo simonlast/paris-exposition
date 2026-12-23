@@ -26,6 +26,19 @@ export const rows: Partial<Record<CoursForm, Point[]>> = {
     ...row(135.2, lamps[0][1] + pitch / 2, 104, 584, [[286, 299.5], [402.5, 415.5]]),
   ],
 }
+// Along the moat of the Invalides the posts and their shadows show in the
+// photograph from the air, in pairs either side of the gate. So do those of two
+// refuges. Their pattern is inferred from the street beside it.
+const moat = [5.7, 24.6, 44, 58.4, 76.7, 94.6, 110.5]
+const depth = [603.7, 603.7, 603.7, 603.9, 609.6, 615.2, 622]
+rows['Tall street lamp']!.push(
+  ...moat.flatMap((x, i): Point[] => [
+    [x, depth[i]],
+    [-3.6 - x, depth[i] + (i > 5 ? 1.5 : 0)],
+  ]),
+  [-114.4, 608],
+  [114.4, 604.1],
+)
 export const lampForm = (size: number) => () => {
   const f = new Form(84)
   f.at(0, 0, 0, 0, () => streetLamp(f, 0, 0), 0, size)
