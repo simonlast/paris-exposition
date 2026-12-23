@@ -194,22 +194,22 @@ export const seats: Seat[] = [
   [24.5, -107.4, 80],
   // A45594S and A45595S. Facing the French gallery along the grass, with bent
   // iron chairs at the near end, then a second knot past the portal of Nancy.
-  [34.5, 373.35, 40, 'iron'],
-  [34.55, 375.3, 72],
-  [33.98, 375.7, 96, 'arm'],
-  [33.9, 377.0, 84],
-  ...row([33.98, 378.6], [33.86, 389.9], 11, 88, [4]),
-  [34.25, 404.0, 78],
-  [34.5, 404.9, 108],
-  [34.1, 406.1, 92],
-  [34.4, 409.6, 70],
-  [34.45, 417.6, 96],
+  [34.35, 372.69, 40, 'iron'],
+  [34.33, 374.79, 72],
+  [33.84, 374.54, 96, 'arm'],
+  [33.69, 375.64, 84],
+  ...row([33.59, 378.1], [33.48, 388.0], 11, 88, [4]),
+  [33.65, 404.0, 78],
+  [33.9, 404.9, 108],
+  [33.5, 406.1, 92],
+  [33.8, 409.6, 70],
+  [33.85, 417.6, 96],
   // A45557S. Three loose ones in the foreground, and two by the shrubs.
-  [34.74, 368.03, 186, 'iron'],
-  [33.85, 365.75, 256],
-  [34.08, 368.05, 97],
-  [34.0, 355.5, 92],
-  [34.12, 354.85, 80],
+  [34.47, 368.7, 186, 'iron'],
+  [33.65, 367.11, 180],
+  [34.02, 369.15, 97],
+  [33.83, 357.9, 92],
+  [33.9, 358.5, 80],
   // A45489. Loose chairs under and before the foreign gallery. One more stood by the
   // seat on 18 June. A46163S of 31 August is clear there, and so is the walk here.
   [-41.17, 338.8, 238, 'arm'],
@@ -254,7 +254,10 @@ export const seats: Seat[] = [
 // depth of the second file is a guess. They stand before the café of Ringuet and keep
 // clear of the avenue's trees.
 export const tables = Array.from({ length: 10 }, (_, i) => {
-  const [x, z] = [[0.9, 3, 5.2, 8.2, 10.5][i % 5] + 0.12 * Math.sin(i * 5.1), [6, 7.9][Math.floor(i / 5)] + 0.1 * Math.sin(i * 3.3)]
+  const [x, z] = [
+    [0.9, 3, 5.2, 8.2, 10.5][i % 5] + 0.12 * Math.sin(i * 5.1),
+    [6, 7.9][Math.floor(i / 5)] + 0.1 * Math.sin(i * 3.3),
+  ]
   // Along the south wall of the café, whose frame leans 6.7 degrees.
   return { x: 123.33 + 0.9932 * x + 0.1167 * z, z: -138.62 - 0.1167 * x + 0.9932 * z }
 })

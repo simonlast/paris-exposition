@@ -1618,14 +1618,9 @@
   "archive": "Médiathèque du patrimoine et de la photographie",
   "link": "https://pop.culture.gouv.fr/notice/memoire/00159320",
   "licence": "Link only",
-  "shows": "The eastern front doorway with its turrets and the low relief over the door. With A45561S it fixes the lines of that relief.",
+  "shows": "The eastern front doorway with its turrets and the low relief over the door. Too small to read its figures.",
   "supports": [
    "1"
-  ],
-  "files": [
-   "sculpture/court-relief.bin",
-   "sculpture/court-relief-normal.webp",
-   "sculpture/court-relief-shade.webp"
   ]
  },
  "pop-00159407": {
