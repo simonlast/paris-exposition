@@ -3,8 +3,11 @@ import type { Balcony, Front, Row } from './streetFront.ts'
 // The houses that face the fair, one by one. The rue de Constantine is read
 // from A-144_0046 and A-144_0047, taken on 24 May 1925: tools/streetFronts.py
 // lays both flat along the building line. Openings, balconies, dormers and
-// blinds stand where they show, to about 0.4 m. Mouldings and ironwork are too
-// fine for those plates and follow the usual pattern of such fronts.
+// blinds stand where they show, to about 0.4 m. All but the low white houses at
+// the south end still stand, so what is too fine for those plates comes from
+// today's street photographs laid flat (tools/streetToday.py): grilles, doors,
+// keystones, scrolls, channelled stone. Faces and garlands carved on them are
+// left as plain blocks. The glazed canopies stood in 1925; one still does.
 
 const even = (first: number, step: number, count: number) =>
   Array.from({ length: count }, (_, i) => first + step * i)
@@ -24,7 +27,7 @@ const ministry: Front = (() => {
   const ends = [6.5, 132.6],
     gates = [42.1, 97.4]
   const bays = [...north, ...middle, ...south]
-  const plain = { frame: 0.2, depth: 0.42 }
+  const plain = { frame: 0, depth: 0.42 }
   return {
     from: [138.9, 143.6],
     to: [138.1, 281.3],
@@ -38,8 +41,8 @@ const ministry: Front = (() => {
       row(8.9, 10.6, 1.25, 'BBB......B' + '...B....BB.....' + '.....BB...', plain),
       row(12.95, 15.1, 1.25, '...BBBBB.B' + '.BBBBBBB.BBBBBB' + '..BBB..BBB', plain),
       row(16.95, 18.75, 1.2, '...B......' + 'B..B.BBBB...B.B' + '...BBB.BB.', plain),
-      row(0.5, 6.1, 2.8, 'DD', { bays: gates, top: 'arch', depth: 0.9, frame: 0.3 }),
-      row(4.95, 7.05, 1.3, 'BB', { ...plain, bays: ends }),
+      row(0.5, 6.1, 2.8, 'DD', { bays: gates, top: 'arch', depth: 0.9, frame: 0.42 }),
+      row(4.95, 7.05, 1.3, 'BB', { ...plain, frame: 0.2, top: 'pediment', bays: ends }),
       row(0.95, 2.75, 1.25, '..', { ...plain, bays: ends, frame: 0 }),
       row(8.8, 10.4, 1.2, '....', { ...plain, bays: [...ends, ...gates] }),
       row(12.8, 15.5, 1.4, '.B.B', { ...plain, bays: [...ends, ...gates], top: 'hood' }),
@@ -57,17 +60,35 @@ const ministry: Front = (() => {
       [94, 100.7, 0.3],
       [126.9, 137.69, 0.3],
     ],
-    pilasters: [1.6, 9.8, 128.2, 136.4].map((u) => [u, 1.1, 12.7, 19.6] as const),
+    pilasters: [
+      ...[1.6, 9.8, 128.2, 136.4].map((u) => [u, 1.1, 12.7, 19.6] as const),
+      // Between the windows of the middle, up both of its upper floors.
+      ...even(45.45 + 3.29, 3.29, 14).map((u) => [u, 0.95, 12.7, 19.6] as const),
+    ],
     balconies: [
-      ...ends.map((u) => ({ y: 12.1, from: u - 2.7, to: u + 2.7, out: 1.3, stone: true })),
-      ...gates.map((u) => ({ y: 12.1, from: u - 1.3, to: u + 1.3, out: 0.9, stone: true })),
+      ...ends.map((u) => ({
+        y: 12.1,
+        from: u - 2.7,
+        to: u + 2.7,
+        out: 1.3,
+        stone: true,
+        scrolls: [u - 1.9, u + 1.9],
+      })),
+      ...gates.map((u) => ({
+        y: 12.1,
+        from: u - 1.3,
+        to: u + 1.3,
+        out: 0.9,
+        stone: true,
+        scrolls: [u - 0.95, u + 0.95],
+      })),
     ],
     cornice: { high: 1.1, out: 0.85, blocks: true },
     parapet: { high: 1.25, every: 3.3 },
     terrace: [
-      [0, 40.3, 0.6, 1.8],
-      [43.9, 95.6, 0.6, 1.8],
-      [99.2, 137.7, 0.6, 1.8],
+      [0, 40.3, 0.6, 1.8, 1.5],
+      [43.9, 95.6, 0.6, 1.8, 1.5],
+      [99.2, 137.7, 0.6, 1.8, 1.5],
     ],
   }
 })()
@@ -80,20 +101,30 @@ export const constantine: Front[] = [
     to: [136.5, 327.3],
     eaves: 20.25,
     bays: [2.6, 7.85, 11.95, 16.1, 20.7],
-    rustic: 6.6,
+    rustic: 7.4,
+    grooves: [
+      [0, 5.1, 7.36, 19.2],
+      [18.3, 23.7, 7.36, 19.2],
+    ],
     rows: [
-      row(0.7, 2.75, 1.5, '..D..'),
-      row(3.75, 5.95, 1.6, '.HHH.', { frame: 0 }),
-      row(7, 10.35, 1.7, '.B...', { top: 'lintel' }),
-      row(11.25, 14.4, 1.7, '.....', { rail: true }),
-      row(15.2, 18.2, 1.7, '.....', { rail: true }),
+      row(0.9, 2.75, 1.4, '. D.D', { frame: 0.12 }),
+      row(4, 6.6, 1.6, '.HHH.', { frame: 0, rail: true, top: 'arch', rise: 0.35, key: true }),
+      row(7.85, 10.7, 1.5, '.B...', { frame: 0.16, rail: true, key: true }),
+      row(11.75, 14.6, 1.5, '.....', { frame: 0.16, rail: true, key: true }),
+      row(15.7, 18.4, 1.5, '.....', { frame: 0.16, rail: true }),
     ],
     forward: [
       [0.01, 5.1, 0.5],
       [18.3, 23.69, 0.5],
     ],
-    bands: [[14.75, 0.2, 0.12]],
-    balconies: [{ y: 6.95, from: 0.05, to: 23.6, out: 0.95 }],
+    bands: [[7.35, 0.4, 0.3]],
+    balconies: [
+      { y: 7.7, from: 0.35, to: 4.85, out: 0.85, scrolls: [1.1, 4.1] },
+      { y: 7.7, from: 18.45, to: 22.95, out: 0.85, scrolls: [19.2, 22.2] },
+      ...[11.6, 15.55].flatMap((y) =>
+        [2.6, 7.85, 11.95, 16.1, 20.7].map((u) => ({ y, from: u - 1.35, to: u + 1.35, out: 0.75 })),
+      ),
+    ],
     cornice: { high: 0.9, out: 0.95, blocks: true },
     dormers: {
       at: [2.6, 7.85, 11.95, 16.1, 20.7],
@@ -110,18 +141,26 @@ export const constantine: Front[] = [
     eaves: 17.1,
     tone: 1.12,
     bays: even(1.95, 4.4, 7),
-    rustic: 7.2,
+    // Channelled piers between the lower windows, plain wall round them.
+    grooves: [
+      [7.6, 9.5, 0.9, 7.8],
+      [12, 13.9, 0.9, 7.8],
+      [16.4, 18.3, 0.9, 7.8],
+      [20.8, 22.7, 0.9, 7.8],
+    ],
     rows: [
-      row(0.8, 2.85, 1.45, '...D...', { frame: 0 }),
-      row(3.75, 7, 1.45, '.......', { rail: true, frame: 0 }),
-      row(8, 12.4, 1.55, '......B', { top: 'lintel', rail: true }),
-      row(13.9, 15.65, 1.4, '.......'),
+      row(1.1, 3.35, 1.4, 'G G GGG', { frame: 0.12 }),
+      row(0.1, 3.2, 1.35, 'D', { bays: [6.35], frame: 0.14 }),
+      row(0.1, 3.3, 2.1, 'D', { bays: [15.15], frame: 0.16, top: 'lintel' }),
+      row(4.35, 7.35, 1.4, '.......', { rail: true, frame: 0.18 }),
+      row(8.45, 11.9, 1.5, '......B', { top: 'lintel', rail: true }),
+      row(14, 15.65, 1.4, '.......', { frame: 0.16 }),
     ],
     bands: [
-      [3.35, 0.22, 0.12],
-      [7.45, 0.3, 0.2],
+      [3.8, 0.22, 0.12],
+      [8.05, 0.3, 0.2],
     ],
-    balconies: [{ y: 7.75, from: 7.4, to: 22.6, out: 0.95 }],
+    balconies: [{ y: 8.35, from: 7.4, to: 22.9, out: 1, scrolls: [8.05, 8.95, 13, 17.35, 21.35, 22.2] }],
     cornice: { high: 0.95, out: 0.6, blocks: true },
     parapet: { high: 0.7, from: 8.2, to: 22, every: 4.6, open: false },
     dormers: { at: even(1.95, 4.4, 7), low: 0.9, high: 1.9, wide: 0.8, state: 'BBBBBBB' },
@@ -132,15 +171,18 @@ export const constantine: Front[] = [
     eaves: 12.85,
     tone: 0.92,
     bays: [2.1, 5.55, 9],
+    rustic: 3.7,
     rows: [
-      row(0.9, 2.9, 1.4, '.D.'),
-      row(4.4, 7.4, 1.35, 'B.B', { rail: true }),
-      row(8.8, 11.6, 1.35, 'B.B', { rail: true }),
+      row(0.1, 3.2, 1.7, 'D D', { frame: 0, top: 'arch', rise: 0.3, key: true }),
+      row(1, 3.2, 1.35, ' G ', { frame: 0, top: 'arch', rise: 0.25, key: true }),
+      row(4.4, 7.4, 1.35, 'B.B', { rail: true, frame: 0.14, key: true }),
+      row(8.8, 11.3, 1.35, 'B.B', { rail: true, frame: 0.14 }),
     ],
     bands: [
-      [3.55, 0.24, 0.13],
-      [7.95, 0.2, 0.1],
+      [3.75, 0.24, 0.16],
+      [8.05, 0.2, 0.12],
     ],
+    cornice: { high: 0.7, out: 0.5, blocks: true },
     dormers: { at: [2.1, 5.55, 9], low: 0.6, high: 2.35, wide: 0.95, state: '.BB' },
   },
   {
@@ -150,20 +192,21 @@ export const constantine: Front[] = [
     bays: [2.3, 5.95, 10.4, 15.5, 19.4],
     rustic: 7.4,
     rows: [
-      row(1, 3.1, 1.5, '..D..'),
-      row(4.2, 7, 1.6, 'CCCCC', { frame: 0, rail: true }),
-      row(8.6, 12, 1.7, 'BBHBB', { top: 'arch', rail: true }),
+      row(1, 3.35, 1.5, 'GG GG', { frame: 0.1, top: 'arch', rise: 0.2, key: true }),
+      row(0.1, 3.3, 1.9, 'D', { bays: [10.4], top: 'arch', rise: 0.55, frame: 0.2 }),
+      row(4.5, 6.75, 1.4, 'CCCCC', { frame: 0, rail: true, top: 'arch', rise: 0.45, key: true }),
+      row(8.4, 11.85, 1.6, 'BBHBB', { top: 'arch', rail: true, key: true }),
     ],
     bands: [
-      [3.45, 0.24, 0.13],
-      [7.5, 0.28, 0.18],
+      [4.05, 0.2, 0.12],
+      [7.5, 0.32, 0.22],
     ],
-    balconies: [{ y: 7.95, from: 7.6, to: 13.2, out: 0.95 }],
+    balconies: [{ y: 7.95, from: 7.6, to: 13.2, out: 0.95, scrolls: [8.75, 12.05] }],
     pilasters: [0.55, 4.15, 8.1, 12.95, 17.45, 21.15].map((u) => [u, 0.5, 7.9, 13.4] as const),
     cornice: { high: 0.95, out: 0.6, blocks: true },
     parapet: { high: 1.05, every: 4.3 },
     dormers: { at: [2.3, 5.95, 10.4, 15.5, 19.4], low: 1, high: 2.7, wide: 0.95, state: 'BBBBB' },
-    canopies: [[10.4, 3.4, 3.35]],
+    canopies: [[10.4, 3.4, 3.7]],
   },
   {
     from: [136.2, 390.1],
@@ -171,17 +214,24 @@ export const constantine: Front[] = [
     eaves: 13.1,
     tone: 0.94,
     bays: [2.7, 6.5, 10.3],
+    rustic: 3.9,
+    grooves: [
+      [0, 0.95, 3.68, 11.96],
+      [11.65, 12.5, 3.68, 11.96],
+    ],
     rows: [
-      row(1, 3.2, 1.4, 'D..'),
-      row(4.3, 7.7, 1.4, '...', { rail: true }),
-      row(9, 11.7, 1.4, 'BBB', { rail: true }),
+      row(0.1, 3.3, 1.7, 'D  ', { top: 'arch', rise: 0.7, frame: 0.18 }),
+      row(1, 3.2, 1.35, ' GG', { frame: 0.1, top: 'arch', rise: 0.25, key: true }),
+      row(4.45, 7.6, 1.35, '...', { rail: true, frame: 0.14, key: true }),
+      row(9, 11.6, 1.35, 'BBB', { rail: true, frame: 0.14, key: true }),
     ],
     bands: [
-      [3.65, 0.24, 0.13],
-      [8.25, 0.2, 0.1],
+      [3.95, 0.24, 0.16],
+      [8.3, 0.22, 0.14],
     ],
+    cornice: { high: 0.7, out: 0.55, blocks: true },
     dormers: { at: [2.7, 6.5, 10.3], low: 0.6, high: 2.4, wide: 0.95, state: 'BBB' },
-    canopies: [[2.7, 3, 3.3]],
+    canopies: [[2.7, 3, 3.55]],
   },
   {
     // From the rue Saint-Dominique southward.
@@ -190,18 +240,30 @@ export const constantine: Front[] = [
     eaves: 13,
     tone: 0.95,
     bays: [1.85, 5.8, 9.7],
+    rustic: 3.7,
+    grooves: [
+      [0, 0.8, 3.68, 11.96],
+      [11.4, 12.7, 3.68, 11.96],
+    ],
+    panels: [
+      [3.2, 4.5, 4.6, 7.9],
+      [7.1, 8.4, 4.6, 7.9],
+      [3.2, 4.5, 9, 11.7],
+      [7.1, 8.4, 9, 11.7],
+    ],
     rows: [
-      row(1.35, 2.85, 0.85, '....', { bays: [1.2, 2.6, 4.9, 6.3] }),
-      row(0.1, 3, 1.6, 'D', { bays: [9.7] }),
-      row(4.2, 7.6, 1.5, '..H', { rail: true }),
-      row(9, 11.8, 1.5, '..H', { rail: true }),
+      row(1.5, 3.25, 0.85, 'GGGG', { bays: [1.2, 2.6, 4.9, 6.3], frame: 0 }),
+      row(0.1, 3.2, 1.7, 'D', { bays: [9.7], frame: 0.14, key: true }),
+      row(4.35, 7.6, 1.4, '..H', { rail: true, frame: 0.16, key: true }),
+      row(9, 11.55, 1.4, '..H', { rail: true, frame: 0.14, key: true }),
     ],
     bands: [
-      [3.5, 0.24, 0.13],
-      [8.25, 0.2, 0.1],
+      [3.8, 0.24, 0.16],
+      [8.4, 0.22, 0.14],
     ],
+    cornice: { high: 0.8, out: 0.6, blocks: true },
     dormers: { at: [1.85, 5.8, 9.7], low: 0.55, high: 2.4, wide: 1.1, state: 'BBB', stone: true },
-    canopies: [[9.6, 4.4, 3.25]],
+    canopies: [[9.6, 4.4, 3.45]],
   },
   {
     from: [136, 427],
@@ -211,18 +273,19 @@ export const constantine: Front[] = [
     bays: [1.5, 5.4, 9.5, 13.3, 17, 20.9],
     rustic: 7,
     rows: [
-      row(1.35, 2.85, 1.05, '....', { bays: [2.2, 13.3, 17, 20.9] }),
-      row(0.1, 3, 1.5, 'D', { bays: [9.9] }),
-      row(0.1, 3, 0.95, 'D', { bays: [0.8] }),
-      row(4.15, 6.75, 1.6, 'HH....', { frame: 0, rail: true }),
-      row(7.75, 12.6, 1.95, 'BBBBBB', { rail: true }),
+      row(1.35, 2.85, 1.25, 'GGGG', { bays: [2.2, 13.3, 17, 20.9], frame: 0 }),
+      row(0.1, 3, 1.5, 'D', { bays: [9.9], frame: 0.16, key: true }),
+      row(0.1, 3, 0.95, 'D', { bays: [0.8], frame: 0 }),
+      row(4.15, 6.55, 1.45, 'HH....', { frame: 0.1, rail: true }),
+      row(7.75, 12.6, 1.95, 'BBBBBB', { rail: true, key: true }),
     ],
     bands: [
-      [3.45, 0.24, 0.13],
-      [7, 0.25, 0.16],
+      [3.45, 0.24, 0.16],
+      [7, 0.3, 0.2],
     ],
-    balconies: [{ y: 7.45, from: 3.7, to: 18.9, out: 0.95 }],
-    pilasters: [3.45, 7.45, 11.4, 15.15, 18.95].map((u) => [u, 0.75, 7.6, 13.1] as const),
+    balconies: [{ y: 7.45, from: 3.7, to: 18.9, out: 1.1, scrolls: [4.05, 7.45, 11.4, 15.15, 18.5] }],
+    // Framed panels on the piers between the great windows.
+    panels: [3.45, 7.45, 11.4, 15.15, 18.95].map((u) => [u - 0.6, u + 0.6, 7.9, 12.9] as const),
     cornice: { high: 1.15, out: 0.6, blocks: true },
     parapet: { high: 1.05, every: 3.75 },
     dormers: { at: [1.5, 5.4, 9.5, 13.3, 17, 20.9], low: 1.1, high: 2.3, wide: 0.85, state: '..BB..' },
@@ -234,17 +297,29 @@ export const constantine: Front[] = [
     eaves: 12.85,
     tone: 0.97,
     bays: [2, 6.2, 10.4],
+    rustic: 3.7,
+    grooves: [
+      [0, 0.85, 3.68, 11.96],
+      [11.6, 13, 3.68, 11.96],
+    ],
+    panels: [
+      [3.4, 4.9, 4.6, 7.8],
+      [7.6, 9.1, 4.6, 7.8],
+      [3.4, 4.9, 8.9, 11.4],
+      [7.6, 9.1, 8.9, 11.4],
+    ],
     rows: [
-      row(1.35, 2.85, 0.9, '..', { bays: [5.3, 7] }),
-      row(0.1, 3, 1.5, 'D', { bays: [1.7] }),
-      row(0.1, 3, 0.95, 'D', { bays: [9.8] }),
-      row(4.4, 7.7, 1.8, 'BBB', { rail: true }),
-      row(9, 11.55, 1.5, 'BB.', { rail: true }),
+      // Two broad doors of iron and two narrow ones between them.
+      row(0.1, 3.05, 1.8, 'DD', { bays: [2, 10.4], frame: 0, key: true }),
+      row(0.1, 3.05, 0.95, 'DD', { bays: [5.3, 7.1], frame: 0 }),
+      row(4.4, 7.55, 1.45, 'BBB', { rail: true, frame: 0.16, key: true }),
+      row(8.95, 11.35, 1.35, 'BB.', { rail: true, frame: 0.14, key: true }),
     ],
     bands: [
-      [3.55, 0.24, 0.13],
-      [8.1, 0.2, 0.1],
+      [3.75, 0.24, 0.16],
+      [8.35, 0.22, 0.14],
     ],
+    cornice: { high: 0.8, out: 0.6, blocks: true },
     dormers: { at: [2, 6.2, 10.4], low: 0.5, high: 2.7, wide: 1.3, state: '...', stone: true },
     canopies: [[1.75, 3.3, 3.35]],
   },
@@ -255,22 +330,27 @@ export const constantine: Front[] = [
     tone: 1.05,
     bays: [2.2, 5.1, 7.95, 11.5, 15.1, 18.05, 21.1],
     rustic: 4.6,
+    grooves: [
+      [0, 1.1, 4.6, 13.8],
+      [9.2, 10.3, 4.6, 13.8],
+      [12.7, 13.8, 4.6, 13.8],
+      [22.5, 24.1, 4.6, 13.8],
+    ],
     rows: [
-      row(0.6, 3.1, 1.35, '... ...', { frame: 0 }),
-      row(0.1, 3.1, 1.7, 'D', { bays: [11.2] }),
-      row(5.35, 9.6, 1.4, 'BB..B.B', { top: 'arch', rail: true }),
-      row(11.2, 13.75, 1.3, 'BBBBBBB', { rail: true }),
+      row(0.9, 3.9, 1.25, 'G G G G', { frame: 0.1 }),
+      row(0.1, 3.4, 2.1, 'D', { bays: [5.1], frame: 0 }),
+      row(0.1, 3.6, 1.5, 'D', { bays: [11.5], frame: 0.14, key: true }),
+      row(0.1, 2.6, 1.05, 'D', { bays: [18.05], frame: 0.08 }),
+      row(3.45, 4.35, 0.95, 'G', { bays: [18.05], frame: 0 }),
+      row(5.35, 8.95, 1.4, 'BB..B.B', { rail: true, frame: 0.14, key: true }),
+      row(11.1, 13.45, 1.3, 'BBBBBBB', { rail: true, frame: 0.14 }),
     ],
-    bands: [
-      [4.5, 0.3, 0.18],
-      [10.35, 0.2, 0.1],
-    ],
+    bands: [[4.65, 0.35, 0.22]],
     balconies: [
-      { y: 5.2, from: 9.3, to: 13.7, out: 0.95 },
-      { y: 11, from: 9.8, to: 13.2, out: 0.8 },
+      { y: 5.2, from: 9.9, to: 13.1, out: 0.6, scrolls: [10.6, 12.4] },
+      { y: 11, from: 9.9, to: 13.1, out: 0.95, scrolls: [10.35, 12.65] },
     ],
-    pilasters: [0.6, 23.4].map((u) => [u, 0.9, 4.9, 14] as const),
-    cornice: { high: 0.8, out: 0.6, blocks: true },
+    cornice: { high: 0.8, out: 0.6 },
     parapet: { high: 0.95, every: 3.3, open: false },
     dormers: {
       at: [2.2, 5.1, 7.95, 11.5, 15.1, 18.05, 21.1],
@@ -279,7 +359,7 @@ export const constantine: Front[] = [
       wide: 1.15,
       state: 'BBBB...',
     },
-    canopies: [[10.4, 5, 3.4]],
+    canopies: [[10.4, 5, 3.9]],
   },
   {
     // The wall of the garden south of it, under tall trees.
@@ -300,24 +380,45 @@ export const constantine: Front[] = [
     tone: 1.02,
     bays: [2, 6.9, 10.4, 14.4, 18.2, 22.1, 25.6, 30.4],
     rustic: 7,
+    grooves: [
+      [0, 4.4, 6.9, 21.6],
+      [28.6, 33.9, 6.9, 21.6],
+    ],
     rows: [
-      row(0.9, 3.2, 1.35, '..D..D..', { frame: 0 }),
-      row(4.45, 6.65, 1.4, '........', { frame: 0 }),
-      row(8.3, 10.6, 1.45, 'B...BBBB', { top: 'lintel' }),
-      row(12.1, 14.6, 1.45, 'BBB.BBB.', { rail: true }),
-      row(15.7, 18.1, 1.45, 'BBBBBBBB', { rail: true }),
+      row(0.9, 3.2, 1.35, 'GGDGGDGG', { frame: 0.1 }),
+      row(4.45, 6.5, 1.4, '........', { frame: 0.1, rail: true, key: true }),
+      row(7.75, 10.6, 1.4, 'B...BBBB', { frame: 0.16 }),
+      row(12.1, 14.6, 1.4, 'BBB.BBB.', { rail: true, frame: 0.16, key: true }),
+      row(15.9, 18.1, 1.4, 'BBBBBBBB', { rail: true, frame: 0.16 }),
       row(19.75, 21.8, 1.4, 'B.BB..BB'),
     ],
     forward: [
       [0.01, 4.4, 0.55],
       [28.6, 33.89, 0.55],
     ],
-    bands: [
-      [11.25, 0.2, 0.1],
-      [15.1, 0.2, 0.1],
-    ],
+    bands: [[6.95, 0.35, 0.25]],
     balconies: [
-      { y: 7.5, from: 5, to: 27.3, out: 0.95 },
+      {
+        y: 7.5,
+        from: 4.95,
+        to: 27.75,
+        out: 1,
+        scrolls: [6.9, 10.4, 14.4, 18.2, 22.1, 25.6].flatMap((u) => [u - 1.15, u + 1.15]),
+      },
+      ...[2, 30.9].map((u) => ({
+        y: 7.5,
+        from: u - 1.6,
+        to: u + 1.6,
+        out: 0.8,
+        stone: true,
+        scrolls: [u - 1.15, u + 1.15],
+      })),
+      ...[2, 6.9, 10.4, 14.4, 18.2, 22.1, 25.6, 30.4].map((u) => ({
+        y: 11.95,
+        from: u - 1.3,
+        to: u + 1.3,
+        out: 0.75,
+      })),
       { y: 19, from: 0.05, to: 33.8, out: 0.95 },
     ],
     cornice: { high: 0.9, out: 0.75, blocks: true },
@@ -403,6 +504,78 @@ const fabertGarden: Front = {
 // Which shutters were closed in 1925 is not known.
 const shut = 0.12
 const old = { frame: 0, rail: true, depth: 0.28 }
+// The house at the corner of the quay, replaced since. A-144_0046 shows its south
+// side: gutter, balcony, dormers, a deep canopy and the windows of its first
+// floor. The rest of its openings are inferred, as are its other sides.
+const quayHouse: Front = {
+  from: [-169.3, 182.9],
+  to: [-139.6, 181.4],
+  eaves: 13.6,
+  tone: 0.95,
+  bays: [2.4, 5, 8.2, 11.3, 14.3, 17.3, 20, 23.8, 27.3],
+  rows: [
+    row(0.9, 3.2, 1.2, '....D....', { frame: 0.12 }),
+    row(4.2, 6.7, 1.25, '.........', { frame: 0.12 }),
+    row(8.5, 11.8, 1.35, '.........', { frame: 0.15, rail: true }),
+  ],
+  bands: [[7.75, 0.35, 0.2]],
+  balconies: [{ y: 8.25, from: 22, to: 29.4, out: 0.85 }],
+  forward: [[22, 29.69, 0.2]],
+  cornice: { high: 0.9, out: 0.6 },
+  dormers: {
+    at: [3, 8.2, 11.3, 14.3, 17.3, 20, 25.5],
+    low: 0.5,
+    high: 2.4,
+    wide: 1.3,
+    state: '.......',
+  },
+  canopies: [[14.55, 9.5, 6.75, 4]],
+}
+// Its court lay open to the street behind a gate with two slim piers and the
+// porter's lodge (A-144_0046, A-144_0047 and the plan). The wall's height, the
+// pattern of the gate and the windows of the lodge are inferred.
+const lodge: Front = {
+  from: [-139.6, 195.6],
+  to: [-139.6, 190.5],
+  eaves: 3.6,
+  tone: 0.95,
+  bays: [2.55],
+  rows: [row(1, 2.75, 1.1, '.', { frame: 0.1 })],
+  cornice: { high: 0.35, out: 0.25 },
+}
+const court: Front[] = [
+  // The low wing behind it, a bare wall as far as the air photographs tell.
+  {
+    ...fabertGarden,
+    from: [-161.7, 202.2],
+    to: [-161.8, 182.5],
+    eaves: 8.4,
+    cornice: { high: 0.4, out: 0.2 },
+    thick: undefined,
+  },
+  ...[
+    [211.5, 195.6],
+    [190.5, 189],
+    [183.4, 181.4],
+  ].map(([a, b]) => ({ ...fabertGarden, from: [-139.6, a] as const, to: [-139.6, b] as const })),
+  ...[188.1, 183.4].map((z) => ({
+    ...fabertGarden,
+    from: [-139.45, z + 0.9] as const,
+    to: [-139.45, z] as const,
+    eaves: 4.7,
+    cornice: { high: 0.4, out: 0.18 },
+    thick: 0.9,
+  })),
+  {
+    ...fabertGarden,
+    from: [-139.7, 188.1],
+    to: [-139.7, 184.3],
+    eaves: 0.12,
+    cornice: { high: 0.06, out: 0.02 },
+    thick: 0.2,
+    fence: 3.1,
+  },
+]
 // 211 to 228, a private house of about 1880. Its two top storeys are newer.
 const villa: Front = {
   from: [-139.7, 227.6],
@@ -860,6 +1033,9 @@ const number52: Front = (() => {
 })()
 const fabert: readonly Front[] = [
   fabertGarden,
+  quayHouse,
+  lodge,
+  ...court,
   villa,
   embassy,
   ...embassyGarden,
@@ -1079,6 +1255,7 @@ export const changed: readonly {
   alone?: boolean
 }[] = [
   { at: [-139.6, 239.5], eaves: 0 },
+  { at: [-155.6, 175.1], eaves: 0 },
   // Gutters of the rue Fabert, read off today's fronts. The survey gives the
   // height of the roof for several of them.
   { at: [-139.6, 211.5], eaves: 14.3 },
@@ -1107,21 +1284,76 @@ export const changed: readonly {
   { at: [-363.3, -156.4], eaves: 0 },
 ]
 
-// Houses that stood in 1925 and are gone from the survey: a street side first,
-// then on round with the house on the right. Their depth and the slopes behind
-// the cornice are read from the roof in the same plate.
-export const gone: readonly { corners: readonly (readonly [x: number, z: number])[]; eaves: number }[] =
-  [
-    {
-      corners: [
-        [-349.7, -149.5],
-        [-384.7, -146.2],
-        [-386.8, -168],
-        [-351.8, -171.3],
-      ],
-      eaves: 10.9,
-    },
-  ]
+// Houses that stood in 1925 and are gone from the survey, anticlockwise as the
+// survey has them. Each side: 0 on a street, 1 on a yard, 2 against a house,
+// 6 bare. `roof` lists how far in from the street sides each slope ends and how
+// high it rises. Without one the roof is flat.
+export const gone: readonly {
+  corners: readonly (readonly [x: number, z: number])[]
+  sides: readonly number[]
+  eaves: number
+  roof?: readonly (readonly [inward: number, high: number])[]
+}[] = [
+  {
+    // The mansion near the Pont des Invalides. Its depth and slopes are read
+    // from the roof in the same plate.
+    corners: [
+      [-349.7, -149.5],
+      [-384.7, -146.2],
+      [-386.8, -168],
+      [-351.8, -171.3],
+    ],
+    sides: [0, 6, 1, 6],
+    eaves: 10.9,
+    roof: [
+      [1.2, 3.7],
+      [10.9, 6.4],
+    ],
+  },
+  {
+    // The corner of the quay and the rue Fabert, from the plan and A-144_0046.
+    corners: [
+      [-169.3, 182.9],
+      [-169.8, 160.4],
+      [-144.9, 157.5],
+      [-144.3, 162.9],
+      [-139.6, 162.9],
+      [-139.6, 181.4],
+    ],
+    sides: [2, 0, 0, 0, 0, 0],
+    eaves: 13.6,
+    roof: [
+      [1.7, 3.6],
+      [6, 4.8],
+    ],
+  },
+  {
+    // The low wing along the back of its court.
+    corners: [
+      [-169.4, 202.3],
+      [-169.3, 182.9],
+      [-161.8, 182.5],
+      [-161.7, 202.2],
+    ],
+    sides: [1, 2, 0, 2],
+    eaves: 8.4,
+  },
+  {
+    // The porter's lodge beside the gate.
+    corners: [
+      [-145.1, 195.6],
+      [-145.1, 190.5],
+      [-139.6, 190.5],
+      [-139.6, 195.6],
+    ],
+    sides: [0, 0, 0, 0],
+    eaves: 3.6,
+    roof: [
+      [0.8, 1.9],
+      [2.4, 2.5],
+    ],
+  },
+]
 
 // Rows of fronts that a visitor sees from the edge of the fair, each packed
 // round its middle. Every street front that stands within `near` metres of

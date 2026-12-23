@@ -89,7 +89,7 @@ export function buildCity(data: ArrayBuffer): Built {
     })
     return { ...p, eaves: other.eaves, mark: 0, rings: [{ ...ring, side }, ...yards] }
   })
-  for (const { corners, eaves } of gone) plots.push(mansion(corners, eaves))
+  for (const house of gone) plots.push(rebuilt(house))
   const { of, packs } = faces(plots)
   // Only the fronts along the quays can appear in the river.
   const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
@@ -98,42 +98,41 @@ export function buildCity(data: ArrayBuffer): Built {
 // A side wall without any window, among the kinds of side that the survey tells apart.
 const blind = 6
 
-// A house that the survey no longer has: its front, two bare gables and a back,
-// under a steep slope to each street side and a shallow one above it.
-function mansion(corners: readonly (readonly [number, number])[], eaves: number): Plot {
+// A house that the survey no longer has, with slopes that rise from its street
+// and yard sides. A bare side stands up as a gable.
+function rebuilt({ corners, sides, eaves, roof }: (typeof gone)[number]): Plot {
   const ring = {
     x: Float32Array.from(corners, (p) => p[0]),
     z: Float32Array.from(corners, (p) => p[1]),
-    side: Uint16Array.from([0, blind, 1, blind]),
+    side: Uint16Array.from(sides),
   }
-  const [a, b, c, d] = corners
-  const row = (from: readonly number[], to: readonly number[], t: number, high: number) => [
-    from[0] + (to[0] - from[0]) * t,
-    from[1] + (to[1] - from[1]) * t,
-    high,
+  const plot = { rings: [ring], eaves, depth: 12, mark: 0, seed: 0.4, detailed: true }
+  if (!roof) return plot
+  const n = corners.length
+  const levels = [
+    { ...ring, y: 0 },
+    ...roof.map(([inward, y]) => ({ ...inset(ring, (i) => (sides[i] > 1 ? 0 : inward)), y })),
   ]
-  // Across the house: gutter, top of the steep slope, ridge, and down again.
-  const cut = [
-    [0, 0],
-    [0.055, 3.7],
-    [0.5, 6.4],
-    [0.945, 3.7],
-    [1, 0],
-  ]
-  const points = [...cut.map(([t, h]) => row(a, d, t, h)), ...cut.map(([t, h]) => row(b, c, t, h))]
-  const n = cut.length
-  const strips = cut.slice(1).flatMap((_, i) => [i, i + 1, n + i, i + 1, n + i + 1, n + i])
-  const ends = cut.slice(2).flatMap((_, i) => [0, i + 1, i + 2, n, n + i + 2, n + i + 1])
+  const top = n * (levels.length - 1)
+  const faces = levels.slice(1).flatMap((_, k) =>
+    corners.flatMap((_, i) => {
+      const [a, b] = [k * n + i, k * n + ((i + 1) % n)]
+      return [a, b, b + n, a, b + n, a + n]
+    }),
+  )
   return {
-    rings: [ring],
-    eaves,
-    depth: 12,
-    mark: 0,
-    seed: 0.4,
-    detailed: true,
+    ...plot,
     roof: {
-      corners: Int16Array.from(points.flat(), (v) => Math.round(v * 10)),
-      faces: Uint16Array.from([...strips, ...ends]),
+      corners: Int16Array.from(
+        levels.flatMap(({ x, z, y }) => corners.flatMap((_, i) => [x[i], z[i], y])),
+        (v) => Math.round(v * 10),
+      ),
+      faces: Uint16Array.from([
+        ...faces,
+        ...fill([levels.at(-1)!])
+          .flat()
+          .map((i) => top + i),
+      ]),
     },
   }
 }

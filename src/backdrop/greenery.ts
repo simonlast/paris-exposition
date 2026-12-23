@@ -108,6 +108,8 @@ function cityTrees() {
   sites.push([-151, 235, 11, 0.4], [-146.5, 242, 9.5, 0.7])
   // Three more in the garden at the corner of the rue de l'Université.
   sites.push([-145, 290.5, 11, 0.3], [-153, 289, 12, 0.55], [-161.5, 290, 11, 0.8])
+  // One behind the porter's lodge at the quay end of the rue Fabert, from the plan.
+  sites.push([-143, 200, 9, 0.6])
   return sites.concat(vista)
 }
 // In A46338S trees close the avenue behind the Porte d'Honneur from side to

@@ -157,6 +157,9 @@ const colour = `
     float hang=noise2(vec2(u*2.3+id*40.,y*.5))*.6+noise2(vec2(u*7.,y*.9+id*9.))*.4;
     tint=mix(vec3(.50,.485,.44),vec3(.53,.505,.44),hash1(id*13.))*(.86+.2*hang);
     tint*=1.-.12*pulse(fract(u/.62)*.62,0.,.012,du);
+    // It hangs in soft upright folds, in the shade of the lintel at its head.
+    tint*=.80+.30*noise2(vec2(u*4.+id*70.,y*.35))+.06*sin(u*23.+3.*noise2(vec2(u,y)+id*9.));
+    tint*=.62+.38*smoothstep(0.,.45,y);
     tint*=1.-.10*grime;
     if(flag>.5) tint*=.62;
   } else if(${is(Skin.zinc)}) {
@@ -204,22 +207,25 @@ export const frontMaterial = () => outfit('House fronts', colour)
 const bars = `
   float u=vRun.x, y=vRun.y, W=vCell.x, H=vCell.y, style=vKind.w;
   float du=max(length(vec2(dFdx(u),dFdy(u))),.0004), dy=max(length(vec2(dFdx(y),dFdy(y))),.0004);
-  float full=max(pulse(y,H-.045,H,dy),pulse(y,.05,.085,dy));
-  full=max(full,pulse(y,H-.20,H-.175,dy));
-  full=max(full,max(pulse(u,0.,.035,du),pulse(u,W-.035,W,du)));
+  // The points of a fence stand above its upper bar.
+  float top_=H-.2*step(3.5,style);
+  float full=max(pulse(y,top_-.055,top_,dy),pulse(y,.05,.085,dy));
+  full=max(full,pulse(y,top_-.20,top_-.175,dy));
+  full=max(full,max(pulse(u,0.,.035,du),pulse(u,W-.035,W,du))*step(y,top_));
+  if(style>2.5 && style<3.5) full=max(full,train(y/.85,.0,.03/.85,dy/.85));
   float n=max(1.,floor(W/.13+.5)), step_=W/n;
-  full=max(full,train(u/step_+.5,.5-.011/step_,.5+.011/step_,du/step_)*pulse(y,.05,H,dy));
+  full=max(full,train(u/step_+.5,.5-.014/step_,.5+.014/step_,du/step_)*pulse(y,.05,H,dy));
   if(style<1.5) {
     // Rings in the upper band and scrolls between the bars below it.
     vec2 c=vec2((fract(u/step_)-.5)*step_,y-(H-.11));
     float w=max(du,dy);
-    float ring=clamp((.011+.5*w-abs(length(c)-.045))/w,0.,1.)*min(1.,.022/w);
+    float ring=clamp((.015+.5*w-abs(length(c)-.045))/w,0.,1.)*min(1.,.030/w);
     full=max(full,ring);
     float two=2.*step_;
     vec2 e=vec2((fract(u/two)-.5)*two,y-.34);
-    float scroll=clamp((.012+.5*w-abs(length(e*vec2(1.,.62))-.085))/w,0.,1.)*min(1.,.024/w);
+    float scroll=clamp((.018+.5*w-abs(length(e*vec2(1.,.62))-.085))/w,0.,1.)*min(1.,.036/w);
     e.y-=.27;
-    float small=clamp((.011+.5*w-abs(length(e)-.055))/w,0.,1.)*min(1.,.022/w);
+    float small=clamp((.016+.5*w-abs(length(e)-.055))/w,0.,1.)*min(1.,.032/w);
     full=max(full,max(scroll,small)*(style>.5 ? 1. : .8));
   }
   diffuseColor=vec4(vec3(.024,.026,.025),clamp(full,0.,1.));
