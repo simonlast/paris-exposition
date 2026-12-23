@@ -69,7 +69,7 @@ export function greceHit(x: number, z: number, pad: number) {
     on(notch.x - 0.4, notch.x, north - 0.45, north) ||
     // Walls of the stair, and the bed beside it.
     on(stair.r, 11.95, stair.foot - 0.05, notch.z) ||
-    on(stair.l - 0.35, stair.l - 0.1, stair.foot - 0.2, -8.4) ||
+    on(stair.l - 0.62, stair.l - 0.1, stair.foot - 0.2, -8.4) ||
     on(notch.x, stair.l - 0.1, -8.65, -8.4) ||
     on(pool.l, pool.r, pool.n, pool.s)
   )
