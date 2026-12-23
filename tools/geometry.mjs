@@ -17,7 +17,7 @@ import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 const server = await createServer({
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 })
 const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
