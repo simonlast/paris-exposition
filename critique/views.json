@@ -14810,6 +14810,32 @@
       "worst": "A blurred sandy sheet instead of cobbles"
      }
     ]
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "A hard, ruler-straight line of haze cuts across the wine towers: above it their tops turn lilac grey",
+     "The cream walls glow under an overcast sky with hardly any shadow, smooth as card",
+     "The sky is an empty, smeared lilac, where the photograph has modelled cloud",
+     "The Grand Palais is a transparent blue ghost",
+     "The forecourt of the Invalides is one blank sheet; the photograph has cobbles and a paved central path",
+     "The road is too dark",
+     "Lawns are pale and open, where the photograph has dark beds; the big guns stand differently",
+     "A pale strip lies on the right horizon"
+    ],
+    "holds": "White wings against the darker middle wall, and lamps along the road, as in the photograph"
    }
   ],
   "pictures": [

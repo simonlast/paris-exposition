@@ -548,6 +548,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "orange band on the pillar's foot, waxy relief"
+      },
+      "pc-esplanade-day": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.5,
+        "first": "a hard line of haze across the towers"
       }
     }
   }
