@@ -1,3 +1,4 @@
+import { nearLine, stretchGLSL } from '../ground/nearLine.ts'
 import { courtGround } from './invalidesCourt.ts'
 import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
@@ -282,14 +283,9 @@ const track = [
   [600, -49],
   [660, -24],
 ]
-const tramRails = `
+const tramRails = `${stretchGLSL('toTrack')}
 float tramRails(vec2 p,float px){
-  vec2 line[${track.length}]=vec2[](${track.map(([x, z]) => `vec2(${x.toFixed(1)},${z.toFixed(1)})`).join()});
-  float d=99.;
-  for(int i=1;i<${track.length};i++){
-    vec2 along=line[i]-line[i-1], q=p-line[i-1];
-    d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
-  }
+  float d=min(99.,${nearLine('toTrack', 'p', track)});
   // Four rails, of two tracks 3 m apart.
   d=abs(abs(d-1.5)-.72);
   return clamp((.035+.5*px-d)/px,0.,1.)*min(1.,.07/px);

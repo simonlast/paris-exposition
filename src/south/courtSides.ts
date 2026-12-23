@@ -9,6 +9,7 @@ import { backedPane, beam, both, box, group, relief, sized } from '../kit.ts'
 import { grow } from '../bedding.ts'
 import { dice, fuse, hedge, painted, sheet, slab } from '../southKit.ts'
 import {
+  axis,
   curve,
   library,
   pergola,
@@ -16,16 +17,16 @@ import {
   range,
   theatre,
   walkPosts,
-  westPool,
   type Block,
 } from './courtSites.ts'
 import { awning } from './galleryEave.ts'
+import { guevrekian } from './guevrekian.ts'
 import { post } from './longGallery.ts'
 import { pitch } from './towerSites.ts'
 
-const plaster = 0xf6efe1,
-  cream = 0xece3d2,
-  pale = 0xfffaf0,
+const plaster = 0xf2efe9,
+  cream = 0xe8e3dc,
+  pale = 0xfcfaf6,
   plinth = 0xc4baa8,
   gravel = 0xb5aea0,
   glass = 0x35424a,
@@ -492,7 +493,7 @@ function books() {
   for (const dir of both)
     for (let k = -30; k <= 30; k++) {
       const [a, b] = cross(k * 1.35 - 40 - dir * 526, dir as 1 | -1)
-      if (a && b) beam(a[0], 5.05 + 0.1 * dir, a[1], b[0], 5.05 + 0.1 * dir, b[1], 0.09, 0.13, 0xd9cdb8)
+      if (a && b) beam(a[0], 5.05 + 0.1 * dir, a[1], b[0], 5.05 + 0.1 * dir, b[1], 0.09, 0.13, 0xd3cec5)
     }
 }
 
@@ -626,7 +627,7 @@ function pool(key: string, ring: [number, number][]) {
     'side-pool-' + key,
     () => {
       const g = painted(new T.ShapeGeometry(outline(ring)).rotateX(-Math.PI / 2), 0xffffff)
-      g.name = 'glazed water'
+      g.name = 'glazed-water of the side courts'
       return g
     },
     0,
@@ -635,11 +636,11 @@ function pool(key: string, ring: [number, number][]) {
     1,
     1,
     1,
-    0x2c3a38,
+    0x1a211b,
   )
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]
-    beam(a[0], 0.17, a[1], b[0], 0.17, b[1], 0.46, 0.34, 0xd3ccbd)
+    beam(a[0], 0.17, a[1], b[0], 0.17, b[1], 0.46, 0.34, 0xcfccc6)
   })
 }
 // La Douce France. The pillars carried carved figures, which no plate we hold
@@ -762,7 +763,7 @@ function walk(side: number) {
       }
       const middle = (inner + outer) / 2
       for (const [y, tone] of [
-        [5.5, 0xf3ecdf],
+        [5.5, 0xf0ece7],
         [5.86, 0x8b857a],
       ]) {
         box(side * (x + middle), y, z - 1.9, wide - 0.4, 0.06, 3.8, tone)
@@ -785,7 +786,7 @@ function walk(side: number) {
               true,
             )
           return fuse(
-            arc(5.52, inner - 0.1, outer + 0.1, 0xf3ecdf, false),
+            arc(5.52, inner - 0.1, outer + 0.1, 0xf0ece7, false),
             arc(5.92, inner + 0.6, outer - 0.6, 0x8b857a, true),
           )
         },
@@ -813,10 +814,10 @@ function walk(side: number) {
       top = 5.78,
       parts = 13
     for (const p of walkPosts(r))
-      at(p.x, p.z, p.angle, way, () => box(0, 5, 0, 0.34, foot - 5, 0.3, 0xe6decf))
+      at(p.x, p.z, p.angle, way, () => box(0, 5, 0, 0.34, foot - 5, 0.3, 0xe2ded8))
     const length = (long: number) => {
-      box(0, foot, 0, long - 0.012, top - foot - 0.07, 0.46, 0xd9d0c0)
-      box(0, top - 0.07, 0, long - 0.004, 0.07, 0.54, 0xe6decf)
+      box(0, foot, 0, long - 0.012, top - foot - 0.07, 0.46, 0xd5d0ca)
+      box(0, top - 0.07, 0, long - 0.004, 0.07, 0.54, 0xe2ded8)
       const plants = (n: number, size: number) =>
         Array.from({ length: Math.round(n * long) }, () => {
           const s = size * (0.6 + 0.8 * roll())
@@ -871,11 +872,6 @@ export function courtSides() {
   books()
   ranges()
   douceFrance()
-  pool('west', westPool)
-  for (const [x, z, w, d] of [
-    [-58, 515.5, 0.7, 10],
-    [-52.4, 509.9, 10, 0.7],
-  ])
-    hedge(x, 0, z, w, 0.75, d)
+  group(-axis, 0, 0, 0, guevrekian)
   for (const s of both) walk(s)
 }

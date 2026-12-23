@@ -341,7 +341,7 @@ for name, x, y, to in (('face', 644, 1622, None), ('wax', 888, 1700, None), ('ha
         im = base * 0.6 + rgb(236, 214, 192) * 0.4 + (im - base) * (1.0 if name == 'face' else 0.6)
     place(name, im, x, y)
     if name == 'hair':
-        place('dark', im * 0.32, x, y + d + 4)
+        place('dark', im * 0.44, x, y + d + 4)
 
 # The same letters are cut as shapes for the first pane, in units of 1/27.
 (root / 'tools/storefront/becker_letters.json').write_text(

@@ -444,13 +444,15 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       on(x - w / 2, x + w / 2, z - d / 2, z + d / 2)
     return (
       // Counters, and everything behind them. The hall between is open.
-      on(-5.8, -2.8, -28.1, -5.4) ||
-      on(1.85, 4.2, -28.1, -5.4) ||
-      on(-5.8, 4.2, -28.1, -27.9) ||
+      on(-5.8, -2.85, -28.1, -5.4) ||
+      on(1.86, 4.66, -28.1, -5.4) ||
+      on(-5.8, 4.66, -28.1, -24.82) ||
       on(-7, -5.8, -14.6, -9.1) ||
       // Doors as wide as an arm's length need no more than a shoulder of room.
-      on(-2.2 + tight, -1.12 - tight, -5.4, -2.65) ||
-      on(1.12 + tight, 2.7, -5.4, -2.65) ||
+      // The west pair is shut, the east pair stands open.
+      on(-2.95, -0.26 - tight, -3.6, -3.5) ||
+      on(1.86, 2.7, -5.4, -2.65) ||
+      on(-2.9, -2.1 - tight, -2.85, -2.65) ||
       on(-6.3, -2.2, -5.4, -2.9) ||
       on(-6.3, -6.1, -2.9, 3) ||
       on(-2.4, -2.2, -2.9, 2.95) ||

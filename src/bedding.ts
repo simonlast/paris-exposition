@@ -986,10 +986,10 @@ const broad = {
   pale: true,
   lean: 1.3,
   leaves: 20,
-  leaf: 0.04,
+  leaf: 0.037,
   height: 0.21,
-  dark: [0.08, 0.098, 0.064],
-  fresh: [0.31, 0.33, 0.235],
+  dark: [0.075, 0.1, 0.062],
+  fresh: [0.21, 0.255, 0.172],
 } as const
 const silver = {
   shoots: 7,
@@ -1031,7 +1031,7 @@ const species = {
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
   carpet: {
-    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }),
+    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }),
     fine: 1.9,
     near: 5.5,
     coarse: 2,
@@ -1071,6 +1071,7 @@ const species = {
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
+  plumleaf: { grow: (w: Weave) => bloodleaf(w, true), fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
@@ -1723,7 +1724,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf', 'plumleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1751,6 +1752,7 @@ const small = new Set<Species>([
   'lobelia',
   'ageratum',
   'bloodleaf',
+  'plumleaf',
   'dahlia',
   'bushDahlia',
   'petunia',
@@ -1835,7 +1837,7 @@ export function pelargoniumTub(
     shade: number,
     bloom = patch(a, out),
   ) =>
-    (r() < 0.42 + 0.75 * bloom ? flowers : green).push({
+    (r() < 0.24 + 1.05 * bloom ? flowers : green).push({
       x: x + Math.cos(a) * radius * out,
       y: at,
       z: z + Math.sin(a) * radius * out,
@@ -1862,11 +1864,11 @@ export function pelargoniumTub(
   const m = Math.round(34 * radius)
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
-    add(a, 0.93, rim - 0.02, 0.8 + 0.2 * r(), 0.75 + 0.25 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
+    add(a, 0.93, rim - 0.01, 0.8 + 0.2 * r(), 0.45 + 0.3 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
   }
   // One heavy cascade, in flower, and a sprig or two elsewhere. The rest of the
   // rim is clear.
-  const fall = Math.round(15 * radius)
+  const fall = Math.round(10 * radius)
   for (let i = 0; i < fall; i++) {
     const a = crest + 0.75 * (r() + r() - 1)
     add(a, 0.97, rim - 0.01, 0.95 + 0.25 * r(), 1.5 + 2.6 * r(), 0.12 * r(), 0.55)
@@ -2014,7 +2016,7 @@ export const tussockGLSL = `
   // The colour plates show greyer, quieter grass than one expects, with blue at
   // 0.8 to 0.9 of green (A47096S, A45691). Go part of the way, since the plates
   // veil colour.
-  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.72,.72,.66))*vec3(1.1,1.03,1.); }
+  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.72,.72,.66))*vec3(1.04,1.03,1.18); }
   // Thin places burnt pale and yellow by the summer, fresh ones, and shaded
   // hollows. Lambert's lawn is patched like this at every size from a hand to
   // a few steps (A47096S).
@@ -2276,7 +2278,13 @@ function beddingMaterial(clock: { value: number }) {
           // Real leaves in the sun return some red and blue with their green: about 3 parts
           // of red and 1.5 of blue to 4 of green for box and chestnut.
           float grey=dot(tissue,vec3(.35,.6,.05));
-          tissue=mix(tissue,vec3(grey),.2*blade*(1.-petal)*step(tissue.r,tissue.g));
+          float leafy=blade*(1.-petal)*step(tissue.r,tissue.g);
+          // Grey-green and cream-edged leaves stay grey (A45549S).
+          float sage=smoothstep(.56,.68,tissue.b/max(.004,tissue.g));
+          tissue=mix(tissue,vec3(grey),.2*leafy);
+          // In the sun of A47096S leaves come out olive: as much red as green, and
+          // half the blue, once the haze of the plate is taken off.
+          tissue*=mix(vec3(1.),mix(vec3(.92,.86,.7),vec3(.96,.94,.92),sage),leafy);
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
@@ -2284,7 +2292,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.29+.12*net.z+.14*net.x;`,
+          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.29+.12*net.z+.14*net.x+.32*smoothstep(1.15,1.5,diffuseColor.r/max(.004,diffuseColor.g));`,
         )
         // Blades and stalks are too thin to have a dark side.
         .replace(

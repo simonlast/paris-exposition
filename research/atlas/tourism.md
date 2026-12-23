@@ -14,7 +14,7 @@ Robert Mallet-Stevens, architect. Ch. Garrus, engineer. Model in `src/outer/tour
 - [Agence Rol, 100132, 21 April 1925](https://gallica.bnf.fr/ark:/12148/btv1b53145086f), BnF, public domain. Inspect x650–887 y1730–2140 on the 8470 × 6167 image. The pale dial occupies about x701–805 from y1930. Its centre is near (751,1979), with a ring of faint dots, four short returns on each side near y1973, 2010, 2048 and 2086, and a thin upright near x798. The tiled roof hides the bottom.
 - [Porte d'Honneur, Rijksmuseum RP-F-2012-96-155](https://hdl.handle.net/10934/RM0001.COLLECT.557616), [full image 738](https://commons.wikimedia.org/wiki/File:Gezicht_op_de_Erepoort_van_het_terrein_van_de_Wereldtentoonstelling_1925_in_Parijs_Exposition_des_Arts_D%C3%A9coratifs_La_Porte_d%27Honneur_%28titel_op_object%29%2C_RP-F-2012-96-155.jpg), ca. April–October 1925, CC0. This high view establishes the open space between the upper shelves, second group of four short platforms lower down, intersecting vertical fins, and clock on the reverse. The hands in this later exposure guide both faces. They are uncertain in April.
 - [Salvany stereo pair, Biblioteca de Catalunya, 739](https://commons.wikimedia.org/wiki/File:Palau_petit_i_vista_general_de_l_%27_exposici%C3%B3_d_%27_art_decoratiu_de_Par%C3%ADs.jpeg), public domain mark. The two halves describe one scene. The entrance has three wide horizontal projections with slim intervening supports, a dark opening, a lower projecting left canopy and a small high sign. No lettering reproduced. [Mallet-Stevens presentation drawing, photographed by Jean-Pierre Dalbéra in 2018, 740](https://commons.wikimedia.org/wiki/File:Pavillon_du_tourisme_de_Robert_Mallet-Stevens_%28UAM%2C_Centre_Pompidou%2C_Paris%29_%2843200558625%29.jpg), photo CC BY 2.0, suggests the muted red end wall and dark red dial. The drawing and [later model 737](https://commons.wikimedia.org/wiki/File:1925_pavillon_tourisme_campanile_Mallet-Stevens.jpg) are supporting evidence for shape only. No modern image is used as texture.
-- [La Science et la vie, May 1925, n°95](https://cnum.cnam.fr/pgi/redir.php?ident=SCVIE.095&onglet=c) gives a 9 × 22 m hall, thin concrete and 35 m tower. [Cité de l’architecture, Paris 1925, p.12](https://www.citedelarchitecture.fr/sites/default/files/documents/2025-11/dossieraccomp_relaischampsohandicap_paris1925.pdf#page=12) describes the crossed walls, skylight, glass band and a 36 m tower. The pane subdivisions, height of the low hall and unseen back remain estimates. The glazing is backed. No unobserved interior scenes have been added.
+- [La Science et la vie, May 1925, n°95](https://cnum.cnam.fr/pgi/redir.php?ident=SCVIE.095&onglet=c) gives a 9 × 22 m hall, thin concrete and 35 m tower. [Cité de l’architecture, Paris 1925, p.12](https://www.citedelarchitecture.fr/sites/default/files/documents/2025-11/dossieraccomp_relaischampsohandicap_paris1925.pdf#page=12) describes the crossed walls, skylight, glass band and a 36 m tower. The unseen back remains an estimate.
 
 ## Size and place
 
@@ -27,16 +27,45 @@ The plate and the air photograph were solved together, with the walls of the pla
 
 ## The booking hall
 
-It was public, so you can walk in under the tower through the middle pair of doors.
+Code in `src/outer/tourismHall.ts`, lengths in `room`. It was public, so you walk in under the tower and through the east pair of doors, which stands open. The west pair is shut, as in the prints.
 
-- From the plan: the room itself, a long counter on each side with a flap near the door, the vestibule, the lean-to and the far lobby.
-- From written accounts: the skylight that ran the length of the hall, and the band of glass.
+Three prints of the Canadian Centre for Architecture show it, for measuring only: [5055](https://www.cca.qc.ca/en/search/details/collection/object/5055) and [507090](https://www.cca.qc.ca/en/search/details/collection/object/507090) towards the doors, [507091](https://www.cca.qc.ca/en/search/details/collection/object/507091) square to the far end. [507088](https://www.cca.qc.ca/en/search/details/collection/object/507088) shows the porch. The three cameras were solved together, with the width of the high middle and the two ends of the hall from plan VII. Most corners meet within 5 cm. The panes of the skylight and the tiles of the floor come out square, which checks the width against the length. No picture of theirs is in this repository.
+
+| Part | Metres, from the floor of the hall |
+|---|---|
+| Side walls apart, high middle, between the counters | 9.84, 5.25, 4.71 |
+| Doors to far counter, far glass | 21.3, 23.5 |
+| Low ceiling, high ceiling | 3.11, 5.26 |
+| Skylight | 3.6 by 17.6, seven panes across, 0.48 square |
+| Counters | 1.17 high, plywood with rivets every 0.11, seams about every 2 |
+| Glass frieze | 0.52 high, sill at 2.49 |
+| Letters | 0.2 high, 0.07 proud, lines at 3.16 and 3.42 |
+| Lamps of three bent leaves | every 2.03, 0.4 high |
+| Door leaves | 1.0 by 3.05, five panes over a foot of 0.57 |
+| Floor tiles | 0.163 square |
+
+- The frieze is by Barillet, Le Chevallier and Hanssen. Its outlines were traced from the prints, laid flat (`src/outer/tourismGlass.json`). The far panel, with the sights of Paris, is sharp. The side panels are sharp near the camera and blur towards the doors.
+- The floor lies in large sharp planes of a few greys that cut through the tiles, read from the floors of the three prints.
+- Lettering read on the west wall: TOURISME, COMPAGNIES DE NAVIGATION MARITIME, STATIONS THERMALES ET CLIMATIQUES, GRANDS R… On the east wall: COMPAGNIE FRANÇAISE DU TOURISME, … DE FER, BANQUE NATIONALE FRANÇAISE DU CO…
+
+### Open: how tall is it?
+
+Porch and hall say that the pavilion is taller than we build it. With the widths of plan VII, print 507088 puts the lowest platform of the porch at 3.47 m, not 2.8, and the others at 4.6 and 5.7. The doors of the hall are 3.05 m high, taller than our porch. People in CNAM-II-6 say the same. A factor of 1.2 would make the tower 35 m high, as books of 1925 give it. Against that stand CNAM-II-6 as solved, the gate seen from the Petit Palais (`pc-esplanade-gate`) and Rol's view of April, which want 29 m. Nothing was changed. The top of the doors is hidden from outside by the platform.
 
 ## Inferred
 
-- Inside the hall: the fronts of the counters, the slim posts, the slabs of the floor and the colours. The photographs we know of are links only and we have not copied anything from them.
+- All colours of the hall: the prints are black and white.
+- The lettering beyond the edge of the prints: ÉSEAUX DE CHEMINS DE FER on the west wall (its last letter is seen), CHEMINS before DE FER, MMERCE EXTÉRIEUR after CO.
+- The glass that no print shows, west beyond z −16 and east beyond −14, has only the slanting beams that run through all the panels.
+- Tiles at the seam between two prints, z −20 to −21.
+- The small rooms at both sides of the far recess.
 
-- The frieze of glass by Barillet, Le Chevallier and Hanssen is plain leaded glass here. None of the pictures that we can see shows its subjects. The [interior and the relief by the Martels](https://www.cca.qc.ca/en/search/details/collection/object/5055) are at the Canadian Centre for Architecture, as links only.
+## Left out
+
+- Both reliefs by Jan and Joël Martel over the ends of the hall: biplane and liner at the far end, motor car and engine over the doors. The walls are plain until they can be carved well.
+- What stood in the rack on the west wall and on the desks behind the east counter.
+- The words on the glass sheet in the porch and on the letter box. They cannot be read.
+
 - The four low reflectors on the lower platforms are only outlines in the plate.
 - The size of the doors in the lean-to and the glazing bars of the skylight.
 - The direction post stands before the entrance in the plate. Its boards cannot be read, so they are plain.

@@ -97,7 +97,7 @@ export function eastEave(part = 1) {
       t = cloud(i * 3.7, 5)
     add(
       painted(new T.SphereGeometry(0.046, 10, 7).translate(x, fascia.top + 0.004 * (t - 0.5), fascia.balls), (_x, y) =>
-        mix(0xd9cfbf, 0xfaf5ea, Math.min(1, Math.max(0, (y - fascia.top + 0.046) / 0.07))),
+        mix(0xd4d0c9, 0xf7f5f0, Math.min(1, Math.max(0, (y - fascia.top + 0.046) / 0.07))),
       ),
       sheet(
         5,
@@ -106,14 +106,14 @@ export function eastEave(part = 1) {
           const a = Math.PI * (1 - u)
           return [x + 0.044 * Math.cos(a), fascia.top + 0.035 * Math.sin(a) + 0.09 * v, fascia.balls - 0.02 - (fascia.balls - trough.out) * v]
         },
-        mix(0xe9e0d0, 0xc6baa6, t),
+        mix(0xe5e0d9, 0xc6baa6, t),
       ),
     )
   }
   strip(fascia.balls - 0.03, fascia.top, trough.out - 0.01, fascia.top + 0.08, 0x9a8d7b)
   // The trough: rendered walls, a moulding below the rim, earth inside.
   const cast = (x: number, y: number, z: number) =>
-    mix(0xf6f0e4, 0xd3c9b8, 0.5 * cloud(x * 1.6 + z, y * 2.5) * cloud(x * 6, y * 0.8) + 0.18 * cloud(x * 21, y * 17))
+    mix(0xf3f0eb, 0xd3c9b8, 0.5 * cloud(x * 1.6 + z, y * 2.5) * cloud(x * 6, y * 0.8) + 0.18 * cloud(x * 21, y * 17))
   const foot2 = fascia.top + 0.03
   for (const [z, thick] of [
     [trough.out - 0.03, 0.06],
@@ -127,16 +127,17 @@ export function eastEave(part = 1) {
   return fuse(...parts)
 }
 
-// What grew in the trough in A46158S: a loose fringe of small flowers, rose, white and
-// yellow, thick in one place and thin in the next, with trails over the rim here and
-// there. In June (A45557S, A45594S) hardly a sprig showed. The later plate is followed.
+// What grew in the trough in A46158S, on 31 August: small sprigs with a few rose, white
+// and yellow flowers, a hand or two high, with the sky between them, and short trails
+// over the rim here and there. In June (A45557S, A45594S, A45595S) hardly one showed,
+// so the thin stretches of the later plate are followed all along.
 export function eastPlanting(seed: number, L = pitch) {
   const roll = dice(seed * 97 + 13),
     jog = (k: number) => k * (roll() - 0.5),
     middle = trough.out - trough.deep / 2
   const thick = (x: number) => 0.35 + 0.9 * cloud(seed * 5.1 + x * 0.8, 3.3)
   const row = (n: number, make: (x: number, s: number) => { y: number; z: number; size: number; height: number; lean: number; colour?: number }) =>
-    Array.from({ length: n }, (_, k) => {
+    Array.from({ length: Math.max(1, n) }, (_, k) => {
       const x = ((k + 0.5 + jog(0.9)) / n - 0.5) * L
       const { y, z, size, height, lean, colour } = make(x, thick(x))
       return {
@@ -150,7 +151,7 @@ export function eastPlanting(seed: number, L = pitch) {
         ...(colour === undefined ? {} : { colour }),
       }
     })
-  const tones = [0xecc9c4, 0xf3ece0, 0xe0a9a6, 0xf1e6cf, 0xe6d08f]
+  const tones = [0xecc9c4, 0xf0ece7, 0xe0a9a6, 0xf1e6cf, 0xe6d08f]
   const share = L / pitch
   const upright = (tall: number, big: number) => (_x: number, s: number) => {
     const size = big * (0.85 + 0.6 * roll()) * (0.7 + 0.45 * s)
@@ -163,13 +164,13 @@ export function eastPlanting(seed: number, L = pitch) {
       colour: tones[Math.floor(roll() * tones.length)],
     }
   }
-  grow('petunia', row(Math.round(18 * share), upright(1.05, 0.62)))
-  grow('phlox', row(Math.round(16 * share), upright(1.3, 0.62)))
-  grow('foliage', row(Math.round(46 * share), upright(1, 0.92)).map(({ colour: _, ...q }) => q))
+  grow('petunia', row(Math.round(11 * share), upright(1.1, 0.34)))
+  grow('phlox', row(Math.round(15 * share), upright(1.3, 0.36)))
+  grow('foliage', row(Math.round(40 * share), upright(1.15, 0.36)).map(({ colour: _, ...q }) => q))
   const hang = (x: number, s: number) => {
-    const size = (0.45 + 0.55 * roll()) * (0.55 + 0.8 * s * cloud(x * 2.3 + seed, 9))
+    const size = (0.32 + 0.36 * roll()) * (0.55 + 0.8 * s * cloud(x * 2.3 + seed, 9))
     return { y: trough.top - 0.03, z: trough.out + 0.01, size, height: size * 1.4, lean: 1.5 }
   }
-  grow('trailer', row(Math.round(22 * share), hang))
-  grow('ivyGeranium', row(Math.round(9 * share), hang))
+  grow('trailer', row(Math.round(16 * share), hang))
+  grow('ivyGeranium', row(Math.round(4 * share), hang))
 }

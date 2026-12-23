@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { pairedShop } from '../src/westShops.ts'
 import { workshop } from '../src/boutiques.ts'
-import { beckerStock, siegelStock } from '../tools/storefront/stock.mjs'
+import { beckerStock, gimelStock, siegelStock } from '../tools/storefront/stock.mjs'
 import { deck, galleryAt, portals, westNorthCenter } from '../src/model.ts'
 import { lens as camera } from './galleryRoof.mjs'
 const cube = new T.BoxGeometry(),
@@ -15,6 +15,7 @@ const secondaryGlass = glass.clone()
 const m = {
   becker: beckerStock,
   siegel: siegelStock,
+  gimel: gimelStock,
   secondaryGlass,
   ceramic: stone,
   stone,
@@ -116,7 +117,7 @@ for (const [sign, id] of [
   }
   test(id + ' · paired doors and physical shop letters', () => {
     const windows = scene.filter((o) => o.material === glass)
-    assert.equal(windows.length, sign > 0 ? 0 : 2)
+    assert.equal(windows.length, sign > 0 ? 0 : 3)
     if (sign > 0) {
       // Horizontal edge positions in A47154 at the top rail. The central
       // share of the pier is only ~24 px. Earlier openings left over 100.
@@ -164,10 +165,8 @@ for (const [sign, id] of [
     if (sign < 0) {
       // A45530 x194, 223, 399. Test the three relative edges of the same
       // windows as the lettering. The absolute distant pose is less certain.
-      const [adjacent, shop] = windows
-      const a = coords(adjacent, 0.5, 0.5)[0]
-      const b = coords(shop, -0.5, 0.5)[0],
-        c = coords(shop, 0.5, 0.5)[0]
+      const jambs = scene.filter((o) => o.material === bronze && Math.abs(o.scale.y - 3.448) < 0.001)
+      const [, a, b, c] = jambs.map((o) => coords(o, 0, 0.5)[0])
       assert.ok(Math.abs(b - a - 29) < 8)
       assert.ok(Math.abs(c - b - 176) < 10)
       assert.ok(Math.abs((c + b) / 2 - 311) < 110)
@@ -255,7 +254,7 @@ for (const [sign, id] of [
     for (const m of scene) {
       assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
       assert.ok(m.geometry.attributes.normal.array.every(Number.isFinite))
-      if (!/^(Becker|Siégel)/.test(m.geometry.name))
+      if (!/^(Becker|Siégel|Gimel)/.test(m.geometry.name))
         triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
     }
     assert.ok(triangles < (sign > 0 ? 4200 : 1800))

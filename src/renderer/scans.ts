@@ -129,7 +129,7 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
   if(upright>0.){
     float up=at.y;
     // Nothing below the street takes mud: basins, boats, quays.
-    if(up<.9&&up>-.12){
+    if(up<.9&&up>-.03){
       float rag=textureGrad(scans,uv*.5,dx*.5,dy*.5).a*2.;
       float base=max(0.,up);
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,base);
