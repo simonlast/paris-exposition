@@ -1,6 +1,6 @@
 # Faces for the blank heads of Bernard's dancers
 
-23 December 2026 · Cour des Métiers, casts `bernard-left` and `bernard-right`, photograph A46160 · branch claude/project-thread-7qr3sz
+23 December 2026 · court of Bernard's dancers, casts `bernard-left` and `bernard-right`, photograph A46160 · branch claude/project-thread-7qr3sz
 
 `tools/bernard/faces.py`. The panels recut from the marble had 17 heads with no readable features. In the photographs the place, turn and size of each face can be read; eyes and lips mostly can't. Those are inferred.
 
@@ -20,4 +20,4 @@
 ## Judged
 
 Fresh blind judges, new faces against the same panels without them: right won, left lost; left won, right lost; then, after the last change to the edges, both won (75 and 60 per cent sure). They still see: faces a little crisper than the hair, short necks, the kneeling child's hard outline, two flying dancers too alike.
-The tall dancer's head was changed once more after that, and all faces made a tenth flatter. No judge has seen that version.
+The tall dancer's head was changed once more after that, and all faces made a tenth flatter. That version is judged in the court in [the note on the recut](2026-12-23-bernard-from-the-marble.md).

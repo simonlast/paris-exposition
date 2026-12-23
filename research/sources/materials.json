@@ -268,6 +268,22 @@
    "ground/relief.jpg"
   ]
  },
+ "greek-slave-scan": {
+  "type": "material",
+  "title": "Model of the Greek Slave, 3D scan",
+  "maker": "Hiram Powers, 1843; scanned by the Smithsonian",
+  "archive": "Smithsonian American Art Museum, 1968.155.8",
+  "link": "https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/greek-slave-plaster-cast-150k-4096-high.glb",
+  "licence": "CC0 1.0",
+  "shows": "A carved head, turned and fitted to the faces of Bernard's dancers where the photographs show their place but not their features. Those features are inferred.",
+  "supports": [
+   "8"
+  ],
+  "files": [
+   "sculpture/bernard-left.bin",
+   "sculpture/bernard-right.bin"
+  ]
+ },
  "Ground079L": {
   "type": "material",
   "title": "Ground079L",
@@ -599,22 +615,6 @@
   "files": [
    "bridge/facade.webp",
    "bridge/facade-relief.webp"
-  ]
- },
- "greek-slave-scan": {
-  "type": "material",
-  "title": "Model of the Greek Slave, 3D scan",
-  "maker": "Hiram Powers, 1843; scanned by the Smithsonian",
-  "archive": "Smithsonian American Art Museum, 1968.155.8",
-  "link": "https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/greek-slave-plaster-cast-150k-4096-high.glb",
-  "licence": "CC0 1.0",
-  "shows": "A carved head, turned and fitted to the faces of Bernard's dancers where the photographs show their place but not their features. Those features are inferred.",
-  "supports": [
-   "south-esplanade"
-  ],
-  "files": [
-   "sculpture/bernard-left.bin",
-   "sculpture/bernard-right.bin"
   ]
  }
 }
