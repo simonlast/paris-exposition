@@ -1,16 +1,19 @@
 # Cours-la-Reine
 
-Poland, Sweden, Monaco, the Netherlands, Japan, Czechoslovakia, Belgium and the Concorde gate. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
+Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czechoslovakia, Belgium and the Concorde gate. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
 
 ## Settled
 
-- Monaco, Sweden and Poland stand on their plots once the lean of the air photograph is taken out.
-- Sweden is about 19 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
+- Everything stands on plate VI of the 1931 report, to about a metre ([positions](positions.md)). Trunks are single circles there; if one stands in front of a camera, doubt the size of the building the camera was fitted to first.
+- `size` in `src/cours/plan.ts` turns the units of the Swedish and Polish models into metres: 0.84 and 0.945. The Swedish front is 9 m wide and stands 25.7 m from the Polish columns.
+- Sweden is 18.4 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
 - Monaco's hall is 7.5 m deep and stands 13.8 m wide, with a flat eave 1.1 m out and a low wing 2.2 m deep behind (A46149, A45403 and the air photographs agree). `src/cours/monacoPlan.ts` holds the measures. The 12.2 m plot depth only sets where its front stands.
 - The Dutch pavilion (plot 67, J.F. Staal) stands with its rear screen wall at the Concorde end of its plot. `src/cours/netherlandsPlan.ts` holds the measures, solved from five photographs and Staal’s plan and elevations to about 10 cm. [How](../../log/2026-12-22-dutch-pavilion.md).
 - Beside the Dutch pavilion the chestnuts stand 9.7 m from its middle on both sides (A45414S, A45546), so the river row steps in there.
+- The Provence house (plot 69) runs along the avenue in one line: court, passage with six steps, gallery of salons, house with its tower, porch and well. `src/cours/provencePlan.ts` holds the measures, solved from seven photographs. [How](../../log/2026-12-22-provence-pavilion.md). Its chestnuts are `provence.trees`. The gallery floor falls 48 cm towards the avenue (A45649S).
+- The house of Franche-Comté (plot 70, Boutterin and Landes) stands 10 m west of the Provence court, under one great shingled roof. `src/cours/franchePlan.ts` holds the measures, from one photograph, plan VI and the air view. [Measurements](../../research/atlas/franche-comte.md), [how](../../log/2026-12-22-franche-comte.md). Berry stands 8 m further west by the same plan.
 - The chestnuts in front of Monaco stand where two photographs cross. They are named in `src/coursTrees.ts`, so don't scatter them again.
-- The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
+- The ring of piers at the Concorde gate is centred on (338, -147.1), with a radius of 15.4 m. Plan VI and the slanted air photograph A-144_0025 agree on it within 0.4 m. `gateRing` and `gateEntrance` keep the sizes first fitted, and `gateGrowth` enlarges both. The photo cameras grew with it about the middle, so their eyes now stand 2.1 and 2.3 m above the ground of the ring: the square probably lay a little higher.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
 - The figures of the Belgian frieze are statues in the round, redrawn from plate 85 and set by their outlines on it. See [the method](../../research/atlas/belgium.md).
@@ -20,12 +23,15 @@ Poland, Sweden, Monaco, the Netherlands, Japan, Czechoslovakia, Belgium and the 
 - A pale oak table stands under the March painting (A73293) and another across from it (A45684S). Only one end shows, so their length and depth are inferred.
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
 - No photograph shows a door leaf in the Belgian openings, only darkness.
+- Belgium's tower stands right, 33 m behind the front, by A47136S and A-144_0025. From straight above, the 9 m deep roof at x 43 to 52 looks like the tower, but it is the low block before it.
 
 ## Traps
 
 - Staal’s plan shows a free-standing entrance wall with a mast west of the Dutch pools. A45411S looks across that spot and shows nothing, so it is left out. The red mast in that plate belongs to the Polish gate.
 - A46196 and A46197 show the Dutch rooms in the galleries by Wijdeveld, not this pavilion.
+- Provence, Franche-Comté and Berry stand on plan VI within half a metre. Our Provence is 2.8 m longer than the plan draws it, mostly in the gallery (25.7 m against 24.2), so its court lies 1 m too far west and its house 2 m too far east. See [positions](positions.md).
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
+- Flags of Belgium, Poland, Spain and the Soviet Union are hung outside the worker-built shapes, by `within` in `src/cours/index.ts` and in `src/flags/stray.ts`. See [flags](../../crafts/flags.md).
 - Each pavilion has its own frame. Changing the frame moves its photo cameras.
 - No two surfaces of the Polish lantern may share a plane: the glass lets both show and they flicker.
 
@@ -35,9 +41,14 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - A second mast is missing beside the Swedish pool (A45526).
-- The Dutch hall: which of Roland Holst’s windows hung where, the tapestry, carpets and floor pattern are inferred. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
+- The Dutch hall: which of Roland Holst’s windows hung where, and the floor pattern are inferred. Tapestry and carpets are plain, and Raedecker's head and the bronze St Anne are left out, until a picture shows them clearly. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
+- Provence, inferred: the north side, and the walls beside the fireplace. No plate shows them. Four of the five salons stand empty; A45649S shows the table in the last.
+- Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.
+- The library of Reims behind the well (`src/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The yellow board of the Lyon fair and all lettering are in `src/signs/reims.ts`. The bronze goat on its plinth (A45402) is missing.
+- A45671S and A45672S show a gravel drive east of the Provence house. The city's ground picture has a lawn there.
+- Franche-Comté, inferred: the timbers of both long fronts, the doors of the hall and the screens of the terrace. No picture shows the inside, so the doors are shut and the terrace has no tables. A photograph of the front would settle them.
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: A45684S shows a painted garland beside the doors.
 - Belgium: the statue that stood at the entrance, and the ornament of the small openings below the frieze.
-- The figures at Poland, Sweden and the gate are stand-ins.
+- Kuna’s marble in the Polish court is cast from A45678S since 22 December 2026; her back is inferred ([log](../../log/2026-12-22-kuna-rytm.md)). The triton by the Swedish basin is cast from three plates since 22 December 2026; his back is inferred ([log](../../log/2026-12-22-sweden-triton.md)). The figures over the Swedish door are stand-ins.

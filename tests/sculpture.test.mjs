@@ -21,7 +21,8 @@ test('Each statue has its files, stands on its foot and closes', () => {
       assert.ok(Math.abs(min.y * metres) < 0.02, cast + ' floats')
       assert.ok((max.y - min.y) * metres < 8)
     }
-    assert.ok(near.index.count / 3 <= 40000 && far.index.count / 3 <= 5000)
+    // The two long dragons on the roof of Indochina carry the most.
+    assert.ok(near.index.count / 3 <= 90000 && far.index.count / 3 <= 10000, cast + ' is too fine')
   }
 })
 test('A damaged statue file is refused', () => {

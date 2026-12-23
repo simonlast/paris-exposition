@@ -7,16 +7,12 @@
    "photos/A45405.jpg",
    "sculpture/africa-fruit-normal.webp",
    "sculpture/africa-fruit-shade.webp",
-   "sculpture/africa-rose-north-normal.webp",
-   "sculpture/africa-rose-north-shade.webp",
-   "sculpture/africa-rose-south-normal.webp",
-   "sculpture/africa-rose-south-shade.webp",
+   "sculpture/africa-rose-normal.webp",
+   "sculpture/africa-rose-shade.webp",
    "sculpture/africa-serpent-north-normal.webp",
    "sculpture/africa-serpent-north-shade.webp",
    "sculpture/africa-serpent-south-normal.webp",
    "sculpture/africa-serpent-south-shade.webp",
-   "sculpture/africa-whale-normal.webp",
-   "sculpture/africa-whale-shade.webp",
    "sculpture/africa-elephant-normal.webp",
    "sculpture/africa-elephant-shade.webp",
    "sculpture/africa-hippo-normal.webp",
@@ -49,12 +45,10 @@
    "124"
   ],
   "files": [
-   "sculpture/africa-lion-normal.webp",
-   "sculpture/africa-lion-shade.webp",
    "sculpture/africa-signs-normal.webp",
    "sculpture/africa-signs-shade.webp"
   ],
-  "shows": "The east front of the West Africa pavilion with its lion and carved signs, and the white wall of Tunisia."
+  "shows": "The east front of the West Africa pavilion with its carved panels and signs, and the white wall of Tunisia."
  },
  "A45444S": {
   "supports": [
@@ -77,8 +71,12 @@
    "sculpture/asie-beast-shade.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-fret-mid-normal.webp",
@@ -109,8 +107,12 @@
    "sculpture/asie-beast-shade.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-fret-mid-normal.webp",
@@ -140,8 +142,12 @@
    "sculpture/asie-beast-shade.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-fret-mid-normal.webp",
@@ -174,8 +180,12 @@
    "sculpture/asie-beast-shade.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-fret-mid-normal.webp",
@@ -203,6 +213,15 @@
    "photos/A45488.jpg"
   ]
  },
+ "A45489": {
+  "supports": [
+   "19"
+  ],
+  "shows": "The western gallery from the path: its posts of grey marble with bronze bands, the walk, and the wine tower of Burgundy behind.",
+  "files": [
+   "paintings/gallery-posts.webp"
+  ]
+ },
  "A45494": {
   "supports": [
    "19",
@@ -215,7 +234,11 @@
    "37b"
   ],
   "files": [
-   "south/sevres.webp"
+   "south/sevres.webp",
+   "sculpture/nympheas-girl-normal.webp",
+   "sculpture/nympheas-girl-shade.webp",
+   "sculpture/nympheas-girl-tone.webp",
+   "sculpture/nympheas-girl.bin"
   ],
   "shows": "The south-west arch of the Jardin des Nymphéas square on. Every pale vein of its marble can be read."
  },
@@ -264,6 +287,15 @@
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
+  ]
+ },
+ "A45594S": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The French gallery looking south: its posts of red marble, the marble wall and the row of chairs.",
+  "files": [
+   "paintings/gallery-posts-east.webp"
   ]
  },
  "A45673S": {
@@ -392,6 +424,20 @@
   "files": [
    "paintings/pays-bas-east.webp",
    "paintings/pays-bas-west.webp"
+  ]
+ },
+ "A46160": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The court with Joseph Bernard’s dancers from the porch: its front, trellis piers, bench and fence, and the long porch to the north.",
+  "files": [
+   "paintings/bernard-left.webp",
+   "paintings/bernard-middle.webp",
+   "paintings/bernard-right.webp",
+   "paintings/bernard-plaque-west.webp",
+   "paintings/bernard-plaque-east.webp",
+   "paintings/bernard-post.webp"
   ]
  },
  "A46166S": {
@@ -570,6 +616,37 @@
    "paintings/salon-marble.webp"
   ]
  },
+ "A47065X": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The garden across a pool: the west hall, two urns, the cones and the wine tower."
+ },
+ "A47066": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The fountain and the east hall square on: two reliefs, the drawings on the tiles and the floor.",
+  "files": [
+   "south/sevres-floor.webp"
+  ]
+ },
+ "A47087S": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The fountain from the south-west, with three of its drawings and the round bed."
+ },
+ "A47088S": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases."
+ },
  "A47092S": {
   "supports": [
    "36"
@@ -583,7 +660,7 @@
    "124"
   ],
   "files": [
-   "paintings/tunis-court.webp",
+   "paintings/tunis-tiles.webp",
    "paintings/tunis-door.webp",
    "photos/A47100.jpg"
   ],
@@ -676,7 +753,10 @@
    "mural-theatre"
   ],
   "files": [
-   "paintings/theatre.webp"
+   "paintings/theatre.webp",
+   "sculpture/court-builder-normal.webp",
+   "sculpture/court-builder-shade.webp",
+   "sculpture/court-builder.bin"
   ]
  },
  "A47126S": {
@@ -983,6 +1063,16 @@
    "paintings/nus.webp"
   ]
  },
+ "A47660": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/algerie-hall.webp",
+   "photos/A47660.jpg"
+  ],
+  "shows": "Inside Algeria's hall: horseshoe arches, Cauvy's wall paintings, Berber rugs, showcases and the pierced lantern."
+ },
  "A47961S": {
   "supports": [
    "36"
@@ -1003,6 +1093,18 @@
    "paintings/classe-7-right.webp"
   ]
  },
+ "A47966S": {
+  "supports": [
+   "7",
+   "gate-or"
+  ],
+  "shows": "The same view at full size: both figures on the lawn, their plinths and the reliefs.",
+  "files": [
+   "sculpture/court-garland.bin",
+   "sculpture/court-garland-normal.webp",
+   "sculpture/court-garland-shade.webp"
+  ]
+ },
  "A47973": {
   "supports": [
    "14"
@@ -1011,13 +1113,21 @@
    "south/lifts.webp"
   ]
  },
+ "A47976": {
+  "supports": [
+   "36",
+   "37"
+  ],
+  "shows": "The street side of the west hall of Sèvres, the urns end on and the canopy of the diamond pavilion."
+ },
  "A47983": {
   "supports": [
    "7"
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
-   "paintings/classe-7-left.webp"
+   "paintings/classe-7-left.webp",
+   "paintings/court-plaster.webp"
   ]
  },
  "A48001S": {
@@ -1326,6 +1436,50 @@
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
+  ]
+ },
+ "pop-00159226": {
+  "type": "photograph",
+  "title": "French West Africa · from the north-east",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159226",
+  "licence": "Link only",
+  "shows": "East front and north side together, with horns, lamp and carved panels.",
+  "supports": [
+   "125"
+  ]
+ },
+ "pop-00159227": {
+  "type": "photograph",
+  "title": "French West Africa · panel with a whale",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159227",
+  "licence": "Link only",
+  "shows": "The carved whale beside the west door, close up.",
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "sculpture/africa-whale-normal.webp",
+   "sculpture/africa-whale-shade.webp"
+  ]
+ },
+ "pop-00159228": {
+  "type": "photograph",
+  "title": "French West Africa · panel with an ape",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159228",
+  "licence": "Link only",
+  "shows": "The carved ape and lizard beside the east door, close up.",
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "sculpture/africa-ape-normal.webp",
+   "sculpture/africa-ape-shade.webp"
   ]
  },
  "stephany-silk-aic": {

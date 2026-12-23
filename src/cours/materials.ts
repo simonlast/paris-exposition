@@ -144,22 +144,56 @@ const clots = [
   [47, 0.55, 0.62, 3000],
   [96, 0.6, 0.36, 7000],
 ] as const
-// Mud render thrown on and dragged with a trowel: short ragged ridges a few
-// centimetres long. One repeat covers 1.7 m. Mean height .245, as the lime scan.
+// Mud render laid on by hand in short dabs, dragged sideways and left ragged
+// (A45405 shows strokes of 3 to 8 cm). One repeat covers 1.7 m. Mean height
+// .245, as the lime scan.
 const daub = () =>
-  field(512, (u, v) => {
-    const a = u + 0.03 * (noise(u, v, 9, 9, 7) - 0.5),
-      b = v + 0.03 * (noise(u, v, 8, 10, 8) - 0.5)
-    const ridge = (nx: number, ny: number, salt: number) => {
-      const n = 1 - Math.abs(2 * noise(a + 1, b + 1, nx, ny, salt) - 1)
-      return n * n
+  slowField('daub', 1024, (u, v) => {
+    const a = u + 0.02 * (noise(u, v, 11, 11, 7) - 0.5) + 0.006 * (noise(u, v, 90, 90, 6) - 0.5),
+      b = v + 0.02 * (noise(u, v, 9, 12, 8) - 0.5) + 0.006 * (noise(u, v, 90, 90, 5) - 0.5)
+    let height = 0
+    for (const [nx, ny, share, tall, salt] of dabs) {
+      const x = a * nx,
+        y = b * ny,
+        i = Math.floor(x),
+        j = Math.floor(y)
+      for (let q = -1; q <= 1; q++)
+        for (let p = -1; p <= 1; p++) {
+          const c = ((i + p + nx) % nx) + salt,
+            r = (j + q + ny) % ny
+          if (hash(c, r + 300) > share) continue
+          const lean = 0.7 * (hash(c, r + 400) - 0.5),
+            size = 0.55 + 0.4 * hash(c, r + 700)
+          const dx = x - i - p - hash(c, r + 500),
+            dy = y - j - q - hash(c, r + 600) + lean * dx
+          const d = Math.hypot(dx, dy) / size
+          if (d < 1) height = Math.max(height, tall * (1 - d ** 2.4) * (0.6 + 0.4 * hash(c, r + 800)) * (0.85 + 0.5 * dy))
+        }
     }
-    const swell = noise(a + 1, b + 1, 15, 17, 9),
-      coarse = noise(a + 1, b + 1, 38, 41, 12),
-      drag = ridge(46, 52, 10),
-      grit = noise(u, v, 150, 150, 11)
-    const h = 0.28 * swell + 0.3 * coarse + 0.24 * drag * coarse + 0.2 * grit
-    return [h, 0.245 + 0.6 * (h - 0.42)]
+    const swell = noise(a + 1, b + 1, 13, 15, 9),
+      crust = noise(u, v, 70, 120, 12),
+      grit = noise(u, v, 230, 230, 11)
+    const h = 0.12 + 0.18 * swell + 0.42 * height + 0.14 * crust + 0.12 * grit
+    return [h, 0.245 + 0.85 * (h - 0.53)]
+  })
+// Cells across and up in one repeat, share that is filled, height, start of the dice.
+const dabs = [
+  [27, 41, 0.6, 1, 0],
+  [49, 73, 0.7, 0.75, 3000],
+  [97, 134, 0.65, 0.5, 7000],
+] as const
+// Smooth lime coat laid on with a steel float: wide shallow swells, the faint
+// edges of its strokes, and a few pinholes. One repeat covers 2.6 m.
+const floated = () =>
+  field(1024, (u, v) => {
+    const a = u + 0.04 * (noise(u, v, 5, 5, 21) - 0.5),
+      b = v + 0.04 * (noise(u, v, 5, 5, 22) - 0.5)
+    const swell = noise(a + 1, b + 1, 7, 8, 23) * 0.6 + noise(a + 1, b + 1, 17, 15, 24) * 0.4
+    const edge = (nx: number, ny: number, salt: number) => Math.max(0, 1 - 9 * Math.abs(noise(a + 1, b + 1, nx, ny, salt) - 0.5))
+    const stroke = edge(9, 23, 25) * noise(u, v, 11, 11, 26)
+    const pit = Math.max(0, noise(u, v, 210, 210, 27) - 0.93) * 6
+    const h = 0.7 * (swell - 0.5) + 0.09 * stroke + 0.05 * noise(u, v, 180, 180, 28) + 0.035 * noise(u, v, 61, 97, 29) - 0.2 * pit
+    return [0.5 + h, 0.245 + 0.2 * h]
   })
 // Diamond leading, in blue.
 function leading() {
@@ -220,15 +254,21 @@ const shades = `
     float joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,d),.2,smoothstep(.012,.04,wide));
     float near=1.-smoothstep(.02,.07,wide);
     kiln=mix(vec4(.5),kiln,near);
+    // Bricks of asbestos cement come out of one mould: pale, even, with a grey joint.
+    bool moulded=tone.x>0.;
     // Hand-made bricks: most run from pink to orange, some are burnt blue-brown.
     vec3 fired=diffuseColor.rgb*(.74+.52*kiln.x)*mix(vec3(1.),vec3(1.12,.98,.8),kiln.y)
       *mix(vec3(1.),vec3(.97,.94,1.1),kiln.z);
     fired*=mix(1.,.62,smoothstep(.84,.97,kiln.w)*near);
     fired*=1.+1.3*rough.x+.6*(texture2D(map,vMapUv*.8).g-.245);
     vec3 lime=mix(diffuseColor.rgb*.75,vec3(.4,.355,.3),.6);
+    if(moulded){
+      fired=diffuseColor.rgb*(.95+.1*kiln.x)*mix(vec3(1.),vec3(1.02,1.,.965),kiln.y)*(1.+.5*rough.x+.35*(texture2D(map,vMapUv*.8).g-.245));
+      lime=diffuseColor.rgb*tone.x;
+    }
     diffuseColor.rgb=mix(fired,lime,joint);
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
-    diffuseColor.rgb*=1.1-.26*stain;
+    diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
     bed=(-.0045*joint+.004*rough.x+.0016*kiln.z)*near;
   }
   if(finish==1){
@@ -238,10 +278,11 @@ const shades = `
     float cloud=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.13).r;
     // Exhibition plaster of one season. Faint runs below the copings
     // and a thin splash line, never the grime of a standing street.
+    // Limewash shows no runs, only soft patches: tone.y trades one for the other.
     float wall=1.-smoothstep(.4,.8,vUp);
     float splash=wall*(1.-smoothstep(0.,.42+.3*cloud,vSite.y));
-    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*wall*(run-.35)-.09*(cloud-.35);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
+    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*(1.-tone.y)*wall*(run-.35)-(.09+.1*tone.y)*(cloud-.35);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*(.75-.6*tone.y));
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
   // Thrown mortar dries in patches, washes out below the eaves and takes up
@@ -252,6 +293,15 @@ const shades = `
     float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.7,vSite.y*.06)).r;
     float foot=1.-smoothstep(.05,.55+.9*damp,vSite.y);
     diffuseColor.rgb*=tone.x+tone.y*coat;
+    // The light comes from above, so each clot of a deep coat shades the wall under it.
+    // The sky alone would leave it flat.
+    // A second coat at another scale keeps the repeat of the map out of sight.
+    vec2 over_=vec2(vMapUv.x*.73+vMapUv.y*.11,vMapUv.y*.73-vMapUv.x*.11)+.37;
+    float turn=smoothstep(.3,.46,damp);
+    float here=mix(texture2D(map,vMapUv).g,texture2D(map,over_).g,turn);
+    float above=mix(texture2D(map,vMapUv+vec2(0.,.013)).g,texture2D(map,over_+vec2(0.,.011)).g,turn);
+    float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
+    diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(relief-1.2,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
@@ -328,8 +378,25 @@ const shades = `
     float touched=vColor.a*2.-1.;
     float smear=texture2D(weather,vSite.xz*1.7+vSite.y*vec2(1.3,.7)).r-.35;
     float grime=max(0.,-touched);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.27,.25),grime*clamp(.85+smear,0.,1.));
-    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched),.16,1.);
+    // Pale oak soon shows where it was opened: brown streaks of open pores that run
+    // for a hand's length, silver flecks across them, and skin and cloth darkening
+    // what is used most. Bog oak is too black for any of it.
+    float timberGloss=0.;
+    float blond=smoothstep(.12,.32,vColor.g)*step(vMapUv.y,7.5)*(1.-sawn);
+    if(blond>0.){
+      vec2 run=vec2(tree.x,flat0?tree.z:tree.y)+id*vec2(3.1,1.7);
+      float fineness=1.-smoothstep(.0012,.006,px);
+      float streak=texture2D(weather,run*vec2(.55,17.)).r-.35,thread=texture2D(weather,run*vec2(1.7,61.)+.3).r-.35;
+      float fleck=smoothstep(.62,.8,texture2D(weather,run.yx*vec2(5.,9.)+.7).r);
+      float brown=clamp(.46+1.9*streak+2.2*thread*fineness+.9*drift,0.,1.);
+      diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.18,1.14,1.09),vec3(.50,.40,.30),brown),blond);
+      timberGloss=blond*.13;
+      diffuseColor.rgb*=1.+.16*blond*fleck*fineness;
+      float held=max(0.,touched)*clamp(.45+1.6*smear,0.,1.);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.60,.49),.8*blond*held);
+    }
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.24,.21,.19),grime*clamp(.9+smear,0.,1.));
+    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched)-timberGloss,.16,1.);
     // A summer of shoes on the parquet: grit walked in from the garden lies as a
     // grey film across all blocks alike, thinnest where most feet pass, with
     // scratches of hobnails in it. A block never lies quite level with the next.
@@ -347,11 +414,11 @@ const shades = `
         vec2 c=fract(g)-.5;
         // Curved a little, tapering to both ends.
         float off=abs(c.y-.5*(dice1.x-.5)-1.1*(dice1.y-.5)*c.x-1.6*(dice1.z-.5)*c.x*c.x)/31.;
-        float half1=.0007*(1.-4.*c.x*c.x)*step(.45,dice1.w);
+        float half1=.0007*(1.-4.*c.x*c.x)*step(.68,dice1.w);
         score=max(score,(1.-smoothstep(half1,half1+.0006+px,off))*step(.0001,half1)*(.4+.6*dice1.x));
       }
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.185,.168,.142)*(.8+.6*fine),film*(1.-.55*grime));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.24,.20),.7*score*seen);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.150,.128,.099)*(.8+.6*fine),film*(1.-.95*grime));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.24,.20),.6*score*seen*smoothstep(.22,.5,patch1));
       timberRough=clamp(timberRough+.42*film-.06+.2*score*seen,.2,1.);
       laid=vec3(fract(id*53.)-.5,0.,0.)*.012+vec3(0.,0.,fract(id*97.)-.5)*.022;
     }
@@ -458,7 +525,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
               vec3 pu=dFdx(-vViewPosition),pv=dFdy(-vViewPosition);
               float uu=dot(du,du),uv0=dot(du,dv),vv=dot(dv,dv),det=max(uu*vv-uv0*uv0,1e-20);
               float a=dot(du,timberSlope),b=dot(dv,timberSlope);
-              normal=normalize(normal-(pu*(vv*a-uv0*b)+pv*(uu*b-uv0*a))/det);
+              // A thin offcut can lose one of its two directions to rounding.
+              if(det>1e-3*uu*vv) normal=normalize(normal-(pu*(vv*a-uv0*b)+pv*(uu*b-uv0*a))/det);
             }`,
           )
           .replace(
@@ -487,10 +555,16 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
+  const limewash = render(0.385, 0.75, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.75, 0.9] })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
   const stucco = finish(
     { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
     { roughness: 0.95 },
+  )
+  // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.
+  const spatter = finish(
+    { kind: 'thrown', map: pebbles(), scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
+    { roughness: 0.96 },
   )
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
@@ -560,12 +634,17 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
   const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
   const brick = finish({ kind: 'brick' }, { roughness: 0.9 })
+  // Pale bricks of asbestos cement, as on Guimard's town hall. The tone is that of the joint.
+  const cladding = finish({ kind: 'brick', tone: [0.6, 0] }, { roughness: 0.88 })
   return packed({
     brick,
+    cladding,
     plaster,
+    limewash,
     roughcast,
     mud,
     stucco,
+    spatter,
     stone,
     wood,
     oak,

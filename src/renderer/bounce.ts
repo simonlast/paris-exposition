@@ -43,8 +43,18 @@ let first = site
 // A room with hallways is wide only between two points along x. The court
 // beside them is outside, and must not take light from the room.
 const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
-  'Polish painted hall': { from: -2.75, to: 7.85, neck: 1.9, end: 13.2 },
+  'Polish painted hall': { from: -3.88, to: 6.14, neck: 1.8, end: 8.93 },
 }
+// Rooms without a front wall. Between these two depths their own light gives way
+// to that of the street, and a wall further out belongs to the street alone.
+const fronts: Record<string, [number, number]> = {
+  'Passage of Tunisia': [2.4, 3.44],
+  'Porch of Algeria': [0.3, 1.16],
+  'Porch of West Africa': [2.3, 3.1],
+}
+// Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
+// from the middle, though still inside the square block of probes.
+const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
   'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.87,4.06),d.xz/vec2(3.87,4.06))<1.',
@@ -52,18 +62,46 @@ const shapes: Record<string, string> = {
   'Gallery of the Collectionneur': 'd.x<7.42&&d.z<2.3&&(d.x<4.8||d.z<-.4)',
 }
 const within = (name: string) => {
+  if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
   if (shapes[name]) return shapes[name] + '&&'
   const hall = halls[name]
   if (!hall) return ''
   const { from, to, neck, end } = hall
   return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
 }
-// How far the middle of each side stands from the centre of a lantern, where the
-// traced grid still holds an older size, and the seven parts it is taken in.
+// A house whose box also holds its own fronts, porches and court. Only what faces the air
+// inside its walls takes light from the room, and over its ceiling only what stands in the
+// six-sided drum. The outline is in the frame of the box. A point counts by the walls to its right.
+type Inside = { ceiling: number; drum: { at: number[]; apothem: number }; outline: number[][] }
+const enclosed = (house: Inside | undefined, box: string) => {
+  if (!house) return ''
+  const { ceiling, drum, outline } = house
+  const walls = outline.flatMap(([a, b], i) => {
+    const [c, d] = outline[(i + 1) % outline.length]
+    if (Math.abs(b - d) < 1e-6) return []
+    return `if((q.y<${b.toFixed(4)})!=(q.y<${d.toFixed(4)})&&q.x<${a.toFixed(4)}+(q.y-${wrapped(b)})*${wrapped((c - a) / (d - b))}) inside=!inside;`
+  })
+  return `
+    if(${box}){
+      vec3 o=n;
+      o.xz=turn*o.xz;
+      vec2 q=d.xz+o.xz*.1-vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
+      // Skirtings and floors end on the very line of the wall.
+      q-=normalize(q)*.1;
+      if(d.y+o.y*.1>${ceiling.toFixed(2)}) inside=max(abs(q.y),abs(q.x)*.866+abs(q.y)*.5)<${(drum.apothem + 0.1).toFixed(2)};
+      else {
+        inside=false;
+        q+=vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
+        ${walls.join('\n        ')}
+      }
+    }`
+}
+const wrapped = (v: number) => (v < 0 ? `(${v.toFixed(5)})` : v.toFixed(5))
+// How far the middle of each side stands from the centre of a lantern, and the seven parts it is taken in.
 // `beam` is the inner edge and the underside of the beams that carry it, which keep
 // the light off the top of the walls.
 const opening: Record<string, { radius: number; beam: [number, number] }> = {
-  'Polish painted hall': { radius: 3.16, beam: [3.2, 4.78] },
+  'Polish painted hall': { radius: 2.99, beam: [3.02, 4.52] },
 }
 const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
   const a = (i * Math.PI) / 3
@@ -74,19 +112,22 @@ const rooms = grid.rooms
     const a = (r.turn * Math.PI) / 180,
       from = first
     first += r.slices
+    const box = `abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}`
     const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
     return `
   {
     vec3 d=p-${vec(r.at)};
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
-    if(${within(r.name)}abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
+    bool inside=true;${enclosed((r as { inside?: Inside }).inside, box)}
+    if(inside&&${within(r.name)}${box}){
       vec3 m=n;
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
-      edge=1.;
-      roomAir=1.;
+      ${fronts[r.name] ? `street=smoothstep(${fronts[r.name].map((v) => v.toFixed(2)).join(',')},d.z);` : ''}
+      edge=mix(1.,edge,street);
+      roomAir=1.-street;
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
     }
   }`
@@ -179,7 +220,8 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
   cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
   // Rooms hold their faint light, sky included, several times brighter.
-  float lift=1.;${rooms}
+  float lift=1.,street=0.;
+  vec3 streetAt=cellAt;${rooms}
   vec3 uvw=cellAt/${vec([nx, ny, nz])};
   vec4 a=texture(bounceColour,uvw);
   a.rgb*=sqrt(lift);
@@ -198,7 +240,15 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   walls*=1.-.75*above.y;
   // Lacquer in the darkest corner still shows a glint.
   mirrored=.06+.94*clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
-  return vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
+  vec4 light=vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
+  if(street>0.){
+    uvw=streetAt/${vec([nx, ny, nz])};
+    a=texture(bounceColour,uvw);
+    toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;
+    open=(texture(skyAxis,uvw).xyz-.50196)*2.;
+    light=mix(light,vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,n)),clamp(a.a+dot(open,n),0.,1.)),street);
+  }
+  return light;
 }
 `
 export const openSky = vec(grid.sky)

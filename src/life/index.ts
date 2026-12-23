@@ -2,7 +2,7 @@
 // the shared painted batches of kit.ts, and thinned with distance there.
 import * as T from 'three'
 import { grow } from '../bedding.ts'
-import { bush, conifer, globe, sow } from '../gardens.ts'
+import { bush, globe, sow } from '../gardens.ts'
 import { beam, placement, relief } from '../kit.ts'
 import { eastern, turf } from '../lambertSites.ts'
 import { groundHeight } from '../model.ts'
@@ -24,6 +24,7 @@ import {
 } from './sites.ts'
 import { tallLamp } from '../honour/street.ts'
 import { crate, kiosk, tub, trough, whiteBench } from './stands.ts'
+import { stackedChair } from './stacked.ts'
 import { chest } from './street.ts'
 
 const forms = {
@@ -31,9 +32,10 @@ const forms = {
   folded: foldedChair,
   iron: (seed: number) => ironChair(false, seed),
   arm: (seed: number) => ironChair(true, seed),
+  stacked: stackedChair,
 }
 // Three slatted chairs with their own boards, stains and rust stand in turn.
-const makes = { slat: 3, folded: 2, iron: 2, arm: 1 }
+const makes = { slat: 3, folded: 2, iron: 2, arm: 1, stacked: 3 }
 // Weathering differs from chair to chair.
 const wear = [0xffffff, 0xe9e2d6, 0xf4e6d0, 0xd9d2c6, 0xfff2dc, 0xcfc6b8, 0xefe9e2]
 const spot = new T.Vector3()
@@ -67,9 +69,20 @@ export function life() {
     const soil = y + size * 0.93
     // Young cypresses left to grow, feathery and pointed. A47096S has daylight
     // between the boughs, and the thin one shows its stem.
-    if (plant === 'conifer') conifer(x, z, (z > 145 ? 0.235 : 0.17 + 0.02 * Math.sin(z * 9)) * (top - soil + y), top - soil + y, soil)
-    else if (plant === 'fir')
-      grow('spruce', [{ x, y: soil, z, size: 0.34, height: (top - soil + y) / 6, turn: x * 7 + z }])
+    if (plant === 'conifer') {
+      const h = top - soil + y
+      grow('plume', [
+        {
+          x,
+          y: soil,
+          z,
+          size: ((z > 145 ? 0.26 : 0.19 + 0.02 * Math.sin(z * 9)) * h) / 1.5,
+          height: h / 6,
+          turn: 3 * x + z,
+        },
+      ])
+    } else if (plant === 'fir')
+      grow('plume', [{ x, y: soil, z, size: 0.36, height: (top - soil + y) / 6, turn: x * 7 + z }])
     else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {
@@ -79,7 +92,18 @@ export function life() {
     globe(x + 0.02, z - 0.015, width, head, y + top - head)
   }
   for (const { x, z, facing } of signposts)
-    relief('life-signpost', signpost, x, turf(x - eastern.x, z - eastern.z) - 0.04, z, 1, 1, 1, 0xffffff, facing - 180)
+    relief(
+      'life-signpost',
+      signpost,
+      x,
+      turf(x - eastern.x, z - eastern.z) - 0.04,
+      z,
+      1,
+      1,
+      1,
+      0xffffff,
+      facing - 180,
+    )
   for (const { x, z, turn } of bellLamps) tallLamp(x, z, groundHeight(x, z), turn)
   for (const { x, z } of tables)
     relief('life-table', cafeTable, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, x * 70)
@@ -103,6 +127,6 @@ export function life() {
       k.facing - 180,
     )
   // On the terrace beside the porch of Belgium, A47136S.
-  relief('life-bench', whiteBench, 22.4, 0.02, -144.3, 1, 1, 1, 0xffffff, 90)
-  relief('life-bench', whiteBench, 21.45, 0.7, -124, 1, 1, 1, 0xffffff, 174)
+  relief('life-bench', whiteBench, 22.7, 0.02, -140, 1, 1, 1, 0xffffff, 90)
+  relief('life-bench', whiteBench, 21.75, 0.7, -119.7, 1, 1, 1, 0xffffff, 174)
 }

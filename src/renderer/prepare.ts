@@ -19,6 +19,8 @@ function sort(scene: T.Scene, opening: View) {
     far: T.Object3D[] = []
   scene.traverse((o) => {
     if (!(o instanceof T.Mesh)) return near.push(o)
+    // Its shape comes after opening.
+    if (o.userData.late) return far.push(o)
     if (o instanceof T.InstancedMesh) {
       // An empty pool is a level of detail the opening view may not need.
       if (!o.count) return far.push(o)
@@ -54,7 +56,7 @@ function compile(
 }
 
 // Compile the surfaces of the opening view. The promise settles when they can
-// be drawn, with a function that compiles the others. Call that after the first
+// be drawn, with a function that compiles the others and sends the pictures. Call that after the first
 // frame: the driver works through its queue in order, and the first frame would
 // wait for programs it does not draw. A visitor who turns at once may wait for
 // one of them, but nobody waits for them all.
@@ -66,19 +68,37 @@ export async function prepareSurfaces(
 ) {
   if (!opening) {
     await renderer.compileAsync(scene, camera)
-    return () => {}
+    return async () => {}
   }
   // A program also depends on the kind of target it draws to.
   const target = renderer.getRenderTarget()
   const { near, far } = sort(scene, opening)
   await compile(renderer, scene, camera, near)
-  return () => {
+  return async () => {
     const bound = renderer.getRenderTarget()
     renderer.setRenderTarget(target)
     const rest = compile(renderer, scene, camera, far)
     renderer.setRenderTarget(bound)
-    void rest.then(() => settle(renderer)).then(() => sendPictures(renderer, scene))
+    await rest
+    await settle(renderer)
+    await sendPictures(renderer, scene)
   }
+}
+
+// Something that joins the scene later. `target` is of the kind it will be drawn to.
+export async function prepareLate(
+  renderer: T.WebGLRenderer,
+  scene: T.Scene,
+  camera: T.Camera,
+  target: T.WebGLRenderTarget,
+  object: T.Object3D,
+) {
+  const bound = renderer.getRenderTarget()
+  renderer.setRenderTarget(target)
+  const ready = compile(renderer, scene, camera, [object])
+  renderer.setRenderTarget(bound)
+  await ready
+  finishReady(renderer)
 }
 
 // Linking is not the end. The first uniform lookup checks the driver's log and

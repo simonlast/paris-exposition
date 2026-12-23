@@ -25,13 +25,15 @@ export function stock(atlas) {
   function part(finish, region, { both = false, tint = 1, fill = 0, frame } = {}) {
     const r = uvs[region]
     if (!r) throw Error('No print ' + region)
-    const g = { p: [], uv: [], index: [], both, tint, fill, finish }
+    const g = { p: [], uv: [], index: [], shade: [], both, tint, fill, finish }
     return {
       g,
-      v(x, y, z, s, t) {
+      // shade darkens one point, as in the hollow of a fold.
+      v(x, y, z, s, t, shade = 1) {
         const p = V(x, y, z)
         if (frame) p.applyMatrix4(frame)
         g.p.push(p)
+        g.shade.push(shade)
         const m = 0.5 / 2048
         g.uv.push(r[0] + m + pong(s) * (r[2] - 2 * m), r[1] + m + pong(t) * (r[3] - 2 * m))
         return g.p.length - 1
@@ -50,7 +52,10 @@ export function stock(atlas) {
     const rows = []
     for (let j = 0; j <= ny; j++) {
       rows.push([])
-      for (let i = 0; i <= nx; i++) rows[j].push(o.v(...at(i / nx, j / ny), ...uv(i / nx, j / ny)))
+      for (let i = 0; i <= nx; i++) {
+        const [x, y, z, , , shade] = at(i / nx, j / ny)
+        rows[j].push(o.v(x, y, z, ...uv(i / nx, j / ny), shade))
+      }
     }
     for (let j = 0; j < ny; j++)
       for (let i = 0; i < nx; i++) o.f(rows[j][i], rows[j + 1][i], rows[j + 1][i + 1], rows[j][i + 1])
@@ -318,7 +323,11 @@ export function stock(atlas) {
           )
           const light = Math.min(
             1,
-            (0.16 + 0.98 * (g.fill + (1 - g.fill) * open(p, m))) * g.tint * relief(m, g.finish) * 0.84,
+            (0.16 + 0.98 * (g.fill + (1 - g.fill) * open(p, m))) *
+              g.tint *
+              g.shade[i] *
+              relief(m, g.finish) *
+              0.84,
           )
           normal[k * 4 + 3] = Math.round(light * 127)
           uv.set([Math.round(g.uv[2 * i] * 65535), Math.round((1 - g.uv[2 * i + 1]) * 65535)], k * 2)

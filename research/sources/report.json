@@ -164,9 +164,19 @@
   "licence": "Non-commercial · Cnum",
   "shows": "J. Droz, architect. Frescoes by Marret and Maurice Denis, altarpiece by Desvallières, glass by Hébert-Stevens after Denis.",
   "supports": [
-   "120"
+   "120a"
   ],
-  "image": "photos/cnum/CNAM-II-25.jpg"
+  "image": "photos/cnum/CNAM-II-25.jpg",
+  "files": [
+   "paintings/eglise-denis.webp",
+   "paintings/eglise-face.webp",
+   "paintings/eglise-side.webp",
+   "paintings/eglise-side-east.webp",
+   "paintings/eglise-angel.webp",
+   "paintings/eglise-mary.webp",
+   "paintings/eglise-ceiling.webp",
+   "paintings/eglise-altar.webp"
+  ]
  },
  "CNAM-II-26": {
   "type": "plate",
@@ -420,6 +430,20 @@
    "112"
   ],
   "image": "photos/cnum/CNAM-II-65.jpg"
+ },
+ "CNAM-II-69": {
+  "type": "plate",
+  "title": "Pavillon de l'Autriche",
+  "maker": "Rapport général, vol. II, pl. LXIX",
+  "date": "1925",
+  "archive": "Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr",
+  "link": "https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0225",
+  "licence": "Non-commercial · Cnum",
+  "shows": "Josef Hoffmann, architect. The covered way across the court.",
+  "supports": [
+   "63"
+  ],
+  "image": "photos/cnum/CNAM-II-69.jpg"
  },
  "CNAM-II-70": {
   "type": "plate",

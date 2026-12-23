@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Masonry } from './quayStone.ts'
-import { northApron, northReturn } from './model.ts'
+import { northApron, northReturn, underTerraces } from './model.ts'
 
 // The 1900 plan and IGN sections agree on a curved return, three sloping
 // runs and two landings. Tread counts and stone profiles are estimates.
@@ -79,7 +79,9 @@ export function northeast(scene: T.Scene, mat: T.Material) {
     }
   }
   facing(head, back, end, back)
-  facing(end, back, end, -0.33)
+  // Nearer the river the platform runs on below the terrace of the Japanese restaurant,
+  // whose fence stands over this edge.
+  facing(end, back, end, underTerraces.back)
 
   // Continuous closed cheek at the outer edge of the flights. Keep the
   // sill, cap and step ends in contact through both changes in pitch.
@@ -166,13 +168,9 @@ export function northeast(scene: T.Scene, mat: T.Material) {
   }
   post(47.6, top)
   rail(head, end, 0, 0, () => back, 1, false)
-  s.block(end, -0.25, -back / 2, 0.54, 1.15, back, 0.022, 0.79)
-  s.block(end, 0.89, -back / 2, 0.67, 0.16, back, 0.022, 0.94)
   s.block(head, -0.25, -back, 0.66, 1.42, 0.7, 0.019, 0.82)
-  for (const d of [0, back]) {
-    s.block(end, -0.21, -d, 0.76, 1.24, 0.76, 0.013, 0.79)
-    s.block(end, 1, -d, 0.86, 0.17, 0.86, 0.019, 0.94)
-  }
+  s.block(end, -0.21, -back, 0.76, 1.24, 0.76, 0.013, 0.79)
+  s.block(end, 1, -back, 0.86, 0.17, 0.86, 0.019, 0.94)
   const mesh = s.finish(scene, mat)
   mesh.name = 'Northeast landing'
   mesh.position.z = -56

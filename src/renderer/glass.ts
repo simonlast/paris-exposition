@@ -31,13 +31,17 @@ type Sheet = {
 const stepped = 0.6
 // Pixels across, below which a window is a glint of plain daylight.
 const least = 5
+// Twice the most that a pane leans, in radians. See `tilt` in the shader.
+const astray = 0.0092
 const samples = { ...viewTarget, resolveDepthBuffer: false }
 
 const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
   mat4 m=modelMatrix*instanceMatrix;
   at=(m*vec4(position,1.)).xyz;
-  flatN=mat3(m)*normal;
+  // Some bays are squeezed to fit between their piers. A slanted pane then turns,
+  // and its normal does not follow the matrix that places it.
+  flatN=mat3(cross(m[1].xyz,m[2].xyz),cross(m[2].xyz,m[0].xyz),cross(m[0].xyz,m[1].xyz))*normal*sign(determinant(mat3(m)));
   st=uv;
   // Silvered glass carries a 1 at each corner. Clear panes leave it out.
   coat=silver;
@@ -273,6 +277,8 @@ export type WindowUpdate = {
   light: string
   /** Draw every reflection afresh, as for a photograph. */
   still: boolean
+  /** The scene has just opened. Reflections in small, distant windows can wait. */
+  opening?: boolean
   hidden?: (box: T.Box3) => boolean
 }
 export function windowMirrors(sheets: Sheet[]) {
@@ -303,7 +309,7 @@ export function windowMirrors(sheets: Sheet[]) {
     for (const p of panes) spread(p.corners, fold, s.held, box)
     return Math.max(-box.min.x, -box.min.y, box.max.x, box.max.y) < 1
   }
-  return ({ renderer, scene, eye, frustum, light, still, hidden }: WindowUpdate) => {
+  return ({ renderer, scene, eye, frustum, light, still, opening, hidden }: WindowUpdate) => {
     frame++
     const { width, height } = renderer.domElement
     const from = v.setFromMatrixPosition(eye.matrixWorld).clone()
@@ -324,15 +330,19 @@ export function windowMirrors(sheets: Sheet[]) {
         corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
       behind(eye, s.normal, s.offset, mirror)
       clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-      // Waves and tilts look a little past the edge.
-      const margin = 0.012
+      // Waves and tilts turn a ray by up to `astray`, so it looks a little past
+      // the edge of its pane, and past the edge of the screen.
+      const lens = eye.projectionMatrix.elements
+      reach.set(astray * (lens[0] + 1 / lens[0]), astray * (lens[5] + 1 / lens[5]))
+      low.set(-1, -1).sub(reach)
+      high.set(1, 1).add(reach)
       const part = new T.Box2(),
         parts: T.Box2[] = []
       for (const p of panes) {
         const one = new T.Box2()
         spread(p.corners, fold, clip, one)
-        one.min.subScalar(margin).max(low)
-        one.max.addScalar(margin).min(high)
+        one.min.sub(reach).max(low)
+        one.max.add(reach).min(high)
         if (one.isEmpty() || one.max.x - one.min.x < 1e-6 || one.max.y - one.min.y < 1e-6) continue
         parts.push(one)
         part.union(one)
@@ -365,7 +375,7 @@ export function windowMirrors(sheets: Sheet[]) {
       .filter((j) => !j.must)
       .sort((a, b) => b.age * b.pixels ** 0.5 - a.age * a.pixels ** 0.5)
     const must = jobs.filter((j) => j.must)
-    const due = [...must, ...waiting.slice(0, must.length ? 1 : 2)]
+    const due = [...must, ...waiting.slice(0, opening ? 0 : must.length ? 1 : 2)]
     for (const { s, box, pixels, parts } of due) {
       behind(eye, s.normal, s.offset, mirror)
       // Between two windows of a row stands a wall. Skip what only it could show.
@@ -400,8 +410,9 @@ export function windowMirrors(sheets: Sheet[]) {
   }
 }
 const corner3 = new T.Vector3(),
-  low = new T.Vector2(-1, -1),
-  high = new T.Vector2(1, 1)
+  low = new T.Vector2(),
+  high = new T.Vector2(),
+  reach = new T.Vector2()
 
 const copy = new T.Mesh(
   new T.PlaneGeometry(2, 2),

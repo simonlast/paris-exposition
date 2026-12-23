@@ -391,8 +391,8 @@ function plinth() {
     }
     parts.push(slab(0, y + h - 0.02, 0, w, 0.02, d, 0xe4dfd2))
   }
-  block(2 * garden.plinth, 2 * garden.foot, 0, 1.93, 3)
-  block(2.0, 1.95, 1.93, 0.2, 12)
+  block(2 * garden.plinth, 2 * garden.foot, 0, 1.68, 3)
+  block(2.0, 1.95, 1.68, 0.45, 12)
   return fuse(...parts)
 }
 
@@ -410,8 +410,7 @@ function court() {
         box(out * 1.72, 0.62, -0.35, 1.42, 0.05, 1.26, pave)
       }
     })
-  // Platform and four risers in every gap, climbing toward the garden.
-  box(0, 0, 0, 3 * pitch, floor, 2 * back, pave)
+  // Four risers in every gap, climbing toward the garden.
   for (const s of both)
     for (const i of [-1, 0, 1])
       for (let k = 1; k < 4; k++) {
@@ -426,64 +425,6 @@ function court() {
           k % 2 ? 0xeee8dc : pave,
         )
       }
-  // The basin reads 3.8 m across in the air photograph.
-  relief(
-    'sevres-fountain',
-    () => {
-      const glaze = (x: number, y: number) => mix(0xb9bfae, 0x6d7a6b, 1.4 * noise(x * 7, y * 6) - 0.2)
-      const dark = turned(
-        [
-          [1.02, 0.29],
-          [0, 0.292],
-        ],
-        32,
-        0x26302a,
-      )
-      const g = fuse(
-        vase(
-          [
-            [1.25, 0],
-            [1.25, 0.32],
-            [1.2, 0.36],
-            [1.05, 0.36],
-            [1.02, 0.28],
-          ],
-          32,
-          0xe5dccb,
-        ),
-        dark,
-        vase(
-          [
-            [0.3, 0.25],
-            [0.22, 0.5],
-            [0.16, 0.8],
-            [0.3, 0.94],
-            [0.72, 1.08],
-            [0.75, 1.13],
-            [0.68, 1.12],
-            [0.2, 1.04],
-            [0.12, 1.3],
-            [0.32, 1.44],
-            [0.33, 1.48],
-            [0.08, 1.46],
-            [0.06, 1.68],
-            [0, 1.72],
-          ],
-          28,
-          glaze,
-        ),
-      )
-      g.name = 'glazed-fountain'
-      return g
-    },
-    0,
-    floor,
-    0,
-    1.28,
-    1.1,
-    1.28,
-    0xffffff,
-  )
 }
 
 export function sevres(p: Place): boolean {
@@ -492,7 +433,7 @@ export function sevres(p: Place): boolean {
     sevresTerrace()
     sevresFlags()
   } else if (p.ref === '37b') sized(fit.scale, nympheas)
-  else if (p.ref === '37') sevresHall(p.x > 0 ? 1 : -1, flowers)
+  else if (p.ref === '37') sevresHall(p.x > 0 ? 1 : -1)
   else if (p.ref === '18') appliedArts()
   else return false
   return true

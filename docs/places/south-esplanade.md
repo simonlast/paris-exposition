@@ -21,20 +21,28 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
 | Collectionneur (19) | Centre line x -25.13, garden front z 324.2. A45494 and A47981S fix it to the basin and the wine tower; the air photograph has it 2 m farther south. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-0.87, 1.79) |
 | Domed pavilion (38) | (47.6, 266.1), octagon of 8.2 m, 11.1 m high. A45501S and A47981S |
-| Vacherot's garden | Centre (-26.63, 335.79), paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
-| Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart. Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
-| Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
+| Vacherot's garden | Centre (-25.4, 336.3), from A45549S and A45578S solved together and the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
+| Two flag masts of the Sèvres garden | (29.2, 296.3), 15 m, and (10, 259.4), 10.45 m. No flag stands on the roof by the Martel trees, see [flags](../../crafts/flags.md) |
+| Avenue lamps | Two rows that are not mirrored. West: x -12.6 to -12.3, z 316.7 to 440.8, about 31.1 m apart. East: x 11, z 314.3 to 438.4 (A45504S, A45582, air photograph). 8.7 to 8.9 m high, lanterns 1.3 m north and south of the post. `lampLine` in `avenueLamps.ts` |
+| Cour des Métiers | Walk 0.36 m, strip round the hedges 0.09 m, three steps between them at 9.8 to 11.5 m from the middle. Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
+| Lalique fountain | (-1.15, 491.4), 13.7 m high, sixteen tiers and 128 figures. Pool 15 m across its flats, grass out to 19.5 m inside a thin iron edging (17.8 toward the avenue), round pavement with its kerb 10.6 m from the centre |
+| Axis of the court | x -1.15, the middle between the kerbs of the avenue. Everything round the fountain is mirrored about it (`axis` in courtSites.ts) |
+| Mulhouse | (-26, 353.1), 9.7 m high before its scale of 1.05. Aerial of 24 May with A45578S and A45549S. Its west half and roof pattern follow pc-esplanade-night |
 | Pavillon Lalique (10) | 19.9, 470.8, turned 43 degrees, floor 0.449. Hall 8.95 square inside, 5.9 high; dining room behind it, 8.6 by 5.8. From the plan of the report (sheet 13), A46182S and plate EAL 22, solved apart and agreeing. `gardenPavilionSites.ts` |
-| Lalique fountain | (-0.1, 490.8), 13.3 m high, pool 12.8 across inside an iron-edged octagon of 15.7 |
-| Mulhouse | (-26, 353.1), 9.7 m high before its scale of 1.05. Aerial of 24 May with A45578S and A45549S |
-| Vacherot's garden | (-26.63, 335.79), pergolas 7.65 m from its centre. A45514, A47055S, A47058S |
+| Vacherot's garden | (-25.4, 336.3), pergolas 7.9 m from its centre. A45549S, A45578S, A45514, A47055S, A47058S |
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
-| Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved on 24 corners. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
+| Museum (13), Fontaine (12), Art et Décoration (11) | Middles (-26, 432.1), (23.65, 431.8) and (-26.2, 467.1), three octagons 16.1 m across. Vertical air photograph less the lean of their height, and pc-esplanade-night |
+| Gardens I.97 bis and I.55 bis | South of the museum and of Fontaine, in `jardinSites.ts`. Plans II and III and A-144_0047. No plate shows flowers there, so the beds are plain grass |
+| Number 42 | Fins from x 10.7 to 14.2 at z 200.75, 206.05 and 211, house to x 20, a lower block to 23.3 and a terrace to 24.4 whose parapet climbs in steps (A45532S), wings on both sides, a low walled yard to x 30.4 with a round bay in the north. Garden kerb and all sizes in `number42Sites.ts` |
+| Seen from the wine tower | pc-esplanade-night, pc-bridge-end-night and pc-esplanade-night-2 look south, north and north east from the terrace of the north west tower. They fix roofs over the whole esplanade. [What they show](../../log/2026-12-22-from-the-wine-tower.md) |
+| Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved again on 20 corners after the court moved. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
 
 ## Methods
 
+- To place a building between known ones, lay outlines on `plan-1925.jpg` and push each point away from (62, 353) by its height / 2200 of its distance. Mulhouse, Lyon and the museum meet it within 30 cm.
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
+- The names on Nancy and Roubaix (`src/signs/provinces.ts`) and the lines over the class 7 door (`src/signs/classe.ts`) stay with their buildings, each letter between measured edges.
 - Real stone, mosaic and carving are lifted from photographs into one picture, `public/south/gallery.webp`, by `tools/gallery_marble.py`.
 - `tools/esplanade_lifts.py` does the same for Roubaix, Nancy and the Diamantaires' workshop, into `public/south/lifts.webp`. Pieces are placed with `lift()` in `lifts.ts`.
 - The marble of the Jardin des Nymphéas (37b) is traced from A45501S by `tools/sevres_marble.py` into `public/south/sevres.webp`. `sevresMarble.ts` lays it on the arches and the low wall, and also makes their kerb, steps and chain. Wall 44 cm high, slabs 4.5 cm thick with a dark beaded channel between them. See [the log](../../log/2026-12-22-sevres-marble.md).
@@ -43,13 +51,16 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - `tools/pavilion_panels.py` squares up a wall panel through a fitted camera. `tools/plate_fit.py` solves cameras and sizes together.
 - Pavilion 18 has four narrow slated arms about a hub at x 25.1, z 314.2: 7.5 m high at the ends and 9.5 m in the middle. The west and east gables stand 8.4 m from the hub, the north face 9.2 m behind the plot's middle. A47971S, A46722S and the air photograph were read together. The north and east walls are inferred.
 - The first eastern court ends in a plain gable with a door between two niches (`plainEnd` in `longGallery.ts`). The eave balls are white on both sides.
-- The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S.
+- The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S. To measure there, redraw the plates square on or from above; in A47983 take the lawn 17 cm higher than it is built.
+- The southern western court is that of Joseph Bernard's dancers (`bernardCourt.ts`, places in `bernard` in `towerSites.ts`). A46160 gives its front and porch, the air photograph the four hedges. The dancers and two small pictures come from `tools/bernard_court.py`. Its porch edge has round tiles and no roses.
+- The gallery's walk passes through framed doorways beside each wine tower's porch (A46163S). They are the wings in `wineTower.ts`.
 - The free posts of the western courts stand at x -46.1, the wall of the halls at -45.47.
 - After adding or moving a building run `tools/bounce.mjs`, `tools/bounce.py`, `npm run shelter` and `tools/groundZones.mjs`.
 - Large Albert-Kahn scans sit behind the `data-url` on the museum's document page.
 - Plan II of the official report (plate 0013, 1:400) gives true sizes at this end. Photographs taken in one closed place give shape but not size: the Cour des Métiers was fitted 10% too large until the plan was laid over it.
 - `courtSites.ts` keeps the fitted numbers and two frames that carry them to true metres. Draw inside `solved()` in `court.ts`, and scale a camera the same way.
 
+- The grey posts of the western gallery carry stone lifted from A45489 by `tools/gallery_posts.py`. Posts 6 and 5 and the court post behind 6 show their own slabs on the south face, so keep their numbering. The red posts of the eastern one come from `tools/gallery_east_posts.py`.
 - The galleries repeat every 6.36 m, so a camera can be a whole bay out and still fit the posts. Check it against the end of the wall and a pavilion opposite.
 - The polished marble mirrors the walk in its shader, `galleryPolish.ts`. If a front opposite moves or changes height, change it there too.
 - The esplanade slab has a square hole for Vacherot's garden (`landscape.ts`). `groundHeight` knows the floor, steps and lawns through `courtFloor()`.
@@ -59,8 +70,13 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 
 - Everything is 1.19 times the size of the first fit. The wine tower in A46215S and the vertical air photograph agree on it within half a metre. `fit` in `src/south/sevresSites.ts` turns the first fit's numbers into metres.
 - Middle of the court (-0.8, 266.1). Rows of urns 23.2 m apart, urns 10.47 m apart. Middle of the round basin (-0.8, 294.0).
-- The halls are eight-sided, 19.9 by 15.8 m, their short ends bowed, middles 19.5 m either side of the axis. Fascia 4.96 to 6.02 m, a projecting ledge under it, reeded plaster to 2.95 m, no windows. `src/south/sevresHalls.ts`.
-- Between urns and beds runs a row of square piers 2.07 m apart with chains and clipped evergreen. The sign in the middle gap reads "Manufacture nationale de Sèvres, entrée par le pavillon de droite".
+- Basin roses: `roseClump`, three rows of young roses, each tied to its own stick, in stone frames with real soil. A45492.
+- The halls are eight-sided, 19.9 by 15.8 m, their short ends bowed, middles 19.9 m either side of the garden's middle. The fascia with its ledge runs from 4.4 to 5.6 m, no windows. Each has a mouth 3 m wide between reeded walls, an oval relief 4.2 m either side and a blue vase before it. `src/south/sevresHalls.ts`.
+- Inside (`src/south/sevresGarden.ts`, sizes in `sevresSites.ts`), from A45505, A47065X, A47066, A47087S and A47088S: floor 0.62 m up; rows of ribbed piers 9.14 m either side of the middle, 2.09 m apart, with stud-link chains; four L-shaped pools with blue tiled rims, each round a cone of box; low seats with stepped ends, each end with a small pointed head; raised walks beside them. The whole garden is the same on both sides of one middle, 0.17 m south of that of the urns. The vertical air photograph shows this to about 10 cm, and four cameras (A45505, A47066, A47087S, A47088S) agree with it. The sign in the middle gap reads "Manufacture nationale de Sèvres, entrée par le pavillon de droite".
+- Bouchard's fountain: a cross 4.12 m across, in a round bed of the same size, five rounded steps on every arm, a bowl of 1 m. The figures on the tiles are drawn, not carved. Three drawings are traced by `tools/sevres_figures.py` and serve the eight faces.
+- The floor is one picture of a quarter of the mosaic (`tools/sevres_floor.py`), laid four times. It took the place of 200,000 triangles.
+- Fronts of the halls: mouth 2.95 m wide and as high as the wall, reeded fields of 1.76 m that turn into it, then a smooth wall with a round relief, 1.5 by 2.16 m, 4.08 m either side of the mouth. Max Blondat's children: fire and water in the east, air and earth in the west (`src/south/blondat.ts`). The west mouth lies 0.43 m to one side. A blue vase stands on a post before each relief.
+- Animals on the bases by the walks (`src/south/sevresAnimals.ts`): the ram in the south-west (A47088S) and a curled animal in the north-east (A47066, A47087S). The other two repeat them.
 - Tricolours at (10, 259.4), 11 m high, and at (29.2, 296.3), 15 m high. Avenue lamps at (27.3, 287.5) and (-30.2, 288.2).
 - The northeast wine tower stands at z 295.7. The porch of the gallery runs on to it over the last 2 m.
 - Wikimedia Commons serves the plates marked S at 1920 pixels, twice the size we had: change `960px` to `1920px` in the address.
@@ -69,17 +85,23 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 
 The order to take these in is in [the record](../../critique/views/south-esplanade.md).
 
+- The painting in the north gable of the long western hall. Only its upper left part is known, from pc-esplanade-night.
+- Copenhagen's roofs, the height of the bridge arcade and the place of Lalique against the views from the wine tower.
 - Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
 - Pavillon Lalique: the child statue on each marble table and the four white reliefs over the doors of the dining room wait for the statue threads; plain panels stand in their place. The plaster of the glass ceiling is one body baked by `tools/lalique/ceiling.py` from lines read off A46182S; correct a line there and bake again. Inferred: the ceiling within 2.2 m of its middle, the rose where the ribs meet, the roof light, the dining room from outside, the backs of the wings. The showcases stand empty, because no plate shows what they held. The great vase shows the room through its own material, `src/south/laliqueGlass.ts`: it holds the brightness of the hall as fixed numbers in `behind()`, to be scaled when the light there changes.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees stand in `martelTrees.ts`. The lowest tier and the far sides are inferred.
 - Christofle and Baccarat: the north end, the back, the walled bed behind it and the rooms are inferred or missing. The hall had a fountain chandelier by Baccarat under the dome; it can't be entered yet. Most lines of the two craftsmen's lists can't be read.
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
-- Differences from the air photograph, not yet built: the dome of Fontaine, Mulhouse 17 m wide.
+- Wine towers: A45522S, A45504S and A47957S each want them 1.5 to 4 % taller, more toward the top. Ours are still 29.7 m to the top of a cap.
+- Nancy's low wing toward the avenue stands about 1 m too far west in A45504S.
+- A45522S: chairs, urn and kerb all lie 1.4 times too near for an eye at 1.54 m, though lamps, tower and Mulhouse fit. The camera may have stood on something.
 - The domed pavilion (38): its name, the north and east fronts and the room behind the glass. The hut with a flat roof at (47.6, 277) in A47981S and A45501S.
-- A45505 is solved: camera (7.06, 257.47), eye 2.37, yaw 205.31, pitch -0.78, roll 0.29, fov 36.16, shift 0.074. It looks across the inside of the Sèvres garden. Missing there: a pool with a blue tiled rim, three reclining stone figures, a stepped white fountain with green coping, clipped box in moulded pots, a tiled floor.
-- Sèvres, west face of the east hall: a round relief of about 0.9 m beside the porch (A47981S).
-- Sèvres: the rooms are still closed (A47071, A47072). The tiled relief on the cut corner of the east hall (A45583S) and the blue globes behind the far arches (A45520S) are not built. The porch doors are inferred.
+- Garden of Sèvres (A45505): the statue in the porch of the west hall; the near seat in A47065X is longer than ours. The south-west corner is mirrored.
+- Sèvres, from the three plates of September: not built: water lilies, the brown border round each cone, the sign in its place.
+- Sèvres, street fronts: built from A47976, which shows the northern half of the west hall's. The drawing in the oval can't be read (it matches none of Blondat's other four), so the disc is plain. The other half and the east hall repeat it, inferred. No plate shows a room behind, so the doors are shut.
+- Not placed yet, seen in A47976 and A47065X with cameras solved on Sèvres alone: the canopy of the diamond pavilion starts 5 degrees further left than ours, La Maîtrise stands about 1 m further left, and the northwest wine tower about 3 m to the right and 2.5 m higher. The kerb runs in a curve 3 to 5 m out from the west hall, and ours hugs it.
+- Sèvres: the rooms are still closed (A47071, A47072). The tiled relief on the cut corner of the east hall (A45583S) is not built. The porch doors are inferred.
 - Copenhagen: the robed statue and the king's bust follow outlines only, the plates are too coarse for faces. The name on the north pavilion, its goods and the way from the terrace to the shops are inferred. What grows in the beds before them is a guess.
 - Goldscheider's front windows (`goldscheiderWindow.ts`): the two domed lamps and the round jar follow A47970. The pale figure beside them, about 73 cm high with one arm raised, cannot be identified and is too coarse to copy, so its place is empty. A surviving piece by another sculptor stood there until 22 December and was taken out, because nothing puts it in this window. The dark shapes at both ends of the left window are left out, and the room behind is inferred.
 - Roofs of plots 1 to 19 against the air views.
@@ -89,10 +111,17 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Collectionneur: the porches to the west. The flowers of the garden are named from their shape and tone.
 - Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
+- Studium Louvre (A45506, A45551, A46181X): the porch is 3 m deep, chairs are drawn at their own size inside the scaled group, and the clipped balls were placed through their middles, because their feet give other places in each photograph.
+- Beds of the Cour des Métiers (A47172, A47173): the golden band runs all the way round, and the dark red inside is about twice as high. Avenue beds by Mulhouse (A45549S, A45578S): heads crowd towards the hedge, lobelia between the leaves. See [the log](../../log/2026-12-22-avenue-and-court-beds.md).
 - Lyon was solved on 22 December from A45578S, A47957S, A45503S and A45488 with the air photograph: centre (-26.3, 392.6), 16.3 by 50.2 m, walls 4.96 m. It stands 2 m west of where plan III has it, as Mulhouse does. Those four plates put the avenue lamps near z 344.5, 377, 409 and 441. See [the log](../../log/2026-12-22-lyon.md).
-- Plan III against ours, still to move: plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2).
+- Plan III against ours, still to move: the northeast wine tower z 295.8, long pool (-2, 294.1).
 - Theatre and library: only the faces toward the street are photographed (pc-esplanade-day). The doors on the other sides, their hoods and mouldings are inferred. A tall round arch stands beside the library there and is missing here.
 - La Douce France: four pillars carried carved figures. Ours are plain until a close photograph is found.
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.
 - The canopy ceiling of the court is too orange. The plates show cream.
 - French gallery: what A45557S and A45595S still show and the scene lacks is listed in [the log](../../log/2026-12-22-french-gallery.md).
+- Cour des Métiers: jars at 10.46 units on the diagonal, pedestal tops at 0.76, garden cameras 1.75 m (A47125S) and 2.17 m (A47172) up, solved together. See [the log](../../log/2026-12-22-court-ceiling-and-steps.md).
+- Lyon: urns 3.08 m apart from z 386.45 northwards, panels 2.97 m apart, camera of A47957S 1.91 m up. See [the log](../../log/2026-12-22-lyon-front-close-up.md).
+- Mulhouse, the room behind the front: only what A47222 shows, which is panelling, a far window, a pale curtain and a pile of striped cloth.
+- To check, from the plates of Sèvres solved on 22 December (`2a714951`): in A47976 the glass canopy of the Diamond pavilion begins about 5 degrees further left than ours, its octagonal lamp hangs lower and further left, and La Maîtrise stands about 1 m further left. In A47065X the northwest wine tower stands about 3 m further right and 2.5 m taller, unless that camera is at fault.
+- Collectionneur, Joseph Bernard's frieze: the State ordered it for the fair as an enlargement of his marble of 1913 (Musée d'Orsay RF 3514, [Joconde](https://pop.culture.gouv.fr/notice/joconde/000SC010061)). The whole composition can be read in A45579S, A46723S and the front elevation in La Construction moderne. The dancers in `bernard.ts` are still ours. A cast of 1925 in the Musée d'Art moderne de Paris is [photographed under CC0](https://commons.wikimedia.org/wiki/File:Paris_8e_-_Petit_Palais_-_Exposition_Le_Paris_de_la_modernit%C3%A9_-_La_Danse_(Joseph_Bernard).jpg).

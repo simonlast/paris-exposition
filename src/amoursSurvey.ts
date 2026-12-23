@@ -2,9 +2,10 @@ import type { Match } from './matches.ts'
 import { groundHeight } from './model.ts'
 
 // A47104S. See research/bridge-survey/amours-close.py. The rail and
-// gangway remain estimates. Only the opening crowns and lamps enter the fit.
-const x = -100.9093644,
-  z = 66.4388642
+// gangway remain estimates. The opening crowns, the bridge
+// lamps and the stone edge of the quay enter the fit.
+const x = -104.6944145,
+  z = 66.7872878
 export const survey: (Match & { scope: string })[] = [
   {
     id: 'A47104S',
@@ -15,12 +16,12 @@ export const survey: (Match & { scope: string })[] = [
     x,
     z,
     y: 1.72,
-    eye: -3.8990196 - groundHeight(x, z),
-    yaw: 57.6336447,
-    pitch: -0.7300732,
-    roll: -0.5356986,
-    fov: 35.4397389,
-    shift: -0.1110528,
+    eye: -3.9228482 - groundHeight(x, z),
+    yaw: 58.5300724,
+    pitch: 1.0845802,
+    roll: -0.7799186,
+    fov: 34.6021427,
+    shift: -0.1628531,
     aspect: 2560 / 1900,
   },
 ]

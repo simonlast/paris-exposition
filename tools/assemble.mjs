@@ -3,7 +3,6 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
-import { linaStock } from './linaStock.mjs'
 import { displays } from './storefront/stock.mjs'
 
 // Files it reads besides code, for whoever keeps the result.
@@ -21,7 +20,7 @@ export async function assemble(mod) {
   T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
   const { streetMaterials } = await mod('streetMaterials')
   const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  const finishes = await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats), displays)
+  const finishes = await streetMaterials(Promise.resolve(coats), displays)
   const { decodeGilding } = await mod('gilding')
   const forms = decodeGilding(await read('gilding'))
   globalThis.window = {}

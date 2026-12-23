@@ -2,13 +2,16 @@ import layers from './layers.json' with { type: 'json' }
 import { quaySettsGLSL, crossingGLSL, chart, footwayGLSL } from './layout.ts'
 
 // Mean albedo of each surface in linear light. The scans supply grain and
-// stone-to-stone variation. The plates supply the overall tone.
+// stone-to-stone variation. The plates supply the overall tone. Dust and
+// stones stay neutral here, because dust.ts tones them together.
 const albedo = {
   asphalt: [0.328, 0.314, 0.286],
   gravel: [0.44, 0.396, 0.326],
   sand: [0.44, 0.389, 0.308],
   setts: [0.29, 0.268, 0.236],
   granite: [0.45, 0.436, 0.402],
+  dust: [0.4, 0.4, 0.4],
+  stones: [0.4, 0.4, 0.4],
 }
 type Layer = keyof typeof albedo
 const vec = (v: number[]) => `vec3(${v.map((n) => n.toFixed(4)).join(',')})`
@@ -18,8 +21,8 @@ export const layer = (name: Layer) => names.indexOf(name)
 // The scans on their own, for ground beyond the site.
 export const scanPars = `
 uniform highp sampler2DArray groundColour, groundRelief;
-const float tileMetres[5]=float[5](${names.map((n) => layers[n].metres.toFixed(2)).join(',')});
-const vec3 tileTint[5]=vec3[5](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
+const float tileMetres[${names.length}]=float[${names.length}](${names.map((n) => layers[n].metres.toFixed(2)).join(',')});
+const vec3 tileTint[${names.length}]=vec3[${names.length}](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
 `
 
 export const groundPars = `
@@ -32,9 +35,9 @@ vec3 zoneAt(vec2 p){
   vec2 uv=(p-vec2(${chart.x.toFixed(1)},${chart.z.toFixed(1)}))/vec2(${(chart.width * chart.cell).toFixed(1)},${(chart.height * chart.cell).toFixed(1)});
   vec3 z=textureLod(zoneMap,uv,0.).rgb*${chart.range.toFixed(1)};
   z.xy=z.xy*2.-${chart.range.toFixed(1)};
-  // Past the chart its last column runs on. The drive of the Cours-la-Reine
-  // ends before the ring of the Porte de la Concorde.
-  z.x=mix(z.x,8.,smoothstep(314.,322.,p.x)*step(p.y,0.));
+  // Past the chart its last column runs on. North of the river the road ends
+  // before the pay desks of the Porte de la Concorde.
+  z.x=mix(z.x,8.,smoothstep(326.,327.7,p.x)*step(p.y,0.));
   // West of it lies open ground, without the walls that stand at its edge.
   z.z=mix(8.,z.z,smoothstep(${(chart.x - 2).toFixed(1)},${(chart.x + 1).toFixed(1)},p.x));
   return vec3(z.x,min(z.y,quaySetts(p)),z.z);

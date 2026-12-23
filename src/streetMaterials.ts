@@ -1,12 +1,9 @@
 import { Pictures } from './renderer/pictures.ts'
 import { tetardDoor } from './tetard.ts'
-import { cabinetFinishes } from './pleyelDisplay.ts'
-import stageURL from './pleyel-sky.png?url'
 import veneerURL from './rosewood.webp?url'
 import { renderStatic } from './renderer/staticBatches.ts'
 import { skyChart } from './renderer/sky.ts'
 import diningURL from './dining-field.webp?url'
-import { loadPalette } from './palette.ts'
 import type { ProbeLayout } from './renderer/probeAtlas'
 import acropoleURL from './acropole.webp?url'
 import bannerURL from './banner.webp?url'
@@ -39,6 +36,18 @@ import cecilURL from './cecil.bin?url'
 import cecilPrintsURL from './cecil.webp?url'
 import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
+import beckerURL from './becker.bin?url'
+import linaURL from './lina.bin?url'
+import linaPrintsURL from './lina.webp?url'
+import beckerPrintsURL from './becker.webp?url'
+import reineURL from './reine.bin?url'
+import dumasURL from './dumas.bin?url'
+import dumasPrintsURL from './dumas.webp?url'
+import siegelURL from './siegel.bin?url'
+import siegelPrintsURL from './siegel.webp?url'
+import reinePrintsURL from './reine.webp?url'
+import pleyelURL from './pleyel.bin?url'
+import pleyelPrintsURL from './pleyel.webp?url'
 import herbstURL from './herbst.bin?url'
 import herbstPrintsURL from './herbst.webp?url'
 import kissURL from './kiss.bin?url'
@@ -54,6 +63,12 @@ import {
   enamelFinishes,
   cecilFinishes,
   jourdainFinishes,
+  beckerFinishes,
+  linaFinishes,
+  pleyelFinishes,
+  reineFinishes,
+  siegelFinishes,
+  dumasFinishes,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -92,18 +107,31 @@ import { archChart, archTile } from './galleryOrnament.ts'
 import { pomoneReceiver } from './walkProbes.ts'
 
 export async function streetMaterials(
-  stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
     Record<
-      'simultane' | 'weil' | 'emailles' | 'max' | 'batik' | 'herbst' | 'cecil' | 'jourdain' | 'kiss',
+      | 'simultane'
+      | 'weil'
+      | 'emailles'
+      | 'max'
+      | 'batik'
+      | 'herbst'
+      | 'cecil'
+      | 'jourdain'
+      | 'becker'
+      | 'lina'
+      | 'pleyel'
+      | 'reine'
+      | 'siegel'
+      | 'dumas'
+      | 'kiss',
       ReturnType<typeof loadStock>
     >
   > = {},
 ) {
   const loader = new Pictures()
-  async function image(name: string, color = true) {
-    const map = await loader.loadAsync('./bridge/' + name + '.jpg')
+  async function image(name: string, color = true, whole = false) {
+    const map = await loader.loadAsync('./bridge/' + name + '.jpg', undefined, true, whole)
     if (color) map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     return map
@@ -154,12 +182,12 @@ export async function streetMaterials(
     fasciaRelief,
     diningField,
     veneer,
-    stageSky,
     facade,
     galleryStone,
     brickwork,
     liftwork,
     sevresVeins,
+    sevresTiles,
     simultane,
     weil,
     emailles,
@@ -168,6 +196,11 @@ export async function streetMaterials(
     herbst,
     cecil,
     jourdain,
+    becker,
+    pleyel,
+    siegel,
+    dumas,
+    reine,
     kiss,
     castNormals,
     castTone,
@@ -186,14 +219,15 @@ export async function streetMaterials(
     loader.loadAsync(casePrintsURL),
     loader.loadAsync(caseObjectsURL),
     groundTextures(),
-    image('skies'),
+    // The light of the sky is measured from it.
+    image('skies', true, true),
     loader.loadAsync(acropoleURL),
     image('Marble006'),
     image('Marble006-roughness', false),
     image('SurfaceImperfections001', false),
     image('Metal032', false),
     loader.loadAsync('./bridge/oak.webp'),
-    stock,
+    displays.lina ?? loadStock(loader, linaURL, linaPrintsURL, 'Lina Mouton', linaFinishes),
     loader.loadAsync(linaSkyURL),
     loader.loadAsync(fanSkyURL),
     loader.loadAsync(deckSkyURL),
@@ -206,12 +240,12 @@ export async function streetMaterials(
     loader.loadAsync(fasciaReliefURL),
     loader.loadAsync(diningURL),
     loader.loadAsync(veneerURL),
-    loader.loadAsync(stageURL),
     coats,
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
     loader.loadAsync('./south/lifts.webp'),
     loader.loadAsync('./south/sevres.webp'),
+    loader.loadAsync('./south/sevres-floor.webp'),
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
@@ -220,6 +254,11 @@ export async function streetMaterials(
     displays.herbst ?? loadStock(loader, herbstURL, herbstPrintsURL, 'Herbst', herbstFinishes),
     displays.cecil ?? loadStock(loader, cecilURL, cecilPrintsURL, 'Cécil', cecilFinishes),
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
+    displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
+    displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
+    displays.siegel ?? loadStock(loader, siegelURL, siegelPrintsURL, 'Siégel', siegelFinishes),
+    displays.dumas ?? loadStock(loader, dumasURL, dumasPrintsURL, 'Dumas', dumasFinishes),
+    displays.reine ?? loadStock(loader, reineURL, reinePrintsURL, 'Reine', reineFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -236,6 +275,26 @@ export async function streetMaterials(
   for (const map of [mosaicFloor, roomCloth]) {
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
+  }
+  sevresTiles.colorSpace = T.SRGBColorSpace
+  sevresTiles.anisotropy = 8
+  sevresTiles.wrapS = T.RepeatWrapping
+  const sevresFloor = new T.MeshStandardMaterial({
+    map: sevresTiles,
+    bumpMap: sevresTiles,
+    bumpScale: 1.2,
+    roughness: 0.62,
+  })
+  // The joints are a few millimetres deep. Three keeps a bump equally steep at any
+  // distance, so from above every joint would glint: let it flatten with the pixel.
+  sevresFloor.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <bumpmap_pars_fragment>',
+      T.ShaderChunk.bumpmap_pars_fragment.replace(
+        'return vec2( dBx, dBy );',
+        'return vec2( dBx, dBy ) * min( 1., .0009 / max( length( fwidth( vBumpMapUv ) ), 1e-6 ) );',
+      ),
+    )
   }
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -255,14 +314,18 @@ export async function streetMaterials(
   stucco.aoMapIntensity = 0.32
   // What the shader leaves of the paint, for the light bake. Copies inherit it.
   stucco.userData.shade = 0.76
-  stucco.onBeforeCompile = function (this: T.Material, s) {
-    s.uniforms.charted = { value: this === relief }
+  // `render` is one for the cement render of the bridge shops, which stood in
+  // the weather, and zero for the limestone of everything else.
+  const limewash = (render: number) => (s: T.WebGLProgramParametersWithUniforms) => {
+    s.uniforms.charted = { value: false }
+    s.uniforms.render = { value: render }
     s.vertexShader =
-      'uniform bool charted;\n' +
+      'uniform bool charted;varying vec3 onWall;\n' +
       s.vertexShader.replace(
         '#include <uv_vertex>',
         `
    #include <uv_vertex>
+   onWall=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
    vec3 span=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
    // Only the relief carries vertex colours. Its fixed casting chart
    // keeps steep adjacent faces on one axis across the entire triangle.
@@ -276,7 +339,7 @@ export async function streetMaterials(
       )
     s.uniforms.wear = { value: facade.wear }
     s.fragmentShader =
-      'uniform sampler2D wear;\n' +
+      'uniform sampler2D wear;uniform float render;varying vec3 onWall;\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -286,16 +349,40 @@ export async function streetMaterials(
      // Coats of limewash dry unevenly over metres of wall.
      float coat=2.*texture2D(wear,vMapUv*.095).g-1.;
      diffuseColor.rgb*=1.+coat*vec3(.75,.84,.96);
+     if(render>0.) {
+       // Metres along the wall and above the crown of the pavement.
+       vec2 run=vec2(onWall.x+onWall.z,onWall.y);
+       float up=run.y-max(0.,.981-.0085*abs(onWall.z)-.00016*onWall.z*onWall.z);
+       // The day's work of one plasterer, and patches made good later.
+       float broad=2.*texture2D(wear,run*vec2(.071,.093)).g-1.;
+       float patchy=2.*texture2D(wear,run*.29+.37).g-1.;
+       // Rain runs down in thin lines, wetter and darker towards the foot.
+       float drip=2.*texture2D(wear,vec2(run.x*.83,run.y*.031)).g-1.;
+       float fine=2.*texture2D(wear,vec2(run.x*2.9+.4,run.y*.06)).g-1.;
+       float soil=drip+.7*fine+.4*patchy;
+       float splash=exp(-max(0.,up)*(3.1-6.*patchy));
+       vec3 stain=vec3(.8,1.,1.25);
+       diffuseColor.rgb*=1.+.9*broad+.7*patchy;
+       diffuseColor.rgb*=max(vec3(.5),1.+min(0.,1.6*soil)*stain);
+       diffuseColor.rgb*=1.-.34*splash*stain;
+     }
     `,
       )
   }
+  const limestone = stucco.clone()
+  limestone.onBeforeCompile = limewash(0)
+  // In A47154 the sunlit wall gives two thirds of the light of the dry road and
+  // little more than half that of a white awning.
+  stucco.color.setRGB(0.6, 0.603, 0.6)
+  stucco.normalScale.multiplyScalar(1.7)
+  stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
   // the same limestone texture, visibility field and dielectric lighting.
   const jambStone = stucco.clone()
-  const stoneFinish = stucco.onBeforeCompile.bind(stucco)
+  const stoneFinish = limewash(1)
   jambStone.customProgramCacheKey = () => 'carved-stone'
-  jambStone.onBeforeCompile = (s, r) => {
-    stoneFinish(s, r)
+  jambStone.onBeforeCompile = (s) => {
+    stoneFinish(s)
     s.vertexShader =
       'attribute float honed;varying float polish;\n' +
       s.vertexShader.replace(
@@ -335,7 +422,10 @@ export async function streetMaterials(
     )
   }
   const relief = stucco.clone()
-  relief.onBeforeCompile = stucco.onBeforeCompile
+  relief.onBeforeCompile = (s) => {
+    stoneFinish(s)
+    s.uniforms.charted.value = true
+  }
   relief.vertexColors = true
   relief.shadowSide = T.DoubleSide
   // Blend the geometry and lighting of the carved surfaces before the
@@ -343,8 +433,8 @@ export async function streetMaterials(
   // reuse only these. The shadow pass retains the original depth mesh.
   const fold = relief.clone()
   fold.customProgramCacheKey = () => 'carved-grid'
-  fold.onBeforeCompile = (s, r) => {
-    stoneFinish(s, r)
+  fold.onBeforeCompile = (s) => {
+    stoneFinish(s)
     s.uniforms.charted.value = true
     s.vertexShader =
       'attribute float handoff;attribute vec2 collapse;attribute vec4 target;\n' +
@@ -603,8 +693,8 @@ export async function streetMaterials(
     true,
   )
   const plain = relief.clone()
-  plain.onBeforeCompile = (s, r) => {
-    stoneFinish(s, r)
+  plain.onBeforeCompile = (s) => {
+    stoneFinish(s)
     s.vertexShader = s.vertexShader.replace(
       '#include <color_vertex>',
       'vColor=vec4(instanceColor*color.x,1.);',
@@ -815,6 +905,14 @@ export async function streetMaterials(
    vNormalMapUv=uv*vec2(.28,2.5);
   `,
     )
+    // Sun soaks through the canvas, so its underside glows for whoever stands below.
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `
+   #include <emissivemap_fragment>
+   totalEmissiveRadiance+=diffuseColor.rgb*.42*smoothstep(0.,.5,-inverseTransformDirection(normal,viewMatrix).y);
+  `,
+    )
   }
   scans.maps = groundMaps
   const kerb = mineral(groundMaps, front, 'edge')
@@ -851,8 +949,8 @@ export async function streetMaterials(
   }
   const probes = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
-      exposure: 0.68,
-      blur: 0.89,
+      exposure: 0.4,
+      blur: 3.4,
       fade: true,
       receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
@@ -871,11 +969,8 @@ export async function streetMaterials(
     dumas: pane,
     transom: pane,
     tetard: pane,
-    becker: pane,
     emailles: pane,
     simultane: pane,
-    siegel: pane,
-    lina: pane,
     max: pane,
     batik: pane,
   }
@@ -898,6 +993,11 @@ export async function streetMaterials(
     herbst,
     cecil,
     jourdain,
+    becker,
+    pleyel,
+    siegel,
+    dumas,
+    reine,
     kiss,
     linaSky,
     fanSky,
@@ -916,18 +1016,19 @@ export async function streetMaterials(
     brick,
     lifts,
     sevres: sevresMarble(sevresVeins),
+    sevresFloor,
     amber: cathedralGlass(),
     valance,
     enamel,
     inlay,
     soffitPaint,
-    pleyel: cabinetFinishes(stone, bronze, veneer, stageSky),
     centralSoffit: {
       overhead: pavementReturn(stucco),
       plain: pavementReturn(stone),
       floral: pavementReturn(soffitPaint),
     },
     stucco,
+    limestone,
     bareRoom,
     displayCase,
     paving,
@@ -1017,7 +1118,8 @@ export function showcase(
     vec3 ripple=.00031*vec3(sin(p.y*9.+p.z),cos(p.x*15.+p.y*7.),sin(p.z*11.));
     vec3 r=reflect(eye,normalize(n+ripple));
     float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
-    vec3 col=textureCube(env,(p+r*d-centre)*vec3(cubeX,1.,1.),blur).rgb;
+    // A fixed level, not a bias: close to, a bias still shows the texels.
+    vec3 col=textureLod(env,(p+r*d-centre)*vec3(cubeX,1.,1.),blur).rgb;
     col*=exposure;
     float light=dot(col,vec3(.21,.72,.07));
     float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);

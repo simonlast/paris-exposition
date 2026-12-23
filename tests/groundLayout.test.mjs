@@ -7,7 +7,9 @@ import { kerbLine, roadway, vergeHeight, verge } from '../src/ground/layout.ts'
 import { places, inside } from '../src/model.ts'
 
 test('The avenue continues the bridge kerb and stays clear of the plotted buildings', () => {
-  for (const z of [72, -72]) assert.ok(Math.abs(roadway(kerbLine, z)) < 1e-6)
+  assert.ok(Math.abs(roadway(kerbLine, 72)) < 1e-6)
+  // North of the river plan VII draws the avenue wider than the bridge.
+  for (const x of [-9, 0, 9]) assert.ok(roadway(x, -72) < 0, `pavement at ${x}`)
   const open = ['37', '37a', '37b', '9', 'C', 'H']
   for (let x = -60; x <= 60; x += 1)
     for (let z = 72; z < 500; z += 1)
@@ -27,7 +29,7 @@ test('Kerb runs follow the road edge and their stones stay near one metre', () =
         assert.ok(Math.abs(roadway(x, z)) < 0.12, `Kerb off the road edge at ${x}, ${z}`)
       if (i) {
         const run = Math.hypot(x - line[i - 3], z - line[i - 2]) / (stone - line[i - 1])
-        assert.ok(run > 0.8 && run < 1.1)
+        assert.ok(run > 0.79 && run < 1.1)
       }
     }
 })

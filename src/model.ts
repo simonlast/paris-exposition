@@ -1,3 +1,5 @@
+import { petitHeight, petitHit } from './petit/plan.ts'
+import { plazaHit } from './plazaPlan.ts'
 import { boutiqueHeight } from './south/brickSites.ts'
 import { copenhagenHeight } from './south/copenhagenSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
@@ -25,8 +27,20 @@ import {
   northBollard,
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
-import { quayHit, quayLevel } from './albert/quay.ts'
+import { quayHit, towerLevel } from './albert/quay.ts'
+import { mairieLevel } from './albert/mairiePlan.ts'
+import { pharmacieLevel } from './albert/pharmaciePlan.ts'
+import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
+import { sabotierLevel } from './albert/sabotierPlan.ts'
+import { tousLevel } from './albert/tousPlan.ts'
+import { egliseLevel } from './albert/eglisePlan.ts'
+import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
+import { level as clubLevel } from './outer/clubPlan.ts'
+import { danemarkLevel } from './outer/danemarkPlan.ts'
+import { autricheLevel } from './outer/autrichePlan.ts'
+import { greceLevel } from './outer/grecePlan.ts'
+import { yougoslavieLevel } from './outer/yougoslaviePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
@@ -34,7 +48,9 @@ import { africa } from './albert/africaPlan.ts'
 import { asie } from './albert/asiePlan.ts'
 import { colonial } from './albert/colonialPlan.ts'
 import { maghreb } from './albert/maghrebPlan.ts'
+import { bankHeight, bankHit, reach } from './albert/quayPlan.ts'
 import { hall } from './albert/hallPlan.ts'
+import { boatHeight } from './boats/decks.ts'
 import { gatesHit } from './gates/plan.ts'
 import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
@@ -162,8 +178,8 @@ export const clockGrove = [
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
 export const honourGate = { inner: 7.12, pitch: 6.72, last: 8.09, run: 11.09 }
 export const honourWidth = (k: number) => (k === 3 ? honourGate.last : honourGate.pitch)
-const gateFront = -167.1
-export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
+const gateFront = -162.6
+export const honourPlace = { x: -0.22, z: gateFront - 1.5 * honourGate.run }
 // Standing things around the gate, read off postcard 696 through its fitted
 // camera. Expect about two metres of error. Radius is the walking clearance.
 export const forecourt = {
@@ -171,23 +187,23 @@ export const forecourt = {
   masts: [
     // Tall street lamps. A45523S, A45525 and 696 sight the first from three
     // sides, on the paved island, and the last two the one by the west kerb.
-    // The eastern one is on the detailed plan only.
-    { x: -9.6, z: -138.8, h: 7.8, r: 0.5, banded: false },
-    { x: -21.4, z: -116.4, h: 7.8, r: 0.5, banded: false },
-    { x: 13.6, z: -138.3, h: 7.8, r: 1.75, banded: false },
-    { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
-    { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
+    // The eastern one is on the detailed plan only, just outside A45525.
+    { x: -14.1, z: -134.7, h: 9, r: 0.5, banded: false },
+    { x: -20.7, z: -112.5, h: 7.8, r: 0.5, banded: false },
+    { x: 13.8, z: -134.4, h: 7.8, r: 1.75, banded: false },
+    { x: 18.3, z: -156.1, h: 21.5, r: 0.95, banded: true },
+    { x: -16.3, z: -156.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
     // Its foot on the pavement in A46137S. 696 puts it 2 to 3 m nearer the road.
-    { x: -9.6, z: -202.9, r: 0.4 },
-    { x: 12.9, z: -201.1, r: 0.4 },
-    { x: -6, z: -232, r: 0.4 },
-    { x: 12.9, z: -227, r: 0.4 },
+    { x: -12.3, z: -198.4, r: 0.4 },
+    { x: 10.2, z: -196.6, r: 0.4 },
+    { x: -8.7, z: -227.5, r: 0.4 },
+    { x: 10.2, z: -222.5, r: 0.4 },
   ],
-  cedar: { x: 17, z: -200.6, r: 0.7 },
+  cedar: { x: 14.3, z: -196.1, r: 0.7 },
   // Iron piers of the carriageway. Each outer pair carries a shut gate (A46338S).
-  piers: [-3.8, -0.44, 5.4, 8.55].map((x) => ({ x, z: gateFront, r: 0.45 })),
+  piers: [-6.5, -3.14, 2.7, 5.85].map((x) => ({ x, z: gateFront, r: 0.45 })),
 }
 const forecourtStems = [
   ...forecourt.masts,
@@ -195,15 +211,15 @@ const forecourtStems = [
   forecourt.cedar,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
-  { x: -13.05, z: -199.5, r: 0.7 },
-  { x: -13.6, z: -203.6, r: 0.85 },
-  { x: 36.9, z: -209.4, r: 0.4 },
-  { x: -24.8, z: -138.9, r: 0.4 },
+  { x: -15.75, z: -195, r: 0.7 },
+  { x: -16.3, z: -199.1, r: 0.85 },
+  { x: 34.2, z: -204.9, r: 0.4 },
+  { x: -24.1, z: -135, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
-  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
-  ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 40.3 - i * 1.16, z: -200.3, r: 0.75 })),
+  ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 26.5 - i * 0.76, z: -199.3 + i * 1.18, r: 0.75 })),
   // The shut leaves between them.
-  ...[-3.2, -2.6, -2, -1.4, 6, 6.5, 7, 7.5, 8].map((x) => ({ x, z: gateFront, r: 0.4 })),
+  ...[-5.9, -5.3, -4.7, -4.1, 3.3, 3.8, 4.3, 4.8, 5.3].map((x) => ({ x, z: gateFront, r: 0.4 })),
 ]
 
 // The plan distributes 44 tenants at a nominal pitch. The photographs
@@ -249,9 +265,9 @@ export const eastApron = {
   // The parapet stops on the west side of plot 54, whose rear stands on solid
   // quay as far as its east side.
   hall: 85.77,
-  // The low quay runs on under plots 54 and 53. A-144_0025 and A-144_0029 show
-  // it going on to the Concorde. Ours still ends here, clear of the grown trees.
-  underHall: 138,
+  // The low quay runs on under plots 54 and 53 and up to the bulb by the
+  // Concorde (A-144_0025, A-144_0029). See eastQuay.ts.
+  underHall: 355,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,
@@ -260,15 +276,20 @@ export const eastApron = {
 // Inland from z + .1x = -56. The curved return reaches the first flight
 // at head. End lies just outside the western foundation of plot 62.
 export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
-// East of the low platform the old river wall ran straight on to the Concorde,
-// 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
-// Below the street the tram ran on a ledge (Rol 100133), see river/tramway.ts.
-export const farBank = { start: 144.5, back: 17.4, street: 26, end: 406, ledge: -5.7 }
+// From the stairs to the east side of Austria the low platform runs on under the terraces of the
+// Japanese restaurant and the Austrian pavilion, which stand on piles in the photographs. The
+// street wall stands back behind it.
+export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
+// East of the low platform the old river wall ran straight on to the Concorde.
+// Plan VI draws the edge of the tram's ledge 12 to 13 m behind the edge of the
+// platform, the rails at 14 to 18 m, a row of trees at 20.5 m and the parapet of
+// the street at 22.5 m. Rol 100133 shows the same order, see river/tramway.ts.
+export const farBank = { start: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
-// Where the bank steps down to a lower quay behind the French village.
-export const lowerQuayRun = [-526.8, -364.6] as const
+// Where the bank steps down to a low quay along the Cours Albert Ier.
+export const lowerQuayRun = [reach.west, reach.east] as const
 export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
@@ -422,13 +443,15 @@ export const southSeats = [
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
-  board: { x: 56.4, z: 219.6 },
-  post: { x: 56.1, z: 231.4 },
+  // Seen in A45572S past the open south end of the arcade, with the trees of the
+  // street behind it. A jar hides its foot, so its distance is inferred.
+  post: { x: 62, z: 238.2 },
 }
 
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
+  if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
     const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
     if (platform > 0) return platform
@@ -447,7 +470,7 @@ export function groundHeight(x: number, z: number) {
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
   if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
-  if (x > -61 && x < -24 && z > -103 && z < -80) {
+  if (x > -60.5 && x < -23.5 && z > -98.9 && z < -75.9) {
     const c = Math.cos(british.rot * rad),
       s = Math.sin(british.rot * rad)
     const step = britishHeight(
@@ -456,24 +479,101 @@ export function groundHeight(x: number, z: number) {
     )
     if (step > 0) return step
   }
-  if (x > -108 && x < -70 && z > -134 && z < -107) {
+  if (x > -106 && x < -68 && z > -128.4 && z < -101.4) {
     const { x: X, z: Z, bearing } = outer.URSS
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  if (x > -188 && x < -164 && z > -122 && z < -102) {
+  if (x > -188 && x < -164 && z > -122 && z < -94) {
     const { x: X, z: Z, bearing } = outer.Espagne
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  const quay = quayLevel(x, z)
-  if (quay) return quay
+  if (x > 108 && x < 168 && z > -240 && z < -170) {
+    const { x: X, z: Z, bearing } = outer.Club
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = clubLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -362 && x < -344 && z > -70 && z < -52) {
+    const { x: X, z: Z, bearing } = outer.Eglise
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = egliseLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -396 && x < -380 && z > -64 && z < -44) {
+    const { x: X, z: Z, bearing } = outer.Mairie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = mairieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -153 && x < -142 && z > -106.5 && z < -102.5) {
+    const { x: X, z: Z, bearing } = outer.Yougoslavie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = yougoslavieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > 74 && x < 109 && z > -114 && z < -64) {
+    const { x: X, z: Z, bearing } = outer.Autriche
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = autricheLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -160 && x < -144 && z > -84 && z < -69) {
+    const { x: X, z: Z, bearing } = outer.Grèce
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = greceLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -144 && x < -121 && z > -88 && z < -69) {
+    const { x: X, z: Z, bearing } = outer.Danemark
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -331 && x < -318 && z > -56 && z < -45) {
+    const { x: X, z: Z, bearing } = outer.Pharmacie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = pharmacieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -381 && x < -374 && z > -71 && z < -65) {
+    const { x: X, z: Z, bearing } = outer.Poissonnerie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = poissonnerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -331 && x < -322 && z > -62 && z < -55) {
+    const { x: X, z: Z, bearing } = outer.Sabotier
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = sabotierLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -384 && x < -365 && z > -63 && z < -45) {
+    const { x: X, z: Z, bearing } = outer.Tous
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = tousLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
+  if (low) return low
   const portico = coursHeight(x, z) || gardenHeight(x, z)
-  if (portico > 0) return portico
+  if (portico) return portico
   const danish = copenhagenHeight(x, z)
   if (danish !== undefined) return danish
   const shops = boutiqueHeight(x, z)
@@ -482,7 +582,7 @@ export function groundHeight(x: number, z: number) {
   if (gallery > 0) return gallery
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
-  if (x > 15 && x < 25 && z > -148 && z < -123) {
+  if (x > 15.3 && x < 25.3 && z > -143.7 && z < -118.7) {
     const { front, foot, tread, rise, count, stepWidth } = belgianSteps
     const a = belgianSite.rot * rad,
       c = Math.cos(a),
@@ -492,7 +592,7 @@ export function groundHeight(x: number, z: number) {
     if (u > 0 && side < stepWidth / 2)
       return rise * Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread))
   }
-  if (x > -40 && x < -22 && z > -136.5 && z < -116.5) {
+  if (x > -39.3 && x < -21.3 && z > -132.6 && z < -112.6) {
     const { foot, tread, rise, count, half, spread } = italySteps
     const u = (x - italy.x) * italyCos + (z - italy.z) * italySin
     const side = Math.abs((z - italy.z) * italyCos - (x - italy.x) * italySin)
@@ -700,7 +800,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   return inBounds
 }
 // East and west ends of the grounds, on foot, in the air and in shared links.
-export const extent = { west: -840, east: 402 }
+export const extent = { west: -840, east: 413 }
 // Links may also open at the stations of the photographs taken from the air.
 export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 1050 }
 // The working station of the Invalides, on both sides of the gardens.
@@ -726,6 +826,7 @@ export function clearGround(x: number, z: number) {
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
+  if (z < -200 && x > -16 && x < 56 && (petitHit(x, z, 0.35) || plazaHit(x, z, 0.35))) return false
   if (
     inMaitriseGarden(x, z) ||
     inClichy(x, z) ||
@@ -737,10 +838,12 @@ export function clearGround(x: number, z: number) {
     hitsLife(x, z) ||
     orsayHit(x, z, 0.35) ||
     quayHit(x, z, 0.35) ||
+    restaurantHit(x, z, 0.35) ||
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||
-    fenceHit(x, z, 0.35)
+    fenceHit(x, z, 0.35) ||
+    (bankHit(x, z, 0.35) && boatHeight(x, z) === undefined)
   )
     return false
   if (
@@ -755,15 +858,8 @@ export function clearGround(x: number, z: number) {
     return false
   if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
-  // The two small freestanding fixtures in the June arcade.
-  if (x > 55 && x < 58 && z > 218 && z < 233) {
-    const { board, post } = endFixtures
-    if (
-      (Math.abs(x - board.x) < 0.46 && Math.abs(z - board.z) < 0.74) ||
-      Math.hypot(x - post.x, z - post.z) < 0.55
-    )
-      return false
-  }
+  // The striped post beyond the arcade.
+  if (Math.hypot(x - endFixtures.post.x, z - endFixtures.post.z) < 0.55) return false
   // Pomone's terrace has one entrance, between the two planted banks.
   if (x > 41 && x < 69 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
@@ -801,7 +897,7 @@ export function clearGround(x: number, z: number) {
     river < 56 + farWest.back * Math.sqrt(1.01) + 0.8
   )
     return false
-  if (z < 0 && northX > northApron.start - 0.8 && northX < northApron.end + 0.8) {
+  if (z < 0 && northX > northApron.start - 0.8 && northX < underTerraces.start + 0.3) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }
@@ -843,7 +939,15 @@ export function clearGround(x: number, z: number) {
     return false
   if (apronX > westApron.end - 0.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98)
     return false
-  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45) return false
+  // West of the Pont des Invalides the low quay and its boats have edges of their own.
+  if (
+    river < 58 &&
+    u > railOffset - 0.665 &&
+    Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45 &&
+    bankHeight(x, z) === undefined &&
+    boatHeight(x, z) === undefined
+  )
+    return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z, x)
   // The two glazed fronts north of DELZA are flush with the pier
@@ -965,10 +1069,12 @@ export function berth(p: Place) {
     blue,
     red,
     white,
-    x: blue ? -4.63 : white ? -4.81 : -6.97,
-    z: blue ? -2.35 : white ? -1.79 : -1.36,
-    angle: blue ? 2.88 : 0,
+    x: blue ? -4.63 : white ? -8.36 : -8.82,
+    z: blue ? -2.35 : white ? -1.79 : -1.91,
+    angle: blue ? 2.88 : red ? -1.5 : 0,
     deck: white ? 2.7 : 2.57,
+    // Middle of the deck, along the boat.
+    middle: red ? -1.65 : 0,
   }
 }
 const moorings = places
@@ -1068,13 +1174,16 @@ export function flightFloor(x: number, z: number) {
     )
       return -6.1
   }
-  if (x < -70 && x > -145 && z > 50 && z < 68)
+  if (x < -70 && x > -148 && z > 50 && z < 68)
     for (const { p, local, floor, c, s } of aisles) {
-      const across = (z - p.z) * c - (x - p.x) * s - local.z
-      const along = (x - p.x) * c + (z - p.z) * s - local.x
+      const v = (z - p.z) * c - (x - p.x) * s - local.z
+      const u = (x - p.x) * c + (z - p.z) * s - local.x
+      const turn = local.angle * rad
+      const across = v * Math.cos(turn) - u * Math.sin(turn)
+      const along = u * Math.cos(turn) + v * Math.sin(turn)
       // Amours has lower skirts. Keep the near plane clear of the
       // scalloped edge at any bearing, including at the aisle boundary.
-      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along) < 14) return floor
+      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5) return floor
     }
   // Along the open western promenade keep the low aerial route between
   // the coping and planted screen. The shore here is about 6 m below zero.
@@ -1185,8 +1294,8 @@ export const stops = [
     '66',
     'A45677',
     'Józef Czajkowski’s pavilion raises a lantern of cut glass and iron over a stepped white hall. It faces Sweden across a shared reflecting pool. The front, court and tower follow five of Auguste Léon’s photographs. The heights are measured from them, and the rooms inside are not modeled.',
-    160.2,
-    -119.2,
+    157.88,
+    -110.9,
     walkingEye,
     86,
     9,
@@ -1197,8 +1306,8 @@ export const stops = [
     'C',
     'A47212S',
     'Pierre Patout’s entrance rings an open space with ten tall piers around a statue of welcome. Their positions and heights are fitted to a view taken from the Place de la Concorde in October.',
-    373.3,
-    -158,
+    373,
+    -149.8,
     walkingEye,
     -95,
     14,
@@ -1222,7 +1331,7 @@ export const stops = [
     'A48011',
     'The western grounds continued past the Pont des Invalides. The village is represented by its overall plan envelope. Its lanes and individual buildings await more detailed tracing.',
     -379,
-    -78,
+    -74,
     3,
     -145,
     9,
@@ -1233,8 +1342,8 @@ export const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =
 // The plan centroid can be behind the visitor or inside an adjoining
 // wing. Give measured entrances a readable first view from a clear path.
 const entrances = new Map<Place, View>([
-  [belgianSite, { x: 0, z: -102.1, y: walkingEye, yaw: 37, pitch: 11 }],
-  [italy, { x: 0, z: -129.32, y: walkingEye, yaw: -95.71, pitch: 17 }],
+  [belgianSite, { x: 0.3, z: -97.8, y: walkingEye, yaw: 37, pitch: 11 }],
+  [italy, { x: 0.7, z: -125.42, y: walkingEye, yaw: -95.71, pitch: 17 }],
 ])
 export function approach(p: Place): View {
   const arrival = entrances.get(p)

@@ -12,12 +12,35 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 6. **Write.** A note in `log/`, and whatever you learned on the craft or place page, in the same branch.
 7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
 
+## Don't make things up
+
+> If there's a building interior that we have no photographic evidence of, and it's possible to just close the doors, then we should just not include it. If there's like a painting that we don't have a photo of, we probably should not include it. If there's a building where we have a photo of the front but not the back, it's okay to just continue the pattern, but we shouldn't make up new things on the other side.
+>
+> Simon, 22 December 2026
+
+1. **Evidence:** build it as faithfully as you can. Evidence is a photograph, a plan or drawing, a written description from the time, or the surviving piece. Say which on the place page.
+2. **None, and nobody would miss it:** leave it out. Close the door, leave out the painting, the poster, the sign.
+3. **None, and the gap would break the illusion:** continue what is known in the plainest way. Repeat the front's pattern on the unseen back. Add no feature, ornament or art, and write "inferred" on the place page.
+
+| Thing without evidence | Do |
+|---|---|
+| Room behind a door | Close the door, or keep it dark if a photograph shows the door open |
+| Room behind an open archway | Plain walls and shade, no furniture |
+| Painting, relief, poster, statue | Leave it out. An empty wall is honest |
+| Sign or shop name | Leave it out, unless a plan or list of the time gives the name and a photograph shows there was lettering |
+| Back or side of a building | The same material, openings and mouldings as the seen side, without its ornament |
+| Far side of a statue | The plainest form that agrees with the seen sides |
+| Goods in a window | Only what a photograph shows |
+
+Simon made one exception: bridge shops without a photograph have a minimal case with real objects of the period. If someone thinks a thing is invented and its maker doesn't, the evidence decides.
+
 ## Interiors
 
 Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk in from the outside." He then narrowed it to rooms the public could enter.
 
-- **Rooms the public could enter in 1925** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
-- **Other rooms**, such as the shops on the bridge, are still built with what a passer-by could see from outside. Nobody has to be able to go in.
+- **No evidence of the inside, no inside.** Keep the doors closed. The one exception is an open archway or the like, where something has to be there: keep that plain. Simon, the same day.
+- **Rooms the public could enter, and that we have evidence of,** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
+- **Other rooms**, such as the shops on the bridge, are built with what a photograph shows of them from outside. Nobody has to be able to go in.
 - Before you hand over a room, run `node tools/entrances.mjs` (one minute). It spreads out on foot from the bridge and shows how much of each building can be reached.
 
 [Rooms and doors](places/interiors.md) lists the public rooms we have photographs of, and which can be entered.
@@ -96,6 +119,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | [South esplanade](places/south-esplanade.md) | Wine towers, galleries and pavilions south of z 120 |
 | [Cours-la-Reine](places/cours-la-reine.md) | Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium, the Concorde gate |
 | [Pavillon du Vitrail](places/vitrail.md) | The dark hall of stained glass on the south quay, and which windows may be shown |
+| [Club des architectes](places/club.md) | Tournon's pavilion on its terrace, plot 97, with the mosaic fountains and Gruber's window |
 | [Italy and the outer pavilions](places/italy-and-outer.md) | Italy, L'Esprit Nouveau, the Halte-relais, the regions |
 | [River and city](places/river-and-city.md) | The Seine, Paris around the site, the sky, the view from above |
 

@@ -22,6 +22,8 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A73233X',
+    // The fit stands inside a house. Two more plates of this gate have orbs beside it.
+    orb: false,
     name: 'Porte Université-Fabert',
     scope: 'Whole front · tops of the lanterns completed from A48046S',
     stop: 0,

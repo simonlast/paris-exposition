@@ -93,12 +93,13 @@
   "supports": [
    "61"
   ],
-  "shows": "The carved front of the middle arch and a whole hanging panel, from the street.",
+  "shows": "The carved front of the middle arch and a whole hanging panel, from the street. The window of Lina Mouton with four dressed figures.",
   "files": [
    "sculpture/arch-normal.webp",
    "sculpture/arch-shade.webp",
    "sculpture/pier-normal.webp",
-   "sculpture/pier-shade.webp"
+   "sculpture/pier-shade.webp",
+   "src/lina.webp"
   ]
  },
  "A47155S": {
@@ -142,7 +143,8 @@
   ],
   "shows": "The painted side of Poiret's barge Délices, close from the quay.",
   "files": [
-   "paintings/delices.webp"
+   "paintings/delices.webp",
+   "paintings/delices-lace.webp"
   ]
  },
  "BGC-Delaunay-tissus": {
@@ -643,6 +645,9 @@
   "supports": [
    "61"
   ],
+  "files": [
+   "src/becker.webp"
+  ],
   "licence": "Link only"
  },
  "EMB-Baignol": {
@@ -766,11 +771,17 @@
   "supports": [
    "61"
   ],
+  "files": [
+   "src/dumas.webp"
+  ],
   "licence": "Link only · MAD Paris"
  },
  "MAD-Florina": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/reine.webp"
   ],
   "licence": "Link only · MAD Paris"
  },
@@ -827,11 +838,17 @@
   "supports": [
    "61"
   ],
+  "files": [
+   "src/pleyel.webp"
+  ],
   "licence": "Link only · MAD Paris"
  },
  "MAD-Siegel": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/siegel.webp"
   ],
   "licence": "Link only · MAD Paris"
  },

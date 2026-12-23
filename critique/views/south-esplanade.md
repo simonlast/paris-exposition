@@ -1558,6 +1558,15 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A45488.webp" width="300" alt="Photograph A45488"> | <img src="../../critique/pictures/A45488/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 55 |
 
+## CNAM-II-74
+
+**Copenhagen porcelain · Both pavilions** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-74.webp" width="300" alt="Photograph CNAM-II-74"> | <img src="../../critique/pictures/CNAM-II-74/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 57 |
+
 ## A46213S
 
 **Nancy · Avenue front** · matters 3 of 5
@@ -1594,6 +1603,28 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47131S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47131S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47131S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47131S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 79 | 78 | 78 | 78 | 78 |
 
+## A45505
+
+**Sèvres · Inside the garden** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45505.webp" width="300" alt="Photograph A45505"> |  |
+| Outline score |  |
+
+**Next:** The near seat is longer than ours.
+
+## A45582
+
+**Avenue · Laurel, Sèvres and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45582.webp" width="300" alt="Photograph A45582"> |  |
+| Outline score |  |
+
+**Next:** Our wine tower stands about 1 m lower than in the plate.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5
@@ -1611,6 +1642,50 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46211S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46211S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46211S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46211S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 58 | 58 | 43 | 44 |  |
+
+## A47065X
+
+**Sèvres · The garden and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
+| Outline score |  |
+
+**Next:** The cones are broader than in the plate, and the pools have no lilies yet.
+
+## A47066
+
+**Sèvres · The fountain and the east hall** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47066.webp" width="300" alt="Photograph A47066"> |  |
+| Outline score |  |
+
+**Next:** Water should show between the dark leaves and the tiles; ours grow too thick.
+
+## A47087S
+
+**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
+| Outline score |  |
+
+**Next:** The clusters between the urn and La Maîtrise, and dustier flowers.
+
+## A47088S
+
+**Sèvres · The west hall across a pool** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
+| Outline score |  |
+
+**Next:** Water lilies in the pools, and the brown border round each cone.
 
 ## A47125S
 
@@ -1648,6 +1723,15 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47170/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47170/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47170/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47170/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 75 | 73 | 74 | 74 |  |
 
+## A47965S
+
+**French gallery · Decorators’ court** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47965S.webp" width="300" alt="Photograph A47965S"> | <img src="../../critique/pictures/A47965S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
 ## A47973
 
 **Nancy · Ironworkers over the portal** · matters 3 of 5
@@ -1656,3 +1740,32 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 77 | 77 | 78 | 77 |  |
+
+## A47976
+
+**Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47976.webp" width="300" alt="Photograph A47976"> |  |
+| Outline score |  |
+
+**Next:** The drawing in the oval, and what shows behind the glass of the doors.
+
+## A47983
+
+**French gallery · Door of class 7** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47983.webp" width="300" alt="Photograph A47983"> | <img src="../../critique/pictures/A47983/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## pc-christofle
+
+**Christofle and Baccarat · From the avenue** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/pc-christofle.webp" width="300" alt="Photograph pc-christofle"> | <img src="../../critique/pictures/pc-christofle/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
