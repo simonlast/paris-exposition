@@ -20,22 +20,23 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Before Monaco (A45403, A46149). Turned so that the drawn panels show between
   // the two trunks, as they do in the plate. Both stand on its sight lines, the
   // western one 1.5 m from its circle on the plan. Their crowns start higher too.
-  { x: 117.2, z: -113.6, as: { height: 22, width: 0.36, angle: 4.19, exact: true } },
-  { x: 125.6, z: -114.9, as: { height: 22, width: 0.36, angle: 1.83, exact: true } },
+  { x: 117.2, z: -113.6, as: { height: 24, width: 0.62, angle: 5.76, exact: true } },
+  { x: 125.6, z: -114.9, as: { height: 24, width: 0.62, angle: 1.31, exact: true } },
   // The three beside the camera of A45403 leave all three paintings clear.
-  { x: 117.6, z: -122.1, as: { height: 14, width: 0.36, angle: 3.4 } },
-  { x: 124.6, z: -122.9, as: { height: 13, width: 0.55, angle: 5.5 } },
-  { x: 123.9, z: -130.7, as: { height: 13, width: 0.36, angle: 3.4 } },
+  { x: 117.6, z: -122.1, as: { height: 11, width: 0.5, angle: 1.57 } },
+  { x: 124.6, z: -122.9, as: { height: 11, width: 0.65, angle: 5.5 } },
+  { x: 123.9, z: -130.7, as: { height: 11, width: 0.5, angle: 3.4 } },
   // Before the Élégance. The ministry's photograph 00159174 sees the front round it.
   { x: 55.3, z: -159.4, as: { height: 17, width: 0.42, exact: true } },
   // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
   // left edge of the plate, the other stands out of the picture on the right.
-  { x: 109.6, z: -129.1, as: { x: 109.67, z: -128.42, height: 20, width: 0.65, angle: 3.93, exact: true } },
+  { x: 109.6, z: -129.1, as: { x: 109.67, z: -128.42, height: 12, width: 0.36, angle: 5.34, exact: true } },
   // The next one stands 25 m from A47895S, a little left of the street lamp.
-  { x: 102.2, z: -128.3, as: { x: 103.8, z: -127.5, height: 20, width: 0.36, angle: 5.76, exact: true } },
-  { x: 116.8, z: -129.9, as: { x: 117.02, z: -130.47, height: 14, width: 0.65, angle: 0.26, exact: true } },
+  { x: 102.2, z: -128.3, as: { x: 103.8, z: -127.5, height: 12, width: 0.36, angle: 5.03, exact: true } },
+  { x: 116.8, z: -129.9, as: { x: 117.02, z: -130.47, height: 12, width: 0.36, angle: 1.57, exact: true } },
+  { x: 110.5, z: -121.2, as: { height: 12, width: 0.36, angle: 4.08 } },
   // Only a corner of leaves shows on its left, and the sky is open above the roof.
-  { x: 95.1, z: -127.7, as: { height: 14, width: 0.36, angle: 3.14 } },
+  { x: 95.1, z: -127.7, as: { height: 23, width: 0.36, angle: 5.34 } },
   { x: 88.1, z: -126.9, as: { height: 20, width: 0.36, angle: 2.09 } },
   { x: 80.8, z: -126.2, as: { height: 14, width: 0.36, angle: 3.4 } },
   // The row behind it, by the tops of its crowns against that sky.
@@ -45,9 +46,12 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 85.3, z: -149.4, as: { height: 14.5 } },
   { x: 64.1, z: -141.1, as: { height: 14 } },
   { x: 62.5, z: -148.4, as: { height: 14 } },
-  // Beside the ring of Alpes-Maritimes, whose paving lies in the sun (A45538).
+  // Round the ring of Alpes-Maritimes. Its paving lies in the sun, and the morning sun
+  // comes over the last three (A45538).
   { x: 77, z: -160.7, as: { height: 18, width: 0.5 } },
-  { x: 85.4, z: -161.8, as: { height: 18, width: 0.5 } },
+  { x: 85.4, z: -161.8, as: { height: 11, width: 0.45, angle: 5.11 } },
+  { x: 92.6, z: -162.8, as: { height: 11, width: 0.45, angle: 5.11 } },
+  { x: 99.4, z: -163.3, as: { height: 11, width: 0.45, angle: 5.11 } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4, width: 0.7 } },
   { x: 159, z: -118, as: { height: 23, width: 0.6 } },
