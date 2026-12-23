@@ -55,7 +55,7 @@ Plot 37, the smaller of D.I.M.'s two, is closed too: the photographs show 39.
 |        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December     | **done**      |
 | 25 avenue | Gants Alexandre                               | Photo    | EALP 0 222, Maciet 309-20-39. Herbst 24                        | second round  |
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                                | closed        |
-| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Third round 23 December                 | **done**      |
+| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Fourth round 23 December                | **done**      |
 |  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                       | front only    |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                              | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December            | **done**      |
@@ -80,9 +80,9 @@ So 23 shops have a usable photo, 10 are partly seen and 17 have none.
 
 L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des Boutiques or elsewhere. They are not bridge shops.
 
-Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share one carved head, `tools/storefront/heads`. No photograph shows a wax face clearly, Siégel's comes closest. How to use it: [shop goods](../../crafts/shop-goods.md), step 20.
+Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share four faces, `tools/storefront/heads`, after figures by Siégel and others that Thérèse Bonney photographed about 1925. No photograph of the bridge shows a face clearly, so which face stood where is inferred. How to use it: [shop goods](../../crafts/shop-goods.md), step 20.
 
-Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (white coat and cape) and Batik are cut flat and fall over the body. `tools/storefront/worn.mjs` lets a cut fall, keeps the result in `.test/cloth` and puts it in the shop. The first fall of a garment takes minutes, later bakes seconds.
+Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (white coat and cape), Becker, Batik and Weil are cut flat and fall over the body. `tools/storefront/worn.mjs` lets a cut fall, keeps the result in `.test/cloth` and puts it in the shop. The first fall of a garment takes minutes, later bakes seconds.
 
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
 

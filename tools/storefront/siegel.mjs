@@ -450,10 +450,36 @@ const spine = blend(
 const flesh = (p) => Math.max(body(p), -blend(0.02, spine)(p) + 0.002)
 // Upper edge of the dress across her back, in pixels of the plate.
 const edge = curve([[60, 390], [128, 385], [150, 372], [186, 362], [194, 474], [270, 466], [342, 440], [362, 388], [392, 358], [418, 356], [436, 372], [444, 420], [452, 470], [600, 480]]) // prettier-ignore
+// Creases of the bodice, read from the plate: from a point to a point, half width and
+// depth in millimetres. Down the spine, at the armhole, puckers under the elbow, and
+// long soft ones from the blades to the hip.
+const creases = [
+  [371, 495, 374, 632, 7, 2.6],
+  [384, 455, 441, 471, 3.6, 2.2],
+  [394, 441, 440, 455, 3, 1.6],
+  [322, 500, 306, 610, 9, 1.6],
+  [276, 516, 318, 640, 10, 1.5],
+  [462, 612, 508, 716, 8, 1.9],
+  [428, 640, 470, 742, 9, 1.6],
+  ...[[481, 588], [498, 607], [515, 627], [533, 645], [551, 660], [570, 671]].map(([x, y], i) => [x, y, x - 40 + 3 * i, y + 21 + 3 * i, 3.6, 2.3]), // prettier-ignore
+]
+const creased = (x, y) => {
+  let d = 0
+  for (const [x0, y0, x1, y1, w, deep] of creases) {
+    const [a, b] = [x1 - x0, y1 - y0],
+      l = Math.hypot(a, b),
+      t = ((x - x0) * a + (y - y0) * b) / l / l,
+      q = Math.abs(((x - x0) * b - (y - y0) * a) / l / w)
+    if (t < -0.2 || t > 1.2 || q > 5) continue
+    const fade = Math.sin((Math.PI * (t + 0.2)) / 1.4) ** 0.8
+    d += (deep / 1000) * fade * (0.6 * Math.exp(-((q - 1.9) ** 2)) - Math.exp(-q * q))
+  }
+  return d
+}
 const cloth = (p) => {
   const [x, y] = seen(p)
   // Dress and arm part at the armhole.
-  const wear = blend(0.012, trunk)(p) - 0.0055 - 0.0012 * Math.sin(p.x * 70 + p.y * 45) * Math.sin(p.y * 31 - p.x * 12) // prettier-ignore
+  const wear = blend(0.012, trunk)(p) - 0.0055 - 0.0012 * Math.sin(p.x * 70 + p.y * 45) * Math.sin(p.y * 31 - p.x * 12) - creased(x, y) // prettier-ignore
   const side = (135 - x) / unit
   return Math.max(wear, (edge(x) - y) / unit, side)
 }
@@ -464,7 +490,7 @@ const cloth = (p) => {
     tint: 1.08,
     hidden: (p) => cloth(p) < -0.004 || p.y < 1.0,
   })
-  solid(cloth, low, high, 'crepe', { cell: 0.0072, finish: 'silk', tint: 0.9, fill: 0.06, uv: (p) => [(p.x + 1) * 1.1, (p.y - 0.9) * 1.15] }) // prettier-ignore
+  solid(cloth, low, high, 'crepe', { cell: 0.0046, finish: 'silk', tint: 0.9, fill: 0.06, uv: (p) => [(p.x + 1) * 1.1, (p.y - 0.9) * 1.15] }) // prettier-ignore
   // Piped edge, a dark satin band across the back and narrow straps.
   const onBack = (px, py, off) => {
     let [a, b] = [-1.5, -1.85]
@@ -531,19 +557,29 @@ const B = line([[0, 440, 868], [0.07, 462, 905], [0.13, 474, 972], [0.2, 510, 10
 
 // ---- Legs and shoes ------------------------------------------------------------------------------
 {
-  const legs = {
-    far: limb([[1120, 838, -1.72, 0.05], [1200, 850, -1.68, 0.049], [1262, 868, -1.645, 0.041], [1335, 897, -1.6, 0.027], [1352, 908, -1.585, 0.027], [1420, 914, -1.566, 0.026], [1490, 924, -1.566, 0.018]]), // prettier-ignore
-    near: limb([[1080, 990, -1.67, 0.052], [1165, 1072, -1.64, 0.046], [1205, 1108, -1.625, 0.036], [1262, 1168, -1.6, 0.026], [1276, 1184, -1.595, 0.027], [1330, 1205, -1.58, 0.025], [1390, 1225, -1.578, 0.017]]), // prettier-ignore
-  }
-  for (const l of Object.values(legs)) solid(blend(0.022, ...l), V(0.2, floor, -1.85), V(0.95, 1.12, -1.5), 'hose', { cell: 0.005, tint: 1.08, uv: (p) => [0.3 + p.x * 0.4, (p.y - 0.5) * 0.9] }) // prettier-ignore
-  const shoeTop = curve([[-0.112, 0.112], [-0.085, 0.104], [-0.045, 0.08], [-0.01, 0.06], [0.02, 0.05], [0.042, 0.055], [0.052, 0.09]]) // prettier-ignore
-  const shoe = (px, py, z, lift) => {
+  // Each foot stands in its own shoe, so that neither toe nor heel comes through.
+  const shod = [[1424, 958, -1.566, -0.06], [1322, 1240, -1.58, 0]].map(([px, py, z, lift]) => {
     const p = P(px, py, z)
-    if (!lift) p.y = floor + 0.001
-    pump(pose(p.x, p.y, p.z, lift, Math.PI / 2 - 0.06), { h: 0.056, top: shoeTop, region: 'shoe', lining: 'kid', tint: 1.2, finish: 'gloss', straps: [{ z: 0.004, rise: 0.021, half: 0.004, button: 'silver' }] }) // prettier-ignore
-  }
-  shoe(1322, 1240, -1.58, 0)
-  shoe(1424, 958, -1.566, -0.06)
+    return pose(p.x, lift ? p.y : floor + 0.001, p.z, lift, Math.PI / 2 - 0.06)
+  }) // prettier-ignore
+  const legs = [
+    [[1120, 846, -1.73, 0.044], [1200, 860, -1.695, 0.042], [1262, 872, -1.652, 0.037], [1318, 890, -1.606, 0.028]], // prettier-ignore
+    [[1080, 990, -1.67, 0.052], [1165, 1072, -1.64, 0.046], [1205, 1108, -1.625, 0.036], [1254, 1160, -1.603, 0.0265]], // prettier-ignore
+  ]
+  legs.forEach((rows, i) => {
+    const inside = (y, z) => V(0, y, z).applyMatrix4(shod[i])
+    const last = rows.at(-1),
+      ankle = inside(0.1, -0.07)
+    const l = [
+      ...limb(rows),
+      capsule(P(...last.slice(0, 3)), ankle, last[3], 0.0245),
+      capsule(ankle, inside(0.078, -0.066), 0.0245, 0.0215),
+      capsule(inside(0.082, -0.066), inside(0.034, 0.02), 0.0235, 0.021),
+    ]
+    solid(blend(0.018, ...l), V(0.2, floor, -1.85), V(0.95, 1.12, -1.5), 'hose', { cell: 0.005, tint: 1.08, uv: (p) => [0.3 + p.x * 0.4, (p.y - 0.5) * 0.9] }) // prettier-ignore
+  })
+  const shoeTop = curve([[-0.112, 0.112], [-0.085, 0.104], [-0.045, 0.08], [-0.01, 0.06], [0.02, 0.05], [0.042, 0.055], [0.052, 0.09]]) // prettier-ignore
+  for (const f of shod) pump(f, { h: 0.056, top: shoeTop, region: 'shoe', lining: 'kid', tint: 1.2, finish: 'gloss', straps: [{ z: 0.004, rise: 0.021, half: 0.004, button: 'silver' }] }) // prettier-ignore
 }
 
 for (const g of parts) for (const p of g.p) p.x = p.x / scale + recess.offset
