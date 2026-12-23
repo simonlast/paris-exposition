@@ -82,6 +82,8 @@ L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des
 
 Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share one carved head, `tools/storefront/heads`. No photograph shows a wax face clearly, Siégel's comes closest. How to use it: [shop goods](../../crafts/shop-goods.md), step 20.
 
+Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (white coat and cape) and Batik are cut flat and fall over the body. `tools/storefront/worn.mjs` lets a cut fall, keeps the result in `.test/cloth` and puts it in the shop. The first fall of a garment takes minutes, later bakes seconds.
+
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
 
 The river side of the western row is on a postcard at the Musée Carnavalet ([CAR-2023.0.1486](https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/vue-panoramique-du-pont-alexandre-iii), 3000 pixels wide). It shows more than has been used: Becker's river window (24), the pale front of 30, and what stands in Devambez's middle light behind the visitors. `src/quayFronts.ts` holds the fronts read from it.

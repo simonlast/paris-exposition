@@ -496,7 +496,7 @@ const pelt = (sim, kind, o) => shells(sim, kind, { n: 5, pile: 0.013, su: 6, sv:
   const f = stand(0.2, floor, -0.44, Math.PI + 0.1)
   legs(f, [[-0.06, 0.02, 0.12], [0.045, -0.03, -0.1]], { top: 0.42, cell: 0.0085, slim: 0.86, shod: shod('satin') }) // prettier-ignore
   const look = on(f, 0.01, 1.632, 0.075, 0.1, 0.5)
-  head(look, { hair: 'hair', knot: true, small: true })
+  head(look, { hair: 'hair', knot: true, small: true, build: [0.93, 1.04, 1] })
   const body = coat(f, { hem: 0.335, girth: (v) => 0.5 + 0.82 * Math.min(1, v * 5) ** 0.75 + 0.1 * v, neck: 1.52, fold: 0.045 }) // prettier-ignore
   pelt(body, 'mink', { su: 11, sv: 4, pile: 0.007, droop: 0.15, tint: 1.15 })
   tube(ring(body, body.ny), 0.009, 'mink0', { finish: 'cloth', sides: 6 })
@@ -608,7 +608,7 @@ const pelt = (sim, kind, o) => shells(sim, kind, { n: 5, pile: 0.013, su: 6, sv:
     ],
     { top: 0.4, cell: 0.014 },
   )
-  head(on(f, 0, 1.64, 0.08, 0.05, 0.2), { hair: 'dark', small: true })
+  head(on(f, 0, 1.64, 0.08, 0.05, 0.2), { hair: 'dark', small: true, build: [0.98, 0.99, 1] })
   const body = coat(f, { hem: 0.27, girth: (v) => 0.5 + 0.84 * Math.min(1, v * 5) ** 0.75 + 0.02 * v, nx: 60, ny: 22, neck: 1.52 }) // prettier-ignore
   pelt(body, 'sable', { su: 12, sv: 6, pile: 0.012, tint: 1.3 })
   for (const [i, a] of [
