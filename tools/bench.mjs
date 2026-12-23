@@ -125,6 +125,7 @@ else {
       '--gpu',
       `--only=${some},rise`,
       `--minutes=${option('minutes') ?? 10}`,
+      `--pause=${option('pause') ?? 0}`,
     )
     run('twins', (option('name') ?? 'short') + '-looks', '--gpu', `--only=${some}`)
     process.exit()

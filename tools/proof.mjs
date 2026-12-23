@@ -10,6 +10,7 @@
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
+import { cpus, freemem, loadavg, totalmem } from 'node:os'
 import { build, createServer, preview } from 'vite'
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
@@ -309,7 +310,9 @@ async function footprint(browser) {
   for (const { id, type } of processInfo) {
     if (type !== 'GPU' && type !== 'renderer') continue
     try {
-      const text = execFileSync('sudo', ['-n', 'footprint', String(id)], {
+      // Only a hosted Mac is ours to ask as its owner.
+      const how = process.env.CI ? ['sudo', '-n', 'footprint'] : ['footprint']
+      const text = execFileSync(how[0], [...how.slice(1), String(id)], {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       })
@@ -345,9 +348,34 @@ const sofar = (...text) => {
   lines.splice(0, lines.length, ...text)
   writeFileSync(join(out, 'report.md'), lines.join('\n') + '\n')
 }
+// How busy and how hot the machine is, as far as it says. A laptop without a fan slows
+// down when it is hot, and somebody may be using it.
+const condition = () => {
+  const now = { load: loadavg()[0], free: freemem() / 1e9 }
+  if (process.platform !== 'darwin') return now
+  const ask = (...a) => {
+    try {
+      return execFileSync(...a, { encoding: 'utf8' })
+    } catch {
+      return ''
+    }
+  }
+  const therm = ask('pmset', ['-g', 'therm']),
+    swap = ask('sysctl', ['-n', 'vm.swapusage']),
+    power = ask('pmset', ['-g', 'batt'])
+  return {
+    ...now,
+    limit: +(therm.match(/CPU_Speed_Limit\s*=\s*(\d+)/)?.[1] ?? 100),
+    warning: /warning level has been recorded/.test(therm.replace(/No \w+ warning.*/g, '')) || undefined,
+    swapped: swap.match(/used = ([\d.]+\w)/)?.[1],
+    mains: /AC Power/.test(power),
+  }
+}
 const machine = () =>
   gpu
-    ? 'a hosted virtual M1. Any figure for the M5 is an estimate'
+    ? process.env.CI
+      ? 'a hosted virtual M1. Any figure for the M5 is an estimate'
+      : `${cpus()[0].model}, ${Math.round(totalmem() / 2 ** 30)} GB`
     : 'software drawing in a container. Only good for trying the harness'
 
 // The published form of a version, with nothing in it but the scene.
@@ -497,8 +525,10 @@ async function speed() {
     const start = minutes()
     if (i % 2 === 0 && i >= 4 && start + 2.2 * longest > budget) break
     const side = sides[['old', 'new', 'new', 'old'][i % 4]]
-    visits.push(await visit(at[side.side], side, { views, paths }))
+    const before = condition()
+    visits.push({ ...(await visit(at[side.side], side, { views, paths })), before, after: condition() })
     longest = Math.max(longest, minutes() - start)
+    say('machine', JSON.stringify(visits.at(-1).after))
     const v = visits.at(-1)
     say(
       side.side.padEnd(4),
@@ -508,6 +538,7 @@ async function speed() {
     )
     save()
     if (i) tell()
+    if (option('pause')) await new Promise((done) => setTimeout(done, 1000 * Number(option('pause'))))
   }
   for (const s of new Set(Object.values(at))) await s.close()
   console.log(lines.join('\n'))
