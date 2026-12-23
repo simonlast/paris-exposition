@@ -7,9 +7,11 @@
 //   node tools/proof.mjs load --old=... --new=... [--minutes=30] [--gpu]
 //   node tools/proof.mjs cost --old=... --new=... [--only=garden,air] [--seconds=60] [--gpu]
 //   node tools/proof.mjs twins --old=... --new=... [--bench] [--photos=A45540S,751] [--gpu]
+//   node tools/proof.mjs profile --old=... --new=... [--bench --only=cours] [--gpu]   our own code
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
+import { cpus, freemem, loadavg, totalmem } from 'node:os'
 import { build, createServer, preview } from 'vite'
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
@@ -46,11 +48,13 @@ const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 if (
-  !['speed', 'looks', 'scale', 'load', 'cost', 'twins'].includes(mode) ||
+  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile'].includes(mode) ||
   !option('old') ||
   !option('new')
 ) {
-  console.error('node tools/proof.mjs speed|looks|scale|load|cost|twins --old=<commit> --new=<commit>')
+  console.error(
+    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile --old=<commit> --new=<commit>',
+  )
   process.exit(1)
 }
 const gpu = args.includes('--gpu')
@@ -59,6 +63,10 @@ const only = option('only')?.split(',')
 // The places of the benchmark (docs/bench.md) instead of the usual views.
 const bench = args.includes('--bench')
 let stills = usual
+const lowFirst = (list) => [
+  ...list.filter((v) => !(v.view.y > 60)),
+  ...list.filter((v) => v.view.y > 60),
+]
 const wanted = (list) => {
   const some = only ?? (bench && list !== stills ? [...benchFlights, ...benchClips] : undefined)
   return some ? [...list, ...(list === usual ? close : [])].filter((v) => some.includes(v.name)) : list
@@ -110,6 +118,15 @@ if (bench || option('photos')) {
   stills = bench ? [...places, ...surprises(comparisonViews, sides.new.sha)] : []
   stills = [...stills.filter(({ name }) => !only || only.includes(name)), ...photos]
 }
+// Places of one's own: name:x,z,height,yaw and maybe pitch, parted by semicolons.
+if (option('at'))
+  stills = option('at')
+    .split(';')
+    .map((text) => {
+      const [name, list] = text.split(':'),
+        [x, z, y, yaw, pitch = 0] = list.split(',').map(Number)
+      return { name, view: { x, z, y, yaw, pitch } }
+    })
 
 const launch = () =>
   chromium.launch({
@@ -265,6 +282,12 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
       await page.waitForTimeout(250)
       calm = loading.size ? 0 : calm + 1
     }
+    const came = await page.evaluate((o) => window.proof.complete(o), {
+      view,
+      most: gpu ? 600 : 12,
+      more: gpu ? 60 : 3,
+    })
+    if (came) (report.pieces ??= []).push({ side: side.side, ...view, ...came })
   }
   await page.addInitScript(installMeter)
   await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer, soft: !gpu })
@@ -290,7 +313,9 @@ async function footprint(browser) {
   for (const { id, type } of processInfo) {
     if (type !== 'GPU' && type !== 'renderer') continue
     try {
-      const text = execFileSync('sudo', ['-n', 'footprint', String(id)], {
+      // Only a hosted Mac is ours to ask as its owner.
+      const how = process.env.CI ? ['sudo', '-n', 'footprint'] : ['footprint']
+      const text = execFileSync(how[0], [...how.slice(1), String(id)], {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       })
@@ -320,9 +345,40 @@ const write = (...text) => {
   }
   writeFileSync(join(out, 'report.md'), lines.join('\n') + '\n')
 }
+// The report as it stands so far, in place of the one before. A run on a Mac hands it
+// out while it goes on.
+const sofar = (...text) => {
+  lines.splice(0, lines.length, ...text)
+  writeFileSync(join(out, 'report.md'), lines.join('\n') + '\n')
+}
+// How busy and how hot the machine is, as far as it says. A laptop without a fan slows
+// down when it is hot, and somebody may be using it.
+const condition = () => {
+  const now = { load: loadavg()[0], free: freemem() / 1e9 }
+  if (process.platform !== 'darwin') return now
+  const ask = (...a) => {
+    try {
+      return execFileSync(...a, { encoding: 'utf8' })
+    } catch {
+      return ''
+    }
+  }
+  const therm = ask('pmset', ['-g', 'therm']),
+    swap = ask('sysctl', ['-n', 'vm.swapusage']),
+    power = ask('pmset', ['-g', 'batt'])
+  return {
+    ...now,
+    limit: +(therm.match(/CPU_Speed_Limit\s*=\s*(\d+)/)?.[1] ?? 100),
+    warning: /warning level has been recorded/.test(therm.replace(/No \w+ warning.*/g, '')) || undefined,
+    swapped: swap.match(/used = ([\d.]+\w)/)?.[1],
+    mains: /AC Power/.test(power),
+  }
+}
 const machine = () =>
   gpu
-    ? 'a hosted virtual M1. Any figure for the M5 is an estimate'
+    ? process.env.CI
+      ? 'a hosted virtual M1. Any figure for the M5 is an estimate'
+      : `${cpus()[0].model}, ${Math.round(totalmem() / 2 ** 30)} GB`
     : 'software drawing in a container. Only good for trying the harness'
 
 // The published form of a version, with nothing in it but the scene.
@@ -385,12 +441,22 @@ async function visit(server, side, { query, views, paths } = {}) {
         yaw: view.yaw + (i % 2 ? 0.04 : -0.04),
       }))
       row.stills[name] = await page.evaluate((o) => window.proof.time(o), { frames, lead: gpu ? 5 : 1 })
+      say(
+        side.side.padEnd(4),
+        name,
+        median(row.stills[name].all).toFixed(1),
+        'ms, own code',
+        median(row.stills[name].own).toFixed(1),
+      )
     }
-    for (const { name, frames } of paths)
+    for (const { name, frames } of paths) {
       row.flights[name] = await page.evaluate((o) => window.proof.time(o), {
         frames: gpu ? frames : frames.slice(0, 3),
         lead: gpu ? 5 : 1,
       })
+      const { all } = row.flights[name]
+      say(side.side.padEnd(4), name, median(all).toFixed(1), 'ms, longest', Math.max(...all).toFixed(0))
+    }
     row.memory = await page.evaluate(() => window.proof.memory())
     row.footprint = await footprint(browser)
     return row
@@ -452,7 +518,7 @@ async function speed() {
   const at = await servers('speed')
   say('built')
   const budget = Number(option('minutes') ?? 25)
-  const views = wanted(stills),
+  const views = lowFirst(wanted(stills)),
     paths = wanted(flights)
   const visits = (report.visits = [])
   // Old, new, new, old: a machine that slows down over time harms both alike. The
@@ -462,8 +528,10 @@ async function speed() {
     const start = minutes()
     if (i % 2 === 0 && i >= 4 && start + 2.2 * longest > budget) break
     const side = sides[['old', 'new', 'new', 'old'][i % 4]]
-    visits.push(await visit(at[side.side], side, { views, paths }))
+    const before = condition()
+    visits.push({ ...(await visit(at[side.side], side, { views, paths })), before, after: condition() })
     longest = Math.max(longest, minutes() - start)
+    say('machine', JSON.stringify(visits.at(-1).after))
     const v = visits.at(-1)
     say(
       side.side.padEnd(4),
@@ -472,16 +540,22 @@ async function speed() {
       ...views.map(({ name }) => name + ' ' + median(v.stills[name].all).toFixed(0)),
     )
     save()
+    if (i) tell()
+    if (option('pause')) await new Promise((done) => setTimeout(done, 1000 * Number(option('pause'))))
   }
   for (const s of new Set(Object.values(at))) await s.close()
-  report.rows = sums(visits, views, paths)
-  write(
-    `## Speed: ${sides.old.name} against ${sides.new.name}`,
-    '',
-    `${visits.length} visits in turn on ${machine()}. Drawn as ${visits[0].size.join(' × ')} on ${visits[0].card}.`,
-    '',
-    ...table(report.rows),
-  )
+  console.log(lines.join('\n'))
+
+  function tell() {
+    report.rows = sums(visits, views, paths)
+    sofar(
+      `## Speed: ${sides.old.name} against ${sides.new.name}`,
+      '',
+      `${visits.length} visits in turn on ${machine()}. Drawn as ${visits[0].size.join(' × ')} on ${visits[0].card}.`,
+      '',
+      ...table(report.rows),
+    )
+  }
 }
 
 // Where a frame goes: what each kind of work and each pass takes, for both versions.
@@ -750,10 +824,122 @@ async function scale() {
     }
 }
 
+// Which functions of our own code take the time of a frame, once a place has everything.
+async function profile() {
+  const at = await servers('speed')
+  report.profile = {}
+  const text = []
+  // Today's drawing changes little, so --sides=new saves half of the wait.
+  const which = option('sides')?.split(',') ?? ['old', 'new']
+  for (const side of [sides.old, sides.new].filter((s) => which.includes(s.side))) {
+    const browser = await launch()
+    try {
+      const { page } = await open(browser, at[side.side].base, side)
+      const session = await page.context().newCDPSession(page)
+      await session.send('Profiler.enable')
+      await session.send('Profiler.setSamplingInterval', { interval: 200 })
+      for (const { name, view } of lowFirst(wanted(stills))) {
+        await page.arrive(view)
+        const n = gpu ? 30 : 3
+        const frames = Array.from({ length: n }, (_, i) => ({
+          ...view,
+          yaw: view.yaw + (i % 2 ? 0.04 : -0.04),
+        }))
+        await session.send('Profiler.start')
+        const timed = await page.evaluate((o) => window.proof.time(o), { frames, lead: 1 })
+        const { profile } = await session.send('Profiler.stop')
+        const all = times(profile)
+        // `time` draws the frames once each, and up to fourteen again in a row.
+        const drawn = 1 + n + Math.min(14, n)
+        const list = [...all.values()].map((f) => ({
+          ...f,
+          self: f.self / 1000 / drawn,
+          total: f.total / 1000 / drawn,
+        }))
+        const own = median(timed.own),
+          whole = median(timed.all)
+        report.profile[`${side.side} ${name}`] = { own, whole, list: list.filter((f) => f.total > 0.05) }
+        say(side.side, name, whole.toFixed(1), 'ms, own code', own.toFixed(1))
+        const row = (f) => `| ${f.name} | ${f.where} | ${f.self.toFixed(2)} | ${f.total.toFixed(2)} |`
+        const head = ['| Function | Where | Itself | With what it calls |', '|---|---|---:|---:|']
+        text.push(
+          '',
+          `### ${side.name} at ${name}: ${whole.toFixed(1)} ms a frame, own code ${own.toFixed(1)}`,
+          '',
+          'By what they take themselves, in ms a frame:',
+          '',
+          ...head,
+          ...list
+            .toSorted((a, b) => b.self - a.self)
+            .slice(0, 18)
+            .map(row),
+          '',
+          'With what they call:',
+          '',
+          ...head,
+          ...list
+            .toSorted((a, b) => b.total - a.total)
+            .slice(0, 30)
+            .map(row),
+        )
+        sofar('## Our own code', ...text)
+        save()
+      }
+    } finally {
+      await browser.close()
+    }
+  }
+  for (const s of new Set(Object.values(at))) await s.close()
+  console.log(lines.join('\n'))
+}
+// Microseconds of every function in a CPU profile, by itself and with what it calls.
+function times({ nodes, samples, timeDeltas }) {
+  const byId = new Map(nodes.map((n) => [n.id, n])),
+    parent = new Map(nodes.flatMap((n) => (n.children ?? []).map((c) => [c, n.id])))
+  const label = (n) => {
+    const { functionName, url, lineNumber } = n.callFrame
+    return [
+      functionName || '(no name)',
+      url.replace(/^.*?\/\/[^/]+\//, '').replace(/\?.*/, '') + ':' + (lineNumber + 1),
+    ]
+  }
+  const found = new Map()
+  samples.forEach((id, i) => {
+    const time = Math.max(0, timeDeltas[i + 1] ?? 0),
+      seen = new Set()
+    for (let at = id, first = true; at !== undefined; at = parent.get(at), first = false) {
+      const [name, where] = label(byId.get(at)),
+        key = name + ' ' + where
+      const f = found.get(key) ?? { name, where, self: 0, total: 0 }
+      found.set(key, f)
+      if (first) f.self += time
+      if (!seen.has(key)) f.total += time
+      seen.add(key)
+    }
+  })
+  return found
+}
+
 // Two ways to draw the same frame that should look alike. No slow reference, so it is
 // quick, and every picture says something about the way it was drawn.
 async function twins() {
-  const views = option('photos') || bench ? stills : wanted(stills)
+  // The view from high up fills the memory of a hosted Mac, and what follows on the same
+  // page takes minutes. So it comes last, and the page is opened again now and then.
+  const views = lowFirst(option('at') || option('photos') || bench ? stills : wanted(stills))
+  const shelf = createHttpServer((q, r) => {
+    const name = q.url.slice(1)
+    if (!name) return r.setHeader('content-type', 'text/html').end('<!doctype html>')
+    const own = /^(judge|measure)\.js$/.test(name)
+    if (own) r.setHeader('content-type', 'text/javascript')
+    r.end(readFileSync(own ? join(root, 'tools/proof', name) : join(out, name)))
+  })
+  await new Promise((done) => shelf.listen(0, '127.0.0.1', done))
+  const judge = await launch()
+  const desk = await judge.newPage()
+  await desk.goto(`http://127.0.0.1:${shelf.address().port}/`)
+  await desk.addScriptTag({ type: 'module', url: '/judge.js' })
+  await desk.waitForFunction(() => window.twins)
+  report.twins = []
   for (const side of [sides.old, sides.new]) {
     if (side.side === 'old' && args.includes('--keep')) {
       if (views.every(({ name }) => existsSync(join(out, `old-${name}.png`)))) continue
@@ -765,64 +951,65 @@ async function twins() {
       server: { host: '127.0.0.1', hmr: false, ws: false, watch: null, fs: { strict: false } },
     })
     await server.listen()
-    const browser = await launch()
     try {
-      const { page, info } = await open(browser, server.resolvedUrls.local[0], side)
-      report.size = info.size
-      say(side.side, 'open')
-      for (const { name, view } of views) {
-        await page.arrive(view)
-        const { picture } = await page.evaluate((o) => window.proof.stand(o), {
-          view,
-          frames: gpu ? 16 : 3,
-        })
-        writeFileSync(join(out, `${side.side}-${name}.png`), Buffer.from(picture, 'base64'))
-        say(side.side, name)
+      for (let i = 0; i < views.length; i += 8) {
+        const browser = await launch()
+        try {
+          const { page, info } = await open(browser, server.resolvedUrls.local[0], side)
+          report.size = info.size
+          pictureWidth = info.size[0]
+          say(side.side, 'open')
+          for (const { name, view } of views.slice(i, i + 8)) {
+            await page.arrive(view)
+            const { picture } = await page.evaluate((o) => window.proof.stand(o), {
+              view,
+              frames: gpu ? 16 : 3,
+            })
+            writeFileSync(join(out, `${side.side}-${name}.png`), Buffer.from(picture, 'base64'))
+            const found = side.side === 'new' ? await hold(name) : undefined
+            say(
+              side.side,
+              name,
+              ...(found ? [found.off.toFixed(2) + ' % off, worst', found.worst.toFixed(3)] : []),
+            )
+          }
+        } finally {
+          await browser.close()
+        }
       }
     } finally {
-      await browser.close()
       await server.close()
     }
   }
-  const browser = await launch()
-  const page = await browser.newPage()
-  const server = createHttpServer((q, r) => {
-    const name = q.url.slice(1)
-    if (!name) return r.setHeader('content-type', 'text/html').end('<!doctype html>')
-    const own = /^(judge|measure)\.js$/.test(name)
-    if (own) r.setHeader('content-type', 'text/javascript')
-    r.end(readFileSync(own ? join(root, 'tools/proof', name) : join(out, name)))
-  })
-  await new Promise((done) => server.listen(0, '127.0.0.1', done))
-  await page.goto(`http://127.0.0.1:${server.address().port}/`)
-  await page.addScriptTag({ type: 'module', url: '/judge.js' })
-  await page.waitForFunction(() => window.twins)
-  pictureWidth = report.size[0]
-  report.twins = []
-  for (const { name } of views) {
-    const { sheet, ...found } = await page.evaluate((o) => window.twins(o), {
+  await judge.close()
+  shelf.close()
+  console.log(lines.join('\n'))
+
+  // Each place as soon as both pictures of it are there.
+  async function hold(name) {
+    const { sheet, ...found } = await desk.evaluate((o) => window.twins(o), {
       old: `/old-${name}.png`,
       now: `/new-${name}.png`,
       density: density(),
     })
-    writeFileSync(join(out, `sheet-${name}.png`), Buffer.from(sheet, 'base64'))
+    writeFileSync(join(out, `sheet-${name}.jpg`), Buffer.from(sheet, 'base64'))
     report.twins.push({ name, ...found })
+    report.twins.sort((a, b) => b.worst - a.worst)
+    save()
+    sofar(
+      `## Alike? ${sides.old.name} and ${sides.new.name}`,
+      '',
+      'Worst first. 0 is the same and 1 is black against white. The sheets show old, new and the difference eight times as strong.',
+      '',
+      '| Place | Worst patch | Whole picture | Pixels off by more than 8 of 255 | New minus old: red, green, blue | Where, in pixels |',
+      '|---|---:|---:|---:|---:|---|',
+      ...report.twins.map(
+        (r) =>
+          `| ${r.name} | ${r.worst.toFixed(3)} | ${r.mean.toFixed(4)} | ${r.off.toFixed(1)} % | ${r.shift.join(', ')} | ${r.places.map((p) => `${p.x},${p.y}`).join('; ')} |`,
+      ),
+    )
+    return found
   }
-  await browser.close()
-  server.close()
-  report.twins.sort((a, b) => b.worst - a.worst)
-  write(
-    `## Alike? ${sides.old.name} and ${sides.new.name}`,
-    '',
-    'Worst first. 0 is the same and 1 is black against white. The sheets show old, new and the difference eight times as strong.',
-    '',
-    '| Place | Worst patch | Whole picture | Pixels off by more than 8 of 255 | New minus old: red, green, blue | Where, in pixels |',
-    '|---|---:|---:|---:|---:|---|',
-    ...report.twins.map(
-      (r) =>
-        `| ${r.name} | ${r.worst.toFixed(3)} | ${r.mean.toFixed(4)} | ${r.off.toFixed(1)} % | ${r.shift.join(', ')} | ${r.places.map((p) => `${p.x},${p.y}`).join('; ')} |`,
-    ),
-  )
 }
 
 async function looks() {
@@ -1090,10 +1277,21 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load, cost, twins }[mode]()
+  await { speed, looks, scale, load, cost, twins, profile }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))
     for (const e of list) write('', `Error in ${side}: ${e}`)
+  // Places whose pieces were not all there, or coarser because the room was too small.
+  const short = (report.pieces ?? []).filter((p) => p.missed || p.ms === undefined || p.strain > 1)
+  if (report.pieces)
+    write(
+      '',
+      `Pieces: at ${report.pieces.length - short.length} of ${report.pieces.length} arrivals everything was there at its fineness.`,
+      ...short.map(
+        (p) =>
+          `- x ${p.x.toFixed(0)}, z ${p.z.toFixed(0)}, y ${p.y.toFixed(0)}: ${p.missed ?? 0} missed after ${p.frames} frames, strain ${p.strain?.toFixed(2)}`,
+      ),
+    )
   save()
 }

@@ -12,8 +12,8 @@ async function load(url) {
   image.close()
   return { data: c.getImageData(0, 0, w, h).data, w, h, canvas: c.canvas }
 }
-const encode = async (canvas) => {
-  const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer())
+const encode = async (canvas, how = { type: 'image/png' }) => {
+  const bytes = new Uint8Array(await (await canvas.convertToBlob(how)).arrayBuffer())
   let s = ''
   for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768))
   return btoa(s)
@@ -116,7 +116,7 @@ window.twins = async ({ old, now, density }) => {
     off: (100 * off) / (w * h),
     shift: shift.map((v) => +v.toFixed(2)),
     places,
-    sheet: await encode(c.canvas),
+    sheet: await encode(c.canvas, { type: 'image/jpeg', quality: 0.9 }),
   }
 }
 
