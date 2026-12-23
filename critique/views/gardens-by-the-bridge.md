@@ -620,7 +620,7 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 | Court behind | fail | fail | The building with the arch is missing |
 | Paving | fail | fail | A kerb and a road where the photograph has slabs |
 
-**Next:** The pillars are not spaced as in the photograph, which needs more height below the beam and perhaps a third row. The river side, built after A45590, fits as it is.
+**Next:** The trees by the avenue are greener and fuller than in the photograph.
 
 ## A45499S
 
@@ -977,7 +977,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 1.5 · beau
 2. Columns are matt corrugation where the plate has glossy lacquer
 3. Threads in the case make a moire pattern
 
-**Next:** The capitals are tall cones of pebbles. The photograph has a low, wide mass with hanging bunches.
+**Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
 
 ## A47102S
 

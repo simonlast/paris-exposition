@@ -1062,11 +1062,18 @@ export function plantCrowns(
   matrixOf: (site: Planting) => T.Matrix4,
 ) {
   const all = rows.flat().filter((t) => !t.clipped && !t.fir)
-  const deep = (t: Planting) =>
-    all.reduce(
-      (n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10),
-      0,
-    ) > 7
+  // Only a tree with others as tall on every side is out of sight. One that
+  // stands over them shows its head above the grove (A46334S).
+  const closed = (t: Planting) => {
+    const sides = new Set<number>()
+    for (const o of all) {
+      if (o === t || o.height < t.height - 0.3 || Math.abs(o.x - t.x) > 13 || Math.hypot(o.x - t.x, o.z - t.z) > 13) continue
+      const a = Math.atan2(o.z - t.z, o.x - t.x)
+      for (const spread of [-0.45, 0, 0.45]) sides.add(Math.floor((a + spread + 7) / (Math.PI / 3)) % 6)
+    }
+    return sides.size === 6
+  }
+  const deep = (t: Planting) => all.reduce((n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10), 0) > 7 && closed(t)
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
     const { count } = tree

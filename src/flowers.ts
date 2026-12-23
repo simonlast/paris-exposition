@@ -997,6 +997,43 @@ export function broadleaf(w: Weave) {
   }
 }
 
+// Indian shot: a few stout stems wrapped in upright paddles of leaves, each
+// with a loose spike of large torn flowers. A metre tall. A45571X.
+export function canna(w: Weave) {
+  const dark: Rgb = [0.07, 0.12, 0.05],
+    fresh: Rgb = [0.24, 0.34, 0.14]
+  for (let k = 0; k < 4; k++) {
+    w.part(1, k)
+    const a = k * 2.39996,
+      out = k ? 0.09 : 0.01,
+      tall = 0.78 + 0.26 * w.rnd()
+    const path = shoot(w, bearing(a, 0).multiplyScalar(out), bearing(a, 7), tall, 6, 0.05, 0)
+    w.stem(path, 0.011, 0.006, [0.2, 0.27, 0.11], 0.7, 0.2)
+    for (let i = 0; i < 6; i++) {
+      w.part(2, k, i)
+      const t = 0.08 + 0.11 * i,
+        b = a + i * 2.6 + w.jit(0.5)
+      const { p } = along(path, t)
+      const long = (0.42 - 0.04 * i) * (0.85 + 0.3 * w.rnd())
+      blade(w, p, b, 2.3 + 0.35 * i + w.jit(0.5), long, 0.36 * long, mix(dark, fresh, 0.7 * w.rnd() + 0.05 * i), 0.4 + 0.6 * smooth(1.6 * t + 0.2), 0.5)
+    }
+    if (k === 3) continue
+    for (let i = 0; i < 7; i++) {
+      w.part(3, k, i)
+      const { p } = along(path, 0.84 + 0.026 * i),
+        b = a + i * 2.1 + w.jit(0.6)
+      const petals = w.coarse > 1 ? 2 : 4
+      for (let j = 0; j < petals; j++) {
+        const e = b + (j - (petals - 1) / 2) * 0.75
+        const way = bearing(e, 0.7 + w.jit(0.7)).normalize(),
+          face = bearing(e + w.jit(0.8), 1.4).normalize()
+        const l = (0.062 + 0.02 * w.rnd()) * (petals === 2 ? 1.25 : 1)
+        w.petal(p, way, face, l, 0.55 * l, white(w, 0.35), 0.95, 0.5, 0.25)
+      }
+    }
+  }
+}
+
 // A big leaf that arches from its stalk to a hanging tip and waves along its
 // edge. `rise` is the slope at which it sets out.
 function blade(w: Weave, from: V, way: number, rise: number, long: number, wide: number, c: Rgb, access: number, swing: number) {
