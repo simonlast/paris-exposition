@@ -532,6 +532,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "yellow glow, floor and doorway burnt white"
+      },
+      "A47088S": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "waxy medallion and cloned tiles, hall in brown shade"
       }
     }
   }

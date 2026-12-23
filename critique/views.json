@@ -22857,6 +22857,32 @@
       "worst": "large clean polygon paving"
      }
     ]
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The pale hall, its medallion, pots and clipped balls are about two stops too dark and brown; in the photograph the walls are white in soft light",
+     "The water is dead and mirrors only one hard-cut dark patch; the photograph mirrors pedestal, hedge and fluted wall",
+     "The lilies are flat pads that look pasted on, over thin floating rectangles",
+     "The fluted walls are broad, smooth ribs; the photograph has narrow flutes of small tiles",
+     "The medallion is a waxy figure with slit marks",
+     "The tiles of the rim are glossy, all alike, their pattern stretched and repeated",
+     "Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse",
+     "A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border"
+    ],
+    "holds": "The pool has its lilies and a rim of separate, rounded tiles with a pale kerb; sky and sun give depth"
    }
   ],
   "pictures": []
