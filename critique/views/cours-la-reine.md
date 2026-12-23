@@ -57,6 +57,17 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beau
 6. Steps, plinths and pots are smooth and clean, without joints, stains or bloom
 7. The tall spiky palm and the planting round it are missing at the left
 
+**release 30, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. A curtain of leaves on jointed black twigs hangs before the left and middle paintings; the photograph frames them and leaves them clear
+2. The middle door is a black hole and the rooms behind the others fall to black; the photograph shows the ironwork against bright openings
+3. Leaves in the sun are burnt yellow, where the photograph's crowns are dark against the front
+4. The ironwork's scrolls are bent hooks
+5. The door posts carry a plain white bar where the photograph has chevrons
+6. The tall spiky palm at the left, the full group of chairs and the gravel are missing
+
 **Next:** Leaves hang across the whole top and hide the lettering of the middle painting. The photograph is open there.
 
 ## A45677

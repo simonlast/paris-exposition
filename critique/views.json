@@ -11241,6 +11241,30 @@
      "The tall spiky palm and the planting round it are missing at the left"
     ],
     "holds": "Dark trunks and a fuller crown now frame the pale front and give it depth, though the trees stand less exactly than before"
+   },
+   {
+    "release": "release-30",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "A curtain of leaves on jointed black twigs hangs before the left and middle paintings; the photograph frames them and leaves them clear",
+     "The middle door is a black hole and the rooms behind the others fall to black; the photograph shows the ironwork against bright openings",
+     "Leaves in the sun are burnt yellow, where the photograph's crowns are dark against the front",
+     "The ironwork's scrolls are bent hooks",
+     "The door posts carry a plain white bar where the photograph has chevrons",
+     "The tall spiky palm at the left, the full group of chairs and the gravel are missing"
+    ],
+    "holds": "Real sun and shade in the leaves, and the front sinks into the trees' shade"
    }
   ],
   "pictures": [
