@@ -14,13 +14,16 @@
 - The photograph of Belgium (A47136S) was taken with more light from the sky than ours had. Measured on front and side of the wall, then set in `parisLight.ts`.
 - Sweden's basin mirrored leaves the size of doors. The mirror draws the chestnuts above it from 2800 leaves a crown, each swollen to fill the crown. Now 9000, in the shape of a hand of leaflets.
 - The ring of pillars of the Alpes-Maritimes, after the judging of A45538: roses wind up the shafts in three shoots, tall shrubs shut the view behind the ring, ivy stands round the trunk, the rope sags, and no grass grows out of the kerb.
-- The Polish dome from inside had pure white patches that read as holes to the sky. They were the undersides of the zinc falls, lit by a low sun through the glass opposite and drawn at the hall's long exposure. They are dull now.
+- The Polish dome from inside had pure white patches that read as holes to the sky. Dulling the zinc undersides changed nothing. Shooting rays through the model at those pixels showed what they were: through a fold of the tower one sees the sunny outside of the next fold. The shader makes a sheet struck by the sun nearly solid white, which is right from the court, and those sheets are drawn after the dome, so they covered its panes. With the eye inside the hall they now stay faint (`underTower` in `glazing.ts`).
 - The dark box at the right of A45563S is the kiosk R 42b of plan VI, an octagon. The corner between two walls faces the lens; its width on the plan and in the plate give 24 m, a few metres east of where the plan has it, midway between two trunks. Its wall of sample tiles is copied tile by tile (`tools/limogesKiosk.py`).
 - Belgium's flags hung like curtains, 1 m wide. The 2560 px copy of A47136S shows a strip half as wide that almost reaches its block (`stretch` of the limp flag).
 - A dotted bright line by the front door of the Polish hall: the rail's rounded back edge only met the wall, and daylight came through the notch. Rails now run 2 cm into it.
+- Le Clos-Normand had a flat top. The new air photograph D-117_0024 looks from the west, A-144_0025 from the south-west. One roof was fitted to 26 marks on both at once, each camera allowed a small shift: nearly all fall within 2 pixels. It is a steep hip, 7 m high above a terrace that runs round the whole ground floor, with a flat-topped dormer on each long side, a small one to the west, and a lower roof with four white chimneys to the east (`closRoof.ts`). The upper windows of the east wing were an earlier guess and are gone.
+- Belgium's sizes held when its boxes were laid over three air photographs from three sides (A-144_0025, D-117_0024, D-117_0035): about a metre at worst. Its sides did not. Plate 86 of La Construction moderne, enlarged, shows five tall lights behind the bare tree on the south side of the rear block, over a long ledge; the block stands on the ground and the low gallery ends at its front. The pieces between hall and block are higher and both have pierced rows. The north gallery has four single windows. The north side of the rear block has the same tall lights.
 
 ## Inferred
 
+- Le Clos-Normand: flat tiles as the covering, the lights of the north dormer, the plain gables to the east. The dark row in the south dormer is counted as six lights; the shafts of the chimneys may be round.
 - The other walls of the kiosk repeat the one panel. Its openings stay shut. What it sold is not known.
 
 - The kind of the tall shrubs behind the ring, and their line round the east side. The plate shows only dark leaves.

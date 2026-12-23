@@ -2,13 +2,14 @@ import { thicket } from '../bedding.ts'
 import { climber, hedge, shorn } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { Form, letters, type XYZ } from './form.ts'
+import { closHighRoof } from './closRoof.ts'
 import { clos, ringuet } from './northPlan.ts'
 
 // Le Clos-Normand and the café of E. Ringuet et Cie. Ringuet stands behind Sweden in
 // A45691. No photograph of Le Clos-Normand from the ground has been found. Walls, posts, doors, steps, hedges and boxes stand where plan
-// VI of the official report draws them. The air photograph A-144_0025 gives the flat
-// roofs, the skylight, the round roof terrace with its posts, and the heights to about
-// half a metre. Inferred: colours, the glass between the posts, where the plan draws a
+// VI of the official report draws them. The air photograph A-144_0025 gives
+// Ringuet's flat roofs, the skylight, the round roof terrace with its posts, and the
+// heights to about half a metre. For the high roof of Le Clos-Normand see closRoof.ts. Inferred: colours, the glass between the posts, where the plan draws a
 // double line, and all doors, which are plain and shut. No names, since none can be read.
 type P = [number, number]
 const sides = [-1, 1]
@@ -400,7 +401,7 @@ export function closNormand() {
       f.use('limewash', lime)
       f.box(long / 2, west.top - 0.1, -0.08, long + 0.12, 0.5, 0.24, 0.012)
     })
-  rim([west.x0, west.z1], [main.x0, west.z1])
+  rim([west.x0, west.z1], [main.x1, west.z1])
   rim([west.x0, round.z], [west.x0, west.z1])
   rim([west.x1, west.z0], [cx, cz])
   for (let i = 0; i < 14; i++)
@@ -414,38 +415,31 @@ export function closNormand() {
   f.use('wood', 0x6f6655)
   f.box(round.x, west.top - 0.06, round.z, 1.4, 2.27, 0.08)
 
-  // The high part, its walls showing above the terrace.
+  // One rail runs from post to post on the west side.
+  f.use('wood', joinery)
+  f.box(west.x0 + 0.1, west.top + 1.3, -0.5, 0.05, 0.07, 12.8)
+
+  // The south face goes on to the wing, with two doors to the avenue.
   along(f, [main.x0, main.z1], [main.x1, main.z1], (long) => {
-    glazed(f, long, main.top, 5, [0, 2])
+    glazed(f, long, west.top, 5, [0, 2])
     for (const u of clos.doors) {
       doors(f, u, 1.3, 2.3, 0.3)
       f.use('stone', 0xcfc6b4)
       f.box(u, 0, 0.4, 2, 0.15, 0.8, 0.01)
       f.box(u, 0.15, 0.2, 1.9, 0.15, 0.4, 0.01)
     }
-    coping(f, long, main.top)
   })
-  f.use('limewash', lime)
-  along(f, [main.x0, main.z0], [main.x0, main.z1], (long) => {
-    f.slab(box(0, west.top - 0.1, long, main.top), -0.2, 0.2)
-    coping(f, long, main.top)
-  })
-  along(f, [main.x1, main.z0], [main.x0, main.z0], (long) => {
-    f.slab(box(0, west.top - 0.1, long, main.top), -0.2, 0.2)
-    coping(f, long, main.top)
-  })
-  f.use('zinc', 0x9a9a92)
-  flat(main.x0, main.x1, main.z0, main.z1, main.top - 0.14)
-  // East wing with the stair, one step higher.
+  rim([bay.x0, main.z0], [west.x1, main.z0])
+  f.use('zinc', 0xa9a696)
+  flat(main.x0, main.x1, main.z0, main.z1, west.top - 0.06)
+  // East wing with the stair, under the same terrace.
   const { x0, x1, z0, z1, top } = wing
   const windows = (long: number, count: number) => {
     f.use('limewash', lime)
-    const holes = [0.9, 3.5].flatMap((y) =>
-      Array.from({ length: count }, (_, i) => {
-        const x = (long * (i + 0.5)) / count
-        return box(x - 0.5, y, x + 0.5, y + 1.45)
-      }),
-    )
+    const holes = Array.from({ length: count }, (_, i) => {
+      const x = (long * (i + 0.5)) / count
+      return box(x - 0.5, 0.9, x + 0.5, 2.35)
+    })
     f.slab(box(0, 0, long, top), -0.22, 0.22, holes)
     for (const [[a, y], , [b, Y]] of holes) {
       f.use('plaster', 0xcfc6b3, 0.85)
@@ -457,23 +451,19 @@ export function closNormand() {
       for (const v of [y, y + 0.95, Y - 0.05]) f.box((a + b) / 2, v, -0.098, b - a, 0.05, 0.054)
       f.box((a + b) / 2, y - 0.05, 0.03, b - a + 0.1, 0.05, 0.12, 0.006)
     }
-    coping(f, long, top)
   }
   along(f, [x0, z1], [x1, z1], (long) => windows(long, 2))
   along(f, [x1, z1], [x1, z0], (long) => windows(long, 4))
   along(f, [x1, z0], [bay.x1, z0], (long) => windows(long, 1))
   f.use('limewash', lime)
-  along(f, [bay.x1, z0], [x0, z0], (long) => {
-    f.slab(box(0, bay.top - 0.1, long, top), -0.22, 0.22)
-    coping(f, long, top)
-  })
-  along(f, [x0, z0], [x0, main.z1], (long) => {
-    f.slab(box(0, main.top - 0.2, long, top), -0.22, 0.22)
-    f.slab(box(z1 - z0, 0, long, main.top), -0.02, 0.02)
-    coping(f, long, top)
-  })
-  f.use('zinc', 0x9a9a92)
-  flat(x0, x1, z0, z1, top - 0.14)
+  along(f, [x0, main.z1], [x0, z1], (long) => f.slab(box(0, 0, long, top), -0.22, 0.22))
+  rim([x0, z1], [x1, z1])
+  rim([x1, z1], [x1, z0])
+  rim([x1, z0], [bay.x1, z0])
+  rim([main.x1, main.z1], [x0, z1])
+  f.use('zinc', 0xa9a696)
+  flat(x0, x1, z0, z1, top - 0.06)
+  closHighRoof(f, west.top)
   // Bay with cut corners towards the court.
   const cut = 0.85
   const line: P[] = [

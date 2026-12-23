@@ -1,5 +1,5 @@
 import { thicket } from './bedding.ts'
-import { conifer, grassPlot, hedge } from './gardens.ts'
+import { cone, grassPlot, hedge } from './gardens.ts'
 import * as T from 'three'
 import { both, box, drum, group, oval, prism, relief, sized } from './kit.ts'
 import { streetLamp } from './honour/street.ts'
@@ -62,7 +62,7 @@ export function belgianGround() {
     [8.15, -11.7, 0.22, 1.7],
     [8.2, -24.4, 0.28, 2.3],
   ])
-    conifer(u, v, r, h)
+    cone(u, v, r, h)
   // Its height follows from its foot in A47136S: 8 m to the top of the arms.
   const post = belgianSteps.lamp
   group(post.x, 0, post.z, 0, () => sized(0.812, lamp))
