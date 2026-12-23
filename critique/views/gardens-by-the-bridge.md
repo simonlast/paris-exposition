@@ -638,9 +638,9 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2.5 · beau
 1. The plate has a chest-high hedge of broad leaves right across the front, with long rows of folding chairs before it. The scene has bare paving, tubs and a low box
 2. Two clipped ball trees in square tubs hide the entrance. The plate shows one loose, dark crown there
 3. The marble is thin brown squiggles and stamped fans on smooth beige. The plate has dense, mottled veining
-4. Everything is one middle beige. In the plate brilliant walls stand against dark cornices, posts and grilles
-5. The points under the cornice are a thin line on a flat wall. In the plate they are bold and light over a deep dark band
-6. The white wall ends in a ruler edge that drops lower beside the window, over a blank black base
+4. The points under the cornice are a thin line on a flat wall. In the plate they are bold and light over a deep dark band
+5. The white wall ends in a ruler edge that drops lower beside the window, over a blank black base
+6. Not a fault: cornices, posts and grilles look dark in this plate because its film turned ochre dark. A45587S, A45588S and A47152S show them pale
 
 | Up close | Real | Accurate | Worst detail |
 |---|---|---|---|
