@@ -9,7 +9,8 @@
 import * as T from 'three'
 import { carrier, portion, type Load } from './parts.ts'
 import { reads, slots } from './reads.ts'
-import { cameFrom, originOf, picture, starting, sendTurn } from './pictures.ts'
+import { again, few } from '../arrive.ts'
+import { cameFrom, decoded, originOf, packed, picture, sendTurn, starting } from './pictures.ts'
 
 /**
  * Something a picture hangs on, and how often its width and height fit in a metre
@@ -259,24 +260,28 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
 
   // Pictures that came small and are being fetched in full.
   const growing = new Set<T.Texture['source']>()
+  // An unpacked picture of 2048 pixels takes 16 MB. A hundred can come at once, so only a
+  // few are unpacked: behind the poster, and later one that is sent and one that is next.
+  const behindPoster = few(8),
+    later = few(2)
   // One picture is sent to its end before the next, so that few are on the card twice.
-  let line: Promise<unknown> = Promise.resolve()
-  const alone = (work: () => Promise<void>) => {
-    const done = line.then(work)
-    line = done.catch(() => {})
-    return done
-  }
+  const alone = few(1)
   // Put the full picture where the small one is, on the card or still on its way there.
   // It goes to the card at once, and a part a frame when visitors look. If it waited
   // for the first thing that draws it, all pictures of a place would go in the frame in
   // which a visitor first comes there.
   async function grow(map: T.Texture, opening: boolean) {
+    const { url, flip } = originOf(map)!
+    const file = await packed(url).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+      return packed(url)
+    })
+    const hands = opening ? behindPoster : later
+    await hands(async () => replace(map, await again(() => decoded(file, flip)), opening))
+  }
+  async function replace(map: T.Texture, image: ImageBitmap, opening: boolean) {
     const { source } = map
     const { url, flip, level } = originOf(map)!
-    const image = await picture(url, flip).catch(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 3000))
-      return picture(url, flip)
-    })
     // A closed picture has no size any more.
     const { width, height } = image
     const hung = () => [...(found.get(source)?.maps ?? [map])]

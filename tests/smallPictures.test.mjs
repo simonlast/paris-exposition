@@ -186,3 +186,33 @@ test('A full picture goes to the texture that took over its small one, not besid
   assert.deepEqual(sent, [used])
   assert.equal(used.image.width, 512)
 })
+
+test('Of many pictures that come at once, few are unpacked at a time', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => ({ ok: true, blob: async () => url }))
+  let open = 0,
+    most = 0,
+    made = 0
+  globalThis.createImageBitmap = async () => {
+    most = Math.max(most, ++open)
+    made++
+    const image = { width: 1024, height: 1024 }
+    image.close = () => void open--
+    return image
+  }
+  t.after(() => delete globalThis.createImageBitmap)
+  const renderer = {
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
+    state: {},
+    properties: { get: () => ({}) },
+    initTexture: (map) => map.onUpdate?.(),
+    ...targets,
+  }
+  for (let i = 0; i < 30; i++) {
+    const map = new T.Texture({ width: 64, height: 64, close() {} })
+    cameFrom(map, 'many' + i, true, { width: 1024, height: 1024, level: 4 })
+    starting.set(map.source, { map, since: -Infinity })
+  }
+  keepPictures(renderer).step(new T.PerspectiveCamera(), 900)
+  while (made < 30 || open) await new Promise((resolve) => setTimeout(resolve, 5))
+  assert.equal(most, 2)
+})
