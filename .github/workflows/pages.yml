@@ -129,9 +129,8 @@ jobs:
       - if: steps.shapes.outputs.home
         run: bash tools/publish/shapes.sh
         env:
-          R2_ACCOUNT: ${{ secrets.R2_ACCOUNT }}
-          R2_KEY_ID: ${{ secrets.R2_KEY_ID }}
-          R2_SECRET: ${{ secrets.R2_SECRET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       - uses: actions/upload-artifact@v7
         with:
           name: site-${{ env.key }}

@@ -2,24 +2,23 @@
 # Whether the home of the shapes works: the keys, the bucket, the address and who may read.
 # Sends one tiny file, reads it back as the site would, and takes it away again. The log of
 # a run is public, so of an error only its name is told.
-#   R2_ACCOUNT=.. R2_KEY_ID=.. R2_SECRET=.. bash tools/publish/home.sh [bucket] [address]
+#   R2_ACCESS_KEY_ID=.. R2_SECRET_ACCESS_KEY=.. bash tools/publish/home.sh [bucket] [address]
 set -uo pipefail
 bucket=${1:-paris-exhibition}
 address=${2:-https://paris-exhibition-shapes.simonlast.org}
 site=https://simonlast.org
 bad=0
 say() { echo "$1: $2"; [ "$2" = yes ] || bad=1; }
-for name in R2_ACCOUNT R2_KEY_ID R2_SECRET; do
+for name in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
   value=${!name:-}
   if [ -z "$value" ]; then say "$name is there" no
   elif [[ $value =~ [[:space:]] ]]; then say "$name is there" 'with a space or a line break in it'
   else say "$name is there" yes; fi
 done
-[[ ${R2_ACCOUNT:-} =~ ^[0-9a-f]{32}$ ]] || say 'R2_ACCOUNT looks like an account number' no
-[[ ${R2_KEY_ID:-} =~ ^[0-9a-f]{32}$ ]] || say 'R2_KEY_ID looks like an access key' no
-[[ ${R2_SECRET:-} =~ ^[0-9a-f]{64}$ ]] || say 'R2_SECRET looks like a secret access key' no
-export AWS_ACCESS_KEY_ID=${R2_KEY_ID:-} AWS_SECRET_ACCESS_KEY=${R2_SECRET:-} AWS_DEFAULT_REGION=auto
-home=(--endpoint-url "https://${R2_ACCOUNT:-none}.r2.cloudflarestorage.com")
+[[ ${R2_ACCESS_KEY_ID:-} =~ ^[0-9a-f]{32}$ ]] || say 'R2_ACCESS_KEY_ID looks like an access key' no
+[[ ${R2_SECRET_ACCESS_KEY:-} =~ ^[0-9a-f]{64}$ ]] || say 'R2_SECRET_ACCESS_KEY looks like a secret access key' no
+export AWS_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID:-} AWS_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-} AWS_DEFAULT_REGION=auto
+home=(--endpoint-url "$(cat "$(dirname "$0")/bucket.txt")")
 card() {
   local what=$1 told
   shift
