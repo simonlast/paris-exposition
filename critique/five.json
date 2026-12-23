@@ -712,6 +712,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "the rose bed, then the mottled plaster"
+      },
+      "RP-F-2012-96-155": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the flat trees and the smooth quadriga"
       }
     }
   }

@@ -665,6 +665,37 @@ layout 2.5 · shape 2 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 
 **Next:** The carved clog-maker with his giant boot is missing from the corner post.
 
+## RP-F-2012-96-155
+
+**Porte d’honneur · From the Petit Palais** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/RP-F-2012-96-155.webp" width="300" alt="Photograph RP-F-2012-96-155"> |  |
+| Outline score |  |
+
+**release 34, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 2.5 · planting 3 · light 2 · beauty 2
+
+1. The trees behind the gate are flat, bright layers of leaves that spill over the right screen and bury a shaft. The postcard has dense, dark, upright crowns behind a clear gate
+2. The Eiffel Tower stands almost wholly behind the clock tower. On the postcard it stands clear to the right of it, down to its lower stages
+3. The quadriga is smooth clay horses on a heap of lumps. The postcard shows ragged, undercut bronze with a tangled outline
+4. The clefts between the pipes of the fountain heads are flat black slots. The postcard has cast water in them, and broad layered slabs on top
+5. The square at the left is a blotchy cream sheet. The postcard has dark, worn paving with tracks
+6. The tall flagpole with its draped flag and carved base before Italy's door is missing
+7. The urns on the Grand Palais are smooth pale vases. On the postcard they are dark, with bushy carved tops
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | black slots for cast water |
+| 02 | fail | fail | boughs over the right screen |
+| 03 | fail | fail | no flagpole, a blank side panel |
+| 04 | fail | fail | clay quadriga, Eiffel Tower hidden |
+| 05 | fail | fail | smooth pale urns |
+
+**Next:** The Eiffel Tower stands clear to the right of the clock tower on the postcard. Ours is half hidden behind it.
+
 ## pc-esplanade-gate
 
 **Porte d’honneur · From the Petit Palais steps** · matters 3 of 5

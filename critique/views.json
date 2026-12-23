@@ -25238,5 +25238,70 @@
    }
   ],
   "pictures": []
+ },
+ "RP-F-2012-96-155": {
+  "owner": "Gates and toy village",
+  "matters": 3,
+  "next": "The trees behind the gate are flat, bright layers of leaves that spill over the right screen and bury a shaft. The postcard has dense, dark, upright crowns behind a clear gate",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-34",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 2.5,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The trees behind the gate are flat, bright layers of leaves that spill over the right screen and bury a shaft. The postcard has dense, dark, upright crowns behind a clear gate",
+     "The Eiffel Tower stands almost wholly behind the clock tower. On the postcard it stands clear to the right of it, down to its lower stages",
+     "The quadriga is smooth clay horses on a heap of lumps. The postcard shows ragged, undercut bronze with a tangled outline",
+     "The clefts between the pipes of the fountain heads are flat black slots. The postcard has cast water in them, and broad layered slabs on top",
+     "The square at the left is a blotchy cream sheet. The postcard has dark, worn paving with tracks",
+     "The tall flagpole with its draped flag and carved base before Italy's door is missing",
+     "The urns on the Grand Palais are smooth pale vases. On the postcard they are dark, with bushy carved tops"
+    ],
+    "holds": "Both rows of shafts, their doors and screens, Italy, the clock tower and the Grand Palais stand where the postcard has them, in one convincing view from above",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "black slots for cast water"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "boughs over the right screen"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "no flagpole, a blank side panel"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "clay quadriga, Eiffel Tower hidden"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "smooth pale urns"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
