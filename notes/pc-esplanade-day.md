@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T11:31Z
+seen: 2026-12-23T12:02Z
 ---
 
 # The esplanade from the roof of the Invalides
@@ -20,6 +20,8 @@ The stand by the way in from the south-west gate is a broad upright slab with le
 
 Twenty corners give the camera to 0.2 % of the picture.
 
+The road before the houses is smooth, dry asphalt, paler than the streets of the town. Rough stones lie only before the two gates.
+
 ## Inferred
 
 - The doors, hoods and mouldings on the other sides of theatre and library.
@@ -27,7 +29,6 @@ Twenty corners give the camera to 0.2 % of the picture.
 
 ## What still differs
 
-- The road is dark asphalt. In the photograph it is as pale as the white walls.
 - A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
 
 ## Must not be lost
