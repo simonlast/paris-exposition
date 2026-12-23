@@ -508,6 +508,14 @@
         "shape": 3.5,
         "air": 2.5,
         "first": "wax wall figures"
+      },
+      "A45613S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "even grey light instead of sun and deep shade"
       }
     }
   }

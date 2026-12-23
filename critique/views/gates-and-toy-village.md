@@ -422,6 +422,38 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The relief is made of round lumps. The photograph shows a shallow, carved figure.
 
+## A45613S
+
+**The river side of the village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45613S.webp" width="300" alt="Photograph A45613S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The light is an even grey with weak dapples; the photograph has blazing gravel against deep, almost black shade
+2. A low, dark chestnut bough fills the upper right of the photograph and overlaps the houses; ours is a green canopy set further back over a row of bare trunks
+3. The joints of the pale tiles are dark, detached dashes; the photograph has thin, faint joints on large tiles
+4. The roughcast is coarse, repeating flakes, where the photograph has fine grain
+5. The gutter and thick downpipe at the left edge are missing, and so are the folding chairs
+6. The downpipes of the houses behind have saw-toothed edges, like a stack of discs, and black box heads; the photograph has one slim, plain pipe
+7. The curved window of the brick house has narrow red-brown posts and leaded strips; the photograph has a broad, pale frame with large panes
+8. The trailers in the flower box are big, pale-rimmed leaf discs all alike; the photograph has loose, thin, small leaves
+9. The town hall and the bazaar are as sharp as the near houses; in the photograph they dissolve in haze
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | dashed joints, flaked roughcast |
+| 02 | fail | fail | cloned leaf discs |
+| 03 | fail | fail | saw-toothed downpipe |
+| 04 | fail | fail | torn leaf chips, no haze |
+
+**Next:** -
+
 ## A45700S
 
 **The clog-maker's house** · matters 3 of 5
