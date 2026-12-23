@@ -735,6 +735,15 @@
     "date": "2026-12-22",
     "before": "fdd4440cdbf77fd8"
   },
+  "elizabeth-arms": {
+    "shape": "a0c727793632283c",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "15: from a steep angle the dragon's wing stretches into streaks; ranked better than the mother and child; hangs flat on its board, so the open back is hidden",
+    "date": "2026-12-23",
+    "relief": true,
+    "ornament": true
+  },
   "gallery-basket-girl": {
     "shape": "0cf969c9d87ec3f2",
     "verdict": "waiting",
@@ -967,12 +976,16 @@
     "ornament": true
   },
   "tous-pair": {
-    "shape": "92065e586c9454ca",
-    "verdict": "waiting",
+    "shape": "54654a9d092ecfbe",
+    "verdict": "fail",
     "bad": 2.5,
-    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
-    "date": "2026-12-22",
-    "before": "92065e586c9454ca"
+    "worst": "15: faceless rounded heads, no fingers or toes, as in the tiles of A47987S; still shallow; proportions not measured yet",
+    "date": "2026-12-23",
+    "relief": true,
+    "instead": {
+      "shape": "92065e586c9454ca",
+      "bad": 3
+    }
   },
   "tous-ring": {
     "shape": "d52f8023eb4b7f7c",
@@ -991,12 +1004,16 @@
     "ornament": true
   },
   "tous-three": {
-    "shape": "c8e36f2a7d45e28e",
-    "verdict": "waiting",
-    "bad": 2.5,
-    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
-    "date": "2026-12-22",
-    "before": "c8e36f2a7d45e28e"
+    "shape": "9145f2e3db37d6be",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "15: raised hands are mittens, faces blank, as in the tiles of A47987S; proportions not measured yet",
+    "date": "2026-12-23",
+    "relief": true,
+    "instead": {
+      "shape": "c8e36f2a7d45e28e",
+      "bad": 2.5
+    }
   },
   "dutch-west": {
     "shape": "bea64a0710a519a9",

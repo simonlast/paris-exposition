@@ -401,6 +401,27 @@ function exposure(id: string): {
     // A July morning on the river side, the sun low enough to cross the walls.
     case 'A45613S':
       return { sun: paris(182, 10.2), haze: 0.5, strength: 1.9, sky: 1, environment: 0.95 }
+    // Morning sun along the east front of the inn, the square half in the shade of the houses.
+    case 'A45619S':
+      return { sun: paris(182, 9.3), haze: 0.4, strength: 2, sky: 0.9, environment: 0.8 }
+    // A misty morning in September under the chestnuts of the river walk.
+    case 'A47989S':
+      return { sun: paris(260, 9.8), haze: 0.9, strength: 1.8, sky: 0.9, environment: 0.9 }
+    // A hazy September morning in the village street, the bakery in its own shade.
+    case 'A47999':
+      return { sun: paris(260, 10), haze: 0.7, strength: 1.8, sky: 0.95, environment: 0.95 }
+    // Thin sun of September behind the school, whose front to the north lies in open shade.
+    case 'A47054S':
+      return { sun: paris(261, 12.5), haze: 0.6, strength: 1.9, sky: 1.05, environment: 0.95 }
+    // Early sun of July along the alley, through haze and the chestnuts over the graves.
+    case 'A45615S':
+      return { sun: paris(182, 8.4), haze: 0.7, strength: 1.8, sky: 0.6, environment: 0.55 }
+    // The same morning a few steps further west, the light coming down the street.
+    case 'A48000':
+      return { sun: paris(260, 9.6), haze: 0.75, strength: 1.8, sky: 0.95, environment: 0.95 }
+    // Soft sun of July through haze over the river walk.
+    case 'A45440':
+      return { sun: paris(182, 14.5), haze: 0.7, strength: 1.7, sky: 1, environment: 0.95 }
     // High sun over the river in June, the north front in soft shade.
     case 'A45441':
       return { sun: paris(167, 11), haze: 0.4, strength: 2, sky: 0.9, environment: 0.8 }

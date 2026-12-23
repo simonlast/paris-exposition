@@ -452,8 +452,8 @@ function downpipe(f: Form, x: number, z: number) {
 // the main slope and reaches out over the light like a beak (A47996S from the side).
 function dormer(f: Form, s: number) {
   const z = -1.5
-  f.at(s * 4.08, roofAt(z) - 0.1, z, 0, () => {
-    const [w, h, d] = [0.78, 1.22, 1.45]
+  f.at(s * 3.8, roofAt(z) - 0.1, z, 0, () => {
+    const [w, h, d] = [0.78, 0.88, 1.45]
     // Two slopes with a sagging edge, dark beneath.
     for (const t of both) {
       const out: XYZ[] = [
@@ -495,13 +495,13 @@ function dormer(f: Form, s: number) {
         else f.quad(edge[1], edge[0], edge[3], edge[2])
       }
     }
-    f.use('wood', 0x2f2821)
+    f.use('wood', 0x4a4238)
     f.slab(
       [
         [-0.6, -0.3],
         [0.6, -0.3],
         [0.52, 0.2],
-        [0, 0.95],
+        [0, 0.68],
         [-0.52, 0.2],
       ],
       -0.2,
@@ -513,7 +513,7 @@ function dormer(f: Form, s: number) {
       [
         [-0.27, 0.2],
         [0.27, 0.2],
-        [0, 0.55],
+        [0, 0.46],
       ],
       -0.18,
       0.05,
@@ -521,9 +521,9 @@ function dormer(f: Form, s: number) {
     f.use('glass', 0x2f383b)
     f.slab(
       [
-        [-0.19, 0.235],
-        [0.19, 0.235],
-        [0, 0.48],
+        [-0.18, 0.235],
+        [0.18, 0.235],
+        [0, 0.405],
       ],
       -0.129,
       0.004,

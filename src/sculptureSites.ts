@@ -195,6 +195,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.3,
   },
+  // Carved oak, gilt and painted, a little rubbed.
+  turnerGilt: {
+    colour: 0x8d7a55,
+    bloom: 0xc9b98f,
+    hollow: 0x1c1b1c,
+    roughness: 0.46,
+    metalness: 0.12,
+    weather: 0.05,
+    painted: true,
+  },
   // Glazed tiles of the Maison de Tous, with the figures in ochre render.
   tousTile: {
     colour: 0x6f6d80,
@@ -494,6 +504,18 @@ const slabs = (['left', 'right'] as const).map((side): Site => ({
 const placed: Site[] = [
   ...dancers,
   ...slabs,
+  // The arms of Elizabeth I, carved by Laurence Turner, over the way from the British hall of
+  // honour to the gallery (A47908). Its board is in britishRooms.ts.
+  {
+    name: 'Britain · Arms of Elizabeth I',
+    cast: 'elizabeth-arms',
+    stuff: 'turnerGilt',
+    x: -39.413,
+    y: 5.155,
+    z: -88.964,
+    facing: 95.71,
+    reach: 40,
+  },
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.

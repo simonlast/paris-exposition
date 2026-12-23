@@ -77,6 +77,7 @@ Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/british
 - A47908 stands against the street wall inside the hall. If a wall moves there, its orb can no longer be reached.
 - The cotton ceiling and the blinds are marked `sheer`, so the light bakes treat them as open. Without that the rooms go black.
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.
+- The arms of Elizabeth I over the way to the gallery are a cast, up to 4.5 cm deep, from A47908 at 2000 pixels (`tools/britain_arms.py`). How far each layer stands out is inferred.
 - Open: the hall of religious art at the end of the gallery (A47909), the wall fountain (A46321S), the bronze on the table.
 
 ## Alsace (plots 118 and 119)
@@ -103,7 +104,7 @@ Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretag
 - Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
 - The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.
 - The house is 15% larger than plan IX draws it. Chairs, doors and steps in the photographs agree on that.
-- The block of plain houses (plot 120) was moved 11 m east to free the tea terrace.
+- On 23 December the house, its terrace and its cameras moved 1.3 m to the north-west, onto the places solved with the bakery next door. The terrace belongs to that bakery.
 - Open: rooms, which no photograph shows; the painting by Caribaux; the brick house beyond the terrace; the village post office at the north-west.
 
 ## Berry-Nivernais (plot 71)

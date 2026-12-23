@@ -3,6 +3,7 @@ import { Form, letters, type XYZ } from '../cours/form.ts'
 import { arch, ellipse, rect, rim, wall, type P } from './alsace.ts'
 import { teaTerrace } from './bretagneGarden.ts'
 import relief from './bretonRelief.json' with { type: 'json' }
+import { innSign, stoop, streetArch, streetDoor, streetWindow, surrounds } from './bretagneStreet.ts'
 import { rubble } from './masonry.ts'
 import { bretagne } from './plan.ts'
 import { slates } from './slates.ts'
@@ -12,7 +13,7 @@ import { slates } from './slates.ts'
 // z comes out of it towards the west, y is up. The cameras of A45689S, A47993 and plate
 // II-60 were solved together. The rooms were not photographed, so they stay dim behind
 // their glass. See research/atlas/bretagne.md.
-const cream = 0xccc4b1
+const cream = 0xbfb6a0
 const pale = 0xd8d1c1
 const blue = 0x8d9fbe
 const granite = [0x9d988a, 0x928d80, 0xa49e8f, 0x969082, 0x9e998b]
@@ -31,16 +32,17 @@ const verge = 12.14
 const upper = 11.3 // outer face of the wall over the low south rooms
 const dormers = [-6.9, -11.1, -15.15]
 const low = {
-  eave: 3.24,
+  // Where the eaves of A45440 and A45610S meet, and in line with those of A45689S and A47993.
+  eave: 3.5,
   crest: 5.82,
   a: [12, 0.7],
-  b: [17.22, -4.33],
-  c: [17.22, -17.8],
-  d: [12.27, -22.4],
+  b: [17.8, -4.4],
+  c: [17.97, -19.8],
+  d: [12.27, -23],
   A: [11.83, -2.51],
   B: [13.77, -4.38],
-  C: [13.77, -17.55],
-  D: [11.87, -19.32],
+  C: [14.3, -18.87],
+  D: [11.87, -19.84],
 }
 export const outline: P[] = bretagne.walls as unknown as P[]
 
@@ -601,93 +603,107 @@ function northFront(f: Form) {
     const arches = [
       [-5.43, 1.18],
       [-9.15, 1.22],
-      [-12.58, 1.24],
+      [-12.65, 1.28],
     ]
-    const arched = arches.map(([x, half]) => arch(x, half, 1.5, 2.45, 3.6, 24))
-    const small = rect(-17.2, 1.55, -15.3, 3.3)
-    const door = arch(-19.05, 1.05, 0.6, 2.5, 3.5, 20)
+    const [sill, spring, crown] = [1.78, 2.6, 3.7]
+    const arched = arches.map(([x, half]) => arch(x, half, sill, spring, crown, 24))
+    const { l, b, r, t } = streetWindow
+    const small = rect(l, b, r, t)
+    const { at: corner, deep } = bretagne.recess
     const loggia = rect(-13.85, 5.3, -8.15, 6.95)
     const gable = rect(-5.83, 5.62, -4.54, 7.2)
-    const window = rect(-17.8, 5.05, -15.85, 7.2)
+    const window = rect(-17.28, 5.62, -16.01, 7.52)
     f.use('roughcast', cream)
     wall(
       f,
       [
-        [end, 0],
+        [corner, 0],
         [0, 0],
         [0, west(0) - 0.1],
         [-5.12, 10.5],
         [-7.85, 7.32],
         [-13.76, 7.32],
-        [-17.2, 12.7],
-        [-20.4, 7.02],
-        [end, 7.02],
+        [-16.35, 12.7],
+        [-19.15, 7.02],
+        [corner, 7.02],
       ],
       0,
       0.42,
-      [...arched, small, door, loggia, gable, window],
+      [...arched, small, streetArch, loggia, gable, window],
     )
+    // Beside the door the house steps back towards the bakery.
+    f.at(corner, 0, 0, 90, () => wall(f, rect(-deep, 0, 0, 7.02), 0, 0.3))
+    wall(f, rect(end, 0, corner + 0.1, north(deep) - 0.05), -deep, 0.42)
     // Copings of the two gables.
     f.use('plaster', pale)
     coping(f, [0.42, west(0.38) - 0.02], [-5.12, 10.58], 0.05)
     coping(f, [-5.12, 10.58], [-7.98, 7.18], 0.05)
-    coping(f, [-13.7, 7.2], [-17.2, 12.78], 0.05)
-    coping(f, [-17.2, 12.78], [-20.4, 7.12], 0.05)
-    course(f, end + 0.05, -20.2)
-    course(f, -17.85, -1.35)
+    coping(f, [-13.7, 7.2], [-16.35, 12.78], 0.05)
+    coping(f, [-16.35, 12.78], [-19.15, 7.12], 0.05)
+    course(f, -17.7, -1.35, 0.5, 0.29)
     arches.forEach(([x, half], i) => {
-      const inner = arch(x, half - 0.075, 1.575, 2.45, 3.525, 24)
-      f.use('plaster', pale)
+      const inner = arch(x, half - 0.075, sill + 0.075, spring, crown - 0.075, 24)
+      f.use('plaster', 0x7486b4)
       rim(f, arched[i], inner, -0.2, 0.08)
-      const span = (u: number) => 2.45 + 1.075 * Math.sqrt(Math.max(0, 1 - (u / (half - 0.075)) ** 2))
+      const span = (u: number) => spring + (crown - spring - 0.075) * Math.sqrt(Math.max(0, 1 - (u / (half - 0.075)) ** 2))
       for (let k = -2; k <= 2; k++) {
         const u = k * half * 0.36
-        f.box(x + u, 1.55, -0.24, k % 2 ? 0.032 : 0.06, span(u) - 1.55, k % 2 ? 0.04 : 0.07, 0.004)
+        f.box(x + u, sill + 0.05, -0.24, k ? 0.032 : 0.085, span(u) - sill - 0.05, k ? 0.04 : 0.07, 0.004)
       }
-      for (const y of [1.97, 2.42, 2.88])
-        f.box(x, y, -0.24, 2 * half * (y > 2.5 ? 0.86 : 0.97), y === 2.42 ? 0.06 : 0.032, 0.05)
+      for (const y of [2.2, 2.62, 3.02])
+        f.box(x, y, -0.24, 2 * half * (y > 3 ? 0.9 : 0.97), y === 3.02 ? 0.1 : 0.032, 0.05)
       f.use('pane', 0x9aa8a8)
       f.slab(
         arched[i].map((p) => [...p]),
         -0.246,
         0.001,
       )
-      room(f, [x - half, 1.5, x + half, 3.6], -0.42, 1)
-      block(f, x, 1.32, 0.05, 2 * half + 0.24, 0.17, 0.3)
-      // Dark stones set into the jamb beside the first opening.
+      room(f, [x - half, sill, x + half, crown], -0.42, 1)
+      block(f, x, sill - 0.2, 0.05, 2 * half + 0.34, 0.19, 0.3)
+      // Two dark stones on each side of an opening, over the sill.
+      loose(f, [
+        [x - half - 0.35, sill, 0.7, 0.29],
+        [x - half - 0.31, sill + 0.3, 0.62, 0.32],
+        [x + half + (i ? 0.2 : 0.3), sill, i ? 0.4 : 0.6, 0.29],
+        [x + half + (i ? 0.17 : 0.24), sill + 0.3, i ? 0.34 : 0.48, 0.32],
+      ])
       if (!i)
         loose(f, [
-          [x + half + 0.2, 1.55, 0.34, 0.5],
-          [x - half - 0.2, 1.62, 0.32, 0.44],
           [x + half + 0.34, 1.1, 0.4, 0.4],
         ])
     })
-    sash(f, [-17.2, 1.55, -15.3, 3.3], -0.18, { rows: 4 })
-    block(f, -16.25, 1.38, 0.05, 2.2, 0.17, 0.28)
+    sash(f, [l, b, r, t], -0.24, { rows: 4, curtain: 1 })
+    surrounds(f)
     sash(f, [-5.83, 5.62, -4.54, 7.2], -0.2, { rows: 4 })
     block(f, -5.18, 5.45, 0.05, 1.7, 0.17, 0.26)
     shutter(f, -6.57, 5.62, -5.86, 7.24, false)
     shutter(f, -4.51, 5.62, -3.77, 7.24, false)
-    sash(f, [-17.8, 5.05, -15.85, 7.2], -0.2, { rows: 4 })
-    block(f, -16.82, 4.88, 0.05, 2.2, 0.17, 0.26)
-    shutter(f, -18.6, 5.05, -17.84, 7.2, false)
-    shutter(f, -15.81, 5.05, -15.05, 7.2, false)
-    // Side door, up three steps.
-    room(f, [-20.1, 0.6, -18, 3.5], -0.42, 0.8)
-    f.use('plaster', blue)
-    wall(f, arch(-19.05, 1.05, 0.6, 2.5, 3.5, 20), -0.2, 0.05)
-    f.use('plaster', 0x66749c)
-    for (let k = -4; k <= 4; k++) f.box(-19.05 + k * 0.21, 0.62, -0.199, 0.008, 2.0, 0.003)
-    f.use('metal', 0x4a4a4c)
-    for (const y of [1.1, 2.4]) f.box(-19.3, y, -0.19, 1.4, 0.05, 0.012, 0.004)
-    f.box(-18.28, 1.57, -0.16, 0.06, 0.06, 0.05, 0.02)
-    for (let i = 0; i < 3; i++)
-      block(f, -19.05, 0.2 * i, 0.6 - i * 0.15, 2.4 - i * 0.14, 0.2, 1.2 - i * 0.3)
+    sash(f, [-17.28, 5.62, -16.01, 7.52], -0.2, { rows: 4 })
+    block(f, -16.64, 5.45, 0.05, 1.7, 0.17, 0.26)
+    shutter(f, -17.8, 5.62, -17.3, 7.52, false)
+    shutter(f, -15.99, 5.62, -15.49, 7.52, false)
+    // The door, up its stairs: blue boards deep in the granite.
+    const d = streetDoor
+    room(f, [d.x - d.half, d.foot, d.x + d.half, d.crown], -0.46, 0.8)
+    f.use('plaster', 0x5f74ad)
+    wall(f, streetArch, -0.24, 0.05)
+    f.use('plaster', 0x465a8c)
+    for (let k = -2; k <= 2; k++) f.box(d.x + k * 0.2, d.foot + 0.02, -0.239, 0.008, 2.25, 0.003)
+    f.use('metal', 0x3a3b40)
+    for (const y of [1.15, 2.4]) f.box(d.x - 0.14, y, -0.23, 0.76, 0.045, 0.012, 0.004)
+    f.box(d.x + 0.42, 1.75, -0.2, 0.05, 0.05, 0.05, 0.018)
+    stoop(f)
+    innSign(f)
     // Loggia: a deep shaded box with two posts, open to the garden.
     room(f, [-13.85, 5.3, -8.15, 6.95], -0.4, 1.5)
+    for (const x of [-12.95, -9.05]) {
+      f.use('roughcast', cream, 0.94)
+      f.box(x, 5.3, -0.27, 0.5, 1.7, 0.44, 0.02)
+      f.at(0, 0, -0.03, 0, () => rubble(f, x, 5.31, 0.84, 0.17, 0.03, 0.42, granite))
+    }
     f.use('plaster', blue)
-    for (const x of [-13.79, -11.95, -10.05, -8.21]) f.box(x, 5.3, -0.24, 0.09, 1.7, 0.09, 0.01)
-    f.box(-11, 6.85, -0.2, 5.7, 0.12, 0.14, 0.01)
+    f.box(-11, 6.8, -0.18, 5.7, 0.17, 0.2, 0.01)
+    for (let x = -13.6; x < -8.2; x += 0.42) f.box(x, 6.98, 0.05, 0.1, 0.13, 0.5, 0.008)
     f.use('stone')
     block(f, -11, 5.2, 0.03, 5.9, 0.11, 0.3)
     // Plate under it, whose words no photograph shows, and the carved band with two rows of small ornament.
@@ -724,8 +740,8 @@ function lowRooms(f: Form) {
       make(Math.hypot(to[0] - from[0], to[1] - from[1])),
     )
   const [a, b, c, d] = [outline[1], outline[2], outline[3], outline[4]]
-  const crown = 3.7,
-    tall = 3.7
+  const crown = 3.94,
+    tall = 3.94
   const bay = (length: number, l: number, r: number) => {
     f.use('roughcast', cream)
     wall(f, rect(0, 0, length, tall), 0, 0.4, [rect(l, 1.72, r, 3.24)])
@@ -751,7 +767,7 @@ function lowRooms(f: Form) {
     block(f, length - 0.33, 0.2, 0.0, 0.7, 0.3, 0.1)
   }
   face(a, b, (length) => bay(length, 1.24, 4.94))
-  face(c, d, (length) => bay(length, 1.4, 4.35))
+  face(c, d, (length) => bay(length, 0.95, 4.3))
   // The front to the road, with a porch cut back between two granite piers.
   const { near, far, deep, floor } = bretagne.porch
   face(b, c, (length) => {
@@ -835,7 +851,8 @@ function lowRooms(f: Form) {
         -deep / 2 + 0.12,
         steps.top - x,
         (floor * (i + 1)) / steps.count,
-        deep + 0.24,
+        // Each a hair shorter than the one above, or their ends flicker in one another.
+        deep + 0.24 - 0.012 * (steps.count - 1 - i),
         0.015,
       )
     }
@@ -848,6 +865,9 @@ function lowRooms(f: Form) {
   slates(f, [p(low.a, eave), p(low.b, eave), p(low.B, y), p(low.A, y)], soffit)
   slates(f, [p(low.b, eave), p(low.c, eave), p(low.C, y), p(low.B, y)], soffit)
   slates(f, [p(low.c, eave), p(low.d, eave), p(low.D, y), p(low.C, y)], soffit)
+  // The roof turns back to the corner of the house.
+  const home: XYZ = [11.7, eave + 0.02, end - 0.1]
+  slates(f, [p(low.d, eave), home, p(low.D, y)], soffit)
   for (const [q, s] of [
     [low.b, low.B],
     [low.c, low.C],
@@ -864,8 +884,29 @@ function lowRooms(f: Form) {
   band(p(low.A, y + 0.03), p(low.B, y + 0.03))
   band(p(low.B, y + 0.03), p(low.C, y + 0.03))
   band(p(low.C, y + 0.03), p(low.D, y + 0.03))
-  band(p(low.A, y + 0.03), [11.87, 3.5, 0.14])
-  band(p(low.D, y + 0.03), [12.02, 3.5, -21.95])
+  band(p(low.A, y + 0.03), [11.87, 3.7, 0.14])
+  band(p(low.D, y + 0.03), [12.02, 3.7, -22.4])
+  // Rafters show under the eaves (A45440).
+  const wide = 0.62
+  for (const [i, q, r] of [
+    [1, low.a, low.b],
+    [2, low.b, low.c],
+    [3, low.c, low.d],
+  ] as [number, number[], number[]][]) {
+    const [m, n] = [outline[i], outline[(i + 1) % outline.length]]
+    const l = Math.hypot(n[0] - m[0], n[1] - m[1])
+    const count = Math.round(l / wide)
+    const [tx, tz] = [(n[0] - m[0]) / l, (n[1] - m[1]) / l]
+    for (let k = 0; k <= count; k++) {
+      const t = 0.08 + ((l - 0.16) * k) / count
+      const at = (e: number, y: number): XYZ => [m[0] + tx * t - tz * e, y, m[1] + tz * t + tx * e]
+      // Out to the eave, square to the wall.
+      const long = Math.abs((q[0] - m[0]) * -tz + (q[1] - m[1]) * tx + (r[0] - n[0]) * -tz + (r[1] - n[1]) * tx) / 2
+      const rise = (low.crest - low.eave) / 3.45
+      f.use('wood', 0x6b5b4e, f.vary(0.08))
+      f.bar(at(-0.06, low.eave + (long + 0.06) * rise - 0.13), at(long - 0.04, low.eave - 0.1), 0.075, 0.11)
+    }
+  }
   const out = 0.07
   gutter(f, [low.a[0] + out, eave, low.a[1] + out], [low.b[0] + out, eave, low.b[1] + out], 0.065)
   gutter(f, [low.b[0] + out, eave, low.b[1]], [low.c[0] + out, eave, low.c[1]], 0.065)
@@ -895,9 +936,9 @@ function lowRooms(f: Form) {
       for (const s of [-1, 1]) {
         f.tube(
           [
-            [s * 0.42, 3.24, 0.68],
-            [s * 0.42, 3.12, 0.66],
-            [s * 0.36, 3.02, 0.5],
+            [s * 0.42, 3.5, 0.72],
+            [s * 0.42, 3.36, 0.7],
+            [s * 0.36, 3.18, 0.52],
             [s * 0.2, 2.96, 0.28],
             [s * 0.07, 2.9, 0.18],
             [s * 0.06, 2.82, 0.16],
@@ -909,9 +950,9 @@ function lowRooms(f: Form) {
           s * 0.42,
           0.68,
           [
-            [3.13, 0.046],
-            [3.19, 0.052],
-            [3.24, 0.052],
+            [3.38, 0.046],
+            [3.44, 0.052],
+            [3.49, 0.052],
           ],
           12,
         )
@@ -1028,18 +1069,19 @@ function gables(f: Form) {
   // The tall blank wall to the east, with its coping over the ridge.
   f.at(0, 0, end, 180, () => {
     f.use('roughcast', cream)
+    const { deep } = bretagne.recess
     const line: P[] = [
       [-11.86, 0],
-      [0, 0],
-      [0, 7.1],
+      [-deep, 0],
+      [-deep, north(deep) - 0.05],
       [-top.x, top.y + 0.05],
       [-11.86, south(11.86) + 0.05],
     ]
     wall(f, line, 0, 0.42)
     f.use('plaster', pale)
-    coping(f, [0.34, north(-0.34)], [-top.x, top.y + 0.04], 0.05)
+    coping(f, [0.25 - deep, north(deep - 0.25)], [-top.x, top.y + 0.04], 0.05)
     coping(f, [-top.x, top.y + 0.04], [-verge, south(verge) + 0.02], 0.05)
-    course(f, -11.8, -0.1)
+    course(f, -11.8, -0.05 - deep)
   })
 }
 
@@ -1083,8 +1125,10 @@ function roofs(f: Form) {
   // North, cut by the two cross gables.
   const eave = -0.3
   const foot = north(eave)
-  const [g1, g2, g3] = [-8.03, -13.61, -20.41]
-  const second = { x: 5.09, y: 12.75, z: -17.2 }
+  const [g1, g2, g3] = [-8.03, -13.61, -19.1]
+  const second = { x: 5.09, y: 12.75, z: -16.35 }
+  // Past the corner beside the door the eave draws back with the wall.
+  const [jog, back] = [-20.9, bretagne.recess.deep - 0.25]
   const boards = { ...roofing, under: 0x8b97ab }
   slates(
     f,
@@ -1093,7 +1137,9 @@ function roofs(f: Form) {
       [nose.x, nose.y, nose.z],
       [top.x, top.y, top.z],
       [top.x, top.y, end + 0.25],
-      [eave, foot, end + 0.25],
+      [back, north(back), end + 0.25],
+      [back, north(back), jog],
+      [eave, foot, jog],
       [eave, foot, g3],
       [second.x, second.y, second.z],
       [eave, foot, g2],
@@ -1139,6 +1185,19 @@ function roofs(f: Form) {
   const stops = [hip(verge) + 0.02, ...dormers.flatMap((z) => [z + 1.12, z - 1.12]), end + 0.2]
   for (let i = 0; i < stops.length; i += 2) gutter(f, [g, h, stops[i]], [g, h, stops[i + 1]])
   gutter(f, [eave - 0.07, foot, g2 - 0.1], [eave - 0.07, foot, g1 + 0.12])
+  gutter(f, [eave - 0.07, foot, jog], [eave - 0.07, foot, g3 + 0.1])
+  f.use('plaster', blue)
+  f.bar([eave + 0.06, foot - 0.1, jog], [eave + 0.06, foot - 0.1, g3], 0.05, 0.14)
+  pipe(
+    f,
+    [
+      [eave - 0.07, foot - 0.06, jog + 0.12],
+      [eave - 0.02, foot - 0.4, jog + 0.2],
+      [-0.06, foot - 0.75, -20.36],
+      [-0.06, 0.02, -20.36],
+    ],
+    [2.2, 4.3, 5.9],
+  )
   // Pipes: both ends of the west front, the south eaves and the loggia.
   pipe(
     f,
