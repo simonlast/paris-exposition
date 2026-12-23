@@ -3376,7 +3376,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 2. The planting is unconvincing. The photograph has a dense dark clipped hedge, a solid narrow yew, feathery conifers and deep banks of round leaves; the scene has a see-through pale hedge, sparse large-leaved trees and separate leaf mounds.
 3. The small pool on the lawn is an invented-looking full ring with a stump in blue water. The photograph shows a low irregular dark basin mostly hidden behind a wide, low rose bush, which is missing.
 
-**Next:** The banks should be deeper, with round leaves, a solid narrow yew and feathery conifers.
+**Next:** The nasturtiums carry smaller leaves than in the photograph, where the largest are as wide as a hand.
 
 ## A47125S
 
