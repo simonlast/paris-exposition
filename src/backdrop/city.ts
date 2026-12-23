@@ -107,7 +107,7 @@ const streets = `
     // only before the two gates, round their islands.
     float apron=yard*(1.-smoothstep(11.,16.,abs(abs(vGround.x+1.8)-65.)+3.*(noise2(other*.5)-.5)))*(1.-smoothstep(588.,590.5,vGround.y+2.*(noise2(askew*.7)-.5)));
     float even=yard*(1.-apron);
-    vec3 smoothed=mix(vec3(.107,.107,.11),vec3(.196,.19,.178),yard)*(.84+.2*grain)*(.84+.32*patches);
+    vec3 smoothed=mix(vec3(.107,.107,.11),vec3(.196,.19,.178),yard)*(.84+.2*grain)*mix(.84+.32*patches,.95+.1*patches,yard);
     #ifdef SCANS
     if(close>0. && road>0.) {
       Ground laid=hexGround(vGround,gx,gy,ASPHALT);
@@ -126,14 +126,24 @@ const streets = `
     // The square is even from the air, with one broad dark band where the traffic runs.
     float busy=1.-.75*yard, mended=busy*smoothstep(.6,.64,noise2(floor(vGround*vec2(.55,.3)+noise2(askew*.2)*2.)*3.7+.5));
     smoothed*=mix(1.,(.88+.24*cast_)*(1.-.42*crack),fine_*(1.-.75*mended)*(1.-even));
-    smoothed*=mix(1.,.84+.36*noise2(askew*.6),.6)*mix(1.,.8,mended);
+    smoothed*=mix(1.,.84+.36*noise2(askew*.6),.6-.45*yard)*mix(1.,.8,mended);
     float bands=noise2(vec2(road*1.35+.5*noise2(vGround.yx*.09),vGround.y*.022));
     smoothed*=mix(1.03,.78+.5*smoothstep(.25,.75,bands),busy);
-    smoothed*=1.+yard*(.26-.42*smoothstep(1.,9.,road+3.*noise2(vGround*vec2(.03,.12))));
+    // Broad soft blots look damp and rings round the islands look drawn, so the dust keeps to
+    // the kerb and to thin runs along it, and what is left of the wear is small.
+    float beside=1.-smoothstep(2.,10.,road+3.*noise2(vGround*vec2(.03,.12)));
+    smoothed*=1.+yard*(.17*beside-.06);
+    smoothed*=1.+yard*.12*(1.-smoothstep(4.,8.,road))*(noise2(vec2(road*2.7+.6*noise2(other*.13),dot(vGround,vec2(.06,.05))))-.5);
+    #ifdef SCANS
+    // Two turned readings of unlike size, only near by, or the picture's repeat shows as stripes.
+    if(yard>0.) smoothed*=1.+close*(.2*(texture2D(wearMap,askew*.31).g-.5)+.2*(texture2D(wearMap,other*.127+.4).g-.5));
+    #endif
+    // Between the arms of the moat the way to the gate is as pale as the footways it crosses.
+    smoothed*=1.+.38*even*step(axis,10.)*smoothstep(602.5,602.9,vGround.y);
     // Black stains of oil, pale scabs and droppings of lime.
     smoothed*=1.-.42*busy*smoothstep(.68,.86,noise2(other*.83)*.75+.25*noise2(askew*5.));
     smoothed=mix(smoothed,vec3(.24,.23,.21),.5*busy*smoothstep(.8,.86,noise2(askew*vec2(.5,1.4))*.7+.3*noise2(other*7.))*(1.-smoothstep(.03,.1,px)));
-    smoothed=mix(smoothed,vec3(.23,.215,.185),(.5*(1.-smoothstep(.05,.7,road+.5*noise2(other*1.1)-.2))+.12)*(.5+.7*grain));
+    smoothed=mix(smoothed,mix(vec3(.23,.215,.185),vec3(.31,.295,.262),even),(.5*(1.-smoothstep(.05,.7,road+.5*noise2(other*1.1)-.2))+.12)*(.5+.7*grain));
     groundTilt+=(1.-even)*fine_*close*.05*vec2(cast_-.5,other_-.5);
     #ifdef SCANS
     if(apron>.02 && close>0. && road>0.) {

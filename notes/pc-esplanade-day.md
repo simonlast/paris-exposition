@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T12:02Z
+seen: 2026-12-23T13:42Z
 ---
 
 # The esplanade from the roof of the Invalides
@@ -32,6 +32,7 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 
 ## What still differs
 
+- A tall arch with a half dome, west of the library, is missing.
 - A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
 - Cars along the kerb and the signs on the two lamp posts are left out.
 
