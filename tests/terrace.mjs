@@ -33,8 +33,8 @@ export function checkNortheast(first, { walkable, standHeight }, mesh) {
     [27.018, -0.08],
     [26.8, 0.5],
     [27.2, 0.5],
-    // A hand's width behind the edge of the low platform.
-    [38, 0.1 - northEdge(38)],
+    // Just behind the coping, which covers a foot of the low platform's edge.
+    [38, 0.4 - northEdge(38)],
   ]) {
     const hit = first(site(u, d, -5.5), site(u, d, -6.1))
     assert.ok(hit?.object === mesh && Math.abs(hit.point.y + 5.965) < 0.005, 'NE paving at ' + [u, d])
