@@ -23809,5 +23809,77 @@
    }
   ],
   "pictures": []
+ },
+ "A45539": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "The fountain's niche is an empty slab; the photograph has a seated nude in relief against carved roses, the heart of this picture",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The fountain's niche is an empty slab; the photograph has a seated nude in relief against carved roses, the heart of this picture",
+     "The stepped blocks and the wall round the spout are bare, the spout a small wedge; the photograph has carved plants all over them and a large rounded bowl pouring water",
+     "The court is four stops too dark; the photograph's paving and fountain blaze in the sun before dark trees",
+     "The urn is a shallow scalloped bowl sunk behind the beam; the photograph has a deep urn, fluted between two tall smooth lobes, with plants trailing down both sides",
+     "The ring is two long straight beams with a hard corner; the photograph's curves in short pieces, with a gold ornament centred over each pillar",
+     "Climbers are a slab of ivy and thin sprigs; in the photograph they wrap the shafts, and a broad leafy bed lies round the bases",
+     "The slabs are bevelled cushions over dark gaps with streaks like wood; the photograph has flat, mostly four-sided slabs with grass in the joints",
+     "A plank fence and a trunk stand where the photograph has a pale shrub with many stems and darkness behind"
+    ],
+    "holds": "Ring, pillars with their painted heads, stepped fountain and flowers stand in the right order, and the dappled light is plausible",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "shallow swollen bowl, card leaves"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "empty niche, bare boxes"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "straight beams and a hard corner"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "ivy slab, blurred tiles"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "bevelled cushions over black gaps"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "small chopped leaves, no chestnut fans"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

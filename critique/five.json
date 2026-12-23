@@ -396,6 +396,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "crushed black foreground, before any object is looked at"
+      },
+      "A45539": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "the blank niche and box planters at the centre"
       }
     }
   }

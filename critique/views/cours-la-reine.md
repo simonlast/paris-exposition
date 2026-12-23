@@ -440,6 +440,39 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty
 
 **Next:** The garden is about three stops too dark. The photograph is a sunlit clearing whose shade can be read.
 
+## A45539
+
+**Alpes-Maritimes · Fountain in the pergola** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45539.webp" width="300" alt="Photograph A45539"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The fountain's niche is an empty slab; the photograph has a seated nude in relief against carved roses, the heart of this picture
+2. The stepped blocks and the wall round the spout are bare, the spout a small wedge; the photograph has carved plants all over them and a large rounded bowl pouring water
+3. The court is four stops too dark; the photograph's paving and fountain blaze in the sun before dark trees
+4. The urn is a shallow scalloped bowl sunk behind the beam; the photograph has a deep urn, fluted between two tall smooth lobes, with plants trailing down both sides
+5. The ring is two long straight beams with a hard corner; the photograph's curves in short pieces, with a gold ornament centred over each pillar
+6. Climbers are a slab of ivy and thin sprigs; in the photograph they wrap the shafts, and a broad leafy bed lies round the bases
+7. The slabs are bevelled cushions over dark gaps with streaks like wood; the photograph has flat, mostly four-sided slabs with grass in the joints
+8. A plank fence and a trunk stand where the photograph has a pale shrub with many stems and darkness behind
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | shallow swollen bowl, card leaves |
+| 02 | fail | fail | empty niche, bare boxes |
+| 03 | fail | fail | straight beams and a hard corner |
+| 04 | fail | fail | ivy slab, blurred tiles |
+| 05 | fail | fail | bevelled cushions over black gaps |
+| 06 | fail | fail | small chopped leaves, no chestnut fans |
+
+**Next:** The niche of the fountain is empty. The photograph shows a seated nude against carved roses.
+
 ## A45563S
 
 **Limoges · Carved pier and basin** · matters 3 of 5
