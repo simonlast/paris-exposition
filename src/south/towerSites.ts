@@ -101,6 +101,9 @@ export const firstCourt = {
 // The decorators' court, measured on the air photograph from the middle of the
 // hall and the face of its southern front. Also what a visitor bumps into.
 export const decorators = {
+  // The two carved slabs beside the door: metres from the court's middle, foot, and how far
+  // the ground of the carving lies behind the wall. The casts are in sculptureSites.ts.
+  carved: { left: -5.13, right: 4.79, foot: 1.44, sunk: 0.03 },
   middle: line.east.post + 12.8,
   north: line.east.start + 21 * pitch + 0.35,
   south: 3 * pitch - 0.7,

@@ -366,10 +366,10 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "7952ff219cd1f47b",
+    "shape": "ad8629d4ae2be76d",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "6: smooth blank heads in the seated group beside sharply carved dancers. 3.5 on its sheet",
+    "worst": "15: the mound between the two groups reads as a swelling, smooth heads in the seated group",
     "date": "2026-12-23",
     "human": true,
     "ratios": {
@@ -384,8 +384,8 @@
       ]
     },
     "instead": {
-      "shape": "flat picture lifted from A46160, public/paintings/bernard-left.webp until release 31",
-      "bad": 3.5
+      "shape": "7952ff219cd1f47b",
+      "bad": 3
     }
   },
   "bernard-middle": {
@@ -939,5 +939,40 @@
     "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
+  },
+  "classe-seven-left": {
+    "shape": "5a6f2002dbc142a1",
+    "verdict": "fail",
+    "bad": 1.5,
+    "worst": "10: her right side drops to the ground as a streaked wall, the seated head is a blank ball, raised hands without fingers. 2.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "A47983",
+      "head": [
+        17.1,
+        16.6
+      ],
+      "headWidth": [
+        12.7,
+        12.9
+      ]
+    },
+    "instead": {
+      "shape": "flat picture, public/paintings/classe-7-left.webp until release 33",
+      "bad": 3
+    }
+  },
+  "classe-seven-right": {
+    "shape": "ec7de5c8b8db5cc8",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "7: the big body at the left is a blank slab, the leaves are gouges. 3 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat picture, public/paintings/classe-7-right.webp until release 33",
+      "bad": 4
+    }
   }
 }

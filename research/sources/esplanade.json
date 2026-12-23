@@ -1139,7 +1139,10 @@
   ],
   "shows": "The same front from the opposite wall, over the marble slabs and the beds.",
   "files": [
-   "paintings/classe-7-right.webp"
+   "sculpture/classe-seven-right-normal.webp",
+   "sculpture/classe-seven-right-shade.webp",
+   "sculpture/classe-seven-right-tone.webp",
+   "sculpture/classe-seven-right.bin"
   ]
  },
  "A47966S": {
@@ -1149,6 +1152,10 @@
   ],
   "shows": "The same view at full size: both figures on the lawn, their plinths and the reliefs.",
   "files": [
+   "sculpture/classe-seven-right-normal.webp",
+   "sculpture/classe-seven-right-shade.webp",
+   "sculpture/classe-seven-right-tone.webp",
+   "sculpture/classe-seven-right.bin",
    "sculpture/court-garland.bin",
    "sculpture/court-garland-normal.webp",
    "sculpture/court-garland-shade.webp"
@@ -1175,7 +1182,10 @@
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
-   "paintings/classe-7-left.webp",
+   "sculpture/classe-seven-left-normal.webp",
+   "sculpture/classe-seven-left-shade.webp",
+   "sculpture/classe-seven-left-tone.webp",
+   "sculpture/classe-seven-left.bin",
    "paintings/court-plaster.webp"
   ]
  },
@@ -1599,6 +1609,23 @@
   "files": [
    "sculpture/africa-ape-normal.webp",
    "sculpture/africa-ape-shade.webp"
+  ]
+ },
+ "pop-00159320": {
+  "type": "photograph",
+  "title": "Cour des Métiers, porte de l’ambassade française, côté gauche",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159320",
+  "licence": "Link only",
+  "shows": "The eastern front doorway with its turrets and the low relief over the door. With A45561S it fixes the lines of that relief.",
+  "supports": [
+   "1"
+  ],
+  "files": [
+   "sculpture/court-relief.bin",
+   "sculpture/court-relief-normal.webp",
+   "sculpture/court-relief-shade.webp"
   ]
  },
  "pop-00159407": {
