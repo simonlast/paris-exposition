@@ -31,6 +31,8 @@ export class Mass {
   private tint = new T.Color()
   // Small carving can go to a shape of its own, drawn only from close by.
   fine?: Mass
+  // The same for the garden end of the Grand Palais, 200 m from its front.
+  garden?: Mass
   // How much of the sky a place sees, for deep porches out of reach of the
   // baked sky light. Takes the finished coordinates.
   open?: (x: number, y: number, z: number) => number

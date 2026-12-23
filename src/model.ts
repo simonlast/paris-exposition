@@ -269,9 +269,11 @@ export const eastApron = {
   // The parapet stops on the west side of plot 54, whose rear stands on solid
   // quay as far as its east side.
   hall: 85.77,
-  // The low quay runs on under plots 54 and 53 and up to the bulb by the
-  // Concorde (A-144_0025, A-144_0029). See eastQuay.ts.
-  underHall: 355,
+  // The low quay runs on under plots 54 and 53 to a spit of rough land by the
+  // Concorde (A-144_0029, A-145_0002), and the terrace behind it a little farther.
+  // See eastQuay.ts.
+  quayEnd: 288.6,
+  underHall: 340,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,

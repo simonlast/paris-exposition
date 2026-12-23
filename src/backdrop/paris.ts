@@ -1,7 +1,9 @@
 import * as T from 'three'
+import { formerRiver, inFormerRiver } from '../bridgeSurvey.ts'
 import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
 import { groundPicture } from './groundPicture.ts'
+import { bourbonStands } from './bourbon.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
 import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
@@ -74,7 +76,8 @@ export function buildCity(data: ArrayBuffer): Built {
   const plots = today.flatMap((p) => {
     const { x, z } = p.rings[0]
     const mean = (v: ArrayLike<number>) => Array.from(v).reduce((a, b) => a + b, 0) / v.length
-    if (replaced(mean(x), mean(z))) return []
+    const spot = [mean(x), mean(z)] as const
+    if (replaced(...spot) || bourbonStands(...spot)) return []
     const other = changed.find(
       ({ at, to }) =>
         p.detailed &&
@@ -96,7 +99,7 @@ export function buildCity(data: ArrayBuffer): Built {
   const { of, packs } = faces(plots)
   // Only the fronts along the quays can appear in the river.
   const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
-  return { fronts: packs, houses, ...terrain(ground), river: level(river), trees }
+  return { fronts: packs, houses, ...terrain(ground), river: level(river), trees: onLand(trees) }
 }
 // A side wall without any window, among the kinds of side that the survey tells apart.
 const blind = 6
@@ -802,6 +805,13 @@ export function cutAway(shape: Shape, holes: readonly (readonly Corner[])[]): Sh
     index: Uint32Array.from(kept),
   }
 }
+// Trees on ground that was still river in 1925 go.
+const onLand = (trees: Float32Array) => {
+  const kept: number[] = []
+  for (let i = 0; i < trees.length; i += 3)
+    if (!inFormerRiver(trees[i], trees[i + 1])) kept.push(...trees.subarray(i, i + 3))
+  return Float32Array.from(kept)
+}
 // The ground beyond the grounds, and the walls that hold it above the river.
 function terrain(grounds: Ring[][]) {
   const walls = new Pack()
@@ -810,6 +820,7 @@ function terrain(grounds: Ring[][]) {
       for (let i = 0; i < x.length; i++) {
         if (!side[i]) continue
         const j = (i + 1) % x.length
+        if (inFormerRiver((x[i] + x[j]) / 2, (z[i] + z[j]) / 2)) continue
         const long = Math.hypot(x[j] - x[i], z[j] - z[i])
         const lot = [Part.ledge, nominalEaves * 4, 90, 0]
         const wall = (a: number, b: number, y0: number, y1: number) =>
@@ -828,5 +839,5 @@ function terrain(grounds: Ring[][]) {
         wall(i, j, 0, 1)
       }
   }
-  return { ground: cutAway(level(grounds), cutting()), walls: walls.shape() }
+  return { ground: cutAway(level(grounds), [...cutting(), ...formerRiver()]), walls: walls.shape() }
 }

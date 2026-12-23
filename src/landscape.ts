@@ -1,7 +1,7 @@
 import { gates } from './fair.ts'
 import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
-import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
+import { inFormerRiver, landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { albertQuay } from './albert/lowQuay.ts'
 import { mooredBoats } from './boats/moored.ts'
@@ -21,7 +21,7 @@ import { bend, concorde } from './concorde.ts'
 import { avenueBeds } from './flowerBeds.ts'
 import { flowerBed, lawn, looseHedge } from './gardens.ts'
 import { houseBridge } from './quayHall.ts'
-import { eastGrove, eastQuay, lowQuay } from './eastQuay.ts'
+import { concordeRow, eastGrove, eastQuay, lowQuay } from './eastQuay.ts'
 import {
   gradeRow,
   gradeRuns,
@@ -147,7 +147,7 @@ function parapet(a: number, d: number, to: number, edge: number) {
 // IGN cross sections constrain the footprint. The diagonal behind the
 // southeast plinth is represented by a solid retaining face.
 function southeastLanding() {
-  const { start, turn, step, end, hall, underHall, lip, ledge, back } = eastApron
+  const { start, turn, step, end, hall, quayEnd, underHall, lip, ledge, back } = eastApron
   groundBox((start + step) / 2, -9, (back + ledge) / 2, step - start, 9, back - ledge, bankTones)
   group(start, 0, lip, 45, () => {
     const length = (turn - start) * Math.SQRT2
@@ -163,7 +163,7 @@ function southeastLanding() {
     rear = lip + 0.05
   quayBox((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
-  box((underHall - 18) / 2, -9, back / 2, underHall + 18, 3.015, back, 0xcbbca3)
+  box((quayEnd - 18) / 2, -9, back / 2, quayEnd + 18, 3.015, back, 0xcbbca3)
   groundBox(
     (end + eastApron.hall) / 2,
     -9,
@@ -173,9 +173,9 @@ function southeastLanding() {
     back - 18.6,
     bankTones,
   )
-  const run = underHall - 23
+  const run = quayEnd - 23
   // The extra width sits inside the bank so the upper walk remains intact.
-  group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(underHall), run) * 180) / Math.PI, () => {
+  group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(quayEnd), run) * 180) / Math.PI, () => {
     quayBox(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
     quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
   })
@@ -190,12 +190,10 @@ function southeastLanding() {
   const [west, east] = [-1, 1].map((k) => stationOf(toSite(k * middle, 0)))
   quayBox((hall + underHall) / 2, -9, back - 0.05, underHall - hall, 8.99, 0.3, 0xb9a482)
   quayBox(hall + 0.05, -9, (back + 18.6) / 2, 0.3, 8.99, back - 18.6, 0xb9a482)
-  quayBox(underHall - 0.05, -9, back / 2, 0.3, 8.98, back, 0xb9a482)
   const gap = (arm.outer - arm.inner) / 2 + 0.05
   parapet(hall, back, west - gap, back)
   parapet(west + gap, back, east - gap, back)
   parapet(east + gap, back, underHall, back)
-  parapet(underHall, back, underHall, 0)
   eastQuay()
 }
 // Distance along the south bank from the axis of the bridge.
@@ -446,7 +444,6 @@ export function landscape(
         southeastLanding()
         for (const [a, b] of [
           [-landWest, westApron.start],
-          [eastApron.underHall, turn],
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
@@ -529,7 +526,6 @@ export function landscape(
         for (const [a, b] of [
           // The wall's ends stand 2 cm out from the ground behind them.
           [-landWest, westApron.start + 0.02],
-          [eastApron.underHall - 0.02, turn],
         ])
           quayBox((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       const start = s > 0 ? westApron.start : farWest.start,
@@ -789,6 +785,7 @@ export function landscape(
   trees.splice(0, trees.length, ...trees.filter((t) => !near(pontGrove, t)), ...pontGrove)
   trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
+  trees.splice(0, trees.length, ...trees.filter((t) => !near(concordeRow, t)), ...concordeRow)
   trees.push(...ledgeTrees)
   trees.push(
     ...parkTrees().filter(
@@ -813,7 +810,8 @@ export function landscape(
   const hanging = (t: Planting) => {
     const river = t.z + 0.1 * t.x - 56,
       along = stationOf([t.x, t.z])
-    return !t.lift && river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1
+    if (t.lift) return false
+    return inFormerRiver(t.x, t.z) || (river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1)
   }
   // The rows from the station to the river road. A47096S has open sky over the
   // gallery roof in front of them, and one low crown at its left end.

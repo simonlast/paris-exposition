@@ -294,10 +294,6 @@ function west(m: Mass) {
       glazing,
       Finish.glassRoof,
     )
-    for (const s of [-1, 1]) {
-      m.box(x + s * 10.6, 17.2, z, 4, 2.6, 4, pale)
-      m.figure(x + s * 10.6, 19.8, z, 4, stone)
-    }
   }
 }
 
@@ -305,8 +301,15 @@ function west(m: Mass) {
 export function grandPalaisCarving(m: Mass) {
   const rest = new Mass()
   rest.fine = m
+  rest.garden = new Mass()
   walls(rest)
   porch(rest)
+}
+export function antinCarving(m: Mass) {
+  const rest = new Mass()
+  rest.fine = new Mass()
+  rest.garden = m
+  walls(rest)
 }
 export function grandPalais(m: Mass) {
   m.fine = new Mass()
