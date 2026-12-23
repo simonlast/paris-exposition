@@ -23,7 +23,7 @@ import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
 import { sunOnly } from './renderer/cast'
-import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
+import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
@@ -40,7 +40,7 @@ import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { greyDay, parisLight } from './parisLight'
-import { daylight } from './daylight'
+import { daylight, usual } from './daylight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
@@ -102,6 +102,8 @@ export async function world(
     camera = new T.PerspectiveCamera(56, 1, 0.12, 20000)
   const air = airLight()
   const walkLight = parisLight('walk')
+  const walkScale = new T.Vector4(1, 1, 0, 1),
+    plainScale = new T.Vector4(1, 1, 0, 1)
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
   const { water, mirror, reflection } = riverSurface(scene, air)
@@ -331,7 +333,7 @@ export async function world(
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const day = daylight()
-    const light = lens?.id || (day.key === 'A' ? 'walk' : 'walk ' + day.key)
+    const light = lens?.id || (day.key === usual ? 'walk' : 'walk ' + day.key)
     const relit = previousLight !== light
     if (relit) {
       // Restore walk lighting before a surface can appear in a mirror.
@@ -368,14 +370,11 @@ export async function world(
           : lighting.bounce
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
-        lens?.id ? turned * gain : gain * day.bounce,
-        lens?.id
-          ? lens.ev === undefined
-            ? T.MathUtils.smoothstep(lighting.haze, 0, 0.6)
-            : 0
-          : day.warm,
+        turned * gain,
+        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0, 0.6) : 0,
         1,
       )
+      walkScale.set(air.indirectScale.value.x, gain * day.bounce, day.warm, 1)
       finishes.pleats.envMapRotation.copy(scene.environmentRotation)
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
@@ -401,6 +400,8 @@ export async function world(
       sun.target.updateMatrixWorld()
       renderer.shadowMap.needsUpdate = true
     }
+    // The chosen daylight belongs out of doors. A room keeps the light traced for it.
+    if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds

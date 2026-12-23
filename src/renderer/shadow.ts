@@ -491,6 +491,8 @@ const indoors = 0.25
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.16 }
 const sunBlur = { value: 0 }
+// How far the visitor stands inside one of the traced rooms, from 0 to 1.
+export const housed = { value: 0 }
 function spread({ x, y, z }: View) {
   let within = 0
   sunBlur.value = 0
@@ -507,6 +509,7 @@ function spread({ x, y, z }: View) {
     within = Math.max(within, share)
     sunBlur.value = Math.max(sunBlur.value, share * (glazed[name] ?? 0))
   }
+  housed.value = within
   return T.MathUtils.lerp(1, indoors, within)
 }
 

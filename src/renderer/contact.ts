@@ -1,4 +1,5 @@
 import { daylight } from '../daylight.ts'
+import { housed } from './shadow.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { squeezing, steadyPass } from './steady.ts'
@@ -493,7 +494,8 @@ export function contactPass() {
     iris.material.uniforms.outside.value.set(2 ** open, 2 ** glance)
     uniforms.tone.value.set(
       ...(balance.map((v) => v * look.exposure) as [number, number, number]),
-      depth,
+      // Rooms were judged with the plain look.
+      walk ? T.MathUtils.lerp(depth, look.depth, housed.value) : depth,
     )
     uniforms.strength.value = strength
     const gl = renderer.getContext() as WebGL2RenderingContext

@@ -1,7 +1,9 @@
 import { sunAt } from './renderer/sky.ts'
 
-// Daylight to choose from on the walk: ?day=B in the address, or `daylight` on the window.
-// Without either it is A. Hours are UTC, one behind the clocks of a summer day in 1925.
+// Daylight to choose from on the walk: ?day=C in the address, or `daylight` on the window.
+// The bounced light was traced for the sun of A and B, and scaled for the others. Hours
+// are UTC, one behind the clocks of a summer day in 1925.
+export const usual = 'B'
 const at = (day: number, hour: number) => sunAt(day, hour, 48.863646, 2.313536, 4)
 type Day = {
   sun: ReturnType<typeof at>
@@ -83,6 +85,6 @@ const days: Record<string, Day> = {
 }
 export function daylight() {
   const asked = (globalThis as { daylight?: string }).daylight
-  const key = asked ?? new URLSearchParams(globalThis.location?.search ?? '').get('day') ?? 'A'
-  return { key: days[key] ? key : 'A', ...(days[key] ?? days.A) }
+  const key = asked ?? new URLSearchParams(globalThis.location?.search ?? '').get('day') ?? usual
+  return { key: days[key] ? key : usual, ...(days[key] ?? days[usual]) }
 }
