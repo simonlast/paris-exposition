@@ -206,6 +206,10 @@ export function plaza() {
   }
   bank(shrubbery, 5)
   clippedBox()
+  // A narrow dark conifer, leafy to the ground, in the bed by the avenue. The photograph from the
+  // steps of the Petit Palais gives its foot and its width (pc-esplanade-gate). Its top is lost
+  // before the cedar behind.
+  conifer(24.3, -223.1, 0.7, 4.4, -0.22)
   for (const [i, [x, z]] of lamps.entries()) tallLamp(x, z, 0, 90 + 4 * (i - 1))
   for (const [x, z] of smallLamps) avenueLamp(x, z)
 }
