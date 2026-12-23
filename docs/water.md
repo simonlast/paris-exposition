@@ -21,6 +21,8 @@ A second picture leaves out what stands within 2.9 m of the rim. The ray changes
 
 - Judge the mirror close up along pillars and urns. Teeth there mean steps that are too long.
 - The picture knows only the first thing in each direction. What hides behind an urn comes from the second picture, and what hides behind that is stretched.
+- Rays ignore whatever is lower than 10 cm above the water, because that is the paving. In the middle of a round or square basin the limit is 3 cm, so a pillar in the water touches its mirror image. A basin of an odd shape keeps 10 cm.
+- One place cannot see a pillar all round, and half its mirror image is lost. Put `pillar` in the name, `glazed-water round a pillar`. Then the second picture is taken from across it, instead of without the rim.
 - Plants that sway stand still in the mirror.
 - The bottom gets bright quickly in the sun. In the plates it is hardly there.
 - The mirror has to follow the sun: the pictures are made again when the light changes.
