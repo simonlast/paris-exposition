@@ -62,10 +62,6 @@ export const runs = [
   { kind: 'hall', from: 24, to: 27 },
 ] as const
 
-// The Dutch end wall: how far its middle lies behind the posts, its size, how far its
-// face stands out from the third post, and its two carved panels from the middle, before scaling.
-export const dutchEnd = { x: -13.35, scale: 0.931, face: 0.35, panels: [-5.42, 5.38], foot: 0.98 }
-
 // The court with Joseph Bernard's dancers: the faces of its two fronts, the
 // line about which it is mirrored, and the piers of each hedge from east to west.
 export const bernard = {
