@@ -17,10 +17,11 @@ export function checkBankShadows(scene, openings) {
   ])
   checkBankCoverage(scene)
   const [north, south, quay] = openings
+  // East of the terraces the land steps back behind the tram's ledge.
+  assert.equal(north[1], farBank.start)
   const walls = [
     [-1, -landWest, quay[0]],
     [-1, quay[1], north[0]],
-    [-1, north[1], farBank.start],
     [1, -landWest, south[0]],
     [1, south[1], southTurn],
   ]
@@ -46,7 +47,7 @@ export function checkBankShadows(scene, openings) {
   assert.equal(slabs.length, walls.length)
   for (const [side, west, east] of walls) {
     const a = west + (west === -landWest ? 1.01 : 0.01),
-      b = east - (east === southTurn ? 1 : east === farBank.start ? 1.01 : 0.01)
+      b = east - (east === southTurn ? 1 : 0.01)
     // A convex box containing all four corners contains the rectangle.
     const corners = []
     for (const u of [a, b])

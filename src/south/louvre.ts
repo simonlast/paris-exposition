@@ -1258,14 +1258,12 @@ function garden() {
   const roll = dice(506)
   // Positions are in the units of the fit, but a chair keeps its own size.
   const seat = (x: number, z: number, bearing: number) =>
-    sized(1 / site.scale, () =>
-      chair(
-        'slat',
-        site.scale * (x + (roll() - 0.5) * 0.1),
-        site.scale * (z + (roll() - 0.5) * 0.07),
-        bearing + 180 + (roll() - 0.5) * 14,
-        0,
-      ),
+    chair(
+      'slat',
+      x + (roll() - 0.5) * 0.1,
+      z + (roll() - 0.5) * 0.07,
+      bearing + 180 + (roll() - 0.5) * 14,
+      0,
     )
   for (let i = 0; i < 9; i++) seat(9.4, 1.98 - i * 0.467, -90)
   const row = ([x, z]: number[], side: number, bearing: number) => {

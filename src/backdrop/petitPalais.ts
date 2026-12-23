@@ -1,6 +1,7 @@
 import { Finish, type Mass } from './mass.ts'
 import { vase } from './orders.ts'
 import { level, pavilion, site, slopes } from '../petit/plan.ts'
+import { dome, drum } from '../petit/sides.ts'
 import { fill, inset, type Ring } from './paris.ts'
 
 const stone = 0x968f83,
@@ -45,7 +46,8 @@ const outline: [number, number][] = [
   [49.4, -203.6],
 ]
 // The avenue front with its pavilions and porch is built stone by stone in
-// src/petit. This file adds the roofs, the other sides and the garden.
+// src/petit, and so are the sides and the back. This file adds the roofs and
+// the garden.
 const cornice = level.cornice
 const fronted = (x0: number, x1: number) => x0 < 67.1 && x1 < 67.1
 // The half circle of the garden, open towards the entrance wing.
@@ -215,21 +217,6 @@ export function petitPalais(m: Mass) {
     return sum + x * b - a * z
   }, 0)
   const O = ring(area > 0 ? outline : reversed(outline))
-  const off = (by: number) => inset(O, () => by)
-  const side = (a: Ring, y0: number, b: Ring, y1: number, color: number, finish = Finish.stone) =>
-    wall(m, a, y0, b, y1, color, finish, fronted)
-  side(off(-0.35), 0, off(-0.3), 1.6, stone)
-  side(O, 1.6, O, cornice - 1.4, stone, Finish.facade)
-  side(O, cornice - 1.4, off(-0.12), cornice - 1.4, pale)
-  side(off(-0.12), cornice - 1.4, off(-0.12), cornice - 0.5, pale)
-  side(off(-0.12), cornice - 0.5, off(-0.85), cornice - 0.2, pale)
-  side(off(-0.85), cornice - 0.2, off(-0.85), cornice, pale)
-  side(off(-0.85), cornice, off(-0.05), cornice + 0.05, lead, Finish.lead)
-  // Balustrade, solid at this distance, with a coping.
-  side(off(0), cornice, off(0), level.coping, stone)
-  side(off(0), level.coping, off(0.4), level.coping, pale)
-  side(off(0.4), level.coping, off(0.4), cornice, stone)
-
   // Garden front: a half ring of paired columns before a taller wall.
   const front = arc(reach - 6),
     back = arc(reach)
@@ -351,45 +338,34 @@ const inner = [[66.9, -328.2], [65.6, -324], [65.6, -212], [66.4, -207.6]]
   // Long domes with a flat crown over the corner pavilions, cresting rolled at
   // the ends and two spiked finials (album images 34, 36 and 39).
   for (const q of [-1, 1]) longDome(m, site.x, site.z + q * pavilion.axis)
-  for (const z of [-233.5, -302.6]) {
+  // Slates of the round corners. Their lead work is in petit/sides.ts.
+  for (const q of [-1, 1])
     m.turned(
-      122.6,
-      z,
-      [
-        [6.7, cornice],
-        [6.7, cornice + 1.2],
-      ],
-      20,
-      pale,
-    )
-    m.turned(
-      122.6,
-      z,
-      [
-        [6.2, cornice + 0.8],
-        [6, 18.8],
-        [5.2, 20.7],
-        [3.7, 22.3],
-        [1.7, 23.3],
-      ],
-      24,
+      drum.x,
+      site.z + q * drum.z,
+      dome.map(([y, r]) => [r, y]),
+      48,
       slate,
       Finish.slate,
     )
-    m.turned(
-      122.6,
-      z,
-      [
-        [1.8, 23.2],
-        [1.8, 24],
-        [1.2, 24.4],
-        [1.1, 25.6],
-        [0.5, 26.4],
-        [0.08, 28],
-      ],
-      10,
-      lead,
-      Finish.lead,
-    )
+  // Chimney stacks behind the balustrade of the back, two by the garden door
+  // and one by each round corner (A-144_0025).
+  for (const z of [-6.7, 6.7, -28, 28]) stack(m, 123.6, site.z + z)
+}
+function stack(m: Mass, x: number, z: number) {
+  const box = (w: number, d: number, y0: number, y1: number, color: number) => {
+    const at = (i: number, y: number): [number, number, number] => [
+      x + (i === 1 || i === 2 ? w : -w),
+      y,
+      z + (i > 1 ? -d : d),
+    ]
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4
+      m.quad(at(i, y0), at(j, y0), at(j, y1), at(i, y1), color)
+    }
+    m.quad(at(0, y1), at(1, y1), at(2, y1), at(3, y1), color)
   }
+  box(0.62, 1.15, cornice, 21.3, stone)
+  box(0.9, 1.45, 21.3, 21.6, pale)
+  box(0.62, 1.15, 21.6, 22, pale)
 }

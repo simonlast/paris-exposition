@@ -52,26 +52,114 @@ const line = (rows) => {
 }
 
 // ---- Cheeks -------------------------------------------------------------------------
-// Eleven boards a side, painted by turns pale and dark, and set in folds.
+// Nine boards a side, set in folds and painted white, dark and grey. Tones from the
+// plate, from the road inwards. The wall case is let into the fifth to seventh.
+const caseHeights = [recess.cases.y - recess.cases.h / 2, recess.cases.y + recess.cases.h / 2]
 {
   const [low, high] = recess.boards
-  for (const s of [-1, 1])
-    for (let j = 1; j < recess.folds.length; j++) {
-      const [[x0, d0], [x1, d1]] = [recess.folds[j - 1], recess.folds[j]]
-      const [a, b] = [V(s * x0 * scale, 0, -d0), V(s * x1 * scale, 0, -d1)]
-      const wide = a.distanceTo(b)
-      const m = pose((a.x + b.x) / 2, low, (a.z + b.z) / 2, 0, Math.atan2(-(b.z - a.z), b.x - a.x) + (s > 0 ? Math.PI : 0)) // prettier-ignore
-      const region = j % 2 ? (j % 4 === 1 ? 'pale' : 'grey') : 'stripe'
-      const o = part('goods', region, { frame: m, fill: 0.12, tint: j % 2 ? 1.04 : 0.72 })
+  const paint = [
+    ['pale', 1.06],
+    ['stripe', 0.42],
+    ['stripe', 0.72],
+    ['pale', 1.06],
+    ['grey', 0.94],
+    ['pale', 1.02],
+    ['grey', 0.86],
+    ['stripe', 0.46],
+    ['stripe', 0.8],
+  ]
+  for (const s of [-1, 1]) {
+    const corner = ([x, d]) => V(recess.axis + s * x, 0, -d)
+    for (const [j, [region, tint]] of paint.entries()) {
+      const [a, b] = [corner(recess.folds[j]), corner(recess.folds[j + 1])]
+      const out = V(-(b.z - a.z), 0, b.x - a.x).normalize()
+      if (out.z < 0) out.negate()
       const from = random() * 0.4
-      // The boards are canvas over laths and belly a little.
-      const bow = (u, v) => 0.0135 + 0.0022 * Math.sin(Math.PI * u) * Math.sin(5 * v + j) + 0.0012 * Math.sin(11 * v + 3 * j) // prettier-ignore
-      grid(o, 6, 30, (u, v) => [(u - 0.5) * (wide + 0.012), (1 - v) * (high - low), bow(u, v)], (u, v) => [from + u * 0.55, v]) // prettier-ignore
-      o.done()
-      const rear = part('goods', region, { frame: m, tint: 0.5 })
-      grid(rear, 1, 1, (u, v) => [(0.5 - u) * wide, (1 - v) * (high - low), -0.0135])
-      rear.done()
+      const spans = j > 3 && j < 7 ? [[low, caseHeights[0]], [caseHeights[1], high]] : [[low, high]] // prettier-ignore
+      for (const [y0, y1] of spans) {
+        const o = part('goods', region, { fill: 0.14, tint })
+        // The boards are canvas over laths and belly a little between their edges.
+        grid(
+          o,
+          8,
+          Math.max(6, Math.round((y1 - y0) * 12)),
+          (u, v) => {
+            const y = mix(y1, y0, v)
+            const belly = Math.sin(Math.PI * u) * (0.002 + 0.0016 * Math.sin(4.1 * y + j) + 0.001 * Math.sin(9.7 * y + 3 * j)) // prettier-ignore
+            // Creased at the foot, where it was kicked and got wet.
+            const crease = 0.004 * Math.sin(Math.PI * u) * Math.exp((low - y) / 0.05) * Math.sin(17 * u + 31 * y + j) // prettier-ignore
+            const p = (s < 0 ? a : b).clone().lerp(s < 0 ? b : a, u).addScaledVector(out, belly + crease) // prettier-ignore
+            // Dark under the beam, and in the angle of each inward fold.
+            const deep = 0.25 + 0.5 * (j / 8)
+            const shade = 0.12 + 0.88 * ease((high - 0.1 - y) / (deep + 0.25))
+            const inner = s < 0 ? u : 1 - u
+            const fold = [0, 2, 4, 6, 8].includes(j) ? 1 - 0.18 * ease((inner - 0.72) / 0.28) : 1
+            return [p.x, y, p.z, 0, 0, shade * fold]
+          },
+          (u, v) => [from + u * 0.55, (high - mix(y1, y0, v)) / (high - low)],
+        )
+        o.done()
+      }
     }
+    // A thin dark joint where the boards meet the floor.
+    const q = part('gloss', 'black', { tint: 0.6 })
+    const row = recess.folds.map((f) => {
+      const p = corner(f)
+      return [
+        q.v(p.x - 0.006 * s, low - 0.024, p.z + 0.004, 0, 0),
+        q.v(p.x - 0.006 * s, low + 0.004, p.z + 0.004, 0, 1),
+      ]
+    })
+    for (let j = 1; j < row.length; j++)
+      s < 0
+        ? q.f(row[j - 1][0], row[j][0], row[j][1], row[j - 1][1])
+        : q.f(row[j][0], row[j - 1][0], row[j - 1][1], row[j][1])
+    q.done()
+    // The jamb of grey plaster in front: a broad roll, a small one and a hollow.
+    const outline = [
+      [1.93, 0.05],
+      [1.93, 0.2],
+      [1.9, 0.215],
+      [1.872, 0.2],
+      [1.866, 0.165],
+      [1.852, 0.14],
+      [1.832, 0.132],
+      [1.812, 0.14],
+      [1.797, 0.165],
+      [1.792, 0.2],
+      [1.79, 0.235],
+      [1.784, 0.212],
+      [1.772, 0.202],
+      [1.759, 0.21],
+      [1.752, 0.235],
+      [1.75, 0.29],
+      [1.738, 0.32],
+    ]
+    const line = curve(outline.map((p, i) => [i / (outline.length - 1), p[0]]))
+    const back = curve(outline.map((p, i) => [i / (outline.length - 1), p[1]]))
+    const jamb = part('goods', 'grey', { fill: 0.1, tint: 0.8 })
+    grid(
+      jamb,
+      64,
+      24,
+      (u, v) => {
+        const t = s < 0 ? u : 1 - u,
+          y = mix(high, low - 0.02, v)
+        const d = back(t)
+        return [recess.axis + s * line(t), y, -d, 0, 0, (1 - 0.62 * ease((d - 0.14) / 0.1)) * (0.2 + 0.8 * ease((high - 0.1 - y) / 0.3))] // prettier-ignore
+      },
+      (u, v) => [u, v],
+    )
+    jamb.done()
+  }
+  // White board under the glass, and the grey band over it behind the letters.
+  const face = (y0, y1, z, region, o) => {
+    const q = part('goods', region, o)
+    grid(q, 12, 4, (u, v) => [recess.axis + mix(-0.985, 0.985, u), mix(y1, y0, v), z], (u, v) => [v * 0.8, u * 0.5]) // prettier-ignore
+    q.done()
+  }
+  face(0.236, 0.535, -1.4465, 'pale', { fill: 0.7, tint: 1.2 })
+  face(3.662, 3.93, -1.447, 'grey', { fill: 0, tint: 0.3 })
 }
 
 // ---- Wall cases ------------------------------------------------------------------------
@@ -83,7 +171,7 @@ for (const s of [-1, 1]) {
     a = -s * q.turn
   const m = new Matrix4()
     .makeBasis(V(Math.cos(a) * scale, 0, -Math.sin(a)), V(0, 1, 0), V(0, 0, 1))
-    .setPosition(q.x * s * scale, q.y - q.h / 2, q.z)
+    .setPosition(recess.axis + q.x * s * scale, q.y - q.h / 2, q.z)
   const flush = (u, y, v) => m.clone().multiply(pose(u, y, v))
   const at = (u, y, v, ...r) =>
     new Matrix4()
@@ -97,6 +185,28 @@ for (const s of [-1, 1]) {
   for (const e of [-1, 1]) {
     box(flush((e * (w - rim)) / 2, 0, 0), rim, h, 0.028, 'black', 'black', 0.002, 'gloss', 1.3)
     box(flush(0, e < 0 ? 0 : h - rim, 0), w, rim, 0.028, 'black', 'black', 0.002, 'gloss', 1.3)
+  }
+  // Outside, narrow black returns close the gap to the boards.
+  {
+    const rail = [4, 5, 6, 7].map((k) => V(recess.axis + s * recess.folds[k][0], 0, -recess.folds[k][1]))
+    const ends = [-1, 1].map((e) =>
+      V(e * (w / 2), 0, 0)
+        .applyMatrix4(m)
+        .setY(0),
+    )
+    const [front, rear] = s < 0 ? ends : ends.reverse()
+    const o = part('gloss', 'black', { tint: 0.9 })
+    const both = (...p) => {
+      const id = p.map(([q, y]) => o.v(q.x, y, q.z, q.x * 4, y * 4))
+      o.f(...id)
+      const other = p.map(([q, y]) => o.v(q.x, y, q.z, q.x * 4, y * 4))
+      o.f(...other.reverse())
+    }
+    const [b0, b1] = caseHeights
+    both([front, b0], [rail[0], b0], [rail[0], b1], [front, b1])
+    both([rear, b0], [rail[3], b0], [rail[3], b1], [rear, b1])
+    for (const y of caseHeights) both([front, y], ...rail.map((q) => [q, y]), [rear, y])
+    o.done()
   }
   // Two sides, a back that runs aslant, a floor and a top, seen from inside.
   const [r, y0, y1] = [(w - rim) / 2, rim * 0.95, h - rim * 0.95]
@@ -158,7 +268,7 @@ for (const s of [-1, 1]) {
     grid(o, 96, 26, surface, (u, v) => [u * 4, v * 2])
     o.done()
     // A small beaten relief in a deep dark frame.
-    const g = at(-0.086, second, -0.056, -0.1, 0.1)
+    const g = at(-0.08, second, -0.094, -0.1, 0.1)
     dark(g, 0.156, 0.226, 0.045)
     const r = part('goods', 'relief', { frame: on(g, 0, 0.026, 0.0242), tint: 1.2, fill: 0.15 })
     grid(r, 6, 6, (u, v) => [(u - 0.5) * 0.132, (1 - v) * 0.184, 0])
@@ -180,7 +290,7 @@ for (const s of [-1, 1]) {
     dark(block, 0.147, 0.068, 0.08, 0.002, 'black')
     const flask = [[0.028, 0], [0.034, 0.006], [0.037, 0.03], [0.033, 0.056], [0.021, 0.076], [0.012, 0.086], [0.011, 0.098]] // prettier-ignore
     const ball = [[0.01, 0], [0.021, 0.006], [0.026, 0.021], [0.021, 0.036], [0, 0.044]] // prettier-ignore
-    lathe(on(block, -0.004, 0.068, 0), flask, 'morocco', 32, 'glaze', 1.9)
+    lathe(on(block, -0.004, 0.068, 0), flask, 'opal', 32, 'glaze', 0.3)
     lathe(on(block, -0.004, 0.165, 0), ball, 'opal', 28, 'glaze', 0.9)
     // The scent inside, and the light it gathers.
     lathe(
@@ -254,8 +364,17 @@ const [front, rear] = [-1.625, -2.13]
   }
   wrap(loop(p, rear), loop(p, front), (u, k) => [k, u * 2])
   wrap(loop(q, front), loop(q, rear), (u, k) => [k, u * 2])
-  wrap(loop(p, front), loop(q, front), (u, k) => [k * 0.1, u * 2])
-  for (const f of [p, q]) tube(loop(f, front + 0.002), 0.0042, 'piping', { sides: 7, tint: 1.05 })
+  // The edge towards the window is padded: a full round between the two cords.
+  const [near, far] = [loop(p, front), loop(q, front)]
+  const roll = part('silk', 'velvet', { tint: 2, fill: 0.06 })
+  grid(roll, n, 10, (u, v) => {
+    const i = Math.round(u * n)
+    const m = near[i].clone().lerp(far[i], v)
+    m.z += 0.034 * Math.sin(Math.PI * v) ** 0.6
+    return [...m.toArray(), 0, 0, 0.75 + 0.5 * Math.sin(Math.PI * v)]
+  }, (u, v) => [v * 0.3, u * 2]) // prettier-ignore
+  roll.done()
+  for (const f of [p, q]) tube(loop(f, front + 0.002), 0.005, 'piping', { sides: 7, tint: 1.7 })
 }
 {
   // Seat: a long block with a soft top that falls away at the far end.
@@ -470,15 +589,22 @@ function skirt(s, v) {
   let z = mix(waist, lap, ease(s * 3.2 + 0.0))
   const [drape, light] = folds(onCrepe, px, py)
   const loose = ease(s * 9)
-  let fold = 1.25 * drape * loose
+  let fold = 1.6 * drape * loose
   // Between the folds the crêpe is never quite flat.
   const slack = Math.sin(5.1 * s + 7 * v) * Math.sin(17 * v - 9 * s + 2 * Math.sin(6 * s))
   fold += 0.005 * slack * Math.sin(Math.PI * clamp(v)) * loose
+  // Close gathers leave the low seam and die out within a hand's breadth. At the
+  // hem the cloth lies crushed on the floor.
+  const seam = Math.exp(-((s / 0.085) ** 2)) * ease(s * 40)
+  const pleat = Math.sin(150 * v + 9 * Math.sin(13 * v))
+  const hem = ease((v - 0.84) / 0.12) * Math.sin(Math.PI * clamp(s * 1.05)) ** 0.5
+  const crush = Math.sin(41 * s + 5 * Math.sin(17 * s) + 22 * v) * Math.sin(24 * s + 3)
+  fold += 0.007 * pleat * seam + 0.011 * crush * hem
   z = Math.min(z + fold, pane.z - 0.02)
   // Below the seat it has to come out over the front of the couch.
   const over = ease((place(320, 880, front).y + 0.035 - P(px, py, z).y) / 0.045)
   const at = P(px, py, Math.max(z, mix(z, front + 0.014, over)))
-  at.shade = mix(1, light, 0.92 * ease(s * 14))
+  at.shade = mix(1, light ** 1.3, 0.95 * ease(s * 14)) * (1 + 0.17 * pleat * seam + 0.14 * crush * hem)
   return at
 }
 {

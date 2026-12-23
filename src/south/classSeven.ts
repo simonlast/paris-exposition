@@ -381,7 +381,7 @@ function trowelled() {
     [0, door + jamb],
   ])
     sheetOf(a, b, 5.43, roof(a), roof(b), z)
-  paper('court-plaster', points, uv, index, { tone: 0xebdecb, mirror: true })
+  paper('court-plaster', points, uv, index, { tone: 0xe0d4c2, mirror: true })
 }
 
 // Two rows of thin pale gilt letters, flat on the plaster.

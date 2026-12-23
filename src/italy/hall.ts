@@ -10,7 +10,7 @@ import { vestibule as V } from './plan.ts'
 // floor of the hall, in the pavilion's plan frame.
 const both = [-1, 1]
 const { back, front, half, axis, apse, greca, sill } = V
-const white = 0xeeebe4,
+const white = 0xe3e0da,
   dark = 0x20262b,
   green = 0x8c978d,
   ochre = 0xb98a45,

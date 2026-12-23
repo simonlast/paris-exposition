@@ -70,7 +70,14 @@ await page.evaluate(async () => {
       (o) => o.isLOD && o.name === site.name && o.position.distanceTo(site) < 1e-3,
     )
     // Its own caster stays with it. A second cast set at the same spot does not.
-    for (const o of pieces) o.visible = o === whole || (!o.isLOD && o.position.distanceTo(site) < 1e-3)
+    // One carving in several casts is drawn whole, with this cast in the middle.
+    const carving = /^belgian-front-/.exec(cast)?.[0]
+    const beside = carving ? sites.filter((s) => s.cast.startsWith(carving)) : []
+    for (const o of pieces)
+      o.visible =
+        o === whole ||
+        (!o.isLOD && o.position.distanceTo(site) < 1e-3) ||
+        beside.some((s) => o.position.distanceTo(s) < 1e-3)
     scene.updateMatrixWorld(true)
     const box = new T.Box3().setFromObject(whole.levels[0].object, true)
     const middle = box.getCenter(new T.Vector3())

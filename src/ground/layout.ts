@@ -170,7 +170,6 @@ const islands = [
   { x: -14.1, z: -134.7, r: 1.75 },
   { x: 13.8, z: -134.4, r: 1.75 },
   { x: -17, z: -99, r: 2 },
-  { x: 17, z: -103.5, r: 1.8 },
   { x: 13.5, z: -93.5, r: 1.05 },
 ]
 const inland = (x: number, z: number) =>
@@ -204,9 +203,27 @@ function sideStreets(x: number, z: number) {
   return Math.min(fabert, sweep(constantine, forecourt, 4))
 }
 
+// The refuges of the place at the Pont des Invalides, each with its lamp: two round ones
+// and a long one between the tram tracks. Ends of the middle line, and radius.
+export const refuges: [x: number, z: number, x2: number, z2: number, r: number][] = [
+  [-255.25, -107.35, -255.25, -107.35, 2.5],
+  [-252.1, -86.4, -252.1, -86.4, 2.65],
+  [-250.35, -133.9, -249.5, -127.2, 0.85],
+]
+const refuge = (x: number, z: number) =>
+  Math.min(
+    ...refuges.map(([a, b, c, d, r]) => {
+      const u = c - a,
+        v = d - b
+      const t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1)))
+      return Math.hypot(x - a - t * u, z - b - t * v) - r
+    }),
+  )
 // Avenue Victor-Emmanuel III, from the Pont des Invalides to the edge of the
-// chart. The kerbs are those of plans VII and IX of the official report. In the
-// north-west the ring runs off the chart, where the ground of the city goes on.
+// chart. The kerbs are those of plans VII and IX of the official report. Those in the
+// north-west are read off the air photograph A-144_0024, whose camera is solved on the
+// fins of the gate to a third of a metre (tools/placeCamera.py). Trees hide the south
+// side of the street and both sides of the lane, so these are inferred.
 const victorAvenue: [number, number][] = [
   [-231.9, -26],
   [-233.7, -43],
@@ -224,12 +241,46 @@ const victorAvenue: [number, number][] = [
   [-234.5, -90.8],
   [-242.4, -118],
   [-243.4, -146],
-  [-250, -240],
-  [-310, -240],
-  [-310, -94],
-  [-280.0, -96.3],
-  [-276.4, -93.7],
-  [-272.4, -89.6],
+  [-258.4, -360],
+  // The far side of the avenue, the street between the two corner houses, the lane
+  // before the houses of the Cours Albert I and the end of its double row of trees.
+  [-271.4, -360],
+  [-256.4, -148],
+  [-256.5, -144.3],
+  [-258, -142.2],
+  [-260, -140.3],
+  [-262.3, -138.9],
+  [-264.5, -137.9],
+  [-267.6, -137.7],
+  [-271.1, -140.3],
+  [-274.7, -142.5],
+  [-310, -164.6],
+  [-310, -155],
+  [-284, -138.8],
+  [-281, -136],
+  [-279.6, -132.5],
+  [-279.6, -126],
+  [-280.6, -123],
+  [-283, -121.3],
+  [-287, -120.7],
+  [-310, -118.2],
+  [-310, -110.6],
+  [-288, -112.9],
+  [-280.5, -113.7],
+  [-277.3, -112.6],
+  [-275.6, -110.5],
+  [-274.9, -108],
+  [-275.6, -105.3],
+  [-278, -102.7],
+  [-283, -101.6],
+  [-297.9, -100.6],
+  [-310, -98.9],
+  [-310, -87],
+  [-296, -88.3],
+  [-286, -89.6],
+  [-280, -90.1],
+  [-276, -89.2],
+  [-273, -87.4],
   [-266.4, -81.7],
   [-259.9, -76.9],
   [-254.5, -73.1],
@@ -365,7 +416,9 @@ export function roadway(x: number, z: number) {
       Math.min(bridge, polygon(x, z, square), polygon(x, z, drive), polygon(x, z, forecourt)),
       -inland(x, z),
     )
-    return x < -200 ? Math.min(town, polygon(x, z, victorAvenue)) : town
+    if (x > -200) return town
+    const avenue = polygon(x, z, victorAvenue)
+    return Math.min(town, x < -240 && z < -70 && z > -150 ? Math.max(avenue, -refuge(x, z)) : avenue)
   }
   // South of the quay the avenue is wider than the bridge. Its kerbs are read
   // from the aerial of 24 May 1925, and A47970 confirms the west one.
@@ -478,6 +531,88 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
   return vec3(clamp((.036-rail)/px+.5,0.,1.)*min(1.,.072/px),clamp((.019-groove)/px+.5,0.,1.)*min(1.,.038/px),tone);
 }`
 
+// Tram tracks of the place at the Pont des Invalides, as middle lines. First the line of
+// the Cours Albert Ier, led over the bridge while the fair lasted: solid on plan IX. Then
+// its old way straight on, dashed there and still in the road on 24 May 1925 (A-144_0024).
+// Third the eastern track of the avenue, whose rails show in the same photograph from
+// z -142 to -108. The fourth is inferred: the long refuge lies between two tracks, and two
+// trams stood side by side on the bridge. Plan IX draws one more to the north-west. It would
+// cross the round refuge of the photograph and is left out. So is a current slot between
+// the rails, which can't be seen.
+const squareTracks = [
+  [
+    [-296, -90.1],
+    [-286, -91.3],
+    [-279, -92.1],
+    [-276, -92.1],
+    [-271, -91.6],
+    [-266, -89.9],
+    [-261, -87.5],
+    [-257.7, -85.1],
+    [-254.3, -81.2],
+    [-249.7, -76.1],
+    [-244, -69.3],
+    [-239.6, -60],
+    [-237, -50],
+    [-236, -26],
+  ],
+  [
+    [-281, -91.9],
+    [-251, -95.2],
+  ],
+  [
+    [-262.5, -352],
+    [-248.7, -142],
+    [-247.95, -133],
+    [-247.15, -127],
+    [-246.2, -119],
+    [-245.1, -108],
+    [-241.4, -88],
+    [-237.2, -70],
+    [-234, -50],
+    [-233, -26],
+  ],
+  [
+    [-267.3, -352],
+    [-253.3, -142],
+    [-252.8, -134],
+    [-251.7, -127],
+    [-249.9, -119],
+    [-248.2, -108],
+    [-244.4, -88],
+    [-240.4, -70],
+    [-237.2, -52],
+  ],
+].map((line) =>
+  // Cut the corners once, so that the rails bend gently.
+  line.flatMap(([x, z], i) => {
+    const [u, v] = line[i + 1] ?? []
+    if (u === undefined) return [[x, z]]
+    const at = (t: number) => [x + (u - x) * t, z + (v - z) * t]
+    return i ? [at(0.25), at(0.75)] : [[x, z], at(0.75)]
+  }),
+)
+const vec2 = ([x, z]: number[]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`
+// GLSL. x rail, y groove beside it.
+export const squareRailsGLSL = `
+vec2 squareRails(vec2 p,float px){
+  float m;
+  float d=99.;
+${squareTracks
+  .map(
+    (line, k) => `  vec2 t${k}[${line.length}]=vec2[](${line.map(vec2).join()});
+  m=99.;
+  for(int i=1;i<${line.length};i++){
+    vec2 along=t${k}[i]-t${k}[i-1],q=p-t${k}[i-1];
+    float e=length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.));
+    m=min(m,e);
+  }
+  if(abs(m-.75)<abs(d)) d=m-.75;`,
+  )
+  .join('\n')}
+  return vec2(clamp((.032-abs(d))/px+.5,0.,1.)*min(1.,.064/px),clamp((.02-abs(d+.052))/px+.5,0.,1.)*min(1.,.04/px));
+}`
+
 // The street came up to a long straight kerb a pace before the statue at the
 // Porte de la Concorde (A47212S, A47214S), where it bulges out today. GLSL,
 // metres from that kerb, positive on the road.
@@ -524,6 +659,18 @@ float gateFloor(vec2 p){
   vec2 q=beforeGate(p);
   return max(${gateFloors.map(inside).join(',')});
 }`
+
+// The city's survey has today's lawns where the gravel court of the Commissariat général lay in
+// 1925 (plate VII, notice 00159175). GLSL, true on the court, in the frame of `outer.Commissariat`.
+export const officeCourtGLSL = `
+bool officeCourt(vec2 p){
+  vec2 q=p-vec2(-181.61,-164.45);
+  vec2 plan=vec2(dot(q,vec2(.6984,-.7157)),dot(q,vec2(.7157,.6984)));
+  // The edge wanders a little, as trodden turf does.
+  plan+=.5*sin(plan.yx*1.3)+.25*sin(plan.yx*3.7+1.)+.08*sin(plan.yx*17.);
+  return all(lessThan(abs(plan-vec2(-6.,11.)),vec2(20.,27.)));
+}
+`
 
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
 // North of the river the whole square was trodden as smooth as the road, up

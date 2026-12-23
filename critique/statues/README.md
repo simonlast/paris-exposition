@@ -19,7 +19,7 @@ A statue goes into the scene only when it holds from all round. [The brief](../r
 4. **It passes when it has no joint fault and the critic ranks it level with the mother and child or better.** Critics who see only the shape don't notice wrong proportions. Critics never call any piece flawless, so a bare pass or fail would say nothing.
 5. Write the result in `rounds.json`: `verdict`, `bad`, `worst`, `date`. `npm run check:statues` fails when a statue has no sheet, when its shape is newer than its sheet, or when it has not passed.
 
-If it fails, rebuild it or leave its place empty. Add it to `resting` in `src/sculptureSites.ts`, and the sheet can still be drawn. The statues that stood here before 22 December 2026 may wait their turn (`before` in the list), but only in their present shape. Never add `before` to a new one. One exception, for animals and ornament only: a failing piece that was already there may give way to one that still fails, when a fresh critic who sees both without knowing which is new finds the new one less bad. Write it as `"instead": {"shape": "old shape", "bad": 4}` beside its own `bad`. Human figures must be right, not less wrong: give those `"human": true`.
+If it fails, rebuild it or leave its place empty. Add it to `resting` in `src/sculptureSites.ts`, and the sheet can still be drawn. The statues that stood here before 22 December 2026 may wait their turn (`before` in the list), but only in their present shape. Never add `before` to a new one. One exception, since Simon said on 22 December 2026 to "feel free to ship anything that's a step up": a failing piece that was already there may give way to one that still fails, when a fresh critic who sees both without knowing which is new finds the new one less bad. Write it as `"instead": {"shape": "old shape", "bad": 4}` beside its own `bad`. A human figure also gets `"human": true` and must have its plate's proportions (`ratios`). An empty place is not a worse statue, so nothing failing goes into one. Tiny people in a relief far above the eye, with no limb to measure in the plate, count as ornament.
 
 ## Measured, 22 December 2026
 
@@ -36,6 +36,7 @@ Picture and shaping models pull every body toward an average one. Two more figur
 
 ## Known limits
 
+- The towns and fountains of the Place de la Concorde stand 100 m beyond the last ground a visitor can reach. They have plain, partly open backs. They are judged from the front quarters at that distance only, and `worst` says so. If the square ever opens to visitors, they must pass from all sides first.
 - A relief or a roof ornament is judged on its own sheet first, then in its place: open edges that the frame, the wall or the roof covers don't count. Say so in `worst`, as for the animals of French Africa and Indochina's roof.
 - The plain flat figures of the Maison de Tous (`tous-three`, `tous-pair`) are flat and blank in A47987S too. They are measured against that photograph, not against a figure in the round.
 - Critics are mild about faults in the front view when the back is good: two of three ranked the woman with the garland above the mother and child although her shoulder was missing. The brief asks for single views first since then.
@@ -83,7 +84,7 @@ Release 28's shapes. Six critics.
 | [belgian-walkers](belgian-walkers.webp)           | 2          | 3: skirts full of ragged slits                                                      |
 | [court-elephant](court-elephant.webp)             | 2          | 3: blotches run over the whole animal like smeared paint                            |
 | [court-elephant-tusks](court-elephant-tusks.webp) | 2          | 2: the ear is a small paddle apart from the head                                    |
-| [court-garland](court-garland.webp)               | 2          | 1: the shoulder of the raised arm is missing, head off to one side                  |
+| [court-garland](court-garland.webp)               | 3.5        | 4: right proportions now, raised arm runs into neck and stone, fist is a knob       |
 | [eglise-east](eglise-east.webp)                   | 2          | 14: the left face is a flat wedge                                                   |
 | [eglise-west](eglise-west.webp)                   | 2          | 16: eyes stretch into a band across the face                                        |
 | [honour-trades](honour-trades.webp)               | 2          | 15: raised arm without a hand, blank face                                           |

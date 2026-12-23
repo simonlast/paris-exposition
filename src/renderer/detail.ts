@@ -4,6 +4,7 @@ import * as T from 'three'
 import { boxOf } from '../geometry/numbers.ts'
 import { shopOccluders } from './occluders.ts'
 import { hasVersions } from './joined.ts'
+import { cornersOf } from './later.ts'
 
 // The main view uses the city (0), both rows (1,2) and glass (3).
 // Reflection cameras see the same rows on 4 and 5.
@@ -67,8 +68,7 @@ export function aerialDetail(scene: T.Scene) {
     size *= field ? mesh.matrixWorld.getMaxScaleOnAxis() : 1
     // An empty matrix belongs to a moving part that has yet to be placed.
     // Carved panels hold far more than their few pixels can show.
-    if (size < 5)
-      size *= Math.min(1, 1500 / ((geometry.index ?? geometry.attributes.position).count / 3))
+    if (size < 5) size *= Math.min(1, 1500 / (cornersOf(geometry) / 3))
     if (size && size < 0.8) items.push({ mesh, size, mask: 0 })
   })
   items.sort((a, b) => a.size - b.size)

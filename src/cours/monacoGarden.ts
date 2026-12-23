@@ -338,7 +338,7 @@ function sword(
       }
   }
 }
-function agave(f: Form, x: number, y: number, z: number, size: number, count = 26) {
+export function agave(f: Form, x: number, y: number, z: number, size: number, count = 26) {
   const tones = [0x76806c, 0x6a745f, 0x838a78, 0x646c59]
   for (let i = 0; i < count; i++) {
     const t = i / (count - 1)

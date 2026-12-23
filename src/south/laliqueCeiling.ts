@@ -8,9 +8,10 @@
 // y is above the floor, the origin on the floor in the middle of the hall.
 import * as T from 'three'
 import { clamp, ease, fuse, painted, sheet, slab, turned as lathe, type V3 } from '../southKit.ts'
+import { laliqueInside } from './gardenPavilionSites.ts'
 import { cloud, mix, shade } from './plumet.ts'
 
-export const half = 4.475
+export const half: number = laliqueInside.hall
 const top = 5.96
 export const plaster = 0xdfd7c5
 const turn = Math.PI / 180

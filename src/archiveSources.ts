@@ -97,6 +97,22 @@ export const archiveSources: Target[] = [
     licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
   },
   {
+    id: 'CNAM-II-12',
+    title: 'Garden of Sèvres · Patout and Ventre, architects',
+    kind: 'Period photograph',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0109',
+    credit:
+      'Chevojon · Rapport général, vol. II, pl. XII · Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr',
+    locator: 'CNAM-II-12',
+    question: 'How do the square trays divide the lilies in the corner pool?',
+    related: 'A45587S',
+    preview: 'photos/cnum/CNAM-II-12.jpg',
+    full: 'photos/cnum/CNAM-II-12.jpg',
+    size: '880 × 632',
+    license: 'Non-commercial reuse · terms',
+    licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
+  },
+  {
     id: 'CNAM-II-51',
     title: 'Halte-relais · Marcel Bernard, architect',
     kind: 'Period photograph',

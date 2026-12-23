@@ -38,7 +38,7 @@ function heap() {
 export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z: number; r: number }[]) {
   const sites = trees
     .filter((t) => !t.lift && !t.garden && t.height > 7)
-    .map(({ x, z, height, angle }) => ({ x, z, r: 0.8 + 0.03 * height + 0.2 * Math.sin(3 * angle) }))
+    .map(({ x, z, height, angle }) => ({ x, z, r: (0.8 + 0.03 * height) * (1.05 + 0.4 * Math.sin(3 * angle + x)) }))
     .concat(dug)
   if (!sites.length) return
   const material = new T.MeshStandardMaterial({
@@ -76,9 +76,12 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.27,.22)*(.7+.5*sand),smoothstep(.8,.84,crumb+.12*(sand-.5)));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.105,.045),.8*smoothstep(.8,.86,fine)*step(.45,broad));
         // Crumbs too small to see even out.
-        float loose=.45*(fine-.5)+.55*(crumb-.5), soft=mix(.05,.2,smoothstep(.004,.03,px));
-        diffuseColor.a=1.-smoothstep(.72-soft,.72+soft,vFoot.z+.4*(broad-.5)+loose);
-        diffuseColor.a*=1.-smoothstep(.9,1.,vFoot.z);`,
+        // Feet and rakes carry them out over the gravel, further on one side than on
+        // the other, so the soil thins out and has no outline.
+        float wander=grit(at*1.3+31.), loose=.6*(fine-.5)+.9*(crumb-.5)+.5*(sand-.5), soft=mix(.14,.4,smoothstep(.003,.02,px));
+        float edge=.5+.45*(wander-.5);
+        diffuseColor.a=.9*(1.-smoothstep(edge-soft,edge+soft,vFoot.z+.3*(broad-.5)+loose));
+        diffuseColor.a*=1.-smoothstep(.62,1.,vFoot.z+.25*(broad-.5));`,
       )
   }
   const crowd = new Crowd(
@@ -94,7 +97,7 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
       const turn = 7.3 * x + 3.1 * z
       return m
         .makeRotationY(turn)
-        .scale(new T.Vector3(r, 1, r * (0.85 + 0.12 * Math.cos(5 * turn))))
+        .scale(new T.Vector3(r, 1, r * (0.8 + 0.2 * Math.cos(5 * turn))))
         .setPosition(x, 0, z)
     },
     'Tree feet',

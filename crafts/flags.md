@@ -4,15 +4,18 @@
 
 ## Best method
 
-- **Cloth is simulated, not drawn.** `tools/flags/cloth.mjs` hangs a sheet of wool bunting from its rope, with real weight, stiffness and air, and lets it fall and stir for half a minute. Folds, the gathered top corner and the swinging fly all come out of that. `node tools/flags/bake.mjs` closes each run into a loop and boils it down to a mean shape and 14 shapes that are added to it, in `src/flags/cloth.bin`.
-- **Pick a kind** from `tools/flags/kinds.mjs`: `streamer` (8.4 by 1.9 m), `calm` (a pointed pennant, 6 by 1.1), `limp` (a large flag in still air), `square` (an ordinary flag), `swallow`, `pennon`, `bunt` (a string of small ones) and `strip` (narrow, gathered on a short arm). Any kind can be drawn larger or smaller. Add a kind only when a photograph shows a cloth that hangs in another way.
+- **Record soft cloth, keep every moment.** `tools/flags/cloth.mjs` hangs a sheet of wool bunting from its rope: 170 g to the square metre, 25 N/m of shear and 1.5e-4 N·m of bending, folds that touch, slide and never pass through each other, and air that pushes on each face. `node tools/flags/bake.mjs` closes 28.8 seconds of it into a loop and packs all 288 moments, to within 3 mm, in `src/flags/cloth.bin`. The scene plays them back on the graphics card, on a smooth curve through four moments.
+- **A relatively still summer day.** Simon asks for very subtle movement. The air is almost still, with small eddies from half a metre to four metres, and two soft breaths in half a minute (`summer` in `tools/flags/kinds.mjs`). The cloth stirs, a breath lifts part of it, and it falls back into other folds. Nothing swings far from its pole.
+- **Soft means soft.** Cloth in a simulation is almost always far too stiff. Ours was 3,000 times too hard to bend, and looked like oilcloth until that was found. Check a new cloth in a stronger breeze against film of a real flag.
+- **Pick a kind** from `tools/flags/kinds.mjs`: `streamer` (8.4 by 1.9 m), `calm` (a pointed pennant, 6 by 1.1), `limp` (a large flag in still air), `square` (an ordinary flag), `swallow`, `pennon`, `bunt` (a string of small ones), `strip` (narrow, gathered on a short arm) and `gonfalon` (a tapered banner on a bar, tied in at the foot). The two pleats at the foot of a `gonfalon` come from `pleats` in its cut. Any kind can be drawn larger or smaller. Add a kind only when a photograph shows a cloth that hangs in another way.
 - **Hang it** with `mast(pole, x, y, z, { kind, design, drop, size })` from `src/flags/mast.ts`, inside the frame of the building. It builds the pole with its taper, cap, ropes, cleat and toggles. For a pole that stands already use `raise(…)`. A building whose shape is made by a worker (Poland, Spain, the Soviet Union) must call these outside that shape, see `src/cours/index.ts`.
-- **Designs** are in `src/flags/bunting.ts`: dyed wool, sewn in strips 46 cm wide, with felled seams, a folded hem and a canvas edge at the rope. Sun comes through one layer and is stopped by two. Keep dyes darker and greyer than they seem in the hand. Bright red and blue were the first thing that looked false.
-- **One wind.** `windBearing` lies along the wind of the trees and the river and blows from the west, as in A45530 and A73765X. Photographs of other days show other winds. Large cloths swing slower than small ones, and no two flags start together. All of it is played at 0.7 of its speed, so that it reads as still summer air.
+- **Designs** are in `src/flags/bunting.ts`: dyed wool, sewn in strips 46 cm wide, with felled seams, a folded hem and a canvas edge at the rope. Fine creases run through them, too small for the recording, which stay with the cloth as it moves. Sun comes through one layer and is stopped by two. Keep dyes darker and greyer than they seem in the hand. Bright red and blue were the first thing that looked false.
+- **One wind.** `windBearing` lies along the wind of the trees and the river and blows from the west, as in A45530 and A73765X. Photographs of other days show other winds. Large cloths swing slower than small ones, and no two flags start together.
 - **Little wind.** In nearly every photograph the cloth hangs down along its pole. A flag that stands out belongs on a high roof or to a small light cloth.
 - **A comparison never moves.** At clock 0 each flag has a fixed pose, set by `begin`. Choose it so that the cloth lies as in the photograph.
+- **Try a change** with `RUN=1 node tools/flags/bake.mjs square`, about a minute for each kind, and pack all of them with `node tools/flags/bake.mjs`. After a new recording every `begin` must be chosen again.
 - **Look at one alone** in three seconds: `node tools/flags/stage.mjs out.jpg square spain "0/20/6/0/40/40 5/60/6/0/40/200"`. Each view is seconds, turn, distance, height, field of view and sun. `FILM=folder FRAMES=120` writes a film.
-- **Cost.** All flags share one program and one picture of the movement. The computer works out 14 numbers a flag and frame, 0.1 ms for all of them. The rest happens on the graphics card: 8 draws, 94,000 triangles from close by, 6,700 from 300 m. The movement is 2.8 MB to download and 12 ms to read.
+- **Cost.** All flags share one program and one picture of the movement. The computer sets one number for each flag and frame. The rest happens on the graphics card. The recording is 1.7 MB to download. A worker unpacks it, so that opening the scene does not wait. Unpacked it holds 64 MB on the card.
 
 ## Size first
 
@@ -32,12 +35,12 @@ A design is shown only where a photograph shows it, or where a country is docume
 | Spain | Red, yellow and red | A45542S | Size |
 | Denmark | Two swallow tails, 2.7 by 1.35 m | CNAM-II-74 | — |
 | Soviet Union | Red with gold at the head, on the staff of the tower | A45530, A73765X, both sight lines meet the staff | Drawing of the emblem |
-| Turkey | Red with white, on a pole with a wound red band | A45418, one sight line | Crescent and star, exact place |
+| Turkey | Red with white, on the wound mast of the pavilion | A45418 | Crescent and star |
 | La Corne d’Or | Yellow and navy strips on the quay | A45418, A45566S, A45687 | The red badge on the yellow one is too small to read and is left out |
 | Poiret’s boat | Small red and white flag over two orange lanterns | A45420S, A47104S cross | Stripes |
 | Goldscheider | Two plain pale flags | A47970 | — |
 | Iron gates | Blue, white and dark cloth rolled along a slanting staff | A47963 | The dark part is taken for red |
-| Britain | Four tall banners with the arms of the kingdoms | A45534, A45536, A45525 | See `src/britishBanners.ts`, an older method |
+| Britain | Four tall banners with the arms of the kingdoms | A45534, A45536, A45525 | `gonfalon`, badges from engravings of 1909. The fourth is known only by its shadow |
 
 **Placed twice.** The flag of A45557S stood on a roof by the Martel trees until December 2026. Its line of sight also meets the 15 m mast by the wine tower, at the right height, so it is that one.
 
@@ -49,11 +52,12 @@ A design is shown only where a photograph shows it, or where a country is docume
 
 ### French colours by the wine tower
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![French colours by the wine tower, photograph](pictures/wine-tower-flag/photo.jpg) | ![French colours by the wine tower, version 2](pictures/wine-tower-flag/2.jpg) | ![French colours by the wine tower, version 1](pictures/wine-tower-flag/1.jpg) |
+| Photograph | 3 · best | 2 · beaten | 1 · beaten |
+| --- | --- | --- | --- |
+| ![French colours by the wine tower, photograph](pictures/wine-tower-flag/photo.jpg) | ![French colours by the wine tower, version 3](pictures/wine-tower-flag/3.jpg) | ![French colours by the wine tower, version 2](pictures/wine-tower-flag/2.jpg) | ![French colours by the wine tower, version 1](pictures/wine-tower-flag/1.jpg) |
 
-- **2, 2026-12-22.** Softer wool that gathers in long folds, small gusts, visible ropes and seams. It gathers and swings as in the photograph, and the red end returns to the pole. The colours are cleaner than on the plate, whose dyes have shifted.
+- **3, 2026-12-22.** Cloth a thousand times softer, every moment recorded, folds that keep apart, almost still air. Long upright folds, widest where white meets red, and a foot that comes back to the pole, as in the photograph. In the film a fold still nicks another for half a second.
+- **2, 2026-12-22.** Softer wool that gathers in long folds, small gusts, visible ropes and seams. It gathers, but into thick lobes, and the foot curls away from the pole.
 - **1, 2026-12-22.** Simulated wool, stiff, steady light wind. The cloth opens like a board. Its lobes are thick and puffy, and too little of it falls along the pole.
 
 Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A46215S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-grandes-urnes-devant-le-pavillon-de-la-manufacture-de-sevres-et-tour-de-champagne/617a7a42cf8b8968b337d295), CC0 1.0.
@@ -74,6 +78,8 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45530](https://c
 ## What Simon said
 
 - 22 December 2026: “flags need work everywhere, we should have an expert entry for flags, which need to subtly move and be more realistic”.
+- 22 December 2026, on the first film: “The flag is a bit better, but it still feels quite stiff, to be honest. It doesn't look real.”
+- 22 December 2026: “maybe we just need to spend a lot more effort on the recording”, and “the waving should be subtle … like the leaves and the foliage and the flags can like very subtly move, but it should be like sort of a relatively still summer day”.
 
 ## Tried and dropped
 
@@ -81,12 +87,18 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45530](https://c
 |---|---|
 | A sine wave run through a flat sheet | It ripples like water. Cloth hangs, folds and swings |
 | A stiff sheet in the simulation | Thick, puffy lobes that a blind judge called inflated |
+| A mean shape and 14 shapes added to it | Small and enough for a swing, but it smooths away every fold that travels. This was half of what looked stiff |
+| One wind for the whole cloth | It moves as one piece. Eddies must be smaller than the flag |
+| Folds that cling to each other | A blind judge saw the same folds survive every swing, like a frozen rope. Wool slides on wool |
+| A slack rope beside the pole | It showed through the cloth as a brown line. The free fall is now hauled tight, inside the reach of the flag |
+| A net as fine along as across | Folds run down the cloth. Points spent across it give more of them for the same size |
+| Breaths of 1.5 m/s on the long flags | They lifted 40 degrees from the pole. Too strong for a still day |
+| Folds that touch at half their width | Layers cut through each other in the loose end, and a critic found it at once. Folds now keep 0.8 of a cell apart, and the packing pushes any left over apart again |
 | Every small pennant alike | Reads as a pattern at once. Size, spacing, dye and turn now vary along the string |
 | A flat strip on an arm | Looked like a painted board. It is gathered at the arm and hangs in folds |
 | A flag placed from one photograph | Two stood twice: the line of sight met another mast further away. Look for the mast behind first |
 
 ## Next
 
+- Four fresh critics have seen strips of the film. Movement went from 1.5 to 3 of 5, cloth from under 2 to 2.5. Left over: the large tricolour, where the lower corner of the hoist stands out like card and layers touch as it crosses the pole; finer folds in the red; still less swing.
 - The staff and flags of A45592S, once its camera is solved.
-- The banners of Britain are still drawn by hand and do not share the simulated cloth.
-- Turkey's pole is hidden by trees in A45418, where the photograph shows it clear.
