@@ -45,7 +45,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
-**Next:** The crowns are olive but far too light inside. The photograph has them nearly black, heavier at both sides, and shows the fork of both trunks.
+**Next:** The photograph has the crowns heavier at both sides, and shows the fork of both trunks.
 
 ## A45677
 
@@ -340,7 +340,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 statue and garden | fail | fail | Faceless balloon figure, floating legs |
 | 07 trees at left | fail | fail | Empty sky for a tall mass of chestnuts |
 
-**Next:** The four winged youths and kneeling girls now follow this plate limb by limb, but their faces and hands are plain.
+**Next:** The chestnuts are dark now, a little greener than the black brown of the plate. The wall of clipped leaves at the right has a sharper edge in the plate.
 
 ## A47908
 
