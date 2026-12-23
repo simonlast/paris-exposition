@@ -536,9 +536,9 @@ ${slabs}
             if(court) g.colour*=mix(1.,1.45,smoothstep(.25,.6,g.height));
             // The avenue by the Pont des Invalides was a dark town street, trodden
             // paler beside the kerbs (air photographs of 24 May 1925).
-            if(p.x<-200.&&p.y<0.) g.colour*=vec3(.66,.67,.68)*(.92+.14*midWear.g+.2*smoothstep(-2.5,-.2,zone.x));
+            if(p.x<-200.&&p.y<80.) g.colour*=vec3(.66,.67,.68)*(.92+.14*midWear.g+.2*smoothstep(-2.5,-.2,zone.x));
             // The tracks of the place at the Pont des Invalides, in the same worn steel.
-            if(surfacePoint.x<-228.&&surfacePoint.z<-25.) way.xy=squareRails(surfacePoint.xz,length(fwidth(surfacePoint.xz)));
+            if(surfacePoint.x<-220.&&surfacePoint.z<80.) way.xy=squareRails(surfacePoint.xz,length(fwidth(surfacePoint.xz)));
             // Gravel dust creeps in over the last stones, low places first.
             if(rim>.02){
               float blur_=.07+3.*length(fwidth(p)), buried=smoothstep(-blur_,blur_,rim*1.7-.12-1.05*g.height-.7*(midWear.g-.5));

@@ -227,7 +227,8 @@ const refuge = (x: number, z: number) =>
 // fins of the gate to a third of a metre (tools/placeCamera.py). Trees hide the south
 // side of the street and both sides of the lane, so these are inferred.
 const victorAvenue: [number, number][] = [
-  [-228.3, -26],
+  // Over the bridge, as far as the left bank.
+  [-217.2, 79],
   [-230.4, -45.2],
   [-228.6, -50.6],
   [-227.5, -55.1],
@@ -292,7 +293,7 @@ const victorAvenue: [number, number][] = [
   [-249.3, -52.5],
   [-245.4, -47.6],
   [-241.2, -45.2],
-  [-239.1, -26],
+  [-227.9, 79],
 ]
 
 // The pavement round the Sèvres garden and its halls, one smooth oval, traced
@@ -411,7 +412,10 @@ function eased(line: [number, number][]): [number, number][] {
 
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
+// Nothing but water lies under the Pont des Invalides here.
+const onBridge = (x: number, z: number) => z >= 0 && z < 79 && x > -250 && x < -205
 export function roadway(x: number, z: number) {
+  if (onBridge(x, z)) return polygon(x, z, victorAvenue)
   if (z < 0) {
     const bridge = box(x, z, -kerbLine, kerbLine, -66, 60)
     const town = Math.max(
@@ -503,7 +507,7 @@ export function setts(x: number, z: number) {
   return Math.min(
     z > 470 && Math.abs(x) < 90 ? Math.max(roadway(x, z), 13 - Math.abs(x)) : 1e3,
     box(x, z, -26, 36, -162, -112),
-    z < 0 && x < -200 ? polygon(x, z, victorAvenue) : 1e3,
+    (z < 0 && x < -200) || onBridge(x, z) ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
   )
 }
@@ -618,7 +622,7 @@ const squareTracks = [
     [-239.6, -60],
     [-238.7, -51],
     [-238.1, -45],
-    [-236.1, -26],
+    [-224.75, 79],
   ],
   [
     [-281, -91.9],
@@ -635,7 +639,7 @@ const squareTracks = [
     [-237.2, -70],
     [-235.7, -53],
     [-235.05, -45],
-    [-233, -26],
+    [-221.7, 79],
   ],
   [
     [-267.3, -352],
@@ -826,7 +830,11 @@ export function kerbPaths(step = 0.5) {
   // The deck has its own kerbs up to the abutment. Those of the avenue
   // Victor-Emmanuel III run on to the balustrade of the Pont des Invalides.
   for (const [key, { p }] of nodes)
-    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) || (p[1] > 0 && p[0] > southEnd))
+    if (
+      Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) ||
+      (p[1] > 0 && p[0] > southEnd) ||
+      (p[0] < -200 && p[1] > 0 && p[1] < 80)
+    )
       nodes.delete(key)
   // South of z 544 the kerbs of the two side streets are in streetKerbs.json.
   for (const [key, { p }] of nodes) if (p[1] > 544 && Math.abs(p[0]) > 90) nodes.delete(key)
