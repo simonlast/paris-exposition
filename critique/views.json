@@ -25515,6 +25515,31 @@
      "The rope is a rigid bar"
     ],
     "holds": "The ring with its pillars in place, the overflowing bowl of flowers and the dappled sun"
+   },
+   {
+    "release": "release-38",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The crowns are a grey khaki under a veil, where the photograph has fresh leaves in the sun against deep black gaps",
+     "The ivy of the basket hangs as one solid curtain. Before, it was loose, with fuller flowers",
+     "The niches of the fountain are empty, where the photograph has carved figures",
+     "The climbers wind in tidy diagonal spirals, and the ivy on the trunk hangs in chains of equal leaves",
+     "The ornament on the beam is smeared",
+     "The ground before the terrace is pale and smooth, where the photograph has brown gravel with leaves",
+     "The agave is faceted and the jar bare of its climber"
+    ],
+    "holds": "The dense, closed planting behind the ring, and the trunk clothed in ivy"
    }
   ],
   "pictures": []

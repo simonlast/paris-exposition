@@ -846,6 +846,18 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · be
 5. The flags are thick pillows, and grass sprouts from the face of the kerb
 6. The rope is a rigid bar
 
+**release 38, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. The crowns are a grey khaki under a veil, where the photograph has fresh leaves in the sun against deep black gaps
+2. The ivy of the basket hangs as one solid curtain. Before, it was loose, with fuller flowers
+3. The niches of the fountain are empty, where the photograph has carved figures
+4. The climbers wind in tidy diagonal spirals, and the ivy on the trunk hangs in chains of equal leaves
+5. The ornament on the beam is smeared
+6. The ground before the terrace is pale and smooth, where the photograph has brown gravel with leaves
+7. The agave is faceted and the jar bare of its climber
+
 **Next:** The carved figures on the fountain are missing: its niches are empty.
 
 ## A45539
