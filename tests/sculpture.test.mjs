@@ -19,7 +19,8 @@ test('Each statue has its files, stands on its foot and closes', () => {
       const { min, max } = g.boundingBox
       const metres = g.userData.unit
       assert.ok(Math.abs(min.y * metres) < 0.02, cast + ' floats')
-      assert.ok((max.y - min.y) * metres < 8)
+      // The fountains of the Place de la Concorde are the tallest, some 9 m.
+      assert.ok((max.y - min.y) * metres < 10, cast + ' is too tall')
     }
     // The two long dragons on the roof of Indochina carry the most.
     assert.ok(near.index.count / 3 <= 90000 && far.index.count / 3 <= 10000, cast + ' is too fine')
