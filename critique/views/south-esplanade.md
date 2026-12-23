@@ -1668,7 +1668,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beau
 5. The drum and scrolls of the tower are evenly stamped and over-smooth; the rear wall is a murky grey-brown
 6. The bulging front step is much larger than in the photograph, and the lamp post is a pale double lantern where the photograph has a dark, square-headed post
 
-**Next:** The bed and hedge are almost without flowers, where the photograph has masses of pink and white.
+**Next:** The roses now flower, salmon beside this arch and blush elsewhere, but the photograph has still more bloom in the hedge behind.
 
 ## A45560S
 
@@ -3000,7 +3000,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 4. Brown streaks down the shaded sides of the statues; light on them is harder than in the plate
 5. Curtain folds too blue and bold; thick black window frames
 
-**Next:** The frieze's faces are softer than in the photograph, and its middle group stands a little clearer of the ground.
+**Next:** The frieze is softer than in the photograph: the bodies of its middle group run together, and the ground between the groups is too smooth and empty.
 
 ## A47175S
 

@@ -62,14 +62,21 @@ export function coursTrees(): Planting[] {
       angle: 6.283 * wave(i + 134),
     })
   // Chestnuts within the garden of the Alpes-Maritimes, by their feet in A45538
-  // and on plan VI.
+  // and on plan VI. The two before the terrace leave its paving in the sun, and the
+  // two behind close the view up to the top of the plate.
+  const seen = [
+    [16.5, 0.36, 3.53],
+    [22, 0.6, 0.39],
+    [18.5, 0.95, 1.2],
+    [18, 0.95, 2.4],
+  ]
   for (const [i, [u, v]] of alpes.trees.entries())
     trees.push({
       x: alpes.site.x + u * Math.cos(lean) + v * Math.sin(lean),
       z: alpes.site.z - u * Math.sin(lean) + v * Math.cos(lean),
-      height: 14.5 + 2.6 * wave(i + 150),
-      width: i < 2 ? 0.62 : 0.85,
-      angle: 6.283 * wave(i + 161),
+      height: seen[i][0],
+      width: seen[i][1],
+      angle: seen[i][2],
       exact: true,
     })
   return trees

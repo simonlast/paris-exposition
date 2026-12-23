@@ -705,9 +705,9 @@ function tablet(f: Mason) {
   // Between the lilies of the left pedestal (La Construction moderne, plate 17).
   // The right pedestal has a word too, but it cannot be read.
   cut(f, 'SPQR', -column.x, level.band - 0.19, 0.911, 0.84, 0.15)
-  // Red letters, by La Construction moderne of 1 November 1925.
-  f.use('marble', 0x9c4a3a)
-  cut(f, 'ITALIA', -0.03, 7.16, 0.202, 1.72, 0.18)
+  // Red letters, by La Construction moderne of 1 November 1925. A45523S shows the red worn thin.
+  f.use('marble', 0xa2624f)
+  cut(f, 'ITALIA', -0.03, 7.165, 0.202, 1.58, 0.17)
   // Dado under the niches, with the four fluted consoles between.
   f.use('marble', tones.trim)
   const die: Point[] = [

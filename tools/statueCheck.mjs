@@ -2,7 +2,8 @@
 //
 // Every cast needs a sheet drawn from its present shape (tools/sculpture/round.mjs --keep)
 // and the verdict of a fresh critic (critique/round.md), both kept in critique/statues.
-// A human figure also needs its proportions measured against its plate.
+// A human figure also needs its proportions measured against its plate, and a fresh critic's
+// yes for every part of the body beside the photograph (critique/parts.md).
 // Statues that were live before this rule may stay with a failed verdict until their
 // turn comes, but only as long as their shape stays the same. Anything new must pass.
 import { createHash } from 'node:crypto'
@@ -45,12 +46,19 @@ export function offRatios(ratios) {
   return off
 }
 
+// What the critic of critique/parts.md must have said yes to. A part that this piece does not
+// have, or that is under cloth, is 'hidden'. One no fails the figure (Simon, 23 December 2026).
+const PARTS = ['face-neck', 'chest', 'waist-hips', 'knees', 'ankles-feet', 'hands', 'whole']
+export const noParts = (parts) =>
+  PARTS.filter((k) => parts?.[k] !== 'yes' && (k === 'whole' || parts?.[k] !== 'hidden'))
+
 // A carving that was already there and failing may give way to one that still fails, when a
 // critic who doesn't know which is which finds the new one less bad (Simon, 22 December 2026:
-// "feel free to ship anything that's a step up"). A human figure must also have the plate's proportions.
+// "feel free to ship anything that's a step up"). Not for a human figure: since 23 December 2026
+// being better than our own older statue is no longer enough.
 export const gains = (row) =>
   !!row.instead?.shape &&
-  (!row.human || !offRatios(row.ratios).length) &&
+  !row.human &&
   row.instead.shape !== row.shape &&
   row.bad < row.instead.bad
 
@@ -78,6 +86,16 @@ export function faults(casts, all, shapeOf, hasSheet) {
     )
       found.push(
         `${cast}: wrong or unmeasured proportions (${offRatios(row.ratios).join(', ')}), see critique/statues/README.md`,
+      )
+    else if (
+      row.verdict === 'pass' &&
+      row.before !== row.shape &&
+      !row.animal &&
+      !row.ornament &&
+      noParts(row.parts).length
+    )
+      found.push(
+        `${cast}: no yes yet for ${noParts(row.parts).join(', ')}, show each part beside the photograph as critique/parts.md says`,
       )
     else if (!['pass', 'fail', 'waiting'].includes(row.verdict)) found.push(`${cast}: unknown verdict`)
   }

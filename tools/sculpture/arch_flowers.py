@@ -1,19 +1,20 @@
 """The flowers and leaves on the arches of the bridge, as heights.
 
 Read by eye from the averaged tile of A47154 (bridge_casts.py), in units of
-0.6 mm from its upper left corner. The carving is packed edge to edge: flat
-faces at different heights, rolled at the rim, and blooms with open cups. The
-shadows between them are added from the plate afterwards.
+0.6 mm from its upper left corner. The carving is packed edge to edge. A45530
+looks along it: the forms stand 4 to 5 cm out with steep sides, and each is round
+in itself. The heights below give the order of the forms, and `raise_` the depth.
 """
 import cv2, numpy as np
 from scipy.ndimage import distance_transform_edt
 
 UNIT = 0.6
+GROUND = 16.0  # mm. The forms are packed so close that little of it shows.
 # Broad petals and leaves, back ones first: height in mm, then the outline.
 FACES = [
     (5, [(860, 330), (900, 180), (1060, 190), (1250, 262), (1335, 190), (1342, 330), (1312, 446), (1120, 438), (960, 402)]),
     # One broad leaf. The fine lines across it come from the plate.
-    (11, [(188, 1204), (420, 1188), (512, 1236), (546, 1400), (552, 1556), (746, 1640), (650, 1726), (420, 1768), (300, 1702), (110, 1650), (98, 1482), (146, 1390)]),
+    (7, [(188, 1204), (420, 1188), (512, 1236), (546, 1400), (552, 1556), (746, 1640), (650, 1726), (420, 1768), (300, 1702), (110, 1650), (98, 1482), (146, 1390)]),
     (12, [(1380, 300), (1424, 186), (1540, 146), (1660, 196), (1700, 300), (1676, 396), (1610, 416), (1566, 456), (1506, 420), (1452, 446), (1396, 402)]),
     (6, [(960, 720), (1130, 700), (1130, 880), (1010, 960), (900, 1040), (860, 1000), (930, 880)]),
     (6, [(500, 1010), (640, 1000), (630, 1160), (500, 1160)]),
@@ -25,7 +26,7 @@ FACES = [
 ]
 # Stems: points along the middle with half the width there.
 STEMS = [
-    [(150, 380, 8), (168, 560, 17), (158, 780, 22), (166, 1010, 20), (178, 1210, 10)],
+    [(138, 690, 10), (150, 800, 22), (160, 1010, 22), (174, 1210, 10)],
     [(366, 890, 12), (388, 1010, 20), (430, 1100, 22), (506, 1190, 20)],
     [(590, 304, 10), (700, 344, 18), (824, 398, 22), (908, 500, 24), (948, 650, 16)],
     [(490, 1176, 12), (610, 1184, 24), (712, 1244, 30), (764, 1350, 32), (780, 1480, 32), (786, 1640, 30), (806, 1720, 14)],
@@ -33,6 +34,7 @@ STEMS = [
 # Blooms: middle, radius and height, then the cup's middle, radius and depth.
 BLOOMS = [
     (1130, 20, 192, 9, 1092, 40, 106, 15), (735, 1090, 140, 9, 742, 1096, 82, 15), (820, 256, 126, 7, 812, 262, 88, 13),
+    # A fringed bloom. Its folds and dots are too fine to draw. The plate gives them.
     (1400, 785, 268, 11, 0, 0, 0, 0),
     (370, 245, 92, 11, 326, 232, 32, 16), (576, 240, 74, 10, 552, 232, 27, 14), (1010, 226, 80, 10, 982, 216, 33, 14),
     (200, 560, 100, 11, 188, 516, 40, 15), (272, 914, 76, 9, 260, 910, 29, 13), (286, 1084, 94, 12, 262, 1058, 46, 16),
@@ -43,9 +45,10 @@ ROSE = [(318, 800), (328, 600), (376, 456), (590, 330), (800, 396), (898, 540), 
 
 
 def flowers(high, wide, tile, curve):
-    h, hand = np.zeros((high, wide), np.float32), np.random.default_rng(3)
+    h, hand = np.full((high, wide), GROUND, np.float32), np.random.default_rng(3)
     grid = np.float32([wide / tile[0], high / tile[1]]) * UNIT
     mm, p = tile[0] / wide, 60
+    down, across = np.mgrid[0:high, 0:wide].astype(np.float32)
 
     def side(outline):
         """Distance in mm inside an outline that may run on over the tile's edge."""
@@ -70,13 +73,36 @@ def flowers(high, wide, tile, curve):
         r = r * (1 + rough * hand.normal(size=n))
         return ring(np.c_[cx + r * np.cos(a), cy + r * np.sin(a)])
 
-    def lay(outline, top, rim=6.0, swell=2.5, valley=7.0):
+    def raise_(top):
+        """The true height in mm from the order given above."""
+        return 16 + 3.9 * (top - 5)
+
+    edges = np.full((high, wide), 1e3, np.float32)
+
+    def note(d):
+        np.minimum(edges, abs(d), out=edges)
+
+    def lean(outline):
+        """-1 at the upper left of a form, 1 at its lower right."""
+        q = np.float32(outline) * grid
+        far = lambda z, c, n: (z - c + n / 2) % n - n / 2
+        reach = np.hypot(np.ptp(q[:, 0]), np.ptp(q[:, 1])) / 2.6
+        return np.clip((far(across, q[:, 0].mean(), wide) + far(down, q[:, 1].mean(), high)) / 1.414 / reach, -1, 1)
+
+    def lay(outline, top, tilt=1.0):
+        """The forms lie like shingles. The plate, lit from the upper left, is dark
+        along that side of each one, where it is tucked in under its neighbour, and
+        again where its lower right edge stands free and drops."""
         nonlocal h
         d = side(outline)
-        face = top * np.sqrt(np.clip(1 - np.clip(1 - d / rim, 0, 1) ** 2, 0, 1)) + swell * (1 - np.exp(-np.maximum(d, 0) / 25))
-        # Each form is undercut where it lies over the one behind.
-        behind = h * (0.4 + 0.6 * np.clip(-d / valley, 0, 1))
-        h = np.where(d > 0, np.maximum(face, np.minimum(h, 2)), behind)
+        note(d)
+        top, broad = raise_(top), np.clip(0.9 * d.max(), 5, 60)
+        level = top * (1 - 0.36 * tilt * (1 - lean(outline)))
+        swell = 1 - np.clip(1 - d / broad, 0, 1) ** 2
+        lip = np.sqrt(np.clip(1 - np.clip(1 - d / 5, 0, 1) ** 2, 0, 1))
+        face = level * (0.54 + 0.24 * lip + 0.22 * swell)
+        behind = h * (0.6 + 0.4 * np.clip(-d / 9, 0, 1))
+        h = np.where(d > 0, face, behind)
 
     def vein(outline, top):
         """A soft fold down the middle of a leaf."""
@@ -89,7 +115,7 @@ def flowers(high, wide, tile, curve):
         bow = np.float32([-along[1], along[0]]) * 9
         inside = np.clip(side(ring(outline)) / 6, 0, 1)
         line = np.r_[[a], [(a + mid) / 2 + bow], [mid + bow * 0.4], [(b + mid) / 2 - bow], [b]]
-        h = h - inside * trace(line, 5) * 0.3 * top
+        h = h - inside * trace(line, 7) * 0.3 * raise_(top)
 
     def trace(points, width):
         """A soft line of this width in mm, 1 on the line and 0 away from it."""
@@ -102,9 +128,12 @@ def flowers(high, wide, tile, curve):
         return np.exp(-((away / width) ** 2)).astype(np.float32)
 
     def cup(outline, depth, wall=4.0):
+        """A hollow that is deep at the upper left and runs out at the lower right."""
         nonlocal h
         d = side(outline)
-        h = h - depth * (1 - np.exp(-np.maximum(d, 0) / wall)) + 1.6 * np.exp(-(((d + 3) / 3) ** 2))
+        note(d)
+        deep = 3 * depth * np.clip(0.62 - 0.45 * lean(outline), 0, 1)
+        h = np.maximum(h - deep * (1 - np.exp(-np.maximum(d, 0) / wall)), 2) + 1.5 * np.exp(-(((d + 3) / 3) ** 2))
 
     def ribbon(points):
         line = curve(points)
@@ -113,27 +142,17 @@ def flowers(high, wide, tile, curve):
         return np.r_[line[:, :2] + n, (line[:, :2] - n)[::-1]]
 
     for top, outline in FACES:
-        lay(ring(outline), top)
+        lay(ring(outline), top, 0.6)
         if len(outline) < 10:
             vein(outline, top)
     for bx, by, size, top, cx, cy, across, depth in BLOOMS:
         lay(circle(bx, by, size), top)
-        if size > 200:
-            # Broad, ragged petals lie over each other round the second flower.
-            for i in range(11):
-                a = 2 * np.pi * (i + 0.2 * hand.normal()) / 11
-                lay(circle(bx + 176 * np.cos(a), by + 176 * np.sin(a), 92, 0.1), top + 2.5 * hand.uniform(), 17, 1, 3)
-            lay(circle(bx, by, 120, 0.06), top + 1.5, 20, 2, 3)
         if depth:
             cup(circle(cx, cy, across, 0.04), depth)
     for points in STEMS:
-        lay(ribbon(points), 12, 7, 1)
-    # The large rose is a wide flat petal round a sunken heart.
-    lay(ring(ROSE), 17)
-    cup(circle(618, 668, 176, 0.04), 7, 3)
-    for i in range(5):
-        a = 0.5 + 2 * np.pi * i / 5
-        lay(circle(622 + 84 * np.cos(a), 684 + 84 * np.sin(a), 74 - 4 * i, 0.07), 13 + 0.8 * i, 18, 1, 3)
-    cup(circle(606, 700, 44, 0.05), 5, 5)
-    lay(circle(600, 714, 26), 12, 12, 0, 3)
-    return h
+        lay(ribbon(points), 13, 0.2)
+    # The large rose is one broad petal round a sunken heart.
+    lay(ring(ROSE), 16)
+    cup(circle(618, 668, 176, 0.04), 10, 6)
+    # The small petals of the heart are faint. The plate gives them.
+    return h, edges

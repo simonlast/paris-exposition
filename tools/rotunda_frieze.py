@@ -99,7 +99,8 @@ panels = {
         # Sure in both plates.
         ('E', 336, 399, 335, -3.0, [(336, 0), (396, 0), (396, 608), (336, 608)]),
         ('D', 287, 338, 335, -3.0, [(290, 0), (338, 0), (338, 608), (290, 608)]),
-        # Children on the ground: bent back, head and foot in A46723S. A veil over them can't be read.
+        # Children on the ground: bent back, head and foot in A46723S. A cloth hangs over them there. Reading
+        # its folds from that plate gave a smudge, so it is left out.
         ('C', 900, 945, 906, 13.1, [(904, 480), (911, 415), (938, 415), (945, 490), (945, 608), (902, 608)]),
     ]),
     'right': (25.2, 71, [
@@ -113,6 +114,75 @@ panels = {
 
 # Size and seed that worked for a stretch, where they are not 1024 and 1.
 tried = {'W': (704, 2)}
+
+
+# Outlines on the middle panel, in cells, traced from the plaster. The group stands beside
+# bare wall on both sides here, so its edge is cut, not faded.
+edges = {
+    'dancers': [(330, 95), (350, 82), (370, 76), (395, 84), (404, 76), (420, 66), (440, 60), (470, 66), (500, 80), (514, 88),
+                (535, 88), (560, 90), (574, 106), (582, 100), (600, 85), (640, 80), (665, 90), (674, 100), (690, 90), (706, 87),
+                (724, 95), (726, 80), (735, 60), (750, 48), (772, 47), (783, 60), (786, 76), (797, 78), (806, 95), (806, 112),
+                (800, 130), (790, 160), (775, 190), (758, 200), (770, 235), (784, 262), (786, 280), (768, 286), (745, 262),
+                (722, 232), (716, 238), (735, 260), (757, 292), (765, 330), (766, 360), (768, 390), (778, 418), (780, 445),
+                (766, 470), (752, 490), (742, 505), (735, 530), (722, 560), (710, 590), (718, 608), (262, 608), (250, 595),
+                (235, 565), (222, 520), (226, 490), (240, 470), (255, 455), (275, 430), (295, 400), (302, 366), (305, 350),
+                (318, 335), (325, 310), (316, 290), (292, 311), (278, 306), (270, 285), (268, 262), (272, 240), (278, 215),
+                (285, 205), (300, 200), (302, 180), (320, 168), (338, 163), (325, 150), (317, 140), (314, 125), (325, 110)],
+    'veil': [(228, 90), (245, 76), (262, 76), (290, 96), (310, 110), (302, 135), (322, 162), (306, 165), (300, 172), (282, 196),
+             (268, 207), (258, 220), (248, 205), (240, 175), (233, 130)],
+    'child': [(48, 400), (58, 390), (80, 392), (82, 402), (100, 425), (108, 415), (110, 385), (104, 378), (118, 382), (124, 398),
+              (122, 412), (128, 430), (131, 455), (125, 480), (119, 500), (120, 530), (122, 560), (115, 578), (128, 590), (135, 608),
+              (24, 608), (8, 600), (12, 580), (30, 560), (55, 550), (62, 555), (68, 540), (66, 480), (60, 484), (42, 468),
+              (34, 450), (40, 430)],
+    'children': [(870, 450), (880, 432), (905, 428), (912, 430), (925, 420), (940, 418), (955, 430), (958, 440), (975, 430),
+                 (990, 432), (1005, 440), (1008, 455), (1015, 465), (1018, 480), (1025, 500), (1028, 530), (1030, 570),
+                 (1025, 595), (1015, 608), (832, 608), (830, 590), (838, 565), (850, 555), (862, 552), (858, 530), (856, 500),
+                 (862, 482), (878, 480), (868, 465)],
+}
+
+
+# Ground behind the last dancer that the estimator read as pits, on the right panel, and the elbow of
+# a neighbour beside her on the left one.
+pits = [(393, 28), (649, 28), (641, 63), (624, 97), (599, 71), (565, 60), (515, 92), (528, 147), (466, 227), (399, 302), (397, 202)]
+quiet = {'left': [[(x + 414, y) for x, y in pits], [(755, 150), (809, 150), (809, 608), (755, 608)]], 'right': [pits]}
+
+
+def cut(w):
+    keep = np.zeros(w.shape, 'u1')
+    for line in edges.values():
+        cv2.fillPoly(keep, [np.int32(line)], 255)
+    # The corners between the traced points are rounded off.
+    return np.uint8(cv2.GaussianBlur(keep, (0, 0), 5) > 127) * 255
+
+
+def dress(name):
+    """Cut edges and the tooled ground, on the heights that relief.py found."""
+    done = dict(np.load(work / f'{name}.npz'))
+    h, bare = done['h'], 1 - cv2.imread(str(work / f'{name}-mask.png'), 0).astype('f4') / 255
+    more = np.zeros_like(h)
+    if name == 'middle':
+        body = cv2.GaussianBlur(cut(h).astype('f4') / 255, (0, 0), 1.3)
+        more += .011 * body
+        bare = 1 - body
+    # The plaster's own ground is worked all over with a small tool, as the right panel shows where
+    # it was laid whole. The bare ground gets the same: shallow facets about 3 cm wide, each
+    # with its own slant. Their places are ours. Even noise reads as orange peel here.
+    from scipy.spatial import cKDTree
+    dice = np.random.default_rng(1925)
+    high, wide = h.shape
+    seeds = dice.random((high * wide // 75, 2)) * [high, wide]
+    y, x = np.mgrid[:high, :wide].astype('f4')
+    near = cKDTree(seeds).query(np.dstack([y, x]).reshape(-1, 2))[1].reshape(h.shape)
+    slant = dice.uniform(-.16, .16, (len(seeds), 2))
+    facets = ((y - seeds[near, 0]) * slant[near, 0] + (x - seeds[near, 1]) * slant[near, 1]) / scale
+    more += cv2.GaussianBlur(facets.astype('f4'), (0, 0), 2) * bare
+    done['h'] = (h + more).astype('f4')
+    dy, dx = np.gradient(more * scale)
+    n = done['n'] / done['n'][..., 2:]
+    n[..., 0] -= dx
+    n[..., 1] += dy
+    done['n'] = (n / np.linalg.norm(n, axis=2, keepdims=True)).astype('f4')
+    np.savez(work / f'{name}.npz', **done)
 
 
 def facing(names):
@@ -152,13 +222,15 @@ def lay(name, a0, a1, groups):
         if not outline:
             keep[:, :int(put(x0)) + 20] = keep[:, int(put(x1)) - 20:] = 0
         keep = shift(cv2.GaussianBlur(keep.astype('f4') / 255, (0, 0), soft))
-        # The rough ground of the plaster fades over 12 cm where a group ends on bare wall.
-        if key in 'DE' and x0 in (287, 336):
-            ramp = np.clip((np.arange(wide) - np.radians(angle - a0) * radius * scale) / cell * (1 if key == 'E' else -1), 0, None)
-            keep *= np.clip((62 - ramp) / 7 if key == 'E' else (46.5 - ramp) / 7, 0, 1)
         # The plaster's own frame at the top.
         keep[:28] = 0
         keep[28:42] *= np.linspace(0, 1, 14, dtype='f4')[:, None]
+        for line in quiet.get(name, []) if key == 'C' and x0 != 902 else []:
+            hush = np.zeros(keep.shape, 'u1')
+            cv2.fillPoly(hush, [np.int32(line)], 255)
+            keep *= 1 - cv2.GaussianBlur(hush.astype('f4') / 255, (0, 0), 3)
+        if name == 'middle':
+            keep *= cv2.GaussianBlur(cv2.dilate(cut(w), np.ones((15, 15))).astype('f4') / 255, (0, 0), 1.5)
         keep *= 1 - w
         n, v, w = n + shift(way) * keep[..., None], v + shift(view) * keep, w + keep
     n[..., 2] += 1 - w
@@ -183,6 +255,7 @@ if __name__ == '__main__':
         out = (work / name).resolve()
         run('relief.py', 'again', f'{out}.npz', '--quad', 0, '--size', f'{wide},{tall}', '--metres', wide / scale,
             '--again', '--mask', f'{out}-mask.png', '--light', '0.8,0.3', '--ledge', 1.2, '--broad', .12, '--fine', 1.2, '--wide', 26)
+        dress(name)
         # The panels lie 3 cm behind the wall and the figures come out to its edge strips.
         run('panel.py', f'{out}.npz', tools.parent / f'public/sculpture/bernard-round-{name}', '--faces', 40000, '--far', 3000,
-            '--map', 1536, '--depth', .65, '--back', .004, '--bend', radius - .03)
+            '--map', 1536, '--depth', .55 if name == 'middle' else .65, '--back', .004, '--bend', radius - .03)
