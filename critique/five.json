@@ -1228,6 +1228,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "evenly pimpled plaster"
+      },
+      "A47136S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "stock figures in the frieze and thin trees"
       }
     }
   }

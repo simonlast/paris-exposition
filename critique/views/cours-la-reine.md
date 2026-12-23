@@ -227,7 +227,19 @@ layout 2 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · be
 6. The stone is middle grey, where the photograph is nearly white
 7. A wedge of lawn cuts through the end of the hedge
 
-**Next:** The ground in the shade at the left is blue, like a puddle. In the photograph it is warm and dry.
+**release 39, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 1.5
+
+1. The front frieze shows robed, bearded men who are not in the photograph, as separate stock statues. The photograph has other groups in a clear order, one upright in the middle
+2. The trees at the left are thin and let the dome show. The photograph has one dense, dark mass
+3. The forecourt nearly burns out, with bluish streaks like water
+4. The recesses of the porch are too light, and its side bays are walled up
+5. The side frieze is a few robed figures, where the photograph has a crowded, pale row
+6. A wedge of grass cuts through the end of the hedge
+7. A tall strip of windows stands at the foot of the tower. The photograph does not show it
+
+**Next:** The front frieze shows robed, bearded men who are not in the photograph. It has other groups in a clear order, one upright in the middle.
 
 ## CNAM-II-23
 
