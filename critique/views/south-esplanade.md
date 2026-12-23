@@ -3762,7 +3762,19 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · 
 5. The pierced beam under the eave is lost in the dark
 6. The flag hangs below the head of its mast and shows only blue
 
-**Next:** The marble panels of the wall are smeared and show diamonds. The photograph has mirrored veins of another kind.
+**release 39, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The steps of the gable are like melted wax drapery. The photograph has crisp, shallow, incised leaves
+2. The wall figure by the door is a blurred print, where the photograph has dark, mirrored veining
+3. The foreground is one compressed middle grey, with even gravel
+4. The bulbs along the roof stand on long, equal stalks like pins, and the soffit behind has turned a muddy brown. It was a rich orange
+5. The barrel at the end of the walk is an openwork cage. The photograph has a solid, ribbed and banded one
+6. The marble of the pillars repeats, with razor-sharp edges
+7. The arcade does not darken enough toward its back
+
+**Next:** The steps of the gable are like melted wax drapery. The photograph has crisp, shallow, incised leaves.
 
 ## A45595S
 

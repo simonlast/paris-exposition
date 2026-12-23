@@ -12370,6 +12370,31 @@
      "The flag hangs below the head of its mast and shows only blue"
     ],
     "holds": "The deep shade of the gallery with its dark red pillars, the bright gable against it, the gravel with its pale band and the chairs"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The steps of the gable are like melted wax drapery. The photograph has crisp, shallow, incised leaves",
+     "The wall figure by the door is a blurred print, where the photograph has dark, mirrored veining",
+     "The foreground is one compressed middle grey, with even gravel",
+     "The bulbs along the roof stand on long, equal stalks like pins, and the soffit behind has turned a muddy brown. It was a rich orange",
+     "The barrel at the end of the walk is an openwork cage. The photograph has a solid, ribbed and banded one",
+     "The marble of the pillars repeats, with razor-sharp edges",
+     "The arcade does not darken enough toward its back"
+    ],
+    "holds": "The blue sky between white clouds, the neutral shade under the roof, separate pale bulbs and the moulded fascia"
    }
   ],
   "pictures": [

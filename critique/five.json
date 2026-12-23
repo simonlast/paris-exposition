@@ -1252,6 +1252,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "the empty place of the bronze, then dead grey ground"
+      },
+      "A45557S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "waxy steps on the gable and repeating marble"
       }
     }
   }
