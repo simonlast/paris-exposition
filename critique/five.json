@@ -1548,6 +1548,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "The bust and every statue of the court are missing"
+      },
+      "A47098": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "The paving burns to blank white, and the figure is a lump"
       }
     }
   }

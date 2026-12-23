@@ -28744,6 +28744,30 @@
       "worst": "One unbroken, thin kerb before the pillar"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The paving burns to near-blank white, without grain or stains",
+     "The seated figure is a faceless lump, too low behind chairs, without its tall white plinth and in the wrong pose",
+     "About ten equal chairs stand in rows; the photograph shows one or two",
+     "The kerb is a clean grey strip, where the photograph has thick, chipped, stained pale masonry",
+     "The flowers are too saturated and large, and the trees behind thin and yellow-green; the large shrub before the white building is missing",
+     "Plaster and pillars are smooth, with edges like a ruler"
+    ],
+    "holds": "The building reads as white plaster under a summer sky, and pillars and beam keep the pale tones of the photograph"
    }
   ],
   "pictures": []
