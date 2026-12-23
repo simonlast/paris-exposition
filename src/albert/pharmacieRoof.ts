@@ -4,14 +4,20 @@ import { gable, house, roof, shop } from './pharmaciePlan.ts'
 
 // Roofs of the pharmacy: flat glazed tiles with a raised roll down one side, and black caps in
 // waves on every hip and ridge (A45698S, A45651S).
-const silver = [0x74777c, 0x797c81, 0x6e7177, 0x7d7f84, 0x72757a, 0x6a6d73]
+const silver = [0x7b7974, 0x827f79, 0x73716d, 0x88857e, 0x777570, 0x6c6a67]
 const brown = [0x6d4c3d, 0x775545, 0x5f4236, 0x805e4b]
-const black = 0x35383f
+const black = 0x34343a
 // A place on a roof: u along the eave, s up the slope, and how far it stands off the boards.
 export type Slope = (u: number, s: number, lift: number) => XYZ
 type Limit = (s: number) => number
-type Tiling = { wide: number; long: number; colours: readonly number[]; finish?: 'glaze' | 'tile'; shade?: number }
-const flat: Tiling = { wide: 0.23, long: 0.29, colours: silver }
+type Tiling = {
+  wide: number
+  long: number
+  colours: readonly number[]
+  finish?: 'glaze' | 'tile'
+  shade?: number
+}
+const flat: Tiling = { wide: 0.182, long: 0.262, colours: silver, shade: 0.42 }
 
 // Tiles between two limits, cut where they meet a hip or a valley.
 export function tiles(
@@ -49,12 +55,19 @@ export function tiles(
         const h = e - 0.03,
           k = (h - 0.045 - s) / (e - s)
         f.paint(colours[0], shade)
-        f.quad(at(a, h - 0.045, low + (high - low) * k + 0.003), at(b, h - 0.045, low + (high - low) * k + 0.003), at(b, h, high + 0.008), at(a, h, high + 0.008))
+        const [l, r] = [cut(i * wide, h), cut((i + 1) * wide - 0.004, h)]
+        if (r - l > 0.01)
+          f.quad(
+            at(l, h - 0.045, low + (high - low) * k + 0.003),
+            at(r, h - 0.045, low + (high - low) * k + 0.003),
+            at(r, h, high + 0.008),
+            at(l, h, high + 0.008),
+          )
       }
       // The roll, and the lesser rib beside it.
       for (const [off, r] of [
-        [0.03, 0.028],
-        [0.2, 0.009],
+        [0.03, 0.026],
+        [wide - 0.022, 0.008],
       ]) {
         const [p, q] = [i * wide + off, i * wide + off]
         if (p - r < a || p + r > b || q - r < d || q + r > c) continue
@@ -72,7 +85,7 @@ export function tiles(
   }
 }
 // Black caps along a line. Each swells in the middle, so that the ridge runs in waves.
-export function caps(f: Form, line: readonly XYZ[], r = 0.062, pitch = 0.58) {
+export function caps(f: Form, line: readonly XYZ[], r = 0.06, pitch = 0.36) {
   const run = [0]
   for (let i = 1; i < line.length; i++)
     run.push(run[i - 1] + Math.hypot(...line[i].map((v, k) => v - line[i - 1][k])))
@@ -89,14 +102,14 @@ export function caps(f: Form, line: readonly XYZ[], r = 0.062, pitch = 0.58) {
     const hump = Math.abs(Math.sin((i / n) * waves * Math.PI))
     points.push([
       a[0] + (b[0] - a[0]) * t,
-      a[1] + (b[1] - a[1]) * t + 0.02 + 0.05 * hump,
+      a[1] + (b[1] - a[1]) * t + 0.034 + 0.026 * hump,
       a[2] + (b[2] - a[2]) * t,
     ])
   }
-  f.use('glaze', black)
+  f.use('tile', black)
   f.tube(
     points,
-    (t) => (t < 0.001 || t > 0.999 ? 0.004 : r + 0.028 * Math.abs(Math.sin(t * waves * Math.PI))),
+    (t) => (t < 0.001 || t > 0.999 ? 0.004 : r + 0.024 * Math.abs(Math.sin(t * waves * Math.PI))),
     12,
   )
 }
@@ -135,11 +148,11 @@ export function shopRoof(f: Form) {
     return lipAt(y(s) - climb * back, side)
   }
   const crown = (top - eave) / (rise / steep - (climb * inEast) / steep)
-  tiles(f, front, hip, (s) => Math.max(hip(s), meet(s, 0) + 0.12), crown)
+  tiles(f, front, hip, (s) => Math.max(hip(s), meet(s, 0) + 0.02), crown)
   tiles(
     f,
     front,
-    (s) => Math.min(far - hip(s), meet(s, 1) - 0.12),
+    (s) => Math.min(far - hip(s), meet(s, 1) - 0.02),
     (s) => far - hip(s),
     crown,
   )
@@ -215,19 +228,22 @@ export function shopRoof(f: Form) {
     for (let i = 0; i < n; i++) {
       const [a, b] = [(i / n) * run[run.length - 1], ((i + 1) / n) * run[run.length - 1]]
       const q = (u: number, s: number, lift: number) => slope(way ? u : -u, s, lift)
-      const [p0, p1, p2, p3] = [q(0, a, 0.03), q(0.07, a, 0.03), q(0.07, b, 0.03), q(0, b, 0.03)]
+      const [p0, p1, p2, p3] = [q(0, a, 0.072), q(0.07, a, 0.072), q(0.07, b, 0.072), q(0, b, 0.072)]
       if (way) f.quad(p0, p1, p2, p3)
       else f.quad(p1, p0, p3, p2)
+      const [e0, e1] = [q(0, a, -0.07), q(0, b, -0.07)]
+      if (way) f.quad(e0, p0, p3, e1)
+      else f.quad(p0, e0, e1, p3)
     }
   }
   const crest = (back: number): XYZ => [east + out - back, top + climb * back + 0.02, south - 3.18]
   const end = (top - eave) / (rise / inEast - climb)
-  caps(f, [crest(0.04), crest(end + 0.1)], 0.055, 0.7)
+  caps(f, [crest(-0.02), crest(end + 0.1)], 0.085, 0.4)
   const peak: XYZ = [east + out - inEast, ridge, south + out - inSouth]
   caps(f, [[east + out - 0.05, eave + 0.05, south + out - 0.09], peak])
   caps(f, [[east + out - 0.05, eave + 0.05, shop.north - out + 0.09], peak])
   caps(f, [peak, [houseEdge(ridge) - 0.2, ridge, peak[2]]])
-  caps(f, [crest(end - 0.05), peak], 0.055, 0.7)
+  caps(f, [crest(end - 0.05), peak], 0.075, 0.4)
 }
 
 // Where the tall house's roof stands at a height, as x. Its right side runs down to the shop.
