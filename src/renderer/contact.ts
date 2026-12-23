@@ -1,7 +1,7 @@
 import { daylight } from '../daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
-import { squeezing, steadyPass } from './steady.ts'
+import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
@@ -154,6 +154,7 @@ export function contactPass() {
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
+   ${freshness}
    // About three percent of the light spreads widely around bright sky and
    // sunlit stone. Four taps hide the blocks of each small level.
    vec3 veil(){
@@ -229,7 +230,10 @@ export function contactPass() {
      // Paintings, letters and carving take more than grass, which would sparkle.
      float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
      vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
-     source=expand(clamp(c+crisp*fine*(c-side),low,min(high,vec3(.975))));
+     // Only as much as earlier frames have softened it.
+     vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
+     float kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
     if(strength>0.){
@@ -425,7 +429,7 @@ export function contactPass() {
     if(walk>0.)wanted=max(wanted,outside.x*clamp(sqrt(.16/exp(sum.x/sum.y)),1.,outside.y));
     // Where sunlit paving fills the view, as from the air, the eye closes until the
     // road keeps its colour.
-    if(walk>0.)wanted*=clamp(sqrt(.33/exp(sum.x/sum.y)),.6,1.);
+    if(walk>0.)wanted*=clamp(pow(.3/exp(sum.x/sum.y),.8),.5,1.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
@@ -469,6 +473,7 @@ export function contactPass() {
     uniforms.lapse.value = jumped ? -1 : dt
   }
   const steady = steadyPass(uniforms, contactShade)
+  Object.assign(uniforms, steady.uniforms)
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -492,8 +497,12 @@ export function contactPass() {
     uniforms.recession.value = walk ? risen(camera.position.y) : 0
     uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
     uniforms.eye.value.copy(camera.position)
-    // Higher up the haze lightens the picture by itself.
-    const above = walk ? -0.35 * T.MathUtils.smoothstep(camera.position.y, 130, 330) : 0
+    // From the air crowns and shaded roofs fill most of the view, and a photographer
+    // opens up a little for them. The iris takes it back over sunlit paving.
+    const { y } = camera.position
+    const above = walk
+      ? 0.2 * T.MathUtils.smoothstep(y, 20, 120) - 0.1 * T.MathUtils.smoothstep(y, 130, 330)
+      : 0
     uniforms.gain.value = 2 ** (ev + above)
     const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
     iris.material.uniforms.outside.value.set(2 ** open, 2 ** glance)
