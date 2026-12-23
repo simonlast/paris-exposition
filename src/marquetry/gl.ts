@@ -4,7 +4,7 @@
 import { againOn, type Drawn, type Repeats } from './again'
 import { namesOn, showsOf, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { toVulkan, type Reflection } from './glsl.ts'
+import { alike, toVulkan, type Reflection } from './glsl.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
 /** Gives the WGSL of a stage, at once if it is known already. */
@@ -916,7 +916,7 @@ export async function glOver(
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
     p.stages.set('fragment', shaderOf(wgsl[1]))
-    p.stages.set('', shaderOf(wgsl[0]))
+    p.stages.set('', cornersOf(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
       const f = new Float32Array(size / 4)
       return { f, i: new Int32Array(f.buffer), b: new Uint8Array(f.buffer), dirty: true }
@@ -975,11 +975,15 @@ export async function glOver(
     )
     return module
   }
+  const cornersOf = (wgsl: string) => shaderOf(alike(wgsl))
   // A stage that is only needed for some draws.
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl) {
     const found = p.stages.get(key)
     if (found) return found
-    const made = shaderOf(turn(compile(text(), key === 'cover' ? 'fragment' : 'vertex')))
+    const made =
+      key === 'cover'
+        ? shaderOf(turn(compile(text(), 'fragment')))
+        : cornersOf(compile(text(), 'vertex'))
     p.stages.set(key, made)
     return made
   }
