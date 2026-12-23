@@ -427,11 +427,10 @@ export async function streetMaterials(
   }
   const limestone = stucco.clone()
   limestone.onBeforeCompile = limewash(0)
-  // Two plates disagree: beside the dry road the sunlit wall is brown in A45530
-  // (0.66 of its light) and nearly grey in A47154 (0.73). This lies between them.
-  // All three plates of it, A47195 too, are a sixth redder than the road against
-  // green, never a fifth. More red than this looks pink on the walk.
-  stucco.color.setRGB(0.446, 0.44, 0.427)
+  // Pale sandstone, not brown (Simon, 23 December 2026). Beside the dry road a sunlit
+  // wall has 0.70 of its light in A45530 and 0.78 in A47154, and it is a tenth to a
+  // seventh redder than the road against green. At 0.44 the walk had only 0.60.
+  stucco.color.setRGB(0.573, 0.565, 0.548)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
