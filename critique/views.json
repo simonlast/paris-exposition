@@ -12233,6 +12233,31 @@
      "The post in the flower bed is missing, and the chairs have hoops where the photograph has slats"
     ],
     "holds": "The bridge's statues and the conifers are dark against the sky as in the photograph, and the urns keep their grain"
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The relief with the raised arms is melted wax with combed stretch marks on its lower left edge",
+     "Windows of the wine tower read as blank white boards",
+     "The road is smeared noise, a little muddy, and the shadow across it has a sawtooth edge",
+     "The urns are perfect lathe work; the crowns of the far ones are blunt lumps",
+     "The kerb is too long and straight, its stains regular stripes; the photograph has uneven pale stones",
+     "Hedges and cone trees are dusty and pale, where the photograph's cone trees are dark and narrow",
+     "Round-backed metal chairs stand where the photograph has slatted ones, and the small post in the front bed is missing"
+    ],
+    "holds": "Warm sun and deeper, neutral shade give wall and urns body; the plaster has grain; layout is within one point"
    }
   ],
   "pictures": [

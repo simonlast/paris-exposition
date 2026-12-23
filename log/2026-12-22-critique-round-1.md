@@ -439,3 +439,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47895S                                                  | First critique, release 32 with neutral film                     | 3. Peacock missing, black building at the left, crowns over the sky                          |
 | A48037S                                                  | First critique, release 32 with neutral film                     | 3. Pale front in dead shade under a blue sky, smooth dark hill, pebbled quay                 |
 | A73796X                                                  | First critique, release 32 with neutral film                     | 3. Same dead light as its sister view, Trocadéro too plain, plank boxes behind the towers    |
+| A47957S                                                  | Release 32 with its new light, blind against 29                  | Wins in accuracy and beauty, 2.5 to 2                                                        |
