@@ -78,6 +78,13 @@ const young: Record<number, { height?: number; width?: number; angle?: number }>
   [-426.9]: { height: 17, width: 0.35 },
   [-423.1]: { height: 16.6, width: 0.38 },
   [-419.4]: { height: 16.4, width: 0.4 },
+  // Over the graveyard. In A45615S the leaves hang into the top of the picture only, and the
+  // roof of the chapel stands free under them.
+  [-363.5]: { height: 18.5, width: 0.5 },
+  [-358.8]: { height: 18, width: 0.46 },
+  [-353.7]: { height: 17.5, width: 0.5 },
+  [-364.5]: { height: 18, width: 0.6 },
+  [-359.5]: { height: 17.5, width: 0.56 },
   // The nearest tree in A45444S reaches over the avenue, above the lamp.
   [-576.6]: { height: 19, width: 0.42 },
   // The branch over A45446S reaches into its upper right corner only, and the crowns
