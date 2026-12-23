@@ -18,7 +18,7 @@ As little as possible. Simon asked for no captions, labels, buttons or instructi
 - “Notes” in an opened comparison shows `public/data/notes/<id>.json` (`src/notes.ts`), closed at first and fetched when opened. The pictures shrink to stay in view. Text holds only `[[id]]` for another photograph and `[words](https://…)`. Mentions add an entry to the browser's history, which also keeps the line. All other views replace the current entry.
 - An orb shows the thumbnail of its photograph (`thumbPath`), and a picture that fails to arrive is asked for again (`src/pictures.ts`).
 - Orbs never pop. `src/photoOrbs.ts` only decides which ones are on, and the style sheet fades them, so a fade turns round halfway by itself. An orb that is fading keeps its place in the scene, and one that is already on is harder to push aside than one coming in. Keep `fade` longer than the fades in `photoOrbs.css`.
-- The tab and home screen icons are the year, 19 above 25, in the digits of Bonfils's poster. `tools/yearTrace.py` follows their outlines and `tools/tabIcon.mjs` draws them.
+- The tab and home screen icons are cut from the poster by `tools/tabIcon.mjs`.
 - A plain visit opens on the 1925 poster in `index.html` (`tools/posterFoot.py` adds the bottom border the original never had), and a click enters. Any address with a view in it skips the click. Tests that open the bare address must click `#poster`.
 - Visitors stay on the ground of the fair, the outline in `src/fair.ts`. Movement reads it through `walkable()`. Move its points to move the edge. Planting asks `clearGround()`, which knows neither the edge nor the lawns.
 - Visits start on foot in front of the Porte d'Honneur.
