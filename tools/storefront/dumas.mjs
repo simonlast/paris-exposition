@@ -124,6 +124,8 @@ function skirt({
   far,
   full = 1.62,
   girth = 1,
+  aside = 0,
+  stout = 0.68,
   stuff = stuffs.cotton,
   stages = 2,
 }) {
@@ -131,7 +133,7 @@ function skirt({
   const [left, right] = [rows(edge, 1), rows(edge, 2)]
   const wide = edge.reduce((a, b) => (b[2] - b[1] > a[2] - a[1] ? b : a))
   const [a, b, c, d] = [place(left(y0), y0, z), place(right(y0), y0, z), place(wide[1], wide[0], z), place(wide[2], wide[0], z)] // prettier-ignore
-  const base = { x: (c.x + d.x) / 2, rx: (girth * (d.x - c.x)) / 2, rz: deep }
+  const base = { x: (c.x + d.x) / 2 + aside, rx: (girth * (d.x - c.x)) / 2, rz: deep }
   const near = 0.012
   const rails = [
     [V(a.x, a.y - near, z + 0.012), V(b.x, b.y - near, z + 0.012)],
@@ -141,7 +143,7 @@ function skirt({
   // Half the way round the foot, and as much again in the folds.
   const round = (Math.PI / 2) * Math.sqrt(2 * (base.rx ** 2 + base.rz ** 2))
   const size = [full * round, 0.9 * full * round],
-    down = 1.13 * tall + 0.24
+    down = 1.09 * tall + 0.34
   const noise = (k) => (x) => 0.5 * Math.sin(2.1 * x + 3.1 * k + seed) + 0.3 * Math.sin(4.7 * x + 7.3 * k + 2.3 * seed) + 0.2 * Math.sin(9.1 * x + k + 5.1 * seed) // prettier-ignore
   const [n1, n2] = [noise(1), noise(2)]
   // Which thread falls into each hollow: between its place on the rail and at the foot.
@@ -153,11 +155,11 @@ function skirt({
   })
   const knots = [[0, 0], ...hollows, [1, 1]]
   const gather = (k, u) => {
-    if (k) return u + 0.018 * n2(u * 9) * Math.sin(Math.PI * u)
+    if (k) return u + 0.03 * n2(u * 11) * Math.sin(Math.PI * u)
     let i = 1
     while (i < knots.length - 1 && u > knots[i][0]) i++
     const [p, q] = [knots[i - 1], knots[i]]
-    return mix(p[1], q[1], (u - p[0]) / (q[0] - p[0])) + 0.012 * n1(u * 9) * Math.sin(Math.PI * u)
+    return mix(p[1], q[1], (u - p[0]) / (q[0] - p[0])) + 0.022 * n1(u * 11) * Math.sin(Math.PI * u)
   }
   const rail = (k, u) => {
     const t = gather(k, u),
@@ -167,7 +169,7 @@ function skirt({
     return [
       mix(p.x, q.x, t) + 0.002 * Math.cos(wave),
       mix(p.y, q.y, t),
-      mix(p.z, q.z, t) + (k ? -1 : 1) * (0.004 + 0.0075 * Math.sin(wave) * (1 + 0.4 * n(u * 20))),
+      mix(p.z, q.z, t) + (k ? -1 : 1) * (0.004 + 0.0075 * Math.sin(wave) * (1 + 0.9 * n(u * 20))),
     ]
   }
   const top = foot + tall - 0.03,
@@ -177,13 +179,14 @@ function skirt({
     const t = clamp((top - y) / (top - foot))
     // Its foot is padded out, and the cloth is turned under it.
     const pad = 0.05 * bump(y - foot - 0.13, 0.085)
-    const p = mix(half * 0.62, base.rx * 0.68, t ** 0.95) + pad,
+    const p = mix(half * 0.62, base.rx * stout, t ** 0.95) + pad,
       q = mix(0.012, base.rz * 0.66, t ** 0.95) + pad
     const r = Math.hypot((x - mix(mid.x, base.x, t)) / p, (z0 - mix(mid.z, z, t)) / q)
     return Math.max((r - 1) * Math.min(p, q) * 0.9, y - top, foot + 0.05 - y)
   })
   // The hem is turned in and tied under the foot, so the cloth blouses out over it.
-  const tuck = 0.62
+  const tuck = 0.5,
+    tied = 0.055
   const start = (k) => (u, v) => {
     const p = rail(k, u),
       far_ = v * down
@@ -196,7 +199,7 @@ function skirt({
     const e = t ** 0.8
     const o = [
       mix(p[0], base.x + base.rx * 1.08 * Math.cos(g) * r * (1 + 2 * wob), e),
-      mix(p[1], foot + 0.012 + 0.02 * (1 - under), t),
+      mix(p[1], foot + 0.012, t) + tied * ease(under),
       mix(p[2], z + s * (base.rz * 1.1 * Math.sin(g) + wob) * r, e),
     ]
     const n = [0, 0, 0]
@@ -221,7 +224,7 @@ function skirt({
     ]),
   }
   // What has been solved before is kept, because it takes a minute.
-  const name = new URL(createHash('sha1').update(JSON.stringify([z, deep, edge, folds, seed, foot, far, full, girth, stuff, stages]) + solver + skirt).digest('hex') + '.json', kept) // prettier-ignore
+  const name = new URL(createHash('sha1').update(JSON.stringify([z, deep, edge, folds, seed, foot, far, full, girth, aside, stout, stuff, stages]) + solver + skirt).digest('hex') + '.json', kept) // prettier-ignore
   let cloth
   if (existsSync(name)) cloth = JSON.parse(readFileSync(name))
   else {
@@ -258,7 +261,7 @@ function skirt({
   const points = cloth.flat.map(({ id, panel, at }) => [
     ...cloth.P.slice(3 * id, 3 * id + 3),
     ...print(panel, at),
-    mix(0.42, 1.14, cloth.light[id] ** 0.85),
+    mix(0.5, 1.14, cloth.light[id] ** 0.8),
   ])
   mosaic(region, points, cloth.faces, { tint, fill })
   // The casing runs over the rail and down behind it.
@@ -284,13 +287,13 @@ function skirt({
       turn = (q.z - p.z) / (q.x - p.x),
       high = hoop === true ? 0.082 : hoop
     const ring = []
-    // Only the arch is drawn: the lower side is out of sight in the casing.
-    for (let i = 0; i <= 40; i++) {
-      const g = (i / 40) * Math.PI
+    // Its ends turn in under the arch and run into the casing, where it is out of sight.
+    for (let i = 0; i <= 56; i++) {
+      const g = mix(-0.27, 1.27, i / 56) * Math.PI
       const up = Math.sin(g)
-      ring.push(V(c.x + rx * Math.sign(Math.cos(g)) * Math.abs(Math.cos(g)) ** 0.86, c.y + near * 0.5 + high * up, c.z + rx * Math.cos(g) * turn - 0.05 * up)) // prettier-ignore
+      ring.push(V(c.x + rx * Math.sign(Math.cos(g)) * Math.abs(Math.cos(g)) ** 0.86, c.y + 0.016 + (up > 0 ? high : 0.02) * up, c.z + rx * Math.cos(g) * turn - 0.05 * Math.max(0, up))) // prettier-ignore
     }
-    tube(ring, 0.0088, 'lath', { sides: 10, tint: 1.18 })
+    tube(ring, 0.0066, 'lath', { sides: 10, tint: 1.18 })
   }
 }
 
@@ -302,7 +305,7 @@ const checked = [0.336, 0.336],
   skirt({
     z: -0.5,
     deep: 0.15,
-    girth: 0.86,
+    girth: 0.82,
     region: 'check',
     repeat: checked,
     phase: [0.12, 0.4],
@@ -370,7 +373,9 @@ const checked = [0.336, 0.336],
   const q = (list) => list.map(([y, ...x]) => [1010 + y / 3.92, ...x.map((v) => 1310 + v / 3.92)])
   skirt({
     z: -0.92,
-    girth: 1.1,
+    girth: 1.06,
+    aside: 0.018,
+    stout: 0.8,
     deep: 0.18,
     far: [
       [1300 + 322 / 3.788, 1000 + 152 / 3.788, -1.04],
@@ -529,7 +534,7 @@ function gown({
         return [
           p.x,
           p.y,
-          z + (k > 1 ? -1 : 1) * out * ((0.02 + wave) * Math.sin(Math.PI * u) ** 0.5 + 0.004),
+          z + (k > 1 ? -1 : 1) * out * ((0.035 + wave) * Math.sin(Math.PI * u) ** 0.5 + 0.004),
         ]
       },
     })),
@@ -563,7 +568,7 @@ function gown({
         if (k !== 1) return null
         let t = 0
         for (const h of hollows) t += bump(u - h, 0.035) - 0.5 * bump(Math.abs(u - h) - 0.09, 0.04)
-        return [0, 0, -7 * t * clamp(v * 3)]
+        return [0, 0, -9 * t * clamp(v * 3)]
       },
       stages: [
         { seconds: 1.6, sub: 14 },
@@ -616,7 +621,7 @@ function gown({
         [-0.0003, broad],
       ])
         // prettier-ignore
-        p.push([...x.map((v, i) => v + n[i] * o + inward[i] * w), points[e][3], points[e][4], points[e][5]])
+        p.push([...x.map((v, i) => v + n[i] * o + inward[i] * w), ...[3, 4].map((q) => points[e][q] + ((points[inner][q] - points[e][q]) * w) / l), points[e][5]])
     }
     const faces = []
     for (let i = 0; i + 1 < list.length; i++)
@@ -735,7 +740,8 @@ function stand(x, z, yoke, { half = 0.17, foot = 0.2, tint = 0.86 } = {}) {
       [850, 424],
     ]),
     rest: { x: place(530, 1000, z).x, y: place(530, 912, z).y - 0.028, half: 0.15 },
-    hollows: [0.17, 0.77],
+    hollows: [0.17, 0.46, 0.77],
+    ease: 1.26,
     side: [[410, 118, 736], [660, 128, 726], [900, 152, 712], [1100, 164, 704], [1400, 144, 710], [1725, 122, 716]].map(([y, a, b]) => [900 + y / 4, 420 + a / 4, 420 + b / 4]), // prettier-ignore
     hem: 900 + 1726 / 4,
     trim: { region: 'black', tint: 0.8, neck: [420 + 293 / 4, 420 + 651 / 4], rise: (x) => (x > 420 + 296 / 4 && x < 420 + 648 / 4 ? (900 + 128 / 4 < 0 ? 0 : 7 * Math.sin((Math.PI * (x - 494)) / 88)) : 0) }, // prettier-ignore
@@ -788,7 +794,8 @@ function stand(x, z, yoke, { half = 0.17, foot = 0.2, tint = 0.86 } = {}) {
     tint: 1.15,
     top: q([[204, 120], [345, 62], [372, 140], [440, 206], [540, 238], [640, 216], [704, 150], [748, 58], [892, 120]]), // prettier-ignore
     rest: { x: place(1626, 1000, z).x, y: place(1626, 908, z).y - 0.022, half: 0.128 },
-    hollows: [0.13, 0.63],
+    hollows: [0.13, 0.4, 0.63, 0.86],
+    ease: 1.22,
     short: 0.955,
     side: side([
       [330, 218, 874],
