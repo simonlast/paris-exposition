@@ -612,5 +612,9 @@ export async function world(
     if (stills++ < 600 && (stills < answers || rough()))
       setTimeout(() => window.dispatchEvent(new Event('picture')))
   }
-  return Object.assign(drawn, { settled: () => refined, kept })
+  const expect = (v: View) => {
+    kept?.expect(v.x, v.y, v.z)
+    joined?.expect(v.x, eyeLevel(v), v.z)
+  }
+  return Object.assign(drawn, { settled: () => refined, kept, expect })
 }
