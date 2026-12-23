@@ -162,6 +162,11 @@ function eaves() {
       [at(r(i + 1), b, 2.8), at(r(i), a, 2.8), at(r(i) + 0.03, a, 3.17), at(r(i + 1) + 0.03, b, 3.17)],
       tones[i % 2],
     )
+    // The inner side of the rim, down to the hollow of the roof.
+    s.quad(
+      [at(r(i), a, 2.2), at(r(i + 1), b, 2.2), at(r(i + 1) + 0.03, b, 3.17), at(r(i) + 0.03, a, 3.17)],
+      tones[i % 2],
+    )
     // Under the edge, back to the band.
     s.quad([at(7.42, b, 2.84), at(7.42, a, 2.84), at(r(i), a, 2.8), at(r(i + 1), b, 2.8)], tones[1])
   }
@@ -181,11 +186,14 @@ function roof() {
         a = (i / n) * 2 * Math.PI
       const sag = Math.sin(((i % across) / across) * Math.PI)
       const r = 7.6 * t
-      // A steep little tent in the middle, then nearly flat behind the pleated edge.
+      // A steep little tent in the middle (A45420S), then a hollow behind the edge, which stands up
+      // round it like a rim (D-117_0035).
       const y =
         r < 2.7
           ? 4.32 - 1.02 * (r / 2.7) ** 0.85
-          : 3.3 - 0.3 * ((r - 2.7) / 4.9) - 0.05 * sag * Math.sin(((r - 2.7) / 4.9) * Math.PI)
+          : 3.3 -
+            1.05 * Math.sin((Math.min(1, (r - 2.7) / 4.6) * Math.PI) / 2) -
+            0.05 * sag * Math.sin(((r - 2.7) / 4.9) * Math.PI)
       p.push(...at(0.02 + r, a, y))
       if (i < n && j < along) {
         const k = j * (n + 1) + i
@@ -636,7 +644,8 @@ function hut() {
 // the end of the coaster beside the bridge, which is in outer/coaster.ts.
 const truss = 4.6
 function station() {
-  const [from, to] = [-181.4, -201.6],
+  // Its ends and its distance from the bank from D-117_0035, whose camera agrees with the gate.
+  const [from, to] = [-177.9, -195.6],
     d = 8.95,
     eave = 8.35,
     ridge = 9.8,
@@ -644,7 +653,6 @@ function station() {
   finish('paint', () => {
     const middle = (from + to) / 2,
       long = from - to
-    box(middle - 6, 0, d - truss + 1.1, long + 12, 5.55, 0.3, plaster)
     box(middle, floor - 0.2, d, long, 0.2, 2 * truss - 0.8, sageDark)
     for (let a = from; a >= to - 0.1; a -= long / 5) {
       for (const s of [-1, 1]) {

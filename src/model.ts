@@ -309,10 +309,19 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // lower: A-145_0002 shows both from the end of the Austrian terrace, with the
 // two tracks, their trees and the shade of the step.
 // Its outer corner is round, `round` metres in radius.
-export const farBank = { start: 108.3, quay: 143, round: 4, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
+export const farBank = {
+  start: 108.3,
+  quay: 143,
+  round: 4,
+  back: 13.2,
+  street: 22.3,
+  end: 406,
+  ledge: -5.7,
+}
 // How far the edge of the low platform lies toward the river from z + .1x = -56. One straight line
 // from the lamp of the landing (1.3 m, with it) to the round end, on plan VI and in D-117_0024.
-export const northEdge = (a: number) => 1.3 - ((a - northApron.start) * 2.4) / (farBank.quay - northApron.start)
+export const northEdge = (a: number) =>
+  1.3 - ((a - northApron.start) * 2.4) / (farBank.quay - northApron.start)
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
@@ -860,7 +869,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
             : rear.half
     const beside = depth > -tower.front - pad && depth < -tower.back + pad ? tower.half : 0
     // The garden behind is planted from kerb to kerb.
-    if (depth > 35.2 - pad && depth < 50.6 + pad && across > -8.7 - pad && across < 7.2 + pad) return true
+    if (depth > 35.2 - pad && depth < 50.6 + pad && across > -8.7 - pad && across < 7.2 + pad)
+      return true
     return depth > -0.1 - pad && depth < -rear.back + pad && dz < Math.max(half, beside) + pad
   }
   // La Tamise's projecting west return is just outside the plan line.

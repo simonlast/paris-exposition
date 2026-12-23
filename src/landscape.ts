@@ -356,7 +356,10 @@ function westPlatform() {
 // A level sheet from x = 0 to `long`, whose far corner on the side of the river is round.
 function roundEnd(long: number, wide: number, r: number) {
   const shape = new T.Shape()
-  shape.moveTo(0, wide / 2).lineTo(0, -wide / 2).lineTo(long - r, -wide / 2)
+  shape
+    .moveTo(0, wide / 2)
+    .lineTo(0, -wide / 2)
+    .lineTo(long - r, -wide / 2)
   shape.absarc(long - r, r - wide / 2, r, -Math.PI / 2, 0, false).lineTo(long, wide / 2)
   return new T.ShapeGeometry(shape, 16).rotateX(-Math.PI / 2)
 }
@@ -411,7 +414,12 @@ export function landscape(
         slab(-landWest, ends[0], sides[0], sides[1])
         slab(ends[1], southTurn, sides[0], sides[1])
         from = sides[1]
-        for (const { x, z, half } of [lily, court, well, { x: axis, z: frames.yard.z, half: yard.well }]) {
+        for (const { x, z, half } of [
+          lily,
+          court,
+          well,
+          { x: axis, z: frames.yard.z, half: yard.well },
+        ]) {
           const garden = new T.Vector3(x, 0, z).applyMatrix4(placement().invert()),
             cut = half * (Math.cos(turn) + Math.sin(turn))
           slab(-landWest, southTurn, from, garden.z - cut)
@@ -487,9 +495,7 @@ export function landscape(
       groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, bankTones)
       if (s > 0) {
         southeastLanding()
-        for (const [a, b] of [
-          [-landWest, westApron.start],
-        ])
+        for (const [a, b] of [[-landWest, westApron.start]])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
         carrousel()
@@ -536,7 +542,15 @@ export function landscape(
           quayBox((a + b) / 2, -9, -(back + front) / 2, b - a, 3.015, back - front, 0xb9a482)
           quayBox((a + b) / 2, -9, -back - 0.4, b - a, 8.98, 1.46, 0xb9a482)
           // East of the terraces it lies open to the sky, as far as its end.
-          quayBox((b + farBank.quay) / 2, -9, -(back + front) / 2, farBank.quay - b, 3.015, back - front, 0xb9a482)
+          quayBox(
+            (b + farBank.quay) / 2,
+            -9,
+            -(back + front) / 2,
+            farBank.quay - b,
+            3.015,
+            back - front,
+            0xb9a482,
+          )
           // Pale and even from the air: gravel, up to the edge stones, which follow the round corner.
           groundForm(
             'low quay gravel',
@@ -840,7 +854,8 @@ export function landscape(
   // and L'Illustration, and a photograph from the west shows no tree in front (00159555).
   // From Moser's garden to the fountain by Roux-Spitz plan VI, A45406S and plate LVI know them all.
   const surveyed = (t: Planting) =>
-    (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) || (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
+    (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) ||
+    (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
     (t.x > 150 && t.x < 216 && t.z > -194 && t.z < -177.5)
   const kept = trees
     .concat(quayRoadTrees)
@@ -875,7 +890,10 @@ export function landscape(
     const river = t.z + 0.1 * t.x - 56,
       along = stationOf([t.x, t.z])
     if (t.lift) return false
-    return inFormerRiver(t.x, t.z) || (river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1)
+    return (
+      inFormerRiver(t.x, t.z) ||
+      (river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1)
+    )
   }
   // The rows from the station to the river road. A47096S has open sky over the
   // gallery roof in front of them, and one low crown at its left end.

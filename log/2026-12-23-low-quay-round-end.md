@@ -8,3 +8,4 @@
 - Austria: twelve more café tables, and the striped mast, 6.4 m high.
 - Left out: the regular pattern along the edge in October, which could be posts or clipped beds.
 - Greece: two small windows upstairs on the west side, and its stair window up to 7.2 m. The camera of the plate is off by 3 m there. Two corners of the eaves correct it, and the stair window, known from A47119S, then falls within 10 cm. The same list called the roof slate. A45553 shows red pan tiles in colour, so they stay.
+- Amusement park, from D-117_0035: 24 m more of the white front, the station of the coaster 5 m further east, the rim round the carousel's roof and two roofed landing stages.
