@@ -138,9 +138,9 @@ vec3 breccia(vec2 at, vec2 dx, vec2 dy, float bias, float fleck, float smear, fl
   vec4 d = textureGrad(stoneScans, at * .21 + .13, dx * .21, dy * .21);
   float v = .62 * a.r + .38 * b.r + .30 * (d.a - .5) + bias + .07 * fleck;
   // From a few metres off the scan is averaged and its pieces drown in one tone. A45557S
-  // still shows bright specks on a near black ground there, so the spread is given back.
+  // still shows bright specks on a dark ground there, and A46158S that the ground is red brown, so the spread is given back.
   float off = smoothstep(.0055, .013, min(length(dx), length(dy)));
-  v = .46 + (v - .46 - .02 * off) * (1. + 1.8 * off);
+  v = .46 + (v - .46 - .02 * off) * (1. + 1.3 * off);
   float soft = max(.055, .75 * fwidth(v));
   float piece = smoothstep(.46 - soft, .46 + soft, v);
   // The heart of a large piece is paler than its rim.
@@ -150,7 +150,7 @@ vec3 breccia(vec2 at, vec2 dx, vec2 dy, float bias, float fleck, float smear, fl
   vec3 pale = mix(vec3(.205, .125, .100), vec3(.47, .39, .33), tone) * (1. + .16 * fleck);
   vec3 c = mix(ground, pale, piece * (.72 + .28 * heart));
   // Specks as white as the threads lie in the dark ground, a centimetre or two long.
-  c = mix(c, mix(vec3(.018, .011, .010), vec3(.56, .50, .44), smoothstep(.48, .66, v)), white * off);
+  c = mix(c, mix(vec3(.066, .034, .027), vec3(.47, .39, .34), smoothstep(.46, .68, v)), white * off);
   float thread = smoothstep(.66, .80, a.r) * (1. - piece * .6);
   return mix(c, vec3(.46, .40, .345), .55 * thread);
 }`
