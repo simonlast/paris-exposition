@@ -13,4 +13,6 @@
 - Varying the leaves only in the raised shapes. Beyond 17 m the frieze is a drawing on a flat face, so the variation has to be in the picture: `node tools/galerieChart.mjs`.
 
 ## Open
+- A47099 shows no mast, but its foot from A45532S now stands in the lower left of the picture. The later plate was taken after the mast went, or the mast stands a little off. Two sources have it (A45532S and the air photograph), so it stays.
+- The copper bands on the shafts are plain in A47099 and faint in A45572S. Theirs is the light, not the paint.
 - The drawing of the small gold squares on the ceiling is inferred from the text.

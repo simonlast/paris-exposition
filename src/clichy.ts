@@ -504,8 +504,9 @@ function strip(
 function inner(z: number, Z: number, cannas: number[]) {
   const { from, to } = beds[0]
   trough(from, to, z, Z)
-  strip('ageratum', from + 0.05, from + 0.5, z + 0.1, Z - 0.1, 0.2, 0.95, [0x6d6f8c, 0x7f7f9c, 0x5f6180])
-  strip('pelargonium', from + 0.5, to - 0.75, z + 0.12, Z - 0.12, 0.31, 1.02, reds)
+  strip('ageratum', from + 0.05, from + 0.5, z + 0.1, Z - 0.1, 0.2, 0.95, [0x55576c, 0x63637a, 0x4b4d64])
+  // Dark as wine from the court. A45590.
+  strip('pelargonium', from + 0.5, to - 0.75, z + 0.12, Z - 0.12, 0.31, 1.02, [0x5a1a1c, 0x6b2020, 0x4c1719, 0x7a2824])
   strip('pelargonium', to - 0.75, to - 0.1, z + 0.12, Z - 0.12, 0.27, 1.05, [...reds, ...mixed, 0xeee3da])
   strip('foliage', to - 0.6, to - 0.02, z + 0.12, Z - 0.12, 0.42, 0.95, [0xffffff])
   strip('ageratum', to - 0.4, to - 0.08, z + 0.12, Z - 0.12, 0.55, 1.15, [0x7d79ae, 0x9d8fc0, 0xd9d4e2])

@@ -141,8 +141,8 @@ export class Carver {
 }
 
 // The front hangs in the same haze as the walls: silvery, never white. A47099.
-const weathered = 0xbfc0c0,
-  trellis = 0x9d9b96
+const weathered = 0xe8e6e0,
+  trellis = 0xbdb9b0
 // The chart alone, for any stretch of the front. Far bays need no more.
 export function drawn(k: Carver, from: number, to: number) {
   for (let u = from; u < to - 1e-6; ) {

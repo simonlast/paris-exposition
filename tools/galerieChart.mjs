@@ -14,9 +14,9 @@ const height = new Float32Array(W * H),
 // How much of the light a crevice beside a raised piece still gets.
 const soot = new Float32Array(W * H).fill(1)
 // Slate in the plates, where the lacquer has the sky in it.
-const slate = [0.058, 0.064, 0.082],
+const slate = [0.115, 0.125, 0.155],
   lacquer = [0.032, 0.033, 0.04],
-  gilt = [0.74, 0.62, 0.38],
+  gilt = [0.8, 0.65, 0.36],
   pale = [0.84, 0.75, 0.54],
   shade = [0.3, 0.2, 0.1],
   red = [0.36, 0.15, 0.07]

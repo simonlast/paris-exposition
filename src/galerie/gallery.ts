@@ -12,9 +12,9 @@ import { cases, fronts, panes, threads } from './shops.ts'
 const { bays, pitch, first, x: face, wall, half, ceiling, lip, top, back, end } = galerie
 const lacquer = 0x343537,
   // Its flat faces toward the garden are matter, and hold the sky. A47099, A45572S.
-  slate = 0x474a52,
-  // Barely lighter than the lacquer in A45572S and A47095.
-  red = 0x4a2f28,
+  slate = 0x666a74,
+  // Dull copper red: plain in A47099, and still seen in the shade in A45572S.
+  red = 0x84503a,
   aisle = face - wall,
   heel = galerie.heel - face
 export type Chart = { map: T.Texture; relief: T.Texture }
@@ -53,7 +53,7 @@ function brushed(x: number, y: number, z: number) {
   const dust = ease(0.42, 0.02, y) * (0.28 + 0.2 * Math.sin(61 * a + 9 * y) * Math.sin(17 * y + 5 * a))
   const k = clamp(0.2 + 0.1 * pull + 0.62 * gleam + dust)
   const mix = (lo: number, hi: number) => Math.round(lo + (hi - lo) * k)
-  return (mix(0x1c, 0x86) << 16) | (mix(0x1d, 0x89) << 8) | mix(0x20, 0x90)
+  return (mix(0x26, 0x98) << 16) | (mix(0x28, 0x9c) << 8) | mix(0x2d, 0xa6)
 }
 const flutes = [4.44, 4.16, 3.89, 3.61, 3.33]
 function pier() {
@@ -406,8 +406,8 @@ function crown() {
   // The fruit and flowers are a casting, in src/sculptureSites.ts.
   panel(k)
   // Trellis between the spray and the fascia.
-  k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0x9d9b96)
-  k.board([-0.36, 3.63, 0.004], [0.36, 3.63, 0.004], [0.36, 4.12, 0.004], [-0.36, 4.12, 0.004], 'strip', 0x9d9b96, [0, 0.5])
+  k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0xbdb9b0)
+  k.board([-0.36, 3.63, 0.004], [0.36, 3.63, 0.004], [0.36, 4.12, 0.004], [-0.36, 4.12, 0.004], 'strip', 0xbdb9b0, [0, 0.5])
   // The face toward the shops repeats it in red. "D'un rouge éclatant."
   const from = k.size
   panel(k, 0xa8351f)

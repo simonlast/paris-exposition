@@ -614,7 +614,7 @@ function planting() {
         Math.ceil(span / 0.09),
         {
           y: rise(back - 0.2) - 0.02,
-          size: 0.62,
+          size: 0.5,
           depth: 0.34,
           uneven: 0.35,
         },
