@@ -103,6 +103,22 @@ export async function drawAll(canvas, context, read) {
   renderer.setRenderTarget(null)
   await show('soft edges', flat)
 
+  // One picture shared by several: each clears its own strip, and the rest stays.
+  const strips = new T.WebGLRenderTarget(wide, high, { type: T.HalfFloatType, depthBuffer: false })
+  strips.scissorTest = true
+  const wipe = (y, tall, color) => {
+    strips.scissor.set(0, y, wide, tall)
+    renderer.setRenderTarget(strips)
+    renderer.getContext().clearBufferfv(renderer.getContext().COLOR, 0, color)
+  }
+  wipe(0, high, [0.1, 0.2, 0.6, 1])
+  wipe(0, high / 4, [0.7, 0.2, 0.1, 60000])
+  wipe(high / 2, high / 4, [0.1, 0.6, 0.2, 1])
+  renderer.setRenderTarget(null)
+  sheet.material.uniforms.t.value = strips.texture
+  await show('strips of one picture', flat)
+  sheet.material.uniforms.t.value = target.texture
+
   const room = new T.Scene()
   room.background = new T.Color(0x406080)
   room.add(

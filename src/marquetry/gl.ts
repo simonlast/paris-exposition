@@ -752,7 +752,8 @@ export async function glOver(
     return [a, b, Math.max(0, Math.min(W, x + w) - a), Math.max(0, Math.min(H, y + h) - b)]
   }
 
-  function clear(mask: number, value?: number[]) {
+  /** Clears what may be written inside the scissor. With `only`, one of several pictures. */
+  function clear(mask: number, value?: number[], only?: number, far = s.depth) {
     const f = s.draw,
       size = sizeOf(f),
       box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, size) : [0, 0, ...size]
@@ -765,9 +766,13 @@ export async function glOver(
       const c = f.clear ?? { color: [] }
       if (paints)
         f.color.forEach(
-          (side, i) => side && f.draws[i] !== false && (c.color[i] = value ?? [...s.color]),
+          (side, i) =>
+            side &&
+            f.draws[i] !== false &&
+            (only === undefined || only === i) &&
+            (c.color[i] = value ?? [...s.color]),
         )
-      if (deep) c.depth = Math.min(1, Math.max(0, s.depth))
+      if (deep) c.depth = Math.min(1, Math.max(0, far))
       if (stencil) c.stencil = s.stencil
       if (pass && passOf === f) endPass()
       f.clear = c
@@ -780,16 +785,17 @@ export async function glOver(
     const samples = (f.color.find((c) => c) ?? f.depth)!.picture.samples
     const names = colors.map((c) => c?.picture.format)
     const writes = s.mask.reduce((n, m, i) => n + (m ? 1 << i : 0), 0)
-    const outs = names
-      .map((n, i) => (n ? `@location(${i}) c${i}:vec4<${/uint/.test(n) ? 'u32' : 'f32'}>,` : ''))
-      .join('')
+    const written = (i: number) =>
+      paints && f.draws[i] !== false && (only === undefined || only === i) ? writes : 0
+    const kind = (n: string) => (/uint/.test(n) ? 'u32' : /sint/.test(n) ? 'i32' : 'f32')
+    const outs = names.map((n, i) => (n ? `@location(${i}) c${i}:vec4<${kind(n)}>,` : '')).join('')
     const pipeline = helper(
-      ['clear', names, f.depth?.picture.format, samples, writes, paints, deep].join(),
-      `struct O{${outs}@builtin(frag_depth) d:f32};@group(0) @binding(0) var<uniform> u:array<vec4f,2>;
-      @fragment fn f(i:V)->O{var o:O;${names.map((n, i) => (n ? `o.c${i}=vec4<${/uint/.test(n) ? 'u32' : 'f32'}>(u[0]);` : '')).join('')}o.d=u[1].x;return o;}`,
+      ['clear', names, f.depth?.picture.format, samples, names.map((_, i) => written(i)), deep].join(),
+      `struct O{${outs}${f.depth ? '@builtin(frag_depth) d:f32' : ''}};@group(0) @binding(0) var<uniform> u:array<vec4f,2>;
+      @fragment fn f(i:V)->O{var o:O;${names.map((n, i) => (n ? `o.c${i}=vec4<${kind(n)}>(u[0]);` : '')).join('')}${f.depth ? 'o.d=u[1].x;' : ''}return o;}`,
       {
         fragment: {
-          targets: names.map((n) => (n ? { format: n, writeMask: paints ? writes : 0 } : null)),
+          targets: names.map((n, i) => (n ? { format: n, writeMask: written(i) } : null)),
         } as Any,
         multisample: { count: samples },
         depthStencil: f.depth
@@ -798,7 +804,7 @@ export async function glOver(
       },
     )
     const at = room(32)
-    new Float32Array(ring.buffer, at, 8).set([...(value ?? s.color), s.depth, 0, 0, 0])
+    new Float32Array(ring.buffer, at, 8).set([...(value ?? s.color), far, 0, 0, 0])
     p.setPipeline(pipeline)
     p.setBindGroup(
       0,
@@ -2414,13 +2420,14 @@ export async function glOver(
     sampleCoverage: none,
 
     clear: (mask: number) => clear(mask),
-    clearBufferuiv(buffer: number, i: number, v: ArrayLike<number>) {
-      const f = s.draw
-      f.clear ??= { color: [] }
-      if (pass && passOf === f) endPass()
-      f.clear.color[i] = Array.from(v)
-      cleared.add(f)
-    },
+    clearBufferuiv: (_: number, i: number, v: ArrayLike<number>) =>
+      clear(C.COLOR_BUFFER_BIT, Array.from(v), i),
+    clearBufferiv: (_: number, i: number, v: ArrayLike<number>) =>
+      clear(C.COLOR_BUFFER_BIT, Array.from(v), i),
+    clearBufferfv: (what: number, i: number, v: ArrayLike<number>) =>
+      what === C.DEPTH
+        ? clear(C.DEPTH_BUFFER_BIT, undefined, undefined, v[0])
+        : clear(C.COLOR_BUFFER_BIT, Array.from(v), i),
 
     createBuffer: (): Room => ({ id: ++ids, size: 0, used: 0, version: 0 }),
     isBuffer: (b: Room) => !!b,
