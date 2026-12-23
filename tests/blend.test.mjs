@@ -86,3 +86,14 @@ test('plain finishes of one layout share a shader, others do not', () => {
   assert.equal(found.get('plain').id, found.get('patterned').id)
   assert.notEqual(found.get('plain').kind, found.get('patterned').kind)
 })
+
+test('a function that would only answer behind switches keeps finishes apart', () => {
+  const a = blendOf(lines('float f() { float k=1.; return k; } void main() { x=f(); }'))
+  assert.equal(
+    write(add(a, lines('float f() { float k=1.; return k*2.; } void main() { x=f(); }'), 20)),
+    undefined,
+  )
+  assert.ok(
+    write(add(a, lines('float f() { float k=1.; k*=2.; return k; } void main() { x=f(); }'), 20)),
+  )
+})

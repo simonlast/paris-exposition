@@ -300,7 +300,10 @@ export async function streetMaterials(
       '#include <bumpmap_pars_fragment>',
       T.ShaderChunk.bumpmap_pars_fragment.replace(
         'return vec2( dBx, dBy );',
-        'return vec2( dBx, dBy ) * min( 1., .0009 / max( length( fwidth( vBumpMapUv ) ), 1e-6 ) );',
+        `float bumpFade = min( 1., .0009 / max( length( fwidth( vBumpMapUv ) ), 1e-6 ) );
+        dBx *= bumpFade;
+        dBy *= bumpFade;
+        return vec2( dBx, dBy );`,
       ),
     )
   }

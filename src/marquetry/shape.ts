@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import { clusters, loose, ofTheirOwn, ready as cutter } from './cut.ts'
-import { measured } from './measure.ts'
+import { lenient, measured } from './measure.ts'
 import { writePieces } from './file.ts'
 import type { Layout } from './sheet.ts'
 
@@ -129,7 +129,7 @@ export async function cutShape({
   const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts)
   if (massed && !told?.stirred) measured(shape, position, extra, size, shades)
   // In a mass of leaves one that is a little off is hard to find.
-  else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
+  else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))
