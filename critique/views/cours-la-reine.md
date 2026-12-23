@@ -340,7 +340,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 statue and garden | fail | fail | Faceless balloon figure, floating legs |
 | 07 trees at left | fail | fail | Empty sky for a tall mass of chestnuts |
 
-**Next:** The relief figures are waxy, with egg-shaped heads.
+**Next:** The relief figures are waxy, with egg-shaped heads. Statues wait until one has the quality we want.
 
 ## A47908
 
