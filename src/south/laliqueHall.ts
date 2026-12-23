@@ -3,20 +3,22 @@
 // x to the right of somebody facing the pavilion, z toward the entrance.
 import * as T from 'three'
 import { both, finish, group, relief } from '../kit.ts'
-import { clamp, ease, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
-import { crystalline, surface } from './cathedralGlass.ts'
+import { clamp, ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
+import { surface } from './cathedralGlass.ts'
 import { bar } from './diamantaires.ts'
 import { lalique, laliqueInside } from './gardenPavilionSites.ts'
 import {
   ceilingBoss,
-  ceilingBranches,
   ceilingField,
+  front,
   ceilingPanes,
-  ceilingShafts,
+  ceilingWeb,
+  carved,
   half,
   plaster,
+  wallPaint,
 } from './laliqueCeiling.ts'
-import { horse, lowerSprig, upperSprig } from './laliquePress.ts'
+import { horse, lowerSprig, spray, upperSprig } from './laliquePress.ts'
 import { cloud, mix, shade } from './plumet.ts'
 
 const { opening, block: base } = laliqueInside
@@ -165,25 +167,27 @@ const R = {
   // Reeded panels, then four plain rings that stand inside each other.
   reeds: [
     [0.338, 1.584],
-    [0.302, 1.7],
-    [0.247, 1.844],
+    [0.285, 1.7],
+    [0.236, 1.828],
   ],
   a: [
-    [0.212, 1.852],
-    [0.18, 1.98],
-    [0.155, 2.104],
+    [0.2, 1.842],
+    [0.16, 1.96],
+    [0.135, 2.085],
   ],
   b: [
-    [0.143, 2.11],
-    [0.123, 2.314],
+    [0.12, 2.1],
+    [0.106, 2.2],
+    [0.098, 2.314],
   ],
   c: [
-    [0.112, 2.32],
-    [0.078, 2.514],
+    [0.085, 2.328],
+    [0.077, 2.43],
+    [0.072, 2.534],
   ],
   neck: [
-    [0.066, 2.52],
-    [0.066, 2.644],
+    [0.047, 2.548],
+    [0.047, 2.676],
   ],
 } satisfies Record<string, Point[]>
 const along = (line: readonly (readonly number[])[]) => {
@@ -256,34 +260,38 @@ function lip(r: number, y: number, n: number, out = 0.028) {
       const wave = Math.abs(Math.sin((n * a) / 2)) ** 0.7
       const t = v * Math.PI
       const q = r - 0.012 + (0.012 + out * (0.35 + 0.65 * wave)) * Math.sin(t)
-      return [q * Math.sin(a), y + 0.014 * Math.cos(t) - 0.013 * wave * Math.sin(t), q * Math.cos(a)]
+      return [q * Math.sin(a), y + 0.008 * Math.cos(t) - 0.016 * wave * Math.sin(t), q * Math.cos(a)]
     },
-    (x, _y, z) => frost(0.55 + 0.45 * ease(r, r + out, Math.hypot(x, z))),
+    (x, _y, z) => frost(0.38 + 0.34 * ease(r, r + out, Math.hypot(x, z))),
     true,
   )
 }
 // The finely pressed rings repeat round the vase, so each panel is made once: a
 // sprig for either lower ring, and one pair of horses.
-const pressed = (h: number) => 0.42 + 0.42 * h
+// The raised parts gather light and the grooves lose it.
+const gathered = (h: number) => 0.04 + 0.44 * ease(0.14, 0.4, h) + 0.14 * ease(0.5, 0.95, h)
+const pressed = gathered
 export const lowerPanel = () =>
   named('glazed press', fuse(...ring(R.lower as Point[], 24, 28, 190, lowerSprig, 0.012, pressed, 1)))
 export const upperPanel = () =>
   named('glazed press', fuse(...ring(R.upper as Point[], 24, 28, 160, upperSprig, 0.013, pressed, 1)))
 export function horsePair() {
-  const frame = (u: number, v: number, m = 0.05, n = 0.035) =>
-    Math.max(ease(m, m * 0.4, Math.min(u, 1 - u)), ease(n, n * 0.4, Math.min(v, 1 - v)))
+  // A double moulding frames each panel.
+  const frame = (u: number, v: number) => {
+    const d = Math.min(Math.min(u, 1 - u) * 0.6, Math.min(v, 1 - v))
+    return 0.62 * ease(0.034, 0.029, d) - 0.3 * Math.exp(-(((d - 0.017) / 0.0035) ** 2))
+  }
   return named(
     'glazed press',
     fuse(
       ...ring(
         R.horses as Point[],
         8,
-        120,
-        190,
-        (u, v, k) =>
-          Math.max(0.6 * frame(u, v), horse((k % 2 ? 1 - u : u) * 1.08 - 0.04, v * 1.06 - 0.03)),
-        0.024,
-        (h) => 0.42 + 0.34 * h,
+        170,
+        270,
+        (u, v, k) => Math.max(frame(u, v), horse((k % 2 ? 1 - u : u) * 1.12 - 0.06, v * 1.08 - 0.04)),
+        0.018,
+        gathered,
         2,
       ),
     ),
@@ -295,24 +303,36 @@ export function vaseGlass() {
     ...ring(
       R.reeds as Point[],
       8,
-      42,
-      8,
-      (u) => 0.35 + 0.45 * Math.abs(Math.sin(u * Math.PI * 9)) - 0.2 * ease(0.1, 0, Math.min(u, 1 - u)),
+      60,
+      100,
+      (u, v) => spray(u, v),
       0.008,
+      (h) => 0.35 + 0.5 * h,
     ),
-    ...ring(R.a as Point[], 8, 16, 4, (u) => 0.3 + 0.3 * Math.abs(Math.sin(u * Math.PI * 4)), 0.006),
-    ...ring(R.b as Point[], 8, 12, 3, (u) => 0.3 + 0.3 * Math.abs(Math.sin(u * Math.PI * 3)), 0.005),
-    ...ring(R.c as Point[], 8, 8, 3, (u) => 0.3 + 0.3 * Math.abs(Math.sin(u * Math.PI * 2)), 0.004),
+    ...ring(R.a as Point[], 8, 16, 4, (u) => 0.4 + 0.08 * Math.sin(u * 67) * Math.sin(u * 29), 0.003),
+    ...ring(R.b as Point[], 8, 12, 3, (u) => 0.42 + 0.08 * Math.sin(u * 53) * Math.sin(u * 23), 0.003),
+    ...ring(R.c as Point[], 8, 8, 3, (u) => 0.45 + 0.08 * Math.sin(u * 41), 0.002),
     ...ring(R.neck as Point[], 12, 4, 2, (u) => 0.4 + 0.5 * Math.sin(u * Math.PI), 0.008),
     lip(0.498, 0.63, 24),
     lip(0.53, 1.0, 24, 0.024),
     lip(0.36, 1.582, 24, 0.022),
-    lip(0.248, 1.85, 16, 0.02),
-    lip(0.156, 2.108, 16, 0.02),
-    lip(0.123, 2.318, 12, 0.02),
-    lip(0.078, 2.518, 12, 0.026),
-    lip(0.07, 2.65, 12, 0.026),
+    lip(0.238, 1.838, 16, 0.03),
+    lip(0.137, 2.094, 16, 0.034),
+    lip(0.1, 2.322, 12, 0.03),
+    lip(0.075, 2.542, 12, 0.026),
+    lip(0.05, 2.684, 10, 0.036),
   ]
+  // Shelves behind the lips, on which the panels stand.
+  for (const [y, inner, outer] of [
+    [1.0, 0.43, 0.525],
+    [1.582, 0.29, 0.355],
+    [1.838, 0.17, 0.236],
+    [2.094, 0.1, 0.135],
+    [2.322, 0.07, 0.098],
+  ])
+    parts.push(
+      painted(new T.RingGeometry(inner, outer, 48).rotateX(-Math.PI / 2).translate(0, y, 0), frost(0.3)),
+    )
   // The stopper: a bud of overlapping petals.
   for (let row = 0; row < 3; row++)
     for (let k = 0; k < 8; k++) {
@@ -322,18 +342,18 @@ export function vaseGlass() {
           new T.SphereGeometry(1, 8, 6)
             .scale(0.032, 0.062, 0.014)
             .rotateX(0.62 - 0.35 * row)
-            .translate(0, 2.7 + 0.034 * row, 0.064 - 0.016 * row)
+            .translate(0, 2.735 + 0.036 * row, 0.064 - 0.016 * row)
             .rotateY(a),
           frost(0.8),
         ),
       )
     }
-  parts.push(painted(new T.SphereGeometry(0.036, 12, 8).translate(0, 2.76, 0), frost(0.9)))
+  parts.push(painted(new T.SphereGeometry(0.036, 12, 8).translate(0, 2.8, 0), frost(0.9)))
   return named('glazed press', fuse(...parts))
 }
 // Silvered bars that hold the panels, with a small stud at every joint.
 export function vaseMetal() {
-  const silver = 0x9b988b
+  const silver = 0xd2cfc2
   const parts: T.BufferGeometry[] = []
   const at = (r: number, y: number, a: number): V3 => [r * Math.sin(a), y, r * Math.cos(a)]
   const hold = (line: Point[], sides: number, w: number) => {
@@ -354,10 +374,10 @@ export function vaseMetal() {
   const hoop = (r: number, y: number, w = 0.007) =>
     parts.push(painted(new T.TorusGeometry(r, w, 5, 72).rotateX(Math.PI / 2).translate(0, y, 0), silver))
   hold(R.foot as Point[], 8, 0.011)
-  hold(R.lower as Point[], 24, 0.01)
-  hold(R.upper as Point[], 24, 0.01)
-  hold(R.horses as Point[], 8, 0.01)
-  hold(R.reeds as Point[], 8, 0.009)
+  hold(R.lower as Point[], 24, 0.007)
+  hold(R.upper as Point[], 24, 0.007)
+  hold(R.horses as Point[], 8, 0.008)
+  hold(R.reeds as Point[], 8, 0.007)
   hold(R.a as Point[], 8, 0.008)
   hold(R.b as Point[], 8, 0.007)
   hold(R.c as Point[], 8, 0.006)
@@ -366,7 +386,7 @@ export function vaseMetal() {
   hoop(0.484, 0.627)
   hoop(0.518, 1.003)
   hoop(0.362, 1.58)
-  hoop(0.249, 1.848, 0.005)
+  hoop(0.239, 1.834, 0.005)
   return named('cast silver', fuse(...parts))
 }
 
@@ -404,7 +424,7 @@ function flags() {
 function walls() {
   const parts: T.BufferGeometry[] = []
   const paint = (x: number, y: number, z: number) =>
-    shade(mix(0xd6ccb8, plaster, cloud((x + z) * 0.55, y * 0.45)), 0.97 + 0.03 * ease(0, 0.4, y))
+    shade(wallPaint(x, y, z), 0.97 + 0.03 * ease(0, 0.4, y))
   const face = (x0: number, x1: number, y0: number, y1: number, z = half) =>
     sheet(
       Math.max(1, Math.round((x1 - x0) * 3)),
@@ -420,12 +440,17 @@ function walls() {
   pierced(opening.back, opening.tall, Math.PI)
   // The entrance wall, a little nearer, round its glazed front.
   const { door } = lalique,
-    front = 4.775 - 0.56,
     lintel = door.top - lalique.floor
   parts.push(
     face(-half, -door.half, 0, 5.75, front),
     face(door.half, half, 0, 5.75, front),
     face(-door.half, door.half, lintel, 5.75, front),
+  )
+  // Its jambs and head, back to the iron frame.
+  const deep = half + 0.3 - front
+  parts.push(
+    slab(0, lintel - 0.004, front + deep / 2, 2 * door.half + 0.04, 0.02, deep, plaster),
+    ...both.map((s) => slab(s * (door.half + 0.006), 0, front + deep / 2, 0.02, lintel, deep, plaster)),
   )
   // Jambs and heads of the three openings.
   const reveal = (o: number, head: number, deep: number, turn: number) => {
@@ -438,21 +463,21 @@ function walls() {
   }
   for (const s of both) reveal(opening.side, opening.head, 0.42, (s * Math.PI) / 2)
   reveal(opening.back, opening.tall, 0.42, Math.PI)
-  return fuse(...parts)
+  return named('indoors walls', fuse(...parts))
 }
 // One wing, seen toward its doors: side walls, a low ceiling, and three doors
 // under a header. `open` leaves the middle one for a leaf standing open.
 function wingRoom() {
   const parts: T.BufferGeometry[] = []
   const paint = (x: number, y: number, z: number) =>
-    shade(mix(0xcdbd98, 0xd8c9a6, cloud((x + z) * 0.6, y * 0.5)), 0.96)
+    mix(0xd6ccb8, plaster, cloud((x + z) * 0.6, y * 0.5))
   const [a, b] = [lalique.half + 0.02, end]
   for (const s of both)
     parts.push(
       sheet(8, 9, (u, v) => [s > 0 ? a + (b - a) * (1 - u) : a + (b - a) * u, low * v, s * room], paint),
     )
   parts.push(
-    sheet(10, 14, (u, v) => [a + (b - a) * u, low, -room + 2 * room * v], shade(0xd8c9a6, 0.92)),
+    sheet(10, 14, (u, v) => [a + (b - a) * u, low, -room + 2 * room * v], shade(plaster, 0.96)),
   )
   // Round the opening to the hall, on this side of its wall.
   const o = opening.side
@@ -471,44 +496,58 @@ function wingRoom() {
   parts.push(slab(b - 0.75, 0.007, 0.1, 0.42, 0.012, 1.3, 0xb7ad97))
   return fuse(...parts)
 }
-// Satin hangings on a silvered pole, from both ends of an opening.
-function curtain(o: number, high: number, wide = 0.74) {
+// Satin hangings on a silvered pole, from both ends of an opening. In A46182S each
+// hangs from four hooks: three slack bays with a sharp crease under every hook, a
+// V of drawn cloth at the head, softer folds below and a hem that breaks on the floor.
+function curtain(o: number, high: number, wide = 0.68) {
   const parts: T.BufferGeometry[] = []
-  for (const s of both)
+  const bays = 3
+  for (const s of both) {
+    const own = (k: number, seed: number) => cloud(k * 3.7 + seed * 11.3, s * 5.1 + seed)
+    const hang = (u: number, v: number): V3 => {
+      const k = Math.min(bays - 1, Math.floor(u * bays)),
+        t = u * bays - k
+      const down = 1 - v,
+        fall = down * high
+      // The creases wander a little on their way down.
+      const drift = 0.05 * (cloud(u * 2 + s * 9, fall * 0.55) - 0.5) * down
+      const slack = 0.05 + 0.045 * own(k, 1) + 0.02 * down
+      const belly = Math.sin(Math.PI * t ** (0.75 + 0.6 * own(k, 2))) ** 0.7
+      let z = slack * (belly - 0.45)
+      // Folds that start under the head and open toward the hem.
+      const open = ease(0.1, 1.5, fall)
+      z += 0.028 * open * Math.sin(Math.PI * 2 * (t * (1.9 + own(k, 3)) + own(k, 4) + 0.12 * fall))
+      z += 0.009 * open * Math.sin(Math.PI * 2 * (t * 3.6 + own(k, 5)) - 0.5 * fall)
+      const pull = Math.abs(t - 0.5) - (0.5 - fall / 0.36)
+      z += 0.021 * Math.exp(-((pull / 0.09) ** 2)) * ease(0.24, 0.1, fall)
+      const hem = ease(0.13, 0, fall < high ? high - fall : 0)
+      z += hem * 0.05 * (cloud(u * 23, v * 40 + s) - 0.4)
+      const sag = 0.014 * Math.sin(Math.PI * t) * Math.exp(-fall / 0.05)
+      const x = o - 0.03 - wide * u + drift + hem * 0.03 * (cloud(u * 17 + 5, v * 30) - 0.5)
+      return [s * x, 0.012 + (high - 0.012) * v - sag, z]
+    }
     for (const back of [false, true])
       parts.push(
         sheet(
-          96,
-          24,
-          (u, v) => {
-            const y = 0.02 + (high - 0.02) * v
-            // Four deep folds gathered at the hooks, fuller toward the hem.
-            const f = u * 4.5 * Math.PI * 2
-            const full = 0.035 + 0.05 * (1 - v) ** 0.6
-            const x = o - 0.03 - wide * u + 0.018 * Math.sin(f * 2 + 3 * v) * (1 - v)
-            const pinch = 1 - 0.35 * Math.exp(-((1 - v) / 0.05))
-            return [
-              s * x,
-              y - 0.02 * Math.cos(f) * Math.exp(-(1 - v) / 0.04),
-              pinch * full * (Math.sin(f + 0.5 * Math.sin(3 * v)) + 0.22 * Math.sin(2.3 * f + 2 * v)),
-            ]
-          },
+          132,
+          64,
+          hang,
           (x, y, z) =>
-            mix(
-              mix(0x8f6a38, 0xc49c5a, ease(-0.07, 0.03, z)),
-              0xe6c382,
-              ease(0.02, 0.09, z) * (0.6 + 0.4 * cloud(x * 9, y * 1.5)),
+            shade(
+              mix(0xd3a662, 0xf6d798, ease(-0.05, 0.05, z)),
+              0.95 + 0.1 * (cloud(x * 60, y * 2.5) - 0.5),
             ),
           s > 0 === back,
         ),
       )
-  for (let k = 0; k < 6; k++)
+  }
+  for (let k = 0; k <= bays; k++)
     for (const s of both)
       parts.push(
         painted(
           new T.TorusGeometry(0.022, 0.0035, 4, 12)
             .rotateY(Math.PI / 2)
-            .translate(s * (o - 0.05 - (wide * k) / 5.2), high + 0.035, 0),
+            .translate(s * (o - 0.03 - (wide * k) / bays), high + 0.035, 0),
           0xb9b3a0,
         ),
       )
@@ -518,39 +557,47 @@ function curtain(o: number, high: number, wide = 0.74) {
       0xb9b3a0,
     ),
   )
-  return named('glazed satin', fuse(...parts))
+  return named('satin', fuse(...parts))
 }
-// A flower of pressed glass that hangs close under the ceiling of a wing.
+// A flower of pressed glass that hangs close under the ceiling of a wing. The plate
+// shows six ribbed petals, a drop outlined on each, that flare to a pale rim 0.76 m
+// across. The pole hides what holds it, so it hangs from a plain rod.
 function pendant() {
   const parts: T.BufferGeometry[] = []
-  for (let k = 0; k < 6; k++) {
-    const petal = sheet(
-      10,
-      12,
-      (u, v) => {
-        const t = (u - 0.5) * 2
-        const w = 0.115 * Math.sin(Math.PI * (0.12 + 0.72 * v)) ** 0.8
-        const out = 0.03 + 0.2 * v ** 1.5
-        return [t * w, -0.36 + 0.33 * v, out - 0.05 * t * t * v + 0.006 * Math.cos(t * 9)]
-      },
-      (_x, y) => mix(0xb8bdb0, 0xf0eee0, ease(-0.36, -0.05, y)),
-    )
-    parts.push(petal.rotateY((k / 6) * Math.PI * 2))
-  }
+  const [foot, tall] = [-0.83, 0.45]
+  for (let k = 0; k < 6; k++)
+    for (const back of [false, true]) {
+      const deep: number[] = []
+      let i = 0
+      const petal = sheet(
+        40,
+        64,
+        (u, v) => {
+          const t = u * 2 - 1
+          const drop = 0.74 * Math.sin(Math.PI * clamp(v / 0.8) ** 1.5) ** 0.8
+          const line = v < 0.8 ? Math.exp(-(((Math.abs(t) - drop) / 0.07) ** 2)) : 0
+          const rib = Math.abs(Math.cos(t * Math.PI * 2.5)) ** 3 * ease(0.5, 0.85, v)
+          const flare = ease(0.68, 1, v)
+          const r =
+            (0.055 + 0.25 * v + 0.085 * flare ** 1.5) * (1 - 0.13 * t * t) - 0.006 * line + 0.005 * rib
+          const a = t * (Math.PI / 6) * (1.03 - 0.22 * flare * Math.abs(t))
+          deep.push(clamp(0.62 + 0.3 * flare + 0.12 * rib - 0.38 * line))
+          return [
+            r * Math.sin(a),
+            foot + tall * v - 0.07 * flare * (t * t + 0.35 * flare),
+            r * Math.cos(a),
+          ]
+        },
+        () => frost(deep[i++]),
+        back,
+      )
+      parts.push(petal.rotateY(((k + 0.5) / 6) * Math.PI * 2))
+    }
   parts.push(
-    turned(
-      [
-        [0.02, -0.38],
-        [0.045, -0.34],
-        [0.045, -0.2],
-        [0.09, -0.03],
-        [0.1, 0],
-      ],
-      18,
-      0xd9d8c8,
-    ),
+    painted(new T.SphereGeometry(0.058, 14, 10).scale(1, 0.7, 1).translate(0, foot, 0), frost(0.6)),
+    painted(new T.CylinderGeometry(0.009, 0.009, -foot, 10).translate(0, foot / 2, 0), frost(0.3)),
   )
-  return crystalline(fuse(...parts), (x, y, z) => 0.3 + 0.3 * Math.abs(Math.cos(Math.atan2(x, z) * 27)))
+  return named('glazed press', fuse(...parts))
 }
 // Glass case on a dark plinth against the wall of a wing. A46182S shows the end
 // of one. What it held cannot be seen, so it stands empty.
@@ -582,32 +629,46 @@ function hallChair() {
   )
 }
 
+// The block under the vase: polished stone, clouded and flecked as in A46182S.
+function block() {
+  const [b, h] = [base / 2, 0.333]
+  const tone = (x: number, y: number, z: number) => {
+    const bed = cloud((x + z) * 5 + 3, y * 11 + (x - z) * 2)
+    const fleck = cloud((x - z) * 41 + 9, y * 47 + (x + z) * 17)
+    return mix(0xa8967a, 0xddd0b2, clamp(0.55 * bed + 0.75 * fleck - 0.12))
+  }
+  const face = (at: (u: number, v: number) => V3) => sheet(56, 24, at, tone)
+  return named(
+    'glazed stone',
+    fuse(
+      ...[0, 1, 2, 3].map((k) => face((u, v) => [(u * 2 - 1) * b, v * h, b]).rotateY((k * Math.PI) / 2)),
+      sheet(56, 56, (u, v) => [(u * 2 - 1) * b, h, (1 - v * 2) * b], tone),
+    ),
+  )
+}
+
+// One bar stands a little to the left in A46182S, and the next panel turns to the light.
+const vaseTurn = 21
 export function laliqueHall() {
   finish('coat', () => {
     put('walls', walls)
     for (let k = 0; k < 4; k++) {
-      put('branches', ceilingBranches, 0, 0, 0, k * 90)
-      put('field', ceilingField, 0, 0, 0, k * 90)
-      put('panes', ceilingPanes, 0, 0, 0, k * 90)
-      // On the entrance side the wall stands nearer and hides the shafts.
-      put('shafts', ceilingShafts, 0, 0, k ? 0 : -0.29, k * 90)
+      put('field-' + k, () => ceilingField(k))
+      if (!carved()) continue
+      put('web-' + k, () => ceilingWeb(k))
+      put('panes-' + k, () => ceilingPanes(k))
     }
     put('boss', ceilingBoss)
   })
   put('flags', flags)
-  put('block', () =>
-    named(
-      'glazed stone',
-      slab(0, 0, 0, base, 0.333, base, (x, y, z) => mix(0xb5a582, 0xc9bb9a, cloud((x + z) * 9, y * 14))),
-    ),
-  )
-  put('vase', vaseGlass, 0, 0.333, 0, 11)
+  put('block', block)
+  put('vase', vaseGlass, 0, 0.333, 0, vaseTurn)
   for (let k = 0; k < 24; k++) {
-    put('vase-lower', lowerPanel, 0, 0.333, 0, 11 + k * 15)
-    put('vase-upper', upperPanel, 0, 0.333, 0, 11 + k * 15)
-    if (k % 6 === 0) put('vase-horses', horsePair, 0, 0.333, 0, 11 + k * 15)
+    put('vase-lower', lowerPanel, 0, 0.333, 0, vaseTurn + k * 15)
+    put('vase-upper', upperPanel, 0, 0.333, 0, vaseTurn + k * 15)
+    if (k % 6 === 0) put('vase-horses', horsePair, 0, 0.333, 0, vaseTurn + k * 15)
   }
-  put('vase-bars', vaseMetal, 0, 0.333, 0, 11)
+  put('vase-bars', vaseMetal, 0, 0.333, 0, vaseTurn)
   for (const s of both)
     group(0, 0, 0, s > 0 ? 0 : 180, () => {
       put('wing', wingRoom)

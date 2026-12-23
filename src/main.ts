@@ -146,6 +146,7 @@ const plates = pair(canvas, {
   changed: () => (dirty = true),
   enter: () => leavePair(),
   close: closePair,
+  follow,
 })
 function align(m: Match) {
   // Closing returns to wherever the photograph was opened.
@@ -162,6 +163,28 @@ function align(m: Match) {
   plates.show(m)
   describe()
 }
+// Notes name other photographs. Going back returns to the same line.
+function follow(id: string) {
+  save()
+  history.replaceState({ ...history.state, read: plates.reader.read() }, '')
+  const m = findMatch(id)
+  if (!m) {
+    wall.view(id)
+    history.pushState({ ...history.state, photo: id }, '')
+    return
+  }
+  history.pushState({ followed: true }, '')
+  align(m)
+  save()
+}
+window.addEventListener('popstate', () => {
+  const id = history.state?.photo
+  if (id) wall.view(id)
+  else wall.close()
+})
+el('lightbox').addEventListener('close', () => {
+  if (history.state?.photo) history.back()
+})
 // Step out of the photograph and into the scene at the same spot.
 function leavePair() {
   if (!matched) return
@@ -292,12 +315,14 @@ function save() {
   } else if (zoom && !widening) params.set('fov', zoom.toFixed(2))
   const at = flying ? flying.to : view
   const hash = bookmark({ index, view: at, site, screen }, params)
-  if (hash !== location.hash) history.replaceState(null, '', location.search + hash)
+  if (hash !== location.hash) history.replaceState(history.state, '', location.search + hash)
 }
 window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
-  renderTime = -1e4
+  renderTime = -1e4,
+  // Frames still to draw after the last movement, until nothing is left of it.
+  settling = 0
 function frame(time: number) {
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
@@ -316,7 +341,8 @@ function frame(time: number) {
     const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
     // Within the channel, glints change much faster than the drifting sky.
     const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
-    if (dirty || (motion && (sky || water) && time - renderTime >= idleMs)) {
+    if (dirty) settling = matched ? 0 : 8
+    if (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs)) {
       draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
       if (dirty) {
         tabs()
@@ -414,6 +440,8 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('header button'))
 
 function restore() {
   const state = parseBookmark(location.hash)
+  // Going back from one photograph to another still closes to the same place.
+  const opened = matched && before
   wall.close()
   halt()
   leavePair()
@@ -454,6 +482,11 @@ function restore() {
     match = close?.match ?? findMatch(options.get('match'))
   if (match) {
     align(match)
+    if (opened) before = opened
+    if (options.has('notes')) {
+      plates.reader.resume(history.state?.read ?? 0)
+      plates.reader.set(true)
+    }
     close?.apply()
   }
 }

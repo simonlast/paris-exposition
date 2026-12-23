@@ -27,7 +27,7 @@ export function pairedShop(
   const inner = index === 0 ? -1 : 1
   const width = south ? (index === 1 ? 4.15 : 3.46) : index === 1 ? 4.3 : 3.91
   const offset = pairOffset(side, index)
-  // Behind the white grid is an empty room, see emptyShop.ts.
+  // Behind the white grid is an curtain, see closedShops.ts.
   const bare = !south && index === 0
   const dark = 0x2a2422,
     trim = 0x817361,
@@ -55,22 +55,39 @@ export function pairedShop(
     bar(stucco, 0xd6ccb9, x, 0.237, -0.367, span, 0.222, 0.833)
     bar(stucco, 0xd5cab8, edge + sign * 0.066, 1.98, -0.117, 0.132, 3.5, 0.263)
     // The right jamb of Becker and both of Siegel are as pale as the wall.
-    metal(edge, 1.95, -0.01, 0.039, 3.448, 0.114, south && (index || sign > 0) ? pale : dark)
+    metal(
+      edge,
+      1.95,
+      -0.01,
+      0.039,
+      3.448,
+      0.114,
+      south && index ? 0x8f897d : south && sign > 0 ? pale : dark,
+    )
     metal(edge - sign * 0.026, 1.95, 0.022, 0.012, 3.445, 0.015, trim)
     if (!bare && !(south && !index))
       bar(stone, 0x52483f, edge + sign * 0.037, 1.928, -0.858, 0.064, 3.46, 1.647)
   }
   if (south) bar(stucco, 0xf1e7d3, inner * 2.4775 - offset, 3.763, -0.24, 0.795, 0.12, 0.462)
-  bar(stone, 0xbdb2a1, 0, 0.186, -0.058, width + 0.195, 0.089, 0.595)
+  if (south && index) {
+    // Siegel: the floor ends in a dark nosing over a plain board.
+    bar(stone, 0x6b655b, 0, 0.217, -0.02, width, 0.03, 0.14)
+    bar(stone, 0xa89f90, 0, 0.16, -0.06, width, 0.1, 0.14)
+  } else bar(stone, 0xbdb2a1, 0, 0.186, -0.058, width + 0.195, 0.089, 0.595)
   if (south && index === 1) {
     // René Herbst, plate 32. The public edge is open to a short
     // recess. The display pane sits between the two splayed cheeks.
-    bar(stone, 0xd8c7ae, 0, 0.255, -0.768, width, 0.056, 1.578)
-    bar(stone, 0xb7a694, 0, 3.777, -1.197, width, 0.078, 2.29)
-    bar(stone, 0x131018, 0, 1.97, -2.29, 2.18, 3.39, 0.051)
+    // Maciet 309-20-39: a worn dark floor, and a ceiling above the beam.
+    bar(stone, 0x7d766c, 0, 0.21, -0.75, width, 0.056, 1.5)
+    bar(stone, 0x3f3a34, 0, 3.96, -1.32, width, 0.06, 2.06)
+    bar(stone, 0x5b554c, 0, 3.87, -0.15, width, 0.12, 0.28)
+    bar(stone, 0x131018, 0, 2.02, -2.29, 2.3, 3.82, 0.051)
     bar(stone, 0xe9decd, 0, 0.391, -1.855, 2.135, 0.25, 0.86)
-    put(plane, m.secondaryGlass, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)
-    metal(-0.031, 0.52, -1.451, 2.095, 0.019, 0.034)
+    {
+      const { x, y, z, w, h } = recess.pane
+      put(plane, m.secondaryGlass, 0xffffff, offset + x, y, z, w, h, 1)
+    }
+    metal(-0.018, 0.538, -1.449, 2.18, 0.016, 0.03)
     metal(0, 3.74, -0.205, 2.22, 0.052, 0.066)
     put(siegel, m.ceramic, 0xe9e3d5, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
     // Cheeks, wall cases and the figure on her couch, tools/storefront/siegel.mjs
@@ -79,7 +96,7 @@ export function pairedShop(
     put(chain, bronze, 0xe9debc, offset, 0, 0, 1, 1, 1)
 
     for (const sign of [-1, 1]) {
-      bar(stone, 0x1d191c, sign * 1.039 - 0.025, 1.97, -1.854, 0.063, 3.389, 0.85)
+      bar(stone, 0x1d191c, sign * 1.12 - 0.018, 2.02, -1.88, 0.063, 3.82, 0.82)
       const { x, y, z, w, h, turn } = recess.cases
       const angle = -sign * turn
       const [cx, cz] = [x * sign + 0.016 * Math.sin(angle), z + 0.016 * Math.cos(angle)]

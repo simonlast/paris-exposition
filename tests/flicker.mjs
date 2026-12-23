@@ -8,6 +8,7 @@
 // the next. Surfaces that fight for the same depth, and shiny or thin detail
 // smaller than a pixel, change and change back: a large second difference.
 // Returning, with --returns: a stop reached from afar and from close by.
+// Smear: a fast rise at 15 frames a second, beside the same view drawn alone.
 // Popping: a slow walk between the stops. The change from frame to frame is
 // steady for each part of the picture, unless something is switched.
 import assert from 'node:assert/strict'
@@ -116,6 +117,19 @@ try {
         picture: paint(b, (i) => restless[i]),
       }
     }
+    // How far the picture at speed is from the same view after a cut, and again
+    // when the visitor has stopped for eight frames.
+    window.smear = (spot, high) => {
+      const step = 1.17
+      for (let k = 10; k > 0; k--) draw(views.climb(spot, high / step ** k), 0)
+      const fast = grab(views.climb(spot, high))
+      for (let k = 0; k < 7; k++) draw(views.climb(spot, high), 0)
+      const still = grab(views.climb(spot, high))
+      draw({ ...views.climb(spot, high), yaw: spot.yaw + 90 }, 0)
+      const alone = grab(views.climb(spot, high))
+      const off = (a) => a.reduce((sum, v, i) => sum + Math.abs(v - alone[i]), 0) / a.length
+      return { fast: off(fast), still: off(still) }
+    }
     window.pops = (spot, far, near, stride) => {
       const found = []
       let last, before, held, was
@@ -220,6 +234,19 @@ try {
         'worst patch',
         r.patch.toFixed(0) + '%',
       )
+    }
+    if (s.kind === 'climb' && s.heights.includes(90)) {
+      const { fast, still } = await page.evaluate((s) => window.smear(s, 90), s)
+      console.log(
+        s.name,
+        'smears by',
+        fast.toFixed(2),
+        'on a fast rise and',
+        still.toFixed(2),
+        'after it',
+      )
+      if (fast > limits.smear) over.push(`${s.name} smears on a fast rise: ${fast.toFixed(2)}`)
+      if (still > limits.trace) over.push(`${s.name} keeps a trace after a rise: ${still.toFixed(2)}`)
     }
     if (args.includes('--returns') && s.stops)
       for (const at of s.stops) {

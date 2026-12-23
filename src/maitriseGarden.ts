@@ -6,19 +6,24 @@ import { bankHeight } from './ground/bank.ts'
 // The whole plot stands where the air photograph of 24 May 1925 shows it.
 export const maitriseAt = { x: 40.9, z: 226 }
 export const gardenFigure = { x: 36.2, z: 205.45 }
-// The great clipped lawn round plot 42, with a broad stone edge. Its outline is
-// read from the same air photograph, to about 30 cm.
+// The great clipped lawn round the pavilion of Crès, plot 42, with a broad stone edge. Its outline is
+// read from the same air photograph, to about 30 cm. By summer the south side reached the kerb
+// of the avenue (ministry photograph 00158918).
 export const figureLawn: [x: number, z: number][] = [
   [30.7, 192.8],
   [37.05, 200.3],
   [37.15, 208.4],
   [28.65, 216.8],
-  [13.6, 216.8],
-  [13.6, 211.2],
-  [23.4, 211.2],
-  [23.4, 200.1],
-  [11.7, 199.2],
-  [10.4, 198],
+  [9.4, 216.8],
+  [9.4, 213.7],
+  [10.6, 212.2],
+  [12.2, 211.25],
+  [14.4, 211.1],
+  [14.4, 212.6],
+  [23.6, 212.6],
+  [23.6, 198.2],
+  [12.4, 198.2],
+  [10.4, 196.3],
   [10.4, 192.8],
 ]
 function near(line: [number, number][], x: number, z: number, pad: number) {
@@ -103,6 +108,11 @@ export function lawnEdge(x: number) {
 }
 const { north, south, head, axis, half, height, rear, tread, count, wall, turf, west } = terrace
 const run = (count - 1) * tread
+// The grass before the north wall runs in a straight slant from the stair to the
+// marble box at the foot of the column. A45572S and A45532S agree to 0.3 m.
+const slant = { x: 43.42, far: 214.5 }
+export const turfFront = (x: number) =>
+  turf + ((slant.far - turf) * Math.max(0, slant.x - x)) / (slant.x - west)
 // A flight closes the south end. To the north the terrace runs on, level, into
 // the walk before the arcade.
 export const gardenEnds = [{ z: south, sign: 1, left: 45.3, right: 55.6 }]
@@ -159,7 +169,7 @@ export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
   )
     return false
   // A45499S was taken from right beside the end of the bank.
-  if (z > turf - pad && z < wall + pad && x > west - Math.min(pad, 0.1) && x < head + 0.18 + pad)
+  if (z > turfFront(x) - pad && z < wall + pad && x > west - Math.min(pad, 0.1) && x < head + 0.18 + pad)
     return true
   if (z > terrace.aisleEnd - 0.16 - pad && z < terrace.aisleEnd + pad && x > gardenEnds[0].right - pad)
     return true

@@ -25,6 +25,10 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 | Porte Albert I<sup>er</sup>, the board fences on both banks as far as the Pont de l'Alma | Plans IX, X and XI | Everything above the ground. The four small pavilions with a pointed front, their turnstiles and the plank gates stand where plan XI draws them, but walls, windows and roofs are inferred. The gate at the Pont de l'Alma has plank leaves only, without its two piers |
 | Trees of the Cours Albert I<sup>er</sup> | 170 trunks read from plans IX and XI | 29 more fill gaps in the rows. Heights |
 
+The two streets outside the fence, rue de Constantine and rue Fabert, are built as far as the house fronts: kerbs traced from the photograph from the air (`FLANKS` in `tools/parisCity.py`), a smooth dark road and slab footways after A47114 and A48046S. Gas lamps go on at the 27 m of A48046S. Those rows are inferred, and so are all lamps on the house side (`src/gates/streetLamps.ts`).
+
+The place at the Pont des Invalides, outside the fence, follows the slanted air photograph A-144_0024, laid flat with the camera that `tools/placeCamera.py` solves on the fins of the gate. The south kerb comes from plan IX. Its kerbs and islands are in `src/ground/layout.ts`, its tram tracks too, its lamps in `src/gates/streetLamps.ts` and its trees in `src/gates/albertTrees.ts`. The lamp patterns are inferred, and nothing that the photograph does not show was added.
+
 The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), the enclosure of the toy village to [its own page](toy-village.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
 
 ## Settled
@@ -35,6 +39,8 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - The porch of the Porte Saint-Dominique-Fabert is a straight tunnel 2.8 m deep with a flat back. It is not splayed.
 - The painted vine paper repeats every 3.09 m. Stacking the repeats recovered one clean length, see [paintings](../../research/paintings.md).
 - The fence is 2.4 m high and stands 1.5 to 2 m inside the kerb.
+- The rue de Constantine is 12 m wide from kerb to kerb and the rue Fabert 9 m. The ground of the city, not of the fair, draws both from kerb to kerb.
+- The lamps of A47114 are 4.2 m high. Lower ones would stand in the road.
 - The trees of the four groves stand at the trunks of the plans, in rows 5.33 m apart.
 - The Porte de Latour-Maubourg is a footbridge, not a gate in the fence: stairs up at the toy village, an iron bridge over the avenue at 6 m, two pylons 26 m tall, and stairs down on the far side. It is in `src/gates/maubourg.ts`.
 - The gate of the avenue Victor-Emmanuel III is two equal pavilions 32.6 m apart, with a deck at 5.45 m, fins of 8.3 m and pairs of 12 m. The heights come from the air photograph A-144_0048, solved on fifteen points of plan VII. The plan and the photograph then agree to about 0.3 m. The shape is in `src/gates/victor.ts`, the plan and the walls in `src/gates/victorPlan.ts`.

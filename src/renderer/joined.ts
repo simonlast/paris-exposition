@@ -132,6 +132,10 @@ type Group = {
 }
 export type Hidden = (box: T.Box3, mesh: T.Mesh) => boolean | undefined
 
+// Told by the camera of a shadow map: what falls only where another map decides.
+const elsewhere = new WeakMap<T.Camera, Hidden>()
+export const leavesOut = (sun: T.Camera, test: Hidden) => void elsewhere.set(sun, test)
+
 const several = (mesh: T.Mesh): mesh is Several => !!(mesh as T.InstancedMesh).isInstancedMesh
 const plain = T.Object3D.prototype
 const identity = new T.Matrix4()
@@ -155,10 +159,14 @@ export const hasVersions = (mesh: T.Object3D, versions: Versions) => void swappi
 type Share = (distance: number) => number
 const thinning = new WeakMap<T.Object3D, Share>()
 export const thinsBy = (mesh: T.Object3D, share: Share) => void thinning.set(mesh, share)
-// Told which camera looks, whenever a mesh is in the picture.
+export const shareOf = (mesh: T.Object3D) => thinning.get(mesh)
+// Told which camera looks, whenever one does that could see a mesh, also if the mesh is
+// not in the picture: whoever stands with their back to a door still wants it open.
 const watching = new WeakMap<T.Object3D, (camera: T.Camera) => void>()
-export function whenSeen(mesh: T.Object3D, tell: (camera: T.Camera) => void) {
+export const isWatched = (mesh: T.Object3D) => watching.has(mesh)
+export function whenLooking(mesh: T.Object3D, tell: (camera: T.Camera) => void) {
   watching.set(mesh, tell)
+  mesh.frustumCulled = false
   mesh.onBeforeRender = (_renderer, _scene, camera) => tell(camera)
 }
 // What moves by itself after the scene is built.
@@ -404,7 +412,7 @@ function eligible(mesh: T.Object3D): mesh is T.Mesh {
   if (Array.isArray(m) || !(m instanceof T.MeshStandardMaterial)) return false
   if (m.transparent || m.alphaTest > 0 || m.alphaToCoverage || m.alphaHash || !m.visible) return false
   if (
-    !(mesh.frustumCulled || refilled(mesh)) ||
+    !(mesh.frustumCulled || refilled(mesh) || watching.has(mesh)) ||
     mesh.morphTargetInfluences ||
     mesh instanceof T.SkinnedMesh
   )
@@ -1316,7 +1324,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       // The width of a dot of its map, in metres.
       const texel =
         2 / (sun.projectionMatrix.elements[5] * (gl.getParameter(gl.VIEWPORT) as Int32Array)[3])
-      regard(group, 'shadow', sun, undefined, texel, sun.layers.mask & ~1 ? sun : eye)
+      regard(group, 'shadow', sun, elsewhere.get(sun), texel, sun.layers.mask & ~1 ? sun : eye)
     }
     mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
       draw(group.shadow, used, group.seen?.shadow, views?.sun)
@@ -1645,7 +1653,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     }
     if (!group.views) return choose(group, to, eye, view, hidden, texel)
     if (group.number !== undefined) {
-      if (camera === chosen) return choose(group, to, eye, view, hidden)
+      if (camera === chosen) return choose(group, to, eye, view, hidden, texel)
       // Three comes to one group after the other. The card chooses for all at once.
       const { drawn } = passing
       if (passing.camera === camera && !drawn.has(group)) return void drawn.add(group)
@@ -1653,7 +1661,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       drawn.clear()
       drawn.add(group)
       bits = new Uint32Array(Math.ceil(numbered / 32))
-      for (const other of shown) if (other.number !== undefined) choose(other, other[pass], eye, view)
+      for (const other of shown)
+        if (other.number !== undefined) choose(other, other[pass], eye, view, hidden)
       ask(seenBy(camera, eye, pass), eye, texel, camera)
       return
     }
@@ -1703,6 +1712,12 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       faces,
     }
   }
+  // A camera without perspective, such as that of a small map of the sun, sees all things
+  // equally large: the width of a dot, in metres, whatever the distance.
+  function dotOf(eye: T.Camera) {
+    if (!(eye instanceof T.OrthographicCamera)) return 0
+    return 2 / (eye.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? viewHeight))
+  }
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
@@ -1712,7 +1727,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       slope: slopeFor(eye, texel),
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
-      flat: 0.2 * texel,
+      flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -1779,12 +1794,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     const trusts = group.number !== undefined && eye.layers.isEnabled(3) && !probe?.sorted
     for (let n = 0; n < items.length; n++) {
       const item = items[n]
-      const looks = !trusts || !!item.tell
-      if (looks && outside(list, 6 * n)) continue
+      if (item.tell && to === group.colour && item.mesh.layers.test(eye.layers)) item.tell(eye)
+      if (!trusts && outside(list, 6 * n)) continue
       const { mesh, chain, box, from, to: end, versions, share } = item
       if (!mesh.visible || !mesh.layers.test(eye.layers)) continue
-      if (!chain.every((o) => o.visible) || (looks && hidden?.(box, mesh))) continue
-      if (to === group.colour) item.tell?.(eye)
+      if (!chain.every((o) => o.visible) || (!trusts && hidden?.(box, mesh))) continue
       if (item.steps && !lists) {
         bits[item.number! >> 5] |= 1 << (item.number! & 31)
         // How many there will be only the card knows.
@@ -1798,7 +1812,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           eye: place.set(at[12], at[13], at[14]),
           focal,
           error: probe?.error ?? error,
-          texel,
+          texel: texel * (softer.get(eye) ?? 1),
           hidden: hidden && ((box) => hidden(box, mesh)),
         }
         for (const copy of steps) {
@@ -1986,8 +2000,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       ongoing.add(camera)
       player.visible = !!list
       if (list && !player.parent) scene.add(player)
+      const dot = dotOf(camera)
       for (const group of shown) {
-        regard(group, 'colour', camera, hidden)
+        regard(group, 'colour', camera, hidden, dot)
         // A camera that has not looked for a while leaves its room to others.
         for (const [other, { lists, used }] of group.views ?? [])
           if (frames - used > 200) {
@@ -1999,7 +2014,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       store?.load(4e6, 2)
       pack()
       if (views && !probe?.plain) {
-        ask(seenBy(camera), camera, 0, camera, !!hidden)
+        ask(seenBy(camera), camera, dot, camera, !!hidden)
         if (camera.layers.isEnabled(3)) lookAhead(camera)
       }
       // Only now it is known which draws can be repeated: the lists may have grown.

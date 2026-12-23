@@ -33,10 +33,10 @@ jobs:
           echo "passed=${found:+true}" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
-  # The build takes a few seconds, so each job makes its own copy and notes its
-  # checksum. "passed" compares them with the copy that will be published.
-  # walk and test:stale open the built scene, the second one as somebody who
-  # still holds the last release's files.
+  # These read the sources, so none of them waits for a build. A job that passed keeps
+  # its pass under the files it covers, and a later run takes it from there.
+  # Nothing here draws the scene: that needs a graphics card, and is checked on the
+  # Mac mini before the merge (npm run check:drawn, see docs/publishing.md).
   check:
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
@@ -44,45 +44,44 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: unit, run: 'check:unit' }
+          - { name: unit-1, run: 'test:half-1' }
+          - { name: unit-2, run: 'test:half-2' }
+          - { name: geometry, run: 'test:geometry' }
           - { name: assets, run: 'check:assets' }
-          - { name: iron-worker, run: 'test:iron-worker' }
           - { name: ready, run: 'check:ready' }
-          - { name: lost-worker, run: 'test:lost-worker' }
-          - { name: walk-1, run: 'check:walk 1' }
-          - { name: walk-2, run: 'check:walk 2' }
-          - { name: walk-3, run: 'check:walk 3' }
-          - { name: walk-4, run: 'check:walk 4' }
-          - { name: stale, run: 'test:stale HEAD^1' }
     name: check (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 2
+      - id: before
+        run: |
+          name=ok-${{ matrix.name }}-$(bash tools/publish/covers.sh ${{ matrix.name }} '${{ matrix.run }}')
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          run=$(bash tools/publish/artifacts.sh "$name" | awk 'NR == 1 { print $2 }') || run=
+          if [ -n "$run" ] && bash tools/publish/fetch.sh "$name" "$run" "$RUNNER_TEMP/before"; then
+            echo "Passed in run $run with the same files"
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/setup-node@v6
+        if: steps.before.outputs.passed != 'true'
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: |
-          export VITE_BUILD=$(bash tools/publish/key.sh)
-          npm run build
-          bash tools/publish/digest.sh | tee "$RUNNER_TEMP/digest-${{ matrix.name }}"
-      - run: npm run ${{ matrix.run }}
+        if: steps.before.outputs.passed != 'true'
+      - run: npm run ${{ matrix.run }} && git rev-parse HEAD > "$RUNNER_TEMP/passed"
+        if: steps.before.outputs.passed != 'true'
       - uses: actions/upload-artifact@v7
+        if: steps.before.outputs.passed != 'true'
         with:
-          name: digest-${{ matrix.name }}
-          path: ${{ runner.temp }}/digest-${{ matrix.name }}
-          retention-days: 1
-          overwrite: true
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && startsWith(matrix.name, 'walk') }}
-        with:
-          name: ${{ matrix.name }}
-          include-hidden-files: true
-          path: .test/walk/*.jpg
+          name: ${{ steps.before.outputs.name }}
+          path: ${{ runner.temp }}/passed
+          retention-days: 14
           overwrite: true
   # The build that will be published. Kept for two weeks, so that an earlier
   # release can come back without being built again.
@@ -90,7 +89,7 @@ jobs:
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -126,16 +125,11 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v7
         with:
-          pattern: digest-*
-          path: ${{ runner.temp }}/digests
-          merge-multiple: true
-      - name: Every check looked at the same build
-        run: |
-          cd "$RUNNER_TEMP/digests"
-          grep . *
-          [ "$(ls | wc -l)" = 10 ] && [ "$(cat * | sort -u | wc -l)" = 1 ]
-          cp digest-site "$RUNNER_TEMP/digest"
-          cd "$GITHUB_WORKSPACE" && echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+          name: digest-site
+          path: ${{ runner.temp }}
+      - run: |
+          mv "$RUNNER_TEMP/digest-site" "$RUNNER_TEMP/digest"
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v7
         with:
           name: passed-${{ env.tree }}

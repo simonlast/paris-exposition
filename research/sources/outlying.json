@@ -1,9 +1,25 @@
 {
+ "A45436X": {
+  "supports": [
+   "120h",
+   "120g",
+   "120"
+  ],
+  "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
+ },
  "A45438": {
   "supports": [
    "120e"
   ],
   "shows": "The same house in June before its glazed figures were hung, with two roofs over the porch, tubs and folding chairs."
+ },
+ "A45441": {
+  "supports": [
+   "120h",
+   "120g",
+   "120"
+  ],
+  "shows": "The bourgeois house: timbered gable with an oval window, bay with leaded lights, blue tile dado, cement bench with daisies. The weaver's house stands at the left."
  },
  "A45553": {
   "supports": [
@@ -11,11 +27,47 @@
   ],
   "shows": "The Greek house from the north-east: loggia, outer stair, porch, shutters and creepers."
  },
+ "A45586": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The left porch: mosaic fountain and niches by Gentil & Bourdet, the palms pressed in the plaster, and the way through to the court.",
+  "files": [
+   "paintings/club-palms.webp",
+   "paintings/club-niche.webp",
+   "paintings/club-fountain.webp"
+  ]
+ },
+ "A45607S": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The terrace and the whole front, with the forked tree and the tiled tubs."
+ },
+ "A45609": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The same porch from a little further right.",
+  "files": [
+   "paintings/club-palms.webp",
+   "paintings/club-niche.webp"
+  ]
+ },
  "A45611S": {
   "supports": [
    "128"
   ],
   "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
+ },
+ "A45613S": {
+  "supports": [
+   "120h",
+   "120g",
+   "120f",
+   "120"
+  ],
+  "shows": "The river side of the village row: the inn, the bourgeois house with tiles, shutters, stable door and terrace, the weaver's house with its curved window, and the west gable of the town hall."
  },
  "A45617": {
   "supports": [
@@ -23,6 +75,22 @@
    "120n"
   ],
   "shows": "The same front on 1 July, from almost the same spot."
+ },
+ "A45619S": {
+  "supports": [
+   "120h",
+   "120g",
+   "120"
+  ],
+  "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
+ },
+ "A45620S": {
+  "supports": [
+   "120h",
+   "120g",
+   "120"
+  ],
+  "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
  },
  "A45651S": {
   "supports": [
@@ -78,6 +146,23 @@
   ],
   "shows": "The village pharmacy: black posts, show windows under yellow panels with black snakes, a pale wall with long teeth, silver glazed tiles, a steep gable with bulbs, and the white brick house behind."
  },
+ "A45700S": {
+  "supports": [
+   "120d"
+  ],
+  "shows": "The clog-maker's house: dark timber frame with green slabs and yellow sashes, porch and balcony, a clog-maker carved at the corner, the sign Chaussures Nil Melius, two posters and a glass case of toys.",
+  "files": [
+   "paintings/sabotier-poster.webp",
+   "paintings/sabotier-notice.webp",
+   "paintings/sabotier-case.webp"
+  ]
+ },
+ "A45701S": {
+  "supports": [
+   "120d"
+  ],
+  "shows": "The same view a little later. Averaged with A45700S for the posters, the notice and the toys."
+ },
  "A45702S": {
   "supports": [
    "118"
@@ -93,11 +178,21 @@
   ],
   "shows": "The front of the Maison d’Alsace, gateway, great window and beds."
  },
+ "A46137S": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The western screens from inside, a second view of the carving over the second gateway.",
+  "files": [
+   "sculpture/honour-dance-normal.webp",
+   "sculpture/honour-dance-shade.webp"
+  ]
+ },
  "A46138S": {
   "supports": [
    "H"
   ],
-  "shows": "The western screens from inside, with the dancers over the second gateway.",
+  "shows": "The western screens from inside, with men at work and women carrying bundles over the second gateway.",
   "files": [
    "sculpture/honour-dance-normal.webp",
    "sculpture/honour-dance-shade.webp"
@@ -108,6 +203,16 @@
    "H"
   ],
   "shows": "The gate from the river side, with the craftsmen over the first gateways.",
+  "files": [
+   "sculpture/honour-trades-normal.webp",
+   "sculpture/honour-trades-shade.webp"
+  ]
+ },
+ "A46339S": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The gate from the river side, a second view of the craftsmen.",
   "files": [
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
@@ -149,6 +254,26 @@
    "80"
   ],
   "shows": "The fountain of the Greek house again."
+ },
+ "A47655S": {
+  "supports": [
+   "97",
+   "glass-gruber-club"
+  ],
+  "shows": "Gruber's window in the round salon.",
+  "files": [
+   "paintings/club-gruber.webp"
+  ]
+ },
+ "A47656S": {
+  "supports": [
+   "97",
+   "glass-gruber-club"
+  ],
+  "shows": "Gruber's window in the round salon.",
+  "files": [
+   "paintings/club-gruber.webp"
+  ]
  },
  "A47901SX": {
   "supports": [
@@ -245,6 +370,15 @@
    "sculpture/tous-three-shade.webp",
    "sculpture/tous-three.bin"
   ]
+ },
+ "A47989S": {
+  "supports": [
+   "120h",
+   "120g",
+   "120f",
+   "120"
+  ],
+  "shows": "The river side of the village row: the inn, the bourgeois house with tiles, shutters, stable door and terrace, the weaver's house with its curved window, and the west gable of the town hall."
  },
  "A47993": {
   "supports": [
@@ -352,6 +486,37 @@
   ],
   "licence": "Link only"
  },
+ "mak-hanak-front": {
+  "type": "photograph",
+  "title": "The Burning Man by Anton Hanak in the Austrian pavilion",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Museum of Applied Arts, Vienna",
+  "link": "https://sammlung.mak.at/en/collect/x_259256",
+  "licence": "Link only",
+  "shows": "The bronze from the front, before the south wall of the same room.",
+  "supports": [
+   "63"
+  ]
+ },
+ "mak-hanak-side": {
+  "type": "photograph",
+  "title": "The Burning Man by Anton Hanak in the Austrian pavilion",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Museum of Applied Arts, Vienna",
+  "link": "https://sammlung.mak.at/en/collect/x_258867",
+  "licence": "Link only",
+  "shows": "The bronze from its left on a pale block, before the window of the reception room.",
+  "supports": [
+   "63"
+  ],
+  "files": [
+   "sculpture/hanak-normal.webp",
+   "sculpture/hanak-shade.webp",
+   "sculpture/hanak.bin"
+  ]
+ },
  "mak-hoffmann": {
   "type": "photograph",
   "title": "Austrian pavilion: plan, sketch and rooms",
@@ -434,6 +599,141 @@
   ],
   "licence": "Link only"
  },
+ "pop-00159151": {
+  "type": "photograph",
+  "title": "Pavillon des Postes et Télégraphes, salle publique",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159151",
+  "licence": "Link only",
+  "shows": "The public hall with counter, desks, benches and leaded windows.",
+  "supports": [
+   "89"
+  ]
+ },
+ "pop-00159162": {
+  "type": "photograph",
+  "title": "Roseraie luxembourgeoise",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159162",
+  "licence": "Link only",
+  "shows": "The porch and the tiled wall of the rose garden, with the whole east front of the post office behind.",
+  "supports": [
+   "88",
+   "89"
+  ]
+ },
+ "pop-00159171": {
+  "type": "photograph",
+  "title": "Fontaine du jardin du Commissariat général",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159171",
+  "licence": "Link only",
+  "shows": "The garden fountain by Burkalter.",
+  "supports": [
+   "114"
+  ]
+ },
+ "pop-00159175": {
+  "type": "photograph",
+  "title": "Pavillon du Commissariat général, façade",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159175",
+  "licence": "Link only",
+  "shows": "The front with its porch, steps, iron parapet, basin and flagpoles.",
+  "supports": [
+   "114"
+  ]
+ },
+ "pop-00159176": {
+  "type": "photograph",
+  "title": "Pavillon du Commissariat général, grand salon",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159176",
+  "licence": "Link only",
+  "shows": "The salon with its great door, columns, frieze, glass ceiling, table and chairs.",
+  "supports": [
+   "114"
+  ]
+ },
+ "pop-00159188": {
+  "type": "photograph",
+  "title": "Village français, Magasins réunis · the street corner",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159188",
+  "licence": "Link only",
+  "shows": "The bazaar with its shop windows, stepped upper floor, name and terrace, and the clog-maker's house beside it.",
+  "supports": [
+   "120b",
+   "120d"
+  ]
+ },
+ "pop-00159191": {
+  "type": "photograph",
+  "title": "Village français, maison du sabotier · from the north-east",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159191",
+  "licence": "Link only",
+  "shows": "The gable with its uprights, balcony, sign and glass case.",
+  "supports": [
+   "120d"
+  ]
+ },
+ "pop-00159195": {
+  "type": "photograph",
+  "title": "Village français, salle à manger de la maison du tisserand",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159195",
+  "licence": "Link only",
+  "shows": "The dining room of the weaver's house: striped paper, bow window with leaded lights, white brick hearth, octagonal table, chandelier.",
+  "supports": [
+   "120g"
+  ]
+ },
+ "pop-00159196": {
+  "type": "photograph",
+  "title": "Village français, la maison bourgeoise et l'auberge",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159196",
+  "licence": "Link only",
+  "shows": "The bay, the porch and the inn beside it.",
+  "supports": [
+   "120h"
+  ]
+ },
+ "pop-00159197": {
+  "type": "photograph",
+  "title": "Village français, hall de la maison bourgeoise",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159197",
+  "licence": "Link only",
+  "shows": "The hall: laid table, gallery with slots, sideboard, hanging lamp and the bay from inside.",
+  "supports": [
+   "120h"
+  ]
+ },
+ "pop-00159272": {
+  "type": "photograph",
+  "title": "Roseraie luxembourgeoise",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159272",
+  "licence": "Link only",
+  "shows": "The rose bed and the porch of the rose garden from the west, with the side of the Spanish pavilion behind.",
+  "supports": [
+   "88",
+   "87"
+  ]
+ },
  "pop-00159515": {
   "type": "photograph",
   "title": "Pavillon de l'Autriche",
@@ -459,5 +759,102 @@
    "63"
   ],
   "licence": "Link only"
+ },
+ "pop-00159542": {
+  "type": "photograph",
+  "title": "Pavillon des Postes et Télégraphes",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159542",
+  "licence": "Link only",
+  "shows": "The south-east corner with clock tower, shield and telephone cabins.",
+  "supports": [
+   "89"
+  ]
+ },
+ "pop-00159543": {
+  "type": "photograph",
+  "title": "Pavillon des Postes et Télégraphes, façade est",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159543",
+  "licence": "Link only",
+  "shows": "The east front with gabled windows, letter boxes, masts and the name on the roof.",
+  "supports": [
+   "89"
+  ]
+ },
+ "pop-00159544": {
+  "type": "photograph",
+  "title": "Pavillon des Postes et Télégraphes, porte",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159544",
+  "licence": "Link only",
+  "shows": "A door square on, with its ironwork.",
+  "supports": [
+   "89"
+  ]
+ },
+ "pop-00159574": {
+  "type": "photograph",
+  "title": "Pavillon du Commissariat général, grand salon",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159574",
+  "licence": "Link only",
+  "shows": "The salon from another side.",
+  "supports": [
+   "114"
+  ]
+ },
+ "pop-00159575": {
+  "type": "photograph",
+  "title": "Pavillon du Commissariat général, vitraux",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159575",
+  "licence": "Link only",
+  "shows": "The leaded glass of a tall window.",
+  "supports": [
+   "114"
+  ]
+ },
+ "pop-00159576": {
+  "type": "photograph",
+  "title": "Pavillon du Commissariat général, plafond",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159576",
+  "licence": "Link only",
+  "shows": "The painted glass of the ceiling.",
+  "supports": [
+   "114"
+  ]
+ },
+ "pop-00159579": {
+  "type": "photograph",
+  "title": "Village français, maison du sabotier · the carved sign",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159579",
+  "licence": "Link only",
+  "shows": "Albert Lebeau's clog-maker from below.",
+  "supports": [
+   "120d"
+  ]
+ },
+ "pop-00159580": {
+  "type": "photograph",
+  "title": "Village français, maison du tisserand et mairie",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159580",
+  "licence": "Link only",
+  "shows": "The front of the weaver's house from the west: bay on two floors, frieze of rings, iron balcony, and the west gable of the town hall.",
+  "supports": [
+   "120g",
+   "120f"
+  ]
  }
 }

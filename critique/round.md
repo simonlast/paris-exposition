@@ -31,3 +31,7 @@ For each sheet:
 4. **Up to four more faults**, a line each, with the view.
 
 Last, all sheets in order, worst first, by how soon a visitor walking round would say that it looks off.
+
+## If a plate lies beside the sheet
+
+A picture named `N-plate.jpg` shows a photograph of the real piece on the left, ours through the same camera in the middle, and our outline over the photograph on the right. **Judge it before the sheet.** Compare proportions first, in this order: head against body, head width, neck, shoulders, arms, waist, legs, hands and feet. Say for each whether ours is larger, smaller or equal, and by how much. A part that is plainly off is a fault as bad as a broken joint. Then the pose, then the artist's way of simplifying.

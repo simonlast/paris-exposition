@@ -1,3 +1,4 @@
+import { mast, raise } from '../flags/mast.ts'
 import { ExtrudeGeometry, LatheGeometry, Path, Shape, Vector2 } from 'three'
 import { backedPane, beam, both, box, drum, group, oval, relief } from '../kit.ts'
 import { globe, ledge } from '../gardens.ts'
@@ -275,23 +276,17 @@ export function corne() {
       box(x, foot + 3.2, 5.4, 0.13, 0.2, 0.05, bright)
       if (i % 14 === 8) oval(x, foot + 3.3, 5.4, 0.3, 0.95, 0.2, bright)
     }
-    // Two tall banners by the water.
-    const s = new Sheet()
-    for (const [x, z, look] of [
-      [9.6, 14.6, 'yellow'],
-      [15.6, 14.2, 'hull'],
-    ] as [number, number, string][]) {
-      drum(x, foot, z, 0.07, 9.7, timber, 8, 0.6)
-      box(x - 0.24, 2.5, z, 0.62, 0.05, 0.05, timber)
-      for (const back of [false, true])
-        s.field(
-          (u, v) => [x - 0.5 + u * 0.5, -2.6 + v * 5.1, z + 0.1 * Math.sin(v * 7 + u * 2)],
-          2,
-          10,
-          look,
-          { back },
-        )
+    // Two tall banners on the quay, each on a short arm of its pole. They stand
+    // where the lines of A45418 reach the height of their poles. A45566S
+    // has a red badge at the head of the yellow one, too small to read.
+    for (const [x, z, dye, begin] of [
+      [12.2, 9.1, 'yellow', 5.6],
+      [13.45, 6.2, 'navy', 6.4],
+    ] as const) {
+      const look = { height: 9.7, foot: 0.055, tip: 0.035, colour: timber, end: 'ball' } as const
+      mast(look, x, foot, z)
+      raise('strip', dye, x, 2.5, z, 0, { bearing: 194, begin })
+      group(x, 2.5, z, 104 + 5.71, () => box(0.3, 0, 0, 0.6, 0.03, 0.03, timber))
     }
-    s.hang(true)
   })
 }

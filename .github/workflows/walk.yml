@@ -1,0 +1,30 @@
+name: Walk without a graphics card
+# For a release while the Mac mini can't be reached: the start of the walk and the
+# esplanade, drawn in software. It takes 10 to 20 minutes.
+#   gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispatches -f ref=<branch>
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  walk:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 5]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:walk ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: walk-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/walk/*.jpg

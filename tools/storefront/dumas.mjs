@@ -115,7 +115,7 @@ function skirt({
 }) {
   const [y0, y1] = [edge[0][0], edge.at(-1)[0]]
   const [left, right] = [rows(edge, 1), rows(edge, 2)]
-  const [nx, ny] = coarse ? [56, 24] : [96, 46]
+  const [nx, ny] = coarse ? [48, 22] : [104, 52]
   const knots = folds.map((f) => f.line.reduce((s, [y, x]) => s + (x - left(y)) / (right(y) - left(y)), 0) / f.line.length) // prettier-ignore
   const lines = folds.map((f) => rows(f.line))
   // Where column c of the front stands at height y, from 0 to 1.
@@ -150,19 +150,26 @@ function skirt({
       folds.forEach((f, i) => {
         const near = (w - clamp((lines[i](y) - left(y)) / (right(y) - left(y)), 0, 1)) * half * 2
         const strength =
-          1.45 * f.deep * (0.45 + 0.55 * ease(t * 3)) * (f.fade ? 1 - ease((t - f.fade) * 4) : 1)
+          2.5 * f.deep * (0.45 + 0.55 * ease(t * 3)) * (f.fade ? 1 - ease((t - f.fade) * 4) : 1)
         sink +=
           strength * (bump(near, f.wide) - 0.34 * bump(Math.abs(near) - f.wide * 2.1, f.wide * 1.1))
       })
     const a1 = front ? c * 9 : c * 7 + 20
-    sink += 0.006 * noise(a1, 1.3) * ease(t * 2) + 0.0028 * noise(a1, 4.1) * ease(t * 2)
+    sink += 0.007 * noise(a1, 1.3) * ease(t * 2) + 0.0055 * noise(a1 + 0.35 * t, 4.1) * ease(t * 2)
     // Small pleats run down from the gathering and die out.
     const pleat = Math.exp(-t * 7.5)
     sink += (0.0068 * Math.sin(u * tau * gathers + 1.4 * Math.sin(u * 37 + seed)) + 0.003 * Math.sin(u * tau * gathers * 0.57 + seed)) * pleat // prettier-ignore
     // Weight of the turned hem: it swells, creases and rolls inwards.
     const bag = ease((t - 0.8) / 0.2)
-    sink -= bag * (0.028 + 0.027 * noise(a1, 2.3) + 0.011 * noise(a1, 6.1) * Math.sin(t * 44 + a1))
-    const pull = 1 - under * (0.42 + 0.1 * noise(a1, 3))
+    sink -=
+      bag *
+      (0.034 +
+        0.03 * noise(a1, 2.3) +
+        0.03 * noise(a1 + 2 * t, 5.1) * Math.sin(t * 58 + 2.4 * a1) +
+        0.018 * noise(a1 + 5 * t, 9.3))
+    const tuck = clamp((t - 0.9) / 0.1)
+    const pull =
+      (1 - 0.2 * tuck ** 2 * (1 + 0.5 * noise(a1, 2.6))) * (1 - under * (0.42 + 0.1 * noise(a1, 3)))
     const nx_ = Math.cos(turn),
       nz = Math.sin(turn)
     const x = mid + (nx_ * half - nx_ * sink) * pull
@@ -172,15 +179,26 @@ function skirt({
     const hem = clamp((t - 0.86) / 0.14)
     // The foot rests on the boards all round, whatever its depth.
     h = mix(h, foot + 0.004 + 0.012 * (1 + noise(a1, 3.3)) * (1 - under), hem ** 1.6)
-    return [x, Math.max(foot + 0.002, h + (under > 0 ? 0 : 0)), z + dz, clamp(1 - 9 * sink, 0.42, 1.12)]
+    return [
+      x,
+      Math.max(foot + 0.002, h + (under > 0 ? 0 : 0)),
+      z + dz,
+      clamp(
+        1 - 9 * sink - 0.35 * bag * (1 + noise(a1 + 4 * t, 7.1)) * tuck - 0.3 * tuck ** 3,
+        0.2,
+        1.12,
+      ),
+    ]
   }
   const spot = (u, v) => V(...point(u, v).slice(0, 3))
   // The length of the cloth across is that of its widest row.
   const s = [0]
   for (let i = 1; i <= nx; i++) {
     let d = 0
-    for (const v of [0.12, 0.3, 0.45, 0.6, 0.75, 0.9])
-      d = Math.max(d, spot(i / nx, v).distanceTo(spot((i - 1) / nx, v)))
+    for (const v of [0.45, 0.6, 0.75, 0.88]) {
+      const e = spot(i / nx, v).sub(spot((i - 1) / nx, v))
+      d += Math.hypot(e.x, 0.6 * e.z) / 4
+    }
     s.push(s.at(-1) + d)
   }
   const long = [0]
@@ -207,7 +225,7 @@ function skirt({
 }
 
 const checked = [0.336, 0.336],
-  flowered = [0.335, 0.4]
+  flowered = [0.32, 0.4]
 // Left window. Crops: (250, 500) at 1.5, and (610, 1020) at 4.
 {
   const q = (list) => list.map(([y, ...x]) => [500 + y / 1.5, ...x.map((v) => 250 + v / 1.5)])
@@ -379,15 +397,17 @@ function gown({ z, region, map, top, under, side, hem, back = 0.06, tint = 1, se
     const drop = clamp((y - ya + 40) / 120)
     // Long shallow creases from the shoulders and across the waist.
     const crease =
-      0.007 * Math.sin(u * 11 + seed + 2.2 * d) * drop +
-      0.0035 * Math.sin(u * 27 + seed * 2 + 3 * d) * drop +
-      0.003 * Math.sin(y * 0.09 + 7 * u + seed) * (1 - d * 0.6)
+      0.013 * Math.sin(u * 11 + seed + 2.2 * d) * drop +
+      0.007 * Math.sin(u * 27 + seed * 2 + 3 * d) * drop +
+      0.006 * Math.sin(y * 0.09 + 7 * u + seed + 2 * Math.sin(5 * u)) * (1 - d * 0.5)
     return Math.sin(Math.PI * clamp(u)) ** 0.55 * back + crease
   }
   for (const s of [1, -1]) {
     const lift = (x, y) => {
       const p = place(x, y, z)
-      return [p.x, p.y, z + s * puff(x, y) * (s > 0 ? 1 : 0.7)]
+      const out = puff(x, y)
+      const slope = (puff(x + 3, y) - out) * 60 + (puff(x, y + 3) - out) * 60
+      return [p.x, p.y, z + s * out * (s > 0 ? 1 : 0.7), clamp(1 - 0.9 * slope, 0.62, 1.1)]
     }
     const uv = (p) => map(...p)
     const o = { tint: s > 0 ? tint : tint * 0.8, fill: 0.1 }
@@ -509,7 +529,7 @@ function stand(x, z, yoke, { half = 0.17, foot = 0.2, tint = 0.86 } = {}) {
     return V(p.x, p.y, z + puff(x, y) + f)
   }
   // A plain placket down to a pearl button, and a cord slack about the hips.
-  const strip = part('cloth', 'lath', { tint: 0.7, fill: 0.2 })
+  const strip = part('cloth', 'lath', { tint: 0.5, fill: 0.1 })
   grid(
     strip,
     2,
@@ -520,25 +540,28 @@ function stand(x, z, yoke, { half = 0.17, foot = 0.2, tint = 0.86 } = {}) {
   strip.done()
   const b = at(436, 885, 0.004)
   lathe(pose(b.x, b.y, b.z, Math.PI / 2), [[0, 0.004], [0.006, 0.0036], [0.0088, 0.0012], [0.009, -0.002]].reverse(), 'card back', 14, 'gloss', 1.2) // prettier-ignore
+  // The cord lies from the left hip, sags and runs level to the right seam.
   const cord = []
-  for (let i = 0; i <= 30; i++) {
-    const t = i / 30
-    cord.push(
-      at(
-        mix(176, 700, t),
-        1000 + 128 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.08)) ** 0.8 - 20 * t,
-        0.005,
-      ),
-    )
+  const lie = rows([[152, 1000], [190, 1022], [220, 1032], [250, 1072], [312, 1092], [400, 1120], [520, 1124], [672, 1116], [706, 1100]]) // prettier-ignore
+  for (let i = 0; i <= 40; i++) {
+    const a = mix(156, 704, i / 40)
+    cord.push(at(a, lie(a), 0.005))
   }
   tube(cord, 0.0032, 'black', { finish: 'cloth', sides: 6 })
+  // Under the last row of the print the cloth is plain.
+  const plain = part('cloth', 'black', { tint: 1.7, fill: 0.1 })
+  grid(plain, 40, 3, (u, v) => at(mix(122, 716, u), mix(1690, 1727, v), 0.0025).toArray(), (u, v) => [u, v]) // prettier-ignore
+  plain.done()
   const foot = place(530, 1000, z)
   stand(foot.x, z, place(530, 912, z).y - 0.006, { half: 0.15, foot: 0.115 })
 }
 // Dark flowered gown, crop (1500, 890) at 4, and a second behind it.
 {
   const q = (list) => list.map(([x, y]) => [1500 + x / 4, 890 + y / 4])
-  const map = (x, y) => [(x - 1560) / 134, (y - 960) / 161]
+  const map = (x, y) => [
+    (x - 1558 + ((y - 1030) * 3.3) / 161) / 130,
+    (y - 1030 - (x - 1558) * 0.004) / 161,
+  ]
   const side = (list) => list.map(([y, a, b]) => [890 + y / 4, 1500 + a / 4, 1500 + b / 4])
   const z = -1.46
   gown({
@@ -760,10 +783,10 @@ skirt({
   }
   sheet('table', 96, 20, (u, v) => {
     const [x, z] = around(-u)
-    const drop = v * (0.62 + 0.045 * Math.sin(u * tau * 4 + 1))
-    const swing = 0.012 + 0.05 * v + 0.034 * v * Math.sin(u * tau * 13 + 2 * Math.sin(u * 17)) + 0.018 * v * Math.sin(u * tau * 29) // prettier-ignore
+    const drop = v * (0.62 + 0.03 * Math.sin(u * tau * 4 + 1))
+    const swing = 0.01 + 0.012 * v + 0.016 * v * Math.sin(u * tau * 13 + 2 * Math.sin(u * 17)) + 0.01 * v * Math.sin(u * tau * 29) // prettier-ignore
     return [cx + x * (w + swing), top - drop, zc + z * (d + swing)]
-  }, (u, v) => [u * 4, v], { tint: 1.05, fill: 0.08 }) // prettier-ignore
+  }, (u, v) => [u * 4, v], { tint: 0.8, fill: 0.03 }) // prettier-ignore
   const o = part('cloth', 'card back', { tint: 1.15, fill: 0.5 })
   const c = o.v(cx, top + 0.002, zc, 0.5, 0.5)
   const edge = Array.from({ length: 49 }, (_, i) => {
@@ -789,7 +812,7 @@ const strips = dumasStrokes().flatMap(({ width, points, closed }) => {
   }
   return out.map((points) => ({ width, points }))
 })
-for (const { width, points } of strips) {
+for (const [order, { width, points }] of strips.entries()) {
   const from = random() * 0.6
   const at = [0]
   points.forEach(
@@ -803,15 +826,19 @@ for (const { width, points } of strips) {
     const k = 1 / Math.max(0.3, 1 + a[0] * b[0] + a[1] * b[1])
     return [(a[0] + b[0]) * k, (a[1] + b[1]) * k]
   })
-  const o = part('gloss', 'strip', { frame: pose(0, 2.906, -0.024), tint: 1, fill: 0.4 })
+  const o = part('goods', 'strip', {
+    frame: pose(0, 2.906, -0.0385 + 0.00005 * (order % 7)),
+    tint: 0.95,
+    fill: 0.1,
+  })
   const total = at.at(-1),
     n = Math.max(1, Math.round(total / 0.012))
   const cross = [
     [1, -0.002],
-    [1, 0.0105],
-    [0.62, 0.0135],
-    [-0.62, 0.0135],
-    [-1, 0.0105],
+    [1, 0.0121],
+    [0.96, 0.0125],
+    [-0.96, 0.0125],
+    [-1, 0.0121],
     [-1, -0.002],
   ]
   const ring = (t) => {
@@ -822,8 +849,8 @@ for (const { width, points } of strips) {
       m = [0, 1].map((e) => mix(side[i - 1][e], side[i][e], k))
     const beat = 0.0011 * Math.sin(t * 310 + from * 40) * Math.sin(t * 97)
     return cross.map(([e, z]) => [
-      p[0] + (m[0] * e * width) / 2,
-      p[1] + (m[1] * e * width) / 2,
+      p[0] + 0.5 * m[0] * e * width,
+      p[1] + 0.5 * m[1] * e * width,
       z + (z > 0.01 ? beat : 0),
     ])
   }
@@ -850,15 +877,19 @@ for (const { width, points } of strips) {
   grid(o, 110, 16, (u, v) => {
     const x = mix(...ends, u),
       a = -tau * v + Math.PI / 2
-    const r = 0.037 + wrinkle(x, a) + 0.006 * clamp(-Math.sin(a)) * (1 + Math.sin(x * 5 + 1))
-    return [x, 3.523 + r * Math.sin(a), 0.026 + r * Math.cos(a)]
+    const r = 0.027 + 0.6 * wrinkle(x, a) + 0.004 * clamp(-Math.sin(a)) * (1 + Math.sin(x * 5 + 1))
+    return [x, 3.532 + r * Math.sin(a), 0.026 + r * Math.cos(a)]
   }, (u, v) => [u * 6, v]) // prettier-ignore
   o.done()
-  const caught = (x) => 0.052 * bump(x - 0.93, 0.13) + 0.02 * bump(x - 1.45, 0.1)
-  const hang = (x) => 0.088 + 0.006 * Math.sin(x * 3.1) + 0.004 * Math.sin(x * 11 + 2) - caught(x)
+  // From 0.92 to 1.12 the edge is folded away behind the roll. Beyond it the
+  // fringe comes out again, bunched and tangled.
+  const away = (x) => ease((x - 0.86) / 0.07) * (1 - ease((x - 1.1) / 0.06))
+  const loose = (x) => ease((x - 1.1) / 0.06)
+  const caught = (x) => 0.075 * away(x) + (0.038 + 0.014 * Math.sin(x * 27) + 0.012 * Math.sin(x * 61)) * loose(x) // prettier-ignore
+  const hang = (x) => 0.096 + 0.006 * Math.sin(x * 3.1) + 0.004 * Math.sin(x * 11 + 2) - caught(x)
   const sway = (x, v) =>
     0.026 + 0.006 * v * Math.sin(x * 17) + 0.004 * v * Math.sin(x * 41 + 1) + caught(x) * 0.3 * v
-  const w = part('cloth', 'canvas', { tint: 0.72, fill: 0.1 })
+  const w = part('cloth', 'canvas', { tint: 0.075, fill: 0 })
   grid(w, 110, 4, (u, v) => { const x = mix(...ends, u); return [x, 3.497 - v * hang(x), sway(x, v)] }, (u, v) => [u * 6, v * 0.5]) // prettier-ignore
   w.done()
   // Braid and its threads, each a narrow leaf that swings a little.
@@ -867,18 +898,24 @@ for (const { width, points } of strips) {
     const x = mix(...ends, i / 110)
     braid.push(V(x, 3.497 - hang(x), sway(x, 1)))
   }
-  tube(braid, 0.0055, 'canvas', { finish: 'cloth', sides: 5, tint: 1.1 })
-  const f = part('cloth', 'card back', { tint: 1, fill: 0.35 })
-  for (let i = 0; i < 640; i++) {
-    const x = mix(...ends, (i + random()) / 640)
+  tube(braid, 0.0055, 'canvas', { finish: 'cloth', sides: 5, tint: 0.6 })
+  for (let i = 0; i < 196; i++) {
+    const x = mix(...ends, (i + 0.5 + 0.3 * (random() - 0.5)) / 196)
+    if (away(x) > 0.5) continue
+    const wild = 1 + 3.5 * loose(x)
     const y = 3.497 - hang(x),
-      z = sway(x, 1) + 0.004 * (random() - 0.5)
-    const long = 0.044 + 0.014 * random(),
-      dx = 0.012 * (random() - 0.5) + 0.006 * Math.sin(x * 13),
-      half = 0.0017
-    f.f(f.v(x - half, y, z, random(), 0), f.v(x + dx - half, y - long, z, random(), 1), f.v(x + dx + half, y - long, z, random(), 1), f.v(x + half, y, z, random(), 0)) // prettier-ignore
+      z = sway(x, 1)
+    // Each tassel is a short length of twisted cotton that hangs a little askew.
+    const long = 0.046 + 0.01 * random(),
+      lean = 0.012 * wild * (random() - 0.5) + 0.006 * Math.sin(x * 13),
+      curl = 0.004 * wild * (random() - 0.5)
+    const line = [0, 0.25, 0.5, 0.75, 1].map((t) => V(x + lean * t * t + curl * Math.sin(Math.PI * t), y - long * t, z + 0.003 * Math.sin(5 * t + i))) // prettier-ignore
+    tube(line, 0.0033 + 0.0008 * random(), 'canvas', {
+      finish: 'cloth',
+      sides: 5,
+      tint: 0.6 + 0.35 * random(),
+    })
   }
-  f.done()
 }
 
 // Architect's name on the kick plate under the right pane.

@@ -1117,6 +1117,13 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/a445dd8f87a33ebee40f83fe528aed45",
   "supports": [
    "pavilion-alpes"
+  ],
+  "files": [
+   "paintings/alpes-beam.webp",
+   "paintings/alpes-head.webp",
+   "sculpture/alpes-roses-normal.webp",
+   "sculpture/alpes-roses-shade.webp",
+   "sculpture/alpes-roses.bin"
   ]
  },
  "A45540S": {
@@ -1412,6 +1419,12 @@
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_7%C3%A8me_groupement_%C3%A9conomique_r%C3%A9gional_de_la_Chambre_de_Commerce_ou_Pavillon_de_la_ville_de_Limoges_-_A45563S.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_7%C3%A8me_groupement_%C3%A9conomique_r%C3%A9gional_de_la_Chambre_de_Commerce_ou_Pavillon_de_la_ville_de_Limoges_-_A45563S.jpg",
   "supports": [
    "pavilion-limoges"
+  ],
+  "files": [
+   "paintings/limoges-basin.webp",
+   "sculpture/limoges-women-normal.webp",
+   "sculpture/limoges-women-shade.webp",
+   "sculpture/limoges-women.bin"
   ]
  },
  "A45564S": {
@@ -1426,6 +1439,9 @@
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_7%C3%A8me_groupement_%C3%A9conomique_r%C3%A9gional_de_la_Chambre_de_Commerce_ou_Pavillon_de_la_ville_de_Limoges_-_A45564S.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_7%C3%A8me_groupement_%C3%A9conomique_r%C3%A9gional_de_la_Chambre_de_Commerce_ou_Pavillon_de_la_ville_de_Limoges_-_A45564S.jpg",
   "supports": [
    "pavilion-limoges"
+  ],
+  "files": [
+   "paintings/limoges-harbour.webp"
   ]
  },
  "A45566S": {
@@ -3921,6 +3937,12 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/2c7bfe21f1b5e57932803dbe7d8e80ef",
   "supports": [
    "pavilion-alpes"
+  ],
+  "files": [
+   "paintings/alpes-niche.webp",
+   "sculpture/alpes-grapes-normal.webp",
+   "sculpture/alpes-grapes-shade.webp",
+   "sculpture/alpes-grapes.bin"
   ]
  },
  "A46200": {
@@ -6851,7 +6873,9 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/89208e328c54a4f106271d5f4f8f19fa",
   "supports": [
-   "37a"
+   "37a",
+   "37b",
+   "garden-sevres"
   ]
  },
  "A47209": {
@@ -7628,6 +7652,12 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/94c51e333a2b3116104619298940f0ad",
   "supports": [
    "pavilion-limoges"
+  ],
+  "files": [
+   "paintings/limoges-river.webp",
+   "sculpture/limoges-peacock-normal.webp",
+   "sculpture/limoges-peacock-shade.webp",
+   "sculpture/limoges-peacock.bin"
   ]
  },
  "A47897S": {

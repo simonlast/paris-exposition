@@ -90,18 +90,12 @@
    "75"
   ],
   "files": [
-   "sculpture/belgian-beckoning-normal.webp",
-   "sculpture/belgian-beckoning-shade.webp",
-   "sculpture/belgian-beckoning.bin",
-   "sculpture/belgian-boy-normal.webp",
-   "sculpture/belgian-boy-shade.webp",
-   "sculpture/belgian-boy.bin",
-   "sculpture/belgian-craftsman-normal.webp",
-   "sculpture/belgian-craftsman-shade.webp",
-   "sculpture/belgian-craftsman.bin",
    "sculpture/belgian-greeting-normal.webp",
    "sculpture/belgian-greeting-shade.webp",
    "sculpture/belgian-greeting.bin",
+   "sculpture/belgian-craftsman-normal.webp",
+   "sculpture/belgian-craftsman-shade.webp",
+   "sculpture/belgian-craftsman.bin",
    "sculpture/belgian-hooded-normal.webp",
    "sculpture/belgian-hooded-shade.webp",
    "sculpture/belgian-hooded.bin",
@@ -114,6 +108,12 @@
    "sculpture/belgian-mantle-normal.webp",
    "sculpture/belgian-mantle-shade.webp",
    "sculpture/belgian-mantle.bin",
+   "sculpture/belgian-mass-one-normal.webp",
+   "sculpture/belgian-mass-one-shade.webp",
+   "sculpture/belgian-mass-one.bin",
+   "sculpture/belgian-mass-two-normal.webp",
+   "sculpture/belgian-mass-two-shade.webp",
+   "sculpture/belgian-mass-two.bin",
    "sculpture/belgian-mother-normal.webp",
    "sculpture/belgian-mother-shade.webp",
    "sculpture/belgian-mother.bin",
@@ -139,9 +139,23 @@
   "archive": "Cité de l’architecture et du patrimoine",
   "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1925-1926_009192548pavillonduclubdesarchitectes_compressed.pdf",
   "licence": "Link only",
-  "shows": "Floor plan, carved arch, garden front, doors and hall.",
+  "shows": "Floor plan, the carved panels over the doors, both garden fronts, doors, hall, Gruber's window and the ironwork by Subes.",
   "supports": [
-   "97"
+   "97",
+   "relief-club",
+   "glass-gruber-club"
+  ],
+  "files": [
+   "paintings/club-opal.webp",
+   "sculpture/club-centre-normal.webp",
+   "sculpture/club-centre-shade.webp",
+   "sculpture/club-centre.bin",
+   "sculpture/club-elements-normal.webp",
+   "sculpture/club-elements-shade.webp",
+   "sculpture/club-elements.bin",
+   "sculpture/club-flora-normal.webp",
+   "sculpture/club-flora-shade.webp",
+   "sculpture/club-flora.bin"
   ]
  },
  "cm-collectionneur": {
@@ -178,9 +192,10 @@
   "archive": "Cité de l’architecture et du patrimoine",
   "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-03/pagesdefrapn02_com_1925-1926_020192607pavillond_espagneetmaisondusabotier_compressed.pdf",
   "licence": "Link only",
-  "shows": "Dimensioned ground plan, main elevation, side front and patio. Also the clog maker’s house in the French village.",
+  "shows": "Dimensioned ground plan, main elevation, side front and patio. The same number has the clog-maker's house: plates 79 and 80, the carved sign in profile, and a text on its colours, tiles and third front.",
   "supports": [
-   "87"
+   "87",
+   "120d"
   ]
  },
  "cm-italie": {
@@ -255,6 +270,35 @@
   ],
   "licence": "Link only"
  },
+ "guerinet-palais": {
+  "type": "plate",
+  "title": "L'architecture et la sculpture à l'Exposition de 1900 : les palais des beaux-arts",
+  "maker": "Armand Guérinet",
+  "date": "about 1900",
+  "archive": "Internet Archive",
+  "link": "https://archive.org/details/larchitecturelas00pari",
+  "licence": "Public domain",
+  "shows": "Large plates of the Grand Palais and the Petit Palais when new: plan, porch, colonnades, corners and every carving of the avenue front.",
+  "supports": [
+   "GP"
+  ]
+ },
+ "heraldry-1909": {
+  "type": "drawing",
+  "title": "A Complete Guide to Heraldry · the royal arms and the dragon passant",
+  "maker": "Arthur Charles Fox-Davies",
+  "date": "1909",
+  "archive": "Project Gutenberg",
+  "link": "https://www.gutenberg.org/ebooks/41617",
+  "licence": "Public domain",
+  "shows": "The lions of England, the harp of Ireland and a dragon like the one of Wales, as drawn at the time.",
+  "supports": [
+   "76"
+  ],
+  "files": [
+   "src/flags/badges.webp"
+  ]
+ },
  "knob-staal-1925": {
   "type": "article",
   "title": "Amsterdamse School in Parijs. Het Nederlands paviljoen",
@@ -293,19 +337,6 @@
   "archive": "Musée des Arts décoratifs, Paris",
   "link": "https://madparis.fr/pavillon-lalique",
   "shows": "Plates EAL 20 to 22. The entrance wall with both wings and the terrace. The glass doors square on, with a rosette at every crossing. The whole dining room, sharp enough to measure its panelling, coffers, windows, chandelier and laid table."
- },
- "Marcilhac-Lepage": {
-  "type": "photograph",
-  "title": "Femme de Marrakech, by Céline Lepage",
-  "maker": "Unknown",
-  "supports": [
-   "pavilion-goldscheider"
-  ],
-  "licence": "Link only",
-  "date": "about 1925",
-  "archive": "Galerie Marcilhac, Paris",
-  "link": "https://marcilhacgalerie.com/artists/105-celine-lepage/works/108-celine-lepage-femme-de-marrakech-c.-1925/",
-  "shows": "A bronze cast, 78 cm high, stamped La Stèle, from the front and from one side. The gallery records that the model of 1921 was published by Goldscheider and shown at the fair."
  },
  "martel-trees-maquette-met": {
   "type": "article",
@@ -346,6 +377,19 @@
   ],
   "licence": "Link only"
  },
+ "perau-invalides": {
+  "type": "plate",
+  "title": "Description historique de l'Hôtel royal des Invalides",
+  "maker": "Gabriel-Louis Pérau, plates by Charles-Nicolas Cochin",
+  "date": "1756",
+  "archive": "Internet Archive, Getty Research Institute",
+  "link": "https://archive.org/details/gri_33125010838460",
+  "licence": "Public domain",
+  "shows": "Plates 3 and 13: the great gate and the whole north front of the Invalides, to scale.",
+  "supports": [
+   "view-esplanade"
+  ]
+ },
  "polish-catalogue": {
   "type": "plan",
   "title": "Catalogue de la section polonaise",
@@ -372,6 +416,19 @@
   "supports": [
    "48"
   ]
+ },
+ "POP-00159342": {
+  "type": "photograph",
+  "title": "Pavillon Lalique, intérieur",
+  "maker": "Unknown",
+  "supports": [
+   "10"
+  ],
+  "licence": "Link only",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159342",
+  "shows": "The hall toward the dining room and a corner. Solved for its camera, it fixes how the glass ceiling ends: a circle of panes, level spandrels in the corners, a scalloped edge along the walls and two shafts on each side of a corner."
  },
  "pop-samaritaine": {
   "type": "photograph",
@@ -411,19 +468,6 @@
   "supports": [
    "55"
   ]
- },
- "Primardeco-Lepage": {
-  "type": "photograph",
-  "title": "Femme de Marrakech, by Céline Lepage",
-  "maker": "Unknown",
-  "supports": [
-   "pavilion-goldscheider"
-  ],
-  "licence": "Link only",
-  "date": "1925",
-  "archive": "Primardeco, Toulouse",
-  "link": "https://www.primardeco.com/sculptures/celine-lepage-femme-de-marrakech-1925-sculpture-en-ceramique-le-48825",
-  "shows": "The edition in white crackled faience, 73 cm high, with its mottled blue foot, from the front and the back."
  },
  "quenioux": {
   "type": "article",

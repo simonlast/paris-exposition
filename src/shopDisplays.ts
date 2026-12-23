@@ -1,87 +1,82 @@
+import { closedBays } from './closedShops.ts'
+
 // What is visible in the model. Historical evidence is recorded separately.
 export const displays: Record<string, string> = {
   ENEnd1: 'The round DELZA sign, hanging cords and curved show window',
   ENEnd2: 'Two curved cases framing the recessed entrance to Weil',
-  ENEnd3:
-    'A bare room with one fashion plate of 1922 in a narrow case: a coat trimmed with fur, and a greyhound',
-  ENEnd4: 'A bare room with one bronze relief by Degas in a frame, cast by Hébrard’s foundry in 1920',
-  ENRiver1: 'The silver arched door before a bare room with a table case',
+  ENEnd3: 'Closed curtains behind clear glass',
+  ENEnd4: 'Closed curtains behind clear glass',
+  ENRiver1: 'Closed curtains behind the silver arched door',
   ENRiver2: 'Paul Kiss: his wrought-iron grille with pheasants, two stands with lamps and a round table',
   ENRiver3: 'A white iron front with a black diamond, pleated curtain and tiered enamelware',
-  ENRiver4: 'A bare room seen from the river, with the back of a small table case',
-  ENRiver5: 'A bare room with two almanac plates of 1921 in a small table case',
+  ENRiver4: 'Closed curtains towards the river',
+  ENRiver5: 'Closed curtains towards the river',
   ENRiver6: 'The view across the fur salon to its avenue sign',
-  ENRiver7: 'An empty room, open to the avenue behind it',
-  ENStreet1:
-    'A bare room, open to the river behind it, with three almanac plates by Barbier in a table case',
-  ENStreet2: 'A bare room with three red cards of Baignol & Farjon nibs in a glass case',
-  ENStreet3: 'An empty room behind clear glass',
-  ENStreet4: 'A bare room, open to the river behind it, with two plates of fur coats in a table case',
+  ENRiver7: 'Closed curtains towards the river',
+  ENStreet1: 'Closed curtains behind clear glass',
+  ENStreet2: 'Closed curtains behind clear glass',
+  ENStreet3: 'Closed curtains behind clear glass',
+  ENStreet4: 'Closed curtains behind clear glass',
   ENStreet5: 'Perfume bottles behind the flower borders of Florina',
   ENStreet6: 'A fur display, an illustrated panel and a view through to the balustrade',
-  ENStreet7: 'An empty room, open to the river behind it',
+  ENStreet7: 'Closed curtains behind clear glass',
   ESEnd1: 'Tétard Frères and its silverware',
-  ESEnd2: 'An empty room behind clear glass',
-  ESEnd3: 'An empty room behind clear glass',
-  ESEnd4: 'The D.I.M. room, with a round table between two tub chairs',
-  ESRiver1: 'A bare room with a tray, box and hand mirror in black lacquer by Dunand in a glass case',
-  ESRiver2: 'A bare room with one watercolour of ships by Signac in a frame',
+  ESEnd2: 'Closed curtains behind clear glass',
+  ESEnd3: 'Pale joinery with dark closed curtains behind it',
+  ESEnd4: 'The D.I.M. name on clear glass, and an empty room open to the river',
+  ESRiver1: 'Closed curtains towards the river',
+  ESRiver2: 'Closed curtains towards the river',
   ESRiver3: 'The far side of the Herbst furniture display',
   ESRiver4: 'The Paul Dumas fabrics seen through the rear window',
-  ESRiver5: 'A bare room with one silver cocktail shaker by Puiforcat in a glass case',
+  ESRiver5: 'Closed curtains towards the river',
   ESRiver6: 'Francis Jourdain’s ceramics on stepped iron shelves',
-  ESRiver7: 'The D.I.M. table and cabinet, with the avenue beyond',
+  ESRiver7: 'The empty D.I.M. room, with the avenue beyond',
   ESStreet1: 'The three projecting vitrines of L’Acropole',
-  ESStreet2: 'Pairs of gloves below the three ALEXANDRE signs',
+  ESStreet2:
+    'Embroidered gauntlets, gloves and bags behind beaten iron, below the three ALEXANDRE signs',
   ESStreet3: 'René Herbst’s furniture and recessed entrance',
   ESStreet4: 'Printed furnishing fabrics behind folded glass',
   ESStreet5: 'Shoe silhouettes around a small recessed case',
-  ESStreet6: 'An empty room behind clear glass',
-  ESStreet7: 'The D.I.M. tub chairs, with the river beyond',
-  WNEnd1: 'A bare room with one plate of an ermine jacket, 1924, in a narrow case',
+  ESStreet6: 'Closed curtains behind clear glass',
+  ESStreet7: 'The empty D.I.M. room, with the river beyond',
+  WNEnd1: 'Closed curtains behind clear glass',
   WNEnd2: 'A tapered central light between a dark coat and folded samples',
-  WNEnd3: 'A bare room with Puiforcat’s silver service of 1925 on dark felt in a glass case',
-  WNEnd4: 'A bare room with one case of Lalique glass: two vases and two wine glasses of 1925',
-  WNRiver1: 'A bare room seen from the river, with the back of a framed print',
+  WNEnd3: 'Closed curtains behind clear glass',
+  WNEnd4: 'Closed curtains behind clear glass',
+  WNRiver1: 'Closed curtains towards the river',
   WNRiver2: 'A vertical leather goods sign beside recessed bag shelves and printed cloth',
-  WNRiver3:
-    'A bare room, open to the avenue behind it, with four fashion plates of 1924 and 1925 in a table case',
-  WNRiver4: 'A bare room with two almanac plates, Papillons and L’Oiseau chéri, in a frame',
-  WNRiver5:
-    'A bare room, open to the avenue behind it, with an etching of La Rochelle and an engraving of the rue Royale',
+  WNRiver3: 'Closed curtains towards the river',
+  WNRiver4: 'Closed curtains towards the river',
+  WNRiver5: 'Closed curtains towards the river',
   WNRiver6: 'A long dark coat beside the view through to the avenue',
-  WNRiver7: 'An empty room, open to the avenue behind it',
-  WNStreet1:
-    'A bare room, open to the river behind it, with prints by Laboureur and Maurice Denis in a frame',
+  WNRiver7: 'Closed curtains towards the river',
+  WNStreet1: 'Closed curtains behind clear glass',
   WNStreet2: 'Stacked names beside geometric textiles, pleated skirts and leather goods',
-  WNStreet3:
-    'A bare room, open to the river behind it, with three plates of the Gazette du bon ton in a table case',
+  WNStreet3: 'Closed curtains behind a white grid',
   WNStreet4: 'The photographed GIMEL lettering and curtained door',
-  WNStreet5:
-    'A dark divided front below the projecting shade, and a bare room behind it, with two engravings of Paris life in a table case',
+  WNStreet5: 'A dark divided front below the projecting shade, with dark closed curtains behind it',
   WNStreet6: 'A white fur cape and a dark coat with a deep fur hem, either side of the wrought MAX sign',
-  WNStreet7: 'An empty room, open to the river behind it',
+  WNStreet7: 'Closed curtains behind clear glass',
   WSEnd1: 'Dresses behind Lina Mouton’s ironwork',
   WSEnd2: 'Mme Pangon’s batik lettering above diamond ironwork',
-  WSEnd3: 'A bare room with two framed plates of coats by Poiret, 1920 and 1921',
-  WSEnd4:
-    'The Redfern canvas shade above a bare room with two plates of evening dresses in a table case',
-  WSRiver1: 'An empty room behind clear glass',
+  WSEnd3: 'Closed curtains behind clear glass',
+  WSEnd4: 'The Redfern canvas shade above three curtained lights',
+  WSRiver1: 'Closed curtains towards the river',
   WSRiver2:
-    'A white front with cut corners and the name René across the glass, and an empty room behind it',
-  WSRiver3: 'A divided front with an empty room behind it',
-  WSRiver4: 'A pale front, and behind it the backs of three Lyon silks over a rail',
+    'A white front with cut corners and the name René across the glass, a white cloth drawn back, and closed curtains behind it',
+  WSRiver3: 'A divided front with closed curtains behind it',
+  WSRiver4: 'A pale front with closed curtains behind it',
   WSRiver5:
-    'A bare room, open to the avenue behind it, with one framed poster of 1920 printed by Devambez',
-  WSRiver6: 'A bare room seen from the river, with the back of a frame',
-  WSRiver7: 'An empty room, open to the avenue behind it',
-  WSStreet7: 'An empty room, open to the river behind it',
+    'The name DEVAMBEZ over divided lights, a hanging cloth on the left, and closed curtains behind it',
+  WSRiver6: 'Closed curtains towards the river',
+  WSRiver7: 'Closed curtains towards the river',
+  WSStreet7: 'Closed curtains behind clear glass',
   WSStreet1: 'Becker’s name down the slanted pane, and the figure in a cut-out cape',
   WSStreet2: 'A recessed walk between small display cases',
   WSStreet3: 'A piano and its placard under the Pleyel sign',
-  WSStreet4: 'A cut white front, and behind it three Lyon silks of 1919 over a rail',
-  WSStreet5: 'A pale head with a dark square, and behind it three photographs by Atget in a frame',
-  WSStreet6: 'A bare room below the projecting shade, with two plates of hats of 1920 in a frame',
+  WSStreet4: 'A cut white front with closed curtains behind it',
+  WSStreet5: 'A pale head with a dark square, above dark closed curtains',
+  WSStreet6: 'Closed curtains below the projecting shade',
 }
 
 // Link a photograph only when it bears directly on this view.
@@ -117,13 +112,16 @@ export const localViews: Record<string, string> = {
   WSEnd1: 'A47154',
 }
 
+const inferred =
+  'No photograph shows the inside of this shop, so its curtains are closed. The curtains are inferred.'
 export const discrepancies: Record<string, string> = {
+  ...Object.fromEntries(Object.keys(closedBays).map((key) => [key, inferred])),
   WSEnd3:
     'Look for the reversed coat-shop sign reflected in the upper glass of the opposite Pangon window. No photograph shows the shop itself.',
   WNEnd2:
     'The report photograph shows the Jungmann name and a tapered central light. The adjacent wording is unclear. The coat, fittings and folds are estimates.',
   ENRiver2:
-    'The name and front follow a colour plate. The grille, stands and table are the ones published from this shop in 1925. Their places in the room, the wall lights, the chandelier and the colours are estimates.',
+    'The name and front follow a colour plate. The grille, stands and table are the ones published from this shop in 1925. Their places in the room and the colours are estimates.',
   ENRiver3:
     'Plan V lists the partnership at 13. The river side remains uncertain. The doorway, enamel panels and display follow plate XVII. The colours are estimates.',
   WSStreet7:
@@ -131,9 +129,9 @@ export const discrepancies: Record<string, string> = {
   WSRiver7:
     'A73764X shows a low scallop and a glazed light between the two piers. Nothing behind the glass can be read.',
   WSEnd4:
-    'The Lambert garden photographs show the awning and its name. Its precise position and the contents of the window are uncertain, so the shop stands empty.',
+    'The Lambert garden photographs show the awning and its name. Its precise position and the contents of the window are uncertain, so its curtains are closed.',
   ESEnd4:
-    'The April procession shows the frame and the name. The postcard adds the door, the riser and the shade. The furniture and colours are estimates.',
+    'The April procession shows the frame and the name. The postcard adds the door, the riser and the shade. Neither shows what stood inside, so the room is empty. The colours are estimates.',
   ENStreet3:
     'Plan V assigns this address to Dupeyron and Société française des fers émaillés. No photograph identifies the avenue front.',
   WNStreet4:

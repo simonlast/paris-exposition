@@ -8,6 +8,21 @@ export const squeezing = `
    vec3 expand(vec3 c){return c/max(.02,1.-grey(c));}
 `
 
+// How much of a pixel is taken from this frame alone. A pixel that hardly moves
+// keeps most of the frames before, or thin things sparkle. One that moves fast
+// takes nothing from them: they no longer fit, and would smear.
+export const freshness = `
+   uniform highp mat4 back;uniform float rest;
+   vec3 cameFrom(vec2 at,float z){
+    vec4 was=back*vec4(at*2.-1.,z*2.-1.,1.);
+    return vec3(was.xy/was.w*.5+.5,was.w);
+   }
+   float freshly(vec2 moved){
+    float far=length(moved);
+    return max(rest,.16+.54*smoothstep(.3,2.5,far)+.3*smoothstep(2.5,7.,far));
+   }
+`
+
 // Leaves, blades of grass and window bars thinner than a pixel light up and go
 // out as the eye moves. The scene stands still, so the depth of a pixel tells
 // where it was in the frame before. Blend with what was seen there.
@@ -27,6 +42,9 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
     // From this frame's clip space to that of the last one.
     back: { value: new T.Matrix4() },
     fresh: { value: 1 },
+    // The least that is taken from this frame. A view at rest is clean by
+    // itself, so it settles within a few frames.
+    rest: { value: 0 },
   }
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -37,8 +55,9 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 st;uniform sampler2D frame,past;uniform highp sampler2D zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;
-   uniform highp mat4 back;uniform float fresh;
+   uniform float fresh;
    ${squeezing}
+   ${freshness}
    // A sharp cubic in five reads. A plain one blurs a little more each frame.
    vec3 seen(vec2 u,vec2 size){
     vec2 p=u*size,c=floor(p-.5)+.5,f=p-c;
@@ -67,9 +86,10 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
      sum+=c;square+=c*c;
      z=min(z,texelFetch(zBuffer,p,0).x);
     }
-    vec4 was=back*vec4(st*2.-1.,z*2.-1.,1.);
-    vec2 u=was.xy/was.w*.5+.5;
-    if(was.w<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
+    vec3 was=cameFrom(st,z);
+    vec2 u=was.xy;
+    float part=freshly((u-st)*vec2(last+1));
+    if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
     vec3 mean=sum/9.,spread=sqrt(max(vec3(0.),square/9.-mean*mean))*1.25;
@@ -78,7 +98,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
     vec3 away=(old-mean)/max(spread,vec3(1e-4));
     old=mean+(old-mean)/max(1.,max(away.x<0.?-away.x:away.x,max(abs(away.y),abs(away.z))));
     float held=clamp(textureLod(past,u,0.).a,dim-.35,dim+.35);
-    gl_FragColor=vec4(expand(mix(old,here,.16)),mix(held,dim,.16));
+    gl_FragColor=vec4(expand(mix(old,here,part)),mix(held,dim,part));
    }`,
     }),
   )
@@ -93,6 +113,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
   let known = false,
     crisp = 0
   return {
+    uniforms: { back: uniforms.back, rest: uniforms.rest },
     // Forget the past, after a photograph or any other cut.
     reset: () => (known = false),
     crisp: () => crisp,
@@ -115,12 +136,13 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
         .premultiply(before)
       uniforms.past.value = past.texture
       uniforms.fresh.value = Number(!known)
+      uniforms.rest.value = before.equals(view) ? 0.5 : 0
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.
       // Neither is the first one after a cut.
       if (!known || crisp < 0.02) crisp = 0
-      crisp = known && !before.equals(view) ? sharpen : crisp * 0.85
+      crisp = known && !before.equals(view) ? sharpen : crisp * 0.6
       before.copy(view)
       eye.copy(camera.position)
       facing.copy(camera.quaternion)

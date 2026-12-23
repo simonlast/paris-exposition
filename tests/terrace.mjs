@@ -74,7 +74,14 @@ export function checkNortheast(first, { walkable, standHeight }, mesh) {
     assert.ok(hit?.object === mesh, 'Unsupported cheek at ' + u + ': ' + hit?.object.name)
   }
   // Nearer the river the low platform runs on under the terraces of the Japanese
-  // restaurant and Austria, and ends at a wall.
-  const across = first(site(28, 6, -3), site(112, 6, -3))
-  assert.ok(across && across.distance > 60, 'Low platform shut at ' + across?.distance + ' m: ' + across?.object.name)
+  // restaurant and Austria, and in the open to its end at 144.5 m (A-145_0002).
+  const across = first(site(28, 6, -3), site(143, 6, -3))
+  assert.ok(!across, 'Low platform shut at ' + across?.distance + ' m: ' + across?.object.name)
+  for (const [u, floor] of [
+    [80, true],
+    [112, true],
+    [143, true],
+    [146, false],
+  ])
+    assert.equal(!!first(site(u, 6, -5), site(u, 6, -6.3)), floor, 'Low platform at ' + u)
 }

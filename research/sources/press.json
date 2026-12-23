@@ -579,7 +579,13 @@
   ],
   "image": "photos/archive/poster-bonfils.jpg",
   "files": [
-   "poster.jpg"
+   "poster.jpg",
+   "icons/16.png",
+   "icons/32.png",
+   "icons/48.png",
+   "icons/180.png",
+   "icons/192.png",
+   "icons/512.png"
   ]
  },
  "poster-bourdelle": {

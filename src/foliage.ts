@@ -69,6 +69,10 @@ export type Planting = {
   fir?: boolean
   // A young poplar with boughs nearly to the ground, see `poplar` in gardens.ts.
   poplar?: boolean
+  // The forked chestnut of the architects' club, grown limb by limb from A45607S.
+  forked?: boolean
+  // A photograph shows its boughs over the house beside it, so nobody cuts it back.
+  seen?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
   lift?: number
   // Inside closed canopy, where other crowns hide most of this one.
@@ -87,10 +91,12 @@ export const treeForm = ({
   fir,
   elm,
   poplar,
+  forked,
 }: Pick<
   Planting,
-  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar'
+  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked'
 >) => {
+  if (forked) return 9
   if (poplar) return 8
   if (fir) return 7
   if (clipped) return 6
@@ -159,8 +165,8 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       // where a few millimetres can carry a whole leaf across the sky.
       float bendWave=.026+.009*sin(phase*3.8+world.y);
       float flutter=.003*sin(7.3*summerTime+world.z*4.2);
-      float sway=smoothstep(0.,.7,summerTime)*gust*(bendWave+flutter);
-      vec3 drift=vec3(-.93,.23*sin(world.x*3.+phase*5.),.36)*sway*bend.w;
+      float sway=.4*smoothstep(0.,.7,summerTime)*gust*(bendWave+flutter);
+      vec3 drift=vec3(.93,.23*sin(world.x*3.+phase*5.),-.36)*sway*bend.w;
       mat3 m=mat3(instanceMatrix);
       #ifdef DETAILS
         // Rotating a shoot inside a non-uniformly scaled tree shears its basis.
@@ -358,11 +364,11 @@ export function grove(
   // The sky and geometry tools plant no grown trees.
   if (grown.length) treeFeet(scene, trees, dug)
   const showGardens = plantGardens(scene, plants, clock)
-  const matrixOf = ({ x, z, height, width, angle, lean, wall, lift = 0 }: Planting) => {
+  const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, lift = 0 }: Planting) => {
     const h = treeScale(height)
     const matrix = new T.Matrix4()
       .makeRotationY(angle)
-      .scale(new T.Vector3(h * width, h, h * width * (wall ? 1 : treeDepth(angle))))
+      .scale(new T.Vector3(h * width, h, h * width * (wall || forked ? 1 : treeDepth(angle))))
     if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
     return matrix.setPosition(x, lift, z)
   }

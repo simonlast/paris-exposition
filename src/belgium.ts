@@ -1,3 +1,4 @@
+import { mast } from './flags/mast.ts'
 import * as T from 'three'
 import { belgianCrown } from './belgianCrown.ts'
 import { belgianGround } from './belgianGround.ts'
@@ -93,10 +94,8 @@ function portico(floor: number) {
       const x = from + 0.16 + ((wide - 0.32) * k) / (teeth - 1)
       span(x - 0.155, x + 0.155, 8.76, 8.96, 0.03, wall - 0.1, cap)
     }
-    // No photograph shows a leaf in these openings, only darkness. The doors
-    // stood open on a lobby, which belgianCrown.ts closes further in.
-    for (const s of both) box(mid + s * half * 0.98, floor, -2.04, 0.07, inner - floor, 0.14, iron)
-    box(mid, inner - 0.08, -2.04, 2 * half, 0.08, 0.14, iron)
+    // No photograph shows a leaf or a frame in these openings, only darkness.
+    // belgianCrown.ts closes them further in.
   }
   span(-edge, edge, 0, floor, -2.6, -4.9, 0xa39b8e)
   // Ceiling of the porch, then the cornice that passes behind the pilasters
@@ -247,17 +246,23 @@ function tallLight(x: number, z: number, posts = false) {
   }
   box(x, y - 0.13, out - 0.06, 0.13, 0.13, 0.1, iron)
 }
-// Flag furled round a tall pole, as on both dates.
+// A long flag, limp beside a tall pole, as on both dates (A47136S, A48040S). It is
+// nearly black there: in still air the black at the pole covers the other two.
 function flag(x: number, y: number, z: number) {
   drum(x, y, z, 0.3, 0.12, cap, 12)
   drum(x, y + 0.12, z, 0.2, 0.34, bed, 10, 0.7)
-  drum(x, y + 0.4, z, 0.055, 2.3, 0x4a4540, 8)
-  for (const [from, h, r, taper, off] of [
-    [2.5, 1.9, 0.09, 2, 0.03],
-    [4.4, 2, 0.18, 0.72, 0.05],
-    [6.4, 2.1, 0.13, 0.2, 0.02],
-  ])
-    drum(x + off, y + from, z - off, r, h, 0x37322f, 9, taper)
+  mast(
+    { height: 7.5, foot: 0.06, tip: 0.035, colour: 0x4a4540, end: 'ball', cleat: 1.2 },
+    x,
+    y + 0.4,
+    z,
+    {
+      kind: 'limp',
+      design: 'belgium',
+      drop: 0.08,
+      begin: x > 0 ? 18.6 : 27.4,
+    },
+  )
 }
 // Lower block between the hall and the galleries, with two rows of pierced
 // ornament on the side.

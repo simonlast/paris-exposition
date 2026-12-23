@@ -71,7 +71,7 @@ export function life() {
     // between the boughs, and the thin one shows its stem.
     if (plant === 'conifer') {
       const h = top - soil + y
-      grow('plume', [
+      grow('falseCypress', [
         {
           x,
           y: soil,
@@ -82,7 +82,7 @@ export function life() {
         },
       ])
     } else if (plant === 'fir')
-      grow('plume', [{ x, y: soil, z, size: 0.36, height: (top - soil + y) / 6, turn: x * 7 + z }])
+      grow('falseCypress', [{ x, y: soil, z, size: 0.34, height: (top - soil + y) / 6, turn: x * 7 + z }])
     else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {
@@ -126,7 +126,7 @@ export function life() {
       0xffffff,
       k.facing - 180,
     )
-  // On the terrace beside the porch of Belgium, A47136S.
-  relief('life-bench', whiteBench, 22.7, 0.02, -140, 1, 1, 1, 0xffffff, 90)
+  // At both ends of the terrace of Belgium, turned to each other, A47136S.
+  relief('life-bench', whiteBench, 20.9, 0.7, -138.2, 1, 1, 1, 0xffffff, -6)
   relief('life-bench', whiteBench, 21.75, 0.7, -119.7, 1, 1, 1, 0xffffff, 174)
 }

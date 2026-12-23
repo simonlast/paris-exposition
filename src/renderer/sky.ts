@@ -56,6 +56,15 @@ export function skyChart(panorama: T.Texture) {
   }
 }
 
+// How far the clouds have moved, in heights of the cloud layer. A closed path
+// round the scan's own place avoids a reset or a visible change of direction.
+export function cloudDrift(seconds: number): [number, number] {
+  const t = (seconds * Math.PI) / 240
+  return [0.2 * Math.sin(t), 0.09 * Math.sin(2 * t)]
+}
+// Cosines from the sun between which the clouds come to rest.
+export const stay = [-0.5, 1]
+
 // airLight supplies the horizon, solar direction and cloud cover. The dome
 // uses screen derivatives. Glossy receivers supply their angular filter.
 export const skyRadiance = `
@@ -67,8 +76,10 @@ export const skyRadiance = `
    vec3 skyScan(vec3 d,vec2 fit,float side,float level){
      float cosine=clamp(dot(d,solarDirection),0.,1.);
      // At cloud height an equal horizontal displacement subtends a
-     // smaller angle towards the horizon. Leave the solar core stationary.
-     vec2 drift=phase*(1.-smoothstep(.80,.995,cosine));
+     // smaller angle towards the horizon. The glow in the scan must stay on
+     // the sun, so the clouds beside it stay too. They gain speed over most
+     // of the sky: over a narrow ring they are drawn out into streaks.
+     vec2 drift=phase*(1.-smoothstep(${stay[0].toFixed(2)},${stay[1].toFixed(2)},dot(d,solarDirection)));
      float scale=mix(1.,fit.y,smoothstep(.24,.985,cosine));
      vec3 ray=vec3(d.x,max(0.,d.y)*scale,d.z);
      ray.xz+=drift*ray.y;
@@ -209,9 +220,7 @@ export function skyDome(
     scene.environmentRotation.y = rotation
   }
   function advance(seconds: number) {
-    // A continuous closed path avoids a reset or a visible change of direction.
-    const t = (seconds * Math.PI) / 240
-    uniforms.phase.value.set(0.235 * Math.sin(t), 0.186 * (Math.cos(t) - 1))
+    uniforms.phase.value.set(...cloudDrift(seconds))
   }
   return { align, advance, held }
 }

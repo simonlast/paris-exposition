@@ -98,7 +98,7 @@ export const matches: Match[] = [
   {
     id: 'A73764X',
     near: 4,
-    ev: -0.57,
+    ev: 0.6,
     shadowTarget: [0, 10],
     name: 'Invalides',
     x: -225,
@@ -145,7 +145,7 @@ export const matches: Match[] = [
   },
   {
     id: 'A45587S',
-    ev: 1,
+    ev: 0.9,
     name: 'Pomone · garden',
     x: 36.7898,
     z: 149.8068,
@@ -214,7 +214,7 @@ export function departureHeight(m: Match) {
 // counts from the tread and beside a kerb from a softened slope, so find the one that puts the eye where the lens was.
 function standpoint({ x, z, eye }: Match) {
   const lens = eye + groundHeight(x, z)
-  if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.1) return eye
+  if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.02) return eye
   let low = eye - 1,
     high = eye + 8
   for (let i = 0; i < 40; i++) {

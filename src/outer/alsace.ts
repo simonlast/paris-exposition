@@ -1,7 +1,9 @@
 import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
-import { bush, climber, grassPlot, ledge, mound, pier, sow } from '../gardens.ts'
-import { shrub } from './shrub.ts'
+import { grow, type Seedling } from '../bedding.ts'
+import { clippedBlock, heap, shaggyRim, woodbineWall } from '../flowerBeds.ts'
+import { dice, grassPlot } from '../gardens.ts'
+import { group } from '../kit.ts'
 import { alsaceStairs, court } from './plan.ts'
 
 // Maison d'Alsace by Haug, plot 119 of the scene. Metres in the house's own frame:
@@ -11,7 +13,7 @@ import { alsaceStairs, court } from './plan.ts'
 // air photographs. See research/atlas/alsace.md.
 const ochre = 0xdacdaa
 const pale = 0xe9dfc6
-const white = 0xf0ece0
+const white = 0xe3dfd4
 const cement = 0xc4c3ba
 const boards = 0xd9d2c0
 const zinc = 0x8d918e
@@ -1205,7 +1207,7 @@ export function alsace(f = new Form(119)) {
     basket(f, s * hoop.x, hoop.y, -0.14)
   }
   greatWindow(f, xw, thick)
-  for (const x of [-4.3, -2.76, 2.12, 3.66]) corbel(f, x)
+  for (const x of [-4.3, -2.76, 2.12, 3.84]) corbel(f, x)
 
   // Pent roof over the gateway, on a boarded soffit.
   const low = { y: 3.93, z: 0.62 },
@@ -1401,13 +1403,6 @@ export function alsace(f = new Form(119)) {
     [4.9, 6.3, 1.05],
   ])
     f.box((l + r) / 2, 0, d / 2, r - l, 0.035, d)
-  for (const [x, z, w, h] of [
-    [-4.75, 0.47, 0.84, 1.18],
-    [-2.12, 0.47, 0.88, 1.16],
-    [2.25, 0.47, 0.8, 1.14],
-    [4.65, 0.5, 0.95, 1.2],
-  ])
-    shrub(f, { x, z, rx: w * 0.44, rz: w * 0.42, h, square: 3.3, crown: 0.32, leaf: 0.055 })
   lamp(f, 0.08, 5.38)
   chair(f, -5.35, 2.05, 205)
   chair(f, 6.35, 2.3, 170)
@@ -1624,114 +1619,203 @@ function panelling(f: Form, length: number) {
 
 // July colours of the beds, read from A45704S and A45706S.
 const beds = {
-  pink: [0xe3a3ad, 0xf0cfcd, 0xd88b98, 0xeab9bb, 0xf3e3dc],
-  scarlet: [0xc0402c, 0xd05a38, 0xb8372a, 0xe9e2da],
-  mixed: [0xe0b040, 0xf0ead8, 0xc85a38, 0xe8c96a, 0xefe9dc],
+  pink: [0xecb4b6, 0xf3d6d1, 0xe3a0a4, 0xefc6c4, 0xf5e6de],
+  scarlet: [0xc0402c, 0xd05a38, 0xb8372a, 0xc94a34],
+  yellow: [0xe3b52e, 0xeac648, 0xd9a626],
 }
-// Everything that grows on and round the house in July 1925 (A45704S, A45706S).
+// Red and white pelargoniums, tall and loose, with ivy-leaved ones that trail
+// over the board. A45706S and A48013.
+const at = (x: number, z: number, turn: number, draw: () => void) => group(x, 0, z, turn, draw)
+function windowBox(x: number, y: number, z: number, long: number, seed: number) {
+  const r = dice(seed, x)
+  const tall: Seedling[] = [],
+    trail: Seedling[] = []
+  const n = Math.max(3, Math.round(long / 0.21))
+  for (let i = 0; i < n; i++) {
+    const u = ((i + 0.15 + 0.7 * r()) / n - 0.5) * long
+    // Some plants have done better than others.
+    const vigour = 0.5 + 0.5 * Math.sin(2.3 * u + seed)
+    tall.push({
+      x: x + u,
+      y: y - 0.03,
+      z: z + 0.09 * (r() - 0.5),
+      size: 0.72 + 0.16 * r(),
+      height: 0.62 + 0.34 * vigour + 0.2 * r(),
+      turn: 6.3 * r(),
+      tilt: new Vector3(0.5 * (r() - 0.5), 1, 0.1 + 0.3 * r()).normalize(),
+      colour: [0xb9402c, 0xc4513a, 0xeee6dc, 0xad3527, 0xb9402c][Math.floor(5 * r())],
+    })
+    for (let k = 0; k < 2; k++)
+      if (r() < 0.45 + 0.4 * vigour)
+        trail.push({
+          x: x + ((i + r()) / n - 0.5) * long,
+          y: y + 0.01 - 0.1 * r() * vigour,
+          z: z + 0.1 + 0.05 * r(),
+          size: 0.62 + 0.3 * r(),
+          height: 0.75 + 0.45 * vigour,
+          turn: 6.3 * r(),
+          tilt: new Vector3(0.9 * (r() - 0.5), 0.7 - 1.1 * vigour * r(), 1).normalize(),
+          colour: [0xe9dfe0, 0xc9604a, 0xe6c3c4][Math.floor(3 * r())],
+        })
+  }
+  // One long shoot hangs out past the end, as at the left of A48013.
+  trail.push({ x: x + 0.52 * long, y: y - 0.02, z: z + 0.05, size: 0.7, height: 1.1, turn: seed, tilt: new Vector3(1, 0.2, 0.35).normalize(), colour: 0xe9dfe0 })
+  grow('pelargonium', tall)
+  grow('ivyGeranium', trail)
+}
+// Everything that grows on and round the house. The flowers are those of July
+// (A45704S, A45706S); the creeper, the height of the beds and the long grass are
+// those of September (A48012, A48013), when the planting was at its fullest.
 export function alsaceGarden() {
-  // Red and white pelargoniums in the window boxes.
   for (const x of [wing.south, wing.north]) {
-    ledge(x, 4.76, 0.4, 3.2, { depth: 0.22, rise: 0.34, drop: 0.22, flowers: 'scarlet', bloom: 0.75 })
-    ledge(x, 9.2, 0.38, 1.95, { depth: 0.2, rise: 0.34, drop: 0.2, flowers: 'scarlet', bloom: 0.5 })
+    windowBox(x, 4.76, 0.4, 3.15, 3 + x)
+    windowBox(x, 9.2, 0.38, 1.9, 5 + x)
   }
   for (const s of [-1, 1])
     for (const [x, y] of [
       [2.12, 2.03],
       [2.83, 2.77],
     ])
-      ledge(s * x, y, alsaceStairs.far - 0.13, 0.66, {
-        depth: 0.26,
-        rise: 0.36,
-        drop: 0.24,
-        flowers: 'scarlet',
-        bloom: 0.8,
-      })
-  // Virginia creeper in single strands up to the brackets, as far as it had grown by
-  // September (A48012). In July it was about half as high.
-  for (const [x, w, h, cover] of [
-    [-9.15, 0.5, 2.9, 0.38],
-    [-5.0, 0.32, 2.7, 0.62],
-    [-4.35, 0.3, 3.95, 0.7],
-    [-2.72, 0.36, 3.95, 0.75],
-    [-2.2, 0.26, 2.9, 0.66],
-    [2.15, 0.36, 3.95, 0.75],
-    [2.7, 0.24, 2.9, 0.66],
-    [3.75, 0.32, 3.95, 0.72],
-    [4.3, 0.3, 2.8, 0.66],
+      windowBox(s * x, y, alsaceStairs.far - 0.13, 0.62, 7 + s + x)
+  // Virginia creeper. Strands run up to the brackets, thickest beside the gate.
+  for (const [i, [x, w, h]] of (
+    [
+      [-9.3, 0.34, 2.1],
+      [-5.05, 0.44, 3.84],
+      [-4.3, 0.26, 3.0],
+      [-2.75, 0.3, 3.84],
+      [-2.25, 0.36, 3.84],
+      [2.1, 0.3, 3.84],
+      [2.62, 0.24, 3.84],
+      [3.62, 0.2, 2.1],
+      [4.08, 0.42, 3.9],
+      [4.52, 0.22, 3.84],
+    ] as const
+  ).entries())
+    woodbineWall(x, 0.05, 0.005, w, h, 11 + 7 * i)
+  // It has spread over the foot of the wall under the ovals.
+  for (const [x, w] of [
+    [-3.5, 1.1],
+    [3.3, 1.2],
   ])
-    climber(x, 0.05, 0.0, w, h, cover)
-  pier(9.21, 0.05, -0.31, 0.64, 2.9, 0.6)
-  for (const [x, z, r, h] of [
-    [-9.0, 0.55, 0.62, 1.35],
-    [-8.2, 0.45, 0.4, 0.8],
-    [-4.0, 0.62, 0.45, 0.7],
-    [-2.6, 0.75, 0.42, 0.68],
-    [2.75, 0.7, 0.42, 0.72],
-    [5.35, 0.62, 0.5, 0.74],
-    [6.0, 0.55, 0.45, 0.6],
+    woodbineWall(x, 0.1, 0.01, w, 1.05, 90 + x, { full: 0.6 })
+  // On the side of the porch.
+  at(4.72, 0, 90, () => {
+    woodbineWall(0.12, 0.05, 0, 0.16, 1.6, 31)
+    woodbineWall(0.75, 0.05, 0, 0.3, 2.6, 32)
+  })
+  // The pillar: one side covered up to the bracket but for a gap at knee height,
+  // the next with a few shoots.
+  at(9.27, -0.27, 0, () => {
+    woodbineWall(-0.09, 0.05, 0.275, 0.36, 2.75, 41, { bare: [0.3, 0.46] })
+    at(0, 0, 90, () => woodbineWall(0.02, 1.35, 0.255, 0.26, 0.85, 42))
+    at(0, 0, -90, () => woodbineWall(0.08, 0.05, 0.255, 0.26, 2.2, 43, { bare: [0.3, 0.5] }))
+  })
+  // Clipped blocks by the wall, and loose shrubs of the same kind before them.
+  for (const [i, [x, z, w, d, h]] of (
+    [
+      [-9.05, 0.42, 0.9, 0.6, 1.25],
+      [-4.75, 0.45, 0.84, 0.66, 1.18],
+      [-2.12, 0.45, 0.88, 0.66, 1.16],
+      [2.25, 0.45, 0.8, 0.64, 1.14],
+      [4.75, 0.48, 1.3, 0.7, 1.2],
+    ] as const
+  ).entries())
+    clippedBlock(x, z, w, d, h, 51 + i)
+  for (const [x, z, w, d, tall] of [
+    [-9.0, 1.0, 1.3, 0.7, 2.2],
+    [-4.4, 1.02, 1.3, 0.7, 2.0],
+    [-2.25, 1.0, 0.85, 0.6, 1.9],
+    [2.45, 1.0, 0.95, 0.6, 2.0],
+    [5.4, 1.0, 1.5, 0.72, 2.25],
   ])
-    bush(x, z, r, h)
-  const plot = (l: number, r: number, inner: number, outerEdge: number, blooms: keyof typeof beds) => {
-    // Rows from the wall forwards: tall pink heads, then a low yellow and grey edging.
-    const spots: Parameters<typeof sow>[1] = []
-    const edge: Parameters<typeof sow>[1] = []
-    let k = 0
-    const dice = () => {
-      k = (k * 7919 + 104729) % 65521
-      return k / 65521
-    }
-    for (let x = l; x < r; x += 0.21)
-      for (let z = inner; z < outerEdge - 0.22; z += 0.2) {
-        const list = beds[blooms]
-        spots.push([
-          x + 0.16 * (dice() - 0.5),
-          0.03,
-          z + 0.16 * (dice() - 0.5),
-          0.8 + 0.45 * dice(),
-          list[Math.floor(dice() * list.length)],
-        ])
-      }
-    for (let x = l; x < r; x += 0.13)
-      edge.push([x, 0.03, outerEdge - 0.12 + 0.05 * (dice() - 0.5), 0.5 + 0.2 * dice()])
-    sow('geranium', spots)
-    sow('daisy', edge)
-  }
-  plot(-8.6, -5.2, 0.3, 1.2, 'pink')
-  plot(-3.6, -2.55, 0.5, 1.45, 'scarlet')
-  plot(2.9, 4.2, 0.35, 1.25, 'mixed')
-  mound(9.21, 0.15, 0.42, { y: 0.02, rim: 0.12, rise: 0.22, flowers: 'salmon' })
+    // Two or three domes that run into each other.
+    for (const [u, v, k, h] of [
+      [-0.24, 0.02, 0.66, 1],
+      [0.26, 0.08, 0.6, 0.86],
+      [0.02, -0.12, 0.7, 1.12],
+    ])
+      heap('bigleaf', x + u * w, z + v * d, k * w, 0.95 * d, { tall: h * tall * 1.12, size: 1.25, step: 0.16, dome: 0.62, power: 2.2, lean: 1.1, wave: 0.1 })
+  // Pink pelargoniums under the great window, up to its sill.
+  const loose = { power: 7, lean: 0.35, step: 0.185 }
+  heap('carpet', -6.7, 0.78, 3.7, 0.5, { ...loose, y: 0.22, tall: 1.35, size: 1.2, colours: beds.pink, dome: 0.12 })
+  // Scarlet ones with pale leaves beside the gate and beyond it.
+  // Behind them a bank of large hanging leaves reaches the sill (A48012).
+  heap('bankleaf', -6.7, 0.42, 3.9, 0.6, { tall: 1.75, size: 1.5, step: 0.21, dome: 0.2, power: 6, lean: 0.6, wave: 0.14 })
+  heap('foliage', -6.75, 0.55, 3.6, 0.7, { ...loose, y: 0.02, tall: 1.2, size: 1.2, shade: 0.45 })
+  // Leaves close the gap below the flowers, which stand on taller plants.
+  for (const [x, w] of [
+    [-3.35, 0.95],
+    [3.75, 1.25],
+  ])
+    heap('pallid', x, 0.74, w, 0.42, { ...loose, y: 0.02, tall: 0.95, size: 1.05, shade: 0.35 })
+  heap('cream', -3.35, 0.72, 0.95, 0.6, { ...loose, y: 0.2, tall: 1.35, size: 1.15, colours: beds.scarlet, dome: 0.15 })
+  heap('cream', 3.75, 0.72, 1.25, 0.6, { ...loose, y: 0.2, tall: 1.35, size: 1.15, colours: [...beds.scarlet, 0xe3b52e], dome: 0.15 })
+  // Before them a low yellow daisy with fine grey leaves, and silver by the gate.
+  // Neither kind can be told from the plates.
+  heap('greyleaf', -6.75, 1.1, 3.95, 0.5, { tall: 1.45, size: 1.1, step: 0.125, dome: 0.3, lean: 0.8 })
+  heap('daisy', -6.75, 1.12, 3.8, 0.3, { tall: 0.95, size: 0.8, step: 0.34, colours: beds.yellow, dome: 0.1, lean: 0.7 })
+  heap('silver', -3.3, 1.12, 1.2, 0.26, { tall: 1, step: 0.13, dome: 0.3, lean: 0.8 })
+  heap('silver', 3.8, 1.1, 1.5, 0.26, { tall: 1, step: 0.13, dome: 0.3, lean: 0.8 })
+  // Broad leaves and a few red heads round the foot of the pillar.
+  for (const [x, z, w, d] of [
+    [9.0, 0.24, 0.95, 0.36],
+    [9.62, -0.1, 0.3, 0.7],
+  ])
+    heap('carpet', x, z, w, d, { ...loose, step: 0.17, tall: 1.3, size: 1.2, colours: beds.scarlet, dome: 0.35, lean: 0.8 })
+  heap('bigleaf', 9.1, 0.2, 0.75, 0.4, { tall: 2.1, size: 1.2, step: 0.15, dome: 0.55, power: 2.4, lean: 0.9 })
   // Strips of turf that end in a curve beside the path.
-  grassPlot(
-    'alsace-south',
+  const strips: [string, [number, number][], [number, number][]][] = [
     [
-      [-9.5, 1.2],
-      [-5, 1.24],
-      [-3.2, 1.42],
-      [-2.0, 0.95],
-      [-1.75, 1.1],
-      [-1.9, 1.55],
-      [-2.6, 1.95],
-      [-4, 1.95],
-      [-6, 1.75],
-      [-9.5, 1.7],
+      'alsace-south',
+      [
+        [-9.5, 1.1],
+        [-5, 1.14],
+        [-3.2, 1.2],
+        [-2.0, 0.95],
+      ],
+      [
+        [-1.75, 1.1],
+        [-1.9, 1.55],
+        [-2.6, 1.95],
+        [-4, 1.95],
+        [-6, 1.75],
+        [-9.5, 1.7],
+      ],
     ],
-    () => 0.055,
-  )
-  grassPlot(
-    'alsace-north',
     [
-      [1.95, 0.75],
-      [3, 1.1],
-      [4.3, 1.2],
-      [6.4, 1.05],
-      [6.9, 0.6],
-      [6.9, 1.1],
-      [6.2, 1.7],
-      [4.4, 2.05],
-      [2.7, 1.8],
-      [1.9, 1.15],
+      'alsace-north',
+      [
+        [1.95, 0.75],
+        [3, 1.05],
+        [4.3, 1.1],
+        [6.2, 1.0],
+        [6.7, 0.45],
+      ],
+      [
+        [6.95, 0.75],
+        [6.5, 1.55],
+        [4.4, 2.05],
+        [2.7, 1.8],
+        [1.9, 1.15],
+      ],
     ],
-    () => 0.055,
-  )
+    [
+      'alsace-pillar',
+      [
+        [9.95, 0.1],
+        [8.5, 0.1],
+      ],
+      [
+        [8.25, 0.35],
+        [8.55, 0.85],
+        [9.4, 1.0],
+        [10.0, 0.6],
+      ],
+    ],
+  ]
+  for (const [key, inner, outer] of strips) {
+    grassPlot(key, [...inner, ...outer], () => 0.055)
+    shaggyRim(outer, 0.05)
+  }
 }

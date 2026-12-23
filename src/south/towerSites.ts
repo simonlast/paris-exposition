@@ -30,6 +30,9 @@ export const line = {
   west: { post: -41.63, start: 307.2, wall: -45.47, body: -63.47 },
   east: { post: 39.14, start: 306.2, wall: 42.98, body: 60.98 },
 }
+// Pedestals before the wall of the eastern hall on 22 June (A45594S, A45595S): the posts
+// they stand at, their size, and how far along the wall and out of it they stand.
+export const galleryStatues = { posts: [12, 14], width: 0.52, height: 1.12, along: -0.2, out: 0.42 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
 export const runs = [
   { kind: 'hall', from: 0, to: 3 },
@@ -80,17 +83,15 @@ export const decorators = {
   figures: [
     {
       cast: 'court-garland',
-      // Only her plinth stands until she looks right from the front too.
-      ready: false,
-      x: -4.14,
-      z: 10.98,
+      x: -4.127,
+      z: 10.995,
       foot: 0.14,
-      height: 0.51,
+      height: 0.477,
       scale: 0.933,
       facing: -106,
       blocks: [
-        [0, -0.06, 1.1, 0.33],
-        [-0.15, 0.15, 0.58, 0.2],
+        [0, -0.05, 1.1, 0.349],
+        [-0.175, 0.137, 0.713, 0.175],
       ],
     },
   ],

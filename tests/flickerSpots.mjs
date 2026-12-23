@@ -9,7 +9,9 @@
 //
 // limit: the most that may be restless, in percent of the picture. Thin grass
 // against the light is the hardest, so lawns have a little more room.
-export const limits = { climb: 0.3, walk: 2 }
+// Smear is how far a fast rise is from the plain picture, trace what is left of it
+// after eight frames at rest.
+export const limits = { climb: 0.3, walk: 2, smear: 1.5, trace: 0.6 }
 export const climbs = [
   { name: 'gate', x: 0.4, z: -220, yaw: 180, heights: [6, 16, 30, 60, 90, 130, 200, 300, 430, 600] },
   { name: 'garden', x: 0, z: 300, yaw: 0, heights: [6, 16, 30, 60, 90, 130, 200, 300, 430, 600] },

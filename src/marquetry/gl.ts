@@ -2659,7 +2659,7 @@ export async function glOver(
     fenceSync() {
       submit()
       const sync = { done: false }
-      void Promise.all([...waiting, queue.onSubmittedWorkDone()]).then(() => (sync.done = true))
+      void Promise.allSettled([...waiting, queue.onSubmittedWorkDone()]).then(() => (sync.done = true))
       return sync
     },
     clientWaitSync: (x: { done: boolean }) => (x.done ? C.ALREADY_SIGNALED : C.TIMEOUT_EXPIRED),

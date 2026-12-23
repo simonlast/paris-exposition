@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { renderWith } from './joined.ts'
+import { siteOf } from './site.ts'
 
 // A stable high-resolution shadow frustum for static detail. The street-wide
 // map has ~22 mm texels, wider than the lettering and the door grille.
@@ -17,9 +18,10 @@ export function sunlight(centre: T.Vector3, extent: number, layer: number, size 
   const material = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
   const matrix = new T.Matrix4()
   const previous = new T.Vector3()
-  function update(renderer: T.WebGLRenderer, scene: T.Scene, sun: T.DirectionalLight) {
+  /** Draw it, if the light has changed or shapes have (`again`). */
+  function update(renderer: T.WebGLRenderer, scene: T.Scene, sun: T.DirectionalLight, again = false) {
     const direction = sun.position.clone().sub(sun.target.position).normalize()
-    if (previous.equals(direction)) return
+    if (!again && previous.equals(direction)) return
     camera.position.copy(centre).addScaledVector(direction, 23)
     camera.lookAt(centre)
     const oldTarget = renderer.getRenderTarget()
@@ -91,7 +93,7 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, 
           `
         #include <begin_vertex>
         vec3 N=transformNormalByInverseViewMatrix(transformedNormal,viewMatrix);
-        vec3 surface=(modelMatrix*vec4(transformed,1.)).xyz;
+        vec3 surface;${siteOf('surface', 'transformed')}
         // A bilinear comparison can reach a texel beyond its centre.
         // Project the four taps and their interpolation footprint on
         // the receiver normal. This bounds the separation required by

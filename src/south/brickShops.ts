@@ -5,7 +5,8 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Place } from '../model.ts'
-import { both, box, group, relief } from '../kit.ts'
+import { both, box, group, groundForm, relief } from '../kit.ts'
+import { grassPlot } from '../gardens.ts'
 import { fuse, hedge, painted, planting, slab, turned } from '../southKit.ts'
 import { mix } from './plumet.ts'
 import { words } from './gardenPavilions.ts'
@@ -214,10 +215,37 @@ function terrace() {
   const { west, wall, edge, east, top, tread, rise, count, garden, last } = walk
   const at = (q: number) => q - z,
     lx = (q: number) => q - x
+  const outline = (points: [number, number][]) =>
+    new T.Shape(points.map(([u, v]) => new T.Vector2(lx(u), -at(v))))
+  // No photograph looks down on the walk. The gravel at its foot goes on over it,
+  // up to a stone edge at the head of the steps.
+  const strew = (name: string, points: [number, number][]) =>
+    groundForm(
+      'brick-walk-' + name,
+      () => new T.ShapeGeometry(outline(points)).rotateX(-Math.PI / 2).translate(0, floor + 0.006, 0),
+      0xcdc8c1,
+    )
+  strew('north', [
+    [wall, north],
+    [wall, top - 0.34],
+    [east - 0.35, top - 0.34],
+    [-52.9, 233.7],
+    [-52.9, 218],
+    [edge, 218],
+    [edge, north],
+  ])
+  strew('south', [
+    [x - half, south],
+    [x - half, garden - 0.3],
+    [west - 0.3, garden - 0.3],
+    [west - 0.3, top - 0.34],
+    [wall, top - 0.34],
+    [wall, south],
+  ])
   whole('walk', () => {
     const deck = (points: [number, number][]) =>
       painted(
-        new T.ExtrudeGeometry(new T.Shape(points.map(([u, v]) => new T.Vector2(lx(u), -at(v)))), {
+        new T.ExtrudeGeometry(outline(points), {
           depth: floor,
           bevelEnabled: false,
         }).rotateX(-Math.PI / 2),
@@ -328,33 +356,25 @@ function terrace() {
   })
   for (let u = from + 0.2; u < to - 0.1; u += 0.27) whole('baluster', baluster, lx(u), y + 0.13, v)
   // Grass falls from the walk to the gardens, outside the Danish rooms.
-  whole('bank', () => {
-    const parts: T.BufferGeometry[] = []
-    for (const [a, b] of [
-      [north, 148.4],
-      [199.8, 218],
-    ]) {
-      const g = new T.PlaneGeometry(1, 1, 6, Math.ceil((b - a) * 2))
-      const p = g.attributes.position
-      for (let i = 0; i < p.count; i++) {
-        const t = p.getX(i) + 0.5,
-          q = b - (p.getY(i) + 0.5) * (b - a)
-        p.setXYZ(
-          i,
-          lx(edge + t * bank),
-          floor * (1 - t) + 0.05 * Math.sin(Math.PI * t) * (1 + Math.sin(2.1 * q)) + 0.01,
-          at(q),
-        )
-      }
-      g.computeVertexNormals()
-      parts.push(
-        painted(g, (u, _y, q) =>
-          mix(0x55613a, 0x7f8656, 0.5 + 0.28 * Math.sin(5.1 * u + 2.3 * q) + 0.22 * Math.sin(7.7 * q)),
-        ),
-      )
-    }
-    return fuse(...parts)
-  })
+  const fall = (u: number, q: number) => {
+    const t = Math.min(1, Math.max(0, (u - lx(edge)) / bank))
+    return floor * (1 - t) + 0.05 * Math.sin(Math.PI * t) * (1 + Math.sin(2.1 * q)) + 0.01
+  }
+  for (const [a, b] of [
+    [north, 148.4],
+    [199.8, 218],
+  ])
+    grassPlot(
+      'brick-bank-' + a,
+      [
+        [lx(edge), at(a)],
+        [lx(edge + bank), at(a)],
+        [lx(edge + bank), at(b)],
+        [lx(edge), at(b)],
+      ],
+      fall,
+      { fine: 0.3 },
+    )
 }
 
 export function brickShops(_p: Place) {

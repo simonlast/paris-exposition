@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { place, statue } from './sculpture.ts'
+import { siteOf } from '../renderer/site.ts'
 
 export const enum Finish {
   stone,
@@ -28,6 +29,18 @@ export class Mass {
   private frame = new T.Matrix4()
   private normals = new T.Matrix3()
   private tint = new T.Color()
+  // Small carving can go to a shape of its own, drawn only from close by.
+  fine?: Mass
+  // How much of the sky a place sees, for deep porches out of reach of the
+  // baked sky light. Takes the finished coordinates.
+  open?: (x: number, y: number, z: number) => number
+  get carving(): Mass {
+    if (!this.fine) return this
+    this.fine.frame = this.frame
+    this.fine.normals = this.normals
+    this.fine.open = this.open
+    return this.fine
+  }
 
   at(x: number, y: number, z: number, bearing: number, draw: () => void, scale = 1) {
     const previous = this.frame
@@ -54,11 +67,12 @@ export class Mass {
   ) {
     v.set(x, y, z).applyMatrix4(this.frame)
     this.p.push(v.x, v.y, v.z)
+    const sky = 255 * (this.open?.(v.x, v.y, v.z) ?? 1)
     v.set(nx, ny, nz).applyMatrix3(this.normals).normalize()
     this.n.push(v.x * 127, v.y * 127, v.z * 127, 0)
     this.uv.push(u, t)
     this.tint.setHex(color)
-    this.c.push(this.tint.r * 255, this.tint.g * 255, this.tint.b * 255, finish * 16)
+    this.c.push(this.tint.r * sky, this.tint.g * sky, this.tint.b * sky, finish * 16)
     return this.p.length / 3 - 1
   }
   quad(
@@ -261,6 +275,46 @@ export class Mass {
     }
     g.dispose()
   }
+  // The same outline laid level. Its second axis runs along z, and its foot is at y.
+  level(shape: T.Shape, y: number, high: number, color: number, scale = 1) {
+    const g = new T.ExtrudeGeometry(shape, { depth: high, bevelEnabled: false, curveSegments: 8 })
+    const { position: p, normal: n } = g.attributes
+    for (let i = 0; i < p.count; i += 3)
+      for (const k of [i, i + 2, i + 1])
+        this.index.push(
+          this.vertex(
+            p.getX(k) * scale,
+            y + p.getZ(k),
+            p.getY(k) * scale,
+            n.getX(k),
+            n.getZ(k),
+            n.getY(k),
+            p.getX(k),
+            y + p.getZ(k),
+            color,
+            Finish.stone,
+          ),
+        )
+    g.dispose()
+  }
+  // Copy a finished part to where we stand.
+  stamp(part: Mass) {
+    const first = this.p.length / 3
+    for (let i = 0; i < part.p.length; i += 3) {
+      v.set(part.p[i], part.p[i + 1], part.p[i + 2]).applyMatrix4(this.frame)
+      this.p.push(v.x, v.y, v.z)
+      const j = (i / 3) * 4,
+        sky = this.open?.(v.x, v.y, v.z) ?? 1
+      this.c.push(part.c[j] * sky, part.c[j + 1] * sky, part.c[j + 2] * sky, part.c[j + 3])
+      v.set(part.n[j], part.n[j + 1], part.n[j + 2])
+        .applyMatrix3(this.normals)
+        .normalize()
+      this.n.push(v.x * 127, v.y * 127, v.z * 127, 0)
+    }
+    for (const u of part.uv) this.uv.push(u)
+    for (const i of part.index) this.index.push(first + i)
+    if (part.fine) this.carving.stamp(part.fine)
+  }
   // A draped standing figure, with an arm raised on alternate sides.
   figure(x: number, y: number, z: number, h: number, color: number, finish = Finish.stone) {
     this.at(x, y, z, 0, () => place(this, statue(x < 0), color, finish), h)
@@ -284,11 +338,19 @@ const paint = `
   float gloss=0., metal=0.;
   float grime=noise2(vec2(vSpot.x+vSpot.z,vSpot.y*.45)*.42)*.55+noise2(vec2(vSpot.x-vSpot.z,vSpot.y*.6)*1.9)*.45;
   if(kind==0. || kind==6. || kind==8.) {
-    tint*=.70+.52*grime;
+    // Soot runs down in streaks, joints are thin and pale, and the cut face of
+    // the stone has a fine grain that is lost a few steps away.
+    float side=vSpot.x+vSpot.z;
+    float streak=noise2(vec2(side*2.6,vSpot.y*.16))*.6+noise2(vec2(side*7.,vSpot.y*.5))*.4;
+    float near=1.-smoothstep(.004,.03,max(du,dy));
+    float grain=noise2(vec2(side*31.,vSpot.y*37.)+vSpot.xz*11.)*.6+noise2(vec2(side*83.,vSpot.y*91.))*.4;
+    tint*=.76+.24*grime+.18*streak+near*.16*(grain-.5);
+    // Rain keeps the ledges pale, and soot stays on the undersides (A46137S).
+    tint*=1.+.14*max(vUp,0.)-.36*max(-vUp,0.);
     float row=floor(y/.52);
-    tint*=1.-.17*train(y/.52,0.,.06,dy/.52);
-    tint*=1.-.12*train(u/1.25+.5*mod(row,2.),0.,.025,du/1.25);
-    tint*=.95+.10*hash2(vec2(floor(u/1.25+.5*mod(row,2.)),row));
+    tint*=1.-.10*train(y/.52,0.,.03,dy/.52);
+    tint*=1.-.07*train(u/1.25+.5*mod(row,2.),0.,.012,du/1.25);
+    tint*=.965+.07*hash2(vec2(floor(u/1.25+.5*mod(row,2.)),row));
     if(kind==6.) {
       // A regular masonry front, 4.3 m bays and 5.3 m storeys.
       float c=u/4.3, l=(y-.6)/5.3;
@@ -313,7 +375,7 @@ const paint = `
     gloss=.2;
   } else if(kind==2.) {
     tint*=.80+.35*grime;
-    metal=.92; gloss=.62;
+    metal=.4; gloss=.3;
   } else if(kind==3.) {
     float bars=train(u/.62,0.,.12,du/.62)+train(y/.9,0.,.08,dy/.9);
     tint=mix(vec3(.020,.025,.028),vec3(.17,.18,.165),min(bars,1.));
@@ -346,13 +408,13 @@ export function massMaterial(name = 'monument', perMetre = 0.00062, tall = false
     s.uniforms.haze = { value: perMetre }
     s.uniforms.tall = { value: Number(tall) }
     s.vertexShader =
-      'attribute vec4 color; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
+      'attribute vec4 color; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot; varying float vUp;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n vColor=color; vMass=uv; vSpot=(modelMatrix*vec4(position,1.)).xyz;',
+        `#include <begin_vertex>\n vColor=color; vMass=uv; vUp=normal.y; ${siteOf('vSpot')}`,
       )
     s.fragmentShader =
-      'uniform float haze, tall; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
+      'uniform float haze, tall; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot; varying float vUp;\n' +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', paint)

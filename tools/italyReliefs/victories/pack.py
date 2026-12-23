@@ -26,5 +26,7 @@ for path,x0 in zip(sys.argv[1:3],(-1.675,.025)):
     new[0].append(reliefs.panel(h*1.12,CELL,*c,~N.minimum_filter(d['g'],3),23000,floor=.003))
     new[1].append(reliefs.panel(h*1.12,CELL,*c,g,2600,floor=.003))
 def join(a):
+    # from the ground the small cuts would run together into black lines
+    a=[(v,n,ao**.35,i) for v,n,ao,i in a]
     n=np.cumsum([0]+[len(p[0]) for p in a]);return tuple(np.concatenate([p[k] for p in a]) for k in range(3))+(np.concatenate([p[3]+o for p,o in zip(a,n)]),)
 parts=old();parts[2:4]=[join(a) for a in new];reliefs.write(parts)

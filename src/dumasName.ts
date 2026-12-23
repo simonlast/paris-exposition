@@ -9,7 +9,16 @@ type Point = [number, number]
 export type Stroke = { width: number; points: Point[]; closed: boolean }
 export function dumasStrokes() {
   const strokes: Stroke[] = []
+  // Each stroke slid to where it is brightest in the squared plate, across and up,
+  // in millimetres.
+  const slide = [
+    [-12, 6], [-9, 8], [-14, 6], [-10, 4], [-9, 5], [-14, 4], [-14, 2], [-11, 5], [-11, 5],
+    [-12, 4], [-10, 2], [-10, 2], [-12, 2], [-8, -2], [2, -6], [2, -4], [6, -6], [6, -2],
+    [10, -4], [10, 0], [-6, -2], [2, 0], [-2, 4], [8, 4], [4, -4], [10, 2],
+  ] // prettier-ignore
   function strip(width: number, points: Point[], closed = false) {
+    const [across, up] = slide[strokes.length]
+    points = points.map(([x, y]) => [x + across / 1000, y + up / 1000])
     strokes.push({ width, points, closed })
   }
   const tall = 0.284
@@ -27,20 +36,20 @@ export function dumasStrokes() {
       [0.035, tall - 0.035, 1],
       [0.035, foot + 0.035, 2],
     ]) {
-      for (let i = 0; i <= 4; i++) {
-        const a = (Math.PI / 2) * (start + i / 4)
+      for (let i = 0; i <= 8; i++) {
+        const a = (Math.PI / 2) * (start + i / 8)
         pts.push([x + u + 0.035 * Math.cos(a), v + 0.035 * Math.sin(a)])
       }
     }
     if (closed) strip(0.014, pts, true)
-    else if (!foot) strip(0.014, [[x, 0], ...pts.slice(0, 10), [x, tall]], true)
-    else strip(0.014, [[x, foot], ...pts.slice(0, 10), [x, tall], [x, 0]])
+    else if (!foot) strip(0.014, [[x, 0], ...pts.slice(0, 18), [x, tall]], true)
+    else strip(0.014, [[x, foot], ...pts.slice(0, 18), [x, tall], [x, 0]])
   }
   // Four narrow, sloping S strokes with a return at each end.
   function sweep(x: number, w: number) {
     const p: Point[] = []
-    for (let i = 0; i <= 7; i++) {
-      const t = Math.PI * (1 - (0.895 * i) / 7)
+    for (let i = 0; i <= 14; i++) {
+      const t = Math.PI * (1 - (0.895 * i) / 14)
       p.push([x + 0.025 + 0.025 * Math.cos(t), 0.024 - 0.024 * Math.sin(t)])
     }
     strip(0.014, [
@@ -72,7 +81,7 @@ export function dumasStrokes() {
     [1, 1],
     [0, 1],
     [0, 0],
-    [0.39, 0],
+    [1, 0],
   ])
   line(-0.953, 0.05, [
     [0, 0.62],
@@ -94,7 +103,7 @@ export function dumasStrokes() {
     [1, 1],
   ])
   sweep(-0.223, 0.175)
-  for (const x of [-0.885, -0.066, 0.445])
+  for (const x of [-0.066, 0.445])
     strip(0.022, [
       [x, 0.003],
       [x, 0.026],
@@ -358,7 +367,7 @@ export function grille(mold: Mold) {
             ([u, v]) =>
               new T.Vector3(x + pitch * (0.14 + 0.72 * u), rails[index] + 0.002 + h * v, -0.604),
           ),
-          0.0019,
+          0.0027,
           4,
         )
       }

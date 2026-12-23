@@ -39,7 +39,7 @@ Not built: the bronze on the table and the two figures of the art room (they wai
 
 Inspect the pole and pendants against the sky, walk around the standards and check the near face of each roundel. Require a credible view through the open leaf.
 
-The [lamp](../../src/britishLamp.ts) has a tapered shaft, curled brackets, shaped collars and opal regions. Compare the lit necks and missing shadow on the shaft carefully. The [textile drawing](../banners/banners.svg) reconstructs only those standards supported by the views above. The heraldic reading and unseen folds are estimates. Rebuild the map from the repository root with `python research/banners/banners.py` using PyMuPDF and Pillow. The attachment points remain fixed during gusts. The sun shadow retains the resting fold.
+The [lamp](../../src/britishLamp.ts) has a tapered shaft, curled brackets, shaped collars and opal regions. Compare the lit necks and missing shadow on the shaft carefully. The banners hang in the simulated cloth of [every flag](../../crafts/flags.md). Their badges are taken by [banners.py](../banners/banners.py) from engravings in A. C. Fox-Davies, A Complete Guide to Heraldry, 1909: the dragon of figure 425, and the lions and the harp of the royal arms. The photographs show the same badges but are too small to trace. The mount below the dragon is drawn after A45534.
 
 ## Street lamp · M50
 

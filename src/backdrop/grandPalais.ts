@@ -185,7 +185,7 @@ function west(m: Mass) {
     m.roof(-161, 19, z - s * 14.8, 51.6, 3.4, 14, 2, glazing, Finish.glassRoof)
   }
   // Great hall between the rotunda and the nave.
-  m.box(-178.3, 17.2, -268.8, 20, 8.8, 60, 0x8b8472, Finish.stone)
+  m.box(-178.3, 17.2, -268.8, 20, 8.8, 60, 0xa5a297, Finish.stone)
   m.at(-178.3, 0, -268.8, 90, () => {
     m.roof(0, 25.9, 0, 62, 5, 21.6, 8.5, zinc, Finish.lead)
     m.roof(0, 27.4, 0, 52, 3.8, 14.4, 5.4, glazing, Finish.glassRoof)
@@ -301,7 +301,15 @@ function west(m: Mass) {
   }
 }
 
+// The small carving of the front is a shape of its own, shown from close by.
+export function grandPalaisCarving(m: Mass) {
+  const rest = new Mass()
+  rest.fine = m
+  walls(rest)
+  porch(rest)
+}
 export function grandPalais(m: Mass) {
+  m.fine = new Mass()
   flat(m, [ring(outline)], lift(17), zinc, Finish.lead)
   walls(m)
   aprons(m)
