@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T04:22Z
+seen: 2026-12-23T07:34Z
 expect: 5.5
 why: It shows two sides that were guessed until now. The cast flowers of the balustrade and the iron grilles decide how close it can come.
 ---
@@ -26,9 +26,16 @@ The north front and the west side of the Société de l'Art appliqué aux métie
 
 ## What still differs
 
-- The west door has an iron grille with tall leaves. Ours is plain dark glass.
-- A seated figure on a low block at the left edge is missing.
+- The west door has an ornamented iron leaf that stands open. Ours is dark with three battens.
+- The slates are blurred. The photograph has fine, crisp courses that turn up at the dormer.
+- The flowers of the balustrade are spiky lumps. The photograph has rounded blooms along its whole foot.
+- The ovals are filled with dense interlaced work in the photograph. Ours hold a thin monogram.
+- A seated figure on a low block, a flower bed and metal chairs are missing.
 
 ## Must not be lost
 
 - The two gables, the bell-shaped slates of the bay, and the step in the balustrade at the corner.
+
+## History
+
+- 34: First close look, 2.5: the house stands right, slates and balustrade give it away.
