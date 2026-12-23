@@ -27738,6 +27738,32 @@
       "worst": "the tower leans like a horn"
      }
     ]
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 1.5,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The terrace has no deep shade. A lit brick wall stands between the pillars, where the photograph has a dark recess",
+     "The tower of the town hall leans as a smooth horn. The photograph has an upright shaft with a block at its shoulder",
+     "The kiosk at the left is far too wide and bare",
+     "The paving is cold and chalky, and the leaves a drab olive without sunlit clumps",
+     "The chairs are clones and the cloths stiff",
+     "The tiles are too crisp and regular, and the hip ends in an odd, open stub",
+     "The joints of the wall look drawn on",
+     "The near leaves at the top are too large, and the gable of the town hall lacks its window"
+    ],
+    "holds": "Pillars of rough, pitted plaster, a hip of jointed grey cement, white cloths, and dark crowns against a pale sky"
    }
   ],
   "pictures": []
