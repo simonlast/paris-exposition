@@ -1012,6 +1012,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "lumpy plaster and a peach soffit"
+      },
+      "A45615S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "bright green crowns over dull stones"
       }
     }
   },

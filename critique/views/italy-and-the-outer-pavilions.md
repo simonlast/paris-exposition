@@ -1000,6 +1000,35 @@ layout 3 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The piers look like bevelled tile. The photograph shows rough brick under thick limewash.
 
+## A45615S
+
+**The graveyard of the village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45615S.webp" width="300" alt="Photograph A45615S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The crowns are an even, bright green wall over dull stones. The photograph has dark, backlit masses with a large opening to the sky, and sun that catches slabs, kerbs and shrubs
+2. The cloth over the tomb is thin, glossy rubber with pointed flaps on bare round columns. The photograph has heavy cloth hanging close and straight, with broad masses to both sides
+3. The roof of the chapel is a cap on an open lantern. The photograph has one long, steep slope past small, deep openings, and a round shoulder at the corner
+4. The stones are one blank tone with thick, blunt lids. The photograph has thin, polished slabs that mirror the sky
+5. A pale plank fence stands behind the tomb, where the photograph has dark leaves, and a dense shrub is missing
+6. The path is smooth brown earth. The photograph has coarse grey gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Chapel and its roof | fail | fail | a separate cap for one long slope |
+| Pall and wide stone | fail | fail | bare columns under a rubber sheet |
+| Troughs, flowers and kerbs | fail | fail | a thick, matt lid for a polished slab |
+| Alley and tombs on the right | fail | fail | a flat, black shape with a tan edge |
+
+**Next:** The crowns are an even, bright green wall over dull stones. The photograph has dark, backlit masses with a large opening to the sky at the left, and sun on slabs, kerbs and shrubs.
+
 ## A45634S
 
 **Corner of the Spanish pavilion** · matters 3 of 5

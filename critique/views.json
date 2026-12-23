@@ -26802,5 +26802,62 @@
    }
   ],
   "pictures": []
+ },
+ "A45615S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The crowns are an even, bright green wall over dull stones. The photograph has dark, backlit masses with a large opening to the sky, and sun that catches slabs, kerbs and shrubs",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The crowns are an even, bright green wall over dull stones. The photograph has dark, backlit masses with a large opening to the sky, and sun that catches slabs, kerbs and shrubs",
+     "The cloth over the tomb is thin, glossy rubber with pointed flaps on bare round columns. The photograph has heavy cloth hanging close and straight, with broad masses to both sides",
+     "The roof of the chapel is a cap on an open lantern. The photograph has one long, steep slope past small, deep openings, and a round shoulder at the corner",
+     "The stones are one blank tone with thick, blunt lids. The photograph has thin, polished slabs that mirror the sky",
+     "A pale plank fence stands behind the tomb, where the photograph has dark leaves, and a dense shrub is missing",
+     "The path is smooth brown earth. The photograph has coarse grey gravel"
+    ],
+    "holds": "The alley with its rows of tombs, the draped tomb, the chapel and the tall stone at the right",
+    "close": [
+     {
+      "name": "Chapel and its roof",
+      "real": false,
+      "true": false,
+      "worst": "a separate cap for one long slope"
+     },
+     {
+      "name": "Pall and wide stone",
+      "real": false,
+      "true": false,
+      "worst": "bare columns under a rubber sheet"
+     },
+     {
+      "name": "Troughs, flowers and kerbs",
+      "real": false,
+      "true": false,
+      "worst": "a thick, matt lid for a polished slab"
+     },
+     {
+      "name": "Alley and tombs on the right",
+      "real": false,
+      "true": false,
+      "worst": "a flat, black shape with a tan edge"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
