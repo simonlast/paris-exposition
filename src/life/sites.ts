@@ -298,7 +298,7 @@ export const crates: Crate[] = [
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
   // Right of the porch in A47096S and A45593S, thin and feathery. Its pair stands
   // on the small lawn, see `cornerBed` in lambert.ts.
-  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.1 },
+  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.27 },
 ]
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the

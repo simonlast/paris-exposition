@@ -21,8 +21,8 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 const forms = [
   { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03, hang: true, tiers: 1.45 },
   { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02, hang: true, tiers: 1.35, thick: 0.5 },
-  { seed: 72, radius: 3.9, lobes: 0.42, lean: 0.07, broad: 9.6, loose: true },
-  { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, wall: { along: 4, half: 2.2, base: 2.5 } },
+  { seed: 72, radius: 3.9, lobes: 0.42, lean: 0.07, broad: 8, loose: true, sprays: true },
+  { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, fine: 0.8, wall: { along: 4, half: 2.2, base: 2 } },
   { seed: 19, radius: 5.1, lobes: 0.3, lean: 0.02, broad: 5.4, airy: true },
   // Drawn, not grown: the old cedar outside the gate (696), and a yew clipped
   // into a column (A47957S).
@@ -609,17 +609,112 @@ function hang(live, rnd, tiers, thick = 0.24) {
   })
 }
 
+// The ends of an elm. Slender twigs arch out of the last wood and nod, with side
+// twigs in one plane and leaves in two ranks all along them. They gather into
+// round heads two or three metres across, and the limbs show between the heads
+// (A46334S, A45560S).
+function sprays(live, rnd) {
+  const [a, b, c] = [rnd() * 9, rnd() * 9, rnd() * 9]
+  const head = ([x, y, z]) => Math.sin(1.35 * x + 0.8 * Math.sin(0.9 * z + a) + b) + Math.sin(1.5 * y + 0.8 * Math.sin(1.1 * x + c)) + Math.sin(1.35 * z + 0.8 * Math.sin(1.2 * y + b) + a)
+  const twig = (from, d, length, r, order, side) => {
+    const n = Math.max(2, Math.round(length / 0.13)), step = length / n
+    let p = live[from].at, parent = from
+    for (let i = 1; i <= n; i++) {
+      const u = i / n
+      d = unit(add(add(d, [0, -0.2 - 0.32 * u, 0], step * 2.2), jitter(rnd, 0.16)))
+      if (p[1] < 3.4 && d[1] < 0) d = unit([d[0], 0, d[2]])
+      p = add(p, d, step)
+      live.push({ p, at: p, d, parent, order, r: r * (1 - 0.6 * u) + 0.001, tip: i === n ? 1 : 0, spray: side, born: 20 })
+      parent = live.length - 1
+      if (order < 6 && i < n - 1 && rnd() < 0.72) {
+        const hand = i % 2 ? 1 : -1
+        const out = unit(add(add(d, side, hand * (0.75 + 0.5 * rnd())), jitter(rnd, 0.3)))
+        twig(parent, out, (0.2 + 0.5 * (1 - u) * length) * (0.7 + 0.6 * rnd()), 0.65 * r, 6, unit(cross(out, [0, 1, 0])))
+      }
+    }
+  }
+  const count = live.length
+  for (let i = 10; i < count; i++) {
+    const n = live[i]
+    if (n.r > 0.016 || (!n.tip && rnd() < 0.45)) continue
+    if (head(n.at) + 0.5 * (rnd() - 0.5) < -0.4) continue
+    const reach = Math.hypot(n.at[0], n.at[2]) + 0.1
+    const d = unit(add(add(unit(add(n.at, live[n.parent].at, -1)), [n.at[0] / reach, 0.25, n.at[2] / reach], 0.55), jitter(rnd, 0.9)))
+    twig(i, d, 0.45 + 0.65 * rnd(), 0.0065, 1, unit(cross(d, Math.abs(d[1]) > 0.93 ? [1, 0, 0] : [0, 1, 0])))
+  }
+}
+
+// A sheared wall answers the shears with a crust of short twigs, each with a
+// small rosette, so its face is close, dark and finely broken (A45526).
+function shear(live, rnd, { along, half }) {
+  const count = live.length
+  for (let i = 10; i < count; i++) {
+    const n = live[i]
+    if (n.r > 0.02) continue
+    const side = Math.sign(n.at[2]) || 1, deep = Math.abs(n.at[2]) / half
+    for (let k = deep > 0.6 ? 2 : 1; k > 0; k--) {
+      let d = unit(add([rnd() - 0.5, 0.15 + 0.5 * (rnd() - 0.4), side * (0.4 + deep)], jitter(rnd, 0.9)))
+      let p = n.at, parent = i
+      const long = 0.2 + 0.4 * rnd()
+      for (let q = 1; q <= 2; q++) {
+        d = unit(add(d, [0, 0.25, 0]))
+        p = add(p, d, long / 2)
+        live.push({ p, at: p, d, parent, order: 3, r: 0.006 - 0.002 * q, tip: q === 2 ? 1 : 0, shoot: 0.01, born: 20 })
+        parent = live.length - 1
+      }
+    }
+  }
+  // Every hand's breadth of the face has its rosette, or limbs would show through.
+  const woods = live.slice(10, count).map((n, i) => [n, i + 10]).filter(([n]) => n.r < 0.06)
+  for (const side of [-1, 1])
+    for (let y = 2.5; y < 12.4; y += 0.38)
+      for (let x = -along; x <= along; x += 0.38) {
+        const to = [x + 0.3 * (rnd() - 0.5), y + 0.3 * (rnd() - 0.5) + 0.25 * Math.sin(1.7 * x + side), side * (half - 0.3 * rnd() ** 2)]
+        let from = -1, best = 1.7
+        for (const [n, i] of woods) {
+          const far = Math.hypot(n.at[0] - to[0], n.at[1] - to[1], n.at[2] - to[2])
+          if (far < best) [from, best] = [i, far]
+        }
+        if (from < 0) continue
+        const p0 = live[from].at
+        let parent = from
+        for (const u of [0.35, 0.7, 1]) {
+          const p = p0.map((v, k) => v + (to[k] - v) * u + (k === 1 ? 0.12 * best * u * (1 - u) * 4 : 0))
+          live.push({ p, at: p, d: [0, 0, side], parent, order: 3, r: 0.006 - 0.003 * u, tip: u === 1 ? 1 : 0, shoot: 0.01, born: 20 })
+          parent = live.length - 1
+        }
+      }
+  // No wood stands out of the face.
+  for (const n of live)
+    for (const [k, most] of [[0, along + 0.2], [2, half + 0.05]])
+      if (Math.abs(n.at[k]) > most) n.at = n.at.map((v, j) => (j === k ? Math.sign(v) * most : v))
+}
+
 export function grow(form) {
   cell = form.cell ?? 0.3
   const { live, rnd, leaves = [] } = form.habit ? shaped(form) : growWood(form)
   const forked = form.habit === 'forked'
   const chestnut = forked || (!form.airy && !form.loose && !form.habit)
   if (form.hang) hang(live, rnd, form.tiers, form.thick)
+  if (form.sprays) sprays(live, rnd)
+  if (form.wall) shear(live, rnd, form.wall)
   const kids = live.map(() => 0)
   live.forEach((n) => n.parent >= 0 && kids[n.parent]++)
   live.forEach((n, i) => {
     if (i < 10 || (form.habit && !forked)) return
     const last = 20 - n.born
+    if (form.sprays) {
+      if (!n.spray) return
+      // One leaf after another, left and right, and one at the end.
+      const axis = unit(add(n.at, live[n.parent].at, -1))
+      for (const hand of n.tip ? [0, 1, -1] : [i % 2 ? 1 : -1]) {
+        const blade = unit(add(add(axis, n.spray, 0.8 * hand), [0, -0.12 - 0.4 * rnd(), 0]))
+        let up = unit([0.7 * (rnd() - 0.5), 1, 0.7 * (rnd() - 0.5)])
+        up = unit(add(up, blade, -dot(up, blade)))
+        leaves.push({ p: add(n.at, blade, 0.01), blade, up, span: 0.15 + 0.1 * rnd(), tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.15 * Math.sin(i * 0.05) })
+      }
+      return
+    }
     // A chestnut shoot ends in a rosette of four or five pairs at right
     // angles. The lowest pair has the longest stalks and the largest leaves, so
     // each tier reaches out from under the one above it like a parasol. The
@@ -638,7 +733,8 @@ export function grow(form) {
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
       const tier = Math.floor(j / 2) / Math.max(3, count / 2 - 1)
       const stalk = chestnut ? (n.tip ? 0.05 + 0.23 * tier : 0.14) + 0.06 * rnd() : 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
-      const span = n.shoot ? 0.13 + 0.09 * tier + 0.075 * rnd() : chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
+      const size = n.shoot ? 0.13 + 0.09 * tier + 0.075 * rnd() : chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
+      const span = size * (form.fine ?? 1)
       const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
       let p = add(node, out, stalk)
       // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
@@ -660,7 +756,7 @@ export function grow(form) {
     leaves.length = 0
     leaves.push(...kept)
   }
-  if (form.airy) {
+  if (form.airy || form.sprays || form.wall) {
     // People walk under it, so its lowest sprays are cut (A46137S).
     const kept = leaves.filter((l) => l.p[1] > 2.45)
     leaves.length = 0
@@ -755,7 +851,7 @@ export function grow(form) {
   }
   const sky = (p) => domeRays.reduce((s, d) => s + Math.exp(-0.62 * through(p, d)), 0) / domeRays.length
   // A leaf that cannot pay for itself falls early, so the inside is bare.
-  const wanted = form.airy || form.hang ? 32000 : 24000
+  const wanted = form.wall ? 32000 : form.sprays ? 27000 : form.airy || form.hang ? 32000 : 24000
   console.log(leaves.length, 'grown', live.length, 'joints')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
   leaves.sort((a, b) => b.worth - a.worth)

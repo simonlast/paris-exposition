@@ -476,7 +476,7 @@ function cornerBed() {
   const [fu, fv] = [13.35, -27.35],
     y = turf(fu, fv)
   drum(fu, y, fv, 0.2, 0.42, 0x2f302f, 12, 1.12)
-  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.45, turn: 1.1 }])
+  grow('thuja', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.48, turn: 1.1 }])
   grow('standardRose', [
     { x: 12.95, y, z: -26.65, size: 0.62, height: 0.72, turn: 2, colour: 0xe8b8b4 },
   ])
@@ -545,6 +545,11 @@ export function lambertPlanting() {
       if (east)
         shrubs('privet', [20.2, s * 4], [20.5, s * 7.8], 13, { size: 0.9, depth: 0.8, uneven: 0.24 })
       shrubs('privet', [20.4, s * 10.2], [20.7, s * 12.6], 8, { size: 0.86, depth: 0.7, uneven: 0.24 })
+      // One broad, close mound against the mother's plinth. A45593S, right.
+      if (east && s > 0) {
+        shrubs('privet', [19.85, 10.4], [19.7, 12.5], 12, { size: 0.8, depth: 0.45, uneven: 0.16 })
+        shrubs('privet', [20.7, 10.6], [21, 12.8], 10, { size: 0.9, depth: 0.5, uneven: 0.18 })
+      }
       shrubs('pelargonium', [20.9, s * 5.8], [21.1, s * 9.8], 24, {
         size: 1.15,
         depth: 0.7,
@@ -605,6 +610,8 @@ export function lambertPlanting() {
         [18.9, -26, 0.8, 0.86],
         [19.5, -26, 0.9, 1.04],
         [20.4, -26, 0.8, 0.84],
+        [21.1, -26, 0.95, 0.96],
+        [21.9, -26.1, 0.9, 0.9],
       ])
     tall('olive', [
       [22.9, behind, 0.9, 0.8],
@@ -620,7 +627,8 @@ export function lambertPlanting() {
       [26.6, behind, 1, 0.98],
     ])
     shrubs('screen', [22.9, screen], [29.3, screen - 0.1], 12, { size: 0.98, depth: 0.3, uneven: 0.2 })
-    shrubs('screen', [23.2, -24.75], [29.3, -24.85], 9, { size: 0.68, depth: 0.12, uneven: 0.18 })
+    // A dark, glossy and even band stands a forearm above the rail.
+    shrubs('laurel', [23.2, -24.78], [29.3, -24.88], 19, { size: 0.84, depth: 0.14, uneven: 0.08 })
     if (east) {
       shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
       shrubs('bedding', [18.6, -24.5], [21, -24.4], 7, {
