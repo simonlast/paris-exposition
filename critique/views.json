@@ -26483,5 +26483,69 @@
    }
   ],
   "pictures": []
+ },
+ "A48000": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The light is flat and grey, with hardly a patch of sun. The photograph has a glowing distance, dappled ground and deep shade",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The light is flat and grey, with hardly a patch of sun. The photograph has a glowing distance, dappled ground and deep shade",
+     "The slates end in a saw over a black gap where the loggia's roof meets them, and the wide, dark opening of the loggia is a narrow slit",
+     "The granite round door and window is smooth, one grey, and stops short of the frame. The photograph has mottled stone and deep reveals",
+     "A bright lawn lies before the wall. The photograph has a dark bed behind a low fence",
+     "The big wall has one even bump, without runs or stains",
+     "The terrace pier is a box of regular blocks, and the chairs are clean copies"
+    ],
+    "holds": "The gable, the shutters, the blue windows, the hanging signs and the line of the street",
+    "close": [
+     {
+      "name": "Granite door, window and stairs",
+      "real": false,
+      "true": false,
+      "worst": "thin grey blocks round pale stripes like planks"
+     },
+     {
+      "name": "Iron sign of the inn",
+      "real": false,
+      "true": false,
+      "worst": "the flowers float between the bars"
+     },
+     {
+      "name": "Blue arched window",
+      "real": false,
+      "true": false,
+      "worst": "the stones stop short of the frame"
+     },
+     {
+      "name": "Gable, shutters and loggia",
+      "real": false,
+      "true": false,
+      "worst": "slates end in a saw over a black gap"
+     },
+     {
+      "name": "Bakery and tables",
+      "real": false,
+      "true": false,
+      "worst": "the pier is a smooth box beside a grid of blocks"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

@@ -1804,6 +1804,36 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 
 **Next:** The gables are smooth slabs. The photograph has coarse, stained render with worn edges.
 
+## A48000
+
+**Ti Breiz and the bakery on the village street** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A48000.webp" width="300" alt="Photograph A48000"> |  |
+| Outline score |  |
+
+**release 35, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 1.5 · materials 3 · planting 2 · light 3 · beauty 2.5
+
+1. The light is flat and grey, with hardly a patch of sun. The photograph has a glowing distance, dappled ground and deep shade
+2. The slates end in a saw over a black gap where the loggia's roof meets them, and the wide, dark opening of the loggia is a narrow slit
+3. The granite round door and window is smooth, one grey, and stops short of the frame. The photograph has mottled stone and deep reveals
+4. A bright lawn lies before the wall. The photograph has a dark bed behind a low fence
+5. The big wall has one even bump, without runs or stains
+6. The terrace pier is a box of regular blocks, and the chairs are clean copies
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Granite door, window and stairs | fail | fail | thin grey blocks round pale stripes like planks |
+| Iron sign of the inn | fail | fail | the flowers float between the bars |
+| Blue arched window | fail | fail | the stones stop short of the frame |
+| Gable, shutters and loggia | fail | fail | slates end in a saw over a black gap |
+| Bakery and tables | fail | fail | the pier is a smooth box beside a grid of blocks |
+
+**Next:** The light is flat and grey. The photograph has a glowing distance, dappled ground and deep shade.
+
 ## A48013
 
 **Maison d’Alsace · Porch** · matters 3 of 5
