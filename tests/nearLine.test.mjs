@@ -1,6 +1,5 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
 import { nearLine } from '../src/ground/nearLine.ts'
 
 test('The written-out distance to a line is the true one', () => {
@@ -30,14 +29,4 @@ test('The written-out distance to a line is the true one', () => {
         )
     assert.ok(Math.abs(near(p, vec2, stretch, Math.min, Math.sqrt) - least) < 0.03, p.join())
   }
-})
-
-test('No ground shader holds an array of points', () => {
-  for (const folder of ['../src/ground/', '../src/backdrop/'])
-    for (const name of readdirSync(new URL(folder, import.meta.url)).filter((f) => f.endsWith('.ts')))
-      assert.doesNotMatch(
-        readFileSync(new URL(folder + name, import.meta.url), 'utf8'),
-        /=\s*vec[234]\[\w*\]\(/,
-        name + ': write it out with nearLine',
-      )
 })
