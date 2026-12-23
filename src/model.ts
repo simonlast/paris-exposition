@@ -220,14 +220,19 @@ export const forecourt = {
     { x: -8.7, z: -227.5, r: 0.4 },
     { x: 10.2, z: -222.5, r: 0.4 },
   ],
-  cedar: { x: 14.3, z: -196.1, r: 0.7 },
+  // Two on the lawn, the old one in front of a younger. Their feet are where 696
+  // and CCA 361426, a print from the pavement by the Petit Palais, cross.
+  cedars: [
+    { x: 15.1, z: -202, r: 0.7 },
+    { x: 14.9, z: -192, r: 0.4 },
+  ],
   // Iron piers of the carriageway. Each outer pair carries a shut gate (A46338S).
   piers: [-6.5, -3.14, 2.7, 5.85].map((x) => ({ x, z: gateFront, r: 0.45 })),
 }
 const forecourtStems = [
   ...forecourt.masts,
   ...forecourt.lamps,
-  forecourt.cedar,
+  ...forecourt.cedars,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
   { x: -15.75, z: -195, r: 0.7 },

@@ -114,7 +114,9 @@ function draw({ geometry, matrix }) {
         const s = ((by - cy) * dx + (cx - bx) * dy) / area,
           r = ((cy - ay) * dx + (ax - cx) * dy) / area
         if (s < 0 || r < 0 || s + r > 1) continue
-        const z = s * seen[at[0] * 3 + 2] + r * seen[at[1] * 3 + 2] + (1 - s - r) * seen[at[2] * 3 + 2]
+        // Across a long face only the inverse of the distance runs evenly over the picture.
+        const z =
+          1 / (s / seen[at[0] * 3 + 2] + r / seen[at[1] * 3 + 2] + (1 - s - r) / seen[at[2] * 3 + 2])
         const pixel = y * width + x
         if (z >= depth[pixel]) continue
         depth[pixel] = z

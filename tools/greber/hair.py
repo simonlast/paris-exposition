@@ -42,7 +42,7 @@ exec(textwrap.dedent(s[s.index('    Cz = -0.075') : s.index('        # the loose
 def pips(v, k):
     """Small knobs and pits that stand alone on a calm surface."""
     nn = trimesh.Trimesh(v, f, process=False).vertex_normals
-    q = np.where(v[:, 1] > (-0.2 if k == 1 else 0.07))[0][::6]
+    q = np.where(v[:, 1] > (-0.34 if k == 1 else 0.07))[0][::6]
     tree = cKDTree(v)
     best = np.zeros(len(q))
     for i, (c, near) in enumerate(zip(q, tree.query_ball_point(v[q], 0.0045 * k, workers=-1))):
@@ -133,9 +133,16 @@ p = np.asarray(m.vertices)
 c = (p.min(0) + p.max(0)) / 2
 p, kf = close(p, np.asarray(m.faces), [c[0], c[1], -0.19])
 # The cut side is seen beside the neck from the front, so its rim is rounded off.
-k = np.clip((p[:, 2] + 0.225) / 0.022, 0, 1) ** 2
-p[:, :2] += (c[:2] - p[:, :2]) * 0.4 * k[:, None]
+k = np.clip((p[:, 2] + 0.232) / 0.034, 0, 1) ** 2
+p[:, :2] += (c[:2] - p[:, :2]) * 0.8 * k[:, None]
 p = (p - c) * [2, 1.18, 1.05]
+# and evened out, or the cut strands end like torn paper.
+e = np.vstack([kf[:, [0, 1]], kf[:, [1, 2]], kf[:, [2, 0]]])
+A = sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(p),) * 2).tocsr()
+A = sp.diags(1 / np.asarray(A.sum(1)).ravel()) @ A
+k = ease((p[:, 2] + c[2] + 0.236) / 0.02)[:, None]
+for _ in range(400):
+    p += 0.9 * k * (A @ p - p)
 a = np.radians(30)
 p = np.c_[p[:, 0], p[:, 1] * np.cos(a) + p[:, 2] * np.sin(a), -p[:, 1] * np.sin(a) + p[:, 2] * np.cos(a)]
 p[:, 2] += 4.5 * p[:, 0] ** 2
@@ -155,13 +162,11 @@ v = np.where((r > top)[:, None], C + w * (top / r)[:, None], v)
 lim = np.interp(v[:, 2], [-0.2, -0.127, -0.112], [0.078, 0.0795, 0.084]) + np.maximum(abs(v[:, 1] + 0.018) - 0.007, 0) * 1.1
 b = (v[:, 2] < -0.112) & (v[:, 1] > -0.07)
 even(np.flatnonzero(b & (abs(v[:, 0]) > lim - 0.004)))
-# Her neck turns. On a herm it stands straight, so each height slides back to the middle.
-shift = lambda y: np.interp(y, [-0.2, -0.17, -0.15, -0.13, -0.11, -0.09, -0.07], NECK)
-NECK = [0.047, 0.037, 0.030, 0.024, 0.016, 0.006, 0]
-v[:, 0] -= ndimage.gaussian_filter1d(shift(np.linspace(-0.3, 0.12, 421)), 9)[
-    np.clip(((v[:, 1] + 0.3) * 1000).round().astype(int), 0, 420)] * ease((0.075 - v[:, 2]) / 0.03)
-m = trimesh.Trimesh(v, f, process=False).slice_plane([0, -0.2, 0], [0, 1, 0])
-body = close(np.asarray(m.vertices), np.asarray(m.faces), [0, -0.2, -0.09])
+# Neck, chest and shoulders are hers too. They end in a level cut, 30 cm under the crown.
+UP = np.array([0.0376, 0.9653, -0.2586])
+FOOT = np.array([0.0592, -0.262, -0.078])
+m = trimesh.Trimesh(v, f, process=False).slice_plane(FOOT, UP)
+body = close(np.asarray(m.vertices), np.asarray(m.faces), FOOT)
 
 # One closed skin, in cells of 0.7 mm.
 cell = 0.0007
@@ -195,8 +200,8 @@ soft = u.copy()
 for _ in range(45):
     soft = A @ soft
 w = np.maximum(ease((u[:, 1] - 0.06) / 0.012), 0.4 * ease((-0.1 - u[:, 2]) / 0.02) * ease((u[:, 1] + 0.035) / 0.02))
-u += 1.5 * w[:, None] * (u - soft)
-u, t = fs.simplify(u.astype(np.float32), t[:, ::-1].astype(np.int32), target_count=220000)
+u += 1.3 * w[:, None] * (u - soft)
+u, t = fs.simplify(u.astype(np.float32), t[:, ::-1].astype(np.int32), target_count=300000)
 if trimesh.Trimesh(u, t, process=False).volume < 0:
     t = t[:, ::-1]
 np.savez_compressed(here / 'head.npz', v=(u * 1e5).round().astype(np.int16), f=t.astype(np.int32))
