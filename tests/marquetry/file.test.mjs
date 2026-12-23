@@ -3,7 +3,7 @@ import test from 'node:test'
 import { MeshoptEncoder } from 'meshoptimizer'
 import { clusters, cut, ofTheirOwn, ready } from '../../src/marquetry/cut.ts'
 import { open, readied } from '../../src/marquetry/store.ts'
-import { readPiece, readPieces, ready as decoder, writePieces } from '../../src/marquetry/file.ts'
+import { reader, readPieces, ready as decoder, trimmed, writePieces } from '../../src/marquetry/file.ts'
 
 await Promise.all([ready, decoder, MeshoptEncoder.ready])
 // A closed ball with bumps.
@@ -30,13 +30,17 @@ const rows = new Float32Array(4 * own.from.length)
 own.from.forEach((v, i) => rows.set([...p.subarray(3 * v, 3 * v + 3), v], 4 * i))
 const { head, body } = writePieces(shape, own, new Uint8Array(rows.buffer), 16, MeshoptEncoder)
 
+const shapeOf = ({ head, body }) => readied(readPieces(head), (from, to) => body.subarray(from, to))
+const pieceOf = ({ read, taker, begin }, i) =>
+  taker[i] < 0 ? read(-1)[i] : read(taker[i])[i - begin[taker[i]]]
+
 // What is drawn, as triangles between the vertices of the whole shape.
 function drawn(pieces, eye, slope) {
   const { taker, state } = pieces
   const out = []
   cut(pieces, ...eye, slope, (i) => {
     assert.ok(taker[i] < 0 || state[taker[i]] === 2, 'a piece that has not come')
-    const { corner, rows } = readPiece(pieces, i, body)
+    const { corner, rows } = pieceOf(pieces, i)
     const own = new Float32Array(rows.buffer)
     for (const c of corner) out.push(own[4 * c + 3])
   })
@@ -56,7 +60,7 @@ function closed(corners) {
 const eye = [3, 0, 4.2]
 
 test('A file gives back the same choice of the same triangles', () => {
-  const pieces = readied(readPieces(head))
+  const pieces = shapeOf({ head, body })
   for (let s = 0; s < pieces.begin.length - 1; s++) open(pieces, s)
   for (const slope of [1e-9, 0.0005, 0.005]) {
     const first = []
@@ -78,7 +82,7 @@ test('A file gives back the same choice of the same triangles', () => {
 })
 
 test('Whatever has come so far makes one closed shape', () => {
-  const pieces = readied(readPieces(head))
+  const pieces = shapeOf({ head, body })
   let last = drawn(pieces, eye, 1e-9).length
   assert.ok(last > 0 && last < index.length / 4, `${last} corners first`)
   // The steps come in any order.
@@ -103,12 +107,12 @@ test('Rounded numbers are as near as promised, the same in every piece, and take
     { at: 0, size: 3, step, real: true },
   ])
   assert.ok(round.body.length < 0.8 * body.length)
-  const then = readPieces(head),
-    now = readPieces(round.head)
+  const then = shapeOf({ head, body }),
+    now = shapeOf(round)
   const known = new Map()
   for (let i = 0; i < then.count.length; i++) {
-    const a = readPiece(then, i, body),
-      b = readPiece(now, i, round.body)
+    const a = pieceOf(then, i),
+      b = pieceOf(now, i)
     assert.deepEqual(a.corner, b.corner)
     const [x, y] = [a, b].map(({ rows }) => new Float32Array(rows.buffer))
     for (let v = 0; v < x.length; v += 4) {
@@ -129,4 +133,53 @@ test('What is too large for the steps stays as it is', () => {
   ])
   assert.deepEqual(same.body, body)
   assert.deepEqual(readPieces(same.head).grains, [])
+})
+
+test('A step can be read before the simpler ones, and little is kept of what was read', () => {
+  const pieces = readPieces(head)
+  const last = pieces.begin.length - 2
+  const all = shapeOf({ head, body })
+  const asked = []
+  const read = reader(1)(pieces, (from, to) => (asked.push(from), body.subarray(from, to)))
+  assert.deepEqual(read(last), all.read(last))
+  const first = asked.length
+  assert.ok(first > 2)
+  read(last)
+  assert.ok(asked.length === first, 'the last one read stays')
+  read(-1)
+  read(last)
+  assert.ok(asked.length > first + 1)
+})
+
+test('Vertices that a simpler piece has are not written again', () => {
+  const pieces = readPieces(head)
+  const vertices = pieces.vertices.reduce((a, b) => a + b, 0)
+  // Every vertex took more than this before.
+  assert.ok(body.length / vertices < 8, `${body.length / vertices} bytes a vertex`)
+})
+
+test('Steps that nobody can come near enough to see are left out, and nothing else changes', () => {
+  const slope = 4e-4
+  // Nobody comes nearer than this to the middle.
+  const near = 12
+  const less = trimmed({ head, body }, (x, y, z, r, error) => {
+    const away = near - Math.hypot(x, y, z) - r
+    return away <= 0 || error > slope * away
+  })
+  assert.ok(less.body.length < 0.7 * body.length, `${less.body.length} of ${body.length} bytes`)
+  const whole = shapeOf({ head, body }),
+    trim = shapeOf(less)
+  for (const shape of [whole, trim])
+    for (let round = 0; round < 40; round++) for (let s = 0; s < shape.here.length; s++) open(shape, s)
+  for (const eye of [
+    [0, near, 0],
+    [near, 0, 0],
+    [0, -9, 9],
+    [0, 40, 3],
+  ]) {
+    const [a, b] = [whole, trim].map((shape) => drawn(shape, eye, slope).sort().join())
+    assert.equal(a, b)
+  }
+  assert.deepEqual(trimmed({ head, body }, () => true).body, body)
+  assert.equal(readPieces(trimmed({ head, body }, () => false).head).begin.length, 1)
 })

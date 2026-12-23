@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import { readPiece, readPieces, type Pieces } from './file.ts'
+import { reader, readPieces, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { across } from './sheet.ts'
 
@@ -12,6 +12,8 @@ import { across } from './sheet.ts'
 export type Source = (from: number, to: number) => Uint8Array | Promise<Uint8Array>
 export type Shape = Pieces & {
   source: Source
+  /** The pieces that a step replaces, or with -1 the simplest of all. */
+  read: ReturnType<ReturnType<typeof reader>>
   /** Whether the pieces that a step replaces may be drawn. */
   here: Uint8Array
   /** Where the vertices of each piece begin, in fours of texels. */
@@ -24,14 +26,14 @@ export type Shape = Pieces & {
   users: Uint32Array
   /** The room that each step takes. */
   bytes: Float64Array
+  /** The simpler steps that have to be there before each one. */
+  under: number[][]
   /** 0 for a step that is away, 1 on its way, 2 on the card. */
   state: Uint8Array
 }
 type Inner = Shape & {
   number: number
-  // The simpler steps that have to be there before each one, and how many of the
-  // finer ones that are there stand on it.
-  under: number[][]
+  // How many of the finer steps that are there stand on each one.
   above: Uint32Array
 }
 const most = 1 << 20
@@ -39,9 +41,12 @@ const most = 1 << 20
 const atOnce = 64
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
+// Once everything has been made coarser, the card needs so many answers until it no longer
+// counts what was finer before.
+const settle = 6
 
 /** Which steps are there, whatever the order they come in. */
-export function readied(pieces: Pieces, source: Source): Shape {
+export function readied(pieces: Pieces, source: Source, readerOf = reader()): Shape {
   const { count, begin, step } = pieces
   const steps = begin.length - 1
   const taker = new Int32Array(count.length).fill(-1)
@@ -56,6 +61,7 @@ export function readied(pieces: Pieces, source: Source): Shape {
     taker,
     under,
     number: 0,
+    read: readerOf(pieces, source),
     here: new Uint8Array(steps),
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),
@@ -121,6 +127,7 @@ export function storeOf(
   let rows = 0
   const room = roomIn(limit)
   const shapes: Inner[] = []
+  const readerOf = reader()
   // Steps that nothing uses, the longest unused first.
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
@@ -128,7 +135,7 @@ export function storeOf(
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
   let asked: { shape: Inner; step: number; by: number; call: number }[] = []
-  let came: { shape: Inner; step: number; by: number; bytes: Uint8Array }[] = []
+  let came: { shape: Inner; step: number; by: number; pieces: Piece[] }[] = []
   const store = {
     unit,
     bind: () => bind(),
@@ -164,6 +171,9 @@ export function storeOf(
     starved = false,
     // What the reader had told when there was no room.
     fullAt = -1,
+    // What it had told when all was made coarser, and the bytes in use that proved too many.
+    strainedAt = -settle,
+    tooMany = 0.8 * line * limit,
     // Bytes of what cuts use now, and of the simplest pieces.
     needed = 0
 
@@ -255,8 +265,7 @@ export function storeOf(
     for (const u of shape.under[s]) letGo(shape, u)
   }
   // Whether there was room for it.
-  function put(shape: Inner, i: number, body: Uint8Array, skip: number) {
-    const { corner, rows: list } = readPiece(shape, i, body, skip)
+  function put(shape: Inner, i: number, { corner, rows: list }: Piece) {
     const texels = texelsOf(shape, i)
     let at = room.take(texels)
     while (at === undefined) {
@@ -298,10 +307,10 @@ export function storeOf(
     store.sent += data.byteLength
     return true
   }
-  function land(shape: Inner, s: number, body: Uint8Array) {
+  function land(shape: Inner, s: number, pieces: Piece[]) {
     const [from, to] = [shape.begin[s], shape.begin[s + 1]]
     for (let i = from; i < to; i++)
-      if (!put(shape, i, body, shape.at[from])) {
+      if (!put(shape, i, pieces[i - from])) {
         // No room. Give back what went before, and let it be asked for again.
         for (let k = from; k < i; k++) give(shape, k)
         shape.state[s] = 0
@@ -317,7 +326,7 @@ export function storeOf(
 
   /** Take a shape in. Its simplest pieces are sent at once. */
   async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
-    const shape = readied(readPieces(head), source) as Inner
+    const shape = readied(readPieces(head), source, readerOf) as Inner
     shape.number = shapes.push(shape) - 1
     const { begin, bytes } = shape
     const sizeOf = (from: number, to: number) => {
@@ -328,10 +337,9 @@ export function storeOf(
     for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
     const many = shape.top.length
     needed += sizeOf(0, many)
-    const part = source(0, shape.at[many])
-    const body = part instanceof Uint8Array ? part : await part
+    const simplest = await shape.read(-1)
     for (let i = 0; i < many; i++)
-      if (!put(shape, i, body, 0)) throw Error('No room on the card for the simplest shapes')
+      if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
   }
   /** Ask for what a step replaces. `by` says how much it is missed. */
@@ -371,8 +379,13 @@ export function storeOf(
     const before = store.sent
     let full = false
     calls++
-    if (store.strain > 1 && ++strained % 30 === 0 && needed + store.read < 0.7 * line * limit)
-      store.strain = Math.max(1, store.strain / 1.1)
+    // Finer again, but only if that will fit, or it would go back and forth for ever. A
+    // tenth finer takes a fifth more room at the most.
+    if (store.strain > 1 && ++strained % 30 === 0 && 1.25 * (needed + store.read) < tooMany)
+      if (!store.reader || store.reader.heard() - strainedAt >= settle) {
+        store.strain = Math.max(1, store.strain / 1.1)
+        strainedAt = store.reader?.heard() ?? 0
+      }
     const old = asked.filter(({ call }) => calls - call > patience)
     if (old.length) {
       asked = asked.filter(({ call }) => calls - call <= patience)
@@ -396,18 +409,17 @@ export function storeOf(
       if (long < Infinity && performance.now() > until) break
       const next = came.pop()
       if (next) {
-        full = !land(next.shape, next.step, next.bytes)
+        full = !land(next.shape, next.step, next.pieces)
         continue
       }
       const { shape, step, by } = asked.pop()!
-      const { at, begin } = shape
-      const part = shape.source(at[begin[step]], at[begin[step + 1]])
-      if (part instanceof Uint8Array) full = !land(shape, step, part)
+      const part = shape.read(step)
+      if (!(part instanceof Promise)) full = !land(shape, step, part)
       else {
         away++
         part
           .then(
-            (bytes) => void came.push({ shape, step, by, bytes }),
+            (pieces) => void came.push({ shape, step, by, pieces }),
             () =>
               void setTimeout(() => {
                 shape.state[step] = 0
@@ -423,8 +435,17 @@ export function storeOf(
       starved = true
       fullAt = store.reader?.heard() ?? -1
       // Unless what is out of view will do.
-      if (needed + store.read > 0.8 * line * limit)
-        store.strain = Math.min(32, (store.reader ? 1.2 : 1.1) * store.strain)
+      const uses = needed + store.read
+      if (!store.reader) {
+        if (uses > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
+      } else if (fullAt - strainedAt >= settle) {
+        // By as much as what is left over would need.
+        let more = 0
+        for (const { shape, step } of [...asked, ...came]) more += shape.bytes[step]
+        store.strain = Math.min(32, store.strain * Math.min(1.5, Math.max(1.1, 1 + more / uses)))
+        strainedAt = fullAt
+        tooMany = Math.min(uses, 0.8 * line * limit)
+      }
       for (const { shape, step } of [...asked, ...came]) {
         shape.state[step] = 0
         store.reader?.turned(shape, step)

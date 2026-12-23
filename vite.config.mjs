@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { library } from './tools/library.mjs'
 import { shapes } from './tools/shapes.mjs'
 import { small } from './tools/smallPictures.mjs'
 import { statues } from './tools/statues.mjs'
@@ -71,6 +72,7 @@ export default defineConfig(({ command, isPreview }) => {
         },
       },
       shapes(),
+      library(),
       statues(),
       small(),
       {
