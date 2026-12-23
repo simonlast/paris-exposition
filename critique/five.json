@@ -1612,6 +1612,14 @@
         "shape": 2.5,
         "air": 3.5,
         "first": "Distant houses as crisp as near ones, and ground like snow"
+      },
+      "A45489": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "The tall conifer is scraps, and ivy buries the pillars"
       }
     }
   }

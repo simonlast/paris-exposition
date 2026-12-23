@@ -1527,7 +1527,18 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 6. The brown panel looks like melted plastic, where the photograph has a dark opening
 7. The doors in the arcade are like pasted boards
 
-**Next:** The tall conifer beside the pergola has thinned to bare twigs, and a dark window shows through it. In release 19 it had its mass.
+**release 41, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. The tall conifer that closes the right edge is reduced to scraps, and bare wall and a dark window show there
+2. Ivy smothers the pillars of the pergola, which stand mostly bare in the photograph
+3. The tower and the stepped house are flat, neutral grey, without warm light from the ground
+4. The panel behind the seat looks like melted clay; the photograph has a dark opening there
+5. The lanterns behind the trellis are domed, where the photograph has drums
+6. The blocks of the eaves are equal and spotless, and the near pillar and lower wall burn
+
+**Next:** The tall conifer beside the pergola is only scraps, and a dark window shows through it. In release 19 it had its mass. This alone has lost two judgings.
 
 ## A45494
 

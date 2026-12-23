@@ -9439,6 +9439,30 @@
      "The doors in the arcade are like pasted boards"
     ],
     "holds": "The clouds in the sky, the strong dark and light of the marble, and the pair of pedestals behind the seat"
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The tall conifer that closes the right edge is reduced to scraps, and bare wall and a dark window show there",
+     "Ivy smothers the pillars of the pergola, which stand mostly bare in the photograph",
+     "The tower and the stepped house are flat, neutral grey, without warm light from the ground",
+     "The panel behind the seat looks like melted clay; the photograph has a dark opening there",
+     "The lanterns behind the trellis are domed, where the photograph has drums",
+     "The blocks of the eaves are equal and spotless, and the near pillar and lower wall burn"
+    ],
+    "holds": "Broad diagonal veins in the marble, dark eaves, calm plaster, the lantern posts behind the trellis and a clouded sky"
    }
   ],
   "pictures": [
