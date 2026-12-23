@@ -381,8 +381,9 @@ function around(f: Form) {
       taper(f, [0.26, b - a - 0.08, 0.22, 0.36, 0.1, d - c - 0.1], 0.04, 0.04)
       lay(f, [0.02, 0.22, 0.22, 0.72, 0.08, d - c - 0.08], 0.012)
     })
-  // A tall pale stone with a ringed cross, seen over the fence beside the gate.
-  f.at(24, 0, -3.5, -90, () => {
+  // A tall pale stone with a ringed cross, seen over the fence beside the gate. It keeps
+  // clear of the photographer of A47995, who stood at 24.5, -4.1.
+  f.at(25.05, 0, -3.5, -90, () => {
     sawn(f, white)
     lay(f, [-0.42, 0.42, 0, 0.3, -0.26, 0.26], 0.015)
     f.slab(
