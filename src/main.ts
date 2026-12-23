@@ -319,7 +319,9 @@ function save() {
 window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
-  renderTime = -1e4
+  renderTime = -1e4,
+  // Frames still to draw after the last movement, until nothing is left of it.
+  settling = 0
 function frame(time: number) {
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
@@ -338,7 +340,8 @@ function frame(time: number) {
     const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
     // Within the channel, glints change much faster than the drifting sky.
     const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
-    if (dirty || (motion && (sky || water) && time - renderTime >= idleMs)) {
+    if (dirty) settling = matched ? 0 : 8
+    if (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs)) {
       draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
       if (dirty) {
         tabs()

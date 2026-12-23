@@ -28,7 +28,9 @@ Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in 
 - The garden court is `src/petit/court.ts`, read off Girault's plan (page 17) and pages 48 to 63 of his album ([measures](../../research/petit-palais.md#garden-court)). It is seen from the air only. Left out: the winged figures on the porch, the boys over the arches, the busts on the piers and the mosaics and painted vaults of the ring.
 - The entrance steps have no side walls. They run into the foot of the porch.
 - `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
-- Open: the two winged groups beside the arch, the two groups by the steps.
+- The avenue goes on to the Champs-Élysées as two photographs from the air show it. Kerbs, islands and trees there are in `tools/parisCity.py` (`BEHIND_PALACES`, `GROWN`): change them there and run `--streets`, which takes 20 seconds. The survey's own trees are not used between x -100 and 110, z -512 and -343.
+- The ground floor of the front has seven channels, in `channels` of `src/petit/basement.ts`. Every wall that touches it takes them from there.
+- Open: the two winged groups beside the arch, the two groups by the steps. A small round kiosk near (46, -393) that no picture shows well enough.
 
 ## Porte d'Orsay
 
@@ -184,6 +186,7 @@ Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
 
 - Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
+- Placed on 23 December from A47916S, which shows Spain's arches and window behind it. Plan VII had it 2 m too far to the north-east. A47915S and the vertical air photograph agree on the distance to the avenue.
 - Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.

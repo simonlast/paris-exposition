@@ -104,6 +104,10 @@ function exposure(id: string): {
       return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }
     // The east-facing carving catches a brighter sky than the sheltered
     // opening. A morning exposure is inferred, the precise hour is unknown.
+    // The amusement park in a mist that swallows the Eiffel Tower. The plate is of 16 November, the hour is a guess.
+    case 'A48037S':
+    case 'A73796X':
+      return { sun: paris(320, 11), haze: 0.95, strength: 1.1, sky: 1, environment: 0.84 }
     case 'A47154':
       return { sun: paris(278, 9.5), haze: 0.91, strength: 1.15, sky: 0.9, environment: 0.74 }
     case 'A47195':
@@ -402,8 +406,16 @@ function exposure(id: string): {
     case 'A45634S':
       return { sun: paris(172, 15.2), haze: 0.55, strength: 2.9, sky: 1.05, environment: 1.0 }
     // Morning sun rakes the garden side from the south-east.
+    case 'A45638S':
+      return { sun: paris(182, 9.4), haze: 0.45, strength: 4.6, sky: 1.25, environment: 1.1 }
     case 'A45645S':
       return { sun: paris(172, 10.2), haze: 0.4, strength: 3.4, sky: 0.95, environment: 0.85 }
+    // An early September afternoon: the pergola's shadow falls to the left.
+    case 'A46206S':
+      return { sun: paris(250, 14.8), haze: 0.55, strength: 3.2, sky: 1.05, environment: 1.0 }
+    // A summer morning: the shadows of the people by the gate fall to the north-west.
+    case 'RP-F-2012-96-155':
+      return { sun: paris(180, 9.8), haze: 0.8, strength: 2.8, sky: 1, environment: 0.95 }
     // Hours read from the shadows. The report plates carry no date, so theirs
     // is a guess at late June.
     case 'A45494':
@@ -451,6 +463,10 @@ function exposure(id: string): {
       return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
       return { sun: paris(173, 11.2), haze: 0.1, strength: 3.2, sky: 0.8, environment: 0.7 }
+    // The whole floor of the court and the south wall shine under a white sky, with
+    // hardly a shadow: a high veiled sun on the last day of August.
+    case 'A46158S':
+      return { sun: paris(243, 12.4), haze: 0.85, strength: 1.9, sky: 1.5, environment: 1.25 }
     case 'A46154':
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
@@ -533,8 +549,18 @@ function exposure(id: string): {
         sky: 1.1,
         environment: 0.95,
       }
+    // Clearing after rain at the end of September: no shadows, and an even, bright east side.
+    case 'A47098':
+      return { sun: paris(267, 11), haze: 0.9, strength: 2, sky: 1.05, environment: 0.95 }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
+    // The shadow of the garden room on the hall gives a high sun, just past
+    // noon in June. The entrance is in shade.
+    case 'CNAM-II-4':
+      return { sun: paris(172, 12.2), haze: 0.3, strength: 3.6, sky: 0.9, environment: 0.75 }
+    // The west side is in full light and the north front in even shade.
+    case 'CNAM-II-8':
+      return { sun: paris(186, 15), haze: 0.5, strength: 3.2, sky: 1.1, environment: 0.95 }
     case 'CNAM-II-65':
       return { sun: paris(200, 12.5), haze: 0.8, strength: 2.9, sky: 0.98, environment: 0.95 }
     case 'A45626S':

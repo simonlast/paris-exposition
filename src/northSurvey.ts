@@ -36,6 +36,28 @@ export const survey: (Match & { scope: string })[] = [
     shift: 0.2514,
     aspect: 2560 / 1900,
   },
+  {
+    // From the corner of the Petit Palais. Solved on eleven of the sixteen shafts, all within 13
+    // pixels of 3571, before anything else in the picture was compared.
+    id: 'RP-F-2012-96-155',
+    plate: 'Rijksmuseum',
+    preview: true,
+    name: 'Porte d’honneur · From the Petit Palais',
+    stop: 8,
+    flight: true,
+    ref: 'H',
+    scope: 'Both rows of shafts, screens, Italy, the clock tower and the Grand Palais',
+    x: 41.109,
+    y: 19.066,
+    z: -211.736,
+    eye: 19.066,
+    yaw: -127.836,
+    pitch: 0,
+    roll: 0.389,
+    fov: 36.55,
+    shift: -0.2007,
+    aspect: 1646 / 1046,
+  },
   // Solved together from 60 edges of the shafts, about 3 pixels in 2000.
   {
     id: 'A46338S',

@@ -183,7 +183,9 @@ function lower(g: T.BufferGeometry, tiny: boolean) {
     // Broad carved grids have millimetre ridges. Skip only alternate
     // vertices there so an oblique view can retain both sides of a lip.
     const width = g.parameters.widthSegments
-    const step = g.hasAttribute('collapse') ? (width >= 256 ? 2 : 3) : Math.max(3, Math.ceil(width / 50))
+    const step =
+      g.userData.step ??
+      (g.hasAttribute('collapse') ? (width >= 256 ? 2 : 3) : Math.max(3, Math.ceil(width / 50)))
     levels.set(g, reduceGrid(g, step))
   }
   return levels.get(g)

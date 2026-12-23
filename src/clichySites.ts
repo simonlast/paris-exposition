@@ -92,8 +92,8 @@ export function inClichy(x: number, z: number, pad = 0.32) {
   if (Math.hypot(x - figure.x, z - figure.z) < 0.36 + pad) return true
   return false
 }
-// The seated stone figure behind the entrance bay.
-export const figure = { x: 49.3, z: 171.3 }
+// The seated stone figure behind the entrance bay, where the lines of sight of A45571X and A47098 cross.
+export const figure = { x: 49.14, z: 171.16 }
 export function clichyHeight(x: number, z: number) {
   const g = gallery
   if (z < g.north || z > g.south) return 0

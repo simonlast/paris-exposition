@@ -812,7 +812,7 @@ const strips = dumasStrokes().flatMap(({ width, points, closed }) => {
   }
   return out.map((points) => ({ width, points }))
 })
-for (const { width, points } of strips) {
+for (const [order, { width, points }] of strips.entries()) {
   const from = random() * 0.6
   const at = [0]
   points.forEach(
@@ -826,15 +826,19 @@ for (const { width, points } of strips) {
     const k = 1 / Math.max(0.3, 1 + a[0] * b[0] + a[1] * b[1])
     return [(a[0] + b[0]) * k, (a[1] + b[1]) * k]
   })
-  const o = part('gloss', 'strip', { frame: pose(0, 2.906, -0.024), tint: 0.82, fill: 0.15 })
+  const o = part('goods', 'strip', {
+    frame: pose(0, 2.906, -0.0385 + 0.00005 * (order % 7)),
+    tint: 0.95,
+    fill: 0.1,
+  })
   const total = at.at(-1),
     n = Math.max(1, Math.round(total / 0.012))
   const cross = [
     [1, -0.002],
-    [1, 0.0105],
-    [0.62, 0.0135],
-    [-0.62, 0.0135],
-    [-1, 0.0105],
+    [1, 0.0121],
+    [0.96, 0.0125],
+    [-0.96, 0.0125],
+    [-1, 0.0121],
     [-1, -0.002],
   ]
   const ring = (t) => {
@@ -845,8 +849,8 @@ for (const { width, points } of strips) {
       m = [0, 1].map((e) => mix(side[i - 1][e], side[i][e], k))
     const beat = 0.0011 * Math.sin(t * 310 + from * 40) * Math.sin(t * 97)
     return cross.map(([e, z]) => [
-      p[0] + 0.58 * m[0] * e * width,
-      p[1] + 0.58 * m[1] * e * width,
+      p[0] + 0.5 * m[0] * e * width,
+      p[1] + 0.5 * m[1] * e * width,
       z + (z > 0.01 ? beat : 0),
     ])
   }
