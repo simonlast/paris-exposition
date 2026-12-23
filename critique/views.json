@@ -28482,6 +28482,31 @@
       "worst": "A flat curtain of hanging leaves"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The kneeling woman, her stepped marble block and the pier are missing",
+     "The chestnuts are a flat grey-green curtain with scattered bright leaves like stickers, without dark depth or layered boughs",
+     "The plaster is blank and even",
+     "The relief on the well is a blurred streak and its iron looks like bent tubes",
+     "The red-leaved edging is too tall, hides the lawn, and its leaves look cut from paper",
+     "The curtain hem is jagged and the blue glass reflects nothing",
+     "The hedge runs right up to the well, where the photograph has an open view"
+    ],
+    "holds": "The second cypress at the corner of the house, the well clear of the trunk, the pale sunlit wall and dense pale flowers over an unbroken red edging"
    }
   ],
   "pictures": []
