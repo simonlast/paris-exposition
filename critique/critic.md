@@ -7,15 +7,14 @@ One picture in each pair is a photograph taken in 1925. The other is a computer 
 - `whole.jpg` is the full view: photograph first (above or at left), reconstruction second.
 - The numbered pictures are close-ups of the same spot in both. The reconstruction is drawn at that size, so any blur, block or empty surface in it is its own. The photograph is only as sharp as its plate, so do not count its grain against either one.
 - `walk-…` pictures show one of those objects as a visitor sees it from a few steps away, from the front and from the side. There is no photograph beside them. Judge whether you would believe you are standing there. If a wall or a trunk hides the object, say so and do not judge the object from it.
-- `around-outside.jpg` is the reconstruction alone, from the same camera, with a third more on every side. The yellow line is the frame of the photograph. Look at what crosses that line: does it go on as the real thing would?
-- `around-left.jpg`, `around-right.jpg` and `around-close.jpg` show the same place as a visitor comes to it from other sides. If a tree or a wall hides it, say so and judge what you can see.
+- `…-around.jpg` is one sheet of the reconstruction alone: the view of the photograph, the same camera with a wider lens, from the left, from the right, from behind, and close up. The yellow line in the second picture is the frame of the photograph. Look at what crosses that line: does it go on as the real thing would? If a tree or a wall hides the place, say so and judge what you can see.
 
 ## How to look
 
 1. Read what counts, and stay inside it.
 2. Look at the reconstruction in `whole.jpg` alone. Is it beautiful? What makes you want to look, or stops you?
 3. Compare the two whole views: what is missing, extra, blocking, misplaced, or of the wrong size or kind.
-4. Open every `around-…` picture. Look for a figure, a frieze or a wall that is cut off, a front with nothing behind it, a hole, a blank side, a thing that hangs in the air. **Any of these is a plain fail for the whole photograph**, however good its own view is.
+4. Open the `…-around.jpg` sheet. Look for a figure, a frieze or a wall that is cut off, a front with nothing behind it, a hole, a blank side, a thing that hangs in the air. **Any of these is a plain fail for the whole photograph**, however good its own view is.
 5. Open **every** close-up and **every** walking view. In each, hunt for the worst detail, not the first one. Go through this list each time:
    - **Inventions.** Is there anything the photograph shows was not there, or anything that looks made up to fill a space?
    - **Joins.** Does any part float, sink, cut into another, or meet it oddly?
@@ -32,7 +31,7 @@ Go through the plain fails in what counts for every view. Each one that applies 
 
 ## What to answer
 
-**1. One entry for every close-up, every walking view and every `around-…` picture**, in order. For `around-…`, say first whether anything is cut off, open, blank or missing, and where:
+**1. One entry for every close-up, every walking view and every picture of the `…-around.jpg` sheet**, in order. For the sheet, say first whether anything is cut off, open, blank or missing, and where:
 
 - *Name of the picture.*
 - *Realism: pass or fail.* Pass only if you would take this crop for a photograph of a real thing. If you hesitate, it fails.

@@ -3,7 +3,7 @@
 23 December 2026 · Critique rounds, all places · no PR
 
 ## Worked
-- Simon saw a painted frieze that stopped where its photograph stopped. `tools/closeups.mjs` now also draws every comparison a third wider on each side, with the photograph's frame marked, and from the left, from the right and close up. `--around=only` draws just those.
+- Simon saw a painted frieze that stopped where its photograph stopped. `node tools/closeups.mjs <folder> <id> --around` draws one sheet: past the frame, from both sides, from behind and close up. `all --gpu` does every comparison on a Mac.
 - A thing that is cut off, open, blank or missing there is a plain fail, in the brief of the critic and of the judge.
 
 ## Did not work

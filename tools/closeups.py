@@ -2,6 +2,7 @@
 
   closeups.py pair <scan> <folder>    reads the list of crops from standard input
   closeups.py blind <old> <new> <out> <swap>
+  closeups.py sheet <folder> <name> …
 """
 from pathlib import Path
 import json, sys
@@ -34,14 +35,22 @@ if sys.argv[1] == 'pair':
         photo = scan.resize(scene.size, Image.LANCZOS, box=box)
         photo.save(out / 'parts' / (item['name'] + '.photo.jpg'), quality=92)
         join([photo, scene]).save(out / (item['name'] + '.jpg'), quality=90)
-    outside = out / 'around-outside.jpg'
-    if outside.exists():
-        wide = Image.open(outside).convert('RGB')
-        margin = 0.3 / 1.6
-        w, h = wide.size
-        ImageDraw.Draw(wide).rectangle([margin * w, margin * h, (1 - margin) * w, (1 - margin) * h], outline='yellow', width=2)
-        wide.save(outside, quality=90)
     print(out.name, f'scan {scan.width} x {scan.height}, scan pixels for each drawn one:', *finest)
+elif sys.argv[1] == 'sheet':
+    # The same things from other places, two in a row, in the order given.
+    out = Path(sys.argv[2])
+    pictures = [Image.open(out / (name + '.jpg')).convert('RGB') for name in sys.argv[3:]]
+    # The frame of the photograph, in the picture that looks past it.
+    for name, p in zip(sys.argv[3:], pictures):
+        if name.startswith('2-'):
+            w, h = p.size
+            edge = (1 - 1 / 1.7) / 2
+            ImageDraw.Draw(p).rectangle([edge * w, edge * h, (1 - edge) * w, (1 - edge) * h], outline='yellow')
+    tall = max(p.height for p in pictures)
+    sheet = Image.new('RGB', (910 * 2, (tall + 10) * -(-len(pictures) // 2)))
+    for i, p in enumerate(pictures):
+        sheet.paste(p, (910 * (i % 2), (tall + 10) * (i // 2)))
+    sheet.save(out.with_suffix('.jpg'), quality=88)
 else:
     old, new, out, swap = Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5] == '1'
     a, b = (new, old) if swap else (old, new)
@@ -52,7 +61,7 @@ else:
             print(name, 'is not in both sets, left out')
             continue
         join([Image.open(p).convert('RGB') for p in (photo, *scenes)]).save(out / (name + '.jpg'), quality=90)
-    for walk in sorted([*new.glob('walk-*.jpg'), *new.glob('around-*.jpg')]):
+    for walk in sorted(new.glob('walk-*.jpg')):
         if (old / walk.name).exists():
             join([Image.open(f / walk.name).convert('RGB') for f in (a, b)]).save(out / walk.name, quality=90)
         else:

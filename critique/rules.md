@@ -99,7 +99,7 @@ Grade beauty on the render alone, before looking for differences, as if it were 
 
 - Stone or plaster that is flat, even or over-smooth: one tone from edge to edge, ruler-sharp or evenly rounded arrises, no grain, joints, tool marks, chips, stains or change of tone from block to block.
 - Figures like wax, soap or clay: no eyes, fingers or cut folds, bodies that melt together, black hollows in place of real undercutting.
-- A thing that ends where the photograph ends: a figure or a frieze cut off at the frame, a front with nothing behind it, a hole, a bare side. It shows in the `around-…` pictures, and it fails the photograph whatever its own view scores.
+- A thing that ends where the photograph ends: a figure or a frieze cut off at the frame, a front with nothing behind it, a hole, a bare side. It shows in the sheet from every side, and it fails the photograph whatever its own view scores.
 - Carved ornament that is a row of equal blocks, a soft swelling or a printed pattern, with no cut edge that catches the light.
 
 **The whole** is not the average. It is how soon someone who knows the photograph would see that this is a render. Large faults in the middle of the picture weigh most, and one part at 3 or more there keeps the whole at 2 or more.

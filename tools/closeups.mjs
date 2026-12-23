@@ -1,11 +1,14 @@
 // Cuts matched close-ups of a photograph and the scene, and looks at the main objects
 // from walking distance, for the critics and judges. See critique/README.md.
 //
-//   node tools/closeups.mjs <folder> <id> … [--shard=0/3] [--scans=<folder>] [--around=only]
+//   node tools/closeups.mjs <folder> <id> … [--shard=0/3] [--scans=<folder>]
+//   node tools/closeups.mjs <folder> <id> … --around [--gpu]
 //
-// Every set also holds what a visitor sees of the same place: around-outside.jpg, the same
-// camera with the frame of the photograph marked in a wider picture, and around-left.jpg,
-// around-right.jpg and around-close.jpg. --around=only draws these four and no close-ups.
+// With --around it looks at the same things from other places: beyond the frame of the
+// photograph, from the left, the right and behind, and close up. The six pictures come
+// as one sheet, <folder>/<id>-around.jpg. It needs no details, and prints each place.
+// A place that is drawn already is skipped, and "all" stands for every comparison.
+// --gpu draws with a Mac's graphics card instead of in software, far faster.
 //
 // critique/details.json holds the details of each photograph: a name, what to check, and
 // a box as left, top, right and bottom in fractions of the picture. "walk" adds a view
@@ -29,15 +32,13 @@ const option = (name, fallback) =>
   args.find((a) => a.startsWith('--' + name + '='))?.slice(name.length + 3) ?? fallback
 const [folder, ...ids] = args.filter((a) => !a.startsWith('--'))
 if (!folder || !ids.length) {
-  console.error(
-    'node tools/closeups.mjs <folder> <id> … [--shard=0/3] [--scans=<folder>] [--around=only]',
-  )
+  console.error('node tools/closeups.mjs <folder> <id> … [--shard=0/3] [--scans=<folder>]')
   process.exit(1)
 }
 const [shard, shards] = option('shard', '0/1').split('/').map(Number)
 const scans = option('scans', '/mnt/project-files/kahn-full')
 const details = JSON.parse(readFileSync(join(root, 'critique/details.json'), 'utf8'))
-const aroundOnly = option('around', '') === 'only'
+const around = args.includes('--around')
 const long = 1000
 const rad = Math.PI / 180
 const slug = (text) =>
@@ -47,13 +48,13 @@ const slug = (text) =>
     .replaceAll(/[^a-z0-9]+/g, '-')
     .replaceAll(/^-|-$/g, '')
 
-const jobs = ids
+const jobs = (ids[0] === 'all' ? comparisonViews.map((m) => m.id) : ids)
   .filter((_, i) => i % shards === shard)
   .map((id) => {
     const view = comparisonViews.find((m) => m.id === id)
     if (!view) throw new Error(`${id} is not a comparison`)
-    if (!details[id] && !aroundOnly) throw new Error(`${id} has no details in critique/details.json`)
-    return { id, view, details: aroundOnly ? [] : details[id] }
+    if (!around && !details[id]) throw new Error(`${id} has no details in critique/details.json`)
+    return { id, view, details: details[id] ?? [] }
   })
 
 const server = await createServer({
@@ -64,7 +65,9 @@ const server = await createServer({
 await server.listen()
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: args.includes('--gpu')
+    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
+    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
 const page = await browser.newPage({ viewport: { width: 1300, height: 1300 } })
 page.setDefaultTimeout(600000)
@@ -150,20 +153,69 @@ const stand = (p, from, distance, turn) => {
     }
 }
 
-// What the picture is about: a middling point of its centre, off the ground and not the sky.
-const subject = (view, { points, w, h, ground }) => {
-  const seen = []
-  for (let v = 0.25; v < 0.7; v += 0.025)
-    for (let u = 0.25; u <= 0.75; u += 0.025) {
-      const at = 3 * (Math.floor(v * h) * w + Math.floor(u * w))
-      const [x, y, z] = points.subarray(at, at + 3)
-      if (Number.isFinite(x) && y > ground + 0.4)
-        seen.push({ x, y, z, ground, away: Math.hypot(x - view.x, z - view.z) })
+// The same things from elsewhere, so that nothing is right in the photograph alone.
+const lookAround = async (id, view) => {
+  const out = join(folder, id + '-around')
+  if (existsSync(join(out, 'places.json'))) return
+  mkdirSync(out, { recursive: true })
+  const whole = await draw(view, 900, join(out, '1-photograph.jpg'))
+  const points = new Float32Array(new Uint8Array(Buffer.from(whole.points, 'base64')).buffer)
+  // What the photograph is about: things above the ground near its middle, at their
+  // middle distance.
+  const near = []
+  for (let v = 0.25; v < 0.75; v += 0.02)
+    for (let u = 0.25; u < 0.75; u += 0.02) {
+      const [x, y, z] = points.subarray(
+        3 * (Math.floor(v * whole.h) * whole.w + Math.floor(u * whole.w)),
+      )
+      if (Number.isFinite(x) && y > whole.ground + 0.4)
+        near.push({ x, y, z, away: Math.hypot(x - view.x, z - view.z), ground: whole.ground })
     }
-  return seen.sort((a, b) => a.away - b.away)[Math.floor(seen.length / 3)]
+  const half = Math.tan((view.fov * rad) / 2)
+  const wide = { ...view, fov: (2 * Math.atan(1.7 * half)) / rad, shift: (view.shift ?? 0) / 1.7 }
+  await draw({ ...wide, flat: true }, 900, join(out, '2-beyond-the-frame.jpg'))
+  const list = ['1-photograph', '2-beyond-the-frame'],
+    places = {}
+  if (!near.length) console.log(`${id}: nothing above the ground in the middle to walk round`)
+  else {
+    const hit = near.sort((a, b) => a.away - b.away)[near.length >> 1]
+    // Low enough to be looked at from standing height.
+    hit.y = Math.min(hit.y, hit.ground + 5)
+    const far = Math.min(hit.away, 30)
+    for (const [name, distance, turn] of [
+      ['3-from-the-left', far, -60],
+      ['4-from-the-right', far, 60],
+      ['5-from-behind', far, 180],
+      ['6-close-up', Math.max(1.5, far / 4), 20],
+    ]) {
+      const spot = stand(hit, view, distance, turn)
+      if (!spot) {
+        console.log(`${id} ${name}: nowhere to stand`)
+        continue
+      }
+      await draw(spot, 900, join(out, name + '.jpg'))
+      list.push(name)
+      places[name] = spot
+      console.log(id, name, [spot.x, spot.z, spot.yaw].map((v) => v.toFixed(1)).join(' '))
+    }
+  }
+  writeFileSync(join(out, 'places.json'), JSON.stringify(places))
+  try {
+    execFileSync('python3', [join(root, 'tools/closeups.py'), 'sheet', out, ...list], { stdio: 'pipe' })
+  } catch {
+    console.log(`${id}: no sheet, because Python or its Pillow is missing. The pictures are in ${out}`)
+  }
 }
 
 for (const { id, view, details } of jobs) {
+  if (around) {
+    try {
+      await lookAround(id, view)
+    } catch (e) {
+      console.log(`${id}: ${e.message}`)
+    }
+    continue
+  }
   const out = join(folder, id),
     parts = join(out, 'parts')
   // An older set may hold details that have since been renamed.
@@ -176,32 +228,6 @@ for (const { id, view, details } of jobs) {
   ].find((path) => existsSync(path))
   const whole = await draw(view, 1200, join(parts, 'whole.scene.jpg'))
   const points = new Float32Array(new Uint8Array(Buffer.from(whole.points, 'base64')).buffer)
-  // A third of the picture more on every side: a thing that stops at the frame of the
-  // photograph shows here.
-  const margin = 0.3
-  const frame = {
-    width: Math.round(view.aspect > 1 ? 800 : 800 * view.aspect),
-    height: Math.round(view.aspect > 1 ? 800 / view.aspect : 800),
-  }
-  const outside = {
-    ...frame,
-    x: -Math.round(margin * frame.width),
-    y: -Math.round(margin * frame.height),
-    w: Math.round((1 + 2 * margin) * frame.width),
-    h: Math.round((1 + 2 * margin) * frame.height),
-  }
-  await draw({ ...view, crop: outside, flat: true }, long, join(out, 'around-outside.jpg'))
-  const middle = subject(view, { ...whole, points })
-  const reach = middle && Math.min(25, Math.max(5, middle.away))
-  for (const [name, distance, turn] of [
-    ['left', reach, -50],
-    ['right', reach, 50],
-    ['close', 3.5, 12],
-  ]) {
-    const spot = middle && stand(middle, view, distance, turn)
-    if (spot) await draw(spot, 1000, join(out, `around-${name}.jpg`))
-    else console.log(`${id}: nowhere to stand (${name})`)
-  }
   const list = [{ name: 'whole', box: [0, 0, 1, 1], scene: join(parts, 'whole.scene.jpg') }]
   for (const [i, d] of details.entries()) {
     const name = `${String(i + 1).padStart(2, '0')}-${slug(d.name)}`
