@@ -103,9 +103,11 @@ test('Fronts face the fair, and their shapes stay in range', () => {
   }
 })
 test('Every house with another height in 1925 is one house of the survey', () => {
-  for (const { at } of changed)
+  for (const { at, to = at } of changed)
     assert.equal(
-      plots.filter((p) => p.some(([x, z]) => Math.hypot(x - at[0], z - at[1]) < 0.15)).length,
+      plots.filter((p) =>
+        [at, to].every((c) => p.some(([x, z]) => Math.hypot(x - c[0], z - c[1]) < 0.15)),
+      ).length,
       1,
       `${at}`,
     )
