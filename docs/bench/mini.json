@@ -1,0 +1,20 @@
+{
+  "places": ["cours", "garden", "esplanade", "map"],
+  "today": {
+    "sha": "747461db",
+    "cours": [55.4, 18.4],
+    "garden": [34.4, 10.5],
+    "esplanade": [35.0, 8.8],
+    "map": [82.9, 23.4]
+  },
+  "versions": [
+    {
+      "sha": "747461db",
+      "date": "2026-12-23T00:52:00Z",
+      "what": "First version where the graphics card chooses the pieces",
+      "cours": [157.9, 46.8],
+      "garden": [33.2, 11.0],
+      "map": [60.8, 30.1]
+    }
+  ]
+}

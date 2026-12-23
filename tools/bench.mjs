@@ -5,7 +5,8 @@
 //   node tools/bench.mjs [commit] --gpu                      everything, on a Mac
 //   node tools/bench.mjs --add=<folder> [--note='...']       put a result in the history
 //                        [--expected='...']                what it was meant to do
-//   node tools/bench.mjs --page                              rebuild docs/bench.html
+//   node tools/bench.mjs --page                              rebuild docs/bench.html, after a new
+//                        line in docs/bench/mini.json too: each version's times on the Mac mini
 import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -50,7 +51,7 @@ const rebuild = () => {
   // Small pictures of the places lie beside the page. Any run brings the newest ones.
   for (const p of list.flatMap((e) => e.places))
     if (existsSync(join(root, `docs/bench/${p.name}.jpg`))) p.picture = `bench/${p.name}.jpg`
-  writeFileSync(join(root, 'docs/bench.html'), page(list))
+  writeFileSync(join(root, 'docs/bench.html'), page(list, read(join(root, 'docs/bench/mini.json'))))
 }
 async function shrink(from, to) {
   mkdirSync(to, { recursive: true })
