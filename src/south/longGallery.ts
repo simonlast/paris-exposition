@@ -63,16 +63,7 @@ import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
 import { firstCourt } from './firstCourt.ts'
 import { eastEave, eastPlanting } from './eastEave.ts'
-import {
-  courtAt,
-  dutchEnd,
-  east as french,
-  galleryStatues,
-  line,
-  pitch,
-  runs,
-  tower,
-} from './towerSites.ts'
+import { courtAt, dutchEnd, east as french, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
 
 const L = pitch,
   // Faces of the back walls, seen from the post line.
@@ -152,38 +143,20 @@ function eastPorch(open: boolean) {
   for (const i of both)
     for (let k = 0; k < 3; k++)
       parts.push(
-        slab(
-          (i * L) / 4,
-          0,
-          0.19 - ((k + 0.5) * deep) / 3,
-          L / 2 - 0.005,
-          0.1,
-          deep / 3 - 0.005,
-          (x, _y, z) => paving(x + i * 7, z + k * 3),
+        slab((i * L) / 4, 0, 0.19 - ((k + 0.5) * deep) / 3, L / 2 - 0.005, 0.1, deep / 3 - 0.005, (x, _y, z) =>
+          paving(x + i * 7, z + k * 3),
         ),
       )
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
   const inner = open ? french.court + eave.beam.half : french.wall
-  parts.push(
-    slab(0, ceiling, (inner - eave.beam.half) / 2, L, 0.1, -inner - eave.beam.half + 0.1, 0xffffff),
-  )
+  parts.push(slab(0, ceiling, (inner - eave.beam.half) / 2, L, 0.1, -inner - eave.beam.half + 0.1, 0xffffff))
   const roof = eave.trough.top - 0.22
   parts.push(slab(0, roof, (before + behind) / 2, L, 0.06, before - behind, 0xb9b2a5))
   // Closed above both beams, so that no low sun comes in over them.
   for (const z of open ? [0, french.court] : [0])
     parts.push(slab(0, eave.beam.top, z, L, roof - eave.beam.top, 0.12, 0x5b5146))
   // A shallow beam from each post to the wall (A46158S).
-  parts.push(
-    slab(
-      -L / 2,
-      5.48,
-      (inner - eave.beam.half) / 2,
-      0.3,
-      ceiling - 5.47,
-      -inner - eave.beam.half,
-      0xf0ede6,
-    ),
-  )
+  parts.push(slab(-L / 2, 5.48, (inner - eave.beam.half) / 2, 0.3, ceiling - 5.47, -inner - eave.beam.half, 0xf0ede6))
   return fuse(...parts)
 }
 
@@ -621,17 +594,7 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     open = kind === 'court'
   if (east) {
     relief('gallery-eave-east', () => eastEave(), 0, 0, 0, 1, 1, 1, 0xffffff)
-    relief(
-      'gallery-porch-east' + (open ? '-open' : ''),
-      () => eastPorch(open),
-      0,
-      0,
-      0,
-      1,
-      1,
-      1,
-      0xffffff,
-    )
+    relief('gallery-porch-east' + (open ? '-open' : ''), () => eastPorch(open), 0, 0, 0, 1, 1, 1, 0xffffff)
     eastPlanting(i)
   } else {
     relief('gallery-awning-west', () => awning(), 0, 0, 0, 1, 1, 1, 0xffffff)
@@ -654,17 +617,7 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
       for (const glass of [true, false])
         relief('gallery-eave-light' + glass, () => eaveLight(glass), 3.9, 0, 0, 1, low, 1, 0xffffff)
     const end =
-      side === 'west'
-        ? i === 20
-          ? -1
-          : i === 24
-            ? 1
-            : 0
-        : i === 24 || i === 6
-          ? -1
-          : i === 2 || i === 20
-            ? 1
-            : 0
+      side === 'west' ? (i === 20 ? -1 : i === 24 ? 1 : 0) : i === 24 || i === 6 ? -1 : i === 2 || i === 20 ? 1 : 0
     if (end) {
       // The same room as behind the Dutch door, at one end of the bay.
       const deep = 2.8,
@@ -751,22 +704,22 @@ function roses(y: number, z: number, i: number) {
   // In the west loose clumps lean out over the tiles all along the lip, thick in
   // one place and thin in the next (A45489).
   for (const kind of ['rose', 'foliage'] as const)
-    grow(
-      kind,
-      Array.from({ length: 20 }, (_, k) => {
-        const s = 0.17 + 0.3 * roll() * roll() + 0.1 * cloud(k * 0.9 + i * 7, 3)
-        return {
-          x: ((k + 0.5 + jog(1.6)) / 20 - 0.5) * L,
-          y: 5.6 + jog(0.06),
-          z: 0.84 + jog(0.1),
-          size: s,
-          height: s * (0.8 + 0.8 * roll()),
-          turn: 6.3 * roll(),
-          tilt: new T.Vector3(jog(0.9), 1, 0.25 + jog(0.5)).normalize(),
-          colour: tones[Math.floor(roll() * tones.length)],
-        }
-      }),
-    )
+      grow(
+        kind,
+        Array.from({ length: 20 }, (_, k) => {
+          const s = 0.17 + 0.3 * roll() * roll() + 0.1 * cloud(k * 0.9 + i * 7, 3)
+          return {
+            x: ((k + 0.5 + jog(1.6)) / 20 - 0.5) * L,
+            y: 5.6 + jog(0.06),
+            z: 0.84 + jog(0.1),
+            size: s,
+            height: s * (0.8 + 0.8 * roll()),
+            turn: 6.3 * roll(),
+            tilt: new T.Vector3(jog(0.9), 1, 0.25 + jog(0.5)).normalize(),
+            colour: tones[Math.floor(roll() * tones.length)],
+          }
+        }),
+      )
   // Canes wander down the tiles in a few places and hang about the lip.
   const drifts = [jog(L), jog(L), jog(L)]
   grow(
@@ -967,17 +920,7 @@ export function longGallery(side: Side) {
       if (!west && (i === 3 || i === 6 || i === 21 || i === 24)) {
         const way = i === 6 || i === 24 ? 1 : -1
         relief('gallery-corner' + way, () => eastCorner(way), 0, 0, wallAt.east, 1, 1, 1, 0xffffff)
-        relief(
-          'gallery-corner-back' + way,
-          () => eastCornerBack(way),
-          0,
-          0,
-          wallAt.east,
-          1,
-          1,
-          1,
-          0xffffff,
-        )
+        relief('gallery-corner-back' + way, () => eastCornerBack(way), 0, 0, wallAt.east, 1, 1, 1, 0xffffff)
       }
       if (west || !runs.some((r) => r.kind === 'hall' && i > r.from && i < r.to)) return
       const kind = pier(i)
@@ -1034,18 +977,7 @@ export function longGallery(side: Side) {
       const plain = plainEnd(side, i)
       if (i === 21 || i === 24 || (!west && (i === 3 || i === 6))) continue
       at(i, () => {
-        if (!north && !plain)
-          relief(
-            'gallery-gable-' + side,
-            () => gable(west ? -3.88 : french.wall - 0.04),
-            flip ? 0 : 0.34,
-            0,
-            0,
-            1,
-            west ? dutchRoof : 1,
-            1,
-            0xffffff,
-          )
+        if (!north && !plain) relief('gallery-gable-' + side, () => gable(west ? -3.88 : french.wall - 0.04), flip ? 0 : 0.34, 0, 0, 1, west ? dutchRoof : 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
         group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
           if (north)
