@@ -1184,7 +1184,14 @@ const bowCos = Math.cos(bow.local.angle * rad),
 // fixed lattice and fade to nothing at the rim, so none of them comes in with a jolt.
 const stride = 0.6,
   lattice = 0.12
+// One spot is often asked about several times over, so the last answer is kept.
+const last = { x: NaN, z: NaN, low: false, height: 0 }
 export function footing(x: number, z: number, low = false) {
+  if (last.x !== x || last.z !== z || last.low !== low)
+    Object.assign(last, { x, z, low, height: underfoot(x, z, low) })
+  return last.height
+}
+function underfoot(x: number, z: number, low: boolean) {
   let sum = 0,
     total = 0
   // A wall within reach is another level, not a step.
@@ -1213,10 +1220,42 @@ const around = Array.from({ length: 96 }, (_, i) => {
   return { x: r * Math.sin(a), z: r * Math.cos(a), weight: 1.15 - r }
 })
 const aroundTotal = around.reduce((sum, p) => sum + p.weight, 0)
+// The mean height of each square of 2 m, blended from one to the next. Read from the
+// ground itself, a wall would let the points go over it one by one, and the eye shook.
+const patch = 2
+const patches = new Map<number, number>()
+function patchHeight(i: number, j: number) {
+  const key = (i + 32768) * 65536 + j + 32768
+  let height = patches.get(key)
+  if (height === undefined) {
+    height = 0
+    for (let k = 0; k < 16; k++)
+      height += groundHeight((i + ((k % 4) + 0.5) / 4) * patch, (j + ((k >> 2) + 0.5) / 4) * patch) / 16
+    patches.set(key, height)
+  }
+  return height
+}
+function softGround(x: number, z: number) {
+  const u = x / patch - 0.5,
+    v = z / patch - 0.5
+  const i = Math.floor(u),
+    j = Math.floor(v)
+  const a = u - i,
+    b = v - j
+  return (
+    (patchHeight(i, j) * (1 - a) + patchHeight(i + 1, j) * a) * (1 - b) +
+    (patchHeight(i, j + 1) * (1 - a) + patchHeight(i + 1, j + 1) * a) * b
+  )
+}
 function rolling(x: number, z: number, reach: number) {
   let sum = 0
-  for (const p of around) sum += p.weight * groundHeight(x + p.x * reach, z + p.z * reach)
+  for (const p of around) sum += p.weight * softGround(x + p.x * reach, z + p.z * reach)
   return sum / aroundTotal
+}
+// How far an eye has let go of the ground right under it: 0 on foot, 1 from 3 m up.
+export const aloft = (y: number) => {
+  const t = Math.max(0, Math.min(1, (y - walkingEye - 0.05) / 3))
+  return t * t * (3 - 2 * t)
 }
 export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   if (low) return y + footing(x, z, true)
@@ -1225,8 +1264,7 @@ export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   // Below eye level a height is a flight over the river, counted from the street.
   if (y < 1) return y + groundHeight(x, z)
   // Leaving the ground, the edge of the quay softens from a wall to a slope.
-  const t = Math.max(0, Math.min(1, (y - walkingEye - 0.05) / 3)),
-    soar = t * t * (3 - 2 * t)
+  const soar = aloft(y)
   const ground =
     (soar < 1 ? footing(x, z) * (1 - soar) : 0) +
     (soar > 0 ? (rolling(x, z, Math.min(8, y - walkingEye)) + quayDepth(x, z)) * soar : 0)
