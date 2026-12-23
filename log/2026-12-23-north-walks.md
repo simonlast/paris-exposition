@@ -13,9 +13,11 @@
 - The tiled court before La Maîtrise ([log](2026-12-22-clichy-court-tiles.md)) had joints of 2 to 4 mm that faded a few metres off. They are 5 to 9 mm now, with less dust over them, and both directions show to the walls, as in A45499S, A45568S and A45572S. The tiles stopped at z 206, short of the kerb. They go on to z 209.6.
 - Courts and the garden behind the houses of the rue Fabert were paved as streets, because the survey takes any gap between fronts for a road. The air photograph shows them about as pale as the street in the sun. They are gravel now (`inner` in `src/backdrop/city.ts`).
 - Dust and grit lie in patches on the footways of the bridge, which were one even sheet.
+- A dark hair ran across the roadway at both ends of the bridge. Its crown ended as a step of 1 to 4 cm above the ground of the banks. It now runs out over the last 1.75 m (`groundLevel` in `src/ground.ts`).
 
 ## Did not work
 
+- Pushing the end of the bridge's road under the bank by 12 cm. The step stayed, and so did the hair.
 - Loose stones before the stair at La Maîtrise. The older code never drew them, because the court ended too early. Drawn, they looked like spilt chalk. A45499S shows tiles there.
 - Measuring frame time with three scenes open. A container with 16 GB runs out of memory.
 
