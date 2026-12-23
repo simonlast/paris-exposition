@@ -73,7 +73,9 @@ export function buildCity(data: ArrayBuffer): Built {
   const plots = today.flatMap((p) => {
     const { x, z } = p.rings[0]
     const other = changed.find(
-      ({ at }) => p.detailed && x.some((v, i) => Math.hypot(v - at[0], z[i] - at[1]) < 0.15),
+      ({ at, to }) =>
+        p.detailed &&
+        [at, to ?? at].every((c) => x.some((v, i) => Math.hypot(v - c[0], z[i] - c[1]) < 0.15)),
     )
     if (!other) return p
     if (!other.eaves) return []
@@ -344,16 +346,19 @@ function faces(plots: Plot[]) {
   const packs = streets.map(({ middle, box: [west, east, north, south], near, fronts }) => {
     const [wall, iron] = [new FrontPack(middle), new FrontPack(middle)]
     // One front may span two houses, so a side only has to lie along it.
+    // One house may also show two.
+    const on = (f: Front, p: readonly number[]) => {
+      const long = Math.hypot(f.to[0] - f.from[0], f.to[1] - f.from[1])
+      const [tx, tz] = [(f.to[0] - f.from[0]) / long, (f.to[1] - f.from[1]) / long]
+      const [x, z] = [p[0] - f.from[0], p[1] - f.from[1]]
+      const u = x * tx + z * tz
+      return u > -0.8 && u < long + 0.8 && Math.abs(x * tz - z * tx) < 0.8
+    }
     const along = (a: readonly number[], b: readonly number[]) =>
-      fronts.find((f) => {
-        const long = Math.hypot(f.to[0] - f.from[0], f.to[1] - f.from[1])
-        const [tx, tz] = [(f.to[0] - f.from[0]) / long, (f.to[1] - f.from[1]) / long]
-        return [a, b].every((p) => {
-          const [x, z] = [p[0] - f.from[0], p[1] - f.from[1]]
-          const u = x * tx + z * tz
-          return u > -0.8 && u < long + 0.8 && Math.abs(x * tz - z * tx) < 0.8
-        })
-      })
+      fronts.find((f) => on(f, a) && on(f, b)) ??
+      [0.25, 0.75]
+        .map((t) => fronts.find((f) => on(f, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])))
+        .find((f, _, [p, q]) => f && p && q && on(p, a) && on(q, b))
     const corners = new Map<Front, [Turn | undefined, Turn | undefined]>()
     const raised = [...fronts]
     for (const plot of plots) {
@@ -429,7 +434,8 @@ function faces(plots: Plot[]) {
         turns(next)[0] = { lean, past: out(front, true) }
       })
       // Where the photographs show another height than today's survey.
-      if (sides.some(Boolean)) of.set(plot, { eaves: known?.eaves ?? plot.eaves, sides })
+      if (sides.some(Boolean))
+        of.set(plot, { eaves: known ? known.eaves + (known.attic?.high ?? 0) : plot.eaves, sides })
     }
     for (const front of raised) raiseFront(wall, iron, { ...front, turns: corners.get(front) })
     return { wall: wall.shape(), iron: iron.shape(), middle }
@@ -461,6 +467,11 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
         party = kind > 1
       const u = [0, long, long, 0]
       const front = ring === rings[0] && deep?.sides[i]
+      // Beside a last storey set back from the street, a side wall steps back too.
+      const step = (k: number) => (party && ring === rings[0] ? deep?.sides[k % n]?.attic : undefined)
+      const [first, last] = [step(i + n - 1), step(j)]
+      const [t0, t1] = [first?.back ?? 0, long - (last?.back ?? 0)]
+      const ledge = eaves - Math.max(first?.high ?? 0, last?.high ?? 0) + (first || last ? 1.05 : 0)
       // The ring runs anticlockwise with z upward, so walls face outward from j to i.
       const span = (a: Ring, ya: number, b: Ring, yb: number) => [
         [a.x[j], ya, a.z[j]],
@@ -471,7 +482,7 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
       // A level neighbour may cover only part of a side, so near ones are drawn.
       if (!front && ((kind !== 3 && kind !== 5) || near < 900))
         pack.quad(
-          span(ring, 0, ring, eaves),
+          span(ring, 0, ring, ledge),
           u,
           long,
           lot(party ? Part.party : kind ? Part.rear : Part.front, kind === blind ? 0 : kind ? 1 : 2),
@@ -516,6 +527,11 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
           L,
         )
       }
+      if (ledge < eaves && (kind === 2 || near < 900)) {
+        const spot = (t: number, y: number) => [x[i] + ux * t, y, z[i] + uz * t]
+        const corners = [spot(t1, ledge), spot(t0, ledge), spot(t0, eaves), spot(t1, eaves)]
+        pack.quad(corners, [t0, t1, t1, t0], long, lot(Part.party, 1))
+      }
       // Party walls stand a little above both roofs and carry the flues.
       // Of two neighbours one draws the wall and flues, the other only closes
       // the open end of its roof.
@@ -526,10 +542,10 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
           to = side[j] < 2
         const pitch = mark & 1 ? 0.72 : 0.36
         const roofAt = (t: number) => {
-          const d = Math.min(from ? t : 9, to ? long - t : 9, 8.2)
+          const d = Math.min(from ? t - t0 : 9, to ? t1 - t : 9, 8.2)
           return eaves + (d < 1.15 ? 2.6 * d : 3 + pitch * (d - 1.15))
         }
-        const stops = [0, ...(from ? [1.15] : []), long / 2, ...(to ? [long - 1.15] : []), long]
+        const stops = [t0, ...(from ? [t0 + 1.15] : []), long / 2, ...(to ? [t1 - 1.15] : []), t1]
         const at = (t: number, off: number, y: number) => [
           x[i] + ux * t + uz * off,
           y,
@@ -549,6 +565,10 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
             if (!coping) continue
             pack.quad([at(a, -0.2, low), at(b, -0.2, low), at(b, -0.2, yb), at(a, -0.2, ya)], w, long, L)
             pack.quad([at(b, 0.2, yb), at(a, 0.2, ya), at(a, -0.2, ya), at(b, -0.2, yb)], w, long, L)
+            if (k === 1)
+              pack.quad([at(a, 0.2, low), at(a, -0.2, low), at(a, -0.2, ya), at(a, 0.2, ya)], w, long, L)
+            if (k === stops.length - 1)
+              pack.quad([at(b, -0.2, low), at(b, 0.2, low), at(b, 0.2, yb), at(b, -0.2, yb)], w, long, L)
           }
         const count = owner ? Math.max(1, Math.round(long / 6.5)) : 0
         for (let k = 0; k < count; k++) {
@@ -580,7 +600,7 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
     }
   }
   if (plot.roof)
-    return slopes(pack, plot.roof, eaves, (steep) =>
+    return slopes(pack, drawnBack(plot.roof, deep?.sides), eaves, (steep) =>
       lot(steep ? Part.slate : Part.zinc, near < 420 ? 0 : 2),
     )
   const flat = rings.flatMap((r) => Array.from(r.x, (v, i) => [v, r.z[i]]))
@@ -594,6 +614,25 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
     if (turn > 0) pack.index.push(first + a, first + c, first + b)
     else pack.index.push(first + a, first + b, first + c)
   }
+}
+
+// The foot of a roof goes back with a last storey that is set back.
+function drawnBack(roof: Roof, sides: readonly (Front | undefined)[] = []): Roof {
+  const set = sides.filter((f) => f?.attic)
+  if (!set.length) return roof
+  const corners = roof.corners.slice()
+  for (let i = 0; i < corners.length; i += 3)
+    for (const { from, to, attic } of set as Required<Front>[]) {
+      const [x, z] = [roof.corners[i] / 10 - from[0], roof.corners[i + 1] / 10 - from[1]]
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1])
+      const [tx, tz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long]
+      const along = x * tx + z * tz,
+        deep = x * tz - z * tx
+      if (along < -0.3 || along > long + 0.3 || deep < -0.8 || deep > 1.9) continue
+      corners[i] += Math.round(tz * attic.back * 10)
+      corners[i + 1] -= Math.round(tx * attic.back * 10)
+    }
+  return { ...roof, corners }
 }
 
 // Corners are shared only within a slope, so the hips stay crisp.

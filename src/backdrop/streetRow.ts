@@ -394,6 +394,491 @@ const fabertGarden: Front = {
   cornice: { high: 0.16, out: 0.08 },
   thick: 0.45,
 }
+
+// The other old houses of the rue Fabert. No plate shows their faces, but most
+// still stand: A-144_0046 has the same roofs in the same places. Openings,
+// balconies, mouldings and heights are read off the street photographs of the
+// City of Paris laid flat (tools/streetToday.py), to about 0.2 m along the front
+// and 0.4 m in height. Left out: shop fronts, awnings and storeys added since.
+// Which shutters were closed in 1925 is not known.
+const shut = 0.12
+const old = { frame: 0, rail: true, depth: 0.28 }
+// 211 to 228, a private house of about 1880. Its two top storeys are newer.
+const villa: Front = {
+  from: [-139.7, 227.6],
+  to: [-139.6, 211.5],
+  eaves: 14.3,
+  tone: 0.98,
+  bays: [2.6, 6.15, 9.85, 13.5],
+  rows: [
+    row(1.5, 3.7, 1.3, '....', { frame: 0.12 }),
+    row(4.5, 6.7, 1.35, '....', { rail: true, frame: 0.2, top: 'arch', rise: 0.4 }),
+    row(8.2, 11.4, 1.35, '....', { rail: true, frame: 0.16, top: 'lintel' }),
+  ],
+  bands: [
+    [1.1, 0.25, 0.12],
+    [7.75, 0.35, 0.2],
+  ],
+  balconies: [{ y: 8.05, from: 4.25, to: 12.4, out: 0.95 }],
+  forward: [
+    [0.01, 0.7, 0.08],
+    [15.4, 16.09, 0.08],
+  ],
+  cornice: { high: 1.3, out: 0.7, blocks: true },
+  dormers: { at: [2.6, 6.15, 9.85, 13.5], low: 0.5, high: 2.1, wide: 1, state: '....' },
+}
+// 264 to 283, today the Austrian embassy.
+const embassy: Front = {
+  from: [-139.5, 282.5],
+  to: [-139.5, 264.4],
+  eaves: 13.2,
+  tone: 0.94,
+  rustic: 2.3,
+  bays: [2.15, 6, 9.2, 12.5, 16],
+  rows: [
+    row(0.75, 2, 0.95, '.....', { frame: 0 }),
+    row(3.5, 6.3, 1.4, 'SSLLL', { frame: 0.14, top: 'arch', rise: 0.25 }),
+    row(7.8, 11.2, 1.4, 'LSSSS', { rail: true, frame: 0.18, top: 'lintel' }),
+  ],
+  bands: [
+    [2.3, 0.25, 0.14],
+    [7.25, 0.4, 0.2],
+  ],
+  forward: [
+    [0.01, 4.1, 0.14],
+    [14.1, 18.09, 0.14],
+  ],
+  cornice: { high: 1.2, out: 0.6, blocks: true },
+  dormers: { at: [2.15, 6, 9.2, 12.5, 16], low: 0.4, high: 2, wide: 1.05, state: '.....', stone: true },
+}
+// Its garden behind a low wall, at the corner of the rue de l'Université.
+const embassyGarden = [
+  [-139.4, 297.2, -139.5, 282.6],
+  [-168.8, 297.2, -139.4, 297.2],
+].map(([x, z, u, w]): Front => ({
+  from: [x, z],
+  to: [u, w],
+  eaves: 2.3,
+  tone: 0.95,
+  bays: [],
+  rows: [],
+  cornice: { high: 0.2, out: 0.08 },
+  parapet: { high: 0.95, open: true, every: 3 },
+  thick: 0.4,
+}))
+// 306 to 342, one long house of two designs.
+const cornerNorth: Front = {
+  from: [-138.35, 328.4],
+  to: [-138.4, 305.9],
+  eaves: 17.8,
+  tone: 1.02,
+  rustic: 7.4,
+  bays: [1.2, 3.5, 5.95, 8.45, 11.6, 14.55, 17.5, 20.6],
+  rows: [
+    row(0.9, 3.1, 1.2, '...D....', { frame: 0.1 }),
+    row(4.35, 6.6, 1.25, '........', { rail: true, frame: 0.14 }),
+    row(8.3, 10.6, 1.25, '........', { rail: true, frame: 0.15, top: 'pediment' }),
+    row(12.4, 14.3, 1.25, '........', { rail: true, frame: 0.13 }),
+    row(16.3, 17, 1, '........', { frame: 0, depth: 0.22 }),
+  ],
+  bands: [
+    [4, 0.25, 0.12],
+    [7.5, 0.35, 0.2],
+    [15.2, 0.9, 0.65, true],
+  ],
+  cornice: { high: 0.4, out: 0.22 },
+}
+const cornerSouth: Front = {
+  from: [-138.3, 341.7],
+  to: [-138.35, 328.4],
+  eaves: 17.8,
+  tone: 1.02,
+  rustic: 7.4,
+  bays: [1.15, 3.45, 5.7, 7.6, 9.9, 12.1],
+  rows: [
+    row(0.9, 3.1, 1.15, '......', { frame: 0.1 }),
+    row(4.35, 6.6, 1.15, '......', { rail: true, frame: 0.14 }),
+    row(8, 9.75, 1.1, '......', { rail: true, frame: 0.12 }),
+    row(11, 12.8, 1.1, '......', { rail: true, frame: 0.12 }),
+    row(14.3, 16.1, 1.1, '......', { rail: true, frame: 0.1 }),
+  ],
+  bands: [
+    [4, 0.25, 0.12],
+    [7.5, 0.35, 0.2],
+    [13.6, 0.3, 0.16],
+  ],
+  cornice: { high: 0.5, out: 0.3 },
+}
+// Two houses of one builder, 342 to 363, with ornate heads to the windows.
+const pair = (
+  from: Front['from'],
+  to: Front['to'],
+  bays: number[],
+  ground: string,
+  up: string[],
+): Front => ({
+  from,
+  to,
+  eaves: 15.6,
+  tone: 1.07,
+  plaster: true,
+  bays,
+  rows: [
+    row(1.15, 2.7, 1, ground, { ...old, rail: false, frame: shut }),
+    row(3.95, 5.9, 1.05, up[0], { ...old, top: 'lintel' }),
+    row(7, 8.85, 1.02, up[1], { ...old, top: 'lintel' }),
+    row(10, 11.75, 1, up[2], { ...old, top: 'lintel' }),
+    row(12.95, 14.5, 0.98, up[3], old),
+  ],
+  bands: [
+    [3.6, 0.2, 0.13],
+    [6.72, 0.2, 0.15],
+    [9.72, 0.2, 0.15],
+    [12.67, 0.2, 0.15],
+  ],
+  cornice: { high: 0.8, out: 0.45 },
+  attic: { high: 2.2, back: 0.75, wide: 1, sill: 0.15, head: 1.75, rail: true },
+})
+const number24: Front = {
+  from: [-138.2, 376],
+  to: [-138.4, 362.7],
+  eaves: 16.1,
+  tone: 1.06,
+  plaster: true,
+  bays: [1.5, 3.7, 6.4, 9, 11.35],
+  rows: [
+    row(1.1, 2.7, 1, 'SS LL', { ...old, rail: false }),
+    row(0.1, 2.95, 1.3, 'D', { bays: [6.4], frame: 0.15, top: 'lintel' }),
+    row(3.9, 5.95, 1.05, 'SSSSS', { ...old, top: 'lintel' }),
+    row(7.2, 9, 1.02, 'SSSSS', { ...old, top: 'lintel' }),
+    row(10.4, 12.2, 1, 'SSSLL', old),
+    row(13.55, 15.1, 0.98, 'SSSSS', old),
+  ],
+  bands: [
+    [3.6, 0.2, 0.13],
+    [6.92, 0.2, 0.15],
+    [10.12, 0.2, 0.15],
+    [13.27, 0.2, 0.15],
+  ],
+  cornice: { high: 0.8, out: 0.45 },
+  attic: { high: 2.2, back: 0.75, wide: 1, sill: 0.15, head: 1.75, rail: true },
+}
+// 376 to 413, two houses of about 1905 built as one, with four stacks of bays.
+const twins: Front = (() => {
+  const stacks = [2.35, 14.2, 22.5, 34.4]
+  const flats = [7, 11.35, 18.9, 26.8, 30.6]
+  const bays = [2.35, 7, 11.35, 14.2, 18.9, 22.5, 26.8, 30.6, 34.4]
+  const all = '.........'
+  const runs = [
+    [4.4, 12.4],
+    [16, 20.7],
+    [24.3, 32.5],
+  ] as const
+  const out = 0.5
+  return {
+    from: [-138.2, 413.2],
+    to: [-138.2, 376],
+    eaves: 24.4,
+    tone: 0.96,
+    rustic: 7.1,
+    bays,
+    rows: [
+      row(1.4, 3, 1.4, '.. .. ...', { frame: 0 }),
+      row(0.1, 3.1, 1.9, 'DD', { bays: [11.35, 22.5], frame: 0.2 }),
+      row(4.4, 6.35, 1.6, all, { rail: true, frame: 0, top: 'arch', rise: 0.22 }),
+      row(8.05, 10.3, 1.45, all, { rail: true, frame: 0 }),
+      row(11.4, 13.4, 1.4, all, { rail: true, frame: 0 }),
+      row(14.65, 16.65, 1.4, all, { rail: true, frame: 0 }),
+      row(17.95, 20, 1.4, all, { rail: true, frame: 0 }),
+      row(21.3, 23.1, 1.35, all, { rail: true, frame: 0 }),
+    ],
+    bands: [
+      [4, 0.25, 0.14],
+      [7.35, 0.3, 0.16],
+    ],
+    balconies: [
+      ...runs.map(([a, b]) => ({ y: 7.95, from: a, to: b, out: 0.8 })),
+      ...stacks.map((u) => ({
+        y: 7.95,
+        from: u - 1.55,
+        to: u + 1.55,
+        out: 0.4,
+        stone: true,
+        bare: true,
+      })),
+      ...runs.map(([a, b]) => ({ y: 17.85, from: a, to: b, out: 0.85 })),
+      ...flats.map((u) => ({ y: 14.55, from: u - 1.05, to: u + 1.05, out: 0.45, bare: true })),
+    ],
+    forward: stacks.map((u) => [u - 1.6, u + 1.6, out, 7.65] as const),
+    cornice: { high: 0.7, out: 0.6 },
+  }
+})()
+// The corner of the rue Saint-Dominique. Its white top storeys were new in 1925.
+const number30: Front = {
+  from: [-138.2, 428],
+  to: [-138.2, 413.2],
+  eaves: 22.2,
+  tone: 1.08,
+  plaster: true,
+  bays: [1.65, 4.9, 7.8, 10.85, 13.6],
+  rows: [
+    row(1, 3.3, 1.2, '.. ..', { frame: 0 }),
+    row(0.1, 3.2, 1.4, 'D', { bays: [7.8], frame: 0.1 }),
+    row(4.6, 6.85, 1.2, '.HH..', { rail: true, frame: 0.08 }),
+    row(8.2, 10.35, 1.15, '.....', { rail: true, frame: 0.08 }),
+    row(11.75, 13.5, 1.1, '.....', { rail: true, frame: 0.08 }),
+    row(15.9, 17.2, 1.1, '.....', { frame: 0 }),
+    row(18.75, 20.7, 1.1, '.....', { rail: true, frame: 0 }),
+  ],
+  bands: [
+    [3.9, 0.2, 0.08],
+    [14.3, 1.1, 0.7, true],
+    [17.75, 0.45, 0.4],
+  ],
+  cornice: { high: 0.45, out: 0.35 },
+}
+const number36: Front = {
+  from: [-137.2, 479.9],
+  to: [-137.8, 462.9],
+  eaves: 17.4,
+  tone: 1.06,
+  plaster: true,
+  bays: [1.75, 4.2, 6.6, 9.7, 12.4, 15.4],
+  rows: [
+    row(1, 3, 1.1, '..... ', { frame: 0 }),
+    row(0.1, 2.9, 1.25, 'D', { bays: [15.4], frame: 0.15, top: 'lintel' }),
+    row(4.2, 6.1, 1.08, 'SSLSSS', { ...old, top: 'lintel' }),
+    row(7.6, 9.4, 1.05, 'SSLSLL', { ...old, top: 'pediment' }),
+    row(10.9, 12.75, 1.05, 'SSSSLS', { ...old, top: 'lintel' }),
+    row(14.2, 16, 1.02, 'SSSSSL', { ...old, top: undefined }),
+  ],
+  bands: [
+    [3.9, 0.2, 0.12],
+    [7.3, 0.24, 0.2],
+    [10.6, 0.24, 0.2],
+    [13.9, 0.24, 0.2],
+  ],
+  cornice: { high: 1, out: 0.45 },
+}
+const number38: Front = {
+  from: [-138.1, 492],
+  to: [-138, 479.9],
+  eaves: 16.5,
+  tone: 0.97,
+  bays: [1.3, 3.7, 5.8, 7.8, 10.2],
+  rows: [
+    row(1, 2.9, 1.2, '.. ..', { frame: 0.08 }),
+    row(0.1, 3, 1.9, 'D', { bays: [5.8], frame: 0.18 }),
+    row(4.05, 5.85, 1.02, 'SSSSS', { ...old, top: 'lintel' }),
+    row(7.25, 8.85, 1, 'SLSSS', { ...old, top: 'lintel' }),
+    row(10.3, 11.9, 1, 'SSSSS', { ...old, top: 'lintel' }),
+    row(13.3, 14.9, 0.98, 'LSSLS', old),
+  ],
+  bands: [
+    [3.65, 0.22, 0.14],
+    [6.95, 0.22, 0.18],
+    [10, 0.22, 0.18],
+    [13.02, 0.22, 0.18],
+  ],
+  cornice: { high: 1.1, out: 0.55 },
+}
+// A house of about 1905 with swelling balconies, and a great round window in its roof.
+const number38ter: Front = {
+  from: [-138, 508.7],
+  to: [-138.1, 492],
+  eaves: 20.7,
+  tone: 0.98,
+  rustic: 7.2,
+  bays: [2.45, 8.3, 13.9],
+  rows: [
+    row(1.15, 3.25, 1.4, '. .', { frame: 0.1 }),
+    row(1.7, 2.7, 0.62, '..', { bays: [5.05, 11.2], top: 'arch', frame: 0.16 }),
+    row(0.1, 3.3, 2.4, 'D', { bays: [8.3], top: 'arch', rise: 0.8, frame: 0.3 }),
+    row(4.4, 6.35, 1.7, '. .', { rail: true, frame: 0, top: 'arch', rise: 0.35 }),
+    row(4.4, 6.35, 3.2, '.', { bays: [8.3], rail: true, frame: 0, top: 'arch', rise: 0.35 }),
+    ...[7.8, 11, 14.25].flatMap((y) => [
+      row(y, y + 2.25, 1.6, '. .', { frame: 0, top: 'arch', rise: 0.3 }),
+      row(y, y + 2.25, 3, '.', { bays: [8.3], frame: 0, top: 'arch', rise: 0.35 }),
+    ]),
+    row(17.75, 19.9, 1.6, '. .', { frame: 0 }),
+    row(17.75, 20, 3, '.', { bays: [8.3], frame: 0 }),
+  ],
+  bands: [[3.9, 0.25, 0.14]],
+  balconies: [
+    { y: 7.7, from: 0.05, to: 16.65, out: 0.85 },
+    ...[10.95, 14.2].flatMap((y) =>
+      [
+        [2.45, 1.45],
+        [8.3, 2.35],
+        [13.9, 1.45],
+      ].map(([u, half]) => ({ y, from: u - half, to: u + half, out: 0.85, bow: true })),
+    ),
+    { y: 17.6, from: 0.05, to: 16.65, out: 0.9 },
+  ],
+  cornice: { high: 0.5, out: 0.4 },
+  crowns: [[6.2, 10.4, 2.1, true]],
+}
+// The front between these two was smoothed later. Only its openings are used.
+const number38quater: Front = {
+  from: [-138, 517.3],
+  to: [-138, 508.7],
+  eaves: 16.4,
+  tone: 1.02,
+  plaster: true,
+  bays: [2, 4.35, 6.6],
+  rows: [
+    row(1, 2.8, 1.2, '. .', { frame: 0.08 }),
+    row(0.1, 2.9, 1.2, 'D', { bays: [4.35], frame: 0.12 }),
+    row(4, 5.8, 1.1, '...', old),
+    row(7, 8.8, 1.1, '...', old),
+    row(10.1, 11.85, 1.08, '...', old),
+    row(13, 14.65, 1.05, '...', old),
+  ],
+  bands: [[3.55, 0.22, 0.16]],
+  cornice: { high: 0.9, out: 0.5 },
+  attic: { high: 2.2, back: 0.75, wide: 1, sill: 0.15, head: 1.75, rail: true },
+}
+const number40: Front = {
+  from: [-138, 530.4],
+  to: [-138, 517.3],
+  eaves: 14.2,
+  tone: 1,
+  rustic: 4.1,
+  bays: [2.25, 4.9, 7.4, 11.1],
+  rows: [
+    row(1.3, 3.2, 1.1, '. . ', { frame: 0.08 }),
+    row(0.1, 3, 1.3, ' D  ', { frame: 0.2, top: 'lintel' }),
+    row(0.1, 3.3, 3, 'D', { bays: [11.1], frame: 0.1 }),
+    row(4.55, 6.3, 1.12, '. ..', { ...old, frame: 0.12 }),
+    row(4.55, 6.3, 1.12, ' .  ', { ...old, frame: 0.12, top: 'pediment' }),
+    row(7.9, 9.7, 1.08, '....', { ...old, frame: 0.12 }),
+    row(10.8, 12.5, 1.05, '....', { ...old, frame: 0.1 }),
+  ],
+  bands: [
+    [4.15, 0.22, 0.14],
+    [7.55, 0.22, 0.14],
+    [10.5, 0.22, 0.14],
+  ],
+  forward: [
+    [0.01, 0.6, 0.07],
+    [8.9, 9.5, 0.07],
+    [12.49, 13.09, 0.07],
+  ],
+  cornice: { high: 0.95, out: 0.6, blocks: true },
+  attic: { high: 2.3, back: 0.75, wide: 1.05, sill: 0.15, head: 1.8, rail: true },
+  dormers: { at: [2.25, 4.9, 7.4, 11.1], low: 0.5, high: 2, wide: 1, state: '....' },
+}
+const number42: Front = {
+  from: [-138, 539.4],
+  to: [-138, 530.4],
+  eaves: 13.6,
+  tone: 1.12,
+  plaster: true,
+  bays: [1.9, 4.55, 7.25],
+  rows: [
+    row(0.95, 2.75, 1.05, 'L S', { ...old, rail: false }),
+    row(0.1, 2.75, 1.25, 'D', { bays: [4.55], frame: 0.1 }),
+    row(3.9, 5.65, 1.05, 'SSS', old),
+    row(6.75, 8.8, 1.05, 'SSS', { ...old, top: 'lintel' }),
+    row(10.6, 12.4, 1.02, 'SSS', old),
+  ],
+  bands: [
+    [3.5, 0.2, 0.12],
+    [6.4, 0.24, 0.18],
+  ],
+  balconies: [{ y: 6.65, from: 2.65, to: 6.25, out: 0.85 }],
+  cornice: { high: 0.7, out: 0.4 },
+  attic: { high: 2.2, back: 0.75, wide: 1, sill: 0.15, head: 1.75, rail: true },
+  dormers: { at: [1.9, 4.55, 7.25], low: 0.4, high: 1.9, wide: 1, state: '...' },
+}
+const number44: Front = {
+  from: [-137.9, 557.3],
+  to: [-138, 539.4],
+  eaves: 14,
+  tone: 0.98,
+  rustic: 4.1,
+  bays: [1.8, 4.95, 8.65, 12.35, 16.1],
+  rows: [
+    row(1.2, 3.55, 1.25, 'SS SS', { frame: 0, top: 'arch', rise: 0.18 }),
+    row(0.1, 3.6, 2.3, 'D', { bays: [8.65], top: 'arch', rise: 0.4, frame: 0.28 }),
+    row(4.65, 7.75, 1.3, '.....', { rail: true, frame: 0.18, top: 'lintel' }),
+    row(9.75, 12.2, 1.22, '.....', { rail: true, frame: 0.18, top: 'lintel' }),
+  ],
+  bands: [
+    [4.2, 0.3, 0.16],
+    [9.35, 0.3, 0.2],
+  ],
+  balconies: [{ y: 4.6, from: 5.6, to: 11.3, out: 1 }],
+  cornice: { high: 1, out: 0.6 },
+  dormers: {
+    at: [1.8, 4.95, 8.65, 12.35, 16.1],
+    low: 0.35,
+    high: 1.9,
+    wide: 1.05,
+    state: '.....',
+    stone: true,
+  },
+}
+// The corner of the rue de Grenelle, about 1905. Three pairs of windows, one of
+// each pair behind swelling balconies.
+const number52: Front = (() => {
+  const plain = [2.4, 9.5, 17.2],
+    round = [4.95, 12.7, 19.95]
+  const bays = [2.4, 4.95, 9.5, 12.7, 17.2, 19.95]
+  const all = '......'
+  return {
+    from: [-137.8, 634],
+    to: [-137.9, 611.2],
+    eaves: 21.5,
+    tone: 0.92,
+    rustic: 7,
+    bays,
+    rows: [
+      row(0.9, 3.2, 1.5, all, { frame: 0.08 }),
+      row(4.5, 6.4, 1.35, 'LLLLLL', { rail: true, frame: 0, top: 'arch', rise: 0.2 }),
+      row(7.6, 9.8, 1.3, all, { frame: 0.1 }),
+      row(11, 13, 1.25, all, { rail: true, frame: 0.1 }),
+      row(14.3, 16.2, 1.25, all, { rail: true, frame: 0.1 }),
+      row(17.8, 19.9, 1.25, all, { frame: 0.1 }),
+    ],
+    bands: [
+      [4, 0.25, 0.14],
+      [6.95, 0.3, 0.18],
+    ],
+    balconies: [
+      ...plain.map((u) => ({ y: 7.5, from: u - 1.55, to: u + 1.3, out: 0.85 })),
+      ...round.map((u) => ({ y: 7.5, from: u - 1.15, to: u + 1.35, out: 0.65 })),
+      ...[10.9, 14.2].flatMap((y) =>
+        round.map((u) => ({ y, from: u - 1, to: u + 1, out: 0.45, bow: true })),
+      ),
+      ...plain.map((u) => ({ y: 17.7, from: u - 1.55, to: u + 1.3, out: 0.85 })),
+      ...round.map((u) => ({ y: 17.7, from: u - 1.15, to: u + 1.35, out: 0.7, bow: true })),
+    ],
+    cornice: { high: 0.7, out: 0.6 },
+    dormers: { at: bays, low: 0.5, high: 2.1, wide: 1.05, state: all },
+  }
+})()
+const fabert: readonly Front[] = [
+  fabertGarden,
+  villa,
+  embassy,
+  ...embassyGarden,
+  cornerNorth,
+  cornerSouth,
+  pair([-138.3, 352.1], [-138.3, 341.7], [1.65, 3.85, 6, 8.7], 'SSSS', ['SSSS', 'LSSL', 'LLLS', 'LLLL']),
+  pair([-138.4, 362.7], [-138.3, 352.1], [1.75, 4.45, 6.6, 9], 'LSSD', ['SSSS', 'LSLS', 'SLSL', 'SLLL']),
+  number24,
+  twins,
+  number30,
+  number36,
+  number38,
+  number38ter,
+  number38quater,
+  number40,
+  number42,
+  number44,
+  number52,
+]
 const longBays = [1.4, 4.9, 8.3, 11.5, 14.7, 18, 21.2, 24.5, 27.8, 31, 34.9]
 // The place at the Pont des Invalides and the houses round it, read from
 // A-144_0024 of the same morning, whose camera is solved to about 0.3 m. The
@@ -588,11 +1073,32 @@ const place: Front[] = [
 // roof edges in the same plate, to about a metre and a half.
 export const changed: readonly {
   at: readonly [x: number, z: number]
+  // Where the point belongs to two houses, the next corner of the right one.
+  to?: readonly [x: number, z: number]
   eaves: number
   alone?: boolean
 }[] = [
   { at: [-139.6, 239.5], eaves: 0 },
-  { at: [-138, 479.9], eaves: 20 },
+  // Gutters of the rue Fabert, read off today's fronts. The survey gives the
+  // height of the roof for several of them.
+  { at: [-139.6, 211.5], eaves: 14.3 },
+  { at: [-139.5, 282.5], eaves: 13.2 },
+  { at: [-138.4, 305.9], eaves: 17.8 },
+  { at: [-138.3, 352.1], to: [-138.3, 341.7], eaves: 17.8 },
+  { at: [-138.4, 362.7], to: [-138.3, 352.1], eaves: 17.8 },
+  { at: [-138.2, 376], to: [-138.4, 362.7], eaves: 18.3 },
+  { at: [-138.2, 392.8], to: [-138.2, 376], eaves: 24.4 },
+  { at: [-138.2, 413.2], to: [-138.2, 392.8], eaves: 24.4 },
+  { at: [-138.2, 428], eaves: 22.2 },
+  { at: [-137.8, 462.9], eaves: 17.4 },
+  { at: [-138.1, 492], to: [-138, 479.9], eaves: 16.5 },
+  { at: [-138, 508.7], to: [-138.1, 492], eaves: 20.7 },
+  { at: [-138, 517.3], to: [-138, 508.7], eaves: 18.6 },
+  { at: [-137.9, 521.5], to: [-138, 517.3], eaves: 16.5 },
+  { at: [-138, 530.4], to: [-137.9, 521.5], eaves: 16.5 },
+  { at: [-138, 539.4], to: [-138, 530.4], eaves: 15.8 },
+  { at: [-137.9, 557.3], to: [-138, 539.4], eaves: 14 },
+  { at: [-137.8, 634], eaves: 21.5 },
   { at: [-146.9, 583.3], eaves: 21 },
   { at: [-152.1, 608.2], eaves: 17 },
   // It stood alone above the garden, bare walled, under a zinc roof whose seams show.
@@ -627,7 +1133,7 @@ export const streets: {
   fronts: readonly Front[]
 }[] = [
   { middle: [136, 380], box: [110, 125, 145, 620], near: 45, fronts: constantine },
-  { middle: [-140, 380], box: [-120, -100, 145, 625], near: 42, fronts: [fabertGarden] },
+  { middle: [-140, 380], box: [-120, -100, 145, 625], near: 42, fronts: fabert },
   { middle: [-310, -170], box: [-300, -200, -160, -60], near: 75, fronts: place },
   { middle: [151, 110], box: [138, 166, 88, 125], near: 3, fronts: [] },
 ]
@@ -653,6 +1159,7 @@ export function aside(like: Front, from: Front['from'], to: Front['to']): Front 
     bands: like.bands,
     cornice: like.cornice,
     parapet: like.parapet && { ...like.parapet, from: undefined, to: undefined },
+    attic: like.attic,
     bays,
     rows: [...(ground ? [ground] : []), ...usual].map((r) => ({
       ...r,

@@ -539,6 +539,34 @@
    "*"
   ]
  },
+ "panoramax-rue-fabert": {
+  "type": "photograph",
+  "title": "Rue Fabert today, a picture every few metres",
+  "maker": "Immergis for the City of Paris",
+  "date": "26 June 2025",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=6ff2ae7e-f4c1-4b60-a5c8-aa0debd5e2fa",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The west side of the rue Fabert house by house: openings, shutters, balconies, mouldings and doors of the old fronts that still stand.",
+  "supports": [
+   "view-esplanade"
+  ]
+ },
+ "panoramax-rue-fabert-embassy": {
+  "type": "photograph",
+  "title": "The private houses at the north end of the rue Fabert today",
+  "maker": "benoitdd",
+  "date": "23 May 2025",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=289eecce-53d0-4288-b81c-fe281e5c5bbd",
+  "licence": "CC BY-SA 4.0",
+  "colour": true,
+  "shows": "The house at the corner of the rue de l’Université with its garden wall, straight on.",
+  "supports": [
+   "view-esplanade"
+  ]
+ },
  "plan-plumet": {
   "type": "plan",
   "title": "Plan d’ensemble · Bâtiments et jardins, pl. 1",
