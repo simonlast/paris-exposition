@@ -44,6 +44,36 @@ export async function drawAll(canvas, context, read) {
   box.material = new T.MeshBasicMaterial({ map })
   await show('picture with steps')
 
+  // Numbers in lists lie closer in WGSL than in a block of WebGL, and so does what follows.
+  box.material = new T.ShaderMaterial({
+    uniforms: {
+      four: { value: [0.1, 0.2, 0.3, 0.4] },
+      after: { value: 0.35 },
+      pairs: { value: [new T.Vector2(1, 0), new T.Vector2(0, 1), new T.Vector2(0.5, 0.25)] },
+      whole: { value: [1, 2, 3] },
+      turn: { value: new T.Matrix3().set(1, 0, 0, 0, 0.5, 0, 0, 0, 0.25) },
+      lamps: {
+        value: [
+          { near: 0.1, far: 0.9 },
+          { near: 0.3, far: 0.7 },
+        ],
+      },
+      last: { value: new T.Color(0.2, 0.6, 0.4) },
+    },
+    vertexShader:
+      'varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 at;struct Lamp{float near;float far;};
+      uniform float four[4];uniform float after;uniform vec2 pairs[3];uniform int whole[3];
+      uniform mat3 turn;uniform Lamp lamps[2];uniform vec3 last;
+      void main(){
+        int i=int(at.x*3.99),k=int(at.y*4.99);
+        vec3 c=k==0?vec3(four[i],after,0.):k==1?vec3(pairs[i%3],0.):k==2?vec3(float(whole[i%3])/3.):
+          k==3?turn*vec3(1.):vec3(lamps[i%2].near,lamps[i%2].far,0.);
+        gl_FragColor=vec4(mix(c,last,.2),1.);
+      }`,
+  })
+  await show('lists of numbers')
+
   const floor = add(
     new T.PlaneGeometry(8, 8).rotateX(-Math.PI / 2),
     new T.MeshStandardMaterial({ color: 0xcccccc }),

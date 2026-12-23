@@ -17,12 +17,20 @@ const fits = () =>
   existsSync(list) &&
   Object.entries(JSON.parse(readFileSync(list))).every(([file, mark]) => digestOf(file) === mark)
 
-// The squares of the large shadow map, if they were drawn from the shapes that are there.
+// What makes the shaders of the card from those of the page.
+export const translators = () =>
+  digest(
+    ['src/marquetry/webgpu.ts', 'src/marquetry/glsl.ts', 'src/marquetry/kept.ts', 'package-lock.json']
+      .map(digestOf)
+      .join(),
+  )
+// The squares of the large shadow map, if they were drawn from the shapes that are there, and
+// the shaders of the whole fair.
 const shadeList = join(folder, 'shade/made.json')
 function shadeOf() {
   if (!existsSync(shadeList)) return
-  const { from, files } = JSON.parse(readFileSync(shadeList))
-  if (from === digest(readFileSync(list))) return files
+  const made = JSON.parse(readFileSync(shadeList))
+  if (made.from === digest(readFileSync(list)) && made.by === translators()) return made
 }
 
 /** Where the shapes are laid out if they have a home of their own, ready to be sent there. */
@@ -40,7 +48,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""'
       // One after the other, as each takes much memory. The pieces are cut from the first.
       await readyShapes(root)
       if (!fits())
@@ -50,15 +58,15 @@ export function library() {
           })
           child.on('exit', (code) => (code ? reject(Error('Could not cut the shapes')) : resolve()))
         })
-      const names = shadeOf()
-      if (!names && !process.env.WITHOUT_SHADE)
+      if (!shadeOf() && !process.env.WITHOUT_SHADE)
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeShade.mjs'), {
             env: { ...process.env, SHAPES: '', WITHOUT_SHADE: '1' },
           })
           child.on('exit', (code) => (code ? reject(Error('Could not draw the shade')) : resolve()))
         })
-      const shade = (process.env.WITHOUT_SHADE ? [] : shadeOf()).map((file) => 'shade/' + file)
+      const { files: squares, shaders } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
+      const shade = squares.map((file) => 'shade/' + file)
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
@@ -82,9 +90,13 @@ export function library() {
         return JSON.stringify(`${home}/${name}`)
       })
       return (
+        (shaders
+          ? `import shaders from ${JSON.stringify(join(folder, 'shade', shaders) + '?url&no-inline')}\n`
+          : 'const shaders = ""\n') +
         urls.map((url, i) => (away[i] ? '' : `import u${i} from ${url}\n`)).join('') +
         `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
+        'export { shaders }\n' +
         `export const shade = [${shade.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
     },
