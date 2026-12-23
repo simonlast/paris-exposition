@@ -1745,7 +1745,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'plumleaf', 'garland', 'bay', 'spray', 'caneRose', 'leafyRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf', 'plumleaf', 'leafyRose'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',

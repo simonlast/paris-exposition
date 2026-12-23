@@ -320,7 +320,8 @@ function cedar(rnd) {
   return { live, leaves }
 }
 
-// Steep shoots cut to one smooth face that has since grown out a little.
+// Steep shoots cut to a tall cone, long since grown out: straight sides that end
+// in a blunt tip, lumps and clefts all over, and broad leaves that glint (A45522S).
 export const yewRadius = 2.3
 function yew(rnd) {
   const live = [{ p: [0, 0, 0], d: [0, 1, 0], parent: -1, order: 0 }]
@@ -328,8 +329,8 @@ function yew(rnd) {
   const trunk = sweep(live, 0, [0, 1, 0], 12, 40, 0, (d) => add(d, [rnd() - 0.5, 0.8, rnd() - 0.5], 0.06))
   const face = (y, a) => {
     const t = Math.max(0, Math.min(1, y / 12.9))
-    const lump = 1 + 0.05 * Math.sin(2 * a + 0.9 * y) + 0.04 * Math.sin(5 * a - 1.7 * y) + 0.03 * Math.sin(9 * a + 3.1 * y)
-    return yewRadius * lump * (0.9 + 0.1 * Math.min(1, t * 6)) * Math.max(0.03, 1 - t ** 1.75) ** 0.75
+    const lump = 1 + 0.07 * Math.sin(2 * a + 0.9 * y) + 0.07 * Math.sin(5 * a - 1.7 * y) + 0.06 * Math.sin(7 * a + 3.1 * y) + 0.05 * Math.sin(3 * a + 5.3 * y)
+    return yewRadius * lump * (0.88 + 0.12 * Math.min(1, t * 8)) * (0.17 + 0.83 * (1 - t) ** 1.35) * Math.sqrt(Math.max(0.02, 1 - t ** 14))
   }
   for (let k = 0; k < 620; k++) {
     const y = 0.25 + 12.45 * ((k + rnd()) / 620)
@@ -345,7 +346,7 @@ function yew(rnd) {
       const h = Math.min(12.85, Math.max(0.08, tip.p[1] + (rnd() - 0.5) * 1.3))
       const b = Math.atan2(tip.p[2], tip.p[0]) + ((rnd() - 0.5) * 1.1) / Math.max(0.5, r)
       const deep = j % 3 ? 0.22 * rnd() : 0.7 * rnd()
-      const q = Math.max(0.02, face(h, b) - deep + (rnd() < 0.05 ? 0.2 : 0))
+      const q = Math.max(0.02, face(h, b) - deep + (rnd() < 0.09 ? 0.45 * rnd() : 0))
       const out = [Math.cos(b), 0.12 + 1.4 * (h / 12.9) ** 5, Math.sin(b)]
       sprig(leaves, rnd, [q * Math.cos(b), h, q * Math.sin(b)], add(add(out, [0, 0.9, 0]), jitter(rnd, 1.3)), add(out, jitter(rnd, 0.9)), 0.36 + 0.14 * rnd(), 0.12 + 0.3 * rnd() + (deep < 0.05 ? 0.15 : 0))
     }

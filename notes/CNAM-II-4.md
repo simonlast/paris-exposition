@@ -15,6 +15,12 @@ The pavilion of the Bon Marché seen from the avenue: the stepped entrance on th
 - Every edge of the building was read from other photographs. This plate, solved afterwards, agrees with sixteen of them to about 3 pixels of 880. It confirms the heights of the roofs and the lantern.
 - The hedge of broad, dark leaves stands in a bed with a low kerb and goes round the corner of the garden room. Its line on the ground was measured here.
 
+The walls are cast in tilted sheets, a little paler or darker, that seem to overlap. They were read from A45588S, the twin of [[A45587S]]. The foot of the walls is one straight line here.
+
+## Left out or changed
+
+Cornices, lantern posts and grilles look nearly black on this plate, which did not see yellow. [[A45587S]] and [[A47152S]] show them in pale ochre and dull gold, and we follow those.
+
 ## Inferred
 
 - How far the bed runs on along the end wall, past the edge of what the photograph shows clearly.
@@ -22,7 +28,8 @@ The pavilion of the Bon Marché seen from the avenue: the stepped entrance on th
 
 ## What still differs
 
-- Rows of folding chairs stand before the hedge in the photograph.
+- Crooked rows of folding chairs stand before the hedge in the photograph.
+- The hedge runs right across the front there. Ours keeps to the corner, because [[A47152S]] of October shows the steps open.
 - The kerb is paler there than here.
 
 ## Must not be lost

@@ -49,8 +49,9 @@ test('Tourisme · open porch and booking hall, solid walls and counters', () => 
     [x - 1, z + 1.2],
     [x + 1, z - 1.2],
     [-38, -160],
-    // Straight in under the tower and down the hall between the counters.
-    ...[-1, -4, -6, -9, -15, -21, -27].map((d) => [x - 0.3, z + d]),
+    // Past the tower, through the open pair of doors and down the hall between the counters.
+    ...[-2.9, -3.55, -4, -6].map((d) => [x + 0.8, z + d]),
+    ...[-6, -9, -15, -21, -24].map((d) => [x - 0.3, z + d]),
   ])
     assert(walkable(px, pz), `${px} ${pz}`)
   for (const [px, pz] of [
@@ -59,7 +60,8 @@ test('Tourisme · open porch and booking hall, solid walls and counters', () => 
     [x - 2.3, z],
     [x + 3, z - 15],
     [x - 4, z - 15],
-    [x, z - 28],
+    [x, z - 25.2],
+    [x - 1.5, z - 3.55],
   ])
     assert(!walkable(px, pz), `${px} ${pz}`)
 })

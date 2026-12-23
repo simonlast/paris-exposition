@@ -20,6 +20,42 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
 - The ground behind the gate is in the next section. The lamp and seated group seen from `pc-esplanade-gate` are the tall lamp at the end of the taxi bay and Convers' or Ferrary's group beside the steps.
 
+## L'Intransigeant's tower (66i, plan VII G. 66)
+
+Code in `src/intransigeant/`, carvings from [the maker's prints](../../tools/intransigeant/README.md), camera of A46208 in `src/northSurvey.ts`.
+
+- Width and outline come from plan VII, heights from print PH1985:0164. A46208 was solved on its own afterwards, and the body fits it to two pixels.
+- **Plan VII draws the tower 5 m too far south-east.** At the plan's place the kerb lay 2.5 m wrong in both photographs, the tree 5 m wrong, and the columns of the palace a fifth too small. Moved by (-4.5, -2.4) all three fall in place, and the tree and the kerb are where the same plan has them. Do not move it back.
+- Door and steps are the best fit of three photographs. Taken alone, the print puts the relief 0.2 m too low.
+- Silvery grey, the porch a warmer grey. The architect was Henry Favier, after the plates on the porch. The rest of their text cannot be read, so they are blank.
+- Its inside is shut behind dark glass, though A46208 shows the door open: nobody photographed the room.
+- Between the newspapers on the walls stand a man running with a sheet and a man reading, traced from the print of the door. The telegraph men over the door are true in outline and pose but soft up close: [what was tried and what to mend](../../log/2026-12-23-intransigeant-tower.md).
+- Inferred: the back and the north side repeat the wall of newspapers, the low room at the back is the plan's outline with plain walls, and the bed north of the steps repeats the southern one.
+- Open: the end of the Grand Palais behind it. The photograph has balustrades over the ground floor, framed small windows and a carved panel by the cornice. Also the small kiosks to the west (G. 66a to c) and the seated figure on the pedestal by the steps of the palace.
+
+## The kiosk of the Nacrolaque (54n, plan VII R. 54)
+
+Code in `src/nacrolaque/`. By Pierre Patout for Jean Paisseau, who made an acetate that looks like mother of pearl. [Ministry photograph 00159555](https://pop.culture.gouv.fr/notice/memoire/00159555) shows it from the west in spring, [a printed one](https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2813) from closer by in full leaf.
+
+- Place, octagon, disc and turn are those of plan VII. The disc, 8.4 m across, gives 00159555 its scale. The Élégance and the trunk behind the kiosk at (41.6, -176) then fall where they stand.
+- Two rings of eight ovals, each of fifteen sheets, hang in front of a glazed cabin whose sides have an oval window each. The kiosk was built round a tree. The name is known on the west side only.
+- Both photographs are black and white: the clouds in the sheets and the differences between them are from the print, the tint of pearl is inferred. So are the plain timber behind the ovals and the flat roof.
+- On the table stand only things that the photographs show, the clock and two small lamps. The rest is too blurred to name.
+- Plan VII draws every tree here. Four guessed trunks are gone, and the scene plants none of its own (`surveyed` in `src/landscape.ts`).
+- Open: the west wall of the Élégance behind it. 00159555 shows a balcony over a door with an iron grille, a row of upper windows and a broad fluted pilaster. Ours is plain.
+
+## The pavilion of L'Illustration (60i, plan VII R. 60)
+
+Code in `src/illustration/`, tracing of its frieze in `tools/illustration/`. By Lambert, Saacké and Bailly, doors by Edgar Brandt.
+
+- Plan VII gives the platform, the eight-sided body with a column on every corner, the doors to the north and south and the window with three sides to the west. The door is [print PH1985:0165](https://www.cca.qc.ca/en/search/details/collection/object/361424), the only photograph found. The rest is the [colour plate of the weekly itself](https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2816), a painting of the pavilion by night.
+- The painter turned the two doors towards each other to show both. The plan puts them on opposite sides, and it wins.
+- Heights are scaled on the door, 2.02 m from sill to lintel by the width of the plan: glass to 2.94, band to 3.68, ceiling 3.85, frieze 2 m high.
+- **The plate is a night picture.** Its red roof and blue posts may have looked different by day. We took them a little back from the glow of the lamps.
+- The holes of the frieze follow the plate on one side, which it shows almost whole. The other three sides repeat it.
+- The two reading women on the doors are a relief of their own (`illustration-medallion`), 2 of 5 with a fresh critic. Mend next: faces, hands, the finer folds.
+- Left out: a gilt ornament over the lattice at the corners, too small to read, and four of the five lines of text on the glass over the door.
+
 ## The plaza behind the gate and the Petit Palais
 
 Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in `src/plaza.ts`, kerbs in `src/ground/layout.ts`. [Sources, methods and what is inferred](../../research/petit-palais.md). The Grand Palais side, west of the west kerb, is in `src/palaisGarden.ts` and belongs to the thread for the views out of the fair.
@@ -64,10 +100,11 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 
 Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 
-- The tower is 29.1 m high at x -33.9, z -162. Do not raise it to the published 35 m: three photographs from three sides rule that out.
+- The tower is 29.1 m high at x -33.9, z -162. Three photographs from three sides rule out the published 35 m, but a sharp print of the porch asks for it. Read [the conflict](../../research/atlas/tourism.md#open-how-tall-is-it) before you touch the height.
 - The words on the board are those of the plate. The architect's drawing has other ones.
 - The booking hall is open: walk in under the tower, between the counters. The walls you meet are in `outerHit` in `src/outer/plan.ts`.
-- Open: the subjects of the glass frieze, the row of curved iron seats before the entrance (CNAM-II-6), the lamp post in front of the coach stand, and the big tree right of the porch: its trunk stands near x -20, z -140.5 in the plate.
+- The hall and porch follow four sharp prints of 1925. Code in `src/outer/tourismHall.ts`. The west doors stay shut.
+- Open: the two Martel reliefs in the hall, left blank until they are real carving, the row of curved iron seats before the entrance (CNAM-II-6), the lamp post in front of the coach stand, and the big tree right of the porch: its trunk stands near x -20, z -140.5 in the plate.
 
 ## Britain (plot 76)
 
