@@ -19,21 +19,24 @@ export async function loadBounce(url: string) {
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const planes = new Uint8Array(await new Response(stream).arrayBuffer())
   if (planes.length !== count * 10) throw Error('Invalid bounced light volume')
-  // Interleave the compressed byte planes. The last two textures only use
-  // three channels. RGBA avoids the driver expanding them during upload.
-  return [0, 4, 7].map((first, k) => {
-    const width = k ? 3 : 4
-    const texels = new Uint8Array(count * 4).fill(255)
-    for (let c = 0; c < width; c++) {
+  // Interleave the compressed byte planes. The three parts lie side by side in x, so that
+  // a finish spends one picture on them and not three. The last two use three channels.
+  // RGBA avoids the driver expanding them during upload.
+  const row = nx * 3
+  const texels = new Uint8Array(row * ny * nz * 4).fill(255)
+  for (const [k, first] of [0, 4, 7].entries())
+    for (let c = 0; c < (k ? 3 : 4); c++) {
       const from = (first + c) * count
-      for (let i = 0; i < count; i++) texels[i * 4 + c] = planes[from + i]
+      for (let line = 0; line < ny * nz; line++) {
+        const to = (line * row + k * nx) * 4 + c
+        for (let i = 0; i < nx; i++) texels[to + i * 4] = planes[from + line * nx + i]
+      }
     }
-    const map = new T.Data3DTexture(texels, nx, ny, nz)
-    map.format = T.RGBAFormat
-    map.minFilter = map.magFilter = T.LinearFilter
-    map.needsUpdate = true
-    return map
-  })
+  const map = new T.Data3DTexture(texels, row, ny, nz)
+  map.format = T.RGBAFormat
+  map.minFilter = map.magFilter = T.LinearFilter
+  map.needsUpdate = true
+  return map
 }
 
 const cell = grid.extent.map((v, i) => v / grid.counts[i])
@@ -230,7 +233,7 @@ function skylight(r: {
         }
         // The probes of a room hold its sky and its bounced light as one. Where they
         // hold less than the bare opening would give, something stands before it.
-        vec3 e=texture(bounceColour,cellAt/${vec([nx, ny, nz])}).rgb;
+        vec3 e=bounced(0.,cellAt).rgb;
         e*=e*lift*${grid.bounceScale.toFixed(1)}/${vec(grid.sky)};
         float whole=${through.toFixed(2)}*solid/12.566,held=dot(e,vec3(.2126,.7152,.0722));
         float sees=${through.toFixed(2)}*min(1.,held/max(whole,1e-4));
@@ -244,9 +247,14 @@ function vec(v: number[]) {
 }
 
 export const bounceUniforms = `
-uniform highp sampler3D bounceColour, bounceAxis, skyAxis;
+uniform highp sampler3D bounceVolume;
 uniform vec4 indirectScale;
 uniform vec3 bounceTint;
+// The colour of the bounce with the share of the sky, the way the bounce comes from,
+// and the way the open sky lies, side by side. No part may bleed into the next.
+vec4 bounced(float part,vec3 at){
+  return texture(bounceVolume,vec3((clamp(at.x,.5,${(nx - 0.5).toFixed(1)})+part*${nx.toFixed(1)})/${(nx * 3).toFixed(1)},at.yz/${vec([ny, nz]).replace('vec3', 'vec2')}));
+}
 const vec2 lanternParts[${parts.length}]=vec2[](${parts.map(([x, y]) => `vec2(${x.toFixed(4)},${y.toFixed(4)})`).join(',')});
 `
 // Returns bounced irradiance in rgb and the cosine-weighted share of open
@@ -287,11 +295,10 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   // Rooms hold their faint light, sky included, several times brighter.
   float lift=1.,street=0.;
   vec3 streetAt=cellAt;${rooms}
-  vec3 uvw=cellAt/${vec([nx, ny, nz])};
-  vec4 a=texture(bounceColour,uvw);
+  vec4 a=bounced(0.,cellAt);
   a.rgb*=sqrt(lift);
-  vec3 toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;
-  vec3 open=(texture(skyAxis,uvw).xyz-.50196)*2.;
+  vec3 toward=(bounced(1.,cellAt).xyz-.50196)*4.;
+  vec3 open=(bounced(2.,cellAt).xyz-.50196)*2.;
   // Keep some light on faces turned away from a strongly directional
   // bounce, where two harmonics would ring below zero.
   float side=max(.12,1.+dot(toward,n));
@@ -326,10 +333,9 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   mirrored=mix(.06,0.,roomAir)*(1.-clear)+clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
   vec4 light=vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
   if(street>0.){
-    uvw=streetAt/${vec([nx, ny, nz])};
-    a=texture(bounceColour,uvw);
-    toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;
-    open=(texture(skyAxis,uvw).xyz-.50196)*2.;
+    a=bounced(0.,streetAt);
+    toward=(bounced(1.,streetAt).xyz-.50196)*4.;
+    open=(bounced(2.,streetAt).xyz-.50196)*2.;
     light=mix(light,vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,n)),clamp(a.a+dot(open,n),0.,1.)),street);
   }
   return light;

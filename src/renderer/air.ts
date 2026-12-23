@@ -151,7 +151,7 @@ export function airLight() {
   // The bounce was traced under a warm evening sun. A photograph taken at
   // another hour takes that colour out again.
   const bounceTint = { value: new T.Color(1, 1, 1) }
-  function bind(scene: T.Scene, shelter: T.Data3DTexture, bounce?: T.Data3DTexture[]) {
+  function bind(scene: T.Scene, shelter: T.Data3DTexture, bounce?: T.Data3DTexture) {
     const processed = new Set<T.Material>()
     scene.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return
@@ -188,9 +188,7 @@ export function airLight() {
           s.uniforms.skyVolume = { value: shelter }
           const floor = traced && hasRoom(mat, s.fragmentShader)
           if (traced) {
-            s.uniforms.bounceColour = { value: bounce[0] }
-            s.uniforms.bounceAxis = { value: bounce[1] }
-            s.uniforms.skyAxis = { value: bounce[2] }
+            s.uniforms.bounceVolume = { value: bounce }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
             if (floor) Object.assign(s.uniforms, floorUniforms)
