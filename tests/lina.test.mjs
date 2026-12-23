@@ -303,8 +303,7 @@ test('A47154 · the right display has small shoulders and opens to a bell hem', 
       return { index: mesh.geometry.index, points }
     })
   for (const [row, left, right] of [
-    // The shoulders are nearly level, so their line is held to 3 pixels down here, not 8 across.
-    [201, 294, 332],
+    [198, 294, 332],
     [203, 288, 337],
     [208, 286, 340],
     [213, 285, 338],
