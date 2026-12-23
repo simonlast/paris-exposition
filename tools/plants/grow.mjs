@@ -597,6 +597,13 @@ function hang(live, rnd, tiers, thick = 0.24) {
     const weight = Math.max(0.06, 1 - at[1] / 11) * Math.min(1, 0.35 + out / 4)
     shoot(from, unit(add(d, [at[0] / (out + 0.1), 0, at[2] / (out + 0.1)], 0.35)), (0.5 + 0.85 * rnd()) * (tiers ? 1.15 : 1) * (0.75 + 0.6 * weight), 0.0085, 1, weight)
   }
+  // Wood that bends at every joint looks like wire. The joints settle into sweeps.
+  for (let k = 0; k < 2; k++) {
+    const after = kept.map(() => -1)
+    kept.forEach((n, i) => { if (n.born === 20 && kept[n.parent].order === n.order) after[n.parent] = i })
+    const eased = kept.map((n, i) => n.born === 20 && after[i] > 0 ? n.at.map((v, c) => 0.5 * v + 0.25 * (kept[n.parent].at[c] + kept[after[i]].at[c])) : n.at)
+    kept.forEach((n, i) => (n.at = eased[i]))
+  }
   // A twig without a leaf at its end would show as a bare stick.
   const leafy = kept.map((n) => !n.shoot || (n.tip && n.shoot <= thick))
   for (let i = kept.length - 1; i > 0; i--) if (leafy[i]) leafy[kept[i].parent] = true

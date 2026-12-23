@@ -13,6 +13,9 @@ A47096S, A45593S, A46334S, A45560S and A45526, plate and render at the same crop
 - The sheared row in A45526 with `shear` in `tools/plants/grow.mjs`: a twig with leaves for every hand's breadth of the face, so no limb shows through. In perspective the edge of the wall gave its height (14 m) and its distance from the camera (1.5 m). Two trees set taller for A46147S are now as thin as the rest.
 - Leaves over a metre long in the middle of a grove. Trees with many neighbours were drawn as if five times further away, also those that stood over their neighbours. Now only a tree with others as tall on every side counts as hidden.
 
+- A48013 in the light of release 30. The twigs were black wire with a corner at every joint. `hang` now eases the joints into sweeps, and the same boughs read much closer to the plate.
+- A45403: the judge of release 30 found a bough over the paintings. The same search as for A48013, with six trees and a map of where the plate has leaves and where it has none, made the four trees round the camera small.
+
 ## Did not work
 
 - 52,000 smaller leaves for the sheared chestnut. They passed the budget and showed no more than 32,000 set where they are seen.
