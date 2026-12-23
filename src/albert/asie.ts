@@ -472,7 +472,7 @@ function porch(f: Form) {
       // White carved brackets under the beam.
       for (const s of both) {
         if ((i === 0 && s < 0) || (i === 3 && s > 0)) continue
-        f.use('stone', 0xc9c6b9)
+        f.use('stone', 0xb3b0a3)
         const x = u + s * 0.19,
           k = (a: number, b: number) => [x + s * a, b]
         f.slab([k(0, 4.49), k(0.29, 4.49), k(0.31, 4.45), k(0.27, 4.39), k(0.2, 4.38), k(0.18, 4.31), k(0.11, 4.27), k(0.09, 4.17), k(0.04, 4.12), k(0, 4.02)], Z - 0.24, 0.14, [], true)

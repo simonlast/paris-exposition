@@ -5,7 +5,8 @@ The cameras were solved together on plate XI of the official plans, so every
 plate can be laid flat on the same wall and the copies averaged. That takes
 out the grain and keeps the drawing. The fret and the key pattern repeat, so
 their repeats are averaged too. Where the fret is broken, a figure lies over
-it: the beasts cut themselves out that way. No line is drawn by hand.
+it: the clouds cut themselves out that way. The outline of the beast and of the
+ground it stands on is traced from A48004S.
 
 python3 tools/asie.py PLATES OUT      write OUT/<name>.npz and check sheets
 python3 tools/sculpture/panel.py OUT/<name>.npz public/sculpture/asie-<name> ...
@@ -128,6 +129,18 @@ def step(a, soft=0.35):
     return np.clip(a / soft * 0.5 + 0.5, 0, 1)
 
 
+def crisp(a, soft, rounds=14):
+    """Undoes the blur of the lens on averaged plates (Richardson and Lucy). `soft` is
+    the blur in pixels. It adds no line that the plates do not hold."""
+    a = cv2.fastNlMeansDenoisingColored(np.uint8(np.clip(a, 0, 255)), None, 6, 14, 5, 15)
+    a = np.float32(a) + 1
+    seen = a.mean(2)
+    g = seen.copy()
+    for _ in range(rounds):
+        g *= blur(seen / np.maximum(blur(g, soft), 1), soft)
+    return np.clip(a * (g / seen)[..., None], 0, 255)
+
+
 def save(name, h, metres, tone, mask=None, house='asie'):
     ppm = h.shape[1] / metres
     gy, gx = np.gradient(h * ppm)
@@ -186,6 +199,17 @@ def fret(shape, x0=0, y0=0):
     return cv2.remap(np.pad(tile, 1, mode='wrap'), np.float32(u + 0.5), np.float32(v + 0.5), cv2.INTER_LINEAR)
 
 
+land = [(80, 600), (92, 510), (112, 445), (165, 398), (230, 402), (300, 450), (350, 500), (420, 488), (560, 486), (680, 480), (725, 408), (790, 392), (900, 408), (940, 460), (968, 600), (700, 608), (400, 608)]
+animal = [
+    (298, 234), (318, 172), (400, 142), (436, 100), (470, 84), (468, 132), (505, 158), (590, 156), (630, 205), (634, 262),
+    # The tail, then the hind leg stretched back to the edge of the ground.
+    (658, 268), (682, 215), (692, 150), (715, 112), (770, 104), (797, 116), (755, 145), (738, 195), (706, 240), (694, 296),
+    (702, 345), (760, 380), (850, 398), (902, 440), (940, 545), (948, 592), (908, 592), (893, 522), (829, 466), (790, 500),
+    (782, 590), (722, 590), (748, 505), (722, 458), (692, 412), (630, 406), (580, 388), (520, 420), (420, 450), (362, 490), (346, 596), (318, 598),
+    (320, 500), (322, 400), (350, 335), (400, 280), (384, 262), (330, 250),
+]
+
+
 def beast():
     """The beast north of the windows, over the fret, 400 pixels to the metre."""
     a = stack(['A48004S', 'A48003S', 'A45449', 'A45446S', 'A45445S', 'A45447S'], front, 4.55, 7.35, 7.4, 10.05, 400)
@@ -225,11 +249,17 @@ def beast():
     n, tag, stats, _ = cv2.connectedComponentsWithStats(np.uint8(~body))
     body |= np.isin(tag, [i for i in range(1, n) if stats[i, 4] < 1500])
     body = blur(body, 9) > 0.5
+    # The beast and the ground under it, traced from A48004S.
+    ground, figure = (cv2.fillPoly(np.zeros(body.shape, np.uint8), [np.int32(p)], 1) for p in (land, animal))
+    ground, figure = (blur(q, 7) > 0.5 for q in (ground, figure))
+    ys, xs = np.mgrid[0 : y1 - y0, 0 : x1 - x0]
+    clouds = body & (((xs < 235) & (ys < 430)) | ((xs > 790) & (ys < 290))) & ~figure
+    body = clouds | ground | figure
     tone = (two / np.maximum(blur(two, 90), 1) + rest / np.maximum(blur(rest, 90), 1))[y0:y1, x0:x1] / 2
     lines = 0.014 * step(lines[y0:y1, x0:x1])
     solved = blur(heights(blur(tone, 2.6), 400, 0.3), 1.6)
     # The figure stands little prouder than the fret. The plates' own shade draws it.
-    figure = 0.014 + 0.006 * dome(body, 60) + 0.005 * solved
+    figure = 0.014 + 0.005 * dome(body, 40) + 0.005 * dome(figure, 9) + 0.008 * dome(figure, 60) + 0.007 * solved
     cream = np.float32([0.386, 0.533, 0.597])  # blue, green, red of the wall
     # The two nearest plates are stained on the right, where the third takes over.
     one = lambda q: np.float32(q).mean(2) / np.maximum(blur(np.float32(q).mean(2), 60), 1)
@@ -255,13 +285,14 @@ def panels():
         a = stack(['A45449', *others], front, u0 - 0.2, u1 + 0.2, 4.9, 6.1, 300)
         # A45449 stands nearest and is the sharpest. The small copy adds little.
         weight = np.float32([3, 1.3, 1.3, 1.3, 0.6][: len(a)])
-        colour(name, sunlit(np.tensordot(weight / weight.sum(), np.float32(a), 1))[36:-30, 60:-60], 0.1, 1, 1.3)
-        t = np.mean(a, 0).mean(2) / 255
+        a = crisp(np.average(a, axis=0, weights=weight), 4)
+        colour(name, sunlit(a)[36:-30, 60:-60], 0.1, 1.1, 1.3)
+        t = a.mean(2) / 255
         e = 60
         t = t[36:-30, e:-e]
         # The eave shades the upper half; the light within it still tells the form.
         t = t / np.maximum(blur(t, 60), 0.03)
-        save(name, 0.012 + 0.013 * blur(heights(blur(t, 4), 300, 0.3), 5), t.shape[1] / 300, t)
+        save(name, 0.012 + 0.013 * blur(heights(blur(t, 2), 300, 0.3), 2.5), t.shape[1] / 300, t)
 
 
 def dragon():
@@ -277,14 +308,14 @@ def dragon():
     gone = np.zeros(a.shape, np.uint8)
     cv2.ellipse(gone, (138, 890), (62, 72), 0, 0, 360, 1, -1)
     a = np.float32(cv2.inpaint(np.uint8(a * 255), gone, 5, cv2.INPAINT_TELEA)) / 255
-    clear = np.clip(np.mean(plates[:3], 0)[t:b, l:r], 0, 255).astype(np.uint8)
+    clear = crisp(np.mean(plates[:3], 0), 3)[t:b, l:r]
     # Its mirror image, the other lower corner, covers the flowers.
     w = blur(gone, 5)[..., None]
-    colour('dragon', np.float32((clear * (1 - w) + clear[:, ::-1] * w) / 255) ** 2.2, 0.085, 1.15, 1.9)
+    colour('dragon', np.float32((clear * (1 - w) + clear[:, ::-1] * w) / 255) ** 2.2, 0.062, 1.3, 2.3)
     field = a[y0:y1, x0:x1]
     h = np.full_like(a, 0.03)
-    form = heights(blur(field, 2.4), ppm, 0.3)
-    h[y0:y1, x0:x1] = 0.014 + 0.018 * blur(form, 4)
+    form = heights(blur(clear.mean(2)[y0:y1, x0:x1] / 255, 1.6), ppm, 0.3)
+    h[y0:y1, x0:x1] = 0.014 + 0.016 * blur(form, 2.2)
     # Two rows of studs all round, 0.16 m apart, broken by six square bosses.
     ys, xs = np.mgrid[0 : b - t, 0 : r - l]
     pitch = 40.6
@@ -297,10 +328,10 @@ def dragon():
             if any(abs(cx - u) < 44 and abs(cy - v) < 40 for u, v in bosses):
                 continue
             d = np.hypot(xs - cx, ys - cy) / 15.5
-            h = np.maximum(h, 0.03 + 0.013 * np.sqrt(np.maximum(0, 1 - d**2)))
+            h = np.where(d < 1, 0.03 + 0.013 * np.sqrt(np.maximum(0, 1 - d**2)), h)
     for u, v in bosses:
         square = np.maximum(abs(xs - u), abs(ys - v))
-        h = np.maximum(h, 0.03 + 0.009 * step(31 - square, 2))
+        h = np.where(square < 34, 0.03 + 0.009 * step(31 - square, 2), h)
     # The studs shine pale on a dark ground in every plate. Their own shadows,
     # which differ from plate to plate, are left out.
     rim = np.ones(a.shape, bool)

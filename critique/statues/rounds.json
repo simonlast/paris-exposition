@@ -56,28 +56,46 @@
     "animal": true
   },
   "asie-beast": {
-    "shape": "c15ec4455afefbe1",
-    "verdict": "waiting"
+    "shape": "c7e96ed187c6944f",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "4: hind legs read as an arched lump beyond the tail",
+    "date": "2026-12-23"
   },
   "asie-beast-south": {
-    "shape": "00cc6147d6bb27a5",
-    "verdict": "waiting"
+    "shape": "0c3c03b0054207f1",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "6: hind leg narrows into the rock",
+    "date": "2026-12-23"
   },
   "asie-dragon": {
-    "shape": "f0faf2f1612498b4",
-    "verdict": "waiting"
+    "shape": "c58efe3c0866d9e8",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: creature at the foot blurred, no head to follow",
+    "date": "2026-12-23"
   },
   "asie-porch-middle": {
-    "shape": "f2ad697e2dcf6bb3",
-    "verdict": "waiting"
+    "shape": "5dda0daad2ce6ec3",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "15: blurred close up, no limb to follow",
+    "date": "2026-12-23"
   },
   "asie-porch-north": {
-    "shape": "645bda60d37eb1b6",
-    "verdict": "waiting"
+    "shape": "84c0384a1fd82362",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "7: dark ball at the left belongs to nothing",
+    "date": "2026-12-23"
   },
   "asie-porch-south": {
-    "shape": "9ad8794b98c7e38e",
-    "verdict": "waiting"
+    "shape": "9ca4fe0dd351d432",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "15: pale head floats over the body",
+    "date": "2026-12-23"
   },
   "asie-ridge-beast": {
     "shape": "5b77eb48567e2e00",
@@ -222,7 +240,10 @@
   },
   "colonial-gable": {
     "shape": "bf40df32ace4d2a0",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: heads broken into dents, limbs lost in the scrolls",
+    "date": "2026-12-23"
   },
   "colonial-lion": {
     "shape": "eafddaf956440bf0",
