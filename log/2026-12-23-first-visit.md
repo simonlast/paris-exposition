@@ -32,3 +32,7 @@ message named a file.
 - **Worked:** a picture waits as its file and is unpacked when its turn is near: two at a time
   when visitors look, eight behind the poster (`few` in `src/arrive.ts`).
 - **Worked:** unpacking is tried again as fetching is, for pictures and for ready-made shapes.
+- **Worked:** no more than 32 files are under way at a time for the whole page (`arrive` in
+  `src/arrive.ts`), in the order they are asked for. The built page had 95 at once. Chrome
+  refuses more once too much waits (`ERR_INSUFFICIENT_RESOURCES`), whatever the machine has.
+  That was seen on the development server only.
