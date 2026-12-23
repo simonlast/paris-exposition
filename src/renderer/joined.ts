@@ -12,6 +12,7 @@ import { jobOf, smallest, type Cutter, type Packed } from '../marquetry/shape.ts
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from '../marquetry/sheet.ts'
 import { storeOf, type Shape } from '../marquetry/store.ts'
 import { share, useShared, type Shared } from './blend.ts'
+import { plainDraws } from './plainDraws.ts'
 import { roster } from './roster.ts'
 import './levels.ts'
 
@@ -1233,10 +1234,14 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     card!.repeat(list)
     renderer.info.render.calls += list.told.repeated
   }
+  // What is not joined is drawn one by one, in its order, but not worked out anew each time.
+  const plains = card && plainDraws(renderer, card, withCamera)
+  plains?.skips.add(player)
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
   function hook(group: Group) {
     groups.push(group)
     const { mesh } = group
+    plains?.skips.add(mesh)
     const draw = (
       choice: Choice,
       used: T.Material,
@@ -2013,6 +2018,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           ? seenBy(camera).again(withCamera)
           : undefined
       if (list) card!.fresh(list)
+      if (list) plains!.begin(camera, seenBy(camera))
       if (list) repeating.set(camera, list)
       else repeating.delete(camera)
       ongoing.add(camera)
@@ -2192,6 +2198,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       }
     },
     done() {
+      plains?.end()
       if (chosen) ongoing.delete(chosen)
       chosen = undefined
       player.visible = false
