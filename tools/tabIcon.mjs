@@ -14,15 +14,19 @@ for (const size of [16, 32, 48, 180, 192, 512]) {
   // rounds the corners off.
   const phone = size === 180,
     room = phone ? 122 : size
-  // At 16 px the rows and the stem of the 1 fall on whole pixels.
+  // At 16 and 32 px the rows and the stem of the 1 fall on whole pixels.
   const tall = size === 16 ? 7 : room * (15 / 32),
     between = room - 2 * tall,
     scale = tall / high
-  const apart = (wide / 2 + 0.11 * high) * scale
-  const columns = size === 16 ? [4, 11.5] : [size / 2 - apart, size / 2 + apart]
+  // The digits stand as far apart sideways as the rows do.
+  const apart = size === 16 ? 3.5 : size === 32 ? 6 : (wide * scale + between) / 2
+  // The 1 is drawn about the middle of its box. Its flag weighs little, so to the eye its
+  // stem has to stand near the middle of the 2 below it (Simon, 2026-12-23).
+  const one = size > 32 ? -7 * scale : -7.8 * scale
   const paths = [...'1925'].map((d, i) => {
     const y = (size - room) / 2 + (i > 1 ? tall + between : 0)
-    return `<path transform="translate(${columns[i % 2]} ${y}) scale(${scale})" d="${digits[d]}"/>`
+    const x = size / 2 + (i % 2 ? apart : -apart) + (i ? 0 : one)
+    return `<path transform="translate(${x} ${y}) scale(${scale})" d="${digits[d]}"/>`
   })
   const paper = phone ? `<rect width="${size}" height="${size}" fill="#f4efe6"/>` : ''
   // Drawn eight times as large and made smaller, for clean edges.
