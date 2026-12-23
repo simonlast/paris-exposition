@@ -544,6 +544,20 @@
    "*"
   ]
  },
+ "panoramax-pont-des-invalides": {
+  "type": "photograph",
+  "title": "The houses by the Pont des Invalides today, a picture every few metres",
+  "maker": "Immergis for the City of Paris",
+  "date": "November 2024",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=f530cf44-7473-4d38-a3fa-e1ec2adc59ad",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The fronts on the Cours Albert I and the rue Jean-Goujon that still stand: doors, shutters, keystones, balusters, cellar vents and great scrolls.",
+  "supports": [
+   "view-cours"
+  ]
+ },
  "panoramax-rue-de-constantine": {
   "type": "photograph",
   "title": "Rue de Constantine today, a picture every few metres",
