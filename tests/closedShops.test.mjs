@@ -63,7 +63,7 @@ test('The cloth hangs clear of the glass and of the sill', () => {
     for (const part of shop(o, 0x9a8a70, options)) {
       if (part.material !== m.curtain) continue
       const b = new T.Box3().setFromObject(part, true)
-      assert.ok(b.max.z < (options.pane ?? 0) - 0.1)
+      assert.ok(b.max.z < (options.pane ?? 0) - 0.03)
       assert.ok(b.min.y > o.bottom && b.min.y < o.bottom + 0.05 && b.max.y < o.top)
       const { color } = part.geometry.attributes
       for (const v of color.array) assert.ok(v > 0 && v <= 1)

@@ -70,8 +70,8 @@ function drift(x: number, y: number) {
 const pitch = 0.14,
   hem = 0.09
 // One curtain, hung from its left upper corner. `lead` is the side it is
-// drawn from: -1 or 1 for a free edge on the left or right, 0 for none.
-function leaf(width: number, height: number, seed: number, lead: number) {
+// drawn from: -1 or 1 for a free edge on the left or right, 0 for none. The other edge turns forward by `reach`, to the frame of the window.
+function leaf(width: number, height: number, seed: number, lead: number, reach: number) {
   const folds = Math.max(3, Math.round(width / pitch)),
     step = width / folds
   const across = folds * 12,
@@ -102,22 +102,24 @@ function leaf(width: number, height: number, seed: number, lead: number) {
       const wide = 0.24 * ends * drift(t * 0.6 + seed * 13, 40)
       const slip = 0.15 * free * ends * drift(t * 0.7 + seed * 31, fall * 0.55 + seed)
       // Each leans to one side, and some are flat or creased at the front.
-      const lean = 0.5 * drift(t * 0.55 + seed * 19, fall * 0.45 + 60)
+      const lean = 0.5 * ends * drift(t * 0.55 + seed * 19, fall * 0.45 + 60)
       const turn = 2 * Math.PI * (t + slip + 0.25)
       const p = turn + lean * Math.sin(turn)
       const crease = 0.26 * drift(t * 0.8 + seed * 23, fall * 0.6 + 80)
       const a = depth(t, fall)
-      // Cloth stands out in full round folds, wider than a sine.
-      const round = 0.55 + 0.45 * free
+      // Cloth stands out in full round folds with steep sides. It never doubles
+      // back: a sharp or hidden spine catches a line of light.
+      const round = 0.25 + 0.3 * free
       const edge =
         lead && 0.012 * free * drift(fall * 1.3, seed * 7 + 3) * (lead < 0 ? 1 - i / across : i / across)
-      const x = (t + wide) * step - (step * round * Math.sin(2 * p)) / (4 * Math.PI) + (edge || 0)
+      const x = (t + wide) * step + (step * round * Math.sin(2 * p)) / (4 * Math.PI) + (edge || 0)
       // A little slack: the whole fall leans and buckles by a few millimetres.
       const slack = 0.01 * free * drift(t * 0.35 + 5, fall * 1.7 + seed * 3)
       const z =
         -a * (Math.cos(p) - crease * Math.cos(2 * p)) +
         slack +
-        0.012 * free * drift(t * 1.6 + seed, fall * 2.3)
+        0.012 * free * drift(t * 1.6 + seed, fall * 2.3) +
+        reach * (1 - T.MathUtils.smootherstep(lead > 0 ? t : folds - t, 0, 0.7)) * +!!lead
       if (i) length += Math.hypot(x - px, z - pz)
       px = x
       pz = z
@@ -143,6 +145,13 @@ function leaf(width: number, height: number, seed: number, lead: number) {
   g.setAttribute('color', new T.Float32BufferAttribute(color, 3))
   g.setIndex(index)
   g.computeVertexNormals()
+  // Nothing on the face of the cloth looks back into the room.
+  const n = g.attributes.normal
+  for (let i = 0; i < n.count; i++) {
+    const [x, y, z] = [n.getX(i), n.getY(i), Math.max(0.12, n.getZ(i))]
+    const size = Math.hypot(x, y, z)
+    n.setXYZ(i, x / size, y / size, z / size)
+  }
   return g
 }
 
@@ -155,7 +164,7 @@ export function curtains(
   cube: T.BufferGeometry,
   o: Opening,
   colour: number,
-  { at = -0.24, pane = 0, parts = [] as number[] } = {},
+  { at = -0.2, pane = 0, parts = [] as number[] } = {},
 ) {
   const w = o.right - o.left,
     h = o.top - o.bottom,
@@ -163,11 +172,11 @@ export function curtains(
     y = (o.bottom + o.top) / 2
   // Sides, sill and head between the glass and the cloth, and a board behind it.
   const back = at - 0.15,
-    front = pane - 0.07,
+    front = pane - 0.096,
     deep = front - back,
     z = (front + back) / 2
   const lining = 0xbdb19c
-  for (const s of [-1, 1]) put(cube, m.stucco, lining, x + s * (w / 2 + 0.008), y, z, 0.016, h, deep)
+  for (const s of [-1, 1]) put(cube, m.stucco, lining, x + s * (w / 2 + 0.01), y, z, 0.016, h, deep)
   put(cube, m.stucco, lining, x, o.top + 0.008, z, w + 0.032, 0.016, deep)
   put(cube, m.stone, 0x8f8474, x, o.bottom - 0.008, z, w + 0.032, 0.016, deep)
   put(cube, m.stone, 0x1b1714, x, y, back - 0.01, w + 0.03, h + 0.03, 0.02)
@@ -177,13 +186,15 @@ export function curtains(
   const stops = parts.length ? [o.left, ...parts, o.right] : [o.left, middle, o.right]
   for (let i = 1; i < stops.length; i++) {
     const lap = 0.035,
-      a = stops[i - 1] - (i > 1 ? lap : 0),
-      b = stops[i] + (i < stops.length - 1 ? lap : 0)
-    const lead = i === 1 ? 1 : -1
+      a = stops[i - 1] - (i > 1 ? lap : 0.006),
+      b = stops[i] + (i < stops.length - 1 ? lap : 0.006)
+    const lead = i === 1 ? 1 : i === stops.length - 1 ? -1 : 0
     const width = Math.round((b - a) * 20) / 20,
       height = Math.round((h - 0.015) * 20) / 20
-    const key = [width, height, seed + i, lead].join()
-    if (!sewn.has(key)) sewn.set(key, leaf(width, height, seed + i, lead))
+    // Up to the back of the metal frame.
+    const reach = Math.round((pane - 0.088 - at + (i % 2 ? 0 : 0.03)) * 100) / 100
+    const key = [width, height, seed + i, lead, reach].join()
+    if (!sewn.has(key)) sewn.set(key, leaf(width, height, seed + i, lead, reach))
     // The second one hangs 3 cm nearer to the back.
     put(
       sewn.get(key)!,

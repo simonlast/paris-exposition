@@ -486,7 +486,7 @@ function block(
     // The street runs to the viewer's left on one face and to the right on the other.
     const middle = outer === side > 0 ? -along : along
     // Two river fronts have a cloth of their own, seen on the postcard. Hang behind it.
-    const at = name === 'WSRiver2' || name === 'WSRiver5' ? -0.31 : pane - 0.24
+    const at = name === 'WSRiver2' || name === 'WSRiver5' ? -0.31 : pane - 0.2
     curtains(put, m, cube, { left: middle - half, right: middle + half, bottom, top }, colour, {
       at,
       pane,
