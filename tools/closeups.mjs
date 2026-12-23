@@ -132,8 +132,8 @@ await settled()
 // a machine with 16 GB runs out of memory within a few pictures.
 const tidy = () =>
   page.evaluate(async () => {
-    for (let i = 0; i < 3; i++) {
-      globalThis.gc?.()
+    for (let i = 0; i < 3 && globalThis.gc; i++) {
+      globalThis.gc()
       await new Promise((done) => setTimeout(done, 700))
     }
   })
@@ -254,8 +254,10 @@ for (const { id, view, details } of jobs) {
     join(scans, id + '.jpg'),
     join(root, 'public', photoPath(view)),
   ].find((path) => existsSync(path))
-  const whole = await draw(view, 1200, join(parts, 'whole.scene.jpg'))
-  const points = new Float32Array(new Uint8Array(Buffer.from(whole.points, 'base64')).buffer)
+  // Only a walk up to something needs to know where in the scene each pixel lies.
+  const walks = details.some((d) => d.walk)
+  const whole = await draw({ ...view, flat: !walks }, 1200, join(parts, 'whole.scene.jpg'))
+  const points = walks && new Float32Array(new Uint8Array(Buffer.from(whole.points, 'base64')).buffer)
   const list = [{ name: 'whole', box: [0, 0, 1, 1], scene: join(parts, 'whole.scene.jpg') }]
   for (const [i, d] of details.entries()) {
     const name = `${String(i + 1).padStart(2, '0')}-${slug(d.name)}`
@@ -272,6 +274,7 @@ for (const { id, view, details } of jobs) {
       h: Math.round((b - t) * height),
     }
     const scene = join(parts, name + '.scene.jpg')
+    await tidy()
     await draw({ ...view, crop, flat: true }, long, scene)
     list.push({ name, box: d.box, scene })
     if (!d.walk) continue
