@@ -28,10 +28,10 @@ Brick brickwork(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px,bool soldier){
   cover=mix(cover,2.*half_/size,smoothstep(.35,.9,wide/size));
   float joint=max(cover.x*.8,cover.y);
   // Tan and grey brown, one in seven burnt darker, a few pale.
-  float tone=.86+.28*kiln.x-.20*step(.90,kiln.y)+.13*step(kiln.y,.08);
+  float tone=.90+.20*kiln.x-.15*step(.92,kiln.y)+.10*step(kiln.y,.07);
   tone=mix(1.,tone,(1.-smoothstep(.4,1.2,wide.y/size.y))*(1.-smoothstep(.4,1.2,wide.x/size.x)));
   Brick b;
-  b.colour=vec3(.378,.332,.264)*tone*mix(vec3(1.05,1.,.93),vec3(.97,1.,1.04),fract(kiln.x*7.3));
+  b.colour=vec3(.400,.356,.288)*tone*mix(vec3(1.03,1.,.95),vec3(.98,1.,1.03),fract(kiln.x*7.3));
   b.colour*=1.+near_*(.55*(grain.g-.5)+.25*(grain.b-.5));
   // The upper lip of a joint keeps the light off it.
   float shade=mix(1.,.62,smoothstep(.5,.9,in_.y)*near_);

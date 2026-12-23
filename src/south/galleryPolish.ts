@@ -79,7 +79,7 @@ const body = /* glsl */ `
     vec3 seen = mix(stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
     float facing = clamp(dot(n, toEye), 0., 1.);
     // As much as wax gives back. Twice that much hid the specks of the pillars.
-    float shine = .045 + .955 * pow(1. - facing, 5.);
+    float shine = POLISH + .955 * pow(1. - facing, 5.);
     // The foot of the wall carries the pale court as a soft lustre, in A46158S
     // plainly more than its bare Fresnel share: light that the slabs throw on it too.
     shine += .085 * plinth;
@@ -122,12 +122,35 @@ const stone = /* glsl */ `
   vec3 c = diffuseColor.rgb;
   float grey = dot(c, vec3(.3, .59, .11));
 `
+// The red breccia of posts and plinth. Broken pieces lie in a dark ground, thick in
+// one place and thin in the next; each piece has its own tone from brown to cream, and
+// a few white threads run through both. `bias` moves the balance, by the plate's picture
+// where there is one.
+const breccia = /* glsl */ `
+vec3 breccia(vec2 at, vec2 dx, vec2 dy, float bias, float fleck, float smear) {
+  vec4 a = textureGrad(stoneScans, at * .9 + .31, dx * .9, dy * .9);
+  vec4 b = textureGrad(stoneScans, at * .37 + .77, dx * .37, dy * .37);
+  vec4 d = textureGrad(stoneScans, at * .21 + .13, dx * .21, dy * .21);
+  float v = .62 * a.r + .38 * b.r + .30 * (d.a - .5) + bias + .07 * fleck;
+  float soft = max(.055, .75 * fwidth(v));
+  float piece = smoothstep(.46 - soft, .46 + soft, v);
+  // The heart of a large piece is paler than its rim.
+  float heart = smoothstep(.46, .74, v);
+  float tone = clamp(.5 + 1.5 * (b.g - .5) + 1.2 * (d.a - .5) + .5 * heart - .25, 0., 1.);
+  vec3 ground = mix(vec3(.014, .006, .005), vec3(.108, .048, .036), clamp(.42 + 1.1 * (b.b - .5) + .9 * smear + .25 * fleck, 0., 1.));
+  vec3 pale = mix(vec3(.205, .125, .100), vec3(.47, .39, .33), tone) * (1. + .16 * fleck);
+  vec3 c = mix(ground, pale, piece * (.72 + .28 * heart));
+  float thread = smoothstep(.66, .80, a.r) * (1. - piece * .6);
+  return mix(c, vec3(.46, .40, .345), .55 * thread);
+}`
 export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'red post' | 'grey post') {
   material.onBeforeCompile = (s) => {
     s.uniforms.stoneScans = polishScans
     s.fragmentShader =
-      'uniform sampler2D stoneScans;\n' +
+      `#define POLISH ${kind === 'red post' ? '.075' : '.045'}\nuniform sampler2D stoneScans;\n` +
       scanGLSL +
+      '\n' +
+      breccia +
       '\n' +
       s.fragmentShader
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + body)
@@ -139,12 +162,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             kind === 'red post'
               ? // A breccia: dark red ground, pale broken pieces with crisp edges
                 // (A46158S, A45594S), much darker in the shade of A45557S.
-                `vec3 veins = textureGrad(stoneScans, polishUv * .9 + .31, polishDx * .9, polishDy * .9).rgb;
-          // The pieces of the plate are broken up by the veins of the scan, which also
-          // hides that the lifted picture repeats itself upside down.
-          float piece = max(smoothstep(.25, .43, grey + .16 * fleck + .42 * (veins.r - .44)), .8 * polishNear * smoothstep(.70, .95, grain.r));
-          c = mix(vec3(.021, .009, .0075), vec3(.120, .060, .047), smoothstep(.12, .32, grey + .08 * fleck));
-          c = mix(c, vec3(.44, .35, .295), piece) * (1. + .22 * fleck);`
+                `c = breccia(polishUv, polishDx, polishDy, .55 * (grey - .27), fleck, smear);`
               : kind === 'wall'
                 ? // The eastern marbles get back the depth of a waxed slab. The plinth
                   // is a quiet grey red beside the wall (A46158S), not orange.
@@ -153,11 +171,8 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             // The plinth and the frieze are the stone of the posts (A46158S): the panel
             // named rose in galleryAtlas.json. Its specks are thresholds, crisp from close by.
             float low = plinth = step(.8755, vMapUv.x) * step(vMapUv.x, .9252) * step(.33464, vMapUv.y) * step(vMapUv.y, .6472);
-            // Laid from the scan of a red marble by its place, so no slab repeats another.
-            vec3 patch_ = textureGrad(stoneScans, polishUv * .62, polishDx * .62, polishDy * .62).rgb;
-            float piece = smoothstep(.49, .62, patch_.r + .22 * (patch_.g - .5) + .10 * fleck);
-            vec3 base = mix(vec3(.034, .017, .014), vec3(.135, .080, .066), smoothstep(.25, .75, patch_.b + .35 * smear + .15 * fleck));
-            c = mix(c, mix(base, vec3(.28, .222, .190), piece), low);
+            // Laid from the scan by its place, so no slab repeats another.
+            if (low > 0.) c = breccia(polishUv * .8 + floor(polishAt.z / 2.12) * 1.7, polishDx * .8, polishDy * .8, .02, fleck, smear);
             // The pale breccia is quiet in A46158S: the lift from the plate had its veins too strong.
             float quiet = step(.48828, vMapUv.x) * step(vMapUv.x, .58594) * step(.33464, vMapUv.y) * step(vMapUv.y, .64714);
             c = mix(c, c * .42 + vec3(.180, .160, .132), quiet);
