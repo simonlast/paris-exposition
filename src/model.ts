@@ -69,6 +69,7 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { laliqueFloor } from './south/gardenPavilionSites.ts'
+import { terraceLevel } from './south/jardinSites.ts'
 import { hotelFloor } from './south/hotelSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { clichyFloor } from './ground/clichyFloor.ts'
@@ -723,6 +724,7 @@ export function groundHeight(x: number, z: number) {
     const level = tousLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (x > -30 && x < -22 && z > 442 && z < 447) return terraceLevel(x, z)
   const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
   if (low) return low
   const portico = coursHeight(x, z) || gardenHeight(x, z)
