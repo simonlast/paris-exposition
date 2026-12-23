@@ -1229,7 +1229,20 @@ layout 2 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · be
 5. The front chairs are a sparse, even row, the photograph has a crowded line
 6. The brick of the tiled building is too pale
 
-**Next:** The road is blue-white and the stone cold grey. The photograph has warm cream in both.
+**release 34, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The road burns to a white sheet like snow, while the front stays dull grey. The plate has warm cream in both
+2. The stone is streaky grey concrete, where the plate has pale plaster
+3. The fruit on the urns is stamped as identical spirals
+4. The rafters and gutter are strong teal. The plate's are a muted grey green
+5. The arch behind the terrace is doubtful, and the wording on the boards sits on nearly plain ground
+6. The door is a cabinet of toy vases, where the plate has glazed leaves with crossed bars
+7. The tiled building is bleached, with flat black doors
+8. The chairs are clones and hardly touch the ground
+
+**Next:** The road is white like snow, and the front a dull, streaky grey. The photograph has warm cream in both.
 
 ## A45494
 

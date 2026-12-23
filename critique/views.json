@@ -1442,6 +1442,32 @@
      "The brick of the tiled building is too pale"
     ],
     "holds": "No longer cold: the road has the photograph's brightness, the brick is warmer and crisper"
+   },
+   {
+    "release": "release-34",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The road burns to a white sheet like snow, while the front stays dull grey. The plate has warm cream in both",
+     "The stone is streaky grey concrete, where the plate has pale plaster",
+     "The fruit on the urns is stamped as identical spirals",
+     "The rafters and gutter are strong teal. The plate's are a muted grey green",
+     "The arch behind the terrace is doubtful, and the wording on the boards sits on nearly plain ground",
+     "The door is a cabinet of toy vases, where the plate has glazed leaves with crossed bars",
+     "The tiled building is bleached, with flat black doors",
+     "The chairs are clones and hardly touch the ground"
+    ],
+    "holds": "The terrace has a room behind it instead of a black hole, the roof edge is thin, the crowns of the urns are compact and the left side is clear"
    }
   ],
   "pictures": [
