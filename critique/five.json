@@ -1620,6 +1620,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "The tall conifer is scraps, and ivy buries the pillars"
+      },
+      "A47212S": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "The piers burn to one blank white sheet"
       }
     }
   }

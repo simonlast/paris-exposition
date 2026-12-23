@@ -10086,6 +10086,30 @@
      "The posts of the fence are clean blocks, and the pots cast no clear shadow on the piers"
     ],
     "holds": "The pose and open hands of the statue, and the pale, sunlit piers"
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The lit faces of piers and pedestal burn to one blank white sheet under a grey, milky veil",
+     "The trees grow in flat tiers like cedars, where the photograph has dense, rounded crowns",
+     "The road is streaked like brushed metal and looks slightly damp",
+     "The leaf relief on her block is swollen, with a hard diagonal line; the photograph shows only a faint texture",
+     "The statue is wax with a blank face",
+     "A ghostly dome stands at the right, and the shrub on top of the kiosk is missing"
+    ],
+    "holds": "The slim body, open hands and pale stone of the statue, softer distance and more shape in the clouds"
    }
   ],
   "pictures": [
