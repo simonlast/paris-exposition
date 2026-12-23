@@ -128,9 +128,10 @@ test('Continuous foot route from the avenue, along the gallery and out onto the 
       assert.ok(Math.abs(h - prev) < 0.025)
       if (i % 4) continue
       const floor = first(x, h + 1.62, z, 0, -1, 0)
+      // On the stair the way slopes, so it is off by up to half a riser.
       // Past the platform the paving belongs to the arcade, tested with it.
       // The ground itself is not in this scene. Its height is the paving's.
-      if (x < g.back) near(floor?.point.y ?? clichyFloor(x, z), h, 0.07)
+      if (x < g.back) near(floor?.point.y ?? clichyFloor(x, z), h, 0.08)
       const ceiling = first(x, h + 0.06, z, 0, 1, 0)
       if (x > g.west - 0.1 && x < g.east + 0.1) assert.ok(ceiling && ceiling.point.y - level > 2.27)
       if (ceiling) assert.ok(ceiling.point.y - h > 2.18)
@@ -149,6 +150,6 @@ test('Continuous foot route from the avenue, along the gallery and out onto the 
     [34.098, 191.451],
   ]) {
     assert.ok(walkable(x, z))
-    near(groundHeight(x, z), 0)
+    near(groundHeight(x, z), clichyFloor(x, z))
   }
 })

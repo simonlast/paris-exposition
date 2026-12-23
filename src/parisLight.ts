@@ -177,7 +177,7 @@ function exposure(id: string): {
     // The shadows of the fountain and the fence on the lawn point 38 degrees west
     // of north, so the sun stood in the south-east, late in the morning.
     case 'A45590':
-      return { sun: paris(173, 10.7), haze: 0.45, strength: 3.4, sky: 0.8, environment: 0.68 }
+      return { sun: paris(173, 10.7), haze: 0.45, strength: 3, sky: 0.8, environment: 0.68 }
     case 'A45572S':
       return { sun: paris(173, 7.6), haze: 0.7, strength: 3.8, sky: 0.8, environment: 0.66 }
     case 'A47104S':
