@@ -318,7 +318,7 @@ export const survey: (Match & { scope: string })[] = [
     id: 'A45684S',
     name: 'Poland · Painted hall, July and August',
     // Dim, as its lantern leaves it.
-    ev: 0.5,
+    ev: 1.1,
     stop: 6,
     ref: '66',
     x: 193.1781,

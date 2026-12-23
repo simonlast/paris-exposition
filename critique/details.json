@@ -14737,6 +14737,118 @@
    ]
   }
  ],
+ "A47177": [
+  {
+   "name": "Climbers and planters on the towers",
+   "box": [
+    0.48,
+    0.22,
+    0.83,
+    0.58
+   ]
+  },
+  {
+   "name": "Bust and petunias",
+   "box": [
+    0.4,
+    0.5,
+    0.83,
+    0.78
+   ]
+  },
+  {
+   "name": "Long bench and chairs",
+   "box": [
+    0.03,
+    0.6,
+    0.42,
+    0.8
+   ]
+  },
+  {
+   "name": "Stone cube and lawn",
+   "box": [
+    0.05,
+    0.76,
+    0.7,
+    0.98
+   ]
+  },
+  {
+   "name": "Broken paving",
+   "box": [
+    0.44,
+    0.74,
+    0.98,
+    0.98
+   ]
+  },
+  {
+   "name": "Dome and wall",
+   "box": [
+    0.32,
+    0.06,
+    0.98,
+    0.36
+   ]
+  }
+ ],
+ "A47960S": [
+  {
+   "name": "Near tower",
+   "box": [
+    0.8,
+    0.03,
+    0.98,
+    0.78
+   ]
+  },
+  {
+   "name": "Evergreen and planters",
+   "box": [
+    0.39,
+    0.7,
+    0.97,
+    0.97
+   ]
+  },
+  {
+   "name": "Bench and bust",
+   "box": [
+    0.03,
+    0.64,
+    0.42,
+    0.95
+   ]
+  },
+  {
+   "name": "Four towers and roof",
+   "box": [
+    0.03,
+    0.3,
+    0.42,
+    0.72
+   ]
+  },
+  {
+   "name": "Porch, trough and board",
+   "box": [
+    0.37,
+    0.4,
+    0.86,
+    0.6
+   ]
+  },
+  {
+   "name": "Court front and statues",
+   "box": [
+    0.38,
+    0.52,
+    0.86,
+    0.78
+   ]
+  }
+ ],
  "ign-D-117_0024": [
   {
    "name": "Clos-Normand, Sweden and Monaco",

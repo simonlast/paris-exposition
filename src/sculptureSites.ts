@@ -22,13 +22,14 @@ import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { upperHall } from './belgianCrown.ts'
-import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
+import { belgianSteps, honourGate, honourPlace, honourWidth, pylons } from './model.ts'
 import { carvings, intransigeant } from './intransigeant/plan.ts'
 import { body as weekly, illustration, medallion } from './illustration/plan.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { nancyCasts, nancyPylons } from './south/nancySites.ts'
 import { airRelief } from './south/sevresSites.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
+import { herm, ring } from './south/jardinSites.ts'
 import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
@@ -99,9 +100,9 @@ export const stuffs = {
   },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
-    colour: 0xcbc3b4,
-    bloom: 0xded8cb,
-    hollow: 0x80766a,
+    colour: 0xc6c2ba,
+    bloom: 0xdad7d0,
+    hollow: 0x7d776f,
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,
@@ -123,6 +124,15 @@ export const stuffs = {
     roughness: 0.88,
     metalness: 0,
     weather: 0.7,
+  },
+  // The pylons of the bridge after twenty-five years of coal smoke (Rol 753, A45499S).
+  pylonStone: {
+    colour: 0xbcb3a4,
+    bloom: 0xcbc3b4,
+    hollow: 0x5d574d,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.8,
   },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {
@@ -526,6 +536,8 @@ export const toned = new Set<string>([
   'court-elephant-tusks',
   'gallery-basket-girl',
 ])
+// Where the lowest points of the pylons' carvings stand, as panel.py gives them.
+const [trophyFoot, prowFoot] = [9.982, 1.531]
 // The front as one carving in five pieces: metres right of the axis and metres up.
 // Made by tools/belgium from A48040S and A48041S.
 const FRONT: [string, number, number][] = [
@@ -612,6 +624,18 @@ const dancers = (
     }
   }),
 )
+// The two busts on tapering shafts in Jacques Gréber's garden (A47177). The far one faces north
+// in a photograph of the ministry; its head is too small there to read, so the same bust stands twice.
+const herms = [-1, 1].map((s): Site => ({
+  name: 'Jardin de Gréber · Herm',
+  cast: 'greber-herm',
+  stuff: 'limestone',
+  x: ring.x,
+  y: 0,
+  z: ring.z + s * herm,
+  facing: s < 0 ? 0 : 180,
+  reach: 30,
+}))
 // The two white slabs beside the door of class 7 (tools/class_seven_relief.py). No plate shows
 // the wall across the court, whose slabs stay plain.
 const slabs = (['left', 'right'] as const).map((side): Site => ({
@@ -639,6 +663,7 @@ const placed: Site[] = [
     facing: 95.71,
     reach: 40,
   },
+  ...herms,
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.
@@ -804,6 +829,7 @@ const placed: Site[] = [
   ...gatePanels(),
   ...newspaperTower(),
   ...readers(),
+  ...pylonTrophies(),
   ...petitCasts(),
   ...hallCasts(),
   ...nicheStatues(),
@@ -922,6 +948,8 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
+  // Gréber's busts: face and size hold, nape and neck do not yet (critique/statues/rounds.json).
+  'greber-herm',
   'sweden-triton',
   'kuna-rytm',
   'clichy-marble',
@@ -1051,10 +1079,10 @@ function nicheStatues(): Site[] {
   const { x: out, z, sill, foot } = nicheStatue
   return (
     [
-      ['left', -out - 0.08, 10],
-      ['right', out, 0],
+      ['left', -out - 0.14, 10, 1.02],
+      ['right', out, 0, 1.07],
     ] as const
-  ).map(([side, x, look]) => ({
+  ).map(([side, x, look, scale]) => ({
     name: 'Italy · statue in the ' + side + ' niche',
     cast: 'italy-niche-' + side,
     stuff: 'travertine',
@@ -1062,8 +1090,9 @@ function nicheStatues(): Site[] {
     y: sill + foot,
     z: italyFront.z - x * Math.sin(turn) + z * Math.cos(turn),
     facing: look - italyBearing,
-    // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
-    scale: 0.94,
+    // Measured on A45523S. The man's arms are wide: he stays a little smaller and
+    // further out, to keep his elbow out of the inscription.
+    scale,
     reach: 60,
   }))
 }
@@ -1082,6 +1111,32 @@ function courtFigures(): Site[] {
     scale,
     reach: 45,
   }))
+}
+
+// The stone still stands and was copied from a street photograph of today, checked against Rol 753
+// (tools/sculpture/pylon_trophies.py). A seated figure hides the pedestal on the side towards the land,
+// so that one has no prow. Only the river side of the north-east pylon was read. The others have the
+// same parts in the photographs, with other heads and crews, and repeat it, every second one turned over.
+function pylonTrophies(): Site[] {
+  return pylons.flatMap((p, tower) =>
+    [0, 1, 2, 3].flatMap((side) => {
+      const facing = 90 * side - p.rot
+      const at = (cast: string, y: number, out: number): Site => ({
+        name: 'Pont Alexandre III · ' + cast,
+        cast,
+        // Up between the columns the wall keeps its soot, and the carving with it.
+        stuff: cast === 'pylon-prow' ? 'pylonStone' : 'sooty',
+        x: p.x + out * Math.sin((facing * Math.PI) / 180),
+        y,
+        z: p.z + out * Math.cos((facing * Math.PI) / 180),
+        facing,
+        mirrored: (side + tower) % 2 === 1,
+        reach: 45,
+      })
+      const high = at('pylon-trophy', trophyFoot, 1.355)
+      return side ? [high, at('pylon-prow', prowFoot, 2.148)] : [high]
+    }),
+  )
 }
 
 // The terracottas either side of « Le Poète », A46154 and A47175S.

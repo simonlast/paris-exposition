@@ -2,7 +2,7 @@
 
 <!-- Written by npm run record. Edit the JSON beside it instead. -->
 
-We hold 799 pictures that may be shown. 279 are located. 466 of the rest look outdoors at something we could place, and the best 7 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
+We hold 799 pictures that may be shown. 281 are located. 466 of the rest look outdoors at something we could place, and the best 7 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
 
 The guesses were made by eye from small pictures on 22 December 2026. Expect some to be wrong.
 
@@ -263,3 +263,4 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A47915S: near-copy of A47916S
 - A47211S: near-copy of A45693S, in autumn; its sun shows the colours of the canvas best
 - A45625S: near-copy of A45626S, taken from the same spot
+- A45674S: near-copy of A45673S, taken half a metre to one side

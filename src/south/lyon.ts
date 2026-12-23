@@ -6,7 +6,19 @@ import * as T from 'three'
 import { grow, type Seedling } from '../bedding.ts'
 import { lawn } from '../gardens.ts'
 import { backedPane, both, box, group, relief } from '../kit.ts'
-import { clamp, dice, ease, fuse, painted, sheet, slab, turned, vase, type Paint } from '../southKit.ts'
+import {
+  clamp,
+  dice,
+  ease,
+  fuse,
+  hewn,
+  painted,
+  sheet,
+  slab,
+  turned,
+  vase,
+  type Paint,
+} from '../southKit.ts'
 import { privets } from './privets.ts'
 import { lyon as site } from './mulhouseSites.ts'
 
@@ -142,16 +154,7 @@ function shell() {
     for (const s of both) {
       parts.push(place(slab(s * (w / 2 - 0.04), 0, 0, 0.08, kerb, d, white)))
       parts.push(
-        place(
-          painted(
-            new T.ExtrudeGeometry(end, { depth: 0.08, bevelEnabled: false }).translate(
-              0,
-              0,
-              s * (d / 2 - 0.04) - 0.04,
-            ),
-            white,
-          ),
-        ),
+        place(painted(hewn(end, 0.08, 0.008).translate(0, 0, s * (d / 2 - 0.04) - 0.04), white)),
       )
       // Glass that runs out over the kerb and the gables a little.
       const out = w / 2 + 0.09,
