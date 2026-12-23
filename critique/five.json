@@ -812,6 +812,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "the marble and the waxy children"
+      },
+      "pc-esplanade-day": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "the smooth forecourt"
       }
     }
   }

@@ -15044,6 +15044,29 @@
      "A pale strip lies on the right horizon"
     ],
     "holds": "White wings against the darker middle wall, and lamps along the road, as in the photograph"
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The forecourt is blank and smooth. The plate has cobbles and a paved strip down the middle",
+     "The far roofs and the avenue are as crisp as the near ones. The plate lets the Grand Palais and the city sink back as dim masses",
+     "The long axis lies in light almost without shadow, so roofs and houses do not separate",
+     "The big guns are doubled, too large and point outward. The plate has one compact gun with its trail on each side",
+     "The dome on the skyline is a cut-out blue egg"
+    ],
+    "holds": "The fronts stand out white against the trees, as on the plate"
    }
   ],
   "pictures": [

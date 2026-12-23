@@ -1186,7 +1186,17 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beau
 7. Lawns are pale and open, where the photograph has dark beds; the big guns stand differently
 8. A pale strip lies on the right horizon
 
-**Next:** A hard line of haze cuts across the wine towers.
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The forecourt is blank and smooth. The plate has cobbles and a paved strip down the middle
+2. The far roofs and the avenue are as crisp as the near ones. The plate lets the Grand Palais and the city sink back as dim masses
+3. The long axis lies in light almost without shadow, so roofs and houses do not separate
+4. The big guns are doubled, too large and point outward. The plate has one compact gun with its trail on each side
+5. The dome on the skyline is a cut-out blue egg
+
+**Next:** The distance is as crisp as the foreground. The photograph lets the Grand Palais and the city sink back.
 
 ## A46154
 
