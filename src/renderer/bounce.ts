@@ -75,6 +75,40 @@ const wider: Record<string, number> = {
   'Bedroom of the Collectionneur': 0.05,
   'Bathroom of the Collectionneur': 0.05,
 }
+// Boxes that reach through the wall and also hold its outer face, which the light of the room
+// left black or brown in full day (Austria and the materials gallery, live in 36 and 37). How
+// deep that face lies in the box, in metres, on its sides west, east, north and south as the
+// box is turned. Measured by rays from outside.
+const skins: Record<string, [number, number, number, number]> = {
+  'Polish painted hall': [0.08, 1, 0, 0],
+  'Pomone side rooms': [0.21, 0, 0, 0],
+  'Pomone salon': [0, 0, 0.3, 0],
+  'Lalique hall': [0, 0, 0, 0.14],
+  'Boudoir of the Collectionneur': [0, 0.12, 0, 0],
+  'British gallery': [0, 0, 0.04, 0.04],
+  'Village church': [0.07, 1, 0, 1],
+  'Materials gallery, east': [0, 0, 1, 1],
+  'Hall of the Netherlands': [0, 0, 0.85, 0.95],
+  'Hall of Franche-Comté': [0, 0, 0.8, 0.7],
+  'Hall of Algeria': [0, 0.06, 0, 0],
+  'Hall of Austria': [0.24, 0.22, 0.16, 0.14],
+  'Austrian reception room': [0, 0, 0, 0.26],
+  'Austrian show halls': [0, 0.28, 0.12, 0],
+  'Austrian paper room': [0, 0.27, 0, 0],
+}
+// Whatever faces outwards in that skin belongs to the street, and in its first hand's breadth
+// also what lies level, as the tops of mouldings.
+const skin = (name: string, [w, , d]: number[]) =>
+  (skins[name] ?? [])
+    .map((deep, i) => {
+      const [half, axis, sign] = i < 2 ? [w / 2, 'x', i ? '' : '-'] : [d / 2, 'z', i > 2 ? '' : '-']
+      return deep
+        ? `
+      deep=${half.toFixed(3)}-(${sign}d.${axis}); faces=${sign}m.${axis};
+      if(deep<${deep.toFixed(2)}&&faces>.3||deep<${Math.min(deep, 0.2).toFixed(2)}&&faces>-.1) inside=false;`
+        : ''
+    })
+    .join('')
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
   // Between the jambs of the arch, 4.75 m either side of its middle.
@@ -179,9 +213,9 @@ const boxes = grid.rooms.map((r) => {
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
     bool inside=true;${enclosed((r as { inside?: Inside }).inside, box)}
+    vec3 m=n;
+    m.xz=turn*m.xz;${skins[r.name] ? '\n    float deep,faces;' + skin(r.name, r.size) : ''}
     if(inside&&${within(r.name)}${box}){
-      vec3 m=n;
-      m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
       ${opens(r.name)}
