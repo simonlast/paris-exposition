@@ -2,13 +2,15 @@ import { Shape } from 'three'
 import { Finish, type Mass } from './mass.ts'
 import { balusters, boss, eggs, face, husks, laurel, shield, stamp } from './carved.ts'
 import { vase } from './orders.ts'
+import { arc, cx, middle, outline, porchEdge, type Point } from './palaisPlan.ts'
 import { corner as hollowAt, hollows, wingFoot } from './palaisColumns.ts'
 
 // Fronts of the Grand Palais towards the avenue, the river and the
 // Champs-Élysées. Plan and heights from IGN LiDAR HD (3 March 2023), openings
 // and order from A73794X, A46137S, A47920 and A-144_0025.
 
-export type Point = [x: number, z: number]
+export type { Point }
+export { arc, middle, outline, porchEdge }
 export type Profile = [out: number, y: number][]
 
 export const stone = 0xb1ada2,
@@ -21,7 +23,6 @@ export const stone = 0xb1ada2,
 // it. Fronts rise with the street, and the lift is gone at the ridge, which is
 // seen from the river.
 export const lift = (y: number) => y + 1.6 * Math.min(1, Math.max(0, (38 - y) / 15))
-export const middle = -270.3
 
 // Under a ceiling the back wall sees little of the sky, at its foot more.
 const step = (a: number, b: number, t: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
@@ -303,69 +304,6 @@ function pilaster(m: Mass, x: number, wide = 0.95) {
   m.box(x, 13.1, 0.12, wide + 0.25, 1.15, 0.4, pale)
 }
 
-// A quarter of the outline, from the portal to the middle of the river front.
-// The eastern corner is cut back in a hollow below the bronze horses.
-const cx = -92.5
-export const arc = (dx: number, inset = 0) => -(151.9 + inset + (dx * dx) / 133)
-const arcs = [28.5, 24.2, 19.9, 15.6, 11.3, 7]
-const river = [
-  [-43.4, -175.9],
-  [-43.4, -167.4],
-  [-46.4, -166.7],
-  [-48.6, -165.4],
-  [-51, -163.4],
-  [-52.9, -161.2],
-  [-54.2, -158.9],
-  [-54.4, -156.7],
-  [-62, -156.7],
-  [-62, arc(30.5)],
-  ...arcs.map((dx) => [cx + dx, arc(dx)]),
-  [cx + 7, -151.4],
-  [cx - 7, -151.4],
-  ...[...arcs].reverse().map((dx) => [cx - dx, arc(dx)]),
-  [-123, arc(30.5)],
-  [-123, -156.7],
-  [-130.3, -156.7],
-  [-130.3, -159.6],
-  [-133.6, -163.6],
-  [-136.5, -165.3],
-  [-136.5, -175.5],
-] as Point[]
-const mirror = ([x, z]: Point): Point => [x, 2 * middle - z]
-const front = -44.3,
-  back = -134.2
-export const porchEdge = 33.4
-
-// Walls of the main building, walked with the building on the left.
-const north = river.map(mirror)
-const east: Point[] = [
-  [front, -175.9],
-  [front, middle + porchEdge],
-  [front, middle - porchEdge],
-  [front, 2 * middle + 175.9],
-]
-export const outline: Point[] = [
-  ...east,
-  ...north,
-  [back, 2 * middle + 175.5],
-  [back, -321.4],
-  [-199, -321.4],
-  [-200.5, -340],
-  [-234.3, -340.6],
-  [-244.6, -333],
-  [-240.2, -280.6],
-  [-243.6, -276.9],
-  [-241, -253],
-  [-236.8, -250],
-  [-232.1, -204.5],
-  [-229.5, -195.6],
-  [-195, -195.4],
-  [-186, -200.5],
-  [-187.5, -218.7],
-  [back, -218.7],
-  [back, -175.5],
-  ...[...river].reverse(),
-]
 const atPorch = (i: number) => i === 1
 const atWing = (i: number) => i === 0 || i === 2
 const urns = [90.2, 86.2, 74.1, 70.2, 58.2, 54.2, 42.3, 38.3]

@@ -97,13 +97,6 @@
    "owner": "Gardens by the bridge"
   },
   {
-   "id": "A46208",
-   "score": 70,
-   "guess": "x -32, z -215, yaw -68, looking west. Rough: plain Grand Palais wing on the left and its columns and statue on the right, which fits the south end of the avenue front",
-   "why": "New: the newspaper L'Intransigeant's carved kiosk against the Grand Palais. It is not in our list of positions",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A46130S",
    "score": 68,
    "guess": "x 80, z -142, yaw -100, looking west. Rough: the tower stands right above this wall, so probably the east end of Belgium",

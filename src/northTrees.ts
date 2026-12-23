@@ -28,6 +28,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 123.9, z: -130.7, as: { height: 11, width: 0.5, angle: 3.4 } },
   // Before the Élégance. The ministry's photograph 00159174 sees the front round it.
   { x: 55.3, z: -159.4, as: { height: 17, width: 0.42, exact: true } },
+  // The kiosk of the Nacrolaque was built round this one. Its limbs part above the ovals (00159555).
+  { x: 37.2, z: -173.3, as: { height: 22, width: 0.8, exact: true } },
+  // Beside L'Illustration, clear of its roof as in the colour plate.
+  { x: 40.3, z: -157.9, as: { height: 23, width: 0.55 } },
   // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
   // left edge of the plate, the other stands out of the picture on the right.
   { x: 109.6, z: -129.1, as: { x: 109.67, z: -128.42, height: 12, width: 0.36, angle: 5.34, exact: true } },
@@ -52,6 +56,12 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 85.4, z: -161.8, as: { height: 11, width: 0.45, angle: 5.11 } },
   { x: 92.6, z: -162.8, as: { height: 11, width: 0.45, angle: 5.11 } },
   { x: 99.4, z: -163.3, as: { height: 11, width: 0.45, angle: 5.11 } },
+  // Beside the tower of L'Intransigeant, by its foot and crown in A46208. The sky is open above it, so the next one is no taller.
+  { x: -59.6, z: -147.5, as: { height: 10.4, width: 0.6, angle: 0.7, exact: true } },
+  { x: -66.6, z: -146.8, as: { height: 10.6, width: 0.7 } },
+  // Nor does a branch hang into that picture from the two beside its camera, across the drive.
+  { x: -44.1, z: -137, as: { height: 11, width: 0.45, angle: 2 } },
+  { x: -51.6, z: -136.2, as: { height: 11, width: 0.5, angle: 4.4 } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4, width: 0.7 } },
   { x: 159, z: -118, as: { height: 23, width: 0.6 } },

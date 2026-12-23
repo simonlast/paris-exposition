@@ -1,4 +1,10 @@
-import { facing as townFacing, level, townFoot, towns, fountains as concordeFountains } from './backdrop/concordePlan.ts'
+import {
+  facing as townFacing,
+  level,
+  townFoot,
+  towns,
+  fountains as concordeFountains,
+} from './backdrop/concordePlan.ts'
 import { alpes, niche, pier } from './cours/alpesPlan.ts'
 import { limoges } from './cours/limogesPlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
@@ -15,6 +21,8 @@ import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { carvings, intransigeant } from './intransigeant/plan.ts'
+import { body as weekly, illustration, medallion } from './illustration/plan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
@@ -121,7 +129,14 @@ export const stuffs = {
     weather: 0.45,
   },
   // The same coat as the front of the architects' club, warm grey in A45607S.
-  clubRender: { colour: 0xd0c7b4, bloom: 0xd6cebd, hollow: 0x9c927d, roughness: 0.95, metalness: 0, weather: 0.6 },
+  clubRender: {
+    colour: 0xd0c7b4,
+    bloom: 0xd6cebd,
+    hollow: 0x9c927d,
+    roughness: 0.95,
+    metalness: 0,
+    weather: 0.6,
+  },
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
@@ -131,6 +146,24 @@ export const stuffs = {
     ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,
+    weather: 0.4,
+  },
+  // Tower of L'Intransigeant, a silvery grey in A46208, the same coat as its plain parts.
+  paperStaff: {
+    colour: 0xc3c5c3,
+    bloom: 0xced0cd,
+    hollow: 0x5d6062,
+    roughness: 0.85,
+    metalness: 0,
+    weather: 0.45,
+  },
+  // The men over its door, as warm a grey as the porch round them.
+  paperPorch: {
+    colour: 0xb3b0a7,
+    bloom: 0xbdbab0,
+    hollow: 0x57544c,
+    roughness: 0.88,
+    metalness: 0,
     weather: 0.4,
   },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
@@ -287,6 +320,15 @@ export const stuffs = {
     metalness: 0.45,
     weather: 1.05,
   },
+  // The doors of L'Illustration: bronze rubbed bright on the high places, dark between (PH1985:0165).
+  doorBronze: {
+    colour: 0x6c5a3a,
+    bloom: 0x7f6e4c,
+    hollow: 0x2c2317,
+    roughness: 0.42,
+    metalness: 0.4,
+    weather: 0.3,
+  },
   // Bronze kept indoors, nearly black and waxed (photograph 258867).
   gallery: {
     colour: 0x46382b,
@@ -306,19 +348,87 @@ export const stuffs = {
     weather: 0.45,
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
-  limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
-  frieze: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.2, painted: true },
-  moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
+  limewash: {
+    colour: 0xcbc1a7,
+    bloom: 0xd8cfb7,
+    hollow: 0x9c8f74,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.35,
+  },
+  frieze: {
+    colour: 0xcbc1a7,
+    bloom: 0xd8cfb7,
+    hollow: 0x9c8f74,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.2,
+    painted: true,
+  },
+  moss: {
+    colour: 0x8a8868,
+    bloom: 0xa7a489,
+    hollow: 0x47462f,
+    roughness: 0.42,
+    metalness: 0,
+    weather: 0.4,
+  },
   // The same glaze where the plate gives the colours.
-  mossPlate: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.12, painted: true },
-  olive: { colour: 0x605c4a, bloom: 0x8f8b74, hollow: 0x2c2a20, roughness: 0.52, metalness: 0, weather: 0.1, painted: true },
-  celadon: { colour: 0x55625d, bloom: 0x8a9d97, hollow: 0x1a2927, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
+  mossPlate: {
+    colour: 0x99977a,
+    bloom: 0xacaa90,
+    hollow: 0x6d6b52,
+    roughness: 0.5,
+    metalness: 0,
+    weather: 0.12,
+    painted: true,
+  },
+  olive: {
+    colour: 0x605c4a,
+    bloom: 0x8f8b74,
+    hollow: 0x2c2a20,
+    roughness: 0.52,
+    metalness: 0,
+    weather: 0.1,
+    painted: true,
+  },
+  celadon: {
+    colour: 0x55625d,
+    bloom: 0x8a9d97,
+    hollow: 0x1a2927,
+    roughness: 0.5,
+    metalness: 0,
+    weather: 0.1,
+    painted: true,
+  },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
-  glazed: { colour: 0x656552, bloom: 0x85866f, hollow: 0x24281f, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
-  jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
+  glazed: {
+    colour: 0x656552,
+    bloom: 0x85866f,
+    hollow: 0x24281f,
+    roughness: 0.5,
+    metalness: 0,
+    weather: 0.1,
+    painted: true,
+  },
+  jade: {
+    colour: 0x646c55,
+    bloom: 0x8a9078,
+    hollow: 0x2b3125,
+    roughness: 0.36,
+    metalness: 0,
+    weather: 0.4,
+  },
   // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
-  wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
+  wornGilt: {
+    colour: 0x6e6238,
+    bloom: 0x94864f,
+    hollow: 0x211f14,
+    roughness: 0.42,
+    metalness: 0.25,
+    weather: 0.5,
+  },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S). The runs are
   // in each cast's tone map (tools/sculpture/plate/glaze.py), so nothing is added here.
   drip: {
@@ -349,7 +459,15 @@ export const stuffs = {
     weather: 0.4,
   },
   // The same lime where the plate gives the tones.
-  limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
+  limePlate: {
+    colour: 0xd9cfb4,
+    bloom: 0xe0d7bf,
+    hollow: 0xc0b294,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.12,
+    painted: true,
+  },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -454,10 +572,12 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
 }))
 // Joseph Bernard's dance in the court of the French gallery. The State bought it for this
 // court and records it there in two parts, so both fronts carry it.
-const dancers = ([
-  [bernard.north, 0],
-  [bernard.south, 180],
-] as const).flatMap(([z, facing]) =>
+const dancers = (
+  [
+    [bernard.north, 0],
+    [bernard.south, 180],
+  ] as const
+).flatMap(([z, facing]) =>
   bernardPanels.at.map(({ cast, x }): Site => {
     const s = facing ? -1 : 1
     return {
@@ -637,6 +757,8 @@ const placed: Site[] = [
   ...pondGirls,
   welcome,
   ...gatePanels(),
+  ...newspaperTower(),
+  ...readers(),
   ...petitCasts(),
   ...hallCasts(),
   ...nicheStatues(),
@@ -669,8 +791,26 @@ const placed: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'frieze' : 'limewash'
-    return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
+    const stuff = cast.startsWith('ridge')
+      ? 'moss'
+      : cast === 'dragon'
+        ? 'celadon'
+        : cast.startsWith('porch')
+          ? 'olive'
+          : cast.startsWith('beast')
+            ? 'frieze'
+            : 'limewash'
+    return {
+      name: 'Indochina · ' + cast,
+      cast: 'asie-' + cast,
+      stuff,
+      x,
+      y,
+      z,
+      facing: -bearing - asie.bearing,
+      reach: 60,
+      mirrored,
+    }
   }),
   // Silvestre's three panels over the doors of the architects' club.
   ...clubCasts.map(({ cast, name, u, v, y, bearing }): Site => {
@@ -765,7 +905,10 @@ function porcelain(): Site[] {
   return [
     site('women', 'two women', -0.17, 0.52, -0.03, 90),
     // Turned as in A47896S, which looks at it from the north-east.
-    { ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21), stuff: 'stone' },
+    {
+      ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21),
+      stuff: 'stone',
+    },
   ]
 }
 // The garden of the Alpes-Maritimes: its tablet from A46198, and the panels and
@@ -791,7 +934,9 @@ function riviera(): Site[] {
   const back = pier.apothem - 0.088
   return [
     site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
-    ...round.map(([a, x, z]) => site('roses', 'woman with roses', back * x, pier.panel.foot, back * z, a)),
+    ...round.map(([a, x, z]) =>
+      site('roses', 'woman with roses', back * x, pier.panel.foot, back * z, a),
+    ),
   ]
 }
 
@@ -909,7 +1054,14 @@ function hallCasts(): Site[] {
 // album. Places are in the coordinates of its front (petit/plan.ts), and `look`
 // turns from the avenue towards the Seine.
 function petitCasts(): Site[] {
-  const at = (cast: string, x: number, y: number, z: number, look = 0, more: Partial<Site> = {}): Site => ({
+  const at = (
+    cast: string,
+    x: number,
+    y: number,
+    z: number,
+    look = 0,
+    more: Partial<Site> = {},
+  ): Site => ({
     name: 'Petit Palais · ' + cast,
     cast: 'petit-' + cast,
     stuff: 'sooty',
@@ -924,9 +1076,12 @@ function petitCasts(): Site[] {
   const all: Site[] = []
   // Moncel's Venus with the child faces the Seine, the woman with the lance the
   // Champs-Élysées (album, plate 61: the avenue lies to the right of her).
-  for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
+  for (const s of [-1, 1])
+    all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
   // Beside and over the door.
-  for (const s of [-1, 1]) for (const k of [0, 1]) all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
+  for (const s of [-1, 1])
+    for (const k of [0, 1])
+      all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
   // In two pieces, so that each keeps its detail.
   all.push(at('tympanum-low', 0, 12.65, 12.2), at('tympanum-high', 0, 12.65 + 4.254, 12.2))
   // Crown, shield and ship of Paris in both gables. The two women beside them,
@@ -939,10 +1094,24 @@ function petitCasts(): Site[] {
       const a = (k * 11.4 * Math.PI) / 180
       const out = bowRadius - 0.42
       // Seen from outside, k turns right on the south bow and left on the north.
-      all.push(at(s * k > 0 ? 'horn-left' : 'horn-right', s * (pavilion.axis + bowCentre + out * Math.cos(a)), 17.213, out * Math.sin(a), s * 90 - s * k * 11.4))
+      all.push(
+        at(
+          s * k > 0 ? 'horn-left' : 'horn-right',
+          s * (pavilion.axis + bowCentre + out * Math.cos(a)),
+          17.213,
+          out * Math.sin(a),
+          s * 90 - s * k * 11.4,
+        ),
+      )
     }
   for (const s of [-1, 1]) {
-    for (let k = 0; k < 4; k++) all.push(at(s < 0 ? 'band' : 'band-right', s * 5.155, 6 + k * 2.6, 12.98, 0, { scale: 0.963, wide: 1.038 }))
+    for (let k = 0; k < 4; k++)
+      all.push(
+        at(s < 0 ? 'band' : 'band-right', s * 5.155, 6 + k * 2.6, 12.98, 0, {
+          scale: 0.963,
+          wide: 1.038,
+        }),
+      )
     all.push(at(s < 0 ? 'arch-left' : 'arch-right', s * 5.155, 16.4, 12.98))
   }
   return all
@@ -970,6 +1139,42 @@ function gatePanels(): Site[] {
       })),
     ),
   )
+}
+
+// The tower of L'Intransigeant: walls of folded newspapers, three bands with the paper's name and
+// the men over its door, all cut from the ironwork maker's print.
+// The two women reading, on both bronze doors of the pavilion of L'Illustration.
+function readers(): Site[] {
+  const a = (illustration.bearing * Math.PI) / 180
+  return [1, -1].map((side): Site => {
+    const z = side * (weekly.z - 0.03 + 0.004)
+    return {
+      name: 'L’Illustration · ' + (side > 0 ? 'south door' : 'north door'),
+      cast: 'illustration-medallion',
+      stuff: 'doorBronze',
+      x: illustration.x - z * Math.sin(a),
+      y: medallion + 0.006,
+      z: illustration.z + z * Math.cos(a),
+      facing: (side > 0 ? 0 : 180) - illustration.bearing,
+      reach: 18,
+    }
+  })
+}
+
+function newspaperTower(): Site[] {
+  const a = (intransigeant.bearing * Math.PI) / 180
+  return carvings().map(({ cast, x, y, z, facing, scale, wide }): Site => ({
+    name: 'L’Intransigeant · ' + cast,
+    cast: 'intransigeant-' + cast,
+    stuff: cast === 'men' ? 'paperPorch' : 'paperStaff',
+    x: intransigeant.x + x * Math.cos(a) - z * Math.sin(a),
+    y,
+    z: intransigeant.z + x * Math.sin(a) + z * Math.cos(a),
+    facing: facing - intransigeant.bearing,
+    scale,
+    wide,
+    reach: cast.startsWith('cant') ? 25 : 40,
+  }))
 }
 
 // Pierre Braecke's lost frieze. Positions on the front are read from plate 85.

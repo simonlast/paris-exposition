@@ -815,7 +815,10 @@ export function landscape(
   ]
   // Plan VI draws every tree in the garden of the Alpes-Maritimes. Two estimated ones
   // hung over its painted niche (A46198) and its ring of pillars (A45538).
-  const surveyed = (t: Planting) => t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160
+  // Plan VII does the same east of the Porte d'honneur, round the kiosks of the Nacrolaque
+  // and L'Illustration, and a photograph from the west shows no tree in front (00159555).
+  const surveyed = (t: Planting) =>
+    (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) || (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152)
   const kept = trees
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t) && !near(cours, t))
@@ -826,7 +829,7 @@ export function landscape(
   trees.push(...ledgeTrees)
   trees.push(
     ...parkTrees().filter(
-      (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !near(trees, t),
+      (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !surveyed(t) && !near(trees, t),
     ),
   )
   // The ten individual garden trees beside the visitor paths carry

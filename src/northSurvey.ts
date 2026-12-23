@@ -36,6 +36,26 @@ export const survey: (Match & { scope: string })[] = [
     shift: 0.2514,
     aspect: 2560 / 1900,
   },
+  // Solved on 27 corners of the tower, whose shape comes from another photograph: the body fits to
+  // two pixels in 678. The museum shows it at 800 pixels only; its frame and stamp are cut off.
+  {
+    id: 'A46208',
+    preview: true,
+    name: 'L’Intransigeant · A tower of newspapers',
+    stop: 8,
+    ref: '66i',
+    scope: 'Tower, door, steps, kerb and tree · palace behind and kiosk differ',
+    x: -37.524,
+    y: 1.72,
+    z: -138.694,
+    eye: 1.601,
+    yaw: -56.476,
+    pitch: 18.042,
+    roll: 0.901,
+    fov: 40.31,
+    shift: -0.1231,
+    aspect: 568 / 678,
+  },
   // Solved together from 60 edges of the shafts, about 3 pixels in 2000.
   {
     id: 'A46338S',
