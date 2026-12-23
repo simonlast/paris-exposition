@@ -71,6 +71,21 @@ export const bernard = {
   axis: 450.6,
   rows: [-47.84, -52, -57.2, -61.3],
 }
+// The first eastern court. A46158S gives the fronts, the western fence and the first
+// four piers of each row; the air photograph of 24 May agrees with them to 0.15 m and
+// shows that the eastern half mirrors the western.
+export const firstCourt = {
+  north: line.east.start + 3 * pitch + 0.35,
+  south: line.east.start + 6 * pitch - 0.35,
+  middle: 52.2,
+  // Lines of the two fences, with a hedge on the outer side of each and a seat inside.
+  rows: [332.1, 337],
+  piers: [44.52, 45.8, 48.75, 50.1],
+  back: 59.88,
+  hedge: { out: 0.6, wide: 0.62 },
+  // Small trees in chests, one at each end of the northern front.
+  trees: [44.17, 59.5],
+} as const
 // The decorators' court, measured on the air photograph from the middle of the
 // hall and the face of its southern front. Also what a visitor bumps into.
 export const decorators = {
@@ -206,9 +221,30 @@ for (const [key, side, x] of [
         z: side.start + i * pitch - z,
         r: 0.25,
       })
-    // Trough, fences and piers either side of the passage in the first eastern court.
-    if (key === '7NE' && r.from === 3)
-      for (const i of [-1, 1]) list.push({ x: side.post + 5.45 - x, z: mid + i * 5.9, w: 2.5, d: 6.4 })
+    if (key === '7NE' && r.from === 3) {
+      const { north, rows, middle, piers, back, trees } = firstCourt
+      const add = (x0: number, x1: number, z0: number, z1: number) =>
+        list.push({ x: (x0 + x1) / 2 - x, z: (z0 + z1) / 2 - z, w: x1 - x0, d: z1 - z0 })
+      for (const i of [-1, 1]) {
+        const at = (q: number) => middle + i * (q - middle)
+        const across = (a: number, b: number, z0: number, z1: number) =>
+          add(Math.min(at(a), at(b)), Math.max(at(a), at(b)), z0, z1)
+        // Hedge and fence of each row, then its seat.
+        across(piers[0] - 0.3, piers[3] + 0.3, rows[0] - 0.92, rows[0] + 0.3)
+        across(piers[0] - 0.3, piers[3] + 0.3, rows[1] - 0.3, rows[1] + 0.92)
+        across(45.7, 48.85, rows[0], rows[0] + 0.86)
+        across(45.7, 48.85, rows[1] - 0.86, rows[1])
+      }
+      // The seat and fence along the porch, and the fence at the back.
+      add(43.4, 44.6, 333.35, 336.5)
+      add(44.2, 44.6, rows[0], rows[1])
+      add(back - 0.2, back + 0.95, rows[0], rows[1])
+      add(back - 0.15, back + 0.15, north, north + 18.4)
+      // Seats, pot and chests along the northern front.
+      for (const q of [46.52, 56.44]) add(q - 1.5, q + 1.5, north, north + 0.8)
+      list.push({ x: 48.47 - x, z: north + 0.55 - z, r: 0.35 })
+      for (const q of trees) add(q - 0.42, q + 0.42, north, north + 0.9)
+    }
     if (key === '8NW' && r.from === 3) {
       // The two fences with the hedges about them, either side of the gate.
       for (const i of [-1, 1]) {

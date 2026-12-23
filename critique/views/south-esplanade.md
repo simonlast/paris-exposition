@@ -1625,6 +1625,17 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 
 **Next:** Our wine tower stands about 1 m lower than in the plate.
 
+## A46158S
+
+**French gallery · First court and class 7** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46158S.webp" width="300" alt="Photograph A46158S"> |  |
+| Outline score |  |
+
+**Next:** The right-hand picture, which only shows as a strip, and the blue trellis with lettering behind the court.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5

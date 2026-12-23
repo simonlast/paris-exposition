@@ -426,6 +426,16 @@
    "paintings/pays-bas-west.webp"
   ]
  },
+ "A46158S": {
+  "supports": [
+   "7"
+  ],
+  "shows": "The porch and eave of the French gallery from the avenue, and through it the first court with the front of class 7, its painted panel, seats, fence and hanging board.",
+  "files": [
+   "photos/A46158S.jpg",
+   "paintings/first-court.webp"
+  ]
+ },
  "A46160": {
   "supports": [
    "8"

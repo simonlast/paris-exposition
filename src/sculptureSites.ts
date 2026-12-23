@@ -622,7 +622,6 @@ const resting = new Set([
   'club-elements',
   'court-garland',
   'petit-venus',
-  'gallery-basket-girl', // until her round is recorded
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 

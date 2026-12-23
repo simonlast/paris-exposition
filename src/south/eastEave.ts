@@ -150,10 +150,10 @@ export function eastPlanting(seed: number, L = pitch) {
         ...(colour === undefined ? {} : { colour }),
       }
     })
-  const tones = [0xe7b7b4, 0xf3ece0, 0xd98f92, 0xe2c26a, 0xc9a0c4]
+  const tones = [0xecc9c4, 0xf3ece0, 0xe0a9a6, 0xf1e6cf, 0xe6d08f]
   const share = L / pitch
-  const upright = (tall: number) => (_x: number, s: number) => {
-    const size = (0.2 + 0.22 * roll()) * (0.6 + 0.6 * s)
+  const upright = (tall: number, big: number) => (_x: number, s: number) => {
+    const size = big * (0.85 + 0.6 * roll()) * (0.7 + 0.45 * s)
     return {
       y: trough.top - 0.06,
       z: middle + jog(trough.deep - 0.16),
@@ -163,13 +163,13 @@ export function eastPlanting(seed: number, L = pitch) {
       colour: tones[Math.floor(roll() * tones.length)],
     }
   }
-  grow('petunia', row(Math.round(30 * share), upright(1.1)))
-  grow('phlox', row(Math.round(16 * share), upright(1.3)))
-  grow('foliage', row(Math.round(26 * share), upright(1.1)).map(({ colour: _, ...q }) => q))
+  grow('petunia', row(Math.round(18 * share), upright(1.05, 0.62)))
+  grow('phlox', row(Math.round(16 * share), upright(1.3, 0.62)))
+  grow('foliage', row(Math.round(46 * share), upright(1, 0.92)).map(({ colour: _, ...q }) => q))
   const hang = (x: number, s: number) => {
-    const size = (0.16 + 0.26 * roll()) * (0.5 + 0.7 * s * cloud(x * 2.3 + seed, 9))
+    const size = (0.45 + 0.55 * roll()) * (0.55 + 0.8 * s * cloud(x * 2.3 + seed, 9))
     return { y: trough.top - 0.03, z: trough.out + 0.01, size, height: size * 1.4, lean: 1.5 }
   }
-  grow('trailer', row(Math.round(15 * share), hang))
-  grow('ivyGeranium', row(Math.round(5 * share), hang))
+  grow('trailer', row(Math.round(22 * share), hang))
+  grow('ivyGeranium', row(Math.round(9 * share), hang))
 }

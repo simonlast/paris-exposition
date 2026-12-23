@@ -15,7 +15,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Copenhagen (43) | Backs on x -52.07, front corners on x -42.33, middles on z 155.75 and 189.41, terrace between them at 1.12 m. Two plates solved together to 2 pixels. All in `copenhagenSites.ts` |
 | Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
 | Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
-| French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 42.98. The eave reaches 1 m past the posts |
+| French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 43.37, free posts of the courts on 43.56, post heads at 5.37 m. The eave reaches 0.9 m past the posts. Section solved from three plates at once, `east` in `src/south/towerSites.ts`. First court: fences on z 332.1 and 337, fronts on 325.63 and 344.01 (A46158S and the air photograph) |
 | Foreign gallery (8) | Posts on x -41.63, every 6.36 m from z 307.2. Wall on -45.47. The middle of its sculpture court lies on the axis of Vacherot's garden. The wine tower north of it stands at (-54.47, 295.3) |
 | Nancy (14) | 23.49, 392. The round hall is open from front to back |
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
@@ -120,6 +120,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.
 - The canopy ceiling of the court is too orange. The plates show cream.
 - French gallery: what A45557S and A45595S still show and the scene lacks is listed in [the log](../../log/2026-12-22-french-gallery.md).
+- French gallery, trough over the porch: A46158S (31 August) shows it full of flowers, the June plates nearly bare. The scene follows August. What is inferred in the first court is in [the log](../../log/2026-12-23-french-porch-and-first-court.md).
 - Cour des Métiers: jars at 10.46 units on the diagonal, pedestal tops at 0.76, garden cameras 1.75 m (A47125S) and 2.17 m (A47172) up, solved together. See [the log](../../log/2026-12-22-court-ceiling-and-steps.md).
 - Lyon: urns 3.08 m apart from z 386.45 northwards, panels 2.97 m apart, camera of A47957S 1.91 m up. See [the log](../../log/2026-12-22-lyon-front-close-up.md).
 - Mulhouse, the room behind the front: only what A47222 shows, which is panelling, a far window, a pale curtain and a pile of striped cloth.
