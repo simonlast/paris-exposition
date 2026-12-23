@@ -10,3 +10,9 @@ Simon, 23 December 2026, 20:33 UTC: "let's get this renderer sorted and shipped 
 - `?core=old` shows the old way in the same build. Pages under development draw the old way until it
   is removed, because the whole fair can't be drawn in pieces in a cloud container yet.
 - How to go back is in [publishing](../docs/publishing.md).
+
+As long as the old way is in the build, a browser without WebGPU draws with it. One that has
+WebGPU but gets no card goes on at `?core=old` by itself. An address that names a way
+(`?gpu&core=new`) never falls back, so checks of the new way should use it: otherwise a
+machine without WebGPU passes them with the old one. Tried with a page whose WebGPU was
+taken away and one that gave no card.
