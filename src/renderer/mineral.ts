@@ -654,9 +654,9 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
-        // The street of the village was packed fine grit, paler than its walls and a cool grey,
-        // with broad soft stains (A47996S, A48000).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,1.15,1.25)*(1.08-.3*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        // The street of the village was nearly grey, like its walls, and a third lighter
+        // as the gravel elsewhere, in sun and in shade, with broad soft stains (A47996S, A47999, A48000).
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.36,1.49)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
         ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),brown_);'}

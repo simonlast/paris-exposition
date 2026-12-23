@@ -23,6 +23,12 @@ After Simon, 02:55 UTC: the clothes in the shops "look very stiff and fake".
 - Batik français: `batik_dress.mjs` cuts the lattice dress and the long waistcoat over it. The waistcoat falls over the dress as it came to rest.
 - Becker: the painted cape and the robe under it fall over her bent arm. Fourrures Weil: cape and coat fall as skins, slim and near black as in the plate, and a stole that the plate does not show is gone.
 
+- Lina Mouton: `bride_dress.mjs` cuts the white dress and its full sleeves, set into the armholes of the dress itself. Sash and ribbons are gone, because the plate shows only one round ornament at the waist.
+- À la Reine d'Angleterre: `coat.mjs` cuts a closed coat, wide sleeves and a standing collar for any figure. The mink is slimmer now, its skins run straight down, its raised sleeve is drawn in at the wrist and its collar stands up to the hair, all as in Maciet 309-19-15. MAX's black coat uses the same cut.
+- MAX, the far figure at the river: a falling jacket with the pale bands CNAM-XI-23 shows down its side, lying on the cloth as strips cut from its own rows. They were loose rods beside a stiff cone before. That the bands are sewn on, and the look of the front, are inferred.
+- A collar whose foot sinks into the gathers of the coat leaves two loose ends on the breast. `drop` in `standing` lifts its foot in front and keeps it low behind, where the coat opens at the nape.
+- The sleeve must reach the wrist along the line of the hand, or the end of the forearm shows above the cuff.
+
 They are baked in their shops. Seen alone in daylight from the front, both sides and close up: the skirt at Siégel lies as in MAD-Siegel, with a few caught threads in the gathers at the hip.
 
 ## Did not work
@@ -33,6 +39,8 @@ They are baked in their shops. Seen alone in daylight from the front, both sides
 - Turning the order round at each step feeds the cloth with speed until it bursts.
 - A contact gap under 0.88 of the grid lets folds pass through each other.
 - Tones traced from the plate. At 2.5 mm to a pixel the traced patches read as camouflage, in any colours. Knowing what each patch is, and drawing that, solved it.
+- A sleeve laid edge to edge with the armhole: a dark line shows all round. Set in 7 mm under the edge it closes.
+- Finding out late that a tube of cloth faces inwards: `emit` lights the other side, so it comes out grey. `turned` in `tailor.mjs` sets it right.
 
 ## Open
 

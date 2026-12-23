@@ -3,11 +3,13 @@
 // avenue, with 0 at the jamb faces and the river front at -5.5. Positions come
 // from the plate through the fitted camera. See research/storefronts.md.
 import { Matrix3, ShapeUtils, Vector2 } from 'three'
-import { V, drape, floor, ellipsoid } from './cloth.mjs'
+import { V, floor } from './cloth.mjs'
+import { coatBody, coatSleeve, standing, wool } from './coat.mjs'
 import { blend, capsule, egg } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
 import { maxSign } from './max_sign.mjs'
 import { pose, on, stock } from './parts.mjs'
+import { mix } from './tailor.mjs'
 import { whiteCape } from './max_cape.mjs'
 import { salon } from '../../src/maxPlan.ts'
 
@@ -23,7 +25,6 @@ const {
   lay,
   shells,
   outward: OUT,
-  yoke,
 } = mannequins(kit, { floor: ground + 0.001, front: pane - 0.012 })
 
 // The two fronts and their windows are alike, each read from its own side.
@@ -611,44 +612,33 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
     sheen: 'goods',
     build: cell > 1 ? [0.98, 0.99, 1] : undefined,
   })
-  const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
+  // Slim, as she stands in the plate: only the sleeves are wide.
   const nx = 120,
     ny = 44
-  const coat = drape({
-    nx,
-    ny,
-    closed: true,
-    steps: 230,
-    bend: 0.09,
-    at: (u, v) => {
-      const a = tau * u
-      const r = 0.07 + 0.16 * Math.min(1, v * 5.5) ** 0.7 + 0.05 * v
-      return at(r * (1 + 0.03 * v * Math.sin(7 * a)), a, 1.54 - 1.07 * v ** 1.03, 0.68 + 0.1 * v)
-    },
-    rest: (a, b, w) => {
-      const i = Math.min(Math.abs((a % w) - (b % w)), w - Math.abs((a % w) - (b % w))),
-        v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / ny
-      const girth = 0.42 + 0.8 * Math.min(1, v * 5) ** 0.75 + 0.2 * v
-      return Math.hypot((girth * i) / w, ((Math.floor(a / w) - Math.floor(b / w)) * 1.09) / ny)
-    },
-    pins: Array.from({ length: nx }, (_, i) => [i, 0]),
-    solids: [
-      ellipsoid(V(0, 1.35, 0), V(0.215, 0.165, 0.13)),
-      ellipsoid(V(0, 1.1, -0.005), V(0.175, 0.2, 0.13)),
-      ellipsoid(V(0, 0.82, -0.005), V(0.19, 0.26, 0.14)),
-    ],
-  })
+  const wide = (v) => mix(0.4, 1.06, Math.min(1, v * 4.5) ** 0.8) - 0.04 * v
+  const coat = coatBody({ hem: 0.47, neck: 1.54, girth: wide, nx, ny, stuff: wool, seed: 3 })
   coat.p.forEach((p) => p.applyMatrix4(f))
   emit(coat, 'black', (u, v) => [u * 3, v * 2], { tint: 0.8, fill: 0.12 })
-  const arms = [-1, 1].map((s) => [V(s * 0.222, 1.17, -0.03), V(s * 0.135, 1.08, 0.16)])
-  yoke(f, arms, 1.532, 0.8 * cell)
+  for (const s of [-1, 1]) {
+    // Full to the elbow and drawn in at the wrist.
+    const arm = [V(s * 0.115, 1.365, -0.005), V(s * 0.19, 1.3, -0.015), V(s * 0.222, 1.165, -0.03), V(s * 0.182, 1.126, 0.07), V(s * 0.125, 1.071, 0.184)] // prettier-ignore
+    const sleeve = coatSleeve({ arm, width: (t) => 0.42 + 0.24 * Math.sin(Math.PI * Math.min(1, t * 0.95)), close: 0.045, stuff: wool, seed: 4 + s }) // prettier-ignore
+    sleeve.p.forEach((p) => p.applyMatrix4(f))
+    emit(sleeve, 'black', (u, v) => [u * 1.6, v], { tint: 0.8, fill: 0.12 })
+  }
+  const collar = {
+    ...lay([], 60, 18),
+    ...standing({ foot: 1.43, drop: -0.07, front: 1.545, back: 1.59, thick: 0.018 }),
+  }
+  collar.p.forEach((p) => p.applyMatrix4(f))
+  emit(collar, 'black', (u, v) => [u * 2, v], { tint: 0.8, fill: 0.12 })
   for (const s of [-1, 1])
     hand(f, V(s * 0.116, 1.062, 0.202), V(s * 0.068, 1.012, 0.305), { cell: 0.0066 * cell })
   // Long fur at the hem: one full flounce that swells and turns in below, and
   // over its head a thin fall of hair that dies away into the cloth.
   const deck = stage + 0.038
   const round = (height) => {
-    const row = Math.min(ny, Math.max(0, ((1.54 - height) / 1.07) ** (1 / 1.03) * ny))
+    const row = Math.min(ny, Math.max(0, ((1.54 - height) / 1.07) * ny))
     const j = Math.min(ny - 1, Math.floor(row))
     return (i) => coat.p[coat.id(i, j)].clone().lerp(coat.p[coat.id(i, j + 1)], row - j)
   }
@@ -682,8 +672,8 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
     return p
   }
   for (const [from, to, swell, rows, tuck, first, pile] of [
-    [0.8, 0.3, 0.05, 16, 0.3, 0, 0.026],
-    [0.9, 0.68, 0.02, 8, 0, 2, 0.016],
+    [0.7, 0.3, 0.03, 16, 0.16, 0, 0.026],
+    [0.78, 0.6, 0.012, 8, 0, 2, 0.016],
   ]) {
     const p = flounce(from, to, swell, rows, tuck)
     shells(lay(p, 96, rows, true), 'monkey', {
@@ -780,18 +770,6 @@ hide(
   )
   head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', small: 'skin', sheen: 'goods' })
   const at = (r, a, h, k = 0.68) => V(r * Math.sin(a), h, k * r * Math.cos(a)).applyMatrix4(f)
-  // A point on the outside of the jacket.
-  const cape = (a, h) => {
-    const t = Math.max(0, Math.min(1, (1.38 - h) / 0.62))
-    const w = 0.012 + 0.04 * t
-    const r = 0.232 + 0.033 * t
-    return at(
-      r * (1 + w * Math.sin(8 * a) + w * 0.6 * Math.sin(13 * a + 1)),
-      a,
-      h,
-      0.6 + 0.14 * t,
-    ).toArray()
-  }
   const cone = (rows, n, region, uv, tint = 1.2) => {
     const p = []
     for (const [h, r, k, wave] of rows)
@@ -803,8 +781,8 @@ hide(
   }
   cone(
     [
-      [0.98, 0.19, 0.76, 0.01],
-      [0.8, 0.185, 0.76, 0.015],
+      [0.86, 0.135, 0.68, 0.005],
+      [0.77, 0.162, 0.7, 0.008],
       [0.55, 0.178, 0.78, 0.02],
       [0.3, 0.18, 0.8, 0.03],
     ],
@@ -812,32 +790,51 @@ hide(
     'brocade',
     (u, v) => [u * 3, v * 2],
   )
-  cone(
-    [
-      [1.5, 0.085, 0.85, 0],
-      [1.45, 0.15, 0.62, 0],
-      [1.38, 0.225, 0.58, 0],
-      [1.22, 0.24, 0.64, 0.012],
-      [1.0, 0.25, 0.7, 0.03],
-      [0.76, 0.262, 0.74, 0.05],
-    ],
-    72,
-    'black',
-    (u, v) => [u * 3, v * 2],
-  )
-  // Pale satin catches the light in a few long folds of the back.
-  for (const [k, a] of [1.86, 2.02, 2.1, 2.3, 2.42, 2.6].entries()) {
-    const l = 0.3 + 0.07 * Math.sin(k * 2.4),
-      h = 1.3 - 0.05 * Math.sin(k * 1.7)
-    tube(
-      Array.from({ length: 9 }, (_, i) => {
-        const t = i / 8
-        return V(...cape(a + 0.05 * Math.sin(3 * t + k), h - l * t * 1.35))
-      }),
-      (t) => 0.0025 + 0.0075 * Math.sin(Math.PI * (0.08 + 0.88 * t)),
-      'satin',
-      { finish: 'cloth', sides: 6 },
-    )
+  // A short loose jacket of black cloth.
+  const wide = (v) => mix(0.42, 1.42, Math.min(1, v * 3.2) ** 0.85) + 0.14 * v
+  const jacket = coatBody({
+    hem: 0.76,
+    neck: 1.54,
+    girth: wide,
+    nx: 120,
+    ny: 34,
+    stuff: wool,
+    seed: 6,
+    folds: 9,
+  })
+  jacket.p.forEach((p) => p.applyMatrix4(f))
+  emit(jacket, 'black', (u, v) => [u * 3, v * 2], { tint: 1.1, fill: 0.12 })
+  // The plate shows pale bands down its side, from the shoulder blade to the hem.
+  // They lie on the cloth and move with its folds.
+  for (const [k, a] of [1.8, 1.97, 2.1, 2.28, 2.44, 2.6].entries()) {
+    const u = ((a + Math.PI) / tau) % 1,
+      from = 7 + Math.round(2 * Math.sin(k * 1.7)),
+      band = lay([], 2, 33 - from)
+    const skin = (i, j) => jacket.p[jacket.id(((i % 120) + 120) % 120, j)]
+    for (let j = from; j <= 33; j++)
+      for (let i = 0; i <= 2; i++) {
+        const c = Math.floor(u * 120),
+          across = skin(c + 1, j)
+            .clone()
+            .sub(skin(c - 1, j))
+            .normalize(),
+          out = across
+            .clone()
+            .cross(V(0, 1, 0))
+            .normalize()
+        if (
+          out.dot(
+            skin(c, j)
+              .clone()
+              .sub(V(0, 0, 0).applyMatrix4(f))
+              .setY(0),
+          ) < 0
+        )
+          out.negate()
+        const half = 0.0075 * Math.sin(Math.PI * Math.min(0.5, 0.06 + (j - from) / 16))
+        band.p.push(skin(c, j).clone().addScaledVector(across, (i - 1) * half).addScaledVector(out, i === 1 ? 0.0045 : 0.0025)) // prettier-ignore
+      }
+    emit(band, 'satin', (x, v) => [x * 0.1, v], { tint: 1, fill: 0.12 })
   }
   // A dark scarf tied round the head falls to her shoulders.
   tube(
@@ -847,11 +844,26 @@ hide(
     { finish: 'cloth', sides: 12, frame: f, tint: 1.2 },
   )
   // One arm hangs easily, the other is bent across the waist.
-  const arms = [
-    [V(-0.232, 1.15, -0.03), V(-0.225, 0.965, 0.075)],
-    [V(0.225, 1.165, -0.03), V(0.1, 1.09, 0.165)],
-  ]
-  yoke(f, arms, 1.555, 1.15)
+  for (const [i, arm] of [
+    [V(-0.115, 1.365, -0.005), V(-0.195, 1.29, -0.015), V(-0.235, 1.14, -0.02), V(-0.225, 0.935, 0.095)],
+    [
+      V(0.115, 1.365, -0.005),
+      V(0.195, 1.29, -0.015),
+      V(0.226, 1.165, -0.02),
+      V(0.15, 1.115, 0.1),
+      V(0.082, 1.081, 0.19),
+    ],
+  ].entries()) {
+    const sleeve = coatSleeve({ arm, width: (t) => 0.42 + 0.2 * Math.sin(Math.PI * Math.min(1, t * 0.95)), close: 0.045, stuff: wool, seed: 8 + i }) // prettier-ignore
+    sleeve.p.forEach((p) => p.applyMatrix4(f))
+    emit(sleeve, 'black', (u, v) => [u * 1.6, v], { tint: 1.1, fill: 0.12 })
+  }
+  const collar = {
+    ...lay([], 60, 18),
+    ...standing({ foot: 1.43, drop: -0.07, front: 1.545, back: 1.58, thick: 0.018 }),
+  }
+  collar.p.forEach((p) => p.applyMatrix4(f))
+  emit(collar, 'black', (u, v) => [u * 2, v], { tint: 1.1, fill: 0.12 })
   hand(f, V(-0.224, 0.92, 0.1), V(-0.216, 0.79, 0.145), { cell: 0.0075 })
   hand(f, V(0.074, 1.075, 0.206), V(0.01, 1.036, 0.3), { cell: 0.0075 })
 }

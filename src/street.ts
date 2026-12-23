@@ -710,9 +710,11 @@ function block(
       quayWindow(put, m, cube, plane, index, m.secondaryGlass)
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
     else if (westAvenue && index === 3) insetShop(put, m, cube, plane, glass)
-    else if (!herbst)
+    // The river front of À la Reine d'Angleterre stands back, behind an open porch.
+    else if (!herbst && !furrierBack)
       put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
-    if (!herbst || outer) put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
+    if ((!herbst || outer) && !furrierBack)
+      put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
     if (herbst && !outer) {
       at(x, deck(0, z), decorator.z, -Math.PI / 2)
@@ -961,6 +963,8 @@ function block(
         ...((s < 0
           ? [[-(piers[2] + 3 * piers[3]) / 4, 1.94]]
           : [
+              // The room of Gants Alexandre ends in a wall of its own.
+              [(piers[0] + 3 * piers[1]) / 4 - twinShift, 1.83, 3.95, 0.96],
               [decorator.z, 1.74],
               [dumasZ, 1.6],
             ]) as typeof cuts),
@@ -973,10 +977,12 @@ function block(
         [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
       )
     if (long && side < 0 && s > 0) {
-      // The rooms of Siégel and Becker run deeper than the avenue side of the wall.
+      // The rooms of Siégel, Becker and Pleyel run deeper than the avenue side of the wall.
       cuts.push(
         [(piers[0] + 3 * piers[1]) / 4 - 0.24, 1.07, 5.03, 1.36],
         [(3 * piers[0] + piers[1]) / 4 + 0.84, 1.43, 4.75, 0.31],
+        // Pleyel, with the piano and the papered wall behind it.
+        [(3 * piers[1] + piers[2]) / 4 + shopShift(2) + 0.26, 1.95, 4.4, 0.42],
       )
     }
     core(

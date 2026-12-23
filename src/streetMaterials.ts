@@ -92,7 +92,9 @@ import { reflectedGround, front } from './ground'
 import { scans } from './ground/masonry.ts'
 import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
+import { brickMaterial, inPanel } from './renderer/brick.ts'
 import { loadFacade } from './renderer/facade.ts'
+import liftAtlas from './south/liftAtlas.json' with { type: 'json' }
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
 import { sevresMarble } from './south/sevresMarble.ts'
@@ -744,6 +746,13 @@ export async function streetMaterials(
     bumpMap: liftwork,
     bumpScale: 0.6,
   })
+  brickMaterial(
+    lifts,
+    facade.stone,
+    `${inPanel(liftAtlas.field)}||${inPanel(liftAtlas.soldier)}`,
+    inPanel(liftAtlas.soldier),
+    'lifts',
+  )
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
     roughness: 0.68,

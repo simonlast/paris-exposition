@@ -586,7 +586,7 @@ export function gatePier() {
         (x, y) => {
           const u = x / 0.28 + 0.5
           const [h, rim] = packed(f % 2 ? 1 - u : u, (y - 1.56) / 0.33)
-          return mix(0xbcb2a1, mix(0xd9d4ce, 0xf0ece7, h), Math.min(1, rim * 4))
+          return mix(0xcbc5bb, mix(0xd6d2ca, 0xe3ded6, h), Math.min(1, rim * 4))
         },
       ).rotateY((f * Math.PI) / 2),
     )

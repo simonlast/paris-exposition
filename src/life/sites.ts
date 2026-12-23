@@ -3,7 +3,8 @@
 // survey.ts, so depth is good to about half a metre within 25 m of the lens.
 // A facing is the walking yaw of somebody sitting down: 0 looks north to the
 // bridge, 90 looks east.
-export type SeatKind = 'slat' | 'folded' | 'iron' | 'arm' | 'stacked' | 'ochre' | 'cane' | 'fan' | 'blue' | 'straw'
+export type SeatKind =
+  'slat' | 'folded' | 'iron' | 'arm' | 'stacked' | 'ochre' | 'cane' | 'fan' | 'blue' | 'straw'
 export type Seat = [x: number, z: number, facing: number, kind?: SeatKind]
 
 // Several chairs drawn up side by side, from the first to the last.
@@ -171,8 +172,9 @@ export const seats: Seat[] = [
   ]) as Seat[]),
   ...([167.6, 168.24, 168.91, 169.81].map((z, i) => [51.22, z, 90 + 8 * Math.sin(i * 2.3)]) as Seat[]),
   // A45532S. Two by the marble box at the foot of La Maîtrise's north column.
-  [38.5, 213.45, 315],
-  [37.42, 213.54, 280],
+  // The camera of A45499S stood between them, so they are pushed a step nearer to the box.
+  [38.95, 214.05, 315],
+  [38.4, 214.35, 280],
   // A47206S. Along the path to La Maîtrise's great stair, on both sides.
   // They stand in loose groups on the gravel, turned as people left them.
   [15.4, 224.75, 158],
@@ -358,14 +360,21 @@ for (const [file, v] of [2.45, 1.08].entries())
     if (file === 1 && i % 2) sitter(u - 0.05, out - 0.42, 90 + 7 * Math.sin(i), 'cane')
   }
 // Two laid tables at the foot of the stair, with a chair or two.
-tables.push({ ...halte(-0.62, 4.05), turn: 52, kind: 'pair' }, { ...halte(-1.95, 3.75), turn: 40, kind: 'laid' })
+tables.push(
+  { ...halte(-0.62, 4.05), turn: 52, kind: 'pair' },
+  { ...halte(-1.95, 3.75), turn: 40, kind: 'laid' },
+)
 sitter(0.3, 4.6, 190, 'cane')
 sitter(-2.3, 4.6, -75, 'cane')
 // In the shade under the terrace: a cloth at the corner, then a file of wicker.
-tables.push({ ...halte(-1.5, -1.9), turn: 30, kind: 'laid' }, { ...halte(-2.3, -2.95), turn: 48, kind: 'laid' })
+tables.push(
+  { ...halte(-1.5, -1.9), turn: 30, kind: 'laid' },
+  { ...halte(-2.3, -2.95), turn: 48, kind: 'laid' },
+)
 sitter(-2.35, -1.75, 12, 'straw')
 sitter(-3.05, -3.1, 8, 'straw')
-for (let i = 0; i < 4; i++) sitter(-3.5 + 0.1 * Math.sin(i * 4), -4.3 - 0.85 * i, 12 + 9 * Math.sin(i * 3), 'blue')
+for (let i = 0; i < 4; i++)
+  sitter(-3.5 + 0.1 * Math.sin(i * 4), -4.3 - 0.85 * i, 12 + 9 * Math.sin(i * 3), 'blue')
 sitter(-1.6, -3.2, 172, 'blue')
 
 // A45691. Green city benches on the far footway, facing the basin.

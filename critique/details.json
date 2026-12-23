@@ -2082,6 +2082,72 @@
    ]
   }
  ],
+ "A45681S": [
+  {
+   "name": "Poznań panel",
+   "check": "Keys, crown and letters of the shield cut crisply, pale stems in fives, dark ground",
+   "box": [
+    0.63,
+    0.1,
+    0.98,
+    0.92
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Wilno panel",
+   "check": "Saint Christopher in the pointed oval, crossed bands of stems, celadon leaves",
+   "box": [
+    0.39,
+    0.27,
+    0.6,
+    0.93
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Lwów panel",
+   "check": "Lion and shield, arches of fine stripes",
+   "box": [
+    0.28,
+    0.37,
+    0.38,
+    0.87
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "End panel",
+   "box": [
+    0.03,
+    0.44,
+    0.28,
+    0.88
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Lamps and beams",
+   "check": "Frosted bowls in brass rings on a pale ceiling between square beams",
+   "box": [
+    0.03,
+    0.03,
+    0.62,
+    0.45
+   ]
+  },
+  {
+   "name": "Benches and floor",
+   "check": "Oak planks on curled white consoles, polished grey strips of stone",
+   "box": [
+    0.03,
+    0.8,
+    0.62,
+    0.96
+   ],
+   "walk": 2
+  }
+ ],
  "A46163S": [
   {
    "name": "Painted gable",
@@ -14668,6 +14734,118 @@
     0.34,
     0.64,
     0.54
+   ]
+  }
+ ],
+ "A47177": [
+  {
+   "name": "Climbers and planters on the towers",
+   "box": [
+    0.48,
+    0.22,
+    0.83,
+    0.58
+   ]
+  },
+  {
+   "name": "Bust and petunias",
+   "box": [
+    0.4,
+    0.5,
+    0.83,
+    0.78
+   ]
+  },
+  {
+   "name": "Long bench and chairs",
+   "box": [
+    0.03,
+    0.6,
+    0.42,
+    0.8
+   ]
+  },
+  {
+   "name": "Stone cube and lawn",
+   "box": [
+    0.05,
+    0.76,
+    0.7,
+    0.98
+   ]
+  },
+  {
+   "name": "Broken paving",
+   "box": [
+    0.44,
+    0.74,
+    0.98,
+    0.98
+   ]
+  },
+  {
+   "name": "Dome and wall",
+   "box": [
+    0.32,
+    0.06,
+    0.98,
+    0.36
+   ]
+  }
+ ],
+ "A47960S": [
+  {
+   "name": "Near tower",
+   "box": [
+    0.8,
+    0.03,
+    0.98,
+    0.78
+   ]
+  },
+  {
+   "name": "Evergreen and planters",
+   "box": [
+    0.39,
+    0.7,
+    0.97,
+    0.97
+   ]
+  },
+  {
+   "name": "Bench and bust",
+   "box": [
+    0.03,
+    0.64,
+    0.42,
+    0.95
+   ]
+  },
+  {
+   "name": "Four towers and roof",
+   "box": [
+    0.03,
+    0.3,
+    0.42,
+    0.72
+   ]
+  },
+  {
+   "name": "Porch, trough and board",
+   "box": [
+    0.37,
+    0.4,
+    0.86,
+    0.6
+   ]
+  },
+  {
+   "name": "Court front and statues",
+   "box": [
+    0.38,
+    0.52,
+    0.86,
+    0.78
    ]
   }
  ]

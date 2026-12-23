@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
-import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
 import { arrive } from '../arrive.ts'
+import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
 
 // Scans of real stone, four in one texture: the flecks of a red marble, the
 // grit of cast stone with its height, and the stains of an old cement wall.

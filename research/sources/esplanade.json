@@ -986,6 +986,15 @@
    "mural-wine-court"
   ]
  },
+ "A47177": {
+  "supports": [
+   "garden-greber"
+  ],
+  "shows": "The northern half of Jacques Gréber's garden: stepped planters, slatted benches, two busts on shafts, broken paving, the stone cube in its lawn and towers of climbing nasturtium. The bare south walls and the lead dome of the Fontaine pavilion.",
+  "files": [
+   "sculpture/greber-herm.bin"
+  ]
+ },
  "A47186S": {
   "supports": [
    "village-jouet"
@@ -1147,6 +1156,13 @@
    "photos/A47660.jpg"
   ],
   "shows": "Inside Algeria's hall: horseshoe arches, Cauvy's wall paintings, Berber rugs, showcases and the pierced lantern."
+ },
+ "A47960S": {
+  "supports": [
+   "garden-greber",
+   "7"
+  ],
+  "shows": "The same garden towards the east, with the porch of the French gallery, its hanging board, its flower trough on blocks, and the roof and front of the decorators' court."
  },
  "A47961S": {
   "supports": [
@@ -1649,6 +1665,19 @@
    "42"
   ],
   "licence": "Link only"
+ },
+ "pop-00158993": {
+  "type": "photograph",
+  "title": "Jardin de Jacques Gréber, along its middle",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00158993",
+  "licence": "Link only",
+  "shows": "The garden from the avenue side: both halves alike, six rows of four towers, and the passage to the gallery.",
+  "supports": [
+   "garden-greber"
+  ]
  },
  "pop-00159226": {
   "type": "photograph",

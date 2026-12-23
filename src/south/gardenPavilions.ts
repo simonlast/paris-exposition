@@ -14,7 +14,8 @@ import * as signs from '../signs/report.ts'
 import { solid } from '../signs/solid.ts'
 import { dice, fuse, hedge, blooms, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
 import { leafyMound } from '../flowerBeds.ts'
-import { fontaineGarden, museumGarden } from './jardins.ts'
+import { greberGarden } from './greberGarden.ts'
+import { museumGarden } from './jardins.ts'
 import { mix, noise } from './plumet.ts'
 import { laliqueDining } from './laliqueDining.ts'
 import { clear, laliqueHall, leaf } from './laliqueHall.ts'
@@ -686,6 +687,70 @@ function dome() {
   )
   return fuse(...parts)
 }
+// The Fontaine house has a lower dome than its twin, a slice of a ball on a pale ring.
+// Nine points of its outline and four of its foot in A47177 fix it to about 5 cm. The
+// seams stand 7.5 degrees apart there, and every third one is a broad roll.
+const lowDome = { x: 0.2, r: 5.19, foot: 5.38, crown: 8.52 }
+function shell() {
+  const { r, foot, crown } = lowDome,
+    rise = crown - foot,
+    ball = (r * r + rise * rise) / (2 * rise),
+    end = Math.asin(r / ball),
+    seams = 48,
+    lap = 0.715
+  // From the crown, t 0, to the foot, t 1.
+  const at = (a: number, t: number, lift: number): V3 => {
+    const b = t * end,
+      l = ball + lift
+    return [l * Math.sin(b) * Math.sin(a), l * Math.cos(b) - ball + rise, l * Math.sin(b) * Math.cos(a)]
+  }
+  const tone = (k: number) => 0.5 + 0.5 * Math.sin(k * 12.9 + 4.1 * Math.sin(k * 3.3))
+  const lead = (x: number, y: number, z: number) => {
+    const a = Math.atan2(x, z),
+      k = Math.floor((a * seams) / (2 * Math.PI) + 0.001)
+    return mix(
+      mix(0xd0ccbf, 0xb4b0a4, 0.7 * tone(k) + 0.3 * noise(a * 40, y * 0.5)),
+      0x8f8b80,
+      0.35 * noise(x * 1.7, z * 1.7 + y),
+    )
+  }
+  const parts: T.BufferGeometry[] = []
+  // Each sheet of the lower ring lies under the one above, whose edge hangs unevenly.
+  const edge = (k: number, u: number) =>
+    lap +
+    0.006 * (tone(k + 0.4) - 0.5) +
+    0.01 * (u - 0.5) * (tone(k * 1.7) - 0.2) +
+    0.007 * Math.sin(u * Math.PI)
+  for (let k = 0; k < seams; k++) {
+    const turn = (u: number) => ((k + u) / seams) * 2 * Math.PI
+    parts.push(
+      sheet(4, 5, (u, v) => at(turn(u), 1 - v * (1 - lap + 0.03), 0), lead),
+      sheet(4, 7, (u, v) => at(turn(u), Math.max(0.002, edge(k, u) * (1 - v)), 0.035), lead),
+      sheet(4, 1, (u, v) => at(turn(u), edge(k, u) + 0.002 * (1 - v), 0.035 * v), 0x7d796e),
+      // The foot stands out over the ring.
+      sheet(4, 1, (u, v) => at(turn(u), 1, -0.07 * (1 - v)), 0x8a867b),
+    )
+    const broad = k % 3 === 0,
+      w = broad ? 0.075 : 0.022,
+      high = broad ? 0.04 : 0.03,
+      a = turn(0)
+    parts.push(
+      sheet(
+        5,
+        12,
+        (u, v) => {
+          const t = 1 - 0.95 * v,
+            i = Math.round(u * 5),
+            o =
+              ([-1, -0.8, -0.3, 0.3, 0.8, 1][i] * w * Math.min(1, 0.35 + t)) / (ball * Math.sin(t * end))
+          return at(a + o, t, [-0.01, 0.65, 1, 1, 0.65, -0.01][i] * high + (t < lap ? 0.035 : 0))
+        },
+        (_x, y) => mix(broad ? 0xd9d5c9 : 0xb9b4a7, 0xa09b8f, noise(k * 3.7, y * 1.9)),
+      ),
+    )
+  }
+  return fuse(...parts)
+}
 // Dark panel in a frame on either side of the museum's name. The plate shows the
 // frame, the size and the tone of a carving, but not what was carved.
 const panel = () =>
@@ -724,8 +789,13 @@ function domed(museum: boolean) {
     block(half + 0.14, cut + 0.05, soffit, top - soffit, 0xefece5)
   })
   whole('musee-roof', () => cap(corners(7.3, 3.1), 0x6d685e), 0, top + 0.09, 0)
-  finish('zinc', () => drum(0, top, 0, musee.dome + 0.28, 0.13, 0x6d685e, 40))
-  whole('musee-dome', dome, 0, top + 0.1, 0)
+  if (museum) {
+    finish('zinc', () => drum(0, top, 0, musee.dome + 0.28, 0.13, 0x6d685e, 40))
+    whole('musee-dome', dome, 0, top + 0.1, 0)
+  } else {
+    finish('plaster', () => drum(lowDome.x, top, 0, lowDome.r - 0.16, lowDome.foot - top, lime, 64))
+    whole('fontaine-dome', shell, lowDome.x, lowDome.foot, 0)
+  }
   for (const [i, bearing] of [0, 90, 180, 270].entries())
     group(0, 0, 0, bearing, () => {
       const long = 2 * (half - cut)
@@ -733,10 +803,15 @@ function domed(museum: boolean) {
         finish('stone', () => {
           box(0, line - 0.02, 0.01, long, 0.035, 0.03, shadeline)
           box(0, 1.08, 0, long, 0.03, 0.02, shadeline)
-          for (const s of both) box(s * (long / 2 - 0.62), 1.1, 0, 0.025, line - 1.12, 0.012, shadeline)
-          for (let k = 0; k < 90; k++)
+          if (museum)
+            for (const s of both)
+              box(s * (long / 2 - 0.62), 1.1, 0, 0.025, line - 1.12, 0.012, shadeline)
+          if (!museum) box(0, soffit - 0.16, 0.035, long, 0.16, 0.07, lime)
+          for (let k = 0; museum && k < 90; k++)
             box((k - 44.5) * (long / 90), soffit - 0.055, 0.04, 0.06, 0.055, 0.08, lime)
         })
+        // The Fontaine house has bare walls (A47177).
+        if (!museum) return
         for (const s of both) whole('panel', panel, s * 2.78, 2.31, 0.03)
         whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0), 0x3a3329), 0, 0, 0.004)
       })
@@ -751,7 +826,8 @@ function domed(museum: boolean) {
               box(s * (w / 2 - 0.02), 0, 0.02, 0.05, line, 0.05, lime)
               box(s * (w / 2 - 0.6), 0, 0.02, 0.04, soffit, 0.04, shadeline)
             }
-            for (let k = 0; k < 42; k++)
+            if (!museum) box(0, soffit - 0.16, 0.035, w, 0.16, 0.07, lime)
+            for (let k = 0; museum && k < 42; k++)
               box((k - 20.5) * (w / 42), soffit - 0.055, 0.04, 0.06, 0.055, 0.08, lime)
           })
           if (!museum && i % 2) blank(w)
@@ -807,7 +883,8 @@ function doorway() {
 
 // ------------------------------------------------------------ Maison Fontaine
 // pc-esplanade-night looks down on it and A-144_0047 shows it by day: the same
-// eight sides, dome and size as the museum across the avenue, with plain walls.
+// eight sides and size as the museum across the avenue, with plain walls. A47177 shows
+// its lower dome and plain mouldings.
 // The door is in the corner on the right as you face it. That the far corner
 // matches it is inferred.
 function house() {
@@ -825,7 +902,7 @@ export function gardenPavilions(p: Place): boolean {
     group(-p.x, 0, -p.z, 0, review)
   } else if (p.ref === '12') {
     house()
-    group(-p.x, 0, -p.z, 0, fontaineGarden)
+    group(-p.x, 0, -p.z, 0, greberGarden)
   } else if (p.ref === '13') {
     contemporary()
     group(-p.x, 0, -p.z, 0, museumGarden)

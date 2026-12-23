@@ -445,7 +445,20 @@ function rows(by: number) {
     }),
   )
 }
-const inward = 0.42
+const inward = 0.34
+// The grass rises from the path to the roses, a good hand high (A46206S).
+const bank = (x: number, z: number) => {
+  let d = Infinity
+  for (const line of walls)
+    for (let i = 1; i < line.length; i++) {
+      const [[a, b], [c, e]] = [line[i - 1], line[i]]
+      const [u, v] = [c - a, e - b]
+      const t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v)))
+      d = Math.min(d, Math.hypot(x - a - u * t, z - b - v * t))
+    }
+  const t = Math.max(0, Math.min(1, (1.25 - d) / 0.7))
+  return 0.02 + 0.26 * t * t * (3 - 2 * t)
+}
 // Roses of every colour a border had in 1925. The photographs only show pale ones and darker ones.
 const blooms = [0xf0e8da, 0xe7b8b4, 0xd98f92, 0xf3e3c0, 0xb5474c, 0xecd0cc]
 const wave = (n: number) => {
@@ -453,29 +466,31 @@ const wave = (n: number) => {
   return v - Math.floor(v)
 }
 export function roseraieGarden() {
-  // A thick, dark row of roses behind every wall, as high as the wall again, and young ones tied to
-  // sticks among them.
+  // A46206S shows four layers from the path: grass, a low pale edge of roses, a thick dark row as
+  // high as the wall again, and ragged rose trees close together over it. Only a few were in flower.
   for (const { from, to, long, at } of rows(inward)) {
-    thicket('caneRose', from, to, Math.round(long * 17), {
+    thicket('leafyRose', from, to, Math.round(long * 14), {
+      y: 0.26,
       depth: 0.5,
-      size: 0.98,
-      uneven: 0.12,
+      size: 0.9,
+      uneven: 0.18,
       colours: blooms,
     })
-    thicket('caneRose', from, to, Math.round(long * 9), {
+    thicket('caneRose', from, to, Math.round(long * 2), {
+      y: 0.26,
       depth: 0.5,
-      size: 0.7,
+      size: 0.8,
       uneven: 0.2,
       colours: blooms,
     })
-    const n = Math.round(long * 2.2)
+    const n = Math.round(long * 0.8)
     grow(
       'tiedRose',
       Array.from({ length: n }, (_, i) => {
         const [x, z] = at((long * (i + 0.3 + 0.4 * wave(i + long))) / n)
         return {
           x,
-          y: 0,
+          y: 0.26,
           z,
           size: 1.2,
           height: 1.25 + 0.3 * wave(i * 3 + long),
@@ -486,30 +501,37 @@ export function roseraieGarden() {
     )
   }
   const heads: [number, number][] = []
-  for (const { long, at } of rows(0.95))
-    for (let t = 0.5; t < long - 0.3; t += 0.75 + 0.4 * wave(t + long)) {
-      const [x, z] = at(t)
-      if (lawns.some((line) => inside(line, x, z))) heads.push([x, z])
-    }
+  for (const { long, at } of rows(0.5))
+    for (let t = 0.3; t < long - 0.2; t += 0.45 + 0.4 * wave(t + long)) heads.push(at(t))
+  // The low edge: broader and paler than the row behind it.
+  for (const { from, to, long } of rows(0.72))
+    thicket('leafyRose', from, to, Math.round(long * 9), {
+      y: 0.22,
+      depth: 0.24,
+      size: 0.42,
+      uneven: 0.25,
+      colours: blooms,
+    })
   // The bed: standard roses in loose rows, over low ones that close the ground.
   const low: [number, number][] = []
   for (let i = 0; i < 9; i++)
     for (let j = 0; j < 7; j++) {
       const x = -3.3 + 0.8 * i + 0.35 * (wave(i * 7 + j) - 0.5),
         z = -2.4 + 0.79 * j + 0.35 * (wave(i + j * 13) - 0.5)
-      if ((i + j) % 2) heads.push([x, z])
+      // None stands near the northern edge, where A46206S looks across.
+      if ((i + j) % 2 && j > 1) heads.push([x, z])
       low.push([x + 0.2, z - 0.18], [x - 0.2, z + 0.2])
     }
   grow(
     'standardRose',
     heads.map(([x, z], i) => ({
       x,
-      y: 0,
+      y: bank(x, z) - 0.02,
       z,
       size: 0.88 + 0.3 * wave(i),
-      height: 1 + 0.42 * wave(i + 40),
+      height: 1.05 + 0.45 * wave(i + 40),
       turn: 6.3 * wave(i + 9),
-      colour: blooms[i % blooms.length],
+      colour: blooms[[0, 1, 5, 3, 2, 0, 5][i % 7]],
     })),
   )
   soil(
@@ -524,13 +546,13 @@ export function roseraieGarden() {
         y: 0,
         z: z + 0.2 * Math.sin(2.1 * k + i),
         size: 1.15 + 0.4 * wave(i + k),
-        height: 0.5 + 0.3 * wave(i * 3 + k),
+        height: 0.4 + 0.22 * wave(i * 3 + k),
         turn: 6.3 * wave(i + 5 * k),
         colour: blooms[(i + 2) % blooms.length],
       })),
     ),
   )
-  lawns.forEach((line, i) => grassPlot('roseraie ' + i, line, () => 0.02))
+  lawns.forEach((line, i) => grassPlot('roseraie ' + i, line, bank, { fine: 0.35 }))
   grassPlot('roseraie bed', bed, () => 0.02)
   // Plants on the plinths of the porch, hanging into the way.
   const { slots, plinth, half, frame } = porch

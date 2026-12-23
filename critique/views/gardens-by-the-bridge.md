@@ -302,7 +302,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 6. The shaft is plastic-clean and its rosettes swirl like pinwheels
 7. A gold figure at the far left, a blue-green statue at the right and an orange bed are not in the photograph
 
-**Next:** Both tubs still spill over parts of their zigzag band. In the photograph most of it is clear.
+**Next:** Both tubs spill low over their zigzag band, and their flowers stand closer together. In the photograph the band is clear and more leaves show between the heads.
 
 ## A47095
 
@@ -588,7 +588,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 6. The left window holds a lattice and big leaves; the photograph shows vases and round ornaments
 7. The letters are a little too heavy, and one row has three bars where the photograph has four
 
-**Next:** The paving in front is a pale sheet whose joints dissolve.
+**Next:** The crouching figure on the terrace has no clear face or fingers.
 
 ## A45571X
 

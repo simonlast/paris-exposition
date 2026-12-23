@@ -1,4 +1,3 @@
-import { courtFloor } from './clichySites.ts'
 import {
   facing as townFacing,
   level,
@@ -6,6 +5,7 @@ import {
   towns,
   fountains as concordeFountains,
 } from './backdrop/concordePlan.ts'
+import { courtFloor } from './clichySites.ts'
 import { alpes, niche, pier } from './cours/alpesPlan.ts'
 import { limoges } from './cours/limogesPlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
@@ -31,13 +31,14 @@ import {
   pitch,
 } from './south/towerSites.ts'
 import { upperHall } from './belgianCrown.ts'
-import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
+import { belgianSteps, honourGate, honourPlace, honourWidth, pylons } from './model.ts'
 import { carvings, intransigeant } from './intransigeant/plan.ts'
 import { body as weekly, illustration, medallion } from './illustration/plan.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { nancyCasts, nancyPylons } from './south/nancySites.ts'
 import { airRelief } from './south/sevresSites.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
+import { herm, ring } from './south/jardinSites.ts'
 import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
@@ -108,9 +109,9 @@ export const stuffs = {
   },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
-    colour: 0xcbc3b4,
-    bloom: 0xded8cb,
-    hollow: 0x80766a,
+    colour: 0xc6c2ba,
+    bloom: 0xdad7d0,
+    hollow: 0x7d776f,
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,
@@ -132,6 +133,15 @@ export const stuffs = {
     roughness: 0.88,
     metalness: 0,
     weather: 0.7,
+  },
+  // The pylons of the bridge after twenty-five years of coal smoke (Rol 753, A45499S).
+  pylonStone: {
+    colour: 0xc3bcb0,
+    bloom: 0xd0cabe,
+    hollow: 0x68625a,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.8,
   },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {
@@ -465,9 +475,9 @@ export const stuffs = {
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S). The runs are
   // in each cast's tone map (tools/sculpture/plate/glaze.py), so nothing is added here.
   drip: {
-    colour: 0x95a3a4,
-    bloom: 0x95a3a4,
-    hollow: 0x1d2323,
+    colour: 0xb4baae,
+    bloom: 0xb4baae,
+    hollow: 0x2a2729,
     roughness: 0.3,
     metalness: 0,
     weather: 0,
@@ -552,14 +562,21 @@ export const toned = new Set<string>([
   'court-elephant-tusks',
   'gallery-basket-girl',
 ])
-// The front as one carving in five pieces: metres right of the axis and metres up.
-// Made by tools/belgium from A48040S and A48041S.
+// Where the lowest points of the pylons' carvings stand, as panel.py gives them.
+const [trophyFoot, prowFoot] = [9.982, 1.681]
+// Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py. A later
+// cut in five pieces (belgian-front-…, tools/belgium) lost to this one when judged: its
+// bodies were smooth and its faces melted.
 const FRONT: [string, number, number][] = [
-  ['front-labourers', -2.734, -0.021],
-  ['front-reclining', -1.211, -0.021],
-  ['front-seated', 0.164, -0.021],
-  ['front-greeting', 1.266, -0.021],
-  ['front-elders', 2.839, -0.021],
+  ['rock', 0.0, 0.05],
+  ['labourer', -3.127, -0.013],
+  ['craftsman', -2.16, 0.09],
+  ['hooded', -1.8, 0.93],
+  ['leaning', -1.223, 0.049],
+  ['seated', -0.025, 0.042],
+  ['greeting', 1.177, 0.07],
+  ['old-woman', 2.502, 0.153],
+  ['mother', 3.3, 0.153],
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
 // the low openings, where A47136S shows about two robed heads and
@@ -595,11 +612,11 @@ export const welcome: Site = {
   name: "Porte de la Concorde · L'Accueil",
   cast: 'dejean-accueil',
   stuff: 'welcome',
-  x: 355.09,
-  y: 5.008,
-  z: -156.72,
+  x: 357.594,
+  y: 5.844,
+  z: -148.757,
   facing: 95.71,
-  scale: 1.17,
+  scale: 1.3654,
   reach: 45,
 }
 // One bronze girl sits on each arch round the Nymphéas pool, looking outwards (A45501S,
@@ -638,6 +655,18 @@ const dancers = (
     }
   }),
 )
+// The two busts on tapering shafts in Jacques Gréber's garden (A47177). The far one faces north
+// in a photograph of the ministry; its head is too small there to read, so the same bust stands twice.
+const herms = [-1, 1].map((s): Site => ({
+  name: 'Jardin de Gréber · Herm',
+  cast: 'greber-herm',
+  stuff: 'limestone',
+  x: ring.x,
+  y: 0,
+  z: ring.z + s * herm,
+  facing: s < 0 ? 0 : 180,
+  reach: 30,
+}))
 // The two white slabs beside the door of class 7 (tools/class_seven_relief.py). No plate shows
 // the wall across the court, whose slabs stay plain.
 const slabs = (['left', 'right'] as const).map((side): Site => ({
@@ -665,6 +694,7 @@ const placed: Site[] = [
     facing: 95.71,
     reach: 40,
   },
+  ...herms,
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.
@@ -809,7 +839,7 @@ const placed: Site[] = [
     cast: 'kuna-rytm',
     stuff: 'marble',
     ...rhythm,
-    scale: size.poland,
+    scale: size.poland * 0.92,
     facing: 91.2,
   },
   {
@@ -830,6 +860,7 @@ const placed: Site[] = [
   ...gatePanels(),
   ...newspaperTower(),
   ...readers(),
+  ...pylonTrophies(),
   ...petitCasts(),
   ...hallCasts(),
   ...nicheStatues(),
@@ -958,6 +989,8 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
+  // Gréber's busts: face and size hold, nape and neck do not yet (critique/statues/rounds.json).
+  'greber-herm',
   'sweden-triton',
   'kuna-rytm',
   'clichy-marble',
@@ -990,7 +1023,7 @@ function porcelain(): Site[] {
     reach: 30,
   })
   return [
-    site('women', 'two women', -0.17, 0.52, -0.03, 90),
+    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'stone' },
     // Turned as in A47896S, which looks at it from the north-east.
     {
       ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21),
@@ -1087,10 +1120,10 @@ function nicheStatues(): Site[] {
   const { x: out, z, sill, foot } = nicheStatue
   return (
     [
-      ['left', -out - 0.08, 10],
-      ['right', out, 0],
+      ['left', -out - 0.14, 10, 1.02],
+      ['right', out, 0, 1.07],
     ] as const
-  ).map(([side, x, look]) => ({
+  ).map(([side, x, look, scale]) => ({
     name: 'Italy · statue in the ' + side + ' niche',
     cast: 'italy-niche-' + side,
     stuff: 'travertine',
@@ -1098,8 +1131,9 @@ function nicheStatues(): Site[] {
     y: sill + foot,
     z: italyFront.z - x * Math.sin(turn) + z * Math.cos(turn),
     facing: look - italyBearing,
-    // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
-    scale: 0.94,
+    // Measured on A45523S. The man's arms are wide: he stays a little smaller and
+    // further out, to keep his elbow out of the inscription.
+    scale,
     reach: 60,
   }))
 }
@@ -1118,6 +1152,32 @@ function courtFigures(): Site[] {
     scale,
     reach: 45,
   }))
+}
+
+// The stone still stands and was copied from a street photograph of today, checked against Rol 753
+// (tools/sculpture/pylon_trophies.py). A seated figure hides the pedestal on the side towards the land,
+// so that one has no prow. Only the river side of the north-east pylon was read. The others have the
+// same parts in the photographs, with other heads and crews, and repeat it, every second one turned over.
+function pylonTrophies(): Site[] {
+  return pylons.flatMap((p, tower) =>
+    [0, 1, 2, 3].flatMap((side) => {
+      const facing = 90 * side - p.rot
+      const at = (cast: string, y: number, out: number): Site => ({
+        name: 'Pont Alexandre III · ' + cast,
+        cast,
+        // Up between the columns the wall keeps its soot, and the carving with it.
+        stuff: cast === 'pylon-prow' ? 'pylonStone' : 'sooty',
+        x: p.x + out * Math.sin((facing * Math.PI) / 180),
+        y,
+        z: p.z + out * Math.cos((facing * Math.PI) / 180),
+        facing,
+        mirrored: (side + tower) % 2 === 1,
+        reach: 45,
+      })
+      const high = at('pylon-trophy', trophyFoot, 1.355)
+      return side ? [high, at('pylon-prow', prowFoot, 2.148)] : [high]
+    }),
+  )
 }
 
 // The terracottas either side of « Le Poète », A46154 and A47175S.

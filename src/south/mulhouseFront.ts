@@ -5,7 +5,7 @@
 // is inferred.
 import * as T from 'three'
 import { both, relief } from '../kit.ts'
-import { clamp, dice, fuse, painted, sheet, slab, type Paint, type V3 } from '../southKit.ts'
+import { clamp, dice, fuse, hewn, painted, sheet, slab, type Paint, type V3 } from '../southKit.ts'
 import { clear, pane } from './diamantaires.ts'
 import { leaves } from './leaves.ts'
 
@@ -26,7 +26,7 @@ function cut(outline: P2[], x: number, deep: number, paint: Paint, holes: P2[][]
   const trace = (q: P2[]) => q.map(([s, y]) => new T.Vector2(-s, y))
   const shape = new T.Shape(trace(outline))
   for (const h of holes) shape.holes.push(new T.Path(trace(h)))
-  const g = new T.ExtrudeGeometry(shape, { depth: deep, bevelEnabled: false, curveSegments: 1 })
+  const g = hewn(shape, deep, Math.min(0.006, deep / 5), 1)
   return painted(g.rotateY(Math.PI / 2).translate(x - deep, 0, cz), paint)
 }
 // Cast stone with its arrises rubbed round, darker towards the foot and streaked
@@ -412,7 +412,7 @@ function bayFrame() {
     ]
     q.forEach(([a, b], i) => (i ? plan.lineTo(a, -s * b) : plan.moveTo(a, -s * b)))
     plan.closePath()
-    const post = new T.ExtrudeGeometry(plan, { depth: 5.55 - 0.3, bevelEnabled: false })
+    const post = hewn(plan, 5.55 - 0.3)
     post.rotateX(-Math.PI / 2).translate(0, 0.3, cz)
     parts.push(painted(post, lit))
     // Side of the bay, drawn flat and turned into place.
@@ -763,7 +763,7 @@ function fountain() {
   plan.holes.push(new T.Path(kerb.map(([s, d]) => new T.Vector2(x + d, -s))))
   parts.push(
     painted(
-      new T.ExtrudeGeometry(plan, { depth: 0.13, bevelEnabled: false })
+      hewn(plan, 0.13)
         .rotateX(-Math.PI / 2)
         .translate(0, 0, cz),
       pale,

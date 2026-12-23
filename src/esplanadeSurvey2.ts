@@ -61,6 +61,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47973',
+    ev: -0.25,
     name: 'Nancy · Ironworkers over the portal',
     stop: 4,
     ref: '14',
