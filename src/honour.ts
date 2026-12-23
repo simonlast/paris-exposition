@@ -14,7 +14,7 @@ import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './honour
 const staff = 0xe2e5e7,
   silver = 0xdee2e4,
   // Floors of slots and grooves, which see about a third of the sky.
-  deep = 0x85898c,
+  deep = 0x94989b,
   // The folds of the door walls are shallow and show as soft lines in A46338S.
   fold = 0xa6aaac,
   iron = 0x4d473c,

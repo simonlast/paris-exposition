@@ -6,8 +6,10 @@ import { Mold } from '../geometry/mold.ts'
 export class Shape extends Mold {
   // Draw only the floors of slots and grooves, which lie in shade that the traced light is
   // too coarse for: a few centimetres deep, and dark lines in A46137S.
-  constructor(private floors = false) {
+  private floors: boolean
+  constructor(floors = false) {
     super()
+    this.floors = floors
   }
   private floor = false
   private frame = { x: 0, y: 0, z: 0, c: 1, s: 0 }
