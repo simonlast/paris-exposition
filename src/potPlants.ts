@@ -149,7 +149,8 @@ function furled(w: Weave, neck: T.Vector3, face: T.Vector3, long: number, dead: 
 }
 
 // 45 cm high and lax.
-export function petunia(w: Weave) {
+// `bloom` is the share of flowers that are out.
+export function petunia(w: Weave, bloom = 1) {
   w.limp = true
   const dark: Rgb = [0.05, 0.078, 0.028],
     fresh: Rgb = [0.155, 0.205, 0.075]
@@ -167,6 +168,7 @@ export function petunia(w: Weave) {
     for (let i = 0; i < 6; i++) {
       w.part(3, k, i)
       if (i > 1 && w.rnd() < 0.55) continue
+      if (bloom < 1 && w.rnd() > bloom) continue
       const { p, d } = along(path, 1 - 0.12 * i)
       const b = a + w.jit(1.8),
         face = bearing(b, -0.15 + 1.1 * w.rnd()).normalize()
