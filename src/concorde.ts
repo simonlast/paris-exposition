@@ -5,6 +5,8 @@ import { both, box, group, quayBox, relief, stone, trim, drum } from './kit'
 
 const limestone = 0xcbbba3
 const grade = (b: number) => 1.94 - 0.00029 * b * b
+// Top of the parapet, where the lamps stand.
+export const railTop = (b: number) => grade(b) + 1.262
 const spans = [25, 28, 31, 28, 25]
 
 // The small turned balusters repeat between the square uprights. At
@@ -60,6 +62,25 @@ function arcade() {
   return new T.ExtrudeGeometry(p, { depth: 13.35, bevelEnabled: false })
 }
 
+// The road over the bridge, in site metres, down to the streets at both ends.
+export const deckHalf = 5.52
+export function concordeDeck() {
+  const stations = [-86, ...Array.from({ length: 11 }, (_, i) => (i - 5) * 15.5), 86]
+  const p: number[] = [],
+    idx: number[] = []
+  const [cos, sin] = [Math.cos((68.296 * Math.PI) / 180), Math.sin((68.296 * Math.PI) / 180)]
+  stations.forEach((a, i) => {
+    const y = Math.abs(a) > 80 ? 0.005 : grade(a) + 0.02
+    for (const z of [-deckHalf, deckHalf]) p.push(444.8 + a * cos + z * sin, y, z * cos - a * sin)
+    if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i - 2, 2 * i + 1, 2 * i)
+  })
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
 // Approximate the pre-widening silhouette, including the projecting
 // ledge and deep platforms over the paired engaged columns.
 export function concorde() {
@@ -87,6 +108,9 @@ export function concorde() {
         strip(-0.73, 6.86, 0.45, 0.68, 0x8a7969)
         strip(-0.32, 7, 0.36, 1.4, stone)
         strip(0.025, 7.05, 0.29, 0.61, stone)
+        // A narrow ledge is all the footway there was in 1925 (A-144_0005). The road between
+        // the two is `concordeDeck`.
+        strip(-0.1, 6.13, 0.25, 1.26, 0xaaa396)
         strip(0.968, 7.05, 0.3, 0.66, trim)
       }
       for (const b of [-48, -17, 17, 48]) {
