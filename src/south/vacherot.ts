@@ -927,7 +927,8 @@ const water = (kind: string, shape: () => T.BufferGeometry, scale = 1) =>
   relief(
     'vacherot-water-' + kind,
     () => {
-      const g = painted(shape(), pondTone)
+      // Shallow, so that its pale floor shows: strongly in A46722S, less in A47058S.
+      const g = painted(shape(), kind === 'centre' ? 0x3a2c22 : pondTone)
       g.name = 'glazed-water-' + kind
       return g
     },
