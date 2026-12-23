@@ -103,37 +103,41 @@ function rosetteCloth() {
   const placed: V3[] = []
   // A flat ring laid on the cloth.
   const ring = (u: number, v: number, r: number, wide: number, colour: number) => {
-    const n = 14
+    const n = 18
     parts.push(
       sheet(
         n,
         1,
         (t, k) => {
           const a = -t * Math.PI * 2,
-            q = r - (1 - k) * wide
+            // Hand-sewn cord: no ring is quite round.
+            q = r * (1 + 0.07 * Math.sin(2 * a + 40 * u) + 0.05 * Math.sin(3 * a + 70 * v)) - (1 - k) * wide
           return spread(u + (Math.cos(a) * q) / 1.7, v + (Math.sin(a) * q) / 1.5, 0.004)
         },
         colour,
       ),
     )
   }
-  for (let i = 0; i < 9000 && placed.length < 210; i++) {
+  for (let i = 0; i < 9000 && placed.length < 120; i++) {
     const u = 0.07 + 0.86 * roll(),
       v = 0.05 + 0.84 * roll(),
-      r = 0.026 + 0.075 * roll() ** 1.5
+      r = 0.034 + 0.085 * roll() ** 1.3
     // They crowd each other, and smaller ones ride over the rims of larger ones.
     if (placed.some(([a, b, q]) => Math.hypot((a - u) * 1.7, (b - v) * 1.5) < Math.max(q, r) + 0.35 * Math.min(q, r))) continue
     placed.push([u, v, r])
-    const tone = [0x4b4e59, 0x3c3f4a, 0x575048][placed.length % 3]
-    for (const k of r > 0.055 ? [1, 0.78, 0.54, 0.3] : [1, 0.6]) ring(u, v, r * k, 0.0065, tone)
+    const tone = [0x82858f, 0x62656f, 0x8c8478][placed.length % 3]
+    for (const k of r > 0.055 ? [1, 0.78, 0.54, 0.3] : [1, 0.6]) ring(u, v, r * k, k === 1 ? 0.013 : 0.009, tone)
     ring(u, v, r * 0.14, r * 0.14, tone)
   }
-  // The quilted edge.
+  // The broad pale border. At the lower right corner it is turned in, and cuts
+  // across the rings. A45499S.
   for (const [a, b] of [
-    [0.012, 0.034],
-    [0.966, 0.988],
+    [0.006, 0.05],
+    [0.95, 0.994],
   ])
-    parts.push(sheet(1, 26, (u, v) => spread(a + (b - a) * u, v, 0.004), 0x4d505c))
+    parts.push(sheet(2, 26, (u, v) => spread(a + (b - a) * u, v, 0.006), 0x6e717c))
+  const turnedIn = (u: number, v: number, w: number) => spread(0.72 + 0.23 * v + 0.05 * u * w, 0.02 + 0.2 * v - 0.03 * u * w, 0.012)
+  parts.push(sheet(2, 8, (u, v) => turnedIn(1 - u, v, 1), 0x767983))
   return fuse(...parts)
 }
 // Gathers of uneven depth and spacing.
@@ -183,7 +187,7 @@ function showcase(w: number, i: number) {
   box(0, sill, -0.29, open + 0.1, 0.012, 0.3, 0x2b2826)
   for (const s of both) {
     // Deep white reveals, and dark linings behind the glass.
-    box(s * (w / 2 - 0.119), sill, -0.215, 0.24, high, 0.43, plaster)
+    flush(s * (w / 2 - 0.118), -0.215, 0.242, 0.43)
     box(s * (open / 2 - 0.004), sill, glassy - 0.16, 0.012, high, 0.3, 0x0d0d11)
     box(s * (open / 2 - 0.014), sill, glassy, 0.028, high, 0.045, lead)
     // The arms of the rolled awning hang down either side.
@@ -282,10 +286,12 @@ function gilded(high: number, wear: number) {
     tone.copy(gold).lerp(pale, (0.35 + 0.45 * wear) * ease(0.4, 0.85, drift(s * 7, y * 2.6)))
     tone.lerp(earth, (0.4 + 0.6 * wear) * (1 - upper) * (0.35 + 0.4 * drift(s * 3, y * 0.6)))
     // Three sizes of stroke, each broken along its length.
+    // They wander and are no longer than a forearm, or the gilding reads as wood.
+    const lean = s + 0.05 * drift(s * 6, y * 2.2) + 0.012 * Math.sin(y * 11 + s * 5)
     const strokes = Math.max(
-      ease(0.54, 0.74, drift(s * 74, y * 2)),
-      ease(0.6, 0.78, drift(s * 44 + 40, y * 1.1)),
-      0.8 * ease(0.55, 0.78, drift(s * 90 + 9, y * 6)),
+      ease(0.52, 0.68, drift(lean * 40, y * 4.2)),
+      ease(0.56, 0.72, drift(lean * 23 + 40, y * 2.6)),
+      0.7 * ease(0.5, 0.75, drift(s * 46 + 9, y * 11)),
     )
     const rubbed = 0.6 + 0.4 * drift(s * 1.9 + 5, y * 0.9)
     tone.lerp(worn, wear * strokes * rubbed * (0.18 + 0.67 * upper))
@@ -299,8 +305,8 @@ function gilded(high: number, wear: number) {
   return fuse(
     ...plan.map(([ax, az], i) => {
       const [bx, bz] = plan[(i + 1) % plan.length]
-      const across = Math.round(100 * Math.hypot(bx - ax, bz - az))
-      return sheet(across, Math.round(high * 14), (u, v) => [ax + (bx - ax) * u, v * high, az + (bz - az) * u], paint)
+      const across = Math.round(96 * Math.hypot(bx - ax, bz - az))
+      return sheet(across, Math.round(high * 19), (u, v) => [ax + (bx - ax) * u, v * high, az + (bz - az) * u], paint)
     }),
   )
 }
@@ -434,9 +440,9 @@ function mast(turn: number, pylon: number, wear: number) {
         [w, 0],
       ]
     }
-    group(x - 0.24, tall, 0, turn, () => {
-      rod(outline(0), 0.034)
-      rod(outline(0.15), 0.028)
+    group(x - 0.03, tall, 0, turn, () => {
+      rod(outline(0), 0.028)
+      rod(outline(0.15), 0.022)
       rod([[-0.85, 0.52], [0.85, 0.52]], 0.018)
       for (const line of screenRods) rod(line, 0.012, bronze)
     })
@@ -483,6 +489,10 @@ function clips(y: number, ring: number[][]) {
     }
   })
 }
+// Wall between sill and window head. A plain box would round its edges and show a
+// joint, but this wall is one coat. A45499S.
+const flush = (x: number, z: number, w: number, d: number) =>
+  relief('clichy-wall', () => new ExtrudeGeometry(new Shape([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([a, b]) => new Vector2(a, b))), { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2), x, sill, z, w, head - sill, d, plaster)
 function pavilion(turn: number, pylon: number, wear: number) {
   course(0, 0.126, 0.184, base)
   course(0.124, 0.057, 0.196, edge)
@@ -510,7 +520,7 @@ function pavilion(turn: number, pylon: number, wear: number) {
       w = Math.hypot(X - x, Z - z)
     group((x + X) / 2, 0, (z + Z) / 2, (Math.atan2(Z - z, X - x) * 180) / Math.PI, () => {
       const wall = (from: number, to: number) => {
-        box((from + to - w) / 2, sill, -0.34, to - from, head - sill, 0.64, plaster)
+        flush((from + to - w) / 2, -0.32, to - from, 0.64)
       }
       if (i === 2) {
         // One window beside the corner, then plain wall. A45499S.

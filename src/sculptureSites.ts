@@ -529,7 +529,7 @@ const placed: Site[] = [
       y: floorAt(z) + 1.273,
       z,
       facing: back ? 90 : -90,
-      reach: 26,
+      reach: 45,
     }
   }),
   {

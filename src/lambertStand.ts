@@ -214,10 +214,11 @@ export function rosetteForm() {
 // `fine` scales the number of sides of each loop.
 function medallion(fine: number) {
   const R = 0.405,
-    away = 0.525 * R,
-    r = 0.475 * R,
-    boss = 0.21 * R,
-    cord = 0.0085
+    // Loops two apart cross at 0.55 of the way out, neighbours at 0.9.
+    away = 0.565 * R,
+    r = 0.435 * R,
+    boss = 0.255 * R,
+    cord = 0.0108
   type Loop = { x: number; y: number; a: number }
   const loops = (offset: number): Loop[] =>
     Array.from({ length: 8 }, (_, i) => {
@@ -227,6 +228,9 @@ function medallion(fine: number) {
   const front = loops(0),
     behind = loops(0.5)
   const within = (x: number, y: number) => front.some((c) => Math.hypot(x - c.x, y - c.y) < r)
+  const bead = new T.Color(0xa39e8c),
+    shade = new T.Color(0x57523f),
+    tint = new T.Color()
   // Distance to the nearest cord that shows.
   const gap = (x: number, y: number) => {
     const d = Math.abs(Math.hypot(x, y) - boss)
@@ -238,8 +242,11 @@ function medallion(fine: number) {
   }
   const ground = (x: number, y: number) => {
     const out = Math.hypot(x, y)
-    const high = out < boss ? 0.05 : 0.034 * (1 - out / R)
-    return high + (out < boss ? 0.032 : 0.029) * Math.sqrt(Math.min(1, Math.max(0, gap(x, y) - 0.4 * cord) / 0.055))
+    const high = out < boss ? 0.048 : 0.034 * (1 - out / R)
+    // Every space holds a full round bead, as high as it is wide.
+    const free = Math.max(0, gap(x, y) - 0.5 * cord)
+    const k = Math.min(1, free / (out < boss ? 0.09 : 0.058))
+    return high - 0.004 + (out < boss ? 0.05 : 0.043) * Math.sqrt(k * (2 - k))
   }
   const rings = Math.round(17 * fine),
     sides = 8 * Math.round(7 * fine)
@@ -263,7 +270,8 @@ function medallion(fine: number) {
         y = Math.cos(a) * k
       return [x, y, v === 0 ? -0.012 : ground(x, y)]
     },
-    0x8e8871,
+    // Dust and shade gather against the cords, so the middle of each bead is palest.
+    (x, y) => tint.copy(shade).lerp(bead, Math.min(1, gap(x, y) / 0.034) ** 0.8).getHex(),
   )
   // Each loop leans, so that it passes over one neighbour and under the other.
   const cords: T.BufferGeometry[] = []
