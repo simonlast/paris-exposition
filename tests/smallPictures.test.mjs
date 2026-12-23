@@ -2,9 +2,17 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { keepPictures } from '../src/renderer/keep.ts'
-import { cameFrom, nameOf, originOf, starting } from '../src/renderer/pictures.ts'
+import { cameFrom, nameOf, originOf, starting, takeOver } from '../src/renderer/pictures.ts'
 import { halved } from '../tools/smallPictures.mjs'
 
+// Where a colour picture is made of its numbers.
+const targets = {
+  getRenderTarget: () => null,
+  getActiveCubeFace: () => 0,
+  getActiveMipmapLevel: () => 0,
+  setRenderTarget() {},
+  render() {},
+}
 test('A small picture is halved as the card does it', () => {
   const black = [0, 0, 0, 255],
     white = [255, 255, 255, 255]
@@ -29,10 +37,13 @@ test('The scene opens with full pictures only where they show, or where that can
   })
   globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
   t.after(() => delete globalThis.createImageBitmap)
+  const sent = []
   const renderer = {
     getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
     state: {},
     properties: new WeakMap(),
+    initTexture: (map) => sent.push(map),
+    ...targets,
   }
   renderer.properties.get = () => ({})
   const scene = new T.Scene()
@@ -64,4 +75,114 @@ test('The scene opens with full pictures only where they show, or where that can
   assert.equal(far.image, small)
   assert.equal(originOf(far).level, 3)
   assert.equal(starting.size, 0)
+  // Sent behind the poster, not by the first thing that draws them.
+  assert.deepEqual(new Set(sent), new Set([near, loose, numbers]))
+})
+
+test('Pictures that come after the opening go to the card a part a frame, before anything draws them', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => ({ ok: true, blob: async () => url }))
+  const closed = []
+  // One with less than a part's worth, and two large ones.
+  globalThis.createImageBitmap = async (file) => {
+    const url = await file.text()
+    const side = url === 'little' ? 512 : 2048
+    const image = { width: side, height: side }
+    // A closed one has no size any more.
+    image.close = () => {
+      closed.push(url)
+      image.width = image.height = 0
+    }
+    return image
+  }
+  const frames = []
+  globalThis.requestAnimationFrame = (step) => frames.push(step)
+  t.after(() => {
+    delete globalThis.createImageBitmap
+    delete globalThis.requestAnimationFrame
+  })
+  // What the card is told, by the name of the call.
+  const calls = []
+  const gl = new Proxy(
+    { getExtension: () => null, isTexture: () => true, createTexture: () => ({}) },
+    {
+      get: (own, name) =>
+        own[name] ?? (/^[A-Z]/.test(name) ? name : (...a) => void calls.push([name, ...a])),
+    },
+  )
+  const cards = new Map()
+  const small = { width: 256, height: 256, close() {} }
+  const renderer = {
+    getContext: () => gl,
+    state: { bindTexture() {}, bindFramebuffer() {}, pixelStorei() {} },
+    properties: { get: (map) => ({ __webglTexture: cards.get(map) }) },
+    // three.js makes room, and sends the picture unless it is told not to.
+    initTexture(map) {
+      assert.equal(map.version > 0, true)
+      cards.set(map, {})
+      if (map.name) calls.push(['init', map.name, map.source.dataReady])
+      else assert.equal(map.source.dataReady, false)
+      map.onUpdate?.()
+    },
+    ...targets,
+  }
+  const maps = ['large', 'little', 'numbers'].map((name) => {
+    const map = new T.Texture(small)
+    map.name = name
+    if (name === 'large') map.colorSpace = T.SRGBColorSpace
+    cameFrom(map, name, true, { width: 2048, height: 2048, level: 3 })
+    starting.set(map.source, { map, since: performance.now(), late: true })
+    return map
+  })
+  await keepPictures(renderer).open(new T.Vector3(), 900)
+  const settled = () => new Promise((resolve) => setTimeout(resolve, 5))
+  let sent = 0
+  const copied = []
+  while (closed.length < maps.length) {
+    await settled()
+    if (!frames.length) continue
+    assert.equal(frames.length, 1)
+    calls.length = 0
+    frames.pop()()
+    await settled()
+    // No frame sends more than 4 MB, by itself or through three.js.
+    const parts = calls.filter(([name]) => name === 'texSubImage2D')
+    const whole = calls.filter(([name, , ready]) => name === 'init' && ready)
+    assert.ok(parts.length + whole.length <= 1)
+    for (const part of parts) assert.ok(part[5] * part[6] <= 1 << 20)
+    copied.push(...calls.filter(([name]) => name === 'copyTexSubImage2D'))
+    sent += parts.reduce((sum, part) => sum + part[6], 0)
+    for (const [name, which, ready] of calls)
+      if (name === 'init') assert.equal(ready, which === 'little')
+  }
+  assert.equal(sent, 2 * 2048)
+  // Within the card all twelve sizes of both go to the room that three.js made.
+  assert.equal(copied.length, 2 * 12)
+  assert.deepEqual(copied[0].slice(-2), [2048, 2048])
+  assert.deepEqual(closed.sort(), ['large', 'little', 'numbers'])
+  assert.ok(maps.every((map) => map.image !== small && cards.has(map) && map.source.dataReady))
+})
+
+test('A full picture goes to the texture that took over its small one, not beside it', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => ({ ok: true, blob: async () => url }))
+  globalThis.createImageBitmap = async () => ({ width: 512, height: 512, close() {} })
+  t.after(() => delete globalThis.createImageBitmap)
+  const sent = []
+  const renderer = {
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
+    state: {},
+    properties: { get: () => ({}) },
+    initTexture: (map) => sent.push(map),
+    ...targets,
+  }
+  const brought = new T.Texture({ width: 64, height: 64, close() {} }),
+    used = new T.Texture()
+  cameFrom(brought, 'statue', true, { width: 512, height: 512, level: 3 })
+  starting.set(brought.source, { map: brought, since: performance.now() })
+  takeOver(used, brought, true)
+  const camera = new T.PerspectiveCamera()
+  // Nothing hangs it anywhere, as with a statue that was joined with others.
+  keepPictures(renderer).step(camera, 900)
+  while (!sent.length) await new Promise((resolve) => setTimeout(resolve, 5))
+  assert.deepEqual(sent, [used])
+  assert.equal(used.image.width, 512)
 })

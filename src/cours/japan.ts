@@ -1316,13 +1316,7 @@ function rooms(f: Form) {
   door(12.15, 12.96, east.z, 1)
   door(14.57, 15.54, east.z, 1)
   door(15.52, 16.42, east.z, 0)
-  // The east end stays open to the garden.
-  f.at(16.48, 0, 0, -90, () => {
-    f.use('wood', pale)
-    f.box(2.96, floor - 0.155, 0, 1, 0.16, 0.13, 0.006)
-    f.box(2.96, lintel, 0, 1, 0.075, 0.11, 0.005)
-    transom(f, 2.5, 3.44, lintel + 0.075, eave + 0.02, 0)
-  })
+  gardenEnd(f, { pale, boards: 0x8f7f66, reach, door })
   sheet(f, 5.8, 10.3, west.back, west.z + reach, wall, eave, 0, 1)
   sheet(f, 10.3, 17.35, east.back, east.z + reach, wall, eave, 1, 1)
   // Valley side of the step.
@@ -1333,17 +1327,27 @@ function rooms(f: Form) {
   bays(f, step, wall, brow, west.back)
   bays(f, [12.3, 14.05, 15.75], wall, brow, east.back)
   f.at(12.3, 0, 0, 90, () => bays(f, [west.back, east.back], wall, brow, 0))
-  f.at(15.75, 0, 0, -90, () => bays(f, [-east.back, 8.2], wall, brow, 0))
+  f.at(15.75, 0, 0, -90, () => bays(f, [-east.back, 4.77, 6.06, 7.85], wall, brow, 0))
   // Tiled halls behind, their eaves just over the frieze.
-  const hall = (a: number, b: number, front: number, half: number, rise: number, inset: number) => {
+  const hall = (
+    a: number,
+    b: number,
+    front: number,
+    half: number,
+    rise: number,
+    inset: number,
+    end = b - 0.85,
+  ) => {
     f.use('plaster', lime)
-    f.box((a + b) / 2, floor, front - 1.5 - half / 2, b - a - 1.7, brow - floor, half - 0.2)
+    f.box((a + 0.85 + end) / 2, floor, front - 1.5 - half / 2, end - a - 0.85, brow - floor, half - 0.2)
     f.at(a, 0, front - half, 90, () =>
       irimoya(f, { along: b - a, half, eave: brow + 0.12, rise, inset, ends: [true, true] }),
     )
   }
   hall(8.93, 13.2, -3.61, 2.0, 1.12, 0.85)
-  hall(11.49, 16.52, -2.81, 3.05, 1.7, 1.19)
+  // Its core stops behind the dark room of the garden end. Plate XCIII gives its depth and
+  // the ridge: 65 cm less, and 30 cm lower, than the front alone had suggested.
+  hall(11.49, 16.52, -2.81, 2.72, 1.42, 1.19, 13.9)
   // Avenue side of the halls, boarded below a shingled lean-to.
   f.at(0, 0, -8.2, 180, () => {
     f.use('plaster', lime)
@@ -1358,11 +1362,76 @@ function rooms(f: Form) {
     f.box(-10.6, 0, -0.5, 3.3, 3.7, 1)
     boards(f, -12.25, -8.95, 0.1, 3.7, 0.012, 0.2, 0x5f4a33)
   })
-  f.at(15.73, 0, 0, -90, () => {
+}
+// The end towards the Concorde, from plate XCIII of the report's garden volume. The veranda
+// turns the corner and runs across it: a door, a wide opening on a dark room, and three
+// doors, under the transom and low roof of the long side. Its places along the wall come
+// from the plate, seen from (25.6, -3.4), 1.35 m up, in this frame.
+type Door = (x0: number, x1: number, z: number, track?: number, panels?: number) => void
+function gardenEnd(f: Form, c: { pale: number; boards: number; reach: number; door: Door }) {
+  const { floor, lintel, eave, wall } = japan.garden
+  const posts = [2.43, 6.08, 7.85],
+    outer = 16.48,
+    inner = 15.75
+  f.at(0, 0, 0, -90, () => {
+    const [a, b] = [posts[0], posts[2]]
+    // Boards of the veranda run along it, over one deep beam.
+    f.use('wood', c.boards)
+    f.box((a + b) / 2, floor - 0.04, (inner + outer) / 2, b - a, 0.02, outer - inner)
+    boardsFlat(f, 3.5, b, inner - 0.05, outer - 0.05, floor)
+    for (let i = 1; i < posts.length; i++) {
+      const [u0, u1] = [posts[i - 1], posts[i]]
+      const [mid, long] = [(u0 + u1) / 2, u1 - u0]
+      f.use('wood', c.pale, f.vary(0.05))
+      f.box(mid, floor - 0.155, outer, long - 0.003, 0.16, 0.13, 0.006)
+      f.use('wood', 0xa5937a, f.vary(0.05))
+      f.box(mid, lintel, outer, long - 0.1, 0.075, 0.11, 0.005)
+      f.use('wood', 0x7f6849)
+      f.box(mid, lintel - 0.012, outer - 0.012, long - 0.1, 0.014, 0.022)
+      f.box(mid, floor + 0.005, outer - 0.012, long - 0.1, 0.008, 0.02)
+      transom(f, u0 + 0.02, u1 - 0.02, lintel + 0.075, eave + 0.02, outer)
+      f.use('wood', 0x7f6e57, f.vary(0.05))
+      f.box(mid, eave + 0.02, outer, long, 0.12, 0.12, 0.008)
+      f.use('wood', 0xaf9c7c, f.vary(0.05))
+      f.box(u1, 0.05, outer, 0.115, eave - 0.03, 0.115, 0.007)
+      f.use('stone', 0xb5ad9e)
+      f.box(u1, 0, outer, 0.21, 0.055, 0.21, 0.016)
+    }
+    c.door(2.5, 3.44, outer)
+    c.door(5.14, 6.03, outer)
+    c.door(6.14, 6.97, outer)
+    c.door(6.94, 7.79, outer, 1)
+    sheet(f, posts[0] - c.reach, b + 0.1, inner, outer + c.reach + 0.01, wall, eave, 1, 0, 3.5)
+    // Under the floor the plate is black: boards in deep shade close the rooms there.
+    f.use('wood', 0x3a3128)
+    f.box((3.5 + b) / 2, 0, inner + 0.01, b - 3.5, floor - 0.05, 0.03)
+    // Behind the doors stands a pale wall. Behind the opening lies a dark room; what it held
+    // is unknown, so it is bare.
+    const [l, r] = [3.62, 5.42]
     f.use('plaster', lime)
-    f.quad([3.5, floor, 0], [8.2, floor, 0], [8.2, wall, 0], [3.5, wall, 0])
-    boards(f, 3.5, 8.2, 0.1, 1.3, 0.012, 0.2, 0x7c6040)
-    for (const u of [3.56, 5.1, 6.7, 8.15]) post(f, u, 0, wall, 0.01, 0.1)
+    f.box((5.42 + b) / 2, floor, inner - 0.03, b - 5.42, wall - floor, 0.05)
+    f.box((l + r) / 2, lintel + 0.05, inner - 0.03, r - l, wall - lintel - 0.05, 0.05)
+    // The plate shows it black at noon, so its walls are dark boards.
+    f.use('wood', 0x3f362b)
+    f.box((l + b) / 2, floor, inner - 1.75, b - l, wall - floor, 0.05)
+    for (const u of [l - 0.02, b - 0.03]) f.box(u, floor, inner - 0.9, 0.05, wall - floor, 1.75)
+    f.use('wood', 0x6e5a40)
+    f.box((l + b) / 2, floor - 0.03, inner - 0.9, b - l, 0.03, 1.75)
+    f.box((l + b) / 2, lintel + 0.1, inner - 0.9, b - l, 0.03, 1.75)
+    f.quad(
+      [a, eave + 0.1, inner],
+      [b, eave + 0.1, inner],
+      [b, eave + 0.1, outer + 0.05],
+      [a, eave + 0.1, outer + 0.05],
+    )
+    f.use('wood', 0xaf9c7c)
+    for (const u of [l, r, b - 0.06]) f.box(u, floor, inner, 0.115, lintel - floor + 0.1, 0.115, 0.006)
+    f.use('wood', 0x978467)
+    f.box((l + b) / 2, lintel + 0.04, inner, b - l, 0.07, 0.1, 0.005)
+    // The end of the veranda by the avenue side is boarded, seen in no photograph.
+    f.at(b, 0, 0, 90, () => {
+      boards(f, -outer + 0.06, -inner, floor, eave, 0, 0.18, 0x7c6040)
+    })
   })
 }
 // Floor of narrow planks running along the veranda.
@@ -1573,12 +1642,13 @@ function sheet(
   low: number,
   left: number,
   right: number,
+  hip = 12.3,
 ) {
   const run = front - back,
     n = 9
   const y = (t: number) => high + (low - high) * t + 0.02 * Math.sin(Math.PI * t) * -1
   const ends = (t: number): [number, number] => [
-    left ? 12.3 + (x0 - 12.3) * t : x0,
+    left ? hip + (x0 - hip) * t : x0,
     right && x1 > 17 ? 15.75 + (x1 - 15.75) * t : x1 + (left ? 0 : 1.95 * (1 - t)),
   ]
   for (let i = 0; i < n; i++) {
