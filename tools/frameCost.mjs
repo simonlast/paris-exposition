@@ -93,8 +93,8 @@ function installSwitches() {
     // Changes to compare in one visit: the text of today and what it was before.
     [
       'the shortcut for faces turned from the sun',
-      /quadMean\(turnedAway\(/,
-      (head, i) => head.replace('turnedAway', `pixelSwitch!=${i}&&turnedAway`),
+      /sharedLight\(towardSun\([^?]*\? /,
+      (head, i) => head.replace(' > 0. ?', ` > 0. || pixelSwitch==${i} ?`),
     ],
     ['the sky and what follows the surfaces', 'rest', 'gl_FragColor=vec4(.3,.3,.3,1.);return;'],
   ]

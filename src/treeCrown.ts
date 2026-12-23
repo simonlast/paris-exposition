@@ -557,6 +557,12 @@ const light = `
   // In the shade a leaf takes its light from the gap it faces, and its foot
   // lies under the next leaf, so that no two layers are of one green.
   float upward=(vec4(normal,0.)*viewMatrix).y;
+  // How much light the place itself gets, about 1.5 and more beside a street and
+  // half that in the middle of a grove. There the leaves have more leaves behind
+  // them and no sky, so little comes through and the shade is deep.
+  float place=dot(reflectedLight.indirectDiffuse,vec3(PI))/max(.003,diffuseColor.r+diffuseColor.g+diffuseColor.b);
+  float clearing=smoothstep(.2,1.5,place);
+  open*=.3+.7*clearing;
   float apart=mix(.5,1.45,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
   // A leaf lets through nearly as much of the sky behind it as it sends back.
   reflectedLight.indirectDiffuse*=1.5*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
@@ -567,7 +573,7 @@ const light = `
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
     vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*envMapIntensity*smoothstep(.1,1.,beneath)*through*clearing;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);

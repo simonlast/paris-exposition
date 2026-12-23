@@ -11,14 +11,36 @@ Heights come from the square-on views, scaled by the [laser survey](https://geos
 
 | Carving | From | Method |
 |---|---|---|
-| Venus and child, south end; woman with a lance, north end | Plates 17 and 18. The horn beside the Venus is signed MONCEL. The album's plate 61 has the avenue to the right of the lance, so she looks north | [Relief route](../tools/sculpture/README.md), depth stretched 1.7 times to suit the oblique plate 17 |
+| Venus and child, south end; woman with a lance, north end | Plates 17 and 18. The horn beside the Venus is signed MONCEL. The album's plate 61 has the avenue to the right of the lance, so she looks north | [Relief route](../tools/sculpture/README.md), depth stretched 1.7 times to suit the oblique plate 17. On the lance figure the staff is a rod along the line on the plate, and the wall in front of her face is set 6 cm back along the profile traced there, both by estimate. Dust specks on the plate are filled |
 | Horns of plenty | Plate 17 | Same, cut to its outline. The far side repeats it in mirror image, though the album shows other fruit there |
 | Crown, shield and ship of Paris in the gables | Plate 31 | The route gave no depth here. The shield is rounded inside an outline traced on the plate, with its carving on top. Both gables get the same one |
 | Fruit between the porch columns | Plate 24 | Same, in three pieces |
 | Foliage round the great arch | Plate 18, one full repeat | Bent round the arch. The leaves are too dense for the route, so most of the depth is read from how dark the hollows are |
 | Scene over the door | The album's plates 28 and 29, joined, because each lacks a part | Same. Only its shape is used |
 
-Inferred: which parts of the gate are gilt, the dark hall behind it, how soot lies on the stone, and everything repeated in the table. The scene over the door, the Venus and the lance figure rest until they pass the [all-round check](../critique/statues/README.md): a critic ranked the door scene below the approved mother and child, because it tears when seen from the side. Tried and left out on 22 December 2026, because faces melted close up: the two women beside the shield (plate 31), the nine reliefs of children over the wing windows (the album's plate 33 gives them only 115 pixels each) and the nude in the hollow corner (plate 30). Missing too: the two winged groups beside the arch (Saint-Marceaux) and the two groups by the steps (Convers, The Four Seasons; Ferrary, The Seine and its tributaries). Their pedestals stand empty.
+Inferred: which parts of the gate are gilt, the dark hall behind it, how soot lies on the stone, and everything repeated in the table. The scene over the door and the Venus rest until they pass the [all-round check](../critique/statues/README.md): a critic ranked the door scene below the approved mother and child, because it tears when seen from the side. Tried and left out on 22 December 2026, because faces melted close up: the two women beside the shield (plate 31), the nine reliefs of children over the wing windows (the album's plate 33 gives them only 115 pixels each) and the nude in the hollow corner (plate 30). Missing too: the two winged groups beside the arch (Saint-Marceaux) and the two groups by the steps (Convers, The Four Seasons; Ferrary, The Seine and its tributaries). Their pedestals stand empty.
+
+## The sides and the back (23 December 2026)
+
+Code: [`src/petit/sides.ts`](../src/petit/sides.ts). From the same album, by page of the scan: the ground floor plan (17), details of a basement arch and a bay (42), a whole side (44), a round corner beside a side (45), the garden door (46, 47). A link and a measure only. Seen from the fair over the board fence, and from the air.
+
+| Part | Measured | From |
+|---|---|---|
+| Sides | 55.2 m, eight bays of 6.9 m. Arch 1.58 m half wide, springing at 12.2 m. Columns 1.93 m from the middle of the window, shaft radius 0.33 m | National map for the length, page 45 square on for the rest |
+| Round corners | Centre (122.4, -268 ± 34.4), radius 6.75 m. Three windows 53° apart | Plan, national map |
+| Their domes | Slates from 20.4 to 27.7 m, leads to 28.4 m, tip near 32.8 m | Page 45. The bend of the cornice puts the camera 27 m away. Girault's drawing PPGC24 marks levels near 23.9, 28.8 and 31.6 m |
+| Back | 55.3 m, windows at 10.05, 17 and 23.95 m either side of the door, middle 11.4 m wide and 1.35 m proud, with paired columns | Plan |
+| Garden door | Carved frame, balcony on two consoles, two framed tablets | Page 46. Widths follow the plan |
+| Chimney stacks | Three behind the back balustrade | A-144_0025 |
+
+Inferred:
+
+- The middle of the back above the balcony. No picture shows it square on. Page 45 catches its edge: the entablature steps out and a gable rises over it, as on the corner pavilions of the avenue. The same gable is used, without its carving.
+- The back windows repeat the bay of the sides. The plan shows the same columns and niches there.
+- The fourth chimney stack, by symmetry.
+- The carved words in the frieze over each pier cannot be read. The tablets are left plain.
+- The order of the shields on the parapet, RF and the ship in turn, is read on three of them and continued.
+- Ribs and round lights on the far side of the domes.
 
 ## The plaza on 24 May 1925
 

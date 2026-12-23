@@ -1,12 +1,11 @@
 import * as T from 'three'
 import { grow, thicket, type Seedling } from '../bedding.ts'
-import { blades, climber } from '../gardens.ts'
+import { ball, blades, climber } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { paintedForm } from '../paintings.ts'
 import { spread } from '../signs/block.ts'
 import { alpes, alpesHeight, alpesHit, niche, pier, pillarPairs, steps } from './alpesPlan.ts'
 import { Form, raised, type XYZ } from './form.ts'
-import { agave } from './monacoGarden.ts'
 import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 
 // The pavilion of the Alpes-Maritimes: a house of the Riviera round a court,
@@ -17,7 +16,7 @@ import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 // niche, the beams, the heads of the pillars and the carvings come from the colour
 // plates A45538, A45539 and A46198.
 const { terrace, bow, pool, paving, step, ring, walk } = alpes
-const wall = 0xba9376
+const wall = 0xc0a07e
 const lime = 0xeee5d2
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
@@ -237,17 +236,17 @@ function flags(f: Form) {
     f.use('roughcast', 0x59573a, 0.8)
     const flat = edge.map(([x, z]) => new T.Vector2(x, z))
     for (const t of T.ShapeUtils.triangulateShape(flat, [])) {
-      const [a, b, c] = t.map((i): XYZ => [flat[i].x, terrace - 0.022, flat[i].y])
+      const [a, b, c] = t.map((i): XYZ => [flat[i].x, terrace - 0.012, flat[i].y])
       f.tri(a, c, b)
     }
-    const size = 0.44
+    const size = 0.35
     const seeds: P[] = []
     const [nx, nz] = [Math.ceil((x1 - x0) / size) + 2, Math.ceil((z1 - z0) / size) + 2]
     for (let j = 0; j < nz; j++)
       for (let i = 0; i < nx; i++)
         seeds.push([
-          x0 + (i - 0.5 + 0.86 * (f.random() - 0.5)) * size,
-          z0 + (j - 0.5 + 0.86 * (f.random() - 0.5)) * size,
+          x0 + (i - 0.5 + 1.05 * (f.random() - 0.5)) * size,
+          z0 + (j - 0.5 + 1.05 * (f.random() - 0.5)) * size,
         ])
     seeds.forEach(([x, z], n) => {
       if (Math.hypot(x - pool.x, z - pool.z) < pool.r) return
@@ -263,7 +262,7 @@ function flags(f: Form) {
           if ((!di && !dj) || !o) continue
           const [mx, mz] = [(x + o[0]) / 2, (z + o[1]) / 2]
           const [px, pz] = [o[0] - x, o[1] - z]
-          cell = cut(cell, [mx, mz], [mx - pz, mz + px], 0.022 + 0.02 * f.random())
+          cell = cut(cell, [mx, mz], [mx - pz, mz + px], 0.012 + 0.026 * f.random())
           if (cell.length < 3) return
         }
       for (const [a, b] of edges(x, z)) if (cell.length > 2) cell = cut(cell, a, b, inset)
@@ -271,7 +270,7 @@ function flags(f: Form) {
       // Corners knocked off, so that no two stones share a shape.
       const blunt = cell.flatMap((p, i): P[] => {
         const [a, b] = [cell[(i + cell.length - 1) % cell.length], cell[(i + 1) % cell.length]]
-        const t = 0.1 + 0.12 * f.random()
+        const t = 0.04 + 0.08 * f.random()
         return [
           [p[0] + (a[0] - p[0]) * t, p[1] + (a[1] - p[1]) * t],
           [p[0] + (b[0] - p[0]) * t, p[1] + (b[1] - p[1]) * t],
@@ -725,7 +724,7 @@ function tables(f: Form) {
 function folding(f: Form) {
   for (const [x, z, way] of alpes.chairs)
     f.at(x, 0, z, way, () => {
-      f.use('wood', 0x9a7d55, f.vary(0.07))
+      f.use('wood', 0x82674a, f.vary(0.07))
       for (let i = 0; i < 9; i++) f.box(0, 0.445, 0.18 - i * 0.044, 0.4, 0.014, 0.032, 0.002)
       for (const s of [-1, 1]) {
         f.bar([s * 0.19, 0, 0.2], [s * 0.19, 0.45, -0.17], 0.018, 0.03)
@@ -737,6 +736,50 @@ function folding(f: Form) {
       f.at(0, 0.74, -0.222, 0, () => f.box(0, 0, 0, 0.42, 0.095, 0.014, 0.003), -0.2)
       f.at(0, 0.58, -0.19, 0, () => f.box(0, 0, 0, 0.4, 0.06, 0.012, 0.003), -0.2)
     })
+}
+
+// An agave with cream borders. Its older leaves fold over at the tip. A45538.
+function striped(f: Form, x: number, y: number, z: number, size: number) {
+  const count = 17,
+    n = 9
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1)
+    const turn = i * 2.399963 + 0.3 * f.random()
+    const rise = 0.45 + 0.95 * t
+    const long = size * (0.9 + 0.25 * f.random())
+    const fold = (1 - t) * (0.5 + 0.9 * f.random())
+    const [c, s] = [Math.cos(turn), Math.sin(turn)]
+    const spine: P[] = [[0.03, 0]]
+    for (let k = 1; k <= n; k++) {
+      const a = rise - fold * Math.max(0, k / n - 0.35) ** 1.5 * 3.2
+      spine.push([
+        spine[k - 1][0] + (long / n) * Math.cos(a),
+        Math.max(0.01, spine[k - 1][1] + (long / n) * Math.sin(a)),
+      ])
+    }
+    const at = (k: number, u: number): XYZ => {
+      const e = k / n
+      const w = 0.055 * size * (0.7 + 1.1 * e - 0.6 * e * e) * (1 - e ** 3) * u
+      return [
+        x + c * spine[k][0] - s * w,
+        y + spine[k][1] + 0.35 * Math.abs(w),
+        z + s * spine[k][0] + c * w,
+      ]
+    }
+    const tone = f.vary(0.12)
+    for (let k = 0; k < n; k++)
+      for (const [u, v, paint] of [
+        [-1, -0.58, 0xd8cf9e],
+        [-0.58, 0, 0x66765a],
+        [0, 0.58, 0x6c7c5f],
+        [0.58, 1, 0xd8cf9e],
+      ]) {
+        f.use('leaf', paint, tone)
+        const [p, q, g, h] = [at(k, u), at(k, v), at(k + 1, v), at(k + 1, u)]
+        f.quad(p, q, g, h)
+        f.quad(h, g, q, p)
+      }
+  }
 }
 
 export function alpesPavilion(f = new Form(101)) {
@@ -859,8 +902,8 @@ export function alpesPavilion(f = new Form(101)) {
   pergola(f)
   tables(f)
   folding(f)
-  // Oil jars of Biot, pale terracotta, planted, and agaves along the avenue.
-  f.use('plaster', 0xc4a48e, 0.95)
+  // Oil jars of Biot, weathered to a pale grey pink, planted, and agaves along the avenue.
+  f.use('plaster', 0xb5a294, 0.95)
   for (const [x, z, foot] of alpes.jars)
     f.lathe(
       x,
@@ -891,7 +934,7 @@ export function alpesPavilion(f = new Form(101)) {
     0.011,
     6,
   )
-  for (const [i, [x, z]] of alpes.agaves.entries()) agave(f, x, 0.03, z, 0.7 + 0.08 * i, 15)
+  for (const [i, [x, z]] of alpes.agaves.entries()) striped(f, x, 0.03, z, 0.62 + 0.06 * i)
   return f
 }
 
@@ -976,7 +1019,7 @@ function pictures() {
         y,
         a[1] + u * Math.sin(way) + v * Math.cos(way),
       ]
-      const [y0, y1, out] = [post + 0.026, post + 0.214, 0.1245]
+      const [y0, y1, out] = [post + 0.026, post + 0.214, 0.129]
       return [
         { at: [p(0, y0, out), p(long, y0, out), p(long, y1, out), p(0, y1, out)], uv: corners(0, 1) },
         {
@@ -1011,28 +1054,45 @@ function pictures() {
 export function alpesGarden() {
   const r = dice(101)
   pictures()
-  // Creepers climb every pair of pillars out of a small bed.
+  const canes: Seedling[] = []
   for (const [i, [x, z, way]] of pillarPairs.entries()) {
-    for (const s of [-1, 1])
-      for (const t of [0, 90, 180, 270])
-        group(
-          x + s * 0.24 * Math.cos(way * rad),
-          0,
-          z + s * 0.24 * Math.sin(way * rad),
-          t + 20 * r(),
-          () => climber(0, terrace, 0.13, 0.5, 1.75 + 0.55 * r(), 0.95),
-        )
+    for (const s of [-1, 1]) {
+      const [u, v] = [x + s * 0.24 * Math.cos(way * rad), z + s * 0.24 * Math.sin(way * rad)]
+      // Roses on thin canes, with a few strands of ivy. The red shows between them.
+      for (let k = 0; k < 9; k++) {
+        const t = 6.3 * r()
+        canes.push({
+          x: u + 0.15 * Math.cos(t),
+          y: terrace + (k < 5 ? 0 : 0.6 + 0.5 * r()),
+          z: v + 0.15 * Math.sin(t),
+          size: 0.6 + 0.3 * r(),
+          height: 0.85 + 0.35 * r(),
+          turn: 6.3 * r(),
+          colour: [0xd98f9c, 0xe3b0b2, 0xcf7c8e][Math.floor(3 * r())],
+        })
+      }
+      const t = 360 * r()
+      group(u, 0, v, t, () => climber(0, terrace, 0.13, 0.3, 1.5 + 0.7 * r(), 0.25))
+    }
     const [c, q] = [0.42 * Math.cos(way * rad), 0.42 * Math.sin(way * rad)]
-    thicket('foliage', [x - c, z - q], [x + c, z + q], 7, { y: terrace, size: 0.44, depth: 0.55 })
-    if (i % 2)
-      thicket('ivyGreen', [x - c, z - q], [x + c, z + q], 5, { y: terrace, size: 0.5, depth: 0.6 })
+    // Low pink flowers round the foot, on both sides of a clipped ball.
+    const colours = [0xc98f9f, 0xb8788c, 0xd9b3b4]
+    thicket('bedding', [x - c, z - q], [x + c, z + q], 12, {
+      y: terrace,
+      size: 0.42,
+      depth: 0.75,
+      colours,
+    })
+    thicket('ivyGreen', [x - c, z - q], [x + c, z + q], 4, { y: terrace, size: 0.42, depth: 0.7 })
+    if (i % 2) ball(x, z, terrace + 0.05, 0.62)
   }
+  grow('caneRose', canes)
   // Grass has grown in the joints of the paving.
   const turf: P[] = []
-  for (let u = -16; u < 7; u += 0.42)
-    for (let v = -6.8; v < 7; v += 0.42) {
+  for (let u = -16; u < 7; u += 0.33)
+    for (let v = -6.8; v < 7; v += 0.33) {
       const [a, b] = [u + 0.3 * r(), v + 0.3 * r()]
-      if (r() < 0.62 && alpesHeight(a, b) === terrace && !alpesHit(a, b, 0.02)) turf.push([a, b])
+      if (r() < 0.72 && alpesHeight(a, b) === terrace && !alpesHit(a, b, 0.02)) turf.push([a, b])
     }
   blades(turf, () => terrace - 0.055, true, 0.72)
   // The urn overflows.
@@ -1045,19 +1105,19 @@ export function alpesGarden() {
       x: d * Math.sin(a),
       y: terrace + 3.3,
       z: d * Math.cos(a),
-      size: 0.95 + 0.4 * r(),
+      size: 1.15 + 0.4 * r(),
       height: 0.8 + 0.5 * r(),
       turn: 6.3 * r(),
-      colour: 0xe9d9d2,
+      colour: [0xe0a3ae, 0xe9c4c4, 0xd68c9c][i % 3],
     })
   }
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * 6.283 + 0.4 * r()
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * 6.283 + 0.4 * r()
     over.push({
       x: 0.36 * Math.sin(a),
       y: terrace + 3.34,
       z: 0.36 * Math.cos(a),
-      size: 0.55 + 0.5 * r(),
+      size: 0.6 + 0.6 * r(),
       turn: a,
     })
   }
@@ -1098,8 +1158,8 @@ export function alpesGarden() {
   // Ivy on the trunk within the paving.
   const [tx, tz] = alpes.trees[1]
   for (let k = 0; k < 5; k++)
-    group(tx, 0, tz, k * 72 + 15 * r(), () => climber(0, terrace, 0.19, 0.5, 1.6 + 0.5 * r(), 0.95))
-  thicket('foliage', [tx - 0.25, tz], [tx + 0.25, tz], 6, { y: terrace, size: 0.45, depth: 0.5 })
+    group(tx, 0, tz, k * 72 + 15 * r(), () => climber(0, terrace, 0.15, 0.3, 1.3 + 0.7 * r(), 0.4))
+  thicket('foliage', [tx - 0.2, tz], [tx + 0.2, tz], 5, { y: terrace, size: 0.3, depth: 0.4 })
   // Oleanders beside the house and in the corners of the terrace, on the plan.
   thicket('laurel', [-16.85, -22], [-16.95, -5.9], 24, { size: 1.5, depth: 0.5, uneven: 0.4 })
   thicket('laurel', [-17.1, -4.6], [-17.2, -3], 4, { size: 1.6, depth: 0.5 })
