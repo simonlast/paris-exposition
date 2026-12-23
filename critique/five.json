@@ -1092,6 +1092,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "brown fronts and black windows"
+      },
+      "A45557S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.0,
+        "first": "smeared marble panels"
       }
     }
   }

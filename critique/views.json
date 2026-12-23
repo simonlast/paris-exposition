@@ -12137,6 +12137,30 @@
      "The steps of the gable are blank, where the plate has a carving on each"
     ],
     "holds": "The deep shade under the roof, the slates of the end pavilion and the chairs, which face as in the plate"
+   },
+   {
+    "release": "release-37",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 1.5,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The marble panels of the wall are smeared and show diamonds. The photograph has mirrored veins of another kind",
+     "The carving on the steps of the gable is swollen, like dripping wax. The photograph has shallow, straight leaves",
+     "The wine tower stands too low behind the roof, and its plaster is smooth as plastic",
+     "The sky is a heavy grey, and the ground a dull middle grey",
+     "The pierced beam under the eave is lost in the dark",
+     "The flag hangs below the head of its mast and shows only blue"
+    ],
+    "holds": "The deep shade of the gallery with its dark red pillars, the bright gable against it, the gravel with its pale band and the chairs"
    }
   ],
   "pictures": [
