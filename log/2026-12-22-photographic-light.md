@@ -14,6 +14,9 @@ Simon: "everything looks flat and glowy vs naturally lit from the sun", and late
 - Lalique's painted glass ceiling was drawn some seven times brighter than the daylight that reaches it in the trace, so its walls looked black beside it. Ceiling, plaster and vase now share one number, `loftLight`.
 - A plate's `ev` is now whole stops on top of the eye. Before, the eye took most of it back.
 - Rooms under a sheer ceiling lost light in the second pass, which asked the dim probes below for the light above the glass. The trace now follows the ray through the sheet: Lalique's hall goes from .052 to .096 in a test cut out of the scene.
+- Leaves in the shade were two to four times darker than in the plates (A45607S, A46166S, A46145S, A47058S). A leaf lets through nearly as much of the sky behind it as it sends back, and only the second half was counted. With both, crowns and hedges show single leaves in the shade.
+- Two plates were drawn with the wrong exposure. A45501S was made in hazy sun, not under a hard one, and both it and A46166S are exposed for the shade.
+- A strip of sun ran down a corner of L'Esprit Nouveau's living room. The shadow map only holds the first thing the sun meets, a tree 13 m away, and a shadow spread for that tree reached past the thin wall. In rooms shadows now spread a quarter as far.
 
 ## Did not work
 
