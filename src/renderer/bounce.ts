@@ -57,7 +57,8 @@ const fronts: Record<string, [number, number]> = {
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
-  'Grand salon of the Collectionneur': 'dot(d.xz/vec2(4.025,4.22),d.xz/vec2(4.025,4.22))<1.',
+  // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
+  'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
   // Up to the inner face of the avenue wall, and not into the boudoir beside it.
   'Gallery of the Collectionneur': 'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)',
 }
