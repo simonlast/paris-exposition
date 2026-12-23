@@ -7,10 +7,10 @@ import { Finish, type Mass } from './mass.ts'
 // laser survey, the carving from photographs of today, checked against 101069
 // of 1925, which looks down on it from the roof of the palace.
 // Metres from the middle of the arch at the level of the drive, z to the river.
-const stone = 0x857b67,
-  pale = 0x968c76,
-  carved = 0x6b614f,
-  cap = 0xa39a85,
+const stone = 0xa1998a,
+  pale = 0xb2aa9a,
+  carved = 0x7f7767,
+  cap = 0xbbb4a4,
   iron = 0x1d2125,
   lit = 0x4d483a,
   bronze = 0x3a3f38

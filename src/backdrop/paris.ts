@@ -5,6 +5,7 @@ import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
 import { groundPicture } from './groundPicture.ts'
 import { bourbonStands } from './bourbon.ts'
+import { inMinistry, ministryYard } from './quaiDorsay.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
 import { lineCutting } from '../outer/quayLinePlan.ts'
@@ -84,6 +85,8 @@ export function buildCity(data: ArrayBuffer): Built {
     const mean = (v: ArrayLike<number>) => Array.from(v).reduce((a, b) => a + b, 0) / v.length
     const spot = [mean(x), mean(z)] as const
     if (replaced(...spot) || bourbonStands(...spot)) return []
+    if (Math.hypot(spot[0] - ministryYard[0], spot[1] - ministryYard[1]) < 1) return []
+    if (Array.from(x).some((v, i) => inMinistry(v, z[i]))) return besideMinistry(p)
     const other = changed.find(
       ({ at, to }) =>
         p.detailed &&
@@ -112,6 +115,28 @@ export function buildCity(data: ArrayBuffer): Built {
     river: level([...river, [ring(formerWater())]]),
     trees: withRow(onLand(trees), quayTrees()),
   }
+}
+// The survey has the minister's house in one outline with the wing along the esplanade.
+// quaiDorsay.ts builds the house, so only the wing stays.
+function besideMinistry(p: Plot): Plot {
+  const [ring, ...yards] = p.rings
+  const keep = Array.from(ring.x, (_, i) => i).filter((i) => !inMinistry(ring.x[i], ring.z[i]))
+  const pick = {
+    x: Float32Array.from(keep, (i) => ring.x[i]),
+    z: Float32Array.from(keep, (i) => ring.z[i]),
+    side: Uint16Array.from(keep, (i) => ring.side[i]),
+  }
+  const roof = p.roof && {
+    corners: p.roof.corners,
+    faces: p.roof.faces.filter((_, k, all) => {
+      const first = k - (k % 3)
+      return ![0, 1, 2].some((j) => {
+        const c = all[first + j] * 3
+        return inMinistry(p.roof!.corners[c] / 10, p.roof!.corners[c + 1] / 10)
+      })
+    }),
+  }
+  return { ...p, rings: [pick, ...yards], roof }
 }
 // A side wall without any window, among the kinds of side that the survey tells apart.
 const blind = 6
@@ -594,10 +619,14 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
           }
         const count = owner ? Math.max(1, Math.round(long / 6.5)) : 0
         for (let k = 0; k < count; k++) {
-          const half = 0.8 + 1.1 * ((seed * 7 + k * 0.37) % 1)
+          // Long slabs that stand well clear of the ridge (D-117_0035, behind the rue Fabert).
+          const half = Math.min(
+            1 + 1.2 * ((seed * 7 + k * 0.37) % 1),
+            Math.max(0.6, long / count / 2 - 0.2),
+          )
           const along = ((k + 0.5) / count) * long
           const foot = roofAt(along)
-          const tall = foot + 1.5 + 0.9 * ((seed * 3 + k * 0.61) % 1)
+          const tall = foot + 2 + 1.2 * ((seed * 3 + k * 0.61) % 1)
           block(along, 0, half, 0.3, foot - 0.4, tall, Part.stack)
           block(along, 0, half - 0.1, 0.12, tall, tall + 0.5, Part.pot, near < 400)
         }

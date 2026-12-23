@@ -19,7 +19,7 @@ import { clichyCourt, clichyFloor } from './ground/clichyFloor.ts'
 import { lilies } from './south/sevresSites.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
-import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
+import { ministryShrubs, parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { avenueBeds } from './flowerBeds.ts'
 import { flowerBed, lawn, looseHedge } from './gardens.ts'
@@ -550,11 +550,17 @@ export function landscape(
         for (const [a, b] of [
           [-landWest, quayWest],
           [quayEast, farWest.start],
-        ]) {
+        ])
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
-          // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
-          quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
-        }
+        // The stone edge lies 1 cm proud of the gravel, or the two would flicker. It goes
+        // under the road at the Pont des Invalides.
+        for (const [a, b, top] of [
+          [-landWest, quayWest, 0.01],
+          [quayEast, -244.4, 0.01],
+          [-244.4, -227.3, -0.25],
+          [-227.3, farWest.start, 0.01],
+        ])
+          quayBox((a + b) / 2, -9, -0.4, b - a, 9 + top, 1.46, 0xb9a482)
         {
           // The low platform under the terraces of Japan and Austria, and the wall behind it.
           const a = northApron.end,
@@ -627,9 +633,11 @@ export function landscape(
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       else
+        // Open for the road over the Pont des Invalides, up to the bridge's own parapets.
         for (const [a, b] of [
           [-landWest, lowerQuayRun[0]],
-          [lowerQuayRun[1], start],
+          [lowerQuayRun[1], -244.6],
+          [-227.1, start],
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       const last = s > 0 ? turn : farBank.start
@@ -883,7 +891,7 @@ export function landscape(
     (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
     (t.x > 150 && t.x < 216 && t.z > -194 && t.z < -177.5)
   const kept = trees
-    .concat(quayRoadTrees)
+    .concat(quayRoadTrees, ministryShrubs)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   trees.splice(0, trees.length, ...trees.filter((t) => !near(pontGrove, t)), ...pontGrove)

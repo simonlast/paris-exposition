@@ -1,6 +1,6 @@
 name: Draw the photos for their tones
 # Draws every sunny colour comparison with the material and the distance of each
-# pixel, on twelve free Linux machines, for tools/tones/compare.py (docs/light.md).
+# pixel, on twenty free Linux machines, for tools/tones/compare.py (docs/light.md).
 # Start it from any branch with a commit that has [draw tones] in its message, or
 # [draw tones <full commit>] to draw another state of the scene with the tools of this one.
 # Not while a release is being checked: that needs the same machines.
@@ -17,9 +17,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v6
       - name: Take the scene of the commit that was named
@@ -42,7 +42,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node tools/tones/draw.mjs --part=${{ matrix.part }}/12
+      - run: node tools/tones/draw.mjs --part=${{ matrix.part }}/20
         env:
           CHROME: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v7

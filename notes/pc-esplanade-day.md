@@ -18,18 +18,22 @@ The roofs are sheets of metal with dark joints, darker on the theatre than on th
 
 The stand by the way in from the south-west gate is a broad upright slab with leaning shoulders, raised on posts, with half a dome over its mouth. It faces nearly east, along the avenue's path. It is read from this picture alone, in the sharper print, to about a metre in place and 0.2 m in size. The row of trees beside it is cut back, because the photograph shows it clear of leaves.
 
+The forecourt in front is laid out from this photograph alone: the drive of small setts between rows of long stones, cobbled ways, gravel beds, ten old barrels a side on white rails, the two heavy guns close together, small guns on white slabs.
+
 Twenty corners give the camera to 0.2 % of the picture.
 
 The road before the houses is smooth, dry asphalt, paler than the streets of the town. Rough stones lie only before the two gates.
 
 ## Inferred
 
+- The colours of the forecourt: setts, bronze, discs.
 - The doors, hoods and mouldings on the other sides of theatre and library.
 - The back and the far side of the stand with the half dome. The letters near its top can't be read and are left out.
 
 ## What still differs
 
 - A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
+- Cars along the kerb and the signs on the two lamp posts are left out.
 
 ## Must not be lost
 

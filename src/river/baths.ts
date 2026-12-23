@@ -93,16 +93,16 @@ function deligny(m: Mass) {
   const [long, deep, eaves] = [86.4, 27, 5.2]
   const pool = { x: [8.6, 78.6] as Spot, z: [4.8, 19.8] as Spot }
   // Hull, and the four outer walls on it.
-  m.box(long / 2, 0, 2.4, long + 0.5, 0.7, 5.2, hull)
-  m.box(long / 2, 0, 23.4, long + 0.5, 0.7, 7.6, hull)
-  m.box(4.3, 0, deep / 2, 9, 0.7, deep, hull)
-  m.box(82.5, 0, deep / 2, 8.2, 0.7, deep, hull)
-  wall(m, [long, 0], [0, 0], 0.7, eaves, boards)
-  wall(m, [0, 0], [0, deep], 0.7, eaves + 0.3, boards)
-  wall(m, [0, deep], [8.6, deep], 0.7, eaves + 0.3, boards)
-  wall(m, [8.6, 25.6], [long - 8, 25.6], 0.7, eaves - 0.7, boards)
-  wall(m, [long - 8, deep], [long, deep], 0.7, eaves, boards)
-  wall(m, [long, deep], [long, 0], 0.7, eaves, boards)
+  m.box(43.6, 0, 2.4, 69.6, 0.62, 5.2, hull)
+  m.box(43.6, 0, 23.4, 69.6, 0.62, 7.6, hull)
+  m.box(4.275, 0, 13.5, 9.05, 0.62, 27.4, hull)
+  m.box(82.525, 0, 13.5, 8.25, 0.62, 27.4, hull)
+  wall(m, [long, 0], [0, 0], 0.6, eaves, boards)
+  wall(m, [0, 0], [0, deep], 0.6, eaves + 0.3, boards)
+  wall(m, [0, deep], [8.6, deep], 0.6, eaves + 0.3, boards)
+  wall(m, [8.6, 25.6], [long - 8, 25.6], 0.6, eaves - 0.7, boards)
+  wall(m, [long - 8, deep], [long, deep], 0.6, eaves, boards)
+  wall(m, [long, deep], [long, 0], 0.6, eaves, boards)
   // Roofs: the end by the bridge stands a step above the long wings.
   roof(m, [-0.3, 8.8], [-0.3, deep + 0.3], [eaves + 0.35, eaves + 0.75], false)
   roof(m, [8.8, long - 8], [-0.3, pool.z[0]], [eaves, eaves + 0.45], true)
@@ -177,9 +177,9 @@ function deligny(m: Mass) {
 function small(m: Mass) {
   const [long, eaves] = [52.4, 3.9]
   m.box(2.4, 0, 9.25, 5.1, 0.6, 18.8, hull)
-  m.box(long / 2, 0, 2.4, long, 0.6, 4, hull)
-  m.box(long / 2, 0, 17, long, 0.6, 3.6, hull)
-  m.box(50.4, 0, 9.25, 4.2, 0.6, 17, hull)
+  m.box(26.625, 0, 2.4, 43.35, 0.6, 4, hull)
+  m.box(26.625, 0, 17, 43.35, 0.6, 3.6, hull)
+  m.box(50.4, 0, 9.25, 4.2, 0.6, 18.8, hull)
   // The cabins at the bridge end stand higher than the rest.
   wall(m, [4.8, 0], [0, 0], 0.6, eaves + 1, boards)
   wall(m, [0, 0], [0, 18.5], 0.6, eaves + 1, boards)

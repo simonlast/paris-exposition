@@ -227,8 +227,8 @@ const refuge = (x: number, z: number) =>
 // fins of the gate to a third of a metre (tools/placeCamera.py). Trees hide the south
 // side of the street and both sides of the lane, so these are inferred.
 const victorAvenue: [number, number][] = [
-  [-231.9, -26],
-  [-233.7, -43],
+  [-228.3, -26],
+  [-230.4, -45.2],
   [-228.6, -50.6],
   [-227.5, -55.1],
   [-225.2, -58.0],
@@ -290,9 +290,9 @@ const victorAvenue: [number, number][] = [
   [-251.0, -67.5],
   [-250.0, -60.1],
   [-249.3, -52.5],
-  [-247.6, -46],
-  [-245.9, -43],
-  [-243.6, -26],
+  [-245.4, -47.6],
+  [-241.2, -45.2],
+  [-239.1, -26],
 ]
 
 // The pavement round the Sèvres garden and its halls, one smooth oval, traced
@@ -609,8 +609,9 @@ const squareTracks = [
     [-249.7, -76.1],
     [-244, -69.3],
     [-239.6, -60],
-    [-237, -50],
-    [-236, -26],
+    [-238.7, -51],
+    [-238.1, -45],
+    [-236.1, -26],
   ],
   [
     [-281, -91.9],
@@ -625,7 +626,8 @@ const squareTracks = [
     [-245.1, -108],
     [-241.4, -88],
     [-237.2, -70],
-    [-234, -50],
+    [-235.7, -53],
+    [-235.05, -45],
     [-233, -26],
   ],
   [
@@ -637,7 +639,7 @@ const squareTracks = [
     [-248.2, -108],
     [-244.4, -88],
     [-240.4, -70],
-    [-237.2, -52],
+    [-238.8, -53],
   ],
 ].map((line) =>
   // Cut the corners once, so that the rails bend gently.
