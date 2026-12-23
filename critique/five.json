@@ -1640,6 +1640,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "Children like moulded dolls and repeated worm veins"
+      },
+      "A47087S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.0,
+        "first": "White stone bleached against a pale sky"
       }
     }
   }

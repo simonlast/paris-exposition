@@ -24816,6 +24816,30 @@
      "The clipped balls are dark and murky"
     ],
     "holds": "The bowl under upright geraniums, the pointed yew by the mast, and the pale pavilion with its hedge and sloping glass"
+   },
+   {
+    "release": "release-42",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The light is pale and cool: white stone against a pale sky looks bleached. The older picture has warm sun, a blue sky and more depth, and is narrowly the more beautiful one",
+     "The shadow under the eave of the hall is a saw",
+     "The figure in the medallion is waxy, without cut folds",
+     "The bowl is like smooth plastic with smeared reflections, and its leaves too large",
+     "The potted balls are nearly identical, and the posts speckled and serrated",
+     "The walls of the fountain are spotless, with lines as if drawn on"
+    ],
+    "holds": "The bowl with its spout and upright geraniums, the pointed yew by the mast, the pale stepped pavilion and open, twiggy beds"
    }
   ],
   "pictures": []

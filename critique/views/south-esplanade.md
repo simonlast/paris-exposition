@@ -515,73 +515,6 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 
 **Next:** The flutes beside the door are three fat ribs of brick. The photograph has many narrow, upright reeds. Release 29 had them.
 
-## A47087S
-
-**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
-
-1. The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial
-2. The bowl is buried under ivy leaves and dozens of red heads; the photograph shows a tall straight grey-green drum, fully exposed, with about a dozen heads above the rim and a round spout
-3. The fountain's figures are dark wire lines of one width; the photograph has shallow carving with modelled bodies. Its copings and cascade are pale stone, ours thick striped green rolls
-4. The medallion is melted with ochre cut-outs, and the wall has few broad soft flutes for many narrow ones
-5. The gate pillars have saw-toothed edges, and the shadow under the eave breaks into steps
-6. The sculpture by the pool is a smooth pebble on a tall double plinth; the photograph has a broad low angular mass that fills its slab
-7. The pointed conifer by the flagpole is missing; the tubs have a zigzag where the photograph's are plain; the yew is rounded, not a flat-topped taper
-8. The bed is a dense maroon carpet; the photograph's plants are loose and leggy
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Great urn | fail | fail | thin scrolls stand apart round a cylinder |
-| Flowers in the bowl | fail | fail | the bowl is buried |
-| Stepped walls and basin | fail | fail | wire lines on flat blocks |
-| Bridge and pavilions behind | fail | fail | saw-toothed pillars |
-| Hall wall, medallion and vase | fail | fail | melted bodies, a blob face |
-| Yew, clipped balls and pool | fail | fail | a creased pebble on a double plinth |
-
-**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. The day is grey and drab, and the hall wall a dead grey brown. The plate is bright, with soft light on nearly white walls
-2. The scrolls and the scale pattern of the great urn are far bolder than on the plate
-3. The drawing on the fountain walls is heavy like wire, and glints on the steps look like plastic
-4. Leaves and blooms spill over and hide the bowl. The plate has upright geraniums over a bowl in full view
-5. The hedge stops and leaves a gap to the road, and the slim conical yew by the pole is missing
-6. The medallion is soft, with a cartoon face
-
-**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 1.5 · light 3 · beauty 2.5
-
-1. The hall lies in dead, even grey beside bright paving, under a drained sky
-2. The flutes of the hall are a few broad lobes with the joints of bricks. The photograph has narrow, upright ribs, and release 29 had them
-3. The bowl is smooth as plastic, and the cascade glints like chrome
-4. The relief on the great urn reads as speckled print
-5. The posts of the chain have saw-toothed edges
-6. The border round the fountain is one dense, solid mass
-
-**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ
-2. The flutes of the hall are a few giant columns of brick. The photograph has narrow, upright flutes, which release 29 had
-3. The shadow under the eave is a saw
-4. The bowl is like streaked, polished metal with a toy-like white spout
-5. The figures on the walls look drawn with a pen, and the relief is like soap
-6. The walls of the pavilion behind are flat and blank
-7. The clipped balls are dark and murky
-
-**Next:** The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ.
-
 ## A47088S
 
 **Sèvres · The west hall across a pool** · matters 5 of 5
@@ -1609,6 +1542,84 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · be
 8. The flagpole is missing
 
 **Next:** Stone and sky are nearly without colour. The photograph is warm.
+
+## A47087S
+
+**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial
+2. The bowl is buried under ivy leaves and dozens of red heads; the photograph shows a tall straight grey-green drum, fully exposed, with about a dozen heads above the rim and a round spout
+3. The fountain's figures are dark wire lines of one width; the photograph has shallow carving with modelled bodies. Its copings and cascade are pale stone, ours thick striped green rolls
+4. The medallion is melted with ochre cut-outs, and the wall has few broad soft flutes for many narrow ones
+5. The gate pillars have saw-toothed edges, and the shadow under the eave breaks into steps
+6. The sculpture by the pool is a smooth pebble on a tall double plinth; the photograph has a broad low angular mass that fills its slab
+7. The pointed conifer by the flagpole is missing; the tubs have a zigzag where the photograph's are plain; the yew is rounded, not a flat-topped taper
+8. The bed is a dense maroon carpet; the photograph's plants are loose and leggy
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Great urn | fail | fail | thin scrolls stand apart round a cylinder |
+| Flowers in the bowl | fail | fail | the bowl is buried |
+| Stepped walls and basin | fail | fail | wire lines on flat blocks |
+| Bridge and pavilions behind | fail | fail | saw-toothed pillars |
+| Hall wall, medallion and vase | fail | fail | melted bodies, a blob face |
+| Yew, clipped balls and pool | fail | fail | a creased pebble on a double plinth |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The day is grey and drab, and the hall wall a dead grey brown. The plate is bright, with soft light on nearly white walls
+2. The scrolls and the scale pattern of the great urn are far bolder than on the plate
+3. The drawing on the fountain walls is heavy like wire, and glints on the steps look like plastic
+4. Leaves and blooms spill over and hide the bowl. The plate has upright geraniums over a bowl in full view
+5. The hedge stops and leaves a gap to the road, and the slim conical yew by the pole is missing
+6. The medallion is soft, with a cartoon face
+
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 1.5 · light 3 · beauty 2.5
+
+1. The hall lies in dead, even grey beside bright paving, under a drained sky
+2. The flutes of the hall are a few broad lobes with the joints of bricks. The photograph has narrow, upright ribs, and release 29 had them
+3. The bowl is smooth as plastic, and the cascade glints like chrome
+4. The relief on the great urn reads as speckled print
+5. The posts of the chain have saw-toothed edges
+6. The border round the fountain is one dense, solid mass
+
+**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ
+2. The flutes of the hall are a few giant columns of brick. The photograph has narrow, upright flutes, which release 29 had
+3. The shadow under the eave is a saw
+4. The bowl is like streaked, polished metal with a toy-like white spout
+5. The figures on the walls look drawn with a pen, and the relief is like soap
+6. The walls of the pavilion behind are flat and blank
+7. The clipped balls are dark and murky
+
+**release 42, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The light is pale and cool: white stone against a pale sky looks bleached. The older picture has warm sun, a blue sky and more depth, and is narrowly the more beautiful one
+2. The shadow under the eave of the hall is a saw
+3. The figure in the medallion is waxy, without cut folds
+4. The bowl is like smooth plastic with smeared reflections, and its leaves too large
+5. The potted balls are nearly identical, and the posts speckled and serrated
+6. The walls of the fountain are spotless, with lines as if drawn on
+
+**Next:** The light is pale and cool, and white stone stands bleached against a pale sky. Release 29 had warm sun, blue sky and depth. This alone keeps the older picture in place.
 
 ## A47957S
 
