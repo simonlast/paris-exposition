@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Masonry } from './quayStone.ts'
-import { northApron, northReturn, underTerraces } from './model.ts'
+import { northApron, northEdge, northReturn, underTerraces } from './model.ts'
 
 // The 1900 plan and IGN sections agree on a curved return, three sloping
 // runs and two landings. Tread counts and stone profiles are estimates.
@@ -45,7 +45,7 @@ export function northeast(scene: T.Scene, mat: T.Material) {
   s.patch(26, 1, (u, v) => [
     start + u * (end - start),
     level(0),
-    (1 - v) * (1.3 + (u * (end - start) * 5.5) / 210),
+    (1 - v) * northEdge(start + u * (end - start)),
     0.71,
   ])
   s.patch(4, 1, (u, v) => [lamp + 4.3 * u, level(0), 1.81 * (1 - v), 0.71])
@@ -53,8 +53,8 @@ export function northeast(scene: T.Scene, mat: T.Material) {
   for (const x of [lamp, start])
     s.patch(1, 1, (u, v) => [x, level(0) - 0.04 * (1 - v), 1.81 * u, 0.71], x === start)
 
-  // The river slab is skewed by 5.5 m in 210. Its square end
-  // leaves a wedge up to 34 mm wide against the lamp bed.
+  // The river slab is skewed (`northEdge`). Its square end must not
+  // leave a wedge open against the lamp bed.
   s.block(start + 0.02, -9, 0.65, 0.06, 3.03, 1.31, 0, 0.71)
 
   // Return and backing of plot 62. Use the same dressed limestone as the

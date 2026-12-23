@@ -252,14 +252,28 @@ function doorLeaves(f: Form, l: number, r: number, b: number, t: number) {
   })
 }
 
+// Two small windows upstairs and the full height of the stair window, from the air photograph
+// D-117_0024 (9 October 1925), good to about 15 cm. Their panes are inferred.
+const upstairs = [
+  [-6.25, 6.1, -5.6, 7.4],
+  [-4.6, 6.3, -3.6, 7.4],
+] as const
 function westSide(f: Form) {
   toWest(f, 0, () => {
-    plaster(f, north, plinth, 0, eave, [box(-1.97, 4.05, -1.27, 5.75), box(-6.2, 1.72, -4.5, 3.4)])
+    plaster(f, north, plinth, 0, eave, [
+      box(-1.97, 4.05, -1.27, 7.2),
+      box(-6.2, 1.72, -4.5, 3.4),
+      ...upstairs.map(([l, b, r, t]) => box(l, b, r, t)),
+    ])
     skirting(f, north, 0)
     slate(f, -2.02, -1.22, 4.05, 0.06)
     // Ribbed glass in the stair window.
     f.use('glass', 0xc4c6c0)
-    for (let i = 0; i < 14; i++) f.box(-1.945 + i * 0.05, 4.05, -0.2, 0.046, 1.7, 0.012, 0.004)
+    for (let i = 0; i < 14; i++) f.box(-1.945 + i * 0.05, 4.05, -0.2, 0.046, 3.15, 0.012, 0.004)
+    for (const [l, b, r, t] of upstairs) {
+      casement(f, l, b, r, t, -0.18, false)
+      slate(f, l - 0.05, r + 0.05, b, 0.06)
+    }
     casement(f, -6.2, 1.72, -4.5, 3.4, -0.18)
     slate(f, -6.26, -4.44, 1.72, 0.07)
     shutter(f, -4.46, -3.62, 1.74, 3.4, faded)

@@ -131,13 +131,19 @@ export const names: readonly { at: Spot; turn: number; y: number; wide: number; 
 export const courtWindow = { n: 23.25, s: 24.7, from: 0.83, to: 3.3 }
 export const southHoles: Hole[] = [{ a: showcase.a - cases.l, b: showcase.b - cases.l, from: showcase.sill, to: showcase.top }]
 
-// Tables of the café: place, half width, and whether a parasol stands over it. The view from
+// Tables of the café: place, and whether a parasol stands over it. The view from
 // the air shows about this many, in the court, by the river and along the west side.
 export const tables: readonly [number, number, boolean][] = [
   [9.3, 29.6, true], [11.7, 28.9, false], [13.9, 29.5, true], [10.4, 32.2, false], [13.1, 32.3, true],
   [0.6, 24.9, false], [0.1, 30.4, true], [2.6, 32.4, false], [4.8, 30.9, false], [4.2, 33.2, true],
   [12.4, 38.9, true], [15, 38.9, false], [17.6, 38.9, true], [20.2, 38.9, false], [23.7, 36.3, false], [23.6, 38.7, true],
+  // Read off the photograph from the air of 9 October 1925 (D-117_0024). The first five stand in
+  // the court, in a row before the wall of the terrace.
+  [3.4, 18.9, false], [5.4, 18.8, false], [7.2, 18.8, false], [9.3, 18.8, false], [11.3, 18.9, false],
+  [0.2, 22.6, false], [0, 27.6, false], [0.2, 29.1, false], [2.1, 31.2, false], [3.5, 31.3, false], [1.5, 33, false], [8, 32.9, false],
 ]
+// The striped mast at the corner by the river, from the same photograph: place and height of the top.
+export const mast = { x: 24.7, z: 37.9, top: 6.9 } as const
 export const tubs: readonly { x: number; z: number; kind: 'laurel' | 'cone' | 'bush'; h: number; r: number }[] = [
   { x: 13.2, z: 20.74, kind: 'laurel', h: 2.35, r: 0.58 },
   { x: 12.95, z: 23.75, kind: 'cone', h: 3, r: 0.55 },
@@ -241,7 +247,7 @@ export function autricheHit(x: number, z: number, pad: number) {
   // Posts and rails of the portico, then the parapets of the terrace.
   for (const p of portico.posts) if (box(p - 0.15, p + 0.15, -3.55, -3.25)) return true
   for (const p of [porticoSteps[2].l, porticoSteps[2].r]) if (box(p - 0.05, p + 0.05, -2.75, 0)) return true
-  if (onTerrace(x, z)) for (const [a, b] of tables) if (Math.hypot(x - a, z - b) < 0.42 + pad) return true
+  for (const [a, b] of tables) if (Math.hypot(x - a, z - b) < 0.42 + pad) return true
   for (const t of tubs) if (Math.hypot(x - t.x, z - t.z) < (t.kind === 'bush' ? 0.8 * t.r : 0.26) + pad) return true
   const { l, r, s, n } = terrace
   if (box(l - 0.1, l + 0.12, n, s) || box(l, r, s - 0.1, s + 0.1) || box(r - 0.1, r + 0.1, 34.9, s)) return true

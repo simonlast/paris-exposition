@@ -236,7 +236,7 @@ function place(
       finish:
         key === 'pane'
           ? glazing
-          : key === 'quay'
+          : key === 'quay' || key.startsWith('quay:')
             ? quay
             : key === 'flag' || key.startsWith('relief:flag-')
               ? flags
@@ -312,6 +312,10 @@ export function quayBox(
   ry = 0,
 ) {
   place('quay', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c, 0, -ry * rad)
+}
+// Quay stone of any other shape, in the axes of the current group.
+export function quayForm(name: string, make: () => T.BufferGeometry, c: number) {
+  place('quay:' + name, make, 0, 0, 0, 1, 1, 1, c)
 }
 // One stone of a pavement. Leave a few millimetres between neighbours. A
 // relief whose name begins 'flag-' is drawn in the same stone.
