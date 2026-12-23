@@ -1,0 +1,20 @@
+# Mirrors wait until the shapes have come
+
+23 December 2026 · Renderer
+
+- **Found.** Right after arriving at the esplanade the new way took 55 ms a frame, no less than today's 52.5. Of
+  that, 10 to 12 ms went into drawing shop windows again. `mirrorsLate` in `src/marquetry/joined.ts` asked for it
+  every 120 frames as long as shapes came, and each time all windows in sight count as stale. They are drawn one or
+  two a frame, so there was never an end to it. Whoever walks is always in that state.
+
+## Worked
+
+- While shapes are on their way the windows keep their picture, for 900 frames at most, and are drawn again once all
+  have come. What was drawn in the meantime is remembered as owed, since the view that knows what it lacked is let go
+  after 200 frames. Where a list was cut short, so that there are holes, it is still drawn again after 3 frames.
+  A visitor who walks gets new pictures of the windows by walking, as before.
+
+## Open
+
+- The time on the Mac mini.
+- What one such mirror costs in the page's own code, 10 to 12 ms, is a matter of its own.

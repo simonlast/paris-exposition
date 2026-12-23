@@ -2291,7 +2291,8 @@ export function joinParts(
   // When the sun's view was last drawn again, and how often in a row.
   let recastAt = 0,
     recasts = 0,
-    mirroredAt = 0
+    mirroredAt = 0,
+    owed = false
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -2511,15 +2512,20 @@ export function joinParts(
      * come. Asked once a frame. Its picture stays while the eye rests.
      */
     mirrorsLate() {
-      let short = false,
-        came = false
+      let short = false
+      const waits = !!store?.waits()
       for (const { seen, used } of views?.others.values() ?? []) {
         if (frames - used > 200) continue
         short ||= seen.told.short
-        came ||= behindOf(seen.told)
+        // What was drawn meanwhile may lack something, and its view is let go before all is there.
+        owed ||= behindOf(seen.told) || (waits && frames - used < 2)
       }
-      if (!short && !came) return false
-      if (frames - mirroredAt < (short ? 3 : store!.waits() || store!.crowded() ? 120 : 30)) return false
+      if (!short && !owed) return false
+      // While shapes are on their way there is always something finer, and to draw every mirror
+      // in sight again takes longer than any short pause. So that waits until they are there.
+      const pause = short ? 3 : waits ? 900 : store!.crowded() ? 120 : 30
+      if (frames - mirroredAt < pause) return false
+      owed = waits
       mirroredAt = frames
       for (const { seen } of views!.others.values()) Object.assign(seen.told, { short: false, came: 0 })
       return true
