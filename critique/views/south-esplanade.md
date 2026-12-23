@@ -3184,7 +3184,19 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 5. The scale relief on the urns looks stamped and is stronger than in the photograph; the scrolls are faceted
 6. The bronze on the post is brassy and upright; the photograph's leans forward
 
-**Next:** The road is flat and blank.
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 2 · planting 1.5 · light 2 · beauty 2
+
+1. Beige on beige: sunlit and shaded stone are too close, under a dull mauve sky
+2. The bushes are taller and more continuous than in the photograph, and cover the sign and part of the steps
+3. The ground is one even speckle without wear
+4. The veins of the marble are repeated worms, and the lining of the arches is flat salmon
+5. The bronzes are waxy with simple folds
+6. The scrolls of the urns show facets
+7. The blue flag behind the urns is gone, its mast shortened
+
+**Next:** Sunlit and shaded stone are too close, under a dull sky.
 
 ## A45549S
 

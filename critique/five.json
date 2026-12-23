@@ -596,6 +596,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "one beige tone and orange undersides of the arches"
+      },
+      "A45583S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "waxy bronzes and beige on beige"
       }
     }
   }
