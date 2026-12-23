@@ -60,7 +60,7 @@ Simon, 23 December 2026: "Once the render is shown to fully work and it's clearl
 3. Every comparison photograph drawn both ways (`proof.mjs twins --photos=`), each view settled first. Every sheet where a patch differs by more than 0.02 goes to a blind judge, who may not find a loss in any. The set has to include foliage, water and its mirror, shop glass, stained glass, interiors, statues, lettering and the view straight down.
 4. No warning from the card at any of them. One refused pipeline blackens the whole frame.
 5. The checks of a release pass with it switched on: walking, the archive, resizing, a hidden page that comes back.
-6. A browser without WebGPU, or a card that is lost, gets today's renderer without the visitor doing anything.
+6. When the card is lost, Marquetry starts again by itself where the visitor stood. A browser without WebGPU shows a short, plain message. There is no fallback to today's renderer, since old devices don't matter here.
 
 **Clearly faster**, from at least eight visits a side on two hosted Macs
 
