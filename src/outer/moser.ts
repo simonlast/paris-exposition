@@ -321,7 +321,7 @@ function convexCut(line: readonly Point[]) {
     return [n, p[0] * n[0] + p[1] * n[1]]
   })
 }
-function slabs(f: Form, line: readonly Point[], deep: number, long: number, low: number, thick: number, joint: number, free: (x: number, z: number, middle: boolean) => boolean = () => true) {
+export function slabs(f: Form, line: readonly Point[], deep: number, long: number, low: number, thick: number, joint: number, free: (x: number, z: number, middle: boolean) => boolean = () => true) {
   const edges = convexCut(line)
   for (const { poly, cut } of cells(line, deep, long, () => f.random())) {
     let p = poly
@@ -543,8 +543,16 @@ function banks() {
     }
   grow('rhododendron', open)
   grow('rhododendronGreen', green)
-  // Evergreens close the bank behind.
-  for (const [x, z, q, h] of [[6.2, -11, 1.2, 2.2], [8.6, -9.4, 1.2, 2.4], [11.4, -9.2, 1.1, 2.2], [14.2, -8.6, 1.2, 2.2], [17.6, -7.8, 1.1, 2.0], [20.8, -7.0, 1.0, 1.9], [24, -6.3, 1, 2.0]]) bush(x, z, q, h, rise(x, z))
+  // Dark evergreens close the bank behind, a head higher than the flowers.
+  const dark: Parameters<typeof grow>[1] = []
+  for (const [x, z, q, size] of [[6, -9.7, 0.9, 1.75], [8.2, -8.7, 1, 1.9], [10.2, -7.8, 1, 1.9], [12.2, -7.1, 1, 1.8], [14.2, -6.3, 0.9, 1.65], [16, -5.6, 0.7, 1.4]])
+    for (let i = 0; i < 9; i++) {
+      const [a, o] = [i * 2.39996 + r(), q * Math.sqrt((i + 0.3) / 9)]
+      const [px, pz] = [x + o * Math.cos(a), z + o * Math.sin(a)]
+      const s = size * (0.8 + 0.3 * r())
+      dark.push({ x: px, y: rise(px, pz) - 0.05, z: pz, size: s, height: s * (1 + 0.2 * r()), turn: 6.3 * r(), tilt: new Vector3(0.2 * Math.cos(a), 1, 0.2 * Math.sin(a)).normalize() })
+    }
+  grow('rhododendronGreen', dark)
 }
 function border() {
   marigolds.forEach((line, k) => {

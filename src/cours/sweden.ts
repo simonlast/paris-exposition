@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { CatmullRomCurve3, Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
 import { Form, type XYZ } from './form.ts'
 import { flashing, ribbedRoof } from './roof.ts'
@@ -21,9 +21,12 @@ export const sweden = {
 // West, east, north and south edges of the grass.
 const verge = sweden.paving.half + 0.02
 export const lawns: [number, number, number, number][] = [
-  [-10.5, -verge, -2.2, 20.9],
-  [verge, 9.72, 1.3, 17.3],
-  [verge, 8.5, -2, 1.3],
+  // Clear of the pier and of the steps, or blades of grass stand on the treads.
+  [-10.5, -5.5, -2.7, 1.85],
+  [-10.5, -verge, 1.85, 20.9],
+  [verge, 9.72, 1.85, 17.3],
+  [5.5, 8.5, -2, 1.85],
+  [5.1, 5.6, 0.02, 1.85],
   [-verge, verge, sweden.paving.far + 0.02, 20.9],
   [verge, 11, 19.2, 20.9],
   // Outside the box edging, down to the path between the two pavilions. A45526.
@@ -40,14 +43,15 @@ const white = 0xf2f1ec,
 // Twelve broad, shallow flutes, counted from their widths in A45526 and A45691.
 function fluted(f: Form, x: number, z: number, section: number[][]) {
   const flutes = 12,
-    cut = [0, 0.02, 0.027, 0.02]
+    cut = [0, 0, 0, 0.015, 0.025, 0.027, 0.025, 0.015],
+    n = flutes * cut.length
   const at = (i: number, [y, r]: number[]): XYZ => {
-    const a = (i * 2 * Math.PI) / (flutes * 4)
-    const q = r - cut[i % 4] * (r / 0.26)
+    const a = (i * 2 * Math.PI) / n
+    const q = r - cut[i % cut.length] * (r / 0.26)
     return [x + q * Math.sin(a), y, z + q * Math.cos(a)]
   }
   for (let j = 1; j < section.length; j++)
-    for (let i = 0; i < flutes * 4; i++)
+    for (let i = 0; i < n; i++)
       f.quad(at(i, section[j - 1]), at(i + 1, section[j - 1]), at(i + 1, section[j]), at(i, section[j]))
 }
 // A curved recess bites into each long side. Its chord and depth come from the
@@ -65,6 +69,7 @@ const cut = (z: number) => {
   return d > 0 ? bite.x - Math.sqrt(d) : Infinity
 }
 const crown = sweden.wall + 0.88
+export const riverLanding = { x: -7.4, near: -3.3, far: -9.2, top: -0.2, lamp: [-4.72, -7.4] } as const
 function exedra(f: Form, s: number) {
   const { landing: g, half } = sweden
   const n = 30
@@ -98,16 +103,34 @@ function exedra(f: Form, s: number) {
   }
   f.use('stone', stone)
   if (s < 0) {
-    // The river side lies at ground level, with one fluted lamp by the wall.
-    f.box(-half + 0.75, -g, bite.z, 2.3, 0.05, bay.from - bay.to - 0.02)
-    const [x, z] = [-half - 0.55, bay.to + 0.42]
+    // A pale landing runs out from the recess on the river side, one step above the lawn, with
+    // one fluted lamp in the hollow and low iron hoops along its foot. The left edge of A45691
+    // shows them; it does not show how far they reach, which is inferred.
+    const { x: end, near, far, top } = riverLanding
+    const [middle, wide] = [(-half - 0.02 + end) / 2, -half - 0.02 - end]
+    f.box(middle, top - 0.06, (near + far) / 2, wide, 0.06, near - far, 0.012)
+    f.use('stone', band)
+    f.box(middle, -g, (near + far) / 2, wide - 0.03, g + top - 0.06, near - far - 0.03)
+    f.use('stone', stone)
+    f.box(-half + 1, -g, bite.z, 2.04, g + top, bay.from - bay.to - 0.02)
+    f.use('metal', iron)
+    for (let x = -half - 0.12; x > end - 0.1; x -= 0.31) {
+      const hoop: XYZ[] = [[x, -g, near + 0.5]]
+      for (let i = 0; i <= 12; i++) {
+        const a = (i / 12) * Math.PI
+        hoop.push([x - 0.23 + 0.23 * Math.cos(a), top - 0.07 + 0.23 * Math.sin(a), near + 0.5])
+      }
+      hoop.push([x - 0.46, -g, near + 0.5])
+      f.tube(hoop, 0.011, 5)
+    }
+    const [x, z, foot] = [...riverLanding.lamp, top]
     f.use('plaster', white)
     f.lathe(
       x,
       z,
       [
-        [-g, 0.2],
-        [0.3, 0.17],
+        [foot, 0.2],
+        [foot + 0.8, 0.17],
         [1.75, 0.14],
         [1.75, 0],
       ],
@@ -312,6 +335,53 @@ function roof(f: Form) {
   f.use('plaster', 0xf0f1ee)
   for (let i = 0; i < 7; i++) f.box(-0.4 + (i - 3) * 0.56, y + 0.54, -19.6, 0.53, 0.03, 1.1)
 }
+// One plain slab rolled under at both ends into an open scroll, its face a little sunk in a
+// raised rim. The roll narrows towards its middle. A45691 at 2000 pixels.
+function capital(f: Form, top: number) {
+  const [r, c, deep] = [0.172, 0.288, 0.32]
+  const side: [number, number][] = []
+  for (let i = 0; i <= 22; i++) {
+    const a = Math.PI / 2 - (i * Math.PI * 1.03) / 22
+    side.push([c + r * Math.cos(a), -r + r * Math.sin(a)])
+  }
+  // The thin lip, then the hollow inside the scroll and the underside of the slab.
+  side.push([0.27, -0.33], [0.292, -0.313], [0.312, -0.288], [0.321, -0.26], [0.317, -0.232])
+  side.push([0.302, -0.21], [0.28, -0.197], [0.25, -0.193])
+  const outline = [...side, ...side.map(([u, y]): [number, number] => [-u, y]).reverse()]
+  const n = outline.length
+  const normal = (i: number) => {
+    const [a, b] = [outline[(i + n - 1) % n], outline[(i + 1) % n]]
+    return new Vector3(a[1] - b[1], b[0] - a[0], 0).normalize()
+  }
+  const waist = (t: number) => 1 - t * t
+  const at = (i: number, t: number): XYZ => [
+    outline[i][0] * (1 - 0.09 * waist(t)),
+    top + outline[i][1] * (1 - 0.14 * waist(t)),
+    deep * t,
+  ]
+  const lengths = 8
+  for (let k = 0; k < lengths; k++)
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n
+      const [t, T] = [(2 * k) / lengths - 1, (2 * k + 2) / lengths - 1]
+      const [a, b] = [normal(i), normal(j)]
+      f.tri(at(i, t), at(j, T), at(j, t), [a, b, b])
+      f.tri(at(i, t), at(i, T), at(j, T), [a, a, b])
+    }
+  for (const turn of [0, 180])
+    f.at(0, 0, 0, turn, () => {
+      f.slab(
+        outline.map(([u, y]) => [u, top + y]),
+        deep - 0.012,
+        0,
+      )
+      f.tube(
+        [...outline, outline[0]].map(([u, y]): XYZ => [u * 0.98, top - 0.004 + y * 0.98, deep - 0.003]),
+        0.013,
+        6,
+      )
+    })
+}
 function portico(f: Form) {
   const { half, landing: g, wall, back, length } = sweden
   const pier = 0.69
@@ -330,21 +400,36 @@ function portico(f: Form) {
   f.box(0, wall - 0.1, (to - length) / 2 - 0.05, 2 * half - 0.04, 0.16, length + to - 0.1, 0.02)
   f.box(0, wall + 0.05, (to - length) / 2 - 0.09, 2 * half + 0.1, 0.14, length + to - 0.02, 0.02)
   f.box(0, -g, (back + from) / 2 - 0.1, 2 * half - 0.3, 0.6, 0.4)
-  // Blue recess with its doorway cut through.
+  // Blue recess, its back in one piece round the doorway. The side walls stand back behind the
+  // piers: in A45691 the pier throws a strip of shade on the one, and the corners of A45691 and
+  // A45526 both fall 4.92 from the axis.
   f.use('plaster', blue)
+  const hollow = 4.92
+  f.slab(
+    [
+      [-hollow, 0.22],
+      [-door, 0.22],
+      [-door, high],
+      [door, high],
+      [door, 0.22],
+      [hollow, 0.22],
+      [hollow, wall],
+      [-hollow, wall],
+    ],
+    back - 0.3,
+    0.3,
+  )
   for (const s of [-1, 1]) {
-    f.box((s * (half - pier + door)) / 2, 0.22, back - 0.15, half - pier - door, wall - 0.22, 0.3)
-    f.quad(
-      s < 0 ? [-half + pier, 0.22, -0.7] : [half - pier, 0.22, back],
-      s < 0 ? [-half + pier, 0.22, back] : [half - pier, 0.22, -0.7],
-      s < 0 ? [-half + pier, wall, back] : [half - pier, wall, -0.7],
-      s < 0 ? [-half + pier, wall, -0.7] : [half - pier, wall, back],
-    )
+    const x = s * hollow
+    const [near, far] = s < 0 ? [-0.7, back] : [back, -0.7]
+    f.quad([x, 0.22, near], [x, 0.22, far], [x, wall, far], [x, wall, near])
   }
-  f.box(0, high, back - 0.15, 2 * door, wall - high, 0.3)
   f.use('stone', band)
-  for (const s of [-1, 1])
-    f.box((s * (half - pier + door + 0.2)) / 2, 0, back - 0.14, half - pier - door - 0.2, 0.22, 0.3)
+  for (const s of [-1, 1]) {
+    const [from, to] = [door + 0.2, hollow]
+    f.box((s * (from + to)) / 2, 0, back - 0.14, to - from, 0.22, 0.3)
+    f.box(s * (hollow + 0.04), 0, (back - 0.7) / 2, 0.1, 0.22, -back - 0.7)
+  }
   // Square piers and the long side walls.
   for (const s of [-1, 1]) {
     f.use('plaster', white)
@@ -369,6 +454,9 @@ function portico(f: Form) {
   f.use('plaster', white)
   f.box(0, wall, (back - 0.1) / 2, 2 * half, 0.14, -back + 0.1)
   f.box(0, wall - 0.12, -0.3, 2 * half, 0.2, 0.6, 0.01)
+  // Behind the beam the ceiling has the blue of the wall: in A45691 no edge parts the two.
+  f.use('plaster', blue)
+  f.box(0, wall - 0.03, (back - 0.6) / 2, 2 * hollow, 0.04, -back - 0.6)
   f.use('plaster', 0xd8d8d6)
   f.box(0, wall + 0.12, -1.15, 2 * half + 1.1, 0.05, 3.3)
   roof(f)
@@ -381,36 +469,9 @@ function portico(f: Form) {
       [0, 0.268],
       [2.4, 0.266],
       [5.2, 0.252],
-      [6.56, 0.242],
+      [6.62, 0.242],
     ])
-    // The capital is one plain slab rolled under at both ends, with a thin raised rim.
-    const [reach, r, top] = [0.46, 0.172, 6.75]
-    const profile: [number, number][] = []
-    const c = reach - r
-    for (let i = 0; i <= 14; i++) {
-      const a = Math.PI / 2 - (i * Math.PI * 1.02) / 14
-      profile.push([c + r * Math.cos(a), top - r + r * Math.sin(a)])
-    }
-    // The lip turns up again inside, beside the shaft.
-    profile.push([0.262, top - 0.325], [0.255, top - 0.29], [0.262, top - 0.235], [0.248, top - 0.2])
-    const whole = [...profile, ...profile.map(([u, y]): [number, number] => [-u, y]).reverse()]
-    f.slab(
-      whole.map(([u, y]) => [x + u, y]),
-      z - 0.32,
-      0.64,
-      [],
-      true,
-    )
-    for (const end of [-1, 1])
-      f.tube(
-        [...whole, whole[0]].map(([u, y]): XYZ => [
-          x + u * 0.985,
-          top - (top - y) * 0.985 - 0.003,
-          z + end * 0.32,
-        ]),
-        0.011,
-        5,
-      )
+    f.at(x, 0, z, 0, () => capital(f, 6.75))
   }
   // Doorway in its white surround with both leaves shut, three panes to a leaf
   // (A45526). A45691 has it open on a dark hall that no photograph shows.
@@ -882,35 +943,47 @@ function dressing(f: Form) {
       flower(a + 0.86, 0.8, 0.058)
       flower(a + 0.98, 0.52, 0.045)
     }
-    // Black funnel lamps on white posts against the side walls.
-    const X = s * 4.36
+    // Black funnel lamps on white posts, each with two small hooks on its rim. Placed where the
+    // lines of sight of A45526 and A45691 cross.
+    const [X, Z] = [s * 4.6, -1.44]
     f.use('plaster', white)
+    f.box(X, 0, Z, 0.42, 0.045, 0.42, 0.006)
     f.lathe(
       X,
-      -1.55,
+      Z,
       [
-        [0, 0.1],
-        [0.05, 0.1],
-        [0.05, 0.072],
-        [1.92, 0.066],
-        [1.92, 0],
+        [0.045, 0.108],
+        [1.8, 0.078],
+        [1.8, 0],
       ],
-      16,
+      24,
     )
     f.use('metal', iron)
     f.lathe(
       X,
-      -1.55,
+      Z,
       [
-        [1.92, 0.035],
-        [1.99, 0.04],
-        [2.27, 0.29],
-        [2.31, 0.3],
-        [2.31, 0.26],
-        [2.05, 0],
-      ],
-      24,
+        [1.79, 0.085],
+        [1.79, 0.096],
+        [1.86, 0.096],
+        [1.86, 0.07],
+        [2.27, 0.31],
+        [2.285, 0.31],
+        [2.285, 0.29],
+        [1.95, 0],
+      ].flatMap((point) => [point, point]),
+      32,
     )
+    for (const side of [-1, 1])
+      f.tube(
+        Array.from({ length: 13 }, (_, i): XYZ => {
+          const a = -1.4 + (i / 12) * 4.4
+          return [X + side * (0.19 - 0.03 * Math.cos(a)), 2.35 + 0.035 * Math.sin(a), Z]
+        }),
+        0.011,
+        6,
+      )
+    for (const side of [-1, 1]) f.bar([X + side * 0.185, 2.27, Z], [X + side * 0.185, 2.32, Z], 0.02)
   }
 }
 
@@ -973,8 +1046,83 @@ export function ironPot(f: Form, x: number, y: number, z: number) {
 }
 // Clipped box in a moulded terracotta tub, with a rolled lip, a scalloped cord and a
 // small scrolled tree on each side. A45526 shows it 5 m from the camera.
+// Turn round the tub and height of each point of a roll.
+const tubRelief: [number, [number, number][]][] = [
+  [
+    0.021,
+    [
+      [0, 0.08],
+      [0.02, 0.2],
+      [-0.02, 0.32],
+      [0.02, 0.44],
+      [0, 0.49],
+    ],
+  ],
+  [
+    0.019,
+    [
+      [0, 0.36],
+      [-0.11, 0.445],
+      [-0.2, 0.457],
+      [-0.3, 0.443],
+      [-0.33, 0.415],
+      [-0.26, 0.392],
+      [-0.17, 0.39],
+    ],
+  ],
+  [
+    0.019,
+    [
+      [0, 0.33],
+      [0.03, 0.39],
+      [0.09, 0.43],
+      [0.22, 0.45],
+      [0.35, 0.468],
+    ],
+  ],
+  [
+    0.017,
+    [
+      [0.24, 0.398],
+      [0.3, 0.402],
+      [0.38, 0.396],
+    ],
+  ],
+  [
+    0.019,
+    [
+      [0, 0.24],
+      [-0.06, 0.31],
+      [-0.19, 0.33],
+      [-0.31, 0.32],
+      [-0.34, 0.29],
+      [-0.27, 0.264],
+      [-0.19, 0.262],
+    ],
+  ],
+  [
+    0.019,
+    [
+      [0, 0.21],
+      [0.08, 0.295],
+      [0.16, 0.316],
+      [0.27, 0.322],
+      [0.4, 0.325],
+    ],
+  ],
+  [
+    0.019,
+    [
+      [-0.06, 0.225],
+      [0.05, 0.235],
+      [0.16, 0.21],
+      [0.25, 0.19],
+      [0.36, 0.183],
+    ],
+  ],
+]
 export function tub(f: Form, x: number, y: number, z: number) {
-  f.use('stone', 0x4c3c33)
+  f.use('stone', 0x3a302a)
   f.lathe(
     x,
     z,
@@ -996,42 +1144,34 @@ export function tub(f: Form, x: number, y: number, z: number) {
     ].map(([h, r]) => [y + h, r]),
     48,
   )
-  const on = (a: number, h: number): XYZ => {
-    const r = 0.252 + h * 0.123
+  // Low relief, pressed on by hand: each roll lies more than half inside the wall. Cord, stem
+  // and branches are read off A45526 at 2000 pixels. The sides nobody sees repeat the front.
+  const on = (a: number, h: number, sunk: number): XYZ => {
+    const r = 0.252 + h * 0.123 - sunk
     return [x + r * Math.sin(a), y + h, z + r * Math.cos(a)]
   }
   const scallops = 28,
     cord: XYZ[] = []
-  for (let i = 0; i <= scallops * 5; i++)
+  for (let i = 0; i <= scallops * 6; i++)
     cord.push(
-      on((i * 2 * Math.PI) / (scallops * 5), 0.545 - 0.024 * Math.abs(Math.sin((i * Math.PI) / 5))),
+      on(
+        (i * 2 * Math.PI) / (scallops * 6),
+        0.522 + 0.022 * Math.abs(Math.sin((i * Math.PI) / 6)),
+        0.007,
+      ),
     )
-  f.tube(cord, 0.011, 6)
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2 + 0.15
-    const stem: XYZ[] = []
-    for (let k = 0; k <= 8; k++) stem.push(on(a + 0.03 * Math.sin(k * 0.8), 0.12 + k * 0.043))
-    f.tube(stem, (t) => 0.017 - 0.006 * t, 6)
-    for (const [h, s, wide] of [
-      [0.17, 1, 0.3],
-      [0.21, -1, 0.29],
-      [0.29, 1, 0.27],
-      [0.33, -1, 0.25],
-      [0.41, 1, 0.2],
-      [0.43, -1, 0.18],
-    ]) {
-      // Each branch leaves the stem, rises and rolls in at its tip.
-      const curl: XYZ[] = []
-      for (let k = 0; k <= 12; k++) {
-        const t = k / 12,
-          turn = Math.max(0, t - 0.55) * 8.5,
-          u = t < 0.55 ? t / 0.55 : 1 + 0.18 * Math.sin(turn),
-          v = t < 0.55 ? 0.045 * (t / 0.55) ** 2 : 0.045 + 0.022 * (1 - Math.cos(turn))
-        curl.push(on(a + s * wide * u, h + v))
-      }
-      f.tube(curl, (t) => 0.018 - 0.007 * t, 6)
+  f.tube(cord, 0.013, 8)
+  for (let i = 0; i < 4; i++)
+    for (const [thick, line] of tubRelief) {
+      const curve = new CatmullRomCurve3(line.map(([a, h]) => new Vector3(a, h, 0)))
+      const count = 6 * (line.length - 1)
+      const roll = curve.getPoints(count).map((p, k) => {
+        // The tips sink away into the wall.
+        const tip = Math.min(1, (4 * Math.min(k, count - k)) / count)
+        return on((i * Math.PI) / 2 + 0.05 + p.x, p.y, thick * (1.05 - 0.6 * tip))
+      })
+      f.tube(roll, thick, 8)
     }
-  }
 }
 export const swedishTubs = [
   [5.24, 21.65],
@@ -1071,6 +1211,9 @@ function forecourt(f: Form) {
   const course = (y: number, h: number, w: number, back: number, front: number) => {
     const [left, right, nose] = [-0.2 - w / 2, -0.2 + w / 2, 0.042]
     const depth = front - back
+    // Solid behind the risers, so that nothing dark shows under the treads from the side.
+    f.use('stone', 0x9b9790)
+    f.box((left + right) / 2, y, (back + front - 0.3) / 2, w - 0.006, h - nose, depth - 0.3)
     for (let x = left; x < right - 0.01;) {
       const long = right - x < 1.7 ? right - x : 0.85 + 0.75 * f.random()
       f.use('stone', 0x9b9790, f.vary(0.12))
@@ -1101,7 +1244,7 @@ function forecourt(f: Form) {
     course(g + (steps - i) * h, h, 9.05 + i * 0.36, i ? front - 0.6 : -0.25, front)
   }
   // Floor of the porch.
-  const [wide, rows, across] = [2 * (sweden.half - 0.7), 2, 9]
+  const [wide, rows, across] = [9.86, 2, 9]
   for (let i = 0; i < rows; i++)
     for (let k = 0; k < across; k++) {
       f.use('stone', 0xcbc8c1, f.vary(0.08))
@@ -1128,7 +1271,8 @@ function forecourt(f: Form) {
   f.box(ux, top - 0.02, uz, 1.42, 0.2, 2.2, 0.018)
   // Cast in dark iron with all but no rust. Every outline is read off A45526 at 2000 pixels.
   f.at(ux, top + 0.18, uz, 0, () => {
-    f.use('metal', weathered)
+    // Bare cast iron, weathered dull: it takes the grain of stone and none of the shine of metal.
+    f.use('stone', weathered)
     f.box(0, 0, 0, 0.74, 0.135, 0.74, 0.006)
     f.box(0, 0.135, 0, 0.715, 0.022, 0.715, 0.008)
     f.box(0, 0.157, 0, 0.7, 0.018, 0.7, 0.007)

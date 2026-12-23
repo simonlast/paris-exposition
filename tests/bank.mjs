@@ -1,7 +1,7 @@
 import { riverBehindBank, waterLevel } from '../src/renderer/riverCamera.ts'
 import { landEast, landWest, southTurn, waterPlane } from '../src/bridgeSurvey.ts'
 import { court } from '../src/south/gardenSites.ts'
-import { farBank, invalidesRoad } from '../src/model.ts'
+import { farBank, invalidesRoad, westApron } from '../src/model.ts'
 import assert from 'node:assert/strict'
 import { overLine } from '../src/outer/quayLinePlan.ts'
 import { well as moserWell } from '../src/outer/moserPlan.ts'
@@ -14,7 +14,7 @@ export function checkBankShadows(scene, openings) {
     // The low platform runs on under the terraces of Japan and Austria.
     [-216, 108.3],
     // The low quay runs on past plots 54 and 53 to the bend by the Concorde.
-    [-180, 340],
+    [westApron.start, 340],
     // The low quay of the right bank runs from West Africa to the Pont des Invalides.
     [-850, -252],
   ])

@@ -82,6 +82,33 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 5. The boat at the quay has a blank white stern without its window, the small white boat is missing, and the hedge is a row of identical pale tufts.
 6. The dark reflection in the river ends in a hard vertical edge, and the far water is stippled.
 
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Horses on the columns look like polished wax, in bright orange gold; the photograph's are pale and finely cut
+2. The column stone is one tone and its trophies are crude
+3. The broad trees behind the left and middle shops are missing, so bare sky shows
+4. The tree at the right hides most of the building there, and a pale hedge stands on the quay that the photograph does not show
+5. The second rusticated arch and the stone below the near column are a plain sloping wall
+6. The painted picture beside the column is a blank tan panel
+7. Chairs and parasols on the quay are clones, hulls are smooth
+8. The water repeats its ripples and shimmers in dots far off
+9. Two orange balls hang on the mast
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 1.5
+
+1. The same striped curtain hangs in nearly every shop; the photograph shows dark glass and displays
+2. A large chestnut at the right hides half of the front of the house on the quay, with flat leaf cards; the photograph has no tree there
+3. The sky is almost a flat white patch, with less cloud than before
+4. A pale slab lies under the great arch
+5. The winged horses are waxy, and the trophies on the shafts thin as stencils
+6. Bright hedge on the quay that the photograph does not show, and parasols all alike
+7. Ripples far off are stippled, as if combed
+8. An arched blue window on the bridge, where the photograph has a small dark opening
+
 **Next:** The columns are smooth cream. The photograph shows dark, rough stone all over.
 
 ## A73765X
@@ -385,6 +412,94 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 9. The boat hull is one flat blue with no planks or wear.
 
 **Next:** The tent is stiff as card and bleached. The photograph shows seams, sag and a scalloped fringe.
+
+## A48037S
+
+**Amusement park · the front from the bridge** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A48037S.webp" width="300" alt="Photograph A48037S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 3 · beauty 3
+
+1. The whole pale front stands in dead charcoal shade under a bright blue sky, two to three stops too dark; the photograph's plaster is luminous cream
+2. The plastered hill at the left is one smooth brown-black sheet with flat black openings; the photograph has pale patched cement with cracks, seams and trowel marks, and deep recesses
+3. The pierced panels are shallow and melt together below; the photograph has separate roses and stalks over dark voids
+4. The rubble bank is round pebbles on a flat face and the squared quay smeared with blurred stains; the photograph has a broken, irregular bank and pale, chipped courses
+5. Two ribbed vaults stand side by side and tall crowns rise above the roofs; the photograph has one large vault and only low, faint trees
+6. Balusters are thin flat strips; the photograph has stout posts with depth
+7. The river mirrors neither wall nor fence
+8. A pale block intrudes at the bottom left
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | shallow, melted panels |
+| 02 | fail | fail | pebbles on a flat wall, strip balusters |
+| 03 | fail | fail | smeared quay wall |
+| 04 | fail | fail | two vaults, tall crowns |
+| 05 | fail | fail | smooth dark sheet with black openings |
+| 06 | fail | fail | tall wall, no reflection |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The Eiffel Tower stands crisp against a blank white sky. The plate has it as a faint shape in warm mist
+2. The fan carving over the bays is soft and swollen, and the plaster is one clean mauve white
+3. The rubble of the quay looks printed, with a smeared top, and the wall is too tall and sheer
+4. The dark space under the deck is a milky brown and does not deepen inward
+5. Ragged, saw-toothed boards hang under the landing of the stairs
+6. The cracks of the vault look drawn with a pen, and a pale block is cut off at the lower left
+
+**Next:** The mist is grey where the plate is sepia. The hour is a guess.
+
+## A73796X
+
+**Amusement park · the front and the stairs** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A73796X.webp" width="300" alt="Photograph A73796X"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 3 · beauty 2.5
+
+1. The pale front stands in dead grey shade under a bright sky, about two and a half stops too dark, like an unlit model
+2. The Trocadéro is a plain dome between two smooth, cone-capped posts; the photograph has a broad palace with two ornate, open-topped towers
+3. The quay wall is dark and smeared with faint joints; the photograph has pale, chipped courses and a worn lip
+4. Solid boxes of planks stand behind every slender tower; the photograph shows open frames behind some and nothing behind others
+5. A second large vault stands left of the great one, where the photograph has low roofs
+6. The pierced fans are shallow relief with ragged slots and the scrolls small tubes; the photograph has deep, crisp openwork and large open volutes
+7. The screen at the head of the stairs ends in the air over crossed posts; the photograph has a tall slatted screen down to the quay
+8. A tree of separate, pasted sprays hides the roofs beside the Eiffel Tower
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | melted fans, tube scrolls |
+| 02 | fail | fail | thick X lattice, thin even struts |
+| 03 | fail | fail | landing panel ends in the air |
+| 04 | fail | fail | plank boxes, second vault |
+| 05 | fail | fail | pasted leaf sprays |
+| 06 | fail | fail | tall dark smeared wall |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The plaster is over-smooth, and the fan carving waxy with a bluish sheen
+2. The dark space under the deck is a milky brown wall with thin, even struts
+3. The boards at the stairs end in a ragged comb, and the masonry of the quay looks new, without the stains of the plate
+4. The Eiffel Tower is too crisp and dark for the haze
+5. The slats of the balustrade are clean, with gaps. The plate has weathered, nearly closed boarding
+6. The sky is nearly blank
+
+**Next:** The mist is grey where the plate is sepia. The hour is a guess.
 
 ## 751
 

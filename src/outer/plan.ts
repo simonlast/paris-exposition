@@ -41,6 +41,7 @@ import { danemarkHit } from './danemarkPlan.ts'
 import { greceHit } from './grecePlan.ts'
 import { japonHit } from './japonPlan.ts'
 import { moranceHit, origin as morance } from './morancePlan.ts'
+import { origin as ploquin, ploquinHit } from './ploquinPlan.ts'
 import { moserHit, origin as moser, rise as moserRise, trunks as moserTrunks } from './moserPlan.ts'
 import { origin as rouxSpitz, rouxSpitzHit } from './rouxSpitzPlan.ts'
 import { suisseHit } from './suissePlan.ts'
@@ -83,6 +84,8 @@ export const outer = {
   Morancé: morance,
   // The garden of the nurserymen Moser beside it, number 43 of the same plan.
   Moser: moser,
+  // The garden by Ploquin between the club and the Ville de Paris, on the axis of the club.
+  Ploquin: ploquin,
   // The stepped fountain at the end of its axis, R48.
   'Roux-Spitz': rouxSpitz,
   // The railway in its cutting on the quay d'Orsay, west of the Pont des Invalides.
@@ -173,6 +176,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '94b': 'Ville de Paris',
   '96': 'Morancé',
   '43m': 'Moser',
+  '97b': 'Ploquin',
   '95': 'Roux-Spitz',
   '97': 'Club',
   '106': 'Tourisme',
@@ -282,6 +286,12 @@ export const bretagne = {
     parapet: { end: -21.26, deep: 0.4, top: 1.77, cross: 1.7 },
   },
   sign: { x: -17.55, arm: 4.63 },
+  // Low netting round the turf, on the road and on the village street (A47993, A48000). Neither
+  // plate shows the far end on the road.
+  fences: {
+    road: [[8.5, 2.46], [10.8, 2.66], [13.8, 2.66], [16.43, 2.56], [18.26, 0.93], [19.21, -2], [19.16, -7.46], [17.2, -7.46]],
+    street: [[-0.08, -0.29], [-0.95, 0.18], [-1.54, 0.1], [-1.82, -0.48], [-1.8, -8], [-1.74, -14.56], [-0.08, -14.68]],
+  } as Record<'road' | 'street', [number, number][]>,
 }
 // The farm of Berry and Nivernais: the fence along the avenue with its two gates, and the
 // posts of the cart sheds. Lengths in its own frame, see src/outer/berry.ts.
@@ -386,6 +396,16 @@ export const passages = [
   }),
 ]
 
+// How far a point lies from a fence that turns corners.
+const near = (line: readonly (readonly [number, number])[], u: number, v: number) =>
+  Math.min(
+    ...line.slice(1).map(([c, d], i) => {
+      const [a, b] = line[i]
+      const t = ((u - a) * (c - a) + (v - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)
+      const e = Math.max(0, Math.min(1, t))
+      return Math.hypot(u - a - e * (c - a), v - b - e * (d - b))
+    }),
+  )
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '136') return quayHit(x, z, pad)
@@ -436,6 +456,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '85b') return bernheimHit(u, v, pad)
   if (ref === '96') return moranceHit(u, v, pad)
   if (ref === '43m') return moserHit(u, v, pad)
+  if (ref === '97b') return ploquinHit(u, v, pad)
   if (ref === '95') return rouxSpitzHit(u, v, pad)
   if (ref === '97') return clubHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)
@@ -541,6 +562,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     // Up the steps to the threshold, between the wall and the parapet.
     return (
       within ||
+      Object.values(bretagne.fences).some((line) => near(line, u, v) < pad) ||
       on(4.72, 5.71, 1.74, 2.1) ||
       on(5.7, 8.45, 1.74, 2.1) ||
       on(8.05, 8.45, 0, 2.1) ||

@@ -37,3 +37,7 @@ Cornices, lantern posts and grilles look nearly black on this plate, which did n
 ## Must not be lost
 
 - The three steps of each entrance tower, the saw of points under the cornice, the planting on both roofs, and the hedge at the foot.
+
+## History
+
+- 34: First close look, 3: the building is right to a few pixels, garden and marble are not.

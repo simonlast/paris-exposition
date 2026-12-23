@@ -10,3 +10,10 @@
 ## Did not work
 
 - A sky brighter by 15 percent: in A46206S it still looked like dusk.
+
+## Afterwards
+
+- A sky towards the sun is bright enough by itself. In A45514 the extra brightness burnt the clouds out, so it now fades as the camera turns to the sun.
+- A47976 was taken at about 15:06, not 13:30. Shade was drawn by rays from the photograph's own camera for eight hours: only between 15:00 and 15:15 does the tip of the diamond pavilion's shade lie where the plate has it, with the hall's street wall in the sun. The day itself is assumed.
+- A47154 is a third of a stop brighter. The judge had its stone, windows and road too dark.
+- A47212S stood under a white sky in far too clean air. The shade on its piers is crisp, so the sun was out, and only the air was thick: ten times that of the walk. Mean of the trees, plate 118/111/102, before 68/69/62, now 105/108/96. The road is 166 against 180. The piers are still too white, 235 against 200, and the Eiffel Tower still shows faintly where the plate has none.

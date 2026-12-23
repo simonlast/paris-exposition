@@ -20,6 +20,18 @@ Plot 97, by Pierre Tournon: a six-sided hall behind a front of three arched door
 - **Gruber's window**, `tools/club.py window`, from the 2048 pixel scans of A47655S and A47656S. The camera of A47655S has the lens of the plates in the Pavillon du Vitrail, by the same hand. At the distance it gives, 5.5 m, the radiator comes out at its measured height. Gruber died in 1936. The hall's arch hides its two upper corners, so their slant is ours.
 - **Walks.** Today's lawn lies where the terrace and walks were. `tools/club.py walks` cuts them out of `ground.webp`. Run it again after `tools/parisCity.py`. `walks` in `src/outer/clubPlan.ts` lays the pale gravel.
 
+## The garden by Ploquin
+
+Between the club, Moser and the Ville de Paris lies a garden of two eight-sided lawns, plot 97b here, without a number on plan VI. `src/outer/ploquin.ts`, measures in `ploquinPlan.ts`. Found on 23 December 2026.
+
+- **Which garden it is.** Plate L of the report's volume XI ([Cnum](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11), link only) names it: composed by Ploquin, with Beaucantin and Le Morvan, flowers by Cayeux et Le Clerc, roses by Lévêque, lattice by "Pour les jardins". The building at the end is the club: three arched doors, the window with six sides, the wide arch of the right porch. The same outline is on plan VI, on the axis of the terrace.
+- **Camera.** Solved on the lawns of the plan, the paths, the terrace and the club's front: eight points within 15 pixels of a picture 968 wide. The eye stood 1.4 m above the gravel, 15 m east of the middle.
+- **From the plate.** The southern pair of arbours (3.1 m wide, 2.75 m to the eave), the benches with lattice backs, the urns, picket baskets, rose hoops, slab, wire hoops and the cut edge of the turf.
+- **From plan VI.** All outlines, the northern benches, the flags. The northern arbours repeat the southern ones: the plate shows the edge of one.
+- **Behind Moser's bank.** The "glazed kiosk" that A45406S shows over the rhododendrons is the southern arbour: posts with lattice, eave and bent rafters, 26 m from the camera. It gives the paint, a dull blue-green, and proves that the bank ended before the arbour. The photograph has the eave about half a metre higher than plate L, because the ground rose there and ours is level.
+- **Plants.** White gladioli in the strips, round bushes with palm-sized leaves, dark beds with a pale edging, heaped baskets and urns, and roses on the shoulders of the arbours, all after plate L. Colours are inferred. [How they were made](../../log/2026-12-23-ploquin-planting.md). The turf stands 4 cm above the gravel. At 7.5 cm its cut edge read as a black kerb.
+- **Inferred.** Every other colour, since the plate is black and white. Lattice and urns have the tone they have beside the club's wall, and only the lattice has a colour photograph. The cells at the ends are drawn 1.24 m wide, between the plan (1.9) and the plate (1.1).
+
 ## Neighbours
 
 - The round basin R46 beside the terrace is known from plan VI only, plot 95b here. Plot 95, the fountain by Roux-Spitz, was taken for it until 23 December 2026. It is R48, see [Ville de Paris](ville-de-paris.md#the-fountain-by-roux-spitz).
@@ -36,4 +48,4 @@ Plot 97, by Pierre Tournon: a six-sided hall behind a front of three arched door
 - The colours of the hall. No colour plate shows more of it than the wall round Gruber's window.
 - Checked on 22 December against the rule on made-up things: every carved, painted and glazed work here is on a plate. Nothing had to go.
 - The commemorative plaque by Expert and Sarrabezolles at the back of the gallery.
-- The parterre on the axis of the terrace, plan VI.
+- Ploquin's garden: two thin hoops and a low lattice stand east of the southern arbour in A45406S and are not built. The west slab and hoops were not on the plate, so only the east end has them. The four square things in the bites of the northern flags (plan VI) are not known and left out, and so are the gardener's barrow and the lamp post wound with leaves near the club's right porch, whose foot is hidden. The southern flags of the plan lie where A45406S shows Moser's bank, which wins.
