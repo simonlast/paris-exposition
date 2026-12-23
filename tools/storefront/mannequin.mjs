@@ -291,12 +291,13 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     )
   }
   // A head on its bare neck and bust. chest is a list of distances in the frame
-  // of the figure, base the pit of the neck and thick its radius there.
+  // of the figure, base the pit of the neck and thick its radius there. A whole
+  // body() can stand in for it, with hidden for what its clothes cover.
   function bust(
     look,
     frame,
     chest,
-    { base = V(0, 1.36, -0.01), thick = 0.052, low, high, cell = 0.0105, ...o } = {},
+    { base = V(0, 1.36, -0.01), thick = 0.052, low, high, cell = 0.0105, hidden = () => false, ...o } = {},
   ) {
     const into = frame.clone().invert().multiply(look),
       back = into.clone().invert(),
@@ -321,7 +322,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       // Only the neck gives way to that of the head, and no shoulder that rises beside it.
       hidden: (q) => {
         const h = q.clone().applyMatrix4(back)
-        return h.y > -0.16 && Math.hypot(h.x, h.z + 0.08) < 0.06
+        return hidden(q) || (h.y > -0.16 && Math.hypot(h.x, h.z + 0.08) < 0.06)
       },
     })
   }

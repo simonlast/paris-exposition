@@ -85,12 +85,12 @@ place('tulle', rgb(247, 245, 238) * (1 + 0.012 * noise(h, w, 3))[..., None], 668
 place('rose', silk(560, 420, (192, 154, 158), (236, 208, 206), 1.1, 12), 0, 764)
 place('petal', silk(300, 256, (200, 162, 165), (242, 216, 211), 1.0, 14), 424, 764)
 place('cord', silk(120, 120, (222, 186, 180), (250, 226, 216), 1, 5), 684, 764)
-# Browner mauve georgette with a lighter flounce.
-place('mauve', silk(560, 420, (108, 86, 90), (158, 130, 130), 1.0, 9), 0, 1328)
-place('flounce', silk(240, 256, (150, 116, 114), (200, 166, 158), 1.0, 8), 424, 1068)
+# Browner mauve georgette with a lighter flounce. Its folds are in the cloth, not in the print.
+place('mauve', silk(560, 420, (124, 100, 103), (144, 118, 119), 0.8, 9), 0, 1328)
+place('flounce', silk(240, 256, (168, 134, 130), (186, 152, 146), 0.8, 8), 424, 1068)
 place('ribbon', silk(160, 120, (82, 68, 80), (140, 120, 134), 1.5, 8), 684, 888)
 # Grey blue wool crêpe, and a dark velvet band at its hem.
-place('grey', silk(560, 420, (98, 104, 112), (142, 148, 156), 0.9, 12), 424, 1328)
+place('grey', silk(560, 420, (112, 118, 126), (128, 134, 142), 0.8, 12), 424, 1328)
 place('band', rgb(38, 34, 38) * (1 + 0.1 * noise(160, 160, 0.8, 3) + 0.12 * noise(160, 160, 14))[..., None], 684, 1068)
 
 # The room: brown velvet hangings and a fitted carpet, both plain.
