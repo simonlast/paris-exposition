@@ -10,6 +10,7 @@
 - Drawing the bakery beside its plates before asking a critic. A45440 showed at once that the chimney of the oven is a slab 65 cm thick, tied to the hall by two irons, and not the 1.65 m block I had taken from the plan. A47999 showed that a corner of Ti Breiz stood where the plate has only a parapet.
 - Solving A48000 on the board of the bakery and the front of Ti Breiz together. It gave the whole street side of that house, its stairs and its sign, and is now a comparison.
 - Looking at the edges of the plates. A dark pier and an eave at the left edge of A45440 turned out to be the porch of Ti Breiz. Two rays, one from A45440 and one from A45610S, meet at its corner, 2 m from where plate IX has it.
+- Throwing the plaster on the pillars as real clots, 4 cm apart and up to 2 cm thick. A finish alone looked like cast concrete beside A47999.
 
 ## Did not work
 

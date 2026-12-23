@@ -172,7 +172,7 @@ function place(f: Form) {
 export function card(f: Form, x: number, y: number, w: number, h: number) {
   f.use('oak', 0x8a7a62)
   frame(f, x - w / 2, x + w / 2, y, y + h, 0.012, 0.018, 0.024)
-  f.use('plaster', 0xc9c3b2)
+  f.use('plaster', 0xdcd7c8)
   f.quad(
     [x - w / 2 + 0.01, y + 0.01, 0.012],
     [x + w / 2 - 0.01, y + 0.01, 0.012],

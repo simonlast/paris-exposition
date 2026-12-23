@@ -101,8 +101,10 @@ export function sign(f: Form) {
   // Timbers under the slab carry the beam between the two pillars.
   f.use('oak', 0x4d443a)
   f.board([1, 0, 0], () => {
-    const [w, e] = [pillars[0][0] + 0.6, pillars[1][0] - 0.6]
-    f.box((w + e) / 2, 4.19, 3.3, e - w, 0.15, 0.12, 0.008)
-    f.box((w + e) / 2, 4.36, 2.75, e - w + 0.5, 0.13, 0.1, 0.008)
+    // Each end goes into a pillar.
+    const [w, e] = [pillars[0][0], pillars[1][0]].sort((a, b) => a - b)
+    const z = pillars[0][1]
+    f.box((w + e) / 2, 4.19, z + 0.14, e - w, 0.15, 0.12, 0.008)
+    f.box((w + e) / 2, 4.36, z - 0.2, e - w, 0.13, 0.1, 0.008)
   })
 }

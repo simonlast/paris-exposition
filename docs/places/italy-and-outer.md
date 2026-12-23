@@ -74,6 +74,7 @@ Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/british
 - A47908 stands against the street wall inside the hall. If a wall moves there, its orb can no longer be reached.
 - The cotton ceiling and the blinds are marked `sheer`, so the light bakes treat them as open. Without that the rooms go black.
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.
+- The arms of Elizabeth I over the way to the gallery are a cast, up to 4.5 cm deep, from A47908 at 2000 pixels (`tools/britain_arms.py`). How far each layer stands out is inferred.
 - Open: the hall of religious art at the end of the gallery (A47909), the wall fountain (A46321S), the bronze on the table.
 
 ## Alsace (plots 118 and 119)

@@ -1,3 +1,4 @@
+import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import { pot } from '../outer/bretagneGarden.ts'
@@ -69,43 +70,61 @@ function floorOf(f: Form) {
     f.box(west + (i + 0.5) * w, -0.05, kerb - 0.03, w - 0.008, floor + 0.055, 0.22, 0.014)
   }
 }
+// A round pillar under plaster thrown on in clots as large as a coin.
+// Splashes from the street have browned its foot.
+function thrown(f: Form, x: number, z: number, r: number, y0: number, y1: number) {
+  const pitch = 0.042
+  const n = Math.round((2 * Math.PI * r) / pitch)
+  const m = Math.round((y1 - y0) / pitch)
+  const clot = Array.from({ length: (m + 1) * n }, () => 0.02 * f.random() ** 1.8)
+  const lift = (i: number, j: number) => clot[Math.min(m, Math.max(0, j)) * n + ((i + n) % n)]
+  const at = (i: number, j: number): XYZ => {
+    const t = ((i + (j % 2) / 2) / n) * 2 * Math.PI
+    const q = r + lift(i, j)
+    return [x + q * Math.cos(t), y0 + ((y1 - y0) * j) / m, z - q * Math.sin(t)]
+  }
+  const normal = (i: number, j: number) => {
+    const t = ((i + (j % 2) / 2) / n) * 2 * Math.PI
+    const [u, v] = [
+      (lift(i + 1, j) - lift(i - 1, j)) / (2 * pitch),
+      (lift(i, j + 1) - lift(i, j - 1)) / (2 * pitch),
+    ]
+    return new Vector3(Math.cos(t) + u * Math.sin(t), -v, -Math.sin(t) + u * Math.cos(t)).normalize()
+  }
+  const chalky = new Color(chalk)
+  const worn = new Color(0x7d7361)
+  const tone = new Color()
+  for (let j = 0; j < m; j++)
+    for (let i = 0; i < n; i++) {
+      const h = y0 + ((y1 - y0) * j) / m
+      tone.copy(worn).lerp(chalky, Math.min(1, 0.6 + h * 0.9))
+      f.use('roughcast', tone.getHex())
+      const [a, b, c, d]: [number, number][] = [
+        [i, j],
+        [i + 1, j],
+        [i + 1, j + 1],
+        [i, j + 1],
+      ]
+      const three = (...k: [number, number][]) =>
+        f.tri(
+          at(...k[0]),
+          at(...k[1]),
+          at(...k[2]),
+          k.map((q) => normal(...q)),
+        )
+      if (j % 2) {
+        three(a, b, c)
+        three(a, c, d)
+      } else {
+        three(a, b, d)
+        three(b, c, d)
+      }
+    }
+}
 function hallOf(f: Form) {
   const { east, west, back } = hall
-  // Thrown plaster in thick clots, over a dark foot.
   for (const [x, z] of pillars) {
-    f.use('roughcast', chalk)
-    const sides = 40
-    const rows = 9
-    const [y0, y1] = [pillar.foot, 4.5]
-    f.lathe(
-      x,
-      z,
-      Array.from({ length: rows + 1 }, (_, i) => [
-        y0 + ((y1 - y0) * i) / rows,
-        pillar.r + 0.006 * Math.sin(i * 2.4 + x),
-      ]),
-      sides,
-    )
-    f.use('roughcast', 0x37332e)
-    f.lathe(
-      x,
-      z,
-      [
-        [-0.05, pillar.r - 0.012],
-        [y0, pillar.r - 0.012],
-      ],
-      sides,
-    )
-    f.use('roughcast', chalk, 0.8)
-    f.lathe(
-      x,
-      z,
-      [
-        [y0, pillar.r - 0.012],
-        [y0, pillar.r + 0.004],
-      ],
-      sides,
-    )
+    thrown(f, x, z, pillar.r, 0, 4.5)
   }
   // The wall of the inn is painted white inside the hall.
   wall(f, [east - 0.02, 2.52], [east - 0.02, back], 4.5, { dark: pillar.foot, tone: 0.95 })
@@ -124,13 +143,19 @@ function hallOf(f: Form) {
     )
   })
   // Low wall between the pillar and Ti Breiz, with a stone on top.
-  f.use('roughcast', chalk)
   const [l, r] = [low.to, low.from]
-  f.box((l + r) / 2, 0.24, low.z, r - l, low.top - 0.29, 0.26, 0.01)
-  f.use('roughcast', 0x37332e)
-  f.box((l + r) / 2, -0.05, low.z, r - l + 0.01, 0.3, 0.25, 0.01)
-  f.use('stone', 0xb7b1a4)
-  f.box((l + r) / 2, low.top - 0.06, low.z - 0.01, r - l + 0.05, 0.06, 0.34, 0.012)
+  for (const [i, y] of [-0.05, 0.36].entries()) {
+    const joint = l + (r - l) * (i ? 0.38 : 0.62)
+    for (const [a, b] of [
+      [l, joint],
+      [joint, r],
+    ]) {
+      f.use('stucco', 0xa39d90, f.vary(0.07))
+      f.box((a + b) / 2, y, low.z, b - a - 0.008, (i ? low.top - 0.1 - 0.36 : 0.41) - 0.006, 0.26, 0.016)
+    }
+  }
+  f.use('stone', 0xb0aa9c)
+  f.box((l + r) / 2, low.top - 0.1, low.z - 0.01, r - l + 0.05, 0.1, 0.34, 0.016)
   // A pipe comes down beside the inn.
   f.use('metal', 0x8a8880)
   f.tube(

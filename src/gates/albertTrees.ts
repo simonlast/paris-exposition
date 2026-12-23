@@ -71,6 +71,11 @@ const young: Record<number, { height?: number; width?: number; angle?: number }>
   [-290.3]: { height: 11.6, width: 1.2, angle: 5.65 },
   [-295]: { height: 11.6, width: 1.2, angle: 4.19 },
   [-299.7]: { height: 11.6, width: 1.2, angle: 3.35 },
+  // Four tall crowns beside the bakery. In A47999 they part to the left of the town hall's tower.
+  [-431.8]: { height: 17.2, width: 0.34 },
+  [-426.9]: { height: 17, width: 0.35 },
+  [-423.1]: { height: 16.6, width: 0.38 },
+  [-419.4]: { height: 16.4, width: 0.4 },
   // The nearest tree in A45444S reaches over the avenue, above the lamp.
   [-576.6]: { height: 19, width: 0.42 },
   // The branch over A45446S reaches into its upper right corner only, and the crowns

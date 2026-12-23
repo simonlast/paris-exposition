@@ -62,6 +62,32 @@ def lines(L, ppm, ground=None, reach=0.03):
     return smooth(np.clip(d * 0.62 + 0.12, 0, 1))
 
 
+def strokes(a, ppm, ground, long=0.05, wide=0.0045):
+    """The same lines where the grain breaks them up: each point takes the best of 16 short
+    strokes laid through it, so a petal stays one line. Nothing is joined that the plate parts by
+    more than half a stroke."""
+    L = np.float32(cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB)[..., 0])
+    B = np.float32(cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB)[..., 2])
+    # The lines are pale and yellow, the glaze dark and blue.
+    w = np.float32(ground)
+    even = lambda q, s: blur(q * w, s) / (blur(w, s) + 1e-3)
+    q = 0
+    for t in (L, B):
+        d = (t - even(t, 0.03 * ppm)) * w
+        q = q + d / (even(d * d, 0.12 * ppm) ** 0.5 + 1)
+    n = round(long * ppm) | 1
+    v, u = np.mgrid[:n, :n] - n // 2
+    best = np.full(L.shape, -9, np.float32)
+    for k in range(16):
+        c, r = np.cos(k * np.pi / 16), np.sin(k * np.pi / 16)
+        across, along = (-r * u + c * v) / (wide * ppm), (c * u + r * v) / (n / 4)
+        g = np.exp(-(along**2)) * (np.exp(-(across**2) / 2) - 0.5 * np.exp(-(across**2) / 8))
+        g -= g.mean()
+        best = np.maximum(best, cv2.filter2D(q, -1, np.float32(g / np.abs(g).sum())))
+    best /= even(best * best, 0.15 * ppm) ** 0.5 + 1e-3
+    return smooth(np.clip(best * 0.75 - 0.35, 0, 1)) * w
+
+
 def dome(mask, wide):
     d = np.minimum(cv2.distanceTransform(np.uint8(mask), cv2.DIST_L2, 5) / wide, 1)
     return np.sqrt(np.maximum(0, 1 - (1 - d) ** 2))
@@ -138,15 +164,15 @@ def figures(name, a, ppm, parts, frame=0.012):
     form = np.zeros((H, W), np.float32)
     for i in range(1, len(parts) + 1):
         m = np.uint8(part == i)
-        form += (0.005 * dome(m, 0.022 * ppm) + 0.0016 * ((i - 1) % 3)) * m
-    form = blur(form, 0.0022 * ppm) + 0.015 * dome(body, 0.055 * ppm)
-    line = lines(L, ppm, 1 - cv2.dilate(body, np.ones((9, 9), np.uint8)))
+        form += (0.009 * dome(m, 0.05 * ppm) + 0.002 * ((i - 1) % 3)) * m
+    form = blur(form, 0.0022 * ppm) + 0.02 * dome(body, 0.085 * ppm)
+    line = strokes(a, ppm, 1 - cv2.dilate(body, np.ones((9, 9), np.uint8)))
     # Seams and folds are dark lines on the bodies. The roughcast there is finer than the grain.
     cut = blur(L, 1.6) - blur(L, 0.05 * ppm)
     cut = np.clip(-cut / (np.percentile(-cut[body > 0], 99) + 1) - 0.2, 0, 0.8) * dome(body, 0.02 * ppm)
     rough = np.random.default_rng(5).standard_normal((H, W))
     rough = blur(rough, 2.2) / blur(rough, 2.2).std()
-    h = 0.012 + 0.003 * line * (1 - body) + (form - 0.006 * cut + 0.00035 * rough) * body
+    h = 0.012 + 0.003 * line * (1 - body) + (form - 0.003 * cut + 0.00035 * rough) * body
     h[inner == 0] = 0.021
     line[inner == 0] = 0
     save(name, blur(h, 1.1), W / ppm, paint(L, line, blur(1 - body, 0.8), ppm))

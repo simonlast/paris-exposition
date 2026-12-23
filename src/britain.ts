@@ -3,7 +3,6 @@ import { fountainSill } from './britishSide.ts'
 import { lobby, portal } from './britishPortal.ts'
 import type { StandardPlanting } from './clippedCrown.ts'
 import { britishArms } from './britishArms.ts'
-import { painting } from './paintings.ts'
 import { beam, both, box, drum, group, oval, trim, relief } from './kit.ts'
 import type { Place } from './model.ts'
 import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './britainGarden.ts'
@@ -172,20 +171,6 @@ function entrance() {
     box(0, 0, (-0.05 - 0.35 * i) / 2, 5.7 - 0.25 * i, (i + 1) * 0.2, 3.55 - 0.35 * i, base)
   // The plaster front stands in britishBody.ts.
   portal()
-  // Carved by Laurence Turner and copied from A47908. Its frame is in britishRooms.ts.
-  painting(
-    'elizabeth-arms',
-    [
-      [-0.67, 0],
-      [0.67, 0],
-      [0.67, 0.93],
-      [-0.67, 0.93],
-    ],
-    0,
-    5.155,
-    -10.126,
-    { tone: 0x6a5c4b, oil: true },
-  )
 }
 
 // One exposed surface at the 1 m datum. The former hall slabs and top
