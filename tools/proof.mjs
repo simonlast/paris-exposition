@@ -246,8 +246,14 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
   page.setDefaultTimeout(gpu ? 420000 : 1800000)
   page.on('pageerror', (e) => faults[side.side].add(e.message.slice(0, 300)))
   page.on('console', (m) => {
-    if (m.type() === 'error' && !/vite|WebSocket/i.test(m.text()))
-      faults[side.side].add(m.text().slice(0, 300))
+    // WebGPU leaves out a whole frame for one mistake, and only warns.
+    const text = m.text().slice(0, 300)
+    const counts =
+      m.type() === 'error' ||
+      (m.type() === 'warning' && /invalid|validat|WGSL|buffers for one|Program:|was lost/i.test(text))
+    if (!counts || /vite|WebSocket/i.test(text) || faults[side.side].has(text)) return
+    faults[side.side].add(text)
+    say('fault,', side.side + ':', text)
   })
   // What a place still waits for: rooms and paintings load when a visitor comes near.
   const loading = new Set()
