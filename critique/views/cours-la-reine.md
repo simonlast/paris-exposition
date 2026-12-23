@@ -45,7 +45,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
-**Next:** The photograph has the crowns heavier at both sides, and shows the fork of both trunks.
+**Next:** The hall is a little lighter through the doors than in the photograph.
 
 ## A45677
 
