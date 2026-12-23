@@ -1,3 +1,6 @@
+import { houseShine, skyline } from '../renderer/houseGlass.ts'
+import { siteOf } from '../renderer/site.ts'
+
 // Period glass, shared by the pavilions. Panes were bedded by hand, so each
 // sits a degree or so out of true and mirrors its own piece of sky or trees.
 // Drawn and plate glass is also slightly wavy, dusty towards its edges and
@@ -31,19 +34,44 @@ export const thinGlass = `float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
 export function plateGlass(s: Shader) {
   s.vertexShader =
     'varying vec3 vSheet;\n' +
-    s.vertexShader.replace(
-      '#include <begin_vertex>',
-      '#include <begin_vertex>\nvSheet=(modelMatrix*vec4(position,1.)).xyz;',
-    )
+    s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${siteOf('vSheet')}`)
   s.fragmentShader =
     `varying vec3 vSheet;
 float speck(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
   return mix(mix(speck(i),speck(i+vec2(1.,0.)),f.x),mix(speck(i+vec2(0.,1.)),speck(i+1.),f.x),f.y);}
 ` +
-    s.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      `if(vColor.g-vColor.r>.1){
+    paneTilt +
+    skyline +
+    s.fragmentShader
+      .replace(
+        '#include <lights_physical_pars_fragment>',
+        '#include <lights_physical_pars_fragment>' + houseShine,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        float upright=1.-abs(dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));
+        {
+          // Each light hangs a little out of true and is faintly wavy. The lean
+          // changes slowly along the wall, so no sheet is torn in two.
+          vec2 sheet=vec2(vSheet.x+vSheet.z,vSheet.y);
+          vec2 lean=vec2(drift(sheet*.15+7.),drift(sheet*.15+31.))-.5;
+          vec2 wave=vec2(sin(sheet.x*19.+1.6*sin(sheet.y*2.3)),.45*sin(sheet.y*8.))*.0003;
+          normal=paneTilt(normal,vViewPosition,sheet,lean*.036+wave*(1.-smoothstep(.03,.16,length(fwidth(sheet)))));
+        }`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
+          // An upright sheet mirrors trees, fronts and gravel. See houseGlass.ts.
+          if(upright>.5&&vColor.g-vColor.r<=.1) reflectedLight.indirectSpecular=houseShine(vSheet,normal,vViewPosition);
+        #endif`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `if(vColor.g-vColor.r>.1){
          diffuseColor.rgb=vec3(.002);
          vec3 ray=normalize(vSheet-cameraPosition);
          if(ray.z<0.){
@@ -74,7 +102,7 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
          totalDiffuse=diffuseColor.rgb;
        }
        ${thinGlass}`,
-    )
+      )
 }
 
 type Shader = { vertexShader: string; fragmentShader: string }
@@ -171,7 +199,7 @@ export function windowGlass(s: Shader) {
     s.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
-      vSheet=(modelMatrix*vec4(position,1.)).xyz;vPane=fract(sin(floor(color.rgb*2040.)*vec3(12.9898,78.233,37.719))*43758.5453);`,
+      ${siteOf('vSheet')}vPane=fract(sin(floor(color.rgb*2040.)*vec3(12.9898,78.233,37.719))*43758.5453);`,
     )
   s.fragmentShader =
     'varying vec3 vSheet;flat varying vec3 vPane;\n' +

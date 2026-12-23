@@ -238,7 +238,10 @@ def work(job):
     inside[h] = back & (hit['tfar'][h] < 6)
     point = org[h] + dirs[h] * hit['tfar'][h, None] + n * 0.02
     chance = None
-    if field is None:
+    # A room under a sheer ceiling is lit from the loft above it, which has no
+    # probes of its own. Follow the light on through the sheet in both passes.
+    lofts = None if RAYS >= ROOM_RAYS else field
+    if lofts is None:
         first = np.random.default_rng(1925).random((RAYS, 3 * STEPS), 'f4')
         shift_by = (np.round(p * 50) @ np.random.default_rng(7).random((3, 3 * STEPS))) % 1
         chance = ((first[h % RAYS] + shift_by[h // RAYS]) % 1).astype('f4')
@@ -246,7 +249,7 @@ def work(job):
     rad[h] = paint / np.pi * e
     thin = np.flatnonzero(leaf[prim[h]] > 0)
     if len(thin):
-        far = gather(field, point[thin] - 0.04 * n[thin], -n[thin], None if chance is None else chance[thin])
+        far = gather(lofts, point[thin] - 0.04 * n[thin], -n[thin], None if chance is None else chance[thin])
         rad[h[thin]] += paint[thin] * PASS[leaf[prim[h[thin]]]] / np.pi * far
     # Distant ground below the horizon that the model doesn't contain.
     under = ~ok & (dirs[:, 1] <= 0)

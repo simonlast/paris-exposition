@@ -115,21 +115,17 @@ async function petitWalls(server) {
   const { petitFront } = await load('front')
   const { petitSide, petitCorner, petitBack, petitRound } = await load('sides')
   const { site } = await load('plan')
-  const court = await load('court')
   const forms = {
     'Petit Palais front': petitFront(),
     'Petit Palais side': petitSide(),
     'Petit Palais drum': petitCorner(),
     'Petit Palais back': petitBack(),
-    ring: court.courtRing(),
-    front: court.courtFront(),
-    garden: court.courtGarden(),
   }
   const position = []
   const at = new T.Vector3(),
     turned = new T.Matrix4()
-  const stand = (name) => {
-    for (const part of forms[name].parts.values())
+  const stand = (form) => {
+    for (const part of form.parts.values())
       for (let i = 0; i < part.count; i++)
         position.push(
           ...at
@@ -140,15 +136,17 @@ async function petitWalls(server) {
   }
   const place = (name, x, z, angle) => {
     turned.makeRotationY((angle * Math.PI) / 180).setPosition(x, 0, z)
-    stand(name)
+    stand(forms[name])
   }
+  // The garden court, whose walls close the roof around it.
+  const inner = await load('court')
+  const courts = [inner.courtRing, inner.courtFront, inner.courtGarden]
+  courts.forEach((court, i) => {
+    turned.copy(inner.petitCourtFrame(inner.petitCourt[i]))
+    stand(court())
+  })
   place('Petit Palais front', site.x, site.z, -site.bearing)
   for (const { name, x, z, turn } of petitRound) place(name, x, z, turn)
-  // The garden court, whose walls close the roof around it.
-  for (const [i, name] of ['ring', 'front', 'garden'].entries()) {
-    turned.copy(court.petitCourtFrame(court.petitCourt[i]))
-    stand(name)
-  }
   // The dome over the porch has a file of its own.
   const over = await server.ssrLoadModule('/src/petitDome.ts')
   const { x, z, width, height } = over.petitRoof

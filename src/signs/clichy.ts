@@ -45,7 +45,7 @@ const front: Mark[][] = [
 ]
 const lines = (rows: Mark[][]) => rows.flatMap((marks, i) => row(feet[i], marks))
 
-export type ClichyFace = 'corner' | 'front' | 'east' | 'west'
+export type ClichyFace = 'corner' | 'front' | 'east' | 'west' | 'door'
 export function clichySign(face: ClichyFace): () => Sign {
   return () => {
     const raised = { depth: 0.012, gap: 0.004 }
@@ -59,30 +59,47 @@ export function clichySign(face: ClichyFace): () => Sign {
         [['P', 650, 661], ['L', 664, 674], ['A', 678, 688], ['C', 691.5, 701], ['E', 705, 714]],
         [['C', 650, 660.5], ['L', 663.5, 673], ['I', 676, 678.2], ['C', 681, 690.5], ['H', 693.5, 702], ['Y', 705, 714]],
       ]
-      const x = (px: number) => (px - 682) / 81 + 0.28
+      const x = (px: number) => (px - 682) / 82
       return {
-        // This wall stands a little proud, so its letters are thicker.
-        depth: 0.018,
-        gap: 0.006,
+        depth: 0.01,
+        gap: 0.004,
         forms: name.flatMap((marks, i) =>
-          marks.flatMap(([c, l, r]) => letter(c, x(l), x(r!), [0.5, 0.06][i], 0.44, 0.022, 0.46)),
+          marks.flatMap(([c, l, r]) => letter(c, x(l), x(r!), [0.485, 0.06][i], 0.36, 0.021, 0.46)),
         ),
       }
     }
-    const t = 0.026
+    if (face === 'door') {
+      // One line over the door, read between the piers in A45590.
+      let at = -0.92
+      return {
+        depth: 0.012,
+        gap: 0.004,
+        forms: [...'PLACE CLICHY'].flatMap((c) => {
+          const l = at,
+            wide = c === 'I' ? 0.024 : c === ' ' ? 0.07 : 0.115
+          at += wide + 0.055
+          return c === ' ' ? [] : letter(c, l, l + wide, 0, 0.19, 0.024, 0.46)
+        }),
+      }
+    }
+    // The ring measures half a metre in A45590.
+    const t = 0.044,
+      k = 1.22
+    const at = (x: number, y: number, rx: number, ry: number, from: number, to: number, n: number) =>
+      arc(x * k, y * k, rx * k, ry * k, from, to, n)
     return {
       ...raised,
       forms: [
-        [arc(0, 0, 0.206, 0.206, 0, 360, 40).slice(1), arc(0, 0, 0.18, 0.18, 360, 0, 40).slice(1)],
-        ...strip(arc(0, 0, 0.125, 0.125, 28, 332, 30), t),
+        [at(0, 0, 0.206, 0.206, 0, 360, 40).slice(1), at(0, 0, 0.17, 0.17, 360, 0, 40).slice(1)],
+        ...strip(at(-0.012, -0.008, 0.088, 0.135, 62, 298, 26), t),
         ...strip(
           [
-            [-0.032, -0.182],
-            [-0.032, 0.187],
+            [0.012, -0.2 * k],
+            [0.012, 0.19 * k],
           ],
           t,
         ),
-        ...strip(arc(-0.032, 0.088, 0.078, 0.078, -90, 90, 14), t),
+        ...strip(at(0.01, 0.085, 0.076, 0.082, -90, 90, 14), t),
       ],
     }
   }

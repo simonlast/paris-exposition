@@ -1,6 +1,7 @@
 import { Form, type XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
-import { bay, box, heights, porch, roof, wall } from './bourgeoisPlan.ts'
+import { bay, behind as river, box, heights, porch, roof, wall } from './bourgeoisPlan.ts'
+import { heightAt, river as riverSide } from './bourgeoisRiver.ts'
 import { high, main, roofs, side, timber } from './bourgeoisRoof.ts'
 import { porchStep, villageBench, villageFountain, windowTrough } from './fontaine.ts'
 import { gap, type Gap } from './mairieSkin.ts'
@@ -23,7 +24,8 @@ export function bourgeois() {
   bands(f)
   upper(f)
   gable(f)
-  behind(f)
+  ends(f)
+  riverSide(f)
   roofs(f)
   villageFountain(f)
   villageBench(f)
@@ -477,67 +479,24 @@ function gable(f: Form) {
       bit(0, long, 5.24, 5.36)
     })
 }
-// The far side, which no photograph shows: the plan's doors and windows in the same render.
-function behind(f: Form) {
+// Both end walls stand against the neighbours and close the roof.
+function ends(f: Form) {
   const [a, b]: P[] = [
     [wall.west, wall.back],
     [wall.east, wall.back],
   ]
-  const u = (x: number) => x - wall.west
-  const windows: Light[] = [
-    { x: [u(-20.3), u(-18.95)], y: [1, 2.45], lights: 2 },
-    { x: [u(-15.78), u(-14.87)], y: [1.2, 2.45], lights: 2 },
-    { x: [u(-14.42), u(-13.45)], y: [1.2, 2.45], lights: 2 },
-  ]
-  const door: P = [u(-17.67), u(-16.7)]
-  const top = roof.back.y + 0.22
-  straight(f, a, b, {
-    low: -0.1,
-    high: top,
-    gaps: [...windows.map((w) => gap(w.x[0], w.x[1], w.y[0], w.y[1])), gap(door[0], door[1], 0, 2.45)],
-    colour: render,
-    thick: 0.22,
-    lining: false,
-  })
-  facing(f, a, b, (long) => {
-    for (const w of windows) {
-      window(f, w)
-      dim(f, w.x[0], w.x[1], w.y[0], w.y[1])
-    }
-    shutDoor(f, door[0], door[1], 2.45)
-    f.use('stucco', band)
-    f.box(long / 2, head, 0.01, long, 0.34, 0.08, 0.01)
-  })
-  // Both end walls stand against the neighbours and close the roof.
   for (const [p, q] of [
     [b, east],
     [west, a],
   ]) {
     const s = p === b ? 1 : -1
     facing(f, p, q, (long) => {
-      const z = (k: number) => (s > 0 ? wall.back - k : wall.front + k)
-      const yAt = (k: number) => {
-        const at = z(k)
-        const far =
-          roof.ridge.y -
-          ((roof.ridge.y - roof.back.y) * (at - roof.ridge.z)) / (roof.back.z - roof.ridge.z)
-        return Math.min(main(at), far) - 0.05
-      }
-      const peak = s > 0 ? wall.back - roof.ridge.z : roof.ridge.z - wall.front
+      const cuts = [wall.front, roof.ridge.z, river.main.wall, river.main.wall + 0.01, wall.back]
+      const line = cuts
+        .map((v): P => [s > 0 ? wall.back - v : v - wall.front, heightAt(v, s < 0) - 0.05])
+        .sort((p, q) => q[0] - p[0])
       f.use('roughcast', render, 0.96)
-      f.slab(
-        [
-          [0, -0.1],
-          [long, -0.1],
-          [long, yAt(long)],
-          [peak, yAt(peak)],
-          [0, yAt(0)],
-        ],
-        -0.2,
-        0.2,
-        [],
-        true,
-      )
+      f.slab([[0, -0.1], [long, -0.1], ...line.map((q) => [...q])], -0.2, 0.2, [], true)
     })
   }
 }

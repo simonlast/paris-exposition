@@ -88,7 +88,10 @@ const aroundRefuge = ({ closed, line }: (typeof kerbs)[number]) =>
 // with the road on the right.
 export function borderGeometry() {
   return sweepKerbs([
-    ...kerbs.filter((k) => !aroundRefuge(k)).flatMap(openStreet).map((k) => ({ ...k, line: beforeFabert(k.line), side: 0 })),
+    ...kerbs
+      .filter((k) => !aroundRefuge(k))
+      .flatMap(openStreet)
+      .map((k) => ({ ...k, line: beforeFabert(k.line), side: 0 })),
     ...refuges.map(refuge),
     ...streets.map((k) => ({
       ...k,
