@@ -38,6 +38,8 @@ type Picture = {
   reads: (Read | undefined)[]
   /** Whether a list may hold it, and has to hear when it changes. */
   listed?: boolean
+  /** Holds depth with near at 1 and far at 0, see `hold`. */
+  turned?: boolean
 }
 /** A picture as a program sees it. Each has a number of its own. */
 type Read = { id: number; view: GPUTextureView; sampler: GPUSampler; type: string }
@@ -434,6 +436,22 @@ export async function glOver(
   const wrap = (n: number): GPUAddressMode =>
     n === C.REPEAT ? 'repeat' : n === C.MIRRORED_REPEAT ? 'mirror-repeat' : 'clamp-to-edge'
   const mipped = (n: number) => n !== C.NEAREST && n !== C.LINEAR
+  // Depth that no program reads is kept the other way round, near at 1 and far at 0. A
+  // fraction is finest near 0, which makes up for how a camera crowds what is far away: with
+  // the nearest thing at 12 cm, steps are 2 cm at 200 m in WebGL and far below 1 mm here.
+  // So a pane just before a wall stays there. The stages do it themselves, see `turned` in
+  // glsl.ts, and a copy that a program may read is turned back.
+  function hold(p: Picture, format: GPUTextureFormat, w: number, h: number, samples = 1) {
+    allot(p, format, w, h, 1, 1, samples)
+    p.turned = format === 'depth32float'
+  }
+  const turned = (f: Frame) => !!f.depth?.picture.turned
+  const around: Partial<Record<GPUCompareFunction, GPUCompareFunction>> = {
+    less: 'greater',
+    'less-equal': 'greater-equal',
+    greater: 'less',
+    'greater-equal': 'less-equal',
+  }
   const compares = (n: number): GPUCompareFunction =>
     (
       [
@@ -603,7 +621,7 @@ export async function glOver(
     const color = ground.color[0]?.picture ?? pictureOf('2d'),
       depth = ground.depth?.picture ?? pictureOf('2d')
     allot(color, 'rgba8unorm', w, h, 1, 1)
-    allot(depth, 'depth32float', w, h, 1, 1)
+    hold(depth, 'depth32float', w, h)
     ground.color = [{ picture: color, level: 0, layer: 0 }]
     ground.depth = { picture: depth, level: 0, layer: 0 }
   }
@@ -696,7 +714,7 @@ export async function glOver(
             depthStencilAttachment: {
               view: sideView(depth),
               depthLoadOp: clear?.depth !== undefined ? 'clear' : 'load',
-              depthClearValue: clear?.depth ?? 1,
+              depthClearValue: turned(f) ? 1 - (clear?.depth ?? 1) : (clear?.depth ?? 1),
               depthStoreOp: 'store',
               ...(depth.picture.format.includes('stencil')
                 ? {
@@ -804,7 +822,7 @@ export async function glOver(
       },
     )
     const at = room(32)
-    new Float32Array(ring.buffer, at, 8).set([...(value ?? s.color), far, 0, 0, 0])
+    new Float32Array(ring.buffer, at, 8).set([...(value ?? s.color), turned(f) ? 1 - far : far, 0, 0, 0])
     p.setPipeline(pipeline)
     p.setBindGroup(
       0,
@@ -1462,7 +1480,7 @@ export async function glOver(
     if (set.target === undefined) {
       const colors = colorsOf(f)
       set.target = numberOf(
-        `target ${samplesOf(f)} ${f.depth?.picture.format} ${colors.map((c) => c?.picture.format)}`,
+        `target ${samplesOf(f)} ${f.depth?.picture.format} ${turned(f)} ${colors.map((c) => c?.picture.format)}`,
       )
     }
     const was = pipelineOfWhat
@@ -1575,7 +1593,7 @@ export async function glOver(
   function intoOf(f: Frame) {
     const colors = colorsOf(f)
     const n = numberOf(
-      `target ${samplesOf(f)} ${f.depth?.picture.format} ${colors.map((c) => c?.picture.format)}`,
+      `target ${samplesOf(f)} ${f.depth?.picture.format} ${turned(f)} ${colors.map((c) => c?.picture.format)}`,
     )
     let into = intos.get(n)
     if (!into)
@@ -1743,7 +1761,9 @@ export async function glOver(
       )[mode],
       solid = topology.startsWith('triangle'),
       off = on.has(C.POLYGON_OFFSET_FILL) && solid
-    const depth = f.depth?.picture.format
+    const depth = f.depth?.picture.format,
+      turns = turned(f),
+      way = compares(s.depthFunc)
     const face: GPUStencilFaceState = on.has(C.STENCIL_TEST)
       ? {
           compare: compares(s.stencilFunc[0]),
@@ -1780,7 +1800,14 @@ export async function glOver(
             bindGroupLayouts: [p.numbers!, layout.group, listing, names().layout],
           }))
         : layout.whole,
-      vertex: { module: vertex, entryPoint: 'main', buffers: feed.layout },
+      vertex: {
+        module: vertex,
+        entryPoint: 'main',
+        buffers: feed.layout,
+        // Near is 1 here. What brings a draw nearer by a fixed step keeps the size it has in
+        // WebGL, where steps are alike at every depth that a camera sees far away.
+        constants: turns ? { 7: 1, 8: off ? -Math.round(s.offset[1]) * 2 ** -24 : 0 } : {},
+      },
       primitive: {
         topology,
         // Pictures are kept upside down for WebGPU, so what turned left turns right.
@@ -1796,9 +1823,9 @@ export async function glOver(
         ? {
             format: bare ? names().depth : depth,
             depthWriteEnabled: deep && s.depthMask,
-            depthCompare: deep ? compares(s.depthFunc) : 'always',
-            depthBias: off ? Math.round(s.offset[1]) : 0,
-            depthBiasSlopeScale: off ? s.offset[0] : 0,
+            depthCompare: deep ? ((turns && around[way]) || way) : 'always',
+            depthBias: off && !turns ? Math.round(s.offset[1]) : 0,
+            depthBiasSlopeScale: off ? (turns ? -s.offset[0] : s.offset[0]) : 0,
             ...(depth.includes('stencil') && !bare
               ? {
                   stencilFront: face,
@@ -1814,6 +1841,7 @@ export async function glOver(
         : {
             module: fragment,
             entryPoint: 'main',
+            constants: turns && p.about!.turns ? { 7: 1 } : {},
             targets: colors.map((c, i) => {
               if (!c) return null
               const { format } = c.picture
@@ -2286,7 +2314,7 @@ export async function glOver(
           // Written down apart and handed over first. So the pass that is open can stay so: to
           // put away four samples a dot and take them up again moves a lot of memory.
           const encoder = device.createCommandEncoder()
-          const pass = shows.begin(encoder, size, samplesOf(s.draw))
+          const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
           frame(pass)
           const bare = bundles.flatMap(({ bare }) => bare ?? [])
           if (bare.length) pass.executeBundles(bare)
@@ -2681,14 +2709,14 @@ export async function glOver(
     },
     bindRenderbuffer: (_t: number, p: Picture | null) => void (s.renderbuffer = p ?? undefined),
     renderbufferStorage: (_t: number, format: number, w: number, h: number) =>
-      allot(s.renderbuffer!, formatOf(format), w, h, 1, 1),
+      hold(s.renderbuffer!, formatOf(format), w, h),
     renderbufferStorageMultisample: (
       _t: number,
       samples: number,
       format: number,
       w: number,
       h: number,
-    ) => allot(s.renderbuffer!, formatOf(format), w, h, 1, 1, samples > 1 ? 4 : 1),
+    ) => hold(s.renderbuffer!, formatOf(format), w, h, samples > 1 ? 4 : 1),
     createFramebuffer: (): Frame => ({ color: [], draws: [true], read: C.COLOR_ATTACHMENT0 }),
     isFramebuffer: (f: Any) => !!f,
     deleteFramebuffer(f: Frame | null) {
@@ -2776,6 +2804,7 @@ export async function glOver(
           w >= to.picture.w &&
           h >= to.picture.h &&
           from.picture.samples === 1 &&
+          !from.picture.turned === !to.picture.turned &&
           from.picture.format === to.picture.format &&
           from.picture.w === to.picture.w &&
           from.picture.h === to.picture.h
@@ -2787,11 +2816,12 @@ export async function glOver(
           ])
         else {
           const many = from.picture.samples > 1,
-            format = to.picture.format
+            format = to.picture.format,
+            turns = !from.picture.turned !== !to.picture.turned
           const pipeline = helper(
-            `depth ${many} ${format}`,
+            `depth ${many} ${format} ${turns}`,
             `@group(0) @binding(0) var t:texture_depth_${many ? 'multisampled_' : ''}2d;@group(0) @binding(1) var<uniform> r:vec4f;
-            @fragment fn f(i:V)->@builtin(frag_depth) f32{return textureLoad(t,vec2i(i.p.xy+r.xy),0);}`,
+            @fragment fn f(i:V)->@builtin(frag_depth) f32{return ${turns ? '1.-' : ''}textureLoad(t,vec2i(i.p.xy+r.xy),0);}`,
             {
               fragment: { targets: [] } as Any,
               depthStencil: { format, depthWriteEnabled: true, depthCompare: 'always' },

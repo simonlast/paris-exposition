@@ -398,5 +398,54 @@ export async function drawAll(canvas, context, read) {
   sheet.material = new T.MeshBasicMaterial({ color: new T.Color(yes, no, 1) })
   await show('answers', flat, above)
   if (!yes || no) console.error(`Answers were ${yes} and ${no}`)
+
+  // Things 1 cm apart, 200 m away, for an eye that also sees what is at 10 cm. WebGL can
+  // only tell them apart if nothing is near, so there the eye begins at 100 m.
+  const distant = new T.Scene(),
+    eye = new T.PerspectiveCamera(2, wide / high, window.renderProbe ? 0.1 : 100, 20000)
+  distant.background = new T.Color(0x88aacc)
+  const facade = new T.Group()
+  facade.position.z = -200
+  facade.rotation.set(0.1, 0.4, 0)
+  distant.add(facade)
+  const layer = (x, y, z, w, h, color, more) => {
+    const mesh = new T.Mesh(new T.PlaneGeometry(w, h, 7, 5), new T.MeshBasicMaterial({ color, ...more }))
+    mesh.position.set(x, y, z)
+    facade.add(mesh)
+    return mesh
+  }
+  layer(0, 0, 0, 9, 6, 0xccbbaa)
+  layer(-2, 0, 0.01, 2, 3, 0x223344)
+  layer(-2, 0, 0.02, 0.2, 3, 0xffcc44)
+  layer(0.5, 0, -0.01, 2, 3, 0xff0000)
+  // Brought nearer by its own shader, and by the usual way.
+  layer(2.5, 1, -0.01, 1.5, 1.5, 0x227755).material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\n gl_Position.z+=projectionMatrix[3][2]*.002;',
+    )
+  }
+  layer(2.5, -1.2, 0, 1.5, 1.2, 0x774422, {
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -4,
+  })
+  await show('far away', distant, eye)
+  // The same into a picture with four samples, whose depth is read afterwards.
+  const deep = new T.WebGLRenderTarget(wide, high, {
+    samples: 4,
+    depthTexture: new T.DepthTexture(wide, high, T.UnsignedIntType),
+  })
+  const [near, far] = [camera.near, camera.far]
+  camera.near = 2
+  camera.far = 12
+  camera.updateProjectionMatrix()
+  renderer.setRenderTarget(deep)
+  renderer.render(scene, camera)
+  renderer.setRenderTarget(null)
+  sheet.material = new T.MeshBasicMaterial({ map: deep.depthTexture })
+  await show('depth of four samples', flat, above)
+  Object.assign(camera, { near, far })
+  camera.updateProjectionMatrix()
   return pictures
 }
