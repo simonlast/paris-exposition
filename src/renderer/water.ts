@@ -40,9 +40,9 @@ export const waterGLSL = `${aroundGLSL}
     vec2 spot=at.xz+under.xz*path;
     // Silt lies in soft drifts over the stone.
     float drift=waterNoise(spot*2.3)*.55+waterNoise(spot*6.1+4.)*.3+waterNoise(spot*17.)*.15;
-    vec3 ground=mix(vec3(.075,.067,.045),vec3(.028,.027,.016),smoothstep(.3,.68,drift));
+    vec3 ground=mix(vec3(.58,.51,.35),vec3(.2,.19,.12),smoothstep(.3,.68,drift));
     ground*=.86+.28*waterNoise(spot*43.);
-    vec3 body=mix(murk,ground,exp(-path*vec3(2.6,2.4,3.2)))*lit;
+    vec3 body=mix(murk,ground,exp(-path*vec3(6.4,6.1,7.2)))*lit;
     vec3 c=mix(body,mirror,back);
     // Dust, pollen and a few petals drift on top in loose trails.
     float trail=smoothstep(.55,.8,waterNoise(at.xz*vec2(.8,1.3)+3.)*.65+.35*waterNoise(at.xz*3.7));
