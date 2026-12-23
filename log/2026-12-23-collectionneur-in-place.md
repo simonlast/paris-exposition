@@ -11,7 +11,7 @@
 - Thirteen cameras were solved again.
 - The first three lamps of the eastern row stand at (10.2, 316.1), (10.3, 347.2) and (10.5, 377.7). The shadow of the first ends at its foot in the air photograph, and A45492, A45582 and A46722S, where they were 25 to 88 of 1300 pixels off, all agree.
 - The half round steps before the arches of the basin are 1.8 m in radius, not 2.3 (A45520S, A45494).
-- You could see into the round salon through slits beside the frieze. A wall behind closes them.
+- You could see into the round salon through slits beside the frieze. A wall behind closes them. The returns beside its windows were wound inside out, so they were never drawn and light showed past the fluted jambs (A46723S). They face outward now.
 - New from the plate: a third RUHLMANN sign on the south edge of the roof. The hedge before the house ends with the porches.
 
 ## Did not work

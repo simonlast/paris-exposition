@@ -151,12 +151,13 @@ const shelf = (from: number, to: number, y: number, inner: number, outer: number
     },
     up ? pale : white,
   )
-const side = (a: number, y: number, Y: number, inner: number, outer: number, toRight: boolean) =>
+// Upright strip between two radii, facing smaller angles when `low` is set.
+const side = (a: number, y: number, Y: number, inner: number, outer: number, low: boolean) =>
   sheet(
     1,
     1,
     (u, v) => {
-      const q = toRight ? outer + (inner - outer) * u : inner + (outer - inner) * u
+      const q = low ? inner + (outer - inner) * u : outer + (inner - outer) * u
       return [q * Math.sin(a * rad), y + (Y - y) * v, q * Math.cos(a * rad)]
     },
     white,
