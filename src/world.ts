@@ -399,7 +399,11 @@ export async function world(
       // its clouds are as white as the walls.
       const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
       const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
-      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * 2 ** -stops, hazy) : 1
+      // A sunny front may not stand before a leaden sky: eight judges marked that down
+      // (A46206S, A47066). With shadows on the ground the sky is brighter, with some blue.
+      const fair = lens ? T.MathUtils.smoothstep(lighting.strength * lighting.sun.y, 0.9, 1.7) : 0
+      air.uniforms.fairness.value = fair * hazy
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * (1 + 0.35 * fair) * 2 ** -stops, hazy) : 1
       air.uniforms.mist.value = lighting.mist
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and

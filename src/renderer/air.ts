@@ -11,6 +11,7 @@ import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 export const horizonGLSL = `
 uniform vec3 solarDirection;
 uniform float cloudCover;
+uniform float fairness;
 vec3 horizonLight(vec3 ray){
   // Away from the sun the air over a city is a neutral grey, not beige, and
   // on a hazy day the horizon is the palest part of the sky.
@@ -157,10 +158,12 @@ vec3 throughAir(vec3 radiance,vec3 offset){
 export function airLight() {
   const solarDirection = { value: new T.Vector3() },
     cloudCover = { value: 0 },
+    // How far the sun breaks through the haze of a photograph, from 0 to 1.
+    fairness = { value: 0 },
     skyHeld = { value: 1 },
     mist = { value: 0 },
     smoke = { value: 1 }
-  const uniforms = { solarDirection, cloudCover, skyHeld, mist, smoke }
+  const uniforms = { solarDirection, cloudCover, fairness, skyHeld, mist, smoke }
   // Open sky and bounce strength relative to the baked walk, a spare
   // channel, then the share of the traced field.
   const indirectScale = { value: new T.Vector4(1, 1, 0, 1) }
