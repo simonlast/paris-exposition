@@ -140,7 +140,7 @@ function bond(
   const rows = [0, 0.5, high].filter((y) => y <= high)
   for (let i = 0; i < count; i++) {
     const q = i * pitch
-    const own = mix(0xd3cdc2, 0xc5bfb3, noise(i * 5.3, 2.2))
+    const own = mix(0xd0cabf, 0xc9c3b7, noise(i * 5.3, 2.2))
     patch([q + fillet, 0], [q + pitch, 0], (y) => mix(own, 0x8f887b, 0.25 * ease(0.5, 0, y)), rows)
     for (const [a, b] of [
       [0, 0.003],

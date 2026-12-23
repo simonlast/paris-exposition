@@ -623,9 +623,10 @@
     "date": "2026-12-23"
   },
   "court-builder": {
-    "shape": "6e0994f2691f13ba",
-    "verdict": "waiting",
+    "shape": "db359f873c487c2c",
+    "verdict": "fail",
     "human": true,
+    "relief": true,
     "ratios": {
       "plate": "A47122S and A47125S",
       "head": [
@@ -637,10 +638,13 @@
         13.1
       ]
     },
-    "bad": 1.5,
-    "worst": "at 60 degrees: hair and cloth end in square steps at the left edge; the nose is too sharp close up",
-    "date": "2026-12-22",
-    "before": "6e0994f2691f13ba"
+    "bad": 2.5,
+    "worst": "3: hair and cloth end in steps at the left edge; the folds by the tool box are gritty, skin and eye soft. Judged blind beside both plates against the cast before it, 2.5 against 3.5, closer in every picture",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "6e0994f2691f13ba",
+      "bad": 3.5
+    }
   },
   "court-elephant": {
     "shape": "c836b4aeee6151f6",
