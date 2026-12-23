@@ -94,6 +94,7 @@ import {
 } from './model'
 import { lamp } from './bridge'
 import { carrousel, carrouselDrum } from './river/carrousel.ts'
+import { concordeQuay } from './river/concordeQuay.ts'
 import { ledgeTrees, tramway } from './river/tramway.ts'
 import { arm, middle, toSite } from './vitrail/plan.ts'
 import { well as moserWell } from './outer/moserPlan.ts'
@@ -487,17 +488,31 @@ export function landscape(
         )
       } else {
         // Between two of these ends the bank has its own low quay, see albert/lowQuay.ts.
-        // The street stops at the wall above the tram, and covers its two mouths.
-        const { start, street, end } = farBank
-        for (const [a, b, d] of [
-          [-landWest, reach.west, depth],
-          [reach.west, reach.east, 55],
-          [reach.east, start - 10, depth],
-          [start - 10, start, 23.5],
-          [end, end + 10, 23.5],
-          [end + 10, landEast, depth],
+        // The street stops at the wall above the tram, and covers its mouth.
+        const { start, street, climb, turn: slant, inner, end } = farBank
+        const far = 1202
+        for (const [a, b, d, until] of [
+          [-landWest, reach.west, depth, far],
+          [reach.west, reach.east, 55, far],
+          [reach.east, start - 10, depth, far],
+          [start - 10, start, 23.5, far],
+          [start, climb, street + 0.3, inner + 0.3],
+          [end, landEast, 16.4, far],
         ])
-          groundBox((a + b) / 2, -10, -(1202 + d) / 2, b - a, 10, 1202 - d, bankTones)
+          groundBox((a + b) / 2, -10, -(until + d) / 2, b - a, 10, until - d, bankTones)
+        // The wall moves inland where the tram begins to climb.
+        groundForm(
+          'tram-street',
+          () => {
+            const d = inner + 0.3
+            const g = new T.BufferGeometry()
+            const corners = [climb, 0, -street - 0.3, slant, 0, -d, climb, 0, -d]
+            g.setAttribute('position', new T.Float32BufferAttribute(corners, 3))
+            g.computeVertexNormals()
+            return g
+          },
+          bankTones,
+        )
         // Between those ends the slab leaves a hole under Moser's canal and pool, whose water
         // lies below the paving. The hole is square to the river, like those of the south bank.
         const c = Math.cos(5.71059 * (Math.PI / 180)),
@@ -505,7 +520,7 @@ export function landscape(
         const { long, wide } = moserWell
         const hole = new T.Vector3(moserWell.x, 0, moserWell.z).applyMatrix4(placement().invert())
         const [across, along] = [long * c + wide * t, long * t + wide * c]
-        const back = -(street + 0.3)
+        const back = -(inner + 0.3)
         for (const [x0, x1, z0, z1] of [
           [start, end, -1202, hole.z - along],
           [start, end, hole.z + along, back],
@@ -600,20 +615,8 @@ export function landscape(
             bankTones,
           )
         }
-        {
-          const { back, end } = farBank,
-            from = end + 10
-          groundBox(
-            (from + landEast) / 2,
-            -10,
-            -(depth + back) / 2,
-            landEast - from,
-            10,
-            depth - back,
-            bankTones,
-          )
-          tramway()
-        }
+        tramway()
+        concordeQuay(bankTones)
         westPlatform()
         const width = northApron.end - northApron.start
         quayBox(northApron.start + width / 2, -9, -depth / 2, width, 3.015, depth + 0.02, 0xb9a482)
@@ -652,9 +655,9 @@ export function landscape(
         if (s < 0 && i > lowerQuayRun[0] && i < lowerQuayRun[1]) continue
         if (s > 0 && i > park[0] && i < park[1]) continue
         if (i > 0 && i < end) continue
-        if (s < 0 && i > farBank.start && i < farBank.end) continue
+        if (s < 0 && i > farBank.start) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
-          box(i, 0, s < 0 && i > farBank.start ? -farBank.back : 0, 0.75, 1.35, 0.75, cream)
+          box(i, 0, 0, 0.75, 1.35, 0.75, cream)
       }
     })
     for (const k of both) {

@@ -29,7 +29,7 @@ Between the club, Moser and the Ville de Paris lies a garden of two eight-sided 
 - **From the plate.** The southern pair of arbours (3.1 m wide, 2.75 m to the eave), the benches with lattice backs, the urns, picket baskets, rose hoops, slab, wire hoops and the cut edge of the turf.
 - **From plan VI.** All outlines, the northern benches, the flags. The northern arbours repeat the southern ones: the plate shows the edge of one.
 - **Behind Moser's bank.** The "glazed kiosk" that A45406S shows over the rhododendrons is the southern arbour: posts with lattice, eave and bent rafters, 26 m from the camera. It gives the paint, a dull blue-green, and proves that the bank ended before the arbour. The photograph has the eave about half a metre higher than plate L, because the ground rose there and ours is level.
-- **Plants.** The plate shows their shapes and tones: round broad-leaved bushes, low dark beds with a pale edging, tall pale spikes in the strips. The kinds and colours are chosen to match and are inferred. The turf stands 4 cm above the gravel. At 7.5 cm its cut edge read as a black kerb.
+- **Plants.** White gladioli in the strips, round bushes with palm-sized leaves, dark beds with a pale edging, heaped baskets and urns, and roses on the shoulders of the arbours, all after plate L. Colours are inferred. [How they were made](../../log/2026-12-23-ploquin-planting.md). The turf stands 4 cm above the gravel. At 7.5 cm its cut edge read as a black kerb.
 - **Inferred.** Every other colour, since the plate is black and white. Lattice and urns have the tone they have beside the club's wall, and only the lattice has a colour photograph. The cells at the ends are drawn 1.24 m wide, between the plan (1.9) and the plate (1.1).
 
 ## Neighbours

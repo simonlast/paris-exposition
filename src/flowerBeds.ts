@@ -1441,3 +1441,106 @@ export function cageField(x: number, z: number, w: number, d: number, bronze: bo
     }
   for (const [kind, list] of Object.entries(plants)) grow(kind as Species, list)
 }
+
+// A round bush clothed in palm-sized leaves to the ground. Plate L of the report's volume on gardens.
+export function shieldBush(x: number, z: number, y: number, wide: number, tall: number, seed: number) {
+  const r = dice(seed, x + z)
+  const plants: Seedling[] = []
+  // A ball that has grown a little out of shape and draws in towards its foot.
+  const n = Math.round(95 * (wide * wide + wide * tall))
+  for (let i = 0; i < n; i++) {
+    const h = -0.8 + (1.8 * (i + r())) / n,
+      a = i * 2.39996 + 0.5 * r()
+    const ring = Math.sqrt(Math.max(0, 1 - h * h))
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    const lump = 1 + 0.1 * drift(2.5 * (x + c) + 2 * h, 2.5 * (z + s) + seed)
+    const out = new T.Vector3(c * ring, 0.95 * h + 0.18, s * ring).normalize()
+    const long = 0.19 * (0.85 + 0.3 * r())
+    const skin = 0.5 * lump
+    plants.push({
+      x: x + c * ring * wide * skin - out.x * 0.75 * long,
+      y: Math.max(y, y + tall * (0.445 + 0.555 * h) - out.y * 0.75 * long),
+      z: z + s * ring * wide * skin - out.z * 0.75 * long,
+      size: 1 + 0.3 * r(),
+      height: long / 0.2,
+      turn: 6.3 * r(),
+      tilt: out.add(new T.Vector3(0.45 * (r() - 0.5), 0.2 * r(), 0.45 * (r() - 0.5))).normalize(),
+      shade: 0.25 * Math.max(0, -h) + 0.1 * r(),
+    })
+  }
+  grow('shieldShoot', plants)
+}
+
+// A dark bed that swells to the middle, with a loose edging of silver-edged pelargoniums, as they
+// were planted by the thousand. The dark leaves carry a few small flowers. Plate L.
+export function darkBed(outline: readonly Corner[], y: number, high = 0.34, seed = 1) {
+  const xs = outline.map((p) => p[0]),
+    zs = outline.map((p) => p[1])
+  const r = dice(seed, xs[0] + zs[0])
+  const lots: Partial<Record<Species, Seedling[]>> = {}
+  const step = 0.135
+  for (let a = Math.min(...xs) - 0.05; a < Math.max(...xs) + 0.05; a += step)
+    for (let b = Math.min(...zs) - 0.05; b < Math.max(...zs) + 0.05; b += step) {
+      const x = a + step * r(),
+        z = b + step * r()
+      const deep = inside(outline, x, z)
+      if (deep < 0.02) continue
+      const wave = 1 + 0.16 * drift(3 * x, 3 * z)
+      const edge = deep < 0.2 + 0.03 * drift(5 * x, 5 * z)
+      const rise = high * (0.72 + 0.28 * Math.min(1, (deep - 0.18) / 0.25)) * wave
+      const pick = r()
+      const kind: Species = edge ? (pick < 0.55 ? 'edgedLeaf' : 'silver') : pick < 0.06 ? 'pelargonium' : pick < 0.55 ? 'foliage' : 'plumleaf'
+      ;(lots[kind] ??= []).push({
+        x,
+        y,
+        z,
+        size: edge ? 0.8 + 0.25 * r() : 0.92 + 0.28 * r(),
+        height: edge ? (kind === 'silver' ? 1.1 : 0.32) * (0.85 + 0.4 * r()) : (rise / 0.38) * (0.85 + 0.35 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.35 * (r() - 0.5), 1, 0.35 * (r() - 0.5)).normalize(),
+        shade: edge ? 0 : 0.5 + 0.2 * r(),
+        ...(kind === 'pelargonium' ? { colour: [0xf0dcd8, 0xe8c9c6][Math.floor(2 * r())] } : {}),
+      })
+    }
+  for (const [kind, plants] of Object.entries(lots)) grow(kind as Species, plants)
+}
+
+// Clumps of white gladioli in a strip along x. `front` is the side that looks into the garden, 1 for
+// +z. Between them stand their neighbours' leaves and some low green. Plate L.
+export function gladiolusRow([x0, x1]: readonly [number, number], z: number, deep: number, front: 1 | -1, seed: number, y = 0.02) {
+  const r = dice(seed, x0 + z)
+  const spikes: Seedling[] = [],
+    green: Seedling[] = []
+  const long = x1 - x0
+  for (let u = 0.12; u < long - 0.08; ) {
+    const n = 2 + Math.floor(7 * r() ** 1.4),
+      wide = 0.08 + 0.055 * n
+    for (let i = 0; i < n; i++)
+      spikes.push({
+        x: x0 + Math.min(long - 0.05, u + wide * r()),
+        y,
+        z: z + deep * 0.62 * (r() - 0.5),
+        size: 0.92 + 0.2 * r(),
+        height: 0.7 + 0.45 * r(),
+        turn: (front > 0 ? 0 : Math.PI) + 1.5 * (r() - 0.5),
+        tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.1 * front + 0.14 * (r() - 0.5)).normalize(),
+        colour: [0xffffff, 0xfbf6ea, 0xf6e9e2][Math.floor(3 * r() ** 1.5)],
+        shade: 0.12 * r(),
+      })
+    u += wide + 0.02 + 0.42 * r() ** 2.2
+  }
+  for (let i = 0; i < Math.round(long * 17); i++)
+    green.push({
+      x: x0 + 0.05 + (long - 0.1) * r(),
+      y,
+      // Most at the front, some at the back.
+      z: z + deep * front * ((i % 3 ? 0.36 : -0.4) + 0.2 * (r() - 0.5)),
+      size: 0.75 + 0.3 * r(),
+      height: 0.6 + 0.4 * r(),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.4 * (r() - 0.5), 1, 0.3 * front * r()).normalize(),
+      shade: 0.2 * r(),
+    })
+  grow('gladiolus', spikes)
+  grow('foliage', green)
+}

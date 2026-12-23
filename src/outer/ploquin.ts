@@ -1,7 +1,9 @@
+import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { grow, type Seedling, type Species } from '../bedding.ts'
 import { dice, grassGround, trodden, turfed } from '../gardens.ts'
-import { earth, heap, inside, leafyMound } from '../flowerBeds.ts'
+import { darkBed, earth, gladiolusRow, heap, inside, shieldBush } from '../flowerBeds.ts'
+import { group } from '../kit.ts'
 import { slabs } from './moser.ts'
 import {
   arbour, arbours, arches, basket, baskets, bench, borders, bushes, cells, corners, flags, hoops, lawns, shrubs, slab, strips, turf, urns, waist, wells, type Point,
@@ -206,6 +208,7 @@ function plot(key: string, line: readonly Point[], rim?: number) {
   turfed(edge, height, { bare: soil ? [soil] : [] })
   if (!soil) return
   earth(soil, turf + 0.015)
+  if (rim === 0.4) return darkBed(soil, turf + 0.01, 0.36, 7 + line[0][0])
   sown(soil, turf + 0.01, 0.12, (r, depth) =>
     depth < 0.13
       ? ['cinerariaLeaf', 0.75 + 0.3 * r(), 0.7 + 0.2 * r()]
@@ -227,27 +230,57 @@ function sown(line: readonly Point[], y: number, step: number, kind: (r: () => n
     }
   for (const [name, list] of Object.entries(plants)) grow(name as Species, list)
 }
-const pale = [0xefe6dc, 0xe9d6d2, 0xe6dfc4]
+const pinks = [0xe6b3b0, 0xf0d6d0, 0xdb8f92, 0xf3e6df]
 
-const round = (x: number, z: number, wide: number, tall: number) => leafyMound('foliage', [x, turf, z], [wide, tall, wide], 7, { step: 0.1, long: 0.2, reach: 0.3 })
+// Roses on an arbour, in its own frame: hanks that hang from the front shoulders, and climbers up
+// the back posts. The lattice in front stays bare, as on the plate.
+function arbourRoses(seed: number) {
+  const r = dice(seed, 97)
+  const half = arbour.wide / 2
+  const hanks: Seedling[] = []
+  for (const e of [-1, 1]) {
+    const n = 7 + Math.floor(4 * r())
+    for (let i = 0; i < n; i++)
+      hanks.push({
+        x: e * (half - 0.1 - 0.16 * r()),
+        y: arbour.eave - 0.08 + 0.3 * r(),
+        z: 0.02 + 0.3 * r() ** 2,
+        size: 0.42 + 0.2 * r(),
+        height: 0.4 + 0.28 * r(),
+        turn: 6.3 * r(),
+        tilt: new Vector3(e * (0.75 * r() - 0.1), 0.5 * (r() - 0.7), -0.5 * r() - 0.1).normalize(),
+        colour: [0xf7e9e2, 0xf1d3cb, 0xfaf3e6][Math.floor(3 * r())],
+      })
+    group(e * (half - 0.05), 0, arbour.deep, 0, () => grow('pillarRose', [{ x: 0, y: 0, z: 0.04, size: 1.05, height: 1.1 + 0.12 * r(), colour: 0xf1d3cb }]))
+  }
+  grow('wallRose', hanks)
+}
 
 // Everything that grows, in the same frame. The plate gives the shapes of the plants, not their
-// colours: round shrubs with broad leaves, baskets heaped with small flowers, low dark beds with
-// a pale edging, and tall pale spikes in the strips.
+// colours: round bushes with palm-sized leaves, baskets heaped with small flowers, dark beds with
+// a pale edging, white gladioli in the strips and roses on the arbours.
 export function ploquinGarden() {
   lawns.forEach((l, i) => plot('lawn' + i, l))
   cells.forEach((l, i) => plot('cell' + i, l))
-  corners.forEach((l, i) => plot('corner' + i, l, 0.32))
+  corners.forEach((l, i) => plot('corner' + i, l, 0.4))
   borders.forEach((l, i) => plot('border' + i, l, 0.16))
-  waist.forEach((l, i) => plot('waist' + i, l, 0.32))
-  strips.forEach((l) => {
+  waist.forEach((l, i) => plot('waist' + i, l, 0.4))
+  strips.forEach((l, i) => {
     earth(l, 0.02)
-    sown(l, 0.02, 0.15, (r) => {
-      const t = r()
-      return t < 0.5 ? ['foliage', 0.9, 0.8 + 0.4 * r()] : [t < 0.85 ? 'salvia' : 'daisy', 1.2, 1.5 + 0.6 * r(), pale[Math.floor(3 * r())]]
-    })
+    const [[a, p], [b], [, q]] = l
+    gladiolusRow([a, b], (p + q) / 2, q - p, p < 0 ? 1 : -1, 31 + i)
   })
-  for (const [x, z] of bushes) round(x, z, 0.58, 0.54)
-  for (const [x, z] of shrubs) round(x, z, 0.6, 0.48)
-  for (const [x, z] of baskets) heap('pelargonium', x, z, basket.long - 0.3, basket.wide - 0.24, { y: turf + 0.34, tall: 0.75, step: 0.15, power: 2, dome: 0.3, lean: 0.6 })
+  for (const [i, [x, z]] of bushes.entries()) shieldBush(x, z, turf, 0.76, 0.8, 5 + i)
+  for (const [i, [x, z]] of shrubs.entries()) shieldBush(x, z, turf, 0.74, 0.66, 11 + i)
+  for (const [x, z] of baskets) {
+    const [w, d] = [basket.long - 0.3, basket.wide - 0.24]
+    heap('pelargonium', x, z, w, d, { y: turf + 0.33, tall: 1.05, size: 0.8, step: 0.2, power: 2, dome: 0.3, lean: 0.8, colours: pinks })
+    heap('foliage', x, z, w - 0.12, d - 0.12, { y: turf + 0.33, tall: 0.95, size: 0.8, step: 0.17, power: 2, dome: 0.35, lean: 0.7 })
+    heap('ageratum', x, z, w, d, { y: turf + 0.34, tall: 1.25, size: 0.9, step: 0.27, power: 2, dome: 0.4, lean: 0.9, colours: [0xf2efe6, 0xc9c6dc] })
+  }
+  for (const [x, z] of urns) {
+    heap('pelargonium', x, z, 0.5, 0.5, { y: 0.77, tall: 0.95, size: 0.85, step: 0.15, power: 2, dome: 0.35, lean: 1.3, colours: pinks })
+    heap('petunia', x, z, 0.52, 0.52, { y: 0.78, tall: 0.7, size: 0.9, step: 0.2, power: 2, dome: 0.4, lean: 1.8, colours: [0xf6f0ea, 0xf0dbe0] })
+  }
+  for (const [i, { x, z, side }] of arbours.entries()) group(x, 0, z, side < 0 ? 180 : 0, () => arbourRoses(i + 3))
 }

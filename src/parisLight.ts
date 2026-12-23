@@ -286,18 +286,14 @@ function exposure(id: string): {
     case 'A45681S':
       return { sun: paris(189, 8.3), haze: 0.6, strength: 3.4, sky: 0.95, environment: 0.8, bounce: 1.3 }
     // Sweden's porch glows with light from the pale paving: its shaded wall has a sixth of the
-    // light of the sunlit columns.
+    // light of the sunlit columns. The corner of the shade on the wall gives the hour to a few
+    // minutes: 51 degrees up here, 33 in A45526.
     case 'A45691':
-      return { sun: paris(189, 8.6), haze: 0.8, strength: 1.7, sky: 1.2, environment: 1.1, bounce: 1.7 }
-    case 'A45411S':
+      return { sun: paris(189, 9.5), haze: 0.8, strength: 1.7, sky: 1.4, environment: 1.3, bounce: 1.9 }
     case 'A45526':
-      return {
-        sun: paris(id === 'A45411S' ? 157 : 165, 8.6),
-        haze: 0.8,
-        strength: 1.7,
-        sky: 0.95,
-        environment: 0.8,
-      }
+      return { sun: paris(165, 7.5), haze: 0.8, strength: 1.7, sky: 1.35, environment: 1.2, bounce: 1.5 }
+    case 'A45411S':
+      return { sun: paris(157, 8.6), haze: 0.8, strength: 1.7, sky: 0.95, environment: 0.8 }
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
       return { sun: paris(240, 7.8), haze: 0.4, strength: 1.7, sky: 0.2, environment: 0.17 }

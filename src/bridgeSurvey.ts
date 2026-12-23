@@ -116,3 +116,36 @@ export const inFormerRiver = (x: number, z: number) =>
       return (c - a) * (z - b) - (d - b) * (x - a) > 0
     }),
   )
+
+// The low quay of the right bank just upstream of the Pont de la Concorde, where today's
+// street stands farther out (A-144_0005). The rest of it is drawn in river/concordeQuay.ts.
+const northBank = ([a, d]: readonly number[]): [x: number, z: number] => [
+  (a - 0.1 * d) / Math.sqrt(1.01),
+  -56 - (d + 0.1 * a) / Math.sqrt(1.01),
+]
+export const upstreamLowQuay = [
+  [
+    [468, -32.2],
+    [480, -38.4],
+    [480, -45],
+    [468, -45],
+  ],
+  [
+    [480, -38.4],
+    [504, -48.2],
+    [527, -62.6],
+    [480, -43.8],
+  ],
+].map((piece) => piece.map(northBank))
+// And the street beyond it, which then stood farther out than today's.
+export const upstreamStreet = [
+  [527, -62],
+  [530, -65],
+  [567.8, -84.9],
+  [580, -91.9],
+  [585, -97.8],
+  [601, -105.3],
+  [620, -109.3],
+  [640, -110.8],
+  [617.1, -97.4],
+].map(northBank)

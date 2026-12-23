@@ -312,14 +312,28 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // lower: A-145_0002 shows both from the end of the Austrian terrace, with the
 // two tracks, their trees and the shade of the step.
 // Its outer corner is round, `round` metres in radius.
+// From `climb` on the line rises to the street and moves inland, and the wall with it, as far
+// as `turn`. It meets the street at `end`. Measured in A-144_0005 and D-117_0002 together.
 export const farBank = {
   start: 108.3,
   quay: 143,
   round: 4,
   back: 13.2,
   street: 22.3,
-  end: 406,
+  climb: 255,
+  turn: 300,
+  inner: 24.3,
+  end: 376,
   ledge: -5.7,
+}
+// The street's edge above the river here, inland from the line of the bank. Past the head of the
+// ramp the wall of the street runs out towards the Pont de la Concorde.
+export const farWall = { from: [384.5, 15.8], to: [454.58, -23.01] } as const
+export function farStreet(a: number) {
+  const { street, climb, turn, inner, end } = farBank
+  if (a < end) return street + (inner - street) * Math.max(0, Math.min(1, (a - climb) / (turn - climb)))
+  const { from, to } = farWall
+  return from[1] + ((to[1] - from[1]) * (Math.max(a, from[0]) - from[0])) / (to[0] - from[0])
 }
 // How far the edge of the low platform lies toward the river from z + .1x = -56. One straight line
 // from the lamp of the landing (1.3 m, with it) to the round end, on plan VI and in D-117_0024.
@@ -1081,11 +1095,7 @@ export function clearGround(x: number, z: number) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }
-  if (
-    z < 0 &&
-    northX > farBank.start - 0.8 &&
-    river < 56 + (northX < farBank.end ? farBank.street : farBank.back) * Math.sqrt(1.01) + 0.8
-  )
+  if (z < 0 && northX > farBank.start - 0.8 && river < 56 + farStreet(northX) * Math.sqrt(1.01) + 0.8)
     return false
   if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
     const edge =
