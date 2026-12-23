@@ -20,8 +20,11 @@ export const joinParts = (
   fine = false,
   more = false,
   find?: Find,
-) =>
-  join(renderer, scene, {
+) => {
+  // Trees came last, so that what stands before them hid them. The card now finds out by itself
+  // which of their leaves show, if they are drawn with everything else.
+  if (fine) for (const o of scene.children) if (/^Trees \d/.test(o.name)) o.renderOrder = 0
+  return join(renderer, scene, {
     fine,
     more,
     find,
@@ -29,3 +32,4 @@ export const joinParts = (
     isEye: (camera) => camera.layers.isEnabled(3),
     sunLayer: sunOnly,
   })
+}

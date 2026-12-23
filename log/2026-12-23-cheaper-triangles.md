@@ -10,8 +10,12 @@ Branch `claude/project-thread-f0rpf8`, after 20c4368b. At the south esplanade th
 - **No wind where it moves less than half a dot.** Eight sines for each corner of a leaf. It fades out from 30 to 45 m in beds and from 50 to 80 m in crowns, farther with a long lens.
 
 - **Bedding draws again in the old renderer.** Since [dots find their place](2026-12-23-dots-find-their-place.md) its finish set `SUN_OFF` behind the text that uses it. three.js alone refused the program and every bed and hedge was gone, and Marquetry used 0 instead of 5 cm. A finish now names a function for it. Found by looking at a picture of the Gant garden (A47096S), which no test does.
+- **Trees show only their leaves that show** (`Alone` in [shows.ts](../src/marquetry/shows.ts), `caught` in [gl.ts](../src/marquetry/gl.ts)). The crowns are not cut in pieces: three.js draws them with a list of bunches. So all their leaves still got their finish, 3.7 of 16.4 million triangles at the esplanade by the census of ef4790a6, and about as many at the Cours. Now any solid draw of three.js with 20,000 triangles or more waits until the lists are drawn. It is drawn bare with the rest, so trees also hide beds and the other way round. The card then writes down the corners that show, each with its copy and its vertex, and the same finish looks up what it needs from the same buffers. In a grove of 42 real trees every dot is the same in three views, 2.7 million triangles from the ground. In the test scene `pieces near by` the leaves in front leave 13,429 triangles of the knots to be drawn instead of 35,320.
+- For that the trees must be drawn with everything else. They used to come last (`renderOrder` 1), which helped when what stood before them had to hide them.
 
 ## Did not work, counted only
+
+- **Pieces of plants behind other plants**, tested against what showed in the frame before, then against its depth. Counted for the real beds and trees of the esplanade. With the exact outline of every piece 39 % of the triangles go to the north and 27 % to the south, with a box round each 33 and 20 %, with the balls there are now 19 and 5 %. Room for how far the shader moves a crown takes a third to a half of that again. Worth another look once the trees and the finish are cheap. The depth of what is near alone hides 2 %: far plants are hidden by plants that are far as well.
 
 - **Whole pieces hidden by others.** In the example valley 67 to 85 % of all pieces show at least one triangle, so there is little to skip.
 - **Leaves that no side shows, within one plant.** Looked at from 96 sides, every leaf shows from one of them.
@@ -19,4 +23,5 @@ Branch `claude/project-thread-f0rpf8`, after 20c4368b. At the south esplanade th
 
 ## Open
 
-- Times on the Mac mini.
+- Times on the Mac mini, also for the trees. Cards that number triangles (`primitive-index`, as the Mac does) take a way through the bare pass that software cannot run, so look at the trees there first.
+- **The shader of a crown moves leaves up to 3.2 m** from where the shape has them. Balls that tell whether a piece is in view know nothing of it. That only concerns the crowns that are cut in pieces, for mirrors and lamps. Beds and lawns move by centimetres.
