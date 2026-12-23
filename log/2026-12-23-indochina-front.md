@@ -1,0 +1,19 @@
+# Indochina's front: tiles, porch and carvings from the plates again
+
+23 December 2026 · Outline thread · plan A150
+
+## Worked
+- Laying the scene and A45446S side by side at the same crop showed four faults at once: grooves instead of tile rolls, white porch stone, melted glazed panels and red doors.
+- The rolls were quads wound the wrong way, so one saw the inside of the far half. One swap mended every roof of the pavilion.
+- The glazed panels and the winged lions carry the averaged plates as their colour over a low relief. The crane, the dragon, the branches and the wing now read as they do in the plates. The eave's shadow is divided out with the brightness of the plain stone on both sides, row by row and per colour, or the shaded half stays blue.
+- On the right of the lions A48004S is stained by damp and A48003S has a crack, so A45449 takes over there.
+- The carved porch stone is darkened to half the wall's brightness and its pale carving raised against its own surroundings, measured over stone only. The gilt letters of the two boards are drawn out of the average as they are: blurred, none guessed.
+
+- Colonial Art's gable, belt, door fret, strips and tablet got the same treatment (`paint` in `tools/colonial.py`). The tablet had been given the bright gilding meant for other statues and stood white over the door; the plates show dull gilt on dark green.
+
+## Did not work
+- Filling the flowers in front of the dragon panel by inpainting made a fan of streaks. The mirrored other corner covers them.
+- Deeper relief under the pictures lights every hollow twice.
+
+## Open
+- The panels are as sharp as four plates allow. A nearer photograph would help most.

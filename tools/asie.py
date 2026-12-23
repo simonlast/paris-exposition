@@ -37,6 +37,7 @@ plates = {
 }
 front, wing = -8.4, -12.2  # planes of the middle and of the wings
 folder = Path('.')
+shapes = Path(__file__).parents[1] / 'public/sculpture'
 
 
 def see(plate, p):
@@ -142,6 +143,34 @@ def save(name, h, metres, tone, mask=None):
     print(name, h.shape, f'{metres} x {round(h.shape[0] / ppm, 3)} m')
 
 
+def colour(name, light, bright, bold=1.15, rich=1.0, house='asie'):
+    """The plate's own colour beside the carving, as <name>-colour.webp. `light` is
+    linear, with the shadow of the eave taken out; `bright` is its mean as an albedo.
+    The grain has colour, so the hue is taken from a wide neighbourhood."""
+    g = light.mean(2)
+    wide = blur(light, 14)
+    tone = np.clip(g / g.mean(), 0.02, 6) ** bold
+    c = tone[..., None] * np.maximum(1 + rich * (wide / wide.mean(2, keepdims=True) - 1), 0)
+    image = np.clip(c * bright / tone.mean(), 0, 1) ** (1 / 2.2) * 255
+    cv2.imwrite(str(shapes / f'{house}-{name}-colour.webp'), image.astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
+def sunlit(a):
+    """Takes the eave's shadow out of a relief of the porch. The plain stone on
+    both sides shows how dark, and how blue, each row is."""
+    light = np.float32(a / 255) ** 2.2
+    H = len(light)
+    row = np.median(np.concatenate([light[:, 8:44], light[:, -48:-12]], 1), 1)
+    row = np.minimum(cv2.GaussianBlur(row, (1, 19), 3) / np.percentile(row, 90, axis=0), 1)
+    light = light / np.maximum(row, 0.1)[:, None]
+    # The scalloped edge of the shadow is evened out where it falls.
+    g = light.mean(2)
+    near = cv2.GaussianBlur(g, (0, 0), sigmaX=16, sigmaY=12)
+    far = cv2.GaussianBlur(g, (0, 0), sigmaX=90, sigmaY=40)
+    k = np.exp(-(((np.arange(H) - np.argmax(row.mean(1) > 0.55)) / 22) ** 2))[:, None]
+    return light * (1 - k + k * far / near)[..., None]
+
+
 # The fret: one repeat is 132.4 x 233 pixels at 400 pixels to the metre.
 across, down = 132.4, 233
 
@@ -196,7 +225,16 @@ def beast():
     tone = (two / np.maximum(blur(two, 90), 1) + rest / np.maximum(blur(rest, 90), 1))[y0:y1, x0:x1] / 2
     lines = 0.014 * step(lines[y0:y1, x0:x1])
     solved = blur(heights(blur(tone, 2.6), 400, 0.3), 1.6)
-    figure = 0.014 + 0.022 * dome(body, 60) + 0.02 * solved
+    # The figure stands little prouder than the fret. The plates' own shade draws it.
+    figure = 0.014 + 0.006 * dome(body, 60) + 0.005 * solved
+    cream = np.float32([0.386, 0.533, 0.597])  # blue, green, red of the wall
+    # The two nearest plates are stained on the right, where the third takes over.
+    one = lambda q: np.float32(q).mean(2) / np.maximum(blur(np.float32(q).mean(2), 60), 1)
+    right = np.clip((np.arange(W) - 790) / 60, 0, 1)
+    ink = (1 - right) * (one(a[0]) * 0.4 + one(a[1]) * 0.4 + one(a[2]) * 0.2) + right * one(a[2])
+    drawn = np.clip(ink[y0:y1, x0:x1], 0.4, 1.3)[..., None] ** 2.4
+    for side in ('beast', 'beast-south'):
+        colour(side, (drawn if side == 'beast' else drawn[:, ::-1]) * cream, float(cream.mean()), 1)
     h = blur(np.where(body, np.maximum(figure, lines), lines), 1.0)
     save('beast', h, (x1 - x0) / 400, tone)
     # Every plate shows the southern beast as the mirror of this one.
@@ -212,18 +250,22 @@ def panels():
     others = ['A45446S', 'A45445S', 'A45447S', 'A46141S']
     for name, u0, u1 in (('porch-south', -3.7, -1.72), ('porch-middle', -0.9, 1.09), ('porch-north', 1.93, 3.9)):
         a = stack(['A45449', *others], front, u0 - 0.2, u1 + 0.2, 4.9, 6.1, 300)
+        # A45449 stands nearest and is the sharpest. The small copy adds little.
+        weight = np.float32([3, 1.3, 1.3, 1.3, 0.6][: len(a)])
+        colour(name, sunlit(np.tensordot(weight / weight.sum(), np.float32(a), 1))[36:-30, 60:-60], 0.1, 1, 1.3)
         t = np.mean(a, 0).mean(2) / 255
         e = 60
         t = t[36:-30, e:-e]
         # The eave shades the upper half; the light within it still tells the form.
         t = t / np.maximum(blur(t, 60), 0.03)
-        save(name, 0.012 + 0.11 * blur(heights(blur(t, 1.6), 300, 0.22), 1.2), t.shape[1] / 300, t)
+        save(name, 0.012 + 0.03 * blur(heights(blur(t, 3), 300, 0.3), 3), t.shape[1] / 300, t)
 
 
 def dragon():
     """Glazed relief beside the door, with its border of studs."""
     ppm = 260
-    whole = np.mean(stack(['A45446S', 'A45445S', 'A45447S', 'A46141S'], wing, 8.9, 11.0, 0.9, 5.6, ppm), 0)
+    plates = stack(['A45446S', 'A45445S', 'A45447S', 'A46141S'], wing, 8.9, 11.0, 0.9, 5.6, ppm)
+    whole = np.mean(plates, 0)
     l, r, t, b = 43, 511, 285, 1198
     a = whole[t:b, l:r].mean(2) / 255
     inner = (80, 402, 90, 832)  # left, right, top, bottom of the sunk field
@@ -232,10 +274,14 @@ def dragon():
     gone = np.zeros(a.shape, np.uint8)
     cv2.ellipse(gone, (138, 890), (62, 72), 0, 0, 360, 1, -1)
     a = np.float32(cv2.inpaint(np.uint8(a * 255), gone, 5, cv2.INPAINT_TELEA)) / 255
+    clear = np.clip(np.mean(plates[:3], 0)[t:b, l:r], 0, 255).astype(np.uint8)
+    # Its mirror image, the other lower corner, covers the flowers.
+    w = blur(gone, 5)[..., None]
+    colour('dragon', np.float32((clear * (1 - w) + clear[:, ::-1] * w) / 255) ** 2.2, 0.085, 1.15, 1.9)
     field = a[y0:y1, x0:x1]
     h = np.full_like(a, 0.03)
     form = heights(blur(field, 2.4), ppm, 0.3)
-    h[y0:y1, x0:x1] = 0.012 + 0.1 * blur(form, 2)
+    h[y0:y1, x0:x1] = 0.012 + 0.03 * blur(form, 3)
     # Two rows of studs all round, 0.16 m apart, broken by six square bosses.
     ys, xs = np.mgrid[0 : b - t, 0 : r - l]
     pitch = 40.6
@@ -248,10 +294,10 @@ def dragon():
             if any(abs(cx - u) < 44 and abs(cy - v) < 40 for u, v in bosses):
                 continue
             d = np.hypot(xs - cx, ys - cy) / 15.5
-            h = np.maximum(h, 0.03 + 0.05 * np.sqrt(np.maximum(0, 1 - d**2)))
+            h = np.maximum(h, 0.03 + 0.022 * np.sqrt(np.maximum(0, 1 - d**2)))
     for u, v in bosses:
         square = np.maximum(abs(xs - u), abs(ys - v))
-        h = np.maximum(h, 0.03 + 0.03 * step(31 - square, 2))
+        h = np.maximum(h, 0.03 + 0.015 * step(31 - square, 2))
     # The studs shine pale on a dark ground in every plate. Their own shadows,
     # which differ from plate to plate, are left out.
     rim = np.ones(a.shape, bool)
@@ -307,7 +353,22 @@ def pictures(to):
             lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
             for c in (1, 2):
                 lab[..., c] = cv2.GaussianBlur(lab[..., c], (0, 0), 24)
-            image = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+            # Sunlit it is half as bright as the cream wall beside it, and the pale
+            # carving stands off a darker ground.
+            light = np.float32(cv2.cvtColor(lab, cv2.COLOR_LAB2BGR) / 255) ** 2.2
+            g = light.mean(2, keepdims=True)
+            stone = np.float32(blur(light.mean(2), 4) > 0.17)
+            around = blur(light.mean(2) * stone, 16) / np.maximum(blur(stone, 16), 0.02)
+            crisp = np.clip(g / np.maximum(around[..., None], 0.05), 0.3, 2.5) ** 0.8
+            image = np.clip(light * 0.5 * crisp, 0, 1) ** (1 / 2.2) * 255
+        elif 'board' in name:
+            # Gilt letters on dark lacquer.
+            light = np.float32(image / 255) ** 2.2
+            g = light.mean(2)
+            ink = np.clip((g / np.maximum(cv2.GaussianBlur(g, (0, 0), sigmaX=60, sigmaY=30), 0.004) - 1) * 0.55, 0, 1)
+            ink[-20:] = 0
+            ink = ink * (abs(np.arange(ink.shape[1]) - ink.shape[1] / 2 + 2) < 0.3 * ink.shape[1])
+            image = np.clip(np.float32([0.012, 0.014, 0.022]) * (1 - ink[..., None]) + np.float32([0.07, 0.24, 0.38]) * ink[..., None], 0, 1) ** (1 / 2.2) * 255
         cv2.imwrite(str(Path(to) / f'{name}.webp'), image, [cv2.IMWRITE_WEBP_QUALITY, 88])
 
 

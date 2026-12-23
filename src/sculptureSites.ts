@@ -268,15 +268,16 @@ export const stuffs = {
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
   limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
+  frieze: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.2, painted: true },
   moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
-  olive: { colour: 0x716f58, bloom: 0xa09c84, hollow: 0x47463a, roughness: 0.27, metalness: 0, weather: 0.5 },
-  celadon: { colour: 0x4a625d, bloom: 0x93a8a2, hollow: 0x1a2927, roughness: 0.34, metalness: 0, weather: 0.6 },
+  olive: { colour: 0x605c4a, bloom: 0x8f8b74, hollow: 0x2c2a20, roughness: 0.34, metalness: 0, weather: 0.15, painted: true },
+  celadon: { colour: 0x55625d, bloom: 0x8a9d97, hollow: 0x1a2927, roughness: 0.36, metalness: 0, weather: 0.15, painted: true },
   // Colonial Art: green glaze and the dark timber (A46139S).
+  // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
+  glazed: { colour: 0x656552, bloom: 0x85866f, hollow: 0x24281f, roughness: 0.38, metalness: 0, weather: 0.15, painted: true },
   jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: { colour: 0x4b5555, bloom: 0xbcc2bc, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },
-  // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
-  wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
+  drip: { colour: 0x5d6869, bloom: 0xafb6b1, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },
   treacle: { colour: 0x20150f, bloom: 0x565a56, hollow: 0x0e0a07, roughness: 0.2, metalness: 0, weather: 1, runs: 0.5 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
@@ -556,7 +557,7 @@ const placed: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'frieze' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Silvestre's three panels over the doors of the architects' club.
