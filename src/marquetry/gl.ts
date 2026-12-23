@@ -1504,6 +1504,7 @@ export async function glOver(
     return into
   }
   function fresh(list: Repeats) {
+    if (list.into && list.into !== intoOf(s.draw)) list.clear()
     if (renewed === list.renewed) return
     list.check()
     list.renewed = renewed

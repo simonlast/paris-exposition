@@ -9,6 +9,7 @@ import {
   waterLevel,
   waterPlane,
 } from '../bridgeSurvey.ts'
+import { softer } from './joined.ts'
 export { waterLevel }
 // Leave a guard band for ripples sampling beyond the visible frustum.
 export const mirrorScale = 0.92
@@ -18,10 +19,25 @@ const plane = new T.Plane(),
   clip = new T.Vector4(),
   corner = new T.Vector4()
 
+// Water gives back all light at a glancing view and a fiftieth from straight above, so from
+// high up an error in the mirror is that much harder to see. Schlick's approximation, for
+// the most glancing ray of the view.
+const ray = new T.Vector3()
+function strengthOf(eye: T.PerspectiveCamera) {
+  let down = 1
+  for (const x of [-1, 0, 1])
+    for (const y of [-1, 1]) {
+      ray.set(x, y, 0.5).unproject(eye).sub(eye.position).normalize()
+      down = Math.min(down, Math.max(0, -ray.y))
+    }
+  return 0.02 + 0.98 * (1 - down) ** 5
+}
+
 // Reflection across a horizontal plane negates pitch, roll and the
 // vertical principal point, including any plate crop.
 export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera) {
   riverMirrors.add(mirror)
+  softer.set(mirror, Math.min(8, 1 / strengthOf(eye)))
   mirror.copy(eye)
   mirror.position.y = 2 * waterLevel - eye.position.y
   mirror.rotation.x *= -1
