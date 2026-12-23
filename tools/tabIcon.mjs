@@ -1,7 +1,7 @@
 // node tools/tabIcon.mjs • the tab and home screen icons, in public/icons
 //
 // The year in the typeface of the name at the top left of the page, 19 above 25, as
-// Simon asked (2026-12-23). The digits are the font's own outlines, drawn by the browser.
+// Simon asked (2026-12-23): black on a transparent background. The digits are the font's own outlines, drawn by the browser.
 // All are equally high, in two even columns.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -17,7 +17,7 @@ const icons = await page.evaluate(
   async ({ data, looks }) => {
     const face = new FontFace('Year', `url(data:font/woff2;base64,${data})`, { weight: '300 700' })
     document.fonts.add(await face.load())
-    return looks.map(({ size, ink, paper, margin, gap, column, bold = 0 }) => {
+    return looks.map(({ size, paper, margin, gap, column, bold = 0 }) => {
       // Drawn large first: small text would snap to whole pixels, each digit differently.
       const side = size * Math.ceil(1024 / size)
       const canvas = Object.assign(document.createElement('canvas'), { width: side, height: side })
@@ -25,9 +25,11 @@ const icons = await page.evaluate(
       canvas.style.fontVariantNumeric = 'lining-nums'
       document.body.append(canvas)
       const c = canvas.getContext('2d')
-      c.fillStyle = paper
-      c.fillRect(0, 0, side, side)
-      c.fillStyle = c.strokeStyle = ink
+      if (paper) {
+        c.fillStyle = paper
+        c.fillRect(0, 0, side, side)
+      }
+      c.fillStyle = c.strokeStyle = '#000'
       c.font = '700 1000px Year'
       const box = (d) => {
         const m = c.measureText(d)
@@ -56,15 +58,13 @@ const icons = await page.evaluate(
     data: readFileSync(font).toString('base64'),
     looks: [16, 32, 48, 180, 192, 512].map((size) => ({
       size,
-      paper: '#161514',
-      ink: '#f4efe6',
-      // The home screen rounds the corners off.
       // At 16 px a hair of extra weight keeps the thin strokes.
       ...(size < 32
-        ? { margin: 3 / 64, gap: 3 / 32, column: 0.28, bold: 0.45 }
-        : size < 100
-          ? { margin: 1 / 32, gap: 1 / 16, column: 0.27 }
-          : { margin: 0.16, gap: 0.07, column: 0.32 }),
+        ? { margin: 1 / 64, gap: 3 / 32, column: 0.27, bold: 0.45 }
+        : { margin: 1 / 64, gap: 1 / 16, column: 0.27 }),
+      // An iPhone puts black behind a transparent icon, which would hide black digits.
+      // It also rounds the corners off.
+      ...(size === 180 && { paper: '#f4efe6', margin: 0.16, gap: 0.07, column: 0.32 }),
     })),
   },
 )
