@@ -554,11 +554,12 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     const both = (a, b, k = 0.016) => Math.max(a, b) + Math.max(k - Math.abs(a - b), 0) ** 2 / k / 4
     const coat = (p) => both(both(creased(p), -throat(p)), p.y - collar + 0.3 * Math.max(0, p.z))
     const seam = 1.455
-    for (const [low, high, fine] of [
-      [0.99, seam, 0.0125 * cell],
-      [seam, 1.68, 0.0086],
+    // The coarse part runs on under the fine one, so that no crack shows.
+    for (const [low, high, fine, cut] of [
+      [0.99, seam + 0.035, 0.0125 * cell, (p) => coat(p) + 0.004 * Math.min(1, Math.max(0, (p.y - seam + 0.012) / 0.014))], // prettier-ignore
+      [seam, 1.68, 0.0086, coat],
     ])
-      solid(coat, V(-0.34, low, -0.2), V(0.34, high, 0.27), 'black', {
+      solid(cut, V(-0.34, low, -0.2), V(0.34, high, 0.27), 'black', {
         frame: f,
         cell: fine,
         finish: 'cloth',

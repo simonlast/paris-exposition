@@ -337,11 +337,11 @@ const step = (f, toe, heel) => {
   // Her left arm, bent across, with the fingers laid on the lamé.
   const shoulder = V(0.152, 1.362, -0.012),
     elbow = V(0.24, 1.125, -0.01),
-    wrist = V(0.052, 1.19, 0.185),
-    tip = V(-0.05, 1.335, 0.175)
+    wrist = V(0.058, 1.225, 0.176),
+    tip = V(-0.078, 1.335, 0.19)
   const arm = blend(0.03, capsule(shoulder, elbow, 0.042, 0.035), capsule(elbow, wrist, 0.035, 0.0205))
   solid(arm, V(0.0, 1.04, -0.08), V(0.28, 1.43, 0.25), 'wax', { frame: f, cell: 0.0075, tint: 1.05 })
-  hand(f, wrist, tip, { cell: 0.0046, spread: 1.12, stub: 0.03 })
+  hand(f, wrist, tip, { cell: 0.0046, spread: 1.12, stub: 0.018 })
   // Her right arm stands off under the cape and carries it.
   const other = [V(-0.152, 1.362, -0.012), V(-0.292, 1.17, 0.03), V(-0.2, 1.05, 0.15)]
 
@@ -461,6 +461,9 @@ const step = (f, toe, heel) => {
         egg(V(0, 1.27, 0), V(0.196, 0.18, 0.124)),
         egg(V(0, 0.82, -0.005), V(0.192, 0.22, 0.143)),
         egg(V(0, 0.52, 0), V(0.188, 0.22, 0.139)),
+        // It passes over her bent arm, which comes out at its front edge.
+        clear(capsule(shoulder, elbow, 0.046, 0.042), 0.008),
+        clear(capsule(elbow, elbow.clone().lerp(wrist, 0.4), 0.042, 0.038), 0.008),
       ],
       0.004,
     ),
@@ -601,8 +604,8 @@ const step = (f, toe, heel) => {
   emit(veil, 'gauze', (u, v) => [u * 4, v], { tint: 1, fill: 0.1 })
 
   // Standing collar of pleated satin, open in a V.
-  const kx = 150,
-    ky = 10
+  const kx = 320,
+    ky = 12
   const collar = { nx: kx, ny: ky, w: kx + 1, closed: false, id: (i, j) => j * (kx + 1) + i, p: [] }
   for (let j = 0; j <= ky; j++)
     for (let i = 0; i <= kx; i++) {
@@ -612,7 +615,7 @@ const step = (f, toe, heel) => {
         rise = ease((Math.min(i, kx - i) / kx) * 5.5)
       const r = mix(0.178, mix(0.15, 0.108, rise), v ** 0.8) + 0.018 * v ** 3
       const crush =
-        (0.3 + 0.7 * v) * (0.007 * Math.sin(a * 13 + 4 * v) + 0.0045 * Math.sin(a * 29 - 7 * v + 1)) + 0.0025 * Math.sin(a * 61 + 9 * v) // prettier-ignore
+        (0.3 + 0.7 * v) * (0.007 * Math.sin(a * 13 + 4 * v) + 0.0045 * Math.sin(a * 29 - 7 * v + 1)) + 0.0016 * Math.sin(a * 61 + 2 * v) // prettier-ignore
       collar.p.push(V((r + crush) * Math.sin(a) + 0.006, mix(1.392, mix(1.43, 1.592, rise) + 0.005 * Math.sin(a * 9), v), 0.84 * (r + crush) * Math.cos(a) - 0.012).applyMatrix4(f)) // prettier-ignore
     }
   emit(collar, 'satin', (u, v) => [u * 7, v * 0.5], { tint: 1.25, fill: 0.35, finish: 'silk' })
@@ -690,7 +693,8 @@ const step = (f, toe, heel) => {
     grid(o, 60, 8, (u, v) => {
       const a = mix(a1, a0, u),
         r = mix(0.135, 0.086, v ** 0.7) + off + 0.004 * Math.sin(7 * a + 5 * v)
-      return V(r * Math.sin(a), mix(1.45, 1.555, v), 0.86 * r * Math.cos(a) + 0.012 * v).toArray()
+      const top = 1.565 - 0.075 * (0.5 + 0.5 * Math.cos(a)) ** 1.5 + 0.004 * Math.sin(5 * a)
+      return V(r * Math.sin(a), mix(1.45, top, v), 0.86 * r * Math.cos(a) + 0.012 * v).toArray()
     }, (u, v) => [u * 2, v * 0.4]) // prettier-ignore
     o.done()
   }

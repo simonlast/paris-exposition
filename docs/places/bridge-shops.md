@@ -82,7 +82,7 @@ L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des
 
 Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share four faces, `tools/storefront/heads`, after figures by Siégel and others that Thérèse Bonney photographed about 1925. No photograph of the bridge shows a face clearly, so which face stood where is inferred. How to use it: [shop goods](../../crafts/shop-goods.md), step 20.
 
-Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (white coat and cape), Becker and Batik are cut flat and fall over the body. `tools/storefront/worn.mjs` lets a cut fall, keeps the result in `.test/cloth` and puts it in the shop. The first fall of a garment takes minutes, later bakes seconds.
+Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (white coat and cape), Becker, Batik and Weil are cut flat and fall over the body. `tools/storefront/worn.mjs` lets a cut fall, keeps the result in `.test/cloth` and puts it in the shop. The first fall of a garment takes minutes, later bakes seconds.
 
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
 

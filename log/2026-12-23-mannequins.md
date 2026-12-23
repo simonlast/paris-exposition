@@ -22,6 +22,10 @@ Twenty figures shared one coarse head: soft solids with staring eyes painted on.
 
 - **Siégel's dark boards show again.** The middle wall of the row ran 40 cm in front of them, so she stood before pale plaster. `core` in `boutiques.ts` can now keep only the river part of that wall (`keep`) behind a deep closed room; Becker's room had the same fault.
 
+- **Lips on the warm side of red.** Behind glass that mirrors the sky a cool dark red turns purple, and the whole face looks dead.
+- **MAX's collar in hair, not as a roll.** Smooth white sausages round a neck read as a bone or a bandage. `hide` gives it the fur that already lay on the floor.
+- **An arm that comes out of a garment** needs that garment to fall over it: Becker's robe now passes over her elbow. Before, a forearm floated in front of it.
+
 ## Did not work
 
 - A marble's face, however well painted: five critics never found it lovely. It is a living woman with blank eyes, not a shop figure.
@@ -31,6 +35,6 @@ Twenty figures shared one coarse head: soft solids with staring eyes painted on.
 
 ## Open
 
-- Four fresh critics, one question each: lovely or unsettling? The last gave 2 lovely, 8 neutral and 4 unsettling out of 14. With the new hair, a fifth critic gave 0 lovely, 10 neutral and 6 unsettling out of 16, four of the six behind mirroring glass. It named the hard edge of the hair, eyes without a light in them and one face repeated. Short hairs now run out over the brow, and a light sits in each eye. Still named: faces look grey behind glass that mirrors the sky, and the neck under the leopard hat at MAX ends in a torn edge.
+- Four fresh critics, one question each: lovely or unsettling? The last gave 2 lovely, 8 neutral and 4 unsettling out of 14. With the new hair, a fifth critic gave 0 lovely, 10 neutral and 6 unsettling out of 16, four of the six behind mirroring glass. It named the hard edge of the hair, eyes without a light in them and one face repeated. Short hairs now run out over the brow, and a light sits in each eye. Still named: faces look grey behind glass that mirrors the sky, and the neck under the leopard hat at MAX ends in a torn edge. A sixth critic, on seven pictures of the new faces through the glass, gave 1 lovely, 2 neutral and 4 unsettling, but blamed arms, collars and reflections, no longer the faces. Those are mended since.
 - Clothes at Reine d'Angleterre and Lina's white dress are still the older, stiffer cloth.
 - Shoes.

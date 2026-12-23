@@ -547,42 +547,21 @@ function hide(points, { pile = 0.02, flat = 1, tint = 1.1, sides = 28, seed = 0 
   // runs out in the cape, passes behind the neck and ends in a plump lobe by
   // the chin.
   const rope = [
-    [-0.1, 1.415, 0.094, 0.012],
-    [-0.118, 1.44, 0.08, 0.024],
-    [-0.128, 1.462, 0.045, 0.032],
-    [-0.122, 1.482, 0.0, 0.037],
-    [-0.095, 1.504, -0.045, 0.04],
-    [-0.05, 1.526, -0.076, 0.041],
-    [0.015, 1.536, -0.084, 0.041],
-    [0.076, 1.53, -0.054, 0.042],
-    [0.106, 1.518, 0.0, 0.045],
-    [0.106, 1.518, 0.05, 0.046],
+    [-0.156, 1.31, 0.112, 0.003],
+    [-0.15, 1.37, 0.1, 0.017],
+    [-0.145, 1.425, 0.072, 0.026],
+    [-0.128, 1.475, 0.01, 0.034],
+    [-0.09, 1.505, -0.05, 0.036],
+    [0.0, 1.53, -0.082, 0.036],
+    [0.08, 1.53, -0.05, 0.037],
+    [0.112, 1.535, 0.015, 0.041],
+    [0.1, 1.54, 0.072, 0.046],
+    [0.104, 1.49, 0.09, 0.04],
+    [0.114, 1.43, 0.094, 0.02],
+    [0.122, 1.37, 0.098, 0.003],
   ]
-  const fleece = blend(
-    0.03,
-    ...rope.slice(1).map(([x, y, z, r], i) => {
-      const [a, b, c, q] = rope[i]
-      return capsule(V(a, b, c), V(x, y, z), q, r)
-    }),
-    egg(V(0.094, 1.535, 0.088), V(0.047, 0.064, 0.05)),
-  )
-  solid(
-    (p) =>
-      fleece(p) +
-      0.0012 * Math.sin(p.x * 75 + 3 * Math.sin(p.y * 60)) * Math.sin(p.y * 70 + p.z * 50) +
-      0.0009 * Math.sin(p.x * 260 + p.z * 210 + 4 * Math.sin(p.y * 90)) * Math.sin(p.y * 230),
-    V(-0.2, 1.36, -0.16),
-    V(0.2, 1.63, 0.18),
-    'cape',
-    {
-      frame: f,
-      cell: 0.0058,
-      finish: 'cloth',
-      tint: 1.25,
-      fill: 0.45,
-      uv: (p) => [p.x * 5 + p.z * 4, p.y * 5],
-    },
-  )
+  const fleece = rope.map(([x, y, z, r]) => [...V(x, y, z).applyMatrix4(f).toArray(), r])
+  hide(fleece, { pile: 0.012, tint: 1.1, sides: 32, seed: 2 })
   // Cap of ocelot, pulled down on one side, over fair waves.
   const cap = []
   for (let j = 0; j <= 18; j++)

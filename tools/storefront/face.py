@@ -12,7 +12,7 @@ from face_shape import marks
 
 def face(
     skin=(236, 206, 180),
-    lips=(132, 58, 52),
+    lips=(148, 66, 48),
     brow=(104, 72, 56),
     iris=(44, 33, 28),
     strength=1.0,
