@@ -20,6 +20,9 @@
 - Le Clos-Normand had a flat top. The new air photograph D-117_0024 looks from the west, A-144_0025 from the south-west. One roof was fitted to 26 marks on both at once, each camera allowed a small shift: nearly all fall within 2 pixels. It is a steep hip, 7 m high above a terrace that runs round the whole ground floor, with a flat-topped dormer on each long side, a small one to the west, and a lower roof with four white chimneys to the east (`closRoof.ts`). The upper windows of the east wing were an earlier guess and are gone.
 - Belgium's sizes held when its boxes were laid over three air photographs from three sides (A-144_0025, D-117_0024, D-117_0035): about a metre at worst. Its sides did not. Plate 86 of La Construction moderne, enlarged, shows five tall lights behind the bare tree on the south side of the rear block, over a long ledge; the block stands on the ground and the low gallery ends at its front. The pieces between hall and block are higher and both have pierced rows. The north gallery has four single windows. The north side of the rear block has the same tall lights.
 - The stand for visits of Paris beside Belgium stood too far north-west and a third too large, so a chestnut grew through its roof. Its mast now falls on the mast in A-144_0025 within 2 pixels, at plan size.
+- Sweden's hall was 1.6 m too short and stepped out 1.2 m towards the river. Laid over two air photographs, the eaves, the caps of the bites and both roof lights fit within a pixel with a straight wall and the longer hall. A73813X, taken during the demolition, had shown that straight wall all along. The lesson: a second air photograph from another side finds in minutes what one leaves open.
+- The long hall of the Alpes-Maritimes had only its front wall. From the garden one saw under its roof and out the other side. It has four walls now. A flood fill of the ground plan at 1.5 m found no other pavilion of ours like that.
+- `tools/airCast.mjs` draws the pavilions from the place of an air photograph without a browser. Monaco, Limoges, Ringuet, Japan and the Élégance agree with D-117_0024 this way.
 
 ## Inferred
 
@@ -34,6 +37,7 @@
 
 ## Open
 
+- D-117_0024 shows two dark round shapes, 1.3 m wide and 2.4 m apart, before the west side of the Alpes-Maritimes' hall. They are clipped trees or round windows; nothing was built.
 - A bright dotted line, less than a pixel wide, by the front door of the Polish hall, seen from (186.6, -111.9) towards the hall. It crosses the casing, the wall and the door leaf, so it is drawn over all of them. Running the rails 2 cm into the wall did not remove it, and no edge of an unpacked shape lies under it. Next: hide parts of the scene by halves and draw again.
 - Shadows of far trees on the piers of the Concorde gate are squares 30 cm wide in A47212S.
 - The row of folding chairs before the paling in A45712S. They stand where our fence and the plan put the garden, so the end of the fence there needs another look.
