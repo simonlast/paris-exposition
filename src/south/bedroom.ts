@@ -11,6 +11,7 @@ import { both, group } from '../kit.ts'
 import { paintedForm, painting, paper } from '../paintings.ts'
 import { clamp, ease, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { named, put } from './grandSalon.ts'
+import { hide } from './hide.ts'
 import { bedroom } from './hotelSites.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { ebony, leg, pad, plank, polished } from './salonFurniture.ts'
@@ -378,7 +379,8 @@ function fur() {
   const [nu, nv] = [150, 130]
   const half = w / 2 + 0.035
   const girth = 2 * half + 0.6
-  return indoors(
+  // The hair, and the lining one sees where it hangs past the mattress.
+  const layer = (lining: boolean) =>
     sheet(
       nu,
       nv,
@@ -391,17 +393,20 @@ function fur() {
         const x = Math.sign(s) * Math.min(Math.abs(s), half + soft * (1 - Math.exp(-over / soft)))
         const tuft = 0.012 * cloud(s * 26, q * 9) + 0.006 * cloud(s * 90, q * 30)
         const crown = 0.05 * Math.cos((clamp(Math.abs(s) / half) * Math.PI) / 2) ** 0.6
-        return [x + (over ? Math.sign(s) * tuft : 0), 0.63 + crown - drop + tuft, q]
+        const under = lining ? 0.006 : 0
+        return [x + (over ? Math.sign(s) * (tuft - under) : 0), 0.63 + crown - drop + tuft - under, q]
       },
       (x, y, zz) =>
-        mix(
-          0x1b1410,
-          0x5a4635,
-          clamp(0.2 + 0.5 * cloud(x * 70 + 3 * y, zz * 13) + 0.35 * cloud(x * 14, zz * 5 + y * 9)),
-        ),
-      true,
-    ),
-  )
+        lining
+          ? 0x2a211a
+          : mix(
+              0x1b1410,
+              0x5a4635,
+              clamp(0.2 + 0.5 * cloud(x * 70 + 3 * y, zz * 13) + 0.35 * cloud(x * 14, zz * 5 + y * 9)),
+            ),
+      !lining,
+    )
+  return indoors(layer(false), layer(true))
 }
 const night = () =>
   polished(
@@ -961,24 +966,13 @@ function dressing() {
 // A skin on the floor under it, seen in plate 34.
 const skin = () =>
   indoors(
-    sheet(
-      70,
-      50,
-      (u, v) => {
-        const g = u * Math.PI * 2
-        const r =
-          v * (0.82 + 0.13 * Math.cos(2 * g) + 0.1 * Math.cos(4 * g + 0.5) + 0.04 * Math.sin(7 * g))
-        const x = 0.78 * r * Math.cos(g),
-          z = 0.46 * r * Math.sin(g)
-        const up = ease(1, 0.86, v)
-        return [
-          x,
-          0.004 + up * (0.05 + 0.014 * cloud(x * 14, z * 14) + 0.006 * cloud(x * 60, z * 50)),
-          z,
-        ]
-      },
-      (x, _y, z) =>
-        mix(0x3b2f25, 0x8b7760, clamp(0.35 + 0.5 * cloud(x * 60, z * 17) + 0.3 * cloud(x * 6, z * 6))),
+    ...hide(
+      Array.from({ length: 60 }, (_, i) => {
+        const g = (i / 60) * Math.PI * 2
+        const r = 0.82 + 0.13 * Math.cos(2 * g) + 0.1 * Math.cos(4 * g + 0.5) + 0.04 * Math.sin(7 * g)
+        return [0.78 * r * Math.cos(g), 0.46 * r * Math.sin(g)] as const
+      }),
+      { lie: Math.PI / 2, dense: 11000, long: 0.05, dark: 0x3b2f25, light: 0x8b7760, seed: 34 },
     ),
   )
 

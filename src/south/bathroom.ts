@@ -8,8 +8,9 @@
 import * as T from 'three'
 import { both, group } from '../kit.ts'
 import { paper } from '../paintings.ts'
-import { clamp, dice, ease, fuse, painted, sheet, slab, sown, turned, type V3 } from '../southKit.ts'
+import { clamp, ease, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { named, put } from './grandSalon.ts'
+import { hide } from './hide.ts'
 import { bathroom } from './hotelSites.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { plank, polished } from './salonFurniture.ts'
@@ -247,7 +248,7 @@ function sunken() {
   cut([-rim.in, deep, mouth.d], [rim.in, deep, mouth.d], [0, 0, -mouth.d], [0.05, 0.02])
   put('bath water', () =>
     named(
-      'glazed-water bath',
+      'glazed lacquer',
       fuse(
         ...(
           [
@@ -256,7 +257,7 @@ function sunken() {
             [-mouth.half, mouth.half, rim.from, mouth.d],
           ] as const
         ).map(([e, E, d, D]) =>
-          sheet(4, 4, (u, v) => spot(E + (e - E) * u, water, D + (d - D) * v), 0x5d6a66, true),
+          sheet(4, 4, (u, v) => spot(E + (e - E) * u, water, D + (d - D) * v), 0x2c3230, true),
         ),
       ),
     ),
@@ -864,18 +865,21 @@ function rods() {
 // ------------------------------------------------------------------- furniture
 // Heavy dark curtain over the side room.
 const drape = () => {
-  const l = curtain.Z - curtain.z
+  // It is a little wider than its opening, so that no light passes beside it.
+  const [z, Z] = [curtain.z - 0.06, curtain.Z + 0.06]
+  const l = Z - z
   return indoors(
     sheet(
-      150,
-      12,
+      260,
+      24,
       (u, v) => {
-        const s = u * l
-        const f = Math.sin(s * 46 + 2.2 * cloud(s * 5, v * 0.7)) * (0.75 + 0.5 * cloud(s * 8, 3))
-        return [0.03 + 0.024 * f, 0.012 + (soffit - 0.02) * v, curtain.z + l * (1 - u)]
+        // Pipes that open downward from the pleats of the heading, each its own width.
+        const s = u * l + 0.012 * Math.sin(u * 23) * (1 - 0.6 * v)
+        const f = Math.sin(s * 52 + 2.4 * cloud(s * 4, v * 0.5))
+        const deep = (0.036 - 0.014 * v) * (0.7 + 0.6 * cloud(s * 8, 3 + 0.4 * v))
+        return [0.045 + deep * f, 0.012 + (soffit - 0.02) * v, z + l * (1 - u)]
       },
-      (x, y, z) => shade(0x2f2b2c, 0.55 + 14 * (x - 0.005) + 0.2 * cloud(z * 40, y * 4)),
-      true,
+      (x, y, z) => shade(0x2f2b2c, 0.6 + 7 * (x - 0.02) + 0.2 * cloud(z * 40, y * 4)),
     ),
   )
 }
@@ -1061,7 +1065,6 @@ function lounge() {
           return [x, y - 0.03 * (1 - (2 * u - 1) ** 2) + 0.008 * cloud(x * 70, v * 60), z]
         },
         stripes,
-        true,
       ),
       sheet(
         20,
@@ -1072,7 +1075,7 @@ function lounge() {
           return [x, y - 0.012 - 0.03 * (1 - (2 * u - 1) ** 2), z - 0.004]
         },
         0x8c8371,
-        false,
+        true,
       ),
     )
   })
@@ -1124,61 +1127,17 @@ const hideLine: Point[] = [
   [2.0, 0.63],
   [1.98, 0.42],
 ]
-const pelt: Paint = (x, y, z) =>
-  mix(0x0f0c0a, 0x3d3128, clamp(0.12 + 6 * (y - 0.02) + 0.55 * (cloud(x * 60, z * 60) - 0.3)))
-const within = (x: number, z: number) => {
-  let inside = false,
-    near = 9
-  for (let i = 0, j = hideLine.length - 1; i < hideLine.length; j = i++) {
-    const [a, b] = hideLine[i],
-      [c, d] = hideLine[j]
-    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) inside = !inside
-    const t = clamp(((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))
-    near = Math.min(near, Math.hypot(x - a - t * (c - a), z - b - t * (d - b)))
-  }
-  return inside ? near : -near
-}
-function bear() {
-  const roll = dice(44)
-  const shape = new T.Shape(hideLine.map(([x, z]) => new T.Vector2(x, -z)))
-  const ground = new T.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, 0.012, 0)
-  ground.deleteAttribute('uv')
-  // Tufts lie toward the tail and stand up in drifts.
-  const tuft = new T.BufferGeometry()
-  tuft.setAttribute(
-    'position',
-    new T.Float32BufferAttribute(
-      [-0.006, 0, 0, 0.006, 0, 0, 0.003, 0.02, 0.022, -0.003, 0.02, 0.022, 0, 0.022, 0.06],
-      3,
-    ),
+const bear = () =>
+  indoors(
+    ...hide(hideLine, {
+      lie: Math.PI / 2,
+      dense: 11000,
+      long: 0.05,
+      dark: 0x0f0c0a,
+      light: 0x3d3128,
+      seed: 44,
+    }),
   )
-  tuft.setIndex([0, 1, 2, 0, 2, 3, 3, 2, 4, 2, 1, 0, 3, 2, 0, 4, 2, 3])
-  tuft.computeVertexNormals()
-  const n = tuft.attributes.normal
-  for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 0.94, 0.34)
-  const frames: T.Matrix4[] = []
-  const m = new T.Matrix4(),
-    turn = new T.Quaternion(),
-    up = new T.Vector3(0, 1, 0)
-  while (frames.length < 9000) {
-    const x = 0.2 + 2.05 * roll(),
-      z = 0.17 + 1.63 * roll(),
-      deep = within(x, z)
-    if (deep < 0.004) continue
-    const lie = Math.PI / 2 + 1.5 * (cloud(x * 3.2, z * 3.2) - 0.5) + 0.7 * (roll() - 0.5)
-    const size = 0.75 + 0.6 * roll()
-    m.compose(
-      new T.Vector3(x, 0.01 + 0.022 * ease(0, 0.12, deep) * (0.6 + 0.8 * cloud(x * 9, z * 9)), z),
-      turn.setFromAxisAngle(up, lie),
-      new T.Vector3(size, size * (0.7 + 0.5 * ease(0, 0.1, deep)), size),
-    )
-    frames.push(m.clone())
-  }
-  return indoors(
-    painted(ground, 0x120e0c),
-    sown(tuft, frames, (x, y, z) => pelt(x, y, z)),
-  )
-}
 
 export function bathRoom() {
   walls()

@@ -538,6 +538,8 @@ function galleryShell() {
   // Its north wall opens into the bedroom.
   const [m0, m1] = bedroom.mouth.at.map((v) => bedroom.x + v)
   wall(3.3, m0, step, high, north - 0.06, north)
+  // Behind it, over the joint with the bedroom's wall, where a hairline of day came through.
+  wall(bedroom.x - 0.4, m0 - 0.1, step, high, north - 0.1, north - 0.05)
   wall(m1, x, step, high, north - 0.06, north)
   wall(m0, m1, step + bedroom.mouth.high, high, north - 0.06, north)
   wall(side + 0.1, x, high, high + 0.05, north, south + 0.02)

@@ -653,8 +653,14 @@ function gardenSide() {
     crest(...q(w0 - 0.1, 3.2), 3.44, z1)
     span(...q(3.0, 3.18), 3.0, 3.44, upper.z, z1 - 0.2)
     crest(...q(3.18, 4.56), 3.04, z1)
-    span(...q(w0 - 0.1, 4.6), 2.86, 2.98, upper.z - 0.1, z1 - 0.2, 0xb9b5a8)
-    span(...q(4.55, w1), 3.0, 5.07, upper.z - 0.1, z1)
+    // On the east side the bathroom's coffered ceiling reaches a little way under this
+    // roof and under the block beside it. `clear` and `over` are its edge and its top.
+    const clear = s > 0 ? grand.z + bathroom.z - bathroom.cove.z + 0.03 : upper.z - 0.1,
+      over = s > 0 ? 3.41 : 3.0
+    span(...q(w0 - 0.1, 4.6), 2.86, 2.98, clear, z1 - 0.2, 0xb9b5a8)
+    if (s > 0) span(w0 - 0.1, 4.6, over, over + 0.02, upper.z - 0.1, clear + 0.02, 0xb9b5a8)
+    if (s > 0) span(4.55, w1, 3.0, over, clear, z1)
+    span(...q(4.55, w1), over, 5.07, upper.z - 0.1, z1)
     whole('ledge-inner', () => ledge(w1 - 4.25, z1 - upper.z, true), s * 4.25, 3.77, z1, 0, s)
     crest(...q(4.52, w1 + 0.03), 5.07, z1)
     span(...q(w1 - 0.2, w1), 0, 3.1, z2 - 0.1, z1)
@@ -676,7 +682,7 @@ function gardenSide() {
     [3.18, 6.12],
   ]) {
     span(x, X, 3.6, upper.top, back - 0.2, upper.z)
-    span(x, X, 2.9, 3.6, upper.z - 0.2, upper.z)
+    span(x, X, x > 0 ? 3.41 : 2.9, 3.6, upper.z - 0.2, upper.z)
   }
   crest(-6.15, 6.15, upper.top, upper.z)
   span(-6.1, 6.1, upper.top - 0.06, upper.top + 0.01, back - 0.3, upper.z - 0.2, 0xb9b5a8)
