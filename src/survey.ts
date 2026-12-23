@@ -42,14 +42,15 @@ export const mayQuay = {
 }
 export const belgianAvenue = {
   id: 'A47136S',
-  x: -5.254795,
-  z: -92.368084,
+  // Solved with the building at its true size. Fourteen marks fit within 3 pixels of 960.
+  x: 1.9997,
+  z: -102.3828,
   y: 1.62,
-  eye: 2.179401 - groundHeight(-5.554795, -97.068084),
-  yaw: 48.058572,
+  eye: 1.8002 - groundHeight(1.9997, -102.3828),
+  yaw: 49.6303,
   pitch: 0,
-  fov: 34.083517,
-  shift: 0.215385,
+  fov: 37.251430,
+  shift: 0.213479,
   aspect: 2560 / 1900,
 }
 

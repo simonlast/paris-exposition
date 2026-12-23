@@ -13,7 +13,7 @@ const stone = 0xc9c1b0
 // The stairs are painted a grey green in both photographs.
 const green = 0x8d9384
 const pickets = 0.49
-const rubbleTones = [0x9a907f, 0xb0a694, 0xa59a88, 0x6a6255, 0xbdb3a2, 0x8c8272, 0x544e45]
+const rubbleTones = [0x988c78, 0x8f8470, 0x786e5e, 0x81765f, 0xa39883, 0x867b69, 0x665d4f]
 export const every = 3.02
 const edgeAt = (x: number) => (x < deck.step ? deck.near : deck.far)
 
@@ -50,17 +50,17 @@ function boards(f: Form) {
   }
 }
 
-// Flat pickets under a broad hand rail. Before the first bays it is open to three dark rails,
+// Square posts, close together, under a broad hand rail. Before the first bays it is open to three dark rails,
 // further on it is lined with boards.
 function rail(f: Form, l: number, r: number, z: number, lined: boolean, turned = false) {
   const mid = (l + r) / 2
   f.use('wood', white)
-  f.box(mid, deck.rail - 0.06, z, r - l, 0.06, 0.15, 0.012)
+  f.box(mid, deck.rail - 0.06, z + 0.03, r - l, 0.06, 0.2, 0.012)
   f.box(mid, 0.05, z, r - l, 0.07, 0.07)
   const n = Math.max(1, Math.round((r - l) / pickets))
   for (let i = 0; i <= n; i++) {
     f.use('wood', white, f.vary(0.05))
-    f.box(l + ((r - l) * i) / n, -0.28, z + 0.05, 0.13, deck.rail + 0.22, 0.04, 0.006)
+    f.box(l + ((r - l) * i) / n, -0.28, z + 0.045, 0.115, deck.rail + 0.22, 0.12, 0.008)
   }
   if (lined) {
     f.use('plaster', white, 0.94)
@@ -84,12 +84,8 @@ function landing(f: Form, l: number, r: number) {
   }
   rail(f, l + 1.1, r - 1.1, b, true)
   f.use('wood', white, 0.92)
-  f.box((l + r) / 2, -0.5, b, r - l, 0.42, 0.05)
-  const n = Math.round((r - l - 2.2) / 0.3)
-  for (let i = 0; i < n; i++) {
-    f.use('wood', white, f.vary(0.07))
-    f.box(l + 1.1 + ((i + 0.5) * (r - l - 2.2)) / n, -1.72, b, (r - l - 2.2) / n - 0.012, 1.24, 0.03)
-  }
+  f.box((l + r) / 2, -0.3, b, r - l, 0.24, 0.05)
+  screen(f, l + 1.1, r - 1.1, b)
   // Timber legs and braces under it.
   f.use('wood', 0x6f675a)
   const legs = 5
@@ -103,6 +99,31 @@ function landing(f: Form, l: number, r: number) {
     }
   }
   for (const s of [-1, 1]) flight(f, s < 0 ? l + 1.1 : r - 1.1, s, a, b)
+}
+// The screen under it, down to the quay (A73796X): boards of every length side by side at the top,
+// then only the long ones, tied by short slats that hang at no common height.
+function screen(f: Form, l: number, r: number, z: number) {
+  const old = 0xa89d89
+  const n = Math.round((r - l) / 0.17)
+  const w = (r - l) / n
+  for (let i = 0; i < n; i++) {
+    const foot = -1.3 - 0.35 * f.random()
+    f.use('wood', old, 0.86 + 0.2 * f.random())
+    f.box(l + (i + 0.5) * w, foot, z, w - 0.025, -0.28 - foot, 0.03)
+  }
+  // Stout posts carry it, with a few short planks nailed across, no two at one height.
+  const posts = 4
+  const gap = (r - l - 0.12) / (posts - 1)
+  for (let i = 0; i < posts; i++) {
+    const x = l + 0.06 + i * gap
+    f.use('wood', old, 0.8 + 0.14 * f.random())
+    f.box(x, quay.level, z - 0.07, 0.115, -0.28 - quay.level, 0.1)
+    if (i === posts - 1) continue
+    for (let y = -1.75 - 0.35 * f.random(); y > quay.level + 0.6; y -= 1.05 + 0.5 * f.random()) {
+      f.use('wood', old, 0.95 + 0.2 * f.random())
+      f.box(x + gap / 2, y, z + 0.03, gap + 0.14, 0.17, 0.03)
+    }
+  }
 }
 function flight(f: Form, top: number, s: number, a: number, b: number) {
   const steps = 27
@@ -187,7 +208,7 @@ function lattice(f: Form, a: XYZ, b: XYZ) {
 
 // Rough concrete poured round the foot of a post, wider below and never square.
 function footing(f: Form, x: number, y: number, z: number) {
-  f.use('roughcast', 0x9d9483, f.vary(0.12))
+  f.use('roughcast', 0xbab1a0, f.vary(0.1))
   const ring = (r: number, h: number) => Array.from({ length: 8 }, (_, i): XYZ => {
     const a = ((i + 0.5) / 8) * 2 * Math.PI
     const k = (r * (0.88 + 0.24 * f.random())) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)))
@@ -196,27 +217,6 @@ function footing(f: Form, x: number, y: number, z: number) {
   const [low, mid, top] = [ring(0.36, -0.02), ring(0.27, 0.16), ring(0.15, 0.33)]
   for (const [a, b] of [[low, mid], [mid, top]]) for (let i = 0; i < 8; i++) f.quad(a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i])
   for (let i = 1; i < 7; i++) f.tri(top[0], top[i], top[i + 1])
-}
-
-// One stone of the rubble: a low lump with a crooked outline, no two alike.
-function cobble(f: Form, x: number, y: number, w: number, h: number) {
-  const n = 9
-  const turn = f.random() * 6
-  const edge = Array.from({ length: n }, () => 0.78 + 0.3 * f.random())
-  const out = 0.015 + 0.03 * f.random()
-  const at = (i: number, t: number, z: number): XYZ => {
-    const a = turn + ((i % n) / n) * 2 * Math.PI
-    const [c, s] = [Math.cos(a), Math.sin(a)]
-    // Between round and square.
-    const k = (edge[i % n] * t) / Math.max(Math.abs(c), Math.abs(s)) ** 0.55
-    return [x + w * k * c, y + h * k * s, z]
-  }
-  f.use('stone', rubbleTones[Math.floor(f.random() * rubbleTones.length)], f.vary(0.1))
-  const top: XYZ = [x, y, out * 1.15]
-  for (let i = 0; i < n; i++) {
-    f.quad(at(i, 1, -0.02), at(i + 1, 1, -0.02), at(i + 1, 0.72, out), at(i, 0.72, out))
-    f.tri(at(i, 0.72, out), at(i + 1, 0.72, out), top)
-  }
 }
 
 // Old squared stone in low courses, worn and stained: no two blocks alike, soot under the coping,
@@ -233,7 +233,7 @@ const aged = (tone: number, low: number, high: number, dirt: number) => {
   }
 }
 type Stone = { tone: number; row?: number; turn?: number; dirt?: number }
-function courses(f: Form, [a, b]: [number, number], [c, d]: [number, number], low: number, high: number, { tone, row = 0.34, turn = -1, dirt = 1 }: Stone) {
+export function courses(f: Form, [a, b]: [number, number], [c, d]: [number, number], low: number, high: number, { tone, row = 0.34, turn = -1, dirt = 1 }: Stone) {
   const long = Math.hypot(c - a, d - b)
   const rows = Math.max(1, Math.round((high - low) / row))
   const h = (high - low) / rows
@@ -272,6 +272,72 @@ function courses(f: Form, [a, b]: [number, number], [c, d]: [number, number], lo
   }
 }
 
+// Old rubble masonry by the bridge: stones of every size, split flat and nearly flush with a wide
+// pale mortar, under a broad lip of concrete that is worn down towards the water (A48037S).
+function rubbleBank(f: Form, l: number, r: number) {
+  const { level, rough, water } = quay
+  const lip = (x: number) => level - 0.34 - 0.1 * noise(x * 0.5, 3) - 0.07 * noise(x * 1.9, 8)
+  const face = (x: number, y: number) => rough + 0.05 * noise(x * 0.8, y * 1.1) + 0.03 * noise(x * 3.1, y * 3.3) - 0.03 * (y - water) / 3
+  const mortar = aged(0x94897a, water, level, 0.7)
+  const size = 0.2
+  f.use('roughcast', 0x94897a)
+  const put = (q: XYZ[]) => {
+    const c = q.map((at) => mortar(at, 0.92 + 0.16 * noise(at[0] * 2.3, at[1] * 2.7)))
+    f.tri(q[0], q[1], q[2], undefined, undefined, [c[0], c[1], c[2]])
+    f.tri(q[0], q[2], q[3], undefined, undefined, [c[0], c[2], c[3]])
+  }
+  const n = Math.round((r - l) / size)
+  const m = Math.round((level - 0.4 - water) / size)
+  const at = (i: number, j: number): XYZ => {
+    const x = l + ((r - l) * i) / n
+    const y = water + ((lip(x) - water) * j) / m
+    return [x, y, face(x, y)]
+  }
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < m; j++) put([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)])
+    // The lip leans back from the edge in three uneven strips.
+    const edge = (k: number, s: number): XYZ => {
+      const x = l + ((r - l) * k) / n
+      const t = s / 3
+      const y = lip(x) + (level + 0.012 - lip(x)) * Math.sin((t * Math.PI) / 2) + (s % 3 ? 0.04 * noise(x * 2.1, s * 5) - 0.02 : 0)
+      return [x, y, face(x, lip(x)) - 0.95 * t + (s ? 0 : 0.03)]
+    }
+    for (let s = 0; s < 3; s++) put([edge(i, s), edge(i + 1, s), edge(i + 1, s + 1), edge(i, s + 1)])
+  }
+  // Stones in loose rows, each a crooked block of five to seven corners.
+  for (let y = water + 0.05; y < level - 0.45; ) {
+    const row = 0.18 + 0.15 * f.random()
+    for (let x = l + 0.2 * f.random(); x < r - 0.3; ) {
+      const w = 0.12 + 0.3 * f.random() ** 1.4
+      const h = Math.min(row * (0.75 + 0.5 * f.random()), 0.34)
+      const up = y + 0.09 * (f.random() - 0.4)
+      if (f.random() < 0.92 && up + h < lip(x + w / 2) - 0.03) flint(f, x + w / 2, up + h / 2, w / 2, h / 2, face)
+      x += w + 0.015 + 0.06 * f.random()
+    }
+    y += row + 0.03
+  }
+}
+function flint(f: Form, x: number, y: number, w: number, h: number, face: (x: number, y: number) => number) {
+  const n = 5 + Math.floor(f.random() * 3)
+  const turn = f.random() * 6
+  const ring = Array.from({ length: n }, (_, i): [number, number] => {
+    const a = turn + ((i + 0.5 * (f.random() - 0.5)) / n) * 2 * Math.PI
+    const k = (0.8 + 0.28 * f.random()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.6
+    return [x + w * k * Math.cos(a), y + h * k * Math.sin(a)]
+  })
+  const out = 0.004 + 0.02 * f.random()
+  // Split faces lean a little, each its own way.
+  const [sx, sy] = [0.12 * (f.random() - 0.5), 0.12 * (f.random() - 0.5)]
+  const base = face(x, y)
+  const top = ([u, v]: [number, number], t: number): XYZ => [x + (u - x) * t, y + (v - y) * t, Math.max(base, face(u, v)) + out + sx * (u - x) + sy * (v - y)]
+  f.use('stone', rubbleTones[Math.floor(f.random() * rubbleTones.length)], f.vary(0.12))
+  for (let i = 0; i < n; i++) {
+    const [a, b] = [ring[i], ring[(i + 1) % n]]
+    f.quad([...a, base - 0.03], [...b, base - 0.03], top(b, 0.9), top(a, 0.9))
+    f.tri(top(a, 0.9), top(b, 0.9), top([x, y], 0))
+  }
+}
+
 // Rough masonry by the bridge, then coursed stone behind a rounded corner, with a white balustrade.
 function lowQuay(f: Form) {
   const { level, rough, edge, from, water } = quay
@@ -287,51 +353,22 @@ function lowQuay(f: Form) {
   line.push([end, edge])
   f.use('roughcast', 0x99907f)
   // Top, in strips to the bank.
-  f.quad([deck.start - 8, level, rough], [from, level, rough], [from, level, inner], [deck.start - 8, level, inner])
+  f.quad([deck.start - 8, level, rough - 0.9], [from, level, rough - 0.9], [from, level, inner], [deck.start - 8, level, inner])
   for (let i = 1; i < line.length; i++) {
     const [[a, b], [c, d]] = [line[i - 1], line[i]]
     if (c - a > 1e-4) f.quad([a, level, b], [c, level, d], [c, level, inner], [a, level, inner])
-    courses(f, [a, b], [c, d], water, level - 0.2, { tone: stone, turn: i <= 13 ? i : -1, dirt: 1.7 })
+    courses(f, [a, b], [c, d], water, level - 0.2, { tone: stone, turn: i <= 13 ? i : -1, dirt: 0.5 })
     // The top course is flush with the wall and hardly shows (A48037S).
     f.use('stone', stone, 0.86)
     f.quad([a, level - 0.2, b + 0.025], [c, level - 0.2, d + 0.025], [c, level + 0.02, d + 0.025], [a, level + 0.02, b + 0.025])
     f.quad([a, level + 0.02, b + 0.025], [c, level + 0.02, d + 0.025], [c, level + 0.02, d - 0.5], [a, level + 0.02, b - 0.5])
   }
-  f.use('roughcast', 0xaba190)
-  const mortar = aged(0xaba190, water, level, 1.35)
-  const size = 0.3
-  for (let x = deck.start - 8; x < from - 0.01; x += size)
-    for (let y: number = water; y < level - 0.01; y += size) {
-      const [r, t] = [Math.min(from, x + size), Math.min(level, y + size)]
-      const q: XYZ[] = [[x, y, rough], [r, y, rough], [r, t, rough], [x, t, rough]]
-      const c = q.map((at) => mortar(at, 1))
-      f.tri(q[0], q[1], q[2], undefined, undefined, [c[0], c[1], c[2]])
-      f.tri(q[0], q[2], q[3], undefined, undefined, [c[0], c[2], c[3]])
-    }
   // The bank under the deck: the old wall of the quay, black with soot and damp.
   courses(f, [deck.start - 8, 2.15], [deck.end, 2.15], level, -0.3, { tone: 0x6d6557, row: 0.42, dirt: 1.1 })
-  // Rubble set in it: pale and dark stones of every size, with wide mortar between them.
-  f.at(0, 0, rough, 0, () => {
-    for (let y: number = water; y < level - 0.12; y += 0.27)
-      for (let x = deck.start - 8 + 0.3 * f.random(); x < from - 0.5; ) {
-        const w = 0.14 + 0.3 * f.random() ** 1.6
-        const h = Math.min(w * (0.6 + 0.5 * f.random()), 0.3, level - 0.08 - y)
-        const up = y + Math.min(0.17 * f.random(), Math.max(0, level - 0.08 - y - h))
-        if (f.random() < 0.94 && h > 0.06) cobble(f, x + w / 2, up + h / 2, w / 2, h / 2)
-        x += w + 0.04 + 0.1 * f.random()
-      }
-  })
-  // Its edge is broken: big stones, no two level, half sunk in the trodden ground behind them.
-  for (let x = deck.start - 8; x < from - 0.3; ) {
-    const w = 0.3 + 0.45 * f.random()
-    const up = 0.05 * f.random()
-    f.use('stone', rubbleTones[Math.floor(f.random() * 5)], f.vary(0.1))
-    f.box(x + w / 2, level - 0.16 + up, rough - 0.17 + 0.05 * f.random(), w - 0.03, 0.2, 0.42, 0.045)
-    x += w
-  }
+  rubbleBank(f, deck.start - 8, from)
   // Damp from the river darkens the foot.
   f.use('roughcast', 0x6f6858)
-  f.quad([deck.start - 8, water, rough + 0.012], [from, water, rough + 0.012], [from, water + 0.5, rough + 0.004], [deck.start - 8, water + 0.5, rough + 0.004])
+  f.quad([deck.start - 8, water, rough + 0.12], [from, water, rough + 0.12], [from, water + 0.3, rough + 0.02], [deck.start - 8, water + 0.3, rough + 0.02])
   // Its balustrade: boards between flat posts, open at the foot.
   let left = 0
   for (let i = 1; i < line.length; i++) {

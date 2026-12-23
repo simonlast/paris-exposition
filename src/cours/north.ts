@@ -180,18 +180,19 @@ export function ringuetPavilion() {
       }
       if (named) {
         // The firm's name between two posts, on the south and east. A73813X shows both
-        // in the winter after the fair. A line of small letters under it is unreadable.
+        // in the winter after the fair, on boards that reach below the cornice. A line
+        // of small letters under the name is unreadable and left out.
+        const [foot, head] = [cornice - 0.12, top + 0.15]
         f.use('limewash', cream)
-        f.box(mid, cornice + 0.02, 0.015, 2 * board, top - cornice + 0.03, 0.05, 0.008)
-        for (const s of sides)
-          f.box(mid + s * board, cornice, 0.03, 0.17, top - cornice + 0.07, 0.1, 0.01)
-        f.box(mid, top + 0.03, 0.03, 2 * board + 0.2, 0.05, 0.14, 0.008)
+        f.box(mid, foot, 0.05, 2 * board, head - foot, 0.12, 0.008)
+        for (const s of sides) f.box(mid + s * board, foot, 0.06, 0.15, head - foot, 0.17, 0.01)
+        f.box(mid, head, 0.05, 2 * board + 0.2, 0.06, 0.2, 0.008)
         f.use('wood', 0x3b3934)
-        const [y, z] = [cornice + 0.19, 0.043]
-        letters(f, 'E. RINGUET', mid - 0.5, y, z, 2.7, 0.33, 0.055, 0.008)
-        letters(f, 'ET', mid + 1.1, y, z, 0.23, 0.17, 0.028, 0.008)
-        letters(f, 'C', mid + 1.45, y, z, 0.25, 0.33, 0.055, 0.008)
-        letters(f, 'IE', mid + 1.75, y + 0.15, z, 0.2, 0.17, 0.028, 0.008)
+        const [y, z] = [cornice + 0.2, 0.112]
+        letters(f, 'E. RINGUET', mid - 0.5, y, z, 2.7, 0.34, 0.052, 0.008)
+        letters(f, 'ET', mid + 1.1, y + 0.02, z, 0.23, 0.17, 0.027, 0.008)
+        letters(f, 'C', mid + 1.45, y + 0.02, z, 0.25, 0.34, 0.052, 0.008)
+        letters(f, 'IE', mid + 1.75, y + 0.18, z, 0.18, 0.16, 0.026, 0.008)
       }
       if (!bells) return
       for (const s of sides) bellWindow(f, mid + s * 3.1)

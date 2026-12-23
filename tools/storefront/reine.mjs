@@ -496,7 +496,7 @@ const pelt = (sim, kind, o) => shells(sim, kind, { n: 5, pile: 0.013, su: 6, sv:
   const f = stand(0.2, floor, -0.44, Math.PI + 0.1)
   legs(f, [[-0.06, 0.02, 0.12], [0.045, -0.03, -0.1]], { top: 0.42, cell: 0.0085, slim: 0.86, shod: shod('satin') }) // prettier-ignore
   const look = on(f, 0.01, 1.632, 0.075, 0.1, 0.5)
-  head(look, { hair: 'hair', bob: false, knot: true, ripple: 2.4, cell: 0.0044 })
+  head(look, { hair: 'hair', knot: true, small: true, build: [0.93, 1.04, 1] })
   const body = coat(f, { hem: 0.335, girth: (v) => 0.5 + 0.82 * Math.min(1, v * 5) ** 0.75 + 0.1 * v, neck: 1.52, fold: 0.045 }) // prettier-ignore
   pelt(body, 'mink', { su: 11, sv: 4, pile: 0.007, droop: 0.15, tint: 1.15 })
   tube(ring(body, body.ny), 0.009, 'mink0', { finish: 'cloth', sides: 6 })
@@ -533,7 +533,7 @@ const pelt = (sim, kind, o) => shells(sim, kind, { n: 5, pile: 0.013, su: 6, sv:
   const f = stand(-0.72, floor, -0.44, -Math.PI / 2 + 0.12)
   legs(f, [[-0.045, 0.085, 0.05], [0.05, -0.045, 0.12]], { top: 0.42, cell: 0.0085, slim: 0.86, shod: shod('shoe') }) // prettier-ignore
   const look = on(f, 0, 1.6, 0.1, 0.34, 0.42, 0.05)
-  head(look, { hair: 'dark', bob: false, flat: true, cell: 0.0048 })
+  head(look, { hair: 'dark', hat: true })
   const body = coat(f, { hem: 0.3, girth: (v) => 0.48 + 0.72 * Math.min(1, v * 5) ** 0.75 + 0.04 * v, neck: 1.5, flare: 0.01 }) // prettier-ignore
   emit(body, 'embroidery', (u, v) => [u * 2, v], { tint: 1.05, fill: 0.15 })
   // Fur to the height of a hand round the hem.
@@ -579,7 +579,7 @@ const pelt = (sim, kind, o) => shells(sim, kind, { n: 5, pile: 0.013, su: 6, sv:
     ],
     { top: 0.44, cell: 0.014, shoe: 'kid' },
   )
-  head(on(f, 0, 1.64, 0.08, 0.05, 0.4), { hair: 'dark', knot: true, bob: false, cell: 0.0072 })
+  head(on(f, 0, 1.64, 0.08, 0.05, 0.4), { hair: 'dark', knot: true, small: true })
   const body = coat(f, { hem: 0.3, girth: (v) => 0.46 + 0.78 * Math.min(1, v * 5) ** 0.75 + 0.05 * v, nx: 96, ny: 32, neck: 1.5, fold: 0.05, folds: 9 }) // prettier-ignore
   const inv = f.clone().invert()
   // The stuff is caught at the hip and falls in slanting folds to the front foot.
@@ -608,7 +608,7 @@ const pelt = (sim, kind, o) => shells(sim, kind, { n: 5, pile: 0.013, su: 6, sv:
     ],
     { top: 0.4, cell: 0.014 },
   )
-  head(on(f, 0, 1.64, 0.08, 0.05, 0.2), { hair: 'dark', sleek: true, bob: false, cell: 0.0072 })
+  head(on(f, 0, 1.64, 0.08, 0.05, 0.2), { hair: 'dark', small: true, build: [0.98, 0.99, 1] })
   const body = coat(f, { hem: 0.27, girth: (v) => 0.5 + 0.84 * Math.min(1, v * 5) ** 0.75 + 0.02 * v, nx: 60, ny: 22, neck: 1.52 }) // prettier-ignore
   pelt(body, 'sable', { su: 12, sv: 6, pile: 0.012, tint: 1.3 })
   for (const [i, a] of [

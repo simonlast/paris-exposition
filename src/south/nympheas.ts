@@ -312,7 +312,9 @@ export function nympheas() {
             0.018 * (noise(9 * x + 5, 9 * z) - 0.35),
           0.03,
         )
-        roseClump(11 * q + i + 3, 0.05, r, inFlower[`${q} ${i}`])
+        // The five nearest the camera of A45492 stand well over the wall before
+        // them, the middle ones as high as those by the arches.
+        roseClump(11 * q + i + 3, 0.05, r, inFlower[`${q} ${i}`], q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined)
       })
     }
 }

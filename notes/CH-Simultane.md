@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:34Z
+seen: 2026-12-23T04:24Z
 expect: 5.5
 why: The right designs on three cloths and an even stroke for the letters come first.
 ---
@@ -21,7 +21,6 @@ Three photographs show this shop. Positions, names and line breaks follow this o
 ## What still differs
 
 - Three of the four cloths do not carry the right design.
-- The letters have thin uprights. In the photograph every stroke is about equally heavy.
 - The panel behind the letters is clean and pale. The photograph's is dark and streaked, so the white letters glow.
 - The coats are smooth bells instead of draped cloth.
 - The walls round the shop are too smooth and bright.

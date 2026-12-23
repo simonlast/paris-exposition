@@ -65,7 +65,7 @@ export const matches: Match[] = [
   {
     stop: 1,
     id: 'A47154',
-    ev: 0.38,
+    ev: 1.15,
     name: 'Lina Mouton',
     x: 2.9465,
     z: -3.705,

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Texture } from 'three'
+import { decodeFalls } from '../../src/closedShops.ts'
 import {
   batikFinishes,
   cecilFinishes,
@@ -51,7 +52,10 @@ export const tetardStock = read('tetard.bin', 'Tétard', tetardFinishes)
 export const reineStock = read('reine.bin', 'Reine', reineFinishes)
 export const kissStock = read('kiss.bin', 'Paul Kiss', kissFinishes)
 // Every display, for the tests and tools that build the street in Node.
+const packed = gunzipSync(readFileSync(new URL('../../src/curtains.bin', import.meta.url)))
+export const falls = decodeFalls(new Uint8Array(packed).buffer)
 export const displays = {
+  falls,
   simultane: Promise.resolve(simultaneStock),
   weil: Promise.resolve(weilStock),
   emailles: Promise.resolve(enamelStock),
