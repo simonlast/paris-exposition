@@ -1,4 +1,4 @@
-import { farBank } from './model.ts'
+import { farWall } from './model.ts'
 import { concordeWall, landEast, upstreamWall } from './bridgeSurvey.ts'
 import * as T from 'three'
 import { both, box, group, quayBox, relief, stone, trim, drum } from './kit'
@@ -133,7 +133,15 @@ export function concorde() {
         a += width + 3
       }
       for (const sign of both) box(sign * 75.88, grade(75.88) + 0.02, hand * 7.04, 3.3, 1.22, 1.01, trim)
+      // The great plinth at the head of the bridge, from A-144_0005 and D-117_0002.
+      box(76, -9, hand * 8.55, 3.3, 9.45, 3.1, stone)
+      box(76, 0.45, hand * 8.55, 3, 1.35, 2.8, trim)
+      box(76, 1.8, hand * 8.55, 3.4, 0.36, 3.2, stone)
     }
+    // The parapet between it and the timber footbridge.
+    box(77.3, 0, -12.1, 0.53, 0.98, 4.1, stone)
+    box(77.3, 0.92, -12.1, 0.64, 0.13, 4.1, trim)
+    box(77.3, 0, -14.05, 0.75, 1.3, 0.75, trim)
   })
 }
 
@@ -141,17 +149,31 @@ export function concorde() {
 // city begins 72 m north of the river's axis.
 export function northCorner(): [x: number, z: number][] {
   const [across, down] = [1 / Math.hypot(1, 0.1), 0.1 / Math.hypot(1, 0.1)]
-  const line = [...northLine().map(([x, d]) => [x, d - 0.6]), [landEast, -15.7], [406, -15.7]]
+  const line = [
+    ...northLine()
+      .filter(([x]) => x < landEast)
+      .map(([x, d]) => [x, d - 0.6]),
+    [landEast, 37.8],
+    [landEast, -15.7],
+    [384.7, -15.7],
+  ]
   return line.map(([x, d]) => [x * across + d * down, d * across - x * down - 56])
 }
-const northLine = () => [
-  [406, 0.33 - farBank.back],
+// The wall of the street, along the bank and towards the river. Upstream of the bridge
+// A-144_0005 gives it, as far as the head of the road up from the low quay.
+export const northLine = (): [along: number, z: number][] => [
+  // From the head of the tram's ramp, above the low quay of river/concordeQuay.ts.
+  [farWall.from[0], -farWall.from[1]],
   // The timber footbridge (river/passerelle.ts), and then the bridge itself.
-  [454.58, 23.01],
+  [farWall.to[0], -farWall.to[1]],
   [458.9, 26.19],
   [464.8, 30.55],
   [477.84, 37.29],
   [landEast, 38.4],
+  [504, 48.2],
+  [530, 65],
+  [567.8, 84.9],
+  [580, 91.9],
 ]
 
 // Beyond the east edge of the walk, taper the present banks into the
@@ -160,9 +182,10 @@ const northLine = () => [
 export function bend(side: number, scene: T.Scene, bank: T.Material, tone: number) {
   const south = side > 0
   const line = south ? concordeWall : northLine()
-  const back = south ? 112 : -1.15 - farBank.back
+  const back = south ? 112 : -16.5
   const q = line.map(([x, d]) => new T.Vector2(x, -d))
-  q.push(new T.Vector2(landEast, -back), new T.Vector2(line[0][0], -back))
+  const far = south ? landEast : line[line.length - 1][0]
+  q.push(new T.Vector2(far, -back), new T.Vector2(line[0][0], -back))
   const plan = new T.Shape(q)
   const openings = south ? [4, 7] : [2, 4]
   // Keep the top material continuous with the rest of the upper walk.
@@ -210,8 +233,8 @@ function face(line: number[][], side: number, openings: number[]) {
       [end, d] = line[j],
       angle = Math.atan2(d - z, end - x)
     const n = Math.hypot(end - x, d - z)
-    const edge = (offset: number, y: number, h: number, w: number, c: number) =>
-      box(
+    const edge = (offset: number, y: number, h: number, w: number, c: number, form = box) =>
+      form(
         (x + end) / 2 - offset * side * Math.sin(angle),
         y,
         (z + d) / 2 + offset * side * Math.cos(angle),
@@ -233,9 +256,11 @@ function face(line: number[][], side: number, openings: number[]) {
       (angle * 180) / Math.PI,
     )
     if (openings.includes(j)) continue
-    edge(0.33, -0.12, 1.1, 0.53, stone)
-    edge(0.18, -0.42, 0.32, 0.75, limestone)
-    edge(0.33, 0.92, 0.13, 0.64, trim)
+    // The right bank's is the paler one, white in the sun (A-144_0005, D-117_0002).
+    const [plain, cap] = side > 0 ? [stone, trim] : [0xd8cfbd, 0xebe5d8]
+    edge(0.33, -0.12, 1.1, 0.53, plain)
+    edge(0.18, -0.42, 0.32, 0.75, 0xc9bda7, quayBox)
+    edge(0.33, 0.92, 0.13, 0.64, cap)
     if (side > 0 && j < openings[1]) edge(0.01, -0.78, 0.24, 0.34, stone)
   }
 }

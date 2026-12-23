@@ -247,11 +247,13 @@ export const places = plan.map((p) => {
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   // Traced from the official plan, see albert/plan.ts.
-  if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '125')
+    return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
   if (p.ref === '126') return { ...p, ...asie.box, w: 25.8, d: 26, h: 12.56, rot: asie.bearing }
   if (p.ref === '127') return { ...p, ...colonial.box, w: 27.3, d: 21.5, h: 12.3, rot: colonial.bearing }
   if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
-  if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
+  if (p.ref === '123')
+    return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
   if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
@@ -299,7 +301,28 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // The low platform itself goes on beside the ledge as far as `quay`, a step
 // lower: A-145_0002 shows both from the end of the Austrian terrace, with the
 // two tracks, their trees and the shade of the step.
-export const farBank = { start: 108.3, quay: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
+// From `climb` on the line rises to the street and moves inland, and the wall with it, as far
+// as `turn`. It meets the street at `end`. Measured in A-144_0005 and D-117_0002 together.
+export const farBank = {
+  start: 108.3,
+  quay: 144.5,
+  back: 13.2,
+  street: 22.3,
+  climb: 255,
+  turn: 300,
+  inner: 24.3,
+  end: 376,
+  ledge: -5.7,
+}
+// The street's edge above the river here, inland from the line of the bank. Past the head of the
+// ramp the wall of the street runs out towards the Pont de la Concorde.
+export const farWall = { from: [384.5, 15.8], to: [454.58, -23.01] } as const
+export function farStreet(a: number) {
+  const { street, climb, turn, inner, end } = farBank
+  if (a < end) return street + (inner - street) * Math.max(0, Math.min(1, (a - climb) / (turn - climb)))
+  const { from, to } = farWall
+  return from[1] + ((to[1] - from[1]) * (Math.max(a, from[0]) - from[0])) / (to[0] - from[0])
+}
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
@@ -496,7 +519,10 @@ export const endFixtures = {
 export function groundHeight(x: number, z: number) {
   if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
-    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
+    const platform = Math.max(
+      maitriseGardenHeight(x, z),
+      maitriseHeight(x - maitriseAt.x, z - maitriseAt.z),
+    )
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
@@ -1012,11 +1038,7 @@ export function clearGround(x: number, z: number) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }
-  if (
-    z < 0 &&
-    northX > farBank.start - 0.8 &&
-    river < 56 + (northX < farBank.end ? farBank.street : farBank.back) * Math.sqrt(1.01) + 0.8
-  )
+  if (z < 0 && northX > farBank.start - 0.8 && river < 56 + farStreet(northX) * Math.sqrt(1.01) + 0.8)
     return false
   if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
     const edge =
@@ -1297,7 +1319,8 @@ export function flightFloor(x: number, z: number) {
       const along = u * Math.cos(turn) + v * Math.sin(turn)
       // Amours has lower skirts. Keep the near plane clear of the
       // scalloped edge at any bearing, including at the aisle boundary.
-      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5) return floor
+      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5)
+        return floor
     }
   // Along the open western promenade keep the low aerial route between
   // the coping and planted screen. The shore here is about 6 m below zero.

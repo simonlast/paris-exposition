@@ -23,12 +23,15 @@ export function checkBankShadows(scene, openings) {
   assert.equal(north[1], farBank.start)
   // On the left bank the opening runs up to the bend itself.
   assert.equal(south[1], southTurn)
+  // Under the road onto the Pont des Invalides the wall ends a step lower, at the paving.
+  const road = [-244.4, -227.3]
   const walls = [
-    [-1, -landWest, quay[0]],
-    [-1, quay[1], north[0]],
-    [1, -landWest, south[0]],
+    [-1, -landWest, quay[0], 0],
+    [-1, quay[1], road[0], 0],
+    [-1, road[0], road[1], 0.25],
+    [-1, road[1], north[0], 0],
+    [1, -landWest, south[0], 0],
   ]
-  const runs = walls.map(([, a, b]) => b - a)
   const slabs = []
   const m = new T.Matrix4(),
     size = new T.Vector3()
@@ -39,22 +42,26 @@ export function checkBankShadows(scene, openings) {
       size.setFromMatrixScale(m)
       if (
         // An end may stand 2 cm out from the ground behind it.
-        runs.some((run) => size.x - run > -0.001 && size.x - run < 0.021) &&
-        size.y - 9 > -0.001 &&
-        size.y - 9 < 0.011 &&
+        walls.some(
+          ([, a, b, step]) =>
+            size.x - (b - a) > -0.001 &&
+            size.x - (b - a) < 0.021 &&
+            size.y - 9 + step > -0.001 &&
+            size.y - 9 + step < 0.011,
+        ) &&
         Math.abs(size.z - 1.46) < 0.001
       )
         slabs.push(m.clone().invert())
     }
   }
   assert.equal(slabs.length, walls.length)
-  for (const [side, west, east] of walls) {
+  for (const [side, west, east, step] of walls) {
     const a = west + (west === -landWest ? 1.01 : 0.01),
       b = east - 0.01
     // A convex box containing all four corners contains the rectangle.
     const corners = []
     for (const u of [a, b])
-      for (const y of [-8.99, -0.01]) {
+      for (const y of [-8.99, -0.01 - step]) {
         const x = (u - side * 0.02985112) / 1.00498756
         corners.push(new T.Vector3(x, y, side * 55.7 - 0.1 * x))
       }

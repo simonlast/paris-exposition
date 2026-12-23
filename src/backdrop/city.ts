@@ -3,6 +3,8 @@ import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
 import { cityShade, closeCity } from '../kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { upstreamStreet } from '../bridgeSurvey.ts'
+import { tramTrack } from './concordePlan.ts'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { concordeDeck, deckHalf } from '../concorde.ts'
@@ -47,6 +49,8 @@ const streets = `
   float inner=step(-210.,vGround.x)*step(vGround.x,-138.7)*step(165.,vGround.y)*step(vGround.y,560.)
     *step(8.,abs(vGround.y-306.+.05*(vGround.x+139.)))*step(8.5,abs(vGround.y-437.+.12*(vGround.x+139.)));
   road=mix(road,-6.,inner);
+  // By the river wall above the low quay lay trodden ground, not today's lawn (D-117_0002).
+  if(vGround.x>372. && vGround.x<476.) plate.g*=smoothstep(26.,28.,-56.-vGround.y-.1*vGround.x);
   plate.g*=1.-step(0.,square);
   #ifdef DECK
   // Across the Pont de la Concorde, positive upstream. Road from ledge to ledge.
@@ -280,31 +284,17 @@ ${walks('vGround')}
   street=max(street,flank*step(-.02,road));
   if(max(street,max(lawn,garden*smoothstep(.55,.75,under+.5*(patches-.5))))<.5) discard;
   #endif
+  // At the head of the ramp from the river the rails cross the open ground before the road.
+  if(vGround.x>368. && vGround.x<403. && vGround.y>-132.)
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.205,.195),tramRails(vGround,px));
   diffuseColor.rgb*=mix(.34,1.12,plate.r);
 `
 
-// The two tracks of the quai, read from D-117_0002: out of the ledge by the
-// river, round the lamp and between the tram stops.
-const track = [
-  [330, -112.5],
-  [352, -114],
-  [370, -118.5],
-  [385, -124.5],
-  [397, -127.3],
-  [408, -127.4],
-  [421, -123.8],
-  [470, -106.8],
-  [503, -94.5],
-  [551, -76.5],
-  [566, -69.5],
-  [600, -49],
-  [660, -24],
-]
 const tramRails = `
 float tramRails(vec2 p,float px){
-  vec2 line[${track.length}]=vec2[](${track.map(([x, z]) => `vec2(${x.toFixed(1)},${z.toFixed(1)})`).join()});
+  vec2 line[${tramTrack.length}]=vec2[](${tramTrack.map(([x, z]) => `vec2(${x.toFixed(1)},${z.toFixed(1)})`).join()});
   float d=99.;
-  for(int i=1;i<${track.length};i++){
+  for(int i=1;i<${tramTrack.length};i++){
     vec2 along=line[i]-line[i-1], q=p-line[i-1];
     d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
   }
@@ -489,11 +479,15 @@ export function city(scene: T.Scene) {
     strip([
       [282, -156],
       [282, -125],
-      [340, -109.5],
-      [374, -111],
+      // From here the wall above the tram, and then the head of its ramp.
+      [325.8, -113.4],
+      [371.7, -118],
+      [372.4, -110.7],
+      [374, -109.4],
       [374, -156],
     ]),
     strip(northCorner()),
+    strip(upstreamStreet),
     quay(-840, -272, 108, 101),
     worn([
       [186, 59.4],
