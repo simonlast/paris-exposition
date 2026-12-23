@@ -279,7 +279,17 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 6. The road is smooth and blank without ruts, and the kerb too tall and clean
 7. The gilt horses are waxy and sit too low, partly hidden by the pillar
 
-**Next:** The road and walls are a little warmer than in this cold, veiled plate. The hard shadow of the arch is gone.
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2.5 · beauty 2.5
+
+1. The stone is much too dark: a heavy brown mass under a burnt white sky. On the plate it is a pale grey, close to the road
+2. The carving of the arch is soft and melted, with blotchy black hollows
+3. Green and orange reflections muddy Lina Mouton's window
+4. The panels between the shops look like stuck-on tiles
+5. The horses are waxy, and the far shops are nearly as dark as the near ones
+
+**Next:** The stone is much too dark and brown. The photograph has it pale grey, hardly darker than the road.
 
 ## CNAM-XI-23
 

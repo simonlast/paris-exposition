@@ -820,6 +820,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "the smooth forecourt"
+      },
+      "A47154": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "dark, smooth stone in one tone"
       }
     }
   }
