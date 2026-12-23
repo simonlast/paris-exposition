@@ -14,6 +14,11 @@
 - TRELLIS on the enlarged head alone gave a mask of flat facets: it copied the steps of the enlarged picture.
 - The first head came with the body from the side view, where the arm hides the face. It was bald and calm. Always look at every plate enlarged and lightened before trusting a face.
 
+## Set aside, 23 December 2026
+All statue work goes into one piece first, so he rests and his block is not drawn.
+- Lesson: this cast was read off the front plate as if it had no perspective. With both cameras solved from the room, the face proved 4 cm too high, the base 18 % too wide, and the left leg not crossed behind the right.
+- Bending the leg across with a smooth warp squeezed both shins to points, and a blind judge failed it. Turn shins and feet as rigid pieces at knee and ankle instead.
+
 ## Open
 - The critic finds the open hand thin and the skin a little lumpy.
 - The figure in the tub over the court. Plate 69 of the report is too coarse for her face and hands, so she is left out.

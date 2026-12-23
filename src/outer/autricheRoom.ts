@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import painted from './autricheCases.json' with { type: 'json' }
-import { hallRoom, hanak, receptionRoom as Q } from './autrichePlan.ts'
+import { hallRoom, receptionRoom as Q } from './autrichePlan.ts'
 import { basket, checks, rough, turned, type Ring } from './autricheWares.ts'
 
 // The reception room behind the door AUSTRIA, from photographs 258867 and 259256 of the museum in
@@ -20,9 +20,6 @@ export function reception(f: Form) {
   f.use('stucco', 0xc6bdad)
   // Thick, since a thin slab lets the sun slip in along its edge.
   f.box((w + e) / 2, h, (n + s) / 2, span + 0.3, 0.35, deep + 0.3)
-  // The plain pale block under Hanak's bronze.
-  f.use('plaster', 0xd9d0bf)
-  f.box(hanak.x, 0, hanak.z, 2 * hanak.half, hanak.block, 2 * hanak.half, 0.004)
   const wall = (x: number, z: number, turn: number, long: number, gap: [number, number, number], fill: () => void) =>
     f.at(x, 0, z, turn, () => {
       const [a, b, up] = gap
