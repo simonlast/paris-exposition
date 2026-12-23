@@ -36,7 +36,7 @@ The same measures showed that Ti Breiz and its terrace stood 1.3 m too far to th
 
 - The slope of the tall roof to the river, which only its foot shows.
 - The wall behind the hall: plain plaster, with no opening.
-- The words on the price cards. Only the figures 4 and 10 can be read, so the cards are blank.
+- Which price card carries which figure on its hidden side. Only the figures 4 and 10 can be read, so the words are left out.
 - The planks at the end of the board, which carry smaller letters nobody can read.
 
 ## Left out

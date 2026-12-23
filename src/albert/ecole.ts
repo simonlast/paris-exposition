@@ -36,7 +36,7 @@ import { panel } from './ecoleMosaic.ts'
 import { gap, skin, type Gap } from './mairieSkin.ts'
 import { deck, facing, straight } from './tousShell.ts'
 
-// The school of the French village by Emile Brunet, in rough cement of one warm grey: a porch on
+// The school of the French village, in rough cement of one warm grey: a porch on
 // two round columns, a flat roof far out over it with a string of bulbs along its edge, and an
 // octagon with panels of tile at the corner.
 export const render = 0xb9ae9c
