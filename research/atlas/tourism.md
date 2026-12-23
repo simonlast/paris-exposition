@@ -78,3 +78,7 @@ The postcard RP-F-2012-96-155, solved on eighteen points of the main gate (see [
 ## Checks
 
 `node --test tests/tourism.test.mjs` compares corners of the model with corners read on the plate, and walks through the porch and down the hall. For close views use `tourismDoor`, `tourismClock` and `tourismReturn` in `tests/snapshots.mjs`.
+
+## A flag in October
+
+The air photograph of 9 October (D-117_0024) shows a flag on a pole of 4 to 6 m on the clock tower. A46137S shows the tower without it, and no photograph tells its colours, so it is left out.

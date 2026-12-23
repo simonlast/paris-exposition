@@ -23,7 +23,6 @@ export function furniture(f: Form) {
   f.at(11.8, 0, 1.9, 0, () => cityLamp(f, 0, 0), 0, 0.8)
   // The kerb across the walk, to the lawn on its other side.
   kerb(f, [11.97, -3.6], [13.85, -2.62])
-  chair(f, -8.55, -4.5, -80)
   chair(f, 6.2, 5.2, 150)
   for (const [x, z] of bays) bay(f, x, z)
 }

@@ -345,7 +345,7 @@ function stall(f: Form, s: Stall, i: number) {
       else f.quad(q, p, t, r)
     }
     sheets(f, e, ex, z0, z1, i)
-    f.use('plaster', paint.deep)
+    f.use('plaster', paint.soffit)
     quad(0, false, z0, g - 0.03)
     for (let z = z0 - 0.17; z > g; z -= 0.17)
       f.bar([0, peak - 0.004, z], [e * ex, ey - 0.004, z], 0.006, 0.004)

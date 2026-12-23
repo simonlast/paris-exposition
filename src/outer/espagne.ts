@@ -37,7 +37,8 @@ import { westDoor, eastGlass, eastLight } from './espagneGlass.ts'
 // roofs, terraces under pergolas, and columns of glazed ware that carry lions. Heights come from
 // the drawing of the front, and the rest from eighteen photographs. No photograph shows
 // the middle of the back, so its plain wall and window follow the plan.
-const paint = 0x39504c
+// Weathered grey-green: the slats lit from above in A45634S, A45645S and A46206S.
+const paint = 0x66736c
 const pale = 0xb4b5b2
 const yellow = 0xcdc4a4
 const sea = 0x3f5d58
