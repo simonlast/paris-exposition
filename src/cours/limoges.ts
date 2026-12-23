@@ -701,7 +701,7 @@ function borders(f: Form) {
       else f.tri(p(a), p(c), p(b))
     }
   }
-  f.use('roughcast', 0xb3aa98)
+  f.use('roughcast', 0x969085)
   flat(
     [
       [4.5, 2.02],

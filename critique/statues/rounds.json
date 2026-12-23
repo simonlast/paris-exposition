@@ -68,7 +68,7 @@
       ],
       "headWidth": [
         17.9,
-        18.0
+        18
       ]
     },
     "date": "2026-12-23"
@@ -317,8 +317,8 @@
     "ratios": {
       "plate": "PH73550",
       "head": [
-        23.0,
-        23.0
+        23,
+        23
       ],
       "headWidth": [
         20.5,
@@ -529,10 +529,11 @@
     "date": "2026-12-23"
   },
   "limoges-women": {
-    "shape": "6bca4b2f913312d8",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "1: the hand between the figures is a scribbled lump, hardly any depth",
+    "shape": "9e84df7e773ea1c1",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "1: the mouth of the spout is a guess at a dark, broken hole; feet are only partly drawn. Judged beside A45563S, whose panel has cut lines and no more",
+    "ornament": true,
     "date": "2026-12-23"
   },
   "nympheas-girl": {

@@ -632,7 +632,6 @@ const resting = new Set([
   'court-garland',
   'petit-venus',
   'limoges-peacock',
-  'limoges-women',
   'alpes-roses',
   'colonial-lion',
   'colonial-lion-right',
@@ -641,7 +640,7 @@ const resting = new Set([
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
-// Limoges: the two women and the child on its pier, from A45563S.
+// Limoges: the two women and the spout on its pier, from A45563S.
 function porcelain(): Site[] {
   const turn = (limoges.turn * Math.PI) / 180
   const site = (cast: string, name: string, u: number, y: number, v: number, facing: number): Site => ({
@@ -655,9 +654,9 @@ function porcelain(): Site[] {
     reach: 30,
   })
   return [
-    site('women', 'two women and a child', -0.17, 0.52, -0.03, 90),
+    site('women', 'two women', -0.17, 0.52, -0.03, 90),
     // Turned as in A47896S, which looks at it from the north-east.
-    { ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 141), stuff: 'stone' },
+    { ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21), stuff: 'stone' },
   ]
 }
 // The garden of the Alpes-Maritimes: its tablet from A46198, and the panels and

@@ -249,11 +249,14 @@ function veranda(f: Form) {
           const n = Math.max(1, Math.round((w - u) / 0.2))
           for (let k = 1; k < n; k++) f.box(u + ((w - u) * k) / n, 0.1, -0.07, 0.035, rail - 0.17, 0.03)
           for (const y of [0.3, 0.51, 0.72, 0.9]) f.box(mid, y, -0.068, w - u, 0.035, 0.034)
-          f.use('plaster', 0x5c4f3f)
-          f.slab(box(u, 0.1, w, head), -0.13, 0.01)
           f.use('pane', 0x93a09d)
           f.slab(box(u, rail, w, head), -0.075, 0.006)
         }
+      // Nothing is known of the room, so a plain dark screen closes it a step behind the glass.
+      f.use('plaster', 0x4a4136)
+      f.slab(box(0.9, 0, long - 0.9, head + 0.1), -0.95, 0.02)
+      f.use('wood', 0x77705f)
+      f.box(long / 2, 0, -0.5, long, 0.03, 0.9)
       if (door) doors(f, long / 2, posts[4] - posts[3] - 0.4, 2.6)
       // Lamps on iron arms, one at each pair of posts.
       for (const x of door ? [posts[3], posts[4]] : [posts[0]]) {

@@ -16,7 +16,7 @@ import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 // niche, the beams, the heads of the pillars and the carvings come from the colour
 // plates A45538, A45539 and A46198.
 const { terrace, bow, pool, paving, step, ring, walk } = alpes
-const wall = 0xc09c75
+const wall = 0xc0a07e
 const lime = 0xeee5d2
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
@@ -239,7 +239,7 @@ function flags(f: Form) {
       const [a, b, c] = t.map((i): XYZ => [flat[i].x, terrace - 0.012, flat[i].y])
       f.tri(a, c, b)
     }
-    const size = 0.44
+    const size = 0.35
     const seeds: P[] = []
     const [nx, nz] = [Math.ceil((x1 - x0) / size) + 2, Math.ceil((z1 - z0) / size) + 2]
     for (let j = 0; j < nz; j++)

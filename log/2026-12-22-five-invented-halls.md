@@ -12,6 +12,10 @@ Plots 72, 73, 74, 101 and 103 were tall made-up halls. The report's plans VI and
 - Ringuet (73) stands behind Sweden in A45691, 50 m from that camera. Both corners of the hall, the veranda and the pairs of posts at its door fall within half a degree of plan VI, so the picture gave every height: bell-shaped windows, cornice with a trellis, white veranda of glass. Look through the backgrounds of placed photographs before calling a building unphotographed: a camera's angle to the plot takes a minute to work out.
 - A figure seen only from the front comes out of the shaper as a thin shell. Give the shell a thickness of 2 to 3 percent of its height before closing it: hands, scrolls and staff then survive (Nantes, Place de la Concorde).
 
+- The panel of two women has cut lines and no volume. Shaping it from the plate gave a cloak and a lump, which a blind judge refused. Tracing each line over the straightened, blurred plate, and cutting it as deep as the plate is dark there, passed.
+- The dark thing between the two women is the spout of the fountain.
+- Trees 120 to 260 m off were lumps with single triangles a metre wide on them. Against the open sky of the Place de la Concorde they looked like torn paper. A spray there is now a tuft of thirteen small leaves (`src/backdrop/greenery.ts`).
+
 ## Did not work
 - Closing the thin shell directly ate the staff, the scroll and one hand of Nantes.
 - The carved panel of vines (Alpes-Maritimes) is too blurred in A45538 to give a relief. It came out blank.
@@ -25,4 +29,4 @@ Plots 72, 73, 74, 101 and 103 were tall made-up halls. The report's plans VI and
 
 ## Open
 - The winged figures of the Élégance, if a sharper picture is found.
-- Statues that have not passed the check from all sides rest and are not drawn. `resting` in `src/sculptureSites.ts` names them.
+- Statues that have not passed the check from all sides rest and are not drawn. `resting` in `src/sculptureSites.ts` names them. From these plots: the peacock of Limoges (holes behind, stick for a leg, no eye) and the panel of roses.
