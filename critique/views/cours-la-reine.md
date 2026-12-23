@@ -4,46 +4,6 @@
 
 [All views](../climb.md)
 
-## A45677
-
-**Poland · Front across the basin** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45677/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45677/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45677/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45677/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45677/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 65 | 65 | 65 | 64 | 61 | 61 | 62 |
-
-- **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
-
-**release 8, first look: 1.5 of 4 off**
-
-1. Glass tower: the photograph has a dense, fine diamond mesh that reads grey and half solid, with dark shading below each roof. The scene has a wide, thin mesh of mixed sizes, so the tower looks empty and its far side shows through.
-2. Pool: the photograph has dark, still, brown-green water with a dim, straight reflection. The scene has a bright mirror with wobbly edges, and its reflection is as light as the building.
-3. Trees, tubs and urn: the photograph has dark, airy trees on thin trunks, round bushes beside the building and dark tubs. The scene has solid leaf walls on thick, pale trunks, orange clay tubs and no side bushes, and its urn has large side handles and a knob that the photograph does not show.
-
-**release 26, round 1: 2.5 of 4 off**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs
-2. The scalloped tiers over the name are flat beige sheets with printed triangles, without the row of pale points below; a dark red slab shows behind them at the left
-3. The windows are blank grey-green; the photograph has dark glass, gathered curtains and bold white zigzags across the lower panes, and glazed door leaves with framed notices
-4. The doorway looks through to an orange awning; in the photograph it is dark, with the pale statue of the court above the urn. The statue is missing
-5. The pool is a pale blue-grey sheet; the photograph's is dark olive and still, with its inner wall showing and the front mirrored
-6. The paving has a bold grid of black joints; the photograph's is one pale quiet surface
-7. The urn has a wide lid and tube-like strips; the photograph's has a narrow neck and small stepped top
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 spire | fail | fail | card panels |
-| 02 name and cornice | fail | fail | flat sheets |
-| 03 doors and windows | fail | fail | blank panes |
-| 04 head and urn | fail | fail | statue missing |
-| 05 basin | fail | fail | blank water |
-| 06 shrubs and trees | fail | fail | leaves all alike |
-
-**Next:** The scales of the roof are brown on their undersides, and the photograph has them pale.
-
 ## A47136S
 
 **Belgium** · matters 4 of 5
@@ -193,7 +153,58 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 7. The side frieze is sparse and lacks its wreath group
 8. The lawn is flat green with a knife edge, the hedge a box, the windows nearly black
 
-**Next:** The side frieze is a few smooth figures. The photograph has one crowded, interlocked relief with a wreath.
+**release 35, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The figures of the front frieze are smooth nude wax with blank faces and melted laps. The plate has draped, separate figures with a raised arm clear of the ground
+2. The light is leaden: the front is one dull grey, and the porch does not deepen toward the back
+3. No tree crosses the lamp and the corner of the tower at the right
+4. A flag hangs open in full colour. The plate has a dark, furled one
+5. The bronzes on the tower are melted hoods
+6. A brown trough stands under the flowers, and the grass behind is yellow with a hard edge
+
+**Next:** The figures of the front frieze are smooth and nude. The photograph has draped figures that stand free of each other.
+
+## A45677
+
+**Poland · Front across the basin** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45677/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45677/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45677/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45677/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45677/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 65 | 65 | 65 | 64 | 61 | 61 | 62 |
+
+- **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
+
+**release 8, first look: 1.5 of 4 off**
+
+1. Glass tower: the photograph has a dense, fine diamond mesh that reads grey and half solid, with dark shading below each roof. The scene has a wide, thin mesh of mixed sizes, so the tower looks empty and its far side shows through.
+2. Pool: the photograph has dark, still, brown-green water with a dim, straight reflection. The scene has a bright mirror with wobbly edges, and its reflection is as light as the building.
+3. Trees, tubs and urn: the photograph has dark, airy trees on thin trunks, round bushes beside the building and dark tubs. The scene has solid leaf walls on thick, pale trunks, orange clay tubs and no side bushes, and its urn has large side handles and a knob that the photograph does not show.
+
+**release 26, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs
+2. The scalloped tiers over the name are flat beige sheets with printed triangles, without the row of pale points below; a dark red slab shows behind them at the left
+3. The windows are blank grey-green; the photograph has dark glass, gathered curtains and bold white zigzags across the lower panes, and glazed door leaves with framed notices
+4. The doorway looks through to an orange awning; in the photograph it is dark, with the pale statue of the court above the urn. The statue is missing
+5. The pool is a pale blue-grey sheet; the photograph's is dark olive and still, with its inner wall showing and the front mirrored
+6. The paving has a bold grid of black joints; the photograph's is one pale quiet surface
+7. The urn has a wide lid and tube-like strips; the photograph's has a narrow neck and small stepped top
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 spire | fail | fail | card panels |
+| 02 name and cornice | fail | fail | flat sheets |
+| 03 doors and windows | fail | fail | blank panes |
+| 04 head and urn | fail | fail | statue missing |
+| 05 basin | fail | fail | blank water |
+| 06 shrubs and trees | fail | fail | leaves all alike |
+
+**Next:** The scales of the roof are brown on their undersides, and the photograph has them pale.
 
 ## CNAM-II-23
 

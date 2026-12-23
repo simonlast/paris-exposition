@@ -828,6 +828,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "dark, smooth stone in one tone"
+      },
+      "A47136S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "smooth, even stone and the wax frieze"
       }
     }
   }
