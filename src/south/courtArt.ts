@@ -48,7 +48,7 @@ export function stagger() {
       const rim = Math.min(u, 1 - u, v, 1 - v) < 0.04
       return [u - 0.5, v, rim ? 0.05 : raised ? 0.045 - 0.02 * b : 0]
     },
-    (_x, _y, z) => (z < 0.01 ? 0xc9bea8 : z > 0.045 ? 0xfaf4e8 : 0xf6efe1),
+    (_x, _y, z) => (z < 0.01 ? 0xe3dac8 : z > 0.045 ? 0xfaf4e8 : 0xf8f1e4),
   )
 }
 // A braided band below it, 1 wide and 1 high.
@@ -61,7 +61,7 @@ export function braid() {
         b = Math.abs(v - 0.5) * 2
       return [u - 0.5, v, b > 0.92 ? 0 : 0.026 * (Math.abs(a - b) < 0.3 ? 1 : 0.25)]
     },
-    (_x, y, z) => (z > 0.02 || Math.abs(y - 0.5) > 0.44 ? 0xfaf4e8 : 0xbfb39c),
+    (_x, y, z) => (z > 0.02 || Math.abs(y - 0.5) > 0.44 ? 0xfaf4e8 : 0xe6ddcb),
   )
 }
 // Craftsmen at work, cut shallow into the wall between the turrets.
@@ -76,7 +76,7 @@ export function crafts(seed: number) {
         edge = Math.min(1.97 - Math.abs(x), y, 1.45 - y)
       return [x, y, edge < 0.03 ? 0.06 : 0.055 * f(x, y)]
     },
-    (_x, _y, z) => mix(0xdbd1bd, 0xfffaf0, clamp(z / 0.03)),
+    (_x, _y, z) => mix(0xf0e9da, 0xfffaf0, clamp(z / 0.03)),
   )
 }
 // Bird bath and big stoneware jar beside the hedges.

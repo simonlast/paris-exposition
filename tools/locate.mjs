@@ -1,12 +1,13 @@
 // Draws trial cameras for a photograph that is not located yet, with the scene
 // position behind every pixel. See critique/README.md, "Locating a photograph".
 //
-//   node tools/locate.mjs <folder>
+//   node tools/locate.mjs <folder> [--once]
 //
 // Watches <folder> for <name>.json files that hold one camera: id, x, z, yaw,
 // pitch, fov, shift, eye, aspect, and long for a picture other than 1200 pixels. For each it writes <name>.jpg and <name>.xyz
 // (three 32-bit floats a pixel, top row first) and <name>.size.json. Loading the
-// scene takes a minute or two, each camera a few seconds. A file named stop ends it.
+// scene takes a minute or two, each camera a few seconds. A file named stop ends it, and with
+// --once it ends when every camera is drawn.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -68,6 +69,7 @@ while (!existsSync(join(folder, 'stop'))) {
       console.error(file, e.message)
     }
   }
+  if (process.argv.includes('--once')) break
   await wait(500)
 }
 await browser.close()

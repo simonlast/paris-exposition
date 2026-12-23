@@ -1,18 +1,12 @@
-"""Lift Joseph Bernard's dancers and two small pictures off A46160.
+"""Lift two small pictures, a post and one panel of Joseph Bernard's dancers off A46160.
 
-python tools/bernard_court.py A46160.jpg writes bernard-left, -middle, -right,
-bernard-post and bernard-plaque-west, -east to public/paintings. The plate is the museum's scan at
-2000 x 1484. A post and the eave of the porch hide the end of the middle panel and
-the upper corner of the right one: those parts are left as plain stone.
+python tools/bernard_court.py A46160.jpg writes bernard-post and bernard-plaque-west, -east to
+public/paintings. The plate is the museum's scan at 2000 x 1484. With --panel it also writes
+old-left.png to the folder it runs in, which tools/bernard/outer.py reads for the rock and the
+second child: no other picture shows them. The dancers themselves are carved, see tools/bernard.
 
-The dancers are about 430 plate pixels to a panel, half in the sun and half in the
-shade of the eave. Both halves are brought to one tone, the grain is taken out
-twice, once by averaging and once by tools/sculpture/sharpen.py, and the two are
-mixed, because the second finds clean edges but also guesses. Carving them in
-depth was tried and looked worse: see log/2026-12-22-dancers-court.md.
-
-The small pictures are only 57 and 77 pixels wide. What they show can't be made
-out: these are the colours of the plate with nothing drawn in.
+The small pictures are only 57 and 77 pixels wide. What they show can't be
+made out: these are the colours of the plate with nothing drawn in.
 Needs numpy, opencv and what sharpen.py needs.
 """
 import sys
@@ -53,11 +47,6 @@ H = 588  # 280 to the metre
 panels = {
     'left': ([(103.33, 431.0), (417.57, 403.6), (417.76, 590.47), (103.53, 605.73)], 1280, 368, .35, [],
              [(1132, 148, 8), (20, 29, 9)]),
-    'middle': ([(456.86, 400.17), (844.07, 366.41), (844.25, 569.75), (457.05, 588.56)], 1344, 340, .55,
-               [[(778, 300), (900, 300), (900, 650), (778, 650)]], [(1062, 318, 11), (82, 65, 9), (644, 463, 7)]),
-    'right': ([(890.63, 362.35), (1329.06, 324.12), (1329.22, 546.2), (890.8, 567.49)], 1280, 320, .55,
-              [[(860, 300), (899, 300), (899, 650), (860, 650)],
-               [(970, 330), (978, 352), (1200, 497), (1204, 650), (1500, 650), (1500, 300), (970, 300)]], [(177, 557, 7)]),
 }
 
 
@@ -82,7 +71,7 @@ def tone(a, seen, line):
     return g ** (1.5 - .85 * lit)
 
 
-for name, (corners, W, line, share, hidden, spots) in panels.items():
+for name, (corners, W, line, share, hidden, spots) in panels.items() if '--panel' in sys.argv else ():
     M = cv2.getPerspectiveTransform(np.float32(corners), np.float32([[0, 0], [W, 0], [W, H], [0, H]]))
     mask = np.full(plate.shape[:2], 255, np.uint8)
     for p in hidden:
@@ -105,7 +94,8 @@ for name, (corners, W, line, share, hidden, spots) in panels.items():
     t = np.clip(t, .2, 1.3) * fade + 1 - fade
     # Hollows are lit by warm stone about them.
     c = np.clip(t, 0, 1)[..., None]
-    save('bernard-' + name, stone * t[..., None] * np.concatenate([.88 + .12 * c, .95 + .05 * c, np.ones_like(c)], 2), 92)
+    a = stone * t[..., None] * np.concatenate([.88 + .12 * c, .95 + .05 * c, np.ones_like(c)], 2)
+    cv2.imwrite('old-' + name + '.png', (screen(a) * 255 + .5).astype('u1'))
 
 # The breccia of the post before the court, which stands closest to the camera.
 # The bronze bands are modelled, so stone from beside them covers theirs.

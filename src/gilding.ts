@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { closeCity, reflectedCity } from './kit.ts'
 import { rad } from './model.ts'
+import { agedMetal, agedSlope } from './renderer/agedMetal.ts'
+import { siteOf } from './renderer/site.ts'
 
 // The eye and river share each group's position and normal buffers.
 // The offline packer puts the bridge groups in one request.
@@ -56,15 +58,13 @@ export function loadGilding() {
   }))
 }
 
-export const tarnished = new T.Color(0xb0a27f)
-
 // All but the southwest casting are in bridge axes at the seat origin.
 // The unit below is the range of the signed positions in each packed mesh.
 export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geometry: Gilding) {
-  // The leaf of 1900 was dull in 1925: khaki in the sun (A73764X, blue over red
-  // 0.78 against the sky), brown in shade (A73765X, A47957S, A45522S). The bright
-  // gold of today is a later gilding.
-  const material = new T.MeshStandardMaterial({ color: 0xc2a76e, metalness: 0.5, roughness: 0.38, envMapIntensity: 1.5 })
+  // The leaf of 1900 was dull in 1925. The bright gold of today is a later gilding.
+  const material = new T.MeshStandardMaterial({ color: 0xffffff, envMapIntensity: 2.4 })
+  material.name = 'old gilding'
+  material.userData.albedo = [0.5, 0.42, 0.29]
   // The survey volume cannot resolve the gaps between feathers. Local
   // visibility attenuates the environment, leaving direct sunlight live.
   material.onBeforeCompile = (shader) => {
@@ -74,45 +74,21 @@ export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geo
       'attribute float exposure;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\ngiltAccess=exposure;giltSite=mat3(modelMatrix)*position;',
+        `#include <begin_vertex>${siteOf('giltSite')}giltAccess=exposure;`,
       )
     shader.fragmentShader =
       common +
-      `
-        float giltNoise(vec2 p) {
-          vec2 a=floor(p), f=fract(p);
-          f=f*f*(3.-2.*f);
-          vec4 n=dot(a,vec2(1.,157.))+vec4(0.,1.,157.,158.);
-          n=fract(n*.1031);
-          n*=n+33.33;
-          n=fract(n*(n+n));
-          return mix(mix(n.x,n.y,f.x),mix(n.z,n.w,f.x),f.y)-.5;
-        }
-      ` +
+      agedMetal +
       shader.fragmentShader
         .replace(
-          '#include <roughnessmap_fragment>',
-          `
-        #include <roughnessmap_fragment>
-        // Broad changes in polish survive on foot. Filter finer surface
-        // slopes in physical units as their projected support disappears.
-        float footprint=max(length(dFdx(giltSite)),length(dFdy(giltSite)));
-        float polish=giltNoise(6.*(giltSite.xy+.63*giltSite.z))*(1.-smoothstep(.03,.12,footprint));
-        float grain=giltNoise(19.*(giltSite.yz-.77*giltSite.x))*(1.-smoothstep(.009,.037,footprint));
-        float leaf=giltNoise(57.*(giltSite.zx+.41*giltSite.y))*(1.-smoothstep(.003,.013,footprint));
-        // Soot of twenty-five years stays wherever rain does not reach.
-        diffuseColor.rgb*=mix(vec3(.42,.39,.36),vec3(1.08),smoothstep(.25,.8,giltAccess+.5*polish));
-        roughnessFactor+=.12*polish+.12*grain+.09*(1.-giltAccess);
-      `,
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          AgedMetal aged=agedGilt(giltSite,giltAccess,(normalize(vNormal)*mat3(viewMatrix)).y,length(fwidth(giltSite)));
+          diffuseColor.rgb=aged.colour;`,
         )
-        .replace(
-          '#include <normal_fragment_maps>',
-          `
-        #include <normal_fragment_maps>
-        vec3 slope=vec3(polish,grain,leaf)*vec3(.06,.095,.12);
-        normal=normalize(normal+mat3(viewMatrix)*slope);
-      `,
-        )
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=aged.rough;')
+        .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=aged.metal;')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + agedSlope('aged.relief'))
         .replace(
           '#include <aomap_fragment>',
           `

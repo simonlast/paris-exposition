@@ -1,8 +1,10 @@
 import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
-import { gildedGroup, tarnished, type Gilding } from './gilding.ts'
+import { gildedGroup, type Gilding } from './gilding.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { pylons, rad } from './model.ts'
+import { agedMetal } from './renderer/agedMetal.ts'
+import { siteOf } from './renderer/site.ts'
 
 // Four-cap frame in research/bridge-survey/axes. The IGN points constrain
 // the footprint, shaft envelope, projecting bed and steps under the figures.
@@ -623,13 +625,14 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
     // Pick out the gilded plinth in the same casting as the stone. Keep
     // this transition on the raised bed, below the separately fitted group.
     shader.vertexShader =
-      'varying float pierHeight;\n' +
+      'varying float pierHeight; varying vec3 pierSite;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\npierHeight = position.y;',
+        `#include <begin_vertex>${siteOf('pierSite')}pierHeight = position.y;`,
       )
     shader.fragmentShader =
-      'varying float pierHeight;\n' +
+      'varying float pierHeight; varying vec3 pierSite;\n' +
+      agedMetal +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -647,9 +650,11 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
           `
       #include <metalnessmap_fragment>
       if(pierHeight>18.15){
-        diffuseColor.rgb=vColor.rgb*vec3(${tarnished.toArray().map((v) => v.toFixed(3))});
-        roughnessFactor=.5;
-        metalnessFactor=.28;
+        // The sculptors' plinth is gilded with the group it carries.
+        AgedMetal aged=agedGilt(pierSite,.8,(normalize(vNormal)*mat3(viewMatrix)).y,length(fwidth(pierSite)));
+        diffuseColor.rgb=.78*vColor.rgb*aged.colour;
+        roughnessFactor=aged.rough;
+        metalnessFactor=aged.metal;
       }`,
         )
   }
