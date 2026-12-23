@@ -6,7 +6,7 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
-import { finishFinePlants, openWithoutFinePlants, showFinePlants } from './bedding.ts'
+import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
 import { passageLight } from './quay'
@@ -48,6 +48,7 @@ import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
 import { cutters } from './renderer/refine'
 import { keepPictures } from './renderer/keep'
+import { lateShapes } from './renderer/late'
 import { openSmall } from './renderer/pictures'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
@@ -230,13 +231,14 @@ export async function world(
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
-  let [prepareRest]: [(() => void) | undefined, unknown] = await ready
+  let [prepareRest]: [(() => Promise<void>) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
   finishReady(renderer)
   renderer.setRenderTarget(null)
   // What the first view does without.
+  const late = lateShapes(camera)
   let sendRest =
     opening &&
     (async () => {
@@ -244,13 +246,17 @@ export async function world(
       const plants = async () => {
         await workshop.grow()
         await finishFinePlants()
-        await showFinePlants(prepare)
+        late.add(...lateBeds(prepare))
+        await late.start()
       }
-      await Promise.all([plants(), lateStatues(statues, renderer, camera, prepare, kept || undefined)])
+      late.add(...lateStatues(statues, renderer, prepare, kept || undefined))
+      await Promise.all([late.start(), plants()])
     })
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
+  // Whether shaders and pictures of the rest of the fair are still on their way.
+  let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
@@ -319,6 +325,7 @@ export async function world(
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     kept?.step(camera, canvas.height)
+    late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
@@ -401,6 +408,7 @@ export async function world(
         frustum,
         light,
         still: !!lens,
+        opening: arriving,
         hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
       }
       unsharp = reflectWindows(update)
@@ -467,7 +475,14 @@ export async function world(
     riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
-    prepareRest?.()
+    if (prepareRest)
+      void prepareRest()
+        .catch((e) => console.warn(e))
+        .finally(() => {
+          arriving = false
+          // A still view is drawn once, so ask for its small mirrors.
+          window.dispatchEvent(new Event('picture'))
+        })
     prepareRest = undefined
     if (sendRest) void sendRest()
     sendRest = undefined

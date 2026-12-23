@@ -3,13 +3,14 @@ import test from 'node:test'
 import * as T from 'three'
 import {
   finishFinePlants,
+  lateBeds,
   nursery,
   openWithoutFinePlants,
   grow,
   plantBedding,
   raisePlants,
-  showFinePlants,
 } from '../src/bedding.ts'
+import { lateShapes } from '../src/renderer/late.ts'
 
 test('The plants within arm’s reach and the others make up the whole nursery', () => {
   const fine = nursery.filter(({ level }) => level.fine).length
@@ -36,21 +37,31 @@ test('A bed takes its finest plants late, but never while somebody stands close'
   const scene = new T.Scene()
   const show = plantBedding(scene, { value: 0 })
   const drawn = (name) => scene.children.filter((m) => m.name === name && m.visible && m.count).length
-  const eye = new T.Vector3(1, 1.6, 1)
-  show(eye)
+  const camera = new T.PerspectiveCamera()
+  const late = lateShapes(camera)
+  // Looking down at the bed below.
+  camera.rotation.x = -Math.PI / 2
+  const go = (x) => {
+    camera.position.set(x, 1.6, 0)
+    camera.updateMatrixWorld()
+    late.step()
+    show(camera.position)
+  }
+  go(1)
   assert.deepEqual([drawn('Bedding · salvia · fine'), drawn('Bedding · salvia')], [0, 1])
 
   await finishFinePlants()
   let asked = 0
-  await showFinePlants(async () => asked++)
+  late.add(...lateBeds(async () => asked++))
+  await late.start()
   assert.equal(asked, 1)
-  show(eye)
+  go(1)
   assert.deepEqual([drawn('Bedding · salvia · fine'), drawn('Bedding · salvia')], [0, 1])
 
   // Arriving at the other bed in one leap, as from a photograph.
-  show(eye.set(101, 1.6, 1))
+  go(101)
   assert.deepEqual([drawn('Bedding · salvia · fine'), drawn('Bedding · salvia')], [1, 0])
   // The first one took its own meanwhile.
-  show(eye.set(1, 1.6, 1))
+  go(1)
   assert.deepEqual([drawn('Bedding · salvia · fine'), drawn('Bedding · salvia')], [1, 0])
 })
