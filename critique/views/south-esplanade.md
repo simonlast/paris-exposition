@@ -2785,47 +2785,6 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · 
 
 **Next:** The face of the gilt relief is harder than in the photograph, its nose too sharp, close up.
 
-## A45595S
-
-**French gallery · Porch in marble** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45595S.webp" width="300" alt="Photograph A45595S"> | <img src="../../critique/pictures/A45595S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45595S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45595S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45595S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45595S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45595S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45595S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 57 | 57 | 54 | 54 | 64 | 64 | 64 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. The right side is one huge blank grey wall running to the far end. The photograph shows low white buildings set back, separate tall white slabs and open sky.
-2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
-3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
-
-**release 15, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. The ground is a glaring, near-white, even sheet that smears with distance. The plate has rough trodden mid-grey gravel with stones, hollows, scuffs and wheel lines, spread against a worn kerb.
-2. The sky burns out: the tower's cap and shaft dissolve into white and leave windows and flower boxes hanging. In the plate the tower stands clear with a dark lattice strip. The walking views have a proper sky.
-3. The pillar marble is near-black with hard white flecks, all sideways, at one size. The plate has red-brown stone with dense fine cloudy veins and bright polished side faces.
-4. The statues are blank balls on bell-shaped bodies, repeated down the porch; the plate has one modelled figure at this spot.
-5. The black and white marble strips have torn white blotches and an empty middle; the plate has large rounded cells linked by white veins the full height. The brown agate panel and the skirting repeat.
-6. The hedge is one bank of large bright leaves. The plate has two dark, tiny-leaved clipped masses with a gap, before tall plain pale walls.
-7. The roof edge is a string of white balls and puffy rolls like icing; the plate has a thin dark ragged line of tiles over one long weathered board.
-8. The dome is smooth on a bleached drum; the plate has one ribbed blue-grey mass. The urn on its pier and the horn on the tower are missing.
-9. The glass is flat grey with no reflections. Ragged light runs along the ceiling beams, and a ghost of the chair slats lies on the gravel close up.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Near pillar of marble | fail | fail | White flecks on near-black, like camouflage. |
-| Pierced frieze under the eaves | fail | fail | White balls along the roof edge. |
-| Paintings in the porch | fail | fail | Black marble that goes blank in the middle. |
-| Far pillars and tiled eaves | fail | fail | The tower dissolves into the sky. |
-| Wine tower and the Invalides | fail | fail | White on white. |
-| Chairs, table and hedge | fail | fail | Large bright leaves and no gap. |
-| Gravel | fail | fail | An even cream sheet like carpet. |
-
-**Next:** The statues have blank heads and are repeated along the porch. The photograph has one modelled figure here.
-
 ## A46213S
 
 **Nancy · Avenue front** · matters 3 of 5
@@ -3444,6 +3403,58 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 3. Gable step blocks are blank
 
 **Next:** The painted wall by the door is smeared.
+
+## A45595S
+
+**French gallery · Porch in marble** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45595S.webp" width="300" alt="Photograph A45595S"> | <img src="../../critique/pictures/A45595S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45595S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45595S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45595S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45595S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45595S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45595S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 57 | 57 | 54 | 54 | 64 | 64 | 64 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The right side is one huge blank grey wall running to the far end. The photograph shows low white buildings set back, separate tall white slabs and open sky.
+2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
+3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
+
+**release 15, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The ground is a glaring, near-white, even sheet that smears with distance. The plate has rough trodden mid-grey gravel with stones, hollows, scuffs and wheel lines, spread against a worn kerb.
+2. The sky burns out: the tower's cap and shaft dissolve into white and leave windows and flower boxes hanging. In the plate the tower stands clear with a dark lattice strip. The walking views have a proper sky.
+3. The pillar marble is near-black with hard white flecks, all sideways, at one size. The plate has red-brown stone with dense fine cloudy veins and bright polished side faces.
+4. The statues are blank balls on bell-shaped bodies, repeated down the porch; the plate has one modelled figure at this spot.
+5. The black and white marble strips have torn white blotches and an empty middle; the plate has large rounded cells linked by white veins the full height. The brown agate panel and the skirting repeat.
+6. The hedge is one bank of large bright leaves. The plate has two dark, tiny-leaved clipped masses with a gap, before tall plain pale walls.
+7. The roof edge is a string of white balls and puffy rolls like icing; the plate has a thin dark ragged line of tiles over one long weathered board.
+8. The dome is smooth on a bleached drum; the plate has one ribbed blue-grey mass. The urn on its pier and the horn on the tower are missing.
+9. The glass is flat grey with no reflections. Ragged light runs along the ceiling beams, and a ghost of the chair slats lies on the gravel close up.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Near pillar of marble | fail | fail | White flecks on near-black, like camouflage. |
+| Pierced frieze under the eaves | fail | fail | White balls along the roof edge. |
+| Paintings in the porch | fail | fail | Black marble that goes blank in the middle. |
+| Far pillars and tiled eaves | fail | fail | The tower dissolves into the sky. |
+| Wine tower and the Invalides | fail | fail | White on white. |
+| Chairs, table and hedge | fail | fail | Large bright leaves and no gap. |
+| Gravel | fail | fail | An even cream sheet like carpet. |
+
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2 · materials 2 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. A thick mass of climbers stands on the roof and hides the balconies of the tower. The plate shows only small tufts along a tiled edge
+2. The underside of the eave is too red and its boxes are empty. The plate has ochre boards, a pale edge board and small dark studs
+3. The statue on the plinth at the left edge is missing
+4. The buildings at the right are heavy grey, where the plate has them pale
+5. The marble of the wall is blurred and mirrored, and a thin garland is drawn over the door
+6. The gravel is smeared into streaks in the middle distance, and the sky has upright streaks
+
+**Next:** A thick mass of climbers stands on the roof. The photograph shows small tufts along a tiled edge.
 
 ## A45594S
 

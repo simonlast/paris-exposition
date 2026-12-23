@@ -688,6 +688,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "the hard dark dome and the repeated eaves"
+      },
+      "A45595S": {
+        "light": 1.5,
+        "exposure": 1.5,
+        "surfaces": 2.0,
+        "shape": 2.0,
+        "air": 2.0,
+        "first": "the thick planting on the roof"
       }
     }
   }

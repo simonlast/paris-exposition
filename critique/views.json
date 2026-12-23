@@ -12290,6 +12290,30 @@
       "worst": "An even cream sheet like carpet."
      }
     ]
+   },
+   {
+    "release": "release-34",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 2,
+     "planting": 2.5,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "A thick mass of climbers stands on the roof and hides the balconies of the tower. The plate shows only small tufts along a tiled edge",
+     "The underside of the eave is too red and its boxes are empty. The plate has ochre boards, a pale edge board and small dark studs",
+     "The statue on the plinth at the left edge is missing",
+     "The buildings at the right are heavy grey, where the plate has them pale",
+     "The marble of the wall is blurred and mirrored, and a thin garland is drawn over the door",
+     "The gravel is smeared into streaks in the middle distance, and the sky has upright streaks"
+    ],
+    "holds": "Mid-grey gravel with its stones, brown-red marble, low sun raking along the wall, and tower, dome and sky keep their tone"
    }
   ],
   "pictures": [
