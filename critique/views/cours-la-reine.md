@@ -779,7 +779,18 @@ layout 2 · shape 3 · art 3 · materials 2.5 · planting 2 · light 2 · beauty
 5. The bowls carry a garland of beads and zigzags in place of carved figures
 6. The door is shut. The plate shows a dark opening with one leaf
 
-**Next:** The crowns and the lawn are far greener than the plate's dark olive.
+**release 38, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · beauty 2
+
+1. The figures on the wall are smooth clay without faces, with a dark, smudged halo round each
+2. The bowls are too tall and egg-shaped, with daisies stuck on. The photograph shows a lower bowl with a carved net
+3. The paving burns nearly white and the lawn is blue green
+4. The mirror in the pool has torn, stepped edges
+5. The bronze of the garden and its block are both gone, so nothing marks its place
+6. A grey veil lies over the trees behind the roof
+
+**Next:** The figures on the wall are smooth clay without faces, with a dark, smudged halo round each.
 
 ## A45538
 

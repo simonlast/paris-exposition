@@ -5760,6 +5760,30 @@
      "The door is shut. The plate shows a dark opening with one leaf"
     ],
     "holds": "The free first pier, roof edge and capitals, the clear blue wall and the black bench by the pool"
+   },
+   {
+    "release": "release-38",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The figures on the wall are smooth clay without faces, with a dark, smudged halo round each",
+     "The bowls are too tall and egg-shaped, with daisies stuck on. The photograph shows a lower bowl with a carved net",
+     "The paving burns nearly white and the lawn is blue green",
+     "The mirror in the pool has torn, stepped edges",
+     "The bronze of the garden and its block are both gone, so nothing marks its place",
+     "A grey veil lies over the trees behind the roof"
+    ],
+    "holds": "The plain, down-curled heads of the columns, the dark trees that let the blue porch lead, and the deep pool"
    }
   ],
   "pictures": [

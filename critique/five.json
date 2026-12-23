@@ -1134,5 +1134,17 @@
         "first": "flat, dim shade under the walk, and a wax figure"
       }
     }
+  },
+  "release-38": {
+    "photo": {
+      "A45691": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "the faceless figures on the wall"
+      }
+    }
   }
 }
