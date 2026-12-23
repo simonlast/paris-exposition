@@ -571,6 +571,32 @@
    "sculpture/honour-seven-shade.webp"
   ]
  },
+ "cnum-jardins-56": {
+  "type": "photograph",
+  "title": "Jardin composé par Marrast, exécuté par Moser",
+  "maker": "P. Quinsier",
+  "date": "1925",
+  "archive": "Conservatoire numérique des arts et métiers (Cnum)",
+  "link": "https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0210",
+  "licence": "Link only",
+  "shows": "Plate LVI of volume XI of the report: the ring of water with its jet, the pebble round, the jars and the canal, and the fountain by Roux-Spitz at the end.",
+  "supports": [
+   "43m",
+   "95"
+  ]
+ },
+ "cnum-jardins-78": {
+  "type": "photograph",
+  "title": "Fontaine: Roux-Spitz, architecte; Delamarre, sculpteur",
+  "date": "1925",
+  "archive": "Conservatoire numérique des arts et métiers (Cnum)",
+  "link": "https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0254",
+  "licence": "Link only",
+  "shows": "Plate LXXVIII of volume XI of the report: the stepped fountain in its basin of eight sides, with the trellis behind.",
+  "supports": [
+   "95"
+  ]
+ },
  "lobmeyr-austria": {
   "type": "photograph",
   "title": "The door AUSTRIA",

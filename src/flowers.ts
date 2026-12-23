@@ -774,64 +774,6 @@ export function daisy(w: Weave) {
   }
 }
 
-// A rose grafted on a straight stem as tall as a child: a loose head of arching
-// shoots, dark leaves in fives and flowers in every state. 1.5 m. A45549S.
-export function standardRose(w: Weave) {
-  const dark: Rgb = [0.045, 0.08, 0.034],
-    fresh: Rgb = [0.17, 0.225, 0.095]
-  const crown = V(0.012, 1.02, -0.01)
-  w.stem([V(0, 0, 0), V(0.014, 0.5, 0.006), crown], 0.011, 0.009, [0.17, 0.14, 0.085], 0.9, 0.05)
-  for (let k = 0; k < 26; k++) {
-    w.part(1, k)
-    const a = k * 2.39996 + w.jit(0.5)
-    const path = shoot(w, crown, bearing(a, 0.1 + 3 * w.rnd() ** 1.6), 0.24 + 0.2 * w.rnd(), 6, 0.2, 0.05)
-    w.stem(path, 0.0045, 0.002, [0.13, 0.16, 0.07], 0.8, 0.4)
-    for (let i = 0; i < 10; i++) {
-      w.part(2, k, i)
-      const t = 0.12 + (0.85 * (i + w.rnd() * 0.6)) / 10,
-        b = i * 2.39996 + k
-      const { p } = along(path, t)
-      const out = bearing(b, 0.35 + w.jit(0.4)).normalize()
-      const rib = 0.075 * (0.7 + 0.5 * w.rnd())
-      if (w.coarse === 1) w.stem([p, p.clone().addScaledVector(out, rib)], 0.0012, 0.0008, stalk, 0.7, 0.5)
-      const c = mix(dark, fresh, 0.8 * w.rnd() * t + 0.1)
-      for (let j = 0; j < 5; j++) {
-        if (w.part(5, k, i, j) >= 1) continue
-        const e = b + (j > 3 ? 0 : (j % 2 ? 1 : -1) * 1.05)
-        w.oval(
-          p.clone().addScaledVector(out, rib * (j > 3 ? 1 : 0.45 + 0.35 * Math.floor(j / 2))),
-          bearing(e, 0.05).normalize(),
-          bearing(e, 1.5).add(V(w.jit(1.3) + 0.8 * out.x, 0, w.jit(1.3) + 0.8 * out.z)).normalize(),
-          0.041 * (0.8 + 0.4 * w.rnd()),
-          0.029,
-          c,
-          0.35 + 0.65 * smooth(2.6 * Math.hypot(p.x, p.z) + 0.8 * (p.y - 1)),
-          0.5,
-        )
-      }
-    }
-    if (k % 5 > 1) continue
-    w.part(3, k)
-    const top = path[path.length - 1]
-    const face = bearing(a, 0.8 + w.rnd()).normalize()
-    if (w.coarse > 1) {
-      w.floret(top, face, 0.029 / w.grown, white(w, 0.3), 1, 0.7)
-      continue
-    }
-    // Rows of petals close over the heart.
-    for (let row = 0; row < (w.fine ? 4 : 2); row++)
-      w.floret(
-        top.clone().addScaledVector(face, 0.005 * row),
-        face,
-        0.032 - 0.0055 * row,
-        white(w, 0.3),
-        1 - 0.1 * row,
-        0.7,
-        { petals: 5, wide: 1.25, curl: 0.35 + 0.6 * row },
-      )
-  }
-}
-
 // Dwarf box set close as an edging, 34 cm high and once clipped. Shoots fan out
 // from the root and each ends at its own height. A47957S, along the grass.
 export function edging(w: Weave) {

@@ -340,29 +340,34 @@ export function postcards(x: number, z: number, bearing: number) {
 }
 
 // The great lamp before Italy: a tapering eight-sided concrete post on a taller
-// foot, a double swan neck and two bell lamps, 7.8 m high. Proportions are read
-// from A45523S, the spread from A45525.
-export function tallLamp(x: number, z: number, y = 0, turn = 4) {
+// foot, a double swan neck and two bell lamps. Proportions are read from A45523S,
+// the spread from A45525. The one on the island stands 9.1 m high.
+export function tallLamp(x: number, z: number, y = 0, turn = 4, height = 7.96) {
   const post = 0xbdb7a9,
-    bell = 0x5a4a34,
-    pale = 0xc9c5b8
+    bell = 0x6a5b48,
+    pale = 0xc9c5b8,
+    k = height / 7.96
+  const turned = (y: number, r: number, h: number, c: number, sides: number, taper = 1) =>
+    drum(0, y * k, 0, r * k, h * k, c, sides, taper)
   group(x, y, z, turn, () => {
-    drum(0, 0.111, 0, 0.264, 1.742, post, 8, 0.9)
-    drum(0, 1.853, 0, 0.237, 0.102, post, 8, 0.66)
-    drum(0, 1.955, 0, 0.151, 5.397, post, 8, 0.7)
-    drum(0, 7.353, 0, 0.085, 0.357, pale, 12, 0.6)
-    drum(0, 7.327, 0, 0.128, 0.051, pale, 12)
-    oval(0, 7.811, 0, 0.153, 0.153, 0.153, pale)
-    relief('honour-swan', swan, 0, 0, 0, 0.85, 0.85, 0.85, pale)
+    turned(0.111, 0.264, 1.742, post, 8, 0.9)
+    turned(1.853, 0.237, 0.102, post, 8, 0.66)
+    turned(1.955, 0.151, 5.397, post, 8, 0.7)
+    turned(7.353, 0.085, 0.357, pale, 12, 0.6)
+    turned(7.327, 0.128, 0.051, pale, 12)
+    oval(0, 7.811 * k, 0, 0.153 * k, 0.153 * k, 0.153 * k, pale)
+    relief('honour-swan', swan, 0, 0, 0, 0.85 * k, 0.85 * k, 0.85 * k, pale)
     for (const s of both)
-      group(s * 0.51, 0, 0, 0, () => {
-        drum(0, 7.446, 0, 0.019, 0.204, pale, 8)
-        drum(0, 7.361, 0, 0.06, 0.085, bell, 16, 0.5)
-        drum(0, 7.191, 0, 0.115, 0.17, bell, 20, 0.62)
-        drum(0, 7.165, 0, 0.128, 0.025, bell, 20)
-        drum(0, 7.072, 0, 0.183, 0.093, bell, 20, 0.66)
-        drum(0, 7.046, 0, 0.2, 0.025, bell, 24, 0.92)
-        oval(0, 6.825, 0, 0.297, 0.357, 0.297, 0xf0ecdc)
+      group(s * 0.51 * k, 0, 0, 0, () => {
+        turned(7.5, 0.019, 0.15, pale, 8)
+        // Cap, neck, flaring hood and broad brim, then a small bowl of glass.
+        turned(7.36, 0.13, 0.14, bell, 20, 0.35)
+        turned(7.335, 0.148, 0.025, bell, 24)
+        turned(7.2, 0.122, 0.135, bell, 24, 0.94)
+        turned(7.085, 0.2, 0.115, bell, 24, 0.61)
+        turned(7.06, 0.232, 0.025, bell, 28, 0.86)
+        turned(7.03, 0.17, 0.03, bell, 24)
+        oval(0, 6.72 * k, 0, 0.34 * k, 0.5 * k, 0.32 * k, 0xe4e1d6)
       })
   })
 }

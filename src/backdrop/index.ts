@@ -13,6 +13,7 @@ import { Mass, massMaterial } from './mass.ts'
 import { plainRoofs } from './plainRoofs.ts'
 import { bourbon } from './bourbon.ts'
 import { gabriel } from './gabriel.ts'
+import { baths } from '../river/baths.ts'
 import { passerelle } from '../river/passerelle.ts'
 import { station } from './station.ts'
 import { antinColumns } from './antin.ts'
@@ -32,7 +33,7 @@ export const monuments = {
   'Invalides station': [station],
   'Pavilion roofs': [plainRoofs],
   'Left bank monuments': [leftBank],
-  'Palais Bourbon': [bourbon, passerelle],
+  'Palais Bourbon': [bourbon, passerelle, baths],
   'Right bank monuments': [gabriel, rightBank],
   'Place de la Concorde': [concordeSquare],
   'West bridges': [westBridges],

@@ -17,13 +17,14 @@ import {
   clamp,
   dice,
   ease,
-  frieze,
   fuse,
+  hewn,
   hedge,
   painted,
   planting,
   sheet,
   slab,
+  softSlab,
   turned,
   vase,
   type V3,
@@ -115,13 +116,13 @@ function lace() {
   const cloth = sheet(
     56,
     64,
-    (u, v) => [(u - 0.5) * w, low + v * h, 0.012 * Math.sin(u * 82)],
+    (u, v) => [(u - 0.5) * w, low + v * h, 0.006 * Math.sin(u * 82)],
     (x, y) => {
       const spot = noise(x * 34, y * 34)
       return mix(
-        0xb9bdbc,
-        0xf1efe8,
-        clamp(0.45 + 0.35 * Math.sin((x / w + 0.5) * 82 + 1.2) + spot * 0.55 - 0.2),
+        0xc3c1b8,
+        0xf1eee3,
+        clamp(0.55 + 0.16 * Math.sin((x / w + 0.5) * 82 + 1.2) + spot * 0.5 - 0.2),
       )
     },
   )
@@ -138,26 +139,94 @@ function lace() {
   g.name = 'glazed-lace'
   return g
 }
-// Shallow figures in the panel above each window.
+// The panel above each window: cream plaster with a few shallow cuts. What they drew
+// can't be read, so only the lines that A46181X shows are there, in parts of the panel.
+const cuts: Line[] = [
+  [
+    [0.13, 0.27],
+    [0.18, 0.39],
+    [0.25, 0.46],
+    [0.31, 0.41],
+    [0.355, 0.5],
+  ],
+  [
+    [0.35, 0.03],
+    [0.365, 0.13],
+    [0.355, 0.17],
+  ],
+  [
+    [0.49, 0.42],
+    [0.55, 0.51],
+    [0.595, 0.6],
+  ],
+  [
+    [0.6, 0.31],
+    [0.585, 0.38],
+    [0.6, 0.46],
+  ],
+  [
+    [0.63, 0.24],
+    [0.605, 0.3],
+  ],
+  [
+    [0.69, 0.52],
+    [0.72, 0.68],
+  ],
+  [
+    [0.75, 0.55],
+    [0.765, 0.72],
+  ],
+  [
+    [0.85, 0.6],
+    [0.88, 0.77],
+  ],
+  [
+    [0.77, 0.07],
+    [0.8, 0.16],
+  ],
+  [
+    [0.87, 0.12],
+    [0.93, 0.15],
+    [0.98, 0.25],
+  ],
+  [
+    [0.18, 0.55],
+    [0.19, 0.68],
+  ],
+]
 function overdoor() {
   const w = curtainWidth,
-    h = 0.44,
-    depth = frieze(w, h, 4, 551)
+    h = 0.44
+  const away = (x: number, y: number) => {
+    let near = 1
+    for (const line of cuts)
+      for (let i = 1; i < line.length; i++) {
+        const [ax, ay] = [line[i - 1][0] * w, (1 - line[i - 1][1]) * h],
+          [bx, by] = [line[i][0] * w, (1 - line[i][1]) * h]
+        const t = clamp(
+          ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2),
+        )
+        near = Math.min(near, Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)))
+      }
+    return near
+  }
+  // Raised on one side of a line and falling sharply to it.
+  const cut = (x: number, y: number) => ease(0.009, 0, away(x + w / 2, y))
   return sheet(
-    72,
-    30,
+    110,
+    44,
     (u, v) => {
       const x = (u - 0.5) * w,
         y = v * h
-      return [x, y, 0.011 * depth(x, y) + 0.002 * noise(x * 20, y * 20)]
+      return [x, y, 0.012 - 0.009 * cut(x, y) + 0.005 * noise(x * 6, y * 6)]
     },
-    cream,
+    (x, y) => mix(0xefe9dc, 0xb9ae98, 0.32 * cut(x, y)),
   )
 }
 
 // Openwork over a corner case, read from A45506 at full size: two crossed bands
 // that end in scrolls, a draped garland with a tassel at each end, and a posy
-// hanging from its middle, all in pale gilt metal before dark blue glass.
+// hanging from its middle, all in pale gilt metal before dark slate glass.
 // Each band is a strip with bevelled edges. `line` is in metres on the panel.
 function band(line: Line, half: number | ((t: number) => number), deep = 0.022, paint = 0xf1dfb4) {
   const path = new T.CatmullRomCurve3(
@@ -205,7 +274,7 @@ function swag() {
   const roll = dice(4550)
   const W = w / 2,
     H = h / 2
-  const parts: T.BufferGeometry[] = [slab(0, -H, -0.004, w, h, 0.006, 0x3f4e63)]
+  const parts: T.BufferGeometry[] = [slab(0, -H, -0.004, w, h, 0.006, 0x434a50)]
   for (const s of both) {
     parts.push(
       slab(s * (W - 0.011), -H, 0.012, 0.024, h, 0.034, 0xeedcb0),
@@ -451,30 +520,61 @@ function blinds() {
   return g
 }
 
+// A turned shape cut to flats, with a crisp line between them.
+function facets(profile: [number, number][], sides: number, paint: number) {
+  const parts: T.BufferGeometry[] = []
+  for (let k = 0; k < sides; k++) {
+    const a = ((k - 0.5) / sides) * 2 * Math.PI,
+      b = ((k + 0.5) / sides) * 2 * Math.PI
+    parts.push(
+      sheet(
+        1,
+        profile.length - 1,
+        (u, v) => {
+          const [r, y] = profile[Math.round(v * (profile.length - 1))]
+          return [
+            r * (Math.sin(a) + (Math.sin(b) - Math.sin(a)) * u),
+            y,
+            r * (Math.cos(a) + (Math.cos(b) - Math.cos(a)) * u),
+          ]
+        },
+        paint,
+      ),
+    )
+  }
+  return fuse(...parts)
+}
 // White vase, its foot at the origin, heaped with cream and gold flowers. The
 // heap is one tight dome, wider than the bowl, its heads overlapping, and it hangs
 // lower over the rim on one side (A45551, A45560S, A46181X).
 function urn() {
   const roll = dice(1925),
     parts: T.BufferGeometry[] = [
+      // A bell for a foot, a narrow neck and an egg-shaped cup cut to twelve flats.
       vase(
         [
-          [0.25, 0],
-          [0.25, 0.04],
-          [0.2, 0.09],
-          [0.12, 0.15],
-          [0.085, 0.21],
-          [0.1, 0.25],
-          [0.16, 0.28],
-          [0.27, 0.38],
-          [0.35, 0.54],
-          [0.385, 0.74],
-          [0.385, 0.93],
-          [0.4, 0.96],
-          [0.4, 0.99],
-          [0.36, 1.0],
+          [0.27, 0],
+          [0.262, 0.07],
+          [0.235, 0.14],
+          [0.18, 0.2],
+          [0.115, 0.235],
+          [0.085, 0.26],
         ],
         28,
+        0xeeece7,
+      ),
+      facets(
+        [
+          [0.085, 0.26],
+          [0.17, 0.29],
+          [0.26, 0.37],
+          [0.325, 0.49],
+          [0.36, 0.63],
+          [0.375, 0.79],
+          [0.375, 0.95],
+          [0.34, 0.99],
+        ],
+        12,
         0xeeece7,
       ),
       // Dark stems and leaves behind the heads.
@@ -600,6 +700,44 @@ const felt = (x: number, y: number, z: number) => {
   const own = noise(Math.floor(x / 0.78) * 7.1 + (z > curb.d ? 3 : 0), 1)
   return mix(0x6b6a66, 0x8c8a84, 0.3 * own + 0.7 * noise(x * 1.3, z * 0.8 + y))
 }
+// Brown laths crossed under the roof (A46181X): all over the balcony, and in a small
+// square opening of each bay of the eave.
+function lattice() {
+  const lath = 0x8b7a63,
+    parts: T.BufferGeometry[] = []
+  const tilt = Math.atan(outward)
+  const cross = (x: number, d: number, w: number) =>
+    parts.push(slab(x, height(d) - 0.085, d, w, 0.012, 0.034, lath))
+  const along = (x: number, from: number, to: number) => {
+    const m = (from + to) / 2
+    parts.push(
+      painted(
+        new T.BoxGeometry(0.034, 0.012, (to - from) / Math.cos(tilt))
+          .rotateX(tilt)
+          .translate(x, height(m) - 0.066, m),
+        lath,
+      ),
+    )
+  }
+  const near = curb.d + 0.1,
+    far = wall - 0.3
+  for (let d = near; d < far; d += 0.14) cross(0, d, 2 * d * slope - 0.06)
+  for (let i = -24; i <= 24; i++) {
+    const x = i * 0.14,
+      from = Math.max(near, Math.abs(x) / slope + 0.03)
+    if (far - from > 0.1) along(x, from, far)
+  }
+  for (let i = -6; i < 6; i++) {
+    const x = (i + 0.5) * 0.6,
+      d = eave - 0.42
+    if (Math.abs(x) + 0.2 > (d - 0.12) * slope) continue
+    const m = height(d) - 0.06
+    parts.push(painted(new T.BoxGeometry(0.38, 0.01, 0.24).rotateX(tilt).translate(x, m, d), 0x23282a))
+    for (const q of [-0.18, -0.06, 0.06, 0.18]) along(x + q, d - 0.12, d + 0.12)
+    for (const q of [-0.11, 0, 0.11]) cross(x, d + q, 0.38)
+  }
+  return parts
+}
 function canopy() {
   const inner = form.drum - 0.05
   const at = (u: number, v: number, lift: number): V3 => {
@@ -607,16 +745,14 @@ function canopy() {
     return [(u - 0.5) * 2 * d * slope, height(d) + lift, d]
   }
   const parts = [
+    // Below the roof: slate boards over the eave, darkness over the balcony.
     sheet(
-      50,
+      8,
       36,
       (u, v) => at(u, v, -0.05),
-      (x, _, z) => {
-        const a = (((x * 4.2) % 1) + 1) % 1,
-          b = (z * 5) % 1
-        return a < 0.4 || b < 0.42 ? 0x6b5946 : 0x3a3f40
-      },
+      (_x, _y, z) => (z > wall - 0.05 ? 0x56666a : 0x262a2c),
     ),
+    ...lattice(),
     sheet(64, 30, (u, v) => at(u, v, 0.0), felt, true),
     // Each strip laps the next one in a dark line down the slope.
     ...Array.from({ length: 9 }, (_, i) => (i - 4) * 0.78).flatMap((x) =>
@@ -645,12 +781,12 @@ function canopy() {
   const half = eave * slope,
     tilt = Math.atan(outward)
   // The eave ends in a band of pale blue panes between teal bars, leaning in,
-  // under the dark ends of the roofing. A45506, A45551.
-  const n = 42,
-    lean = 0.3
+  // under the dark ends of the laths. A45506, A45551, A46181X.
+  const n = 50,
+    lean = 0.45
   parts.push(
     painted(
-      new T.BoxGeometry(2 * half, 0.13, 0.02).rotateX(lean).translate(0, edge - 0.02, eave - 0.05),
+      new T.BoxGeometry(2 * half, 0.15, 0.012).rotateX(lean).translate(0, edge - 0.015, eave - 0.06),
       0xf2f7f2,
     ),
     slab(0, edge - 0.1, eave - 0.075, 2 * half, 0.024, 0.04, 0x7f9c98),
@@ -660,11 +796,11 @@ function canopy() {
     const x = ((i + 0.5) / n - 0.5) * 2 * half
     parts.push(
       painted(
-        new T.BoxGeometry(0.03, 0.13, 0.035).rotateX(lean).translate(x, edge - 0.02, eave - 0.042),
-        0x8aa5a1,
+        new T.BoxGeometry(0.026, 0.16, 0.035).rotateX(lean).translate(x, edge - 0.015, eave - 0.05),
+        0x75664f,
       ),
       painted(
-        new T.BoxGeometry(0.075, 0.035, 0.3).rotateX(tilt).translate(x, edge + 0.075, eave - 0.13),
+        new T.BoxGeometry(0.045, 0.035, 0.34).rotateX(tilt).translate(x, edge + 0.075, eave - 0.12),
         i % 2 ? 0x55503f : 0x6a6250,
       ),
     )
@@ -786,13 +922,13 @@ function lantern() {
         const r = out + (0.72 - out) * v
         return [(u - 0.5) * 2 * r * slope, form.cap + 1.12 * Math.sin(v * 1.5), r]
       },
-      0x7b7973,
+      0xdad6cd,
     ),
     sheet(
       2,
       1,
       (u, v) => [(u - 0.5) * 1.44 * slope * (1 - v), form.cap + 1.118, 0.72 * (1 - v)],
-      0x7b7973,
+      0xdad6cd,
     ),
   )
   return fuse(...parts)
@@ -1031,13 +1167,8 @@ function arcade() {
   q.lineTo(half, height(room.piers) - 0.1)
   q.lineTo(-half, height(room.piers) - 0.1)
   q.closePath()
-  return painted(
-    new T.ExtrudeGeometry(q, { depth: deep, curveSegments: 14, bevelEnabled: false }).translate(
-      0,
-      0,
-      room.piers - deep,
-    ),
-    (x, y) => mix(0xb7a488, 0xcdbb9e, noise(x * 1.7, y * 1.3)),
+  return painted(hewn(q, deep, 0.01, 14).translate(0, 0, room.piers - deep), (x, y) =>
+    mix(0xb7a488, 0xcdbb9e, noise(x * 1.7, y * 1.3)),
   )
 }
 // Pale cloth on a rod across the lower half of a window, in soft folds.
@@ -1319,7 +1450,9 @@ function prism(y: number, h: number, out: number, paint: number, back = 7.9) {
     new T.Vector2(-caseHalf - out, -caseSide - out * 0.4),
   ])
   return painted(
-    new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y, 0),
+    hewn(s, h, Math.min(0.01, h / 5))
+      .rotateX(-Math.PI / 2)
+      .translate(0, y, 0),
     paint,
   )
 }
@@ -1446,26 +1579,97 @@ function garden() {
   group(16.9, 0, 4.9, 24, () => sized(1 / site.scale, () => whole('bicycle', bicycle)))
   fountain()
 }
-// The cast-iron drinking fountain at the foot of A46181X.
-function fountain() {
-  group(9.84, 0, 10.5, -8, () => {
-    box(0, 0, 0, 0.62, 0.12, 0.85, 0xd5d2cb)
-    box(0, 0.12, -0.12, 0.6, 0.86, 0.3, 0xe8e5de)
-    whole('pump', () =>
-      fuse(
-        painted(
-          new T.CylinderGeometry(0.16, 0.2, 0.62, 14, 1, false, -Math.PI / 2, Math.PI).translate(
-            0,
-            0.43,
-            0.03,
-          ),
-          0x4c4a44,
+// The cast-iron drinking fountain at the foot of A46181X: an arched body with a flared
+// foot on a block of stone, a slab behind it and a tin cup on a chain. It looks due west.
+function pump() {
+  const half = 0.17,
+    spring = 0.6,
+    deep = 0.24,
+    n = 40
+  // Half width of the body at a height, and how far the foot spreads.
+  const flare = (y: number) => 0.075 * Math.max(0, 1 - y / 0.17) ** 2
+  const span = (y: number) =>
+    (y < spring ? half : Math.sqrt(Math.max(0, half ** 2 - (y - spring) ** 2))) + flare(y)
+  // The outline from the left foot over the head to the right one.
+  const rim = (t: number): [number, number, number, number] => {
+    const side = 0.36
+    if (t < side || t > 1 - side) {
+      const s = t < side ? -1 : 1,
+        y = (spring * (t < side ? t : 1 - t)) / side
+      return [s * span(y), y, s, 0]
+    }
+    const a = Math.PI * (1 - (t - side) / (1 - 2 * side))
+    return [half * Math.cos(a), spring + half * Math.sin(a), Math.cos(a), Math.sin(a)]
+  }
+  const stain = (x: number, y: number, z: number) =>
+    mix(0x3f3c36, 0x6e6759, clamp(0.25 + 0.6 * noise(x * 17 + z * 9, y * 13)))
+  const round = 0.028
+  const hood = sheet(
+    n * 2,
+    7,
+    (u, v): V3 => {
+      const [x, y, nx, ny] = rim(u),
+        k = Math.round(v * 7)
+      // Straight back from the front, whose edge is rounded over in five steps.
+      const a = (Math.min(k, 5) / 5) * (Math.PI / 2),
+        inset = round * (1 - Math.sin(a)),
+        z = k < 6 ? deep + flare(y) - round * (1 - Math.cos(a)) : k === 6 ? deep * 0.6 : 0
+      return [x - nx * inset, y - ny * inset, z]
+    },
+    stain,
+  )
+  // The front: a raised band along the edge round a panel of foliage worn past reading.
+  const front = sheet(
+    40,
+    76,
+    (u, v): V3 => {
+      const y = v * (spring + half - round),
+        reach = Math.max(
+          0,
+          span(y) - round * (y > spring ? 0.4 + (0.6 * half) / Math.max(0.03, span(y)) : 1),
         ),
-        painted(new T.SphereGeometry(0.17, 14, 7).scale(1, 0.8, 1).translate(0, 0.74, 0.03), 0x57544d),
-        painted(new T.SphereGeometry(0.075, 9, 6).translate(0, 0.6, 0.2), 0x6d685c),
-        painted(new T.SphereGeometry(0.03, 7, 5).translate(0, 0.92, 0.05), gilt),
+        x = (u * 2 - 1) * (reach + 0.004)
+      const inside = Math.min(half - Math.abs(x), y > spring ? half - Math.hypot(x, y - spring) : 1)
+      const panel = ease(0.045, 0.06, inside) * ease(0.3, 0.36, y)
+      const leaf = noise(x * 34 + 3, y * 30) ** 2 * 0.034
+      return [x, y, deep + flare(y) - 0.0008 - panel * (0.018 - leaf)]
+    },
+    (x, y, z) => mix(stain(x, y, z), 0x27251f, clamp((deep + flare(y) - z) * 45)),
+  )
+  const cup = turned(
+    [
+      [0.034, 0],
+      [0.022, 0.085],
+      [0, 0.086],
+    ],
+    12,
+    0xc9c8c0,
+  )
+  return fuse(
+    hood,
+    front,
+    painted(
+      new T.SphereGeometry(0.03, 10, 8).translate(0, spring + half + 0.022, deep * 0.55),
+      0xb9a878,
+    ),
+    cup.translate(half + 0.045, 0.23, deep * 0.55),
+    painted(
+      new T.CylinderGeometry(0.004, 0.004, 0.2, 5).translate(half + 0.03, 0.41, deep * 0.55),
+      0x55514a,
+    ),
+    painted(new T.BoxGeometry(0.05, 0.014, 0.014).translate(half + 0.018, 0.51, deep * 0.55), 0x55514a),
+  )
+}
+function fountain() {
+  group(9.84, 0, 10.5, 45, () => {
+    whole('pump-stone', () =>
+      fuse(
+        softSlab(0, 0, -0.14, 0.7, 0.98, 0.28, 0xe8e5de, 0.012),
+        softSlab(0, -0.05, 0.2, 0.56, 0.2, 0.4, 0xcfc6b4, 0.015),
+        softSlab(0, -0.05, 0.52, 0.56, 0.1, 0.24, 0xa9a294, 0.015),
       ),
     )
+    whole('pump', pump, 0, 0.15, 0)
   })
 }
 

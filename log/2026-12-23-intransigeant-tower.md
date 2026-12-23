@@ -23,4 +23,4 @@ A whole pavilion that was missing beside the entrance, found while reading the p
 ## Open
 
 - The carving over the door, as above.
-- The end of the Grand Palais behind the tower, and the kiosks of plan VII without a photograph.
+- The kiosks of plan VII without a photograph. The end of the Grand Palais behind the tower has [its own note](2026-12-23-river-end-of-the-grand-palais.md) since.

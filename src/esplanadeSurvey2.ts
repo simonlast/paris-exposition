@@ -1,5 +1,6 @@
 import type { Match } from './matches'
 import { groundHeight } from './model.ts'
+import { clichyFloor } from './ground/clichyFloor.ts'
 
 // Second set for the south esplanade, fitted with tools/plate_fit.py against the
 // buildings as modelled. The scope notes say where plate and model part.
@@ -60,6 +61,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47973',
+    ev: -0.25,
     name: 'Nancy · Ironworkers over the portal',
     stop: 4,
     ref: '14',
@@ -99,7 +101,7 @@ export const survey: (Match & { scope: string })[] = [
     ref: '44',
     x: 40.661,
     y,
-    eye: 1.715,
+    eye: 1.715 - clichyFloor(40.661, 179.184),
     z: 179.184,
     yaw: -9.082,
     pitch: -0.002,
@@ -118,17 +120,17 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Pomone from the corner',
     stop: 0,
     ref: '48',
-    x: -1.982,
-    z: 114.341,
+    x: -0.055,
+    z: 114.483,
     y,
-    eye: 1.235,
-    yaw: 93.011,
-    pitch: 0,
-    roll: 0.815,
-    fov: 29.06,
-    shift: 0.268,
+    eye: 1.879,
+    yaw: 92.938,
+    pitch: 0.066,
+    roll: 0.916,
+    fov: 30.554,
+    shift: 0.232,
     aspect: 880 / 636,
-    scope: 'Entrance, lantern, copings and garden room · chairs stand by eye',
+    scope: 'Entrance, lantern, copings and garden room · lawn and chairs on the ground',
   },
   {
     id: 'A45595S',

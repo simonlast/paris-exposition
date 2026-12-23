@@ -146,12 +146,13 @@ export function workshop(put: Put, m: Finishes) {
     }
     // Through rooms have a window at each end. Carry the backing
     // over their ceilings and keep the adjoining rooms solid.
-    // `keep` leaves that much of the wall behind a room that is deep but closed.
+    // `keep` leaves that much of the wall behind a room that is deep but closed:
+    // on the river side, which is the far side of the row from the avenue.
     for (const [axis, radius, head = 3.9, keep] of passages) {
       const centre = axis - p.z
       fill(start, centre - radius)
       fill(centre - radius, centre + radius, head)
-      if (keep) put(cube, stucco, wall, keep / 2 - 0.93, (head - 0.292) / 2, centre, keep, head + 0.292, 2 * radius) // prettier-ignore
+      if (keep) put(cube, stucco, wall, Math.sign(p.x) * (0.93 - keep / 2), (head - 0.292) / 2, centre, keep, head + 0.292, 2 * radius) // prettier-ignore
       start = centre + radius
     }
     fill(start, half)

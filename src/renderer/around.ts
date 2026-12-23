@@ -38,15 +38,22 @@ const stride = 0.035,
   beyond = 12
 // Things lower than this over the seat's own water are its rim, and no ray meets them.
 const kerb = 0.1
+// What stands in the middle of a basin, such as a pillar, is met from here up. It must
+// touch its own mirror image.
+const foot = 0.03
 const near = 0.04,
   far = 3000,
-  side = 1536
+  side = 1536,
+  // On the way there a side is drawn in quarters, one at a time, so that no frame waits long.
+  quarters = 4
 // Views that make up the two pictures: round and up, then round again.
 const sides = 9
 // Metres from which a pool is made ready, and at which it lets go of its place.
 const call = 38
 
-export type Water = { box: T.Box3; spot: T.Vector3; area: number }
+// `pillar`: something stands in the middle of the water. One point cannot see it all
+// round, so such a pool takes its second picture from across it.
+export type Water = { box: T.Box3; spot: T.Vector3; area: number; pillar: boolean }
 const waters: Water[] = []
 const a = new T.Vector3(),
   b = new T.Vector3(),
@@ -54,7 +61,7 @@ const a = new T.Vector3(),
 
 // Tell of a piece of still water, in world space. It is drawn by a material that asks
 // `poolAround` below.
-export function addWater(shape: T.BufferGeometry, place: T.Matrix4) {
+export function addWater(shape: T.BufferGeometry, place: T.Matrix4, pillar = false) {
   const p = shape.attributes.position,
     { index } = shape
   const at = (v: T.Vector3, k: number) =>
@@ -86,13 +93,15 @@ export function addWater(shape: T.BufferGeometry, place: T.Matrix4) {
       })
   }
   if (!area) return
-  // A quarter of the way out from the middle, because a fountain often stands there.
+  // A quarter of the way out from the middle, because a fountain often stands there. From a
+  // pillar well away, or its foot lies below the edge of the picture.
   const aim = box.getCenter(new T.Vector3())
-  aim.x += (box.max.x - box.min.x) * 0.17
-  aim.z += (box.max.z - box.min.z) * 0.17
+  const out = pillar ? 0.27 : 0.17
+  aim.x += (box.max.x - box.min.x) * out
+  aim.z += (box.max.z - box.min.z) * out
   const off = ({ at, area }: (typeof spots)[0]) => at.distanceTo(aim) - 0.2 * Math.sqrt(area)
   const { at: spot } = spots.reduce((best, s) => (off(s) < off(best) ? s : best))
-  waters.push({ box, spot, area })
+  waters.push({ box, spot, area, pillar })
 }
 
 // Sheets that touch, or stand over each other in one fountain, share a picture.
@@ -105,7 +114,7 @@ function pools() {
       return f.box.intersectsBox(grown) && Math.max(both.x, both.z) < 22
     })
     if (pool) pool.box.union(w.box)
-    else found.push({ box: w.box.clone(), spot: w.spot.clone(), area: w.area })
+    else found.push({ ...w, box: w.box.clone(), spot: w.spot.clone() })
   }
   return found
 }
@@ -115,9 +124,13 @@ export const aroundUniforms = {
   around: { value: null as T.Texture | null },
   // Where each picture was taken from, and how far it has faded in.
   aroundFrom: { value: empty() },
+  // The seat across the pillar that stands in this pool, and 1 where there is one.
+  aroundAcross: { value: empty() },
   // The middle and half size of the pool that it serves.
   aroundOver: { value: empty() },
-  aroundLevel: { value: Array.from({ length: slots }, () => new T.Vector2(1e4, -1e4)) },
+  // Its lowest and highest level, and how far out it is all water: the square of a part of
+  // the half size, or 0 for a pool of an odd shape.
+  aroundLevel: { value: Array.from({ length: slots }, () => new T.Vector3(1e4, -1e4, 0)) },
 }
 
 const f = (x: number) => x.toFixed(5)
@@ -133,7 +146,7 @@ const zenith = Math.PI / 2
 // returns how far that picture has faded in: 0 where there is none. `at` lies on the
 // water, `ray` is of length 1 and points up.
 export const aroundGLSL = `
-  uniform sampler2D around;uniform vec4 aroundFrom[${slots}];uniform vec4 aroundOver[${slots}];uniform vec2 aroundLevel[${slots}];
+  uniform sampler2D around;uniform vec4 aroundFrom[${slots}];uniform vec4 aroundAcross[${slots}];uniform vec4 aroundOver[${slots}];uniform vec3 aroundLevel[${slots}];
   ${chart}
   // The layer is 0 for the whole picture and 1 for the one without the rim.
   float aroundFar(vec3 d,int slot,int layer){
@@ -155,14 +168,21 @@ export const aroundGLSL = `
   }
   // Whether a point is still in front of everything. The water itself and its leaves lie
   // in the picture too, but no ray meets them.
-  bool aroundClear(vec3 q,float l,float s,float least){
-    return l<s||q.y*s/l<least||q.y/l<${f(Math.sin(lowest + 0.01))};
+  bool aroundMiddle(vec3 q,int slot,int layer){
+    vec2 seat=layer==1&&aroundAcross[slot].w>0.?aroundAcross[slot].xz:aroundFrom[slot].xz;
+    vec2 p=(q.xz+seat-aroundOver[slot].xy)/aroundOver[slot].zw;
+    return dot(p,p)<aroundLevel[slot].z;
+  }
+  bool aroundClear(vec3 q,float l,float s,float least,int slot,int layer){
+    if(l<s||q.y/l<${f(Math.sin(lowest + 0.01))}) return true;
+    if(aroundMiddle(q*s/l,slot,layer)) least-=${f(kerb - foot)};
+    return q.y*s/l<least;
   }
   // Where the ray stops being clear, between a clear point and one that is not.
   float aroundCross(vec3 from,vec3 ray,float lo,float hi,int slot,int layer,float least){
     for(int k=0;k<8;k++){
       float m=.5*(lo+hi); vec3 q=from+ray*m; float l=length(q);
-      if(aroundClear(q,l,aroundFar(q/l,slot,layer),least)) lo=m; else hi=m;
+      if(aroundClear(q,l,aroundFar(q/l,slot,layer),least,slot,layer)) lo=m; else hi=m;
     }
     return hi;
   }
@@ -180,38 +200,54 @@ export const aroundGLSL = `
       if(slot<0&&aroundFrom[i].w>0.&&max(off.x,off.y)<.3&&at.y>aroundLevel[i].x&&at.y<aroundLevel[i].y) slot=i;
     }
     if(slot<0) return 0.;
-    vec3 from=at-aroundFrom[slot].xyz;
-    // Some basins are drawn as a window at the rim, with the water lower down.
-    float floorAt=max(from.y,${f(-lift)})+${f(kerb)};
-    float off=length(from),sweep=acos(clamp(dot(from,ray)/off,-1.,1.)),before=0.,gone=off;
-    // Even strides as seen from where the picture was taken.
-    float turns=clamp(ceil(sweep/${f(stride)}),8.,${strides}.);
-    vec3 look=ray; int layer=0; bool met=false,hidden=false;
-    for(int i=1;i<${strides}&&!met;i++){
-      if(float(i)>=turns) break;
-      float last=sweep*(float(i)-1.)/turns,turned=sweep*float(i)/turns;
-      float mid=.5*(last+turned),end=off*sin(turned)/max(1e-4,sin(sweep-turned)),reach=length(from+ray*end);
-      vec3 aim=normalize(from+ray*(off*sin(mid)/max(1e-4,sin(sweep-mid))));
-      if(max(gone,reach)<aroundNear(aim,slot,layer)){ hidden=false; before=end; gone=reach; continue; }
-      for(int j=1;j<=${short}&&!met;j++){
-        float a=mix(last,turned,float(j)/${short}.),t=off*sin(a)/max(1e-4,sin(sweep-a));
-        vec3 q=from+ray*t; float l=length(q);
-        // At most twice: in the whole picture, then in the one without the rim.
-        for(int k=0;k<2;k++){
-          if(aroundClear(q,l,aroundFar(q/l,slot,layer),floorAt)){ hidden=false; break; }
-          if(hidden) break;
-          vec3 h=from+ray*aroundCross(from,ray,before,t,slot,layer,floorAt);
-          float far=length(h),s=aroundFar(h/far,slot,layer);
-          if(far-s<.02+.012*far){ met=true; look=h/far; break; }
-          // It passes behind something. Close to the rim the second picture knows what is
-          // there. Farther off the ray goes on, unseen, until it comes out again.
-          if(layer==1||s>9.||h.y/far>${f(Math.sin(brow - 0.03))}){ hidden=true; break; }
-          layer=1;
-        }
-        before=t;
+    bool pair=aroundAcross[slot].w>0.,blocked=false,met=false;
+    vec3 from=at-aroundFrom[slot].xyz,look=ray,first=ray;
+    float off=length(from); int layer=0; bool found=false;
+    // A ray that a pillar in the water hides is followed again from across it.
+    for(int pass=0;pass<2;pass++){
+      if(pass==1){
+        if(!blocked) break;
+        first=look; found=met;
+        from=at-aroundAcross[slot].xyz;
       }
-      gone=reach;
+      // Some basins are drawn as a window at the rim, with the water lower down.
+      float floorAt=max(from.y,${f(-lift)})+${f(kerb)};
+      off=length(from);
+      float sweep=acos(clamp(dot(from,ray)/off,-1.,1.)),before=0.,gone=off;
+      // Even strides as seen from where the picture was taken.
+      float turns=clamp(ceil(sweep/${f(stride)}),8.,${strides}.);
+      look=ray; layer=pass; met=false;
+      bool hidden=false;
+      for(int i=1;i<${strides}&&!met;i++){
+        if(float(i)>=turns) break;
+        float last=sweep*(float(i)-1.)/turns,turned=sweep*float(i)/turns;
+        float mid=.5*(last+turned),end=off*sin(turned)/max(1e-4,sin(sweep-turned)),reach=length(from+ray*end);
+        vec3 aim=normalize(from+ray*(off*sin(mid)/max(1e-4,sin(sweep-mid))));
+        if(max(gone,reach)<aroundNear(aim,slot,layer)){ hidden=false; before=end; gone=reach; continue; }
+        for(int j=1;j<=${short}&&!met;j++){
+          float a=mix(last,turned,float(j)/${short}.),t=off*sin(a)/max(1e-4,sin(sweep-a));
+          vec3 q=from+ray*t; float l=length(q);
+          // At most twice: in the whole picture, then in the one without the rim.
+          for(int k=0;k<2;k++){
+            // Above the second picture nothing is known.
+            if(pass==1&&q.y/l>${f(Math.sin(brow - 0.03))}){ hidden=true; break; }
+            if(aroundClear(q,l,aroundFar(q/l,slot,layer),floorAt,slot,layer)){ hidden=false; break; }
+            if(hidden) break;
+            vec3 h=from+ray*aroundCross(from,ray,before,t,slot,layer,floorAt);
+            float far=length(h),s=aroundFar(h/far,slot,layer);
+            if(far-s<.02+.012*far){ met=true; look=h/far; break; }
+            if(pair&&pass==0&&s<9.&&aroundMiddle(h/far*s,slot,layer)) blocked=true;
+            // It passes behind something. Close to the rim the second picture knows what is
+            // there. Farther off the ray goes on, unseen, until it comes out again.
+            if(pair||layer==1||s>9.||h.y/far>${f(Math.sin(brow - 0.03))}){ hidden=true; break; }
+            layer=1;
+          }
+          before=t;
+        }
+        gone=reach;
+      }
     }
+    if(blocked&&!met){ from=at-aroundFrom[slot].xyz; off=length(from); look=first; layer=0; met=found; }
     // Farther off than the last step the ray turns so little that it closes in by itself.
     if(!met&&ray.y>${f(Math.sin(brow - 0.03))}) layer=0;
     if(!met) for(int k=0;k<4;k++){
@@ -245,6 +281,7 @@ const sheet = new T.Mesh(
       vec3 d=vec3(sin(turn)*cos(rise),sin(rise),-cos(turn)*cos(rise));
       vec4 q=clip*vec4(d,1.);
       vec2 p=q.xy/q.w*.5+.5;
+      if(q.w<=0.||p!=clamp(p,0.,1.)) discard;
       vec4 c=textureLod(picture,p,0.);
       float deep=textureLod(depth,p,0.).r;
       float along=max(1e-4,dot(d,ahead));
@@ -262,9 +299,16 @@ const survey = new T.ShaderMaterial({
   name: 'round picture in blocks',
   depthTest: false,
   depthWrite: false,
-  uniforms: { picture: { value: null }, slot: { value: 0 }, copy: { value: 0 } },
+  uniforms: {
+    picture: { value: null },
+    slot: { value: 0 },
+    copy: { value: 0 },
+    // The middle of the pool from the seat, its half size, and how far out it is all water.
+    middle: { value: [new T.Vector4(), new T.Vector4()] },
+    open: { value: 0 },
+  },
   vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `uniform sampler2D picture;uniform int slot,copy;
+  fragmentShader: `uniform sampler2D picture;uniform int slot,copy;uniform vec4 middle[2];uniform float open;
     void main(){
       ivec2 k=ivec2(gl_FragCoord.xy);
       if(copy==1){ gl_FragColor=texelFetch(picture,ivec2(k.x,k.y%${tall}-${high + rest}),0); return; }
@@ -277,7 +321,10 @@ const survey = new T.ShaderMaterial({
         if(rise<${f(lowest)}+.01) continue;
         for(int i=0;i<${block + 2 * beyond};i++){
           float s=texelFetch(picture,ivec2((first.x+i+${wide})%${wide},y+slot*${tall}+layer*${high}),0).a;
-          if(sin(rise)*s>=${f(kerb - lift)}) least=min(least,s);
+          if(s>=least||sin(rise)*s<${f(foot - lift)}) continue;
+          float turn=(float(first.x+i)+.5)*${f((2 * Math.PI) / wide)}-${f(Math.PI)};
+          vec2 p=(s*cos(rise)*vec2(sin(turn),-cos(turn))-(layer==0?middle[0].xy:middle[1].xy))/middle[0].zw;
+          if(sin(rise)*s>=${f(kerb - lift)}||dot(p,p)<open) least=s;
         }
       }
       gl_FragColor=vec4(least);
@@ -320,20 +367,29 @@ export function poolPictures(scene: T.Scene) {
     return lens
   })
   let store: T.WebGLRenderTarget | undefined, flat: T.WebGLRenderTarget | undefined
-  const held: ({ pool: Water; light: string; sides: number } | undefined)[] =
+  const held: ({ pool: Water; light: string; sides: number; part: number } | undefined)[] =
     Array(slots).fill(undefined)
   const seat = new T.Vector3()
   let frame = 0
   const distance = (pool: Water, eye: T.Vector3) => pool.box.distanceToPoint(eye)
+
+  function drop() {
+    flat?.depthTexture?.dispose()
+    flat?.dispose()
+    flat = undefined
+  }
 
   function drawSide(
     renderer: T.WebGLRenderer,
     scene: T.Scene,
     slot: number,
     plant: AroundUpdate['plant'],
+    whole: boolean,
   ) {
     const own = held[slot]!,
-      turn = own.sides++,
+      turn = own.sides,
+      part = own.part,
+      size = whole ? side : side / 2,
       k = turn % 5,
       outer = turn > 4
     seat.copy(own.pool.spot)
@@ -348,11 +404,20 @@ export function poolPictures(scene: T.Scene) {
       (box.max.x - box.min.x) / 2,
       (box.max.z - box.min.z) / 2,
     )
-    aroundUniforms.aroundLevel.value[slot].set(box.min.y - 0.4, box.max.y + 0.4)
+    // A side begun in quarters is drawn again when it is wanted whole.
+    own.part = whole ? 0 : (part + 1) % quarters
+    if (!own.part) own.sides++
+    const brim = own.pool.area > 0.75 * 4 * over.z * over.w
+    aroundUniforms.aroundLevel.value[slot].set(box.min.y - 0.4, box.max.y + 0.4, brim ? 0.72 : 0)
+    const { pillar } = own.pool
+    const across = aroundUniforms.aroundAcross.value[slot].set(0, 0, 0, 0)
+    if (pillar) across.set(2 * over.x - seat.x, seat.y, 2 * over.y - seat.z, 1)
+    if (pillar && outer) seat.set(across.x, seat.y, across.z)
     plant(seat, everywhere)
-    flat ??= new T.WebGLRenderTarget(side, side, {
+    if (flat && flat.width !== size) drop()
+    flat ??= new T.WebGLRenderTarget(size, size, {
       ...viewTarget,
-      depthTexture: new T.DepthTexture(side, side, T.FloatType),
+      depthTexture: new T.DepthTexture(size, size, T.FloatType),
       resolveDepthBuffer: true,
     })
     store ??= new T.WebGLRenderTarget(wide, tall * slots, {
@@ -370,11 +435,11 @@ export function poolPictures(scene: T.Scene) {
     }
     // Begin beyond whatever stands within three metres of the water.
     const edge = [seat.z - box.min.z, box.max.x - seat.x, box.max.z - seat.z, seat.x - box.min.x][k]
-    const start = outer ? Math.max(1, edge) + 2.9 : near
-    if (lens.near !== start) {
-      lens.near = start
-      lens.updateProjectionMatrix()
-    }
+    const start = outer && !pillar ? Math.max(1, edge) + 2.9 : near
+    lens.near = start
+    if (whole) lens.clearViewOffset()
+    else lens.setViewOffset(side, side, (part % 2) * size, (part >> 1) * size, size, size)
+    lens.updateProjectionMatrix()
     lens.updateMatrixWorld()
     const clears = renderer.autoClear
     renderer.setRenderTarget(flat)
@@ -401,7 +466,7 @@ export function poolPictures(scene: T.Scene) {
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
     aroundUniforms.around.value = store.texture
-    if (own.sides === sides) drawMap(renderer, slot)
+    if (!own.part && own.sides === sides) drawMap(renderer, slot)
   }
 
   function drawMap(renderer: T.WebGLRenderer, slot: number) {
@@ -418,6 +483,13 @@ export function poolPictures(scene: T.Scene) {
     survey.uniforms.picture.value = store!.texture
     survey.uniforms.slot.value = slot
     survey.uniforms.copy.value = 0
+    const over = aroundUniforms.aroundOver.value[slot],
+      from = aroundUniforms.aroundFrom.value[slot]
+    const across = aroundUniforms.aroundAcross.value[slot]
+    ;[from, across.w ? across : from].forEach((seat, i) =>
+      survey.uniforms.middle.value[i].set(over.x - seat.x, over.y - seat.z, over.z, over.w),
+    )
+    survey.uniforms.open.value = aroundUniforms.aroundLevel.value[slot].z
     renderer.setRenderTarget(small)
     renderer.render(quad, cameras[0])
     survey.uniforms.picture.value = small.texture
@@ -465,12 +537,12 @@ export function poolPictures(scene: T.Scene) {
             if (!others.length || (!still && others[0].away < away + 3)) continue
             slot = others[0].i
           }
-          held[slot] = { pool, light, sides: 0 }
+          held[slot] = { pool, light, sides: 0, part: 0 }
         }
         const own = held[slot]!
         if (own.light !== light) {
           own.light = light
-          own.sides = 0
+          own.sides = own.part = 0
         }
         const shown = aroundUniforms.aroundFrom.value[slot]
         if (own.sides === sides) {
@@ -481,20 +553,15 @@ export function poolPictures(scene: T.Scene) {
           continue
         }
         if (still) {
-          while (own.sides < sides) drawSide(renderer, scene, slot, plant)
+          while (own.sides < sides) drawSide(renderer, scene, slot, plant, true)
           shown.w = 1
         } else {
-          // One side every few frames on the way there, so that nobody waits for it.
-          if (frame % 3 === 0) drawSide(renderer, scene, slot, plant)
+          if (frame % 2 === 0) drawSide(renderer, scene, slot, plant, false)
           return true
         }
       }
       // The side view is large. Nobody needs it once every picture is whole.
-      if (flat && held.every((own) => !own || own.sides === sides)) {
-        flat.depthTexture?.dispose()
-        flat.dispose()
-        flat = undefined
-      }
+      if (flat && held.every((own) => !own || own.sides === sides)) drop()
       return fading
     },
   }

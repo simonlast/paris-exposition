@@ -282,7 +282,7 @@ layout 1 · shape 3 · art 2.5 · materials 3 · light 2 · beauty 2
 5. Carpet is stamped with scattered sprigs where the plate has sweeping bands
 6. Upper panes nearly black where the plate has bright sky
 
-**Next:** The figures have doll faces, and hair like a helmet.
+**Next:** The hair still looks modelled close up. The faces follow real shop figures of 1925, but which face stood here is a guess.
 
 ## CNAM-XI-30
 

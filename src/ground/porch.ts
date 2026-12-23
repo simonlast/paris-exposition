@@ -27,8 +27,8 @@ Ground porchSlabs(vec2 p,vec2 dx,vec2 dy,vec2 in_,vec4 wear){
   // The kerb is laid in shorter stones, whose joints miss those of the slabs.
   const float KERB=${f(porchEdge.kerb - porchEdge.slabs)};
   bool kerb=in_.x<KERB;
-  vec2 size=kerb?vec2(KERB,${f(pitch / 5)}):vec2(in_.y,${f(pitch / 2)});
-  vec2 at=vec2(kerb?in_.x:in_.x-KERB,bay*${f(pitch)}+(kerb?.41:0.))/size, row=floor(at), part=(at-row)*size;
+  vec2 size=kerb?vec2(KERB,${f(pitch / 4)}):vec2(in_.y,${f(pitch / 2)});
+  vec2 at=vec2(kerb?in_.x:in_.x-KERB,bay*${f(pitch)}+(kerb?${f(pitch / 8)}:0.))/size, row=floor(at), part=(at-row)*size;
   if(kerb) row+=vec2(-7.,113.);
   in_.x-=KERB;
   float side=p.x>0.?0.:57.;
