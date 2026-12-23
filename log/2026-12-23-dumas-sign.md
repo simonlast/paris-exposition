@@ -1,0 +1,26 @@
+# Paul Dumas, the beaten sign
+
+23 December 2026 · Bridge shops
+
+> I think the texture is not right though. Like if you zoom in, you can see in the original, it looks like it's a metal plate that was sort of banged from the other side to create these little dipples. But I think you just drew circles, which looks completely wrong.
+>
+> Simon, 23 December 2026
+
+He is right. The plate at full size shows low round bumps, edge to edge, uneven, with a thin crease between them. Each is light above and dark below.
+
+## Worked
+
+- **The places of the bumps come from the plate.** `tools/storefront/dumas_sheet.py` brings Maciet 309-20-34 square to the sign with the plate's own camera, hides letters, bars and shadows, and keeps the middle of every bump it can tell apart: 4,448 of them, about 18 mm across. Where something covers the sheet, they go on at the same spacing. Only the middles are stored.
+- **Relief from caps that meet.** Every middle gets a round cap, and the highest cap wins at each point (`beaten` in `src/dumas.ts`). That alone gives domes that touch and creases between them, 1.9 mm deep. No tone is drawn. The sun does the shading.
+- **Shadows of thin strips.** Letters and bars are 12 to 16 mm wide, less than one point of the sun's shadow map. The picture that holds the slopes also holds how far each strip stands out, and each point of the sheet looks through it towards the sun. The letters now stand 15 mm off the sheet, not 30.
+- **Letters as flat strips**, 14 mm wide as in the plate, square at the ends, with soft uneven patches of tone. Bars are flat too, not round cords.
+
+## Did not work
+
+- Bosses with a shiny finish: gold pebbles.
+- Dull dark dots in a pale net. Near the middle of the sign the light turns and the plate shows the crease as the paler part. That small piece was read as hollows and drawn as tone over the whole sheet. Look at the whole surface at full size before deciding which way a relief goes, and never draw the shading.
+
+## Inferred
+
+- The metal and its colour. The plate is grey.
+- The bumps behind letters, bars and awning, and those of the soffit.
