@@ -119,3 +119,48 @@ export function checkTreesClear(scene, standing, forms, trims) {
   })
   assert.deepEqual(faults, [], 'Trees in buildings. Run node tools/clearTrees.mjs')
 }
+
+// Crowns that hide what a photograph shows. `clear` names, for each photograph,
+// parts of the plate without a leaf in front, as left, top, right and bottom in
+// fractions of it. Only trees within `beside` metres count: further off, a crown may
+// as well stand behind the subject.
+const beside = 22
+export const hiding = 0.04
+export function leavesBefore(match, boxes, standing, forms) {
+  const camera = new T.PerspectiveCamera(match.fov, match.aspect, 0.1, 900)
+  camera.position.set(match.x, match.eye, match.z)
+  camera.rotation.set(match.pitch * T.MathUtils.DEG2RAD, -match.yaw * T.MathUtils.DEG2RAD, 0, 'YXZ')
+  camera.updateMatrixWorld()
+  camera.projectionMatrix.elements[9] = match.shift * 2
+  const view = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
+  const [wide, high] = [64, 48],
+    hidden = new Set(),
+    found = []
+  const p = new T.Vector3()
+  for (const { tree, form, matrix } of standing) {
+    if (Math.hypot(tree.x - match.x, tree.z - match.z) > beside) continue
+    const { leaves, count } = forms[form]
+    const place = view.clone().multiply(matrix),
+      before = hidden.size
+    for (let i = 0; i < count; i++) {
+      const o = 20 * i
+      p.set(leaves.getInt16(o, true), leaves.getInt16(o + 2, true), leaves.getInt16(o + 4, true))
+        .divideScalar(2000)
+        .applyMatrix4(place)
+      const x = (p.x + 1) / 2,
+        y = (1 - p.y) / 2
+      if (Math.abs(p.z) < 1 && boxes.some(([l, t, r, b]) => x > l && x < r && y > t && y < b))
+        hidden.add(Math.floor(y * high) * wide + Math.floor(x * wide))
+    }
+    if (hidden.size > before) found.push(`${tree.x.toFixed(1)}, ${tree.z.toFixed(1)}`)
+  }
+  const area = boxes.reduce((sum, [l, t, r, b]) => sum + (r - l) * (b - t), 0) * wide * high
+  return { share: hidden.size / area, trees: found }
+}
+export function checkSight(clear, findMatch, standing, forms) {
+  const faults = Object.entries(clear).flatMap(([id, boxes]) => {
+    const { share, trees } = leavesBefore(findMatch(id), boxes, standing, forms)
+    return share > hiding ? [`${id}: ${Math.round(100 * share)}% behind the trees at ${trees.join(' and ')}`] : []
+  })
+  assert.deepEqual(faults, [], 'Crowns before what a photograph shows. Run node tools/plants/fitBoughs.mjs')
+}

@@ -14,11 +14,11 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
-import { moved, salon } from './south/hotelSites.ts'
+import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -62,6 +62,15 @@ export const stuffs = {
     roughness: 0.82,
     metalness: 0,
     weather: 0.7,
+  },
+  // Carved in the coat of the wall round it, so no paler than that wall is drawn (A45579S).
+  coated: {
+    colour: 0xc9c4b7,
+    bloom: 0xd0cbbf,
+    hollow: 0x8f8878,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.5,
   },
   // Grey limestone, darker than the plaster behind it in A47966S.
   greystone: {
@@ -223,14 +232,15 @@ export const stuffs = {
     metalness: 0.6,
     weather: 0.6,
   },
-  // Stone washed with gold that has dulled to olive in the hollows (A47125S, A47122S).
+  // Stone washed with gold (A47122S, A47125S). The relief is .7 as bright as the stone
+  // round it and only a little yellower; its hollows still show more than a third of that.
   courtGilt: {
-    colour: 0x9c8d62,
-    bloom: 0xbbae86,
-    hollow: 0x352e1c,
-    roughness: 0.52,
-    metalness: 0.3,
-    weather: 0.85,
+    colour: 0xdcc793,
+    bloom: 0xe2d6b0,
+    hollow: 0xa08450,
+    roughness: 0.6,
+    metalness: 0.18,
+    weather: 0.75,
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {
@@ -302,12 +312,15 @@ export const stuffs = {
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
   limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
+  frieze: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.2, painted: true },
   moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
   // The same glaze where the plate gives the colours.
   mossPlate: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.12, painted: true },
-  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.15, painted: true },
-  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.15, painted: true },
+  olive: { colour: 0x605c4a, bloom: 0x8f8b74, hollow: 0x2c2a20, roughness: 0.52, metalness: 0, weather: 0.1, painted: true },
+  celadon: { colour: 0x55625d, bloom: 0x8a9d97, hollow: 0x1a2927, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
   // Colonial Art: green glaze and the dark timber (A46139S).
+  // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
+  glazed: { colour: 0x656552, bloom: 0x85866f, hollow: 0x24281f, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
   jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
   // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
   wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
@@ -362,9 +375,12 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
-// Casts with name-tone.webp: Janniot's from the photograph's own light and shade
-// (tools/sculpture/plate.py), the others from years outdoors (plate/patina.py).
+// Casts with name-tone.webp: Janniot's and Bernard's from the photograph's own light and
+// shade (tools/sculpture/plate.py, tools/bernard), the others from years outdoors (plate/patina.py).
 export const toned = new Set<string>([
+  'bernard-left',
+  'bernard-middle',
+  'bernard-right',
   'janniot-goujon',
   'nympheas-girl',
   'dejean-accueil',
@@ -434,14 +450,35 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   name: `Nymphéas · Seated girl ${a}`,
   cast: 'nympheas-girl',
   stuff: 'pondBronze',
-  x: -0.8 + 7.275 * Math.sin((a * Math.PI) / 180),
+  x: -1.08 + 7.275 * Math.sin((a * Math.PI) / 180),
   y: 2.949,
-  z: 294.03 + 7.275 * Math.cos((a * Math.PI) / 180),
+  z: 295.26 + 7.275 * Math.cos((a * Math.PI) / 180),
   facing: a,
   scale: 1.08,
   reach: 30,
 }))
+// Joseph Bernard's dance in the court of the French gallery. The State bought it for this
+// court and records it there in two parts, so both fronts carry it.
+const dancers = ([
+  [bernard.north, 0],
+  [bernard.south, 180],
+] as const).flatMap(([z, facing]) =>
+  bernardPanels.at.map(({ cast, x }): Site => {
+    const s = facing ? -1 : 1
+    return {
+      name: 'French gallery · Bernard, La Danse',
+      cast,
+      stuff: 'limestone',
+      x: bernard.middle + s * x,
+      y: bernardPanels.foot,
+      z: z - s * (bernardPanels.sunk - 0.004),
+      facing,
+      reach: 45,
+    }
+  }),
+)
 const placed: Site[] = [
+  ...dancers,
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.
@@ -541,11 +578,21 @@ const placed: Site[] = [
     name: 'Collectionneur · Hommage à Jean Goujon',
     cast: 'janniot-goujon',
     stuff: 'limestone',
-    x: salon.x + moved.x + salon.group.x,
+    x: janniot.x,
     y: salon.group.h,
-    z: moved.z + salon.group.z + salon.group.d / 2,
+    z: janniot.z + salon.group.d / 2,
     facing: 180,
   },
+  // Joseph Bernard's dancers on the round salon, bent to its wall (tools/rotunda_frieze).
+  ...Object.entries(frieze.panels).map(([side, middle]) => ({
+    name: 'Collectionneur · Dancers, ' + side,
+    cast: 'bernard-round-' + side,
+    stuff: 'coated' as const,
+    ...ground(0, salon.round.z),
+    y: frieze.foot * rise,
+    facing: 180 + middle,
+    reach: 45,
+  })),
   {
     // A woman before a slab hung with leaves. Sculptor not known.
     name: 'La Maîtrise · Stone nude on the lawn',
@@ -588,6 +635,7 @@ const placed: Site[] = [
     x: line.east.wall - galleryStatues.out,
     y: galleryStatues.height,
     z: line.east.start + 14 * pitch + galleryStatues.along,
+    scale: 1.107,
     facing: -90,
     reach: 30,
   },
@@ -627,7 +675,7 @@ const placed: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'limePlate' : 'limewash'
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'frieze' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Silvestre's three panels over the doors of the architects' club.

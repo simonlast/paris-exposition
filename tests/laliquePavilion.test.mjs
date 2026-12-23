@@ -88,14 +88,14 @@ test('The ceiling runs down to the walls in one curve and lies level in the corn
 })
 
 test('Collectionneur · the light of the boudoir moves with the house', async () => {
-  const { salon, moved } = await import('../src/south/hotelSites.ts')
+  const { salon, ground } = await import('../src/south/hotelSites.ts')
   const { nook } = await import('../src/south/collectionneur.ts')
   const room = grid.rooms.find((r) => r.name === 'Boudoir of the Collectionneur')
   // The middle of the room, 1.8 m in from its chimney wall.
-  const at = [salon.x + moved.x + salon.half[3] - 0.16 - 1.37 * 0.9, nook.window + moved.z]
-  const miss = Math.hypot(room.at[0] - at[0], room.at[2] - at[1])
+  const at = ground(salon.half[3] - 0.16 - 1.37 * 0.9, nook.window)
+  const miss = Math.hypot(room.at[0] - at.x, room.at[2] - at.z)
   assert.ok(
     miss < 0.02,
-    `Set "at" of ${room.name} in src/bounceGrid.json to x ${at[0].toFixed(3)}, z ${at[1].toFixed(3)}`,
+    `Set "at" of ${room.name} in src/bounceGrid.json to x ${at.x.toFixed(3)}, z ${at.z.toFixed(3)}`,
   )
 })

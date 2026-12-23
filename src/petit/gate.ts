@@ -13,7 +13,10 @@ const scale = 188,
   foot = 1890
 const iron = 0x2b2923,
   copper = 0x75603a
-const px = (x: number, y: number): [number, number] => [(x - axis) / scale, level.gate + (foot - y) / scale]
+const px = (x: number, y: number): [number, number] => [
+  (x - axis) / scale,
+  level.gate + (foot - y) / scale,
+]
 type Trace = [number, number][]
 
 export function porchGate(f: Mason) {
@@ -33,7 +36,16 @@ export function porchGate(f: Mason) {
         5,
       )
     }
-    const spiral = (x: number, y: number, r: number, start: number, hand: number, thick = 5, turns = 1.5, d = 0) => {
+    const spiral = (
+      x: number,
+      y: number,
+      r: number,
+      start: number,
+      hand: number,
+      thick = 5,
+      turns = 1.5,
+      d = 0,
+    ) => {
       const [a, b] = px(x, y)
       f.at(s * a, b, z + d, 0, () =>
         curl(f, 0, 0, r / scale, turns, s > 0 ? start : Math.PI - start, s * hand, thick / scale, 16),
@@ -44,7 +56,17 @@ export function porchGate(f: Mason) {
       const [c, e] = [s * Math.cos(a), Math.sin(a)]
       const r = size / scale
       for (const q of [-1, 0, 1])
-        lobe(f, s * u + c * r * 0.5 + q * e * r * 0.32, v + e * r * 0.5 - q * c * r * 0.32, z + d, r * 0.36, r * 0.36, r * 0.28, 5, 1)
+        lobe(
+          f,
+          s * u + c * r * 0.5 + q * e * r * 0.32,
+          v + e * r * 0.5 - q * c * r * 0.32,
+          z + d,
+          r * 0.36,
+          r * 0.36,
+          r * 0.28,
+          5,
+          1,
+        )
       lobe(f, s * u + c * r * 1.05, v + e * r * 1.05, z + d, r * 0.22, r * 0.22, r * 0.2, 5, 1)
     }
     const upright = (x: number, w: number, y0: number, y1: number, d = 0.05) => {
@@ -121,7 +143,9 @@ export function porchGate(f: Mason) {
     for (let i = 0; i < 17; i++) {
       // Guilloche between the two arches of the beam.
       const t = (i + 0.5) / 17
-      const c = new T.CatmullRomCurve3(shift(lower, 16).map(([x, y]) => new T.Vector3(x, y, 0))).getPoint(t)
+      const c = new T.CatmullRomCurve3(
+        shift(lower, 16).map(([x, y]) => new T.Vector3(x, y, 0)),
+      ).getPoint(t)
       const [u, v] = px(c.x, c.y)
       f.at(s * u, v, z, 0, () => curl(f, 0, 0, 0.045, 0.95, i, i % 2 ? 1 : -1, 0.008, 8))
     }
@@ -142,9 +166,15 @@ export function porchGate(f: Mason) {
       [1248, 800],
     ]
     bar(sweepTop, 9)
-    bar(sweepTop.map(([x, y]) => [x + 1, y + 16]), 5)
+    bar(
+      sweepTop.map(([x, y]) => [x + 1, y + 16]),
+      5,
+    )
     bar(sweepLow, 7)
-    bar(sweepLow.map(([x, y]) => [x, y - 16]), 5)
+    bar(
+      sweepLow.map(([x, y]) => [x, y - 16]),
+      5,
+    )
     spiral(1080, 604, 24, 2.4, -1, 7)
     spiral(1204, 652, 40, -0.6, 1, 9, 1.4)
     bar(
@@ -292,12 +322,17 @@ export function porchGate(f: Mason) {
       )
       for (const y of [a, b]) {
         const [u, v] = px(x, y)
-        f.lathe(s * u, z, [
-          [v - 0.03, 0.012],
-          [v - 0.02, 0.03],
-          [v + 0.015, 0.034],
-          [v + 0.03, 0.014],
-        ], 8)
+        f.lathe(
+          s * u,
+          z,
+          [
+            [v - 0.03, 0.012],
+            [v - 0.02, 0.03],
+            [v + 0.015, 0.034],
+            [v + 0.03, 0.014],
+          ],
+          8,
+        )
       }
       const side = x < 1000 ? 1 : -1
       spiral(x + side * 9, b + 24, 17, Math.PI / 2, side, 4, 1.2)
@@ -368,7 +403,8 @@ export function porchGate(f: Mason) {
     ])
       spiral(x, y, r, a, h)
     // Foot of the leaf, a running scroll.
-    for (let i = 0; i < 5; i++) spiral(716 + i * 56, 1794 + (i % 2 ? 9 : -9), 34, i % 2 ? 2 : -2, i % 2 ? 1 : -1, 6)
+    for (let i = 0; i < 5; i++)
+      spiral(716 + i * 56, 1794 + (i % 2 ? 9 : -9), 34, i % 2 ? 2 : -2, i % 2 ? 1 : -1, 6)
     for (let i = 0; i < 11; i++) spiral(694 + i * 25, 1863, 11, i, i % 2 ? 1 : -1, 3, 1)
     for (let i = 0; i < 11; i++) spiral(694 + i * 25, 1722, 10, i, i % 2 ? 1 : -1, 3, 1)
     // Side panel: a great C with a plate behind its foot.
@@ -427,15 +463,35 @@ export function porchGate(f: Mason) {
       [1034, 1480],
     ]
     f.use('metal', 0x211f1a)
-    f.slab(plate.map(([x, y]) => [s * px(x, y)[0], px(x, y)[1]]), z - 0.03, 0.025, [], true)
+    f.slab(
+      plate.map(([x, y]) => [s * px(x, y)[0], px(x, y)[1]]),
+      z - 0.03,
+      0.025,
+      [],
+      true,
+    )
     f.use('metal', iron)
     const [dl, db] = px(1072, 1698),
       [dr, dt] = px(1208, 1480)
     const mid = (dl + dr) / 2,
       w = (dr - dl) / 2
-    const door = [[mid - w, db], [mid + w, db], [mid + w, dt], ...arc(mid, dt, w, 0, Math.PI, 10).map(([x, y]) => [x, dt + (y - dt) * 0.35]), [mid - w, dt]]
-    f.tube(door.map(([x, y]): XYZ => [s * x, y, z + 0.01]), 0.028, 5)
-    f.tube(door.map(([x, y]): XYZ => [s * (mid + (x - mid) * 1.18), db + (y - db) * 1.06, z + 0.01]), 0.022, 5)
+    const door = [
+      [mid - w, db],
+      [mid + w, db],
+      [mid + w, dt],
+      ...arc(mid, dt, w, 0, Math.PI, 10).map(([x, y]) => [x, dt + (y - dt) * 0.35]),
+      [mid - w, dt],
+    ]
+    f.tube(
+      door.map(([x, y]): XYZ => [s * x, y, z + 0.01]),
+      0.028,
+      5,
+    )
+    f.tube(
+      door.map(([x, y]): XYZ => [s * (mid + (x - mid) * 1.18), db + (y - db) * 1.06, z + 0.01]),
+      0.022,
+      5,
+    )
     for (const [x, y, r, a, h] of [
       [1106, 1520, 26, 2.4, -1],
       [1174, 1520, 26, 0.7, 1],
@@ -464,7 +520,17 @@ export function porchGate(f: Mason) {
       const [u, v] = px(x, y)
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3
-        lobe(f, s * u + (r / scale) * 0.75 * Math.cos(a), v + (r / scale) * 0.75 * Math.sin(a), z + 0.05, (r / scale) * 0.5, (r / scale) * 0.5, 0.03, 6, 1)
+        lobe(
+          f,
+          s * u + (r / scale) * 0.75 * Math.cos(a),
+          v + (r / scale) * 0.75 * Math.sin(a),
+          z + 0.05,
+          (r / scale) * 0.5,
+          (r / scale) * 0.5,
+          0.03,
+          6,
+          1,
+        )
       }
       lobe(f, s * u, v, z + 0.06, (r / scale) * 0.4, (r / scale) * 0.4, 0.04, 6, 2)
     }
@@ -544,7 +610,9 @@ export function porchGate(f: Mason) {
     ])
       for (const q of [-0.8, -0.4, 0, 0.4, 0.8]) leaf(x, y + 12, Math.PI / 2 + q, 22)
     for (let i = 0; i < 12; i++) {
-      const c = new T.CatmullRomCurve3(upper.map(([x, y]) => new T.Vector3(x, y, 0))).getPoint((i + 0.5) / 12)
+      const c = new T.CatmullRomCurve3(upper.map(([x, y]) => new T.Vector3(x, y, 0))).getPoint(
+        (i + 0.5) / 12,
+      )
       leaf(c.x, c.y - 4, 1.2 + 0.5 * (i % 2), 20)
     }
   }
@@ -564,12 +632,31 @@ export function porchGate(f: Mason) {
       const a = (i / n) * 2 * Math.PI
       return [w * Math.cos(a), sy + h * Math.sin(a), z + 0.06]
     })
-  f.slab(oval(0.3, 0.44).slice(0, -1).map(([x, y]) => [x, y]), z - 0.01, 0.04, [], true)
+  f.slab(
+    oval(0.3, 0.44)
+      .slice(0, -1)
+      .map(([x, y]) => [x, y]),
+    z - 0.01,
+    0.04,
+    [],
+    true,
+  )
   f.use('metal', copper)
   f.tube(oval(0.34, 0.48), 0.035, 6)
   f.tube(oval(0.45, 0.56).slice(4, 23), 0.028, 6)
   // Hull, mast and two bellied sails.
-  f.slab([[-0.25, sy - 0.14], [-0.18, sy - 0.3], [0.17, sy - 0.3], [0.26, sy - 0.1], [0.14, sy - 0.17], [-0.12, sy - 0.18]], z + 0.03, 0.06)
+  f.slab(
+    [
+      [-0.25, sy - 0.14],
+      [-0.18, sy - 0.3],
+      [0.17, sy - 0.3],
+      [0.26, sy - 0.1],
+      [0.14, sy - 0.17],
+      [-0.12, sy - 0.18],
+    ],
+    z + 0.03,
+    0.06,
+  )
   f.box(0, sy - 0.18, z + 0.05, 0.02, 0.56, 0.03)
   lobe(f, -0.07, sy + 0.06, z + 0.04, 0.13, 0.17, 0.08, 10, 3)
   lobe(f, 0.12, sy + 0.05, z + 0.04, 0.1, 0.14, 0.07, 10, 3)
@@ -581,9 +668,17 @@ export function porchGate(f: Mason) {
   const [, fy] = px(667, 370)
   f.use('metal', iron)
   for (const r of [0.38, 0.47, 0.55])
-    f.tube(arc(0, fy, r, 0.28, Math.PI - 0.28, 16).map(([x, y]): XYZ => [x, y, z + 0.02]), 0.018, 5)
+    f.tube(
+      arc(0, fy, r, 0.28, Math.PI - 0.28, 16).map(([x, y]): XYZ => [x, y, z + 0.02]),
+      0.018,
+      5,
+    )
   for (let i = 0; i <= 12; i++) {
     const a = 0.28 + ((Math.PI - 0.56) * i) / 12
-    f.bar([0.38 * Math.cos(a), fy + 0.38 * Math.sin(a), z + 0.02], [0.55 * Math.cos(a), fy + 0.55 * Math.sin(a), z + 0.02], 0.022)
+    f.bar(
+      [0.38 * Math.cos(a), fy + 0.38 * Math.sin(a), z + 0.02],
+      [0.55 * Math.cos(a), fy + 0.55 * Math.sin(a), z + 0.02],
+      0.022,
+    )
   }
 }

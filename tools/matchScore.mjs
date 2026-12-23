@@ -1,6 +1,7 @@
 // Rank every photo comparison by how closely the scene repeats its outlines.
 // node tools/matchScore.mjs [ID …] [--shard=0/2] [--out=.test/match-scores] [--size=600]
 // --size is the long side of the saved pictures. A critique wants 1400.
+// --gpu draws with a Mac's graphics card instead of in software, far faster.
 // CHROME sets the browser's path if Playwright's own build is missing.
 //
 // Both pictures are reduced to edge directions on a 20 by 14 grid. Each cell
@@ -36,7 +37,9 @@ const server = await createServer({
 await server.listen()
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: args.includes('--gpu')
+    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
+    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
 const page = await browser.newPage({ viewport: { width: size + 100, height: size + 100 } })
 page.setDefaultTimeout(300000)
@@ -174,13 +177,15 @@ const drawn = (m) =>
     return { score: window.measure(m.id, copy), picture }
   }, m)
 for (const m of views) {
-  const before = asked
-  let { score, picture } = await drawn(m)
-  await page.waitForTimeout(100)
-  if (asked > before) {
+  let before, score, picture
+  // One full picture can bring the next into play, so ask a few times.
+  for (let tries = 0; tries < 4; tries++) {
+    before = asked
+    ;({ score, picture } = await drawn(m))
+    await page.waitForTimeout(100)
+    if (asked === before) break
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(500)
-    ;({ score, picture } = await drawn(m))
   }
   writeFileSync(join(out, m.id + '.jpg'), Buffer.from(picture.split(',')[1], 'base64'))
   scores.push({ id: m.id, name: m.name, score })

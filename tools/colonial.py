@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 import asie
-from asie import blur, calm, dome, heights, risen, same, save, see, seen, stack
+from asie import blur, calm, dome, heights, same, save, see, seen, stack
 
 asie.plates |= {
     'A46140S': ([6.429, -17.989, 1.453, 92.189, 1.698, -0.774, 2491.3, 3.006], same),
@@ -41,10 +41,17 @@ def flat(names, x1, x0, y0, y1, ppm, z=front, pad=0.15):
     return a[e:-e, e:-e]
 
 
+def paint(name, a, bright, bold=1.1, rich=1.6, green=False):
+    if green:
+        # The shade of the porch browns A46139S and A46140S. A46203S shows this glaze green.
+        a = a.mean(2, keepdims=True) * np.float32([0.93, 1.05, 0.97])
+    asie.colour(name, np.float32(np.clip(a, 1, 255) / 255) ** 2.2, bright, bold, rich, 'colonial')
+
+
 def carve(name, a, ppm, low, high, reach, soft=1.3, mask=None, grain=1.2):
     t = a.mean(2) / 255
     h = low + (high - low) * blur(heights(blur(t, grain), ppm, reach), soft)
-    save(name, np.where(mask, h, low) if mask is not None else h, a.shape[1] / ppm, t, mask)
+    save(name, np.where(mask, h, low) if mask is not None else h, a.shape[1] / ppm, t, mask, 'colonial')
 
 
 def gable():
@@ -56,10 +63,10 @@ def gable():
     cv2.fillPoly(mask, [np.int32([(0, h), (w, h), (w * 0.4965, 0)])], 1)
     # The frame is pale: keep its light out of the relief.
     inside = cv2.erode(mask, np.ones((9, 9), np.uint8))
-    a = cv2.resize(cv2.inpaint(np.uint8(np.clip(a, 0, 255)), 1 - inside, 7, cv2.INPAINT_TELEA), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
-    mask = cv2.resize(mask, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)
-    colour = np.uint8(np.clip(seen(np.float32(a), 150, 112) * np.array([0.86, 1.03, 1.0]), 0, 255))
-    save('gable', 0.015 + risen(colour, 2 * ppm, (1.7, 5.2), 60, 0.045, 0.02), w / ppm, np.ones(mask.shape), mask, colour)
+    a = cv2.inpaint(np.uint8(a), 1 - inside, 7, cv2.INPAINT_TELEA)
+    paint('gable', a, 0.17, 1.3)
+    big = lambda q, k=cv2.INTER_CUBIC: cv2.resize(q, None, fx=2, fy=2, interpolation=k)
+    carve('gable', np.float32(big(a)), 2 * ppm, 0.015, 0.034, 0.24, 6, big(mask, cv2.INTER_NEAREST), 4.2)
 
 
 def band():
@@ -67,9 +74,11 @@ def band():
     ppm = 240
     a = flat([*pair, 'A48001S'], 8.87, 2.73, 5.52, 5.98, ppm)
     a = cv2.resize(np.float32(a), None, fx=1.6, fy=1.6, interpolation=cv2.INTER_CUBIC)
-    carve('band', a, 1.6 * ppm, 0.008, 0.042, 0.1, 1.5, grain=2.2)
+    paint('band', a, 0.15)
+    carve('band', a, 1.6 * ppm, 0.008, 0.032, 0.1, 1.5, grain=2.2)
     x = round(1.9 * 1.6 * ppm)
-    carve('band-short', a[:, x : x + round(2.3 * 1.6 * ppm)], 1.6 * ppm, 0.008, 0.042, 0.1, 1.5, grain=2.2)
+    paint('band-short', a[:, x : x + round(2.3 * 1.6 * ppm)], 0.15)
+    carve('band-short', a[:, x : x + round(2.3 * 1.6 * ppm)], 1.6 * ppm, 0.008, 0.032, 0.1, 1.5, grain=2.2)
 
 
 def lattice():
@@ -108,12 +117,17 @@ def door():
     a = flat(pair, 6.98, 4.66, 3.46, 4.42, ppm)
     # The canopy shades the upper half.
     a = a / np.maximum(blur(a.mean(2), 70), 5)[..., None] * 110
-    carve('tablet', more(a, 2), 480, 0.012, 0.065, 0.25, 2.4, grain=4)
+    paint('tablet', a, 0.075, 1.35, 1.1)
+    carve('tablet', more(a, 2), 480, 0.012, 0.03, 0.25, 4, grain=4)
     a = flat(pair, 6.62, 4.97, 3.07, 3.35, ppm)
+    paint('fret', a, 0.085, 1.2, green=True)
     carve('fret', more(a, 2), 480, 0.004, 0.04, 0.09, 1.8, grain=2.6)
     a = flat(pair, 4.45, 4.18, 0.88, 2.97, ppm)
+    paint('strip', a, 0.085, 1.2, green=True)
     carve('strip', more(a, 2), 480, 0.004, 0.04, 0.09, 1.8, grain=2.6)
-    carve('square', more(flat(pair, 7.38, 7.1, 3.06, 3.34, ppm), 2), 480, 0.004, 0.04, 0.09, 1.8, grain=2.6)
+    a = flat(pair, 7.38, 7.1, 3.06, 3.34, ppm)
+    paint('square', a, 0.085, 1.2, green=True)
+    carve('square', more(a, 2), 480, 0.004, 0.04, 0.09, 1.8, grain=2.6)
 
 
 def free(name, a, ppm, roof=None, deep=0.1, wide=0.05, plain=False):
@@ -139,7 +153,7 @@ def free(name, a, ppm, roof=None, deep=0.1, wide=0.05, plain=False):
     if plain:
         h = blur(h, 0.02 * ppm * k)
     for side, turn in ((name, 1), (name + '-right', -1)):
-        save(side, np.where(mask, h, 0.02)[:, ::turn], solid.shape[1] / ppm, (np.ones(mask.shape) if plain else up(t))[:, ::turn], mask[:, ::turn], colour[:, ::turn] if plain else None)
+        save(side, np.where(mask, h, 0.02)[:, ::turn], solid.shape[1] / ppm, (np.ones(mask.shape) if plain else up(t))[:, ::turn], mask[:, ::turn], 'colonial', colour[:, ::turn] if plain else None)
     print('  offset right', x0 / ppm, 'from the top', y0 / ppm, 'to', y1 / ppm)
 
 
