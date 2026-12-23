@@ -1656,6 +1656,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "A hall front like corrugated sheet, and burnt paving"
+      },
+      "A47122S": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 3.0,
+        "first": "Kerbs, eave and basin rim at blank white"
       }
     }
   }

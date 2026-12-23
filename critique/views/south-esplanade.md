@@ -3225,7 +3225,19 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2.5 · be
 7. The brackets cross clumsily in the corner of the roof
 8. The basin of the table is like white plastic
 
-**Next:** Pillar, kerbs, eave and pedestals are burnt to a flat white.
+**release 42, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2.5 · beauty 2
+
+1. Kerbs, eave and the rim of the basin still burn to blank white
+2. Shade is a cold, colourless grey under the canopy; in the photograph the lower part of the painting stands pale in the sun
+3. The bronzes are missing, and their plinths stand empty
+4. The gilt figure has smooth, waxy skin, with coarse, even specks of dirt
+5. The mosaic shows strong blue lozenges and white dashes; the photograph has outlined scales and a fine band
+6. The doors are brown slabs with straight bars, where the photograph has scrolled iron
+7. The paving repeats its dotted seams, the vase is matt like a sticker, and the hedge has large, pointed leaves
+
+**Next:** Kerbs, eave and the rim of the basin are still burnt white. The pillar and the paving have tone now.
 
 ## A45409S
 
