@@ -2125,9 +2125,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     }
   }
-  // Both plates resolve an uneven border with small warm flowers, breaking
-  // over the cornice in places. A45587S/88S and A47152S/53S show the roof
-  // border higher than those of the salons.
+  // An even border behind the coping, higher on the roof than on the salons.
+  // A45587S/88S and A47152S/53S.
   const planted = (sow: () => void) => within(new T.Matrix4().multiplyMatrices(hall.matrix, local), sow)
   const hedge = (y: number, z: number, w: number, roof = false) =>
     planted(() => terraceRow(0, y, z, w, { depth: 0.42, rise: roof ? 0.8 : 0.72 }))
@@ -2282,7 +2281,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   for (const side of [90, 180, 270]) group(0, 0, 0, side, () => wing(side))
   for (const side of [0, 90, 180, 270])
     group(0, 0, 0, side, () => {
-      hedge(9.65, 6.48, 13.15, true)
+      hedge(9.65, 6.48, 12.6, true)
     })
   // The coping projects 120 mm over each face. The glass sits back from
   // its surround, just in front of the continuous inner octagon.

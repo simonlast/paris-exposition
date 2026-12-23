@@ -33,6 +33,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - Pomone's glass over the door is traced, not drawn: change `tools/pomone_glass.py` and run it, never `src/pomoneGlass.json`. Its layers lie 1 mm apart, and closer ones flicker.
 - Pomone's gilded gate is raised from the plates by `tools/pomone_gate.py`. Other beaten or carved sheets in raking light can be read the same way.
 - Pomone's rooms are cut out of solid blocks by `insidePomone()`. It must stop short of cut corners, in the TypeScript and in the shader, or a dark slit opens in the wall. The skin of the stair towers ends 3.12 m from the axis: what the stairs need must stand further out than that.
+- Pomone's terraces and roof carry one close, almost level row of blunt-leaved plants with a few dull pink flowers. It stands back from the coping and nothing hangs over. A45587S in June and A47152S in September agree. `terraceRow` in `src/flowerBeds.ts`.
 - The band under Pomone's cornice is buff down to a zigzag, twelve waves to a wall with a low point at each corner (A47152S). The upper line swings half as far.
 - Pomone's stair towers: nothing may end at the same height as another part. The roof sheet of each step hides the rest, or they flicker from above.
 - `landscape.ts` plants avenue trees only where a visitor could walk. A new obstacle there deletes a tree and reshuffles the rest. `tests/life.test.mjs` checks it.

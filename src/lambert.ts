@@ -693,8 +693,8 @@ export function lambertPlanting() {
         const [a, b] = s > 0 ? [9.4, 13.4] : [-13.4, -9.4]
         geraniumBank([19.8, a], [21.35, b])
         darkThicket(s)
-        // A narrow column of climber on a post beside the low shafts, 3.4 m high.
-        leafyMound('darkSprig', [22.35, 0, s * 6.55], [0.42, 3.1, 0.42], 5 + s, { step: 0.15, long: 0.22, reach: 0.22, ground: soilAt })
+        // A narrow column of climber on a post beside the low shafts, 3.2 m high.
+        leafyMound('darkSprig', [22.35, 0, s * 6.55], [0.42, 2.95, 0.42], 5 + s, { step: 0.15, long: 0.22, reach: 0.22, ground: soilAt })
       }
       if (east) shrubs('pelargonium', [20.9, s * 5.8], [21.1, s * 9.8], 24, {
         size: 1.15,
