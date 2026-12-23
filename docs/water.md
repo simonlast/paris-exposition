@@ -11,7 +11,7 @@ The 1925 plates show small pools as almost black water that mirrors trees and wa
 
 ## How it works
 
-Within 38 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture. So the mirror is right from every side, and standing at a pool costs no drawing. The pictures are made one side every third frame while you walk, and all at once for a photograph. Two pools can have a mirror at a time.
+Within 38 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. The pictures are made one side every third frame while you walk, and all at once for a photograph. Two pools can have a mirror at a time.
 
 A second picture leaves out what stands within 2.9 m of the rim. The ray changes over to it when it passes behind an urn or a flower pot.
 
@@ -19,6 +19,7 @@ A second picture leaves out what stands within 2.9 m of the rim. The ray changes
 
 ## Traps
 
+- Judge the mirror close up along pillars and urns. Teeth there mean steps that are too long.
 - The picture knows only the first thing in each direction. What hides behind an urn comes from the second picture, and what hides behind that is stretched.
 - Plants that sway stand still in the mirror.
 - The bottom gets bright quickly in the sun. In the plates it is hardly there.

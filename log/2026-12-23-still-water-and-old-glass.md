@@ -10,7 +10,7 @@
 - Shop glass has shallow hollows, so the horizon and the lamps bend a little. It has dust in the corners, green edges and a paler sky, as in CNAM-XI-17.
 
 ## Did not work
-- Steps along the ray that grow with distance left teeth along columns. Even steps of the angle, with an exact crossing, do not.
+- Forty to seventy steps along the ray, however they were spaced: each missed something, and left teeth along pillars and a torn neck on an urn. Now a small map of the nearest thing in every block lets the ray stride through empty air and step finely only near things.
 - One picture alone: whatever stood behind an urn at the rim was stretched across the water. Hence the second picture without the rim.
 - Leaving out only what stands within 1.8 m of the rim cut a plinth in half. It takes 2.9 m.
 - A bottom in the brown of the plates' paving. In the sun it shone.

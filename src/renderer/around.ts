@@ -19,15 +19,25 @@ const wide = 4096,
   rest = 512,
   // It reaches only this high, because the rim's own things stand low.
   brow = 0.61,
-  tall = high + rest
+  // Under both lies a small map of each: how near the nearest thing is in every block.
+  block = 16,
+  map = high / block,
+  tall = high + rest + map
 // The picture runs from a little below the horizon to straight up. Its rows lie closest
 // just over the horizon, where a pool looks from most places.
 const lowest = -0.35,
   bend = 1.5
 // Metres above the water from which the pictures are taken.
 const lift = 0.3
-// Steps along a mirrored ray.
-const paces = 40
+// A mirrored ray strides over the small map, and only where something may stand in its way
+// takes short steps. So it misses nothing narrow. In radians, seen from the seat.
+const stride = 0.035,
+  strides = 90,
+  short = 16,
+  // Texels by which the small map looks past the edge of each block.
+  beyond = 12
+// Things lower than this over the seat's own water are its rim, and no ray meets them.
+const kerb = 0.1
 const near = 0.04,
   far = 3000,
   side = 1536
@@ -134,8 +144,14 @@ export const aroundGLSL = `
   vec3 aroundLight(vec3 d,int slot,int layer){
     float rows=layer==0?${high}.:${rest}.;
     vec2 p=aroundPlace(d,layer==0?${f(zenith)}:${f(brow)});
-    p.y=(clamp(p.y*rows,.5,rows-.5)+float(slot*${tall}+layer*${high}))/${slots * tall}.;
-    return textureLod(around,p,0.).rgb;
+    // Four looks close together, as even still water softens what it mirrors.
+    vec3 sum=vec3(0.);
+    for(int k=0;k<4;k++){
+      vec2 o=vec2(k<2?-.8:.8,k==0||k==3?-.8:.8)*mat2(.89,.45,-.45,.89);
+      float y=(clamp(p.y*rows+o.y,.5,rows-.5)+float(slot*${tall}+layer*${high}))/${slots * tall}.;
+      sum+=textureLod(around,vec2(p.x+o.x/${wide}.,y),0.).rgb;
+    }
+    return .25*sum;
   }
   // Whether a point is still in front of everything. The water itself and its leaves lie
   // in the picture too, but no ray meets them.
@@ -150,6 +166,12 @@ export const aroundGLSL = `
     }
     return hi;
   }
+  // Nothing in this direction, nor close to it, stands nearer than this.
+  float aroundNear(vec3 d,int slot,int layer){
+    ivec2 k=ivec2(aroundPlace(d,layer==0?${f(zenith)}:${f(brow)})*vec2(${wide / block}.,layer==0?${high / block}.:${rest / block}.));
+    k.x=k.x%${wide / block}+layer*${wide / block};
+    return texelFetch(around,ivec2(k.x,min(k.y,layer==0?${high / block - 1}:${rest / block - 1})+slot*${tall}+${high + rest}),0).r;
+  }
   float poolAround(vec3 at,vec3 ray,out vec3 seen){
     seen=vec3(0.);
     int slot=-1;
@@ -160,27 +182,35 @@ export const aroundGLSL = `
     if(slot<0) return 0.;
     vec3 from=at-aroundFrom[slot].xyz;
     // Some basins are drawn as a window at the rim, with the water lower down.
-    float floorAt=max(from.y,${f(-lift)})+.03;
-    // Even steps as seen from where the picture was taken, so that nothing narrow is
-    // stepped over, near or far.
-    float off=length(from),sweep=acos(clamp(dot(from,ray)/off,-1.,1.)),before=0.;
-    vec3 look=ray; int layer=0; bool met=false;
-    for(int i=1;i<${paces};i++){
-      float turned=sweep*float(i)/${paces}.,t=off*sin(turned)/max(1e-4,sin(sweep-turned));
-      vec3 q=from+ray*t; float l=length(q);
-      if(!aroundClear(q,l,aroundFar(q/l,slot,layer),floorAt)){
-        float hit=aroundCross(from,ray,before,t,slot,layer,floorAt);
-        vec3 h=from+ray*hit; float far=length(h),s=aroundFar(h/far,slot,layer);
-        // Things farther off, and leaves overhead, hide next to nothing that matters.
-        met=layer==1||far-s<.02+.012*far||s>9.||h.y/far>${f(Math.sin(brow - 0.03))};
-        if(met){ look=h/far; break; }
-        // It only passes behind something. Go on in the picture without the rim.
-        layer=1;
-        if(!aroundClear(q,l,aroundFar(q/l,slot,1),floorAt)){
-          met=true; look=normalize(from+ray*aroundCross(from,ray,before,t,slot,1,floorAt)); break;
+    float floorAt=max(from.y,${f(-lift)})+${f(kerb)};
+    float off=length(from),sweep=acos(clamp(dot(from,ray)/off,-1.,1.)),before=0.,gone=off;
+    // Even strides as seen from where the picture was taken.
+    float turns=clamp(ceil(sweep/${f(stride)}),8.,${strides}.);
+    vec3 look=ray; int layer=0; bool met=false,hidden=false;
+    for(int i=1;i<${strides}&&!met;i++){
+      if(float(i)>=turns) break;
+      float last=sweep*(float(i)-1.)/turns,turned=sweep*float(i)/turns;
+      float mid=.5*(last+turned),end=off*sin(turned)/max(1e-4,sin(sweep-turned)),reach=length(from+ray*end);
+      vec3 aim=normalize(from+ray*(off*sin(mid)/max(1e-4,sin(sweep-mid))));
+      if(max(gone,reach)<aroundNear(aim,slot,layer)){ hidden=false; before=end; gone=reach; continue; }
+      for(int j=1;j<=${short}&&!met;j++){
+        float a=mix(last,turned,float(j)/${short}.),t=off*sin(a)/max(1e-4,sin(sweep-a));
+        vec3 q=from+ray*t; float l=length(q);
+        // At most twice: in the whole picture, then in the one without the rim.
+        for(int k=0;k<2;k++){
+          if(aroundClear(q,l,aroundFar(q/l,slot,layer),floorAt)){ hidden=false; break; }
+          if(hidden) break;
+          vec3 h=from+ray*aroundCross(from,ray,before,t,slot,layer,floorAt);
+          float far=length(h),s=aroundFar(h/far,slot,layer);
+          if(far-s<.02+.012*far){ met=true; look=h/far; break; }
+          // It passes behind something. Close to the rim the second picture knows what is
+          // there. Farther off the ray goes on, unseen, until it comes out again.
+          if(layer==1||s>9.||h.y/far>${f(Math.sin(brow - 0.03))}){ hidden=true; break; }
+          layer=1;
         }
+        before=t;
       }
-      before=t;
+      gone=reach;
     }
     // Farther off than the last step the ray turns so little that it closes in by itself.
     if(!met&&ray.y>${f(Math.sin(brow - 0.03))}) layer=0;
@@ -226,6 +256,33 @@ const sheet = new T.Mesh(
   }),
 )
 sheet.frustumCulled = false
+
+// Works out the small map from the two pictures above it, and copies it under them.
+const survey = new T.ShaderMaterial({
+  name: 'round picture in blocks',
+  depthTest: false,
+  depthWrite: false,
+  uniforms: { picture: { value: null }, slot: { value: 0 }, copy: { value: 0 } },
+  vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `uniform sampler2D picture;uniform int slot,copy;
+    void main(){
+      ivec2 k=ivec2(gl_FragCoord.xy);
+      if(copy==1){ gl_FragColor=texelFetch(picture,ivec2(k.x,k.y%${tall}-${high + rest}),0); return; }
+      int layer=k.x/${wide / block},rows=layer==0?${high}:${rest};
+      ivec2 first=ivec2(k.x%${wide / block},k.y)*${block}-${beyond};
+      float least=60000.,crown=layer==0?${f(zenith)}:${f(brow)};
+      if(k.y*${block}<rows) for(int j=0;j<${block + 2 * beyond};j++){
+        int y=first.y+j; if(y<0||y>=rows) continue;
+        float rise=${f(lowest)}+(crown-(${f(lowest)}))*pow((float(y)+.5)/float(rows),${f(bend)});
+        if(rise<${f(lowest)}+.01) continue;
+        for(int i=0;i<${block + 2 * beyond};i++){
+          float s=texelFetch(picture,ivec2((first.x+i+${wide})%${wide},y+slot*${tall}+layer*${high}),0).a;
+          if(sin(rise)*s>=${f(kerb - lift)}) least=min(least,s);
+        }
+      }
+      gl_FragColor=vec4(least);
+    }`,
+})
 
 // All of the fair counts as in view, at the detail that an eye with an open lens needs.
 const everywhere = new T.Frustum()
@@ -344,6 +401,35 @@ export function poolPictures(scene: T.Scene) {
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
     aroundUniforms.around.value = store.texture
+    if (own.sides === sides) drawMap(renderer, slot)
+  }
+
+  function drawMap(renderer: T.WebGLRenderer, slot: number) {
+    const small = new T.WebGLRenderTarget((2 * wide) / block, map, {
+      type: T.HalfFloatType,
+      depthBuffer: false,
+      minFilter: T.NearestFilter,
+      magFilter: T.NearestFilter,
+    })
+    const quad = new T.Mesh(sheet.geometry, survey)
+    quad.frustumCulled = false
+    const clears = renderer.autoClear
+    renderer.autoClear = false
+    survey.uniforms.picture.value = store!.texture
+    survey.uniforms.slot.value = slot
+    survey.uniforms.copy.value = 0
+    renderer.setRenderTarget(small)
+    renderer.render(quad, cameras[0])
+    survey.uniforms.picture.value = small.texture
+    survey.uniforms.copy.value = 1
+    store!.viewport.set(0, slot * tall + high + rest, small.width, map)
+    store!.scissor.copy(store!.viewport)
+    renderer.setRenderTarget(store!)
+    renderer.render(quad, cameras[0])
+    renderer.setRenderTarget(null)
+    renderer.autoClear = clears
+    survey.uniforms.picture.value = null
+    small.dispose()
   }
 
   return {
