@@ -423,6 +423,9 @@ export function contactPass() {
     wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
     // Out of doors it follows where one looks: a little wider towards deep shade.
     if(walk>0.)wanted=max(wanted,outside.x*clamp(sqrt(.16/exp(sum.x/sum.y)),1.,outside.y));
+    // Where sunlit paving fills the view, as from the air, the eye closes until the
+    // road keeps its colour.
+    if(walk>0.)wanted*=clamp(sqrt(.33/exp(sum.x/sum.y)),.6,1.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
@@ -489,13 +492,8 @@ export function contactPass() {
     uniforms.recession.value = walk ? risen(camera.position.y) : 0
     uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
     uniforms.eye.value.copy(camera.position)
-    // From the air the subject is crowns and shaded roofs, no longer pale stone and
-    // sky, and a photographer would open up for them.
-    // Higher still the haze lightens the picture by itself.
-    const { y } = camera.position
-    const above = walk
-      ? 0.9 * T.MathUtils.smoothstep(y, 20, 120) - 0.5 * T.MathUtils.smoothstep(y, 130, 330)
-      : 0
+    // Higher up the haze lightens the picture by itself.
+    const above = walk ? -0.35 * T.MathUtils.smoothstep(camera.position.y, 130, 330) : 0
     uniforms.gain.value = 2 ** (ev + above)
     const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
     iris.material.uniforms.outside.value.set(2 ** open, 2 ** glance)

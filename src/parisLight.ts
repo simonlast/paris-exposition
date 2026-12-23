@@ -420,6 +420,18 @@ function exposure(id: string): {
       return { sun: paris(262, 9.9), haze: 0.35, strength: 4.8, sky: 0.95, environment: 0.85 }
     case 'A46723S':
       return { sun: paris(258, 14.5), haze: 0.7, strength: 3, sky: 0.86, environment: 0.7 }
+    // The ring of the Alpes-Maritimes. The faces of the pier and pillars towards the
+    // right are lit, and the right jamb of the niche throws its shadow to the left.
+    case 'A45538':
+    case 'A45539':
+      return { sun: paris(180, 10.5), haze: 0.1, strength: 4.9, sky: 0.6, environment: 0.62 }
+    case 'A46198':
+      return { sun: paris(180, 11), haze: 0.05, strength: 4.9, sky: 0.45, environment: 0.5 }
+    // Limoges under a bright, even sky, without a shadow anywhere.
+    case 'A45563S':
+      return { sun: paris(180, 11.5), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
+    case 'A47895S':
+      return { sun: paris(290, 11.5), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     case 'A45551':
       return { sun: paris(169, 10.8), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'A45506':
