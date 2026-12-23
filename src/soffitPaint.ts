@@ -2,7 +2,8 @@ import { Pictures } from './renderer/pictures.ts'
 import * as T from 'three'
 import pigmentURL from './soffitPaint.webp?url'
 
-export const soffitRed = 0x956b5c
+// Dull and brown beside its beams in A45530. It has the finish of the beams.
+export const soffitRed = 0xa09289
 
 // The panel itself, averaged from its four castings in A45530 by tools/soffit.py.
 // Its shape is a mesh, in src/soffitBoard.ts.

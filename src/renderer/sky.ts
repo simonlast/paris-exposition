@@ -95,14 +95,25 @@ export const skyRadiance = `
    }
    vec3 skyRadiance(vec3 d,float level){
      float cosine=clamp(dot(d,solarDirection),0.,1.);
-     float cover=smoothstep(.03,.4,cloudCover);
      vec3 sky=skyScan(d,registration.xy,1.,level);
      float disk=1.-smoothstep(.0034,.0059,length(d-solarDirection));
      // Haze scatters forward, so the sky brightens over many degrees.
      sky+=vec3(1.,.80,.52)*(.42*pow(cosine,420.)+.30*pow(cosine,60.)+.12*pow(cosine,12.))+vec3(1.,.93,.80)*disk*60.;
+     // The sunny plates show a pale sky that darkens evenly upwards, with soft
+     // cloud in some (A45494, A45499S). Thin haze whitens the blue and hides
+     // cloud by degrees. A closed grey sky takes over only on a dull day.
+     float veil=.7*smoothstep(0.,.6,cloudCover),dull=smoothstep(.76,.92,cloudCover);
      // Dust reddens a low sun in the morning plates.
      vec3 dust=mix(vec3(1.),vec3(1.24,1.086,.907),smoothstep(.75,.98,solarDirection.x));
-     sky=mix(sky,skyScan(d,registration.zw,-1.,level)*dust,cover);
+     if(veil>0.){
+       vec3 thin=mix(vec3(.74,.755,.79),vec3(.37,.40,.455),max(0.,d.y))*dust;
+       // Haze is brightest towards the sun, and drowns the dark undersides there.
+       float ahead=cosine*cosine;
+       thin*=1.+.5*ahead; veil+=(1.-veil)*.5*ahead*veil;
+       sky=mix(sky,vec3(dot(sky,vec3(.2126,.7152,.0722))),.45*min(1.,2.*veil));
+       sky=mix(sky,thin,veil);
+     }
+     if(dull>0.) sky=mix(sky,skyScan(d,registration.zw,-1.,level)*dust*vec3(.83,.80,.75),dull);
      vec3 horizon=horizonLight(d);
      sky=mix(horizon,sky,smoothstep(.0,.17,d.y));
      return sky;
@@ -180,7 +191,8 @@ export function skyDome(
 ) {
   // A printer burns in the sky of a photograph so that its walls stay the
   // brightest thing. Only the visible dome dims, not the light it gives.
-  const held = { value: 1 }
+  // The haze before far things dims with it, or they would glow against it.
+  const held = air.uniforms.skyHeld
   const uniforms = { ...chart, ...air.uniforms, held }
   const panorama = chart.panorama.value
   const dome = new T.Mesh(

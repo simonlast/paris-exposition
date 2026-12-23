@@ -137,9 +137,9 @@ Two photographs, both link only: [Maciet 309-20-39](https://dr.madparis.fr/IMG/j
 
 ## Impressions Paul Dumas
 
-One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display, `tools/storefront/dumas_prints.py` the two prints and `tools/storefront/dumas_trace.py` the outlines of the flowered one.
+One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display, `tools/storefront/dumas_prints.py` the two prints and `tools/storefront/dumas_roses.py` every bloom of the flowered one.
 
-- Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the drawing of the flowered print (six parts in seven of it, the rest is hidden in every repeat), the leaded door with its lever, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning, and the metal of the sign with the middle of 4,448 bumps (`tools/storefront/dumas_sheet.py`).
+- Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the kind, place and size of the blooms in the flowered print (two thirds of the repeat, the rest is hidden behind a skirt; petals, small leaves and stalks are inferred), the leaded door with its lever, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning, and the metal of the sign with the middle of 4,448 bumps (`tools/storefront/dumas_sheet.py`).
 - Partly: the dark gown at the right, the speckled cloth, the dark skirt and the table inside.
 - Inferred: all colours, everything seen from behind, the bumps of the sign where letters, bars or the awning hide them.
 

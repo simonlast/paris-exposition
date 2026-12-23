@@ -20,7 +20,6 @@ export function takePanes(mesh: T.Mesh): T.Matrix4[] {
   mesh.updateWorldMatrix(true, false)
   const quads: Quad[] = []
   const kept: number[] = []
-  const paint = g.attributes.color
   for (let i = 0; i < index.count; i += 6) {
     const [a, b, c, a2, c2, d] = [0, 1, 2, 3, 4, 5].map((k) => index.getX(i + k))
     const corners = [a, b, c, d].map((k) =>
@@ -28,8 +27,6 @@ export function takePanes(mesh: T.Mesh): T.Matrix4[] {
     )
     const leaves = () => {
       if (a !== a2 || c !== c2) return false
-      // Strongly green sheets stand for the great windows among trees.
-      if (paint && paint.getY(a) - paint.getX(a) > 0.1) return false
       across.subVectors(corners[1], corners[0])
       up.subVectors(corners[3], corners[0])
       if (Math.min(across.length(), up.length()) < small) return false

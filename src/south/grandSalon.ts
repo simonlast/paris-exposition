@@ -358,7 +358,13 @@ function vault() {
 // Plain backs behind the silk and over the dome, which keep the sun out.
 const shell = () =>
   fuse(
-    curve(-opening.edge, opening.edge, -0.05, cornice, -0.2, white, 60),
+    // Open behind the three windows, or no day comes in through the nets.
+    ...[
+      [-opening.edge, -windows.side - windows.wide],
+      [-windows.side + windows.wide, -windows.half],
+      [windows.half, windows.side - windows.wide],
+      [windows.side + windows.wide, opening.edge],
+    ].map(([from, to]) => curve(from, to, -0.05, cornice, -0.2, white, 15)),
     curve(opening.edge, 360 - opening.edge, frieze + 0.03, cornice, -0.2, white, 20),
     sheet(
       60,

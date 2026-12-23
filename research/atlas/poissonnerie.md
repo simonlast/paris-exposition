@@ -21,7 +21,7 @@ The cameras of the first two are solved. Their sight lines meet on both edges of
 | Canopy | hangs over by 0.58, 2.75 to 2.91 high |
 | Glass roof | 2.42 by 1.35, knee at 3.29, ridge at 3.57 |
 
-The two cameras differ by about 5 per cent in the heights. The scene follows A47987S and leans a little to A47996S.
+The two cameras differ by about 5 per cent in the heights. The scene follows A47987S and leans a little to A47996S. That difference came from the camera of A47996S. Solved again with the town hall it stands at 1.7 m, not 2.5, and the hood there is lower ([town hall](mairie.md)).
 
 ## Inferred
 

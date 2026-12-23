@@ -24,6 +24,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - A pale oak table stands under the March painting (A73293) and another across from it (A45684S). Only one end shows, so their length and depth are inferred.
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
 - No photograph shows a door leaf in the Belgian openings, only darkness.
+- The stand for visits of Paris, with T C R P up its mast, stands south of Belgium (`src/cours/visitStand.ts`, [how](../../log/2026-12-23-visits-of-paris-stand.md)). It follows Belgium's frame.
 - The Place de la Concorde is `src/backdrop/concordeSquare.ts`. Its lamps, balustrades and columns are placed from A-144_0005, its pavilions and towns from Blancard's photographs of about 1890. It is made to be seen from the gate, not walked round ([how](../../log/2026-12-22-concorde-square.md)).
 - Belgium's size is settled: 15.5 m across the wings, the tower 12.3 m wide with its front 29.3 m behind the portal, right against the block before it. A47136S, plates 85 and 86 of La Construction moderne, A-144_0025 and plan VII were solved together ([log](../../log/2026-12-23-belgium-true-size.md)). It is drawn in the units of A47136S and set to metres by `inMetres` in `belgium.ts`. Do not size it from one photograph again.
 - The Japanese house stands within half a metre of plan VII (fence, gate, walls), so it need not move 10 m north, as an earlier note said. Open: in A46150S the Belgian tower shows 40 pixels of 960 too far left. A fit with the tower as a mark wants a lens of 31 to 33 degrees instead of 28.6, and the house 1.7 m behind its fence instead of 5 m. That contradicts the plan, so it needs a third view before anything moves.
@@ -64,5 +65,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: A45684S shows a painted garland beside the doors.
+- Belgium is too wide: 21.8 m across the steps, against 14.9 m on plan VII and about 16 m from the air. When it is rebuilt, refit A47136S and set `visitStand` in `src/model.ts` to its true place, (39.7, -114.6), and to scale 1.
+- The second stand on plan VII, 2 m east of the visits stand, has no photograph and is left out.
 - Belgium: the statue that stood at the entrance, and the carving in the small openings below the frieze, which A48040S and A48041S show about 100 pixels wide.
 - Kuna’s marble in the Polish court is cast from A45678S since 22 December 2026; her back is inferred ([log](../../log/2026-12-22-kuna-rytm.md)). The triton by the Swedish basin is cast from three plates since 22 December 2026; his back is inferred ([log](../../log/2026-12-22-sweden-triton.md)). The figures over the Swedish door are stand-ins.

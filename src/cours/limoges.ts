@@ -879,9 +879,9 @@ export function limogesGarden() {
     const profile: P[] = []
     for (let i = 0; i <= 9; i++) {
       const a = (i / 9) * Math.PI
-      profile.push([0.33 * Math.sin(a) ** 0.8, 1.36 - 0.25 * Math.cos(a)])
+      profile.push([0.34 * Math.sin(a) ** 0.8, 1.5 - 0.29 * Math.cos(a)])
     }
-    shorn(u, 0.04, v, profile, 0.25, true)
+    shorn(u, 0.04, v, profile, 0.05, 'baySprig')
   }
   // Low leaves round the foot of the peacock, and four chairs left in a row. A47895S.
   for (let i = 0; i < 6; i++) {

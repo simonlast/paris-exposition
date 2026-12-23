@@ -14,7 +14,7 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { upperHall } from './belgianCrown.ts'
 import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
@@ -31,11 +31,14 @@ type Look = {
   roughness: number
   metalness: number
   weather: number
+  // Heights over the back of a relief, in metres, between which the hollow tone gives way to
+  // the colour of its figures. For panels whose ground is dark between figures.
+  ground?: [number, number]
   runs?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
   // Painted another colour below this height, in metres.
-  low?: { under: number; colour: number }
+  low?: { under: number; colour: number; hollow?: number }
 }
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
@@ -91,6 +94,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.8,
   },
+  // The clay of the Dutch panels, between its sunlit face in A46154 and its shaded one in A45489.
+  terracotta: {
+    colour: 0xbfa287,
+    bloom: 0xc9ae95,
+    hollow: 0x8a6c55,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0,
+  },
   // Limestone of the Petit Palais after 25 years of coal smoke.
   sooty: {
     colour: 0x969084,
@@ -123,9 +135,10 @@ export const stuffs = {
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
-    colour: 0xb3b0a5,
-    bloom: 0xbdbab0,
-    hollow: 0x3b3a34,
+    colour: 0xaeb1b2,
+    bloom: 0xb8bcbf,
+    hollow: 0x64666a,
+    ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,
     weather: 0.4,
@@ -187,6 +200,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.3,
   },
+  // Carved oak, gilt and painted, a little rubbed.
+  turnerGilt: {
+    colour: 0x8d7a55,
+    bloom: 0xc9b98f,
+    hollow: 0x1c1b1c,
+    roughness: 0.46,
+    metalness: 0.12,
+    weather: 0.05,
+    painted: true,
+  },
   // Glazed tiles of the Maison de Tous, with the figures in ochre render.
   tousTile: {
     colour: 0x6f6d80,
@@ -247,12 +270,12 @@ export const stuffs = {
   arcadePlaster: {
     colour: 0xb7b09c,
     bloom: 0xc3bdac,
-    hollow: 0x968a6e,
+    hollow: 0x665a40,
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
-    // The panel below the bunch is yellower than the bunch and about as light (A45572S).
-    low: { under: 2, colour: 0xbda671 },
+    // Cream over gold in the panel below: the gold shows in every hollow (A47099 enlarged, A45572S).
+    low: { under: 2, colour: 0xc6bb97, hollow: 0x7d5f2e },
   },
   // Cream paint with old gold left in the hollows.
   gilt: {
@@ -368,11 +391,13 @@ export type Site = {
   reach?: number
 }
 // Casts with name-tone.webp: Janniot's and Bernard's from the photograph's own light and
-// shade (tools/sculpture/plate.py, tools/bernard), the others from years outdoors (plate/patina.py).
+// shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
 export const toned = new Set<string>([
   'bernard-left',
   'bernard-middle',
   'bernard-right',
+  'classe-seven-left',
+  'classe-seven-right',
   'janniot-goujon',
   'nympheas-girl',
   'dejean-accueil',
@@ -469,8 +494,33 @@ const dancers = ([
     }
   }),
 )
+// The two white slabs beside the door of class 7 (tools/class_seven_relief.py). No plate shows
+// the wall across the court, whose slabs stay plain.
+const slabs = (['left', 'right'] as const).map((side): Site => ({
+  name: 'Decorators’ court · Carved slab, ' + side,
+  cast: 'classe-seven-' + side,
+  stuff: 'limestone',
+  x: decorators.middle + decorators.carved[side],
+  y: decorators.carved.foot,
+  z: decorators.north - decorators.carved.sunk,
+  facing: 0,
+  reach: 45,
+}))
 const placed: Site[] = [
   ...dancers,
+  ...slabs,
+  // The arms of Elizabeth I, carved by Laurence Turner, over the way from the British hall of
+  // honour to the gallery (A47908). Its board is in britishRooms.ts.
+  {
+    name: 'Britain · Arms of Elizabeth I',
+    cast: 'elizabeth-arms',
+    stuff: 'turnerGilt',
+    x: -39.413,
+    y: 5.155,
+    z: -88.964,
+    facing: 95.71,
+    reach: 40,
+  },
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.
@@ -638,6 +688,7 @@ const placed: Site[] = [
   ...hallCasts(),
   ...nicheStatues(),
   ...courtFigures(),
+  ...dutchPanels(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
     return {
@@ -882,6 +933,22 @@ function courtFigures(): Site[] {
     facing,
     scale,
     reach: 45,
+  }))
+}
+
+// The terracottas either side of « Le Poète », A46154 and A47175S.
+function dutchPanels(): Site[] {
+  const { x, scale, face, panels, foot } = dutchEnd
+  return ['west', 'east'].map((side, i) => ({
+    name: 'Pays-Bas · ' + side + ' panel',
+    cast: 'dutch-' + side,
+    stuff: 'terracotta',
+    x: line.west.post + x + panels[i] * scale,
+    y: foot * scale,
+    z: line.west.start + 3 * pitch + face + 0.009 * scale,
+    facing: 0,
+    scale,
+    reach: 40,
   }))
 }
 

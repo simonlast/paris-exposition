@@ -199,7 +199,7 @@ export function contactPass() {
      open+=textureLod(zBuffer,st+pixels*(vec2(i&1,i>>1)*2.-1.),0.).x>=1.?.25:0.;
     float core=90.*exp(-away*away/1.4)*mix(.06,1.,open);
     float skirt=150./pow(1.+away*away/3.,1.7)*lash;
-    float veil=.42/(1.+away*away/130.);
+    float veil=.14/(1.+away*away/130.);
     return glare.x*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
    }
    // The same film for the walk and the photographs. Around the tone that stays put,
@@ -214,7 +214,9 @@ export function contactPass() {
     float lift=pow(1.+foot*foot,.5*(deep-${look.slope.toFixed(3)}));
     c=.5*c*pow(dim,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
     c*=lift;
-    c=mix(c,knee+(1.-knee)*(1.-exp((knee-c)/(1.-knee))),step(knee,c));
+    // A long shoulder: what is four times as bright as pale stone still shows its grain.
+    vec3 over=max(c-knee,0.)/(1.-knee);
+    c=min(c,knee)+(1.-knee)*over*pow(1.+pow(over,vec3(1.2)),vec3(-1./1.2));
     return mix(vec3(dot(c,grey)),c,${look.colour.toFixed(3)});
    }
    void main(){
@@ -453,6 +455,9 @@ export function contactPass() {
   const white = [
     { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 5 },
     { at: [23.16, 467.31], size: [15, 15], reach: 3 },
+    // Ruhlmann's round salon has grey silk on its walls, and its three windows were
+    // enough for the photographs of 1925 to show every chair.
+    { at: [-26.26, 314.75], size: [8.3, 8.5], reach: 3 },
   ]
   function eyeRange({ x, y, z }: T.Vector3) {
     const room = white.find(
@@ -513,8 +518,8 @@ export function contactPass() {
     iris.material.uniforms.outside.value.set(
       2 ** open,
       2 ** (glance + 0.8 * under),
-      0.5 + 0.5 * under,
-      0.16 + 0.24 * under,
+      0.5 + 1.5 * under,
+      0.16 + 0.17 * under,
     )
     uniforms.tone.value.set(
       ...(balance.map((v) => v * look.exposure) as [number, number, number]),

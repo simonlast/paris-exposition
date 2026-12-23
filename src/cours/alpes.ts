@@ -1421,38 +1421,37 @@ export function alpesGarden() {
   for (const [i, [x, z, way]] of pillarPairs.entries()) {
     for (const s of [-1, 1]) {
       const [u, v] = [x + s * apart * Math.cos(way * rad), z + s * apart * Math.sin(way * rad)]
-      // Roses on thin canes, with a few strands of ivy. The red shows between them.
-      for (let k = 0; k < 9; k++) {
-        const t = 6.3 * r()
+      // Roses on thin canes, few of them still in flower. The red shows between them.
+      const side = 6.3 * r()
+      for (let k = 0; k < 14; k++) {
+        // They wrap the shaft, one side higher than the other.
+        const t = side + (k < 6 ? 6.3 * r() : 3.6 * (r() - 0.5))
         canes.push({
           x: u + 0.15 * Math.cos(t),
-          y: terrace + (k < 5 ? 0 : 0.6 + 0.5 * r()),
+          y: terrace + (k < 6 ? 0.05 : 0.4 + 0.75 * r()),
           z: v + 0.15 * Math.sin(t),
-          size: 0.6 + 0.3 * r(),
-          height: 0.85 + 0.35 * r(),
+          size: 0.68 + 0.3 * r(),
+          height: 0.75 + 0.35 * r(),
           turn: 6.3 * r(),
-          colour: [0xd98f9c, 0xe3b0b2, 0xcf7c8e][Math.floor(3 * r())],
+          colour: [0xdca3ab, 0xe6bcbd, 0xd4909c][Math.floor(3 * r())],
         })
       }
-      const t = 360 * r()
       // Beside the pool dark leaves wrap the pillars up to the beam (A46198).
-      const dense = i >= ring.length
-      for (let k = 0; k < (dense ? 4 : 1); k++)
-        group(u, 0, v, t + 90 * k, () =>
-          climber(0, terrace, 0.13, 0.3, dense ? 2.3 + 0.35 * r() : 1.5 + 0.7 * r(), dense ? 0.9 : 0.25),
-        )
+      if (i >= ring.length)
+        for (let k = 0; k < 4; k++)
+          group(u, 0, v, 90 * k + 360 * r(), () => climber(0, terrace, 0.13, 0.3, 2.3 + 0.35 * r(), 0.9))
     }
     const [c, q] = [0.55 * Math.cos(way * rad), 0.55 * Math.sin(way * rad)]
     // Low pink flowers round the foot, on both sides of a clipped ball.
     const colours = [0xc98f9f, 0xb8788c, 0xd9b3b4]
-    thicket('bedding', [x - c, z - q], [x + c, z + q], 12, {
+    thicket('bedding', [x - c, z - q], [x + c, z + q], 18, {
       y: terrace,
-      size: 0.42,
+      size: 0.5,
       depth: 0.75,
       colours,
     })
     thicket('ivyGreen', [x - c, z - q], [x + c, z + q], 4, { y: terrace, size: 0.42, depth: 0.7 })
-    if (i % 2) ball(x, z, terrace + 0.05, 0.62)
+    if (i % 2 === 0) ball(x, z, terrace + 0.05, 0.62)
   }
   grow('caneRose', canes)
   // Grass has grown in the joints of the paving.
@@ -1462,7 +1461,7 @@ export function alpesGarden() {
       const [a, b] = [u + 0.26 * r(), v + 0.26 * r()]
       if (r() < 0.72 && alpesHeight(a, b) === terrace && !alpesHit(a, b, 0.02)) turf.push([a, b])
     }
-  blades(turf, () => terrace - 0.045, true, 0.8)
+  blades(turf, () => terrace - 0.055, true, 0.72)
   // The urn overflows. A loose green heap with a few dull pink heads stands above the rim.
   const up: Seedling[] = [],
     over: Seedling[] = []
@@ -1531,11 +1530,11 @@ export function alpesGarden() {
       depth: 0.24,
     })
   }
-  // Ivy on the trunk within the paving.
+  // A few thin strands of ivy on the trunk within the paving. Its outline shows.
   const [tx, tz] = alpes.trees[1]
-  for (let k = 0; k < 5; k++)
-    group(tx, 0, tz, k * 72 + 15 * r(), () => climber(0, terrace, 0.15, 0.3, 1.3 + 0.7 * r(), 0.4))
-  thicket('foliage', [tx - 0.2, tz], [tx + 0.2, tz], 5, { y: terrace, size: 0.3, depth: 0.4 })
+  for (let k = 0; k < 2; k++)
+    group(tx, 0, tz, k * 150 + 40 * r(), () => climber(0, terrace, 0.27, 0.1, 1 + 0.9 * r(), 0))
+  thicket('foliage', [tx - 0.3, tz], [tx + 0.3, tz], 6, { y: terrace, size: 0.3, depth: 0.6 })
   // Oleanders beside the house and in the corners of the terrace, on the plan.
   thicket('laurel', [-16.85, -22], [-16.95, -9], 19, { size: 1.5, depth: 0.5, uneven: 0.4 })
   thicket('oleander', [-16.9, -8.4], [-17.15, -3], 5, { size: 0.86, depth: 0.5, uneven: 0.12 })

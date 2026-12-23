@@ -1,0 +1,75 @@
+// Measures of the Pavillon de la Ville de Paris (R38 on plan VI) by Bouvard and his colleagues.
+// The plan gives every wall and opening. Heights come from A47657S, A47658S, A45409S and
+// A45410S, whose cameras were solved on it. x runs along the front to the east, z out of the
+// front towards the river, and 0 is the middle of the portal. Lengths are metres.
+// See docs/places/ville-de-paris.md.
+export type Point = readonly [x: number, z: number]
+export const origin = { x: 208.9, z: -214.55, bearing: 22.1 }
+
+export const eave = 7.2
+export const attic = 8.55
+export const level = { sill: 0.5, plinth: 1.35, belt: 4.85, marble: 5.45 }
+// Half the outline from the portal to the back. The other half mirrors it.
+export const east: Point[] = [
+  [5.6, -0.9], [8.0, 1.7], [34.6, 1.7], [34.6, -0.5], [35.3, -0.5], [38.7, -3.9], [38.7, -7.9], [35.3, -11.3], [34.6, -11.3], [34.6, -13.3],
+]
+export const outline: Point[] = [...east.map(([x, z]): Point => [-x, z]).reverse(), ...east]
+// An opening has eight corners: half its width, its head and the cut of the head.
+export const opening = { half: 1.0, head: 5.55, cut: 0.42 }
+export const front = { windows: [14.9, 21.05, 27.65], reliefs: [10.1, 32.4], bays: [[8.35, 11.7], [30.6, 34.6]] } as const
+export const portal = { half: 5.6, front: -0.35, cornice: 11.75, top: 12.55, attic: 13.95, back: -13.3 }
+export const door = { half: 1.58, sill: 0.64, head: 6.25, cut: 0.47 }
+export const urns: Point[] = [[-4.45, 0.45], [4.45, 0.45]]
+export const fountain = { x: 0, z: 16.75 }
+// Clipped beds: middle, length and depth. They lie square to the building.
+export const beds: readonly (readonly [number, number, number, number])[] = [
+  [-26.4, 14.7, 7.0, 2.4], [-15.4, 14.5, 7.2, 2.4], [-7.1, 14.5, 2.2, 3.0], [7.6, 14.8, 2.2, 3.0], [15.4, 15.0, 6.4, 2.5], [25.3, 15.0, 6.6, 2.5], [35.4, 14.8, 6.0, 2.4],
+]
+
+// Two more beside the fountain, clipped round a mass of broad leaves, with a chestnut at the inner
+// corner of each. The plan has paving there. They stand where A47657S shows them.
+export const near: readonly (readonly [number, number, number, number])[] = [[-7.0, 19.5, 6.2, 3.2], [7.0, 19.1, 6.0, 3.6]]
+
+// The garden at the east end and the portico of Saint-Pons marble behind it (R36 and R36bis),
+// from the plan and the cameras of A45409S and A45410S.
+export const portico = {
+  left: 43.3, right: 62.9, front: -12.0, back: -14.75, floor: 0.7, head: 2.72, top: 4.5,
+  piers: [43.65, 45.55, 60.65, 62.55], columns: [0, 1, 2, 3, 4, 5].map((k) => 47.7 + 2.16 * k), eave: 1.5,
+}
+export const brick = { z: -14.6, high: 2.3, runs: [[33.7, 43.3], [62.9, 69.8]] as readonly Point[] }
+export const parterre = { left: 43.3, right: 63.6, back: -8.8, front: -3.2, z: -6.0, cages: [0, 1, 2, 3, 4].map((k) => 46.1 + 3.65 * k) }
+export const pot = { x: 39.5, z: 0.6 }
+// Trunks on plan VI, then height, turn and breadth of the crown.
+export const trees: readonly (readonly [number, number, number, number, number])[] = [
+  [-22.3, 9.2, 14.2, 0.4, 0.8], [-17.8, 9.2, 13.4, 2.6, 0.75], [-12.5, 9.2, 14.8, 4.9, 0.78], [-7.1, 9.0, 13.8, 1.5, 0.8],
+  [8.0, 9.4, 14.5, 3.4, 0.8], [12.9, 9.6, 13.6, 5.6, 0.76], [17.8, 9.6, 14.4, 0.9, 0.78], [33.3, 9.4, 13.8, 2.2, 0.8], [39.0, 9.1, 12.6, 4.1, 0.9],
+  // Seen in A47657S alone, bare to well over a man's reach.
+  [-3.3, 20.9, 17.4, 0.9, 0.55], [3.75, 18.9, 17.8, 0.1, 0.56],
+]
+export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.12, end: 0.75 }
+export const kerb = { x: 41.2, runs: [[-11.7, -7.25], [-4.55, -0.3]] as readonly Point[] }
+
+export function villeHit(x: number, z: number, pad: number) {
+  const [u, v] = [Math.abs(x), z]
+  if (u < 8 + pad && v < portal.front + pad && v > portal.back - pad) return true
+  if (u < 34.6 + pad && v < 1.7 + pad && v > -13.3 - pad && (u > 8 - pad || v < -0.4 + (u - 5.6) * 1.08)) return true
+  if (v < 0.5 + pad && v > -12.3 - pad && u > 34 && u - 38.7 < pad && u + Math.abs(v + 5.9) * 1.0 < 40.7 + 1.4 * pad) return true
+  if (urns.some(([a, b]) => Math.abs(x - a) < 1.1 + pad && Math.abs(z - b) < 0.75 + pad)) return true
+  if (x > portico.left - 1.7 - pad && x < portico.right + 1.7 + pad && z < portico.front + 1.5 + pad && z > portico.back - 0.3 - pad) return true
+  if (brick.runs.some(([a, b]) => x > a - pad && x < b + pad && Math.abs(z - brick.z) < 0.9 + pad)) return true
+  if (x > parterre.left - pad && x < parterre.right + pad && z > parterre.back - pad && z < parterre.front + pad) return true
+  if (x > strip.left - pad && x < strip.right + pad && z > strip.hedge - pad && z < strip.end + pad) return true
+  if (Math.hypot(x - pot.x, z - pot.z) < 0.6 + pad) return true
+  if (Math.hypot(x - fountain.x, z - fountain.z) < 2.05 + pad) return true
+  return [...beds, ...near].some(([a, b, w, d]) => Math.abs(x - a) < w / 2 + pad && Math.abs(z - b) < d / 2 + pad)
+}
+
+// Raked gravel before the building and in the garden, 0 to 1, as GLSL for a place in world metres.
+// The survey has today's lawns there. It is added to the walks of the club.
+const turn = (origin.bearing * Math.PI) / 180
+const [c, t] = [Math.cos(turn).toFixed(5), Math.sin(turn).toFixed(5)]
+export const villeCourt = (place: string) => `
+    vec2 ville=mat2(${c},-${t},${t},${c})*(${place}-vec2(${origin.x},${origin.z}));
+    vec2 trod=ville+.3*sin(ville.yx*1.7)+.12*sin(ville.yx*5.3+1.);
+    float villeWalk=smoothstep(-44.,-43.,trod.x)*(1.-smoothstep(41.,41.6,trod.x))*smoothstep(-1.5,-1.,ville.y)*(1.-smoothstep(38.,40.,trod.y));
+    villeWalk=max(villeWalk,step(41.2,ville.x)*(1.-smoothstep(68.,69.,trod.x))*step(-11.,ville.y)*step(ville.y,-1.1));`

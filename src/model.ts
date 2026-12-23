@@ -30,6 +30,9 @@ import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
 import { bourgeoisLevel } from './albert/bourgeoisPlan.ts'
+import { boulangerieLevel } from './albert/boulangeriePlan.ts'
+import { ecoleLevel } from './albert/ecolePlan.ts'
+import { aubergeLevel } from './albert/aubergePlan.ts'
 import { tisserandLevel } from './albert/tisserandPlan.ts'
 import { pharmacieLevel } from './albert/pharmaciePlan.ts'
 import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
@@ -74,6 +77,8 @@ import { courtHeight } from './south/courtSites.ts'
 import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
+import { lawnHeight, lawnRoom } from './lawnGround.ts'
+import { floorHeight, solidAt } from './solidGround.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -171,12 +176,13 @@ export const centralAt = (x: number) =>
 export const sideCenterAt = (z: number, x: number) =>
   x < 0 ? (z < 0 ? westNorthCenter : portals.south.center) : z < 0 ? eastNorthCenter : eastSouthCenter
 
-// 696 and A46137S constrain the extent of the crowns against the clock.
+// 696 and A46137S constrain the extent of the crowns against the clock: closed
+// round heads, a slim one before a broad one, fitted to the outline in A46137S.
 // Trunk centres and species are inferred, not individually surveyed.
 export const clockGrove = [
-  { x: -23.2, z: -164, height: 17.6, angle: 0.32, width: 0.91, exact: true },
-  { x: -23.75, z: -172.6, height: 21.15, angle: 3.21, width: 0.92, exact: true },
-  { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83, exact: true },
+  { x: -23.2, z: -164, height: 20, angle: 4.71, width: 0.65, exact: true, round: true },
+  { x: -23.75, z: -172.6, height: 22, angle: 3.67, width: 0.9, exact: true, round: true },
+  { x: -24.88, z: -182.2, height: 15, angle: 0, width: 0.7, exact: true, round: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
@@ -269,9 +275,11 @@ export const eastApron = {
   // The parapet stops on the west side of plot 54, whose rear stands on solid
   // quay as far as its east side.
   hall: 85.77,
-  // The low quay runs on under plots 54 and 53 and up to the bulb by the
-  // Concorde (A-144_0025, A-144_0029). See eastQuay.ts.
-  underHall: 355,
+  // The low quay runs on under plots 54 and 53 to a spit of rough land by the
+  // Concorde (A-144_0029, A-145_0002), and the terrace behind it a little farther.
+  // See eastQuay.ts.
+  quayEnd: 288.6,
+  underHall: 340,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,
@@ -382,6 +390,28 @@ export const belgianSteps = {
     [1.5, -50.7],
     [-2.8, -51.5],
   ] as [number, number][],
+}
+// The stand for visits of Paris, in Belgium's frame: x to the south, z towards the
+// avenue, from the middle of the pier under its mast. Belgium stands wider here than on
+// the plan, 21.8 m against about 16, and A47136S was fitted to that width. `x`, `z` and
+// `scale` put the stand where that photograph shows it. On the plan and from the air it
+// is at (39.7, -114.6) with a scale of 1. See docs/places/cours-la-reine.md.
+export const visitStand = {
+  x: 19.2,
+  z: -18.5,
+  scale: 1.19,
+  room: { from: 1, to: 3.5, half: 1.15 },
+  // Outline of the roof, blunt towards the avenue.
+  roof: [
+    [-1.45, -3.85],
+    [-1.5, 0],
+    [-1.3, 0.5],
+    [-0.65, 0.75],
+    [0.65, 0.75],
+    [1.3, 0.5],
+    [1.5, 0],
+    [1.45, -3.85],
+  ],
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -631,6 +661,27 @@ export function groundHeight(x: number, z: number) {
     const level = tisserandLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (x > -422 && x < -408 && z > -63 && z < -49) {
+    const { x: X, z: Z, bearing } = outer.Auberge
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = aubergeLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -432 && x < -419 && z > -60 && z < -48) {
+    const { x: X, z: Z, bearing } = outer.Boulangerie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = boulangerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -402 && x < -382 && z > -40 && z < -24) {
+    const { x: X, z: Z, bearing } = outer.Ecole
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = ecoleLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
   if (x > -384 && x < -365 && z > -63 && z < -45) {
     const { x: X, z: Z, bearing } = outer.Tous
     const c = Math.cos(bearing * rad),
@@ -765,6 +816,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       return true
     if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
     if (Math.hypot(across - lantern.x, depth + lantern.z) < 0.2 + pad) return true
+    // The visits stand: its pier, then its room.
+    const { scale, room } = visitStand
+    const away = (depth + visitStand.z) / scale,
+      aside = Math.abs(across - visitStand.x) / scale,
+      near = pad / scale
+    if (Math.abs(away) < 0.48 + near && aside < 0.37 + near) return true
+    if (away > room.from - near && away < room.to + near && aside < room.half + 0.12 + near) return true
     const half =
       depth < -sideWing.front - pad
         ? porch
@@ -886,7 +944,8 @@ export const galleryHedges = [
   { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
   { x: 32.6, w: 1.05, from: 387.4, to: 393.8 },
 ] as const
-// Ground with nothing standing on it, in the fair or beyond.
+// Ground with nothing standing on it, in the fair or beyond. Trees are planted by
+// this too, so whole gardens count as taken. Visitors go by `walkable`.
 export function clearGround(x: number, z: number) {
   const hall = inVitrail(x, z)
   if (hall !== undefined) return hall
@@ -1056,23 +1115,31 @@ function near(x: number, z: number) {
   }
   return found
 }
-// Where a visitor can stand. Beyond the fence the city is only scenery.
-export const walkable = (x: number, z: number) => inFair(x, z) && (clearGround(x, z) || quayRoom(x, z))
+// Where a visitor can stand. Beyond the fence the city is only scenery. On a lawn
+// only what grows or stands there is in the way, never the outline of its plot.
+// Elsewhere the outlines decide, and what they forget stands in solids.json.
+export const pavedGround = (x: number, z: number) => clearGround(x, z) || quayRoom(x, z)
+const room = (x: number, z: number) => lawnRoom(x, z) ?? (!solidAt(x, z) && pavedGround(x, z))
+export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.
-export function standHeight(x: number, z: number) {
+export const standHeight = (x: number, z: number) =>
+  lawnHeight(x, z) ?? floorHeight(x, z) ?? pavedHeight(x, z)
+// The same without the turf and the floors that were read off the finished scene.
+export function pavedHeight(x: number, z: number) {
   const quay = quayHeight(x, z)
   return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
 }
 // Under both ends of the bridge a passage joins the quays, so one place has two
 // floors there. `low` is on a visitor who is on the lower one.
 export type Spot = { x: number; z: number; low?: boolean }
-export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
+export const floorAt = ({ x, z, low }: Spot) =>
+  (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
 // The floor that a stride leads to. Steps are at most 32 cm, higher edges are walls.
 export function foothold(from: Spot, x: number, z: number): Spot | undefined {
   if (!inFair(x, z)) return
   const here = floorAt(from)
-  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
+  if (room(x, z) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
   if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 0.45) return { x, z, low: true }
 }
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
@@ -1194,22 +1261,17 @@ export function footing(x: number, z: number, low = false) {
 // From the air they no longer do, or the view would jolt while passing over.
 // The ground as it matters to low flight. Terraces and platforms round off with
 // height, or every edge would jolt the eye while passing over.
+const around = Array.from({ length: 96 }, (_, i) => {
+  // A sunflower, so that a straight wall is crossed by one point at a time.
+  const r = Math.sqrt((i + 0.5) / 96),
+    a = i * 2.39996
+  return { x: r * Math.sin(a), z: r * Math.cos(a), weight: 1.15 - r }
+})
+const aroundTotal = around.reduce((sum, p) => sum + p.weight, 0)
 function rolling(x: number, z: number, reach: number) {
-  let sum = groundHeight(x, z) * 2,
-    total = 2
-  for (const [r, n] of [
-    [0.25, 6],
-    [0.5, 10],
-    [0.75, 14],
-    [1, 18],
-  ])
-    for (let i = 0; i < n; i++) {
-      const a = (i * 2 * Math.PI) / n + r
-      const weight = 1.15 - r
-      sum += weight * groundHeight(x + r * reach * Math.sin(a), z + r * reach * Math.cos(a))
-      total += weight
-    }
-  return sum / total
+  let sum = 0
+  for (const p of around) sum += p.weight * groundHeight(x + p.x * reach, z + p.z * reach)
+  return sum / aroundTotal
 }
 export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   if (low) return y + footing(x, z, true)
