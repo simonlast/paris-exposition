@@ -9,6 +9,8 @@
 - Pomone has its chest-high hedge behind the chairs (CNAM-II-4, June). The leaves of all its shrub rows are a little darker.
 - Seen from the camera, from beside both cedars, from under the old one, from inside the fence, from the lamp and from the pavement.
 
+- Belgium's garden has ten box balls instead of five, from plate XCI of the report's garden volume (link only). The rings of the well, seen from below at the top and from above at the foot, give its horizon.
+
 ## Did not work
 
 - Tufts were first spaced by hand for the small size and left bare patches. The number has to rise faster than the tufts shrink.
