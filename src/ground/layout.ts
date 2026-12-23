@@ -506,7 +506,8 @@ export function roadway(x: number, z: number) {
 export function setts(x: number, z: number) {
   return Math.min(
     z > 470 && Math.abs(x) < 90 ? Math.max(roadway(x, z), 13 - Math.abs(x)) : 1e3,
-    box(x, z, -26, 36, -162, -112),
+    // One paved square from the main gate to the bridge. Its far end lies under dust.
+    box(x, z, -62, 62, -162, -84),
     (z < 0 && x < -200) || onBridge(x, z) ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
   )
