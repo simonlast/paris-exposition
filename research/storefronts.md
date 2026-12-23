@@ -238,7 +238,7 @@ Run `herbst_prints.py` with the scan for the atlas and `herbst.mjs` for the shop
 | Object                                                                                      | Standing   | Basis                                                                                           |
 | ------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
 | Beaten frame, scrolls, 72 star rings, white spirals, octagon, clips, letters                | Documented | Read from the plate. One corner of the star lattice by eye, the other three fitted to the plate |
-| Pale canvas behind the sign                                                                 | Documented | White where the sun reaches it. The brown middle of the older model was the shade of an awning  |
+| Pale canvas behind the sign                                                                 | Documented | Lit through from the river side: white at the edges, dark where the casing stands behind it     |
 | Yokes, fluted strips, posts, slanting lights, octagon and mirror on the door, trade diamond | Documented | Plate                                                                                           |
 | Silver, crystal and cachepots on two shelves                                                | Documented | Place, height and outline. Spouts, dark handles and everything facing away are partly inferred  |
 | Two lower shelves                                                                           | Inferred   | Below the edge of the plate. They repeat the two above                                          |
