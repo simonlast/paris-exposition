@@ -7180,5 +7180,109 @@
       "name": "Slates and dormer",
       "box": [0.22, 0.28, 0.82, 0.56]
     }
+  ],
+  "A45406S": [
+    {
+      "name": "Rhododendrons on the bank",
+      "box": [0.043, 0.358, 0.444, 0.692]
+    },
+    {
+      "name": "Great jars and stone slabs",
+      "box": [0.309, 0.467, 0.556, 0.725]
+    },
+    {
+      "name": "Pool, its plants and the rim",
+      "box": [0.049, 0.7, 0.543, 0.958]
+    },
+    {
+      "name": "Pebble round",
+      "box": [0.333, 0.8, 0.753, 0.958]
+    },
+    {
+      "name": "Trees in the mist and the far axis",
+      "box": [0.42, 0.067, 0.79, 0.517]
+    },
+    {
+      "name": "Firs, grass and trunks on the right",
+      "box": [0.704, 0.3, 0.969, 0.717]
+    }
+  ],
+  "A45409S": [
+    {
+      "name": "Tall openings with their grilles",
+      "box": [0.185, 0.3, 0.407, 0.75]
+    },
+    {
+      "name": "Pillars and door",
+      "box": [0.395, 0.317, 0.642, 0.75]
+    },
+    {
+      "name": "Yellow marble, tiles and roof edge",
+      "box": [0.42, 0.15, 0.741, 0.433]
+    },
+    {
+      "name": "Gilt cages",
+      "box": [0.617, 0.567, 0.969, 0.85]
+    },
+    {
+      "name": "Beds, brick edges and path",
+      "box": [0.198, 0.733, 0.969, 0.967]
+    },
+    {
+      "name": "Hanging branch",
+      "box": [0.025, 0.05, 0.494, 0.5]
+    }
+  ],
+  "A45711S": [
+    {
+      "name": "Large fresco and scallops",
+      "box": [0.333, 0.092, 0.667, 0.367]
+    },
+    {
+      "name": "Rose of glass and arch",
+      "box": [0.383, 0.367, 0.642, 0.617]
+    },
+    {
+      "name": "Iron gates and doorway",
+      "box": [0.383, 0.567, 0.623, 0.875]
+    },
+    {
+      "name": "Left window, small fresco and trellis",
+      "box": [0.123, 0.6, 0.407, 0.875]
+    },
+    {
+      "name": "Right window, trees and cafe seats",
+      "box": [0.617, 0.6, 0.969, 0.875]
+    },
+    {
+      "name": "Ground and shadows",
+      "box": [0.037, 0.817, 0.969, 0.983]
+    }
+  ],
+  "A47657S": [
+    {
+      "name": "Marble field with the arms of Paris",
+      "box": [0.42, 0.2, 0.642, 0.458]
+    },
+    {
+      "name": "Stepped door frame",
+      "box": [0.444, 0.4, 0.654, 0.733]
+    },
+    {
+      "name": "Left stoneware vase",
+      "box": [0.321, 0.483, 0.432, 0.783]
+    },
+    {
+      "name": "Gilt vase and fountain",
+      "box": [0.383, 0.5, 0.642, 0.908]
+    },
+    {
+      "name": "Right vase and chestnuts",
+      "box": [0.617, 0.467, 0.988, 0.783]
+    },
+    {
+      "name": "Hedges, chairs and ground",
+      "box": [0.691, 0.7, 0.988, 0.992]
+    }
   ]
 }
