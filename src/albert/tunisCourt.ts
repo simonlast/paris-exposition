@@ -1,7 +1,7 @@
 import { Vector3 as Vector } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { paper } from '../paintings.ts'
-import { maghreb, patio } from './maghrebPlan.ts'
+import { maghreb, patio, terrace } from './maghrebPlan.ts'
 
 // What stands behind the entrance of Tunisia, all from A47100: a passage with a
 // horseshoe arch, a parapet of tiles just past it, and across the open court a
@@ -350,13 +350,17 @@ function court(f: Form) {
   f.use('tile', 0xc0b6a4)
   f.quad([x0, floor, front], [x1, floor, front], [x1, floor, across], [x0, floor, across])
   f.use('limewash', lime)
-  f.quad([x0, 0, front], [x0, 0, across], [x0, top, across], [x0, top, front])
+  const { back, low } = terrace
+  f.quad([x0, 0, front], [x0, 0, back], [x0, low, back], [x0, low, front])
+  f.quad([x0, 0, back], [x0, 0, across], [x0, top, across], [x0, top, back])
   f.quad([x1, 0, across], [x1, 0, front], [x1, top, front], [x1, top, across])
   // The wall across, open where the door stands, and the back of the front hall.
   f.slab([[x0, 0], [x1, 0], [x1, top], [x0, top]], across - 0.02, 0.02, [[[door.x - door.half, 0.02], [door.x + door.half, 0.02], [door.x + door.half, door.top], [door.x - door.half, door.top]], [[67.65, 3.1], [67.95, 3.1], [67.95, 3.63], [67.65, 3.63]]])
   for (const [a, b] of [[x0, l + 0.01], [r - 0.01, x1]]) f.quad([b, 0, front], [a, 0, front], [a, 4.4, front], [b, 4.4, front])
   const mid = (front + across) / 2
-  for (const [x, w, z, d] of [[(x0 + x1) / 2, x1 - x0 + 0.4, across - 0.1, 0.2], [x0 - 0.1, 0.2, mid, front - across], [x1 + 0.1, 0.2, mid, front - across]]) f.box(x, maghreb.roof - 0.1, z, w, 0.4, d, 0.01)
+  for (const [x, w, z, d] of [[(x0 + x1) / 2, x1 - x0 + 0.4, across - 0.1, 0.2], [x0 - 0.1, 0.2, (back + across) / 2, back - across]]) f.box(x, maghreb.roof - 0.1, z, w, 0.4, d, 0.01)
+  f.box(x1 + 0.104, terrace.floor, mid, 0.2, maghreb.roof + 0.3 - terrace.floor, front - across, 0.01)
+  f.box(x0 - 0.1, terrace.floor, (front + back) / 2, 0.2, low - terrace.floor, front - back, 0.02)
 }
 export function tunisCourt(f: Form) {
   passage(f)

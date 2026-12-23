@@ -9,7 +9,8 @@ import marks from './africaDome.json' with { type: 'json' }
 // The north and south sides carry the same parapet and plinth. Traces of
 // carving on the north wall in A45405 are too slanted to copy and are left out.
 // x runs east and z south, in metres of the plate.
-const mud = 0x5a483e
+// Matched to the white wall beside it in A45444S.
+const mud = 0x776053
 const both = [-1, 1]
 type P2 = readonly [number, number]
 type Hole = readonly [u0: number, u1: number, y0: number, y1: number]
@@ -76,7 +77,8 @@ function wall(f: Form, a: P2, b: P2, { y0 = 0, base, horns, holes = [], thick = 
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
     bearing = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI,
     seed = ++seeds
-  const top = crest(base, horns),
+  // A horn at the end of a wall keeps its round tip whole.
+  const top = crest(base, horns?.map(([u, h, wide]) => [Math.min(long - 0.13, Math.max(0.13, u)), h, wide] as const)),
     r = Math.min(0.11, thick * 0.3),
     y1 = base - Math.min(0.4, (base - y0) * 0.4)
   const edge = (u: number, y: number) => {
@@ -454,7 +456,12 @@ function drum(f: Form) {
       y0: 8.4,
       base: 13.65,
       roof: 12.6,
-      horns: [[0, first, 1.3], [long, last, 1.3], ...(wide ? [[i === 0 ? 4.4 : i === 4 ? 2.4 : long / 2, 14.4, 1.1] as Horn] : [])],
+      horns: [
+        [0, first, 1.3],
+        [long, last, 1.3],
+        ...(i === 5 ? ([[2.04, 14.14, 0.9], [4.46, 14.3, 1.1]] as Horn[]) : wide ? [[i === 0 ? 4.4 : i === 4 ? 2.4 : long / 2, 14.4, 1.1] as Horn] : []),
+      ],
+      holes: i === 2 || i === 5 ? [[bay.from * long, bay.to * long, bay.sill, bay.head]] : [],
     })
     const bearing = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
     if (i !== 2 && i !== 5) {
@@ -469,16 +476,8 @@ function drum(f: Form) {
       for (const [k, at] of [1.2, 3.3, 4.4, 6.4].entries()) {
         const u = (at / 8.4) * long
         spout(f, u, 13.35 - 0.04 * (k % 2), 1.15)
-        const w = 0.5,
-          foot = 9.3,
-          peak = 12.55
-        f.use('plaster', 0x2c1c15)
-        f.tri([u - w, foot, 0.03], [u + w, foot, 0.03], [u, peak, 0.03])
-        f.use('mud', mud, 0.92)
-        for (const e of both) f.tube([[u + e * (w + 0.02), foot, 0.02], [u + e * w * 0.5, (foot + peak) / 2, 0.03], [u, peak + 0.08, 0.02]], 0.09, 7)
-        f.use('wood', 0x8a6a52)
-        for (const e of [-0.42, -0.1, 0.3]) f.tube([[u + e * w * 1.5, foot, 0.07], [u + e * 0.12, peak - 0.35 - 0.5 * Math.abs(e), 0.06]], 0.045, 6)
       }
+      bays(f, long)
     })
   })
   f.use('mud', mud, 0.85)
@@ -490,11 +489,36 @@ function drum(f: Form) {
     })
   })
 }
+// The tower is open to the north between piers that hang down in points, with a
+// row of small openings over them. Read off A45405 on the plane of the wall, which
+// is seen steeply there. Nothing shows below the roof in front, so the sill is a
+// guess. The south side is hidden and repeats it.
+const bay = { from: 0.08, to: 0.86, sill: 10.7, head: 12.9 }
+function bays(f: Form, long: number) {
+  const k = long / 8.4
+  const at = (line: P2[]) => line.map(([x, y]) => [(35.1 - x) * k, y]).reverse()
+  const [l, r] = [bay.from * long, bay.to * long]
+  f.use('mud', mud, 0.98)
+  f.slab([[l, bay.sill], [r, bay.sill], [r, bay.head], [l, bay.head]], -0.3, 0.3, [
+    at([[28.9, 10.9], [29.08, 11.2], [29.6, 11.68], [30.2, 12.07], [30.55, 11.7], [30.9, 11.26], [31.4, 11.72], [31.92, 12.2], [32.25, 11.86], [32.58, 11.42], [32.95, 11.8], [33.3, 12.1], [33.75, 11.66], [34.1, 11.2], [34.24, 10.9]]),
+    at([[30.58, 12.59], [30.7, 12.81], [31.16, 12.68], [30.9, 12.56]]),
+    at([[31.98, 12.58], [32.1, 12.8], [32.5, 12.68], [32.25, 12.55]]),
+  ])
+  // Laths lean behind the openings, in the dark of the tower.
+  f.use('plaster', 0x1d1714)
+  f.quad([l, bay.sill - 0.1, -0.75], [r, bay.sill - 0.1, -0.75], [r, bay.head, -0.75], [l, bay.head, -0.75])
+  for (const x of [29.7, 30.05, 30.5, 31.45, 31.85, 32.3, 33, 33.35, 33.8]) {
+    f.use('wood', 0x57473a, f.vary(0.2))
+    const u = (35.1 - x) * k
+    f.tube([[u - 0.3 * k, 10.75, -0.42], [u + 0.05, 11.5, -0.4], [u + 0.28 * k, 12.3, -0.44]], 0.04 * f.vary(0.15), 6)
+  }
+}
 function spout(f: Form, u: number, y: number, long: number) {
-  f.use('wood', 0x54423a, f.vary(0.15))
-  const r = 0.075
-  const end = [u + 0.05 * (f.random() - 0.5), y + 0.02, long] as XYZ
-  f.tube([[u, y, -0.1], [u, y + 0.01, long * 0.5], end], (t) => r * (1.12 - 0.22 * t), 9)
+  f.use('wood', 0x67564b, f.vary(0.12))
+  // Half a trunk, thick and a little bent, so they sag and rise by a hand.
+  const r = 0.095
+  const end = [u + 0.05 * (f.random() - 0.5), y - 0.09 * f.random() * long, long] as XYZ
+  f.tube([[u, y, -0.1], [u, y - 0.03 * long, long * 0.5], end], (t) => r * (1.12 - 0.22 * t), 10)
   // Open end of the split trunk.
   f.use('wood', 0x5b4434)
   const n = 8
@@ -702,54 +726,65 @@ function plinth(f: Form) {
 // ground, and stumps whose upper halves are planed and oiled.
 function timbers(f: Form) {
   f.at(23.4 - 0.71 * 0.66, 0, -8 - 0.71 * 0.66, 135, () => {
-    const stump = (x: number, z: number, w: number, d: number, h: number, planed: number, colour: number) => {
-      const face = Array.from({ length: 9 }, (_, i) => {
-        const a = (i / 8) * Math.PI
-        return [x + (w / 2) * Math.cos(a) * (0.94 + 0.12 * f.random()), z - d / 2 - (d / 2) * Math.sin(a) * (0.9 + 0.2 * f.random())]
+    // Grey and hacked by the axe below, planed and oiled over the front above. `side` is
+    // the colour of the planed corner to the right, `dome` the height of an uneven top.
+    const stump = (x: number, z: number, w: number, d: number, h: number, planed: number, colour: number, side = 0, dome = 0.02, part = 1) => {
+      const face = Array.from({ length: 11 }, (_, i) => {
+        const a = (i / 10) * Math.PI
+        return [x + (w / 2) * Math.cos(a) * (0.93 + 0.1 * f.random()), z - d / 2 - (d / 2) * Math.sin(a) * (0.88 + 0.2 * f.random())]
       })
-      const front: number[][] = [[x - w / 2, z], [x + w / 2, z]]
-      const line = [...front, ...face]
-      f.standing(() => {
-        line.forEach(([a, b], i) => {
-          const [c, e] = line[(i + 1) % line.length]
-          f.use('wood', i ? 0x33312e : 0x383633, f.vary(0.12))
-          const cut = i ? 0 : planed
-          f.quad([a, 0, b], [c, 0, e], [c, h - cut, e], [a, h - cut, b])
-          if (cut) {
-            f.use('wood', colour)
-            f.quad([a, h - cut, b], [c, h - cut, e], [c, h, e], [a, h, b])
-          }
-        })
+      const front: number[][] = Array.from({ length: 5 }, (_, i) => [x - w / 2 + (w * i) / 5, z])
+      const line = [...front, [x + w / 2, z], ...face]
+      const rows = 9
+      const jag = line.map((_, i) => Array.from({ length: rows + 1 }, () => (i < 6 ? 0.018 : 0.03) * (f.random() - 0.5)))
+      const cut = h - planed
+      const at = (i: number, j: number): XYZ => {
+        const k = i % line.length,
+          [u, v] = line[k],
+          y = j < rows - 1 ? (cut * j) / (rows - 1) : j === rows - 1 ? cut : h
+        const flat = j >= rows - 1 && k <= 9
+        return [u + (flat ? 0 : jag[k][j]), y, v + (flat ? 0.006 : jag[k][j])]
+      }
+      line.forEach((_, i) => {
+        for (let j = 0; j < rows; j++) {
+          const smooth = j === rows - 1 && (i < Math.round(5 * part) || (i >= 5 && i < 9 && side > 0))
+          if (smooth) f.use('wood', i < 5 ? colour : side)
+          else f.use('stone', 0x5b554d, f.vary(0.04))
+          const quad = () => f.quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1))
+          if (smooth) f.standing(quad)
+          else quad()
+        }
       })
-      f.use('wood', 0x8a8478)
-      for (let i = 2; i < line.length; i++) f.tri([line[0][0], h, line[0][1]], [line[i - 1][0], h + 0.02, line[i - 1][1]], [line[i][0], h, line[i][1]])
+      f.use('stone', 0x8a8478)
+      const mid: XYZ = [x, h + dome, z - d / 2]
+      for (let i = 0; i < line.length; i++) f.tri(at(i, rows), at(i + 1, rows), mid)
     }
     // Along the wall, out from it, width, thickness, height, planed length.
-    stump(-0.92, 0.1, 0.95, 0.3, 1.72, 0.26, 0x261c15)
-    stump(-0.12, 0.05, 0.36, 0.3, 1.98, 0.85, 0x2f2118)
-    stump(0.42, 0.22, 0.7, 0.55, 2.24, 1.05, 0x302217)
-    stump(1.32, 0.05, 0.6, 0.35, 1.93, 0.86, 0x2d1d13)
-    label(f, -0.86, 0.98, 0.105, 0.125, 0.075)
-    label(f, -0.86, 0.66, 0.105, 0.125, 0.075)
-    label(f, -0.09, 1.02, 0.055, 0.115, 0.075)
-    label(f, 0.4, 0.88, 0.225, 0.09, 0.075)
-    label(f, 1.3, 1.04, 0.055, 0.125, 0.08)
+    stump(-1.05, 0.1, 0.95, 0.3, 2.05, 0.24, 0x4a3022, 0, 0.02, 0.6)
+    stump(-0.22, 0.05, 0.36, 0.3, 2.27, 0.8, 0x5e4029, 0, 0.02)
+    stump(0.4, 0.22, 0.7, 0.55, 2.4, 1.02, 0x4b3021, 0x86603a, 0.07)
+    stump(1.18, 0.05, 0.6, 0.35, 2.23, 0.84, 0x593720, 0xa98f6c)
+    label(f, -0.99, 1.31, 0.115, 0.125, 0.075)
+    label(f, -0.98, 0.99, 0.115, 0.125, 0.075)
+    label(f, -0.2, 1.34, 0.065, 0.115, 0.075)
+    label(f, 0.32, 1.2, 0.235, 0.09, 0.075)
+    label(f, 1.12, 1.36, 0.065, 0.125, 0.08)
     f.use('plaster', 0xdedbd0)
-    for (const [x, y, z] of [[-0.09, 1.22, 0.055], [0.4, 1.25, 0.225]]) f.box(x, y, z, 0.13, 0.095, 0.006)
+    for (const [x, y, z] of [[-0.2, 1.53, 0.06], [0.32, 1.56, 0.231]]) f.box(x, y, z, 0.13, 0.095, 0.006)
     // The trunk, still rough on its edges.
     const ends: XYZ[][] = []
-    for (let i = 0; i <= 12; i++) {
-      const x = -2.25 + (4.45 * i) / 12,
-        j = () => 0.018 * (f.random() - 0.5)
+    for (let i = 0; i <= 24; i++) {
+      const x = -2.25 + (4.45 * i) / 24,
+        j = () => 0.035 * (f.random() - 0.5)
       ends.push([[x, 0.02, 0.95 + j()], [x, 0.09 + j(), 1.07], [x, 0.56 + j(), 1.08 + j()], [x, 0.64 + j(), 1], [x, 0.65 + j(), 0.52], [x, 0.02, 0.48]])
     }
     for (let i = 1; i < ends.length; i++)
       for (let k = 0; k < 5; k++) {
-        f.use('wood', k === 3 ? 0x6b665d : 0x484540, f.vary(0.1))
+        f.use('stone', k === 3 ? 0x8d8779 : 0x5f5a51, f.vary(0.03))
         f.quad(ends[i - 1][k], ends[i][k], ends[i][k + 1], ends[i - 1][k + 1])
       }
     f.use('wood', 0xb28a72)
-    for (const [e, flip] of [[ends[0], true], [ends[12], false]] as const)
+    for (const [e, flip] of [[ends[0], true], [ends[24], false]] as const)
       for (let k = 2; k < 6; k++) flip ? f.tri(e[0], e[k - 1], e[k]) : f.tri(e[0], e[k], e[k - 1])
     label(f, 0.05, 0.5, 1.09, 0.12, 0.07)
   })
@@ -758,10 +793,11 @@ function timbers(f: Form) {
 // The marble man on it is not made yet.
 function statueBase(f: Form) {
   f.at(53.3, 0, 4.95, 0, () => {
-    const at = (y: number) => 0.7 - 0.115 * y
+    // Its shape beside the bear's panel: 1.3 m wide below, 0.8 m above.
+    const at = (y: number) => 0.66 - 0.14 * y
     let y = 0.06
-    for (const h of [0.34, 0.4, 0.38, 0.4, 0.3]) {
-      f.use('stone', 0xa9adac, f.vary(0.05))
+    for (const h of [0.34, 0.4, 0.38, 0.4, 0.26]) {
+      f.use('stone', 0x83868a, f.vary(0.05))
       const [a, b] = [at(y), at(y + h)]
       for (let k = 0; k < 4; k++)
         f.at(0, 0, 0, k * 90, () => {

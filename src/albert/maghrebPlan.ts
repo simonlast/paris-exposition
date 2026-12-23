@@ -64,6 +64,9 @@ export const dome = { x: 88.3, z: -5.25, r: 2.8, y: 11.75 }
 // The court lies between the arch of the passage and the lattice door (A47100),
 // further forward than the plan drew it.
 export const patio = { x0: 64.5, x1: 71.3, z0: -5.65, z1: -0.58 }
+// The terrace over the front of the court, open to the sky behind as far back as A47100 looks
+// through the arches. The low walls round it stay under the sill from there.
+export const terrace = { west: 63.5, floor: 4.4, low: 5.15, back: -4 }
 
 // Inside the walls, at a column or behind the rails of the entrance.
 export function maghrebHit(px: number, pz: number, pad: number) {

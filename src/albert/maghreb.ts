@@ -7,8 +7,9 @@ import { capital } from './capital.ts'
 import { pantiles } from './pantiles.ts'
 import { creeper } from './creeper.ts'
 import { climb, tunisCourt, tunisTiles } from './tunisCourt.ts'
-import { arcade, columns, crown, dome, doorway, hall, lampPost, lancets, maghreb, patio, porch, porchEnds } from './maghrebPlan.ts'
+import { arcade, columns, crown, dome, doorway, hall, lampPost, lancets, maghreb, patio, porch, porchEnds, terrace } from './maghrebPlan.ts'
 import { candelabrum } from './court.ts'
+import { morocDoor, morocSheets } from './marocDoor.ts'
 
 // Algeria, Tunisia and Morocco (A142 on plate XI). The river front follows
 // A48005S, A48006S, A45694S, A45444S, A47100 and A47101S. No photograph is
@@ -86,14 +87,17 @@ const halls = [78.95, 97.37] // Algeria's own windows
 const hallWindow = { w: 1.12, y: 1.52, h: 1.5 }
 const inner = { step: 2.4, w: 1.78, top: 3.2 } // doors under the porch
 
+const thin = 0.2
 function frontWall(f: Form) {
   const top: number[][] = []
   for (let u = east; u > west; u -= Math.abs(Math.abs(u - A) - 7) < 0.8 ? 0.03 : 0.8) top.push([u, crown(u)])
   const outline = [[west, -0.15], [east, -0.15], ...top, [west, crown(west)]]
   const holes: number[][][] = []
+  // The wall is thinner round the arches of the terrace: A45444S shows 20 cm of it there.
+  const arches = [-1, 0, 1].map((k) => arch(T + k * arcade.step, arcade.half, arcade.sill, arcade.spring, arcade.peak))
+  const recess = [[terrace.west, 4.4], [T + 3.85, 4.4], [T + 3.85, 7.3], [terrace.west, 7.3]]
   holes.push(rect(T, 2 * doorway.half, 0.03, doorway.top + 0.04))
   for (const k of [-1, 0, 1]) {
-    holes.push(arch(T + k * arcade.step, arcade.half, arcade.sill, arcade.spring, arcade.peak))
     holes.push(arch(M + k * lancets.step, lancets.half, lancets.sill, lancets.spring, lancets.peak, 0.34))
   }
   for (const e of both) {
@@ -105,7 +109,8 @@ function frontWall(f: Form) {
   for (const k of [-1, 0, 1]) holes.push(rect(A + k * inner.step, inner.w, 0.12, inner.top))
   holes.push(rect(M, 2.12, 0.03, 3.33))
   f.use('limewash', lime)
-  f.slab(outline, south - thick, thick, holes, true)
+  f.slab(outline, south - thin, thin, [...holes, ...arches], true)
+  f.slab(outline, south - thick, thick - thin, [...holes, recess], true)
   // The coping turns over in a soft edge. One strip, so no joint catches the light.
   f.use('limewash', lime, 0.97)
   const rim: P2[] = [[south - thick - 0.018, -0.03], [south - thick - 0.018, 0.008], [south - thick, 0.022], [south, 0.022], [south + 0.018, 0.008], [south + 0.018, -0.03]]
@@ -163,7 +168,8 @@ function roofs(f: Form) {
     lid(a, b, z0, c, high)
     lid(a, b, d, z1, high)
   }
-  lid(x0, patio.x0, z0, z1)
+  lid(x0, terrace.west - 0.1, z0, z1)
+  lid(terrace.west - 0.1, patio.x0, z0, terrace.back)
   lid(patio.x0, patio.x1, z0, patio.z0)
   // The dome stands on a low ring over the middle of Algeria's hall.
   f.use('limewash', lime, 1.02)
@@ -179,7 +185,7 @@ function roofs(f: Form) {
 }
 
 // One shelf runs the whole front and bows out over the door.
-function shelf(f: Form, c: number, from: number, to: number, y: number, h: number, depth: number, bow: number, half: number) {
+function shelf(f: Form, c: number, from: number, to: number, y: number, h: number, depth: number, bow: number, half: number, fall = 0.1) {
   const edge: P2[] = []
   const n = 14
   edge.push([from, depth], [c - half, depth])
@@ -198,17 +204,17 @@ function shelf(f: Form, c: number, from: number, to: number, y: number, h: numbe
     if (b[0] - a[0] > 1e-4) {
       f.quad(at(a, y + h), at(b, y + h), wall(b, y + h + 0.03), wall(a, y + h + 0.03))
       // The underside slopes down to the wall.
-      f.quad(wall(a, y - 0.1), wall(b, y - 0.1), at(b, y), at(a, y))
+      f.quad(wall(a, y - fall), wall(b, y - fall), at(b, y), at(a, y))
     } else {
       // Where the bow begins the two slopes part. Close the slit from both sides.
-      for (const [v, w] of [[y, y - 0.1], [y + h, y + h + 0.03]]) {
+      for (const [v, w] of [[y, y - fall], [y + h, y + h + 0.03]]) {
         f.tri(wall(a, w), at(a, v), at(b, v))
         f.tri(wall(a, w), at(b, v), at(a, v))
       }
     }
   }
   for (const [p, s] of [[edge[0], 1], [edge.at(-1)!, -1]] as const) {
-    const q: XYZ[] = [wall(p, y - 0.1), at(p, y), at(p, y + h), wall(p, y + h + 0.03)]
+    const q: XYZ[] = [wall(p, y - fall), at(p, y), at(p, y + h), wall(p, y + h + 0.03)]
     s > 0 ? f.quad(q[0], q[1], q[2], q[3]) : f.quad(q[3], q[2], q[1], q[0])
   }
 }
@@ -222,41 +228,48 @@ function tunisia(f: Form) {
     for (const e of both) {
       // Mouldings where each arch springs.
       const x = T + k * arcade.step + e * (arcade.half - 0.02)
-      f.box(x, arcade.spring - 0.16, south - thick / 2, 0.07, 0.05, thick + 0.03, 0.01)
-      f.box(x, arcade.spring - 0.07, south - thick / 2, 0.06, 0.035, thick + 0.02, 0.008)
+      f.box(x, arcade.spring - 0.16, south - thin / 2, 0.07, 0.05, thin + 0.03, 0.01)
+      f.box(x, arcade.spring - 0.07, south - thin / 2, 0.06, 0.035, thin + 0.02, 0.008)
     }
-  // Terrace behind the arches, which overhangs the court: a white wall, a dark door and a blue pergola.
-  const [a, b, back] = [T - 3.9, T + 3.9, -1.75]
+  // Terrace behind the arches, which overhangs the court. A white wall with two dark doors closes it to
+  // the west (A45444S). Behind it is open: A47100 shows the sky down to the sill. The low wall there is inferred.
+  const [a, b, back] = [terrace.west, T + 3.9, -1.75]
   f.use('tile', 0xb9ab98)
-  f.quad([a, 4.4, south - thick], [b, 4.4, south - thick], [b, 4.4, back], [a, 4.4, back])
+  f.quad([a, 4.402, south - thin], [b, 4.402, south - thin], [b, 4.402, back], [a, 4.402, back])
   f.use('limewash', lime)
-  f.slab([[a, 4.2], [b, 4.2], [b, 6.75], [a, 6.75]], back - 0.2, 0.2, [rect(T - 2.55, 0.9, 4.42, 6.35)], true)
-  f.box(T - 3.95, 4.2, (back + south) / 2 - 0.2, 0.2, 2.55, south - back - 0.2)
-  f.box(T + 3.95, 4.2, (back + south) / 2 - 0.2, 0.2, 2.55, south - back - 0.2)
-  f.box(T, 4.18, (back + patio.z1) / 2, b - a, 0.2, patio.z1 - back)
+  f.box((patio.x0 + b) / 2, 4.2, back - 0.1, b - patio.x0, terrace.low - 4.2, 0.2, 0.02)
+  // Its west end runs on beside the court.
+  f.use('tile', 0xb9ab98)
+  f.quad([a, 4.4, back], [patio.x0, 4.4, back], [patio.x0, 4.4, terrace.back], [a, 4.4, terrace.back])
+  f.use('limewash', lime)
+  f.box((a + patio.x0) / 2, 4.2, terrace.back - 0.1, patio.x0 - a + 0.2, maghreb.roof + 0.3 - 4.2, 0.2, 0.01)
+  f.at(a, 0, 0, 90, () => f.slab([[terrace.back - 0.2, 4.2], [1.02, 4.2], [1.02, 7.3], [terrace.back - 0.2, 7.3]], 0, 0.2, [rect(0.5, 0.6, 4.42, 6.25), rect(-2.1, 0.86, 4.42, 6.25)], true))
+  f.box(T + 3.95, 4.2, (back + south) / 2 - 0.2, 0.2, terrace.low - 4.2, south - back - 0.2)
+  f.box((a + b) / 2, 4.18, (back + patio.z1) / 2, b - a, 0.2, patio.z1 - back)
   f.use('wood', 0x2d211a)
-  f.box(T - 2.55, 4.42, back - 0.12, 0.88, 1.92, 0.05, 0.004)
+  for (const z of [0.5, -2.1]) f.box(a - 0.14, 4.42, z, 0.05, 1.83, 0.9, 0.004)
   f.use('wood', blue, 0.75)
-  for (const z of [0.85, -0.55]) f.box(T, 6.66, z, 7.7, 0.11, 0.075, 0.006)
+  for (const z of [0.72, 0.3]) f.box(T, 6.66, z, 7.7, 0.11, 0.075, 0.006)
   for (let u = a + 0.15; u < b; u += 0.29) {
     f.use('wood', blue, 0.8 * f.vary(0.1))
-    f.box(u, 6.77, -0.25, 0.055, 0.08, 2.8, 0.005)
+    f.box(u, 6.77, 0.5, 0.055, 0.08, 1.1, 0.005)
   }
-  for (const u of [T - 2.9, T - 1, T + 1.05, T + 2.9]) {
-    f.use('wood', blue, 0.6)
-    f.box(u, 4.4, 0.62, 0.07, 2.27, 0.07, 0.008)
-    f.use('wood', 0x3f4448)
-    f.box(u, 4.42, 0.62, 0.42, 0.34, 0.36, 0.01)
+  // Posts in dark tubs, one behind the middle of each arch (A47100).
+  for (const u of [T - 2, T, T + 1.97]) {
+    f.use('plaster', blue, 0.42)
+    f.box(u, 4.4, 0.62, 0.085, 2.27, 0.085, 0.008)
+    f.use('plaster', 0x3a4047)
+    f.box(u, 4.42, 0.62, 0.36, 0.52, 0.34, 0.01)
   }
   f.use('wood', blue, 0.85)
   f.box(T, 5.3, south - 0.13, 6.1, 0.075, 0.06, 0.008)
   // A vine goes up two of the posts and out along the beam (A45444S).
-  for (const [u, n] of [[T + 1.05, 9], [T - 1, 5]]) climb(f, u, 0.74, 4.72, 1.95, 0.16, n, 34, 0.085)
-  // Two glazed jars at the right.
-  for (const [u, z, k, c] of [[T + 1.62, 0.85, 1, 0x6d7a72], [T + 2.12, 0.6, 1.05, 0x4c4a44]] as const) {
+  for (const [u, n] of [[T + 2.02, 9], [T + 0.05, 6], [T - 1.28, 3], [T + 0.76, 3]]) climb(f, u, 0.74, n > 3 ? 4.72 : 4.38, n > 3 ? 1.95 : 2.25, 0.14, n, 26, 0.085)
+  // Two glazed jars at the right, one on the sill and one behind it.
+  for (const [u, z, k, c, base] of [[T + 1.51, 1.12, 0.71, 0x6d7a72, 4.55], [T + 1.86, 0.84, 0.74, 0x57544c, 4.6]] as const) {
     f.use('tile', c)
-    f.lathe(u, z, [[4.4, 0.1], [4.46, 0.11], [4.7, 0.2], [4.92, 0.255], [5.06, 0.25], [5.2, 0.17], [5.27, 0.115], [5.36, 0.11], [5.4, 0.15], [5.41, 0.13], [5.36, 0.09]].map(([y, r]) => [4.4 + (y - 4.4) * k, r * k]), 26)
-    for (const e of both) f.tube([[u + e * 0.11, 4.4 + 0.92 * k, z], [u + e * 0.24, 4.4 + 0.94 * k, z], [u + e * 0.29, 4.4 + 0.84 * k, z], [u + e * 0.22, 4.4 + 0.68 * k, z]], 0.022, 7)
+    f.lathe(u, z, [[4.4, 0.1], [4.46, 0.11], [4.7, 0.2], [4.92, 0.255], [5.06, 0.25], [5.2, 0.17], [5.27, 0.115], [5.36, 0.11], [5.4, 0.15], [5.41, 0.13], [5.36, 0.09]].map(([y, r]) => [base + (y - 4.4) * k, r * k * 0.86]), 26)
+    for (const e of both) f.tube([[u + e * 0.09 * k, base + 0.92 * k, z], [u + e * 0.21 * k, base + 0.94 * k, z], [u + e * 0.25 * k, base + 0.84 * k, z], [u + e * 0.18 * k, base + 0.68 * k, z]], 0.014, 7)
   }
   // Windows in their tile frames.
   for (const e of both)
@@ -332,7 +345,7 @@ function barriers(f: Form) {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
       bearing = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
     f.at(a[0], 0, a[1], bearing, () => {
-      f.use('wood', blue, 0.72 * f.vary(0.05))
+      f.use('plaster', blue, 0.86 * f.vary(0.04))
       for (const x of [0, long]) {
         f.box(x, 0, 0, 0.1, 1.03, 0.1, 0.008)
         f.box(x, 1.03, 0, 0.115, 0.03, 0.115, 0.01)
@@ -341,7 +354,7 @@ function barriers(f: Form) {
       f.box(long / 2, 0.12, 0, long - 0.1, 0.09, 0.05, 0.006)
       const n = Math.round(long / 0.26)
       for (let i = 1; i < n; i++) {
-        f.use('wood', blue, 0.72 * f.vary(0.07))
+        f.use('plaster', blue, 0.86 * f.vary(0.06))
         f.box((long * i) / n, 0.21, 0, 0.075, 0.67, 0.028, 0.004)
       }
     })
@@ -352,7 +365,7 @@ function barriers(f: Form) {
     e < 0 ? rail([x - 1.75, south + 1.15], [x, south + 1.15]) : rail([x, south + 1.15], [x + 1.75, south + 1.15])
   }
   f.at(T + 0.08, 0.08, south - 0.05, 90, () => {
-    f.use('wood', blue, 0.72)
+    f.use('plaster', blue, 0.86)
     for (const x of [-0.75, 0.75]) {
       f.box(x, 0, 0, 0.09, 1.1, 0.07, 0.006)
       f.box(x, 0, 0, 0.09, 0.06, 0.46, 0.012)
@@ -414,11 +427,10 @@ function algeria(f: Form) {
       const opening = arch(c, side.half, foot, side.spring, side.peak, 0.35, 24)
       f.use('limewash', lime)
       const wallSide = -s * w,
-        columnSide = s * (w - 2 * half)
+        columnSide = s * (w - 2 * half + 0.02)
       const lo = Math.min(wallSide, columnSide),
         hi = Math.max(wallSide, columnSide)
       f.slab([[lo, foot], ...opening.slice().reverse(), [hi, foot], [hi, upper], [lo, upper]], -2 * half, 2 * half, [], true)
-      f.box(s * (w - half), foot, -0.004, 2 * half, upper - foot, 0.01)
       f.box(wallSide + s * 0.1, foot - 0.08, -half, 0.2, 0.08, 2 * half + 0.05, 0.012)
       f.box(wallSide + s * 0.07, foot - 0.15, -half, 0.14, 0.07, 2 * half, 0.012)
     })
@@ -484,8 +496,8 @@ function innerFront(f: Form) {
     f.quad([x, y, z + up], [x + w, y, z + up], [x + w, y + h, z + up], [x, y + h, z + up])
   }
   const brown = 0x3d3b41,
-    cream = 0xb0a68f,
-    grey = 0x7b7c76
+    cream = 0xaaa595,
+    grey = 0x797b79
   const row = (x0: number, x1: number, y: number, h: number, c: number) => {
     const n = Math.round((x1 - x0) / 0.13)
     for (let i = 0; i < n; i++) put(x0 + ((x1 - x0) * i) / n + 0.002, y, (x1 - x0) / n - 0.004, h, c, 0.011)
@@ -519,7 +531,7 @@ function innerFront(f: Form) {
     const x = A + k * inner.step
     for (const e of both) {
       const n = 24
-      for (let i = 0; i < n; i++) put(x + e * (inner.w / 2 + 0.06) - 0.05, 0.12 + (i * (inner.top - 0.04)) / n, 0.1, (inner.top - 0.04) / n - 0.004, i % 2 ? brown : 0x5b4434, 0.01)
+      for (let i = 0; i < n; i++) put(x + e * (inner.w / 2 + 0.06) - 0.05, 0.12 + (i * (inner.top - 0.04)) / n, 0.1, (inner.top - 0.04) / n - 0.004, i % 2 ? brown : 0x50474a, 0.01)
     }
     // The openings have no leaves (A48006S). Dark risers mark the shallow steps.
     for (let i = 0; i < 4; i++) {
@@ -536,10 +548,10 @@ function innerFront(f: Form) {
       w = (to - from) / n,
       c = w / 14,
       d0 = 0.1,
-      dark = 0x5b473c,
-      dusk = 0x6d5d52,
-      slate = 0x75726c,
-      pale = [0xc9bd9f, 0xd1c6aa, 0xc2b596]
+      dark = 0x59524c,
+      dusk = 0x6e6861,
+      slate = 0x777672,
+      pale = [0xbeb8a8, 0xc7c1b2, 0xb6b0a1]
     f.use('stone', 0xd5cfbe)
     f.quad([from, d0, z + 0.004], [to, d0, z + 0.004], [to, d0 + 22.6 * c, z + 0.004], [from, d0 + 22.6 * c, z + 0.004])
     const widths = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1, 0]
@@ -576,7 +588,7 @@ function innerFront(f: Form) {
       const x = from + k * w,
         half = 1.36 * c
       const line = [[0, 3.1], [half, 4.6], [half, 17], [0.5 * c, 18.6], [0.5 * c, 19.6], [-0.5 * c, 19.6], [-0.5 * c, 18.6], [-half, 17], [-half, 4.6]].map(([u, j]) => [Math.min(to, Math.max(from, x + u)), d0 + j * c])
-      f.use('tile', 0xcdc2a6, f.vary(0.03))
+      f.use('tile', 0xc4beaf, f.vary(0.03))
       f.slab(line, z + 0.004, 0.007)
       for (const e of both) {
         if ((k === 0 && e < 0) || (k === n && e > 0)) continue
@@ -596,7 +608,7 @@ function innerFront(f: Form) {
       for (let i = -3; i <= 3; i++) {
         const steps = Math.max(0, 4 - Math.floor(j / 2.5)),
           dark = j === 22 || j === 19 || Math.abs(i) < steps
-        put(A + (s * inner.step) / 2 + (i - 0.5) * 0.053, 0.1 + j * 0.053, 0.05, 0.05, dark ? (f.random() < 0.25 ? 0x6d5d52 : 0x5b473c) : [0xc9bd9f, 0xd1c6aa, 0xc2b596][Math.floor(f.random() * 3)], 0.008)
+        put(A + (s * inner.step) / 2 + (i - 0.5) * 0.053, 0.1 + j * 0.053, 0.05, 0.05, dark ? (f.random() < 0.25 ? 0x6e6861 : 0x59524c) : [0xbeb8a8, 0xc7c1b2, 0xb6b0a1][Math.floor(f.random() * 3)], 0.008)
       }
 }
 // Windows either side of the porch, under a curved hood.
@@ -625,7 +637,8 @@ function hallWindows(f: Form) {
   }
 }
 function morocco(f: Form) {
-  shelf(f, M, M - 6.4, M + 8.35, 4.2, 0.17, 0.82, 1.2, 1.95)
+  morocDoor(f)
+  shelf(f, M, M - 6.4, M + 8.35, 4.2, 0.17, 0.82, 1.2, 1.95, 0.01)
   f.use('limewash', lime)
   // Lancets with a dark pane far back, and creeper before them.
   for (const k of [-1, 0, 1]) {
@@ -654,16 +667,16 @@ function morocco(f: Form) {
     // Brackets of plaster stalactites carry the bow of the shelf.
     bracket(f, M + e * 1.235)
     f.use('limewash', lime)
-    f.box(M + e * 1.2, 0, south + 0.02, 0.27, 2.75, 0.06, 0.008)
+    f.box(M + e * 1.2, 0, south - 0.01, 0.25, 2.85, 0.05, 0.008)
   }
-  f.box(M, 3.52, south + 0.01, 2.14, 0.03, 0.035, 0.006)
+  f.box(M, 3.52, south + 0.003, 2.14, 0.02, 0.026, 0.008)
   f.use('stone', 0xd2ccbf)
   f.box(M, -0.06, south + 0.42, 3.3, 0.13, 0.95, 0.02)
   cordMat(f, M, south + 0.42, 1.65, 0.62)
 }
 // Mat of cords laid aslant, pale over a dark ground, bound at the edge (A47101S).
 function cordMat(f: Form, x: number, z: number, w: number, d: number, y = 0.07) {
-  const pitch = 0.086,
+  const pitch = 0.047,
     lean = 1.15
   f.use('weave', 0x5f5a50)
   f.box(x, y, z, w, 0.008, d, 0.002)
@@ -672,29 +685,28 @@ function cordMat(f: Form, x: number, z: number, w: number, d: number, y = 0.07) 
     f.box(x, y, z + (e * d) / 2, w + 0.02, 0.016, 0.018, 0.005)
     f.box(x + (e * w) / 2, y, z, 0.018, 0.016, d, 0.005)
   }
-  // Each cord runs from the front edge to the back, cut at the sides.
-  for (let k = -Math.ceil(lean / pitch); k * pitch < w; k++) {
-    const u0 = k * pitch,
-      sway = 0.012 * (f.random() - 0.5)
-    const [a, b] = [Math.max(0, -u0 / lean), Math.min(1, (w - u0) / lean)]
-    if (b - a < 0.03) continue
-    f.use('weave', 0xb9b3a2, f.vary(0.08))
+  // Each cord runs from the front edge to the back in a long bow, cut at the sides.
+  for (let k = -Math.ceil((lean + 0.2) / pitch); k * pitch < w; k++) {
+    const sway = 0.012 * (f.random() - 0.5)
+    f.use('plaster', 0xb3ada0, f.vary(0.08))
     const line: XYZ[] = []
-    for (let i = 0; i <= 6; i++) {
-      const t = a + ((b - a) * i) / 6
-      line.push([x - w / 2 + u0 + lean * t, y + 0.007, z + d / 2 - d * t + sway * Math.sin(5 * t)])
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24,
+        u = k * pitch + lean * t + 0.16 * (w / 1.65) * Math.sin(Math.PI * t)
+      if (u > 0 && u < w) line.push([x - w / 2 + u, y + 0.007, z + d / 2 - d * t + sway * Math.sin(5 * t)])
     }
-    f.tube(line, 0.0095, 5)
+    if (line.length < 2) continue
+    f.tube(line, 0.0085, 5)
   }
 }
 // Bracket of A47101S and A48006S: two cheeks cut to a quarter curve, and between
 // them seventeen rolls that hang one over the other. A cove and a slab end it.
 function bracket(f: Form, x: number) {
-  const w = 0.27,
-    cheek = 0.036,
+  const w = 0.25,
+    cheek = 0.026,
     n = 17,
-    [y0, y1] = [2.96, 4.16],
-    out = (t: number) => 0.1 + 0.86 * t ** 2.6,
+    [y0, y1] = [3.02, 4.2],
+    out = (t: number) => 0.1 + 0.86 * t ** 2.9,
     y = (t: number) => y0 + (y1 - y0) * t
   f.use('limewash', lime)
   const curve: number[][] = []
@@ -702,11 +714,13 @@ function bracket(f: Form, x: number) {
   f.at(x, 0, south, 90, () => {
     // Out of the wall is now along x.
     const cut = (grow: number) => [[-0.02, y0], ...curve.map(([d, v]) => [d + grow, v]), [-0.02, y1]]
-    for (const e of both) f.slab(cut(0.03), e * (w / 2 - cheek / 2) - cheek / 2, cheek, [], true)
+    for (const e of both) f.slab(cut(0.022), e * (w / 2 - cheek / 2) - cheek / 2, cheek, [], true)
     f.slab(cut(-0.012), -w / 2 + cheek, w - 2 * cheek)
   })
   const long = w / 2 - cheek - 0.002
   for (let i = 0; i < n; i++) {
+    // Drawn by hand, so none is quite level.
+    const lean = 0.009 * (f.random() - 0.5)
     const t = (i + 0.62) / n,
       d = out(t) + 0.004,
       slope = Math.atan2(out(t + 0.02) - out(t - 0.02), y(t + 0.02) - y(t - 0.02)),
@@ -715,15 +729,15 @@ function bracket(f: Form, x: number) {
     const roll: P2[] = []
     for (let k = 0; k <= 9; k++) {
       const a = -Math.PI * 0.62 + (k / 9) * Math.PI * 1.1
-      roll.push([Math.cos(a) * r, Math.sin(a) * r * (a < 0 ? 0.8 : 1.15)])
+      roll.push([Math.cos(a) * r * 0.62, Math.sin(a) * r * (a < 0 ? 0.8 : 1.15)])
     }
-    const at = ([o, v]: P2, side: number): XYZ => [x + side * long, y(t) + v * Math.cos(slope) - o * Math.sin(slope), south + d + o * Math.cos(slope) + v * Math.sin(slope)]
+    const at = ([o, v]: P2, side: number): XYZ => [x + side * long, y(t) + side * lean + v * Math.cos(slope) - o * Math.sin(slope), south + d + o * Math.cos(slope) + v * Math.sin(slope)]
     for (let k = 1; k < roll.length; k++) f.quad(at(roll[k - 1], -1), at(roll[k - 1], 1), at(roll[k], 1), at(roll[k], -1))
   }
   // Slab, cove, slab.
-  const foot: P2[] = [[0.155, 2.96], [0.155, 2.925], [0.145, 2.915]]
-  for (let i = 0; i <= 6; i++) foot.push([0.14 - 0.055 * Math.sin((i / 6) * Math.PI * 0.5), 2.905 - 0.135 * (i / 6)])
-  foot.push([0.1, 2.765], [0.105, 2.745], [0.105, 2.725], [-0.02, 2.725], [-0.02, 2.96])
+  const foot: P2[] = [[0.15, 3.02], [0.15, 2.995], [0.142, 2.988]]
+  for (let i = 0; i <= 6; i++) foot.push([0.135 - 0.06 * Math.sin((i / 6) * Math.PI * 0.5), 2.982 - 0.11 * (i / 6)])
+  foot.push([0.09, 2.866], [0.095, 2.85], [0.095, 2.832], [-0.02, 2.832], [-0.02, 3.02])
   f.at(x, 0, south, 90, () => f.slab(foot.map((p) => [...p]), -w / 2 - 0.012, w + 0.024, [], true))
 }
 
@@ -834,7 +848,7 @@ export function maghrebPavilion() {
   for (const x of [columns[0] - 1.9, columns[5] + 0.9]) hoops(f, x - (x > A ? 0 : 0.9), x + (x > A ? 6.5 : 1.2), south + 0.95)
   hoops(f, M + 2, east - 0.2, south + 0.95)
   // Iron chairs of the park, where the plates show them.
-  for (const [x, z, turn] of [[M - 1.75, south + 0.75, 5], [97.6, 6.1, 200], [98.3, 5.4, 250], [97.1, 5.2, 120], [98.9, 6.2, 310],
+  for (const [x, z, turn] of [[M - 1.4, south + 0.6, 5], [97.6, 6.1, 200], [98.3, 5.4, 250], [97.1, 5.2, 120], [98.9, 6.2, 310],
     // Round the lamp in A45444S, and along the wall of West Africa behind it.
     [67.9, 9.3, 262], [68.45, 9.05, 12], [65.2, 8.65, 350], [68.6, 9.45, 165], [56.7, 9.75, 275], [69.4, 9.9, 95], [65.8, 9.8, 280], [66.3, 9.35, 150],
     [40.3, 5.95, 86], [39.6, 4.6, 92], [39.8, 3.9, 85], [43.9, 7.6, 120]]) foldingChair(f, x, z, turn)
@@ -845,13 +859,13 @@ export function maghrebGreen() {
   const f = new Form(143)
   for (const [x, h] of [[T - 7.35, 1.35], [T - 3.74, 1.5], [T + 2.1, 1.65], [T + 6.1, 1.6]]) palm(f, x, south + 0.45, h)
   const bow = (c: number, half: number, flat: number, out: number) => (x: number) => flat + Math.max(0, out - flat) * Math.sqrt(Math.max(0, 1 - 0.8 * ((x - c) / half) ** 2)) * (Math.abs(x - c) < half ? 1 : 0)
-  // Heaviest at the left, a second fall over the door and a thin long one after it.
+  // Thin enough to read the name through it, as in A47100. It was fuller in June (A45444S).
   creeper(
     f,
     [
-      { from: T - 0.5, to: T - 1.5, spread: 1.6, shoots: 100, drop: 1.6 },
-      { from: T + 1.7, to: T + 1.15, spread: 1, shoots: 105, drop: 1.4 },
-      { from: T + 2.7, to: T + 2.5, spread: 0.55, shoots: 22, drop: 1.95 },
+      { from: T - 0.6, to: T - 1.3, spread: 1.9, shoots: 44, drop: 1.6 },
+      { from: T + 1.2, to: T + 0.75, spread: 1.5, shoots: 46, drop: 1.4 },
+      { from: T + 2.7, to: T + 2.4, spread: 0.7, shoots: 12, drop: 1.7 },
     ],
     4.56,
     4.24,
@@ -883,7 +897,7 @@ export function maghrebTiles() {
     [lo, hi] = [tiled.low, tiled.high]
   const pane: [number, number][] = [[-w, 0], [w, 0], [w, tiled.h], [0, tiled.h], [0, hi], [c, hi], [d, hi], [d, lo], [c, lo], [c, hi - 0.001], [0, hi - 0.001], [0, hi - 0.002], [b, hi - 0.002], [b, lo], [a, lo], [a, hi], [-0.001, hi], [-0.001, tiled.h], [-w, tiled.h]]
   for (const e of both) painting('tunis-window', pane, T + e * tiled.out, tiled.y, south + 0.012, { tone: 0x3c4152, ...glaze })
-  painting('maroc-door', [[-1.06, 0], [1.06, 0], [1.06, 3.3], [-1.06, 3.3]], M, 0.05, south - 0.06, { tone: 0x5f5f4c, ...glaze })
+  morocSheets()
   tunisTiles()
   algeriaPictures()
   // Bands of Algeria's tiles.
