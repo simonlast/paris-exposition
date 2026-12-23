@@ -18,6 +18,7 @@
 - The kiosks of the wine office from a corner of plate LXXX. The camera was already solved for the cages, so every post of the plan could be read for its height without a new fit.
 
 ## Did not work
-- The plan for the narrow ends of Ploquin's garden: the plate shows the paths 40 cm nearer to each other than plan VI does. The camera was solved without them.
+
+- Beds of Ploquin's garden left as bare soil for a later hand, and bushes of three or four thin shoots. Beside the plate the garden looked unfinished. `leafyMound` with pelargonium leaves makes the round bushes.- The plan for the narrow ends of Ploquin's garden: the plate shows the paths 40 cm nearer to each other than plan VI does. The camera was solved without them.
 - A different tone for every rib of the shells and strong blue and brown blocks: a patchwork that the plate does not have.
 - More than five pictures in one run of `tools/locate.mjs` in a 15 GB container: the graphics process grew until it was killed, and every later picture was black.

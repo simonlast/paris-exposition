@@ -28,6 +28,7 @@ Between the club, Moser and the Ville de Paris lies a garden of two eight-sided 
 - **Camera.** Solved on the lawns of the plan, the paths, the terrace and the club's front: eight points within 15 pixels of a picture 968 wide. The eye stood 1.4 m above the gravel, 15 m east of the middle.
 - **From the plate.** The southern pair of arbours (3.1 m wide, 2.75 m to the eave), the benches with lattice backs, the urns, picket baskets, rose hoops, slab, wire hoops and the cut edge of the turf.
 - **From plan VI.** All outlines, the northern benches, the flags. The northern arbours repeat the southern ones: the plate shows the edge of one.
+- **Plants.** The plate shows their shapes and tones: round broad-leaved bushes, low dark beds with a pale edging, tall pale spikes in the strips. The kinds and colours are chosen to match and are inferred. The turf stands 4 cm above the gravel. At 7.5 cm its cut edge read as a black kerb.
 - **Inferred.** Every colour, since the plate is black and white. Lattice and urns have the tone they have beside the club's wall. The cells at the ends are drawn 1.24 m wide, between the plan (1.9) and the plate (1.1).
 
 ## Neighbours
