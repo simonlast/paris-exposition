@@ -59,6 +59,10 @@ const only = option('only')?.split(',')
 // The places of the benchmark (docs/bench.md) instead of the usual views.
 const bench = args.includes('--bench')
 let stills = usual
+const lowFirst = (list) => [
+  ...list.filter((v) => !(v.view.y > 60)),
+  ...list.filter((v) => v.view.y > 60),
+]
 const wanted = (list) => {
   const some = only ?? (bench && list !== stills ? [...benchFlights, ...benchClips] : undefined)
   return some ? [...list, ...(list === usual ? close : [])].filter((v) => some.includes(v.name)) : list
@@ -483,7 +487,7 @@ async function speed() {
   const at = await servers('speed')
   say('built')
   const budget = Number(option('minutes') ?? 25)
-  const views = wanted(stills),
+  const views = lowFirst(wanted(stills)),
     paths = wanted(flights)
   const visits = (report.visits = [])
   // Old, new, new, old: a machine that slows down over time harms both alike. The
@@ -789,7 +793,9 @@ async function scale() {
 // Two ways to draw the same frame that should look alike. No slow reference, so it is
 // quick, and every picture says something about the way it was drawn.
 async function twins() {
-  const views = option('at') || option('photos') || bench ? stills : wanted(stills)
+  // The view from high up fills the memory of a hosted Mac, and what follows on the same
+  // page takes minutes. So it comes last, and the page is opened again now and then.
+  const views = lowFirst(option('at') || option('photos') || bench ? stills : wanted(stills))
   const shelf = createHttpServer((q, r) => {
     const name = q.url.slice(1)
     if (!name) return r.setHeader('content-type', 'text/html').end('<!doctype html>')
@@ -815,28 +821,33 @@ async function twins() {
       server: { host: '127.0.0.1', hmr: false, ws: false, watch: null, fs: { strict: false } },
     })
     await server.listen()
-    const browser = await launch()
     try {
-      const { page, info } = await open(browser, server.resolvedUrls.local[0], side)
-      report.size = info.size
-      pictureWidth = info.size[0]
-      say(side.side, 'open')
-      for (const { name, view } of views) {
-        await page.arrive(view)
-        const { picture } = await page.evaluate((o) => window.proof.stand(o), {
-          view,
-          frames: gpu ? 16 : 3,
-        })
-        writeFileSync(join(out, `${side.side}-${name}.png`), Buffer.from(picture, 'base64'))
-        const found = side.side === 'new' ? await hold(name) : undefined
-        say(
-          side.side,
-          name,
-          ...(found ? [found.off.toFixed(2) + ' % off, worst', found.worst.toFixed(3)] : []),
-        )
+      for (let i = 0; i < views.length; i += 8) {
+        const browser = await launch()
+        try {
+          const { page, info } = await open(browser, server.resolvedUrls.local[0], side)
+          report.size = info.size
+          pictureWidth = info.size[0]
+          say(side.side, 'open')
+          for (const { name, view } of views.slice(i, i + 8)) {
+            await page.arrive(view)
+            const { picture } = await page.evaluate((o) => window.proof.stand(o), {
+              view,
+              frames: gpu ? 16 : 3,
+            })
+            writeFileSync(join(out, `${side.side}-${name}.png`), Buffer.from(picture, 'base64'))
+            const found = side.side === 'new' ? await hold(name) : undefined
+            say(
+              side.side,
+              name,
+              ...(found ? [found.off.toFixed(2) + ' % off, worst', found.worst.toFixed(3)] : []),
+            )
+          }
+        } finally {
+          await browser.close()
+        }
       }
     } finally {
-      await browser.close()
       await server.close()
     }
   }
