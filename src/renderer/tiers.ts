@@ -4,11 +4,12 @@
 import { recordTiers } from '../workshop/made.ts'
 import * as T from 'three'
 import { eyeCover } from './cover.ts'
+import { cornersOf } from './later.ts'
 import { staticBatches } from './staticBatches.ts'
 import { viewHeight, type Part } from './joined.ts'
 
 // Largest feature dropped by each tier, in metres.
-const cells = [0, 0.04, 0.1, 0.22, 0.5]
+export const cells = [0, 0.04, 0.1, 0.22, 0.5]
 
 // Loose leaves, petals and tiles below the cell are thinned at random and the
 // survivors enlarged to keep the covered area. Moulded surfaces are clustered
@@ -20,8 +21,7 @@ const cells = [0, 0.04, 0.1, 0.22, 0.5]
 // a sixth of its area takes a finer grid, and stays as it is when none will do.
 export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   const p = g.attributes.position.array as Float32Array,
-    n = g.attributes.normal.array as Int8Array,
-    c = g.attributes.color.array as Uint8Array,
+    { normal, color } = g.attributes,
     index = g.index!.array
   const count = p.length / 3
   const parent = new Uint32Array(count).map((_, i) => i)
@@ -140,8 +140,9 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
       const mid = (lo[k * 3 + a] + hi[k * 3 + a]) / 2 / (s[a] || 1)
       P.push(mid + (p[i * 3 + a] - mid) * grow[k])
     }
-    N.push(n[i * 4], n[i * 4 + 1], n[i * 4 + 2], 0)
-    C.push(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], 255)
+    // Read as numbers, as some shapes keep them packed and some do not.
+    N.push(...[normal.getX(i), normal.getY(i), normal.getZ(i)].map((v) => Math.round(127 * v)), 0)
+    C.push(...[color.getX(i), color.getY(i), color.getZ(i)].map((v) => Math.round(255 * v)), 255)
     return (to[i] = P.length / 3 - 1)
   }
   const tris: number[] = []
@@ -229,7 +230,7 @@ export class Tiers extends T.LOD {
     const size = new T.Vector3(),
       one = new T.Vector3()
     for (const m of matrix) size.max(one.setFromMatrixScale(m))
-    const full = shape.index!.count
+    const full = cornersOf(shape)
     const shapes = tierShapes(shape, size)
     if (!shape.boundingSphere) shape.computeBoundingSphere()
     const n = matrix.length
