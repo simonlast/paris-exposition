@@ -120,5 +120,12 @@
   "petuniaLate · far": [1,1.16],
   "garland · middle": [2.16,1],
   "garland · distant": [1.42,1],
-  "garland · far": [2.5,1]
+  "garland · far": [2.5,1],
+  "cineraria · plain": [1,1.18],
+  "cineraria · middle": [1.27,1],
+  "cineraria · distant": [1.23,1.09],
+  "cineraria · far": [1.28,1.21],
+  "cinerariaLeaf · middle": [1.18,1.09],
+  "cinerariaLeaf · distant": [1.89,1.1],
+  "cinerariaLeaf · far": [1.29,1]
 }
