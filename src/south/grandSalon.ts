@@ -306,7 +306,7 @@ const net = (wide: number) =>
       (u, v) => [
         (u * 2 - 1) * (wide - 0.06),
         0.01 + (frame + 0.18) * v,
-        -0.1 + 0.008 * Math.sin(u * 160),
+        -0.14 + 0.008 * Math.sin(u * 160),
       ],
       (x, y) =>
         shade(
