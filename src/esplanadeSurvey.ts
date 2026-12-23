@@ -317,7 +317,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 33.9454,
     shift: 0.1181,
     aspect: wide,
-    ev: 1,
+    ev: 0.3,
     scope: 'Ground floor, terrace, canopy and lantern · dining room estimated',
   },
   {

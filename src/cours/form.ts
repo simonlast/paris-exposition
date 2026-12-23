@@ -25,6 +25,8 @@ export type Finish =
   | 'zinc'
   | 'glass'
   | 'lattice'
+  // Milky or leaded glass in the wall or ceiling of a room, with the day behind it.
+  | 'milk'
   | 'leaf'
   | 'pane'
   | 'cloth'

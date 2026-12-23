@@ -94,7 +94,7 @@ const outerClearing = (x: number, z: number) =>
   victorClearing(x, z) ||
   // Nothing grew on the place at the Pont des Invalides but the rows of the Cours
   // (A-144_0024).
-  (x > -300 && x < -244 && z > -150 && z < -92) ||
+  (x > -300 && x < -244 && z > -152 && z < -92) ||
   onPlan(x, z) ||
   // Nor on its roadway.
   (x < -228 && z < -60 && roadway(x, z) < 0.6) ||
@@ -348,7 +348,12 @@ function westPlatform() {
     }
 }
 
-export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshStandardMaterial) {
+export function landscape(
+  scene: T.Scene,
+  leaves: FoliageTextures,
+  bank: T.MeshStandardMaterial,
+  border: T.MeshStandardMaterial,
+) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
     const angle = rnd() * Math.PI * 2,
@@ -816,7 +821,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trimmed(trees.concat(gardens))
-  treeLight(bank, allTrees, [...britishPots, ...pomonePots])
+  treeLight(bank, border, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)

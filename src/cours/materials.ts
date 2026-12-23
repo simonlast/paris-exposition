@@ -5,6 +5,7 @@ import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { made } from '../workshop/made.ts'
 import { scanGLSL } from '../renderer/scans.ts'
+import { siteOf } from '../renderer/site.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
 // height used for shading, blue a slow mark of its own where one is given. Nothing here is traced from a photograph.
@@ -526,7 +527,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           )
           .replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>\nvSite=(modelMatrix*vec4(position,1.)).xyz;vUp=abs(normal.y);vTree=grain;',
+            '#include <begin_vertex>' + siteOf('vSite') + 'vUp=abs(normal.y);vTree=grain;',
           )
       s.fragmentShader =
         'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec4 vTree;varying vec3 vSite;varying float vUp;\nuniform sampler2D stoneScans,wear;\n' +
@@ -645,6 +646,15 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     forceSinglePass: false,
   })
   lattice.onBeforeCompile = leadedGlass
+  // The bake lets the day through this glass, and it is drawn as bright as that day makes it.
+  const milk = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.95,
+    emissive: 0xfff6e8,
+    emissiveIntensity: 0.3,
+    side: T.DoubleSide,
+  })
+  milk.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
   glass.onBeforeCompile = windowGlass
   // Old window glass, almost clear, faintly rippled.
   const pane = new T.MeshStandardMaterial({
@@ -693,6 +703,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     zinc,
     glass,
     lattice,
+    milk,
     pane,
     leaf,
     cloth,
