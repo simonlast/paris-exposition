@@ -11,7 +11,10 @@ A sign is a drawing of its own letters. No font and no shared alphabet comes clo
 3. **Draw the outlines** in metres in `src/signs/`. `pen.ts` has the primitives. Four starting points save time, and each takes your measured edges: `roman.ts` for broad and thin strokes with or without feet, `sticks.ts` for an even strip with round ends, `block.ts` for plain capitals, and `trace` for anything else.
 4. **Say how it was made.** `depth` below zero cuts the letters in, above zero they stand off the wall, and zero is paint. `gap` leaves air behind them. Look for the shadow in the plate: its length gives the depth.
 5. **Hang it** with `inscribe`. This also draws the shadow. The sun's own shadow map has points of 22 mm or more, wider than most strokes, so letters used to float. `relief.ts` walks through the drawing of the letters towards the sun, and darkens the wall behind them.
-6. **Look from the photo's camera and from four metres**, in sun and in shade.
+6. **Give the ink its place.** A letter is painted unless the plate shows metal: a dark blue was once taken for zinc and brown for timber, so say `finish('metal')` when it is metal. If letters look darker from afar than close up, their shadow lies over them: see `hidden` in `relief.ts`. Compare the ink with a rod or frame of the same colour in the same light.
+7. **Look from the photo's camera and from four metres**, in sun and in shade.
+
+Fetch the museum's 2,000 pixel copy before you say that a word cannot be read. The house number of the toy village, the workshop glass of the diamond cutters and the SOUVENIRS board were all legible there. Lay a sign flat from two plates when you can: a camera fitted to one plate alone put JUMEAU in two different places.
 
 Pavilions built off the main thread (`src/south/`, `src/cours/`) cannot hang signs. Put theirs in `src/signs/places.ts`. Letters that stand free in the air, such as RUHLMANN on the roof, use `solid` alone, since there is no wall to darken.
 
@@ -67,6 +70,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45411S](https://
 | Even spacing over the measured length | Signs were set by eye. An even grid looks typed |
 | Leaving the shadow to the sun's shadow map | Its points are wider than the strokes, so the letters float |
 | A deep letter in place of a shadow | Looks like a toy brick. Most letters stood 2 to 4 cm off the wall |
+| Lightening an ink because the letters came out black | The shadow sheet lay over them. Look for the cause before changing a colour |
 | One line drawn through a sharp corner | The stroke of M and N shrinks or runs out of the letter. `strip` in `sticks.ts` starts a new piece at each corner |
 
 ## Next
@@ -78,13 +82,13 @@ Every sign, ranked by how visible it is and how wrong it was.
 | La Maîtrise | A47095, A45532S | Cut 3 cm into the wall | Done |
 | Belgique | A47136S, A47137S | Square letters cut deep. Depth inferred | Done |
 | Studium-Louvre, door and eight boards | A45551, A45506, A46181X, A45560S | Pale raised letters on a rail, painted boards | Done |
-| Place Clichy | A45499S, A45571X | Dark strips standing off the plaster. The west face is too oblique to read and repeats another | Done |
+| Place Clichy | A45499S, A45571X | Thin strips with 6.5 mm of air behind them, in dark grey paint, on a wall without a seam. The west face is too oblique to read and repeats another | Done |
 | Primavera | A47102S | Raised, pale on pale discs. Over the entrance warm letters 28 cm high on a brown board | Done |
 | Poland, front and gate | A45677, A45411S | Dark on the front, cut and gilded on the gate | Done |
 | Czechoslovakia | A45401S | Pale raised letters | Done, with the kiosk (A46201) |
 | Pavillon du Gant | A47967S, A47968S | Thin plaster letters | Done. The line over the stair is inferred |
 | Goldscheider | A47970 | White on black boxes | Done |
-| Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. The glass is with the south esplanade thread, in `src/south/diamantaires.ts` |
+| Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. Glass in `src/signs/taillerie.ts`: 16 lines measured, one left out, two words partly inferred |
 | Ruhlmann | A45579S | Thin tube in a wire frame | Done |
 | Pomone, Au Bon Marché | A47152S, A45587S | Channels with a row of small round lamps in every stroke of POMONE and AU BON MARCHE; plain metal for the rest | Done. Depth of the channel inferred |
 | Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Lina Mouton, Siegel, Ecker, Delza, Gimel, L'Acropole, Batik, Fers Émaillés, MAX, Jourdain, Cécil, Devambez and Paul-René checked |
@@ -105,13 +109,15 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Copenhagen | CNAM-II-74, La Construction moderne plates 137 and 138 | Thin gilt letters on the blue band | Done on the south pavilion. After ROYALE the wording is worked out from its length. The north pavilion's board cannot be read; its name is that of the 1925 report, plate LXXIV of volume 2 |
 | Spain | A45542S, the museum's 2048 pixel copy | Glazed letters in bronze and gold, 3.6 cm off the wall, S with two curls | Done. The painted signature of the architect is beside the right column. ARQUITECTO is read from its last five letters |
 | Éditions Albert Lévy | A45420S | Heavy pale letters 10 cm deep on a dark board | Done, every letter measured |
-| Toy village | A45675S, A47188S, A47198S | Orange paint with a dark edge on the wall, white on the gate plates, brush letters on the shop plates | Done. Two shop plates carry more words that cannot be read. La Pergola by the outline thread, traced |
+| Toy village | A45675S, A47188S, A47198S | Orange paint with a dark edge on the wall, white on the gate plates, brush letters on the shop plates | Done. The show case (A47224S, A47186S) is measured letter by letter, with JUMEAU and the address on its end. Two shop plates carry more words that cannot be read. La Pergola by the outline thread, traced |
 | Poiret's carousel, Parc d'Attractions | A45420S | Painted band and board | Done by the river thread, measured |
 | Netherlands | A45545, A45546, RP-F-2012-96-157 | Painted blocks on a board | Done, shapes by the Cours-la-Reine thread |
 | Library of Reims, Lyon fair | A45647S, A45402 | Paint on cement, dark letters on a yellow board | Done, letters measured. End of the third line on the board inferred |
-| Italy | A45525, La Construction moderne plate 17 | Cut in the stone, ITALIA in red | Done. Feet of the letters inferred |
+| Italy | A45523S, A45525, La Construction moderne plate 17 | Cut in the stone, ITALIA in worn red | Done. Feet of the letters inferred |
 | Japan | A46150S | Board with a rising sun, dark letters | Done. Shapes of the letters inferred |
 | Porte d'Orsay | A45693S | Pale gilt on the dark rim | Done, every letter measured |
+| SOUVENIRS, hut by Italy | A47918S, A47919S | Dark paint on a white board | Done |
+| Nicolas, rue Fabert | A48046S | Printed banner, drawn by `tools/signs/nicolas.py` | Done. A winter notice hides the upper half of the first line, which is drawn on from the lower half |
 | Class 7 door | A47983 | Pale gilt, one broad stroke, tall L | Done. Middle of the second word inferred |
 | Nancy, Roubaix | A46213S, A46200 | Cut in plaster, and painted with dots on the I | Done, every letter measured |
 | Monaco | A45403 | | With the murals thread |

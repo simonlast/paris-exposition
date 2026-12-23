@@ -24,7 +24,8 @@ const plaster = 0xf5f2ec,
   edge = 0xf8f5ef,
   base = 0xcbc6ba,
   lead = 0x55504b,
-  ink = 0x555966,
+  // Slate blue paint. The film deepens dark tones, so this is lighter than the plate shows it.
+  ink = 0x666a7c,
   bronze = 0x5d5450,
   lip = 0x6b6c6d,
   sill = 0.816,
@@ -102,7 +103,12 @@ function rosetteCloth() {
       v = 0.05 + 0.84 * roll(),
       r = 0.026 + 0.075 * roll() ** 1.5
     // They crowd each other, and smaller ones ride over the rims of larger ones.
-    if (placed.some(([a, b, q]) => Math.hypot((a - u) * 1.7, (b - v) * 1.5) < Math.max(q, r) + 0.35 * Math.min(q, r))) continue
+    if (
+      placed.some(
+        ([a, b, q]) => Math.hypot((a - u) * 1.7, (b - v) * 1.5) < Math.max(q, r) + 0.35 * Math.min(q, r),
+      )
+    )
+      continue
     placed.push([u, v, r])
     const tone = [0x4b4e59, 0x3c3f4a, 0x575048][placed.length % 3]
     for (const k of r > 0.055 ? [1, 0.78, 0.54, 0.3] : [1, 0.6]) ring(u, v, r * k, 0.0065, tone)
@@ -118,7 +124,9 @@ function rosetteCloth() {
 }
 // Gathers of uneven depth and spacing.
 const fold = (u: number) =>
-  0.034 * (0.55 + 0.45 * Math.sin(u * 13 + 2)) * Math.sin(u * 92 + 3.1 * Math.sin(u * 9) + 1.4 * Math.sin(u * 23))
+  0.034 *
+  (0.55 + 0.45 * Math.sin(u * 13 + 2)) *
+  Math.sin(u * 92 + 3.1 * Math.sin(u * 9) + 1.4 * Math.sin(u * 23))
 function pleated() {
   return sheet(
     112,
@@ -142,11 +150,23 @@ function lozenge(x: number, y: number, z: number) {
     'clichy-lozenge',
     () => {
       const g = new BufferGeometry()
-      g.setAttribute('position', new Float32BufferAttribute(at.flatMap(([a, b]) => [a, b, 0]), 3))
+      g.setAttribute(
+        'position',
+        new Float32BufferAttribute(
+          at.flatMap(([a, b]) => [a, b, 0]),
+          3,
+        ),
+      )
       g.setIndex([0, 3, 2, 0, 2, 1])
       return painted(g, 0x8b929a)
     },
-    x, y, z, 1, 1, 1, 0xffffff,
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
   )
   at.forEach(([a, b], i) => {
     const [c, d] = at[(i + 1) % 4]
@@ -271,10 +291,15 @@ function gilded(high: number) {
   const face = (turn: number, w: number, d: number) => {
     const c = Math.cos(turn),
       n = Math.sin(turn)
-    return sheet(84, Math.round(high * 14), (u, v) => {
-      const a = (u - 0.5) * w
-      return [a * c + (d / 2) * n, v * high, -a * n + (d / 2) * c]
-    }, paint)
+    return sheet(
+      84,
+      Math.round(high * 14),
+      (u, v) => {
+        const a = (u - 0.5) * w
+        return [a * c + (d / 2) * n, v * high, -a * n + (d / 2) * c]
+      },
+      paint,
+    )
   }
   return fuse(
     face(0, wide, deep),
@@ -303,7 +328,11 @@ function crystal(x: number, y: number, z: number) {
   }
   const low = (k: number) => at(k, k % 2 ? 0.29 : 0.225),
     high = (k: number) => at(k, k % 2 ? 0.945 : 0.855)
-  const hub = (k: number): V3 => [0.045 * Math.cos((k * Math.PI) / 6), top, 0.045 * Math.sin((k * Math.PI) / 6)]
+  const hub = (k: number): V3 => [
+    0.045 * Math.cos((k * Math.PI) / 6),
+    top,
+    0.045 * Math.sin((k * Math.PI) / 6),
+  ]
   relief(
     'clichy-crystal',
     () => {
@@ -326,7 +355,13 @@ function crystal(x: number, y: number, z: number) {
       glass.name = 'glazed crystal'
       return glass
     },
-    x, y, z, 1, 1, 1, 0xffffff,
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
   )
   const came = (a: V3, b: V3, t = 0.012) =>
     beam(x + a[0], y + a[1], z + a[2], x + b[0], y + b[1], z + b[2], t, t, lead)
@@ -375,7 +410,17 @@ function mast(turn: number) {
       for (let i = 0; i < 11; i++) {
         const v = -0.36 + 0.072 * i,
           from = 0.06 + 0.5 * Math.abs(Math.sin(i * 2.3))
-        beam(0, from, v * 0.9, 0, from + 0.2 + 0.16 * Math.abs(Math.sin(i * 4.1)), v * 0.95, 0.013, 0.013, bronze)
+        beam(
+          0,
+          from,
+          v * 0.9,
+          0,
+          from + 0.2 + 0.16 * Math.abs(Math.sin(i * 4.1)),
+          v * 0.95,
+          0.013,
+          0.013,
+          bronze,
+        )
       }
     })
     beam(x + 0.1, foot + 0.05, 0, 3.7, tall, 0, 0.02, 0.02, lead)
@@ -383,17 +428,26 @@ function mast(turn: number) {
 }
 // Small clips hold the lips down, 1.3 m apart.
 function clips(y: number, out: number) {
-  const ring = perimeter.map(([x, z]) => [cx + (x - cx) * (1 + out / cx), cz + (z - cz) * (1 + out / (depth / 2))])
+  const ring = perimeter.map(([x, z]) => [
+    cx + (x - cx) * (1 + out / cx),
+    cz + (z - cz) * (1 + out / (depth / 2)),
+  ])
   ring.forEach(([ax, az], i) => {
     const [bx, bz] = ring[(i + 1) % ring.length]
     const long = Math.hypot(bx - ax, bz - az),
       n = Math.max(1, Math.round(long / 1.3))
     for (let k = 0; k < n; k++) {
       const t = (k + 0.08) / n
-      group(ax + (bx - ax) * t, y, az + (bz - az) * t, (Math.atan2(bz - az, bx - ax) * 180) / Math.PI, () => {
-        box(0, 0, -0.03, 0.05, 0.035, 0.09, 0xb9b5ab)
-        box(0.03, 0.025, -0.05, 0.09, 0.012, 0.03, 0xb9b5ab)
-      })
+      group(
+        ax + (bx - ax) * t,
+        y,
+        az + (bz - az) * t,
+        (Math.atan2(bz - az, bx - ax) * 180) / Math.PI,
+        () => {
+          box(0, 0, -0.03, 0.05, 0.035, 0.09, 0xb9b5ab)
+          box(0.03, 0.025, -0.05, 0.09, 0.012, 0.03, 0xb9b5ab)
+        },
+      )
     }
   })
 }
@@ -567,7 +621,7 @@ function arcade() {
   for (const x of [g.west, g.east]) {
     const west = x === g.west,
       cap = 0.33,
-      face = x + (west ? -0.181 : 0.181)
+      face = x + (west ? -0.182 : 0.182)
     const lo = g.porches[0] + 0.18,
       hi = g.porches[1] - 0.18
     box(x, h, (lo + hi) / 2, 0.36, 0.598, hi - lo, plaster)
@@ -576,7 +630,8 @@ function arcade() {
       [g.exit + 1.3, hi],
     ])
       box(x, h + 0.574, (a + b) / 2, 0.407, 0.043, b - a, edge)
-    box(x, h + 0.598, g.exit, 0.36, cap, 2.6, plaster)
+    // One smooth face from the beam to the coping, without a seam behind the name.
+    box(x, h, g.exit, 0.364, 0.598 + cap, 2.6, plaster)
     box(x, h + 0.598 + cap, g.exit, 0.402, 0.043, 2.652, edge)
     if (west) lettering('west', face, h + 0.46, g.exit, 90)
     else lettering('east', face, h, g.exit, -90)
@@ -641,5 +696,11 @@ export function clichy() {
   // flowering stems over its lip.
   relief('clichy-vase', vase, jar.x, terrace.high, jar.z, 1.04, 1.26, 1.04, plaster)
   drum(jar.x, terrace.high + 1.15, jar.z, 0.27, 0.067, 0x544433)
-  mound(jar.x, jar.z, 0.25, { y: terrace.high + 1.18, rim: terrace.high + 1.25, rise: 0.42, drop: 0.24, flowers: 'pale' })
+  mound(jar.x, jar.z, 0.25, {
+    y: terrace.high + 1.18,
+    rim: terrace.high + 1.25,
+    rise: 0.42,
+    drop: 0.24,
+    flowers: 'pale',
+  })
 }

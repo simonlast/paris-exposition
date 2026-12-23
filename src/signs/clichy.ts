@@ -7,7 +7,7 @@ import type { Sign } from './relief.ts'
 // at 300 pixels per metre, and written down here as those pixels.
 type Mark = [letter: string, left: number, right?: number]
 const cap = 0.362,
-  thick = 0.0215
+  thick = 0.019
 const metres = (px: number) => px / 300 - 2
 function row(foot: number, marks: Mark[]): Form[] {
   return marks.flatMap(([c, l, r]) => {
@@ -48,24 +48,24 @@ const lines = (rows: Mark[][]) => rows.flatMap((marks, i) => row(feet[i], marks)
 export type ClichyFace = 'corner' | 'front' | 'east' | 'west'
 export function clichySign(face: ClichyFace): () => Sign {
   return () => {
-    const raised = { depth: 0.012, gap: 0.004 }
+    // Flat strips held just off the plaster: thin from the side, with a shadow about two
+    // thirds of a stroke away, as on the sunlit front in A45499S.
+    const raised = { depth: 0.01, gap: 0.0065 }
     if (face === 'corner') return { ...raised, forms: lines(corner) }
     if (face === 'front') return { ...raised, forms: lines(front) }
     if (face === 'east') {
       // Edges in pixels of A45571X, 81 to the metre along the wall. The name sits
-      // a little north of the middle of the raised part.
+      // near the middle of the raised part, with clear wall above, below and between.
       // prettier-ignore
       const name: Mark[][] = [
         [['P', 650, 661], ['L', 664, 674], ['A', 678, 688], ['C', 691.5, 701], ['E', 705, 714]],
         [['C', 650, 660.5], ['L', 663.5, 673], ['I', 676, 678.2], ['C', 681, 690.5], ['H', 693.5, 702], ['Y', 705, 714]],
       ]
-      const x = (px: number) => (px - 682) / 81 + 0.28
+      const x = (px: number) => (px - 682) / 81 + 0.03
       return {
-        // This wall stands a little proud, so its letters are thicker.
-        depth: 0.018,
-        gap: 0.006,
+        ...raised,
         forms: name.flatMap((marks, i) =>
-          marks.flatMap(([c, l, r]) => letter(c, x(l), x(r!), [0.5, 0.06][i], 0.44, 0.022, 0.46)),
+          marks.flatMap(([c, l, r]) => letter(c, x(l), x(r!), [0.5, 0.045][i], 0.4, 0.019, 0.46)),
         ),
       }
     }
