@@ -28,6 +28,7 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 
 - The show case was measured again on A47186S and A47224S together (`tools/toyCase.py`). Its end is only 1.5 m wide and stands between two banded piers. The long cases reach 0.6 m further out on both sides, with a small green box on the narrow wall between. The four columns stand 4.4 m apart across the pavilion, not 5.2 m, and are 1.06 m thick.
 - On its long sides it reads SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS. The end reads BÉBÉ JUMEAU, SOCIÉTÉ Fse DE Fon DE BÉBÉS ET JOUETS, 8 RUE PASTOURELLE 8. The museum's 2,000 pixel copies show every letter.
+- The painted board trees are two shapes, a dark cone with a blunt tip and a green leaf, both with long shallow scallops (A45675S). South of the mill stand three, north of it another set (A47247, A47196S).
 - Twelve trees stand where the official plan marks trunks. Estimated trees inside the ring were removed.
 - The walkable edge passes east of the camera of A45693S, at (168, 78) in `src/fair.ts`.
 

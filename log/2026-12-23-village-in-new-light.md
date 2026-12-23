@@ -9,6 +9,7 @@ A47996S, A47999 and A48000 drawn with the new light and set beside their plates.
 - The timber of the Maison de Tous against the wall beside it in A47996S: a third less green and two fifths less blue. It is nearly black blue.
 - The parapet of Ti Breiz in blocks with worn edges and faces that are not quite flat.
 - The loggia of Ti Breiz in A48000: the roof reaches 0.68 m out there, not 0.30, and the two posts stand half a metre back from the front. The timber and the opening now lie in deep shade. CNAM-II-60 shows the same dark opening from the garden.
+- The painted board trees of the toy village. A47247 and A45675S show long shallow scallops: the dark ones taper to a blunt tip, the green ones are leaves with a round top. Rays through the camera of A47247 put three on the south side of the mill, the last a dark one beside the house.
 
 ## Did not work
 

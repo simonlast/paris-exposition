@@ -7,8 +7,9 @@ import { sheets } from './stalls.ts'
 import { both, cap, cut, deck, finer, lip, paint, rounded, skin, uneven } from './parts.ts'
 
 const sail = 0xdccb7c
-// Board cypress. Its two halves lean on one spine, and each edge is cut in
-// overlapping scallops (A45675S).
+// Board tree. Its two halves lean on one spine, and each edge is cut in long shallow
+// scallops. The dark ones taper from low down to a blunt tip, the green ones are leaves,
+// widest in the middle (A45675S, A47247).
 export function cypress(
   f: Form,
   x: number,
@@ -18,18 +19,22 @@ export function cypress(
   colour: number,
   turn: number,
   base = 0,
+  leaf = colour !== fir.dark,
 ) {
   const side = (s: number) => {
-    const n = Math.round(h / 0.36)
+    const n = Math.round((h - base) / 0.5)
     const line: number[][] = [[0, base]]
     for (let i = 0; i < n; i++) {
       const y = base + ((h - base) * i) / n,
         dy = (h - base) / n
       const wide = (t: number) =>
-        (w / 2) * Math.pow(Math.sin(Math.PI * Math.min(1, 0.14 + 0.86 * t)), 0.55) + 0.02
+        (w / 2) *
+        (leaf
+          ? Math.pow(Math.sin(Math.PI * (0.13 + 0.83 * t)), 0.6)
+          : Math.pow(Math.min(1, 0.1 + (0.9 * (1 - t)) / 0.72), 0.75))
       for (const k of [0, 0.35, 0.7, 0.95]) {
         const t = (i + k) / n
-        line.push([s * (wide(t) - 0.07 * k * k + 0.03 * Math.sin(k * 3)), y + dy * k])
+        line.push([s * (wide(t) - 0.04 * k * k + 0.025 * Math.sin(k * 3)), y + dy * k])
       }
     }
     line.push([0, h])
@@ -42,7 +47,7 @@ export function cypress(
     f.box(0, base, -0.03, 0.05, h - base - 0.2, 0.05)
   })
 }
-const fir = { dark: 0x34495a, mid: 0x5d7f59, pale: 0x76946a }
+const fir = { dark: 0x475053, mid: 0x6a7d55, pale: 0x76946a }
 
 function boards(f: Form, l: number, r: number, y0: number, y1: number, z: number, step = 0.2) {
   for (let x = l + step; x < r - 0.02; x += step) f.box(x, y0, z, 0.007, y1 - y0, 0.003)
@@ -178,7 +183,7 @@ function tower(f: Form) {
   band(7.68, 8.08, 0x7f9a72)
   band(8.08, 9.8, paint.white)
   // Dark dome, a little more than half a ball.
-  f.use('zinc', 0x3d4250)
+  f.use('zinc', 0x46444a)
   const R = 1.7,
     c = 10.78
   const dome = [[9.6, 1.1]]
@@ -548,9 +553,11 @@ export function windmill(f: Form) {
         f.box(-4.65, Y, e * 2.69, 0.06, 0.12, 0.9, 0.01)
       }
       // Board trees between the fence and the tower.
-      cypress(f, -9.3, e * 2.42, 8.6, 1.05, fir.dark, -84, y)
-      cypress(f, -8.35, e * 2.28, 5, 1.15, fir.mid, -97, y)
-      cypress(f, -7.35, e * 2.3, 3.9, 0.8, fir.pale, -78, y)
+      cypress(f, -9.2, e * 2.42, 7.6, 0.95, fir.dark, -84, y)
+      cypress(f, -7, e * 2.32, 4.95, 0.95, fir.mid, -97, y)
+      // Close to the tower stands a dark one on the south side (A47247) and a pale one on the north (A47196S).
+      if (e > 0) cypress(f, -6.2, 2.24, 4.95, 0.66, fir.dark, -78, y, true)
+      else cypress(f, -7.35, -2.3, 3.9, 0.8, fir.pale, -78, y)
     })
 }
 // Heights over the step, read on the eastern column in A47196S.
@@ -655,7 +662,7 @@ export function wall(f: Form) {
         f.box(0, 3.16, 0, l + 0.06, 0.05, 0.17, 0.006)
       })
     }
-  cypress(f, 29, -5.95, 7.5, 1.35, fir.dark, -90, 1)
+  cypress(f, 29, -5.95, 7.5, 1.2, fir.dark, -90, 1)
   cypress(f, 28.8, -6.85, 5.2, 1.15, fir.mid, -96, 1)
   cypress(f, 28.6, -8.0, 5.75, 0.8, fir.mid, -84, 1)
 }
