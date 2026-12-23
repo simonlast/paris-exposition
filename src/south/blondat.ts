@@ -369,7 +369,7 @@ export function blondat(name: string) {
     },
     (x, y) =>
       name === 'air' || name === 'earth'
-        ? mix(0xb9a98c, 0x8f7f63, noise(x * 5 + 2, y * 5))
+        ? mix(0xd8c9ac, 0xb8a78a, noise(x * 5 + 2, y * 5))
         : mix(0xbf9f68, 0x94754a, noise(x * 5 + 2, y * 5)),
   )
   return fuse(front, gold)

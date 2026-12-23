@@ -50,3 +50,7 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 - A blind judge prefers the new carvings to the old (2.5 against 3 for the frieze, 2.5 against 4 for the slabs), with these to mend: blank faces and a waxy look of the clothes in full sun.
 - The discs round the drum of Nancy are blank.
 - In A47973: the pictures behind the columns.
+
+## Sèvres, the wall behind the pool
+
+A47088S enlarged shows no flutes beside the doors. They are narrow tiles with raised pale joints, 24 to a field, in three broad swells; A47066 has the same count. The corners carry the same tile up to 2.7 m, with two rows of ledges. Tiles and joints are laid beside each other, not on top, so nothing can flicker. The pool now mirrors wall, hedge, post and vase, worked out per pixel as before. The photograph gets its grey day.

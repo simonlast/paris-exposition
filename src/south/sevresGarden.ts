@@ -349,8 +349,8 @@ function lilies(u: number, v: number) {
     parts: T.BufferGeometry[] = []
   for (const [x, z] of trays) {
     const half = 0.215,
-      // Dark enough to take the mirror of the water that covers it.
-      wood = 0x46483c
+      // Under the water, so the faintest line in it (A47088S).
+      wood = 0x23251d
     for (const s of both) {
       parts.push(slab(x + s * half, 0.001, z, 0.024, 0.002, 2 * half, wood))
       parts.push(slab(x, 0.001, z + s * half, 2 * half, 0.002, 0.024, wood))
@@ -945,6 +945,27 @@ export function sevresGarden() {
       for (const v of both) {
         pool(u, v)
         relief('sevres-lilies ' + u + v, () => lilies(u, v), 0, pools.water, 0, 1, 1, 1, 0xffffff)
+        // A strip of brown brick laid flat in the walk, turning along the low seat (A47088S).
+        // How far it runs on toward the piers is inferred.
+        relief(
+          'sevres-brick strip ' + u + v,
+          () =>
+            mirrored(
+              fuse(
+                slab(2.51, 0, 5.45, 0.52, 0.006, 0.18, 0x7a6353),
+                slab(2.335, 0, 6.54, 0.17, 0.006, 2, 0x7a6353),
+              ),
+              u,
+              v,
+            ),
+          0,
+          floor,
+          0,
+          1,
+          1,
+          1,
+          0xffffff,
+        )
         const out = pools.out + 0.15,
           z = (v * (walk.inner + pools.walk)) / 2
         // The walks lie between raised edges: clipped box in pots beside those to
@@ -992,12 +1013,17 @@ export function sevresGarden() {
           floor,
           v * cz,
           [
-            [0.9 * r, 0.03],
-            [r, 0.16 * h],
-            [0.83 * r, 0.42 * h],
-            [0.56 * r, 0.76 * h],
-            [0.42 * r, 0.93 * h],
-            [0.3 * r, 0.985 * h],
+            // Cut in steps that have grown out a little, flat on top (A47088S, A47066).
+            [0.95 * r, 0.03],
+            [r, 0.2 * h],
+            [0.93 * r, 0.33 * h],
+            [0.83 * r, 0.35 * h],
+            [0.77 * r, 0.56 * h],
+            [0.67 * r, 0.58 * h],
+            [0.6 * r, 0.76 * h],
+            [0.5 * r, 0.78 * h],
+            [0.46 * r, 0.97 * h],
+            [0.38 * r, h],
             [0, h],
           ],
           0.9,
