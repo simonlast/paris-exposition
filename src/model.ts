@@ -239,11 +239,13 @@ export const places = plan.map((p) => {
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   // Traced from the official plan, see albert/plan.ts.
-  if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '125')
+    return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
   if (p.ref === '126') return { ...p, ...asie.box, w: 25.8, d: 26, h: 12.56, rot: asie.bearing }
   if (p.ref === '127') return { ...p, ...colonial.box, w: 27.3, d: 21.5, h: 12.3, rot: colonial.bearing }
   if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
-  if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
+  if (p.ref === '123')
+    return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
   if (p.kind !== 'shops') return besideVictor(relocate(p))
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
@@ -455,7 +457,10 @@ export const endFixtures = {
 export function groundHeight(x: number, z: number) {
   if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
-    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
+    const platform = Math.max(
+      maitriseGardenHeight(x, z),
+      maitriseHeight(x - maitriseAt.x, z - maitriseAt.z),
+    )
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
@@ -470,8 +475,8 @@ export function groundHeight(x: number, z: number) {
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
-  if (z > 250 && z < 280) return terraceHeight(x, z)
-  if (z > 286 && z < 302 && x > -9 && x < 7.4) return liliesHeight(x, z)
+  if (z > 250 && z < 282) return terraceHeight(x, z)
+  if (z > 286 && z < 304 && x > -10 && x < 7.4) return liliesHeight(x, z)
   if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -60.5 && x < -23.5 && z > -98.9 && z < -75.9) {
     const c = Math.cos(british.rot * rad),
@@ -1013,7 +1018,8 @@ export function standHeight(x: number, z: number) {
 // Under both ends of the bridge a passage joins the quays, so one place has two
 // floors there. `low` is on a visitor who is on the lower one.
 export type Spot = { x: number; z: number; low?: boolean }
-export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
+export const floorAt = ({ x, z, low }: Spot) =>
+  (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
 // The floor that a stride leads to. Steps are at most 32 cm, higher edges are walls.
 export function foothold(from: Spot, x: number, z: number): Spot | undefined {
   if (!inFair(x, z)) return
@@ -1202,7 +1208,8 @@ export function flightFloor(x: number, z: number) {
       const along = u * Math.cos(turn) + v * Math.sin(turn)
       // Amours has lower skirts. Keep the near plane clear of the
       // scalloped edge at any bearing, including at the aisle boundary.
-      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5) return floor
+      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5)
+        return floor
     }
   // Along the open western promenade keep the low aerial route between
   // the coping and planted screen. The shore here is about 6 m below zero.

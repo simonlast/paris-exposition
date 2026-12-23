@@ -10,8 +10,9 @@ import { prism } from './courtArt.ts'
 
 // The second lamp is a middle way: A45514 and A46722S put it at 348, A47222 and
 // A45578S nearer 347.
-// The eastern row is nearer the axis of the avenue and stands some three metres
-// farther north: A45582, A45504S and the feet on the air photograph.
+// The eastern row is nearer the axis of the avenue. The shadow of its first lamp on
+// the air photograph ends at its foot; A45492, A45582 and A46722S agree on that
+// one and the next two, A45504S gives the rest.
 export const lampLine = {
   west: [
     [-12.6, 316.7],
@@ -21,18 +22,18 @@ export const lampLine = {
     [-12.3, 440.8],
   ],
   east: [
-    [11, 314.3],
-    [11, 345.2],
-    [11, 376.2],
+    [10.2, 316.1],
+    [10.3, 347.2],
+    [10.5, 377.7],
     [11, 407.2],
     [11, 438.4],
   ],
 }
 // Two more in line with the Sèvres garden. The air photograph shows them with
-// their shadows, and A46215S the eastern one.
+// their shadows, and A46215S the eastern one, whose arms are turned a little.
 const crossing = [
-  [27.3, 287.5],
-  [-30.2, 288.2],
+  [27.3, 287.5, -19],
+  [-30.2, 288.2, 0],
 ] as const
 const concrete = 0xb7b2a3
 const iron = 0x6d756c,
@@ -311,9 +312,9 @@ export function avenueLamps() {
   relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)
   relief('door-lantern', doorLantern, ...foot(gardenLamp), 0xffffff)
-  for (const [x, z] of crossing) {
-    relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff)
-    relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff)
+  for (const [x, z, turn] of crossing) {
+    relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff, turn)
+    relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff, turn)
   }
   for (const row of [lampLine.west, lampLine.east])
     for (const [x, z] of row) {

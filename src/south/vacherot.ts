@@ -1724,13 +1724,15 @@ const ring = () => {
 }
 function avenueBeds() {
   // A clipped yew just north of the lamp. A45578S and A45549S.
-  cone(-13.85, 346.6, 0.5, 3.15, 0.03)
+  // The laurel hides it in A45582, so it stands close beside the lamp.
+  cone(-13.1, 346.6, 0.5, 3.15, 0.03)
   // Avenue border, measured in A45549S: a strip of grass along the kerb, box
   // edging, pale geraniums with lobelia between, and behind them a clipped
   // hedge that shows its bare stems. Their ends are read from the aerial of 24 May.
   for (const [from, to] of [
     [322.9, 334.2],
-    [338.3, 350.6],
+    // Grass rounds off its south end (A45582, A47222).
+    [338.3, 348.9],
   ]) {
     const middle = (from + to) / 2,
       long = to - from
@@ -1772,6 +1774,7 @@ function avenueBeds() {
     boxEdge([-12.1, from], [-12.1, to], 0, undefined, 0.76)
     for (const end of [from + 0.07, to - 0.07]) boxEdge([-12.3, end], [-15.43, end], 0, undefined, 0.76)
     verge(-11.63, middle - 0.9, 0.8, long + 3.5, 0.19)
+    if (middle > court.z) verge(-13.8, to + 1, 4.4, 2)
     verge(-13.8, from - (middle < court.z ? 1.3 : 0.5), 4.4, middle < court.z ? 2.5 : 0.9)
     // The bed before Mulhouse is far redder than its neighbour. A45578S.
     paleBed([-15.53, -12.38], [from + 0.3, to - 0.3], middle > court.z)

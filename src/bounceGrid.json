@@ -75,10 +75,10 @@
     },
     {
       "name": "Boudoir of the Collectionneur",
-      "at": [-18.107, 0.38, 319.12],
+      "at": [-18.436, 0.389, 321.283],
       "turn": 0,
       "lift": 6,
-      "size": [2.6, 3.5, 3.7],
+      "size": [2.704, 3.587, 3.848],
       "slices": 18
     },
     {
@@ -235,18 +235,18 @@
     },
     {
       "name": "Grand salon of the Collectionneur",
-      "at": [-25.626, 0.2, 312.84],
+      "at": [-26.256, 0.205, 314.752],
       "turn": 0,
       "lift": 6,
-      "size": [8, 7.7, 8.2],
+      "size": [8.32, 7.892, 8.528],
       "slices": 24
     },
     {
       "name": "Gallery of the Collectionneur",
-      "at": [-24.25, 0.2, 317.62],
+      "at": [-24.825, 0.205, 319.723],
       "turn": 0,
       "lift": 6,
-      "size": [15, 5.1, 4.7],
+      "size": [15.6, 5.227, 4.888],
       "slices": 14
     },
     {

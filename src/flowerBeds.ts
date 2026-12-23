@@ -81,6 +81,8 @@ export function kerbBorder(
   lawn(front / 2, middle, -front, long, 0.035)
   box((front + back) / 2, -0.1, middle, front - back, 0.15, long - 1.25, 0x33291c)
   if (!pale) boxEdge([front, ends[0]], [front, ends[1]], 0, r)
+  // Its south end runs out in grass, which hides the soil. A45522S and A45582.
+  if (pale) lawn((front + back) / 2, long - 0.05, front - back, 1.2, 0.06)
   // The paths across are a step lower than the bed.
   for (const z of pale ? ends.slice(0, 1) : ends) boxEdge([front - 0.1, z], [back, z], -0.1, r)
   const plants = {
@@ -89,6 +91,9 @@ export function kerbBorder(
     dahlia: [] as Seedling[],
     pallid: [] as Seedling[],
     cream: [] as Seedling[],
+    carpet: [] as Seedling[],
+    edgedLeaf: [] as Seedling[],
+    leggy: [] as Seedling[],
     lobelia: [] as Seedling[],
   }
   const rows = Math.round((front - back - 0.5) / 0.31),
@@ -121,13 +126,28 @@ export function kerbBorder(
       }
       const size = 0.98 + 0.26 * r()
       // Taller towards the hedge, in swells.
-      const height = (0.95 + 0.42 * inward + 0.13 * here) * (0.88 + 0.26 * r())
+      const height = (0.95 + (pale ? 0.75 : 0.42) * inward + 0.13 * here) * (0.88 + 0.26 * r())
       const light = r() < (pale ? 0.17 : 0.15 + 0.14 * here)
-      const set = light ? petals.white : petals.scarlet
-      const kind = pale ? (r() < 0.5 ? 'pallid' : r() < 0.75 ? 'cream' : 'pelargonium') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
-      plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.22 * height : height, colour: set[Math.floor(set.length * r())] })
-      if (r() < (pale ? 0.4 : i < 2 ? 0.22 : 0))
+      const set = light ? petals.white : pale && r() < 0.75 ? petals.orange : petals.scarlet
+      const kind = pale ? (r() < 0.6 ? 'pallid' : r() < 0.2 ? 'edgedLeaf' : r() < 0.6 ? 'carpet' : 'cream') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
+      plants[kind].push({ ...plant, size: pale ? 0.98 * size : size, height: pale ? 1.22 * height : height, colour: set[Math.floor(set.length * r())] })
+      if (r() < (pale ? 0.55 : i < 2 ? 0.22 : 0))
         plants.lobelia.push({ ...plant, x: x + 0.13, size: 1.05, height: 1.2, colour: 0x5160b2 })
+    }
+  // Leggy ones have shot up at the back and hide the path beyond. A45582.
+  if (pale)
+    for (let i = 0; i < 3 * long; i++) {
+      const size = 1 + 0.25 * r()
+      plants.leggy.push({
+        x: back + 0.25 + 1.1 * r() ** 1.4,
+        y: 0.045,
+        z: z0 + 0.75 + (long - 1.5) * r(),
+        size,
+        height: 0.95 + 0.35 * r(),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.3 * (r() - 0.5), 1, 0.3 * (r() - 0.5)).normalize(),
+        colour: petals.orange[Math.floor(4 * r())],
+      })
     }
   for (const [kind, lot] of Object.entries(plants)) grow(kind as Species, lot)
   grow(
@@ -269,7 +289,7 @@ const avenue = {
   east: [
     [319.3, 333],
     [337, 351],
-    [354, 361.7],
+    [354.9, 361.7],
     [365.8, 386.8],
     [397.5, 417.3],
     [423.4, 430.3],
@@ -279,7 +299,7 @@ const avenue = {
 const tallYews = [
   // Without a height it only keeps the place clear, here for the laurel.
   [358.64, 0, 0.5],
-  [371.6, 3.5, 0.58],
+  [370.6, 3.55, 0.56],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
   [428.8, 3.8, 0.55],
@@ -289,14 +309,14 @@ const tallYews = [
 // loosely cut that its leaves stick out all round. A45582 shows it from 7 m, and
 // the sight line of A47222 crosses there.
 const laurel: [number, number][] = [
-  [0.58, 0.1],
-  [0.62, 0.2],
-  [0.43, 0.7],
-  [0.29, 1.28],
-  [0.26, 1.92],
-  [0.21, 2.56],
-  [0.16, 3.16],
-  [0.08, 3.62],
+  [0.62, 0.1],
+  [0.67, 0.2],
+  [0.41, 0.7],
+  [0.24, 1.28],
+  [0.2, 1.92],
+  [0.155, 2.56],
+  [0.11, 3.16],
+  [0.05, 3.62],
   [0, 3.84],
 ]
 export function avenueBeds(kerbs: { west: number; east: number }) {

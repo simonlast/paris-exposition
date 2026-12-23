@@ -220,7 +220,7 @@ const wheelMarks = `
 // Metres to the nearest kerb, below nought on the road. The round step of the
 // Sèvres basin stands in the road too, with a half disc before each arch.
 float kerbFoot(vec2 at,float kerb){
-  vec2 q=abs(at-vec2(${fit.x.toFixed(2)},${(fit.z + fit.scale * (basin.z - garden.z)).toFixed(2)}));
+  vec2 q=abs(at-vec2(${(fit.x + basin.aside).toFixed(2)},${(fit.z + fit.scale * (basin.z - garden.z)).toFixed(2)}));
   return max(kerb,-min(length(q)-${(fit.scale * basin.kerb).toFixed(3)},length(q-${(fit.scale * basin.ring * Math.SQRT1_2).toFixed(3)})-${(fit.scale * basin.disc).toFixed(3)}));
 }
 vec3 dice3(vec2 c){
