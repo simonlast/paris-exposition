@@ -454,39 +454,6 @@ layout 2.5 · shape 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
 
 **Next:** The light is even and grey. The photograph has blazing gravel against almost black shade.
 
-## A45700S
-
-**The clog-maker's house** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45700S.webp" width="300" alt="Photograph A45700S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The carved clog-maker with his giant boot, the subject of the photograph, is missing from the corner post
-2. The chestnut branch that hangs over the front is missing, so a bare gable, a slatted band and a white sky show
-3. The porch and balcony are evenly lit to the back; in the photograph they fall to near black
-4. The round tree on its visible trunk and the taller one behind it are missing at the left
-5. The pharmacy beside it has large glossy blue tiles and a hip like sausages, and its bay does not project over the sloping black base
-6. The ground is smooth cream sand; the photograph has coarse gravel
-7. The toys in the case are few, pale cut-outs; the photograph has a crowded row in dark blue, red and white
-8. White specks run down the door edges and a saw-toothed fringe round the foot of the post
-9. Pale strips line the undersides of rails and beams
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Shop sign and flowers | fail | fail | A yellow cap on the right duck, which has a dark hat |
-| Toy case and posters | fail | fail | Pale faceless cut-outs |
-| East windows and gutter | fail | fail | Glossy tiles, a hip like sausages |
-| Carved clog-maker and corner post | fail | fail | The carving is missing |
-| North windows, green slabs and shoes | fail | fail | Shoes in ranks, pale strips where it should be dark |
-
-**Next:** A chestnut's branches hang over the corner in the photograph. They are missing.
-
 ## A47916S
 
 **Door of the Yugoslav pavilion** · matters 3 of 5
@@ -650,6 +617,53 @@ layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 | 07 street fence poster | fail | fail | Pale strip splits the road |
 
 **Next:** The plumes of both lanterns are flat strips like bent card.
+
+## A45700S
+
+**The clog-maker's house** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45700S.webp" width="300" alt="Photograph A45700S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The carved clog-maker with his giant boot, the subject of the photograph, is missing from the corner post
+2. The chestnut branch that hangs over the front is missing, so a bare gable, a slatted band and a white sky show
+3. The porch and balcony are evenly lit to the back; in the photograph they fall to near black
+4. The round tree on its visible trunk and the taller one behind it are missing at the left
+5. The pharmacy beside it has large glossy blue tiles and a hip like sausages, and its bay does not project over the sloping black base
+6. The ground is smooth cream sand; the photograph has coarse gravel
+7. The toys in the case are few, pale cut-outs; the photograph has a crowded row in dark blue, red and white
+8. White specks run down the door edges and a saw-toothed fringe round the foot of the post
+9. Pale strips line the undersides of rails and beams
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Shop sign and flowers | fail | fail | A yellow cap on the right duck, which has a dark hat |
+| Toy case and posters | fail | fail | Pale faceless cut-outs |
+| East windows and gutter | fail | fail | Glossy tiles, a hip like sausages |
+| Carved clog-maker and corner post | fail | fail | The carving is missing |
+| North windows, green slabs and shoes | fail | fail | Shoes in ranks, pale strips where it should be dark |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 2
+
+1. The carved clog-maker with his giant boot, the subject of the photograph, is missing from the corner post
+2. The dark chestnut bough over the front is missing, so a bare gable and roof show
+3. The posters and the floor of the porch sink into a brown veil; in the photograph the posters are legible and the floor is bright
+4. The round tree on its trunk at the left is missing
+5. The cottage's roof is blue plastic, with the same tile repeated
+6. The toys in the glass case are paper cut-outs, and the shoes in the window stand in one even row
+7. Hard white strips stand in the windows
+8. The ground at the left is a cold blue patch with a straight edge
+9. A smooth ball stands on the cottage's balcony, where the photograph has plants
+
+**Next:** The carved clog-maker with his giant boot is missing from the corner post.
 
 ## pc-esplanade-gate
 

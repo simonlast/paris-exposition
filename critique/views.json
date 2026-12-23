@@ -23817,6 +23817,33 @@
       "worst": "Shoes in ranks, pale strips where it should be dark"
      }
     ]
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The carved clog-maker with his giant boot, the subject of the photograph, is missing from the corner post",
+     "The dark chestnut bough over the front is missing, so a bare gable and roof show",
+     "The posters and the floor of the porch sink into a brown veil; in the photograph the posters are legible and the floor is bright",
+     "The round tree on its trunk at the left is missing",
+     "The cottage's roof is blue plastic, with the same tile repeated",
+     "The toys in the glass case are paper cut-outs, and the shoes in the window stand in one even row",
+     "Hard white strips stand in the windows",
+     "The ground at the left is a cold blue patch with a straight edge",
+     "A smooth ball stands on the cottage's balcony, where the photograph has plants"
+    ],
+    "holds": "Porch and balcony fall back into darkness as in the photograph, and the far bank shows the long row of small curved gables"
    }
   ],
   "pictures": []

@@ -556,6 +556,14 @@
         "shape": 2.5,
         "air": 3.5,
         "first": "a hard line of haze across the towers"
+      },
+      "A45700S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the missing carving and the bare gable"
       }
     }
   }
