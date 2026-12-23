@@ -96,6 +96,8 @@ export type Reader = {
   turned(shape: Shape, step: number): void
   /** Whether a step was in use a moment ago. */
   uses(shape: Shape, step: number): boolean
+  /** Goes up whenever it knows anew what is in use. */
+  heard(): number
 }
 /**
  * `bytes` is the most room it takes on the card. With `corners`, those of a piece
@@ -199,8 +201,16 @@ export function storeOf(
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
   }
   // The step that has been of no use the longest. What the card uses goes to the end.
+  // Goes through a part of them at a time. After a whole round in vain it waits until
+  // something is let go, or the card has told anew what it uses.
+  let tried = 0,
+    heard = 0
   function oldest() {
-    for (let left = idle.size; left--;) {
+    const now = store.reader?.heard() ?? 0
+    if (now !== heard) tried = 0
+    heard = now
+    if (tried > 0 && tried >= idle.size) return
+    for (let left = Math.min(idle.size, 512); left--; tried++) {
       const [name] = idle
       const shape = shapes[Math.floor(name / most)],
         s = name % most
@@ -213,6 +223,7 @@ export function storeOf(
   // before it.
   function rest(shape: Inner, s: number) {
     idle.add(nameOf(shape, s))
+    tried = 0
     // There is room again for what had to wait.
     if (starved) store.version++
     starved = false
