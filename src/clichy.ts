@@ -22,7 +22,7 @@ import { turned } from './turned.ts'
 
 const plaster = 0xf5f2ec,
   edge = 0xf8f5ef,
-  base = 0xcbc6ba,
+  base = 0xcfcbc0,
   lead = 0x55504b,
   // Slate blue paint. The film deepens dark tones, so this is lighter than the plate shows it.
   ink = 0x666a7c,
@@ -342,6 +342,37 @@ function crystal(x: number, y: number, z: number) {
     }
   }
 }
+// Bent rods in the screen draw a fountain between saplings, over a rail with
+// stems below it. Traced from A45571X laid flat on the four clipped corners.
+// Metres as that plate shows them, from the middle and up from the foot.
+const screenRods = [
+  [[-0.52, 1.5], [-0.47, 1.58], [-0.4, 1.72], [-0.33, 1.83], [-0.2, 1.93], [-0.06, 1.88], [0.02, 1.92], [0.15, 1.85], [0.25, 1.74], [0.33, 1.66], [0.4, 1.6], [0.55, 1.61]],
+  [[-0.74, 1.56], [-0.68, 1.48], [-0.6, 1.46], [-0.57, 1.35], [-0.58, 1.2], [-0.56, 1.1], [-0.6, 0.95], [-0.6, 0.75], [-0.6, 0.58]],
+  [[-0.57, 1.31], [-0.68, 1.34], [-0.77, 1.29]],
+  [[-0.58, 1.25], [-0.67, 1.24], [-0.76, 1.23]],
+  [[-0.6, 0.83], [-0.53, 0.87], [-0.49, 1]],
+  [[-0.47, 0.57], [-0.47, 0.7]],
+  [[-0.46, 1.32], [-0.4, 1.38], [-0.3, 1.41], [-0.24, 1.36], [-0.24, 1.15], [-0.21, 1], [-0.24, 0.85], [-0.23, 0.72], [-0.28, 0.55]],
+  [[-0.1, 1.86], [-0.1, 1.65], [-0.04, 1.5], [0, 1.4], [0, 1.28], [0.05, 1.12], [0.1, 0.9], [0.15, 0.75], [0.17, 0.58], [0.3, 0.55], [0.42, 0.58], [0.44, 0.72], [0.42, 0.95], [0.4, 1.1], [0.38, 1.28], [0.3, 1.35], [0.2, 1.5]],
+  [[-0.21, 1], [-0.12, 0.87], [0, 0.78], [0.12, 0.82]],
+  [[-0.24, 0.72], [-0.1, 0.69], [0.16, 0.7]],
+  [[0.4, 1.02], [0.47, 1], [0.53, 0.95], [0.6, 0.82], [0.72, 0.82], [0.79, 0.76], [0.82, 0.58]],
+  [[0.5, 1.26], [0.54, 1.36], [0.62, 1.4], [0.7, 1.4], [0.73, 1.2], [0.76, 1.05], [0.77, 0.81]],
+  [[0.6, 1.41], [0.66, 1.5], [0.7, 1.52]],
+  [[-0.74, 0], [-0.7, 0.3], [-0.62, 0.42], [-0.5, 0.38], [-0.42, 0.2], [-0.4, 0]],
+  [[-0.33, 0.35], [-0.33, 0.1], [-0.28, 0]],
+  [[-0.55, 0.1], [-0.4, 0.12], [-0.33, 0.2]],
+  [[0.08, 0.3], [0.08, 0.1], [0.13, 0]],
+  [[0.26, 0.36], [0.28, 0.2], [0.3, 0]],
+  [[0.6, 0.35], [0.62, 0.15], [0.66, 0]],
+  [[0.88, 0.35], [0.95, 0.2], [0.97, 0]],
+].map((line) =>
+  line.map(([u, y]): [number, number] => {
+    // What perspective the four corners left: wider and tilted toward the foot.
+    const low = 0.1 * (1.5 - y)
+    return [-u / (1 + low), Math.max(0, y + (y > 0 && y < 1.5 ? low * u : 0))]
+  }),
+)
 function mast(turn: number, pylon: number, wear: number) {
   const { x, tall, low, gap } = fins
   group(0, 0, pylon, 0, () => {
@@ -353,8 +384,8 @@ function mast(turn: number, pylon: number, wear: number) {
     box(-0.55, 0, -gap / 2 + 0.05, 1.3, sill - 0.05, 4.1, plaster)
     box(-0.55, sill - 0.05, -gap / 2 + 0.05, 1.36, 0.05, 4.16, edge)
     // Beside the crystal stands an open screen of two bent tubes with clipped
-    // upper corners, 2 m each way. Thin rods in it draw arches over a rail.
-    // Seen from its side in A45590 and A45568S, and nearly full in A45571X.
+    // upper corners, 2 m each way. Seen from its side in A45590 and A45568S, and
+    // nearly full in A45571X.
     const rod = (line: [number, number][], t: number, tone = 0xa9a493) => {
       for (let i = 1; i < line.length; i++) {
         const [a, b] = [line[i - 1], line[i]]
@@ -374,23 +405,11 @@ function mast(turn: number, pylon: number, wear: number) {
         [w, 0],
       ]
     }
-    const arch = (v: number, half: number, foot: number, top: number, lean = 0): [number, number][] =>
-      Array.from({ length: 13 }, (_, i) => {
-        const a = (Math.PI * i) / 12
-        const y = i === 0 || i === 12 ? foot : top - half * 1.6 * (1 - Math.sin(a))
-        return [v - half * Math.cos(a) + (lean * (y - foot)) / (top - foot), y]
-      })
     group(x - 0.24, tall, 0, turn, () => {
       rod(outline(0), 0.034)
       rod(outline(0.15), 0.028)
-      rod([[-0.85, 0.57], [0.85, 0.57]], 0.018)
-      rod(arch(-0.14, 0.4, 0.57, 1.86), 0.014, bronze)
-      rod(arch(-0.42, 0.13, 0.57, 1.3), 0.012, bronze)
-      rod(arch(0.12, 0.17, 0.4, 1.6, -0.12), 0.012, bronze)
-      rod(arch(0.55, 0.11, 0.5, 1.2), 0.012, bronze)
-      for (const v of [-0.62, -0.3, 0.02, 0.3, 0.62]) rod(arch(v, 0.1, 0.02, 0.48), 0.012, bronze)
-      rod([[-0.8, 1.05], [-0.62, 0.95], [-0.5, 1.5]], 0.011, bronze)
-      rod([[0.8, 1.0], [0.62, 1.12], [0.44, 1.58]], 0.011, bronze)
+      rod([[-0.85, 0.52], [0.85, 0.52]], 0.018)
+      for (const line of screenRods) rod(line, 0.012, bronze)
     })
     beam(x + 0.1, tall + 0.95, 0, 3.7, tall, 0, 0.02, 0.02, lead)
   })
@@ -613,7 +632,7 @@ function arcade() {
     for (let j = 1; j < joints.length; j++) {
       const u = joints[j - 1],
         X = joints[j]
-      flagstone((u + X) / 2, level - 0.05, g.north + (i + 0.5) * each, X - u - 0.006, 0.05, each - 0.006, [0xdcd5c7, 0xd6cfc1, 0xe0d9cb][(i * 5 + j * 2) % 3])
+      flagstone((u + X) / 2, level - 0.05, g.north + (i + 0.5) * each, X - u - 0.006, 0.05, each - 0.006, [0xdad7cf, 0xd3d0c7, 0xdfdcd4][(i * 5 + j * 2) % 3])
     }
   steps()
   // Continuous roof. Over the way through it is a foot higher from side to side,
@@ -667,14 +686,21 @@ function arcade() {
       box(x, level, a, 0.346, h - level, 0.346, plaster)
       box(x, level, a, 0.359, 0.188, 0.362, base)
     }
-    // A ledge inside either beam carries a row of small bulbs. A45571X.
+    // A ledge inside either beam carries small dark lamp holders, with the wire
+    // hanging a little from one to the next. A45571X.
     const inside = x + (west ? 0.205 : -0.205)
-    box(inside, h + 0.03, (lo + hi) * 0.5, 0.05, 0.07, hi - lo, 0xcac1b0)
+    box(inside, h + 0.03, (lo + hi) * 0.5, 0.05, 0.07, hi - lo, edge)
     const n = Math.round((hi - lo) / 0.42)
     for (let i = 0; i < n; i++) {
       const at = lo + ((i + 0.5) * (hi - lo)) / n
-      drum(inside + (west ? 0.035 : -0.035), h + 0.045, at, 0.022, 0.04, 0x8f8672, 8)
-      drum(inside + (west ? 0.035 : -0.035), h + 0.012, at, 0.03, 0.04, 0xd8d0bd, 8)
+      drum(inside + (west ? 0.035 : -0.035), h + 0.045, at, 0.02, 0.035, 0x3d3934, 8)
+      drum(inside + (west ? 0.035 : -0.035), h + 0.012, at, 0.024, 0.036, 0x9a958a, 8)
+      if (i + 1 < n)
+        for (const [a, b] of [[0, 0.5], [0.5, 1]]) {
+          const wire = inside + (west ? 0.035 : -0.035),
+            hang = (t: number) => h + 0.072 - 0.1 * t * (1 - t)
+          beam(wire, hang(a), at + (a * (hi - lo)) / n, wire, hang(b), at + (b * (hi - lo)) / n, 0.005, 0.005, 0x3d3934)
+        }
     }
   }
   inner(g.north + 0.1, beds[0].gap[0], [167.6, 163.4])
