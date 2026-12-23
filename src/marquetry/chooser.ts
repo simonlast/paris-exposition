@@ -99,7 +99,9 @@ function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAG
       const at = list.count
       list.count += many
       if (words * list.count > data.length) {
-        const wider = new Uint32Array(Math.max(2 * data.length, words * list.count))
+        // A long list grows by a quarter, or tens of megabytes would lie empty here and on the card.
+        const more = data.length < 4e6 ? 2 * data.length : Math.ceil(1.25 * data.length)
+        const wider = new Uint32Array(Math.max(more, words * list.count))
         wider.set(data)
         data = wider
         real = new Float32Array(data.buffer)
