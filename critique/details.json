@@ -6218,6 +6218,15 @@
  ],
  "A45441": [
   {
+   "name": "Brick bay and iron balcony",
+   "box": [
+    0.0,
+    0.38,
+    0.2,
+    0.92
+   ]
+  },
+  {
    "name": "Gable and oval window",
    "box": [
     0.26,

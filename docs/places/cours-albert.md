@@ -25,7 +25,7 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A120 C, B | Pharmacy and bazaar | A45698S, A45651S, A45652XS | French village |
 | A120 DD | Clog-maker's house. **Built** | A45700S (a comparison), A45701S | French village |
 | A120 H | Bourgeois house and the fountain. **Built** | A45441 (a comparison), A45436X, A45619S, A45620S | French village |
-| A120 G | Weaver's house | A45441, A48011 | French village |
+| A120 G | Weaver's house. **Built** | A45441 (a comparison), A45436X, A48011 | French village |
 | A120 I | Inn La Potée lorraine | A45621S, A45613S, A47989S | French village |
 | A120 J | Bakery Au Pain de France | A47999, A48000, A45440, A45610S | French village |
 | A120 Q | Graveyard | A45615S, A45616S | French village |
@@ -45,6 +45,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 - The pharmacy (`120c`): [measurements](../../research/atlas/pharmacie.md). Code in `src/albert/pharmacie*.ts`. Open: the fan of street signs at the corner of the tall house, and its upper windows.
 - The clog-maker's house (`120d`), with the orthopaedic shop in its slanting front: [measurements](../../research/atlas/sabotier.md). Code in `src/albert/sabotier*.ts`, prints by `tools/sabotier_prints.py`. Open: the carved sign by Lebeau at the corner. No picture of the shops inside is known, so their doors are shut.
 - The bazaar of the Magasins réunis (`120b`): [measurements](../../research/atlas/bazar.md). Code in `src/albert/bazar*.ts`. Its only photograph is link only and black and white. Open: any colour, the panel over the door, the flowers round the name.
+- The weaver's house (`120g`): [measurements](../../research/atlas/tisserand.md). Code in `src/albert/tisserand*.ts`. Open: any picture of the workshop, of the river side, or a larger one of Gruber's glass in the dining room.
 - The bourgeois house and the fountain (`120h`): [measurements](../../research/atlas/bourgeois.md). Code in `src/albert/bourgeois*.ts` and `fontaine.ts`. Open: the flower picture in the hall, any picture of the river side or the upper floor. `120` is the village as a whole and draws nothing.
 - The fishmonger's kiosk (`120n`): [measurements](../../research/atlas/poissonnerie.md). Code in `src/albert/poissonnerie*.ts`. Open: the panel on the river side. No picture of the room is known, so the door is shut.
 - The transformer tower (A136A, plate CNAM-II-42), the house A136 beside it and the lower quay behind the village: see [the outer pavilions](italy-and-outer.md#transformer-tower-and-the-lower-quay-plot-136).
