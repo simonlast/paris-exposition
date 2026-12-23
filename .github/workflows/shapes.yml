@@ -1,0 +1,19 @@
+name: Home of the shapes
+# Whether the bucket at Cloudflare R2, its keys and its address work. See docs/publishing.md.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [.github/workflows/shapes.yml, tools/publish/home.sh]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash tools/publish/home.sh
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

@@ -197,8 +197,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       binds = []
       return true
     },
-    /** Begin the pass for the bare draws. */
-    begin(encoder: GPUCommandEncoder, [width, height]: number[], samples: number) {
+    /** Begin the pass for the bare draws. With `turned`, near is 1. */
+    begin(encoder: GPUCommandEncoder, [width, height]: number[], samples: number, turned: boolean) {
       if (picture?.width !== width || picture.height !== height || picture.sampleCount !== samples) {
         drop(picture, depth)
         const { RENDER_ATTACHMENT, TEXTURE_BINDING } = GPUTextureUsage
@@ -218,7 +218,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         ],
         depthStencilAttachment: {
           view: depth!.createView(),
-          depthClearValue: 1,
+          depthClearValue: turned ? 0 : 1,
           depthLoadOp: 'clear',
           depthStoreOp: 'discard',
         },

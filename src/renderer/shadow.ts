@@ -265,15 +265,30 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       done: 0,
     })),
   )
-  function render(renderer: T.WebGLRenderer, scene: T.Scene, towards: T.Vector3, layers: T.Layers) {
+  function render(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    towards: T.Vector3,
+    layers: T.Layers,
+    /** Only lay the map out, where every tile is waited for. */
+    bare = false,
+  ) {
     direction.copy(towards)
     shadow.camera.layers.mask = layers.mask
     softer.set(shadow.camera, soft)
-    cast(renderer, scene)
-    renew()
-    whole = true
-    come.length = 0
     written = made && made.sun.angleTo(towards) < 1e-4 ? tiles.map(() => false) : undefined
+    come.length = 0
+    renew()
+    // What comes from files soon is not drawn before: a whole fair takes long, however rough.
+    whole = !bare && !written
+    cast(renderer, scene, undefined, !whole)
+    if (!whole) {
+      const before = renderer.getRenderTarget()
+      map.scissor.set(0, 0, siteSize, siteSize)
+      renderer.setRenderTarget(map)
+      renderer.clear(false, true, false)
+      renderer.setRenderTarget(before)
+    }
     uniforms.siteMap.value = map.depthTexture
   }
   /** Something new casts a shadow. */
@@ -450,8 +465,13 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
         })
         camera.updateProjectionMatrix()
       }
-      renderer.shadowMap.needsUpdate = true
-      castShadows(renderer, scene, above)
+      if (tile || !asks) {
+        renderer.shadowMap.needsUpdate = true
+        castShadows(renderer, scene, above)
+        // Where nothing is drawn, nothing may be asked for either: a map that is kept goes on
+        // asking for the shapes it was last chosen with, and those of the whole fair are most
+        // of what there is.
+      } else shadow.updateMatrices(light)
       if (tile) continue
       matrix.value.copy(shadow.matrix)
       // Where the light through the middle of each tile meets the ground.
@@ -1069,12 +1089,13 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     }
   }
   // Redraw the site map after the light direction changes.
-  const drawSite = (renderer: T.WebGLRenderer) =>
+  const drawSite = (renderer: T.WebGLRenderer, bare?: boolean) =>
     site.render(
       renderer,
       scene,
       new T.Vector3().subVectors(sun.position, target.position).normalize(),
       camera.layers,
+      bare,
     )
   return { update, draw, drawSite, renewSite: site.renew, stepSite: site.step, site }
 }

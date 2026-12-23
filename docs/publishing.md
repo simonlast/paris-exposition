@@ -21,6 +21,10 @@ Any thread can publish its own finished work this way when it touches one place 
 
 This puts the stored build of that commit back. Builds are kept for two weeks, and an older one is built again. Visitors with the faulty page open or cached move to the earlier one on their next visit. Then revert or fix the fault on main, because the next merge publishes main.
 
+## Where the shapes live
+
+The new renderer reads shapes that are cut when the site is built, about 1 GB. They are too many for GitHub Pages and go to a bucket at Cloudflare R2. The line `home=` in [build.sh](../tools/publish/build.sh) is the address of that bucket. While it is empty, nothing is cut and nothing is sent. Once it is filled in, the job `site` cuts what changed, builds the page with those addresses and sends the files with [shapes.sh](../tools/publish/shapes.sh). A file is named by what is in it, and none is ever deleted, so an earlier release finds its own. The job fails if one is missing in the bucket. It has not run on GitHub yet: the first time will take over half an hour.
+
 ## Good to know
 
 - `release.json` on the site says what is live. `build` is a name made from the files a visitor receives, and `commit` is the commit of main.

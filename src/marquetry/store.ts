@@ -188,7 +188,9 @@ export function storeOf(
     /** Whether something had to wait for room. */
     full: () => starved,
     /** Whether there is little room left, so that only what is in view should come. */
-    crowded: () => needed + store.read > 0.6 * line * limit || store.used > 0.85 * line * limit,
+    crowded: () => needed + store.read > 0.6 * line * limit,
+    /** Bytes of what nobody needs just now that can stay beside what is needed. */
+    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read),
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
   }

@@ -342,8 +342,11 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
-  // What the windows in view show from behind the visitor's back.
-  let mirrored: ((box: T.Box3) => boolean) | undefined
+  const renewWindows = () => {
+    reflectWindows.renew()
+    for (const pane of Object.values(finishes.bent)) pane.renew()
+    unsharp = true
+  }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
@@ -532,8 +535,7 @@ export async function world(
       complete = false
       aroundPools.renew()
       // A mirror drawn before the trees were there would keep shining with open sky.
-      reflectWindows.renew()
-      unsharp = true
+      renewWindows()
       poolsLeft = true
       renewSite()
     }
@@ -577,8 +579,10 @@ export async function world(
       opening: arriving,
       hidden,
     }
-    if (moved || relit || again) mirrored = reflectWindows.aim(mirrors)
-    const rests = !moved && !relit && !again && !elsewhere
+    // What the windows drawn in this frame show from behind the visitor's back. The trees that
+    // stand there are put out for them alone, and never for the main picture.
+    const mirrored = moved || relit || unsharp || again ? reflectWindows.plan(mirrors) : undefined
+    const rests = !moved && !relit && !again && !elsewhere && !mirrored
     elsewhere = false
     advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
     if (moved || relit || again) {
@@ -604,6 +608,7 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
+      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
@@ -667,6 +672,7 @@ export async function world(
         .catch((e) => console.warn(e))
         .finally(() => {
           arriving = false
+          renewWindows()
           // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })
@@ -721,6 +727,14 @@ export async function world(
   /** Makes the large shadow map whole and hands it over, a square after the other. */
   async function shade(keep: (i: number, depths: Uint16Array) => Promise<unknown>) {
     const turn = () => Promise.all([over?.idle(), new Promise((done) => setTimeout(done))])
+    // As a walker has it, and not one picture is drawn: without a graphics card the whole
+    // fair takes minutes and more memory than there is.
+    camera.position.set(0, 1.7, 0)
+    camera.updateMatrixWorld()
+    selectEyeDetail(camera, false)
+    selectAerialDetail(1.7)
+    sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
+    drawSite(renderer, true)
     const read = depthReader(renderer, site.squares()[0].size)
     const kept = new Set<number>()
     for (let more = true; more;) {

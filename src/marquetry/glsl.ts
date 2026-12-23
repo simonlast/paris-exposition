@@ -140,6 +140,8 @@ export type Reflection = {
   outputs: number
   /** Whether it asks which draw of a list it is. */
   lists: boolean
+  /** Whether the second stage has to know that depth is turned. */
+  turns: boolean
 }
 const plain = (type: string) => type.replace(/^([iu]?)sampler/, '$1texture').replace(/Shadow$/, '')
 const samplerOf = (type: string) => (type.endsWith('Shadow') ? 'samplerShadow' : 'sampler')
@@ -266,6 +268,41 @@ const isDeep = (text: string, at: number) => {
   return deep > 0
 }
 
+/** Whether a corner stands where a camera's matrix puts it. What moves its depth after that
+ *  is then also added up on its own, in `moved_`. */
+function turning(text: string, source: string) {
+  const places = [...text.matchAll(/\bgl_Position\s*=(?!=)([^;]*);/g)].map((m) => m[1])
+  // The matrix must be what is multiplied last, with nothing added.
+  const plain = (x: string) => {
+    if (!/^\s*projectionMatrix\s*\*/.test(x)) return false
+    let deep = 0
+    for (const c of x) {
+      if (c === '(' || c === '[') deep++
+      else if (c === ')' || c === ']') deep--
+      else if (!deep && /[-+?/]/.test(c)) return false
+    }
+    return true
+  }
+  const others = text
+    .replace(/\bgl_Position\s*=(?!=)/g, '')
+    .replace(/\bgl_Position\s*\.\s*z\s*[-+]=/g, '')
+    .replace(/\bgl_Position\s*\.\s*(?:x|y|xy)\s*[-+*/]?=(?!=)/g, '')
+  const seen =
+    /\buniform\s+mat4\s+projectionMatrix\s*;/.test(source) &&
+    !!places.length &&
+    places.every(plain) &&
+    !/\bgl_Position\b\s*(?:\.\s*\w+|\[[^\]]*\])?\s*[-+*/]?=(?!=)/.test(others)
+  return {
+    seen,
+    text: seen
+      ? text.replace(
+          /\bgl_Position\s*\.\s*z\s*([-+])=([^;]*);/g,
+          (all, sign, by) => `{${all}moved_${sign}=(${by});}`,
+        )
+      : text,
+  }
+}
+
 /** Both stages of a program as Vulkan would have them, and what they ask for. The
  *  attributes in `whole` arrive as whole numbers and become fractions here. A plus
  *  behind the name means that they have no sign. `covers`: the opacity of the first
@@ -290,6 +327,7 @@ export function toVulkan(
     blocks: [],
     outputs: 1,
     lists: false,
+    turns: false,
   }
   // Places of what goes from one stage to the next.
   const between = new Map<string, number>()
@@ -479,13 +517,41 @@ export function toVulkan(
       )
       // Pictures are kept as WebGL has them, the lowest row first, and only turned
       // when the page is shown. naga turns them, as Vulkan's are. Depth runs from 0.
-      after.push('gl_Position.z=.5*(gl_Position.z+gl_Position.w);')
+      // Depth may also be kept the other way round, near at 1 and far at 0, where numbers are
+      // finest: a small difference far away still counts. Working that out from z would bring
+      // back what z had lost, so where a camera's matrix made the place, it comes from w.
+      const { seen, text } = turning(s, source)
+      s = text
+      head.push(
+        'layout(constant_id=7) const bool turned=false;',
+        'layout(constant_id=8) const float nearer=0.;',
+        'float moved_;',
+      )
+      before.push('moved_=0.;')
+      after.push(
+        seen
+          ? `if(turned){mat4 m=projectionMatrix;bool sees=m[2][3]==-1.&&vec3(m[0][3],m[1][3],m[3][3])==vec3(0.)&&vec2(m[0][2],m[1][2])==vec2(0.);gl_Position.z=.5*(sees?(1.+m[2][2])*gl_Position.w-m[3][2]-moved_:gl_Position.w-gl_Position.z)+nearer*gl_Position.w;}else `
+          : 'if(turned)gl_Position.z=.5*(gl_Position.w-gl_Position.z)+nearer*gl_Position.w;else ',
+        'gl_Position.z=.5*(gl_Position.z+gl_Position.w);',
+      )
       if (alone === 'pulled') after.push('triangle=gl_VertexIndex/3;')
     } else {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?in\s+(\w+)\s+([^;(){}]+);/g,
         (kind = usual, type, list) => passing(kind, 'in', type, list),
       )
+      // What a program reads and writes of depth stays as WebGL has it.
+      const reads = /\bgl_FragCoord\b(?!\s*\.\s*(?:x|y|w|xy)\b)/g
+      const read = s.search(reads) >= 0,
+        writes = /\bgl_FragDepth\b/.test(s)
+      reflection.turns = read || writes
+      if (reflection.turns) head.push('layout(constant_id=7) const bool turned=false;')
+      if (read) {
+        head.push('vec4 dot_;')
+        before.push('dot_=gl_FragCoord;if(turned)dot_.z=1.-dot_.z;')
+        s = s.replace(reads, 'dot_')
+      }
+      if (writes) after.push('if(turned)gl_FragDepth=1.-gl_FragDepth;')
       let first = true
       outside(/(?<=^|[;}\n])\s*(layout\s*\([^)]*\)\s*)?out\s+vec4\s+(\w+)\s*;/g, (where, name) => {
         const at = +(where?.match(/\d+/)?.[0] ?? 0)

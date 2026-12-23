@@ -99,6 +99,8 @@ export function lateShapes(camera: T.Camera & { zoom: number }, hands = 4) {
         }
         arrived.splice(i, 1)
         late.show()
+        // Whoever waits for the last of them needs another frame.
+        if (!waiting.size && !arrived.length) redraw()
       }
     },
     left: () => waiting.size + arrived.length,

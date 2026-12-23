@@ -3,12 +3,12 @@
 # named by what is in it, so one that is there already is right, and old ones stay for
 # visitors with an older page. Runs before the page that asks for them goes live.
 #
-#   R2_ACCOUNT=.. R2_KEY_ID=.. R2_SECRET=.. bash tools/publish/shapes.sh [bucket]
+#   R2_ACCESS_KEY_ID=.. R2_SECRET_ACCESS_KEY=.. bash tools/publish/shapes.sh [bucket]
 set -euo pipefail
-bucket=${1:-paris-shapes}
+bucket=${1:-paris-exhibition}
 [ -d dist-shapes ] || { echo 'No shapes of their own in this build'; exit 0; }
-export AWS_ACCESS_KEY_ID=$R2_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET AWS_DEFAULT_REGION=auto
-home=(--endpoint-url "https://$R2_ACCOUNT.r2.cloudflarestorage.com")
+export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto
+home=(--endpoint-url "$(cat "$(dirname "$0")/bucket.txt")")
 aws configure set default.s3.max_concurrent_requests 20
 aws s3 sync dist-shapes "s3://$bucket" "${home[@]}" --size-only --no-progress --only-show-errors \
   --content-type application/octet-stream --cache-control 'public, max-age=31536000, immutable'
