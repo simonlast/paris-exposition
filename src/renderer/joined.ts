@@ -714,14 +714,15 @@ function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
   }
   return g
 }
-/** Finds the pieces of a shape that was cut before. `at` is the middle of one place where it stands. */
-export type Find = (job: Job, at: () => number[]) => Ready | undefined
+/** Finds the pieces of a shape that was cut before. `places` has every matrix it stands with. */
+export type Find = (job: Job, places: () => number[]) => Ready | undefined
+type Places = (g: T.BufferGeometry) => number[]
 // What moves, or changes with what the finish hands it, is drawn whole.
 const stands = ({ mesh, share, refills, own }: Part) =>
   !share && !refills && !moves(mesh) && own?.name !== 'lightOffset'
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
-function join(members: Part[], least?: number, find?: Find) {
+function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
   const fine = !!least
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
@@ -746,9 +747,7 @@ function join(members: Part[], least?: number, find?: Find) {
   const scaleOf = (g: T.BufferGeometry) => e.fromArray(makers.get(g)!.matrix).getMaxScaleOnAxis() || 1
   const inPieces = (g: T.BufferGeometry, from: number, count: number) =>
     find && !restless.has(g)
-      ? find(jobOf(g, from, count, scaleOf(g), form!), () =>
-          copyBox(boxOf(g), makers.get(g)!.matrix, 0).getCenter(new T.Vector3()).toArray(),
-        )
+      ? find(jobOf(g, from, count, scaleOf(g), form!), () => standsAt!(g))
       : undefined
   const restless = new Set(members.filter((m) => !stands(m)).flatMap((m) => m.shapes))
   const short = !!find && names.includes('normal') && fitsShort([...makers.keys()])
@@ -867,12 +866,26 @@ function joinAll(sets: Part[][], least?: number, find?: Find) {
         .join(),
     }
   })
+  // Every place where a shape stands, whichever set it is in.
+  let stood: Map<unknown, number[]> | undefined
+  const standsAt = ({ attributes: { position } }: T.BufferGeometry) => {
+    if (!stood) {
+      stood = new Map()
+      for (const m of sets.flat())
+        for (const { attributes } of new Set(m.shapes)) {
+          const list = stood.get(attributes.position) ?? []
+          stood.set(attributes.position, list)
+          for (let i = 0; i < 16 * m.count; i++) list.push(m.matrix[i])
+        }
+    }
+    return stood.get(position)!
+  }
   for (const { members, shapes, key } of all.sort((a, b) => b.size - a.size)) {
     const others = like.get(key) ?? []
     like.set(key, others)
     const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
     if (!found) {
-      const own = join(members, least, find)
+      const own = join(members, least, find, standsAt)
       others.push(own)
       made.set(members, own)
       continue

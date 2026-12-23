@@ -8,9 +8,11 @@ import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { readPieces, trimmed } from '../src/marquetry/file.ts'
 import { writeLibrary } from '../src/marquetry/library.ts'
 import { digest, digestOf, folder, list, root } from './library.mjs'
 import { bench, markOf } from './pieces.mjs'
+import { nearest, slope } from './reach.mjs'
 
 const megabytes = (n) => (n / 1e6).toFixed(1) + ' MB'
 const kinds = {
@@ -44,7 +46,7 @@ let shapes = 0,
   kept = 0,
   told = 0
 async function take(data) {
-  const { job, at, mark } = unpack(data)
+  const { job, places, mark } = unpack(data)
   const made = await cutters.cut(job)
   shapes++
   triangles += job.count / 3
@@ -59,9 +61,10 @@ async function take(data) {
   const { index } = job
   const all = markOf({ ...job, scale: 0, index: index && Uint32Array.from(index) }, '')
   const other = known.get(name)
-  if (!other) known.set(name, { mark, all, cut: made.mark, at, scale: job.scale })
+  if (!other) known.set(name, { mark, all, cut: made.mark, places: [places], scale: job.scale })
   else if (other.all !== all)
     throw Error(`Two shapes of ${job.count} corners have the mark ${mark.name}`)
+  else other.places.push(places)
 }
 const server = await createServer({
   root,
@@ -124,7 +127,60 @@ await cutters.end()
 say(
   `${shapes} shapes, ${known.size} of them different, ${(triangles / 1e6).toFixed(1)} million triangles, ${kept} known from before`,
 )
-const files = writeLibrary([...known.values()].map((one) => ({ ...one, cut: cutters.read(one.cut) })))
+// What is finer than anybody can see from where a visitor may go stays out.
+let before = 0,
+  after = 0
+const to = (m, x, y, z) => [0, 1, 2].map((k) => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k])
+// A ball around all pieces of a shape.
+function around({ ball }) {
+  const lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < ball.length; i++) {
+    if (i % 4 === 3) continue
+    lo[i % 4] = Math.min(lo[i % 4], ball[i])
+    hi[i % 4] = Math.max(hi[i % 4], ball[i])
+  }
+  const middle = lo.map((v, k) => (v + hi[k]) / 2)
+  let r = 0
+  for (let i = 0; i < ball.length; i += 4)
+    r = Math.max(r, Math.hypot(...middle.map((v, k) => ball[i + k] - v)) + ball[i + 3])
+  return [...middle, r]
+}
+function shown(cut, whole, matrices) {
+  // A shape that stands in many places is looked at as a whole.
+  const many = matrices.length > 4
+  const stands = matrices.map((m) => {
+    const most = Math.max(...[0, 4, 8].map((k) => Math.hypot(m[k], m[k + 1], m[k + 2])))
+    const away = (x, y, z, r) => nearest(...to(m, x, y, z), r * most)
+    return { most, away, all: away(...whole) }
+  })
+  const less = trimmed(cut, (x, y, z, r, error) =>
+    stands.some(({ most, away, all }) => {
+      const fine = (error * most) / slope
+      return all < fine && (many || away(x, y, z, r) < fine)
+    }),
+  )
+  before += cut.body.length
+  after += less.body.length
+  return less
+}
+const files = writeLibrary(
+  [...known.values()].map(({ mark, cut, places, scale }) => {
+    const matrices = places.flatMap((list) =>
+      Array.from({ length: list.length / 16 }, (_, i) => list.subarray(16 * i, 16 * i + 16)),
+    )
+    const all = cutters.read(cut)
+    if (!all) return { mark, scale, at: [...matrices[0].subarray(12, 15)] }
+    const whole = around(readPieces(all.head))
+    return {
+      mark,
+      scale,
+      at: to(matrices[0], ...whole.slice(0, 3)),
+      cut: shown(all, whole, matrices),
+    }
+  }),
+)
+say(`nobody can see ${megabytes(before - after)} of ${megabytes(before)}`)
 rmSync(folder, { recursive: true, force: true })
 mkdirSync(folder, { recursive: true })
 let bytes = 0
@@ -150,7 +206,9 @@ const used = [
       .map((file) => relative(root, file)),
     ...[...fetched].filter((file) => file !== 'public/' && existsSync(join(root, file))),
     ...['cut', 'measure', 'file', 'shape', 'library'].map((name) => `src/marquetry/${name}.ts`),
-    ...['library', 'makeLibrary', 'pieces'].map((name) => `tools/${name}.mjs`),
+    'src/fair.ts',
+    'src/matches.ts',
+    ...['library', 'makeLibrary', 'pieces', 'reach'].map((name) => `tools/${name}.mjs`),
     'package-lock.json',
   ]),
 ]

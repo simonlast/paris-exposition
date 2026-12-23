@@ -206,13 +206,12 @@ function grainOf(
   const step = (metres: number, most: number) =>
     metres > 0 && most > 0 ? 2 ** Math.floor(Math.log2(Math.min(most, finest / (metres * scale)))) : 0
   if (name === 'normal') return type === 'short' ? 32 : 0
-  if (type === 'short' && /^uv/.test(name) && one > 1) {
-    const wide = Math.floor(step(metres(), 1 / 4096) * one)
-    return wide > 1 ? wide : 0
-  }
-  if (type !== 'float') return 0
-  if (name === 'position') return step(1, wide() / 4096)
-  return /^uv/.test(name) ? step(metres(), 1 / 4096) : 0
+  if (type !== 'float' && type !== 'short') return 0
+  const fine =
+    name === 'position' ? step(1, wide() / 4096) : /^uv/.test(name) ? step(metres(), 1 / 4096) : 0
+  if (type === 'float') return fine
+  const whole = Math.floor(fine * one)
+  return whole > 1 ? whole : 0
 }
 type Write = (to: DataView, at: number, value: number) => void
 const writers: Record<string, [write: Write, bytes: number]> = {

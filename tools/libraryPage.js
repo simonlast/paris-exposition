@@ -1,10 +1,10 @@
 import { markOf } from '/src/marquetry/library.ts'
 
 // A description, and behind it the lists.
-function pack(job, at) {
+function pack(job, places) {
   const lists = []
   let size = 0
-  const text = JSON.stringify({ job, at, mark: markOf(job) }, (_, v) => {
+  const text = JSON.stringify({ job, places: Float32Array.from(places), mark: markOf(job) }, (_, v) => {
     if (!ArrayBuffer.isView(v)) return v
     const start = size
     const rest = -v.byteLength & 7
@@ -37,8 +37,8 @@ export async function handOver() {
       frame: none,
       present: none,
       unseen: true,
-      find(job, at) {
-        waiting.push([job, at()])
+      find(job, places) {
+        waiting.push([job, places()])
         return { head: new Uint32Array(0), source: none }
       },
       set joined(_) {

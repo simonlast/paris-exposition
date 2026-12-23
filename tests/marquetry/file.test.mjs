@@ -3,7 +3,7 @@ import test from 'node:test'
 import { MeshoptEncoder } from 'meshoptimizer'
 import { clusters, cut, ofTheirOwn, ready } from '../../src/marquetry/cut.ts'
 import { open, readied } from '../../src/marquetry/store.ts'
-import { reader, readPieces, ready as decoder, writePieces } from '../../src/marquetry/file.ts'
+import { reader, readPieces, ready as decoder, trimmed, writePieces } from '../../src/marquetry/file.ts'
 
 await Promise.all([ready, decoder, MeshoptEncoder.ready])
 // A closed ball with bumps.
@@ -156,4 +156,30 @@ test('Vertices that a simpler piece has are not written again', () => {
   const vertices = pieces.vertices.reduce((a, b) => a + b, 0)
   // Every vertex took more than this before.
   assert.ok(body.length / vertices < 8, `${body.length / vertices} bytes a vertex`)
+})
+
+test('Steps that nobody can come near enough to see are left out, and nothing else changes', () => {
+  const slope = 4e-4
+  // Nobody comes nearer than this to the middle.
+  const near = 12
+  const less = trimmed({ head, body }, (x, y, z, r, error) => {
+    const away = near - Math.hypot(x, y, z) - r
+    return away <= 0 || error > slope * away
+  })
+  assert.ok(less.body.length < 0.7 * body.length, `${less.body.length} of ${body.length} bytes`)
+  const whole = shapeOf({ head, body }),
+    trim = shapeOf(less)
+  for (const shape of [whole, trim])
+    for (let round = 0; round < 40; round++) for (let s = 0; s < shape.here.length; s++) open(shape, s)
+  for (const eye of [
+    [0, near, 0],
+    [near, 0, 0],
+    [0, -9, 9],
+    [0, 40, 3],
+  ]) {
+    const [a, b] = [whole, trim].map((shape) => drawn(shape, eye, slope).sort().join())
+    assert.equal(a, b)
+  }
+  assert.deepEqual(trimmed({ head, body }, () => true).body, body)
+  assert.equal(readPieces(trimmed({ head, body }, () => false).head).begin.length, 1)
 })

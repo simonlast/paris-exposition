@@ -171,26 +171,92 @@ export function writePieces(
     body.push(one)
     at.push(at[n] + one.length)
   })
-  const head = new Uint32Array(words + 4 * rounded.length + 8 * pieces.length + 6 * steps + 2)
-  const floats = new Float32Array(head.buffer)
-  head.set([pieces.length, steps, shape.top.length, stride, rounded.length])
-  let to = words
-  const put = (list: ArrayLike<number>) => (head.set(list, to), (to += list.length))
-  for (const { at, size, step, real } of rounded) {
-    put([at, size, +real])
-    floats[to++] = step
-  }
-  put(at)
-  put(starts)
-  put(pieces.map((i) => shape.count[i]))
-  put(sizes)
-  // One more, so that 0 stands for the whole shape.
-  put(pieces.map((i) => (shape.step[i] < 0 ? 0 : now[shape.step[i]] + 1)))
-  for (const i of pieces) for (let k = 0; k < 4; k++) floats[to++] = shape.ball[4 * i + k]
-  for (const s of order) for (let k = 0; k < 5; k++) floats[to++] = shape.steps[5 * s + k]
+  const head = headOf({
+    stride,
+    grains: rounded,
+    at: Uint32Array.from(at),
+    begin: Uint32Array.from(starts),
+    count: Uint32Array.from(pieces, (i) => shape.count[i]),
+    vertices: Uint32Array.from(sizes),
+    step: Int32Array.from(pieces, (i) => (shape.step[i] < 0 ? -1 : now[shape.step[i]])),
+    ball: Float32Array.from(
+      { length: 4 * pieces.length },
+      (_, k) => shape.ball[4 * pieces[k >> 2] + (k & 3)],
+    ),
+    steps: Float32Array.from(order.flatMap((s) => [...shape.steps.subarray(5 * s, 5 * s + 5)])),
+  })
   const all = new Uint8Array(at[pieces.length])
   body.forEach((one, n) => all.set(one, at[n]))
   return { head, body: all }
+}
+
+function headOf(it: Omit<Pieces, 'from' | 'top'>): Uint32Array<ArrayBuffer> {
+  const { stride, grains, at, begin, count, vertices, step, ball, steps } = it
+  const many = count.length
+  const head = new Uint32Array(words + 4 * grains.length + 8 * many + 6 * begin.length - 4)
+  const floats = new Float32Array(head.buffer)
+  head.set([many, begin.length - 1, begin[0], stride, grains.length])
+  let to = words
+  const put = (list: ArrayLike<number>) => (head.set(list, to), (to += list.length))
+  for (const { at, size, step, real } of grains) {
+    put([at, size, +real])
+    floats[to++] = step
+  }
+  // One more, so that 0 stands for the whole shape.
+  for (const list of [at, begin, count, vertices, step.map((s) => s + 1)]) put(list)
+  floats.set(ball, to)
+  floats.set(steps, to + ball.length)
+  return head
+}
+
+/**
+ * Leave out the finest steps of a shape, wherever `wanted` is false for a step and for all
+ * that is finer. A step is given as the ball around it and how far it is off.
+ */
+export function trimmed(
+  { head, body }: { head: Uint32Array<ArrayBuffer>; body: Uint8Array },
+  wanted: (x: number, y: number, z: number, r: number, error: number) => boolean,
+) {
+  const all = readPieces(head)
+  const { at, begin, step, steps } = all
+  const keep = new Uint8Array(begin.length - 1)
+  // Finer ones come later. One that is kept needs all that it stands on.
+  const taker = new Int32Array(step.length).fill(-1)
+  for (let s = 0; s < keep.length; s++) taker.fill(s, begin[s], begin[s + 1])
+  const under: number[][] = Array.from(keep, () => [])
+  step.forEach((s, i) => s >= 0 && taker[i] >= 0 && under[s].push(taker[i]))
+  for (let s = keep.length; s--;) {
+    const [x, y, z, r, error] = steps.subarray(5 * s, 5 * s + 5)
+    if (keep[s] || wanted(x, y, z, r, error)) for (const u of [s, ...under[s]]) keep[u] = 1
+  }
+  if (keep.every((k) => k)) return { head, body }
+  const now = new Int32Array(keep.length).fill(-1)
+  const kept = [...keep.keys()].filter((s) => keep[s])
+  kept.forEach((s, n) => (now[s] = n))
+  const pieces = [...all.top, ...kept.flatMap((s) => [...all.from.subarray(begin[s], begin[s + 1])])]
+  const parts = pieces.map((i) => body.subarray(at[i], at[i + 1]))
+  const ends = [0],
+    starts = [begin[0]]
+  for (const part of parts) ends.push(ends.at(-1)! + part.length)
+  for (const s of kept) starts.push(starts.at(-1)! + begin[s + 1] - begin[s])
+  const less = new Uint8Array(ends.at(-1)!)
+  parts.forEach((part, n) => less.set(part, ends[n]))
+  return {
+    body: less,
+    head: headOf({
+      ...all,
+      at: Uint32Array.from(ends),
+      begin: Uint32Array.from(starts),
+      count: Uint32Array.from(pieces, (i) => all.count[i]),
+      vertices: Uint32Array.from(pieces, (i) => all.vertices[i]),
+      step: Int32Array.from(pieces, (i) => (step[i] < 0 ? -1 : now[step[i]])),
+      ball: Float32Array.from(
+        { length: 4 * pieces.length },
+        (_, k) => all.ball[4 * pieces[k >> 2] + (k & 3)],
+      ),
+      steps: Float32Array.from(kept.flatMap((s) => [...steps.subarray(5 * s, 5 * s + 5)])),
+    }),
+  }
 }
 
 /** Read a head. */
