@@ -916,8 +916,9 @@ const light = `
     // The wax on a leaf scatters some of the sun before it meets any green, which
     // is why sunlit boughs look pale beside the shade under them.
     reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
-    // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
+    // Only a leaf the sun strikes directly passes light on. In the plates it is olive, never
+    // lime: beside grey stone red is .97 and blue .65 of green (A45403).
+    vec3 passing=diffuseColor.rgb*vec3(1.25,1.28,.62)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*.5+.05+.2*glow*behind);
   #endif
   vec3 green=mix(vec3(.95,1.,.78),vec3(1.),smoothstep(0.,.7,open));
@@ -948,7 +949,7 @@ const light = `
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
     vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    vec3 shine=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*(.25+.75*clearing);
+    vec3 shine=diffuseColor.rgb*vec3(.2,.178,.165)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*(.25+.75*clearing);
     reflectedLight.indirectDiffuse+=shine;
     #ifdef BOUNCE
       leafGlow=shine;

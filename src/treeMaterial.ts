@@ -151,7 +151,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.175,.125)*(.55+1.1*barkTone),.8*(1.-smoothstep(torn-.02,torn+.03,vLeaf.y)));
         }
         // Every plate shows the trunks near black beside the stone (A45403, A48000).
-        diffuseColor.rgb*=.55;`,
+        diffuseColor.rgb*=.42;`,
         )
         .replace(
           '#include <normal_fragment_maps>',

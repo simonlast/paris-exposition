@@ -758,7 +758,7 @@ function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number
     const d = 0.03 * Math.sin(i * 1.3 + wave)
     return [x + (out.x ? 0.02 : d), y, z + (out.x ? d : -0.02)]
   })
-  f.use('wood', 0x6b5a43, f.vary(0.12))
+  f.use('wood', 0x43382b, f.vary(0.12))
   f.tube(stem, (t) => thick * (1 - 0.75 * t), 5)
   let long = 0
   for (let i = 1; i < line.length; i++) long += Math.hypot(...line[i].map((v, j) => v - line[i - 1][j]))
@@ -770,7 +770,7 @@ function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number
     const [u, v] = [r * Math.cos(a), 0.8 * r * Math.sin(a) + 0.03]
     const tip: XYZ = out.x ? [x + 0.05 + 0.06 * f.random(), y + v, z + u] : [x + u, y + v, z - 0.05 - 0.06 * f.random()]
     if (i % 3 === 0) {
-      f.use('wood', 0x75674c)
+      f.use('wood', 0x54483a)
       f.tube([[x, y, z], tip], 0.0025, 3)
     }
     for (let k = 0; k < 3; k++) f.leaf([tip[0], tip[1] + 0.05 * (f.random() - 0.5), tip[2] + (out.x ? 0.06 * (f.random() - 0.5) : 0)], out, 0.05 * f.vary(0.4), bine)
