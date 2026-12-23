@@ -538,17 +538,18 @@ float gateFloor(vec2 p){
   return max(${gateFloors.map(inside).join(',')});
 }`
 
-// Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
-// North of the river the whole square was trodden as smooth as the road, up
-// to the steps, the fences and the ironwork of the gate (A46151S, A45525,
-// A45534, A46138S). The islands are paved as well.
+// Smooth pale footways follow the kerb along the avenue (A47096S, A47957S) and
+// round the north square (A45525, A46138S). Behind them, up to the fences and
+// under the trees, the north side was trodden sand (A46151S, A46147S, A45534).
+// The islands are paved as well.
 // GLSL, from 0 to 1. It fades over about two metres, broken by noise, because
 // loose grit is always carried over such an edge.
 export const footwayGLSL = `
 float footway(vec2 p,float kerbside,float noise){
   float x=abs(p.x),stray=2.6*(noise-.5);
-  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(1.6,5.6,kerbside+.6*stray))*(1.-smoothstep(13.5,16.5,x+.6*stray));
-  float north=(1.-smoothstep(-69.,-66.,p.y))*(1.-smoothstep(14.,19.,kerbside+stray))*(1.-smoothstep(54.,64.,x+2.*stray));
+  float strip=1.-smoothstep(1.6,5.6,kerbside+.6*stray);
+  float south=step(98.,p.y)*step(p.y,470.)*strip*(1.-smoothstep(13.5,16.5,x+.6*stray));
+  float north=(1.-smoothstep(-69.,-66.,p.y))*strip*(1.-smoothstep(54.,64.,x+2.*stray));
   float round=0.;
 ${islands.map((i) => `  round=max(round,step(length(p-vec2(${i.x.toFixed(1)},${i.z.toFixed(1)})),${(i.r + 0.1).toFixed(2)}));`).join('\n')}
   return max(max(south,north),round);

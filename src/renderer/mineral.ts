@@ -47,6 +47,8 @@ ${flags}
             float patio=${sandCourt.reach.toFixed(2)}-distance(surfacePoint.xz,vec2(${sandCourt.x.toFixed(2)},clamp(surfacePoint.z,${sandCourt.from.toFixed(2)},${sandCourt.to.toFixed(2)})))+.3*(midWear.b-.5);
             patio=smoothstep(-.12,.12,patio);
             smoothed*=1.-patio;
+            // Shoes carry grit onto the paving, more in some places than others.
+            smoothed*=1.-.34*smoothstep(.42,.72,.6*drift+.4*midWear.b);
             Ground cement,earth;
             float fine_=texture2D(wearMap,p*1.3).g;
             if(smoothed>0.){
@@ -76,8 +78,14 @@ ${flags}
             // Walks are the same dust and stones as the road, sieved finer and
             // trodden a little darker (A45446S, A45594S, A45595S, A45557S).
             if(!raked&&patio<1.){
-              Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06);
+              // North of the river it was packed sand, scuffed dark in short
+              // patches (A46151S), with fewer loose stones.
+              float packed=1.-smoothstep(-72.,-62.,p.y);
+              Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06-.13*packed);
               earth.colour=walk_.colour*vec3(.825,.805,.78)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
+              float scuff=smoothstep(.56,.76,.7*texture2D(wearMap,p*vec2(.19,.43)+.37).g+.3*midWear.b);
+              earth.colour*=1.-packed*(.17*scuff+.07*smoothstep(.45,.75,slowWear.b));
+              earth.colour*=mix(vec3(1.),vec3(1.2,1.155,1.085),packed);
               // The walk before the French gallery lay darkest.
               earth.colour*=1.-.12*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
               groundSun=walk_.sun;
