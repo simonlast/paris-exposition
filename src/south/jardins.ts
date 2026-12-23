@@ -72,7 +72,7 @@ function paving() {
     const shape = new T.Shape(cell.map(([x, z]) => new T.Vector2(x, -z)))
     const g = new T.ExtrudeGeometry(shape, { depth: 0.022, bevelEnabled: false })
     g.rotateX(-Math.PI / 2).translate(0, 0.035 + 0.006 * roll(), 0)
-    const own = mix(0xd9cfba, 0xece8e1, roll())
+    const own = mix(0xd4cfc6, 0xece8e1, roll())
     parts.push(painted(g, (x, _y, z) => mix(own, 0xb7ab94, 0.35 * noise(x * 2.3, z * 2.3))))
   }
   return fuse(...parts)

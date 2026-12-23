@@ -234,7 +234,7 @@ def crown(s):
         s.pit(x, y, r, 0.17 * r)
 
 
-LOW = 0.55  # The panel is only scratched beside the garland.
+LOW = 0.38  # The panel is only scratched beside the garland.
 
 
 def rosette(s, x, y, r):
@@ -345,7 +345,15 @@ def border():
     s.h = s.h * m + top * (1 - m)
     band = np.clip((BAND - d) / 1.0, 0, 1)
     s.h = base * (1 - band) + s.h * band
-    s.h -= 1.0 * np.exp(-(((d - BAND) / 4) ** 2))
+    # In the plate the garland is hardly darker in its hollows than the plain face: worn, shallow work.
+    more = s.h - base
+    broad = blur(more, 16)
+    s.h = base + 0.8 * broad + 0.5 * (more - broad)
+    s.h -= 0.8 * np.exp(-(((d - BAND) / 4) ** 2))
+    # Fine lines on the plain face: one beside the garland, and a second up both sides.
+    aside = np.minimum(X, W - 1 - X) - BAND
+    s.h -= 0.35 * np.exp(-(((d - BAND - 15) / 2.6) ** 2))
+    s.h -= 0.35 * np.exp(-(((aside - 42) / 2.6) ** 2)) * smooth((d - BAND - 15) / 3)
 
     return s.h, d
 
@@ -356,11 +364,11 @@ def carve(side, plain, d):
     x0, y0, x1, y1 = PANEL
     for top_, foot in ((y0, BAR[0]), (BAR[1], y1)):
         inner = np.minimum(np.minimum(X - x0, x1 - X), np.minimum(Y - top_, foot - Y))
-        s.h -= 1.4 * smooth(inner / 4)
+        s.h -= 1.0 * smooth(inner / 4)
     # The faint plait of the upper panel, in three fields.
     for lo, hi in ((200, 415), (430, 660), (675, 895)):
         run = (X + 0.62 * Y) / 23
-        weave = 0.14 * np.abs(np.sin(run)) + 0.10 * np.sin((X - 1.5 * Y) / 60)
+        weave = 0.20 * np.abs(np.sin(run)) + 0.13 * np.sin((X - 1.5 * Y) / 60)
         inside = np.minimum(np.minimum(X - x0 - 14, x1 - 14 - X), np.minimum(Y - lo, hi - Y))
         s.h += weave * smooth(inside / 26)
     keep = s.h.copy()

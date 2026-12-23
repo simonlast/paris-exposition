@@ -726,7 +726,7 @@ function room() {
         ),
       )
   // Lining: cream panels veined with gold above, dark cases behind the tables.
-  const lining = 0xe9e0c6
+  const lining = 0xe4e0d5
   const roll = dice(1925)
   // Wandering gold veins on a panel, laid as thin ribbons a hair before it.
   const veins = (at: (u: number, v: number) => V3, w: number, h: number) => {

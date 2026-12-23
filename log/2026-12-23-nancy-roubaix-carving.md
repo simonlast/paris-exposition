@@ -29,6 +29,8 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 - White walls. Every white of the esplanade was a cream picked by eye, and in the afternoon sun they all came out one beige. A45494, A46215S, A47957S and seven more show plain white. Measure a wall against the ground beside it in the same plate, never against another plate: their casts differ by half.
 - Nancy's gallery windows as dark glass that mirrors the trees (`glazed window` in `kit.ts`), instead of a blurred piece of A46213S.
 - The great urns of Sèvres are closed below. The sky showed through between foot and block.
+- Slabs after the judging: half the height of the fine work in the garland, shallower discs, a fine line round the plain face. In A46213S the whole slab is hardly darker in its hollows than the wall.
+- Cour des Métiers: the lace on the piers is 11 mm deep instead of 21, and the paving and ceiling have one white (A46179S).
 - What still gives the esplanade away, ranked: `critique/finds/esplanade-realism.md` in the project's files.
 
 ## Did not work
@@ -45,6 +47,6 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 
 ## Open
 
-- A blind judge prefers the new carvings to the old (2.5 against 3 for the frieze, 2.5 against 4 for the slabs), with these to mend: blank faces, a waxy look of the clothes in full sun, a border of the slabs that stands out too far, an upper panel with too little in it, and leaves with veins like stitches.
+- A blind judge prefers the new carvings to the old (2.5 against 3 for the frieze, 2.5 against 4 for the slabs), with these to mend: blank faces and a waxy look of the clothes in full sun.
 - The discs round the drum of Nancy are blank.
 - In A47973: the pictures behind the columns.

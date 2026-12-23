@@ -1299,7 +1299,7 @@ function planted(n: number) {
         height: 0.36 + 0.14 * roll(),
         turn: 1.6 * i + roll(),
         tilt: new T.Vector3(0.9 * (roll() - 0.5), 1, 0.9 * (roll() - 0.5)).normalize(),
-        colour: 0xd9cdbd,
+        colour: 0xd3cec7,
       })),
     )
   }
@@ -1341,7 +1341,7 @@ function planted(n: number) {
         size: 1.15,
         step: 0.2,
         power: 2.5,
-        colours: [0xd8b4ad, 0xc98f8b, 0xdad1ce],
+        colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
       })
   // A46722S has low roses with labels here in June. By late summer, in A45514,
   // they had gone out of flower between the pale bushes.
@@ -1356,7 +1356,7 @@ function planted(n: number) {
         size: 1,
         step: 0.2,
         power: 2.5,
-        colours: [0xd8b4ad, 0xc98f8b, 0xdad1ce],
+        colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
       })
   // A bank of big leaves closes the border against the hedge. A46722S.
   const leafy = [
@@ -1422,7 +1422,7 @@ function pergola() {
         height: k,
         turn: 9 * v,
         tilt: new T.Vector3(1.6 * Math.sign(u), 1, 1.2 * Math.sin(7 * v)).normalize(),
-        colour: 0xe9d9c4,
+        colour: 0xe2dad1,
       })),
     )
     // Yellow climbers hang in clusters over the sides and ends. A45578S, A45549S.

@@ -227,7 +227,7 @@ function wallSeat() {
   for (let k = 0; k <= n; k++) {
     const x = -span / 2 + k * cell
     // The pale tile and its dark cross.
-    add(slab(x, 0.2, d + 0.002, 0.075, 0.105, 0.006, 0xe9dfc6))
+    add(slab(x, 0.2, d + 0.002, 0.075, 0.105, 0.006, 0xe4dfd5))
     for (const i of both)
       for (const j of both) add(slab(x + i * 0.021, 0.2525 + j * 0.03 - 0.012, d + 0.0055, 0.02, 0.024, 0.002, 0x6d4a3a))
     add(slab(x, 0.2525 - 0.013, d + 0.0055, 0.022, 0.026, 0.002, 0x6d4a3a))

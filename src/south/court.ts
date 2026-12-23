@@ -268,9 +268,9 @@ function doorway(x: number, seed: number) {
   })
   box(x, lip + 0.13, z + 0.34, run, 0.66, 0.5, 0xcac1b0)
   group(x, 0, z + 0.09, 180, () => curtain(lip + 0.13, lip + 0.77, 0, run - 0.2, 0.5))
-  box(x, 0, 509.6, 5.6, floor, 1.6, 0xd5cbb8)
+  box(x, 0, 509.6, 5.6, floor, 1.6, 0xd0cbc3)
   // Steps up between the planters.
-  for (let i = 0; i < 3; i++) box(x, 0, 507.95 + 0.2 * i, 5.6, 0.12 * (i + 1), 1.9 - 0.4 * i, 0xd5cbb8)
+  for (let i = 0; i < 3; i++) box(x, 0, 507.95 + 0.2 * i, 5.6, 0.12 * (i + 1), 1.9 - 0.4 * i, 0xd0cbc3)
 }
 const bench = () => {
   const c = 0xffffff,
@@ -342,7 +342,7 @@ function peristyle() {
   const half = pilaster + 0.5
   // Wide pale paving, a stair along the whole front.
   box(axis, 0, (526.4 + 510.1) / 2, 2 * half, floor, 526.4 - 510.1, 0xa39884)
-  for (let i = 0; i < 3; i++) box(axis, 0, 509.95 - 0.42 * i, 2 * half, 0.3 - 0.1 * i, 0.44, 0xd5cbb8)
+  for (let i = 0; i < 3; i++) box(axis, 0, 509.95 - 0.42 * i, 2 * half, 0.3 - 0.1 * i, 0.44, 0xd0cbc3)
   // One row of paired columns. Behind them the hall is dark, with a wide view
   // through to the court between two solid cabinets.
   box(axis, head, z, 2 * half, 0.7, 0.62, plaster)
@@ -457,7 +457,7 @@ function coffers(run: number, at: number[]) {
   parts.push(
     bar(-half(rail), half(rail), rail, 0.22, 0.17, 0xf2efe9),
     bar(-half(brow) + 0.05, half(brow) - 0.05, brow, 0.16, 0.1, 0xf2efe9),
-    bar(-half(brow + 0.1), half(brow + 0.1), brow + 0.1, 0.03, 0.05, 0xc9bfa9),
+    bar(-half(brow + 0.1), half(brow + 0.1), brow + 0.1, 0.03, 0.05, 0xd6cfc2),
   )
   const edges = [-half(0) + 0.35, ...at.flatMap((c) => [c - 0.83, c + 0.83]), half(0) - 0.35].sort(
     (p, q) => p - q,
@@ -470,8 +470,8 @@ function coffers(run: number, at: number[]) {
       const left = edges[i] + 0.12,
         right = edges[i + 1] - 0.12
       for (const [inset, w, h, tone] of [
-        [0.11, 0.05, 0.03, 0xe2d8c4],
-        [0.24, 0.028, 0.018, 0xd2c7b0],
+        [0.11, 0.05, 0.03, 0xe9e3d8],
+        [0.24, 0.028, 0.018, 0xddd5c6],
       ]) {
         const z0 = near + inset,
           z1 = far - inset,
@@ -596,7 +596,7 @@ function cloister(run: number, murals: string[], key: string) {
         r = run / 2 + yard.cut - canopy,
         mid = (r - l) / 2
       return fuse(
-        slab(mid, 6.5, canopy, l + r, 0.12, 0.16, 0xe8decb),
+        slab(mid, 6.5, canopy, l + r, 0.12, 0.16, 0xe3ded6),
         slab(mid, 6.62, canopy + 0.03, l + r, 0.2, 0.24, 0xffffff),
         slab(mid, 6.82, canopy + 0.08, l + r, 0.07, 0.36, 0xffffff),
       )
@@ -864,7 +864,7 @@ function tray() {
         [0.43, 0.42],
         [0.37, 0.46],
       ],
-      0xe4d9c5,
+      0xdfdad1,
     ),
     six(
       [
@@ -872,7 +872,7 @@ function tray() {
         [0.37, 1.46],
         [0, 1.461],
       ],
-      0xe9dfcc,
+      0xe4dfd7,
     ),
     // Under the tray, sloping out to the rim.
     six(
@@ -964,7 +964,7 @@ function tray() {
                 .scale(1, high / (w * 0.6), 1)
                 .translate(x, y + (rows - 1 - j) * high + high, apothem + 0.004 * (j % 2))
                 .rotateY(f * (Math.PI / 3)),
-              j % 2 ? 0xe6dcc8 : 0xece8e1,
+              j % 2 ? 0xe1dcd4 : 0xece8e1,
             ),
           )
         }
@@ -996,7 +996,7 @@ function pool() {
       bevelSegments: 1,
     })
     return painted(g.rotateX(-Math.PI / 2), (x, _y, z) =>
-      Math.sin(x * 23) * Math.sin(z * 19) > 0.55 ? 0xe2d7c2 : 0xeae6df,
+      Math.sin(x * 23) * Math.sin(z * 19) > 0.55 ? 0xddd8ce : 0xeae6df,
     )
   }
   const hole: [number, number][] = [
@@ -1120,7 +1120,7 @@ function garden() {
   )
   // Four low steps go down from the walk to a strip round the hedges. A46172S and
   // A46173S give their edges and show the pillars standing on that strip.
-  const cream = [0xe9dfcc, 0xe3d8c3, 0xeae5de, 0xddd1bb, 0xe6dbc7]
+  const cream = [0xe4dfd7, 0xded9cf, 0xeae5de, 0xd7d2c8, 0xe1dcd3]
   const ring = (
     inner: number,
     outer: number,
@@ -1160,7 +1160,7 @@ function garden() {
   const { steps, strip, floor } = yard,
     rise = (floor - strip) / steps.length
   // The walk itself is one smooth cement floor in A46173S, with hardly a joint.
-  ring(steps[3], half + 0.05, floor, 2.3, 3.3, [0xe4dac7, 0xe2d8c5, 0xe1dcd5], 0)
+  ring(steps[3], half + 0.05, floor, 2.3, 3.3, [0xdfdad2, 0xddd8d0, 0xe1dcd5], 0)
   for (const i of [2, 1, 0]) ring(steps[i], steps[i + 1] + 0.02, strip + (i + 1) * rise, 0.55, 1.9)
   ring(yard.hedge - 0.32, steps[0] + 0.02, strip, 0.7, 1.1)
   const edge = yard.hedge
@@ -1179,7 +1179,7 @@ function garden() {
         along ? wide : deep,
         level + 0.01,
         along ? deep : wide,
-        0xe2d8c5,
+        0xddd8d0,
       )
     }
   for (const s of both) {
@@ -1211,7 +1211,7 @@ function garden() {
           'court-bed',
           () => {
             return fuse(
-              ...[kite, twin].flatMap((f) => [flat(f(0), 0.07, 0xe6dcc9), flat(f(0.25), 0.1, 0x62753a)]),
+              ...[kite, twin].flatMap((f) => [flat(f(0), 0.07, 0xe1dcd4), flat(f(0.25), 0.1, 0x62753a)]),
             )
           },
           0,
@@ -1229,7 +1229,7 @@ function garden() {
           { y: 0.1, low: 0.7, grass: 0.32, band: 0.5 },
         )
         group(0, 0, 0, 45, () => {
-          for (const q of both) box(q * 0.27, 0, -7.15, 0.26, 0.1, 4.7, 0xe6dcc9)
+          for (const q of both) box(q * 0.27, 0, -7.15, 0.26, 0.1, 4.7, 0xe1dcd4)
           box(0, 0.01, -7.15, 0.28, 0.03, 4.7, 0x4d5a5a)
           relief('court-jar-foot', jarFoot, 0, 0, -yard.jar, 1, 1, 1, 0xffffff)
           const corner = s < 0 ? (t < 0 ? 'SE' : 'NE') : t < 0 ? 'SW' : 'NW'

@@ -9,7 +9,7 @@ import { cloud, mix, shade } from './plumet.ts'
 
 const wall = 0xebe6df,
   pale = 0xf5f2ec,
-  stone = 0xd9cfbe
+  stone = 0xd4d0c8
 export const dutch = { half: 8.97, mural: 7.78, foot: 4.87, side: 8.81, peak: 11.06, door: 0.09 }
 const { half, door } = dutch
 // Doorway: 3.23 m wide between the jambs, its head and the bar under the lights.

@@ -146,7 +146,7 @@ function pads() {
 }
 const rad = Math.PI / 180
 export function nympheas() {
-  const pale = 0xe4dbc8,
+  const pale = 0xdfdbd3,
     cast = 0xd4d0c9
   // Paved garden floor, then the low kerb round the outside.
   relief(
@@ -277,7 +277,7 @@ export function nympheas() {
   // A45520S from the road.
   // The other plates show the rest pale yellow, with a flower here and there.
   const salmon = [0xe0a294, 0xe8b9ac, 0xd98d80, 0xf0dcd2],
-    blush = [0xf2edea, 0xe9dfdc, 0xf5f2ef, 0xecc4ba]
+    blush = [0xf6ece6, 0xf2ddd6, 0xf5f2ef, 0xecc4ba]
   const inFlower: Record<string, { colours: number[]; share: number }> = {
     '0 -2': { colours: salmon, share: 0.55 },
     '0 -1': { colours: blush, share: 0.85 },

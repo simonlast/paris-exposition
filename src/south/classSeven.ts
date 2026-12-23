@@ -190,7 +190,7 @@ function front({ base, shelf, ends, pier, dado }: Front = ours) {
       (u, v): V3 => [door + 2.1 * (2 * u - 1), 0.05 + 0.15 * Math.min(1, v * 1.4), 1.05 - 1.1 * v],
       (x, _y, z) => mix(0xe0dbd4, 0xbdb2a0, 0.8 * cloud(x * 3, z * 4)),
     ),
-    slab(door, 0, 0, 2 * gap, 0.196, 0.5, 0xd8cebd),
+    slab(door, 0, 0, 2 * gap, 0.196, 0.5, 0xd3cfc7),
   )
   for (const i of both) add(slab(door + i * 2.09, 0, 0.06, 0.02, 0.195, 0.4, 0xc9beac))
   return fuse(...parts)
@@ -397,7 +397,7 @@ function trowelled({ base, ends }: Front = ours) {
     [0, door + jamb],
   ])
     sheetOf(a, b, 5.43, roof(a), roof(b), z)
-  paper('court-plaster', points, uv, index, { tone: 0xe0d4c2, mirror: true })
+  paper('court-plaster', points, uv, index, { tone: 0xdad5cd, mirror: true })
 }
 
 // Two rows of thin pale gilt letters, flat on the plaster.

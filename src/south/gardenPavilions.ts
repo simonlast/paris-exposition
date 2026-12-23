@@ -705,7 +705,7 @@ function contemporary() {
     lawn(inner + wide / 2, mid, wide, long, 0.053)
     hedge(out, 0, mid, 0.8, 1.25, long)
     for (let z = from + 0.7; z < to - 0.3; z += 1.45)
-      blooms(out + 1, 0.02, z, 1.0, 0.34, 1.35, [0xedeae3, 0xe7d9c0])
+      blooms(out + 1, 0.02, z, 1.0, 0.34, 1.35, [0xedeae3, 0xe0dacf])
     // One yew. The sight lines of A45504S and plate XLVIII cross there.
     planting('cone', out + 0.75, 0, -5.4, 1.05, 4.25, 1.05)
   })
@@ -716,7 +716,7 @@ function domed(museum: boolean) {
   // The museum's doors stand back in its corners, under a straight cornice.
   const back = museum ? 0.5 : 0
   finish('plaster', () => {
-    block(half - 0.02, cut, 0, 1.1, 0xe2d6be, back)
+    block(half - 0.02, cut, 0, 1.1, 0xdcd7cc, back)
     block(half, cut - 0.02, 1.1, line - 1.1, lime, back)
     block(half + 0.02, cut, line, soffit - line, lime, back)
     block(half + 0.14, cut + 0.05, soffit, top - soffit, 0xefece5)
@@ -760,7 +760,7 @@ function domed(museum: boolean) {
 }
 const blank = (w: number) =>
   finish('stone', () => {
-    box(0, 0.5, 0.03, w - 1.7, 2.9, 0.03, 0xe6dbc6)
+    box(0, 0.5, 0.03, w - 1.7, 2.9, 0.03, 0xe1dcd2)
     box(0, 0.42, 0.04, w - 1.6, 0.06, 0.07, shadeline)
   })
 // Splayed marble opening standing before the corner, with bronze doors in it.
@@ -771,7 +771,7 @@ function doorway() {
     th = 0.27,
     outer = 1.62,
     H = 4.0
-  const stone = (x: number, y: number) => mix(0xeae6df, 0xe0d4bc, noise(x * 2.3 + 5, y * 1.7))
+  const stone = (x: number, y: number) => mix(0xeae6df, 0xdad5ca, noise(x * 2.3 + 5, y * 1.7))
   const quad = (a: V3, b: V3, c: V3, e: V3, tone: number | typeof stone) =>
     sheet(
       3,
@@ -788,11 +788,11 @@ function doorway() {
     quad([w + 0.12, 0, d], [outer, 0, d], [outer, H, d], [w + 0.12, H, d], stone),
     quad([-w - 0.12, h + 0.1, d], [w + 0.12, h + 0.1, d], [w + 0.12, H, d], [-w - 0.12, H, d], stone),
     quad([-w - 0.12, 0, d], [-w, 0, 0.1], [-w, h, 0.1], [-w - 0.12, h + 0.1, d], 0xcfc2a9),
-    quad([w, 0, 0.1], [w + 0.12, 0, d], [w + 0.12, h + 0.1, d], [w, h, 0.1], 0xe9dfcb),
+    quad([w, 0, 0.1], [w + 0.12, 0, d], [w + 0.12, h + 0.1, d], [w, h, 0.1], 0xe4dfd7),
     quad([-w, h, 0.1], [w, h, 0.1], [w + 0.12, h + 0.1, d], [-w - 0.12, h + 0.1, d], 0xb9ad96),
     quad([-outer, 0, 0], [-outer, 0, d], [-outer, H, d], [-outer, H, 0], stone),
     quad([outer, 0, d], [outer, 0, 0], [outer, H, 0], [outer, H, d], stone),
-    slab(0, 0, 0.7, 2 * outer + 0.3, 0.13, 1.5, 0xe4dac7),
+    slab(0, 0, 0.7, 2 * outer + 0.3, 0.13, 1.5, 0xdfdad2),
     slab(0, 0.13, 0.5, 2 * w + 0.2, th - 0.13, 1.0, 0xe6e1da),
     slab(0, th, 0.02, 2 * w, h - th, 0.04, 0x15191a),
     // Both leaves are pale ribbed glass under a dark head. A45504S.

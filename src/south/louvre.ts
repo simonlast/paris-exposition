@@ -436,7 +436,7 @@ function blinds() {
         const pleat = Math.sin(x * 21 + seed + 0.5 * Math.sin(y * 0.9)) * noise(x * 3 + seed, 0.4)
         const shade = 0.16 * Math.exp((y - top) / 0.09) + 0.1 * Math.exp((gap - side) / 0.03)
         const hem = foot > 0.058 && foot < 0.066 ? 0.1 : 0
-        return mix(0xe4dbc7, 0x9d927d, clamp(0.1 + 0.2 * pleat + shade * 2 + hem))
+        return mix(0xdfdbd3, 0x9d927d, clamp(0.1 + 0.2 * pleat + shade * 2 + hem))
       },
     )
   const parts = [pane(2 * form.glass, 0.022, 0.7).translate(0, 0, form.bay - 0.008)]
@@ -538,7 +538,7 @@ function urn() {
       r = 0.425 * (1 + 0.05 * (roll() - 0.5)) * Math.sqrt(1 - (0.985 * v) ** 2.3)
     out.set(Math.sin(a), 0.1 + 1.5 * v * v + 0.3 * (roll() - 0.5), Math.cos(a)).normalize()
     q.setFromUnitVectors(up, out)
-    const tone = mix(roll() < 0.35 ? 0xd9c085 : 0xe8d9aa, 0xf6eed4, roll())
+    const tone = mix(roll() < 0.35 ? 0xd9c085 : 0xe8d9aa, 0xf2eee3, roll())
     parts.push(
       head(0.088 + 0.058 * roll() ** 1.3, tone, mix(0x7a5f34, tone, 0.12))
         .scale(1, 1, 0.8)
@@ -803,7 +803,7 @@ function cane() {
   const chair = stackedChair(2),
     tone = chair.getAttribute('color'),
     c = new T.Color(),
-    cream = new T.Color(0xefe6cf)
+    cream = new T.Color(0xeae6dc)
   for (let i = 0; i < tone.count; i++) {
     c.fromBufferAttribute(tone as T.BufferAttribute, i).lerp(cream, 0.8)
     tone.setXYZ(i, c.r, c.g, c.b)
@@ -1200,7 +1200,7 @@ function entrance() {
 }
 // Pale shells hang in a row over the doors, half hidden by the big letters.
 function valance() {
-  const parts: T.BufferGeometry[] = [slab(0, 0.1, -0.02, 3.4, 0.55, 0.03, 0xd6ccb4)]
+  const parts: T.BufferGeometry[] = [slab(0, 0.1, -0.02, 3.4, 0.55, 0.03, 0xd1ccc2)]
   for (let i = 0; i < 11; i++)
     parts.push(
       sheet(
@@ -1242,7 +1242,7 @@ function jamb() {
       if (inside < 0.03) continue
       const edge = i === 0 || i === nx - 1 || inside < 0.07 || inside > 0.965
       const tone = edge
-        ? mix(0xe9dfc2, 0xcdb988, roll())
+        ? mix(0xe4dfd3, 0xcdb988, roll())
         : mix([0xcfc4a2, 0xd3c285, 0xc9b67c, 0xa3957a][block % 4], 0x857552, 0.7 * roll() * roll())
       const out = 0.005 + 0.022 * roll() ** 1.5
       const q = slab(

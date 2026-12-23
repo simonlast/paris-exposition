@@ -323,7 +323,7 @@ const lantern = () => {
       [0.205, 4.96],
     ],
     24,
-    (_x, y) => mix(0xd8cfba, 0xf3f0ea, (y - 4.66) * 3.5),
+    (_x, y) => mix(0xd3cfc6, 0xf3f0ea, (y - 4.66) * 3.5),
   )
 }
 

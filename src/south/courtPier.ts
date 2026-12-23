@@ -76,7 +76,8 @@ export function pier() {
     if (e < 0.105) return front - 0.014
     if (e < 0.135) return front - 0.002
     if (e < 0.155) return front - 0.018
-    return front - 0.026 + 0.021 * carved(x, y)
+    // Hardly raised: in A46179S the carving shows as a breath of tone, no more.
+    return front - 0.017 + 0.011 * carved(x, y)
   }
   const nx = 2 * Math.round((side / cell[0]) * 17),
     ny = Math.round(((head - base) / cell[1]) * 27)
@@ -90,9 +91,9 @@ export function pier() {
     },
     (x, y) => {
       const e = edge(x, y)
-      if (e < 0.155) return e > 0.085 && (e < 0.105 || e > 0.135) ? 0xd9ccb4 : stone
+      if (e < 0.155) return e > 0.085 && (e < 0.105 || e > 0.135) ? 0xdfd8ca : stone
       const k = carved(x, y)
-      return k < 0.3 ? 0xece2cf : k < 0.6 ? 0xf2eee8 : stone
+      return k < 0.3 ? 0xefeae1 : k < 0.6 ? 0xf5f1eb : stone
     },
   )
   // Leave the niche open. The moulding covers the ragged edge of the cut.
@@ -110,14 +111,14 @@ export function pier() {
     face,
     band(opening, inner, 0.02, front + 0.012, stone),
     band(inner, outer, front - 0.05, front + 0.002, low),
-    slab(0, base, 0, 0.7, 3.2, 0.02, 0xd8cbb4),
+    slab(0, base, 0, 0.7, 3.2, 0.02, 0xd2ccc2),
     slab(0, floor, front / 2, 2 * side + 0.02, base - floor, front + 0.02, low),
     slab(0, head, front / 2, 2 * side + 0.06, 0.13, front + 0.08, stone),
     slab(0, head + 0.13, 0.14, 2 * side, 0.8, 0.28, stone),
     // The body behind the carving, and a fillet up either side of the pier.
     ...both.flatMap((s) => [
       slab(s * 0.63, base, 0.16, 0.65, head - base, 0.31, low),
-      slab(s * 1.005, floor, 0.115, 0.11, 4.95, 0.23, 0xe6dac5),
+      slab(s * 1.005, floor, 0.115, 0.11, 4.95, 0.23, 0xe9e2d6),
       slab(s * 1.02, base, 0.13, 0.055, 4.4, 0.3, stone),
       slab(s * 1.02, floor, 0.13, 0.04, base - floor, 0.28, low),
     ]),

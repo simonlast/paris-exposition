@@ -45,6 +45,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 
 ## Methods
 
+- White walls were white. On ten plates they are no warmer than the ground beside them. Give a new white a red to blue ratio of 1.05 to 1.10 (`0xe9e7e2`, `0xf7f4ef`), and keep cream for stone ([log](../../log/2026-12-23-nancy-roubaix-carving.md)).
 - To place a building between known ones, lay outlines on `plan-1925.jpg` and push each point away from (62, 353) by its height / 2200 of its distance. Mulhouse, Lyon and the museum meet it within 30 cm.
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
 - The names on Nancy and Roubaix (`src/signs/provinces.ts`) and the lines over the class 7 door (`src/signs/classe.ts`) stay with their buildings, each letter between measured edges.

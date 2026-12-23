@@ -427,7 +427,7 @@
       "plate": "bernard-danse-nantes",
       "head": [
         11.8,
-        12
+        12.0
       ],
       "headWidth": [
         12.9,
@@ -882,10 +882,10 @@
     }
   },
   "nancy-pylon-left": {
-    "shape": "42bd513f903641e1",
+    "shape": "ea2d4c7c66c5d2fa",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. A blind judge: the border is heavier than the plate's and the upper panel too blank. 1.5 on its sheet",
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
     "date": "2026-12-23",
     "ornament": true,
     "instead": {
@@ -894,10 +894,10 @@
     }
   },
   "nancy-pylon-right": {
-    "shape": "a8fd3dd29ec3b1f0",
+    "shape": "34ea2f1a065392d1",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. A blind judge: the border is heavier than the plate's and the upper panel too blank. 1.5 on its sheet",
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
     "date": "2026-12-23",
     "ornament": true,
     "instead": {

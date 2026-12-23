@@ -195,7 +195,7 @@ function rosettes(
   g.computeVertexNormals()
   const colour = new Uint8Array(tone.length * 4),
     c = new T.Color()
-  const cloth = new T.Color(0xe6dcc6)
+  const cloth = new T.Color(0xe1dcd3)
   tone.forEach((h, i) => {
     // Printed thinly, so the ground shows through.
     c.setHex(h).lerp(cloth, 0.36)

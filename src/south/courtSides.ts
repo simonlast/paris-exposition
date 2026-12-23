@@ -492,7 +492,7 @@ function books() {
   for (const dir of both)
     for (let k = -30; k <= 30; k++) {
       const [a, b] = cross(k * 1.35 - 40 - dir * 526, dir as 1 | -1)
-      if (a && b) beam(a[0], 5.05 + 0.1 * dir, a[1], b[0], 5.05 + 0.1 * dir, b[1], 0.09, 0.13, 0xd9cdb8)
+      if (a && b) beam(a[0], 5.05 + 0.1 * dir, a[1], b[0], 5.05 + 0.1 * dir, b[1], 0.09, 0.13, 0xd3cec5)
     }
 }
 
@@ -828,7 +828,7 @@ function walk(side: number) {
             height: s * (0.7 + 0.8 * roll()),
             turn: 6.3 * roll(),
             tilt: new T.Vector3(0.8 * (roll() - 0.5), 1, 0.7 * roll() - 0.1).normalize(),
-            colour: [0xe7dedd, 0xe3b9b6, 0xe2c98a][Math.floor(roll() * 3)],
+            colour: [0xf0dcd8, 0xe3b9b6, 0xe2c98a][Math.floor(roll() * 3)],
           }
         })
       grow('foliage', plants(9, 0.34))
