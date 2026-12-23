@@ -133,6 +133,8 @@ export const pier = {
   // Top of the shaft, over the paving.
   head: 3.05,
 }
+// Rim of the urn on the pier, above the terrace. Its flowers follow this.
+export const urn = { high: 3.33, r: 0.42 }
 // Boxes on the corners of the pier: from, to and height.
 export const steps = [
   [0.48, 0.78, 1.05],
