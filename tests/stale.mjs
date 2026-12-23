@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { chrome } from './chrome.mjs'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { execFileSync } from 'node:child_process'
@@ -12,10 +13,7 @@ const git = (...args) => execFileSync('git', args, { maxBuffer: 1 << 28 })
 git('rev-parse', '--verify', last + '^{commit}')
 const server = await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 0 } })
 const url = server.resolvedUrls.local[0]
-const browser = await chromium.launch({
-  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
-})
+const browser = await chromium.launch(chrome)
 try {
   const page = await browser.newPage({ viewport: { width: 480, height: 300 }, reducedMotion: 'reduce' })
   const errors = [],
