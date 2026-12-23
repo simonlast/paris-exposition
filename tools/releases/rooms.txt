@@ -1,0 +1,6 @@
+// Rooms at eye height in the walk's light, looked at in every release that changes the
+// light. See tools/releasePictures.mjs. On foot an address in these rooms is refused.
+salon=#0,-28,315.2,1.82,45,4,1,-1,explore
+salon-back=#0,-23.2,310.4,1.82,225,4,1,-1,explore
+lalique=#0,20.2,470.2,2.07,45,4,1,-1,explore
+stained-glass=#1,121.5079,43.6222,3.6736,257.8528,-11.1215,1,56,explore

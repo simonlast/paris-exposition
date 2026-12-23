@@ -1,2 +1,0 @@
-// Rooms as one walks in them, in release 31. See tools/releasePictures.mjs.
-room-simon=#1,121.5079,43.6222,3.6736,257.8528,-11.1215,1,56,explore
