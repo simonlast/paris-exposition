@@ -129,6 +129,13 @@ export const shrubbery: Spot[] = [
   [34.8, -232.7],
   [37.7, -232.7],
 ]
+// The low wooden fence before the shrubbery, post by post (CCA 361426): seven bays of 1.34 m,
+// read on the ground. It goes on to the shrubs at both ends.
+export const boxFence: Spot[] = [
+  [35.2, -208.45],
+  [33.9, -208.62],
+  ...Array.from({ length: 13 }, (_, i): Spot => [32.61 + 0.18 * i, -208.8 - 1.328 * i]),
+]
 // Mouths of the paved forecourts, where taxis wait, and the lamps at their ends.
 export const lamps: Spot[] = [
   [11.6, -243.8],
@@ -144,6 +151,7 @@ export const smallLamps: Spot[] = [
 // The visitor cannot push through the shrubbery or a lamp.
 export function plazaHit(x: number, z: number, r: number) {
   if (x > (z > -232.7 ? 34.8 : 37.7) - r + 0.3 && x < 45.2 && z > -254.7 - r && z < -206) return true
+  if (z > -225 - r && z < -208.8 + r && x > 32.62 - 0.135 * (z + 208.9) - r && x < 45.2) return true
   return (
     [...lamps, ...farMasts].some(([a, b]) => Math.hypot(x - a, z - b) < 0.3 + r) ||
     [...smallLamps, ...farLamps].some(([a, b]) => Math.hypot(x - a, z - b) < 0.12 + r)

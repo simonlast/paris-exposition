@@ -1,8 +1,9 @@
-import { bush, conifer, cone, grassPlot, hedge, petals, soil, sow } from './gardens.ts'
-import { group } from './kit.ts'
+import { bush, conifer, cone, grassPlot, hedge, petals, shorn, soil, sow } from './gardens.ts'
+import { box, group } from './kit.ts'
 import { avenueLamp, tallLamp } from './honour/street.ts'
 import {
   across,
+  boxFence,
   cornerLawn,
   farLamps,
   farMasts,
@@ -79,7 +80,8 @@ function bank(line: Spot[], seed: number) {
   const plants: { x: number; z: number }[] = []
   let i = 0
   for (let z = -253.9; z < -206.4; z += 1.32)
-    for (let k = 0; k < 7; k++) {
+    // The clipped box stands before the shrubs at the end by the gate.
+    for (let k = z > -224 ? (z > -216 ? 2 : 1) : 0; k < 7; k++) {
       const q = seed + ++i * 3.7
       const x = front(z) + 0.75 + k * 1.45 + 0.6 * (wave(q) - 0.5),
         pz = z + 0.7 * (wave(q + 1) - 0.5) + (k % 2) * 0.6
@@ -149,6 +151,44 @@ function endOfAvenue() {
   for (const [x, z] of farLamps) avenueLamp(x, z)
 }
 
+// Box cut into turned shapes behind a wooden fence, at the end of the shrubbery by the gate. CCA
+// 361426 shows four, a clipped block and loose low shrubs. They are placed on a row beside the
+// fence, about half a metre sure. South of -218 the fence is out of the picture and runs on
+// plainly to the shrubs.
+function clippedBox() {
+  // A cone under a cap with a finial, one under a dish, one under a pointed cap, one under a ball.
+  const cut = (x: number, y: number, z: number, line: [number, number][]) => shorn(x, y, z, line, 0.5, false, 0.32)
+  cut(34.07, 0, -209.98, [[0.46, 0.03], [0.4, 0.3], [0.09, 1.12], [0.1, 1.17], [0.25, 1.22], [0.19, 1.32], [0.03, 1.5]])
+  cut(34.07, 1.47, -209.98, [[0.015, 0], [0.02, 0.05], [0.07, 0.09], [0.06, 0.15], [0.01, 0.19]])
+  cut(34.18, 0, -210.8, [[0.36, 0.03], [0.32, 0.25], [0.07, 1.02], [0.025, 1.04], [0.03, 1.14], [0.18, 1.21], [0.3, 1.34], [0.03, 1.36]])
+  cut(34.33, 0, -211.9, [[0.42, 0.03], [0.37, 0.25], [0.07, 0.9], [0.08, 0.93], [0.21, 0.99], [0.17, 1.1], [0.02, 1.32]])
+  cut(34.55, 0, -213.56, [[0.44, 0.03], [0.37, 0.3], [0.06, 0.7], [0.07, 0.73], [0.18, 0.8], [0.2, 0.9], [0.14, 1], [0.02, 1.05]])
+  hedge(33.95, -208.2, 0.9, 0.7, 0.6)
+  const low = Array.from({ length: 52 }, (_, i) => {
+    const z = -209.3 - 0.19 * i
+    return { x: 33.15 + 1.5 * wave(i) - 0.135 * (z + 208.9), z }
+  }).filter(({ x, z }) => z < -214.3 || x < 33.75 - 0.135 * (z + 208.9) || wave(z) > 0.6)
+  for (const [i, { x, z }] of low.entries()) bush(x, z, 0.42, 0.4 + 0.25 * wave(i + 5), 0, true)
+  soil(low, 0.45)
+  soil([-209.9, -210.8, -211.9, -213.5].map((z) => ({ x: 34.3, z })), 0.7)
+  const wood = 0xa19782
+  for (let i = 1; i < boxFence.length; i++) {
+    const [a, b] = boxFence[i - 1],
+      [c, d] = boxFence[i]
+    const long = Math.hypot(c - a, d - b)
+    const turn = (Math.atan2(d - b, c - a) * 180) / Math.PI
+    group((a + c) / 2, 0, (b + d) / 2, turn, () => {
+      box(0, 0.62, 0, long + 0.08, 0.11, 0.05, wood)
+      box(0, 0.38, 0, long, 0.11, 0.03, wood)
+      box(0, 0.21, 0, long, 0.035, 0.03, wood)
+      box(0, 0.02, 0, long, 0.07, 0.03, wood)
+      const n = Math.round(long / 0.115)
+      for (let k = 1; k < n; k++) box((k / n - 0.5) * long, 0.08, 0, 0.022, 0.31, 0.018, wood)
+      for (const s of i === 1 ? [-0.5, 0.5] : [0.5]) box(s * long, 0, 0, 0.075, 0.63, 0.075, wood)
+    })
+  }
+}
+
 export function plaza() {
   endOfAvenue()
   ribbonPlot()
@@ -170,6 +210,7 @@ export function plaza() {
       bush(42.2 - 0.9 * wave(z + i), z + 1.6 + i * 1.35, 0.9, 0.9 + 0.5 * wave(z - i))
   }
   bank(shrubbery, 5)
+  clippedBox()
   for (const [i, [x, z]] of lamps.entries()) tallLamp(x, z, 0, 90 + 4 * (i - 1))
   for (const [x, z] of smallLamps) avenueLamp(x, z)
 }

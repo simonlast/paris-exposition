@@ -612,6 +612,7 @@ const up = new T.Vector3(0, 1, 0)
 // height] from the foot up, in metres. The tufts are half the size of a hedge's,
 // so that leaves keep their true size on a small shape. A45505. With `laurel` it
 // is cherry laurel, cut loosely (A45582), or a bay on a stem (A45563S, A47895S).
+// `close` is the size of the tufts, smaller where the shape has thin parts.
 export function shorn(
   x: number,
   y: number,
@@ -619,11 +620,12 @@ export function shorn(
   profile: [number, number][],
   shade = 0.3,
   laurel: boolean | 'baySprig' = false,
+  close = 0.5,
 ) {
   const r = dice(x, z)
-  const fine = laurel ? 1 : 0.5,
+  const fine = laurel ? 1 : close,
     // Bunches of laurel reach further out than tufts of box.
-    under = laurel ? 0.1 : 0.03
+    under = laurel ? 0.1 : 0.06 * close
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
     return {
@@ -654,7 +656,7 @@ export function shorn(
     tufts: Seedling[] = []
   let i = 0
   for (const { a, b, h, k, slant, area } of runs) {
-    const n = Math.ceil(area / (laurel ? 0.0165 : 0.0135))
+    const n = Math.ceil(area / (laurel ? 0.0165 : 0.108 * close ** 3))
     for (let j = 0; j < n; j++, i++) {
       // Even over the cone between the two rings.
       const w = (j + r()) / n,
