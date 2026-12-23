@@ -2,7 +2,7 @@
 // stay until anything changes that went into them.
 import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readyShapes } from './shapes.mjs'
@@ -22,11 +22,13 @@ const others = new Set([
   'tools/library.mjs',
   'tools/makeLibrary.mjs',
 ])
-const fits = () =>
-  existsSync(list) &&
-  Object.entries(JSON.parse(readFileSync(list))).every(
-    ([file, mark]) => others.has(file) || digestOf(file) === mark,
-  )
+const cutFrom = () =>
+  Object.entries(JSON.parse(readFileSync(list)))
+    .filter(([file]) => !others.has(file))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+const fits = () => existsSync(list) && cutFrom().every(([file, mark]) => digestOf(file) === mark)
+/** One mark for all that went into the shapes, the same on every machine. */
+export const shapesMark = () => digest(JSON.stringify(cutFrom()))
 
 // What makes the shaders of the card from those of the page.
 export const translators = () =>
@@ -56,11 +58,28 @@ export const drawers = () =>
   )
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.
-const shadeList = join(folder, 'shade/made.json')
-function shadeOf() {
-  if (!existsSync(shadeList)) return
-  const made = JSON.parse(readFileSync(shadeList))
-  if (made.from === digest(readFileSync(list)) && made.by === translators()) return made
+const shade = join(folder, 'shade')
+function shadeOf(where = shade) {
+  const file = join(where, 'made.json')
+  if (!existsSync(file)) return
+  const made = JSON.parse(readFileSync(file))
+  if (made.from === shapesMark() && made.by === translators()) return made
+}
+/**
+ * The same from a Mac, kept in the repository. Without a graphics card the squares in the
+ * middle of the fair come out wrong, so a hosted machine takes these or none.
+ */
+export const drawnBefore = join(root, 'tools/shade')
+function takeShade() {
+  if (shadeOf()) return
+  if (shadeOf(drawnBefore)) {
+    rmSync(shade, { recursive: true, force: true })
+    cpSync(drawnBefore, shade, { recursive: true })
+  } else if (process.env.CI)
+    throw Error(
+      'tools/shade was drawn from other shapes or shaders. On a Mac: MARQUETRY=1 npm run build, ' +
+        'then node tools/keepShade.mjs, and commit tools/shade',
+    )
 }
 
 /** Where the shapes are laid out if they have a home of their own, ready to be sent there. */
@@ -91,6 +110,7 @@ export function library() {
             code !== 0 ? reject(Error('Could not cut the shapes')) : resolve(),
           )
         })
+      if (!process.env.WITHOUT_SHADE) takeShade()
       if (!shadeOf() && !process.env.WITHOUT_SHADE)
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeShade.mjs'), {
@@ -110,7 +130,7 @@ export function library() {
           )
         })
       const { files: squares, shaders } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
-      const shade = squares.map((file) => 'shade/' + file)
+      const drawn = squares.map((file) => 'shade/' + file)
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
@@ -118,7 +138,7 @@ export function library() {
         file: 'lean/' + file,
         jobs,
       }))
-      const urls = [...files, ...lean.map(({ file }) => file), ...shade].map((file) =>
+      const urls = [...files, ...lean.map(({ file }) => file), ...drawn].map((file) =>
         JSON.stringify(join(folder, file) + '?url&no-inline'),
       )
       const home = process.env.SHAPES?.replace(/\/+$/, '')
@@ -141,7 +161,7 @@ export function library() {
         `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders }\n' +
-        `export const shade = [${shade.map((_, i) => 'u' + (files.length + lean.length + i))}]`
+        `export const shade = [${drawn.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
     },
   }
