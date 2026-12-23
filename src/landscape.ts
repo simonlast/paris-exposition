@@ -779,9 +779,12 @@ export function landscape(
     ...measured,
     ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
   ]
+  // Plan VI draws every tree in the garden of the Alpes-Maritimes. Two estimated ones
+  // hung over its painted niche (A46198) and its ring of pillars (A45538).
+  const surveyed = (t: Planting) => t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160
   const kept = trees
     .concat(quayRoadTrees)
-    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
+    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   trees.splice(0, trees.length, ...trees.filter((t) => !near(pontGrove, t)), ...pontGrove)
   trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))

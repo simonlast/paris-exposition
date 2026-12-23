@@ -36,7 +36,7 @@ export const roundWood = `
 vec3 girths(){ return vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)); }
 vec3 rounded(vec3 p,float root){
   vec3 g=girths();
-  return p+normal*root*root*(sqrt(g.x*g.y)/g-1.);
+  return p+normal*root*root*(sqrt(g.x*sqrt(g.x*g.y))/g-1.);
 }
 `
 // Leaves throw shadows on each other that are finer than the shadow map. Along
