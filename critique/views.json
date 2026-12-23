@@ -26610,5 +26610,69 @@
    }
   ],
   "pictures": []
+ },
+ "A47989S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The trunks have thick collars half way up, like sleeves pulled over poles, and stand pale in a row. The photograph has one massive dark trunk with a heavy slanting limb, then slim trees",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2
+    },
+    "finds": [
+     "The trunks have thick collars half way up, like sleeves pulled over poles, and stand pale in a row. The photograph has one massive dark trunk with a heavy slanting limb, then slim trees",
+     "The light is an even grey. The photograph has low sun through the leaves, bright patches and black eaves",
+     "The crowns close to a solid green ceiling. The photograph has open, backlit sprays",
+     "A red board hangs over the niche and chairs stand under the shutters, where the photograph has bare wall",
+     "The walls are one embossed bump. The photograph has plaster with long runs and cracks",
+     "The brick house has lost its tall pier with the round top and the feet that flare to the ground"
+    ],
+    "holds": "The hanging sign, the gutters, the shutters and the walk with its row of houses",
+    "close": [
+     {
+      "name": "Iron sign",
+      "real": false,
+      "true": false,
+      "worst": "one of its two straps ends in mid-air"
+     },
+     {
+      "name": "Door, sills and pots",
+      "real": false,
+      "true": false,
+      "worst": "evenly lit orange wood and clean pots"
+     },
+     {
+      "name": "Gutter and rafter ends",
+      "real": false,
+      "true": false,
+      "worst": "embossed stucco without runs"
+     },
+     {
+      "name": "Wall, card and pipe",
+      "real": false,
+      "true": false,
+      "worst": "a red board the photograph lacks"
+     },
+     {
+      "name": "Houses along the walk",
+      "real": false,
+      "true": false,
+      "worst": "a square block for the tall round pier"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

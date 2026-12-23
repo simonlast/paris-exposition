@@ -988,6 +988,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "ruled white bricks"
+      },
+      "A47989S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "flat grey light, then trunks with collars"
       }
     }
   },
