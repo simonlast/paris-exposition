@@ -1136,6 +1136,10 @@ export function alpesPavilion(f = new Form(101)) {
   face(f, [hall[0], hall[3]], [hall[2], hall[3]], main, [
     { x: niche.x - hall[0], y: niche.foot, w: niche.wide, h: niche.high, kind: 'open' },
   ])
+  // Its other sides are in no photograph, so they stay plain and shut.
+  face(f, [hall[0], hall[1]], [hall[0], hall[3]], main)
+  face(f, [hall[2], hall[3]], [hall[2], stair[3]], main)
+  face(f, [hall[2], hall[1]], [hall[0], hall[1]], main)
   courses(f, hall, main + 0.06)
   hipRoof(f, hall, main + 0.14, 0.5, 0.34, false)
   // Open walk along the hall, on pairs of pillars.

@@ -151,7 +151,7 @@ function poland(x: number, z: number, pad: number) {
 }
 function sweden(x: number, z: number, pad: number) {
   // The rooms behind reach past the curved recess on each side.
-  if (box(x, z, -6.85, 5.3, -19.9, -8.5, pad) || box(x, z, -5.5, 5.5, -3.1, -2.05, pad)) return true
+  if (box(x, z, -5.3, 5.3, -21.8, -8.5, pad) || box(x, z, -5.5, 5.5, -3.1, -2.05, pad)) return true
   if (box(x, z, -5.4, 5.4, -8.55, -3.1, pad)) {
     const [r, c] = [2.87, 6.375]
     if (Math.hypot(Math.abs(x) - c, z + 5.8) > r - pad) return true
