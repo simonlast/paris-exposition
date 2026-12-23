@@ -10,5 +10,4 @@ A45526=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45526
 A47983=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47983
 A46182S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A46182S
 A45557S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45557S
-A45409S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45409S
 A45420S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45420S
