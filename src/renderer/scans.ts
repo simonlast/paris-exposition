@@ -106,8 +106,10 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
     vec4 grit=scanStone(scans,p,gx,gy)*2.;
     float h=textureGrad(scans,p,gx,gy).b;
     vec2 rise=vec2(textureGrad(scans,p+vec2(e*.8,0.),gx,gy).b,textureGrad(scans,p+vec2(0.,e*.8),gx,gy).b)-h;
-    bump=-(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep*much;
-    tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
+    // Some patches are pitted, others trowelled smooth.
+    float rough=keep*clamp(1.+1.1*stain,.3,1.8);
+    bump=-(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*rough*much;
+    tone+=rough*(.42*(grit.g-1.)+.10*(h*2.-1.));
     // High grains are rubbed smooth, pores stay dull.
     dull-=keep*.22*(h*2.-1.);
   }
@@ -123,11 +125,12 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
     paint*=1.-much*upright*drops*.32*vec3(.92,1.,1.1);
     dull-=.12*drops*upright;
     float up=at.y;
-    if(up<.9){
+    // Nothing below the street takes mud: basins, boats, quays.
+    if(up<.9&&up>-.12){
       float rag=textureGrad(scans,uv*.5,dx*.5,dy*.5).a*2.;
-      float base=max(0.,up)+.6*step(up,-.4);
+      float base=max(0.,up);
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,base);
-      paint*=1.-upright*much*(.24*splash+.55*exp(-base*45.))*vec3(.82,1.,1.2);
+      paint*=1.-upright*much*(.22*splash+.38*exp(-base*45.))*vec3(.82,1.,1.2);
       dull+=.1*splash;
     }
   }
