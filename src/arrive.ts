@@ -15,15 +15,25 @@ export async function again<R>(get: () => Promise<R>, waits = pauses): Promise<R
   return get()
 }
 
+// The browser refuses what is asked for once too much waits, however large the machine is
+// (ERR_INSUFFICIENT_RESOURCES). The opening wants about a hundred files at one moment, and
+// the development server adds a file for each module.
+const atOnce = few(32)
+
 /** A file, all of it. One that the host does not have comes back as such, not as a failure. */
 export const arrive = (url: string | URL, waits?: number[]) =>
-  again(async () => {
-    const response = await fetch(url)
-    if (response.status >= 500 || response.status === 429) throw Error(`${response.status} for ${url}`)
-    // A line can also drop half way, so the file counts only once it is whole.
-    const { status, headers } = response
-    return new Response(response.ok ? await response.blob() : null, { status, headers })
-  }, waits)
+  again(
+    () =>
+      atOnce(async () => {
+        const response = await fetch(url)
+        if (response.status >= 500 || response.status === 429)
+          throw Error(`${response.status} for ${url}`)
+        // A line can also drop half way, so the file counts only once it is whole.
+        const { status, headers } = response
+        return new Response(response.ok ? await response.blob() : null, { status, headers })
+      }),
+    waits,
+  )
 
 /** Lets only so many pieces of work run at a time. The others wait in the order they came. */
 export function few(most: number) {

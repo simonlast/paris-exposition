@@ -47,3 +47,25 @@ test('it gives up in the end, and says why', async (t) => {
   )
   assert.equal(tries, 4)
 })
+test('of hundreds of files at one moment, few are under way, and all come in their order', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  let open = 0,
+    most = 0
+  const asked = []
+  globalThis.fetch = async (url) => {
+    asked.push(url)
+    most = Math.max(most, ++open)
+    await new Promise((done) => setTimeout(done, 1))
+    open--
+    if (url === 7 && asked.filter((one) => one === 7).length < 3) throw new TypeError('Failed to fetch')
+    return new Response('file ' + url)
+  }
+  const files = Array.from({ length: 300 }, (_, i) => i)
+  const came = await Promise.all(files.map(async (i) => (await arrive(i, now)).text()))
+  assert.deepEqual(
+    came,
+    files.map((i) => 'file ' + i),
+  )
+  assert.equal(most, 32)
+  assert.deepEqual([...new Set(asked)], files)
+})
