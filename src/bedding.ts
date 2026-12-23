@@ -35,11 +35,11 @@ import {
 // By how much each lighter level enlarges what it keeps, so that a bed has as
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
-import { boxShoot, bushDahlia, copperleaf, gladiolus, ivyGeranium, lowRose, pillarRose, shieldShoot, standardRose, tiedRose, youngStandard } from './borderFlowers.ts'
+import { snapdragon, boxShoot, bushDahlia, copperleaf, gladiolus, ivyGeranium, lowRose, pillarRose, shieldShoot, standardRose, tiedRose, youngStandard } from './borderFlowers.ts'
 import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
-import { flowerTrail, rhododendron, roundleaf } from './moserPlants.ts'
+import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -1132,6 +1132,9 @@ const species = {
     coarse: 2.2,
     forms: 4,
   },
+  // Golden feverfew, clipped low along a lawn. A47055S.
+  goldleaf: { grow: (w: Weave) => feather(w, [0.23, 0.27, 0.07], [0.66, 0.66, 0.27]), near: 6, coarse: 2.2, forms: 4 },
+  snapdragon: { grow: snapdragon, fine: 2, near: 5, plain: 10, coarse: 2.6, forms: 6 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   canna: { grow: canna, fine: 3, near: 10, coarse: 2.4, forms: 4 },
   copperleaf: { grow: copperleaf, fine: 3, near: 8, coarse: 2.6, forms: 5 },
@@ -1594,6 +1597,8 @@ const species = {
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
   rhododendron: { grow: (w: Weave) => rhododendron(w), fine: 1.8, near: 5, plain: 14, coarse: 1.9, forms: 5 },
   flowerTrail: { grow: flowerTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 5 },
+  jointGrass: { grow: jointGrass, near: 2.6, plain: 5, coarse: 2.6, forms: 5 },
+  waterSwords: { grow: waterSwords, fine: 2, near: 6, plain: 12, coarse: 1.8, forms: 4 },
   roundleaf: { grow: roundleaf, fine: 1.8, near: 8, plain: 12, coarse: 1.6, forms: 5 },
   // The same with few flowers, for the top of a bank that is over or in shade.
   rhododendronGreen: { grow: (w: Weave) => rhododendron(w, 0), fine: 1.8, near: 4, plain: 9, coarse: 2.6, forms: 4 },
@@ -1773,6 +1778,8 @@ const singles = new Set<Species>([
   'rhododendron',
   'rhododendronGreen',
   'roundleaf',
+  'jointGrass',
+  'waterSwords',
   'ball',
   'olive',
   'bronze',
@@ -1806,12 +1813,14 @@ const singles = new Set<Species>([
   'sapling',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'capucine', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'leafyRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf', 'plumleaf', 'gladiolus', 'shieldShoot', 'copperleaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'jointGrass', 'waterSwords', 'snapdragon', 'roundleaf', 'plumleaf', 'leafyRose', 'capucine', 'gladiolus', 'shieldShoot', 'copperleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
   'feather',
   'creamleaf',
+  'goldleaf',
+  'snapdragon',
   'broadleaf',
   'begonia',
   'copperleaf',
