@@ -39,8 +39,9 @@ export function esplanadeTrees(): Planting[] {
       x,
       z,
       height: (14.4 + 3.4 * wave(r * 23)) * (0.74 + 0.28 * cover),
-      // The row in the street is cut back from the wall of the gate court.
-      width: (0.74 + 0.14 * wave(r * 9)) * (0.6 + 0.46 * Math.sqrt(cover)) * (x > 118 && z > 398 && z < 422 ? 0.6 : 1),
+      // The row in the street is cut back from the wall of the gate court. So is the row by
+      // the kiosk on the way in, which pc-esplanade-day shows clear of leaves.
+      width: (0.74 + 0.14 * wave(r * 9)) * (0.6 + 0.46 * Math.sqrt(cover)) * (x > 118 && z > 398 && z < 422 ? 0.6 : x > -72 && x < 0 && z > 522 && z < 560 ? (z > 530 && z < 545 ? 0.44 : 0.62) : 1),
       angle: 6.283 * wave(r * 31),
     })
   })
