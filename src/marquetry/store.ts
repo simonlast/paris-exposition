@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import { reader, readPieces, type Piece, type Pieces } from './file.ts'
+import { ready, reader, readPieces, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { across } from './sheet.ts'
 
@@ -394,6 +394,8 @@ export function storeOf(
     let high = rows
     while (high < limit && high * line < whole) high *= 2
     if (high > rows) resize(Math.min(limit, high))
+    // The files may be there before the one who unpacks them.
+    await ready
     const simplest = await shape.read(-1)
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
