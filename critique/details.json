@@ -7479,5 +7479,120 @@
       "name": "Lamp among the flowers",
       "box": [0.53, 0.34, 0.64, 0.54]
     }
+  ],
+  "A46130S": [
+    {
+      "name": "Woman on the marble block",
+      "box": [0.3, 0.46, 0.5, 0.76],
+      "walk": 3
+    },
+    {
+      "name": "Well of wrought iron and carved stone",
+      "box": [0.64, 0.53, 0.88, 0.85],
+      "walk": 3
+    },
+    {
+      "name": "Leaded windows and frame",
+      "box": [0.18, 0.44, 0.64, 0.7]
+    },
+    {
+      "name": "Roof edge with its dentils",
+      "box": [0.05, 0.2, 0.9, 0.4]
+    },
+    {
+      "name": "Flower beds, balls and hedge",
+      "box": [0, 0.73, 0.66, 0.9]
+    },
+    {
+      "name": "Grass edge and setts",
+      "box": [0.2, 0.86, 1, 1]
+    }
+  ],
+  "A46208": [
+    {
+      "name": "Sprays and mast at the top",
+      "box": [0.4, 0.02, 0.64, 0.38]
+    },
+    {
+      "name": "Bands of newspaper names",
+      "box": [0.3, 0.35, 0.72, 0.57]
+    },
+    {
+      "name": "Wall of folded papers",
+      "box": [0.28, 0.54, 0.52, 0.9]
+    },
+    {
+      "name": "Door, relief and grilles",
+      "box": [0.5, 0.54, 0.78, 0.94],
+      "walk": 5
+    },
+    {
+      "name": "Seated statue and signs",
+      "box": [0.82, 0.58, 1, 0.92]
+    },
+    {
+      "name": "Tree, kiosk and railing",
+      "box": [0, 0.3, 0.34, 0.94]
+    },
+    {
+      "name": "Palace cornice and column",
+      "box": [0.55, 0, 1, 0.4]
+    }
+  ],
+  "A73770X": [
+    {
+      "name": "Woman on the marble block",
+      "box": [0.26, 0.28, 0.42, 0.6],
+      "walk": 3
+    },
+    {
+      "name": "Leaded windows",
+      "box": [0.13, 0.14, 0.46, 0.54]
+    },
+    {
+      "name": "Well of wrought iron and carved stone",
+      "box": [0.74, 0.42, 0.92, 0.82],
+      "walk": 3
+    },
+    {
+      "name": "Clipped ball and flower bed",
+      "box": [0.3, 0.7, 0.96, 0.95]
+    },
+    {
+      "name": "Cypress, hedge and wall",
+      "box": [0.04, 0.42, 0.4, 0.8]
+    },
+    {
+      "name": "Chestnuts behind",
+      "box": [0.52, 0.06, 0.98, 0.5]
+    }
+  ],
+  "CNAM-II-57": [
+    {
+      "name": "Relief of the miners over the door",
+      "box": [0.28, 0.42, 0.72, 0.6],
+      "walk": 5
+    },
+    {
+      "name": "Hall, pillars and fountain",
+      "box": [0.28, 0.56, 0.72, 0.9],
+      "walk": 5
+    },
+    {
+      "name": "Drum of the roof and letters",
+      "box": [0.22, 0.1, 0.8, 0.42]
+    },
+    {
+      "name": "Left carved slab and flower box",
+      "box": [0.08, 0.4, 0.3, 0.9]
+    },
+    {
+      "name": "Right carved slab and flower box",
+      "box": [0.76, 0.4, 1, 0.9]
+    },
+    {
+      "name": "Hedges, chairs and ground",
+      "box": [0, 0.76, 0.6, 1]
+    }
   ]
 }
