@@ -1622,7 +1622,20 @@ layout 2 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · be
 5. The paving is a crazy pattern where the plate shows plain pale ground
 6. A bush and a large blue jar stand near at the left, and the flagpole is missing
 
-**Next:** The wine tower stands about 3 m too far to one side and is about 2.5 m too low.
+**release 39, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. Stone and sky are nearly without colour, so the day is overcast, where the photograph is warm
+2. The front of the hall has broad columns with joints like bricks. The photograph has fine, upright flutes, which release 35 had
+3. The medallion is harsh and black-edged, and the ram like soap
+4. The urns are densely carved, where the photograph shows them nearly plain
+5. The paving is strongly patterned and near burnt white. The photograph has pale, even ground
+6. The rim of the pool is too regular, and dark comb marks sit on its wall
+7. The plaster of the tower is smooth and its windows blank
+8. The flagpole is missing
+
+**Next:** Stone and sky are nearly without colour. The photograph is warm.
 
 ## A47088S
 

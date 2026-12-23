@@ -24639,6 +24639,32 @@
      "A bush and a large blue jar stand near at the left, and the flagpole is missing"
     ],
     "holds": "Blue and green tiles with a pale border round the pool, dark clipped balls and yews, a pale sunlit tower, and a deep dark doorway"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Stone and sky are nearly without colour, so the day is overcast, where the photograph is warm",
+     "The front of the hall has broad columns with joints like bricks. The photograph has fine, upright flutes, which release 35 had",
+     "The medallion is harsh and black-edged, and the ram like soap",
+     "The urns are densely carved, where the photograph shows them nearly plain",
+     "The paving is strongly patterned and near burnt white. The photograph has pale, even ground",
+     "The rim of the pool is too regular, and dark comb marks sit on its wall",
+     "The plaster of the tower is smooth and its windows blank",
+     "The flagpole is missing"
+    ],
+    "holds": "The visible fountain bowl under a compact mound of flowers, the flat-topped yew, grey green grass and the quiet, distant trees"
    }
   ],
   "pictures": []
