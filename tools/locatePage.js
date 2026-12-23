@@ -31,8 +31,9 @@ export async function start(canvas) {
   quad.add(sheet)
 
   // The point of the scene behind each pixel of the last frame, bottom row first.
-  // `hue` receives the colours of the same pixels.
-  const points = (hue) => {
+  // `hue` receives the colours of the same pixels. With `flagged`, the camera carries
+  // the mark that asks the finishes for another sheet (tools/tones/page.js).
+  const points = (hue, flagged) => {
     const { renderer, scene } = seen
     const [w, h] = [canvas.width, canvas.height]
     const near = new T.WebGLRenderTarget(w, h, {
@@ -41,7 +42,12 @@ export async function start(canvas) {
     })
     const place = new T.WebGLRenderTarget(w, h, { type: T.FloatType, depthBuffer: false })
     renderer.setRenderTarget(near)
-    renderer.render(scene, eye)
+    let camera = eye
+    if (flagged) {
+      camera = eye.clone()
+      camera.isOrthographicCamera = true
+    }
+    renderer.render(scene, camera)
     if (hue) renderer.readRenderTargetPixels(near, 0, 0, w, h, hue)
     pack.uniforms.depth.value = near.depthTexture
     pack.uniforms.unproject.value.multiplyMatrices(eye.matrixWorld, eye.projectionMatrixInverse)

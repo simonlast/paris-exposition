@@ -48,11 +48,14 @@ const halls: Record<string, { from: number; to: number; neck: number; end: numbe
 }
 // Rooms without a front wall. Between these two depths their own light gives way
 // to that of the street, and a wall further out belongs to the street alone.
-const fronts: Record<string, [number, number]> = {
+// Depths count along z of the room, or along the way that is named.
+const fronts: Record<string, [from: number, to: number, way?: string]> = {
   'Eastern covered walk': [1.8, 2.5],
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
+  // The arch opens to the west. Its box also holds the outer face of the piers.
+  'Porch of the Petit Palais': [-0.6, 0.7, '-d.x'],
 }
 // Traced but not read yet. Their boxes take in the fronts on the road and the open arches,
 // which came out dark brown below a level line where the box ends (A47154). Light only
@@ -63,6 +66,8 @@ const resting = ['Eastern shops of the bridge', 'Western shops of the bridge']
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
+  // Between the jambs of the arch, 4.75 m either side of its middle.
+  'Porch of the Petit Palais': 'abs(d.z)<4.9&&d.x>-.75',
   // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
   'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
   // Up to the inner face of the avenue wall, and not into the boudoir beside it.
@@ -116,6 +121,11 @@ const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
   const a = (i * Math.PI) / 3
   return i ? [0.72 * Math.cos(a), 0.72 * Math.sin(a)] : [0, 0]
 })
+const opens = (name: string) => {
+  if (!fronts[name]) return ''
+  const [from, to, way = 'd.z'] = fronts[name]
+  return `street=smoothstep(${from.toFixed(2)},${to.toFixed(2)},${way});`
+}
 const boxes = grid.rooms.map((r) => {
   const a = (r.turn * Math.PI) / 180,
     from = first
@@ -142,7 +152,7 @@ const boxes = grid.rooms.map((r) => {
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
-      ${fronts[r.name] ? `street=smoothstep(${fronts[r.name].map((v) => v.toFixed(2)).join(',')},d.z);` : ''}
+      ${opens(r.name)}
       edge=mix(1.,edge,street);
       roomAir=1.-street;
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
