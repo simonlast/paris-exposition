@@ -5,9 +5,9 @@ export const daylight = {
   // Light from the open sky and off sunlit things, against what was traced.
   shade: 1.5,
   bounce: 1.2,
-  colour: 0xffead0,
+  colour: 0xfff0db,
   // How far the light of the sky leans from blue to the warmth of the sun.
-  warm: 0.2,
+  warm: 0.06,
   balance: [1, 1, 1.01],
   // How far light and shade part on the film.
   depth: 1.25,

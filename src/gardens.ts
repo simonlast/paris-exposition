@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { box, group, oval, placement, relief } from './kit.ts'
+import { noise } from './south/plumet.ts'
 import type { Planting } from './foliage.ts'
 import type { PlantTextures } from './plantAtlas.ts'
 import {
@@ -313,9 +314,10 @@ export function roughGrass(
     }
   grow('rough', sod)
 }
-// The mower leaves some yards longer than others.
+// The mower leaves some yards longer than others, in no order. Regular waves
+// showed as dark bands across Lambert's lawn.
 const uneven = (x: number, z: number) =>
-  1 + 0.2 * Math.sin(x * 1.7 + z) + 0.14 * Math.sin(3.1 * z - 2.3 * x + 1)
+  0.78 + 0.28 * noise(1.1 * x + 7, 1.1 * z) + 0.16 * noise(3.1 * z, 3.1 * x + 3)
 const quarter = (x: number, z: number) => Math.floor(x * 7.3 + z * 3.1) * (Math.PI / 2)
 // Longer grass that the mower leaves along a kerb, inside a closed outline.
 // It follows the line, stands `inset` metres back and leans out over it.
@@ -996,7 +998,7 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
   // Rectangles get a worn edge in the shader. Lawns of their own shape have it already.
   flat.shape.setAttribute('squared', new T.Float32BufferAttribute([1, 1, 1, 1], 1))
   // Below uncut grass the turf lies in deep shade.
-  const deep = new T.Color(0.46, 0.62, 0.44)
+  const deep = new T.Color(0.3, 0.29, 0.25)
   const material = turfMaterial(textures.turf)
   for (const { shape, at, wild } of [flat, ...swards.values()]) {
     if (!at.length) continue
@@ -1054,18 +1056,18 @@ function turfMaterial(map: T.Texture) {
         // Single blades run together a few metres away.
         mown.x=mix(mown.x,1.,.6*smoothstep(2.5,7.,away));
         // Between the standing blades the turf is a little darker.
-        vec3 thatch=mix(vec3(.112,.136,.055),vec3(.134,.162,.066),tuft.x)*grassTone(tuft,.8);
+        vec3 thatch=mix(vec3(.116,.156,.055),vec3(.134,.18,.064),tuft.x)*grassTone(tuft,.8);
         // Where no blades stand, the same grass from afar, in the same light.
         vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,tuft.x)*grassTone(tuft,1.);
         // It lightens with distance as the blades do.
         float turfAway=smoothstep(1.5,mix(11.,17.,steep),away);
-        diffuseColor.rgb=muted(dried(mix(thatch,crown,turfAway),mown.y))*mown.x;`,
+        diffuseColor.rgb=muted(dried(mix(thatch,crown,turfAway),mown))*mown.x;`,
         )
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.32;`,
+        reflectedLight.directDiffuse*=.8;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(

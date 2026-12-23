@@ -1,5 +1,6 @@
 import type { Match } from './matches'
 import { groundHeight } from './model.ts'
+import { clichyFloor } from './ground/clichyFloor.ts'
 
 // Second set for the south esplanade, fitted with tools/plate_fit.py against the
 // buildings as modelled. The scope notes say where plate and model part.
@@ -12,7 +13,7 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Roubaix-Tourcoing · From the avenue',
     stop: 4,
     ref: '16',
-    x: 0.6869,
+    x: 0.1369,
     z: 381.8906,
     y,
     eye: 1.6964,
@@ -29,7 +30,7 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Roubaix-Tourcoing · Gallery side',
     stop: 4,
     ref: '16',
-    x: 38.882,
+    x: 38.332,
     z: 340.919,
     y,
     eye: 2.008,
@@ -46,7 +47,7 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Nancy · Avenue front',
     stop: 4,
     ref: '14',
-    x: 0.9039,
+    x: 0.3539,
     z: 409.7844,
     y,
     eye: 1.7558,
@@ -63,7 +64,7 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Nancy · Ironworkers over the portal',
     stop: 4,
     ref: '14',
-    x: -0.4351,
+    x: -0.9851,
     z: 392.8669,
     y,
     eye: 1.613,
@@ -99,7 +100,7 @@ export const survey: (Match & { scope: string })[] = [
     ref: '44',
     x: 40.661,
     y,
-    eye: 1.715,
+    eye: 1.715 - clichyFloor(40.661, 179.184),
     z: 179.184,
     yaw: -9.082,
     pitch: -0.002,

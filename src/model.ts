@@ -67,6 +67,7 @@ import { relocate, southHit } from './south/sites.ts'
 import { laliqueFloor } from './south/gardenPavilionSites.ts'
 import { hotelFloor } from './south/hotelSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { clichyFloor } from './ground/clichyFloor.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { inVitrail } from './vitrail/plan.ts'
@@ -74,6 +75,7 @@ import { courtHeight } from './south/courtSites.ts'
 import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
+import { lawnHeight, lawnRoom } from './lawnGround.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -241,11 +243,13 @@ export const places = plan.map((p) => {
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   // Traced from the official plan, see albert/plan.ts.
-  if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '125')
+    return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
   if (p.ref === '126') return { ...p, ...asie.box, w: 25.8, d: 26, h: 12.56, rot: asie.bearing }
   if (p.ref === '127') return { ...p, ...colonial.box, w: 27.3, d: 21.5, h: 12.3, rot: colonial.bearing }
   if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
-  if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
+  if (p.ref === '123')
+    return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
   if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
@@ -482,7 +486,10 @@ export const endFixtures = {
 export function groundHeight(x: number, z: number) {
   if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
-    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
+    const platform = Math.max(
+      maitriseGardenHeight(x, z),
+      maitriseHeight(x - maitriseAt.x, z - maitriseAt.z),
+    )
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
@@ -704,6 +711,7 @@ export function groundHeight(x: number, z: number) {
       )
     )
   }
+  if (z > 143 && z < 218 && x > 22) return clichyFloor(x, z)
   const edge = Math.max(
     0,
     Math.min(
@@ -887,7 +895,8 @@ export const galleryHedges = [
   { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
   { x: 32.6, w: 1.05, from: 387.4, to: 393.8 },
 ] as const
-// Ground with nothing standing on it, in the fair or beyond.
+// Ground with nothing standing on it, in the fair or beyond. Trees are planted by
+// this too, so whole gardens count as taken. Visitors go by `walkable`.
 export function clearGround(x: number, z: number) {
   const hall = inVitrail(x, z)
   if (hall !== undefined) return hall
@@ -1057,11 +1066,15 @@ function near(x: number, z: number) {
   }
   return found
 }
-// Where a visitor can stand. Beyond the fence the city is only scenery.
-export const walkable = (x: number, z: number) => inFair(x, z) && (clearGround(x, z) || quayRoom(x, z))
+// Where a visitor can stand. Beyond the fence the city is only scenery. On a lawn
+// only what grows or stands there is in the way, never the outline of its plot.
+const room = (x: number, z: number) => lawnRoom(x, z) ?? (clearGround(x, z) || quayRoom(x, z))
+export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.
-export function standHeight(x: number, z: number) {
+export const standHeight = (x: number, z: number) => lawnHeight(x, z) ?? pavedHeight(x, z)
+// The same without the turf.
+export function pavedHeight(x: number, z: number) {
   const quay = quayHeight(x, z)
   return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
 }
@@ -1074,7 +1087,7 @@ export const floorAt = ({ x, z, low }: Spot) =>
 export function foothold(from: Spot, x: number, z: number): Spot | undefined {
   if (!inFair(x, z)) return
   const here = floorAt(from)
-  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
+  if (room(x, z) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
   if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 0.45) return { x, z, low: true }
 }
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
@@ -1258,7 +1271,8 @@ export function flightFloor(x: number, z: number) {
       const along = u * Math.cos(turn) + v * Math.sin(turn)
       // Amours has lower skirts. Keep the near plane clear of the
       // scalloped edge at any bearing, including at the aisle boundary.
-      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5) return floor
+      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5)
+        return floor
     }
   // Along the open western promenade keep the low aerial route between
   // the coping and planted screen. The shore here is about 6 m below zero.

@@ -18,6 +18,7 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
+import { loadFloor } from './renderer/floor'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
@@ -111,6 +112,7 @@ export async function world(
       loadReliefs(),
       loadSculpture(opening, lightStatues),
       loadCloth(),
+      loadFloor(),
     ])
   probe?.end()
   probe?.begin('setup')
@@ -125,7 +127,7 @@ export async function world(
     plainScale = new T.Vector4(1, 1, 0, 1)
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
-  const hazySun = new T.Color(0xfff5e6)
+  const hazySun = new T.Color(0xfffaf2)
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -373,7 +375,9 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
-      sky.held.value = lens ? 0.74 : 1
+      // A grey sky is far brighter than what stands under it, but on the plates it is
+      // hardly lighter than pale stone.
+      sky.held.value = lens ? 0.74 * (1 - 0.4 * T.MathUtils.smoothstep(lighting.haze, 0.6, 0.9)) : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -404,7 +408,7 @@ export async function world(
       sun.intensity = lighting.strength
       // Thin cloud mixes the sun with the white of the sky round it. The roads of A47920
       // and A45492, both under a haze, are an eighth cooler than under a clear sun.
-      sun.color.set(lens?.id ? 0xffefd9 : daylight.colour)
+      sun.color.set(daylight.colour)
       if (lens?.id) sun.color.lerp(hazySun, T.MathUtils.smoothstep(lighting.haze, 0.15, 0.4))
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(

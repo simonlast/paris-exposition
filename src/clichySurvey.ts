@@ -1,4 +1,5 @@
 import type { Match } from './matches'
+import { clichyFloor } from './ground/clichyFloor.ts'
 export const survey: (Match & { scope: string })[] = [
   {
     id: 'A45590',
@@ -7,7 +8,7 @@ export const survey: (Match & { scope: string })[] = [
     ref: '44',
     x: 36,
     y: 1.72,
-    eye: 1.228,
+    eye: 1.228 - clichyFloor(36, 186.589),
     z: 186.589,
     yaw: 19.825,
     pitch: -0.363,
@@ -24,7 +25,7 @@ export const survey: (Match & { scope: string })[] = [
     ref: '44',
     x: 37.827,
     y: 1.72,
-    eye: 1.437,
+    eye: 1.437 - clichyFloor(37.827, 213.337),
     z: 213.337,
     yaw: 5.609,
     pitch: -1.057,

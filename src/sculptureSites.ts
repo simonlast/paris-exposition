@@ -368,11 +368,13 @@ export type Site = {
   reach?: number
 }
 // Casts with name-tone.webp: Janniot's and Bernard's from the photograph's own light and
-// shade (tools/sculpture/plate.py, tools/bernard), the others from years outdoors (plate/patina.py).
+// shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
 export const toned = new Set<string>([
   'bernard-left',
   'bernard-middle',
   'bernard-right',
+  'classe-seven-left',
+  'classe-seven-right',
   'janniot-goujon',
   'nympheas-girl',
   'dejean-accueil',
@@ -469,8 +471,21 @@ const dancers = ([
     }
   }),
 )
+// The two white slabs beside the door of class 7 (tools/class_seven_relief.py). No plate shows
+// the wall across the court, whose slabs stay plain.
+const slabs = (['left', 'right'] as const).map((side): Site => ({
+  name: 'Decorators’ court · Carved slab, ' + side,
+  cast: 'classe-seven-' + side,
+  stuff: 'limestone',
+  x: decorators.middle + decorators.carved[side],
+  y: decorators.carved.foot,
+  z: decorators.north - decorators.carved.sunk,
+  facing: 0,
+  reach: 45,
+}))
 const placed: Site[] = [
   ...dancers,
+  ...slabs,
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.
