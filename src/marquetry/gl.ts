@@ -2950,6 +2950,8 @@ export async function glOver(
     device,
     count,
     makes,
+    /** What the card refused, or what was asked of it in vain. Empty where all is well. */
+    wrong: told as ReadonlySet<string>,
     read,
     idle: () => queue.onSubmittedWorkDone(),
   }
