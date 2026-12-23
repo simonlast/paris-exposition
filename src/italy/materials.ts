@@ -119,21 +119,21 @@ float proud(vec2 p,vec2 soft){
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
     float far=smoothstep(.4,1.3,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
-    vec3 straw=vec3(.5,.435,.365),cream=vec3(.64,.575,.49),rose=vec3(.43,.355,.305),umber=vec3(.32,.265,.23);
+    vec3 straw=vec3(.5,.435,.365),cream=vec3(.58,.52,.45),rose=vec3(.43,.355,.305),umber=vec3(.32,.265,.23);
     vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.86+.28*tone);
     // From the square front the bricks run together, warm and greyish.
-    fired=mix(fired,vec3(.49,.42,.35),.25);
+    fired=mix(fired,vec3(.43,.375,.325),.45);
     // Far off, courses finer than a pixel leave a mottled grey-rose.
     // Laid flat along the courses, it is filtered with distance and cannot crawl.
     float mottle=texture2D(weather,vPlan*vec2(.55,2.6)).r+texture2D(weather,vPlan*vec2(1.3,6.1)+.4).r-.7;
-    fired=mix(fired,vec3(.45,.4,.35)*(1.+1.1*mottle),far);
+    fired=mix(fired,vec3(.42,.37,.325)*(1.+1.1*mottle),far);
     vec2 edge=brickEdge(part,cell.x);
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.37,.33,.29)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.35,.315,.28)*(1.+.8*fine),fired*(1.+.9*fine),body);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);
@@ -147,7 +147,7 @@ float proud(vec2 p,vec2 soft){
         float hidden=max(proud(vPlan+lean*.5,fw),proud(vPlan+lean,fw));
         float shade=(1.-raised)*hidden;
         shade=mix(shade,.38*min(1.,length(lean)/.03),far);
-        c*=1.-.42*shade;
+        c*=1.-.34*shade;
       }
     #endif
     c*=diffuseColor.rgb*(1.-.15*broad)*mix(.8+.2*raised,.93,far);
