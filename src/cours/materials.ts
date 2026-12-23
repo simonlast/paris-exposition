@@ -177,16 +177,16 @@ const daub = () =>
         }
     }
     const swell = noise(a + 1, b + 1, 13, 15, 9),
-      crust = noise(u, v, 70, 120, 12),
+      crust = noise(u, v, 88, 104, 12),
       grit = noise(u, v, 230, 230, 11)
     const h = 0.12 + 0.18 * swell + 0.42 * height + 0.14 * crust + 0.12 * grit
     return [h, 0.245 + 0.85 * (h - 0.53)]
   })
 // Cells across and up in one repeat, share that is filled, height, start of the dice.
 const dabs = [
-  [27, 41, 0.6, 1, 0],
-  [49, 73, 0.7, 0.75, 3000],
-  [97, 134, 0.65, 0.5, 7000],
+  [29, 36, 0.6, 1, 0],
+  [55, 66, 0.7, 0.75, 3000],
+  [109, 124, 0.65, 0.5, 7000],
 ] as const
 // Smooth lime coat laid on with a steel float: wide shallow swells, the faint
 // edges of its strokes, and a few pinholes. One repeat covers 2.6 m.

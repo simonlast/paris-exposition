@@ -467,9 +467,9 @@ export const stuffs = {
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S). The runs are
   // in each cast's tone map (tools/sculpture/plate/glaze.py), so nothing is added here.
   drip: {
-    colour: 0x95a3a4,
-    bloom: 0x95a3a4,
-    hollow: 0x1d2323,
+    colour: 0xb4baae,
+    bloom: 0xb4baae,
+    hollow: 0x2a2729,
     roughness: 0.3,
     metalness: 0,
     weather: 0,

@@ -1,6 +1,10 @@
-import type { Form, XYZ } from '../cours/form.ts'
+import * as T from 'three'
+import { raised, type Form, type XYZ } from '../cours/form.ts'
+import { jouetDeParis } from '../signs/jouet.ts'
+import { shift } from '../signs/pen.ts'
 import { mill, ring } from './plan.ts'
-import { both, cap, cut, deck, paint, rounded, skin } from './parts.ts'
+import { sheets } from './stalls.ts'
+import { both, cap, cut, deck, finer, lip, paint, rounded, skin, uneven } from './parts.ts'
 
 const sail = 0xdccb7c
 // Board cypress. Its two halves lean on one spine, and each edge is cut in
@@ -38,29 +42,29 @@ export function cypress(
     f.box(0, base, -0.03, 0.05, h - base - 0.2, 0.05)
   })
 }
-const fir = { dark: 0x34495a, mid: 0x4f7f4b, pale: 0x6f9a5c }
+const fir = { dark: 0x34495a, mid: 0x5d7f59, pale: 0x76946a }
 
 function boards(f: Form, l: number, r: number, y0: number, y1: number, z: number, step = 0.2) {
   for (let x = l + step; x < r - 0.02; x += step) f.box(x, y0, z, 0.007, y1 - y0, 0.003)
 }
 function window(f: Form, x: number, y: number, z: number, w: number, h: number) {
-  f.use('plaster', 0x7f9cc4)
-  for (const e of both) f.box(x + e * (w / 2 + 0.04), y - 0.08, z + 0.02, 0.08, h + 0.16, 0.06, 0.006)
-  for (const Y of [y - 0.08, y + h]) f.box(x, Y, z + 0.02, w, 0.08, 0.06, 0.006)
+  f.use('plaster', 0x9db0c0)
+  for (const e of both) f.box(x + e * (w / 2 + 0.03), y - 0.06, z + 0.02, 0.06, h + 0.12, 0.06, 0.006)
+  for (const Y of [y - 0.06, y + h]) f.box(x, Y, z + 0.02, w, 0.06, 0.06, 0.006)
   // Gingham curtain behind the glass, gathered in soft folds: white, half
   // tone and full where the two sets of stripes cross.
-  const cell = 0.034,
+  const cell = 0.024,
     n = 2 * Math.round(w / cell / 2),
     m = 2 * Math.round(h / cell / 2)
   const d = (k: number) =>
-    z + 0.004 + 0.011 * Math.cos((k * cell * 2 * Math.PI) / 0.15 + 0.7 * Math.sin(k * cell * 7 + x))
+    z + 0.004 + 0.018 * Math.cos((k * cell * 2 * Math.PI) / 0.12 + 0.7 * Math.sin(k * cell * 7 + x))
   for (let i = 0; i < n; i++) {
     const a = x - w / 2 + (w * i) / n,
       b = a + w / n
     for (let j = 0; j < m; j++) {
       const c = y + (h * j) / m,
         e = c + h / m
-      f.use('plaster', [0xe4dfcf, 0xb9c1cc, 0x8d9db6][(i % 2) + (j % 2)])
+      f.use('plaster', [0xe4dfcf, 0xc3c5c5, 0x9aa3ae][(i % 2) + (j % 2)])
       f.quad([a, c, d(i)], [b, c, d(i + 1)], [b, e, d(i + 1)], [a, e, d(i)])
     }
   }
@@ -74,12 +78,12 @@ function window(f: Form, x: number, y: number, z: number, w: number, h: number) 
 }
 // Door of blue boards with a curtained light (A47247).
 function door(f: Form, y: number, w = 0.76, h = 2.36) {
-  f.use('plaster', 0x7f9cc4)
+  f.use('plaster', 0x9db0c0)
   for (const e of both) f.box(e * (w / 2 + 0.04), y, 0.03, 0.09, h + 0.08, 0.08, 0.008)
   f.box(0, y + h, 0.03, w + 0.16, 0.09, 0.08, 0.008)
-  f.use('plaster', 0x8fabce)
+  f.use('plaster', 0xa0b4c6)
   f.box(0, y, 0.015, w, h, 0.05)
-  f.use('plaster', 0x6684af)
+  f.use('plaster', 0x7e93a9)
   boards(f, -w / 2, w / 2, y + 0.02, y + 0.95, 0.042, 0.14)
   window(f, 0, y + 1.08, 0.047, w - 0.2, h - 1.21)
   f.use('metal', 0x8c7a4a)
@@ -119,7 +123,7 @@ function house(f: Form) {
     for (const e of both) f.box(e * (half - 0.05), y, -long / 2 - 0.1, 0.1, eave - y, long)
     f.use('plaster', 0xc9c2b0)
     boards(f, -half, half, 1.72, eave, 0.001)
-    f.use('plaster', 0xb8664c)
+    f.use('plaster', 0xb87a5e)
     f.box(0, y, -0.02, 2 * half + 0.03, 1.08, 0.07)
     f.use('plaster', 0x8f4a37)
     boards(f, -half, half, y, y + 1.08, 0.016, 0.16)
@@ -137,17 +141,21 @@ function house(f: Form) {
         if (up === e > 0) f.quad(p, q, r, t)
         else f.quad(q, p, t, r)
       }
-      f.use('plaster', paint.felt)
-      quad(0.07, true)
+      sheets(f, e, X, 0.4, -long, 40, peak + 0.03, (peak - eave) / half)
       f.use('plaster', 0x8b8375)
       quad(0, false)
       f.use('plaster', paint.felt, 0.8)
       f.bar([0, peak + 0.03, 0.4], [e * X, Y + 0.03, 0.4], 0.02, 0.1)
       f.bar([e * X, Y + 0.03, 0.4], [e * X, Y + 0.03, -long], 0.03, 0.1)
     }
-    // Wooden steps between cheeks.
-    f.use('stone', 0xb9ad94)
-    for (let i = 0; i < 4; i++) f.box(0, 0, 0.16 + (3 - i) * 0.3, 2.0, 0.155 * (i + 1), 0.32, 0.01)
+    // Wooden steps as wide as door and windows, each a tread over its riser.
+    for (let i = 0; i < 4; i++) {
+      const [z, top] = [0.16 + (3 - i) * 0.3, 0.155 * (i + 1)]
+      f.use('stone', 0xa39a84)
+      f.box(0, 0, z - 0.02, 3.06, top - 0.03, 0.3)
+      f.use('stone', 0xbdb39c, f.vary(0.05))
+      f.box(0, top - 0.035, z, 3.1, 0.035, 0.34, 0.008)
+    }
   })
 }
 function tower(f: Form) {
@@ -163,14 +171,15 @@ function tower(f: Form) {
       40,
     )
   }
-  band(y, 7, paint.white)
-  band(7, 7.42, 0x93a3b3)
-  band(7.42, 7.5, 0xc78a55)
-  band(7.5, 7.93, 0x7f9a72)
-  band(7.93, 9.8, paint.white)
+  // Heights read on A47247 through its camera.
+  band(y, 7.2, paint.white)
+  band(7.2, 7.6, 0x93a3b3)
+  band(7.6, 7.68, 0xc78a55)
+  band(7.68, 8.08, 0x7f9a72)
+  band(8.08, 9.8, paint.white)
   // Dark dome, a little more than half a ball.
-  f.use('zinc', 0x3c4556)
-  const R = 1.62,
+  f.use('zinc', 0x3d4250)
+  const R = 1.7,
     c = 10.78
   const dome = [[9.6, 1.1]]
   for (let i = 0; i <= 16; i++) {
@@ -242,6 +251,31 @@ function tower(f: Form) {
     }
   })
 }
+// The crown of a roof, from its lip to the top.
+function cloth(
+  f: Form,
+  outline: readonly (readonly number[])[],
+  middle: readonly number[],
+  steps: readonly (readonly [number, number, number])[],
+) {
+  const line = [...outline].reverse()
+  skin(
+    f,
+    steps.map(([inward, out, y], i) =>
+      line.map(([x, z], j) => {
+        const dx = x - middle[0],
+          dz = z - middle[1],
+          k = 1 - inward + out / Math.hypot(dx, dz)
+        const calm = Math.min(1, i / 2) * Math.min(1, (1 - inward) * 3)
+        const sag =
+          0.024 * uneven(x * 0.8 + z * 0.5 + i * 0.4, middle[0]) +
+          0.007 * uneven(z * 2.7 - x * 1.9 - i, 5)
+        return [middle[0] + dx * k, y + calm * sag, middle[1] + dz * k] as const
+      }),
+    ),
+    true,
+  )
+}
 // Fascia, rolled lip and swelling crown of one felt roof.
 export function toadstool(
   f: Form,
@@ -250,32 +284,75 @@ export function toadstool(
   y: number,
   crown: readonly (readonly [number, number, number])[],
   band = 0.2,
+  soft = false,
 ) {
   f.use('plaster', 0xd9d3c0)
   deck(f, outline, y, y, true)
-  f.use('plaster', 0xe6dcae)
+  f.use('plaster', 0xe6d998)
   cap(f, outline, middle, [
     [0, 0, y],
     [0, 0.02, y + band],
   ])
   // Rolled reed, bound and uneven.
-  f.use('plaster', paint.roll)
-  cap(
-    f,
-    outline,
-    middle,
-    [
-      [0, -0.05, y + band - 0.01],
-      [0, 0.12, y + band - 0.02],
-      [0, 0.23, y + band + 0.07],
-      [0, 0.25, y + band + 0.19],
-      [0, 0.17, y + band + 0.31],
-      [0, 0, y + band + 0.38],
-    ],
-    0.045,
-  )
+  lip(f, outline, y + band - 0.01, middle[0], soft)
+  // Cloth over a light frame: it sags between the ribs, and its sheets lap in level rings.
   f.use('plaster', paint.felt, 1.04)
-  cap(f, outline, middle, [[0, 0, y + band + 0.38], ...crown], 0.03)
+  const steps = [[0, 0, y + band + 0.335] as const, ...crown]
+  const dense = steps.flatMap((a, i) => {
+    const b = steps[i + 1]
+    if (!b) return [a]
+    const n = Math.max(1, Math.round(Math.hypot((b[0] - a[0]) * 3, b[2] - a[2]) / 0.22))
+    return Array.from(
+      { length: n },
+      (_, k) =>
+        a.map((v, m) => v + ((b[m] - v) * k) / n) as unknown as readonly [number, number, number],
+    )
+  })
+  const line = finer(outline, 0.3)
+  cloth(f, line, middle, dense)
+}
+// Lifts whatever is drawn inside, by a height that depends on x.
+function raise(f: Form, lift: (x: number) => number, draw: () => void) {
+  const before = new Map([...f.parts].map(([k, part]) => [k, part.count]))
+  draw()
+  for (const [k, { p, count }] of f.parts)
+    for (let i = before.get(k) ?? 0; i < count; i++) p[3 * i + 1] += lift(p[3 * i])
+}
+// Window with a head of three straight sides, cream like its wall (A47196S).
+function pointed(f: Form, sill: number, w: number, h: number) {
+  const head = (k: number) => [
+    [w / 2 + k, sill - k],
+    [w / 2 + k, sill + h * 0.72],
+    [w * 0.22, sill + h + k],
+    [-w * 0.22, sill + h + k],
+    [-w / 2 - k, sill + h * 0.72],
+    [-w / 2 - k, sill - k],
+  ]
+  f.use('plaster', 0xe4dbba)
+  f.slab(head(0.055), 0, 0.03, [head(0)], true)
+  f.use('plaster', 0x3b3833)
+  f.slab(head(0), 0, 0.004)
+  f.use('pane', 0xeef2ee)
+  f.slab(head(0), 0.012, 0.002)
+  f.use('plaster', 0xe4dbba)
+  f.box(0, sill, 0.014, 0.035, h, 0.024)
+}
+// Oval board on two chains under the porch. Only its first line can be read (A47196S).
+function oval(f: Form, side: number) {
+  f.use('plaster', 0xddd0a4)
+  const line = Array.from({ length: 36 }, (_, i) => [
+    0.36 * Math.cos((i * Math.PI) / 18),
+    2.96 + 0.17 * Math.sin((i * Math.PI) / 18),
+  ])
+  f.at(0.42 * side, 0, 0, 0, () => {
+    f.slab(line, -0.012, 0.024, [], true)
+    f.use('metal', 0x5a5346)
+    for (const s of both) f.box(s * 0.2, 3.09, 0, 0.008, 0.2, 0.008)
+    f.use('plaster', 0x4a3a2c)
+    const name = jouetDeParis()
+    raised(f, shift(name, 0, 2.995), 0.012, 0.0135)
+    f.at(0, 0, 0, 180, () => raised(f, shift(name, 0, 2.995), 0.012, 0.0135))
+  })
 }
 function shop(f: Form) {
   // Long low house behind the tower, under a felt hood on columns.
@@ -283,23 +360,31 @@ function shop(f: Form) {
   const r = -9.8
   f.use('plaster', paint.cream)
   f.box((left + r) / 2, y, (far + near) / 2 + 0.02, r - left, 2.35, near - far - 0.5, 0.01)
+  f.box(-11.3, y + 2.3, (far + near) / 2 + 0.02, 3, 0.45, near - far - 0.5)
+  f.box(-14, y + 2.3, (far + near) / 2 + 0.02, 1.6, 0.17, near - far - 0.5)
+  f.box(-12.95, y + 2.3, (far + near) / 2 + 0.02, 0.5, 0.33, near - far - 0.5)
   f.use('plaster', 0xbdb498)
   for (const e of both) {
     const z = (far + near) / 2 + 0.02 + e * ((near - far) / 2 - 0.25)
     for (let x = left + 0.22; x < r; x += 0.22) f.box(x, y, z, 0.007, 2.35, 0.004)
-    f.at(-12.4, 0, z, e > 0 ? 0 : 180, () => window(f, 0, y + 0.85, 0, 0.6, 1))
+    f.at(-11.6, 0, z, e > 0 ? 0 : 180, () => pointed(f, 1.7, 0.95, 1.06))
+    f.at(-12.95, 0, z, 90, () => oval(f, e))
   }
   const line = [...rounded(-19.6, -9.6, far - 0.55, near + 0.55, 2.2, 7)].map(([x, z], i) => [
     x,
     z + 0.14 * Math.sin(i * 1.13) * Math.sign(z - 0.95),
   ])
-  toadstool(f, line, [-13.8, 0.95], 3.08, [
-    [0.18, 0, 4.0],
-    [0.4, 0, 4.45],
-    [0.6, 0, 4.72],
-    [0.8, 0, 4.85],
-    [1, 0, 4.9],
-  ])
+  // Over the shop the roof stands 0.35 m higher than over the porch, and slopes down between them.
+  const lift = (x: number) => 0.35 * T.MathUtils.smoothstep(x, -13.6, -12.7)
+  raise(f, lift, () =>
+    toadstool(f, line, [-13.8, 0.95], 3.08, [
+      [0.18, 0, 4.0],
+      [0.4, 0, 4.45],
+      [0.6, 0, 4.72],
+      [0.8, 0, 4.85],
+      [1, 0, 4.9],
+    ]),
+  )
   // Eyebrow dormer and a round chimney pot of the same felt.
   for (const e of both) {
     f.use('plaster', paint.roll)
@@ -356,7 +441,7 @@ function shop(f: Form) {
     door(f, y, 1.0, 1.98)
     for (const e of both) window(f, e * 1.75, y + 0.8, 0.01, 1.3, 1.15)
     for (const [Y, c] of [
-      [2.86, 0x8fabce],
+      [2.86, 0xa0b4c6],
       [2.76, 0xb8664c],
       [2.66, 0xd8b56a],
     ] as const) {
@@ -422,21 +507,59 @@ export function windmill(f: Form) {
   // Platform, its board screen and the dark rail along both banks.
   f.use('stone', 0xb9ad94)
   f.box(-9.9, 0, (far + near) / 2, 9.9, y, near - far)
-  for (const e of both) {
-    const z = 0.95 + e * 1.95
-    f.use('plaster', 0xd3cdac)
-    f.box(-8.1, y, z, 3.3, 1.95, 0.07)
-    f.use('plaster', 0xb1aa88)
-    for (let x = -9.6; x < -6.5; x += 0.17) f.box(x, y, z + e * 0.036, 0.007, 1.95, 0.004)
-    f.use('plaster', 0x4b566c)
-    const Z = 0.95 + e * 3.18
-    for (const x of [-5.1, -7.1, -9.1, -11.1, -13.1]) f.box(x, y - 0.1, Z, 0.17, 1.0, 0.17, 0.012)
-    for (const Y of [y + 0.32, y + 0.68]) f.box(-9.1, Y, Z, 8, 0.12, 0.06, 0.01)
-    cypress(f, -10.3, 0.95 + e * 1.55, 8.6, 1.05, fir.dark, -84, y)
-    cypress(f, -9.4, 0.95 + e * 2.15, 5, 1.15, fir.mid, -97, y)
-    cypress(f, -8.3, 0.95 + e * 2.05, 3.9, 0.8, fir.pale, -78, y)
-  }
+  for (const e of both)
+    f.at(0, 0, 0.95, 0, () => {
+      // A boarded door by the house, then a fence to the corner of the shop, and the dark rail before
+      // both (A47196S; A47247 shows the other side).
+      const cream = 0xddd3ae,
+        [x0, z0] = [-5.9, 2.78 * e],
+        [x1, z1] = [-9.8, 3.08 * e],
+        long = Math.hypot(x1 - x0, z1 - z0),
+        high = 1.76
+      const planks = (l: number, h: number, front: number) => {
+        for (let x = -l / 2 + 0.16; x < l / 2 - 0.05; x += 0.165) {
+          f.use('plaster', 0xa89f7c)
+          f.box(x, y + 0.02, front, 0.007, h - 0.04, 0.003)
+        }
+      }
+      f.at((x0 + x1) / 2, 0, (z0 + z1) / 2, (-Math.atan2(z1 - z0, x0 - x1) * 180) / Math.PI, () => {
+        f.use('plaster', cream)
+        f.box(0, y, 0, long, high, 0.05)
+        f.box(0, y + high, 0, long + 0.03, 0.045, 0.11, 0.006)
+        for (const s of both) planks(long, high, s * 0.026)
+      })
+      f.at(x0, 0, e * 2.24, -90, () => {
+        f.use('plaster', cream, 1.03)
+        f.box(0, y + 0.03, 0, 1.06, high - 0.03, 0.045)
+        f.box(0, y + high, 0, 1.12, 0.045, 0.11, 0.006)
+        for (const s of both) {
+          f.use('plaster', cream, 1.06)
+          f.box(s * 0.5, y, 0.03, 0.09, high, 0.03, 0.004)
+          planks(0.9, high, s * 0.024)
+        }
+      })
+      f.use('plaster', 0x555d6b)
+      const Z = e * 3.18
+      const post = (x: number, z: number) => f.box(x, y - 0.1, z, 0.17, 1.06, 0.17, 0.012)
+      post(-4.65, e * 2.2)
+      for (const x of [-4.65, -7.1, -9.5]) post(x, Z)
+      for (const Y of [y + 0.32, y + 0.72]) {
+        f.box(-7.08, Y, Z, 4.8, 0.12, 0.06, 0.01)
+        f.box(-4.65, Y, e * 2.69, 0.06, 0.12, 0.9, 0.01)
+      }
+      // Board trees between the fence and the tower.
+      cypress(f, -9.3, e * 2.42, 8.6, 1.05, fir.dark, -84, y)
+      cypress(f, -8.35, e * 2.28, 5, 1.15, fir.mid, -97, y)
+      cypress(f, -7.35, e * 2.3, 3.9, 0.8, fir.pale, -78, y)
+    })
 }
+// Heights over the step, read on the eastern column in A47196S.
+const bowBands = [
+  [0.001, 0.28, 0x8d9caa],
+  [0.29, 0.5, 0xcdbd72],
+  [0.502, 0.535, 0x9aa3a4],
+  [2.48, 2.655, 0x7f9f7c],
+]
 // Round shop in the middle of each long side: a bow between two columns.
 export function rotunda(f: Form, side: number) {
   f.at(-10, 0, side < 0 ? -8.3 : 10.35, side < 0 ? 0 : 180, () => {
@@ -458,9 +581,22 @@ export function rotunda(f: Form, side: number) {
     f.use('pane', 0xeef2ee)
     for (const x of [-1.68, 0, 1.68])
       f.quad([x - 0.74, 1, 0.05], [x + 0.74, 1, 0.05], [x + 0.74, 2.36, 0.05], [x - 0.74, 2.36, 0.05])
-    for (const e of both) column(f, e * 2.05, 0.62, 0.33, 0.32, 3.1)
-    f.use('plaster', 0xc9a25f)
-    f.box(0, 0.44, 0.125, 5.6, 0.1, 0.01)
+    for (const e of both)
+      column(
+        f,
+        e * 2.05,
+        0.62,
+        0.33,
+        0.32,
+        3.1,
+        bowBands.map(([a, b, c]) => [0.32 + a, 0.32 + b, c]),
+      )
+    // Bands of the columns run on over the wall beside them (A47196S).
+    for (const e of both)
+      for (const [a, b, colour] of bowBands) {
+        f.use('plaster', colour)
+        f.box(e * 2.62, 0.32 + a, 0.123, 0.5, b - a, 0.006)
+      }
     const top = [0.6, -1.5]
     const crown = [
       [0.15, 0, 3.8],
@@ -474,15 +610,15 @@ export function rotunda(f: Form, side: number) {
     const line = [
       ...Array.from({ length: 41 }, (_, i) => {
         const a = (i * Math.PI) / 40
-        return [3.25 * Math.cos(a), 0.35 + (1.25 + 0.13 * Math.cos(a * 6)) * Math.sin(a)]
+        return [3.25 * Math.cos(a), 0.35 + (1.25 + 0.19 * Math.cos(a * 6)) * Math.sin(a)]
       }),
       ...[-1, -2, -2.8].map((z) => [-3.25, z]),
       ...[-2, -1, 0, 1, 2].map((x) => [x, -2.95]),
       ...[-2.8, -2, -1].map((z) => [3.25, z]),
     ]
-    toadstool(f, line, top, 3.06, crown, 0.24)
+    toadstool(f, line, top, 3.06, crown, 0.22, true)
     // Pale band sewn over the hump (A47245S).
-    f.use('plaster', 0xe4dfd2)
+    f.use('plaster', 0xebe7dc)
     const from = [-3.05, 0.1]
     const rib = crown.map(([t, , y]) => [
       from[0] + (top[0] - from[0]) * t,
@@ -491,7 +627,7 @@ export function rotunda(f: Form, side: number) {
     ])
     for (let i = 1; i < rib.length; i++) {
       const [a, b] = [rib[i - 1], rib[i]] as unknown as [XYZ, XYZ]
-      f.bar(a, b, 0.4, 0.09)
+      f.bar(a, b, 0.32, 0.17)
     }
   })
 }

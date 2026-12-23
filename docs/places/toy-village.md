@@ -14,11 +14,13 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 
 | Part | Size or place | From |
 |---|---|---|
-| Shops | 3.08 m apart, ridge 4.43 m, awning lip 2.3 m | A47188S, A47198S |
-| Arches | 6.6 m wide, 5.8 m high, two steps deep | A47245S, A45675S |
+| Shops, south row | 3.08 m apart | Plan |
+| Shops, north row | Two pairs wall to wall, ridges 2.65 m apart, others 3.3 to 3.6 m (`pairs` in `plan.ts`) | A47188S, A47198S |
+| All shops | Ridge 4.43 m, awning lip 2.3 m, window 1.95 m wide | A47188S, A47198S |
+| Arches | 6.6 m wide, 5.9 m high, two steps deep | A47245S laid flat |
 | Lamps | Mast 5.5 m, four lanterns | Five plates |
 | Pavilion | Platform 0.29 m, canopy 3.44 m, four columns | A47198S, A47186S, A47224S |
-| Mill | Top of the dome 10.8 m | A47247, A47186S |
+| Mill | Cap 12.5 m high, 3.4 m wide, bands 7.2 to 8.1 m | A47247 |
 
 - The flowers on the arches, the oval paintings and the window displays are copied from the plates, see [paintings](../../research/paintings.md).
 - The mill's sails follow the October plates. In July they stood at 45 degrees.
@@ -31,7 +33,9 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 
 - The café La Pergola stands left of the way in, in `src/jouet/pergola.ts`. Plan I gives its walls to a few centimetres. A45675S and A45676S give the heights: slats 4.2 m, piers 5.2 m, urns 6.4 m. The illuminated name is traced from A45675S, letter by letter.
 - The wall's name, the gate plates and the shop plates are in `src/signs/jouet.ts`, measured on A45675S and A47198S. Two shop plates carry another word that cannot be read; it is left out.
-- The base of the east arch is a deeper blue, with a stepped edge at 1.5 m (A45675S).
+- The dark foot of the east arch in A45675S, with its notched edge, is the shadow of the café's slats. The arch has one tone.
+- The mill's house stands behind four steps 3.1 m wide, between two corners of turf (A47247, A47224S).
+- By the mill: a boarded door, a cream fence to the corner of the shop, the dark rail before it, an arched window and the oval sign LE JOUET DE PARIS (A47196S). The roof stands 0.35 m higher over the shop than over its porch.
 - Toys and dolls are left out of the picture beyond 60 to 80 m, see `goodsReach`.
 
 ## Inferred
@@ -46,4 +50,4 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 ## Open
 
 - The street before the café slopes down about 0.15 m in the plates. Ours is level, so its step is lower.
-- From the critic, still true: the glass hardly reflects, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.
+- From the critic, still true: the glass hardly reflects, the gravel is smoother than in the plates.
