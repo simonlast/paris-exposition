@@ -79,7 +79,8 @@ export function eastPicture(kind: Bay) {
   for (let k = -1; k <= 1; k++) {
     const turn: [number, number] = k ? flip : [0, 1]
     parts.push(
-      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, turn),
+      // The slabs of the plinth are not matched: turned over, never mirrored.
+      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, turn, turn),
       tile('frieze', (k * L) / 3, y3, L / 3, y4 - y3, 0.02, turn),
     )
   }
@@ -185,7 +186,16 @@ const frame = (
 ) => {
   const q = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
   q.holes.push(new T.Path(hole.map(([x, y]) => new T.Vector2(x, y)).reverse()))
-  return painted(new T.ExtrudeGeometry(q, { depth, bevelEnabled: false }).translate(0, 0, z), paint)
+  // Cast cement has no razor edges: 7 mm are taken off each arris in front.
+  const r = 0.007
+  const g = new T.ExtrudeGeometry(q, {
+    depth: depth - r,
+    bevelThickness: r,
+    bevelSize: r,
+    bevelOffset: -r,
+    bevelSegments: 1,
+  })
+  return painted(g.translate(0, 0, z), paint)
 }
 // Eight sides, the upright ones very short.
 const eight = (w: number, h: number, flat: number, y = 0): [number, number][] => [

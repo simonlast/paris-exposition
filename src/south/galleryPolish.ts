@@ -117,16 +117,16 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             kind === 'red post'
               ? // A breccia: dark red ground, pale broken pieces with crisp edges
                 // (A46158S, A45594S), much darker in the shade of A45557S.
-                `float piece = smoothstep(.10, .30, grey + .10 * fleck);
-          c = mix(vec3(.052, .021, .017), vec3(.150, .072, .057), smoothstep(.05, .15, grey + .05 * fleck));
-          c = mix(c, vec3(.40, .30, .25), piece * piece) * (1. + .22 * fleck);`
+                `float piece = smoothstep(.13, .42, grey + .13 * fleck);
+          c = mix(vec3(.030, .012, .010), vec3(.120, .054, .042), smoothstep(.04, .17, grey + .07 * fleck));
+          c = mix(c, vec3(.34, .25, .205), piece) * (1. + .22 * fleck);`
               : kind === 'wall'
                 ? // The eastern marbles get back the depth of a waxed slab. The plinth
                   // is a quiet grey red beside the wall (A46158S), not orange.
                   `if (polishAt.x > 0.) {
             c = max(vec3(.004), c * vec3(1.03, 1., .97) * smoothstep(-.2, .45, grey));
             float low = 1. - smoothstep(.98, 1.0, polishAt.y);
-            c = mix(c, mix(vec3(dot(c, vec3(.3, .59, .11))) * vec3(1.12, .98, .9), c, .45) * .72, low);
+            c = mix(c, mix(vec3(.105, .078, .066), mix(vec3(dot(c, vec3(.3, .59, .11))) * vec3(1.1, .98, .92), c, .4) * .7, .62), low);
           }
           c *= 1. + .20 * fleck;`
                 : 'c *= 1. + .20 * fleck;'
