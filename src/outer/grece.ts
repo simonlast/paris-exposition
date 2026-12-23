@@ -5,7 +5,7 @@ import { chair } from '../life/index.ts'
 import type { P } from './alsace.ts'
 import { arched, box, cut, move } from './espagneTile.ts'
 import { back, corner, east, eave, entry, first, gallery, north, notch, partition, pier, pool, porch, post, second, stair, storey } from './grecePlan.ts'
-import { creeperGarden, creeperStems, hangingThreads, potGarden, thuyaWood } from './greceCreeper.ts'
+import { cornerCanes, creeperGarden, creeperStems, hangingThreads, potGarden, thuyaWood } from './greceCreeper.ts'
 import { cement as stain, flake, sheet, trodden, washed } from './greceStain.ts'
 import { noise } from './coaster.ts'
 import { seated } from './greceRelief.ts'
@@ -870,6 +870,7 @@ function evergreens(f: Form) {
   // A small conifer either side of the round pier.
   for (const [x, z] of [[10.75, 0.62], [12.4, -0.52]]) shrub(f, { x, z, rx: 0.3, rz: 0.3, h: 2.0, square: 2, crown: 0.9, foot: 0.8, leaf: 0.05, density: 1200, colours: dark })
   thuyaWood(f)
+  cornerCanes(f)
   mast(f)
   weeping(f)
   creepers(f)

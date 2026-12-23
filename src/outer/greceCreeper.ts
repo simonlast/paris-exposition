@@ -288,6 +288,22 @@ function thuyaTree() {
   grow('thuyaSpray', sprays)
 }
 
+// Canes of the climber on the corner, from one root, spread over the west wall.
+const canes = Array.from({ length: 8 }, (_, i): XYZ[] => {
+  const r = random(640 + i)
+  const [side, high] = [(i / 7 - 0.4) * 1.15, 1.5 + 1.35 * r()]
+  return Array.from({ length: 9 }, (_, k): XYZ => {
+    const t = k / 8
+    return [-0.045 - 0.1 * (1 - t) ** 3 - 0.02 * r(), high * t, -8.5 + 0.12 * (r() - 0.5) * t + side * t ** 0.8]
+  })
+})
+export function cornerCanes(f: Form) {
+  canes.forEach((line, i) => {
+    f.use('wood', bark[i % 4], f.vary(0.14))
+    f.tube(line, (t) => 0.009 * (1 - 0.75 * t), 5)
+  })
+}
+
 // West of the porch the bed runs round the corner of the house: two young standard roses on
 // stakes, a low thicket of roses and a tongue of grass on the walk. A dark climber covers the
 // corner itself. Read off the right edge of the plate.
@@ -298,7 +314,16 @@ function westCorner() {
   heap('roseSprig', -1.9, -8.95, 3.4, 1.0, { tall: 1.35, size: 1.15, step: 0.2, power: 3, dome: 0.4, lean: 0.7 })
   heap('lowRose', -2.4, -9.05, 2.6, 0.8, { tall: 1.1, step: 0.42, power: 3, colours: [0xf0cfc6, 0xe7b9ae] })
   const dark: Seedling[] = []
-  for (let i = 0; i < 46; i++) dark.push({ x: -0.12 - 0.12 * r(), y: 0.1 + 2.3 * r(), z: -8.72 + 0.8 * (r() - 0.35), size: 1.1 + 0.4 * r(), height: 1.2, turn: 6.3 * r(), tilt: new Vector3(-0.5, 0.5, 1.2 * (r() - 0.6)).normalize(), shade: 0.35 * r() })
+  canes.forEach((line, c) => {
+    for (let i = 0; i < 13; i++) {
+      // Thick below, single shoots at the top.
+      const t = 0.06 + 0.92 * r() ** 1.25
+      const k = Math.min(line.length - 2, Math.floor(t * (line.length - 1)))
+      const [x, y, z] = line[k].map((v, n) => v + (line[k + 1][n] - v) * (t * (line.length - 1) - k))
+      const hand = r() < 0.5 ? -1 : 1
+      dark.push({ x: x - 0.02, y, z, size: (1.05 - 0.4 * t) * (0.85 + 0.35 * r()), height: 0.8 + 0.4 * r(), turn: 6.3 * r(), tilt: new Vector3(-0.35 - 0.3 * r(), 0.9, 0.9 * hand * r()).normalize(), shade: 0.35 * r() * (1 - t), ...(c % 2 ? {} : { y: y - 0.05 }) })
+    }
+  })
   grow('roseSprig', dark)
 }
 
