@@ -152,6 +152,7 @@ export async function cutShape({
     const step = grainOf(
       name,
       type,
+      one,
       scale,
       () => side(position),
       () => weights[at[name]],
@@ -191,14 +192,25 @@ export async function cutShape({
   return writePieces(shape, own, rows, stride, MeshoptEncoder, grains)
 }
 // Places keep to an eighth of a millimetre in the scene or a few thousandths of a small shape,
-// pictures slide by no more, and directions keep to a thirtieth of a degree. Steps are powers
-// of two, so that numbers which are round already stay as they are.
-const finest = 2 ** -13
-function grainOf(name: string, type: string, scale: number, wide: () => number, metres: () => number) {
-  if (name === 'normal') return type === 'short' ? 32 : 0
-  if (type !== 'float') return 0
+// pictures slide by no more, and directions keep to a thirtieth of a degree. That is half a
+// step. Steps are powers of two, so that numbers which are round already stay as they are.
+const finest = 2 ** -12
+function grainOf(
+  name: string,
+  type: string,
+  one: number,
+  scale: number,
+  wide: () => number,
+  metres: () => number,
+) {
   const step = (metres: number, most: number) =>
     metres > 0 && most > 0 ? 2 ** Math.floor(Math.log2(Math.min(most, finest / (metres * scale)))) : 0
+  if (name === 'normal') return type === 'short' ? 32 : 0
+  if (type === 'short' && /^uv/.test(name) && one > 1) {
+    const wide = Math.floor(step(metres(), 1 / 4096) * one)
+    return wide > 1 ? wide : 0
+  }
+  if (type !== 'float') return 0
   if (name === 'position') return step(1, wide() / 4096)
   return /^uv/.test(name) ? step(metres(), 1 / 4096) : 0
 }

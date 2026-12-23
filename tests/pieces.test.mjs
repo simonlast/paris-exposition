@@ -6,7 +6,7 @@ import { after, test } from 'node:test'
 import * as T from 'three'
 import { cutShape, jobOf } from '../src/marquetry/shape.ts'
 import { sheetOf } from '../src/marquetry/sheet.ts'
-import { cutAll } from '../tools/pieces.mjs'
+import { bench } from '../tools/pieces.mjs'
 
 const store = mkdtempSync(join(tmpdir(), 'pieces-'))
 after(() => rmSync(store, { recursive: true }))
@@ -16,22 +16,25 @@ const job = (radius, scale = 1) => {
 }
 
 test('Shapes are cut as in the browser, each once, and kept until they change', async () => {
-  const jobs = [job(1), job(2), job(1)]
-  const first = await cutAll(jobs, { store })
-  assert.deepEqual([first.kept, first.cut, first.failed.length], [0, 2, 0])
-  assert.deepEqual(first.cuts[1], await cutShape(job(2)))
-  assert.deepEqual(first.cuts[2], first.cuts[0])
+  // One worker takes one after the other.
+  const first = bench({ store, hands: 1 })
+  const [a, b, c] = await Promise.all([job(1), job(2), job(1)].map(first.cut))
+  assert.deepEqual([a.kept, b.kept, c.kept], [false, false, true])
+  assert.equal(a.mark, c.mark)
+  assert.deepEqual(first.read(b.mark), await cutShape(job(2)))
+  await first.end()
 
-  const again = await cutAll([...jobs, job(1, 3)], { store })
-  assert.deepEqual([again.kept, again.cut], [2, 1])
-  assert.deepEqual(again.cuts.slice(0, 3), first.cuts)
+  const again = bench({ store })
+  assert.deepEqual(await again.cut(job(1)), { mark: a.mark, kept: true })
+  assert.equal((await again.cut(job(1, 3))).kept, false)
   assert.equal(readdirSync(store).length, 3)
+  await again.end()
 })
-test('A shape that cannot be cut stays whole and is not kept', async () => {
+test('A shape that cannot be cut says so and is not kept', async () => {
   const bad = job(4)
   bad.numbers[0] = { ...bad.numbers[0], array: bad.numbers[0].array.slice(0, -1) }
-  const { cuts, failed } = await cutAll([bad], { store })
-  assert.equal(cuts[0], undefined)
-  assert.equal(failed[0].job, 0)
+  const { cut, end } = bench({ store })
+  await assert.rejects(cut(bad))
   assert.equal(readdirSync(store).length, 3)
+  await end()
 })

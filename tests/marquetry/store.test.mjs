@@ -116,3 +116,89 @@ test('What was asked for comes even if nobody asks for what stands beside it', a
   for (let i = 0; i < 40 && !late.here[s]; i++) store.load(4e6)
   assert.ok(late.here[s])
 })
+
+// A reader as the card is one. It chooses by itself, its answers are two looks old, and only
+// now and then does it tell what it used.
+async function chosen(room, many) {
+  const store = storeOf(card(), 31, room, true)
+  const shapes = []
+  for (let i = 0; i < many; i++) shapes.push(await store.add(head.slice(), inMemory))
+  const never = () => new Map(shapes.map((s) => [s, new Int32Array(s.bytes.length).fill(-1000)]))
+  const marks = never(),
+    used = never()
+  let frame = 0,
+    heard = 0,
+    toldAt = 0
+  store.reader = {
+    moved() {},
+    turned: (shape, s) => shape.here[s] && (used.get(shape)[s] = frame),
+    uses: (shape, s) => used.get(shape)[s] + 90 > frame,
+    heard: () => heard,
+  }
+  const answers = []
+  function tell(then) {
+    let bytes = 0
+    for (const [shape, list] of then) {
+      const last = used.get(shape)
+      for (let s = list.length; s--;) {
+        last[s] = Math.max(last[s], list[s])
+        if (!shape.here[s] || last[s] + 90 <= frame) continue
+        bytes += shape.bytes[s]
+        for (const u of shape.under[s]) last[u] = Math.max(last[u], last[s])
+      }
+    }
+    store.read = bytes
+    heard++
+  }
+  return {
+    store,
+    /** How many pieces are drawn rougher than they should be. */
+    look(far) {
+      frame++
+      store.load(4e6)
+      const missed = []
+      let rough = 0
+      shapes.forEach((shape, n) => {
+        const over = (s) => {
+          const [x, y, z, r, error] = shape.steps.subarray(5 * s, 5 * s + 5)
+          const away = Math.hypot(x + 3 * (n - many / 2), y, z - far) - r
+          return away > 0 ? error / (5e-4 * store.strain * away) : 1e9
+        }
+        for (let i = 0; i < shape.count.length; i++) {
+          const taker = shape.taker[i],
+            own = shape.step[i]
+          if (taker >= 0 && over(taker) <= 1) continue
+          const by = own < 0 ? 0 : over(own)
+          if (by > 1) {
+            if (shape.here[own]) continue
+            rough++
+            if (!shape.state[own]) missed.push([shape, own, by])
+          }
+          if (taker >= 0 && shape.here[taker]) marks.get(shape)[taker] = frame
+        }
+      })
+      answers.push(() => missed.forEach((one) => store.ask(...one)))
+      if (frame - toldAt > 20) {
+        toldAt = frame
+        const then = [...marks].map(([shape, list]) => [shape, list.slice()])
+        answers.push(() => tell(then))
+      }
+      if (answers.length > 2) answers.shift()()
+      return rough
+    },
+  }
+}
+
+test('With too little room for a view everything gets a little coarser, and then it rests', async () => {
+  const { store, look } = await chosen(1.5 * 2 ** 20, 12)
+  for (let i = 0; i < 900; i++) look(4)
+  const { sent, strain } = store
+  for (let i = 0; i < 600; i++) assert.equal(look(4), 0)
+  assert.equal(store.sent, sent)
+  assert.equal(store.strain, strain)
+  assert.ok(strain > 1 && strain < 4, `${strain} times coarser`)
+  // What is far off needs less, so nothing has to be coarser there.
+  for (let i = 0; i < 3000; i++) look(80)
+  assert.equal(store.strain, 1)
+  assert.equal(look(80), 0)
+})

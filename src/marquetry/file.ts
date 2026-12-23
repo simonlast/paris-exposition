@@ -6,6 +6,10 @@ import type { Clusters, ofTheirOwn } from './cut.ts'
 // which it replaces. In the body the simplest pieces come first, then those that
 // replace them, neighbours together. So the start of a body is a whole shape, only
 // coarser, and the rest can be fetched by what is near and in view.
+//
+// A simpler piece keeps about half of the vertices of those that it stands for. They are
+// written there only. The finer ones say which they are, so reading a step takes the
+// pieces that it replaces, which are always there before it.
 
 /**
  * Numbers that need not be kept to their last bit, `size` of them from byte `at` of every
@@ -28,6 +32,7 @@ export const ready = MeshoptDecoder.ready
 type Encoder = {
   encodeVertexBuffer(source: Uint8Array, count: number, size: number): Uint8Array
   encodeIndexBuffer(source: Uint8Array, count: number, size: number): Uint8Array
+  encodeIndexSequence(source: Uint8Array, count: number, size: number): Uint8Array
 }
 const words = 5
 const lists = (rows: Uint8Array) =>
@@ -78,7 +83,7 @@ export function writePieces(
   { from, begin, corner }: ReturnType<typeof ofTheirOwn>,
   rows: Uint8Array,
   stride: number,
-  { encodeVertexBuffer, encodeIndexBuffer }: Encoder,
+  { encodeVertexBuffer, encodeIndexBuffer, encodeIndexSequence }: Encoder,
   grains: Grain[] = [],
 ) {
   const rounded = round(rows, stride, grains)
@@ -118,18 +123,51 @@ export function writePieces(
   const body: Uint8Array[] = []
   const at = [0]
   const sizes = pieces.map((i) => (i + 1 < many ? begin[i + 1] : from.length) - begin[i])
+  // Where the vertices that each step leaves are, in the order in which its pieces come.
+  const left = made.map(() => new Map<number, number>())
+  const ends = new Uint32Array(steps)
   pieces.forEach((i, n) => {
+    const s = shape.step[i]
+    if (s < 0) return
+    for (let k = 0; k < sizes[n]; k++) {
+      const v = from[begin[i] + k]
+      if (!left[s].has(v)) left[s].set(v, ends[s] + k)
+    }
+    ends[s] += sizes[n]
+  })
+  pieces.forEach((i, n) => {
+    const known = taker[i] < 0 ? undefined : left[taker[i]]
+    const flags = new Uint8Array(known ? Math.ceil(sizes[n] / 8) : 0)
+    const links: number[] = [],
+      own: number[] = []
+    for (let k = 0; k < sizes[n]; k++) {
+      const link = known?.get(from[begin[i] + k])
+      if (link === undefined) own.push(begin[i] + k)
+      else {
+        flags[k >> 3] |= 1 << (k & 7)
+        links.push(link)
+      }
+    }
+    const some = new Uint8Array(own.length * stride)
+    own.forEach((v, k) => some.set(rows.subarray(v * stride, (v + 1) * stride), k * stride))
     const corners = corner.slice(shape.first[i], shape.first[i] + shape.count[i])
-    const a = encodeIndexBuffer(new Uint8Array(corners.buffer), corners.length, 2)
-    const b = encodeVertexBuffer(
-      rows.subarray(begin[i] * stride, (begin[i] + sizes[n]) * stride),
-      sizes[n],
-      stride,
-    )
-    const one = new Uint8Array(4 + a.length + b.length)
-    new DataView(one.buffer).setUint32(0, a.length, true)
-    one.set(a, 4)
-    one.set(b, 4 + a.length)
+    const parts = [
+      encodeIndexBuffer(new Uint8Array(corners.buffer), corners.length, 2),
+      flags,
+      links.length
+        ? encodeIndexSequence(new Uint8Array(Uint32Array.from(links).buffer), links.length, 4)
+        : new Uint8Array(0),
+      own.length ? encodeVertexBuffer(some, own.length, stride) : new Uint8Array(0),
+    ]
+    const one = new Uint8Array(8 + parts.reduce((sum, { length }) => sum + length, 0))
+    const view = new DataView(one.buffer)
+    view.setUint32(0, parts[0].length, true)
+    view.setUint32(4, parts[2].length, true)
+    let to = 8
+    for (const part of parts) {
+      one.set(part, to)
+      to += part.length
+    }
     body.push(one)
     at.push(at[n] + one.length)
   })
@@ -189,29 +227,134 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
   }
 }
 
-/** The vertices and corners of one piece. `body` begins at byte `skip` of the whole. */
+/** The vertices and corners of a piece. */
+export type Piece = { corner: Uint16Array<ArrayBuffer>; rows: Uint8Array<ArrayBuffer> }
+
+/**
+ * One piece. `body` begins at byte `skip` of the whole, and `simpler` has the pieces that
+ * the step which replaces it leaves, in their order. The simplest pieces need none.
+ */
 export function readPiece(
   { at, count, vertices, stride, grains }: Pieces,
   i: number,
   body: Uint8Array,
   skip = 0,
-) {
+  simpler: Piece[] = [],
+): Piece {
   const from = at[i] - skip
-  const long = new DataView(body.buffer, body.byteOffset + from, 4).getUint32(0, true)
+  const view = new DataView(body.buffer, body.byteOffset + from, 8)
+  const n = vertices[i]
+  let to = from + 8
+  const take = (length: number) => body.subarray(to, (to += length))
   const corner = new Uint16Array(count[i])
   MeshoptDecoder.decodeIndexBuffer(
     new Uint8Array(corner.buffer),
     count[i],
     2,
-    body.subarray(from + 4, from + 4 + long),
+    take(view.getUint32(0, true)),
   )
-  const rows = new Uint8Array(vertices[i] * stride)
-  MeshoptDecoder.decodeVertexBuffer(
-    rows,
-    vertices[i],
-    stride,
-    body.subarray(from + 4 + long, at[i + 1] - skip),
-  )
-  back(rows, stride, grains)
+  const flags = simpler.length ? take(Math.ceil(n / 8)) : undefined
+  let links = 0
+  for (let k = 0; flags && k < n; k++) links += (flags[k >> 3] >> (k & 7)) & 1
+  const link = new Uint32Array(links)
+  const packed = take(view.getUint32(4, true))
+  if (links) MeshoptDecoder.decodeIndexSequence(new Uint8Array(link.buffer), links, 4, packed)
+  const rows = new Uint8Array(n * stride)
+  const own = links ? new Uint8Array((n - links) * stride) : rows
+  if (n > links)
+    MeshoptDecoder.decodeVertexBuffer(own, n - links, stride, body.subarray(to, at[i + 1] - skip))
+  back(own, stride, grains)
+  if (!links) return { corner, rows }
+  const lists = simpler.map(({ rows }) => new Uint32Array(rows.buffer)),
+    out = new Uint32Array(rows.buffer),
+    mine = new Uint32Array(own.buffer)
+  const wide = stride / 4
+  // Its vertices keep their order, so those of its own and the others take turns.
+  for (let k = 0, a = 0, b = 0; k < n; k++) {
+    let list = mine,
+      v = a
+    if ((flags![k >> 3] >> (k & 7)) & 1) {
+      v = link[b++]
+      let which = 0
+      while (v * wide >= lists[which].length) v -= lists[which++].length / wide
+      list = lists[which]
+    } else a++
+    for (let w = 0; w < wide; w++) out[k * wide + w] = list[v * wide + w]
+  }
   return { corner, rows }
+}
+
+type Soon<V> = V | Promise<V>
+const then = <V, W>(value: Soon<V>, next: (value: V) => Soon<W>): Soon<W> =>
+  value instanceof Promise ? value.then(next) : next(value)
+const all = <V>(list: Soon<V>[]): Soon<V[]> =>
+  list.some((one) => one instanceof Promise) ? Promise.all(list) : (list as V[])
+
+/**
+ * Reads whole steps. What was read stays for a while, up to `room` bytes, as finer steps
+ * need the simpler ones.
+ */
+export function reader(room = 64e6) {
+  const kept = new Map<string, { list: Soon<Piece[]>; size: number }>()
+  let used = 0,
+    shapes = 0
+  const keep = (name: string, list: Piece[]) => {
+    const one = kept.get(name)
+    if (!one || one.size) return
+    one.list = list
+    for (const { corner, rows } of list) one.size += corner.byteLength + rows.byteLength
+    used += one.size
+    for (const [other, { size }] of kept) {
+      if (used <= room) break
+      if (!size || other === name) continue
+      kept.delete(other)
+      used -= size
+    }
+  }
+  /** Reads a shape. `bytes` gives those of its body from one place to another. */
+  return (pieces: Pieces, bytes: (from: number, to: number) => Soon<Uint8Array>) => {
+    const shape = shapes++
+    const { at, begin, step, top } = pieces
+    const steps = begin.length - 1
+    // The step that takes each piece in, and the pieces that each step leaves.
+    const left: number[][] = Array.from({ length: steps }, () => [])
+    step.forEach((s, i) => s >= 0 && left[s].push(i))
+    const taker = new Int32Array(step.length).fill(-1)
+    for (let s = 0; s < steps; s++) taker.fill(s, begin[s], begin[s + 1])
+    /** The pieces that a step replaces, or with -1 the simplest of all. */
+    const read = (s: number): Soon<Piece[]> => {
+      const name = shape + ' ' + s
+      const found = kept.get(name)
+      if (found) {
+        // The last one used is the last to go.
+        kept.delete(name)
+        kept.set(name, found)
+        return found.list
+      }
+      const from = s < 0 ? 0 : begin[s],
+        to = s < 0 ? top.length : begin[s + 1]
+      const simpler = s < 0 ? [] : left[s]
+      const under = [...new Set(simpler.map((i) => taker[i]))]
+      const list = then(all([bytes(at[from], at[to]), ...under.map(read)] as Soon<unknown>[]), (got) => {
+        const [body, ...lists] = got as [Uint8Array, ...Piece[][]]
+        const stand = simpler.map((i) => {
+          const t = taker[i]
+          return lists[under.indexOf(t)][i - (t < 0 ? 0 : begin[t])]
+        })
+        const list = Array.from({ length: to - from }, (_, k) =>
+          readPiece(pieces, from + k, body, at[from], stand),
+        )
+        return list
+      })
+      kept.set(name, { list, size: 0 })
+      if (list instanceof Promise)
+        list.then(
+          (list) => keep(name, list),
+          () => kept.delete(name),
+        )
+      else keep(name, list)
+      return list
+    }
+    return read
+  }
 }

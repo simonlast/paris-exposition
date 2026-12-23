@@ -26,3 +26,10 @@ declare module 'virtual:small-pictures' {
   export const url: string
   export const places: Record<string, [number, number, number, number, number, number]>
 }
+
+// All shapes in pieces (src/marquetry/library.ts), from tools/library.mjs. Empty unless
+// the site is built with MARQUETRY=1.
+declare module 'virtual:library' {
+  const urls: string[]
+  export default urls
+}
