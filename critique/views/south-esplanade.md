@@ -782,6 +782,17 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty
 5. The urns' fruit are loose balls and its shrubs clean cones
 6. A bicycle and a pale mass at the left are not in the photograph
 
+**release 31, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The road is blue-white like snow and the stone facing it stays cold grey; the photograph has warm cream in both
+2. The terrace behind the urns is a dead black void, and the lantern nearly black under its eaves
+3. The corner windows are closed with glowing cream blinds where the photograph has deep glass
+4. The urns' fruit is loose, waxy pumpkins, not one tight dome
+5. The tiled building is chalky grey where the photograph is ochre
+6. The road is smeared, the kerb blue-grey
+
 **Next:** The picture is too bright: the road and the sky burn to white.
 
 ## A45506
