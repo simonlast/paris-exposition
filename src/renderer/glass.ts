@@ -463,7 +463,9 @@ export function windowMirrors(sheets: Sheet[]) {
     // Whether another frame would still sharpen something.
     return due.length < jobs.length
   }
-  return Object.assign(reflect, { aim })
+  // Something new stands in the fair. Look again in every window, even from the same spot.
+  const renew = () => sheets.forEach((s) => s.seen.makeScale(0, 0, 0))
+  return Object.assign(reflect, { aim, renew })
 }
 const corner3 = new T.Vector3(),
   place = new T.Vector3(),

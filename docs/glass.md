@@ -10,6 +10,7 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 
 - Put a flat pane with `put(plane, m.secondaryGlass, 0xffffff, …)`, facing outwards. It finds its own reflection. Anything else in the scene can hold panes too: an `InstancedMesh` of that material at the top level is enough.
 - A pane seen from both sides needs one for each side.
+- In the south pavilions, `hangPane` in `src/shopPanes.ts` hangs one from the frame you are building in (Place Clichy, the diamond workshops, Rouard). Give the window a real depth behind it, about 70 cm: goods pressed flat against a dark board look painted.
 - The Galerie des boutiques and the Ganterie mark their panes with `userData.shopGlass`. In the Cours kit, every upright `pane` rectangle of at least 0.4 m a side and 0.7 m² is taken over on both faces (`src/renderer/panes.ts`). Smaller lights and arched panes keep the glass of `src/cours/glazing.ts`, which mirrors the same trees, fronts and gravel as a house window. Skylights mirror the sky.
 - A pane needs a plain `quad`. A `slab` keeps the house glass, because its triangles do not form a rectangle for `panes.ts`.
 - Trees are mirrored as rough masses of 360 plates. Where they stand close before a great window, add the window to `greatWindows` in `src/treeCrown.ts`, and they are mirrored leaf by leaf.
@@ -37,6 +38,7 @@ A house window works out its mirror per pixel, without drawing anything twice. O
 
 ## Tried and dropped
 
+- Cloth with sine folds. A blind looked like corrugated iron. Folds from `noise`, 6 to 25 cm wide, hang like cotton.
 - A mirrored sky in its full blue, twice as bright. It dyed the figures at Lina Mouton lilac.
 - Cube pictures of 256 texels a side for each shop. Every texel was six pixels wide.
 - Tinted glass that reflects only an average sky. It looks like no glass at all, and 55 of the panes had it.

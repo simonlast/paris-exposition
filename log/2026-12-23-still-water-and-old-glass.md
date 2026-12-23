@@ -30,6 +30,10 @@
 
 - In release 36 a side of the pools' surroundings cost about 100 ms in one frame on the Mac mini, and the first picture in the cloud took five minutes instead of one. Most of that went into the plants of the whole fair, put out anew for every side. Now a side puts out only what it sees, in six parts for whoever walks, and a photograph only the sides that its water mirrors.
 
+- A47088S, opened before any other pool, lost the upper half of its mirror image, because the stored picture began as zeros instead of sky. Black hairlines and a dark rim round the vase came from rays that stayed in the second picture. Both are mended.
+- The glass behind the gate of the L'Intransigeant tower was a flat black board. It mirrors trees and sky now.
+- Windows of the red restaurant (Cercle de la Presse) glowed like lit screens in release 38. Their mirrors showed open sky where trees stand behind the visitor. Now the trees are put out for them, and every window looks again once the whole fair has arrived.
+
 ## Did not work
 
 - Drawing the surroundings at half their size, or in six upright strips: the first left the mirrored urn jagged, and both saved little, because every side put out all the plants of the fair.

@@ -24,12 +24,15 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 
 Within 45 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. While you walk, each of the nine sides is put together in six parts (`turn` of `renderStatic`), one every third frame, or every second within 12 m, and the mirror fades in when all are there. Each side puts out only the plants it sees. Release 36 put out those of the whole fair nine times, which took most of the time, so a quarter of a side cost two thirds of a whole one on the Mac mini. For a photograph everything needed is drawn at once: only pools in plain sight that fill at least a thousandth of the picture, and only the sides that lie beyond the water. Two pools can have a mirror at a time.
 
-A second picture leaves out what stands within 2.9 m of the rim. The ray changes over to it when it passes behind an urn or a flower pot.
+A second picture leaves out what stands within 2.9 m of the rim. When a ray passes behind an urn or a flower pot, both pictures are followed. Whatever the ray meets first counts: something in the second picture, or the next thing in the first one, where the ray comes out from behind the urn.
 
 `src/renderer/water.ts` holds the look: how much comes back at each angle, the bottom, the murk, and a breath of wind now and then.
 
 ## Traps
 
+- A building closer than 2.9 m to the rim is cut open in the second picture, and shows its dark inside. So a ray must never stay in that picture once it has come out from behind the urn. When it did, A47088S had black hairlines and a dark rim round the mirrored vase.
+- What no side has filled must hold plain sky and never zeros. A distance of 0 stops every ray at once.
+- To try a change of the shader in seconds, read the stored picture back once and run `aroundGLSL` over it on an empty page.
 - Judge the mirror close up along pillars and urns. Teeth there mean steps that are too long.
 - The picture knows only the first thing in each direction. What hides behind an urn comes from the second picture, and what hides behind that is stretched.
 - Rays ignore whatever is lower than 10 cm above the water, because that is the paving. In the middle of a round or square basin the limit is 3 cm, so a pillar in the water touches its mirror image. A basin of an odd shape keeps 10 cm.
