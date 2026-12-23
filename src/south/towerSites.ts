@@ -28,11 +28,31 @@ export const tower = {
 export const courtAt = -4.47
 export const line = {
   west: { post: -41.63, start: 307.2, wall: -45.47, body: -63.47 },
-  east: { post: 39.14, start: 306.2, wall: 42.98, body: 60.98 },
+  east: { post: 39.14, start: 306.2, wall: 43.37, body: 60.98 },
 }
+// Section of the eastern porch, solved from A45557S, A45594S and A46158S together with
+// the shape of the panels in the square-on plates A47109S to A47112S. The long views
+// alone cannot tell a wide lens from a narrow walk: they had it a tenth too small.
+// Heights in metres above the path, depths and reaches from the post line.
+export const east = {
+  wall: -4.23,
+  // Free posts of the courts.
+  court: -4.42,
+  ceiling: 5.77,
+  post: { bands: [1.145, 2.19, 4.2], neck: 5.23, head: 5.37, foot: 0.38, shaft: 0.35 },
+  // Dado, picture, transom, frieze and cornice, and the width of a picture.
+  levels: [0.1, 1.14, 4.72, 5.29, 5.65],
+  picture: 3.05,
+  eave: {
+    beam: { foot: 5.37, top: 5.72, half: 0.165 },
+    soffit: { y: 5.735, out: 0.59 },
+    fascia: { foot: 5.72, top: 5.955, out: 0.81, balls: 0.905 },
+    trough: { top: 6.59, out: 0.61, deep: 0.5 },
+  },
+} as const
 // Pedestals before the wall of the eastern hall on 22 June (A45594S, A45595S): the posts
 // they stand at, their size, and how far along the wall and out of it they stand.
-export const galleryStatues = { posts: [12, 14], width: 0.52, height: 1.12, along: -0.2, out: 0.42 }
+export const galleryStatues = { posts: [12, 14], width: 0.575, height: 1.24, along: -0.2, out: 0.46 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
 export const runs = [
   { kind: 'hall', from: 0, to: 3 },
@@ -51,9 +71,39 @@ export const bernard = {
   axis: 450.6,
   rows: [-47.84, -52, -57.2, -61.3],
 }
+// Bernard's three sunk panels on a front, from A46160: metres right of the door's axis,
+// width, foot, top and how far they lie behind the wall. The casts are in sculptureSites.ts.
+export const bernardPanels = {
+  at: [
+    { cast: 'bernard-left', x: -5.215, wide: 4.57 },
+    { cast: 'bernard-middle', x: 0, wide: 4.8 },
+    { cast: 'bernard-right', x: 5.215, wide: 4.57 },
+  ],
+  foot: 5.46,
+  top: 7.56,
+  sunk: 0.1,
+}
+// The first eastern court. A46158S gives the fronts, the western fence and the first
+// four piers of each row; the air photograph of 24 May agrees with them to 0.15 m and
+// shows that the eastern half mirrors the western.
+export const firstCourt = {
+  north: line.east.start + 3 * pitch + 0.35,
+  south: line.east.start + 6 * pitch - 0.35,
+  middle: 52.2,
+  // Lines of the two fences, with a hedge on the outer side of each and a seat inside.
+  rows: [332.1, 337],
+  piers: [44.52, 45.8, 48.75, 50.1],
+  back: 59.88,
+  hedge: { out: 0.6, wide: 0.62 },
+  // Small trees in chests, one at each end of the northern front.
+  trees: [44.17, 59.5],
+} as const
 // The decorators' court, measured on the air photograph from the middle of the
 // hall and the face of its southern front. Also what a visitor bumps into.
 export const decorators = {
+  // The two carved slabs beside the door: metres from the court's middle, foot, and how far
+  // the ground of the carving lies behind the wall. The casts are in sculptureSites.ts.
+  carved: { left: -5.13, right: 4.79, foot: 1.44, sunk: 0.03 },
   middle: line.east.post + 12.8,
   north: line.east.start + 21 * pitch + 0.35,
   south: 3 * pitch - 0.7,
@@ -182,13 +232,34 @@ for (const [key, side, x] of [
     if (r.kind === 'hall') continue
     for (let i = r.from; i <= r.to; i++)
       list.push({
-        x: (key.endsWith('W') ? side.post + courtAt : side.wall) - x,
+        x: (key.endsWith('W') ? side.post + courtAt : side.post - east.court) - x,
         z: side.start + i * pitch - z,
         r: 0.25,
       })
-    // Trough, fences and piers either side of the passage in the first eastern court.
-    if (key === '7NE' && r.from === 3)
-      for (const i of [-1, 1]) list.push({ x: side.post + 5.45 - x, z: mid + i * 5.9, w: 2.5, d: 6.4 })
+    if (key === '7NE' && r.from === 3) {
+      const { north, rows, middle, piers, back, trees } = firstCourt
+      const add = (x0: number, x1: number, z0: number, z1: number) =>
+        list.push({ x: (x0 + x1) / 2 - x, z: (z0 + z1) / 2 - z, w: x1 - x0, d: z1 - z0 })
+      for (const i of [-1, 1]) {
+        const at = (q: number) => middle + i * (q - middle)
+        const across = (a: number, b: number, z0: number, z1: number) =>
+          add(Math.min(at(a), at(b)), Math.max(at(a), at(b)), z0, z1)
+        // Hedge and fence of each row, then its seat.
+        across(piers[0] - 0.3, piers[3] + 0.3, rows[0] - 0.92, rows[0] + 0.3)
+        across(piers[0] - 0.3, piers[3] + 0.3, rows[1] - 0.3, rows[1] + 0.92)
+        across(45.7, 48.85, rows[0], rows[0] + 0.86)
+        across(45.7, 48.85, rows[1] - 0.86, rows[1])
+      }
+      // The seat and fence along the porch, and the fence at the back.
+      add(43.4, 44.6, 333.35, 336.5)
+      add(44.2, 44.6, rows[0], rows[1])
+      add(back - 0.2, back + 0.95, rows[0], rows[1])
+      add(back - 0.15, back + 0.15, north, north + 18.4)
+      // Seats, pot and chests along the northern front.
+      for (const q of [46.52, 56.44]) add(q - 1.5, q + 1.5, north, north + 0.8)
+      list.push({ x: 48.47 - x, z: north + 0.55 - z, r: 0.35 })
+      for (const q of trees) add(q - 0.42, q + 0.42, north, north + 0.9)
+    }
     if (key === '8NW' && r.from === 3) {
       // The two fences with the hedges about them, either side of the gate.
       for (const i of [-1, 1]) {

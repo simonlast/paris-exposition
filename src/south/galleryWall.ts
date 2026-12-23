@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { both } from '../kit.ts'
 import { paintedForm } from '../paintings.ts'
 import { fuse, painted, slab, turned, type V3 } from '../southKit.ts'
-import { galleryStatues } from './towerSites.ts'
+import { east, galleryStatues } from './towerSites.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { pitch as L } from './towerSites.ts'
 import atlas from './galleryAtlas.json' with { type: 'json' }
@@ -16,7 +16,7 @@ export const surface = 'gallery marble'
 export type Panel = keyof typeof atlas
 const third = 2.95,
   side = (L - third) / 2
-// Heights shared by every bay: plinth, picture, transom, frieze and cornice.
+// Heights shared by every bay of the west: plinth, picture, transom, frieze and cornice.
 const y0 = 0.1,
   y1 = 0.95,
   y2 = 4.22,
@@ -49,6 +49,27 @@ export function polished(parts: T.BufferGeometry[]) {
   return g
 }
 
+// The eastern wall was first drawn 10% too small, with the levels of the western one.
+// Its parts keep those numbers and are moved here to the true levels, so that every
+// window and moulding keeps its place in the photographed pictures.
+const drawn = [y0, y1, y2, y3, y4]
+const along = (v: number, from: readonly number[], to: readonly number[]) => {
+  let k = 1
+  while (k < from.length - 1 && v > from[k]) k++
+  return to[k - 1] + ((v - from[k - 1]) * (to[k] - to[k - 1])) / (from[k] - from[k - 1])
+}
+const across = [-L / 2, -third / 2, third / 2, L / 2]
+const wide = [-L / 2, -east.picture / 2, east.picture / 2, L / 2]
+function raised<G extends T.BufferGeometry>(g: G, atPost = false) {
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i)
+    p.setX(i, atPost ? (x * (L - east.picture)) / (L - third) : along(x, across, wide))
+    p.setY(i, along(p.getY(i), drawn, east.levels))
+  }
+  return g
+}
+
 export type Bay = 'women' | 'flowers' | 'door'
 export type Pier = 'onyx' | 'drapery' | 'breche'
 const flip: [number, number] = [1, 0]
@@ -58,7 +79,8 @@ export function eastPicture(kind: Bay) {
   for (let k = -1; k <= 1; k++) {
     const turn: [number, number] = k ? flip : [0, 1]
     parts.push(
-      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, turn),
+      // The slabs of the plinth are not matched: turned over, never mirrored.
+      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, turn, turn),
       tile('frieze', (k * L) / 3, y3, L / 3, y4 - y3, 0.02, turn),
     )
   }
@@ -82,7 +104,7 @@ export function eastPicture(kind: Bay) {
       parts.push(tile('breche', i * 1.09, y0, 0.77, 3.42 - y0, 0.026, i < 0 ? [0, 1] : flip, [0, 0.75]))
     }
   }
-  return polished(parts)
+  return raised(polished(parts))
 }
 
 // The stone between two pictures, centred on a post.
@@ -133,7 +155,7 @@ export function eastPier(kind: Pier) {
         ),
       )
   }
-  return polished(parts)
+  return raised(polished(parts), true)
 }
 
 // The hall's end: the last pier and the thickness of the wall, seen across the
@@ -150,9 +172,10 @@ export function eastCorner(way: 1 | -1) {
   strip('frieze', -out, 0, y3, y4, 0.02)
   const edge = tile('breche', 0.1, y0, 0.24, y4 - y0).rotateY((-way * Math.PI) / 2)
   parts.push(edge.translate(-way * out, 0, 0))
-  return polished(parts)
+  return raised(polished(parts), true)
 }
-export const eastCornerBack = (way: 1 | -1) => slab(-way * 0.2, y0, -0.1, 0.39, 5.1, 0.2, 0x57463c)
+export const eastCornerBack = (way: 1 | -1) =>
+  raised(slab(-way * 0.2, y0, -0.1, 0.39, 5.1, 0.2, 0x57463c), true)
 
 const frame = (
   points: [number, number][],
@@ -163,7 +186,19 @@ const frame = (
 ) => {
   const q = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
   q.holes.push(new T.Path(hole.map(([x, y]) => new T.Vector2(x, y)).reverse()))
-  return painted(new T.ExtrudeGeometry(q, { depth, bevelEnabled: false }).translate(0, 0, z), paint)
+  // Cast cement has no razor edges: 7 mm are taken off each arris in front.
+  // An opening that runs down to the floor meets the outline, which a bevel would fill.
+  const low = (line: [number, number][]) => Math.min(...line.map(([, y]) => y))
+  const r = low(hole) > low(points) + 0.02 ? 0.007 : 0
+  const g = new T.ExtrudeGeometry(q, {
+    depth: depth - r,
+    bevelEnabled: r > 0,
+    bevelThickness: r,
+    bevelSize: r,
+    bevelOffset: -r,
+    bevelSegments: 1,
+  })
+  return painted(g.translate(0, 0, z), paint)
 }
 // Eight sides, the upright ones very short.
 const eight = (w: number, h: number, flat: number, y = 0): [number, number][] => [
@@ -204,16 +239,16 @@ const sashGlass = (w: number, h: number, flat: number, y: number, z: number) => 
 }
 export function eastWindow(kind: 'women' | 'flowers') {
   const y = windowHeight[kind]
-  return fuse(
+  return raised(fuse(
     frame(eight(1, 0.965, 0.79, y), eight(0.8, 0.78, 0.62, y), 0.11, 0.012, concrete),
     frame(eight(0.82, 0.8, 0.635, y), eight(0.75, 0.72, 0.575, y), 0.06, 0.012, shade(concrete, 0.88)),
     frame(eight(0.77, 0.74, 0.59, y), eight(0.7, 0.67, 0.535, y), 0.035, 0.012, shade(concrete, 0.95)),
     ...lattice(y, 0.034, 0xbdb7aa),
     ...transom(),
-  )
+  ))
 }
 export const eastPane = (y: number) => {
-  const g = fuse(sashGlass(0.72, 0.69, 0.55, y, 0.017))
+  const g = raised(fuse(sashGlass(0.72, 0.69, 0.55, y, 0.017)))
   g.name = 'glazed window, gallery'
   return g
 }
@@ -328,13 +363,14 @@ export function eastDoor() {
       parts.push(slab(i * 0.33, 1.05 + k * 0.38, 0.05, 0.48, 0.035, 0.05, grey))
     for (const x of [0.24, 0.41]) parts.push(slab(i * x, 1.05, 0.05, 0.028, 1.55, 0.045, grey))
   }
-  return fuse(...parts)
+  return raised(fuse(...parts))
 }
 export function eastDoorGlass() {
   const g = fuse(
     slab(0, 0.95, 0.016, 1.28, 1.7, 0.02, (x, y) => mix(0x12171a, 0x4d565b, (y - 1) / 2 + 0.2 * x)),
     slab(0, 2.6, 0.016, 0.98, 0.72, 0.02, 0x2b3337),
   )
+  raised(g)
   g.name = 'glazed window, gallery door'
   return g
 }
@@ -352,7 +388,7 @@ export function eastTrim() {
       slab(i * (third / 2), y0, 0.02, 0.018, y3 - y0, 0.02, 0x3c322c),
       slab(i * (L / 2 - 0.004), y0, 0.022, 0.014, y4 - y0, 0.02, 0x3c322c),
     )
-  return fuse(...parts)
+  return raised(fuse(...parts))
 }
 
 // Pedestal of one block, measured against the slabs of the wall in A47113.
@@ -369,7 +405,6 @@ export function plinth() {
   return polished(parts)
 }
 
-export const eastPost = 0.33
 // One face of a post, from its foot and height, the part of the picture it
 // shows across, and the metres of stone it shows from the floor up.
 function slabFace(
@@ -380,9 +415,9 @@ function slabFace(
   w: number,
   across: [number, number],
   up: [number, number],
+  h = Math.abs(up[1] - up[0]),
 ) {
-  const h = Math.abs(up[1] - up[0])
-  const g = new T.PlaneGeometry(w, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
+  const g = new T.PlaneGeometry(w - 0.01, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
   const uv = g.attributes.uv
   for (let q = 0; q < 4; q++)
     uv.setXY(
@@ -392,6 +427,19 @@ function slabFace(
       (up[0] + (up[1] - up[0]) * (0.004 + 0.992 * uv.getY(q))) / 4.64,
     )
   paintedForm(name, g.translate(0, 0, z), 0xb9b5ad, 'polished')
+  // A worn arris 5 mm across. The normal turns over it, so it catches a line of light.
+  const r = 0.005,
+    a = new T.PlaneGeometry(1, h),
+    at = a.attributes.position,
+    n = a.attributes.normal,
+    t = a.attributes.uv
+  for (let q = 0; q < 4; q++) {
+    const far = at.getX(q) > 0
+    at.setXYZ(q, w / 2 - (far ? 0 : r), y + h / 2 + at.getY(q), w / 2 - (far ? r : 0))
+    n.setXYZ(q, far ? 1 : 0, 0, far ? 0 : 1)
+    t.setXY(q, across[0] + (across[1] - across[0]) * (far ? 1 : 0.98), uv.getY(at.getY(q) > y + h / 2 ? 0 : 2))
+  }
+  paintedForm(name, a.rotateY((k * Math.PI) / 2).translate(0, 0, z), 0xb9b5ad, 'polished')
 }
 
 // Square posts of the eastern gallery: a slim shaft on a block a little wider,
@@ -403,11 +451,15 @@ export function redPost(z: number, i: number) {
     const down = (k + i) % 4 > 1
     const up = (a: number, b: number): [number, number] => (down ? [b, a] : [a, b])
     const [first, second] = (k + (i >> 1)) % 2 ? [0.95, 0] : [0, 0.95]
-    slabFace('gallery-posts-east', k, z, 0.1, 0.362, across, up(first, first + 0.95))
-    slabFace('gallery-posts-east', k, z, 1.05, eastPost, across, up(second, second + 0.95))
-    slabFace('gallery-posts-east', k, z, 2, eastPost, across, up(1.9, 3.7))
-    slabFace('gallery-posts-east', k, z, 3.8, eastPost, across, up(3.7, 4.64))
-    slabFace('gallery-posts-east', k, z, 4.72, 0.385, across, [3.9, 4.04])
+    const { bands, neck, head, foot, shaft } = east.post,
+      [a, b, c] = bands
+    const face = (y: number, Y: number, w: number, stone: [number, number]) =>
+      slabFace('gallery-posts-east', k, z, y, w, across, stone, Y - y)
+    face(0.1, a, foot, up(first, first + 0.95))
+    face(a, b, shaft, up(second, second + 0.95))
+    face(b, c, shaft, up(1.9, 3.7))
+    face(c, neck, shaft, up(3.7, 4.64))
+    face(neck, head, 0.41, [3.9, 4.04])
   }
 }
 
@@ -431,14 +483,17 @@ export function greyPost(z: number, i: number) {
 }
 export function postBands(kind: 'west' | 'east') {
   const dark = kind === 'west' ? 0x2c3034 : 0x2b2322
-  if (kind === 'east')
+  if (kind === 'east') {
+    const { bands, neck, head, foot, shaft } = east.post
     return fuse(
-      ...[1.05, 2, 3.8].map((y) =>
-        slab(0, y - 0.02, 0, y < 1.5 ? 0.37 : 0.348, 0.04, y < 1.5 ? 0.37 : 0.348, dark),
-      ),
-      slab(0, 4.7, 0, 0.352, 0.03, 0.352, dark),
-      slab(0, 4.72, 0, 0.378, 0.14, 0.378, 0x4a2f2a),
+      ...bands.map((y, k) => {
+        const w = (k ? shaft : foot) + 0.012
+        return slab(0, y - 0.02, 0, w, 0.04, w, dark)
+      }),
+      slab(0, neck - 0.02, 0, shaft + 0.025, 0.03, shaft + 0.025, dark),
+      slab(0, neck, 0, 0.403, head - neck, 0.403, 0x4a2f2a),
     )
+  }
   return fuse(
     ...[0.95, 1.95, 3.8].map((y) => slab(0, y - 0.017, 0, 0.434, 0.034, 0.434, dark)),
     slab(0, 4.69, 0, 0.442, 0.03, 0.442, dark),
@@ -631,7 +686,7 @@ export function westMarble(kind: WestKind) {
 }
 // Cast downpipe, 7 cm across, clipped to the face of its post. It bends out
 // under the soffit to the gutter (A45557S, A45595S). Post faces stand at z = 0.
-export function downpipe() {
+export function downpipe(side: 'west' | 'east' = 'west') {
   const dark = 0x4b4f52,
     r = 0.036
   const parts = [
@@ -672,7 +727,14 @@ export function downpipe() {
   ]
   const curve = new T.CatmullRomCurve3(bend.map((p) => new T.Vector3(...p)))
   parts.push(painted(new T.TubeGeometry(curve, 24, r, 8), dark))
-  return fuse(...parts)
+  const pipe = fuse(...parts)
+  if (side === 'west') return pipe
+  // The same pipe with its clips at the bands of the taller posts.
+  const { bands, neck } = east.post,
+    p = pipe.attributes.position
+  for (let i = 0; i < p.count; i++)
+    p.setY(i, along(p.getY(i), [0.1, 1.05, 2, 3.8, 4.72, 5.1], [0.1, ...bands, neck, east.eave.soffit.y]))
+  return pipe
 }
 
 // Dark marble behind the niche of a plain court front.

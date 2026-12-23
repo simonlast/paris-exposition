@@ -1,5 +1,6 @@
 import { block, setLine } from './block.ts'
 import { arc, line, poly, rect, shift, smooth, type Form, type Pt } from './pen.ts'
+import { roman } from './roman.ts'
 
 // VILLAGE DU JOUET on the wall beside the way in, and the plates on its two gates. Edges from the
 // large copy of A45675S laid flat on the wall. Metres along the wall, foot of JOUET at zero.
@@ -225,4 +226,172 @@ export const shopNames: Record<string, () => Form[]> = {
   LOUXEL: () => spaced('LOUXEL', 0.18),
   VASQUEZ: () => spaced('MARGA VASQUEZ', 0.42),
   FEDERATION: () => spaced('FEDERATION', 0.25),
+}
+
+// The show case of the Société française. A47224S and A47186S, laid flat with one camera each, agree
+// on every edge. Broad stems and hairlines, DES, DE and ET smaller. Metres from the middle of the
+// panel, heights above the ground of the village.
+type Row = readonly [string, number, number]
+function row(edges: Row[], foot: number, cap: number, broad: number, small = 0): Form[] {
+  const thin = broad * 0.26
+  return edges.flatMap(([c, l, r]) => {
+    const top = /[a-z]/.test(c) ? small : cap
+    const h = top - foot,
+      cut = { broad, thin }
+    const at = (x: number, y: number): Pt => [l + x, foot + y]
+    switch (c.toUpperCase()) {
+      case '.':
+        return [[arc((l + r) / 2, foot + 0.009, 0.009, 0.009, 0, 360, 10).slice(1)]]
+      case '8':
+        return [
+          [
+            arc((l + r) / 2, foot + h * 0.27, (r - l) / 2, h * 0.27, 0, 360, 24).slice(1),
+            arc(
+              (l + r) / 2 + thin,
+              foot + h * 0.27,
+              (r - l) / 2 - broad * 0.7,
+              h * 0.27 - thin,
+              360,
+              0,
+              24,
+            ).slice(1),
+          ],
+          [
+            arc((l + r) / 2, foot + h * 0.76, (r - l) * 0.42, h * 0.24, 0, 360, 24).slice(1),
+            arc(
+              (l + r) / 2 + thin,
+              foot + h * 0.76,
+              (r - l) * 0.42 - broad * 0.7,
+              h * 0.24 - thin,
+              360,
+              0,
+              24,
+            ).slice(1),
+          ],
+        ]
+      // This A leans on its left leg, the one in FRANÇAISE on its right.
+      case '/':
+        return roman('A', l, r, foot, top, { ...cut, left: true })
+      case 'J': {
+        // A straight stem whose foot runs out in a hairline hook.
+        const w = r - l
+        return [
+          rect(r - broad, foot + h * 0.12, r, top),
+          line(
+            [
+              at(w - broad / 2, h * 0.14),
+              at(w * 0.62, h * 0.03),
+              at(w * 0.3, thin / 2),
+              at(0, h * 0.09),
+            ],
+            thin,
+          ),
+          poly(
+            at(w - broad, h * 0.13),
+            at(w, h * 0.13),
+            at(w - broad * 0.55, h * 0.03),
+            at(w * 0.6, thin),
+          ),
+        ]
+      }
+      case 'N':
+        return [
+          rect(l, foot, l + broad, top),
+          rect(r - thin, foot, r, top),
+          line([at(broad * 0.8, h - thin), at(r - l - thin / 2, thin)], thin),
+        ]
+      case 'M': {
+        const dip = at((r - l + broad) / 2, h * 0.4)
+        return [
+          rect(l, foot, l + broad, top),
+          rect(r - thin, foot, r, top),
+          line([at(broad * 0.8, h - thin), dip, at(r - l - thin / 2, h - thin)], thin),
+        ]
+      }
+      case 'É':
+        return [
+          ...roman('E', l, r, foot, top, cut),
+          poly(
+            [l + broad, top + h * 0.05],
+            [l + broad * 1.6, top + h * 0.05],
+            [l + broad * 2.3, top + h * 0.17],
+            [l + broad * 1.5, top + h * 0.17],
+          ),
+        ]
+      case 'Ç':
+        return [
+          ...roman('C', l, r, foot, top, cut),
+          line(
+            [
+              [(l + r) / 2, foot],
+              [(l + r) / 2 + thin, foot - h * 0.07],
+              [(l + r) / 2 - broad * 0.5, foot - h * 0.13],
+            ],
+            thin,
+          ),
+        ]
+      default:
+        return roman(c.toUpperCase(), l, r, foot, top, cut)
+    }
+  })
+}
+// Pixels of the flattened plate to metres.
+const read = (text: string, scale: number): Row[] =>
+  text.split(' ').map((s) => {
+    const [c, l, r] = s.split(',')
+    return [c, (Number(l) - 990) * scale, (Number(r) - 990) * scale]
+  })
+export const societe = () =>
+  row(
+    read(
+      'S,303,337 O,347,387 C,393,425 I,437,446 É,458,490 T,490,525 É,535,560 F,597,622 R,628,652 A,656,694 ' +
+        'N,700,735 Ç,765,790 A,802,842 I,848,857 S,868,900 E,908,935 d,963,985 e,992,1012 s,1020,1052 ' +
+        'B,1083,1110 É,1120,1145 B,1155,1180 É,1195,1220 S,1238,1275 E,1318,1348 T,1348,1385 ' +
+        'J,1435,1462 O,1470,1505 U,1514,1550 E,1562,1588 T,1586,1622 S,1640,1675',
+      0.002804,
+    ),
+    3.005,
+    3.168,
+    0.031,
+    3.115,
+  )
+export const jumeau = (): Form[] => {
+  const k = 0.000912
+  // The small letters above the line in F[se] and F[on].
+  const raisedRow = (edges: string) => row(read(edges, k), 3.146, 3.186, 0.0075)
+  return [
+    ...row(
+      read(
+        'B,447,505 É,560,620 B,668,740 É,783,840 J,960,1022 U,1048,1115 M,1150,1225 E,1272,1330 /,1352,1440 U,1470,1535',
+        k,
+      ),
+      3.272,
+      3.356,
+      0.02,
+    ),
+    ...row(
+      read(
+        'S,148,185 O,198,240 C,252,290 I,313,330 É,345,383 T,384,440 É,452,490 F,547,592 .,620,630 d,693,725 e,735,765 ' +
+          'F,818,862 .,892,902 d,963,998 e,1010,1040 B,1097,1142 É,1160,1203 B,1218,1262 É,1282,1325 S,1335,1390 ' +
+          'e,1438,1470 t,1466,1512 J,1545,1590 O,1598,1642 U,1655,1705 E,1718,1758 T,1758,1810 S,1812,1846',
+        k,
+      ),
+      3.083,
+      3.186,
+      0.0155,
+      3.156,
+    ),
+    ...raisedRow('S,598,620 E,627,650'),
+    ...raisedRow('O,868,892 N,898,922'),
+    ...row(
+      read(
+        '8,372,415 .,447,457 R,495,552 U,563,617 E,640,687 P,752,797 /,797,872 S,895,955 T,958,1015 O,1018,1068 ' +
+          'U,1093,1147 R,1165,1222 E,1240,1287 L,1308,1352 L,1372,1417 E,1435,1477 .,1512,1522 8,1560,1605',
+        k,
+      ),
+      2.934,
+      2.997,
+      0.0165,
+    ),
+  ]
 }

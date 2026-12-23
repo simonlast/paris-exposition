@@ -45,7 +45,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
-**Next:** Leaves hang across the whole top and hide the lettering of the middle painting. The photograph is open there.
+**Next:** The iron of the doors is made of angular hooks, where the photograph has round spirals in groups of three.
 
 ## A45677
 
@@ -340,7 +340,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 statue and garden | fail | fail | Faceless balloon figure, floating legs |
 | 07 trees at left | fail | fail | Empty sky for a tall mass of chestnuts |
 
-**Next:** The relief figures are waxy, with egg-shaped heads.
+**Next:** The relief figures are waxy, with egg-shaped heads. Statues wait until one has the quality we want.
 
 ## A47908
 
@@ -788,7 +788,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 5. Whites in the harvest painting are clipped, so the folds of the rider's blouse are gone
 6. The beam changes tone abruptly; the posts have no wear
 
-**Next:** A jagged line of light leaks along the top of the wall.
+**Next:** The figures in the flower panels are brown smudges.
 
 ## A46150S
 

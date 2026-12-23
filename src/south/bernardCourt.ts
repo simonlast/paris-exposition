@@ -11,9 +11,10 @@ import { dice, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.t
 import { clayPot, dutchDoor, dutchGlass, gatePier, potSoil } from './dutchFront.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { downpipe } from './galleryWall.ts'
-import { bernard } from './towerSites.ts'
+import { bernard, bernardPanels } from './towerSites.ts'
 
-const { middle, north, south, axis, rows } = bernard
+const { middle, north, south, axis, rows } = bernard,
+  { foot, top, sunk } = bernardPanels
 const plaster = 0xf4ede0,
   white = 0xffffff
 
@@ -24,21 +25,11 @@ const door = -0.13,
   head = 4.56,
   edge = 8.97,
   corner = 7.55,
-  foot = 5.46,
-  top = 7.56,
-  sunk = 0.1,
   soffit = 8.2,
   lip = 8.38,
   reach = 1.2,
   fillet = 8.9,
   apex = 11.46
-// Middle and width of the three sunk panels.
-const dancers = [
-  ['bernard-left', -5.215, 4.57],
-  ['bernard-middle', 0, 4.8],
-  ['bernard-right', 5.215, 4.57],
-] as const
-
 // Trowelled lime, faintly stained by rain.
 const stucco = (x: number, y: number) =>
   mix(
@@ -402,7 +393,8 @@ export function bernardCourt() {
     [-0.42, 0.44],
   ]
   // No plate shows the southern front. The air photograph has the same bright
-  // eave there, so it is drawn alike, with empty panels.
+  // eave there and the State's record has the dance in two parts, so it is drawn alike.
+  // The dancers themselves are casts: bernardPanels, sculptureSites.ts.
   for (const [z, turn] of [
     [north, 0],
     [south, 180],
@@ -412,20 +404,6 @@ export function bernardCourt() {
       relief('gallery-dutch-door', dutchDoor, door - 0.09 * w, 0, 0, w, h, w, white)
       relief('gallery-dutch-glass', dutchGlass, door - 0.09 * w, 0, 0, w, h, w, white)
       if (turn) return
-      for (const [name, x, wide] of dancers)
-        painting(
-          name,
-          [
-            [-wide / 2, 0],
-            [wide / 2, 0],
-            [wide / 2, top - foot],
-            [-wide / 2, top - foot],
-          ],
-          x,
-          foot,
-          0.012 - sunk,
-          { tone: 0xcfc8bb },
-        )
       for (const [name, x] of [
         ['bernard-plaque-west', -4.83],
         ['bernard-plaque-east', 4.39],

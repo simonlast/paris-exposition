@@ -30,6 +30,7 @@ import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
 import { bourgeoisLevel } from './albert/bourgeoisPlan.ts'
+import { tisserandLevel } from './albert/tisserandPlan.ts'
 import { pharmacieLevel } from './albert/pharmaciePlan.ts'
 import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
 import { sabotierLevel } from './albert/sabotierPlan.ts'
@@ -475,8 +476,8 @@ export function groundHeight(x: number, z: number) {
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
-  if (z > 250 && z < 280) return terraceHeight(x, z)
-  if (z > 286 && z < 302 && x > -9 && x < 7.4) return liliesHeight(x, z)
+  if (z > 250 && z < 282) return terraceHeight(x, z)
+  if (z > 286 && z < 304 && x > -10 && x < 7.4) return liliesHeight(x, z)
   if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -60.5 && x < -23.5 && z > -98.9 && z < -75.9) {
     const c = Math.cos(british.rot * rad),
@@ -597,6 +598,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = bourgeoisLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -405 && x < -390 && z > -57 && z < -44) {
+    const { x: X, z: Z, bearing } = outer.Tisserand
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = tisserandLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -384 && x < -365 && z > -63 && z < -45) {

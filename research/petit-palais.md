@@ -46,6 +46,24 @@ Inferred:
 
 [A-144_0025](../public/photos/full/A-144_0025.jpg) laid flat with [`tools/airCamera.py`](../tools/airCamera.py) gives a true plan of the avenue between the palaces, good to about half a metre once moved 1.2 m east and 0.3 m south to fit the steps of the Petit Palais. Read from it, in [`src/plazaPlan.ts`](../src/plazaPlan.ts): kerbs, a bay for taxis before each palace, two lawns with ribbons of white bedding in clipped edging, the shrubbery under the southern wing, four firs before the northern one, and tall lamps whose lean gives 8.7 m. The plants' kinds are inferred from the album's view of 1900, which shows rhododendrons and firs.
 
+## The end of the avenue on 24 May 1925
+
+A-144_0024 and A-144_0029 (IGN, open licence Etalab) laid flat on the plan above. Residuals 0.23 m to that plan and 0.2 to 0.25 m between the two. Kerbs, islands and trees are in [`tools/parisCity.py`](../tools/parisCity.py), lawns and lamps in [`src/plazaPlan.ts`](../src/plazaPlan.ts).
+
+| Thing | Read | Inferred |
+|---|---|---|
+| Kerbs of the avenue, large island (54 by 40 m), two refuges, corner pavements | Both photographs | |
+| Champs-Élysées | North kerb, mouth of the avenue de Marigny, dark lane along the north kerb and pale lines of dust between the lanes | South kerb beyond the corners: it runs through the two refuges, which leaves the 25 m of the survey |
+| Island | Pale inside, a paler border 2.4 m wide | Gravel inside, paving on the border |
+| Lawns with a ring of white bedding, 4 m in radius | Both | Kind of flowers, clipped shrubs at the south end |
+| Two white masts, 8.5 m; eight lamps, 4.5 to 5 m | Place and height from their lean in the two pictures | Their pattern, from the lamps further south |
+| Trees | Outline of the closed crowns | Single trunks, 6 to 8 m apart |
+| Street behind the Petit Palais | Its mouth and its end | The middle, under trees |
+
+## The basement (23 December 2026)
+
+Code: [`src/petit/basement.ts`](../src/petit/basement.ts). By page of the album's scan: the wings square on (34), arch and keystone (42), a side (44), the pedestals (33). Guérinet's plate 6 has the foot of the porch and one pedestal, plate 19 the keystone. Channels at 1.37, 1.77, 2.17, 2.58, 2.98, 3.38 and 3.78 m; lights 1.43 m wide from 1.58 to 3.36 m in a margin of 1.61 m; lintel at 3.49 m. The porch foot has a die to 1.9 m, a cyma and three rolls between 2.86 and 4.12 m. The leaves on the pedestals and the lions are modelled by eye after those pictures. Inferred: the far corners of the pedestals, and where the slabs of the plinth meet outside the two seen on page 34.
+
 ## Skyline from the Seine
 
 [Rol 100132](../public/photos/full/751.jpg), columns 2510–3270 and rows 1850–2450, resolves the dome and lantern over the gallery. The broad ribs flank two round dark openings. Eight sectors on the crown, an open gallery around a darker core and a sharply narrowing finial agree with Charles Girault’s [lantern drawing PPGC36](https://www.parismuseescollections.paris.fr/fr/petit-palais/oeuvres/lanternon-du-dome). The [original scan](https://commons.wikimedia.org/wiki/File:Lanternon_du_d%C3%B4me,_PPGC36.jpg) shows the curved returns between the mouldings. The [rear elevation PPGC24](https://commons.wikimedia.org/wiki/File:Petit_Palais_des_Beaux-Arts._El%C3%A9vation_de_la_fa%C3%A7ade_post%C3%A9rieure,_PPGC24.jpg) marks levels near 23.9, 28.8 and 31.6 m and shows revisions in red. Its earlier figure above the roof differs from the termination in 1925. Both drawings are from Paris Musées, Petit Palais.
@@ -61,6 +79,22 @@ The survey puts the centre at x 55.48, z −269.2. The [model](../src/petitDome.
 The [Petit Palais footprint](https://www.openstreetmap.org/way/107810913) and [vestibule](https://www.openstreetmap.org/way/338411915), © OpenStreetMap contributors, agree on the west wing and the rounded vestibule. Transformed from [the local extract](raw/ground.osm), the whole building spans x 39.89 to 129.79 and z −334.05 to −203.76, including projections. The rectangular model covers x 45–128 and z −333.95 to −204.45. Its earlier west wall at 51.5 would have left the drum projecting some six metres beyond its bearing. The narrowed pitched roof follows the avenue wing. The interior court and end roofs remain provisional.
 
 [The test](../tests/petit.test.mjs) samples twenty horizontal rows between 2000 and 2366 in the full Rol plate. It checks the visible left outline because nearer shop piers hide the right. At the surveyed camera with roll, mean absolute horizontal error falls from 51.0 to 8.7 px against the original axis, or from 20.2 to 6.9 px after centring each dome separately. These stations were used during fitting and serve as regression controls. The nearer gallery still overlaps different parts of the dome.
+
+## Garden court
+
+Measured from Girault's album, plan page 17 at 9.6 pixels a metre, and the photographs of the court on pages 48 to 63. Link only, not published here. The middle of the ring is at x 72.8, z −268.
+
+| Part | Measure |
+|---|---|
+| Columns of the ring, radius | 26.3 m |
+| Wall behind them, radius | 31.7 m |
+| Pairs of columns, degrees from the axis | 3.7, 11.1, 18.5, then 50 to 87 every 7.4 |
+| Arched entrances | 33.9 degrees |
+| Gravel, floor, top of pedestals | 3.5, 4.1, 5.0 m |
+| Top of columns, frieze, cornice | 9.8, 11.2, 12.0 m |
+| Upper wall, balustrade | 17.1, 19 m |
+
+The heights are scaled from the pitch of the columns and good to about 0.2 m. A-144_0025 (24 May 1925) shows dark basins with pale kerbs and low scattered shrubs; it does not resolve the plants, nor whether the basins held water. Water, shrubs and the end walls of the ring are inferred.
 
 ## Cost
 

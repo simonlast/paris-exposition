@@ -40,6 +40,12 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 
 When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
 
+**Marble that comes from a photograph.** Up close its pixels show. Don't sharpen the picture: move the threshold between its dark and pale parts by the flecks of the scan, as `mirrorStreet` in `src/south/galleryPolish.ts` does for the French gallery. Turn slabs over, never mirror them.
+
+## Worn edges
+
+No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edges rounded by 8 mm: the normal turns over the rounding, so the edge catches a line of light. It has 44 triangles, so use it for what is seen from close by.
+
 ## What made it look real, largest effect first
 
 1. **The right object.** The pillars were too thick with the wrong cut, and the benches had their arches in the wrong place. No texture could have saved them. Measure on two photographs first.
@@ -54,3 +60,19 @@ When a plate shows a wall square on, take its real veins. `tools/sevres_marble.p
 - Tiny bevels far away sparkle. Keep them under 3 mm on dark wood.
 - Never use `polygonOffset` with a factor for a thin layer on the ground. Seen edge-on it jumps in front of everything, as white dashes on dark walls along the horizon. Call `settle` in `src/renderer/settle.ts`.
 - The software renderer in cloud containers places corners sixteen times coarser than a graphics card is expected to. A few such dashes remain in its pictures of the dark hall, probably for that reason. Nobody has checked this on a real card.
+
+## At most 15 pictures in one material
+
+Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the whole material beyond that, so it vanishes. Ours stop at 15. Every lit surface starts with eight: the site map, sky and bounce (5), the sky reflection and its table (2), and the sun's shadow (1 or 2 with `sunDepth`). That leaves six or seven for the surface.
+
+- `npm run check:pictures` draws the scene from many places, counts, and fails above 15. Run it after adding a sampler. `-- --all` lists every material.
+- Full today, at 15: the ground, the park ground, the lettered floor, and stone with `sunDepth` or with carving. The `Form` finishes have 13. Add nothing to a full one without taking a picture out.
+- To share: put single-channel data into the free channels of a picture that is already bound. The stone scan holds four things. Of `wear` only the green channel is read, so it has room. Shade (`aoMap`) and roughness of one stone could be one picture, which would free one in most of the full materials.
+
+## Old gilding and bronze
+
+`agedGilt` in `src/renderer/agedMetal.ts` is leaf after twenty-five winters: bare leaf where rain washes it, a dull film elsewhere, grey dust on what faces the sky, soot in hollows and underneath. The four groups on the bridge and their plinths use it. The garlands and the shield take its two colours in `src/bridgeIron.ts` and `src/bridgeKey.ts`.
+
+- Measure gilding against the sky or the stone beside it, not by eye. In the sun of A73764X the figures are .53 to .72 as bright as the sky, .44 in the hollows; red over blue is 1.2 to 1.4 against the sky, where today's gold is above 2. In the shade of A73765X they are .3 to .45, and still brown underneath and grey on top.
+- One even colour with much metal goes black against a bright sky, because it only mirrors what is behind you. Dust and film scatter light, and that keeps the form readable.
+- A gilt relief in stone (`courtGilt`) is stone washed with gold: .7 as bright as its stone in A47122S.

@@ -10,7 +10,7 @@ import {
   type Species,
 } from './bedding.ts'
 import { leafyMound, petuniaTub } from './flowerBeds.ts'
-import { blades, conifer, fringe, hedge, sapling, sward } from './gardens.ts'
+import { blades, conifer, fringe, hedge, sward } from './gardens.ts'
 import { moulding, slabForm, type Section } from './ground/masonry.ts'
 import {
   annexEdge,
@@ -534,12 +534,17 @@ function glovePavilionLawn() {
   group(u, 0, v, -45, () => hedge(0, 0, Math.hypot(to[0] - from[0], to[1] - from[1]), 0.8, 1.18, turf(u, v) - 0.04))
   tall('olive', [
     [31.2, -27.2, 0.85, 0.72],
-    [33.1, -28.9, 0.8, 0.62],
-    [35.2, -31.3, 0.75, 0.56],
+    [33.1, -28.9, 0.8, 0.68],
+    [33.7, -30.6, 0.8, 0.7],
+    [34.7, -31.4, 0.8, 0.74],
+    [35.4, -31.8, 0.75, 0.62],
     [36.3, -32.6, 0.7, 0.5],
     // Behind the far trellis of the great lawn, close to the archer.
     [33, -6.2, 0.95, 1.02],
     [31.5, -7.8, 0.9, 0.9],
+    [32.4, -7, 0.95, 1.16],
+    [33.4, -6.3, 0.8, 0.98],
+    [32.2, -6.6, 0.9, 1.06],
   ])
   tall('bronze', [
     [30.9, -27.4, 0.8, 0.7],
@@ -547,18 +552,36 @@ function glovePavilionLawn() {
     [34.3, -30.2, 0.75, 0.54],
     [33.9, -4.4, 0.8, 0.72],
   ])
-  for (const [u, v, h, width] of [
-    // The russet peak behind the trellis in A47096S and the thicket of A45568S
-    // meet here, at 5.5 m high and 2.4 m across.
-    [30.3, -30.3, 5.9, 0.64],
-    [29.8, -29.9, 4.7, 0.62],
-    [30.85, -30.6, 4.5, 0.62],
-    [30.5, -29.7, 3.8, 0.7],
-  ] as const)
-    sapling(u, v, h, width, turf(u, v) - 0.3)
+  // The russet peak behind the trellis in A47096S is the thicket of A45568S. The camera
+  // of A45568S makes it 5.8 m high and 3.8 m across, widest at two thirds of its height
+  // and dense down to the hedge.
+  tall('bronze', [
+    [30.4, -30.3, 0.8, 1.49],
+    [30.85, -30.1, 0.74, 1.36],
+    [29.9, -30.4, 0.76, 1.32],
+    [30.3, -29.75, 0.72, 1.24],
+    [31.35, -30.45, 0.78, 1.24],
+    [29.35, -30.2, 0.8, 1.22],
+    [30.6, -31, 0.8, 1.2],
+    [31, -29.6, 0.72, 0.98],
+    [29.7, -29.5, 0.74, 0.96],
+    [31.75, -30.2, 0.74, 1.06],
+    [29, -29.9, 0.74, 1.02],
+    [30.1, -30, 0.84, 1.38],
+    [30.7, -30.6, 0.84, 1.3],
+    [31.1, -30, 0.84, 1.18],
+    [29.65, -30, 0.84, 1.16],
+    [30.4, -29.4, 0.84, 1.04],
+  ])
+  // Seen from the lawn behind, they are in leaf to the ground. No plate shows that side.
+  shrubs('laurel', [28.6, -31.1], [32, -31.6], 13, { size: 0.85, depth: 0.7, uneven: 0.3, shade: 0.2 })
+  shrubs('laurel', [32.2, -30.3], [36.2, -33.2], 16, { size: 0.75, depth: 0.7, uneven: 0.3, shade: 0.15 })
   // Low and spreading, at the kerb before the hedge, and twiggy by the archer.
   shrubs('privet', [35.7, -28.1], [37, -29.4], 6, { size: 1.15, depth: 0.7, uneven: 0.2 })
-  shrubs('privet', [34.9, -8.9], [35.9, -7.4], 5, { size: 0.95, depth: 0.6, uneven: 0.25 })
+  grow('sprawl', [
+    { x: 35.5, y: turf(35.5, -7.6) - 0.02, z: -7.6, size: 0.86, height: 0.8, turn: -0.5 },
+    { x: 35.7, y: turf(35.7, -7.1) - 0.02, z: -7.1, size: 0.72, height: 0.66, turn: -0.15 },
+  ])
 }
 
 // Beside the porch of the glove pavilion: a thin feathery fir in a dark tub,
@@ -587,7 +610,7 @@ function cornerBed() {
   const [fu, fv] = [13.35, -27.35],
     y = turf(fu, fv)
   drum(fu, y, fv, 0.2, 0.42, 0x2f302f, 12, 1.12)
-  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.45, turn: 1.1 }])
+  grow('falseCypress', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.48, turn: 1.1 }])
   grow('standardRose', [
     { x: 12.95, y, z: -26.65, size: 0.62, height: 0.72, turn: 2, colour: 0xe8b8b4 },
   ])
@@ -783,6 +806,8 @@ export function lambertPlanting() {
         [18.9, -26, 0.8, 0.86],
         [19.5, -26, 0.9, 1.04],
         [20.4, -26, 0.8, 0.84],
+        [21.1, -26, 0.95, 0.96],
+        [21.9, -26.1, 0.9, 0.9],
       ])
     tall('olive', [
       [22.9, behind, 0.9, 0.8],
@@ -798,7 +823,8 @@ export function lambertPlanting() {
       [26.6, behind, 1, 0.98],
     ])
     shrubs('screen', [22.9, screen], [29.3, screen - 0.1], 12, { size: 0.98, depth: 0.3, uneven: 0.2 })
-    shrubs('screen', [23.2, -24.75], [29.3, -24.85], 9, { size: 0.68, depth: 0.12, uneven: 0.18 })
+    // A dark, glossy and even band stands a forearm above the rail.
+    shrubs('laurel', [23.2, -24.78], [29.3, -24.88], 19, { size: 0.84, depth: 0.14, uneven: 0.08 })
     if (east) {
       shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
       // Four small bushes in flower, with grass between them.

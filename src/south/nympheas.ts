@@ -195,7 +195,13 @@ export function nympheas() {
   for (const b of [0, 90, 180, 270])
     relief(
       'nym-kerb',
-      () => castStep([...rounded(kerb, top - 0.004).slice(0, 4), [ring, top - 0.002]], 40, -35.5 * rad, 71 * rad),
+      () =>
+        castStep(
+          [...rounded(kerb, top - 0.004).slice(0, 4), [ring, top - 0.002]],
+          40,
+          -35.5 * rad,
+          71 * rad,
+        ),
       ...([0, 0, 0, 1, 1, 1, 0xffffff, b] as const),
     )
   const down = floor - 0.03
@@ -266,6 +272,20 @@ export function nympheas() {
       // A slack chain closes the threshold.
       relief('nym-chain', () => painted(thresholdChain(), 0x8a7c60), 0, 0, ring, 1, 1, 1, 0xffffff)
     })
+  // The clumps in full flower beside the south-west arch and across the pool from
+  // it: salmon next to the arch, then blush white, as each was planted. A45501S, and
+  // A45520S from the road.
+  // The other plates show the rest pale yellow, with a flower here and there.
+  const salmon = [0xe0a294, 0xe8b9ac, 0xd98d80, 0xf0dcd2],
+    blush = [0xf6ece6, 0xf2ddd6, 0xf8f2ea, 0xecc4ba]
+  const inFlower: Record<string, { colours: number[]; share: number }> = {
+    '0 -2': { colours: salmon, share: 0.55 },
+    '0 -1': { colours: blush, share: 0.85 },
+    '0 0': { colours: blush, share: 0.2 },
+    '0 1': { colours: blush, share: 0.45 },
+    '2 -1': { colours: blush, share: 0.7 },
+    '3 2': { colours: blush, share: 0.15 },
+  }
   // Five trellised rose clumps in each interval, with a few before the pool.
   for (let q = 0; q < 4; q++)
     for (let i = -2; i <= 2; i++) {
@@ -294,7 +314,8 @@ export function nympheas() {
         )
         // The five nearest the camera of A45492 stand well over the wall before
         // them, the middle ones as high as those by the arches.
-        roseClump(11 * q + i + 3, 0.05, r, 0.52, 0.4, q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined)
+        const strong = q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined
+        roseClump(11 * q + i + 3, 0.05, r, inFlower[`${q} ${i}`], strong)
       })
     }
 }

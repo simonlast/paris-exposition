@@ -23,9 +23,8 @@ A slim clipped cone stands alone in each corner beside the hall. Only the left o
 ## What still differs
 
 - The glass of the doors is simpler. The photograph has bright bars that close each pane and patterned blocks round every edge.
-- A pillar of the porch opposite, built after this camera was placed, hides the left of the view.
-- The ground should be rough setts.
-- The clipped cones are lighter than the dark ones in the photograph.
+- A thin rail runs along the pavement by the right wing. Ours is thicker.
+- The trees should be dense, dark cones with round tops, and the ground rough setts.
 
 ## Must not be lost
 
@@ -34,3 +33,4 @@ A slim clipped cone stands alone in each corner beside the hall. Only the left o
 ## History
 
 - 8: First look, one of the closest matches of all.
+- 33: The camera stands before the columns of the Cour des Métiers. It stood behind one.

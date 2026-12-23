@@ -5,6 +5,7 @@ import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
 import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
+import { replaced } from './trocadero.ts'
 import { aside, changed, gone, ordinary, streets } from './streetRow.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
@@ -72,6 +73,8 @@ export function buildCity(data: ArrayBuffer): Built {
   // Put back the heights of 1925 where a photograph shows them.
   const plots = today.flatMap((p) => {
     const { x, z } = p.rings[0]
+    const mean = (v: ArrayLike<number>) => Array.from(v).reduce((a, b) => a + b, 0) / v.length
+    if (replaced(mean(x), mean(z))) return []
     const other = changed.find(
       ({ at, to }) =>
         p.detailed &&
@@ -223,7 +226,8 @@ function readCity(data: ArrayBuffer): Survey {
       corners: tops.subarray(nc, (nc += 3 * counts[2 * i])),
       faces: faces.subarray(nf, (nf += 3 * counts[2 * i + 1])),
     }
-  for (const plot of all.slice(0, houses)) if (lowHouse(plot.rings[0].x[0], plot.rings[0].z[0])) plot.eaves = 4
+  for (const plot of all.slice(0, houses))
+    if (lowHouse(plot.rings[0].x[0], plot.rings[0].z[0])) plot.eaves = 4
   return {
     plots: all.slice(0, houses + blocks).filter(({ rings: [{ x, z }] }) => !newer(x[0], z[0])),
     ground: all.slice(houses + blocks, houses + blocks + grounds).map((p) => p.rings),
@@ -373,7 +377,11 @@ function faces(plots: Plot[]) {
         [x[(i + 1) % n], z[(i + 1) % n]],
         [x[i], z[i]],
       ]
-      const sides = Array.from(side, (kind, i) => (kind ? undefined : along(...ends(i))))
+      // A corner house may already show a front on the street before this one.
+      const before = of.get(plot)?.sides
+      const sides = Array.from(side, (kind, i) =>
+        kind ? undefined : (before?.[i] ?? along(...ends(i))),
+      )
       const known = sides.find(Boolean)
       side.forEach((kind, i) => {
         const [a, b] = ends(i)

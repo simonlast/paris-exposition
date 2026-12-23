@@ -400,7 +400,13 @@
    "sculpture/colonial-strip-normal.webp",
    "sculpture/colonial-strip-shade.webp",
    "sculpture/colonial-tablet-normal.webp",
-   "sculpture/colonial-tablet-shade.webp"
+   "sculpture/colonial-tablet-shade.webp",
+   "sculpture/colonial-band-colour.webp",
+   "sculpture/colonial-band-short-colour.webp",
+   "sculpture/colonial-fret-colour.webp",
+   "sculpture/colonial-square-colour.webp",
+   "sculpture/colonial-strip-colour.webp",
+   "sculpture/colonial-tablet-colour.webp"
   ],
   "shows": "The whole court front of Colonial Art across the flower bed, with the poplars."
  },
@@ -444,7 +450,13 @@
    "sculpture/colonial-strip-normal.webp",
    "sculpture/colonial-strip-shade.webp",
    "sculpture/colonial-tablet-normal.webp",
-   "sculpture/colonial-tablet-shade.webp"
+   "sculpture/colonial-tablet-shade.webp",
+   "sculpture/colonial-band-colour.webp",
+   "sculpture/colonial-band-short-colour.webp",
+   "sculpture/colonial-fret-colour.webp",
+   "sculpture/colonial-square-colour.webp",
+   "sculpture/colonial-strip-colour.webp",
+   "sculpture/colonial-tablet-colour.webp"
   ],
   "shows": "Colonial Art from almost the same place as A46139S."
  },
@@ -459,15 +471,23 @@
    "paintings/pays-bas-west.webp"
   ]
  },
+ "A46158S": {
+  "supports": [
+   "7"
+  ],
+  "shows": "The porch and eave of the French gallery from the avenue, and through it the first court with the front of class 7, its painted panel, seats, fence and hanging board.",
+  "files": [
+   "photos/A46158S.jpg",
+   "paintings/first-court.webp"
+  ]
+ },
  "A46160": {
   "supports": [
    "8"
   ],
   "shows": "The court with Joseph Bernard’s dancers from the porch: its front, trellis piers, bench and fence, and the long porch to the north.",
   "files": [
-   "paintings/bernard-left.webp",
-   "paintings/bernard-middle.webp",
-   "paintings/bernard-right.webp",
+   "sculpture/bernard-left.bin",
    "paintings/bernard-plaque-west.webp",
    "paintings/bernard-plaque-east.webp",
    "paintings/bernard-post.webp"
@@ -1131,7 +1151,10 @@
   ],
   "shows": "The same front from the opposite wall, over the marble slabs and the beds.",
   "files": [
-   "paintings/classe-7-right.webp"
+   "sculpture/classe-seven-right-normal.webp",
+   "sculpture/classe-seven-right-shade.webp",
+   "sculpture/classe-seven-right-tone.webp",
+   "sculpture/classe-seven-right.bin"
   ]
  },
  "A47966S": {
@@ -1141,6 +1164,10 @@
   ],
   "shows": "The same view at full size: both figures on the lawn, their plinths and the reliefs.",
   "files": [
+   "sculpture/classe-seven-right-normal.webp",
+   "sculpture/classe-seven-right-shade.webp",
+   "sculpture/classe-seven-right-tone.webp",
+   "sculpture/classe-seven-right.bin",
    "sculpture/court-garland.bin",
    "sculpture/court-garland-normal.webp",
    "sculpture/court-garland-shade.webp"
@@ -1167,7 +1194,10 @@
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
-   "paintings/classe-7-left.webp",
+   "sculpture/classe-seven-left-normal.webp",
+   "sculpture/classe-seven-left-shade.webp",
+   "sculpture/classe-seven-left-tone.webp",
+   "sculpture/classe-seven-left.bin",
    "paintings/court-plaster.webp"
   ]
  },
@@ -1212,7 +1242,13 @@
    "sculpture/colonial-strip-normal.webp",
    "sculpture/colonial-strip-shade.webp",
    "sculpture/colonial-tablet-normal.webp",
-   "sculpture/colonial-tablet-shade.webp"
+   "sculpture/colonial-tablet-shade.webp",
+   "sculpture/colonial-band-colour.webp",
+   "sculpture/colonial-band-short-colour.webp",
+   "sculpture/colonial-fret-colour.webp",
+   "sculpture/colonial-square-colour.webp",
+   "sculpture/colonial-strip-colour.webp",
+   "sculpture/colonial-tablet-colour.webp"
   ],
   "shows": "A blue glazed jar on its pier, the flower bed and the west half of Colonial Art."
  },
@@ -1282,6 +1318,60 @@
    "mural-metiers",
    "mural-rue",
    "mural-transports"
+  ]
+ },
+ "bernard-danse-nantes": {
+  "type": "photograph",
+  "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "Undated photograph",
+  "archive": "Centre national des arts plastiques, FNAC 3245, in Nantes",
+  "link": "https://collection.cnap.fr/artwork/joseph-bernard-la-danse-140000000049737",
+  "licence": "Public domain",
+  "colour": false,
+  "shows": "The whole dance in one strip: musicians and children at both ends, standing women, dancers. The State ordered it for the fair. The record says it was shown in two parts in the Patio Joseph Bernard.",
+  "supports": [
+   "19",
+   "8"
+  ],
+  "files": [
+   "sculpture/bernard-round-left.bin",
+   "sculpture/bernard-round-left-normal.webp",
+   "sculpture/bernard-round-left-shade.webp",
+   "sculpture/bernard-round-middle.bin",
+   "sculpture/bernard-round-middle-normal.webp",
+   "sculpture/bernard-round-middle-shade.webp",
+   "sculpture/bernard-round-right.bin",
+   "sculpture/bernard-round-right-normal.webp",
+   "sculpture/bernard-round-right-shade.webp",
+   "sculpture/bernard-left.bin",
+   "sculpture/bernard-left-normal.webp",
+   "sculpture/bernard-left-shade.webp",
+   "sculpture/bernard-left-tone.webp",
+   "sculpture/bernard-right.bin",
+   "sculpture/bernard-right-normal.webp",
+   "sculpture/bernard-right-shade.webp",
+   "sculpture/bernard-right-tone.webp"
+  ]
+ },
+ "bernard-danse-paris": {
+  "type": "photograph",
+  "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "about 1925, photographed later",
+  "archive": "Musée d'Art moderne de Paris, AMS 20",
+  "link": "https://www.navigart.fr/mamparis/artwork/joseph-bernard-la-danse-180000000003036",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "The middle panel of the small court of the foreign sections, 207 by 451 cm: standing women, an embracing pair and dancers.",
+  "supports": [
+   "8"
+  ],
+  "files": [
+   "sculpture/bernard-middle.bin",
+   "sculpture/bernard-middle-normal.webp",
+   "sculpture/bernard-middle-shade.webp",
+   "sculpture/bernard-middle-tone.webp"
   ]
  },
  "CNAM-II-33": {
@@ -1537,6 +1627,18 @@
   "files": [
    "sculpture/africa-ape-normal.webp",
    "sculpture/africa-ape-shade.webp"
+  ]
+ },
+ "pop-00159320": {
+  "type": "photograph",
+  "title": "Cour des Métiers, porte de l’ambassade française, côté gauche",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159320",
+  "licence": "Link only",
+  "shows": "The eastern front doorway with its turrets and the low relief over the door. Too small to read its figures.",
+  "supports": [
+   "1"
   ]
  },
  "pop-00159407": {

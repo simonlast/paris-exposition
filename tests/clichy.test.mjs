@@ -89,13 +89,25 @@ test('Six risers toward the avenue, grade follows the visible treads', () => {
   }
 })
 test('Continuous foot route from the avenue, along the gallery and out onto the walk before the arcade', () => {
-  const axis = 49 // past the seated figure
+  // Between the beds, then north of the seated figure.
+  const axis = 49.4,
+    past = 170.15
   const v = { x: 39.31, z: g.entry }
   for (const [X, Z] of [
-    [axis, g.entry],
+    [46.4, g.entry],
+    [46.9, g.exit],
+    [48.45, g.exit],
+    [48.6, past],
+    [axis, past],
     [axis, g.north + 0.57],
+    [axis, past],
+    [50.02, past],
+    [50.02, 172.6],
+    [axis, 172.6],
     [axis, g.south - 0.55],
-    [axis, g.exit],
+    [axis, 172.6],
+    [50.02, 172.6],
+    [50.02, g.exit],
     [g.back - 1, g.exit],
     [g.back + 1.5, g.exit],
     [g.back + 3, g.north + 0.9],

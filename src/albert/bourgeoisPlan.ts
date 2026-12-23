@@ -25,14 +25,47 @@ export const heights = {
 } as const
 export const porch = { from: -18.4, to: -19.88, deep: 11.55, door: [10.4, 11.3] } as const
 // Roofs: the main ridge along the street, the ridge of the bay across it, and a raised stretch
-// over the upper window that shares the ridge. The far slope is in no photograph.
+// over the upper window that shares the ridge. The far side is `behind`.
 export const roof = {
   ridge: { y: 8.04, z: 12.5 },
   eave: { y: 4.87, z: 9.5 },
   raised: { y: 5.53, z: 9.4, end: -19.8 },
   end: -21.6,
   bay: { y: 8, front: 7.87, eave: 5.31, half: 1.42 },
-  back: { y: 4.45, z: 17.75 },
+} as const
+// The river side, from A45613S and A47989S. The two cameras were solved together on the plan:
+// corners agree within 4 cm, heights within 5.
+export const behind = {
+  dado: 1.73,
+  parapet: 3.52,
+  shutter: { x: [-20.4, -19.13], y: [1.08, 2.92] },
+  door: { x: [-17.8, -16.82], y: [0.06, 2.58] },
+  windows: [
+    { x: [-15.94, -14.95], y: [1.73, 2.59] },
+    { x: [-14.49, -13.56], y: [1.73, 2.59] },
+  ],
+  // Short roofs on both sides of the upper room.
+  skirts: [
+    [-21.8, -20.7],
+    [-18.45, -17.34],
+  ],
+  skirt: { y: 3.22, z: 17.93, top: 3.88 },
+  pipe: -18.08,
+  upper: {
+    west: -21.03,
+    east: -18.49,
+    sill: 4.26,
+    head: 5.4,
+    windows: [
+      [-20.56, -19.86],
+      [-19.7, -18.88],
+    ],
+    eave: { y: 5.56, z: 18.15 },
+    ridgeZ: 12.5,
+  },
+  trough: { from: -20.62, to: -18.62, y: [4.03, 4.27], deep: 0.3 },
+  // The wall and the eave of the house behind the terrace.
+  main: { wall: 15.4, eave: { y: 5.32, z: 15.8 } },
 } as const
 export const fountain = { x: -15.81, z: 4.23, basin: 1.35 }
 export const bench = { from: -14.5, to: -17.02, back: 8.12, front: 7.22 }

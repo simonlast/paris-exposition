@@ -391,7 +391,9 @@ export function vaseMetal() {
 }
 
 // ---------------------------------------------------------- floor and walls
-const stone = 0xd6ceba
+// Paler and less yellow than the walls: in A46182S its red is 1.7 times its blue where
+// the wall beside it has 2.3.
+const stone = 0xdfdacd
 function flags() {
   const tone = (x: number, _y: number, z: number) => {
     return shade(stone, 0.95 + 0.04 * (cloud(x * 5, z * 5) - 0.5))

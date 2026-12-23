@@ -6398,6 +6398,15 @@
  ],
  "A45441": [
   {
+   "name": "Brick bay and iron balcony",
+   "box": [
+    0.0,
+    0.38,
+    0.2,
+    0.92
+   ]
+  },
+  {
    "name": "Gable and oval window",
    "box": [
     0.26,
@@ -13793,6 +13802,44 @@
     0.33,
     0.74,
     0.8
+   ]
+  }
+ ],
+ "A45613S": [
+  {
+   "name": "Shutters, tiles and stable door",
+   "box": [
+    0.1,
+    0.44,
+    0.44,
+    0.82
+   ]
+  },
+  {
+   "name": "Flower box, lamps and tiled skirt",
+   "box": [
+    0.1,
+    0.2,
+    0.5,
+    0.46
+   ]
+  },
+  {
+   "name": "Brick house and curved window",
+   "box": [
+    0.44,
+    0.42,
+    0.62,
+    0.72
+   ]
+  },
+  {
+   "name": "Town hall beyond",
+   "box": [
+    0.42,
+    0.18,
+    0.72,
+    0.7
    ]
   }
  ]

@@ -28,8 +28,8 @@ const file = (a: [number, number], b: [number, number], n: number, facing: numbe
 
 export const seats: Seat[] = [
   // A45514. Two by the kerb of Vacherot's garden.
-  [-23.42, 333.7, 237, 'folded'],
-  [-23.95, 333.2, 228, 'folded'],
+  [-24.17, 333.55, 237, 'folded'],
+  [-24.7, 333.05, 228, 'folded'],
   // A45626S. Along the shrubs before the Halte-relais.
   [-151.2, -150.16, 252],
   [-150.6, -149.75, 262],
@@ -66,9 +66,11 @@ export const seats: Seat[] = [
   [-14.05, 395.6, 351, 'iron'],
   [-13.55, 395.7, 6, 'iron'],
   [-13.05, 395.55, 357, 'iron'],
-  // A45522S. Nine at the edge of the grass before Mulhouse, backs to the bed.
-  ...row([-11.6, 376.9], [-11.5, 374.5], 5, 92),
-  ...row([-11.55, 373.1], [-11.5, 371.3], 4, 88),
+  // A45522S. Nine on the sand between the kerb and the grass before Mulhouse, backs to the bed.
+  ...row([-11.55, 376.1], [-11.35, 373.7], 5, 92),
+  ...row([-11.35, 372.1], [-11.15, 370.5], 4, 88),
+  // And one by itself where the way goes up to the house.
+  [-12.5, 366, 268],
   // By L'Esprit Nouveau, in the garden view of the Fondation Le Corbusier: one
   // at the edge of the walk, two face to face past the shrubs at the far corner.
   [-151.05, -203.5, 205],
@@ -120,8 +122,15 @@ export const seats: Seat[] = [
   [38.45, 191.2, 268],
   [38.6, 192.0, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
-  ...row([51.25, 173.6], [51.25, 178.3], 7, 90),
-  ...row([51.25, 165.9], [51.25, 168.9], 4, 90),
+  ...([172.12, 172.73, 173.24, 173.93, 174.36, 174.89, 175.55].map((z, i) => [
+    51.2 + 0.03 * Math.sin(i * 2.7),
+    z,
+    90 + 7 * Math.sin(i * 1.9),
+  ]) as Seat[]),
+  ...([167.6, 168.24, 168.91, 169.81].map((z, i) => [51.22, z, 90 + 8 * Math.sin(i * 2.3)]) as Seat[]),
+  // A45532S. Two by the marble box at the foot of La Maîtrise's north column.
+  [38.5, 213.45, 315],
+  [37.75, 213.2, 280],
   // A47206S. Along the path to La Maîtrise's great stair, on both sides.
   // They stand in loose groups on the gravel, turned as people left them.
   [15.4, 224.75, 158],
@@ -185,22 +194,22 @@ export const seats: Seat[] = [
   [24.5, -107.4, 80],
   // A45594S and A45595S. Facing the French gallery along the grass, with bent
   // iron chairs at the near end, then a second knot past the portal of Nancy.
-  [34.5, 373.35, 40, 'iron'],
-  [34.55, 375.3, 72],
-  [33.98, 375.7, 96, 'arm'],
-  [33.9, 377.0, 84],
-  ...row([33.98, 378.6], [33.86, 389.9], 11, 88, [4]),
-  [34.25, 404.0, 78],
-  [34.5, 404.9, 108],
-  [34.1, 406.1, 92],
-  [34.4, 409.6, 70],
-  [34.45, 417.6, 96],
+  [34.35, 372.69, 40, 'iron'],
+  [34.33, 374.79, 72],
+  [33.84, 374.54, 96, 'arm'],
+  [33.69, 375.64, 84],
+  ...row([33.59, 378.1], [33.48, 388.0], 11, 88, [4]),
+  [33.65, 404.0, 78],
+  [33.9, 404.9, 108],
+  [33.5, 406.1, 92],
+  [33.8, 409.6, 70],
+  [33.85, 417.6, 96],
   // A45557S. Three loose ones in the foreground, and two by the shrubs.
-  [34.74, 368.03, 186, 'iron'],
-  [33.85, 365.75, 256],
-  [34.08, 368.05, 97],
-  [34.0, 355.5, 92],
-  [34.12, 354.85, 80],
+  [34.47, 368.7, 186, 'iron'],
+  [33.65, 367.11, 180],
+  [34.02, 369.15, 97],
+  [33.83, 357.9, 92],
+  [33.9, 358.5, 80],
   // A45489. Loose chairs under and before the foreign gallery. One more stood by the
   // seat on 18 June. A46163S of 31 August is clear there, and so is the walk here.
   [-41.17, 338.8, 238, 'arm'],
@@ -223,7 +232,7 @@ export const seats: Seat[] = [
   [-58.24, 275.7, 268],
   // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
   // the paving below, which A47058S and A46722S show clear.
-  [-28.2, 326.9, 176],
+  [-27.6, 327.5, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
   [155.5, -95.8, 84, 'arm'],
   [152.2, -96.05, 98, 'arm'],
@@ -245,7 +254,10 @@ export const seats: Seat[] = [
 // depth of the second file is a guess. They stand before the café of Ringuet and keep
 // clear of the avenue's trees.
 export const tables = Array.from({ length: 10 }, (_, i) => {
-  const [x, z] = [[0.9, 3, 5.2, 8.2, 10.5][i % 5] + 0.12 * Math.sin(i * 5.1), [6, 7.9][Math.floor(i / 5)] + 0.1 * Math.sin(i * 3.3)]
+  const [x, z] = [
+    [0.9, 3, 5.2, 8.2, 10.5][i % 5] + 0.12 * Math.sin(i * 5.1),
+    [6, 7.9][Math.floor(i / 5)] + 0.1 * Math.sin(i * 3.3),
+  ]
   // Along the south wall of the café, whose frame leans 6.7 degrees.
   return { x: 123.33 + 0.9932 * x + 0.1167 * z, z: -138.62 - 0.1167 * x + 0.9932 * z }
 })
@@ -304,7 +316,7 @@ export const crates: Crate[] = [
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
   // Right of the porch in A47096S and A45593S, thin and feathery. Its pair stands
   // on the small lawn, see `cornerBed` in lambert.ts.
-  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.1 },
+  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.27 },
 ]
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the
@@ -330,10 +342,11 @@ export const bellLamps = [{ x: 47.65, z: 140.07, turn: 30 }]
 export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 
 // A45525. White timber stand beyond the Italian pavilion, seen across the
-// avenue. A45534 looks past Britain at a darker one under the chestnuts.
+// avenue. A45534 looks past Britain at a darker one under the chestnuts, whose
+// width and SOUVENIRS board are in A47918S and A47919S.
 export const kiosks = [
   { x: -33.43, z: -135.95, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
-  { x: -44.1, z: -104.8, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
+  { x: -44.1, z: -103.9, facing: 92, w: 3.5, d: 2.1, h: 3.5, dark: true },
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.

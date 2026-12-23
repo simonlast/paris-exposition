@@ -81,6 +81,8 @@ export function kerbBorder(
   lawn(front / 2, middle, -front, long, 0.035)
   box((front + back) / 2, -0.1, middle, front - back, 0.15, long - 1.25, 0x33291c)
   if (!pale) boxEdge([front, ends[0]], [front, ends[1]], 0, r)
+  // Its south end runs out in grass, which hides the soil. A45522S and A45582.
+  if (pale) lawn((front + back) / 2, long - 0.05, front - back, 1.2, 0.06)
   // The paths across are a step lower than the bed.
   for (const z of pale ? ends.slice(0, 1) : ends) boxEdge([front - 0.1, z], [back, z], -0.1, r)
   const plants = {
@@ -297,7 +299,7 @@ const avenue = {
 const tallYews = [
   // Without a height it only keeps the place clear, here for the laurel.
   [358.64, 0, 0.5],
-  [371.6, 3.5, 0.58],
+  [370.6, 3.55, 0.56],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
   [428.8, 3.8, 0.55],
@@ -742,8 +744,17 @@ export function looseRow(long: number, deep: number, y: number) {
 // A clump of young roses in its own square of soil, `long` along x. Each is tied
 // to a thin stick, three rows of them, set by hand at every angle. Some have
 // grown past their stick and some have hardly started. A45492.
-// `strong` is how well the whole clump has grown, where a plate shows it.
-export function roseClump(seed: number, y: number, z: number, long = 0.52, deep = 0.4, strong?: number) {
+// `flower` puts a clump in full bloom, in the colours given. `strong` is how well
+// the whole clump has grown, where a plate shows it.
+export function roseClump(
+  seed: number,
+  y: number,
+  z: number,
+  flower?: { colours: number[]; share: number },
+  strong?: number,
+) {
+  const long = 0.52,
+    deep = 0.4
   const r = dice(seed, z)
   // No two clumps are alike: some full, some thin enough to see through, some
   // with a gap where plants failed and only their sticks stand.
@@ -753,11 +764,9 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
     gap = !strong && r() < 0.5 ? 1.2 * (r() - 0.5) : 9
   const rows = 3
   // Mostly one colour to a clump, as each was planted. A45492.
-  const kinds = [0xeee6d0, 0xe6d58c, 0xdfc870, 0xe3bfae]
-  const own = Math.floor(3 * r())
-  grow(
-    'tiedRose',
-    Array.from({ length: across * rows }, (_, i) => {
+  const kinds = flower?.colours ?? [0xeee6d0, 0xe6d58c, 0xdfc870, 0xe3bfae]
+  const own = Math.floor((kinds.length - 1) * r())
+  const plants = Array.from({ length: across * rows }, (_, i) => {
       const u = ((i % across) + 0.5 + 0.7 * (r() - 0.5)) / across - 0.5,
         v = (Math.floor(i / across) + 0.5 + 0.6 * (r() - 0.5)) / rows - 0.5
       const weak = r() < 0.12 || Math.abs(u - gap) < 0.16
@@ -770,10 +779,12 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
         height: vigour * tall,
         turn: 6.3 * r(),
         tilt: new T.Vector3(0.14 * u + 0.3 * (r() - 0.5), 1, 0.14 * v + 0.2 * (r() - 0.5)).normalize(),
-        colour: kinds[r() < 0.25 ? Math.floor(4 * r()) : own],
+        colour: kinds[r() < 0.25 ? Math.floor(kinds.length * r()) : own],
       }
-    }),
-  )
+    })
+  const full = plants.map(() => r() < (flower?.share ?? 0))
+  grow('tiedRose', plants.filter((_, i) => !full[i]))
+  grow('trussRose', plants.filter((_, i) => full[i]))
   // Crumbs and dry bits on the soil.
   grow(
     'crumbs',

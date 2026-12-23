@@ -3,6 +3,7 @@ import { waterLevel, skew, drift, railOffset } from '../bridgeSurvey.ts'
 import { halfSpan } from '../bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
+import { floorGLSL, floorUniforms } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
 // represents forward scattering by dust. Work in linear light.
@@ -73,12 +74,16 @@ float hazeDepth(vec3 offset){
   float mean=abs(a-b)<.001 ? exp(-a) : (exp(-b)-exp(-a))/(a-b);
   return length(offset)*.00022*mean;
 }
-// Fine smoke scatters blue light more than red, so far things turn blue long
-// before they turn pale. Blue over red against the sky beside each thing: in
-// A45492 1.09 on a lamp at 35 m, 1.24 at 100 m and 1.4 to 1.6 on the Invalides at
-// 650 m, in A47957S 1.0 to 1.15 on roofs and trees at 700 m. This lies between the
-// two. The sum keeps its brightness.
-const vec3 blueing=vec3(.76,1.,1.32);
+// Fine smoke scatters blue light more than red, so far things turn blue before
+// they turn pale. Blue over red against the sky beside each thing: in A45492 1.09
+// on a lamp at 35 m, 1.24 at 100 m and 1.4 to 1.6 on the Invalides at 650 m, in
+// A47957S 1.0 to 1.15 on roofs and trees at 700 m. The first plate leans blue as a
+// whole, so its near things count for little: the tint grows over the first half
+// kilometre. Below cloud the light that enters the path is grey. The sum keeps its
+// brightness.
+vec3 blueing(float metres){
+  return mix(vec3(1.),vec3(.76,1.,1.32),smoothstep(60.,650.,metres)*(1.-.75*cloudCover));
+}
 // Walkers keep the tuned air of the street. The layer takes over in the climb.
 // The veil over ground seen from above is mostly skylight: bluer and dimmer
 // than the bank of haze along the horizon.
@@ -108,7 +113,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float risen=aloft();
   depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen);
-  vec3 transmission=exp(-depth*blueing)*(1.-smoothstep(760.,1510.,metres)*low*(1.-risen));
+  vec3 transmission=exp(-depth*blueing(metres))*(1.-smoothstep(760.,1510.,metres)*low*(1.-risen));
   // Attenuation through air is unchanged. Only the light scattered into
   // the eye falls in the shadow. The diffuse share rises in cloud.
   vec3 horizon=veilLight(d);
@@ -182,10 +187,11 @@ export function airLight() {
             s.uniforms.skyAxis = { value: bounce[2] }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
+            Object.assign(s.uniforms, floorUniforms)
           }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
-            (traced ? '#define BOUNCE\n' + bounceUniforms + bounceLight : '') +
+            (traced ? '#define BOUNCE\n' + bounceUniforms + bounceLight + floorGLSL : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }
         s.vertexShader =
