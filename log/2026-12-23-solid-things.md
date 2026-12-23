@@ -23,5 +23,5 @@
 
 ## Open
 
-- Low flight, about 7 m up, drops in steps of 20 to 30 cm where the street ends above the low quay by the village (-365, -37 to -358, -22).
+- Low flight, about 7 m up, still drops in steps of about 20 cm where the street ends above the low quay by the village (-365, -37 to -358, -22). `rolling` in `src/model.ts` now takes the ground at 96 scattered points instead of 49 in rings, which took away about half of the steps. More points smooth it further but cost time in every frame.
 - What moves or opens must be named in `givesWay` in `tools/solidMap.mjs`.

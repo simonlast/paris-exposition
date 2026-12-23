@@ -1205,22 +1205,17 @@ export function footing(x: number, z: number, low = false) {
 // From the air they no longer do, or the view would jolt while passing over.
 // The ground as it matters to low flight. Terraces and platforms round off with
 // height, or every edge would jolt the eye while passing over.
+const around = Array.from({ length: 96 }, (_, i) => {
+  // A sunflower, so that a straight wall is crossed by one point at a time.
+  const r = Math.sqrt((i + 0.5) / 96),
+    a = i * 2.39996
+  return { x: r * Math.sin(a), z: r * Math.cos(a), weight: 1.15 - r }
+})
+const aroundTotal = around.reduce((sum, p) => sum + p.weight, 0)
 function rolling(x: number, z: number, reach: number) {
-  let sum = groundHeight(x, z) * 2,
-    total = 2
-  for (const [r, n] of [
-    [0.25, 6],
-    [0.5, 10],
-    [0.75, 14],
-    [1, 18],
-  ])
-    for (let i = 0; i < n; i++) {
-      const a = (i * 2 * Math.PI) / n + r
-      const weight = 1.15 - r
-      sum += weight * groundHeight(x + r * reach * Math.sin(a), z + r * reach * Math.cos(a))
-      total += weight
-    }
-  return sum / total
+  let sum = 0
+  for (const p of around) sum += p.weight * groundHeight(x + p.x * reach, z + p.z * reach)
+  return sum / aroundTotal
 }
 export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   if (low) return y + footing(x, z, true)
