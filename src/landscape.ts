@@ -15,6 +15,7 @@ import { clearStems, oldTree } from './outer/oldTree.ts'
 import { axis, frames, yard } from './south/courtSites.ts'
 import { court } from './south/gardenSites.ts'
 import { well } from './south/guevrekianPlan.ts'
+import { clichyCourt, clichyFloor } from './ground/clichyFloor.ts'
 import { lilies } from './south/sevresSites.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
@@ -135,6 +136,18 @@ function skipCity(w: number) {
 // Upper bank grain already has a warm mineral tint. Combined albedo
 // is sRGB 175/164/145 before aggregate, light and wear.
 const bankTones = 0xcdc8c1
+
+// The lower paving before Place Clichy, about the middle of its hole.
+function clichySheet() {
+  const { west, east, north, south } = clichyCourt
+  const x = (west + east) / 2,
+    z = (north + south) / 2
+  const g = new T.PlaneGeometry(east - west, south - north, 24, 75).rotateX(-Math.PI / 2)
+  const p = g.getAttribute('position')
+  for (let i = 0; i < p.count; i++) p.setY(i, clichyFloor(p.getX(i) + x, p.getZ(i) + z))
+  g.computeVertexNormals()
+  return g
+}
 
 // Carry the upper parapet around the return rather than across the exit.
 function parapet(a: number, d: number, to: number, edge: number) {
@@ -401,20 +414,37 @@ export function landscape(
         slab(-landWest, ends[0], sides[0], sides[1])
         slab(ends[1], southTurn, sides[0], sides[1])
         from = sides[1]
-        for (const { x, z, half } of [lily, court, well, { x: axis, z: frames.yard.z, half: yard.well }]) {
+        const { west, east, north, south } = clichyCourt
+        const paving = {
+          x: (west + east) / 2,
+          z: (north + south) / 2,
+          half: (east - west) / 2,
+          long: (south - north) / 2,
+        }
+        const holes: { x: number; z: number; half: number; long?: number }[] = [
+          paving,
+          lily,
+          court,
+          well,
+          { x: axis, z: frames.yard.z, half: yard.well },
+        ]
+        for (const { x, z, half, long = half } of holes) {
           const garden = new T.Vector3(x, 0, z).applyMatrix4(placement().invert()),
-            cut = half * (Math.cos(turn) + Math.sin(turn))
+            wideCut = half * Math.cos(turn) + long * Math.sin(turn),
+            cut = long * Math.cos(turn) + half * Math.sin(turn)
           slab(-landWest, southTurn, from, garden.z - cut)
-          slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
-          slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
+          slab(-landWest, garden.x - wideCut, garden.z - cut, garden.z + cut)
+          slab(garden.x + wideCut, southTurn, garden.z - cut, garden.z + cut)
           from = garden.z + cut
-          const reach = cut * (Math.cos(turn) + Math.sin(turn)) + 0.1,
+          const reach = wideCut * Math.cos(turn) + cut * Math.sin(turn) + 0.1,
+            deep = cut * Math.cos(turn) + wideCut * Math.sin(turn) + 0.1 - long,
             wide = reach - half
           group(garden.x, 0, garden.z, 5.71059, () => {
             for (const s of both) {
-              groundBox(0, -1.004, s * (half + wide / 2), 2 * reach, 1, wide, bankTones)
-              groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * half, bankTones)
+              groundBox(0, -1.004, s * (long + deep / 2), 2 * reach, 1, deep, bankTones)
+              groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * long, bankTones)
             }
+            if (long !== half) groundForm('clichy', clichySheet, bankTones)
           })
         }
         // The hole for the lily garden is eight-sided, to end under its round kerb.

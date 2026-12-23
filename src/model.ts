@@ -71,6 +71,7 @@ import { relocate, southHit } from './south/sites.ts'
 import { laliqueFloor } from './south/gardenPavilionSites.ts'
 import { hotelFloor } from './south/hotelSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { clichyFloor } from './ground/clichyFloor.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { inVitrail } from './vitrail/plan.ts'
@@ -717,7 +718,7 @@ export function groundHeight(x: number, z: number) {
   const gallery = galerieHeight(x, z)
   if (gallery > 0) return gallery
   const terrace = clichyHeight(x, z)
-  if (terrace > 0) return terrace
+  if (terrace) return terrace
   if (x > 15.3 && x < 25.3 && z > -143.7 && z < -118.7) {
     const { front, foot, tread, rise, count, stepWidth, sideWing } = belgianSteps
     const a = belgianSite.rot * rad,
@@ -776,6 +777,7 @@ export function groundHeight(x: number, z: number) {
       )
     )
   }
+  if (z > 143 && z < 218 && x > 22) return clichyFloor(x, z)
   const edge = Math.max(
     0,
     Math.min(
