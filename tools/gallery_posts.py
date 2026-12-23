@@ -8,7 +8,7 @@ sawn one after another from a block, so the same cloud comes back in the length
 below it, and that repeat is real.
 
 A face is about 47 plate pixels wide, one to 9 mm. The grain of the plate is
-averaged out; nothing is drawn in. The speckle finer than that is from the same
+averaged out. The threads between the drifts are laid by marble_threads.py. The speckle finer than that is from the same
 gallery's posts in the Rijksmuseum's night print, where a face is 104 pixels wide
 but the clouds are too flat to see. A folding chair hides the foot of the third
 post, so its last length is that of the first, turned over.
@@ -19,6 +19,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from marble_threads import threads
 
 plate = cv2.imread(sys.argv[1])
 assert plate.shape[:2] == (1484, 2000), plate.shape
@@ -95,6 +96,8 @@ g = g + np.concatenate([a, b, a[::-1, ::-1]], 1) * .8
 t = np.clip(np.exp(g * .9), .2, 1.12)[..., None]
 shade = np.clip((t - .35) / .65, 0, 1)
 stone = t * (np.float32([.755, .745, .735]) * (1 - shade) + np.float32([.69, .73, .755]) * shade)
+rows = np.cumsum([0] + [round(q * metre) for q in heights])
+stone = threads(stone, metre, [(c * W, c * W + W, a, b) for c in range(3) for a, b in zip(rows, rows[1:])], soft=1.0)
 out = Path(__file__).resolve().parent.parent / 'public/paintings/gallery-posts.webp'
-cv2.imwrite(str(out), (screen(stone) * 255 + .5).astype('u1'), [cv2.IMWRITE_WEBP_QUALITY, 90])
+cv2.imwrite(str(out), (screen(stone) * 255 + .5).astype('u1'), [cv2.IMWRITE_WEBP_QUALITY, 82])
 print(stone.shape)

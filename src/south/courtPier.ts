@@ -64,6 +64,26 @@ const carved = (x: number, y: number) => {
     99
   )
 }
+function lining() {
+  const [w, y, t, topped] = opening
+  const line: [number, number][] = [
+    [w, base],
+    [w, y],
+    [t, topped],
+    [-t, topped],
+    [-w, y],
+    [-w, base],
+  ]
+  return line.slice(1).map((b, i) => {
+    const a = line[i]
+    return sheet(
+      1,
+      1,
+      (u, v) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, u ? 0.01 : front],
+      () => low,
+    )
+  })
+}
 export function pier() {
   // Plain border, two fine grooves, then the carving.
   const edge = (x: number, y: number) => Math.min(side - Math.abs(x), head - 0.1 - y)
@@ -119,6 +139,9 @@ export function pier() {
       slab(s * 1.02, base, 0.13, 0.055, 4.4, 0.3, stone),
       slab(s * 1.02, floor, 0.13, 0.04, base - floor, 0.28, low),
     ]),
+    // Cheeks and head of the niche, 36 cm deep. A47125S shows its left side and its head in
+    // shade and the back in light.
+    ...lining(),
     // The pillar of the bronze on a low step with cut corners.
     slab(0, floor + 0.1, 0.35, 0.5, 2.69 - floor - 0.1, 0.44, stone),
     (() => {

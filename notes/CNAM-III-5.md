@@ -16,6 +16,8 @@ It is the last gateway of the east side. Taken for the first one from the river,
 
 The low fence and the stall for postcards stand on the pavement again, as in the photographs.
 
+The sharper print also shows what stands round the camera: two cedars on the lawn, and boxes clipped into turned shapes behind a wooden fence. They are there since release 41.
+
 ## What still differs
 
 - The near arm of the last woman in the relief stops at the sleeve, as far as this one plate shows it.
