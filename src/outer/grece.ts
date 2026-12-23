@@ -482,10 +482,10 @@ function parapets(f: Form) {
 // The outer stair and its cheeks of bare cement.
 function steps(f: Form) {
   const { l, r, outer, foot: z0, turn, top, round } = stair
-  round.at.forEach(([cx, cz, q], i) => {
+  round.at.forEach(([cx, cz, q, near], i) => {
     const y = (i + 1) * round.rise
     // Half rounds with a rubbed nosing, closed at the back by the first straight step.
-    const at = (u: number, rad: number, h: number): XYZ => [cx - rad * Math.cos(Math.PI * (1 - u)), h, cz - rad * Math.sin(Math.PI * (1 - u))]
+    const at = (u: number, rad: number, h: number): XYZ => [cx - rad * Math.cos(Math.PI * (1 - u)) * (u < 0.5 ? near / q : 1), h, cz - rad * Math.sin(Math.PI * (1 - u))]
     const around = Math.round((Math.PI * q) / 0.022)
     // Rubbed deeper in some places than in others.
     const rub = (u: number) => 0.012 + 0.016 * noise(u * q * 14 + 9 * i, 4)
@@ -546,7 +546,8 @@ function buttress(f: Form) {
   // The corner by the steps leans out a little too.
   const end = (h: number) => -9.94 - 0.04 * Math.min(1, h / 1.4)
   const n = end(0.6),
-    w = 10.9
+    // Twice as thick as the wall behind it.
+    w = 10.66
   const at = (t: number) => {
     const i = Math.min(rows.length - 2, Math.floor(t))
     const [p, a, b, q] = [rows[Math.max(0, i - 1)], rows[i], rows[i + 1], rows[Math.min(rows.length - 1, i + 2)]]

@@ -49,8 +49,8 @@ export function trodden(u: number, y: number, riser: boolean, up = 0.5): Tint {
   const broad = cloud(u * 2.2 + 8, y * 2.2 + 4),
     small = cloud(u * 8, y * 8 + 3)
   const tongue = cloud(u * 9 + 31, y * 1.5)
-  const bare = smooth(0.49, 0.515, 0.62 * broad + 0.28 * small + 0.1 * (1 - up) + 0.06 - 0.5 * smooth(0.5, 0.62, tongue) * smooth(0.25, 1, up))
-  const k = riser ? 0.74 + 0.42 * bare - 0.14 * smooth(0.45, 0.65, small) : 1.22 - 0.3 * smooth(0.4, 0.7, broad) - 0.12 * small
+  const bare = smooth(0.49, 0.515, 0.62 * broad + 0.28 * small + 0.1 * (1 - up) + 0.035 - 0.5 * smooth(0.5, 0.62, tongue) * smooth(0.25, 1, up))
+  const k = riser ? 0.55 + 0.62 * bare - 0.12 * smooth(0.45, 0.65, small) : 1.22 - 0.3 * smooth(0.4, 0.7, broad) - 0.12 * small
   return [k, k * 0.985, k * (riser ? 0.95 : 0.97)]
 }
 

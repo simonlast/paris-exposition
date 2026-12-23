@@ -31,8 +31,9 @@ export const stair = {
   foot: -9.95,
   turn: -8.5,
   top: 2.1,
-  // The three rounded steps, none quite on the middle of the next.
-  round: { rise: 0.17, at: [[10.24, -9.751, 1.51], [10.31, -9.924, 1.035], [10.15, -9.815, 0.783]] as const },
+  // The three rounded steps, none quite on the middle of the next: middle, radius, and the
+  // shorter reach towards the cheek.
+  round: { rise: 0.17, at: [[10.24, -9.751, 1.51, 1.08], [10.31, -9.924, 1.035, 0.66], [10.15, -9.815, 0.783, 0.56]] as const },
 }
 // Risers of the two flights.
 export const first = 9
@@ -41,7 +42,7 @@ export const pool = { l: -1.55, r: -0.05, n: -3.25, s: -1.07, rim: 0.37 }
 export function greceLevel(x: number, z: number) {
   const { l, r, foot, turn, top, round } = stair
   if (z <= foot && z > foot - 1.5) {
-    const n = round.at.filter(([a, b, q]) => Math.hypot(x - a, z - b) < q).length
+    const n = round.at.filter(([a, b, q, near]) => Math.hypot(((x - a) * q) / (x > a ? near : q), z - b) < q).length
     if (n) return n * round.rise
   }
   if (x > l - 0.1 && x < r && z > foot && z < notch.z) {
