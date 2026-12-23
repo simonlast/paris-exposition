@@ -215,12 +215,13 @@ function windows() {
     top = high * (1 - sill)
   backedPane(0, y0, glass, w, high * sill, 0.03, blue)
   backedPane(0, y0 + high * sill, glass - 0.12, w, top, 0.03, 0x15140f)
-  // Pale curtains at both sides and across the head, in folds.
+  // Pale curtains at both sides and across the head, in folds. Both photographs show the room
+  // dark between them, from 15 to 80 percent of the width, under a straight hem.
   for (let i = 0; i < 44; i++) {
     const u = ((i + 0.5) / 44 - 0.5) * w,
-      side = i < 8 || i > 30
+      side = i < 7 || i > 34
     const fold = 0.5 + 0.5 * Math.sin(i * 2.1) * Math.cos(i * 0.73)
-    const length = side ? top : top * (0.4 + 0.012 * Math.sin(i * 1.7))
+    const length = side ? top : top * 0.32
     const tone = new T.Color(0xbdb7ab).multiplyScalar(0.62 + 0.38 * fold).getHex(T.SRGBColorSpace)
     box(u, y0 + high - length, glass - 0.075 + 0.02 * fold, w / 44 + 0.002, length, 0.025, tone)
   }
