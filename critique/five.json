@@ -1630,5 +1630,17 @@
         "first": "The piers burn to one blank white sheet"
       }
     }
+  },
+  "release-42": {
+    "photo": {
+      "A45520S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "Children like moulded dolls and repeated worm veins"
+      }
+    }
   }
 }
