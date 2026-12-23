@@ -80,6 +80,7 @@ import { artAlsace, artAlsaceGarden } from '../outer/artAlsace.ts'
 import { espritGrounds } from '../outer/espritGarden.ts'
 import { petitFront } from '../petit/front.ts'
 import { site as petitSite } from '../petit/plan.ts'
+import { petitBack, petitCorner, petitRound, petitSide } from '../petit/sides.ts'
 import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
@@ -207,6 +208,9 @@ export const coursForms = {
   "Porte d'Orsay": () => porteOrsay(),
   // Beyond the main gate, see src/petit.
   'Petit Palais front': petitFront,
+  'Petit Palais side': petitSide,
+  'Petit Palais drum': petitCorner,
+  'Petit Palais back': petitBack,
   // The street gates of the esplanade, see src/gates.
   'Porte Université-Constantine': () => porteConstantine(),
   'Porte Université-Fabert': () => porteFabert(),
@@ -374,6 +378,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       .makeRotationY(-petitSite.bearing * rad)
       .setPosition(petitSite.x, 0, petitSite.z),
   )
+  for (const { name, x, z, turn } of petitRound)
+    add(name, new T.Matrix4().makeRotationY(turn * rad).setPosition(x, 0, z))
   for (const name of ['Autriche roof', 'Autriche hall', 'Autriche velum', 'Autriche wares', 'Autriche reception', 'Autriche show', 'Autriche show wares', 'Autriche paper sky'] as const) add(name, outerFrames.Autriche())
   for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
     add(name, britishFrame())
