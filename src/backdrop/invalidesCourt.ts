@@ -9,7 +9,6 @@ import { Finish, type Mass } from './mass.ts'
 // it is written down, and the other half mirrors it about `axis`.
 const stone = 0x767064,
   pale = 0x89837a,
-  turf = 0x4a4c34,
   iron = 0x25282a,
   gun = 0x3f463d,
   yew = 0x26301d
@@ -91,6 +90,8 @@ export function courtGround() {
   for (let x = west + 2.5; x < east; x += 2.5) xs.push(x)
   xs.push(axis - 41.7 - 0.01, axis - 41.7, axis + 41.7, axis + 41.7 + 0.01, east)
   xs.sort((a, b) => a - b)
+  // Grass on the floor of the moat. It runs on out of sight below the court.
+  grid([-112.8, 109.2].map((x) => [606.9, 742].map((z): Vector3Tuple => [x, bed, z])))
   grid(
     xs.map((x) => {
       const near = edge(x)
@@ -492,14 +493,6 @@ function lamp(m: Mass, x: number, z: number, high: number) {
 
 export function forecourt(m: Mass) {
   m.at(gate.x, gate.y, gate.z, 180, () => ironGate(m))
-  m.quad(
-    [-112.8, bed, 742],
-    [109.2, bed, 742],
-    [109.2, bed, 606.9],
-    [-112.8, bed, 606.9],
-    turf,
-    Finish.iron,
-  )
   for (const s of [-1, 1]) {
     const put = (x: number) => (s < 0 ? x : 2 * axis - x),
       at = ([x, z]: Point): Point => [put(x), z],
