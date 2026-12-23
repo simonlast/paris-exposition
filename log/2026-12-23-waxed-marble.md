@@ -16,11 +16,17 @@ The arcade of A45557S is the test place for making one spot look truly real. Thi
 ## Did not work
 
 - A hard threshold for the pale pieces: two flat tones, like camouflage.
+- Letting the middle tones of the picture turn pale: big flakes, red-brown from afar. Only its brightest spots are pale now, and the scan adds the finest.
+- Choosing the plinth by its height in the shader: a ruler-sharp line across the stone, which a judge took for a wrong shadow. It is chosen by its place in the picture now.
 - A bevel on a frame whose opening runs down to the floor: three.js fills the opening. Only windows have it.
 
 ## Inferred
 
 - The fine flecks, the dust and the roundness of the edges.
+
+## Judged
+
+First joined version (f9c2d2d90) by a blind judge: new in A45557S, at the pillar and looking out, old at the wall (the line above) and at the chair (dark patches in the gravel). The whole stayed at 2.5 for both. The growth on the roof edge and the flat light were named first.
 
 ## Open
 
