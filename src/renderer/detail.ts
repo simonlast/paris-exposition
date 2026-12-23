@@ -170,6 +170,9 @@ const bulb = new T.OctahedronGeometry()
 const levels = new WeakMap<T.BufferGeometry, ReturnType<typeof reduceGrid>>()
 function lower(g: T.BufferGeometry, tiny: boolean) {
   if (tiny) return { coarse: bulb, delta: new T.Vector3(0.45, 0.45, 0.45), step: 1 }
+  // A casting that brings its own simpler shape.
+  const own = g.userData.coarse as { shape: T.BufferGeometry; off: number } | undefined
+  if (own) return { coarse: own.shape, delta: new T.Vector3(0, own.off, 0), step: 1 }
   if (
     !(g instanceof T.PlaneGeometry) ||
     g.parameters.widthSegments < 64 ||

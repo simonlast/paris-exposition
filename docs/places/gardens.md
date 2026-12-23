@@ -41,7 +41,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - The Ganterie's plaster is the `coat` finish in `src/finishes.ts`, named by its four colours. Vertex paint with zero alpha gets the same clean white (`src/gantTile.ts`).
 - `simplify()` in `src/renderer/tiers.ts` thins loose parts at random, which tears a cut face open far away. Such a template hands in its own distance shapes with `keepTiers`. They fit one size only: place it at any other scale and they are dropped without a word.
 
-- The scrolls of the gallery's fascia live in `src/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the far bays will not match the near ones.
+- The scrolls of the gallery's fascia live in `src/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the paint will not match the carving. The drawing alone is used beyond 75 m only; nearer, every bead and leaf is solid.
 - The gallery's lacquer is any shape named `glazed lacquer`: its vertex paint is the strength of a dark mirror, so keep it a neutral grey. A cool one turns navy under the sky.
 - Solve a camera here with something on the ground as well as the building. A47095 was 45 cm too low until the kerb arc from the aerial (centre 20.3, 267.3, radius 21.7) went into the fit.
 - Count the piers of the arcade twice before you fit a camera to them. They are all alike, and A47095 was once solved one bay off, which hid that La Maîtrise stood 2.89 m too far south.
