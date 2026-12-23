@@ -18,6 +18,8 @@
 - The first view and the comparison of all shapes were right, and still the picture went black on going to a statue from the entrance. Joining takes a mesh out of the scene. When the pictures of a statue arrived, `addLevel` put its close-up shape back, and it was drawn with empty lists. The set now only chooses it. Go somewhere before you trust a change here. If an empty list is ever drawn, the console says how long it was, which told this one apart from the meadow we first suspected.
 - Leaving out every list that was neither read, cut nor drawn while the build looked. Meadow grass joins the scene only when somebody comes near, and says so in `scene.userData.later`. The build listens to that now.
 
+With two of the six files refused, 319 shapes and the statues, the page made those shapes itself and joined them. Joining then began at 53 instead of 24 seconds.
+
 ## Open
 
 - The times on the Mac mini.
