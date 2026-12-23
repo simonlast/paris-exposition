@@ -4,7 +4,7 @@ The earlier [control](M47-optics.md) exposed a problem with a convincing fixed i
 
 ## What the photographs establish
 
-The visible cuts in [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg) consistently show pale flutes on a darker field. Both photographs helped fit the geometry. They have almost coincident viewpoints and differing exposures, so neither one validates movement. They cannot tell us how much light passed through the window, which glass was used or whether there was a backing. In this model a solid wall lies immediately behind the sheet. A ray through that wall into an open sky would be misleading.
+The visible cuts in [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../research/photographs/full/A47153S.jpg) consistently show pale flutes on a darker field. Both photographs helped fit the geometry. They have almost coincident viewpoints and differing exposures, so neither one validates movement. They cannot tell us how much light passed through the window, which glass was used or whether there was a backing. In this model a solid wall lies immediately behind the sheet. A ray through that wall into an open sky would be misleading.
 
 ## Interpretation and alternatives
 

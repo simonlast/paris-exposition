@@ -83,8 +83,9 @@
   "supports": [
    "61"
   ],
-  "shows": "Delza’s round sign, recessed door and bowed window.",
+  "shows": "Delza’s round sign, recessed door and bowed window. Across the street, the fronts of GIMEL, L. Duranton and a white one with small panes.",
   "files": [
+   "src/gimel.webp",
    "src/soffitPaint.webp",
    "src/soffitRelief.json"
   ]
@@ -171,6 +172,76 @@
   "link": "http://1925paris.blogspot.com/2012/06/pont-alexandre-iii-rue-des-boutiques.html",
   "licence": "Link only",
   "shows": "Postcard of the western row seen from the avenue: GIMEL (12), Duranton Fils (10), Fourrures MAX (8) and the northern arch.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN023": {
+  "type": "photograph",
+  "title": "Shop figure with a painted face",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN023-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN024": {
+  "type": "photograph",
+  "title": "Shop figure, second view",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN024-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN030": {
+  "type": "photograph",
+  "title": "Shop figure with waved hair",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN030-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN036": {
+  "type": "photograph",
+  "title": "Siégel figure, \"peau de pêche\"",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN036-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN044": {
+  "type": "photograph",
+  "title": "Siégel head with a hat by Suzy",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN044-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
   "supports": [
    "61"
   ]
@@ -418,6 +489,19 @@
   ],
   "licence": "Link only"
  },
+ "loc-yvon-pont-alexandre": {
+  "type": "photograph",
+  "title": "Paris en flânant. Motifs d'architecture décorant l'entrée du Pont Alexandre III",
+  "maker": "Yvon",
+  "date": "about 1920",
+  "archive": "Library of Congress",
+  "link": "https://www.loc.gov/item/2025708692/",
+  "licence": "Link only",
+  "shows": "Both pylons at one end of the bridge against the light, with lions, urns, obelisk and lamps.",
+  "supports": [
+   "view-river"
+  ]
+ },
  "MAD-Acropole": {
   "supports": [
    "61"
@@ -604,6 +688,28 @@
   ],
   "files": [
    "src/simultane.webp"
+  ]
+ },
+ "panoramax-pont-alexandre-pylons": {
+  "type": "photograph",
+  "title": "The pylons of the Pont Alexandre III today",
+  "maker": "Immergis for the City of Paris",
+  "date": "7 November 2024",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=0aefc123-8781-499f-a638-2d5396671289",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "Two sides of the north-east pylon, with the carved trophies between the columns and the ship's prow on the pedestal.",
+  "supports": [
+   "view-river"
+  ],
+  "files": [
+   "sculpture/pylon-trophy.bin",
+   "sculpture/pylon-trophy-normal.webp",
+   "sculpture/pylon-trophy-shade.webp",
+   "sculpture/pylon-prow.bin",
+   "sculpture/pylon-prow-normal.webp",
+   "sculpture/pylon-prow-shade.webp"
   ]
  },
  "PC26": {

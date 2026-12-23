@@ -41,6 +41,10 @@ of the east parapet runs from (-160.1, -200.2) to (-161.1, -214.3). A-144.25 of 
 - Colours: Le Corbusier's caption in the Almanach d'un Esprit Nouveau. The lettered field follows Bologna, its shading
   the photographs of 1925.
 - Inferred: heights of the trees, the shrubs beyond those in the pictures, and the wall behind the old tree's crown.
+- The diorama hall follows plate VII: straight sides 10.9 m apart, two arcs with 2.7 m of swell, 18 m in all. The camera of
+  II-65 puts its south-west corner at 0.057 of the width (plate 0.058) and the first rib, at x -2.7, at 0.195 (plate 0.195).
+- Also measured with that camera: beam from the column to the west wall, 6.7 to 7.2 m high, and the bare trunk, 0.62 m thick
+  to 4.5 m, forking at 5.9 m. Plate VII sets the house itself 2 m east and 4 m south of ours; the air view decides.
 - Missing: the statue by Lipchitz on the plinth, and Le Corbusier's still life in the living room.
 
 ## Porte d'Orsay, Louis-Hippolyte Boileau

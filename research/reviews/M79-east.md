@@ -10,7 +10,7 @@ The tall wall shows a shell at (1940–1984,1090–1139) and dots below a broken
 
 ## Measurement
 
-Coordinates are native pixels on A47152S. To sample [A47153S](../../public/photos/full/A47153S.jpg) add (−6,4) on the salon, (−7,4) on the nearer wall and (−9,4) on the high field. Subtract Gaussian smooths at 0.86 and 6 px on the padded luminance patches and clip the difference to ±18 levels. The two correlation columns compare each rendering with both scans. Both informed the drawing. They give little independent depth information.
+Coordinates are native pixels on A47152S. To sample [A47153S](../../research/photographs/full/A47153S.jpg) add (−6,4) on the salon, (−7,4) on the nearer wall and (−9,4) on the high field. Subtract Gaussian smooths at 0.86 and 6 px on the padded luminance patches and clip the difference to ±18 levels. The two correlation columns compare each rendering with both scans. Both informed the drawing. They give little independent depth information.
 
 | Region and half-open bounds | Before | Revised | SD on film | Revised SD |
 |---|---:|---:|---:|---:|

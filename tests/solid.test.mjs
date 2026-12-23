@@ -187,7 +187,10 @@ test('no monument shows the back of a wall or roof', async () => {
     const faults = []
     for (const name of Object.keys(monuments)) {
       // Small carving has no back, so look at it on the wall that carries it.
-      const wall = name.endsWith(' carving') ? raiseMonument(name.replace(' carving', '')) : undefined
+      // The Palais d'Antin is the garden end of the Grand Palais.
+      const bearer = name.replace(' carving', '')
+      const wall =
+        bearer === name ? undefined : raiseMonument(monuments[bearer] ? bearer : 'Grand Palais')
       let shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
       // Its walls are built stone by stone in src/petit. The roofs stand on them.
       if (name === 'Petit Palais') shape = joined(shape, await petitWalls(server))

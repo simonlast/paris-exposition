@@ -18,7 +18,15 @@ Then a fresh critic on A45571X:
 - **Chairs** paler in slat and iron, everywhere they stand. **Lamps** under the beams small and dark, with a wire between them. **Slabs** greyer.
 - **The mast** behind La Maîtrise is out. A47099 looks straight at its place and shows open ground.
 
+Then the corner of A45499S, laid beside the scene with a grid of 100 pixels, and A45590 and A45568S beside it:
+
+- **The upper steps of the roof** were the ground plan drawn a little smaller. In the plate their cut corners measure 285 and 135 pixels against 478 below. An outline moved in evenly by 1.45 and 2.75 m gives just that. They end at 5.63 and 6.28 m.
+- **The gilded pillars** have cut western corners, 28 cm, and are 7 and 6.8 m high, not 6.72 and 5.95. Three plates agree. The screen on the roof then stands clear in A45571X as well. The gold is duller, and dark strokes run down it.
+- **The windows** reach 13 cm higher, to 3.4 m, and the cornice is one smooth curve of 12 cm. It was twelve thin courses that showed as ribs.
+- A grid over the plate and the scene at the same crop finds such errors faster than looking.
+
 ## Did not work
 
+- A new camera for A45499S, fitted on near things only. Fitting it on the bridge's surveyed pylon did work: see 2026-12-23-place-clichy-camera-on-the-pylon.md.
 - The crystal still shows through the screen in A45571X, where the plate has none. Its place comes from A45499S and A45590.
 - The scene is warmer than the plate, which is blue all over. A45572S shows the band in cream and buff.

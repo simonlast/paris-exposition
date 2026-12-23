@@ -69,7 +69,31 @@ export function front(f: Form) {
   back(f)
 }
 
-// White brick at the foot, and the black beam with its slanting underside.
+// Bare bricks at the foot: from, to, courses.
+const worn = {
+  east: [
+    [0.76, 0.87, 2],
+    [0.87, 1.09, 4],
+    [1.09, 1.31, 3],
+    [1.31, 1.42, 2],
+    [1.42, 2.02, 1],
+    [3.5, 3.72, 1],
+    [3.72, 4.16, 2],
+    [4.16, 4.38, 4],
+    [4.38, 4.49, 3],
+    [4.49, 4.93, 1],
+  ],
+  south: [
+    [0.88, 0.99, 2],
+    [0.99, 1.21, 4],
+    [1.21, 1.43, 3],
+    [1.43, 1.76, 1],
+    [2.2, 3.08, 1],
+    [3.08, 3.3, 3],
+    [3.3, 3.41, 2],
+  ],
+} as const
+// Whitened brick at the foot, grey with dust, and the black beam with its slanting underside.
 function base(w: Wall, side: Side) {
   const { f, way } = w
   const [low, top] = heights.beam
@@ -85,14 +109,25 @@ function base(w: Wall, side: Side) {
       from === 0 ? 0.2 : from,
       to === side.long && way < 0 ? to : to - (to > 5 ? 0.46 : 0.28),
     ]
-    f.use('brick', brick)
-    block(w, l, r, -0.1, heights.plinth + 0.02, -0.5, -0.2, 0)
-    // Cement washes over the lowest courses, with a ragged edge.
+    f.use('brick', 0x9d9c98)
+    // Clear of the back of the cement coat, which lies at -0.2.
+    block(w, l, r, -0.1, heights.plinth + 0.02, -0.5, -0.193, 0)
+    // Cement covers the foot. Where it has come off, it broke along the joints of the bricks
+    // (A45698S, both fronts).
     f.use('stucco', cream, 0.95)
-    const wash: P[] = [[l, -0.1]]
-    for (let d = l; d < r; d += 0.13)
-      wash.push([Math.min(r, d), 0.27 + 0.09 * Math.sin(d * 2.3 + way) + 0.03 * f.random()])
-    wash.push([r, 0.2], [r, -0.1])
+    const start = from === 0 ? l - 0.012 : l
+    const full = heights.plinth + 0.015
+    const wash: P[] = [[start, -0.1]]
+    let open = start
+    for (const [a, b, rows] of worn[way > 0 ? 'east' : 'south']) {
+      if (a < l || b > r) continue
+      const y = full - rows * 0.067
+      // Bare patches that touch are one gap, or a hair of cement stands between them.
+      if (a > open + 0.001) wash.push([open, full], [a, full])
+      wash.push([a, y + 0.008 * f.random()], [b, y - 0.008 * f.random()])
+      open = b
+    }
+    wash.push([open, full], [r, full], [r, -0.1])
     f.slab(line(way, wash), -0.2, 0.012)
     f.use('oak', black)
     block(
@@ -105,20 +140,23 @@ function base(w: Wall, side: Side) {
       0.012,
       0.012,
     )
-    const cut = from === 0 ? 0.19 : 0
+    const cut = from === 0
+    // The underside runs on into the bricks. Stopped at their face, it let light through.
+    const inner = 0.23
+    const plinth = heights.plinth - ((low + 0.01 - heights.plinth) * 0.04) / 0.2015
     sheet(
       w,
-      [from + cut, heights.plinth, -0.19],
-      [r, heights.plinth, -0.19],
+      [from + (cut ? inner : 0), plinth, -inner],
+      [r, plinth, -inner],
       [to, low + 0.01, 0.0115],
-      [from - (cut ? 0.008 : 0), low + 0.01, 0.0115],
+      [from - (cut ? 0.0115 : 0), low + 0.01, 0.0115],
     )
     // The slanting end beside the steps.
     if (way > 0) {
       const [e, k, o] = from === 0 ? [to, r, 1] : [from, from, -1]
       const [p, q, t]: XYZ[] = [
         [e, low + 0.01, 0.0115],
-        [k, heights.plinth, -0.19],
+        [k, plinth, -inner],
         [e, low, -0.3],
       ]
       if (o > 0) f.tri(q, t, p)
@@ -346,7 +384,7 @@ function crown(f: Form) {
     const outer = smooth(gable.outer.slice(1, -1), 2, true)
     const inner = smooth(gable.inner, 2, true)
     f.use('stucco', cream, 1.02)
-    const n = 44
+    const n = 110
     // Both edges are cut into as many parts, so that the band has even strips.
     const even = (points: readonly (readonly number[])[]) => {
       const run = [0]
@@ -422,9 +460,9 @@ function crown(f: Form) {
     ])
       f.bar([p[0], p[1] - 0.01, p[2] - 0.02], [q[0], q[1] - 0.01, q[2] - 0.02], 0.05, 0.02)
     // A ball of thick glass lies among the flowers.
-    f.use('glaze', 0x6f8078)
-    const [gy, gr] = [3.6, 0.235]
-    f.at(3.13, 0, 0.26, 0, () =>
+    f.use('pane', 0xb9c4bd)
+    const [gy, gr] = [3.45, 0.225]
+    f.at(2.98, 0, 0.17, 0, () =>
       f.lathe(
         0,
         0,
@@ -436,11 +474,11 @@ function crown(f: Form) {
       ),
     )
     f.lathe(
-      3.13,
-      0.26,
+      2.98,
+      0.17,
       [
-        [3.2, 0.05],
-        [3.5, 0.05],
+        [3.16, 0.05],
+        [3.25, 0.05],
       ],
       10,
     )
@@ -448,7 +486,7 @@ function crown(f: Form) {
     const lip = even(inner)
     const count = 25
     for (let i = 0; i < count; i++) {
-      const k = 2 + ((n - 4) * i) / (count - 1)
+      const k = 5 + ((n - 10) * i) / (count - 1)
       const j = Math.min(n - 1, Math.floor(k)),
         t = k - j
       const [p, q] = [lip[j], lip[j + 1]]
@@ -469,7 +507,7 @@ function bulbAt(f: Form, nx: number, ny: number) {
     r * Math.sin(a),
   ]
   const turn = (rows: readonly P[]) => {
-    const n = 8
+    const n = 12
     for (let j = 1; j < rows.length; j++)
       for (let i = 0; i < n; i++) {
         const [a, b] = [(i / n) * 2 * Math.PI, ((i + 1) / n) * 2 * Math.PI]

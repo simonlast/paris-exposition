@@ -105,7 +105,8 @@ const pearl = 0x7d8081,
   slate = 0x37333a
 export const pieces = {
   river: [
-    slab(boards.river, 0.848, 1.577, 2.05, 3.58, pearl),
+    // Clearly darker than the wall beside it in the plate.
+    slab(boards.river, 0.848, 1.577, 2.05, 3.58, 0x565a5d),
     slab(boards.river, 0.719, 0.848, 0.4, 3.58, 0x4c494c),
   ],
   avenue: [

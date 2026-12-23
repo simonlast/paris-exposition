@@ -162,9 +162,22 @@ const colour = `
     // The cornice keeps rain off but holds a broad shadow.
     tint*=1.-.42*smoothstep(eaves-1.15,eaves-.5,y);
   } else if(kind==float(${Part.party})) {
-    // Blind party wall in rendered rubble, with old flues showing through.
-    tint=lime*vec3(.86,.84,.82)*(.75+.35*noise2(vec2(u*.8,y*.22)+seed*9.));
-    tint*=1.-.22*train(u/1.7+hash1(seed),.0,.16,du/1.7);
+    // Blind party wall in rendered rubble: plaster of two or three campaigns, runs of
+    // rain from the top, and soot that comes through where the flues climb inside.
+    float broad=noise2(vec2(u*.23,y*.16)+seed*9.), rough=noise2(vec2(u*1.6,y*1.1)+seed*5.), sand=noise2(vec2(u*7.,y*6.));
+    float seen=1.-smoothstep(.04,.2,max(du,dy));
+    tint=lime*vec3(.8,.775,.74)*(.66+.34*broad+.2*rough+.12*seen*(sand-.5));
+    float coat=smoothstep(.56,.56+.06+dy*.3,broad+.16*rough);
+    tint*=mix(vec3(1.),vec3(.84,.85,.87),coat);
+    float sway=.35*(noise2(vec2(y*.17,seed*61.))-.5);
+    for(float k=0.;k<2.;k++) {
+      float lane=(u+sway)/1.9+.5*k+seed*13., own=hash2(vec2(floor(lane)+31.*k,seed*47.));
+      float half_=.05+.07*fract(own*7.3), mid=.3+.4*fract(own*3.7);
+      float line=smoothstep(half_+.05+du*.6,half_*.5,abs(fract(lane)-mid));
+      tint*=1.-(.12+.34*fract(own*17.))*step(.52,own)*line*(.55+.45*smoothstep(eaves-9.,eaves+2.,y))*(.7+.5*rough);
+    }
+    tint*=1.-.3*smoothstep(.5,.8,noise2(vec2(u*2.3,y*.12)+seed*3.))*smoothstep(eaves-7.,eaves+1.,y);
+    tint*=1.-.3*(1.-smoothstep(0.,2.4,y+1.5*rough));
   } else if(kind==float(${Part.slate})) {
     float course=train(y/.24,0.,.12,dy/.24);
     tint=mix(vec3(.060,.066,.078),vec3(.105,.112,.122),hash1(seed*7.7))*(.78+.4*grime)*(1.-.3*course);

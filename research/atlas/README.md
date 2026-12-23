@@ -8,7 +8,7 @@ Start with a place. Follow a photograph to the full scan or a study to the measu
 
 The walk now identifies concessions on both sides. See [east displays](east-stock.md), [west displays](west-stock.md), [the furrier, Florina and Cécil](../bridge-survey/salons/README.md) and the fitted fronts for [Delaunay and Heim](delaunay.md), [Fers émaillés](enamel.md) and [Redfern](redfern.md).
 
-The [east](east.md) and [west](west.md) registers cover all visible faces including returns and through views. The [northern approach](north-approach.md) continues the walk towards [Italy](italy.md) and [Belgium](belgium.md), with a detour to [the two waterfront restaurants](north-restaurants.md). The [southern approach](south-approach.md) lists the sites on the way to the Invalides gardens. The [outer pavilions](outer.md) lie west along the Cours-la-Reine and south across the Quai d'Orsay. Check the [numbering hypothesis](shop-order.md) before assigning any further shop names.
+The [east](east.md) and [west](west.md) registers cover all visible faces including returns and through views. The [northern approach](north-approach.md) continues the walk towards [Italy](italy.md) and [Belgium](belgium.md), with a detour to [the two waterfront restaurants](north-restaurants.md). The [southern approach](south-approach.md) lists the sites on the way to the Invalides gardens, among them [Guévrékian's garden](guevrekian.md). The [outer pavilions](outer.md) lie west along the Cours-la-Reine and south across the Quai d'Orsay. Check the [numbering hypothesis](shop-order.md) before assigning any further shop names.
 
 | Shop | First photograph | Detail worth checking |
 |---|---|---|
@@ -52,6 +52,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Austria and the Japanese restaurant](austria.md) | [Plate II-69](../../public/photos/cnum/CNAM-II-69.jpg) | [From the air · A-144_0025](../../public/photos/full/A-144_0025.jpg) |
 | [House of Swiss tourism](switzerland.md) | [Ministry of Culture 00159149](https://pop.culture.gouv.fr/notice/memoire/00159149), link only | [A45553](../../public/photos/full/A45553.jpg) |
 | [Turkish pavilion](turkey.md) | [Postcard by A. Noyer](https://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html), link only | [A45418](../../public/photos/A45418.jpg) |
+| [Guévrékian's garden of water and light](guevrekian.md) | [A47133S](../../public/photos/A47133S.jpg) | Two photographs solved together, sized by plan II of the official report |
 | [Greece](greece.md) | [18 June · A45553](../../public/photos/A45553.jpg) | [26 September · A47119S](../../public/photos/A47119S.jpg) |
 | [Denmark](denmark.md) | [26 September · A47119S](../../public/photos/A47119S.jpg), one corner | [Plate II-73](../../public/photos/cnum/CNAM-II-73.jpg) |
 | [Yugoslavia](yugoslavia.md) | [5 November · A47916S](../../public/photos/A47916S.jpg) | [Hribar's drawings](https://repozitorij.muo.hr/?pr=i&id=80842) |
@@ -59,6 +60,12 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Clog-maker's house](sabotier.md) | [Corner with porch and balcony · A45700S](../../public/photos/A45700S.jpg) | [A45701S](../../public/photos/A45701S.jpg) |
 | [Bourgeois house and fountain](bourgeois.md) | [Bay and gable · A45441](../../public/photos/A45441.jpg) | A45436X, A45619S, A45620S, [hall, notice 00159197](https://pop.culture.gouv.fr/notice/memoire/00159197), link only |
 | [Weaver's house](tisserand.md) | [Bay and balcony · A45441](../../public/photos/A45441.jpg) | A45436X, [front, notice 00159580](https://pop.culture.gouv.fr/notice/memoire/00159580) and [dining room, notice 00159195](https://pop.culture.gouv.fr/notice/memoire/00159195), link only |
+| [Inn La Potée Lorraine](auberge.md) | [From the square · A45619S](../../public/photos/A45619S.jpg) and [river walk · A47989S](../../public/photos/A47989S.jpg) | A45441, A45613S, A45440, A45620S, A47999 |
+| [Bakery Au Pain de France](boulangerie.md) | [The street · A47999](../../public/photos/A47999.jpg) and [river walk · A45440](../../public/photos/A45440.jpg) | A48000, A45619S, A45610S |
+| [School of the village](ecole.md) | [The front · A47054S](../../public/photos/A47054S.jpg) | A47053S, A-144_0024, A-144_0026 |
+| [Marble mason's house](marbrier.md) | None that may be shown | [Notice 00159200](https://pop.culture.gouv.fr/notice/memoire/00159200), link only |
+| [Washrooms of the village](sanitaire.md) | [Eaves and urn · A47999](../../public/photos/A47999.jpg) | [A45619S](../../public/photos/A45619S.jpg) |
+| [Graveyard of the village](cimetiere.md) | [The alley · A45615S](../../public/photos/A45615S.jpg) | A45616S |
 | [Bazaar of the Magasins réunis](bazar.md) | None that may be shown | [Notice 00159188](https://pop.culture.gouv.fr/notice/memoire/00159188), link only |
 | [Village pharmacy](pharmacie.md) | [Shop corner · A45698S](../../public/photos/A45698S.jpg) | [Morning, with the house behind · A45652XS](../../public/photos/A45652XS.jpg) |
 | [Maison de Tous](tous.md) | [September · A47987S](../../public/photos/A47987S.jpg) and [A47995](../../public/photos/A47995.jpg) | [24 September, river side · A47106S](../../public/photos/A47106S.jpg) |

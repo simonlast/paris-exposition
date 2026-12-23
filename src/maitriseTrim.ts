@@ -25,6 +25,7 @@ import { axis as shopAxis, terrace as shopBack, tub, wedges } from './outer/cres
 import { outer } from './outer/plan.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
 import {
+  Color,
   ExtrudeGeometry,
   Path,
   Shape,
@@ -389,6 +390,65 @@ function terraceWorks() {
     }
   }
 }
+// The kerb before the northern bank, reused stone. Its outer face steps back under
+// the arris, one block is broken and made good with pale mortar, and the foot has
+// lost two bites. Joints and damage are placed from A45499S, read on the face.
+function oldKerb(span: number) {
+  const face: [number, number][] = [
+    [0, 0], [0, 0.035], [0, 0.07], [0, 0.105], [0, 0.14], [0, 0.18], [0, 0.222], [0.014, 0.23], [0.017, 0.25],
+    [0.017, 0.291], [0.025, 0.3], [0.09, 0.303], [0.18, 0.303], [0.3, 0.3],
+  ]
+  const joints = [0.41, 0.594, 0.885],
+    bites = [0.287, 0.76]
+  const roll = dice(1925)
+  const grit = Array.from({ length: 900 }, () => roll() - 0.5)
+  const rough = (a: number, b: number) => {
+    const at = (i: number, j: number) => grit[(((i * 31 + j * 157) % 900) + 900) % 900],
+      i = Math.floor(a),
+      j = Math.floor(b),
+      p = a - i,
+      q = b - j
+    return (at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q
+  }
+  const near = (f: number, at: number, wide: number) => Math.max(0, 1 - (Math.abs(f - at) * span) / wide)
+  // How far into the broken part a point lies, 0 outside it. Its left edge slants.
+  const broken = (f: number, y: number) => {
+    const from = 0.497 - 0.1 * y + 0.012 * rough(y * 30, 3),
+      to = 0.553 + 0.13 * y + 0.012 * rough(y * 26, 9)
+    return f > from && f < to ? Math.min(1, (Math.min(f - from, to - f) * span) / 0.03) : 0
+  }
+  const steps = Math.round(span / 0.014)
+  const tint = new Color()
+  const paint = (x: number, y: number, z: number) => {
+    const f = z / span,
+      gone = broken(f, y)
+    tint.setHex(f < 0.41 ? 0xb7b3a9 : f < 0.594 ? 0xaeaaa1 : f < 0.885 ? 0xb3aea3 : 0xc6c1b5)
+    if (gone > 0.2) tint.setHex(y > 0.13 + 1.6 * (f - 0.53) ? 0xd6d1c3 : 0x9c978c)
+    // Soil along the foot, and streaks of rain under the arris.
+    const soil = Math.max(0, 1 - y / 0.09) * 0.3 + (x < 0.03 ? 0.14 * Math.max(0, rough(z * 9, y * 5)) : 0)
+    let joint = 0
+    for (const at of joints) joint = Math.max(joint, near(f, at, 0.016))
+    return tint.multiplyScalar(1 + 0.22 * rough(z * 24, (x + y) * 24) - soil - 0.45 * joint).getHex()
+  }
+  return sheet(
+    steps,
+    face.length - 1,
+    (u, v) => {
+      const f = u,
+        [d, y] = face[Math.round(v * (face.length - 1))],
+        z = f * span
+      let back = 0.009 * rough(z * 14, y * 22) + 0.004 * rough(z * 60, y * 60)
+      for (const at of joints) back += 0.014 * near(f, at, 0.012)
+      if (y < 0.075) for (const at of bites) back += 0.055 * near(f, at, 0.05) * (1 - y / 0.09)
+      const gone = broken(f, y)
+      if (d < 0.2) back += gone * (0.03 + 0.02 * rough(z * 22, y * 26))
+      // Knocks along the arris.
+      const knock = y > 0.2 && d < 0.05 ? 0.016 * Math.max(0, rough(z * 11, 5) - 0.12) * 2 : 0
+      return [d + back + knock, y - 0.6 * knock - (y > 0.28 ? 0.012 * gone * (d < 0.1 ? 1 : 0) : 0), z]
+    },
+    paint,
+  )
+}
 // A sloping turf bed has three closed sides and joins the terrace on
 // the fourth. Top normals are independent of the vertical retaining edge.
 function bank() {
@@ -543,20 +603,7 @@ function planting() {
       box(head - run - 0.051, 0, z + span / 2, 0.102, 0.13, span, stone)
       continue
     }
-    const cuts = [0, 0.17, 0.31, 0.38, 0.58, 0.79, 1]
-    for (let i = 0; i + 1 < cuts.length; i++) {
-      const long = (cuts[i + 1] - cuts[i]) * span
-      const nudge = 0.006 * Math.sin(i * 4.3)
-      box(
-        head - run - 0.15 + nudge,
-        0,
-        z + cuts[i] * span + long / 2,
-        0.3,
-        0.3 + nudge / 2,
-        long - 0.014,
-        [0xbdb8ac, 0xb2aea4, 0xd6d1c4, 0xb8b2a6, 0xada9a0, 0xc4bfb3][i],
-      )
-    }
+    relief('maitrise-north-kerb', () => oldKerb(span), head - run - 0.3, 0, z, 1, 1, 1, 0xffffff)
   }
   function level(x: number) {
     return 0.785 * (0.09 + (0.91 * (x - west)) / (head - west))

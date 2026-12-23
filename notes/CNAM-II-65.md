@@ -1,7 +1,7 @@
 ---
-seen: 2026-12-22T22:40Z
-expect: 5.5
-why: The house has been built again in detail since this judging. Lipchitz's figure is still to come.
+seen: 2026-12-23T05:28Z
+expect: 4
+why: The hall, tree, window and crowns now follow the plate. The light, the palace behind and Lipchitz's figure are the main steps left.
 ---
 
 # L'Esprit Nouveau
@@ -16,21 +16,22 @@ The pavilion was built round a tree that could not be felled, so the forked trun
 
 ## Left out or changed
 
-Boughs from trees near the photographer hang into the picture. They are left out, because a tree there hid the house for visitors.
+The boughs at the left come from one tree beside the round building G.74. No trunk stands before the front, because one there hid the house for visitors.
 
 The statue by Jacques Lipchitz on the lawn is not carved yet, so its low slab is empty.
 
 ## What still differs
 
 - The carved figure is missing.
-- The great window should have bright, broken reflections of leaves, and white curtains.
-- The walls are one beige tone. The photograph's are mottled and stained.
-- Dense dark trees should close the sky at both sides.
-- The planting by the drum should be one dark mass.
+- The Grand Palais behind the round hall is a dark plain wall. The plate has it in full sun, with an oval shield between pilasters.
+- Walls and curtains look grey and beige where the plate is near white.
+- Sky shines through the round eye in the plate. Ours shows the palace there.
+- The crowns are lighter and thinner than the plate's.
 
 ## Must not be lost
 
-- The whole front, the drum, the terrace and its tree.
+- The whole front, the round hall, the terrace and its bare forked trunk.
+- The left edge and the first rib of the round hall, which fall where plate VII puts them.
 
 ## History
 

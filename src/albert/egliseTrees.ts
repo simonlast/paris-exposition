@@ -18,7 +18,9 @@ const row = [
   [-37.0, 7.2, 3.3, 8.6, 0.14, 1.2, 0.62],
   // Before the west row. They were older: a stem in A45440 is 46 cm thick, and the crowns
   // of A47991S close above the walk from three metres up.
-  [-42.28, 7.9, 3.4, 8.0, 0.17, 2.6, 1.15],
+  // The first stands 1.9 m east of its circle on the plan: A47054S sees the whole front of the
+  // school, with leaves in the corner and no trunk.
+  [-40.4, 7.9, 3.4, 8.0, 0.17, 2.6, 1.15],
   [-47.69, 7.8, 3.5, 8.4, 0.2, 0.7, 1.3],
   [-52.63, 7.7, 3.0, 9.0, 0.22, 4.4, 1.35],
   [-56.87, 7.2, 3.0, 9.0, 0.22, 5.5, 1.35],

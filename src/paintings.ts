@@ -156,11 +156,14 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
     const map = new T.Texture(standIn(tone))
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
+    // Stone that goes on past the edge of its picture.
+    if (shapes.some(({ attributes: { uv } }) => (uv.array as Float32Array).some((q) => q > 1.01)))
+      map.wrapS = map.wrapT = T.RepeatWrapping
     map.needsUpdate = !!map.image
     const mesh = new T.Mesh(
       mergeGeometries(shapes),
       finish === 'polished'
-        ? mirrorStreet(new T.MeshStandardMaterial({ map, roughness: 0.2, envMapIntensity: 0.6 }), false)
+        ? mirrorStreet(new T.MeshStandardMaterial({ map, roughness: 0.2, envMapIntensity: 0.6 }), name.endsWith('east') ? 'red post' : 'grey post')
         : new T.MeshStandardMaterial({ map, roughness: finish }),
     )
     mesh.name = 'painted ' + name

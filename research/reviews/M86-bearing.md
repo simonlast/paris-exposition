@@ -4,7 +4,7 @@ Keep the M85 drum, square repeat and registered viewpoints. The left June corner
 
 ## Independent anchors
 
-All coordinates use the original 2560 × 1900 plates. [June 87](../../public/photos/full/A45587S.jpg) and [88](../../public/photos/full/A45588S.jpg) are nearly the same viewpoint, as are [October 52](../../public/photos/full/A47152S.jpg) and [53](../../public/photos/full/A47153S.jpg). Treat each pair as one geometric constraint with a second reading under different exposure.
+All coordinates use the original 2560 × 1900 plates. [June 87](../../public/photos/full/A45587S.jpg) and [88](../../research/photographs/full/A45588S.jpg) are nearly the same viewpoint, as are [October 52](../../public/photos/full/A47152S.jpg) and [53](../../research/photographs/full/A47153S.jpg). Treat each pair as one geometric constraint with a second reading under different exposure.
 
 * At the June left, the eave underside, window and recessed cap start at x144, 231, 187. The M85 corners project to 201, 263, 229. Their opposite ends miss by just 5, 9, 7 px. The left eave may include a projecting rib. The other visible end of the receding chamfer projects to x215, so swapping endpoints cannot explain that gap.
 * Fit one rigid bearing to the [24 roof landmarks](../pomone-roof.py) with a 6 px soft L1 scale. The estimate is −1.09° around world Y, −1.14° from October alone and −1.04° from June alone. Native radial RMS improves from 13.3 to 10.6 px in October and 27.8 to 25.1 in June. But the June left eave still misses by 55 px. A provisional [September](../../public/photos/full/A47096S.jpg) transfer using ten lower landmarks and no drum points gets worse on three upper corners, 9.8 to 10.2 px. Its lower fit itself has 6.7 px uncertainty.

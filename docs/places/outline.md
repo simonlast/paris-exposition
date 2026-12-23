@@ -31,6 +31,18 @@ The place at the Pont des Invalides, outside the fence, follows the slanted air 
 
 The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), the enclosure of the toy village to [its own page](toy-village.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
 
+## The amusement park and the railway
+
+West of the Pont des Invalides. The front is in `src/outer/parkFront.ts`, the quay and deck in `parkDeck.ts`, the coaster in `coaster.ts`, all measures in `parkPlan.ts`, the railway in `quayLine.ts`.
+
+- Cameras of A48037S and A73796X were solved together on the 60 equal bays, and A-144_0048 gives the depth.
+- The second hill of the coaster was over a metre too high. Its height now fits both photographs.
+- The openings in the plaster hill are niches 2.7 m deep. The letters …HIS in the tall one are left out, because the plate cuts the word.
+- A slatted screen under the platform of the stairs runs down to the quay (A73796X).
+- Boards behind the slender towers are right for the finished park (A48036S and A48037S). A73796X shows the frames before they were boarded.
+- **There was no long gallery on plot 59.** A-144_0048 shows the railway's own cutting there, with low roofs over its platforms. The invented hall is gone.
+- Inferred: the platforms under those roofs, and the walls of the cutting where shade hides them.
+
 ## Settled
 
 - Three autochromes captioned "la porte Grenelle-Fabert ?" (A73233X, A48046S, A48047S) show the Porte Université-Fabert.

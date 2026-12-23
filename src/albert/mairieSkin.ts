@@ -81,7 +81,7 @@ export function skin(
       .sort((p, q) => p[0] - q[0])
     let low = [area.foot(a), area.foot(b)]
     for (const c of [...cuts, [area.head(a), area.head(b), 0, 0]]) {
-      const high = [c[0], c[1]]
+      const high = [Math.min(c[0], area.head(a)), Math.min(c[1], area.head(b))]
       const tall = Math.max(high[0] - low[0], high[1] - low[1])
       if (tall > 1e-3) {
         const n = Math.max(1, Math.ceil(tall / 0.5))
@@ -105,12 +105,77 @@ export function skin(
           f.tri(A, C, D, undefined, [u, p, v, r, u, s], [ta, tc, td])
         }
       }
-      low = [c[2], c[3]]
+      // An opening below this area leaves its foot where it was.
+      low = [Math.max(low[0], c[2]), Math.max(low[1], c[3])]
     }
   }
   f.use(finish, hex)
   if (edge) {
     border({ f, curve, tone }, area, out - edge, out, false)
+  }
+}
+// Bricks laid one by one in half bond over the same curve, forward of a joint of mortar.
+const course = 0.065
+const long = 0.226
+export function bricks(
+  { f, curve, tone }: Skin,
+  hex: number,
+  area: Gap,
+  gaps: readonly Gap[] = [],
+  out = 0,
+) {
+  // Length along the wall, so that bricks keep their size where it swells out.
+  const n = Math.ceil((area.to - area.from) / 0.02)
+  const xs = Array.from({ length: n + 1 }, (_, i) => area.from + ((area.to - area.from) * i) / n)
+  let sum = 0
+  const along = xs.map((x, i) => (sum += i ? Math.hypot(x - xs[i - 1], curve(x) - curve(xs[i - 1])) : 0))
+  const place = (s: number) => {
+    let [lo, hi] = [0, n]
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1
+      if (along[m] <= s) lo = m
+      else hi = m
+    }
+    return xs[lo] + ((xs[hi] - xs[lo]) * (s - along[lo])) / Math.max(1e-6, along[hi] - along[lo])
+  }
+  // Bricks part where the wall turns a corner.
+  const slope = (i: number) => (curve(xs[i + 1]) - curve(xs[i])) / (xs[i + 1] - xs[i])
+  const bend = xs.map((_, i) => i > 0 && i < n && Math.abs(slope(i) - slope(i - 1)) > 0.2)
+  const top = Math.max(...xs.map(area.head))
+  const foot = Math.min(...xs.map(area.foot))
+  for (let j = 0; foot + (j + 0.5) * course < top; j++) {
+    const [a, b] = [foot + j * course, foot + (j + 1) * course]
+    const free = xs.map(
+      (x) =>
+        area.head(x) > b - 0.015 &&
+        area.foot(x) < a + 0.015 &&
+        !gaps.some((g) => x > g.from && x < g.to && g.foot(x) < b - 0.015 && g.head(x) > a + 0.015),
+    )
+    for (let i = 0; i <= n; i++) {
+      if (!free[i]) continue
+      let k = i
+      while (k < n && free[k + 1] && !(bend[k] && k > i)) k++
+      const [p, q] = [along[i], along[k]]
+      i = bend[k] && k > i ? k - 1 : k
+      const shift = (j % 2) * 0.5 * long + 0.012 * (f.random() - 0.5)
+      for (let m = Math.floor((p - shift) / long); m * long + shift < q; m++) {
+        const [s, S] = [
+          Math.max(p, m * long + shift + 0.004),
+          Math.min(q, (m + 1) * long + shift - 0.004),
+        ]
+        if (S - s < 0.015) continue
+        const [x, X] = [place(s), place(S)]
+        f.use('stucco', hex, f.vary(0.07) * tone((x + X) / 2, a))
+        const [d, D] = [out + 0.008 + 0.0015 * f.random(), out + 0.008 + 0.0015 * f.random()]
+        const [y, Y] = [a + 0.005, b - 0.005]
+        const c = (at: number, h: number, z: number) => on(curve, at, h, z)
+        f.quad(c(x, y, d), c(X, y, D), c(X, Y, D), c(x, Y, d))
+        f.quad(c(x, Y, d), c(X, Y, D), c(X, Y, out), c(x, Y, out))
+        f.quad(c(x, y, out), c(X, y, out), c(X, y, D), c(x, y, d))
+        f.quad(c(x, y, out), c(x, y, d), c(x, Y, d), c(x, Y, out))
+        f.quad(c(X, y, D), c(X, y, out), c(X, Y, out), c(X, Y, D))
+      }
+    }
   }
 }
 // The faces round an opening, from depth `far` out to `near`, seen from within it. With

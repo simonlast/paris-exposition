@@ -1,8 +1,10 @@
 import {
+  aloft,
   banks,
   extent,
   clearGround,
   eyeLevel,
+  footing,
   flightFloor,
   places,
   pylons,
@@ -444,18 +446,45 @@ export function move(v: View, dx: number, dz: number) {
   const parts = v.y < 40 ? Math.ceil(Math.hypot(dx, dz) / reach) : 1
   for (let i = 0; i < parts; i++) step(v, dx / parts, dz / parts)
 }
+// The nearest height that puts the eye at a level. Beside a wall the eye does not
+// always rise with the height, so look outwards a little at a time.
+function heightFor(v: View, level: number) {
+  const off = (y: number) => eyeLevel({ ...v, y }) - level
+  const start = off(v.y)
+  let best: number | undefined
+  for (const way of [1, -1]) {
+    let last = start
+    for (let k = 1; k <= 160; k++) {
+      const y = v.y + way * k * 0.05
+      if (y < walkingEye || (best !== undefined && Math.abs(y - v.y) > Math.abs(best - v.y))) break
+      const now = off(y)
+      if (now * start <= 0) {
+        best = y - way * 0.05 * (now / (now - last))
+        break
+      }
+      last = now
+    }
+  }
+  return best
+}
 function glide(v: View, dx: number, dz: number) {
   // Whoever is already below a roof line may always leave.
   const from = { x: v.x, z: v.z }
   const was = { ...v }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
-  const eye = v.y < walkingEye + 3.1 && v.y > 1 && !overWater(v.x, v.z) ? eyeLevel(v) : undefined
+  const near = v.y < walkingEye + 3.1 && v.y > 1 && !overWater(v.x, v.z)
+  const foot = near ? footing(v.x, v.z) : 0
   slide(v, dx, dz, (x, z) => lowest(x, z) <= floor)
   // Low over the edge of a quay the ground drops away or rises like a wall. The
-  // eye keeps its level over the drop, and stops at the wall.
-  if (eye !== undefined && v.y > 1 && Math.abs(eyeLevel(v) - eye) > 0.5) {
-    for (let i = 0; i < 8; i++) v.y -= eyeLevel(v) - eye
-    if (v.y < walkingEye) Object.assign(v, was)
+  // eye goes on as if the wall were not there, and stops at it if it is too low.
+  if (near && v.y > 1) {
+    const wall = footing(v.x, v.z) - foot
+    if (Math.abs(wall) > 0.5) {
+      const jump = wall * (1 - aloft(v.y))
+      const y = heightFor(v, eyeLevel(v) - jump)
+      if (y !== undefined) v.y = y
+      else if (Math.abs(jump) > 0.5) Object.assign(v, was)
+    }
   }
   confine(v, from)
 }

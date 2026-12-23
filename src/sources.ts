@@ -1,5 +1,6 @@
 import { file } from './files.ts'
 import { escape } from './icons'
+import { arrive } from './arrive.ts'
 
 // Built by tools/sources.mjs from the catalogue in research/sources.
 export type Source = {
@@ -21,7 +22,7 @@ export type Source = {
 }
 let loading: Promise<Source[]> | undefined
 export const sources = () =>
-  (loading ??= fetch(file('./data/sources.json')).then((r) => {
+  (loading ??= arrive(file('./data/sources.json')).then((r) => {
     if (!r.ok) throw new Error('sources.json ' + r.status)
     return r.json() as Promise<Source[]>
   }))

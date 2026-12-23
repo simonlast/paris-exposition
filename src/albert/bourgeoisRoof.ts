@@ -198,7 +198,7 @@ export function gutter(f: Form, a: XYZ, b: XYZ, r = 0.062, hex = 0x3a3836) {
   const [l, m] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])]
   const [y, z] = [a[1] - 0.015, a[2] - 0.055]
   f.use('metal', hex)
-  const n = 9
+  const n = 16
   const at = (x: number, k: number, q: number): XYZ => {
     const t = (k / n) * Math.PI
     return [x, y - q * Math.sin(t), z - q * Math.cos(t)]
@@ -222,7 +222,7 @@ export function gutter(f: Form, a: XYZ, b: XYZ, r = 0.062, hex = 0x3a3836) {
   // Iron straps every 60 cm.
   for (let x = l + 0.15; x < m; x += 0.6)
     f.tube(
-      [0, 3, 6, 9].map((k) => at(x, k, r + 0.004)),
+      Array.from({ length: n + 1 }, (_, k) => at(x, k, r + 0.004)),
       0.006,
       5,
     )

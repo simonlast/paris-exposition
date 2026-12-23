@@ -1,6 +1,6 @@
 # Pomone · fourteen marks on the eastern stair
 
-On [A47152S](../../public/photos/full/A47152S.jpg) the wall turns at x1936. Four descending dots cross a pale interval above a long chain of fourteen short dashes. Two partial fans sit at the outside edge. The complete rosette previously drawn around (1860,1100) falls in the pale interval. The descending step below the chain starts near (1846,1279) and ends near (1877,1327). It has its own slant and width. [A47153S](../../public/photos/full/A47153S.jpg) corroborates this sequence after a local offset of (−7,+4). Both exposures informed the drawing. They leave the seam terminations, exact paint colour and profile of each small dash uncertain.
+On [A47152S](../../public/photos/full/A47152S.jpg) the wall turns at x1936. Four descending dots cross a pale interval above a long chain of fourteen short dashes. Two partial fans sit at the outside edge. The complete rosette previously drawn around (1860,1100) falls in the pale interval. The descending step below the chain starts near (1846,1279) and ends near (1877,1327). It has its own slant and width. [A47153S](../../research/photographs/full/A47153S.jpg) corroborates this sequence after a local offset of (−7,+4). Both exposures informed the drawing. They leave the seam terminations, exact paint colour and profile of each small dash uncertain.
 
 ## Surface and scale
 

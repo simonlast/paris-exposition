@@ -52,9 +52,9 @@ export const displays: Record<string, string> = {
   WNRiver7: 'Closed curtains towards the river',
   WNStreet1: 'Closed curtains behind clear glass',
   WNStreet2: 'Stacked names beside geometric textiles, pleated skirts and leather goods',
-  WNStreet3: 'Closed curtains behind a white grid',
-  WNStreet4: 'The photographed GIMEL lettering and curtained door',
-  WNStreet5: 'A dark divided front below the projecting shade, with dark closed curtains behind it',
+  WNStreet3: 'White joinery with small panes over a tall light, and dark closed curtains',
+  WNStreet4: 'Stained boards with white cut-outs, a rust cape before a flowered cloth, below the GIMEL sign',
+  WNStreet5: 'Small pale goods on rails in a dark window, below the yellow shade of L. Duranton',
   WNStreet6: 'A white fur cape and a dark coat with a deep fur hem, either side of the wrought MAX sign',
   WNStreet7: 'Closed curtains behind clear glass',
   WSEnd1: 'Dresses behind Lina Mouton’s ironwork',
@@ -75,7 +75,7 @@ export const displays: Record<string, string> = {
   WSStreet2: 'A recessed walk between small display cases',
   WSStreet3: 'A piano and its placard under the Pleyel sign',
   WSStreet4: 'A cut white front with closed curtains behind it',
-  WSStreet5: 'A pale head with a dark square, above dark closed curtains',
+  WSStreet5: 'A pale head with a framed panel, above dark closed curtains',
   WSStreet6: 'Closed curtains below the projecting shade',
 }
 

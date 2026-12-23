@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import stored, { later as whole } from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
-import { jobs, later, needsFresh, receive, type Result } from './jobs.ts'
+import { jobs, later, needsFresh, receive, type Job, type Result } from './jobs.ts'
 import { neededAt, type Around } from './later.ts'
 import { unpack } from './pack.ts'
 
@@ -33,6 +33,8 @@ export function openWorkshop(around?: Around) {
   const queue = jobs.filter((_, i) => !ready.has(i))
   if (!open) queue.unshift(...later)
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
+  // How often a worker that never answered may still be replaced.
+  let chances = 4
   const bench = (): Promise<void> =>
     new Promise<void>((resolve) => {
       let worker: Worker
@@ -43,6 +45,8 @@ export function openWorkshop(around?: Around) {
         return resolve()
       }
       let fresh = true
+      let answered = false
+      let job: Job | undefined
       let file: (typeof files)[0] | undefined
       const order = (order: Order) => worker.postMessage(order)
       // Files first: the bridge waits for them. Building can go on beside it.
@@ -51,7 +55,7 @@ export function openWorkshop(around?: Around) {
         file = undefined
         file = files.shift()
         if (file) return order({ url: new URL(file.url, document.baseURI).href })
-        const job = queue[0]
+        job = queue[0]
         if (job && (fresh || !needsFresh(job))) {
           fresh = false
           queue.shift()
@@ -62,6 +66,7 @@ export function openWorkshop(around?: Around) {
         resolve(job ? bench() : undefined)
       }
       worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+        answered = true
         // A light version stays where the full one is missing.
         if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => jobs[i]))
         else if (file?.whole !== undefined)
@@ -73,11 +78,16 @@ export function openWorkshop(around?: Around) {
         else data.forEach((result) => receive(result))
         next()
       }
-      // A worker that failed to load would never answer again. Leave its job
-      // to district() and the rest of the queue to the others.
+      // A worker that failed to load would never answer again. Another one gets its
+      // work. If none starts, leave its job to district() and the rest to the others.
       const stop = (event: Event) => {
-        console.warn('A pavilion will be built on the main thread', event)
         worker.terminate()
+        if (!answered && chances-- > 0) {
+          if (file) files.unshift(file)
+          else if (job) queue.unshift(job)
+          return setTimeout(() => resolve(bench()), 1000)
+        }
+        console.warn('A pavilion will be built on the main thread', event)
         resolve()
       }
       worker.onerror = stop

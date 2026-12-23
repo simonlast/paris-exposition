@@ -40,6 +40,16 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 
 When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
 
+**Marble that comes from a photograph.** Up close its pixels show. Don't sharpen the picture: move the threshold between its dark and pale parts by the flecks of the scan, as `mirrorStreet` in `src/south/galleryPolish.ts` does for the French gallery. Turn slabs over, never mirror them.
+
+## Worn edges
+
+No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edges rounded by 8 mm: the normal turns over the rounding, so the edge catches a line of light. It has 44 triangles, so use it for what is seen from close by.
+
+## Brick
+
+`brickMaterial` in `src/renderer/brick.ts` draws brickwork brick by brick from its place in the world, with sunk joints and no repeating picture. Measure the course height and the tones on a plate first. Roubaix: 64.5 mm a course.
+
 ## What made it look real, largest effect first
 
 1. **The right object.** The pillars were too thick with the wrong cut, and the benches had their arches in the wrong place. No texture could have saved them. Measure on two photographs first.

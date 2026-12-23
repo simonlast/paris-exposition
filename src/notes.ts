@@ -1,6 +1,7 @@
 import { el, escape, icon } from './icons'
 import { findMatch } from './matches'
 import { sources, type Source } from './sources'
+import { arrive } from './arrive.ts'
 
 // One file for each photograph, public/data/notes/<id>.json, built from the
 // notes in the repository. Everything but the sections may be missing.
@@ -12,7 +13,7 @@ type Notes = {
   history?: { release: string; score?: number; text: string }[]
 }
 const load = async (s: Source) => {
-  const r = await fetch(`./data/notes/${encodeURIComponent(s.id)}.json?${s.notes}`)
+  const r = await arrive(`./data/notes/${encodeURIComponent(s.id)}.json?${s.notes}`)
   if (!r.ok) throw new Error(s.id + ' notes ' + r.status)
   return (await r.json()) as Notes
 }

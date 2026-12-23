@@ -8,8 +8,8 @@ export const waterPlane = { halfLength: 1600, halfWidth: 220, gradient: 0.1 }
 // Origin and signed normalized coordinate scale of the two western figures.
 export const seineFrame = { x: -21, y: 0, z: 2.2, scale: 5.25 }
 // Southern bank coordinate along the straight wall. Start of the
-// modeled transition beyond the walk, not a surveyed historical point.
-export const southTurn = 370
+// bend to the Pont de la Concorde, read off the straight-down photograph A-145_0002.
+export const southTurn = 340
 // The straight banks end here. The surveyed river of backdrop/paris.ts carries
 // on, west past the Pont de l'Alma and east past the Concorde.
 export const landWest = 1005,
@@ -48,3 +48,71 @@ export const quayPlan = {
   south: 14.8,
   slope: 0.1,
 }
+
+// The street wall of the left bank from the end of the low quay to beyond the Pont
+// de la Concorde, over the spit of eastQuay.ts, as A-145_0002 shows it. In the frame
+// of the bank: along the wall, then inland from the river's edge.
+export const concordeWall: [a: number, d: number][] = [
+  [southTurn, 21.07],
+  [343.2, 24.6],
+  [381.5, 43.9],
+  [394.86, 48.19],
+  // The timber footbridge lands here (river/passerelle.ts).
+  [400.25, 49.32],
+  [405, 50],
+  // The Pont de la Concorde.
+  [407.36, 51.22],
+  [420.38, 57.97],
+  [landEast, 88.8],
+]
+// The same wall upstream, behind the floating baths, to where the next low quay juts
+// out: A-144_0005 shows its first 30 m, and the row of trees along the rest.
+export const upstreamWall: [a: number, d: number][] = [
+  [landEast, 88.8],
+  [545, 116],
+  [629, 143],
+  [629, 131.6],
+]
+// Today's lower road stands in the river of 1925 before that wall. Convex pieces in
+// site metres, clockwise from above, to take out of the surveyed city.
+const [turnC, turnS] = [1 / Math.hypot(1, 0.1), 0.1 / Math.hypot(1, 0.1)]
+const inSite = (a: number, d: number): [number, number] => [
+  a * turnC + d * turnS,
+  56 + d * turnC - a * turnS,
+]
+export function formerRiver(): [x: number, z: number][][] {
+  const line = [...concordeWall, ...upstreamWall.slice(1, -1)]
+  return line.slice(1).map(([b, e], i) => {
+    const [a, d] = line[i]
+    return [inSite(a, -3), inSite(b, -3), inSite(b, e), inSite(a, d)]
+  })
+}
+// The water that this gives back upstream, between today's wall and that of 1925.
+export function formerWater(): [x: number, z: number][] {
+  const today: [number, number][] = [
+    [629, 131],
+    [596.8, 120.9],
+    [landEast, 65.1],
+  ]
+  return [...upstreamWall.slice(0, -1), ...today].map(([a, d]) => inSite(a, d))
+}
+// The row of trees that stood along it, about 5 m behind the parapet. Their height is inferred.
+export function quayTrees() {
+  const row: [x: number, z: number, high: number][] = []
+  const [, turn, end] = upstreamWall
+  for (let a = 492, i = 0; a < end[0] - 4; a += 7.6, i++) {
+    const [p, q] = a < turn[0] ? [upstreamWall[0], turn] : [turn, end]
+    const d = p[1] + ((q[1] - p[1]) * (a - p[0])) / (q[0] - p[0])
+    const [x, z] = inSite(a + 0.5 * Math.sin(i * 2.3), d + 5.2 + 0.4 * Math.sin(i * 4.1))
+    row.push([x, z, 11 + 1.6 * Math.sin(i * 1.7)])
+  }
+  return row
+}
+const river = formerRiver()
+export const inFormerRiver = (x: number, z: number) =>
+  river.some((piece) =>
+    piece.every(([a, b], i) => {
+      const [c, d] = piece[(i + 1) % piece.length]
+      return (c - a) * (z - b) - (d - b) * (x - a) > 0
+    }),
+  )

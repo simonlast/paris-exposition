@@ -1,9 +1,13 @@
 import * as T from 'three'
+import { formerRiver, formerWater, inFormerRiver, quayTrees } from '../bridgeSurvey.ts'
+import { again } from '../arrive.ts'
 import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
 import { groundPicture } from './groundPicture.ts'
+import { bourbonStands } from './bourbon.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
+import { lineCutting } from '../outer/quayLinePlan.ts'
 import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
 import { replaced } from './trocadero.ts'
 import { aside, changed, gone, ordinary, streets } from './streetRow.ts'
@@ -11,6 +15,11 @@ import { aside, changed, gone, ordinary, streets } from './streetRow.ts'
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
 // BD TOPO, and the vertical photograph of 24 May 1925 confirms them.
 export type Ring = { x: Float32Array; z: Float32Array; side: Uint16Array }
+const ring = (corners: [x: number, z: number][]): Ring => ({
+  x: Float32Array.from(corners, ([x]) => x),
+  z: Float32Array.from(corners, ([, z]) => z),
+  side: new Uint16Array(corners.length),
+})
 type Plot = {
   rings: Ring[]
   eaves: number
@@ -44,7 +53,7 @@ let loaded: City | undefined
 export const surveyed = () => loaded
 
 // Without its city the fair still stands, so a failure here is only reported.
-export const loadCity = () => readSurvey().catch((e) => console.error('No city:', e))
+export const loadCity = () => again(readSurvey).catch((e) => console.error('No city:', e))
 
 // A worker reads the survey and raises the houses while other assets load.
 async function readSurvey() {
@@ -53,7 +62,7 @@ async function readSurvey() {
     worker.onmessage = ({ data }: MessageEvent<Built>) => done(data)
     worker.onerror = (e) => fail(Error(e.message || 'Cannot build the city'))
     worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
-  })
+  }).finally(() => worker.terminate())
   const pictures = new Pictures()
   const [city, picture, kerbs, outskirts] = await Promise.all([
     built,
@@ -61,7 +70,6 @@ async function readSurvey() {
     pictures.loadAsync('./city/kerbs.webp', undefined, false),
     pictures.loadAsync('./city/outskirts.webp', undefined, false),
   ])
-  worker.terminate()
   picture.anisotropy = kerbs.anisotropy = outskirts.anisotropy = 4
   kerbs.format = T.RedFormat
   groundPicture.value = picture
@@ -74,7 +82,8 @@ export function buildCity(data: ArrayBuffer): Built {
   const plots = today.flatMap((p) => {
     const { x, z } = p.rings[0]
     const mean = (v: ArrayLike<number>) => Array.from(v).reduce((a, b) => a + b, 0) / v.length
-    if (replaced(mean(x), mean(z))) return []
+    const spot = [mean(x), mean(z)] as const
+    if (replaced(...spot) || bourbonStands(...spot)) return []
     const other = changed.find(
       ({ at, to }) =>
         p.detailed &&
@@ -96,7 +105,13 @@ export function buildCity(data: ArrayBuffer): Built {
   const { of, packs } = faces(plots)
   // Only the fronts along the quays can appear in the river.
   const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
-  return { fronts: packs, houses, ...terrain(ground), river: level(river), trees }
+  return {
+    fronts: packs,
+    houses,
+    ...terrain(ground),
+    river: level([...river, [ring(formerWater())]]),
+    trees: withRow(onLand(trees), quayTrees()),
+  }
 }
 // A side wall without any window, among the kinds of side that the survey tells apart.
 const blind = 6
@@ -802,6 +817,23 @@ export function cutAway(shape: Shape, holes: readonly (readonly Corner[])[]): Sh
     index: Uint32Array.from(kept),
   }
 }
+// Trees of 1925 join those of the survey where none stands within 4 m already.
+function withRow(trees: Float32Array, row: [x: number, z: number, high: number][]) {
+  const all = [...trees]
+  for (const [x, z, high] of row) {
+    let free = true
+    for (let i = 0; i < all.length && free; i += 3) free = Math.hypot(all[i] - x, all[i + 1] - z) > 4
+    if (free) all.push(x, z, high)
+  }
+  return Float32Array.from(all)
+}
+// Trees on ground that was still river in 1925 go.
+const onLand = (trees: Float32Array) => {
+  const kept: number[] = []
+  for (let i = 0; i < trees.length; i += 3)
+    if (!inFormerRiver(trees[i], trees[i + 1])) kept.push(...trees.subarray(i, i + 3))
+  return Float32Array.from(kept)
+}
 // The ground beyond the grounds, and the walls that hold it above the river.
 function terrain(grounds: Ring[][]) {
   const walls = new Pack()
@@ -810,6 +842,7 @@ function terrain(grounds: Ring[][]) {
       for (let i = 0; i < x.length; i++) {
         if (!side[i]) continue
         const j = (i + 1) % x.length
+        if (inFormerRiver((x[i] + x[j]) / 2, (z[i] + z[j]) / 2)) continue
         const long = Math.hypot(x[j] - x[i], z[j] - z[i])
         const lot = [Part.ledge, nominalEaves * 4, 90, 0]
         const wall = (a: number, b: number, y0: number, y1: number) =>
@@ -828,5 +861,8 @@ function terrain(grounds: Ring[][]) {
         wall(i, j, 0, 1)
       }
   }
-  return { ground: cutAway(level(grounds), cutting()), walls: walls.shape() }
+  return {
+    ground: cutAway(level(grounds), [...cutting(), ...lineCutting(), ...formerRiver()]),
+    walls: walls.shape(),
+  }
 }

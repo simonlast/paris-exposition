@@ -302,12 +302,11 @@ const shades = `
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*(.75-.6*tone.y));
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
-  // Thrown mortar dries in patches, washes out below the eaves and takes up
-  // earth at the foot of the wall.
+  // Thrown mortar dries in faint patches and takes up earth at the foot of the wall.
+  // Close to, A47999 and A48000 show an even tone with a fine relief, no stains.
   if(finish==8){
     float coat=mix(texture2D(map,vMapUv).r,texture2D(map,vMapUv.yx*.43+.31).r,.3);
     float damp=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y)*.21).r;
-    float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.7,vSite.y*.06)).r;
     float foot=1.-smoothstep(.05,.55+.9*damp,vSite.y);
     diffuseColor.rgb*=tone.x+tone.y*coat;
     // The light comes from above, so each clot shades the wall under it, more in a deeper coat.
@@ -320,7 +319,7 @@ const shades = `
     float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
     diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
-    diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
+    diffuseColor.rgb*=1.-.22*(damp-.35)-.14*(blotch-.56);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
   }
   if(skin>0.){
@@ -585,16 +584,16 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   const plaster = render(1.05, 0, 0.8, 0.93)
   const roughcast = finish(
-    { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
+    { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.75, 0.48], relief: 1.15 },
     { roughness: 0.95 },
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
-  const limewash = render(0.385, 0.75, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.75, 0.9] })
+  const limewash = render(0.385, 0.45, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.45, 0.9] })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion. The tone
   // leaves the paint as it is on average, so that lime wash stays below real white paint.
   const stucco = finish(
-    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.57, 0.66], relief: 0.62 },
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.71, 0.34], relief: 0.72 },
     { roughness: 0.95 },
   )
   // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.

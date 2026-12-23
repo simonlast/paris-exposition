@@ -19,7 +19,7 @@ import { form, front, moves } from './christofleSites.ts'
 import { cloud, marble, mix, shade } from './plumet.ts'
 
 const { wall, pier, wing, back, dome, panel, porch, walk } = form
-const white = 0xf4eddf,
+const white = 0xf0ede7,
   metal = 0xb9ae97,
   pavement = 0xc9c3b6
 
@@ -114,8 +114,8 @@ function hall() {
     // Doors in the back wall, up one step.
     const x = s * 2.41
     add(slab(x, 0.6, -porch.deep + 0.03, 1.24, 2.52, 0.08, 0x5b4a35))
-    add(slab(x, porch.floor, -porch.deep + 0.2, 1.75, 0.09, 0.42, 0xd9d2c4))
-    add(slab(x, porch.floor + 0.09, -porch.deep + 0.12, 1.5, 0.09, 0.26, 0xd9d2c4))
+    add(slab(x, porch.floor, -porch.deep + 0.2, 1.75, 0.09, 0.42, 0xd5d2cc))
+    add(slab(x, porch.floor + 0.09, -porch.deep + 0.12, 1.5, 0.09, 0.26, 0xd5d2cc))
     // Broad push plates of pale wood on the leading edge.
     add(slab(s * 1.86, 1.36, -porch.deep + 0.13, 0.14, 0.7, 0.05, 0x7d6a4c))
   }
@@ -144,9 +144,9 @@ function hall() {
   // Platform and two steps between square blocks.
   add(slab(0, walk, -0.1, 7.24, porch.floor - walk, 1.76, pavement))
   add(slab(0, walk, 0.6, 7.24, 0.155, 1.26, pavement))
-  for (const s of both) add(slab(s * 4, 0.05, 0.7, 0.62, 0.65, 1.42, 0xe0d9cb))
+  for (const s of both) add(slab(s * 4, 0.05, 0.7, 0.62, 0.65, 1.42, 0xdcd9d3))
   // White trough across the middle of the porch.
-  add(slab(-0.12, porch.floor, -0.46, 2.66, 0.34, 0.4, 0xe6e0d4))
+  add(slab(-0.12, porch.floor, -0.46, 2.66, 0.34, 0.4, 0xe3e0db))
   add(slab(1.98, porch.floor, -0.42, 1.5, 0.025, 0.62, 0x4a3a2c))
   return fuse(...parts)
 }
@@ -225,7 +225,7 @@ function orb() {
         [0.46, 0.36],
       ],
       24,
-      0xe6dfd0,
+      0xe2dfd9,
     ),
   )
 }
@@ -323,7 +323,7 @@ const lantern = () => {
       [0.205, 4.96],
     ],
     24,
-    (_x, y) => mix(0xd8cfba, 0xf6f0e2, (y - 4.66) * 3.5),
+    (_x, y) => mix(0xd3cfc6, 0xf3f0ea, (y - 4.66) * 3.5),
   )
 }
 
@@ -408,7 +408,7 @@ function planting() {
   sapling(-36, 143.7, 9.2, 1.1, 0)
   const kerb = (key: string, line: Point[], section: Section) => {
     const run = area([...line, line[0]]) > 0 ? line : [...line].reverse()
-    relief('flag-christofle-' + key, () => moulding(run, section, 1.6), 0, 0, 0, 1, 1, 1, 0xd3ccbd)
+    relief('flag-christofle-' + key, () => moulding(run, section, 1.6), 0, 0, 0, 1, 1, 1, 0xcfccc6)
   }
   kerb('lawn', lawnLine, soft)
   beds.forEach((line, i) => {
@@ -444,7 +444,7 @@ function planting() {
             turn: 6.3 * r(),
             tilt: new T.Vector3(0.5 * (r() - 0.35), 1, 0.4 * (r() - 0.5)).normalize(),
           }
-          ;(r() < 0.2 ? heads : plants).push({ ...plant, colour: r() < 0.7 ? 0xf3ece0 : 0xeec9c4 })
+          ;(r() < 0.2 ? heads : plants).push({ ...plant, colour: r() < 0.7 ? 0xf0ece7 : 0xeec9c4 })
         }
       grow('pallid', plants)
       grow('carpet', heads)

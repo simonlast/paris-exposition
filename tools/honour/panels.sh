@@ -1,3 +1,4 @@
+# honour-trades was cut again on 23 December from a sharper print: see trades_print.py.
 # How the three carvings of the main gate were made, 22 December 2026. Run it in an empty folder with
 # PLATES=(folder of the 2,000 pixel museum plates), P37=(page 37 of the CNAM volume, plate III-5) and KLEIN set.
 # About 25 minutes, nearly all of it paint.py, which needs 7 GB.

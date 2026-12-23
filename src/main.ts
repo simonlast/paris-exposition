@@ -1,6 +1,7 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import { again } from './arrive.ts'
 import { archive } from './archive'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
@@ -520,11 +521,12 @@ function displayError(text: string) {
   poster.classList.add('gone')
   el('load').hidden = false
   el('load').textContent = text
+  el('load').onclick = () => location.reload()
 }
 canvas.addEventListener('webglcontextlost', () =>
-  displayError('3D connection lost. Reload to restart the exhibition.'),
+  displayError('3D connection lost. Click to restart the exhibition.'),
 )
-import('./world')
+again(() => import('./world'))
   .then(async ({ world }) => {
     draw = await world(canvas, photoOrbs(align), undefined, view)
     el('load').hidden = true
@@ -535,5 +537,7 @@ import('./world')
   })
   .catch((e) => {
     console.error(e)
-    displayError('Unable to start 3D. Check that WebGL 2 is enabled, then reload.')
+    displayError(
+      'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
+    )
   })

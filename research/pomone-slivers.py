@@ -12,7 +12,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 
 parser = ArgumentParser(description=__doc__)
 parser.add_argument('captures', nargs='*', type=Path)
-parser.add_argument('--second', type=Path, default=Path('public/photos/full/A47153S.jpg'))
+parser.add_argument('--second', type=Path, default=Path('research/photographs/full/A47153S.jpg'))
 args = parser.parse_args()
 marks = list(DictReader(Path(__file__).with_name('pomone-slivers.csv').open()))
 

@@ -28,6 +28,10 @@ One camera was solved on the front of the post office and the other on the side 
 | Dark squares | Three steps to each slope and to the top, four down each pillar, on the avenue side only |
 | Low wall | 0.655, two rows of tiles 19 cm apart |
 
+## Planting
+
+After A46206S: a dense row of leafy roses with few flowers against the walls, ragged standards over it every half metre or so, and a low row in front. The grass rises 26 cm towards the walls.
+
 ## Which version
 
 The plan draws two porches, over the north and the south way. The photographs and the air view show one, over the east way, so that is what stands here. The other two ways are open, with the benches of the plan.

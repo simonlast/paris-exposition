@@ -303,28 +303,7 @@ function recess(f: Form) {
     high: floor.under,
     lining: false,
   })
-  // The rain pipe between this house and the town hall, on a block of stone.
-  f.use('metal', 0x2a3140)
-  f.tube(
-    [
-      [bay.from - 0.16, 0.32, street - 0.05],
-      [bay.from - 0.16, 6.3, street - 0.05],
-    ],
-    0.045,
-    12,
-  )
-  for (const y of [0.9, 2.4, 4.1, 5.6])
-    f.lathe(
-      bay.from - 0.16,
-      street - 0.05,
-      [
-        [y, 0.046],
-        [y, 0.056],
-        [y + 0.05, 0.056],
-        [y + 0.05, 0.046],
-      ],
-      12,
-    )
+  // The block of stone under the town hall's rain pipe, the only one here (A47996S).
   f.use('stone', cement)
   f.box(bay.from - 0.13, 0, street - 0.06, 0.32, 0.34, 0.26, 0.02)
   facing(f, [bay.from + 0.02, back], [bay.from + 0.02, street], () => {

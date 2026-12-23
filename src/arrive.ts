@@ -1,0 +1,26 @@
+// Lines drop. What did not arrive is asked for again, a little later each time, so that
+// one lost file does not end the visit.
+const pauses = [400, 1200, 3000]
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Do what may fail for want of a good line, up to four times. */
+export async function again<R>(get: () => Promise<R>, waits = pauses): Promise<R> {
+  for (const wait of waits)
+    try {
+      return await get()
+    } catch (error) {
+      console.warn('Asking again', error)
+      await pause(wait)
+    }
+  return get()
+}
+
+/** A file, all of it. One that the host does not have comes back as such, not as a failure. */
+export const arrive = (url: string | URL, waits?: number[]) =>
+  again(async () => {
+    const response = await fetch(url)
+    if (response.status >= 500 || response.status === 429) throw Error(`${response.status} for ${url}`)
+    // A line can also drop half way, so the file counts only once it is whole.
+    const { status, headers } = response
+    return new Response(response.ok ? await response.blob() : null, { status, headers })
+  }, waits)

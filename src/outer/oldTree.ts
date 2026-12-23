@@ -5,58 +5,58 @@ import { stems } from './espagnePlan.ts'
 import { outer } from './plan.ts'
 
 // The old tree that L'Esprit Nouveau was built around, in the bark of the
-// other trees. It forks just under the round eye of the roof, and its leaves
-// begin there. Both front views of 1925 show it. The grown crown stands on the
-// larger limb above the roof, from outerTrees in plan.ts.
+// other trees. It forks just under the round eye of the roof and is bare below
+// it, as both front views of 1925 show. The grown crown stands on the larger limb above the roof, from outerTrees in plan.ts.
 export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
   const { x: X, z: Z } = outer["L'Esprit Nouveau"]
   const { wood, finish } = branchGeometry('core')
   const p = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
+  // Widths and leans are measured on plate II-65, with the camera of its comparison.
   wood(
     [
       p(2.66, 0.25, -4.08),
-      p(2.65, 1.12, -4.09),
-      p(2.67, 1.75, -4.11),
-      p(2.62, 2.7, -4.08),
-      p(2.65, 3.7, -4.13),
-      p(2.61, 4.7, -4.1),
-      p(2.64, 5.6, -4.12),
-      p(2.68, 6.4, -4.13),
-      p(2.79, 7.3, -4.17),
-      p(2.86, 8.6, -4.2),
+      p(2.64, 1.12, -4.09),
+      p(2.65, 1.75, -4.11),
+      p(2.61, 2.7, -4.08),
+      p(2.63, 3.6, -4.13),
+      p(2.59, 4.4, -4.1),
+      p(2.5, 5.2, -4.12),
+      p(2.45, 5.95, -4.13),
+      p(2.47, 6.6, -4.15),
+      p(2.48, 7.6, -4.17),
+      p(2.66, 8.9, -4.2),
       p(2.87, 10.4, -4.2),
     ],
-    [0.33, 0.265, 0.215, 0.2, 0.192, 0.196, 0.19, 0.172, 0.15, 0.16, 0.12],
-    20,
+    [0.42, 0.33, 0.31, 0.305, 0.31, 0.3, 0.265, 0.25, 0.225, 0.205, 0.18, 0.13],
+    24,
     true,
   )
-  const limb = (points: T.Vector3[], r: number) =>
+  const limb = (points: T.Vector3[], r: number, end = 0.3) =>
     wood(
       points,
-      points.map((_, i) => r * (1 - (0.7 * i) / (points.length - 1))),
-      12,
+      points.map((_, i) => r * (1 - ((1 - end) * i) / (points.length - 1))),
+      14,
       true,
     )
   limb(
     [
-      p(2.63, 5.75, -4.1),
-      p(2.47, 6.4, -4.05),
-      p(2.24, 7.3, -3.98),
-      p(1.98, 8.4, -3.88),
-      p(1.6, 9.8, -3.7),
+      p(2.44, 5.7, -4.1),
+      p(2.23, 6.25, -4.06),
+      p(2.06, 6.8, -4),
+      p(1.92, 7.6, -3.94),
+      p(1.7, 8.6, -3.85),
+      p(1.4, 10, -3.7),
     ],
-    0.125,
+    0.185,
+    0.4,
   )
-  limb(
-    [
-      p(2.66, 5.2, -4.13),
-      p(2.88, 5.8, -3.97),
-      p(3.14, 6.6, -3.8),
-      p(3.34, 7.8, -3.7),
-      p(3.42, 9.7, -3.65),
-    ],
-    0.08,
-  )
+  // Stubs of lopped shoots, which the plate shows against the white wall.
+  for (const [x, y, dx, dy] of [
+    [2.32, 5.35, -0.4, 0.14],
+    [2.32, 4.36, -0.16, 0.03],
+    [2.32, 4.98, -0.14, 0.12],
+  ])
+    limb([p(x, y, -4.05), p(x + dx * 0.5, y + dy * 0.3, -4), p(x + dx, y + dy, -3.97)], 0.03, 0.6)
   // Old wood in the shade of its own crown is nearly black in both views.
   const shape = finish()
   const tone = shape.getAttribute('color')
@@ -78,8 +78,21 @@ export function clearStems(scene: T.Scene, bark: T.MeshStandardMaterial) {
   stand(scene, bark, 'Stems before the Spanish pavilion', outer.Espagne, stems)
   stand(scene, bark, 'Stems before the village church', outer.Eglise, churchStems)
 }
-type Stem = { x: number; z: number; high: number; foot: number; top: number; knots: readonly (readonly number[])[] }
-function stand(scene: T.Scene, bark: T.MeshStandardMaterial, name: string, site: { x: number; z: number; bearing: number }, stems: readonly Stem[]) {
+type Stem = {
+  x: number
+  z: number
+  high: number
+  foot: number
+  top: number
+  knots: readonly (readonly number[])[]
+}
+function stand(
+  scene: T.Scene,
+  bark: T.MeshStandardMaterial,
+  name: string,
+  site: { x: number; z: number; bearing: number },
+  stems: readonly Stem[],
+) {
   const { x: X, z: Z, bearing } = site
   const position: number[] = [],
     uv: number[] = [],
@@ -97,7 +110,9 @@ function stand(scene: T.Scene, bark: T.MeshStandardMaterial, name: string, site:
       const [cx, cz] = [x + sway * Math.sin(5 * t + foot * 20), z + sway * Math.cos(4 * t + foot * 9)]
       for (let i = 0; i <= sides; i++) {
         const a = (2 * Math.PI * (i % sides)) / sides
-        let r = T.MathUtils.lerp(foot, top, t ** 0.8) * (1 + 0.035 * Math.sin(3 * a + 2 * y) + 0.02 * Math.sin(5 * a - 3 * y))
+        let r =
+          T.MathUtils.lerp(foot, top, t ** 0.8) *
+          (1 + 0.035 * Math.sin(3 * a + 2 * y) + 0.02 * Math.sin(5 * a - 3 * y))
         r *= 1 + Math.exp(-Math.max(0, y) * 9) * (0.3 + 0.3 * Math.max(0, Math.sin(3 * a + 0.9)))
         for (const [h, side, size] of knots) {
           const d = Math.hypot((y - h) / 0.07, 1.5 * Math.sin((a - side) / 2) * 2)

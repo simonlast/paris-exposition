@@ -370,7 +370,8 @@ def dragon():
 
 
 def porch():
-    """Pictures: the carved stone front of the porch, the two gilt boards behind
+    """The carved stone front of the porch, laid flat to be drawn over in
+    src/albert/asiePorch.ts, and as pictures the two gilt boards behind
     it, and the glazed vase of A46202, unrolled over a third of its girth."""
     a = np.mean(stack(['A45449', 'A45446S', 'A45445S', 'A45447S'], front - 0.05, -4.6, 4.8, 0.95, 5.1, 260), 0)
     cut = a[26:, round(0.33 * 260) : round(9.1 * 260)]
@@ -405,24 +406,11 @@ def porch():
 
 
 def pictures(to):
-    for name in ('asie-porch', 'asie-band', 'asie-board-south', 'asie-board-north', 'asie-vase'):
+    for name in ('asie-band', 'asie-board-south', 'asie-board-north', 'asie-vase'):
         if not (out / f'{name}.png').exists():
             continue
         image = cv2.imread(str(out / f'{name}.png'))
-        if name == 'asie-porch':
-            # Grey stone: the coloured grain of the plate goes, its light and shade stay.
-            lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
-            for c in (1, 2):
-                lab[..., c] = cv2.GaussianBlur(lab[..., c], (0, 0), 24)
-            # Sunlit it is half as bright as the cream wall beside it, and the pale
-            # carving stands off a darker ground.
-            light = np.float32(cv2.cvtColor(lab, cv2.COLOR_LAB2BGR) / 255) ** 2.2
-            g = light.mean(2, keepdims=True)
-            stone = np.float32(blur(light.mean(2), 4) > 0.17)
-            around = blur(light.mean(2) * stone, 16) / np.maximum(blur(stone, 16), 0.02)
-            crisp = np.clip(g / np.maximum(around[..., None], 0.05), 0.3, 2.5) ** 0.8
-            image = np.clip(light * 0.5 * crisp, 0, 1) ** (1 / 2.2) * 255
-        elif 'board' in name:
+        if 'board' in name:
             # Gilt letters on dark lacquer.
             light = np.float32(image / 255) ** 2.2
             g = light.mean(2)

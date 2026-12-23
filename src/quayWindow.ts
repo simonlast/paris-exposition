@@ -313,12 +313,15 @@ export function quayInset(
   put(cube, m.stone, pale, 0, 1.54, 0.009, 3.18, 0.041, 0.05)
 }
 
-// S5 on the avenue, Studio Manuel. A47154 shows a light head with a dark square
-// in it over a tall dark light, and MAD-Avenue the same head at an angle. Nothing
-// behind the glass can be read, so the room stays empty.
+// S5 on the avenue, Studio Manuel. A47154 shows its head past the near jamb: a shallow
+// panel in a pale frame over the upper half and a plain pale band below, then a tall dark
+// light. There are traces of lettering in the panel that nobody can read, so it stays plain.
 export function manuelFront(put: Put, m: Finishes, cube: T.BufferGeometry) {
-  put(cube, m.stone, 0xd7c8af, 0, 2.947, -0.052, 3.58, 1.205, 0.096)
-  put(cube, m.stone, 0x534437, 0.248, 2.964, 0.012, 0.817, 0.756, 0.052)
+  const pale = 0xd7c8af
+  put(cube, m.stone, pale, 0, 2.947, -0.052, 3.58, 1.205, 0.096)
+  put(cube, m.stone, 0xb5a88f, 0, 3.232, 0.0, 3.44, 0.54, 0.012)
+  for (const y of [2.95, 3.514]) put(cube, m.stone, pale, 0, y, 0.008, 3.5, 0.034, 0.032)
+  for (const x of [-1.733, 1.733]) put(cube, m.stone, pale, x, 3.232, 0.008, 0.034, 0.53, 0.032)
   put(cube, m.bronze, 0x362d29, 0, 2.322, 0.004, 3.57, 0.045, 0.061)
   put(cube, m.bronze, 0x362d29, -0.814, 1.357, -0.02, 0.064, 1.885, 0.087)
 }

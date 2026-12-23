@@ -5,7 +5,9 @@ import * as T from 'three'
 const parts = new Map<string, T.BufferGeometry>()
 function casting(w: number, h: number, d: number, a: number, b: number, c: number) {
   const size = new T.Vector3(w, h, d)
-  const radius = Math.min(0.006, Math.min(w, h, d) * 0.18)
+  // Plaster on a pier or plinth is blunter than a window frame.
+  const least = Math.min(w, h, d)
+  const radius = Math.min(least > 0.2 ? 0.013 : 0.006, least * 0.18)
   const g = new T.BoxGeometry(1, 1, 1, a + 2, b + 2, c + 2)
   const { position, normal } = g.attributes
   const inner = size.clone().multiplyScalar(0.5).addScalar(-radius)

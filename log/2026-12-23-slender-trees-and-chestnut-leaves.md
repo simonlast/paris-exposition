@@ -16,6 +16,10 @@ A45403, A48013, A45563S and A45538, plate and render at the same crop.
 - The urn of Alpes-Maritimes: a dome of geraniums to the rim and ivy geraniums that hang from it, some slipped lower. Roses alone on the pillars. Ivy at their feet hid the red.
 - `baySprig` for a bay on a stem (A45563S): long leaves in whorls. Cut smooth like box it was a black ball.
 
+- Two photographs that see the same trees, fitted one after the other. Sweden's chestnuts are dark heads on bare trunks from across the basin (A45526) and a corner of leaves from beside them (A45691). The second fit starts from the first, and the sight check catches what one spoils for the other.
+- A tree on the low quay hid the house of plot 54 in A73764X. The photograph from straight above has bare ground there, so it is gone.
+- `fitBoughs.mjs` also takes a goal that asks for nothing but a clear view.
+
 ## Did not work
 
 - A leaflet with one broad corner and a point. The point bends down out of sight, the end looks cut off square, and near leaves read as paper fans (A48013). Three triangles with a rounded end put it right, up to 12 m. Four doubled the cost for nothing more to see.

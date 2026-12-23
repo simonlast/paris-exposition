@@ -18,6 +18,8 @@ He is right. The plate at full size shows low round bumps, edge to edge, uneven,
 
 - **Shade.** From release 31 the front stands in shade on the walk, and the bumps vanished. `src/renderer/shelter.ts` writes the light of the shade anew after `aomap_fragment`, so a finish that changes it there is overwritten. The sheet now does it just before `totalDiffuse`: the upper side of a bump gets more of the sky, the lower side and the crease less. Keep it weak (1.1 times the tilt); at 3 it looks like pebbles.
 
+- **Name before bumps.** On the live front, lit bumps were as bright as the letters. The sheet is now darker and warmer (0x5f5a50), its bumps 1.1 mm deep and struck with more uneven weight, the bars nearly black as in the plate, and the letters pale with bands of tarnish. Checked at 5, 15 and 30 m, in the light of the plate and of the walk.
+
 ## Did not work
 
 - Bosses with a shiny finish: gold pebbles.

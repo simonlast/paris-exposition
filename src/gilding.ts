@@ -3,6 +3,7 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { rad } from './model.ts'
 import { agedMetal, agedSlope } from './renderer/agedMetal.ts'
 import { siteOf } from './renderer/site.ts'
+import { arrive } from './arrive.ts'
 
 // The eye and river share each group's position and normal buffers.
 // The offline packer puts the bridge groups in one request.
@@ -52,7 +53,7 @@ export type Gilding = ReturnType<typeof decodeGilding>
 
 let load: Promise<Gilding> | undefined
 export function loadGilding() {
-  return (load ??= fetch(new URL('./gilding.bin', import.meta.url)).then(async (response) => {
+  return (load ??= arrive(new URL('./gilding.bin', import.meta.url)).then(async (response) => {
     if (!response.ok) throw Error('Cannot load gilded sculptures')
     return decodeGilding(await response.arrayBuffer())
   }))

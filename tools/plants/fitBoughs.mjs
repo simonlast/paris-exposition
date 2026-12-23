@@ -115,7 +115,8 @@ const add = (sum, cells) => cells.forEach((c, i) => (sum[i] += c))
 const goal = Float32Array.from({ length: wide * high }, (_, i) =>
   want(((i % wide) + 0.5) / wide, (Math.floor(i / wide) + 0.5) / high),
 )
-const all = goal.reduce((sum, w) => sum + Math.max(0, w), 0)
+// A goal may ask for nothing but a clear view.
+const all = goal.reduce((sum, w) => sum + Math.max(0, w), 0) || 1
 const clear = views.length > 1 ? all / (wide * high) : 0
 const score = (cells) => {
   let sum = 0

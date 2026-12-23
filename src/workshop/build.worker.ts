@@ -1,5 +1,6 @@
 import type { Job, Result } from './jobs.ts'
 import { open, unzip } from './stored.ts'
+import { again } from '../arrive.ts'
 
 // Unpack a file of finished jobs, or build one here.
 export type Order = { url: string } | { job: Job }
@@ -19,7 +20,14 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     }
     return
   }
-  const { run } = await import('./jobs.ts')
-  const { result, transfer } = run(data.job)
-  self.postMessage([result] satisfies Answer, { transfer })
+  try {
+    const { run } = await again(() => import('./jobs.ts'))
+    const { result, transfer } = run(data.job)
+    self.postMessage([result] satisfies Answer, { transfer })
+  } catch (error) {
+    // The page hears of what is thrown outside the promise. Otherwise it waits for ever.
+    setTimeout(() => {
+      throw error
+    })
+  }
 }

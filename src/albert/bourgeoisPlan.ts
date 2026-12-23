@@ -30,7 +30,7 @@ export const roof = {
   ridge: { y: 8.04, z: 12.5 },
   eave: { y: 4.87, z: 9.5 },
   raised: { y: 5.53, z: 9.4, end: -19.8 },
-  end: -21.6,
+  end: -21.38,
   bay: { y: 8, front: 7.87, eave: 5.31, half: 1.42 },
 } as const
 // The river side, from A45613S and A47989S. The two cameras were solved together on the plan:
@@ -46,7 +46,7 @@ export const behind = {
   ],
   // Short roofs on both sides of the upper room.
   skirts: [
-    [-21.8, -20.7],
+    [-21.4, -20.7],
     [-18.45, -17.34],
   ],
   skirt: { y: 3.22, z: 17.93, top: 3.88 },
@@ -62,6 +62,15 @@ export const behind = {
     ],
     eave: { y: 5.56, z: 18.15 },
     ridgeZ: 12.5,
+  },
+  // Its hipped roof and the pale gable beside it, from A45440 with the camera solved on the inn.
+  hip: { west: -21.33, east: -18.2, ridge: 7.92, end: 16.25, eave: 5.55, waist: { in: 0.64, y: 6.2 } },
+  party: {
+    x: -21.42,
+    thick: 0.24,
+    peak: { y: 8.8, z: 12.2 },
+    low: { y: 3.12, z: 17.92 },
+    front: { y: 5.72, z: 10.4 },
   },
   trough: { from: -20.62, to: -18.62, y: [4.03, 4.27], deep: 0.3 },
   // The wall and the eave of the house behind the terrace.

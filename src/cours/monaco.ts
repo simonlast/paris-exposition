@@ -10,12 +10,12 @@ import { flank, roofLight } from './monacoPlan.ts'
 // y = 0 is the ground and z = 0 the wall between the engaged columns.
 export const monaco = { half: 6.11, floor: 0.45, bay: 3.24, depth: 12.2, steps: 1.95 }
 const { floor } = monaco
-const plaster = 0xd9d6c9,
-  pale = 0xe4e1d5,
+const plaster = 0xd8d7ce,
+  pale = 0xe3e2da,
   slate = 0x61666a,
   chalk = 0xcfd2cd,
   iron = 0x1b1c1e,
-  stone = 0xd8d2c3
+  stone = 0xd6d2c8
 // Three cut plaster panels by Joseph Bouchon, copied from A45403.
 const panel = { w: 2.28, h: 3.52, foot: 3.3 }
 export function sgraffiti() {

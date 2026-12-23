@@ -1,4 +1,4 @@
-import { climber, ledge, mound } from '../gardens.ts'
+import { ledge, mound } from '../gardens.ts'
 import { group } from '../kit.ts'
 import type { Form, XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
@@ -6,6 +6,7 @@ import { border, gap, skin, type Skin } from './mairieSkin.ts'
 import { flowers, house, shop } from './pharmaciePlan.ts'
 import { black, brick, bulb, cream, green } from './pharmacieFront.ts'
 import { houseLine } from './pharmacieRoof.ts'
+import { brickwork, type Hole } from './tisserand.ts'
 import { facing } from './tousShell.ts'
 
 // The taller house behind the pharmacy, with white brick below and roughcast above. A45698S
@@ -20,6 +21,9 @@ const x = (d: number) => shop.east - d - west
 const lower = { from: x(8.91), to: x(5.82), sill: 1.29, head: 2.48, deep: 0.42 }
 const recess = { from: x(11.3), to: x(10.35), foot: 0.3, head: 2.07, deep: 0.24 }
 const course = 2.13
+// Thin buff-white bricks in shadowed joints (A45698S).
+const pale = { bricks: [0xc6c1b4, 0xcbc6b9, 0xc0bbae, 0xc9c3b5, 0xbdb7a9], joint: 0x7d766a } as const
+const hole = (from: number, to: number, y0: number, y1: number): Hole => ({ l: from, r: to, y0, y1 })
 const upper: P[] = [
   [x(9.8), 3.82],
   [x(6.05), 3.82],
@@ -41,7 +45,19 @@ export function tallHouse(f: Form) {
     const plain: Skin = { f, curve: flat, tone: even }
     const window = gap(lower.from, lower.to, lower.sill - 0.36, lower.head)
     const way = gap(recess.from, recess.to, recess.foot, recess.head)
-    skin(plain, 'brick', brick, gap(0, w, 0.34, course), [window, way])
+    brickwork(
+      f,
+      0,
+      w,
+      0.34,
+      course,
+      [
+        hole(lower.from, lower.to, lower.sill - 0.36, lower.head),
+        hole(recess.from, recess.to, recess.foot, recess.head),
+      ],
+      1,
+      pale,
+    )
     f.use('brick', brick, 0.9)
     border(plain, way, -recess.deep, 0)
     skin(
@@ -242,7 +258,7 @@ export function pharmacieGarden() {
       rise: 0.3,
       drop: 0.24,
       flowers: 'salmon',
-      bloom: 0.4,
+      bloom: 1.5,
     }),
   )
   group(mid({ from: upper[0][0], to: upper[1][0] }), 3.8, south + 0.02, 0, () =>
@@ -257,11 +273,10 @@ export function pharmacieGarden() {
   const { from, to, top, out } = flowers
   group(shop.east + out / 2 - 0.02, 0, shop.south - (from + to) / 2, -90, () => {
     for (const [u, v, r] of [
-      [-0.38, 0.02, 0.17],
-      [-0.12, 0.16, 0.15],
-      [0.42, 0.02, 0.16],
+      [-0.4, 0.0, 0.13],
+      [-0.14, 0.05, 0.13],
+      [0.44, 0.0, 0.12],
     ])
-      mound(u, v, r, { y: top - 0.06, rim: top, rise: 0.22, drop: 0.1, flowers: 'scarlet' })
-    climber(0.46, top - 0.3, 0.26, 0.24, 0.4, 0.5)
+      mound(u, v, r, { y: top - 0.06, rim: top, rise: 0.2, drop: 0.06, flowers: 'salmon' })
   })
 }

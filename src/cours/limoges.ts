@@ -15,8 +15,8 @@ import { streetLamp } from '../gates/fence.ts'
 // show windows behind stands on plan VI and in the air photograph only, so its walls
 // are plain and its doors closed.
 const { floor, hall, rear, pier, porch, stair, basin, lawn, island, bays, balls, peacock } = limoges
-const lime = 0xefe5cf
-const foot = 0xe9ddbf
+const lime = 0xf5f0e2
+const foot = 0xf1ead7
 const timber = 0x8c7060
 const iron = 0x2c2a28
 const kerb = 0xd8cfbd

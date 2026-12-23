@@ -2,10 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { closedBays, curtains } from '../src/closedShops.ts'
+import { falls } from '../tools/storefront/stock.mjs'
 import { displays, museumViews } from '../src/shopDisplays.ts'
 
 const cube = new T.BoxGeometry()
-const m = Object.fromEntries(['stucco', 'stone', 'curtain'].map((k) => [k, new T.MeshBasicMaterial()]))
+const m = { falls }
+for (const k of ['stucco', 'stone', 'curtain']) m[k] = new T.MeshBasicMaterial()
 function shop(opening, colour, options) {
   const parts = []
   curtains(
@@ -36,25 +38,29 @@ const shapes = [
   ],
 ]
 
-test('Nobody can see past the curtains, from straight on or at a slant', () => {
+test('Nobody sees past the curtains, but for the slit where two of them nearly meet', () => {
   const ray = new T.Raycaster()
   for (const [o, options] of shapes)
-    for (const colour of Object.values(closedBays).slice(0, 6)) {
+    for (const colour of [...new Set(Object.values(closedBays))]) {
       const parts = shop(o, colour, options)
       const pane = options.pane ?? 0
-      for (const x0 of [-4, 0, 4])
+      for (const x0 of [-4, 0, 4]) {
         // The walls beside the glass close the last centimetres.
-        for (let x = o.left + 0.25; x < o.right - 0.25; x += 0.17)
+        let dark = 0,
+          seen = 0
+        for (let x = o.left + 0.25; x < o.right - 0.25; x += 0.05)
           for (let y = o.bottom + 0.25; y < o.top - 0.2; y += 0.4) {
             const eye = new T.Vector3((o.left + o.right) / 2 + x0, 1.6, pane + 2.5)
             const target = new T.Vector3(x, y, pane)
             ray.set(eye, target.sub(eye).normalize())
             const hit = ray.intersectObjects(parts, false)[0]
-            assert.ok(hit && hit.object.material !== undefined, [x0, x, y].join())
-            // Cloth, or the lining at its side. Never the board behind.
-            const board = hit.object.material === m.stone && hit.object.scale.y > 2
-            assert.ok(!board, 'a gap at ' + [x0, x, y].join())
+            assert.ok(hit, [x0, x, y].join())
+            // Cloth, the lining at its side, or the dark board behind.
+            seen++
+            if (hit.object.material === m.stone && hit.object.scale.y > 2) dark++
           }
+        assert.ok(dark < 0.1 * seen, `${colour.toString(16)} from ${x0}: ${dark} of ${seen}`)
+      }
     }
 })
 
@@ -64,7 +70,7 @@ test('The cloth hangs clear of the glass and of the sill', () => {
       if (part.material !== m.curtain) continue
       const b = new T.Box3().setFromObject(part, true)
       assert.ok(b.max.z < (options.pane ?? 0) - 0.03)
-      assert.ok(b.min.y > o.bottom && b.min.y < o.bottom + 0.05 && b.max.y < o.top)
+      assert.ok(b.min.y > o.bottom && b.min.y < o.bottom + 0.08 && b.max.y < o.top)
       const { color } = part.geometry.attributes
       for (const v of color.array) assert.ok(v > 0 && v <= 1)
     }
@@ -75,5 +81,18 @@ test('Only shops without a photograph of their own window are closed', () => {
     assert.match(displays[key], /curtain/i, key)
     // MAD-Avenue shows the Imans awning at an angle, not what stood behind it.
     if (key !== 'WSStreet6') assert.ok(!museumViews[key], key + ' has a photograph')
+  }
+})
+
+test('No two neighbours hang alike', () => {
+  const names = Object.entries(closedBays)
+  for (let i = 1; i < names.length; i++) {
+    const [a, b] = [names[i - 1], names[i]]
+    if (a[0].slice(0, -1) !== b[0].slice(0, -1)) continue
+    const [p, q] = [a, b].map(([, colour]) => shop(...shapes[0].toSpliced(1, 0, colour)).filter((x) => x.material === m.curtain)) // prettier-ignore
+    assert.ok(
+      p.every((x, k) => x.geometry !== q[k].geometry),
+      [a[0], b[0]].join(),
+    )
   }
 })

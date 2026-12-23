@@ -83,9 +83,9 @@
     },
     {
       "name": "Tourism",
-      "at": [-34.7, 0.1, -178.75],
+      "at": [-34.4, 0.13, -178.27],
       "turn": 0,
-      "size": [9.7, 5.2, 22.4],
+      "size": [9.84, 5.26, 21.6],
       "slices": 56,
       "lift": 1
     },
@@ -415,6 +415,62 @@
           [-4.955, 5.399]
         ]
       }
+    },
+    {
+      "name": "Eastern covered walk",
+      "at": [40.75, 0, 373],
+      "turn": 270,
+      "size": [136, 5.9, 5.3],
+      "slices": 18,
+      "lift": 1
+    },
+    {
+      "name": "Eastern shops of the bridge",
+      "at": [11.225, 0.1, 0],
+      "turn": 270,
+      "size": [128, 5, 5.45],
+      "slices": 14,
+      "lift": 2
+    },
+    {
+      "name": "Western shops of the bridge",
+      "at": [-11.225, 0.1, 0],
+      "turn": 90,
+      "size": [128, 5, 5.45],
+      "slices": 14,
+      "lift": 2
+    },
+    {
+      "name": "Dining room of the Collectionneur",
+      "at": [-33.205, 0.39, 315.71],
+      "turn": 0,
+      "size": [4.11, 3.84, 7.28],
+      "slices": 22,
+      "lift": 3
+    },
+    {
+      "name": "Study of the Collectionneur",
+      "at": [-31.75, 0.39, 323.98],
+      "turn": 0,
+      "size": [4.26, 3.18, 3.8],
+      "slices": 14,
+      "lift": 3
+    },
+    {
+      "name": "Bedroom of the Collectionneur",
+      "at": [-19.325, 0.39, 314.595],
+      "turn": 0,
+      "size": [4.33, 3.51, 4.95],
+      "slices": 16,
+      "lift": 3
+    },
+    {
+      "name": "Bathroom of the Collectionneur",
+      "at": [-21.475, 0.39, 323.505],
+      "turn": 0,
+      "size": [2.79, 3.08, 4.75],
+      "slices": 16,
+      "lift": 3
     }
   ],
   "bounceScale": 6,

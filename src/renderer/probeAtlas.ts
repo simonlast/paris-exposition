@@ -1,11 +1,12 @@
 import * as T from 'three'
+import { arrive } from '../arrive.ts'
 
 export type ProbeLayout = 'camera' | 'environment'
 
 // One lossless 3 × 2 grid of raw CubeCamera faces. readPixels starts
 // at row zero of each face and we keep that row order on upload.
 export async function probeAtlas(url: string) {
-  const src = await fetch(url)
+  const src = await arrive(url)
   if (!src.ok) throw new Error('Missing incident light ' + url)
   const image = await createImageBitmap(await src.blob(), { colorSpaceConversion: 'none' })
   const size = image.width / 3

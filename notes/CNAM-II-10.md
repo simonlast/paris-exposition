@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:40Z
+seen: 2026-12-23T06:09Z
 expect: 6
 why: The booth, small stand and low fence are back since this judging. Carved reliefs come next.
 ---
@@ -17,7 +17,6 @@ The dome with its cresting, windows and vases belongs to the corner of the Petit
 ## What still differs
 
 - The figures of the reliefs lack eyes, fingers and cut folds.
-- The tiers of the pillar tops are soft tubes. The photograph has a blunt cluster with deep, black corners.
 - The kerb ends in a short island. In the photograph it sweeps in a long diagonal to the foot of the picture.
 - The plaster has no joints or stains.
 - The windows of the dome are smooth lumps.

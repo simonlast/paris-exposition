@@ -4,6 +4,7 @@ import type { Finishes } from './streetMaterials'
 import type { workshop } from './boutiques'
 import { beckerFils } from './beckerShop.ts'
 import { stockScale } from './shopStock.ts'
+import { gimelScale } from './gimelPlan.ts'
 import { recess } from './siegelPlan.ts'
 
 // A45530 x194–223 and x223–399 give the narrow central jamb and
@@ -27,7 +28,7 @@ export function pairedShop(
   const inner = index === 0 ? -1 : 1
   const width = south ? (index === 1 ? 4.15 : 3.46) : index === 1 ? 4.3 : 3.91
   const offset = pairOffset(side, index)
-  // Behind the white grid is an curtain, see closedShops.ts.
+  // Behind the white joinery is a curtain, see closedShops.ts.
   const bare = !south && index === 0
   const dark = 0x2a2422,
     trim = 0x817361,
@@ -62,7 +63,7 @@ export function pairedShop(
       0.039,
       3.448,
       0.114,
-      south && index ? 0x8f897d : south && sign > 0 ? pale : dark,
+      south && index ? 0x8f897d : (south && sign > 0) || bare ? pale : dark,
     )
     metal(edge - sign * 0.026, 1.95, 0.022, 0.012, 3.445, 0.015, trim)
     if (!bare && !(south && !index))
@@ -89,7 +90,8 @@ export function pairedShop(
     }
     metal(-0.018, 0.538, -1.449, 2.18, 0.016, 0.03)
     metal(0, 3.74, -0.205, 2.22, 0.052, 0.066)
-    put(siegel, m.ceramic, 0xe9e3d5, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
+    // A dull rose in the autochrome A47154.
+    put(siegel, m.ceramic, 0xb7998c, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
     // Cheeks, wall cases and the figure on her couch, tools/storefront/siegel.mjs
     for (const { geometry, material } of m.siegel)
       put(geometry, material, 0xffffff, 0, 0, 0, stockScale, stockScale, stockScale)
@@ -110,47 +112,17 @@ export function pairedShop(
     bar(stone, 0x514840, 0, 0.255, -0.768, width, 0.056, 1.578)
   }
   if (south) return beckerFils(put, m, plane)
-  put(plane, glass, 0xffffff, offset, 1.939, 0.01, width, 3.322, 1)
-  metal(0, 0.272, -0.005, width, 0.085, 0.11)
-  metal(0, 3.625, -0.009, width, 0.07, 0.12)
-  metal(0, 0.312, 0.051, width, 0.012, 0.017, trim)
-  if (index === 1) {
-    // A45530 x222–397. Right-hand panel, inset sill, narrow trim
-    // and upper recess in the dark storefront across the street.
-    metal(0, 3.257, -0.04, width, 0.69, 0.12, 0x503f30)
-    put(gimel, m.opal, 0xf3e9cc, offset, 3.287, 0.04, 3.03, 0.523, 0.04)
-    for (const i of [-1, 1]) {
-      metal(i * 1.84, 3.279, 0.036, 0.074, 0.145, 0.053, 0xe6d5a7)
-      metal(i * 1.84, 3.279, 0.041, 0.122, 0.068, 0.057, 0xe6d5a7)
-    }
-    const x = 0.919
-    for (const u of [x - 0.585, x + 0.585]) metal(u, 1.603, 0.005, 0.087, 2.616, 0.093)
-    for (const y of [0.958, 2.422]) metal(x, y, 0.012, 1.186, 0.09, 0.098)
-    metal(x, 0.623, -0.006, 1.147, 0.642, 0.063, 0x423328)
-    for (const i of [-1, 1]) metal(x + i * 0.511, 1.694, 0.047, 0.019, 1.396, 0.018, trim)
-    metal(x, 0.752, 0.049, 0.19, 0.105, 0.038, trim)
-    metal(-0.944, 0.413, -0.161, 2.512, 0.204, 0.32, 0x5a4939)
-    bar(stone, 0x887659, -0.944, 0.533, -0.52, 2.512, 0.04, 1.017)
-    bar(stone, 0x887659, x, 2.532, -0.202, 1.081, 0.043, 0.416)
-    // Paired hanging folds behind the door. Preserve the opening.
-    const drape = new T.PlaneGeometry(0.96, 1.394, 32, 2)
-    const points = drape.attributes.position
-    for (let j = 0; j < points.count; j++) {
-      const u = points.getX(j) / 0.96 + 0.5,
-        v = 0.5 - points.getY(j) / 1.394
-      points.setY(j, -v * (0.014 + 1.362 * u))
-      points.setZ(j, 0.031 * Math.cos(38 * u + v * 0.75) - 0.07 * v)
-    }
-    drape.computeVertexNormals()
-    put(drape, m.valance, 0xad9a83, x + offset, 2.431, -0.168, 1, 1, 1)
-  } else {
-    // Pale glazed return at x90–195. Match only the visible grid.
-    // The two stiles that close it, at the middle and at the frame, are inferred.
-    for (const x of [-0.002, 1.761]) bar(stone, pale, x, 1.947, -0.034, 0.062, 3.354, 0.092)
-    for (let i = 0; i < 6; i++) bar(stone, pale, 0.06 + i * 0.303, 1.947, -0.041, 0.048, 3.354, 0.069)
-    for (let i = 0; i < 5; i++) bar(stone, pale, 0.868, 3.453 - i * 0.353, -0.032, 1.736, 0.043, 0.07)
-    for (const y of [0.597, 1.026, 2.043]) bar(stone, pale, 0.868, y, -0.022, 1.736, 0.071, 0.078)
-  }
+  // A45530 shows the joinery of both. It is baked with the front of Duranton
+  // beyond the pier, tools/storefront/gimel.mjs. Only glass and sign stand here.
+  const pane = (x: number, y: number, z: number, w: number, h: number) =>
+    put(plane, glass, 0xffffff, offset + x, y, z, w, h, 1)
+  if (index === 0) return pane(0, 1.939, -0.05, width - 0.04, 3.4)
+  for (const { geometry, material } of m.gimel)
+    put(geometry, material, 0xffffff, 0, 0, 0, gimelScale, gimelScale, gimelScale)
+  pane(-1.02, 1.776, -0.018, 2.24, 2.53)
+  pane(1.138, 1.664, -0.064, 1.03, 1.23)
+  metal(0, 3.317, -0.034, width, 0.594, 0.12, 0x5a5042)
+  put(gimel, m.opal, 0xf3e9cc, offset, 3.287, 0.04, 3.03, 0.523, 0.04)
 }
 
 // Plate 32. Follow the squat S and G and the short central arm on both Es.

@@ -42,7 +42,7 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - Put slow shapes inside the function given to `relief()`, so that the build makes them ahead and visitors only unpack them. Do not fetch files in there. Load them first.
 - Put any other slow builder through `made()` in `src/workshop/made.ts`, with a key that names all it depends on. `npm run check:ready` compares every part of the fair with and without the files. A megabyte costs a visitor 80 ms, so leave out what is large and quickly made.
 - Do not read an attribute with `getX` or `fromBufferAttribute` in a loop over a whole shape. Use `boxOf` and `plainNumbers` in `src/geometry/numbers.ts`, about ten times faster with the same result.
-- Load pictures through `Pictures` in `src/renderer/pictures.ts`, and other public files through `file()` in `src/files.ts`.
+- Load pictures through `Pictures` in `src/renderer/pictures.ts`, and other public files through `file()` in `src/files.ts`. A plain `fetch` goes through `arrive()` in `src/arrive.ts`, and other work that needs the line through `again()`: they ask again when it drops. In a worker, throw a failure outside the promise, or the page never hears of it.
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Draw shadows through `castShadows` in `src/renderer/cast.ts`, never by rendering the scene for a camera that sees nothing: that sends every picture to the card.
 - What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. See the queue above. Statues (`lateStatues` in `src/sculpture.ts`) and plants (`lateBeds` in `src/bedding.ts`) are examples.

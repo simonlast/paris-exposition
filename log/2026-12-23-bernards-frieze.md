@@ -22,6 +22,7 @@ Simon, 23 December: "Joseph Bernard's dancers are partially cut off and not rend
 
 ## Did not work
 - Marks on the bare ground, from even noise and then from facets with their own slant: both read as orange peel in raking sun. The plaster is worked all over with a fine tool, but no photograph shows it closely enough to copy. The ground now only swells a little.
+- The galleries' carving after Bernard's marble of 1913, laid on the salon in place of ours. It has deeper shadows, richer cloth and more of the hair, but a blind judge who saw both chose the plaster's reading on all three panels (left 2.5 against 4, middle 2.5 against 3.5, right 2 against 3.5): faces like masks, notches at the waists, rippled cloth. The marble also differs from the fair's plaster: its couple wears skirts where the plaster has bare legs. A first look at the pictures side by side had favoured the marble.
 - A borrowed face on a head whose own profile can be read: the judge found it smeared.
 - The cloth over the children, read from the shading of A46723S: a smudge. It stays out.
 - Reading the relief after the figures were laid out on an empty panel: the estimator took the panel for a sheet of paper and most figures came out flat. It has to read stretches of the plaster as they are, close up, and its answer changes with the seed.

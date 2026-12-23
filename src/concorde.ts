@@ -1,7 +1,7 @@
 import { farBank } from './model.ts'
-import { landEast, southTurn } from './bridgeSurvey.ts'
+import { concordeWall, landEast, upstreamWall } from './bridgeSurvey.ts'
 import * as T from 'three'
-import { both, box, group, relief, stone, trim, drum } from './kit'
+import { both, box, group, quayBox, relief, stone, trim, drum } from './kit'
 
 const limestone = 0xcbbba3
 const grade = (b: number) => 1.94 - 0.00029 * b * b
@@ -122,6 +122,9 @@ export function northCorner(): [x: number, z: number][] {
 }
 const northLine = () => [
   [406, 0.33 - farBank.back],
+  // The timber footbridge (river/passerelle.ts), and then the bridge itself.
+  [454.58, 23.01],
+  [458.9, 26.19],
   [464.8, 30.55],
   [477.84, 37.29],
   [landEast, 38.4],
@@ -132,21 +135,12 @@ const northLine = () => [
 // Beyond the surveyed crossing only the channel envelope is implied.
 export function bend(side: number, scene: T.Scene, bank: T.Material, tone: number) {
   const south = side > 0
-  const line = south
-    ? [
-        [southTurn, -0.33],
-        [389, 44],
-        [405, 50],
-        [407.36, 51.22],
-        [420.38, 57.97],
-        [landEast, 88.8],
-      ]
-    : northLine()
+  const line = south ? concordeWall : northLine()
   const back = south ? 112 : -1.15 - farBank.back
   const q = line.map(([x, d]) => new T.Vector2(x, -d))
   q.push(new T.Vector2(landEast, -back), new T.Vector2(line[0][0], -back))
   const plan = new T.Shape(q)
-  const opening = south ? 4 : 2
+  const openings = south ? [4, 7] : [2, 4]
   // Keep the top material continuous with the rest of the upper walk.
   relief(
     'bend' + side,
@@ -175,35 +169,19 @@ export function bend(side: number, scene: T.Scene, bank: T.Material, tone: numbe
     1,
     0xb9a482,
   )
-  if (south)
-    relief(
-      'concorde-apron',
-      () => {
-        const apron = new T.Shape([
-          new T.Vector2(southTurn, 0.33),
-          new T.Vector2(389, -30.6),
-          new T.Vector2(404, -38.1),
-          new T.Vector2(404, -50),
-          new T.Vector2(389, -45),
-        ])
-        return new T.ExtrudeGeometry(apron, { depth: 3.15, bevelEnabled: false }).rotateX(-Math.PI / 2)
-      },
-      0,
-      -9,
-      0,
-      1,
-      1,
-      1,
-      limestone,
-    )
   const top = new T.ShapeGeometry(plan).rotateX(-Math.PI / 2)
   const surface = new T.InstancedMesh(top, bank, 1)
   surface.setMatrixAt(0, new T.Matrix4().makeRotationY(Math.atan(0.1)).setPosition(0, -0.012, side * 56))
   surface.setColorAt(0, new T.Color(tone))
   surface.receiveShadow = true
   scene.add(surface)
+  face(line, side, openings)
+  // From here on the surveyed city lies behind the wall.
+  if (south) face(upstreamWall, side, [])
+}
+// Coursed masonry along a line, with its parapet but for the `openings`.
+function face(line: number[][], side: number, openings: number[]) {
   for (let j = 1; j < line.length; j++) {
-    if (j === opening) continue
     const [x, z] = line[j - 1],
       [end, d] = line[j],
       angle = Math.atan2(d - z, end - x)
@@ -219,13 +197,21 @@ export function bend(side: number, scene: T.Scene, bank: T.Material, tone: numbe
         c,
         (angle * 180) / Math.PI,
       )
+    // Coursed masonry, a finger's breadth before the plain body behind it.
+    quayBox(
+      (x + end) / 2 - 0.47 * side * Math.sin(angle),
+      -9,
+      (z + d) / 2 + 0.47 * side * Math.cos(angle),
+      n + 0.2,
+      8.96,
+      1,
+      0xb9a482,
+      (angle * 180) / Math.PI,
+    )
+    if (openings.includes(j)) continue
     edge(0.33, -0.12, 1.1, 0.53, stone)
     edge(0.18, -0.42, 0.32, 0.75, limestone)
     edge(0.33, 0.92, 0.13, 0.64, trim)
-    // Horizontal relief where the bank recedes to the low landing.
-    if (south && j < opening) {
-      edge(0.01, -0.78, 0.24, 0.34, stone)
-      edge(0.02, -5.61, 0.28, 0.33, limestone)
-    }
+    if (side > 0 && j < openings[1]) edge(0.01, -0.78, 0.24, 0.34, stone)
   }
 }

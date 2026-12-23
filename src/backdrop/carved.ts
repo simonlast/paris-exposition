@@ -124,7 +124,7 @@ export function laurel(m: Mass, x: number, y: number, z: number, wide: number, h
 }
 
 // One face of a scroll: a band that winds inward over a sunk ground.
-function scroll(m: Mass, r: number, thick: number) {
+export function scroll(m: Mass, r: number, thick: number) {
   const back = new Shape()
   back.absarc(0, 0, r * 0.97, 0, 2 * Math.PI, false)
   m.slab(back, 0, thick, stone, Finish.stone, 24)
@@ -269,7 +269,17 @@ function capital(m: Mass, close: boolean) {
 // The shaft of the main order: a third of the height up, two rows of leaves
 // close the lower part, whose grooves are filled; above it they are open. At
 // the foot the grooves are cut free for the height of a hand rail.
-export function giant(m: Mass, x: number, y: number, z: number, r: number, h: number, close = true) {
+// `banded` leaves that ornament off, as on the Palais d'Antin.
+export function giant(
+  m: Mass,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  close = true,
+  banded = true,
+) {
   const flutes = 24
   m.turned(
     x,
@@ -305,12 +315,16 @@ export function giant(m: Mass, x: number, y: number, z: number, r: number, h: nu
     [0, 0],
     [r * 0.18, 0],
     [r * 0.24, 1],
-    [r * 1.12, 1],
-    [r * 1.18, 0.22],
-    [third, 0.22],
-    [third + r * 0.1, 0.05],
-    [third + r * 1.7, 0.05],
-    [third + r * 1.8, 1],
+    ...((banded
+      ? [
+          [r * 1.12, 1],
+          [r * 1.18, 0.22],
+          [third, 0.22],
+          [third + r * 0.1, 0.05],
+          [third + r * 1.7, 0.05],
+          [third + r * 1.8, 1],
+        ]
+      : [[third, 1]]) as [number, number][]),
     [tall * 0.65, 1],
     [tall - r * 0.34, 1],
     [tall - r * 0.24, 0],
@@ -344,7 +358,7 @@ export function giant(m: Mass, x: number, y: number, z: number, r: number, h: nu
       m.face(rows[k - 1][i], rows[k - 1][j], rows[k][j], rows[k][i])
     }
   // Leaves of the band, and tongues of leaf at the head of each groove.
-  if (close)
+  if (close && banded)
     for (let i = 0; i < flutes; i++)
       m.at(x, 0, z, -(i + 0.6) * (360 / flutes), () => {
         const wide = r * (1 - 0.15 * 0.32 ** 1.7)

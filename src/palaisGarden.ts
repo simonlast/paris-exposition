@@ -116,5 +116,6 @@ export const palaisTrees = (): Planting[] =>
     [-25.5, -368.5, 13.4, 3.7],
     [-34.8, -362, 12.2, 5],
     [-15.6, -209.6, 10.5, 1.4],
-    [-16.4, -199.5, 11.2, 3.1],
+    // A46137S sees the colonnade over this one, and only a few twigs of it.
+    [-16.4, -199.5, 5.6, 3.1],
   ].map(([x, z, height, angle]) => ({ x, z, height, angle, width: 1.02 }))

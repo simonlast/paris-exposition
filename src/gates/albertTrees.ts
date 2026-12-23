@@ -71,6 +71,18 @@ const young: Record<number, { height?: number; width?: number; angle?: number }>
   [-290.3]: { height: 11.6, width: 1.2, angle: 5.65 },
   [-295]: { height: 11.6, width: 1.2, angle: 4.19 },
   [-299.7]: { height: 11.6, width: 1.2, angle: 3.35 },
+  // Four tall crowns beside the bakery. In A47999 they part to the left of the town hall's tower.
+  [-431.8]: { height: 17.2, width: 0.34 },
+  [-426.9]: { height: 17, width: 0.35 },
+  [-423.1]: { height: 16.6, width: 0.38 },
+  [-419.4]: { height: 16.4, width: 0.4 },
+  // Over the graveyard. In A45615S the leaves hang into the top of the picture only, and the
+  // roof of the chapel stands free under them.
+  [-363.5]: { height: 18.5, width: 0.5 },
+  [-358.8]: { height: 18, width: 0.46 },
+  [-353.7]: { height: 17.5, width: 0.5 },
+  [-364.5]: { height: 18, width: 0.6 },
+  [-359.5]: { height: 17.5, width: 0.56 },
   // The nearest tree in A45444S reaches over the avenue, above the lamp.
   [-576.6]: { height: 19, width: 0.42 },
   // The branch over A45446S reaches into its upper right corner only, and the crowns
@@ -117,7 +129,11 @@ export const albertTrees = [
       const slim = k === 1 && x > -306 && x < -300
       // A45446S looks out from under two crowns that leave the front of Indochina free.
       const aside = k === 1 && x > -640 && x < -622
-      const width = slim ? 0.86 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
+      // Along the bakery and the inn the crowns keep to the avenue, and the tower of the town
+      // hall stands clear of them (A47999, A48000).
+      const village = k === 1 && x < -400 && x > -448
+      const loose = (i * 0.37) % 1
+      const width = slim ? 0.86 : aside ? 0.5 : village ? 0.44 + 0.1 * loose : 0.82 + 0.2 * loose
       return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
     }),
   )

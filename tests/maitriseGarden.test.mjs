@@ -93,7 +93,7 @@ test('The southern ornament stands on the axis of the stair, behind the urn rail
     const hit = new Raycaster(eye, to.clone().normalize()).intersectObject(scene)[0]
     return !hit || hit.distance > to.length() - 0.5
   }
-  const reverse = new Vector3(56.113, 2.51, 194.197)
+  const reverse = new Vector3(55.704, 2.506, 194.73)
   assert.ok(clear(reverse, 2.9))
   assert.ok(Math.abs(arrival(reverse, 1.12) - 45.03) < 0.13)
   assert.ok(clear(new Vector3(34.417, 1.367, 188.6), 2.9))

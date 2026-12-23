@@ -2,7 +2,7 @@
 
 What to take next, with the Porte d'Honneur, Tourisme and Britain, is in [the record](../../critique/views/italy-and-the-outer-pavilions.md).
 
-The Italy thread also owns the main gate. Tourisme, Britain, Alsace, Bretagne, Berry-Nivernais, the CGE tower, the Soviet and the Spanish pavilion belong to "Build the missing pavilions".
+The main gate is kept by the thread for the outline and gates since 23 December 2026. Tourisme, Britain, Alsace, Bretagne, Berry-Nivernais, the CGE tower, the Soviet and the Spanish pavilion belong to "Build the missing pavilions".
 
 ## Main gate (plot H)
 
@@ -10,13 +10,53 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
 - The pair of banded masts stands beside the gate, on the detailed plan too. Tall double-armed street lamps, 7.8 m high, stand on the paved island and by the west kerb (A45523S, A45525, 696). One photograph alone put the first 5 m too far west; always sight from two.
+- Postcard RP-F-2012-96-155, from the roof of the Petit Palais, solves on eighteen points of the gate to about 3 pixels of 1800: x 41.4, y 19.3, z -212.2, looking to the south-west (bearing 231.4), focal length 1621 pixels. The horses of the Grand Palais and the Eiffel Tower fall within 12 and 5 pixels. The clock tower falls 25 pixels, 1.5 m, too far right and so hides the Eiffel Tower. A46137S asks for the same.
+- That postcard shows a tall flagpole with a draped flag on a carved foot at about x -17, z -141, before Italy. A45523S and A45525 of June look at that spot and show none, and A47919S of November neither. It is left out.
 - Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [crafts/flags.md](../../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
+- Read the gate from Edgar Brandt's prints first, `cca-porte` and `cca-porte-2` in `research/sources/articles.json` (link only, copies to measure in the project files, `outline/gate-prints`). They are far sharper than the colour plates. They gave the ribs and foam of the crowns, the flat bands of the shafts, the stacks of cups beside the doorways, the fields under the hoods, the dark panels of the last gateway and the carved craftsmen.
+- The gate is a matt, neutral pale grey: on A46137S and A47920 it has the colour of the sky, beside a brown palace. No source names its paint, and the plates show no metal shine. Do not warm it. Floors of slots and grooves are drawn apart, darker (`floors` in `src/honour/shape.ts`), because the traced light is too coarse for them. What still gives the entrance away: `finds/entrance-realism.md` in the project files.
 - The carvings are by Navarre: craftsmen, then men hauling and women with bundles, then seven figures. How they were read from the plates is in `tools/honour/panels.sh`.
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
 - The ground behind the gate is in the next section. The lamp and seated group seen from `pc-esplanade-gate` are the tall lamp at the end of the taxi bay and Convers' or Ferrary's group beside the steps.
+
+## L'Intransigeant's tower (66i, plan VII G. 66)
+
+Code in `src/intransigeant/`, carvings from [the maker's prints](../../tools/intransigeant/README.md), camera of A46208 in `src/northSurvey.ts`.
+
+- Width and outline come from plan VII, heights from print PH1985:0164. A46208 was solved on its own afterwards, and the body fits it to two pixels.
+- **Plan VII draws the tower 5 m too far south-east.** At the plan's place the kerb lay 2.5 m wrong in both photographs, the tree 5 m wrong, and the columns of the palace a fifth too small. Moved by (-4.5, -2.4) all three fall in place, and the tree and the kerb are where the same plan has them. Do not move it back.
+- Door and steps are the best fit of three photographs. Taken alone, the print puts the relief 0.2 m too low.
+- Silvery grey, the porch a warmer grey. The architect was Henry Favier, after the plates on the porch. The rest of their text cannot be read, so they are blank.
+- Its inside is shut behind dark glass, though A46208 shows the door open: nobody photographed the room.
+- Between the newspapers on the walls stand a man running with a sheet and a man reading, traced from the print of the door. The telegraph men over the door are true in outline and pose but soft up close: [what was tried and what to mend](../../log/2026-12-23-intransigeant-tower.md).
+- Inferred: the back and the north side repeat the wall of newspapers, the low room at the back is the plan's outline with plain walls, and the bed north of the steps repeats the southern one.
+- The end of the Grand Palais behind it is built since 23 December 2026: [evidence](../../research/bridge-survey/grand-palais.md#the-river-end). Also the small kiosks to the west (G. 66a to c) and the seated figure on the pedestal by the steps of the palace.
+
+## The kiosk of the Nacrolaque (54n, plan VII R. 54)
+
+Code in `src/nacrolaque/`. By Pierre Patout for Jean Paisseau, who made an acetate that looks like mother of pearl. [Ministry photograph 00159555](https://pop.culture.gouv.fr/notice/memoire/00159555) shows it from the west in spring, [a printed one](https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2813) from closer by in full leaf.
+
+- Place, octagon, disc and turn are those of plan VII. The disc, 8.4 m across, gives 00159555 its scale. The Élégance and the trunk behind the kiosk at (41.6, -176) then fall where they stand.
+- Two rings of eight ovals, each of fifteen sheets, hang in front of a glazed cabin whose sides have an oval window each. The kiosk was built round a tree. The name is known on the west side only.
+- Both photographs are black and white: the clouds in the sheets and the differences between them are from the print, the tint of pearl is inferred. So are the plain timber behind the ovals and the flat roof.
+- On the table stand only things that the photographs show, the clock and two small lamps. The rest is too blurred to name.
+- Plan VII draws every tree here. Four guessed trunks are gone, and the scene plants none of its own (`surveyed` in `src/landscape.ts`).
+- Open: the west wall of the Élégance behind it. 00159555 shows a balcony over a door with an iron grille, a row of upper windows and a broad fluted pilaster. Ours is plain.
+
+## The pavilion of L'Illustration (60i, plan VII R. 60)
+
+Code in `src/illustration/`, tracing of its frieze in `tools/illustration/`. By Lambert, Saacké and Bailly, doors by Edgar Brandt.
+
+- Plan VII gives the platform, the eight-sided body with a column on every corner, the doors to the north and south and the window with three sides to the west. The door is [print PH1985:0165](https://www.cca.qc.ca/en/search/details/collection/object/361424), the only photograph found. The rest is the [colour plate of the weekly itself](https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2816), a painting of the pavilion by night.
+- The painter turned the two doors towards each other to show both. The plan puts them on opposite sides, and it wins.
+- Heights are scaled on the door, 2.02 m from sill to lintel by the width of the plan: glass to 2.94, band to 3.68, ceiling 3.85, frieze 2 m high.
+- **The plate is a night picture.** Its red roof and blue posts may have looked different by day. We took them a little back from the glow of the lamps.
+- The holes of the frieze follow the plate on one side, which it shows almost whole. The other three sides repeat it.
+- The two reading women on the doors are a relief of their own (`illustration-medallion`), 2 of 5 with a fresh critic. Mend next: faces, hands, the finer folds.
+- Left out: a gilt ornament over the lattice at the corners, too small to read, and four of the five lines of text on the glass over the door.
 
 ## The plaza behind the gate and the Petit Palais
 
@@ -46,6 +86,8 @@ Code in `src/outer/porteOrsay.ts`, camera in `src/outer/survey.ts`, [evidence](.
 Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and the ranked list of gaps](../../research/atlas/italy.md).
 
 - It stands at x -27.37, z -126.6. The plan, A45536 and A45525 agree. The two views from the river alone would put it 4.5 m further south. Do not move it back to suit them.
+- Its stone is a pale, nearly neutral grey, measured in linear light on A45523S and A47919S. Do not warm the paint in `tones` (`src/italy/parts.ts`) to suit a warm sky. [What still gives it away](../../research/atlas/italy.md).
+- Inferred on the front: the form of the leaves on the marble round the door. The relief on the bronze above it cannot be read and is left plain.
 - Each capital has a lettered drum. ITA and SAC can be read in A47919S; the rest of the words, ITALIA and SACRA, is a guess.
 - The best scans of the front are A47919S and A45523S, in `public/photos/full`. Brasini's drawings and the photographs of Lombardy may only be linked.
 - The entrance hall is in `src/italy/hall.ts`, its light in `src/italy/hallLight.ts`. Sizes were solved from A47910 and the front's plan together. The doors swing open as you come up the steps, and the hall is drawn only then. Walking limits are `hallOpen` in `plan.ts`.
@@ -62,10 +104,11 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 
 Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 
-- The tower is 29.1 m high at x -33.9, z -162. Do not raise it to the published 35 m: three photographs from three sides rule that out.
+- The tower is 29.1 m high at x -33.9, z -162. Three photographs from three sides rule out the published 35 m, but a sharp print of the porch asks for it. Read [the conflict](../../research/atlas/tourism.md#open-how-tall-is-it) before you touch the height.
 - The words on the board are those of the plate. The architect's drawing has other ones.
 - The booking hall is open: walk in under the tower, between the counters. The walls you meet are in `outerHit` in `src/outer/plan.ts`.
-- Open: the subjects of the glass frieze, the row of curved iron seats before the entrance (CNAM-II-6), the lamp post in front of the coach stand, and the big tree right of the porch: its trunk stands near x -20, z -140.5 in the plate.
+- The hall and porch follow four sharp prints of 1925. Code in `src/outer/tourismHall.ts`. The west doors stay shut.
+- Open: the two Martel reliefs in the hall, left blank until they are real carving, the row of curved iron seats before the entrance (CNAM-II-6), the lamp post in front of the coach stand, and the big tree right of the porch: its trunk stands near x -20, z -140.5 in the plate.
 
 ## Britain (plot 76)
 
@@ -77,6 +120,7 @@ Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/british
 - A47908 stands against the street wall inside the hall. If a wall moves there, its orb can no longer be reached.
 - The cotton ceiling and the blinds are marked `sheer`, so the light bakes treat them as open. Without that the rooms go black.
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.
+- The arms of Elizabeth I over the way to the gallery are a cast, up to 4.5 cm deep, from A47908 at 2000 pixels (`tools/britain_arms.py`). How far each layer stands out is inferred.
 - Open: the hall of religious art at the end of the gallery (A47909), the wall fountain (A46321S), the bronze on the table.
 
 ## Alsace (plots 118 and 119)
@@ -103,7 +147,7 @@ Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretag
 - Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
 - The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.
 - The house is 15% larger than plan IX draws it. Chairs, doors and steps in the photographs agree on that.
-- The block of plain houses (plot 120) was moved 11 m east to free the tea terrace.
+- On 23 December the house, its terrace and its cameras moved 1.3 m to the north-west, onto the places solved with the bakery next door. The terrace belongs to that bakery.
 - Open: rooms, which no photograph shows; the painting by Caribaux; the brick house beyond the terrace; the village post office at the north-west.
 
 ## Berry-Nivernais (plot 71)
@@ -144,6 +188,15 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 - The young tree in its guard and the one on the axis of the porch are fixed by plates. The architect complained of the second.
 - ESPAÑA and the architect's painted signature are in `src/signs/espana.ts`, measured on the museum's large copy of A45542S.
 - Open: the stone animals on the lawns, the upper storey, and the hedged garden behind. The porch columns seem to stand about 15 cm too far from the wall in A45542S.
+
+## Bernheim-Jeune and the Maison des Artistes (plots 85 and 85b)
+
+Two white houses side by side by the quay, G94 and G94 bis on plan VII. Code in `src/outer/bernheim.ts`, measures in `bernheimPlan.ts`.
+
+- **Which is which.** The western house is Bernheim-Jeune, plot 85b. The report has the two names the other way round, but the ministry's 00159163 shows the sign of the art publishers on the house with the rounded niche, and that niche is on the western plan.
+- **Bernheim-Jeune.** Front, sign, niche and steps after 00159163 and 00159568 (link only). The bronze in the niche is left out and its block stands empty.
+- **Maison des Artistes.** No photograph from the ground is known. The footprint is from plan VII. Its heights, the dark upper floor, the white frame on the roof and the glazed vault are from the air photograph A-144_0025.
+- **Inferred.** Sashes and mouldings of the Maison des Artistes, and the backs of both. All doors are shut.
 
 ## Rose garden of Luxembourg (plot 88)
 
@@ -258,7 +311,7 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - Open to visitors on foot. Floor, furniture limits and the way in are `rooms`, `furniture` and `passages` in `src/outer/plan.ts`, checked by `tests/interiors.test.mjs`. The steps by the west door are inferred.
 - No trunk stands before the front. The photographs show it bare from the oval hall to the south-east corner, where two trees flank the walk. Keep new planting out of that view.
 - Photographs of the Fondation Le Corbusier are for study and links only.
-- The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
+- The diorama hall has straight sides and shallow curved ends, 10.9 by 18 m (`hall` in `src/outer/plan.ts`), after plate VII. It was an oval of 16.4 m before, which cut into the palace.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
 - The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51). It stands on plate VII, origin (-158.83, -171). Chairs are in `src/life/sites.ts`, plants in `src/outer/haltePlants.ts`, and the white octagon G.74 behind it in `src/outer/ronde.ts`. No tree stands at (-147.5, -145.1), though the plan rings one: three colour plates look through that spot.

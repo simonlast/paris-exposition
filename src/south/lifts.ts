@@ -33,6 +33,12 @@ const runs = { field: [4, 4], dark: [1, 3], soldier: [4, 0.3] } as const
 export function courses(kind: keyof typeof runs, x0: number, x1: number, y0: number, y1: number, z = 0) {
   const [W, H] = runs[kind],
     parts: T.BufferGeometry[] = []
+  // The shader draws these brick by brick from their place in the world
+  // (src/renderer/brick.ts), so one sheet does, with no seams between several.
+  if (kind !== 'dark')
+    return x1 - x0 < 1e-6 || y1 - y0 < 1e-6
+      ? parts
+      : [lift(kind, (x0 + x1) / 2, y0, x1 - x0, y1 - y0, z, [0.3, 0.7], [0.3, 0.7])]
   for (let i = Math.floor(x0 / W); i * W < x1 - 1e-6; i++)
     for (let j = Math.floor(y0 / H); j * H < y1 - 1e-6; j++) {
       const a = Math.max(x0, i * W),

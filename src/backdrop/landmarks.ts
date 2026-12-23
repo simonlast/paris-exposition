@@ -24,26 +24,7 @@ function colonnade(m: Mass, count: number, pitch: number, r: number, y: number, 
   for (let i = 0; i < count; i++) m.column((i - (count - 1) / 2) * pitch, y, z, r, h, pale, 10)
 }
 
-// The left bank between the esplanade and the bridge at Concorde.
 export function leftBank(m: Mass) {
-  // Palais Bourbon turns its portico to the bridge. Its courts and wings, and
-  // the foreign ministry beside it, belong to the surveyed city.
-  const bourbon = settle(387.5, 144.2)
-  m.at(bourbon.x, 0, bourbon.z, 180 + 21.1, () => {
-    m.box(0, 0, 0, 42, 18.6, 16, stone)
-    for (let i = 0; i < 12; i++) m.box(0, i * 0.36, 14.4 - i * 0.52, 36, 0.36, 1.2, pale)
-    colonnade(m, 12, 2.75, 0.62, 4.3, 10.6, 7.6)
-    m.box(0, 0, 4, 32.4, 4.3, 8.6, pale)
-    m.box(0, 4.3, 3.2, 32, 10.6, 0.3, 0x51483b)
-    m.box(0, 14.9, 4.2, 33.6, 2, 9, pale)
-    m.at(0, 0, 4.2, 90, () => m.roof(0, 16.9, 0, 9, 4.8, 34.4, 0, grey, Finish.lead))
-    const front = new Shape()
-    front.moveTo(-17, 16.9)
-    front.lineTo(17, 16.9)
-    front.lineTo(0, 21.7)
-    m.slab(front, 8.4, 0.9, pale)
-    for (const x of [-15.5, 15.5]) m.figure(x, 1.2, 15.5, 4.4, pale)
-  })
   // Sainte-Clotilde and its twin openwork spires.
   const clotilde = locate(48.8585, 2.3193)
   const { x, z } = settle(clotilde.x, clotilde.z)
@@ -95,30 +76,6 @@ export function leftBank(m: Mass) {
         sooty,
       )
     }
-  })
-}
-
-// Gabriel's two fronts, either side of the rue Royale.
-export function rueRoyale(m: Mass) {
-  const north = locate(48.8673, 2.3225)
-  m.at(north.x, 0, north.z, 22, () => {
-    for (const s of [-1, 1])
-      m.at(s * 63, 0, 0, 0, () => {
-        m.box(0, 0, -12, 96, 22, 22, stone)
-        m.box(0, 0, 0.3, 74, 8.2, 3, stone, Finish.arcade)
-        m.box(0, 8.2, -1, 75, 0.6, 5.6, pale)
-        m.box(0, 8.8, -3.2, 74, 11, 0.5, 0x6f6352, Finish.facade)
-        colonnade(m, 12, 5.9, 0.75, 8.8, 11, 0.6)
-        m.box(0, 19.8, -0.8, 75, 2, 5, pale)
-        m.box(0, 21.8, -8, 97, 1.1, 21, pale)
-        for (const e of [-1, 1]) {
-          m.box(e * 42.6, 0, -1, 11.4, 21.8, 7.4, stone, Finish.facade)
-          for (const c of [-4.2, -1.5, 1.5, 4.2]) m.column(e * 42.6 + c, 8.8, 3.2, 0.7, 11, pale, 10)
-          m.box(e * 42.6, 19.8, 1.4, 11.8, 2, 4.8, pale)
-          m.at(e * 42.6, 0, 1.4, 90, () => m.roof(0, 21.8, 0, 5, 3.6, 12.2, 0, pale, Finish.lead))
-        }
-        m.roof(0, 22.9, -12, 94, 3.6, 19, 6, 0x8f979b, Finish.lead)
-      })
   })
 }
 

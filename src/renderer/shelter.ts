@@ -2,11 +2,12 @@ import * as T from 'three'
 import { waterLevel } from '../bridgeSurvey.ts'
 import { openSky } from './bounce.ts'
 import { counts, lower, extent } from '../skyGrid.ts'
+import { arrive } from '../arrive.ts'
 
 // Store one trilinearly filtered visibility per cell. Start decoding alongside
 // the other textures, before constructing the district.
 export async function loadShelter(url: string) {
-  const response = await fetch(url)
+  const response = await arrive(url)
   if (!response.ok || !response.body) throw Error('Cannot load district sky exposure')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer(), 32)
@@ -67,6 +68,10 @@ export const skyExposure = `
       #ifdef LOCAL_SKY
         if(localSky>=0.) openShare=localSky;
       #endif
+      vec3 ground=floorLight(skyPoint,probeN);
+      openShare=mix(openShare,ground.x,ground.z);
+      // Whatever hides the sky close by hides the lit walls as well.
+      traced.rgb*=mix(1.,ground.y,ground.z);
       // The clear sky is brighter around the sun.
       vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
       vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(material.diffuseColor);

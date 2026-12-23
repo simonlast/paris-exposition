@@ -70,7 +70,9 @@ test('Fronts face the fair, and their shapes stay in range', () => {
     for (const f of fronts) {
       // The left end comes first, seen from the ground where visitors stand.
       const [dx, dz] = [f.to[0] - f.from[0], f.to[1] - f.from[1]]
-      const [ox, oz] = [(box[0] + box[1]) / 2 - f.from[0], (box[2] + box[3]) / 2 - f.from[1]]
+      // The villas far west on the Cours are seen from the walk before them.
+      const [x, z] = f.from[0] < -380 ? [-422, -80] : [(box[0] + box[1]) / 2, (box[2] + box[3]) / 2]
+      const [ox, oz] = [x - f.from[0], z - f.from[1]]
       assert.ok(dx * oz - dz * ox > 0, `${f.from}`)
       raiseFront(wall, iron, f)
     }

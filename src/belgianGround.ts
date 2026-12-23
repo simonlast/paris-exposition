@@ -1,7 +1,7 @@
 import { thicket } from './bedding.ts'
 import { conifer, grassPlot, hedge } from './gardens.ts'
 import * as T from 'three'
-import { both, box, drum, oval, prism, relief } from './kit.ts'
+import { both, box, drum, group, oval, prism, relief, sized } from './kit.ts'
 import { streetLamp } from './honour/street.ts'
 import { belgianSteps } from './model.ts'
 
@@ -17,14 +17,15 @@ export function belgianGround() {
   const low = 0.04,
     high = 0.32
   const edge: [number, number][] = [
-    [x, from + 0.35],
-    [12, 4.75],
-    [13.2, 4],
-    [13.95, 2.2],
-    [14.4, -3],
-    [15.3, -8.6],
-    [15.7, -15],
-    [15.6, to],
+    [x, from + 0.3],
+    [9.1, 3.05],
+    [9.85, 2.47],
+    [10.5, 1.1],
+    [11.15, -2.8],
+    [12.2, -7],
+    [12.9, -11.8],
+    [13.4, -19.9],
+    [13.3, to],
     [x, to],
   ]
   grassPlot('belgian-bank', edge, (u, v) => {
@@ -32,35 +33,37 @@ export function belgianGround() {
       end = v > from ? Math.max(0, 1 - (v - from) / 0.7) : 1
     return low + (high - low) * end * Math.max(0, 1 - Math.max(0, out) / 2)
   })
-  hedge(x, (from + to) / 2, 2 * half, from - to, 0.82, 0.2)
+  hedge(x, (from + to) / 2, 2 * half, from - to, 0.68, 0.18)
   // The bed between the hall and its low wall, a tangle before each window.
   const inner = sideWing.half
-  box(inner + 0.1, 0.7, (sideWing.front + sideWing.back) / 2, 0.24, 0.62, 9, soil)
-  const pitch = (sideWing.front - sideWing.back - 0.55) / 3
+  box(inner + 0.1, 0.56, (sideWing.front + sideWing.back) / 2, 0.24, 0.5, 8, soil)
+  const pitch = (sideWing.front - sideWing.back - 0.45) / 3
   for (let i = 0; i < 3; i++) {
-    const z = sideWing.front - 0.32 - (i + 0.5) * pitch
-    thicket('foliage', [inner + 0.18, z + 0.85], [inner + 0.18, z - 0.85], 14, {
-      y: 1.3,
-      size: 1.35,
-      depth: 0.72,
+    const z = sideWing.front - 0.27 - (i + 0.5) * pitch
+    thicket('foliage', [inner + 0.18, z + 0.75], [inner + 0.18, z - 0.75], 14, {
+      y: 1.05,
+      size: 1.1,
+      depth: 0.58,
       uneven: 0.4,
       shade: 0.1,
     })
-    thicket('pelargonium', [inner + 0.3, z + 0.8], [inner + 0.3, z - 0.8], 9, {
-      y: 1.3,
-      size: 0.95,
+    thicket('pelargonium', [inner + 0.3, z + 0.7], [inner + 0.3, z - 0.7], 9, {
+      y: 1.05,
+      size: 0.8,
       depth: 0.4,
       uneven: 0.4,
       colours: [0xc98a86, 0xb86a62, 0xd8b2a6],
     })
   }
   for (const [u, v, r, h] of [
-    [10.62, -12.75, 0.34, 3],
-    [10.5, -14.1, 0.28, 2.1],
-    [9.8, -29.6, 0.36, 2.9],
+    [8.15, -10.6, 0.27, 2.4],
+    [8.15, -11.7, 0.22, 1.7],
+    [8.2, -24.4, 0.28, 2.3],
   ])
     conifer(u, v, r, h)
-  lamp()
+  // Its height follows from its foot in A47136S: 8 m to the top of the arms.
+  const post = belgianSteps.lamp
+  group(post.x, 0, post.z, 0, () => sized(0.812, lamp))
   // An ordinary street lantern at the edge of the grass, A47136S.
   streetLamp(belgianSteps.lantern.x, belgianSteps.lantern.z)
 }
@@ -89,7 +92,8 @@ const lampArm = () =>
 // The city's double lamp: a tapering eight-sided shaft on a taller foot, with
 // two bell lanterns hung from scrolled arms.
 function lamp() {
-  const { x, z } = belgianSteps.lamp
+  const x = 0,
+    z = 0
   const shaft = 0xb9b7ad,
     iron = 0x6d6d68
   prism(x, 0, z, 1.22, 0.15, 0x6f6a61)

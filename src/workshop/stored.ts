@@ -1,6 +1,7 @@
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import type { Result } from './jobs.ts'
 import type { Pack } from './pack.ts'
+import { arrive } from '../arrive.ts'
 
 // Finished jobs as files. tools/shapes.mjs makes them for every build, and a
 // worker unpacks them here, bit for bit as the builders made them.
@@ -28,7 +29,7 @@ export type StoredArray = {
 export type StoredResult = Result & { pack: { arrays: StoredArray[]; shapes: Pack['shapes'] } }
 
 export async function unzip(url: string) {
-  const response = await fetch(url)
+  const response = await arrive(url)
   if (!response.ok || !response.body) throw Error('Cannot load ' + url)
   const plain = response.body.pipeThrough(new DecompressionStream('gzip'))
   return new Uint8Array(await new Response(plain).arrayBuffer())

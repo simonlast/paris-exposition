@@ -6,8 +6,8 @@ import { both } from '../kit.ts'
 import { clamp, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { lamps, shade } from './plumet.ts'
 
-const wall = 0xf6efe2,
-  pale = 0xfaf5ea
+const wall = 0xf3efea,
+  pale = 0xf7f5f0
 // Centre of a shaft, half its flat sides, and its reach.
 export const s = 6.383,
   e = 1.142,
@@ -190,7 +190,7 @@ export function shaft() {
     }
     return points
   }
-  add(lamps(edge(0.6, 27.5, 0.17), 0.036), lamps(edge(0.62, 27.71, 0.17), 0.028, 0xe9e2d2))
+  add(lamps(edge(0.6, 27.5, 0.17), 0.036), lamps(edge(0.62, 27.71, 0.17), 0.028, 0xe5e2db))
   return fuse(...parts)
 }
 
