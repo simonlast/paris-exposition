@@ -111,12 +111,14 @@ const nextFrame = () =>
   })
 /** Wait for a frame in which no other picture is sent. */
 export const sendTurn = () => (last = last.then(nextFrame))
-export async function picture(url: string, flip = false) {
+export const picture = async (url: string, flip = false) => decoded(await packed(url), flip)
+/** A picture as it lies in its file. Unpacked it takes up to twenty times as much. */
+export async function packed(url: string) {
   const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
-  return decoded(await response.blob(), flip)
+  return response.blob()
 }
-const decoded = (data: Blob, flip: boolean) =>
+export const decoded = (data: Blob, flip: boolean) =>
   createImageBitmap(data, {
     imageOrientation: flip ? 'flipY' : 'from-image',
     premultiplyAlpha: 'none',

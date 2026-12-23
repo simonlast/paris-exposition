@@ -20,3 +20,15 @@
 
 - Code that sends a large picture itself should await `sendTurn()` first, and send no more than 4 MB in a frame.
 - WebGL refuses a picture that does not fit its room without a word in the console. Ask `gl.getError()` in tests.
+
+## Few pictures are unpacked at a time
+
+Since the full pictures take turns, all that lacked were fetched and unpacked at once and then
+waited. A picture of 2048 pixels takes 16 MB unpacked and a few hundred KB in its file. The
+Mac mini ran out of memory in the first minutes of the new renderer ("Array buffer allocation
+failed", "Failed to fetch"). That the waiting pictures were the cause is inferred: neither
+message named a file.
+
+- **Worked:** a picture waits as its file and is unpacked when its turn is near: two at a time
+  when visitors look, eight behind the poster (`few` in `src/arrive.ts`).
+- **Worked:** unpacking is tried again as fetching is, for pictures and for ready-made shapes.
