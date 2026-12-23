@@ -568,7 +568,19 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 1.5 · light 3 · 
 5. The posts of the chain have saw-toothed edges
 6. The border round the fountain is one dense, solid mass
 
-**Next:** The hall lies in dead, even grey beside bright paving. In the photograph the wall is nearly as light as the ground.
+**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ
+2. The flutes of the hall are a few giant columns of brick. The photograph has narrow, upright flutes, which release 29 had
+3. The shadow under the eave is a saw
+4. The bowl is like streaked, polished metal with a toy-like white spout
+5. The figures on the walls look drawn with a pen, and the relief is like soap
+6. The walls of the pavilion behind are flat and blank
+7. The clipped balls are dark and murky
+
+**Next:** The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ.
 
 ## A47976
 

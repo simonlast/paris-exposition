@@ -23983,6 +23983,31 @@
      "The border round the fountain is one dense, solid mass"
     ],
     "holds": "The open bowl with its spout and upright geraniums, the pointed yew and the pale building behind"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ",
+     "The flutes of the hall are a few giant columns of brick. The photograph has narrow, upright flutes, which release 29 had",
+     "The shadow under the eave is a saw",
+     "The bowl is like streaked, polished metal with a toy-like white spout",
+     "The figures on the walls look drawn with a pen, and the relief is like soap",
+     "The walls of the pavilion behind are flat and blank",
+     "The clipped balls are dark and murky"
+    ],
+    "holds": "The bowl under upright geraniums, the pointed yew by the mast, and the pale pavilion with its hedge and sloping glass"
    }
   ],
   "pictures": []

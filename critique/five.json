@@ -1212,6 +1212,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "fat brick ribs beside the door and chalky walls"
+      },
+      "A47087S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "bleached stone without shade"
       }
     }
   }
