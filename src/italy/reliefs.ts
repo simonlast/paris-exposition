@@ -33,7 +33,8 @@ export function decodeReliefs(data: ArrayBuffer): Relief[] {
       uv[i * 2 + 1] = (y + site[i * 3 + 1] * unit) / uvSpan
       // Colours are stored as square roots.
       // The heads are deeply cut and small. Their hollows stay pale in the plates.
-      const floor = k === 4 ? 0.52 : 0.26
+      // The Victories lie low and hardly darken in either plate.
+      const floor = k === 4 ? 0.52 : k > 1 ? 0.6 : 0.42
       const open = floor + ((1 - floor) * access[i]) / 255
       for (let j = 0; j < 3; j++) tint[i * 3 + j] = Math.round(255 * Math.sqrt(stone[j] * open))
     }

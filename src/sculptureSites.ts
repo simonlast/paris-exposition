@@ -851,10 +851,10 @@ function nicheStatues(): Site[] {
   const { x: out, z, sill, foot } = nicheStatue
   return (
     [
-      ['left', -out - 0.08, 10],
-      ['right', out, 0],
+      ['left', -out - 0.14, 10, 1.02],
+      ['right', out, 0, 1.07],
     ] as const
-  ).map(([side, x, look]) => ({
+  ).map(([side, x, look, scale]) => ({
     name: 'Italy · statue in the ' + side + ' niche',
     cast: 'italy-niche-' + side,
     stuff: 'travertine',
@@ -862,8 +862,9 @@ function nicheStatues(): Site[] {
     y: sill + foot,
     z: italyFront.z - x * Math.sin(turn) + z * Math.cos(turn),
     facing: look - italyBearing,
-    // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
-    scale: 0.94,
+    // Measured on A45523S. The man's arms are wide: he stays a little smaller and
+    // further out, to keep his elbow out of the inscription.
+    scale,
     reach: 60,
   }))
 }

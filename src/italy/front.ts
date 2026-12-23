@@ -116,7 +116,8 @@ function walls(f: Mason) {
       ...arc(c, n.spring, n.half, 0, Math.PI, 20),
     ]
     f.use('brick', 0xffffff)
-    f.slab(rect(l, level.string - 0.02, r, 14.3), z - 0.4, 0.4, [hole])
+    // It runs a little behind the pier and the bay, so that no light shows between.
+    f.slab(rect(l - 0.04, level.string - 0.02, r + 0.04, 14.3), z - 0.4, 0.4, [hole])
     // Plaster back and reveal, then a flat marble margin.
     f.use('travertine', tones.niche)
     f.slab(hole, z - 0.4, 0.02)
@@ -645,24 +646,36 @@ const cut = (f: Mason, text: string, x: number, y: number, z: number, w: number,
   raised(f as unknown as Form, romanLine(text, x, y - h / 2, w, h), z + 0.001, z + 0.001)
 function tablet(f: Mason) {
   const base = 10.12,
-    head = 13.22
+    head = 14.25
   f.use('travertine', tones.wall)
-  // Central bay wall. A47919S shows a narrow strip of brick between the slab and
-  // the smooth stone behind each statue.
+  // Central bay wall, set back behind the statues. A47919S shows a narrow strip
+  // of brick between the slab and the smooth stone behind each of them.
   const near = 0.84,
-    far = 1.37
+    seam = 1.37,
+    far = 1.9
   const niche = (s: number) => (s < 0 ? rect(-far, base, -near, head) : rect(near, base, far, head))
-  f.slab(rect(-bay, 7.1, bay, 14.9), -0.3, 0.3, [niche(-1), niche(1)])
+  f.slab(rect(-bay, 7.1, bay, 14.9), -0.32, 0.32, [niche(-1), niche(1)])
   for (const s of both) {
     const [[l, b], , [r, t]] = niche(s)
-    const z = -0.52
+    const [z, deep] = [-0.32, -0.55]
+    // Ends of a strip in their order along the wall, whichever side it is on.
+    const strip = (p: number, q: number, d: number) => {
+      const [u, v] = [Math.min(s * p, s * q), Math.max(s * p, s * q)]
+      f.quad([u, b, d], [v, b, d], [v, t, d], [u, t, d])
+    }
     f.use('brick', 0xffffff)
-    f.quad([l, b, z], [r, b, z], [r, t, z], [l, t, z])
+    strip(near - 0.03, seam, deep)
     f.use('travertine', tones.wall)
-    f.quad([l, b, -0.3], [l, b, z], [l, t, z], [l, t, -0.3])
-    f.quad([r, b, z], [r, b, -0.3], [r, t, -0.3], [r, t, z])
-    f.quad([l, t, -0.3], [l, t, z], [r, t, z], [r, t, -0.3])
-    f.quad([l, b, z], [l, b, -0.3], [r, b, -0.3], [r, b, z])
+    strip(seam, far, z)
+    f.slab(
+      rect(Math.min(s * seam, s * (seam + 0.02)), b, Math.max(s * seam, s * (seam + 0.02)), t),
+      deep,
+      z - deep,
+    )
+    f.quad([l, b, 0], [l, b, z], [l, t, z], [l, t, 0])
+    f.quad([r, b, z], [r, b, 0], [r, t, 0], [r, t, z])
+    f.quad([l, t, 0], [l, t, deep], [r, t, deep], [r, t, 0])
+    f.quad([l, b, deep], [l, b, 0], [r, b, 0], [r, b, deep])
     f.use('marble', tones.trim)
     // Low square block under the statue (src/sculptureSites.ts sets the figure).
     f.box(s * nicheStatue.x, b, nicheStatue.z, 0.8, nicheStatue.foot, 0.56, 0.01)
@@ -764,10 +777,10 @@ function balcony(f: Mason) {
         [r, 0.4],
         [r, 0],
       ],
-      [[0.1, 8.02], [0.1, 8.1], ...curve([0.1, 8.12], [0, 8.42], 0.16, 5), [0, 9.7], ...lip],
+      [[0.07, 7.88], [0.07, 8.1], ...curve([0.07, 8.12], [0, 8.42], 0.12, 5), [0, 9.7], ...lip],
     )
     const c = (l + r) / 2
-    f.slab(rect(c - 0.4, 8.5, c + 0.4, 9.6), 0.398, 0.022, [rect(c - 0.34, 8.56, c + 0.34, 9.54)])
+    f.slab(rect(c - 0.4, 8.5, c + 0.4, 9.6), 0.398, 0.036, [rect(c - 0.34, 8.56, c + 0.34, 9.54)])
   }
   const front = 0.5,
     half = 0.9,
@@ -802,7 +815,14 @@ function balcony(f: Mason) {
   // Wall under the arches, four panels with open joints between.
   f.quad([-half, 8.02, 0.2], [half, 8.02, 0.2], [half, 9.14, 0.2], [-half, 9.14, 0.2])
   for (const x of [-0.78, -0.24, 0.24, 0.78]) f.at(x, 0, 0.2, 0, () => bracket(f))
-  f.box(0, 8.02, 0.12, 2 * half, 0.2, 0.2, 0.006)
+  // Four blocks at the foot, with open joints between them (A47919S, A45525).
+  for (const [l, r] of [
+    [-0.8, -0.585],
+    [-0.555, -0.105],
+    [-0.075, 0.375],
+    [0.405, half],
+  ])
+    f.box((l + r) / 2, 7.88, 0.13, r - l, 0.34, 0.26, 0.006)
 }
 // A fluted console, full at the top and dying into the wall at its foot.
 function bracket(f: Mason) {
@@ -811,14 +831,14 @@ function bracket(f: Mason) {
     n = flutes * 6
   const out = (y: number) => {
     const t = Math.min(1, Math.max(0, (y - 8.3) / 0.84))
-    return 0.015 + 0.245 * t ** 2.4
+    return 0.03 + 0.23 * t ** 2.4
   }
   const rows = Array.from({ length: 13 }, (_, i) => 8.24 + (0.9 * i) / 12)
   const at = (i: number, y: number): XYZ => {
     const u = (i / n) * flutes,
       hollow = Math.sin(Math.PI * Math.min(1, Math.max(0, ((u % 1) - 0.15) / 0.7)))
-    const fade = Math.min(1, Math.max(0, (y - 8.4) / 0.35))
-    return [-w + (2 * w * i) / n, y, out(y) - 0.016 * hollow * fade]
+    const fade = Math.min(1, Math.max(0, (y - 8.27) / 0.14))
+    return [-w + (2 * w * i) / n, y, out(y) - 0.02 * hollow * fade]
   }
   for (let j = 0; j < rows.length - 1; j++) {
     const [y, Y] = [rows[j], rows[j + 1]]
@@ -882,12 +902,11 @@ function doorway(f: Mason) {
     [0, 8.02],
     [-0.3, 8.03],
   ])
-  f.box(0, 6.42, 0.03, 3.1, 0.52, 0.1)
+  f.box(0, 6.42, 0.03, 2.2, 0.52, 0.1)
   for (const s of both) {
-    // A plain block under a small cyma, flush with the margin of the marble band.
+    // A small cyma caps each shoulder, above the ear of the marble band.
     const c = s * 1.38,
       w = 0.44
-    f.box(c, 6.5, 0.03, 2 * w, 0.24, 0.1, 0.004)
     run(
       f,
       [

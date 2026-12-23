@@ -63,15 +63,15 @@ const street: Record<StreetFinish, Patch> = {
     vec2 edge=min(part,1.-part)/max(fw,vec2(1e-4));
     float wide=clamp(1.6-3.*max(fw.x,fw.y*.5),0.,1.);
     float joint=(1.-smoothstep(.3,1.5,min(edge.x+step(.5,vUp)*9.,edge.y+step(.5,vUp)*9.)))*wide;
-    float fine=texture2D(grain,vPlan*vec2(.55,1.9)+tone*7.).g-.245;
+    float fine=texture2D(grain,vPlan*vec2(1.25,1.6)+tone*7.).g-.245;
     float broad=texture2D(grain,vPlan*.19+tone).g-.245;
     float sand=texture2D(grain,vPlan*4.3).g-.245;
     float cloud=texture2D(weather,vPlan*vec2(.21,.27)).r-.35;
-    float veins=texture2D(weather,vec2(vPlan.x*.12+tone*5.,vPlan.y*1.35)).r;
+    float veins=texture2D(weather,vPlan*vec2(.55,.8)+tone*5.).r;
     float pit=smoothstep(.62,.82,texture2D(weather,vec2(vPlan.x*1.1+tone,vPlan.y*6.3)).r)*wide;
     vec3 c=diffuseColor.rgb*(1.+.02*(tone-.5)+1.9*fine+1.5*sand+.6*broad-.24*cloud)*vec3(.72,.735,.765);
     c*=mix(vec3(1.01,1.,.985),vec3(.94,.945,.955),smoothstep(.2,.6,veins));
-    c*=1.-.16*pit;c*=1.-.045*joint;
+    c*=1.-.16*pit;c*=1.-.02*joint;
     c*=tooled(vPlan,1.);diffuseColor.rgb=aged(c,1.);`,
   },
   // Fine white stone of the mouldings, joined every metre and a half.
@@ -167,7 +167,7 @@ float proud(vec2 p,vec2 soft){
     float bend=texture2D(weather,vPlan*.6).r;
     float wave=.5+.5*sin(22.*(vPlan.x*.35+vPlan.y+1.3*bend));
     float fine=texture2D(grain,vPlan*1.7).g-.245;
-    diffuseColor.rgb*=mix(vec3(.74,.76,.78),vec3(1.08,1.07,1.05),smoothstep(.15,.85,wave))*(1.+.6*fine);`,
+    diffuseColor.rgb*=mix(vec3(.84,.855,.87),vec3(1.05,1.045,1.035),smoothstep(.15,.85,wave))*(1.+.6*fine);`,
   },
   walnut: {
     map: `

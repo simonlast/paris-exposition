@@ -30,10 +30,12 @@ export const stone: Record<string, Point[]> = {
     [0.42, 0.92],
     [0.36, 0.95],
     [0.36, l.footing],
+    [0.28, l.footing + 0.002],
   ],
   torus: half(l.footing, (l.torus - l.footing) / 2, 0.34),
   // The bell-shaped foot of the wall, hollow above and full below.
   bell: [
+    [0.28, l.torus - 0.004],
     [0.36, l.torus],
     [0.37, l.torus + 0.05],
     ...curve([0.385, l.torus + 0.09], [0.33, 2.0], -0.22, 4),
