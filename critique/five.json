@@ -1116,6 +1116,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "a blank grey window in the foreground"
+      },
+      "A46206S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "a leaden sky behind a sunlit front"
       }
     }
   }
