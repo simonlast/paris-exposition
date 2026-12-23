@@ -598,12 +598,27 @@ function crownOfRibs(f: Form) {
       line.push([x, neck + q * Math.sin(a), z + q * (1 - Math.cos(a))])
     }
     f.use('plaster', white, 1.05)
-    f.tube(line, (t) => r * Math.min(1, 0.12 + 6 * t), 14)
+    f.tube(line, (t) => r * Math.min(1, 0.65 + 9 * t), 14)
     f.use('plaster', ink)
     f.at(x, neck - 0.02, z + r * 1.05, 0, () => knob(f, r * 0.42))
+    // Its foot ends in a bud over a long point, laid on the shaft.
+    f.use('plaster', white, 1.02)
+    f.lathe(
+      x,
+      z + 0.03,
+      [
+        [from - 0.42, 0.002],
+        [from - 0.12, r * 0.55],
+        [from - 0.02, r * 0.75],
+        [from + 0.06, r * 1.25],
+        [from + 0.13, r * 1.25],
+        [from + 0.2, r * 0.7],
+      ],
+      12,
+    )
   }
-  for (const s of both) rib(s * 0.3, 0.14, 16.45, 18.95, 0.13)
-  rib(0, 0.3, 15.62, 17.5, 0.105)
+  for (const s of both) rib(s * 0.29, 0.22, 16.35, 19.1, 0.15)
+  rib(0, 0.44, 15.1, 17.0, 0.12)
   const y0 = tower[tower.length - 1][0]
   const [h, near, far] = towerAt(y0)
   const m = (near + far) / 2,
@@ -625,7 +640,7 @@ function crownOfRibs(f: Form) {
 }
 // Bells on their beams in the slot, with the hammers that show in A47996S.
 function carillon(f: Form) {
-  const n = 15
+  const n = 10
   for (let i = 0; i < n; i++) {
     const y = 12.95 + i * 0.185
     const [, near] = towerAt(y)
@@ -669,17 +684,17 @@ function carillon(f: Form) {
   f.use('metal', 0x4a4640)
   f.tube(
     [
-      [0, 14.65, towerAt(14.65)[1]],
-      [0, 16.6, 1.19],
+      [0, 14.2, towerAt(14.2)[1]],
+      [0, 16.2, 1.19],
     ],
     0.022,
     7,
   )
-  f.bar([0, 15.4, towerAt(15.4)[1] + 0.02], [0, 15.34, 0.68], 0.02)
+  f.bar([0, 14.98, towerAt(14.98)[1] + 0.02], [0, 14.94, 0.78], 0.02)
 }
 // The fluted post that grows out of each shoulder of the tower, with a pierced knob.
 function shoulderRib(f: Form, s: number) {
-  f.at(s * 2.12, 0, towerAt(9.6)[1] + 0.05, 0, () => pinnacle(f, 8.55, 11.05, 0.14, true))
+  f.at(s * 2.12, 0, towerAt(9.6)[1] + 0.05, 0, () => pinnacle(f, 8.4, 10.6, 0.14, true))
 }
 // One of Guimard's posts: a shaft with fine flutes, a neck and a rolled head.
 export function pinnacle(f: Form, foot: number, top: number, r: number, hanging = false) {
@@ -701,25 +716,41 @@ export function pinnacle(f: Form, foot: number, top: number, r: number, hanging 
     0.07,
     8,
   )
+  // A flat rolled cap, wider than the shaft and hollow under its rim (A47996S, close up).
   f.lathe(
     0,
     0,
     [
       flute(top - 0.36, 0.86),
-      flute(top - 0.32, 1.02),
-      flute(top - 0.24, 1.2),
-      flute(top - 0.13, 1.28),
-      flute(top - 0.04, 1.14),
-      flute(top, 0.8),
-      flute(top + 0.012, 0.01),
+      flute(top - 0.16, 0.92),
+      flute(top - 0.135, 1.2),
+      flute(top - 0.12, 1.42),
+      flute(top - 0.085, 1.52),
+      flute(top - 0.045, 1.46),
+      flute(top - 0.015, 1.15),
+      flute(top, 0.6),
+      flute(top + 0.004, 0.01),
     ],
-    24,
+    28,
   )
-  // Small dark eyes round the head.
-  f.use('plaster', 0x57534c)
+  // Stems run up the shaft and roll in under the cap, with a string of buds below each.
   for (let i = 0; i < 8; i++) {
     const a = ((i + 0.5) * Math.PI) / 4
-    f.at(1.24 * r * Math.sin(a), top - 0.15, 1.24 * r * Math.cos(a), 0, () => knob(f, r * 0.12))
+    const [sin, cos] = [Math.sin(a), Math.cos(a)]
+    const at = (d: number, y: number): XYZ => [sin * d * r, y, cos * d * r]
+    const line: XYZ[] = [at(0.9, top - 0.62), at(0.98, top - 0.4), at(1.05, top - 0.28)]
+    for (let k = 0; k <= 12; k++) {
+      const t = k / 12,
+        turn = Math.PI - t * Math.PI * 2.2
+      const q = 0.055 * (1 - 0.6 * t)
+      line.push([
+        sin * (1.05 * r + 0.055 + q * Math.cos(turn)),
+        top - 0.2 + q * Math.sin(turn),
+        cos * (1.05 * r + 0.055 + q * Math.cos(turn)),
+      ])
+    }
+    f.tube(line, (t) => 0.021 * (0.5 + 0.5 * Math.min(1, 3 * t)) * (1 - 0.35 * t), 6)
+    for (let k = 0; k < 3; k++) f.at(...at(1.0, top - 0.44 - 0.055 * k), 0, () => knob(f, 0.021 - 0.004 * k))
   }
 }
 

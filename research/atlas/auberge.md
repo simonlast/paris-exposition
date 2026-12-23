@@ -1,6 +1,6 @@
 # The inn of the French village, La Potée Lorraine
 
-Plot 120 I, by Pierre Selmersheim, kept by the innkeeper Bruant, between the bourgeois house and the bakery: sand-coloured roughcast, a roof of flat grey tiles that rises in one slope from the street, orange boards and doors, wide openings without glass to the square, and two iron signs. Code in `src/albert/auberge*.ts`, all measures in `aubergePlan.ts`.
+Plot 120 I, by Pierre Selmersheim, kept by the innkeeper Bruant, between the bourgeois house and the bakery: pale grey roughcast, a little warm in the sun, a roof of flat grey tiles that rises in one slope from the street, orange boards and doors, wide openings without glass to the square, and two iron signs. Code in `src/albert/auberge*.ts`, all measures in `aubergePlan.ts`.
 
 ## Sources
 

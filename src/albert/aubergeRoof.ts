@@ -183,7 +183,7 @@ function dormer(f: Form, d: Dormer) {
   for (const s of [-1, 1]) {
     const x = s < 0 ? l : r
     const n = 10
-    f.use('roughcast', 0xcac4b6)
+    f.use('roughcast', 0xaaa79f)
     for (let i = 0; i < n; i++) {
       const [a, b] = [i, i + 1].map((k) => d.z + ((top - d.z) * k) / n)
       const p: XYZ[] = [
@@ -235,7 +235,7 @@ function chimney(f: Form) {
     const [a, b] = [ring(y, h), ring(Y, H)]
     for (let i = 0; i < 4; i++) f.quad(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])
   }
-  f.use('roughcast', 0xb3ab9b)
+  f.use('roughcast', 0x9f9c95)
   taper(foot, 0.32, top, 0.25)
   f.use('stucco', 0xa9a293)
   const lid = ring(top, 0.25)
@@ -295,7 +295,7 @@ function flueOf(f: Form) {
     [10.98, 10.2],
     [11.1, 7.6],
   ]
-  f.use('roughcast', 0xc9c5b8)
+  f.use('roughcast', 0xaaa79f)
   // Looked at from the east, z runs to the left.
   f.at(x0, 0, 0, -90, () =>
     f.slab(

@@ -13,7 +13,7 @@ import { deck, facing } from './tousShell.ts'
 // The bakery Au Pain de France by Alfred Levard, run by Kern: a hall on four thick pillars, open to the
 // street under a tall red roof, with the oven behind it in whitewashed brick.
 const white = {
-  bricks: [0xcfcabd, 0xd6d1c5, 0xc8c3b6, 0xd2cdc0, 0xdad6ca, 0xc4beb0] as readonly number[],
+  bricks: [0xb1afa9, 0xb8b6b0, 0xaba9a3, 0xb4b2ac, 0xbcbab4, 0xa7a59f] as readonly number[],
   joint: 0x8f897c,
   filled: 0.6,
 }
@@ -21,7 +21,7 @@ const tar = {
   bricks: [0x2b2926, 0x312e2a, 0x262422, 0x35322e] as readonly number[],
   joint: 0x1a1918,
 }
-const chalk = 0xc3bcab
+const chalk = 0xa8a6a0
 const { dado } = oven
 
 export function boulangerie() {
@@ -235,7 +235,7 @@ function ovenOf(f: Form) {
     [-35.42 + 0.26 * k, y, 13.68 - 0.3 * k],
     [-35.42 - 0.26 * k, y, 13.68 - 0.3 * k],
   ]
-  f.use('roughcast', 0xb5afa1)
+  f.use('roughcast', 0x9f9d97)
   const [a, b] = [hood(1, stack.top + 0.05), hood(0.66, 7.04)]
   for (let i = 0; i < 4; i++) f.quad(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])
   f.use('plaster', 0x2a2622)

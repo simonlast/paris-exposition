@@ -933,15 +933,15 @@
     "ornament": true
   },
   "tous-pair": {
-    "shape": "54654a9d092ecfbe",
+    "shape": "c6ae9672d24f844f",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: faceless rounded heads, no fingers or toes, as in the tiles of A47987S; still shallow; proportions not measured yet",
+    "worst": "15: blank slab heads, though A47995 hints at a face and hair; leaf lines broken where the plate has whole petals; no sign of glaze",
     "date": "2026-12-23",
     "relief": true,
     "instead": {
-      "shape": "92065e586c9454ca",
-      "bad": 3
+      "shape": "54654a9d092ecfbe",
+      "bad": 3.5
     }
   },
   "tous-ring": {
@@ -961,15 +961,15 @@
     "ornament": true
   },
   "tous-three": {
-    "shape": "9145f2e3db37d6be",
+    "shape": "65b1de4b23c09107",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "15: raised hands are mittens, faces blank, as in the tiles of A47987S; proportions not measured yet",
+    "bad": 2.5,
+    "worst": "15: petals break into squiggles between the figures, outline nibbled; no sign of glaze",
     "date": "2026-12-23",
     "relief": true,
     "instead": {
-      "shape": "c8e36f2a7d45e28e",
-      "bad": 2.5
+      "shape": "9145f2e3db37d6be",
+      "bad": 3.5
     }
   },
   "dutch-west": {
