@@ -155,8 +155,8 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
   // lower course. The rolled shade overlaps the highest row.
   box(0, 3.079, -0.103, 3.245, 0.966, 0.122, 0x796d5f, m.valance)
   const pebbles = pebbled()
-  put(sheet(3.245, 0.966), pebbles, 0x8a8170, 0, 3.079, -0.041, 1, 1, 1)
-  put(sheet(3.24, 1.16), pebbles, 0x857c6d, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
+  put(sheet(3.245, 0.966), pebbles, 0x665f52, 0, 3.079, -0.041, 1, 1, 1)
+  put(sheet(3.24, 1.16), pebbles, 0x665f52, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
   for (const y of [2.603, 2.885, 3.211, 3.495]) box(0, y, -0.038, 3.218, 0.019, 0.038)
   for (const y of [2.61, 3.223]) {
     for (let row = -1; row <= 1; row++) {
@@ -193,7 +193,8 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
     const w = Math.hypot(1.2, 0.595)
     glass(front, 0.998 * s, 1.56, -0.3295, w, 2.28, angle)
     box(0.998 * s, 0.331, -0.3295, w, 0.197, 0.052, dark, bronze, angle)
-    box(0.998 * s, 2.686, -0.3295, w, 0.044, 0.053, dark, bronze, angle)
+    // Its outer end stops behind the head.
+    box(0.938 * s, 2.686, -0.3593, w - 0.134, 0.044, 0.053, dark, bronze, angle)
     box(1.591 * s, 3.071, -0.019, 0.036, 0.95, 0.055)
     box(1.567 * s, 3.51, 0.028, 0.042, 0.109, 0.084)
     box(1.602 * s, 2.302, 0.021, 0.015, 0.613, 0.017, 0x8d8475)
