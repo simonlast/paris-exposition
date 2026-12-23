@@ -63,6 +63,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.7,
   },
+  // Carved in the coat of the wall round it, so no paler than that wall is drawn (A45579S).
+  coated: {
+    colour: 0xc9c4b7,
+    bloom: 0xd0cbbf,
+    hollow: 0x8f8878,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.5,
+  },
   // Grey limestone, darker than the plaster behind it in A47966S.
   greystone: {
     colour: 0xbdb6a8,
@@ -528,7 +537,7 @@ const placed: Site[] = [
   ...Object.entries(frieze.panels).map(([side, middle]) => ({
     name: 'Collectionneur · Dancers, ' + side,
     cast: 'bernard-round-' + side,
-    stuff: 'limestone' as const,
+    stuff: 'coated' as const,
     ...ground(0, salon.round.z),
     y: frieze.foot * rise,
     facing: 180 + middle,

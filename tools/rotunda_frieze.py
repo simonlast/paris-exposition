@@ -50,6 +50,50 @@ def plaster(photo, a, b):
 # project's files (sculpture/bernard/round), and a stretch that is there is not read again.
 stretches = {'A': [(8, 190)], 'D': [(286, 340)], 'E': [(334, 400)], 'W': [(408, 460)], 'C': [(617, 692), (848, 978)]}
 
+# Marigold leaves the group in A flat from every crop and seed tried (log/2026-12-23-bernards-frieze.md),
+# so its bodies are traced from the plaster instead, back to front: how far the part comes
+# forward and how round it is, both in cells, then its outline as column, row in A-flat.png.
+traced = [
+    (2, 14, [(168, 85), (180, 66), (205, 61), (224, 74), (227, 100), (218, 140), (204, 136), (200, 104), (185, 100)]),
+    (2, 16, [(230, 80), (250, 61), (278, 60), (297, 78), (300, 120), (284, 150), (258, 146), (250, 120), (234, 110)]),
+    (3, 13, [(100, 175), (142, 150), (188, 158), (212, 172), (212, 262), (172, 290), (166, 335), (128, 318), (98, 350), (93, 330), (97, 200)]),
+    (6, 16, [(113, 104), (130, 84), (160, 79), (182, 96), (186, 122), (172, 146), (142, 147), (118, 138)]),
+    (9, 10, [(120, 190), (134, 181), (152, 190), (163, 243), (196, 212), (208, 176), (228, 170), (220, 218), (196, 262), (172, 279), (152, 268)]),
+    (3, 15, [(284, 165), (308, 144), (346, 138), (378, 182), (402, 182), (440, 190), (454, 230), (446, 310), (408, 384), (374, 400), (352, 330), (340, 262), (302, 250), (287, 210)]),
+    (7, 17, [(324, 108), (346, 74), (372, 63), (400, 76), (414, 108), (396, 134), (366, 142), (342, 124), (324, 134)]),
+    (9, 9, [(334, 250), (346, 226), (364, 221), (374, 200), (392, 196), (398, 216), (384, 246), (346, 261)]),
+    (8, 9, [(406, 182), (430, 180), (440, 196), (438, 208), (420, 207)]),
+    (8, 15, [(178, 300), (206, 283), (250, 272), (254, 368), (240, 404), (182, 422), (170, 345)]),
+    (9, 20, [(174, 424), (232, 402), (300, 414), (345, 424), (369, 446), (357, 555), (340, 640), (238, 640), (226, 500), (204, 482), (176, 470)]),
+    (13, 17, [(208, 258), (236, 226), (264, 217), (290, 230), (299, 256), (286, 290), (268, 294), (254, 274), (212, 280)]),
+    (15, 11, [(184, 316), (206, 306), (224, 318), (240, 364), (286, 362), (304, 334), (332, 314), (344, 338), (330, 356), (268, 394), (236, 398), (214, 376)]),
+    (14, 8, [(266, 400), (338, 396), (360, 372), (371, 380), (366, 400), (338, 410), (292, 416)]),
+    (5, 13, [(92, 372), (104, 352), (164, 362), (165, 440), (160, 460), (124, 468), (134, 506), (120, 522), (106, 502), (76, 436), (76, 406), (94, 402)]),
+    (9, 10, [(118, 334), (134, 324), (150, 336), (150, 362), (134, 376), (120, 362)]),
+    (9, 8, [(94, 356), (106, 352), (116, 372), (116, 400), (102, 406), (92, 390)]),
+    (10, 11, [(116, 430), (134, 412), (162, 420), (163, 456), (126, 466)]),
+]
+
+
+def trace(view):
+    shape = view.shape
+    height = np.zeros(shape, 'f4')
+    for forward, round_, outline in traced:
+        inside = np.zeros((shape[0] + 60, shape[1]), 'u1')
+        cv2.fillPoly(inside, [np.int32(outline)], 1)
+        inside = np.uint8(cv2.GaussianBlur(inside.astype('f4'), (0, 0), 6) > .47)
+        away = np.minimum(cv2.distanceTransform(inside, cv2.DIST_L2, 5)[:shape[0]], round_)
+        body = forward * .5 + .8 * np.sqrt(np.maximum(round_ ** 2 - (round_ - away) ** 2, 0))
+        height = np.where(away > 0, np.maximum(body, height * .5), height)
+    height = cv2.GaussianBlur(height, (0, 0), 3)
+    down, along = np.gradient(height)
+    # Faces, hair and folds from the shading: the plaster was lit from the lower right.
+    fine = cv2.GaussianBlur(view, (0, 0), 1.2) - cv2.GaussianBlur(view, (0, 0), 14)
+    fine = np.clip(fine / 45, -1, 1) * cv2.GaussianBlur(np.float32(height > 0), (0, 0), 3)
+    way = np.dstack([-along + .55 * fine, down - .3 * fine, np.ones(shape, 'f4')])
+    return (way / np.linalg.norm(way, axis=2, keepdims=True)).astype('f4')
+
+
 # From, to (degrees round the salon, east to west), then for each group: its stretch, its first
 # and last column, a column and the angle it stands at, and an outline (column, row) if a
 # neighbour has to be left out.
@@ -107,7 +151,8 @@ def lay(name, a0, a1, groups):
             if a <= x0 and x1 <= b + 2:
                 break
             at += int((b - a) * cell)
-        way, view = np.load(work / f'{key}-facing.npy'), cv2.imread(str(work / f'{key}-flat.png'), 0).astype('f4')
+        view = cv2.imread(str(work / f'{key}-flat.png'), 0).astype('f4')
+        way = trace(view) if outline and key == 'A' and x0 == 11 else np.load(work / f'{key}-facing.npy')
         put = lambda x: (x - a) * cell + at
         move = np.float32([[1, 0, np.radians(angle - a0) * radius * scale - put(column)], [0, 1, 0]])
         shift = lambda q: cv2.warpAffine(q, move, (wide, tall))

@@ -13,6 +13,8 @@ Simon, 23 December: "Joseph Bernard's dancers are partially cut off and not rend
 
 ## Did not work
 - Reading the relief after the figures were laid out on an empty panel: the estimator took the panel for a sheet of paper and most figures came out flat. It has to read stretches of the plaster as they are, close up, and its answer changes with the seed.
+- The musicians at the left end stayed flat from every crop and seed. Their bodies are traced from the plaster by hand instead, with faces and folds from its shading.
+- The first stone colour was that of the free statues, and stood out a third paler than the wall round it. It is now cut to match the wall (`coated` in `src/sculptureSites.ts`).
 
 ## Inferred
 - The musicians at both outer ends. The plates hide or blur them. The plaster begins and ends with them.
