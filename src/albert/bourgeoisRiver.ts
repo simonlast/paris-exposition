@@ -9,7 +9,7 @@ import { deck, facing, straight } from './tousShell.ts'
 // The river side of the bourgeois house, from the colour plates A45613S and A47989S. Both cameras
 // were solved on the furnished plan. A low wing with a dado of pale blue tiles carries a terrace,
 // and one upper room with two windows and a flower box looks out over a skirt of tiles.
-const pale = [0x9fa3a1, 0xa7aaa7, 0x989d9c, 0xaeb0ab, 0x9ca2a3, 0xa5a7a2]
+const pale = [0xa6a59d, 0xaaa9a1, 0xa3a29b, 0xacaba4, 0xa5a5a0, 0xa9a7a0]
 const ochre = 0x87683f
 const u = (x: number) => x - wall.west
 const A: P = [wall.west, wall.back]

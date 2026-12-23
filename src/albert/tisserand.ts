@@ -751,6 +751,10 @@ function river(f: Form) {
     brickwork(f, at(raised.from), long, eave.y + 0.35, raised.y + 0.2)
     reveal(f, door, 0.11, false)
     leaf(f, door.l, door.r, h.floor, door.y1, -0.11, false)
+    f.use('oak', oak, 0.85)
+    f.board([1, 0, 0], () =>
+      f.box((door.l + door.r) / 2, door.y1 - 0.045, -0.05, door.r - door.l, 0.06, 0.1, 0.004),
+    )
     for (const o of [...stairs, ...tops]) {
       reveal(f, o)
       f.use('oak', oak)
