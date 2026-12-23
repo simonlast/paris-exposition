@@ -1,7 +1,7 @@
 """The ship's prow on the pedestals of the Pont Alexandre III, as a solid.
 
   python tools/sculpture/pylon_prow.py prow.npz [--fine 0.007]
-  python tools/sculpture/pack.py prow.npz public/sculpture/pylon-prow --height 2.1 --still --faces 24000
+  python tools/sculpture/pack.py prow.npz public/sculpture/pylon-prow --height 1.95 --still --faces 24000
 
 It is a real bow. It comes straight out of the wall for nearly a metre and is the same on both sides, so a carving read
 from one slanted photograph is wrong from everywhere else. Three open photographs of the south face (Panoramax 0aefc123
@@ -22,7 +22,7 @@ p.add_argument('out')
 p.add_argument('--fine', type=float, default=0.007)
 a = p.parse_args()
 
-FOOT = 1.531  # the scene's height of the pedestal's foot, where the piece begins
+FOOT = 1.681  # prowFoot in src/sculptureSites.ts, where the piece begins
 LOW, HIGH = np.array([-1.26, 1.66, -0.07]), np.array([1.26, 3.7, 1.16])
 s = a.fine
 N = np.ceil((HIGH - LOW) / s).astype(int)
@@ -104,7 +104,7 @@ def surface(low, high, g, k=0.0, cut=False):
 
 # The bow. How far the stem stands out at each height, and how wide the hull meets the wall there.
 STEM = ([1.9, 1.95, 2.0, 2.1, 2.2, 2.38, 2.5, 2.6, 2.68, 2.75], [0.28, 0.34, 0.42, 0.55, 0.69, 0.85, 0.92, 0.945, 0.93, 0.9])
-WIDE = ([1.9, 1.98, 2.05, 2.15, 2.3, 2.5, 2.68, 2.75], [0.1, 0.2, 0.36, 0.56, 0.7, 0.82, 0.88, 0.88])
+WIDE = ([1.9, 1.98, 2.07, 2.15, 2.3, 2.5, 2.68, 2.75], [0.3, 0.6, 0.92, 0.96, 0.97, 0.95, 0.92, 0.9])
 
 
 BODY = ([1.9, 1.98, 2.1, 2.2, 2.35, 2.5, 2.7], [0.05, 0.12, 0.3, 0.5, 0.68, 0.78, 0.8])
@@ -121,8 +121,11 @@ def wale(o):
     return 2.07 + 0.47 * np.clip(o / 0.9, 0, 1.1) ** 0.9
 
 
-hull_low, hull_high = (-1.05, 1.88, -0.07), (1.05, 2.72, 1.0)
+hull_low, hull_high = (-1.1, 1.88, -0.07), (1.1, 2.72, 1.0)
 surface(hull_low, hull_high, lambda x, y, o: np.maximum(bow(x, y, o, 0.07, BODY), y - 2.66))
+# The rough stone it was cut from closes the space between keel, wall and shells.
+blob((0, 2.03, 0.02), (0.86, 0.17, 0.2), 0.05)
+blob((0, 1.95, 0.16), (0.5, 0.14, 0.19), 0.05)
 # Planking above the wale: four strakes with a joint between each, then a plain board and the rail.
 surface(hull_low, hull_high, lambda x, y, o: np.maximum(np.maximum(bow(x, y, o), wale(o) - y), y - 2.67), 0.006)
 for j, (rise, deep) in enumerate([(0.0, 0.034), (0.052, 0.026), (0.104, 0.03), (0.156, 0.022)]):
@@ -154,9 +157,9 @@ def flank(y, o):
 # The roll that ends the stem lies flat on the bow, over the ends of the planks.
 for side in (-1, 1):
     for t in np.linspace(0, 1, 120):
-        turn, r = 1.1 - t * 2 * np.pi * 1.5, 0.125 - 0.1 * t
+        turn, r = 1.1 - t * 2 * np.pi * 1.35, 0.122 - 0.095 * t
         y, o = 2.515 + r * np.sin(turn), 0.75 + r * np.cos(turn)
-        blob((side * (flank(y, o) + 0.012 + 0.02 * t), y, o), 0.024 - 0.004 * t, 0.012)
+        blob((side * (flank(y, o) - 0.002 + 0.016 * t), y, o), 0.034 - 0.006 * t, 0.016)
     tail = [(2.62, 0.83), (2.44, 0.86), (2.3, 0.75), (2.18, 0.6), (2.08, 0.47)]
     limb([(side * (min(flank(y, o), 0.2) + 0.008), y, o - 0.02) for y, o in curve([(*q, 0) for q in tail], 40)[:, :2]], np.linspace(0.03, 0.016, 40), 0.014)
 
@@ -166,7 +169,7 @@ middle, back = 3.475, 0.17
 
 def drum(x, y, o):
     u = np.abs(x)
-    r = 0.122 + 0.022 * np.clip((u - 0.1) / 0.06, 0, 1) ** 2 + 0.014 * np.exp(-(((u - 0.075) / 0.014) ** 2)) + 0.012 * np.exp(-((u / 0.03) ** 2))
+    r = 0.134 + 0.018 * np.clip((u - 0.1) / 0.06, 0, 1) ** 2 + 0.014 * np.exp(-(((u - 0.075) / 0.014) ** 2)) + 0.012 * np.exp(-((u / 0.03) ** 2))
     return np.maximum(np.hypot(y - middle, o - back) - r, u - 0.2)
 
 
@@ -174,11 +177,10 @@ put((-0.23, 3.3, 0), (0.23, 3.64, 0.34), drum, 0.0)
 for side in (-1, 1):
     for j in range(150):
         t = j / 149
-        turn, r = 0.8 + t * 2 * np.pi * 2.1, 0.116 - 0.098 * t
+        turn, r = 0.8 + t * 2 * np.pi * 2.1, 0.124 - 0.104 * t
         blob((side * 0.205, middle + r * np.sin(turn), back + r * np.cos(turn)), (0.02, 0.013 - 0.004 * t, 0.013 - 0.004 * t), 0.004, cut=True)
-    # What the scroll grows from, and a leaf beside it.
-    limb(curve([(side * 0.17, 3.52, 0.04), (side * 0.24, 3.36, 0.03), (side * 0.36, 3.25, 0.02)], 10), np.linspace(0.034, 0.01, 10), 0.02)
-put((-0.17, 3.3, -0.05), (0.17, 3.62, 0.17), lambda x, y, o: np.maximum(np.maximum(np.abs(x) - 0.15, np.abs(y - 3.46) - 0.13), o - 0.15), 0.02)
+put((-0.17, 3.3, -0.05), (0.17, 3.62, 0.17), lambda x, y, o: np.maximum(np.maximum(np.abs(x) - 0.17, np.abs(y - 3.46) - 0.13), o - 0.15), 0.02)
+blob((0, 3.27, 0.0), (0.3, 0.24, 0.13), 0.05)
 # The strap from it: a flat band between two cords. It spreads and turns under where it reaches the cloth.
 for x0, r0 in ((-0.13, 0.026), (-0.045, 0.012), (0.045, 0.012), (0.13, 0.026)):
     cord = curve([(x0, 3.38, 0.2), (x0 * 1.02, 3.26, 0.155), (x0 * 1.2, 3.13, 0.2), (x0 * 1.55, 3.0, 0.37)], 40)
@@ -247,13 +249,17 @@ for side in (-1, 1):
                                       (-0.5, 3.05, 0.06, (0.1, 1, 0), 0.2, 0.06), (-0.7, 2.62, 0.16, (-1, -0.45, 0), 0.25, 0.06), (-0.55, 2.86, 0.27, (-1, -0.6, 0.2), 0.22, 0.055)]:
         x, y = x + rng.normal(0, 0.012), y + rng.normal(0, 0.012)
         leaf((-side * x, y, o), (-side * way[0] * -1 * -1, way[1], way[2]), long, broad)
-    for x, y, o, r in FRUIT:
+    more = [(x + rng.normal(0, 0.05), y + rng.normal(0, 0.05), max(0.03, o + rng.normal(-0.02, 0.03)), 0.62 * r) for x, y, o, r in FRUIT for _ in range(3)]
+    # They trail forward along the rail and down the flank.
+    more += [(-0.6 + 0.34 * q, 2.78 - 0.05 * q + rng.normal(0, 0.02), 0.34 + 0.24 * q, 0.05 - 0.018 * q) for q in np.linspace(0, 1, 8)]
+    more += [(-0.9 + rng.normal(0, 0.04), 2.55 - 0.1 * q, 0.09, 0.042) for q in np.linspace(0, 1, 5)]
+    for x, y, o, r in FRUIT + more:
         r *= rng.uniform(1.12, 1.4)
-        at = np.array([-side * x, y, o]) + rng.normal(0, 0.012, 3) * [1, 1, 0.3]
+        at = np.array([-side * x, y, o]) + rng.normal(0, 0.02, 3) * [1, 1, 0.4]
         kind = rng.integers(3)
         way = turned((side * 0.6, rng.uniform(-1, 1), 0.5), (0, 0, 1))
         if kind == 0:  # round, with its eye
-            blob(at, (r, r * rng.uniform(0.86, 1.05), r), 0.006)
+            blob(at, (r, r * rng.uniform(0.86, 1.05), r), 0.012)
             blob(at + 0.93 * r * way[0], 0.2 * r, 0.006, cut=True)
         elif kind == 1:  # long, narrowing to the stalk
             blob(at, (1.05 * r, 0.8 * r, 0.8 * r), 0.006, way)
@@ -265,7 +271,17 @@ for side in (-1, 1):
                 blob(at + 0.62 * r * n / np.linalg.norm(n), 0.48 * r, 0.003)
     put((-1.05 if side < 0 else 0.45, 2.55, -0.05), (-0.45 if side < 0 else 1.05, 3.12, 0.12),
         lambda x, y, o, side=side: np.hypot(np.hypot((x - side * 0.74) / 0.28, (y - 2.86) / 0.25), o / 0.11) * 0.11 - 0.11, 0.02)
-    for x, y, o, r in SHELL:
+    bed = lambda x, y: np.interp(y, [1.74, 1.86, 2, 2.12, 2.32], [0.34, 0.24, 0.16, 0.1, 0])
+    # Under the keel they are packed close on a rough bed.
+    for q in np.linspace(0, 1, 9):
+        x, y = 0.08 + 0.78 * q, 1.86 + 0.2 * q
+        blob((side * x, y, bed(0, y) + 0.02), (0.12, 0.1, 0.075 - 0.03 * q), 0.04)
+    heap = []
+    for _ in range(34):
+        q = rng.uniform(0, 1)
+        y = 1.86 + 0.2 * q + rng.normal(0, 0.05)
+        heap.append((-(0.08 + 0.78 * q), y, float(bed(0, y)) + 0.075 - 0.03 * q, rng.uniform(0.026, 0.05)))
+    for x, y, o, r in SHELL + heap:
         r *= rng.uniform(0.92, 1.1)
         blob(np.array([-side * x, y, o]) + rng.normal(0, 0.01, 3), (r * 1.12, r * 0.86, r), 0.008, turned((1, rng.normal(0, 0.5), 0), (0, 0, 1)))
     # Foam runs out from the chain, low on the slope of the stone.
@@ -279,18 +295,25 @@ blob((0, 1.76, 0.43), (0.075, 0.06, 0.07), 0.02)
 # The figurehead. She leans out over the stem, one arm across her breast, the other hand up beside her head.
 SKIN = 0.022
 blob((0, 2.68, 0.8), (0.155, 0.13, 0.13), 0.03)
-blob((0, 2.8, 0.82), (0.125, 0.12, 0.1), 0.035)
-blob((0, 2.92, 0.83), (0.142, 0.115, 0.095), 0.03)
+blob((0, 2.8, 0.82), (0.138, 0.125, 0.11), 0.035)
+blob((0, 2.92, 0.83), (0.158, 0.125, 0.11), 0.03)
 limb([(-0.155, 2.995, 0.81), (0, 3.02, 0.82), (0.155, 2.995, 0.81)], [0.052, 0.058, 0.052], 0.03)
 for side in (-1, 1):
-    blob((side * 0.062, 2.905, 0.905), (0.052, 0.053, 0.046), 0.018)
+    blob((side * 0.062, 2.905, 0.905), (0.06, 0.06, 0.05), 0.03)
 limb([(0, 3.0, 0.825), (0, 3.1, 0.85)], [0.052, 0.046], 0.024)
 limb([(-0.17, 2.985, 0.82), (-0.255, 2.86, 0.92)], [0.058, 0.05], SKIN)
-limb([(-0.255, 2.86, 0.92), (-0.1, 2.845, 0.99), (0.045, 2.87, 0.985)], [0.049, 0.043, 0.03], 0.014)
-blob((0.085, 2.88, 0.975), (0.045, 0.024, 0.02), 0.012)
-limb([(0.17, 2.985, 0.82), (0.3, 2.885, 0.93)], [0.058, 0.05], SKIN)
-limb([(0.3, 2.885, 0.93), (0.265, 3.0, 0.965), (0.2, 3.11, 0.945)], [0.049, 0.043, 0.03], 0.014)
-blob((0.18, 3.15, 0.935), (0.028, 0.045, 0.026), 0.012)
+limb([(-0.255, 2.86, 0.92), (-0.1, 2.862, 0.975), (0.045, 2.905, 0.965)], [0.049, 0.043, 0.03], 0.014)
+blob((0.075, 2.92, 0.952), (0.034, 0.024, 0.017), 0.012)
+for j in range(4):
+    limb([(0.095, 2.935 - 0.012 * j, 0.957), (0.125, 2.944 - 0.014 * j, 0.95), (0.146 - 0.004 * j, 2.946 - 0.015 * j, 0.936)], [0.0075, 0.007, 0.0055], 0.003)
+# The swell of shoulder, upper arm and forearm.
+for at, size in (((-0.175, 2.965, 0.835), 0.062), ((0.178, 2.965, 0.835), 0.062), ((-0.215, 2.915, 0.875), 0.056), ((0.225, 2.945, 0.885), 0.055), ((-0.2, 2.862, 0.945), 0.05), ((0.258, 2.945, 0.955), 0.05)):
+    blob(at, size, 0.03)
+limb([(0.17, 2.985, 0.82), (0.275, 2.905, 0.94)], [0.058, 0.05], SKIN)
+limb([(0.275, 2.905, 0.94), (0.22, 3.01, 0.965), (0.135, 3.1, 0.93)], [0.049, 0.043, 0.03], 0.014)
+blob((0.11, 3.13, 0.92), (0.022, 0.032, 0.024), 0.014)
+for j in range(4):
+    limb([(0.112, 3.145, 0.94 - 0.014 * j), (0.103, 3.18, 0.932 - 0.017 * j), (0.086, 3.205, 0.915 - 0.018 * j)], [0.0075, 0.007, 0.0055], 0.003)
 # Her head, bent forward. Its features are too small for the photographs and are plain ones.
 tip = np.radians(16)
 HEAD = np.array([0, 3.16, 0.862])
@@ -305,11 +328,11 @@ up = np.array([[1, 0, 0], [0, np.cos(tip), np.sin(tip)], [0, -np.sin(tip), np.co
 blob(HEAD, (0.079, 0.096, 0.09), 0.02, up)
 blob(on(0, -0.045, 0.028), (0.056, 0.066, 0.06), 0.02, up)
 for side in (-1, 1):
-    blob(on(side * 0.031, 0.012, 0.098), (0.021, 0.013, 0.02), 0.01, up, cut=True)
-    blob(on(side * 0.031, 0.008, 0.077), (0.016, 0.01, 0.012), 0.004, up)
-    limb([on(side * 0.012, 0.03, 0.09), on(side * 0.036, 0.034, 0.083), on(side * 0.056, 0.024, 0.066)], [0.007, 0.007, 0.005], 0.008)
-    blob(on(side * 0.04, -0.028, 0.066), (0.02, 0.022, 0.016), 0.016, up)
-limb([on(0, 0.024, 0.088), on(0, -0.012, 0.102), on(0, -0.022, 0.1)], [0.007, 0.0105, 0.011], 0.007)
+    blob(on(side * 0.031, 0.012, 0.098), (0.02, 0.012, 0.014), 0.014, up, cut=True)
+    blob(on(side * 0.031, 0.008, 0.077), (0.0155, 0.0095, 0.012), 0.007, up)
+    limb([on(side * 0.012, 0.03, 0.09), on(side * 0.036, 0.034, 0.083), on(side * 0.056, 0.024, 0.066)], [0.005, 0.005, 0.003], 0.014)
+    blob(on(side * 0.038, -0.028, 0.062), (0.024, 0.028, 0.02), 0.022, up)
+limb([on(0, 0.024, 0.088), on(0, -0.012, 0.102), on(0, -0.022, 0.1)], [0.006, 0.0085, 0.0095], 0.01)
 blob(on(0, -0.045, 0.086), (0.022, 0.0065, 0.009), 0.004, up)
 blob(on(0, -0.057, 0.084), (0.018, 0.007, 0.009), 0.004, up)
 blob(on(0, -0.082, 0.074), (0.02, 0.016, 0.017), 0.012, up)
@@ -320,13 +343,17 @@ for row in range(4):
         limb(lock, 0.021 + 0.004 * np.cos(np.linspace(0, 14, 12)), 0.007)
 blob(on(0, 0.108, -0.015), (0.075, 0.034, 0.066), 0.012, up)
 for side in (-1, 1):
+    # Locks fall over the shoulder and blow back along the sail, each with its own wave.
+    for j in range(7):
+        q, way = j / 6, np.linspace(0, 1, 60)
+        lock = curve([on(side * (0.086 - 0.03 * q), 0.03 + 0.05 * q, -0.02 - 0.05 * q), (side * (0.125 - 0.02 * q), 3.07 + 0.03 * q, 0.79 - 0.05 * q), (side * (0.17 + 0.02 * q), 2.96 + 0.02 * q, 0.7 - 0.08 * q), (side * (0.19 + 0.11 * q), 2.86, 0.6 - 0.12 * q), (side * (0.25 + 0.16 * q), 2.84 - 0.03 * q, 0.5 - 0.14 * q)], 60)
+        lock[:, 0] += side * 0.02 * way * np.sin(11 * way + 2.1 * j)
+        lock[:, 1] += 0.018 * way * np.cos(12 * way + 1.3 * j)
+        limb(lock, 0.026 * (1 - way**2.2) + 0.006, 0.007)
+    # Cloth from the shoulder back to the ship, slack between its two ends.
     for j in range(3):
-        tress = curve([on(side * 0.088, 0.0, -0.01 - 0.03 * j), (side * (0.135 + 0.01 * j), 3.06, 0.81 - 0.05 * j), (side * (0.17 + 0.03 * j), 2.95, 0.73 - 0.07 * j), (side * (0.21 + 0.05 * j), 2.82, 0.62 - 0.1 * j)], 14)
-        limb(tress, np.linspace(0.026, 0.014, 14) * (1 + 0.16 * np.cos(np.linspace(0, 16, 14))), 0.008)
-    # Cloth from the shoulder back to the ship.
-    for j in range(4):
-        fold = curve([(side * (0.15 + 0.012 * j), 2.99 - 0.035 * j, 0.77), (side * (0.21 + 0.02 * j), 2.9 - 0.045 * j, 0.66), (side * (0.25 + 0.04 * j), 2.8 - 0.04 * j, 0.52)], 12)
-        limb(fold, np.linspace(0.024, 0.036, 12), 0.016)
+        fold = curve([(side * (0.15 + 0.01 * j), 2.97 - 0.05 * j, 0.77), (side * (0.2 + 0.03 * j), 2.8 - 0.03 * j, 0.68), (side * (0.3 + 0.05 * j), 2.755, 0.5 - 0.02 * j)], 40)
+        limb(fold, np.linspace(0.022, 0.034, 40), 0.014)
 # Leaves about her hips, over the head of the stem.
 for j in range(5):
     t = (j - 2) * 0.42
@@ -335,7 +362,8 @@ for j in range(5):
 
 # Tool marks: the stone was never perfectly even.
 rough = sum(ndimage.gaussian_filter(rng.standard_normal(N, 'f4'), w / s) * w / s * k for w, k in ((0.014, 0.0045), (0.04, 0.012)))
-field += rough * 0.35
+worn = ndimage.gaussian_filter(rng.standard_normal(N, 'f4'), 0.018 / s) * (0.018 / s) ** 1.5
+field += rough * 0.5 + 0.012 * np.clip(worn - 0.32, 0, 1)
 # Closed at the back, a little inside the wall.
 field = np.maximum(field, (-0.045 - axes[2])[None, None, :])
 field = np.pad(field, 2, constant_values=1)
@@ -345,5 +373,6 @@ size[0] = 0
 field[(label > 0) & (label != size.argmax())] = 0.5
 v, f, _, _ = measure.marching_cubes(field, 0)
 v = LOW + (v - 2) * s - [0, FOOT, 0]
+assert abs(v[:, 1].min()) < 0.01, f'set FOOT and prowFoot to {v[:, 1].min() + FOOT:.3f}'
 np.savez(a.out, v=v.astype('f4'), f=f.astype('i4'))
 print(N, count, 'pieces, largest', round(size.max() / size.sum(), 3), len(f), 'faces', v.min(0).round(2), v.max(0).round(2))

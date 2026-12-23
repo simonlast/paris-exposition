@@ -4,18 +4,18 @@ Every photograph, plan, plate, article, scan and asset pack behind the reconstru
 
 Entries live in one JSON file per area. Each file is an object keyed by source id.
 
-| File | Area |
-|---|---|
-| `bridge.json` | Pont Alexandre III, its shops, the river and the boats |
-| `esplanade.json` | Esplanade des Invalides, both ends |
-| `cours.json` | Cours-la-Reine, both banks of the approach, Grand and Petit Palais |
-| `outlying.json` | Village français, quai d’Orsay, toy village and the rest |
-| `articles.json` | Magazine articles, catalogues and museum holdings that may only be linked |
-| `press.json` | Press photographs, postcards and drawings of 1925 whose terms allow showing them |
-| `report.json` | Plates of the official report, with the architects and artists its captions name |
+| File               | Area                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `bridge.json`      | Pont Alexandre III, its shops, the river and the boats                                                                         |
+| `esplanade.json`   | Esplanade des Invalides, both ends                                                                                             |
+| `cours.json`       | Cours-la-Reine, both banks of the approach, Grand and Petit Palais                                                             |
+| `outlying.json`    | Village français, quai d’Orsay, toy village and the rest                                                                       |
+| `articles.json`    | Magazine articles, catalogues and museum holdings that may only be linked                                                      |
+| `press.json`       | Press photographs, postcards and drawings of 1925 whose terms allow showing them                                               |
+| `report.json`      | Plates of the official report, with the architects and artists its captions name                                               |
 | `albert-kahn.json` | All 671 colour photographs of the Musée Albert-Kahn, written by `tools/kahn.py` and `tools/kahnPlaces.py`. Do not edit by hand |
-| `general.json` | Site plans, reports, films, journals |
-| `materials.json` | Texture, plant and geometry packs |
+| `general.json`     | Site plans, reports, films, journals                                                                                           |
+| `materials.json`   | Texture, plant and geometry packs                                                                                              |
 
 ## An entry
 

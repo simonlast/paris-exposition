@@ -420,7 +420,7 @@ export const toned = new Set<string>([
   'gallery-basket-girl',
 ])
 // Where the lowest points of the pylons' carvings stand, as panel.py gives them.
-const [trophyFoot, prowFoot] = [9.982, 1.531]
+const [trophyFoot, prowFoot] = [9.982, 1.681]
 // The front as one carving in five pieces: metres right of the axis and metres up.
 // Made by tools/belgium from A48040S and A48041S.
 const FRONT: [string, number, number][] = [
