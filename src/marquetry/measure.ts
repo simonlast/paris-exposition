@@ -24,9 +24,10 @@ const views = [
 const finest = 0.35,
   roughest = 6,
   closer = 2 ** 0.25
-// How far off a step may be, as a share of how far off the card is by itself. Lit, and with
-// its colours, a plant is then about as far off as four points a dot are.
-const bar = 1.3
+// How far off a step may be, as a share of how far off the card is by itself. In a lit bed of
+// 200 plants, at 22 and at 70 m, plants are then 21 and 23 of 255 off the truth (every
+// leaf and 144 samples a dot), where every leaf drawn by the card is 17 and 20 off.
+const bar = 2
 // In a mass of leaves one that is a little off is hard to find, so the rule takes twice the
 // error. What is this many dots wide or less is too small to be judged better by its picture.
 export const lenient = 2
@@ -75,12 +76,12 @@ export function measured(
     for (const i of pieces)
       for (let k = shape.first[i]; k < shape.first[i] + shape.count[i]; k++, c++) {
         const v = shape.index[k]
-        const like = v < given ? v : shape.like[v - given]
         for (let j = 0; j < 3; j++)
           places[3 * c + j] =
             (v < given ? position[3 * v + j] : shape.stand[3 * (v - given) + j]) - middle[j]
         const t = Math.floor(c / 3) * looks.length
-        looks.forEach((from, j) => (own[t + j] += extra[size * like + from] / 3))
+        const [list, first] = v < given ? [extra, size * v] : [shape.looks, size * (v - given)]
+        looks.forEach((from, j) => (own[t + j] += list[first + from] / 3))
       }
     return { seen: views.map((view) => turned(places, view)), looks: own, size: looks.length }
   }

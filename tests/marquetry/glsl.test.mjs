@@ -75,3 +75,15 @@ test('an attribute that comes as whole numbers is made into fractions', () => {
   assert.match(stage, /in int turn_raw;/)
   assert.match(stage, /seat=vec4\(seat_raw\);turn=float\(turn_raw\);/)
 })
+
+test('a finish of tiny triangles is asked where they cover a dot', () => {
+  const vertex =
+    '#version 300 es\n#define varying out\nvarying vec2 v;flat out int n;void main(){v=vec2(1.);n=1;}'
+  const fragment = (first) =>
+    first + '#define varying in\nvarying vec2 v;flat in int n;out vec4 c;void main(){c=vec4(v,n,1.);}'
+  for (const stage of toVulkan(vertex, fragment('#pragma centroid\n')).stages) {
+    assert.match(stage, /centroid (in|out) vec2 v;/)
+    assert.match(stage, /flat (in|out) int n;/)
+  }
+  for (const stage of toVulkan(vertex, fragment('')).stages) assert.doesNotMatch(stage, /centroid/)
+})

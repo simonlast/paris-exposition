@@ -272,6 +272,31 @@ export async function drawAll(canvas, context, read) {
   )
   await show('many attributes', new T.Scene().add(many))
 
+  // Triangles smaller than a dot, whose looks may only be asked for inside them.
+  const crumb = new T.PlaneGeometry(1.8, 1.8, 90, 90).toNonIndexed()
+  crumb.setAttribute(
+    'side',
+    new T.BufferAttribute(
+      new Float32Array(crumb.attributes.position.count).map((_, i) => (i % 3) / 2),
+      1,
+    ),
+  )
+  const webgl = context instanceof WebGL2RenderingContext
+  await show(
+    'tiny triangles',
+    new T.Scene().add(
+      new T.Mesh(
+        crumb,
+        new T.ShaderMaterial({
+          vertexShader: `attribute float side; ${webgl ? 'centroid ' : ''}varying float v;
+            void main(){ v=side; gl_Position=vec4(position.xy*vec2(1.,.93),0.,1.); }`,
+          fragmentShader: `${webgl ? 'centroid ' : '\n#pragma centroid\n'}varying float v;
+            void main(){ gl_FragColor=v<0. || v>1. ? vec4(1.,0.,0.,1.) : vec4(0.,v,1.,1.); }`,
+        }),
+      ),
+    ),
+  )
+
   // Whether something shows is asked while the pictures it needs are only just loaded and
   // made smaller, so the pass ends with the question open. The answers are drawn as colours.
   const wares = (far, colour) => {

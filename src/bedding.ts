@@ -2146,8 +2146,9 @@ function beddingMaterial(clock: { value: number }) {
             if(vPlant.y<3.5 || vPlant.y>4.5) vDirectionalShadowCoord[0].z-=.05*length(vec3(directionalShadowMatrix[0][0].z,directionalShadowMatrix[0][1].z,directionalShadowMatrix[0][2].z));
           #endif`,
         )
+    // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
-      'varying vec2 vStrand;\n' +
+      '#pragma centroid\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
       shader.fragmentShader
@@ -2656,7 +2657,13 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       whole = shape(kind, form, level)
     g.boundingSphere = whole.boundingSphere
     // Its third number tells leaf, stem and petal apart. The shader picks blades of grass.
-    g.userData.massed = { by: 'data', at: 2, stirred: grasses.has(kind) }
+    g.userData.massed = {
+      by: 'data',
+      at: 2,
+      stirred: grasses.has(kind),
+      // How much sky it sees, its colour and the way it faces.
+      mixes: { data: 1, tone: 3, normal: 3 },
+    }
     for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
     g.setIndex(whole.index)
     const mesh = new T.InstancedMesh(g, material, size)

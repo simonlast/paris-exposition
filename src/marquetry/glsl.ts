@@ -281,6 +281,10 @@ export function toVulkan(
   }
   // Places of what goes from one stage to the next.
   const between = new Map<string, number>()
+  // A triangle smaller than a dot seldom holds the middle of one, where a card asks for its
+  // numbers. They are then guessed from outside it, and leaves come out dark and motley.
+  // A finish of many tiny triangles says `#pragma centroid` to be asked where it is covered.
+  const usual = /^\s*#pragma centroid\b/m.test(vertex + '\n' + fragment) ? 'centroid ' : ''
   let next = 0
   const pictureOf = (name: string, type: string, stage: number, list: boolean) => {
     const { pictures } = reflection
@@ -436,7 +440,7 @@ export function toVulkan(
     if (!stage) {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?out\s+(\w+)\s+([^;(){}]+);/g,
-        (kind = '', type, list) => passing(kind, 'out', type, list),
+        (kind = usual, type, list) => passing(kind, 'out', type, list),
       )
       let at = 0
       const read = reached(s)
@@ -468,7 +472,7 @@ export function toVulkan(
     } else {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?in\s+(\w+)\s+([^;(){}]+);/g,
-        (kind = '', type, list) => passing(kind, 'in', type, list),
+        (kind = usual, type, list) => passing(kind, 'in', type, list),
       )
       let first = true
       outside(/(?<=^|[;}\n])\s*(layout\s*\([^)]*\)\s*)?out\s+vec4\s+(\w+)\s*;/g, (where, name) => {

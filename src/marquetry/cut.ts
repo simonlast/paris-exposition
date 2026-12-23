@@ -33,6 +33,8 @@ export type Clusters = {
   /** Vertices beyond those given: which one each is like, and where it stands. */
   like: Uint32Array
   stand: Float32Array
+  /** Their further numbers. */
+  looks: Float32Array
 }
 
 type Piece = { index: Uint32Array; ball: number[]; step: number; replaced: boolean }
@@ -78,12 +80,17 @@ class Vertices {
     // A part grows to both sides, see `growth`.
     return Math.sqrt(far) / (0.5 * apart * (Math.SQRT2 - 1))
   }
-  /** One like `v`, further from the middle of its part. */
-  add(v: number, middle: number[], by: number, places: Map<number, number>) {
+  /** One like `v`, further from the middle of its part, or only from its `axis`. */
+  add(v: number, middle: number[], by: number, places: Map<number, number>, axis?: number[]) {
     if (3 * this.count >= this.position.length) this.grow()
     const { position, extra, size } = this
     const to = this.count++
-    for (let k = 0; k < 3; k++) position[3 * to + k] = middle[k] + by * (position[3 * v + k] - middle[k])
+    const off = middle.map((m, k) => position[3 * v + k] - m)
+    const along = axis ? axis.reduce((sum, a, k) => sum + a * off[k], 0) : 0
+    for (let k = 0; k < 3; k++) {
+      const on = axis ? along * axis[k] : 0
+      position[3 * to + k] = middle[k] + on + (axis ? by * by : by) * (off[k] - on)
+    }
     extra.copyWithin(size * to, size * v, size * (v + 1))
     const at = this.place[v]
     if (!places.has(at)) places.set(at, to)
@@ -428,11 +435,26 @@ function balance(all: Bits, now: Map<Bit, number>, massed: boolean) {
   for (const [bit, wide] of by) error = Math.max(error, grown * long(bit) * (wide - 1))
   return { by, error }
 }
-function swell(all: Bits, index: Uint32Array, vertices: Vertices, massed: boolean) {
+// The way a stalk runs. It covers as much by growing thicker, while a longer one sticks out
+// of the plant like a spike. Nothing for a leaf.
+function axisOf({ from, area }: Bit, middle: number[], index: Uint32Array, p: Float32Array) {
+  let far = 0,
+    axis = [0, 0, 0]
+  for (const t of from)
+    for (let j = 0; j < 3; j++) {
+      const off = middle.map((m, k) => p[3 * index[t + j] + k] - m)
+      const d = Math.hypot(...off)
+      if (d > far) ((far = d), (axis = off.map((v) => v / d)))
+    }
+  return area < 0.6 * far * far ? axis : undefined
+}
+// `whole` is what the parts were found in, `index` what is left of it.
+function swell(all: Bits, whole: Uint32Array, index: Uint32Array, vertices: Vertices, massed: boolean) {
   const now = areas(all, index, vertices.position)
   const { by } = balance(all, now, massed)
   const made = new Map<number, number>()
   const places = new Map<Bit, Map<number, number>>()
+  const axes = new Map<Bit, number[] | undefined>()
   return index.map((v) => {
     const bit = all.of(v)
     const wide = by.get(bit)
@@ -441,7 +463,8 @@ function swell(all: Bits, index: Uint32Array, vertices: Vertices, massed: boolea
     if (to === undefined) {
       if (!places.has(bit)) places.set(bit, new Map())
       const middle = bit.lo.map((n, k) => (n + bit.hi[k]) / 2)
-      made.set(v, (to = vertices.add(v, middle, wide, places.get(bit)!)))
+      if (massed && !axes.has(bit)) axes.set(bit, axisOf(bit, middle, whole, vertices.position))
+      made.set(v, (to = vertices.add(v, middle, wide, places.get(bit)!, axes.get(bit))))
     }
     return to
   })
@@ -542,6 +565,7 @@ function thin(
     if (gone.has(bit)) continue
     const by = larger.get(bit)
     const middle = bit.lo.map((n, k) => (n + bit.hi[k]) / 2)
+    const axis = by && massed ? axisOf(bit, middle, index, vertices.position) : undefined
     const made = new Map<number, number>(),
       places = new Map<number, number>()
     for (const t of bit.from)
@@ -552,11 +576,83 @@ function thin(
           continue
         }
         let to = made.get(v)
-        if (to === undefined) made.set(v, (to = vertices.add(v, middle, by, places)))
+        if (to === undefined) made.set(v, (to = vertices.add(v, middle, by, places, axis)))
         out.push(to)
       }
   }
   return { index: new Uint32Array(out), error }
+}
+
+// The mean of some numbers over the surface, for each loose part and for all of one sort.
+function meansOf({ bits }: Bits, index: Uint32Array, { position, extra, size }: Vertices) {
+  const own = new Map<Bit, Float64Array>()
+  const sorts = new Map<number, { parts: number; area: number; sum: Float64Array }>()
+  for (const bit of bits.values()) {
+    if (bit.stays || bit.from.length > 256) continue
+    const mean = new Float64Array(size)
+    let area = 0
+    for (const t of bit.from) {
+      const a = areaOf(index, t, position)
+      area += a
+      for (let j = 0; j < 3; j++)
+        for (let k = 0; k < size; k++) mean[k] += (a / 3) * extra[size * index[t + j] + k]
+    }
+    if (!area) continue
+    let all = sorts.get(bit.sort)
+    if (!all) sorts.set(bit.sort, (all = { parts: 0, area: 0, sum: new Float64Array(size) }))
+    all.parts++
+    all.area += area
+    for (let k = 0; k < size; k++) {
+      all.sum[k] += mean[k]
+      mean[k] /= area
+    }
+    own.set(bit, mean)
+  }
+  return { own, sorts }
+}
+/**
+ * One leaf that stands for several has the look of all of them. From far away many leaves
+ * share a dot and their mean is seen. Fewer and larger ones with looks of their own would
+ * be as motley as a handful, so they come nearer to the mean, by the root of how many are
+ * left as chance would have it (after Cook and others, Stochastic Simplification of
+ * Aggregate Detail, 2007). `mixes` says which numbers of a vertex are such looks.
+ */
+function blend(
+  before: Bits,
+  whole: Uint32Array,
+  less: Uint32Array,
+  shared: Uint8Array,
+  vertices: Vertices,
+  mixes: readonly boolean[],
+  sorts?: ArrayLike<number>,
+) {
+  const after = bitsOf(less, shared, vertices, sorts)
+  const then = meansOf(before, whole, vertices),
+    now = meansOf(after, less, vertices)
+  const out = less.slice()
+  for (const [bit, mean] of now.own) {
+    const all = now.sorts.get(bit.sort)!,
+      was = then.sorts.get(bit.sort)
+    if (!was || all.parts > 0.95 * was.parts) continue
+    const calm = Math.sqrt(all.parts / was.parts)
+    const by = Array.from(mean, (m, k) =>
+      mixes[k] ? was.sum[k] / was.area + calm * (m - all.sum[k] / all.area) - m : 0,
+    )
+    const made = new Map<number, number>(),
+      places = new Map<number, number>()
+    for (const t of bit.from)
+      for (let j = 0; j < 3; j++) {
+        const v = less[t + j]
+        let to = made.get(v)
+        if (to === undefined) {
+          made.set(v, (to = vertices.add(v, [0, 0, 0], 1, places)))
+          const { extra, size } = vertices
+          by.forEach((d, k) => d && (extra[size * to! + k] = Math.min(1, extra[size * to! + k] + d)))
+        }
+        out[t + j] = to
+      }
+  }
+  return out
 }
 
 /**
@@ -565,7 +661,8 @@ function thin(
  * worth in metres, and `shades` what it is worth in lengths of the triangles it
  * spreads over: a wrong tone shows only where it covers a pixel. In a shape that is
  * `massed`, all leaves, nobody can tell which one has grown. `sorts` then tells leaves from
- * petals, by a number for each vertex.
+ * petals, by a number for each vertex, and `mixes` which numbers a leaf shares with those it
+ * stands for.
  */
 export function clusters(
   position: Float32Array,
@@ -576,6 +673,7 @@ export function clusters(
   mayThin = true,
   massed = false,
   sorts?: ArrayLike<number>,
+  mixes?: readonly boolean[],
 ): Clusters {
   const vertices = new Vertices(position, extra, weights.length)
   let { place } = vertices
@@ -678,7 +776,7 @@ export function clusters(
             thin(small.index, half(small.index.length), small.bits, vertices, limit(), massed)
           if (b) {
             const index = new Uint32Array(a.index.length + b.index.length)
-            index.set(swell(rest.bits, a.index, vertices, massed))
+            index.set(swell(rest.bits, rest.index, a.index, vertices, massed))
             index.set(b.index, a.index.length)
             const both = { index, error: Math.max(a.error, b.error) }
             if (enough(both)) best = both
@@ -707,7 +805,7 @@ export function clusters(
             const less = simplify(own, alone, 3 * Math.ceil(own.length / 6))
             error = Math.max(error, less.error)
             if (error >= limit) break
-            for (const v of less.index.length ? swell(alone, less.index, vertices, massed) : own)
+            for (const v of less.index.length ? swell(alone, own, less.index, vertices, massed) : own)
               out.push(v)
           }
           if (error < limit) {
@@ -718,7 +816,10 @@ export function clusters(
           }
         }
       }
-      if (mayThin && best.of && enough(best)) best.index = swell(best.of, best.index, vertices, massed)
+      if (mayThin && best.of && enough(best))
+        best.index = swell(best.of, whole, best.index, vertices, massed)
+      if (mixes && enough(best))
+        best.index = blend(bits, whole, best.index, shared, vertices, mixes, sorts)
       ;({ position, extra, place } = vertices)
       const { index: less } = best
       const error = massed ? best.error : Math.max(best.error, vertices.drift(less))
@@ -756,6 +857,7 @@ export function clusters(
     top: Uint32Array.from(all.keys()).filter((i) => !all[i].replaced),
     like: Uint32Array.from(vertices.like),
     stand: vertices.position.slice(3 * vertices.given, 3 * vertices.count),
+    looks: vertices.extra.slice(vertices.size * vertices.given, vertices.size * vertices.count),
   }
   let at = 0
   all.forEach(({ index }, i) => {

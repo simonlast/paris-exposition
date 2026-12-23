@@ -2,7 +2,7 @@ import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import { clusters, loose, ofTheirOwn, ready as cutter } from './cut.ts'
 import { lenient, measured } from './measure.ts'
-import { writePieces } from './file.ts'
+import { writePieces, type Grain } from './file.ts'
 import type { Layout } from './sheet.ts'
 
 const ready = Promise.all([cutter, MeshoptEncoder.ready])
@@ -38,8 +38,11 @@ export type Cutter = (job: Job) => Promise<Packed | undefined>
 /**
  * A mass of leaves. Number `at` of the list `by` may tell leaves from petals. `stirred` says
  * that the shader leaves out or moves some by itself, so that steps cannot be measured here.
+ * `mixes` names the lists, and how many numbers of each, that are a look which a leaf can
+ * take over from others, such as its tone.
  */
-export type Massed = boolean | { by?: string; at?: number; stirred?: boolean }
+export type Massed =
+  boolean | { by?: string; at?: number; stirred?: boolean; mixes?: Record<string, number> }
 
 export const smallest = 256
 // What a change of one is worth, in lengths of the triangles it spreads over.
@@ -103,12 +106,14 @@ export async function cutShape({
   if (!mayThin && loose(position, index) > 0.3) return
   const size = others.reduce((sum, { size }) => sum + size, 0)
   if (size > 32) return
+  const across = size
   const extra = new Float32Array(n * size)
   const weights: number[] = [],
     shades: number[] = []
+  const at: Record<string, number> = {}
   for (const a of others) {
     const own = plain(a)
-    const first = weights.length
+    const first = (at[a.name] = weights.length)
     for (let i = 0; i < n; i++)
       for (let k = 0; k < a.size; k++) extra[i * size + first + k] = own[i * a.size + k]
     // A picture may slide by as much as the surface may move. What a finish made
@@ -126,7 +131,12 @@ export async function cutShape({
   const told = typeof massed === 'object' ? massed : undefined
   const sort = numbers.find(({ name }) => name === told?.by)
   const sorts = sort && Array.from({ length: n }, (_, i) => sort.array[i * sort.size + (told!.at ?? 0)])
-  const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts)
+  const mixes =
+    told?.mixes &&
+    others.flatMap(({ name, size }) =>
+      Array.from({ length: size }, (_, k) => k < (told.mixes![name] ?? 0)),
+    )
+  const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts, mixes)
   if (massed && !told?.stirred) measured(shape, position, extra, size, shades)
   // In a mass of leaves one that is a little off is hard to find.
   else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
@@ -135,16 +145,34 @@ export async function cutShape({
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))
   const stride = 16 * layout.texels
   const rows = new Uint8Array(own.from.length * stride)
+  const grains: Grain[] = []
   for (const { name, word, size, type, one } of layout.fields) {
     const a = numbers.find((a) => a.name === name)
     if (!a) return
+    const step = grainOf(
+      name,
+      type,
+      scale,
+      () => side(position),
+      () => weights[at[name]],
+    )
+    if (step) grains.push({ at: 4 * word, size: Math.min(size, a.size), step, real: type === 'float' })
     const list = plain(a)
     const [write, wide] = writers[type]
+    const least = type[0] === 'u' ? 0 : -one
     const view = new DataView(rows.buffer)
     like.forEach((v, i) => {
       for (let k = 0; k < Math.min(size, a.size); k++) {
-        const value = list[v * a.size + k] * one
-        write(view, i * stride + 4 * word + k * wide, one > 1 ? Math.round(value) : value)
+        const added = own.from[i] - n
+        const value =
+          (added >= 0 && k < (told?.mixes?.[name] ?? 0)
+            ? shape.looks[across * added + at[name] + k]
+            : list[v * a.size + k]) * one
+        write(
+          view,
+          i * stride + 4 * word + k * wide,
+          one > 1 ? Math.round(Math.max(least, value)) : value,
+        )
       }
     })
     if (name !== 'position') continue
@@ -160,7 +188,19 @@ export async function cutShape({
       }
     })
   }
-  return writePieces(shape, own, rows, stride, MeshoptEncoder)
+  return writePieces(shape, own, rows, stride, MeshoptEncoder, grains)
+}
+// Places keep to an eighth of a millimetre in the scene or a few thousandths of a small shape,
+// pictures slide by no more, and directions keep to a thirtieth of a degree. Steps are powers
+// of two, so that numbers which are round already stay as they are.
+const finest = 2 ** -13
+function grainOf(name: string, type: string, scale: number, wide: () => number, metres: () => number) {
+  if (name === 'normal') return type === 'short' ? 32 : 0
+  if (type !== 'float') return 0
+  const step = (metres: number, most: number) =>
+    metres > 0 && most > 0 ? 2 ** Math.floor(Math.log2(Math.min(most, finest / (metres * scale)))) : 0
+  if (name === 'position') return step(1, wide() / 4096)
+  return /^uv/.test(name) ? step(metres(), 1 / 4096) : 0
 }
 type Write = (to: DataView, at: number, value: number) => void
 const writers: Record<string, [write: Write, bytes: number]> = {
@@ -171,6 +211,15 @@ const writers: Record<string, [write: Write, bytes: number]> = {
   ushort: [(to, at, v) => to.setUint16(at, v, true), 2],
   byte: [(to, at, v) => to.setInt8(at, v), 1],
   ubyte: [(to, at, v) => to.setUint8(at, v), 1],
+}
+function side(p: Float32Array) {
+  const lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity]
+  p.forEach((v, i) => {
+    lo[i % 3] = Math.min(lo[i % 3], v)
+    hi[i % 3] = Math.max(hi[i % 3], v)
+  })
+  return Math.max(...hi.map((v, k) => v - lo[k]))
 }
 // Metres of surface for one step across a picture.
 function stretch(p: Float32Array, uv: Float32Array, index: Uint32Array, size: number) {
