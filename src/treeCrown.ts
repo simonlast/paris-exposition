@@ -914,7 +914,8 @@ const light = `
   float apart=mix(.34,1.62,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
   float share=open*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef BOUNCE
-    leafShare=.75*share;
+    // The lit street below shines up on the undersides (A48013).
+    leafShare=.75*share+.45*smoothstep(.1,.9,-upward);
   #endif
   // A leaf lets through nearly as much of the sky behind it as it sends back.
   reflectedLight.indirectDiffuse*=1.9*share*green;
