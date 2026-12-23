@@ -301,11 +301,11 @@ export function nympheas() {
   const salmon = [0xe0a294, 0xe8b9ac, 0xd98d80, 0xf0dcd2],
     blush = [0xf6ece6, 0xf2ddd6, 0xf5f2ef, 0xecc4ba]
   const inFlower: Record<string, { colours: number[]; share: number }> = {
-    '0 -2': { colours: salmon, share: 0.55 },
-    '0 -1': { colours: blush, share: 0.85 },
-    '0 0': { colours: blush, share: 0.2 },
-    '0 1': { colours: blush, share: 0.45 },
-    '2 -1': { colours: blush, share: 0.3 },
+    '0 -2': { colours: salmon, share: 0.4 },
+    '0 -1': { colours: blush, share: 0.4 },
+    '0 0': { colours: blush, share: 0.1 },
+    '0 1': { colours: blush, share: 0.2 },
+    '2 -1': { colours: blush, share: 0.15 },
     '3 2': { colours: blush, share: 0.15 },
   }
   // Five trellised rose clumps in each interval, with a few before the pool.
