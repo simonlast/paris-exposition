@@ -254,7 +254,10 @@ function roof(f: Form, inside: number, from: number, to: number, rim: number) {
     half: inside,
     from,
     to,
-    y: 5.1,
+    // The hall's ceiling lies close under it, so the gutter runs just below the
+    // coping and the slope is slight. The ridge stands where it always did.
+    y: 5.25,
+    pitch: 0.031,
     opening: {
       at: (z) => {
         const d = Math.abs(z - c)
@@ -269,7 +272,7 @@ function roof(f: Form, inside: number, from: number, to: number, rim: number) {
   for (let k = 0; k < 8; k++)
     f.at(0, 0, c, k * 45, () => {
       f.use('zinc', flashing, f.vary(0.05))
-      f.box(0, 5.12, kerb - 0.1, 2 * corner, 0.52, 0.2, 0.012)
+      f.box(0, 5.26, kerb - 0.1, 2 * corner, 0.38, 0.2, 0.012)
       f.use('zinc', zinc)
       f.box(0, 5.64, kerb - 0.13, 2 * corner + 0.02, 0.035, 0.34, 0.01)
       // Apron dressed over the first rolls.
@@ -293,11 +296,11 @@ function roof(f: Form, inside: number, from: number, to: number, rim: number) {
 // in rows of four between heavier bars, leaning in by 15 degrees at the foot and
 // 23 above. The tower stands lower here, so the frieze is 1.0 high. The plate
 // stops at the third row of bars. Above it the curve goes on to a small ring.
-const frieze = { foot: 5.2, head: 6.2, r: 3.1 }
+const frieze = { foot: 5.52, head: 6.52, r: 3.03 }
 function dome(f: Form) {
   const tan = Math.tan(Math.PI / 8)
   const steps: XYZ[] = []
-  let r = 3.0,
+  let r = frieze.r - 0.1,
     y = frieze.head + 0.2
   steps.push([0, y, r])
   for (const [length, lean] of [
@@ -419,13 +422,14 @@ function dome(f: Form) {
   })
 }
 
-// Over either door stands a triangle of glass. Bars fan out from the middle of
+// Straight on the frame of either door stands a triangle of glass, 1.9 m wide, its
+// point 3.70 above the floor (GARVEST-1925). Bars fan out from the middle of
 // its foot over a mesh of small bevelled panes set along both slopes (plate 154
 // of La Construction moderne).
 function impost(f: Form, z: number) {
-  const foot = 3.34,
-    wide = 1.02,
-    tall = 0.95,
+  const foot = floor + 2.72,
+    wide = 1,
+    tall = 0.96,
     n = 8
   const at = (x: number, y: number, out = 0): XYZ => [x * wide, foot + y * tall, z - out]
   // Counted along the left slope and then down the right one.
@@ -439,7 +443,7 @@ function impost(f: Form, z: number) {
       const lit = mid[1] > 0.66
       f.use(
         lit ? 'milk' : 'glaze',
-        lit ? 0x747c79 : [0x55625e, 0x3a4643, 0x727d78, 0x47514b][(3 * i + 5 * j) % 4],
+        lit ? 0x596160 : [0x55625e, 0x3a4643, 0x727d78, 0x47514b][(3 * i + 5 * j) % 4],
         f.vary(0.12),
       )
       // Each pane is ground to a flat field that leans its own way.
@@ -468,8 +472,8 @@ function impost(f: Form, z: number) {
       [0.68, 0.32],
     ])
       f.bar(at(0, 0, 0.018), at(x, y, 0.018), 0.022, 0.03)
-    for (const s of [-1, 1]) f.bar(at(s * 1.03, -0.02, 0.02), at(0, 1.02, 0.02), 0.075, 0.06)
-    f.bar(at(-1.03, 0, 0.022), at(1.03, 0, 0.022), 0.075, 0.06)
+    for (const s of [-1, 1]) f.bar(at(s * 1.005, -0.01, 0.02), at(0, 1, 0.02), 0.055, 0.06)
+    f.bar(at(-1.005, -0.01, 0.022), at(1.005, -0.01, 0.022), 0.06, 0.06)
   })
 }
 
@@ -635,8 +639,10 @@ const months: Record<number, string> = {
   7: 'july',
 }
 export function hallPaintings() {
-  const w = 3.8,
-    h = (w * 3.42) / 3.88
+  // The cameras of A73293 and A45684S, solved on the pillars and corners, both
+  // see the paint 3.9 wide, and from the panelling to the ceiling.
+  const w = 3.9,
+    h = ceiling - floor - rail
   const outline: [number, number][] = [
     [-w / 2, 0],
     [w / 2, 0],
@@ -646,7 +652,30 @@ export function hallPaintings() {
   for (const [k, name] of Object.entries(months))
     group(0, 0, poland.tower, -Number(k) * 45, () =>
       group(0, 0, wall - 0.03, 180, () =>
-        painting('polish-' + name, outline, 0, beam + 0.12 - h, 0, { tone: 0x5b4c33 }),
+        painting('polish-' + name, outline, 0, ceiling - h, 0, { tone: 0x5b4c33 }),
+      ),
+    )
+  // Over and beside the doors, open round the frame and its gable. The plate of
+  // the garden side shows flowers there. Nobody photographed the other.
+  const frame = 2.72 - rail
+  const round: [number, number][] = [
+    [-w / 2, 0],
+    [-1.02, 0],
+    [-1.02, frame],
+    [0, frame + 0.96],
+    [1.02, frame],
+    [1.02, 0],
+    [w / 2, 0],
+    [w / 2, h],
+    [-w / 2, h],
+  ]
+  for (const [k, name] of [
+    [0, 'front'],
+    [4, 'garden'],
+  ] as const)
+    group(0, 0, poland.tower, -k * 45, () =>
+      group(0, 0, wall - 0.03, 180, () =>
+        painting('polish-door-' + name, round, 0, ceiling - h, 0, { tone: 0x8a7440 }),
       ),
     )
 }
@@ -654,10 +683,12 @@ export function hallPaintings() {
 // The salon d'honneur below the lantern, from A45684S, A45685S and A73293:
 // carved black columns under the corners of the tower, an aisle with a grey
 // ceiling on black beams, dark panelling and a patterned floor of parquet.
-// The ceiling height follows from the painted walls, which keep their own
-// proportions. See hallPaintings().
+// The two colour plates, solved together on pillars, corners, floor and rail with
+// the wall where the section's plan has it, put the ceiling 4.86 above the floor,
+// give or take 0.05. That is all that fits under the coping.
 const wall = 4.86,
-  beam = 4.76
+  ceiling = 5.2,
+  beam = ceiling - 0.12
 // The panelling is 1.18 m high: both photographs show the floor 14 cm closer to
 // the paintings than the first measurement had it.
 const rail = 1.18
@@ -697,33 +728,55 @@ function hall(f: Form) {
       f.box(0, beam + 0.3, (ring + kerb) / 2 - 0.1, 2 * kerb * tan, 0.17, kerb - ring + 0.12)
       f.use('plaster', 0xa5a199)
       f.quad(
-        [-inner, beam + 0.12, ring - 0.2],
-        [inner, beam + 0.12, ring - 0.2],
-        [half, beam + 0.12, wall],
-        [-half, beam + 0.12, wall],
+        [-inner, ceiling, ring - 0.2],
+        [inner, ceiling, ring - 0.2],
+        [half, ceiling, wall],
+        [-half, ceiling, wall],
+      )
+      // Boards over it that run on past the wall inside the roof. The sun in here
+      // is soft by 30 cm, so a ceiling that ends at the wall lets it in there.
+      f.use('wood', 0x2b2622)
+      const past = wall + 0.3
+      f.quad(
+        [-inner, ceiling + 0.035, ring - 0.2],
+        [inner, ceiling + 0.035, ring - 0.2],
+        [past * tan, ceiling + 0.035, past],
+        [-past * tan, ceiling + 0.035, past],
       )
       // A rough wall behind the panels turns every corner in one piece.
       f.use('plaster', 0x4c352c)
       const outer = half + 0.12
       const back = wall + 0.1
+      // Up to the zinc, or the sun finds a way in along the ceiling.
+      const crest = ceiling + (open ? 0.09 : 0.045)
+      // Over the doors each layer is one piece from corner to corner. The upright
+      // end of a shorter one drew a hairline through the paint before it.
+      const over = floor + 2.68
       if (open) {
         for (const s of [-1, 1])
-          f.box((s * (outer + 1.2)) / 2, floor - lap, back, outer - 1.2, beam + 0.34 - floor + lap, 0.16)
-        f.box(0, 3.3, back, 2.4 + lap, beam + 0.34 - 3.3, 0.16)
-      } else f.box(0, floor - lap, back, 2 * outer, beam + 0.34 - floor + lap, 0.16)
-      const side = open ? half - 1.2 : 2 * half
+          f.box((s * (outer + 1)) / 2, floor - lap, back, outer - 1, over - floor + lap, 0.16)
+        f.box(0, over, back, 2 * outer, crest - over, 0.16)
+        // The hallway from the front is pale plaster on this side as well.
+        if (!k) {
+          f.use('plaster', shade)
+          for (const s of [-1, 1]) f.box(s * 1.34, floor, wall + 0.187, 0.64, over - floor, 0.014, 0.001)
+          f.box(0, over, wall + 0.187, 3.32, head - over + lap, 0.014, 0.001)
+          f.use('plaster', 0x4c352c)
+        }
+      } else f.box(0, floor - lap, back, 2 * outer, crest - floor + lap, 0.16)
+      const side = open ? half - 1 : 2 * half
       for (const x of open ? [half - side / 2, side / 2 - half] : [0]) {
         dado(f, x, side)
         f.use('plaster', 0x4c352c)
-        f.box(x, floor + rail, wall, side, beam + 0.12 - floor - rail, 0.04)
+        f.box(x, floor + rail, wall, side, (open ? over : ceiling) - floor - rail, 0.04)
       }
       // The walls across from each other in the middle hold a table, not a bench.
       if (!open) f.at(0, floor, wall - 0.03, 180, () => (k % 4 === 2 ? table(f) : bench(f)))
       f.use('oak', bog)
       if (open) {
         f.use('plaster', 0x7d6650)
-        f.box(0, 3.3, wall + 0.005, 2.4, beam + 0.12 - 3.3, 0.03)
-        impost(f, wall - 0.012)
+        f.box(0, over, wall, 2 * half, ceiling - over, 0.04)
+        impost(f, wall - 0.026)
       }
       const [from, to]: XYZ[] = [
         [half, beam + 0.05, wall],
@@ -732,7 +785,7 @@ function hall(f: Form) {
       // Nobody polishes the wood in the corners, so it hardly shines.
       f.worn(0.15, () => {
         f.board([to[0] - from[0], 0, to[2] - from[2]], () => f.bar(from, to, 0.16, 0.14))
-        plank(f, [half - 0.12, half + 0.02], [floor, beam], [wall - 0.12, wall + 0.02], {
+        plank(f, [half - 0.08, half + 0.02], [floor, beam], [wall - 0.08, wall + 0.02], {
           grain: 'y',
           round: 0.004,
         })
@@ -757,7 +810,7 @@ function hall(f: Form) {
     )
     // A small glass bowl under the ceiling of every bay.
     f.at(0, 0, poland.tower, k * 45, () => {
-      const [z, y] = [(wall + ring - 0.2) / 2, beam + 0.12]
+      const [z, y] = [(wall + ring - 0.2) / 2, ceiling]
       const lamp = (low: number, high: number, a: number, b: number) =>
         f.lathe(
           0,
@@ -783,34 +836,36 @@ function hall(f: Form) {
     })
   }
   f.at(0, 0, poland.tower, 0, () => hallFloor(f))
-  // Double doors stand open into the hall on the court side. Each photograph
-  // of the hall shows one leaf, A45684S nearly whole. Both fit the same width,
-  // place and angle.
-  f.at(0, 0, poland.tower, 0, () => {
-    f.use('oak', bog, f.vary(0.1))
-    for (const s of [-1, 1])
-      plank(
-        f,
-        [s * 1.085 - 0.125, s * 1.085 + 0.125],
-        [floor + 0.02, 3.32],
-        [wall - 0.07, wall + 0.05],
-        {
-          grain: 'y',
-          round: 0.004,
-          bow: 0,
-        },
-      )
-    plank(f, [-0.9602, 0.9602], [2.93, 3.32], [wall - 0.068, wall + 0.05], { round: 0.004, bow: 0 })
-  })
-  for (const s of [-1, 1])
-    f.at(s * 0.95, floor + 0.03, poland.tower + wall - 0.1, s > 0 ? ajar - 180 : -ajar, () => leaf(f))
+  // Glazed double doors stand open into the hall at either end. A45684S shows a
+  // leaf of the front pair and GARVEST-1925 both of the garden pair, folded
+  // further back.
+  for (const [turn, ajar] of [
+    [0, 97],
+    [180, 114],
+  ])
+    f.at(0, 0, poland.tower, turn, () => {
+      f.use('oak', bog, f.vary(0.1))
+      for (const s of [-1, 1])
+        plank(
+          f,
+          [s * 0.995 - 0.035, s * 0.995 + 0.035],
+          [floor + 0.02, floor + 2.72],
+          [wall - 0.07, wall + 0.2],
+          { grain: 'y', round: 0.004, bow: 0 },
+        )
+      plank(f, [-0.9602, 0.9602], [floor + 2.6, floor + 2.72], [wall - 0.068, wall + 0.198], {
+        round: 0.004,
+        bow: 0,
+      })
+      for (const s of [-1, 1])
+        f.at(s * 0.95, floor + 0.03, wall - 0.1, s > 0 ? ajar - 180 : -ajar, () => leaf(f))
+    })
 }
-const ajar = 97
-// One leaf from its hinge along x. Two lights with slanting bars rising from
-// the middle, twice, then two rows of plain panels.
+// One leaf from its hinge along x: four rows of clear glass, in each two slanting
+// bars that rise from the middle.
 function leaf(f: Form) {
   const [w, h, d] = [0.9, 2.54, 0.024]
-  const rows = [0.17, 0.71, 1.27, 1.8, h - 0.16]
+  const rows = [0.17, 0.73, 1.28, 1.83, h - 0.16]
   const board = (x: number[], y: number[], grain: 'x' | 'y', z = d) => {
     f.use('oak', bog, f.vary(0.12))
     plank(f, [x[0], x[1]], [y[0], y[1]], [-z, z], { grain, round: 0.003 })
@@ -822,10 +877,7 @@ function leaf(f: Form) {
     for (const y of rows.slice(1, 4)) board([0.1052, w - 0.10502], [y - 0.014, y + 0.014], 'x', 0.017)
     board([w / 2 - 0.014, w / 2 + 0.014], [rows[0], rows[4]], 'y', 0.016)
   })
-  f.worn(0.35, () => {
-    for (const i of [0, 1]) board([0.105, w - 0.105], [rows[i], rows[i + 1]], 'y', 0.007)
-  })
-  for (const i of [2, 3])
+  for (const i of [0, 1, 2, 3])
     for (const s of [-1, 1]) {
       f.use('oak', bog, f.vary(0.12))
       const [from, to]: XYZ[] = [
@@ -835,7 +887,7 @@ function leaf(f: Form) {
       f.board([to[0] - from[0], to[1] - from[1], 0], () => f.bar(from, to, 0.026, 0.028))
     }
   f.use('pane', 0xb9c2bd)
-  f.quad([0.105, rows[2], 0], [w - 0.105, rows[2], 0], [w - 0.105, rows[4], 0], [0.105, rows[4], 0])
+  f.quad([0.105, rows[0], 0], [w - 0.105, rows[0], 0], [w - 0.105, rows[4], 0], [0.105, rows[4], 0])
   // A turned nickel knob on either side.
   f.use('metal', 0x55524c)
   for (const s of [-1, 1]) knob(f, w - 0.055, 1.01, s * d, s)
@@ -1419,8 +1471,8 @@ function passages(f: Form) {
     f.box(0, y, (from + to) / 2, w, h, from - to)
   f.use('wood', 0x2b2622)
   rough(-0.9, rear, 2 * poland.half - 0.4, 0.2, floor - 0.23)
-  rough(-0.9, poland.tower + kerb + 0.1, 2 * poland.half - 0.5, 5.045, 0.035)
-  rough(poland.tower - kerb - 0.1, rear, 2 * poland.half - 0.5, 5.045, 0.035)
+  rough(-0.9, poland.tower + kerb + 0.1, 2 * poland.half - 0.5, 5.212, 0.03)
+  rough(poland.tower - kerb - 0.1, rear, 2 * poland.half - 0.5, 5.212, 0.03)
   const lined = (x: number, from: number, to: number, height: number, wash: number, tiled = false) => {
     const z = (from + to) / 2,
       d = from - to
@@ -1488,18 +1540,6 @@ function passages(f: Form) {
   lined(1.64, front - 0.14, near - 0.015, head, shade)
   // Nothing but darkness shows behind the garden door in A45678S.
   lined(1.14, far + 0.015, rear, 3.3, 0x57493d, true)
-  // Black casings where the glazed doors of A45684S and A73293 hung. Only the
-  // doors are in the plates, so the casing is inferred.
-  f.use('oak', bog)
-  for (const z of [near, far]) {
-    const deep = [z - 0.1, z + 0.1]
-    for (const s of [-1, 1])
-      plank(f, [s * 1.17 - 0.08, s * 1.17 + 0.08], [floor, floor + 3], deep, {
-        grain: 'y',
-        round: 0.006,
-      })
-    plank(f, [-1.25, 1.25], [3.22, 3.38], deep, { round: 0.006 })
-  }
 }
 // Oak table under the March wall. A73293 shows its right end: a thick top,
 // a rail along the floor and a leg notched like the bench posts. The other end
@@ -1661,7 +1701,7 @@ function front(f: Form) {
   // Above the hallway ceiling, whose underside would share its plane.
   f.box(0, head + 0.05, -0.84 - deep / 2, 3.42, 5.07 - head, deep)
   f.use('plaster', bright)
-  const rim = 0.42
+  const rim = 0.36
   for (const s of [-1, 1])
     f.box(s * (half + 0.06 - rim / 2), 5.06, -0.84 - long / 2, rim, 0.2, long + 0.12, 0.02)
   for (const z of [-0.78 - rim / 2, poland.court - 0.06 + rim / 2])
