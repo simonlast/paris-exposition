@@ -176,9 +176,11 @@ export function leadedGlass(s: Shader) {
          diffuseColor.rgb*=1.+4.*(1.-clear)*near*fleck*fleck*fleck;
          diffuseColor.rgb*=mix(vec3(.62,.68,.7),vec3(1.12,1.1,1.07),chance.z);
          diffuseColor.a=mix(mix(.66,.9,chance.x*.85+field.x*.15)+.12*dust,mix(.22,.5,chance.x),clear);
-         // Looking up from the hall, the sky fills the panes. Bevelled glass
-         // whitens it a little.
-         diffuseColor.a*=1.-.35*hall;
+         // Looking up from the hall, the sky fills the panes. An eye used to the
+         // dim hall would see it plain white and lose the leads, as if the roof
+         // were open. Each sheet holds back most of it, as plate 154 of La
+         // Construction moderne shows the dome: grey, with every pane drawn.
+         diffuseColor.a=mix(diffuseColor.a,.53+.14*chance.x+.05*dust,hall);
          // From outside, the dome is a second, paler skin behind the first.
          diffuseColor.a*=1.-.6*inner*(1.-hall);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.021,.021),lead);
@@ -204,6 +206,8 @@ export function leadedGlass(s: Shader) {
          float white=clear*(1.-lead)*smoothstep(.04,.13,struck*(.8+.4*chance.z));
          diffuseColor.a=mix(diffuseColor.a,.93,white);
          totalDiffuse=reflectedLight.directDiffuse*(1.+2.9*white)+reflectedLight.indirectDiffuse*mix(.45,1.,white);
+         totalDiffuse*=1.-.76*hall;
+         totalSpecular*=1.-.76*hall;
          ${thinGlass}`,
       )
       .replace(

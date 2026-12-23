@@ -31,6 +31,11 @@ La Construction moderne, 28 June 1925, pages 459 to 461 and plate 154 (study onl
 
 - The hall's bounced light was baked before the dome. The ceiling should rise by half a metre.
 
+## Did not work
+
+- Judging the glass in a test renderer at a lower exposure. In the scene the hall is lit for its dark walls, and clear panes burned out to plain white, open sky all over again. Seen from the hall each sheet now holds back most of the sky.
+- A fractional power of a sine just past half a turn is no number. One such point in a ribbon took every metal part of the pavilion out of the picture.
+
 ## Trap
 
 A surface seen from both sides needs two sides. Look straight up in every room under glass.

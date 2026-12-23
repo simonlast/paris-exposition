@@ -334,9 +334,12 @@ function dome(f: Form) {
             }
           }
           f.use('metal', iron)
-          f.bar(at(0, 0), at(0, 1), i < 4 ? 0.085 : 0.05, 0.06)
-          f.bar(at(across / 2, 0), at(across / 2, 1), i < 4 ? 0.045 : 0.03, 0.045)
-          if (i > 1) f.bar(at(0, 0), at(across, 0), 0.05, 0.045)
+          // Turned to the hall as a whole: a thin sunlit edge would break up into sparks.
+          f.steady([0, -0.6, -1], 0.95, () => {
+            f.bar(at(0, 0), at(0, 1), i < 4 ? 0.085 : 0.05, 0.06)
+            f.bar(at(across / 2, 0), at(across / 2, 1), i < 4 ? 0.045 : 0.03, 0.045)
+            if (i > 1) f.bar(at(0, 0), at(across, 0), 0.05, 0.045)
+          })
         }
         // Black oak above and below the frieze.
         const half = frieze.r * tan
@@ -369,6 +372,15 @@ function dome(f: Form) {
       })
     for (let k = 0; k < 8; k++)
       f.at(0, 0, 0, (k + 0.5) * 45, () => cones(f, frieze.r / Math.cos(Math.PI / 8)))
+    // Blocks inside the mitres, where a hairline of daylight came through.
+    f.use('oak', bog)
+    for (let k = 0; k < 8; k++)
+      f.at(0, 0, 0, (k + 0.5) * 45, () => {
+        const out = (t: number) => t / Math.cos(Math.PI / 8)
+        f.box(0, frieze.head + 0.01, out(frieze.r - 0.04), 0.1, 0.08, 0.07)
+        f.box(0, frieze.head + 0.11, out(frieze.r - 0.095), 0.1, 0.11, 0.07)
+        f.box(0, beam + 0.31, out(frieze.r + 0.05), 0.1, frieze.foot - beam - 0.32, 0.2)
+      })
     const [, crown] = steps[steps.length - 1]
     f.use('metal', iron)
     f.lathe(
@@ -386,49 +398,54 @@ function dome(f: Form) {
 }
 
 // Over either door stands a triangle of glass. Bars fan out from the middle of
-// its foot (plate 154 of La Construction moderne).
+// its foot over a mesh of small bevelled panes set along both slopes (plate 154
+// of La Construction moderne).
 function impost(f: Form, z: number) {
   const foot = 3.34,
     wide = 1.02,
-    tall = 0.95
+    tall = 0.95,
+    n = 8
   const at = (x: number, y: number, out = 0): XYZ => [x * wide, foot + y * tall, z - out]
-  const rim: [number, number][] = [
-    [-1, 0],
-    [-0.68, 0.32],
-    [-0.34, 0.66],
-    [0, 1],
-    [0.34, 0.66],
-    [0.68, 0.32],
-    [1, 0],
-  ]
-  for (let i = 1; i < rim.length; i++) {
-    const top = i === 3 || i === 4
-    f.use('glaze', 0x8d9894, f.vary(0.08))
-    const [a, b] = [rim[i - 1], rim[i]]
-    // Bevelled: a raised field with a sloping edge to every pane.
-    const mid: [number, number] = [(a[0] + b[0]) / 3, (a[1] + b[1]) / 3]
-    const field = [a, b, [0, 0] as [number, number]].map(([x, y]): [number, number] => [
-      x + (mid[0] - x) * 0.22,
-      y + (mid[1] - y) * 0.22,
-    ])
-    const outer = [a, b, [0, 0] as [number, number]]
-    // The daylight of the next room shows only through the head of the top two panes.
-    if (top) {
-      f.use('milk', 0x8b9694)
-      const [p, q] = [a, b].map(([x, y]): [number, number] => [x * 0.9, 0.5 + (y - 0.5) * 0.94])
-      const low = (x: number): [number, number] => [x * 0.75, 0.66]
-      f.quad(at(...low(q[0]), 0.01), at(...q, 0.01), at(...p, 0.01), at(...low(p[0]), 0.01))
-      f.use('glaze', 0x8d9894, f.vary(0.08))
+  // Counted along the left slope and then down the right one.
+  const mesh = (i: number, j: number): [number, number] => [(i + j) / n - 1, (i - j) / n]
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j <= i; j++) {
+      const ring = [mesh(i, j), mesh(i + 1, j), mesh(i + 1, j + 1)]
+      if (j < i) ring.push(mesh(i, j + 1))
+      const mid = ring.reduce(([x, y], [u, v]) => [x + u / ring.length, y + v / ring.length], [0, 0])
+      // Daylight from the next room shows only in the panes at the top.
+      const lit = mid[1] > 0.66
+      f.use(
+        lit ? 'milk' : 'glaze',
+        lit ? 0x747c79 : [0x55625e, 0x3a4643, 0x727d78, 0x47514b][(3 * i + 5 * j) % 4],
+        f.vary(0.12),
+      )
+      // Each pane is ground to a flat field that leans its own way.
+      const lean = 0.008 + 0.006 * f.random()
+      const field = ring.map(([x, y], k): XYZ =>
+        at(x + (mid[0] - x) * 0.24, y + (mid[1] - y) * 0.24, 0.006 + (k % 2 ? lean : 0)),
+      )
+      for (let k = 1; k < field.length - 1; k++) f.tri(field[0], field[k], field[k + 1])
+      for (let k = 0; k < ring.length; k++) {
+        const m = (k + 1) % ring.length
+        f.quad(at(...ring[k]), at(...ring[m]), field[m], field[k])
+      }
     }
-    f.tri(at(...field[0], 0.008), at(...field[1], 0.008), at(...field[2], 0.008))
-    for (let j = 0; j < 3; j++) {
-      const k = (j + 1) % 3
-      f.quad(at(...outer[k]), at(...field[k], 0.008), at(...field[j], 0.008), at(...outer[j]))
-    }
+  f.use('metal', 0x6b716c)
+  for (let i = 1; i < n; i++) {
+    f.bar(at(...mesh(i, 0), 0.008), at(...mesh(i, i), 0.008), 0.009, 0.012)
+    f.bar(at(...mesh(i, i), 0.008), at(...mesh(n, i), 0.008), 0.009, 0.012)
   }
   f.use('oak', bog)
   f.worn(0.3, () => {
-    for (const [x, y] of rim.slice(1, -1)) f.bar(at(0, 0, 0.012), at(x, y, 0.012), 0.024, 0.03)
+    for (const [x, y] of [
+      [-0.68, 0.32],
+      [-0.34, 0.66],
+      [0, 1],
+      [0.34, 0.66],
+      [0.68, 0.32],
+    ])
+      f.bar(at(0, 0, 0.018), at(x, y, 0.018), 0.022, 0.03)
     for (const s of [-1, 1]) f.bar(at(s * 1.03, -0.02, 0.02), at(0, 1.02, 0.02), 0.075, 0.06)
     f.bar(at(-1.03, 0, 0.022), at(1.03, 0, 0.022), 0.075, 0.06)
   })
@@ -483,7 +500,7 @@ function cones(f: Form, r: number) {
   const { foot, head } = frieze,
     turn = Math.PI / 8,
     wide = 0.13
-  f.use('metal', gilt)
+  f.use('metal', 0x7a5f30)
   const out: [number, number] = [wide * Math.cos(turn), -wide * Math.sin(turn)]
   for (const s of [-1, 1]) {
     const edge = (y: number): XYZ => [s * out[0], y, r - 0.012 + out[1]],
@@ -496,7 +513,7 @@ function cones(f: Form, r: number) {
     for (const s of [-1, 1]) {
       const y = foot + 0.13 + row * 0.19,
         x = s * (0.062 - 0.008 * row)
-      f.use('glaze', 0xc9d3d2, f.vary(0.08))
+      f.use('glaze', 0x87928f, f.vary(0.12))
       f.at(x, y, r - 0.13, row * 23, () =>
         f.lathe(
           0,
@@ -516,38 +533,72 @@ function cones(f: Form, r: number) {
         ),
       )
     }
-  f.use('metal', 0xb99a45)
-  for (let i = 0; i < 16; i++) {
-    const s = i % 2 ? 1 : -1,
-      rank = Math.floor(i / 2),
-      from = foot + 0.02 + (rank % 4) * 0.13,
-      tall = 0.26 + 0.05 * f.random(),
-      swell = 0.11 + 0.035 * f.random(),
-      front = rank < 4 ? 0.09 : 0.17
-    // A ribbon that swells outward, closes over the cones and curls at the tip.
-    const line: XYZ[] = [
-      [0.015, 0, 0.05],
-      [0.7 * swell, 0.16 * tall, front * 0.8],
-      [swell, 0.45 * tall, front],
-      [0.85 * swell, 0.75 * tall, front],
-      [0.55 * swell, tall, front * 0.9],
-      [0.62 * swell, 1.13 * tall, front * 1.1],
-      [0.85 * swell, 1.12 * tall, front * 1.2],
-      [0.88 * swell, 1.02 * tall, front * 1.15],
-    ].map(([x, y, z]) => [s * x, from + y, r - 0.03 - z])
-    const broad = [0.008, 0.016, 0.019, 0.017, 0.012, 0.012, 0.01, 0.003]
+  // Thin ribbons on edge. From the floor they are dark loops that stand well
+  // off the wall, three ranks to a side, over a spray of leaves at the foot.
+  const ribbon = (line: XYZ[], broad: number) => {
     for (let j = 1; j < line.length; j++) {
       const [a, b] = [line[j - 1], line[j]],
-        [u, v] = [broad[j - 1], broad[j]]
-      const p: XYZ = [a[0] - u, a[1], a[2] - u * 0.4],
-        q: XYZ = [a[0] + u, a[1], a[2] + u * 0.4],
-        c: XYZ = [b[0] + v, b[1], b[2] + v * 0.4],
-        d: XYZ = [b[0] - v, b[1], b[2] - v * 0.4]
+        [u, v] = [j - 1, j].map(
+          (k) => broad * Math.sin(Math.PI * (0.12 + (0.84 * k) / (line.length - 1))),
+        )
+      const p: XYZ = [a[0], a[1], a[2] - u],
+        q: XYZ = [a[0], a[1], a[2] + u],
+        c: XYZ = [b[0], b[1], b[2] + v],
+        d: XYZ = [b[0], b[1], b[2] - v]
       f.quad(p, q, c, d)
-      const back = ([x, y, z]: XYZ): XYZ => [x, y, z + 0.003]
+      const back = ([x, y, z]: XYZ): XYZ => [x + 0.003 * Math.sign(x || 1), y, z]
       f.quad(back(d), back(c), back(q), back(p))
     }
   }
+  const tall = head - foot
+  for (const s of [-1, 1]) {
+    for (let rank = 0; rank < 3; rank++)
+      for (const [wide, deep, up] of [
+        [0.165, 0.1, 0],
+        [0.115, 0.17, 0.03],
+        [0.075, 0.21, -0.02],
+      ]) {
+        const from = foot + (0.05 + 0.29 * rank + up) * tall,
+          reach = (0.33 + 0.03 * f.random()) * tall
+        f.use('metal', 0x6d5a28, f.vary(0.12))
+        const line: XYZ[] = []
+        for (let k = 0; k <= 12; k++) {
+          const t = k / 12
+          // Out from the stem, round the cone, and back in with the tip curled under.
+          const a = t * Math.PI * 1.22,
+            loop = Math.min(a, Math.PI),
+            tip = Math.max(0, a - Math.PI)
+          line.push([
+            s * (0.012 + wide * Math.sin(loop) + 0.09 * tip),
+            from + (reach / 2) * (1 - Math.cos(loop)) - 0.07 * tip,
+            r - 0.03 - deep * (0.35 + 0.65 * Math.sin(loop)),
+          ])
+        }
+        ribbon(line, 0.02)
+      }
+    for (let i = 0; i < 5; i++) {
+      const a = 0.25 + i * 0.27
+      f.use('metal', 0x6d5a28, f.vary(0.12))
+      ribbon(
+        [0, 0.35, 0.7, 1].map((t): XYZ => [
+          s * (0.01 + 0.17 * t * Math.sin(a)),
+          foot + 0.015 + 0.15 * t * Math.cos(a) + 0.02 * t * t,
+          r - 0.05 - 0.1 * t,
+        ]),
+        0.011,
+      )
+    }
+  }
+  f.use('metal', 0x4c4021)
+  f.tube(
+    [
+      [0, foot + 0.01, r - 0.06],
+      [0, foot + 0.5 * tall, r - 0.08],
+      [0, head - 0.06, r - 0.06],
+    ],
+    0.009,
+    6,
+  )
 }
 
 // Zofia Stryjeńska's The Twelve Months, copied by tools/polish_hall.py. Six of
