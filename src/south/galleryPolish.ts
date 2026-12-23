@@ -69,16 +69,21 @@ const body = /* glsl */ `
     // Far away along the walk the hedge and the wall above it run into one tone.
     // Without this the pillars turned green under a strong morning sun.
     hedge = mix(hedge, .2 * step(1.9, o) * step(o, 20.), smoothstep(.25, 1., w));
-    stone = mix(stone, vec3(.055, .062, .04), hedge);
-    vec3 seen = mix(1.4 * stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
+    stone = mix(stone, vec3(.036, .037, .027), hedge);
+    vec3 seen = mix(stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
     float facing = clamp(dot(n, toEye), 0., 1.);
-    // A little above bare stone: these slabs were waxed.
-    float shine = .08 + .92 * pow(1. - facing, 4.5);
+    // As much as wax gives back. Twice that much hid the specks of the pillars.
+    float shine = .045 + .955 * pow(1. - facing, 5.);
     // A round arris turns away within a pixel and would draw a white thread.
     float bent = smoothstep(.12, .5, length(fwidth(n)));
     shine = mix(shine, .1, bent);
     reflectedLight.indirectSpecular *= 1. - .7 * bent;
     reflectedLight.indirectSpecular *= mix(.12, 1. - built, open);
+    // Above the fronts stand trees. The sky picture holds the lawns and crowns of the
+    // whole fair in one, which gave the dark pillars a green skin in the morning.
+    float crowns = 1. - smoothstep(.25, .6, r.y);
+    vec3 glow = reflectedLight.indirectSpecular;
+    reflectedLight.indirectSpecular = mix(glow, .4 * vec3(dot(glow, vec3(.3, .59, .11))), crowns);
     reflectedLight.indirectSpecular += seen * shine * built * open;
   }
 }`

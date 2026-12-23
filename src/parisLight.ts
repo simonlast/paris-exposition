@@ -331,7 +331,7 @@ function exposure(id: string): {
     case 'A45557S':
       // The sun stands behind the covered walk, so none of the light that the walk's
       // afternoon sun throws in there comes back from its floor.
-      return { sun: paris(172, 8.6), haze: 0.5, strength: 4.4, sky: 0.78, environment: 0.64, bounce: 0.2 }
+      return { sun: paris(172, 8.6), haze: 0.5, strength: 4.4, sky: 1.3, environment: 1.05, bounce: 0.3 }
     // Mulhouse. The roof slope toward the avenue is lit.
     case 'A45504S':
       // Walls toward the east are bright, those toward the west in shade.
