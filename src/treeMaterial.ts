@@ -145,6 +145,11 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         float splash=1.-smoothstep(.02,.95,vLeaf.y+1.6*(barkTone-.35)+.12*sin(vMapUv.x*18.8+2.*sin(vMapUv.x*6.283)));
         diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.385,.31),splash*splash);
         diffuseColor.rgb=mix(vec3(.1,.088,.068)*(.6+1.1*barkTone),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));
+        // The last finger's breadths are caked with earth, up to a torn line.
+        if(vLeaf.y<.2){
+          float torn=.03+.07*lumps(vBark.xyz*vec3(9.,3.,9.)+5.)+.05*(lumps(vBark.xyz*vec3(38.,30.,38.))-.5)-.05*barkTone;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.175,.125)*(.55+1.1*barkTone),.8*(1.-smoothstep(torn-.02,torn+.03,vLeaf.y)));
+        }
         // Every plate shows the trunks near black beside the stone (A45403, A48000).
         diffuseColor.rgb*=.55;`,
         )
