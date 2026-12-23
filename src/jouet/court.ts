@@ -202,6 +202,10 @@ function pavilion(f: Form) {
       [1, 0, 5.84],
     ],
   )
+  // Boarding hidden over the ceiling. Without its thickness the sun leaks in along the tops of the
+  // walls, as a row of bright teeth.
+  f.use('wood', 0x6b5a45)
+  f.box((left + right) / 2, under + 0.03, (far + near) / 2, right - left + 0.6, 0.16, near - far + 0.5)
   const c = cases,
     mid = (c.far + c.near) / 2
   // Banded piers on both sides of the end case.

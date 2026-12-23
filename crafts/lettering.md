@@ -35,10 +35,11 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45551](https://c
 
 ### Place Clichy, corner window
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![Place Clichy, corner window, photograph](pictures/place-clichy/photo.jpg) | ![Place Clichy, corner window, version 2](pictures/place-clichy/2.jpg) | ![Place Clichy, corner window, version 1](pictures/place-clichy/1.jpg) |
+| Photograph | 3 · best | 2 · beaten | 1 · beaten |
+| --- | --- | --- | --- |
+| ![Place Clichy, corner window, photograph](pictures/place-clichy/photo.jpg) | ![Place Clichy, corner window, version 3](pictures/place-clichy/3.jpg) | ![Place Clichy, corner window, version 2](pictures/place-clichy/2.jpg) | ![Place Clichy, corner window, version 1](pictures/place-clichy/1.jpg) |
 
+- **3, 2026-12-23.** Thinner strips with air behind them, in dark blue-grey, and no shadow laid over their own faces. Shape 0.83, detail 0.4, crisp 0.91. Lost: shape, crisp. Strokes as thin as in the photograph, in its dark blue-grey. The shadow of each letter falls clear of it on the wall. Our sun grazes this face, which was in shade when the photograph was taken.
 - **2, 2026-12-22.** Each letter between its own measured edges, as a raised round-ended strip with its own shadow. Shape 0.88, detail 0.39, crisp 0.8. Lost: crisp, detail. Every letter sits in its place, with the odd spacing of the plate. The strips end round and cast their own shadow. In full sun the shadow still makes each stroke look a little heavy.
 - **1, 2026-12-22.** Stick alphabet on an even grid. Shape 0.66, detail 0.43, crisp 1.56. An even grid. M and N ran out of their line, and the letters had no shadow.
 

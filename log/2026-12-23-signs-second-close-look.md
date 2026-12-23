@@ -12,6 +12,8 @@ Every sign with a low score, zoomed in beside the museum's 2,000 pixel copy of i
 - Place Clichy: thinner strips, more air, and one wall without the seam that ran through the name.
 - SOUVENIRS on the hut beside Italy, and DEPUIS NICOLAS, fines bouteilles, on the rue Fabert banner whose top was blank.
 - ITALIA smaller and worn. Broader stems at the Porte d'Orsay.
+- The tops of the toy village's walls had a row of bright teeth, where the sun leaked past the thin ceiling. A hidden thickness of boarding over it stops them.
+- Walked past AUSTRIA, BRETAGNE, the village hall, L'Élégance and Ringuet from the side. They hold. In `block.ts`, U and J no longer show a seam and the leg of R no longer sticks out.
 
 ## Did not work
 - A camera fitted to one plate of the toy village alone. It put JUMEAU in two different places. The columns stand 4.42 m apart, not 5.15.
@@ -26,3 +28,6 @@ Every sign with a low score, zoomed in beside the museum's 2,000 pixel copy of i
 
 ## Open
 - A47136S shows a pylon lettered S T C R P to the right of Belgium, which the scene does not have.
+- The canvas blinds of the diamond cutters are out, as in A45560S, and hide the upper lines. A47092S and A47093S have them rolled up.
+- L'Élégance has the same row of teeth along its porch ceiling.
+- The shade on Primavera's name reaches lower than in A47102S.
