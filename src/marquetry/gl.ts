@@ -1695,6 +1695,8 @@ export async function glOver(
   }
   let catching: { shows: Shows; f: Frame; triangles: number; list: Caught[] } | undefined
   const fewest = 2e4
+  // Their list has room for a quarter more than it needs, at 12 bytes a triangle.
+  const roomForTheirs = Math.min(mostTheirs, Math.floor(device.limits.maxStorageBufferBindingSize / 15))
   /** Whether the draw that is ready now will be made later, with only what shows of it. */
   function caught(mode: number, corners: number, type: number, first: number, copies: number) {
     const triangles = Math.floor(corners / 3),
@@ -1705,7 +1707,7 @@ export async function glOver(
     if (
       p.about!.lists ||
       list.length === mostAlone ||
-      catching.triangles + all > mostTheirs ||
+      catching.triangles + all > roomForTheirs ||
       feed.from.length >= device.limits.maxStorageBuffersPerShaderStage ||
       feed.from.some(({ offset }) => offset % 4)
     )

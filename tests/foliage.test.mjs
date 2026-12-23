@@ -30,7 +30,9 @@ test('Grown trees · connected wood tapers towards leaves that all have a branch
   for (const [form, tree] of grown.entries()) {
     // A visitor walks beneath a crown without touching it. The cedar hangs over
     // its lawn and the small evergreens start near the ground.
-    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 4.5, 4.5, 2.2, 2.2, 2.2, 2.2][form]
+    const lowest = [
+      2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 4.5, 4.5, 2.2, 2.2, 2.2, 2.2,
+    ][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
     const at = Array.from({ length: n }, (_, i) => new T.Vector3().fromArray(nodes, 6 * i))
@@ -233,6 +235,29 @@ test('A slender tree close by keeps its leaves', () => {
   for (let i = 0; i < grown[0].count; i++)
     if (new T.Vector3(...place(grown[0], i)).applyMatrix4(stands).distanceTo(eye) < row[23]) within++
   assert.ok(count > 0.9 * within, `${count} listed of ${within}`)
+})
+
+test('Of the leaves within reach only those in the picture are listed', () => {
+  const { scene, advance } = plot([sample(3, 9)])
+  const fine = () => scene.children.find((m) => m.name === 'Trees 0 · fine')
+  const at = new T.Vector3(5.5, 6, 9)
+  // Two half spaces that meet at the eye hold every leaf between them.
+  const half = (side) => {
+    const wide = everything.clone()
+    wide.planes[0].set(new T.Vector3(side, 0, 0), -side * at.x)
+    return wide
+  }
+  advance(0, at, everything)
+  const all = fine().count
+  const sides = [1, -1].map((side) => {
+    advance(0, at, half(side))
+    return fine().count
+  })
+  assert.ok(Math.max(...sides) < all, sides + ' of ' + all)
+  assert.ok(sides[0] + sides[1] >= all, 'none is lost')
+  // A window may show what stands behind the visitor.
+  advance(0, at, half(1), undefined, () => false)
+  assert.equal(fine().count, all)
 })
 
 test('Every tree bends its own way, except those fitted to a photograph or a wall', () => {

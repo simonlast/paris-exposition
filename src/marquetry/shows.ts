@@ -191,7 +191,7 @@ export type Alone = {
 }
 /** So many of them in one picture, and so many of their triangles. */
 export const mostAlone = 512,
-  mostTheirs = 8e6
+  mostTheirs = 16e6
 
 export type List = { index: GPUBuffer; draws: GPUBuffer }
 const once = <T>(make: () => T) => {
