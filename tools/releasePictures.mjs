@@ -5,6 +5,7 @@
 // the site anew, waits until it stands still, and is saved as <name>.jpg. What the
 // browser complained about is in console.txt, and how long each took in times.txt.
 // With --first every view is also kept as it looked 1.5 s after opening.
+// With --bare only the scene shows, without the interface over it.
 // units.txt names the programs that read the most pictures in one shader stage: a card
 // has to allow 16, and most Macs allow no more. Counted from the text, so rather too many.
 import { execFileSync } from 'node:child_process'
@@ -51,7 +52,7 @@ const site = await preview({
   configFile: false,
   logLevel: 'error',
   build: { outDir: join(tree, 'dist') },
-  preview: { host: '127.0.0.1', port: 5390 },
+  preview: { host: '127.0.0.1', port: +(option('port') ?? 5390) },
 })
 const base = site.resolvedUrls.local[0]
 const local = '/opt/pw-browsers/chromium'
@@ -127,6 +128,10 @@ try {
     try {
       await page.goto(base + address)
       await page.waitForSelector('#load[hidden]', { state: 'attached' })
+      if (args.includes('--bare'))
+        await page.addStyleTag({
+          content: 'body *{visibility:hidden!important}#view{visibility:visible!important}',
+        })
       // Pictures and finer shapes still arrive. Flags and water never rest, so not for ever.
       let last, picture, looks
       for (looks = 1; looks <= (gpu ? 6 : 1); looks++) {

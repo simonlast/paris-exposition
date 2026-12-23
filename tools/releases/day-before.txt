@@ -1,0 +1,8 @@
+// Daylight for Simon to choose from, 23 December 2026. See tools/releasePictures.mjs.
+entrance-F=#0,0.4,-220,1.62,180,6,0,-1,explore
+garden-F=#0,7.2,171.2,1.62,31,0,0,-1,explore
+bridge-F=#0,1.5,-74,1.62,180,2,0,-1,explore
+avenue-F=#0,0.4,268,1.62,181.5,3,0,-1,explore
+trees-F=#0,-80,285,1.62,-45,3,0,-1,explore
+cours-F=#0,157.6,-117.3,1.62,84.4,4,0,-1,explore
+air-F=#0,-30,420,110,4,-22,1,-1,explore
