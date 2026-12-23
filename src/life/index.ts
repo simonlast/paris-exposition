@@ -71,7 +71,7 @@ export function life() {
     // between the boughs, and the thin one shows its stem.
     if (plant === 'conifer') {
       const h = top - soil + y
-      grow('thuja', [
+      grow('falseCypress', [
         {
           x,
           y: soil,
@@ -82,7 +82,7 @@ export function life() {
         },
       ])
     } else if (plant === 'fir')
-      grow('thuja', [{ x, y: soil, z, size: 0.34, height: (top - soil + y) / 6, turn: x * 7 + z }])
+      grow('falseCypress', [{ x, y: soil, z, size: 0.34, height: (top - soil + y) / 6, turn: x * 7 + z }])
     else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {

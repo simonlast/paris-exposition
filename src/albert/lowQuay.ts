@@ -46,14 +46,23 @@ export function albertQuay() {
         // The avenue ends at the parapet.
         const sunk = court && a >= souks.stairs.x0 - 0.01 && b <= souks.stairs.x1 + 0.01
         if (sunk) groundSheet((a + b) / 2, 0, souks.stairs.z - 21, b - a, 42, gravel)
-        else
+        else {
+          // Where the parapet bends, the ground behind it turns away from its
+          // neighbours. A straight piece closes the gap.
+          const [p, q] = [lineAt(parapet, a + 1e-4), lineAt(parapet, b - 1e-4)]
+          if (Math.abs(q - p) > 0.05 * (b - a))
+            groundSheet((a + b) / 2, 0, Math.min(p, q) - 21, b - a + 4, 42, gravel)
           run(parapet, a, b, (long) => {
             groundSheet(0, 0, -21, long + (court ? 0 : 0.3), 42, gravel)
             // The two plates are not quite parallel.
             if (a === (plate === 'XI' ? cuts.at(-2) : west))
               groundSheet(0, 0, -22.5, long + 3, 39, gravel)
+            // The bank beyond is square to the river, not to the plate. This closes the
+            // thin wedge between them, which lies in the road at the Pont des Invalides.
+            if (plate === 'IX' && b === east) groundSheet(long / 2, -0.008, -21, 2, 42, gravel)
             if (!court) quayBox(0, -9, 0.06, long + 0.02, 8.98, 0.2, pale)
           })
+        }
         // Planted strip, held by its own wall.
         if (!court && !jump && !open) {
           const [p, q] = [lineAt(parapet, (a + b) / 2), lineAt(strip, (a + b) / 2)]

@@ -8,7 +8,7 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 2. **Find the evidence.** The [source catalogue](../research/sources/README.md) lists every photograph, plan and plate, and what each shows.
 3. **Make it with the current best method.** If you have a better idea, try it on the craft's test pieces first.
 4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
-5. **Check.** Unit tests, types, `check:assets` and `perf:check`, with main merged in.
+5. **Check.** Types, the unit tests of what you changed, `check:own` and `perf:check`, with main merged in. The join runs every test and makes sky light, ground zones and tree trimming again, so don't bake or check those.
 6. **Write.** Bring the [notes](../notes/README.md) of the photographs you touched up to date, or confirm them. Add an entry in `log/`, and whatever you learned on the craft or place page, in the same branch.
 7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
 

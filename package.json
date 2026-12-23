@@ -26,6 +26,7 @@
     "check:log": "node tools/log.mjs",
     "check:leaks": "python3 tools/light/leaks.py --check",
     "check:assets": "node tools/checkAssets.mjs",
+    "check:own": "node tools/checkAssets.mjs --own",
     "check:quick": "npm run build && node tests/browser.mjs --quick",
     "join": "node tools/publish/join.mjs",
     "check:ready": "node tests/readyShapes.mjs",

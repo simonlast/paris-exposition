@@ -36,6 +36,7 @@ Picture and shaping models pull every body toward an average one. Two more figur
 
 ## Known limits
 
+- The bronze fountains of the Place de la Concorde stand 100 m beyond the last ground a visitor can reach, and were judged with that in mind.
 - A relief or a roof ornament is judged on its own sheet first, then in its place: open edges that the frame, the wall or the roof covers don't count. Say so in `worst`, as for the animals of French Africa and Indochina's roof.
 - The plain flat figures of the Maison de Tous (`tous-three`, `tous-pair`) are flat and blank in A47987S too. They are measured against that photograph, not against a figure in the round.
 - Critics are mild about faults in the front view when the back is good: two of three ranked the woman with the garland above the mother and child although her shoulder was missing. The brief asks for single views first since then.
@@ -83,7 +84,7 @@ Release 28's shapes. Six critics.
 | [belgian-walkers](belgian-walkers.webp)           | 2          | 3: skirts full of ragged slits                                                      |
 | [court-elephant](court-elephant.webp)             | 2          | 3: blotches run over the whole animal like smeared paint                            |
 | [court-elephant-tusks](court-elephant-tusks.webp) | 2          | 2: the ear is a small paddle apart from the head                                    |
-| [court-garland](court-garland.webp)               | 2          | 1: the shoulder of the raised arm is missing, head off to one side                  |
+| [court-garland](court-garland.webp)               | 3.5        | 4: right proportions now, raised arm runs into neck and stone, fist is a knob       |
 | [eglise-east](eglise-east.webp)                   | 2          | 14: the left face is a flat wedge                                                   |
 | [eglise-west](eglise-west.webp)                   | 2          | 16: eyes stretch into a band across the face                                        |
 | [honour-trades](honour-trades.webp)               | 2          | 15: raised arm without a hand, blank face                                           |

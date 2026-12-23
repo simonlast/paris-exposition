@@ -10,7 +10,6 @@ import { lawn } from '../gardens.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { awning, courtEave, dancersEave, ceiling, roofAt } from './galleryEave.ts'
 import {
-  basketGirl,
   downpipe,
   eastCorner,
   eastCornerBack,
@@ -22,7 +21,6 @@ import {
   eastTrim,
   eastWindow,
   plinth,
-  plinthTop,
   postBands,
   nicheMarble,
   greyPost,
@@ -64,7 +62,7 @@ import {
 } from './poeteCourt.ts'
 import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
-import { courtAt, line, pitch, runs, tower } from './towerSites.ts'
+import { courtAt, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
 
 const L = pitch,
   wallAt = -3.84,
@@ -526,11 +524,12 @@ function fountain() {
 // 15 and 17 with windows between. The two mosaics take turns in the windows.
 const picture = (i: number) => (i % 2 ? 'door' : i % 4 ? 'flowers' : 'women')
 // Posts 8, 12 and 14 stand by onyx and post 13 by black and white stone. The
-// other piers follow the mosaics beside them. Figures are seen at 12 and 14,
-// and the one of A47113, right of the flowers, fits only post 15.
-const figures = [12, 14, 15]
+// other piers follow the mosaics beside them. Figures are seen at 12 and 14 in
+// June. A47113 shows the girl of post 14 in September between two mosaics, so she
+// had been moved: where to is not known.
+const figures: readonly number[] = galleryStatues.posts
 const pier = (i: number) =>
-  i % 3 === 2 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery'
+  i % 3 === 2 || i === 15 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery'
 
 // The wall of one bay.
 function front(side: Side, i: number) {
@@ -918,9 +917,8 @@ export function longGallery(side: Side) {
       const kind = pier(i)
       relief('gallery-pier-' + kind, () => eastPier(kind), 0, 0, wallAt, 1, 1, 1, 0xffffff)
       if (!figures.includes(i)) return
-      relief('gallery-plinth', plinth, -0.1, 0, wallAt + 0.42, 1, 1, 1, 0xffffff)
-      relief('gallery-plinth-top', plinthTop, -0.1, 0, wallAt + 0.42, 1, 1, 1, 0xffffff)
-      relief('gallery-girl', basketGirl, -0.1, 1.58, wallAt + 0.4, 1, 1, 1, 0xffffff)
+      const { along, out } = galleryStatues
+      relief('gallery-plinth', plinth, along, 0, wallAt + out, 1, 1, 1, 0xffffff)
     })
   // The porch runs on to the tower in part of a bay. The western one passes a
   // plain wall with one recess (A45489), the narrower eastern one a bare wall.

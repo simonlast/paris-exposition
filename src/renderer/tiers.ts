@@ -4,11 +4,12 @@
 import { recordTiers } from '../workshop/made.ts'
 import * as T from 'three'
 import { eyeCover } from './cover.ts'
+import { cornersOf } from './later.ts'
 import { staticBatches } from './staticBatches.ts'
 import { viewHeight, type Part } from './joined.ts'
 
 // Largest feature dropped by each tier, in metres.
-const cells = [0, 0.04, 0.1, 0.22, 0.5]
+export const cells = [0, 0.04, 0.1, 0.22, 0.5]
 
 // Loose leaves, petals and tiles below the cell are thinned at random and the
 // survivors enlarged to keep the covered area. Moulded surfaces are clustered
@@ -233,7 +234,7 @@ export class Tiers extends T.LOD {
     const size = new T.Vector3(),
       one = new T.Vector3()
     for (const m of matrix) size.max(one.setFromMatrixScale(m))
-    const full = shape.index!.count
+    const full = cornersOf(shape)
     const shapes = tierShapes(shape, size)
     if (!shape.boundingSphere) shape.computeBoundingSphere()
     const n = matrix.length

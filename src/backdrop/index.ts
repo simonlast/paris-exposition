@@ -5,7 +5,6 @@ import { city } from './city.ts'
 import { greenery } from './greenery.ts'
 import { grandPalais, grandPalaisCarving } from './grandPalais.ts'
 import { invalides } from './invalides.ts'
-import { attractions } from './attractions.ts'
 import { eiffel } from './eiffel.ts'
 import { concordeSquare } from './concordeSquare.ts'
 import { horizon, leftBank, rightBank, rueRoyale, westBridges } from './landmarks.ts'
@@ -29,7 +28,7 @@ export const monuments = {
   'Left bank monuments': [leftBank],
   'Right bank monuments': [rueRoyale, rightBank],
   'Place de la Concorde': [concordeSquare],
-  'West bridges': [westBridges, attractions],
+  'West bridges': [westBridges],
   'Eiffel Tower': [eiffel],
   Horizon: [horizon],
 } satisfies Record<string, ((m: Mass) => void)[]>
