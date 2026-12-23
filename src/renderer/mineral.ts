@@ -85,9 +85,11 @@ ${flags}
               earth.colour=walk_.colour*vec3(.825,.805,.78)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
               float scuff=smoothstep(.56,.76,.7*texture2D(wearMap,p*vec2(.19,.43)+.37).g+.3*midWear.b);
               earth.colour*=1.-packed*(.17*scuff+.07*smoothstep(.45,.75,slowWear.b));
-              earth.colour*=mix(vec3(1.),vec3(1.2,1.155,1.085),packed);
+              // So did the verge of the southern avenue, as pale as its kerb.
+              float sandy=max(packed,verge(p,zone.x,midWear.b));
+              earth.colour*=mix(vec3(1.),vec3(1.2,1.155,1.085),sandy);
               // The walk before the French gallery lay darkest.
-              earth.colour*=1.-.12*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
+              earth.colour*=1.-.12*(1.-sandy)*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
               groundSun=walk_.sun;
             }
             // Raked gravel, and the sand of the Dutch court.
