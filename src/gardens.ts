@@ -314,6 +314,18 @@ export function roughGrass(
     }
   grow('rough', sod)
 }
+// The same on ground of its own.
+export function shaggy(...[area, y, spill]: Parameters<typeof roughGrass>) {
+  const [x0, x1, z0, z1] = area
+  const line = [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ] as const
+  grassGround('shaggy ' + area.map((v) => v.toFixed(2)), line, () => y, true)
+  roughGrass(area, y, spill)
+}
 // The mower leaves some yards longer than others, in no order. Regular waves
 // showed as dark bands across Lambert's lawn.
 const uneven = (x: number, z: number) =>

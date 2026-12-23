@@ -4,7 +4,7 @@
 // repeats the south one. The lantern's skylight is read from the air only.
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
-import { lawn } from '../gardens.ts'
+import { shaggy } from '../gardens.ts'
 import { martelTrees } from './martelTrees.ts'
 import { privets } from './privets.ts'
 import { fuse, painted, sheet, slab } from '../southKit.ts'
@@ -458,7 +458,7 @@ function shrubs() {
     [R.z + 3.2, 2.6],
     [R.z - 3.1, 3.2],
   ]) {
-    lawn(R.x + 9.35, z, 1.9, long + 1.4)
+    shaggy([R.x + 8.4, R.x + 10.3, z - long / 2 - 0.7, z + long / 2 + 0.7], 0.06, { east: true, south: true })
     privets(R.x + 8.85, z - long / 2, z + long / 2, 1.4)
   }
   for (const [i, w] of [0.95, 0.8, 0.7].entries())
