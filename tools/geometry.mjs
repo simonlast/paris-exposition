@@ -53,7 +53,7 @@ try {
   // Where visitors walk on grass. With --write the map is made again,
   // at the very end: Vite would load the changed parts of the scene afresh.
   const lawns = new URL('../src/lawns.json', import.meta.url)
-  const solid = await bakeSolids(full, mod)
+  const solid = await bakeSolids(full, beds, mod)
   const { text } = await bakeLawns(full, beds, mod, solid.map)
   const write = process.argv.includes('--write')
   const apart = write ? 0 : lawnsApart(text, await readFile(lawns, 'utf8'))

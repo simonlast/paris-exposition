@@ -349,8 +349,7 @@ function lilies(u: number, v: number) {
     parts: T.BufferGeometry[] = []
   for (const [x, z] of trays) {
     const half = 0.215,
-      // Under the water, so the faintest line in it (A47088S).
-      wood = 0x23251d
+      wood = 0x26261d
     for (const s of both) {
       parts.push(slab(x + s * half, 0.001, z, 0.024, 0.002, 2 * half, wood))
       parts.push(slab(x, 0.001, z + s * half, 2 * half, 0.002, 0.024, wood))

@@ -6,7 +6,7 @@
 // plates show of the west front, the north wing and its corner.
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
-import { lawn } from '../gardens.ts'
+import { shaggy } from '../gardens.ts'
 import { privets } from './privets.ts'
 import { fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { nancyName } from '../signs/provinces.ts'
@@ -551,7 +551,7 @@ function hedges() {
     [N.z - 20.5, N.z - 1.9],
     [N.z + 1.9, N.z + 19.5],
   ]) {
-    lawn(N.x + 9.51, (a + b) / 2, 1.55, b - a + 1.1)
+    shaggy([N.x + 8.74, N.x + 10.28, a - 0.55, b + 0.55], 0.06, { east: true })
     privets(N.x + 9.11, a, b, 1.5)
   }
 }

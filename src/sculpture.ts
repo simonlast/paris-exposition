@@ -309,7 +309,7 @@ function place(
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
-  lod.scale.set(site.mirrored ? -unit : unit, unit, unit)
+  lod.scale.set((site.mirrored ? -unit : unit) * (site.wide ?? 1), unit, unit)
   lod.layers.set(closeCity)
   const level = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)

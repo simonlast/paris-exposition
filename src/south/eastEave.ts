@@ -127,16 +127,17 @@ export function eastEave(part = 1) {
   return fuse(...parts)
 }
 
-// What grew in the trough in A46158S: a loose fringe of small flowers, rose, white and
-// yellow, thick in one place and thin in the next, with trails over the rim here and
-// there. In June (A45557S, A45594S) hardly a sprig showed. The later plate is followed.
+// What grew in the trough in A46158S, on 31 August: small sprigs with a few rose, white
+// and yellow flowers, a hand or two high, with the sky between them, and short trails
+// over the rim here and there. In June (A45557S, A45594S, A45595S) hardly one showed,
+// so the thin stretches of the later plate are followed all along.
 export function eastPlanting(seed: number, L = pitch) {
   const roll = dice(seed * 97 + 13),
     jog = (k: number) => k * (roll() - 0.5),
     middle = trough.out - trough.deep / 2
   const thick = (x: number) => 0.35 + 0.9 * cloud(seed * 5.1 + x * 0.8, 3.3)
   const row = (n: number, make: (x: number, s: number) => { y: number; z: number; size: number; height: number; lean: number; colour?: number }) =>
-    Array.from({ length: n }, (_, k) => {
+    Array.from({ length: Math.max(1, n) }, (_, k) => {
       const x = ((k + 0.5 + jog(0.9)) / n - 0.5) * L
       const { y, z, size, height, lean, colour } = make(x, thick(x))
       return {
@@ -163,13 +164,13 @@ export function eastPlanting(seed: number, L = pitch) {
       colour: tones[Math.floor(roll() * tones.length)],
     }
   }
-  grow('petunia', row(Math.round(18 * share), upright(1.05, 0.62)))
-  grow('phlox', row(Math.round(16 * share), upright(1.3, 0.62)))
-  grow('foliage', row(Math.round(46 * share), upright(1, 0.92)).map(({ colour: _, ...q }) => q))
+  grow('petunia', row(Math.round(11 * share), upright(1.1, 0.34)))
+  grow('phlox', row(Math.round(15 * share), upright(1.3, 0.36)))
+  grow('foliage', row(Math.round(40 * share), upright(1.15, 0.36)).map(({ colour: _, ...q }) => q))
   const hang = (x: number, s: number) => {
-    const size = (0.45 + 0.55 * roll()) * (0.55 + 0.8 * s * cloud(x * 2.3 + seed, 9))
+    const size = (0.32 + 0.36 * roll()) * (0.55 + 0.8 * s * cloud(x * 2.3 + seed, 9))
     return { y: trough.top - 0.03, z: trough.out + 0.01, size, height: size * 1.4, lean: 1.5 }
   }
-  grow('trailer', row(Math.round(22 * share), hang))
-  grow('ivyGeranium', row(Math.round(9 * share), hang))
+  grow('trailer', row(Math.round(16 * share), hang))
+  grow('ivyGeranium', row(Math.round(4 * share), hang))
 }

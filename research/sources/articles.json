@@ -97,11 +97,15 @@
   "date": "1925",
   "archive": "Canadian Centre for Architecture",
   "link": "https://www.cca.qc.ca/en/search/details/collection/object/361424",
-  "shows": "Glazed door by Edgar Brandt between marble columns.",
+  "shows": "Glazed door by Edgar Brandt with two reading women, between fluted marble columns.",
   "supports": [
-   "H"
+   "60i"
   ],
-  "licence": "Link only"
+  "licence": "Link only",
+  "files": [
+   "sculpture/illustration-medallion-normal.webp",
+   "sculpture/illustration-medallion-shade.webp"
+  ]
  },
  "cca-intransigeant": {
   "type": "photograph",
@@ -112,9 +116,27 @@
   "link": "https://www.cca.qc.ca/en/search/details/collection/object/361423",
   "shows": "The newspaper’s tower beside the Grand Palais, with its walls of folded newspapers and crown of sails.",
   "supports": [
-   "106"
+   "66i"
   ],
-  "licence": "Link only"
+  "licence": "Link only",
+  "files": [
+   "sculpture/intransigeant-wall-normal.webp",
+   "sculpture/intransigeant-wall-shade.webp",
+   "sculpture/intransigeant-corner-normal.webp",
+   "sculpture/intransigeant-corner-shade.webp",
+   "sculpture/intransigeant-band-1-normal.webp",
+   "sculpture/intransigeant-band-1-shade.webp",
+   "sculpture/intransigeant-band-2-normal.webp",
+   "sculpture/intransigeant-band-2-shade.webp",
+   "sculpture/intransigeant-band-3-normal.webp",
+   "sculpture/intransigeant-band-3-shade.webp",
+   "sculpture/intransigeant-cant-1-normal.webp",
+   "sculpture/intransigeant-cant-1-shade.webp",
+   "sculpture/intransigeant-cant-2-normal.webp",
+   "sculpture/intransigeant-cant-2-shade.webp",
+   "sculpture/intransigeant-cant-3-normal.webp",
+   "sculpture/intransigeant-cant-3-shade.webp"
+  ]
  },
  "cca-intransigeant-door": {
   "type": "photograph",
@@ -125,9 +147,13 @@
   "link": "https://www.cca.qc.ca/en/search/details/collection/object/361425",
   "shows": "Relief over the door, iron gate by Edgar Brandt.",
   "supports": [
-   "106"
+   "66i"
   ],
-  "licence": "Link only"
+  "licence": "Link only",
+  "files": [
+   "sculpture/intransigeant-men-normal.webp",
+   "sculpture/intransigeant-men-shade.webp"
+  ]
  },
  "cca-porte": {
   "type": "photograph",
@@ -638,6 +664,19 @@
   "link": "https://pop.culture.gouv.fr/notice/memoire/00159342",
   "shows": "The hall toward the dining room and a corner. Solved for its camera, it fixes how the glass ceiling ends: a circle of panes, level spandrels in the corners, a scalloped edge along the walls and two shafts on each side of a corner."
  },
+ "pop-00159555": {
+  "type": "photograph",
+  "title": "Pavillon de la Nacrolaque Jean Paisseau",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159555",
+  "licence": "Link only",
+  "shows": "The kiosk from the west, in spring, with the Élégance behind it.",
+  "supports": [
+   "54n"
+  ]
+ },
  "pop-samaritaine": {
   "type": "photograph",
   "title": "Pavillon de la Samaritaine",
@@ -700,6 +739,45 @@
    "mural-stryjenska"
   ],
   "licence": "Link only"
+ },
+ "worldfairs-1925": {
+  "type": "article",
+  "title": "Paris 1925, the list of pavilions",
+  "maker": "",
+  "date": "2001",
+  "archive": "Worldfairs",
+  "link": "https://www.worldfairs.info/expolistepavillons.php?expo_id=33",
+  "licence": "Link only",
+  "shows": "A page for almost every pavilion, kiosk, gate and garden of the fair. The site may close. research/worldfairs.md lists the pages.",
+  "supports": [
+   "*"
+  ]
+ },
+ "worldfairs-illustration": {
+  "type": "article",
+  "title": "L’Illustration, Paris 1925",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "worldfairs.info",
+  "link": "https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2816",
+  "licence": "Link only",
+  "shows": "The colour plate of the pavilion of L’Illustration by night. Architects Lambert, Saacké and Bailly.",
+  "supports": [
+   "60i"
+  ]
+ },
+ "worldfairs-nacrolaque": {
+  "type": "article",
+  "title": "Nacrolaque, Paris 1925",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "worldfairs.info",
+  "link": "https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2813",
+  "licence": "Link only",
+  "shows": "A printed photograph of the kiosk from closer by, in full leaf, and an article on the material.",
+  "supports": [
+   "54n"
+  ]
  },
  "worldfairs-shops": {
   "type": "article",

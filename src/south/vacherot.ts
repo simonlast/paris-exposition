@@ -17,7 +17,7 @@ import {
   rosePier,
   type RoseMass,
 } from '../flowerBeds.ts'
-import { cone, fringe, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
+import { blades, cone, fringe, grassGround, hedge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { cloud } from './plumet.ts'
 import { mouldedPot } from './potted.ts'
@@ -927,8 +927,8 @@ const water = (kind: string, shape: () => T.BufferGeometry, scale = 1) =>
   relief(
     'vacherot-water-' + kind,
     () => {
-      // The shallow basin shows its pale floor. A46722S.
-      const g = painted(shape(), kind === 'centre' ? 0x565c50 : pondTone)
+      // Shallow, so that its pale floor shows: strongly in A46722S, less in A47058S.
+      const g = painted(shape(), kind === 'centre' ? 0x3a2c22 : pondTone)
       g.name = 'glazed-water-' + kind
       return g
     },
@@ -1735,6 +1735,23 @@ const ring = () => {
     ),
   )
 }
+function verge(x0: number, x1: number, z0: number, z1: number, y: number) {
+  const line = [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ] as const
+  grassGround('verge ' + [x0, z0], line, () => y)
+  const nx = Math.ceil((x1 - x0) / 0.4),
+    nz = Math.ceil((z1 - z0) / 0.4)
+  const tiles = Array.from({ length: nx * nz }, (_, i): [number, number] => [
+    x0 + ((0.5 + (i % nx)) / nx) * (x1 - x0),
+    z0 + ((0.5 + Math.floor(i / nx)) / nz) * (z1 - z0),
+  ])
+  blades(tiles, () => y, false, 0.8, 1.65)
+  fringe(line, () => y, -0.03, false, (x) => x > x1 - 0.4)
+}
 function avenueBeds() {
   // A clipped yew just north of the lamp. A45578S and A45549S.
   // The laurel hides it in A45582, so it stands close beside the lamp.
@@ -1784,11 +1801,13 @@ function avenueBeds() {
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.8, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.1, 0.045, 6, 0x3d3325)
     if (middle < court.z) box(-16, 0, 334.7, 0.75, 0.045, 1.2, 0x3d3325)
-    boxEdge([-12.1, from], [-12.1, to], 0, undefined, 0.76)
-    for (const end of [from + 0.07, to - 0.07]) boxEdge([-12.3, end], [-15.43, end], 0, undefined, 0.76)
-    verge(-11.63, middle - 0.9, 0.8, long + 3.5, 0.19)
-    if (middle > court.z) verge(-13.8, to + 1, 4.4, 2)
-    verge(-13.8, from - (middle < court.z ? 1.3 : 0.5), 4.4, middle < court.z ? 2.5 : 0.9)
+    boxEdge([-12.1, from], [-12.1, to], 0, undefined, 0.98)
+    for (const end of [from + 0.07, to - 0.07]) boxEdge([-12.3, end], [-15.43, end], 0, undefined, 0.98)
+    // Tufted grass, a finger long, runs up to the kerbstones and lops over them.
+    const north = middle < court.z
+    verge(-12.03, -11.14, middle - 0.9 - (long + 3.5) / 2, middle - 0.9 + (long + 3.5) / 2, 0.14)
+    if (!north) verge(-16, -11.6, to, to + 2, 0.06)
+    verge(-16, -11.6, from - (north ? 2.55 : 0.95), from - (north ? 0.05 : 0.05), 0.06)
     // The bed before Mulhouse is far redder than its neighbour. A45578S.
     paleBed([-15.53, -12.38], [from + 0.3, to - 0.3], middle > court.z)
   }
