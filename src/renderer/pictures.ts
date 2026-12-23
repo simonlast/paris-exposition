@@ -85,6 +85,15 @@ export class Pictures extends T.TextureLoader {
     return map
   }
 }
+// One large picture takes most of a frame to send, so they take turns.
+let last: Promise<void> = Promise.resolve()
+const nextFrame = () =>
+  new Promise<void>((resolve) => {
+    if (typeof requestAnimationFrame === 'undefined') setTimeout(resolve)
+    else requestAnimationFrame(() => resolve())
+  })
+/** Wait for a frame in which no other picture is sent. */
+export const sendTurn = () => (last = last.then(nextFrame))
 export async function picture(url: string, flip = false) {
   const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
