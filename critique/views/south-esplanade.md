@@ -4,46 +4,6 @@
 
 [All views](../climb.md)
 
-## A45522S
-
-**The east row from the avenue** · matters 5 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> | <img src="../../critique/pictures/A45522S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45522S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45522S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45522S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 41 | 41 | 37 | 39 |
-
-**release 11, first look: 2 of 4 off**
-
-1. One of our lamp posts stands in front of Mulhouse. The photograph has it farther on, by the Collectionneur.
-2. The gable of Mulhouse towards the avenue is glass and blue timber in the photograph. The scene shows mostly roof there.
-3. The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.
-2. The Lyon pavilion is a few plain dull boxes. The plate has a bright, finely stepped front with a huge dark recessed portal, pale panels inside it and many small ledges.
-3. The garden strip: loose trees with black cores, a thin hedge on stalks and a loud red border on bare paving. The plate has dense clipped hedges, tall solid cones, low mixed borders with grass edges, a statue and an urn.
-4. About seven folding chairs on a sandy edge and pale gravel with many wheel tracks are missing. Ours has a heavy even kerb and a smooth blurred grey road.
-5. The urn figures are melted lumps on narrow seamed barrels; the plate has seated bodies on wide smooth bowls. The Grand Palais dome reads as sheet metal, and the dark sculpted block beside it is missing.
-6. The tower caps are low faceted lids over a band of speckled scallops. The plate has eight-sided drums with rounded domes over one crisp cornice.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Tiled roof of Mulhouse | fail | fail | A blank building and a lamp where the roof should run on; tiles like confetti |
-| Wine tower | fail | fail | A speckled band of scallops under faceted lids |
-| Stepped pavilion of Lyon | fail | fail | No portal, only blank wall |
-| Lamps | fail | fail | The lamp is not where the plate has it |
-| Hedges and pointed evergreens | fail | fail | A dark spike with loose sprigs round it, on bare paving |
-| Urns and the Grand Palais | fail | fail | Melted forms on a stub, no body can be read |
-| Chairs and road | fail | fail | No chairs, a heavy kerb and a blurred road |
-| Hedges, a few steps away | fail |  | The tree ends in a clean circle that hovers over the ground |
-| Stepped pavilion, a few steps away | fail |  | The great window is an opaque blue sheet |
-
-**Next:** About seven folding chairs on a sandy edge are missing.
-
 ## A45486
 
 **Cour des Métiers · Lalique fountain** · matters 5 of 5
@@ -158,45 +118,37 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The statue in the porch of the west hall is missing.
 
-## A47957S
+## A46158S
 
-**The avenue in November** · matters 5 of 5
+**French gallery · First court and class 7** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47957S.webp" width="300" alt="Photograph A47957S"> | <img src="../../critique/pictures/A47957S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47957S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47957S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47957S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47957S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47957S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47957S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 49 | 49 | 46 | 46 | 45 | 45 |  |
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46158S.webp" width="300" alt="Photograph A46158S"> |  |
+| Outline score |  |
 
-**release 8, first look: 2.5 of 4 off**
+**release 34, round 1: 3 of 4 off**
 
-1. The whole near-left garden is missing or misplaced. The photograph has a deep bed of red flowers, a low hedge, grass and chairs in front of the wall; the scene has bare paving, then a narrow bed with dark bushes hiding the row of urns.
-2. The carving on the wall is badly wrong. The photograph shows a broad, shallow basket of flowers and fruit in low relief; the scene shows a narrow, thick lump with stretched ridges, sticking far out.
-3. The road is dry, pale and blank. In the photograph it is wet and dark, with patchy sheen, tyre tracks and reflections of the lamps and buildings. *Does not count: the wet road. Tyre tracks still count.*
+layout 2.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
 
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 2.5
-
-1. Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
-2. Carved relief on the wall: a wide, shallow, finely worked shield that grows out of the wall. The scene has a swollen lump of tubes and spikes on a pasted slab.
-3. Row of urns: seven different vessels in clear view. The scene hides the middle of the row behind a wide conifer with a black core, and the urns are faceted.
-4. Road: worn, with fine wheel tracks, patches and grain. The scene has a smooth beige fog over more than a third of the picture.
-5. Far end: one long high wall with figures on top at right. The scene has a low pavilion with windows, and bright orange statues on the bridge.
+1. The wall round the eight-sided window is a crowded pattern of flowers, scales and zigzags. The plate shows pale panels with fine lines fanning out from the corners, and one mottled panel above and one below the window
+2. The plain pale slabs beside it are dark marble mirrored down the middle, with diamond eyes, and black and white strips stand where the plate has none
+3. The veins of the posts are mirrored down the middle too, coarse and white on flat brown. The plate has dense, fine red and grey mottling, paler in the lowest block
+4. The floor under the roof lies in even brown shade. In the plate the sun falls on it with a clear edge
+5. A solid green wall of trees hides the open sky and the two tall shafts behind the hanging board
+6. The bench is one olive tone with ruler edges, and the lamp domes are bullets. The plate has stained grey stone and round white domes
+7. The painting beside the door is smeared
 
 | Up close | Real | Accurate | Worst detail |
 |---|---|---|---|
-| Carved arms on the wall | fail | fail | Foam rolls and torn dough, sides pulled into ribs |
-| Wine tower and pergola roof | fail | fail | Pergola is a comb of loose sticks |
-| Row of urns | fail | fail | A conifer hides the row |
-| Flower bed and kerb | fail | fail | The bed is missing |
-| Lamps down the avenue | fail | fail | Conifers show a black spike inside |
-| Far end | fail | fail | Another building at right |
-| Road | fail | fail | Could be a studio floor |
-| Relief, a few steps away | fail |  | No arm, hand or leaf can be named |
-| Urns, a few steps away | fail |  | Black core in the conifer |
-| Flower bed, a few steps away | fail |  | No bed at all |
+| 01 | fail | fail | a stub of cornice at the corner of the wall, trees for sky |
+| 02 | fail | fail | coarse mirrored veins |
+| 03 | fail | fail | fat green clumps, one tall window for two |
+| 04 | fail | fail | smeared painting, no end block on the low bench |
+| 05 | fail | fail | flat olive bench, bullet domes |
+| 06 | fail | fail | invented-looking pattern round the window, mirrored slabs |
 
-**Next:** The bed at the left should be deep red, orange and white between dark hedges.
+**Next:** The wall round the eight-sided window has a crowded pattern. The photograph shows pale panels with fine lines fanning out, and a mottled panel above and below.
 
 ## A47981S
 
@@ -237,58 +189,6 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beau
 | 07 | fail | fail | burnt-out ground, separate sprigs |
 
 **Next:** The picture is too bright: urns, walls, ground and sky run into one white. The photograph has toned stone and a deep sky.
-
-## A45504S
-
-**The avenue from its south end** · matters 5 of 5
-
-| Photograph | release 13 | release 15 | release 16 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> | <img src="../../critique/pictures/A45504S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45504S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45504S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 29 | 29 | 30 |
-
-**release 12, first look: 3 of 4 off**
-
-1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
-2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
-3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
-4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
-2. The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.
-3. The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.
-4. The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.
-5. The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.
-6. The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Dome and corner pavilion | fail | fail | A blank wall with drawn joints where the glazed corner door should be |
-| Wine tower and stepped gallery | fail | fail | A smooth green barrel roof in place of two tiers of windows |
-| Lamp and evergreens | fail | fail | Black cores inside sparse oversized leaves |
-| Stacked chairs and gravel | fail | fail | No chairs or tables at all |
-| Giant urns and the Grand Palais | fail | fail | Fused lobes like melted wax; bare dark cones without leaves |
-| East side of the avenue | fail | fail | A tall white front and a blank slab hide the low pavilion |
-| Road | fail | fail | A blurred sheet with a few faint lines |
-| Dome, a few steps away | fail |  | The dark letters look like stickers on cardboard |
-| Road, a few steps away | fail |  | A patch of fine stripes on the edge of the shadow |
-
-**release 26, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The near lamp stands too far left and cuts the stepped gallery and the sign of the domed pavilion
-2. The domed pavilion has a blank block panel where the photograph has a deep glazed doorway, heavy dark letters instead of faint pale relief, a beaded cornice, and no seam round its dome
-3. The forecourt is empty, smeared ground; the photograph has gravel, chairs, a stack of chairs, trellis and shrubs at the left
-4. The cones along the lawn are cloned, one a glaring green
-5. Walls beside the urns and on the east side are blank
-6. The road is blurred like paint with tracks too faint and too regular
-
-**Next:** The near lamp stands too far left and cuts the stepped gallery.
 
 ## A47058S
 
@@ -353,6 +253,155 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The child has no real face or hands. In the photograph both its hands meet.
 
+## A45492
+
+**Nymphéas basin · To the Invalides** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45492.webp" width="300" alt="Photograph A45492"> | <img src="../../critique/pictures/A45492/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45492/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45492/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45492/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45492/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45492/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45492/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 57 | 57 | 56 | 57 | 57 | 57 | 60 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Arches and low wall round the pool: the photograph shows reddish brick-like facing covered in fine pale broken veins. The scene has smooth dark brown slabs with blurry blotches, and the near right arch is built of plain boxes.
+2. Left behind the arch: the photograph has a jumble of pale angled roofs and walls, a grey-brown block and a ribbed shell roof. The scene has one big flat red-brown brick box with a blank panel and little else.
+3. Light and distance: the photograph has dark, crisp towers and a dark Invalides dome and roofs. In the scene they fade to pale cream and white, with little contrast, and the road is a blank white sheet.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
+2. Planting round the pool: full, fine-leaved bushes. The scene has sticks with loose square chips, many hanging in the air.
+3. Pool: dark water that mirrors plants and wall, scattered with many small pads. The scene has a flat grey-green sheet without reflections.
+4. The two gilt statues are different figures with hair, bent limbs and drapery. The scene has the same bald, kneeling dummy twice.
+5. Invalides: a great arched bay under a curved slate roof, a richly worked dome, tall chimneys. The scene has a blank pale half-disc, stripes for a dome and no chimneys, all bleached.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left mosaic arch | fail | fail | A smooth bald doll, seen from behind |
+| Right mosaic arch | fail | fail | The same doll, and a chain that ends in mid-air |
+| Pool, lilies and tall plants | fail | fail | Water like painted board |
+| Facing of the low wall | fail | fail | One blurred brown smear, no slabs |
+| Invalides at the end | fail | fail | A blank half-disc stuck before the drum |
+| Wine tower at left | fail | fail | The slanted brick planes and the pier are missing |
+| Lyon roof and tower at right | fail | fail | Scales too large, a dormer that is not in the plate |
+| Arch, a few steps away | fail |  | Boxes show below the curve, the chain holds on to nothing |
+| Pool, a few steps away | fail |  | Flat square leaves, a blank platform |
+
+**river f535e562, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. A grey-mauve veil lies over the Invalides, and the gilded ribs, pale drum and clear windows of the old version are lost.
+2. The mosaic arches, the two figures and the plants round the pool still decide the picture, and they are the same in both.
+
+**river 6398cc8e, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The arches and the low wall are a dark, blurred brown. The plate has brick-red mosaic with pale wavy veins and panel joints.
+2. The figures on the arches are bald, smooth and nearly alike. The plate has two different poses, with hair and cut folds.
+3. The tall plants have flat square leaves that float off bare sticks, and the pool is opaque without reflections.
+4. The great central arch of the Invalides is filled with broken diagonal bars that read as scrap.
+5. Two thick black chains hang in each arch, and their ends attach to nothing. The plate shows at most thin slack lines in the right arch.
+6. The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall.
+
+**release 14, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. A tie: better on accuracy for the Invalides, worse on beauty for the light. Paving, ledge and white fronts are bleached and the warm sun against cool shade is weaker.
+2. Wavy streaks lie across the road, and the shadow of the arch and the restaurant edge are saw-toothed.
+3. The arches and low wall are blurred dark brown. The plate has red mosaic in crisp courses with pale wriggling veins.
+4. The figures on the arches are bald wax dolls, and the right one sits in another pose.
+5. The pool is opaque grey. The plate has dark water that mirrors the plants, with many small lily pads.
+6. The tall plants are loose diamond cards on sticks.
+7. The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air.
+
+**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The arches and the low wall are blurred brown smears, nearly black in the main view. The plate has red-brown mosaic with crisp pale veins and slab joints. They fill the foreground.
+2. The figures on the arches are bald wax dolls without faces, hair or fingers; in the plate the right one sits with drawn-up legs, turned away and leaning on an arm.
+3. The climbing plants are loose flat diamonds on sticks and the pool is opaque grey without reflections, with dark triangles on it.
+4. The wine towers and the Invalides are bleached and flat in the distance; the plate has dark window bands and a dark ribbed dome. Broken letter-like shapes fill the great arch.
+5. The road is a bare cream sheet.
+6. Heavy double chains hang in the left arch with one end in the air; the plate has only thin lines in the right one.
+7. The near right lamp stands too far right and cuts across the tiled roof.
+8. The arch steps carry jutting dark boxes with scattered triangles, and the steps below are yellow like wood.
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. Arches and low wall are one blurred chocolate brown; the plate has red-brown marble with crisp pale squiggles and panel joints
+2. Bald wax figures in the wrong poses; the right one sits with its legs to one side and has hair
+3. Shrubs are too wide and merged and hide the pool; the plate has separate upright staked clumps with water between
+4. Pool water is opaque grey without reflections
+5. Thick black double chains; the plate has thin ones
+
+**release 25, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2 · light 2 · beauty 2
+
+1. The figures on the arches are bald wax without face, hair or fingers, and in the wrong pose: the photograph's right one sits with an arm out and legs to the side
+2. A stepped arch cuts in at the left edge where the photograph has only a dark sliver, and the near left lamp stands too far left of the wine tower
+3. The marble looks printed: veins like scattered worms, no slab joints or chips, a spotless ledge
+4. Bare canes stand well above tidy, repeated bushes round the pool
+5. The studs on the arches are rows of identical buttons in place of mosaic
+6. The dome of the Invalides is smooth and simplified, and the obelisk is pale and glassy
+
+**release 27, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 1 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The marble is a printed squiggle that runs unbroken over the arch, with no joints between blocks
+2. Paving, steps and road are flat cream without grain
+3. A full stepped pier stands at the front left where the photograph shows only a dark edge
+4. The back row of plants is near-identical blocks, and the canes that stand among the photograph's roses are nearly gone
+5. The near lamp at the left stands well left of its place
+6. The Invalides is a flat brown-grey front with pasted windows, and Lyon's roof scales repeat
+
+**light neutral film on 31, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 2 · light 2 · beauty 1.5
+
+1. The plants in front of the pool are shorter and thinner than in the photograph and in release 29
+2. The bronzes look like wax with helmet hair
+3. The marble's veins are thick and worm-like, the arch linings orange like wood
+4. A flat brown square sits on the cube in the pool
+5. The Invalides' roof is one flat navy, the paving in front blank
+6. The base of the far wall is nearly black, with panels the photograph does not show
+7. The tower at the left has no shade
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. One brown-yellow cast lies over all stone: the pale pavilions beside the avenue are khaki, and the soffit of the right arch glows orange
+2. The five front rose clumps are thin and low, sunk behind the wall; in the photograph they rise well over it
+3. The cubes floating in the pool show blank brown faces
+4. The marble is a saturated red brown, with worm-like veins and no joints
+5. The drum of the Invalides is flat and dark
+6. The front step and the ends of the round steps are blank blocks
+7. The obelisk of the fountain looks like glassy lattice, where the photograph shows a solid shaft
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Raw orange-brown faces on the block in the pool and on the end blocks of the round steps look like missing material
+2. The veins of the marble are like worms and printed, and the red is too strong
+3. The walls at the left lie in flat, even, muddy shade
+4. Large pink blooms and a red bush are far showier than on the plate
+5. The wine tower is too white, where the plate has dark glazed storeys
+6. The roof of the Invalides is flat navy, and the child on the arch is smooth
+
+**Next:** The block in the pool and the end blocks of the steps have raw orange-brown faces.
+
 ## A45582
 
 **Avenue · Laurel, Sèvres and the wine tower** · matters 5 of 5
@@ -398,6 +447,173 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty
 7. The lamp's globe has facets and its hood is smooth plastic
 
 **Next:** The laurel's leaves are too large and spiky. The photograph's are small, blunt and dense.
+
+## A47066
+
+**Sèvres · The fountain and the east hall** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47066.webp" width="300" alt="Photograph A47066"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The fountain's bowl is buried under a wide trailing mass of flat leaves; the photograph shows a tall, streaked, weathered basin in full view, red heads on top and pale pink flowers below
+2. The paving has a bold dark sawtooth star and a second wheel, every joint outlined alike; the photograph has a broad pale centre and a quiet grey ring
+3. The low wall at the right is a short sagging saddle between crowded posts; the photograph has a long jointed coping, gently arched, between distant posts
+4. The urn's crown is fat scrolls spread wide over loud scales; the photograph has slender drooping lobes close round the stem and a nearly plain drum
+5. The medallion's figure is dough with dot eyes; the photograph is dense, crisp and angular. The fluting is too wide and blurred
+6. The drawn figures are loose dark wires; at the left the photograph has a complete second head and body
+7. Sunlit walls of the fountain burn to blank white
+8. The yew is a loose bush instead of a tight dark cone, and the second one is missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fountain bowl and flowers | fail | fail | a smooth bowl buried in trailing plants |
+| Stepped walls with drawn figures | fail | fail | unconnected curves like dark wire |
+| Medallion and blue vase, left | fail | fail | a dough body with dot eyes |
+| Tower and great urn | fail | fail | fat spiral scrolls for slender lobes |
+| Paving | fail | fail | a dark sawtooth star |
+| Chains, hedge and yew | fail | fail | a short sagging saddle for a long arched coping |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · beauty 2.5
+
+1. The upright walls are dull and brownish beside paving that nearly burns out, under a blank sky. On the plate walls and paving are close in tone
+2. The hedge stops beside the yew and leaves a bare gap. The plate has it unbroken
+3. Ivy and flowers hide the bowl, and its edge is a polygon. The plate shows it bare
+4. The medallions are soft clay figures with button faces
+5. The star in the paving is far crisper than on the plate
+6. A short dipping bench stands where the plate has a long, low, curved kerb
+
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 3 · beauty 2.5
+
+1. The paving burns to white under an evenly grey front. In the photograph both are close in tone, in soft light
+2. The light has no shape: hardly a shadow on the hall, no shade on the tower
+3. The flutes read as strips of brick with white joints
+4. The bed is one solid mat of purple leaves
+5. The figures in the medallions are smooth as soap
+6. A bold star lies in the paving. The photograph shows a plain pale disc and a faint ring
+7. The bench has a smeared patch and a brown strip before it
+
+**Next:** The paving burns to white under an evenly grey front. In the photograph both are close in tone, in soft light.
+
+## A47087S
+
+**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial
+2. The bowl is buried under ivy leaves and dozens of red heads; the photograph shows a tall straight grey-green drum, fully exposed, with about a dozen heads above the rim and a round spout
+3. The fountain's figures are dark wire lines of one width; the photograph has shallow carving with modelled bodies. Its copings and cascade are pale stone, ours thick striped green rolls
+4. The medallion is melted with ochre cut-outs, and the wall has few broad soft flutes for many narrow ones
+5. The gate pillars have saw-toothed edges, and the shadow under the eave breaks into steps
+6. The sculpture by the pool is a smooth pebble on a tall double plinth; the photograph has a broad low angular mass that fills its slab
+7. The pointed conifer by the flagpole is missing; the tubs have a zigzag where the photograph's are plain; the yew is rounded, not a flat-topped taper
+8. The bed is a dense maroon carpet; the photograph's plants are loose and leggy
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Great urn | fail | fail | thin scrolls stand apart round a cylinder |
+| Flowers in the bowl | fail | fail | the bowl is buried |
+| Stepped walls and basin | fail | fail | wire lines on flat blocks |
+| Bridge and pavilions behind | fail | fail | saw-toothed pillars |
+| Hall wall, medallion and vase | fail | fail | melted bodies, a blob face |
+| Yew, clipped balls and pool | fail | fail | a creased pebble on a double plinth |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The day is grey and drab, and the hall wall a dead grey brown. The plate is bright, with soft light on nearly white walls
+2. The scrolls and the scale pattern of the great urn are far bolder than on the plate
+3. The drawing on the fountain walls is heavy like wire, and glints on the steps look like plastic
+4. Leaves and blooms spill over and hide the bowl. The plate has upright geraniums over a bowl in full view
+5. The hedge stops and leaves a gap to the road, and the slim conical yew by the pole is missing
+6. The medallion is soft, with a cartoon face
+
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 1.5 · light 3 · beauty 2.5
+
+1. The hall lies in dead, even grey beside bright paving, under a drained sky
+2. The flutes of the hall are a few broad lobes with the joints of bricks. The photograph has narrow, upright ribs, and release 29 had them
+3. The bowl is smooth as plastic, and the cascade glints like chrome
+4. The relief on the great urn reads as speckled print
+5. The posts of the chain have saw-toothed edges
+6. The border round the fountain is one dense, solid mass
+
+**Next:** The hall lies in dead, even grey beside bright paving. In the photograph the wall is nearly as light as the ground.
+
+## A47976
+
+**Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47976.webp" width="300" alt="Photograph A47976"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The shop at the right stands too far out of the frame: the faceted lantern and the column of stacked spirals, the photograph's main dark shapes, are cut off or hidden
+2. The hall's medallion is a faint empty oval; the photograph has a large carved figure
+3. Hall and urn plinth burn to blank cream; the photograph has grey, streaked stone with dark runs
+4. The mosaic front across the road is pale with gold rays; the photograph's is a dark panel in light stone over a dark canopy, with parasols on the terrace
+5. An orange awning, a white grille and a box by the first urn are not in the photograph
+6. A bicycle and a grass mound stand at the left where the photograph has open road
+7. The urns' crowns are clean scrolls instead of heavy drooping forms
+8. The canopy's bars are thick and white; the photograph's are thin and dark
+9. The palace behind has a balustrade and a long clean roof without the chimneys
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Glass canopy and lantern | fail | fail | the lantern is almost out of the frame |
+| Column of spirals and door | fail | fail | the near column is missing from the crop |
+| Hall front with its medallion | fail | fail | an empty oval on a burnt wall |
+| Row of great urns | fail | fail | crowns like bent strips |
+| Mosaic front across the road | fail | fail | pale and gold where the photograph is dark |
+| Road, kerb and chains | fail | fail | the chained posts are out of the crop, the ground is smeared |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2.5
+
+1. A grey veil lies over sky and road, and hall and kiosk stand in even grey shade. The plate has sunlit white walls under great clouds
+2. A large blank pale window fills the right edge, where the plate has a glazed door in shadow
+3. The medallion on the hall is an empty grey oval
+4. The shells of the diamond pavilion look like clay discs
+5. Ribs and scrolls of the urns are regular as if turned by machine
+6. The two slim posts with their chain are missing in the road, and a bicycle stands where the plate has none
+
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2.5 · beauty 2.5
+
+1. A large blank window fills the pavilion at the right, which stands too far into the picture and hides the door and steps of the hall
+2. The road lies in a wide, hard-edged shade, three times too dark. The photograph has pale, sunlit ground and a pointed shadow
+3. The medallion is an empty disc, and the flutes are tiles of brick
+4. The spirals of the column are closed rings, and the shell wall looks like discs of clay
+5. The panels of the lantern's dome are blank grey
+6. The two slim posts with their chain are missing, and the terrace opposite has no parasols
+
+**Next:** A large blank window fills the pavilion at the right. It stands too far into the picture and hides the door and steps of the hall.
 
 ## A45415
 
@@ -497,48 +713,6 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** The crown of the tree at the left swings too far right and covers the tower.
 
-## A45506
-
-**Studium Louvre · Entrance side** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45506.webp" width="300" alt="Photograph A45506"> | <img src="../../critique/pictures/A45506/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45506/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45506/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45506/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45506/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45506/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45506/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 62 | 62 | 64 | 64 | 68 | 69 |  |
-
-**release 8, first look: 2 of 4 off**
-
-1. Both sides of the pavilion: the photograph has a richly patterned building with steps at left, and a low grey wall, two big white jars, steps and shrubs at right. The scene has a large tree at left and a long plain arcade of dark windows at right.
-2. Corner showcases and entrance: the photograph shows the cases closed by plain white blinds, and one dark door beside a pale arched opening. The scene has open cases with crude faceless dummies, and two blue doors split by a gold post.
-3. Upper terrace and flowers: the photograph has tangled white chairs, tall shrubs and loose mixed flowers against a deep interior with arches. The scene has a flat black back wall and one even, bright green strip, and the flower balls in the urns are orange-gold beads rather than pale, carved blooms.
-
-**release 15, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The door is a flat screen of two opaque grey panes with a smeared gold strip and two white sticks. The plate has a deep shaded porch with a pale rough pier, one glazed blue door with things visible inside, and a tall opening with cut corners in its right wall.
-2. The fruit on the urns is a mustard dome with buttons, and the bowls are faceted in bands. The plate has pale crowded fruit and flowers, deeply cut, hanging over a smooth bowl.
-3. The balcony has a low strip of ivy-like leaves with a few red dots. The plate has a deep loose bank of pink and white bloom, a dark red band along the bottom and taller shrubs; the window boxes are mounds of pink.
-4. A row of about eight thin chairs stands on the near edge of the lawn in the plate and curves into a packed group at the right. We have straight rows behind the lawn and stray chairs on the road and the grass.
-5. The wall between the windows is cut into strips by black slots, and reliefs over the windows are blurred stumps, the same one twice. The plate has a broad plain white pier with fine stepped mouldings.
-6. The metal panels are swollen mustard scrolls with a lump in the middle; the plate has thin crisp pale scrollwork round a finely modelled basket.
-7. The lawn is smooth green paint with loose dark tufts; the plate has close worn turf. A sliver of lime green lies on the road side of the kerb.
-8. The eave is a wide pale blue board and the lantern grilles are flat printed tiles. The plate has a thin edge of tile ends with rafters under it, and open tracery.
-9. The upper floor is one near-black wall; the plate shows arches, pale panels and bent-frame chairs in depth.
-10. The glass has no reflections, and close up see-through rectangles and dotted lines cross the window bars.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Name over the door | fail | fail | A flat opaque screen for a deep porch. |
-| Balcony with its flowers | fail | fail | A green strip with almost no bloom. |
-| Giant baskets of fruit | fail | fail | Buttons on a mustard dome. |
-| Roof and lantern | fail | fail | Printed tiles for open tracery. |
-| Windows and evergreens | fail | fail | A white wall sliced by black slots. |
-| Rows of chairs | fail | fail | The front row is missing. |
-| Lawn, bicycle and neighbours | fail | fail | Hard brown dashes for soft relief on the neighbour. |
-
-**Next:** The scrolled metal panels are thicker than the thin, crisp ones of the photograph.
-
 ## A47970
 
 **Goldscheider · La Stèle and L’Évolution** · matters 4 of 5
@@ -597,6 +771,242 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | Gate and glass wall | fail | fail | opaque grey panels |
 
 **Next:** The glass wall is opaque. The photograph has clouds over a dark, deep room.
+
+## A45504S
+
+**The avenue from its south end** · matters 5 of 5
+
+| Photograph | release 13 | release 15 | release 16 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> | <img src="../../critique/pictures/A45504S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45504S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45504S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 29 | 29 | 30 |
+
+**release 12, first look: 3 of 4 off**
+
+1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
+2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
+3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
+4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
+2. The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.
+3. The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.
+4. The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.
+5. The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.
+6. The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Dome and corner pavilion | fail | fail | A blank wall with drawn joints where the glazed corner door should be |
+| Wine tower and stepped gallery | fail | fail | A smooth green barrel roof in place of two tiers of windows |
+| Lamp and evergreens | fail | fail | Black cores inside sparse oversized leaves |
+| Stacked chairs and gravel | fail | fail | No chairs or tables at all |
+| Giant urns and the Grand Palais | fail | fail | Fused lobes like melted wax; bare dark cones without leaves |
+| East side of the avenue | fail | fail | A tall white front and a blank slab hide the low pavilion |
+| Road | fail | fail | A blurred sheet with a few faint lines |
+| Dome, a few steps away | fail |  | The dark letters look like stickers on cardboard |
+| Road, a few steps away | fail |  | A patch of fine stripes on the edge of the shadow |
+
+**release 26, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The near lamp stands too far left and cuts the stepped gallery and the sign of the domed pavilion
+2. The domed pavilion has a blank block panel where the photograph has a deep glazed doorway, heavy dark letters instead of faint pale relief, a beaded cornice, and no seam round its dome
+3. The forecourt is empty, smeared ground; the photograph has gravel, chairs, a stack of chairs, trellis and shrubs at the left
+4. The cones along the lawn are cloned, one a glaring green
+5. Walls beside the urns and on the east side are blank
+6. The road is blurred like paint with tracks too faint and too regular
+
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Sunlit and shaded walls are nearly the same tan, and no plaster comes near white; the photograph has white fronts
+2. The sky is flat and lavender, where 26 had modelled cloud
+3. The dome is smooth as wax, with ribs like rubber piping
+4. The road is one even speckle with faint tracks; the photograph shows worn, streaked gravel
+5. The cones along the lawn are clipped copies of each other, and the edge of the grass is saw-toothed
+6. The stacked chairs are too neat and barely touch the ground
+7. The tops of the far urns are blocky, and the Grand Palais is a grey silhouette
+8. Heavy black panels beside the sign, and a tower at the right edge, which the photograph does not show
+
+**release 35, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The stepped gallery behind the dome is murky grey. The plate has it brilliant white
+2. The dome is smooth and swollen with ribs like tubes. The plate has a stained shell with thin, sharp ribs
+3. The road has faint tracks. The plate has strong, curving wheel marks
+4. The shaded fronts on the east side are far too pale
+5. The chairs stand like a tidy fence
+6. The lettering is bold and dark, where the plate has it faint, and the white trellis is missing
+
+**Next:** The stepped gallery behind the dome is grey. The photograph has it brilliant white.
+
+## A45520S
+
+**Nymphéas garden · On the axis** · matters 4 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45520S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45520S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45520S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45520S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 34 | 34 | 34 | 34 | 34 |
+
+**release 11, first look: 2.5 of 4 off**
+
+1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
+2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
+3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
+2. The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.
+3. The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.
+4. The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.
+5. The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.
+6. A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left arch and its bronze | fail | fail | A bulb head with a snout, turned the wrong way, and crates hanging inside the arch |
+| Giant urn with figures | fail | fail | Seams, dents, beads and flutes that the plate does not show |
+| Right arches | fail | fail | Marble like rusty sheet metal |
+| Beds and plants | fail | fail | Bare poles with leaf chips floating round them |
+| Low marble wall | fail | fail | Blurred brown fog under a black rubber-like band |
+| Forecourt behind | fail | fail | A toy-like green fountain in place of the lettered tablet and its flowers |
+| Ground | fail | fail | A granite kerb and grey streaked road that are not in the plate |
+| Right arches, a few steps away | fail |  | A white jagged star on the platform like a drawing fault |
+| Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. Bronzes are wax figures with beaks; the plate has crouching figures with bowed heads
+2. Low wall and arches are blurred smudges without sharp pale veins or joints
+3. Urn is dented padding with scrolls where the plate has bowed figures
+4. Plain green fountain stands where the plate has an inscribed block with a flower bowl
+5. Road has hard-edged grey patches like peeling paint
+6. Blue globes in the arches are missing
+
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The bronzes on the arches are melted wax with a beak for a face, no eyes or fingers, and upright, oversized heads; the photograph's figures bend forward
+2. The insides of the arches are pale and blank like plywood; the photograph's are reddish stone, and the veins outside are one squiggle repeated
+3. The panels of the urns are soft dents, with heavy vertical grooves, and the scrolls are plain slabs
+4. The shrubs are thin and dark with bare canes; the photograph has a flowery mass
+5. The ground is smooth, streaky and empty, with a flat grey band of shadow across it
+6. The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers
+
+**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The bronzes are matt clay without a glint of metal; the left head should be rounder, and the large right one should bow in profile instead of facing us
+2. The bowl of flowers in the middle has moved left against a pier
+3. The toothed edges of the pavilion's piers are too coarse; A45505 shows them fine and sharp
+4. The insides of the arches are flat beige; the photograph's are reddish stone
+5. The scrolls on the urns look stamped and fade out on some panels, and the crown is thin curled slabs
+6. The veins in the marble are identical worms, the kerb is blank and the canes are bare
+7. The ENTRÉE lettering can hardly be read; the trees should be tall and narrow, not round
+
+**release 27, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The marble is a print: veins like squiggles, too white and evenly scattered, with no joints between slabs, and the inner arches are flat and pale
+2. The bronzes are clay-like without crisp eyes or fingers
+3. The ground is smooth and blank under a broad dead shadow with a sawtooth edge
+4. The scrolls and lid of the urns are smooth as plaster and the neck rings a mechanical grid
+5. The lettering of the entrance slab is almost invisible and the chains are too heavy
+6. The beds are separate clumps of small repeated leaves with few blooms
+
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Sunlit and shaded stone are nearly the same beige, under a flat mauve-grey sky
+2. The undersides of the arches glow orange and look like wood
+3. The ground is coarse, even grit like a carpet
+4. The veins of the marble are repeated worms, without joints
+5. The bushes stand thin and apart, with the wall showing between them; the photograph has one dense row
+6. The flutes and scrolls of the urns are ruler-even and look printed
+7. The bronze children are waxy
+8. The skyline behind is a hard cut-out
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The children on the arches are waxy and sit upright, with hair like helmets. On the plate the left one leans on an arm
+2. The veins of the marble repeat like printed worms
+3. The urns are ruler-smooth with strong scrolls, where the plate shows their drums nearly plain
+4. The white blooms are too large and look pasted on, and there are bare gaps between the bushes
+5. The ground is smeared
+
+**Next:** The children on the arches sit upright and look like wax. In the photograph the left one leans on an arm.
+
+## A45522S
+
+**The east row from the avenue** · matters 5 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> | <img src="../../critique/pictures/A45522S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45522S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45522S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45522S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 41 | 41 | 37 | 39 |
+
+**release 11, first look: 2 of 4 off**
+
+1. One of our lamp posts stands in front of Mulhouse. The photograph has it farther on, by the Collectionneur.
+2. The gable of Mulhouse towards the avenue is glass and blue timber in the photograph. The scene shows mostly roof there.
+3. The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.
+2. The Lyon pavilion is a few plain dull boxes. The plate has a bright, finely stepped front with a huge dark recessed portal, pale panels inside it and many small ledges.
+3. The garden strip: loose trees with black cores, a thin hedge on stalks and a loud red border on bare paving. The plate has dense clipped hedges, tall solid cones, low mixed borders with grass edges, a statue and an urn.
+4. About seven folding chairs on a sandy edge and pale gravel with many wheel tracks are missing. Ours has a heavy even kerb and a smooth blurred grey road.
+5. The urn figures are melted lumps on narrow seamed barrels; the plate has seated bodies on wide smooth bowls. The Grand Palais dome reads as sheet metal, and the dark sculpted block beside it is missing.
+6. The tower caps are low faceted lids over a band of speckled scallops. The plate has eight-sided drums with rounded domes over one crisp cornice.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tiled roof of Mulhouse | fail | fail | A blank building and a lamp where the roof should run on; tiles like confetti |
+| Wine tower | fail | fail | A speckled band of scallops under faceted lids |
+| Stepped pavilion of Lyon | fail | fail | No portal, only blank wall |
+| Lamps | fail | fail | The lamp is not where the plate has it |
+| Hedges and pointed evergreens | fail | fail | A dark spike with loose sprigs round it, on bare paving |
+| Urns and the Grand Palais | fail | fail | Melted forms on a stub, no body can be read |
+| Chairs and road | fail | fail | No chairs, a heavy kerb and a blurred road |
+| Hedges, a few steps away | fail |  | The tree ends in a clean circle that hovers over the ground |
+| Stepped pavilion, a few steps away | fail |  | The great window is an opaque blue sheet |
+
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The figures on the urns are melted lumps with a stub on top; the photograph has seated bodies
+2. The road is a pale, smeared cream sheet; the photograph shows fine gravel with many wheel tracks
+3. The sky is a dull lilac veil without cloud
+4. The front of Lyon is smooth, blank plaster with ruler-sharp edges, and its great recess barely darkens
+5. The tall cones are smooth, saturated green felt
+6. The flower beds are denser and brighter than in the photograph
+7. The folding chairs are cut off at the lower edge of the picture
+
+**Next:** The figures on the urns are lumps. The photograph has seated bodies on wide smooth bowls.
 
 ## A47222
 
@@ -721,6 +1131,61 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The corner bay window at the left is missing.
 
+## pc-esplanade-day
+
+**Esplanade · From the Invalides roof** · matters 4 of 5
+
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 52 | 52 | 52 | 52 | 52 |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The forecourt of the Invalides is one blurred sandy sheet; the photograph shows cobbles, a distinct roadway, borders and wear
+2. The wine towers' caps are low flat lids; the photograph's are swelling white domes that overhang and are the brightest things there
+3. The hall at the right is a tall blank box; the photograph's has a broad, low, slightly curved roof
+4. The long wall and its wings are one smooth beige; the photograph has a streaked wall between brighter wings
+5. The big guns stand as two long separate pieces on each side; the photograph shows one compact mass each side
+6. The far dome at the right is a pale ghost and stands too far right; in the photograph it is dark and broad, with wooded hills behind
+7. The tall white arch behind the left gate pylon is missing
+8. Borders of the beds are single equal cones; the photograph's are dense planted edges
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Wine towers | fail | fail | Flat beige lids instead of domes |
+| Long wall and its wings | fail | fail | One smooth beige |
+| Inner court and roofs | fail | fail | Roof lights like flat blue-grey sheets |
+| City skyline | fail | fail | A pale narrow ghost for the dome |
+| Invalides forecourt | fail | fail | A blurred sandy sheet instead of cobbles |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. A hard, ruler-straight line of haze cuts across the wine towers: above it their tops turn lilac grey
+2. The cream walls glow under an overcast sky with hardly any shadow, smooth as card
+3. The sky is an empty, smeared lilac, where the photograph has modelled cloud
+4. The Grand Palais is a transparent blue ghost
+5. The forecourt of the Invalides is one blank sheet; the photograph has cobbles and a paved central path
+6. The road is too dark
+7. Lawns are pale and open, where the photograph has dark beds; the big guns stand differently
+8. A pale strip lies on the right horizon
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The forecourt is blank and smooth. The plate has cobbles and a paved strip down the middle
+2. The far roofs and the avenue are as crisp as the near ones. The plate lets the Grand Palais and the city sink back as dim masses
+3. The long axis lies in light almost without shadow, so roofs and houses do not separate
+4. The big guns are doubled, too large and point outward. The plate has one compact gun with its trail on each side
+5. The dome on the skyline is a cut-out blue egg
+
+**Next:** A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
+
 ## A46154
 
 **Le Poète · Fresco by Jean Adler** · matters 4 of 5
@@ -797,120 +1262,6 @@ layout 1 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 
 **Next:** The iron borders over the door are loose horseshoes. The photograph has a dense, joined scroll.
 
-## A45492
-
-**Nymphéas basin · To the Invalides** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45492.webp" width="300" alt="Photograph A45492"> | <img src="../../critique/pictures/A45492/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45492/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45492/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45492/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45492/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45492/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45492/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 57 | 57 | 56 | 57 | 57 | 57 | 60 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Arches and low wall round the pool: the photograph shows reddish brick-like facing covered in fine pale broken veins. The scene has smooth dark brown slabs with blurry blotches, and the near right arch is built of plain boxes.
-2. Left behind the arch: the photograph has a jumble of pale angled roofs and walls, a grey-brown block and a ribbed shell roof. The scene has one big flat red-brown brick box with a blank panel and little else.
-3. Light and distance: the photograph has dark, crisp towers and a dark Invalides dome and roofs. In the scene they fade to pale cream and white, with little contrast, and the road is a blank white sheet.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
-2. Planting round the pool: full, fine-leaved bushes. The scene has sticks with loose square chips, many hanging in the air.
-3. Pool: dark water that mirrors plants and wall, scattered with many small pads. The scene has a flat grey-green sheet without reflections.
-4. The two gilt statues are different figures with hair, bent limbs and drapery. The scene has the same bald, kneeling dummy twice.
-5. Invalides: a great arched bay under a curved slate roof, a richly worked dome, tall chimneys. The scene has a blank pale half-disc, stripes for a dome and no chimneys, all bleached.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left mosaic arch | fail | fail | A smooth bald doll, seen from behind |
-| Right mosaic arch | fail | fail | The same doll, and a chain that ends in mid-air |
-| Pool, lilies and tall plants | fail | fail | Water like painted board |
-| Facing of the low wall | fail | fail | One blurred brown smear, no slabs |
-| Invalides at the end | fail | fail | A blank half-disc stuck before the drum |
-| Wine tower at left | fail | fail | The slanted brick planes and the pier are missing |
-| Lyon roof and tower at right | fail | fail | Scales too large, a dormer that is not in the plate |
-| Arch, a few steps away | fail |  | Boxes show below the curve, the chain holds on to nothing |
-| Pool, a few steps away | fail |  | Flat square leaves, a blank platform |
-
-**river f535e562, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
-
-1. A grey-mauve veil lies over the Invalides, and the gilded ribs, pale drum and clear windows of the old version are lost.
-2. The mosaic arches, the two figures and the plants round the pool still decide the picture, and they are the same in both.
-
-**river 6398cc8e, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The arches and the low wall are a dark, blurred brown. The plate has brick-red mosaic with pale wavy veins and panel joints.
-2. The figures on the arches are bald, smooth and nearly alike. The plate has two different poses, with hair and cut folds.
-3. The tall plants have flat square leaves that float off bare sticks, and the pool is opaque without reflections.
-4. The great central arch of the Invalides is filled with broken diagonal bars that read as scrap.
-5. Two thick black chains hang in each arch, and their ends attach to nothing. The plate shows at most thin slack lines in the right arch.
-6. The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall.
-
-**release 14, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. A tie: better on accuracy for the Invalides, worse on beauty for the light. Paving, ledge and white fronts are bleached and the warm sun against cool shade is weaker.
-2. Wavy streaks lie across the road, and the shadow of the arch and the restaurant edge are saw-toothed.
-3. The arches and low wall are blurred dark brown. The plate has red mosaic in crisp courses with pale wriggling veins.
-4. The figures on the arches are bald wax dolls, and the right one sits in another pose.
-5. The pool is opaque grey. The plate has dark water that mirrors the plants, with many small lily pads.
-6. The tall plants are loose diamond cards on sticks.
-7. The filling of the great arch of the Invalides reads as scrap, and the chains end in mid-air.
-
-**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The arches and the low wall are blurred brown smears, nearly black in the main view. The plate has red-brown mosaic with crisp pale veins and slab joints. They fill the foreground.
-2. The figures on the arches are bald wax dolls without faces, hair or fingers; in the plate the right one sits with drawn-up legs, turned away and leaning on an arm.
-3. The climbing plants are loose flat diamonds on sticks and the pool is opaque grey without reflections, with dark triangles on it.
-4. The wine towers and the Invalides are bleached and flat in the distance; the plate has dark window bands and a dark ribbed dome. Broken letter-like shapes fill the great arch.
-5. The road is a bare cream sheet.
-6. Heavy double chains hang in the left arch with one end in the air; the plate has only thin lines in the right one.
-7. The near right lamp stands too far right and cuts across the tiled roof.
-8. The arch steps carry jutting dark boxes with scattered triangles, and the steps below are yellow like wood.
-
-**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. Arches and low wall are one blurred chocolate brown; the plate has red-brown marble with crisp pale squiggles and panel joints
-2. Bald wax figures in the wrong poses; the right one sits with its legs to one side and has hair
-3. Shrubs are too wide and merged and hide the pool; the plate has separate upright staked clumps with water between
-4. Pool water is opaque grey without reflections
-5. Thick black double chains; the plate has thin ones
-
-**release 25, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2 · light 2 · beauty 2
-
-1. The figures on the arches are bald wax without face, hair or fingers, and in the wrong pose: the photograph's right one sits with an arm out and legs to the side
-2. A stepped arch cuts in at the left edge where the photograph has only a dark sliver, and the near left lamp stands too far left of the wine tower
-3. The marble looks printed: veins like scattered worms, no slab joints or chips, a spotless ledge
-4. Bare canes stand well above tidy, repeated bushes round the pool
-5. The studs on the arches are rows of identical buttons in place of mosaic
-6. The dome of the Invalides is smooth and simplified, and the obelisk is pale and glassy
-
-**release 27, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 1 · materials 3 · planting 1.5 · light 2 · beauty 1.5
-
-1. The marble is a printed squiggle that runs unbroken over the arch, with no joints between blocks
-2. Paving, steps and road are flat cream without grain
-3. A full stepped pier stands at the front left where the photograph shows only a dark edge
-4. The back row of plants is near-identical blocks, and the canes that stand among the photograph's roses are nearly gone
-5. The near lamp at the left stands well left of its place
-6. The Invalides is a flat brown-grey front with pasted windows, and Lyon's roof scales repeat
-
-**Next:** The marble runs on over the arch without joints between its blocks.
-
 ## A45551
 
 **Studium Louvre · South-east front** · matters 4 of 5
@@ -950,7 +1301,66 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 | Near the corner window | fail |  | A figure with a blank face, and dotted curtains. |
 | Near the lawn | fail |  | A flat green sheet pokes through the kerb. |
 
-**Next:** The windows are plainer than here, because the blinds are down.
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The show windows are closed with flat cream blinds; the photograph has dark glass with a column, curtains and dressed figures
+2. The fruit on the urns reads as separate striped gourds
+3. A great urn and its pier cut off the left edge of the picture, with a round shadow on the road; the photograph shows a street lamp there
+4. The tiled front at the left is paler than before and its corner post has faded to grey
+5. The roof edge has large bright regular tile ends like a comb; the photograph a thin wavering line
+6. The road is a stretched blur without grit
+7. Chairs stand in one even row
+8. A bicycle, vase shelves in the entrance and a pale mass at the left that the photograph does not show; the door has lost its slanted handles
+
+**release 30, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 3
+
+1. Too bright all over: road and sky burn to white paper
+2. The show windows are closed with flat cream blinds that glow like a lightbox
+3. The tiled building is grey-white where the photograph is ochre
+4. The terrace behind the urns is a black void
+5. The urns' fruit are loose balls and its shrubs clean cones
+6. A bicycle and a pale mass at the left are not in the photograph
+
+**release 31, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The road is blue-white like snow and the stone facing it stays cold grey; the photograph has warm cream in both
+2. The terrace behind the urns is a dead black void, and the lantern nearly black under its eaves
+3. The corner windows are closed with glowing cream blinds where the photograph has deep glass
+4. The urns' fruit is loose, waxy pumpkins, not one tight dome
+5. The tiled building is chalky grey where the photograph is ochre
+6. The road is smeared, the kerb blue-grey
+
+**light neutral film on 31, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2
+
+1. The terrace behind the urns is a flat black wall, where the photograph shows a deep room with piers, openings and a blue railing
+2. The lantern's grilles and the eaves sink to black
+3. The corner windows are closed with cream blinds
+4. The urns' fruit is loose gourds, not one tight dome
+5. The front chairs are a sparse, even row, the photograph has a crowded line
+6. The brick of the tiled building is too pale
+
+**release 34, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The road burns to a white sheet like snow, while the front stays dull grey. The plate has warm cream in both
+2. The stone is streaky grey concrete, where the plate has pale plaster
+3. The fruit on the urns is stamped as identical spirals
+4. The rafters and gutter are strong teal. The plate's are a muted grey green
+5. The arch behind the terrace is doubtful, and the wording on the boards sits on nearly plain ground
+6. The door is a cabinet of toy vases, where the plate has glazed leaves with crossed bars
+7. The tiled building is bleached, with flat black doors
+8. The chairs are clones and hardly touch the ground
+
+**Next:** The road is white like snow, and the front a dull, streaky grey. The photograph has warm cream in both.
 
 ## A45494
 
@@ -1085,6 +1495,182 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 8. Gate posts by the steps and the oval plant labels are missing
 
 **Next:** The child is a clay doll with a mitten hand. In the photograph it is slimmer and leans more.
+
+## A47065X
+
+**Sèvres · The garden and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
+| Outline score |  |
+
+**release 29, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed
+2. The pool rim is smeared violet-blue without joints; the photograph has small separate blue-green glazed tiles and a pale stone strip inside
+3. A leafy bush, a blue jar and a third urn fill the left edge where the photograph is open
+4. The urns' crown is a squat stepped pyramid of scrolls; the photograph has a tall central stem, two high upright lobes and small low outer ones. The ribs below shimmer
+5. The hall front: a puffy figure on a brown hole in a heavy frame instead of shallow crisp relief on the wall's own stone; the round fluted columns beside the door are a flat striped wall; the vase in the doorway is missing
+6. The ground is marble crazy paving with patches; the photograph has pale even gravel
+7. The fountain's basin is a small bowl under flowers; the photograph has a broad straight-sided green trough
+8. At the right a stepped pier with a sagging roll stands for a low curved jointed bench; the flagpole is missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tower with belvederes | fail | fail | the cornices break into dotted white lines |
+| Great urns on their piers | fail | fail | the crown is a squat stepped pyramid |
+| Clipped balls and yew cones | fail | fail | comb-like brown bars on the kerb, flat leaves in the corner |
+| Pool rim of blue tiles | fail | fail | smeared streaks without joints |
+| Fountain and red flowers | fail | fail | small round bowl; thick wire outlines for faint incised figures |
+| Hall front, medallion and vase | fail | fail | a soap-like figure in a heavy oval frame |
+
+**release 35, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. The medallion is a melted figure on brown ground, and the stone beast like soap
+2. The urns are embossed evenly all over, and their scrolls are heavy. The plate shows them nearly plain
+3. The figures on the fountain are drawn like wire
+4. Brown stains like the teeth of a comb run down the kerb, and the piers have saw-toothed edges
+5. The paving is a crazy pattern where the plate shows plain pale ground
+6. A bush and a large blue jar stand near at the left, and the flagpole is missing
+
+**Next:** The wine tower stands about 3 m too far to one side and is about 2.5 m too low.
+
+## A47088S
+
+**Sèvres · The west hall across a pool** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 3
+
+1. The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
+2. The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints
+3. The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening
+4. The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip
+5. A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back
+6. The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border
+7. The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower
+8. The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Medallion and blue vase | fail | fail | a dough figure with spike hands |
+| Fluted wall and doorway | fail | fail | broad blurred ribs without tiles |
+| Water, lilies and reflections | fail | fail | an opaque grey sheet, no lilies or reflections |
+| Blue tiled rim | fail | fail | a torn dark patch with a ruler-straight edge |
+| Clipped balls and yew cone | fail | fail | a smooth round-topped mass |
+| Stone snail and carved shell | fail | fail | large clean polygon paving |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The pale hall, its medallion, pots and clipped balls are about two stops too dark and brown; in the photograph the walls are white in soft light
+2. The water is dead and mirrors only one hard-cut dark patch; the photograph mirrors pedestal, hedge and fluted wall
+3. The lilies are flat pads that look pasted on, over thin floating rectangles
+4. The fluted walls are broad, smooth ribs; the photograph has narrow flutes of small tiles
+5. The medallion is a waxy figure with slit marks
+6. The tiles of the rim are glossy, all alike, their pattern stretched and repeated
+7. Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse
+8. A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border
+
+**release 36, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. The mirror in the pool breaks into hard cut-out steps, and the flutes in it wiggle
+2. The boy of the air is a smooth doll without feet, with outlines too black. The plate has shallow carving
+3. The wall has a few broad lobes where the plate has narrow flutes of small tiles
+4. The tiles of the rim are smeared and stretched
+5. A second shell and a curved stone stand in front, which the plate has not, and the brown band of paving by the pedestal is missing
+
+**Next:** The mirror in the pool breaks into hard steps.
+
+## A47957S
+
+**The avenue in November** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47957S.webp" width="300" alt="Photograph A47957S"> | <img src="../../critique/pictures/A47957S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47957S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47957S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47957S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47957S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47957S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47957S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 49 | 49 | 46 | 46 | 45 | 45 |  |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The whole near-left garden is missing or misplaced. The photograph has a deep bed of red flowers, a low hedge, grass and chairs in front of the wall; the scene has bare paving, then a narrow bed with dark bushes hiding the row of urns.
+2. The carving on the wall is badly wrong. The photograph shows a broad, shallow basket of flowers and fruit in low relief; the scene shows a narrow, thick lump with stretched ridges, sticking far out.
+3. The road is dry, pale and blank. In the photograph it is wet and dark, with patchy sheen, tyre tracks and reflections of the lamps and buildings. *Does not count: the wet road. Tyre tracks still count.*
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 2.5
+
+1. Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
+2. Carved relief on the wall: a wide, shallow, finely worked shield that grows out of the wall. The scene has a swollen lump of tubes and spikes on a pasted slab.
+3. Row of urns: seven different vessels in clear view. The scene hides the middle of the row behind a wide conifer with a black core, and the urns are faceted.
+4. Road: worn, with fine wheel tracks, patches and grain. The scene has a smooth beige fog over more than a third of the picture.
+5. Far end: one long high wall with figures on top at right. The scene has a low pavilion with windows, and bright orange statues on the bridge.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Carved arms on the wall | fail | fail | Foam rolls and torn dough, sides pulled into ribs |
+| Wine tower and pergola roof | fail | fail | Pergola is a comb of loose sticks |
+| Row of urns | fail | fail | A conifer hides the row |
+| Flower bed and kerb | fail | fail | The bed is missing |
+| Lamps down the avenue | fail | fail | Conifers show a black spike inside |
+| Far end | fail | fail | Another building at right |
+| Road | fail | fail | Could be a studio floor |
+| Relief, a few steps away | fail |  | No arm, hand or leaf can be named |
+| Urns, a few steps away | fail |  | Black core in the conifer |
+| Flower bed, a few steps away | fail |  | No bed at all |
+
+**release 29, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The carved arms over Lyon's door are melted wax with comb-like stripes; the photograph has sharp cut fingers and spikes
+2. Shadows on the road end in jagged stair steps
+3. The urns along the wall are too round and smooth; the photograph's are flatter, wide-brimmed dishes
+4. The road is a smeared, even sheet
+5. The figures on the far great urns are blunt stumps
+6. Conifers are cones studded with leaves, two of them an artificial green
+7. Kerb and box edging are ruler-straight, and the small post in the grass is missing
+8. The bridge's gilded groups are bright gold where the photograph shows them dark
+
+**release 30, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Sunlight reads cold: grey road, chalk-white tower, where the photograph is warm cream
+2. The carved arms are smooth clay with combed streaks on the lower edge
+3. Shadows on the road end in stair steps
+4. The tower's panes are blank white
+5. The kerb is ruler-straight; the photograph's is broken and irregular
+6. The post in the flower bed is missing, and the chairs have hoops where the photograph has slats
+
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · beauty 1.5
+
+1. The relief with the raised arms is melted wax with combed stretch marks on its lower left edge
+2. Windows of the wine tower read as blank white boards
+3. The road is smeared noise, a little muddy, and the shadow across it has a sawtooth edge
+4. The urns are perfect lathe work; the crowns of the far ones are blunt lumps
+5. The kerb is too long and straight, its stains regular stripes; the photograph has uneven pale stones
+6. Hedges and cone trees are dusty and pale, where the photograph's cone trees are dark and narrow
+7. Round-backed metal chairs stand where the photograph has slatted ones, and the small post in the front bed is missing
+
+**Next:** The road is smeared and a little muddy, without grain.
 
 ## A47971S
 
@@ -1238,39 +1824,98 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3.5 · light 2 · beauty
 
 **Next:** Tall forked trees fill the left of the photograph. Here there is sky and a red roof.
 
-## A46160
+## A45406S
 
-**Foreign gallery · Joseph Bernard’s dancers** · matters 3 of 5
+**Garden of Moser et fils** · matters 3 of 5
 
 | Photograph |  |
 |---||
-| <img src="../../public/photos/thumbs/A46160.webp" width="300" alt="Photograph A46160"> |  |
+| <img src="../../public/photos/thumbs/A45406S.webp" width="300" alt="Photograph A45406S"> |  |
 | Outline score |  |
 
-**galleries 60e7e5e8, round 1: 3 of 4 off**
+**release 35, round 1: 3 of 4 off**
 
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 3 · light 2.5 · beauty 2
 
-1. The row of shop fronts repeats one bay of streaky white boards with black-barred lights above; the photograph has veined marble surrounds and pale lights, and one glazed door standing open
-2. The gallery ends in a blank wall; the photograph opens to a bright view
-3. The dancers are soft as soap: legs and cloth melt into the ground and the faces are blank swellings, where the photograph has crisp cut folds and deep shadows
-4. The lamps on the fence are flared bells with a dome; the photograph has a globe on a straight drum. The rails stop at different heights with loose ends, and the panels on the posts are bold cobbles instead of fine shallow veins
-5. The hedge is loose spiky sprigs with a few dots of flowers; the photograph has a dense clipped dark block with a full pale mass of flowers, and a tall dense cone behind the second post
-6. The door has pale milky panes and heavy black crosses; in the photograph it is dark with thin glinting bars, above a white grille that is missing
-7. The floor has large diagonal slabs with smeared streaks, the near post blurs below its second band with a visible seam, and a sawtooth of light runs along the beams at the right
+1. The gilded child on its plinth, the first thing one sees in the plate, is missing
+2. The air is missing: the plate has a misty, backlit depth with great dark trunks, ours an even green ceiling with white holes
+3. The far axis ends in an empty court. The plate has a pale, stepped pillar there
+4. The water plants in front are flat, folded polygons, and the pebble picture is a blocky scatter
+5. The bank is made of even round pompoms in strong red and purple. The plate has merged drifts, mostly pale lilac and white
+6. The conifers are sparse turquoise tiers on bare stems. The plate has dense, nearly black ones
 
 | Up close | Real | Accurate | Worst detail |
 |---|---|---|---|
-| 01 | fail | fail | legs and cloth melt into the ground |
-| 02 | fail | fail | faint, soapy relief |
-| 03 | fail | fail | bell-shaped lamps, loose rail ends |
-| 04 | fail | fail | smooth cream plaster |
-| 05 | fail | fail | smeared veins with a seam |
-| 06 | fail | fail | milky panes, heavy crosses |
-| 07 | fail | fail | one bay repeated, blank end wall |
-| 08 | fail | fail | spiky sprigs instead of a clipped hedge |
+| Rhododendrons on the bank | fail | fail | even round pompoms with dark leaf between them |
+| Great jars and stone slabs | fail | fail | big flat round leaves in a loose cloud above the jars |
+| Pool, its plants and the rim | fail | fail | leaves like folded paper |
+| Pebble round | fail | fail | a blocky, pixelated scatter with oversized studs |
+| Trees in the mist and the far axis | fail | fail | no mist, no pillar, an even green ceiling |
+| Firs, grass and trunks on the right | fail | fail | sparse turquoise tiers on bare stems |
 
-**Next:** The hands of the seated man at the right and the faces of the pair behind him are hard to read.
+**Next:** The gilded child.
+
+## A45409S
+
+**Garden of the birds · Ville de Paris** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45409S.webp" width="300" alt="Photograph A45409S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 3
+
+1. The pavilion stands in one dead, dark grey, without blocks, grain or light thrown up from the bright path. The plate has pale, warm, mottled stone
+2. The leafy bough that veils the front at the upper left is missing
+3. The trees behind are bright and open, with a big bare trunk. The plate has a dense, nearly black wall of leaves
+4. The parapet is a tall blank band with box-like blocks. The plate has a low one in steps
+5. The grille of the doors follows another design, and the glass is a flat brown black without depth
+6. The tiled wall is dark brown brick with a plank fence beside it. The plate has pale cream tile with broad grey-blue bands
+7. The gilt cages look like mustard plastic, and their mesh is stretched into slats
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tall openings with their grilles | fail | fail | flat dead grey walls and blurred marble |
+| Pillars and door | fail | fail | a grille of another design before flat dark glass |
+| Gilt cages | fail | fail | mustard plastic with razor edges |
+| Beds, brick edges and path | fail | fail | one even speckle of gravel, equal clean blocks |
+| Yellow marble, tiles and roof edge | fail | fail | two gilt plaques overlap at the corner |
+
+**Next:** The pavilion stands about 0.7 m too high beside the cages. The garden was a terrace above the forecourt, ours is level.
+
+## A45711S
+
+**Morancé and Corcellet · the front** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45711S.webp" width="300" alt="Photograph A45711S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The right side is open sky, a thin tree, a pale building and flowers. The plate has a continuous, dark wall of chestnuts
+2. The roughcast is one grey tone with even pimples. The plate has a coarse, directional throw with pale and dark patches
+3. The front and the ground are evenly dim. On the plate bright sun lies in patches on the wall and the forecourt
+4. A bough covers the second gable at the left, and a spray of leaves hangs before the front without a twig
+5. The gates have open diamonds with single rosettes. The plate has denser, interlaced loops
+6. The bay trees are perfect balls, and the lattice under the windows has too many bars
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Large fresco and scallops | fail | fail | one grey tone with even pimples, thin scallops |
+| Rose of glass and arch | fail | fail | dull shallow dishes, a smooth vault |
+| Iron gates and doorway | fail | fail | open diamonds instead of interlaced loops |
+| Left window, small fresco and trellis | fail | fail | perfect balls of tiny leaves |
+| Right window, trees and cafe seats | fail | fail | a pale building where the plate has dark leaves |
+| Ground and shadows | fail | fail | a smeared ground and a ruler-straight kerb |
+
+**Next:** On the right a dense wall of trees closes the photograph. Ours lets the garden of Moser and the sky through.
 
 ## A46172S
 
@@ -1304,6 +1949,38 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The bronzes of craftsmen in the niches are missing. Ours had been made up and were taken out.
 
+## A46179S
+
+**Les Jardins · Painting in the court walk** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46179S.webp" width="300" alt="Photograph A46179S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · light 2.5 · beauty 2
+
+1. The three dark bronzes in the pier niches are missing, their pedestals stand empty; in the photograph they give the pale gallery its rhythm
+2. The ceiling panels are flat yellow like varnished board against grey beams; the photograph is one pale plaster throughout
+3. The lace on the piers is carved too deep and melted, like pressed wax; the photograph shows only the faintest relief there
+4. The cornice is swollen, scaly lumps like cobbles, where the photograph has thin, crisp, branching leaves
+5. The rail is a near-black tube without a highlight; the photograph's is brown-grey metal with a long one
+6. The floor is smooth with ruled joints and the wall under the paintings an even speckle; the photograph has gritty ground and stained, uneven blocks
+7. The far painting sinks in brown murk, whites have gone beige
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | cobble-like cornice |
+| 02 | fail | fail | black rail without a highlight |
+| 03 | fail | fail | far painting in brown murk |
+| 04 | fail | fail | no bronze, waxy lozenges |
+| 05 | fail | fail | flat yellow panels, grey beams |
+| 06 | fail | fail | ruled floor joints |
+
+**Next:** The bronze craftsmen in the niches are missing. In the photograph they give the pale walk its dark accents.
+
 ## A46205
 
 **Horticulture** · matters 3 of 5
@@ -1335,34 +2012,36 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · be
 
 **Next:** The carved frame of the porch is lumpy, where the photograph has crisp, continuous scrolling leaves.
 
-## A46211S
+## A47657S
 
-**Roubaix-Tourcoing · Gallery side** · matters 3 of 5
+**Ville de Paris · portal and fountain** · matters 3 of 5
 
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46211S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46211S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46211S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46211S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 58 | 58 | 43 | 44 |  |
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47657S.webp" width="300" alt="Photograph A47657S"> |  |
+| Outline score |  |
 
-**release 20, round 1: 3 of 4 off**
+**release 35, round 1: 3 of 4 off**
 
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 2.5
 
-1. Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
-2. Doorway is a dark tunnel with the doors half hidden; in the plate broad doors fill a shallow recess, with ENTREE DE L'AUTRE COTE above
-3. Leaf carving on the gable steps, sign corners and pier heads is a blurred print pasted on boxes, sides blank; the plate has crisp cut leaves on every face
-4. Ironwork in the windows is an out-of-focus picture without relief
-5. Corner stones of the upper block are brown brick strips; the plate has pale toothed quoins and pale eaves
-6. Windows of the Nancy pavilion are a mirrored smear; the plate has dark panes with paper notices
-7. Ground is smooth asphalt with straight verges; the plate has pale gravel and curved tapering beds with dense dark upright hedges
-8. Sign letters are a modern condensed face; the plate has angular ones with dotted capital I and a small raised D
+1. The great vessel in the middle is a blank tan drum. The plate shows carved figures all round it
+2. The crowns cover the cornice, the arms of Paris and both vases. The plate opens a wide window onto the front
+3. The figure reliefs on both wings are missing: an empty wall at the left, an empty frame at the right
+4. The fountain is one flat grey. The plate has bright faces that stand forward at angles, a stained basin and a low curb
+5. The scrolls of the vases are smooth flowers on ribbed hoses, and the tiles too clean
+6. The bark is a stretched streak, and one pale trunk stands where the plate has two dark ones
 
 | Up close | Real | Accurate | Worst detail |
 |---|---|---|---|
-| Brick wall and bands | fail | fail | large pale smooth bricks |
-| Doors and glass | fail | fail | dark tunnel |
+| Marble field with the arms of Paris | fail | fail | leaves bury half the panel, and the arms are a thin outline |
+| Stepped door frame | fail | fail | a blank drum before the door |
+| Left stoneware vase | fail | fail | a plastic flower on a ribbed hose |
+| Gilt vase and fountain | fail | fail | a blank vessel and a flat grey pedestal |
+| Right vase and chestnuts | fail | fail | one pale trunk instead of two dark ones |
+| Hedges, chairs and ground | fail | fail | identical chairs with straight legs on even grey noise |
 
-**Next:** The bricks are smoother than in the photograph, which shows small, rough courses.
+**Next:** The carved figures: round the great vessel in the middle, and on both wings.
 
 ## A47965S
 
@@ -1406,35 +2085,6 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 
 **Next:** The figures on the lawn and beside the door are missing. One has been carved, but it does not look right from every side yet.
 
-## A47973
-
-**Nancy · Ironworkers over the portal** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 77 | 77 | 78 | 77 |  |
-
-**release 20, round 1: 3 of 4 off**
-
-layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
-2. Glass panels behind the columns show other motifs, flat and blurred; the plate has a sunburst, a large flower and a bird with a scaled tail, over white-veined black marble
-3. Light strips on the columns are thick cream bars that hang clear of the shaft; in the plate they are fine lines set into the edges, without plinths
-4. Ironworkers frieze is waxy with shading that looks printed; dark domed plugs stick up over the capitals
-5. Letters over the portal are narrow, heavy and flat; the plate has wide thin cut ones
-6. Door jambs have coarse rows of identical grey spikes; the plate has small dense bright studs, also in the soffit
-7. Shrubs stand behind the fountain where the plate has mottled marble and pale ground
-8. A raised step, blotchy paving and a kerb; the plate has a flush threshold and coarse gravel
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Fountain in the middle | fail | fail | smooth capsules |
-| Glass behind the columns | fail | fail | other motifs |
-
-**Next:** The panels behind the columns show other pictures. The photograph has a sunburst, a large flower and a bird with a scaled tail.
-
 ## A47983
 
 **French gallery · Door of class 7** · matters 3 of 5
@@ -1477,91 +2127,6 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 6. The canopy is a clean slab, the gold letters are too legible, and its shadow does not fall across the wall
 
 **Next:** The five statues, two beside the door and three in the garden, are the subject of the photograph. One has been carved, but it does not look right from every side yet, so all five places are empty.
-
-## A45520S
-
-**Nymphéas garden · On the axis** · matters 4 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45520S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45520S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45520S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45520S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 34 | 34 | 34 | 34 | 34 |
-
-**release 11, first look: 2.5 of 4 off**
-
-1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
-2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
-3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
-2. The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.
-3. The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.
-4. The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.
-5. The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.
-6. A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left arch and its bronze | fail | fail | A bulb head with a snout, turned the wrong way, and crates hanging inside the arch |
-| Giant urn with figures | fail | fail | Seams, dents, beads and flutes that the plate does not show |
-| Right arches | fail | fail | Marble like rusty sheet metal |
-| Beds and plants | fail | fail | Bare poles with leaf chips floating round them |
-| Low marble wall | fail | fail | Blurred brown fog under a black rubber-like band |
-| Forecourt behind | fail | fail | A toy-like green fountain in place of the lettered tablet and its flowers |
-| Ground | fail | fail | A granite kerb and grey streaked road that are not in the plate |
-| Right arches, a few steps away | fail |  | A white jagged star on the platform like a drawing fault |
-| Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
-
-**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. Bronzes are wax figures with beaks; the plate has crouching figures with bowed heads
-2. Low wall and arches are blurred smudges without sharp pale veins or joints
-3. Urn is dented padding with scrolls where the plate has bowed figures
-4. Plain green fountain stands where the plate has an inscribed block with a flower bowl
-5. Road has hard-edged grey patches like peeling paint
-6. Blue globes in the arches are missing
-
-**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The bronzes on the arches are melted wax with a beak for a face, no eyes or fingers, and upright, oversized heads; the photograph's figures bend forward
-2. The insides of the arches are pale and blank like plywood; the photograph's are reddish stone, and the veins outside are one squiggle repeated
-3. The panels of the urns are soft dents, with heavy vertical grooves, and the scrolls are plain slabs
-4. The shrubs are thin and dark with bare canes; the photograph has a flowery mass
-5. The ground is smooth, streaky and empty, with a flat grey band of shadow across it
-6. The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers
-
-**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
-
-1. The bronzes are matt clay without a glint of metal; the left head should be rounder, and the large right one should bow in profile instead of facing us
-2. The bowl of flowers in the middle has moved left against a pier
-3. The toothed edges of the pavilion's piers are too coarse; A45505 shows them fine and sharp
-4. The insides of the arches are flat beige; the photograph's are reddish stone
-5. The scrolls on the urns look stamped and fade out on some panels, and the crown is thin curled slabs
-6. The veins in the marble are identical worms, the kerb is blank and the canes are bare
-7. The ENTRÉE lettering can hardly be read; the trees should be tall and narrow, not round
-
-**release 27, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
-
-1. The marble is a print: veins like squiggles, too white and evenly scattered, with no joints between slabs, and the inner arches are flat and pale
-2. The bronzes are clay-like without crisp eyes or fingers
-3. The ground is smooth and blank under a broad dead shadow with a sawtooth edge
-4. The scrolls and lid of the urns are smooth as plaster and the neck rings a mechanical grid
-5. The lettering of the entrance slab is almost invisible and the chains are too heavy
-6. The beds are separate clumps of small repeated leaves with few blooms
-
-**Next:** The veins of the marble look like scattered squiggles, without joints between the slabs.
 
 ## A45501S
 
@@ -1836,6 +2401,60 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 4. Marble veins are blurred
 
 **Next:** The brown relief looks like melted wax.
+
+## A45506
+
+**Studium Louvre · Entrance side** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45506.webp" width="300" alt="Photograph A45506"> | <img src="../../critique/pictures/A45506/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45506/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45506/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45506/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45506/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45506/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45506/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 62 | 62 | 64 | 64 | 68 | 69 |  |
+
+**release 8, first look: 2 of 4 off**
+
+1. Both sides of the pavilion: the photograph has a richly patterned building with steps at left, and a low grey wall, two big white jars, steps and shrubs at right. The scene has a large tree at left and a long plain arcade of dark windows at right.
+2. Corner showcases and entrance: the photograph shows the cases closed by plain white blinds, and one dark door beside a pale arched opening. The scene has open cases with crude faceless dummies, and two blue doors split by a gold post.
+3. Upper terrace and flowers: the photograph has tangled white chairs, tall shrubs and loose mixed flowers against a deep interior with arches. The scene has a flat black back wall and one even, bright green strip, and the flower balls in the urns are orange-gold beads rather than pale, carved blooms.
+
+**release 15, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The door is a flat screen of two opaque grey panes with a smeared gold strip and two white sticks. The plate has a deep shaded porch with a pale rough pier, one glazed blue door with things visible inside, and a tall opening with cut corners in its right wall.
+2. The fruit on the urns is a mustard dome with buttons, and the bowls are faceted in bands. The plate has pale crowded fruit and flowers, deeply cut, hanging over a smooth bowl.
+3. The balcony has a low strip of ivy-like leaves with a few red dots. The plate has a deep loose bank of pink and white bloom, a dark red band along the bottom and taller shrubs; the window boxes are mounds of pink.
+4. A row of about eight thin chairs stands on the near edge of the lawn in the plate and curves into a packed group at the right. We have straight rows behind the lawn and stray chairs on the road and the grass.
+5. The wall between the windows is cut into strips by black slots, and reliefs over the windows are blurred stumps, the same one twice. The plate has a broad plain white pier with fine stepped mouldings.
+6. The metal panels are swollen mustard scrolls with a lump in the middle; the plate has thin crisp pale scrollwork round a finely modelled basket.
+7. The lawn is smooth green paint with loose dark tufts; the plate has close worn turf. A sliver of lime green lies on the road side of the kerb.
+8. The eave is a wide pale blue board and the lantern grilles are flat printed tiles. The plate has a thin edge of tile ends with rafters under it, and open tracery.
+9. The upper floor is one near-black wall; the plate shows arches, pale panels and bent-frame chairs in depth.
+10. The glass has no reflections, and close up see-through rectangles and dotted lines cross the window bars.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Name over the door | fail | fail | A flat opaque screen for a deep porch. |
+| Balcony with its flowers | fail | fail | A green strip with almost no bloom. |
+| Giant baskets of fruit | fail | fail | Buttons on a mustard dome. |
+| Roof and lantern | fail | fail | Printed tiles for open tracery. |
+| Windows and evergreens | fail | fail | A white wall sliced by black slots. |
+| Rows of chairs | fail | fail | The front row is missing. |
+| Lawn, bicycle and neighbours | fail | fail | Hard brown dashes for soft relief on the neighbour. |
+
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 1.5 · materials 2 · planting 1.5 · light 2 · beauty 1.5
+
+1. The low dome on the lantern is dark grey. The plate has it nearly white
+2. The front is dull grey. In the plate it is white in the sun and far brighter than its shaded sides
+3. The blue of the panels is too strong
+4. White chairs are stacked on the balcony in the plate, and missing here
+5. Dark grooves run beside the windows, and the relief panels above them are missing
+6. The fruit on the urns looks like piped icing
+7. The bicycle is cut off by the edge of the picture, and a red flag stands at the right that the plate has not
+
+**Next:** The scrolled metal panels are thicker than the thin, crisp ones of the photograph.
 
 ## A45578S
 
@@ -2362,75 +2981,63 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · 
 
 **Next:** The face of the gilt relief is harder than in the photograph, its nose too sharp, close up.
 
-## A45595S
+## A46160
 
-**French gallery · Porch in marble** · matters 3 of 5
+**Foreign gallery · Joseph Bernard’s dancers** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45595S.webp" width="300" alt="Photograph A45595S"> | <img src="../../critique/pictures/A45595S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45595S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45595S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45595S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45595S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45595S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45595S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 57 | 57 | 54 | 54 | 64 | 64 | 64 |
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46160.webp" width="300" alt="Photograph A46160"> |  |
+| Outline score |  |
 
-**release 8, first look: 3.5 of 4 off**
+**galleries 60e7e5e8, round 1: 3 of 4 off**
 
-1. The right side is one huge blank grey wall running to the far end. The photograph shows low white buildings set back, separate tall white slabs and open sky.
-2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
-3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 
-**release 15, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. The ground is a glaring, near-white, even sheet that smears with distance. The plate has rough trodden mid-grey gravel with stones, hollows, scuffs and wheel lines, spread against a worn kerb.
-2. The sky burns out: the tower's cap and shaft dissolve into white and leave windows and flower boxes hanging. In the plate the tower stands clear with a dark lattice strip. The walking views have a proper sky.
-3. The pillar marble is near-black with hard white flecks, all sideways, at one size. The plate has red-brown stone with dense fine cloudy veins and bright polished side faces.
-4. The statues are blank balls on bell-shaped bodies, repeated down the porch; the plate has one modelled figure at this spot.
-5. The black and white marble strips have torn white blotches and an empty middle; the plate has large rounded cells linked by white veins the full height. The brown agate panel and the skirting repeat.
-6. The hedge is one bank of large bright leaves. The plate has two dark, tiny-leaved clipped masses with a gap, before tall plain pale walls.
-7. The roof edge is a string of white balls and puffy rolls like icing; the plate has a thin dark ragged line of tiles over one long weathered board.
-8. The dome is smooth on a bleached drum; the plate has one ribbed blue-grey mass. The urn on its pier and the horn on the tower are missing.
-9. The glass is flat grey with no reflections. Ragged light runs along the ceiling beams, and a ghost of the chair slats lies on the gravel close up.
+1. The row of shop fronts repeats one bay of streaky white boards with black-barred lights above; the photograph has veined marble surrounds and pale lights, and one glazed door standing open
+2. The gallery ends in a blank wall; the photograph opens to a bright view
+3. The dancers are soft as soap: legs and cloth melt into the ground and the faces are blank swellings, where the photograph has crisp cut folds and deep shadows
+4. The lamps on the fence are flared bells with a dome; the photograph has a globe on a straight drum. The rails stop at different heights with loose ends, and the panels on the posts are bold cobbles instead of fine shallow veins
+5. The hedge is loose spiky sprigs with a few dots of flowers; the photograph has a dense clipped dark block with a full pale mass of flowers, and a tall dense cone behind the second post
+6. The door has pale milky panes and heavy black crosses; in the photograph it is dark with thin glinting bars, above a white grille that is missing
+7. The floor has large diagonal slabs with smeared streaks, the near post blurs below its second band with a visible seam, and a sawtooth of light runs along the beams at the right
 
 | Up close | Real | Accurate | Worst detail |
 |---|---|---|---|
-| Near pillar of marble | fail | fail | White flecks on near-black, like camouflage. |
-| Pierced frieze under the eaves | fail | fail | White balls along the roof edge. |
-| Paintings in the porch | fail | fail | Black marble that goes blank in the middle. |
-| Far pillars and tiled eaves | fail | fail | The tower dissolves into the sky. |
-| Wine tower and the Invalides | fail | fail | White on white. |
-| Chairs, table and hedge | fail | fail | Large bright leaves and no gap. |
-| Gravel | fail | fail | An even cream sheet like carpet. |
+| 01 | fail | fail | legs and cloth melt into the ground |
+| 02 | fail | fail | faint, soapy relief |
+| 03 | fail | fail | bell-shaped lamps, loose rail ends |
+| 04 | fail | fail | smooth cream plaster |
+| 05 | fail | fail | smeared veins with a seam |
+| 06 | fail | fail | milky panes, heavy crosses |
+| 07 | fail | fail | one bay repeated, blank end wall |
+| 08 | fail | fail | spiky sprigs instead of a clipped hedge |
 
-**Next:** The statues have blank heads and are repeated along the porch. The photograph has one modelled figure here.
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
 
-## A46213S
+layout 1 · shape 2 · art 2.5 · materials 2 · planting 2.5 · light 1.5 · beauty 1.5
 
-**Nancy · Avenue front** · matters 3 of 5
+1. The two leading dancers of the left panel need robes to the knee and bare striding legs, as in the plate
+2. The door has pale glass above and a black void below, where the plate has dark panes and a glazed lower half
+3. The shrub by the wall is loose, where the plate has a dense clipped cone, and the hedge is nearly black
+4. A rail of the gate ends in mid-air
+5. The posts of the fence carry large cartoon pebbles, and the lamps are too dark
+6. The shop fronts repeat one bay
+7. From the garden at the right, sky shows through a gap under the thatched gable, and a dark bar hangs between two roofs
+8. The marble of the first pillar at the right is a blurred print from two metres
 
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46213S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46213S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46213S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46213S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 58 | 58 | 63 | 64 | 64 |
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
 
-**release 20, round 1: 2.5 of 4 off**
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2
 
-layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+1. The door is three blank dark boards. The plate has patterned iron bands, slanting bars and dark glass
+2. The ceiling and the shaded wall are a dead grey, without the light that the sunlit floor should throw up
+3. The dancer's legs on the right panel are smooth tubes that kink at the hip, and the three children are one soft body
+4. The hedge is a pale, even green haze. The plate has a dark, dense block
+5. The caps of the lamps flare like bells. The plate has a globe on a straight drum
+6. The panels in the fence posts look like cobbles, and the shop fronts repeat one bay
 
-1. A large lamp post stands in the bed across the wing and the wine tower; the plate has none there
-2. Inside of the portal is a flat black void; the plate shows a door, a notice, wall ribs and light through an opening
-3. Carved panel is mirrored about its middle and makes blob faces, with a cut line in the border and the plate's black speck printed on it
-4. Discs round the dome are blank; the plate has relief in each
-5. Beds are small scarlet dots with a yellow block behind a tall loose border; the plate heaps coral heads and pale leaves over a low clipped one, with a blue drift and hoops
-6. Road is smeared beige; the plate has branching cracks and patched seams. Kerb blocks are identical
-7. A black hole opens in the ground at the front corner of the bed
-8. Glazing of the low wing is a blurred brown pattern; the plate has crisp leaded design
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Portal and ironworkers | fail | fail | black void |
-| Carved panel | fail | fail | mirrored print |
-
-**Next:** A large lamp post stands across the wing and the tower. The photograph has none there.
+**Next:** The hands of the seated man at the right and the faces of the pair behind him are hard to read.
 
 ## A46166S
 
@@ -2448,6 +3055,51 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 3. The garden and ironwork are simplified. The photograph has solid beds of dark red foliage edged in yellow, a dark sunken pool and gates with ornate diamonds; the scene has loose pink and white flowers on flat green, pale blue water and gates with a plain V.
 
 **Next:** The near vase should have broad shoulders, fine gold and dark zigzags and a band of diamonds.
+
+## A46182S
+
+**Pavillon Lalique · The hall with the great vase** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46182S.webp" width="300" alt="Photograph A46182S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · light 2 · beauty 2
+
+1. The glass vase looks like opaque grey clay: in the photograph it lets light through, with sharp relief and flat facets that catch the light one by one
+2. The horses on the vase are swollen outlines with dot eyes; the photograph has fine heads, manes and forelegs in shallow relief
+3. The glass light with petals that hangs in the opening is missing
+4. The borders of the doors are dark oval beads; the photograph has pale square glass flowers
+5. The vase is turned wrongly: a bar stands dead centre, in the photograph off to the side
+6. Curtains are stiff equal tubes, the photograph shows thin satin pinched at the hooks
+7. Walls, floor and plinth are blank and brownish: no speckled polished stone, no sheen, and the upper wall is too dark
+8. The floor band is large blue-grey bricks instead of small pale pieces
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Vase neck and shoulders | fail | fail | Swollen horses with dot eyes |
+| Vase foot and plinth | fail | fail | One blurred sprig in every panel, a blank plinth |
+| Branches of the ceiling | fail | fail | Whole panes filled with an even crushed texture |
+| Glazed doors and left curtain | fail | fail | Dark oval beads instead of flower tiles |
+| Right curtain, corner and seat | fail | fail | Stiff equal folds |
+| Floor and its bands | fail | fail | Raised blue-grey bricks |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · light 2.5 · beauty 2
+
+1. The walls seem to glow by themselves under a yellow veil, and floor and doorway burn to flat white
+2. Jagged, burnt white slivers run along the ribs of the ceiling, and its glass is duller than its frame; in the photograph the glass is bright and the ribs plain
+3. The plinth of the vase is blurry brown blotches, where the photograph has even polished stone
+4. The metal seams of the vase are cream strips; the photograph's are dark metal
+5. The animals on the vase look moulded in plastic, and their heads are hard to read
+6. The band on the floor is raised blocks with a raised inner panel; the photograph has flush bands
+7. The seat at the right is a crude stool without its patterned back
+
+**Next:** The floor by the door is brighter than on the plate, because our sun comes through the front doors.
 
 ## A46334S
 
@@ -2528,6 +3180,114 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 
 **Next:** The banks should be deeper, with round leaves, a solid narrow yew and feathery conifers.
 
+## A47125S
+
+**Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47125S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47125S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47125S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47125S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 43 | 42 | 40 | 42 |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The golden relief of the woman with the raised arm is missing from the pillar: an empty recess
+2. The water is an opaque grey sheet with a torn, blocky reflection; the photograph's is nearly black and clear, with the tiled side showing below
+3. The bronzes in the niches are hooded shapes in skirts; the middle one is a man with bowed head and a jacket
+4. The carved lattice beside the niches is missing
+5. All stone is white with one coarse stucco grain; the photograph's is warm, fine and stained
+6. The stone table's dome is dark smooth metal in the photograph, ours a beaded cream dome
+7. The tiles of the rim are random blue blobs instead of rows of fans
+8. The red beds are smooth high mounds; the photograph's are low, dark and ragged with pale flowers
+9. A white globe stands on the roof corner where the photograph has only a block
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Glass fountain pillar | fail | fail | An empty recess |
+| Painting on the wall | fail | fail | The title is cut off by the ledge |
+| Bronze and its niche | fail | fail | A hooded figure in a skirt |
+| Vase and stone table | fail | fail | A beaded cream dome |
+| Tiled pool edge and water | fail | fail | Grey opaque water with a torn reflection |
+| Beds and hedge | fail | fail | Smooth mounds of equal leaves |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. A hard-edged orange band runs round the foot of the pillar above the water; the photograph has plain, stained stone
+2. All three bronzes in the niches are gone, leaving bare pedestals
+3. The woman on the pillar is smooth brown wax
+4. The reflection in the pool is torn and blocky, the water flat; the photograph's is nearly black and clear
+5. The gallery and the left end of the painting sink into dead grey shade
+6. The dome of the stone table is plain and pale, where the photograph has dark, smooth metal
+7. A ball stands on the corner of the roof, where the photograph has a squat block
+8. Paving slabs near the pool are blank white
+
+**release 36, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The wall round the court lies in dead grey shade and the paintings sink into murk. In the plate the white wall glows
+2. The figures in the niches are missing
+3. The pillar is cold grey, speckled stone with a mustard panel. In the plate panel and stone are close in tone, pale and warm
+4. The figure on the panel is smooth as wax
+5. The mirror in the pool is nearly black, with a wavy cut-off edge
+6. The vase carries stuck-on scales, and the cream edge of the beds is too bright and even
+
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 3 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The niches are closed by a flat panel, where the winning picture had a real recess. The bronzes are still missing
+2. The figure on the pillar is waxy and soft, with a dark halo round it
+3. The walk lies in flat, dim shade. In the photograph its wall is bright and warm
+4. The paving is long planks of stone
+5. Yellow borders too wide, so that little grass is left
+6. The mirror in the pool is speckled, with a ragged strip of flowers
+
+**Next:** The niches are closed by a flat panel. The state before had a real recess, and the photograph shows a bronze in each.
+
+## A47973
+
+**Nancy · Ironworkers over the portal** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 77 | 77 | 78 | 77 |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
+2. Glass panels behind the columns show other motifs, flat and blurred; the plate has a sunburst, a large flower and a bird with a scaled tail, over white-veined black marble
+3. Light strips on the columns are thick cream bars that hang clear of the shaft; in the plate they are fine lines set into the edges, without plinths
+4. Ironworkers frieze is waxy with shading that looks printed; dark domed plugs stick up over the capitals
+5. Letters over the portal are narrow, heavy and flat; the plate has wide thin cut ones
+6. Door jambs have coarse rows of identical grey spikes; the plate has small dense bright studs, also in the soffit
+7. Shrubs stand behind the fountain where the plate has mottled marble and pale ground
+8. A raised step, blotchy paving and a kerb; the plate has a flush threshold and coarse gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fountain in the middle | fail | fail | smooth capsules |
+| Glass behind the columns | fail | fail | other motifs |
+
+**release 36, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The hall sinks into black and the front is a lifeless brown grey. The plate has luminous shade, a sunlit floor and a pale front in the sun
+2. The ironworkers of the front frieze are inflated and soapy with thick black outlines, and the press is simplified. The plate is shallower and finer
+3. The glass behind the columns is smeared and shows other pictures. The plate has a sunburst, a large flower and a bird
+4. Shrubs stand behind the hall, which the plate has not
+5. The letters are flat brown paint, not cut in
+
+**Next:** The hall is nearly black, and the front brown grey. In the photograph the shade is luminous, and the front lies pale in the sun.
+
 ## CNAM-II-74
 
 **Copenhagen porcelain · Both pavilions** · matters 3 of 5
@@ -2557,6 +3317,35 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 | 05 paving and forecourt | fail | fail | Grit without a joint, tall daisies |
 
 **Next:** The flowers are brighter against their leaves than in the photograph, and the kerb of Lambert's lawn shows behind the northern band.
+
+## CNAM-II-8
+
+**Art appliqué aux métiers · From the lily garden** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-8.webp" width="300" alt="Photograph CNAM-II-8"> |  |
+| Outline score |  |
+
+**release 34, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The slates are blurred dashes smeared over a smooth sheet. The plate has fine, crisp, unbroken courses that turn up along the edges of the dormer
+2. The flowers of the balustrade are spiky lumps like crumpled paper, on thin forks with wide gaps. The plate has rounded, curling blooms along the whole foot, and thick, close, deeply shaded balusters
+3. The ovals of the gables hold a thin monogram on blank black. The plate fills them with dense interlaced work and a patterned rim
+4. The west door is a dark panel with three battens. In the plate a leaf with bright upright ironwork stands open past the jamb
+5. The coping of the gables is a glossy roll like icing. The plate has a flatter band that ends on a small dark bracket
+6. The seated figure, the flower bed and the metal chairs in front are missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | coping like icing, thin monogram |
+| 02 | fail | fail | paper flowers, thin forks |
+| 03 | fail | fail | battens for the iron door |
+| 04 | fail | fail | smeared slates |
+
+**Next:** A small seated figure on a round dish at the left edge is missing. It is a few dozen dots high here, too little to carve a body from.
 
 ## A46163S
 
@@ -2692,7 +3481,19 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 5. The scale relief on the urns looks stamped and is stronger than in the photograph; the scrolls are faceted
 6. The bronze on the post is brassy and upright; the photograph's leans forward
 
-**Next:** The road is flat and blank.
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 2 · planting 1.5 · light 2 · beauty 2
+
+1. Beige on beige: sunlit and shaded stone are too close, under a dull mauve sky
+2. The bushes are taller and more continuous than in the photograph, and cover the sign and part of the steps
+3. The ground is one even speckle without wear
+4. The veins of the marble are repeated worms, and the lining of the arches is flat salmon
+5. The bronzes are waxy with simple folds
+6. The scrolls of the urns show facets
+7. The blue flag behind the urns is gone, its mast shortened
+
+**Next:** Sunlit and shaded stone are too close, under a dull sky.
 
 ## A45549S
 
@@ -2775,6 +3576,26 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 1. Right half background: the photograph shows a low stepped white building with windows and a door, a group of red columns, and dark trees far off. The scene has a large blank wall with overhanging slabs that rises much higher, plus a white dome and a gilded bridge column.
 2. Corner bay under the gold panel: in the photograph it is a plain pale surface down to a solid white base. The scene has an open dark-framed window with a crude mannequin in a blue dress.
 3. Garden and corner details: the photograph has smooth, tight ball bushes, a flower border with a low rail, and a detailed cast fountain. The scene has ragged bushes, one with two chairs cutting into it, scattered grass tufts, rows of chairs and a fountain reduced to a plain dark dome. The urn's flowers are separate knobs on a brown mound instead of a packed pale mass.
+
+**release 34, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The tap in front is a smooth dark dome with a ball on it. The plate shows a cast iron body with relief, a flared foot, a spout and a cup, on a stepped stone base, with its slab turned to the side
+2. The front is grey, dirty stone. The plate has cream plaster in full sun, under tall white clouds
+3. The heap on the urn is made of smooth discs and melons, and the urn is round and fat. The plate has crisp ribbed flowers and hanging clusters on a slender, faceted urn
+4. The reliefs above the windows are blurred brown stains. The plate shows small raised figures
+5. The lawn in front swells like a mound, and long rows of like chairs and solid red beds stand where the plate has scattered chairs, low rails and pale roses
+6. Under the eaves the plate has open lattice with light through it, and laid tables behind the rail. The scene has closed brown boards
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | closed boards for open lattice, egg capitals |
+| 02 | fail | fail | clay discs and melons, a fat round urn |
+| 03 | fail | fail | stained relief, saw-toothed shadows on the mouldings |
+| 04 | fail | fail | bare stalks under the planting, no laid tables |
+| 05 | fail | fail | swollen lawn, ranks of like chairs |
+| 06 | fail | fail | a black dome with a ball for a cast fountain |
 
 **Next:** The low stepped white building and the red columns at the right are simpler than in the photograph.
 
@@ -2896,7 +3717,121 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 2. Pillars are redder and paler than the plate
 3. Gable step blocks are blank
 
-**Next:** The painted wall by the door is smeared.
+**release 35, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3.5 · planting 2.5 · light 3 · beauty 3
+
+1. A creeper in flower runs along the whole roof. The plate has a bare edge with its row of balls and the tower's balconies in sight above it
+2. The road is one dead charcoal under a grey sky, far darker than the brick. The plate has lit gravel with shade only near the gallery
+3. A torn band of reflection cuts across the painted wall, and the pillars have greenish, glowing sides
+4. The door is a blank brown slab. The plate shows a glazed door with panels
+5. The wine tower sits too low
+6. The steps of the gable are blank, where the plate has a carving on each
+
+**release 37, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. The marble panels of the wall are smeared and show diamonds. The photograph has mirrored veins of another kind
+2. The carving on the steps of the gable is swollen, like dripping wax. The photograph has shallow, straight leaves
+3. The wine tower stands too low behind the roof, and its plaster is smooth as plastic
+4. The sky is a heavy grey, and the ground a dull middle grey
+5. The pierced beam under the eave is lost in the dark
+6. The flag hangs below the head of its mast and shows only blue
+
+**Next:** The marble panels of the wall are smeared and show diamonds. The photograph has mirrored veins of another kind.
+
+## A45595S
+
+**French gallery · Porch in marble** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45595S.webp" width="300" alt="Photograph A45595S"> | <img src="../../critique/pictures/A45595S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45595S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45595S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45595S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45595S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45595S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45595S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 57 | 57 | 54 | 54 | 64 | 64 | 64 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The right side is one huge blank grey wall running to the far end. The photograph shows low white buildings set back, separate tall white slabs and open sky.
+2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
+3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
+
+**release 15, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The ground is a glaring, near-white, even sheet that smears with distance. The plate has rough trodden mid-grey gravel with stones, hollows, scuffs and wheel lines, spread against a worn kerb.
+2. The sky burns out: the tower's cap and shaft dissolve into white and leave windows and flower boxes hanging. In the plate the tower stands clear with a dark lattice strip. The walking views have a proper sky.
+3. The pillar marble is near-black with hard white flecks, all sideways, at one size. The plate has red-brown stone with dense fine cloudy veins and bright polished side faces.
+4. The statues are blank balls on bell-shaped bodies, repeated down the porch; the plate has one modelled figure at this spot.
+5. The black and white marble strips have torn white blotches and an empty middle; the plate has large rounded cells linked by white veins the full height. The brown agate panel and the skirting repeat.
+6. The hedge is one bank of large bright leaves. The plate has two dark, tiny-leaved clipped masses with a gap, before tall plain pale walls.
+7. The roof edge is a string of white balls and puffy rolls like icing; the plate has a thin dark ragged line of tiles over one long weathered board.
+8. The dome is smooth on a bleached drum; the plate has one ribbed blue-grey mass. The urn on its pier and the horn on the tower are missing.
+9. The glass is flat grey with no reflections. Ragged light runs along the ceiling beams, and a ghost of the chair slats lies on the gravel close up.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Near pillar of marble | fail | fail | White flecks on near-black, like camouflage. |
+| Pierced frieze under the eaves | fail | fail | White balls along the roof edge. |
+| Paintings in the porch | fail | fail | Black marble that goes blank in the middle. |
+| Far pillars and tiled eaves | fail | fail | The tower dissolves into the sky. |
+| Wine tower and the Invalides | fail | fail | White on white. |
+| Chairs, table and hedge | fail | fail | Large bright leaves and no gap. |
+| Gravel | fail | fail | An even cream sheet like carpet. |
+
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2 · materials 2 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. A thick mass of climbers stands on the roof and hides the balconies of the tower. The plate shows only small tufts along a tiled edge
+2. The underside of the eave is too red and its boxes are empty. The plate has ochre boards, a pale edge board and small dark studs
+3. The statue on the plinth at the left edge is missing
+4. The buildings at the right are heavy grey, where the plate has them pale
+5. The marble of the wall is blurred and mirrored, and a thin garland is drawn over the door
+6. The gravel is smeared into streaks in the middle distance, and the sky has upright streaks
+
+**Next:** A thick mass of climbers stands on the roof. The photograph shows small tufts along a tiled edge.
+
+## A46213S
+
+**Nancy · Avenue front** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46213S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46213S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46213S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46213S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 58 | 58 | 63 | 64 | 64 |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. A large lamp post stands in the bed across the wing and the wine tower; the plate has none there
+2. Inside of the portal is a flat black void; the plate shows a door, a notice, wall ribs and light through an opening
+3. Carved panel is mirrored about its middle and makes blob faces, with a cut line in the border and the plate's black speck printed on it
+4. Discs round the dome are blank; the plate has relief in each
+5. Beds are small scarlet dots with a yellow block behind a tall loose border; the plate heaps coral heads and pale leaves over a low clipped one, with a blue drift and hoops
+6. Road is smeared beige; the plate has branching cracks and patched seams. Kerb blocks are identical
+7. A black hole opens in the ground at the front corner of the bed
+8. Glazing of the low wing is a blurred brown pattern; the plate has crisp leaded design
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Portal and ironworkers | fail | fail | black void |
+| Carved panel | fail | fail | mirrored print |
+
+**release 36, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 2 · planting 1.5 · light 2 · beauty 1.5
+
+1. The carved slab is puffy and too deep, with simple discs and leaves. The plate shows faint, shallow carving
+2. A lamp post stands across the low wing. The plate has none there
+3. The scallops of the low wing stick out too far, and its windows are black panes
+4. The hall is a black void. The plate shows a door, a notice and light through an opening
+5. The discs round the dome are blank
+6. The road is even gravel. The plate has cracked, patched paving
+
+**Next:** The carved slab beside the portal is too deep and puffy. The photograph shows it faint and shallow.
 
 ## A45594S
 
@@ -2949,7 +3884,58 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 6. The roof edge is a row of fat, smooth white rolls. In the plate it is finer and more broken.
 7. The grass strip has a ruler-straight edge, the hedge a yellow patch, and the round chair seat visible corners.
 
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. A thick mass of flowering creeper runs along the roof. In this plate the trough is nearly bare, with small tufts
+2. The bold black and white marble of the wall is washed out and mirrored, and thin garlands and loops are drawn round the doors
+3. The hedge is one deep, unbroken mass that hides the backs of the chairs and the strip of grass. The plate has loose bushes with gaps
+4. The Invalides dome is too dark and hard against the sky
+5. The blocks at the right are dark and heavy, where the plate has them pale in haze
+6. The gravel is smeared into streaks in the middle distance
+
 **Next:** The statues are plain dolls. The photograph has a modelled head, shoulders and drapery.
+
+## A46211S
+
+**Roubaix-Tourcoing · Gallery side** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46211S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46211S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46211S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46211S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 58 | 58 | 43 | 44 |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
+2. Doorway is a dark tunnel with the doors half hidden; in the plate broad doors fill a shallow recess, with ENTREE DE L'AUTRE COTE above
+3. Leaf carving on the gable steps, sign corners and pier heads is a blurred print pasted on boxes, sides blank; the plate has crisp cut leaves on every face
+4. Ironwork in the windows is an out-of-focus picture without relief
+5. Corner stones of the upper block are brown brick strips; the plate has pale toothed quoins and pale eaves
+6. Windows of the Nancy pavilion are a mirrored smear; the plate has dark panes with paper notices
+7. Ground is smooth asphalt with straight verges; the plate has pale gravel and curved tapering beds with dense dark upright hedges
+8. Sign letters are a modern condensed face; the plate has angular ones with dotted capital I and a small raised D
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Brick wall and bands | fail | fail | large pale smooth bricks |
+| Doors and glass | fail | fail | dark tunnel |
+
+**release 36, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 2 · light 2 · beauty 2
+
+1. The sun on the front is weak and grey, and the ground murky. The plate has a clearly lighter front
+2. The carved pods on the steps of the gable are fat and doughy, and the tassels of the sign are like clay bows
+3. The frieze under Nancy's cornice is jagged and looks torn, its windows have beaded frames, and one runs down to the ground
+4. The corner stones are brown brick. The plate has dressed blocks
+5. The brick is flat, and its upright course smeared
+6. The hedges are spiky with bare twigs. The plate has them dense and dark
+
+**Next:** The bricks are smoother than in the photograph, which shows small, rough courses.
 
 ## A46723S
 
@@ -3129,17 +4115,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 
 **Next:** Light and colour differ altogether, because one is night and the other day.
 
-## pc-esplanade-day
-
-**Esplanade · From the Invalides roof** · matters 4 of 5
-
-| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 52 | 52 | 52 | 52 | 52 |
-
-**Next:** A tall arch with a half dome, west of the library, is missing.
-
 ## A45488
 
 **Foreign gallery · Walk beside Lyon** · matters 3 of 5
@@ -3184,83 +4159,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 
 **Next:** A low carved scroll band runs between the painting and the ceiling, as in A47127S and A47169S. Ours is a line of beads.
 
-## A46158S
-
-**French gallery · First court and class 7** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46158S.webp" width="300" alt="Photograph A46158S"> |  |
-| Outline score |  |
-
-**Next:** The painted panel at the right edge shows only as a strip in the photograph. Its place is plain here.
-
-## A46179S
-
-**Les Jardins · Painting in the court walk** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46179S.webp" width="300" alt="Photograph A46179S"> |  |
-| Outline score |  |
-
-**Next:** The bronze craftsmen in the niches are missing.
-
-## A47065X
-
-**Sèvres · The garden and the wine tower** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
-| Outline score |  |
-
-**Next:** The wine tower stands about 3 m too far to one side and is about 2.5 m too low.
-
-## A47066
-
-**Sèvres · The fountain and the east hall** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47066.webp" width="300" alt="Photograph A47066"> |  |
-| Outline score |  |
-
-**Next:** The hedges grow too thick over the water. The photograph shows water between dark leaves and tiles.
-
-## A47087S
-
-**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
-| Outline score |  |
-
-**Next:** The groups between the urn and La Maîtrise differ.
-
-## A47088S
-
-**Sèvres · The west hall across a pool** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
-| Outline score |  |
-
-**Next:** The tiles are a little bluer than the grey-blue of the photograph.
-
-## A47125S
-
-**Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47125S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47125S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47125S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47125S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 43 | 42 | 40 | 42 |  |
-
-**Next:** The niches in the wall are empty. The photograph shows a bronze in each.
-
 ## A47127S
 
 **Les Sports · Painting by Henri Marret** · matters 3 of 5
@@ -3304,17 +4202,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | Outline score |  |
 
 **Next:** The marble is redder and cleaner than in the low autumn sun.
-
-## A47976
-
-**Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47976.webp" width="300" alt="Photograph A47976"> |  |
-| Outline score |  |
-
-**Next:** The canopy of the diamond pavilion should start a little farther left.
 
 ## CNAM-II-12
 
