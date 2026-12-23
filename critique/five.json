@@ -314,5 +314,33 @@
         "first": "Chairs and steps without grounding shade, and a brown wing with no cause"
       }
     }
+  },
+  "release-30": {
+    "photo": {
+      "A45530": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "surfaces: grey, clean stone"
+      },
+      "A47957S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "cold sunlight"
+      },
+      "A45551": {
+        "light": 3.0,
+        "exposure": 4.0,
+        "surfaces": 3.5,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "exposure: burnt road and sky"
+      }
+    }
   }
 }
