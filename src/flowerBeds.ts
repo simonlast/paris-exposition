@@ -883,6 +883,36 @@ export function mixedBorder(outline: readonly Corner[], { y = 0.04, front = () =
 const buffs = [0xe0c8a0, 0xdcb888, 0xe2d0b0, 0xd8ae7c, 0xdec096, 0xd29c68]
 const shells = [0xf0e9e2, 0xe2cfd2, 0xd2c4d6, 0xdcb4b6, 0xf2ede4]
 
+// Petunias that fill a wide tub from edge to edge and stand up out of it, with
+// a few shoots over the rim. By September they are mostly leaves. A45591S has the
+// flowers, A46194S the leaves.
+export function petuniaTub(x: number, z: number, radius: number, y: number, colours: number[]) {
+  const r = dice(4 * x + z, y + radius)
+  const flowers: Seedling[] = [],
+    leaves: Seedling[] = []
+  const n = Math.round(82 * radius * radius),
+    crest = 6.3 * r()
+  for (let i = 0; i < n; i++) {
+    const t = Math.sqrt((i + 0.5) / n),
+      a = 2.39996 * i + 0.5 * (r() - 0.5)
+    const lean = 0.1 + 0.55 * t ** 4 * (r() < 0.2 ? 2.4 : 1)
+    const patch = 0.5 + 0.5 * Math.sin(2 * a + crest + 2 * t)
+    const size = 0.95 + 0.25 * r()
+    ;(r() < 0.02 + 0.09 * patch ? flowers : leaves).push({
+      x: x + t * radius * Math.cos(a),
+      y: y - 0.01,
+      z: z + t * radius * Math.sin(a),
+      size,
+      height: size * (1.02 + 0.22 * r() + 0.14 * Math.sin(3 * a + crest) - 0.12 * t * t),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(lean * Math.cos(a) + 0.25 * (r() - 0.5), 1, lean * Math.sin(a) + 0.25 * (r() - 0.5)).normalize(),
+      colour: colours[Math.floor(colours.length * r())],
+    })
+  }
+  grow('petunia', flowers)
+  grow('petuniaLate', leaves)
+}
+
 // Petunias heaped in a pot with nasturtium leaves trailing over its lip.
 // `radius` is that of the soil and `rim` the top of the lip. No leaves hang in
 // the direction `bare`, in radians from x toward z. A45514.

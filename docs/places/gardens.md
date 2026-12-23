@@ -47,6 +47,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - Lambert's flower tubs have six sides, a corner towards each end of the avenue, and two teeth to a side. In the west they stand 12.5 m from the garden's axis, two metres in from the kerb. They hold ivy-leaved geraniums, white to lilac pink (`ivyGeranium`, A47096S).
 - Before Lambert's eastern flower stand, from the wall out: dark bushes, a row of red pelargoniums, a low pale hedge from plinth to plinth (A45593S). Pomone's troughs: a narrow-leaved evergreen with few red heads (A45588S).
 - The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop. Ground in the vertical air photograph reads 0.75 m too far west here.
+- The western garden is planted as in September (A46194S, A46336S): petunias in the tubs, a low dark red carpet, a broken blue band, a bank of geraniums, a leafy column on each side of the stand and dark shrubs behind its wings. See [the log](../../log/2026-12-23-lambert-west-planting.md).
 - The street lamp south of the western garden has one lantern (`gardenLamp` in `src/south/avenueLamps.ts`). A45591S shows none with three.
 - Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`critique/rules.md`).
 - A45532S has the sun due east: the mast's shadow and the edge of the arcade's shade both run west. A thin shadow on the ground gives the hour better than the walls do.
