@@ -512,7 +512,9 @@ test('a tone of three small numbers gets no opacity, whether shapes are joined w
       scene.add(new T.Mesh(g, material))
     }
     scene.updateMatrixWorld()
-    const { groups } = joinParts(card(), scene, fine)
+    const renderer = card()
+    Object.assign(renderer.getContext(), { getParameter: () => 16384 })
+    const { groups } = joinParts(renderer, scene, fine)
     assert.equal(groups.length, 2)
     for (const { mesh } of groups) {
       const { color } = mesh.geometry.attributes
