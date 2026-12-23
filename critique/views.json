@@ -18706,6 +18706,32 @@
      "The letters are flat brown paint, not cut in"
     ],
     "holds": "The fountain with daylight between its upper staves, the wide letters, and the marble wall seen through the hall"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The front frieze glows white inside a shaded opening. Its bodies are waxy with black outlines, and the folds are lost. Release 20 had soft folds and faces, and won on beauty for it",
+     "The hall is dead black, and no sun falls on its floor. The photograph has a strip of sun and a lit grille at the left",
+     "The white walls are burnt flat",
+     "The fountain is of smooth, dark plastic",
+     "The glass panels are not those of the photograph, which has a sunburst and a peacock",
+     "Hedges stand before the glass, where the photograph has none",
+     "The ground is a smeared, repeating grain",
+     "A black slab stands behind the columns at the right"
+    ],
+    "holds": "The fountain's height, tiers and pointed fins, the wide thin letters, the white and black marble and daylight through the rear frieze"
    }
   ],
   "pictures": [

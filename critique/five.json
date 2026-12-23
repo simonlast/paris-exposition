@@ -1488,6 +1488,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "smooth, blank walls and floor"
+      },
+      "A47973": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "the glowing white frieze in a dead black hall"
       }
     }
   }

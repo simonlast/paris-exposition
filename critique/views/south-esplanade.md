@@ -3497,7 +3497,20 @@ layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 2.5 �
 4. Shrubs stand behind the hall, which the plate has not
 5. The letters are flat brown paint, not cut in
 
-**Next:** The hall is nearly black, and the front brown grey. In the photograph the shade is luminous, and the front lies pale in the sun.
+**release 40, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The front frieze glows white inside a shaded opening. Its bodies are waxy with black outlines, and the folds are lost. Release 20 had soft folds and faces, and won on beauty for it
+2. The hall is dead black, and no sun falls on its floor. The photograph has a strip of sun and a lit grille at the left
+3. The white walls are burnt flat
+4. The fountain is of smooth, dark plastic
+5. The glass panels are not those of the photograph, which has a sunburst and a peacock
+6. Hedges stand before the glass, where the photograph has none
+7. The ground is a smeared, repeating grain
+8. A black slab stands behind the columns at the right
+
+**Next:** The front frieze glows white inside a shaded opening, with waxy bodies and black outlines. In 20 its folds and faces were soft and readable, as in the photograph.
 
 ## CNAM-II-74
 
