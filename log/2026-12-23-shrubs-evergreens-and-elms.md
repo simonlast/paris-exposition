@@ -6,7 +6,7 @@ A47096S, A45593S, A46334S, A45560S and A45526, plate and render at the same crop
 
 - An evergreen of its own, `thuja` in `src/bedding.ts`, beside the door of the glove pavilion: a stem that shows, boughs of uneven length and flat hanging sprays. A weeping spruce stood there and read as a Christmas tree.
 - Finer and more numerous leaves on the tall shrubs behind the red fence, and a dark laurel band that stands above the rail.
-- A broad mound of small leaves against the plinth of the mother and child in A45593S.
+- The mound against the plinth in A45593S was made twice, here and by the flower beds. Theirs, with `privetSprig`, stays.
 - Elms with `sprays` in `tools/plants/grow.mjs`: twigs that arch out of the last wood, side twigs in one plane, and leaves in two ranks along them. They gather into round heads, and the limbs show between.
 
 - The grove by the Sèvres court had lost its last row. The air photograph shows closed canopy to z 284, and A46334S its first tree right of the arch. Six trees are back in `src/esplanadeTrees.ts`.

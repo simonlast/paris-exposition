@@ -24,7 +24,7 @@ const { blade, clock, eaves, porch, hall, nave, garage } = tourist
 // Half the width of the open pair of doors.
 const door = 1.12
 
-const white = 0xfaf7ef,
+const white = 0xe6e4dc,
   soft = 0xeeeae0,
   red = 0xa63a2b,
   letter = 0x9a3024,

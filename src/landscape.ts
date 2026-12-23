@@ -43,6 +43,7 @@ import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
 import {
   groundBox,
+  groundSheet,
   quayBox,
   oval,
   relief,
@@ -308,6 +309,9 @@ function westPlatform() {
     middle = (start + low) / 2
   const pale = 0xd4d2cc
   quayBox(middle, -9, -back / 2, run + 0.04, 3.015, back, pale)
+  // Behind the edge stones the floor is trodden earth (A45687), level with the
+  // rails, where the trees can stand.
+  groundSheet(middle, -5.974, -(back + 0.9) / 2, run, back - 0.9, 0xcdc8c1)
   // One face as far as the bridge, with a plinth at the waterline.
   const near = -22.2
   const edge = 2.3
@@ -692,7 +696,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
     const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
     // Beyond the plate they grow back to the height of the rest.
-    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    const height = T.MathUtils.lerp(
+      Math.min(seen, t.height),
+      t.height,
+      T.MathUtils.smoothstep(t.z, 472, 495),
+    )
     return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
   }
   const oldElm = (t: Planting): Planting => {

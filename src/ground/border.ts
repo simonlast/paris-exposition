@@ -40,6 +40,22 @@ const paved: [out: number, y: number, tilt: number, mark?: number][] = [
   [6.6, 0.119, 0, 10],
 ]
 
+// A long straight kerb seen edge-on is thinner than a pixel, and a card then
+// gives it the depth of its near end: a white hairline at eye level across the
+// walls in front. Short pieces cannot come forward that far,
+// and `leaveOutSlivers` can leave out what is too thin to see.
+const longest = 6
+function inPieces(line: number[]) {
+  const out = line.slice(0, 3)
+  for (let i = 3; i < line.length; i += 3) {
+    const a = line.slice(i - 3, i),
+      n = Math.ceil(Math.hypot(line[i] - a[0], line[i + 1] - a[1]) / longest)
+    for (let k = 1; k < n; k++) out.push(...a.map((from, j) => from + ((line[i + j] - from) * k) / n))
+    out.push(...line.slice(i, i + 3))
+  }
+  return out
+}
+
 // Sweep the section along every kerb. It rests on the level bank, which
 // keeps the walking surface and the archive cameras where they were.
 // The kerbs of the Place de la Concorde come from tools/parisCity.py, drawn
@@ -50,27 +66,10 @@ export function borderGeometry() {
     ...streets.map((k) => ({ ...k, side: 1, paved: !k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128) })),
     ...concorde.map((k) => ({ ...k, side: 1 })),
     ...albertKerbs().map((k) => ({ ...k, side: 1 })),
-  ])
+  ].map((k) => ({ ...k, line: inPieces(k.line) })))
 }
 
-// A straight kerb of a hundred metres would be one sliver from the visitor's feet
-// to the horizon, whose far end came through trunks and walls as white dashes.
-// In short runs `leaveOutSlivers` can leave out what is too thin to see.
-const longest = 12
-function inShortRuns(line: number[]) {
-  const runs = line.slice(0, 3)
-  for (let i = 3; i < line.length; i += 3) {
-    const from = line.slice(i - 3, i),
-      to = line.slice(i, i + 3)
-    const n = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / longest))
-    for (let k = 1; k < n; k++) runs.push(...from.map((a, j) => a + ((to[j] - a) * k) / n))
-    runs.push(...to)
-  }
-  return runs
-}
-
-function sweepKerbs(whole: { closed: boolean; line: number[]; side: number; paved?: boolean }[]) {
-  const kerbs = whole.map((k) => ({ ...k, line: inShortRuns(k.line) }))
+function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number; paved?: boolean }[]) {
   const count = kerbs.reduce((n, k) => n + (k.line.length / 3) * (k.paved ? paved : section).length, 0)
   const position = new Float32Array(count * 3)
   // Stones along in 16ths, millimetres out and the direction of the run.

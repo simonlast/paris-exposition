@@ -29,7 +29,9 @@ vec3 hallShade(vec3 albedo,vec3 p,vec3 n,vec3 eye){
   for(float s=-1.;s<2.;s+=2.)e+=2.15*sky*opening(p,n,vec3(s*${n(window - 0.3)},3.9,${n(middle)}),vec3(-s,0.,0.),6.);
   e+=.5*mix(sky,amber,.35)*opening(p,n,vec3(0.,8.6,${n(V.back + 0.1)}),vec3(0.,0.,1.),8.);
   e+=1.5*ajar*sky*opening(p,n,vec3(0.,2.2,${n(V.door.back)}),vec3(0.,0.,-1.),6.);
-  // The walls send back a soft, slightly warm light, weaker down in the niches.
+  // The walls send back a soft, slightly warm light, weaker down in the niches. The
+  // openings let in 39 units over about 650 m2 of surface, or .06 each. Walls that
+  // return half of it, again and again, add as much once more.
   float deep=smoothstep(.1,1.6,${n(V.back)}-p.z)+smoothstep(.1,1.6,p.z-${n(V.front)});
   e+=vec3(.06,.06,.059)*(.8+.2*n.y)*mix(1.,.62,min(1.,deep));
   // Corners see less of the room.
@@ -71,12 +73,12 @@ vec3 hallShade(vec3 albedo,vec3 p,vec3 n,vec3 eye){
     float across=abs(abs(h.x)-${n(V.clere.pitch)}*step(${n(V.clere.pitch / 2)},abs(h.x)));
     float upper=step(sun.z,-1e-3)*step(0.,high)*smoothstep(-dim,dim,${n(V.clere.half)}-across)*smoothstep(-dim,dim,h.y-${n(V.clere.sill)})*smoothstep(-dim,dim,${n(V.clere.head)}-h.y);
     beam+=upper*vec3(1.,.8,.5)*max(0.,dot(n,sun))*2.3;
-    // The patch of sun warms the room around it. When it falls before the
-    // steps it lights what stands near.
+    // The patch of sun warms the room around it, by its own small share of the
+    // daylight. When it falls before the steps it lights what stands near.
     vec3 patch0=vec3(-.6,.3,-10.6),pool=patch0-p;float away=dot(pool,pool);
     vec3 pane=patch0+sun*max(0.,(side*${n(window)}-patch0.x)/(abs(sun.x)<1e-3?1e-3:sun.x));
     float lands=step(.03,sun.y)*arched(vec2(pane.z-${n(middle)},pane.y),.3);
-    e+=vec3(.03,.026,.02)+lands*vec3(.62,.55,.43)*max(0.,(dot(n,pool)*inversesqrt(away+.01)+.25)/1.25)/(1.6+away);
+    e+=vec3(.01,.009,.007)+lands*vec3(.62,.55,.43)*max(0.,(dot(n,pool)*inversesqrt(away+.01)+.25)/1.25)/(1.6+away);
   #endif
   // Reflections: each opening is traced along the mirrored ray.
   vec3 r=reflect(-eye,n);
@@ -95,7 +97,7 @@ vec3 hallShade(vec3 albedo,vec3 p,vec3 n,vec3 eye){
     shine+=1.6*ajar*smoothstep(-b,b,${n(V.door.half)}-abs(q.x))*smoothstep(-b,b,${n(V.door.top)}-q.y)*smoothstep(-b,b,q.y)/(1.+gloss*gloss*9.);
   }
   shine*=1.-hidden;
-  float room=(.1+.05*r.y)*(1.-.8*hidden);
+  float room=(.06+.02*r.y)*(1.-.8*hidden);
   float edge=pow(1.-max(0.,dot(eye,n)),5.);
   vec3 f0=mix(vec3(.04),albedo,metal);
   vec3 f=f0+(max(vec3(1.-gloss),f0)-f0)*edge;

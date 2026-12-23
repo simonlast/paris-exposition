@@ -26,7 +26,7 @@ Simon found the ceiling not right. It was made of tubes laid over each other, it
 - Everything within 2.2 m of the middle is inferred, and so is the plain rose where the ribs meet.
 - The plate shows which panes carry leaves, how dense they are and which way they run. It is too coarse for the outline of one leaf.
 - The light in the hall still has to be traced with the new panes. The light thread does that.
-- The vase is still the weakest thing in the hall: it reads as clay, not pressed glass, and its horses are too plain. The hanging lamp in the opening is missing, and the curtains are too brown.
+- The vase read as clay. See [the vase](2026-12-22-lalique-vase.md).
 
 ## Judged
 

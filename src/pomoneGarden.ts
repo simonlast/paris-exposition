@@ -226,7 +226,12 @@ function stripedPost() {
   group(endFixtures.post.x, 0, endFixtures.post.z, 0, () => {
     drum(0, 0, 0, 0.17, 2.86, iron)
     drum(0, 2.86, 0, 0.345, 2.19, 0x532f27)
-    for (let i = 0; i < 14; i++) drum(0, 2.91 + 0.153 * i, 0, 0.36, 0.062, 0xc5b69a)
+    // White tabs in upright files, eighteen round the drum.
+    for (let i = 0; i < 14; i++)
+      for (let j = 0; j < 18; j++) {
+        const a = (j * Math.PI) / 9
+        group(0.345 * Math.sin(a), 0, 0.345 * Math.cos(a), (-j * 360) / 18, () => box(0, 2.91 + 0.153 * i, 0, 0.062, 0.07, 0.03, 0xcfc8b8))
+      }
     drum(0, 5.05, 0, 0.375, 0.07, iron)
     drum(0, 5.12, 0, 0.2, 0.13, 0xbab1a1, 28, 0.5)
     drum(0, 5.25, 0, 0.07, 0.12, 0xbab1a1)

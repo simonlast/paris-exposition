@@ -1,25 +1,26 @@
-"""Rectify the six painted glass lights over L’Acropole from A47195.
+"""Bake Gerda Wegener's four painted lights over L’Acropole into src/acropole.webp.
 
-Source Auguste Léon, 12 October 1925, Musée départemental Albert-Kahn (CC0).
-Use NumPy, SciPy and Pillow with WebP. Pixel origin at the upper left.
+Colours from A47195, Auguste Léon, 12 October 1925, Musée départemental
+Albert-Kahn (CC0). The drawing comes from tools/storefront/acropole_trace.py.
+Pixel origin at the upper left.
 """
 
 import argparse
+import json
 from io import BytesIO
 from pathlib import Path
-from PIL import Image
+
+import cv2
 import numpy as np
-from scipy.ndimage import (
-    gaussian_filter as blur,
-    map_coordinates,
-    maximum_filter,
-    minimum_filter,
-)
+from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
-src = np.array(
-    Image.open(root / "public/photos/full/A47195.jpg").convert("RGB"), dtype=float
-)
+src = cv2.imread(str(root / "public/photos/full/A47195.jpg"))
+glass = root / "tools/storefront/acropole_glass.json"
+glass = json.loads(glass.read_text()) if glass.exists() else {}
+# One light while drawing, and one facet with its hidden margins in the atlas.
+W, H = 912, 1296
+tw, th = 640, 912
 # Clockwise from upper left, observed beyond the rebates on October's Autochrome.
 quads = [
     ((277, 795), (407, 815), (412, 1046), (279, 1041)),
@@ -51,8 +52,8 @@ def project(points):
 
 
 def rectify(i):
-    y, x = np.mgrid[:432, :304]
-    pixel = np.array([(x + 0.5) / 304, (y + 0.5) / 432, np.ones_like(x)]).reshape(3, -1)
+    y, x = np.mgrid[:th, :tw]
+    pixel = np.array([(x + 0.5) / tw, (y + 0.5) / th, np.ones_like(x)]).reshape(3, -1)
     opening = project(quads[i])
     uv = np.linalg.solve(opening, project(facets[i]) @ pixel)
     uv /= uv[2]
@@ -81,60 +82,85 @@ def rectify(i):
             interval = np.clip((pixel[axis] - edge) * direction / spread, 0, 1)
             uv[axis] += direction * amount * (1 - interval) ** 1.6
     uv = np.clip(uv, 0, 1)
-    xy = opening @ uv
-    u, v = (xy[:2] / xy[2]).reshape(2, *x.shape) - 0.5
-    return v, u
+    return uv[:2].reshape(2, *x.shape).astype(np.float32)
+
+
+def soft(a, s):
+    return cv2.GaussianBlur(a, (0, 0), s)
+
+
+def stroke_mask(strokes):
+    """The pen, 0 to 1 over one light of 912 by 1296."""
+    ink = np.zeros((H, W), np.uint8)
+    for half, *line in strokes:
+        p = np.array(line, float).reshape(-1, 2)
+        cv2.polylines(ink, [np.round(p * 16).astype(int)], False, 255, max(1, round(2 * half)), 16, 4)
+    return soft(ink, 0.8).astype(np.float32) / 255
+
+
+def guided(p, guide, r, eps):
+    """Smooth p, but not across the edges of the guide."""
+    mean = lambda x: cv2.blur(x, (2 * r + 1, 2 * r + 1))
+    m = mean(guide)
+    v = mean(guide * guide) - m * m + eps
+    out = []
+    for c in cv2.split(p):
+        k = (mean(guide * c) - m * mean(c)) / v
+        out.append(mean(k) * guide + mean(mean(c) - k * m))
+    return cv2.merge(out) if len(out) > 1 else out[0]
+
+
+def light(i):
+    """One painted light: colours of the autochrome, drawing of both photographs."""
+    corners = np.float32([[0, 0], [W, 0], [W, H], [0, H]])
+    warp = cv2.getPerspectiveTransform(np.float32(quads[i]), corners)
+    a = cv2.warpPerspective(src, warp, (W, H), flags=2)
+    half = cv2.resize(a, None, fx=0.5, fy=0.5, interpolation=3)
+    c = cv2.resize(cv2.fastNlMeansDenoisingColored(half, None, 8, 30, 7, 21), (W, H), interpolation=2)
+    c = c.astype(np.float32)
+    ink = stroke_mask(glass[str(i)]["strokes"])
+    if i == 0:
+        c = unveiled(c, ink)
+    tone = cv2.cvtColor(c / 255, 6)
+    c = guided(c, tone * (1 - 0.4 * soft(ink, 1)), 5, 3e-4)
+    # The grain of the plate greys every colour, and its lens softens the edges.
+    c += 0.5 * (c - soft(c, 4))
+    lab = cv2.cvtColor((c / 255).clip(0, 1), cv2.COLOR_BGR2Lab)
+    lab[..., 1:] *= 1 if i == 0 else 1.35
+    c = cv2.cvtColor(lab, cv2.COLOR_Lab2BGR) * 255
+    return c * (1 - 0.82 * ink[..., None])
+
+
+def unveiled(c, ink):
+    """The sky lay on the first light. Take greys from the other plate, the hues
+    from what still shows, and the warmth of the skin from the other lights."""
+    grey = np.full((H, W), 40, np.float32)
+    for step, *outlines in glass["0"]["paint"]:
+        patch = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(patch, [np.array(o).reshape(-1, 1, 2) for o in outlines], 1)
+        grey[patch > 0] = step + 6
+    grey = guided(grey, 1 - ink, 9, 1e-3)
+    y = np.interp(grey, [40, 95, 128, 150, 168, 186, 215], [20, 34, 50, 63, 77, 86, 92])
+    seen = cv2.cvtColor(soft(c, 42) / 255, cv2.COLOR_BGR2Lab)[..., 1:]
+    hue = np.clip(2.4 * (seen - np.median(seen, (0, 1))), -12, 16)
+    warm = np.interp(y, [20, 60, 80, 93], [0, 0.7, 1, 0.45])[..., None]
+    lab = np.dstack([y, hue + warm * np.array([5, 13])]).astype(np.float32)
+    out = cv2.cvtColor(lab, cv2.COLOR_Lab2BGR).clip(0, 1) * 255
+    # The awning shaded the head of the light in that plate, and not here.
+    x, top = np.meshgrid(np.arange(W), np.arange(H))
+    shade = np.clip((40 + 0.16 * x - top) / 50, 0, 1)[..., None].astype(np.float32)
+    return out * (1 - shade) + shade * c
 
 
 def generate():
     panels = []
-    for i in range(len(quads)):
-        v, u = rectify(i)
-        x = int(u.min()) - 16
-        y = int(v.min()) - 16
-        tile = src[y : int(v.max()) + 16, x : int(u.max()) + 16]
-        t = guided(tile, i)
-        p = np.stack(
-            [map_coordinates(c, [v - y, u - x], order=3) for c in t.transpose(2, 0, 1)],
-            -1,
-        )
-        panels.append(np.pad(p, ((8, 8), (8, 8), (0, 0)), mode="edge"))
-    a = Image.fromarray(np.concatenate(panels, 1).round().clip(0, 255).astype("uint8"))
-    return a
-
-
-def guided(tile, i):
-    y = tile @ np.array([0.299, 0.587, 0.114])
-    c = blur(tile - y[:, :, None], (2.1, 2.1, 0))
-    # Structure tensor at native scale. Smooth along strokes, across the Autochrome grain.
-    dy, dx = np.gradient(blur(y, 0.82))
-    a = blur(dx * dx, 1.12)
-    b = blur(dx * dy, 1.12)
-    d = blur(dy * dy, 1.12)
-    angle = 0.5 * np.arctan2(2 * b, a - d)
-    strength = np.sqrt(np.hypot(a - d, 2 * b))
-    Y, X = np.indices(y.shape)
-    f = blur(y, 0.48)
-    q = np.zeros_like(y)
-    for t, w in [(-1.5, 0.12), (-0.75, 0.22), (0, 0.32), (0.75, 0.22), (1.5, 0.12)]:
-        q += w * map_coordinates(
-            f, [Y + t * np.cos(angle), X - t * np.sin(angle)], mode="nearest", order=1
-        )
-    d = blur(q, 1.38)
-    field = blur(q, 5)
-    gain = strength**2 / (4.1**2 + strength**2)
-    # Limit the added luma detail by the measured local range.
-    mn = minimum_filter(q, 7)
-    mx = maximum_filter(q, 7)
-    detail = np.clip((1.2) * (q - d), 0.20 * (mn - q) - 3, 0.20 * (mx - q) + 3)
-    L = q + gain * detail + (0.10) * (q - field)
-    # Reduce the veil in the bright first pane and lift the faint bird at right.
-    if i == 0:
-        m = np.clip((field - 152) / 59, 0, 1)
-        L -= m * ((28) + (field - d) * (1.55))
-    if i == 4:
-        L += (0.48) * (q - field) * strength / (strength + 5.0)
-    return L[:, :, None] + c
+    for i in (0, 2, 3, 5):
+        art = light(i).astype(np.float32)
+        u, v = rectify(i)
+        p = cv2.remap(art, u * W - 0.5, v * H - 0.5, 2, borderMode=cv2.BORDER_REPLICATE)
+        panels.append(cv2.copyMakeBorder(p, 8, 8, 8, 8, cv2.BORDER_REPLICATE))
+    a = np.concatenate(panels, 1).round().clip(0, 255).astype("uint8")
+    return Image.fromarray(a[..., ::-1])
 
 
 if __name__ == "__main__":
@@ -147,7 +173,7 @@ if __name__ == "__main__":
     path = root / "src/acropole.webp"
     check = parser.parse_args().check
     buffer = BytesIO()
-    generate().save(buffer, format="WEBP", quality=94, method=5)
+    generate().save(buffer, format="WEBP", quality=90, method=5)
     data = buffer.getvalue()
     if check:
         if data != path.read_bytes():
