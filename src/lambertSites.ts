@@ -250,7 +250,7 @@ export const trellis: Run[] = [
 // the far side. That is a choice for walking, not evidence, and the fence looks
 // as before. In the west no camera comes near it, in the east only A45499S, from
 // 36 m. tools/lawnMap.mjs opens these.
-export const lawnGates = gardens.map((g) => ({ from: place(g, 36, 5.9), to: place(g, 33.7, 5.9) }))
+export const lawnGates = gardens.map((g) => ({ from: place(g, 36, 5.9), to: place(g, 34.4, 5.9) }))
 
 export function inLambert(x: number, z: number) {
   if (z < 122 || z > 213 || Math.abs(x) > 39) return false
