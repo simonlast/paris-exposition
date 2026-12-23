@@ -6,7 +6,19 @@ import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Place } from '../model.ts'
 import { backedPane, beam, both, box, drum, group, oval, relief, sized } from '../kit.ts'
-import { blooms, dice, ease, fuse, painted, planting, sheet, slab, turned, vase } from '../southKit.ts'
+import {
+  blooms,
+  dice,
+  ease,
+  fuse,
+  hewn,
+  painted,
+  planting,
+  sheet,
+  slab,
+  turned,
+  vase,
+} from '../southKit.ts'
 import { braid, jar, prism, stagger } from './courtArt.ts'
 import { dado, pier as carvedPier, rail as handrail } from './courtPier.ts'
 import { painting } from '../paintings.ts'
@@ -274,7 +286,7 @@ const bench = () => {
       .absarc(0.24, 0.62, 0.18, 0, Math.PI / 2, false)
       .lineTo(-0.42, 0.8)
       .closePath()
-    const g = new ExtrudeGeometry(p, { depth: 0.24, bevelEnabled: false, curveSegments: 5 })
+    const g = hewn(p, 0.24, 0.012, 5)
     g.rotateY(-Math.PI / 2).translate(s * 0.97 + 0.12, 0, 0.45)
     parts.push(painted(g, c))
   }
