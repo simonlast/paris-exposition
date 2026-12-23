@@ -131,8 +131,15 @@ export const cases = {
       ['from above', 0, 60, 0, 30, -0.45],
     ]) {
       look(it.world.camera, x, z, yaw, rise, pitch)
+      const askers = it.joined?.chooser()?.askers
+      askers?.()
       told[name] = await it.rest()
       pictures[name] = await it.picture()
+      if (!askers) continue
+      // Each view tells how much it needs, and the eye and the sun always need something.
+      const needs = Object.fromEntries(askers().map(({ called, bytes }) => [called, bytes]))
+      if (!needs.eye || !needs.sun) throw Error('Nobody asked: ' + JSON.stringify(askers()))
+      told[name].needs = needs
     }
     return pictures
   },
