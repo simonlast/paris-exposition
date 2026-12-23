@@ -13,8 +13,8 @@ import { dice, fuse, painted, planting, sheet, slab, vase, type V3 } from '../so
 import { mix, noise } from './plumet.ts'
 import { patio, ring, westBeds } from './jardinSites.ts'
 
-const white = 0xefe9db,
-  cope = 0xf5f0e4,
+const white = 0xece9e3,
+  cope = 0xf2f0eb,
   soil = 0x54483a
 const slope = Math.tan(Math.PI / 8)
 const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0) =>
@@ -72,7 +72,7 @@ function paving() {
     const shape = new T.Shape(cell.map(([x, z]) => new T.Vector2(x, -z)))
     const g = new T.ExtrudeGeometry(shape, { depth: 0.022, bevelEnabled: false })
     g.rotateX(-Math.PI / 2).translate(0, 0.035 + 0.006 * roll(), 0)
-    const own = mix(0xd9cfba, 0xf0e8d8, roll())
+    const own = mix(0xd9cfba, 0xece8e1, roll())
     parts.push(painted(g, (x, _y, z) => mix(own, 0xb7ab94, 0.35 * noise(x * 2.3, z * 2.3))))
   }
   return fuse(...parts)
@@ -116,7 +116,7 @@ const bowl = () =>
       [0, 0.12],
     ],
     12,
-    0xf2efe6,
+    0xf0efeb,
   )
 
 export function museumGarden() {

@@ -8,8 +8,8 @@ import { fuse, painted, sheet, slab } from '../southKit.ts'
 import lace from './courtLace.json' with { type: 'json' }
 import { yard } from './courtSites.ts'
 
-const stone = 0xfdf8ec,
-  low = 0xf1e8d6,
+const stone = 0xfaf8f3,
+  low = 0xece8e1,
   joint = 0xb5a78f
 const { floor } = yard
 // Half the width of a pier, and the heights of its base and of the slab on its head.
@@ -92,7 +92,7 @@ export function pier() {
       const e = edge(x, y)
       if (e < 0.155) return e > 0.085 && (e < 0.105 || e > 0.135) ? 0xd9ccb4 : stone
       const k = carved(x, y)
-      return k < 0.3 ? 0xece2cf : k < 0.6 ? 0xf6eee0 : stone
+      return k < 0.3 ? 0xece2cf : k < 0.6 ? 0xf2eee8 : stone
     },
   )
   // Leave the niche open. The moulding covers the ragged edge of the cut.

@@ -12,8 +12,8 @@ import { mix, plate, shade, sweep } from './plumet.ts'
 import { columns, faceGlass, facePlants, faceShell, pane } from './towerBay.ts'
 import { repeats, screen, shaft, slots, strip, s } from './towerShaft.ts'
 
-const wall = 0xf6efe2,
-  pale = 0xfaf5ea
+const wall = 0xf3efea,
+  pale = 0xf7f5f0
 
 // Avenue-side entrance: a trough canopy, tiled awning and a restaurant front.
 function entrance() {

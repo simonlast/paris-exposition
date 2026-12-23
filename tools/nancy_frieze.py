@@ -27,7 +27,7 @@ METRES = (9.24, 1.473)
 K = 3  # cells to a pixel of the plate
 W, H = 1445 * K, 231 * K
 CELL = METRES[0] / W
-LEAN = 0.2  # cm of rise to a cell on a plane fully in the light
+LEAN = 0.11  # cm of rise to a cell on a plane fully in the light
 # relief.py reads faces and folds best on pieces about 500 pixels wide.
 PIECES = [(263, 800), (640, 1180), (1020, 1560), (1171, 1708)]
 
@@ -158,7 +158,7 @@ def leaning(tone, rims, figures):
     # Nothing broader than a sleeve: that is the forms' own height.
     down = wy**2 + 0.12 * wx**2 + (1 / 34) ** 2
     rise = np.fft.irfft2(np.fft.rfft2(big) * -1j * wy / down, big.shape)[pad:-pad, pad:-pad]
-    return np.float32(1.5 * np.tanh(rise * LEAN / 1.5) * np.clip(away / 4, 0, 1) * figures)
+    return np.float32(1.0 * np.tanh(rise * LEAN / 1.0) * np.clip(away / 4, 0, 1) * figures)
 
 
 def carve(folder, check=None):
@@ -226,6 +226,11 @@ def carve(folder, check=None):
     steep = np.hypot(*np.gradient(blur(h, 1))) * 1000
     steep = blur(np.clip((steep - 4) / 4, 0, 1), 1.5)
     h = h * (1 - steep) + blur(h, 1.7) * steep
+    # A crease in cloth is a soft hollow in plaster. Left as steep as the plate's shadow reads, low sun
+    # makes foil of it. The outlines between the forms stay sharp.
+    crease = np.hypot(*np.gradient(blur(h, 1.5) / CELL))
+    crease = blur(np.clip((crease - 0.35) / 0.5, 0, 1), 3) * clear * figures
+    h = h * (1 - crease) + blur(h, 5.5) * crease
     # The hand of the plasterer.
     rng = np.random.default_rng(47973)
     for size_, high in ((1.1, 0.00022), (3.5, 0.00045), (12, 0.0009)):
@@ -247,7 +252,7 @@ def carve(folder, check=None):
     # The stone keeps the plate's own local tone, lightly, without its broad light.
     light = np.clip(1 + 0.75 * (soft / np.maximum(blur(soft, 26), 0.05) - 1), 0.72, 1.12)
     light = np.where(keep > 0, light, 1)
-    colour = np.uint8(np.clip(np.float32((196, 206, 214)) * light[..., None], 0, 255))
+    colour = np.uint8(np.clip(np.float32((204, 208, 211)) * light[..., None], 0, 255))
     return h, keep, colour
 
 

@@ -17,7 +17,7 @@ import { roubaix as R } from './roubaixSites.ts'
 import { tulipWindow } from './roubaixIron.ts'
 import { capital, clamp, closed, corbel, crown, medallion, open } from './tulips.ts'
 
-const stone = 0xebe5d8,
+const stone = 0xe8e5df,
   zinc = 0xb9bcbb,
   lead = 0x4c4a47,
   tan = 0x7b5f49
@@ -133,7 +133,7 @@ function dressings(f: Front) {
           w + 0.07,
           0.07,
           thick + 0.09,
-          0xf0ebdf,
+          0xedebe6,
         ),
       )
   }
@@ -149,7 +149,7 @@ function dressings(f: Front) {
     for (const s of both)
       parts.push(
         slab(s * u, 0, 0, 0.47, b0, 0.14, stone),
-        slab(s * u, 0, 0.02, 0.5, 0.12, 0.16, 0xd9d2c4),
+        slab(s * u, 0, 0.02, 0.5, 0.12, 0.16, 0xd5d2cc),
       )
   for (const x of windows(f)) {
     parts.push(slab(x, sill - 0.06, 0.02, light, 0.06, 0.24, stone))
@@ -159,7 +159,7 @@ function dressings(f: Front) {
   parts.push(slab(0, 6.02, 0, 1.34, 0.08, 0.11, stone), slab(0, 4.65, 0, 1.34, 0.08, 0.13, stone))
   const [half, low, high] = R.sign
   // Let into the wall: A46211S shows no more than a thin edge.
-  parts.push(slab(0, low, 0, 2 * half, high - low, 0.1, 0xeae4d7))
+  parts.push(slab(0, low, 0, 2 * half, high - low, 0.1, 0xe7e4de))
   parts.push(
     ...[
       painted(solid(roubaixName(3.93, 0.23), -0.004, 0), 0x55534f),
@@ -405,7 +405,7 @@ function porch(shut: boolean) {
     return fuse(...parts)
   }
   const back = -deep
-  parts.push(slab(0, 0, back - 0.05, 2 * d, b1, 0.05, 0xded8cb))
+  parts.push(slab(0, 0, back - 0.05, 2 * d, b1, 0.05, 0xdbd8d3))
   parts.push(
     ...words("ENTREE DE L'AUTRE COTE", 0, 2.56, 1.36, 0.08, 0.004, 0x6b655c).map((g) =>
       g.translate(0, 0, back - 0.024),

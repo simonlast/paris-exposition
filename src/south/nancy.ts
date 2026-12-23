@@ -14,10 +14,11 @@ import { solid } from '../signs/solid.ts'
 import { lift, lifted } from './lifts.ts'
 import { mix, noise } from './plumet.ts'
 import { carved, nancy as N } from './nancySites.ts'
+import { nancyFountain } from './nancyFountain.ts'
 import { cove, coveCorner, coveEnd, coveUnit, scale, scaleUnit } from './nancyWing.ts'
 
-const plaster = 0xece7db,
-  rim = 0xd9d3c6,
+const plaster = 0xe9e7e2,
+  rim = 0xd6d3ce,
   iron = 0x5b5a5a,
   strip = 0xb5b2aa,
   dark = 0x37352f
@@ -226,7 +227,7 @@ function vault() {
           6,
           (u, v) => at((i + 1 - (0.02 + 0.96 * u)) / n, (j + 0.03 + 0.94 * v) / rows),
           (x, y, z) => {
-            if (plain) return 0xd8d2c0
+            if (plain) return 0xd5d2ca
             const s = Math.sin(Math.atan2(x, z) * 60) * Math.sin(y * 24 + (i % 2))
             return mix(0x4d4a45, 0xb4ae9d, 0.32 + 0.4 * Math.max(0, s))
           },
@@ -261,112 +262,6 @@ function ceiling() {
   o.holes.push(new T.Path().absarc(0, 0, 5.45, 0, 2 * Math.PI, true))
   return fuse(painted(new T.ShapeGeometry(o, 48).rotateX(Math.PI / 2).translate(0, F.head, 0), 0x66615a))
 }
-// Glass fountain, measured on A47973: a lobed foot, two drums and an open
-// stage of round-headed glass uprights. The uprights stand apart and lean in.
-function fountain() {
-  const body = 0x55565a,
-    ledge = 0x4a4b4f
-  const parts: T.BufferGeometry[] = [
-    turned(
-      [
-        [1.68, 0],
-        [1.68, 0.05],
-        [1.58, 0.08],
-      ],
-      48,
-      0x8f8c84,
-    ),
-    // A waisted cushion runs up from the lobes to the first drum.
-    turned(
-      [
-        [1.5, 0.28],
-        [1.4, 0.36],
-        [1.3, 0.42],
-        [1.25, 0.5],
-        [1.24, 0.54],
-        [0.9, 0.55],
-      ],
-      48,
-      0x67666a,
-    ),
-  ]
-  const lobes = 20
-  for (let i = 0; i < lobes; i++) {
-    const a = (i / lobes) * 2 * Math.PI
-    parts.push(
-      painted(
-        new T.SphereGeometry(0.27, 10, 8).scale(1, 0.56, 1.05).translate(0, 0.2, 1.37).rotateY(a),
-        i % 2 ? 0x6b6a6e : 0x626166,
-      ),
-    )
-  }
-  const glass = (_x: number, y: number) => mix(0x93979a, 0xc4c8c6, 0.35 + 0.5 * noise(y * 9, 3))
-  // Foot of each stage, its height, radius at foot and head, uprights and
-  // their height.
-  for (const [y, h, r, R, n, tall] of [
-    [0.54, 0.74, 0.93, 0.93, 14, 0.62],
-    [1.28, 0.8, 0.78, 0.78, 10, 0.61],
-    [2.08, 1.4, 0.6, 0.52, 10, 1.34],
-  ]) {
-    const open = tall > 1
-    if (open) {
-      parts.push(
-        turned(
-          [
-            [0.3, y],
-            [0.3, y + h - 0.35],
-          ],
-          20,
-          body,
-        ),
-      )
-      for (let i = 0; i < 5; i++) {
-        const a = ((i + 0.5) / 5) * 2 * Math.PI
-        parts.push(slab(Math.sin(a) * 0.42, y, Math.cos(a) * 0.42, 0.09, h - 0.3, 0.09, body))
-      }
-      parts.push(
-        turned(
-          [
-            [0.34, y + h - 0.4],
-            [0.5, y + h - 0.38],
-            [0.5, y + h - 0.05],
-            [0.56, y + h - 0.03],
-            [0.56, y + h],
-            [0, y + h + 0.01],
-          ],
-          28,
-          ledge,
-        ),
-      )
-    } else {
-      parts.push(
-        turned(
-          [
-            [r - 0.05, y],
-            [r - 0.05, y + h - 0.18],
-            [r + 0.04, y + h - 0.16],
-            [r + 0.06, y + h],
-            [0, y + h + 0.005],
-          ],
-          40,
-          body,
-        ),
-      )
-    }
-    for (let i = 0; i < n; i++) {
-      const a = ((i + 0.5) / n) * 2 * Math.PI,
-        w = 0.092
-      const tube = new T.CapsuleGeometry(w, tall - w, 4, 10)
-        .translate(0, (tall - w) / 2, 0)
-        .rotateX(-Math.atan2(r - R, h))
-        .translate(0, y, r + 0.02)
-        .rotateY(a)
-      parts.push(painted(tube, glass))
-    }
-  }
-  return fuse(...parts)
-}
-
 // Square block, octagon, drum with its ring of discs, and the low dome.
 function crown() {
   const O = N.octagon,
@@ -403,7 +298,7 @@ function crown() {
           r = (D.r - 0.25) * Math.cos(t)
         return [Math.sin(a) * r, D.head + 0.05 + 0.75 * Math.sin(t), Math.cos(a) * r]
       },
-      (x, y, z) => mix(0xd6d1c5, 0xc2bdb0, noise(x * 1.7 + y, z * 1.7)),
+      (x, y, z) => mix(0xd3d1cc, 0xc2bdb0, noise(x * 1.7 + y, z * 1.7)),
     ),
   )
   // Fifty-two sunk squares, each with a raised disc that fills it (A46213S).
@@ -504,12 +399,12 @@ function tallWindow(m: number, w: number, bill = false) {
       const parts = [
         slab(0, 0, -0.275, w, bay.foot, 0.55, rim),
         slab(0, bay.foot, -0.36, w, h, 0.03, 0x23272a),
-        slab(0, bay.foot, -0.31, w, 0.045, 0.06, 0xd8d5cb),
-        slab(0, head - 0.045, -0.31, w, 0.045, 0.06, 0xd8d5cb),
+        slab(0, bay.foot, -0.31, w, 0.045, 0.06, 0xd6d5d1),
+        slab(0, head - 0.045, -0.31, w, 0.045, 0.06, 0xd6d5d1),
       ]
-      for (const y of [1.65, 2.39]) parts.push(slab(0, y, -0.31, w, 0.04, 0.05, 0xdedbd1))
+      for (const y of [1.65, 2.39]) parts.push(slab(0, y, -0.31, w, 0.04, 0.05, 0xdcdbd7))
       for (const x of [-0.36 * w, 0.265 * w])
-        parts.push(slab(x, bay.foot, -0.31, 0.035, h, 0.05, 0xdedbd1))
+        parts.push(slab(x, bay.foot, -0.31, 0.035, h, 0.05, 0xdcdbd7))
       return fuse(...parts)
     },
     m,
@@ -548,33 +443,41 @@ function tallWindow(m: number, w: number, bill = false) {
         0xffffff,
       )
 }
-// Glass set deep, with a bright bar each way and wrought stems.
-const glazing = (holes: [number, number, number][], shift = 0) =>
-  lifted(
-    holes
-      .filter((q) => q[2])
-      .flatMap(([m, w, foot]) =>
-        both.map((s) =>
-          lift(
-            'stems',
-            m + shift + (s * w) / 4,
-            foot,
-            w / 2,
-            head - foot,
-            -0.2,
-            s > 0 ? [0, 1] : [1, 0],
+// Clear glass set deep, a sheet to each light, that mirrors the trees over the avenue. The fine
+// leaves behind it in A46213S are too coarse to copy, so the room is dark.
+const glazing = (holes: [number, number, number][]) => {
+  const parts: T.BufferGeometry[] = []
+  for (const [m, w, foot] of holes) {
+    if (!foot) continue
+    const xs = [-0.5, -0.27, 0.27, 0.5].map((q) => m + q * w)
+    for (const [y, top] of [
+      [foot, 2.567],
+      [2.567, head],
+    ])
+      for (let i = 0; i < 3; i++)
+        parts.push(
+          painted(
+            new T.PlaneGeometry(xs[i + 1] - xs[i], top - y).translate(
+              (xs[i] + xs[i + 1]) / 2,
+              (y + top) / 2,
+              -0.2,
+            ),
+            mix(0x15181a, 0x23272a, noise(5 * xs[i], 3 * y)),
           ),
-        ),
-      ),
-  )
+        )
+  }
+  const g = fuse(...parts)
+  g.name = 'glazed window'
+  return g
+}
 function mullions(holes: [number, number, number][], shift = 0) {
   const parts: T.BufferGeometry[] = []
   for (const [m, w, foot] of holes) {
     parts.push(slab(m + shift, foot, -0.23, w, head - foot, 0.03, 0x23272a))
     if (!foot) continue
-    parts.push(slab(m + shift, 2.55, -0.165, w, 0.035, 0.05, 0xd8d5cb))
+    parts.push(slab(m + shift, 2.55, -0.165, w, 0.035, 0.05, 0xd6d5d1))
     for (const x of [-0.27, 0.27])
-      parts.push(slab(m + shift + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd8d5cb))
+      parts.push(slab(m + shift + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd6d5d1))
   }
   return fuse(...parts)
 }
@@ -659,7 +562,7 @@ export function nancy() {
     put('crown', crown)
     put('vault', vault)
     put('ceiling', ceiling)
-    put('fountain', fountain, 0, N.floor)
+    put('fountain', nancyFountain, 0, N.floor)
     // Floor of the hall with a dark ring round the fountain.
     box(0, 0, 0, 2 * (N.front - N.back) + 0.6, N.floor, 2 * oa, 0xc8c2b4)
     put(
@@ -697,7 +600,7 @@ export function nancy() {
           for (const u of C.at) put('column', column, i * u, N.floor, -C.back)
           // Seen on the west only. Hedges hide the foot of the east front.
           if (s < 0)
-            planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd8d2c4, 0xb93a2a])
+            planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd5d2cc, 0xb93a2a])
         }
       })
     }

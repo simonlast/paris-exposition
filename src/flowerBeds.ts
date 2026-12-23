@@ -776,7 +776,7 @@ export function roseClump(seed: number, y: number, z: number, flower?: { colours
   const r = dice(seed, z)
   // No two clumps are alike: some full, some thin enough to see through, some
   // with a gap where plants failed and only their sticks stand.
-  const vigour = 0.88 + 0.28 * r(),
+  const vigour = 1.04 + 0.26 * r(),
     across = 5 + Math.floor(3 * r()),
     gap = r() < 0.5 ? 1.2 * (r() - 0.5) : 9
   const rows = 3
@@ -786,7 +786,7 @@ export function roseClump(seed: number, y: number, z: number, flower?: { colours
   const plants = Array.from({ length: across * rows }, (_, i) => {
       const u = ((i % across) + 0.5 + 0.7 * (r() - 0.5)) / across - 0.5,
         v = (Math.floor(i / across) + 0.5 + 0.6 * (r() - 0.5)) / rows - 0.5
-      const weak = r() < 0.12 || Math.abs(u - gap) < 0.16
+      const weak = r() < 0.07 || Math.abs(u - gap) < 0.16
       const tall = weak ? 0.5 + 0.2 * r() : 0.86 + 0.4 * r()
       return {
         x: u * 1.14 * long,

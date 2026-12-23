@@ -21,6 +21,11 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 - The orange band round the foot of the pylon in the Cour des Métiers (A47125S): the mud that splashes up a wall was painted on everything between the street and 30 cm below it, at its full strength. It now stops at the street, so the sides of basins stay clean (`facade.ts`, `scans.ts`).
 - The water there mirrors its walls softly and nearly black. The pools of Sèvres mirror the door, the flutes and the hedge of the hall, and the lily trays lie under the water instead of on it.
 
+- Nancy's fountain in `src/south/nancyFountain.ts`: slender pointed uprights in three stages, daylight between the top ones (A47973).
+- The hedge by Nancy's rear portal stands at x 32.3, z 396.4 to 415. The air photograph, A47973 and A45594S agree.
+- Plaster that does not shine: `tooth` in `src/sculptureSites.ts` gives a carving a coarse dry grain and no highlight, and creases in the men's clothes are rounded in `tools/nancy_frieze.py`. Folds as steep as the plate's shadows had turned to foil in low sun.
+- The lily garden: fuller front roses and finer veins in the low wall (A45492).
+
 ## Did not work
 
 - Gaps between two men cut down to the ground: they turned into pebbles. A groove of 2 cm reads as stone.
@@ -35,4 +40,4 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 ## Open
 
 - The discs round the drum of Nancy are blank.
-- In A47973: the pictures behind the columns, and the fountain's ribs.
+- In A47973: the pictures behind the columns.

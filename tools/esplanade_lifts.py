@@ -189,7 +189,6 @@ pieces = {
     'soldier': soldiers(4, .3, (152, 146, 136), .035),
 }
 images = {n: im.astype(np.float32) for n, im in pieces.items()}
-images['stems'] = white(calm(nancy('A46213S', FRONT + .15, -11.8, -11.27, 0.86, 3.08, 170), 3), (255, 250, 250))
 
 
 def workshop(side):

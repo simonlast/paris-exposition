@@ -171,6 +171,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
     shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
+    shader.uniforms.castTooth = { value: 'tooth' in s ? s.tooth : 0 }
     shader.uniforms.hollowTone = { value: hollow }
     // Some castings are painted another colour below a height.
     const low = 'low' in s ? s.low : undefined
@@ -186,7 +187,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     shader.fragmentShader =
       `varying vec3 castSite; varying float castLow;
       uniform vec3 hollowTone, bloomTone, lowPaint;
-      uniform float castWeather, glazeRuns;
+      uniform float castWeather, glazeRuns, castTooth;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
@@ -225,6 +226,8 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           // Thin tears that rain has drawn down the sides, broken where the form turns away.
           float tears=smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
           castRelief=stone*(.0002*grit+.00009*dust)-.00025*pores;
+          // The dry, combed face of plaster: grains of one to two centimetres, seen from some steps away.
+          if(castTooth>0.) castRelief+=castTooth*(mix(.5,castNoise(askew*58.),1.-smoothstep(.006,.014,castWidth))+.5*mix(.5,castNoise(askew.yzx*137.),1.-smoothstep(.0026,.006,castWidth)));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
           castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.22*tears*(1.-abs(up))),0.,1.);
           if(glazeRuns>0.){
@@ -253,7 +256,8 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          roughnessFactor=clamp(roughnessFactor+.25*castBloom+.1*(fine-.5)+.3*(grit-.5),.05,1.);`,
+          roughnessFactor=clamp(roughnessFactor+.25*castBloom+.1*(fine-.5)+.3*(grit-.5),.05,1.);
+          if(castTooth>0.) roughnessFactor=1.;`,
         )
         .replace(
           '#include <metalnessmap_fragment>',

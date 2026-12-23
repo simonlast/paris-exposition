@@ -348,7 +348,7 @@ export function blondat(name: string) {
     (x, y) => [x, y, height(x, y)],
     (x, y) =>
       mix(
-        mix(0xefe9dd, 0xd9d0bf, 0.55 * noise(x * 5, y * 5)),
+        mix(0xece9e4, 0xd5d0c9, 0.55 * noise(x * 5, y * 5)),
         0x9d9382,
         0.55 * groove(x, y) +
           0.3 * ease(0.05, 0, -open(x, y)) +

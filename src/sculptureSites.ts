@@ -32,6 +32,8 @@ type Look = {
   metalness: number
   weather: number
   runs?: number
+  // Height in metres of the coarse grain of plaster, which also takes its shine away.
+  tooth?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
   // Painted another colour below this height, in metres.
@@ -348,7 +350,7 @@ export const stuffs = {
   // The same lime where the plate gives the tones.
   limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
   // Pale plaster of Nancy's ironworkers, with the tones of the plate.
-  nancyPlaster: { colour: 0xe2dccf, bloom: 0xe9e4d9, hollow: 0xb9b1a2, roughness: 0.9, metalness: 0, weather: 0.12, painted: true },
+  nancyPlaster: { colour: 0xe0ddd7, bloom: 0xe7e5e0, hollow: 0xb7b2a9, roughness: 1, metalness: 0, weather: 0.12, painted: true, tooth: 0.0022 },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {

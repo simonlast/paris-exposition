@@ -32,8 +32,8 @@ import { ragged } from '../ground/bank.ts'
 import { balls, bannerTop, bedLength, beds, form, lawns, site, turfHeight } from './louvreSites.ts'
 import { mix, noise } from './plumet.ts'
 
-const white = 0xf4eee0,
-  cream = 0xebe3d1,
+const white = 0xf1eee8,
+  cream = 0xe7e3db,
   gilt = 0xd8c084,
   iron = 0x2b3338,
   teal = 0x8a9e9f
@@ -81,7 +81,7 @@ function column() {
         [x, z] = outline[(n * 2 - ((k + 1) >> 1)) % n]
       return [-x, v * 7.2, z]
     },
-    (x, _, z) => (Math.max(Math.abs(x), Math.abs(z)) < r - 0.01 ? 0xe6dfcf : white),
+    (x, _, z) => (Math.max(Math.abs(x), Math.abs(z)) < r - 0.01 ? 0xe2dfd8 : white),
   ).toNonIndexed()
   shaft.computeVertexNormals()
   const roll = dice(39),
@@ -475,7 +475,7 @@ function urn() {
           [0.36, 1.0],
         ],
         28,
-        0xf1ece0,
+        0xeeece7,
       ),
       // Dark stems and leaves behind the heads.
       vase(
@@ -654,7 +654,7 @@ function canopy() {
       0xf2f7f2,
     ),
     slab(0, edge - 0.1, eave - 0.075, 2 * half, 0.024, 0.04, 0x7f9c98),
-    slab(0, edge + 0.035, eave - 0.02, 2 * half, 0.022, 0.06, 0xf2ecdc),
+    slab(0, edge + 0.035, eave - 0.02, 2 * half, 0.022, 0.06, 0xefece5),
   )
   for (let i = 0; i < n; i++) {
     const x = ((i + 0.5) / n - 0.5) * 2 * half
@@ -670,7 +670,7 @@ function canopy() {
     )
   }
   parts.push(
-    slab(0, height(eave - 0.2) + 0.055, eave - 0.2, 2 * (eave - 0.2) * slope, 0.03, 0.04, 0xf2ecdc),
+    slab(0, height(eave - 0.2) + 0.055, eave - 0.2, 2 * (eave - 0.2) * slope, 0.03, 0.04, 0xefece5),
   )
   // Rafters square to the side, then the hip on its left edge.
   for (let i = -6; i <= 6; i++) {
@@ -775,7 +775,7 @@ function lantern() {
       (x, _, z) => {
         const u = (((x / 0.37 + 0.5) % 1) + 1) % 1
         const r = Math.hypot((u - 0.5) * 0.37, (z - d - 0.33) * 0.62)
-        return Math.abs(r - 0.125) < 0.034 ? 0x6f6b45 : 0xe9e2d0
+        return Math.abs(r - 0.125) < 0.034 ? 0x6f6b45 : 0xe5e2da
       },
     ),
     slab(0, soffit, out - 0.02, 2 * out * slope, 0.1, 0.04, white),
@@ -820,7 +820,7 @@ const table = () =>
         [0, 0.004],
       ],
       14,
-      0xf3efe6,
+      0xf1efeb,
     ).translate(0, 0.74, 0),
     painted(new T.CylinderGeometry(0.03, 0.2, 0.5, 8).translate(0, 0.25, 0), iron),
     painted(new T.CylinderGeometry(0.015, 0.04, 0.27, 7).translate(0.12, 0.88, 0.05), 0x5c6b52),
@@ -829,7 +829,7 @@ const table = () =>
 const red = [0x9c3340, 0xb5414b, 0x7e2c37, 0xc9525c],
   geranium = [0xd9455a, 0xd98a9c, 0xe6b9c0, 0xb8374a],
   pink = [0xd78fa0, 0xe8c4c8, 0xc96a80],
-  pale = [0xf1ece2, 0xe9dfe2, 0xe2c9d3]
+  pale = [0xeeece8, 0xe9dfe2, 0xe2c9d3]
 
 function frame(half: number, mid: number, top: number) {
   // Five receding steps around an opening, outermost flush with the wall.
@@ -1046,7 +1046,7 @@ const cloth = () =>
     40,
     3,
     (u, v): V3 => [u - 0.5, v, 0.03 * Math.sin(u * 47) + 0.012 * Math.sin(u * 19 + 2 * v)],
-    (x) => mix(0xd9d4c6, 0xf4f0e4, 0.5 + 0.5 * Math.sin((x + 0.5) * 47)),
+    (x) => mix(0xd6d4ce, 0xf2f0eb, 0.5 + 0.5 * Math.sin((x + 0.5) * 47)),
     true,
   )
 function dining(k: number) {
@@ -1132,7 +1132,7 @@ function front(k: number) {
   box(0, 0.1, wall + 0.018, 0.05, 4.75, 0.018, white)
   box(0, 4.45, wall - 0.26, 2 * post[0], 0.42, 0.4, white)
   // Backing block behind the curtains and between the corner cases.
-  box(0, 0, 7.55, 2 * post[1] - 0.05, sill[0], 0.92, 0xd8d0bf)
+  box(0, 0, 7.55, 2 * post[1] - 0.05, sill[0], 0.92, 0xd4d0c9)
   // A strip of grass along the foot of the wall, in all three plates.
   grassPlot(
     'louvre-foot',
@@ -1167,7 +1167,7 @@ function entrance() {
     whole('niche', niche, s * half, 0, 7.2, s * 90)
     box(s * (half - 0.005), 0, (face + 6.7) / 2, 0.02, 4.1, 6.7 - face, cream)
     box(s * (half - 0.005), 0, (7.7 + wall - 0.3) / 2, 0.02, 4.1, wall - 0.3 - 7.7, cream)
-    box(s * (half + 0.77), 0, back + deep / 2, 0.8, sill[0], deep, 0xd8d0bf)
+    box(s * (half + 0.77), 0, back + deep / 2, 0.8, sill[0], deep, 0xd4d0c9)
     // Iron and glass doors either side of a mosaic pier. One looks through them
     // into the dark shop, where a few pots catch the light. A45506.
     const mid = s * 0.93,
@@ -1215,7 +1215,7 @@ function valance() {
             0.07 * (1 - v * v) + 0.01,
           ]
         },
-        (x) => mix(0xb9ab8a, 0xeee6d2, Math.abs(Math.sin(x * 60))),
+        (x) => mix(0xb9ab8a, 0xeae6de, Math.abs(Math.sin(x * 60))),
         true,
       ),
     )
@@ -1329,7 +1329,7 @@ function vitrine() {
     prism(0, form.plinth, 0.04, white),
     prism(top, sill[0] - top, 0.02, white),
     prism(sill[0] - 0.02, sill[1] - sill[0] + 0.02, 0.13, white),
-    prism(low - 0.03, 0.05, -0.02, 0xd9d3c4),
+    prism(low - 0.03, 0.05, -0.02, 0xd6d3cd),
   ]
   // Dark frame lined with gilt.
   const corners: [number, number][] = [
@@ -1449,8 +1449,8 @@ function garden() {
 // The cast-iron drinking fountain at the foot of A46181X.
 function fountain() {
   group(9.84, 0, 10.5, -8, () => {
-    box(0, 0, 0, 0.62, 0.12, 0.85, 0xd9d2c2)
-    box(0, 0.12, -0.12, 0.6, 0.86, 0.3, 0xece5d5)
+    box(0, 0, 0, 0.62, 0.12, 0.85, 0xd5d2cb)
+    box(0, 0.12, -0.12, 0.6, 0.86, 0.3, 0xe8e5de)
     whole('pump', () =>
       fuse(
         painted(
@@ -1474,7 +1474,7 @@ export function louvre(p: Place): boolean {
   group(0, 0, 0, site.turn, () =>
     sized(site.scale, () => {
       // Core up to the terrace, then its paved floor.
-      drum(0, 0, 0, 6.0 / Math.cos(Math.PI / 8), 4.7, 0xd8d0bf, 8)
+      drum(0, 0, 0, 6.0 / Math.cos(Math.PI / 8), 4.7, 0xd4d0c9, 8)
       // A ceiling over the round middle of the dining room, below the lantern.
       drum(0, 7.98, 0, (room.piers + 0.05) / Math.cos(Math.PI / 8), 0.12, 0xb7a488, 8)
       drum(0, sill[0] - 0.13, 0, (wall - 0.4) / Math.cos(Math.PI / 8), 0.38, 0xcdc4b1, 8)

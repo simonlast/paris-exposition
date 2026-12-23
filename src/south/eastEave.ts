@@ -97,7 +97,7 @@ export function eastEave(part = 1) {
       t = cloud(i * 3.7, 5)
     add(
       painted(new T.SphereGeometry(0.046, 10, 7).translate(x, fascia.top + 0.004 * (t - 0.5), fascia.balls), (_x, y) =>
-        mix(0xd9cfbf, 0xfaf5ea, Math.min(1, Math.max(0, (y - fascia.top + 0.046) / 0.07))),
+        mix(0xd4d0c9, 0xf7f5f0, Math.min(1, Math.max(0, (y - fascia.top + 0.046) / 0.07))),
       ),
       sheet(
         5,
@@ -106,14 +106,14 @@ export function eastEave(part = 1) {
           const a = Math.PI * (1 - u)
           return [x + 0.044 * Math.cos(a), fascia.top + 0.035 * Math.sin(a) + 0.09 * v, fascia.balls - 0.02 - (fascia.balls - trough.out) * v]
         },
-        mix(0xe9e0d0, 0xc6baa6, t),
+        mix(0xe5e0d9, 0xc6baa6, t),
       ),
     )
   }
   strip(fascia.balls - 0.03, fascia.top, trough.out - 0.01, fascia.top + 0.08, 0x9a8d7b)
   // The trough: rendered walls, a moulding below the rim, earth inside.
   const cast = (x: number, y: number, z: number) =>
-    mix(0xf6f0e4, 0xd3c9b8, 0.5 * cloud(x * 1.6 + z, y * 2.5) * cloud(x * 6, y * 0.8) + 0.18 * cloud(x * 21, y * 17))
+    mix(0xf3f0eb, 0xd3c9b8, 0.5 * cloud(x * 1.6 + z, y * 2.5) * cloud(x * 6, y * 0.8) + 0.18 * cloud(x * 21, y * 17))
   const foot2 = fascia.top + 0.03
   for (const [z, thick] of [
     [trough.out - 0.03, 0.06],
@@ -150,7 +150,7 @@ export function eastPlanting(seed: number, L = pitch) {
         ...(colour === undefined ? {} : { colour }),
       }
     })
-  const tones = [0xecc9c4, 0xf3ece0, 0xe0a9a6, 0xf1e6cf, 0xe6d08f]
+  const tones = [0xecc9c4, 0xf0ece7, 0xe0a9a6, 0xf1e6cf, 0xe6d08f]
   const share = L / pitch
   const upright = (tall: number, big: number) => (_x: number, s: number) => {
     const size = big * (0.85 + 0.6 * roll()) * (0.7 + 0.45 * s)

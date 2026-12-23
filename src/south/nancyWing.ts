@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { fuse, painted, sheet, type V3 } from '../southKit.ts'
 
-const stone = 0xe6e0d3,
+const stone = 0xe3e0db,
   shade = 0xb9b1a2
 // The cove leaves the wall upright and leans out under the cornice, in metres.
 export const cove = { foot: 3.84, head: 4.5, out: 0.32, pitch: 0.76 }

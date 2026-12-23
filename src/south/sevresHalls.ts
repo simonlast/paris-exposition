@@ -57,7 +57,7 @@ const run = (path: P2[]) => {
 function wash(s: number, y: number, ledge: number) {
   const below = ledge - y
   const run = below > 0 ? 0.08 * noise(s * 3.1, 3) * Math.exp(-below * 1.6) : 0
-  return mix(0xf1ece1, 0x8f887a, run + 0.03 * noise(s * 0.6, y * 0.9))
+  return mix(0xeeece7, 0x8f887a, run + 0.03 * noise(s * 0.6, y * 0.9))
 }
 // A wall that follows `path`, reeded where `reed` is more than nothing.
 function along(
@@ -137,7 +137,7 @@ function shell(side: number) {
     openFront(true),
     openFront(false).rotateY(Math.PI),
     plate(edge, lip, 0xcfc8b9, true),
-    plate(edge, lip + brim, 0xe6e0d3),
+    plate(edge, lip + brim, 0xe3e0db),
     along(outline(0.02), lip + brim, top, top),
     along([...inner].reverse(), top - 0.42, top, top),
     plate(inner, top - 0.42, 0x8d897f),
@@ -152,7 +152,7 @@ function shell(side: number) {
         q = v > 0.5 ? inner[i] : rim[i]
       return [q[0], top, q[1]]
     },
-    0xe9e4d8,
+    0xe6e4df,
   )
   const whole = fuse(g, cap)
   whole.name = 'jointed shell'
@@ -177,7 +177,7 @@ function openFront(court: boolean) {
     free,
     // Seen from the garden, z grows to the right.
     (z, y) => [-bow(z), y, z],
-    (z, y) => mix(wash(z + 20, y, lip), 0xf4efe5, 0.35),
+    (z, y) => mix(wash(z + 20, y, lip), 0xf1efeb, 0.35),
   )
   const parts = [front]
   // Upright reeds of narrow tiles, 25 cm high, laid in broken bond.
@@ -232,8 +232,8 @@ function openFront(court: boolean) {
       const own = noise(reed * 5.3, Math.floor((v + (reed % 2 ? 2 : 0)) / 4) * 3.1)
       tone.setHex(
         mix(
-          mix(0xe4dccd, 0xc8bfae, own),
-          groove ? 0xa79e8d : joint ? 0xf1ebdf : 0xddd5c5,
+          mix(0xe0dcd6, 0xc8bfae, own),
+          groove ? 0xa79e8d : joint ? 0xeeebe6 : 0xd9d5ce,
           groove ? 0.4 : joint ? 0.4 : 0,
         ),
       )
@@ -318,7 +318,7 @@ function openPorch(side: number) {
   ] as const)
     relief(
       'sevres-name-' + text,
-      () => painted(inscription(text), 0xf6f1e7),
+      () => painted(inscription(text), 0xf3f1ed),
       -bow(0) - 0.022,
       h,
       0,
@@ -340,7 +340,7 @@ function streetSide() {
   for (let i = 0; i < 4; i++) {
     const out = 0.35 * (i + 1),
       x0 = face - 0.7
-    box((x0 + face + out) / 2, 0, 0, face + out - x0, y * (1 - i / 4), 2 * (w + 0.3 + 0.5 * i), 0xd6d0c2)
+    box((x0 + face + out) / 2, 0, 0, face + out - x0, y * (1 - i / 4), 2 * (w + 0.3 + 0.5 * i), 0xd3d0ca)
   }
   const x = face - 0.62,
     leaf = w / 2
@@ -371,7 +371,7 @@ function streetSide() {
               0.012 * Math.min(1, (1 - v) * 30) - 0.012 * groove,
             ]
           },
-          (px, py) => mix(wash(px + 3, py + 2, 9), 0xf4efe5, 0.35),
+          (px, py) => mix(wash(px + 3, py + 2, 9), 0xf1efeb, 0.35),
         ),
       bow(z) - 0.004,
       mouth.up,
@@ -389,7 +389,7 @@ function streetSide() {
 // heights from the street, and A47065X shows the same block from the garden.
 function attic() {
   const x = 0.35
-  box(x, top - 0.42, 0, 8.54, 1.02, 8.54, 0xe4dfd3)
+  box(x, top - 0.42, 0, 8.54, 1.02, 8.54, 0xe1dfda)
   relief(
     'sevres-attic',
     () => {
@@ -414,7 +414,7 @@ function attic() {
     0xffffff,
   )
   backedPane(x, top + 1.52, 0, 6.4, 0.05, 6.4, 0xaab4b1)
-  for (let i = -4; i <= 4; i++) box(x + i * 0.79, top + 1.54, 0, 0.05, 0.07, 6.4, 0xd9d4c8)
+  for (let i = -4; i <= 4; i++) box(x + i * 0.79, top + 1.54, 0, 0.05, 0.07, 6.4, 0xd6d4cf)
 }
 // A turned profile without the corners between its points.
 function round(p: P2[]) {
@@ -424,9 +424,9 @@ function round(p: P2[]) {
 function post() {
   return fuse(
     slab(0, 0, 0, 0.4, 1.06, 0.4, (a, b, c) =>
-      mix(0xece7dc, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
+      mix(0xe9e7e2, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
     ),
-    slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xece7dc),
+    slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xe9e7e2),
   )
 }
 // A blue stoneware vase on a square post at the edge of the pool, before each relief.
@@ -482,11 +482,11 @@ function vase(x: number, z: number) {
 function skylight(x: number, z: number, w: number, d: number, turn = 0) {
   const y = top - 0.42
   group(x, 0, z, turn, () => {
-    box(0, y, 0, w, 0.34, d, 0xe4dfd3)
+    box(0, y, 0, w, 0.34, d, 0xe1dfda)
     backedPane(0, y + 0.34, 0, w - 0.2, 0.05, d - 0.2, 0xaab4b1)
     const n = Math.max(2, Math.round(w / 0.7))
     for (let i = 0; i <= n; i++)
-      box((i / n - 0.5) * (w - 0.2), y + 0.34, 0, 0.05, 0.09, d - 0.1, 0xd9d4c8)
+      box((i / n - 0.5) * (w - 0.2), y + 0.34, 0, 0.05, 0.09, d - 0.1, 0xd6d4cf)
   })
 }
 export function sevresHall(side: number) {
@@ -537,7 +537,7 @@ function swag() {
 // The board of A45583S, before the middle opening to the south.
 function board(z: number) {
   const y = garden.floor * fit.scale
-  box(0, y, z, 1.5, 0.95, 0.09, 0xe8e2d5)
+  box(0, y, z, 1.5, 0.95, 0.09, 0xe5e2dc)
   // One shape for the whole text: single words are too small to be drawn from
   // the far side of the lily pool, where A45520S reads them.
   const text = () => {
@@ -601,7 +601,7 @@ function pier() {
     face.clone().rotateY(Math.PI),
     cheek.clone().rotateY(Math.PI / 2),
     cheek.rotateY(-Math.PI / 2),
-    slab(0, h - 0.006, 0, w + 0.01, 0.014, w, 0xe9e4d8),
+    slab(0, h - 0.006, 0, w + 0.01, 0.014, w, 0xe6e4df),
   )
 }
 // Everything on the raised floor. Its middle is the group's.
@@ -642,7 +642,7 @@ function tiledFoot() {
       ],
       20,
       (x, y, z) => {
-        if (y > 3.11) return 0xe9e6de
+        if (y > 3.11) return 0xe7e6e2
         const row = Math.floor(y / 0.12),
           col = Math.floor((Math.atan2(x, z) / Math.PI + 1) * 4)
         return tiles[(row * 5 + col * 3 + ((row * col) % 4)) % 6]
@@ -675,7 +675,7 @@ export function sevresFlags() {
   ]) {
     relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
     mast(
-      { height, foot: 0.092, tip: 0.05, colour: 0xe9e6de, end: 'cap', endColour: 0xd9d4c8, cleat: 3.5 },
+      { height, foot: 0.092, tip: 0.05, colour: 0xe7e6e2, end: 'cap', endColour: 0xd6d4cf, cleat: 3.5 },
       x - fit.x,
       0,
       z - fit.z,
