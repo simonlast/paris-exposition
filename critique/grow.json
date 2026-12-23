@@ -50,16 +50,9 @@
   {
    "id": "A46130S",
    "score": 68,
-   "guess": "x 80, z -142, yaw -100, looking west. Rough: the tower stands right above this wall, so probably the east end of Belgium",
+   "guess": "The garden end of Belgium. The tower stands above a low hall with three leaded windows, a kneeling statue, a well with an iron cage and beds. The scene has a bare wall with trees there, so build that end first, then solve the camera. Looked from x 80, z -142 on 23 December 2026",
    "why": "The other end of Belgium, with its garden, well and flower beds",
    "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A47098",
-   "score": 66,
-   "guess": "x 54, z 154, looking south-west (yaw 212). Rough: the south shop at left, buildings seen through the posts",
-   "why": "Place Clichy gallery looking the other way, with the seated statue",
-   "owner": "Gardens by the bridge"
   },
   {
    "id": "A45674S",

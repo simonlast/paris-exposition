@@ -619,6 +619,9 @@ function exposure(id: string): {
         sky: 1.1,
         environment: 0.95,
       }
+    // Clearing after rain at the end of September: no shadows, and an even, bright east side.
+    case 'A47098':
+      return { sun: paris(267, 11), haze: 0.9, strength: 2, sky: 1.05, environment: 0.95 }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     // The shadow of the garden room on the hall gives a high sun, just past
