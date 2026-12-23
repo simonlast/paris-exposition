@@ -31,13 +31,13 @@ Camera of A47133S: (-46.23, 515.26), eye 1.49 m, field of view 33.9 degrees for 
 * The faces of the two low walls are blue, the inner sides of the lower basins red. A47133S is the only colour record.
 * Teeth fade from white at the top to dark red at the foot. There are two openings with leaves on the west and one on the north. Two rows are missing under the northern one, where pale slats stand.
 * Three thin pipes stand at each of four places. The print shows water running from them.
-* The ball is of flat panes in lead, violet, clear, grey and green, by Louis Barillet. It turned and was lit at night.
+* The ball is of flat panes in lead, violet, clear, grey and green, by Louis Barillet. It turned and was lit at night. The half in view is traced pane by pane from A47133S in [guevrekianGlass.ts](../../src/south/guevrekianGlass.ts). It follows no regular net: neither a rounded cube nor circles of latitude fit the leads.
 * The design in watercolour at the Musée des Arts Décoratifs shows the same plan in stronger colours. The garden as built is followed.
 
 ## Inferred
 
 * The southern third of the west wall and the eastern end of the north wall, beyond both photographs, go on in the same pattern.
-* The panes on the far side of the ball. The kinds of pane are those in view.
+* The far half of the ball, which mirrors the near one.
 * The words on the red block cannot be read, so they are short strokes.
 * The hedge behind the walls is on plan II. Its height is a guess.
 * The heights of the folds behind the beds, to about 10 cm.

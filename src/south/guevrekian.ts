@@ -10,11 +10,12 @@ import { dice, fuse, painted, slab, sown } from '../southKit.ts'
 import {
   ball, bare, beds, block, corner, fence, half, lamp, leg, levels, openings, plane, stand, wall, well, type Bed, type UV,
 } from './guevrekianPlan.ts'
-import { mix, noise } from './plumet.ts'
+import { traced } from './guevrekianGlass.ts'
+import { cloud, mix, noise } from './plumet.ts'
 
-const white = 0xf0ece2
-const cement = 0xdad5c9
-const red = 0xb56a4e
+const white = 0xeee5d4
+const cement = 0xe2d9c7
+const red = 0xbe6e50
 const blue = 0x6484c2
 const pink = 0xc98370
 const lead = 0x34343a
@@ -40,7 +41,7 @@ function prism(line: UV[], low: number, high: number, top: number, tones: number
   }, 0))
   line.forEach(([u, v], i) => {
     const [a, b] = line[(i + 1) % line.length]
-    const n = Math.max(1, Math.round(Math.hypot(a - u, b - v) / 0.12)),
+    const n = Math.max(1, Math.round(Math.hypot(a - u, b - v) / 0.05)),
       rows = Math.max(1, Math.round((high - low) / 0.12))
     const tone = typeof tones === 'number' ? tones : tones[i]
     const xyz: number[] = [],
@@ -57,19 +58,32 @@ function prism(line: UV[], low: number, high: number, top: number, tones: number
     g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
     g.setIndex(index)
     g.computeVertexNormals()
-    // The trowel left the cement cloudy, and the summer washed the paint a little.
-    parts.push(
-      painted(g, (x, y, z) =>
-        mix(mix(tone, 0x8f877a, 0.2 * noise(x * 5.3 + 2, y * 9 + z * 5.3)), 0xf2ecdf, 0.14 * noise(x * 1.3, y * 3 + z * 1.3)),
-      ),
-    )
+    parts.push(painted(g, (x, y, z) => worn(tone, x, y, z, high)))
   })
   return fuse(...parts)
 }
 function flat(line: UV[], y: number, tone: number) {
-  const g = new T.ShapeGeometry(new T.Shape(line.map(([u, v]) => new T.Vector2(u, -v)))).rotateX(-Math.PI / 2).translate(0, y, 0)
-  g.deleteAttribute('uv')
-  return painted(g, (x, _y, z) => mix(tone, 0x9b9484, 0.22 * noise(x * 4.3, z * 4.3)))
+  return painted(ground(line, () => y, 0.09), (x, _y, z) => worn(tone, x, y, z))
+}
+// One season of use, as A47133S shows it: cloud cement, brown runs below the rims, a
+// dark line where the water stood, and corners knocked down to the coarse core.
+function worn(tone: number, x: number, y: number, z: number, high?: number) {
+  const s = x - z,
+    blot = cloud(s * 1.1 + 5, y * 2.6 + (x + z) * 0.9)
+  let c = mix(tone, 0x6f6455, 0.17 * step(0.42, 0.78, blot))
+  c = mix(c, 0xe9dfcd, 0.2 * step(0.5, 0.8, cloud(s * 2.3 + 40, y * 3 + 2 * x)))
+  c = mix(c, 0x5d5346, 0.17 * step(0.6, 0.82, cloud(s * 7.1, (x + z) * 7.1 + y * 6)))
+  if (high === undefined) return c
+  const down = high - y
+  const run = step(0.5, 0.85, noise(s * 9.3, 0.7 * y + 3)) * Math.exp(-down * 2.2)
+  c = mix(c, 0x574a3c, 0.22 * run)
+  c = mix(c, 0x55493b, 0.28 * step(0.45, 0.8, cloud(s * 6 + 9, y * 8)) * Math.exp(-down * 22))
+  const wet = Math.min(...[levels.back, levels.middle, levels.side].map((w) => (y > w - 0.05 ? Math.abs(y - w - 0.02) : 9)))
+  return mix(c, 0x453f2e, 0.3 * Math.exp(-wet * 26) * (0.5 + 0.5 * noise(s * 5, 2)))
+}
+const step = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
 }
 
 const inner = leg - wall * Math.SQRT2
@@ -168,7 +182,7 @@ function mirrored(g: T.BufferGeometry) {
 function plinth() {
   const { wide, from, to, top } = stand
   const parts = [
-    slab(0, levels.floor, (from + to) / 2, wide, top - 0.03 - levels.floor, to - from, (x, y, z) => mix(red, 0x8c4838, 0.5 * noise(x * 4, y * 4 + z))),
+    slab(0, levels.floor, (from + to) / 2, wide, top - 0.03 - levels.floor, to - from, (x, y, z) => worn(red, x, y, z, top)),
     slab(0, top - 0.03, (from + to) / 2, wide + 0.02, 0.03, to - from + 0.02, 0xa9a698),
   ]
   const rows = [
@@ -195,97 +209,150 @@ function end() {
   return g.rotateY(Math.PI / 4).translate(u, 0, v)
 }
 
-// Barillet's ball: a cube blown round, four panes to a side of each face, all flat and held in
-// lead. Violet, clear and grey glass, some with a dark round, some cut across. The kinds of
-// pane are those of the two photographs. Which stands where on the far side is inferred.
-const glasses = [0x8f8294, 0x74627a, 0xcfcfc6, 0xa9a9a4, 0xe4e1d6, 0x6d8480, 0x9c93a3]
-function sphere() {
-  const roll = dice(1925)
-  const n = 4
-  const panes: T.BufferGeometry[] = [],
-    leads: T.BufferGeometry[] = []
+// Barillet's ball. The half that A47133S shows is traced pane by pane from the photograph,
+// so its leads, triangles, discs and colours stand where they stood. The half behind is that
+// half in a mirror, because no photograph shows both. The glass is old: cloud, unevenly
+// tinted, and dirty along the leads.
+function glassBall() {
+  const { nodes, panes, across, middle } = traced
+  const view = new T.Vector3(11.26, 0.6, 0.25).normalize(),
+    right = new T.Vector3(0, 1, 0).cross(view).normalize(),
+    up = view.clone().cross(right)
+  type Flat = readonly [a: number, b: number]
+  const plan = ([x, y]: Flat): Flat => [(x - middle[0]) / across, (middle[1] - y) / across]
+  // A point of the photograph on the sphere. Those at the rim lie on the great circle.
+  const lift = (id: string) => {
+    const { at, rim } = nodes[id]
+    let [a, b] = plan(at)
+    const l = Math.hypot(a, b)
+    if (rim || l > 0.995) [a, b] = [a / l, b / l]
+    return new T.Vector3(a, b, Math.sqrt(Math.max(0, 1 - a * a - b * b)))
+  }
+  const glassParts: T.BufferGeometry[] = [],
+    leadParts: T.BufferGeometry[] = []
+  const place = (v: T.Vector3, side: number) =>
+    new T.Vector3().addScaledVector(right, v.x).addScaledVector(up, v.y).addScaledVector(view, side * v.z).multiplyScalar(ball.r)
   const known = new Set<string>()
-  const lay = new T.Matrix4().makeRotationFromEuler(new T.Euler(0.5, 0.35, 0.72))
-  const node = (face: number, i: number, j: number) => {
-    const [a, b] = [Math.tan(((i / n) * 2 - 1) * (Math.PI / 4)), Math.tan(((j / n) * 2 - 1) * (Math.PI / 4))]
-    const s = face % 2 ? -1 : 1
-    const p = [[s, a, b * s], [b * s, s, a], [a, b * s, s]][face >> 1]
-    return new T.Vector3(...p).normalize().multiplyScalar(ball.r).applyMatrix4(lay)
-  }
-  const strip = (a: T.Vector3, b: T.Vector3) => {
-    const key = [a, b].map((p) => p.toArray().map((x) => Math.round(x * 500)).join()).sort().join(' ')
-    if (known.has(key)) return
-    known.add(key)
-    const mid = a.clone().add(b).multiplyScalar(0.5)
-    const out = mid.clone().normalize(),
-      along = b.clone().sub(a),
-      length = along.length()
-    along.normalize()
-    leads.push(
-      painted(
-        new T.BoxGeometry(length + 0.008, 0.016, 0.014).applyMatrix4(new T.Matrix4().makeBasis(along, out, along.clone().cross(out)).setPosition(mid)),
-        lead,
-      ),
-    )
-  }
-  for (let face = 0; face < 6; face++)
-    for (let i = 0; i < n; i++)
-      for (let j = 0; j < n; j++) {
-        const q = [node(face, i, j), node(face, i + 1, j), node(face, i + 1, j + 1), node(face, i, j + 1)]
-        for (let k = 0; k < 4; k++) strip(q[k], q[(k + 1) % 4])
-        const mid = q.reduce((s, p) => s.add(p), new T.Vector3()).multiplyScalar(0.25)
-        const at = (s: number, t: number) =>
-          q[0].clone().multiplyScalar((1 - s) * (1 - t)).addScaledVector(q[1], s * (1 - t)).addScaledVector(q[2], s * t).addScaledVector(q[3], (1 - s) * t)
-        const face3 = (points: T.Vector3[], tone: number, lift = 0) => {
-          const o = mid.clone().normalize()
-          const xyz: number[] = [],
-            index: number[] = []
-          for (const p of points) xyz.push(...p.clone().addScaledVector(o, lift).toArray())
-          const c = points[1].clone().sub(points[0]).cross(points[2].clone().sub(points[0])).dot(o) > 0
-          for (let k = 1; k < points.length - 1; k++) index.push(0, ...(c ? [k, k + 1] : [k + 1, k]))
-          const g = new T.BufferGeometry()
-          g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-          g.setIndex(index)
-          g.computeVertexNormals()
-          panes.push(painted(g, tone))
+  panes.forEach(({ of, tone, marks = [] }, k) => {
+    const corners = of.map(lift)
+    const mid = corners.reduce((s, p) => s.add(p), new T.Vector3()).multiplyScalar(1 / corners.length)
+    // The even plane of the pane, seen from the front.
+    const face = new T.Vector3()
+    corners.forEach((p, i) => face.add(p.clone().sub(mid).cross(corners[(i + 1) % corners.length].clone().sub(mid))))
+    face.normalize()
+    if (face.z < 0) face.negate()
+    const depth = (a: number, b: number) => mid.z - (face.x * (a - mid.x) + face.y * (b - mid.y)) / Math.max(0.12, face.z)
+    const outline = corners.map((p): Flat => [p.x, p.y])
+    const layers = [{ line: outline, tone, lift: 0 }, ...marks.map((m, i) => ({ line: m.line.map(plan), tone: m.tone, lift: 0.0022 * (i + 1) }))]
+    for (const { line, tone, lift: out } of layers)
+      for (const side of [1, -1]) {
+        const g = new T.ShapeGeometry(new T.Shape(line.map(([a, b]) => new T.Vector2(a, b))))
+        const cut = fineCut(g, 0.045)
+        const p = cut.attributes.position
+        for (let i = 0; i < p.count; i++) {
+          const [a, b] = [p.getX(i), p.getY(i)]
+          const v = place(new T.Vector3(a, b, Math.min(depth(a, b), 1)).addScaledVector(face, out), side)
+          p.setXYZ(i, v.x, v.y, v.z)
         }
-        const pick = () => glasses[Math.floor(roll() * glasses.length)]
-        const kind = roll()
-        // Green glass near the foot.
-        const base = mid.y < -0.45 && roll() < 0.6 ? 0x5f8278 : pick()
-        if (kind < 0.36) face3(q, kind < 0.2 ? 0x75647b : base)
-        else if (kind < 0.62) {
-          const k = Math.floor(roll() * 2)
-          face3([q[k], q[k + 1], q[k + 2]], base)
-          face3([q[k + 2], q[(k + 3) % 4], q[k]], pick())
-        } else {
-          face3(q, kind < 0.8 ? 0xd8d6cc : base)
-          const round = (r: number) => Array.from({ length: 18 }, (_, k) => at(0.5 + r * Math.cos((k * Math.PI) / 9), 0.5 + r * Math.sin((k * Math.PI) / 9)))
-          face3(round(0.33), 0x5d6264, 0.0015)
-          if (kind > 0.86) {
-            face3(round(0.22), 0xcdcbc0, 0.003)
-            face3(round(0.11), 0x6f7674, 0.0045)
+        if (side < 0) {
+          const index = cut.index!
+          for (let i = 0; i < index.count; i += 3) {
+            const b = index.getX(i + 1)
+            index.setX(i + 1, index.getX(i + 2))
+            index.setX(i + 2, b)
           }
         }
+        cut.computeVertexNormals()
+        const n = cut.attributes.normal
+        const bend = new T.Vector3()
+        for (let i = 0; i < p.count; i++) {
+          const [x, y, z] = [p.getX(i) * 14 + k, p.getY(i) * 14, p.getZ(i) * 14]
+          bend.fromBufferAttribute(n, i)
+          bend.x += 0.09 * (noise(y, z) - 0.5)
+          bend.y += 0.09 * (noise(z + 9, x) - 0.5)
+          bend.z += 0.09 * (noise(x, y + 5) - 0.5)
+          bend.normalize()
+          n.setXYZ(i, bend.x, bend.y, bend.z)
+        }
+        const turn = (k * 2.4) % Math.PI
+        glassParts.push(
+          painted(cut, (x, y, z) => {
+            // Streaks of the blown sheet, then milk, then dirt that gathers at the foot.
+            const along = (x + z) * Math.cos(turn) + y * Math.sin(turn),
+              over = y * Math.cos(turn) - (x + z) * Math.sin(turn)
+            let c = mix(tone, 0xece6da, 0.3 * step(0.45, 0.85, cloud(along * 3 + k, over * 17)))
+            c = mix(c, 0x3c3a42, 0.3 * step(0.45, 0.85, cloud(over * 6 + 3 * k, along * 5 + 8)))
+            return mix(c, 0x4c463c, 0.25 * step(0.1, -0.6, y / ball.r) * noise(x * 20, z * 20 + y * 9))
+          }),
+        )
       }
-  return { panes, leads }
-}
-function glassBall() {
-  const at = (g: T.BufferGeometry) => g.translate(ball.at, ball.y, ball.at)
-  let made: ReturnType<typeof sphere>
-  const once = () => (made ??= sphere())
+    of.forEach((id, i) => {
+      const next = of[(i + 1) % of.length],
+        key = [id, next].sort().join(' ')
+      if (known.has(key)) return
+      known.add(key)
+      const [a, b] = [corners[i], corners[(i + 1) % of.length]]
+      for (const side of nodes[id].rim && nodes[next].rim ? [1] : [1, -1]) {
+        const [p, q] = [place(a, side), place(b, side)]
+        const half = p.clone().add(q).multiplyScalar(0.5),
+          out = half.clone().normalize(),
+          along = q.clone().sub(p),
+          length = along.length()
+        along.normalize()
+        out.addScaledVector(along, -out.dot(along)).normalize()
+        leadParts.push(
+          painted(
+            new T.BoxGeometry(length + 0.008, 0.012, 0.012).applyMatrix4(new T.Matrix4().makeBasis(along, out, along.clone().cross(out)).setPosition(half)),
+            mix(lead, 0x77736c, 0.35 * noise(3 * i + k, k)),
+          ),
+        )
+      }
+    })
+  })
   whole('ball', () => {
-    const g = at(fuse(...once().panes))
+    const g = fuse(...glassParts).translate(ball.u, ball.y, ball.v)
     g.name = 'glazed ball'
     return g
   })
   whole('leads', () => {
     const { top } = stand
     const foot = painted(new T.CylinderGeometry(0.05, 0.09, ball.y - ball.r - top + 0.04, 16).translate(0, (top - ball.y - ball.r + 0.04) / 2, 0), lead)
-    const g = at(fuse(...once().leads, foot))
+    const g = fuse(...leadParts, foot).translate(ball.u, ball.y, ball.v)
     g.name = 'cast leads'
     return g
   })
+}
+// Halves the longest edges until none is longer than `size`.
+function fineCut(g: T.BufferGeometry, size: number) {
+  const from = g.attributes.position
+  const points: number[][] = Array.from({ length: from.count }, (_, i) => [from.getX(i), from.getY(i)])
+  const halves = new Map<string, number>()
+  const middle = (a: number, b: number) => {
+    const key = a < b ? `${a} ${b}` : `${b} ${a}`
+    let m = halves.get(key)
+    if (m === undefined) {
+      m = points.push([(points[a][0] + points[b][0]) / 2, (points[a][1] + points[b][1]) / 2]) - 1
+      halves.set(key, m)
+    }
+    return m
+  }
+  const long = (a: number, b: number) => Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1])
+  const done: number[] = [],
+    open: [number, number, number][] = []
+  for (let i = 0; i < g.index!.count; i += 3) open.push([g.index!.getX(i), g.index!.getX(i + 1), g.index!.getX(i + 2)])
+  while (open.length) {
+    const [a, b, c] = open.pop()!
+    const [p, q, r] = [long(a, b), long(b, c), long(c, a)],
+      most = Math.max(p, q, r)
+    if (most <= size) done.push(a, b, c)
+    else if (most === p) open.push([a, middle(a, b), c], [middle(a, b), b, c])
+    else if (most === q) open.push([a, b, middle(b, c)], [a, middle(b, c), c])
+    else open.push([a, b, middle(c, a)], [middle(c, a), b, c])
+  }
+  const cut = new T.BufferGeometry()
+  cut.setAttribute('position', new T.Float32BufferAttribute(points.flatMap(([x, y]) => [x, y, 0]), 3))
+  cut.setIndex(done)
+  return cut
 }
 
 // The lamp among the flowers that lit the ball: a slim folded shaft of violet and white
@@ -394,9 +461,9 @@ function wallOfTeeth() {
 
 const soil = 0x4d4031
 const flowers: Record<Exclude<Bed, 'grass'>, { species: Species; step: number; size: number; tones: number[] }> = {
-  yellow: { species: 'ageratum', step: 0.12, size: 1, tones: [0xf6ecb8, 0xf0e4a6, 0xf8f0cc] },
+  yellow: { species: 'feather', step: 0.17, size: 1, tones: [0xffffff, 0xfff4d6, 0xfffbe9] },
   blue: { species: 'ageratum', step: 0.125, size: 1.1, tones: [0xb0b5d8, 0xbabfdd, 0xa4aad0] },
-  white: { species: 'aster', step: 0.17, size: 0.5, tones: [0xfaf5e6, 0xf6f0da, 0xfcfaf1] },
+  white: { species: 'aster', step: 0.19, size: 1, tones: [0xfaf3dc, 0xf6eccb, 0xfcf8ea] },
   red: { species: 'begonia', step: 0.22, size: 0.9, tones: [0xc89a5e, 0xc07a48, 0xb8ad68, 0xaeae68] },
 }
 function planted() {
@@ -436,7 +503,7 @@ function planted() {
             y: height(a, b) - 0.02,
             z: b,
             size: s,
-            height: s * (kind === 'white' ? 0.62 : 0.85) * (1 + 0.35 * roll()),
+            height: s * (kind === 'white' ? 0.36 : 0.85) * (1 + 0.35 * roll()),
             turn: 6.3 * roll(),
             tilt: new T.Vector3(0.3 * (roll() - 0.5), 1, 0.3 * (roll() - 0.5)).normalize(),
             colour: tones[Math.floor(tones.length * roll())],

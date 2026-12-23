@@ -5,6 +5,7 @@
 ## Worked
 - The garden is on plan II of the report, which gave its size. A sharp print taken from above and A47133S were solved together, and gave heights to a few centimetres.
 - Putting both photographs next to the first drawing, enlarged. The teeth of the wall turned out to be wedges 7 cm deep, not thin boards, and two rows were missing at one place in both.
+- Tracing the glass ball pane by pane from the photograph, enlarged twelve times. An invented pattern of the same kinds of pane looked like a painted football.
 - It replaces a plain pool and two hedges that stood there.
 
 ## Did not work
