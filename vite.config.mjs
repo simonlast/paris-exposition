@@ -31,7 +31,11 @@ let output
 export default defineConfig(({ command, isPreview }) => {
   const building = command === 'build' && !isPreview
   return {
-    define: { __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}) },
+    define: {
+      __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}),
+      // Such a site draws with Marquetry. See src/renderer/cutting.ts.
+      __PIECES__: JSON.stringify(building && process.env.MARQUETRY === '1'),
+    },
     // A second working copy borrows the installed packages of the first.
     server: {
       fs: { allow: [import.meta.dirname, fileURLToPath(new URL('..', import.meta.resolve('three')))] },

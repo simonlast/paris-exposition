@@ -67,7 +67,7 @@ import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
-import { cutting } from './renderer/cutting'
+import { byWebGPU, core, cutting } from './renderer/cutting'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -93,7 +93,6 @@ export async function world(
   // The sharpest that the first view can be, whatever the screen.
   const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
   // Pieces are cut from whole shapes, so it needs them all.
-  const core = new URLSearchParams(location.search).get('core')
   const leanly = !!core && !!lean.length && !probe?.full
   const workshop = openWorkshop(undefined, leanly ? { files: lean } : {})
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
@@ -111,8 +110,7 @@ export async function world(
   }
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
-  // Draws with WebGPU. Behind this switch until it is better everywhere.
-  const over = new URLSearchParams(location.search).has('gpu') ? await openCard(canvas) : undefined
+  const over = byWebGPU ? await openCard(canvas) : undefined
   if (probe) probe.over = over
   const renderer = new T.WebGLRenderer({
     canvas,
