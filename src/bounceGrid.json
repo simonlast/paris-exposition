@@ -415,14 +415,6 @@
           [-4.955, 5.399]
         ]
       }
-    },
-    {
-      "name": "Eastern covered walk",
-      "at": [40.75, 0, 373],
-      "turn": 270,
-      "size": [136, 5.9, 5.3],
-      "slices": 18,
-      "lift": 1
     }
   ],
   "bounceScale": 6,

@@ -780,11 +780,11 @@ export function standardRose(w: Weave) {
   const dark: Rgb = [0.045, 0.08, 0.034],
     fresh: Rgb = [0.17, 0.225, 0.095]
   const crown = V(0.012, 1.02, -0.01)
-  w.stem([V(0, 0, 0), V(0.014, 0.5, 0.006), crown], 0.011, 0.009, [0.17, 0.14, 0.085], 0.9, 0.05)
+  w.stem([V(0, 0, 0), V(0.026, 0.3, -0.012), V(-0.008, 0.68, 0.016), crown], 0.011, 0.009, [0.17, 0.14, 0.085], 0.9, 0.05)
   for (let k = 0; k < 26; k++) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.5)
-    const path = shoot(w, crown, bearing(a, 0.1 + 3 * w.rnd() ** 1.6), 0.24 + 0.2 * w.rnd(), 6, 0.2, 0.05)
+    const path = shoot(w, crown, bearing(a, 3.4 * w.rnd() ** 1.3 - 0.1), 0.17 + 0.27 * w.rnd(), 6, 0.2, 0.05)
     w.stem(path, 0.0045, 0.002, [0.13, 0.16, 0.07], 0.8, 0.4)
     for (let i = 0; i < 10; i++) {
       w.part(2, k, i)
@@ -802,8 +802,8 @@ export function standardRose(w: Weave) {
           p.clone().addScaledVector(out, rib * (j > 3 ? 1 : 0.45 + 0.35 * Math.floor(j / 2))),
           bearing(e, 0.05).normalize(),
           bearing(e, 1.5).add(V(w.jit(1.3) + 0.8 * out.x, 0, w.jit(1.3) + 0.8 * out.z)).normalize(),
-          0.041 * (0.8 + 0.4 * w.rnd()),
-          0.029,
+          0.047 * (0.8 + 0.4 * w.rnd()),
+          0.034,
           c,
           0.35 + 0.65 * smooth(2.6 * Math.hypot(p.x, p.z) + 0.8 * (p.y - 1)),
           0.5,
