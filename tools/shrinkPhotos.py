@@ -6,13 +6,13 @@ Some museum files were opened and saved once more at quality 100, which triples 
 size and adds nothing. For each photograph under public/photos that was saved above
 quality 94 or so, this tries 90 to 95 and takes the one closest to the file as it is.
 That is usually the quality it had before. The size in pixels stays the same, and a file
-that would change visibly or would not shrink by a fifth is left alone. The original goes to the folder first,
+that would change visibly or would not shrink by a fifth is left alone. The original goes to the folder first
+(on a local disk: the shared project folder adds data to a JPEG, so send it there as a tar),
 and its size and checksum go to research/photographs/originals.json.
 """
 import hashlib
 import io
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -70,7 +70,7 @@ def main():
             continue
         kept = folder / name
         kept.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, kept)
+        kept.write_bytes(raw)
         if kept.read_bytes() != raw:
             raise OSError('The copy of ' + name + ' is not whole')
         record[name] = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}

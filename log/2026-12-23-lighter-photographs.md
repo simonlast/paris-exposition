@@ -8,7 +8,7 @@
 - Eight files that the site never opens went from `public` to `research/photographs`: 32 MB.
 
 ## Kept
-- The files as the museums published them are in the project's shared folder, `photos-originals`, and in the history of this repository. Their sizes and checksums are in `research/photographs/originals.json`.
+- The files as the museums published them are in the project's shared folder, `photos-originals/scans-as-published.tar`, and in the history of this repository. Their sizes and checksums are in `research/photographs/originals.json`.
 
 ## Next time
 - Run the script on a folder for the originals after adding large scans.
