@@ -572,7 +572,11 @@ function leafTexture({ leaves, count }: Tree, order: Uint16Array) {
 
 // Windows large enough to show single leaves of the trees that stand opposite, and how far
 // from them that matters.
-const greatWindows = [{ x: -162.3, z: -199.7, reach: 40 }]
+const greatWindows = [
+  { x: -162.3, z: -199.7, reach: 40 },
+  // The great window of the Maison d'Alsace, with a chestnut 4 m before it.
+  { x: -298.1, z: -53.2, reach: 14 },
+]
 const beforeGlass = ({ x, z }: T.Vector3) =>
   greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
 

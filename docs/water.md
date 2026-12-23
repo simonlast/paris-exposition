@@ -24,7 +24,7 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 
 Within 45 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. While you walk, each of the nine sides is put together in six parts (`turn` of `renderStatic`), one every third frame, or every second within 12 m, and the mirror fades in when all are there. Each side puts out only the plants it sees. Release 36 put out those of the whole fair nine times, which took most of the time, so a quarter of a side cost two thirds of a whole one on the Mac mini. Two pools can have a mirror at a time.
 
-A photograph stands still, so there every pool gets a true mirror (`drawMirrors`): the fair drawn once more from the eye's own image under the water, as shop windows do. Nothing can tear, and edges are as sharp as the picture. Up to four pools get one, if they are in plain sight and fill at least a thousandth of the picture.
+In a photograph, and for a walker who has stood still for ten frames, every pool gets a true mirror (`drawMirrors`): the fair drawn once more from the eye's own image under the water, as shop windows do. Nothing can tear, and edges are as sharp as the picture. It has to be in plain sight and fill at least a thousandth of the picture. A photograph has room for four, a walker for two, and there the mirror fades in at rest and out at the next step. So the traced picture is only seen on the way.
 
 A second picture leaves out what stands within 2.9 m of the rim. When a ray passes behind an urn or a flower pot, both pictures are followed. Whatever the ray meets first counts: something in the second picture, or the next thing in the first one, where the ray comes out from behind the urn.
 
@@ -32,7 +32,9 @@ A second picture leaves out what stands within 2.9 m of the rim. When a ray pass
 
 ## Traps
 
-- A photo view says nothing about the mirror that a walker sees. Look at both.
+- The true mirror lies at the water, `sunk` below the sheet at the rim. When it lay at the rim, everything near the edge stood too high and the slab under the Polish urn was gone. It draws nothing lower than 4 cm above the sheet, because slabs seen from below are hollow.
+- A photo view says nothing about the mirror that somebody sees while walking. Look at both.
+- The hard places for the traced picture are narrow canals with pots along the rim, seen along their length from afar (A45406S).
 - A building closer than 2.9 m to the rim is cut open in the second picture, and shows its dark inside. So a ray must never stay in that picture once it has come out from behind the urn. When it did, A47088S had black hairlines and a dark rim round the mirrored vase.
 - What no side has filled must hold plain sky and never zeros. A distance of 0 stops every ray at once.
 - To try a change of the shader in seconds, read the stored picture back once and run `aroundGLSL` over it on an empty page.
