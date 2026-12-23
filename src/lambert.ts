@@ -587,8 +587,8 @@ function glovePavilionLawn() {
   // Low and spreading, at the kerb before the hedge, and twiggy by the archer.
   shrubs('privet', [35.7, -28.1], [37, -29.4], 6, { size: 1.15, depth: 0.7, uneven: 0.2 })
   grow('sprawl', [
-    { x: 35.5, y: turf(35.5, -7.6) - 0.02, z: -7.6, size: 0.86, height: 0.8, turn: -0.5 },
-    { x: 35.7, y: turf(35.7, -7.1) - 0.02, z: -7.1, size: 0.72, height: 0.66, turn: -0.15 },
+    { x: 35.2, y: turf(35.2, -8.1) - 0.02, z: -8.1, size: 0.86, height: 0.8, turn: -0.5 },
+    { x: 35.6, y: turf(35.6, -7.75) - 0.02, z: -7.75, size: 0.72, height: 0.66, turn: -0.15 },
   ])
 }
 
@@ -735,12 +735,15 @@ export function lambertPlanting() {
       })
       shrubs('laurel', [22.2, s * 6], [22.3, s * 9.4], 8, { size: 0.62, depth: 0.4, uneven: 0.3 })
       // Behind the seven rosettes at either end.
-      shrubs('laurel', [23.6, s * 10.4], [29.8, s * 10.4], 12, { size: 0.95, depth: 0.5, uneven: 0.25 })
+      // Beside the court of Place Clichy the fence comes forward, and they with it.
+      const nearer = (u: number) => (east && s > 0 ? 0.42 * (u - 22) : 0)
+      const behind = (u: number, v: number): Point => [u, s * (v - nearer(u))]
+      shrubs('laurel', behind(23.6, 10.4), behind(29.8, 10.4), 12, { size: 0.95, depth: 0.5, uneven: 0.25 })
       tall('olive', [
-        [24.4, s * 9.7, 0.85, 0.72],
-        [25.9, s * 9.8, 1, 0.9],
-        [27.6, s * 9.6, 0.95, 0.66],
-        [29.2, s * 9.8, 0.9, 0.82],
+        [...behind(24.4, 9.7), 0.85, 0.72],
+        [...behind(25.9, 9.8), 1, 0.9],
+        [...behind(27.6, 9.6), 0.95, 0.66],
+        [...behind(29.2, 9.8), 0.9, 0.82],
       ])
       // The green ground of A46194S, close behind the stand.
       tall(s > 0 ? 'bronze' : 'olive', [
@@ -780,13 +783,19 @@ export function lambertPlanting() {
       shrubs('pelargonium', [21.05, -5.8], [21.05, 5.8], 40, { ...row, size: 1.35, colours: scarlet })
       // A dark wall of shrubs, half as high again as the fence, fills the cut
       // corners behind it. A45499S, A45568S.
-      for (const s of [-1, 1]) {
+      // `rows` holds the ends of the tall row and of the low one, inside the fence.
+      for (const rows of [
+        [[29.4, -10.1], [33.7, -6.1], [29.8, -10.1], [34, -6.5]],
+        [[30, 6.7], [33.4, 3.5], [30.1, 7.1], [33.9, 3.9]],
+      ] as Point[][]) {
+        const [far, near, start, stop] = rows,
+          s = Math.sign(far[1])
         grow(
           'olive',
           Array.from({ length: 13 }, (_, i) => {
             const t = i / 12,
-              u = 29.4 + 4.3 * t - 0.5 * (i % 2),
-              v = s * (10.1 - 4 * t - 0.45 * (i % 2))
+              u = far[0] + (near[0] - far[0]) * t - 0.5 * (i % 2),
+              v = far[1] + (near[1] - far[1]) * t - s * 0.45 * (i % 2)
             return {
               x: u,
               y: turf(u, v),
@@ -799,7 +808,7 @@ export function lambertPlanting() {
           }),
         )
         for (let i = 0; i < 6; i++) {
-          const at = (t: number): Point => [29.8 + 4.2 * t, s * (10.1 - 3.6 * t)]
+          const at = (t: number): Point => [start[0] + (stop[0] - start[0]) * t, start[1] + (stop[1] - start[1]) * t]
           shrubs('laurel', at(i / 6), at((i + 0.8) / 6), 3, { size: 1, depth: 0.25, uneven: 0.25 })
         }
       }

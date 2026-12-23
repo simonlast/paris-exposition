@@ -2,6 +2,7 @@ import { grow, thicket, type Seedling } from './bedding.ts'
 import { maitriseBank } from './flowerBeds.ts'
 import { bush, conifer, grassPlot, mound, turfed } from './gardens.ts'
 import { clichyFloor } from './ground/clichyFloor.ts'
+import { trellisRun } from './lambertStand.ts'
 import { courtFloor } from './clichySites.ts'
 import { ragged, type Corner } from './ground/bank.ts'
 import {
@@ -811,6 +812,12 @@ function figureGround() {
   )
   // The stone edge is 0.3 m wide (A45499S laid flat).
   apron('maitrise-figure-lawn', trimmed(figureLawn, 0.2), 0.13)
+  // The same red fence as in Lambert's garden, 1.7 m inside the northern edge, by A47098:
+  // the seven, one more round the corner post, and three going south. Two of the seven
+  // stand behind a pillar there.
+  trellisRun([20.55, 194], [27.9, 194], Array.from({ length: 7 }, (_, i) => 0.6 + 1.025 * i), 0.1)
+  trellisRun([27.9, 194], [29.2, 194], [0.65], 0.1)
+  trellisRun([29.2, 194], [29.2, 196.95], [0.55, 1.5, 2.45], 0.1)
   // The tall privet at the right of A45572S.
   const stems: Seedling[] = []
   for (let i = 0; i < 9; i++) {

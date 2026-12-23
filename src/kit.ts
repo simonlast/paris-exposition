@@ -301,8 +301,10 @@ export function flagstone(
   d: number,
   c: number,
   ry = 0,
+  // Fall along its length, in radians.
+  fall = 0,
 ) {
-  place('flag', slabForm, x, y + h / 2, z, w, h, d, c, 0, -ry * rad)
+  place('flag', slabForm, x, y + h / 2, z, w, h, d, c, 0, -ry * rad, fall)
 }
 export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
   place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)

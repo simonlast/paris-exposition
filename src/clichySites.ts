@@ -3,10 +3,12 @@ import { clichyFloor } from './ground/clichyFloor.ts'
 export const courtFloor = clichyFloor(40, 185)
 // The paired pavilions and their gallery. World metres. The aerial plan of
 // 24 May 1925 gives both outlines, and A45590, A45499S and A45568S solved
-// together put the display corners within 30 cm of them.
+// together put the display corners within 30 cm of them. The northern one is set by
+// A45568S, A45590, A45571X and A45499S solved in one go, with the woman with the
+// sword and Lambert's fence between them.
 // Origins are the break between the west wall and angled display.
 export const bows = [
-  { x: 40.65, z: 159.7 },
+  { x: 40.4, z: 160 },
   { x: 40.1, z: 194.36 },
 ]
 export const turn = 2.13,
@@ -15,7 +17,7 @@ export const turn = 2.13,
 // The gilded pylon on either west wall, from its corner to its axis. The
 // northern one from A45571X, A45590 and A45568S together, the southern one from
 // A45499S.
-export const pylons = [-5.4, -6.4]
+export const pylons = [-5.2, -6.4]
 const north = bows[0].z + turn,
   south = bows[1].z + turn - depth
 export const gallery = {
@@ -33,14 +35,17 @@ export const gallery = {
   // shows a pier between the one by the way through and the southern bay.
   porch: 46.3,
   porches: [165.4, 177.4],
-  edge: 44.42,
+  edge: 44.46,
+  // Front of the kerb at the foot of the bank. The steps run out 70 cm beyond it.
+  // A45568S and A45590 agree to 10 cm, and the threshold stones of A45590 end there.
+  bank: 43.02,
   // The paving runs on to the arcade, level with this gallery. A45571X, A47098.
   back: 52,
-  tread: 0.385,
-  rise: (0.75 - courtFloor) / 6,
+  tread: 0.36,
+  rise: (0.58 - courtFloor) / 6,
   count: 6,
   half: 0.68,
-  entry: 172,
+  entry: 172.2,
   exit: 171,
   piers: [165.4, 169.95, 172.05, 177.4],
   // The bay south of the way through is open towards the shops in A45571X.
@@ -49,11 +54,18 @@ export const gallery = {
 // The flower beds take in the piers. Each runs from either pavilion to the way
 // through, with a stone edge toward the walk. A45571X.
 export const beds = [
-  { from: 45.25, to: 48.42, gap: [169.72, 172.72] },
+  { from: 45.25, to: 48.42, gap: [169.72, 172.9] },
   { from: 50.36, to: 50.94, gap: [169.74, 172.26] },
 ] as const
-// The gallery's floor, above the avenue. The court is lower: see `courtFloor`.
+// The gallery's floor where it meets the arcade, above the avenue. It falls towards the
+// steps: their six noses in A45590 end at 0.55 to 0.58 m, the foot of the piers in A45571X
+// lies at 0.66, and the walk behind, level with it, at 0.75. The court is lower still:
+// see `courtFloor`.
 export const level = 0.75
+const head = 0.58
+export const fall = (level - head) / (gallery.back - gallery.edge)
+export const floorAt = (x: number) =>
+  level - Math.min(level - head, Math.max(0, gallery.back - x) * fall)
 // The planted terrace south of the second pavilion. A45499S.
 // It is the northern bank of La Maîtrise's terrace. Only the jar by the
 // window and the row of flowers behind the turf belong to this plot.
@@ -83,6 +95,7 @@ export function inClichy(x: number, z: number, pad = 0.32) {
   if (z < g.north - pad || z > g.south + pad) return false
   const span = g.tread * g.count
   if (x < g.edge - span - pad || x > g.back) return false
+  if (x < g.bank - pad && Math.abs(z - g.entry) > g.half + 0.27 + pad) return false
   // Inclined turf on either side of the steps, then the flower beds.
   if (x < beds[0].from + pad && Math.abs(z - g.entry) > g.half - pad) return true
   for (const { from, to, gap } of beds)
@@ -104,6 +117,8 @@ export function clichyHeight(x: number, z: number) {
   if (z < g.north || z > g.south) return 0
   if (x > g.back) return 0
   // The lowest tread lies just below the avenue, though above the court.
-  const y = level + (Math.min(0, x - g.edge + 0.5 * g.tread) * g.rise) / g.tread
+  // Beside the steps the bank climbs from its kerb.
+  if (x < g.bank && Math.abs(z - g.entry) > g.half + 0.27) return 0
+  const y = floorAt(x) + (Math.min(0, x - g.edge + 0.5 * g.tread) * g.rise) / g.tread
   return y > courtFloor ? y : 0
 }

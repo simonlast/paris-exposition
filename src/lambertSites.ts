@@ -233,27 +233,34 @@ export const plinths = [
   { u: 19.02, v: -9, garden: 'west', name: 'bowl', top: 0.76, w: 1.5, d: 1.5 },
 ] as const
 
-// Trellis runs: from, to, and the centres of their rosettes along the run.
-type Run = { a: [number, number]; b: [number, number]; blooms: number[] }
+// Trellis runs: from, to, and the centres of their rosettes along the run. A `level`
+// run keeps the height of the southern corner post.
+type Run = { a: [number, number]; b: [number, number]; blooms: number[]; level?: boolean }
 const seven = Array.from({ length: 7 }, (_, i) => 0.62 + 0.96 * i)
-export const trellis: Run[] = [
-  // Both ends of the great lawn: a short front, a recess round the last shaft
-  // and seven rosettes away from the avenue. A46194S, A45547.
-  ...[-1, 1].flatMap((s): Run[] => [
-    { a: [21.32, s * 8], b: [21.32, s * 9.92], blooms: [0.48, 1.44] },
-    { a: [21.32, s * 9.92], b: [22.65, s * 9.92], blooms: [] },
-    { a: [22.65, s * 9.92], b: [22.65, s * 11.2], blooms: [0.64] },
-    { a: [22.65, s * 11.2], b: [29.6, s * 11.2], blooms: seven },
-  ]),
-  // Along the far side, behind the archer. A45590 and A45568S. At either end
-  // it steps back round one rosette, then follows the cut corner of the lawn
-  // to join the seven. A45499S shows the southern end.
-  { a: [36.15, 5.25], b: [36.15, -5.25], blooms: Array.from({ length: 10 }, (_, i) => 0.93 + 0.96 * i) },
-  ...[-1, 1].flatMap((s): Run[] => [
-    { a: [36.15, s * 5.25], b: [34.95, s * 5.25], blooms: [0.6] },
-    { a: [34.95, s * 5.25], b: [34.95, s * 6.6], blooms: [0.68] },
-    { a: [34.95, s * 6.6], b: [29.6, s * 11.2], blooms: seven.map((t) => t + 0.03) },
-  ]),
+const along = (count: number, pitch = 0.96, first = 0.48) =>
+  Array.from({ length: count }, (_, i) => first + pitch * i)
+// The front of either end of the great lawn, with a recess round the last shaft. A46194S,
+// A45547, A45593S.
+const frontRuns = (s: number): Run[] => [
+  { a: [21.32, s * 8], b: [21.32, s * 9.92], blooms: [0.48, 1.44] },
+  { a: [21.32, s * 9.92], b: [22.65, s * 9.92], blooms: [] },
+  { a: [22.65, s * 9.92], b: [22.65, s * 11.2], blooms: [0.64] },
+]
+// Seven rosettes away from the avenue, then the cut corner of the lawn, and a step back
+// round one rosette to the far side. A46194S, A45547, A45568S.
+const corner = (s: number): Run[] => [
+  ...frontRuns(s),
+  { a: [22.65, s * 11.2], b: [29.6, s * 11.2], blooms: seven },
+  { a: [34.6, s * 6.15], b: [29.6, s * 11.2], blooms: seven.map((t) => t + 0.09) },
+  { a: [34.6, s * 4.8], b: [34.6, s * 6.15], blooms: [0.68] },
+  { a: [35.8, s * 4.8], b: [34.6, s * 4.8], blooms: [0.6] },
+]
+export const trellis = (garden: Garden): Run[] => [
+  ...corner(-1),
+  // No plate shows the far side of the western garden. It has two corners alike.
+  ...(garden.side < 0
+    ? [...corner(1), { a: [35.8, 4.8], b: [35.8, -4.8], blooms: along(10) } as Run]
+    : southOfCourt),
   // The recess round the solitary shaft, and its own seven. A47096S.
   { a: [22.5, -24], b: [29.25, -24], blooms: seven },
   // It climbs the corner of the lawn in steps, up to the hedge. A45568S.
@@ -264,13 +271,29 @@ export const trellis: Run[] = [
   { a: [20.78, -25.7], b: [22.5, -25.7], blooms: [0.42, 1.24] },
   { a: [18.6, -25.7], b: [20.78, -25.7], blooms: [0.6, 1.58] },
 ]
+// The far side by the court of Place Clichy, behind the archer. A45590 has a ball on the
+// post at both ends and room for eight rosettes. The southern corner stands by the posts
+// of A45499S, A47098 and A45590. Its rail runs level though the turf climbs. The run of
+// five ends where the sight lines of A45499S and A47098 cross. No plate shows how the
+// fence goes on to the front from there, only that it stays out of A47098: inferred.
+const southOfCourt: Run[] = [
+  ...frontRuns(1),
+  { a: [35.8, 2.63], b: [35.8, -4.8], blooms: along(8, 0.93, 0.46) },
+  { a: [35.8, 2.63], b: [34.6, 2.63], blooms: [0.6], level: true },
+  { a: [34.6, 2.63], b: [34.6, 3.75], blooms: [0.56], level: true },
+  { a: [34.6, 3.75], b: [30.6, 7.55], blooms: along(5, 1, 0.76), level: true },
+  { a: [30.6, 7.55], b: [22.65, 11.2], blooms: along(9, 0.96, 0.53) },
+]
 
 // Trellis and beds close both great lawns, and no plate shows a way in. So that
 // one can walk on them, a visitor passes the fence at the step of its corner on
 // the far side. That is a choice for walking, not evidence, and the fence looks
 // as before. In the west no camera comes near it, in the east only A45499S, from
 // 36 m. tools/lawnMap.mjs opens these.
-export const lawnGates = gardens.map((g) => ({ from: place(g, 36, 5.9), to: place(g, 34.4, 5.9) }))
+export const lawnGates = gardens.map((g) => {
+  const step = g.side > 0 ? 2.63 : 4.8
+  return { from: place(g, 35.2, step + 0.87), to: place(g, 35.2, step - 0.83) }
+})
 
 export function inLambert(x: number, z: number) {
   if (z < 122 || z > 213 || Math.abs(x) > 39) return false

@@ -42,16 +42,17 @@ const ways = {
     [17, 156.8],
   ],
   "the lawn behind Lambert's western trellis": [
-    [-41, 166.5],
-    [-34, 166.5],
-    [-31, 172],
+    [-41, 166],
+    [-36.25, 166.3],
+    [-36.25, 169],
+    [-34, 172],
     [-28, 172],
   ],
   "the lawn behind Lambert's eastern trellis": [
     [40, 178.3],
-    [33.6, 178.3],
-    [33, 176],
-    [30, 172],
+    [34.15, 176.9],
+    [34.15, 174.1],
+    [32, 172],
     [27, 172],
   ],
   'the lawn before the Grand Palais': [

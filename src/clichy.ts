@@ -14,7 +14,7 @@ import { beam, both, box, drum, flagstone, group, relief } from './kit.ts'
 import { hangPane } from './shopPanes.ts'
 import { dice, ease, fuse, painted, sheet, type V3 } from './southKit.ts'
 import { courtFloor } from './clichySites.ts'
-import { beds, bows, depth, figure, gallery, jar, level, pylons, terrace, turn, width } from './clichySites.ts'
+import { beds, bows, depth, fall, figure, floorAt, gallery, jar, pylons, terrace, turn, width } from './clichySites.ts'
 import { grow, thicket, type Species } from './bedding.ts'
 import { mound, sward } from './gardens.ts'
 import { clichySign, type ClichyFace } from './signs/clichy.ts'
@@ -551,7 +551,8 @@ function pavilion(turn: number, pylon: number, wear: number) {
 // A stone edge filled with earth, from one corner to the other.
 function trough(x: number, X: number, z: number, Z: number) {
   const u = (x + X) / 2,
-    v = (z + Z) / 2
+    v = (z + Z) / 2,
+    level = floorAt(u) - 0.02
   for (const s of both) {
     box(u + s * ((X - x) / 2 - 0.045), level, v, 0.09, 0.17, Z - z, base)
     box(u, level, v + s * ((Z - z) / 2 - 0.045), X - x - 0.18, 0.17, 0.09, base)
@@ -576,7 +577,7 @@ function strip(
   for (let i = 0; i < rows; i++) {
     const u = x + ((i + 0.5) * (X - x)) / rows
     thicket(kind, [u, z + 0.02 * i], [u, Z - 0.015 * i], Math.max(1, Math.round((Z - z) / each)), {
-      y: level + lift,
+      y: floorAt(u) + lift,
       size,
       depth: (0.8 * (X - x)) / rows,
       uneven,
@@ -600,7 +601,7 @@ function inner(z: number, Z: number, cannas: number[]) {
   strip('phlox', to - 0.3, to + 0.02, z + 0.12, Z - 0.12, 0.5, 1.1, [0xe9e2ea, 0xb58fc0, 0xc56f80])
   for (const [i, v] of cannas.entries())
     grow('canna', [
-      { x: to - 0.62 + 0.12 * Math.sin(i * 5), y: level + 0.1, z: v, size: 0.95, height: 0.86 - 0.12 * (i % 2), turn: i * 2.1, colour: i % 3 ? 0xd4622a : 0xb83a22 },
+      { x: to - 0.62 + 0.12 * Math.sin(i * 5), y: floorAt(to) + 0.1, z: v, size: 0.95, height: 0.86 - 0.12 * (i % 2), turn: i * 2.1, colour: i % 3 ? 0xd4622a : 0xb83a22 },
     ])
 }
 function outer(z: number, Z: number) {
@@ -659,6 +660,7 @@ function steps() {
     center = g.entry,
     span = g.tread * g.count,
     x = g.edge - span,
+    level = floorAt(g.edge),
     w = g.half * 2
   for (let i = 0; i < g.count; i++) {
     box(x + (i + 0.5) * g.tread, deep, center, g.tread, courtFloor + (i + 1) * g.rise - deep, w, plaster)
@@ -670,8 +672,10 @@ function steps() {
     const a = l < 0 ? g.north : center + g.half + 0.2,
       b = l < 0 ? center - g.half - 0.2 : g.south
     const side = (a + b) * 0.5
-    slope('clichy-slope' + l, x, g.edge, side, b - a, courtFloor + 0.13, level + 0.03)
-    box(x - 0.05, deep, side, 0.13, courtFloor + 0.153 - deep, b - a, base)
+    slope('clichy-slope' + l, g.bank + 0.12, g.edge, side, b - a, courtFloor + 0.19, level + 0.03)
+    // The kerb is a little higher than the plinth it meets, under a thin coping.
+    box(g.bank + 0.075, deep, side, 0.13, courtFloor + 0.165 - deep, b - a, base)
+    box(g.bank + 0.075, courtFloor + 0.163, side, 0.15, 0.057, b - a, edge)
     box(g.edge + 0.069, level - 0.04, z, 0.139, 0.202, 0.2, edge)
     box(x - 0.05, deep, z + l * 0.07, 0.34, courtFloor + 0.26 - deep, 0.34, edge)
   }
@@ -691,15 +695,18 @@ function arcade() {
     cap = 0.31
   // Cast in large slabs, like the walk before the shops, which it joins without
   // a kerb. A45571X.
-  box((g.edge + g.back) * 0.5, 0, z, g.back - g.edge, level - 0.05, d, 0xb5aa97)
   const slabs = 13,
     each = d / slabs,
     joints = [g.edge, beds[0].to - 0.05, 49.4, beds[1].from + 0.1, beds[1].to - 0.05, g.back + 0.36]
+  for (let j = 1; j < joints.length; j++) {
+    const X = Math.min(g.back, joints[j])
+    box((joints[j - 1] + X) / 2 - 0.01, 0, z, X - joints[j - 1] + 0.02, floorAt(joints[j - 1]) - 0.06, d, 0xb5aa97)
+  }
   for (let i = 0; i < slabs; i++)
     for (let j = 1; j < joints.length; j++) {
       const u = joints[j - 1],
         X = joints[j]
-      flagstone((u + X) / 2, level - 0.05, g.north + (i + 0.5) * each, X - u - 0.006, 0.05, each - 0.006, [0xdad7cf, 0xd3d0c7, 0xdfdcd4][(i * 5 + j * 2) % 3])
+      flagstone((u + X) / 2, floorAt((u + X) / 2) - 0.05, g.north + (i + 0.5) * each, X - u - 0.006, 0.05, each - 0.006, [0xdad7cf, 0xd3d0c7, 0xdfdcd4][(i * 5 + j * 2) % 3], 0, Math.atan(fall))
     }
   steps()
   // Continuous roof. Over the way through it is a foot higher from side to side,
@@ -729,7 +736,7 @@ function arcade() {
     box((lo + hi) / 2, h + 0.98, (a + b) / 2, hi - lo + 0.06, 0.03, b - a + 0.06, lip)
     const pier = a === g.north ? g.porches[0] : g.porches[1]
     box(g.porch, 0, pier, 0.346, h, 0.346, plaster)
-    box(g.porch, 0, pier, 0.36, level + 0.188, 0.362, base)
+    box(g.porch, 0, pier, 0.36, floorAt(g.porch) + 0.188, 0.362, base)
   }
   for (const x of [g.west, g.east]) {
     const west = x === g.west,
@@ -752,8 +759,8 @@ function arcade() {
     if (west) lettering('west', face, 3.885, 170.95, 90)
     else lettering('east', face, h, 170.97, -90)
     for (const a of west ? g.piers : g.eastPiers) {
-      box(x, level, a, 0.346, h - level, 0.346, plaster)
-      box(x, level, a, 0.359, 0.188, 0.362, base)
+      box(x, 0, a, 0.346, h, 0.346, plaster)
+      box(x, 0, a, 0.359, floorAt(x) + 0.188, 0.362, base)
     }
     // A ledge inside either beam carries small dark lamp holders, with the wire
     // hanging a little from one to the next. A45571X.
@@ -785,6 +792,7 @@ function arcade() {
     // The southern door is as high as the windows, with the name on the same
     // line as their lettering. A47098.
     const at = s > 0 ? 49.35 : 48.95,
+      level = floorAt(at) - 0.01,
       high = s > 0 ? 2.5 : head - level
     box(at, level, v + s * 0.02, 1.73, high, 0.09, 0x2c2a2b)
     for (const u of [-0.43, 0.43]) {
@@ -800,7 +808,7 @@ function arcade() {
     [g.north, g.entry - g.half],
     [g.entry + g.half, g.south],
   ])
-    slope('clichy-strip' + a, g.edge, g.edge + lawn, (a + b) / 2, b - a, level + 0.03, level + 0.03)
+    slope('clichy-strip' + a, g.edge, g.edge + lawn, (a + b) / 2, b - a, floorAt(g.edge) + 0.03, floorAt(g.edge + lawn) + 0.03)
 }
 // Two ends replace both generic towers. The open arcade is emitted once.
 export function clichy() {

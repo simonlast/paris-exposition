@@ -3,7 +3,7 @@ import * as T from 'three'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { clichy } from '../src/clichy.ts'
-import { bows, gallery as g, turn, level } from '../src/clichySites.ts'
+import { bows, floorAt, gallery as g, turn, level } from '../src/clichySites.ts'
 import { flush, reliefTemplate } from '../src/kit.ts'
 import { walkable, walkStep, groundHeight, places } from '../src/model.ts'
 import { clichyFloor } from '../src/ground/clichyFloor.ts'
@@ -85,7 +85,7 @@ test('Six risers toward the avenue, grade follows the visible treads', () => {
         const v = z + side * 0.306
         assert.ok(walkable(x, v))
         // From the lower court up to the floor of the gallery.
-        const tread = courtFloor + ((j + 1) * (0.75 - courtFloor)) / 6
+        const tread = courtFloor + ((j + 1) * (floorAt(g.edge) - courtFloor)) / 6
         near(first(x, 1.8, v, 0, -1, 0).point.y, tread)
         near(groundHeight(x, v), tread)
       }

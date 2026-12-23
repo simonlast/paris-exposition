@@ -142,7 +142,7 @@ test('Lambert · pots stand on their shelves, clear of the shafts', () => {
 })
 
 test('Lambert · the trellis stands on the lawns and off the shafts', () => {
-  for (const { a, b, blooms } of trellis) {
+  for (const { a, b, blooms } of [...trellis(eastern), ...trellis(western)]) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
     for (const t of blooms) assert.ok(t > 0.35 && t < length - 0.3)
     for (const s of shafts) {

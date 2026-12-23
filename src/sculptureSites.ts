@@ -423,7 +423,7 @@ export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 const pylonFace = 0.302
 // Where the woman with the sword stands, solved from A45571X and A45590 together
 // with the gallery and Lambert's fence.
-export const swordBearer = { x: 36.47, y: 0.341 + courtFloor, z: 170.5 }
+export const swordBearer = { x: 36.29, y: 0.441 + courtFloor, z: 171 }
 // Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
 // cours/plan.ts, enlarged and turned with the gate.
 export const welcome: Site = {
@@ -564,9 +564,9 @@ const placed: Site[] = [
     name: 'Place Clichy · Marble fountain',
     cast: 'clichy-marble',
     stuff: 'marble',
-    x: 37.15,
+    x: 37.1,
     y: 0.24 + courtFloor,
-    z: 172.9,
+    z: 173.5,
     facing: 98,
     reach: 30,
   },
