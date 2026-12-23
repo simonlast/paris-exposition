@@ -373,7 +373,7 @@ export { inside }
 
 // A carpet bed in a lawn: a dark red heart, knee high, in a close band of
 // yellow-green. `outline` is the edge of the lawn. A47172 and A47173.
-export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0, pale = false, low = 1 } = {}) {
+export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0, pale = false, low = 1, shade = 0 } = {}) {
   const xs = outline.map(([x]) => x),
     zs = outline.map(([, z]) => z)
   const r = dice(xs[0] + xs[1], zs[0])
@@ -415,7 +415,7 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
   const lean = () => new T.Vector3(0.24 * (r() - 0.5), 1, 0.24 * (r() - 0.5)).normalize()
   const gold = (x: number, z: number) => {
     const size = 0.9 + 0.16 * r()
-    return { x, y, z, size, height: low * (1.2 + 0.2 * r()), turn: 6.3 * r(), tilt: lean() }
+    return { x, y, z, size, height: low * (1.2 + 0.2 * r()), turn: 6.3 * r(), tilt: lean(), shade: 0.6 * shade }
   }
   grow(pale ? 'creamleaf' : 'feather', [
     ...row(0.1, grass + 0.06, gold),
@@ -427,7 +427,7 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
     const size = 0.95 + 0.25 * r()
     // Heaped towards the middle.
     const height = low * ((pale ? 0.75 : 1.35) + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.86 + 0.28 * r())
-    return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean() }
+    return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean(), shade }
   }
   grow('bloodleaf', [...row(0.15, edge, red), ...fill(0.175, edge + 0.08, Infinity, red)])
 }

@@ -7,7 +7,7 @@
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief, sized } from '../kit.ts'
 import { grow } from '../bedding.ts'
-import { dice, fuse, hewn, hedge, painted, sheet, slab } from '../southKit.ts'
+import { dice, fuse, hewn, hedge, painted, sheet, slab, softSlab, type V3 } from '../southKit.ts'
 import {
   axis,
   curve,
@@ -19,21 +19,56 @@ import {
   walkPosts,
   type Block,
 } from './courtSites.ts'
+import { archKiosk } from './archKiosk.ts'
 import { awning } from './galleryEave.ts'
 import { guevrekian } from './guevrekian.ts'
 import { post } from './longGallery.ts'
+import { mix, noise } from './plumet.ts'
 import { pitch } from './towerSites.ts'
 
 const plaster = 0xf2efe9,
   cream = 0xe8e3dc,
   pale = 0xfcfaf6,
   plinth = 0xc4baa8,
-  gravel = 0xa8a59d,
+  gravel = 0x84888b,
+  zinc = 0x999da0,
+  tin = 0xaeb1b3,
   glass = 0x35424a,
   brown = 0x6d5b45,
-  cement = 0xcac6bc,
+  cement = 0xc6c8ca,
   deep = 0.32
 
+// A roof of sheets with dark joints, on four corners that run round it. `across` counts
+// the sheets along the first side. Their tones differ a little. pc-esplanade-day.
+function sheeted(a: V3, b: V3, c: V3, e: V3, across: number, up: number, tone: number, seed: number) {
+  const roll = dice(seed)
+  const [A, B, C, E] = [a, b, c, e].map((p) => new T.Vector3(...p))
+  const out = new T.Vector3()
+    .crossVectors(C.clone().sub(A), E.clone().sub(B))
+    .normalize()
+    .multiplyScalar(0.012)
+  const at = (u: number, v: number) => A.clone().lerp(B, u).lerp(E.clone().lerp(C, u), v)
+  const parts = [sheet(1, 1, (u, v) => at(u, v).toArray() as V3, mix(tone, 0x3c3f41, 0.45))]
+  const wide = A.distanceTo(B) / across,
+    long = A.distanceTo(E) / up
+  const [m, n] = [0.018 / wide, 0.014 / long]
+  for (let i = 0; i < across; i++)
+    for (let j = 0; j < up; j++) {
+      const shade = mix(tone, roll() < 0.5 ? 0x7c8082 : 0xd6d8d8, 0.2 * roll() ** 1.5)
+      parts.push(
+        sheet(
+          1,
+          1,
+          (u, v) =>
+            at((i + m + u * (1 - 2 * m)) / across, (j + n + v * (1 - 2 * n)) / up)
+              .add(out)
+              .toArray() as V3,
+          shade,
+        ),
+      )
+    }
+  return fuse(...parts)
+}
 // An opening in a wall, from its middle and its foot. Heads are square, or
 // curved down on one side like the end lights of the library.
 type Hole = {
@@ -159,10 +194,10 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
           continue
         }
         if (!o.door && !o.white && !o.flush)
-          parts.push(slab(o.x, o.y - 0.1, 0.03, o.w + 0.24, 0.1, 0.22, pale))
+          parts.push(softSlab(o.x, o.y - 0.1, 0.03, o.w + 0.24, 0.1, 0.22, pale))
         for (const i of both)
           parts.push(
-            slab(
+            softSlab(
               o.x + i * (o.w / 2 - 0.035),
               o.y,
               -0.16,
@@ -176,22 +211,22 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
           parts.push(slab(o.x, o.y + o.h - 0.07, -0.16, o.w, 0.07, 0.08, frame))
         const n = o.bars ?? 1
         for (let i = 1; i < n; i++)
-          parts.push(slab(o.x + (i / n - 0.5) * o.w, o.y, -0.17, 0.045, o.h, 0.06, frame))
+          parts.push(softSlab(o.x + (i / n - 0.5) * o.w, o.y, -0.17, 0.045, o.h, 0.06, frame))
         const m = o.rails ?? 1
         for (let i = 1; i < m; i++)
-          parts.push(slab(o.x, o.y + (i / m) * o.h, -0.17, o.w, 0.045, 0.06, frame))
+          parts.push(softSlab(o.x, o.y + (i / m) * o.h, -0.17, o.w, 0.045, 0.06, frame))
         if (o.cage) parts.push(...cage(o))
         if (o.door) parts.push(slab(o.x, o.y, -0.19, o.w, 0.95, 0.07, 0x5a4632))
         if (o.hood)
           parts.push(
-            slab(o.x, o.y + o.h + 0.1, 0.32, o.w + 0.5, 0.12, 0.66, pale),
-            slab(o.x, o.y + o.h + 0.02, 0.24, o.w + 0.3, 0.08, 0.46, cream),
+            softSlab(o.x, o.y + o.h + 0.1, 0.32, o.w + 0.5, 0.12, 0.66, pale),
+            softSlab(o.x, o.y + o.h + 0.02, 0.24, o.w + 0.3, 0.08, 0.46, cream),
           )
       }
       // Flat strips divide a long blank face, under the cornice.
       for (let i = 0; i <= piers; i++)
         if (piers)
-          parts.push(slab((i / piers - 0.5) * (w - 0.7), y0, 0.05, 0.7, y1 - y0 - 0.3, 0.12, cream))
+          parts.push(softSlab((i / piers - 0.5) * (w - 0.7), y0, 0.05, 0.7, y1 - y0 - 0.3, 0.12, cream))
       return fuse(...parts)
     },
     0,
@@ -214,7 +249,7 @@ function volume(
   b: Block,
   base: number,
   faces: Partial<Record<'n' | 's' | 'e' | 'w', Face>>,
-  roof = gravel,
+  roof: number | null = gravel,
 ) {
   const x = (b.x0 + b.x1) / 2,
     z = (b.z0 + b.z1) / 2,
@@ -249,15 +284,39 @@ function volume(
     })
   }
   // Cornice, coping, and the roof sunk a little inside it.
-  for (const [y, k, h, tone] of [
-    [b.top - 0.52, 0.1, 0.1, cream],
-    [b.top - 0.12, 0.16, 0.14, pale],
-  ])
+  for (const [y, k, h, tone] of roof === null
+    ? [[b.top - 0.12, 0.1, 0.12, cream]]
+    : [
+        [b.top - 0.52, 0.1, 0.1, cream],
+        [b.top - 0.12, 0.16, 0.14, pale],
+      ])
     for (const i of both) {
       box(x, y, z + i * (d / 2 - 0.1), w + 2 * k, h, 0.4 + 2 * k - 0.2, tone)
       box(x + i * (w / 2 - 0.1), y, z, 0.4 + 2 * k - 0.2, h, d - 0.2, tone)
     }
-  box(x, b.top - 0.12, z, w - 0.5, 0.06, d - 0.5, roof)
+  if (roof === null) return
+  const [hw, hd, y] = [w / 2 - 0.24, d / 2 - 0.24, b.top - 0.06]
+  relief(
+    'side-roof-' + key,
+    () =>
+      sheeted(
+        [-hw, 0, hd],
+        [hw, 0, hd],
+        [hw, 0, -hd],
+        [-hw, 0, -hd],
+        Math.max(1, Math.round(hw * 2)),
+        Math.max(1, Math.round(hd / 2.4)),
+        roof,
+        w * 7 + d,
+      ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
 }
 const row = (n: number, pitch: number, o: Omit<Hole, 'x'>): Hole[] =>
   Array.from({ length: n }, (_, i) => ({ ...o, x: (i - (n - 1) / 2) * pitch }))
@@ -453,8 +512,7 @@ function books() {
       round: i === -2 ? -1 : i === 2 ? 1 : undefined,
     })),
   )
-  volume('nave', nave, aisle.top - 0.1, { w: { holes: lights }, e: { holes: lights }, n: {} }, 0xb5b2a9)
-  for (const z of [549.3, 559.3]) skylight(-39.3, nave.top, z, 5, 4.6)
+  volume('nave', nave, aisle.top - 0.1, { w: { holes: lights }, e: { holes: lights }, n: {} }, null)
   volume('end', end, 0, {
     w: { foot: 0.78 },
     e: { foot: 0.78 },
@@ -536,22 +594,58 @@ function books() {
   // The rain pipe on the corner beside the cement wall.
   box(end.x1 - 0.12, 0, end.z1 + 0.07, 0.1, end.top - 0.5, 0.1, 0x6f6c64)
   group(end.x0, 4.9, 570.2, 90, () => relief('side-rose', rose, 0, 0, 0, 1, 1, 1, 0xffffff))
-  // The end block has a low hipped roof that takes up the height of the nave.
+  // One hipped roof of metal sheets over the end and the nave, with three low vents on
+  // its ridge. pc-esplanade-day.
   relief(
     'side-hip',
     () => {
-      const [x0, x1, z0, z1] = [end.x0 + 0.5, end.x1 - 0.5, end.z0, end.z1 - 0.5],
-        at = (a: number[], b: number[], c: number[], d: number[]) =>
-          sheet(1, 1, (u, v) => (v ? (u ? c : d) : u ? b : a) as [number, number, number], 0xb5b2a9)
-      const y = end.top - 0.05,
-        t = nave.top + 0.1,
-        [l, r, s] = [nave.x0 + 3, nave.x1 - 3, z1 - 6]
-      return fuse(
-        at([x0, y, z1], [x1, y, z1], [r, t, s], [l, t, s]),
-        at([x0, y, z0], [x0, y, z1], [l, t, s], [l, t, z0]),
-        at([x1, y, z1], [x1, y, z0], [r, t, z0], [r, t, s]),
-        at([l, t, s], [r, t, s], [r, t, z0], [l, t, z0]),
-      )
+      const [x0, x1, z0, z1] = [end.x0 - 0.1, end.x1 + 0.1, end.z0, end.z1 + 0.1]
+      const y = end.top + 0.03,
+        t = nave.top + 0.03,
+        ridge = t + 0.75,
+        [l, r, m] = [nave.x0 - 0.14, nave.x1 + 0.14, (nave.x0 + nave.x1) / 2],
+        n = nave.z0 - 0.14,
+        s = z1 - 12.6
+      const parts = [
+        sheeted([x0, y, z1], [x1, y, z1], [r, t, z0], [l, t, z0], 12, 7, tin, 3),
+        sheeted([x0, y, z0], [x0, y, z1], [l, t, z0], [l, t, z0 - 0.02], 6, 3, tin, 5),
+        sheeted([x1, y, z1], [x1, y, z0], [r, t, z0 - 0.02], [r, t, z0], 6, 3, tin, 7),
+        sheeted(
+          [l, t, z0],
+          [r, t, z0],
+          [m + 0.05, ridge, s - 4],
+          [m - 0.05, ridge, s - 4],
+          7,
+          3,
+          tin,
+          9,
+        ),
+        sheeted([r, t, z0], [r, t, n], [m, ridge, n + 5], [m, ridge, s - 4], 10, 4, tin, 11),
+        sheeted([l, t, n], [l, t, z0], [m, ridge, s - 4], [m, ridge, n + 5], 10, 4, tin, 13),
+        sheeted([r, t, n], [l, t, n], [m - 0.05, ridge, n + 5], [m + 0.05, ridge, n + 5], 7, 3, tin, 15),
+      ]
+      for (const [z, foot] of [
+        [565, t - 0.35],
+        [558.5, ridge - 0.45],
+        [549, ridge - 0.1],
+      ]) {
+        parts.push(slab(m, foot - 0.4, z, 4.7, 0.78, 1.8, 0x3f4345))
+        // A lid in two shallow slopes over an open side.
+        for (const q of both)
+          parts.push(
+            sheeted(
+              [m - 2.6, foot + 0.38, z + q * 1.15],
+              [m + 2.6, foot + 0.38, z + q * 1.15],
+              [m + 2.6, foot + 0.6, z],
+              [m - 2.6, foot + 0.6, z],
+              9,
+              1,
+              zinc,
+              z + q,
+            ),
+          )
+      }
+      return fuse(...parts)
     },
     0,
     0,
@@ -615,7 +709,18 @@ function ranges() {
     'side-ranges',
     () => {
       const face = (a: Spot, b: Spot, c: Spot, e: Spot, tone: number) =>
-        sheet(1, 1, (u, v) => (v ? (u ? c : e) : u ? b : a), tone)
+        tone === gravel
+          ? sheeted(
+              a,
+              b,
+              c,
+              e,
+              Math.round(new T.Vector3(...a).distanceTo(new T.Vector3(...b)) / 1.3),
+              4,
+              zinc,
+              a[0] + b[0],
+            )
+          : sheet(1, 1, (u, v) => (v ? (u ? c : e) : u ? b : a), tone)
       const parts = [
         face(
           over(0, -outer + 0.1, 0),
@@ -651,7 +756,7 @@ function ranges() {
   const light = (side: -1 | 0 | 1, mid: number, half: number) => {
     const rib = (a: Spot, b: Spot, w: number, h: number, tone: number) =>
       beam(a[0], a[1], a[2], b[0], b[1], b[2], w, h, tone)
-    const n = Math.round(half / 0.8)
+    const n = Math.round(half / 0.29)
     relief(
       `side-light${side}${mid.toFixed(1)}`,
       () => {
@@ -665,7 +770,7 @@ function ranges() {
           1,
           1,
           (u, v) => (side > 0 ? (v ? (u ? e : c) : u ? a : b) : v ? (u ? c : e) : u ? b : a),
-          0x8b9594,
+          0xa7afb1,
         )
       },
       0,
@@ -677,21 +782,21 @@ function ranges() {
       0xffffff,
     )
     for (const k of [0.16, 0.86])
-      rib(over(side, mid - half, k, 0.1), over(side, mid + half, k, 0.1), 0.16, 0.26, cream)
+      rib(over(side, mid - half, k, 0.1), over(side, mid + half, k, 0.1), 0.09, 0.2, tin)
     for (let i = 0; i <= n; i++) {
       const at = mid + (i / n - 0.5) * 2 * half,
         edge = i === 0 || i === n
       rib(
         over(side, at, 0.16, edge ? 0.1 : 0.19),
         over(side, at, 0.86, edge ? 0.1 : 0.19),
-        edge ? 0.16 : 0.05,
-        edge ? 0.26 : 0.06,
-        edge ? cream : 0xa9a79d,
+        edge ? 0.09 : 0.03,
+        edge ? 0.2 : 0.05,
+        edge ? tin : 0x878d8f,
       )
     }
   }
   for (const s of both as (-1 | 1)[]) for (let k = 0; k < 5; k++) light(s, 516 + k * 10, 3.4)
-  for (const x of [-10.2, 0, 10.2]) light(0, x, 4.2)
+  for (const x of [-7.8, 0, 7.8]) light(0, x, 3.5)
   // Copings: on the walls outside, and along the court.
   for (const s of both) {
     box(s * (outer - 0.2), eave - 0.1, from + d / 2 - 0.1, 0.5, 0.3, d - 0.2, pale)
@@ -707,15 +812,61 @@ function ranges() {
       for (const s of both) box(x + s * 1.21, 1.28, 0, 0.34, 2.1, 0.05, 0xdad7ce)
       box(x, 3.38, 0, 2.76, 0.34, 0.05, 0xdad7ce)
     }
+    // The cement is stained: cloudy, with faint runs from the coping and a dark foot.
+    relief(
+      'side-stains',
+      () => {
+        const tone = (x: number, y: number) => {
+          const cloud = noise(x * 0.35 + 3, y * 0.5),
+            run = noise(x * 2.6, y * 0.35 + 9),
+            fine = noise(x * 5.3 + 1, y * 4.1)
+          const foot = Math.max(0, 1 - y / (0.55 + 0.5 * noise(x * 0.8, 4)))
+          return mix(
+            mix(
+              cement,
+              0x9fa1a1,
+              0.6 * cloud * cloud + 0.35 * run * run * (0.3 + y / eave) + 0.12 * fine,
+            ),
+            0x858583,
+            0.6 * foot,
+          )
+        }
+        const patch = (x0: number, x1: number, y0: number, y1: number) =>
+          sheet(
+            Math.ceil((x1 - x0) / 0.16),
+            Math.ceil((y1 - y0) / 0.2),
+            (u, v) => [x0 + u * (x1 - x0), y0 + v * (y1 - y0), 0.004],
+            tone,
+          )
+        const h = eave - 0.1,
+          [low, high] = [1.2, 3.5],
+          w = 1.2
+        return fuse(
+          patch(-run / 2, run / 2, 0, low),
+          patch(-run / 2, run / 2, high, h),
+          patch(-run / 2, -3.94 - w, low, high),
+          patch(-3.94 + w, -w, low, high),
+          patch(w, 3.94 - w, low, high),
+          patch(3.94 + w, run / 2, low, high),
+        )
+      },
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0xffffff,
+    )
     // A row of small blocks under the coping, along the whole street.
     relief(
       'side-blocks',
       () => {
         const n = Math.round(run / 0.34)
         return fuse(
-          slab(0, 0.12, 0.05, run, 0.05, 0.1, pale),
+          softSlab(0, 0.12, 0.05, run, 0.05, 0.1, pale),
           ...Array.from({ length: n }, (_, i) =>
-            slab((i + 0.5 - n / 2) * 0.34, 0, 0.055, 0.17, 0.12, 0.11, pale),
+            softSlab((i + 0.5 - n / 2) * 0.34, 0, 0.055, 0.17, 0.12, 0.11, pale),
           ),
         )
       },
@@ -812,10 +963,10 @@ function bent(r: number, way: 1 | -1, stretch: number, brown: boolean) {
 // beside the road, so each has a low stone under it. No photograph shows one.
 const footing = () =>
   fuse(
-    slab(0, -0.05, 0, 0.72, 0.13, 0.72, (x, _y, z) =>
+    softSlab(0, -0.05, 0, 0.72, 0.13, 0.72, (x, _y, z) =>
       Math.max(Math.abs(x), Math.abs(z)) > 0.35 ? 0xa89f8f : plinth,
     ),
-    slab(0, 0.08, 0, 0.64, 0.035, 0.64, 0xcfc7b8),
+    softSlab(0, 0.08, 0, 0.64, 0.035, 0.64, 0xcfc7b8),
   )
 function walk(side: number) {
   const { x, z, inner, outer, run, end, rise } = curve,
@@ -984,5 +1135,6 @@ export function courtSides() {
   ranges()
   douceFrance()
   group(-axis, 0, 0, 0, guevrekian)
+  archKiosk()
   for (const s of both) walk(s)
 }

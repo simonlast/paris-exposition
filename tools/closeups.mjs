@@ -63,7 +63,12 @@ const server = await createServer({
 await server.listen()
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: [
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+    '--js-flags=--expose-gc',
+  ],
 })
 const page = await browser.newPage({ viewport: { width: 1300, height: 1300 } })
 page.setDefaultTimeout(600000)
@@ -114,6 +119,14 @@ await page.evaluate(async () => {
   window.locate = await start(document.querySelector('#view'))
 })
 await settled()
+// Loading leaves 2.6 GB behind that is only cleared when it is asked for. Without this
+// the first picture runs out of memory on a machine with 16 GB.
+await page.evaluate(async () => {
+  for (let i = 0; i < 3; i++) {
+    globalThis.gc?.()
+    await new Promise((done) => setTimeout(done, 700))
+  }
+})
 const draw = async (view, size, file) => {
   const take = () => page.evaluate(([v, l]) => window.locate(v, l), [view, size])
   let before = await asked(),

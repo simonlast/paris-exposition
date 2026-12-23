@@ -625,11 +625,11 @@ function exposure(id: string): {
     case 'A45517S':
       return { sun: paris(169, 9.5), haze: 0.7, strength: 2.8, sky: 0.86, environment: 0.7 }
     case 'A46166S':
-      return { sun: paris(245, 15), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
+      return { sun: paris(245, 15), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7, bounce: 4 }
     // The sun comes over the garden from the east, under the canopy, and lights
     // the west walk to about the foot of the paintings.
     case 'A46172S':
-      return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 1.3 }
+      return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 5 }
     // Inside the hall most light comes off sunlit floors and walls. A strong sky
     // mirrored in the black oak turned it grey.
     // July: the sun comes through the glass roof onto the left pillar, the mural and the bench.
@@ -686,7 +686,9 @@ function exposure(id: string): {
         bounce: 3,
       }
     case 'A47122S':
-      return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
+      // Soft morning sun: the pillar's east side, the band and the wall under the canopy are
+      // all bright, and the wall is four fifths as light as the pillar.
+      return { sun: paris(272, 9.6), haze: 0.85, strength: 2.6, sky: 0.95, environment: 0.8, bounce: 5 }
     // The shadow of the garden room on the hall gives a high sun, just past
     // noon in June. The entrance is in shade.
     case 'CNAM-II-4':
