@@ -22,7 +22,7 @@ Plot 97, by Pierre Tournon: a six-sided hall behind a front of three arched door
 
 ## Neighbours
 
-- Plot 95, the fountain by Roux-Spitz, is taken to be the round basin R46 beside the terrace, because the plots run from east to west in that order.
+- The round basin R46 beside the terrace is known from plan VI only, plot 95b here. Plot 95, the fountain by Roux-Spitz, was taken for it until 23 December 2026. It is R48, see [Ville de Paris](ville-de-paris.md#the-fountain-by-roux-spitz).
 - Plot 96, Morancé and Corcellet, is R48A, "Un Casin" on plan VI, by Joseph Marrast. `src/outer/morance.ts`, measures in `morancePlan.ts`. The cameras of A45711S and A48038 were solved together on the plan, with the ministry's 00159137 as a check. Use the frame of plan VI in [positions](positions.md), not `plate-controls.json`. From photographs: both gables, the front with everything on it, the west side with its long window and shingled roof, the way out under the low eave. From the plan only, so plain and shut: the shape of the hall and its basin, the court, kitchen, annexe and pergola. The steps from the hall up to the court are ours.
 - The garden of Moser et fils is number 43 of plan VI, plot 43m here. `src/outer/moser.ts`, measures in `moserPlan.ts`. A45406S gives everything east of the pebble round. The plan alone gives the ends of the ring and the lawn by the avenue. It draws steps on both wings of the ring, where the photograph shows beds of marigolds: the photograph wins. The firm's sign reads MOSER ET FILS, VERSAILLES, and a street of which only "UE ST SYMPHORIEN" is on the plate.
 

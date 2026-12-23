@@ -11,7 +11,7 @@ const june18 = 169,
   october12 = 285
 // `held` keeps the soft light of a plate that was judged with an `ev` of its own.
 export function parisLight(id: string, held = false) {
-  const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1 } = exposure(id)
+  const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1, mist = 0 } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
   const lift = id === 'walk' ? 1 : 1.25
@@ -37,6 +37,7 @@ export function parisLight(id: string, held = false) {
     sky: open * fill,
     environment: around * fill,
     bounce,
+    mist,
   }
 }
 // Stops that a photographer opens up under a thin or grey sky, so that a pale wall
@@ -61,6 +62,8 @@ function exposure(id: string): {
   sky?: number
   environment?: number
   bounce?: number
+  // Morning mist on the ground, see inMist in renderer/air.ts.
+  mist?: number
 } {
   switch (id) {
     // Terrace of the architects' club. The tree throws its leaves on the pier right
@@ -73,9 +76,17 @@ function exposure(id: string): {
     // The same pavilion from the east in the afternoon, all its end in one even, pale shade.
     case 'A45409S':
       return { sun: paris(157, 15.2), haze: 0.75, strength: 1.8, sky: 0.95, environment: 0.8 }
-    // A misty morning with the sun in the trees ahead.
+    // A misty morning with the sun high in the trees, ahead and to the right. It reaches
+    // the right flank of the white fountain.
     case 'A45406S':
-      return { sun: paris(150, 8.4), haze: 0.75, strength: 2.6, sky: 0.82, environment: 0.68 }
+      return {
+        sun: paris(157, 10.6),
+        haze: 0.6,
+        strength: 3.4,
+        sky: 0.82,
+        environment: 0.68,
+        mist: 0.016,
+      }
     // The front is still in its own shade and the sun lies in patches on the pavement.
     case 'A45711S':
       return { sun: paris(198, 8.4), haze: 0.6, strength: 3, sky: 0.95, environment: 0.8 }

@@ -77,6 +77,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside the cameras of A45414S, A45691 and A45542S, whose leaves stay at the edge.
   { x: 270.5, z: -130.9, as: { height: 18, width: 0.42 } },
   { x: 266, z: -130.3, as: { height: 17, width: 0.5 } },
+  // South of the fountain by Roux-Spitz, which stands in full sun in A45406S and on plate LXXVIII.
+  { x: 202.2, z: -175.4, as: { height: 17, width: 0.5 } },
+  { x: 206.7, z: -175.9, as: { height: 17, width: 0.42 } },
+  { x: 212.4, z: -176.5, as: { height: 17, width: 0.42 } },
   { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
   { x: 170.6, z: -101.6, as: { height: 17, width: 0.36, angle: 2.47 } },
   { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },

@@ -1,11 +1,11 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import { grow } from '../bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { bush, cone, conifer, dice, grassPlot, hedge } from '../gardens.ts'
+import { bush, cone, dice, grassPlot, hedge } from '../gardens.ts'
 import { earth, heap } from '../flowerBeds.ts'
 import { group } from '../kit.ts'
 import {
-  bank, benches, canal, cones, edge, hedges, inside, jar, jars, lawn, marigolds, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
+  bank, benches, canal, cones, dark as evergreens, edge, hedges, inside, jar, jars, lawn, marigolds, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
 } from './moserPlan.ts'
 
 // The garden of Moser et fils, nurserymen of Versailles, as A45406S shows it from beside
@@ -414,7 +414,7 @@ function pot(f: Form, x: number, z: number, r: number, h: number) {
   f.lathe(x, z, [[h - 0.022, r - 0.02], [h - 0.014, 0]], 14)
 }
 function sign(f: Form) {
-  f.at(8.2, 0, -5.9, -72, () => {
+  f.at(7.75, 0, -5.47, -72, () => {
     f.use('metal', 0x8d8a80)
     f.box(0, 0, -0.012, 0.016, 0.5, 0.008)
     f.use('metal', 0x20211f)
@@ -444,14 +444,14 @@ export function moserGarden() {
   jars.forEach(([x, z], i) => trails(x, z, i))
   rushes()
   for (const h of hedges) hedge(h.x, (h.from + h.to) / 2, 0.62, h.to - h.from, 0.92)
-  for (const [x, z, h] of cones) cone(x, z, 0.5, h)
+  for (const [x, z, h] of cones) cone(x, z, 0.37, h)
   // A low line of red-violet before the hedge.
   for (const [a, b] of [[-5.6, -1.6], [1.7, 5.6]]) {
     const r = dice(a, 29)
     grow('rhododendron', Array.from({ length: 11 }, (_, i) => ({ x: 29.05 + 0.3 * (r() - 0.5), y: 0, z: a + ((b - a) * (i + 0.5)) / 11, size: 0.56 + 0.1 * r(), turn: 6.3 * r(), colour: red[i % 3] })))
   }
-  // Young firs stand along the lawn, larger shrubs behind them as the plan has them.
-  for (const [x, z, r, h] of [[11.5, 3.1, 0.62, 1.55], [15.5, 3.15, 0.6, 1.62], [20.6, 3.4, 0.56, 1.55], [25.9, 7.2, 0.5, 1.05]]) conifer(x, z, r, h, 0.05)
+  // Dense dark conifers stand along the lawn, larger shrubs behind them as the plan has them.
+  for (const [x, z, r, h] of evergreens) cone(x, z, r, h, 0.03)
   for (const [x, z, r, h] of [[13.2, 7.4, 1.2, 1.8], [19.6, 6.4, 1.1, 1.7], [9.8, 9.4, 1.2, 1.9], [23.4, 5.4, 1.1, 2.2], [25.3, 5.6, 1.1, 2.4], [26.6, 8.7, 1.1, 2.0], [31.6, 7.6, 1.2, 2.4], [31.8, 3.8, 1.0, 2.0]]) bush(x, z, r, h, 0.04)
   {
     const r = dice(24, 6)

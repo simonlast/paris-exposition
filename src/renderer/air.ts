@@ -95,6 +95,18 @@ vec3 veilLight(vec3 d){
 float roomAir=0.;
 // The share of a room's lantern that a surface reflects.
 float roomSky=0.;
+// Morning mist under trees, as a share of the light lost in a metre. It hangs low and takes
+// its light from the shaded wood round it, not from the open horizon. Only a photograph
+// that shows it asks for it.
+uniform float mist;
+vec3 inMist(vec3 radiance,vec3 offset,float metres){
+  float height=max(0.,cameraPosition.y+.6*offset.y);
+  // Near things stay clear: the veil grows with the square of the first thirty metres.
+  float lost=1.-exp(-mist*metres*metres/(metres+30.)*exp(-height/24.));
+  vec3 d=offset/max(metres,.001);
+  float ahead=max(dot(d,solarDirection),0.);
+  return mix(radiance,vec3(.80,.86,.90)*(.22+.34*ahead*ahead*ahead),lost);
+}
 float aloft(){ return smoothstep(12.,130.,cameraPosition.y); }
 vec3 throughAir(vec3 radiance,vec3 offset){
   float metres=length(offset);
@@ -117,7 +129,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   // the eye falls in the shadow. The diffuse share rises in cloud.
   vec3 horizon=veilLight(d);
   float bottom=cameraPosition.y+min(0.,offset.y);
-  if(bottom>=deckY) return mix(horizon,radiance,transmission);
+  if(bottom>=deckY) return inMist(mix(horizon,radiance,transmission),offset,metres);
   float shade=shadeFraction(cameraPosition,offset);
   float source=1.-(.8-.24*cloudCover)*shade;
   // Confine the extra calculation to rays entering the basin. Estimate
@@ -131,14 +143,15 @@ vec3 throughAir(vec3 radiance,vec3 offset){
     float direct=(1.-smoothstep(.0,.85,cloudCover))*(1.-smoothstep(.12,.3,depth));
     source*=1.-.70*layer*(1.-phase)*direct;
   }
-  return mix(horizon*source,radiance,transmission);
+  return inMist(mix(horizon*source,radiance,transmission),offset,metres);
 }
 `
 
 export function airLight() {
   const solarDirection = { value: new T.Vector3() },
-    cloudCover = { value: 0 }
-  const uniforms = { solarDirection, cloudCover }
+    cloudCover = { value: 0 },
+    mist = { value: 0 }
+  const uniforms = { solarDirection, cloudCover, mist }
   // Open sky and bounce strength relative to the baked walk, a spare
   // channel, then the share of the traced field.
   const indirectScale = { value: new T.Vector4(1, 1, 0, 1) }
