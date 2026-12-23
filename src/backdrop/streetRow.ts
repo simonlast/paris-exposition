@@ -1056,20 +1056,30 @@ const fabert: readonly Front[] = [
   number52,
 ]
 const longBays = [1.4, 4.9, 8.3, 11.5, 14.7, 18, 21.2, 24.5, 27.8, 31, 34.9]
+const tallBays = even(1.76, 3.52, 9)
+const lowBays = [1.5, 4.3, 7, 9.75, 12.4, 15.2, 17.9]
 // The place at the Pont des Invalides and the houses round it, read from
-// A-144_0024 of the same morning, whose camera is solved to about 0.3 m. The
-// lower floors on the rue Jean-Goujon stand in shadow and are inferred.
+// A-144_0024 of the same morning, whose camera is solved to about 0.3 m. All
+// but the mansion in its garden still stand, so the lower floors that lay in
+// shadow and everything fine come from today's street photographs. Closed
+// blinds and shutters are those of 1925 where the plate shows them.
 const place: Front[] = [
   {
     // The corner house, with its two rows of attic windows.
     from: [-288, -155.5],
     to: [-272.2, -144.4],
     eaves: 14.7,
+    rustic: 4.65,
     bays: [5.4, 8.35, 11.4, 15.8],
+    grooves: [
+      [3.2, 4.15, 5, 13.8],
+      [13.1, 14.1, 5, 13.8],
+      [17.6, 19.3, 5, 13.8],
+    ],
     rows: [
-      row(1.95, 3.9, 1.35, '...B', { frame: 0.12 }),
-      row(5.8, 8.75, 1.3, 'B.BB'),
-      row(10.75, 13.3, 1.3, 'BBBB'),
+      row(1.95, 3.9, 1.35, 'GGGB', { frame: 0.12, top: 'arch', rise: 0.25, key: true }),
+      row(5.8, 8.75, 1.3, 'B.BB', { top: 'arch', rise: 0.2, key: true, balusters: true }),
+      row(10.75, 13.3, 1.3, 'BBBB', { top: 'arch', rise: 0.2, key: true, balusters: true }),
     ],
     bands: [
       [0.7, 0.35, 0.2],
@@ -1080,62 +1090,79 @@ const place: Front[] = [
     dormers: { at: [5.4, 8.35, 11.4, 15.8], low: 0.75, high: 3, wide: 1.25, state: 'BBBB', stone: true },
   },
   {
-    // The wing behind it on the rue Jean-Goujon.
+    // The wing behind it on the rue Jean-Goujon, with its coach door.
     from: [-301.7, -165.3],
     to: [-294.1, -159.9],
     eaves: 14.7,
+    rustic: 4.65,
     bays: [2.2, 4.75, 7.25],
+    grooves: [
+      [0, 1.1, 5, 13.8],
+      [8.3, 9.32, 5, 13.8],
+    ],
     rows: [
-      row(0.9, 3.7, 1.2, '...', { frame: 0.12 }),
-      row(5.6, 8.8, 1.15, 'BBB'),
-      row(10.4, 13.1, 1.15, 'BBB'),
+      row(0.16, 3.85, 3, 'D', { bays: [2.95], frame: 0.1 }),
+      row(2.75, 3.65, 1.05, 'G', { bays: [7.05], frame: 0.1, top: 'arch', rise: 0.12 }),
+      row(5.6, 8.8, 1.15, 'BBB', { top: 'arch', rise: 0.2, key: true, balusters: true }),
+      row(10.4, 13.1, 1.15, 'BBB', { top: 'arch', rise: 0.2, key: true, balusters: true }),
     ],
     bands: [
       [4.65, 0.4, 0.28],
-      [9.55, 0.4, 0.3],
+      [9.4, 0.3, 0.2],
     ],
     cornice: { high: 0.85, out: 0.7, blocks: true },
     dormers: { at: [2.2, 4.75, 7.25], low: 0.75, high: 2.9, wide: 1.25, state: '...', stone: true },
   },
   {
+    // The low house, with white shutters and a hood over each window.
     from: [-317.5, -176.5],
     to: [-301.7, -165.3],
     eaves: 12.6,
     tone: 1.05,
-    bays: [1.5, 4.3, 7.1, 9.9, 12.7, 15.5, 18],
+    bays: lowBays,
+    rustic: 4.3,
     rows: [
-      row(1, 3.6, 1.2, '...D...', { frame: 0.12 }),
-      row(5.1, 7.9, 1.15, 'BBBBBBB'),
-      row(9.2, 11.4, 1.15, 'BBBBBBB'),
+      row(1.35, 3.3, 1, '.... ..', { frame: 0 }),
+      row(0.16, 3.95, 2.35, 'D', { bays: [12.4], top: 'arch', rise: 0.4, frame: 0.12 }),
+      row(5.1, 7.9, 1.15, 'BBBBBBB', { top: 'hood', rail: true }),
+      row(9.35, 11.3, 1.15, 'BBBBBBB', { rail: 0.45, key: true, frame: 0.12 }),
     ],
     bands: [
       [4.3, 0.25, 0.14],
-      [8.55, 0.22, 0.12],
+      [8.5, 0.5, 0.35, true],
     ],
     cornice: { high: 0.6, out: 0.5 },
     dormers: { at: [1.5, 7.1, 12.7], low: 1.1, high: 2.3, wide: 0.75, state: '...' },
   },
   {
-    // A tall front of eight bays, its shutters and blinds closed.
+    // A tall front of nine bays. Grey shutters stand open on every floor.
     from: [-343.4, -194.8],
     to: [-317.5, -176.5],
     eaves: 21.5,
     tone: 1.1,
-    bays: [3, 6.6, 10.3, 13.8, 17.6, 21.25, 24.9, 28.4],
+    bays: tallBays,
+    rustic: 5,
     rows: [
-      row(1, 3.6, 1.35, '...D....', { frame: 0.12 }),
-      row(5.3, 8.5, 1.4, 'B.......'),
-      row(9.8, 12.9, 1.45, '.BB.BBBB'),
-      row(14.2, 17, 1.45, 'BBBBBBBB'),
-      row(18.6, 20.8, 1.45, 'BBBBBBBB'),
+      row(1.3, 4.05, 1.25, 'LLLL LLLL', { frame: 0, key: true }),
+      row(0.16, 4.15, 2, 'D', { bays: [tallBays[4]], frame: 0, key: true }),
+      row(5.3, 8.3, 1.27, 'BBSSSSSSS', { rail: true, key: true }),
+      row(9.75, 12.75, 1.27, 'SSSSSSSSS', { rail: true, key: true }),
+      row(14, 16.75, 1.27, 'SSSSSSSSS', { rail: 0.45, key: true }),
+      row(18.6, 20.8, 1.2, '....B....', { key: true, frame: 0.1 }),
     ],
     bands: [
-      [4.4, 0.3, 0.18],
-      [13.4, 0.24, 0.14],
-      [17.5, 0.3, 0.2],
+      [0.95, 0.2, 0.08],
+      [4.95, 0.3, 0.18],
+      [9.3, 0.3, 0.2],
+      [13.5, 0.28, 0.18],
+      [17.2, 0.62, 0.55, true],
     ],
-    balconies: [{ y: 13.7, from: 9.2, to: 15, out: 0.9 }],
-    cornice: { high: 0.8, out: 0.65, blocks: true },
+    balconies: [
+      { y: 9.65, from: 7.3, to: 24.4, out: 0.9 },
+      { y: 13.85, from: 13, to: 18.7, out: 0.9 },
+      { y: 18.05, from: 0.15, to: 31.55, out: 0.8, bare: true },
+    ],
+    cornice: { high: 0.5, out: 0.4 },
     dormers: {
       at: [1.5, 5, 8.6, 12.1, 15.7, 19.6, 23.2, 27],
       low: 1.9,
@@ -1145,40 +1172,79 @@ const place: Front[] = [
     },
   },
   {
-    // The long house on the Cours. Pilasters part its bays above the first ledge.
+    // The long house on the Cours, over a bossed base with the cellar's vents.
     from: [-329.5, -121.1],
     to: [-292.4, -125],
     eaves: 19,
     bays: longBays,
-    rustic: 5.5,
+    grooves: [
+      [0, 37.2, 0.8, 1.9],
+      [0.05, 0.6, 2.3, 14],
+      [2.2, 3.1, 2.3, 14],
+      [32.8, 34.1, 2.3, 14],
+      [35.7, 37.2, 2.3, 14],
+    ],
     rows: [
-      row(0.75, 1.35, 1.2, '.'.repeat(11), { frame: 0 }),
-      row(2.7, 4.85, 1.3, '.'.repeat(11), { frame: 0.1 }),
-      row(6.25, 9.3, 1.3, '.'.repeat(11), { rail: true }),
-      row(10.75, 13.7, 1.3, '...B.......', { rail: true }),
-      row(15.1, 17.7, 1.3, '.HHH.......'),
+      row(0.8, 1.4, 1.1, 'G'.repeat(11), { frame: 0, top: 'arch', rise: 0.14 }),
+      row(2.95, 5.05, 1.3, '.'.repeat(11), {
+        frame: 0.14,
+        top: 'arch',
+        rise: 0.2,
+        key: true,
+        balusters: true,
+      }),
+      row(6.25, 9.3, 1.3, '.'.repeat(11), { frame: 0.14, top: 'arch', rise: 0.2, key: true }),
+      row(10.6, 13.6, 1.3, '...B.......', { frame: 0.14, key: true }),
+      row(15.1, 17.7, 1.3, '.HHH.......', { frame: 0.12 }),
     ],
     bands: [
-      [5.55, 0.35, 0.3],
-      [10.05, 0.35, 0.3],
-      [14.05, 0.25, 0.2],
+      [1.95, 0.25, 0.14],
+      [5.75, 0.25, 0.16],
+      [10, 0.28, 0.18],
+      [14.05, 0.3, 0.25, true],
     ],
-    pilasters: longBays.slice(1).map((u, i) => [(u + longBays[i]) / 2, 0.42, 5.9, 14] as const),
-    balconies: [{ y: 14.5, from: 0.1, to: 37.2, out: 0.75 }],
+    // Flat fields with a thin edge between the windows.
+    panels: longBays
+      .slice(2, -1)
+      .flatMap((u, i) => [
+        [longBays[i + 1] + 1.05, u - 1.05, 3.2, 5.3] as const,
+        [longBays[i + 1] + 1.05, u - 1.05, 6.5, 9.4] as const,
+        [longBays[i + 1] + 1.05, u - 1.05, 10.7, 13.6] as const,
+      ]),
+    balconies: [
+      ...[6.2, 10.5].flatMap((y) =>
+        longBays.map((u) => ({ y, from: u - 1.18, to: u + 1.18, out: 0.62, bare: true })),
+      ),
+      { y: 14.5, from: 0.1, to: 37.2, out: 0.75 },
+    ],
     cornice: { high: 0.95, out: 0.75, blocks: true },
     dormers: { at: longBays.slice(1), low: 0.7, high: 2.9, wide: 1.25, state: '....BBB...' },
   },
   {
     // The tall house beside it, with a bay at each end under a rounded gable.
+    // Its right bay opens in three, the middle one wide. The door is elsewhere.
     from: [-345.8, -119.4],
     to: [-329.5, -121.1],
     eaves: 27.4,
     tone: 1.08,
     bays: [2, 5.4, 8.6, 12, 14.6],
-    rustic: 3.6,
+    rustic: 7.3,
+    grooves: [
+      [0.05, 0.95, 7.9, 18.6],
+      [3, 3.95, 7.9, 18.6],
+      [10.7, 11.2, 7.9, 18.6],
+      [15.5, 16.15, 7.9, 18.6],
+    ],
     rows: [
-      row(0.9, 3.1, 1.4, '..D..', { frame: 0.12 }),
-      row(4.1, 6.7, 1.5, 'B.B..'),
+      row(0.45, 1.25, 1.15, 'GGG', { bays: [2, 5.4, 8.6], frame: 0 }),
+      row(0.45, 1.25, 0.75, 'GG', { bays: [11.75, 15.05], frame: 0 }),
+      row(0.45, 1.25, 1.35, 'G', { bays: [13.4], frame: 0 }),
+      row(2.05, 3.85, 1.2, '...', { bays: [2, 5.4, 8.6], frame: 0, rail: 0.35 }),
+      row(2.05, 3.85, 0.75, '..', { bays: [11.75, 15.05], frame: 0, rail: 0.35 }),
+      row(2.05, 3.85, 1.35, 'L', { bays: [13.4], frame: 0, rail: 0.35 }),
+      row(4.55, 6.8, 1.3, 'B.B', { bays: [2, 5.4, 8.6], frame: 0, rail: true }),
+      row(4.55, 6.8, 0.85, '..', { bays: [11.75, 15.05], frame: 0 }),
+      row(4.55, 6.8, 1.35, '.', { bays: [13.4], frame: 0 }),
       row(8, 10.7, 1.4, '.....'),
       row(12, 14.5, 1.4, 'BB.BB', { rail: true }),
       row(15.4, 17.8, 1.4, '.....', { rail: true }),
@@ -1189,10 +1255,14 @@ const place: Front[] = [
       [0.12, 3.95, 1.1],
       [10.7, 16.15, 1.1],
     ],
-    bands: [[3.6, 0.3, 0.16]],
+    bands: [
+      [1.4, 0.2, 0.1],
+      [4.2, 0.22, 0.14],
+    ],
     balconies: [
+      { y: 4.45, from: 11.1, to: 15.75, out: 0.35, bare: true },
       { y: 7.6, from: 0.15, to: 3.92, out: 0.8, stone: true },
-      { y: 7.6, from: 4, to: 10.65, out: 0.8 },
+      { y: 7.6, from: 4, to: 10.65, out: 0.95, scrolls: [4.3, 6.75, 7.25, 10.35] },
       { y: 7.6, from: 10.73, to: 16.12, out: 0.8, stone: true },
       { y: 11.6, from: 10.73, to: 16.12, out: 0.6, stone: true },
       { y: 19.4, from: 0.15, to: 3.92, out: 0.8, stone: true },
