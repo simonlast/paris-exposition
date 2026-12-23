@@ -15,7 +15,7 @@ import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite, size } from './plan.ts'
-import { stillWater } from './pool.ts'
+import { stillSheet, stillWater } from './pool.ts'
 import { coursMaterials } from './materials.ts'
 import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
@@ -167,7 +167,7 @@ import { porteVictor } from '../gates/victor.ts'
 import { greatLamp, thinPost, lampForm, lampRows } from '../gates/streetLamps.ts'
 import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
-import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
+import { patioMosaic, patioPools, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
 import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
 import { porteFabert } from '../gates/fabert.ts'
 import { porteGrenelle } from '../gates/grenelle.ts'
@@ -666,7 +666,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)
   const { pool, landing } = sweden
-  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13 })
+  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13, open: true })
   water.applyMatrix4(
     new T.Matrix4()
       .makeTranslation((pool.left + pool.right) / 2, 0.07 - landing, (pool.near + pool.far) / 2)
@@ -716,6 +716,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     new T.Matrix4().makeTranslation((x0 + x1) / 2, y, (z0 + z1) / 2).premultiply(frames.monaco),
   )
   scene.add(basin)
+  // Two mosaic pools of the patio inside the gate.
+  for (const outline of patioPools) {
+    const still = stillSheet(outline)
+    still.applyMatrix4(
+      new T.Matrix4()
+        .makeTranslation(0, 0.12, 0)
+        .premultiply(gateFrames['Porte Saint-Dominique-Constantine']()),
+    )
+    scene.add(still)
+  }
   // The round basin before the Commissariat. Its square of water ends under the stepped rim.
   const round = stillWater(4.8, 4.8, { corner: 0.7 })
   round.applyMatrix4(

@@ -35,8 +35,8 @@ export function pondWater() {
              outgoingLight=totalDiffuse+getIBLIrradiance(normal)*RECIPROCAL_PI*(.04+.75*low*low*low*low);
            }else{
              vec3 up=waterFace(pondAt.xz);
-             // The glass fountain stirs its pool: rings that run out from the shaft and
-             // break up in small waves without a pattern.
+             // The jets of the glass fountain stir its pool: waves that run both ways from
+             // the ring where they land and break up without a pattern.
              vec2 round=pondAt.xz-vec2(${f(fountain.x)},${f(fountain.z)});
              float r=length(round);
              if(r<${f(fountain.rim * 1.1)}){
@@ -44,8 +44,9 @@ export function pondWater() {
                vec2 q=pondAt.xz*3.1+1.3*vec2(waterNoise(pondAt.zx*.9),waterNoise(pondAt.xz*.8+7.))+vec2(.7,-.5)*breeze;
                float n=waterNoise(q)+.5*waterNoise(q*2.3+5.);
                vec2 swell=vec2(waterNoise(q+vec2(e,0.))+.5*waterNoise(q*2.3+5.+vec2(2.3*e,0.)),waterNoise(q+vec2(0.,e))+.5*waterNoise(q*2.3+5.+vec2(0.,2.3*e)))-n;
-               float ring=.012*sin(r*17.-breeze*5.+3.*waterNoise(round*.7))*exp(-.35*r);
-               up=normalize(vec3(-.036*swell/e*far+round/max(r,.1)*ring*far,1.).xzy);
+               float off=abs(r-4.4),near=exp(-1.1*off);
+               float ring=.02*sign(r-4.4)*sin(off*17.-breeze*5.+3.*waterNoise(round*.7))*exp(-.6*off);
+               up=normalize(vec3(-.036*(1.+1.6*near)*swell/e*far+round/max(r,.1)*ring*far,1.).xzy);
              }
              vec3 look=normalize(pondAt-cameraPosition),ray=reflect(look,up);
              ray=normalize(vec3(ray.x+1e-5,max(ray.y,.002),ray.z));

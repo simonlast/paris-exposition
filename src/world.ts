@@ -31,6 +31,7 @@ import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { poolPictures } from './renderer/around.ts'
 import { waterUniforms } from './renderer/water.ts'
+import { jetMesh } from './renderer/jets.ts'
 import { riverSurface } from './renderer/river'
 import {
   riverInView,
@@ -191,6 +192,7 @@ export async function world(
   const reflectWindows = windowMirrors(
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
+  scene.add(jetMesh())
   const aroundPools = poolPictures(scene)
   drawAlike(scene)
   air.bind(scene, shelter, bounce)

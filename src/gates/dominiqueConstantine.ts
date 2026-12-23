@@ -74,6 +74,7 @@ function keyhole(s: number): Point[] {
     })
   return q.map(([a, b]) => [s * (poolX + b), bowlZ + a])
 }
+export const patioPools = [1, -1].map(keyhole)
 
 export function patioMosaic() {
   const at: number[] = [],
@@ -162,7 +163,8 @@ export function patioMosaic() {
         n = Math.round(long / 0.12),
         t = ((turn + 2) * Math.PI) / 2,
         [px, pz] = line[line.length - 1]
-      for (let i = 1; i < n; i++) line.push([px + (Math.cos(t) * long * i) / n, pz + (Math.sin(t) * long * i) / n])
+      for (let i = 1; i < n; i++)
+        line.push([px + (Math.cos(t) * long * i) / n, pz + (Math.sin(t) * long * i) / n])
     }
     kerb(line, 0.085, 0.16)
   }
@@ -666,44 +668,6 @@ function garden(f: Form) {
       if (i % 3 !== 1) wall(r, r + 0.3, 0, 0.42, 0xa39a86, 'stone')
       wall(r - 0.08, r + 0.38, 0.42, 0.56, 0x9da6ad, 'stone')
     }
-    // Water of the pool and its floor.
-    f.use('tile', 0x1b2624)
-    const flat = (points: Point[]) => {
-      const [a, ...rest] = points
-      for (let i = 1; i < rest.length; i++) {
-        const v = [a, rest[i - 1], rest[i]].map(([x, z]) => [x, 0.12, z] as const)
-        const turn =
-          (rest[i - 1][0] - a[0]) * (rest[i][1] - a[1]) - (rest[i - 1][1] - a[1]) * (rest[i][0] - a[0])
-        if (turn < 0) f.tri(v[0], v[1], v[2])
-        else f.tri(v[0], v[2], v[1])
-      }
-    }
-    flat(
-      [
-        [-1.05, 2.02],
-        [-2.05, 1.02],
-        [-2.05, -1.02],
-        [-1.05, -2.02],
-        [1.05, -2.02],
-        [2.05, -1.02],
-        [2.05, 1.02],
-        [1.05, 2.02],
-      ].map(([a, b]) => [s * (poolX + b), bowlZ + a]),
-    )
-    flat(
-      [
-        [-0.42, 2.02],
-        [0.42, 2.02],
-        [0.42, 3.2],
-        [-0.42, 3.2],
-      ].map(([a, b]) => [s * (poolX + b), bowlZ + a]),
-    )
-    flat(
-      Array.from({ length: 24 }, (_, i) => [
-        s * bowlX + 0.95 * Math.cos((i * Math.PI) / 12),
-        bowlZ + 0.95 * Math.sin((i * Math.PI) / 12),
-      ]),
-    )
     // Bowl: dark lining, water and a gilt pine cone in the middle.
     f.use('tile', 0x2d3a48)
     f.lathe(
@@ -916,8 +880,10 @@ function kerbSide(f: Form) {
       for (const y of [0.1, sill - 0.09]) f.box(0, y, d / 2 + 0.008, w, 0.09, 0.018, 0.003)
       for (const e of both) {
         f.box(e * (w / 2 - 0.045), 0.1, d / 2 + 0.008, 0.09, high - 0.1, 0.018, 0.003)
-        for (const y of [0.1, sill - 0.09, high - 0.1]) f.box(e * (w / 2 + 0.008), y, 0, 0.018, 0.09, d, 0.003)
-        for (const k of both) f.box(e * (w / 2 + 0.008), 0.1, k * (d / 2 - 0.045), 0.018, high - 0.1, 0.09, 0.003)
+        for (const y of [0.1, sill - 0.09, high - 0.1])
+          f.box(e * (w / 2 + 0.008), y, 0, 0.018, 0.09, d, 0.003)
+        for (const k of both)
+          f.box(e * (w / 2 + 0.008), 0.1, k * (d / 2 - 0.045), 0.018, high - 0.1, 0.09, 0.003)
         f.box(e * 0.4, 0.12, -d / 2 - 0.008, 0.07, 1.95, 0.018, 0.003)
       }
       for (const y of [0.12, 0.98, 2.0]) f.box(0, y, -d / 2 - 0.008, 0.87, 0.07, 0.018, 0.003)

@@ -59,7 +59,7 @@ const a = new T.Vector3(),
 
 // Tell of a piece of still water, in world space. It is drawn by a material that asks
 // `poolAround` below.
-export function addWater(shape: T.BufferGeometry, place: T.Matrix4, pillar = false) {
+export function addWater(shape: T.BufferGeometry, place: T.Matrix4, pillar = false, open = false) {
   const p = shape.attributes.position,
     { index } = shape
   const at = (v: T.Vector3, k: number) =>
@@ -92,9 +92,10 @@ export function addWater(shape: T.BufferGeometry, place: T.Matrix4, pillar = fal
   }
   if (!area) return
   // A quarter of the way out from the middle, because a fountain often stands there. From a
-  // pillar well away, or its foot lies below the edge of the picture.
+  // pillar well away, or its foot lies below the edge of the picture. An open pool is best
+  // seen from its middle: close under a house the seat cannot see what stands on its roof.
   const aim = box.getCenter(new T.Vector3())
-  const out = pillar ? 0.27 : 0.17
+  const out = pillar ? 0.27 : open ? 0 : 0.17
   aim.x += (box.max.x - box.min.x) * out
   aim.z += (box.max.z - box.min.z) * out
   const off = ({ at, area }: (typeof spots)[0]) => at.distanceTo(aim) - 0.2 * Math.sqrt(area)
@@ -152,17 +153,20 @@ export const aroundGLSL = `
     ivec2 k=ivec2(aroundPlace(d,layer==0?${f(zenith)}:${f(brow)})*vec2(${wide}.,float(rows)));
     return texelFetch(around,ivec2(k.x%${wide},clamp(k.y,0,rows-1)+slot*${tall}+layer*${high}),0).a;
   }
-  vec3 aroundLight(vec3 d,int slot,int layer){
+  vec3 aroundLight(vec3 d,float away,int slot,int layer){
     float rows=layer==0?${high}.:${rest}.;
     vec2 p=aroundPlace(d,layer==0?${f(zenith)}:${f(brow)});
     // Four looks close together, as even still water softens what it mirrors.
-    vec3 sum=vec3(0.);
+    // Only what is as far off as the thing that was met, or sky would shine round its edge.
+    vec4 sum=vec4(0.),any=vec4(0.);
     for(int k=0;k<4;k++){
       vec2 o=vec2(k<2?-.8:.8,k==0||k==3?-.8:.8)*mat2(.89,.45,-.45,.89);
       float y=(clamp(p.y*rows+o.y,.5,rows-.5)+float(slot*${tall}+layer*${high}))/${slots * tall}.;
-      sum+=textureLod(around,vec2(p.x+o.x/${wide}.,y),0.).rgb;
+      vec4 c=textureLod(around,vec2(p.x+o.x/${wide}.,y),0.);
+      any+=vec4(c.rgb,1.);
+      if(abs(c.a-away)<.15*away+.05) sum+=vec4(c.rgb,1.);
     }
-    return .25*sum;
+    return sum.a>0.?sum.rgb/sum.a:.25*any.rgb;
   }
   // Whether a point is still in front of everything. The water itself and its leaves lie
   // in the picture too, but no ray meets them.
@@ -252,7 +256,7 @@ export const aroundGLSL = `
       float s=max(aroundFar(look,slot,layer),off+.01),b=dot(from,ray);
       look=normalize(from+ray*(sqrt(max(0.,b*b-off*off+s*s))-b));
     }
-    seen=aroundLight(look,slot,layer);
+    seen=aroundLight(look,aroundFar(look,slot,layer),slot,layer);
     return aroundFrom[slot].w;
   }`
 
@@ -353,7 +357,8 @@ export type AroundUpdate = {
 export function poolPictures(scene: T.Scene) {
   scene.updateMatrixWorld()
   scene.traverse((o) => {
-    if (o instanceof T.Mesh && o.name === 'Still water') addWater(o.geometry, o.matrixWorld)
+    if (o instanceof T.Mesh && o.name === 'Still water')
+      addWater(o.geometry, o.matrixWorld, false, o.userData.open)
   })
   const all = pools()
   const cameras = Array.from({ length: 5 }, () => {
