@@ -19,6 +19,9 @@
 - Keeping a window's picture by the size of its panes alone: a pane that runs out of the screen never fitted, so it was drawn every time. The pane is cut at the edges of the screen first.
 - One in 128 draws a frame: what moves alone was drawn wrong for up to two seconds.
 - Keeping the numbers of draws that three makes one by one (panes, lamps, stained glass, flags: 264 at Cours-la-Reine, 5 of 8 ms at rest) and filling in only what the camera changes. It drew the same in a test film of 260 frames, and in the fair every kept draw had the numbers it would have anew. 252 of 264 were kept, but the draws only went from 7.9 to 7.1 ms on the slow machine, of 15 for the frame. Seeing that nothing changed and telling the card what to bind cost nearly as much as three does. Taken out again: too little for 700 lines that may show something old. What would help is fewer such draws, not cheaper ones.
+- Before drawing panes together we left each kind out at Cours-la-Reine, to see what could be won at most. On the slow machine a frame at rest took 7.3 ms with everything, 6.7 without any street lamp or other plain pane and 6.5 without any shop window (the quickest eighth of the frames; the page was not quite clean, see below). So not worth it.
+- Such a test must not hide joined groups: their kept lists then went out of use for good on that page. Part of the cause was a real fault, mended here: when a watched draw did not come, every other draw that had changed was held to go its own way for 600 frames. It hardly touches a visitor, as joined groups are always drawn, but it also struck the first draws after opening.
+- While walking, by function, of 28 ms: the main picture 13, window mirrors 10, trees and beds 3, the crowd and what it hides behind 1.5. Trees also send some 20 small tables at each step. Nothing single is large any more, so the next step waits for the Mac mini's own list.
 
 ## Open
 
