@@ -582,6 +582,76 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · be
 
 **Next:** The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ.
 
+## A47088S
+
+**Sèvres · The west hall across a pool** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 3
+
+1. The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
+2. The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints
+3. The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening
+4. The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip
+5. A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back
+6. The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border
+7. The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower
+8. The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Medallion and blue vase | fail | fail | a dough figure with spike hands |
+| Fluted wall and doorway | fail | fail | broad blurred ribs without tiles |
+| Water, lilies and reflections | fail | fail | an opaque grey sheet, no lilies or reflections |
+| Blue tiled rim | fail | fail | a torn dark patch with a ruler-straight edge |
+| Clipped balls and yew cone | fail | fail | a smooth round-topped mass |
+| Stone snail and carved shell | fail | fail | large clean polygon paving |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The pale hall, its medallion, pots and clipped balls are about two stops too dark and brown; in the photograph the walls are white in soft light
+2. The water is dead and mirrors only one hard-cut dark patch; the photograph mirrors pedestal, hedge and fluted wall
+3. The lilies are flat pads that look pasted on, over thin floating rectangles
+4. The fluted walls are broad, smooth ribs; the photograph has narrow flutes of small tiles
+5. The medallion is a waxy figure with slit marks
+6. The tiles of the rim are glossy, all alike, their pattern stretched and repeated
+7. Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse
+8. A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border
+
+**release 36, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. The mirror in the pool breaks into hard cut-out steps, and the flutes in it wiggle
+2. The boy of the air is a smooth doll without feet, with outlines too black. The plate has shallow carving
+3. The wall has a few broad lobes where the plate has narrow flutes of small tiles
+4. The tiles of the rim are smeared and stretched
+5. A second shell and a curved stone stand in front, which the plate has not, and the brown band of paving by the pedestal is missing
+
+**release 40, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · beauty 2
+
+1. The boy on the relief is waxy, with stumps for feet and heavy black outlines
+2. The wall has three broad lobes. The photograph has many narrow flutes
+3. The walls are a duller grey than before, where release 36 had warm sun
+4. The yew shows a grey core through its leaves
+5. The shell on the pier is a smooth lump, and one of its tiers is missing
+6. The ledge under the pots shimmers like a mesh, and the tiles of the rim are smeared
+7. The doorway is blank and the lily pads flat
+8. The paving is too white and its stones too large. The dark band beside the shell is missing
+9. A second snail at the right and a sprig at the lower left are not in the photograph
+
+**Next:** The boy on the relief is waxy, has stumps for feet, and his outlines are too black.
+
 ## A47976
 
 **Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
@@ -1649,62 +1719,6 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · be
 8. The flagpole is missing
 
 **Next:** Stone and sky are nearly without colour. The photograph is warm.
-
-## A47088S
-
-**Sèvres · The west hall across a pool** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 3
-
-1. The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
-2. The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints
-3. The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening
-4. The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip
-5. A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back
-6. The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border
-7. The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower
-8. The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Medallion and blue vase | fail | fail | a dough figure with spike hands |
-| Fluted wall and doorway | fail | fail | broad blurred ribs without tiles |
-| Water, lilies and reflections | fail | fail | an opaque grey sheet, no lilies or reflections |
-| Blue tiled rim | fail | fail | a torn dark patch with a ruler-straight edge |
-| Clipped balls and yew cone | fail | fail | a smooth round-topped mass |
-| Stone snail and carved shell | fail | fail | large clean polygon paving |
-
-**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. The pale hall, its medallion, pots and clipped balls are about two stops too dark and brown; in the photograph the walls are white in soft light
-2. The water is dead and mirrors only one hard-cut dark patch; the photograph mirrors pedestal, hedge and fluted wall
-3. The lilies are flat pads that look pasted on, over thin floating rectangles
-4. The fluted walls are broad, smooth ribs; the photograph has narrow flutes of small tiles
-5. The medallion is a waxy figure with slit marks
-6. The tiles of the rim are glossy, all alike, their pattern stretched and repeated
-7. Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse
-8. A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border
-
-**release 36, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
-
-1. The mirror in the pool breaks into hard cut-out steps, and the flutes in it wiggle
-2. The boy of the air is a smooth doll without feet, with outlines too black. The plate has shallow carving
-3. The wall has a few broad lobes where the plate has narrow flutes of small tiles
-4. The tiles of the rim are smeared and stretched
-5. A second shell and a curved stone stand in front, which the plate has not, and the brown band of paving by the pedestal is missing
-
-**Next:** The mirror in the pool breaks into hard steps.
 
 ## A47957S
 
