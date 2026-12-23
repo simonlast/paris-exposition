@@ -31,3 +31,24 @@ With that the esplanade is drawn with its buildings, gardens and trees. In softw
 It takes 9 million triangles there. 80,000 bedding plants are in view, and even a plant 300 m off, a pixel or two high, takes 34. About 2 of the 5 million triangles counted for beds are beyond 100 m. Merging far plants is the next saving.
 
 What stands around the eye is now fetched as well, once all that is in view has come, so that a turn of the head does not show rough pieces. Not measured yet.
+
+## Climbing on the Mac mini, 23 December 2026
+
+Milliseconds of a frame and, after the slash, of our own code. One visit each, so a millisecond or two may be noise. The series is in [mini.json](../docs/bench/mini.json).
+
+| Version | Cours | Garden | Esplanade | Map |
+|---|---|---|---|---|
+| today | 55.4 / 18.4 | 34.4 / 10.5 | 35.0 / 8.8 | 82.9 / 23.4 |
+| 747461db, first with the card choosing | 157.9 / 46.8 | 33.2 / 11.0 | | 60.8 / 30.1 |
+| daa4a850, no vain search for room | 44.2 / 23.2 | 33.9 / 11.9 | 36.5 / 10.7 | 61.5 / 30.0 |
+| 4a0d035c, half the work for each draw | 39.0 / 18.5 | 32.3 / 10.1 | 34.0 / 8.9 | 58.2 / 23.5 |
+
+- **The search for old pieces began anew in every frame** once the room on the card was full, and took four fifths of the frame at the Cours. It now stops after one round without a find.
+- **Shadows asked for pieces of a fifth of a texel**, far finer than their picture can show. They now ask only for what is above one texel.
+- **Draws that only follow the camera are written down once and repeated** ([again.ts](../src/marquetry/again.ts)). Which numbers change is found by watching two draws for each name, so no material has to say. At the esplanade 403 of 435 groups are repeated for the eye, in about 30 calls. The picture differs from one with every draw made anew no more than two such pictures differ from each other. `renderProbe.anew = true` makes every draw anew.
+- A number that begins to change without warning is wrong in the other draws for one frame, then followed.
+- The card needs 21 to 43 ms, and 37 % fewer pixels save only 6 to 9 % of that. So it is the geometry that costs. The largest single thing is the river's mirror on the map, 16.8 ms.
+- **Triangles that make no dot are left out before they are drawn** ([chooser.ts](../src/marquetry/chooser.ts), `corners`). When the card writes the corners of a piece it first finds where its vertices fall in the picture. It drops triangles that face away, that lie beside the picture, and small ones that cover none of the points where the picture is sampled. In a test scene of 40 materials that leaves 70 % of the triangles near by and about half far off, and every dot is the same, with four samples a dot. It works only where a shader leaves each vertex where the shape has it, so not for leaves in the wind yet. `renderProbe.uncut = true` draws all.
+- **A mirror's pieces follow its own picture**, which has fewer dots than the window, and the river may be up to eight times coarser when it is seen from high up: water then gives back a fiftieth of the light.
+- **The houses of Paris, 1.7 million triangles, were never cut in pieces**, since they keep their places as four short numbers. Now they are, and what is hidden of them is skipped. They hardly get simpler with distance: at 6 km 80 % of the triangles are still there, because every house keeps its numbers for colour. A simple shape for the far city is open.
+- What went wrong on the way: with a margin of a hundredth of a dot, edges of shadows changed, since a card may round places to a sixteenth of a dot. Shadows were first tested with the picture of the eye instead of the sun's. And draws were forgotten when the lists on the card grew, after they had been left out for being repeated, so an object could be missing for one frame.

@@ -129,8 +129,10 @@ export async function cutShape({
     if (name !== 'position') continue
     own.from.forEach((v, i) => {
       if (v < n) return
-      for (let k = 0; k < 3; k++)
-        view.setFloat32(i * stride + 4 * (word + k), shape.stand[3 * (v - n) + k], true)
+      for (let k = 0; k < 3; k++) {
+        const value = shape.stand[3 * (v - n) + k]
+        write(view, i * stride + 4 * word + k * wide, type === 'float' ? value : Math.round(value))
+      }
     })
   }
   return writePieces(shape, own, rows, stride, MeshoptEncoder)

@@ -20,6 +20,7 @@ function card() {
     drawn,
     shifts,
     getContext: () => gl,
+    getRenderTarget: () => null,
     initTexture() {},
     state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
