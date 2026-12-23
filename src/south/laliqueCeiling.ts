@@ -270,7 +270,9 @@ function flatPanes() {
       40,
       (u, v) => {
         const a = (u - 0.5) * 90 * turn,
-          r = 0.55 * (rim(a) / 0.55) ** v
+          // It runs on above the start of the vault, which hangs a little lower, so
+          // that no slit is left between them for the sun.
+          r = 0.55 * (Math.max(rim(a), Math.min(rim(a) + 0.07, edge(a) - 0.004)) / 0.55) ** v
         return [r * Math.sin(a), roll(r), r * Math.cos(a)]
       },
       // Over the middle of a wall it ends in a rolled sill, lit by the glass above.

@@ -51,6 +51,11 @@ def shared(tris):
     share(geometry, INDICES, 0, UINT3, order.ctypes.data, 0, 12, len(tris))
     call('rtcCommitGeometry', None, P)(geometry)
     call('rtcAttachGeometry', C.c_uint, P, P)(handle, geometry)
+    # The usual tree takes 69 bytes a triangle and the compact one 43, for rays about
+    # 1.6 times slower. With 150 million triangles the usual one no longer fits in the
+    # 16 GB of a free machine: release 33's first trace was killed while building it.
+    if len(tris) > 130e6:
+        call('rtcSetSceneFlags', None, P, C.c_int)(handle, 2)
     error = call('rtcGetDeviceError', C.c_int, P)(device)
     if error:
         raise RuntimeError('Embree error %d' % error)
