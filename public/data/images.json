@@ -6409,6 +6409,32 @@
   ]
  },
  {
+  "id": "ign-D-117_0024",
+  "title": "The bridge and the right bank from the air in October",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0D-1175/IGNF_PVA_1-0__1925-10-09__CCF0D-1175_1925_CAF_D-117_0024.tif",
+  "license": "Etalab 2.0",
+  "date": "9 October 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   3600,
+   2576
+  ]
+ },
+ {
+  "id": "ign-D-117_0035",
+  "title": "The whole fair from the air in October",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0D-1175/IGNF_PVA_1-0__1925-10-09__CCF0D-1175_1925_CAF_D-117_0035.tif",
+  "license": "Etalab 2.0",
+  "date": "9 October 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   3600,
+   2578
+  ]
+ },
+ {
   "id": "A-145_0002",
   "title": "The whole site from straight above",
   "collection": "IGN",
