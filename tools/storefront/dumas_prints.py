@@ -266,7 +266,7 @@ while x < w:
     d = int(rng.uniform(9, 26))
     t[x : x + d] = rng.choice([0.3, 0.42, 0.7, 0.9, 1.0])
     x += d
-t = cv2.GaussianBlur(t[None], (0, 0), 1.3)[0]
+t = cv2.GaussianBlur(t[None], (0, 0), 2.4)[0]
 im = rgb(238, 229, 206) * (0.34 + 0.6 * t)[None, :, None] * (1 + 0.05 * noise(h, w, 2.2))[..., None]
 place('strip', im, 600, 1480)
 

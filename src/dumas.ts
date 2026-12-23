@@ -10,62 +10,57 @@ export const dumasZ = 25.8
 const dark = 0x302927
 const both = [-1, 1]
 
-// The head and the soffit are of one sheet, beaten into close round bosses about
-// 20 mm across. Each has a lit and a shaded side, and no line runs between them. One repeat is 20 cm wide.
-const repeat = 0.2
-function pebbled() {
-  const n = 256,
-    across = 10,
-    down = 12
+// The head and the soffit are of one dull sheet, beaten into shallow hollows
+// about 16 mm across. Under the fringe, where only soft light comes in, the plate
+// shows them as dark cells in a paler net, so they go in and the ridges between
+// them stand up. Each is a little different in size and tone.
+const repeat = 0.4
+function beaten() {
+  const n = 512,
+    across = 24,
+    down = 28
   let seed = 29
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const heads: number[][] = []
+  const cells: number[][][] = []
   for (let j = 0; j < down; j++)
     for (let i = 0; i < across; i++)
-      heads.push([
-        ((i + (j % 2) / 2 + 0.42 * (random() - 0.5)) * n) / across,
-        ((j + 0.42 * (random() - 0.5)) * n) / down,
-        random() - 0.5,
-        random() - 0.5,
-        random(),
+      cells.push([
+        [
+          ((i + (j % 2) / 2 + 0.62 * (random() - 0.5)) * n) / across,
+          ((j + 0.62 * (random() - 0.5)) * n) / down,
+        ],
+        [random() - 0.5, random() - 0.5, random()],
       ])
   const height = new Uint8Array(n * n * 4),
     tone = new Uint8Array(n * n * 4)
   const near = (d: number) => d - n * Math.round(d / n)
+  // Only the cells about a point can be its nearest.
+  const at = (i: number, j: number) => cells[((j + down) % down) * across + ((i + 2 * across) % across)]
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
-      // The nearest scale, and how far the next one is.
       let [first, second, h, t] = [Infinity, Infinity, 0, 0]
-      for (const [u, v, a, b, c] of heads) {
-        const [dx, dy] = [near(x - u), near(y - v)]
-        const d = Math.hypot(dx, dy)
-        if (d < first) {
-          second = first
-          first = d
-          // Each blow leaves its own small tilt.
-          h = 0.012 * (a * dx + b * dy) - 0.0016 * d * d
-          t = c
-        } else if (d < second) second = d
-      }
-      const rim = Math.min(1, (second - first) / 5.5)
+      const [ci, cj] = [Math.round((x * across) / n), Math.round((y * down) / n)]
+      for (let j = cj - 2; j <= cj + 2; j++)
+        for (let i = ci - 3; i <= ci + 2; i++) {
+          const [[u, v], [a, b, c]] = at(i, j)
+          const [dx, dy] = [near(x - u), near(y - v)]
+          const d = Math.hypot(dx, dy)
+          if (d < first) {
+            second = first
+            first = d
+            // Each blow leaves its own small tilt.
+            h = 0.008 * (a * dx + b * dy)
+            t = c
+          } else if (d < second) second = d
+        }
+      // A round pit in each cell, with broad soft ground left between them.
+      const size = 8.2 + 1.6 * (t - 0.5)
+      const hollow = Math.exp(-((first / size) ** 2)) * Math.min(1, (second - first) / 5 + 0.35)
       const k = 4 * (y * n + x)
-      height.fill(
-        255 * Math.max(0, Math.min(1, 0.2 + 0.55 * Math.sin((rim * Math.PI) / 2) + h * 1.3)),
-        k,
-        k + 3,
-      )
-      tone.fill(18 * t, k, k + 3)
+      height.fill(255 * Math.max(0, Math.min(1, 0.75 - 0.5 * hollow + h)), k, k + 3)
+      // The ridges are worn a little paler than the hollows.
+      tone.fill(218 + 24 * (t - 0.5) - 58 * hollow, k, k + 3)
       height[k + 3] = tone[k + 3] = 255
-    }
-  // Under the awning the bosses are lit from the open sky in front and above, so
-  // their upper sides are pale and the hollows below them hold the dust.
-  const at = (x: number, y: number) => height[4 * (((y + n) % n) * n + ((x + n) % n))]
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const k = 4 * (y * n + x)
-      const rise = at(x - 2, y) + at(x, y + 2) * 1.6 - at(x + 2, y) - at(x, y - 2) * 1.6
-      const lit = 150 + tone[k] + 0.18 * (at(x, y) - 170) - 0.62 * rise
-      tone.fill(Math.max(40, Math.min(255, lit)), k, k + 3)
     }
   const [bumpMap, map] = [height, tone].map((data) => {
     const t = new T.DataTexture(data, n, n)
@@ -78,7 +73,7 @@ function pebbled() {
     return t
   })
   map.colorSpace = T.SRGBColorSpace
-  return new T.MeshStandardMaterial({ map, bumpMap, bumpScale: 1.6, roughness: 0.5, metalness: 0.25 })
+  return new T.MeshStandardMaterial({ map, bumpMap, bumpScale: 1.5, roughness: 0.86 })
 }
 function sheet(w: number, h: number) {
   const g = new T.PlaneGeometry(w, h)
@@ -154,9 +149,9 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
   // Maciet head. Chevrons break at the same half-period as the
   // lower course. The rolled shade overlaps the highest row.
   box(0, 3.079, -0.103, 3.245, 0.966, 0.122, 0x796d5f, m.valance)
-  const pebbles = pebbled()
-  put(sheet(3.245, 0.966), pebbles, 0x665f52, 0, 3.079, -0.041, 1, 1, 1)
-  put(sheet(3.24, 1.16), pebbles, 0x665f52, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
+  const hollows = beaten()
+  put(sheet(3.245, 0.966), hollows, 0x57524a, 0, 3.079, -0.041, 1, 1, 1)
+  put(sheet(3.24, 1.16), hollows, 0x57524a, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
   for (const y of [2.603, 2.885, 3.211, 3.495]) box(0, y, -0.038, 3.218, 0.019, 0.038)
   for (const y of [2.61, 3.223]) {
     for (let row = -1; row <= 1; row++) {
