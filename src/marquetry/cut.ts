@@ -12,6 +12,9 @@ const triangles = 512
 const together = 4
 // A shape is not simplified below this.
 const least = 48
+// A plant far away covers a handful of dots, and there may be a hundred thousand of them. How
+// far off its steps are is measured in pictures (measure.ts), so it may go on to this.
+export const fewest = 6
 
 export type Clusters = {
   /** Corners of all pieces of all steps, into the vertices given. */
@@ -662,7 +665,7 @@ function blend(
  * spreads over: a wrong tone shows only where it covers a pixel. In a shape that is
  * `massed`, all leaves, nobody can tell which one has grown. `sorts` then tells leaves from
  * petals, by a number for each vertex, and `mixes` which numbers a leaf shares with those it
- * stands for.
+ * stands for. It ends with no more than `until` triangles, if it can.
  */
 export function clusters(
   position: Float32Array,
@@ -674,6 +677,7 @@ export function clusters(
   massed = false,
   sorts?: ArrayLike<number>,
   mixes?: readonly boolean[],
+  until = least,
 ): Clusters {
   const vertices = new Vertices(position, extra, weights.length)
   let { place } = vertices
@@ -686,7 +690,7 @@ export function clusters(
     replaced: false,
   }))
   const all = [...level]
-  while (level.length > 1 || level[0].index.length > 3 * least) {
+  while (level.length > 1 || level[0].index.length > 3 * until) {
     const joined = groups(level, place)
     // A place used by two groups must stay where it is.
     ;({ position, extra, place } = vertices)
