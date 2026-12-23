@@ -94,10 +94,8 @@ function portico(floor: number) {
       const x = from + 0.16 + ((wide - 0.32) * k) / (teeth - 1)
       span(x - 0.155, x + 0.155, 8.76, 8.96, 0.03, wall - 0.1, cap)
     }
-    // No photograph shows a leaf in these openings, only darkness. The doors
-    // stood open on a lobby, which belgianCrown.ts closes further in.
-    for (const s of both) box(mid + s * half * 0.98, floor, -2.04, 0.07, inner - floor, 0.14, iron)
-    box(mid, inner - 0.08, -2.04, 2 * half, 0.08, 0.14, iron)
+    // No photograph shows a leaf or a frame in these openings, only darkness.
+    // belgianCrown.ts closes them further in.
   }
   span(-edge, edge, 0, floor, -2.6, -4.9, 0xa39b8e)
   // Ceiling of the porch, then the cornice that passes behind the pilasters

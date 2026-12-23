@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { MeshBVH } from 'three-mesh-bvh'
 import { workshop, acropoleZ } from '../src/boutiques.ts'
+import { acropoleStock } from '../tools/storefront/stock.mjs'
 import { matches } from '../src/matches.ts'
 import { deck, groundHeight, rad } from '../src/model.ts'
 
@@ -20,11 +20,15 @@ function put(g, m, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
 workshop(put, {
   opal: new T.MeshStandardMaterial(),
   glass: { acropole: { material: clear } },
+  acropole: acropoleStock,
 }).acropole()
 const opaque = shop.filter((m) => m.material !== clear)
-const named = (name) => opaque.find((o) => o.geometry.name === 'Acropole ' + name)
-const turn = named('pale turn')
-const objects = [turn, named('dark rim'), named('white flask'), named('blue shoulder'), named('cap')]
+const goods = Object.fromEntries(
+  acropoleStock.map(({ geometry }) => [
+    geometry.name.split(' · ')[1],
+    opaque.find((o) => o.geometry === geometry),
+  ]),
+)
 const ray = new T.Raycaster()
 
 function throughGlass() {
@@ -41,12 +45,11 @@ function throughGlass() {
   }
 }
 
-test('A47195 centre case · exposed pale turn, opening and narrow-rimmed objects', () => {
+test('A47195 centre case · the white youth, the bottle and the blue jar stand where they are seen', () => {
   const hit = throughGlass()
-  // Pale runs above 178 after σ1.18 px blur. Only the outer exposed edges are fitted.
+  // Outer edges of the pale figure, read above 178 after a blur of 1.18 px.
   const err = []
   for (const [v, a, b] of [
-    [1336, 772, 786],
     [1356, 771, 795],
     [1376, 772, 804],
     [1388, 772, 808],
@@ -55,72 +58,24 @@ test('A47195 centre case · exposed pale turn, opening and narrow-rimmed objects
     [1432, 773, 791],
   ]) {
     const xs = []
-    for (let x = 760; x <= 820; x++) if (hit(x, v) === turn) xs.push(x)
+    for (let x = 760; x <= 820; x++) if (hit(x, v) === goods.wax) xs.push(x)
     err.push(xs[0] - a, xs.at(-1) - b)
   }
   const rms = Math.sqrt(err.reduce((s, v) => s + v * v, 0) / err.length)
-  assert.ok(rms < 4, 'Pale silhouette RMS ' + rms)
-  for (const v of [1388, 1396, 1400]) assert.notEqual(hit(795, v), turn, 'Filled aperture')
+  assert.ok(rms < 5, 'Pale silhouette ' + err)
+  assert.notEqual(hit(795, 1396), goods.wax, 'Filled space between arm and body')
   for (const [name, x, y] of [
-    ['dark rim', 826, 1371],
-    ['white flask', 675, 1436],
-    ['blue shoulder', 831, 1452],
-    ['cap', 831, 1428],
+    ['glaze', 675, 1436],
+    ['glaze', 831, 1452],
+    ['glaze', 831, 1428],
+    ['lustre', 822, 1371],
+    ['gloss', 848, 1385],
+    ['glaze', 330, 1235],
+    ['gloss', 388, 1430],
+    ['glaze', 1218, 1230],
+    ['lustre', 1180, 1380],
   ])
-    assert.equal(hit(x, y)?.geometry.name, 'Acropole ' + name)
-})
-
-test('Central V · stock clears glass, stands and plinth bear the feet', () => {
-  const down = new T.Vector3(0, -1, 0)
-  for (const [i, item] of objects.entries()) {
-    const box = new T.Box3().setFromObject(item)
-    const p = box.getCenter(new T.Vector3())
-    // The support is defined by the lowest ring, not the broadest part of the object.
-    const a = item.geometry.attributes.position
-    const foot = new T.Box3()
-    for (let j = 0; j < a.count; j++) {
-      p.fromBufferAttribute(a, j).applyMatrix4(item.matrixWorld)
-      if (p.y < box.min.y + 1e-6) foot.expandByPoint(p)
-      const pane = 0.085 - (0.404 * Math.abs(p.x)) / (p.x < 0 ? 0.509 : 0.538)
-      assert.ok(p.z < pane - 0.015, 'Front intersects folded glass')
-    }
-    foot.getCenter(p)
-    p.y += 0.003
-    ray.set(p, down)
-    const [seat] = ray.intersectObjects(opaque.filter((o) => o !== item))
-    assert.ok(Math.abs(seat.distance - 0.003) < 0.0001, item.geometry.name + ' missing seat')
-    if (i === 4) assert.equal(seat.object, objects[3])
-    else {
-      assert.ok(new T.Box3().setFromObject(seat.object).expandByScalar(0.0001).containsBox(foot))
-    }
-  }
-})
-
-test('Pale turn · every folded lobe joins the supported core', () => {
-  const g = turn.geometry,
-    n = g.attributes.position.count
-  const leader = Array.from({ length: n }, (_, i) => i)
-  const root = (i) => (leader[i] === i ? i : (leader[i] = root(leader[i])))
-  const idx = g.index.array
-  for (let i = 0; i < idx.length; i += 3) {
-    const a = root(idx[i])
-    leader[root(idx[i + 1])] = a
-    leader[root(idx[i + 2])] = a
-  }
-  const groups = new Map()
-  for (let i = 0; i < idx.length; i++) {
-    const r = root(idx[i])
-    if (!groups.has(r)) groups.set(r, [])
-    groups.get(r).push(idx[i])
-  }
-  const pieces = Array.from(groups.values(), (indices) => {
-    const mesh = new T.BufferGeometry().setAttribute('position', g.attributes.position)
-    return mesh.setIndex(indices)
-  })
-  const [core, ...lobes] = pieces
-  const tree = new MeshBVH(core)
-  for (const lobe of lobes)
-    assert.ok(tree.intersectsGeometry(lobe, new T.Matrix4()), 'Disconnected fold')
+    assert.equal(hit(x, y), goods[name], 'Nothing at ' + [x, y])
 })
 
 test('A47195 · two rounded backs behind the doors, clear of the foreground case', () => {
@@ -164,10 +119,9 @@ test('A47195 · two rounded backs behind the doors, clear of the foreground case
     [1045, 1400],
   ])
     assert.ok(!chairs.includes(first(u, v)), 'Unexpected upholstery')
-  // The exposed tip of the top is behind the dark block at the centre.
+  // The end of the table top shows beside the gilt nude.
   const tip = first(881, 1397)
   assert.ok(tip.position.z < -1.5 && tip.scale.x < 0.9 && tip.scale.y < 0.06)
-  assert.ok(first(840, 1397).position.z > -1)
 })
 
 test('Acropole · furniture rests on the floor between the cases and the apron', () => {

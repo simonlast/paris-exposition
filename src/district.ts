@@ -24,6 +24,7 @@ import { flush } from './kit'
 import { hangPaintings } from './paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from './renderer/profiling'
+import { paintedStone } from './renderer/paintedStone.ts'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
 import { gantPanes } from './gantDisplay'
@@ -110,7 +111,7 @@ export function pavilions(
   placeSigns()
   strayFlags()
   probe?.mark?.('furniture')
-  const advanceGrove = landscape(scene, leaves, finishes.bank)
+  const advanceGrove = landscape(scene, leaves, finishes.bank, finishes.border)
   function advanceTrees(
     seconds: number,
     eye: T.Vector3,
@@ -221,6 +222,10 @@ export function pavilions(
     if (obj.material.userData.smooth) return
     if (obj.material.userData.finishes) {
       facadeFinish(obj.material, finishes.facade)
+      return
+    }
+    if (obj.material.vertexColors && obj.material.roughness > 0.6 && !obj.material.metalness) {
+      paintedStone(obj.material, finishes.facade.stone, finishes.facade.wear)
       return
     }
     obj.material.onBeforeCompile = (s: T.WebGLProgramParametersWithUniforms) => {

@@ -88,7 +88,24 @@ export function borderGeometry() {
   ])
 }
 
-function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number; across?: Section }[]) {
+// A straight kerb of a hundred metres would be one sliver from the visitor's feet
+// to the horizon, whose far end came through trunks and walls as white dashes.
+// In short runs `leaveOutSlivers` can leave out what is too thin to see.
+const longest = 6
+function inShortRuns(line: number[]) {
+  const runs = line.slice(0, 3)
+  for (let i = 3; i < line.length; i += 3) {
+    const from = line.slice(i - 3, i),
+      to = line.slice(i, i + 3)
+    const n = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / longest))
+    for (let k = 1; k < n; k++) runs.push(...from.map((a, j) => a + ((to[j] - a) * k) / n))
+    runs.push(...to)
+  }
+  return runs
+}
+
+function sweepKerbs(whole: { closed: boolean; line: number[]; side: number; across?: Section }[]) {
+  const kerbs = whole.map((k) => ({ ...k, line: inShortRuns(k.line) }))
   const count = kerbs.reduce((n, k) => n + (k.line.length / 3) * (k.across ?? section).length, 0)
   const position = new Float32Array(count * 3)
   // Stones along in 16ths, millimetres out and the direction of the run.
@@ -149,7 +166,7 @@ function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number; acro
 export function border(scene: T.Scene, material: T.MeshStandardMaterial) {
   // The feather edges lie almost on the bank. Settle them in depth.
   settle(material, 0.001)
-  leaveOutSlivers(material, 300)
+  leaveOutSlivers(material, 300, 60)
   const mesh = new T.Mesh(borderGeometry(), material)
   mesh.name = 'Road borders'
   mesh.receiveShadow = true

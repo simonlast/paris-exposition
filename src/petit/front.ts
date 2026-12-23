@@ -50,7 +50,7 @@ const wall = (f: Mason, x0: number, x1: number, z: number, section: Point[]) =>
   )
 
 // Bands shared by everything that stands on the ground.
-const plinth: Point[] = [
+export const plinth: Point[] = [
   [0.16, 0],
   [0.16, level.plinth - 0.06],
   [0.12, level.plinth],
@@ -66,14 +66,14 @@ const string: Point[] = [
   [0.24, level.sill],
   [-0.4, level.sill + 0.001],
 ]
-function belt(f: Mason, path: Point[]) {
+export function belt(f: Mason, path: Point[]) {
   f.use('stone', tone.pale)
   run(f, path, string)
   meander(f, path, level.key + 0.07, 0.26, 0.13, 0.46, 0.022)
 }
 
 // A sunk window: reveals, head, sill and joinery, in the plane of the wall.
-function sash(
+export function sash(
   f: Mason,
   outline: number[][],
   z: number,
@@ -118,7 +118,7 @@ function sash(
   for (const x of [l + frame / 2, r - frame / 2]) f.box(x, b, z + 0.03, frame, head(Math.abs(x)) - b, 0.07)
 }
 // Voussoirs and a console that carries the belt over a basement light.
-function keystone(f: Mason, y: number, z: number, w = 0.42) {
+export function keystone(f: Mason, y: number, z: number, w = 0.42) {
   f.use('stone', tone.pale)
   const top = level.key + 0.02
   const rows = 9
@@ -317,7 +317,7 @@ function wingFront(f: Mason, s: 1 | -1) {
 }
 
 // A round-headed window between piers, with archivolt, imposts and keystone.
-function archedBay(f: Mason, half: number, impost: number, halfWide: number, top: number, z: number) {
+export function archedBay(f: Mason, half: number, impost: number, halfWide: number, top: number, z: number) {
   const hole = [[-half, level.sill], [half, level.sill], ...arc(0, impost, half, 0, Math.PI, 20)]
   f.use('stone', tone.wall)
   f.slab(rect(-halfWide, level.sill - 0.001, halfWide, top), z - 0.6, 0.6, [
@@ -371,7 +371,7 @@ function archedBay(f: Mason, half: number, impost: number, halfWide: number, top
   f.box(0, 7.92, z - 0.44, half * 2, 0.1, 0.12)
 }
 // The wide low window beneath, under splayed voussoirs.
-function lowArch(f: Mason, half: number, halfWide: number, z: number) {
+export function lowArch(f: Mason, half: number, halfWide: number, z: number) {
   const spring = 3.0,
     rise = 0.62
   const bow = (w: number, y: number, up: number, n = 14) =>
@@ -443,6 +443,37 @@ function lowArch(f: Mason, half: number, halfWide: number, z: number) {
   sash(f, inner, z - 0.55, { up: [-half * 0.66, -half * 0.33, 0, half * 0.33, half * 0.66], across: [2.1, 2.85] })
 }
 
+// Balcony on two scrolled consoles.
+export function balcony(f: Mason, step: number) {
+  const deep = step + 1.55,
+    wide = 3.35
+  const plate: Point[] = [
+    [-wide, step + 0.3],
+    [-wide, deep - 0.45],
+    ...arc(-wide + 0.9, deep - 0.45, 0.45, Math.PI, Math.PI / 2, 5).map(([x, y]): Point => [x - 0.45, y]),
+    ...arc(wide - 0.9, deep - 0.45, 0.45, Math.PI / 2, 0, 5).map(([x, y]): Point => [x + 0.45, y]),
+    [wide, deep - 0.45],
+    [wide, step + 0.3],
+  ]
+  f.use('stone', tone.pale)
+  run(f, plate, [
+    [-1.4, level.sill - 0.1],
+    [-0.2, level.sill - 0.09],
+    [-0.14, level.sill],
+    [-0.05, level.sill + 0.06],
+    [0, level.sill + 0.12],
+    [0, level.sill + 0.26],
+    [-0.03, level.sill + 0.28],
+    [-1.4, level.sill + 0.29],
+  ])
+  f.at(0, level.sill + 0.3, deep - 0.12, 0, () => grille(f, 3.4, 1.12))
+  for (const q of sides) {
+    f.at(q * 2.42, level.sill + 0.3, deep - 0.16, 0, () => grille(f, 1.4, 1.12))
+    f.at(q * (wide - 0.1), level.sill + 0.3, deep - 0.75, q * 90, () => grille(f, 1.1, 1.12))
+    f.at(q * 2.55, 0, step + 0.3, 0, () => bracket(f))
+  }
+}
+
 function pavilionFront(f: Mason, s: 1 | -1) {
   const { axis, half, front, step, breast } = pavilion
   f.at(s * axis, 0, 0, 0, () => {
@@ -466,34 +497,7 @@ function pavilionFront(f: Mason, s: 1 | -1) {
     f.use('stone', tone.low)
     f.quad([-window, 0, step + 0.42], [window, 0, step + 0.42], [window, 1.2, step + 0.42], [-window, 1.2, step + 0.42])
     belt(f, [...foot, ...right])
-    // Balcony on two scrolled consoles.
-    const deep = step + 1.55,
-      wide = 3.35
-    const plate: Point[] = [
-      [-wide, step + 0.3],
-      [-wide, deep - 0.45],
-      ...arc(-wide + 0.9, deep - 0.45, 0.45, Math.PI, Math.PI / 2, 5).map(([x, y]): Point => [x - 0.45, y]),
-      ...arc(wide - 0.9, deep - 0.45, 0.45, Math.PI / 2, 0, 5).map(([x, y]): Point => [x + 0.45, y]),
-      [wide, deep - 0.45],
-      [wide, step + 0.3],
-    ]
-    f.use('stone', tone.pale)
-    run(f, plate, [
-      [-1.4, level.sill - 0.1],
-      [-0.2, level.sill - 0.09],
-      [-0.14, level.sill],
-      [-0.05, level.sill + 0.06],
-      [0, level.sill + 0.12],
-      [0, level.sill + 0.26],
-      [-0.03, level.sill + 0.28],
-      [-1.4, level.sill + 0.29],
-    ])
-    f.at(0, level.sill + 0.3, deep - 0.12, 0, () => grille(f, 3.4, 1.12))
-    for (const q of sides) {
-      f.at(q * 2.42, level.sill + 0.3, deep - 0.16, 0, () => grille(f, 1.4, 1.12))
-      f.at(q * (wide - 0.1), level.sill + 0.3, deep - 0.75, q * 90, () => grille(f, 1.1, 1.12))
-      f.at(q * 2.55, 0, step + 0.3, 0, () => bracket(f))
-    }
+    balcony(f, step)
     // Blocks under the pairs, then the paired columns.
     for (const q of sides) {
       const [a, b] = span(q, 2.4, breast)
@@ -567,7 +571,7 @@ function pavilionFront(f: Mason, s: 1 | -1) {
   })
 }
 // Raking cornice of a gable, its modillions and the wall behind.
-function gable(f: Mason, half: number, y: number, rise: number, z: number) {
+export function gable(f: Mason, half: number, y: number, rise: number, z: number) {
   const slope = Math.atan2(rise, half)
   const long = Math.hypot(half, rise)
   const n = [-Math.sin(slope), Math.cos(slope)]
@@ -621,7 +625,7 @@ function gable(f: Mason, half: number, y: number, rise: number, z: number) {
     true,
   )
 }
-function bracket(f: Mason) {
+export function bracket(f: Mason) {
   f.use('stone', tone.pale)
   const w = 0.3
   const profile = [
@@ -790,23 +794,30 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
     else f.quad(c[3], c[2], c[1], c[0])
   }
   crown(f, whole(0))
-  // Parapet with a post over each outer column.
+  // Parapet with a post over each outer column. It stops behind the posts of the
+  // pediment, whose carved field runs down between them (plates 17 and 18).
   const line = whole(-0.42)
+  const stop = 2.6
+  const post = Math.asin(stop / (bowRadius - 0.42)) * deg
   f.use('stone', tone.wall)
-  run(f, line, [
-    [0.1, level.cornice + 0.02],
-    [0.1, level.parapet - 0.1],
-    [0, level.parapet],
-    [0, level.coping - 0.17],
-    [0.05, level.coping - 0.12],
-    [0.05, level.coping - 0.03],
-    [-0.36, level.coping],
-  ])
+  for (const q of sides) {
+    const at = bend(q * post, q * post, -0.42, 1)[0]
+    const half = line.filter(([, z]) => z * q > stop)
+    run(f, half[0][1] * half[0][1] > half.at(-1)![1] ** 2 ? [...half, at] : [at, ...half], [
+      [0.1, level.cornice + 0.02],
+      [0.1, level.parapet - 0.1],
+      [0, level.parapet],
+      [0, level.coping - 0.17],
+      [0.05, level.coping - 0.12],
+      [0.05, level.coping - 0.03],
+      [-0.36, level.coping],
+    ])
+  }
   for (const a of [-limit + 0.4, -edge + 2, edge - 2, limit - 0.4])
     f.at(s * (axis + bowCentre), 0, 0, s > 0 ? 90 - a - 180 : -90 + a + 180, () =>
       urn(f, 0, bowRadius - 0.95),
     )
-  f.at(s * (axis + bowCentre), 0, 0, s * 90, () => endPediment(f, bowRadius - 0.36))
+  f.at(s * (axis + bowCentre), 0, 0, -s * 90, () => endPediment(f, bowRadius - 0.36))
 }
 
 function porchFront(f: Mason) {
@@ -1232,7 +1243,7 @@ function hall(f: Mason) {
 }
 
 // Coal smoke stays wherever rain does not reach, and lies on every ledge.
-function weather(form: Form) {
+export function weather(form: Form) {
   const part = form.parts.get('stone')!
   for (let i = 0; i < part.count; i++) {
     const [y, up] = [part.p[i * 3 + 1], part.n[i * 3 + 1]]

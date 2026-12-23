@@ -66,7 +66,7 @@ function houseGlass(s: Shader) {
       vHang=fract(sin(vHang*vec3(12.9898,78.233,37.719)+vHang.zxy*4.1)*43758.5453);`,
     )
   s.fragmentShader =
-    'varying vec3 vHouse;flat varying vec3 vHang;\n' +
+    '#define OWN_SKYLINE\nvarying vec3 vHouse;flat varying vec3 vHang;\n' +
     paneTilt +
     skyline +
     s.fragmentShader

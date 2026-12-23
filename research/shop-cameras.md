@@ -25,6 +25,8 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 
 A73232XS stands 15 cm from A45593S and shows the same view, so it has no second orb.
 
+Gants Alexandre has no orb, because its plates are links only. The camera of EALP 0 222 is in `src/alexandrePlan.ts`, that of Maciet 309-20-39 in `tools/storefront/alexandre.mjs`. The second also covers the whole front of L’Acropole.
+
 Weil, Fers émaillés and D.I.M. were solved again on 22 December, after the eastern row was made regular. MAX and Mme Pangon were solved again with their new fronts.
 
 ## Match scores

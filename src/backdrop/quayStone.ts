@@ -2,6 +2,16 @@ import * as T from 'three'
 import { waterLevel } from '../bridgeSurvey.ts'
 import { pulseGLSL } from './haze.ts'
 
+// Height of the wall's face in metres. The arris of each stone is a little worn.
+const reliefGLSL = `
+float relief(vec2 st, vec2 size, vec2 slit, float px) {
+  float course=floor(st.y/size.y), slot=st.x/size.x+hash1(course*3.1+7.)*.9;
+  vec2 off=abs(fract(vec2(slot,st.y/size.y)-.5*slit+.5)-.5)*size;
+  float groove=(1.-smoothstep(.003,.012+px,min(off.x,off.y)))*min(1.,.012/px);
+  return .022*noise2(st*13.)+.05*noise2(st*2.3)-.009*groove;
+}
+`
+
 // Coursed limestone for the retaining walls of the Seine. Every face takes
 // its bond from world metres, so separate slabs share one pattern. Damp and
 // algae follow the river level; soot and lime run down from the coping.
@@ -24,6 +34,7 @@ export function quayStone() {
     s.fragmentShader =
       'varying vec3 vWall, vFaceWay;\n' +
       pulseGLSL +
+      reliefGLSL +
       s.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -32,6 +43,7 @@ export function quayStone() {
           float along=abs(vFaceWay.x)>.7 ? vWall.z : vWall.x;
           float px=max(length(fwidth(vWall)),.0008);
           vec2 st=flat_ ? vWall.xz : vec2(along,vWall.y);
+          vec2 stx=dFdx(st), sty=dFdy(st);
           // A bluish instance colour asks for the pale, finely jointed courses of
           // the low quay under La Tamise (A45418).
           float dressed=step(.8,diffuseColor.b/max(.01,diffuseColor.r));
@@ -76,12 +88,21 @@ export function quayStone() {
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
           {
-            // Pitched faces and open joints, from the height's screen derivatives.
-            float height=(.022*fine+.05*mid+.03*which-.05*joint)*mix(1.,.28,dressed)*(1.-smoothstep(.03,.22,px));
+            // Pitched faces and open joints. The height is worked out one pixel over in
+            // each direction: its screen derivatives come in blocks of two pixels and
+            // broke every upright joint into steps.
+            float seen=mix(1.,.28,dressed)*(1.-smoothstep(.03,.22,px));
+            vec2 slit=mix(vec2(.014,.035),vec2(.008,.028),dressed);
+            float h0=0., hx=0., hy=0.;
+            if(seen>0.) {
+              h0=relief(st,size,slit,px);
+              hx=(relief(st+stx,size,slit,px)-h0)*seen;
+              hy=(relief(st+sty,size,slit,px)-h0)*seen;
+            }
             vec3 dpx=dFdx(-vViewPosition), dpy=dFdy(-vViewPosition);
             vec3 r1=cross(dpy,normal), r2=cross(normal,dpx);
             float area=dot(dpx,r1);
-            vec3 grad=sign(area)*(dFdx(height)*r1+dFdy(height)*r2);
+            vec3 grad=sign(area)*(hx*r1+hy*r2);
             normal=normalize(abs(area)*normal-grad*.55);
           }`,
         )

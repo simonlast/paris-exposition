@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
+import { loadScans, scanGLSL } from './scans.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
 // plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding
@@ -20,6 +21,7 @@ async function strip(name: string) {
 // Both strips stack one square per layer. Relief keeps X beside Y in grey.
 // See tools/surfaces.py for the sources.
 export async function loadFacade() {
+  const stone = loadScans('./south/stone-scans.webp')
   const [colour, relief] = await Promise.all([strip('facade'), strip('facade-relief')])
   const canvas = document.createElement('canvas')
   canvas.width = 3 * size
@@ -67,7 +69,7 @@ export async function loadFacade() {
   scans.generateMipmaps = true
   scans.anisotropy = 4
   scans.needsUpdate = true
-  return { scans, wear }
+  return { scans, wear, stone: await stone }
 }
 export type Facade = Awaited<ReturnType<typeof loadFacade>>
 
@@ -108,6 +110,8 @@ ${constants}
 ${rooms ? '#define ROOMS' : ''}
 uniform mediump sampler2DArray facadeScans;
 uniform sampler2D wear;
+uniform sampler2D stoneScans;
+${scanGLSL}
 flat varying vec4 vPart;
 flat varying vec2 vKind;
 flat varying mat3 vFrame;
@@ -331,11 +335,11 @@ if(kind!=PLAIN){
         vec2 rim=step(vec2(.03),reach-abs(spot));
         d+=1.-rim;
         joint=hairline(min(d.x,d.y),.0022,px);
-        tone=(dice(id+vPart.w*71.)-.5)*.055;
+        tone=(dice(id+vPart.w*71.)-.5)*.10;
         shift=vec2(dice(id+3.),dice(id+vPart.w*31.));
         if(px<.012) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.012;
       }
-      scale=.62;relief=1.9;finishRough=.93;
+      scale=.62;relief=.9;finishRough=.93;
     }else if(skin==COAT){
       scale=.9;relief=.7;tint=.35;finishRough=.93;
       // A shade off white, or it burns out in full sun.
@@ -414,6 +418,19 @@ if(kind!=PLAIN){
         bump+=(along*(stroke.b-.5)+across*(stroke.g-.5))*.45*keep;
         tone+=keep*((wave.r*2.-1.)*.26+(stroke.r*2.-1.)*.42);
       }
+    }else if(skin==CAST){
+      // Cast in pieces a metre wide, with tight joints (A45501S). The pores,
+      // the grit and the slow stains are scanned. The rain is drawn below.
+      scale=.62;relief=.5;tint=.3;finishRough=.95;
+      if(axis!=1){
+        vec2 cell=box?2.*reach/max(vec2(1.),floor(2.*reach/vec2(1.02,1.5)+.5)):vec2(1.02,1.62);
+        vec2 at=box?spot+reach:uv+vec2(.31,0.),id=floor(at/cell),f=mod(at,cell),d=min(f,cell-f);
+        if(box) d+=1.-step(vec2(.02),reach-abs(spot));
+        joint=.8*max(hairline(d.x,.0016,px),.6*hairline(d.y,.0016,px));
+        tone=(dice(id+floor(vPart.w*71.))-.5)*.12;
+        shift=vec2(dice(id+3.),dice(id+31.));
+        if(px<.02) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.014;
+      }
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
       if(box){
@@ -489,6 +506,23 @@ if(kind!=PLAIN){
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
     }
+    if(skin==CAST||skin==PLASTER||skin==COAT){
+      // Pores and grit up close, slow stains farther off, both from a scan.
+      float much=skin==CAST?1.:skin==COAT?.45:.7;
+      if(px<.02){
+        float keep=(1.-smoothstep(.008,.02,px))*much,e=max(px,.0016);
+        vec2 p=uv*.8+shift;
+        vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
+        float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
+        vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
+        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep;
+        tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
+      }
+      vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);
+      bump+=(along*hand.x+across*hand.y)*much*upright;
+      tone+=hand.z*much*upright;
+      tone+=.30*much*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.);
+    }
     // Past a few centimetres per pixel every scan averages to its mean.
     float close=1.-smoothstep(.024,.036,px);
     if(close>0.){
@@ -514,6 +548,7 @@ if(kind!=PLAIN){
     if(skin==MARBLE) cloud*=.05;
      if(skin==COAT) cloud*=.12;
     if(skin==STAFF) cloud*=.28;
+    if(skin==CAST) cloud*=.12;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.
@@ -532,6 +567,14 @@ if(kind!=PLAIN){
         float chip=smoothstep(.0,.006+px,.075*smoothstep(.0,.30,knock)-rim);
         diffuseColor.rgb*=1.-chip*vec3(.16,.19,.24);
         bump-=.5*chip*(along*sign(spot.x)*step(edge.x,edge.y)+across*sign(spot.y)*step(edge.y,edge.x));
+      }
+      if((skin==CAST||skin==PLASTER)&&px<.012&&thin>.03){
+        // Corners are rubbed and nicked, never a ruled line.
+        float rim=min(edge.x,edge.y),bite=textureGrad(stoneScans,uv*1.7+shift,dx*1.7,dy*1.7).g;
+        float slow=textureGrad(stoneScans,uv*.37+shift,dx*.37,dy*.37).a;
+        float chip=1.-smoothstep(0.,.003+px,rim-.030*smoothstep(.52,.95,bite+.9*(slow-.5)));
+        diffuseColor.rgb*=1.-.20*chip;
+        bump-=.4*chip*(along*sign(spot.x)*step(edge.x,edge.y)+across*sign(spot.y)*step(edge.y,edge.x));
       }
     }
     // The fair opened in April. Allow one season of rain: faint runs under a
@@ -563,7 +606,21 @@ if(kind!=PLAIN){
       float splash=1.-smoothstep(.05,.42+1.4*max(0.,patchy),up);
       diffuseColor.rgb*=1.-upright*splash*.24*vec3(.85,1.,1.18);
     }
-    if(axis!=1&&box&&(skin==PLASTER||skin==STONE)&&reach.y-spot.y<3.5){
+    if((skin==CAST||skin==PLASTER)&&upright>0.){
+      // Rain leaves thin dark threads, close together under a ledge and here
+      // and there in groups (the plinths in A45501S and A46215S).
+      vec2 group=vec2(.55,.031);
+      float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
+      float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
+      diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(many*rainThreads(uv,px,.25+.75*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
+      // Mud splashed up from the ground, ragged at its upper edge, and a dark
+      // line where the wall stands on the paving. Boats and the low quay lie below it.
+      float up=max(0.,world.y),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
+      float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
+      // Boats and quays below the street take none.
+      diffuseColor.rgb*=1.-step(-.3,world.y)*upright*(.24*splash+.55*exp(-up*45.))*vec3(.82,1.,1.2);
+    }
+    if(axis!=1&&box&&skin==STONE&&reach.y-spot.y<3.5){
       float drop=reach.y-spot.y;
       vec2 run=vec2(1.15,.05);
       float streak=textureGrad(wear,uv*run+vPart.w,dx*run,dy*run).g*2.;
@@ -572,7 +629,7 @@ if(kind!=PLAIN){
       diffuseColor.rgb*=1.-wet*(.05+.20*streak)*vec3(.85,1.,1.15);
     }
     float foot=max(0.,world.y)+.5*step(world.y,-.4);
-    float grit=(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
+    float grit=skin==CAST||skin==PLASTER?0.:(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
     diffuseColor.rgb*=1.-grit*vec3(.20,.25,.31);
     finishRough=mix(finishRough,.95,.6*grit);
     float dust=smoothstep(.7,.95,level)*(skin==ZINC||skin==SLATE?.25:1.);
@@ -585,11 +642,12 @@ if(kind!=PLAIN){
 }
 `
 
-export function facadeFinish(material: T.MeshStandardMaterial, { scans, wear }: Facade) {
+export function facadeFinish(material: T.MeshStandardMaterial, { scans, wear, stone }: Facade) {
   material.customProgramCacheKey = () => 'facade'
   material.onBeforeCompile = (s) => {
     s.uniforms.facadeScans = { value: scans }
     s.uniforms.wear = { value: wear }
+    s.uniforms.stoneScans = { value: stone }
     s.vertexShader = vertexHead + s.vertexShader.replace('#include <project_vertex>', vertexBody)
     s.fragmentShader =
       fragmentHead +
@@ -625,7 +683,7 @@ export function facadeFinish(material: T.MeshStandardMaterial, { scans, wear }: 
           // Both faces of the sheet reflect.
           material.specularColor*=1.+.9*clearGlass;
           // Dry, open plaster has almost no sheen.
-          if(int(vKind.x+.5)==STAFF) material.specularColor*=.3;`,
+          if(int(vKind.x+.5)==STAFF||int(vKind.x+.5)==CAST) material.specularColor*=.3;`,
         )
         .replace(
           '#include <lights_fragment_end>',

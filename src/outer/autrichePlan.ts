@@ -44,6 +44,10 @@ export const hallRoom = {
 } as const
 // The reception room, its lining and doors. Heights count from the same sill.
 export const receptionRoom = { w: 19.65, e: 26.74, n: 0.36, s: 5.49, h: 4.14, door: 23.15, half: 0.75, top: 2.22, niche: 2.4, window: [2.03, 3.82] } as const
+// Anton Hanak's bronze on its block, from photograph 258867: the camera solved on the walls of the
+// room gives the block to a centimetre or two and 2.38 m for the bronze with its base. He rests
+// (src/sculptureSites.ts), and the block is not drawn without him.
+export const hanak = { x: 23.31, z: 4.1, half: 0.244, block: 0.528 } as const
 // The two show halls south of it, with the way out to the covered passage and the little room of
 // papers at the east end (photographs 259252, 259253, 260036 and a coloured picture). Heights
 // count from their floor, which is that of the passage. A ramp leads down from the long hall.

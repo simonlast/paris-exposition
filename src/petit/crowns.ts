@@ -24,7 +24,7 @@ const wave = (n: number) => {
   return v - Math.floor(v)
 }
 // A pointed leaf, folded along its rib and curling away from the lead behind.
-function leaf(f: Mason, x: number, y: number, z: number, a: number, long: number, wide: number, lift: number) {
+export function leaf(f: Mason, x: number, y: number, z: number, a: number, long: number, wide: number, lift: number) {
   const [c, s] = [Math.cos(a), Math.sin(a)]
   const at = (u: number, v: number, w: number): XYZ => [x + u * c - v * s, y + u * s + v * c, z + w]
   const root = at(0, 0, 0)
@@ -128,7 +128,7 @@ function petal(root: [number, number], end: [number, number], thin: number, roun
   return out
 }
 // Bracketed foot, vase, four fleurs-de-lis back to back and a spike.
-function finial(f: Mason, x: number, y: number, z: number) {
+export function finial(f: Mason, x: number, y: number, z: number) {
   f.at(x, y, z, 0, () => {
     f.use('metal', tone.lead)
     f.box(0, 0, 0, 1.5, 0.34, 1.5, 0.04)

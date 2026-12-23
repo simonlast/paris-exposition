@@ -9,6 +9,7 @@ import { court, courtFrame, courtGlazes } from '../albert/court.ts'
 import { africaFrame, africaPavilion } from '../albert/africa.ts'
 import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { thinsBy } from '../renderer/joined.ts'
 import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
@@ -33,6 +34,14 @@ import { provenceGarden } from './provenceGarden.ts'
 import { provencePictures } from './provenceHearth.ts'
 import { provence } from './provencePlan.ts'
 import { reimsLibrary } from './reims.ts'
+import { alpesGarden, alpesPavilion } from './alpes.ts'
+import { alpes } from './alpesPlan.ts'
+import { eleganceGarden, elegancePavilion } from './elegance.ts'
+import { elegance } from './elegancePlan.ts'
+import { closGarden, closNormand, ringuetGarden, ringuetPavilion } from './north.ts'
+import { clos, ringuet } from './northPlan.ts'
+import { limogesGarden, limogesPavilion } from './limoges.ts'
+import { limoges } from './limogesPlan.ts'
 import { francheHouse } from './franche.ts'
 import { francheGarden } from './francheGarden.ts'
 import { franche } from './franchePlan.ts'
@@ -53,14 +62,34 @@ import { turquie, turquieFlag } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
+import { roseraie, roseraieGarden } from '../outer/roseraie.ts'
+import { commissariat } from '../outer/commissariat.ts'
+import { commissariatGarden, commissariatKerbs } from '../outer/commissariatGarden.ts'
+import { commissariatSalon } from '../outer/commissariatSalon.ts'
+import { central } from '../outer/central.ts'
+import { postes } from '../outer/postes.ts'
+import { postesHall } from '../outer/postesHall.ts'
 import { club } from '../outer/club.ts'
 import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
+import { cres } from '../outer/cres.ts'
+import { ecureuil } from '../outer/ecureuil.ts'
+import { offices } from '../outer/offices.ts'
+import { coaster } from '../outer/coaster.ts'
+import { amusementPark } from '../outer/park.ts'
+import { parkDeck, parkStrut } from '../outer/parkDeck.ts'
+import { parkBay, parkCarving, parkGate, parkLace, parkNiche, parkPost, parkShops, parkTower, parkTowerCarving } from '../outer/parkFront.ts'
+import { quaiWall } from '../outer/quaiWall.ts'
+import { parkHall } from '../outer/parkHall.ts'
+import { presse } from '../outer/presse.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
 import { pharmacie } from '../albert/pharmacie.ts'
 import { pharmacieGarden } from '../albert/pharmacieHouse.ts'
 import { pharmacieInside } from '../albert/pharmacieRooms.ts'
 import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
+import { bourgeois } from '../albert/bourgeois.ts'
+import { bourgeoisGarden } from '../albert/bourgeoisGarden.ts'
+import { bourgeoisInside } from '../albert/bourgeoisHall.ts'
 import { bazar } from '../albert/bazar.ts'
 import { bazarGarden } from '../albert/bazarGarden.ts'
 import { sabotier } from '../albert/sabotier.ts'
@@ -80,6 +109,7 @@ import { artAlsace, artAlsaceGarden } from '../outer/artAlsace.ts'
 import { espritGrounds } from '../outer/espritGarden.ts'
 import { petitFront } from '../petit/front.ts'
 import { site as petitSite } from '../petit/plan.ts'
+import { petitBack, petitCorner, petitRound, petitSide } from '../petit/sides.ts'
 import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
@@ -173,6 +203,13 @@ export function coursFrames() {
     franche: new T.Matrix4()
       .makeRotationY(franche.turn * rad)
       .setPosition(franche.site.x, 0, franche.site.z),
+    alpes: new T.Matrix4().makeRotationY(alpes.turn * rad).setPosition(alpes.site.x, 0, alpes.site.z),
+    limoges: new T.Matrix4().makeRotationY(limoges.turn * rad).setPosition(limoges.site.x, 0, limoges.site.z),
+    elegance: new T.Matrix4()
+      .makeRotationY(elegance.turn * rad)
+      .setPosition(elegance.site.x, 0, elegance.site.z),
+    ringuet: new T.Matrix4().makeRotationY(ringuet.turn * rad).setPosition(ringuet.site.x, 0, ringuet.site.z),
+    clos: new T.Matrix4().makeRotationY(clos.turn * rad).setPosition(clos.site.x, 0, clos.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -203,6 +240,11 @@ export const coursForms = {
   Provence: () => provencePavilion(),
   'Library of Reims': () => reimsLibrary(),
   'Franche-Comté': () => francheHouse(),
+  'Alpes-Maritimes': () => alpesPavilion(),
+  Limoges: () => limogesPavilion(),
+  Élégance: () => elegancePavilion(),
+  Ringuet: () => ringuetPavilion(),
+  'Clos-Normand': () => closNormand(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -213,6 +255,9 @@ export const coursForms = {
   "Porte d'Orsay": () => porteOrsay(),
   // Beyond the main gate, see src/petit.
   'Petit Palais front': petitFront,
+  'Petit Palais side': petitSide,
+  'Petit Palais drum': petitCorner,
+  'Petit Palais back': petitBack,
   // The street gates of the esplanade, see src/gates.
   'Porte Université-Constantine': () => porteConstantine(),
   'Porte Université-Fabert': () => porteFabert(),
@@ -254,12 +299,21 @@ export const coursForms = {
   Berry: () => berryFarm(),
   URSS: () => ussr(),
   Espagne: () => espagne(),
+  Roseraie: () => roseraie(),
+  Commissariat: () => commissariat(),
+  'Commissariat salon': () => commissariatSalon(),
+  'Commissariat garden': () => commissariatKerbs(),
+  Postes: () => postes(),
+  'Postes hall': () => postesHall(),
+  'Central téléphonique': () => central(),
   Pharmacie: () => pharmacie(),
   'Pharmacie inside': () => pharmacieInside(),
   Poissonnerie: () => poissonnerie(),
   'Poissonnerie inside': () => poissonnerieInside(),
   Sabotier: () => sabotier(),
   Bazar: () => bazar(),
+  Bourgeois: () => bourgeois(),
+  'Bourgeois inside': () => bourgeoisInside(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -287,6 +341,40 @@ export const coursForms = {
   'Low quay by the souks': () => quayParapet('XI'),
   'Maison Carde': () => cardeHouse(),
   'Restaurant du village': () => villageRestaurant(),
+  Crès: () => cres(),
+  'Restaurant de la Presse': () => presse(),
+  'Station offices': () => offices(),
+  "Wall on the quai d'Orsay": () => quaiWall(),
+  Écureuil: () => ecureuil(),
+  'Hall of the park': () => parkHall(),
+  'Park bay': () => parkBay(),
+  'Park bay far': () => parkBay(0, false),
+  'Park bay 2': () => parkBay(1),
+  'Park bay 2 far': () => parkBay(1, false),
+  'Park bay 3': () => parkBay(2),
+  'Park bay 3 far': () => parkBay(2, false),
+  'Park carving': () => parkCarving(true),
+  'Park carving far': () => parkCarving(false),
+  'Park niche': () => parkNiche(false),
+  'Park niche far': () => parkNiche(false, 0, false),
+  'Park niche 2': () => parkNiche(false, 1),
+  'Park niche 2 far': () => parkNiche(false, 1, false),
+  'Park high niche': () => parkNiche(true),
+  'Park tower': () => parkTower(),
+  'Park tower far': () => parkTower(false),
+  'Park tower carving': () => parkTowerCarving(true),
+  'Park tower carving far': () => parkTowerCarving(false),
+  'Park post': () => parkPost(),
+  'Park lace': () => parkLace(true),
+  'Park lace far': () => parkLace(false),
+  'Park strut': () => parkStrut(true, true),
+  'Park strut far': () => parkStrut(true, false),
+  'Park far strut': () => parkStrut(false, true),
+  'Park far strut far': () => parkStrut(false, false),
+  'Park shops': () => parkShops(),
+  'Park deck': () => parkDeck(),
+  'Park gate': () => parkGate(),
+  Coaster: () => coaster(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -376,6 +464,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Library of Reims', frames.reims)
   add('Franche-Comté', frames.franche)
   within(frames.franche, francheGarden)
+  add('Alpes-Maritimes', frames.alpes, true)
+  within(frames.alpes, alpesGarden)
+  add('Limoges', frames.limoges, true)
+  within(frames.limoges, limogesGarden)
+  add('Élégance', frames.elegance)
+  within(frames.elegance, eleganceGarden)
+  add('Ringuet', frames.ringuet)
+  within(frames.ringuet, ringuetGarden)
+  add('Clos-Normand', frames.clos)
+  within(frames.clos, closGarden)
   within(frames.provence, provencePictures)
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
@@ -397,6 +495,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     'Petit Palais front',
     new T.Matrix4().makeRotationY(-petitSite.bearing * rad).setPosition(petitSite.x, 0, petitSite.z),
   )
+  for (const { name, x, z, turn } of petitRound)
+    add(name, new T.Matrix4().makeRotationY(turn * rad).setPosition(x, 0, z))
   for (const name of [
     'Autriche roof',
     'Autriche hall',
@@ -436,6 +536,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  amusementPark(scene, (name) => cast.get(name) ?? castForm(name), materials)
   lampRows(scene, (name) => cast.get(name) ?? castForm(name), materials)
   // The far banks share one stretch of boards.
   for (const name of ['Fence stretch', 'Nails stretch'] as const)
@@ -474,6 +575,11 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  within(outerFrames.Roseraie(), roseraieGarden)
+  add('Commissariat salon', outerFrames.Commissariat())
+  add('Commissariat garden', outerFrames.Commissariat())
+  within(outerFrames.Commissariat(), commissariatGarden)
+  add('Postes hall', outerFrames.Postes())
   within(outerFrames.Espagne(), espagneFlag)
   within(outerFrames.Turquie(), turquieFlag)
   within(outerFrames.Club(), clubGarden)
@@ -485,6 +591,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Sabotier(), sabotierPrints)
   within(outerFrames.Sabotier(), sabotierGarden)
   within(outerFrames.Bazar(), bazarGarden)
+  add('Bourgeois inside', outerFrames.Bourgeois())
+  within(outerFrames.Bourgeois(), bourgeoisGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)
@@ -494,7 +602,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)
   const { pool, landing } = sweden
-  const water = stillWater(pool.right - pool.left, pool.far - pool.near)
+  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.17 })
   water.applyMatrix4(
     new T.Matrix4()
       .makeTranslation((pool.left + pool.right) / 2, 0.07 - landing, (pool.near + pool.far) / 2)
@@ -511,10 +619,43 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     )
     scene.add(still)
   }
+  // The two waters of the Alpes-Maritimes lie inside round copings, which hide their corners.
+  for (const [x, y, z, r] of [
+    [alpes.pool.x, 0.13, alpes.pool.z, alpes.pool.r],
+    [0, 0.33, 0, 0.92],
+  ]) {
+    const still = stillWater(2 * r, 2 * r, { corner: 0.3 * r, reach: 9 })
+    still.applyMatrix4(new T.Matrix4().makeTranslation(x, y, z).premultiply(frames.alpes))
+    scene.add(still)
+  }
+  // Three basins, each lower than the last, share one mirror.
+  {
+    const { half, wall, steps, end } = limoges.basin
+    const still = stillWater(end, 2 * (half - wall), { reach: 12 })
+    const level = steps[1][2]
+    const parts = steps.map(([edge, , water], i) => {
+      const from = i ? steps[i - 1][0] : 0
+      // Up to the inner face of the wall that closes each basin.
+      const to = edge - (edge < end ? 0.17 : wall - 0.01)
+      return new T.PlaneGeometry(to - from, 2 * (half - wall))
+        .rotateX(-Math.PI / 2)
+        .translate((from + to) / 2, water - level, 0)
+    })
+    still.geometry.dispose()
+    still.geometry = mergeGeometries(parts)
+    still.applyMatrix4(new T.Matrix4().makeTranslation(0, level, 0).premultiply(frames.limoges))
+    scene.add(still)
+  }
   const { x0, x1, z0, z1, notch, y } = monacoPool
   const basin = stillWater(x1 - x0, z1 - z0, { corner: notch, reach: 16 })
   basin.applyMatrix4(
     new T.Matrix4().makeTranslation((x0 + x1) / 2, y, (z0 + z1) / 2).premultiply(frames.monaco),
   )
   scene.add(basin)
+  // The round basin before the Commissariat. Its square of water ends under the stepped rim.
+  const round = stillWater(4.8, 4.8, { corner: 0.7, reach: 16 })
+  round.applyMatrix4(
+    new T.Matrix4().makeTranslation(0.16, 0.218, 23.28).premultiply(outerFrames.Commissariat()),
+  )
+  scene.add(round)
 }
