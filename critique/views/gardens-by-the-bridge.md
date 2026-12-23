@@ -881,7 +881,7 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 5. The bronze is a little soft and blotchy, with a simplified face and hands
 6. Striped wall panels like stretched texture on the shop front, and a kite-shaped ornament in the window
 
-**Next:** The bushes and the tree are a saturated green with gaps. The photograph has dense, russet growth.
+**Next:** The bushes are greener than in the photograph, and a little more open.
 
 ## A47099
 

@@ -388,8 +388,10 @@ const sunShadow = `
   }
   // Only the crisp map deals its samples out over a block. Each pixel reads the map of
   // the site in full, and the mean would cut that shadow into squares of two by two.
-  float sharedSun(float far,float lit,float v){
-    return mix(litMean(lit,v),v,smoothstep(.6,1.,far));
+  // Where the ground runs away from the eye, a block covers a stripe of ground, and its
+  // mean would draw the edge of a shadow in steps.
+  float sharedSun(float far,float lit,float v,float run){
+    return mix(litMean(lit,v),v,max(smoothstep(.6,1.,far),smoothstep(.3,.6,run)));
   }
   // A coat of varnish has a normal of its own, so it always asks.
   float facesSun(float facing){
@@ -434,7 +436,9 @@ const sunShadow = `
     vec3 s=q.xyz/q.w;
     s.z+=bias-SUN_CLEAR*shadowSpan.y;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
-    float corner=quadCorner();
+    // A pixel that covers a long strip keeps its own light, see sharedSun. All four then
+    // take the same samples, or patches of sun come out woven.
+    float corner=length(stretch.xy)<.25*shadowSpan.x ? quadCorner() : 0.;
     float a=.39+.3927*corner;
     vec2 k=vec2(cos(a),sin(a)),j=vec2(-k.y,k.x);
     vec2 r=shadowSpan.x*vec2(.07);
@@ -509,7 +513,7 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
       // Where one map has all the weight, the other is not read.
-      `sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1.)`,
+      `sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
     )
   }
   const variants = [false, true].map((through) => ({

@@ -139,9 +139,9 @@ Two photographs, both link only: [Maciet 309-20-39](https://dr.madparis.fr/IMG/j
 
 One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display, `tools/storefront/dumas_prints.py` the two prints and `tools/storefront/dumas_trace.py` the outlines of the flowered one.
 
-- Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the drawing of the flowered print (six parts in seven of it, the rest is hidden in every repeat), the leaded door with its lever, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning.
+- Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the drawing of the flowered print (six parts in seven of it, the rest is hidden in every repeat), the leaded door with its lever, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning, and the metal of the sign with the middle of 4,448 bumps (`tools/storefront/dumas_sheet.py`).
 - Partly: the dark gown at the right, the speckled cloth, the dark skirt and the table inside.
-- Inferred: all colours, everything seen from behind.
+- Inferred: all colours, everything seen from behind, the bumps of the sign where letters, bars or the awning hide them.
 
 ## Siégel
 
@@ -273,8 +273,8 @@ Autochrome [A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l
 | Iron bird with scrolls and twisted bars over each door          | Documented      | Traced from both photographs                                                                                  |
 | Vases, covered dishes, cups, leather case, white label, notices | Documented      | Place and outline from A47195. Their depth, and whatever faces away, are inferred                             |
 | Six statuettes                                                  | Partly inferred | Pose, height and colours from A47195. Faces, fingers and the flowers of the skirt are too small to read there |
-| Wallpaper behind                                                | Partly inferred | Its tone and scale can be read, the exact figure cannot                                                       |
-| Chairs and the room behind                                      | Partly inferred | Dark shapes through the glass                                                                                 |
+| Wallpaper behind                                                | Partly inferred | Thin sprigs, wide apart, from Maciet x480 to 560. Which sprig stands where is not read                       |
+| Chairs and the room behind                                      | Partly inferred | Form of the chairs from Maciet, places from A47195. The desk is a dark shape with two supports                 |
 
 Run `acropole_trace.py` with the Maciet plate for the lines, `tools/acropole.py` for the painted lights, `acropole_prints.py` for the atlas and `acropole.mjs` for the goods.
 

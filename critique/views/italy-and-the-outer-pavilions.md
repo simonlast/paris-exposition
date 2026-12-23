@@ -959,7 +959,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | 04 left elephant | fail | fail | glaze like wood |
 | 05 right elephant and bench | fail | fail | zebra streaks |
 
-**Next:** The panels and the frieze look melted.
+**Next:** The carved panels follow the averaged plates now, but no plate is sharp enough for heads and limbs close up.
 
 ## A45611S
 

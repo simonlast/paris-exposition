@@ -104,8 +104,27 @@ function exposure(id: string): {
       return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }
     // The east-facing carving catches a brighter sky than the sheltered
     // opening. A morning exposure is inferred, the precise hour is unknown.
+    // The garden of Sèvres on two mild days of September. No shadow has an edge, the
+    // hours are guesses.
+    case 'A47065X':
+      return { sun: paris(262, 10.5), haze: 0.75, strength: 2.2, sky: 0.9, environment: 0.75 }
+    case 'A47066':
+      return { sun: paris(262, 11), haze: 0.92, strength: 1.4, sky: 0.86, environment: 0.7 }
+    case 'A47087S':
+    case 'A47088S':
+      return { sun: paris(264, 11), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
+    // Its west side in September, under high white clouds.
+    case 'A47976':
+      return { sun: paris(258, 13.5), haze: 0.4, strength: 3.6, sky: 0.84, environment: 0.7 }
+    // 14 October: a low sun on the faces towards us, with long shade in front.
+    case 'A47208':
+      return { sun: paris(287, 10.5), haze: 0.35, strength: 3.8, sky: 0.8, environment: 0.7 }
+    // The amusement park in a mist that swallows the Eiffel Tower. The plate is of 16 November, the hour is a guess.
+    case 'A48037S':
+    case 'A73796X':
+      return { sun: paris(320, 11), haze: 0.95, strength: 1.1, sky: 1, environment: 0.84 }
     case 'A47154':
-      return { sun: paris(278, 9.5), haze: 0.91, strength: 1.15, sky: 0.9, environment: 0.74 }
+      return { sun: paris(278, 9.5), haze: 0.91, strength: 0.9, sky: 1.2, environment: 1 }
     case 'A47195':
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
     // Both façades face the morning. The plates show them evenly lit, so the
@@ -310,11 +329,13 @@ function exposure(id: string): {
     case 'A45595S':
       return { sun: paris(173, 12.9), haze: 0.9, strength: 1.8, sky: 1.5, environment: 1.3 }
     case 'A45557S':
-      return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.72, bounce: 0.5 }
+      // The sun stands behind the covered walk, so none of the light that the walk's
+      // afternoon sun throws in there comes back from its floor.
+      return { sun: paris(172, 8.6), haze: 0.5, strength: 4.4, sky: 1.05, environment: 0.85, bounce: 0.25 }
     // Mulhouse. The roof slope toward the avenue is lit.
     case 'A45504S':
       // Walls toward the east are bright, those toward the west in shade.
-      return { sun: paris(172, 8.6), haze: 0.8, strength: 3, sky: 0.86, environment: 0.7 }
+      return { sun: paris(172, 8.6), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
     case 'A45522S':
       // Southern and eastern faces both lie in sun, and the dormers shade downhill.
       return { sun: paris(172, 9.8), haze: 0.76, strength: 3, sky: 0.9, environment: 0.75 }
@@ -694,7 +715,8 @@ function exposure(id: string): {
       return { sun: paris(200, 8.6), haze: 0.15, strength: 4.6, sky: 0.8, environment: 0.66 }
     // 18 June, the morning of A45501S.
     case 'A45520S':
-      return { sun: paris(169, 8.7), haze: 0.6, strength: 3.4, sky: 0.88, environment: 0.74 }
+      // The plate is softly lit. Under a clearer sky the picture is far more beautiful.
+      return { sun: paris(169, 8.7), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
     case 'A45547':
       return { sun: paris(169, 9.5), haze: 0.85, strength: 2.2, sky: 0.95, environment: 0.81 }
     // After a shower, the road still wet.
@@ -705,7 +727,7 @@ function exposure(id: string): {
       return { sun: paris(173, 13), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
     // Press pictures from the roofs, under broken cloud.
     case 'pc-esplanade-day':
-      return { sun: paris(200, 11), haze: 0.8, strength: 2.6, sky: 0.95, environment: 0.81 }
+      return { sun: paris(200, 11), haze: 0.25, strength: 4.4, sky: 0.8, environment: 0.68 }
     case 'pc-gate-above':
       return { sun: paris(200, 10), haze: 0.85, strength: 2.4, sky: 0.95, environment: 0.81 }
     // 24 May 1925. In the vertical plate the shadows of the four towers fall due north on the plan.
