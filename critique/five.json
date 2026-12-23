@@ -908,6 +908,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "flat brown shade over the whole front"
+      },
+      "A45626S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "even plaster and flat red paint"
       }
     }
   }

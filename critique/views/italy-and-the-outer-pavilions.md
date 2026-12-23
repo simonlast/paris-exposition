@@ -752,35 +752,6 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** A striped flagpole of ours cuts across the side wall.
 
-## A45626S
-
-**Halte-relais · Café and sign tower** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45626S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45626S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45626S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45626S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 33 | 31 | 37 | 36 | 37 |
-
-**release 20, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The ornate white building with its oval cartouche, arched window and low canopied entrance that closes the path is missing; a plain beige wall stands behind leaves
-2. Left foreground is empty; the plate has dense dark shrubs, hoop edging, chairs and overhanging boughs of one massive dark trunk
-3. Terrace is nearly empty with a few thin dark chairs; the plate has a dense row of pale bentwood chairs and white cloths
-4. Stair flowers are square chips on a smooth orange slab; the plate buries the stepped piers under white blooms and long trailers
-5. Parasol is broken black and white blocks over orange; the plate has pale striped cloth with a scalloped fringe
-6. A straight kerb, green strip and fenced angular bed stand where pale gravel sweeps in a curve to the entrance
-7. Curtain pattern hangs at the top of the large window; the plate has it low along the sill with dark depth above
-8. Creepers on the pergola and grid wall are not in the plate; the grid window is too small and pale
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Sign tower | fail | fail | broken parasol |
-| Building behind the trees | fail | fail | plain wall |
-
-**Next:** The white building that closes the path is the garden end of the Palais d'Antin, with its oval shield. It is built from the plates of 1900 but has not been judged in this view.
-
 ## CNAM-II-65
 
 **L’Esprit Nouveau · Le Corbusier** · matters 3 of 5
@@ -1241,6 +1212,46 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 | 07 bare wall | fail | fail | Ruler-straight edge with white slivers |
 
 **Next:** The openings are too pale. The photograph shows them deep and dark.
+
+## A45626S
+
+**Halte-relais · Café and sign tower** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45626S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45626S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45626S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45626S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 33 | 31 | 37 | 36 | 37 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The ornate white building with its oval cartouche, arched window and low canopied entrance that closes the path is missing; a plain beige wall stands behind leaves
+2. Left foreground is empty; the plate has dense dark shrubs, hoop edging, chairs and overhanging boughs of one massive dark trunk
+3. Terrace is nearly empty with a few thin dark chairs; the plate has a dense row of pale bentwood chairs and white cloths
+4. Stair flowers are square chips on a smooth orange slab; the plate buries the stepped piers under white blooms and long trailers
+5. Parasol is broken black and white blocks over orange; the plate has pale striped cloth with a scalloped fringe
+6. A straight kerb, green strip and fenced angular bed stand where pale gravel sweeps in a curve to the entrance
+7. Curtain pattern hangs at the top of the large window; the plate has it low along the sill with dark depth above
+8. Creepers on the pergola and grid wall are not in the plate; the grid window is too small and pale
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Sign tower | fail | fail | broken parasol |
+| Building behind the trees | fail | fail | plain wall |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. A grey veil lies over the picture: walls and ground stay dull where the plate's path and front blaze in the sun
+2. The carved front of the Palais d'Antin with its oval shield and arched window is hidden behind the trees at the left
+3. The shadows under the ledges are toothed like a saw
+4. The flower heads on the stairs are neat balls, and the clipped tree is a smooth cone
+5. Vines climb over the pergola. The plate has it bare
+6. A stray plank lies by the shrub at the left, and the ground is smeared
+
+**Next:** Walls and ground are dull. In the photograph the path and the front blaze in the sun.
 
 ## A45689S
 

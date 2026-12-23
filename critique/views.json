@@ -18823,6 +18823,30 @@
       "worst": "plain wall"
      }
     ]
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "A grey veil lies over the picture: walls and ground stay dull where the plate's path and front blaze in the sun",
+     "The carved front of the Palais d'Antin with its oval shield and arched window is hidden behind the trees at the left",
+     "The shadows under the ledges are toothed like a saw",
+     "The flower heads on the stairs are neat balls, and the clipped tree is a smooth cone",
+     "Vines climb over the pergola. The plate has it bare",
+     "A stray plank lies by the shrub at the left, and the ground is smeared"
+    ],
+    "holds": "The great trunk and its bough, the octagon at the end of the walk, the shrub and chairs at the left, the laid tables and bentwood chairs"
    }
   ],
   "pictures": [
