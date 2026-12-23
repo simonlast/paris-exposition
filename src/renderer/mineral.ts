@@ -426,7 +426,7 @@ ${village}
         // Under the chestnuts by the Alpes-Maritimes lay brown pebbly gravel (A45538).
         vec2 grove_=abs(p-vec2(88.,-164.))-vec2(22.,14.)+8.*(slowWear.rb-.5)+3.*(midWear.rb-.5);
         float brown_=(1.-smoothstep(-5.,3.,max(grove_.x,grove_.y)))*${border ? 'smoothstep(.27,.33,course.y)' : 'smoothstep(0.,.1,zone.x)'}*step(p.y,-154.6-.08*(p.x-67.));
-        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-brown_)+.2*gallery_-.1*village+.16*brown_, uneven_=.7+.6*gallery_;
+        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-brown_)+.2*gallery_-.1*village+.16*brown_, uneven_=.7+.8*gallery_;
         vec2 along_=p.yx*1.3;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
@@ -477,7 +477,7 @@ ${village}
             // Road sand lies against the foot in low drifts, with a dark crack
             // where it has fallen away (A45551).
             // South of the basin it was dark dirt instead, in an uneven line (A45504S, A46213S).
-            float dirty_=smoothstep(205.,225.,surfacePoint.z);
+            float dirty_=smoothstep(205.,225.,surfacePoint.z)*(1.-.8*smoothstep(470.,480.,surfacePoint.z));
             float drift=(.05*smoothstep(.35,.8,midWear.g)+.018*midWear.r)*(1.-.35*dirty_);
             float sand=1.-smoothstep(drift,drift+.012,surfacePoint.y);
             float crack=(1.-smoothstep(.012,.035,surfacePoint.y))*(1.-smoothstep(.42,.62,midWear.g));
@@ -542,7 +542,8 @@ ${slabs}
             // Gravel dust creeps in over the last stones, low places first.
             if(rim>.02){
               float blur_=.07+3.*length(fwidth(p)), buried=smoothstep(-blur_,blur_,rim*1.7-.12-1.05*g.height-.7*(midWear.g-.5));
-              g.colour=mix(g.colour,laid.colour*vec3(1.1,1.045,.955),buried); g.tilt=mix(g.tilt,laid.tilt,buried); groundSun=mix(1.,laid.sun,buried);
+              // A little dust lies low in the joints, in their own shade. Only a sheet of it is pale.
+              g.colour=mix(g.colour,laid.colour*vec3(1.1,1.045,.955)*(gate?mix(vec3(.5,.52,.55),vec3(1.),smoothstep(.45,.85,rim)):vec3(1.)),buried); g.tilt=mix(g.tilt,laid.tilt,buried); groundSun=mix(1.,laid.sun,buried);
             }
             // Rails worn bright on top, and the dark slot beside them.
             g.colour=mix(g.colour,vec3(.128,.129,.13)*(gate?2.1:1.)*(.7+.6*midWear.g),way.x);
@@ -653,10 +654,11 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
-         // The street of the village was packed fine grit, nearly grey like its walls, and half
-         // as light again as the gravel elsewhere, in sun and in shade, with broad soft stains
-         // (A47996S, A47999, A48000).
-         diffuseColor.rgb*=mix(vec3(1.),vec3(1.4,1.5,1.65)*(1.08-.3*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        // The street of the village was nearly grey, like its walls, and a third lighter
+        // as the gravel elsewhere, in sun and in shade, with broad soft stains (A47996S, A47999, A48000).
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.36,1.49)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
+        ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
         ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),brown_);'}
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and

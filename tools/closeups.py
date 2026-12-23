@@ -6,7 +6,7 @@
 """
 from pathlib import Path
 import json, sys
-from PIL import Image
+from PIL import Image, ImageDraw
 
 Image.MAX_IMAGE_PIXELS = None
 gap = 12
@@ -40,6 +40,12 @@ elif sys.argv[1] == 'sheet':
     # The same things from other places, two in a row, in the order given.
     out = Path(sys.argv[2])
     pictures = [Image.open(out / (name + '.jpg')).convert('RGB') for name in sys.argv[3:]]
+    # The frame of the photograph, in the picture that looks past it.
+    for name, p in zip(sys.argv[3:], pictures):
+        if name.startswith('2-'):
+            w, h = p.size
+            edge = (1 - 1 / 1.7) / 2
+            ImageDraw.Draw(p).rectangle([edge * w, edge * h, (1 - edge) * w, (1 - edge) * h], outline='yellow')
     tall = max(p.height for p in pictures)
     sheet = Image.new('RGB', (910 * 2, (tall + 10) * -(-len(pictures) // 2)))
     for i, p in enumerate(pictures):

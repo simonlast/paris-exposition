@@ -1,5 +1,6 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
+import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
 import { leavesOut, trimsOnly } from './joined.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
@@ -370,10 +371,16 @@ function throughGlass() {
   const rooms = grid.rooms.flatMap(({ name, at, turn, size }) => {
     if (!beams[name]) return []
     const a = (turn * Math.PI) / 180
-    const [c, s, w, d] = [Math.cos(a), Math.sin(a), size[0] / 2, size[2] / 2].map((v) => v.toFixed(5))
+    const [c, s] = [Math.cos(a), Math.sin(a)].map((v) => v.toFixed(5))
+    const w = size[0] / 2,
+      d = size[2] / 2
+    // The outer face of a wall may lie in the box, and has the whole sun.
+    const [west, east, north, south] = (skins[name] ?? [0, 0, 0, 0]).map((v) => v && v + 0.03)
+    const between = (at: string, half: number, low: number, high: number) =>
+      `${at}>${(low - half).toFixed(3)}&&${at}<${(half - high).toFixed(3)}`
     return `
     d=p-vec3(${at.map((v) => v.toFixed(3)).join()});
-    if(d.y>-.3&&d.y<${(size[1] - 0.1).toFixed(2)}&&abs(${c}*d.x-${s}*d.z)<${w}&&abs(${s}*d.x+${c}*d.z)<${d})return ${beams[name].toFixed(3)};`
+    if(d.y>-.3&&d.y<${(size[1] - 0.1).toFixed(2)}&&${between(`${c}*d.x-${s}*d.z`, w, west, east)}&&${between(`${s}*d.x+${c}*d.z`, d, north, south)})return ${beams[name].toFixed(3)};`
   })
   return `  float throughGlass(vec3 p){
     vec3 d;${rooms.join('')}
