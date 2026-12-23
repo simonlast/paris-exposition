@@ -59,4 +59,25 @@ test('a shape with loose normals and colours keeps them when it is made simpler'
     assert.ok(less.attributes.normal.getY(i) > 0.99)
     assert.ok(Math.abs(less.attributes.color.getX(i) - 0.4) < 0.01)
   }
+  // All versions of a shape are laid into one list, in the format of the first.
+  for (const name of ['normal', 'color']) {
+    const [a, b] = [g, less].map(({ attributes }) => attributes[name])
+    assert.deepEqual(
+      [b.array.constructor, b.itemSize, b.normalized],
+      [a.array.constructor, a.itemSize, a.normalized],
+    )
+  }
+})
+
+test('packed colours stay packed', () => {
+  const g = packed(new T.SphereGeometry(0.5, 64, 48)),
+    less = simplify(g, 0.1, one)
+  for (const name of ['normal', 'color']) {
+    const [a, b] = [g, less].map(({ attributes }) => attributes[name])
+    assert.deepEqual(
+      [b.array.constructor, b.itemSize, b.normalized],
+      [a.array.constructor, a.itemSize, a.normalized],
+    )
+    assert.ok(Math.abs(b.getX(5)) <= 1)
+  }
 })
