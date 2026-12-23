@@ -248,10 +248,11 @@ export const stuffs = {
     painted: true,
   },
   // New white marble under the awning of the French gallery, matt and never rained on (A47113).
+  // It returns seven tenths of the light. With more, the block burnt out in the low sun.
   galleryMarble: {
-    colour: 0xf0ece3,
-    bloom: 0xf6f3ec,
-    hollow: 0xc2b8a6,
+    colour: 0xe0dbd1,
+    bloom: 0xe8e4da,
+    hollow: 0xb9b0a0,
     roughness: 0.88,
     metalness: 0,
     weather: 0.3,

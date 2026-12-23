@@ -13,6 +13,7 @@
 import * as T from 'three'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { castForm, coursFrames } from '../src/cours/index.ts'
+import { coursHeight } from '../src/cours/plan.ts'
 import { comparisonViews } from '../src/matches.ts'
 
 const [photo, ...rest] = process.argv.slice(2)
@@ -23,7 +24,8 @@ function plate(view) {
   const high = 2000 / view.aspect
   return {
     ...view,
-    y: view.eye,
+    // The eye counts from the floor or step under it.
+    y: view.eye + coursHeight(view.x, view.z),
     f: high / 2 / Math.tan((view.fov * Math.PI) / 360),
     cx: 1000,
     cy: high * (0.5 + view.shift),
@@ -114,7 +116,9 @@ function draw({ geometry, matrix }) {
         const s = ((by - cy) * dx + (cx - bx) * dy) / area,
           r = ((cy - ay) * dx + (ax - cx) * dy) / area
         if (s < 0 || r < 0 || s + r > 1) continue
-        const z = s * seen[at[0] * 3 + 2] + r * seen[at[1] * 3 + 2] + (1 - s - r) * seen[at[2] * 3 + 2]
+        // Across a long face only the inverse of the distance runs evenly over the picture.
+        const z =
+          1 / (s / seen[at[0] * 3 + 2] + r / seen[at[1] * 3 + 2] + (1 - s - r) / seen[at[2] * 3 + 2])
         const pixel = y * width + x
         if (z >= depth[pixel]) continue
         depth[pixel] = z

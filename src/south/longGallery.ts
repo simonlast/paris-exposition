@@ -64,7 +64,7 @@ import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
 import { firstCourt } from './firstCourt.ts'
 import { eastEave, eastLamps, eastPlanting } from './eastEave.ts'
-import { porchEdge, porchFloorLift } from '../ground/porch.ts'
+import { porchEdge, gravelBank, porchFloorLift } from '../ground/porch.ts'
 import { courtAt, dutchEnd, east as french, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
 
 const L = pitch,
@@ -100,6 +100,18 @@ function porchFloor(back: number, long = L) {
       new T.PlaneGeometry(long, deep)
         .rotateX(-Math.PI / 2)
         .translate(0, porchFloorLift, front - deep / 2),
+    0xffffff,
+  )
+  groundForm(
+    'gallery-bank' + (long < L ? '-stub' : ''),
+    () => {
+      const { height, width } = gravelBank
+      const g = new T.PlaneGeometry(long, width, 1, 6).rotateX(-Math.PI / 2).translate(0, 0, front + width / 2)
+      const p = g.getAttribute('position')
+      for (let i = 0; i < p.count; i++) p.setY(i, (height + 0.004) * (1 - (p.getZ(i) - front) / width) ** 2 - 0.004)
+      g.computeVertexNormals()
+      return g
+    },
     0xffffff,
   )
 }

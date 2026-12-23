@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { grow, type Seedling, type Species } from '../bedding.ts'
 import { dice, grassGround, trodden, turfed } from '../gardens.ts'
-import { darkBed, earth, gladiolusRow, heap, inside, shieldBush } from '../flowerBeds.ts'
+import { darkBed, earth, gladiolusRow, heap, inset, inside, shieldBush } from '../flowerBeds.ts'
 import { group } from '../kit.ts'
 import { slabs } from './moser.ts'
 import {
@@ -184,21 +184,6 @@ function pickets(f: Form) {
   }
 }
 
-// An outline drawn in on all sides. All of the beds bulge outwards.
-function inset(line: readonly Point[], by: number): Point[] {
-  const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * line[(i + 1) % line.length][1] - line[(i + 1) % line.length][0] * z, 0))
-  const sides = line.map(([a, b], i) => {
-    const [c, d] = line[(i + 1) % line.length]
-    const l = Math.hypot(c - a, d - b)
-    const n = [(-(d - b) / l) * turned, ((c - a) / l) * turned]
-    return { n, d: n[0] * a + n[1] * b + by }
-  })
-  return sides.map((s, i) => {
-    const p = sides[(i + sides.length - 1) % sides.length]
-    const det = p.n[0] * s.n[1] - p.n[1] * s.n[0]
-    return [(p.d * s.n[1] - s.d * p.n[1]) / det, (p.n[0] * s.d - s.n[0] * p.d) / det]
-  })
-}
 // Turf with the soil of a bed cut out of its middle.
 function plot(key: string, line: readonly Point[], rim?: number) {
   const height = () => turf
