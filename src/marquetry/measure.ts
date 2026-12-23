@@ -7,6 +7,11 @@ import type { Clusters } from './cut.ts'
 
 const wide = 48 // Dots across the part that is looked at, around the middle.
 const fine = 8 // Points across a dot for the truth.
+// Leaves against the sky are judged by themselves, as the thick of a shrub would hide what
+// changes at its tips. Fewer dots than this say nothing.
+const enough = 60
+// They may only be this much further off than the card, as nothing behind them hides it.
+const barer = 1.2
 // The four of them that a card looks at.
 const four = [
   [3, 1],
@@ -35,6 +40,8 @@ const small = 24
 
 // `seen` holds the corners as each view has them: across, up and near, in metres.
 type Soup = { seen: Float32Array[]; looks: Float32Array; size: number }
+/** A part that is looked at: from where, and how far its middle is from that of the shape. */
+type Part = { view: number; x: number; y: number }
 
 /** Which pieces stand for the shape where an error of `most` cannot be seen. */
 export function chosen({ step, steps, begin, from }: Clusters, most: number) {
@@ -85,6 +92,25 @@ export function measured(
       }
     return { seen: views.map((view) => turned(places, view)), looks: own, size: looks.length }
   }
+  const bounds = views.map((view) => {
+    const seen = turned(
+      position.map((x, i) => x - middle[i % 3]),
+      view,
+    )
+    const most = [-Infinity, -Infinity]
+    for (let i = 0; i < seen.length; i++) if (i % 3 < 2) most[i % 3] = Math.max(most[i % 3], seen[i])
+    return most
+  })
+  // Close by only a part of the shape is looked at: its middle, its top and one side.
+  const partsOf = (dot: number) =>
+    bounds.flatMap(([right, top], view): Part[] => {
+      const half = (wide * dot) / 2
+      return [
+        { view, x: 0, y: 0 },
+        ...(top > half ? [{ view, x: 0, y: top - half }] : []),
+        ...(right > half ? [{ view, x: right - half, y: 0 }] : []),
+      ]
+    })
   const errors = [...new Set(shape.steps.filter((_, i) => i % 5 === 4))].filter((e) => e > 0)
   if (!errors.length) return
   errors.sort((a, b) => a - b)
@@ -104,19 +130,23 @@ export function measured(
     const dot = 2 * seen
     // What will do for dots an eighth as large stands for the whole shape.
     const truth = rule[rule.length - 12]?.[1] ?? 0
-    const fronts = views.map((_, i) => draw(soup(truth), i, dot))
-    const truths = fronts.map((front) => looksOf(front, soup(truth), every))
-    const limit = truths.reduce((sum, t, i) => sum + apart(t, looksOf(fronts[i], soup(truth), four)), 0)
+    const parts = partsOf(dot).map((part) => {
+      const front = draw(soup(truth), part, dot)
+      const look = looksOf(front, soup(truth), every)
+      return { part, look, limit: apart(look, looksOf(front, soup(truth), four), looks.length) }
+    })
     for (let next = 0; most < last; most = next) {
       // A little rougher each time, but never past what is far beyond the rule.
       const goal = Math.max(most * closer, seen * finest)
       next = errors.find((e) => e >= goal) ?? last
       if (next > seen * roughest) break
-      const off = truths.reduce(
-        (sum, t, i) => sum + apart(t, looksOf(draw(soup(next), i, dot), soup(next), every)),
-        0,
-      )
-      if (off > limit * bar ** 2) break
+      const rough = parts.some(({ part, look, limit }) => {
+        const off = apart(look, looksOf(draw(soup(next), part, dot), soup(next), every), looks.length)
+        return off.some(
+          ({ sum, dots }, i) => dots >= enough && sum > limit[i].sum * (i ? barer : bar) ** 2,
+        )
+      })
+      if (rough) break
     }
     if (extent < small * dot)
       most = Math.max(
@@ -150,16 +180,18 @@ function turned(places: Float32Array, [x, y, z]: number[]) {
 }
 // Which triangle is in front at every point.
 const across = wide * fine
-function draw({ seen }: Soup, view: number, dot: number) {
+function draw({ seen }: Soup, { view, x, y }: Part, dot: number) {
   const depth = new Float32Array(across * across).fill(-Infinity),
     front = new Int32Array(across * across).fill(-1)
   const list = seen[view]
-  const scale = fine / dot
+  const scale = fine / dot,
+    across0 = across / 2 - x * scale,
+    up0 = across / 2 - y * scale
   const p = new Float64Array(9)
   for (let t = 0; t < list.length; t += 9) {
     for (let k = 0; k < 9; k += 3) {
-      p[k] = list[t + k] * scale + across / 2
-      p[k + 1] = list[t + k + 1] * scale + across / 2
+      p[k] = list[t + k] * scale + across0
+      p[k + 1] = list[t + k + 1] * scale + up0
       p[k + 2] = list[t + k + 2]
     }
     const left = Math.min(p[0], p[3], p[6]),
@@ -205,8 +237,17 @@ function looksOf(front: Int32Array, { looks, size }: Soup, points: number[]) {
       }
   return out
 }
-function apart(a: Float32Array, b: Float32Array) {
-  let sum = 0
-  for (let i = 0; i < a.length; i++) sum += (a[i] - b[i]) ** 2
-  return sum
+// How far two pictures are from each other: where the first is full, and where sky shows.
+function apart(a: Float32Array, b: Float32Array, size: number) {
+  const out = [
+    { sum: 0, dots: 0 },
+    { sum: 0, dots: 0 },
+  ]
+  for (let i = 0; i < a.length; i += size + 1) {
+    const cover = a[i]
+    const part = out[cover < 0.99 ? 1 : 0]
+    if (cover) part.dots++
+    for (let k = i; k <= i + size; k++) part.sum += (a[k] - b[k]) ** 2
+  }
+  return out
 }
