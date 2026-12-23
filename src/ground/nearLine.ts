@@ -1,6 +1,5 @@
-// GLSL for the distance to a line of points on the ground, written out stretch by stretch.
-// Never as an array with a running index: a graphics card copies such an array for every
-// pixel, and on a Mac mini two arrays of ten points made each frame five times slower.
+// GLSL for the distance to a line of points on the ground, written out stretch by stretch,
+// so that all that can be worked out beforehand is.
 const n = (v: number) => (v < 0 ? `(${v.toFixed(5)})` : v.toFixed(5))
 export const stretchGLSL = (name: string) => `
 float ${name}(vec2 p,vec2 from,vec2 along,float over){
