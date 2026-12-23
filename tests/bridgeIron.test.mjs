@@ -150,7 +150,8 @@ test('Only fully occluded iron leaves the street view. Mirrors retain the low-de
   const outer = (far * railOffset) / 19.78
   assert.ok((3.5 * (outer - 20.3) + high * 6.3) / (outer - 14) < 0.274)
   for (const [layer, limit] of [
-    [closeCity, 48000],
+    // Turned balusters, round from every side.
+    [closeCity, 140000],
     [underBridge, 104000],
     [reflectedCity, 7600],
   ]) {

@@ -43,11 +43,12 @@ export function gardenFinish(scene: T.Scene, stucco: T.MeshStandardMaterial) {
     group(-1.278, 0, 1.062, 90, () => shrubRow(1.18, 0.4, 0.34, { rise: 0.7, flowers: true }))
   })
   // Broad dark leaves to the outer corner and round it, up to the top of the plinth (CNAM-II-4).
-  const { end, front } = pomoneCorner
+  const { end, front, gap } = pomoneCorner
   group(end.x, 0, end.z, 45, () => shrubRow(end.width - 0.25, end.length, pomoneCorner.rim, { rise: 0.98 }))
   group(front.x, 0, front.z, 135, () => {
     for (const z of [-0.5, 0.5]) group(0, 0, z, 0, () => shrubRow(front.length, 1.05, pomoneCorner.rim, { rise: 0.85 }))
   })
+  group(gap.x, 0, gap.z, 45, () => shrubRow(gap.width - 0.1, gap.length, pomoneCorner.rim, { rise: 0.9 }))
   // A dense hedge about 1.15 m high before the black plinth. A47152S.
   group(pomoneHedge.x, 0, pomoneHedge.z, 135, () => {
     const { length, width, rim } = pomoneHedge

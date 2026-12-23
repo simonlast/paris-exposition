@@ -1085,10 +1085,10 @@
     }
   },
   "nancy-pylon-left": {
-    "shape": "ea2d4c7c66c5d2fa",
+    "shape": "5562a75d440bd272",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. Judged blind at 2.5 against 4 when it was deeper; the judge of A46213S then still found it puffy and too deep beside the plate, so it was cut by another third and looked at from all sides, not judged again",
     "date": "2026-12-23",
     "ornament": true,
     "instead": {
@@ -1097,10 +1097,10 @@
     }
   },
   "nancy-pylon-right": {
-    "shape": "34ea2f1a065392d1",
+    "shape": "68be3879abb0c6f5",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. Judged blind at 2.5 against 4 when it was deeper; the judge of A46213S then still found it puffy and too deep beside the plate, so it was cut by another third and looked at from all sides, not judged again",
     "date": "2026-12-23",
     "ornament": true,
     "instead": {
@@ -1155,5 +1155,54 @@
       "shape": "drawn in code from capsules until release 34",
       "bad": 4.5
     }
+  },
+  "greber-herm": {
+    "shape": "44be68dab546d99d",
+    "verdict": "fail",
+    "human": true,
+    "bad": 2,
+    "worst": "7: a smooth lump under the hair at the back; hair ends ragged, the neck is a plain cone. Face and head size accepted",
+    "date": "2026-12-23",
+    "ratios": {
+      "plate": "A47177",
+      "head": [
+        14.9,
+        14.2
+      ],
+      "headWidth": [
+        14.2,
+        14.4
+      ]
+    },
+    "parts": {
+      "face-neck": "no",
+      "whole": "no"
+    }
+  },
+  "pylon-prow": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "b555619766f907c3",
+    "bad": 3.5,
+    "worst": "5: the woman is faceted chunks without a face; the scroll is a blank loaf and the hull a melted sack without keel or planks. Blind in the scene, new against present: 3 against 4"
+  },
+  "pylon-trophy": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "2b9851f31d18352a",
+    "bad": 3,
+    "worst": "17: from below the face is a pitted lump and the parts hang as scraps; hair a dented helmet, ribbons thin as wire. Blind in the scene, new against present: 3 against 4"
   }
 }

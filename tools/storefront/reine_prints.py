@@ -62,7 +62,7 @@ def fur(name, base, tip, x, y, long, lock, skins=0, n=5, w=200, tuft=0.55):
         # Skins let out in narrow strips: dark along the back, pale at the seam.
         xx = np.arange(w)[None] + 1.2 * np.sin(np.arange(w)[:, None] / 31.83)
         t = np.abs(((xx / w * skins) % 1) - 0.5) * 2
-        stripe = 0.8 + 0.4 * t * t * (3 - 2 * t)
+        stripe = 0.62 + 0.8 * t * t * (3 - 2 * t)
     for i in range(n):
         s = i / (n - 1)
         alpha = np.clip((rank - (0.0 if i == 0 else 0.12 + 0.62 * s)) * 9 + 0.5, 0, 1)
@@ -72,7 +72,7 @@ def fur(name, base, tip, x, y, long, lock, skins=0, n=5, w=200, tuft=0.55):
         place(f'{name}{i}', np.dstack([c[None, None] * tone[..., None], a]), x + (w + 4) * i, y)
 
 
-fur('mink', (47, 36, 30), (82, 65, 53), 0, 0, 13, (9, 50), skins=2, tuft=0.06)
+fur('mink', (46, 37, 32), (80, 66, 56), 0, 0, 13, (9, 50), skins=2, tuft=0.02)
 fur('sable', (38, 28, 24), (80, 60, 47), 1024, 0, 11, (5, 34), tuft=0.2)
 fur('fox', (222, 211, 190), (238, 230, 213), 0, 204, 16, (9, 40), tuft=0.35)
 fur('grey', (92, 84, 76), (170, 158, 142), 1024, 204, 9, (4, 24))
