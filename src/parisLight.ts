@@ -73,9 +73,10 @@ function exposure(id: string): {
     // An October noon: the front takes the sun square on, through thinning leaves.
     case 'A47657S':
       return { sun: paris(297, 12.4), haze: 0.35, strength: 4.4, sky: 0.8, environment: 0.66 }
-    // The same pavilion from the east in the afternoon, all its end in one even, pale shade.
+    // The same pavilion from the east under a pale grey sky: nothing throws a shadow, and what
+    // faces north-east is a little brighter.
     case 'A45409S':
-      return { sun: paris(157, 15.2), haze: 0.75, strength: 1.8, sky: 0.95, environment: 0.8 }
+      return { sun: paris(157, 8.5), haze: 0.97, strength: 0.3, sky: 1.55, environment: 1.3 }
     // Mist under the trees early in the afternoon, with a high sun in the south-west: the jars, the
     // tubs and the white fountain are lit on the side that faces the camera.
     case 'A45406S':

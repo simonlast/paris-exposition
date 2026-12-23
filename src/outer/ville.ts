@@ -504,8 +504,10 @@ export function villeGarden() {
   }
   hedge(0, portal.front - 0.72, 2 * portal.half - 5, 0.4, 0.55, portal.attic - 0.5)
   // The vase, and the boxes round its foot.
-  for (const [a, b] of [[0, 0], [0.45, 0.3], [-0.4, 0.4], [0.1, -0.5]]) bush(fountain.x + a, fountain.z + b, 0.75, 0.6, 3.6)
-  ivyOver(fountain.x, fountain.z, 0.8, 3.7, 26, 1)
+  for (const [a, b] of [[0, 0], [0.45, 0.3], [-0.4, 0.4], [0.1, -0.5]]) bush(fountain.x + a, fountain.z + b, 0.78, 0.84, 3.6)
+  // It hangs over the upper third of the vase all round.
+  ivyOver(fountain.x, fountain.z, 0.8, 3.7, 46, 1)
+  ivyOver(fountain.x, fountain.z, 0.84, 3.62, 30, 0.7)
   for (const a of [-1, 1]) for (const b of [-1, 1]) bush(fountain.x + a * 1.05, fountain.z + b * 1.05, 0.55, 0.26, 0.64), ivyOver(fountain.x + a * 1.05, fountain.z + b * 1.05, 0.62, 0.72, 16, 0.8)
 }
 // Ivy that spills over a round rim: thick at the edge, some of it far down the side.
