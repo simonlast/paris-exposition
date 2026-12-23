@@ -123,6 +123,28 @@ function flutes(
   return parts
 }
 
+// The roof is brushed white, worn grey in streaks. An air photograph of 9 October 1925
+// (IGN D-117_0035) shows both roofs like that.
+const whitewash = (edge: (v: number) => number, wide: number) => [
+  sheet(
+    56,
+    44,
+    (u, t) => {
+      const v = -wide + 0.05 + u * 2 * (wide - 0.05),
+        rear = back - 0.1
+      return [rear + t * (edge(v) - 0.04 - rear), roof + 0.004, v]
+    },
+    (x, _y, v) => {
+      const streak = noise(x * 0.35 + 9, v * 2.6),
+        cloud = noise(x * 0.7, v * 0.6 + 5)
+      return mix(
+        0xe6e4dc,
+        0xa9a8a2,
+        Math.max(0, Math.min(1, 1.9 * (0.55 * streak + 0.45 * cloud) - 0.62)),
+      )
+    },
+  ),
+]
 // Walls, roof and floor. The side at +v has the door to the terrace.
 function shell() {
   const parts: T.BufferGeometry[] = []
@@ -131,6 +153,7 @@ function shell() {
   const wide = half + 0.14
   parts.push(
     level(roof, rear, edge, -wide, wide, 48, 0x8f8d86),
+    ...whitewash(edge, wide),
     // The underside of the roof keeps the sun out of the room.
     level(soffit, rear, edge, -wide, wide, 48, 0x55575a, true),
     strip(edge, -wide, wide, soffit, roof - 0.045, 48, 0xb9b8b1),
@@ -1627,7 +1650,11 @@ function pavilion(z: number, s: number, twin: number) {
     whole('crown', crown)
     whole('arms', arms, pane(1) + 0.06, 4.12, 0, -90)
     whole('name-' + twin, () =>
-      name(twin ? 'LA MANUFACTURE ROYALE DE PORCELAINE DE COPENHAGUE' : 'LA MANUFACTURE DE FAIENCES DE COPENHAGUE'),
+      name(
+        twin
+          ? 'LA MANUFACTURE ROYALE DE PORCELAINE DE COPENHAGUE'
+          : 'LA MANUFACTURE DE FAIENCES DE COPENHAGUE',
+      ),
     )
     for (const x of [-49.5, -45.5]) for (const v of [-4.4, 0, 4.4]) whole('lamp', lamp, x, ceiling, v)
     whole('side', sideDoor, (side.from + side.to) / 2, 0, s * half, s > 0 ? 0 : 180)
@@ -1647,7 +1674,11 @@ function pavilion(z: number, s: number, twin: number) {
       const n = e * s < 0 ? 15 : 8
       for (const i of range(n)) {
         const v = e * (platform.half + 0.12 + 0.145 * i + 0.05 * roll())
-        pots.push({ x: pane(v) + 0.2 + (i % 2) * 0.2 + 0.05 * roll(), z: v, radius: 0.078 + 0.018 * roll() })
+        pots.push({
+          x: pane(v) + 0.2 + (i % 2) * 0.2 + 0.05 * roll(),
+          z: v,
+          radius: 0.078 + 0.018 * roll(),
+        })
       }
       for (const i of range(2)) {
         const v = e * (5.5 - 0.17 * i)
@@ -1655,7 +1686,14 @@ function pavilion(z: number, s: number, twin: number) {
       }
     }
     for (const p of pots) whole('flowerpot', flowerpot, p.x, 0.16, p.z, 0, p.radius / 0.1)
-    pottedCinerarias(pots.map(({ x, z, radius }) => ({ x, z, y: 0.16 + 1.6 * radius, size: 0.86 + 3.4 * (radius - 0.078) + 0.22 * roll() })))
+    pottedCinerarias(
+      pots.map(({ x, z, radius }) => ({
+        x,
+        z,
+        y: 0.16 + 1.6 * radius,
+        size: 0.86 + 3.4 * (radius - 0.078) + 0.22 * roll(),
+      })),
+    )
     goods(twin, s)
   })
 }
@@ -1691,11 +1729,20 @@ export function copenhague(p: Place) {
       earth(strip, 0.08)
       const [[ax, az], [bx, bz]] = i ? lawn : [lawn[1], lawn[0]]
       const far = Math.hypot(bx - ax, bz - az)
-      const clear = (x: number, z: number) => Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) / far > 0.24
+      const clear = (x: number, z: number) =>
+        Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) / far > 0.24
       cinerariaBand(edge, 1.05, { y: 0.11, keep: clear, gaps: i ? 0.2 : 0.06 })
       // More of them stand behind the kerb of the southern bed, across a strip of
       // grass. Both plates.
-      if (i) cinerariaBand([[-34.5, 193.65], [-32.4, 193.45]].reverse() as [number, number][], 0.5, { y: 0.1 })
+      if (i)
+        cinerariaBand(
+          [
+            [-34.5, 193.65],
+            [-32.4, 193.45],
+          ].reverse() as [number, number][],
+          0.5,
+          { y: 0.1 },
+        )
     }
     whole('pedestal', pedestal, stand.x, 0, stand.z)
     whole('flowerpot', flowerpot, stand.x, 1.46, stand.z, 0, 1.6)
