@@ -175,6 +175,53 @@ export async function drawAll(canvas, context, read) {
   road.material = new T.MeshBasicMaterial({ map: steep })
   await show('steep', new T.Scene().add(road))
 
+  // A picture file, seen smaller than it is.
+  const leafs = document.createElement('canvas')
+  leafs.width = 1024
+  leafs.height = 1536
+  const brush = leafs.getContext('2d')
+  for (let i = 0; i < 6000; i++) {
+    brush.fillStyle = `hsl(${(i * 47) % 360} 60% ${(i * 31) % 100}%)`
+    brush.fillRect((i * 397) % 1024, (i * 613) % 1536, 3 + (i % 23), 3 + (i % 17))
+  }
+  const file = await new T.TextureLoader().loadAsync(leafs.toDataURL())
+  file.colorSpace = T.SRGBColorSpace
+  file.anisotropy = 8
+  const wall = new T.Mesh(new T.PlaneGeometry(4, 6), new T.MeshBasicMaterial({ map: file }))
+  wall.rotation.y = 0.6
+  await show('picture file', new T.Scene().add(wall))
+  wall.material = new T.ShaderMaterial({
+    uniforms: { t: { value: file } },
+    vertexShader:
+      'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader:
+      'uniform sampler2D t; varying vec2 v; void main(){ vec2 a=dFdx(v),b=dFdy(v); gl_FragColor=vec4(textureGrad(t,v,a,b).rgb,1.); }',
+  })
+  await show('picture file by slopes', new T.Scene().add(wall))
+
+  // Relief from the slope of what a picture says, in a branch.
+  wall.material = new T.ShaderMaterial({
+    uniforms: { t: { value: file } },
+    vertexShader:
+      'varying vec2 v; varying vec3 e; void main(){ v=uv; vec4 p=modelViewMatrix*vec4(position,1.); e=p.xyz; gl_Position=projectionMatrix*p; }',
+    fragmentShader: `uniform sampler2D t; varying vec2 v; varying vec3 e;
+      void main(){
+        float raise=0.;
+        if(v.x<.7){
+          vec2 q=v,a=dFdx(q),b=dFdy(q);
+          if(v.y>.5){ q=fract(v*2.); a*=2.; b*=2.; }
+          raise=dot(textureGrad(t,q,a,b).rgb,vec3(.3,.6,.1));
+        }
+        vec3 px=dFdx(e),py=dFdy(e),facing=normalize(cross(px,py));
+        if(raise>0.){
+          vec3 rx=cross(py,facing),ry=cross(facing,px); float det=dot(px,rx);
+          facing=normalize(abs(det)*facing-sign(det)*(dFdx(raise)*rx+dFdy(raise)*ry)*.02);
+        }
+        gl_FragColor=vec4(facing*.5+.5,1.);
+      }`,
+  })
+  await show('relief', new T.Scene().add(wall))
+
   // Leaves whose edges fade into a picture that keeps no opacity.
   const bright = new T.WebGLRenderTarget(wide, high, {
     samples: 4,
