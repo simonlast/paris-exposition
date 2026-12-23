@@ -30,7 +30,7 @@ import {
 } from './monaco.ts'
 import { monacoGarden } from './monacoGarden.ts'
 import { monacoPool } from './monacoPlan.ts'
-import { hallPaintings, polandFlag, polandPavilion } from './poland.ts'
+import { hallPaintings, polandFlag, polandPavilion, walkPaintings } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { dutchPavilion } from './netherlands.ts'
 import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
@@ -537,6 +537,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   }
   add('Poland', frames.poland, true)
   within(frames.poland, hallPaintings)
+  within(frames.poland, walkPaintings)
   add('Sweden', frames.sweden, true)
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)

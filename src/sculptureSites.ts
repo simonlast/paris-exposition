@@ -665,7 +665,7 @@ const placed: Site[] = [
     cast: 'kuna-rytm',
     stuff: 'marble',
     ...rhythm,
-    scale: size.poland,
+    scale: size.poland * 0.92,
     facing: 91.2,
   },
   {
