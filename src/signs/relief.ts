@@ -50,7 +50,8 @@ export function inscribe(
   }
 }
 
-const sheet = 2048
+// Wide, as many cards take no more than 8192 pixels in height.
+const sheet = 4096
 type Region = { x: number; y: number; w: number; h: number; scale: number; left: number; low: number }
 // Pack the drawings on shelves, tallest first.
 export function layout(list: [string, Sign][]) {

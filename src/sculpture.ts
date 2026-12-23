@@ -4,6 +4,7 @@ import { file } from './files.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { rad } from './model.ts'
 import { movesAlone } from './renderer/joined.ts'
+import type { Late as LateShape } from './renderer/late.ts'
 import { Pictures } from './renderer/pictures.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
@@ -305,6 +306,7 @@ function place(
     return mesh
   }
   const far = level(cast.far, farFinish)
+  cast.far.computeBoundingSphere()
   let near: T.Mesh
   if (cast.late) {
     // Its finish is set up with all others. Until its shape comes it borrows the
@@ -339,98 +341,53 @@ function place(
   return { site, lod, near, far }
 }
 
-// Whether a statue may take its full shape without the visitor seeing it change:
-// it is far enough to be drawn light anyway, out of the picture, or the eye moves
-// fast. Someone who stands before it for `patience` seconds gets it all the same.
-export const patience = 2
-export function unseen(distance: number, reach: number, inView: boolean, moved: number, waited: number) {
-  return distance > reach || !inView || moved > 1 || waited > patience
-}
-
-// Fetch the full statues after opening, those nearest to the visitor first.
-export async function lateStatues(
+// The full statues, for the queue of late shapes. `prepare` has the shader ready, and
+// `kept` holds pictures at the size they are seen.
+export function lateStatues(
   { waiting, stock }: ReturnType<typeof sculpture>,
   renderer: T.WebGLRenderer,
-  camera: T.PerspectiveCamera,
   prepare: (mesh: T.Mesh) => Promise<unknown>,
+  kept?: { look(root: T.Object3D): void },
   pictures = new Pictures(),
-) {
-  const eye = camera.position
-  const names = new Set(waiting.map(({ site }) => site.cast))
-  const nearest = () => {
-    let best = '',
-      least = Infinity
-    for (const { site, lod } of waiting) {
-      if (!names.has(site.cast)) continue
-      const d = lod.position.distanceTo(eye) / reachOf(site)
-      if (d < least) [best, least] = [site.cast, d]
-    }
-    names.delete(best)
-    return best
-  }
+): LateShape[] {
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
-  const arrived: { late: Late; since: number }[] = []
-  let fetching = true
-  const admit = async () => {
-    const view = new T.Frustum(),
-      last = eye.clone(),
-      ball = new T.Sphere()
-    while (fetching || arrived.length) {
+  const bring = async (name: string) => {
+    const cast = await fetchCast(name, pictures).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5000))
+      return fetchCast(name, pictures)
+    })
+    // Drawing by itself asks for both.
+    cast.near.computeBoundingBox()
+    cast.near.computeBoundingSphere()
+    const own = stock.get(name)!
+    for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
+      const [to, from] = [own[key], cast[key]]
+      if (!to || !from) continue
+      to.source = from.source
+      to.onUpdate = () => {
+        to.onUpdate = null
+        ;(to.image as ImageBitmap).close()
+      }
+      to.needsUpdate = true
       await frame()
-      view.setFromProjectionMatrix(
-        new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-      )
-      const moved = eye.distanceTo(last)
-      last.copy(eye)
-      for (let i = arrived.length - 1; i >= 0; i--) {
-        const { late, since } = arrived[i]
-        const { site, lod, near, far } = late
-        const distance = lod.position.distanceTo(eye) / camera.zoom
-        ball.copy(near.geometry.boundingSphere!).applyMatrix4(near.matrixWorld)
-        const waited = (performance.now() - since) / 1000
-        if (!unseen(distance, reachOf(site), view.intersectsSphere(ball), moved, waited)) continue
-        arrived.splice(i, 1)
-        lod.levels.find(({ object }) => object === far)!.distance = reachOf(site)
-        lod.addLevel(near, 0, 0.08)
-        // A still view has to be drawn again.
-        if (distance < reachOf(site)) window.dispatchEvent(new Event('picture'))
-      }
+      renderer.initTexture(to)
+    }
+    for (const { site, near } of waiting) {
+      if (site.cast !== name) continue
+      near.geometry = cast.near
+      kept?.look(near)
+      await prepare(near)
     }
   }
-  const fetchAll = async () => {
-    for (let name = nearest(); name; name = nearest()) {
-      try {
-        const cast = await fetchCast(name, pictures).catch(async () => {
-          await new Promise((resolve) => setTimeout(resolve, 5000))
-          return fetchCast(name, pictures)
-        })
-        // Drawing by itself asks for both.
-        cast.near.computeBoundingBox()
-        cast.near.computeBoundingSphere()
-        const own = stock.get(name)!
-        for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
-          const [to, from] = [own[key], cast[key]]
-          if (!to || !from) continue
-          to.source = from.source
-          to.onUpdate = () => {
-            to.onUpdate = null
-            ;(to.image as ImageBitmap).close()
-          }
-          to.needsUpdate = true
-          await frame()
-          renderer.initTexture(to)
-        }
-        for (const late of waiting) {
-          if (late.site.cast !== name) continue
-          late.near.geometry = cast.near
-          await prepare(late.near)
-          arrived.push({ late, since: performance.now() })
-        }
-      } catch (error) {
-        console.warn('A statue keeps its light shape: ' + name, error)
-      }
-    }
-  }
-  const all = Promise.all(Array.from({ length: 4 }, fetchAll)).then(() => (fetching = false))
-  await Promise.all([all, admit()])
+  const once = new Map([...stock.keys()].map((name) => [name, () => bring(name)]))
+  return waiting.map(({ site, lod, near, far }) => ({
+    ball: far.geometry.boundingSphere!.clone().applyMatrix4(far.matrixWorld),
+    reach: reachOf(site),
+    patience: 2,
+    ready: once.get(site.cast)!,
+    show() {
+      lod.levels.find(({ object }) => object === far)!.distance = reachOf(site)
+      lod.addLevel(near, 0, 0.08)
+    },
+  }))
 }
