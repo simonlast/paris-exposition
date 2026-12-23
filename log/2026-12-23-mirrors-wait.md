@@ -18,3 +18,10 @@
 
 - The time on the Mac mini.
 - What one such mirror costs in the page's own code, 10 to 12 ms, is a matter of its own.
+- How long a square of the large shadow map may ask for more on the smallest machine that builds the site.
+
+## Did not work
+
+- To let each square of the large shadow map wait at build until everything it lacked has come (965d6e57f). Shapes that
+  nobody asks for again within 30 frames are no longer sent for, and only drawing asks. So square 27 waited for ever.
+  Now a square is drawn again as soon as nothing is on its way, at most 40 times, and the build says how often.

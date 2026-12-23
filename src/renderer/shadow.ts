@@ -362,7 +362,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       now.frames++
       if (!state.known) return true
       // A visitor gets it by and by. What is kept for all of them has to lack nothing.
-      const [goes, frames] = eye ? [8, 90] : [40, 20_000]
+      const [goes, frames] = eye ? [8, 90] : [40, 2000]
       if (!state.whole && now.goes < goes) {
         // What it lacks is on its way.
         if (!state.came && now.frames < frames) return true
@@ -371,7 +371,10 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
         now.frames = 0
         return true
       }
-      if (!eye && !state.whole) console.info('shade: the next square lacks shapes')
+      if (!eye)
+        console.info(
+          `shade: drawn ${now.goes} times before${state.whole ? '' : ', and still lacks shapes'}`,
+        )
       draw(now.tile)
       now.tile.done = now.far
       now = undefined
