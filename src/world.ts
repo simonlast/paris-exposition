@@ -145,6 +145,7 @@ export async function world(
   camera.layers.enable(closeGround)
   camera.layers.enable(closeCity)
 
+  const creamSky = new T.Color(0xfff1dc)
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
   const sun = new T.DirectionalLight(0xffe0b5, 4.34)
@@ -398,6 +399,7 @@ export async function world(
       }
       if (reverse && !lens) lighting.sun.z *= -1
       skyLight.intensity = lighting.sky
+      skyLight.color.set(0xd0e4ff).lerp(creamSky, (lighting.warm ?? 0) / 1.6)
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
       air.uniforms.smoke.value = lighting.smoke
@@ -441,7 +443,8 @@ export async function world(
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
-        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0,
+        lighting.warm ??
+          (lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0),
         1,
       )
       walkScale.set(air.indirectScale.value.x, gain * daylight.bounce, daylight.warm, 1)
