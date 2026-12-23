@@ -15,7 +15,8 @@ import { attic, beds, door, eave, fountain, front, level, near, opening, outline
 // stoneware by Gentil and Bourdet beside a portal three storeys high. A45409S, A45410S,
 // A47657S and A47658S in colour; the ministry's 00159085 and 00159086. The carved figures
 // rest with the others: their panels are left plain.
-const white = 0xd6cfc0
+// The front stands at three quarters of the brightest gravel in A45409S, a light warm cream.
+const white = worn ? 0xe7e1d0 : 0xd6cfc0
 const iron = 0x3c444e
 type P = number[]
 const rect = (l: number, r: number, b: number, t: number): P[] => [[l, b], [r, b], [r, t], [l, t]]
@@ -125,7 +126,8 @@ function side(f: Form, w: Wall) {
     }
   cornice(f, 0, long, ends, eave)
   for (const c of windows) f.at(c, 0, 0, 0, () => window_(f, w.steps, long < 20))
-  if (!w.plain) for (const [a, b] of marble(w)) for (const x of [a + 0.42, b - 0.42]) if (b - a > 1 || x < (a + b) / 2) f.at(x, 6.65, 0.02, 0, () => tile(f))
+  // The short walls beside the eight-sided ends have no gilt tiles in the plate.
+  if (!w.plain && !(worn && long < 2.5)) for (const [a, b] of marble(w)) for (const x of [a + 0.42, b - 0.42]) if (b - a > 1 || x < (a + b) / 2) f.at(x, 6.65, 0.02, 0, () => tile(f))
   // A low wall on the roof, set back a little.
   f.use('limewash', white, 1.02)
   run(f, 0, long, ends, [[-0.12, eave + 0.2], [-0.12, attic - 0.06], [-0.08, attic - 0.05], [-0.08, attic], [-0.42, attic], [-0.42, eave + 0.2]], false)
@@ -219,11 +221,11 @@ function flower(f: Form, x: number, y: number, z: number, r: number) {
 }
 // Square tile with gilt scrolls: a disc between four corners (A45409S).
 function tile(f: Form) {
-  f.use('glaze', 0xa8864b)
+  f.use('glaze', worn ? 0xc4a468 : 0xa8864b)
   f.slab(rect(-0.21, 0.21, -0.21, 0.21), 0, 0.03, [rect(-0.18, 0.18, -0.18, 0.18)])
-  f.use('glaze', 0x6d4a26)
+  f.use('glaze', worn ? 0xa07f52 : 0x6d4a26)
   f.slab(rect(-0.185, 0.185, -0.185, 0.185), 0, 0.01)
-  f.use('glaze', 0xb8965a)
+  f.use('glaze', worn ? 0xd3b478 : 0xb8965a)
   f.box(0, -0.05, 0.02, 0.1, 0.1, 0.03, 0.006)
   for (const a of [-1, 1])
     for (const b of [-1, 1]) {
@@ -613,12 +615,27 @@ function ivyOver(x: number, z: number, r: number, y: number, n: number, long: nu
     return { x: x + r * u, y: y + 0.03 * roll(), z: z + r * v, size: 0.55 + 0.25 * roll(), height: long * (0.4 + 0.55 * roll()), turn: 6.3 * roll(), tilt: new Vector3(u, 0.55 - 0.75 * roll(), v).normalize() }
   }))
 }
+// Where the four walls that A45409S sees begin, and their length together.
+const birdWalls: P[] = [[35.3, -0.5], [38.7, -3.9], [38.7, -7.9], [34.6, -11.3]]
+const birdsLong = 2 * Math.hypot(3.4, 3.4) + 4 + 2
 // Yellow marble under the eaves and over the door, from the pictures of the marble itself.
 function veins() {
   const points: number[] = [],
     uv: number[] = [],
     index: number[] = []
   let k = 0
+  // The four walls over the garden of the birds carry the veins that A45409S shows on them, one
+  // sheet for all, end to end (tools/ville_birds.py).
+  const own: { points: number[]; uv: number[]; index: number[] } = { points: [], uv: [], index: [] }
+  let from = 0
+  const birds = (line: P[], place: (x: number, y: number) => XYZ) => {
+    const at = own.points.length / 3
+    for (const [x, y] of line) {
+      own.points.push(...place(x, y))
+      own.uv.push((from + x) / birdsLong, (eave - 0.14 - y) / (eave - 0.14 - level.marble))
+    }
+    for (const [a, b, c] of ShapeUtils.triangulateShape(line.map(([x, y]) => new Vector2(x, y)), [])) own.index.push(at + a, at + b, at + c)
+  }
   const panel = (line: P[], place: (x: number, y: number) => XYZ) => {
     k++
     const at = points.length / 3
@@ -626,7 +643,7 @@ function veins() {
     const [du, dv, s] = [(k * 0.37) % 1, (k * 0.61) % 1, k % 2 ? 1 : -1]
     line.forEach(([x, y]) => {
       points.push(...place(x, y))
-      uv.push(du + (s * x) / (worn ? 4.23 : 1.9), dv + y / 1.62)
+      uv.push(du + (s * x) / (worn ? 3.42 : 1.9), dv + y / 1.62)
     })
     const shape = line.map(([x, y]) => new Vector2(x, y))
     for (const [a, b, c] of ShapeUtils.triangulateShape(shape, [])) index.push(at + a, at + b, at + c)
@@ -635,10 +652,11 @@ function veins() {
     if (isPortal(w) || w.plain) continue
     const a = (w.bearing * Math.PI) / 180
     const place = (x: number, y: number): XYZ => [w.a[0] + x * Math.cos(a) - 0.014 * Math.sin(a), y, w.a[1] + x * Math.sin(a) + 0.014 * Math.cos(a)]
+    const slab = worn && birdWalls.some(([x, z]) => Math.hypot(w.a[0] - x, w.a[1] - z) < 0.01) ? birds : panel
     // Joints about every metre and a half.
     for (const [p, q] of marble(w)) {
       const n = Math.max(1, Math.round((q - p) / 1.55))
-      for (let i = 0; i < n; i++) panel(rect(p + ((q - p) * i) / n, p + ((q - p) * (i + 1)) / n - 0.004, level.marble, eave - 0.14), place)
+      for (let i = 0; i < n; i++) slab(rect(p + ((q - p) * i) / n, p + ((q - p) * (i + 1)) / n - 0.004, level.marble, eave - 0.14), place)
     }
     // Over the cut heads it runs up to the frame.
     for (const c of w.windows) {
@@ -646,11 +664,13 @@ function veins() {
       const k = surround * 0.4142
       for (const e of [-1, 1]) {
         const line = [[c + e * (half + surround), head - cut + k], [c + e * (half + surround), eave - 0.14], [c, eave - 0.14], [c, head + surround], [c + e * (half - cut + k), head + surround]]
-        panel(e > 0 ? line : line.reverse(), place)
+        slab(e > 0 ? line : line.reverse(), place)
       }
     }
+    if (slab === birds) from += w.long
   }
   paper(worn ? 'ville-marble-quiet' : 'ville-marble', points, uv, index, { tone: 0xcbbfa8, oil: true, mirror: true })
+  if (own.index.length) paper('ville-marble-birds', own.points, own.uv, own.index, { tone: 0xcbbfa8, oil: true })
   // The field over the door, three slabs wide.
   // It is cut out round the arms.
   const [r, low, high] = [2.96, 8.14, 11.46]

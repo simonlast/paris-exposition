@@ -4,7 +4,8 @@ import { dustRoad } from '../ground/dust.ts'
 import { settStones } from '../ground/settStones.ts'
 import { porchFloors } from '../ground/porch.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
-import { wornGLSL } from './worn.ts'
+import { worn, wornGLSL } from './worn.ts'
+import { standingGLSL } from './standing.ts'
 import { walks } from '../outer/clubPlan.ts'
 import { origin, parterre } from '../outer/villePlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
@@ -383,7 +384,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${settStones}${wheelMarks}${bank ? porchFloors : ''}
+      ${groundPars}${wornGLSL}${bank && worn ? '#define STANDING\n' + standingGLSL : ''}${hexTiling}${dustRoad}${settStones}${wheelMarks}${bank ? porchFloors : ''}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
@@ -676,28 +677,62 @@ ${soil}
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
         if(WORN>0.&&!upright&&zone.y>.05&&paved<.5){
-          // A garden path is raked once and then trodden: brown earth where the stones were
-          // kicked away, pale drifts of them beside it, crumbs, twigs and bits of leaf (A45409S).
+          // A garden path is raked once and then trodden: grit of many tones, and only broad, faint
+          // patches. Anything a hand to a pace wide would lie flat before the eye as a streak, where
+          // the plate shows standing stones (A45409S). Those are real, see loose.ts.
           vec2 q=surfacePoint.xz;
-          float w1=texture2D(wearMap,q*.31+.17).b,w2=texture2D(wearMap,q.yx*.93+.53).b,w3=texture2D(wearMap,q*.071+.3).b,w4=texture2D(wearMap,q*3.9).g;
-          float lie=.38*w1+.30*w2+.32*w3-.5+.10*(w4-.5);
-          float bare=smoothstep(-.16,.30,lie+.34*(w4-.5)+.16*(texture2D(wearMap,q.yx*1.9+.2).g-.5)),drift1=smoothstep(.03,.15,-lie);
-          float lum=dot(diffuseColor.rgb,vec3(.33));
-          diffuseColor.rgb*=clamp(1.+WORN*.4*(lum/.5-1.),.4,1.12);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.545,.485),clamp(WORN*.55*bare,0.,1.));
-          diffuseColor.rgb*=(1.+.05*min(WORN,2.)*drift1)*mix(vec3(1.),vec3(.84,.83,.84),min(WORN,2.)*.5);
-          // Soil washed and swept from the bed lies along its kerb.
+          float w2=texture2D(wearMap,q.yx*.93+.53).b,w3=texture2D(wearMap,q*.071+.3).b,w4=texture2D(wearMap,q*3.9).g,bare=smoothstep(.35,.65,w3);
           vec2 bed_=mat2(${Math.cos((origin.bearing * Math.PI) / 180).toFixed(5)},-${Math.sin((origin.bearing * Math.PI) / 180).toFixed(5)},${Math.sin((origin.bearing * Math.PI) / 180).toFixed(5)},${Math.cos((origin.bearing * Math.PI) / 180).toFixed(5)})*(q-vec2(${origin.x},${origin.z}));
+          // Drifts and wheel lines of the road have no place on this path. Its grit is standing stones.
+          float raked_=step(39.,bed_.x)*step(bed_.x,68.)*step(-11.,bed_.y)*step(bed_.y,9.)*min(WORN,1.);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.47,.435,.385),raked_);
+          groundTilt*=1.-raked_; groundCavity=mix(groundCavity,1.,raked_); groundSun=mix(groundSun,1.,raked_);
+          float wide_=length(vec2(length(dFdx(q)),length(dFdy(q))))*.5,shown_=0.;
+          #ifdef STANDING
+          if(raked_>0.&&wide_<.058){
+            vec3 look_=normalize(surfacePoint-cameraPosition);
+            Stones s_=Stones(1e3,0.,vec3(0.,1.,0.),.5);
+            // Fine grit, and a sparse coarse sort among it. Each fades before it is finer than a dot.
+            float fine_=1.-smoothstep(.013,.030,wide_),coarse_=1.-smoothstep(.026,.058,wide_);
+            if(fine_>0.) standing(q,look_,.023,.94,s_);
+            float near_=s_.far;
+            standing(mat2(.8,.6,-.6,.8)*q+3.7,look_,.061,mix(.15,.8,smoothstep(.013,.030,wide_)),s_);
+            shown_=(s_.far<near_?coarse_*mix(1.,.55,smoothstep(.013,.030,wide_)):fine_)*raked_;
+            // Pale limestone, grey flint and a few brown ones. The dust between lies in shade.
+            float t_=s_.tone;
+            vec3 rock_=t_<.2?vec3(.29,.27,.245):t_<.55?vec3(.45,.42,.375):t_<.9?vec3(.60,.565,.51):vec3(.46,.375,.285);
+            rock_*=mix(.66,1.07,smoothstep(0.,.7,s_.height));
+            if(s_.far>1e2) rock_=vec3(.31,.285,.245);
+            // Dust fills the bed and mutes every stone. Handfuls of it lie thicker.
+            rock_=mix(rock_,vec3(.47,.435,.385),clamp(.36+1.1*(w4-.5),.2,.65));
+            diffuseColor.rgb=mix(diffuseColor.rgb,rock_*1.12,shown_);
+            groundTilt=mix(groundTilt,vec3(s_.normal.x,0.,s_.normal.z)*.6/max(.4,s_.normal.y),shown_);
+          }
+          #endif
+          float lum=dot(diffuseColor.rgb,vec3(.33));
+          diffuseColor.rgb*=mix(clamp(1.+WORN*.25*(lum/.5-1.),.5,1.1)*(1.-min(WORN,3.)*.10*bare),1.,raked_);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.89,.89),min(WORN,2.)*.5);
+          // Soil washed and swept from the bed lies along its kerb.
           vec2 past_=max(max(vec2(${parterre.left},${parterre.back})-bed_,bed_-vec2(${parterre.right},${parterre.front})),0.);
           float rim_=1.-smoothstep(.0,.10+.7*w2*w2+.25*(w4-.5),length(past_)-.03);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.135,.095)*(.7+.6*w4),clamp(WORN*.45*rim_,0.,.92));
-          float seen_=1.-smoothstep(.006,.03,length(fwidth(q)));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.315,.25)*(.8+.4*w4),clamp(WORN*.35*rim_,0.,.8));
+          // Beside the flower border the plate's path has little more than half the light that it
+          // has along the bed, and it is darker again before the building.
+          if(bed_.x>39.&&bed_.x<67.&&bed_.y>-3.4&&bed_.y<-.6){
+            float side_=smoothstep(-.7,-3.1,bed_.y+.25*(w4-.5));
+            diffuseColor.rgb*=mix(1.,mix(.80,1.06,side_)*mix(.92,1.,smoothstep(42.,46.,bed_.x)),min(WORN*.5,1.));
+            // Dry earth at the corner of the bed, only a little deeper in tone than the grit and with no
+            // edge: a dark patch with a rim reads as a puddle, and nothing here is wet.
+            float heap=1.-smoothstep(.1,1.35,length((bed_-vec2(44.5,-2.75))/vec2(1.6,.7))+.2*(w4-.5));
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.745,.67),heap*min(WORN*.5,1.));
+          }
+          float seen_=1.-smoothstep(.004,.014,length(fwidth(q)));
           for(int k=0;k<2;k++){
             vec2 g_=q*(k==0?5.3:9.7)+float(k)*7.3,id_=floor(g_),in_=fract(g_)-.5;
             vec4 roll=fract(sin(vec4(dot(id_,vec2(127.1,311.7)),dot(id_,vec2(269.5,183.3)),dot(id_,vec2(419.2,371.9)),dot(id_,vec2(71.7,157.3))))*43758.5453);
             vec2 way=vec2(cos(roll.x*6.3),sin(roll.x*6.3));in_-=.5*(roll.yz-.5);
             vec2 o_=vec2(dot(in_,way),dot(in_,vec2(-way.y,way.x)));
-            float bit=(1.-smoothstep(.7,1.,length(o_/vec2(.12+.14*roll.y,.035+.05*roll.z))))*step(1.-.11*min(WORN,3.)*(.5+bare),roll.w);
+            float bit=(1.-smoothstep(.7,1.,length(o_/vec2(.12+.14*roll.y,.035+.05*roll.z))))*step(1.-.05*min(WORN,3.)*(.5+bare),roll.w);
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.075,.05),vec3(.24,.17,.09),roll.y),.8*bit*seen_);
           }
         }

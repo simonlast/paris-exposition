@@ -156,6 +156,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | [Shop windows](glass.md) | One glass with true reflections, and how to use it |
 | [Pools](water.md) | Dark still water that mirrors what stands around it, and how to use it |
 | [Materials](materials.md) | Wood, wool and plaster that hold up close, and how to use them |
+| [Surfaces](surfaces.md) | The 15 surfaces seen most and closest: what we have, which scan to try, who does it |
 | [Interface](interface.md) | Flights, the archive and their checks |
 | [Proof](proof.md) | Whether one version draws faster, or looks better, than another |
 | [Publishing](publishing.md) | Checks, going live, and putting an earlier release back |

@@ -5,7 +5,7 @@ const asked =
   (globalThis as { __worn?: number }).__worn ??
   new URLSearchParams(globalThis.location?.search ?? '').get('worn') ??
   0
-const level = Math.min(4, Math.max(0, Math.round(Number(asked) || 0)))
+export const level = Math.min(4, Math.max(0, Math.round(Number(asked) || 0)))
 export const worn = [0, 0.4, 1, 2, 4][level]
 export const wornGLSL = `const float WORN=${worn.toFixed(2)};\n`
 
@@ -32,6 +32,6 @@ export const crooked = (at: string) =>
 #endif
       float low_=1.-smoothstep(.25,.7,${at}.y);
       // Shapes are stored in units of their own, so the metres are turned back into those.
-      if(low_>0.) transformed+=inverse(place_)*(WORN*low_*(.011*askew(${at}*6.1)+.008*askew(${at}*1.3+5.))*vec3(1.,.8,1.));
+      if(low_>0.) transformed+=inverse(place_)*(WORN*low_*(.011*askew(${at}*6.1)+.003*askew(${at}*1.3+5.))*vec3(1.,.8,1.));
     }`
     : ''

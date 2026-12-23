@@ -6,7 +6,7 @@ import numpy as np
 
 slab = cv2.imread('public/paintings/ville-marble.webp').astype(np.float32)
 h, w = slab.shape[:2]
-extra, blend = 720, 80
+extra, blend = 470, 80
 pale = slab[262:452, 4:150]
 roll = np.random.default_rng(5)
 size = 96
@@ -33,8 +33,15 @@ ramp[-blend:] = np.linspace(1, 0, blend)
 ramp = ramp[None, :, None]
 veined = np.concatenate([np.zeros((h, extra, 3), np.float32), slab], 1)
 out = out * (1 - ramp) + veined * ramp
+# The plate's pale stone is as neutral as the white wall below it, and its ochre is no darker, only
+# far yellower: red over blue 2.37 against 1.50 (wall 1.55). So the pale part turns neutral, and
+# the veins keep their whole colour and lose some of their dark.
+yellow = np.clip((out[..., 2:] / np.maximum(out[..., :1], 1) - 1.12) / 0.2, 0, 1)
+yellow = cv2.GaussianBlur(yellow, (0, 0), 3)[..., None]
 grey = out.mean(-1, keepdims=True)
-out = grey + (out - grey) * 0.8
-mean = out.mean()
-out = mean + (out - mean) * 0.8 - 6
+neutral = grey * np.array([0.955, 1.0, 1.045], np.float32)
+out = neutral + (out - neutral) * (0.25 + 0.85 * yellow)
+light = out.mean(-1, keepdims=True)
+level = light.mean() - 8
+out *= (level + (light - light.mean()) * 0.8) / light
 cv2.imwrite('public/paintings/ville-marble-quiet.webp', np.uint8(out.clip(0, 255)), [cv2.IMWRITE_WEBP_QUALITY, 90])
