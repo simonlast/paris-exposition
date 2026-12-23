@@ -243,6 +243,6 @@ export function forecourtTrees(): Planting[] {
     [40.5, -175, 18.8, 2.3],
     [39.6, -186.2, 16.8, 5.2],
   ])
-    trees.push({ x, z, height, angle, width: 0.92 })
+    trees.push({ x, z, height, angle, width: 0.92, round: true })
   return trees
 }

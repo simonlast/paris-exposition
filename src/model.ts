@@ -171,12 +171,13 @@ export const centralAt = (x: number) =>
 export const sideCenterAt = (z: number, x: number) =>
   x < 0 ? (z < 0 ? westNorthCenter : portals.south.center) : z < 0 ? eastNorthCenter : eastSouthCenter
 
-// 696 and A46137S constrain the extent of the crowns against the clock.
+// 696 and A46137S constrain the extent of the crowns against the clock: closed
+// round heads, a slim one before a broad one, fitted to the outline in A46137S.
 // Trunk centres and species are inferred, not individually surveyed.
 export const clockGrove = [
-  { x: -23.2, z: -164, height: 17.6, angle: 0.32, width: 0.91, exact: true },
-  { x: -23.75, z: -172.6, height: 21.15, angle: 3.21, width: 0.92, exact: true },
-  { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83, exact: true },
+  { x: -23.2, z: -164, height: 20, angle: 4.71, width: 0.65, exact: true, round: true },
+  { x: -23.75, z: -172.6, height: 22, angle: 3.67, width: 0.9, exact: true, round: true },
+  { x: -24.88, z: -182.2, height: 15, angle: 0, width: 0.7, exact: true, round: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
