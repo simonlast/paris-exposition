@@ -61,7 +61,7 @@ export function creeper(
         out = edge(x1) + 0.05 + 0.16 * f.random(),
         fall =
           drop * (0.22 + 0.78 * f.random() ** 0.8) * (1 - 0.45 * Math.abs((x1 - to) / spread) ** 1.5),
-        lift = 0.07 + 0.2 * f.random(),
+        lift = 0.03 + 0.09 * f.random(),
         phase = 6.3 * f.random()
       const line: Vector[] = []
       const over = 7,
@@ -108,7 +108,7 @@ export function creeper(
       }
       // Side twigs stand off all round, closer together where it hangs.
       const length = Math.hypot(x1 - x0, out) + fall
-      const twigs = Math.round(length * 13)
+      const twigs = Math.round(length * 12)
       for (let j = 0; j < twigs; j++) {
         const s = last * (0.1 + 0.9 * f.random() ** 0.95) * 0.999,
           p = point(s)
@@ -142,10 +142,10 @@ export function creeper(
               .multiplyScalar(0.55)
               .addScaledVector(across, e * 0.8)
             dir.y -= 0.22 * f.random()
-            leaflet(f, at, dir.normalize(), outward, 0.036 * f.vary(0.35))
+            leaflet(f, at, dir.normalize(), outward, 0.04 * f.vary(0.35))
           }
         }
-        leaflet(f, end, way, outward, 0.044 * f.vary(0.3))
+        leaflet(f, end, way, outward, 0.049 * f.vary(0.3))
       }
     }
 }

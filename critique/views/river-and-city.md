@@ -455,7 +455,7 @@ layout 1 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · be
 5. Ragged, saw-toothed boards hang under the landing of the stairs
 6. The cracks of the vault look drawn with a pen, and a pale block is cut off at the lower left
 
-**Next:** The Eiffel Tower is crisp. The photograph has it as a faint shape in warm mist.
+**Next:** The mist is grey where the plate is sepia. The hour is a guess.
 
 ## A73796X
 
@@ -499,7 +499,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 5. The slats of the balustrade are clean, with gaps. The plate has weathered, nearly closed boarding
 6. The sky is nearly blank
 
-**Next:** The plaster is too smooth, and the pierced fans look waxy.
+**Next:** The mist is grey where the plate is sepia. The hour is a guess.
 
 ## 751
 

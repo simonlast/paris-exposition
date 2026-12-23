@@ -65,6 +65,27 @@ export function surrounds(f: Form) {
   stone(f, l - 0.48, r + 0.12, b - 0.2, b, 0.13, 0.2)
 }
 
+// A block with worn edges and a face that is not quite flat (A47999).
+const worn = [0x8b877f, 0x827e76, 0x918d85, 0x86837c]
+function hewn(
+  f: Form,
+  a: number,
+  b: number,
+  y: number,
+  h: number,
+  z: number,
+  deep: number,
+  colours = worn,
+) {
+  f.use('stone', worn[Math.floor(f.random() * worn.length)], f.vary(0.05))
+  f.box((a + b) / 2, y + 0.004, z, b - a - 0.012, h - 0.012, deep - 0.012, 0.022)
+  for (const turn of [0, 180]) {
+    const s = turn ? -1 : 1
+    f.at(0, 0, z + s * (deep / 2 - 0.007), turn, () =>
+      rubble(f, (s * (a + b)) / 2, y + 0.002, b - a - 0.004, h - 0.006, 0.011, 0.02, worn),
+    )
+  }
+}
 // Cement blocks in courses, as A47999 shows them from the street. x runs along the wall.
 function coursed(f: Form, l: number, r: number, z: number, deep: number, top: number) {
   const [low, high] = [-0.2, 0.42]
@@ -77,8 +98,7 @@ function coursed(f: Form, l: number, r: number, z: number, deep: number, top: nu
       // A47999: a short block at the end of each course, then long worn ones.
       let b = a + (k ? 1.05 : j % 2 ? 0.44 : 0.37) * f.vary(0.08)
       if (r - b < 0.3) b = r
-      f.use('stucco', 0x908979, 0.88 * f.vary(0.1))
-      f.box((a + b) / 2, low + j * h, z, b - a - 0.006, h - 0.006, deep + 0.012 * f.random(), 0.03)
+      hewn(f, a, b, low + j * h, h, z, deep)
       a = b
     }
   }
@@ -134,8 +154,8 @@ export function stoop(f: Form) {
   const joints = [back - 0.01, back + 0.42, back + 1.12, post.l + 0.01]
   for (let i = 0; i < 3; i++) {
     const [a, b] = [joints[i], joints[i + 1]]
-    f.use('stucco', cement, 0.95 * f.vary(0.05))
-    f.box((a + b) / 2, parapet.top - 0.18, mid, b - a - 0.005, 0.2, parapet.deep + 0.05, 0.016)
+    f.use('stucco', 0x9a968d, f.vary(0.06))
+    f.box((a + b) / 2, parapet.top - 0.18, mid, b - a - 0.006, 0.2, parapet.deep + 0.05, 0.022)
   }
   // The wall across the end of the landing.
   const [a, z] = [-0.8, post.z1 - parapet.deep]

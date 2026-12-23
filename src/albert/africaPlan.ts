@@ -106,3 +106,5 @@ export const radius = (y: number) => {
     [b, s] = egg[i]
   return r + ((s - r) * (y - a)) / (b - a)
 }
+// Oval heap of turf round the granite block of the statue (A45444S).
+export const statueMound = { x: 53.3, z: 4.95, a: 1.72, b: 1.5, high: 0.2 } as const

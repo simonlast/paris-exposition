@@ -1372,8 +1372,9 @@ function tower(f: Form) {
         f.tri(v, ends[1][1], next)
         // The same sheets from below. Without them the sky stood open in the
         // hall between one storey and the next.
+        // They are dull: a low sun through the glass opposite made them look like holes.
         const under = ([x, y, z]: XYZ): XYZ => [x * 0.99, y - 0.03, z * 0.99]
-        f.use('zinc', leaded, 0.7)
+        f.use('zinc', leaded, 0.22)
         f.tri(under(v), under(ends[0][1]), under(apex))
         f.tri(under(ends[1][1]), under(v), under(next))
         if (i === tiers.length - 1) f.tri(under(next), under(v), under(apex))

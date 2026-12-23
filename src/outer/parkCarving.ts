@@ -1,3 +1,4 @@
+import { Color } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 
 // Pierced plaster of the amusement park. Places are pixels of six bays of A48036S and A48037S laid
@@ -6,7 +7,6 @@ import type { Form, XYZ } from '../cours/form.ts'
 export const ivory = 0xf3eee2
 export const shade = 0xe4dccb
 export const dark = 0x2b2723
-const half = Math.PI / 2
 type Spot = readonly [x: number, y: number]
 const at = ([x, y]: Spot): [number, number] => [(x - 383) / 250, (540 - y) / 250]
 
@@ -20,19 +20,31 @@ export const curl = (x: number, y: number, r: number, from: number, turns: numbe
     const s = r * (1 - (1 - tail) * t)
     return [x + s * Math.cos(a), y + s * Math.sin(a)]
   })
-// A rose: a shallow dish with one long petal wound round its bud.
+// A rose: petals wound round its bud, each with a sharp lip that drops to the next (A48037S shows
+// them as three or four rings).
 export function rose(f: Form, x: number, y: number, r: number, z: number, fine: boolean) {
-  f.at(x, y, z, 0, () => f.lathe(0, 0, [[0, r], [0.035, r], [0.05, r * 0.94], [0.03, r * 0.86], [0.045, 0]], fine ? 18 : 8), half)
-  const n = fine ? 34 : 9
-  const turns = fine ? 2.6 : 1.2
-  const line = Array.from({ length: n + 1 }, (_, i): [number, number] => {
-    const t = i / n
-    // Five petals to a turn make its edge wave.
-    const a = t * turns * 2 * Math.PI
-    const s = r * (0.8 - 0.68 * t) * (1 + 0.07 * Math.cos(5 * a))
-    return [x + s * Math.cos(a + x * 9), y + s * Math.sin(a + x * 9)]
-  })
-  strokes(f, line, z + 0.05, r * 0.15, 0.045)
+  const [n, m] = fine ? [30, 13] : [9, 4]
+  const base = new Color(ivory)
+  const point = (i: number, j: number): XYZ => {
+    const a = ((i % n) / n) * 2 * Math.PI + x * 9
+    const t = 1 - j / m
+    // One turn of the spiral lifts the lip from one ring to the next. Five petals wave the edge.
+    const ring = (1 - t) * 3.4 + (i % n) / n
+    const lip = 1 - (ring - Math.floor(ring))
+    const s = r * t * (1 + 0.06 * Math.cos(5 * a) * t)
+    return [x + s * Math.cos(a), y + s * Math.sin(a), z + (j ? 0.03 + 0.045 * lip ** 1.6 + 0.02 * (1 - t) : 0)]
+  }
+  const tint = (p: XYZ): XYZ => {
+    const k = Math.min(1, 0.42 + 9 * (p[2] - z - 0.02))
+    return [base.r * k, base.g * k, base.b * k]
+  }
+  f.use('plaster', ivory)
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const [a, b, c, d] = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)]
+      f.tri(a, b, c, undefined, undefined, [tint(a), tint(b), tint(c)])
+      if (j < m - 1) f.tri(a, c, d, undefined, undefined, [tint(a), tint(c), tint(d)])
+    }
 }
 // A flower of open rings.
 export function rings(f: Form, x: number, y: number, r: number, z: number, fine: boolean, petals = 6) {
@@ -65,7 +77,7 @@ export function basket(f: Form, fine: boolean) {
   const z = -0.08
   for (const [x, y, r] of roses) rose(f, ...at([x, y]), r * 1.12, z + 0.01, fine)
   for (const [x, y, r] of open) rings(f, ...at([x, y]), r * 1.12, z, fine)
-  tangle(f, fine, z)
+  web(f, z)
   // Short petals of the fan, side by side, with a dark slit between each two.
   for (let i = 0; i < 17; i++) {
     const a = Math.PI * (0.1 + (i / 16) * 0.8)
@@ -109,21 +121,52 @@ export function basket(f: Form, fine: boolean) {
     leaf(f, s * 0.5, 0.72, 1.57 - s * 0.4, 0.22, z)
   }
 }
-// Small leaves between the flowers above the fan. The plates show them only as a dense tangle with
-// small dark gaps, so each one is inferred.
-function tangle(f: Form, fine: boolean, z: number) {
-  const flowers = [...roses, ...open].map(([x, y, r]) => [...at([x, y]), r * 1.12] as const)
-  const step = fine ? 0.125 : 0.21
-  for (let j = 0; j * step < 1.6; j++)
-    for (let i = 0; i * step < 2.6; i++) {
-      const wander = (k: number) => Math.abs(Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453) % 1
-      const [x, y] = [-1.28 + (i + (j % 2) / 2) * step + (wander(0) - 0.5) * 0.07, 0.04 + j * step + (wander(1) - 0.5) * 0.07]
-      const fan = Math.hypot(x / 1.42, (y + 0.1) / 0.98)
-      if (Math.abs(x) > 1.29 || y > 1.56 || fan < 0.93 || wander(2) < 0.14) continue
-      const [cx, cy, r] = flowers.reduce((p, q) => (Math.hypot(x - q[0], y - q[1]) - q[2] < Math.hypot(x - p[0], y - p[1]) - p[2] ? q : p))
-      if (Math.hypot(x - cx, y - cy) < r * 0.92) continue
-      leaf(f, x, y, Math.atan2(y - cy, x - cx) + (wander(3) - 0.5) * 1.9, step * (1.25 + 0.5 * wander(4)), z - 0.02)
-    }
+// The pierced board that holds the flowers above the fan. Its gaps are those that stay dark on
+// A48037S: middle, width and height in metres from the foot of the panel.
+const gaps: readonly (readonly [number, number, number, number])[] = [
+  [-0.89, 1.5, 0.15, 0.08], [-0.46, 1.52, 0.2, 0.1], [-0.1, 1.5, 0.13, 0.12], [0.56, 1.5, 0.2, 0.1], [0.98, 1.46, 0.2, 0.13],
+  [-1.25, 1.3, 0.09, 0.24], [-1.08, 1.13, 0.19, 0.13], [-1.25, 0.99, 0.1, 0.12], [-0.45, 0.95, 0.22, 0.13], [-0.08, 1.02, 0.2, 0.09],
+  [0.47, 1.03, 0.19, 0.09], [1.05, 1.16, 0.14, 0.15], [1.22, 1.0, 0.13, 0.12], [-1.24, 0.62, 0.11, 0.12], [-1.13, 0.24, 0.2, 0.1], [1.2, 0.42, 0.13, 0.1],
+] // prettier-ignore
+function web(f: Form, z: number) {
+  const arc = (r: number, a: number): [number, number] => [1.42 * r * Math.cos(a), -0.1 + 0.98 * r * Math.sin(a)]
+  const oval = (x: number, y: number, w: number, h: number, n: number, seed = 0) =>
+    Array.from({ length: n }, (_, k): [number, number] => {
+      const a = ((k + (seed && 0.3 * Math.sin(seed * 7 + k * 5))) / n) * 2 * Math.PI
+      return [x + (w / 2) * Math.cos(a), y + (h / 2) * Math.sin(a)]
+    })
+  const holes: [number, number][][] = []
+  for (const [x, y, r] of open) {
+    const [cx, cy] = at([x, y])
+    // The outer two reach past the edge of the panel.
+    const w = Math.min(1.6 * r, 2 * (1.31 - Math.abs(cx)))
+    holes.push(oval(cx, cy, w, Math.min(1.6 * r, 2 * (1.59 - cy)), 10))
+  }
+  gaps.forEach(([x, y, w, h], i) => holes.push(oval(x, y, w, h, 7, i + 1)))
+  // The dark slits between the petals of the fan.
+  for (let i = 0; i < 16; i++) {
+    const a = Math.PI * (0.1 + ((i + 0.5) / 16) * 0.8)
+    if (Math.abs(arc(0.95, a)[0]) > 1.24) continue
+    const o = 0.012
+    holes.push([arc(0.77, a - o), arc(0.93, a - o), arc(0.93, a + o), arc(0.77, a + o)])
+  }
+  // Between them the plate shows leaves with small gaps, too fine to tell apart.
+  for (let i = 0; i < 260; i++) {
+    const [x, y] = [-1.27 + 2.54 * ((i * 0.7549) % 1), 0.05 + 1.5 * ((i * 0.5698) % 1)]
+    if (Math.hypot(x / 1.42, (y + 0.1) / 0.98) < 0.8) continue
+    const size = 0.075 + 0.05 * ((i * 0.381) % 1)
+    const hole = oval(x, y, size, size * 0.8, 5, i + 40)
+    if (holes.every((h) => !near(h, hole))) holes.push(hole)
+  }
+  const edge = Array.from({ length: 21 }, (_, i) => arc(0.73, Math.PI * (0.05 + (i / 20) * 0.9)))
+  // Gaps that meet a flower's own opening are left to the flower.
+  const apart = holes.filter((h, i) => holes.slice(0, i).every((g) => !near(h, g)))
+  f.use('plaster', ivory, 0.8)
+  f.slab([[1.34, 0], ...edge, [-1.34, 0], [-1.34, 1.62], [1.34, 1.62]], z - 0.045, 0.04, apart)
+}
+const near = (a: [number, number][], b: [number, number][]) => {
+  const box = (p: [number, number][], i: 0 | 1) => [Math.min(...p.map((q) => q[i])), Math.max(...p.map((q) => q[i]))]
+  return ([0, 1] as const).every((i) => box(a, i)[0] < box(b, i)[1] + 0.022 && box(b, i)[0] < box(a, i)[1] + 0.022)
 }
 // The ledge under the panel, and the pierced point that hangs from it with a prow in the middle.
 export function drop(f: Form, fine: boolean) {

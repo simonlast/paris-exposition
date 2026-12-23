@@ -3884,7 +3884,7 @@ layout 2 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 1.5 · 
 5. The blocks at the right are dark and heavy, where the plate has them pale in haze
 6. The gravel is smeared into streaks in the middle distance
 
-**Next:** A thick creeper runs along the roof. The trough is nearly bare in this photograph, and full in the one of the last day of August.
+**Next:** The statues are plain dolls. The photograph has a modelled head, shoulders and drapery.
 
 ## A46211S
 

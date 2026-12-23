@@ -14,9 +14,15 @@ Bent tubes stood where the pylons carry deep carving. The stone still stands, so
 - A third point at the top of each course of stone. Its tone faded from one joint to the next before, and the columns were striped.
 - Pits on the lamps' bronze laid on from three sides. One slanting projection had drawn them out into a grain like polished wood.
 
+- **A second look with more cameras.** The prow was first carved as one slanted photograph shows it, and it looked like a melted lump. A drive of July 2025 (dbe90998, 9235b081) has the same side in slanting sun. Corners of the pylon and fourteen points of the carving, solved together with the lens, give all three cameras to a few pixels. The answer: it is a ship's bow that comes straight out of the wall, the same on both sides. The stem stands 0.94 m out at its head and 0.33 m at its foot, the figure's head 0.8 to 0.9 m, the console 0.2 m.
+- Things on the axis of a symmetrical carving need only one photograph: lay the plane of the axis flat, and the picture is its side outline. The west side's prow, seen from the side, gives the stem and the figure's lean.
+- Building it as a solid from distances to simple shapes (`pylon_prow.py`, 5 seconds), drawn through the same three cameras beside the photographs. Each fault showed at once, such as planks that ended 20 cm too soon.
+
 ## Verdict
 
-A fresh critic, blind, in the scene: upper carving 3 against 4 for the tubes, pedestal 3 against 4, stone 2 against 2.5, lamps level (0 is perfect). Alone, from every side: 3 and 3.5, both fail. They ship as a step up. The woman has no face, the scroll no volutes and the hull no planks.
+The solid prow, blind against the first one: 3 against 4.5. The first pass had balls for fruit, a short hull and a thin garland, mended since. The last sheet, alone from every side: 3. Its face and arms still look like clay.
+
+A fresh critic, blind, in the scene: upper carving 3 against 4 for the tubes, pedestal 3 against 4, stone 2 against 2.5, lamps level (0 is perfect). Alone, from every side: 3 and 3.5, both fail. They ship as a step up. The first prow had no face, no volutes and no planks.
 
 ## Failed
 
@@ -26,8 +32,9 @@ A fresh critic, blind, in the scene: upper carving 3 against 4 for the tubes, pe
 
 ## Inferred
 
+- The figure's face, her hands and the kinds of fruit are too small for the photographs. They are plain and of their period. The south side has one arm across the breast and one hand at the head; the other sides differ in the photographs and repeat it for now.
 - Only the river side of the north-east pylon was read. The other sides have the same parts in the photographs, with other heads and crews. They repeat it, every second one turned over.
-- How far things stand out: 16 cm between the columns, 55 cm on the pedestal, by eye from pictures taken at a slant.
+- How far things stand out: 16 cm between the columns, by eye from pictures taken at a slant. The pedestal's is measured.
 - The side towards the land has a cartouche between the columns (Rol 753). It has the same trophy for now.
 
 ## Open

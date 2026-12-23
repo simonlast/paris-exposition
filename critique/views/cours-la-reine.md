@@ -164,7 +164,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 5. The bronzes on the tower are melted hoods
 6. A brown trough stands under the flowers, and the grass behind is yellow with a hard edge
 
-**Next:** The figures of the front frieze are smooth and nude. The photograph has draped figures that stand free of each other.
+**Next:** Two sharper plates of the front frieze show more bare bodies than our robed figures have.
 
 ## A45677
 
@@ -457,7 +457,7 @@ layout 2 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · be
 5. The palm fronds of the left painting break up into scribble
 6. The jars are too round and the steps too clean
 
-**Next:** The crowns are olive but far too light inside. The photograph has them nearly black, heavier at both sides, and shows the fork of both trunks.
+**Next:** The photograph has the crowns heavier at both sides, and shows the fork of both trunks.
 
 ## A46150S
 
@@ -621,7 +621,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 5. Grass blades grow over the paving, and a cut-out leaf shape lies in the pool
 6. The crowns at the left are egg-shaped, with too few trunks
 
-**Next:** The statue over the door is dark. The photograph shows a pale figure.
+**Next:** The chestnuts are dark now, a little greener than the black brown of the plate. The wall of clipped leaves at the right has a sharper edge in the plate.
 
 ## A45678S
 
@@ -779,7 +779,7 @@ layout 2 · shape 3 · art 3 · materials 2.5 · planting 2 · light 2 · beauty
 5. The bowls carry a garland of beads and zigzags in place of carved figures
 6. The door is shut. The plate shows a dark opening with one leaf
 
-**Next:** The pool mirrors large, flat leaves. The photograph mirrors the building and the dark crowns.
+**Next:** The crowns and the lawn are far greener than the plate's dark olive.
 
 ## A45538
 
@@ -1244,7 +1244,7 @@ layout 2 · shape 2 · art 2 · materials 2.5 · light 2 · beauty 1.5
 2. Conifer in the middle: the photograph has a slim, drooping, blue-green tree with fine, soft foliage. The scene has a broad, dark tree of large jagged spikes that dominates the picture and blocks the porch.
 3. Fence and building surfaces: the photograph has a tall, uneven fence of thick pale canes in mixed heights, and weathered wood, matting and grey shingles. The scene has a low, thin, regular wire-like grid, clean even patterns and a pale planked porch roof. The view is also shifted, with the porch lower and further right.
 
-**Next:** The garden should hide much of the ground floor.
+**Next:** The planting should hide more of the ground floor. The leaves are greener and the bamboo paler than in the plate.
 
 ## A47212S
 

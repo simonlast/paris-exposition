@@ -497,13 +497,13 @@ function face(s: Pier) {
   // Repeating running-wave frieze visible just below the drip in 753.
   for (let i = -7; i <= 7; i++) {
     const path: Section[] = []
-    for (let j = 0; j <= 8; j++) {
-      const t = j / 8,
+    for (let j = 0; j <= 12; j++) {
+      const t = j / 12,
         a = PI * (1.2 + 2.1 * t),
         r = 0.137 - 0.112 * t
       path.push([i * 0.285 + r * cos(a), 3.8 + r * sin(a), 1 - 0.44 * t])
     }
-    s.bead(path, 2.195, 0.029)
+    s.bead(path, 2.195, 0.029, 4)
   }
 }
 

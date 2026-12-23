@@ -1,6 +1,8 @@
 import { grow, thicket, type Seedling } from './bedding.ts'
 import { maitriseBank } from './flowerBeds.ts'
 import { bush, conifer, grassPlot, mound, turfed } from './gardens.ts'
+import { clichyFloor } from './ground/clichyFloor.ts'
+import { courtFloor } from './clichySites.ts'
 import { ragged, type Corner } from './ground/bank.ts'
 import {
   bowed,
@@ -36,7 +38,7 @@ import {
   BufferGeometry,
   Float32BufferAttribute,
 } from 'three'
-import { box, drum, group, both, relief } from './kit.ts'
+import { beam, box, drum, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
 import { dice, sheet } from './southKit.ts'
 import { band, post } from './maitriseGoods.ts'
@@ -100,17 +102,19 @@ function rails(x: number, z: number, span: number, bearing: number, bays = 1) {
     }
   })
 }
+// The great stair rises from the lower court.
 const thick = 0.34,
-  toe = 0.58
+  toe = courtFloor + 0.58,
+  deep = -0.4
 function flight(x: number, z: number, across: number, bearing: number) {
   // Local +X uphill. The landing itself is the sixth edge.
   group(x, 0, z, bearing, () => {
     for (let i = 0; i < count - 1; i++)
-      box(-run + (i + 0.5) * tread, 0, 0, tread, ((i + 1) * height) / count, across, stone)
+      box(-run + (i + 0.5) * tread, deep, 0, tread, courtFloor + ((i + 1) * (height - courtFloor)) / count - deep, across, stone)
     for (const s of both) {
       // The cheeks are thick, with a coping in two shallow steps. A45572S.
       const u = s * (across / 2 + thick / 2)
-      box(-run - 0.14, 0, u, 0.28, toe, thick, stone)
+      box(-run - 0.14, deep, u, 0.28, toe - deep, thick, stone)
       for (const [i, inset] of [0.015, 0.045].entries())
         relief(
           'maitrise-cheek-coping-' + i,
@@ -142,8 +146,8 @@ function flight(x: number, z: number, across: number, bearing: number) {
         'maitrise-cheek',
         () => {
           const profile = new Shape([
-            new Vector2(0, 0),
-            new Vector2(-run, 0),
+            new Vector2(0, deep),
+            new Vector2(-run, deep),
             new Vector2(-run, toe),
             new Vector2(0, height + 0.19),
           ])
@@ -374,7 +378,7 @@ function terraceWorks() {
   for (const s of both) {
     const x = 45.03,
       z = axis + s * urn
-    box(x, 0, z, 1.132, height, 1.29, stone)
+    box(x, deep, z, 1.132, height - deep, 1.29, stone)
     jarAt(x, z)
     if (s < 0) {
       // A great jar stands between this rail and the shop window. A45499S.
@@ -479,7 +483,8 @@ const lawnRise = (x: number, z: number) => {
   const roll = Math.max(0, 1 + (x - head) / run),
     even = (x - west) / (head - west),
     k = Math.max(0, Math.min(1, (z - turfFront(x)) / 1.7))
-  return 0.785 * (0.09 + 0.91 * (roll + (even - roll) * k))
+  const climb = roll + (even - roll) * k
+  return 0.785 * (0.09 + 0.91 * climb) + clichyFloor(x, z) * (1 - climb)
 }
 // Finely cut, as the blades follow the same curve. On a sheet of four quads they
 // stood below the surface over half the slope.
@@ -552,13 +557,11 @@ function planting() {
     lawnRise,
   )
   const tip = turfFront(west)
-  box(west - 0.037, 0, (wall + tip) / 2, 0.074, 0.1, wall - tip, stone)
+  const low = clichyFloor(west, tip)
+  beam(west - 0.037, low - 0.05, tip, west - 0.037, clichyFloor(west, wall) - 0.05, wall, 0.074, 0.3, stone)
   southLawn()
-  const across = head - run - west,
-    along = tip - turf
-  group(west + across / 2, 0, turf + along / 2, (-Math.atan2(along, across) * 180) / Math.PI, () =>
-    box(0, 0, -0.048, Math.hypot(across, along) + 0.06, 0.117, 0.096, stone),
-  )
+  // It follows the paving, which rises towards the avenue.
+  beam(head - run, clichyFloor(head - run, turf) - 0.033, turf - 0.048, west, low - 0.033, tip - 0.048, 0.096, 0.3, stone)
   for (const [z, span] of [
     [north, axis - half - 0.234 - north],
     [axis + half + 0.234, turf - axis - half - 0.234],
@@ -568,8 +571,8 @@ function planting() {
     // window, with a row of dark red leaves along the top. A45499S.
     const rise = (x: number) =>
       heavy
-        ? 0.25 + 0.4 * (1 - Math.max(0, 1 - (x - head + run) / (run - ledge)) ** 1.9)
-        : 0.785 * (0.09 + (0.91 * (x - head + run)) / run)
+        ? courtFloor + 0.25 + (0.4 - courtFloor) * (1 - Math.max(0, 1 - (x - head + run) / (run - ledge)) ** 1.9)
+        : courtFloor + (0.785 - courtFloor) * (0.09 + (0.91 * (x - head + run)) / run)
     const back = heavy ? head - ledge : head
     if (heavy) {
       relief('maitrise-swell', () => swell(rise, span), head - run, 0, z, 1, 1, 1, grass)
@@ -586,7 +589,7 @@ function planting() {
           uneven: 0.35,
         },
       )
-    } else relief('maitrise-turf', bank, head - run, 0, z, run, 0.785, span, grass)
+    } else relief('maitrise-turf', bank, head - run, courtFloor, z, run, 0.785 - courtFloor, span, grass)
     turfed(
       [
         [head - run, z + (heavy ? 0.12 : 0)],
@@ -600,10 +603,10 @@ function planting() {
     // A heavy kerb of long blocks before the northern bank, of uneven length,
     // some of them newer. A45499S, A45572S.
     if (!heavy) {
-      box(head - run - 0.051, 0, z + span / 2, 0.102, 0.13, span, stone)
+      box(head - run - 0.051, deep, z + span / 2, 0.102, courtFloor + 0.13 - deep, span, stone)
       continue
     }
-    relief('maitrise-north-kerb', () => oldKerb(span), head - run - 0.3, 0, z, 1, 1, 1, 0xffffff)
+    relief('maitrise-north-kerb', () => oldKerb(span), head - run - 0.3, courtFloor, z, 1, 1, 1, 0xffffff)
   }
   function level(x: number) {
     return 0.785 * (0.09 + (0.91 * (x - west)) / (head - west))
