@@ -1,7 +1,8 @@
-import { ShapeUtils, Vector2 } from 'three'
+import { ShapeUtils, Vector2, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { heap } from '../flowerBeds.ts'
-import { bush, hedge, shorn } from '../gardens.ts'
+import { grow } from '../bedding.ts'
+import { bush, dice, hedge, shorn } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { painting, paper } from '../paintings.ts'
 import { chair } from './alsace.ts'
@@ -328,12 +329,12 @@ function border(f: Form) {
 }
 // Shield with the ship of Paris in a wreath, on a square of marble.
 function arms(f: Form) {
-  f.use('limewash', 0xcbb98f)
+  f.use('limewash', 0xd4cbb6)
   f.slab(rect(-0.72, 0.72, -0.7, 0.7), 0, 0.04, [rect(-0.66, 0.66, -0.64, 0.64)])
   f.slab(rect(-0.67, 0.67, -0.65, 0.65), 0, 0.015)
   const shield: P[] = [[-0.42, 0.36], [0.42, 0.36], [0.41, 0.02], [0.34, -0.24], [0.2, -0.45], [0, -0.6], [-0.2, -0.45], [-0.34, -0.24], [-0.41, 0.02]]
   f.slab(shield, 0.01, 0.06)
-  f.use('limewash', 0xd6c59d)
+  f.use('limewash', 0xdcd4c1)
   f.box(0, 0.14, 0.075, 0.84, 0.03, 0.025, 0.006)
   // Hull, mast and sail over waves.
   f.slab([[-0.24, -0.1], [-0.27, -0.02], [-0.18, -0.06], [0.18, -0.06], [0.27, -0.02], [0.24, -0.1], [0.15, -0.18], [-0.15, -0.18]], 0.07, 0.04)
@@ -354,7 +355,7 @@ function arms(f: Form) {
 
 // Great vase of stoneware blocks: eight sides that step out as they rise, a rim, and a
 // pair of curled ferns for handles.
-const glaze = [0x5d6a7b, 0x6b7686, 0x7a8088, 0x59626f, 0x747d8f, 0x87888a]
+const glaze = [0x646e7c, 0x6a7482, 0x71787f, 0x606974, 0x6c7583, 0x777b7f]
 function urn(f: Form) {
   f.use('limewash', white, 0.92)
   f.box(0, 0, 0, 2.2, 0.58, 1.5, 0.02)
@@ -364,7 +365,7 @@ function urn(f: Form) {
   f.use('glaze', 0x6a7078)
   f.box(0, 1.2, 0, 1.24, 0.34, 1.02, 0.02)
   const block = (x: number, low: number, high: number, w: number, r: number) => {
-    f.use('glaze', glaze[Math.floor(f.random() * 6)], f.vary(0.14))
+    f.use('stone', glaze[Math.floor(f.random() * 6)], f.vary(0.08))
     f.box(x, low, r - 0.14, w - 0.008, high - low - 0.008, 0.28, 0.014)
   }
   const rows = [2.06, 2.5, 2.92, 3.3, 3.72, 4.14, 4.46, 4.72]
@@ -467,7 +468,7 @@ function basin(f: Form) {
   for (const x of [-0.58, 0.58]) for (const z of [-0.58, 0.58]) f.lathe(x, z, [[top, 0.19], [top + 0.2, 0.18]], 28, 0.07, 9)
   f.box(0, top, 0, 0.9, 0.2, 0.9)
   f.use('stone', gilt, 1.04)
-  f.lathe(0, 0, [[top + 0.2, 0], [top + 0.2, 0.83], [top + 0.2, 0.83], [top + 0.3, 0.83], [top + 0.3, 0.83], [top + 0.32, 0.8], [top + 0.36, 0.735], [top + 0.8, 0.745], [top + 1.25, 0.79], [top + 1.42, 0.82], [top + 1.46, 0.86], [top + 1.54, 0.87], [top + 1.56, 0.84], [top + 1.56, 0.74], [top + 1.45, 0.72]], 56)
+  f.lathe(0, 0, [[top + 0.2, 0], [top + 0.2, 0.83], [top + 0.2, 0.83], [top + 0.3, 0.83], [top + 0.3, 0.83], [top + 0.32, 0.8], [top + 0.36, 0.735], [top + 0.8, 0.745], [top + 1.25, 0.76], [top + 1.42, 0.77], [top + 1.46, 0.815], [top + 1.54, 0.822], [top + 1.56, 0.8], [top + 1.56, 0.71], [top + 1.45, 0.69]], 56)
   f.use('mud', 0x3b3226)
   f.lathe(0, 0, [[top + 1.48, 0.76], [top + 1.54, 0]], 20)
 }
@@ -480,7 +481,7 @@ export function villeGarden() {
       hedge(x, z + e * (d / 2 - 0.2), w, 0.4, 0.85)
       hedge(x + e * (w / 2 - 0.2), z, 0.4, d - 0.8, 0.85)
     }
-    heap('bigleaf', x, z, w / 2 - 0.38, d / 2 - 0.38, { tall: 1, size: 1.2, step: 0.2, dome: 0.4, power: 2.6, lean: 0.8 })
+    heap('bigleaf', x, z, w - 0.7, d - 0.7, { tall: 1, size: 1.2, step: 0.2, dome: 0.4, power: 2.6, lean: 0.8 })
     for (let a = -w / 2 + 0.75; a < w / 2 - 0.6; a += 0.95) bush(x + a, z + 0.18 * Math.sin(5 * a), 0.62, 1.35 + 0.2 * Math.sin(3 * a + x), 0)
   }
   for (const [x, z, w, d] of near) {
@@ -488,7 +489,7 @@ export function villeGarden() {
       hedge(x, z + e * (d / 2 - 0.22), w, 0.44, 0.86)
       hedge(x + e * (w / 2 - 0.22), z, 0.44, d - 0.88, 0.86)
     }
-    heap('bigleaf', x, z, w / 2 - 0.42, d / 2 - 0.42, { tall: 1.95, size: 1.6, step: 0.19, dome: 0.55, power: 2.4, lean: 1 })
+    heap('rhododendronGreen', x, z, w - 0.8, d - 0.8, { y: 0.35, tall: 1.5, size: 1.5, step: 0.34, dome: 0.25, power: 3, lean: 0.5 })
   }
   // Low hedge at the foot of the wings, then a clipped ball under each figure and pointed yews.
   for (const e of [-1, 1]) {
@@ -503,8 +504,18 @@ export function villeGarden() {
   }
   hedge(0, portal.front - 0.72, 2 * portal.half - 5, 0.4, 0.55, portal.attic - 0.5)
   // The vase, and the boxes round its foot.
-  for (const [a, b] of [[0, 0], [0.45, 0.3], [-0.4, 0.4], [0.1, -0.5]]) bush(fountain.x + a, fountain.z + b, 0.75, 0.72, 3.62)
-  for (const a of [-1, 1]) for (const b of [-1, 1]) bush(fountain.x + a * 1.05, fountain.z + b * 1.05, 0.55, 0.32, 0.66)
+  for (const [a, b] of [[0, 0], [0.45, 0.3], [-0.4, 0.4], [0.1, -0.5]]) bush(fountain.x + a, fountain.z + b, 0.75, 0.6, 3.6)
+  ivyOver(fountain.x, fountain.z, 0.8, 3.7, 26, 1)
+  for (const a of [-1, 1]) for (const b of [-1, 1]) bush(fountain.x + a * 1.05, fountain.z + b * 1.05, 0.55, 0.26, 0.64), ivyOver(fountain.x + a * 1.05, fountain.z + b * 1.05, 0.62, 0.72, 16, 0.8)
+}
+// Ivy that spills over a round rim: thick at the edge, some of it far down the side.
+function ivyOver(x: number, z: number, r: number, y: number, n: number, long: number) {
+  const roll = dice(x, z)
+  grow('ivyGreen', Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * 2 * Math.PI + 0.25 * roll()
+    const [u, v] = [Math.cos(a), Math.sin(a)]
+    return { x: x + r * u, y: y + 0.03 * roll(), z: z + r * v, size: 0.55 + 0.25 * roll(), height: long * (0.4 + 0.55 * roll()), turn: 6.3 * roll(), tilt: new Vector3(u, 0.55 - 0.75 * roll(), v).normalize() }
+  }))
 }
 // Yellow marble under the eaves and over the door, from the pictures of the marble itself.
 function veins() {

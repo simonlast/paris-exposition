@@ -243,9 +243,9 @@ function rose(f: Form) {
           )
         }
         f.use('stucco', trowelled, f.vary(0.03))
-        section([[0, r + 0.026], [0.022, r + 0.022], [0.032, r + 0.01], [0.03, r], [0.012, r - 0.006]])
-        f.use('glaze', 0x6e6a60, f.vary(0.1))
-        section([[0.01, r - 0.002], [0.026, r * 0.86], [0.046, r * 0.6], [0.058, r * 0.32], [0.062, 0.002]])
+        section([[0, r + 0.026], [0.03, r + 0.024], [0.044, r + 0.012], [0.042, r], [0.016, r - 0.006]])
+        f.use('glaze', 0x99948a, f.vary(0.1))
+        section([[0.01, r - 0.002], [0.038, r * 0.9], [0.066, r * 0.68], [0.084, r * 0.38], [0.09, 0.002]])
       })
 }
 
@@ -598,19 +598,19 @@ function walk(f: Form) {
 export function moranceGarden() {
   const hang = (name: string, line: number[][], tone: number) =>
     painting(name, line.map(([x, y]): [number, number] => [x, y]), 0, 0, -0.026, { tone })
-  hang('morance-fresque', boxes.fresque, 0xab8b72)
-  hang('morance-editions', boxes.editions, 0xb6977d)
-  hang('morance-fondeurs', boxes.fondeurs, 0xb79b80)
+  hang('morance-fresque', boxes.fresque, 0xc9a78d)
+  hang('morance-editions', boxes.editions, 0xc8aa91)
+  hang('morance-fondeurs', boxes.fondeurs, 0xc9ae95)
   prints.forEach(([l, r, b, t], i) => painting('morance-print-' + (i + 1), rect(l - half, r - half, b, t) as [number, number][], 0, 0, -0.1, { tone: 0x9d978a }))
   for (const [x, z, r, h] of shrubs) bush(x, z, r, h)
   // Four bay trees stand clipped in low tubs.
   tubs.forEach(([x, z], i) => group(x, 0, z, 40 * i, () => bay(i)))
 }
 const bayHead = [
-  { w: 0.72, h: 0.66, y: 1.0 },
-  { w: 0.7, h: 0.62, y: 0.96 },
-  { w: 0.74, h: 0.68, y: 1.0 },
-  { w: 0.72, h: 0.66, y: 1.02 },
+  { w: 0.58, h: 0.52, y: 1.05 },
+  { w: 0.56, h: 0.5, y: 1.02 },
+  { w: 0.6, h: 0.54, y: 1.05 },
+  { w: 0.58, h: 0.52, y: 1.07 },
 ]
 function bay(i: number) {
   const { w, h, y } = bayHead[i]
@@ -640,7 +640,7 @@ function terraceSeats(f: Form) {
     })
 }
 function tub(f: Form, x: number, z: number, i: number) {
-  const [r, h] = [0.24, 0.27]
+  const [r, h] = [0.165, 0.19]
   const n = 14
   for (let k = 0; k < n; k++) {
     const [a, b] = [k, k + 1].map((e) => (e / n) * 2 * Math.PI)

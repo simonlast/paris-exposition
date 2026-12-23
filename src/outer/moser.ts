@@ -391,7 +391,7 @@ function vessel(f: Form) {
 }
 // Slats on two frames whose posts end in a flat arm.
 function bench(f: Form) {
-  const red = 0x7e5040
+  const red = 0x6b4a3d
   const half = 1.02
   for (const e of [-1, 1]) {
     f.use('wood', red, f.vary(0.05))
@@ -470,7 +470,7 @@ function trails(x: number, z: number, seed: number) {
   const lip = jar.high
   grow('flowerTrail', Array.from({ length: n }, (_, i) => {
     const a = (i / n) * 2 * Math.PI + 0.3 * r()
-    return { x: x + 0.25 * Math.sin(a), y: lip - 0.01, z: z + 0.25 * Math.cos(a), size: 0.85 + 0.55 * r(), height: 0.85 + 0.75 * r(), turn: a, colour: [0xe6b64a, 0xecc566, 0xdba43a][i % 3] }
+    return { x: x + 0.25 * Math.sin(a), y: lip - 0.01, z: z + 0.25 * Math.cos(a), size: 0.85 + 0.55 * r(), height: i % 3 ? 0.8 + 0.6 * r() : 1.7 + 0.6 * r(), turn: a, colour: [0xe6b64a, 0xecc566, 0xdba43a][i % 3] }
   }))
   // The heap over the mouth.
   grow('flowerTrail', Array.from({ length: 12 }, (_, i) => {

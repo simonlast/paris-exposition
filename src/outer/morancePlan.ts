@@ -141,7 +141,7 @@ export function fromClub(u: number, v: number): Point {
 }
 export function moranceHit(x: number, z: number, pad: number) {
   const disc = ([a, b]: Point, r: number) => Math.hypot(x - a, z - b) < r + pad
-  if (tubs.some((p) => disc(p, 0.24)) || disc([chair.x, chair.z], 0.24) || disc([basin.x, basin.z], basin.r)) return true
+  if (tubs.some((p) => disc(p, 0.17)) || disc([chair.x, chair.z], 0.24) || disc([basin.x, basin.z], basin.r)) return true
   if (lamps.some((p) => disc(p, 0.3)) || cafe.tables.some((p) => disc(p, 0.3)) || cafe.chairs.some(([a, b]) => disc([a, b], 0.2)) || shrubs.some(([a, b, r]) => disc([a, b], 0.7 * r))) return true
   if (pergola.flat().some((p) => disc(p, 0.14)) || posts.some((p) => disc(p, 0.12))) return true
   if (away(trough.a, trough.b, x, z) < trough.w / 2 + pad) return true

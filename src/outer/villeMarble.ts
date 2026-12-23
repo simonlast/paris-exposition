@@ -163,7 +163,7 @@ function wall(f: Form, a: readonly [number, number], b: readonly [number, number
 const loop = (l: number, r: number, b: number, t: number) => [[[l, b], [r, b]], [[r, b], [r, t]], [[r, t], [l, t]], [[l, t], [l, b]]] as [P, P][]
 function bed(f: Form) {
   const { left, right, back, front, z, cages } = parterre
-  const pale = [0xc9c0aa, 0xc0b69f, 0xd2cab6]
+  const pale = [0xcdc7b8, 0xc5bfae, 0xd6d1c4]
   for (const [a, b] of loop(left, right, back, front)) wall(f, a as [number, number], b as [number, number], 0.07, 0.06, pale)
   for (const [a, b] of loop(inner.left, inner.right, inner.back, inner.front)) wall(f, a as [number, number], b as [number, number], 0.2, 0.1, pale)
   for (const [k, x] of cages.entries()) {
@@ -210,7 +210,7 @@ function cage(f: Form) {
         const q = h * Math.SQRT2
         const line: P[] = Array.from({ length: 15 }, (_, i) => {
           const t = i / 14
-          return [q * (1 - t) - 0.04 * (1 - t), rim + 0.06 + 0.42 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) ** 1.25]
+          return [q * (1 - t) - 0.04 * (1 - t), rim + 0.06 + 0.36 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) ** 1.25]
         })
         for (let i = 0; i < 14; i++) {
           const [[x, y], [X, Y]] = [line[i], line[i + 1]]
@@ -227,7 +227,7 @@ function cage(f: Form) {
       dome(f, h, rim)
     })
   f.use('metal', gold, 1.08)
-  f.lathe(0, 0, [[rim + 0.46, 0.05], [rim + 0.51, 0.055], [rim + 0.53, 0.03], [rim + 0.56, 0.058], [rim + 0.6, 0.072], [rim + 0.65, 0.066], [rim + 0.69, 0.035], [rim + 0.7, 0]], 20)
+  f.lathe(0, 0, [[rim + 0.40, 0.05], [rim + 0.45, 0.055], [rim + 0.47, 0.03], [rim + 0.50, 0.058], [rim + 0.54, 0.072], [rim + 0.59, 0.066], [rim + 0.63, 0.035], [rim + 0.64, 0]], 20)
 }
 // Woven wire: slanting threads both ways, thin flat strips so that they stay light to draw.
 function mesh(f: Form, half: number, low: number, high: number, z: number) {
@@ -247,7 +247,7 @@ function mesh(f: Form, half: number, low: number, high: number, z: number) {
 // Wire over one quarter of the roof.
 function dome(f: Form, h: number, rim: number) {
   f.use('metal', 0x857650)
-  const rise = (t: number) => rim + 0.075 + 0.42 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) ** 1.25
+  const rise = (t: number) => rim + 0.075 + 0.36 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) ** 1.25
   const at = (u: number, t: number): XYZ => [u * h * (1 - t), rise(t), (h - 0.03) * (1 - t)]
   const strip_ = (a: XYZ, b: XYZ, o: XYZ) => {
     const m = (p: XYZ, s: number): XYZ => [p[0] + s * o[0], p[1] + s * o[1], p[2] + s * o[2]]
@@ -304,7 +304,7 @@ export function villeMarbleGarden() {
     grow('daisy', Array.from({ length: 46 }, (_, i) => {
       const a = (i / 46) * 2 * Math.PI + 0.1 * r()
       const q = (0.66 + 0.2 * r()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.7
-      return { x: x + q * Math.cos(a), y: 0.09, z: z + q * Math.sin(a), size: 0.95 + 0.3 * r(), height: 0.95 + 0.3 * r(), turn: 6.3 * r() }
+      return { x: x + q * Math.cos(a), y: 0.09, z: z + q * Math.sin(a), size: 0.8 + 0.25 * r(), height: 0.6 + 0.25 * r(), turn: 6.3 * r() }
     }))
     const dark: Parameters<typeof grow>[1] = []
     for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) if (Math.max(Math.abs(i), Math.abs(j)) > 3 || r() < 0.3) dark.push({ x: x + 0.21 * i + 0.08 * (r() - 0.5), y: 0.09, z: z + 0.21 * j + 0.08 * (r() - 0.5), size: 0.62 + 0.2 * r(), height: 0.5 + 0.2 * r(), turn: 6.3 * r() })
@@ -316,17 +316,17 @@ export function villeMarbleGarden() {
       for (const s of [-1, 1]) {
         const [a, b] = s < 0 ? [inner.back, z - square] : [z + square, inner.front]
         const red = (k + (e > 0 ? 1 : 0) + (s > 0 ? 1 : 0)) % 2 === 0
-        heap(red ? 'bloodleaf' : 'lowLeaves', (from + to) / 2, (a + b) / 2, to - from - 0.16, b - a - 0.16, { y: 0.09, tall: red ? 0.8 : 1.3, step: 0.17, dome: 0.1, power: 12, lean: 0.2 })
+        heap(red ? 'bloodleaf' : 'lowLeaves', (from + to) / 2, (a + b) / 2, to - from - 0.16, b - a - 0.16, { y: 0.09, tall: red ? 0.55 : 0.8, step: 0.17, dome: 0.1, power: 12, lean: 0.2 })
         if (!red) heap('marigold', (from + to) / 2, (a + b) / 2, to - from - 0.3, b - a - 0.2, { y: 0.09, tall: 0.62, step: 0.34, dome: 0, power: 12, lean: 0.2, colours: [0xd9a63c, 0xe2b95a] })
       }
   }
   // Small plants between the outer kerb and the flags.
-  for (const zz of [back + 0.17, front - 0.17]) heap('edging', (left + right) / 2, zz, right - left - 0.2, 0.2, { y: 0.03, tall: 0.75, step: 0.16, dome: 0.05, power: 20, lean: 0.2 })
-  for (const x of [left + 0.17, right - 0.17]) heap('edging', x, z, 0.2, front - back - 0.4, { y: 0.03, tall: 0.75, step: 0.16, dome: 0.05, power: 20, lean: 0.2 })
+  for (const zz of [back + 0.17, front - 0.17]) heap('edging', (left + right) / 2, zz, right - left - 0.2, 0.2, { y: 0.03, tall: 0.42, size: 0.6, step: 0.19, dome: 0.05, power: 20, lean: 0.2 })
+  for (const x of [left + 0.17, right - 0.17]) heap('edging', x, z, 0.2, front - back - 0.4, { y: 0.03, tall: 0.42, size: 0.6, step: 0.19, dome: 0.05, power: 20, lean: 0.2 })
   // South side: red leaves, silver, lawn and hedge.
   const s = strip
   const [mid, long] = [(s.left + s.right) / 2, s.right - s.left]
-  heap('bloodleaf', mid, s.border + 0.05, long, 0.24, { y: 0.02, tall: 0.75, step: 0.15, dome: 0.1, power: 20, lean: 0.3, colours: wine.map(() => 0xffffff) })
+  heap('bloodleaf', mid, s.border + 0.05, long, 0.24, { y: 0.02, tall: 0.5, step: 0.15, dome: 0.1, power: 20, lean: 0.3, colours: wine.map(() => 0xffffff) })
   heap('silver', mid, s.border + 0.26, long, 0.18, { y: 0.02, tall: 0.62, step: 0.12, dome: 0.1, power: 20, lean: 0.3 })
   grassPlot('ville-strip', [[s.left, s.lawn + 0.08], [s.right, s.lawn + 0.08], [s.right, s.hedge + 0.1], [s.left, s.hedge + 0.1]], () => 0.045)
   for (let x = s.left; x < s.right - 1; x += 6.15) hedge(x + 3.05, (s.hedge + s.end) / 2, 6.1, s.end - s.hedge, 0.52)

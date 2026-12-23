@@ -102,7 +102,7 @@ export function roundleaf(w: Weave) {
     const top = path[path.length - 1]
     const out = V(Math.cos(a), 0, Math.sin(a))
     const face = V(Math.cos(a) * 0.55 + w.jit(0.45), 0.85, Math.sin(a) * 0.55 + w.jit(0.45)).normalize()
-    w.disc(top, out.clone().addScaledVector(face, -out.dot(face)).normalize(), face, 0.026 + 0.075 * tall + 0.016 * w.rnd(), mix(deep, pale, 0.25 + 0.75 * w.rnd()), 0.35 + 0.65 * smooth(tall * 1.8), 0.35, { rim: 15, cup: -0.12 + w.jit(0.24), kind: Kind.palmate, cut: 0.06, whole: true })
+    w.disc(top, out.clone().addScaledVector(face, -out.dot(face)).normalize(), face, 0.026 + 0.075 * tall + 0.016 * w.rnd(), mix(deep, pale, 0.25 + 0.75 * w.rnd()), 0.35 + 0.65 * smooth(tall * 1.8), 0.35, { rim: 15, lobes: 4, cup: -0.34 + w.jit(0.44), kind: Kind.palmate, cut: 0.08 })
   }
   for (let i = 0; i < 6; i++) {
     w.part(2, i)
