@@ -39,7 +39,7 @@ import {
 import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
-import { parisLight } from './parisLight'
+import { greyDay, parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
@@ -231,7 +231,7 @@ export async function world(
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
-  let [prepareRest]: [(() => void) | undefined, unknown] = await ready
+  let [prepareRest]: [(() => Promise<void>) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
@@ -255,6 +255,8 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
+  // Whether shaders and pictures of the rest of the fair are still on their way.
+  let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
@@ -333,18 +335,32 @@ export async function world(
       // Restore walk lighting before a surface can appear in a mirror.
       if (!lens && previousLight) restoreLight?.()
       previousLight = light
-      const lighting = parisLight(light)
+      const lighting = parisLight(light, lens?.ev !== undefined)
       if (reverse && !lens) lighting.sun.z *= -1
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
       sky.held.value = lens ? 0.74 : 1
       // The bounce was traced for the walking sun. For a photograph keep
-      // its colour and scale the total light reaching level ground.
-      const share = (l: typeof lighting) => 1.35 * l.sun.y * l.strength + 1.6 * l.sky
+      // its colour and scale the total light reaching the ground, or the ground and
+      // the walls together: a low sun leaves the ground dim and lights the fronts.
+      const share = (l: typeof lighting, y: number) => 1.35 * y * l.strength + 1.6 * l.sky
+      const both = (l: typeof lighting) => (l.sun.y + 0.45 * Math.hypot(l.sun.x, l.sun.z)) / 1.6
+      const gain = Math.max(
+        share(lighting, lighting.sun.y) / share(walkLight, walkLight.sun.y),
+        share(lighting, both(lighting)) / share(walkLight, both(walkLight)),
+      )
+      // A sun from another side strikes the walls and paving that the picture is about,
+      // where the traced one left them in shade. Exact light in such views gave about
+      // half as much again. A plate with an `ev` of its own was judged without it.
+      const aside = lighting.sun.angleTo(walkLight.sun) * T.MathUtils.RAD2DEG
+      const turned =
+        lighting.bounce === 1 && lens?.ev === undefined
+          ? 1 + 0.5 * T.MathUtils.smoothstep(aside, 12, 32)
+          : lighting.bounce
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
-        (lighting.bounce * share(lighting)) / share(walkLight),
+        turned * gain,
         0,
         1,
       )
@@ -406,6 +422,7 @@ export async function world(
         frustum,
         light,
         still: !!lens,
+        opening: arriving,
         hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
       }
       unsharp = reflectWindows(update)
@@ -463,7 +480,7 @@ export async function world(
       scene,
       camera,
       1,
-      lens?.ev,
+      lens && (lens.ev ?? greyDay(lens.id)),
       !lens,
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
@@ -472,7 +489,14 @@ export async function world(
     riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
-    prepareRest?.()
+    if (prepareRest)
+      void prepareRest()
+        .catch((e) => console.warn(e))
+        .finally(() => {
+          arriving = false
+          // A still view is drawn once, so ask for its small mirrors.
+          window.dispatchEvent(new Event('picture'))
+        })
     prepareRest = undefined
     if (sendRest) void sendRest()
     sendRest = undefined

@@ -277,6 +277,8 @@ export type WindowUpdate = {
   light: string
   /** Draw every reflection afresh, as for a photograph. */
   still: boolean
+  /** The scene has just opened. Reflections in small, distant windows can wait. */
+  opening?: boolean
   hidden?: (box: T.Box3) => boolean
 }
 export function windowMirrors(sheets: Sheet[]) {
@@ -307,7 +309,7 @@ export function windowMirrors(sheets: Sheet[]) {
     for (const p of panes) spread(p.corners, fold, s.held, box)
     return Math.max(-box.min.x, -box.min.y, box.max.x, box.max.y) < 1
   }
-  return ({ renderer, scene, eye, frustum, light, still, hidden }: WindowUpdate) => {
+  return ({ renderer, scene, eye, frustum, light, still, opening, hidden }: WindowUpdate) => {
     frame++
     const { width, height } = renderer.domElement
     const from = v.setFromMatrixPosition(eye.matrixWorld).clone()
@@ -373,7 +375,7 @@ export function windowMirrors(sheets: Sheet[]) {
       .filter((j) => !j.must)
       .sort((a, b) => b.age * b.pixels ** 0.5 - a.age * a.pixels ** 0.5)
     const must = jobs.filter((j) => j.must)
-    const due = [...must, ...waiting.slice(0, must.length ? 1 : 2)]
+    const due = [...must, ...waiting.slice(0, opening ? 0 : must.length ? 1 : 2)]
     for (const { s, box, pixels, parts } of due) {
       behind(eye, s.normal, s.offset, mirror)
       // Between two windows of a row stands a wall. Skip what only it could show.
