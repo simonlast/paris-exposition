@@ -32,8 +32,15 @@ type Picture = {
   used: number
   set: Record<number, number>
   views: Map<string, GPUTextureView>
-  ids: Map<string, number>
+  /** How it was last read, by a usual sampler and by one that compares. */
+  reads: (Read | undefined)[]
 }
+/** A picture as a program sees it. Each has a number of its own. */
+type Read = { id: number; view: GPUTextureView; sampler: GPUSampler; type: string }
+/** What a program has bound for one choice of pictures. */
+type Bound = { how: string; howId: number; group: GPUBindGroup }
+/** Choices that begin with the same pictures share the way to them. */
+type Way = { next: Map<number, Way>; bound?: Bound }
 /** A way to the card itself, past WebGL. */
 export type Card = {
   device: GPUDevice
@@ -71,6 +78,17 @@ type Vertices = {
   version: number
   /** What an attribute without a buffer is worth for every point. */
   fixed: Map<number, readonly number[]>
+  /** What each program reads of it, by the program's number. */
+  feeds: Map<number, Feed>
+}
+type Feed = {
+  id: number
+  layout: (GPUVertexBufferLayout & { attributes: GPUVertexAttribute[] })[]
+  from: { gpu: GPUBuffer; offset: number; room?: Room; plain?: boolean }[]
+  cast: string[]
+  version: number
+  rooms: [Room, number][]
+  woven?: GPUBuffer
 }
 type Place = {
   stage: number
@@ -88,12 +106,17 @@ type Program = {
   about?: Reflection
   sources: string[]
   stages: Map<string, GPUShaderModule>
-  data: { f: Float32Array; i: Int32Array; dirty: boolean; at: number }[]
+  data: { f: Float32Array; i: Int32Array; b: Uint8Array; dirty: boolean }[]
+  /** Where its numbers are in the ring, and how much room they may take. */
+  at: Uint32Array
+  need: number
+  pictures?: { name: string; binding: number; type: string; kind: Kind; shadow: boolean }[]
   units: Map<string, number>
   active: { name: string; size: number; type: number }[]
   locations: Map<string, Location>
   points: number[]
-  groups: Map<string, GPUBindGroup>
+  ways: Way
+  bounds: number
   numbers?: GPUBindGroupLayout
   /** How many stages are still being translated. Until then nothing is drawn with it. */
   waits: number
@@ -299,7 +322,7 @@ export async function glOver(
       [C.TEXTURE_MAX_LOD]: 1000,
     },
     views: new Map(),
-    ids: new Map(),
+    reads: [],
   })
   const renderable = (f: GPUTextureFormat) =>
     !/snorm|rgb9/.test(f) && (f !== 'rg11b10ufloat' || has('rg11b10ufloat-renderable'))
@@ -317,7 +340,7 @@ export async function glOver(
     drop(p.gpu)
     Object.assign(p, { format, w, h, d, levels, samples })
     p.views.clear()
-    p.ids.clear()
+    p.reads = []
     p.id = ++ids
     p.gpu = device.createTexture({
       size: [Math.max(1, w), Math.max(1, h), Math.max(1, d)],
@@ -538,6 +561,7 @@ export async function glOver(
     id: ++ids,
     version: ++ids,
     fixed: new Map(),
+    feeds: new Map(),
     at: Array.from({ length: 16 }, () => ({
       on: false,
       size: 4,
@@ -639,16 +663,19 @@ export async function glOver(
     set = {}
     return pass
   }
-  // What the open pass was last told.
+  // What the open pass was last told. Lists are compared as such: they are always
+  // replaced and never changed.
   let set: {
+    target?: number
     pipeline?: GPURenderPipeline
-    view?: string
-    scissor?: string
+    view?: number[]
+    scissor?: number[]
     index?: string
-    vertex?: string[]
-    numbers?: string
+    vertex?: GPUBuffer[]
+    offsets?: number[]
+    numbers?: Program
     pictures?: GPUBindGroup
-    constant?: string
+    constant?: number[]
     stencil?: number
     listed?: boolean
   } = {}
@@ -821,8 +848,10 @@ export async function glOver(
     else arriving(p, Promise.all(made), arrive)
     p.data = reflection.loose.map(({ size }) => {
       const f = new Float32Array(size / 4)
-      return { f, i: new Int32Array(f.buffer), dirty: true, at: 0 }
+      return { f, i: new Int32Array(f.buffer), b: new Uint8Array(f.buffer), dirty: true }
     })
+    p.at = new Uint32Array(p.data.length)
+    p.need = p.data.reduce((n, d) => n + d.b.length + 256, 0)
     reflection.loose.forEach(({ list }, stage) => {
       for (const l of list) {
         let known = p.locations.get(l.name)
@@ -1039,22 +1068,15 @@ export async function glOver(
     ]
     feed.from = [...feed.from.filter(stays), { gpu, offset: 0 }]
   }
-  type Feed = {
-    layout: (GPUVertexBufferLayout & { attributes: GPUVertexAttribute[] })[]
-    from: { gpu: GPUBuffer; offset: number; room?: Room; plain?: boolean }[]
-    cast: string[]
-    key: string
-    version: number
-    rooms: [Room, number][]
-    woven?: GPUBuffer
-  }
-  const feeds = new Map<string, Feed>()
   function feedOf(p: Program, v: Vertices): Feed {
-    const name = p.id + ' ' + v.id
-    const known = feeds.get(name)
-    if (known?.version === v.version && known.rooms.every(([r, n]) => r.version === n)) return known
+    const known = v.feeds.get(p.id)
+    if (known?.version === v.version) {
+      let same = true
+      for (const [r, n] of known.rooms) same &&= r.version === n
+      if (same) return known
+    }
     drop(known?.woven)
-    const feed: Feed = { layout: [], from: [], cast: [], key: '', version: v.version, rooms: [] }
+    const feed: Feed = { id: 0, layout: [], from: [], cast: [], version: v.version, rooms: [] }
     const groups = new Map<string, number>()
     const blanks = new Map<GPUBuffer, number>()
     const add = (
@@ -1130,8 +1152,8 @@ export async function glOver(
     // Copies made by us depend on what is in the buffer, the rest only on the buffer.
     const own = feed.from.some((f) => !f.room && !f.plain)
     if (!own) feed.rooms = feed.rooms.map(([r]) => [r, r.version])
-    feed.key = JSON.stringify([feed.layout, feed.cast])
-    feeds.set(name, feed)
+    feed.id = numberOf(JSON.stringify([feed.layout, feed.cast]))
+    v.feeds.set(p.id, feed)
     return feed
   }
 
@@ -1176,6 +1198,21 @@ export async function glOver(
         [C.DECR_WRAP]: 'decrement-wrap',
       }) as Record<number, GPUStencilOperation>
     )[n]
+  // Long names are compared as numbers.
+  const named = new Map<string, number>()
+  const numberOf = (text: string) => {
+    let n = named.get(text)
+    if (!n) named.set(text, (n = named.size + 1))
+    return n
+  }
+  let stateId = 0
+  const everything: number[] = []
+  const colorsOf = (f: Frame) => {
+    const colors = targetsOf(f)
+    while (colors.length && !colors[colors.length - 1]) colors.pop()
+    return colors
+  }
+  const samplesOf = (f: Frame) => (f.color.find((c) => c) ?? f.depth)!.picture.samples
   const pipelines = new Map<string, GPURenderPipeline>()
   const layouts = new Map<string, { group: GPUBindGroupLayout; whole: GPUPipelineLayout }>()
   const blanks = new Map<string, Picture>()
@@ -1202,35 +1239,86 @@ export async function glOver(
     }
     return p
   }
-  const sampled = (p: Picture, type: string): [GPUTextureView, number, string] => {
-    const shadow = type.endsWith('Shadow')
+  const typeOf = (format: GPUTextureFormat, shadow: boolean) =>
+    shadow
+      ? 'depth'
+      : /uint/.test(format)
+        ? 'uint'
+        : /sint/.test(format)
+          ? 'sint'
+          : isDepth(format) || (/32float/.test(format) && !has('float32-filterable'))
+            ? 'unfilterable-float'
+            : 'float'
+  function readOf(p: Picture, shadow: boolean): Read {
+    const known = p.reads[+shadow]
+    if (known) return known
     const base = Math.min(p.set[C.TEXTURE_BASE_LEVEL], p.levels - 1),
       last = Math.min(p.set[C.TEXTURE_MAX_LEVEL], p.levels - 1)
     const key = `${base} ${last}`
-    let v = p.views.get(key),
-      id = p.ids.get(key)
-    if (!v) {
-      v = p.gpu!.createView({
+    let view = p.views.get(key)
+    if (!view) {
+      view = p.gpu!.createView({
         dimension: p.kind,
         baseMipLevel: base,
         mipLevelCount: Math.max(1, last - base + 1),
         aspect: isDepth(p.format) ? 'depth-only' : 'all',
       })
-      p.views.set(key, v)
-      p.ids.set(key, (id = ++ids))
+      p.views.set(key, view)
     }
-    const how = shadow
-      ? 'depth'
-      : /uint/.test(p.format)
-        ? 'uint'
-        : /sint/.test(p.format)
-          ? 'sint'
-          : isDepth(p.format) || (/32float/.test(p.format) && !has('float32-filterable'))
-            ? 'unfilterable-float'
-            : 'float'
-    return [v, id!, how]
+    const type = typeOf(p.format, shadow)
+    const { gpu: sampler } = samplerOf(p, shadow, type !== 'float' && type !== 'depth')
+    return (p.reads[+shadow] = { id: ++ids, view, sampler, type })
   }
-  let feed: Feed, pipeline: GPURenderPipeline, pipelineKey: string
+  // The pictures of a program that are bound at present.
+  function boundOf(p: Program): Bound {
+    p.pictures ??= p.about!.pictures.map(({ name, binding, type }) => ({
+      name,
+      binding,
+      type,
+      kind: kindOfSampler(type),
+      shadow: type.endsWith('Shadow'),
+    }))
+    let way = p.ways
+    for (const { name, type, kind, shadow } of p.pictures) {
+      let t = units[p.units.get(name)!][kind]
+      if (!t?.gpu || (shadow && !isDepth(t.format)) || type.startsWith('u') !== /uint/.test(t.format))
+        t = blankOf(kind, type)
+      t.used = epoch
+      for (const w of cleared)
+        if (w.clear && (w.depth?.picture === t || w.color.some((c) => c?.picture === t))) openPass(w)
+      const { id } = readOf(t, shadow)
+      let next = way.next.get(id)
+      if (!next) way.next.set(id, (next = { next: new Map() }))
+      way = next
+    }
+    if (way.bound) return way.bound
+    if (++p.bounds > 4000) {
+      p.bounds = 0
+      p.ways = { next: new Map() }
+    }
+    const reads = p.pictures.map(({ name, type, kind, shadow }) => {
+      const t = units[p.units.get(name)!][kind]
+      const fits =
+        t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
+      return readOf(fits ? t : blankOf(kind, type), shadow)
+    })
+    const how = reads.map((r) => r.type + ',').join('')
+    count.groups++
+    return (way.bound = {
+      how,
+      howId: numberOf(how),
+      group: device.createBindGroup({
+        layout: layoutOf(p, how).group,
+        entries: p.pictures.flatMap(({ binding }, i) => [
+          { binding, resource: reads[i].view },
+          { binding: binding + 1, resource: reads[i].sampler },
+        ]),
+      }),
+    })
+  }
+  let feed: Feed, pipeline: GPURenderPipeline | undefined
+  // What the pipeline was made for: program, mode, pictures, state, vertices and target.
+  let pipelineOfWhat = [0, 0, 0, 0, 0, 0]
 
   function ready(mode: number) {
     const p = s.program!
@@ -1238,76 +1326,73 @@ export async function glOver(
     if (p.failed || !p.about || p.waits) return
     // Pictures first, as what they are decides the layout.
     const { about } = p
-    const entries: GPUBindGroupEntry[] = []
-    let how = '',
-      which = ''
-    for (const x of about.pictures) {
-      const kind = kindOfSampler(x.type)
-      let t = units[p.units.get(x.name)!][kind]
-      const shadow = x.type.endsWith('Shadow')
-      if (!t?.gpu || (shadow && !isDepth(t.format)) || /^u/.test(x.type) !== /uint/.test(t.format))
-        t = blankOf(kind, x.type)
-      const [view, id, type] = sampled(t, x.type)
-      const sampler = samplerOf(t, shadow, type !== 'float' && type !== 'depth')
-      how += type + ','
-      which += id + ' ' + sampler.id + ','
-      t.used = epoch
-      entries.push(
-        { binding: x.binding, resource: view },
-        { binding: x.binding + 1, resource: sampler.gpu },
-      )
-      for (const w of cleared)
-        if (w.clear && [...w.color, w.depth].some((c) => c?.picture === t)) openPass(w)
-    }
+    const bound = boundOf(p)
     feed = feedOf(p, s.vertices)
     if (feed.layout.length > device.limits.maxVertexBuffers) {
       once(`${feed.layout.length} buffers for one draw`)
       return
     }
     // Numbers. When the room for them is full, what is there goes to the card first.
-    let need = 0
-    for (const d of p.data) need += d.f.byteLength + 256
-    if (ringAt + need > ringSize) submit()
+    if (ringAt + p.need > ringSize) submit()
     const pass = openPass(f)
-    for (const d of p.data)
-      if (d.dirty) {
-        d.at = room(d.f.byteLength)
-        ring.set(new Uint8Array(d.f.buffer), d.at)
-        d.dirty = false
-      }
-    const colors = targetsOf(f)
-    while (colors.length && !colors[colors.length - 1]) colors.pop()
+    let moved = false
+    for (let i = 0; i < p.data.length; i++) {
+      const d = p.data[i]
+      if (!d.dirty) continue
+      p.at[i] = room(d.b.length)
+      ring.set(d.b, p.at[i])
+      d.dirty = false
+      moved = true
+    }
     if (changed) {
-      stateKey = JSON.stringify([
-        on.has(C.CULL_FACE) && s.cull,
-        s.front,
-        on.has(C.DEPTH_TEST) && [s.depthMask, s.depthFunc],
-        on.has(C.BLEND) && [s.blend, s.equation],
-        s.mask,
-        on.has(C.POLYGON_OFFSET_FILL) && s.offset,
-        on.has(C.STENCIL_TEST) && [s.stencilFunc[0], s.stencilFunc[2], s.stencilOp, s.stencilMask],
-        on.has(C.SAMPLE_ALPHA_TO_COVERAGE),
-      ])
+      stateId = numberOf(
+        [
+          'state',
+          on.has(C.CULL_FACE) && s.cull,
+          s.front,
+          on.has(C.DEPTH_TEST) && `${s.depthMask} ${s.depthFunc}`,
+          on.has(C.BLEND) && `${s.blend} ${s.equation}`,
+          s.mask,
+          on.has(C.POLYGON_OFFSET_FILL) && `${s.offset}`,
+          on.has(C.STENCIL_TEST) &&
+            `${s.stencilFunc[0]} ${s.stencilFunc[2]} ${s.stencilOp} ${s.stencilMask}`,
+          on.has(C.SAMPLE_ALPHA_TO_COVERAGE),
+        ].join('|'),
+      )
       changed = false
     }
-    const samples = (f.color.find((c) => c) ?? f.depth)!.picture.samples
-    const key = `${p.id}|${mode}|${how}|${stateKey}|${feed.key}|${samples}|${f.depth?.picture.format}|${colors.map((c) => c?.picture.format)}`
-    if (key !== pipelineKey || !pipeline) {
+    if (set.target === undefined) {
+      const colors = colorsOf(f)
+      set.target = numberOf(
+        `target ${samplesOf(f)} ${f.depth?.picture.format} ${colors.map((c) => c?.picture.format)}`,
+      )
+    }
+    const was = pipelineOfWhat
+    if (
+      !pipeline ||
+      was[0] !== p.id ||
+      was[1] !== mode ||
+      was[2] !== bound.howId ||
+      was[3] !== stateId ||
+      was[4] !== feed.id ||
+      was[5] !== set.target
+    ) {
+      const what = [p.id, mode, bound.howId, stateId, feed.id, set.target],
+        key = what.join(' ')
       let made = pipelines.get(key)
       if (!made) {
-        made = pipelineOf(p, mode, how, colors, f, samples)
+        made = pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f))
         if (!made) return
         pipelines.set(key, made)
       }
       pipeline = made
-      pipelineKey = key
+      pipelineOfWhat = what
     }
     if (set.pipeline !== pipeline) pass.setPipeline((set.pipeline = pipeline))
     if (!set.listed) {
       pass.setBindGroup(2, listGroup, [0])
       set.listed = true
     }
-    const layout = layouts.get(p.id + how)!
     p.loose ??= about.blocks.length
       ? undefined
       : device.createBindGroup({
@@ -1336,52 +1421,40 @@ export async function glOver(
           }),
         ],
       })
-    const numbers = p.id + ' ' + p.data.map((d) => d.at)
-    if (set.numbers !== numbers || about.blocks.length) {
-      pass.setBindGroup(
-        0,
-        loose,
-        p.data.map((d) => d.at),
-      )
-      set.numbers = numbers
+    if (moved || set.numbers !== p || about.blocks.length) {
+      pass.setBindGroup(0, loose, p.at, 0, p.at.length)
+      set.numbers = p
     }
-    let group = p.groups.get(how + which)
-    if (!group) {
-      if (p.groups.size > 4000) p.groups.clear()
-      p.groups.set(how + which, (group = device.createBindGroup({ layout: layout.group, entries })))
-      count.groups++
-    }
-    if (set.pictures !== group) pass.setBindGroup(1, (set.pictures = group))
-    set.vertex ??= []
-    feed.from.forEach(({ gpu, offset, room: r }, i) => {
+    if (set.pictures !== bound.group) pass.setBindGroup(1, (set.pictures = bound.group))
+    const vertex = (set.vertex ??= []),
+      offsets = (set.offsets ??= [])
+    for (let i = 0; i < feed.from.length; i++) {
+      const { gpu, offset, room: r } = feed.from[i]
       if (r) r.used = epoch
-      const key = (r?.id ?? 'own' + feed.key.length + i + (gpu as Any).label) + ' ' + offset
-      if (r && set.vertex![i] === key) return
+      if (vertex[i] === gpu && offsets[i] === offset) continue
       pass.setVertexBuffer(i, gpu, offset)
-      set.vertex![i] = key
-    })
-    const size = sizeOf(f),
-      view = s.viewport.join()
-    if (set.view !== view) {
+      vertex[i] = gpu
+      offsets[i] = offset
+    }
+    if (set.view !== s.viewport) {
       const [x, y, w, h] = s.viewport
       pass.setViewport(x, y, w, h, 0, 1)
-      set.view = view
+      set.view = s.viewport
     }
-    const box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, size) : [0, 0, ...size]
-    if (set.scissor !== box.join()) {
+    const scissor = on.has(C.SCISSOR_TEST) ? s.scissor : everything
+    if (set.scissor !== scissor) {
+      const size = sizeOf(f),
+        box = scissor === everything ? [0, 0, ...size] : boxIn(scissor, size)
       pass.setScissorRect(box[0], box[1], box[2], box[3])
-      set.scissor = box.join()
+      set.scissor = scissor
     }
-    if (on.has(C.BLEND) && set.constant !== s.constant.join()) {
-      pass.setBlendConstant(s.constant as Any)
-      set.constant = s.constant.join()
-    }
+    if (on.has(C.BLEND) && set.constant !== s.constant)
+      pass.setBlendConstant((set.constant = s.constant) as Any)
     if (on.has(C.STENCIL_TEST) && set.stencil !== s.stencilFunc[1])
       pass.setStencilReference((set.stencil = s.stencilFunc[1]))
     count.draws++
     return pass
   }
-  let stateKey = ''
   // Numbers from nought on, one for each draw of a list.
   const listMost = 65536
   const listed = device.createBuffer({
@@ -1427,19 +1500,11 @@ export async function glOver(
     }
     if (own) p.setBindGroup(2, listGroup, [0])
   }
-  function pipelineOf(
-    p: Program,
-    mode: number,
-    how: string,
-    colors: (Side | undefined)[],
-    f: Frame,
-    samples: number,
-  ) {
-    count.pipelines++
+  function layoutOf(p: Program, how: string) {
     const about = p.about!
-    const types = how.split(',')
     let layout = layouts.get(p.id + how)
     if (!layout) {
+      const types = how.split(',')
       const group = device.createBindGroupLayout({
         entries: about.pictures.flatMap((x, i): GPUBindGroupLayoutEntry[] => [
           {
@@ -1470,6 +1535,18 @@ export async function glOver(
       }
       layouts.set(p.id + how, layout)
     }
+    return layout
+  }
+  function pipelineOf(
+    p: Program,
+    mode: number,
+    how: string,
+    colors: (Side | undefined)[],
+    f: Frame,
+    samples: number,
+  ) {
+    count.pipelines++
+    const layout = layoutOf(p, how)
     const deep = on.has(C.DEPTH_TEST),
       topology = (
         {
@@ -1987,6 +2064,11 @@ export async function glOver(
       changed = true
     }
   const none = () => {}
+  const turn = (p: Picture, k: number, v: number) => {
+    if (p.set[k] === v) return
+    p.set[k] = v
+    p.reads = []
+  }
 
   const gl: Any = {
     ...C,
@@ -2098,12 +2180,9 @@ export async function glOver(
 
     createVertexArray: newVertices,
     deleteVertexArray(v: Vertices | null) {
-      if (v)
-        for (const k of feeds.keys())
-          if (k.endsWith(' ' + v.id)) {
-            drop(feeds.get(k)?.woven)
-            feeds.delete(k)
-          }
+      if (!v) return
+      for (const { woven } of v.feeds.values()) drop(woven)
+      v.feeds.clear()
     },
     bindVertexArray: (v: Vertices | null) => void (s.vertices = v ?? plainVertices),
     enableVertexAttribArray(i: number) {
@@ -2148,7 +2227,10 @@ export async function glOver(
         active: [],
         locations: new Map(),
         points: [],
-        groups: new Map(),
+        ways: { next: new Map() },
+        bounds: 0,
+        at: new Uint32Array(),
+        need: 0,
         waits: 0,
       }
       programs.add(p)
@@ -2207,8 +2289,8 @@ export async function glOver(
       if (p) p.kind ??= kind
       units[s.unit][kind] = p ?? undefined
     },
-    texParameteri: (t: number, k: number, v: number) => void (boundTo(t)!.set[k] = v),
-    texParameterf: (t: number, k: number, v: number) => void (boundTo(t)!.set[k] = v),
+    texParameteri: (t: number, k: number, v: number) => turn(boundTo(t)!, k, v),
+    texParameterf: (t: number, k: number, v: number) => turn(boundTo(t)!, k, v),
     getTexParameter: (t: number, k: number) => boundTo(t)!.set[k] ?? (k === 0x84fe ? 1 : null),
     generateMipmap(t: number) {
       rest()
