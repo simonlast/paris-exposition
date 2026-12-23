@@ -480,10 +480,10 @@ const paint = `
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.048,.085,.028), young=vec3(.098,.152,.055);
+  vec3 old=vec3(.051,.085,.025), young=vec3(.104,.152,.049);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Conifers are darker and bluer, with fresh ends.
-  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.6,.86),vec3(.9,.95,.9),smoothstep(.35,1.,vLeaf.w)),evergreen);
+  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.6,.62,.76),vec3(.95,.93,.88),smoothstep(.35,1.,vLeaf.w)),evergreen);
   // Some trees are bluer and darker, others already yellowing.
   diffuseColor.rgb*=mix(vec3(.8,.88,.98),vec3(1.1,1.04,.92),vFar.y);
   // Each half of a leaflet slopes away from the midrib and takes the light
@@ -553,13 +553,13 @@ const light = `
     vec3 passing=diffuseColor.rgb*vec3(1.13,1.24,.54)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.1+.06+.45*glow*behind);
   #endif
-  vec3 green=mix(vec3(.82,1.03,.67),vec3(1.),smoothstep(0.,.7,open));
+  vec3 green=mix(vec3(.87,1.,.7),vec3(1.),smoothstep(0.,.7,open));
   // In the shade a leaf takes its light from the gap it faces, and its foot
   // lies under the next leaf, so that no two layers are of one green.
   float upward=(vec4(normal,0.)*viewMatrix).y;
   float apart=mix(.5,1.45,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
   // A leaf lets through nearly as much of the sky behind it as it sends back.
-  reflectedLight.indirectDiffuse*=1.8*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
+  reflectedLight.indirectDiffuse*=1.5*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.

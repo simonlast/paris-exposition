@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { sunAt } from './renderer/sky.ts'
 
 // The bridge axis faces 4 degrees east of true north. See research/README.md.
@@ -8,7 +9,8 @@ function paris(day: number, hour: number) {
 }
 const june18 = 169,
   october12 = 285
-export function parisLight(id: string) {
+// `held` keeps the soft light of a plate that was judged with an `ev` of its own.
+export function parisLight(id: string, held = false) {
   const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1 } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
@@ -18,14 +20,35 @@ export function parisLight(id: string) {
   // tables). The sky used to give twice its part, and every shade looked lit from within. Thin
   // cloud scatters more.
   const share = 0.57 + 0.25 * haze
+  const open = sky * (1 + 0.48 * haze) * share,
+    around = environment * share
+  // Under a veiled sky the shade is filled: facing the sun, a wall gets six times what
+  // the clear sky gives it, about three times at half haze and once under a grey sky. The
+  // strengths below were chosen while the sky was twice as bright and fall short of that.
+  const most = Math.max(0.6, 5.8 * (1 - haze) ** 0.9)
+  const now = (0.82 * strength * lift) / (open + around)
+  const veil = T.MathUtils.smoothstep(haze, 0, 0.3)
+  // Every plate judged in the new light had its shade a stop too dark or more.
+  const fill = 1 + veil * (T.MathUtils.clamp(now / most, held ? 1 : 1.6, 3) - 1)
   return {
     sun,
     haze,
     strength: strength * lift,
-    sky: sky * (1 + 0.48 * haze) * share,
-    environment: environment * share,
+    sky: open * fill,
+    environment: around * fill,
     bounce,
   }
+}
+// Stops that a photographer opens up under a thin or grey sky, so that a pale wall
+// comes out as pale as on a clear day. Nothing makes up for the dusk. A plate with an
+// exposure of its own, `ev`, keeps that.
+export function greyDay(id: string) {
+  const { haze, strength, sky } = parisLight(id)
+  if (strength < 1) return 0
+  const veiled = Math.min(1, Math.max(0, (haze - 0.2) / 0.3))
+  const clear = 4.6,
+    wall = 0.7 * strength + sky
+  return veiled * Math.min(1.1, Math.max(0, Math.log2(clear / wall)))
 }
 
 // A clouded sky carries a larger share of the light.
@@ -227,7 +250,7 @@ function exposure(id: string): {
     // The same day, a little earlier. The shadow of the eaves ends 0.7 m down the
     // creeper, so the sun stood well before the front. The porch lies in shade.
     case 'A48013':
-      return { sun: paris(258, 10.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
+      return { sun: paris(258, 10.2), haze: 0.4, strength: 4.4, sky: 1.4, environment: 1.1 }
     // Inside the hall, where the long exposure opened up the shade.
     case 'A47908':
       return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 7, environment: 4 }
@@ -482,6 +505,7 @@ function exposure(id: string): {
     case 'A47165S':
     case 'A47169S':
     case 'A47170':
+    case 'A46179S':
     case 'A47171':
     case 'A47172':
     case 'A47125S':
