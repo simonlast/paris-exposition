@@ -6,10 +6,7 @@ declare const __PIECES__: boolean
 // While the old way is still there, a browser without WebGPU gets it too.
 const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search)
 const usual =
-  typeof document !== 'undefined' &&
-  typeof __PIECES__ !== 'undefined' &&
-  __PIECES__ &&
-  !!navigator.gpu
+  typeof document !== 'undefined' && typeof __PIECES__ !== 'undefined' && __PIECES__ && !!navigator.gpu
 
 /** "new" cuts what the site lacks while people walk, "ready" before the first view. */
 export const core =
