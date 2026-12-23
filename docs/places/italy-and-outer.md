@@ -2,7 +2,7 @@
 
 What to take next, with the Porte d'Honneur, Tourisme and Britain, is in [the record](../../critique/views/italy-and-the-outer-pavilions.md).
 
-The Italy thread also owns the main gate. Tourisme, Britain, Alsace, Bretagne, Berry-Nivernais, the CGE tower, the Soviet and the Spanish pavilion belong to "Build the missing pavilions".
+The main gate is kept by the thread for the outline and gates since 23 December 2026. Tourisme, Britain, Alsace, Bretagne, Berry-Nivernais, the CGE tower, the Soviet and the Spanish pavilion belong to "Build the missing pavilions".
 
 ## Main gate (plot H)
 
@@ -14,6 +14,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
+- The gate is a matt, neutral pale grey: on A46137S and A47920 it has the colour of the sky, beside a brown palace. No source names its paint, and the plates show no metal shine. Do not warm it. Floors of slots and grooves are drawn apart, darker (`floors` in `src/honour/shape.ts`), because the traced light is too coarse for them. What still gives the entrance away: `finds/entrance-realism.md` in the project files.
 - The carvings are by Navarre: craftsmen, then men hauling and women with bundles, then seven figures. How they were read from the plates is in `tools/honour/panels.sh`.
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
 - The ground behind the gate is in the next section. The lamp and seated group seen from `pc-esplanade-gate` are the tall lamp at the end of the taxi bay and Convers' or Ferrary's group beside the steps.

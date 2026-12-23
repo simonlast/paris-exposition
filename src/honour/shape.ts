@@ -4,6 +4,12 @@ import { Mold } from '../geometry/mold.ts'
 // Flat faces and turned frames on top of the smooth Mold. Vertices are shared
 // only inside one strip, so an edge between two strips stays sharp.
 export class Shape extends Mold {
+  // Draw only the floors of slots and grooves, which lie in shade that the traced light is
+  // too coarse for: a few centimetres deep, and dark lines in A46137S.
+  constructor(private floors = false) {
+    super()
+  }
+  private floor = false
   private frame = { x: 0, y: 0, z: 0, c: 1, s: 0 }
   // Stand at a point, facing `turn` degrees clockwise from +z, seen from above.
   at(x: number, y: number, z: number, turn: number, fn: () => void) {
@@ -26,14 +32,17 @@ export class Shape extends Mold {
   }
   // Corners run anticlockwise when seen from outside.
   quad(a: number[], b: number[], c: number[], d: number[]) {
+    if (this.floors && !this.floor) return
     const [i, j, k, l] = [a, b, c, d].map((v) => this.vertex(new Vector3(...v)))
     this.indices.push(i, j, k, i, k, l)
   }
   tri(a: number[], b: number[], c: number[]) {
+    if (this.floors) return
     this.indices.push(...[a, b, c].map((v) => this.vertex(new Vector3(...v))))
   }
   // A smooth sheet between rows of points. Rows climb, points run to the right.
   sheet(rows: number[][][]) {
+    if (this.floors) return
     const n = rows[0].length
     const start = this.p.length / 3
     for (const row of rows) for (const v of row) this.vertex(new Vector3(...v))
@@ -76,12 +85,20 @@ export class Shape extends Mold {
       this.tri([d[0], y0, d[1]], [f[0], y0, f[1]], [e[0], y0, e[1]])
     }
   }
+  // One face at the bottom of a slot or groove, just clear of what lies behind it.
+  sunk(x0: number, x1: number, y0: number, y1: number, z: number) {
+    if (!this.floors) return
+    this.floor = true
+    this.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z])
+    this.floor = false
+  }
   // Upright half-round reeds side by side, facing +z, from x0 to x1.
   reeds(x0: number, x1: number, y0: number, y1: number, n: number, depth: number, gap = 0.18) {
     const w = (x1 - x0) / n
     for (let i = 0; i < n; i++) {
       const a = x0 + w * (i + gap / 2),
         r = (w * (1 - gap)) / 2
+      if (i) this.sunk(a - w * gap, a, y0, y1, 0.004)
       const row = (y: number) =>
         Array.from({ length: 6 }, (_, k) => {
           const t = Math.PI * (1 - k / 5)
@@ -103,6 +120,7 @@ export class Shape extends Mold {
         b = a + w / 2 - s,
         c = a + w / 2 + s,
         d = a + w
+      this.sunk(b, c, y0, y1, 0.004 - depth)
       this.quad([a, y0, 0], [b, y0, 0], [b, y1, 0], [a, y1, 0])
       this.quad([c, y0, 0], [d, y0, 0], [d, y1, 0], [c, y1, 0])
       this.quad([b, y0, 0], [b, y0, -depth], [b, y1, -depth], [b, y1, 0])

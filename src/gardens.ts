@@ -421,9 +421,12 @@ export function bankFoot(line: Ring, height: (x: number, z: number) => number, w
 }
 
 // Clipped box: tiles of small leaves on a dark core. A visitor can bend over it.
-export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0) {
+// `old` from 0 to 1 is how many years of shears it has had: closer, flatter, sharper and
+// darker, like the hedge of the main gate in A46137S, a sixth as bright as the wall behind.
+export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, old = 0) {
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
+  const loose = 0.5 - 0.2 * old
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
   box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
   const tiles: Seedling[] = []
@@ -433,8 +436,8 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
     place: (u: number, v: number) => [number, number, number],
     normal: T.Vector3,
   ) => {
-    const nu = Math.max(1, Math.round(long / 0.27)),
-      nv = Math.max(1, Math.round(wide / 0.23))
+    const nu = Math.max(1, Math.round(long / (0.27 - 0.08 * old))),
+      nv = Math.max(1, Math.round(wide / (0.23 - 0.07 * old)))
     for (let i = 0; i < nu; i++)
       for (let j = 0; j < nv; j++) {
         const [px, py, pz] = place(
@@ -447,25 +450,25 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
           top = edge(y + h - py) * (normal.y ? 0 : 1),
           south = Math.sign(pz - z) * edge(d / 2 - Math.abs(pz - z)) * (normal.z ? 0 : 1)
         const round = Math.min(1, Math.hypot(east, top, south))
-        const out = 0.035 * swell(px, py, pz) - 0.055 - 0.035 * round
+        const out = (0.035 - 0.02 * old) * swell(px, py, pz) - 0.055 - (0.035 - 0.015 * old) * round
         tiles.push({
           x: px + normal.x * out,
           y: py + normal.y * out,
           z: pz + normal.z * out,
-          size: 0.95 + 0.25 * r(),
-          height: 0.85 + 0.5 * r(),
+          size: 0.95 + 0.25 * r() - 0.2 * old,
+          height: 0.85 + (0.5 - 0.3 * old) * r(),
           turn: r() * 6.3,
           tilt: normal
             .clone()
             .add(
               new T.Vector3(
-                0.5 * (r() - 0.5) + 0.7 * east,
+                loose * (r() - 0.5) + 0.7 * east,
                 0.25 * r() + 0.7 * top,
-                0.5 * (r() - 0.5) + 0.7 * south,
+                loose * (r() - 0.5) + 0.7 * south,
               ),
             )
             .normalize(),
-          shade: normal.y ? 0 : 0.25 * (1 - (py - y) / h),
+          shade: old * (0.35 + 0.15 * r()) + (normal.y ? 0 : 0.25 * (1 - (py - y) / h)),
         })
       }
   }

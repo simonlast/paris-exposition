@@ -9,8 +9,8 @@ const { x: across, z: along, north, east, cap, top } = pylon
 const plan = (grow: number) =>
   octagon(across + grow, along + grow, north + grow * 0.4, east + grow * 0.4)
 
-export function shaft() {
-  const g = new Shape()
+export function shaft(floors = false) {
+  const g = new Shape(floors)
   g.prism(plan(0.03), 0, 0.24)
   g.prism(plan(0), 0.24, cap)
   // Collar: fillet, a ring of slots, and a double moulding under the head.
@@ -37,8 +37,8 @@ export function shaft() {
 }
 
 // Raised reeds on the faces that stand free of a wall.
-export const reeded = (half: number, n: number) => () => {
-  const g = new Shape()
+export const reeded = (half: number, n: number, floors = false) => () => {
+  const g = new Shape(floors)
   g.reeds(-half + 0.015, half - 0.015, 0.24, cap, n, 0.045, 0.3)
   return g.geometry()
 }

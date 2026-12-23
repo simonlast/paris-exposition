@@ -30,6 +30,9 @@ type Look = {
   roughness: number
   metalness: number
   weather: number
+  // Shares of open sky between which the hollow tone gives way to the face, for a shallow
+  // relief whose ground is dark. The usual range is for figures in the round.
+  shaded?: [number, number]
   runs?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
@@ -122,9 +125,10 @@ export const stuffs = {
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
-    colour: 0xb3b0a5,
-    bloom: 0xbdbab0,
-    hollow: 0x3b3a34,
+    colour: 0xadb1b3,
+    bloom: 0xb8bcbf,
+    hollow: 0x44464a,
+    shaded: [0.68, 0.96],
     roughness: 0.62,
     metalness: 0.15,
     weather: 0.4,

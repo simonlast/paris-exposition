@@ -172,6 +172,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     shader.uniforms.castWeather = { value: s.weather }
     shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.hollowTone = { value: hollow }
+    shader.uniforms.hollowRange = { value: 'shaded' in s ? s.shaded : [0.12, 0.72] }
     // Some castings are painted another colour below a height.
     const low = 'low' in s ? s.low : undefined
     shader.uniforms.lowPaint = { value: new T.Color(low?.colour) }
@@ -187,6 +188,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
       `varying vec3 castSite; varying float castLow;
       uniform vec3 hollowTone, bloomTone, lowPaint;
       uniform float castWeather, glazeRuns;
+      uniform vec2 hollowRange;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
@@ -237,7 +239,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(diffuseColor.rgb,lowPaint*(.9+.25*castBloom),castLow);
-          diffuseColor.rgb=mix(mix(hollowTone,lowPaint*.22,castLow),diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
+          diffuseColor.rgb=mix(mix(hollowTone,lowPaint*.22,castLow),diffuseColor.rgb,smoothstep(hollowRange.x,hollowRange.y,open+.12*(fine-.5)*min(1.,2.*(hollowRange.y-hollowRange.x))));
           diffuseColor.rgb*=(.82+.36*mix(mix(.5,mix(grit,dust,.4),.3+.7*stone),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )

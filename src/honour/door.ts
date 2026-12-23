@@ -17,8 +17,8 @@ export const door = {
 // The last gateway of each side is wider, with seven figures. CNAM-III-5.
 export const lastDoor = { ...door, half: 3.4, relief: 2.5, open: 2.08 }
 
-export function doorway(size = door) {
-  const g = new Shape()
+export function doorway(size = door, floors = false) {
+  const g = new Shape(floors)
   const { half, relief, open, lintel, sill, head } = size
   for (const turn of [0, 180])
     g.at(0, 0, door.middle, turn, () => {
@@ -39,6 +39,7 @@ export function doorway(size = door) {
           const zp = s > 0 ? z - 0.02 : z,
             zq = s > 0 ? z : z - 0.02
           g.quad([p, 0, zp], [q, 0, zq], [q, 7, zq], [p, 7, zp])
+          if (i) g.sunk(s > 0 ? q - 0.02 : p, s > 0 ? q : p + 0.02, 0, 7, z + 0.003)
           if (s > 0) g.quad([p, 0, z - 0.055], [p, 0, zp], [p, 7, zp], [p, 7, z - 0.055])
           else g.quad([q, 0, zq], [q, 0, z - 0.055], [q, 7, z - 0.055], [q, 7, zq])
         }
