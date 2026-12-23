@@ -3082,7 +3082,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 2. Lower foreground: the photograph shows small stone setts in clear curved rows across the whole road, meeting pale gravel. The scene has a smooth, blurred beige road with a raised kerb and no setts.
 3. Left edge: the photograph shows a neighbouring gallery with a dark tiled eave, pierced beam, patterned marble pillar and flowers above. The scene has only a blank grey wall. The thick lamp post at the right edge is missing too.
 
-**Next:** The neighbouring gallery at the left edge has a dark tiled eave, a pierced beam and a patterned marble pillar, which are simpler here.
+**Next:** The street before the kerb is laid with setts in the photograph and is smooth here.
 
 ## CNAM-II-48
 
