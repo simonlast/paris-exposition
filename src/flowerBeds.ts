@@ -744,8 +744,8 @@ export function looseRow(long: number, deep: number, y: number) {
 // A clump of young roses in its own square of soil, `long` along x. Each is tied
 // to a thin stick, three rows of them, set by hand at every angle. Some have
 // grown past their stick and some have hardly started. A45492.
-// `flower` puts a clump in full bloom, in the colours given. `strong` is how well
-// the whole clump has grown, where a plate shows it.
+// `flower` puts a clump in full bloom, in the colours given.
+// `strong` is how well the whole clump has grown, where a plate shows it.
 export function roseClump(
   seed: number,
   y: number,

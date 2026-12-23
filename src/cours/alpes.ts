@@ -17,7 +17,7 @@ import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 // plates A45538, A45539 and A46198.
 const { terrace, bow, pool, paving, step, ring, walk } = alpes
 const wall = 0xc3a68a
-const lime = 0xeee5d2
+const lime = 0xeee8db
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
 const blue = 0x545e70
@@ -676,7 +676,6 @@ function pools(f: Form) {
   f.quad(at(shaft[0], head), at(shaft[1], head), at(shaft[2], head), at(shaft[7], head))
   f.quad(at(shaft[7], head), at(shaft[2], head), at(shaft[3], head), at(shaft[6], head))
   f.quad(at(shaft[6], head), at(shaft[3], head), at(shaft[4], head), at(shaft[5], head))
-  f.box(0, head, 0, 0.66, 0.08, 0.66, 0.02)
   for (let k = 0; k < 4; k++) {
     // The cup under each carving, with its thread of water.
     f.at(0, terrace, 0, k * 90, () => {
@@ -742,22 +741,22 @@ function pools(f: Form) {
   // The urn: a ribbed bowl held by four smooth lobes, which run down past it as thick feet
   // and stand over the corners of the shaft (A45539).
   f.use('stone', 0xe2dac9)
-  const y = terrace + pier.head + 0.08
+  const y = terrace + pier.head
   const round = 192
   // Height, the bowl, and the middle and thickness of a lobe.
   const profile = [
-    [0, 0.1, 0.23, 0.115],
-    [0.08, 0.1, 0.235, 0.115],
-    [0.14, 0.13, 0.245, 0.12],
-    [0.2, 0.22, 0.26, 0.128],
-    [0.28, 0.31, 0.28, 0.14],
-    [0.38, 0.375, 0.305, 0.155],
-    [0.5, 0.42, 0.33, 0.17],
-    [0.6, 0.44, 0.345, 0.178],
-    [0.67, 0.445, 0.35, 0.18],
-    [0.72, 0.44, 0.35, 0.172],
-    [0.735, 0.42, 0.345, 0.15],
-    [0.69, 0.38, 0.33, 0.12],
+    [0, 0.14, 0.355, 0.142],
+    [0.09, 0.14, 0.355, 0.142],
+    [0.16, 0.2, 0.365, 0.146],
+    [0.23, 0.3, 0.378, 0.153],
+    [0.32, 0.395, 0.396, 0.164],
+    [0.43, 0.47, 0.415, 0.178],
+    [0.57, 0.525, 0.435, 0.194],
+    [0.69, 0.55, 0.448, 0.203],
+    [0.79, 0.558, 0.455, 0.205],
+    [0.83, 0.55, 0.455, 0.196],
+    [0.845, 0.53, 0.45, 0.172],
+    [0.8, 0.48, 0.432, 0.138],
   ]
   const shell = (k: number, i: number): XYZ => {
     const a = (k / round) * 2 * Math.PI
@@ -789,8 +788,8 @@ function pools(f: Form) {
     }
   f.use('roughcast', 0x4a3f30)
   f.lathe(0, 0, [
-    [y + 0.68, 0.4],
-    [y + 0.68, 0],
+    [y + 0.775, 0.5],
+    [y + 0.775, 0],
   ])
 }
 

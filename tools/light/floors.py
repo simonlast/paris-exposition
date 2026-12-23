@@ -1,16 +1,19 @@
-"""How much of the open sky each spot of the ground sees, traced every 5 cm.
+"""How much of the open sky each spot of the ground sees, traced every 5 or 10 cm.
 
 The probes of the bounced light stand 1.7 m apart and those of the sky half a metre,
 too far for the shade under a chair, at the foot of a post or along a covered walk.
 This lays a picture of that shade over the ground of the places in tools/light/floors.json.
+A place earlier in that list counts before a later one that it overlaps.
 
     node tools/bounce.mjs
-    python3 tools/light/floors.py [--from=.test/bounce] [name ...]
+    python3 tools/light/floors.py [--from=.test/bounce] [--jobs=2] [name ...]
 
-Writes public/light/<name>.webp, the root of the share of the sky, and <name>.png, the
-height of the ground above `base` in steps of 2 cm, one pixel for each 20 cm.
+All places share one sheet, public/light/ground.webp. For each it holds the root of the
+share of the sky and, at a quarter of the size, the height of the ground in steps of
+`rise` above `low`. `turned` lays a place on its side. With names, only those are traced.
+Each piece takes a process of its own, up to 5 GB on the bridge.
 """
-import json, subprocess, sys
+import json, multiprocessing, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -19,25 +22,27 @@ import embreeMesh
 
 args = sys.argv[1:]
 source = next((a[7:] for a in args if a.startswith('--from=')), '.test/bounce')
+jobs = int(next((a[7:] for a in args if a.startswith('--jobs=')), 2))
 names = [a for a in args if not a.startswith('--')]
-places = json.load(open('tools/light/floors.json'))
-STEP, COARSE, RAYS = 0.05, 4, 96
+plan = json.load(open('tools/light/floors.json'))
+COARSE, RAYS = 4, 96
 # What stands further off than this only takes sky near the horizon, where the
 # ground hardly sees it.
 AROUND = 40
+# One piece at a time, so that the tree of the rays stays small.
+PIECE = 75
 whole = np.memmap(source + '/positions.bin', 'f4', 'r').reshape(-1, 3, 3)
 leaves = np.memmap(source + '/leaves.bin', 'u1', 'r')
+# The first corner of each triangle tells which piece it may belong to.
+corner = np.concatenate([np.asarray(whole[a : a + 4_000_000, 0][:, [0, 2]]) for a in range(0, len(whole), 4_000_000)])
 
 
 def nearby(x, z, w, d):
-    kept, thin = [], []
-    for at in range(0, len(whole), 4_000_000):
-        t = np.asarray(whole[at : at + 4_000_000])
-        a, b = t.min(1), t.max(1)
-        on = (b[:, 0] > x - AROUND) & (a[:, 0] < x + w + AROUND) & (b[:, 2] > z - AROUND) & (a[:, 2] < z + d + AROUND)
-        kept.append(t[on])
-        thin.append(leaves[at : at + 4_000_000][on])
-    return np.concatenate(kept), np.concatenate(thin)
+    far = AROUND + 5
+    on = np.flatnonzero(
+        (corner[:, 0] > x - far) & (corner[:, 0] < x + w + far) & (corner[:, 1] > z - far) & (corner[:, 1] < z + d + far)
+    )
+    return np.asarray(whole[on]), np.asarray(leaves[on])
 
 
 def heights(p):
@@ -49,16 +54,15 @@ def heights(p):
     return np.array(json.loads(run.stdout), 'f4')
 
 
-for name, (x, z, w, d, base) in places.items():
-    if names and name not in names:
-        continue
+def trace(job):
+    x, z, w, d, step = job
     tris, thin = nearby(x, z, w, d)
     scene = embreeMesh.open_scene(tris)
-    nx, nz = round(w / STEP), round(d / STEP)
+    nx, nz = round(w / step), round(d / step)
     # The walking height is known every half metre. The true face lies near it.
     gx, gz = np.meshgrid(np.arange(x, x + w + 0.5, 0.5), np.arange(z, z + d + 0.5, 0.5))
     walk = heights(np.stack([gx, gz], -1).reshape(-1, 2).round(3)).reshape(gx.shape)
-    X, Z = np.meshgrid(x + (np.arange(nx) + 0.5) * STEP, z + (np.arange(nz) + 0.5) * STEP)
+    X, Z = np.meshgrid(x + (np.arange(nx) + 0.5) * step, z + (np.arange(nz) + 0.5) * step)
     near = walk[((Z - z) * 2).round().astype(int), ((X - x) * 2).round().astype(int)]
     org = np.stack([X, near + 0.3, Z], -1).reshape(-1, 3).astype('f4')
     hit = scene.run(org, np.tile(np.array([[0, -1, 0]], 'f4'), (len(org), 1)), output=1)
@@ -74,13 +78,45 @@ for name, (x, z, w, d, base) in places.items():
         flat = np.sqrt(1 - rise[k] ** 2)
         a = turn[k] + spin
         way = np.stack([flat * np.cos(a), np.full_like(a, rise[k]), flat * np.sin(a)], 1).astype('f4')
-        first = scene.run(org, way, output=1)
-        met = first['primID']
+        met = scene.run(org, way, output=1)['primID']
         # A leaf lets about half of the light on. What lies behind it counts no more.
         seen += np.where(met < 0, 1, 0.45 * (thin[np.maximum(0, met)] > 0))
-    v = np.sqrt(seen / RAYS).reshape(nz, nx)
-    picture = Image.fromarray((v * 255).round().astype('u1')).filter(ImageFilter.GaussianBlur(0.8))
-    picture.save(f'public/light/{name}.webp', quality=88, method=6)
-    low = ground.reshape(nz, nx)[COARSE // 2 :: COARSE, COARSE // 2 :: COARSE]
-    Image.fromarray(np.clip((low - base) / 0.02, 0, 255).round().astype('u1')).save(f'public/light/{name}.png')
-    print(name, len(tris), 'triangles', picture.size, 'mean', round(float((v**2).mean()), 3), 'height', low.min(), low.max(), flush=True)
+    print('  piece', x, z, len(tris), 'triangles', flush=True)
+    return np.sqrt(seen / RAYS).reshape(nz, nx), ground.reshape(nz, nx)
+
+
+sheet = np.zeros(plan['sheet'][::-1], 'u1')
+at = 'public/light/ground.webp'
+if names and os.path.exists(at):
+    sheet[:] = np.asarray(Image.open(at).convert('L'))
+
+
+def lay(picture, put, turned):
+    picture = picture.T if turned else picture
+    sheet[put[1] : put[1] + picture.shape[0], put[0] : put[0] + picture.shape[1]] = picture
+
+
+for place in plan['places']:
+    if names and place['name'] not in names:
+        continue
+    (x, z, w, d), step = place['at'], place['step']
+    share = np.empty((round(d / step), round(w / step)), 'f4')
+    ground = np.empty_like(share)
+    pieces = [
+        (a, b, min(PIECE, w - a), min(PIECE, d - b))
+        for b in range(0, d, PIECE)
+        for a in range(0, w, PIECE)
+    ]
+    # The rays' trees are never freed, so no process traces twice.
+    with multiprocessing.Pool(jobs, maxtasksperchild=1) as pool:
+        done = pool.imap(trace, [(x + a, z + b, pw, pd, step) for a, b, pw, pd in pieces])
+        for (a, b, pw, pd), found in zip(pieces, done):
+            s = np.s_[round(b / step) : round((b + pd) / step), round(a / step) : round((a + pw) / step)]
+            share[s], ground[s] = found
+    picture = Image.fromarray((share * 255).round().astype('u1')).filter(ImageFilter.GaussianBlur(0.8))
+    lay(np.asarray(picture), place['put'], place['turned'])
+    low = ground[COARSE // 2 :: COARSE, COARSE // 2 :: COARSE]
+    lay(np.clip((low - plan['low']) / plan['rise'], 0, 255).round().astype('u1'), place['ground'], place['turned'])
+    print(place['name'], share.shape, 'mean', round(float((share**2).mean()), 3), 'height', ground.min(), ground.max(), flush=True)
+    Image.fromarray(sheet).save(at, quality=88, method=6)
+print(os.path.getsize(at), 'bytes')

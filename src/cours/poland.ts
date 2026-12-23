@@ -28,12 +28,12 @@ export const poland = {
   front: 4.56,
   ...polishPlan,
 }
-const plaster = 0xf0eadf,
-  bright = 0xf6f1e6,
-  shade = 0xd9d1c3,
+const plaster = 0xeeebe5,
+  bright = 0xf4f1eb,
+  shade = 0xd6d2ca,
   bronze = 0x6d6148,
   gilt = 0xb48c45,
-  leaded = 0x7f827d,
+  leaded = 0x6b7376,
   iron = 0x1d2120
 const floor = 0.34,
   head = 4.05,
@@ -132,25 +132,47 @@ function casement(f: Form, x: number, y: number, w: number, h: number, z: number
   const iw = w - 2 * frame,
     ih = h - 0.3
   for (let i = 1; i < panes; i++) f.box(x, y + 0.17 + (ih * i) / panes - 0.016, z, iw, 0.032, 0.07)
-  // Each light is its own sheet, a shade apart from the next.
-  for (let i = 0; i < panes; i++)
-    for (const s of [-1, 1]) {
-      const [y0, y1] = [i, i + 1].map((k) => y + 0.17 + (ih * k) / panes)
-      const [x0, x1] = s < 0 ? [x - iw / 2, x] : [x, x + iw / 2]
-      f.use('glass', 0x6b7573, f.vary(0.05))
-      f.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z])
-    }
-  // Sheer blinds with two broad bands of pale chevrons at the foot.
-  f.use('glass', 0x7c8583)
-  for (const s of [-1, 1]) f.box(x + (s * iw) / 4, y + 0.17, z + 0.002, iw * 0.46, ih, 0.002)
-  f.use('plaster', 0xb9beb8)
-  for (const base of [0.22, 0.34, 0.6])
-    for (let k = 0; k < 2; k++) {
-      const half = iw / 4,
-        c = x + (k - 0.5) * 2 * half
-      for (const s of [-1, 1])
-        f.bar([c + s * half, y + base, z + 0.006], [c, y + base + 0.36, z + 0.006], 0.034, 0.003)
-    }
+  // Voile hangs in narrow folds close behind the glass, darker where it is gathered twice.
+  // Two zigzags are woven into its foot, each a pair of pale cords, with a closer weave
+  // between them. A45677 at 2000 pixels.
+  const foot = y + 0.17,
+    left = x - iw / 2,
+    n = 15
+  const slip = f.random() * 0.2
+  for (let i = 0; i < n; i++) {
+    const deep = 0.5 + 0.5 * Math.sin(i * 2.1 + slip * 30),
+      wide = iw / n
+    f.use('glass', 0x59625f, 0.62 + 0.36 * deep + (f.random() > 0.84 ? 0.5 : 0))
+    f.quad(
+      [left + i * wide, foot, z],
+      [left + (i + 1) * wide, foot, z],
+      [left + (i + 1) * wide, foot + ih, z],
+      [left + i * wide, foot + ih, z],
+    )
+  }
+  const pitch = 0.4,
+    rise = [0.27, 0.82],
+    swing = 0.25
+  // Up and down between 0 and 1, the upper row half a step behind the lower.
+  const wave = (u: number, k: number) =>
+    Math.abs((((((u + slip) / pitch + k / 2) % 1) + 1) % 1) - 0.5) * 2
+  const steps = 24
+  for (let i = 0; i < steps; i++) {
+    const [u0, u1] = [i, i + 1].map((k) => (k * iw) / steps)
+    const at = (u: number, k: number, d: number): XYZ => [
+      left + u,
+      foot + rise[k] + swing * wave(u, k) + d,
+      z + 0.003,
+    ]
+    f.use('glass', 0x767f7a)
+    f.quad(at(u0, 0, 0), at(u1, 0, 0), at(u1, 1, 0), at(u0, 1, 0))
+    f.use('plaster', 0xa9aea8)
+    for (const k of [0, 1])
+      for (const d of [-0.035, 0.02]) {
+        const up = ([p, q, r]: XYZ): XYZ => [p, q, r + 0.002]
+        f.quad(up(at(u0, k, d)), up(at(u1, k, d)), up(at(u1, k, d + 0.022)), up(at(u0, k, d + 0.022)))
+      }
+  }
 }
 
 // Stylised iron ears of corn. Broad curled leaves on four crossed sheets.
@@ -464,7 +486,7 @@ function facets(f: Form, half: number) {
     const a = -half + margin + i * w,
       b = a + w,
       m = a + w / 2
-    f.use('plaster', 0xe4ddcf, f.vary(0.03))
+    f.use('plaster', 0xe2ded6, f.vary(0.03))
     const low: XYZ = [m, foot + hip, r - deep],
       high: XYZ = [m, head - hip, r - deep]
     f.quad([b, foot, r], low, high, [b, head, r])
@@ -1656,7 +1678,7 @@ function front(f: Form) {
     f.box(s * (b - 0.12), floor, -0.45, 0.24, head - floor, 0.86, 0.012)
   }
   // Three broad treads between the plinths.
-  f.use('stone', 0xe2dccf)
+  f.use('stone', 0xe0dcd4)
   for (let i = 0; i < 3; i++) f.box(0, (i * floor) / 3, 0.72 - i * 0.24, 7.3, floor / 3, 1.6, 0.012)
   // Wall behind the casements, around the open doorway.
   f.use('plaster', plaster)
@@ -1962,7 +1984,7 @@ function gate(f: Form) {
       f.tri(tip(a, 0.2, 0), tip(a - spread, reach, 0), tip(a, reach * 0.98, 0.075))
       f.tri(tip(a, 0.2, 0), tip(a, reach * 0.98, 0.075), tip(a + spread, reach, 0))
     }
-    f.use('stone', 0xe0d9cb)
+    f.use('stone', 0xded9d0)
     for (let i = 0; i < 3; i++) f.box(c, (i * base) / 3, 0.62 - i * 0.32, 5.6, base / 3, 1.7, 0.012)
     // Two lower steps down to the gravel of the court.
     for (let i = 0; i < 2; i++) f.box(c, 0, -1.03 - i * 0.32, 3.2, ((2 - i) * base) / 3, 0.32, 0.012)

@@ -37,7 +37,8 @@ export function stock(atlas) {
         g.p.push(p)
         if (n) (g.n ??= [])[g.p.length - 1] = frame ? n.clone().applyNormalMatrix(turned) : n
         g.shade.push(shade)
-        const m = 0.5 / 2048
+        // Skin repeats without a seam, so it keeps clear of its neighbours in the small pictures.
+        const m = (region === 'wax' ? 5 : 0.5) / 2048
         g.uv.push(r[0] + m + pong(s) * (r[2] - 2 * m), r[1] + m + pong(t) * (r[3] - 2 * m))
         return g.p.length - 1
       },

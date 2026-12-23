@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { file } from '../files.ts'
+import { arrive } from '../arrive.ts'
 
 // Scans of real stone, four in one texture: the flecks of a red marble, the
 // grit of cast stone with its height, and the stains of an old cement wall.
@@ -7,7 +8,7 @@ import { file } from '../files.ts'
 // paint keeps the colour that a plate shows. See tools/stone_scans.py.
 const size = 1024
 export async function loadScans(url: string) {
-  const response = await fetch(file(url))
+  const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   const strip = await createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',

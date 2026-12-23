@@ -14,6 +14,13 @@
    - Print from the flat pattern (`skin` keeps it), never from the finished shape.
    - Take the shade inside folds from `openness`. Give open edges a turned hem (`turned` in `gown`).
    - Cloth on the floor needs its hem held or tied under, or it spreads flat. Cut long pieces 3 to 4 per cent short, because they give under their weight.
+   - Start a garment clear of the arms, its side seams in the hollow of a fold and each fold at least six cells wide. Check `tangles`; if many points are caught away from a gather, change the start.
+   - Cloth stretched over a shape that bends two ways, such as knees or a couch, needs its pattern from `flatten`. Rows and columns measured alone leave hard creases across the slant. Example: `siegel_skirt.mjs`.
+   - `tailor.mjs` holds what every garment shares: `cut` a shape in space into a flat pattern, `finish` it with its edges, its outer side turned to the street and only as many faces as show (`thin.mjs`). A coat, a cape or a dress is then about 60 lines: `max_cape.mjs`, `batik_dress.mjs`. Fell the inner garment first and give its girth to the outer one as a solid.
+   - An awning is cloth too: `awnings.mjs` hangs the canvas between roller and bar. Threads give about 2 parts in 100 under their weight, so cut a tight one short.
+   - A full skirt is a tube, also where nobody sees its back. The hidden half is what makes the front sag and fold as in the plate.
+   - To hang a curtain, start it half open and let `hold` draw it shut (`curtains.mjs`).
+   - `thin` keeps a few thousand faces with the normals and shade of the fine cloth.
    - `cloth.mjs` is the older, coarser solver.
    - A printed flower or figure too small to trace: read its kind, place and size off the plate, then draw it properly in numbered inks (`dumas_roses.py`). Traced blots look like camouflage.
 7. **Keep the mess.** Copy the crowded, uneven arrangement in the photograph. Do not tidy it.
@@ -33,7 +40,7 @@
 
 19. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
 
-20. **A mannequin's face** starts from a carved face, never from soft solids. Ellipsoids with painted eyes looked frightening at every size. `head` in `mannequin.mjs` uses the Smithsonian's open scan of Powers's Greek Slave ([how it is made](../tools/storefront/heads/README.md)). Let the carving do the work and keep the paint thin (`face.py`): warm cheeks, soft lips, a thin brow. Marble eyes have no pupils and stare when painted. Paint the lid over the upper half of the eye and the iris below it, looking down. Fully closed lids look dead through glass. For a bare neck use `bust`, which makes head, neck and chest one surface. Any line under the chin looks like a severed head. Hair gets its waves from the carving, and its print only a fine comb. Stripes in the print look like wood.
+20. **A mannequin's face** starts from a carved face, never from soft solids. Ellipsoids with painted eyes looked frightening at every size. `head` in `mannequin.mjs` uses the Smithsonian's open scan of Powers's Greek Slave ([how it is made](../tools/storefront/heads/README.md)). Let the carving do the work and keep the paint thin (`face.py`): warm cheeks, soft lips, a thin brow. Marble eyes have no pupils and stare when painted. Paint the lid over the upper half of the eye and the iris below it, looking down. Fully closed lids look dead through glass. For a bare neck use `bust`, which makes head, neck and chest one surface. Any line under the chin looks like a severed head. Hair needs a parting, crests of finger waves, a shine and fine strands that follow the comb, or it looks like a bathing cap. Put a bare-armed dress on a whole `body()` with `worn.mjs`.
 
 Shoes still give a mannequin away within 2 m.
 

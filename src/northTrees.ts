@@ -39,13 +39,13 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 95.1, z: -127.7, as: { height: 23, width: 0.36, angle: 5.34 } },
   { x: 88.1, z: -126.9, as: { height: 20, width: 0.36, angle: 2.09 } },
   { x: 80.8, z: -126.2, as: { height: 14, width: 0.36, angle: 3.4 } },
-  // The row behind it, by the tops of its crowns against that sky.
-  { x: 93.2, z: -143.1, as: { height: 11.8 } },
-  { x: 86.2, z: -142.3, as: { height: 11.5 } },
-  { x: 78.9, z: -141.5, as: { height: 11.5 } },
-  { x: 85.3, z: -149.4, as: { height: 14.5 } },
-  { x: 64.1, z: -141.1, as: { height: 14 } },
-  { x: 62.5, z: -148.4, as: { height: 14 } },
+  // The row behind it, by the tops of its round crowns against that sky.
+  { x: 93.2, z: -143.1, as: { height: 11.8, round: true } },
+  { x: 86.2, z: -142.3, as: { height: 11.5, round: true } },
+  { x: 78.9, z: -141.5, as: { height: 11.5, round: true } },
+  { x: 85.3, z: -149.4, as: { height: 14.5, round: true } },
+  { x: 64.1, z: -141.1, as: { height: 14, round: true } },
+  { x: 62.5, z: -148.4, as: { height: 14, round: true } },
   // Round the ring of Alpes-Maritimes. Its paving lies in the sun, and the morning sun
   // comes over the last three (A45538).
   { x: 77, z: -160.7, as: { height: 18, width: 0.5 } },
@@ -59,6 +59,13 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4, width: 0.7 } },
   { x: 159, z: -118, as: { height: 23, width: 0.6 } },
+  // On the river side of Sweden. A45526 has them as dark round heads on bare trunks,
+  // and A45691, taken from beside the first, only a few leaves in its corner.
+  { x: 166.1, z: -101.4, as: { height: 8, width: 0.55, angle: 4.19 } },
+  { x: 161.3, z: -101, as: { height: 10, width: 0.72, angle: 1.05, round: true } },
+  { x: 156.1, z: -100.8, as: { height: 12.5, width: 0.6, angle: 2.09, round: true } },
+  { x: 149.3, z: -99.7, as: { height: 11, width: 0.6, angle: 5.24, round: true } },
+  { x: 141.9, z: -98.7, as: { height: 9, width: 0.6, angle: 5.76, round: true } },
   // Beside Belgium. A47136S sees the whole tower over them, from 50 m away.
   { x: 44.5, z: -114.9, as: { height: 10.8, width: 0.88 } },
   { x: 51.2, z: -115.6, as: { height: 12.2, width: 0.9 } },

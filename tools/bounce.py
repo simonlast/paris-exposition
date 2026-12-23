@@ -51,6 +51,8 @@ leaf = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
 # A leaf passes about as much light as it reflects, yellower in colour. Leaded
 # glass passes what its picture shows.
 PASS = np.array([[0, 0, 0], [1.1, 1.3, 0.6], [1, 1, 1]], 'f4')
+# A lamp sends out light of its own, as bright as it is drawn.
+LAMP = 3
 scene = embreeMesh.open_scene(tris)
 scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
 
@@ -186,8 +188,11 @@ def onward(point, n, chance):
             break
         paint, n, _ = meet(prim[on], d[on])
         who = who[on]
-        thin = leaf[prim[on]] > 0
+        thin = (leaf[prim[on]] > 0) & (leaf[prim[on]] < LAMP)
         past = thin & (chance[who, 3 * step + 2] < 0.5)
+        burns = leaf[prim[on]] == LAMP
+        e[who[burns]] += weight[who[burns]] * np.pi * paint[burns]
+        paint[burns] = 0
         paint[thin] *= 2
         paint[past] *= PASS[leaf[prim[on[past]]]]
         n[past] *= -1
@@ -247,7 +252,9 @@ def work(job):
         chance = ((first[h % RAYS] + shift_by[h // RAYS]) % 1).astype('f4')
     e = gather(field, point, n, chance)
     rad[h] = paint / np.pi * e
-    thin = np.flatnonzero(leaf[prim[h]] > 0)
+    burns = leaf[prim[h]] == LAMP
+    rad[h[burns]] = paint[burns]
+    thin = np.flatnonzero((leaf[prim[h]] > 0) & ~burns)
     if len(thin):
         far = gather(lofts, point[thin] - 0.04 * n[thin], -n[thin], None if chance is None else chance[thin])
         rad[h[thin]] += paint[thin] * PASS[leaf[prim[h[thin]]]] / np.pi * far
@@ -506,6 +513,12 @@ if __name__ == '__main__':
         print(count, 'blocks of the scene changed,', int(kept[2].sum()), 'probes in new rooms', flush=True)
     else:
         print('Tracing everything')
+    fresh = None
+    if kept and ('--new' in sys.argv or option('new')):
+        fresh = kept[2].copy()
+        for r, plan in zip(rooms, grid['rooms']):
+            if plan['name'] in (option('new') or '').split(','):
+                fresh[r['first'] * nx * ny : (r['first'] + r['slices']) * nx * ny] = True
     previous, raw = None, []
     if '--pack' in sys.argv:
         field = fill(np.load('.test/bounce/raw%d.npy' % (PASSES - 1)))
@@ -514,10 +527,10 @@ if __name__ == '__main__':
             share(k, previous)
             sys.exit()
         field = np.empty((total, 11), 'f4')
-        if kept and '--new' in sys.argv:
-            # A quick look at rooms that were just added, with all else as it was.
+        if kept and fresh is not None:
+            # A quick look at rooms that were just added or named, with all else as it was.
             field[:] = kept[1][k]
-            trace(field, k, previous, everything[kept[2]])
+            trace(field, k, previous, everything[fresh])
         elif kept:
             seeds = seeds | spread(field, kept[1][k], k, previous, groups, seeds)
         elif '--rooms' in sys.argv:
@@ -547,6 +560,6 @@ if __name__ == '__main__':
     packed = gzip.compress(data, 9, mtime=0)
     open('src/bounce.bin', 'wb').write(packed)
     print(len(data), len(packed), round(time.time() - start), 's')
-    if not {'--rooms', '--pack', '--new'} & set(sys.argv):
+    if fresh is None and not {'--rooms', '--pack'} & set(sys.argv):
         parts.save(RAYS, marks, raw)
     sys.exit(subprocess.call(['node', 'tools/roomLight.mjs', '--since=HEAD']))

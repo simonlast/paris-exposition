@@ -415,6 +415,30 @@
           [-4.955, 5.399]
         ]
       }
+    },
+    {
+      "name": "Eastern covered walk",
+      "at": [40.75, 0, 373],
+      "turn": 270,
+      "size": [136, 5.9, 5.3],
+      "slices": 18,
+      "lift": 1
+    },
+    {
+      "name": "Eastern shops of the bridge",
+      "at": [10.45, 0.1, 0],
+      "turn": 270,
+      "size": [128, 5.9, 6.9],
+      "slices": 14,
+      "lift": 1
+    },
+    {
+      "name": "Western shops of the bridge",
+      "at": [-10.45, 0.1, 0],
+      "turn": 90,
+      "size": [128, 5.9, 6.9],
+      "slices": 14,
+      "lift": 1
     }
   ],
   "bounceScale": 6,
