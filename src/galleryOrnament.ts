@@ -116,7 +116,7 @@ function turret() {
   setSmoothNormals(g)
   return g
 }
-// On the shafts between the shops the lower course lies flush with the wall.
+// On the shafts between the shops the lower course stands some 2 cm proud.
 export const cap = capital(0.935),
   pierCap = capital(0.968),
   crest = turret()
@@ -255,6 +255,7 @@ export function archRelief(
     p = g.attributes.position
   const shoulder = half > 5 && (j === 1 || j === 5)
   const slopes = cheek || shoulder ? new Float32Array(2 * p.count) : undefined
+  const lean = new Float32Array(2 * p.count)
   const N = pattern.parameters.widthSegments
   // As on the gallery panels, the fold shader and its target read color.x.
   const tint = new T.BufferAttribute(new Uint8Array(p.count), 1, true)
@@ -316,6 +317,12 @@ export function archRelief(
         Math.min(y - high, half - Math.abs(x)),
       )
       const carved = T.MathUtils.smoothstep(reach, 0.17, 0.2)
+      // A47154. The margin rolls over into the opening and takes half shade.
+      const roll = 0.75 * T.MathUtils.smoothstep(0.17 - reach, 0, 0.09)
+      const beside = Math.abs(x) - half >= reach
+      const slant = beside ? 1 : rise / Math.hypot(1, rise)
+      lean[2 * i] = -Math.sign(x) * roll * (reach > 0 && Math.abs(x) > flat ? slant : 0)
+      lean[2 * i + 1] = -roll * (beside ? 0 : Math.abs(x) > flat ? 1 / Math.hypot(1, rise) : 1)
       const mask = Math.min(
         1,
         16 * (top - y),
@@ -368,6 +375,13 @@ export function archRelief(
       }
     }
   }
+  const { normal } = g.attributes
+  for (let i = 0; i < p.count; i++) {
+    const [a, b] = [lean[2 * i], lean[2 * i + 1]]
+    if (!a && !b) continue
+    const s = 1 / Math.hypot(1, a, b)
+    normal.setXYZ(i, a * s, b * s, s)
+  }
   return g
 }
 
@@ -376,8 +390,8 @@ export function archRelief(
 // Close the mounting side of the curved shell.
 function fixture() {
   const lower = 7.275,
-    start = 0.43,
-    reach = 0.245,
+    start = 0.41,
+    reach = 0.26,
     rise = 0.36,
     y = lower + 0.117
   // Keep the measured lip and crown. Both A45530 and A47154
@@ -394,10 +408,10 @@ function fixture() {
   const outer = [...arc(0), new T.Vector2(start + reach, lower)]
   const inner = [...arc(0.028), new T.Vector2(start + reach - 0.028, lower)]
   const shell = new T.ExtrudeGeometry(new T.Shape([...outer, ...inner.slice().reverse()]), {
-    depth: 0.29,
+    depth: 0.215,
     bevelEnabled: false,
   })
-  shell.translate(0, 0, -0.145)
+  shell.translate(0, 0, -0.1075)
   // Close the outer cheek only. The bulb remains accessible from below.
   const cheek = new T.ExtrudeGeometry(new T.Shape([...inner, new T.Vector2(start, lower)]), {
     depth: 1,
@@ -416,12 +430,12 @@ export function pierLamp(
   bead: T.BufferGeometry,
   i: number,
 ) {
-  const x = i * 0.892,
+  const x = i * 0.855,
     lowered = 0.16
   // A short return under the visor catches light in both plates.
-  put(returnBlock, stucco, 0xe1d9c9, x, 7.035, 0.45, 0.275, 0.19, 0.06)
+  put(returnBlock, stucco, 0xe1d9c9, x, 7.035, 0.43, 0.2, 0.19, 0.06)
   put(hood, stucco, 0xf1e7d3, x, -lowered, 0, 1, 1, 1, 0, 0, -Math.PI / 2)
-  put(hoodCheek, stucco, 0xd7cfc3, i * 1.012, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
-  put(socket, bronze, 0x282626, x, 7.325, 0.575, 0.009, 0.35, 0.009)
+  put(hoodCheek, stucco, 0xd7cfc3, i * 0.944, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
+  put(socket, bronze, 0x282626, x, 7.312, 0.575, 0.009, 0.35, 0.009)
   put(bead, stone, 0xbab09f, x, 7.13, 0.575, 0.055, 0.055, 0.055)
 }

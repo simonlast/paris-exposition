@@ -260,7 +260,8 @@ function arc(w: number, y: number, rise: number) {
 const panel = folding(carving()),
   pierPanel = hanging()
 // A47195. The cast is only a shade lighter than the limewashed wall.
-const castStone = 0xf5e8cf
+const castStone = 0xf5e8cf,
+  pierStone = 0xf3e9da // no yellower than the shaft in A47154
 const castSize = new T.Vector3(2.754, 1.73, 0.52)
 const westCuts = [
   [34, 226],
@@ -433,19 +434,19 @@ function block(
   // face. A strip stands 28 cm behind the face on each side, under the lamp.
   function pier(drop = 0) {
     put(cube, stucco, wall, 0, 4.03, -0.082, 1.49, 8.14, 1.574)
-    for (let k = -2; k <= 2; k++)
-      put(column, stucco, wall, k * 0.2, 6.93 - drop / 2, 0.7, 0.13, 1.8 + drop, 0.028)
+    for (const k of [-1.5, -0.5, 0.5, 1.5])
+      put(column, stucco, wall, k * 0.225, 6.93 - drop / 2, 0.7, 0.13, 1.8 + drop, 0.028)
     // The same flutes run round the sides that rise above the shops.
     for (const i of both)
       for (let k = -2; k <= 2; k++)
         put(column, stucco, wall, i * 0.74, 6.5, k * 0.2 - 0.36, 0.028, 2.66, 0.13)
-    put(pierCap, stucco, wall, 0, 8.24, -0.082, 0.772, 1, 0.815)
+    put(pierCap, stucco, wall, 0, 8.24, -0.082, 0.795, 1, 0.838)
     put(crest, stucco, 0xe3dbcd, 0, 8.84, -0.08, 1, 1, 1)
     for (const i of both) {
-      put(cube, stucco, wall, i * 0.892, 3.77, 0.295, 0.295, 7.58, 0.27)
+      put(cube, stucco, wall, i * 0.855, 3.77, 0.285, 0.22, 7.58, 0.25)
       pierLamp(put, m, cube, socket, bead, i)
     }
-    put(pierPanel, m.pier, castStone, 0, 4.893 - drop, 0.705, 0.94, 2.644, 1)
+    put(pierPanel, m.pier, pierStone, 0, 4.893 - drop, 0.705, 0.94, 2.644, 0.62)
   }
   const bayName = (index: number, sign: number, outer: boolean) =>
     (side < 0 ? 'W' : 'E') + (sign < 0 ? 'N' : 'S') + (outer ? 'River' : 'Street') + (index + 1)
@@ -804,7 +805,7 @@ function block(
             0,
             turn,
           )
-        put(pierPanel, m.pier, castStone, x + 0.046 * n, 2.865, z + 0.046 * c, 1.03, 2.71, 1, 0, 0, turn)
+        put(pierPanel, m.pier, pierStone, x + 0.046 * n, 2.865, z + 0.046 * c, 1.03, 2.71, 1, 0, 0, turn)
       }
       // A flat pier with a rolled head closes each end of the front. It
       // stands proud of the tower and darker than the wall.
@@ -1001,16 +1002,15 @@ function block(
     for (const [i, station] of piers.entries()) {
       if (long !== i < 4) continue
       const z = s * station
-      const scale = towerScale(z, i)
+      // The roofs keep the height Rol 751 gives them. Their own unit is 9.04 m.
+      const scale = (towerScale(z, i) * 8.92) / 9.04
       // The roof ridge stays about 91 cm below the top of the pier.
       // Compressing this interval with the shaft lifts the last pitch.
       at(p.x - shoulder / 2, deck(0, z) - 0.91 * (1 - scale), z, Math.PI / 2, 1, scale)
       put(cube, stucco, 0xede4cf, 0, 6.125, 0, 1.25, 1.65, 4.46 + shoulder)
       put(cube, stucco, 0xe0d6c5, 0, 6.965, 0, 1.466, 0.046, 4.46 + shoulder)
-      // Allow two extra centimetres at each end of the taller ridge to
-      // meet the back of the fluted drum above the street-side cornice.
-      const depth = side < 0 && s > 0 && i === 0 ? 4.5 : 4.46 + shoulder
-      put(crossRoof, stucco, 0xb7b4ac, 0, 0, 0, 1, 1, depth)
+      // The ends run into the backs of the fluted drums.
+      put(crossRoof, stucco, 0xb7b4ac, 0, 0, 0, 1, 1, 4.46 + shoulder)
     }
     for (const dir of both) {
       const x = p.x + dir * 2.75

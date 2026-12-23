@@ -207,12 +207,12 @@ test('A45530 and A47154 · pier lamp stems are inside their hoods and meet the g
     const opening = new T.Box3().setFromObject(cheek)
     assert.ok(opening.distanceToPoint(bulb.position) > bulb.scale.x)
     // Clearance to the bracket in its own axes, and to the
-    // 295 × 270 mm strip that runs up beside each pier.
+    // 220 × 250 mm strip that runs up beside each pier.
     const point = base.worldToLocal(bulb.position.clone())
     const offset = point.clone().clampScalar(-0.5, 0.5).sub(point).multiply(base.scale)
     const blade = Math.hypot(
-      Math.max(0, side * bulb.position.x - 1.0395),
-      Math.max(0, bulb.position.z - 0.43),
+      Math.max(0, side * bulb.position.x - 0.965),
+      Math.max(0, bulb.position.z - 0.41),
     )
     assert.ok(Math.min(offset.length(), blade) > bulb.scale.x + 0.001)
     // From the two archival stations the centre of the recessed bead

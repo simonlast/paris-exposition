@@ -209,13 +209,15 @@ def tile():
     big = lambda z: cv2.resize(np.pad(z, 6, mode='wrap').astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)[6 * k : -6 * k, 6 * k : -6 * k]
     cuts = big(np.minimum(chisel(dark, 0, mm, 22, 9, 420, 0, True), 0))
     forms = flowers(H * k, W * k, TILE, curve)
-    h = blur(big(0.3 * form) + forms + 0.8 * cuts, 1, True)
+    h = blur(big(0.06 * form) + forms + 0.8 * cuts, 1, True)
     # The faces take the tone of the plate itself: the drawn forms alone come out
     # smooth and blown up, and lose every line scratched into the leaves.
     plate, mm = big(blur(tone, 1.2, True)), mm / k
     plate = plate / np.median(plate)
-    # Averaging eight copies spreads each cut by about 6 mm. Draw it in again.
-    plate = np.clip((plate + 0.9 * (plate - blur(plate, 5 / mm, True))) ** 1.7, 0.25, 1.25)
+    # Averaging eight copies spreads each cut by about 6 mm. Draw it in again, and
+    # hold back the broad shade, which makes the flat faces look swollen.
+    broad = blur(plate, 7 / mm, True)
+    plate = np.clip((1 + 0.45 * (broad - 1) + 1.7 * (plate - broad)) ** 1.7, 0.25, 1.25)
     return h, np.sqrt(np.clip(crease(h, mm, True), 0, None)) * plate
 
 
@@ -224,7 +226,7 @@ PAD, WIDE, TALL, MM = 40, 480, 1402, 2.0
 HEAD = 106, 60  # row of the head at the axis, and its rise to the corners
 # Lower outline, as share of the half width and row.
 FOOT = np.array([[1.0, 1036], [0.83, 1062], [0.62, 1108], [0.4, 1195], [0.22, 1275], [0.12, 1335], [0.04, 1395], [0, 1448]])
-POCKET = 0.45  # how much darker the ground of a pocket is
+POCKET = 0.3  # how much darker the ground of a pocket is
 
 
 def lower_edge(u):
@@ -448,7 +450,7 @@ def drop():
     h = np.where(edge < 7, blur(h, 2.2), blur(h, 0.7))
     deep = np.clip(1 - h / 8, 0, 1) * (across > 1) * panel
     tone = crease(h, MM / k) * (1 + np.clip(grain, -1, 1) * 0.05)
-    tone = 1.1 * tone * (1 - POCKET * blur(deep, 2))
+    tone = 1.18 * tone * (1 - POCKET * blur(deep, 2))
     return h, tone.astype(np.float32)
 
 

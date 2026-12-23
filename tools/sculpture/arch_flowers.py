@@ -71,7 +71,7 @@ def flowers(high, wide, tile, curve):
         r = r * (1 + rough * hand.normal(size=n))
         return ring(np.c_[cx + r * np.cos(a), cy + r * np.sin(a)])
 
-    def lay(outline, top, rim=6.0, swell=2.5, valley=7.0):
+    def lay(outline, top, rim=2.2, swell=0.3, valley=7.0):
         nonlocal h
         d = side(outline)
         face = top * np.sqrt(np.clip(1 - np.clip(1 - d / rim, 0, 1) ** 2, 0, 1)) + swell * (1 - np.exp(-np.maximum(d, 0) / 25))
@@ -122,7 +122,7 @@ def flowers(high, wide, tile, curve):
         if depth:
             cup(circle(cx, cy, across, 0.04), depth)
     for points in STEMS:
-        lay(ribbon(points), 12, 7, 1)
+        lay(ribbon(points), 12, 4, 1)
     # The large rose is a wide flat petal round a sunken heart.
     lay(ring(ROSE), 17)
     cup(circle(618, 668, 176, 0.04), 7, 3)
