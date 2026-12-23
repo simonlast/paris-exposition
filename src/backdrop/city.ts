@@ -307,7 +307,9 @@ float tramRails(vec2 p,float px){
 export function city(scene: T.Scene) {
   const plan = surveyed()
   if (!plan) return
-  const material = houseMaterial(plan.outskirts)
+  // Finishes keep what they name, and only the pictures should stay.
+  const { picture, kerbs, outskirts } = plan
+  const material = houseMaterial(outskirts)
   const add = (shape: T.BufferGeometry, finish: T.Material, name: string) => {
     const mesh = new T.Mesh(shape, finish)
     mesh.name = name
@@ -355,11 +357,11 @@ export function city(scene: T.Scene) {
         s.uniforms.groundRelief = { value: maps.groundRelief }
         s.uniforms.wearMap = { value: maps.wearMap }
       }
-      s.uniforms.plan = { value: plan.picture }
+      s.uniforms.plan = { value: picture }
       s.uniforms.tussocks = { value: tussocks() }
       s.uniforms.turfMap = { value: turfPicture.value ?? tussocks() }
-      s.uniforms.kerbs = { value: plan.kerbs }
-      s.uniforms.outskirts = { value: plan.outskirts }
+      s.uniforms.kerbs = { value: kerbs }
+      s.uniforms.outskirts = { value: outskirts }
       s.vertexShader =
         (overSite ? 'attribute float rim; varying float vRim;\n' : '') +
         'varying vec2 vGround; varying float vDown;\n' +
