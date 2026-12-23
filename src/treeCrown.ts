@@ -726,13 +726,13 @@ const paint = `
   // Against white stone ten plates give 0.8 to 1.1, but they mute green.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.074,.089,.034), young=vec3(.124,.150,.055);
+  vec3 old=vec3(.078,.088,.034), young=vec3(.131,.149,.054);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Evergreens are nearly black inside and grey-green outside, never turquoise:
   // in A45522S green is no stronger than red, measured against white stone.
-  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.33,.37,.37),vec3(.82,.93,.75),smoothstep(.35,1.,vLeaf.w)),evergreen);
+  diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.34,.35,.35),vec3(.86,.91,.73),smoothstep(.35,1.,vLeaf.w)),evergreen);
   // Some trees are bluer and darker, others already yellowing.
-  diffuseColor.rgb*=mix(vec3(.83,.88,.94),vec3(1.08,1.04,.94),vFar.y);
+  diffuseColor.rgb*=mix(vec3(.84,.88,.92),vec3(1.08,1.04,.94),vFar.y);
   // Each half of a leaflet slopes away from the midrib and takes the light
   // its own way.
   float half1=clamp(vLeaf.y/max(.12,fwidth(vLeaf.y)),-1.,1.);
