@@ -852,6 +852,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "the smooth figures and the plastic urn"
+      },
+      "A45691": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the clay figures and the leaves in the pool"
       }
     }
   }

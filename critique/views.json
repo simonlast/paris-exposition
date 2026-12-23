@@ -5712,6 +5712,30 @@
       "worst": "pale blue sheet"
      }
     ]
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The pool mirrors giant, flat, cut-out leaves, where the plate mirrors the building and the dark crowns",
+     "The bronze group on its plinth is missing",
+     "The figure over the door is a waxen mannequin without a face, bleached at the hem",
+     "The scrolls of the capitals are scored spirals. On the plate they are smooth",
+     "The bowls carry a garland of beads and zigzags in place of carved figures",
+     "The door is shut. The plate shows a dark opening with one leaf"
+    ],
+    "holds": "The free first pier, roof edge and capitals, the clear blue wall and the black bench by the pool"
    }
   ],
   "pictures": [
