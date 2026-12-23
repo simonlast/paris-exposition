@@ -25180,5 +25180,63 @@
    }
   ],
   "pictures": []
+ },
+ "A46206S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The garden in front is one thicket of thin stems with scattered flowers. The plate has layers: rose trees, a dark hedge, low pale planting and a broad clipped edge of grass",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-34",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The garden in front is one thicket of thin stems with scattered flowers. The plate has layers: rose trees, a dark hedge, low pale planting and a broad clipped edge of grass",
+     "Under the five arches the plate has a projecting white parapet with sunk panels and ledges. The scene has a flat wall with six small blocks",
+     "The plaster is speckled grey all over. In the plate it is almost white in the sun, with stains only along the trim",
+     "A chestnut branch covers the left tower, where the plate has a dense tall leaf mass at the edge of the picture and a clear tower",
+     "The porch at the right has grey panels with dark slots. The plate has weathered uprights with a sunlit opening between them",
+     "The lions are smooth grey lumps, and the trim is thick and brown"
+    ],
+    "holds": "Towers, gallery of five arches, pergola with its shadow, lions, door and porch stand right, in a convincing afternoon light",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "flat wall for the projecting parapet"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "smooth lions, thick brown trim"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "coarse steps in the opening of the tower, spiky tiles"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "one thicket for four layers"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

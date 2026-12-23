@@ -704,6 +704,14 @@
         "shape": 3.5,
         "air": 3.0,
         "first": "the flat green trees and ball crowns"
+      },
+      "A46206S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the rose bed, then the mottled plaster"
       }
     }
   }
