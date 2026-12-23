@@ -372,13 +372,13 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "cc3bf12e823117c2",
+    "shape": "1c063348d54d2c54",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "in the court: the reclining child's head is a cap and its limb ends in a paddle, the far-left heads fuse, soft ripples in hill and cloth. Blind pair there, new against present: 2.5 against 4.5",
+    "relief": true,
+    "bad": 3.5,
+    "worst": "in the court: the second dancer's raised foot is a stump, the winged dancer's skirt looks mottled, the reclining child's face and arms are soft, heads shallow above strong legs. Blind pair there, new against the last one: 3.5 against 4.5",
     "date": "2026-12-23",
     "human": true,
-    "relief": true,
     "ratios": {
       "plate": "bernard-danse-nantes",
       "head": [
@@ -391,10 +391,9 @@
       ]
     },
     "instead": {
-      "shape": "7952ff219cd1f47b",
+      "shape": "cc3bf12e823117c2",
       "bad": 4.5
-    },
-    "excepted": "7952ff219cd1f47b"
+    }
   },
   "bernard-middle": {
     "shape": "fb014098dfd32946",
@@ -417,13 +416,13 @@
     "excepted": "fb014098dfd32946"
   },
   "bernard-right": {
-    "shape": "2991d2a4c7184309",
+    "shape": "18b4dcf6369b12f8",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "in the court: the seated man's arms and the hands at the chest are hard to read, the standing pair's faces a little like masks, three children knotted. Blind pair there, new against present: 2.5 against 3.5",
+    "relief": true,
+    "bad": 3.5,
+    "worst": "in the court: the three children run together, the paired heads are a little like masks, regular ripples at the far right. Blind pair there, new against the last one: 3.5 against 3.8",
     "date": "2026-12-23",
     "human": true,
-    "relief": true,
     "ratios": {
       "plate": "bernard-danse-marble",
       "head": [
@@ -436,10 +435,9 @@
       ]
     },
     "instead": {
-      "shape": "7636547971db5a29",
-      "bad": 3.5
-    },
-    "excepted": "7636547971db5a29"
+      "shape": "2991d2a4c7184309",
+      "bad": 3.8
+    }
   },
   "bernard-round-left": {
     "shape": "38f3e25fa138f922",
