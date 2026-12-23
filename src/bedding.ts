@@ -986,10 +986,10 @@ const broad = {
   pale: true,
   lean: 1.3,
   leaves: 20,
-  leaf: 0.04,
+  leaf: 0.037,
   height: 0.21,
-  dark: [0.08, 0.098, 0.064],
-  fresh: [0.31, 0.33, 0.235],
+  dark: [0.075, 0.1, 0.062],
+  fresh: [0.21, 0.255, 0.172],
 } as const
 const silver = {
   shoots: 7,
@@ -1031,7 +1031,7 @@ const species = {
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
   carpet: {
-    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }),
+    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }),
     fine: 1.9,
     near: 5.5,
     coarse: 2,
@@ -1071,6 +1071,7 @@ const species = {
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
+  plumleaf: { grow: (w: Weave) => bloodleaf(w, true), fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
@@ -1723,7 +1724,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf', 'plumleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1751,6 +1752,7 @@ const small = new Set<Species>([
   'lobelia',
   'ageratum',
   'bloodleaf',
+  'plumleaf',
   'dahlia',
   'bushDahlia',
   'petunia',
@@ -2277,10 +2279,12 @@ function beddingMaterial(clock: { value: number }) {
           // of red and 1.5 of blue to 4 of green for box and chestnut.
           float grey=dot(tissue,vec3(.35,.6,.05));
           float leafy=blade*(1.-petal)*step(tissue.r,tissue.g);
+          // Grey-green and cream-edged leaves stay grey (A45549S).
+          float sage=smoothstep(.56,.68,tissue.b/max(.004,tissue.g));
           tissue=mix(tissue,vec3(grey),.2*leafy);
           // In the sun of A47096S leaves come out olive: as much red as green, and
           // half the blue, once the haze of the plate is taken off.
-          tissue*=mix(vec3(1.),vec3(.92,.86,.7),leafy);
+          tissue*=mix(vec3(1.),mix(vec3(.92,.86,.7),vec3(.96,.94,.92),sage),leafy);
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
@@ -2288,7 +2292,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.29+.12*net.z+.14*net.x;`,
+          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.29+.12*net.z+.14*net.x+.32*smoothstep(1.15,1.5,diffuseColor.r/max(.004,diffuseColor.g));`,
         )
         // Blades and stalks are too thin to have a dark side.
         .replace(
@@ -2334,7 +2338,7 @@ function beddingMaterial(clock: { value: number }) {
           float turf=1.-step(.5,abs(vPlant.y-4.));
           // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
           // and more in A47096S).
-          reflectedLight.directDiffuse*=mix(1.,1.02,turf);
+          reflectedLight.directDiffuse*=mix(1.,1.2,turf);
           #if NUM_DIR_LIGHTS > 0
             // Against the sun its light comes through the blades.
             reflectedLight.directDiffuse+=turf*open*glow*.8*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
