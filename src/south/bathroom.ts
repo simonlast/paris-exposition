@@ -348,7 +348,7 @@ function floor() {
 const slits = [0.65, 1.15, 1.64, 2.14]
 const net = () =>
   named(
-    'lit high net',
+    'lit both',
     sheet(
       220,
       24,

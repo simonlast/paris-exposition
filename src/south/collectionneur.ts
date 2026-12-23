@@ -643,11 +643,9 @@ function gardenSide() {
     crest(...q(w1 - 0.2, w2 + 0.03), 5.07, z2)
     // Low wall with four slits, its parapet stepping down before the tower.
     const holes = slits.map((x): [number, number, number, number] => [s * x, 1.17, 0.253, 1.1])
-    if (s > 0) {
-      // Thin before the bathroom, whose own net hangs behind these.
-      cutWall(w0 - 0.1, w1, 0, 3.04, z1, 0.08, holes)
-      for (const [c, foot, w, h] of holes) light(c, foot, z1 + 0.07, w, h)
-    } else cutWall(-w1, 0.1 - w0, 0, 3.04, z1, 0.17, holes)
+    // Thin before the bathroom. Study and bathroom hang their own nets behind the slits.
+    if (s > 0) cutWall(w0 - 0.1, w1, 0, 3.04, z1, 0.08, holes)
+    else cutWall(-w1, 0.1 - w0, 0, 3.04, z1, 0.17, holes)
     box(s * 4.54, 1.1, z1 + 0.02, 1.96, 0.045, 0.07, pale)
     span(...q(w0 - 0.1, 3.18), 3.0, 3.44, z1 - 0.22, z1)
     crest(...q(w0 - 0.1, 3.2), 3.44, z1)
@@ -658,7 +656,8 @@ function gardenSide() {
     const clear = s > 0 ? grand.z + bathroom.z - bathroom.cove.z + 0.03 : upper.z - 0.1,
       over = s > 0 ? 3.41 : 3.0
     span(...q(w0 - 0.1, 4.6), 2.86, 2.98, clear, z1 - 0.2, 0xb9b5a8)
-    if (s > 0) span(w0 - 0.1, 4.6, over, over + 0.02, upper.z - 0.1, clear + 0.02, 0xb9b5a8)
+    if (s > 0) span(w0 - 0.1, 4.6, over, over + 0.02, upper.z - 0.1, clear + 0.04, 0xb9b5a8)
+    if (s > 0) span(w0 - 0.1, 4.6, 2.9, over, clear, clear + 0.04)
     if (s > 0) span(4.55, w1, 3.0, over, clear, z1)
     span(...q(4.55, w1), over, 5.07, upper.z - 0.1, z1)
     whole('ledge-inner', () => ledge(w1 - 4.25, z1 - upper.z, true), s * 4.25, 3.77, z1, 0, s)

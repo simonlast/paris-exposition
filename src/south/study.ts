@@ -238,7 +238,7 @@ const floor = () =>
 // White cloth behind the slits, tall enough for the room and for the street side.
 const panes = () =>
   named(
-    'lit high net',
+    'lit both',
     fuse(
       ...slits.at.map((x) =>
         sheet(
