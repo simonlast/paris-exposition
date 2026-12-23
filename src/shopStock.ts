@@ -32,6 +32,7 @@ export const batikFinishes: Finish[] = ['gloss', 'glaze', 'wood', 'goods', 'wax'
 export const herbstFinishes = batikFinishes
 export const cecilFinishes: Finish[] = ['gloss', 'wood', 'goods', 'wax']
 export const beckerFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'lustre']
+export const gimelFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth']
 export const siegelFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'glaze']
 export const dumasFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const reineFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'silk', 'fur', 'glaze']

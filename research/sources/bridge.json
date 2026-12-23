@@ -83,8 +83,9 @@
   "supports": [
    "61"
   ],
-  "shows": "Delza’s round sign, recessed door and bowed window.",
+  "shows": "Delza’s round sign, recessed door and bowed window. Across the street, the fronts of GIMEL, L. Duranton and a white one with small panes.",
   "files": [
+   "src/gimel.webp",
    "src/soffitPaint.webp",
    "src/soffitRelief.json"
   ]

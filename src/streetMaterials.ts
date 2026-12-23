@@ -37,6 +37,8 @@ import cecilPrintsURL from './cecil.webp?url'
 import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
 import beckerURL from './becker.bin?url'
+import gimelURL from './gimel.bin?url'
+import gimelPrintsURL from './gimel.webp?url'
 import linaURL from './lina.bin?url'
 import linaPrintsURL from './lina.webp?url'
 import beckerPrintsURL from './becker.webp?url'
@@ -67,6 +69,7 @@ import {
   cecilFinishes,
   jourdainFinishes,
   beckerFinishes,
+  gimelFinishes,
   linaFinishes,
   pleyelFinishes,
   reineFinishes,
@@ -127,6 +130,7 @@ export async function streetMaterials(
       | 'cecil'
       | 'jourdain'
       | 'becker'
+      | 'gimel'
       | 'lina'
       | 'pleyel'
       | 'reine'
@@ -203,6 +207,7 @@ export async function streetMaterials(
     cecil,
     jourdain,
     becker,
+    gimel,
     pleyel,
     siegel,
     dumas,
@@ -260,6 +265,7 @@ export async function streetMaterials(
     displays.cecil ?? loadStock(loader, cecilURL, cecilPrintsURL, 'Cécil', cecilFinishes),
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
     displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
+    displays.gimel ?? loadStock(loader, gimelURL, gimelPrintsURL, 'Gimel', gimelFinishes),
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
     displays.siegel ?? loadStock(loader, siegelURL, siegelPrintsURL, 'Siégel', siegelFinishes),
     displays.dumas ?? loadStock(loader, dumasURL, dumasPrintsURL, 'Dumas', dumasFinishes),
@@ -854,6 +860,7 @@ export async function streetMaterials(
     cecil,
     jourdain,
     becker,
+    gimel,
     pleyel,
     siegel,
     dumas,
