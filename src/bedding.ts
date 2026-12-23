@@ -1961,6 +1961,7 @@ export function pelargoniumTub(
 export function pottedPelargoniums(
   pots: { x: number; y: number; z: number; radius: number }[],
   colours = red,
+  loose = 1,
 ) {
   const plants = pots.map(({ x, y, z, radius }) => {
     const r = seeded(x + 3 * y, z)
@@ -1970,7 +1971,7 @@ export function pottedPelargoniums(
       y: y - 0.01,
       z,
       size,
-      height: size * (0.9 + 0.3 * r()),
+      height: loose * size * (0.9 + 0.3 * loose * loose * r()),
       turn: r() * 6.3,
       tilt: V(0.35 * (r() - 0.5), 1, 0.35 * (r() - 0.5)).normalize(),
       colour: colours[Math.floor(r() * colours.length)],

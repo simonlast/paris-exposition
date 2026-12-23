@@ -786,7 +786,7 @@ export function roseClump(
   // with a gap where plants failed and only their sticks stand.
   const chance = 1.04 + 0.26 * r(),
     vigour = strong ?? chance,
-    across = strong ? 7 : 5 + Math.floor(3 * r()),
+    across = strong ? 9 : 7 + Math.floor(3 * r()),
     gap = !strong && r() < 0.5 ? 1.2 * (r() - 0.5) : 9
   const rows = 3
   // Mostly one colour to a clump, as each was planted. A45492.
@@ -798,7 +798,8 @@ export function roseClump(
       const weak = r() < 0.07 || Math.abs(u - gap) < 0.16
       const tall = weak ? 0.5 + 0.2 * r() : 0.86 + 0.4 * r()
       return {
-        x: u * 1.14 * long,
+        // Leaning out over the frame, so that neighbours nearly meet (A45520S).
+        x: u * 1.5 * long,
         y,
         z: z + v * 1.05 * deep,
         size: (weak ? 0.75 : 0.95) + 0.3 * r(),
