@@ -83,9 +83,9 @@ export const stuffs = {
   },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
-    colour: 0xcbc3b4,
-    bloom: 0xded8cb,
-    hollow: 0x80766a,
+    colour: 0xc6c2ba,
+    bloom: 0xdad7d0,
+    hollow: 0x7d776f,
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,

@@ -200,7 +200,7 @@ export function forecourtGarden() {
         drum(m.x, 0, m.z, m.r, 0.13, 0xb9b2a4, 40)
         drum(m.x, 0.13, m.z, m.r - 0.25, 0.02, 0x9d978b, 40)
       }
-      tallLamp(m.x, m.z)
+      tallLamp(m.x, m.z, 0, 4, m.h)
     }
   for (const { x, z } of forecourt.lamps) avenueLamp(x, z)
   streetLamp(34.2, -204.9)

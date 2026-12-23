@@ -1,21 +1,20 @@
 import { along, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { level } from './plan.ts'
 
-// Travertine reads warm grey with cloudy patches. The mouldings are only a
-// tenth paler, measured on both plates of the front.
+// A pale, almost neutral grey: red over blue in the sun is 1.10 to 1.20 on both
+// plates of the front. The mouldings are only a tenth paler.
 export const tones = {
-  pier: 0xc4beb2,
-  wall: 0xc1bbaf,
-  niche: 0xa5a299,
-  tuff: 0x9d9280,
-  shadow: 0x978d7e,
-  trim: 0xd5cfc3,
-  tablet: 0xd8d2c7,
-  column: 0xd2ccc0,
-  step: 0xccc3b4,
-  course: 0xd3cdc0,
-  boss: 0xb0a899,
-  ribbon: 0xe6e2d8,
+  pier: 0xbab7b1,
+  wall: 0xbab7b1,
+  niche: 0xa3a19c,
+  tuff: 0x99948a,
+  shadow: 0x938e86,
+  trim: 0xcfccc6,
+  tablet: 0xd3d0ca,
+  column: 0xcecbc5,
+  step: 0xc6c2ba,
+  course: 0xcdcac3,
+  boss: 0xaca79f,
 }
 const half = (y: number, r: number, o: number): Point[] =>
   Array.from({ length: 8 }, (_, i): Point => {

@@ -8,7 +8,7 @@ import { lionMask } from './lion.ts'
 // hollows of the full height field.
 // Medallions, Victories, their axes and ribbons, lion heads. The heads were
 // gilded, and read as a pale worn gold in A47919S.
-export const paints = [0xd6d0c4, 0xd6d0c4, 0xd6d0c4, 0xf4e6c4, 0xd8cfb8]
+export const paints = [0xc6c3bd, 0xc6c3bd, 0xc6c3bd, 0xcfc8b4, 0xd2c8b0]
 export type Relief = { geometry: T.BufferGeometry; matrix: T.Matrix4 }
 export function decodeReliefs(data: ArrayBuffer): Relief[] {
   const view = new DataView(data)
