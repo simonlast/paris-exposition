@@ -184,6 +184,7 @@ Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
 
 - Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
+- Placed on 23 December from A47916S, which shows Spain's arches and window behind it. Plan VII had it 2 m too far to the north-east. A47915S and the vertical air photograph agree on the distance to the avenue.
 - Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.

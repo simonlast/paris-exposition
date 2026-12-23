@@ -283,15 +283,35 @@ export const survey: (Match & { scope: string })[] = [
     aspect: wide,
     scope: 'Basin, arches and the long axis',
   },
+  // Solved with the plan of the pavilion on the air photograph, to about 2 pixels
+  // of 880. The photographer stood by the hedge of the lily garden.
+  {
+    id: 'CNAM-II-8',
+    plate: 'Cnum',
+    preview: true,
+    name: 'Art appliqué aux métiers · From the lily garden',
+    stop: 4,
+    ref: '18',
+    x: 5.7,
+    z: 299.71,
+    y,
+    eye: 1.548,
+    yaw: 130.75,
+    pitch: 0,
+    roll: -0.89,
+    fov: 35.26,
+    shift: 0.3189,
+    aspect: 880 / 586,
+    scope: 'North front, west side and roof · far left of the front inferred',
+  },
   {
     id: 'A47971S',
     name: 'Art appliqué aux métiers',
     stop: 4,
     ref: '18',
-    x: 25.0344,
-    // The fit stood 0.4 m inside the plan of Lyon's north wall. Stepping out of
-    // it keeps the front plane fixed and widens the lens to suit.
-    z: 339.46,
+    // Moved with the pavilion, which CNAM-II-8 and the air photograph place.
+    x: 23.694,
+    z: 340.77,
     y,
     eye: 1.6104,
     yaw: 0.1981,
