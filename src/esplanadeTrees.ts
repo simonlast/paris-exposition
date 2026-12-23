@@ -1,7 +1,7 @@
 import trunks from './esplanadeTrees.json' with { type: 'json' }
 import type { Planting } from './foliage.ts'
 import { clearGround } from './model.ts'
-import { inEcureuil } from './outer/ecureuilPlan.ts'
+import { court, inEcureuil } from './outer/ecureuilPlan.ts'
 import { inPresse } from './outer/pressePlan.ts'
 
 // The four groves beside the esplanade. The official plans of 1931 mark every
@@ -31,7 +31,9 @@ const wineRow = [
 ]
 export function esplanadeTrees(): Planting[] {
   const trees: Planting[] = []
-  trunks.concat(wineRow).forEach(([x, z, cover], i) => {
+  trunks.concat(wineRow).forEach(([x, planned, cover], i) => {
+    // One stands against the south wall of the Écureuil's court, not in it.
+    const z = x > court.l && x < court.r && Math.abs(planned - court.s) < 0.7 ? court.s + 0.7 : planned
     if (cover < 0.2) return
     if (!inPresse(x, z) && !inEcureuil(x, z) && ![-1, 1].every((k) => clearGround(x + k, z + 1) && clearGround(x + k, z - 1))) return
     const r = wave(i + x)
@@ -40,8 +42,9 @@ export function esplanadeTrees(): Planting[] {
       z,
       height: (14.4 + 3.4 * wave(r * 23)) * (0.74 + 0.28 * cover),
       // The row in the street is cut back from the wall of the gate court. So is the row by
-      // the kiosk on the way in, which pc-esplanade-day shows clear of leaves.
-      width: (0.74 + 0.14 * wave(r * 9)) * (0.6 + 0.46 * Math.sqrt(cover)) * (x > 118 && z > 398 && z < 422 ? 0.6 : x > -72 && x < 0 && z > 522 && z < 560 ? (z > 530 && z < 545 ? 0.44 : 0.62) : 1),
+      // the kiosk on the way in, which pc-esplanade-day shows clear of leaves. One by the press
+      // restaurant reached into its back room.
+      width: (0.74 + 0.14 * wave(r * 9)) * (0.6 + 0.46 * Math.sqrt(cover)) * ((x > 118 && z > 398 && z < 422) || Math.hypot(x + 102.9, z - 310.4) < 1 ? 0.6 : x > -72 && x < 0 && z > 522 && z < 560 ? (z > 530 && z < 545 ? 0.44 : 0.62) : 1),
       angle: 6.283 * wave(r * 31),
     })
   })

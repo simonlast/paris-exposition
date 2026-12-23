@@ -13,6 +13,7 @@ import { availableParallelism } from 'node:os'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
+import { hangingElm } from './hangingElm.mjs'
 import { tracedTrees } from './tracedTrees.mjs'
 
 // Two natural horse chestnuts, an elm with a few forked limbs that rise to
@@ -41,6 +42,8 @@ const forms = [
   // Three before Monaco, limb by limb from two plates (A45403, A46149), and the one whose
   // bough hangs in beside the Spanish pavilion (A45638S).
   ...tracedTrees.map((traced, i) => ({ seed: 67 + i, habit: 'traced', tall: 14.6, traced })),
+  // The old elm at the garden of the birds, whose boughs hang before the pavilion (A45409S).
+  { seed: 71, habit: 'traced', tall: 14.2, cell: 0.42, traced: hangingElm, sprays: { droop: 1.7, low: 2.4, leaf: 0.095, share: 0.62 } },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -520,9 +523,28 @@ function forked(rnd) {
   return { live: dense, leaves: [] }
 }
 
+// Whether a place lies above the lower rim of the leaves in a plate, and under the upper
+// one where the plate shows sky over a bough.
+function clearOf({ eye, right, ahead, edge, over }, p, hang = 0.28) {
+  const d = add(p, eye, -1)
+  const z = dot(d, ahead)
+  // Beside and behind the camera nothing hangs into the picture.
+  if (z < 0.5) return p[1] > 3
+  const across = dot(d, right) / z,
+    rise = dot(d, cross(right, ahead)) / z
+  const at = (rim) => {
+    const i = rim.findIndex(([x]) => x > across)
+    if (i < 1) return
+    const [a, b] = [rim[i - 1], rim[i]]
+    return a[1] + ((b[1] - a[1]) * (across - a[0])) / (b[0] - a[0])
+  }
+  // A hand of leaves hangs a quarter of a metre below its twig.
+  return !(rise <= at(edge) + hang / z) && !(over && rise >= at(over))
+}
+
 // A tree whose limbs were traced, with leaves only where the plate has them. As in forked(),
 // twigs grow towards free spots, here in a shell round an inside that is bare.
-function traced(rnd, { limbs, rooms, seen }) {
+function traced(rnd, { limbs, rooms, seen, low = 2.9 }) {
   const live = []
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
   limbs.forEach(([points, radii], k) => {
@@ -553,20 +575,7 @@ function traced(rnd, { limbs, rooms, seen }) {
     })
   })
   const wave = [rnd() * 9, rnd() * 9, rnd() * 9]
-  const { eye, right, ahead, edge } = seen
-  const up = cross(right, ahead)
-  const hangsClear = (p) => {
-    const d = add(p, eye, -1)
-    const z = dot(d, ahead)
-    // Beside and behind the camera nothing hangs into the picture.
-    if (z < 0.5) return p[1] > 3
-    const across = dot(d, right) / z
-    const i = edge.findIndex(([x]) => x > across)
-    if (i < 1) return true
-    const [a, b] = [edge[i - 1], edge[i]]
-    // A hand of leaves hangs a quarter of a metre below its twig.
-    return dot(d, up) / z > a[1] + ((b[1] - a[1]) * (across - a[0])) / (b[0] - a[0]) + 0.28 / z
-  }
+  const hangsClear = (p) => clearOf(seen, p)
   let spots = []
   for (const [c, r, n] of rooms)
     for (let i = 0; i < n; i++) {
@@ -586,7 +595,7 @@ function traced(rnd, { limbs, rooms, seen }) {
       )
       if (tier < -0.25 + 0.5 * (rnd() - 0.5)) continue
       if (r[0] > 3 && out < 0.6 && rnd() < 0.93) continue
-      if (p[1] < 2.9 || !hangsClear(p)) continue
+      if (p[1] < low || !hangsClear(p)) continue
       spots.push(p)
     }
   // Joints by the metre cube they lie in.
@@ -762,17 +771,22 @@ function hang(live, rnd, tiers, thick = 0.24) {
 // twigs in one plane and leaves in two ranks all along them. They gather into
 // round heads two or three metres across, and the limbs show between the heads
 // (A46334S, A45560S).
-function sprays(live, rnd) {
+function sprays(live, rnd, { droop = 1, low = 3.4, share = 0.55 } = {}, seen) {
   const [a, b, c] = [rnd() * 9, rnd() * 9, rnd() * 9]
   const head = ([x, y, z]) => Math.sin(1.35 * x + 0.8 * Math.sin(0.9 * z + a) + b) + Math.sin(1.5 * y + 0.8 * Math.sin(1.1 * x + c)) + Math.sin(1.35 * z + 0.8 * Math.sin(1.2 * y + b) + a)
   const twig = (from, d, length, r, order, side) => {
+    // Some twigs stop short of the rim in the plate, so it stays loose.
+    const shy = seen ? 0.04 + 0.4 * rnd() ** 2 : 0
     const n = Math.max(2, Math.round(length / 0.13)), step = length / n
     let p = live[from].at, parent = from
     for (let i = 1; i <= n; i++) {
       const u = i / n
-      d = unit(add(add(d, [0, -0.2 - 0.32 * u, 0], step * 2.2), jitter(rnd, 0.16)))
-      if (p[1] < 3.4 && d[1] < 0) d = unit([d[0], 0, d[2]])
-      p = add(p, d, step)
+      d = unit(add(add(d, [0, -droop * (0.2 + 0.32 * u), 0], step * 2.2), jitter(rnd, 0.16)))
+      if (p[1] < low && d[1] < 0) d = unit([d[0], 0, d[2]])
+      const next = add(p, d, step)
+      // It ends where the plate has no leaves, but for a bare one here and there.
+      if (seen && !clearOf(seen, next, shy) && (!clearOf({ ...seen, over: undefined }, next, shy) || rnd() < 0.93)) return
+      p = next
       live.push({ p, at: p, d, parent, order, r: r * (1 - 0.6 * u) + 0.001, tip: i === n ? 1 : 0, spray: side, born: 20 })
       parent = live.length - 1
       if (order < 6 && i < n - 1 && rnd() < 0.72) {
@@ -785,8 +799,8 @@ function sprays(live, rnd) {
   const count = live.length
   for (let i = 10; i < count; i++) {
     const n = live[i]
-    if (n.r > 0.016 || (!n.tip && rnd() < 0.45)) continue
-    if (head(n.at) + 0.5 * (rnd() - 0.5) < -0.4) continue
+    if (n.r > 0.016 || (!n.tip && rnd() < 1 - share)) continue
+    if (head(n.at) + 0.5 * (rnd() - 0.5) < (seen ? -1.7 : -0.4)) continue
     const reach = Math.hypot(n.at[0], n.at[2]) + 0.1
     const d = unit(add(add(unit(add(n.at, live[n.parent].at, -1)), [n.at[0] / reach, 0.25, n.at[2] / reach], 0.55), jitter(rnd, 0.9)))
     twig(i, d, 0.45 + 0.65 * rnd(), 0.0065, 1, unit(cross(d, Math.abs(d[1]) > 0.93 ? [1, 0, 0] : [0, 1, 0])))
@@ -932,9 +946,9 @@ export function grow(form) {
   cell = form.cell ?? 0.3
   const { live, rnd, leaves = [] } = form.habit ? shaped(form) : growWood(form)
   const forked = form.habit === 'forked' || form.habit === 'traced'
-  const chestnut = forked || (!form.airy && !form.loose && !form.habit)
+  const chestnut = !form.sprays && (forked || (!form.airy && !form.loose && !form.habit))
   if (form.hang) hang(live, rnd, form.tiers, form.thick)
-  if (form.sprays) sprays(live, rnd)
+  if (form.sprays) sprays(live, rnd, form.sprays, form.traced?.seen)
   if (form.heads) heads(live, rnd, form.heads)
   if (form.wall) shear(live, rnd, form.wall)
   const kids = live.map(() => 0)
@@ -950,7 +964,7 @@ export function grow(form) {
         const blade = unit(add(add(axis, n.spray, 0.8 * hand), [0, -0.12 - 0.4 * rnd(), 0]))
         let up = unit([0.7 * (rnd() - 0.5), 1, 0.7 * (rnd() - 0.5)])
         up = unit(add(up, blade, -dot(up, blade)))
-        leaves.push({ p: add(n.at, blade, 0.01), blade, up, span: 0.15 + 0.1 * rnd(), tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.15 * Math.sin(i * 0.05) })
+        leaves.push({ p: add(n.at, blade, 0.01), blade, up, span: form.sprays.leaf ? form.sprays.leaf + 0.06 * rnd() : 0.15 + 0.1 * rnd(), tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.15 * Math.sin(i * 0.05) })
       }
       return
     }
@@ -1000,7 +1014,7 @@ export function grow(form) {
   }
   if (form.airy || form.sprays || form.wall) {
     // People walk under it, so its lowest sprays are cut (A46137S).
-    const kept = leaves.filter((l) => l.p[1] > 2.45)
+    const kept = leaves.filter((l) => l.p[1] > 2.45 && (!form.traced || clearOf(form.traced.seen, l.p, 0.05)))
     leaves.length = 0
     leaves.push(...kept)
   }
@@ -1097,7 +1111,9 @@ export function grow(form) {
   const wanted = form.wall
     ? 32000
     : form.sprays
-      ? 27000
+      ? form.traced
+        ? 32000
+        : 27000
       : form.airy
         ? 18000
         : form.hang || form.heads || form.traced
@@ -1105,6 +1121,14 @@ export function grow(form) {
           : 24000
   console.log(leaves.length, 'grown', live.length, 'joints')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
+  // The boughs in the plate keep more of their inner leaves than the rest of the crown.
+  if (form.sprays && form.traced) {
+    const { eye, right, ahead } = form.traced.seen
+    for (const l of leaves) {
+      const d = add(l.p, eye, -1), z = dot(d, ahead)
+      if (z > 0.5 && Math.abs(dot(d, right) / z) < 0.45 && l.p[1] < 7) l.worth += 0.13
+    }
+  }
   leaves.sort((a, b) => b.worth - a.worth)
   leaves.length = Math.min(leaves.length, wanted)
   measure()

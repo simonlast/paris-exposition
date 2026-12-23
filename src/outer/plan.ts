@@ -46,7 +46,7 @@ import { moserHit, origin as moser, rise as moserRise, trunks as moserTrunks } f
 import { origin as rouxSpitz, rouxSpitzHit } from './rouxSpitzPlan.ts'
 import { suisseHit } from './suissePlan.ts'
 import { origin as line, overLine } from './quayLinePlan.ts'
-import { origin as ville, avenue as villeAvenue, trees as villeTrees, villeHit } from './villePlan.ts'
+import { origin as ville, avenue as villeAvenue, elms as villeElms, trees as villeTrees, villeHit } from './villePlan.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -762,6 +762,10 @@ export const outerTrees: {
   forked?: boolean
   seen?: boolean
   within?: boolean
+  exact?: boolean
+  traced?: 4
+  elm?: boolean
+  round?: boolean
 }[] = [
   ...[
     { x: 2.87, z: -4.2, height: 13.4, angle: 0.7, width: 1.55, lift: 9.1 },
@@ -840,6 +844,7 @@ export const outerTrees: {
     return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), height, angle, width }
   }),
   ...villeAvenue,
+  ...villeElms,
   // In the garden of Moser, by A45406S.
   ...moserTrunks.map(([u, v, height, angle, width, lean], i) => ({
     x: moser.x + u,

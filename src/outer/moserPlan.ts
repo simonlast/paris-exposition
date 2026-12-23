@@ -79,7 +79,8 @@ export function moserHit(x: number, z: number, pad: number) {
   const r = Math.hypot(x, z)
   if (r < ring.out + pad && x > -pad && Math.abs(Math.atan2(z, x)) < (ring.open + 2) * deg + pad / Math.max(r, 1)) return true
   if (Math.hypot(x - round.x, z) < round.r + round.border + pad) return true
-  if (x > ring.out && x < canal.to + pad && Math.abs(z) < 0.75 + pad) return true
+  // Between its end and the pool there is just room to walk through to the lawn.
+  if (x > ring.out && x < canal.to - 0.1 + pad && Math.abs(z) < 0.75 + pad) return true
   if (inside(pool, x, z) || edge(pool, x, z) < 0.24 + pad) return true
   if (x > 7.9 - pad && x < 19.9 + pad && z < -1.9 + pad && z > -3 - pad) return true
   if (poolTubs.some(([a, b]) => Math.hypot(x - a, z - b) < 0.2 + pad)) return true
