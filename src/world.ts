@@ -727,6 +727,14 @@ export async function world(
   /** Makes the large shadow map whole and hands it over, a square after the other. */
   async function shade(keep: (i: number, depths: Uint16Array) => Promise<unknown>) {
     const turn = () => Promise.all([over?.idle(), new Promise((done) => setTimeout(done))])
+    // As a walker has it, and not one picture is drawn: without a graphics card the whole
+    // fair takes minutes and more memory than there is.
+    camera.position.set(0, 1.7, 0)
+    camera.updateMatrixWorld()
+    selectEyeDetail(camera, false)
+    selectAerialDetail(1.7)
+    sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
+    drawSite(renderer, true)
     const read = depthReader(renderer, site.squares()[0].size)
     const kept = new Set<number>()
     for (let more = true; more;) {

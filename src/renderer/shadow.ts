@@ -265,11 +265,18 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       done: 0,
     })),
   )
-  function render(renderer: T.WebGLRenderer, scene: T.Scene, towards: T.Vector3, layers: T.Layers) {
+  function render(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    towards: T.Vector3,
+    layers: T.Layers,
+    /** Only lay the map out, where every tile is waited for. */
+    bare = false,
+  ) {
     direction.copy(towards)
     shadow.camera.layers.mask = layers.mask
     softer.set(shadow.camera, soft)
-    cast(renderer, scene)
+    cast(renderer, scene, undefined, bare)
     renew()
     whole = true
     come.length = 0
@@ -1069,12 +1076,13 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     }
   }
   // Redraw the site map after the light direction changes.
-  const drawSite = (renderer: T.WebGLRenderer) =>
+  const drawSite = (renderer: T.WebGLRenderer, bare?: boolean) =>
     site.render(
       renderer,
       scene,
       new T.Vector3().subVectors(sun.position, target.position).normalize(),
       camera.layers,
+      bare,
     )
   return { update, draw, drawSite, renewSite: site.renew, stepSite: site.step, site }
 }
