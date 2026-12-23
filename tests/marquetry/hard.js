@@ -206,6 +206,32 @@ export const cases = {
     told['all gone'] = await it.rest()
     return { 'forty of them': mid, 'all gone': await it.picture() }
   },
+  // The card is told where the sails are and has to choose finer steps as they come.
+  async 'moving in pieces'(plain, told) {
+    const it = await open(plain)
+    await it.ready
+    const { world } = it
+    const [sails] = world.moving
+    const home = sails.position.clone()
+    const pictures = {}
+    for (const [name, x, y, z, turn] of [
+      ['at home', 0, 0, 0, 3],
+      ['before the eye', 9.6, -5.2, 6.5, 4.1],
+      ['half gone', 13, -4, 5, 9.7],
+      ['home again', 0, 0, 0, 5.2],
+    ]) {
+      sails.position.set(home.x + x, home.y + y, home.z + z)
+      world.step(turn)
+      told[name] = await it.rest()
+      it.renderer.shadowMap.needsUpdate = true
+      pictures[name] = await it.picture()
+    }
+    // Groups that the card chooses from have a number.
+    const whole = it.joined?.groups.filter(({ number }) => number === undefined)
+    if (whole?.some(({ items }) => items.some(({ chain }) => chain.includes(sails))))
+      throw Error('The sails are drawn whole')
+    return pictures
+  },
   async 'the window changes'(plain, told) {
     const it = await open(plain)
     await it.ready

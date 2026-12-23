@@ -1,3 +1,4 @@
+import type * as T from 'three'
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
@@ -579,6 +580,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const nothing = device
     .createTexture({ size: [1, 1], format: 'r32float', usage: GPUTextureUsage.TEXTURE_BINDING })
     .createView()
+  const begins: number[] = []
   const solid: boolean[] = []
   const facing: ('both' | 'front' | 'mirrored')[] = []
 
@@ -1146,6 +1148,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           (still.mirrored ? 8 : 0)
         : 0
       const at = copies.add(some.length)
+      begins[group] = at
       let chunksOf = 0
       const about = some.map(({ copy }) => known.get(copy.shape) ?? learn(copy.shape))
       for (const { many } of about) chunksOf += many
@@ -1166,6 +1169,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
       })
       return group
+    },
+    /** A copy of a group stands elsewhere from now on. `n` counts them as they were added. */
+    move(group: number, n: number, { elements: m }: T.Matrix4) {
+      const at = begins[group] + n
+      const real = copies.real()
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) real[16 * at + 4 * r + c] = m[4 * c + r]
+      real[16 * at + 12] = Math.sqrt(
+        Math.max(...[0, 4, 8].map((i) => m[i] ** 2 + m[i + 1] ** 2 + m[i + 2] ** 2)),
+      )
+      copies.change(at)
     },
     view,
     ahead,

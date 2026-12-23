@@ -736,12 +736,13 @@ export type Options = {
   /** A layer that joined things are not on, for a camera that only wants the shadows drawn. */
   sunLayer?: number
 }
-// What moves, or changes with what the finish hands it, is drawn whole.
-const stands = ({ mesh, share, refills, own }: Part) =>
-  !share && !refills && !moves(mesh) && !running.has(own?.name)
+// What changes with what the finish hands it is drawn whole. So is what moves, unless the
+// card chooses: it only has to hear where a thing stands now.
+const stands = ({ mesh, share, refills, own }: Part, travels: boolean) =>
+  !share && !refills && (travels || !moves(mesh)) && !running.has(own?.name)
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
-function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
+function join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
   const fine = !!least
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
@@ -768,7 +769,7 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
     find && !restless.has(g)
       ? find(jobOf(g, from, count, scaleOf(g), form!), () => standsAt!(g))
       : undefined
-  const restless = new Set(members.filter((m) => !stands(m)).flatMap((m) => m.shapes))
+  const restless = new Set(members.filter((m) => !stands(m, travels)).flatMap((m) => m.shapes))
   const short = !!find && names.includes('normal') && fitsShort([...makers.keys()])
   const form = find && sheetOf(formOf(first, names, short)).layout
   const order = [...makers.keys()]
@@ -878,7 +879,7 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
 // shapes are all in another uses the lists of that one.
-function joinAll(sets: Part[][], least?: number, find?: Find) {
+function joinAll(sets: Part[][], least?: number, find?: Find, travels = false) {
   const made = new Map<Part[], ReturnType<typeof join>>()
   const like = new Map<string, ReturnType<typeof join>[]>()
   const all = sets.map((members) => {
@@ -912,7 +913,7 @@ function joinAll(sets: Part[][], least?: number, find?: Find) {
     like.set(key, others)
     const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
     if (!found) {
-      const own = join(members, least, find, standsAt)
+      const own = join(members, least, find, standsAt, travels)
       others.push(own)
       made.set(members, own)
       continue
@@ -1122,7 +1123,8 @@ export function joinParts(
   const card = gl.getExtension('MARQUETRY_card') as Card | null
   // It looks at a wall of two triangles as quickly as at a piece of a statue, so all
   // that stands still can go to it. On the processor each small shape costs too much.
-  const least = !fine ? undefined : card && !probe?.lists ? 1 : smallest
+  const travels = !!card && !probe?.lists
+  const least = !fine ? undefined : travels ? 1 : smallest
   let chooser: Chooser | undefined
   // For the eye and what renderStatic draws, for the sun, and for any other camera.
   type Seen = ReturnType<Chooser['view']>
@@ -1504,7 +1506,7 @@ export function joinParts(
       })
     const rows: number[] = []
     const pieces: { base: number; wide: boolean }[] = []
-    const made = joinAll([...sets.values()], least, find)
+    const made = joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
     const shared = share(
       new Map(
@@ -1580,7 +1582,7 @@ export function joinParts(
           share: part.share,
           tell: watching.get(mesh),
           whole: whole[0],
-          fixed: stands(part),
+          fixed: stands(part, travels),
           carried: chain.some((o) => moving.has(o))
             ? { row, world: new T.Matrix4().fromArray(matrix), cuts: whole[0].cuts.map((c) => c.box) }
             : undefined,
@@ -1729,6 +1731,28 @@ export function joinParts(
     cuts.forEach((cut, k) =>
       box.union(boxes[from + k].copy(cut).applyMatrix4(world).expandByScalar(0.005)),
     )
+  }
+  // The same for what is drawn in pieces, which the card chooses and places by itself.
+  const travellers = new Map<Item, { group: number; copy: number }>()
+  function travel() {
+    for (const [item, { group, copy }] of travellers) {
+      if (item.gone) {
+        travellers.delete(item)
+        continue
+      }
+      const { mesh, chain, box, carried } = item
+      const { row, world, cuts } = carried!
+      e.multiplyMatrices(chain[1].matrixWorld, mesh.matrix)
+      if (e.equals(world)) continue
+      world.copy(e)
+      const texture = table.value as T.DataTexture
+      writeCopy(texture.image.data as Float32Array, row, 0, world.elements)
+      renew(texture, row, 16)
+      box.makeEmpty()
+      for (const cut of cuts) box.union(round.copy(cut).applyMatrix4(world))
+      box.expandByScalar(0.005)
+      chooser!.move(group, copy, world)
+    }
   }
   // Send a part of the table up again. Each line goes by itself.
   function renew(texture: T.DataTexture, start: number, length: number) {
@@ -2110,13 +2134,23 @@ export function joinParts(
     if (chooser) {
       const first = all.add(items)
       cards.push(made)
+      const [travelling, begins]: [Item[], number[]] = [[], []]
+      let copy = 0
+      for (const item of items) {
+        if (item.carried) {
+          travelling.push(item)
+          begins.push(copy)
+        }
+        copy += item.steps!.length
+      }
       made.number = chooser.add(
         items.flatMap(({ steps }, n) => steps!.map((copy) => ({ copy, item: first + n }))),
         group.solid && group.sheet!.layout.fields[0].type === 'float',
         stillIn(group),
       )
+      travelling.forEach((item, i) => travellers.set(item, { group: made.number!, copy: begins[i] }))
       // The card knows them now, and there are hundreds of thousands.
-      if (!probe?.lists) for (const item of items) item.steps = []
+      for (const item of items) item.steps = []
     }
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
@@ -2226,6 +2260,7 @@ export function joinParts(
     prepare(camera: T.Camera, hidden: Hidden | undefined, casting: boolean) {
       start.finish()
       frames++
+      if (travellers.size) travel()
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       visitor ??= camera
       chosen = camera
