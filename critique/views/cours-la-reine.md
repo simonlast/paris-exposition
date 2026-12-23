@@ -789,7 +789,7 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 1.5
 
 1. The bowl on the pier is buried in flowers. The plate shows a wide fluted stone bowl, clearly, with flowers above and green strands down its sides
-2. The beam is one smooth bent ribbon, where the plate has straight pieces that meet at angles, and closer rafters
+2. The beam is one smooth ribbon, where the plate has short boards from rafter to rafter with a joint at each. Its curve is right, though the judge preferred the older straight pieces
 3. The niche is empty. The seated woman is the heart of the picture
 4. The carving round the spout is reduced to parallel drips
 5. The chestnuts are an even green wallpaper, without the dark between the leaves
