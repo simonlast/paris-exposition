@@ -4,6 +4,40 @@
 
 [All views](../climb.md)
 
+## A73770X
+
+**Belgium · Garden windows** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A73770X.webp" width="300" alt="Photograph A73770X"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The kneeling woman, her stepped marble block and the pier under it are missing. They are the centre of the photograph
+2. The wall is a dull middle grey, where the photograph's plaster blazes white against dark trees
+3. The chestnuts are a flat, grey-green curtain of single leaves. The photograph has layered, drooping boughs, lit on top over near-black hollows
+4. The drum of the well is smooth and grey with blurred streaks. The photograph has light, dark-veined stone with a carved leaf, on rough courses
+5. The hedge runs on behind the well. In the photograph it stops short, with lawn, a cypress and an open view beyond
+6. The blue glass is flat like enamel, with a few thick bars. The photograph has a dense web of fine, wandering lead
+7. The balls are loose shrubs, and the red border has bare soil between dark tufts
+8. The curtain ends in a staircase
+9. A trunk stands right behind the cage of the well
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Woman on the marble block | fail | fail | No statue, only bare wall and window |
+| Leaded windows | fail | fail | Flat, opaque, enamel blue |
+| Well of wrought iron and carved stone | fail | fail | A smooth cylinder with blurred squiggles |
+| Clipped ball and flower bed | fail | fail | A loose shrub of large, separate leaves |
+| Cypress, hedge and wall | fail | fail | Smooth grey wall with cloudy smudges |
+| Chestnuts behind | fail | fail | A flat curtain of hanging leaves |
+
+**Next:** The kneeling woman, her stepped marble block and the pier are missing. They are the centre of the photograph.
+
 ## A45677
 
 **Poland · Front across the basin** · matters 4 of 5
