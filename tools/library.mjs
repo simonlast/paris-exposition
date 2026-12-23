@@ -21,15 +21,29 @@ export const folder = join(root, 'node_modules/.cache/library')
 export const list = join(folder, 'made.json')
 export const digest = (data) => createHash('sha256').update(data).digest('hex')
 export const digestOf = (file) => existsSync(join(root, file)) && digest(readFileSync(join(root, file)))
+// These hand the files over, set up what draws them or say how, and make no shape. If one ever
+// did, the page would miss that shape by its mark and cut it itself.
+const others = new Set([
+  'src/marquetry/ahead.ts',
+  'src/renderer/shadow.ts',
+  'src/world.ts',
+  'tools/library.mjs',
+  'tools/makeLibrary.mjs',
+])
 const fits = () =>
   existsSync(list) &&
-  Object.entries(JSON.parse(readFileSync(list))).every(([file, mark]) => digestOf(file) === mark)
+  Object.entries(JSON.parse(readFileSync(list))).every(
+    ([file, mark]) => others.has(file) || digestOf(file) === mark,
+  )
 
 // What makes the shaders of the card from those of the page.
 export const translators = () =>
   digest(
     [
-      ...['ahead', 'gl', 'glsl', 'kept', 'webgpu'].map((name) => `src/marquetry/${name}.ts`),
+      ...['again', 'ahead', 'chooser', 'gl', 'glsl', 'kept', 'webgpu'].map(
+        (name) => `src/marquetry/${name}.ts`,
+      ),
+      'src/renderer/shadow.ts',
       'package-lock.json',
     ]
       .map(digestOf)

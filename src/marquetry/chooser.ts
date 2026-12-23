@@ -536,7 +536,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const { limits } = device
   // The most pieces and corners that one choice can hold on this card.
   const mostSeen = 1 << (32 - own - 1),
-    mostCorners = Math.floor(limits.maxStorageBufferBindingSize / 4)
+    // Software gives no more than a gigabyte in one piece, whatever its limits say.
+    mostCorners = Math.floor(Math.min(limits.maxStorageBufferBindingSize, 2 ** 30 - 2 ** 20) / 4)
   const known = new Map<Shape, Known>()
   const byStep: Known[] = []
   const copies = growing(device, 16),
@@ -1091,7 +1092,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
-      if (got[3] > 0.7 * lists.corners) lists.need[1] = 2 * got[3]
+      // A long list gets less room to spare, or hundreds of megabytes would lie empty.
+      if (got[3] > 0.7 * lists.corners) lists.need[1] = (got[3] > 5e7 ? 1.25 : 2) * got[3]
     }
     function answer(back: GPUBuffer, at: number) {
       back.mapAsync(GPUMapMode.READ).then(

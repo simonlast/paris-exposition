@@ -743,8 +743,16 @@ export async function world(
     drawSite(renderer, true)
     const read = depthReader(renderer, site.squares()[0].size)
     const kept = new Set<number>()
+    // What nobody asks for again within some frames is no longer sent for, and only a part that is
+    // drawn asks. So once nothing is on its way there is nothing left to wait for.
+    const partOf =
+      joined &&
+      ((camera: T.Camera) => {
+        const state = joined.partOf(camera)
+        return state && { ...state, came: state.came || !joined.store()?.waits() }
+      })
     for (let more = true; more;) {
-      more = stepSite(renderer, scene, undefined, joined?.partOf, true)
+      more = stepSite(renderer, scene, undefined, partOf, true)
       // Each load waits in the memory of the browser until the card has taken it.
       joined?.store()?.load(64e6)
       await turn()
