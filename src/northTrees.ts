@@ -118,6 +118,18 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside the cameras of A45414S, A45691 and A45542S, whose leaves stay at the edge.
   { x: 270.5, z: -130.9, as: { height: 14.9, width: 0.73, high: true } },
   { x: 266, z: -130.3, as: { height: 14.5, width: 0.75, high: true } },
+  // On the open side of the walk before Provence. In A46192S the sun stands 33 degrees up behind
+  // them and the whole arcade lies in their shade but for a few flecks, so their crowns close up
+  // to 15 m. No leaf of theirs hangs into the picture.
+  { x: 245.6, z: -136.8, as: { height: 17, width: 0.8, angle: 0.4, high: true } },
+  { x: 250.3, z: -137.3, as: { height: 17.2, width: 0.82, angle: 3.6, high: true } },
+  { x: 254.9, z: -137.9, as: { height: 16.8, width: 0.8, angle: 5.2, high: true } },
+  { x: 259.8, z: -138.4, as: { height: 17.4, width: 0.8, angle: 1.1, high: true } },
+  { x: 264.9, z: -139, as: { height: 16.9, width: 0.82, angle: 4.3, high: true } },
+  { x: 269.5, z: -139.6, as: { height: 17.1, width: 0.78, angle: 2.2, high: true } },
+  { x: 278.6, z: -140.7, as: { height: 17.2, width: 0.8, angle: 5.9, high: true } },
+  // A46128S was taken from its place on plan VI, so it stands a step behind the camera.
+  { x: 274.1, z: -140.1, as: { x: 274.8, z: -140.7, height: 16.8, width: 0.8, angle: 3.9, high: true } },
   // South of the fountain by Roux-Spitz, which stands in full sun in A45406S and on plate LXXVIII.
   { x: 202.2, z: -175.4, as: { height: 13, width: 0.55 } },
   { x: 206.7, z: -175.9, as: { height: 13, width: 0.5 } },

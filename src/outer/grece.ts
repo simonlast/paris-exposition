@@ -778,8 +778,8 @@ function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number
 }
 function creepers(f: Form) {
   const [toE, toN] = [new Vector3(1, 0, 0), new Vector3(0, 0, -1)]
-  for (const line of shoots.east) for (const d of [0, 0.09]) shoot(f, [[east + 0.02, 0, line[0][0] + d], ...line.map(([s, y], i): XYZ => [east + 0.03, y + d * i * 0.4, s + d * (1 - i * 0.7)])], toE, d ? 0.008 : 0.014, 40)
-  for (const line of shoots.stair) for (const d of [0, 0.1]) shoot(f, [[stair.outer + 0.02, 0, line[0][0] - d], ...line.map(([s, y], i): XYZ => [stair.outer + 0.03, y - d * i * 0.6, s - d])], toE, d ? 0.007 : 0.011, 46)
+  for (const line of shoots.east) for (const d of [0, 0.09]) shoot(f, [[east + 0.02, 0, line[0][0] + d], ...line.map(([s, y], i): XYZ => [east + 0.03, y + d * i * 0.4, s + d * (1 - i * 0.7)])], toE, d ? 0.009 : 0.016, 21)
+  for (const line of shoots.stair) for (const d of [0, 0.1]) shoot(f, [[stair.outer + 0.02, 0, line[0][0] - d], ...line.map(([s, y], i): XYZ => [stair.outer + 0.03, y - d * i * 0.6, s - d])], toE, d ? 0.008 : 0.013, 24)
   for (const line of shoots.north) shoot(f, line.map(([s, y]): XYZ => [s, y, notch.z - 0.03]), toN, 0.008, 40)
   // Where the growth is thick enough to hide the wall, from A45553 (plate II-79
   // has it much thicker): distance along the wall
@@ -788,7 +788,7 @@ function creepers(f: Form) {
     [east, -6.62, 3.1, 0.42, 0.8, 90], [east, -6.5, 1.4, 0.3, 0.9, 70], [east, -5.7, 1.1, 0.9, 0.18, 120],
     [stair.outer, -7.65, 1.62, 0.36, 0.62, 330], [stair.outer, -9.42, 1.5, 0.42, 0.86, 420], [stair.outer, -8.6, 2.12, 0.62, 0.3, 240], [stair.outer, -8.5, 0.5, 1.15, 0.5, 260],
   ] as const) {
-    for (let i = 0; i < Math.PI * w * h * n * 1.5; i++) {
+    for (let i = 0; i < Math.PI * w * h * n * 0.75; i++) {
       // Thickest in the middle and frayed at the edge.
       const [a, r] = [f.random() * 6.283, f.random() ** 0.62 * (1 + 0.14 * Math.sin(5 * z + 3 * i))]
       const [u, v] = [r * Math.cos(a), r * Math.sin(a)]

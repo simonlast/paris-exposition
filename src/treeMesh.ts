@@ -223,9 +223,10 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
       const old = T.MathUtils.smoothstep(thick, 0.12, 0.25)
       const swell = (a: number, y: number) => {
         const foot = from < 0 ? Math.exp(-Math.max(0, y) * 2.6) : 0
-        // Six roots of unequal strength, each a ridge that dies out upwards.
+        // Six roots of unequal strength, each a ridge that dies out upwards. The trunks of the
+        // plates go into the trodden earth almost straight (A46128S, A46192S, A73815X).
         const ridge = Math.max(0, Math.sin(3 * a + 0.9 * Math.sin(a + 0.7)) * Math.cos(1.5 * a + 0.4) + 0.25 * Math.sin(5 * a))
-        const spread = rooted ? Math.exp(-Math.max(0, y + 0.02) * 6.5) * (0.14 + 0.85 * ridge) : 0
+        const spread = rooted ? Math.exp(-Math.max(0, y + 0.02) * 6.5) * (0.08 + 0.38 * ridge) : 0
         const drift = a + 0.35 * Math.sin(0.8 * y + 1)
         const groove = Math.abs(Math.sin(2.5 * drift + 0.8 * Math.sin(drift - 0.4 * y))) ** 0.6 - 0.75
         const knot = Math.max(0, Math.sin(a - 1.9 * y) * Math.sin(2.7 * y + 2 * Math.sin(a))) ** 3

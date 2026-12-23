@@ -56,16 +56,18 @@ export function coursTrees(): Planting[] {
   const feet = [
     [252.6, -145.3],
     [258, -146.2],
-    [264.3, -147.3],
+    [263.25, -146.72],
+    // Only A46128S has this one.
+    [268, -147.5],
   ]
   for (const [i, u] of provence.trees.entries()) {
     const foot = feet[i - 1]
     trees.push({
       x: foot?.[0] ?? provence.site.x + u * Math.cos(lean) + 2.1 * Math.sin(lean),
       z: foot?.[1] ?? provence.site.z - u * Math.sin(lean) + 2.1 * Math.cos(lean),
-      height: foot ? 15.06 : 14.2 + 1.8 * wave(i + 90),
+      height: i < 4 && foot ? 15.06 : 14.2 + 1.8 * wave(i + 90),
       width: 1,
-      angle: foot ? 0 : 6.283 * wave(i + 104),
+      angle: i < 4 && foot ? 0 : 6.283 * wave(i + 104),
       traced: (5 + ((i + 2) % 3)) as 5 | 6 | 7,
       ...(foot && { exact: true, seen: true }),
     })
