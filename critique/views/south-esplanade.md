@@ -3032,6 +3032,40 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 
 **Next:** The hedges in front should be dense and level, with bare stems below, and a thick bed of red flowers before them.
 
+## A45488
+
+**Foreign gallery · Walk beside Lyon** · matters 3 of 5
+
+| Photograph | release 17 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45488.webp" width="300" alt="Photograph A45488"> | <img src="../../critique/pictures/A45488/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 55 |
+
+**release 39, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The gallery is dead charcoal. The photograph's ceiling and floor are luminous, lit back from the sunlit ground
+2. The pillars carry large, blurred, smoky clouds. The photograph has pale marble with fine, sparse veins
+3. The shrub in front stands on bare stems cut like poles. The photograph has fine twigs rooted in a dark, grassy bed
+4. The bright plaster of the left building is a dull, even grey
+5. The small white vase holds a heap of eggs, and the edging is of brown lumps. The photograph has a flat rim with faint relief, and squared stone
+6. The surround of the door is flat and near black, for a pale grey in the photograph
+7. The orange soffit is nearly black at the upper right
+8. The wine tower and the dome are as crisp as the eaves. The photograph pales and blues them
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Near pillar and eaves | fail | fail | A flat charcoal ceiling |
+| Door and window in the gallery | fail | fail | A flat, near-black surround |
+| Row of pillars | fail | fail | Large, blurred, smoky clouds |
+| Wall with stone vases | fail | fail | A heap of egg-like balls in the vase |
+| Round stepped building | fail | fail | One even grey |
+| Wine tower and the Invalides | fail | fail | Chalk white and crisp, without air |
+| Gravel and shrub | fail | fail | Bare stems like cut poles |
+
+**Next:** The gallery is dead charcoal, more than a stop too dark. The photograph's ceiling and floor glow with light thrown back from the ground.
+
 ## A47122S
 
 **Cour des Métiers · Gilt reliefs** · matters 3 of 5
@@ -4282,17 +4316,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | Outline score | 43 | 46 | 44 | 44 | 44 |
 
 **Next:** Light and colour differ altogether, because one is night and the other day.
-
-## A45488
-
-**Foreign gallery · Walk beside Lyon** · matters 3 of 5
-
-| Photograph | release 17 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45488.webp" width="300" alt="Photograph A45488"> | <img src="../../critique/pictures/A45488/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 55 |
-
-**Next:** Nobody has compared this view closely yet.
 
 ## A47169S
 

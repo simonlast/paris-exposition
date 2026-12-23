@@ -1388,6 +1388,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "blotched plaster and the missing conifer"
+      },
+      "A45488": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "dead charcoal gallery, then the shrub's floating stems"
       }
     }
   }

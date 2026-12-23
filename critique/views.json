@@ -21709,9 +21709,79 @@
  "A45488": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The gallery is dead charcoal. The photograph's ceiling and floor are luminous, lit back from the sunlit ground",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-39",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The gallery is dead charcoal. The photograph's ceiling and floor are luminous, lit back from the sunlit ground",
+     "The pillars carry large, blurred, smoky clouds. The photograph has pale marble with fine, sparse veins",
+     "The shrub in front stands on bare stems cut like poles. The photograph has fine twigs rooted in a dark, grassy bed",
+     "The bright plaster of the left building is a dull, even grey",
+     "The small white vase holds a heap of eggs, and the edging is of brown lumps. The photograph has a flat rim with faint relief, and squared stone",
+     "The surround of the door is flat and near black, for a pale grey in the photograph",
+     "The orange soffit is nearly black at the upper right",
+     "The wine tower and the dome are as crisp as the eaves. The photograph pales and blues them"
+    ],
+    "holds": "The long gallery with its pillars and eaves, Lyon's stepped drum, the jars and the wine tower behind lie where the photograph has them",
+    "close": [
+     {
+      "name": "Near pillar and eaves",
+      "real": false,
+      "true": false,
+      "worst": "A flat charcoal ceiling"
+     },
+     {
+      "name": "Door and window in the gallery",
+      "real": false,
+      "true": false,
+      "worst": "A flat, near-black surround"
+     },
+     {
+      "name": "Row of pillars",
+      "real": false,
+      "true": false,
+      "worst": "Large, blurred, smoky clouds"
+     },
+     {
+      "name": "Wall with stone vases",
+      "real": false,
+      "true": false,
+      "worst": "A heap of egg-like balls in the vase"
+     },
+     {
+      "name": "Round stepped building",
+      "real": false,
+      "true": false,
+      "worst": "One even grey"
+     },
+     {
+      "name": "Wine tower and the Invalides",
+      "real": false,
+      "true": false,
+      "worst": "Chalk white and crisp, without air"
+     },
+     {
+      "name": "Gravel and shrub",
+      "real": false,
+      "true": false,
+      "worst": "Bare stems like cut poles"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-17",
