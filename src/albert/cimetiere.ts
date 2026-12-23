@@ -382,7 +382,7 @@ function around(f: Form) {
       lay(f, [0.02, 0.22, 0.22, 0.72, 0.08, d - c - 0.08], 0.012)
     })
   // A tall pale stone with a ringed cross, seen over the fence beside the gate.
-  f.at(24, 0, -3.62, -90, () => {
+  f.at(24, 0, -3.5, -90, () => {
     sawn(f, white)
     lay(f, [-0.42, 0.42, 0, 0.3, -0.26, 0.26], 0.015)
     f.slab(

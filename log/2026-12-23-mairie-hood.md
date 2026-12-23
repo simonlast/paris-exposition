@@ -2,6 +2,8 @@
 
 23 December 2026 · French village, 120 F
 
+## Worked
+
 - Both cameras were solved at once with the heights left free. The hood ends at 12.42 m, not 13.27, the dial sits at 11.68. The lip bends in under a flat top, as in both pictures.
 - The front had looked like grey plaster because of a fault: a panel drew cladding over everything between it and any opening below. Fixed in `skin` in `src/albert/mairieSkin.ts`.
 - Pale bricks are now laid one by one in half bond along the curve (`bricks` in the same file).
