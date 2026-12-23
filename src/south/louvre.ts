@@ -689,7 +689,7 @@ function sign() {
 }
 // One side of the canopy, seen from the wine tower in pc-bridge-end-night: a low
 // outer slope, a curb a hand high, then a steeper one up to the lantern. All of
-// it is grey felt in strips. Its battens show from below, and the lines come
+// it is felt in strips. Its battens show from below, and the lines come
 // from that camera to about 5 cm.
 const curb = { d: 5.7, low: 8.2, high: 8.42 } as const
 const outward = (curb.low - edge) / (eave - curb.d),
@@ -698,7 +698,10 @@ const height = (d: number) =>
   d > curb.d ? edge + (eave - d) * outward : curb.high + (curb.d - d) * inward
 const felt = (x: number, y: number, z: number) => {
   const own = noise(Math.floor(x / 0.78) * 7.1 + (z > curb.d ? 3 : 0), 1)
-  return mix(0x6b6a66, 0x8c8a84, 0.3 * own + 0.7 * noise(x * 1.3, z * 0.8 + y))
+  const t = 0.3 * own + 0.7 * noise(x * 1.3, z * 0.8 + y)
+  // The outer slope is nearly white by day, the inner one a middle grey. IGN D-117_0035,
+  // 9 October 1925.
+  return z > curb.d ? mix(0xc6c3ba, 0xdedbd2, t) : mix(0x85847f, 0x9c9a94, t)
 }
 // Brown laths crossed under the roof (A46181X): all over the balcony, and in a small
 // square opening of each bay of the eave.
@@ -769,7 +772,7 @@ function canopy() {
               const d = from + (to - from) * v
               return [x + (u - 0.5) * 0.035, height(d) + 0.012, d]
             },
-            0x55534f,
+            (_x, _y, z) => (z > curb.d ? 0xa3a097 : 0x64625d),
             true,
           ),
         ),

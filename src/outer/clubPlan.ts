@@ -35,6 +35,7 @@ export const statue = { x: 12.05, z: 11.2, half: 0.55 }
 // chestnut that grew on in the gap between the hall and the right porch.
 export const forked = { x: 5.65, z: 8.4 }
 export const kept = { x: 7.46, z: 4.6 }
+export const clubStem = { ...kept, high: 4.95, foot: 0.3, top: 0.24, knots: [] }
 // Fountain of the right porch and the radius of its basin.
 export const jet = { x: 9.6, z: 5.17, r: 0.68 }
 // Outer walls behind the right porch, from the terrace round to the salon.

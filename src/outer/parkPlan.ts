@@ -45,9 +45,17 @@ export const gate = {
   deep: 2.8,
   sides: 10.3,
   opening: { l: -67.9, r: -57.1, y: 5.55 },
-  top: [[-90, 7.6], [-82, 7.8], [-75.5, 7.75], [-71, 8.45], [-67.5, 9.6], [-64.5, 10.1], [-61.5, 10.15], [-58.5, 9.95], [-55, 9.3], [-52, 8.6]],
+  top: [[-113.9, 6.55], [-93.45, 6.4], [-93.35, 7.9], [-82, 7.8], [-75.5, 7.75], [-71, 8.45], [-67.5, 9.6], [-64.5, 10.1], [-61.5, 10.15], [-58.5, 9.95], [-55, 9.3], [-52, 8.6]],
   foot: 3.7,
 } as const // prettier-ignore
+
+// Two landing stages for the river boats, roofed, on pontoons below the street. D-117_0035 gives
+// their outlines, A45420S the pale roof of the eastern one. From station to station along the front.
+export const stages = [
+  { l: -111.3, r: -95, near: 2.4, far: 9.6, tone: 0x8f8d86 },
+  { l: -90, r: -73.9, near: 2.3, far: 6, tone: 0xc9c3b4 },
+] as const
+export const stage = { water: -8.35, deck: -7.8, roof: -4.3 } as const
 
 // The deck: how far it reaches from the front, and where it steps out.
 export const deck = { near: 3.2, far: 5.8, step: 0.6, rail: 1, foot: -1.4, panel: 3.43, start: -51.6, end: 384 } as const

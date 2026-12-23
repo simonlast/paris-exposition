@@ -2,21 +2,34 @@
 // Süe et Mare's Musée d'Art contemporain and the Maison Fontaine.
 // The first three follow plates XXXIII, XL and XLVIII of the 1925 report, seen
 // from one side each. Backs repeat the seen fronts. The colours are guesses from
-// grey plates. The Maison Fontaine has no picture and is kept plain.
+// grey plates. The Maison Fontaine follows 00158892 and A47177.
 import { avenueLamp } from '../honour/street.ts'
 import { chair } from '../life/index.ts'
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { lawn } from '../gardens.ts'
-import { backedPane, beam, both, box, drum, finish, glass, group, relief } from '../kit.ts'
+import { backedPane, beam, both, box, drum, finish, glass, group, groundForm, relief } from '../kit.ts'
 import { spread } from '../signs/block.ts'
 import * as signs from '../signs/report.ts'
 import { solid } from '../signs/solid.ts'
-import { dice, fuse, hedge, blooms, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
+import {
+  blooms,
+  clamp,
+  fuse,
+  hedge,
+  painted,
+  planting,
+  sheet,
+  slab,
+  vase,
+  type Paint,
+  type V3,
+} from '../southKit.ts'
+import { hangPane } from '../shopPanes.ts'
 import { leafyMound } from '../flowerBeds.ts'
 import { greberGarden } from './greberGarden.ts'
 import { museumGarden } from './jardins.ts'
-import { mix, noise } from './plumet.ts'
+import { mix, noise, shade } from './plumet.ts'
 import { laliqueDining } from './laliqueDining.ts'
 import { clear, laliqueHall, leaf } from './laliqueHall.ts'
 import {
@@ -370,8 +383,17 @@ function pavilionLalique() {
 const chalk = 0xebe8e2,
   ebony = 0x232021,
   pale = 0xf0eee9
-// Shop front of a wall: dark piers edged white, blinds, and pots on show.
-function shopWall(length: number, bays: number, from = -length / 2, to = length / 2) {
+// What the report's plate XL shows behind the panes of four windows. The other
+// walls appear in no photograph and get the blind and a side curtain alone.
+type Show = 'pots' | 'charger' | 'pair' | 'cloth' | 'plain'
+// Shop front of a wall: dark piers edged white, with a deep window between them.
+function shopWall(
+  length: number,
+  bays: number,
+  from = -length / 2,
+  to = length / 2,
+  shows: readonly Show[] = [],
+) {
   const { base, shop } = revue
   const mid = (from + to) / 2,
     w = to - from,
@@ -392,53 +414,175 @@ function shopWall(length: number, bays: number, from = -length / 2, to = length 
     }
   })
   for (let i = 0; i < bays; i++) {
-    const x = from + (i + 0.5) * p,
-      g = p - 0.6
-    backedPane(x, base + 0.2, -0.12, g, shop - base - 0.3, 0.04, dusk)
-    whole('blind' + g.toFixed(2), () => display(g), x, base + 0.24, -0.09)
+    // The end piers stand a little inside the corners of the building.
+    const l = from + i * p + (i ? 0.24 : 0.37),
+      r = from + (i + 1) * p - (i < bays - 1 ? 0.24 : 0.37),
+      g = r - l,
+      show = shows[i] ?? 'plain'
+    whole(`shop-${show}-${g.toFixed(2)}`, () => shopWindow(g, show), (l + r) / 2, base + 0.21, 0)
+    // The broad windows of Rouard are glazed in two panes.
+    if (show === 'pots' || show === 'charger')
+      finish('paint', () => box((l + r) / 2, base + 0.21, -0.01, 0.025, shop - base - 0.31, 0.03, ebony))
+    hangPane((l + r) / 2, (base + 0.21 + shop - 0.11) / 2, -0.01, g, shop - base - 0.32)
   }
 }
-// Drawn blind, side curtains and glazed pots seen behind the pane.
-function display(w: number) {
-  const roll = dice(Math.round(w * 97))
+// How deep a window is. The corners of the building leave no room for more.
+const alcove = 0.72
+// A gathered white blind over the upper part, curtains, and goods on a dark floor.
+// Sizes are measured on the plate against the height of the window. Its colours are
+// inferred, because the plate is black and white.
+function shopWindow(w: number, show: Show) {
+  const h = revue.shop - revue.base - 0.31,
+    d = alcove,
+    e = w / 2
+  const dim = (_x: number, y: number, z: number) =>
+    mix(0x4a4038, 0x231f1c, clamp(0.35 - z / d + 0.15 * (y / h)))
+  const wall = (a: V3, along: V3, up: V3) =>
+    sheet(3, 4, (u, v) => [0, 1, 2].map((i) => a[i] + along[i] * u + up[i] * v) as V3, dim)
+  // Cotton hangs in soft folds of uneven width, from 6 to 25 cm.
+  const folds = (x: number, y: number, k: number) => {
+    const at = x * k + 0.35 * Math.sin(y * 2.1 + x * 3)
+    return noise(at, 0.4 * y + w * 7) * 1.3 + 0.5 * noise(at * 2.7 + 9, y * 0.7) - 0.9
+  }
+  const cloth = (tone: number, k: number) => (x: number, y: number) =>
+    mix(shade(tone, 0.84), tone, clamp(0.5 + 0.9 * folds(x, y, k)))
   const parts = [
+    wall([-e, 0, -d], [w, 0, 0], [0, h, 0]),
+    wall([-e, 0, 0], [0, 0, -d], [0, h, 0]),
+    wall([e, 0, -d], [0, 0, d], [0, h, 0]),
+    wall([-e, 0, 0], [w, 0, 0], [0, 0, -d]),
+    wall([-e, h, -d], [w, 0, 0], [0, 0, d]),
+    // Blind, in soft uneven folds, its foot not quite level.
     sheet(
-      30,
-      1,
-      (u, v) => [(u - 0.5) * w, 1.66 + v * 1.12, 0.012 * Math.sin(u * 40)],
-      (x) => mix(0xe8e5dd, 0xcfc6b2, 0.5 + 0.5 * Math.sin((x / w) * 40)),
+      64,
+      8,
+      (u, v) => {
+        const x = (u - 0.5) * (w - 0.04)
+        const foot = 0.59 * h + 0.015 * Math.sin(x * 4 + w) + 0.012 * folds(x, 0, 9)
+        // Gathered at the rail, it opens out towards its foot.
+        const y = foot + v * (h - foot)
+        return [x, y, -0.1 + 0.045 * folds(x, y, 7) * (1 - 0.35 * v)]
+      },
+      cloth(0xf1eee7, 7),
     ),
   ]
-  for (const s of both)
+  // A curtain from u to v of the width, hung `z` behind the pane and drawn in at the top.
+  const curtain = (from: number, to: number, foot: number, top: number, z: number, lean = 0) =>
     parts.push(
       sheet(
+        40,
         8,
-        1,
-        (u, v) => [s * (w / 2 - 0.02 - (s > 0 ? 1 - u : u) * 0.26), v * 1.7, 0.02 * Math.sin(u * 19)],
-        (x) => mix(0xe2dfd7, 0xb9b09d, 0.5 + 0.5 * Math.sin(x * 60)),
+        (u, v) => {
+          const width = (to - from) * w * (1 - lean * v)
+          const x = from * w + u * width
+          const y = foot + v * (top - foot)
+          return [x - e, y, z + 0.06 * folds(x - e, y, 12)]
+        },
+        cloth(0xeeeae0, 12),
       ),
     )
-  const tones = [0x3f5b66, 0x9a5b34, 0x2f3230, 0xcfc7ae, 0x6f7f56]
-  for (let i = 0; i < 4; i++) {
-    const h = 0.24 + 0.3 * roll(),
-      r = 0.1 + 0.08 * roll()
+  const pot = (u: number, y: number, z: number, tone: Paint, line: [number, number][]) =>
+    parts.push(vase(line, 28, tone).translate(u * w - e, y, z))
+  // A block for a piece to stand on.
+  const block = (u: number, z: number, wide: number, tall: number, tone: number) =>
+    parts.push(slab(u * w - e, 0, z, wide, tall, wide * 0.8, tone))
+  const coal = 0x24211f,
+    cream = 0xd9d2c0,
+    ash = 0x9d978a
+  // A round vase with a small lip, a little lower than it is wide.
+  const globe = (r: number): [number, number][] => [
+    ...Array.from({ length: 13 }, (_, i): [number, number] => {
+      const a = 0.45 + (i / 12) * 2.25
+      return [r * Math.sin(a), 0.86 * r * (Math.cos(0.45) - Math.cos(a))]
+    }),
+    [r * 0.42, r * 1.63],
+    [r * 0.5, r * 1.72],
+  ]
+  const tall = (r: number, y: number): [number, number][] => [
+    [r * 0.55, 0],
+    [r * 0.62, 0.03 * y],
+    [r * 0.92, 0.3 * y],
+    [r, 0.55 * y],
+    [r * 0.86, 0.75 * y],
+    [r * 0.45, 0.9 * y],
+    [r * 0.42, 0.96 * y],
+    [r * 0.5, y],
+  ]
+  // A dish on edge, its hollow towards the street.
+  const dish = (u: number, y: number, z: number, r: number, rim: number, well: number, share: number) =>
     parts.push(
       vase(
         [
-          [r * 0.5, 0],
-          [r, h * 0.55],
-          [r * 0.8, h * 0.85],
-          [r * 0.4, h],
+          [r * 0.5, -0.02],
+          [r * 0.97, 0.044],
+          [r, 0.056],
+          [r * 0.94, 0.05],
+          [r * (share + 0.06), 0.016],
+          [r * share, 0.004],
+          [0.001, 0],
         ],
-        10,
-        tones[Math.floor(roll() * 5)],
-      ).translate((-0.3 + 0.2 * i) * w, 0.1 + (i % 2) * 0.18, -0.005),
+        40,
+        (x, _y, q) => (Math.hypot(x, q) < r * (share + 0.03) ? well : rim),
+      )
+        .rotateX(Math.PI / 2 - 0.16)
+        .translate(u * w - e, y, z),
     )
-  }
-  const g = fuse(...parts)
-  // Squeeze the shelf into the shallow case behind the glass line.
-  g.scale(1, 1, 0.35)
-  return g
+  if (show === 'pots') {
+    curtain(0, 0.17, 0, 0.6 * h, -0.2, 0.25)
+    pot(0.25, 0, -0.42, coal, tall(0.15, 0.84))
+    block(0.42, -0.34, 0.24, 0.09, cream)
+    pot(0.42, 0.09, -0.34, ash, [
+      [0.09, 0],
+      [0.1, 0.02],
+      [0.1, 0.24],
+      [0.13, 0.32],
+      [0.12, 0.33],
+    ])
+    block(0.6, -0.48, 0.26, 0.44, coal)
+    pot(0.6, 0.44, -0.48, cream, globe(0.12))
+    block(0.8, -0.34, 0.22, 0.08, cream)
+    pot(0.8, 0.08, -0.34, ash, tall(0.085, 0.36))
+  } else if (show === 'charger') {
+    curtain(0, 0.17, 0, 0.6 * h, -0.2, 0.2)
+    pot(0.3, 0, -0.4, coal, tall(0.17, 0.66))
+    // Its pale upper part, read as a cup that opens out of the dark neck.
+    pot(0.3, 0.65, -0.4, cream, [
+      [0.06, 0],
+      [0.066, 0.05],
+      [0.088, 0.13],
+      [0.118, 0.2],
+      [0.112, 0.202],
+    ])
+    for (const [u, r, z] of [
+      [0.48, 0.1, -0.3],
+      [0.59, 0.12, -0.36],
+      [0.69, 0.085, -0.26],
+    ])
+      pot(u, 0, z, u > 0.55 && u < 0.6 ? cream : ash, [
+        [r * 0.5, 0],
+        [r * 0.55, 0.02],
+        [r, 0.17],
+        [r * 0.96, 0.21],
+        [r * 0.9, 0.2],
+      ])
+    block(0.8, -0.52, 0.3, 0.36, coal)
+    dish(0.8, 0.54, -0.5, 0.19, cream, 0x3b3530, 0.36)
+  } else if (show === 'pair') {
+    curtain(0, 0.25, 0.42, 1.0, -0.3)
+    curtain(0.52, 0.8, 0.42, 1.0, -0.3)
+    for (const [u, r] of [
+      [0.12, 0.1],
+      [0.72, 0.09],
+    ]) {
+      block(u, -0.22, 0.2, 0.34, coal)
+      pot(u, 0.34, -0.22, cream, globe(r))
+    }
+    dish(0.44, 0.2, -0.24, 0.2, ash, 0x8b8579, 0.55)
+  } else if (show === 'cloth') {
+    curtain(0, 0.72, 0, 0.56 * h, -0.34, 0.08)
+    block(0.28, -0.16, 0.5, 0.36, coal)
+  } else curtain(0, 0.17, 0, 0.6 * h, -0.2, 0.2)
+  return fuse(...parts)
 }
 // The square hall of the review: middle and depth behind the entrance wall.
 const square = { z: -8.55, w: 9.94, d: 8.4, ledge: 6.85, top: 8.75 }
@@ -449,11 +593,12 @@ function review() {
     if (front) return
     finish('plaster', () => box(0, shop, -0.15, length + 0.02, wing - shop, 0.3, chalk))
     finish('paint', () => box(0, wing - 0.06, -0.13, length + 0.12, 0.1, 0.42, ebony))
-    finish('plaster', () => box(0, 0, -0.33, length - 0.1, shop, 0.2, 0x6c6358))
+    finish('plaster', () => box(0, 0, -0.12 - alcove, length - 0.7, shop, 0.2, 0x6c6358))
     // Shop windows on the streets and, by pc-esplanade-night, on the garden side.
     // Only the wall toward the gallery is plain, which is a guess.
     if (i === 2) finish('plaster', () => box(0, 0, -0.12, length, shop, 0.24, chalk))
-    else shopWall(length, i === 4 ? 3 : i % 2 ? 1 : 2)
+    else
+      shopWall(length, i === 4 ? 3 : i % 2 ? 1 : 2, undefined, undefined, i ? [] : ['pots', 'charger'])
     if (i === 0 || i === 6) {
       const left = i === 0
       whole(
@@ -477,7 +622,7 @@ function review() {
     finish('plaster', () => {
       for (const s of both) {
         box((s * (half + door.half)) / 2, shop, -0.15, half - door.half, door.top - shop, 0.3, chalk)
-        box((s * (half + door.half)) / 2, 0, -0.33, half - door.half, shop, 0.2, 0x6c6358)
+        box((s * (half + door.half)) / 2, 0, -0.12 - alcove, half - door.half, shop, 0.2, 0x6c6358)
       }
       box(0, door.top, -0.15, 2 * half, shoulder - door.top, 0.3, chalk)
       box(0, shoulder, -0.15, 2 * hall, soffit - shoulder, 0.3, chalk)
@@ -497,7 +642,8 @@ function review() {
       box(-0.5, square.ledge, square.z + 0.02, square.w + 1.12, 0.26, square.d + 0.12, ebony)
       box(0, square.top, square.z, square.w - 0.56, 0.03, square.d - 0.56, 0x5f5c55)
     })
-    for (const s of both) shopWall(0, 1, s > 0 ? door.half : -half, s > 0 ? half : -door.half)
+    for (const s of both)
+      shopWall(0, 1, s > 0 ? door.half : -half, s > 0 ? half : -door.half, [s > 0 ? 'cloth' : 'pair'])
     // Doorway: a black band laid with staggered white bricks.
     const w = 0.44
     finish('paint', () => {
@@ -561,6 +707,7 @@ function hallway() {
   return fuse(
     wall([-w, 0, 0.1], [-w, 0, -d], [0, h, 0]),
     wall([w, 0, -d], [w, 0, 0.1], [0, h, 0]),
+    wall([-w, 0, -d], [w, 0, -d], [0, h, 0]),
     wall([-w, h, -d], [w, h, -d], [0, 0, d + 0.1]),
     wall([-w, 0, 0.1], [w, 0, 0.1], [0, 0, -d - 0.1]),
     // Patterned hanging over a pair of dark panelled doors.
@@ -778,15 +925,25 @@ function contemporary() {
   })
 }
 // The eight-sided walls, cornice and lead dome that both houses share.
+const plain = 0xf1ede3
 function domed(museum: boolean) {
   const { half, cut, string: line, soffit, top } = musee
   // The museum's doors stand back in its corners, under a straight cornice.
   const back = museum ? 0.5 : 0
   finish('plaster', () => {
-    block(half - 0.02, cut, 0, 1.1, 0xdcd7cc, back)
-    block(half, cut - 0.02, 1.1, line - 1.1, lime, back)
-    block(half + 0.02, cut, line, soffit - line, lime, back)
-    block(half + 0.14, cut + 0.05, soffit, top - soffit, 0xefece5)
+    if (museum) {
+      block(half - 0.02, cut, 0, 1.1, 0xdcd7cc, back)
+      block(half, cut - 0.02, 1.1, line - 1.1, lime, back)
+      block(half + 0.02, cut, line, soffit - line, lime, back)
+      block(half + 0.14, cut + 0.05, soffit, top - soffit, 0xefece5)
+    } else {
+      // The wall lies back between plain uprights. Over it a flat band, then a fascia
+      // on a small fillet (A47177 and the front).
+      block(half - 0.05, cut - 0.05, 0, line, 0xe4dfd4)
+      block(half, cut, line, soffit - line, plain)
+      block(half + 0.06, cut + 0.025, soffit - 0.16, 0.16, plain)
+      block(half + 0.14, cut + 0.05, soffit, top - soffit, plain)
+    }
   })
   whole('musee-roof', () => cap(corners(7.3, 3.1), 0x6d685e), 0, top + 0.09, 0)
   if (museum) {
@@ -799,19 +956,15 @@ function domed(museum: boolean) {
   for (const [i, bearing] of [0, 90, 180, 270].entries())
     group(0, 0, 0, bearing, () => {
       const long = 2 * (half - cut)
+      if (!museum) return plainSide(i === 1, i < 2)
       group(0, 0, half, 0, () => {
         finish('stone', () => {
           box(0, line - 0.02, 0.01, long, 0.035, 0.03, shadeline)
           box(0, 1.08, 0, long, 0.03, 0.02, shadeline)
-          if (museum)
-            for (const s of both)
-              box(s * (long / 2 - 0.62), 1.1, 0, 0.025, line - 1.12, 0.012, shadeline)
-          if (!museum) box(0, soffit - 0.16, 0.035, long, 0.16, 0.07, lime)
-          for (let k = 0; museum && k < 90; k++)
+          for (const s of both) box(s * (long / 2 - 0.62), 1.1, 0, 0.025, line - 1.12, 0.012, shadeline)
+          for (let k = 0; k < 90; k++)
             box((k - 44.5) * (long / 90), soffit - 0.055, 0.04, 0.06, 0.055, 0.08, lime)
         })
-        // The Fontaine house has bare walls (A47177).
-        if (!museum) return
         for (const s of both) whole('panel', panel, s * 2.78, 2.31, 0.03)
         whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0), 0x3a3329), 0, 0, 0.004)
       })
@@ -826,21 +979,14 @@ function domed(museum: boolean) {
               box(s * (w / 2 - 0.02), 0, 0.02, 0.05, line, 0.05, lime)
               box(s * (w / 2 - 0.6), 0, 0.02, 0.04, soffit, 0.04, shadeline)
             }
-            if (!museum) box(0, soffit - 0.16, 0.035, w, 0.16, 0.07, lime)
-            for (let k = 0; museum && k < 42; k++)
+            for (let k = 0; k < 42; k++)
               box((k - 20.5) * (w / 42), soffit - 0.055, 0.04, 0.06, 0.055, 0.08, lime)
           })
-          if (!museum && i % 2) blank(w)
-          else whole('musee-door', doorway, 0, 0, 0.03)
+          whole('musee-door', doorway, 0, 0, 0.03)
         })
       })
     })
 }
-const blank = (w: number) =>
-  finish('stone', () => {
-    box(0, 0.5, 0.03, w - 1.7, 2.9, 0.03, 0xe1dcd2)
-    box(0, 0.42, 0.04, w - 1.6, 0.06, 0.07, shadeline)
-  })
 // Splayed marble opening standing before the corner, with bronze doors in it.
 function doorway() {
   const d = 0.66,
@@ -882,15 +1028,85 @@ function doorway() {
 }
 
 // ------------------------------------------------------------ Maison Fontaine
-// pc-esplanade-night looks down on it and A-144_0047 shows it by day: the same
-// eight sides and size as the museum across the avenue, with plain walls. A47177 shows
-// its lower dome and plain mouldings.
-// The door is in the corner on the right as you face it. That the far corner
-// matches it is inferred.
+// The same eight sides and size as the museum across the avenue, under a lower dome. The ministry's
+// photograph 00158892 (340 pixels, link only) shows the front to the avenue: a plain
+// raised middle with dark doors, a sunk panel left and right of it, a round lamp on each
+// cut corner, clipped hedges with flowers before them and a slender cypress. Lines of
+// black letters stood on both panels. They can't be read, so the panels are bare.
+// A47177 shows the garden side. The other two sides are inferred to match that.
+const front = { middle: 1.93, panel: 3.88, door: 1.115, head: 3.24, sill: 0.27, frame: 0.19, gap: 1.5 }
+// In the frame of a side that faces +z.
+function plainSide(entrance: boolean, lit: boolean) {
+  const { half, cut, string: line, soffit } = musee
+  const k = half - cut
+  const pier = (from: number, to: number, top: number) => box((from + to) / 2, 0, half - 0.03, to - from, top, 0.06, plain)
+  finish('plaster', () => {
+    for (const s of both) pier(Math.min(s * front.panel, s * k), Math.max(s * front.panel, s * k), line)
+    if (entrance) {
+      const { middle, door, head } = front
+      for (const s of both) box((s * (middle + door)) / 2, 0, half + 0.01, middle - door, soffit - 0.05, 0.14, plain)
+      box(0, head, half + 0.01, 2 * door, soffit - 0.05 - head, 0.14, plain)
+    } else pier(-front.middle, front.middle, line)
+    // The cut corner to the right, flush with the uprights.
+    group(0, 0, 0, 45, () => box(0, 0, (2 * half - cut) / Math.SQRT2 - 0.04, Math.SQRT2 * cut, line, 0.08, plain))
+  })
+  if (entrance) whole('fontaine-door', fontaineDoor, 0, 0, half)
+  if (lit) group(0, 0, 0, 45, () => whole('fontaine-lamp', cornerLamp, 0, 2.95, (2 * half - cut) / Math.SQRT2))
+}
+// Two glazed leaves under a fixed light with the name in it, in a moulded frame.
+function fontaineDoor() {
+  const { door: w, head: h, sill, frame } = front
+  const metal = 0x34302a,
+    glassy = (x: number, y: number) => mix(0x14171a, 0x23282b, noise(x * 1.7, y * 1.3 + 4))
+  const light = 2.42
+  return fuse(
+    slab(0, 0, 0.02, 2 * w, sill, 0.3, 0xd9d2c4),
+    ...both.map((s) => slab(s * (w + frame / 2), sill, 0.1, frame, h - sill, 0.05, 0xf4f0e6)),
+    slab(0, h, 0.1, 2 * (w + frame), 0.16, 0.05, 0xf4f0e6),
+    slab(0, h + 0.16, 0.12, 2 * (w + frame) + 0.12, 0.06, 0.1, 0xe9e4d8),
+    slab(0, sill, -0.02, 2 * w, h - sill, 0.02, glassy),
+    ...[-w + 0.035, -0.04, 0.04, w - 0.035].map((x) => slab(x, sill, 0.01, 0.06, light - sill, 0.05, metal)),
+    ...[sill, light, h - 0.05].map((y) => slab(0, y, 0.012, 2 * w, 0.05, 0.05, metal)),
+    ...both.map((s) => slab(s * 0.13, 1.1, 0.05, 0.03, 0.5, 0.04, 0x8d7a4c)),
+    ...words('FONTAINE', 0, light + 0.24, 1.84, 0.35, 0.04, 0x8f9290).map((g) => g.translate(0, 0, 0.006)),
+  )
+}
+// A shallow round lamp of dark metal. Its rim and pale middle are all that can be seen.
+function cornerLamp() {
+  const g = new T.LatheGeometry(
+    [
+      [0, 0.17],
+      [0.09, 0.165],
+      [0.15, 0.13],
+      [0.17, 0.115],
+      [0.21, 0.13],
+      [0.24, 0.1],
+      [0.24, 0.05],
+      [0.17, 0],
+    ].map(([x, y]) => new T.Vector2(x, y)).reverse(),
+    32,
+  ).rotateX(Math.PI / 2)
+  return fuse(painted(g, (x, y) => (Math.hypot(x, y) < 0.14 ? 0x6f6c63 : 0x2e2b27)))
+}
 function house() {
   domed(false)
+  const { half } = musee
+  // Hedges left and right of the way in. The flowers before them belong to the avenue (flowerBeds.ts).
+  group(0, 0, 0, 90, () => {
+    const { gap } = front,
+      out = half + 1.15,
+      kerb = half + 2.75
+    for (const s of both) {
+      const from = gap,
+        to = 6.9,
+        mid = (s * (from + to)) / 2
+      hedge(mid, 0, out, to - from, 1.28, 0.75)
+    }
+    planting('cone', -4.65, 0, out + 0.35, 0.8, 4.2, 0.8)
+    groundForm('fontaine-path', () => new T.PlaneGeometry(2.6, kerb - half).rotateX(-Math.PI / 2).translate(0, 0.045, (half + kerb) / 2), 0xcbc4b8)
+  })
   // A hedge on the side of the gallery, as plan III draws it.
-  hedge(musee.half + 0.95, 0, 0, 0.75, 1.15, 7.4)
+  hedge(half + 0.95, 0, 0, 0.75, 1.15, 7.4)
 }
 
 export function gardenPavilions(p: Place): boolean {

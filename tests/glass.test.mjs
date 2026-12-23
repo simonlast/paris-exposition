@@ -83,8 +83,11 @@ test('Large windows are redrawn at once, small ones in turn, hidden ones never',
   const frustum = look(eye, [3, 1.7, 10])
   const renderer = recorder()
   const update = windowMirrors(sheets)
-  const frame = (options) =>
-    update({ renderer, scene, eye, frustum, light: 'walk', still: false, ...options })
+  const frame = (options) => {
+    const all = { renderer, scene, eye, frustum, light: 'walk', still: false, ...options }
+    update.plan(all)
+    return update(all)
+  }
   const more = frame({})
   assert.equal(renderer.drawn.length, 2)
   assert.ok(more)
@@ -106,15 +109,23 @@ test('Small windows wait while the scene opens', () => {
   const frustum = look(eye, [3, 1.7, 10])
   const renderer = recorder()
   const update = windowMirrors(sheets)
-  const frame = (opening) =>
-    update({ renderer, scene, eye, frustum, light: 'walk', still: false, opening })
+  const frame = (opening) => {
+    const all = { renderer, scene, eye, frustum, light: 'walk', still: false, opening }
+    update.plan(all)
+    return update(all)
+  }
   assert.ok(frame(true))
   assert.equal(renderer.drawn.length, 1)
-  // Until then they show no reflection, rather than a wrong one.
-  const without = sheets.filter((s) => s.material.visible && s.material.uniforms.shown.value === 0)
-  assert.ok(without.length > 0)
-  frame(false)
-  assert.equal(renderer.drawn.length, 3)
+  // Until then they show dim surroundings. Plain daylight would make them shine.
+  const waiting = () =>
+    sheets
+      .filter((s) => s.material.visible && s.material.uniforms.shown.value < 1)
+      .map((s) => s.material.uniforms.unseen.value)
+  assert.ok(waiting().some((light) => light < 0.5))
+  // Nothing may be left dark or bright after the last frame that is drawn.
+  while (frame(false));
+  assert.ok(renderer.drawn.length >= 4)
+  assert.ok(waiting().every((light) => light === 1))
 })
 
 test('Bent glass is refused, because a flat mirror would show it wrong', () => {
@@ -124,4 +135,21 @@ test('Bent glass is refused, because a flat mirror would show it wrong', () => {
   mesh.setMatrixAt(0, new T.Matrix4())
   scene.add(mesh)
   assert.throws(() => shopWindows(scene, glass, new T.Texture(), new T.Color()), /Bent glass/)
+})
+
+test('A window asks for what stands behind the visitor, and not for the rest', () => {
+  const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI])
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(0, 1.7, 0)
+  const frustum = look(eye, [0, 1.7, 10])
+  const mirrors = windowMirrors(sheets),
+    update = { renderer: recorder(), scene, eye, frustum, light: 'walk' }
+  const shows = mirrors.plan(update)
+  const box = (x, z) => new T.Box3().setFromCenterAndSize(new T.Vector3(x, 2, z), new T.Vector3(2, 4, 2))
+  assert.ok(shows(box(0, -20)))
+  assert.ok(!shows(box(40, -5)))
+  assert.ok(!shows(box(0, 20)))
+  // At rest no window is drawn anew, so nothing is put out for it.
+  mirrors(update)
+  assert.equal(mirrors.plan(update), undefined)
 })

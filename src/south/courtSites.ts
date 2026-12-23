@@ -205,6 +205,9 @@ export const pergola: [number, number][] = [
   [-45.7, 528.1],
   [-48.1, 531],
 ]
+// A stand with a round hood by the way in from the south-west gate, read off
+// pc-esplanade-day to about a metre.
+export const archKiosk = { x: -66.85, z: 531.4, turn: 281 }
 // La Douce France: four carved pillars in a row before a pool.
 export const portico = {
   from: [47.9, 506.9] as [number, number],
@@ -269,6 +272,7 @@ for (const [ref, s, set] of [
       ? [
           ...pergola.map(([u, v]) => ({ x: u - x, z: v - z, r: 0.35 })),
           ...gardenWalls.map((g) => ({ ...g, x: g.x - axis - x, z: g.z - z })),
+          { x: archKiosk.x - 0.59 - x, z: archKiosk.z + 0.11 - z, w: 4.6, d: 1.2, turn: 1.38 },
         ]
       : [{ x: 53.4 - x, z: 510.6 - z, w: 9, d: 11.5, turn: Math.PI / 4 }]),
   ]

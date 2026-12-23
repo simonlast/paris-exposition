@@ -1,10 +1,10 @@
 // Draws every sunny colour comparison with the distance and the kind of thing
 // behind each pixel, for tools/tones/compare.py.
 //
-//   CHROME=/opt/pw-browsers/chromium node tools/tones/draw.mjs [ID …] [--part=0/12] [--size=900] [--out=.test/tones]
+//   CHROME=/opt/pw-browsers/chromium node tools/tones/draw.mjs [ID …] [--part=0/20] [--size=900] [--out=.test/tones]
 //
 // In a cloud container the first view takes some six minutes and the next ones one to
-// two. .github/workflows/tones.yml draws all of them on twelve machines.
+// two. .github/workflows/tones.yml draws all of them on twenty machines.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
