@@ -14,6 +14,8 @@
 - **Depth worked out by a compute step to find what shows:** it has to round places exactly as the card does. With room for that, far more triangles stay than need to.
 - The first run of the new test passed for nothing. `pieces.js` never drew the visitor's own eye (layer 3) and gave no `hidden`, so no draw was repeated. The test now fails if nothing was left out.
 
+- **Remembering which triangles showed a frame ago**, to draw those first and write only what could show beside them (counted, not built; a bed of 2,340 plants at 1920 by 1200). It is exact, but saves little as soon as the eye moves: 1 to 4 % fewer triangles at a walk, 9 to 17 % with the last eight frames remembered, against a third to a half while standing still. Triangles smaller than a dot are met by chance. A step to the side meets others, so what showed before leaves holes in the depth everywhere.
+
 ## Open
 
 - Pictures of the whole fair and its times on the Mac mini.

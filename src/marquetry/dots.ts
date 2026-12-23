@@ -104,6 +104,22 @@ function statementsOf(body: string) {
   if (body.slice(from).trim()) list.push(body.slice(from))
   return list
 }
+/** The parts of an `if` that has no `else`. */
+function conditionOf(text: string) {
+  const head = /^\s*if\s*\(/.exec(text)
+  if (!head || !text.endsWith('}')) return
+  let to = head[0].length
+  for (let round = 1; round && to < text.length; to++)
+    round += text[to] === '(' ? 1 : text[to] === ')' ? -1 : 0
+  const open = /^\s*\{/.exec(text.slice(to))
+  if (!open) return
+  const from = to + open[0].length
+  return {
+    condition: text.slice(head[0].length, to - 1),
+    start: text.slice(0, from),
+    body: text.slice(from, -1),
+  }
+}
 const type = '(?:float|int|uint|bool|[iu]?vec[234]|mat[234])'
 const whole = RegExp(
   `^\\s*(?:const\\s+)?(?:${type}\\s+)?(\\w+(?:\\s*\\[\\s*\\d+\\s*\\])?)\\s*=(?!=)([\\s\\S]*);\\s*$`,
@@ -119,6 +135,8 @@ const known = RegExp(
 const swizzle = /^(?:[xyzw]{1,4}|[rgba]{1,4}|[stpq]{1,4})$/
 
 type Told = { text: string; needs: Set<string>; moves: boolean; base?: string }
+/** What one place of a name is set to, and under which condition. */
+type Set_ = Told & { place: string; on: string }
 type Out = { name: string; type: string; how: string; count: number; array: boolean }
 const wide = (t: string) => +(t.match(/\d/)?.[0] ?? 1) * (t.startsWith('mat') ? +t[3] : 1)
 
@@ -132,9 +150,8 @@ export function leaner(
   const span = bodyAt(vertex),
     seen = bodyAt(fragment)
   if (!span || !seen) return [vertex, fragment]
-  const list = statementsOf(vertex.slice(...span))
   const elsewhere = vertex.slice(0, span[0]) + vertex.slice(span[1])
-  if (list.some((s) => /\breturn\b/.test(s))) return [vertex, fragment]
+  if (/\breturn\b/.test(vertex.slice(...span))) return [vertex, fragment]
 
   // ---- What there is
   const outs: Out[] = []
@@ -149,6 +166,32 @@ export function leaner(
     if (!/sampler/.test(t))
       for (const n of names.split(','))
         uniforms.set(n.trim().replace(/\W.*/s, ''), `uniform ${t} ${n.trim()};`)
+  // Where a finish chooses between parts by numbers of the whole draw, every statement counts
+  // by itself, and is kept together with what it depends on.
+  const list: string[] = [],
+    under: string[] = []
+  const still = (condition: string) =>
+    (condition.match(/[A-Za-z_]\w*/g) ?? []).every(
+      (word) =>
+        uniforms.has(word) && !RegExp(`\\b(?:in|out)?\\s*\\w+\\s+${word}\\s*[,)]`).test(elsewhere),
+    )
+  const lay = (body: string, on: string) => {
+    for (const s of statementsOf(body)) {
+      const inside = conditionOf(s)
+      if (inside && still(inside.condition)) {
+        // The brackets stay where they were, with nothing in them that is read.
+        list.push(inside.start)
+        under.push(on)
+        lay(inside.body, on ? `(${on})&&(${inside.condition})` : inside.condition)
+        list.push('}')
+        under.push(on)
+      } else {
+        list.push(s)
+        under.push(on)
+      }
+    }
+  }
+  lay(vertex.slice(...span), '')
   /** Functions besides `main` that write a name, or call one that does. */
   const writers = (name: string) => {
     const found = new Set<string>()
@@ -202,9 +245,28 @@ export function leaner(
   const valueOf = (name: string, before: number) => {
     const at = last(name.replace(/\W.*/s, ''), before)
     const m = at < 0 ? null : list[at].match(whole)
-    if (!m || m[1].replace(/\s/g, '') !== name) return
+    // Set in a part that is not always there, it counts only within that part.
+    if (!m || m[1].replace(/\s/g, '') !== name || (under[at] && under[at] !== under[before])) return
     const node = parse(m[2])
     return node && { node, at }
+  }
+  /** All that a name may be in the end: what it is set to always, and then under conditions. */
+  const endsOf = (name: string) => {
+    const ends: { node: Node; at: number }[] = []
+    for (const at of [...changesOf(name.replace(/\W.*/s, ''))].reverse()) {
+      const m = list[at].match(whole)
+      if (!m) return []
+      if (m[1].replace(/\s/g, '') !== name) {
+        // Another one of the same list.
+        if (name.endsWith(']') && m[1].endsWith(']')) continue
+        return []
+      }
+      const node = parse(m[2])
+      if (!node) return []
+      ends.unshift({ node, at })
+      if (!under[at]) break
+    }
+    return ends
   }
 
   // ---- Places
@@ -293,7 +355,8 @@ export function leaner(
       base: from.find(({ base }) => base)?.base,
     })
     if (n.is === 'number') return still(n.text)
-    if (n.is !== 'sign' && n.is !== 'member' && n.is !== 'index') {
+    // What asks for a spot that the triangle covers is not told the middle of the dot.
+    if (n.is !== 'sign' && n.is !== 'member' && n.is !== 'index' && (centred || how !== 'centroid')) {
       const point = eye && pointOf(n, at)
       if (same(point, eye))
         return { text: 'vec4(dotPlace(),1.)', needs: new Set(['place']), moves: true }
@@ -361,7 +424,25 @@ export function leaner(
     if (new Set(args.flatMap(({ base }) => base ?? [])).size > 1) return
     return still(`${n.name}(${args.map(({ text }) => text).join()})`, ...args)
   }
-  const made: { out: Out; told: Told[] }[] = []
+  /** How a dot sets it, or nothing if it cannot. */
+  function setsOf(out: Out, bases = false) {
+    const sets: Set_[] = []
+    for (let i = 0; i < out.count; i++) {
+      const place = out.name + (out.array ? `[${i}]` : '')
+      const ends = endsOf(place)
+      if (!ends.length) return
+      for (const { node, at } of ends) {
+        const told = work(node, at, out.how, bases)
+        if (!told) return
+        if (needsOf(told).has(out.name)) return
+        for (const word of under[at].match(/[A-Za-z_]\w*/g) ?? []) told.needs.add(word)
+        sets.push({ ...told, place, on: under[at] })
+      }
+    }
+    return new Set(sets.flatMap(({ base }) => base ?? [])).size > 1 ? undefined : sets
+  }
+  const needsOf = ({ needs }: Told) => new Set([...needs].map((n) => n.replace('out ', '')))
+  const made: { out: Out; told: Set_[] }[] = []
   const unmade: Out[] = []
   const unread = new Set<string>()
   for (const out of outs) {
@@ -370,26 +451,21 @@ export function leaner(
       continue
     }
     if (out.how === 'flat' || !/^(?:float|vec[234])$/.test(out.type)) continue
-    const told: Told[] = []
-    for (let i = 0; i < out.count; i++) {
-      const value = valueOf(out.name + (out.array ? `[${i}]` : ''), list.length)
-      const found = value && work(value.node, value.at, out.how)
-      if (found) told.push(found)
-    }
-    if (told.length === out.count) {
+    const told = setsOf(out)
+    if (told) {
       made.push({ out, told })
       taken.add(out.name)
     } else unmade.push(out)
   }
   // Coordinates of one kind, each stretched and moved in its own way.
-  const kinds = new Map<string, { out: Out; told: Told[] }[]>()
+  const kinds = new Map<string, { out: Out; told: Set_[] }[]>()
   for (const out of unmade) {
     if (out.array) continue
-    const value = valueOf(out.name, list.length)
-    const told = value && work(value.node, value.at, out.how, true)
-    if (!told?.base) continue
-    const key = `${out.how}|${told.base}`
-    kinds.set(key, [...(kinds.get(key) ?? []), { out, told: [told] }])
+    const told = setsOf(out, true)
+    const base = told?.find(({ base }) => base)?.base
+    if (!told || !base) continue
+    const key = `${out.how}|${base}`
+    kinds.set(key, [...(kinds.get(key) ?? []), { out, told }])
   }
   let sent = '',
     tail = '',
@@ -463,9 +539,7 @@ export function leaner(
   }
   made.forEach(put)
   const sets = inTurn
-    .map(({ out, told }) =>
-      told.map(({ text }, i) => `${out.name}${out.array ? `[${i}]` : ''}=${text};\n`).join(''),
-    )
+    .flatMap(({ told }) => told.map(({ place, text, on }) => `${on && `if(${on})`}${place}=${text};\n`))
     .join('')
   const own = (name: string) => taken.has(name) || unread.has(name)
   const loosen = (text: string) =>

@@ -98,6 +98,33 @@ test('tiny triangles hand on how deep they lie, and so does what moves its depth
   const [v] = leaner(vertex('', '', 'gl_Position.xy*=2.;'), fragment())
   assert.ok(passed(v).includes('vec3 toEye'))
 })
+test('what is chosen by numbers of the whole draw is chosen at the dot', () => {
+  const [v, f] = leaner(
+    vertex(
+      'uniform mat3 a; uniform int kind; out vec2 one, two;',
+      'one=(a*vec3(uv,1)).xy;if(kind==1){two=uv;}if(kind==2){two=uv*2.;}',
+    ),
+    fragment('in vec2 one, two;', 'color.xy+=one+two;'),
+  )
+  assert.deepEqual(passed(v), ['vec2 dot_uv', 'vec3 vNormal'])
+  assert.match(f, /if\(kind==1\)two=/)
+  assert.match(f, /uniform int kind;/)
+  // By what only the corner knows, or with something it cannot follow.
+  for (const body of ['if(uv.x>0.){two=uv;}', 'if(kind==1){two=uv;}else{two=uv*2.;}']) {
+    const [w] = leaner(
+      vertex('uniform int kind; out vec2 one; out vec2 two;', 'one=uv;' + body),
+      fragment('in vec2 one, two;', 'color.xy+=one+two;'),
+    )
+    assert.ok(passed(w).includes('vec2 two'))
+  }
+})
+test('a spot that the triangle covers is still asked for', () => {
+  const [v] = leaner(
+    vertex('centroid out vec3 spot;', '', 'spot=worldPosition.xyz;'),
+    fragment('centroid in vec3 spot;', 'color.xyz+=spot;'),
+  )
+  assert.ok(passed(v).includes('vec3 spot'))
+})
 test('both stages still agree on every place between them', () => {
   const { stages, reflection } = toVulkan(
     '#version 300 es\n' + vertex(),
