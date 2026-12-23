@@ -62,7 +62,20 @@ export function sanitaire() {
   })
   return f
 }
-type Hole = { l: number; r: number; y0: number; y1: number }
+export type Hole = { l: number; r: number; y0: number; y1: number }
+// A wall on z = 0 from x = 0 to `long`, in panels that leave its openings free.
+export function punched(f: Form, long: number, y0: number, y1: number, holes: readonly Hole[]) {
+  const xs = [0, ...holes.flatMap((h) => [h.l, h.r]), long].sort((p, q) => p - q)
+  const ys = [y0, ...holes.flatMap((h) => [h.y0, h.y1]), y1].filter((y) => y >= y0).sort((p, q) => p - q)
+  for (let i = 1; i < xs.length; i++)
+    for (let k = 1; k < ys.length; k++) {
+      const [l, r, d, u] = [xs[i - 1], xs[i], ys[k - 1], ys[k]]
+      if (r - l < 1e-3 || u - d < 1e-3) continue
+      const [x, y] = [(l + r) / 2, (d + u) / 2]
+      if (holes.some((h) => x > h.l && x < h.r && y > h.y0 && y < h.y1)) continue
+      f.quad([l, d, 0], [r, d, 0], [r, u, 0], [l, u, 0])
+    }
+}
 // Openings of the side to the street, in x: a door and small high windows on a common sill.
 const street: Hole[] = [
   { l: -22.9, r: -21.25, y0: 2.4, y1: 2.72 },
@@ -78,18 +91,7 @@ function body(f: Form) {
     const bearing = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
     f.at(a[0], 0, a[1], bearing, () => {
       f.use('stucco', cream)
-      const xs = [0, ...holes.flatMap((h) => [h.l, h.r]), long].sort((p, q) => p - q)
-      const ys = [y0, ...holes.flatMap((h) => [h.y0, h.y1]), y1]
-        .filter((y) => y >= y0)
-        .sort((p, q) => p - q)
-      for (let i = 1; i < xs.length; i++)
-        for (let k = 1; k < ys.length; k++) {
-          const [l, r, d, u] = [xs[i - 1], xs[i], ys[k - 1], ys[k]]
-          if (r - l < 1e-3 || u - d < 1e-3) continue
-          const [x, y] = [(l + r) / 2, (d + u) / 2]
-          if (holes.some((h) => x > h.l && x < h.r && y > h.y0 && y < h.y1)) continue
-          f.quad([l, d, 0], [r, d, 0], [r, u, 0], [l, u, 0])
-        }
+      punched(f, long, y0, y1, holes)
     })
   }
   for (let i = 0; i < 8; i++) {

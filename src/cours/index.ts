@@ -94,6 +94,7 @@ import { auberge, aubergeInside } from '../albert/auberge.ts'
 import { aubergeGarden } from '../albert/aubergeGarden.ts'
 import { boulangerie } from '../albert/boulangerie.ts'
 import { boulangerieGarden } from '../albert/boulangerieGarden.ts'
+import { marbrier } from '../albert/marbrier.ts'
 import { sanitaire } from '../albert/sanitaire.ts'
 import { cimetiere } from '../albert/cimetiere.ts'
 import { cimetiereGarden } from '../albert/cimetiereGarden.ts'
@@ -332,6 +333,7 @@ export const coursForms = {
   'Auberge inside': () => aubergeInside(),
   Boulangerie: () => boulangerie(),
   Cimetiere: () => cimetiere(),
+  Marbrier: () => marbrier(),
   Sanitaire: () => sanitaire(),
   Ecole: () => ecole(),
   'Ecole inside': () => ecoleInside(),

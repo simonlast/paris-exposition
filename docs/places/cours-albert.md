@@ -29,6 +29,7 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A120 I | Inn La Potée Lorraine. **Built** | A45619S, A47989S, A45441, A45613S (comparisons), A45440, A45620S, A47999 | French village |
 | A120 J | Bakery Au Pain de France. **Built** | A47999, A45440, A48000 (comparisons), A45619S, A45610S | French village |
 | A120 Q | Graveyard. **Built** | A45615S (a comparison), A45616S | French village |
+| A120 A | Marble mason's house. **Built** | Notice 00159200, link only | French village |
 | A120 L | Washrooms. **Built** | A47999, A45619S (comparisons) | French village |
 | A132 | School, Paul Génuys. **Built** | A47054S (a comparison), A47053S | French village |
 | A124 | Maison de Bretagne. **Built** | A45689S, A47993, A48000 (comparisons), A45610S | French village |
@@ -51,6 +52,7 @@ No photograph is known of the small stands: K, R and S 120, A130, A134 and the C
 - The inn La Potée Lorraine (`120i`): [measurements](../../research/atlas/auberge.md). Code in `src/albert/auberge*.ts`. The room behind the wide openings can be walked into, the rest is shut. Open: any picture of the rooms inside, the words on the menu cards.
 - The bakery Au Pain de France (`120j`): [measurements](../../research/atlas/boulangerie.md). Code in `src/albert/boulangerie*.ts`. The hall between the pillars can be walked into. Its terrace on the river walk is `teaTerrace` in `src/outer/bretagneGarden.ts`. Ti Breiz stands against its west side, so move the two together. Open: the words on the price cards, any picture of the oven inside.
 - The graveyard (`120q`): [measurements](../../research/atlas/cimetiere.md). Code in `src/albert/cimetiere*.ts`, the stone cloth by `tools/pall.mjs`. Open: the carved figures on the tombs, every inscription.
+- The marble mason's house (`120a2`): [measurements](../../research/atlas/marbrier.md). Code in `src/albert/marbrier.ts`. Open: its door, the side to the river, any colour.
 - The washrooms (`120l`): [measurements](../../research/atlas/sanitaire.md). Code in `src/albert/sanitaire.ts`. Open: the side to the avenue, any picture of the inside.
 - The school (`132`): [measurements](../../research/atlas/ecole.md). Code in `src/albert/ecole*.ts`. Its two classrooms can be walked into. Open: the pictures on their walls, the upper storey, who its architect was.
 - The fishmonger's kiosk (`120n`): [measurements](../../research/atlas/poissonnerie.md). Code in `src/albert/poissonnerie*.ts`. Open: the panel on the river side. No picture of the room is known, so the door is shut.

@@ -1637,6 +1637,18 @@
   "evidence": "plan"
  },
  {
+  "ref": "120a2",
+  "name": "Maison du marbrier",
+  "x": -340.50,
+  "z": -63.67,
+  "w": 8.4,
+  "d": 5.0,
+  "h": 8.05,
+  "kind": "hall",
+  "rot": -5.54,
+  "evidence": "plan"
+ },
+ {
   "ref": "120l",
   "name": "Toilettes du village",
   "x": -410.82,

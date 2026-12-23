@@ -8,6 +8,7 @@
 - Reading the back of the school from two air photographs. They show a taller wing and an open ground floor on pillars that no picture from the ground does.
 - Letting a sheet fall over four posts for the stone cloth in the graveyard, instead of modelling folds by hand (`tools/pall.mjs`).
 - Finding every grave of A45615S on a plan of the churchyard, so that the camera could be solved on the slabs along the alley.
+- Solving notice 00159200 on the gate it shows. That gave the marble mason's house behind it, and the air photograph its flat roof with the rounded side.
 
 ## Did not work
 
