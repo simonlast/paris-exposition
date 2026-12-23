@@ -377,13 +377,12 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
-      // A grey sky is far brighter than what stands under it, but on the plates it is
-      // hardly lighter than pale stone. On a clear day its clouds are as white as the walls.
-      sky.held.value = lens
-        ? 0.96 -
-          0.22 * T.MathUtils.smoothstep(lighting.haze, 0.3, 0.5) -
-          0.3 * T.MathUtils.smoothstep(lighting.haze, 0.6, 0.9)
-        : 1
+      // Under haze a photograph's sky is printed to the tone of the plates, hardly
+      // lighter than pale stone, whatever the exposure of the ground. On a clear day
+      // its clouds are as white as the walls.
+      const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
+      const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * 2 ** -stops, hazy) : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.

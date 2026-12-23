@@ -518,12 +518,12 @@ if(kind!=PLAIN){
         float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
         vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
         bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep*(skin==COAT?.3:1.);
-        tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
+        tone+=keep*(.42*specks(grit.g)+.10*(h*2.-1.));
       }
       vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);
       bump+=(along*hand.x+across*hand.y)*much*upright;
       tone+=hand.z*much*upright;
-      tone+=.30*much*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.);
+      tone+=.14*much*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.);
     }
     // Past a few centimetres per pixel every scan averages to its mean.
     float close=1.-smoothstep(.024,.036,px);
@@ -545,7 +545,7 @@ if(kind!=PLAIN){
     // A45494 and A45579S show new white walls almost uniform. Mottle on them
     // reads as veined marble. On the wine towers of A45489 and A45415 even a
     // third of it looked like stained concrete, so keep a sixth.
-    if(skin==PLASTER) cloud*=mix(1.,.16,whiteness);
+    if(skin==PLASTER) cloud*=mix(.5,.16,whiteness);
     if(skin==COAT) cloud*=.12;
     if(skin==MARBLE) cloud*=.05;
      if(skin==COAT) cloud*=.12;
