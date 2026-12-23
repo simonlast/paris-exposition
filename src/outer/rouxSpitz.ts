@@ -95,8 +95,7 @@ const half = 0.145
 const relief = { low: 2.45, high: 5.68 }
 function depth(x: number, y: number) {
   // Rounded between the hollows, which fall steeply into the shaft.
-  let near = 1,
-    lean = 0
+  let near = 1
   for (const [t, h, long, slope, wide] of cuts) {
     const a = (slope * Math.PI) / 180
     const [dx, dy] = [x + half - t * 2 * half, y - h]
@@ -106,13 +105,10 @@ function depth(x: number, y: number) {
     // A cut tapers to both ends, like a gap between two leaves.
     const w = (wide / 2) * Math.max(0.25, 1 - (along / l) ** 2)
     const d = Math.hypot(Math.max(0, Math.abs(along) - l), Math.max(0, Math.abs(across) - w))
-    if (d < near) ((near = d), (lean = across))
+    near = Math.min(near, d)
   }
   const t = Math.min(1, near / 0.03)
-  const frame = Math.min(1, Math.min(half - Math.abs(x), relief.high - y, y - relief.low) / 0.012)
-  return (
-    -0.085 + 0.085 * Math.sqrt(1 - (1 - t) ** 2) + 0.004 * Math.sin(lean * 60) * t * Math.max(0, frame)
-  )
+  return -0.085 + 0.085 * Math.sqrt(1 - (1 - t) ** 2)
 }
 function carved(f: Form) {
   const wide = 0.2

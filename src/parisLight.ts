@@ -76,11 +76,11 @@ function exposure(id: string): {
     // The same pavilion from the east in the afternoon, all its end in one even, pale shade.
     case 'A45409S':
       return { sun: paris(157, 15.2), haze: 0.75, strength: 1.8, sky: 0.95, environment: 0.8 }
-    // A misty morning with the sun high in the trees, ahead and to the right. It reaches
-    // the right flank of the white fountain.
+    // Mist under the trees early in the afternoon, with a high sun in the south-west: the jars, the
+    // tubs and the white fountain are lit on the side that faces the camera.
     case 'A45406S':
       return {
-        sun: paris(157, 10.6),
+        sun: paris(157, 13.8),
         haze: 0.6,
         strength: 3.4,
         sky: 0.82,

@@ -105,7 +105,7 @@ vec3 inMist(vec3 radiance,vec3 offset,float metres){
   float lost=1.-exp(-mist*metres*metres/(metres+30.)*exp(-height/24.));
   vec3 d=offset/max(metres,.001);
   float ahead=max(dot(d,solarDirection),0.);
-  return mix(radiance,vec3(.80,.86,.90)*(.22+.34*ahead*ahead*ahead),lost);
+  return mix(radiance,vec3(.80,.86,.90)*(.30+.30*ahead*ahead*ahead),lost);
 }
 float aloft(){ return smoothstep(12.,130.,cameraPosition.y); }
 vec3 throughAir(vec3 radiance,vec3 offset){
