@@ -80,3 +80,7 @@ Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the wh
 - Measure gilding against the sky or the stone beside it, not by eye. In the sun of A73764X the figures are .53 to .72 as bright as the sky, .44 in the hollows; red over blue is 1.2 to 1.4 against the sky, where today's gold is above 2. In the shade of A73765X they are .3 to .45, and still brown underneath and grey on top.
 - One even colour with much metal goes black against a bright sky, because it only mirrors what is behind you. Dust and film scatter light, and that keeps the form readable.
 - A gilt relief in stone (`courtGilt`) is stone washed with gold: .7 as bright as its stone in A47122S.
+
+## Slates and other fine courses
+
+A roof of slates laid one by one breaks into rings from afar. Give the shape a name that begins `coursed` and it melts into the mean of its paint where a course is finer than a pixel (`paintedCourses` in `src/kit.ts`). Give the narrow side of each piece the normal of its face.

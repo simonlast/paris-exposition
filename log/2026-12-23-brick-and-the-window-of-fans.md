@@ -42,3 +42,11 @@ Three fresh blind judges against da73d8a3b. First: brick worse than before, plin
 
 - Place Clichy: the fine scratches over the corner window were the plaster grain of the dark board behind the glass. It is a plain dull sheet now (`src/clichy.ts`). When glass looks scratched, look at what stands behind it first.
 - The white nude on the lawn can't be the figure mirrored in that window in A45499S: from the photographer's place the pane, turned 45°, looks west along z 195 to 199, and the nude stands at z 205.
+
+## After release 36: carved steps, slates and the sheen of the wall
+
+- A fourth blind judge preferred the new version at the pillar (75 %) and the wall (80 %), but the old one in A45557S (gap 2.5 against 2). Black squiggles on Roubaix's steps and rings on the slate roof behind it were to blame.
+- The steps of Roubaix (`tulips.ts`): the forms stand out 0.62 times as far, and their hollows are pale. In A45557S and A46211S they are a fine drawing on a white stone. Close up they were right before; from 25 m each hollow had run into a black stroke. Look at a carving at the size it has in the photograph, too.
+- Slates laid one by one (`coursed` in `kit.ts` and `paintedStone.ts`): where a course is finer than a pixel, its paint melts into the mean. The tail of a slate is lit as its face. Any shape whose name begins `coursed` gets this.
+- The polished wall (`galleryPolish.ts`) threw the sunlit brick back as a flat sandy band. A45557S shows a dark wall with a dull sheen, so at a glancing angle it now mirrors 0.4 of a clean polish, with a softer edge. The posts keep theirs.
+- Open: the road farther off is 0.09 where the plate has 0.26 (light). A polished stone with a clear reflection is still missed by judges on foot.

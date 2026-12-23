@@ -8,7 +8,10 @@ import { scanGLSL } from './scans.ts'
 // laid slantwise over everything, which read as smudges.
 export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Texture) {
   const jointed = !!material.userData.jointed
-  material.customProgramCacheKey = () => 'painted-stone' + (jointed ? '-jointed' : '')
+  const coursed = material.userData.coursed as { tall: number; mean: number } | undefined
+  const even = coursed && new T.Color(coursed.mean).toArray().map((v) => v.toFixed(4))
+  material.customProgramCacheKey = () =>
+    'painted-stone' + (jointed ? '-jointed' : '') + (coursed ? '-coursed' : '')
   material.onBeforeCompile = (s) => {
     s.uniforms.stoneScans = { value: stone }
     s.uniforms.wear = { value: wear }
@@ -37,6 +40,12 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
             #endif
             vec2 moved=vec2(0.);
             vec3 wx=dFdx(vWorld),wy=dFdy(vWorld);
+            ${
+              coursed
+                ? `diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(${even}),
+              smoothstep(.16,.45,max(length(wx),length(wy))/${coursed.tall.toFixed(3)}));`
+                : ''
+            }
             float gap=0.,own=0.,hollow=0.; vec3 carved=vec3(0.);
             ${
               jointed

@@ -22,7 +22,7 @@ const body = /* glsl */ `
   float west = side < 0. ? 1. : 0.;
   p.x *= side; r.x *= side;
   if (r.x < -.05) {
-    float grain = .002 + .06 * roughness * roughness;
+    float grain = .002 + .06 * roughness * roughness + DUST;
     float line = mix(${f(line.east.post)}, ${f(-line.west.post)}, west);
     float open = 1.;
     // Posts, one a bay.
@@ -79,10 +79,13 @@ const body = /* glsl */ `
     vec3 seen = mix(stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
     float facing = clamp(dot(n, toEye), 0., 1.);
     // As much as wax gives back. Twice that much hid the specks of the pillars.
-    float shine = POLISH + .955 * pow(1. - facing, 5.);
+    // Rubbed by hand and dusty, it never comes near a clean mirror at a glance: in A45557S
+    // the wall stays dark with a dull sheen, though the sunlit fronts stand across from it.
+    float glance = pow(1. - facing, 5.);
+    float shine = POLISH + GLANCE * glance;
     // The foot of the wall carries the pale court as a soft lustre, in A46158S
     // plainly more than its bare Fresnel share: light that the slabs throw on it too.
-    shine += .085 * plinth;
+    shine += .085 * plinth * (1. - smoothstep(.0, .16, glance));
     // A round arris turns away within a pixel and would draw a white thread.
     float bent = smoothstep(.12, .5, length(fwidth(n)));
     shine = mix(shine, .1, bent);
@@ -149,7 +152,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
   material.onBeforeCompile = (s) => {
     s.uniforms.stoneScans = polishScans
     s.fragmentShader =
-      `#define POLISH ${kind === 'red post' ? '.075' : '.045'}\nuniform sampler2D stoneScans;\n` +
+      `#define POLISH ${kind === 'red post' ? '.075' : '.045'}\n#define GLANCE ${kind === 'wall' ? '.40' : '.955'}\n#define DUST ${kind === 'wall' ? '.012' : '0.'}\nuniform sampler2D stoneScans;\n` +
       scanGLSL +
       '\n' +
       breccia +

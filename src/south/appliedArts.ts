@@ -344,7 +344,7 @@ function arm(own: Reach, other: Reach, turn: 1 | -1, seed: number) {
       { top, foot, deep } = profile(along, Math.abs(reach), wings?.[along < 0 ? 0 : 1])
     return [reach, foot + (top - foot) * rise(v), deep * (1 - v)]
   }
-  return slated(
+  const slates = slated(
     at,
     from + to,
     6.2,
@@ -352,6 +352,8 @@ function arm(own: Reach, other: Reach, turn: 1 | -1, seed: number) {
     false,
     ([x, y, z]) => heightAt(other, turn * z, Math.abs(x)) > y + 0.12,
   )
+  slates.name = 'coursed slates'
+  return slates
 }
 // Gabled dormers at the corners of the hub, between the arms. Their ridges
 // climb into the hub.
