@@ -235,39 +235,6 @@ layout 3 · shape 3 · art 2 · materials 3.5 · planting 2 · light 2.5 · beau
 
 **Next:** The gravel is sparse and black on flat sand. The photograph has dense, pale ballast.
 
-## A48037S
-
-**Amusement park · the front from the bridge** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A48037S.webp" width="300" alt="Photograph A48037S"> |  |
-| Outline score |  |
-
-**release 32, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 3 · beauty 3
-
-1. The whole pale front stands in dead charcoal shade under a bright blue sky, two to three stops too dark; the photograph's plaster is luminous cream
-2. The plastered hill at the left is one smooth brown-black sheet with flat black openings; the photograph has pale patched cement with cracks, seams and trowel marks, and deep recesses
-3. The pierced panels are shallow and melt together below; the photograph has separate roses and stalks over dark voids
-4. The rubble bank is round pebbles on a flat face and the squared quay smeared with blurred stains; the photograph has a broken, irregular bank and pale, chipped courses
-5. Two ribbed vaults stand side by side and tall crowns rise above the roofs; the photograph has one large vault and only low, faint trees
-6. Balusters are thin flat strips; the photograph has stout posts with depth
-7. The river mirrors neither wall nor fence
-8. A pale block intrudes at the bottom left
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 | fail | fail | shallow, melted panels |
-| 02 | fail | fail | pebbles on a flat wall, strip balusters |
-| 03 | fail | fail | smeared quay wall |
-| 04 | fail | fail | two vaults, tall crowns |
-| 05 | fail | fail | smooth dark sheet with black openings |
-| 06 | fail | fail | tall wall, no reflection |
-
-**Next:** The mist is grey where the plate is sepia, and its hour is a guess. Nobody has judged this light yet.
-
 ## A73796X
 
 **Amusement park · the front and the stairs** · matters 3 of 5
@@ -478,6 +445,50 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 9. The boat hull is one flat blue with no planks or wear.
 
 **Next:** The tent is stiff as card and bleached. The photograph shows seams, sag and a scalloped fringe.
+
+## A48037S
+
+**Amusement park · the front from the bridge** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A48037S.webp" width="300" alt="Photograph A48037S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 3 · beauty 3
+
+1. The whole pale front stands in dead charcoal shade under a bright blue sky, two to three stops too dark; the photograph's plaster is luminous cream
+2. The plastered hill at the left is one smooth brown-black sheet with flat black openings; the photograph has pale patched cement with cracks, seams and trowel marks, and deep recesses
+3. The pierced panels are shallow and melt together below; the photograph has separate roses and stalks over dark voids
+4. The rubble bank is round pebbles on a flat face and the squared quay smeared with blurred stains; the photograph has a broken, irregular bank and pale, chipped courses
+5. Two ribbed vaults stand side by side and tall crowns rise above the roofs; the photograph has one large vault and only low, faint trees
+6. Balusters are thin flat strips; the photograph has stout posts with depth
+7. The river mirrors neither wall nor fence
+8. A pale block intrudes at the bottom left
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | shallow, melted panels |
+| 02 | fail | fail | pebbles on a flat wall, strip balusters |
+| 03 | fail | fail | smeared quay wall |
+| 04 | fail | fail | two vaults, tall crowns |
+| 05 | fail | fail | smooth dark sheet with black openings |
+| 06 | fail | fail | tall wall, no reflection |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The Eiffel Tower stands crisp against a blank white sky. The plate has it as a faint shape in warm mist
+2. The fan carving over the bays is soft and swollen, and the plaster is one clean mauve white
+3. The rubble of the quay looks printed, with a smeared top, and the wall is too tall and sheer
+4. The dark space under the deck is a milky brown and does not deepen inward
+5. Ragged, saw-toothed boards hang under the landing of the stairs
+6. The cracks of the vault look drawn with a pen, and a pale block is cut off at the lower left
+
+**Next:** The Eiffel Tower is crisp. The photograph has it as a faint shape in warm mist.
 
 ## 751
 

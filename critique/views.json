@@ -25364,6 +25364,30 @@
       "worst": "tall wall, no reflection"
      }
     ]
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The Eiffel Tower stands crisp against a blank white sky. The plate has it as a faint shape in warm mist",
+     "The fan carving over the bays is soft and swollen, and the plaster is one clean mauve white",
+     "The rubble of the quay looks printed, with a smeared top, and the wall is too tall and sheer",
+     "The dark space under the deck is a milky brown and does not deepen inward",
+     "Ragged, saw-toothed boards hang under the landing of the stairs",
+     "The cracks of the vault look drawn with a pen, and a pale block is cut off at the lower left"
+    ],
+    "holds": "The pale front and quay against the dark underside, and the seams and deep openings of the vault"
    }
   ],
   "pictures": []

@@ -868,6 +868,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "the pillow-like flags and empty niches"
+      },
+      "A48037S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "the printed rubble and the crisp tower"
       }
     }
   }
