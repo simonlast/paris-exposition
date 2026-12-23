@@ -15600,6 +15600,32 @@
      "The dome on the skyline is a cut-out blue egg"
     ],
     "holds": "The fronts stand out white against the trees, as on the plate"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The trees beside the esplanade are one even, dull olive mass, without dark depth in the crowns",
+     "The streaks on the long wall are evenly spaced, like a printed pattern",
+     "The shafts of the wine towers are blank and over-smooth",
+     "The edges of the lawns look torn, and the borders of the paving are cut with a ruler",
+     "The guns are simplified and too large, and the cone shrubs identical",
+     "The parapet of the court is chalk white and bare",
+     "The dome on the skyline is a pale, blue cut-out",
+     "On the axis stands a tiered column of glass, where the photograph has a low, dark strip"
+    ],
+    "holds": "The paved road and cobbled diagonals, the skylights in their right size, jointed roofs, white fronts and the clear distance"
    }
   ],
   "pictures": [

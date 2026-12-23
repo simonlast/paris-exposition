@@ -1154,61 +1154,6 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The corner bay window at the left is missing.
 
-## pc-esplanade-day
-
-**Esplanade · From the Invalides roof** · matters 4 of 5
-
-| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 52 | 52 | 52 | 52 | 52 |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The forecourt of the Invalides is one blurred sandy sheet; the photograph shows cobbles, a distinct roadway, borders and wear
-2. The wine towers' caps are low flat lids; the photograph's are swelling white domes that overhang and are the brightest things there
-3. The hall at the right is a tall blank box; the photograph's has a broad, low, slightly curved roof
-4. The long wall and its wings are one smooth beige; the photograph has a streaked wall between brighter wings
-5. The big guns stand as two long separate pieces on each side; the photograph shows one compact mass each side
-6. The far dome at the right is a pale ghost and stands too far right; in the photograph it is dark and broad, with wooded hills behind
-7. The tall white arch behind the left gate pylon is missing
-8. Borders of the beds are single equal cones; the photograph's are dense planted edges
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Wine towers | fail | fail | Flat beige lids instead of domes |
-| Long wall and its wings | fail | fail | One smooth beige |
-| Inner court and roofs | fail | fail | Roof lights like flat blue-grey sheets |
-| City skyline | fail | fail | A pale narrow ghost for the dome |
-| Invalides forecourt | fail | fail | A blurred sandy sheet instead of cobbles |
-
-**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2.5
-
-1. A hard, ruler-straight line of haze cuts across the wine towers: above it their tops turn lilac grey
-2. The cream walls glow under an overcast sky with hardly any shadow, smooth as card
-3. The sky is an empty, smeared lilac, where the photograph has modelled cloud
-4. The Grand Palais is a transparent blue ghost
-5. The forecourt of the Invalides is one blank sheet; the photograph has cobbles and a paved central path
-6. The road is too dark
-7. Lawns are pale and open, where the photograph has dark beds; the big guns stand differently
-8. A pale strip lies on the right horizon
-
-**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
-
-1. The forecourt is blank and smooth. The plate has cobbles and a paved strip down the middle
-2. The far roofs and the avenue are as crisp as the near ones. The plate lets the Grand Palais and the city sink back as dim masses
-3. The long axis lies in light almost without shadow, so roofs and houses do not separate
-4. The big guns are doubled, too large and point outward. The plate has one compact gun with its trail on each side
-5. The dome on the skyline is a cut-out blue egg
-
-**Next:** A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
-
 ## A46154
 
 **Le Poète · Fresco by Jean Adler** · matters 4 of 5
@@ -2257,6 +2202,74 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beau
 6. The bulging front step is much larger than in the photograph, and the lamp post is a pale double lantern where the photograph has a dark, square-headed post
 
 **Next:** The roses now flower, salmon beside this arch and blush elsewhere, but the photograph has still more bloom in the hedge behind.
+
+## pc-esplanade-day
+
+**Esplanade · From the Invalides roof** · matters 4 of 5
+
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 52 | 52 | 52 | 52 | 52 |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The forecourt of the Invalides is one blurred sandy sheet; the photograph shows cobbles, a distinct roadway, borders and wear
+2. The wine towers' caps are low flat lids; the photograph's are swelling white domes that overhang and are the brightest things there
+3. The hall at the right is a tall blank box; the photograph's has a broad, low, slightly curved roof
+4. The long wall and its wings are one smooth beige; the photograph has a streaked wall between brighter wings
+5. The big guns stand as two long separate pieces on each side; the photograph shows one compact mass each side
+6. The far dome at the right is a pale ghost and stands too far right; in the photograph it is dark and broad, with wooded hills behind
+7. The tall white arch behind the left gate pylon is missing
+8. Borders of the beds are single equal cones; the photograph's are dense planted edges
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Wine towers | fail | fail | Flat beige lids instead of domes |
+| Long wall and its wings | fail | fail | One smooth beige |
+| Inner court and roofs | fail | fail | Roof lights like flat blue-grey sheets |
+| City skyline | fail | fail | A pale narrow ghost for the dome |
+| Invalides forecourt | fail | fail | A blurred sandy sheet instead of cobbles |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. A hard, ruler-straight line of haze cuts across the wine towers: above it their tops turn lilac grey
+2. The cream walls glow under an overcast sky with hardly any shadow, smooth as card
+3. The sky is an empty, smeared lilac, where the photograph has modelled cloud
+4. The Grand Palais is a transparent blue ghost
+5. The forecourt of the Invalides is one blank sheet; the photograph has cobbles and a paved central path
+6. The road is too dark
+7. Lawns are pale and open, where the photograph has dark beds; the big guns stand differently
+8. A pale strip lies on the right horizon
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The forecourt is blank and smooth. The plate has cobbles and a paved strip down the middle
+2. The far roofs and the avenue are as crisp as the near ones. The plate lets the Grand Palais and the city sink back as dim masses
+3. The long axis lies in light almost without shadow, so roofs and houses do not separate
+4. The big guns are doubled, too large and point outward. The plate has one compact gun with its trail on each side
+5. The dome on the skyline is a cut-out blue egg
+
+**release 39, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · beauty 1.5
+
+1. The trees beside the esplanade are one even, dull olive mass, without dark depth in the crowns
+2. The streaks on the long wall are evenly spaced, like a printed pattern
+3. The shafts of the wine towers are blank and over-smooth
+4. The edges of the lawns look torn, and the borders of the paving are cut with a ruler
+5. The guns are simplified and too large, and the cone shrubs identical
+6. The parapet of the court is chalk white and bare
+7. The dome on the skyline is a pale, blue cut-out
+8. On the axis stands a tiered column of glass, where the photograph has a low, dark strip
+
+**Next:** The trees beside the esplanade are one even, dull olive mass, without dark depth in the crowns.
 
 ## A45560S
 
