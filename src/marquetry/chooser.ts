@@ -995,7 +995,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
    * `kept` once it is drawn is told in `came` how much of what it missed is there now.
    * With `bare`, draws that repeat first find out which triangles show, and draw those.
    */
-  function view(share = 1, kept = false, bare = false) {
+  /** `called` is its name where the views are told apart, see `askers`. */
+  function view(share = 1, kept = false, bare = false, called = '') {
     const missing = new Set<number>()
     const follow = (step: number) => void (missing.delete(step) && told.came++)
     if (kept) waiting.add(follow)
@@ -1008,7 +1009,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       }
     }
     const lists = listsOf(share, bare)
-    const mine: Needs = { from: () => undefined, many: 0, floor: 1 }
+    const mine: Needs = { from: () => undefined, many: 0, floor: 1, called }
     // The parts of a kept picture that have told what they need, by the size of their dots, and
     // when each did.
     const parts = new Map<number, number>()
@@ -1261,6 +1262,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       for (const { at, many: known } of lists)
         for (let s = step; s < Math.min(known, step + many); s++)
           if (got[at + s] > needed[s]) needed[s] = got[at + s]
+      if (telling)
+        for (let s = 0; s < many; s++) {
+          const by = lists.filter((one) => step + s < one.many && got[one.at + step + s] > 1)
+          for (const one of by) one.bytes += shape.bytes[s]
+          if (by.length === 1) by[0].alone += shape.bytes[s]
+        }
       // What stands on a step needs it as well, though it may be out of view. Those come after it.
       for (let s = many; s--;) {
         const by = needed[step + s]
@@ -1271,23 +1278,27 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     if (reading.next < byStep.length) return
     wants = reading
+    if (telling) askers = lists.map(({ called, bytes, alone }) => ({ called, bytes, alone }))
     asOf = reading.frame
     heard++
     reading = undefined
   }
+  // Who needs how much, counted only once somebody wants to know.
+  let telling = false,
+    askers: { called: string; bytes: number; alone: number }[] = []
   let asked = 0
   // Learn from the card what the views need: each as it was chosen last, all at one moment.
   let heard = 0,
     // The frame that the last answer was about. Whether what came later is needed is not known.
     asOf = 0
-  type Needs = { from: () => GPUBuffer | undefined; many: number; floor: number }
+  type Needs = { from: () => GPUBuffer | undefined; many: number; floor: number; called: string }
   const views = new Set<Needs>()
   let wants: Wants = { above: new Float64Array(notches + 1), floor: 1 }
   let reading:
     | (Wants & {
         got?: Float32Array
         frame: number
-        lists: { at: number; many: number }[]
+        lists: { at: number; many: number; called: string; bytes: number; alone: number }[]
         next: number
       })
     | undefined
@@ -1295,7 +1306,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     asked = frame
     const told = [...views].filter((one) => one.many)
     let size = 0
-    const lists = told.map(({ many }) => ({ at: (size += many) - many, many }))
+    const lists = told.map(({ many, called }) => ({
+      at: (size += many) - many,
+      many,
+      called,
+      bytes: 0,
+      alone: 0,
+    }))
     if (!size) return
     const back = make(4 * size, COPY_DST | MAP_READ)
     told.forEach(({ from, many }, i) =>
@@ -1383,6 +1400,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     view,
     ahead,
     /** How much there is on the card. */
+    /**
+     * For each view the bytes of all that it needs at its own fineness, and of what nobody
+     * else needs. Without what those shapes stand on. Counted from the first call on.
+     */
+    askers() {
+      telling = true
+      return askers
+    },
     count: () => ({
       copies: copies.count,
       chunks: pairs.count,

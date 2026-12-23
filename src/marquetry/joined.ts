@@ -1167,23 +1167,32 @@ export function joinParts(
     if (pass === 'shadow') {
       if (!byParts.has(camera)) return views!.sun
       const { parts } = views!
-      if (!parts.has(camera)) parts.set(camera, chooser!.view(0.25, true))
+      if (!parts.has(camera)) parts.set(camera, chooser!.view(0.25, true, false, 'map in parts'))
       return parts.get(camera)!
     }
     if (isEye(eye)) return views!.eye
     const { others } = views!
     let one = others.get(camera)
     if (!one) {
-      for (const [other, { seen, used }] of others)
-        if (frames - used > 200 || others.size > 12) {
-          seen.end()
-          others.delete(other)
-          if (others.size <= 12) break
-        }
-      others.set(camera, (one = { seen: chooser!.view(0.1, true), used: 0 }))
+      if (others.size >= 12) {
+        const [[oldest]] = [...others].sort(([, a], [, b]) => a.used - b.used)
+        letGo(oldest)
+      }
+      others.set(camera, (one = { seen: chooser!.view(0.1, true, false, 'mirror'), used: 0 }))
     }
     one.used = frames
     return one.seen
+  }
+  function letGo(camera: T.Camera) {
+    views!.others.get(camera)!.seen.end()
+    views!.others.delete(camera)
+  }
+  /**
+   * Let go of cameras that have long drawn nothing. As long as one is known, all that its last
+   * picture was made of is kept for it, and it would crowd out what the eye needs.
+   */
+  function forgetOld() {
+    for (const [camera, { used }] of [...(views?.others ?? [])]) if (frames - used > 200) letGo(camera)
   }
   // The groups whose pieces the card chooses, in the order in which it knows them, and what
   // is in them.
@@ -2329,6 +2338,7 @@ export function joinParts(
     prepare(camera: T.Camera, hidden: Hidden | undefined, casting: boolean) {
       start.finish()
       frames++
+      if (frames % 50 === 0) forgetOld()
       if (travellers.size) travel()
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       visitor ??= camera
@@ -2378,8 +2388,8 @@ export function joinParts(
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
-          eye: chooser.view(1, false, true),
-          sun: chooser.view(1, true),
+          eye: chooser.view(1, false, true, 'eye'),
+          sun: chooser.view(1, true, false, 'sun'),
           parts: new Map(),
           others: new Map(),
         }

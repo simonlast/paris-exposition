@@ -465,8 +465,13 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
         })
         camera.updateProjectionMatrix()
       }
-      renderer.shadowMap.needsUpdate = true
-      castShadows(renderer, scene, above)
+      if (tile || !asks) {
+        renderer.shadowMap.needsUpdate = true
+        castShadows(renderer, scene, above)
+        // Where nothing is drawn, nothing may be asked for either: a map that is kept goes on
+        // asking for the shapes it was last chosen with, and those of the whole fair are most
+        // of what there is.
+      } else shadow.updateMatrices(light)
       if (tile) continue
       matrix.value.copy(shadow.matrix)
       // Where the light through the middle of each tile meets the ground.

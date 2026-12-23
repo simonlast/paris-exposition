@@ -41,3 +41,11 @@ The mini drew nothing where somebody stood right by a crown: "a draw of 1,444 co
 - Its shop windows ask for the trees behind the visitor (`aim` in [glass.ts](../src/renderer/glass.ts)). In today's renderer those trees cost up to a third of a frame, since the main picture draws them as well. Here the card leaves out what is behind the eye, piece by piece.
 - Trees and beds rest while only the head turns. When a pool took its picture in such a frame, the trees stayed as the pool had set them out for its own seat. They no longer rest then.
 - **Did not work at first:** a pool that wants its own picture clears one strip of a picture it shares with the other pools, by `clearBufferfv`. [gl.ts](../src/marquetry/gl.ts) did not have that call, and only the mini came near enough to a pool to find out. The call is there and keeps to its strip. The plain clear of a strip also failed where a picture has no depth, so both are now drawn in the scene "strips of one picture" of `npm run check:webgpu`. `tests/marquetry/calls.test.mjs` reads every WebGL call of the scene and of three.js, and fails when one is not in `gl.ts`.
+
+## The store was full, because a map that nobody drew still asked
+
+At the Ville de Paris the mini came to rest 2.59 times coarser than wanted, and 1.61 times in the next version, where 6dec7600 had 1.00. A picture that is kept goes on asking for the shapes it was last chosen with, so that it can be drawn again.
+
+- The large map was chosen once for the whole fair, first to draw it roughly and later only to lay it out, and from then on its squares came from files. Nothing ever chose it again, so the shapes of the whole fair stayed asked for. It is now laid out without choosing anything.
+- Cameras of pools and windows that had drawn nothing for 200 frames were only let go when a new camera came. At rest none does, so their last pictures kept their shapes too. They now go by themselves ([joined.ts](../src/marquetry/joined.ts)).
+- `joined.chooser().askers()` counts for each view (eye, sun, map in parts, mirrors) the bytes it needs and those that nobody else needs. The mini reads it, as the whole fair does not fit in a container at eye height.
