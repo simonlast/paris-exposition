@@ -9,13 +9,13 @@ something of ordinary height stood there. Vertical photograph A-145_0002
 
   pip install numpy scipy shapely pillow
   python3 tools/parisCity.py .test/bdtopo            # --kerbs: only the kerbs of the Concorde
-                                                     # --streets: only the two streets beside the esplanade
+                                                     # --streets: only the streets in FLANKS and the trees of the avenue
 
 The folder caches the download. Writes public/city/houses.bin (houses and
 trees, little endian, deflated), public/city/ground.webp, kerbs.webp and
 outskirts.webp, and src/ground/concordeKerbs.json.
 """
-import json, math, subprocess, sys, time, urllib.parse, zlib
+import json, math, re, subprocess, sys, time, urllib.parse, zlib
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
@@ -318,7 +318,84 @@ BEFORE_MOAT = Polygon([
     (170, 643.2), (160, 639.3), (128.6, 629.5), (120, 626), (111.8, 620.7), (99.5, 615.2), (81.4, 610.5), (70.5, 606.8), (62, 603.9),
     (57.7, 602.8), (5.5, 602.7), (5.5, 612), (-8.6, 612), (-8.6, 602.7), (-57.7, 603), (-65, 605.4), (-77.7, 609.7), (-89.5, 613.8),
     (-108.6, 620), (-115.4, 623.8), (-118.6, 627.6), (-119.8, 632), (-119.8, 645), (-135.6, 645), (-135.6, 570)])
-REFUGES = [Point(-114.4, 608).buffer(2.2).union(Polygon([(-115.6, 606.2), (-105.6, 601.9), (-104.4, 604.2), (-113.2, 609.8)]))
+# The avenue between the palaces, north to the Champs-Élysées, and the mouths of
+# the streets round it. Kerbs traced from A-144_0024 and A-144_0029, laid flat on
+# the plan of the avenue; the two agree to 0.3 m. Trees hide the south kerb of
+# the Champs-Élysées beyond the corners: it goes on along the two refuges, which
+# lie on it and leave the width that the survey gives. The fair's own chart ends
+# at z = -343 (src/ground/layout.ts).
+AVENUE = unary_union([box(-100, -512, 110, -343), box(46, -343.1, 66, -330)])
+FLANKS.append(AVENUE)
+BEHIND_PALACES = Polygon([
+    # East kerb, and round the corner lawn into the street behind the Petit Palais
+    (10.5, -330), (10.5, -352), (10.1, -373), (13, -378), (20, -381.6), (27, -384), (30, -382.4), (33, -376.6), (36.5, -370.6),
+    (46, -358.6), (55, -344.8), (52, -341), (40, -341), (40, -336.9), (62, -336.9), (66, -335.8), (66, -342.6), (62, -347),
+    (56, -359), (47, -369), (40.5, -379), (34.2, -389), (35.2, -393), (41, -402.2), (43, -404.2), (50.6, -404.4), (53.6, -411.6), (56, -414.6), (62, -415.4),
+    # Champs-Élysées, and the avenue de Marigny on its north side
+    (112, -395.1), (112, -422.2), (100, -427), (0, -467.5), (0.6, -477), (3.6, -490), (8, -501), (14.6, -515), (4.6, -515),
+    (-2, -501), (-6.4, -490), (-9.4, -480), (-12, -472.5), (-50, -486.8), (-103, -506.4), (-103, -482.2), (-36, -455),
+    # The street behind the Grand Palais
+    (-34, -447), (-36, -436), (-38, -426), (-38.5, -414), (-41, -407.5), (-47, -404), (-60, -405.4), (-75, -407.4), (-90, -408.8),
+    (-103, -408), (-103, -401), (-75, -400.6), (-60, -399.4), (-45, -396.6), (-38, -394.4), (-25, -387.4), (-13, -381), (-10.2, -376), (-9.8, -368), (-9.8, -330)])
+# Its trees. The survey's stand in the road and on the lawns, or leave gaps where
+# the photographs show closed crowns. Those are filled 6 to 8 m apart, each by a
+# trunk under a crown that both photographs show, so single trunks are inferred.
+OPEN = unary_union([
+    BEHIND_PALACES.buffer(0.9),
+    Polygon([(33, -388), (43, -406), (55, -416), (68, -412), (57, -403), (54, -396), (45, -390), (38, -387)]),  # Pavement
+    Polygon([(9, -340), (9, -375), (28, -385), (34, -370), (28.5, -360), (28.5, -352), (36, -352), (36, -340)]),  # Lawn and path
+    Polygon([(-9, -343), (-9, -378), (-25, -389), (-46, -398), (-41, -378), (-31, -364), (-13.6, -364), (-13.6, -343)]),  # Lawn behind the Grand Palais
+])
+GROWN = [
+    (-38.8, -455.6, 17), (-43, -449, 18), (-39.6, -443.5, 16), (-41, -436.5, 18), (-42.4, -429, 17), (-42.5, -421.5, 18), (-43.5, -414, 16),
+    (-48, -459, 18), (-56.5, -462.5, 17), (-65, -466, 18), (-50.5, -453, 17), (-49, -442.5, 18), (-50, -433, 17), (-93, -478, 17), (-84, -474.5, 18),
+    (-18.8, -359.6, 17), (-24.8, -354, 18), (-18.6, -350.6, 16),
+    (38.6, -364, 15), (33, -362.4, 14), (38, -356.6, 15), (43.6, -354.6, 14), (33, -356, 13),
+    (48.5, -374, 16), (54, -367.5, 15), (42.6, -385, 16), (64, -405, 16), (71, -407.5, 17), (79, -403.5, 17), (87.5, -400.5, 16), (96, -398, 17), (104, -394, 16),
+    # Beyond the Champs-Élysées they close the view from the gate (A46338S).
+    (-3.4, -497, 17), (-7.6, -503, 18), (-0.5, -508.5, 17), (13.6, -497, 17), (17.4, -505.5, 17),
+]
+
+
+def avenue_trees(survey):
+    """Trees round the end of the avenue, for src/backdrop/greenery.ts."""
+    out = []
+    for x, z, h in survey:
+        p = Point(x, z)
+        if not AVENUE.contains(p):
+            continue
+        # The row behind a kerb stands clear of the stone.
+        kerb = BEHIND_PALACES.exterior.interpolate(BEHIND_PALACES.exterior.project(p))
+        gap = p.distance(kerb)
+        if BEHIND_PALACES.contains(p) and gap < 1.3 and z < -412:
+            x, z = x + (kerb.x - x) * (gap + 1.2) / gap, z + (kerb.y - z) * (gap + 1.2) / gap
+        elif not BEHIND_PALACES.contains(p) and gap < 1.2:
+            x, z = kerb.x + (x - kerb.x) * 1.2 / gap, kerb.y + (z - kerb.y) * 1.2 / gap
+        if not OPEN.contains(Point(x, z)):
+            out.append((x, z, h))
+    out += [t for t in GROWN if all(math.hypot(t[0] - x, t[1] - z) > 3.4 for x, z, _ in out)]
+    return [(round(x, 1), round(z, 1), round(h, 1)) for x, z, h in out]
+
+
+def eased(corners, rounds=3):
+    """An open run of read points as an even curve."""
+    for _ in range(rounds):
+        cut = [((a[0] * u + b[0] * (4 - u)) / 4, (a[1] * u + b[1] * (4 - u)) / 4) for a, b in zip(corners, corners[1:]) for u in (3, 1)]
+        corners = [corners[0], *cut[1:-1], corners[-1]]
+    return corners
+
+
+# Lawns, as src/plazaPlan.ts lays them. They show green from the air.
+def avenue_lawns():
+    text = (ROOT / 'src/plazaPlan.ts').read_text()
+    return [Polygon(json.loads(re.sub(r',\s*\]', ']', text.split(f'const {name}: Spot[] = ')[1].split('\n]')[0] + ']')))
+            for name in ('cornerLawn', 'sideLawn', 'westLawn')]
+
+
+REFUGES = [Polygon(eased([(-21, -430.6), (27, -411.1), (28.5, -410.5), (30.2, -408), (28.4, -402), (22, -396), (14, -392.2), (4, -390.5), (-6, -392.5), (-15, -398), (-22, -406),
+                    (-25.6, -416), (-25, -425), (-21, -430.6)])).buffer(-1.2).buffer(1.2),
+           LineString([(-12.8, -442.6), (-8.2, -440.6)]).buffer(1.4), LineString([(26, -427.2), (30, -425.6)]).buffer(1.4),
+           Point(-114.4, 608).buffer(2.2).union(Polygon([(-115.6, 606.2), (-105.6, 601.9), (-104.4, 604.2), (-113.2, 609.8)]))
            .buffer(-0.6).buffer(0.6), Point(114.4, 604.1).buffer(2.4),
            LineString([(-64.5, 588.2), (-61.9, 588.2)]).buffer(1.4), box(59, 585.7, 66.4, 588.6).buffer(-0.7).buffer(0.7)]
 FLANK_ROADS = [
@@ -342,7 +419,7 @@ def flanked(roads):
     """The survey's streets with the two beside the esplanade as they lay in 1925."""
     # The way in to the gate turns on 4 m, as `sweep` draws it in layout.ts.
     way = unary_union(FLANK_ROADS[:2]).buffer(4, quad_segs=16).buffer(-4, quad_segs=16)
-    streets = unary_union([way, *FLANK_ROADS[2:], BEFORE_MOAT])
+    streets = unary_union([way, *FLANK_ROADS[2:], BEFORE_MOAT, BEHIND_PALACES])
     # Pavements turn their corners on a radius of 2.4 m (A47114).
     streets = streets.buffer(2.4, quad_segs=16).buffer(-2.4, quad_segs=16)
     streets = streets.difference(unary_union(REFUGES))
@@ -380,10 +457,11 @@ def main():
         kerbstones(roads)
     streetstones(roads)
     if '--streets' in sys.argv:
-        # Only the two streets beside the esplanade, in the picture that is there.
+        # Only the streets beside the fair, in the pictures that are there.
         path = ROOT / 'public/city/kerbs.webp'
         edge = np.asarray(Image.open(path).convert('L'), 'f4') / 255 * 2 * KERB - KERB
-        return save_kerbs(trace_flanks(edge.copy(), roads))
+        save_kerbs(trace_flanks(edge.copy(), roads))
+        return replant()
     if '--kerbs' in sys.argv:
         return
     kerbs = roads.buffer(4.5).difference(FORECOURT)
@@ -604,6 +682,7 @@ def main():
 
     paint(out, filled, green, water, bare, roads, kerbs, lawns)
     outskirts(out, green, roads)
+    replant(fresh=True)
 
 
 def straighten(kerb):
@@ -643,11 +722,12 @@ def stones_of(run, fine=1):
 
 
 def streetstones(roads):
-    """Kerbs of the two streets beside the esplanade, with the road on the right.
-    Along the fence src/ground/kerbs.json has them already as far as z = 544."""
-    drawn = unary_union([box(110, 232, 128, 544), box(-131, 100, -120, 544)])
+    """Kerbs of the streets beside the fair, with the road on the right. Along
+    the fence and the palaces src/ground/kerbs.json has them already."""
+    drawn = unary_union([box(110, 232, 128, 544), box(-131, 100, -120, 544), box(-20, -352, 20, -330),
+                         box(40, -343.1, 47.441, -339), box(40, -339, 47.274, -330)])
     out = []
-    for g in parts(roads.intersection(box(-260, 60, 260, 640))):
+    for g in parts(roads.intersection(unary_union([box(-260, 60, 260, 640), box(-101, -513, 111, -330)]))):
         g = orient(g, -1.0)
         for ring in [g.exterior, *g.interiors]:
             for flank in FLANKS:
@@ -675,6 +755,45 @@ def trace_flanks(edge, roads):
         traced = (np.where(contains(near, spots), 1, -1) * distance(lines, spots)).reshape(len(j), len(i))
         edge[np.ix_(j, i)] = np.where(held, traced, edge[np.ix_(j, i)])
     return edge
+
+
+def replant(fresh=False):
+    """Write the trees at the end of the avenue, and give the ground there the
+    shade of those. The picture has the shade of the survey's trees when `fresh`,
+    or else of the trees written last."""
+    data = zlib.decompress((ROOT / 'public/city/houses.bin').read_bytes())
+    count = int(np.frombuffer(data, '<u4', 5)[4])
+    old = [tuple(t) for t in np.frombuffer(data, '<i2', count * 3, 28).reshape(-1, 3) / 10]
+    path = ROOT / 'src/backdrop/avenueTrees.json'
+    new = avenue_trees(old)
+    last = [] if fresh else json.loads(path.read_text())
+    path.write_text('[\n' + ',\n'.join('  ' + json.dumps(t) for t in new) + '\n]\n')
+    print(path.name, len(new))
+    x0, z0, x1, z1 = AVENUE.buffer(16).bounds
+    i0, i1, j0, j1 = [round(v / CELL) for v in (x0 - X0, x1 - X0, z0 - Z0, z1 - Z0)]
+    reach = AVENUE.buffer(40)
+    around = [t for t in old if reach.contains(Point(t[0], t[1]))]
+    stay = [t for t in around if not AVENUE.contains(Point(t[0], t[1]))]
+    shade = lambda trees: tree_shade((i1 - i0, j1 - j0), (X0 + i0 * CELL, Z0 + j0 * CELL), CELL, trees, SUN)
+    path = ROOT / 'public/city/ground.webp'
+    picture = np.asarray(Image.open(path).convert('RGB'), 'f4').copy()
+    cut = picture[j0:j1, i0:i1]
+    # What a house or the palace shades stays as it was.
+    before = 1 - shade(around if fresh else stay + last)
+    built = np.where(before > 0.45, ((cut[..., 0] / 255 - 0.12) / 0.88 / np.maximum(before, 0.45)).clip(0, 1), 1)
+    red = 255 * (0.12 + 0.88 * built * (1 - shade(stay + new)))
+    # Fade into the picture that is there.
+    spots = points(*[g.ravel() for g in np.meshgrid(X0 + (np.arange(i0, i1) + 0.5) * CELL, Z0 + (np.arange(j0, j1) + 0.5) * CELL)])
+    held = (1 - distance(AVENUE, spots) / 12).clip(0, 1).reshape(red.shape)
+    cut[..., 0] += (red - cut[..., 0]) * held
+    cut[..., 2] = cut[..., 0]
+    # Roads and pavements carry no turf.
+    bare = contains(OPEN.intersection(AVENUE), spots).reshape(red.shape)
+    cut[..., 1][bare] = 0
+    cut[..., 1][contains(unary_union(avenue_lawns()), spots).reshape(red.shape)] = 255
+    im = Image.fromarray(picture.clip(0, 255).astype('u1'))
+    im.save(path, quality=82, method=6)
+    print(path.name, im.size, path.stat().st_size)
 
 
 def save_kerbs(edge):

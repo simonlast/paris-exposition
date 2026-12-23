@@ -161,9 +161,7 @@ export function capitalOf(f: Mason, y: number, h: number, r: number) {
     f.at(0, 0, 0, i * 22.5, () => lobe(f, 0, y + 0.29, r + 0.07, 0.062, 0.085, 0.06, 6, 2))
   // Horns at the four corners.
   for (let q = 0; q < 4; q++)
-    f.at(0, 0, 0, 45 + q * 90, () =>
-      f.at(0, y + 0.29, r + 0.21, 90, () => volute(f, 0.2, 0.09)),
-    )
+    f.at(0, 0, 0, 45 + q * 90, () => f.at(0, y + 0.29, r + 0.21, 90, () => volute(f, 0.2, 0.09)))
   // Hollow-sided abacus.
   const half = 0.72,
     dip = 0.13
@@ -193,7 +191,17 @@ export function capitalOf(f: Mason, y: number, h: number, r: number) {
     f.at(0, 0, 0, q * 90, () => {
       for (let k = 0; k < 5; k++) {
         const a = (k * 2 * Math.PI) / 5
-        lobe(f, 0.055 * Math.cos(a), y + h - 0.1 + 0.055 * Math.sin(a), half - dip - 0.03, 0.05, 0.05, 0.07, 6, 2)
+        lobe(
+          f,
+          0.055 * Math.cos(a),
+          y + h - 0.1 + 0.055 * Math.sin(a),
+          half - dip - 0.03,
+          0.05,
+          0.05,
+          0.07,
+          6,
+          2,
+        )
       }
       const drops = 11
       for (let k = 0; k <= drops; k++) {

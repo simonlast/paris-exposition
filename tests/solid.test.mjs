@@ -111,25 +111,58 @@ export function backs(shape, roofs = false, rays = 6000) {
 }
 
 async function petitWalls(server) {
-  const { petitSide, petitCorner, petitBack, petitRound } =
-    await server.ssrLoadModule('/src/petit/sides.ts')
-  const make = { side: petitSide, drum: petitCorner, back: petitBack }
-  const inner = await server.ssrLoadModule('/src/petit/court.ts')
-  const walls = petitRound.map(({ name, x, z, turn }) => [
-    make[name.split(' ').at(-1)],
-    new T.Matrix4().makeRotationY((turn * Math.PI) / 180).setPosition(x, 0, z),
-  ])
+  const load = (file) => server.ssrLoadModule('/src/petit/' + file + '.ts')
+  const { petitFront } = await load('front')
+  const { petitSide, petitCorner, petitBack, petitRound } = await load('sides')
+  const { site } = await load('plan')
+  const court = await load('court')
+  const forms = {
+    'Petit Palais front': petitFront(),
+    'Petit Palais side': petitSide(),
+    'Petit Palais drum': petitCorner(),
+    'Petit Palais back': petitBack(),
+    ring: court.courtRing(),
+    front: court.courtFront(),
+    garden: court.courtGarden(),
+  }
+  const position = []
+  const at = new T.Vector3(),
+    turned = new T.Matrix4()
+  const stand = (name) => {
+    for (const part of forms[name].parts.values())
+      for (let i = 0; i < part.count; i++)
+        position.push(
+          ...at
+            .fromArray(part.p, 3 * i)
+            .applyMatrix4(turned)
+            .toArray(),
+        )
+  }
+  const place = (name, x, z, angle) => {
+    turned.makeRotationY((angle * Math.PI) / 180).setPosition(x, 0, z)
+    stand(name)
+  }
+  place('Petit Palais front', site.x, site.z, -site.bearing)
+  for (const { name, x, z, turn } of petitRound) place(name, x, z, turn)
   // The garden court, whose walls close the roof around it.
-  const [ring, front, garden] = inner.petitCourt.map((place) => inner.petitCourtFrame(place))
-  walls.push([inner.courtRing, ring], [inner.courtFront, front], [inner.courtGarden, garden])
-  return walls.flatMap(([form, at]) => {
-    return [...form().parts.values()].map(({ p, count }) => {
-      const g = new T.BufferGeometry()
-      g.setAttribute('position', new T.BufferAttribute(new Float32Array(p.slice(0, count * 3)), 3))
-      g.setIndex(Array.from({ length: count }, (_, i) => i))
-      return g.applyMatrix4(at)
-    })
-  })
+  for (const [i, name] of ['ring', 'front', 'garden'].entries()) {
+    turned.copy(court.petitCourtFrame(court.petitCourt[i]))
+    stand(name)
+  }
+  // The dome over the porch has a file of its own.
+  const over = await server.ssrLoadModule('/src/petitDome.ts')
+  const { x, z, width, height } = over.petitRoof
+  turned.makeScale(width, height, width).setPosition(x, 0, z)
+  for (const part of [over.petitDrum(), over.petitSlate(), over.petitZinc()]) {
+    const flat = part.index ? part.toNonIndexed() : part
+    const p = flat.getAttribute('position')
+    for (let i = 0; i < p.count; i++)
+      position.push(...at.fromBufferAttribute(p, i).applyMatrix4(turned).toArray())
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(position), 3))
+  g.setIndex(Array.from({ length: position.length / 3 }, (_, i) => i))
+  return g
 }
 
 function joined(a, b) {
@@ -158,9 +191,8 @@ test('no monument shows the back of a wall or roof', async () => {
       // Small carving has no back, so look at it on the wall that carries it.
       const wall = name.endsWith(' carving') ? raiseMonument(name.replace(' carving', '')) : undefined
       let shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
-      // The walls of the Petit Palais are forms of their own. Stand them round it.
-      if (name === 'Petit Palais')
-        for (const part of await petitWalls(server)) shape = joined(shape, part)
+      // Its walls are built stone by stone in src/petit. The roofs stand on them.
+      if (name === 'Petit Palais') shape = joined(shape, await petitWalls(server))
       const { hits, wrong } = backs(shape, name === 'Pavilion roofs')
       if (process.env.HOLES)
         console.log(name, hits, wrong.length, wrong.slice(0, +process.env.HOLES).join(' | '))
