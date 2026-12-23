@@ -14736,5 +14736,146 @@
     0.54
    ]
   }
+ ],
+ "A47177": [
+  {
+   "name": "Head on its pillar",
+   "box": [
+    0.56,
+    0.48,
+    0.7,
+    0.78
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Towers and climbers",
+   "box": [
+    0.46,
+    0.22,
+    0.84,
+    0.58
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Stepped boxes and petunias",
+   "box": [
+    0.36,
+    0.55,
+    0.86,
+    0.78
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Bench and chairs",
+   "box": [
+    0,
+    0.6,
+    0.42,
+    0.8
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Stone on the grass",
+   "box": [
+    0.2,
+    0.74,
+    0.5,
+    1
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Dome and cornice",
+   "box": [
+    0.3,
+    0.03,
+    1,
+    0.36
+   ]
+  },
+  {
+   "name": "Broken flags",
+   "box": [
+    0.6,
+    0.76,
+    1,
+    1
+   ],
+   "walk": 2
+  }
+ ],
+ "A47960S": [
+  {
+   "name": "Head from the side",
+   "box": [
+    0,
+    0.66,
+    0.18,
+    0.92
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Tower with its climbers",
+   "box": [
+    0.8,
+    0.02,
+    1,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Row of towers",
+   "box": [
+    0.1,
+    0.46,
+    0.4,
+    0.76
+   ]
+  },
+  {
+   "name": "Bench",
+   "box": [
+    0.16,
+    0.7,
+    0.42,
+    0.9
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Dark shrub",
+   "box": [
+    0.38,
+    0.7,
+    0.7,
+    1
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Stepped boxes",
+   "box": [
+    0.66,
+    0.74,
+    1,
+    1
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Pierced beam of the gallery",
+   "box": [
+    0.36,
+    0.4,
+    0.88,
+    0.6
+   ]
+  }
  ]
 }

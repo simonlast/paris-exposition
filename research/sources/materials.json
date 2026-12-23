@@ -275,13 +275,17 @@
   "archive": "Smithsonian American Art Museum, 1968.155.8",
   "link": "https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/greek-slave-plaster-cast-150k-4096-high.glb",
   "licence": "CC0 1.0",
-  "shows": "A carved head, turned and fitted to the faces of Bernard's dancers where the photographs show their place but not their features. Those features are inferred.",
+  "shows": "A carved head, turned and fitted to the faces of Bernard's dancers where the photographs show their place but not their features. Those features are inferred. Also the bowed head on the pillar in Gréber’s garden, with the knot of hair moved down to the nape.",
   "supports": [
-   "8"
+   "8",
+   "garden-greber"
   ],
   "files": [
    "sculpture/bernard-left.bin",
-   "sculpture/bernard-right.bin"
+   "sculpture/bernard-right.bin",
+   "sculpture/greber-head.bin",
+   "sculpture/greber-head-normal.webp",
+   "sculpture/greber-head-shade.webp"
   ]
  },
  "Ground079L": {

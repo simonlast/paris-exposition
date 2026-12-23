@@ -152,5 +152,8 @@
   "flowerTrail · far": [1,1.19],
   "roundleaf · middle": [1.03,1],
   "roundleaf · distant": [1,1.12],
-  "roundleaf · far": [1,1.49]
+  "roundleaf · far": [1,1.49],
+  "climbingNasturtium · middle": [1,1.15],
+  "climbingNasturtium · distant": [1,1.17],
+  "climbingNasturtium · far": [1,1.36]
 }

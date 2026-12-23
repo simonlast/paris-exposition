@@ -386,7 +386,7 @@
         15.2
       ],
       "headWidth": [
-        11.0,
+        11,
         10.8
       ]
     },
@@ -426,7 +426,7 @@
     "ratios": {
       "plate": "bernard-danse-marble",
       "head": [
-        13.0,
+        13,
         13.1
       ],
       "headWidth": [
@@ -685,6 +685,54 @@
     "date": "2026-12-22",
     "before": "a4287313c9cec331"
   },
+  "dutch-east": {
+    "shape": "45123829db67a9cb",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3.5,
+    "worst": "1: the long arm sinks into lumpy ground",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-east.webp, a flat picture",
+      "bad": 4.5
+    },
+    "ratios": {
+      "plate": "A47175S, left head in percent of the panel, read by eye",
+      "head": [
+        9.9,
+        10.1
+      ],
+      "headWidth": [
+        10.7,
+        11.3
+      ]
+    },
+    "relief": true
+  },
+  "dutch-west": {
+    "shape": "bea64a0710a519a9",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3,
+    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-west.webp, a flat picture",
+      "bad": 3.5
+    },
+    "ratios": {
+      "plate": "A46154, percent of crown to hem, read by eye",
+      "head": [
+        18.5,
+        19.1
+      ],
+      "headWidth": [
+        27.1,
+        27.9
+      ]
+    },
+    "relief": true
+  },
   "eglise-east": {
     "shape": "b660fb1ea9b8a7ce",
     "verdict": "fail",
@@ -729,6 +777,25 @@
     "worst": "10: right hand and flowers melt into one clump",
     "date": "2026-12-22",
     "before": "0cf969c9d87ec3f2"
+  },
+  "greber-head": {
+    "shape": "aefb2a0cc498fa0a",
+    "verdict": "fail",
+    "human": true,
+    "bad": 2,
+    "worst": "4: a hard step at the base of the nape, ears and strands lost in the joining",
+    "date": "2026-12-23",
+    "ratios": {
+      "plate": "A47177, percent of the pillar",
+      "head": [
+        91,
+        97
+      ],
+      "headWidth": [
+        75,
+        73
+      ]
+    }
   },
   "hanak": {
     "shape": "1a5623e43adf6b07",
@@ -969,53 +1036,5 @@
       "shape": "9145f2e3db37d6be",
       "bad": 3.5
     }
-  },
-  "dutch-west": {
-    "shape": "bea64a0710a519a9",
-    "verdict": "fail",
-    "human": true,
-    "bad": 3,
-    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "pays-bas-west.webp, a flat picture",
-      "bad": 3.5
-    },
-    "ratios": {
-      "plate": "A46154, percent of crown to hem, read by eye",
-      "head": [
-        18.5,
-        19.1
-      ],
-      "headWidth": [
-        27.1,
-        27.9
-      ]
-    },
-    "relief": true
-  },
-  "dutch-east": {
-    "shape": "45123829db67a9cb",
-    "verdict": "fail",
-    "human": true,
-    "bad": 3.5,
-    "worst": "1: the long arm sinks into lumpy ground",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "pays-bas-east.webp, a flat picture",
-      "bad": 4.5
-    },
-    "ratios": {
-      "plate": "A47175S, left head in percent of the panel, read by eye",
-      "head": [
-        9.9,
-        10.1
-      ],
-      "headWidth": [
-        10.7,
-        11.3
-      ]
-    },
-    "relief": true
   }
 }

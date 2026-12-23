@@ -1,3 +1,4 @@
+import { greber } from './south/jardinSites.ts'
 import { facing as townFacing, level, townFoot, towns, fountains as concordeFountains } from './backdrop/concordePlan.ts'
 import { alpes, niche, pier } from './cours/alpesPlan.ts'
 import { limoges } from './cours/limogesPlan.ts'
@@ -507,6 +508,18 @@ const slabs = (['left', 'right'] as const).map((side): Site => ({
   reach: 45,
 }))
 const placed: Site[] = [
+  // The bowed head on a pillar in Gréber's garden, A47177 and A47960S. Plan II marks a
+  // second one opposite. That it had the same head is inferred.
+  ...[0, 180].map((facing): Site => ({
+    name: 'Garden of Jacques Gréber · Head on a pillar',
+    cast: 'greber-head',
+    stuff: 'white',
+    x: greber.x,
+    y: greber.herm.shoulder + 0.022,
+    z: greber.z - greber.herm.from * (facing ? -1 : 1),
+    facing,
+    reach: 30,
+  })),
   ...dancers,
   ...slabs,
   // The arms of Elizabeth I, carved by Laurence Turner, over the way from the British hall of
@@ -794,6 +807,8 @@ const resting = new Set([
   'hanak',
   'petit-tympanum-low',
   'petit-tympanum-high',
+  // Two critics on 23 December: a step at the nape, ears and strands lost.
+  'greber-head',
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 

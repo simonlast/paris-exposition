@@ -1,4 +1,4 @@
-import { along, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
+import { along, Kind, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
 import { leaf } from './calendula.ts'
 
 // Plants on and against a wall. A45706S, A48012 and A48013.
@@ -131,5 +131,42 @@ export function fringe(w: Weave) {
         last = l
       }
     }
+  }
+}
+
+// Climbing nasturtium on a post or trellis at z = 0: a patch 0.4 m wide and high.
+// Round leaves as wide as a palm lie over one another and turn up to the light, and
+// a few flowers open between them. By autumn some leaves are yellow. A47177, A47960S.
+export function climbingNasturtium(w: Weave) {
+  const dark: Rgb = [0.07, 0.105, 0.05],
+    fresh: Rgb = [0.25, 0.32, 0.15],
+    pale: Rgb = [0.34, 0.35, 0.15],
+    stalk: Rgb = [0.26, 0.31, 0.14]
+  const leaves = 28
+  for (let i = 0; i < leaves; i++) {
+    if (w.part(1, i) >= 1) continue
+    // The lower leaves come first and stand farthest out, like slates turned over.
+    const v = (i + 0.5) / leaves
+    const out = 0.03 + 0.12 * w.rnd()
+    const at = V(0.2 * Math.sin(i * 2.4) + w.jit(0.05), 0.01 + 0.4 * v + w.jit(0.03), out)
+    const face = V(w.jit(0.42) + 0.5 * at.x, 0.42 + 0.5 * w.rnd(), 1).normalize()
+    const up = V(w.jit(0.6), 1, 0.1).normalize()
+    const old = w.rnd()
+    const tone = old > 0.94 ? pale : mix(dark, fresh, 0.85 * w.rnd())
+    if (w.coarse === 1) w.stem([V(at.x * 0.6, at.y - 0.07, 0.01), V(at.x * 0.85, at.y - 0.045, out * 0.7), at], 0.0017, 0.0013, stalk, 0.35, 0.2)
+    w.disc(at, up.addScaledVector(face, -up.dot(face)).normalize(), face, 0.023 + 0.022 * w.rnd(), tone, 0.3 + 0.7 * smooth((out - 0.03) / 0.09), 0.3, {
+      rim: 13,
+      cup: 0.08,
+      kind: Kind.palmate,
+      cut: 0.07,
+    })
+  }
+  // Few flowers are left: A47177 shows none and A47960S a handful of orange dots.
+  for (let i = 0; i < 2; i++) {
+    if (w.part(2, i) >= 1) continue
+    if (w.rnd() > 0.06) continue
+    const at = V(w.jit(0.17), 0.08 + 0.3 * w.rnd(), 0.17)
+    const c: Rgb = w.rnd() < 0.5 ? [0.62, 0.21, 0.04] : [0.3, 0.035, 0.02]
+    w.floret(at, V(w.jit(0.6), 0.2, 1).normalize(), 0.024 + 0.006 * w.rnd(), c, 1, 0.4, { wide: 0.95, curl: 0.7 })
   }
 }

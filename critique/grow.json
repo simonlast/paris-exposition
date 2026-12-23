@@ -62,20 +62,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A47960S",
-   "score": 60,
-   "guess": "Near x -80, z 500, direction unknown. Rough: the title says by the court of the Artistes décorateurs; a sign reads Classe 7, Ensembles mobiliers",
-   "why": "Greber's garden and the gallery wall behind it",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47177",
-   "score": 58,
-   "guess": "Near x -80, z 500, facing another way than A47960S. Rough: same garden; the large dome behind is not identified and would fix the direction",
-   "why": "The other side of Greber's garden. The dome is a good test of the layout",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "A45410S",
    "score": 10,
    "guess": "x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left",
