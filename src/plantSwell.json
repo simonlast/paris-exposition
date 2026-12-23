@@ -152,5 +152,8 @@
   "flowerTrail · far": [1,1.19],
   "roundleaf · middle": [1.03,1],
   "roundleaf · distant": [1,1.12],
-  "roundleaf · far": [1,1.49]
+  "roundleaf · far": [1,1.49],
+  "capucine · middle": [1,1.14],
+  "capucine · distant": [1,1.5],
+  "capucine · far": [1,1.35]
 }

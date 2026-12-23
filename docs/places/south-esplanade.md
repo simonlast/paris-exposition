@@ -39,8 +39,11 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Vacherot's garden | (-25.4, 336.3), pergolas 7.9 m from its centre. A45549S, A45578S, A45514, A47055S, A47058S |
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
 | Guévrékian's garden | Corner of the pool (-59.9, 512.6), from plan II. All places and heights are in `guevrekianPlan.ts`. [How it was measured](../../research/atlas/guevrekian.md) |
-| Museum (13), Fontaine (12), Art et Décoration (11) | Middles (-26, 432.1), (23.65, 431.8) and (-26.2, 467.1), three octagons 16.1 m across. Vertical air photograph less the lean of their height, and pc-esplanade-night |
-| Gardens I.97 bis and I.55 bis | South of the museum and of Fontaine, in `jardinSites.ts`. Plans II and III and A-144_0047. No plate shows flowers there, so the beds are plain grass |
+| Museum (13), Fontaine (12), Art et Décoration (11) | Middles (-26, 432.1), (23.65, 431.8) and (-26.2, 467.1), three octagons 16.1 m across. The dome of 12 is lower than that of 13 (A47177). Vertical air photograph less the lean of their height, and pc-esplanade-night |
+| Garden I.97 bis | South of the museum, in `jardinSites.ts`. Plan II and A-144_0047. No plate shows flowers there, so the beds are plain grass |
+| Gréber's garden, I.55 bis | Middle (23.79, 448.62), kerb 1.7 m out, busts 5.34 m, towers 6.9 m in six rows of four. A47177, A47960S, 00158993 and plan III solved together. `greberGarden.ts`, [the log](../../log/2026-12-23-greber-garden.md) |
+| French gallery, roof and trough | Ridge 11.42 m, just below the coping of the decorators' court. The trough stands on blocks over the beam, foot 6.49, top 6.93 (A46158S and A47960S together) |
+| French gallery, roof edge | No tiles: a string of electric lamps, 30 to a bay, on a small cornice over a pale board (A46158S, A45557S, A45594S). `east.eave` in `towerSites.ts`, built in `eastEave.ts` |
 | Seen from the wine tower | pc-esplanade-night, pc-bridge-end-night and pc-esplanade-night-2 look south, north and north east from the terrace of the north west tower. They fix roofs over the whole esplanade. [What they show](../../log/2026-12-22-from-the-wine-tower.md) |
 | Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved again on 20 corners after the court moved. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
 
