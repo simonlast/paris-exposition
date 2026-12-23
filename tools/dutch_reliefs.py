@@ -127,9 +127,10 @@ def masses(name):
     return cv2.GaussianBlur(h, (0, 0), 3)
 
 
-def save(name, g, deep, top, right, fade):
-    """deep: mm of height for each pixel of slope. The panel ends level at its frame."""
-    h = cv2.bilateralFilter(slopes(cv2.GaussianBlur(g.astype('f4'), (0, 0), 1)), -1, .35, 2.2)
+def save(name, g, deep, top, right, fade, fine):
+    """deep: mm of height for each pixel of slope. fine: the smallest step that is kept, in
+    pixels. The panel ends level at its frame."""
+    h = cv2.bilateralFilter(slopes(cv2.GaussianBlur(g.astype('f4'), (0, 0), 1)), -1, fine, 2.2)
     h = settle(h * deep, 28, 18) + masses(name)
     y, x = np.mgrid[:H, :W]
     f = np.minimum(np.minimum(x / 14, (right - x) / fade), np.minimum((y - top) / 34, (H - 1 - y) / 14))
@@ -176,7 +177,7 @@ wire = np.zeros((H, W), 'u1')
 cv2.polylines(wire, [np.int32([(236, 0), (234, 40), (236, 90), (245, 125), (264, 158), (268, 190), (272, 216)])], False, 1, 16)
 wire[:62] = 1
 g = cv2.inpaint((np.clip(g, 0, 2) * 127).astype('u1'), wire, 6, cv2.INPAINT_TELEA) / 127
-save('west', g, 7, 62, W - 1, 14)
+save('west', g, 7, 62, W - 1, 14, .35)
 
 # East panel. The slanting view is laid on the square one by four points of the
 # carving: two forks of the branch, a shoulder and a hand.
@@ -189,15 +190,17 @@ M = cv2.getPerspectiveTransform(
 S = cv2.getPerspectiveTransform(np.float32(square), np.float32([[0, 0], [W, 0], [W, H], [0, H]]))
 slant = cv2.warpPerspective(side, S @ M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 flat = lambda x, y: tuple(cv2.perspectiveTransform(np.float32([[near(x, y)]]), S)[0, 0])
-clear = [flat(*p) for p in [(700, 70), (1465, 70), (1465, 355), (1350, 410), (1250, 515), (1245, 1105),
+clear = [flat(*p) for p in [(700, 70), (1465, 70), (1465, 355), (1378, 448), (1268, 532), (1245, 1105),
                             (965, 1105), (960, 985), (890, 985), (885, 1105), (700, 1105)]]
 # In the slanting view the shelf's shadow and the borders are left out.
 ends = cv2.perspectiveTransform(np.float32([[far(*p) for p in [(1706, 135), (1905, 200), (1905, 1320), (1706, 1320)]]]), S @ M)[0]
 a = even(lift(front, square).mean(2), (mask(clear, .1) > .5).astype('f4'))
 b = even(slant.mean(2), (mask(ends, .1) > .5).astype('f4'))
-inner = cv2.erode((mask(clear, .1) > .5).astype('f4'), np.ones((25, 25)), borderValue=1)
+inner = cv2.erode((mask(clear, .1) > .5).astype('f4'), np.ones((13, 13)), borderValue=1)
 inner[:36] = 0
 seen = cv2.GaussianBlur(inner, (0, 0), 6)
+# The right-hand head runs up to the edge of what the square view shows. The slanting one bends it.
+seen = np.maximum(seen, mask([(236, 176), (326, 176), (326, 250), (304, 274), (262, 278), (236, 250)], 3))
 spot = np.zeros((H, W), 'u1')
 cv2.circle(spot, (357, 191), 12, 1, -1)
 a = cv2.inpaint((np.clip(a, 0, 2) * 127).astype('u1'), spot, 5, cv2.INPAINT_TELEA) / 127
@@ -205,4 +208,4 @@ a = cv2.inpaint((np.clip(a, 0, 2) * 127).astype('u1'), spot, 5, cv2.INPAINT_TELE
 a = 1 + (a - 1) * 1.9
 g = np.clip(a * seen + b * (1 - seen), .2, 1.7) ** .92
 g[:48], g[:, 392:] = 1, 1
-save('east', g, 12, 46, 391, 40)
+save('east', g, 16, 46, 391, 40, .2)

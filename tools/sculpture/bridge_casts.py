@@ -190,7 +190,6 @@ def tile():
     # Take out what is left of the light across the wall, face by face.
     face = (blur(mean, 2, True) > 0.9 * np.median(mean)).astype(np.float32)
     tone = mean / (blur(mean * face, 22, True) / np.maximum(blur(face, 22, True), 0.05))
-    raw = tone
     tone = along(tone, 21, True)
     mm = TILE[0] / W
     # Shading along the light, from the upper left. Straight across it nothing shows.
@@ -201,42 +200,19 @@ def tile():
     k = -1j * (fx + fy) / r / np.sqrt(2)
     form = np.real(np.fft.ifft2(np.fft.fft2(-s) * np.conj(k) / (abs(k) ** 2 + 0.25) / r * (1 - np.exp(-((r * 260 / 2 / np.pi) ** 2)))))
     form *= 7 / np.ptp(np.percentile(form, [3, 97]))
+    # Fine lines are lighter than the broad shadows, so look at both scales.
+    soft = blur(tone, 1.6, True)
+    # The outlines are thin and often faint, so follow each line along its length.
+    line = along(valley(tone, 3.5, True), 31, True)
+    dark = np.maximum(0.925 - soft, 3 * line - 0.055)
     k = 2
     big = lambda z: cv2.resize(np.pad(z, 6, mode='wrap').astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)[6 * k : -6 * k, 6 * k : -6 * k]
-    # The light is soft, so what is dark is deep. The web of petals, rims and stems is
-    # cut straight from that. Forms drawn by eye came out as buttons and mushrooms:
-    # only their broad swell and their order are left, under the cuts.
-    quiet = np.uint16(np.clip(np.pad(blur(raw / np.median(raw), 1.2, True), 40, mode='wrap') * 24000, 0, 65535))
-    quiet = cv2.fastNlMeansDenoising(quiet, [2800.0], None, 9, 31, cv2.NORM_L1)
-    quiet = big(quiet[40:-40, 40:-40] / 24000)
-    around = blur(quiet, 14 * k / mm, True)
-    dark = np.clip(around - quiet, 0, None)
-    dark = np.clip(dark / np.percentile(dark, 97.5), 0, 1.15)
-    # Faint short spots are grain, and a cut has an even edge.
-    count, label, stats, _ = cv2.connectedComponentsWithStats((dark > 0.22).astype(np.uint8))
-    weight = np.bincount(label.ravel(), dark.ravel())
-    dark = dark * blur((weight[label] * (mm / k) ** 2 > 130) & (label > 0), 2.5, True)
-    dark = blur(dark, 2.4, True)
-    dark = dark * dark * (3 - 2 * np.clip(dark, 0, 1)) * 0.5 + dark * 0.5
-    pale = np.clip((quiet - around) / 0.12, 0, 1)
-    forms, _ = flowers(H * k, W * k, TILE, curve)
-    swell = blur(forms + big(form), 9 * k / mm, True)
-    # A cut is steep at its lip, and the face beside it is round all the way across.
-    open_ = np.pad(dark < 0.3, 120, mode='wrap')
-    far = distance_transform_edt(open_)[120:-120, 120:-120] * mm / k
-    face = 13 * np.sqrt(1 - (1 - np.clip(far / 26, 0, 1)) ** 2)
-    # A round spot is the eye of a bloom, a dimple. A long one is a gap between forms and goes deep.
-    count, label, stats, _ = cv2.connectedComponentsWithStats((dark > 0.3).astype(np.uint8))
-    length = np.maximum(stats[:, cv2.CC_STAT_WIDTH], stats[:, cv2.CC_STAT_HEIGHT]) * mm / k
-    gap = blur(np.where(label > 0, np.clip((length[label] - 45) / 60, 0, 1), 0), 4, True)
-    h = 0.2 * swell + 0.75 * blur(forms, 2, True) + 0.7 * blur(face, 3, True) + 3 * blur(pale, 3, True)
-    h = h - (9 + 13 * gap) * dark - 4 * blur(dark, 4 * k / mm, True)
-    # Thin lines, such as the ribs across the broad leaf, are too faint for that. They are
-    # followed along their length and cut a few millimetres deep.
-    line = big(along(valley(tone, 3.5, True), 31, True))
-    h = h - 7 * np.clip((line - 0.012) / 0.03, 0, 1) * np.clip(1 - 2 * dark, 0, 1)
-    h = blur(h, 1.2, True)
-    h = np.maximum(h - np.percentile(h, 0.5), 0)
+    cuts = big(chisel(dark, 0, mm, 15, 9, 420, 5, True))
+    forms, edges = flowers(H * k, W * k, TILE, curve)
+    # Along an outline the drawn form makes the shadow. Cut there as well, the
+    # edge comes out chewed. Inside a form the plate's own lines and holes stay.
+    cuts = np.where(cuts < 0, cuts * np.clip((edges - 7) / 9, 0, 1), cuts * np.clip((edges - 7) / 40, 0, 1))
+    h = np.maximum(blur(big(form) + forms + cuts, 1, True), 0)
     # The forms cast their own shade. Of the plate's tone only the scratches,
     # chips and stains are left, so nothing looks lit when the sun has moved on.
     plate, mm = big(blur(tone, 1.2, True)), mm / k

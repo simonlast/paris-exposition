@@ -25,7 +25,7 @@ const rod = ([x, y]: number[], [X, Y]: number[], z: number, w: number, d: number
   return painted(g.translate((x + X) / 2, (y + Y) / 2, z), paint)
 }
 
-// Outlines of the pictures: the fresco, cut out round the door, and each panel.
+// Outlines of the pictures: the fresco, cut out round the door.
 export const fresco = (): [number, number][] => {
   const { mural, foot, side, peak } = dutch
   return [

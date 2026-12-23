@@ -533,12 +533,50 @@
     "before": "a4287313c9cec331"
   },
   "dutch-east": {
-    "shape": "1fe6f33b4ac884a4",
-    "verdict": "waiting"
+    "shape": "cc9033547df2cc5c",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3,
+    "worst": "14: the head at the left is a roll with a slot under it, and the arm has lost its roundness. An earlier judge, with half of it in shadow, called it level with the flat picture",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-east.webp, a flat picture",
+      "bad": 4
+    },
+    "ratios": {
+      "plate": "A47175S, left head in percent of the panel, read by eye",
+      "head": [
+        9.9,
+        10.1
+      ],
+      "headWidth": [
+        10.7,
+        11.3
+      ]
+    }
   },
   "dutch-west": {
     "shape": "10c42499c9ad1964",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "human": true,
+    "bad": 3,
+    "worst": "head and hair run together in one smooth roll, and the right forearm is a scoop",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-west.webp, a flat picture",
+      "bad": 4
+    },
+    "ratios": {
+      "plate": "A46154, percent of crown to hem",
+      "head": [
+        18.5,
+        19.1
+      ],
+      "headWidth": [
+        27.1,
+        27.9
+      ]
+    }
   },
   "eglise-east": {
     "shape": "b660fb1ea9b8a7ce",
