@@ -274,8 +274,8 @@ Autochrome [A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l
 | Iron bird with scrolls and twisted bars over each door          | Documented      | Traced from both photographs                                                                                  |
 | Vases, covered dishes, cups, leather case, white label, notices | Documented      | Place and outline from A47195. Their depth, and whatever faces away, are inferred                             |
 | Six statuettes                                                  | Partly inferred | Pose, height and colours from A47195. Faces, fingers and the flowers of the skirt are too small to read there |
-| Wallpaper behind                                                | Partly inferred | Thin sprigs, wide apart, from Maciet x480 to 560. Which sprig stands where is not read                       |
-| Chairs and the room behind                                      | Partly inferred | Form of the chairs from Maciet, places from A47195. The desk is a dark shape with two supports                 |
+| Wallpaper behind                                                | Partly inferred | Thin sprigs, wide apart, from Maciet x480 to 560. Which sprig stands where is not read                        |
+| Chairs and the room behind                                      | Partly inferred | Form of the chairs from Maciet, places from A47195. The desk is a dark shape with two supports                |
 
 Run `acropole_trace.py` with the Maciet plate for the lines, `tools/acropole.py` for the painted lights, `acropole_prints.py` for the atlas and `acropole.mjs` for the goods.
 
@@ -288,6 +288,7 @@ By L. Charrière-Térechtchenko. Two plates of the Musée des Arts décoratifs, 
 | Beaten iron front, S and G in the door, handle, dimpled kicking plate                                                              | Documented      | Both plates                                                               |
 | Three names, lit panel over the door, scrolls, cloth shades, rings, white band                                                     | Documented      | Both plates                                                               |
 | 66 gloves, cuffs and bags with their beadwork, embroidery and tooling                                                              | Documented      | Outline and every stitch that can be read from EALP 0 222. Backs inferred |
+| Long purse with two beaded tassels beside the post                                                                                 | Documented      | EALP 0 222. Its chain above and the cord behind the post are inferred     |
 | White cuffs on the upper left shelf                                                                                                | Partly inferred | Half lost in a reflection                                                 |
 | Cards: Grand Prix, Vente au détail, Our gloves are sold, Pas de maison de détail                                                   | Documented      | EALP 0 222. Two lines behind the long gloves completed from the twin card |
 | Card of the bag maker, 175 rue St Honoré                                                                                           | Partly inferred | The name is read as Simone Gans, the third line hardly at all             |
@@ -297,5 +298,9 @@ By L. Charrière-Térechtchenko. Two plates of the Musée des Arts décoratifs, 
 | Motto “pour se bien ganter”, blind with DÉTAIL and RETAIL, fluted pilasters                                                        | Documented      | Maciet 309-20-39                                                          |
 | Black and white marble                                                                                                             | Documented      | Veins traced from EALP 0 222                                              |
 | All colours, side walls, ceiling                                                                                                   | Inferred        |                                                                           |
+
+The step before the door is bare and as low as the foot of the iron, 6 cm (documented, EALP 0 222).
+
+Every finger of every glove is a line with a width (`hands` in `alexandre_pieces.py`), read on the plate enlarged five times. The swell never comes from the tones of the plate.
 
 Run `alexandre_trace.py` with the plate for the outlines, `alexandre_prints.py` for the atlas and `alexandre.mjs` for the shop.

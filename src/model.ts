@@ -186,11 +186,11 @@ export const sideCenterAt = (z: number, x: number) =>
 // sight with its top. How far back they stand on that line comes from 696 and A46137S, which show the
 // row against the clock tower. The species is inferred.
 export const clockGrove = [
-  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, elm: true, exact: true },
-  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, elm: true, exact: true },
-  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, elm: true, exact: true },
-  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, elm: true, exact: true },
-  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, elm: true, exact: true },
+  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, round: true, exact: true },
+  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, round: true, exact: true },
+  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, round: true, exact: true },
+  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, round: true, exact: true },
+  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, round: true, exact: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
@@ -309,12 +309,27 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // The low platform itself goes on beside the ledge as far as `quay`, a step
 // lower: A-145_0002 shows both from the end of the Austrian terrace, with the
 // two tracks, their trees and the shade of the step.
-export const farBank = { start: 108.3, quay: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
+// Its outer corner is round, `round` metres in radius.
+export const farBank = {
+  start: 108.3,
+  quay: 143,
+  round: 4,
+  back: 13.2,
+  street: 22.3,
+  end: 406,
+  ledge: -5.7,
+}
+// How far the edge of the low platform lies toward the river from z + .1x = -56. One straight line
+// from the lamp of the landing (1.3 m, with it) to the round end, on plan VI and in D-117_0024.
+export const northEdge = (a: number) =>
+  1.3 - ((a - northApron.start) * 2.4) / (farBank.quay - northApron.start)
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
 // Where the bank steps down to a low quay along the Cours Albert Ier.
 export const lowerQuayRun = [reach.west, reach.east] as const
+// Where the road of the Pont des Invalides crosses the edge of the bank.
+export const invalidesRoad = [-244.4, -227.3] as const
 export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
@@ -402,14 +417,12 @@ export const belgianSteps = {
   ] as [number, number][],
 }
 // The stand for visits of Paris, in Belgium's frame: x to the south, z towards the
-// avenue, from the middle of the pier under its mast. Belgium stands wider here than on
-// the plan, 21.8 m against about 16, and A47136S was fitted to that width. `x`, `z` and
-// `scale` put the stand where that photograph shows it. On the plan and from the air it
-// is at (39.7, -114.6) with a scale of 1. See docs/places/cours-la-reine.md.
+// avenue, from the middle of the pier under its mast. That is (39.7, -114.6) in the
+// fair's metres, where plan VII and the air photograph A-144_0025 put it.
 export const visitStand = {
-  x: 19.2,
-  z: -18.5,
-  scale: 1.19,
+  x: 15.74,
+  z: -15.96,
+  scale: 1,
   room: { from: 1, to: 3.5, half: 1.15 },
   // Outline of the roof, blunt towards the avenue.
   roof: [
@@ -858,7 +871,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
             : rear.half
     const beside = depth > -tower.front - pad && depth < -tower.back + pad ? tower.half : 0
     // The garden behind is planted from kerb to kerb.
-    if (depth > 35.2 - pad && depth < 50.6 + pad && across > -8.7 - pad && across < 7.2 + pad) return true
+    if (depth > 35.2 - pad && depth < 50.6 + pad && across > -8.7 - pad && across < 7.2 + pad)
+      return true
     return depth > -0.1 - pad && depth < -rear.back + pad && dz < Math.max(half, beside) + pad
   }
   // La Tamise's projecting west return is just outside the plan line.

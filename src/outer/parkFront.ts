@@ -1,7 +1,7 @@
 import { Form, type XYZ } from '../cours/form.ts'
 import { basket, bunch, dark, drop, ivory, lace, shade, strokes } from './parkCarving.ts'
 import { rain, wear } from './wear.ts'
-import { awnings, bay, bays, deckLevel, gate, highUntil, isTower, pitch, post, tower } from './parkPlan.ts'
+import { awnings, bay, bays, deckLevel, gate, stage, stages, highUntil, isTower, pitch, post, tower } from './parkPlan.ts'
 
 // The plaster front of the amusement park, one bay at a time, in the frame of parkPlan.ts. Each
 // form stands on the deck with its middle on x 0, and src/cours/index.ts sets its copies in a row.
@@ -263,8 +263,9 @@ export function parkGate() {
   const ground = -deckLevel - 0.1
   const [start, end] = [gate.top[0][0], gate.towers[1] + half + 0.45]
   f.use('plaster', wall)
+  // East of the station the wall ends in a slanting bracket.
   const over = gate.top.map(([x, y]): P => [x, y]).reverse()
-  f.slab([[start, gate.foot], [opening.l, gate.foot], [opening.l, opening.y], [opening.r, opening.y], [opening.r, ground], [end, ground], [end, 8.15], ...over], -0.28, 0.24, [], true)
+  f.slab([[start, 1.95], [start + 2, gate.foot], [opening.l, gate.foot], [opening.l, opening.y], [opening.r, opening.y], [opening.r, ground], [end, ground], [end, 8.15], ...over], -0.28, 0.24, [], true)
   f.use('plaster', ivory)
   for (let i = 1; i < gate.top.length; i++) {
     const [[a, b], [c, d]] = [gate.top[i - 1], gate.top[i]]
@@ -297,7 +298,46 @@ export function parkGate() {
       f.box(0, sides, -deep - 0.05, 2 * half, spring - sides, 0.08)
       frame(f, half - 0.18, sides, spring - 0.15, deep)
     })
+  landingStages(f)
   return f
+}
+// Flat roofs on thin posts over floating decks. The posts, their spacing and the rail are inferred.
+function landingStages(f: Form) {
+  const { water, deck: top, roof } = stage
+  for (const { l, r, near, far, tone } of stages) {
+    const [mid, long] = [(l + r) / 2, r - l]
+    f.use('wood', 0x4a4540)
+    f.box(mid, water - 0.5, (near + far) / 2, long + 0.7, top - water + 0.42, far - near + 0.7, 0.03)
+    for (let x = l - 0.2; x < r + 0.2; x += 0.24) {
+      f.use('wood', 0xa89c86, f.vary(0.12))
+      f.box(x + 0.12, top - 0.08, (near + far) / 2, 0.225, 0.08, far - near + 0.7, 0.006)
+    }
+    const n = 5
+    f.use('wood', 0xd6cfbf)
+    for (let i = 0; i <= n; i++)
+      for (const z of [near + 0.15, far - 0.15]) {
+        const x = l + 0.15 + ((long - 0.3) * i) / n
+        f.box(x, top, z, 0.13, roof - top, 0.13, 0.012)
+        if (i < n) f.bar([x, roof - 0.55, z], [x + 0.55, roof - 0.05, z], 0.07)
+        if (i) f.bar([x, roof - 0.55, z], [x - 0.55, roof - 0.05, z], 0.07)
+      }
+    f.box(mid, roof - 0.02, near + 0.15, long, 0.14, 0.1)
+    f.box(mid, roof - 0.02, far - 0.15, long, 0.14, 0.1)
+    for (let i = 0; i <= n; i++) f.box(l + 0.15 + ((long - 0.3) * i) / n, roof - 0.02, (near + far) / 2, 0.1, 0.12, far - near)
+    // Boards under tarred cloth in sheets, whose seams show from above.
+    f.use('wood', 0x9b907c)
+    f.box(mid, roof + 0.1, (near + far) / 2, long + 0.5, 0.05, far - near + 0.5)
+    f.use('roughcast', tone)
+    f.box(mid, roof + 0.15, (near + far) / 2, long + 0.56, 0.05, far - near + 0.56, 0.01)
+    f.use('roughcast', tone, 0.84)
+    for (let i = 1; i < n; i++) f.box(l + (long * i) / n, roof + 0.2, (near + far) / 2, 0.09, 0.02, far - near + 0.5)
+    // Rail on the side of the bank and at both ends.
+    f.use('wood', 0xd6cfbf)
+    for (const y of [0.5, 0.95]) {
+      f.box(mid, top + y, near - 0.05, long, 0.06, 0.05)
+      for (const x of [l, r]) f.box(x, top + y, (near + far) / 2 - 0.6, 0.05, 0.06, far - near - 1.4)
+    }
+  }
 }
 
 export function parkLace(fine: boolean) {

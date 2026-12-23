@@ -414,6 +414,11 @@ function blind(f: Form, x0: number, x1: number, y0: number, y1: number, z: numbe
   f.use('wood', beam)
   f.box((x0 + x1) / 2, y0 - 0.02, z, x1 - x0, 0.03, 0.03)
 }
+// What stands behind the glass of a screen, read from CNAM-II-82: drawn paper, a dim
+// room with paper further in, or a dark one.
+const paper = 0xb9b09c
+const dim = 0x767061
+const dark = 0x413e36
 // Sliding screen, read from the close view in A47063S and joined from separate
 // members. Tall ones have panes in the proportions 1:2:1 with a short row above
 // and below, over a board. Little brackets round every corner, with a nick
@@ -428,7 +433,7 @@ function screen(
   nx: number,
   ny: number,
   kick: number,
-  { clear = false, panels = 1 } = {},
+  { clear = false, panels = 1, behind = dark } = {},
 ) {
   const tall = h > 1.5 && kick > 0.2,
     stile = 0.036,
@@ -512,7 +517,7 @@ function screen(
     if (panels > 1) for (const [x0, x1] of parts) pane(x0, x1, y + 0.062, b - 0.034)
   }
   if (clear) f.use('pane', 0xdfe6e2)
-  else f.use('glass', 0x3a3f3c)
+  else f.use('glass', behind)
   f.quad([l, b, z - 0.002], [r, b, z - 0.002], [r, t, z - 0.002], [l, t, z - 0.002])
 }
 export function post(f: Form, x: number, y0: number, y1: number, z: number, w = 0.12) {
@@ -667,12 +672,16 @@ function house(f: Form) {
     }
     const [a, b] = [-l + 0.86, -0.92]
     f.use('wood', 0x54422f)
-    f.quad([a, sill, -0.5], [b, sill, -0.5], [b, 6.2, -0.5], [a, 6.2, -0.5])
+    // It runs on behind the end posts, or the sky shows past it from the side.
+    const [from, to] = [a - 0.8, b + 0.86]
+    f.quad([from, sill, -0.5], [to, sill, -0.5], [to, 6.2, -0.5], [from, 6.2, -0.5])
     for (let i = 0; i < 8; i++) {
       const p = (b - a) / 8,
         x = a + i * p
       if (i !== 2 && i !== 5)
-        screen(f, x + 0.02, sill + 0.05, -0.32 - (i % 2) * 0.05, p - 0.02, 1.62, 3, 4, 0.1)
+        screen(f, x + 0.02, sill + 0.05, -0.32 - (i % 2) * 0.05, p - 0.02, 1.62, 3, 4, 0.1, {
+          behind: [dim, dim, dark, paper, dim, dark, dim, paper][i],
+        })
       blind(f, x + 0.015, x + p - 0.015, 5.57, 6.62, 0.16)
     }
     balustrade(f, a, b, 12, sill)
@@ -715,7 +724,8 @@ function house(f: Form) {
     // Garden screens and their own strip of shingled eave.
     f.use('wood', 0x5b4c3a)
     f.quad([0, 0.6, 0], [3.7, 0.6, 0], [3.7, 2.9, 0], [0, 2.9, 0])
-    for (let i = 0; i < 4; i++) screen(f, 0.05 + i * 0.92, 0.62, 0.04, 0.9, 2.05, 3, 4, 0.42)
+    for (let i = 0; i < 4; i++)
+      screen(f, 0.05 + i * 0.92, 0.62, 0.04, 0.9, 2.05, 3, 4, 0.42, { behind: dim })
     rail(f, 0, 3.7, 0.46, 0.08, 0.15, 0.25)
     rail(f, 0, 3.7, 2.68, 0.05, 0.12, 0.12)
     f.use('wood', 0x857a69)
@@ -746,8 +756,11 @@ function house(f: Form) {
     f.quad([a, sill, 0.0], [b, sill, 0.0], [b, 6.35, 0.0], [a, 6.35, 0.0])
     const p = (b - a) / 5
     for (let i = 0; i < 5; i++) {
-      if (i !== 1) screen(f, a + i * p, sill + 0.08, 0.02 + (i % 2) * 0.02, p, 1.42, 3, 1, 0.35)
-      screen(f, a + i * p, sill + 1.5, 0.03, p, 0.32, 2, 1, 0.03)
+      if (i !== 1)
+        screen(f, a + i * p, sill + 0.08, 0.02 + (i % 2) * 0.02, p, 1.42, 3, 1, 0.35, {
+          behind: [dark, dark, dim, dim, paper][i],
+        })
+      screen(f, a + i * p, sill + 1.5, 0.03, p, 0.32, 2, 1, 0.03, { behind: i ? paper : dim })
     }
     f.use('plaster', lime)
     f.box(w - 0.55, 6.6, -0.08, 1.1, 0.85, 0.1)
@@ -762,7 +775,8 @@ function house(f: Form) {
     frieze(f, 0, w - 0.1, 2.78, 3.18, 0.01, 1.7)
     f.use('glass', 0x2a2722)
     f.quad([0.1, 0.9, 0.0], [5.25, 0.9, 0.0], [5.25, 2.78, 0.0], [0.1, 2.78, 0.0])
-    for (let i = 0; i < 5; i++) screen(f, 0.1 + i * 1.03, 0.95, 0.03, 1.02, 1.8, 3, 4, 0.1)
+    for (let i = 0; i < 5; i++)
+      screen(f, 0.1 + i * 1.03, 0.95, 0.03, 1.02, 1.8, 3, 4, 0.1, { behind: i > 2 ? paper : dim })
     boards(f, 0, w, 0.12, 0.9, 0.015, 0.2, 0x5f4a33)
     rail(f, 0, w, 0.86, 0.04, 0.1)
     rail(f, 0, w, 2.72, 0.03, 0.1)

@@ -169,7 +169,8 @@ function planters() {
   finish('coat', () => {
     for (const q of quarters) {
       boards(beds.low.line.slice(0, 4), 0, beds.low.top, q)
-      boards(beds.middle.line.slice(0, 11), 0, beds.middle.top, q)
+      boards(beds.middle.line.slice(0, 10), 0, beds.middle.top, q)
+      boards(beds.end.line, 0, beds.end.top, q)
       boards(beds.high.line.slice(0, 5), 0.7, beds.high.top, q)
       boards(beds.high.line.slice(4), 0, beds.high.top, q)
     }
@@ -331,7 +332,7 @@ function climbers(x: number, z: number, top: number, seed: number) {
   for (let h = foot; h < top - 0.3; h += 0.2) {
     const t = (h - foot) / (top - foot),
       half =
-        0.14 + 0.22 * (1 - t) ** 3 + 0.05 * Math.sin(2.6 * h + 2.1 * seed) - 0.1 * Math.max(0, t - 0.8)
+        0.11 + 0.23 * (1 - t) ** 3 + 0.04 * Math.sin(2.6 * h + 2.1 * seed) - 0.08 * Math.max(0, t - 0.8)
     const n = Math.round(9 + 5 * (1 - t))
     for (let i = 0; i < n; i++) {
       const a = (6.283 * (i + 0.8 * r())) / n + h
@@ -344,8 +345,8 @@ function climbers(x: number, z: number, top: number, seed: number) {
         x: x + (c * out) / wide,
         y: h + 0.14 * (r() - 0.5),
         z: z + (s * out) / wide,
-        size: 0.75 + 0.3 * r(),
-        height: Math.min(1.25, (top - h + 0.12 * r()) / 0.6),
+        size: 0.62 + 0.26 * r(),
+        height: Math.min(1.2, (top - h + 0.12 * r()) / 0.6),
         turn: a + 0.7 * (r() - 0.5),
         tilt: new T.Vector3(
           -c * 0.16 * (1 - t) + 0.24 * (r() - 0.5),
@@ -484,15 +485,6 @@ function flowers() {
           ? { kind: 'petunia', size: 0.6, colour: from(violets, r) }
           : { kind: 'foliage', size: 0.75 }
       }
-      if (u > 6.7) {
-        // Broad low leaves with violet flowers in the western ends. A47960S.
-        const p = r()
-        return p < 0.6
-          ? { kind: 'foliage', size: 1.05, tall: 1.15 }
-          : p < 0.72
-            ? { kind: 'petunia', size: 0.6, colour: from(violets, r) }
-            : { kind: 'privetSprig', size: 0.9 }
-      }
       const corner = Math.min(Math.hypot(u - 2.5, v - 4.95), Math.hypot(u - 5.1, v - 2.35))
       if (corner < 0.42 && edge < 0.14 && r() < 0.55) return { kind: 'potTrail', size: 1 }
       const p = r()
@@ -500,6 +492,18 @@ function flowers() {
         return { kind: 'phlox', size: 1.5, tall: 1.9, colour: r() < 0.7 ? from(lilacs, r) : 0xf1eee4 }
       if (p < 0.19) return { kind: 'marigold', size: 1, tall: 1.5, colour: from(golds, r) }
       return { kind: 'privetSprig', size: 1.15, tall: 1.35 }
+    })
+    // Broad low leaves with a few violet flowers on the outer step. The boards of the high
+    // bed show over them. A47960S.
+    fill(turned(beds.end.line), beds.end.top, 0.2, 30 + q, (r) => {
+      const p = r()
+      return p < 0.55
+        ? { kind: 'foliage', size: 0.8, tall: 0.75 + 0.5 * r() }
+        : p < 0.68
+          ? { kind: 'petunia', size: 0.6, colour: from(violets, r) }
+          : p < 0.78
+            ? { kind: 'privetSprig', size: 0.75 }
+            : undefined
     })
     // Ageratum along the front of the high bed, the nasturtiums' own leaves behind.
     fill(turned(beds.high.line), beds.high.top, 0.2, 20 + q, (r, x, z, edge) => {
@@ -518,7 +522,7 @@ function flowers() {
     // Round evergreens at both ends of the ways in. The one nearest A47960S is larger.
     const large = sx < 0 && sz > 0
     planting('ball', sx * 5.75, beds.middle.top - 0.04, sz * 2.22, 0.66, 0.72, 0.66)
-    if (!large) planting('ball', sx * 7.05, beds.middle.top - 0.04, sz * 2.24, 0.86, 0.8, 0.86)
+    if (!large) planting('ball', sx * 7.05, beds.end.top - 0.04, sz * 2.24, 0.86, 0.8, 0.86)
     else {
       // It hides the end of the planter and hangs down almost to the paving.
       planting('ball', -7.16, 0.12, 2.14, 1.3, 1.32, 1.24)
@@ -532,7 +536,9 @@ function flowers() {
         shade: 0.32,
         uneven: 0.2,
       })
-    shrub('thicket', [1.9, -8.0], [3.8, -7.4], 20, 2.1)
+    // The house's white wall shows between them. A47177.
+    shrub('thicket', [2.05, -7.95], [2.45, -7.9], 6, 1.95, 0.3)
+    shrub('thicket', [3.05, -7.65], [3.6, -7.4], 8, 1.75, 0.3)
     // None hides the last tower of the south-western row in A47960S.
     if (sx < 0 && sz < 0) shrub('thicket', [3.9, -7.2], [4.4, -6.9], 5, 1.9)
     else shrub('thicket', [3.9, -7.2], [7.1, -4.6], 28, 1.9)

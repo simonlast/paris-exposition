@@ -24,6 +24,7 @@ Read these before you start. They are short.
 
 ## Rules
 
+- Before you start a place or a photograph, see whether another branch has it: `git fetch origin && git log --remotes --oneline -5 -- notes/A47177.md`.
 - Work from the 1925 photographs. Find the plate that shows the thing, put it beside your render, and name what still differs. Mark anything you could not see as inferred.
 - Look at your own render before you hand it over, close up and from more than one side.
 - **A comparison is a place, not a picture.** Whenever you work on one, look at the same things from the left, from the right, from behind, close up, and just beyond the frame of the photograph: `node tools/closeups.mjs .test/around A46160 --around`. Nothing may be cut off, open, missing or floating there. Name the places you looked from when you hand over. [Why and how](docs/README.md#from-every-side).

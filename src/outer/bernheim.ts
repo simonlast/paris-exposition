@@ -256,8 +256,8 @@ function cover(f: Form) {
 }
 
 // The Maison des Artistes. Plan VII gives its walls, posts and the bay of glass. From the air one
-// sees white walls below, a dark upper floor, and over the roof an open white frame of three bays
-// round a low vault. Panes and mouldings are kept plain. The doors are shut.
+// sees white walls below and a dark upper floor under a white head. Two beams join its long sides
+// over a low ridged roof that lies inside. Panes and mouldings are kept plain. The doors are shut.
 export function maisonArtistes() {
   const f = new Form(95)
   const { half, deep, wall, top, stairs, court } = artists
@@ -276,9 +276,10 @@ export function maisonArtistes() {
   const upper = (long: number, n: number) => {
     f.use('limewash', white)
     f.box(long / 2, wall, 0.04, long + 0.2, 0.22, 0.28, 0.012)
-    f.box(long / 2, top - 0.95, 0.02, long + 0.12, 0.2, 0.24, 0.012)
-    f.slab(rect(0, wall, long, top - 0.8), -0.2, 0.2, Array.from({ length: n }, (_, i) => rect((long * i) / n + 0.1, wall + 0.3, (long * (i + 1)) / n - 0.1, top - 1.05)))
-    for (let i = 0; i < n; i++) sash((long * i) / n + 0.1, wall + 0.3, (long * (i + 1)) / n - 0.1, top - 1.05, 3, 3)
+    f.slab(rect(0, wall, long, top - 0.1), -0.2, 0.2, Array.from({ length: n }, (_, i) => rect((long * i) / n + 0.1, wall + 0.3, (long * (i + 1)) / n - 0.1, top - 0.3)))
+    // The inner face, seen from above over the roof.
+    f.box(long / 2, top - 0.85, -0.27, long - 0.6, 0.7, 0.05)
+    for (let i = 0; i < n; i++) sash((long * i) / n + 0.1, wall + 0.3, (long * (i + 1)) / n - 0.1, top - 0.3, 3, 4)
   }
   for (const s of [-1, 1]) {
     const ends: [P, P] = s > 0 ? [[half, 0], [half, -deep]] : [[-half, -deep], [-half, 0]]
@@ -333,6 +334,19 @@ export function maisonArtistes() {
     along(f, corners[i - 1], corners[i], (long) => {
       f.use('limewash', white)
       for (const x of [0, long]) f.box(x, 0, 0, 0.16, 1.05, 0.16, 0.01)
+      if (i === 2) {
+        // The plan draws the far end double: a pair of gates, shut.
+        for (const s of [-1, 1]) {
+          const mid = long / 2 + (s * (long / 2 - 0.05)) / 2
+          const wide = long / 2 - 0.19
+          for (const y of [0.1, 0.86]) f.box(mid, y, 0, wide, 0.07, 0.05, 0.006)
+          for (const e of [-1, 1]) f.box(mid + e * (wide / 2 - 0.03), 0.1, 0, 0.06, 0.83, 0.05, 0.006)
+          for (let k = 1; k < 8; k++) f.box(mid + (k / 8 - 0.5) * wide, 0.15, 0, 0.03, 0.73, 0.03)
+        }
+        f.use('metal', iron)
+        f.box(long / 2, 0.55, 0.035, 0.16, 0.035, 0.02)
+        return
+      }
       f.box(long / 2, 0.92, 0, long, 0.08, 0.1, 0.01)
       f.box(long / 2, 0.2, 0, long, 0.06, 0.06)
       for (let k = 1; k < long / 0.24; k++) f.box((k * long) / Math.ceil(long / 0.24), 0.2, 0, 0.035, 0.75, 0.035)
@@ -342,35 +356,35 @@ export function maisonArtistes() {
   lid(f)
   return f
 }
-// The flat roof, the vault of glass on it, and the open frame round and over both.
+// The roof inside the head of the walls: two low slopes of zinc with a sharp ridge along the house,
+// a gutter either side, and two beams across.
 function lid(f: Form) {
   const { half, deep, top } = artists
   const base = top - 0.8
+  const [eave, ridge, a, b] = [half - 0.75, base + 0.52, -0.55, -deep + 0.55]
   f.use('zinc', lead)
-  f.quad([-half, base, 0], [half, base, 0], [half, base, -deep], [-half, base, -deep])
-  const [r, up, a, b] = [3.1, 0.62, -0.5, -deep + 0.5]
-  const n = 14
-  const at = (i: number, z: number, o = 0): XYZ => {
-    const t = Math.PI * (1 - i / n)
-    return [(r + o) * Math.cos(t), base + 0.05 + (up + o) * Math.sin(t), z]
-  }
-  for (let i = 0; i < n; i++) {
-    f.use('glass', 0x7f8a8a)
-    f.quad(at(i, a), at(i + 1, a), at(i + 1, b), at(i, b))
-    f.tri([0, base, a], at(i + 1, a), at(i, a))
-    f.tri([0, base, b], at(i, b), at(i + 1, b))
-    f.use('metal', 0x8a8f8f)
-    if (i % 2 === 0) f.bar(at(i, a, 0.01), at(i, b, 0.01), 0.035, 0.035)
-    for (let k = 0; k <= 9; k++) {
-      const z = a + ((b - a) * k) / 9
-      f.bar(at(i, z, 0.01), at(i + 1, z, 0.01), 0.035, 0.035)
+  const inner = half - 0.27
+  f.quad([-inner, base, -0.27], [inner, base, -0.27], [inner, base, 0.27 - deep], [-inner, base, 0.27 - deep])
+  const edge = base + 0.12
+  for (const s of [-1, 1]) {
+    const [low, high] = [(z: number): XYZ => [s * eave, edge, z], (z: number): XYZ => [0, ridge, z]]
+    if (s > 0) f.quad(low(a), low(b), high(b), high(a))
+    else f.quad(low(b), low(a), high(a), high(b))
+    if (s > 0) f.quad([eave, base, a], [eave, base, b], low(b), low(a))
+    else f.quad([-eave, base, b], [-eave, base, a], low(a), low(b))
+    // Standing seams from the ridge to the gutter.
+    const n = 24
+    for (let k = 0; k <= n; k++) {
+      const z = a + ((b - a) * k) / n
+      f.bar([s * eave, edge + 0.012, z], [0, ridge + 0.012, z], 0.022, 0.03)
     }
   }
+  f.quad([-eave, base, a], [eave, base, a], [eave, edge, a], [-eave, edge, a])
+  f.tri([-eave, edge, a], [eave, edge, a], [0, ridge, a])
+  f.quad([eave, base, b], [-eave, base, b], [-eave, edge, b], [eave, edge, b])
+  f.tri([eave, edge, b], [-eave, edge, b], [0, ridge, b])
+  f.bar([0, ridge + 0.02, a], [0, ridge + 0.02, b], 0.08, 0.05)
   f.use('wood', white)
-  for (const s of [-1, 1]) f.box(s * (half - 0.05), top - 0.16, -deep / 2, 0.24, 0.16, deep + 0.2, 0.01)
-  for (let i = 0; i <= 3; i++) {
-    const z = (-deep * i) / 3
-    f.box(0, top - 0.16, z, 2 * half, 0.16, 0.2, 0.01)
-    for (const s of [-1, 1]) f.box(s * (half - 0.05), base, z, 0.16, 0.7, 0.16)
-  }
+  for (const s of [-1, 1]) f.box(s * (half - 0.1), top - 0.16, -deep / 2, 0.4, 0.16, deep + 0.2, 0.01)
+  for (let i = 0; i <= 3; i++) f.box(0, top - 0.16, (-deep * i) / 3 + [-0.1, 0, 0, 0.1][i], 2 * half, 0.16, i % 3 ? 0.2 : 0.4, 0.01)
 }

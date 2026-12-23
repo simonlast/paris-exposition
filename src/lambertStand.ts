@@ -228,8 +228,8 @@ function medallion(fine: number) {
   const front = loops(0),
     behind = loops(0.5)
   const within = (x: number, y: number) => front.some((c) => Math.hypot(x - c.x, y - c.y) < r)
-  const bead = new T.Color(0xa39e8c),
-    shade = new T.Color(0x57523f),
+  const bead = new T.Color(0xbab7a5),
+    shade = new T.Color(0x6e6a57),
     tint = new T.Color()
   // Distance to the nearest cord that shows.
   const gap = (x: number, y: number) => {
@@ -614,12 +614,13 @@ export function trellisRun(
       )
 }
 export function lambertStand(garden: Garden) {
-  for (const { a, b, blooms } of trellis) {
+  for (const { a, b, blooms, level } of trellis(garden)) {
     // In the west no fence turns the corner: CNAM-II-74 looks across it.
     if (garden.side < 0 && b[0] > 29.3 && b[1] < -24.5) continue
     // Nor does it run on along the shop: A45591S and A46194S show bare wall there.
     if (garden.side < 0 && b[1] < -25 && b[0] < 20.9) continue
-    trellisRun(a, b, blooms, turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03)
+    const foot = level ? turf(35.8, 2.63) + 0.04 : turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03
+    trellisRun(a, b, blooms, foot)
   }
   relief('lambert-carcass', carcass, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (const { u, v, y, r } of pots)
