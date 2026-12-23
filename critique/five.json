@@ -1144,6 +1144,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "the faceless figures on the wall"
+      },
+      "A47136S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "blue shade on the ground and a thin tree"
       }
     }
   }
