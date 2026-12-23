@@ -99,6 +99,13 @@ glasslit.onBeforeCompile = (s) => {
       totalEmissiveRadiance += diffuseColor.rgb*(1.-vColor.a)*vec3(${(0.5 * loftLight).toFixed(4)},${(0.44 * loftLight).toFixed(4)},${(0.33 * loftLight).toFixed(4)});
       diffuseColor.a = 1.;`,
     )
+    // Ground glass scatters the day, so no ray of the sun comes whole to the plaster
+    // under it. The shadow map cannot tell: the panes lie a hand's breadth behind.
+    .replace(
+      '#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+      reflectedLight.directDiffuse=vec3(0.);reflectedLight.directSpecular=vec3(0.);`,
+    )
 }
 glasslit.customProgramCacheKey = () => 'glasslit'
 const pressed = pressedGlass()
