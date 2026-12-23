@@ -7,7 +7,7 @@
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief, sized } from '../kit.ts'
 import { grow } from '../bedding.ts'
-import { dice, fuse, hedge, painted, sheet, slab } from '../southKit.ts'
+import { dice, fuse, hewn, hedge, painted, sheet, slab } from '../southKit.ts'
 import {
   axis,
   curve,
@@ -28,10 +28,10 @@ const plaster = 0xf2efe9,
   cream = 0xe8e3dc,
   pale = 0xfcfaf6,
   plinth = 0xc4baa8,
-  gravel = 0xb5aea0,
+  gravel = 0xa8a59d,
   glass = 0x35424a,
   brown = 0x6d5b45,
-  cement = 0xcfc6b4,
+  cement = 0xcac6bc,
   deep = 0.32
 
 // An opening in a wall, from its middle and its foot. Heads are square, or
@@ -53,6 +53,55 @@ type Hole = {
   white?: boolean
   // Closed by a pale shutter.
   shut?: boolean
+  // An iron grille that stands out before it.
+  cage?: boolean
+  // No sill outside.
+  flush?: boolean
+  // Only cut out, to be filled by something else.
+  bare?: boolean
+}
+// Upright bars between flat rails, 17 cm wider than the window on both sides and 20 cm
+// before the wall, with a row of small rings near the foot. pc-esplanade-day.
+function cage(o: Hole) {
+  const iron = 0x5d5c55,
+    half = o.w / 2 + 0.17,
+    out = 0.2,
+    low = o.y - 0.06,
+    top = o.y + o.h - (o.arch ? o.w / 2 : 0)
+  const parts: T.BufferGeometry[] = []
+  const flat = (y: number, h: number) => {
+    parts.push(slab(o.x, y, out, 2 * half, h, 0.012, iron))
+    for (const s of both) parts.push(slab(o.x + s * half, y, out / 2, 0.012, h, out, iron))
+  }
+  for (const y of [low, low + 0.12, low + 0.34, top - 0.03]) flat(y, 0.03)
+  const n = Math.round((2 * half) / 0.125)
+  for (let i = 0; i <= n; i++) {
+    const x = (i / n - 0.5) * 2 * half,
+      head = o.arch ? top + Math.sqrt(Math.max(0, (o.w / 2) ** 2 - x * x)) * 0.98 : top
+    parts.push(slab(o.x + x, low, out, 0.016, head - low, 0.016, iron))
+    if (i < n)
+      parts.push(
+        painted(
+          new T.TorusGeometry(0.045, 0.007, 4, 10).translate(o.x + x + half / n, low + 0.245, out),
+          iron,
+        ),
+      )
+  }
+  for (const s of both) parts.push(slab(o.x + s * half, low, out / 2, 0.016, top - low, 0.016, iron))
+  // The rounded head is one flat bar bent over the uprights.
+  if (o.arch)
+    for (let i = 0; i < 14; i++) {
+      const a = ((i + 0.5) / 14) * Math.PI
+      parts.push(
+        painted(
+          new T.BoxGeometry(((o.w / 2) * Math.PI) / 14 + 0.004, 0.02, 0.014)
+            .rotateZ(a + Math.PI / 2)
+            .translate(o.x + (Math.cos(a) * o.w) / 2, top + (Math.sin(a) * o.w) / 2, out),
+          iron,
+        ),
+      )
+    }
+  return parts
 }
 // A wall in local x, face at z = 0 and looking toward +z, with real depth.
 function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], piers = 0, tone = plaster) {
@@ -103,12 +152,14 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
         ),
       ]
       for (const o of holes) {
+        if (o.bare) continue
         const frame = o.white ? pale : brown
         if (o.shut) {
           parts.push(slab(o.x, o.y, -0.12, o.w, o.h, 0.06, cream))
           continue
         }
-        if (!o.door) parts.push(slab(o.x, o.y - 0.1, 0.03, o.w + 0.24, 0.1, 0.22, pale))
+        if (!o.door && !o.white && !o.flush)
+          parts.push(slab(o.x, o.y - 0.1, 0.03, o.w + 0.24, 0.1, 0.22, pale))
         for (const i of both)
           parts.push(
             slab(
@@ -129,6 +180,7 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
         const m = o.rails ?? 1
         for (let i = 1; i < m; i++)
           parts.push(slab(o.x, o.y + (i / m) * o.h, -0.17, o.w, 0.045, 0.06, frame))
+        if (o.cage) parts.push(...cage(o))
         if (o.door) parts.push(slab(o.x, o.y, -0.19, o.w, 0.95, 0.07, 0x5a4632))
         if (o.hood)
           parts.push(
@@ -150,9 +202,11 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
     1,
     0xffffff,
   )
-  for (const o of holes) if (!o.shut) backedPane(o.x, o.y, -0.25, o.w - 0.02, o.h - 0.02, 0.06, glass)
+  for (const o of holes)
+    if (!o.shut && !o.bare) backedPane(o.x, o.y, -0.25, o.w - 0.02, o.h - 0.02, 0.06, glass)
 }
-type Face = { holes?: Hole[]; piers?: number }
+// `foot` is the height of a smooth pale foot that stands out by a finger's breadth.
+type Face = { holes?: Hole[]; piers?: number; foot?: number }
 // A flat-roofed volume behind its parapet. Walls that run into a neighbour are
 // left as the plain core.
 function volume(
@@ -178,7 +232,8 @@ function volume(
     const face = faces[f]
     if (!face) continue
     group(u, 0, v, turn, () => {
-      wall(key + '-' + f, run, base, b.top - 0.1, face.holes ?? [], face.piers)
+      // The side walls end just short of the front ones, whose faces they would share.
+      wall(key + '-' + f, turn % 180 ? run - 0.03 : run, base, b.top - 0.1, face.holes ?? [], face.piers)
       if (base) return
       // The foot stops at each doorway.
       let from = -run / 2 - 0.05
@@ -187,7 +242,8 @@ function volume(
         undefined,
       ]) {
         const to = o ? o.x - o.w / 2 : run / 2 + 0.05
-        box((from + to) / 2, 0, 0.06, to - from, 0.42, 0.14, plinth)
+        if (face.foot) box((from + to) / 2, 0, -0.03, to - from, face.foot, 0.1, pale)
+        else box((from + to) / 2, 0, 0.06, to - from, 0.42, 0.14, plinth)
         if (o) from = o.x + o.w / 2
       }
     })
@@ -245,23 +301,31 @@ function playhouse() {
   volume('stage', stage, body.top - 0.1, { s: {}, e: {}, w: {} })
   volume('rear', rear, 0, {
     s: {
+      foot: 0.3,
       // Two rows of eleven small openings, some of them closed on the day, a
       // window at each end and the low hatch for scenery.
       holes: [
         ...[6.02, 3.35].flatMap((y, k) =>
-          row(11, 1.99, { y, w: 0.76, h: 0.76, bars: 2 }).map((o, i) => ({
+          row(11, 1.99, { y, w: 0.76, h: 0.76, flush: true }).map((o, i) => ({
             ...o,
             x: o.x + 0.45,
             shut: k ? i !== 9 : [0, 6, 8, 9, 10].includes(i),
           })),
         ),
-        ...[-9.05, 9.9].map((x) => ({ x, y: 0.8, w: 1.25, h: 0.76, bars: 2 })),
-        { x: 0.4, y: 0.02, w: 4.75, h: 1.35, bars: 6, door: true },
+        ...[-9.05, 9.9].map((x) => ({ x, y: 0.8, w: 1.25, h: 0.76, bars: 2, flush: true })),
+        { x: 0.4, y: 0.02, w: 4.75, h: 1.35, bars: 4, flush: true },
       ],
     },
-    e: { piers: 2 },
-    w: {},
+    e: { piers: 2, foot: 0.3 },
+    w: { foot: 0.3 },
   })
+  // A string course under the lower row, and the pale leaves of the door at the west end.
+  box((rear.x0 + rear.x1) / 2, 1.74, rear.z1, rear.x1 - rear.x0 + 0.1, 0.1, 0.12, cream)
+  for (const s of both) {
+    const x = (rear.x0 + rear.x1) / 2 - 9.05 + s * 0.315
+    box(x, 0.02, rear.z1, 0.61, 0.78, 0.05, pale)
+    box(x, 0.14, rear.z1 + 0.012, 0.43, 0.52, 0.05, cream)
+  }
   // The hall rises through the roof with cut corners.
   const top = stage.top
   relief(
@@ -276,7 +340,7 @@ function playhouse() {
       }
       const layer = (k: number, y: number, h: number, tone: number) =>
         painted(
-          new T.ExtrudeGeometry(ring(k), { depth: h, bevelEnabled: false })
+          hewn(ring(k), h, Math.min(0.015, h / 5))
             .rotateX(-Math.PI / 2)
             .translate(0, y, 0),
           tone,
@@ -340,9 +404,7 @@ const rose = () => {
     )
   }
   disc.holes.push(new T.Path().absarc(0, 0, 0.3, 0, 2 * Math.PI, true))
-  parts.push(
-    painted(new T.ExtrudeGeometry(disc, { depth: 0.2, curveSegments: 40, bevelEnabled: false }), cream),
-  )
+  parts.push(painted(hewn(disc, 0.2, 0.01, 40), cream))
   parts.push(painted(new T.CircleGeometry(1.5, 40).translate(0, 0, 0.03), 0x2f3436))
   for (const [r, t] of [
     [1.6, 0.07],
@@ -351,6 +413,12 @@ const rose = () => {
     parts.push(painted(new T.TorusGeometry(r, t, 6, 40).translate(0, 0, 0.19), pale))
   return fuse(...parts)
 }
+// The pierced panels over the library's door: middle, width and number of holes.
+const bands: [number, number, number][] = [
+  [-2.33, 1.62, 3],
+  [0, 2.6, 5],
+  [2.33, 1.62, 3],
+]
 function books() {
   const { lobby, step, aisle, nave, end } = library
   volume('hall', lobby, 0, {
@@ -385,62 +453,88 @@ function books() {
       round: i === -2 ? -1 : i === 2 ? 1 : undefined,
     })),
   )
-  volume('nave', nave, aisle.top - 0.1, { w: { holes: lights }, e: { holes: lights }, n: {} }, 0xc9c0b0)
+  volume('nave', nave, aisle.top - 0.1, { w: { holes: lights }, e: { holes: lights }, n: {} }, 0xb5b2a9)
   for (const z of [549.3, 559.3]) skylight(-39.3, nave.top, z, 5, 4.6)
   volume('end', end, 0, {
-    w: {},
-    e: {},
+    w: { foot: 0.78 },
+    e: { foot: 0.78 },
     s: {
-      // One great window in six lights with its upper corners cut off, a frieze
-      // of points across it, and an arched window on each side.
+      // One great window in six lights with its upper corners cut off, a pierced
+      // band across it, and an arched window on each side. Iron cages stand before
+      // the lower ones.
+      foot: 0.78,
       holes: [
         ...both.flatMap((s): Hole[] => [
-          { x: s * 5.92 - 0.35, y: 0.9, w: 1.86, h: 2.6, bars: 4, rails: 5, white: true, arch: true },
-          { x: s * 2.33 - 0.35, y: 1.9, w: 1.62, h: 2.62, bars: 4, rails: 6, white: true },
+          {
+            x: s * 5.92 - 0.35,
+            y: 0.9,
+            w: 1.86,
+            h: 2.6,
+            bars: 4,
+            rails: 5,
+            white: true,
+            arch: true,
+            cage: true,
+          },
+          { x: s * 2.33 - 0.35, y: 1.9, w: 1.62, h: 2.62, bars: 3, rails: 4, white: true, cage: true },
           {
             x: s * 2.33 - 0.35,
             y: 5.3,
             w: 1.62,
             h: 1.7,
-            bars: 4,
-            rails: 4,
+            bars: 3,
+            rails: 3,
             white: true,
             cut: s as -1 | 1,
           },
         ]),
-        { x: -0.35, y: 0.78, w: 2.6, h: 3.74, bars: 6, rails: 8, white: true },
-        { x: -0.35, y: 5.3, w: 2.6, h: 1.7, bars: 6, rails: 4, white: true },
+        { x: -0.35, y: 0.78, w: 2.6, h: 3.74, bars: 5, rails: 6, white: true, cage: true },
+        { x: -0.35, y: 5.3, w: 2.6, h: 1.7, bars: 5, rails: 3, white: true },
+        ...bands.map(([x, w]): Hole => ({ x: x - 0.35, y: 4.56, w, h: 0.7, bare: true })),
       ],
     },
   })
-  relief(
-    'side-points',
-    () => {
-      const points = Array.from({ length: 16 }, (_, i) => {
-        const x = (i / 16 - 0.5) * 6.2
-        return new T.Shape([
-          new T.Vector2(x + 0.03, 0),
-          new T.Vector2(x + 0.36, 0),
-          new T.Vector2(x + 0.195, 0.34),
+  // The band between its two rows: white slabs pierced by a round hole over two slots,
+  // and between them a flat hole over a pair of longer ones.
+  for (const [x, w, n] of bands)
+    relief(
+      'side-band-' + n,
+      () => {
+        const s = new T.Shape([
+          new T.Vector2(-w / 2, 0),
+          new T.Vector2(w / 2, 0),
+          new T.Vector2(w / 2, 0.7),
+          new T.Vector2(-w / 2, 0.7),
         ])
-      })
-      return fuse(
-        painted(
-          new T.ExtrudeGeometry(points, { depth: 0.05, bevelEnabled: false }).translate(0, 0.12, 0),
-          brown,
-        ),
-        slab(0, 0, 0.03, 6.4, 0.07, 0.08, cream),
-        slab(0, 0.52, 0.03, 6.4, 0.07, 0.08, cream),
-      )
-    },
-    (end.x0 + end.x1) / 2 - 0.35,
-    4.6,
-    end.z1,
-    1,
-    1,
-    1,
-    0xffffff,
-  )
+        const oval = (u: number, y: number, a: number, b: number) =>
+          s.holes.push(new T.Path().absellipse(u, y, a, b, 0, 2 * Math.PI, true, 0))
+        const pitch = w / n
+        for (let k = 0; k < n; k++) {
+          const u = (k + 0.5) * pitch - w / 2
+          oval(u, 0.44, 0.055, 0.055)
+          for (const q of both) oval(u + q * 0.04, 0.25, 0.022, 0.085)
+        }
+        for (let k = 0; k <= n; k++) {
+          const u = k * pitch - w / 2,
+            end = k === 0 ? 1 : k === n ? -1 : 0
+          oval(u + end * 0.085, 0.59, end ? 0.05 : 0.1, 0.035)
+          for (const q of end ? [end] : both) oval(u + q * 0.06, 0.34, 0.016, 0.15)
+        }
+        return fuse(
+          painted(hewn(s, 0.12, 0.006, 8).translate(0, 0, -0.13), pale),
+          slab(0, 0, -0.2, w, 0.7, 0.02, 0x3a4044),
+        )
+      },
+      (end.x0 + end.x1) / 2 - 0.35 + x,
+      4.56,
+      end.z1 + 0.05,
+      1,
+      1,
+      1,
+      0xffffff,
+    )
+  // The rain pipe on the corner beside the cement wall.
+  box(end.x1 - 0.12, 0, end.z1 + 0.07, 0.1, end.top - 0.5, 0.1, 0x6f6c64)
   group(end.x0, 4.9, 570.2, 90, () => relief('side-rose', rose, 0, 0, 0, 1, 1, 1, 0xffffff))
   // The end block has a low hipped roof that takes up the height of the nave.
   relief(
@@ -448,7 +542,7 @@ function books() {
     () => {
       const [x0, x1, z0, z1] = [end.x0 + 0.5, end.x1 - 0.5, end.z0, end.z1 - 0.5],
         at = (a: number[], b: number[], c: number[], d: number[]) =>
-          sheet(1, 1, (u, v) => (v ? (u ? c : d) : u ? b : a) as [number, number, number], 0xc9c0b0)
+          sheet(1, 1, (u, v) => (v ? (u ? c : d) : u ? b : a) as [number, number, number], 0xb5b2a9)
       const y = end.top - 0.05,
         t = nave.top + 0.1,
         [l, r, s] = [nave.x0 + 3, nave.x1 - 3, z1 - 6]
@@ -606,16 +700,33 @@ function ranges() {
   box(0, top - 0.12, court, 2 * inner + 0.4, 0.3, 0.4, pale)
   group(0, 0, south, 0, () => {
     const run = 2 * outer
-    wall(
-      'back',
-      run,
+    wall('back', run, 0, eave - 0.1, row(3, 3.94, { y: 1.3, w: 2.08, h: 2.08 }), 0, cement)
+    // Each window has a smooth surround and a broad sill.
+    for (const x of [-3.94, 0, 3.94]) {
+      box(x, 1.14, 0.08, 2.9, 0.14, 0.3, cream)
+      for (const s of both) box(x + s * 1.21, 1.28, 0, 0.34, 2.1, 0.05, 0xdad7ce)
+      box(x, 3.38, 0, 2.76, 0.34, 0.05, 0xdad7ce)
+    }
+    // A row of small blocks under the coping, along the whole street.
+    relief(
+      'side-blocks',
+      () => {
+        const n = Math.round(run / 0.34)
+        return fuse(
+          slab(0, 0.12, 0.05, run, 0.05, 0.1, pale),
+          ...Array.from({ length: n }, (_, i) =>
+            slab((i + 0.5 - n / 2) * 0.34, 0, 0.055, 0.17, 0.12, 0.11, pale),
+          ),
+        )
+      },
       0,
-      eave - 0.1,
-      row(3, 3.94, { y: 1.3, w: 2.08, h: 2.08, bars: 4, rails: 4 }),
-      0,
-      cement,
+      eave - 0.28,
+      0.001,
+      1,
+      1,
+      1,
+      0xffffff,
     )
-    for (const x of [-3.94, 0, 3.94]) box(x, 1.14, 0.08, 2.5, 0.14, 0.3, cream)
     box(0, eave - 0.1, -0.05, run, 0.3, 0.62, pale)
   })
 }

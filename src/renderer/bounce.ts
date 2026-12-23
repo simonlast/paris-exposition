@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { arrive } from '../arrive.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
+import { galleryAt } from '../model.ts'
 
 // Directional indirect light for the whole site, traced offline by
 // tools/bounce.py. One texture each for bounced colour with sky visibility,
@@ -18,21 +19,24 @@ export async function loadBounce(url: string) {
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const planes = new Uint8Array(await new Response(stream).arrayBuffer())
   if (planes.length !== count * 10) throw Error('Invalid bounced light volume')
-  // Interleave the compressed byte planes. The last two textures only use
-  // three channels. RGBA avoids the driver expanding them during upload.
-  return [0, 4, 7].map((first, k) => {
-    const width = k ? 3 : 4
-    const texels = new Uint8Array(count * 4).fill(255)
-    for (let c = 0; c < width; c++) {
+  // Interleave the compressed byte planes. The three parts lie side by side in x, so that
+  // a finish spends one picture on them and not three. The last two use three channels.
+  // RGBA avoids the driver expanding them during upload.
+  const row = nx * 3
+  const texels = new Uint8Array(row * ny * nz * 4).fill(255)
+  for (const [k, first] of [0, 4, 7].entries())
+    for (let c = 0; c < (k ? 3 : 4); c++) {
       const from = (first + c) * count
-      for (let i = 0; i < count; i++) texels[i * 4 + c] = planes[from + i]
+      for (let line = 0; line < ny * nz; line++) {
+        const to = (line * row + k * nx) * 4 + c
+        for (let i = 0; i < nx; i++) texels[to + i * 4] = planes[from + line * nx + i]
+      }
     }
-    const map = new T.Data3DTexture(texels, nx, ny, nz)
-    map.format = T.RGBAFormat
-    map.minFilter = map.magFilter = T.LinearFilter
-    map.needsUpdate = true
-    return map
-  })
+  const map = new T.Data3DTexture(texels, row, ny, nz)
+  map.format = T.RGBAFormat
+  map.minFilter = map.magFilter = T.LinearFilter
+  map.needsUpdate = true
+  return map
 }
 
 const cell = grid.extent.map((v, i) => v / grid.counts[i])
@@ -48,27 +52,59 @@ const halls: Record<string, { from: number; to: number; neck: number; end: numbe
 }
 // Rooms without a front wall. Between these two depths their own light gives way
 // to that of the street, and a wall further out belongs to the street alone.
-const fronts: Record<string, [number, number]> = {
+// Depths count along z of the room, or along the way that is named.
+const fronts: Record<string, [from: number, to: number, way?: string]> = {
   'Eastern covered walk': [1.8, 2.5],
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
+  // The arch opens to the west. Its box also holds the outer face of the piers.
+  'Porch of the Petit Palais': [-0.6, 0.7, '-d.x'],
+  // From the glass to a foot behind it. Reveals and frames belong to the street.
+  'Eastern shops of the bridge': [2.2, 2.58],
+  'Western shops of the bridge': [2.2, 2.58],
 }
-// Traced but not read yet. Their boxes take in the fronts on the road and the open arches,
-// which came out dark brown below a level line where the box ends (A47154). Light only
-// what stands behind the glass before these are used.
-const resting = ['Eastern shops of the bridge', 'Western shops of the bridge']
+const airy = ['Eastern covered walk', 'Passage of Tunisia', 'Porch of Algeria', 'Porch of West Africa']
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
+// Rooms measured to the very face of their walls, which then lay half inside. Metres added all round.
+const wider: Record<string, number> = {
+  'Dining room of the Collectionneur': 0.05,
+  'Study of the Collectionneur': 0.05,
+  'Bedroom of the Collectionneur': 0.05,
+  'Bathroom of the Collectionneur': 0.05,
+}
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
+  // Between the jambs of the arch, 4.75 m either side of its middle.
+  'Porch of the Petit Palais': 'abs(d.z)<4.9&&d.x>-.75',
   // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
   'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
-  // Up to the inner face of the avenue wall, and not into the boudoir beside it.
-  'Gallery of the Collectionneur': 'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)',
+  // Up to the inner face of the avenue wall, and not into the boudoir, the dining room or the bath.
+  'Gallery of the Collectionneur':
+    'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)&&(d.x>-6.32||d.z>-.37)&&!(d.x>1.95&&d.x<4.75&&d.z>1.4)',
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
+}
+// The two rows of shops on the bridge hold only what stands behind the glass and under the
+// ceilings. The fronts and the open arches between the shops belong to the street.
+for (const [name, side] of [
+  ['Eastern shops of the bridge', 1],
+  ['Western shops of the bridge', -1],
+] as const) {
+  const shops = [-1, 1].flatMap((end) => {
+    const [a, b, c, d] = galleryAt(end, side).edges
+    return [
+      [a, b],
+      [c, d],
+    ].map((row) => {
+      const [from, to] = row.map((v) => end * v).sort((p, q) => p - q)
+      return `(p.z>${(from + 0.06).toFixed(2)}&&p.z<${(to - 0.06).toFixed(2)})`
+    })
+  })
+  // The roadway falls by a metre from midspan to the banks, and the ceilings with it.
+  shapes[name] = `p.y<4.96-abs(p.z)*(.0078+.00016*abs(p.z))&&(${shops.join('||')})`
 }
 const within = (name: string) => {
   if (shapes[name]) return shapes[name] + '&&'
@@ -116,13 +152,19 @@ const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
   const a = (i * Math.PI) / 3
   return i ? [0.72 * Math.cos(a), 0.72 * Math.sin(a)] : [0, 0]
 })
+const opens = (name: string) => {
+  if (!fronts[name]) return ''
+  const [from, to, way = 'd.z'] = fronts[name]
+  return `street=smoothstep(${from.toFixed(2)},${to.toFixed(2)},${way});`
+}
 const boxes = grid.rooms.map((r) => {
   const a = (r.turn * Math.PI) / 180,
     from = first
   first += r.slices
   const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
   const reach = Math.hypot(r.size[0], r.size[2]) / 2
-  const box = `abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}`
+  const more = wider[r.name] ?? 0
+  const box = `abs(d.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2 + more).toFixed(4)}&&d.y>-.3&&d.y<${(r.size[1] + more).toFixed(4)}`
   return {
     x: r.at[0],
     z: r.at[2],
@@ -142,9 +184,9 @@ const boxes = grid.rooms.map((r) => {
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
-      ${fronts[r.name] ? `street=smoothstep(${fronts[r.name].map((v) => v.toFixed(2)).join(',')},d.z);` : ''}
+      ${opens(r.name)}
       edge=mix(1.,edge,street);
-      roomAir=1.-street;
+      roomAir=1.-street;${airy.includes(r.name) ? '\n      airy=1.;' : ''}
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
     }}
   }`,
@@ -171,7 +213,7 @@ function choose(list: Box[]): string {
   return `
   if(p.${axis}<${cut.toFixed(2)}){${choose(low)}}else{${choose(high)}}`
 }
-const rooms = choose(boxes.filter((_, i) => !resting.includes(grid.rooms[i].name)))
+const rooms = choose(boxes)
 
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening
@@ -213,7 +255,7 @@ function skylight(r: {
         }
         // The probes of a room hold its sky and its bounced light as one. Where they
         // hold less than the bare opening would give, something stands before it.
-        vec3 e=texture(bounceColour,cellAt/${vec([nx, ny, nz])}).rgb;
+        vec3 e=bounced(0.,cellAt).rgb;
         e*=e*lift*${grid.bounceScale.toFixed(1)}/${vec(grid.sky)};
         float whole=${through.toFixed(2)}*solid/12.566,held=dot(e,vec3(.2126,.7152,.0722));
         float sees=${through.toFixed(2)}*min(1.,held/max(whole,1e-4));
@@ -227,9 +269,14 @@ function vec(v: number[]) {
 }
 
 export const bounceUniforms = `
-uniform highp sampler3D bounceColour, bounceAxis, skyAxis;
+uniform highp sampler3D bounceVolume;
 uniform vec4 indirectScale;
 uniform vec3 bounceTint;
+// The colour of the bounce with the share of the sky, the way the bounce comes from,
+// and the way the open sky lies, side by side. No part may bleed into the next.
+vec4 bounced(float part,vec3 at){
+  return texture(bounceVolume,vec3((clamp(at.x,.5,${(nx - 0.5).toFixed(1)})+part*${nx.toFixed(1)})/${(nx * 3).toFixed(1)},at.yz/${vec([ny, nz]).replace('vec3', 'vec2')}));
+}
 const vec2 lanternParts[${parts.length}]=vec2[](${parts.map(([x, y]) => `vec2(${x.toFixed(4)},${y.toFixed(4)})`).join(',')});
 `
 // Returns bounced irradiance in rgb and the cosine-weighted share of open
@@ -240,15 +287,21 @@ export const bounceLight = `
 // granted. Some of the blue of the sky goes, and most of the green.
 // Haze scatters the light of the sun itself, so a veiled sky is nearly as warm as the
 // sun and not blue. indirectScale.z says how veiled it is.
+// Measured in A45557S, shade beside a sunlit road is bluer than the light of the sun by
+// a third, so most of the blue stays.
 vec3 plainSky(vec3 c){
   float grey=dot(c,vec3(.2126,.7152,.0722));
-  return mix(mix(c,vec3(grey),.4),grey*vec3(1.07,1.,.9),indirectScale.z);
+  return mix(mix(c,vec3(grey),.15),grey*vec3(1.05,1.,.94),.6*indirectScale.z);
 }
+// 1 in a covered walk or a porch, whose air is that of the street.
+float airy=0.;
 vec3 plainBounce(vec3 c){
-  float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
-  // Out of doors half of its warmth goes as well. As traced, its red is 1.65 times its
-  // blue, and pale walls in shade came out browner than the same walls in the sun.
-  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),max(.75*tinge,.5*(1.-roomAir)));
+  float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.), outside=max(1.-roomAir,airy);
+  // Out of doors most of its warmth goes as well. As traced, its red is 1.65 times its
+  // blue, and pale walls in shade came out browner than the same walls in the sun. Under
+  // a roof the light of the sky is part of it, and it is hardly warm at all.
+  vec3 pale=mix(vec3(1.07,.99,.89),vec3(1.02,1.,.96),airy);
+  return mix(c,dot(c,vec3(.2126,.7152,.0722))*pale,max(.75*tinge,.75*outside));
 }
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
@@ -270,11 +323,10 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   // Rooms hold their faint light, sky included, several times brighter.
   float lift=1.,street=0.;
   vec3 streetAt=cellAt;${rooms}
-  vec3 uvw=cellAt/${vec([nx, ny, nz])};
-  vec4 a=texture(bounceColour,uvw);
+  vec4 a=bounced(0.,cellAt);
   a.rgb*=sqrt(lift);
-  vec3 toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;
-  vec3 open=(texture(skyAxis,uvw).xyz-.50196)*2.;
+  vec3 toward=(bounced(1.,cellAt).xyz-.50196)*4.;
+  vec3 open=(bounced(2.,cellAt).xyz-.50196)*2.;
   // Keep some light on faces turned away from a strongly directional
   // bounce, where two harmonics would ring below zero.
   float side=max(.12,1.+dot(toward,n));
@@ -309,10 +361,9 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   mirrored=mix(.06,0.,roomAir)*(1.-clear)+clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
   vec4 light=vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
   if(street>0.){
-    uvw=streetAt/${vec([nx, ny, nz])};
-    a=texture(bounceColour,uvw);
-    toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;
-    open=(texture(skyAxis,uvw).xyz-.50196)*2.;
+    a=bounced(0.,streetAt);
+    toward=(bounced(1.,streetAt).xyz-.50196)*4.;
+    open=(bounced(2.,streetAt).xyz-.50196)*2.;
     light=mix(light,vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,n)),clamp(a.a+dot(open,n),0.,1.)),street);
   }
   return light;

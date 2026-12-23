@@ -310,7 +310,7 @@ export function blondat(name: string) {
         0x9d9382,
         0.55 * groove(x, y) + 0.3 * ease(0.05, 0, -open(x, y)),
       ),
-    { place: (x, y) => [x, y, -deep], paint: 0xb09a6c },
+    { place: (x, y) => [x, y, -deep], paint: 0xcbb98f },
   )
   // Gold ground, worn and stained. Behind water it is drawn with upright reeds.
   const gold = sheet(
@@ -326,7 +326,7 @@ export function blondat(name: string) {
     (x, y) =>
       name === 'earth'
         ? mix(0xd8c9ac, 0xb8a78a, noise(x * 5 + 2, y * 5))
-        : mix(0xbf9f68, 0x94754a, noise(x * 5 + 2, y * 5)),
+        : mix(0xdcc596, 0xbfa575, noise(x * 5 + 2, y * 5)),
   )
   return fuse(front, gold)
 }

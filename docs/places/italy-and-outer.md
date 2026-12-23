@@ -87,6 +87,8 @@ Code in `src/outer/porteOrsay.ts`, camera in `src/outer/survey.ts`, [evidence](.
 Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and the ranked list of gaps](../../research/atlas/italy.md).
 
 - It stands at x -27.37, z -126.6. The plan, A45536 and A45525 agree. The two views from the river alone would put it 4.5 m further south. Do not move it back to suit them.
+- Its stone is a pale, nearly neutral grey, measured in linear light on A45523S and A47919S. Do not warm the paint in `tones` (`src/italy/parts.ts`) to suit a warm sky. [What still gives it away](../../research/atlas/italy.md).
+- Inferred on the front: the form of the leaves on the marble round the door. The relief on the bronze above it cannot be read and is left plain.
 - Each capital has a lettered drum. ITA and SAC can be read in A47919S; the rest of the words, ITALIA and SACRA, is a guess.
 - The best scans of the front are A47919S and A45523S, in `public/photos/full`. Brasini's drawings and the photographs of Lombardy may only be linked.
 - The entrance hall is in `src/italy/hall.ts`, its light in `src/italy/hallLight.ts`. Sizes were solved from A47910 and the front's plan together. The doors swing open as you come up the steps, and the hall is drawn only then. Walking limits are `hallOpen` in `plan.ts`.

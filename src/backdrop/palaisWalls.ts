@@ -726,7 +726,7 @@ export function walls(m: Mass) {
   }
   const centre = (i: number) => level(i) >= 0 && level(i) < 1
   const oval = (i: number) => level(i) > 30
-  const solid = (i: number) => !atPorch(i) && !atWing(i) && !antinOpen(i - firstAntin) && !curved(i) && !centre(i)
+  const solid = (i: number) => !atPorch(i) && !atWing(i) && !curved(i) && !centre(i) && !antinOpen(i - firstAntin)
   sweep(m, outline, plinth, stone, Finish.stone, (i) => !atPorch(i))
   sweep(m, outline, wall, stone, Finish.stone, solid)
   crown(m, outline, (i) => !atPorch(i))
