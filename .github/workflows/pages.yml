@@ -36,8 +36,8 @@ jobs:
   # Each job makes its own copy of the build and notes its checksum. "passed"
   # compares them with the copy that will be published. A job that passed keeps that
   # checksum under the files it covers, and a later run takes it from there.
-  # walk and test:stale open the built scene, the second one as somebody who
-  # still holds the last release's files.
+  # Nothing here draws the scene: that needs a graphics card, and is checked on the
+  # Mac mini before the merge (npm run check:drawn, see docs/publishing.md).
   check:
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
@@ -49,20 +49,10 @@ jobs:
           - { name: unit-2, run: 'test:half-2' }
           - { name: geometry, run: 'test:geometry' }
           - { name: assets, run: 'check:assets' }
-          - { name: iron-dev, run: 'test:iron-dev' }
-          - { name: iron-built, run: 'test:iron-built' }
           - { name: ready, run: 'check:ready' }
-          - { name: lost-worker, run: 'test:lost-worker' }
-          - { name: walk-1, run: 'check:walk 1' }
-          - { name: walk-2, run: 'check:walk 2' }
-          - { name: walk-3, run: 'check:walk 3' }
-          - { name: walk-4, run: 'check:walk 4' }
-          - { name: walk-5, run: 'check:walk 5' }
-          - { name: stale, run: 'test:stale HEAD^1' }
     name: check (${{ matrix.name }})
     runs-on: ubuntu-latest
-    # Machines differ twofold, and the walks draw in software.
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -105,13 +95,6 @@ jobs:
           name: digest-${{ matrix.name }}
           path: ${{ runner.temp }}/digest-${{ matrix.name }}
           retention-days: 1
-          overwrite: true
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && startsWith(matrix.name, 'walk') && steps.before.outputs.passed != 'true' }}
-        with:
-          name: ${{ matrix.name }}
-          include-hidden-files: true
-          path: .test/walk/*.jpg
           overwrite: true
   # The build that will be published. Kept for two weeks, so that an earlier
   # release can come back without being built again.
@@ -162,8 +145,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/digests"
           grep . *
-          # Fourteen checks and the site.
-          [ "$(ls | wc -l)" = 15 ]
+          # Five checks and the site.
+          [ "$(ls | wc -l)" = 6 ]
           [ "$(cat * | sort -u | wc -l)" = 1 ]
           cp digest-site "$RUNNER_TEMP/digest"
           cd "$GITHUB_WORKSPACE" && echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"

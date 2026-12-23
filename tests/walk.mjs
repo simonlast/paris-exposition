@@ -1,14 +1,14 @@
 import { chromium } from 'playwright'
+import { chrome } from './chrome.mjs'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
 import { frameLog } from './frameLog.mjs'
 
-// The check that every release waits for. It draws in software, so it runs on any
-// machine: open the build, enter, walk, and look at each part of the fair.
-// Pictures go to .test/walk.
-// Opening takes most of the time, so a release runs five parts side by side: 1 is
-// the entrance and the first steps, and the others open a link to their places.
+// Open the build, enter, walk, and look at each part of the fair. A release waits
+// for this, drawn on a graphics card (tools/checkDrawn.mjs). Pictures go to .test/walk.
+// In software opening takes most of the time, so it can run in five parts: 1 is the
+// entrance and the first steps, and the others open a link to their places.
 //   npm run build && npm run check:walk [1, 2, 3, 4 or 5]
 const places = {
   bridge: '#0,0,-40,1.62,180,0,0,-1,explore',
@@ -30,12 +30,7 @@ const share = [
 const out = '.test/walk'
 mkdirSync(out, { recursive: true })
 const server = await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 0 } })
-// On a hosted machine the second flag matters: without it Chrome takes half a
-// minute for each frame, with it a few seconds.
-const browser = await chromium.launch({
-  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
-})
+const browser = await chromium.launch(chrome)
 try {
   // One screenshot takes several frames, and at full size each cost a slow machine up
   // to 200 s. The first part keeps the full size, the others draw a quarter as many
