@@ -22,7 +22,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   card:
-    runs-on: macos-15
+    # Hosted Macs are often short, so ask for three kinds. One answer is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-15, macos-14]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
@@ -42,6 +47,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: pictures
+          name: pictures-${{ matrix.mac }}
           include-hidden-files: true
           path: .test/marquetry
