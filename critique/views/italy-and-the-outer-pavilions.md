@@ -1732,6 +1732,19 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 7. The mast's posts are too thick and smooth like plastic; the photograph's paint is faceted, faded and scuffed
 8. Towers are one even tone, without the beaded sparkle of the crowns
 
+**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. One beige veil lies over plaster, shade and road; the photograph has cool white plaster beside dark, weathered stone
+2. The Grand Palais pediment is as pale as the gates, three times too bright; in the photograph it is dark brown stone
+3. The road is a smeared brown sheet without setts or tram rails
+4. The screens have curls and fans where the photograph has tiers of plain arches
+5. The crowns of the towers are smooth tubes, without the glittering, beaded facets
+6. The mast stands too far right, across the tall pier, and its posts are smooth plastic tubes
+7. The relief figures over the opening are wax, without cut folds
+8. Folding chairs, the wooden barrier by the hedge and the overhanging branch at the right are missing
+
 **Next:** The screens are thin, curled ribbons. The photograph has flat, broad-stemmed arcs.
 
 ## A47993

@@ -476,6 +476,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "flat, folded-paper leaves"
+      },
+      "A47920": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "one beige veil, pediment as pale as the plaster"
       }
     }
   }

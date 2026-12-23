@@ -16926,6 +16926,32 @@
      "Towers are one even tone, without the beaded sparkle of the crowns"
     ],
     "holds": "The screen now has depth and the arch of the palace its carving, in warm light with soft tree shadows; but the skyline of the older version was nearer to the photograph"
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "One beige veil lies over plaster, shade and road; the photograph has cool white plaster beside dark, weathered stone",
+     "The Grand Palais pediment is as pale as the gates, three times too bright; in the photograph it is dark brown stone",
+     "The road is a smeared brown sheet without setts or tram rails",
+     "The screens have curls and fans where the photograph has tiers of plain arches",
+     "The crowns of the towers are smooth tubes, without the glittering, beaded facets",
+     "The mast stands too far right, across the tall pier, and its posts are smooth plastic tubes",
+     "The relief figures over the opening are wax, without cut folds",
+     "Folding chairs, the wooden barrier by the hedge and the overhanging branch at the right are missing"
+    ],
+    "holds": "The airier crowns let the glass roof and the rear pier show, nearer to the photograph than in 29"
    }
   ],
   "pictures": [
