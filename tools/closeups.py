@@ -5,7 +5,7 @@
 """
 from pathlib import Path
 import json, sys
-from PIL import Image
+from PIL import Image, ImageDraw
 
 Image.MAX_IMAGE_PIXELS = None
 gap = 12
@@ -34,6 +34,13 @@ if sys.argv[1] == 'pair':
         photo = scan.resize(scene.size, Image.LANCZOS, box=box)
         photo.save(out / 'parts' / (item['name'] + '.photo.jpg'), quality=92)
         join([photo, scene]).save(out / (item['name'] + '.jpg'), quality=90)
+    outside = out / 'around-outside.jpg'
+    if outside.exists():
+        wide = Image.open(outside).convert('RGB')
+        margin = 0.3 / 1.6
+        w, h = wide.size
+        ImageDraw.Draw(wide).rectangle([margin * w, margin * h, (1 - margin) * w, (1 - margin) * h], outline='yellow', width=2)
+        wide.save(outside, quality=90)
     print(out.name, f'scan {scan.width} x {scan.height}, scan pixels for each drawn one:', *finest)
 else:
     old, new, out, swap = Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5] == '1'
@@ -45,7 +52,7 @@ else:
             print(name, 'is not in both sets, left out')
             continue
         join([Image.open(p).convert('RGB') for p in (photo, *scenes)]).save(out / (name + '.jpg'), quality=90)
-    for walk in sorted(new.glob('walk-*.jpg')):
+    for walk in sorted([*new.glob('walk-*.jpg'), *new.glob('around-*.jpg')]):
         if (old / walk.name).exists():
             join([Image.open(f / walk.name).convert('RGB') for f in (a, b)]).save(out / walk.name, quality=90)
         else:

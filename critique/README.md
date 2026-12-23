@@ -29,7 +29,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 
 ## One round
 
-1. **Draw.** List the details that matter for this photograph in `details.json`: lettering, art, statues, glass, railings, plants, joins and ground, and the main objects to walk up to. Then, with main merged in, `node tools/closeups.mjs .test/rounds/<release> <id>`. It cuts each detail from the largest scan we hold, draws the scene at the same crop in full resolution, and looks at the main objects from walking distance.
+1. **Draw.** List the details that matter for this photograph in `details.json`: lettering, art, statues, glass, railings, plants, joins and ground, and the main objects to walk up to. Then, with main merged in, `node tools/closeups.mjs .test/rounds/<release> <id>`. It cuts each detail from the largest scan we hold, draws the scene at the same crop in full resolution, and looks at the main objects from walking distance. It also looks round: just outside the frame of the photograph, and at the same place from the left, from the right and close up. Simon, 23 December 2026, on a painted frieze that stopped where its photograph stopped: "make sure when you are iterating on comparisons, you also check different perspectives to make sure we're holistically considering the machine and not leaving obvious gaps".
 2. **Criticise.** One fresh agent gets [the critic's brief](critic.md), [what counts](rules.md) and that folder. Check every find yourself against the close-ups, and drop what you cannot see.
 3. **Improve.** The goal is a picture that is accurate and also makes you stop and look. The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
 4. **Judge.** Draw the new version, then `node tools/blind.mjs <old folder> <new folder> <folder>` lays out every close-up as photograph, A and B, in random order. Another fresh agent gets [the judge's brief](judge.md), [what counts](rules.md) and that folder. The key stays out of it, in the file the tool names.
@@ -44,6 +44,7 @@ All of these, after at least three rounds:
 
 - The whole is 1 or less off, and so is beauty.
 - A fresh critic finds nothing large.
+- Nothing is cut off, open, blank or missing from any side or just outside the frame.
 - No close-up or walking view looks plainly fake. One is enough to keep the photograph open.
 
 ## Fresh eyes
