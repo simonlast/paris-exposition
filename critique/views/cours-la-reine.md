@@ -376,39 +376,6 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty
 
 **Next:** The carved panels on the fountain are missing.
 
-## A45539
-
-**Alpes-Maritimes · Fountain in the pergola** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45539.webp" width="300" alt="Photograph A45539"> |  |
-| Outline score |  |
-
-**release 32, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The fountain's niche is an empty slab; the photograph has a seated nude in relief against carved roses, the heart of this picture
-2. The stepped blocks and the wall round the spout are bare, the spout a small wedge; the photograph has carved plants all over them and a large rounded bowl pouring water
-3. The court is four stops too dark; the photograph's paving and fountain blaze in the sun before dark trees
-4. The urn is a shallow scalloped bowl sunk behind the beam; the photograph has a deep urn, fluted between two tall smooth lobes, with plants trailing down both sides
-5. The ring is two long straight beams with a hard corner; the photograph's curves in short pieces, with a gold ornament centred over each pillar
-6. Climbers are a slab of ivy and thin sprigs; in the photograph they wrap the shafts, and a broad leafy bed lies round the bases
-7. The slabs are bevelled cushions over dark gaps with streaks like wood; the photograph has flat, mostly four-sided slabs with grass in the joints
-8. A plank fence and a trunk stand where the photograph has a pale shrub with many stems and darkness behind
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 | fail | fail | shallow swollen bowl, card leaves |
-| 02 | fail | fail | empty niche, bare boxes |
-| 03 | fail | fail | straight beams and a hard corner |
-| 04 | fail | fail | ivy slab, blurred tiles |
-| 05 | fail | fail | bevelled cushions over black gaps |
-| 06 | fail | fail | small chopped leaves, no chestnut fans |
-
-**Next:** The seated woman carved on the pier is left out until she can be copied well.
-
 ## A45563S
 
 **Limoges · Carved pier and basin** · matters 3 of 5
@@ -818,6 +785,51 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 6. The marble woman is a little waxy, with a hard double ridge between the thighs and soft fingers
 
 **Next:** The marble woman is missing.
+
+## A45539
+
+**Alpes-Maritimes · Fountain in the pergola** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45539.webp" width="300" alt="Photograph A45539"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The fountain's niche is an empty slab; the photograph has a seated nude in relief against carved roses, the heart of this picture
+2. The stepped blocks and the wall round the spout are bare, the spout a small wedge; the photograph has carved plants all over them and a large rounded bowl pouring water
+3. The court is four stops too dark; the photograph's paving and fountain blaze in the sun before dark trees
+4. The urn is a shallow scalloped bowl sunk behind the beam; the photograph has a deep urn, fluted between two tall smooth lobes, with plants trailing down both sides
+5. The ring is two long straight beams with a hard corner; the photograph's curves in short pieces, with a gold ornament centred over each pillar
+6. Climbers are a slab of ivy and thin sprigs; in the photograph they wrap the shafts, and a broad leafy bed lies round the bases
+7. The slabs are bevelled cushions over dark gaps with streaks like wood; the photograph has flat, mostly four-sided slabs with grass in the joints
+8. A plank fence and a trunk stand where the photograph has a pale shrub with many stems and darkness behind
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | shallow swollen bowl, card leaves |
+| 02 | fail | fail | empty niche, bare boxes |
+| 03 | fail | fail | straight beams and a hard corner |
+| 04 | fail | fail | ivy slab, blurred tiles |
+| 05 | fail | fail | bevelled cushions over black gaps |
+| 06 | fail | fail | small chopped leaves, no chestnut fans |
+
+**release 34, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The bowl on the pier is buried in flowers. The plate shows a wide fluted stone bowl, clearly, with flowers above and green strands down its sides
+2. The beam is one smooth bent ribbon, where the plate has straight pieces that meet at angles, and closer rafters
+3. The niche is empty. The seated woman is the heart of the picture
+4. The carving round the spout is reduced to parallel drips
+5. The chestnuts are an even green wallpaper, without the dark between the leaves
+6. The paving burns to white cards with wide joints
+7. The climbers stand off the pillars like wires
+
+**Next:** The seated woman carved on the pier is left out until she can be copied well.
 
 ## A45540S
 

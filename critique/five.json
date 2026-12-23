@@ -624,6 +624,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "pale crowns in one mass, then the toy-like hall"
+      },
+      "A45539": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "white card paving"
       }
     }
   }
