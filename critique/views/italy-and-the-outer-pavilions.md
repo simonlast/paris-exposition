@@ -1485,7 +1485,7 @@ layout 2 · shape 2.5 · art 2 · materials 3 · planting 3 · light 1.5 · beau
 | 05 steep roof and gable | fail | fail | extra valley |
 | 06 beds before the wall | fail | fail | thin line of daisies |
 
-**Next:** A black slab stands in the left side of the great window.
+**Next:** The room behind the great window is darker than in the photograph, where cupboard, panelling and rail can be read at a glance.
 
 ## A45702S
 
