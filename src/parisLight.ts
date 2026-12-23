@@ -139,7 +139,7 @@ function exposure(id: string): {
     // edge of a shadow, so the clear afternoon is ours.
     case 'A47066':
     case 'A47087S':
-      return { sun: paris(262, 14.5), haze: 0.35, strength: 3.6, sky: 0.9, environment: 0.75 }
+      return { sun: paris(262, 14.5), haze: 0.5, strength: 3.6, sky: 0.9, environment: 0.75 }
     case 'A47088S':
       return { sun: paris(264, 11), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     // Its west side in September, under high white clouds.
