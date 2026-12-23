@@ -19671,6 +19671,32 @@
       "worst": "Steps and basins missing"
      }
     ]
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Terrace, steps and rim of the basin are burnt to a flat white beside near-black hedges",
+     "The bronzes are missing from every niche, and the niches are shallower than before",
+     "The shade is a neutral grey, and the warm tone of the photograph is lost",
+     "The scales of the pillar are thin, stamped arcs, and its dome and supports are faceted",
+     "The hedge has large, glossy leaves",
+     "The lozenges round the niches are too bold and regular",
+     "The plaster of the roof is over-clean, and the ends of its beams stick out",
+     "The near jar stands too far to the right"
+    ],
+    "holds": "The steps, the rim of the basin, the coffered roof, the pillar with its dome and scales, and the closed hedge in front"
    }
   ],
   "pictures": [

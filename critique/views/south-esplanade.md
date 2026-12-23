@@ -1925,38 +1925,6 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · be
 
 **Next:** The picture is overexposed. The parapet and the path are burnt white, two to three times as bright as the cream stone and the tan path of the photograph.
 
-## A46172S
-
-**Cour des Métiers · South-west corner** · matters 3 of 5
-
-| Photograph | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46172S.webp" width="300" alt="Photograph A46172S"> | <img src="../../critique/pictures/A46172S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46172S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46172S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46172S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 53 | 57 | 57 |  |
-
-**release 20, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The ceiling on the right is bare grey vaulting with round pipes. The photograph has flat coffers with stepped mouldings, crossing beams and an ornamental band by the wall.
-2. The long flight of shallow steps in the right foreground is gone, with its slabs and angular stone basins; a blank beige floor takes its place.
-3. The near fountain is a plain post with a lumpy boulder on it. The photograph shows a carved dark capital, interlaced carving on the rim and the shaft, and a smooth dome with a turned finial.
-4. The niche bronzes are waxy and stand in other poses. In the photograph the middle one is hunched with hands to its chest, the left one is compact and draped, and the one under the roof bows over a tall support.
-5. The front hedge is cut into two bright boxes with a gap. In the photograph it is one dark, dense, loose mass.
-6. The left painting is blurred with smeared faces beside a sharp border, and a pale pier splits the dark opening next to it.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 paintings under the roof | fail | fail | Black silhouette holding a box for a statue |
-| 02 figures between the paintings | fail | fail | Three waxy bronzes in the wrong poses |
-| 03 left painting and door | fail | fail | Smeared faces beside a sharp border |
-| 04 coffered roof | fail | fail | Bare vaults and pipes instead of coffers |
-| 05 striped jar and beds | fail | fail | Neon confetti for border plants |
-| 06 fountain pillar | fail | fail | Carved capital missing |
-| 07 hedge and paving | fail | fail | Steps and basins missing |
-
-**Next:** The bronzes of craftsmen in the niches are missing. Ours had been made up and were taken out.
-
 ## A46179S
 
 **Les Jardins · Painting in the court walk** · matters 3 of 5
@@ -3114,6 +3082,51 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 6. The panels in the fence posts look like cobbles, and the shop fronts repeat one bay
 
 **Next:** The hands of the seated man at the right and the faces of the pair behind him are hard to read.
+
+## A46172S
+
+**Cour des Métiers · South-west corner** · matters 3 of 5
+
+| Photograph | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46172S.webp" width="300" alt="Photograph A46172S"> | <img src="../../critique/pictures/A46172S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46172S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46172S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46172S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 53 | 57 | 57 |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The ceiling on the right is bare grey vaulting with round pipes. The photograph has flat coffers with stepped mouldings, crossing beams and an ornamental band by the wall.
+2. The long flight of shallow steps in the right foreground is gone, with its slabs and angular stone basins; a blank beige floor takes its place.
+3. The near fountain is a plain post with a lumpy boulder on it. The photograph shows a carved dark capital, interlaced carving on the rim and the shaft, and a smooth dome with a turned finial.
+4. The niche bronzes are waxy and stand in other poses. In the photograph the middle one is hunched with hands to its chest, the left one is compact and draped, and the one under the roof bows over a tall support.
+5. The front hedge is cut into two bright boxes with a gap. In the photograph it is one dark, dense, loose mass.
+6. The left painting is blurred with smeared faces beside a sharp border, and a pale pier splits the dark opening next to it.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 paintings under the roof | fail | fail | Black silhouette holding a box for a statue |
+| 02 figures between the paintings | fail | fail | Three waxy bronzes in the wrong poses |
+| 03 left painting and door | fail | fail | Smeared faces beside a sharp border |
+| 04 coffered roof | fail | fail | Bare vaults and pipes instead of coffers |
+| 05 striped jar and beds | fail | fail | Neon confetti for border plants |
+| 06 fountain pillar | fail | fail | Carved capital missing |
+| 07 hedge and paving | fail | fail | Steps and basins missing |
+
+**release 39, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Terrace, steps and rim of the basin are burnt to a flat white beside near-black hedges
+2. The bronzes are missing from every niche, and the niches are shallower than before
+3. The shade is a neutral grey, and the warm tone of the photograph is lost
+4. The scales of the pillar are thin, stamped arcs, and its dome and supports are faceted
+5. The hedge has large, glossy leaves
+6. The lozenges round the niches are too bold and regular
+7. The plaster of the roof is over-clean, and the ends of its beams stick out
+8. The near jar stands too far to the right
+
+**Next:** Terrace, steps and the rim of the basin are burnt to a flat white beside near-black hedges.
 
 ## A46182S
 

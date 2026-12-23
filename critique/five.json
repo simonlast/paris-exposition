@@ -1324,6 +1324,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "burnt white parapet and path"
+      },
+      "A46172S": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "bleached paving and empty niches"
       }
     }
   }
