@@ -51,7 +51,7 @@ const forms = [
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
   // A chestnut of the closed avenue behind the garden of the birds (A45409S).
-  { seed: 63, fine: 0.84, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 92 } },
+  { seed: 63, fine: 1.02, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 92 } },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -992,7 +992,7 @@ function heads(live, rnd, { wide, middle, base, candles = 0 }) {
   const kept = [], index = new Map([[-1, -1]])
   live.forEach((n, i) => {
     if (!index.has(n.parent)) return
-    if (i > 9 && (n.r < 0.018 || Math.hypot(n.at[0], n.at[2]) > wide - (candles ? 2.2 : 1.1) || n.at[1] > top - 1)) return
+    if (i > 9 && (n.r < 0.018 || Math.hypot(n.at[0], n.at[2]) > wide - (candles ? 2.2 : 1.1) || n.at[1] > top - (candles ? 2.6 : 1))) return
     index.set(i, kept.length)
     kept.push({ ...n, parent: index.get(n.parent), tip: 0 })
   })
@@ -1021,7 +1021,7 @@ function heads(live, rnd, { wide, middle, base, candles = 0 }) {
     return found
   }
   balls.forEach(({ c, r }, b) => {
-    const heart = reach(nearest(c, 9, limbs), c, 0.034, 0.02, 5, 0.06)
+    const heart = reach(nearest(c, 9, limbs), c, candles ? 0.022 : 0.034, candles ? 0.014 : 0.02, 5, 0.06)
     const first = live.length
     for (let i = 0; i < 13; i++) {
       const y = 1 - (2 * i + 1) / 13, s = Math.sqrt(1 - y * y), a = i * 2.39996 + b

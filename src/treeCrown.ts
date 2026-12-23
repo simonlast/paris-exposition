@@ -700,6 +700,7 @@ const head = `
 uniform float summerTime;
 uniform vec3 solarDirection;
 uniform vec4 crown;
+uniform float droop;
 varying vec4 vLeaf;
 varying vec3 vCrown;
 varying float vBeam;
@@ -759,7 +760,7 @@ const startNormal = `
     // each blade, or the leaves of a narrow crown hang like those of a willow.
     vec3 girths=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     vec3 even=pow(girths.x*girths.y*girths.z,1./3.)/girths;
-    vec3 objectNormal=frame*normal/even;
+    vec3 objectNormal=normalize(frame*(normal*vec3(droop,droop,1.))/even);
   #else
     vec3 objectNormal=normal;
   #endif
@@ -782,7 +783,7 @@ const begin = `
     // turned a little on its stalk.
     float poise=fract(rank*631.7), turn3=.9*(fract(rank*379.3)-.5);
     if(leaf.y<1.5) {
-      blade3.z*=mix(.3,1.2,poise);
+      blade3.z*=mix(.3,1.2,poise)*droop;
       blade3.xz=mat2(cos(turn3),sin(turn3),-sin(turn3),cos(turn3))*blade3.xz;
     }
     if(summerTime>0.){
@@ -979,7 +980,8 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     shader.uniforms.summerTime = clock
     shader.uniforms.crown = { value: crown }
     shader.uniforms.fixedRoundness = { value: round }
-    shader.uniforms.evergreen = { value: crown.w }
+    shader.uniforms.evergreen = { value: Math.max(0, crown.w) }
+    shader.uniforms.droop = { value: crown.w < 0 ? 1 + crown.w : 1 }
     shader.uniforms.veins = { value: Number(pull?.veins ?? false) }
     if (pull) {
       shader.uniforms.blades = { value: pull.map }
@@ -1054,14 +1056,16 @@ export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 
 const leafy = (form: number) => speciesOf(form) < 2 || speciesOf(form) === 4
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1, 0]
-const clippedCone = 6
+const clippedCone = 6,
+  tuftedChestnut = 20
 const crownOf = (tree: Tree, form: number) =>
   new T.Vector4(
     0.5 * (tree.top + tree.base),
     tree.radius,
     0.5 * (tree.top - tree.base),
-    // The clipped cones are evergreens with broad leaves.
-    form === clippedCone ? 1 : darkness[speciesOf(form)],
+    // The clipped cones are evergreens with broad leaves. Below nought: how much flatter than
+    // usual the leaves spread, as the level tiers of the tufted chestnuts do (A45409S).
+    form === clippedCone ? 1 : form === tuftedChestnut ? -0.45 : darkness[speciesOf(form)],
   )
 
 // The same buffers with room for attributes of another set of instances.

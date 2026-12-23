@@ -8,6 +8,15 @@
 - The elm of the bird garden has seven small leaves on a hanging twig instead of single large ones.
 - Trunks go into the ground almost straight in A46128S, A46192S and A73815X, so their feet flare less.
 
+- The garden of the birds (A45409S). The elm at the left is thinned twig by twig until each part of
+  the picture is as closed as in the photograph (`cover` in `tools/plants/hangingElm.mjs`).
+- The avenue behind it has a new form, a narrow chestnut of upright tufts (`tufted`, form 20). Its
+  heights follow the skyline of the photograph.
+- Leaves of that form spread flatter (`droop` in `src/treeCrown.ts`). Every other chestnut leaf hangs
+  like a half-closed umbrella, and from the side that hid the level tiers of a tuft.
+- Drawing only these trees through the camera of the photograph, each leaf as dark as the sky it
+  sees, takes 30 seconds and shows whether the shape is right before any light is.
+
 ## Did not work
 
 - Eleven regular leaflets on the elm's twig: it looked like a fern.
