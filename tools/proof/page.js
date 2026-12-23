@@ -362,6 +362,37 @@ window.proof = {
       triangles: window.meter.triangles,
     }
   },
+  // What the card spends on each kind of pass in a usual frame, where it can tell.
+  async passes({ frames }) {
+    if (!window.proofPasses) return
+    const all = []
+    for (const view of frames) {
+      const passes = await window.proofPasses(async () => {
+        draw(view, (window.proofClock += 33))
+        await finished()
+      })
+      if (!passes) return
+      const kinds = new Map()
+      for (const p of passes) {
+        const k = kinds.get(p.name) ?? { times: 0, draws: 0, own: 0, long: 0 }
+        kinds.set(p.name, k)
+        k.times++
+        for (const n of ['draws', 'own', 'long']) k[n] += p[n]
+      }
+      all.push(kinds)
+      await next()
+    }
+    const names = new Set(all.flatMap((kinds) => [...kinds.keys()]))
+    // The mean, as some passes come only now and then.
+    const mid = (name, n) => mean(all.map((kinds) => kinds.get(name)?.[n] ?? 0))
+    return [...names].map((name) => ({
+      name,
+      times: +mid(name, 'times').toFixed(1),
+      draws: Math.round(mid(name, 'draws')),
+      own: mid(name, 'own'),
+      long: mid(name, 'long'),
+    }))
+  },
   // A few frames from a place, so that it asks for what it needs.
   async visit(view) {
     for (let i = 0; i < (window.proofQuiet === 0 ? 1 : 3); i++) {

@@ -42,6 +42,7 @@ import {
 import { compare, ledger, median, slowest } from './proof/measure.js'
 import { patch } from './proof/patch.mjs'
 import { installCosts } from './proof/cost.js'
+import { installPasses } from './proof/passes.js'
 import { installPipelines } from './perfPipelines.js'
 
 const args = process.argv.slice(2)
@@ -140,6 +141,8 @@ const launch = () =>
         ? ['--use-angle=metal', '--ignore-gpu-blocklist']
         : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']),
       '--enable-unsafe-webgpu',
+      // Exact times of the card's passes.
+      ...(mode === 'profile' ? ['--enable-webgpu-developer-features'] : []),
       ...(gpu ? [] : ['--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader']),
     ],
   })
@@ -180,6 +183,7 @@ function prepare({ flags, finer, soft }) {
     const [name, start] = open.pop() ?? []
     if (name) window.proofStages[name] ??= performance.now() - start
   }
+  window.proofStage = () => open.at(-1)?.[0]
   if (!window.GPUAdapter) return
   // Without a real card Chrome cannot show on a page what WebGPU draws, and falls over.
   // Give such a version a picture of its own to draw into, which page.js reads back.
@@ -291,6 +295,7 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
   }
   await page.addInitScript(installMeter)
   await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer, soft: !gpu })
+  if (mode === 'profile') await page.addInitScript(installPasses)
   if (mode === 'cost') {
     if (together) await page.addInitScript(() => (window.renderProbe.plain = false))
     await page.addInitScript(installPipelines)
@@ -859,6 +864,9 @@ async function profile() {
         await session.send('Profiler.start')
         const timed = await page.evaluate((o) => window.proof.time(o), { frames, lead: 1 })
         const { profile } = await session.send('Profiler.stop')
+        const passes = await page.evaluate((o) => window.proof.passes(o), {
+          frames: frames.slice(0, 15),
+        })
         await page.evaluate((q) => (window.proofQuiet = q), quiet)
         // `time` draws the frames once each, and up to fourteen again in a row.
         const drawn = 1 + n + Math.min(14, n)
@@ -870,7 +878,7 @@ async function profile() {
         const own = median(timed.own),
           whole = median(timed.all)
         const some = list.filter((f) => f.total > 0.05)
-        report.profile[`${side.side} ${name}`] = { own, whole, busy, list: some }
+        report.profile[`${side.side} ${name}`] = { own, whole, busy, passes, list: some }
         say(side.side, name, whole.toFixed(1), 'ms, own code', own.toFixed(1))
         const row = (f) => `| ${f.name} | ${f.where} | ${f.self.toFixed(2)} | ${f.total.toFixed(2)} |`
         const head = ['| Function | Where | Itself | With what it calls |', '|---|---|---:|---:|']
@@ -893,6 +901,22 @@ async function profile() {
             .toSorted((a, b) => b.total - a.total)
             .slice(0, 30)
             .map(row),
+          ...(passes
+            ? [
+                '',
+                `The card worked for ${passes.reduce((sum, p) => sum + p.own, 0).toFixed(1)} ms. By pass:`,
+                '',
+                '| Pass | Times | Draws | Its own ms | From begin to end |',
+                '|---|---:|---:|---:|---:|',
+                ...passes
+                  .toSorted((a, b) => b.own - a.own)
+                  .slice(0, 24)
+                  .map(
+                    (p) =>
+                      `| ${p.name} | ${p.times} | ${p.draws} | ${p.own.toFixed(2)} | ${p.long.toFixed(2)} |`,
+                  ),
+              ]
+            : []),
           '',
           `Until everything was there, our code was busy for ${busy.toFixed(1)} s. The most of it, in s:`,
           '',
