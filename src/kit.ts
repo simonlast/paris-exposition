@@ -128,6 +128,10 @@ const lacquered = new T.MeshStandardMaterial({ roughness: 0.13, metalness: 0.88,
 // For the light bake it lets about half of the day through.
 const paintedLight = new T.MeshBasicMaterial({ vertexColors: true })
 paintedLight.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
+// 'lit both' is a net that shows on the street as well as in its room.
+const paintedNet = paintedLight.clone()
+paintedNet.side = T.DoubleSide
+paintedNet.userData = paintedLight.userData
 const paintedLoft = paintedLight.clone()
 paintedLoft.color.setScalar(loftLight)
 paintedLoft.userData = paintedLight.userData
@@ -497,7 +501,7 @@ export function flush(scene: T.Scene, ground: T.Material) {
                         ? paintedJoints
                         : shape.name === 'lit ceiling'
                           ? paintedLoft
-                          : ['lit net', 'lit high net'].includes(shape.name)
+                          : ['lit net', 'lit high net', 'lit both'].includes(shape.name)
                             ? paintedNet
                             : shape.name === 'lit crystal'
                               ? paintedLustre
