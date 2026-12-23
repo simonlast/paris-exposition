@@ -293,61 +293,74 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
   }
 }
 
-/** The vertices and corners of a piece. */
+/** The vertices and corners of a piece, one behind the other in one buffer of whole texels. */
 export type Piece = { corner: Uint16Array<ArrayBuffer>; rows: Uint8Array<ArrayBuffer> }
 
 /**
- * One piece. `body` begins at byte `skip` of the whole, and `simpler` has the pieces that
- * the step which replaces it leaves, in their order. The simplest pieces need none.
+ * One piece. `body` begins at byte `skip` of the whole, and `simpler` has the vertices of
+ * all pieces that the step which replaces it leaves (`together`). The simplest need none.
  */
 export function readPiece(
   { at, count, vertices, stride, grains }: Pieces,
   i: number,
   body: Uint8Array,
   skip = 0,
-  simpler: Piece[] = [],
+  simpler?: Uint32Array,
 ): Piece {
   const from = at[i] - skip
   const view = new DataView(body.buffer, body.byteOffset + from, 8)
   const n = vertices[i]
   let to = from + 8
   const take = (length: number) => body.subarray(to, (to += length))
-  const corner = new Uint16Array(count[i])
+  const buffer = new ArrayBuffer(16 * Math.ceil((n * stride + 2 * count[i]) / 16))
+  const rows = new Uint8Array(buffer, 0, n * stride)
+  const corner = new Uint16Array(buffer, n * stride, count[i])
   MeshoptDecoder.decodeIndexBuffer(
-    new Uint8Array(corner.buffer),
+    new Uint8Array(buffer, n * stride, 2 * count[i]),
     count[i],
     2,
     take(view.getUint32(0, true)),
   )
-  const flags = simpler.length ? take(Math.ceil(n / 8)) : undefined
+  const flags = simpler?.length ? take(Math.ceil(n / 8)) : undefined
   let links = 0
   for (let k = 0; flags && k < n; k++) links += (flags[k >> 3] >> (k & 7)) & 1
   const link = new Uint32Array(links)
   const packed = take(view.getUint32(4, true))
   if (links) MeshoptDecoder.decodeIndexSequence(new Uint8Array(link.buffer), links, 4, packed)
-  const rows = new Uint8Array(n * stride)
   const own = links ? new Uint8Array((n - links) * stride) : rows
   if (n > links)
     MeshoptDecoder.decodeVertexBuffer(own, n - links, stride, body.subarray(to, at[i + 1] - skip))
   back(own, stride, grains)
   if (!links) return { corner, rows }
-  const lists = simpler.map(({ rows }) => new Uint32Array(rows.buffer)),
-    out = new Uint32Array(rows.buffer),
+  // Its vertices keep their order, so those of its own and the others take turns.
+  const out = new Uint32Array(buffer),
     mine = new Uint32Array(own.buffer)
   const wide = stride / 4
-  // Its vertices keep their order, so those of its own and the others take turns.
-  for (let k = 0, a = 0, b = 0; k < n; k++) {
-    let list = mine,
-      v = a
-    if ((flags![k >> 3] >> (k & 7)) & 1) {
-      v = link[b++]
-      let which = 0
-      while (v * wide >= lists[which].length) v -= lists[which++].length / wide
-      list = lists[which]
-    } else a++
-    for (let w = 0; w < wide; w++) out[k * wide + w] = list[v * wide + w]
+  for (let k = 0, a = 0, b = 0, to = 0; k < n; k++) {
+    const other = (flags![k >> 3] >> (k & 7)) & 1
+    const list = other ? simpler! : mine
+    let v = other ? link[b++] * wide : a
+    if (!other) a += wide
+    // Four words at a time, as a vertex is made of whole texels.
+    for (const end = to + wide; to < end; to += 4, v += 4) {
+      out[to] = list[v]
+      out[to + 1] = list[v + 1]
+      out[to + 2] = list[v + 2]
+      out[to + 3] = list[v + 3]
+    }
   }
   return { corner, rows }
+}
+
+/** The vertices of some pieces, one after the other. */
+export function together(pieces: Piece[]) {
+  const all = new Uint8Array(pieces.reduce((sum, { rows }) => sum + rows.length, 0))
+  let to = 0
+  for (const { rows } of pieces) {
+    all.set(rows, to)
+    to += rows.length
+  }
+  return new Uint32Array(all.buffer)
 }
 
 type Soon<V> = V | Promise<V>
@@ -368,7 +381,7 @@ export function reader(room = 64e6) {
     const one = kept.get(name)
     if (!one || one.size) return
     one.list = list
-    for (const { corner, rows } of list) one.size += corner.byteLength + rows.byteLength
+    for (const { rows } of list) one.size += rows.buffer.byteLength
     used += one.size
     for (const [other, { size }] of kept) {
       if (used <= room) break
@@ -403,10 +416,12 @@ export function reader(room = 64e6) {
       const under = [...new Set(simpler.map((i) => taker[i]))]
       const list = then(all([bytes(at[from], at[to]), ...under.map(read)] as Soon<unknown>[]), (got) => {
         const [body, ...lists] = got as [Uint8Array, ...Piece[][]]
-        const stand = simpler.map((i) => {
-          const t = taker[i]
-          return lists[under.indexOf(t)][i - (t < 0 ? 0 : begin[t])]
-        })
+        const stand = together(
+          simpler.map((i) => {
+            const t = taker[i]
+            return lists[under.indexOf(t)][i - (t < 0 ? 0 : begin[t])]
+          }),
+        )
         const list = Array.from({ length: to - from }, (_, k) =>
           readPiece(pieces, from + k, body, at[from], stand),
         )

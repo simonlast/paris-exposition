@@ -1,5 +1,6 @@
-import { readPieces } from './file.ts'
+import { readPieces, type Piece } from './file.ts'
 import type { Job, Packed } from './shape.ts'
+import type { Source } from './store.ts'
 
 // Shapes that were cut when the site was built (tools/library.mjs). A page finds them by
 // what is in them, so nothing that makes shapes has to know about it. The heads and the
@@ -172,7 +173,7 @@ export function writeLibrary(entries: Entry[], most = 2 ** 20) {
 /** `keep` is how many bytes of files stay in memory for the next piece. */
 export async function openLibrary(
   fetched: (file: number) => Promise<Uint8Array<ArrayBuffer>>,
-  keep = 96e6,
+  { keep = 96e6, reads }: { keep?: number; reads?: Reads } = {},
 ) {
   const files = new Map<number, { bytes: Promise<Uint8Array<ArrayBuffer>>; size: number }>()
   const file = (i: number) => {
@@ -209,11 +210,15 @@ export async function openLibrary(
     /** Whether it knows this shape, if only that it stays whole. */
     has: (mark: Mark) => !!closest(shapes, mark),
     /** The pieces of a shape, unless it is unknown or stays whole. */
-    find(mark: Mark): Pick<Required<Packed>, 'head' | 'source'> | undefined {
-      const [start, long, ...parts] = closest(shapes, mark) ?? []
-      if (!long) return
+    find(mark: Mark) {
+      const where = closest(shapes, mark)
+      return where?.length ? this.at(where) : undefined
+    },
+    /** The same from where it lies, as the index has it. */
+    at(where: number[]): { head: Uint32Array<ArrayBuffer>; source: Source } {
+      const [start, long, ...parts] = where
       const head = new Uint32Array(begin.slice(skip + start, skip + start + 4 * long).buffer)
-      const source = async (from: number, to: number) => {
+      const source: Source = async (from, to) => {
         const out = new Uint8Array(to - from)
         const wanted: Promise<unknown>[] = []
         for (let i = 0, at = 0; i < parts.length && at < to; i += 3) {
@@ -230,7 +235,10 @@ export async function openLibrary(
         await Promise.all(wanted)
         return out
       }
+      if (reads) source.steps = reads(where)
       return { head, source }
     },
   }
 }
+/** Reads the steps of the shape that lies there. */
+export type Reads = (where: number[]) => (step: number) => Promise<Piece[]>
