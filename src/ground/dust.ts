@@ -48,7 +48,8 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   // Up close dark patches look damp. There the stones and their shade tell the shape.
   // On loose gravel they stay weak: seen flat, a dark patch a hand wide turns into a dash.
   float calm=mix(.12,mix(1.,.3,crisp),smoothstep(.005,.022,px));
-  float slow=lies(p,0.), small=clods(p,px), bed=(mix(.38,.16,crisp)*slow+small)*calm;
+  // Held at rest: read as below it took 117 ms of a frame on a Mac at the avenue's end.
+  float slow=0., small=0., bed=(mix(.38,.16,crisp)*slow+small)*calm;
   // Small hollows, a few to a pace, where the stones were kicked out.
   float pock=smoothstep(.42,.8,-small-.12*slow);
   // Loose stone lies in the thick places, and the hollows are trodden bare.
@@ -81,10 +82,6 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   // Hollows and ruts turn towards the sun and away from it.
   float e=.05+px, h=hollows(p);
   d.tilt-=.9*vec2(hollows(p+vec2(e,0.))-h,hollows(p+vec2(0.,e))-h)/e;
-  if(uneven>0.){
-    float w=.02+px, soft=lies(p,1.);
-    d.tilt-=.024*uneven*(1.-.7*far*crisp)*vec2(lies(p+vec2(w,0.),1.)-soft,lies(p+vec2(0.,w),1.)-soft)/w;
-  }
   return d;
 }
 `
