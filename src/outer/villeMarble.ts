@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { grow } from '../bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { heap } from '../flowerBeds.ts'
+import { heap, cageField, cageSquare } from '../flowerBeds.ts'
 import { cone, dice, grassPlot, hedge } from '../gardens.ts'
 import { brick, kerb, parterre, portico, pot, strip } from './villePlan.ts'
 
@@ -293,32 +293,27 @@ function tub(f: Form) {
   f.lathe(0, 0, [[1.06, 0.46], [1.09, 0]], 24)
 }
 
-// Planting of the garden: daisies round the cages over dark red leaves, a border in red and
+// Planting of the garden: beds closed with leaves round the cages, a border in red and
 // silver, a strip of lawn and a hedge. Colours as the two plates have them.
 const wine = [0x7c3d38, 0x8a4a40, 0x6d3533]
 export function villeMarbleGarden() {
   const { cages, z, left, right, back, front } = parterre
   for (const [k, x] of cages.entries()) {
-    const r = dice(x, 3)
-    // A loose ring of tall white daisies, thicker at the corners.
-    grow('daisy', Array.from({ length: 46 }, (_, i) => {
-      const a = (i / 46) * 2 * Math.PI + 0.1 * r()
-      const q = (0.66 + 0.2 * r()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.7
-      return { x: x + q * Math.cos(a), y: 0.09, z: z + q * Math.sin(a), size: 0.8 + 0.25 * r(), height: 0.6 + 0.25 * r(), turn: 6.3 * r() }
-    }))
-    const dark: Parameters<typeof grow>[1] = []
-    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) if (Math.max(Math.abs(i), Math.abs(j)) > 3 || r() < 0.3) dark.push({ x: x + 0.21 * i + 0.08 * (r() - 0.5), y: 0.09, z: z + 0.21 * j + 0.08 * (r() - 0.5), size: 0.62 + 0.2 * r(), height: 0.5 + 0.2 * r(), turn: 6.3 * r() })
-    grow('claret', dark)
-    // The four fields between a square and the next change from red to green and gold.
+    cageSquare(x, z, square - 0.08)
+    // The four fields between a square and the next change from bronze to green and gold.
     const next = k < 4 ? (x + cages[k + 1]) / 2 : inner.right
     const last = k ? (x + cages[k - 1]) / 2 : inner.left
     for (const [e, from, to] of [[-1, last, x], [1, x, next]] as const)
       for (const s of [-1, 1]) {
         const [a, b] = s < 0 ? [inner.back, z - square] : [z + square, inner.front]
-        const red = (k + (e > 0 ? 1 : 0) + (s > 0 ? 1 : 0)) % 2 === 0
-        heap(red ? 'bloodleaf' : 'lowLeaves', (from + to) / 2, (a + b) / 2, to - from - 0.16, b - a - 0.16, { y: 0.09, tall: red ? 0.55 : 0.8, step: 0.17, dome: 0.1, power: 12, lean: 0.2 })
-        if (!red) heap('marigold', (from + to) / 2, (a + b) / 2, to - from - 0.3, b - a - 0.2, { y: 0.09, tall: 0.62, step: 0.34, dome: 0, power: 12, lean: 0.2, colours: [0xd9a63c, 0xe2b95a] })
+        const bronze = (k + (e > 0 ? 1 : 0) + (s > 0 ? 1 : 0)) % 2 === 0
+        // A kerb stands on the side of the cage. On the other side the next field follows.
+        const [l, r] = [from + (e > 0 ? 0.12 : -0.02), to - (e > 0 ? -0.02 : 0.12)]
+        cageField((l + r) / 2, (a + b) / 2, r - l, b - a - 0.24, bronze)
       }
+    // Beside the squares the fields go on to the middle kerb.
+    for (const [from, to] of [[last - 0.1, x - square], [x + square, next + 0.1]])
+      if (to - from > 0.2) for (const s of [-1, 1]) cageField((from + to) / 2, z + s * 0.5 * square, to - from - 0.24, square - 0.2, (k + (s > 0 ? 1 : 0) + (from > x ? 1 : 0)) % 2 === 0)
   }
   // Small plants between the outer kerb and the flags.
   for (const zz of [back + 0.17, front - 0.17]) heap('edging', (left + right) / 2, zz, right - left - 0.2, 0.2, { y: 0.03, tall: 0.42, size: 0.6, step: 0.19, dome: 0.05, power: 20, lean: 0.2 })

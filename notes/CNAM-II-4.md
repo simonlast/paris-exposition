@@ -28,7 +28,8 @@ Cornices, lantern posts and grilles look nearly black on this plate, which did n
 
 ## What still differs
 
-- Rows of folding chairs stand before the hedge in the photograph.
+- Crooked rows of folding chairs stand before the hedge in the photograph.
+- The hedge runs right across the front there. Ours keeps to the corner, because [[A47152S]] of October shows the steps open.
 - The kerb is paler there than here.
 
 ## Must not be lost

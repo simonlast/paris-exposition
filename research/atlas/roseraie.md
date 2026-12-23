@@ -10,6 +10,7 @@ Plot 88, G 88 on plate VII, between the post office and Spain. By the architect 
 | Notice [00159272](https://pop.culture.gouv.fr/notice/memoire/00159272), link only | The same porch from the west, over the rose bed, with Spain behind |
 | [A46206S](https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A46206S.jpg) and A46207S, 7 September 1925 | The north side and the west end of the porch in colour, and the left end of the west panel. The best view of how it is made |
 | Vertical air photograph, 24 May 1925 | One white roof of 2 by 4 m at the east way, and no second one |
+| [Plate XCIV](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/285/100/314/67/289) of the report's volume on gardens, link only | The porch from the avenue, larger: the lion and name in mosaic, a chequered frame, and the roses over the low wall |
 | Plate VII of the report, measuring only | Walls, ways, benches, beds, grass, two trees |
 
 ## How it was measured
@@ -39,9 +40,6 @@ The plan draws two porches, over the north and the south way. The photographs an
 ## Inferred
 
 - The colours of the east side, of the low walls and of the plants. The west end, the north side and the west panel are known from A46206S.
-- The words under "ROSERAIE", which can hardly be read. On the west panel only the first letters show, an R above and an L and a U below, so it repeats the name. The notice calls the garden "Roseraie luxembourgeoise".
+- The words under "ROSERAIE" on the side of the garden, where only an L and a U show. Plate XCIV of the report's volume on gardens has LUXEMBOURGEOISE in the same place on the side of the avenue.
+- The red of the lion, its head and its raised paw, which follow the arms of Luxembourg. The rest is traced from plate XCIV.
 - The posts where the walls end, the make of the benches, and the west walls, which go on like the east ones.
-
-## Left out
-
-- The lion of Luxembourg over the name. Only a small link-only copy shows it, so the panel has plain mosaic there. A fresh critic missed it at once. It needs a photograph we can work from.
