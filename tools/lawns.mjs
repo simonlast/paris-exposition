@@ -18,7 +18,7 @@ try {
   const mod = (name) => server.ssrLoadModule('/src/' + name + '.ts')
   const { scene, beds } = await assemble(mod)
   const map = await bakeLawns(scene, beds, mod)
-  const solid = await bakeSolids(scene, mod)
+  const solid = await bakeSolids(scene, beds, mod)
   await writeFile(new URL('../src/lawns.json', import.meta.url), map.text)
   await writeFile(new URL('../src/solids.json', import.meta.url), solid.text)
   const area = (n) => Math.round(n * cell * cell) + ' m²'

@@ -59,7 +59,7 @@ try {
   assert.ok(apart < 10, `${apart.toFixed()} m² of lawn changed. Run node tools/lawns.mjs`)
   // The same for solid things off the grass.
   const solids = new URL('../src/solids.json', import.meta.url)
-  const solid = await bakeSolids(full, mod)
+  const solid = await bakeSolids(full, beds, mod)
   const known = write ? solid.text : await readFile(solids, 'utf8')
   const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
   assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
