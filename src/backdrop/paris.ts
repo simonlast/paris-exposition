@@ -5,6 +5,7 @@ import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
 import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
+import { replaced } from './trocadero.ts'
 import { aside, changed, gone, ordinary, streets } from './streetRow.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
@@ -72,6 +73,8 @@ export function buildCity(data: ArrayBuffer): Built {
   // Put back the heights of 1925 where a photograph shows them.
   const plots = today.flatMap((p) => {
     const { x, z } = p.rings[0]
+    const mean = (v: ArrayLike<number>) => Array.from(v).reduce((a, b) => a + b, 0) / v.length
+    if (replaced(mean(x), mean(z))) return []
     const other = changed.find(
       ({ at, to }) =>
         p.detailed &&

@@ -31,6 +31,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 
 1. **Draw.** List the details that matter for this photograph in `details.json`: lettering, art, statues, glass, railings, plants, joins and ground, and the main objects to walk up to. Then, with main merged in, `node tools/closeups.mjs .test/rounds/<release> <id>`. It cuts each detail from the largest scan we hold, draws the scene at the same crop in full resolution, and looks at the main objects from walking distance.
 2. **Criticise.** One fresh agent gets [the critic's brief](critic.md), [what counts](rules.md) and that folder. Check every find yourself against the close-ups, and drop what you cannot see.
+   Then look at the same things [from every side](../docs/README.md#from-every-side): add `--around`. A gap found there counts like one found in the photograph.
 3. **Improve.** The goal is a picture that is accurate and also makes you stop and look. The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
 4. **Judge.** Draw the new version, then `node tools/blind.mjs <old folder> <new folder> <folder>` lays out every close-up as photograph, A and B, in random order. Another fresh agent gets [the judge's brief](judge.md), [what counts](rules.md) and that folder. The key stays out of it, in the file the tool names.
 5. **Keep or drop.** The new version stays only if the judge picks it for accuracy or for beauty, and does not pick the old one for the other. Nothing else may get worse. A tie on both goes to the old version.
@@ -72,12 +73,13 @@ Then draw the site from above and update [the layout check](layout.md), and [wal
 
 Simon, 22 December 2026: "We should make sure that we're not just optimizing for the photos, but also we're walking around and make sure it's all coherent. That could be like an extra QA step."
 
-Run it on the live version straight after a release, so that it never holds one up. It takes about ten minutes to draw, in a checkout of the release.
+Run it on the live version straight after a release, so that it never holds one up. One container needs over an hour for it, so twelve hosted machines draw it in about 15 minutes. Not while the next release is being checked, which needs the same machines.
 
 ```
-node tools/walk.mjs jobs .test/walk release-10
-node tools/locate.mjs .test/walk        # to go faster, split the files over three folders and run three
+gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispatches -f ref=main -f 'inputs[release]=32'
 ```
+
+The pictures are the run's artifacts, `route-0` to `route-11`. To draw a few views here: `node tools/walk.mjs jobs .test/walk release-32 0/12`, then `node tools/locate.mjs .test/walk --once`.
 
 When a new building stands on a station, `node tools/walk.mjs mend` moves it and adds stations on newly opened ground.
 

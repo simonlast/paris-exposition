@@ -6,14 +6,16 @@ Every panel is the same casting. A45530 shows four of them, three whole, so
 they are lined up and averaged. That takes the plate's grain out and leaves
 the drawing alone. Nothing is redrawn and nothing is sharpened.
 
-Writes src/soffitPaint.webp (colour), and src/soffitRelief.webp (normals).
+Writes src/soffitPaint.webp (colour), and src/soffitRelief.json (the shape, near and far).
 """
-import sys
+import base64, json, sys
 import cv2, numpy as np
 from PIL import Image
+from scipy.ndimage import distance_transform_edt
+from scipy.spatial import Delaunay
 
 sys.path.insert(0, 'tools/sculpture')
-from bridge_casts import along, blur, chisel, crease, daylight
+from bridge_casts import along, blur, crease
 
 W, H = 640, 840
 # Corners in the photograph from the upper left, clockwise. The lowest panel
@@ -107,26 +109,102 @@ def pigment(q):
 LEVEL = 0.36  # the ribs' own reflectance, as painted in the scene
 
 
+MM = 892 / W
+
+
+def layer(where, deep, wall, speck=120):
+    """One coat of the casting. It rises steeply at its outline and swells."""
+    fine = cv2.resize(where.astype(np.float32), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+    count, label, stats, _ = cv2.connectedComponentsWithStats((fine > 0).astype(np.uint8))
+    large = stats[:, cv2.CC_STAT_AREA] > speck * (2 / MM) ** 2
+    large[0] = False
+    solid = large[label]
+    # Small holes inside a form are specks of the plate, not openings.
+    count, label, stats, _ = cv2.connectedComponentsWithStats((~solid).astype(np.uint8))
+    small = stats[:, cv2.CC_STAT_AREA] < speck * (2 / MM) ** 2
+    small[0] = False
+    solid |= small[label]
+    solid = np.pad(solid, 60, mode='edge')
+    d = distance_transform_edt(solid) * MM / 2
+    d = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 1.6)[60:-60, 60:-60]
+    lift = deep * (0.5 * (1 - np.exp(-d / 2)) + 0.5 * (1 - np.exp(-d / wall)))
+    return cv2.resize(lift.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)
+
+
 def relief(q):
-    """The casting's ground is dark and lies back. The flowers swell from it."""
-    light = q.mean(2)
-    mm = 892 / W
-    ground = np.percentile(light, 6)
-    dark = (ground * 1.2 - blur(light, 5)) / 60
-    h = chisel(dark, 0, mm, 16, 9, 250, 5) + 0.05 * (blur(light, 5) - blur(light, 60)) + 0.03 * (light - blur(light, 5))
-    gy, gx = np.gradient(blur(h, 1))
-    n = np.dstack([-gx / mm, gy / mm, np.ones_like(h)])
-    return n / np.linalg.norm(n, axis=2, keepdims=True), crease(h, mm) * daylight(h * 1.3, mm)
+    """Height in mm above the ground of the casting.
+
+    A47154 shows the panel from the side: the ground is deep, leaves lie on it,
+    and flowers and the pale branch stand over the leaves. The three coats of
+    paint tell them apart. How far each stands out is inferred from that view."""
+    lab = cv2.cvtColor(np.clip(q, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB)
+    lab = cv2.bilateralFilter(lab, 15, 14, 9).astype(np.float32)
+    light = lab[..., 0]
+    leaves = layer(blur(light, 1.5) - 88, 17, 16)
+    # Ochre and pale grey are the lightest of the paints.
+    flowers = layer(blur(light, 1.5) - 136, 17, 16)
+    # The folds the plate shows inside each form.
+    fold = np.clip(blur(light, 2) - blur(light, 16), -14, 14) * 0.16 * np.clip(leaves / 8, 0, 1)
+    fine = np.clip(blur(light, 1) - blur(light, 4), -6, 6) * 0.1
+    return np.maximum(blur(leaves + flowers + fold + fine, 0.8), 0)
+
+
+def sample(h, p):
+    return h[np.clip(p[:, 1], 0, H - 1), np.clip(p[:, 0], 0, W - 1)]
+
+
+def mesh(h, most, close):
+    """Triangles that stay within `close` mm of the height, and no more than
+    `most` points. Points go where the surface is furthest from them."""
+    p = np.array([[x, y] for x in np.linspace(0, W - 1, 9).astype(int) for y in np.linspace(0, H - 1, 11).astype(int)])
+    yy, xx = np.mgrid[0:H, 0:W]
+    grid = np.c_[xx.ravel(), yy.ravel()]
+    while True:
+        tri = Delaunay(p)
+        at = tri.find_simplex(grid)
+        t = tri.transform[np.maximum(at, 0)]
+        b = np.einsum('nij,nj->ni', t[:, :2], grid - t[:, 2])
+        b = np.c_[b, 1 - b.sum(1)]
+        gap = np.abs((sample(h, p)[tri.simplices[at]] * b).sum(1) - h.ravel())
+        gap[at < 0] = 0
+        order = np.lexsort((-gap, at))
+        first = order[np.r_[True, np.diff(at[order]) > 0]]
+        first = first[gap[first] > close]
+        room = most - len(p)
+        if not len(first) or room <= 0:
+            return p, tri.simplices, float(np.sqrt((gap**2).mean()))
+        first = first[np.argsort(-gap[first])][: max(1, min(room, len(first) // 2 + 1))]
+        p = np.unique(np.r_[p, grid[first]], axis=0)
+
+
+def pack(name, h, normal, most, close):
+    p, t, off = mesh(h, most, close)
+    a, b, c = (p[t[:, k]] for k in range(3))
+    turned = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]) < 0
+    t[turned] = t[turned][:, ::-1]
+    n = np.round(normal[p[:, 1], p[:, 0], :2] * 100).astype(int)
+    print(name, len(p), 'points', len(t), 'triangles', round(off, 2), 'mm off')
+    code = lambda v, kind: base64.b64encode(np.asarray(v).astype(kind).tobytes()).decode()
+    rows = np.c_[p, np.round(sample(h, p) * 100)]
+    return {'points': code(rows, '<u2'), 'turn': code(n, 'i1'), 'faces': code(t, '<u2')}
 
 
 if __name__ == '__main__':
     looks = panels()
     paint = pigment(clean(together(looks)))
-    normal, shade = relief(paint)
-    out = paint * (0.2 + 0.8 * shade[..., None])
+    h = relief(paint)
+    # Its own hollows still lose light that the fair's lights are too coarse for.
+    out = paint * (0.5 + 0.5 * crease(h, MM)[..., None])
     out = np.clip(out, 0, 255).astype(np.uint8)
     Image.fromarray(out[..., ::-1]).save('src/soffitPaint.webp', quality=93, method=6)
-    bump = np.round((normal * 0.5 + 0.5) * 255).astype(np.uint8)
-    Image.fromarray(bump).save('src/soffitRelief.webp', quality=93, method=6)
+    gy, gx = np.gradient(blur(h, 1))
+    normal = np.dstack([-gx / MM, -gy / MM, np.ones_like(h)])
+    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+    shapes = {
+        'size': [W, H],
+        'near': pack('near', h, normal, 5200, 0.7),
+        'far': pack('far', blur(h, 3), normal, 700, 1.5),
+    }
+    json.dump(shapes, open('src/soffitRelief.json', 'w'))
     if len(sys.argv) > 1:
-        cv2.imwrite(sys.argv[1], np.hstack([np.clip(looks[0][0] * 1.5, 0, 255).astype(np.uint8), out, bump[..., ::-1]]))
+        cv2.imwrite(sys.argv[1], np.hstack([np.clip(looks[0][0] * 1.5, 0, 255).astype(np.uint8), out, cv2.cvtColor(np.clip(h * 7, 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)]))

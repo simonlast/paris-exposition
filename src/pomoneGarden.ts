@@ -1,5 +1,5 @@
 import { chair } from './life/index.ts'
-import { turfed } from './gardens.ts'
+import { bankFoot, turfed } from './gardens.ts'
 import { wireChairs } from './pomoneWire.ts'
 import { gardenFinish } from './pomoneBeds.ts'
 import {
@@ -353,9 +353,12 @@ export function pomoneGarden(
   // kerb, along a diagonal. Floor rays through (465,1634) and (708,1801) of
   // A45587S bound its edge, and the plate shows its near corner cut square.
   const rows = Array.from({ length: 27 }, (_, i) => 129.45 + (12.75 * i) / 26)
-  const inner = (z: number) => Math.min(37.1, 37.1 + (10.5 / 11.5) * (z - 133.9)) - 0.35
+  const brow = (z: number) => Math.min(37.1, 37.1 + (10.5 / 11.5) * (z - 133.9))
+  const inner = (z: number) => brow(z) - 0.35
   const outer = (z: number) => (z < 139.4 ? 37.53 + 0.0618 * (z - 129.47) : 38.14 - 0.33 * (z - 139.4))
-  const slope = (x: number, z: number) => 0.012 + 0.19 * Math.min(1, Math.max(0, (outer(z) - x) / (outer(z) - inner(z))))
+  // The lawn ends at the brow, 30.5 cm up. The bank has to meet it there, or the
+  // lawn's ground covers the upper blades and leaves a bare ribbon.
+  const slope = (x: number, z: number) => 0.012 + 0.293 * Math.min(1, Math.max(0, (outer(z) - x) / (outer(z) - brow(z))))
   relief(
     'pomone-bank',
     () => {
@@ -364,7 +367,8 @@ export function pomoneGarden(
       rows.forEach((z, j) => {
         for (let i = 0; i <= 8; i++) {
           const x = inner(z) + ((outer(z) - inner(z)) * i) / 8
-          xyz.push(x, slope(x, z), z)
+          // Just under the lawn where the two overlap.
+          xyz.push(x, slope(x, z) - (x < brow(z) ? 0.02 : 0), z)
           if (i && j) index.push(9 * j + i - 10, 9 * j + i - 1, 9 * j + i - 9, 9 * j + i - 9, 9 * j + i - 1, 9 * j + i)
         }
       })
@@ -384,5 +388,6 @@ export function pomoneGarden(
   )
   // The blades reach over both edges.
   turfed([...rows.map((z) => [inner(z) - 0.68, z] as const), ...rows.slice().reverse().map((z) => [outer(z) + 0.13, z] as const)], slope, { trim: true })
+  bankFoot([...rows.map((z) => [brow(z), z] as const), ...rows.slice().reverse().map((z) => [outer(z), z] as const)], slope)
   gardenFinish(scene, stucco)
 }
