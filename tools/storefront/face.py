@@ -61,6 +61,19 @@ def face(
     for pts in hairline():
         cv2.polylines(a, [at(pts)], False, 255, round(9 * k), cv2.LINE_AA)
     lay(a, brow, 0.5, 2.2)
+    # Short hairs run out over the skin, so that the hair does not end like a cap.
+    rng = np.random.default_rng(9)
+    a = np.zeros(im.shape[:2], np.uint8)
+    for (x0, y0), (x1, y1) in hairline():
+        for t in rng.random(round(np.hypot(x1 - x0, y1 - y0) * 3.2)):
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            # They fall away from the parting, more steeply towards the temples.
+            side = 1 if x > -26 else -1
+            lean = 0.95 - 0.7 * min(1, abs(x + 26) / 90) + rng.normal(0, 0.13)
+            far = rng.uniform(1.5, 6.5) * (1 if y > 0 else 0.6)
+            line_ = at([(x - side * 2 * lean, y + 2), (x + side * far * lean, y - far * 0.75)])
+            cv2.line(a, line_[0].tolist(), line_[1].tolist(), int(rng.uniform(60, 190)), 1, cv2.LINE_AA)
+    lay(a, brow, 0.62, 0.09)
     for s in (-1, 1):
         X = lambda pts: [(s * x, y) for x, y in pts]
         patch(X([(34, -22), (52, -16), (56, -34), (40, -44), (30, -34)]), (222, 150, 128), 0.34, 8)
@@ -80,6 +93,10 @@ def face(
                 disc, [int(q) for q in at(X([(31.2, -4.6)]))[0]], round(radius * k), 255, -1, cv2.LINE_AA
             )
             lay(cv2.min(disc, eye), colour, much, 0.3)
+        # Glass eyes of the time catch the window. The same side in both.
+        spark = np.zeros(im.shape[:2], np.uint8)
+        cv2.circle(spark, [int(q) for q in at([(s * 31.2 - 1.7, -5.0)])[0]], round(0.75 * k), 255, -1, cv2.LINE_AA)
+        lay(cv2.min(spark, eye), (250, 246, 238), 0.9, 0.12)
         # The lid throws a shade on the eye.
         line(X([(x, y - 0.9) for x, y in upper]), [0.8] * 7, (90, 66, 58), 0.45, 0.5)
         line(X([(x, y + 6.2) for x, y in upper[1:-1]]), [0.5, 0.8, 0.9, 0.8, 0.5], lid, 0.7, 0.6)

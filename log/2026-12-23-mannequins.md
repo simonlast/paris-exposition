@@ -27,6 +27,6 @@ Twenty figures shared one coarse head: soft solids with staring eyes painted on.
 
 ## Open
 
-- Four fresh critics, one question each: lovely or unsettling? The last gave 2 lovely, 8 neutral and 4 unsettling out of 14. Since then the hair is carved anew. Still named: faces look grey behind glass that mirrors the sky, and the neck under the leopard hat at MAX ends in a torn edge.
+- Four fresh critics, one question each: lovely or unsettling? The last gave 2 lovely, 8 neutral and 4 unsettling out of 14. With the new hair, a fifth critic gave 0 lovely, 10 neutral and 6 unsettling out of 16, four of the six behind mirroring glass. It named the hard edge of the hair, eyes without a light in them and one face repeated. Short hairs now run out over the brow, and a light sits in each eye. Still named: faces look grey behind glass that mirrors the sky, and the neck under the leopard hat at MAX ends in a torn edge.
 - Clothes are stiff in the other shops. They get the same cloth next.
 - Shoes.
