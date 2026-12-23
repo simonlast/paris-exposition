@@ -2,7 +2,7 @@
 
 2026-12-23. For the critique of release 32 on A46182S. Files: `src/south/laliqueHall.ts`, `src/kit.ts`.
 
-**Worked.**
+## Worked
 
 - **White slivers along the ribs.** They were sunlight. The branches hang a hand's breadth under the ground glass, less than the sunlight map can tell apart, so the sun reached past the pane. Ground glass scatters the day, so the plaster round it takes no direct sun now.
 - **Strips of bare glass at the foot of the vault.** The pane that closes the slit above the plaster hung a little below it. It climbs behind the plaster now.
