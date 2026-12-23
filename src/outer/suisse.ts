@@ -1,5 +1,4 @@
 import { Form, type XYZ } from '../cours/form.ts'
-import { chair } from './autricheGarden.ts'
 import { shrub } from './shrub.ts'
 import { slates } from './slates.ts'
 import { beam, beds, benches, deep, eave, floor, mouth, poles, pots, seats, sill, slatBench, slope, wall, wide } from './suissePlan.ts'
@@ -8,9 +7,11 @@ import { beam, beds, benches, deep, eave, floor, mouth, poles, pots, seats, sill
 // beam round the house with a row of framed pictures above it, and green lattice benches. After
 // photograph 00159149 of the ministry, and plate A45553, which shows its east side in colour.
 const white = 0xe6e2d6
-const shingles = [0x9a8a70, 0x9f9076, 0x94846a, 0xa3957c, 0x978870, 0x8f8068]
-const roofing = [0x8f887c, 0x959082, 0x898275, 0x9a9284, 0x8d867b, 0x857e73]
-const green = 0x71907b
+// Pale new wood: in the sun of A45553 these walls are as light as the plaster of the Greek house,
+// and the roof is only a fifth darker.
+const shingles = [0xd8ccb3, 0xddd1b9, 0xd1c4a9, 0xe0d5bf, 0xd5c8ae, 0xcbbda1]
+const roofing = [0xb9b2a4, 0xbfb8aa, 0xb1aa9c, 0xc4bdaf, 0xb6afa2, 0xaaa396]
+const green = 0x9aa38c
 const curtain = 0xefeade
 const dark = 0x2c2a26
 
@@ -20,7 +21,7 @@ export function suisse() {
   f.at(0, 0, 0, 0, () => front(f))
   f.at(wide, 0, -deep, 180, () => front(f))
   f.at(0, 0, -deep, 90, () => side(f))
-  f.at(wide, 0, 0, -90, () => side(f))
+  f.at(wide, 0, 0, -90, () => side(f, deep - 1, 9))
   roof(f)
   closed(f)
   garden(f)
@@ -115,9 +116,11 @@ function pictures(f: Form, a: number, b: number, n: number) {
 }
 
 // The short sides look at the neighbours: a long window over a bed, between two benches.
-function side(f: Form) {
+// The row of pictures over it ends at `b`. In A45553 it runs nearer to the north corner than the
+// photograph of the other side shows.
+function side(f: Form, b = deep - beam.side, frames = 8) {
   const long = deep
-  const [a, b] = [beam.side, long - beam.side]
+  const a = beam.side
   const [l, r] = [long / 2 - 1.77, long / 2 + 1.77]
   const [c, d] = [1.1, 2.08]
   const all = (x: number) => () => x
@@ -143,7 +146,7 @@ function side(f: Form) {
   glazing(f, l, r, c, d, 6, { drawn: 0.3 })
   f.use('wood', white)
   f.box((l + r) / 2, c - 0.04, 0.05, r - l + 0.12, 0.045, 0.2, 0.008)
-  pictures(f, a, b, 8)
+  pictures(f, a, b, frames)
 }
 // Boarding behind the shingles.
 function core(f: Form, pieces: number[][]) {
@@ -431,11 +434,11 @@ function garden(f: Form) {
     for (const [y, r, h] of [[0.42, 0.3, 0.7], [0.85, 0.25, 0.65], [1.25, 0.17, 0.55]])
       shrub(f, { x: x + 0.03 * Math.sin(y * 9), z, y, rx: r, rz: r, h, square: 2.1, crown: 0.6, foot: 0.8, leaf: 0.05, density: 800, colours: leaves })
   }
-  chair(f, wide + 0.78, 0, -deep + 0.3, 100)
+  f.at(wide + 0.62, 0, -10.17, 100, () => hoopChair(f))
   longBench(f)
   for (const [x, z, turn] of seats) f.at(x, 0, z, turn, () => foldingChair(f))
   for (const [x, z] of poles) {
-    f.use('wood', 0xe8e6df)
+    f.use('wood', 0xd9d6cc)
     f.tube([[x, 0, z], [x, 6, z], [x, 12.5, z]], (t) => 0.045 - 0.018 * t, 10)
     f.ball(x, 12.54, z, 0.075, 40, [0xc8a24a], 0.03, 1)
     f.use('stone', 0xb0a793)
@@ -466,6 +469,29 @@ function foldingChair(f: Form) {
   for (let i = 0; i < 6; i++) f.box(0, 0.4, 0.17 - i * 0.055, 0.38, 0.014, 0.04, 0.004)
   for (const [y, z] of [[0.58, -0.155], [0.68, -0.177]]) f.box(0, y, z, 0.38, 0.055, 0.014, 0.004)
 }
+// A garden chair with a round hoop for its back and arms, upright rods and a dark seat.
+function hoopChair(f: Form) {
+  const wood = 0xcdc0a2
+  const seat = 0.4
+  const rim = (t: number): XYZ => {
+    const a = Math.PI * (t * 1.1 - 0.05)
+    return [-0.29 * Math.cos(a), 0.6 + 0.26 * Math.max(0, Math.sin(a)) ** 0.8, 0.14 - 0.38 * Math.sin(a)]
+  }
+  const n = 24
+  f.use('wood', wood)
+  f.tube(Array.from({ length: n + 1 }, (_, i) => rim(i / n)), 0.015, 7)
+  for (let i = 1; i < 12; i++) {
+    const [x, y, z] = rim(i / 12)
+    f.tube([[x * 0.8, seat, z * 0.8 + 0.01], [x * 0.92, (seat + y) / 2, z * 0.93], [x, y, z]], 0.0075, 5)
+  }
+  f.lathe(0, 0, [[seat - 0.035, 0.235], [seat - 0.03, 0.252], [seat, 0.25], [seat + 0.006, 0.225]], 24)
+  f.use('weave', 0x5e5546)
+  f.lathe(0, 0, [[seat, 0.232], [seat + 0.004, 0.12], [seat + 0.005, 0]], 24)
+  f.use('wood', wood, 0.94)
+  for (const [a, b] of [[-0.19, 0.17], [0.19, 0.17], [-0.17, -0.17], [0.17, -0.17]]) f.tube([[a * 0.9, seat - 0.02, b * 0.9], [a * 1.12, 0, b * 1.12]], 0.014, 6)
+  for (const [p, q] of [[[-0.2, 0.18], [0.2, 0.18]], [[-0.18, -0.18], [0.18, -0.18]], [[-0.2, 0.18], [-0.18, -0.18]], [[0.2, 0.18], [0.18, -0.18]]]) f.tube([[p[0], 0.16, p[1]], [q[0], 0.16, q[1]]], 0.008, 5)
+  for (const e of [-1, 1]) f.tube([[e * 0.285, 0.57, 0.18], [e * 0.21, seat, 0.17]], 0.012, 6)
+}
 // A long green bench with a lattice of crossed laths in its back, as in A45553. z is its front.
 function bench(f: Form) {
   const w = 1.72
@@ -482,16 +508,17 @@ function bench(f: Form) {
   f.box(0, 0.82, -0.2, w, 0.055, 0.055, 0.006)
   f.box(0, 0.48, -0.2, w, 0.045, 0.045, 0.005)
   const [low, high] = [0.52, 0.83]
-  const step = 0.172
+  // Broad laths that cross at a flat angle and leave rows of small openings.
+  const [step, run] = [0.33, 0.5]
   for (const s of [-1, 1])
-    for (let i = -2; i < 11; i++) {
-      const at = (y: number) => -w / 2 + i * step + ((s < 0 ? high - y : y - low) / (high - low)) * 0.45
-      const y0 = (x: number) => low + (s < 0 ? 1 - (x - i * step + w / 2) / 0.45 : (x - i * step + w / 2) / 0.45) * (high - low)
+    for (let i = -2; i < 7; i++) {
+      const at = (y: number) => -w / 2 + i * step + ((s < 0 ? high - y : y - low) / (high - low)) * run
+      const y0 = (x: number) => low + (s < 0 ? 1 - (x - i * step + w / 2) / run : (x - i * step + w / 2) / run) * (high - low)
       let [a, b]: [number, number][] = [[at(low), low], [at(high), high]]
       const edge = w / 2 - 0.02
       const trim = (p: [number, number]): [number, number] => (p[0] > edge ? [edge, y0(edge)] : p[0] < -edge ? [-edge, y0(-edge)] : p)
       if (Math.min(a[0], b[0]) > edge || Math.max(a[0], b[0]) < -edge) continue
       ;[a, b] = [trim(a), trim(b)]
-      f.bar([a[0], a[1], -0.2 + s * 0.008], [b[0], b[1], -0.2 + s * 0.008], 0.028, 0.016)
+      f.bar([a[0], a[1], -0.2 + s * 0.008], [b[0], b[1], -0.2 + s * 0.008], 0.068, 0.014)
     }
 }

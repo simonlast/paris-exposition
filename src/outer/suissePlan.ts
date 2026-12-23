@@ -27,7 +27,7 @@ export const pots: readonly (readonly [number, number])[] = [
 ]
 export const poles: readonly (readonly [number, number])[] = [
   [-3.6, -0.8],
-  [wide + 2.2, -8.55],
+  [wide + 2.2, -8.92],
 ]
 // The long folding bench and the folding chairs, placed by the feet that the photograph shows.
 export const slatBench = { x: -4.4, n: -2.06, s: 0.82, h: 0.4 }

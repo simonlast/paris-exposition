@@ -2,6 +2,7 @@ import { Matrix4, Vector3 } from 'three'
 import { grow, type Seedling } from '../bedding.ts'
 import type { Form, XYZ } from '../cours/form.ts'
 import { earth, heap } from '../flowerBeds.ts'
+import { bush } from '../gardens.ts'
 import { placement, within } from '../kit.ts'
 import { random } from '../weave.ts'
 import type { P } from './alsace.ts'
@@ -190,6 +191,22 @@ function eastBed() {
     })
   }
   grow('fringe', grass)
+}
+
+// West of the porch, A45553 shows a tall standard rose in pale flower on its stake, and low roses
+// round its foot with a pale flower here and there.
+export function porchRoses() {
+  const r = random(431)
+  grow('standardRose', [{ x: 1.72, y: 0.03, z: -9.98, size: 0.95, height: 1.16, turn: 2.2, colour: 0xf0dcd6 }])
+  heap('roseSprig', 1.75, -9.75, 0.95, 0.5, { tall: 2.4, size: 1.2, step: 0.17, power: 2, dome: 0.35, lean: 0.9 })
+  heap('roseSprig', 0.35, -9.75, 0.6, 0.45, { tall: 2.1, size: 1.1, step: 0.18, power: 2, dome: 0.4, lean: 0.9 })
+  // Dark shrubs stand higher than a man between them and the wall.
+  bush(0.75, -9.32, 0.4, 1.9)
+  bush(-0.1, -9.38, 0.42, 2.5)
+  bush(-0.95, -9.3, 0.4, 2.1)
+  const flowers: Seedling[] = []
+  for (let i = 0; i < 6; i++) flowers.push({ x: 1 + 1.5 * r(), y: 0.03, z: -9.5 - 0.55 * r(), size: 0.9 + 0.3 * r(), height: 1.1 + 0.3 * r(), turn: 6.3 * r(), colour: i % 2 ? 0xf0dcd6 : 0xf1e9dd })
+  grow('lowRose', flowers)
 }
 
 // Threads of some fine-leaved plant that hang from the corner of the terrace, a metre and a half

@@ -762,7 +762,7 @@ function exposure(id: string): {
     // north wall of the Greek house. September is veiled. The Danish door has the sun straight on.
     // The Yugoslav plate is a bright November day without shadows.
     case 'A45553':
-      return { sun: paris(june18, 6.4), haze: 0.5, strength: 3.6, sky: 4, environment: 3.4, bounce: 2 }
+      return { sun: paris(june18, 6.85), haze: 0.5, strength: 3.6, sky: 4, environment: 3.4, bounce: 2 }
     case 'A47119S':
       return { sun: paris(269, 14.6), haze: 0.95, strength: 1.9, sky: 1.2, environment: 1 }
     case 'CNAM-II-79':

@@ -8,7 +8,7 @@ import { back, corner, east, eave, entry, first, gallery, lean, north, notch, pa
 import { cement as stain, flake, sheet, trodden, washed } from './greceStain.ts'
 import { noise } from './coaster.ts'
 import { seated } from './greceRelief.ts'
-import { creeperGarden, creeperStems, hangingThreads, potGarden } from './greceCreeper.ts'
+import { creeperGarden, creeperStems, hangingThreads, porchRoses, potGarden } from './greceCreeper.ts'
 import { shrub } from './shrub.ts'
 import { wear } from './wear.ts'
 
@@ -844,7 +844,7 @@ function hoops(f: Form, line: P[]) {
 }
 const bedSouth: P[] = [[3.0, 0.02], [2.5, 0.5], [2.75, 1.1], [3.4, 1.35], [8.9, 1.35], [9.3, 1.1], [9.35, 0.02]]
 const bedCorner: P[] = [[-0.02, -1.0], [-1.2, -1.0], [-1.75, -0.6], [-1.75, 0.95], [-1.35, 1.35], [0.3, 1.35], [0.95, 1.05], [1.15, 0.5], [0.95, 0.02], [-0.02, 0.02]]
-const bedWest: P[] = [[-0.02, -3.32], [-1.6, -3.32], [-1.75, -3.6], [-1.6, -9.2], [-1.3, -9.75], [3.3, -9.75], [3.3, -9.0], [-0.02, -9.0]]
+const bedWest: P[] = [[-0.02, -3.32], [-1.6, -3.32], [-1.75, -3.6], [-1.65, -9.7], [-1.2, -10.4], [0.1, -10.75], [1.5, -10.6], [2.4, -10.25], [2.78, -9.8], [2.78, -9.0], [-0.02, -9.0]]
 
 // Pits in the plaster, read from A45553: along the wall, height, radius.
 const pits: Record<'house' | 'gallery' | 'tower', [number, number, number][]> = {
@@ -908,6 +908,9 @@ function evergreens(f: Form) {
   mast(f)
   marks(f)
   weeping(f)
+  // The stake beside the standard rose west of the porch.
+  f.use('wood', 0xa89a7c)
+  f.tube([[1.76, 0, -9.79], [1.765, 0.55, -9.795], [1.755, 1.08, -9.79]], 0.012, 6)
   creepers(f)
 }
 
@@ -1032,6 +1035,7 @@ export function greceGarden() {
   grassPlot('grece-corner', bedCorner, low)
   grassPlot('grece-west', bedWest, low)
   creeperGarden()
+  porchRoses()
   // Leaves in the beds, thinner by the walk.
   for (let i = 0; i < 16; i++) bush(3.4 + i * 0.36, 0.45 + 0.35 * Math.sin(i * 2.7), 0.3, 0.35 + 0.35 * ((i * 0.618) % 1), 0.03)
   for (let i = 0; i < 7; i++) bush(-0.6 - 0.35 * Math.sin(i * 2.1), 0.7 - i * 0.14, 0.24, 0.3, 0.03)
