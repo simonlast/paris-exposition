@@ -11,7 +11,7 @@ import {
 // and Le Morvan, lattice by the firm Pour les jardins: plate L of the report's volume XI. The plate is black
 // and white. A45406S shows the southern arbour in colour, against the light: a dull blue-green.
 // How pale it was comes from the plate, beside the white urns.
-const lattice = 0x8ea396
+const lattice = 0x949e99
 const white = 0xe0dbcf
 
 export function ploquin() {

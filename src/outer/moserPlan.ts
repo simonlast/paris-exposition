@@ -48,7 +48,7 @@ export const dark: readonly (readonly [number, number, number, number])[] = [[12
 // their distance is judged by their thickness. The second stands nearer than its thickness says,
 // because further out it would stand before an arbour of Ploquin's.
 export const trunks: readonly (readonly [number, number, number, number, number, number])[] = [
-  [11.9, -6.3, 13.4, 3.5, 1.25, 0], [19.5, -4.93, 13.9, 0.8, 0.72, 0], [14.2, 5.5, 17.5, 3.3, 0.8, 0.03], [27.4, 6.4, 21, 5.1, 0.5, 0],
+  [11.9, -5.8, 13.4, 3.5, 1.7, 0], [19.5, -4.93, 13.9, 0.8, 0.72, 0], [14.2, 5.5, 17.5, 3.3, 0.8, 0.03], [27.4, 6.4, 21, 5.1, 0.5, 0],
 ]
 
 export function inside(line: readonly Point[], x: number, z: number) {
