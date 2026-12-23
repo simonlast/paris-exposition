@@ -426,7 +426,7 @@
     "ratios": {
       "plate": "bernard-danse-marble",
       "head": [
-        13.0,
+        13,
         13.1
       ],
       "headWidth": [
@@ -770,12 +770,16 @@
     "before": "0cf969c9d87ec3f2"
   },
   "greber-herm": {
-    "shape": "44be68dab546d99d",
+    "shape": "f961d2d7226309e5",
     "verdict": "fail",
     "human": true,
     "bad": 2,
-    "worst": "7: a smooth lump under the hair at the back; hair ends ragged, the neck is a plain cone. Face and head size accepted",
+    "worst": "7: the hair ends run into the shaft like wax and no neck shows. 15 and 16: a dark notch between side lock and back hair, pits between the leaves, the two sides cut differently. The face would pass alone",
     "date": "2026-12-23",
+    "parts": {
+      "face-neck": "no",
+      "whole": "no"
+    },
     "ratios": {
       "plate": "A47177",
       "head": [
@@ -786,10 +790,6 @@
         14.2,
         14.4
       ]
-    },
-    "parts": {
-      "face-neck": "no",
-      "whole": "no"
     }
   },
   "hanak": {
