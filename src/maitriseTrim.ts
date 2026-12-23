@@ -1,6 +1,6 @@
 import { grow, thicket, type Seedling } from './bedding.ts'
 import { maitriseBank } from './flowerBeds.ts'
-import { conifer, grassPlot, turfed } from './gardens.ts'
+import { bush, conifer, grassPlot, mound, turfed } from './gardens.ts'
 import { ragged, type Corner } from './ground/bank.ts'
 import {
   bowed,
