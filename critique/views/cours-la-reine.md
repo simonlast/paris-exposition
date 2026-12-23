@@ -439,7 +439,7 @@ layout 3 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · be
 | 05 | fail | fail | black standard tree, blank wall behind |
 | 06 | fail | fail | boughs over the parapet |
 
-**Next:** The plate is lit evenly by a bright sky, and our walls lie in the shade of the trees.
+**Next:** Our chestnuts close the sky over the building. In the photograph the whole stepped roofline stands clear against it.
 
 ## A46201
 
