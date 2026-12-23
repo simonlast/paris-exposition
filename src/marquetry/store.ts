@@ -9,7 +9,10 @@ import { across } from './sheet.ts'
 // leave, so there is always something to draw.
 
 /** Gives the bytes of a body from one place to another, now or later. */
-export type Source = (from: number, to: number) => Uint8Array | Promise<Uint8Array>
+export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
+  /** Reads whole steps somewhere else, such as in a worker. */
+  steps?: (s: number) => Promise<Piece[]>
+}
 export type Shape = Pieces & {
   source: Source
   /** The pieces that a step replaces, or with -1 the simplest of all. */
@@ -39,7 +42,11 @@ type Inner = Shape & {
 }
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
-const atOnce = 64
+const atOnce = 512
+// Something this many times rougher than it should be is easy to see, so it may take more
+// of a frame until it is gone.
+const urgent = 4
+const hurry = 4
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
 // Once everything has been made coarser, the card needs so many answers until it no longer
@@ -56,13 +63,16 @@ export function readied(pieces: Pieces, source: Source, readerOf = reader()): Sh
   step.forEach(
     (s, i) => s >= 0 && taker[i] >= 0 && !under[s].includes(taker[i]) && under[s].push(taker[i]),
   )
+  const near = readerOf(pieces, source),
+    { steps: apart } = source
   const shape: Inner = {
     ...pieces,
     source,
     taker,
     under,
     number: 0,
-    read: readerOf(pieces, source),
+    // The simplest are at hand from the start.
+    read: apart ? (s) => (s < 0 ? near(s) : apart(s)) : near,
     here: new Uint8Array(steps),
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),
@@ -283,9 +293,8 @@ export function storeOf(
       at = room.take(texels)
     }
     while (room.rows() > rows) resize(Math.min(limit, 2 * rows))
-    const data = new Uint32Array(corners ? 4 * texels : list.length / 4)
-    data.set(new Uint32Array(list.buffer))
-    if (corners) new Uint16Array(data.buffer).set(corner, list.length / 2)
+    // Its corners lie behind its vertices already.
+    const data = new Uint32Array(list.buffer, 0, corners ? 4 * texels : list.length / 4)
     const { state } = renderer
     bind()
     state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
@@ -404,9 +413,13 @@ export function storeOf(
   }
   /**
    * Send up to so many bytes of what was asked for, what is missed most first, and take no
-   * longer than so many milliseconds.
+   * longer than so many milliseconds. Both may be more while something is far too rough.
    */
   function load(bytes: number, long = Infinity) {
+    if ([...asked, ...came].some(({ by }) => by > urgent)) {
+      bytes *= hurry
+      long *= hurry
+    }
     const until = performance.now() + long
     const before = store.sent
     let full = false

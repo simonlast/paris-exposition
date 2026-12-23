@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { nursery, raisePlants } from '/src/bedding.ts'
 import { aim, inView, placedAt } from '/src/marquetry/aim.ts'
-import { readPiece, readPieces, ready } from '/src/marquetry/file.ts'
+import { readPiece, readPieces, ready, together } from '/src/marquetry/file.ts'
 import { listsOf, own, slotTable } from '/src/marquetry/lists.ts'
 import { prepare } from '/src/marquetry/ready.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
@@ -196,7 +196,7 @@ async function onCard({ shapes, copies }) {
     // What each step leaves, which the pieces it replaces are written against.
     const left = steps.length ? Array.from({ length: begin.length - 1 }, () => []) : []
     for (let i = 0; i < count.length; i++) {
-      const piece = readPiece(pieces, i, body, 0, left[taker[i]])
+      const piece = readPiece(pieces, i, body, 0, together(left[taker[i]] ?? []))
       if (step[i] >= 0) left[step[i]].push(piece)
       const { corner: list, rows } = piece
       vertices.set(rows, 32 * vertex)

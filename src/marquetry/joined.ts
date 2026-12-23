@@ -1869,15 +1869,31 @@ export function joinParts(
       shown: bits,
     })
   }
-  // What stands around the eye comes too, once it has all that is in view.
+  // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
+  const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3() }
+  let going: { to: T.Vector3; until: number } | undefined
+  function whereTo(eye: T.Camera) {
+    const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
+    if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
+    const moved = Number.isNaN(soon.last.x) ? 0 : at.distanceTo(soon.last)
+    // One leap is no movement.
+    if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
+    else soon.step.set(0, 0, 0)
+    soon.last.copy(at)
+    if (going) return at.copy(going.to)
+    return at.addScaledVector(soon.step, 40)
+  }
+  // What stands around the eye comes too, once it has all that is in view. If it moves far,
+  // what is missing there comes already on the way, behind what is missed now.
   function lookAhead(eye: T.Camera) {
-    const { told } = views!.eye
-    if (!(eye instanceof T.PerspectiveCamera) || told.missed || store!.waits() || store!.crowded())
-      return
-    const { elements: at } = eye.matrixWorld
+    if (!(eye instanceof T.PerspectiveCamera)) return
+    const to = whereTo(eye)
+    if (store!.crowded()) return
+    const far = to.distanceTo(soon.last) > 2
+    if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead({
       sides: planes,
-      eye: [at[12], at[13], at[14]],
+      eye: to.toArray(),
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
     })
@@ -2317,6 +2333,10 @@ export function joinParts(
     table: () => slots - gaps.reduce((sum, { count }) => sum + count, 0),
     /** What the shapes in pieces take on the card. */
     store: () => store,
+    /** Tell where the eye is about to go, so that what it needs there comes on the way. */
+    expect(x: number, y: number, z: number) {
+      going = { to: new T.Vector3(x, y, z), until: frames + 600 }
+    },
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
     /** The same for the sun, whose picture is kept: it is whole once `came` is 0 and `short` false. */

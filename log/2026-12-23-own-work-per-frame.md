@@ -18,6 +18,7 @@
 - Going through all objects once for each picture, only to see whether `visible` had changed: 2.6 ms, slower than what it replaced. Reading a property of ten thousand scattered objects is the cost, not what is done with it.
 - Keeping a window's picture by the size of its panes alone: a pane that runs out of the screen never fitted, so it was drawn every time. The pane is cut at the edges of the screen first.
 - One in 128 draws a frame: what moves alone was drawn wrong for up to two seconds.
+- Keeping the numbers of draws that three makes one by one (panes, lamps, stained glass, flags: 264 at Cours-la-Reine, 5 of 8 ms at rest) and filling in only what the camera changes. It drew the same in a test film of 260 frames, and in the fair every kept draw had the numbers it would have anew. 252 of 264 were kept, but the draws only went from 7.9 to 7.1 ms on the slow machine, of 15 for the frame. Seeing that nothing changed and telling the card what to bind cost nearly as much as three does. Taken out again: too little for 700 lines that may show something old. What would help is fewer such draws, not cheaper ones.
 
 ## Open
 

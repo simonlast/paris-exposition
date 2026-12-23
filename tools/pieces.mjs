@@ -37,8 +37,14 @@ if (!isMainThread && parentPort) {
 
 const code = () => {
   const hash = createHash('sha256')
-  for (const file of ['shape', 'cut', 'measure', 'file'])
+  for (const file of ['shape', 'cut', 'measure'])
     hash.update(readFileSync(join(root, `src/marquetry/${file}.ts`)))
+  // How pieces are written. How they are read comes behind that and changes no file.
+  const [writes, reads] = readFileSync(join(root, 'src/marquetry/file.ts'), 'utf8').split(
+    '/** Read a head. */',
+  )
+  if (!reads) throw Error('Cannot tell writing from reading in src/marquetry/file.ts')
+  hash.update(writes)
   // The version that cuts, as installed.
   const folder = import.meta
     .resolve('meshoptimizer')
