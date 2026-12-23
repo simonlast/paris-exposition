@@ -844,6 +844,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "glowing mint trees and chalky plaster"
+      },
+      "A45526": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the smooth figures and the plastic urn"
       }
     }
   }

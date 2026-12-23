@@ -697,7 +697,18 @@ layout 2 · shape 2.5 · art 3.5 · materials 2.5 · planting 2 · light 2 · be
 7. The bush in the tub has square leaves
 8. A row of benches stands at the right where the photograph shows one
 
-**Next:** The four winged youths and kneeling girls now follow this plate limb by limb, but their faces and hands are plain.
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The statue over the door is a dark mannequin without a face. The plate shows a pale figure
+2. The bronze group on the plinth at the right is missing
+3. The four reliefs are smooth clay, though their poses are right now
+4. The urn is flawless matte plastic, and the coils on the tub look like worms
+5. Grass blades grow over the paving, and a cut-out leaf shape lies in the pool
+6. The crowns at the left are egg-shaped, with too few trunks
+
+**Next:** The statue over the door is dark. The photograph shows a pale figure.
 
 ## A45678S
 
