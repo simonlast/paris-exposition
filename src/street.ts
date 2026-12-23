@@ -65,6 +65,8 @@ import { both } from './kit'
 // Keep the deepest part of the last cut 5 mm clear of the end wall.
 const linaCheek = { scale: 0.52 / 0.58, first: 0.425, lift: 0.011 }
 const ivory = 0xfff7ec,
+  // The unlit bulbs are dull glass, hardly paler than the plaster in A47154 and A47195.
+  bulb = 0xd0ccc3,
   iron = 0x282626
 const cube = new T.BoxGeometry()
 const bead = new T.SphereGeometry(1, 8, 6)
@@ -72,6 +74,19 @@ const bead = new T.SphereGeometry(1, 8, 6)
 const socket = new T.CylinderGeometry(1, 1, 1, 7, 1, true)
 const column = new T.CylinderGeometry(1, 1, 1, 12)
 const plane = new T.PlaneGeometry()
+// Where two blocks run into each other, the end of one is buried in the next with its
+// front edge exactly in the shared face. From the street that edge flickered as a thin
+// dark seam. Pull the edge back into the wall; `ends` picks the left, the right or both.
+function buryEnds(geo: T.BufferGeometry, ends: readonly number[]) {
+  const { position, normal } = geo.attributes
+  for (let i = 0; i < position.count; i++)
+    if (ends.some((end) => normal.getX(i) * end > 0.9) && position.getZ(i) > 0.49) position.setZ(i, 0.46)
+  return geo
+}
+const jambs: Record<number, T.BufferGeometry> = {
+  [-1]: buryEnds(new T.BoxGeometry(), [-1]),
+  [1]: buryEnds(new T.BoxGeometry(), [1]),
+}
 // A receiver needs its own attribute table for the baked light offset.
 // Keep immutable geometry shared. Primitive subclasses carry dimensions
 // used for culling and grid reduction, so preserve their existing copies.
@@ -288,8 +303,8 @@ function arc(w: number, y: number, rise: number) {
 // All instances share its full depth grid, normals and horizon shading.
 const panel = folding(carving()),
   pierPanel = hanging()
-// A47195. The cast is only a shade lighter than the limewashed wall.
-const castStone = 0xf5e8cf,
+// The casts have the colour of the wall around them in A47154.
+const castStone = 0xf3e9d8,
   pierStone = 0xf3e9da // no yellower than the shaft in A47154
 const castSize = new T.Vector3(2.754, 1.73, 0.52)
 const westCuts = [
@@ -335,7 +350,7 @@ const crown = (y: number) => arc(2.875, y, 0.708)
 // lower against the lintel, and A47154 up to 15 cm higher.
 const fields = [0, 0.34, 1, 1.34, 0.9].map((fall) => ({
   fall,
-  shape: casting(crown(6.11), line(2.875, 3.766 + fall), true),
+  shape: buryEnds(casting(crown(6.11), line(2.875, 3.766 + fall), true), both),
 }))
 const cornice = casting(crown(6.29), arc(2.875, 5.946, 0.767))
 const lip = casting(arc(2.875, 5.874, 0.773), arc(2.875, 5.569, 0.85))
@@ -455,7 +470,7 @@ function block(
       const x = (width * j) / n,
         h = y + rise * (j / n) ** 2
       put(socket, bronze, 0x706050, x, h - 0.046, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
-      put(bead, stone, ivory, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
+      put(bead, stone, bulb, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
     }
   }
   // A47154 and A45530, each through its own fitted camera, agree to 3 cm: one
@@ -573,7 +588,7 @@ function block(
           const u = 0.075 + 0.2305 * j,
             h = 4.783 + 0.1111 * (u - 2.322) ** 2
           put(socket, bronze, 0x706050, i * u, h + 0.046, 0.137, 0.012, 0.036, 0.012)
-          put(bead, stone, ivory, i * u, h, 0.137, 0.024, 0.034, 0.024)
+          put(bead, stone, bulb, i * u, h, 0.137, 0.024, 0.034, 0.024)
         }
       }
       reinePair(put, m, cube, plane, wall)
@@ -592,13 +607,14 @@ function block(
           const h = 6.48 + 0.126 * (u - westCentre) ** 2
           for (const k of both) {
             put(socket, bronze, 0x706050, k * u, h + 0.004, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
-            put(bead, stone, ivory, k * u, h, 0.13, 0.023, 0.032, 0.023)
+            put(bead, stone, bulb, k * u, h, 0.13, 0.023, 0.032, 0.023)
           }
         }
       }
     } else {
       place(-fall)
-      put(shape, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
+      // Two millimetres into each neighbour, so no slit opens between them.
+      put(shape, stucco, wall, 0, 0, -depth / 2, 1.0014, 1, depth)
       put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
       put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
       lights(2.74, 5.916, 0.691, 13)
@@ -667,8 +683,8 @@ function block(
       const shared = i * dir * sign === (index % 2 ? 1 : -1)
       const jamb = extra + (shared ? 0.0055 : 0)
       const foot = extra + (shared ? 0.004 : 0)
-      put(cube, stucco, wall, i * (2.414 + jamb / 2), 1.877, -0.38, 0.911 + jamb, 3.788, 0.762)
-      put(cube, stucco, 0xd6ccb9, i * (2.414 + foot / 2), 0.237, -0.367, 0.914 + foot, 0.222, 0.833)
+      put(jambs[i], stucco, wall, i * (2.414 + jamb / 2), 1.877, -0.38, 0.911 + jamb, 3.788, 0.762)
+      put(jambs[i], stucco, 0xd6ccb9, i * (2.414 + foot / 2), 0.237, -0.367, 0.914 + foot, 0.222, 0.833)
       if (piano || gloves) continue
       put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
       // Return into the lining at 1.834 and meet the ceiling at 3.685.
@@ -1318,7 +1334,7 @@ function block(
             ceilingRail,
           )
           for (let i = 0; i < joints.length - (slope ? 1 : 0); i++) {
-            board(u(joints[i]), 0.08, k * pitch, 0.032, 0.033, 0.032, ivory, stone, bead)
+            board(u(joints[i]), 0.08, k * pitch, 0.032, 0.033, 0.032, bulb, stone, bead)
           }
         }
         for (let v = -1; v <= 1; v++) {
@@ -1351,7 +1367,7 @@ function block(
         board(0.5, 0.036, k * 1.412, length, 0.112, 0.209, 0xbbb099)
         // At the two changes of slope only the flat board carries the joint bulb.
         for (let l = j === 2 ? 1 : 0; l <= rows - (j === 0 ? 1 : 0); l++)
-          board(l / rows, 0.101, k * 1.412, 0.049, 0.04, 0.049, ivory, stone, bead)
+          board(l / rows, 0.101, k * 1.412, 0.049, 0.04, 0.049, bulb, stone, bead)
       }
       for (let v = -1; v <= 1; v++) {
         for (let l = 0; l < rows; l++) {
@@ -1376,7 +1392,7 @@ function block(
       for (const { x, y } of lampStations(rim)) {
         if (center - k * x > stop) continue
         put(socket, bronze, 0x66544a, x, y, 0.064, 0.017, 0.145, 0.017, Math.PI / 2)
-        put(bead, stone, ivory, x, y, 0.134, 0.026, 0.029, 0.026)
+        put(bead, stone, bulb, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
         const face = grid('rim:' + half + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))

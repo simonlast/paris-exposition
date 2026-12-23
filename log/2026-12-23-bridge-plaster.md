@@ -20,6 +20,11 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 - Taking the rain threads off every carving made for the fair (`unrained` in `src/sculpture.ts`). Old stone, marble and bronze keep them.
 - A47154 looked brown because it had no sun. Its plaster has the plate's hue (red over blue 1.42 against 1.44), but the fronts had .39 of the road's light where the plate has .78. Fronts and sides differ two to one there, so a veiled sun stands in the east. At nine o'clock with half a haze: fronts .77, sides .35 (plate .39), flutes .62 (.67). Measure walls against the road before touching their paint.
 
+- The walk itself, compared wall against dry road at eye height. The sunlit walls were a fifth redder than the road against green, the three plates say a ninth to a seventh. The paint lost 3% red and gained 2% blue. In A45530 red over blue is now 1.20 where the plate has 1.22 (it was 1.40). A fresh judge who did not know which was which chose the new walls in six views of six.
+- The carvings on the pillars had half the light of the shaft, the plate has seven eighths. The street's shadow map smeared them, as it had the arch flowers. With `userData.fine` and half the slope they have two thirds.
+- The dashed dark seam between neighbouring shop fronts: the buried end of one block had its front edge exactly in the face of the next. `buryEnds` in `street.ts` pulls it back.
+- The return beside the central arch in A47154 has flat boards with one thin step and one slope, and soft waves in the rounds. It had triangular ridges and black cuts.
+
 ## Failed
 
 - Following A45530 alone. In the walk's low sun the whole street turned the colour of caramel.
@@ -33,6 +38,7 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 
 ## Open
 
+- In raking light the pillar carvings are still darker than in A47154 (.66 of the shaft against .87), and shaded walls lack the sky's blue. Both wait for more light from the ground and sky.
 - The seated figures at the feet of the pylons and the carved trophies. Rol 753 shows one corner very sharply.
 - The carving on the arch still has more contrast than the flowers of A47154, partly because the light that comes back from the ground is too weak there. Its blurred shadows are gone (`userData.fine`: finer than the street's shadow map, so it casts none).
 - The scan's small nicks can still be seen to repeat on the flutes at arm's length.
