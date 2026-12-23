@@ -10,6 +10,21 @@ import type { HallFinish, ItalianFinish, StreetFinish } from './mould.ts'
 const common = `
 uniform sampler2D grain,weather;varying vec2 vPlan;varying vec3 vSite;varying float vUp;
 float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float value(vec2 p){
+  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+1.),f.x),f.y);
+}
+// What the eye finds within a few metres of cut stone: a speckle two to six
+// millimetres across, and in travertine small open pores that follow the bed.
+// It fades before it gets finer than a pixel.
+float tooled(vec2 p,float porous){
+  float px=max(fwidth(p.x),fwidth(p.y));
+  float close=1.-smoothstep(.0012,.0035,px),mid=1.-smoothstep(.004,.012,px);
+  float speckle=(value(p*vec2(310.,350.))-.5)*close+(value(p*vec2(95.,120.)+7.)-.5)*mid;
+  float bed=value(p*vec2(1.7,9.)+3.);
+  float pore=smoothstep(.76,.86,value(p*vec2(38.,120.)+value(p*21.)*1.5))*smoothstep(.45,.75,bed)*mid;
+  return 1.+.13*speckle-.4*porous*pore;
+}
 // Dark, soot-tinged runs below the copings and a pale splash line at the foot.
 vec3 aged(vec3 c,float porous){
   float wall=1.-smoothstep(.35,.8,abs(vUp));
@@ -28,7 +43,7 @@ vec3 aged(vec3 c,float porous){
   float reach=texture2D(weather,vec2(h*.9,.7)).r;
   float front=1.-smoothstep(.5,.85,vUp);
   c*=1.-front*(.62*lip*(.6+.9*cloud)+.42*sill+.55*thin*smoothstep(19.95-1.9*reach,19.95-.9*reach,vSite.y)*(1.-smoothstep(19.74,19.8,vSite.y)));
-  c*=1.-.7*porous*(cloud-.33);
+  c*=1.-.35*porous*(cloud-.33);
   float splash=wall*(1.-smoothstep(.05,.5+.35*cloud,vSite.y));
   c*=mix(vec3(1.),vec3(.78,.73,.66),splash*.8);
   // Dust and lichen settle on ledges.
@@ -48,15 +63,16 @@ const street: Record<StreetFinish, Patch> = {
     vec2 edge=min(part,1.-part)/max(fw,vec2(1e-4));
     float wide=clamp(1.6-3.*max(fw.x,fw.y*.5),0.,1.);
     float joint=(1.-smoothstep(.3,1.5,min(edge.x+step(.5,vUp)*9.,edge.y+step(.5,vUp)*9.)))*wide;
-    float fine=texture2D(grain,vPlan*vec2(.55,1.9)+tone*7.).g-.245;
+    float fine=texture2D(grain,vPlan*vec2(1.25,1.6)+tone*7.).g-.245;
     float broad=texture2D(grain,vPlan*.19+tone).g-.245;
-    float cloud=texture2D(weather,vPlan*vec2(.21,.27)+tone*3.).r-.35;
-    float veins=texture2D(weather,vec2(vPlan.x*.12+tone*5.,vPlan.y*1.35)).r;
+    float sand=texture2D(grain,vPlan*4.3).g-.245;
+    float cloud=texture2D(weather,vPlan*vec2(.21,.27)).r-.35;
+    float veins=texture2D(weather,vPlan*vec2(.55,.8)+tone*5.).r;
     float pit=smoothstep(.62,.82,texture2D(weather,vec2(vPlan.x*1.1+tone,vPlan.y*6.3)).r)*wide;
-    vec3 c=diffuseColor.rgb*(1.+.035*(tone-.5)+1.1*fine+1.3*broad-.52*cloud)*vec3(.765,.765,.76);
-    c*=mix(vec3(1.03,1.,.95),vec3(.93,.94,.96),smoothstep(.2,.6,veins));
-    c*=1.-.16*pit;c*=1.-.07*joint;
-    diffuseColor.rgb=aged(c,1.);`,
+    vec3 c=diffuseColor.rgb*(1.+.02*(tone-.5)+1.9*fine+1.5*sand+.6*broad-.24*cloud)*vec3(.72,.735,.765);
+    c*=mix(vec3(1.01,1.,.985),vec3(.94,.945,.955),smoothstep(.2,.6,veins));
+    c*=1.-.16*pit;c*=1.-.02*joint;
+    c*=tooled(vPlan,1.);diffuseColor.rgb=aged(c,1.);`,
   },
   // Fine white stone of the mouldings, joined every metre and a half.
   marble: {
@@ -67,9 +83,9 @@ const street: Record<StreetFinish, Patch> = {
     float j=abs(fract(vPlan.x/1.46)-.5)*1.46;
     float joint=(1.-smoothstep(fw*.3,fw*1.4,.73-j))*clamp(1.5-fw*30.,0.,1.)*(1.-smoothstep(.4,.8,abs(vUp)));
     float vein=texture2D(weather,vPlan*vec2(.17,.31)+.2).r-.35;
-    vec3 c=diffuseColor.rgb*(1.+.7*fine+.9*broad-.24*vein)*vec3(.79,.79,.785);
-    c*=1.-.2*joint;
-    diffuseColor.rgb=aged(c,.55);`,
+    vec3 c=diffuseColor.rgb*(1.+1.4*fine+.5*broad-.14*vein)*vec3(.79,.79,.79);
+    c*=1.-.13*joint;
+    c*=tooled(vPlan,.25);diffuseColor.rgb=aged(c,.55);`,
   },
   // Flemish bond, 4.45 cm to a course. The spectrum of A47919S repeats every
   // 36 cm, one stretcher and one header, and a single tone runs 22 cm. Cream,
@@ -102,19 +118,22 @@ float proud(vec2 p,vec2 soft){
     vec2 part,fw=max(fwidth(vPlan),vec2(1e-5));
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
-    float far=smoothstep(.3,1.1,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
-    vec3 straw=vec3(.54,.435,.3),cream=vec3(.84,.745,.575),rose=vec3(.44,.31,.225),umber=vec3(.27,.21,.17);
+    float far=smoothstep(.4,1.3,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
+    vec3 straw=vec3(.5,.435,.365),cream=vec3(.58,.52,.45),rose=vec3(.43,.355,.305),umber=vec3(.32,.265,.23);
     vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.86+.28*tone);
     // From the square front the bricks run together, warm and greyish.
-    fired=mix(fired,vec3(.56,.46,.355),.3);
-    fired=mix(fired,vec3(.5,.395,.28),far);
+    fired=mix(fired,vec3(.43,.375,.325),.45);
+    // Far off, courses finer than a pixel leave a mottled grey-rose.
+    // Laid flat along the courses, it is filtered with distance and cannot crawl.
+    float mottle=texture2D(weather,vPlan*vec2(.55,2.6)).r+texture2D(weather,vPlan*vec2(1.3,6.1)+.4).r-.7;
+    fired=mix(fired,vec3(.42,.37,.325)*(1.+1.1*mottle),far);
     vec2 edge=brickEdge(part,cell.x);
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.38,.33,.26)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.35,.315,.28)*(1.+.8*fine),fired*(1.+.9*fine),body);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);
@@ -128,7 +147,7 @@ float proud(vec2 p,vec2 soft){
         float hidden=max(proud(vPlan+lean*.5,fw),proud(vPlan+lean,fw));
         float shade=(1.-raised)*hidden;
         shade=mix(shade,.38*min(1.,length(lean)/.03),far);
-        c*=1.-.56*shade;
+        c*=1.-.34*shade;
       }
     #endif
     c*=diffuseColor.rgb*(1.-.15*broad)*mix(.8+.2*raised,.93,far);
@@ -148,7 +167,7 @@ float proud(vec2 p,vec2 soft){
     float bend=texture2D(weather,vPlan*.6).r;
     float wave=.5+.5*sin(22.*(vPlan.x*.35+vPlan.y+1.3*bend));
     float fine=texture2D(grain,vPlan*1.7).g-.245;
-    diffuseColor.rgb*=mix(vec3(.74,.76,.78),vec3(1.08,1.07,1.05),smoothstep(.15,.85,wave))*(1.+.6*fine);`,
+    diffuseColor.rgb*=mix(vec3(.84,.855,.87),vec3(1.05,1.045,1.035),smoothstep(.15,.85,wave))*(1.+.6*fine);`,
   },
   walnut: {
     map: `

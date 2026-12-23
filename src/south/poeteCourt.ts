@@ -19,7 +19,7 @@ import {
 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 
-const pale = 0xf8f2e5
+const pale = 0xf5f2ec
 
 // Pebbles of many colours set in a brown matrix, cut flat.
 const chance = (i: number, j: number, k: number, n: number) => {
@@ -399,7 +399,7 @@ export function openings() {
   const hole = (x: number, y: number, w: number, h: number) => {
     parts.push(
       slab(x, y, 0.03, w, h, 0.06, 0x23221f),
-      slab(x, y + h, 0.04, w + 0.1, 0.05, 0.09, 0xd2ccc0),
+      slab(x, y + h, 0.04, w + 0.1, 0.05, 0.09, 0xcfccc7),
     )
   }
   hole(-3.1, 2.58, 0.34, 0.62)
@@ -407,7 +407,7 @@ export function openings() {
   hole(2.35, 1.35, 0.4, 2.0)
   parts.push(slab(2.7, 2.95, 0.06, 1.3, 0.05, 0.12, 0xc9c3b8))
   for (let k = 0; k < 4; k++)
-    parts.push(painted(new T.SphereGeometry(0.045, 9, 7).translate(2.2 + k * 0.2, 3.46, 0.07), 0xe3ddd0))
+    parts.push(painted(new T.SphereGeometry(0.045, 9, 7).translate(2.2 + k * 0.2, 3.46, 0.07), 0xe0ddd8))
   return fuse(...parts)
 }
 export function lampRow(length: number) {
@@ -417,7 +417,7 @@ export function lampRow(length: number) {
     const x = ((i + 0.5) / n - 0.5) * length
     parts.push(
       slab(x, 2.985, 0.05, 0.035, 0.05, 0.05, 0x4c4a45),
-      painted(new T.SphereGeometry(0.045, 9, 7).translate(x, 3.07, 0.06), 0xe3ddd0),
+      painted(new T.SphereGeometry(0.045, 9, 7).translate(x, 3.07, 0.06), 0xe0ddd8),
     )
   }
   return fuse(...parts)

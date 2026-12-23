@@ -359,7 +359,19 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
               float bore=(vCut.z<${spring.toFixed(4)}?x_:length(vec2(x_,vCut.z-${spring.toFixed(4)})))-${open.toFixed(4)};
               traced-=vec2(sign(vCut.y)*(.055*exp(-max(0.,side-x_)*9.)-.055*exp(-max(0.,bore)*9.)),.05*exp(-max(0.,head-vCut.z)*9.))/vec2(${wide},${high.toFixed(1)});
             }
-            vec3 t=textureGrad(marbleVeins,traced,dFdx(vChart),dFdy(vChart)).rgb;
+            // Only the face of A45501S shows the traced veins at their size. The other
+            // arches and the low wall are full of short, thin flecks (A45492). The sheet
+            // fills the lower half of the picture and is folded back at its top, level
+            // with a joint of the arch.
+            float finer=1.;
+            if(vCut.x>3.5&&vCut.x<4.5&&vCut.z<.99) finer=2.;
+            else if(vCut.x<.5&&vChart.y<${((panel * -1 + high + 0.06) / high).toFixed(4)}) finer=1.6;
+            if(finer>1.){
+              float fold=finer<1.7?${(((steps[2][1] - 0.1) / high) * 1.6).toFixed(4)}:.4951;
+              traced.y=fold-abs(fold-abs(traced.y*finer));
+              traced.x*=finer;
+            }
+            vec3 t=textureGrad(marbleVeins,traced,dFdx(vChart)*finer,dFdy(vChart)*finer).rgb;
             float close=1.-smoothstep(.0015,.008,px),mid=1.-smoothstep(.006,.05,px);
             // Clouds of the plate over a scan of real red marble, which brings the
             // flecks, threads and shell fragments that no plate can show.
@@ -384,7 +396,7 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
             stone=mix(stone,vec3(.50,.42,.35),.75*fleck);
             if(red){
               // Metres to the edge of the nearest traced vein, made ragged.
-              float d=(t.r*255.-128.)/12.*.002-.0001+mid*.0050*(marbleNoise(q*vec2(60.,85.)+17.)-.5)+close*.0026*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
+              float d=(t.r*255.-128.)/12.*.002/finer-.0001+mid*.0050*(marbleNoise(q*vec2(60.,85.)+17.)-.5)+close*.0026*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
               float edge=max(px*.7,.00025);
               // Too far off for an edge, the picture of the veins takes over.
               // Thin parts let the red through; the middle of a wide one is milky.
@@ -554,6 +566,33 @@ export function dottedFloat() {
   g.clearGroups()
   g.name = 'Sèvres marble'
   return g
+}
+
+// The square block that ends a step, of the same stone.
+export function castBlock(w: number, h: number, d: number) {
+  const g = new RoundedBoxGeometry(w, h, d, 2, 0.008)
+  const p = g.attributes.position,
+    n = g.attributes.normal,
+    cut = new Float32Array(p.count * 3),
+    uv = new Float32Array(p.count * 2)
+  for (let i = 0; i < p.count; i++) {
+    const flat = Math.abs(n.getY(i)) > 0.7,
+      up = p.getY(i) + h / 2
+    // A radius of two metres keeps every joint off so small a piece.
+    cut.set([cast, flat ? 2 : -2, up], 3 * i)
+    uv.set(
+      flat
+        ? [(p.getX(i) + 0.4) / wide, (p.getZ(i) + 0.4) / high]
+        : [(40.48 + (Math.abs(n.getX(i)) > 0.7 ? p.getZ(i) : p.getX(i))) / wide, up / high],
+      2 * i,
+    )
+  }
+  g.setAttribute('cut', new T.BufferAttribute(cut, 3))
+  g.setAttribute('uv', new T.BufferAttribute(uv, 2))
+  if (!g.index) g.setIndex([...Array(p.count).keys()])
+  g.clearGroups()
+  g.name = 'Sèvres marble'
+  return g.translate(0, h / 2, 0)
 }
 
 // Kerbs and steps of smooth pale cast stone, turned round a centre. Every pair

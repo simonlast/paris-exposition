@@ -31,6 +31,8 @@ Heights and lengths come from the dimensioned plan and elevation. The five camer
 
 The two sides differ. The columns stand 1.30 m from the middle to the west and 1.08 m to the east, and the stepped band between them is 0.79 m to each side there. The avenue lamp to the east stands at 11.8 and 1.9 and is about 4.5 m high, where the lines of sight of A45638S and A47916S cross.
 
+The galleries of the sides have five openings 0.8 m apart, 49 cm wide below and 39 cm above, with a crown at 8.7 m. They stand over a white parapet with sunk panels, a ledge under each opening and a pier under each column (A46206S). The lawn to the east ends 11.7 to 12 m from the middle, in a half round by the lamp, and a kerb crosses the walk from 12.0, -3.6 to 13.9, -2.6 (A45638S, laid flat through its camera).
+
 ## Colours
 
 White roughcast. Glazed columns: blue on the front, straw yellow to the west, sea green to the east. Near-black green roof tiles, green beams, brown lustre on the porch lions, the arms and their bands. The bands of the sides are greyer and their lions pale. The side columns and window frames are nearly as white as the wall.

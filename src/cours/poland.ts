@@ -15,7 +15,7 @@ import { marbleFace } from './marble.ts'
 import { crown, eagle } from './polishCourtRelief.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
 import { group } from '../kit.ts'
-import { polishPlan } from './plan.ts'
+import { polishPlan, polishWalk } from './plan.ts'
 import { painting } from '../paintings.ts'
 import { Form, type XYZ } from './form.ts'
 
@@ -1719,6 +1719,223 @@ function front(f: Form) {
     scales(f, n, 0.655, top + 0.04 + i * 0.555, -0.2 - i * 0.24, 0.575)
 }
 
+// The covered walks round the court, after the section's own plan, A45681S (the
+// south walk, looking at the pavilion) and A45678S. Panels of dark plaster cut
+// and painted with folk ornament fill the bays between white pilasters.
+const walk = polishWalk
+// Bays along the walk, counted from the pavilion.
+const bays = [walk.start - 0.4, ...walk.posts, poland.gate + 0.6].slice(1).map((z, i) => {
+  const near = i ? walk.posts[i - 1] - walk.post / 2 : walk.start - 0.4
+  return { near, far: i === 3 ? z : z + walk.post / 2 }
+})
+function walks(f: Form) {
+  const { inner, wall, floor: y0, post } = walk
+  const [soffit, ceiling] = [y0 + 3.12, y0 + 3.23]
+  const eaves = soffit + 0.3
+  const end = poland.gate + 0.6
+  const mid = (walk.start + end) / 2,
+    long = walk.start - end
+  // The roof reaches the wall of the hall, behind the end panels.
+  const roofed = poland.court - 0.005 - end,
+    cover = end + roofed / 2
+  // Ground of the cut panels, and a slab of paving like its neighbours but its own piece.
+  const dark = 0x25282c
+  const grey = [0x9c9a94, 0x96948e, 0xa3a19a, 0x918f8a, 0x9a9892]
+  // Strips of polished grey stone, 29 cm wide, laid along the walk with broken joints.
+  const pave = (
+    from: number,
+    to: number,
+    at: (u: number, v: number, w: number, l: number) => number[],
+    reach: number,
+  ) => {
+    for (let i = 0; from + i * 0.307 < to - 0.02; i++) {
+      const u0 = from + i * 0.307,
+        u1 = Math.min(to, u0 + 0.307)
+      let v = 0
+      while (v < reach - 0.01) {
+        let l = 0.36 + 0.42 * f.random()
+        if (reach - v - l < 0.25) l = reach - v
+        f.use('stone', grey[Math.floor(f.random() * grey.length)], f.vary(0.05))
+        const [x, z, w, d] = at((u0 + u1) / 2, v + l / 2, u1 - u0 - 0.004, l - 0.004)
+        f.box(x, y0 - 0.055, z, w, 0.055, d, 0.003)
+        v += l
+      }
+    }
+  }
+  f.use('stone', 0x7d7a73)
+  for (const s of [-1, 1])
+    f.box((s * (inner + 0.03 + wall)) / 2, 0, mid, wall - inner - 0.03, y0 - 0.057, long, 0.01)
+  const cross = walk.across + post / 2
+  f.box(0, 0, (cross + end) / 2, 2 * inner + 0.06, y0 - 0.057, cross - end, 0.01)
+  for (const s of [-1, 1])
+    pave(0, wall - inner + 0.02, (u, v, w, l) => [s * (wall - u), walk.start - v, w, l], long)
+  pave(0, cross - end + 0.02, (u, v, w, l) => [v - inner + 0.02, end + u, l, w], 2 * inner - 0.04)
+  for (const s of [-1, 1]) {
+    // Outer wall, no higher than the photograph lets it be: nothing shows over the roof.
+    f.use('plaster', plaster)
+    f.box(s * (wall + 0.12), 0, mid + 0.04, 0.24, 4.25, long + 0.08)
+    capping(f, s * (wall + 0.12), 4.275, mid + 0.04, 0.3, long + 0.08)
+    f.use('stone', shade)
+    f.box(s * (wall + 0.15), 0, mid + 0.04, 0.24, 0.36, long + 0.08, 0.015)
+    for (const [i, { near, far }] of bays.entries()) {
+      const z = (near + far) / 2
+      f.use('plaster', dark)
+      f.box(s * (wall - 0.004), y0, z, 0.016, soffit - y0 + 0.01, near - far)
+      if (i < 3) seat(f, s, z)
+    }
+    f.use('plaster', dark)
+    f.box(
+      (s * (wall + inner + post)) / 2,
+      y0,
+      walk.start + 0.07,
+      wall - inner - post,
+      soffit - y0 + 0.01,
+      0.156,
+    )
+    // White pilasters, posts and the beams that join them.
+    f.use('plaster', bright)
+    const out = wall - 0.048
+    f.box(s * (wall - 0.02), y0, walk.start - 0.2, 0.056, soffit - y0, 0.4, 0.006)
+    f.box(s * (inner + post / 2), y0, walk.start - 0.16, post, soffit - y0, 0.48, 0.01)
+    for (const z of walk.posts) {
+      f.box(s * (wall - 0.02), y0, z, 0.056, soffit - y0, post, 0.006)
+      f.box(s * (inner + post / 2), y0, z, post, soffit - y0, post, 0.01)
+      f.box((s * (inner + post + wall)) / 2, soffit, z, wall - inner - post, 0.13, post, 0.006)
+    }
+    f.box(s * (wall - 0.02), soffit, mid, 0.057, 0.13, long)
+    f.box((s * (inner + post + out)) / 2, soffit, walk.start - 0.024, out - inner - post, 0.13, 0.05)
+    // The architrave carries the roof along the court.
+    f.box(s * (inner + post / 2), soffit, cover, post + 0.02, eaves - soffit, roofed, 0.012)
+    f.use('plaster', shade)
+    f.box(
+      (s * (inner + post + wall)) / 2,
+      ceiling,
+      cover,
+      wall - inner - post,
+      eaves - ceiling - 0.004,
+      roofed,
+    )
+    capping(f, (s * (inner + wall)) / 2, eaves + 0.024, cover, wall - inner, roofed)
+    for (const { near, far } of bays.slice(0, 3)) lamp(f, s * (wall - 0.825), ceiling, (near + far) / 2)
+  }
+  // Across the gate end, one post on either side of the way in.
+  f.use('plaster', bright)
+  for (const x of walk.gate) f.box(x, y0, walk.across, post, soffit - y0, post, 0.01)
+  f.box(0, soffit, walk.across, 2 * inner - 0.02, eaves - soffit, post + 0.02, 0.012)
+  f.use('plaster', shade)
+  const back = walk.across - post / 2 - 0.01
+  f.box(0, ceiling, (back + end) / 2, 2 * inner - 0.02, eaves - ceiling - 0.004, back - end)
+  capping(f, 0, eaves + 0.024, (cross + end) / 2, 2 * inner - 0.11, cross - end)
+}
+
+// An oak plank on white consoles, bent like the letter C (A45681S).
+function seat(f: Form, side: number, z: number) {
+  f.at(side * polishWalk.wall, walk.floor, z, side < 0 ? 0 : 180, () => {
+    f.use('oak', 0x6b5335)
+    for (const [a, b] of [
+      [0.014, 0.156],
+      [0.159, 0.3],
+    ])
+      plank(f, [a, b], [0.392, 0.444], [-1.05, 1.05], { grain: 'z', round: 0.006, bow: 0.002 })
+    f.use('plaster', bright)
+    for (const c of [-0.87, 0, 0.87])
+      for (const s of [-1, 1])
+        f.slab(
+          [
+            [0.03, 0.39],
+            [0.27, 0.39],
+            [0.265, 0.345],
+            [0.215, 0.29],
+            [0.172, 0.22],
+            [0.165, 0.14],
+            [0.19, 0.07],
+            [0.225, 0.03],
+            [0.225, 0],
+            [0.085, 0],
+            [0.085, 0.03],
+            [0.092, 0.08],
+            [0.08, 0.17],
+            [0.055, 0.27],
+            [0.03, 0.34],
+          ],
+          c + s * 0.065 - 0.02,
+          0.04,
+          [],
+          true,
+        )
+  })
+}
+
+// A shallow bowl of frosted glass in a brass ring.
+function lamp(f: Form, x: number, y: number, z: number) {
+  f.use('metal', 0x8f7643)
+  f.lathe(
+    x,
+    z,
+    [
+      [y - 0.03, 0.118],
+      [y - 0.03, 0.137],
+      [y - 0.012, 0.14],
+      [y, 0.133],
+    ],
+    28,
+  )
+  f.use('glaze', 0xb9b7ae)
+  f.lathe(
+    x,
+    z,
+    Array.from({ length: 11 }, (_, i) => {
+      const a = (i / 10) * (Math.PI / 2)
+      return [y - 0.02 - 0.16 * Math.cos(a), 0.119 * Math.sin(a)]
+    }),
+    28,
+  )
+}
+
+// The cut panels copied from A45681S and, at the end of the north walk, A45678S.
+// The other bays were not photographed and keep their plain ground.
+const cut = {
+  // Width and height in units of the pavilion, drawn from the floor up.
+  high: 2.98 / 0.945,
+  side: [
+    ['lwow', 2.06 / 0.945],
+    ['wilno', 1.98 / 0.945],
+    ['poznan', 1.98 / 0.945],
+  ] as const,
+}
+export function walkPaintings() {
+  const hang = (name: string, x: number, z: number, bearing: number, w: number, top: number) =>
+    group(x, walk.floor, z, bearing, () =>
+      painting(
+        'polish-walk-' + name,
+        [
+          [-w / 2, 0],
+          [w / 2, 0],
+          [w / 2, top],
+          [-w / 2, top],
+        ],
+        0,
+        0.002,
+        0,
+        { tone: 0x3a3c38 },
+      ),
+    )
+  for (const [i, [name, w]] of cut.side.entries())
+    hang(name, 0.02 - walk.wall, (bays[i].near + bays[i].far) / 2, -90, w, cut.high)
+  for (const [s, name] of [
+    [-1, 'end'],
+    [1, 'tulip'],
+  ] as const)
+    hang(
+      name,
+      (s * (walk.inner + walk.post + walk.wall - 0.048)) / 2,
+      walk.start - 0.011,
+      180,
+      1.43 / 0.945,
+      cut.high,
+    )
+}
+
 function court(f: Form) {
   // Everything in this frame faces the open court, x to the viewer's right.
   f.at(0, 0, poland.court, 180, () => {
@@ -1731,7 +1948,7 @@ function court(f: Form) {
       // One pale slab at the door, and a grey flag flush with the gravel. A45678S.
       f.box(0, 0, 0.31, 3.7, 0.335, 0.76, 0.012)
       f.use('stone', 0x8f8b80)
-      f.box(-0.2, 0, 0.99, 1.5, 0.03, 0.56, 0.008)
+      f.box(-0.2, walk.gravel - 0.05, 0.99, 1.5, 0.065, 0.56, 0.008)
       // A thick coir mat lies before the sill.
       f.use('weave', 0x6b5836)
       f.box(0.02, 0.335, 0.44, 1.62, 0.025, 0.42, 0.008)
@@ -1754,78 +1971,41 @@ function court(f: Form) {
       crown(f, 5.2, 0.1)
     })
   })
-  // A covered walk on the north side, a painted wall on the other.
-  const length = poland.court - poland.gate,
-    z = (poland.court + poland.gate) / 2
-  for (const s of [-1, 1]) {
-    const edge = s > 0 ? 5.17 : 4.6
-    f.use('plaster', plaster)
-    f.box(s * (edge + 0.12), 0, z, 0.24, 4.6, length)
-    f.use('plaster', bright)
-    f.box(s * (edge + 0.08), 4.6, z, 0.44, 0.12, length, 0.012)
-    capping(f, s * (edge + 0.08), 4.74, z, 0.4, length)
-    for (let i = 0; i < 4; i++) {
-      // Dark painted panels with pale flowering stems.
-      const c = z + (i - 1.5) * 2.7
-      f.use('metal', 0x24282a)
-      f.box(s * (edge - 0.02), 0.3, c, 0.05, 2.9, 1.7)
-      f.use('metal', 0x8d938c)
-      const at = (a: number, y: number): XYZ => [s * (edge - 0.055), y, c + a]
-      f.tube([at(0, 0.6), at(0, 2.9)], 0.012, 4)
-      for (const k of [-1, 1])
-        for (const y of [0.9, 1.4, 1.95])
-          f.tube(
-            [at(0, y), at(k * 0.22, y + 0.12), at(k * 0.34, y + 0.42), at(k * 0.22, y + 0.56)],
-            0.01,
-            4,
-          )
-    }
-  }
-  f.use('plaster', bright)
-  f.box(4.38, 3.66, z, 1.6, 0.36, length, 0.012)
-  for (let i = 0; i < 5; i++) f.box(3.75, 0.14, poland.court - 0.01 - i * 1.81, 0.32, 3.56, 0.32, 0.012)
-  capping(f, 4.36, 4.045, z, 1.56, length, 0.7)
-  f.use('stone', 0x8c867c)
-  f.box(4.4, 0, z, 1.7, 0.14, length, 0.01)
+  walks(f)
   // Henryk Kuna's marble Rhythm on its octagonal block.
-  f.at(0.61, 0, poland.statue, 180, () => {
-    const step = 0.735,
+  f.at(polishWalk.statue, walk.gravel, poland.statue, 180, () => {
+    const step = 0.66,
       square: XYZ[] = [
         [-step, 0, step],
         [step, 0, step],
         [step, 0, -step],
         [-step, 0, -step],
       ]
-    const block = Array.from({ length: 8 }, (_, k) => circle(0.57, k * 45, 0.25))
+    const block = Array.from({ length: 8 }, (_, k) => circle(0.5, k * 45, 0.25))
     const up = ([x, , z]: XYZ, y: number): XYZ => [x, y, z]
     for (const [ring, low, high] of [
-      [square, 0, 0.25],
-      [block, 0.25, 0.9],
+      [square, 0, 0.16],
+      [block, 0.16, 0.677],
     ] as const)
       ring.forEach((p, k) => {
         const q = ring[(k + 1) % ring.length]
         marbleFace(f, up(p, low), up(q, low), up(q, high), up(p, high))
       })
-    marbleFace(f, ...(square.map((p) => up(p, 0.25)) as [XYZ, XYZ, XYZ, XYZ]))
+    marbleFace(f, ...(square.map((p) => up(p, 0.16)) as [XYZ, XYZ, XYZ, XYZ]))
     // The block is solid: its top shows round the marble slab.
     for (let k = 0; k < 8; k += 2)
       marbleFace(
         f,
-        up(block[0], 0.9),
-        up(block[k], 0.9),
-        up(block[(k + 1) % 8], 0.9),
-        up(block[(k + 2) % 8], 0.9),
+        up(block[0], 0.677),
+        up(block[k], 0.677),
+        up(block[(k + 1) % 8], 0.677),
+        up(block[(k + 2) % 8], 0.677),
       )
     // She stands on it, cast from A45678S: sculptureSites.ts.
   })
   // Tubs of the laurels planted in polandGarden.ts.
-  for (const [x, z] of [
-    [-2.25, poland.court - 0.75],
-    [2.6, poland.court - 0.75],
-    [-3.7, poland.gate + 1.6],
-  ])
-    tub(f, x, z)
-  // The gravel of the court is drawn by the ground (gravelCourt in layout.ts).
+  for (const [x, z] of polishWalk.tubs) f.at(x, walk.gravel, z, 0, () => tub(f, 0, 0))
+  // The gravel of the court is laid in polandGarden.ts.
 }
 
 // One leaf of the garden gate, by W. Gostyński of Warsaw: four large squares with
@@ -1989,9 +2169,9 @@ function gate(f: Form) {
       f.tri(tip(a, 0.2, 0), tip(a, reach * 0.98, 0.075), tip(a + spread, reach, 0))
     }
     f.use('stone', 0xded9d0)
-    for (let i = 0; i < 3; i++) f.box(c, (i * base) / 3, 0.62 - i * 0.32, 5.6, base / 3, 1.7, 0.012)
-    // Two lower steps down to the gravel of the court.
-    for (let i = 0; i < 2; i++) f.box(c, 0, -1.03 - i * 0.32, 3.2, ((2 - i) * base) / 3, 0.32, 0.012)
+    for (let i = 0; i < 3; i++) f.box(c, (i * base) / 3, 0.77 - i * 0.32, 5.6, base / 3, 1.4, 0.012)
+    // The sill runs through the wall. One step leads down to the walk round the court.
+    f.box(c, 0.1, -0.7, 1.98, base - 0.1, 0.34, 0.012)
     // Stone boxes of red geraniums at both ends of the steps.
     for (const s of [-1, 1]) {
       const x = c + s * 3.15

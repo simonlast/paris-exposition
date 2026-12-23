@@ -19,6 +19,15 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 
 - **The forecourt.** Plan VI draws two small beds and a paved strip where A47657S has two large ones, close to the fountain, with a chestnut at the inner corner of each, big-leaved shrubs and a row of folding chairs. The photograph gives these (`near`). The plan keeps the rest.
 
+## The fountain by Roux-Spitz
+
+R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/outer/rouxSpitz.ts`, measures in `rouxSpitzPlan.ts`. It stands on the axis of [Moser's garden](club.md), 61 m from the camera of A45406S.
+
+- **Evidence.** Plate LXXVIII of the report's volume XI shows it close by, A45406S from afar and in colour, plan VI its place and its eight sides. The heights of the three steps agree between plate and photograph to about 1 %: 2.8, 4.4 and 6.1 m.
+- **The relief.** The print shows leaves and stems with deep cuts between them on the upper part and the outline of a figure lower down, about 40 pixels wide. Only the cuts that can be seen are cut. The figure is left out. The other three faces repeat this one.
+- **The trellis** stands 6 m behind, with an opening and a small shelf in every bay. Its colour is that of A45406S. The dark shrubs behind it and the flowers in pots are on both, their kind is not known.
+- **Level.** A45406S has the foot of the pillar higher than a level ground gives, so the ground rose by a metre or so from the ring of water. Ours is level.
+
 ## Inferred
 
 - The back, which no photograph shows: plain, with the plinth and cornice of the front.
@@ -29,6 +38,8 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 
 ## Open
 
-- The mosaic fountain R48 and the paved gardens between the beds and the avenue, on plan VI. The ministry's 159489 shows the fountain.
+- The paved gardens between the beds and the avenue, on plan VI.
+- The mosaic drinking fountain in the ministry's 00159489, a bowl about 2.5 m high before an end of the pavilion. Its place is not known: it is not R48.
+- A second fountain by Roux-Spitz, with bronze figures by Martial (plate LIX of the report's volume XI). Its place is not known.
 - Three benches before each wing are on the plan only, and their form is not known.
 - The kiosks R34 at the east end of the garden: plan only.
