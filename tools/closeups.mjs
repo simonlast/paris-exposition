@@ -64,7 +64,12 @@ const server = await createServer({
 })
 await server.listen()
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
+  // The small headless browser has no graphics card, the full one does.
+  ...(process.env.CHROME
+    ? { executablePath: process.env.CHROME }
+    : args.includes('--gpu')
+      ? { channel: 'chromium' }
+      : {}),
   args: args.includes('--gpu')
     ? ['--use-angle=metal', '--ignore-gpu-blocklist']
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
