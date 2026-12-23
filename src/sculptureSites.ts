@@ -15,6 +15,7 @@ import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { upperHall } from './belgianCrown.ts'
 import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
@@ -1040,13 +1041,17 @@ function gatePanels(): Site[] {
 // apart, so which one stands where is inferred there.
 function belgianFrieze(): Site[] {
   // Front of the upper hall, on its axis, in world metres.
-  const x = 23.617,
-    y = 10.676,
-    z = -128.809,
-    turn = -84.29
-  const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
+  const { wide, high, deep } = upperHall
+  const turn = -84.29,
+    way = turn * (Math.PI / 180)
+  const x = 22.254 + deep * upperHall.front * Math.sin(way),
+    y = 10.676 * high,
+    z = -128.673 + deep * upperHall.front * Math.cos(way)
+  const site = (cast: string, right: number, rise: number, out: number, side: number): Site => {
+    const across = right * (side ? deep : wide),
+      up = rise * high
     const a = (turn + side) * (Math.PI / 180),
-      [half, middle] = side ? [5.55, 7.14] : [0, 0]
+      [half, middle] = side ? [5.55 * wide, 7.14 * deep] : [0, 0]
     // Along the front, then round the corner on to one of the long sides.
     const b = turn * (Math.PI / 180),
       s = Math.sign(side)
@@ -1060,6 +1065,7 @@ function belgianFrieze(): Site[] {
       y: y + up,
       z: z - u * Math.sin(b) + v * Math.cos(b) - across * Math.sin(a) + out * Math.cos(a),
       facing: turn + side,
+      scale: high,
       // The camera of A47136S sees the front from 60 m.
       reach: side ? 45 : 90,
     }
@@ -1068,7 +1074,7 @@ function belgianFrieze(): Site[] {
   const sides = [-90, 90].flatMap((side) =>
     SIDE.map(([cast, depth, up, scale]) => ({
       ...site(cast, Math.sign(side) * (depth - 7.14), up, 0, side),
-      ...(scale && { scale }),
+      ...(scale && { scale: scale * high }),
     })),
   )
   return [...front, ...sides, ...towerGroups()]
@@ -1082,11 +1088,7 @@ function towerGroups(): Site[] {
   const turn = -84.29 * (Math.PI / 180)
   const at = (cast: string, across: number, up: number, deep: number, yaw: number, scale: number): Site => {
     // Set on the tower where `belgium` puts it.
-    const [x, y, z] = [
-      tower.x + tower.scale * across,
-      tower.y + tower.scale * up,
-      tower.z + tower.scale * deep,
-    ]
+    const [x, y, z] = [0.876 * across, 0.865 * up, tower.front + 0.83 * (deep + 33.43)]
     return {
       name: 'Belgique · tower group',
       cast: 'belgian-' + cast,
@@ -1095,7 +1097,7 @@ function towerGroups(): Site[] {
       y,
       z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
       facing: -84.29 + yaw,
-      scale: tower.scale * scale,
+      scale: 0.87 * scale,
       reach: 30,
     }
   }
