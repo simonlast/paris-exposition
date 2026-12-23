@@ -36,7 +36,7 @@ R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/outer/rouxSpitz.ts
 - The foot of the great door. Colour plates show only its head and its scrolled border.
 - East half of the marble portico as a mirror of the west half, and its hall, which is plain. Columns stand where the plan has them and follow the one column on the plates.
 - Behind the glass is only a dark curtain. No room was photographed through these doors well enough to build.
-- The ground fell about 0.7 m from the garden to the portal. Ours is level, so in A45409S the pavilion stands some 0.4 m too high beside the cages. Its camera is a compromise between the two.
+- The garden of the birds lay about 0.7 m above the forecourt. Ours is level. The two plates of the garden and the two of the portal give the same doors and eaves 0.7 m apart, and plan VI draws the flight of steps between them, near x 247, z -192. Until the garden is raised, the pavilion stands that much too high beside the cages in A45409S.
 
 ## Open
 
