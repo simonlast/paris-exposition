@@ -26,6 +26,11 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 - Plaster that does not shine: `tooth` in `src/sculptureSites.ts` gives a carving a coarse dry grain and no highlight, and creases in the men's clothes are rounded in `tools/nancy_frieze.py`. Folds as steep as the plate's shadows had turned to foil in low sun.
 - The lily garden: fuller front roses and finer veins in the low wall (A45492).
 
+- White walls. Every white of the esplanade was a cream picked by eye, and in the afternoon sun they all came out one beige. A45494, A46215S, A47957S and seven more show plain white. Measure a wall against the ground beside it in the same plate, never against another plate: their casts differ by half.
+- Nancy's gallery windows as dark glass that mirrors the trees (`glazed window` in `kit.ts`), instead of a blurred piece of A46213S.
+- The great urns of Sèvres are closed below. The sky showed through between foot and block.
+- What still gives the esplanade away, ranked: `critique/finds/esplanade-realism.md` in the project's files.
+
 ## Did not work
 
 - Gaps between two men cut down to the ground: they turned into pebbles. A groove of 2 cm reads as stone.
@@ -35,9 +40,11 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 
 ## Inferred
 
+- The whites of the esplanade, about 270 paints, are 45 % as warm as they were. On ten plates white walls are no warmer than the ground beside them; ours were. Read off with the sun and shade mixed, so the last tenth is a guess.
 - Backs, far sides and what flowers and a tree hide. See `research/sculpture.md`.
 
 ## Open
 
+- A blind judge prefers the new carvings to the old (2.5 against 3 for the frieze, 2.5 against 4 for the slabs), with these to mend: blank faces, a waxy look of the clothes in full sun, a border of the slabs that stands out too far, an upper panel with too little in it, and leaves with veins like stitches.
 - The discs round the drum of Nancy are blank.
 - In A47973: the pictures behind the columns.

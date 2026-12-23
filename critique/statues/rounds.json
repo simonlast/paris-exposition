@@ -859,19 +859,75 @@
   },
   "nancy-mill": {
     "shape": "1c75cf33f9b13386",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: small head on the kneeling man's round back, which is the plate's own; faces are blank wedges. 3 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47973",
+      "head": [
+        14.6,
+        15.2
+      ],
+      "headWidth": [
+        12.3,
+        12.0
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A47973 until release 33",
+      "bad": 3
+    }
   },
   "nancy-pylon-left": {
     "shape": "42bd513f903641e1",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. A blind judge: the border is heavier than the plate's and the upper panel too blank. 1.5 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat blurred picture lifted from A46213S until release 33",
+      "bad": 4
+    }
   },
   "nancy-pylon-right": {
     "shape": "a8fd3dd29ec3b1f0",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. A blind judge: the border is heavier than the plate's and the upper panel too blank. 1.5 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat blurred picture lifted from A46213S until release 33",
+      "bad": 4
+    }
   },
   "nancy-workers": {
     "shape": "6dbaa77a68868c4b",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "walk: trousers and backs look inflated, faces are blank wedges under their caps. 3 on its sheet, for the round back of the kneeling man, which is the plate's own",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47973",
+      "head": [
+        14.6,
+        15.2
+      ],
+      "headWidth": [
+        12.3,
+        12.0
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A47973 until release 33",
+      "bad": 3
+    }
   },
   "nympheas-girl": {
     "shape": "f1d5e32c2a0a1358",
