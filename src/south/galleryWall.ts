@@ -404,7 +404,7 @@ function slabFace(
   up: [number, number],
   h = Math.abs(up[1] - up[0]),
 ) {
-  const g = new T.PlaneGeometry(w, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
+  const g = new T.PlaneGeometry(w - 0.01, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
   const uv = g.attributes.uv
   for (let q = 0; q < 4; q++)
     uv.setXY(
@@ -414,6 +414,19 @@ function slabFace(
       (up[0] + (up[1] - up[0]) * (0.004 + 0.992 * uv.getY(q))) / 4.64,
     )
   paintedForm(name, g.translate(0, 0, z), 0xb9b5ad, 'polished')
+  // A worn arris 5 mm across. The normal turns over it, so it catches a line of light.
+  const r = 0.005,
+    a = new T.PlaneGeometry(1, h),
+    at = a.attributes.position,
+    n = a.attributes.normal,
+    t = a.attributes.uv
+  for (let q = 0; q < 4; q++) {
+    const far = at.getX(q) > 0
+    at.setXYZ(q, w / 2 - (far ? 0 : r), y + h / 2 + at.getY(q), w / 2 - (far ? r : 0))
+    n.setXYZ(q, far ? 1 : 0, 0, far ? 0 : 1)
+    t.setXY(q, across[0] + (across[1] - across[0]) * (far ? 1 : 0.98), uv.getY(at.getY(q) > y + h / 2 ? 0 : 2))
+  }
+  paintedForm(name, a.rotateY((k * Math.PI) / 2).translate(0, 0, z), 0xb9b5ad, 'polished')
 }
 
 // Square posts of the eastern gallery: a slim shaft on a block a little wider,
