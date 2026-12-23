@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
+import { bookingRoom, room } from './tourismHall.ts'
 
 // Mallet-Stevens's Pavillon des Renseignements et du Tourisme. The official
 // floor plan (report, plan VII, G. 64) gives every wall and the four feet of
@@ -13,16 +14,14 @@ export const tourist = {
   // Upper sides of the three platforms over the entrance.
   eaves: [2.8, 3.78, 4.74],
   porch: { left: -2.1, right: 2.58, front: 2.95, back: -2.7 },
-  hall: { left: -5.8, right: 4.2, far: -28.1, near: -5.4, top: 3.95 },
-  nave: { left: -3.1, right: 2.15, far: -24.6, top: 7.2, glass: 5.1 },
+  hall: { left: -5.66, right: 4.66, far: -28.1, near: -5.4, top: 3.95 },
+  nave: { left: -3.1, right: 2.15, far: -24.6, top: 7.2, glass: 5.75 },
   // Covered stand for motor coaches beside the entrance.
   garage: { left: -6.1, front: 5.1, wall: 3, back: -2.9, top: 4.74 },
 }
 // Board of services over the entrance.
 export const notice = { left: -2.24, right: -0.1, top: 7.84, face: 2.46 }
 const { blade, clock, eaves, porch, hall, nave, garage } = tourist
-// Half the width of the open pair of doors.
-const door = 1.12
 
 const white = 0xe6e4dc,
   soft = 0xeeeae0,
@@ -36,7 +35,7 @@ const wall = (f: Form, l: number, r: number, b: number, t: number, z0: number, z
   f.box((l + r) / 2, b, (z0 + z1) / 2, r - l, t - b, z1 - z0, 0.012)
 
 function clockTower(f: Form) {
-  f.use('plaster', white)
+  f.use('roughcast', white)
   const t = blade.thick / 2,
     roof = eaves[2]
   // Two crossed blades. At the ground each stands on a pair of short feet and
@@ -145,7 +144,7 @@ function searchlight(f: Form) {
 function board(f: Form) {
   const { left: l, right: r, top: t } = notice,
     b = eaves[2]
-  f.use('plaster', white)
+  f.use('roughcast', white)
   wall(f, l, r, b, t, notice.face - 0.1, notice.face)
 }
 
@@ -205,16 +204,49 @@ function pierced(
 
 function entrance(f: Form) {
   const { left, right, front, back } = porch
-  // Low platform of the porch.
-  f.use('stone', 0xcfc9bc)
-  f.box((left + right) / 2, 0, (front + back) / 2, right - left, 0.13, front - back, 0.015)
-  f.use('stone', 0x8f8a80)
-  for (let x = left + 0.6; x < right - 0.1; x += 0.6)
-    f.box(x, 0.128, (front + back) / 2, 0.006, 0.004, front - back)
-  for (let z = back + 0.6; z < front - 0.1; z += 0.6)
-    f.box((left + right) / 2, 0.128, z, right - left, 0.004, 0.006)
+  // Low platform of the porch, laid with the tiles of the hall in bands along its two open sides.
+  f.use('stone', 0x9c978b)
+  f.box((left + right) / 2, 0, (front + back) / 2, right - left, 0.128, front - back, 0.012)
+  const pitch = 0.163
+  const tone = (x: number, z: number) => {
+    const [e, s] = [right - x, front - z]
+    if (s < 0.98) return e < 0.5 ? 0.9 : s < 0.66 ? 0.8 : 0.9
+    if (e < 0.34) return 0.98
+    if (e < 0.66 || s < 1.31) return 0.56
+    return s < 1.64 ? 0.92 : 0.74
+  }
+  for (let x = left; x < right - 0.02; x += pitch)
+    for (let z = front; z > back + 0.02; z -= pitch) {
+      const [X, Z] = [Math.min(right, x + pitch - 0.004), Math.max(back, z - pitch + 0.004)]
+      f.use('stone', 0xb7b0a1, tone((x + X) / 2, (z + Z) / 2) * f.vary(0.07))
+      f.quad([x, 0.13, z], [X, 0.13, z], [X, 0.13, Z], [x, 0.13, Z])
+    }
+  // Black glazed tiles round the foot of every wall and pier.
+  f.use('glaze', 0x1d2022)
+  const foot = (l: number, r: number, a: number, b: number) => {
+    const across = r - l > a - b
+    const long = across ? r - l : a - b,
+      n = Math.max(1, Math.round(long / 0.165))
+    for (let i = 0; i < n; i++) {
+      const c = ((i + 0.5) * long) / n,
+        w = long / n - 0.002
+      if (across) f.box(l + c, 0.13, (a + b) / 2, w, 0.13, a - b, 0.002)
+      else f.box((l + r) / 2, 0.13, b + c, r - l, 0.13, w, 0.002)
+    }
+  }
+  const half = blade.thick / 2 + 0.012
+  for (const s of [-1, 1]) {
+    const at = (reach: number, a: number) =>
+      s > 0 ? [reach - 0.812, reach + 0.012] : [-reach - 0.012, a]
+    const [l, r] = at(blade.half, 0.812 - blade.half)
+    foot(l, r, half, -half)
+    const [b, a] = at(blade.south, 0.812 - blade.south)
+    foot(-half, half, a, b)
+  }
+  foot(left, left + 0.012, front, back)
+  foot(room.doors.east, right, back - 0.008, back - 0.02)
   // Three thin platforms pass round the blades of the tower.
-  f.use('plaster', white)
+  f.use('roughcast', white)
   for (const y of eaves) wall(f, left - 0.02, right, y - 0.1, y, back, front)
   // Low white reflectors near the front edge, two on each of the lower
   // platforms. The plate shows only their outline.
@@ -236,47 +268,123 @@ function entrance(f: Form) {
         ],
         24,
       )
-  // Wall between the porch and the coach stand, with its little window.
+  // Wall between the porch and the coach stand. A sheet of glass with lines of small capitals hangs
+  // there on four clips. They cannot be read, so they are only level marks.
   const [w0, w1] = [left - 0.2, left]
-  const win = { a: 0.88, b: 1.66, foot: 1.6, top: 2.28 }
-  pierced(f, w0, w1, eaves[2], back, front, [[win.a, win.b, win.foot, win.top]])
-  f.at((w0 + w1) / 2, 0, (win.a + win.b) / 2, 90, () =>
-    light(f, -0.39, 0.39, win.foot, win.top, 0, [], 2),
-  )
+  f.use('roughcast', white)
+  wall(f, w0, w1, 0, eaves[2], back, front)
+  f.at(left + 0.02, 0, 1.27, 90, () => {
+    f.use('glass', 0xdfe6e2)
+    f.box(0, 1.55, 0, 0.78, 0.76, 0.006, 0.001)
+    f.use('metal', dark)
+    for (const x of [-0.27, 0.27])
+      for (const y of [1.53, 2.295]) f.box(x, y, 0.002, 0.05, 0.03, 0.02, 0.002)
+    const lines = [0.5, 0.62, 0.58, 0.44, 0.6, 0.6, 0.36, 0.52, 0.6, 0.48, 0.3]
+    lines.forEach((w, i) => {
+      const heavy = i === 0 || i === 6
+      const y = 2.2 - i * 0.056
+      const n = Math.round(w / (heavy ? 0.05 : 0.026))
+      for (let k = 0; k < n; k++)
+        f.box(
+          ((k + 0.5) / n - 0.5) * w,
+          y,
+          0.005,
+          (w / n) * f.vary(0.25) * 0.6,
+          heavy ? 0.026 : 0.013,
+          0.001,
+        )
+    })
+  })
+  ringLamp(f)
+  letterBox(f)
   // Entrance hall: a tall white block behind the tower.
-  f.use('plaster', white)
+  f.use('roughcast', white)
   const top = nave.top
   wall(f, left - 0.4, right - 0.3, eaves[2], top, back - 0.2, back)
   for (const x of [left - 0.4, right - 0.3])
     wall(f, x - 0.1, x + 0.1, eaves[2] - 1, top, hall.near, back - 0.1)
   wall(f, left - 0.4, right - 0.3, top - 1.5, top - 1.4, hall.near, back - 0.1)
-  // Glass screen with level bars at the back of the porch. The middle pair of
-  // doors stands open.
-  const at = back - 0.08,
-    high = 2.7
-  wall(f, left, right, eaves[0] - 0.1, eaves[2], back - 0.16, back - 0.02)
-  light(f, left, -door, 0.13, high, at, [], 5)
-  light(f, door, right, 0.13, high, at, [], 5)
-  f.use('metal', frame)
-  f.box(0, high - 0.05, at, 2 * door, 0.05, 0.06, 0.004)
-  for (const s of [-1, 1])
-    f.at(s * door, 0, at - 0.03, s * 84, () => {
-      const [l, r] = s > 0 ? [-door + 0.02, 0] : [0, door - 0.02]
-      light(f, l, r, 0.15, high - 0.06, 0, [], 5)
-      f.use('metal', 0xb7b2a4)
-      for (const d of [-0.05, 0.05])
-        f.box(s > 0 ? l + 0.09 : r - 0.09, 0.95, d, 0.022, 0.55, 0.03, 0.004)
-    })
-  // Vestibule with a sunk mat, as on the floor plan.
-  const near = hall.near
-  f.use('stone', 0xb9b2a3)
-  f.box((left + right) / 2, 0, (back + near) / 2, right - left, 0.13, back - near)
-  f.use('weave', 0x6b5a44)
-  f.box(0.1, 0.12, (back + near) / 2, 3.6, 0.016, 1.9, 0.004)
-  f.use('plaster', white)
-  wall(f, left - 0.1, left, 0, 3, near, back)
-  wall(f, right, right + 0.1, 0, 3, near, back)
-  wall(f, left, right, 2.95, 3.05, near, back)
+  // The two pairs of doors stand deeper, at the end of the lobby, and belong to the hall. A short
+  // wall beside them closes the porch on the east and carries the letter box (CCA 507088).
+  const inner = room.doors
+  wall(f, left - 0.2, right, eaves[0] - 0.1, eaves[2], back - 0.16, back - 0.02)
+  f.box((inner.east + right) / 2, 0, back - 0.09, right - inner.east, eaves[0], 0.14)
+  f.box((left + inner.west) / 2 - 0.1, 0, back - 0.09, left - inner.west, eaves[0], 0.14)
+}
+
+// Ring of milky panes, unlit by day, in a dark frame under the lowest platform.
+function ringLamp(f: Form) {
+  const top = eaves[0] - 0.115,
+    n = 14
+  const at = (r: number, y: number, i: number): XYZ => [
+    r * Math.cos((2 * Math.PI * i) / n),
+    y,
+    r * Math.sin((2 * Math.PI * i) / n),
+  ]
+  for (const [r0, y0, r1, y1, turn] of [
+    [0.78, top, 0.78, top - 0.14, 0],
+    [0.76, top - 0.14, 0.62, top - 0.21, 0.5],
+  ])
+    for (let i = 0; i < n; i++) {
+      const [a, b, c, d] = [
+        at(r0, y0, i + turn),
+        at(r0, y0, i + 1 + turn),
+        at(r1, y1, i + 1 + turn),
+        at(r1, y1, i + turn),
+      ]
+      f.use('glaze', 0x9a988c)
+      f.quad(a, b, c, d)
+      f.use('metal', dark)
+      f.bar(a, b, 0.014)
+      f.bar(d, c, 0.014)
+      f.bar(a, d, 0.016)
+    }
+  f.use('glaze', 0x8c8a7f)
+  const mid: XYZ = [0, top - 0.205, 0]
+  for (let i = 0; i < n; i++) f.tri(mid, at(0.61, top - 0.205, i + 0.5), at(0.61, top - 0.205, i + 1.5))
+  f.use('metal', dark)
+  for (let i = 0; i < 3; i++)
+    f.box(
+      0.5 * Math.cos((i * 2 * Math.PI) / 3),
+      top,
+      0.5 * Math.sin((i * 2 * Math.PI) / 3),
+      0.03,
+      0.016,
+      0.03,
+    )
+}
+// Six-sided letter box on the short wall beside the doors.
+function letterBox(f: Form) {
+  f.at((room.doors.east + porch.right) / 2 + 0.02, 1.12, porch.back + 0.13, 30, () => {
+    f.use('metal', 0x26302c)
+    f.lathe(
+      0,
+      0,
+      [
+        [-0.05, 0],
+        [-0.03, 0.1],
+        [0, 0.165],
+        [0, 0.17],
+        [0.36, 0.17],
+        [0.36, 0.195],
+        [0.375, 0.195],
+        [0.46, 0.06],
+        [0.47, 0.045],
+        [0.485, 0.06],
+        [0.5, 0.075],
+        [0.512, 0.07],
+        [0.52, 0],
+      ],
+      6,
+    )
+  })
+  f.at((room.doors.east + porch.right) / 2 + 0.02, 1.12, porch.back + 0.13, 0, () => {
+    f.use('stone', 0xc9c4b4)
+    f.box(0, 0.06, 0.15, 0.125, 0.22, 0.004)
+    f.use('metal', 0x3c4442)
+    for (const y of [0.13, 0.2]) f.box(0, y, 0.1525, 0.11, 0.005, 0.001)
+    f.box(0, 0.31, 0.15, 0.12, 0.014, 0.006)
+  })
 }
 
 function coaches(f: Form) {
@@ -284,7 +392,7 @@ function coaches(f: Form) {
   const right = porch.left - 0.2,
     roof = eaves[1]
   // Outer wall, white without and red within, with two tall slots.
-  f.use('plaster', white)
+  f.use('roughcast', white)
   const slots = [
     [-1.75, -1.2],
     [0.35, 0.9],
@@ -297,7 +405,7 @@ function coaches(f: Form) {
   pierced(f, left, left + 0.024, roof - 0.1, back, end - 0.02, cuts)
   f.box((left + right) / 2, 0, back + 0.012, right - left, roof - 0.1, 0.024)
   // Flat roof that runs out far beyond the walls.
-  f.use('plaster', white)
+  f.use('roughcast', white)
   wall(f, left - 0.22, right + 0.03, roof - 0.12, roof, back, front)
   // A parapet as high as the porch runs along its front, cut by one slot.
   for (const [l, r] of [
@@ -310,75 +418,17 @@ function coaches(f: Form) {
   f.box((left + right) / 2, 0, (back + end) / 2, right - left, 0.04, end - back)
 }
 
-// The public walks down the middle under the skylight, between two long
-// counters. The plan draws both, with a lobby at either end. Their fronts, the
-// slim posts and the slabs of the floor are inferred.
-function interior(f: Form) {
-  const { left, right, near, far } = hall,
-    n = nave
-  const inside = 0.13
-  f.use('stone', 0xb9b2a3)
-  // It meets the floor of the vestibule, without a slot at the door.
-  f.box((left + right) / 2, 0, (far + 0.1 + near) / 2, right - left - 0.4, inside, near - far - 0.1)
-  f.use('stone', 0x7f796d)
-  for (let z = near - 0.8; z > n.far; z -= 0.8)
-    f.box((n.left + n.right) / 2, inside, z, n.right - n.left - 0.1, 0.002, 0.006)
-  for (let x = n.left + 0.4; x < n.right; x += 0.8)
-    f.box(x, inside, (n.far + near) / 2, 0.006, 0.002, near - n.far)
-  f.use('plaster', white)
-  // Aisle ceilings, and the edge of the high middle.
-  const ceiling = (l: number, r: number, a: number, b: number) =>
-    f.box((l + r) / 2, 3.46, (a + b) / 2, r - l, 0.08, b - a)
-  ceiling(left + 0.2, n.left - 0.2, far + 0.2, near - 0.2)
-  ceiling(n.right + 0.2, right - 0.2, far + 0.2, near - 0.2)
-  ceiling(n.left - 0.2, n.right + 0.2, far + 0.2, n.far - 0.2)
-  for (const s of [-1, 1]) {
-    const wallAt = s < 0 ? n.left - 0.1 : n.right + 0.1
-    wall(f, wallAt - 0.1, wallAt + 0.1, 3.3, 3.62, n.far, near)
-    for (let i = 0; i <= 4; i++) {
-      const z = near - 0.15 - ((near - n.far - 0.3) * i) / 4
-      f.use('plaster', white)
-      f.box(wallAt, inside, z, 0.16, 3.2, 0.16, 0.012)
-    }
-    // Counter: recessed foot, flush front, dark top.
-    const [a, b] = [n.far + 0.1, near - 0.3]
-    const x = wallAt + s * 0.05
-    f.use('wood', 0x2f2b27)
-    f.box(x, inside, (a + b) / 2, 0.34, 0.1, b - a)
-    f.use('wood', 0xb58a55)
-    const bays = 12
-    for (let i = 0; i < bays; i++) {
-      const w = (b - a) / bays
-      f.box(x, inside + 0.1, a + (i + 0.5) * w, 0.42, 0.86, w - 0.012, 0.006)
-    }
-    f.use('wood', 0x3a2f27)
-    f.box(x - s * 0.03, inside + 0.96, (a + b) / 2, 0.56, 0.05, b - a + 0.04, 0.01)
-  }
-  // Ends of the high room over the two lobbies.
-  f.use('plaster', white)
-  wall(f, n.left, n.right, 2.95, n.glass, near - 0.16, near - 0.02)
-  wall(f, n.left, n.right, 2.95, n.glass, n.far - 0.12, n.far + 0.02)
-  for (const [l, r] of [
-    [n.left - 0.2, -1.95],
-    [1.95, n.right + 0.2],
-  ])
-    for (const z of [near - 0.09, n.far - 0.05]) wall(f, l, r, inside, 3, z - 0.07, z + 0.07)
-  // Far lobby with its own mat.
-  f.use('weave', 0x6b5a44)
-  f.box(0, inside, (far + n.far) / 2 - 0.05, 3.3, 0.012, 1.9, 0.004)
-}
-
 function bookingHall(f: Form) {
   const { left, right, far, near, top } = hall
-  f.use('plaster', white)
+  f.use('roughcast', white)
   const t = 0.2,
-    [b0, b1] = [2.95, 3.62]
+    [b0, b1] = [2.6, 3.15]
   // Side aisles. A ribbon of glass runs all the way round under the coping.
   const run = (l: number, r: number) => {
-    f.use('plaster', white)
+    f.use('roughcast', white)
     f.box((l + r) / 2, 0, -t / 2, r - l, b0, t, 0.012)
     f.box((l + r) / 2, b1, -t / 2, r - l, top - b1, t, 0.012)
-    f.use('plaster', soft)
+    f.use('roughcast', soft)
     f.box((l + r) / 2, 0, 0.012, r - l, 0.28, 0.03, 0.006)
     f.box((l + r) / 2, b0 - 0.03, 0.03, r - l, 0.05, 0.1, 0.008)
     f.use('metal', frame)
@@ -400,7 +450,7 @@ function bookingHall(f: Form) {
   f.at(left, 0, (far + near) / 2, 90, () => run(-long / 2, long / 2))
   f.at((left + right) / 2, 0, far, 180, () => run(-wide / 2, wide / 2))
   f.at(right, 0, near, 0, () => run(porch.right - 0.3 - right, 0))
-  f.use('plaster', white)
+  f.use('roughcast', white)
   f.box((left + porch.left) / 2, 0, near - 0.1, porch.left - left, top, 0.2)
   // Aisle roofs behind the coping.
   f.use('zinc', 0x8d8f8a)
@@ -412,12 +462,12 @@ function bookingHall(f: Form) {
     f.box((l + r) / 2, 3.58, (a + b) / 2, r - l, 0.06, b - a)
   // The nave rises in the middle. Its walls hide a roof of glass.
   const n = nave
-  f.use('plaster', white)
+  f.use('roughcast', white)
   wall(f, n.left - 0.2, n.left, 3.6, n.top, n.far, near)
   wall(f, n.right, n.right + 0.2, 3.6, n.top, n.far, near)
   wall(f, n.left - 0.2, n.right + 0.2, 3.6, n.top, n.far - 0.2, n.far)
   wall(f, n.left, n.right, n.glass - 0.3, n.top, near - 0.15, near)
-  interior(f)
+  bookingRoom(f)
   f.use('metal', 0x6d716d)
   const cx = (n.left + n.right) / 2,
     cz = (n.far + near) / 2,
@@ -452,7 +502,7 @@ function bookingHall(f: Form) {
       )
   // Lean-to with five doors on the side of the Grand Palais.
   const [z0, z1] = [-14.6, -9.1]
-  f.use('plaster', white)
+  f.use('roughcast', white)
   f.box(left - 0.6, 0, (z0 + z1) / 2, 1.2, 2.5, z1 - z0, 0.012)
   f.use('plaster', soft)
   f.box(left - 0.62, 2.5, (z0 + z1) / 2, 1.34, 0.08, z1 - z0 + 0.12, 0.01)

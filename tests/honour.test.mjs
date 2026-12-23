@@ -50,10 +50,11 @@ test('Porte d’honneur keeps eight openings and a broad central route through s
       }
       assert(strikes >= 12 && strikes <= 52, strikes)
     }
-  assert(walkable(-28.9, -182.3), 'Tourisme clearance')
+  // The booking hall came out 0.46 m wider on its four sharp prints.
+  assert(walkable(-28.5, -182.3), 'Tourisme clearance')
 })
 
-test('Tourisme · three stems clear the through route between portal and hall', () => {
+test('Tourisme · five stems clear the through route between portal and hall', () => {
   for (const { x, z } of clockGrove) {
     assert(!walkable(x, z))
     assert(!hit([x, 0.01, z], [0, 1, 0], 12))

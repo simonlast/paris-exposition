@@ -527,6 +527,17 @@ const plainHooks = {
 const kind = (a: T.BufferAttribute | T.InterleavedBufferAttribute) =>
   a.array.constructor.name + a.itemSize + a.normalized + (a instanceof T.Float16BufferAttribute)
 
+type Listed = T.BufferAttribute | T.InterleavedBufferAttribute
+const oneOf = ({ array, normalized }: Listed) =>
+  normalized ? 2 ** (8 * array.BYTES_PER_ELEMENT - +/^Int/.test(array.constructor.name)) - 1 : 1
+// What a list means by a number, and what it writes for one.
+const readerOf = (a: Listed) =>
+  a instanceof T.Float16BufferAttribute ? T.DataUtils.fromHalfFloat : (v: number) => v / oneOf(a)
+const writerOf = (a: Listed) =>
+  a instanceof T.Float16BufferAttribute
+    ? T.DataUtils.toHalfFloat
+    : (v: number) => (a.normalized ? Math.round(v * oneOf(a)) : v)
+
 const e = new T.Matrix4(),
   ball = new T.Sphere(),
   round = new T.Box3(),
@@ -833,13 +844,20 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
     const size = type.BYTES_PER_ELEMENT < 4 && a.itemSize === 3 ? 4 : a.itemSize
     const data = new type(Math.max(1, vertices) * size)
     for (const [g, { base, vertices: n }] of known) {
-      const { array } = g.attributes[name]
-      if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
+      const own = g.attributes[name] as T.BufferAttribute
+      const { array } = own
+      // A coarser version can hold its paint in bytes where the full one has fractions.
+      if (kind(own) !== kind(a)) {
+        const read = readerOf(own),
+          write = writerOf(a)
+        for (let i = 0; i < n * own.itemSize; i++)
+          data[(base + Math.floor(i / own.itemSize)) * size + (i % own.itemSize)] = write(read(array[i]))
+      } else if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
       else
         for (let i = 0; i < n; i++)
           for (let k = 0; k < 3; k++) data[(base + i) * 4 + k] = array[i * 3 + k]
       // With a fourth number three.js reads a tone's opacity, and there it is full.
-      if (name === 'color' && size !== a.itemSize) {
+      if (name === 'color' && size !== own.itemSize) {
         const signed = new type([-1])[0] < 0
         const full = a.normalized ? 2 ** (8 * type.BYTES_PER_ELEMENT - +signed) - 1 : 1
         for (let i = 0; i < n; i++) data[(base + i) * 4 + 3] = full

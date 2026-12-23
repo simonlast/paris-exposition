@@ -7,9 +7,9 @@ import { both } from '../kit.ts'
 import { ease, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 
-const wall = 0xefe6d6,
-  pale = 0xf8f2e5,
-  stone = 0xd9cfbe
+const wall = 0xebe6df,
+  pale = 0xf5f2ec,
+  stone = 0xd4d0c8
 export const dutch = { half: 8.97, mural: 7.78, foot: 4.87, side: 8.81, peak: 11.06, door: 0.09 }
 const { half, door } = dutch
 // Doorway: 3.23 m wide between the jambs, its head and the bar under the lights.
@@ -144,7 +144,7 @@ export function dutchGable(plain = false) {
     // Door surround and its name plate, PAYS BAS in thin tall capitals.
     add(slab(door + i * 1.89, 0, 0.06, 0.55, head, 0.12, pale))
     if (plain) continue
-    add(slab(door + i * 1.89, 2.36, 0.13, 0.52, 0.26, 0.025, 0xeae3d5))
+    add(slab(door + i * 1.89, 2.36, 0.13, 0.52, 0.26, 0.025, 0xe6e3dd))
     add(...name(door + i * 1.89 - 0.21, 2.41, 0.146))
   }
   // Surround over the door, the slab of pale blocks and the course above it.
@@ -155,14 +155,14 @@ export function dutchGable(plain = false) {
   if (plain)
     add(
       slab(door, 6.2, 0.46, 5.4, 0.36, 0.92, (x, y, z) =>
-        mix(0xcfc5b4, 0xf5efe2, cloud(x * 2 + z, y * 6 + z * 3)),
+        mix(0xcfc5b4, 0xf2efe9, cloud(x * 2 + z, y * 6 + z * 3)),
       ),
     )
   for (let k = 0; k < (plain ? 0 : 10); k++) {
     const x = door + (k - 4.5) * 0.546
     const marble = (X: number, y: number, z: number) => {
       const vein = Math.abs(cloud(X * 2.6 + k * 3.1 + y, y * 4 + z * 2.2 + 0.7 * X) - 0.5)
-      const tone = mix(0xe6ddcd, 0xfaf5ea, cloud(X * 3 + k, y * 5 + z * 4))
+      const tone = mix(0xe2ddd6, 0xf7f5f0, cloud(X * 3 + k, y * 5 + z * 4))
       return vein < 0.035 ? mix(0xb5a995, tone, vein / 0.035) : tone
     }
     add(slab(x, 6.2, 0.16, 0.54, 0.34, 0.32, marble))
@@ -188,7 +188,7 @@ export function dutchGable(plain = false) {
   for (const i of both) add(slab(door + i * (gap - 0.01), sill, -0.17, 0.02, head - sill, 0.34, pale))
   add(
     slab(door, 0, 0.55, 5.3, 0.11, 1.1, 0xcfc6b5),
-    slab(door, 0.11, 0.36, 4.5, 0.11, 0.72, 0xdad1c0),
+    slab(door, 0.11, 0.36, 4.5, 0.11, 0.72, 0xd6d1ca),
     slab(door, 0, -0.1, 3.2, sill, 0.5, 0xc4bba9),
   )
   return fuse(...parts)
@@ -441,7 +441,7 @@ export function dutchDoor(only = false) {
     slab(door, sill, deep, 3.9, 1.35, 0.05, 0xb09a78),
     slab(door, sill + 1.35, deep, 3.9, 0.05, 0.08, 0x5c4a36),
   )
-  add(slab(door, sill + 1.4, deep, 3.9, 3.7, 0.04, 0xd8d2c4))
+  add(slab(door, sill + 1.4, deep, 3.9, 3.7, 0.04, 0xd5d2cc))
   add(slab(door, sill - 0.02, -1.5, 3.9, 0.03, 2.4, 0x6f6455))
   return fuse(...parts)
 }
@@ -495,7 +495,7 @@ export function dutchGlass(plain = false) {
         const dull = mix(0x85877f, 0xa3a49a, cloud(x * 2.3 + k, y * 1.7))
         const low = mix(shade(dull, 0.88), dull, ease(3.4, 3.9, y))
         if (plain) return mix(0x9a9f9f, 0x7f8688, cloud(x * 1.9 + k, y * 1.3))
-        return mix(shade(low, 1 - 0.35 * ease(4.9, 5.3, y)), 0xf1efe6, Math.min(1, lit))
+        return mix(shade(low, 1 - 0.35 * ease(4.9, 5.3, y)), 0xf0efeb, Math.min(1, lit))
       },
     ),
   )
@@ -551,7 +551,7 @@ function packed(u: number, v: number): [number, number] {
 
 // Gate pier, 0.44 m square and 2.4 m high: an open frame with a thin bar in each
 // face, a carved block at the top and a domed jar with a zigzag belt.
-const lattice = 0xf6f0e4
+const lattice = 0xf3f0eb
 export function gatePier() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
@@ -571,7 +571,7 @@ export function gatePier() {
       slab(i * 0.175, 0.12, 0, 0.03, 1.4, 0.045, lattice),
     )
   add(slab(0, 1.56, 0, 0.284, 0.34, 0.284, 0xbfb6a5), slab(0, 1.88, 0, 0.43, 0.06, 0.43, lattice))
-  add(slab(0, 1.94, 0, 0.36, 0.03, 0.36, 0xd8cfbf))
+  add(slab(0, 1.94, 0, 0.36, 0.03, 0.36, 0xd4cfc9))
   // Shallow carving packed edge to edge: round heads of leaves over long
   // folds, traced from the near pier of A47175S. Turned round for two faces.
   for (let f = 0; f < 4; f++)
@@ -586,12 +586,12 @@ export function gatePier() {
         (x, y) => {
           const u = x / 0.28 + 0.5
           const [h, rim] = packed(f % 2 ? 1 - u : u, (y - 1.56) / 0.33)
-          return mix(0xcdc4b4, mix(0xd9d0c0, 0xe6dece, h), Math.min(1, rim * 4))
+          return mix(0xcbc5bb, mix(0xd6d2ca, 0xe3ded6, h), Math.min(1, rim * 4))
         },
       ).rotateY((f * Math.PI) / 2),
     )
   const cast = (x: number, y: number, z: number) =>
-    mix(0xcdc4b4, 0xe4dccd, cloud(x * 14 + z * 11, y * 13))
+    mix(0xcdc4b4, 0xe0dcd6, cloud(x * 14 + z * 11, y * 13))
   add(
     turned(
       [
@@ -641,7 +641,7 @@ export function gatePier() {
       g.applyQuaternion(
         new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), q.clone().sub(p).normalize()),
       )
-      add(painted(g.translate(...p.add(q).multiplyScalar(0.5).toArray()), 0xf1eadd))
+      add(painted(g.translate(...p.add(q).multiplyScalar(0.5).toArray()), 0xeeeae5))
     }
   return fuse(...parts)
 }

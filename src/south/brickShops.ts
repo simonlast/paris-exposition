@@ -18,7 +18,7 @@ const { floor, bank } = walk
 const timber = 0x9c7048,
   stone = 0xd2c9b6,
   black = 0x34302c,
-  white = 0xf2eee4
+  white = 0xf0eeea
 // Each drawing in metres: width, foot and head.
 const sheets = { pavilion: [4.6, 2.15, 9.12], bay: [7, 1, 7.1] } as const
 
@@ -250,7 +250,7 @@ function terrace() {
           bevelEnabled: false,
         }).rotateX(-Math.PI / 2),
         (u, _y, v) =>
-          mix(0xc9c0ac, 0xddd5c3, 0.5 + 0.25 * Math.sin(1.7 * u + 0.6 * v) + 0.25 * Math.sin(2.3 * v)),
+          mix(0xc9c0ac, 0xd9d5cd, 0.5 + 0.25 * Math.sin(1.7 * u + 0.6 * v) + 0.25 * Math.sin(2.3 * v)),
       )
     const parts = [
       deck([
@@ -278,7 +278,7 @@ function terrace() {
           east - west,
           floor - rise * i,
           tread,
-          0xd8d0be,
+          0xd4d0c8,
         ),
       )
     // The cheek at the foot of the Studium Louvre.
@@ -296,7 +296,7 @@ function terrace() {
         new T.ExtrudeGeometry(side, { depth: 0.36, bevelEnabled: false })
           .rotateY(Math.PI / 2)
           .translate(lx(east - 0.1), 0, at(top - 0.1)),
-        0xe2dbca,
+        0xdedbd4,
       ),
     )
     return fuse(...parts)
@@ -313,7 +313,7 @@ function terrace() {
     const tone = (s: number) => (u: number, h: number, w: number) =>
       mix(
         0xc9c0ac,
-        0xe6dfcf,
+        0xe2dfd8,
         0.5 + 0.25 * Math.sin(2.1 * u + s + 3 * h) + 0.25 * Math.sin(6.3 * h + 1.3 * u + w),
       )
     // Coursed base with open joints, a string course, then the plinth of the rail.
@@ -390,7 +390,7 @@ const jar = () => {
     profile.push([0.24 + 0.33 * Math.sin(Math.PI * Math.pow(t, 0.8)) ** 0.85 + 0.03 * t, 1.42 * t])
   }
   profile.push([0.35, 1.47], [0.35, 1.52], [0.27, 1.5], [0, 1.44])
-  return turned(profile, 30, 0xe9e3d5)
+  return turned(profile, 30, 0xe6e3dd)
 }
 function bench() {
   const red = 0x8a4a38,
@@ -408,7 +408,7 @@ function bench() {
 export function danishLedge() {
   const front = faience.d / 2
   // Ledge with two jars and a bench between them.
-  box(-1.9, 0, front + 0.8, 8.6, floor, 1.6, 0xe6dfd0)
+  box(-1.9, 0, front + 0.8, 8.6, floor, 1.6, 0xe2dfd9)
   for (const x of [-5.6, -1.3]) {
     whole('jar', jar, x, floor, front + 0.85)
     planting('ball', x, floor + 1.4, front + 0.85, 0.6, 0.5, 0.6)
@@ -417,6 +417,6 @@ export function danishLedge() {
   hedge(-2.6, 0, front + 1.95, 5.6, 0.62, 0.7)
   hedge(1.9, 0, front + 1.5, 2.6, 1.6, 1.5)
   // Steps from the walk down to the garden, along the ledge.
-  for (let i = 0; i < 5; i++) box(-7.1 + i * 0.34, 0, front + 2.5, 0.34, floor - i * 0.15, 1.8, 0xe2dbcb)
-  box(-6.5, 0, front + 3.5, 1.9, 0.5, 0.25, 0xe6dfd0)
+  for (let i = 0; i < 5; i++) box(-7.1 + i * 0.34, 0, front + 2.5, 0.34, floor - i * 0.15, 1.8, 0xdedbd4)
+  box(-6.5, 0, front + 3.5, 1.9, 0.5, 0.25, 0xe2dfd9)
 }

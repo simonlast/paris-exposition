@@ -29,7 +29,7 @@ const wide = hall.long / 2,
   half = hall.deep / 2
 const lip = 4.4,
   top = 5.6,
-  dado = 2.6,
+  dado = 2.7,
   brim = 0.2
 const bronze = 0x4a3f30
 type P2 = [x: number, z: number]
@@ -57,15 +57,15 @@ const run = (path: P2[]) => {
 function wash(s: number, y: number, ledge: number) {
   const below = ledge - y
   const run = below > 0 ? 0.08 * noise(s * 3.1, 3) * Math.exp(-below * 1.6) : 0
-  return mix(0xf1ece1, 0x8f887a, run + 0.03 * noise(s * 0.6, y * 0.9))
+  return mix(0xeeece7, 0x8f887a, run + 0.03 * noise(s * 0.6, y * 0.9))
 }
-// A wall that follows `path`, reeded where `reed` is more than nothing.
+// A wall that follows `path`. `piece` is the length between two joints, nothing for none.
 function along(
   path: P2[],
   y0: number,
   y1: number,
   ledge: number,
-  reed = 0,
+  piece = 1.02,
   skip?: (x: number, z: number) => boolean,
 ) {
   const at = run(path),
@@ -74,33 +74,18 @@ function along(
     const [a, b] = [path[i - 1], path[i]],
       l = at[i] - at[i - 1]
     if (l < 1e-6 || skip?.((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue
-    const n: P2 = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l],
-      ribs = Math.max(1, Math.round(l / 0.17))
-    // Joints between the cast pieces, about a metre apart (A45501S).
-    const pieces = Math.max(1, Math.round(l / 1.02))
-    const nu = reed ? ribs * 6 : Math.max(1, Math.round(l / 0.25))
+    // Joints between the cast pieces (A45501S).
+    const pieces = Math.max(1, Math.round(l / (piece || 1)))
     parts.push(
       jointed(
         sheet(
-          nu,
-          reed ? 3 : 6,
-          (u, v) => {
-            // Round reeds with a narrow groove between them.
-            const lift = reed * (Math.abs(Math.sin(Math.PI * u * ribs)) ** 0.5 - 1)
-            return [
-              a[0] + (b[0] - a[0]) * u + n[0] * lift,
-              y0 + (y1 - y0) * v,
-              a[1] + (b[1] - a[1]) * u + n[1] * lift,
-            ]
-          },
-          (x, y, z) => {
-            const s = at[i - 1] + Math.hypot(x - a[0], z - a[1])
-            const groove = reed && Math.abs(((((s - at[i - 1]) / l) * ribs) % 1) - 0.5) > 0.42 ? 0.12 : 0
-            return mix(wash(s, y, ledge), 0x807868, groove)
-          },
+          Math.max(1, Math.round(l / 0.25)),
+          6,
+          (u, v) => [a[0] + (b[0] - a[0]) * u, y0 + (y1 - y0) * v, a[1] + (b[1] - a[1]) * u],
+          (x, y, z) => wash(at[i - 1] + Math.hypot(x - a[0], z - a[1]), y, ledge),
         ),
         ([x, , z]) =>
-          reed ? [0.5, 9, 0.5, 9] : [(Math.hypot(x - a[0], z - a[1]) / l) * pieces, l / pieces, 0.5, 9],
+          piece ? [(Math.hypot(x - a[0], z - a[1]) / l) * pieces, l / pieces, 0.5, 9] : [0.5, 9, 0.5, 9],
       ),
     )
   }
@@ -113,6 +98,71 @@ function plate(path: P2[], y: number, paint: number, down = false) {
   if (down) g.scale(1, -1, 1).index!.array.reverse()
   return painted(g.translate(0, y, 0), paint)
 }
+// Narrow tiles, 25 cm high, in broken bond with raised pale joints. `at` gives the place
+// for a distance along the wall and a height.
+function bond(
+  at: (q: number, y: number) => [number, number, number],
+  count: number,
+  pitch: number,
+  high: number,
+  back = false,
+) {
+  const joint = 0.0075,
+    tall = 0.25,
+    pale = 0xf4f1ec,
+    parts: T.BufferGeometry[] = []
+  const patch = (q0: number, q1: number, y0: number, y1: number, paint: number) => {
+    const [u0, u1] = back ? [q1, q0] : [q0, q1]
+    parts.push(
+      sheet(
+        1,
+        1,
+        (u, v) => at(u0 + (u1 - u0) * u, y0 + (y1 - y0) * v),
+        () => paint,
+      ),
+    )
+  }
+  for (let i = 0; i < count; i++) {
+    const q = i * pitch
+    patch(q, q + joint, 0, high, pale)
+    // Each upright row starts at its own height, and each tile has its own tone.
+    let y = -tall * noise(i * 3.7, 2)
+    for (let k = 0; y < high; k++, y += tall) {
+      const foot = Math.max(0, y),
+        head = Math.min(high, y + tall - joint)
+      const tone = mix(0xe5e1d9, 0xded8ce, noise(i * 5.3, k * 3.1))
+      if (head > foot)
+        patch(q + joint, q + pitch, foot, head, mix(tone, 0x9c9486, 0.2 * ease(0.5, 0, foot)))
+      if (y + tall > 0 && y + tall - joint < high)
+        patch(q + joint, q + pitch, Math.max(0, y + tall - joint), Math.min(high, y + tall), pale)
+    }
+  }
+  return fuse(...parts)
+}
+// The corners towards the garden, and the long sides, are tiled to `dado`. There and at
+// 1.82 m every second tile stands out a little and catches the light (A47066, A47088S).
+function tiledWalls(path: P2[], skip: (x: number, z: number) => boolean) {
+  const parts: T.BufferGeometry[] = []
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1], path[i]],
+      l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (l < 1e-6 || skip((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue
+    const count = Math.round(l / 0.083),
+      pitch = l / count
+    const [tx, tz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
+    parts.push(bond((q, y) => [a[0] + tx * q, y, a[1] + tz * q], count, pitch, dado))
+    for (const y of [1.82, dado])
+      for (let k = 0; k < count; k += 2) {
+        const q = (k + 0.54) * pitch
+        parts.push(
+          slab(0, 0, 0, pitch * 0.92, 0.035, 0.05, 0xf4f1ec)
+            .rotateY(Math.atan2(-tz, tx))
+            .translate(a[0] + tx * q, y - 0.02, a[1] + tz * q),
+        )
+      }
+  }
+  return fuse(...parts)
+}
 // Both halls open to the garden through a mouth as high as the wall, between two
 // reeded fields that turn round into it. Beyond them the wall is smooth and holds a
 // round relief. A47066 shows the east front square on, A47088S the west one.
@@ -120,25 +170,26 @@ const mouth = { half: 1.52, turn: 0.3, field: 1.82, relief: 4.22, up: 2.75 }
 // The bowed line of a front, out from the middle of the hall.
 const bow = (z: number) => wide + 0.42 * (1 - Math.min(1, (z / (half - hall.cut[1])) ** 2))
 function shell(side: number) {
-  // The bowed fronts are made apart. A47976 shows the cut corners smooth.
+  // The bowed fronts are made apart. A47976 shows the cut corners on the street smooth.
   const front = (x: number, _z: number) => Math.abs(x) > wide - 0.02
   const long = (x: number, z: number) => front(x, z) || Math.abs(z) > half - 0.02
-  const cut = (x: number, z: number) => front(x, z) || !long(x, z)
+  const street = (x: number, z: number) => front(x, z) || (!long(x, z) && x > 0)
+  const tiled = (x: number, z: number) => long(x, z) || x < 0
   const face = outline(),
     edge = outline(0.36),
     inner = outline(-0.24)
   const g = fuse(
-    along(face, 0, dado + 0.05, lip, 0.009, cut),
-    along(outline(0.03), dado, dado + 0.05, lip, 0, cut),
-    along(face, dado, lip, lip, 0, cut),
-    along(face, 0, lip, lip, 0, long),
+    tiledWalls(face, street),
+    along(face, dado, lip, lip, 0, street),
+    along(face, 0, lip, lip, 0, tiled),
     // The ledge throws the shadow line; the fascia stands flush with the wall.
-    along(edge, lip, lip + brim, lip + brim),
+    along(edge, lip, lip + brim, lip + brim, 0),
     openFront(true),
     openFront(false).rotateY(Math.PI),
     plate(edge, lip, 0xcfc8b9, true),
-    plate(edge, lip + brim, 0xe6e0d3),
-    along(outline(0.02), lip + brim, top, top),
+    plate(edge, lip + brim, 0xe3e0db),
+    // Neither plate of the garden shows a joint in the fascia.
+    along(outline(0.02), lip + brim, top, top, 0),
     along([...inner].reverse(), top - 0.42, top, top),
     plate(inner, top - 0.42, 0x8d897f),
   )
@@ -152,7 +203,7 @@ function shell(side: number) {
         q = v > 0.5 ? inner[i] : rim[i]
       return [q[0], top, q[1]]
     },
-    0xe9e4d8,
+    0xe6e4df,
   )
   const whole = fuse(g, cap)
   whole.name = 'jointed shell'
@@ -167,7 +218,8 @@ function openFront(court: boolean) {
     let d = off - mouth.half - mouth.field + 0.01
     for (const s of court ? both : []) {
       const q = Math.hypot((z - s * mouth.relief) / oval.w, (y - mouth.up) / oval.h)
-      d = Math.min(d, (q - 0.972) * oval.w)
+      // The thin line round each relief is the edge of its hole.
+      d = Math.min(d, (q - 1) * oval.w)
     }
     return d
   }
@@ -177,12 +229,14 @@ function openFront(court: boolean) {
     free,
     // Seen from the garden, z grows to the right.
     (z, y) => [-bow(z), y, z],
-    (z, y) => mix(wash(z + 20, y, lip), 0xf4efe5, 0.35),
+    (z, y) => mix(wash(z + 20, y, lip), 0xf1efeb, 0.35),
   )
   const parts = [front]
-  // Upright reeds of narrow tiles, 25 cm high, laid in broken bond.
+  // Narrow tiles, 25 cm high, in broken bond, with raised pale joints. A47066 counts 24
+  // of them across a field, and both plates show three broad swells of eight tiles,
+  // dark on the side that turns from the light.
   const arc = mouth.field - mouth.turn + (mouth.turn * Math.PI) / 2
-  const n = Math.round(arc / 0.118),
+  const n = Math.round(arc / 0.083),
     pitch = arc / n
   for (const s of both) {
     const long = n * pitch,
@@ -205,41 +259,14 @@ function openFront(court: boolean) {
         n: [-Math.cos(a), -s * Math.sin(a)],
       }
     }
-    const total = n + 5
-    parts.push(
-      sheet(
-        total * 6,
-        19,
-        (u, v) => {
-          const { p, n: out } = path((s > 0 ? 1 - u : u) * total * pitch)
-          const lift = 0.012 * (Math.abs(Math.sin(Math.PI * u * total)) ** 0.6 - 0.6)
-          return [p[0] + out[0] * lift, lip * v, p[1] + out[1] * lift]
-        },
-        () => 0xffffff,
-      ),
-    )
-    const g = parts[parts.length - 1]
-    // Paint by reed: the joints stand out pale, and each tile has its own tone.
-    const row = total * 6 + 1,
-      tone = new T.Color(),
-      colour = g.attributes.color
-    for (let i = 0; i < colour.count; i++) {
-      const u = i % row,
-        v = Math.floor(i / row)
-      const reed = Math.floor(u / 6)
-      const groove = u % 6 === 0
-      const joint = (v + (reed % 2 ? 2 : 0) + Math.floor(3 * noise(reed * 3.7, 2))) % 4 === 0
-      const own = noise(reed * 5.3, Math.floor((v + (reed % 2 ? 2 : 0)) / 4) * 3.1)
-      tone.setHex(
-        mix(
-          mix(0xe4dccd, 0xc8bfae, own),
-          groove ? 0xa79e8d : joint ? 0xf1ebdf : 0xddd5c5,
-          groove ? 0.4 : joint ? 0.4 : 0,
-        ),
-      )
-      tone.multiplyScalar(1 - 0.12 * ease(3, 0, v) * noise(reed, v))
-      colour.setXYZ(i, tone.r, tone.g, tone.b)
+    const total = n + 7
+    const at = (q: number, y: number): [number, number, number] => {
+      const { p, n: out } = path(q)
+      const t = ((q / pitch) % 8) / 8
+      const lift = q < long ? 0.065 * (1 - (2 * t - 1) ** 2) : 0.006
+      return [p[0] + out[0] * lift, y, p[1] + out[1] * lift]
     }
+    parts.push(bond(at, total, pitch, lip, s > 0))
   }
   return fuse(...parts)
 }
@@ -261,18 +288,20 @@ function openPorch(side: number) {
     const z = s * mouth.relief,
       slope = (0.84 * z) / (half - hall.cut[1]) ** 2
     const name = names[side][s < 0 ? 0 : 1]
-    relief(
-      'sevres-blondat ' + name,
-      () => blondat(name),
-      -bow(z) - 0.008,
-      mouth.up,
-      z,
-      1,
-      1,
-      1,
-      0xffffff,
-      90 - (Math.atan(slope) * 180) / Math.PI,
-    )
+    // The boy of the air is a cast, in sculptureSites.ts.
+    if (name !== 'air')
+      relief(
+        'sevres-blondat ' + name,
+        () => blondat(name),
+        -bow(z) - 0.008,
+        mouth.up,
+        z,
+        1,
+        1,
+        1,
+        0xffffff,
+        90 - (Math.atan(slope) * 180) / Math.PI,
+      )
     vase(-wide - 0.6, z)
     // Pendant like a small balloon with a tassel.
     box(-wide + 1.4, 4.3, s * 0.62, 0.016, lip - 4.3, 0.016, bronze)
@@ -293,7 +322,7 @@ function openPorch(side: number) {
             [0, 0.245],
           ],
           28,
-          (_x, h) => (h < -0.2 ? 0x8b7f68 : 0xf3ead2),
+          (_x, h) => (h < -0.2 ? 0x8b7f68 : 0xeeeae0),
         )
         g.name = 'glazed-lamp'
         return g
@@ -318,8 +347,8 @@ function openPorch(side: number) {
   ] as const)
     relief(
       'sevres-name-' + text,
-      () => painted(inscription(text), 0xf6f1e7),
-      -bow(0) - 0.022,
+      () => painted(inscription(text), 0xf3f1ed),
+      -bow(0) - 0.0225,
       h,
       0,
       w2,
@@ -340,7 +369,7 @@ function streetSide() {
   for (let i = 0; i < 4; i++) {
     const out = 0.35 * (i + 1),
       x0 = face - 0.7
-    box((x0 + face + out) / 2, 0, 0, face + out - x0, y * (1 - i / 4), 2 * (w + 0.3 + 0.5 * i), 0xd6d0c2)
+    box((x0 + face + out) / 2, 0, 0, face + out - x0, y * (1 - i / 4), 2 * (w + 0.3 + 0.5 * i), 0xd3d0ca)
   }
   const x = face - 0.62,
     leaf = w / 2
@@ -371,7 +400,7 @@ function streetSide() {
               0.012 * Math.min(1, (1 - v) * 30) - 0.012 * groove,
             ]
           },
-          (px, py) => mix(wash(px + 3, py + 2, 9), 0xf4efe5, 0.35),
+          (px, py) => mix(wash(px + 3, py + 2, 9), 0xf1efeb, 0.35),
         ),
       bow(z) - 0.004,
       mouth.up,
@@ -389,7 +418,7 @@ function streetSide() {
 // heights from the street, and A47065X shows the same block from the garden.
 function attic() {
   const x = 0.35
-  box(x, top - 0.42, 0, 8.54, 1.02, 8.54, 0xe4dfd3)
+  box(x, top - 0.42, 0, 8.54, 1.02, 8.54, 0xe1dfda)
   relief(
     'sevres-attic',
     () => {
@@ -414,7 +443,7 @@ function attic() {
     0xffffff,
   )
   backedPane(x, top + 1.52, 0, 6.4, 0.05, 6.4, 0xaab4b1)
-  for (let i = -4; i <= 4; i++) box(x + i * 0.79, top + 1.54, 0, 0.05, 0.07, 6.4, 0xd9d4c8)
+  for (let i = -4; i <= 4; i++) box(x + i * 0.79, top + 1.54, 0, 0.05, 0.07, 6.4, 0xd6d4cf)
 }
 // A turned profile without the corners between its points.
 function round(p: P2[]) {
@@ -424,9 +453,9 @@ function round(p: P2[]) {
 function post() {
   return fuse(
     slab(0, 0, 0, 0.4, 1.06, 0.4, (a, b, c) =>
-      mix(0xece7dc, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
+      mix(0xe9e7e2, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
     ),
-    slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xece7dc),
+    slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xe9e7e2),
   )
 }
 // A blue stoneware vase on a square post at the edge of the pool, before each relief.
@@ -482,11 +511,11 @@ function vase(x: number, z: number) {
 function skylight(x: number, z: number, w: number, d: number, turn = 0) {
   const y = top - 0.42
   group(x, 0, z, turn, () => {
-    box(0, y, 0, w, 0.34, d, 0xe4dfd3)
+    box(0, y, 0, w, 0.34, d, 0xe1dfda)
     backedPane(0, y + 0.34, 0, w - 0.2, 0.05, d - 0.2, 0xaab4b1)
     const n = Math.max(2, Math.round(w / 0.7))
     for (let i = 0; i <= n; i++)
-      box((i / n - 0.5) * (w - 0.2), y + 0.34, 0, 0.05, 0.09, d - 0.1, 0xd9d4c8)
+      box((i / n - 0.5) * (w - 0.2), y + 0.34, 0, 0.05, 0.09, d - 0.1, 0xd6d4cf)
   })
 }
 export function sevresHall(side: number) {
@@ -537,7 +566,7 @@ function swag() {
 // The board of A45583S, before the middle opening to the south.
 function board(z: number) {
   const y = garden.floor * fit.scale
-  box(0, y, z, 1.5, 0.95, 0.09, 0xe8e2d5)
+  box(0, y, z, 1.5, 0.95, 0.09, 0xe5e2dc)
   // One shape for the whole text: single words are too small to be drawn from
   // the far side of the lily pool, where A45520S reads them.
   const text = () => {
@@ -601,7 +630,7 @@ function pier() {
     face.clone().rotateY(Math.PI),
     cheek.clone().rotateY(Math.PI / 2),
     cheek.rotateY(-Math.PI / 2),
-    slab(0, h - 0.006, 0, w + 0.01, 0.014, w, 0xe9e4d8),
+    slab(0, h - 0.006, 0, w + 0.01, 0.014, w, 0xe6e4df),
   )
 }
 // Everything on the raised floor. Its middle is the group's.
@@ -642,7 +671,7 @@ function tiledFoot() {
       ],
       20,
       (x, y, z) => {
-        if (y > 3.11) return 0xe9e6de
+        if (y > 3.11) return 0xe7e6e2
         const row = Math.floor(y / 0.12),
           col = Math.floor((Math.atan2(x, z) / Math.PI + 1) * 4)
         return tiles[(row * 5 + col * 3 + ((row * col) % 4)) % 6]
@@ -675,7 +704,7 @@ export function sevresFlags() {
   ]) {
     relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
     mast(
-      { height, foot: 0.092, tip: 0.05, colour: 0xe9e6de, end: 'cap', endColour: 0xd9d4c8, cleat: 3.5 },
+      { height, foot: 0.092, tip: 0.05, colour: 0xe7e6e2, end: 'cap', endColour: 0xd6d4cf, cleat: 3.5 },
       x - fit.x,
       0,
       z - fit.z,

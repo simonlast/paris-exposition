@@ -1780,7 +1780,7 @@ test('Pomone · eight joined facets and the two visible tripartite lights', () =
   ]) {
     const m = matches.find((a) => a.id === id)
     const cam = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
-    cam.position.set(m.x, m.eye, m.z)
+    cam.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
     cam.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
     cam.projectionMatrix.elements[9] = 2 * m.shift
     cam.updateMatrixWorld()
@@ -1799,7 +1799,7 @@ test('A45587S · upper salon copings step back on both sides', () => {
   const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
   const m = matches.find((m) => m.id === 'A45587S')
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
-  camera.position.set(m.x, m.eye, m.z)
+  camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
   camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.updateMatrixWorld()
@@ -2213,8 +2213,6 @@ test('A47152S · case hips, stepped nosings and tower skirts meet at the landing
       [3.61, 10.4],
       [4.66, 10.4],
       [5.7, 10.4],
-      [6.67, 7.25],
-      [8.3, 4.45],
     ]) {
       for (const y of [1.64, 1.68]) {
         const h = hit(side * x, y, z, back)
@@ -2222,6 +2220,16 @@ test('A47152S · case hips, stepped nosings and tower skirts meet at the landing
         assert.equal(stone.geometry.attributes.cladding.getY(h.instanceId) > 0, y > 1.66)
       }
     }
+    // Outside the towers the walls come down to one line, 1.42 m up, along the hall
+    // and the salons. CNAM-II-4 and A45587S.
+    for (const [x, z] of [
+      [6.67, 7.25],
+      [8.3, 4.45],
+    ])
+      for (const y of [1.4, 1.44]) {
+        const h = hit(side * x, y, z, back)
+        assert.equal(stone.geometry.attributes.cladding.getY(h.instanceId) > 0, y > 1.42)
+      }
     assert.ok(Math.abs(hit(side * 4.66, 1.49, 10.38).point.y - 1.42) < 0.001)
   }
 })

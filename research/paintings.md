@@ -167,6 +167,14 @@ The order of the walls round the hall is partly inferred: it follows the months 
 
 The passages from the two doors to the hall are plain, because no photograph shows them.
 
+## Cut panels of the Polish court · A45681S, A45678S
+
+Dark plaster, cut and painted with the arms of towns and with folk ornament. Work files: `polish-walk` in the project's shared folder.
+
+- `polish-walk-poznan`, `-wilno`, `-lwow` and `-end`: squared up from the 1520 by 2048 scan of A45681S with a camera solved from beams, pilasters and floor joints (`fit.py`). The light was made even, the grain taken out, and each half completed from the other (`clean2.py`). The colours are the plate's own under a soft edge. A hard division into colours destroyed the drawing.
+- `polish-walk-tulip`: the panel stands in deep shade in A45678S. It repeats every 99 cm and mirrors on its axis, so the tiers and halves were laid over each other (`stack.py`), and the drawing traced from that (`trace.py`). Celadon for the leaves and cream for the rest, from the colours of the plate.
+- `polish-walk-lwow` is traced over that (`trace_lwow.py`): bands of five stripes, as counted at the top of the arches, and four discs in each crossing. Its shield is seen too steeply to read the lion, so there the photograph itself stays, soft as it is. A45680XS shows the same view and nothing more.
+
 ### Whole pictures that exist but may not be used
 
 The National Museum in Warsaw keeps fragments and records of the six canvases. Zofia Stryjeńska died in 1976, and its [catalogue](https://cyfrowe.mnw.art.pl/pl/zbiory/545143) marks another work of hers "licence for use, copyright in force". These pictures are therefore linked, and nothing in the scene is copied from them. With permission they could replace the inferred parts.
@@ -209,7 +217,7 @@ Autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. Hung b
 
 | Picture | Plates | How |
 |---|---|---|
-| `jouet-arch-1.webp`, the flowered face of the arches | A47196S, A47245S | Whole clusters cut from the sharp reveal in A47196S, set where A47245S shows clusters. The plate is too grainy to read every cluster by itself |
+| `jouet-arch-1.webp`, the flowered face of the arches | A47245S | Laid flat by `tools/toyArch.py`. Every spray stands where the plate shows it. Those hidden by the fence, and the face of the second arch, repeat whole sprays |
 | `jouet-reveal-1.webp`, the inner sides | A47196S | Squared, then repeated with every other sheet turned by half a turn. Clusters cut by an edge were taken out |
 | `jouet-1.webp`: five oval paintings | A47198S, A47245S | Squared, with the shadow of the roof lifted. The ladybird and the lady are clear. The other three stay as soft as the plates |
 | `jouet-1.webp`: window displays | A47188S, A47198S | Cut from the plates with their reflections. Two were mirrored to fill the width |

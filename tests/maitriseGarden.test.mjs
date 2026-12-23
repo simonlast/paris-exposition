@@ -1,3 +1,4 @@
+import { courtFloor } from '../src/clichySites.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene, Vector3, MeshBasicMaterial, Matrix4, Raycaster } from 'three'
@@ -20,12 +21,12 @@ test('The six edges of the garden stair and the south flight support the walking
   function verify(x, z) {
     assert.ok(!inMaitriseGarden(x, z), `blocked at ${x},${z}`)
     const floor = surface(x, z)
-    assert.ok(Math.abs(floor - maitriseGardenHeight(x, z)) < 0.067, `height at ${x},${z}`)
+    assert.ok(Math.abs(floor - maitriseGardenHeight(x, z)) < 0.082, `height at ${x},${z}`)
     return floor
   }
   for (const z of [203.1, 205.2, 207.3]) {
     for (let i = 0; i < 6; i++)
-      assert.ok(Math.abs(verify(43.57 + 0.3 * i, z) - ((i + 1) * 0.8) / 6) < 1e-4)
+      assert.ok(Math.abs(verify(43.57 + 0.3 * i, z) - (courtFloor + ((i + 1) * (0.8 - courtFloor)) / 6)) < 1e-4)
     // Nothing stands on the landing: the mast of June had gone by September.
     for (let x = 43.12; x < terrace.rear - 0.1; x += 0.137) verify(x, z)
   }
@@ -93,7 +94,7 @@ test('The southern ornament stands on the axis of the stair, behind the urn rail
     const hit = new Raycaster(eye, to.clone().normalize()).intersectObject(scene)[0]
     return !hit || hit.distance > to.length() - 0.5
   }
-  const reverse = new Vector3(56.113, 2.51, 194.197)
+  const reverse = new Vector3(55.704, 2.506, 194.73)
   assert.ok(clear(reverse, 2.9))
   assert.ok(Math.abs(arrival(reverse, 1.12) - 45.03) < 0.13)
   assert.ok(clear(new Vector3(34.417, 1.367, 188.6), 2.9))

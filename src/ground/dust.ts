@@ -17,8 +17,21 @@ const vec3 dustTone=vec3(.45,.428,.386);
 float hollows(vec2 p){
   return .035*texture(wearMap,p*.043+.2).b+.011*texture(wearMap,p.yx*.17+.6).b;
 }
-// 'lane' is metres across and along the traffic, 'more' extra loose stone.
-Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more){
+// How the ground lies between shape and grain, 5 cm to 3 m: raked thin here and thick
+// there, pressed by heels, settled. Two turned samples whose repeats never meet. The
+// picture is as rough at every size as the path in A45557S. Mean 0, about -1 to 1.
+float lies(vec2 p,float blur){
+  vec2 a=mat2(.8,.6,-.6,.8)*p, b=mat2(.342,-.94,.94,.342)*p;
+  return 1.1*texture(wearMap,a*.287+.13,blur).b+.9*texture(wearMap,b*.0817+.41,blur).b-1.;
+}
+// The same without what is wider than a hand's breadth or two, for clods and heel marks.
+float clods(vec2 p,float px){
+  vec2 a=mat2(.8,.6,-.6,.8)*p*.71, b=mat2(.342,-.94,.94,.342)*p*.43;
+  float own=log2(max(px*512.,1.));
+  return 1.9*(texture(wearMap,a).b-textureLod(wearMap,a,max(own,6.)).b+texture(wearMap,b).b-textureLod(wearMap,b,max(own,5.5)).b);
+}
+// 'lane' is metres across and along the traffic, 'more' extra loose stone, 'uneven' how roughly it lies.
+Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven){
   Dusty d; float px=max(length(dx),length(dy));
   vec2 l=vec2(lane.x+.5*sin(lane.y*.13)+.22*sin(lane.y*.31+2.),lane.y);
   vec4 a=texture(wearMap,l*vec2(.31,.034)+.13), b=texture(wearMap,l*vec2(.093,.021)+.57), c=texture(wearMap,p*.23+.31);
@@ -27,8 +40,20 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more){
   float pale=smoothstep(.62,.8,.7*a.g+.35*b.g-.12+.16*(c.g-.5));
   // Far off, streaks a pixel deep smear into brush strokes, so they fade.
   float far=smoothstep(.014,.075,px);
+  // Nor do they belong on a walk of loose gravel, where nothing drove.
+  float crisp=smoothstep(.9,1.25,uneven);
+  ribs=mix(ribs,.5,.85*crisp); pale*=1.-.8*crisp;
   ribs=mix(ribs,.45,.8*far); pale*=1.-.6*far;
   float amount=clamp(mix(.25,.74,ribs)*(1.-.5*pale)+.1*(broad-.5)+more,0.,.95);
+  // Up close dark patches look damp. There the stones and their shade tell the shape.
+  // On loose gravel they stay weak: seen flat, a dark patch a hand wide turns into a dash.
+  float calm=mix(.12,mix(1.,.3,crisp),smoothstep(.005,.022,px));
+  // Held at rest: read as below it took 117 ms of a frame on a Mac at the avenue's end.
+  float slow=0., small=0., bed=(mix(.38,.16,crisp)*slow+small)*calm;
+  // Small hollows, a few to a pace, where the stones were kicked out.
+  float pock=smoothstep(.42,.8,-small-.12*slow);
+  // Loose stone lies in the thick places, and the hollows are trodden bare.
+  amount=clamp(amount+.42*uneven*bed,0.,.97);
   d.loose=amount;
   Ground dust=hexGround(p,dx,dy,DUST), st=hexGround(p,dx,dy,STONES);
   float up=st.height-(1.-amount), s=smoothstep(-.085,.085,up);
@@ -38,7 +63,11 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more){
   // Dust has settled on the stones too, so none stays slate dark or chalk white.
   ks=mix(vec3(1.),ks,.78); ks=max(ks,.55+.3*(ks-.55));
   float tone=(.94+.12*broad)*(.97+.06*texture(wearMap,p*.53+.2).b)*(.97+.06*texture(wearMap,p*1.9).b)*(1.+.17*pale)*(1.-.08*ribs);
-  d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*(.74+.5*st.height),s);
+  // Loose gravel keeps the full contrast of its scan: each stone lit on top and dark between.
+  ks=mix(ks,max(vec3(.25),1.+mix(1.55,1.2,far)*(ks-1.)),crisp);
+  float gaps=mix(.74+.5*st.height,.42+.92*st.height,crisp*(1.-.6*far));
+  d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*gaps,s);
+  d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*calm*calm*pock);
   d.tilt=mix(dust.tilt*1.1,st.tilt*1.15,s);
   // Each stone throws its own short shadow.
   float near=1.-smoothstep(.004,.014,px); d.sun=1.;

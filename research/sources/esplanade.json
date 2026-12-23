@@ -647,7 +647,15 @@
    "14"
   ],
   "files": [
-   "south/lifts.webp"
+   "south/lifts.webp",
+   "sculpture/nancy-pylon-right-colour.webp",
+   "sculpture/nancy-pylon-right-normal.webp",
+   "sculpture/nancy-pylon-right-shade.webp",
+   "sculpture/nancy-pylon-right.bin",
+   "sculpture/nancy-pylon-left-colour.webp",
+   "sculpture/nancy-pylon-left-normal.webp",
+   "sculpture/nancy-pylon-left-shade.webp",
+   "sculpture/nancy-pylon-left.bin"
   ]
  },
  "A47059S": {
@@ -702,7 +710,13 @@
    "37",
    "37a"
   ],
-  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases."
+  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases.",
+  "files": [
+   "sculpture/sevres-air-colour.webp",
+   "sculpture/sevres-air-normal.webp",
+   "sculpture/sevres-air-shade.webp",
+   "sculpture/sevres-air.bin"
+  ]
  },
  "A47092S": {
   "supports": [
@@ -972,6 +986,15 @@
    "mural-wine-court"
   ]
  },
+ "A47177": {
+  "supports": [
+   "garden-greber"
+  ],
+  "shows": "The northern half of Jacques Gréber's garden: stepped planters, slatted benches, two busts on shafts, broken paving, the stone cube in its lawn and towers of climbing nasturtium. The bare south walls and the lead dome of the Fontaine pavilion.",
+  "files": [
+   "sculpture/greber-herm.bin"
+  ]
+ },
  "A47186S": {
   "supports": [
    "village-jouet"
@@ -1134,6 +1157,13 @@
   ],
   "shows": "Inside Algeria's hall: horseshoe arches, Cauvy's wall paintings, Berber rugs, showcases and the pierced lantern."
  },
+ "A47960S": {
+  "supports": [
+   "garden-greber",
+   "7"
+  ],
+  "shows": "The same garden towards the east, with the porch of the French gallery, its hanging board, its flower trough on blocks, and the roof and front of the decorators' court."
+ },
  "A47961S": {
   "supports": [
    "36"
@@ -1178,7 +1208,15 @@
    "14"
   ],
   "files": [
-   "south/lifts.webp"
+   "south/lifts.webp",
+   "sculpture/nancy-workers-colour.webp",
+   "sculpture/nancy-workers-normal.webp",
+   "sculpture/nancy-workers-shade.webp",
+   "sculpture/nancy-workers.bin",
+   "sculpture/nancy-mill-colour.webp",
+   "sculpture/nancy-mill-normal.webp",
+   "sculpture/nancy-mill-shade.webp",
+   "sculpture/nancy-mill.bin"
   ]
  },
  "A47976": {
@@ -1446,19 +1484,33 @@
  },
  "collectionneur-salon": {
   "type": "photograph",
-  "title": "Hôtel du Collectionneur, grand salon and gallery",
+  "title": "Hôtel du Collectionneur, grand salon, gallery, dining room, study, bedroom and bathroom",
   "date": "1925",
   "maker": "",
   "archive": "Musée des Arts décoratifs, Paris",
   "link": "https://madparis.fr/pavillon-du-collectionneur-ruhlmann",
   "licence": "Link only · MAD Paris",
   "colour": false,
-  "shows": "The album of the pavilion: the round salon from six places, the gallery, the iron doors and the wall of names. Measured, never shown. The patterns are redrawn from it in a few flat colours.",
+  "shows": "The album of the pavilion: the round salon from six places, the gallery, the iron doors, the wall of names, and one to four plates each of the dining room, the study, the bedroom and the bathroom. Measured, never shown. The patterns are redrawn from it in a few flat colours.",
   "supports": [
    "19",
    "salon-collectionneur"
   ],
   "files": [
+   "paintings/house-bed-carpet.webp",
+   "paintings/house-damask.webp",
+   "paintings/house-dining-carpet.webp",
+   "paintings/house-flowers.webp",
+   "paintings/house-paonazzo-bath.webp",
+   "paintings/house-paonazzo-north.webp",
+   "paintings/house-paonazzo-west.webp",
+   "paintings/house-portor.webp",
+   "paintings/house-relief.webp",
+   "paintings/house-rider.webp",
+   "paintings/house-ship.webp",
+   "paintings/house-silver.webp",
+   "paintings/house-study-carpet.webp",
+   "paintings/house-tapestry.webp",
    "paintings/salon-carpet.webp",
    "paintings/salon-dome.webp",
    "paintings/salon-damask.webp",
@@ -1613,6 +1665,19 @@
    "42"
   ],
   "licence": "Link only"
+ },
+ "pop-00158993": {
+  "type": "photograph",
+  "title": "Jardin de Jacques Gréber, along its middle",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00158993",
+  "licence": "Link only",
+  "shows": "The garden from the avenue side: both halves alike, six rows of four towers, and the passage to the gallery.",
+  "supports": [
+   "garden-greber"
+  ]
  },
  "pop-00159226": {
   "type": "photograph",

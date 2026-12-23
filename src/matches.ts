@@ -1,4 +1,5 @@
 import { survey } from './survey.ts'
+import { clichyFloor } from './ground/clichyFloor.ts'
 import { airspace, eyeLevel, flightFloor, groundHeight, walkingEye, type View } from './model.ts'
 
 // Principal point offset is a fraction of the complete plate height, positive down.
@@ -65,7 +66,7 @@ export const matches: Match[] = [
   {
     stop: 1,
     id: 'A47154',
-    ev: 1.15,
+    ev: 0.6,
     name: 'Lina Mouton',
     x: 2.9465,
     z: -3.705,
@@ -152,7 +153,7 @@ export const matches: Match[] = [
     y: 1.72,
     yaw: 18.8583,
     pitch: -0.09692,
-    eye: 1.54069,
+    eye: 1.54069 - clichyFloor(36.7898, 149.8068),
     fov: 38.03682,
     shift: 0.24063,
     aspect: 1.3473684210526315,

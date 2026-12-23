@@ -45,7 +45,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
-**Next:** The crowns are pale green against the sky. The photograph has them nearly black, and heavier at both sides.
+**Next:** The photograph has the crowns heavier at both sides, and shows the fork of both trunks.
 
 ## A45677
 
@@ -223,7 +223,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 5. Stone is over-even with ruler-sharp blocks, the forecourt burnt out white, windows black without reflections
 6. The right tree hides more of the tower than in the photograph
 
-**Next:** The side frieze is a few smooth figures. The photograph has one crowded, interlocked relief with a wreath.
+**Next:** Two sharper plates of the front frieze show more bare bodies than our robed figures have.
 
 ## CNAM-II-23
 
@@ -340,7 +340,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 statue and garden | fail | fail | Faceless balloon figure, floating legs |
 | 07 trees at left | fail | fail | Empty sky for a tall mass of chestnuts |
 
-**Next:** The four winged youths and kneeling girls now follow this plate limb by limb, but their faces and hands are plain.
+**Next:** The chestnuts are dark now, a little greener than the black brown of the plate. The wall of clipped leaves at the right has a sharper edge in the plate.
 
 ## A47908
 
@@ -822,7 +822,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
 3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
 
-**Next:** The water is pale and shows the sky. The photograph's is dark: the crowns above it stand in it.
+**Next:** The crowns and the lawn are far greener than the plate's dark olive.
 
 ## A45712S
 
@@ -839,7 +839,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Conifer in the middle: the photograph has a slim, drooping, blue-green tree with fine, soft foliage. The scene has a broad, dark tree of large jagged spikes that dominates the picture and blocks the porch.
 3. Fence and building surfaces: the photograph has a tall, uneven fence of thick pale canes in mixed heights, and weathered wood, matting and grey shingles. The scene has a low, thin, regular wire-like grid, clean even patterns and a pale planked porch roof. The view is also shifted, with the porch lower and further right.
 
-**Next:** The garden should hide much of the ground floor.
+**Next:** The planting should hide more of the ground floor. The leaves are greener and the bamboo paler than in the plate.
 
 ## A47212S
 

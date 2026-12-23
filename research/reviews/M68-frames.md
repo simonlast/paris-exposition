@@ -1,6 +1,6 @@
 # M68 · Pomone stair windows
 
-In [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg) the three clearest peaks in the west light are about 32 pixels apart, near x535, 567 and 600. The lower valleys reach y1067. Short dark uprights rise from the sill between the long diagonals. In the east light the spacing is about 37 pixels. Both exposures inform the fit. Their near-identical viewpoint gives little independent evidence of depth.
+In [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../research/photographs/full/A47153S.jpg) the three clearest peaks in the west light are about 32 pixels apart, near x535, 567 and 600. The lower valleys reach y1067. Short dark uprights rise from the sill between the long diagonals. In the east light the spacing is about 37 pixels. Both exposures inform the fit. Their near-identical viewpoint gives little independent evidence of depth.
 
 ## Fit and limits
 

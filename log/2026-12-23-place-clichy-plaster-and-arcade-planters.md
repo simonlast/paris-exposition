@@ -27,6 +27,6 @@ Then the corner of A45499S, laid beside the scene with a grid of 100 pixels, and
 
 ## Did not work
 
-- A new camera for A45499S. The southern pavilion lies 40 pixels of 2,560 too far left and the northern one 35 too far right, while Pomone, the bridge and the white figure fit. No one camera mends that, so the pavilions are perhaps 0.2 and 0.6 m off. Left, because three other plates fix the northern one.
+- A new camera for A45499S, fitted on near things only. Fitting it on the bridge's surveyed pylon did work: see 2026-12-23-place-clichy-camera-on-the-pylon.md.
 - The crystal still shows through the screen in A45571X, where the plate has none. Its place comes from A45499S and A45590.
 - The scene is warmer than the plate, which is blue all over. A45572S shows the band in cream and buff.

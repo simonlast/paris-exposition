@@ -30,6 +30,8 @@ import * as T from 'three'
 import { again } from './arrive.ts'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
+import { poolPictures } from './renderer/around.ts'
+import { waterUniforms } from './renderer/water.ts'
 import { riverSurface } from './renderer/river'
 import {
   riverInView,
@@ -213,6 +215,7 @@ export async function world(
   const reflectWindows = windowMirrors(
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
+  const aroundPools = poolPictures(scene)
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
@@ -322,6 +325,19 @@ export async function world(
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
+  // Whether a pool near the eye still waits for its picture.
+  let poolsLeft = true
+  const stepPools = (light: string, still: boolean, seconds: number) =>
+    aroundPools.step({
+      renderer,
+      scene,
+      eye: camera,
+      frustum,
+      light,
+      still,
+      busy: arriving,
+      plant: (eye, all) => advanceTrees(seconds, eye, all),
+    })
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
@@ -407,12 +423,14 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
+      air.uniforms.smoke.value = lighting.smoke
       // Under haze a photograph's sky is printed to the tone of the plates, hardly
       // lighter than pale stone, whatever the exposure of the ground. On a clear day
       // its clouds are as white as the walls.
       const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
       const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
       sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * 2 ** -stops, hazy) : 1
+      air.uniforms.mist.value = lighting.mist
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -466,7 +484,11 @@ export async function world(
     // that no frame has to wait for all. A photograph holds still.
     stale.shift()?.()
     const settled = complete && !late.left() && !moved
-    if (settled) complete = false
+    if (settled) {
+      complete = false
+      aroundPools.renew()
+      poolsLeft = true
+    }
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
@@ -481,6 +503,16 @@ export async function world(
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
+    // Now and then the water stirs. A comparison shows it at rest.
+    waterUniforms.breeze.value = seconds
+    // What stands round the nearest pools, for the water to mirror.
+    if (moved || relit || poolsLeft) {
+      probe?.begin('pools', gl)
+      water.material.uniforms.indirect.value = true
+      poolsLeft = stepPools(light, !!lens, seconds)
+      water.material.uniforms.indirect.value = false
+      probe?.end()
+    }
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
     advanceTrees(

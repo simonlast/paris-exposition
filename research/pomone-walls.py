@@ -52,7 +52,7 @@ def panels(paths):
             return band[core].ravel(), q95
 
         a, q = sample("public/photos/full/A47152S.jpg", 0, 0)
-        b, r = sample("public/photos/full/A47153S.jpg", u, v)
+        b, r = sample("research/photographs/full/A47153S.jpg", u, v)
         print(
             f"{side} reference q95 {q:.2f} / {r:.2f}, correlation {np.corrcoef(a, b)[0, 1]:.3f}"
         )
@@ -101,7 +101,7 @@ def report(path, offset=None):
 
 if __name__ == "__main__":
     report("public/photos/full/A47152S.jpg", (380, 505))
-    report("public/photos/full/A47153S.jpg", (380, 505))
+    report("research/photographs/full/A47153S.jpg", (380, 505))
     for p in sys.argv[1:]:
         report(p)
     panels(sys.argv[1:])
