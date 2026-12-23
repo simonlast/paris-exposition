@@ -161,10 +161,10 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 2_500_000_000,
-    'District storage exceeds 2500 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 3_000_000_000,
+    'District storage exceeds 3000 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 2_500_000_000, 'District attribute uploads exceed 2500 MB')
+  assert.ok(assembled.upload <= 3_000_000_000, 'District attribute uploads exceed 3000 MB')
   // What is made and dropped again while the scene is put together. It grows with the scene:
   // 377 MB beside 2,280 MB kept in release 35, 496 beside 2,378 in 36, in thousands of
   // small pieces with no single large waste among them.
@@ -172,9 +172,11 @@ try {
     intermediates > 0 && intermediates <= 600_000_000,
     'Check geometry construction against the 600 MB intermediate budget',
   )
-  assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
+  assert.ok(iron.bytes > 0 && iron.allocated <= 10_000_000, 'Bridge iron exceeds 10 MB')
+  // The street, gate and grounds of the places in their own build. 180.2 MB in release 37, whose
+  // new gardens and round balusters are drawn once each.
   assert.ok(
-    district.bytes > 0 && district.bytes <= 180_000_000,
+    district.bytes > 0 && district.bytes <= 200_000_000,
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')

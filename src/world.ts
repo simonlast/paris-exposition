@@ -396,6 +396,7 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
+      air.uniforms.smoke.value = lighting.smoke
       // Under haze a photograph's sky is printed to the tone of the plates, hardly
       // lighter than pale stone, whatever the exposure of the ground. On a clear day
       // its clouds are as white as the walls.

@@ -328,7 +328,7 @@ export function contactPass() {
     }
     }
     #pragma unroll_loop_end
-    float near=1.-min(.66,sum*.274)*(1.-smoothstep(18.,34.,-p.z));
+    float near=1.-min(.72,sum*.5)*(1.-smoothstep(18.,34.,-p.z));
     return near*(1.-min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
    }
    void main(){
@@ -466,6 +466,9 @@ export function contactPass() {
     // Ruhlmann's round salon has grey silk on its walls, and its three windows were
     // enough for the photographs of 1925 to show every chair.
     { at: [-26.26, 314.75], size: [8.3, 8.5], reach: 11 },
+    // His bathroom of white marble, and the pale damask of his bedroom.
+    { at: [-21.48, 323.5], size: [2.8, 4.8], reach: 5 },
+    { at: [-19.33, 314.6], size: [4.3, 5], reach: 3 },
   ]
   function eyeRange({ x, y, z }: T.Vector3) {
     const room = white.find(
