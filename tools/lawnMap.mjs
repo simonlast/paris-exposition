@@ -120,7 +120,8 @@ export function survey(scene, beds) {
         const n = Math.max(1, Math.ceil(long / 0.09))
         // Skies, roads and far hills.
         if (long > 300) continue
-        if (n > 12 && long < 80 && !near(box.setFromPoints(p))) continue
+        // A side of 200 m would be two million points, so look first whether turf is near.
+        if (n > 12 && !near(box.setFromPoints(p))) continue
         for (let i = 0; i <= n; i++)
           for (let j = 0; j <= n - i; j++) {
             const u = i / n,
