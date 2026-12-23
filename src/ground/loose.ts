@@ -5,6 +5,8 @@ import { kerbWidth, verge } from './layout.ts'
 import { groundPicture } from '../backdrop/groundPicture.ts'
 import { inGardens } from '../meadow.ts'
 import { court } from '../south/gardenSites.ts'
+import { axis, frames, yard } from '../south/courtSites.ts'
+import { lilies } from '../south/sevresSites.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
 // place in a square tile of ground that repeats across both banks. The vertex
@@ -37,9 +39,13 @@ float vergeY(float d){
   return .112*(1.-t*t*(3.-2.*t));
 }
 // The deck and the river lie between the two banks.
-// Vacherot's sunken garden is swept, and its floor lies below this ground.
+// Vacherot's sunken garden and the lily garden are swept, and their floors lie below this
+// ground. So does the water in the court of the metalworkers.
 bool onBank(vec2 p){
   vec2 sunk=abs(p-vec2(${court.x.toFixed(2)},${court.z.toFixed(2)}));
+  vec2 pool=abs(p-vec2(${axis.toFixed(2)},${frames.yard.z.toFixed(2)}));
+  if(max(pool.x,pool.y)<${yard.well.toFixed(2)}) return false;
+  if(length(p-vec2(${lilies.x.toFixed(2)},${lilies.z.toFixed(2)}))<8.1) return false;
   return abs(p.y+.1*p.x)>(abs(p.x)<24.?71.:79.)&&max(sunk.x,sunk.y)>${(court.half + 0.3).toFixed(2)};
 }
 `

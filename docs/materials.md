@@ -20,7 +20,7 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 4. **Clean paint.** Keep only the colour, and slow changes over metres. Leave out painted noise, streaks and joints.
 5. **A stone with a pattern of its own:** trace the pattern from a plate and lay it over a scan of a similar stone, as `sevresMarble.ts` does. Give a vein a dark outline, a bright skin and a darker heart.
 
-`scanStone`, `rainThreads` and `floated` in `src/renderer/scans.ts` work in any shader. `scanStone` hides the repeat of the scan.
+`stoneSkin` in `src/renderer/scans.ts` does steps 2 to 4 for any shader: grain and its relief, stains, waves of the float, rain threads, the muddy foot, and shine that changes from spot to spot. The painted forms and the `Form` pavilions (`plaster`, `stone`, `stucco`, `roughcast` in `src/cours/materials.ts`) both call it. `wornEdge` finds the arrises of a `Form` box from how fast the normal turns there, lightens them and breaks small chips out. `scanStone` hides the repeat of the scan.
 
 **Tried and dropped:** rain threads all over a wall, which read as planks. Tones that differ much from slab to slab, which read as a chequerboard. Vertical joints in the arch: A45501S shows level ones at each step. Clouds a hand wide in strong rust, which read as corroded iron.
 

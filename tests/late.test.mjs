@@ -4,7 +4,7 @@ import * as T from 'three'
 import { lateShapes, unseen } from '../src/renderer/late.ts'
 
 const at = (x, z, more = {}) => ({
-  ball: new T.Sphere(new T.Vector3(x, 0, z), 1),
+  balls: [new T.Sphere(new T.Vector3(x, 0, z), 1)],
   reach: 50,
   ready: async () => {},
   show() {},
@@ -18,12 +18,11 @@ const camera = () => {
 
 test('A late shape changes only where nobody sees it, or before someone who may wait', () => {
   const statue = at(0, 0, { patience: 2 })
-  assert.ok(unseen(60, statue, true, 0, 0))
-  assert.ok(unseen(5, statue, false, 0, 0))
-  assert.ok(unseen(5, statue, true, 3, 0))
-  assert.ok(!unseen(5, statue, true, 0, 1))
-  assert.ok(unseen(5, statue, true, 0, 3))
-  assert.ok(!unseen(5, at(0, 0), true, 0, 1000))
+  assert.ok(unseen(statue, false, 0, 0))
+  assert.ok(unseen(statue, true, 3, 0))
+  assert.ok(!unseen(statue, true, 0, 1))
+  assert.ok(unseen(statue, true, 0, 3))
+  assert.ok(!unseen(at(0, 0), true, 0, 1000))
 })
 test('Late shapes come in the order in which they would be missed', async () => {
   const got = []

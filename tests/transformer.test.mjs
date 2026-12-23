@@ -7,7 +7,13 @@ import { quayParapet } from '../src/albert/quayParapet.ts'
 import { levels } from '../src/albert/quayLevels.ts'
 import { cardeHouse } from '../src/albert/carde.ts'
 import { cres } from '../src/outer/cres.ts'
+import { ecureuil } from '../src/outer/ecureuil.ts'
 import { offices } from '../src/outer/offices.ts'
+import { coaster } from '../src/outer/coaster.ts'
+import { parkDeck, parkStrut } from '../src/outer/parkDeck.ts'
+import { parkBay, parkCarving, parkGate, parkLace, parkNiche, parkPost, parkShops, parkTower, parkTowerCarving } from '../src/outer/parkFront.ts'
+import { quaiWall } from '../src/outer/quaiWall.ts'
+import { parkHall } from '../src/outer/parkHall.ts'
 import { presse } from '../src/outer/presse.ts'
 import { transformer } from '../src/outer/transformer.ts'
 
@@ -37,7 +43,7 @@ test('Transformer tower · up the steps to a closed door', () => {
 })
 
 test('Transformer tower · no broken point', () => {
-  for (const form of [transformer(), quayParapet('IX'), quayParapet('XI'), cardeHouse(), cres(), presse(), offices()])
+  for (const form of [transformer(), quayParapet('IX'), quayParapet('XI'), cardeHouse(), cres(), presse(), offices(), ecureuil(), parkHall(), quaiWall(), coaster(), parkDeck(), parkStrut(true, true), parkBay(), parkGate(), parkCarving(true), parkCarving(false), parkLace(true), parkNiche(true), parkNiche(false), parkPost(), parkShops(), parkTower(), parkTowerCarving(true)])
     for (const [finish, part] of form.parts)
       for (let i = 0; i < part.count * 3; i++) assert(Number.isFinite(part.p[i]), finish)
 })

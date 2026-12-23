@@ -6,7 +6,8 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { both } from '../kit.ts'
 import { paintedForm } from '../paintings.ts'
-import { ball, blend, fuse, limb, model, painted, slab, turned, type V3 } from '../southKit.ts'
+import { fuse, painted, slab, turned, type V3 } from '../southKit.ts'
+import { galleryStatues } from './towerSites.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { pitch as L } from './towerSites.ts'
 import atlas from './galleryAtlas.json' with { type: 'json' }
@@ -354,51 +355,19 @@ export function eastTrim() {
   return fuse(...parts)
 }
 
-// White figure with a basket on a low pillar, from A47113. The sculptor's name
-// is not on the plate. 1.35 m high above its block.
-export function basketGirl() {
-  const field = blend(
-    0.05,
-    ball([0, 1.2, 0], 0.105, [0.88, 1.1, 0.95]),
-    ball([0, 1.235, -0.015], 0.125, [1.08, 0.8, 1]),
-    ball([-0.085, 1.17, -0.02], 0.05),
-    ball([0.085, 1.17, -0.02], 0.05),
-    limb([0, 1.0, -0.01], [0, 1.12, -0.01], 0.05),
-    limb([-0.13, 0.97, -0.02], [0.13, 0.97, -0.02], 0.07),
-    limb([0, 0.9, -0.03], [0, 0.1, -0.05], 0.15, 0.2),
-    limb([-0.18, 0.93, -0.01], [-0.23, 0.66, 0.06], 0.055, 0.075),
-    limb([0.18, 0.93, -0.01], [0.23, 0.66, 0.06], 0.055, 0.075),
-    limb([-0.23, 0.66, 0.06], [-0.13, 0.62, 0.2], 0.06, 0.04),
-    limb([0.23, 0.66, 0.06], [0.13, 0.62, 0.2], 0.06, 0.04),
-  )
-  const basket: ReturnType<typeof ball>[] = []
-  for (let i = 0; i < 17; i++) {
-    const a = i * 2.4,
-      r = 0.17 * Math.sqrt(i / 17)
-    basket.push(
-      ball([r * 1.15 * Math.cos(a), 0.69 + 0.05 * (1 - i / 17), 0.17 + 0.6 * r * Math.sin(a)], 0.046),
-    )
-  }
-  const white = (x: number, y: number, z: number) =>
-    mix(0xd8d2c5, 0xf5f1e8, 0.6 + 2 * z + 0.2 * cloud(x * 9, y * 9))
-  const folds = (x: number, y: number, z: number) =>
-    field(x, y, z) +
-    (y < 0.9 ? 0.009 * Math.sin(x * 62 + 3 * Math.sin(y * 3)) * Math.min(1, (0.9 - y) * 3) : 0)
-  return fuse(
-    model(folds, [-0.36, -0.02, -0.3], [0.36, 1.4, 0.32], 58, white),
-    model(blend(0.018, ...basket), [-0.28, 0.56, 0], [0.28, 0.82, 0.34], 30, white),
-    slab(0, 0, 0.17, 0.2, 0.56, 0.2, white),
-    slab(0, 0.53, 0.17, 0.27, 0.05, 0.26, white),
-    slab(0, -0.17, 0.02, 0.58, 0.18, 0.52, white),
-  )
-}
+// Pedestal of one block, measured against the slabs of the wall in A47113.
 export function plinth() {
+  const { width: w, height: plinthHigh } = galleryStatues
   const parts: T.BufferGeometry[] = []
   for (let k = 0; k < 4; k++)
-    parts.push(tile('antique', 0, 0.1, 0.6, 1.3, 0.3, k % 2 ? flip : [0, 1]).rotateY((k * Math.PI) / 2))
+    parts.push(
+      tile('antique', 0, 0.05, w, plinthHigh - 0.05, w / 2, k % 2 ? flip : [0, 1], k % 2 ? [0.93, 0] : [0, 0.93]).rotateY(
+        (k * Math.PI) / 2,
+      ),
+    )
+  parts.push(tile('antique', 0, -w / 2, w, w, plinthHigh, [0, 1], [0.4, 0.8]).rotateX(-Math.PI / 2))
   return polished(parts)
 }
-export const plinthTop = () => slab(0, 1.36, 0, 0.6, 0.045, 0.6, 0x1b1b1a)
 
 export const eastPost = 0.33
 // One face of a post, from its foot and height, the part of the picture it

@@ -241,30 +241,56 @@ function windowFrame(wide: number) {
   return named('indoors', fuse(...parts))
 }
 // Grey silk curtains, close at the top and held apart below, over a bright net.
+// fra01_ruhlmann_02f shows them from near by: some seven deep folds to a side,
+// each of its own width, that wander on their way down and crush a little below.
 function curtains(wide: number) {
   const top = frame - 0.03,
     w = wide - 0.075
   const parts: T.BufferGeometry[] = []
-  for (const s of both)
+  for (const s of both) {
+    const hang = (u: number, v: number) => {
+      const y = 0.015 + (top - 0.015) * v
+      const inner = w * (0.02 + 0.6 * ease(top, 1.1, y) ** 1.35)
+      const q = s > 0 ? u : 1 - u
+      const own = q * 5 + s * 3.1
+      const turn = 6.8 * q + 0.75 * cloud(own, 0.4) + 0.3 * cloud(own * 1.7, y * 0.45 + 9)
+      const wave = Math.sin(turn * Math.PI * 2)
+      // Broad fronts and narrow hollows.
+      const fold = 1 - 2 * (0.5 - 0.5 * wave) ** 1.7
+      const deep = 0.02 + 0.034 * cloud(own * 1.3 + 7, y * 0.3) * (0.5 + 0.5 * ease(top, 3.4, y))
+      const small = 0.006 * Math.sin(turn * 17 + 2 * cloud(own, y)) * ease(top, 3, y)
+      const crush = 0.012 * (cloud(q * 9, y * 13) - 0.5) * ease(1.5, 0.3, y)
+      return {
+        at: [
+          s * (inner + (w - inner) * q),
+          y,
+          -0.03 + 0.05 * ease(4.35, 4.65, y) + deep * fold + small + crush,
+        ] as V3,
+        fold,
+      }
+    }
+    const folds: number[] = []
+    let k = 0
     parts.push(
       sheet(
-        90,
-        22,
+        150,
+        40,
         (u, v) => {
-          const y = 0.02 + (top - 0.02) * v
-          const inner = w * (0.02 + 0.6 * ease(top, 1.1, y) ** 1.35)
-          const q = s > 0 ? u : 1 - u
-          const x = inner + (w - inner) * q
-          const fold =
-            Math.sin(q * 52 + 0.8 * Math.sin(q * 9 + y * 0.7)) * 0.026 * (0.6 + 0.4 * ease(top, 3, y))
-          return [s * x, y, -0.03 + 0.05 * ease(4.35, 4.65, y) + fold]
+          const { at, fold } = hang(u, v)
+          folds.push(fold)
+          return at
         },
         (x, y) => {
-          const near = Math.abs(x) / w
-          return shade(0x74757a, 0.94 + 0.1 * cloud(x * 14, y * 0.8) - 0.12 * ease(0.9, 1, near))
+          const near = Math.abs(x) / w,
+            f = folds[k++]
+          return shade(
+            0x7e7f84,
+            0.8 + 0.2 * f + 0.1 * (cloud(x * 14, y * 0.8) - 0.5) - 0.12 * ease(0.9, 1, near),
+          )
         },
       ),
     )
+  }
   return named('indoors', fuse(...parts))
 }
 const net = (wide: number) =>
@@ -1206,8 +1232,14 @@ function doors() {
 }
 
 // ------------------------------------------------------- the marble hearth
-// Peach blossom marble, taken from A47059S. The long side of a face follows the
-// length of the sample.
+// Peach blossom marble, taken from A47059S at its real size. The sample holds, side
+// by side across, the piece under the painting, the piece over it and the right leg,
+// each 2.05 m long at most. The long side of a face follows the length of the sample.
+const beams = [
+  [0.742, 0.995],
+  [0.478, 0.732],
+]
+const upright = { from: 0.005, to: 0.468, foot: 0.522 }
 export function marble(x: number, y: number, z: number, w: number, h: number, d: number, tilt = 0) {
   const g = new T.BoxGeometry(w, h, d)
   const uv = g.attributes.uv
@@ -1220,13 +1252,18 @@ export function marble(x: number, y: number, z: number, w: number, h: number, d:
     [w, h],
   ]
   sides.forEach(([m, n], face) => {
-    const k = 1 / Math.max(2.05, Math.max(m, n)),
-      l = Math.min(1, Math.min(m, n) / 0.52)
-    const du = (Math.abs(x * 3.7 + face * 0.37) % 1) * (1 - l),
-      dv = (Math.abs(z * 2.9 + y * 1.3 + face * 0.23) % 1) * (1 - Math.max(m, n) * k)
+    const long = Math.max(m, n),
+      short = Math.min(m, n)
+    const chance = Math.abs(x * 3.7 + z * 2.9 + y * 1.3 + face * 0.37) % 1
+    const leg = short > 0.2 && long < 1.1
+    const [p, q] = leg ? [upright.from, upright.to] : beams[Math.floor(chance * 7) % 2]
+    const wide = (q - p) * Math.min(1, short / (leg ? 0.27 : 0.15)),
+      along = leg ? 0.995 - upright.foot : Math.min(0.99, long / 2.05)
+    const du = p + (q - p - wide) * chance,
+      dv = leg ? upright.foot : 0.005 + (0.99 - along) * chance
     for (let i = face * 4; i < face * 4 + 4; i++) {
-      const [p, q] = m > n ? [uv.getY(i), uv.getX(i)] : [uv.getX(i), uv.getY(i)]
-      uv.setXY(i, du + p * l, dv + q * Math.max(m, n) * k)
+      const [s, t] = m > n ? [uv.getY(i), uv.getX(i)] : [uv.getX(i), uv.getY(i)]
+      uv.setXY(i, du + s * wide, dv + t * along)
     }
   })
   if (tilt) {
@@ -1276,40 +1313,68 @@ function hearth() {
 }
 function firebox() {
   const parts: T.BufferGeometry[] = []
-  const clay = (x: number, y: number, z: number) => {
-    const row = Math.floor(y / 0.032),
-      n = Math.sin(row * 12.99 + Math.floor((x + z) * 7 + (row % 2) * 0.5) * 78.2) * 43758.5
-    const joint = ((y / 0.032) % 1) + 0
-    return shade(joint < 0.14 ? 0x5f574e : 0xa87f68, 0.72 + 0.4 * (n - Math.floor(n)))
-  }
   const c = -0.045
-  for (const s of both)
-    parts.push(
-      sheet(
-        12,
-        250,
-        (u, v) => {
-          const q = s > 0 ? u : 1 - u
-          return [c + s * (0.695 - 0.13 * (1 - q)), 0.8 * v, 0.16 - 0.44 * (1 - q)]
-        },
-        clay,
-      ),
+  const luck = (i: number, j: number) => {
+    const n = Math.sin(i * 12.99 + j * 78.2) * 43758.5
+    return n - Math.floor(n)
+  }
+  // Thin bricks laid one by one on a pale bed of mortar: `at` gives a place on the wall
+  // from metres along it and up it, `lift` how far it stands forward.
+  const laid = (at: (a: number, b: number, lift: number) => V3, back: boolean, a: number, b: number) => {
+    parts.push(sheet(8, 8, (u, v) => at(u * a, v * b, 0), 0x9a9083, back))
+    return (from: number, to: number, low: number, high: number, tone: number) => {
+      if (to - from < 0.008) return
+      parts.push(
+        sheet(
+          1,
+          1,
+          (u, v) => at(from + (to - from) * u, low + (high - low) * v, 0.0025),
+          shade(0x9c7f6a, tone),
+          back,
+        ),
+      )
+    }
+  }
+  for (const s of both) {
+    const deep = Math.hypot(0.13, 0.44)
+    // The cheek runs from the marble back to the screen, away from the middle at its front.
+    const lay = laid(
+      (a, b, lift) => [
+        c + s * (0.695 - (0.13 * a) / deep - (lift * 0.44) / deep),
+        b,
+        0.16 - (0.44 * a) / deep + (lift * 0.13) / deep,
+      ],
+      s > 0,
+      deep,
+      0.8,
     )
-  // Soldier bricks across the head, sloping back.
-  parts.push(
-    sheet(
-      240,
-      2,
-      (u, v) => [c + (u - 0.5) * 1.39, 0.69 + 0.14 * v, 0.02 + 0.13 * v],
-      (x) => {
-        const k = Math.floor((x + 5) / 0.058),
-          n = Math.sin(k * 91.3) * 43758.5
-        return shade(
-          ((x + 5) / 0.058) % 1 < 0.14 ? 0x5f574e : 0xa07f6a,
-          0.85 + 0.2 * (n - Math.floor(n)),
+    for (let row = 0; row < 29; row++)
+      for (let k = -1; k < 4; k++) {
+        const from = (k + (row % 2) / 2 + 0.12 * luck(row, k)) * 0.125
+        lay(
+          Math.max(0.002, from),
+          Math.min(deep - 0.002, from + 0.119),
+          row * 0.0275 + 0.003,
+          row * 0.0275 + 0.0245,
+          0.62 + 0.4 * luck(k + 9, row + s),
         )
-      },
-    ),
+      }
+  }
+  // Two courses of upright bricks across the head, sloping back.
+  const slope = Math.hypot(0.14, 0.13)
+  const stand = laid(
+    (a, b, lift) => [c - 0.695 + a, 0.69 + (b * 0.14) / slope - lift, 0.02 + (b * 0.13) / slope + lift],
+    false,
+    1.39,
+    slope,
+  )
+  for (let k = 0; k < 53; k++) {
+    const cut = slope * (0.42 + 0.16 * luck(k, 3))
+    const from = k * 0.0262 + 0.0015
+    stand(from, from + 0.0232, 0.002, cut - 0.0015, 0.7 + 0.55 * luck(k, 1))
+    stand(from, from + 0.0232, cut + 0.0015, slope - 0.002, 0.7 + 0.55 * luck(k, 2))
+  }
+  parts.push(
     // The dark screen of upright pipes at the back.
     sheet(
       120,

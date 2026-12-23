@@ -33,6 +33,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - Pomone's glass over the door is traced, not drawn: change `tools/pomone_glass.py` and run it, never `src/pomoneGlass.json`. Its layers lie 1 mm apart, and closer ones flicker.
 - Pomone's gilded gate is raised from the plates by `tools/pomone_gate.py`. Other beaten or carved sheets in raking light can be read the same way.
 - Pomone's rooms are cut out of solid blocks by `insidePomone()`. It must stop short of cut corners, in the TypeScript and in the shader, or a dark slit opens in the wall. The skin of the stair towers ends 3.12 m from the axis: what the stairs need must stand further out than that.
+- Pomone's terraces and roof carry one close, almost level row of blunt-leaved plants with a few dull pink flowers. It stands back from the coping and nothing hangs over. A45587S in June and A47152S in September agree. `terraceRow` in `src/flowerBeds.ts`.
 - The band under Pomone's cornice is buff down to a zigzag, twelve waves to a wall with a low point at each corner (A47152S). The upper line swings half as far.
 - Pomone's stair towers: nothing may end at the same height as another part. The roof sheet of each step hides the rest, or they flicker from above.
 - `landscape.ts` plants avenue trees only where a visitor could walk. A new obstacle there deletes a tree and reshuffles the rest. `tests/life.test.mjs` checks it.
@@ -47,6 +48,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - Lambert's flower tubs have six sides, a corner towards each end of the avenue, and two teeth to a side. In the west they stand 12.5 m from the garden's axis, two metres in from the kerb. They hold ivy-leaved geraniums, white to lilac pink (`ivyGeranium`, A47096S).
 - Before Lambert's eastern flower stand, from the wall out: dark bushes, a row of red pelargoniums, a low pale hedge from plinth to plinth (A45593S). Pomone's troughs: a narrow-leaved evergreen with few red heads (A45588S).
 - The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop. Ground in the vertical air photograph reads 0.75 m too far west here.
+- The western garden is planted as in September (A46194S, A46336S): petunias in the tubs, a low dark red carpet, a broken blue band, a bank of geraniums, a leafy column on each side of the stand and dark shrubs behind its wings. See [the log](../../log/2026-12-23-lambert-west-planting.md).
 - The street lamp south of the western garden has one lantern (`gardenLamp` in `src/south/avenueLamps.ts`). A45591S shows none with three.
 - Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`critique/rules.md`).
 - A45532S has the sun due east: the mast's shadow and the edge of the arcade's shade both run west. A thin shadow on the ground gives the hour better than the walls do.
@@ -69,7 +71,10 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - The scales of the fence rosettes are olive inside thick white beads. From along the fence only the beads show.
 - The fruit and flowers on both sides of the arcade's piers are one casting, `arcade-fruit`. No plate shows the side toward the shops.
 - The arcade's fascia is too bright and flat, and its lacquer too dull. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
-- La Maîtrise's upper storeys are settled from A47095, A45572S and the air photograph together (`upper()` in `src/maitrise.ts`). The piers of the arcade still lie up to 13 pixels of 1,870 off in A45572S. The jars there should be rounder and greyer, with loose roses, and the bank beside the steps is planted, not mown.
+- La Maîtrise's upper storeys are settled from A47095, A45572S and the air photograph together (`upper()` in `src/maitrise.ts`). The piers of the arcade still lie up to 13 pixels of 1,870 off in A45572S. The jars, the stair and the planting before the north wall were redone from it on 23 December.
+- The bank north of the great stair has two states. A45499S (18 June) shows mown turf with a row of dark red leaves along the top, as built. A45572S (22 June) shows it planted: dark red leaves, a line of pale blue flowers, then loose green plants down to a row of tilted pots along the kerb. Keep the turf, or A45499S loses its corner.
+- North of La Maîtrise the ground looks lower than the scene's too: the jars and the foot of the stair in A45572S sit 0.1 to 0.15 m high against its camera.
+- The ground south of La Maîtrise fell towards the road. A47095 solved on the building alone gives a level lens 0.86 m above the scene's ground, so the walk lay about 0.3 m lower at the drinking fountain and 0.5 m at the kerb. The scene is level there. Its camera splits the difference: walls and ground are each off by about 10 pixels of 2,560, and the chairs look a sixth too large. To cure it, lower the ground, not the camera.
 - La Maîtrise's column figures (`src/maitriseCrest.ts`) are simple draped stand-ins. Four modelled groups, 1.8 to 1.9 m tall, replace them and their drums, feet at y 6.356.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.
 - La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in.

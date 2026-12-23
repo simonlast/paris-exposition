@@ -6,7 +6,7 @@ import { skyChart } from './renderer/sky.ts'
 import diningURL from './dining-field.webp?url'
 import type { ProbeLayout } from './renderer/probeAtlas'
 import acropoleURL from './acropole.webp?url'
-import bannerURL from './banner.webp?url'
+import bannerURL from './flags/badges.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import paintURL from './pomoneGold.png?url'
 import pomoneFloorURL from './pomone/floor.webp?url'
@@ -43,6 +43,8 @@ import beckerPrintsURL from './becker.webp?url'
 import reineURL from './reine.bin?url'
 import acropoleGoodsURL from './acropole.bin?url'
 import acropolePrintsURL from './acropoleGoods.webp?url'
+import tetardURL from './tetard.bin?url'
+import tetardPrintsURL from './tetard.webp?url'
 import alexandreURL from './alexandre.bin?url'
 import alexandrePrintsURL from './alexandre.webp?url'
 import dumasURL from './dumas.bin?url'
@@ -75,6 +77,8 @@ import {
   dumasFinishes,
   alexandreFinishes,
   acropoleFinishes,
+  tetardFinishes,
+  stockScale,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -132,6 +136,7 @@ export async function streetMaterials(
       | 'dumas'
       | 'alexandre'
       | 'acropole'
+      | 'tetard'
       | 'kiss',
       ReturnType<typeof loadStock>
     >
@@ -210,6 +215,7 @@ export async function streetMaterials(
     dumas,
     alexandre,
     acropole,
+    tetard,
     reine,
     kiss,
     castNormals,
@@ -272,6 +278,7 @@ export async function streetMaterials(
       loadStock(loader, alexandreURL, alexandrePrintsURL, 'Alexandre', alexandreFinishes),
     displays.acropole ??
       loadStock(loader, acropoleGoodsURL, acropolePrintsURL, 'Acropole', acropoleFinishes),
+    displays.tetard ?? loadStock(loader, tetardURL, tetardPrintsURL, 'Tétard', tetardFinishes),
     displays.reine ?? loadStock(loader, reineURL, reinePrintsURL, 'Reine', reineFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
@@ -719,11 +726,20 @@ export async function streetMaterials(
   // plaster on the other sides, planks, and the grey cloth it stands on. The
   // shop is a box in the frame of the case, the same for every shop.
   displayCase.silver.defines = { ...displayCase.silver.defines, USE_UV: '' }
-  for (const [material, silver] of [
-    [displayCase.silver, true],
-    [displayCase.lacquer, false],
+  // Tétard's own silver is packed at a sixth of its size and stands on plain shelves.
+  const polished = tetard.slice(3, 5).map(({ material }) => material)
+  const cut = tetard[5].material
+  for (const [material, silver, size, above] of [
+    [displayCase.silver, true, '', 'vUv.x'],
+    [displayCase.lacquer, false, '', '-1.'],
+    ...[...polished, cut].map((m) => [m, true, `*${stockScale}.`, '-1.'] as const),
   ] as const) {
-    material.customProgramCacheKey = () => (silver ? 'room-in-silver' : 'room-in-lacquer')
+    material.customProgramCacheKey = () =>
+      material === cut
+        ? 'room-in-crystal'
+        : silver
+          ? 'room-in-silver' + size
+          : 'room-in-lacquer'
     material.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vSpot,vFace,vEye;')
@@ -734,7 +750,7 @@ export async function streetMaterials(
           #ifdef USE_INSTANCING
             shop=modelMatrix*instanceMatrix;
           #endif
-          vSpot=position;vFace=normal;vEye=(inverse(shop)*vec4(cameraPosition,1.)).xyz;`,
+          vSpot=position${size};vFace=normal;vEye=(inverse(shop)*vec4(cameraPosition,1.)).xyz${size};`,
         )
       s.fragmentShader = s.fragmentShader
         .replace(
@@ -784,9 +800,15 @@ export async function streetMaterials(
           vec3 back=reflect(look,face);
           float slant=pow(1.-max(0.,dot(-look,face)),5.);
           ${
-            silver
-              ? `outgoingLight=roomSeen(vSpot,back,vUv.x)*mix(vec3(.93,.9,.84),vec3(1.),slant)*vColor.rgb;`
-              : `outgoingLight+=diffuseColor.rgb*.45+roomSeen(vSpot,back,-1.)*(.016+.6*slant);`
+            material === cut
+              ? // Clear where you look straight through, bright and dense at every edge.
+                `float rim=1.-abs(dot(look,face));
+          vec3 lens=roomSeen(vSpot,normalize(refract(look,face,.66)+vec3(0.,.12,0.)),-1.);
+          outgoingLight=mix(lens*.8,roomSeen(vSpot,back,-1.)*1.5+.03,.25+.7*slant)*vColor.rgb;
+          diffuseColor.a=clamp(.16+1.1*rim*rim+.5*smoothstep(.5,1.,max(outgoingLight.r,outgoingLight.b)),0.,1.);`
+              : silver
+                ? `outgoingLight=roomSeen(vSpot,back,${above})*mix(vec3(.93,.9,.84),vec3(1.),slant)*vColor.rgb;`
+                : `outgoingLight+=diffuseColor.rgb*.45+roomSeen(vSpot,back,-1.)*(.016+.6*slant);`
           }
           #include <opaque_fragment>`,
         )
@@ -1014,6 +1036,7 @@ export async function streetMaterials(
     dumas,
     alexandre,
     acropole,
+    tetard,
     reine,
     kiss,
     linaSky,

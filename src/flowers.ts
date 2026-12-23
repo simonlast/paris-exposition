@@ -567,8 +567,8 @@ export function salvia(w: Weave) {
 // leaves in pairs, 30 cm high. The front band in A46194S.
 export function bloodleaf(w: Weave) {
   const dark: Rgb = [0.034, 0.017, 0.017],
-    fresh: Rgb = [0.108, 0.05, 0.043],
-    tip: Rgb = [0.2, 0.105, 0.092]
+    fresh: Rgb = [0.142, 0.058, 0.043],
+    tip: Rgb = [0.24, 0.115, 0.088]
   for (let k = 0; k < 13; k++) {
     w.part(1, k)
     const a = k * 2.39996,

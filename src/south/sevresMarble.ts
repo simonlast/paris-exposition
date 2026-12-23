@@ -32,7 +32,8 @@ const steps: [number, number][] = (
 export const archTop = steps[7][1]
 const { open, ring } = basin
 const spring = archTop - 0.13 * size - open
-const foot = 0
+// The kerb hides it from the road. Inside, the marble goes down to the garden's floor.
+const foot = basin.floor
 // Thickness of a slab, and how far the channel lies below its edge.
 const slab = 0.045,
   sunk = 0.045

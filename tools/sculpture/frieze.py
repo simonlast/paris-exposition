@@ -214,7 +214,7 @@ def rock(spec):
     z0 = np.arange(-0.8, 0.45, x[1] - x[0])
     high, front = ground(spec['under'], x, z0)
     front = np.clip(front + 0.015, 0.1, 0.34)
-    base = np.interp(x, [-2.45, -2.35, 2.35, 2.45], [0.3, 0.05, 0.05, 0.3])
+    base = np.interp(x, [-2.425, -2.4, 2.4, 2.425], [0.3, 0.05, 0.05, 0.3])
     t = np.linspace(0, 1, Y)[:, None]
     # t runs up the face and then back over the top.
     # It starts under the overhang, so no gap shows from the street.
@@ -228,15 +228,15 @@ def rock(spec):
     y = base + np.maximum(y - base, 0.03) * np.sin(up * np.pi / 2)
     pts = np.stack([np.broadcast_to(x, y.shape).ravel(), y.ravel(), z.ravel()], 1)
     lump = np.zeros(len(pts))
-    for cell, size in ((0.55, 0.12), (0.26, 0.07), (0.09, 0.02)):
+    for cell, size in ((0.6, 0.09), (0.3, 0.07), (0.12, 0.03), (0.05, 0.012)):
         n = int(7.7 * 1.2 / cell**2 * 1.4)
         c = rng.uniform([-4, -0.2, -1], [4, 1.3, 0.4], (n, 3))
         tilt = rng.normal(0, 0.34, (n, 3))
         i = cKDTree(c).query(pts)[1]
         lump += size * rng.uniform(-0.5, 0.5, n)[i] + np.clip(((pts - c[i]) * tilt[i]).sum(1), -0.2 * cell, 0.2 * cell) * 0.55
-    lump = ndimage.gaussian_filter(lump.reshape(y.shape), (3.5, 2.5))
+    lump = ndimage.gaussian_filter(lump.reshape(y.shape), (1.3, 1.1))
     lump *= np.clip(np.minimum(t - 0.06, 1 - t) / 0.05, 0, 1)
-    y = np.maximum(y + (lump * 0.5 + 0.012) * back.clip(0, 0.1) * 10, base + 0.02 * t)
+    y = np.maximum(y + (lump * 0.4 - 0.008) * back.clip(0, 0.1) * 10, base + 0.02 * t)
     z = z + lump * (1 - back) ** 3
     v = np.stack([np.broadcast_to(x, y.shape), y, np.maximum(z, -0.79 - 0.01 * t)], -1).reshape(-1, 3)
     i = np.arange(X * Y).reshape(Y, X)

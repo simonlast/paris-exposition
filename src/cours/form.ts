@@ -25,6 +25,8 @@ export type Finish =
   | 'zinc'
   | 'glass'
   | 'lattice'
+  // Milky or leaded glass in the wall or ceiling of a room, with the day behind it.
+  | 'milk'
   | 'leaf'
   | 'pane'
   | 'cloth'
@@ -258,12 +260,23 @@ export class Form {
       y + h / 2 + j * (axis === 1 ? h / 2 : h / 2 - a),
       z + k * (axis === 2 ? Z : Z - a),
     ]
-    const emit = (points: XYZ[], out: XYZ) => {
+    // Across an arris the normal turns from one face to the next, which rounds it
+    // and lets the shader find the edge (wornEdge in renderer/scans.ts).
+    const square = (axis: number, sign: number) => {
+      const n = new T.Vector3()
+      return n.setComponent(axis, sign)
+    }
+    const emit = (points: XYZ[], out: XYZ, normals?: T.Vector3[]) => {
       ab.set(points[1][0] - points[0][0], points[1][1] - points[0][1], points[1][2] - points[0][2])
       ac.set(points[2][0] - points[0][0], points[2][1] - points[0][1], points[2][2] - points[0][2])
-      if (ab.cross(ac).dot(ac.set(...out)) < 0) points.reverse()
-      if (points.length === 3) this.tri(points[0], points[1], points[2])
-      else this.quad(points[0], points[1], points[2], points[3])
+      if (ab.cross(ac).dot(ac.set(...out)) < 0) {
+        points.reverse()
+        normals?.reverse()
+      }
+      const [p, q, r, s] = points,
+        n = normals
+      this.tri(p, q, r, n && [n[0], n[1], n[2]])
+      if (s) this.tri(p, r, s, n && [n[0], n[2], n[3]])
     }
     for (let axis = 0; axis < 3; axis++)
       for (const s of [-1, 1]) {
@@ -289,12 +302,18 @@ export class Form {
           const bevel: [number, number, number] = [0, 0, 0]
           bevel[axis] = s
           bevel[next] = t
-          emit([v(-1, axis), v(1, axis), v(1, next), v(-1, next)], bevel)
+          const [here, there] = [square(axis, s), square(next, t)]
+          emit([v(-1, axis), v(1, axis), v(1, next), v(-1, next)], bevel, [here, here, there, there])
         }
       }
     for (const i of [-1, 1])
       for (const j of [-1, 1])
-        for (const k of [-1, 1]) emit([at(i, j, k, 0), at(i, j, k, 1), at(i, j, k, 2)], [i, j, k])
+        for (const k of [-1, 1])
+          emit(
+            [at(i, j, k, 0), at(i, j, k, 1), at(i, j, k, 2)],
+            [i, j, k],
+            [square(0, i), square(1, j), square(2, k)],
+          )
   }
   // Closed outline in x,y, extruded from z to z + depth.
   slab(outline: number[][], z: number, depth: number, holes: number[][][] = [], back = false) {
