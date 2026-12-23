@@ -747,3 +747,50 @@ export function snapdragon(w: Weave) {
     }
   }
 }
+
+// Marguerites in June: a tuft of narrow toothed leaves at the ground, then bare wiry stalks half a
+// metre tall, whose flat white flowers all look up at one height. A45409S, round the bird cages.
+export function marguerite(w: Weave) {
+  const dark: Rgb = [0.05, 0.075, 0.035],
+    fresh: Rgb = [0.16, 0.205, 0.095]
+  for (let i = 0; i < 34; i++) {
+    if (w.part(1, i) >= 1) continue
+    const a = i * 2.39996,
+      r = 0.02 + 0.05 * w.rnd(),
+      long = 0.075 * (0.7 + 0.6 * w.rnd())
+    const out = bearing(a, 0.5 + 1.6 * w.rnd()).normalize()
+    w.oval(V(r * Math.cos(a), 0.01 + 0.05 * w.rnd(), r * Math.sin(a)), out, V(-out.x * 0.6, 1, -out.z * 0.6).normalize(), long, 0.17 * long, mix(dark, fresh, w.rnd()), 0.3 + 0.4 * w.rnd(), 0.2)
+  }
+  const stalks = 13
+  for (let k = 0; k < stalks; k++) {
+    w.part(2, k)
+    const a = k * 2.39996 + w.jit(0.4),
+      r = 0.03 + 0.1 * Math.sqrt(k / stalks)
+    const foot = V(0.03 * Math.cos(a), 0, 0.03 * Math.sin(a))
+    const tall = 0.42 + 0.09 * w.rnd()
+    const path = shoot(w, foot, V(r * Math.cos(a), tall, r * Math.sin(a)).normalize(), tall, 7, 0.06, 0)
+    if (w.coarse < 9) w.stem(path, 0.0019, 0.0012, [0.13, 0.17, 0.075], 0.55, 0.5)
+    // Small leaves clasp the lower half of a stalk.
+    for (let i = 0; i < 7; i++) {
+      if (w.part(3, k, i) >= 1) continue
+      const t = 0.08 + 0.09 * i,
+        b = i * 2.39996 + k
+      const { p } = along(path, t)
+      const long = 0.042 * (1.2 - t) * (0.8 + 0.4 * w.rnd())
+      w.oval(p, bearing(b, 0.8).normalize(), bearing(b, 1.4).normalize(), long, 0.2 * long, mix(dark, fresh, w.rnd()), 0.3 + 0.6 * t, 0.3)
+    }
+    if (w.coarse > 9 && k % 2) continue
+    w.part(4, k)
+    const top = path[path.length - 1],
+      face = V(w.jit(0.45), 1, w.jit(0.45)).normalize()
+    const size = 0.022 + 0.004 * w.rnd(),
+      white = 0.9 + 0.1 * w.rnd(),
+      c: Rgb = [white, white, 0.97 * white]
+    if (w.coarse > 1) {
+      w.floret(top, face, size / w.grown ** 0.5, c, 1, 0.7)
+      continue
+    }
+    w.floret(top, face, size, c, 1, 0.7, { petals: w.fine ? 17 : 9, wide: w.fine ? 0.3 : 0.62, curl: 0.05 })
+    w.disc(top.clone().addScaledVector(face, 0.003), V(face.y, -face.x, 0).normalize(), face, 0.0055, [0.62, 0.42, 0.06], 1, 0.7, { cup: -0.3 })
+  }
+}

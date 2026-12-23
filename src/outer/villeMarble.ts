@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
-import { grow } from '../bedding.ts'
+import { grow, type Seedling } from '../bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { heap, cageField, cageSquare } from '../flowerBeds.ts'
+import { cageField, cageSquare, earth, heap } from '../flowerBeds.ts'
 import { cone, dice, grassPlot, hedge } from '../gardens.ts'
 import { brick, kerb, parterre, portico, pot, strip } from './villePlan.ts'
 
@@ -203,7 +203,7 @@ function wall(f: Form, a: readonly [number, number], b: readonly [number, number
 const loop = (l: number, r: number, b: number, t: number) => [[[l, b], [r, b]], [[r, b], [r, t]], [[r, t], [l, t]], [[l, t], [l, b]]] as [P, P][]
 function bed(f: Form) {
   const { left, right, back, front, z, cages } = parterre
-  const pale = [0xcdc7b8, 0xc5bfae, 0xd6d1c4]
+  const pale = [0xdcd3bf, 0xd3c9b2, 0xe4dccb]
   for (const [a, b] of loop(left, right, back, front).slice(0, 3)) wall(f, a as [number, number], b as [number, number], 0.07, 0.06, pale)
   // Towards the pavilion the outer kerb is set with white and dark tiles by turns (plate LXXX).
   const tiles = 2 * Math.round((front - back) / 0.226) + 1
@@ -213,25 +213,25 @@ function bed(f: Form) {
   }
   f.use('stucco', pale[2])
   for (let i = 0; i < 26; i++) f.box(left + 0.005, 0.125, back + ((i + 0.5) * (front - back)) / 26, 0.1, 0.022 + 0.003 * f.random(), (front - back) / 26 - 0.004, 0.005)
-  for (const [a, b] of loop(inner.left, inner.right, inner.back, inner.front)) wall(f, a as [number, number], b as [number, number], 0.2, 0.1, pale)
+  for (const [a, b] of loop(inner.left, inner.right, inner.back, inner.front)) wall(f, a as [number, number], b as [number, number], 0.185, 0.12, pale)
   for (const [k, x] of cages.entries()) {
-    for (const [a, b] of loop(x - square, x + square, z - square, z + square)) wall(f, a as [number, number], b as [number, number], 0.15, 0.08, pale)
+    for (const [a, b] of loop(x - square, x + square, z - square, z + square)) wall(f, a as [number, number], b as [number, number], 0.165, 0.1, pale)
     // Short kerbs join the squares to each other and to the rim.
-    for (const e of [-1, 1]) wall(f, [x, z + e * square], [x, e < 0 ? inner.back : inner.front], 0.15, 0.08, pale)
-    wall(f, [x + square, z], [k < 4 ? cages[k + 1] - square : inner.right, z], 0.15, 0.08, pale)
-    if (!k) wall(f, [inner.left, z], [x - square, z], 0.15, 0.08, pale)
+    for (const e of [-1, 1]) wall(f, [x, z + e * square], [x, e < 0 ? inner.back : inner.front], 0.165, 0.1, pale)
+    wall(f, [x + square, z], [k < 4 ? cages[k + 1] - square : inner.right, z], 0.165, 0.1, pale)
+    if (!k) wall(f, [inner.left, z], [x - square, z], 0.165, 0.1, pale)
   }
   f.use('mud', 0x4a3d2f)
-  f.box((inner.left + inner.right) / 2, 0, (inner.back + inner.front) / 2, inner.right - inner.left, 0.09, inner.front - inner.back)
-  f.box((left + right) / 2, 0, (back + front) / 2, right - left, 0.03, front - back)
+  f.box((inner.left + inner.right) / 2, 0, (inner.back + inner.front) / 2, inner.right - inner.left, 0.05, inner.front - inner.back)
+  f.box((left + right) / 2, 0, (back + front) / 2, right - left, 0.015, front - back)
   // White flags between the two kerbs.
   const flag = (x: number, zz: number, w: number, d: number) => {
     f.use('stone', [0xcdc8bb, 0xc3bdaf, 0xd5d0c4][Math.floor(f.random() * 3)], f.vary(0.06))
     f.box(x, 0.02, zz, w - 0.01, 0.035, d, 0.006)
   }
   const step = 0.42
-  for (let x = inner.left - 0.3; x < inner.right + 0.3; x += step) for (const zz of [inner.back - 0.2, inner.front + 0.2]) flag(x + step / 2, zz, step, 0.28)
-  for (let zz = inner.back; zz < inner.front - 0.1; zz += step) for (const x of [inner.left - 0.2, inner.right + 0.2]) f.at(x, 0, zz + step / 2, 90, () => flag(0, 0, step, 0.28))
+  for (let x = inner.left - 0.3; x < inner.right + 0.3; x += step) for (const zz of [inner.back - 0.17, inner.front + 0.17]) flag(x + step / 2, zz, step, 0.24)
+  for (let zz = inner.back; zz < inner.front - 0.1; zz += step) for (const x of [inner.left - 0.17, inner.right + 0.17]) f.at(x, 0, zz + step / 2, 90, () => flag(0, 0, step, 0.24))
 }
 
 // Height of the cap at `r`, 0 in the middle and 1 at the rim: a full round that flares at its foot.
@@ -346,36 +346,52 @@ function tub(f: Form) {
 
 // Planting of the garden: beds closed with leaves round the cages, a border in red and
 // silver, a strip of lawn and a hedge. Colours as the two plates have them.
-const wine = [0x7c3d38, 0x8a4a40, 0x6d3533]
 export function villeMarbleGarden() {
   const { cages, z, left, right, back, front } = parterre
-  for (const [k, x] of cages.entries()) {
-    cageSquare(x, z, square - 0.08)
-    // The four fields between a square and the next change from bronze to green and gold.
-    const next = k < 4 ? (x + cages[k + 1]) / 2 : inner.right
-    const last = k ? (x + cages[k - 1]) / 2 : inner.left
-    for (const [e, from, to] of [[-1, last, x], [1, x, next]] as const)
-      for (const s of [-1, 1]) {
-        const [a, b] = s < 0 ? [inner.back, z - square] : [z + square, inner.front]
-        const bronze = (k + (e > 0 ? 1 : 0) + (s > 0 ? 1 : 0)) % 2 === 0
-        // A kerb stands on the side of the cage. On the other side the next field follows.
-        const [l, r] = [from + (e > 0 ? 0.12 : -0.02), to - (e > 0 ? -0.02 : 0.12)]
-        cageField((l + r) / 2, (a + b) / 2, r - l, b - a - 0.24, bronze)
-      }
-    // Beside the squares the fields go on to the middle kerb.
-    for (const [from, to] of [[last - 0.1, x - square], [x + square, next + 0.1]])
-      if (to - from > 0.2) for (const s of [-1, 1]) cageField((from + to) / 2, z + s * 0.5 * square, to - from - 0.24, square - 0.2, (k + (s > 0 ? 1 : 0) + (from > x ? 1 : 0)) % 2 === 0)
+  for (const x of cages) cageSquare(x, z, square - 0.15)
+  // A field runs from the kerb at the middle of one cage to that of the next, with the gap between
+  // their squares. The two kinds in the pictures take turns, and the far side mirrors the near one.
+  for (let k = -1; k < cages.length; k++) {
+    const [from, to] = [cages[k] ?? inner.left, cages[k + 1] ?? inner.right]
+    const gap = [k < 0 ? inner.left + 0.1 : from + square + 0.13, k + 1 < cages.length ? to - square - 0.13 : inner.right - 0.1] as const
+    for (const s of [-1, 1]) {
+      const rows = (a: number, b: number) => (s < 0 ? [z - b, z - a] : [z + a, z + b]) as [number, number]
+      cageField(k < 0 || k === cages.length - 1 ? 'end' : k % 2 ? 'gold' : 'russet', from, to, [
+        [from + (k < 0 ? 0.16 : 0.13), to - 0.13, ...rows(square + 0.17, inner.front - z - 0.17), false],
+        [...gap, ...rows(0.12, square + 0.02), true],
+      ])
+    }
   }
   // Small plants between the outer kerb and the flags.
-  for (const zz of [back + 0.17, front - 0.17]) heap('edging', (left + right) / 2, zz, right - left - 0.2, 0.2, { y: 0.03, tall: 0.42, size: 0.6, step: 0.19, dome: 0.05, power: 20, lean: 0.2 })
-  for (const x of [left + 0.17, right - 0.17]) heap('edging', x, z, 0.2, front - back - 0.4, { y: 0.03, tall: 0.42, size: 0.6, step: 0.19, dome: 0.05, power: 20, lean: 0.2 })
+  const row = dice(6, 9)
+  const small: Record<'begonia' | 'sprig', Seedling[]> = { begonia: [], sprig: [] }
+  const line = (x0: number, z0: number, x1: number, z1: number) => {
+    const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.16)
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5 + 0.35 * (row() - 0.5)) / n
+      small[row() < 0.45 ? 'begonia' : 'sprig'].push({
+        x: x0 + t * (x1 - x0) + 0.07 * (row() - 0.5), y: 0.03, z: z0 + t * (z1 - z0) + 0.07 * (row() - 0.5),
+        size: 0.5 + 0.18 * row(), height: 0.27 + 0.12 * row(), shade: 0.3 * row(), turn: 6.3 * row(), colour: [0xc98f8c, 0xd8aaa2, 0xb97c78][Math.floor(3 * row())],
+      })
+    }
+  }
+  for (const zz of [back + 0.15, front - 0.15]) line(left + 0.1, zz, right - 0.1, zz)
+  for (const x of [left + 0.15, right - 0.15]) line(x, back + 0.25, x, front - 0.25)
+  grow('begonia', small.begonia)
+  grow('sprig', small.sprig)
+  const ground = (l: number, r: number, b: number, t: number) => [[l, b], [r, b], [r, t], [l, t]] as const
+  earth(ground(inner.left, inner.right, inner.back, inner.front), 0.035, 0, 0, undefined, 0.07)
+  for (const zz of [back, front - 0.3]) earth(ground(left, right, zz, zz + 0.3), -0.02, 0, 0, undefined, 0.07)
+  for (const x of [left, right - 0.3]) earth(ground(x, x + 0.3, back + 0.28, front - 0.28), -0.02, 0, 0, undefined, 0.07)
   // South side: red leaves, silver, lawn and hedge.
   const s = strip
   const [mid, long] = [(s.left + s.right) / 2, s.right - s.left]
-  heap('bloodleaf', mid, s.border + 0.05, long, 0.24, { y: 0.02, tall: 0.5, step: 0.15, dome: 0.1, power: 20, lean: 0.3, colours: wine.map(() => 0xffffff) })
-  heap('silver', mid, s.border + 0.26, long, 0.18, { y: 0.02, tall: 0.62, step: 0.12, dome: 0.1, power: 20, lean: 0.3 })
-  grassPlot('ville-strip', [[s.left, s.lawn + 0.08], [s.right, s.lawn + 0.08], [s.right, s.hedge + 0.1], [s.left, s.hedge + 0.1]], () => 0.045)
-  for (let x = s.left; x < s.right - 1; x += 6.15) hedge(x + 3.05, (s.hedge + s.end) / 2, 6.1, s.end - s.hedge, 0.52)
+  // One row of dark red plants with earth between them, then a low grey line along the grass.
+  earth(ground(s.left, s.right, s.border - 0.12, s.lawn + 0.12), 0, 0, 0, undefined, 0.07)
+  heap('bloodleaf', mid, s.border + 0.02, long, 0.13, { y: 0.02, tall: 0.52, size: 0.46, step: 0.17, dome: 0.05, power: 20, lean: 0.2, wave: 0.25 })
+  heap('silver', mid, s.border + 0.24, long, 0.13, { y: 0.02, tall: 0.6, size: 0.6, step: 0.09, dome: 0.1, power: 20, lean: 0.3, wave: 0.2, shade: 0.35 })
+  grassPlot('ville-strip', [[s.left, s.lawn], [s.right, s.lawn], [s.right, s.hedge + 0.1], [s.left, s.hedge + 0.1]], () => 0.045)
+  hedge(mid, (s.hedge + s.end) / 2, long, s.end - s.hedge, 0.52, 0, 0.3, 'dwarfBox')
   // Lawn between the end of the building and its kerb, with box and small yews before the wall.
   grassPlot('ville-north', [[35.6, -11.6], [39.0, -8.2], [39.0, -7.3], [41.14, -7.3], [41.14, -13.8], [34.8, -13.8], [34.8, -11.6]], () => 0.13)
   grassPlot('ville-corner', [[39.0, -4.5], [41.14, -4.5], [41.14, -2.9], [39.0, -3.7]], () => 0.13)
