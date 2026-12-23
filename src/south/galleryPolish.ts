@@ -139,7 +139,10 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             kind === 'red post'
               ? // A breccia: dark red ground, pale broken pieces with crisp edges
                 // (A46158S, A45594S), much darker in the shade of A45557S.
-                `float piece = max(smoothstep(.24, .50, grey + .16 * fleck), .8 * polishNear * smoothstep(.70, .95, grain.r));
+                `vec3 veins = textureGrad(stoneScans, polishUv * .9 + .31, polishDx * .9, polishDy * .9).rgb;
+          // The pieces of the plate are broken up by the veins of the scan, which also
+          // hides that the lifted picture repeats itself upside down.
+          float piece = max(smoothstep(.25, .43, grey + .16 * fleck + .42 * (veins.r - .44)), .8 * polishNear * smoothstep(.70, .95, grain.r));
           c = mix(vec3(.021, .009, .0075), vec3(.120, .060, .047), smoothstep(.12, .32, grey + .08 * fleck));
           c = mix(c, vec3(.44, .35, .295), piece) * (1. + .22 * fleck);`
               : kind === 'wall'

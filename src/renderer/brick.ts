@@ -17,22 +17,25 @@ Brick brickwork(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px,bool soldier){
   vec2 kiln=scanDice(id+vec2(31.,5.)),lie=scanDice(id+vec2(3.,57.))-.5;
   vec4 grain=textureGrad(scans,at*1.9+kiln*7.,dx*1.9,dy*1.9);
   float near_=1.-smoothstep(.003,.012,px);
+  // A wall seen from the side blurs along its courses, never across them.
+  vec2 wide=abs(dx)+abs(dy);
   // Distance to the nearest side in metres, crumbled a little by the grain.
   vec2 away=min(in_,1.-in_)*size;
   float half_=.0042+.0016*lie.x,crumb=.0035*(grain.g-.5)*near_;
-  vec2 cover=1.-smoothstep(half_-max(.0009,.7*px),half_+max(.0009,.7*px),away+crumb);
+  vec2 soft=max(vec2(.0009),.6*wide);
+  vec2 cover=(1.-smoothstep(half_-soft,half_+soft,away+crumb))*min(vec2(1.),half_/(.5*soft));
   // Joints thinner than a pixel keep their share of it.
-  cover=mix(cover,2.*half_/size,smoothstep(.25,.6,px/size));
+  cover=mix(cover,2.*half_/size,smoothstep(.35,.9,wide/size));
   float joint=max(cover.x*.8,cover.y);
   // Tan and grey brown, one in seven burnt darker, a few pale.
   float tone=.86+.28*kiln.x-.20*step(.90,kiln.y)+.13*step(kiln.y,.08);
-  tone=mix(1.,tone,1.-smoothstep(.35,.9,px/size.y));
+  tone=mix(1.,tone,(1.-smoothstep(.4,1.2,wide.y/size.y))*(1.-smoothstep(.4,1.2,wide.x/size.x)));
   Brick b;
-  b.colour=vec3(.368,.318,.240)*tone*mix(vec3(1.08,1.,.90),vec3(.96,1.,1.05),fract(kiln.x*7.3));
+  b.colour=vec3(.378,.332,.264)*tone*mix(vec3(1.05,1.,.93),vec3(.97,1.,1.04),fract(kiln.x*7.3));
   b.colour*=1.+near_*(.55*(grain.g-.5)+.25*(grain.b-.5));
   // The upper lip of a joint keeps the light off it.
-  float shade=mix(1.,.45,smoothstep(.5,.9,in_.y));
-  b.colour=mix(b.colour,vec3(.47,.43,.37)*shade,joint);
+  float shade=mix(1.,.62,smoothstep(.5,.9,in_.y)*near_);
+  b.colour=mix(b.colour,vec3(.62,.575,.50)*shade,joint);
   vec2 lip=(1.-smoothstep(half_,half_+.0045,away))*sign(in_-.5)*(1.-joint);
   b.tilt=near_*(lip*.55+lie*.05*(1.-joint));
   b.rough=.93-.10*kiln.x*(1.-joint);
