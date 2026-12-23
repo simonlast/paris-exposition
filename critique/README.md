@@ -29,7 +29,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 
 ## One round
 
-1. **Draw.** List the details that matter for this photograph in `details.json`: lettering, art, statues, glass, railings, plants, joins and ground, and the main objects to walk up to. Then, with main merged in, `node tools/closeups.mjs .test/rounds/<release> <id>`. It cuts each detail from the largest scan we hold, draws the scene at the same crop in full resolution, and looks at the main objects from walking distance.
+1. **Draw.** List the details that matter for this photograph in `details.json`: lettering, art, statues, glass, railings, plants, joins and ground, and the main objects to walk up to. Then, with main merged in, `node tools/closeups.mjs .test/rounds/<release> <id>`. It cuts each detail from the largest scan we hold, draws the scene at the same crop in full resolution, and looks at the main objects from walking distance. Then look at the same things [from every side](../docs/README.md#from-every-side): add `--around`. A gap found there counts like one found in the photograph.
 2. **Criticise.** One fresh agent gets [the critic's brief](critic.md), [what counts](rules.md) and that folder. Check every find yourself against the close-ups, and drop what you cannot see.
    Then look at the same things [from every side](../docs/README.md#from-every-side): add `--around`. A gap found there counts like one found in the photograph.
 3. **Improve.** The goal is a picture that is accurate and also makes you stop and look. The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
@@ -45,6 +45,7 @@ All of these, after at least three rounds:
 
 - The whole is 1 or less off, and so is beauty.
 - A fresh critic finds nothing large.
+- Nothing is cut off, open, blank or missing from any side or just outside the frame.
 - No close-up or walking view looks plainly fake. One is enough to keep the photograph open.
 
 ## Fresh eyes

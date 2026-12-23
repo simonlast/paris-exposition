@@ -60,6 +60,8 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Polish court: only five of its panels are known, from A45681S and A45678S. The other bays stay plain and dark.
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - The Swedish door is shut (A45526). A45691 shows it open on a hall that cannot be seen.
+- Sweden's river side has a pale landing one step above the lawn, with a lamp in the hollow and iron hoops at its foot, measured from the left edge of A45691. How far the landing reaches is inferred (`riverLanding`). The same edge shows the right half of an iron seat with a stepped openwork back before the hall. Its other half, its depth and its legs cannot be seen, so it is left out.
+- The ceiling of the Swedish porch is blue like its wall (A45691).
 - A second mast is missing beside the Swedish pool (A45526).
 - The Dutch hall: which of Roland Holst’s windows hung where, and the floor pattern are inferred. Tapestry and carpets are plain, and Raedecker's head and the bronze St Anne are left out, until a picture shows them clearly. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
 - Provence, inferred: the north side, and the walls beside the fireplace. No plate shows them. Four of the five salons stand empty; A45649S shows the table in the last.

@@ -37,11 +37,13 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec2 q=vec2((along-from)*cut.x,bent.y-row*.145)-.5*size;
   // Worn corners, and joints of about a centimetre that differ from stone to stone.
   vec2 half_=.5*size-.0025-.0035*vec2(own,other);
-  half_.y-=.5*cut.y*(.6+.8*own)+.003*cut.z*other;
+  half_.y-=.5*cut.y*(.35+1.3*own)+.003*cut.z*other;
+  // Where joints are wide, each stone sits a little out of its row (A45561S).
+  q.y+=.55*cut.y*(other-.5);
   // Corners are knocked off, each by its own amount.
   float knock=.004+.009*cut.z+(.022+.008*cut.z)*pow(dice1(stone+sign(q)*.31+7.),2.);
   vec2 corner=abs(q)-half_+knock;
-  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+(.003+.006*cut.z)*(texture(wearMap,at*4.7+own*9.).g-.5);
+  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+(.003+.006*cut.z+.45*cut.y)*(texture(wearMap,at*4.7+own*9.).g-.5);
   float top=smoothstep(.002+.7*px,-.003-.7*px,rim);
   Ground g=hexGround(at*1.3+vec2(own,other)*7.,dx*1.3,dy*1.3,SMOOTH);
   float grain=dot(g.colour,vec3(.33))/.43;
@@ -54,7 +56,7 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   if(cut.z>0.){
     vec2 mid=mix(at,at-q,seen);
     float many=.62*textureGrad(wearMap,mid*vec2(.052,.083)+.21,dx*.052,dy*.083).b+.38*textureGrad(wearMap,mid.yx*vec2(.43,.27)+.6,dx.yx*.43,dy.yx*.27).b;
-    share=.05+.5*smoothstep(.47,.74,many);
+    share=.02+.8*smoothstep(.5,.7,many);
   }
   float still=1.-smoothstep(.35,.8,px);
   vec2 afar=vec2(.5);
@@ -72,7 +74,7 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
     float chance=dice1(stone+87.);
     float worn=mix(share,smoothstep(-.38,.3,share-chance),seen);
     worn=mix(worn,mix(share,afar.y,.9),(1.-seen)*still)*(.7+.3*grain);
-    g.colour=mix(g.colour,vec3(.305,.309,.31),cut.z*worn);
+    g.colour=mix(g.colour,vec3(.283,.287,.288),cut.z*worn);
   }
   // Too far to tell one stone from the next, a street still looks uneven.
   // Two turned samples whose periods don't meet, or the picture's repeat shows as stripes.
@@ -87,6 +89,8 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   // Inside the gate dust has filled many joints level with the stones, whole runs of them.
   float level=cut.z*smoothstep(.28,.58,.6*texture(wearMap,at*.23+.7).b+.4*texture(wearMap,at.yx*.9+.1).b);
   dirt=mix(dirt,vec3(.2,.2,.193),.75*level);
+  // A wide joint is darkest down its middle.
+  dirt*=mix(1.,mix(1.25,.7,smoothstep(.0,.35*cut.y+.002,rim)),step(.01,cut.y)*seen);
   g.colour=mix(g.colour,dirt,(1.-top)*mix(.35,1.,seen)*(1.-.45*level));
   // The head of each stone is a low dome, and no two sit quite level.
   vec2 lean_=vec2(own-.5,other-.5)*.15+q/size*vec2(.17,.24);

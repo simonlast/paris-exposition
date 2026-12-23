@@ -671,8 +671,6 @@ export function postBands(kind: 'west' | 'east') {
   )
 }
 
-// West wall, A45489: red panels over a pale dado, and a tall marble doorcase
-// with four lights above and an eight-sided window.
 // The west wall, from A45488 and A45489: tan render over a pale dado, and in
 // each bay a doorcase of streaked marble under four clear lights, with
 // a deep eight-sided window or a canted doorway with pale leaves.
@@ -696,7 +694,10 @@ const westBox = {
   door: [1.02, y0, 3.42],
 }
 export function westWall(kind: WestKind) {
-  const tan = (x: number, y: number) => mix(0x7a6650, 0x92795f, cloud(x * 1.3, y * 1.1))
+  // Where the sun reaches it, just above the dado, the render gives back 0.6 to 0.8 of the
+  // dado's light (A45488, A45489). It is a pale tan. Only the shade of the roof turns it brown.
+  const tan = (x: number, y: number) =>
+    mix(0xa39686, 0xb4a797, 0.7 * cloud(x * 1.3, y * 1.1) + 0.3 * cloud(x * 5.1 + 7, y * 3.7))
   const dado = (x: number, y: number) => mix(0xe6dece, 0xf3ecdf, cloud(x * 1.5 + 4, y * 1.4))
   const w = (L - third) / 2,
     face = third / 2,
