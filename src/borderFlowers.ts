@@ -276,6 +276,79 @@ export function standardRose(w: Weave) {
   }
 }
 
+// A standard rose in its first summer, 1.05 m: a thin stem on a stake that is hardly thicker, the
+// knob of the graft, and a small open head of upright shoots. No two heads are alike, and some
+// have grown far more than others. The bed behind the Porte d'honneur (pc-esplanade-gate).
+export function youngStandard(w: Weave) {
+  w.limp = true
+  const dark: Rgb = [0.05, 0.085, 0.036],
+    fresh: Rgb = [0.165, 0.215, 0.09],
+    young: Rgb = [0.18, 0.13, 0.07],
+    bark: Rgb = [0.12, 0.14, 0.065]
+  const vigour = 0.55 + 0.15 * (w.seed % 4)
+  w.part(0)
+  const crown = V(w.jit(0.02), 0.77, w.jit(0.02))
+  w.stem([V(0, -0.04, 0), V(0.012, 0.25, -0.008), V(-0.008, 0.55, 0.01), crown], 0.0085, 0.0075, [0.15, 0.125, 0.075], 0.9, 0.05)
+  w.stem([V(0.02, -0.04, 0.012), V(0.018, 0.4, 0.014), V(0.016, 0.8, 0.008)], 0.008, 0.007, [0.21, 0.17, 0.115], 0.9, 0.04)
+  // Raffia round stem and stake.
+  if (w.coarse < 2) for (const h of [0.36, 0.72]) w.stem([V(-0.004, h, 0.018), V(0.024, h + 0.008, 0.022), V(0.028, h + 0.012, -0.004)], 0.004, 0.004, [0.3, 0.25, 0.15], 0.9, 0.05)
+  w.stem([crown.clone().add(V(0, -0.02, 0)), crown.clone().add(V(0, 0.018, 0))], 0.014, 0.012, bark, 0.9, 0.05)
+  const shoots = 6 + (w.seed % 3) * 2
+  for (let k = 0; k < shoots; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.6)
+    const path = shoot(w, crown, bearing(a, 0.9 + 1.7 * w.rnd()), (0.17 + 0.17 * w.rnd()) * (0.6 + 0.6 * vigour), 5, 0.2, 0.05)
+    w.stem(path, 0.0036, 0.0012, bark, 0.8, 0.4)
+    const leaves = Math.round(5 + 5 * vigour)
+    for (let i = 0; i < leaves; i++) {
+      w.part(2, k, i)
+      const t = Math.min(1, 0.22 + (0.8 * (i + 0.6 * w.rnd())) / leaves),
+        b = i * 2.39996 + k + w.jit(0.6)
+      const { p } = along(path, t)
+      const c = mix(mix(dark, fresh, 0.75 * w.rnd() * t + 0.12), young, 0.6 * smooth(5 * t - 4) * w.rnd())
+      roseLeaf(w, [5, k, i], p, b, (0.085 + 0.03 * w.rnd()) * (1.1 - 0.35 * t), c, 0.5 + 0.5 * t)
+    }
+    if (w.rnd() > 0.3 + 0.35 * vigour) continue
+    w.part(3, k)
+    const face = bearing(a, 0.9 + 0.6 * w.rnd()).normalize()
+    const end = path[path.length - 1].clone().addScaledVector(face, 0.012)
+    if (w.coarse < 2) w.stem([path[path.length - 1], end], 0.0017, 0.0024, fresh, 0.8, 0.5)
+    rose(w, end, face, 0.4 + 0.6 * w.rnd(), 1.3)
+  }
+}
+
+// A bush rose of the same planting, cut back in spring: 0.36 m, a handful of canes from one foot,
+// leaves to the ground and a few flowers.
+export function lowRose(w: Weave) {
+  w.limp = true
+  const dark: Rgb = [0.05, 0.084, 0.036],
+    fresh: Rgb = [0.17, 0.22, 0.092],
+    young: Rgb = [0.19, 0.13, 0.07],
+    bark: Rgb = [0.12, 0.14, 0.065]
+  const canes = 5 + (w.seed % 3)
+  for (let k = 0; k < canes; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.6)
+    const foot = V(0.02 * Math.cos(a), -0.01, 0.02 * Math.sin(a))
+    const path = shoot(w, foot, bearing(a, 0.9 + 1.1 * w.rnd()), 0.2 + 0.18 * w.rnd(), 5, 0.22, 0.04)
+    w.stem(path, 0.0042, 0.0013, bark, 0.7, 0.3)
+    for (let i = 0; i < 8; i++) {
+      w.part(2, k, i)
+      const t = Math.min(1, 0.18 + (0.84 * (i + 0.6 * w.rnd())) / 8),
+        b = i * 2.39996 + k + w.jit(0.6)
+      const { p } = along(path, t)
+      const c = mix(mix(dark, fresh, 0.75 * w.rnd() * t + 0.12), young, 0.55 * smooth(5 * t - 4) * w.rnd())
+      roseLeaf(w, [5, k, i], p, b, (0.09 + 0.03 * w.rnd()) * (1.1 - 0.3 * t), c, 0.3 + 0.7 * smooth(p.y / 0.2))
+    }
+    if (w.rnd() > 0.32) continue
+    w.part(3, k)
+    const face = bearing(a, 1 + 0.6 * w.rnd()).normalize()
+    const end = path[path.length - 1].clone().addScaledVector(face, 0.012)
+    if (w.coarse < 2) w.stem([path[path.length - 1], end], 0.0017, 0.0024, fresh, 0.8, 0.5)
+    rose(w, end, face, 0.35 + 0.65 * w.rnd(), 1.35)
+  }
+}
+
 // A young rose tied up a thin stick, 1.05 m: one or two wiry canes that wind
 // round it, leaves from the ankle to the tip, and a flower or two. A45492.
 // `trusses` is how many heads each cane carries near its tip instead, for the

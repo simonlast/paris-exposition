@@ -1,4 +1,5 @@
-import { bush, conifer, cone, grassPlot, hedge, petals, soil, sow } from './gardens.ts'
+import { bush, conifer, cone, grassGround, grassPlot, petals, soil, sow, trodden, turfed } from './gardens.ts'
+import { inset, roseField } from './flowerBeds.ts'
 import { group } from './kit.ts'
 import { avenueLamp, tallLamp } from './honour/street.ts'
 import {
@@ -8,12 +9,13 @@ import {
   farMasts,
   lamps,
   northLawn,
-  ribbonLawn,
-  ribbons,
   rings,
+  roseLawn,
+  roseMiddle,
   shrubbery,
   sideLawn,
   smallLamps,
+  standards,
   westLawn,
   wingBed,
   type Spot,
@@ -27,18 +29,6 @@ const wave = (n: number) => {
 }
 const turf = 0.07
 const flat = () => turf
-// Low clipped edging along an outline.
-function edging(line: Spot[], closed = true) {
-  const n = line.length
-  for (let i = 0; i < (closed ? n : n - 1); i++) {
-    const [a, b] = line[i],
-      [c, d] = line[(i + 1) % n]
-    const long = Math.hypot(c - a, d - b)
-    group((a + c) / 2, 0, (b + d) / 2, (-Math.atan2(c - a, d - b) * 180) / Math.PI, () =>
-      hedge(0, 0, 0.34, long + 0.3, 0.36, 0),
-    )
-  }
-}
 // White bedding plants, close enough to read as a band from the avenue.
 function ribbon(line: Spot[], seed: number) {
   const at: [number, number, number, number, number][] = []
@@ -93,12 +83,17 @@ function bank(line: Spot[], seed: number) {
   soil(plants, 0.9)
 }
 
-// The lawn with its white ribbons, or its mirror image across the avenue.
-export function ribbonPlot(west = false) {
+// The rose bed beside the avenue, or its mirror image across it. The air photograph shows
+// the same outline and white line on both sides; the roses of the western one are inferred.
+export function rosePlot(west = false) {
   const turn = west ? across : (line: Spot[]) => line
-  grassPlot('ribbon-lawn-' + west, turn(ribbonLawn), flat)
-  edging(turn(ribbonLawn))
-  for (const [i, line] of ribbons.entries()) ribbon(turn(line), 31 * i + (west ? 100 : 0))
+  const edge = trodden(turn(roseLawn))
+  const bed = inset(turn(roseLawn), 0.65)
+  grassGround('rose-lawn-' + west, edge, flat)
+  turfed(edge, flat, { bare: [bed] })
+  // The spade left the lawn in the middle standing over the soil.
+  grassPlot('rose-middle-' + west, turn(roseMiddle), () => turf + 0.05)
+  roseField(bed, turn(roseMiddle), turn(standards), turf + 0.004, west ? 41 : 17)
 }
 
 // Lawns, beds and lamps from the palaces to the Champs-Élysées.
@@ -151,7 +146,7 @@ function endOfAvenue() {
 
 export function plaza() {
   endOfAvenue()
-  ribbonPlot()
+  rosePlot()
   grassPlot('petit-north-lawn', northLawn, flat)
   grassPlot('petit-wing-bed', wingBed, flat)
   // Shrubs fill the corner that faces the steps, and one stands at the far end.
