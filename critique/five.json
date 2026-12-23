@@ -404,6 +404,14 @@
         "shape": 3.5,
         "air": 3.0,
         "first": "the blank niche and box planters at the centre"
+      },
+      "A46198": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.5,
+        "shape": 4.0,
+        "air": 3.0,
+        "first": "black cut-out leaves across the top"
       }
     }
   }

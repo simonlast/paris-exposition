@@ -507,6 +507,39 @@ layout 3 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · be
 
 **Next:** Our chestnuts close the sky over the building. In the photograph the whole stepped roofline stands clear against it.
 
+## A46198
+
+**Alpes-Maritimes · Wall with the painted niche** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46198.webp" width="300" alt="Photograph A46198"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 3 · beauty 3
+
+1. A bare black bough with cut-out leaves hangs across roof, wall and painting; the photograph is wholly open there
+2. The carved figure is polished wax with a smeared fruit dish and a bar closing the foot; the photograph has matt, tooled stone, round fruits and a pecked ground, and feet and basin run down onto the sill
+3. The painting in the niche is a blur; the photograph has crisp roses, leaves and fine rays, and side bands of small gold mosaic, not brown planks
+4. The basin is lined with a bold dark checkerboard; the photograph has a thin studded band over irregular pale pieces, and a rounded rim edged with mosaic
+5. The paving is large bare slabs; the photograph has small rough stones deep in grass
+6. The scallops under the eaves are large and spaced with a flat board; in the photograph they are small, dense and overlapping under a wavy edge of tiles
+7. The shrub at the left stands on bare stems over paving, its leaves combed one way
+8. Red posts and an open porch stand bare at the right; the photograph has one dark support covered in creepers with pale railings behind
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | waxy body, smeared fruit dish |
+| 02 | fail | fail | blurred painting, saw-toothed shadows |
+| 03 | fail | fail | bough over the eaves |
+| 04 | fail | fail | dark checkerboard |
+| 05 | fail | fail | black leaf cut-outs |
+| 06 | fail | fail | bare slabs, dotted box plants |
+
+**Next:** A bough hangs across roof, wall and painting. The photograph is open there.
+
 ## A46201
 
 **Czechoslovakia · Garden in September** · matters 3 of 5

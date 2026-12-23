@@ -23881,5 +23881,77 @@
    }
   ],
   "pictures": []
+ },
+ "A46198": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "A bare black bough with cut-out leaves hangs across roof, wall and painting; the photograph is wholly open there",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "A bare black bough with cut-out leaves hangs across roof, wall and painting; the photograph is wholly open there",
+     "The carved figure is polished wax with a smeared fruit dish and a bar closing the foot; the photograph has matt, tooled stone, round fruits and a pecked ground, and feet and basin run down onto the sill",
+     "The painting in the niche is a blur; the photograph has crisp roses, leaves and fine rays, and side bands of small gold mosaic, not brown planks",
+     "The basin is lined with a bold dark checkerboard; the photograph has a thin studded band over irregular pale pieces, and a rounded rim edged with mosaic",
+     "The paving is large bare slabs; the photograph has small rough stones deep in grass",
+     "The scallops under the eaves are large and spaced with a flat board; in the photograph they are small, dense and overlapping under a wavy edge of tiles",
+     "The shrub at the left stands on bare stems over paving, its leaves combed one way",
+     "Red posts and an open porch stand bare at the right; the photograph has one dark support covered in creepers with pale railings behind"
+    ],
+    "holds": "The figure's pose, the urn of grapes, the arch, the tawny wall and the eight-sided pool are the photograph's; sunlit tones are right",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "waxy body, smeared fruit dish"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "blurred painting, saw-toothed shadows"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "bough over the eaves"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "dark checkerboard"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "black leaf cut-outs"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "bare slabs, dotted box plants"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
