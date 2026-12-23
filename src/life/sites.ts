@@ -3,7 +3,7 @@
 // survey.ts, so depth is good to about half a metre within 25 m of the lens.
 // A facing is the walking yaw of somebody sitting down: 0 looks north to the
 // bridge, 90 looks east.
-export type SeatKind = 'slat' | 'folded' | 'iron' | 'arm' | 'stacked'
+export type SeatKind = 'slat' | 'folded' | 'iron' | 'arm' | 'stacked' | 'cane' | 'fan' | 'blue' | 'straw'
 export type Seat = [x: number, z: number, facing: number, kind?: SeatKind]
 
 // Several chairs drawn up side by side, from the first to the last.
@@ -30,12 +30,16 @@ export const seats: Seat[] = [
   // A45514. Two by the kerb of Vacherot's garden.
   [-23.42, 333.7, 237, 'folded'],
   [-23.95, 333.2, 228, 'folded'],
-  // A45626S. Along the shrubs before the Halte-relais.
-  [-151.2, -150.16, 252],
-  [-150.6, -149.75, 262],
-  [-150.1, -149.0, 240],
-  [-149.6, -148.5, 256],
-  [-149.1, -147.8, 248],
+  // A45626S. Left about on both sides of the walk to the Halte-relais, by their feet.
+  [-147.45, -151.55, 262],
+  [-146.4, -150.55, 250],
+  [-145.85, -150.95, 256],
+  [-145.45, -150.25, 247],
+  [-144.75, -150.9, 262],
+  [-154.45, -147.25, 118, 'arm'],
+  [-153.62, -147.75, 96],
+  [-152.76, -147.43, 104],
+  [-154.3, -146.35, 108],
   // A45504S. On the gravel south of the museum of Süe et Mare: two files of
   // stacked chairs, and a few left about the tables.
   ...file([-13.0, 457.6], [-12.72, 456.8], 7, 338),
@@ -251,27 +255,21 @@ export const seats: Seat[] = [
 // tables with slatted chairs. Their number is read along the kerb, and the
 // depth of the second file is a guess. They stand before the café of Ringuet and keep
 // clear of the avenue's trees.
-export const tables = Array.from({ length: 10 }, (_, i) => {
+export type Table = { x: number; z: number; turn?: number; kind?: 'crossed' | 'laid' | 'pair' }
+export const tables: Table[] = Array.from({ length: 10 }, (_, i) => {
   const [x, z] = [[0.9, 3, 5.2, 8.2, 10.5][i % 5] + 0.12 * Math.sin(i * 5.1), [6, 7.9][Math.floor(i / 5)] + 0.1 * Math.sin(i * 3.3)]
   // Along the south wall of the café, whose frame leans 6.7 degrees.
   return { x: 123.33 + 0.9932 * x + 0.1167 * z, z: -138.62 - 0.1167 * x + 0.9932 * z }
 })
 // A45504S, by the museum of Süe et Mare.
 tables.push({ x: -16.1, z: 456 }, { x: -17.05, z: 443.2 }, { x: -13.2, z: 444 })
-// Cnum plate II-51. Two files of tables under the balcony of the
-// Halte-relais, from the stair to the far end, set out by floor rays.
-for (let i = 0; i < 13; i++) {
-  const u = 7 + (i % 7) * 1.75 + (i > 6 ? 0.8 : 0) + 0.2 * Math.sin(i * 4.3),
-    v = (i > 6 ? 4.2 : 1.6) + 0.25 * Math.sin(i * 2.9)
-  tables.push({ x: -158.83 + 0.6997 * u + 0.7145 * v, z: -171 - 0.7145 * u + 0.6997 * v })
-}
-// Six more in the shade of the overhang at its back, seen from the terrace of
-// L'Esprit Nouveau.
-for (let i = 0; i < 6; i++) {
-  const u = 13.35 - i * 1.7,
-    v = -8.86 - 0.9 * (i % 2)
-  tables.push({ x: -158.83 + 0.6997 * u + 0.7145 * v, z: -171 - 0.7145 * u + 0.6997 * v })
-}
+// Six in the shade of the overhang at the back of the Halte-relais, seen from the
+// terrace of L'Esprit Nouveau.
+const halte = (u: number, v: number) => ({
+  x: -158.83 + 0.6997 * u + 0.7145 * v,
+  z: -171 - 0.7145 * u + 0.6997 * v,
+})
+for (let i = 0; i < 6; i++) tables.push(halte(13.35 - i * 1.7, -8.86 - 0.9 * (i % 2)))
 for (const [i, { x, z }] of tables.entries())
   for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
     const a = i * 1.1 + k * 2.15,
@@ -283,6 +281,36 @@ for (const [i, { x, z }] of tables.entries())
       clear = Math.abs(back + 171.88) < 0.3 ? -171.56 : back
     seats.push([x + c * r, clear, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
   }
+
+// The café terrace of the Halte-relais, from the stair to the far end. The feet of the
+// chairs in A45625S to A45627S and in Cnum plate II-51 fall on the same two files, one
+// under the edge of the balcony and one in its shade. Bearings are from the long front.
+const sitter = (u: number, v: number, way: number, kind: SeatKind) => {
+  const { x, z } = halte(u, v)
+  seats.push([x, z, 44.4 + way, kind])
+}
+for (const [file, v] of [2.45, 0.95].entries())
+  for (let i = 0; i < 8 - file; i++) {
+    const u = 2.95 + 1.6 * i + 0.8 * file + 0.09 * Math.sin(i * 5.3 + file),
+      out = v + 0.13 * Math.sin(i * 3.7 + file)
+    tables.push({ ...halte(u, out), turn: 44.4 - 90 + 5 * Math.sin(i * 2.9), kind: 'crossed' })
+    // Two face each other across the table. Some have a third with its back to the lawn.
+    const fan = (i * 3 + file) % 4 === 1
+    sitter(u - 0.5, out + 0.05, 8 * Math.sin(i * 7.1), fan ? 'fan' : 'cane')
+    sitter(u + 0.5, out - 0.06, 180 + 10 * Math.sin(i * 4.7 + 1), (i + file) % 4 === 2 ? 'fan' : 'cane')
+    if (file === 0 && i % 3 === 1) sitter(u + 0.05, out + 0.62, -90 + 9 * Math.sin(i), 'cane')
+    if (file === 1 && i % 2) sitter(u - 0.05, out - 0.5, 90 + 7 * Math.sin(i), 'cane')
+  }
+// Two laid tables at the foot of the stair, with a chair or two.
+tables.push({ ...halte(-0.62, 4.05), turn: 52, kind: 'pair' }, { ...halte(-1.95, 3.75), turn: 40, kind: 'laid' })
+sitter(0.25, 4.35, 190, 'cane')
+sitter(-2.3, 4.6, -75, 'cane')
+// In the shade under the terrace: a cloth at the corner, then a file of wicker.
+tables.push({ ...halte(-1.5, -1.9), turn: 30, kind: 'laid' }, { ...halte(-2.3, -2.95), turn: 48, kind: 'laid' })
+sitter(-2.35, -1.75, 12, 'straw')
+sitter(-3.05, -3.1, 8, 'straw')
+for (let i = 0; i < 4; i++) sitter(-3.5 + 0.1 * Math.sin(i * 4), -4.3 - 0.85 * i, 12 + 9 * Math.sin(i * 3), 'blue')
+sitter(-1.6, -3.2, 172, 'blue')
 
 // A45691. Green city benches on the far footway, facing the basin.
 // The last has its end in A45591S.

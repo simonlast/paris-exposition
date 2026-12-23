@@ -7,6 +7,7 @@ import { beam, placement, relief } from '../kit.ts'
 import { eastern, turf } from '../lambertSites.ts'
 import { groundHeight } from '../model.ts'
 import { foldedChair, ironChair, slatChair } from './chairs.ts'
+import { caneChair, crossedTable, laidTable, wickerChair } from './bentwood.ts'
 import { cafeTable, parkBench } from './seating.ts'
 import { noticeBoard, signpost } from './signs.ts'
 import {
@@ -33,9 +34,14 @@ const forms = {
   iron: (seed: number) => ironChair(false, seed),
   arm: (seed: number) => ironChair(true, seed),
   stacked: stackedChair,
+  cane: (seed: number) => caneChair(false, seed),
+  fan: (seed: number) => caneChair(true, seed),
+  blue: () => wickerChair(true),
+  straw: () => wickerChair(false),
 }
+const laid = { crossed: crossedTable, laid: () => laidTable(1), pair: () => laidTable(3) }
 // Three slatted chairs with their own boards, stains and rust stand in turn.
-const makes = { slat: 3, folded: 2, iron: 2, arm: 1, stacked: 3 }
+const makes = { slat: 3, folded: 2, iron: 2, arm: 1, stacked: 3, cane: 2, fan: 1, blue: 1, straw: 1 }
 // Weathering differs from chair to chair.
 const wear = [0xffffff, 0xe9e2d6, 0xf4e6d0, 0xd9d2c6, 0xfff2dc, 0xcfc6b8, 0xefe9e2]
 const spot = new T.Vector3()
@@ -105,8 +111,9 @@ export function life() {
       facing - 180,
     )
   for (const { x, z, turn } of bellLamps) tallLamp(x, z, groundHeight(x, z), turn)
-  for (const { x, z } of tables)
-    relief('life-table', cafeTable, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, x * 70)
+  for (const { x, z, turn = 0, kind } of tables)
+    if (kind) relief('life-table-' + kind, laid[kind], x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, turn)
+    else relief('life-table', cafeTable, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, x * 70)
   for (const { x, z, facing } of benches)
     relief('life-park-bench', parkBench, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
   for (const { x, z, facing } of boards)
