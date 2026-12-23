@@ -91,6 +91,8 @@ vec3 blueing(float metres){
 // The veil over ground seen from above is mostly skylight: bluer and dimmer
 // than the bank of haze along the horizon.
 uniform float skyHeld;
+// How many times thicker the air of a photograph is than that of the walk.
+uniform float smoke;
 vec3 veilLight(vec3 d){
   float down=smoothstep(.02,.45,-d.y)*smoothstep(12.,130.,cameraPosition.y);
   return skyHeld*horizonLight(d)*mix(vec3(1.),vec3(.66,.74,.86),down);
@@ -116,7 +118,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float hazy=metres-90.*(1.-exp(-metres/90.));
   float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float risen=aloft();
-  depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen);
+  depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen)*smoke;
   vec3 transmission=exp(-depth*blueing(metres))*(1.-.6*smoothstep(760.,1510.,metres)*low*(1.-risen));
   // Attenuation through air is unchanged. Only the light scattered into
   // the eye falls in the shadow. The diffuse share rises in cloud.
@@ -143,8 +145,9 @@ vec3 throughAir(vec3 radiance,vec3 offset){
 export function airLight() {
   const solarDirection = { value: new T.Vector3() },
     cloudCover = { value: 0 },
-    skyHeld = { value: 1 }
-  const uniforms = { solarDirection, cloudCover, skyHeld }
+    skyHeld = { value: 1 },
+    smoke = { value: 1 }
+  const uniforms = { solarDirection, cloudCover, skyHeld, smoke }
   // Open sky and bounce strength relative to the baked walk, a spare
   // channel, then the share of the traced field.
   const indirectScale = { value: new T.Vector4(1, 1, 0, 1) }

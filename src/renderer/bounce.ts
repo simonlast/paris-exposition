@@ -57,10 +57,21 @@ const fronts: Record<string, [number, number]> = {
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
+  // From the glass to a foot behind it. Reveals and frames belong to the street.
+  'Eastern shops of the bridge': [2.2, 2.58],
+  'Western shops of the bridge': [2.2, 2.58],
 }
+const airy = ['Eastern covered walk', 'Passage of Tunisia', 'Porch of Algeria', 'Porch of West Africa']
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
+// Rooms measured to the very face of their walls, which then lay half inside. Metres added all round.
+const wider: Record<string, number> = {
+  'Dining room of the Collectionneur': 0.05,
+  'Study of the Collectionneur': 0.05,
+  'Bedroom of the Collectionneur': 0.05,
+  'Bathroom of the Collectionneur': 0.05,
+}
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
   // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
@@ -142,7 +153,8 @@ const boxes = grid.rooms.map((r) => {
   first += r.slices
   const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
   const reach = Math.hypot(r.size[0], r.size[2]) / 2
-  const box = `abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}`
+  const more = wider[r.name] ?? 0
+  const box = `abs(d.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2 + more).toFixed(4)}&&d.y>-.3&&d.y<${(r.size[1] + more).toFixed(4)}`
   return {
     x: r.at[0],
     z: r.at[2],
@@ -164,7 +176,7 @@ const boxes = grid.rooms.map((r) => {
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
       ${fronts[r.name] ? `street=smoothstep(${fronts[r.name].map((v) => v.toFixed(2)).join(',')},d.z);` : ''}
       edge=mix(1.,edge,street);
-      roomAir=1.-street;
+      roomAir=1.-street;${airy.includes(r.name) ? '\n      airy=1.;' : ''}
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
     }}
   }`,
@@ -265,15 +277,21 @@ export const bounceLight = `
 // granted. Some of the blue of the sky goes, and most of the green.
 // Haze scatters the light of the sun itself, so a veiled sky is nearly as warm as the
 // sun and not blue. indirectScale.z says how veiled it is.
+// Measured in A45557S, shade beside a sunlit road is bluer than the light of the sun by
+// a third, so most of the blue stays.
 vec3 plainSky(vec3 c){
   float grey=dot(c,vec3(.2126,.7152,.0722));
-  return mix(mix(c,vec3(grey),.4),grey*vec3(1.07,1.,.9),indirectScale.z);
+  return mix(mix(c,vec3(grey),.15),grey*vec3(1.05,1.,.94),.6*indirectScale.z);
 }
+// 1 in a covered walk or a porch, whose air is that of the street.
+float airy=0.;
 vec3 plainBounce(vec3 c){
-  float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
-  // Out of doors half of its warmth goes as well. As traced, its red is 1.65 times its
-  // blue, and pale walls in shade came out browner than the same walls in the sun.
-  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),max(.75*tinge,.5*(1.-roomAir)));
+  float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.), outside=max(1.-roomAir,airy);
+  // Out of doors most of its warmth goes as well. As traced, its red is 1.65 times its
+  // blue, and pale walls in shade came out browner than the same walls in the sun. Under
+  // a roof the light of the sky is part of it, and it is hardly warm at all.
+  vec3 pale=mix(vec3(1.07,.99,.89),vec3(1.02,1.,.96),airy);
+  return mix(c,dot(c,vec3(.2126,.7152,.0722))*pale,max(.75*tinge,.75*outside));
 }
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
