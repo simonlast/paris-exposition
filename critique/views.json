@@ -26145,5 +26145,75 @@
    }
   ],
   "pictures": []
+ },
+ "A47657S": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The great vessel in the middle is a blank tan drum. The plate shows carved figures all round it",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The great vessel in the middle is a blank tan drum. The plate shows carved figures all round it",
+     "The crowns cover the cornice, the arms of Paris and both vases. The plate opens a wide window onto the front",
+     "The figure reliefs on both wings are missing: an empty wall at the left, an empty frame at the right",
+     "The fountain is one flat grey. The plate has bright faces that stand forward at angles, a stained basin and a low curb",
+     "The scrolls of the vases are smooth flowers on ribbed hoses, and the tiles too clean",
+     "The bark is a stretched streak, and one pale trunk stands where the plate has two dark ones"
+    ],
+    "holds": "The stepped door, the vases against white stone, the fountain, the chairs and the dappled light",
+    "close": [
+     {
+      "name": "Marble field with the arms of Paris",
+      "real": false,
+      "true": false,
+      "worst": "leaves bury half the panel, and the arms are a thin outline"
+     },
+     {
+      "name": "Stepped door frame",
+      "real": false,
+      "true": false,
+      "worst": "a blank drum before the door"
+     },
+     {
+      "name": "Left stoneware vase",
+      "real": false,
+      "true": false,
+      "worst": "a plastic flower on a ribbed hose"
+     },
+     {
+      "name": "Gilt vase and fountain",
+      "real": false,
+      "true": false,
+      "worst": "a blank vessel and a flat grey pedestal"
+     },
+     {
+      "name": "Right vase and chestnuts",
+      "real": false,
+      "true": false,
+      "worst": "one pale trunk instead of two dark ones"
+     },
+     {
+      "name": "Hedges, chairs and ground",
+      "real": false,
+      "true": false,
+      "worst": "identical chairs with straight legs on even grey noise"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

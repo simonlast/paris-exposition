@@ -2094,6 +2094,37 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The bricks are large, smooth and pale. The photograph has small, rough, dark brown courses.
 
+## A47657S
+
+**Ville de Paris · portal and fountain** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47657S.webp" width="300" alt="Photograph A47657S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The great vessel in the middle is a blank tan drum. The plate shows carved figures all round it
+2. The crowns cover the cornice, the arms of Paris and both vases. The plate opens a wide window onto the front
+3. The figure reliefs on both wings are missing: an empty wall at the left, an empty frame at the right
+4. The fountain is one flat grey. The plate has bright faces that stand forward at angles, a stained basin and a low curb
+5. The scrolls of the vases are smooth flowers on ribbed hoses, and the tiles too clean
+6. The bark is a stretched streak, and one pale trunk stands where the plate has two dark ones
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Marble field with the arms of Paris | fail | fail | leaves bury half the panel, and the arms are a thin outline |
+| Stepped door frame | fail | fail | a blank drum before the door |
+| Left stoneware vase | fail | fail | a plastic flower on a ribbed hose |
+| Gilt vase and fountain | fail | fail | a blank vessel and a flat grey pedestal |
+| Right vase and chestnuts | fail | fail | one pale trunk instead of two dark ones |
+| Hedges, chairs and ground | fail | fail | identical chairs with straight legs on even grey noise |
+
+**Next:** The carved figures: round the great vessel in the middle, and on both wings.
+
 ## A47965S
 
 **French gallery · Decorators’ court** · matters 3 of 5

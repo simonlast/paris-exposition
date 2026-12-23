@@ -940,6 +940,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "the flat grey, evenly pimpled wall"
+      },
+      "A47657S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "the blank vessel in the centre"
       }
     }
   }
