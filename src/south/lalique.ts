@@ -31,7 +31,7 @@ const rings = [
 ]
 const tiers = rings.length - 1
 // Out to the corners. The shaft hollows a little on its way up.
-const radius = (y: number) => 0.54 + 0.57 * Math.max(0, (rings[tiers] - y) / 12.56) ** 1.12
+const radius = (y: number) => 0.485 + 0.63 * Math.max(0, (rings[tiers] - y) / 12.56) ** 1.12
 
 // The outer skin of a field that stands round the y axis, seen from the front
 // and both sides; its back leans on the shaft. Normals come from the field, so
@@ -68,7 +68,7 @@ function turned(f: Field, low: number, high: number) {
       n.push(u / l, v / l, w / l)
       const open = Math.max(0, Math.min(1, f(x + u * o, y + v * o, z + w * o) / 0.028))
       // Frosted glass is brightest where it is thin.
-      tone.setHex(mix(0x84958f, 0xf2f5f0, open * Math.min(1, 0.6 + 3 * Math.abs(x) + 0.12 * y)))
+      tone.setHex(mix(0xa0a299, 0xc9cabf, open * Math.min(1, 0.6 + 3 * Math.abs(x) + 0.12 * y)))
       c.push(255 * tone.r, 255 * tone.g, 255 * tone.b, 255)
       if (!i || !j) continue
       const q = p.length / 3 - 1,
@@ -208,8 +208,8 @@ function pane() {
     (u, v) => [u - 0.5, v, Math.abs(u - 0.5) < 0.27 ? 0.004 * Math.cos((u - 0.5) * 140) : -0.012],
     (x, y) =>
       Math.abs(x) < 0.27
-        ? mix(0x6b7671, 0x9aa49d, 0.35 + 0.3 * Math.cos(x * 9) + 0.25 * y)
-        : mix(0xa8b4b0, 0xd2dad5, Math.abs(x) * 2),
+        ? mix(0x7f837c, 0xa9aaa0, 0.35 + 0.3 * Math.cos(x * 9) + 0.25 * y)
+        : mix(0xb0b2a9, 0xd2d3c8, Math.abs(x) * 2),
   )
   g.name = 'glazed fountain pane'
   return g
@@ -277,7 +277,7 @@ function quarter() {
   const wave = (l: number, y: number, h: number) => {
     if (y > h - 0.05) return 0xd8d3c4
     const g = cell(Math.floor(l * 26), Math.floor(y * 26))
-    return [0x59656b, 0x66727a, 0x6d7877, 0x525f69, 0x7a837f, 0x5f6b66][Math.floor(g * 6)]
+    return [0x8a9294, 0x979fa2, 0x9da3a0, 0x848c91, 0xabafa8, 0x909893][Math.floor(g * 6)]
   }
   const crest: [number, number][] = [
     [0, 0.1],
@@ -532,12 +532,13 @@ function standing() {
     const r = radius(y)
     for (let k = 0; k < 8; k++)
       group(0, y, 0, k * 45, () => {
+        if (i === tiers) return
         relief('lalique-rail', rail, 0, -0.07, r * inner - 0.01, r * side + 0.05, 1, 1, 0xffffff)
         group(0, 0, 0, 22.5, () => {
           const s = 0.75 + 0.35 * r
           relief('lalique-scroll', scroll, 0, -0.07, r - 0.02, s, s, s, 0xffffff)
         })
-        if (i === tiers) return
+        if (i === tiers - 1) return
         // Each tier stands straight and steps in at the rail above.
         const high = rings[i + 1] - y,
           R = radius(rings[i + 1]) * 0.35 + r * 0.65,
@@ -546,8 +547,6 @@ function standing() {
         relief('lalique-pane', pane, 0, 0.05, deep, wide, high - 0.1, 1, 0xffffff)
         for (const s of [-1, 1])
           box(s * 0.27 * wide, 0.05, deep + 0.012, 0.022, high - 0.1, 0.03, 0xd9ddd4)
-        // The tier below the lantern is plain.
-        if (i === tiers - 1) return
         const gift = gifts[(i * 3) % 4],
           size = high - 0.14
         group(0, 0, 0, 22.5, () =>
@@ -556,7 +555,7 @@ function standing() {
             () => caryatid(gift),
             0,
             0.06,
-            R - 0.075 * size,
+            R - 0.1 * size,
             size,
             size,
             size,
@@ -565,27 +564,29 @@ function standing() {
         )
       })
   }
-  // A ribbed ogive with one seam under its tip.
+  // Above the last rail the shaft closes in a ribbed ogive, with one seam a little
+  // below its middle. A45486 and the postcard both show it.
   const cap: [number, number][] = [
     [1, 0],
-    [1, 0.06],
-    [0.97, 0.2],
-    [0.9, 0.42],
-    [0.79, 0.64],
-    [0.72, 0.74],
-    [0.75, 0.76],
-    [0.7, 0.79],
-    [0.55, 0.9],
-    [0.3, 0.975],
+    [0.99, 0.1],
+    [0.95, 0.28],
+    [0.88, 0.44],
+    [0.91, 0.45],
+    [0.91, 0.485],
+    [0.86, 0.495],
+    [0.77, 0.65],
+    [0.63, 0.79],
+    [0.45, 0.9],
+    [0.24, 0.975],
     [0, 1],
   ]
-  const base = rings[tiers] + 0.06,
+  const base = rings[tiers - 1] + 0.06,
     tall = fountain.height - base,
-    r = radius(rings[tiers]) * 0.93
+    r = radius(rings[tiers - 1]) * 0.95
   relief(
     'lalique-cap',
     () => {
-      const g = prism(cap, 8, 0xd6ddd7, Math.PI / 8)
+      const g = prism(cap, 8, 0xa6a89f, Math.PI / 8)
       g.name = 'glazed cap'
       return g
     },
@@ -604,7 +605,7 @@ function standing() {
         'lalique-rib',
         () =>
           fuse(
-            ...cap.slice(1, 9).map(([q, v], i, all) => {
+            ...cap.slice(0, 11).map(([q, v], i, all) => {
               const [Q, V] = all[Math.min(i + 1, all.length - 1)]
               return sheet(
                 1,

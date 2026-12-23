@@ -28,8 +28,8 @@ const file = (a: [number, number], b: [number, number], n: number, facing: numbe
 
 export const seats: Seat[] = [
   // A45514. Two by the kerb of Vacherot's garden.
-  [-23.42, 333.7, 237, 'folded'],
-  [-23.95, 333.2, 228, 'folded'],
+  [-24.17, 333.55, 237, 'folded'],
+  [-24.7, 333.05, 228, 'folded'],
   // A45626S. Left about on both sides of the walk to the Halte-relais, by their feet.
   [-147.62, -151.95, 222, 'ochre'],
   [-146.95, -151.9, 231, 'ochre'],
@@ -70,9 +70,11 @@ export const seats: Seat[] = [
   [-14.05, 395.6, 351, 'iron'],
   [-13.55, 395.7, 6, 'iron'],
   [-13.05, 395.55, 357, 'iron'],
-  // A45522S. Nine at the edge of the grass before Mulhouse, backs to the bed.
-  ...row([-11.6, 376.9], [-11.5, 374.5], 5, 92),
-  ...row([-11.55, 373.1], [-11.5, 371.3], 4, 88),
+  // A45522S. Nine on the sand between the kerb and the grass before Mulhouse, backs to the bed.
+  ...row([-11.55, 376.1], [-11.35, 373.7], 5, 92),
+  ...row([-11.35, 372.1], [-11.15, 370.5], 4, 88),
+  // And one by itself where the way goes up to the house.
+  [-12.5, 366, 268],
   // By L'Esprit Nouveau, in the garden view of the Fondation Le Corbusier: one
   // at the edge of the walk, two face to face past the shrubs at the far corner.
   [-151.05, -203.5, 205],
@@ -234,7 +236,7 @@ export const seats: Seat[] = [
   [-58.24, 275.7, 268],
   // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
   // the paving below, which A47058S and A46722S show clear.
-  [-28.2, 326.9, 176],
+  [-27.6, 327.5, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
   [155.5, -95.8, 84, 'arm'],
   [152.2, -96.05, 98, 'arm'],
@@ -366,10 +368,11 @@ export const bellLamps = [{ x: 47.65, z: 140.07, turn: 30 }]
 export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 
 // A45525. White timber stand beyond the Italian pavilion, seen across the
-// avenue. A45534 looks past Britain at a darker one under the chestnuts.
+// avenue. A45534 looks past Britain at a darker one under the chestnuts, whose
+// width and SOUVENIRS board are in A47918S and A47919S.
 export const kiosks = [
   { x: -33.43, z: -135.95, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
-  { x: -44.1, z: -104.8, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
+  { x: -44.1, z: -103.9, facing: 92, w: 3.5, d: 2.1, h: 3.5, dark: true },
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.

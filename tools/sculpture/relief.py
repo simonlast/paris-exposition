@@ -23,7 +23,9 @@ def facing(img):
     from PIL import Image
     pipe = MarigoldNormalsPipeline.from_pretrained('prs-eth/marigold-normals-v1-1', use_safetensors=True)
     pipe.set_progress_bar_config(disable=True)
-    with torch.autocast('cpu', torch.bfloat16):
+    # Without bfloat16 in the processor, float32 is more than ten times faster.
+    small = os.path.exists('/proc/cpuinfo') and 'avx512_bf16' in open('/proc/cpuinfo').read()
+    with torch.autocast('cpu', torch.bfloat16, enabled=small):
         n = pipe(Image.fromarray(img[..., ::-1].copy()), num_inference_steps=4, processing_resolution=1024,
                  generator=torch.Generator().manual_seed(1)).prediction[0]
     return cv2.resize(np.asarray(n).astype(np.float32), img.shape[1::-1])

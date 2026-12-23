@@ -5,7 +5,7 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 ## Settled
 
 - Dry roads were pale dust, about as bright as the walls beside them (A47154, A45534, A45486, A45494, A47967S). A45525, A47136S and A47957S were taken in the wet.
-- Everything is dry, as if it had not rained for days (Simon, 22 December). No damp, puddles or shine on any paving, even where a plate was taken in the wet or after the hose.
+- Everything is dry, as if it had not rained for days (Simon, 22 December). No damp, puddles or shine on any paving, even where a plate was taken in the wet or after the hose. Simon again on 23 December, on the ground before Belgium: nothing wet "other than ie. fountains or the river, that's a rule". Look towards the sun at a low angle before you hand over, because that is where a road starts to shine.
 - Both Lambert lawns have double kerbs at z 159 to 186, the eastern one from x 10.8 to 37.65. The Clichy court is paved over x 29 to 52, z 143 to 206.
 - Ground is one even, dusty surface from the bridge to the pavilions north and south (aerial of 24 May 1925, A46151S, A45525, A46138S). Real edges are kerbs and lamp islands only. Do not add bands of setts, gutters or gravel margins without a photograph. Loose grit is right on the arcade path (A45594S) and under the Japanese house (A46323).
 - No visible repeats from the air (Simon, 22 December). Look down from 60, 120 and 300 m before handing over. Mix two layers of unlike size and direction, and give marks a real cause: wheels, worn edges, patches.

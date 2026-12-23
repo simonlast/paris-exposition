@@ -41,4 +41,5 @@ export const credit = (s: Source) =>
     terms[s.licence] ? link(terms[s.licence], s.licence) : escape(s.licence),
   ]
     .filter(Boolean)
-    .join(' · ')
+    // No line begins with a dot.
+    .join('\u00a0· ')
