@@ -10,7 +10,7 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
@@ -306,9 +306,12 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
-// Casts with name-tone.webp: Janniot's from the photograph's own light and shade
-// (tools/sculpture/plate.py), the others from years outdoors (plate/patina.py).
+// Casts with name-tone.webp: Janniot's and Bernard's from the photograph's own light and
+// shade (tools/sculpture/plate.py, tools/bernard), the others from years outdoors (plate/patina.py).
 export const toned = new Set<string>([
+  'bernard-left',
+  'bernard-middle',
+  'bernard-right',
   'janniot-goujon',
   'nympheas-girl',
   'dejean-accueil',
@@ -384,7 +387,28 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   scale: 1.08,
   reach: 30,
 }))
+// Joseph Bernard's dance in the court of the French gallery. The State bought it for this
+// court and records it there in two parts, so both fronts carry it.
+const dancers = ([
+  [bernard.north, 0],
+  [bernard.south, 180],
+] as const).flatMap(([z, facing]) =>
+  bernardPanels.at.map(({ cast, x }): Site => {
+    const s = facing ? -1 : 1
+    return {
+      name: 'French gallery · Bernard, La Danse',
+      cast,
+      stuff: 'limestone',
+      x: bernard.middle + s * x,
+      y: bernardPanels.foot,
+      z: z - s * (bernardPanels.sunk - 0.004),
+      facing,
+      reach: 45,
+    }
+  }),
+)
 const placed: Site[] = [
+  ...dancers,
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.

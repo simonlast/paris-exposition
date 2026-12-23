@@ -73,6 +73,10 @@ plate, and the sharpened plate's own tone is laid over the stone.
 3. Look at `out/panel-flat.png`: the quad must be right, and no invented marks
    may have crept in. Compare it with the plate, because the sharpener guesses.
    `out/panel-check.png` shows the heights alone under a raking lamp.
+   If it looks flat, give Marigold the photograph at its raw tones and about 704
+   pixels: evened tones, a blur or a white border read as a flat print. A group it
+   never understands can be traced, lit, multiplied with the photograph and read
+   again beside a piece it does (`tools/bernard/nantes.py`).
 4. Pack it: `python tools/sculpture/panel.py out/panel.npz public/sculpture/name`.
    One photograph fixes the shape of the relief but not its full projection.
    Set `--depth` from an oblique view or the length of a cast shadow, and write

@@ -71,6 +71,18 @@ export const bernard = {
   axis: 450.6,
   rows: [-47.84, -52, -57.2, -61.3],
 }
+// Bernard's three sunk panels on a front, from A46160: metres right of the door's axis,
+// width, foot, top and how far they lie behind the wall. The casts are in sculptureSites.ts.
+export const bernardPanels = {
+  at: [
+    { cast: 'bernard-left', x: -5.215, wide: 4.57 },
+    { cast: 'bernard-middle', x: 0, wide: 4.8 },
+    { cast: 'bernard-right', x: 5.215, wide: 4.57 },
+  ],
+  foot: 5.46,
+  top: 7.56,
+  sunk: 0.1,
+}
 // The first eastern court. A46158S gives the fronts, the western fence and the first
 // four piers of each row; the air photograph of 24 May agrees with them to 0.15 m and
 // shows that the eastern half mirrors the western.
