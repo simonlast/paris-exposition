@@ -32,7 +32,7 @@ const server = await createServer({
   plugins: [
     {
       name: 'shade',
-      configureServer: ({ middlewares }) =>
+      configureServer({ middlewares }) {
         middlewares.use('/shade', (request, response) => {
           const parts = []
           request.on('data', (part) => parts.push(part))
@@ -42,7 +42,8 @@ const server = await createServer({
               (error) => ((response.statusCode = 500), response.end(error.message)),
             ),
           )
-        }),
+        })
+      },
     },
   ],
 })
