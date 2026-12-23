@@ -3212,7 +3212,20 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 5. The caps of the lamps flare like bells. The plate has a globe on a straight drum
 6. The panels in the fence posts look like cobbles, and the shop fronts repeat one bay
 
-**Next:** The hands of the seated man at the right and the faces of the pair behind him are hard to read.
+**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2
+
+1. The ceiling of the gallery is a dead, cold grey above a sunlit floor, with almost no warm light thrown up. Release 34 had it
+2. The floor is a patchwork of grey tones, where the photograph is one pale, sunny ground
+3. The dancers are still waxy, and the eave hides the heads of the right panel
+4. The marble of the posts has blurred veins
+5. The ornament on the lamps is too faint, and the small tablets are smeared
+6. The shop fronts are flat brown and white panels without the veined marble
+7. The hedge is open and spiky, where the photograph has a dense, clipped one
+8. A loose shrub stands where the photograph has a tall cone and a round bush
+
+**Next:** The ceiling of the gallery is a cold grey above a sunlit floor. In 34 warm light was thrown up to it.
 
 ## A46172S
 
