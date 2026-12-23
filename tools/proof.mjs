@@ -110,6 +110,15 @@ if (bench || option('photos')) {
   stills = bench ? [...places, ...surprises(comparisonViews, sides.new.sha)] : []
   stills = [...stills.filter(({ name }) => !only || only.includes(name)), ...photos]
 }
+// Places of one's own: name:x,z,height,yaw and maybe pitch, parted by semicolons.
+if (option('at'))
+  stills = option('at')
+    .split(';')
+    .map((text) => {
+      const [name, list] = text.split(':'),
+        [x, z, y, yaw, pitch = 0] = list.split(',').map(Number)
+      return { name, view: { x, z, y, yaw, pitch } }
+    })
 
 const launch = () =>
   chromium.launch({
@@ -753,7 +762,7 @@ async function scale() {
 // Two ways to draw the same frame that should look alike. No slow reference, so it is
 // quick, and every picture says something about the way it was drawn.
 async function twins() {
-  const views = option('photos') || bench ? stills : wanted(stills)
+  const views = option('at') || option('photos') || bench ? stills : wanted(stills)
   for (const side of [sides.old, sides.new]) {
     if (side.side === 'old' && args.includes('--keep')) {
       if (views.every(({ name }) => existsSync(join(out, `old-${name}.png`)))) continue
