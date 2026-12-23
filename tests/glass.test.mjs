@@ -125,3 +125,31 @@ test('Bent glass is refused, because a flat mirror would show it wrong', () => {
   scene.add(mesh)
   assert.throws(() => shopWindows(scene, glass, new T.Texture(), new T.Color()), /Bent glass/)
 })
+
+test('Windows long out of sight give their pictures back, and draw again when seen', () => {
+  // A long row of fronts, each on a line of its own, looked at one after another.
+  const count = 40
+  const { scene, sheets } = street(
+    ...Array.from({ length: count }, (_, i) => [40 * i, 2, -3 - 2 * i, 6, 4, 0]),
+  )
+  const mirrors = windowMirrors(sheets)
+  const renderer = recorder()
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  const visit = (i) => {
+    eye.position.set(40 * i, 1.6, 2 - 2 * i)
+    const frustum = look(eye, [40 * i, 2, -3 - 2 * i])
+    mirrors({ renderer, scene, eye, frustum, light: 'noon', still: true })
+  }
+  const front = (i) => sheets.find((s) => Math.abs(s.offset - (-3 - 2 * i)) < 1e-6)
+  for (let i = 0; i < count; i++) {
+    visit(i)
+    assert.ok(front(i).target, 'front ' + i + ' has its picture')
+    const kept = sheets.filter((s) => s.target && s !== front(i))
+    const pixels = kept.reduce((sum, s) => sum + s.target.width * s.target.height, 0)
+    assert.ok(pixels <= 4e6, pixels + ' pixels kept after front ' + i)
+  }
+  assert.ok(!front(0).target && front(count - 2).target, 'the oldest goes first')
+  const before = renderer.drawn.length
+  visit(0)
+  assert.ok(front(0).target && renderer.drawn.length > before)
+})

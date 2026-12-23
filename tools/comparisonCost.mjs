@@ -3,7 +3,8 @@
 // why the 3D view stopped, if it does, and after each photograph what the page holds
 // on the card and in the browser, so that a page that keeps growing shows itself.
 // --scale=2 draws as many pixels as a visitor's screen has, --rounds=2 goes through
-// all of them twice: what the second round adds is never given back.
+// all of them twice: what the second round adds is never given back. Every 25th line
+// names the largest pictures.
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { cardMemory } from '../tests/cardMemory.mjs'
@@ -74,6 +75,7 @@ for (let i = 0; i < steps; i++) {
     lost ? 'LOST' : '',
   )
   if (lost || (i && id === from && !--rounds)) break
+  if (i % 25 === 0) console.log((await page.evaluate(() => window.cardPictures())).join('\n'))
   last = id
 }
 await browser.close()

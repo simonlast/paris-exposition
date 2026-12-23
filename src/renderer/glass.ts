@@ -25,6 +25,8 @@ type Sheet = {
   target?: T.WebGLRenderTarget
   held: T.Matrix4
   drawn: number
+  /** The last frame that looked into it. */
+  looked: number
   light: string
   // Where the eye was and how it looked when it was drawn.
   seen: T.Matrix4
@@ -36,6 +38,9 @@ const least = 5
 // Twice the most that a pane leans, in radians. See `tilt` in the shader.
 const astray = 0.0135
 const samples = { ...viewTarget, resolveDepthBuffer: false }
+// Pixels of the pictures that windows out of sight may keep, for when the eye turns back.
+// A pixel takes about 36 bytes on the card.
+const remembered = 4e6
 
 const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
@@ -192,6 +197,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           material,
           held: new T.Matrix4(),
           drawn: -Infinity,
+          looked: 0,
           light: '',
           seen: new T.Matrix4(),
         }
@@ -327,6 +333,21 @@ export function windowMirrors(sheets: Sheet[]) {
     while (spare.length > 6) spare.shift()!.dispose()
     return s.target
   }
+  // Windows long out of sight give their pictures back, the longest first. Otherwise
+  // each shop front that was ever looked at would stay on the card.
+  function forget() {
+    let pixels = 0
+    for (const s of sheets
+      .filter((s) => s.target && s.looked < frame)
+      .sort((a, b) => b.looked - a.looked)) {
+      pixels += s.target!.width * s.target!.height
+      if (pixels <= remembered) continue
+      s.target!.dispose()
+      s.target = undefined
+      s.material.uniforms.reflection.value = null
+      s.light = ''
+    }
+  }
   // Whether the picture that a sheet holds still reaches past all of its panes.
   const holds = (s: Sheet, panes: Pane[], fold: (p: T.Vector3) => T.Vector3) => {
     box.makeEmpty()
@@ -373,6 +394,7 @@ export function windowMirrors(sheets: Sheet[]) {
       }
       if (!parts.length) continue
       s.material.visible = true
+      s.looked = frame
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
       const span = Math.max(
@@ -433,7 +455,10 @@ export function windowMirrors(sheets: Sheet[]) {
       s.seen.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
       s.light = light
     }
-    if (due.length) renderer.setRenderTarget(null)
+    if (due.length) {
+      renderer.setRenderTarget(null)
+      forget()
+    }
     // Whether another frame would still sharpen something.
     return due.length < jobs.length
   }
