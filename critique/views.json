@@ -26843,6 +26843,33 @@
       "worst": "one flat green sheet of leaves"
      }
     ]
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The bronze seal and the bird on their brick plinths are missing, and they are the subjects of the foreground",
+     "The trees and the lawn are a lifeless grey olive, and too much open sky shows between the crowns",
+     "The white wall is near burnt while the garden is under-exposed",
+     "The lions are melted black wax without faces",
+     "The shaded wall is a dead, even grey",
+     "The nearest bay tree is too large and shaggy and merges with the hedge",
+     "The chestnut spray is of thick, folded leaves and hides the lion at the right",
+     "The leading of the windows is thick and sparse",
+     "The lawn is a speckled carpet"
+    ],
+    "holds": "The chestnut that frames the top right, bay trees on single dark stems, the box-shaped hedge, the bed of broad leaves and the pale walk with its kerb"
    }
   ],
   "pictures": []

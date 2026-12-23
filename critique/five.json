@@ -1420,6 +1420,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "cold grey ceiling and a patchwork floor"
+      },
+      "A45638S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "missing bronzes, then the lawn and the even plaster"
       }
     }
   }
