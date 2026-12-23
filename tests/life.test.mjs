@@ -25,9 +25,9 @@ test('Furniture stands clear of buildings and of the camera stations', () => {
   // Six tables stand in the shade under the back of the Halte-relais, whose
   // upper floor covers them.
   const under = (p, x, z) => {
-    const u = (x + 162.78) * 0.6997 - (z + 169.2) * 0.7145,
-      v = (x + 162.78) * 0.7145 + (z + 169.2) * 0.6997
-    return p.name === 'Halte-relais' && v < -6 && v > -9.5 && u > 7 && u < 19
+    const u = (x + 158.83) * 0.6997 - (z + 171) * 0.7145,
+      v = (x + 158.83) * 0.7145 + (z + 171) * 0.6997
+    return p.name === 'Halte-relais' && v < -7.5 && v > -11.1 && u > 3 && u < 15
   }
   for (const { x, z } of things) {
     for (const p of places)
