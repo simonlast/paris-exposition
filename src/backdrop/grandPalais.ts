@@ -17,7 +17,9 @@ import { chariot, place } from './sculpture.ts'
 // Soot had greyed the stone by 1925 (A46137S).
 // The ribs were painted pale, far paler than the glass (A47920).
 const rib = 0xa3a39b,
-  painted = 0xcfccc2,
+  painted = 0xbab7ab,
+  // The strip between the two ribs of a pair, nearer to the glass than to the paint.
+  plate = 0x72726b,
   bronze = 0x59645d,
   glazing = 0x8f938f
 
@@ -33,8 +35,11 @@ const section: [number, number][] = [
   [9.3, 36.1],
   [6, 37],
 ]
-// `end` cuts the vault square, where a gable closes it.
-function vault(m: Mass, half: number, end = -Infinity) {
+// `end` cuts the vault square, where a gable closes it. `fan` says where pairs of
+// ribs come down the rounded end between those of its corners: how far from the
+// middle at the ridge and at the foot. A73765X and D-117_0024 show two by the
+// river and three on the avenue d'Antin.
+function vault(m: Mass, half: number, fan: [number, number][], end = -Infinity) {
   const arc = 8 // points round each corner
   const rows = section.map(([radius, y]) => {
     const extent = Math.min(radius * 0.43, radius - 6)
@@ -87,31 +92,55 @@ function vault(m: Mass, half: number, end = -Infinity) {
       m.face(a, d, c, b)
       along += length
       if (k % arc === 3)
-        for (const j of [0, 1]) m.beam(between(rows[i - 1], k, j), between(rows[i], k, j), 0.34, painted)
+        for (const j of [0, 1]) m.beam(between(rows[i - 1], k, j), between(rows[i], k, j), 0.22, painted)
     }
     run += rise
   }
-  for (const side of [-1, 1])
-    for (let z = 10 - half; z < half - 5; z += 8)
-      for (const pair of [-0.55, 0.55])
-        for (let i = 1; i < section.length; i++)
-          m.beam(
-            [side * section[i - 1][0], section[i - 1][1], z + pair],
-            [side * section[i][0], section[i][1], z + pair],
-            0.34,
-            painted,
-          )
-  // A plate closes the gap between the two, a little lower.
-  for (const side of [-1, 1])
-    for (let z = 10 - half; z < half - 5; z += 8)
-      for (let i = 1; i < section.length; i++) {
-        const [[r, y], [q, h]] = [section[i - 1], section[i]]
+  // Pairs of ribs every 8 m, ten bays each way in the nave (D-117_0024). The last
+  // one stands beyond the corner of the ridge, and starts where the rib of the
+  // corner crosses it.
+  const corner = ([r]: [number, number]) => half + r - 0.293 * Math.min(r * 0.43, r - 6)
+  for (let z = half + 11.7; z > Math.max(end, -half - 12); z -= 8) {
+    const line: [number, number][] = []
+    section.forEach((p, i) => {
+      const past = corner(p) > Math.abs(z)
+      if (past) line.push(p)
+      else if (i && corner(section[i - 1]) > Math.abs(z)) {
+        const q = section[i - 1],
+          t = (corner(q) - Math.abs(z)) / (corner(q) - corner(p))
+        line.push([q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t])
+      }
+    })
+    for (const side of [-1, 1])
+      for (let i = 1; i < line.length; i++) {
+        const [[r, y], [q, h]] = [line[i - 1], line[i]]
+        for (const pair of [-0.55, 0.55])
+          m.beam([side * r, y, z + pair], [side * q, h, z + pair], 0.22, painted)
+        // A plate closes the gap between the two, a little lower.
         const at = (x: number, high: number, off: number): [number, number, number] => [
-          side * (x + 0.1),
-          high + 0.1,
+          side * (x + 0.05),
+          high + 0.05,
           z - side * off,
         ]
-        m.quad(at(r, y, -0.4), at(r, y, 0.4), at(q, h, 0.4), at(q, h, -0.4), 0xb5b2a8)
+        m.quad(at(r, y, -0.45), at(r, y, 0.45), at(q, h, 0.45), at(q, h, -0.45), plate)
+      }
+  }
+  for (const way of end > -Infinity ? [1] : [1, -1])
+    for (const [ridge, foot] of fan)
+      for (let i = 1; i < section.length; i++) {
+        const at = (row: number, off: number, up = 0): [number, number, number] => {
+          const [radius, y] = section[row]
+          const x = ridge + ((foot - ridge) * (radius - 6)) / (section[0][0] - 6)
+          return [x + way * off, y + up, way * (half + radius + up)]
+        }
+        for (const pair of [-0.55, 0.55]) m.beam(at(i - 1, pair), at(i, pair), 0.22, painted)
+        m.quad(
+          at(i - 1, -0.45, 0.05),
+          at(i - 1, 0.45, 0.05),
+          at(i, 0.45, 0.05),
+          at(i, -0.45, 0.05),
+          plate,
+        )
       }
   // Raised ventilating roof along the ridge.
   m.box(0, 36.9, 0, 12.6, 1.3, 2 * half + 12.6, 0x5d615d, Finish.lead, Finish.lead)
@@ -341,9 +370,23 @@ export function grandPalais(m: Mass) {
 }
 
 function glass(m: Mass) {
-  vault(m, 76.2)
+  vault(m, 76.2, [
+    [-5.4, -8.2],
+    [5.4, 8.2],
+  ])
   // The short vault ends in the arched gable over the entrance.
-  m.at(-5.25, 0, 0, 90, () => vault(m, 39.25, -44.9))
+  m.at(-5.25, 0, 0, 90, () =>
+    vault(
+      m,
+      39.25,
+      [
+        [-5.4, -10.5],
+        [0, 0],
+        [5.4, 10.5],
+      ],
+      -44.9,
+    ),
+  )
   // The dome springs from the crossing to a broad gutter, 35 m across, and a
   // flatter cap closes it. Heights from LiDAR, ribs from A47920.
   const lower: [number, number][] = [
@@ -389,73 +432,157 @@ function glass(m: Mass) {
               y + 0.12,
               out + 0.1,
             ]
-            m.quad(at(-0.42, a), at(0.42, a), at(0.42, b), at(-0.42, b), 0xb5b2a8)
+            m.quad(at(-0.42, a), at(0.42, a), at(0.42, b), at(-0.42, b), plate)
           }
         }
       }
-      ribs(lower, -0.55, 0.26)
-      ribs(lower, 0.55, 0.26)
+      ribs(lower, -0.55, 0.22)
+      ribs(lower, 0.55, 0.22)
       ribs(upper, 0, 0.2)
     })
   lantern(m)
 }
 
-// Outline from A47920 and A73765X, sizes from LiDAR: a flared skirt of glass
-// between ribs, a drum with a crown of shells, a waist, a gallery and a ball.
+// Shape from A47920 and D-117_0024, set on the heights the LiDAR gives. From the
+// roof up: a wide rim, a flared skirt of glass between ribs, a ring, a plain drum
+// under a low cap, an open cage of four consoles, a cup, a ball and a pole. The
+// piers and consoles stand on the diagonals: A47920 looks straight at one, and
+// A73765X sees the sky between two.
 function lantern(m: Mass) {
-  const lead = 0x8a9189
+  const lead = 0x98978b
   const turned = (profile: [number, number][], color = lead, finish = Finish.lead) =>
-    m.turned(0, 0, profile, 32, color, finish)
+    m.turned(0, 0, profile, 40, color, finish)
+  // A strip of metal bent along a line of [distance from the middle, height].
+  const strip = (line: [number, number][], wide: number, thick: number) => {
+    const edge = line.map(([r, y], i) => {
+      const a = line[Math.max(0, i - 1)],
+        b = line[Math.min(line.length - 1, i + 1)]
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+      return [
+        [r, y],
+        [r + ((b[1] - a[1]) / long) * thick, y - ((b[0] - a[0]) / long) * thick],
+      ]
+    })
+    const at = (x: number, [r, y]: number[]): [number, number, number] => [x, y, r]
+    const w = wide / 2
+    for (let i = 1; i < edge.length; i++) {
+      const [a, b] = [edge[i - 1], edge[i]]
+      m.quad(at(-w, a[1]), at(w, a[1]), at(w, b[1]), at(-w, b[1]), lead, Finish.lead)
+      m.quad(at(w, a[0]), at(-w, a[0]), at(-w, b[0]), at(w, b[0]), lead, Finish.lead)
+      m.quad(at(w, a[1]), at(w, a[0]), at(w, b[0]), at(w, b[1]), lead, Finish.lead)
+      m.quad(at(-w, a[0]), at(-w, a[1]), at(-w, b[1]), at(-w, b[0]), lead, Finish.lead)
+    }
+  }
   turned([
-    [7.5, 45.3],
-    [7.55, 45.9],
-    [7, 46.1],
+    [7.6, 45.3],
+    [6.4, 45.75],
+    [6.4, 46.05],
+    [6.15, 46.25],
+    [5.95, 46.3],
+    [5.85, 46.65],
+    [5.55, 46.75],
   ])
-  const flare: [number, number][] = [
-    [6.9, 46],
-    [5.6, 46.9],
-    [4.7, 47.9],
-    [3.9, 49.1],
-    [3.3, 50.4],
-    [3.1, 51.1],
+  const foot: [number, number][] = [
+    [5.6, 46.7],
+    [4.55, 47.2],
   ]
-  turned(flare, rib, Finish.glassRoof)
+  const skirt: [number, number][] = [
+    [4.3, 47.4],
+    [3.8, 47.9],
+    [3.35, 48.5],
+    [3, 49.2],
+    [2.75, 49.95],
+    [2.6, 50.7],
+    [2.55, 51],
+  ]
+  turned(foot, rib, Finish.glassRoof)
+  turned([
+    [4.6, 47.1],
+    [4.6, 47.35],
+    [4.25, 47.5],
+  ])
+  turned(skirt, 0x55595a, Finish.glassRoof)
   for (let k = 0; k < 16; k++)
     m.at(0, 0, 0, k * 22.5, () => {
-      const wide = k % 4 ? 0.22 : 0.75
-      for (let i = 1; i < flare.length; i++)
-        m.beam([0, flare[i - 1][1], flare[i - 1][0]], [0, flare[i][1], flare[i][0]], wide, lead)
-      if (k % 4) return
-      // Consoles below the crown and scrolls round the waist.
-      m.box(0, 50.3, 3.3, 0.8, 1.5, 0.6, lead)
-      m.box(0, 51.6, 3.2, 0.9, 0.9, 0.35, lead)
-      m.beam([0, 53.9, 2], [0, 54.9, 1.35], 0.4, lead)
-      m.beam([0, 54.9, 1.35], [0, 56.6, 1.1], 0.32, lead)
+      const pier = k % 4 === 2
+      strip(skirt, pier ? 0.95 : 0.26, pier ? 0.2 : 0.13)
+      strip(foot, pier ? 1.3 : 0.2, 0.1)
+      if (!pier) return
+      // A block at the foot of the pier and a scroll on the rim before it.
+      m.box(0, 47.05, 4.45, 1.25, 1.1, 0.7, lead, Finish.lead)
+      m.box(0, 48.15, 4.3, 1.4, 0.14, 0.8, lead, Finish.lead)
+      m.box(0, 46.2, 5.95, 1.1, 0.75, 0.5, lead, Finish.lead)
+      // Studs down the pier.
+      for (const [r, y] of skirt.slice(1, 6)) m.box(0, y, r + 0.2, 0.2, 0.2, 0.12, lead, Finish.lead)
+      // The shell on the ring.
+      m.box(0, 51.25, 2.72, 0.85, 1.1, 0.4, lead, Finish.lead)
+      m.box(0, 52.35, 2.7, 1.05, 0.14, 0.5, lead, Finish.lead)
+      strip(
+        [
+          [2.36, 52.4],
+          [2.38, 53],
+          [2.24, 53.65],
+          [2, 54.15],
+          [1.6, 54.6],
+          [1.16, 55.05],
+          [0.92, 55.6],
+          [0.84, 56.2],
+          [0.88, 56.8],
+          [1.02, 57.35],
+        ],
+        0.42,
+        0.24,
+      )
+      // The post behind it, which with the console leaves the cage open.
+      m.box(0, 54.6, 0.68, 0.34, 2.8, 0.26, lead, Finish.lead)
+      m.box(0, 56.75, 0.98, 0.56, 0.4, 0.4, lead, Finish.lead)
     })
+  // The ring, the drum and its cap.
   turned([
-    [3.1, 51],
-    [3.6, 51.3],
-    [3.65, 51.7],
-    [3, 51.9],
-    [2.95, 53.1],
-    [3.15, 53.3],
-    [2.7, 53.7],
-    [2.2, 54.1],
-    [1.5, 54.8],
-    [0.95, 55.6],
-    [0.8, 56.7],
-    [1.5, 57.3],
-    [1.6, 57.8],
-    [1.1, 57.9],
-    [0.9, 58.3],
-    [0.45, 58.7],
-    [0.5, 58.9],
-    [0.95, 59.5],
-    [1.1, 60.1],
-    [0.95, 60.7],
-    [0.4, 61.2],
-    [0.25, 61.5],
-    [0.09, 61.8],
-    [0.05, 67.5],
+    [2.5, 50.85],
+    [2.72, 50.95],
+    [2.72, 51.15],
+    [2.86, 51.3],
+    [2.86, 51.5],
+    [2.6, 51.65],
+    [2.42, 51.9],
+    [2.34, 52.1],
+    [2.3, 53.5],
+    [2.38, 53.62],
+    [2.38, 53.78],
+    [2.12, 53.86],
+    [1.95, 54.2],
+    [1.6, 54.55],
+    [1.2, 54.75],
+    [0, 54.85],
+  ])
+  // The cup over the cage, closed below, then the neck, the ball and the pole.
+  turned([
+    [0, 57.3],
+    [1.12, 57.32],
+    [1.25, 57.45],
+    [1.25, 57.7],
+    [1.1, 57.82],
+    [1.04, 58.15],
+    [0.86, 58.36],
+    [0.5, 58.46],
+    [0.4, 58.65],
+    [0.42, 58.85],
+    [0.58, 58.95],
+    [0.58, 59.08],
+    [0.4, 59.15],
+    [0.7, 59.38],
+    [0.92, 59.75],
+    [1, 60.2],
+    [0.96, 60.6],
+    [0.8, 60.98],
+    [0.52, 61.28],
+    [0.3, 61.42],
+    [0.22, 61.7],
+    [0.36, 61.86],
+    [0.36, 61.96],
+    [0.12, 62.05],
+    [0.07, 62.4],
+    [0.04, 68],
   ])
 }
