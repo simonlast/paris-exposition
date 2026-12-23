@@ -361,7 +361,7 @@ export async function world(
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
-        0,
+        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0, 0.6) : 0,
         1,
       )
       finishes.pleats.envMapRotation.copy(scene.environmentRotation)

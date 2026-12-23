@@ -368,7 +368,10 @@ const sunShadow = `
     // To clear a tilted plane, a disc needs its radius times the sine.
     float sine=sqrt(max(0.,1.-pow(dot(n,sun),2.)));
     vec3 lift=outward(n,sun)*sine;
-    float clear=.07*grazing(n,sun);
+    // Even a crisp edge reads four texels, 9 cm to each side. In a corner of a room
+    // those lie outdoors, so there the face is read from a little inside the room.
+    float room=1.-smoothstep(.3,1.,shadowSpan.z);
+    float clear=max(.07*grazing(n,sun),.1*room);
     s+=lift*clear;
     vec3 far=1.-vec3(
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
@@ -391,7 +394,9 @@ const sunShadow = `
     // wide disc cannot shade its own face. Moving the whole disc out instead
     // slid the shadow along a wall that the sun only grazes, and broke it up
     // into blocks.
-    vec2 slope=(1.-SUN_STEP)*shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*acrossSun(n);
+    // Indoors that plane runs on through the next wall and out into the sun, which
+    // drew a strip of light down the corner. There the small disc stays level.
+    vec2 slope=(1.-SUN_STEP)*(1.-room)*shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*acrossSun(n);
     // Each corner has a full disc of its own, turned and shifted to fall
     // between the samples of the others.
     a=vec4(0.,1.9,.95,2.85)[int(corner)];
@@ -475,10 +480,8 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
   })
 }
 
-// The map keeps only what the sun meets first. In a room that can be a tree far
-// outside, and a shadow spread for that tree reaches past the edge of the thin wall
-// in between, as a strip of sun along a corner. Indoors the edges stay close to
-// those of the sun's own disc behind a window frame.
+// In a room the disc of the sun stays small and level. A wide one, meant for a tree far
+// outside, reaches past the thin wall in between.
 const indoors = 0.25
 function spread({ x, y, z }: View) {
   let within = 0

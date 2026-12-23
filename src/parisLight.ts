@@ -46,7 +46,7 @@ export function greyDay(id: string) {
   const { haze, strength, sky } = parisLight(id)
   if (strength < 1) return 0
   const veiled = Math.min(1, Math.max(0, (haze - 0.2) / 0.3))
-  const clear = 4.6,
+  const clear = 3.7,
     wall = 0.7 * strength + sky
   return veiled * Math.min(1.1, Math.max(0, Math.log2(clear / wall)))
 }
