@@ -3,7 +3,7 @@ import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
-import { dapple, treeHabit } from './treeMaterial.ts'
+import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
 import { woodGeometry, type Tree } from './treeMesh.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
@@ -28,7 +28,7 @@ const chestnut: Leaflet[] = [
   [-1.16, 0.46],
   [1.95, 0.3],
   [-1.95, 0.3],
-].map(([a, l]) => [0, 0, a, l, 0.18])
+].map(([a, l]) => [0, 0, a, l, 0.165])
 const elm: Leaflet[] = [0.1, 1, -1, 0.95, -0.95, 0.9, -0.9].map((a, i) => [
   0,
   0.62 - 0.21 * Math.ceil(i / 2),
@@ -204,10 +204,12 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
   } else if (!species && kind !== 'plate' && kind !== 'pair') {
     // Leaflets of a horse chestnut hang from the end of the stalk like the ribs
     // of a half-closed umbrella. Each is narrow at its root, broad past the
-    // middle, then runs into a short point, and is folded up from its midrib.
+    // middle and blunt, with a short point, and is folded up from its midrib.
+    // Daylight shows between them: joined, they would make a maple leaf (A48013).
+    // No two hang alike, and none is quite as long as the next.
     const [many, wide, open] = {
       star: [7, 1.04, 1.05],
-      fan: [7, 1.06, 1.05],
+      fan: [7, 1.14, 1.05],
       hand: [5, 1.35, 1.2],
       chip: [3, 1.6, 1.3],
     }[kind]
@@ -215,15 +217,17 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     // broad at its end, so the gaps between leaflets still show.
     const plain = kind === 'fan' || kind === 'hand' || kind === 'chip',
       hub = plain ? put(0, 0, 0, 0, 0.3, 0, 0.3) : 0
-    for (const [, , a, length, slim] of chestnut.slice(0, many)) {
-      const x = Math.sin(a * open),
-        y = Math.cos(a * open)
+    for (const [, , a, full, slim] of chestnut.slice(0, many)) {
+      const uneven = Math.sin(9.7 * a + 2)
+      const length = full * (1 + 0.09 * uneven)
+      const x = Math.sin(a * open + 0.07 * uneven),
+        y = Math.cos(a * open + 0.07 * uneven)
       const half = length * slim * wide
       const own = 0.5 + 0.5 * Math.sin(5.1 * a + 1)
       const at = (t: number, w: number) => {
         // The rib leaves the stalk almost level and bends down to its tip.
-        const from = 0.12 + 0.2 * own,
-          turned = 0.95 + 0.3 * own
+        const from = 0.15 + 0.45 * own,
+          turned = 1 + 0.35 * own
         const pitch = from + turned * t
         const out = length * ((Math.sin(pitch) - Math.sin(from)) / turned),
           down = length * ((Math.cos(from) - Math.cos(pitch)) / turned)
@@ -253,7 +257,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const root = at(0, 0),
         tip = at(1, 0)
       for (const side of [1, -1]) {
-        const edge = at(0.68, side)
+        const edge = at(0.77, side)
         if (side > 0) s.index.push(root, edge, tip)
         else s.index.push(root, tip, edge)
       }
@@ -963,6 +967,16 @@ crownDepth.onBeforeCompile = (shader) => {
     shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=bent(position);')
 }
 crownDepth.customProgramCacheKey = () => 'tree-depth'
+const woodDepth = new T.MeshDepthMaterial({ side: T.DoubleSide })
+woodDepth.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    treeHabit +
+    'attribute vec4 leaf;\n' +
+    shader.vertexShader
+      .replace('void main() {', roundWood + 'void main() {')
+      .replace('#include <begin_vertex>', 'vec3 transformed=bent(rounded(position,leaf.y));')
+}
+woodDepth.customProgramCacheKey = () => 'wood-depth'
 
 // The way treeHabit bends a tree, for a single point.
 function bentPoint(p: T.Vector3, habit: number) {
@@ -1222,7 +1236,7 @@ export function plantCrowns(
           'habit',
           new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1),
         )
-        mesh.customDepthMaterial = crownDepth
+        mesh.customDepthMaterial = m === bark ? woodDepth : crownDepth
         shown.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
         mesh.layers.disableAll()
         for (const layer of layers) mesh.layers.enable(layer)
