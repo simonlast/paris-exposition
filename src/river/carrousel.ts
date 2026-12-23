@@ -291,7 +291,7 @@ function wall() {
 function inside() {
   drum(0, foot + 0.02, 0, 5.9, 0.24, plank, 48)
   drum(0, foot + 0.02, 0, 5.94, 0.2, tar, 48)
-  drum(0, 2.62, 0, 7.2, 0.04, 0xb8ad9a, 48)
+  drum(0, 2, 0, 7.2, 0.04, 0xb8ad9a, 48)
   drum(0, foot + 0.2, 0, 1.5, 5.4, 0xc8b79c, 12, 0.92)
   finish('paint', () => {
     for (const [n, r] of [
@@ -307,10 +307,10 @@ function inside() {
     const a = (i / 16) * 2 * Math.PI
     beam(
       1.2 * Math.cos(a),
-      3.4,
+      2.95,
       1.2 * Math.sin(a),
       7.1 * Math.cos(a),
-      2.75,
+      2.06,
       7.1 * Math.sin(a),
       0.08,
       0.14,

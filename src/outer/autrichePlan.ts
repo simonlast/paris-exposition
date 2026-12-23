@@ -137,9 +137,10 @@ export const tables: readonly [number, number, boolean][] = [
   [9.3, 29.6, true], [11.7, 28.9, false], [13.9, 29.5, true], [10.4, 32.2, false], [13.1, 32.3, true],
   [0.6, 24.9, false], [0.1, 30.4, true], [2.6, 32.4, false], [4.8, 30.9, false], [4.2, 33.2, true],
   [12.4, 38.9, true], [15, 38.9, false], [17.6, 38.9, true], [20.2, 38.9, false], [23.7, 36.3, false], [23.6, 38.7, true],
-  // Read off the photograph from the air of 9 October 1925 (D-117_0024). The first five stand in
-  // the court, in a row before the wall of the terrace.
-  [3.4, 18.9, false], [5.4, 18.8, false], [7.2, 18.8, false], [9.3, 18.8, false], [11.3, 18.9, false],
+  // Read off the photograph from the air of 9 October 1925 (D-117_0024). The first three stand in
+  // the court, in a row before the wall of the terrace. Its two eastern ones are left out: the ground
+  // is bare there in plate II-69.
+  [3.4, 18.9, false], [5.4, 18.8, false], [7.2, 18.8, false],
   [0.2, 22.6, false], [0, 27.6, false], [0.2, 29.1, false], [2.1, 31.2, false], [3.5, 31.3, false], [1.5, 33, false], [8, 32.9, false],
 ]
 // The striped mast at the corner by the river, from the same photograph: place and height of the top.
