@@ -173,7 +173,8 @@ export function againOn(device: GPUDevice) {
     let targets = 0
     const touched = new Set<Kept>()
     let uses: Set<object> | undefined
-    let groups = new Map<GPUBindGroupLayout, GPUBindGroup>()
+    // Programs may share a layout, but each has blocks of its own size.
+    let groups = new Map<Drawn['program'], GPUBindGroup>()
     let bundles: (Bundles | undefined)[] = []
     const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0 }
     const repeated = (k: Kept) => k.ripe && !k.own && !k.watched
@@ -602,10 +603,10 @@ export function againOn(device: GPUDevice) {
       to.setBindGroup(2, some[0].drawn.list, [0])
       for (const { drawn, at } of some) {
         const { program } = drawn
-        let group = groups.get(program.numbers!)
+        let group = groups.get(program)
         if (!group)
           groups.set(
-            program.numbers!,
+            program,
             (group = device.createBindGroup({
               layout: program.numbers!,
               entries: program.data.map(({ i }, binding) => ({

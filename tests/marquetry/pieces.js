@@ -31,6 +31,14 @@ export async function drawPieces(canvas, context, read, wait) {
 
   const stone = new T.MeshStandardMaterial({ color: 0xc08040 }),
     slate = new T.MeshStandardMaterial({ color: 0x4080c0, flatShading: true })
+  // It has more numbers than slate in as many blocks, and is drawn after it.
+  stone.onBeforeCompile = (shader) => {
+    shader.uniforms.more = { value: new Array(32).fill(0) }
+    shader.fragmentShader = ('uniform float more[32];\n' + shader.fragmentShader).replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.rgb+=more[31];',
+    )
+  }
   const add = (geometry, material, x, y, z) => {
     const mesh = new T.Mesh(geometry, material)
     mesh.position.set(x, y, z)
