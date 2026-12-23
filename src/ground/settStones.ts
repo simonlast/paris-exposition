@@ -41,9 +41,9 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   // Inside the gate it was grey granite (A46338S), under a thin, even film of dust.
   bare=mix(bare,vec3(.19,.195,.199)*mix(1.,.86+.28*other,seen),cut.z);
   pale=mix(pale,vec3(.216,.22,.221)*mix(1.,.86+.28*other,seen),cut.z);
-  // Granite came from more than one quarry: some stones are warmer, some bluer.
-  bare*=mix(vec3(1.),vec3(.95+.1*own,1.,1.05-.1*own),cut.z*seen);
   g.colour=mix(bare,pale,lies)*mix(1.,.72+.28*grain,.85);
+  // Granite came from more than one quarry: some stones are warmer, some bluer.
+  g.colour*=mix(vec3(1.),vec3(.95+.1*own,1.,1.05-.1*own),cut.z*seen);
   if(cut.z>0.){
     // Single stones worn nearly white lie among the grey, thick in some places and
     // rare in others. The thick places still show where no stone can be told apart.
