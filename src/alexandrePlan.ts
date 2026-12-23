@@ -17,6 +17,7 @@ export const alexandreBow: [number, number][] = [
   [1.48, -0.157],
 ]
 export const alexandreHeights = {
+  step: 0.062,
   head: 2.99,
   sign: 2.701,
   bow: 2.35,
