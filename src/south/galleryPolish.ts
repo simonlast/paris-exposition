@@ -71,6 +71,10 @@ const body = /* glsl */ `
     float facing = clamp(dot(n, toEye), 0., 1.);
     // A little above bare stone: these slabs were waxed.
     float shine = .08 + .92 * pow(1. - facing, 3.);
+    // A round arris turns away within a pixel and would draw a white thread.
+    float bent = smoothstep(.12, .5, length(fwidth(n)));
+    shine = mix(shine, .1, bent);
+    reflectedLight.indirectSpecular *= 1. - .7 * bent;
     reflectedLight.indirectSpecular *= mix(.12, 1. - built, open);
     reflectedLight.indirectSpecular += seen * shine * built * open;
   }
@@ -117,9 +121,9 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             kind === 'red post'
               ? // A breccia: dark red ground, pale broken pieces with crisp edges
                 // (A46158S, A45594S), much darker in the shade of A45557S.
-                `float piece = smoothstep(.13, .42, grey + .13 * fleck);
-          c = mix(vec3(.030, .012, .010), vec3(.120, .054, .042), smoothstep(.04, .17, grey + .07 * fleck));
-          c = mix(c, vec3(.34, .25, .205), piece) * (1. + .22 * fleck);`
+                `float piece = smoothstep(.17, .40, grey + .13 * fleck);
+          c = mix(vec3(.018, .007, .006), vec3(.100, .042, .032), smoothstep(.05, .20, grey + .07 * fleck));
+          c = mix(c, vec3(.44, .34, .285), piece) * (1. + .22 * fleck);`
               : kind === 'wall'
                 ? // The eastern marbles get back the depth of a waxed slab. The plinth
                   // is a quiet grey red beside the wall (A46158S), not orange.
