@@ -1362,7 +1362,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | Brick wall and bands | fail | fail | large pale smooth bricks |
 | Doors and glass | fail | fail | dark tunnel |
 
-**Next:** The bricks are small and each its own now, still a little even beside the photograph's rough courses.
+**Next:** The bricks are smoother than in the photograph, which shows small, rough courses.
 
 ## A47965S
 
