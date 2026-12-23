@@ -42,7 +42,6 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 - The guns are simplified and too large, and the cone shrubs identical.
 - The parapet of the court is chalk white and bare.
 - The dome on the skyline is a pale, blue cut-out.
-- A tall arch with a half dome, west of the library, is missing.
 - A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
 - Cars along the kerb and the signs on the two lamp posts are left out.
 
