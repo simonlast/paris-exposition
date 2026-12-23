@@ -11,6 +11,7 @@ import { takeMade } from './workshop/made.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 import { siteOf } from './renderer/site.ts'
+import { arrive } from './arrive.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
 // reduced shape, with the carving it lost held in an object-space normal map.
@@ -78,7 +79,7 @@ const painted = (name: string) => 'painted' in stuffs[sites.find((s) => s.cast =
 
 const pathOf = (name: string) => './sculpture/' + name
 async function fetchShape(name: string) {
-  const response = await fetch(file(pathOf(name) + '.bin'))
+  const response = await arrive(file(pathOf(name) + '.bin'))
   if (!response.ok) throw Error('Cannot load ' + name)
   return decodeCast(await response.arrayBuffer(), name)
 }
@@ -217,19 +218,26 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.hollowTone = { value: hollow }
     // Some castings are painted another colour below a height.
-    const low = 'low' in s ? s.low : undefined
+    const low: { under: number; colour: number; hollow?: number } | undefined =
+      'low' in s ? s.low : undefined
     shader.uniforms.lowPaint = { value: new T.Color(low?.colour) }
+    // Old gold in its hollows, or else a darker shade of itself.
+    const seat = low?.hollow ? new T.Color(low.hollow) : new T.Color(low?.colour).multiplyScalar(0.22)
+    shader.uniforms.lowHollow = { value: seat }
     shader.uniforms.lowEdge = { value: low ? low.under / unit : -9 }
+    // A relief can stand on a darker ground: all that rises less than this from its back.
+    const ground = 'ground' in s && s.ground ? s.ground.map((rise) => rise / unit) : [-9, -8]
+    shader.uniforms.groundRise = { value: ground }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
-      'varying vec3 castSite; varying float castLow; uniform float lowEdge;\n' +
+      'varying vec3 castSite; varying float castLow, castRise; uniform float lowEdge; uniform vec2 groundRise;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);`,
+        `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);castRise=smoothstep(groundRise.x,groundRise.y,position.z);`,
       )
     shader.fragmentShader =
-      `varying vec3 castSite; varying float castLow;
-      uniform vec3 hollowTone, bloomTone, lowPaint;
+      `varying vec3 castSite; varying float castLow, castRise;
+      uniform vec3 hollowTone, bloomTone, lowPaint, lowHollow;
       uniform float castWeather, glazeRuns;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
@@ -281,8 +289,8 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(diffuseColor.rgb,lowPaint*(.9+.25*castBloom),castLow);
-          diffuseColor.rgb=mix(mix(hollowTone,lowPaint*.22,castLow),diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
-          diffuseColor.rgb*=(.82+.36*mix(mix(.5,mix(grit,dust,.4),.3+.7*stone),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
+          diffuseColor.rgb=mix(mix(hollowTone,lowHollow,castLow),diffuseColor.rgb,castRise*smoothstep(.12,.72,open+.12*(fine-.5)));
+          diffuseColor.rgb*=(.82+.36*mix(mix(.5,mix(grit,dust,.4),.3+.7*stone),fine,.18))*(1.-.24*pores)*(1.-.10*min(1.,castWeather*20.+glazeRuns*2000.)*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )
         .replace(

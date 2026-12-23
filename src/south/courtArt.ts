@@ -2,13 +2,8 @@
 import * as T from 'three'
 import atlas from './liftAtlas.json' with { type: 'json' }
 import { lifted } from './lifts.ts'
-import { clamp, frieze, fuse, sheet } from '../southKit.ts'
+import { fuse, sheet } from '../southKit.ts'
 
-const mix = (a: number, b: number, t: number) => {
-  t = clamp(t)
-  const f = (s: number) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) << s
-  return f(16) | f(8) | f(0)
-}
 // Straight prism with true arrises. Profile in [radius to the corner, y] pairs.
 export function prism(profile: [number, number][], sides: number, paint: number, turn = 0) {
   const parts = []
@@ -62,21 +57,6 @@ export function braid() {
       return [u - 0.5, v, b > 0.92 ? 0 : 0.026 * (Math.abs(a - b) < 0.3 ? 1 : 0.25)]
     },
     (_x, y, z) => (z > 0.02 || Math.abs(y - 0.5) > 0.44 ? 0xfaf4e8 : 0xe6ddcb),
-  )
-}
-// Craftsmen at work, cut shallow into the wall between the turrets.
-export function crafts(seed: number) {
-  const f = frieze(3.94, 1.45, 6, seed)
-  return sheet(
-    128,
-    52,
-    (u, v) => {
-      const x = (u - 0.5) * 3.94,
-        y = v * 1.45,
-        edge = Math.min(1.97 - Math.abs(x), y, 1.45 - y)
-      return [x, y, edge < 0.03 ? 0.06 : 0.055 * f(x, y)]
-    },
-    (_x, _y, z) => mix(0xf0e9da, 0xfffaf0, clamp(z / 0.03)),
   )
 }
 // Bird bath and big stoneware jar beside the hedges.

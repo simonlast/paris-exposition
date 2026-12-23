@@ -46,6 +46,8 @@ export function openWorkshop(
   const queue = jobs.filter((_, i) => !ready.has(i))
   if (plants) queue.unshift(...later)
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
+  // How often a worker that never answered may still be replaced.
+  let chances = 4
   const bench = (): Promise<void> =>
     new Promise<void>((resolve) => {
       let worker: Worker
@@ -56,7 +58,9 @@ export function openWorkshop(
         return resolve()
       }
       let fresh = true
-      let file: (typeof files)[0] | undefined, job: Job | undefined
+      let answered = false
+      let job: Job | undefined
+      let file: (typeof files)[0] | undefined
       const order = (order: Order) => worker.postMessage(order)
       // Files first: the bridge waits for them. Building can go on beside it.
       const next = () => {
@@ -75,6 +79,7 @@ export function openWorkshop(
         resolve(job ? bench() : undefined)
       }
       worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+        answered = true
         // A light version stays where the full one is missing.
         if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => jobs[i]))
         else if (file?.whole !== undefined) {
@@ -90,11 +95,16 @@ export function openWorkshop(
           })
         next()
       }
-      // A worker that failed to load would never answer again. Leave its job
-      // to district() and the rest of the queue to the others.
+      // A worker that failed to load would never answer again. Another one gets its
+      // work. If none starts, leave its job to district() and the rest to the others.
       const stop = (event: Event) => {
-        console.warn('A pavilion will be built on the main thread', event)
         worker.terminate()
+        if (!answered && chances-- > 0) {
+          if (file) files.unshift(file)
+          else if (job) queue.unshift(job)
+          return setTimeout(() => resolve(bench()), 1000)
+        }
+        console.warn('A pavilion will be built on the main thread', event)
         resolve()
       }
       worker.onerror = stop

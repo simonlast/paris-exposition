@@ -160,12 +160,27 @@ const clearedAvenue = ([x, z]: number[]) => z < -205 && z > -343 && Math.abs(x) 
 // (A45692S, A45693S). The road is `quaySetts` in ground/layout.ts.
 const clearedQuay = ([x, z]: number[]) => x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 8.6
 
-// A visitor can walk up to these, so they join the fully modelled trees.
-export const parkTrees = (): Planting[] =>
-  cityTrees()
-    .filter((t) => nearby(t) && !clearedAvenue(t) && !clearedQuay(t))
-    // Postcard 696 shows the crowns of a row meeting.
-    .map(([x, z, height, r]) => ({ x, z, height, angle: r * 40, width: 1.05 + 0.3 * r, within: true }))
+// Whether other trees stand on every side of this one, close enough to hide it.
+const enclosed = (t: number[], all: number[][]) => {
+  const sides = new Set<number>()
+  for (const o of all) {
+    if (o === t || o[2] < t[2] - 0.3 || Math.abs(o[0] - t[0]) > 13 || Math.hypot(o[0] - t[0], o[1] - t[1]) > 13) continue
+    const a = Math.atan2(o[1] - t[1], o[0] - t[0])
+    for (const spread of [-0.45, 0, 0.45]) sides.add(Math.floor((a + spread + 7) / (Math.PI / 3)) % 6)
+  }
+  return sides.size === 6
+}
+// A visitor can walk up to these, so they join the fully modelled trees. Those at the
+// edge of a wood are seen whole, as from the end of the avenue behind the main gate,
+// where few and huge leaves would show.
+export const parkTrees = (): Planting[] => {
+  const park = cityTrees().filter((t) => nearby(t) && !clearedAvenue(t) && !clearedQuay(t))
+  // Postcard 696 shows the crowns of a row meeting.
+  return park.map((t) => {
+    const [x, z, height, r] = t
+    return { x, z, height, angle: r * 40, width: 1.05 + 0.3 * r, within: enclosed(t, park) || 1.3 }
+  })
+}
 
 export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   // The sky and geometry tools plant no grown trees.

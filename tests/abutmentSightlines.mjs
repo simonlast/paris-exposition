@@ -151,6 +151,8 @@ function checkWestBank(meshes, ray, trees, plants) {
   function at(a, d) {
     return [(a + 0.1 * d) / Math.sqrt(1.01), 56 + (d - 0.1 * a) / Math.sqrt(1.01)]
   }
+  // A tub or a post may stand on the upper walk, but not close it.
+  let blocked = 0
   function check(a, d) {
     const [x, z] = at(a, d)
     const y = height(x, z),
@@ -170,7 +172,10 @@ function checkWestBank(meshes, ray, trees, plants) {
     if (a > -179.975 && d > 0.1 && d < 21.3) {
       assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
     }
-    if ((a < -180.6 && d > 2.2) || d > 21.9) assert.ok(canWalk || solidAt(x, z), 'SW lost upper walk' + mark)
+    if ((a < -180.6 && d > 2.2) || d > 21.9) {
+      assert.ok(canWalk || solidAt(x, z), 'SW lost upper walk' + mark)
+      if (!canWalk) assert.ok(++blocked < 12, 'SW upper walk closed' + mark)
+    }
   }
   for (let a = -181; a <= -64; a += 0.25)
     for (const d of [0.01, 1, 11, 21.3, 21.39, 21.4, 21.41, 22.2]) check(a, d)

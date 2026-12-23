@@ -41,6 +41,8 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: long + 100, height: long + 100 } })
 page.setDefaultTimeout(600000)
 page.on('pageerror', (e) => console.error(e.message))
+// A shader that does not compile hides what it draws without any other sign.
+page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 2000)))
 const url = server.resolvedUrls.local[0] + 'locate.html'
 await page.route(url, (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),

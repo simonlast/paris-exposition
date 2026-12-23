@@ -6,6 +6,9 @@ import { nameOf, reader, type Kept } from './kept.ts'
 type Glslang = { compileGLSL(text: string, stage: 'vertex' | 'fragment'): Uint32Array }
 
 async function translators() {
+  // glslang only says what is wrong, and throws without it.
+  const said: string[] = []
+  const print = (line: string) => void said.push(line)
   const [naga, glslang] = await Promise.all([
     import('naga-wasm').then(async (naga) => {
       await naga.init()
@@ -15,7 +18,12 @@ async function translators() {
       ({ default: open }) =>
         // The module looks like a promise, so awaiting it would never end.
         new Promise<{ it: Glslang }>((done) => {
-          open().then((it) => {
+          // It keeps the console it finds when it opens, so that one has to listen.
+          const { log, warn } = console
+          console.log = console.warn = print
+          const opened = open()
+          Object.assign(console, { log, warn })
+          opened.then((it) => {
             delete (it as { then?: unknown }).then
             done({ it: it as unknown as Glslang })
           })
@@ -23,10 +31,7 @@ async function translators() {
     ),
   ])
   return (text: string, stage: 'vertex' | 'fragment') => {
-    // glslang writes what is wrong to the console and throws without saying it.
-    const said: string[] = [],
-      { log, warn, error } = console
-    console.log = console.warn = console.error = (...words) => void said.push(words.join(' '))
+    said.length = 0
     try {
       const module = naga.parseSpirv(glslang.it.compileGLSL(text, stage))
       const info = naga.validate(module)
@@ -41,8 +46,6 @@ async function translators() {
         `${stage}: ${said.join(' ')} ${formatted ?? message}` +
           (line ? ` in "${text.split('\n')[+line[1] - 1]}"` : ''),
       )
-    } finally {
-      Object.assign(console, { log, warn, error })
     }
   }
 }

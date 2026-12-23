@@ -66,7 +66,7 @@ type Item = {
   // long it is, what it leaves out, and the sphere round each copy.
   share?: Share
   // Of a set that is filled again: where its rows are, and which filling they hold.
-  refill?: { set: Several; row: number; held: number; own?: T.BufferAttribute }
+  refill?: { set: Several; row: number; held: number; count?: number; own?: T.BufferAttribute }
   // Of a mesh that moves with what it hangs from.
   carried?: { row: number; world: T.Matrix4; cuts: T.Box3[] }
   tell?: (camera: T.Camera) => void
@@ -738,12 +738,13 @@ export type Options = {
   /** A layer that joined things are not on, for a camera that only wants the shadows drawn. */
   sunLayer?: number
 }
-// What moves, or changes with what the finish hands it, is drawn whole.
-const stands = ({ mesh, share, refills, own }: Part) =>
-  !share && !refills && !moves(mesh) && !running.has(own?.name)
+// What changes with what the finish hands it is drawn whole. So is what moves, unless the
+// card chooses: it only has to hear where things stand now.
+const stands = ({ mesh, share, refills, own }: Part, travels: boolean) =>
+  !share && (travels || !(refills || moves(mesh))) && !running.has(own?.name)
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
-function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
+function join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
   const fine = !!least
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
@@ -763,14 +764,14 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
   const cuttable = (g: T.BufferGeometry) => {
     if (readyIn(g)) return true
     const { count } = g.index ?? g.attributes.position
-    return Math.min(count, g.drawRange.count) >= 3 * least! && !makers.get(g)!.refills
+    return Math.min(count, g.drawRange.count) >= 3 * least! && (travels || !makers.get(g)!.refills)
   }
   const scaleOf = (g: T.BufferGeometry) => e.fromArray(makers.get(g)!.matrix).getMaxScaleOnAxis() || 1
   const inPieces = (g: T.BufferGeometry, from: number, count: number) =>
     find && !restless.has(g)
       ? find(jobOf(g, from, count, scaleOf(g), form!), () => standsAt!(g))
       : undefined
-  const restless = new Set(members.filter((m) => !stands(m)).flatMap((m) => m.shapes))
+  const restless = new Set(members.filter((m) => !stands(m, travels)).flatMap((m) => m.shapes))
   const short = !!find && names.includes('normal') && fitsShort([...makers.keys()])
   const form = find && sheetOf(formOf(first, names, short)).layout
   const order = [...makers.keys()]
@@ -842,6 +843,12 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
       else
         for (let i = 0; i < n; i++)
           for (let k = 0; k < 3; k++) data[(base + i) * 4 + k] = array[i * 3 + k]
+      // With a fourth number three.js reads a tone's opacity, and there it is full.
+      if (name === 'color' && size !== a.itemSize) {
+        const signed = new type([-1])[0] < 0
+        const full = a.normalized ? 2 ** (8 * type.BYTES_PER_ELEMENT - +signed) - 1 : 1
+        for (let i = 0; i < n; i++) data[(base + i) * 4 + 3] = full
+      }
     }
     const Kind = a instanceof T.Float16BufferAttribute ? T.Float16BufferAttribute : T.BufferAttribute
     geometry.setAttribute(name, new Kind(data, size, a.normalized))
@@ -859,7 +866,9 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
   // Three.js reads from the lists what a finish needs, so a short one stays.
   if (sheet)
     for (const name of names) {
-      const { array, itemSize, normalized } = geometry.attributes[name] as T.BufferAttribute
+      const { array, normalized } = geometry.attributes[name] as T.BufferAttribute
+      // A tone that was given room for a fourth number has no opacity all the same.
+      const { itemSize } = (name === 'color' ? first : geometry).attributes[name]
       geometry.setAttribute(name, new T.BufferAttribute(array.slice(0, itemSize), itemSize, normalized))
     }
   // The card keeps the only copy.
@@ -875,7 +884,7 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
 // shapes are all in another uses the lists of that one.
-function joinAll(sets: Part[][], least?: number, find?: Find) {
+function joinAll(sets: Part[][], least?: number, find?: Find, travels = false) {
   const made = new Map<Part[], ReturnType<typeof join>>()
   const like = new Map<string, ReturnType<typeof join>[]>()
   const all = sets.map((members) => {
@@ -909,7 +918,7 @@ function joinAll(sets: Part[][], least?: number, find?: Find) {
     like.set(key, others)
     const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
     if (!found) {
-      const own = join(members, least, find, standsAt)
+      const own = join(members, least, find, standsAt, travels)
       others.push(own)
       made.set(members, own)
       continue
@@ -1046,14 +1055,15 @@ function parcelOf(
 }
 
 // The shapes as they were built are not needed again once they are joined, unless
-// something that is drawn by itself uses them too.
+// something that is drawn by itself uses them too, or will (`scene.userData.later`).
 function forget(scene: T.Scene, shapes: Iterable<T.BufferGeometry>) {
   const kept = new Set<unknown>()
-  scene.traverse((o) => {
-    const { geometry } = o as T.Mesh
-    if (!geometry) return
-    for (const a of [geometry.index, ...Object.values(geometry.attributes)]) if (a) kept.add(a.array)
-  })
+  const keep = (geometry?: T.BufferGeometry) => {
+    if (geometry)
+      for (const a of [geometry.index, ...Object.values(geometry.attributes)]) if (a) kept.add(a.array)
+  }
+  scene.traverse((o) => keep((o as T.Mesh).geometry))
+  ;((scene.userData.later ?? []) as T.BufferGeometry[]).forEach(keep)
   for (const { index, attributes } of shapes)
     for (const a of [index, ...Object.values(attributes)])
       if (
@@ -1118,7 +1128,8 @@ export function joinParts(
   const card = gl.getExtension('MARQUETRY_card') as Card | null
   // It looks at a wall of two triangles as quickly as at a piece of a statue, so all
   // that stands still can go to it. On the processor each small shape costs too much.
-  const least = !fine ? undefined : card && !probe?.lists ? 1 : smallest
+  const travels = !!card && !probe?.lists
+  const least = !fine ? undefined : travels ? 1 : smallest
   let chooser: Chooser | undefined
   // For the eye and what renderStatic draws, for the sun, and for any other camera.
   type Seen = ReturnType<Chooser['view']>
@@ -1500,15 +1511,16 @@ export function joinParts(
       })
     const rows: number[] = []
     const pieces: { base: number; wide: boolean }[] = []
-    const made = joinAll([...sets.values()], least, find)
+    const made = joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
     const shared = share(
       new Map(
-        [...sets].map(([key, [{ mesh, shapes, copied, colour, own }]]) => [
+        [...sets].map(([key, [{ mesh, copied, colour, own }]]) => [
           key,
           {
             material: mesh.material as T.MeshStandardMaterial,
-            geometry: shapes[0],
+            // As it is drawn: joining may have changed how many numbers a tone has.
+            geometry: made.get(sets.get(key)!)!.geometry,
             layout: made.get(sets.get(key)!)!.layout,
             copied,
             colour: !!colour,
@@ -1575,7 +1587,7 @@ export function joinParts(
           share: part.share,
           tell: watching.get(mesh),
           whole: whole[0],
-          fixed: stands(part),
+          fixed: stands(part, travels),
           carried: chain.some((o) => moving.has(o))
             ? { row, world: new T.Matrix4().fromArray(matrix), cuts: whole[0].cuts.map((c) => c.box) }
             : undefined,
@@ -1724,6 +1736,45 @@ export function joinParts(
     cuts.forEach((cut, k) =>
       box.union(boxes[from + k].copy(cut).applyMatrix4(world).expandByScalar(0.005)),
     )
+  }
+  // The same for what is drawn in pieces, alone or in a set that is filled again. There the
+  // card chooses.
+  const travellers = new Map<Item, { group: number; copy: number }>()
+  function travel() {
+    for (const [item, { group, copy }] of travellers) {
+      if (item.gone) {
+        travellers.delete(item)
+        continue
+      }
+      const { mesh, chain, box, carried, refill: set } = item
+      if (set) {
+        const { instanceMatrix, count } = set.set
+        if (set.held === instanceMatrix.version && set.count === count) continue
+        set.held = -1
+        refill(set)
+        set.held = instanceMatrix.version
+        chooser!.move(
+          group,
+          copy,
+          instanceMatrix.array,
+          count,
+          Math.max(count, set.count ?? instanceMatrix.count),
+        )
+        set.count = count
+        continue
+      }
+      const { row, world, cuts } = carried!
+      e.multiplyMatrices(chain[1].matrixWorld, mesh.matrix)
+      if (e.equals(world)) continue
+      world.copy(e)
+      const texture = table.value as T.DataTexture
+      writeCopy(texture.image.data as Float32Array, row, 0, world.elements)
+      renew(texture, row, 16)
+      box.makeEmpty()
+      for (const cut of cuts) box.union(round.copy(cut).applyMatrix4(world))
+      box.expandByScalar(0.005)
+      chooser!.move(group, copy, world.elements)
+    }
   }
   // Send a part of the table up again. Each line goes by itself.
   function renew(texture: T.DataTexture, start: number, length: number) {
@@ -2063,8 +2114,10 @@ export function joinParts(
       const steps: Placed[] = []
       for (let i = item.from; i < item.to; i += each) {
         const base = data[group.first + i]
-        // Small shapes stand together in runs. In pieces each copy is by itself.
-        for (let copy = 0; copy < group.copies[i]; copy++) {
+        // Small shapes stand together in runs. In pieces each copy is by itself. A set that is
+        // filled again has room for all that may come.
+        const many = item.refill ? item.refill.set.instanceMatrix.count : group.copies[i]
+        for (let copy = 0; copy < many; copy++) {
           const row = Math.abs(base) + copy * (base < 0 ? 5 : 4)
           const place = new T.Matrix4().set(
             ...(Array.from(data.subarray(4 * row, 4 * row + 12)) as Parameters<T.Matrix4['set']>),
@@ -2105,13 +2158,23 @@ export function joinParts(
     if (chooser) {
       const first = all.add(items)
       cards.push(made)
+      const [travelling, begins]: [Item[], number[]] = [[], []]
+      let copy = 0
+      for (const item of items) {
+        if (item.carried || item.refill) {
+          travelling.push(item)
+          begins.push(copy)
+        }
+        copy += item.steps!.length
+      }
       made.number = chooser.add(
         items.flatMap(({ steps }, n) => steps!.map((copy) => ({ copy, item: first + n }))),
         group.solid && group.sheet!.layout.fields[0].type === 'float',
         stillIn(group),
       )
+      travelling.forEach((item, i) => travellers.set(item, { group: made.number!, copy: begins[i] }))
       // The card knows them now, and there are hundreds of thousands.
-      if (!probe?.lists) for (const item of items) item.steps = []
+      for (const item of items) item.steps = []
     }
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
@@ -2221,6 +2284,7 @@ export function joinParts(
     prepare(camera: T.Camera, hidden: Hidden | undefined, casting: boolean) {
       start.finish()
       frames++
+      if (travellers.size) travel()
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       visitor ??= camera
       chosen = camera

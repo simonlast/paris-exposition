@@ -30,7 +30,11 @@ export const heights = {
   top: 12.56,
 } as const
 // Going north along the front, from the middle of the plan.
-export const posts = [-1.5, -0.5, 0.5, 1.5].map((k) => 0.116 + 2.797 * k)
+// The posts are square to the eye in no plate. Their fronts, told from their sides, are 47 cm
+// wide and stand about the axis.
+export const posts = [-1.5, -0.5, 0.5, 1.5].map((k) => 0.04 + 2.797 * k)
+export const post = 0.235 // half its width
+export const bays = [-1, 0, 1].map((k) => 0.116 + 2.797 * k)
 export const windows = [-1, 0, 1].map((k) => 0.154 + 2.802 * k)
 export const pilasters = [-4.28, -1.3, 1.5, 4.29]
 export const beasts = { north: 5.915, south: -5.83 }
@@ -53,7 +57,7 @@ export function asieHit(px: number, pz: number, pad: number) {
   const within = (a: number, b: number, c: number, d: number) => u > a - pad && u < b + pad && v > c - pad && v < d + pad
   if (within(-34.2, -11.2, -7.6, 7.05) || within(-31.2, -12.2, -13.1, 12.8)) return true
   if (within(-12.2, -8.4, -7.36, -4.3) || within(-12.2, -8.4, 4.35, 7.05)) return true
-  return posts.some((p) => within(-8.75, -8.3, -p - 0.2, -p + 0.2)) || vases.some(([a, b]) => Math.hypot(u - a, v - b) < 0.27 + pad)
+  return posts.some((p) => within(-8.75, -8.3, -p - post, -p + post)) || vases.some(([a, b]) => Math.hypot(u - a, v - b) < 0.27 + pad)
 }
 // Where the casts of tools/asie.py stand: plate metres, foot and the bearing of
 // the wall. The fret alone fills the walls whose own reliefs are not legible.

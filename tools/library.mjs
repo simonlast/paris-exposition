@@ -2,7 +2,7 @@
 // stay until anything changes that went into them.
 import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readyShapes } from './shapes.mjs'
@@ -17,7 +17,13 @@ const fits = () =>
   existsSync(list) &&
   Object.entries(JSON.parse(readFileSync(list))).every(([file, mark]) => digestOf(file) === mark)
 
-/** Gives the page its files where MARQUETRY=1 asks for them, and none otherwise. */
+/** Where the shapes are laid out if they have a home of their own, ready to be sent there. */
+export const apart = join(root, 'dist-shapes')
+
+/**
+ * Gives the page its files where MARQUETRY=1 asks for them, and none otherwise. They are part
+ * of the site, or stand at the address in SHAPES, such as SHAPES=https://shapes.example.org.
+ */
 export function library() {
   const name = 'virtual:library'
   return {
@@ -38,14 +44,28 @@ export function library() {
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
-      const lean = JSON.parse(readFileSync(join(folder, 'lean/list.json')))
+      const lean = JSON.parse(readFileSync(join(folder, 'lean/list.json'))).map(({ file, jobs }) => ({
+        file: 'lean/' + file,
+        jobs,
+      }))
+      const urls = [...files, ...lean.map(({ file }) => file)].map((file) =>
+        JSON.stringify(join(folder, file) + '?url&no-inline'),
+      )
+      const home = process.env.SHAPES?.replace(/\/+$/, '')
+      if (home) {
+        // Named by what is in them, so old and new ones can lie side by side for ever.
+        rmSync(apart, { recursive: true, force: true })
+        mkdirSync(apart)
+      }
+      const away = files.map((file) => {
+        if (!home) return
+        const name = digest(readFileSync(join(folder, file))).slice(0, 20) + '.bin'
+        if (!existsSync(join(apart, name))) linkSync(join(folder, file), join(apart, name))
+        return JSON.stringify(`${home}/${name}`)
+      })
       return (
-        [...files, ...lean.map(({ file }) => 'lean/' + file)]
-          .map(
-            (file, i) => `import u${i} from ${JSON.stringify(join(folder, file) + '?url&no-inline')}\n`,
-          )
-          .join('') +
-        `export default [${files.map((_, i) => 'u' + i)}]\n` +
+        urls.map((url, i) => (away[i] ? '' : `import u${i} from ${url}\n`)).join('') +
+        `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]`
       )
     },

@@ -17,6 +17,7 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
+import { loadFloor } from './renderer/floor'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
@@ -26,6 +27,7 @@ import { sunOnly } from './renderer/cast'
 import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
+import { again } from './arrive.ts'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { riverSurface } from './renderer/river'
@@ -122,7 +124,7 @@ export async function world(
   const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
     await Promise.all([
       streetMaterials(),
-      new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+      again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
       foliageTexture(renderer),
       loadShelter(shelterURL),
       loadBounce(bounceURL),
@@ -132,7 +134,8 @@ export async function world(
       loadCity(),
       loadReliefs(),
       loadSculpture(opening, lightStatues, undefined, leanly ? workshop.unpacked : undefined),
-      loadCloth(),
+      again(loadCloth),
+      loadFloor(),
     ])
   probe?.end()
   probe?.begin('setup')
@@ -147,6 +150,7 @@ export async function world(
     plainScale = new T.Vector4(1, 1, 0, 1)
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
+  const hazySun = new T.Color(0xfffaf2)
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -406,7 +410,12 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
-      sky.held.value = lens ? 0.74 : 1
+      // Under haze a photograph's sky is printed to the tone of the plates, hardly
+      // lighter than pale stone, whatever the exposure of the ground. On a clear day
+      // its clouds are as white as the walls.
+      const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
+      const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * 2 ** -stops, hazy) : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -427,7 +436,7 @@ export async function world(
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
-        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0, 0.6) : 0,
+        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0,
         1,
       )
       walkScale.set(air.indirectScale.value.x, gain * daylight.bounce, daylight.warm, 1)
@@ -435,7 +444,10 @@ export async function world(
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(lens?.id ? 0xffefd9 : daylight.colour)
+      // Thin cloud mixes the sun with the white of the sky round it. The roads of A47920
+      // and A45492, both under a haze, are an eighth cooler than under a clear sun.
+      sun.color.set(daylight.colour)
+      if (lens?.id) sun.color.lerp(hazySun, T.MathUtils.smoothstep(lighting.haze, 0.15, 0.4))
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
         ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [
@@ -597,14 +609,16 @@ export async function world(
     const until = performance.now() + 30_000
     for (let n = 0; n < answers || (rough() && performance.now() < until); n++) {
       draw(opening, performance.now())
-      await new Promise((done) => setTimeout(done, 8))
+      // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
+      await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
     }
     library.ahead(150e6)
   }
   // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
   // of its pieces are there.
   let last = '',
-    stills = 0
+    stills = 0,
+    asked = false
   const drawn: typeof draw = (...now) => {
     draw(...now)
     if (!library) return
@@ -612,8 +626,13 @@ export async function world(
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
     if (here !== last) stills = 0
     last = here
-    if (stills++ < 600 && (stills < answers || rough()))
-      setTimeout(() => window.dispatchEvent(new Event('picture')))
+    if (asked || stills++ >= 600 || (stills >= answers && !rough())) return
+    asked = true
+    const again = () => {
+      asked = false
+      window.dispatchEvent(new Event('picture'))
+    }
+    void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
   }
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)

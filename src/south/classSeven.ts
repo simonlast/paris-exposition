@@ -670,17 +670,9 @@ export function classFront(signed: boolean) {
   )
 }
 export function decoratorsCourt(middle: number) {
-  const outline: [number, number][] = [
-    [-carving, ours.shelf],
-    [carving, ours.shelf],
-    [carving, top - 0.03],
-    [-carving, top - 0.03],
-  ]
   group(middle, 0, north, 0, () => {
     relief('decorators-front', () => front(), 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('decorators-title', () => title(), 0, 0, 0, 1, 1, 1, 0xffffff)
-    painting('classe-7-left', outline, door - panelAt, 0, -0.026, { tone: 0xd9d2c4 })
-    painting('classe-7-right', outline, door + panelAt, 0, -0.026, { tone: 0xd9d2c4 })
     doorway()
     garden()
   })

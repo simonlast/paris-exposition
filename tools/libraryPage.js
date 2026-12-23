@@ -158,7 +158,15 @@ export async function handOver() {
     const { arrays } = packer.pack
     // Two lists of the same numbers become one, so that it is clear which one was cut.
     const id = new Map()
-    const first = arrays.map(({ array }, i) => id.get(array) ?? (id.set(array, i), i))
+    const alike = (a, b) => a.size === b.size && !a.normalized === !b.normalized && !a.half === !b.half
+    const first = arrays.map((a, i) => {
+      const known = id.get(a.array)
+      if (known === undefined) id.set(a.array, i)
+      else if (alike(arrays[known], a)) return known
+      // Read in two ways, so it is not clear which. Then its numbers come along.
+      else needed.add(a.array)
+      return i
+    })
     for (const s of packer.pack.shapes) {
       s.attributes = s.attributes.map(([name, i]) => [name, first[i]])
       if (s.index >= 0) s.index = first[s.index]

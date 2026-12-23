@@ -12,7 +12,7 @@ const file = new URL('../src/treeTrim.json', import.meta.url)
 const before = await readFile(file, 'utf8')
 await writeFile(file, '[]\n')
 const server = await createServer({
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true },
   logLevel: 'error',
 })

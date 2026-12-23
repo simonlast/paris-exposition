@@ -7,7 +7,7 @@ import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Place } from '../model.ts'
 import { backedPane, beam, both, box, drum, group, oval, relief, sized } from '../kit.ts'
 import { blooms, dice, ease, fuse, painted, planting, sheet, slab, turned, vase } from '../southKit.ts'
-import { braid, crafts, jar, prism, stagger } from './courtArt.ts'
+import { braid, jar, prism, stagger } from './courtArt.ts'
 import { dado, pier as carvedPier, rail as handrail } from './courtPier.ts'
 import { painting } from '../paintings.ts'
 import { axis as middle, frames, front, landing, range, yard } from './courtSites.ts'
@@ -220,7 +220,7 @@ const gate = () => {
   for (const s of both) parts.push(slab(s * 0.6, 1.95, 0.05, 0.42, 0.42, 0.03, 0x6d6f6c))
   return fuse(...parts)
 }
-function doorway(x: number, seed: number) {
+function doorway(x: number) {
   const { wall: z, door: half, doorTop, lip, inner, outer, floor } = front
   const reach = (outer - inner) / 2,
     out = half + 0.42
@@ -235,6 +235,9 @@ function doorway(x: number, seed: number) {
   }
   box(x, doorTop, z + 0.5, out * 2, lip - doorTop, 1, plaster)
   box(x, doorTop - 0.02, z + 0.9, out * 2, 0.16, 0.9, shade)
+  // A pale panel, all but flush. Its low carving shows as a few broken lines in A45561S
+  // and can't be read, so none is carved here.
+  box(x, 6.236, z - 0.005, 3.756, 1.393, 0.05, pale)
   relief(
     'court-gate',
     gate,
@@ -243,18 +246,6 @@ function doorway(x: number, seed: number) {
     z + 0.86,
     (2 * half) / 3.3,
     (doorTop - floor) / 5.4,
-    1,
-    0xffffff,
-    180,
-  )
-  relief(
-    'court-crafts' + seed,
-    () => crafts(seed),
-    x,
-    6.236,
-    z - 0.03,
-    3.756 / 3.94,
-    1.393 / 1.45,
     1,
     0xffffff,
     180,
@@ -1460,7 +1451,7 @@ export function court(p: Place): boolean {
           turret(axis + s * t)
           planter(axis + s * (t + 0.33))
         }
-        doorway(axis + (s * (inner + outer)) / 2, s > 0 ? 17 : 29)
+        doorway(axis + (s * (inner + outer)) / 2)
       }
       peristyle()
       forecourt()

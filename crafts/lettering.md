@@ -72,7 +72,8 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45411S](https://
 | Leaving the shadow to the sun's shadow map | Its points are wider than the strokes, so the letters float |
 | A deep letter in place of a shadow | Looks like a toy brick. Most letters stood 2 to 4 cm off the wall |
 | Lightening an ink because the letters came out black | The shadow sheet lay over them. Look for the cause before changing a colour |
-| One line drawn through a sharp corner | The stroke of M and N shrinks or runs out of the letter. `strip` in `sticks.ts` starts a new piece at each corner |
+| One line drawn through a sharp corner | The stroke of M and N shrinks or runs out of the letter. `strip` in `sticks.ts` and in `stripSign.ts` starts a new piece at each corner |
+| A little light of its own in a white letter | Unseen in the sun, but in shade the sign glows. No sign is lit by day |
 
 ## Next
 
@@ -83,7 +84,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | La Maîtrise | A47095, A45532S | Cut 3 cm into the wall | Done |
 | Belgique | A47136S, A47137S | Square letters cut deep. Depth inferred | Done |
 | Studium-Louvre, door and eight boards | A45551, A45506, A46181X, A45560S | Pale raised letters on a rail, painted boards | Done |
-| Place Clichy | A45499S, A45571X | Thin strips with 6.5 mm of air behind them, in dark grey paint, on a wall without a seam. The west face is too oblique to read and repeats another | Done |
+| Place Clichy | A45499S, A45571X, A45590 | Thin strips with 6.5 mm of air behind them, in dark grey paint, on a wall without a seam. The west face is too oblique to read and repeats another | Done |
 | Primavera | A47102S | Raised, pale on pale discs. Over the entrance warm letters 28 cm high on a brown board | Done |
 | Poland, front and gate | A45677, A45411S | Dark on the front, cut and gilded on the gate | Done |
 | Czechoslovakia | A45401S | Pale raised letters | Done, with the kiosk (A46201) |

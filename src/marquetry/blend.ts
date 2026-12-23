@@ -377,7 +377,7 @@ function switched(lines: Line[], all: number) {
   return out
 }
 
-const maps = [
+export const maps = [
   'map',
   'normalMap',
   'roughnessMap',
@@ -478,10 +478,12 @@ const plain = (m: T.MeshStandardMaterial) =>
   !m.lightMap &&
   m.side !== T.BackSide
 
-// A shader reads 16 pictures at most, and a few belong to the light.
-const pictures = (text: string) =>
-  text.split('\n').filter((line) => /^uniform\b.*sampler/.test(line) && !/spot|point|ltc/i.test(line))
-    .length
+// A shader reads 16 pictures at most, and a few belong to the light. One statement
+// can name several, as the volumes of bounced light do.
+export const pictures = (lines: string[]) =>
+  lines
+    .filter((line) => /^uniform\b.*sampler/.test(line) && !/spot|point|ltc|sunShadow/i.test(line))
+    .reduce((sum, line) => sum + line.split(',').length, 0)
 const passed = (text: string) =>
   text.split('\n').filter((line) => /^(?:\w+ )*varying /.test(line)).length
 
@@ -512,7 +514,7 @@ export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most =
       const vertexShader = write(v),
         fragmentShader = write(f)
       if (!vertexShader || !fragmentShader) return false
-      if (pictures(fragmentShader) > 16 || passed(fragmentShader) > 26) return false
+      if (pictures(fragmentShader.split('\n')) > 16 || passed(fragmentShader) > 26) return false
       Object.assign(family, { v, f, text: { vertexShader, fragmentShader } })
       return family.kinds.push(kind)
     })

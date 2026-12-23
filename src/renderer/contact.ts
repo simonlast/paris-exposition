@@ -4,6 +4,7 @@ import * as T from 'three'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
+import { housed } from './shadow.ts'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
@@ -18,9 +19,10 @@ gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,
 export const look = {
   // Exposure against the plain light of the scene.
   exposure: 2 ** -0.18,
-  // Neutral film. Balanced towards blue, sunlit roads and stone looked like snow
-  // (A45551), and Simon found the walk cold.
-  balance: [1, 1, 1.01],
+  // Hardly blue. Further towards blue, sunlit roads and stone looked like snow
+  // (A45551). Quite neutral, nine plates of ten were cooler than ours. The walk has a
+  // film of its own, because Simon found it cold.
+  balance: [0.98, 1, 1.035],
   // How far light and shade part. One is what the light itself gives.
   depth: 1.5,
   // In the darkest tones the film flattens out again, below `toe` of that pale stone.
@@ -197,7 +199,7 @@ export function contactPass() {
      open+=textureLod(zBuffer,st+pixels*(vec2(i&1,i>>1)*2.-1.),0.).x>=1.?.25:0.;
     float core=90.*exp(-away*away/1.4)*mix(.06,1.,open);
     float skirt=150./pow(1.+away*away/3.,1.7)*lash;
-    float veil=.42/(1.+away*away/130.);
+    float veil=.14/(1.+away*away/130.);
     return glare.x*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
    }
    // The same film for the walk and the photographs. Around the tone that stays put,
@@ -212,7 +214,9 @@ export function contactPass() {
     float lift=pow(1.+foot*foot,.5*(deep-${look.slope.toFixed(3)}));
     c=.5*c*pow(dim,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
     c*=lift;
-    c=mix(c,knee+(1.-knee)*(1.-exp((knee-c)/(1.-knee))),step(knee,c));
+    // A long shoulder: what is four times as bright as pale stone still shows its grain.
+    vec3 over=max(c-knee,0.)/(1.-knee);
+    c=min(c,knee)+(1.-knee)*over*pow(1.+pow(over,vec3(1.2)),vec3(-1./1.2));
     return mix(vec3(dot(c,grey)),c,${look.colour.toFixed(3)});
    }
    void main(){
@@ -400,23 +404,26 @@ export function contactPass() {
         reach: { value: 1 },
         meter: uniforms.meter,
         walk: uniforms.walk,
-        outside: { value: new T.Vector2(1, 1) },
+        outside: { value: new T.Vector4(1, 1, 0.5, 0.16) },
       },
       depthTest: false,
       depthWrite: false,
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter;uniform float lapse,walk,reach;uniform vec2 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter;uniform float lapse,walk,reach;uniform vec4 outside;
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
     vec2 sum=vec2(0.);
+    float high=0.;
     for(int i=0;i<48;i++){
      vec2 u=(vec2(i%8,i/8)+.5)/vec2(8.,6.);
      float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722));
      vec2 q=(u-vec2(.5,.45))/vec2(.42,.38);
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
      sum+=vec2(log(clamp(l,.002,.8)),1.)*w;
+     l=min(l,.8);
+     high+=l*l*l*l*w;
     }
     // Outdoors the exposure is fixed, so that shade stays shade. Below that the eye
     // makes up for a good half of what the light lacks. A dark room is darker than
@@ -425,8 +432,13 @@ export function contactPass() {
     float wanted=clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.);
     // A look out of a white room's door does not ask for more.
     wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
-    // Out of doors it follows where one looks: a little wider towards deep shade.
-    if(walk>0.)wanted=max(wanted,outside.x*clamp(sqrt(.16/exp(sum.x/sum.y)),1.,outside.y));
+    // Out of doors it follows where one looks: wider towards deep shade, but never so far
+    // that the sunlit stone in the same view burns out.
+    float pale=sqrt(sqrt(high/sum.y));
+    if(walk>0.){
+     float shaded=min(pow(outside.w/exp(sum.x/sum.y),outside.z),.5/pale);
+     wanted=max(wanted,outside.x*clamp(shaded,1.,outside.y));
+    }
     // Where sunlit paving fills the view, as from the air, the eye closes until the
     // road keeps its colour.
     if(walk>0.)wanted*=clamp(pow(.3/exp(sum.x/sum.y),.8),.5,1.);
@@ -451,6 +463,9 @@ export function contactPass() {
   const white = [
     { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 5 },
     { at: [23.16, 467.31], size: [15, 15], reach: 3 },
+    // Ruhlmann's round salon has grey silk on its walls, and its three windows were
+    // enough for the photographs of 1925 to show every chair.
+    { at: [-26.26, 314.75], size: [8.3, 8.5], reach: 11 },
   ]
   function eyeRange({ x, y, z }: T.Vector3) {
     const room = white.find(
@@ -506,7 +521,15 @@ export function contactPass() {
       : 0
     uniforms.gain.value = 2 ** (ev + above)
     const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
-    iris.material.uniforms.outside.value.set(2 ** open, 2 ** glance)
+    // Under the trees the eye makes up for more of the missing light. Rooms and views
+    // from the air keep what they had.
+    const under = (1 - housed.value) * (1 - T.MathUtils.smoothstep(y, 6, 30))
+    iris.material.uniforms.outside.value.set(
+      2 ** open,
+      2 ** (glance + under),
+      0.5 + 0.6 * under,
+      0.16 - 0.03 * under,
+    )
     uniforms.tone.value.set(
       ...(balance.map((v) => v * look.exposure) as [number, number, number]),
       depth,
