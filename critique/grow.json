@@ -104,13 +104,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "A46130S",
-   "score": 68,
-   "guess": "x 80, z -142, yaw -100, looking west. Rough: the tower stands right above this wall, so probably the east end of Belgium",
-   "why": "The other end of Belgium, with its garden, well and flower beds",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A47098",
    "score": 66,
    "guess": "x 54, z 154, looking south-west (yaw 212). Rough: the south shop at left, buildings seen through the posts",
@@ -710,10 +703,6 @@
   },
   {
    "id": "A46132S",
-   "why": "near-copy of A46130S"
-  },
-  {
-   "id": "A73770X",
    "why": "near-copy of A46130S"
   },
   {

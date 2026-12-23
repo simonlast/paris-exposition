@@ -160,6 +160,10 @@ function exposure(id: string): {
       return { sun: paris(165, 8.5), haze: 0.34, strength: 3.6, sky: 0.8, environment: 0.7 }
     // The camera studies below take their hour from the lit faces and cast
     // shadows in each plate, and the cloud from its sky. All are estimates.
+    // The garden end faces east, under a white August sky.
+    case 'A46130S':
+    case 'A73770X':
+      return { sun: paris(233, 10.2), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
     // Belgium: the south side is lit and the west porch is in half shade.
     case 'A47136S':
       return { sun: paris(267, 10.6), haze: 0.62, strength: 3, sky: 0.8, environment: 0.66 }

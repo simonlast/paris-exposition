@@ -686,7 +686,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   }
   // The two waters of the Alpes-Maritimes lie inside round copings, which hide their corners.
   for (const [x, y, z, r] of [
-    [alpes.pool.x, 0.13, alpes.pool.z, alpes.pool.r],
+    [alpes.pool.x, 0.07, alpes.pool.z, alpes.pool.r],
     [0, 0.33, 0, 0.92],
   ]) {
     const still = stillWater(2 * r, 2 * r, { corner: 0.3 * r, reach: 9 })

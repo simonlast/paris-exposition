@@ -361,8 +361,27 @@ export const belgianSteps = {
   lantern: { x: 11.99, z: -7.46 },
   gallery: { half: 6.67, back: -29.9 },
   tower: { half: 6.13, front: -29.34, back: -34.75 },
-  // One low storey behind the tower, on plan VII and both air photographs.
-  rear: { half: 6.1, back: -39.5 },
+  // The garden hall behind the tower with its bay, the well and the plot round them.
+  // Solved from A46130S and A73770X (belgianGarden.ts).
+  rear: { half: 4.5, front: -34.75, back: -41 },
+  bay: { half: 3, front: -41.8 },
+  well: { x: -4.65, z: -45.5 },
+  garden: [
+    [-8.4, -51.6],
+    [-8.8, -35.2],
+    [-4.6, -35.2],
+    [-4.6, -41.05],
+    [-3.1, -41.05],
+    [-3.1, -41.9],
+    [3.1, -41.9],
+    [3.1, -41.05],
+    [4.6, -41.05],
+    [4.6, -35.2],
+    [7.2, -35.2],
+    [7.2, -49.6],
+    [1.5, -50.7],
+    [-2.8, -51.5],
+  ] as [number, number][],
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -755,6 +774,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
             ? gallery.half
             : rear.half
     const beside = depth > -tower.front - pad && depth < -tower.back + pad ? tower.half : 0
+    // The garden behind is planted from kerb to kerb.
+    if (depth > 35.2 - pad && depth < 50.6 + pad && across > -8.7 - pad && across < 7.2 + pad) return true
     return depth > -0.1 - pad && depth < -rear.back + pad && dz < Math.max(half, beside) + pad
   }
   // La Tamise's projecting west return is just outside the plan line.
