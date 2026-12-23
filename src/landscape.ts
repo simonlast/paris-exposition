@@ -14,6 +14,7 @@ import { victorClearing } from './gates/victorPlan.ts'
 import { clearStems, oldTree } from './outer/oldTree.ts'
 import { axis, frames, yard } from './south/courtSites.ts'
 import { court } from './south/gardenSites.ts'
+import { well } from './south/guevrekianPlan.ts'
 import { lilies } from './south/sevresSites.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
@@ -380,9 +381,9 @@ export function landscape(
       const depth = s > 0 ? eastApron.back : northApron.back
       const turn = s > 0 ? southTurn : 406
       if (s > 0) {
-        // The slab stops round the lily garden, the Collectionneur's sunken garden and the pool of
-        // the metalworkers' court, whose water lies below the street. The holes are square
-        // to the river, so four strips square to each place close its corners.
+        // The slab stops round the lily garden, the Collectionneur's sunken garden,
+        // Guévrékian's pools and the pool of the metalworkers' court, whose water lies below
+        // the street. The holes are square to the river, so four strips square to each place close its corners.
         const turn = 5.71059 * (Math.PI / 180)
         const slab = (x0: number, x1: number, z0: number, z1: number) =>
           groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
@@ -400,7 +401,7 @@ export function landscape(
         slab(-landWest, ends[0], sides[0], sides[1])
         slab(ends[1], southTurn, sides[0], sides[1])
         from = sides[1]
-        for (const { x, z, half } of [lily, court, { x: axis, z: frames.yard.z, half: yard.well }]) {
+        for (const { x, z, half } of [lily, court, well, { x: axis, z: frames.yard.z, half: yard.well }]) {
           const garden = new T.Vector3(x, 0, z).applyMatrix4(placement().invert()),
             cut = half * (Math.cos(turn) + Math.sin(turn))
           slab(-landWest, southTurn, from, garden.z - cut)

@@ -38,6 +38,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Pavillon Lalique (10) | 19.9, 470.8, turned 43 degrees, floor 0.449. Hall 8.95 square inside, 5.9 high; dining room behind it, 8.6 by 5.8. From the plan of the report (sheet 13), A46182S and plate EAL 22, solved apart and agreeing. `gardenPavilionSites.ts` |
 | Vacherot's garden | (-25.4, 336.3), pergolas 7.9 m from its centre. A45549S, A45578S, A45514, A47055S, A47058S |
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
+| Guévrékian's garden | Corner of the pool (-59.9, 512.6), from plan II. All places and heights are in `guevrekianPlan.ts`. [How it was measured](../../research/atlas/guevrekian.md) |
 | Museum (13), Fontaine (12), Art et Décoration (11) | Middles (-26, 432.1), (23.65, 431.8) and (-26.2, 467.1), three octagons 16.1 m across. Vertical air photograph less the lean of their height, and pc-esplanade-night |
 | Gardens I.97 bis and I.55 bis | South of the museum and of Fontaine, in `jardinSites.ts`. Plans II and III and A-144_0047. No plate shows flowers there, so the beds are plain grass |
 | Seen from the wine tower | pc-esplanade-night, pc-bridge-end-night and pc-esplanade-night-2 look south, north and north east from the terrace of the north west tower. They fix roofs over the whole esplanade. [What they show](../../log/2026-12-22-from-the-wine-tower.md) |

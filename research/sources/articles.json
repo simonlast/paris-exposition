@@ -1,4 +1,17 @@
 {
+ "bonney-guevrekian": {
+  "type": "photograph",
+  "title": "Garden by Gabriel Guévrékian",
+  "maker": "Thérèse Bonney",
+  "date": "1925",
+  "archive": "Smithsonian Libraries",
+  "link": "https://library.si.edu/collection/therese-bonney-photographs",
+  "shows": "The pools, the ball and the toothed wall in black and white. Print GTE058 of the collection.",
+  "supports": [
+   "garden-guevrekian"
+  ],
+  "licence": "Link only"
+ },
  "braecke-art-decoratif": {
   "type": "article",
   "title": "L’Art décoratif, statue for the Belgian entrance",
@@ -426,6 +439,19 @@
    "garden-sevres"
   ]
  },
+ "drawingmatter-guevrekian": {
+  "type": "article",
+  "title": "Garden Earthly Delights · Guévrékian's garden of water and light",
+  "maker": "Drawing Matter",
+  "date": "1925",
+  "archive": "Drawing Matter",
+  "link": "https://drawingmatter.org/garden-earthly-delights/",
+  "shows": "A sharp print of the garden from above, and the design in watercolour.",
+  "supports": [
+   "garden-guevrekian"
+  ],
+  "licence": "Link only"
+ },
  "dutch-schools": {
   "type": "article",
   "title": "Section des Pays-Bas · L’enseignement dans les écoles d’art décoratif",
@@ -585,6 +611,19 @@
   "supports": [
    "48"
   ]
+ },
+ "pop-00158992": {
+  "type": "photograph",
+  "title": "Garden of water and light",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Ministère de la Culture, plateforme ouverte du patrimoine",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00158992",
+  "shows": "The garden from the road, small print.",
+  "supports": [
+   "garden-guevrekian"
+  ],
+  "licence": "Link only"
  },
  "POP-00159342": {
   "type": "photograph",
