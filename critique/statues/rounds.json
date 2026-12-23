@@ -372,10 +372,10 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "8f744319e21f13e3",
+    "shape": "cc3bf12e823117c2",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "15: cloth of the flying dancer breaks into ripples, far-left child a jumble, kneeling child's head merges with the arms, grooves across the faces. Blind pair beside the marble: 2 against 4.5",
+    "bad": 2.5,
+    "worst": "in the court: the reclining child's head is a cap and its limb ends in a paddle, the far-left heads fuse, soft ripples in hill and cloth. Blind pair there, new against present: 2.5 against 4.5",
     "date": "2026-12-23",
     "human": true,
     "relief": true,
@@ -392,7 +392,7 @@
     },
     "instead": {
       "shape": "7952ff219cd1f47b",
-      "bad": 3
+      "bad": 4.5
     },
     "excepted": "7952ff219cd1f47b"
   },
@@ -417,10 +417,10 @@
     "excepted": "fb014098dfd32946"
   },
   "bernard-right": {
-    "shape": "e1de0e93d61a1879",
+    "shape": "2991d2a4c7184309",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "15: the children are a knot of lumps, the seated man's head merges with the arm behind, faces of the standing pair vague. Blind pair beside the marble: 2 against 3.5",
+    "bad": 2.5,
+    "worst": "in the court: the seated man's arms and the hands at the chest are hard to read, the standing pair's faces a little like masks, three children knotted. Blind pair there, new against present: 2.5 against 3.5",
     "date": "2026-12-23",
     "human": true,
     "relief": true,
@@ -437,7 +437,7 @@
     },
     "instead": {
       "shape": "7636547971db5a29",
-      "bad": 2.5
+      "bad": 3.5
     },
     "excepted": "7636547971db5a29"
   },

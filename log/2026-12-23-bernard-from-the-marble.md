@@ -12,8 +12,13 @@ The panels read from the Nantes plaster had torn shapes round the couple, a bare
 - One reading of the whole panel instead of groups cut out and pasted on a flat field. The torn shapes were the edges of those cuts.
 - Adding the plaster's soft slopes under the marble's lines where the marble is faint: the couple, the seated group, the standing women at the right. From the porch the marble alone looked pale beside the middle panel.
 - A few millimetres of roundness inside the outline of each head of the left panel, because the museum's light is flat.
+- Running the chiselled ground on where the marble ends, level with what lies beside it, and calming the chisel marks along the top. Plain stone there read as a carving that stops too early.
 
 ## Did not work
 
 - The traced figures of the seated group (`forms.py`): smooth sausages beside the real carving.
 - The marble alone for the standing heads at the right end: its reading broke into a block, so the plaster leads there.
+
+## Judged
+
+A fresh blind judge saw both versions in the court, from the ground: left 2.5 against 4.5 for the version of release 33, right 2.5 against 3.5, from the side 2 against 3. Still open: the seated man's arms and the hands at his companion's chest, the reclining child's head and hand, the three knotted children.
