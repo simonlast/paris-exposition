@@ -4,46 +4,6 @@
 
 [All views](../climb.md)
 
-## A45522S
-
-**The east row from the avenue** · matters 5 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> | <img src="../../critique/pictures/A45522S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45522S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45522S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45522S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 41 | 41 | 37 | 39 |
-
-**release 11, first look: 2 of 4 off**
-
-1. One of our lamp posts stands in front of Mulhouse. The photograph has it farther on, by the Collectionneur.
-2. The gable of Mulhouse towards the avenue is glass and blue timber in the photograph. The scene shows mostly roof there.
-3. The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.
-2. The Lyon pavilion is a few plain dull boxes. The plate has a bright, finely stepped front with a huge dark recessed portal, pale panels inside it and many small ledges.
-3. The garden strip: loose trees with black cores, a thin hedge on stalks and a loud red border on bare paving. The plate has dense clipped hedges, tall solid cones, low mixed borders with grass edges, a statue and an urn.
-4. About seven folding chairs on a sandy edge and pale gravel with many wheel tracks are missing. Ours has a heavy even kerb and a smooth blurred grey road.
-5. The urn figures are melted lumps on narrow seamed barrels; the plate has seated bodies on wide smooth bowls. The Grand Palais dome reads as sheet metal, and the dark sculpted block beside it is missing.
-6. The tower caps are low faceted lids over a band of speckled scallops. The plate has eight-sided drums with rounded domes over one crisp cornice.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Tiled roof of Mulhouse | fail | fail | A blank building and a lamp where the roof should run on; tiles like confetti |
-| Wine tower | fail | fail | A speckled band of scallops under faceted lids |
-| Stepped pavilion of Lyon | fail | fail | No portal, only blank wall |
-| Lamps | fail | fail | The lamp is not where the plate has it |
-| Hedges and pointed evergreens | fail | fail | A dark spike with loose sprigs round it, on bare paving |
-| Urns and the Grand Palais | fail | fail | Melted forms on a stub, no body can be read |
-| Chairs and road | fail | fail | No chairs, a heavy kerb and a blurred road |
-| Hedges, a few steps away | fail |  | The tree ends in a clean circle that hovers over the ground |
-| Stepped pavilion, a few steps away | fail |  | The great window is an opaque blue sheet |
-
-**Next:** About seven folding chairs on a sandy edge are missing.
-
 ## A45486
 
 **Cour des Métiers · Lalique fountain** · matters 5 of 5
@@ -887,6 +847,58 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty
 8. Heavy black panels beside the sign, and a tower at the right edge, which the photograph does not show
 
 **Next:** Sunlit and shaded walls are nearly the same tan. The photograph has white fronts.
+
+## A45522S
+
+**The east row from the avenue** · matters 5 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> | <img src="../../critique/pictures/A45522S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45522S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45522S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45522S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 41 | 41 | 37 | 39 |
+
+**release 11, first look: 2 of 4 off**
+
+1. One of our lamp posts stands in front of Mulhouse. The photograph has it farther on, by the Collectionneur.
+2. The gable of Mulhouse towards the avenue is glass and blue timber in the photograph. The scene shows mostly roof there.
+3. The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.
+2. The Lyon pavilion is a few plain dull boxes. The plate has a bright, finely stepped front with a huge dark recessed portal, pale panels inside it and many small ledges.
+3. The garden strip: loose trees with black cores, a thin hedge on stalks and a loud red border on bare paving. The plate has dense clipped hedges, tall solid cones, low mixed borders with grass edges, a statue and an urn.
+4. About seven folding chairs on a sandy edge and pale gravel with many wheel tracks are missing. Ours has a heavy even kerb and a smooth blurred grey road.
+5. The urn figures are melted lumps on narrow seamed barrels; the plate has seated bodies on wide smooth bowls. The Grand Palais dome reads as sheet metal, and the dark sculpted block beside it is missing.
+6. The tower caps are low faceted lids over a band of speckled scallops. The plate has eight-sided drums with rounded domes over one crisp cornice.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tiled roof of Mulhouse | fail | fail | A blank building and a lamp where the roof should run on; tiles like confetti |
+| Wine tower | fail | fail | A speckled band of scallops under faceted lids |
+| Stepped pavilion of Lyon | fail | fail | No portal, only blank wall |
+| Lamps | fail | fail | The lamp is not where the plate has it |
+| Hedges and pointed evergreens | fail | fail | A dark spike with loose sprigs round it, on bare paving |
+| Urns and the Grand Palais | fail | fail | Melted forms on a stub, no body can be read |
+| Chairs and road | fail | fail | No chairs, a heavy kerb and a blurred road |
+| Hedges, a few steps away | fail |  | The tree ends in a clean circle that hovers over the ground |
+| Stepped pavilion, a few steps away | fail |  | The great window is an opaque blue sheet |
+
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The figures on the urns are melted lumps with a stub on top; the photograph has seated bodies
+2. The road is a pale, smeared cream sheet; the photograph shows fine gravel with many wheel tracks
+3. The sky is a dull lilac veil without cloud
+4. The front of Lyon is smooth, blank plaster with ruler-sharp edges, and its great recess barely darkens
+5. The tall cones are smooth, saturated green felt
+6. The flower beds are denser and brighter than in the photograph
+7. The folding chairs are cut off at the lower edge of the picture
+
+**Next:** The figures on the urns are lumps. The photograph has seated bodies on wide smooth bowls.
 
 ## A47222
 

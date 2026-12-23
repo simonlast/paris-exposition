@@ -16567,6 +16567,31 @@
       "worst": "The great window is an opaque blue sheet"
      }
     ]
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The figures on the urns are melted lumps with a stub on top; the photograph has seated bodies",
+     "The road is a pale, smeared cream sheet; the photograph shows fine gravel with many wheel tracks",
+     "The sky is a dull lilac veil without cloud",
+     "The front of Lyon is smooth, blank plaster with ruler-sharp edges, and its great recess barely darkens",
+     "The tall cones are smooth, saturated green felt",
+     "The flower beds are denser and brighter than in the photograph",
+     "The folding chairs are cut off at the lower edge of the picture"
+    ],
+    "holds": "House, tower, pavilion, lamps, urns and arches line up with the photograph, with the glazed gable, the clipped hedge and the tall evergreens"
    }
   ],
   "pictures": [

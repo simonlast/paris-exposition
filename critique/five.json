@@ -580,6 +580,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "beige throughout, sun and shade alike"
+      },
+      "A45522S": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "felt cones and a smeared cream road"
       }
     }
   }
