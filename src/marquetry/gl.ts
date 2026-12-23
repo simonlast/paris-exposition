@@ -73,8 +73,9 @@ export type PlainList = {
   next(): void
   /** Make this draw, if it is known well enough. */
   draw(n: number, handed: ArrayLike<number>[]): boolean
-  /** Do what makes one draw the usual way, and remember it. */
-  note(n: number, usual: () => void): void
+  /** Do what makes one draw the usual way, and remember it. `seen` if it is known to have
+      changed, and any further change will be seen as well. */
+  note(n: number, usual: () => void, seen?: boolean): void
   shares(name: string): boolean
   count: { plain: number; usual: number; own: number }
 }
@@ -2039,12 +2040,12 @@ export async function glOver(
       next: list.next,
       shares: list.shares,
       count: list.count,
-      note(n, usual) {
+      note(n, usual, seen) {
         const before = draws
         latest = undefined
         usual()
         const drawn = draws === before + 1 ? one() : undefined
-        if (drawn) list.note(n, drawn)
+        if (drawn) list.note(n, drawn, seen)
         else list.forget(n)
       },
       draw(n, handed) {

@@ -47,7 +47,7 @@ export function plainOn({ idOf, fieldsOf } = fieldsIn()) {
     const told: (Told | undefined)[] = []
     /** A name that has just changed for one draw. The next one that has it settles whether it
         does so for all. */
-    const suspects = new Map<number, { by: number; at: number; value: Int32Array }>()
+    const suspects = new Map<number, { by: number; at: number; seen: boolean; value: Int32Array }>()
     // Which programs have all that is shared told in this picture.
     const ready = new Map<Numbered, number>()
     let frame = 0
@@ -60,7 +60,7 @@ export function plainOn({ idOf, fieldsOf } = fieldsIn()) {
       const suspect = suspects.get(id)
       suspects.delete(id)
       const k = suspect && kept.get(suspect.by)
-      if (k) k.own = frame + rest
+      if (k && !suspect.seen) k.own = frame + rest
       // What the others held together may be of an earlier picture.
       if (was === shared)
         for (const k of kept.values()) if (k.fields.some((f) => f.id === id)) k.times = 0
@@ -171,8 +171,9 @@ export function plainOn({ idOf, fieldsOf } = fieldsIn()) {
         k.last = frame
         return data
       },
-      /** This one was drawn the usual way. */
-      note(n: number, drawn: D) {
+      /** This one was drawn the usual way. `seen` if whoever makes it saw that it is not what
+          it was, and will see it again. */
+      note(n: number, drawn: D, seen = false) {
         count.usual++
         const { program } = drawn
         const { data } = program
@@ -193,7 +194,7 @@ export function plainOn({ idOf, fieldsOf } = fieldsIn()) {
           const before = old.data[stage]
           for (let i = 0; !changed && i < words.length; i++) changed = now[words[i]] !== before[words[i]]
           if (way === single) {
-            if (changed) own = frame + rest
+            if (changed) own = seen ? own : frame + rest
             continue
           }
           const suspect = suspects.get(id)
@@ -202,14 +203,14 @@ export function plainOn({ idOf, fieldsOf } = fieldsIn()) {
               share(id, pick(words, before), suspect.value)
             } else {
               alone(id)
-              if (changed) own = frame + rest
+              if (changed) own = seen ? own : frame + rest
             }
           } else if (changed) {
             // Nobody else has it, or not in this picture.
             if (suspect?.by === n) {
               alone(id)
-              own = frame + rest
-            } else suspects.set(id, { by: n, at: frame, value: pick(words, now) })
+              own = seen ? own : frame + rest
+            } else suspects.set(id, { by: n, at: frame, seen, value: pick(words, now) })
           } else if (suspect) alone(id)
         }
         if (again) {

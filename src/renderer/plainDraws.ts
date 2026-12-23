@@ -3,13 +3,26 @@ import type { Card, PlainList } from '../marquetry/gl.ts'
 
 // Three works out for every object in every picture what it needs: which program, which
 // numbers, which pictures. For most the answer is that of the last picture. So look at what
-// it is made from, which is some fifty numbers, and only ask three if one of them is another.
+// it is made from, and only ask three if something is different. A finish is looked at once
+// in a picture, and again for whatever may change it just before it is drawn.
 
 type Known = {
   n: number
   geometry: T.BufferGeometry
   attributes: unknown[]
+  /** Where it stands and how much of it there is. */
+  place: Float64Array
+  /** Which form of its finish it was last drawn with. */
+  finish: number
+}
+/** A finish as one list last saw it. Many things share one. */
+type Finish = {
   numbers: Float64Array
+  /** Goes up when it is seen to change. */
+  form: number
+  /** In which picture it was last looked at. */
+  at: number
+  plain: boolean
 }
 type Watched = { name: string; uniform: { value: unknown } }[]
 type Mesh = T.InstancedMesh & { material: T.Material }
@@ -35,7 +48,11 @@ const maps = [
 export function plainDraws(renderer: T.WebGLRenderer, card: Card, likely: string[]) {
   const make = renderer.renderBufferDirect
   // What each list knows of an object. A change has to be seen by every one of them.
-  type List = PlainList & { known: WeakMap<T.Object3D, Map<string, Known>> }
+  type List = PlainList & {
+    known: WeakMap<T.Object3D, Map<string, Known>>
+    finishes: WeakMap<T.Material, Finish>
+    picture: number
+  }
   const lists = new WeakMap<object, List>()
   const added = new WeakMap<T.Material, { version: number; of: object; watched: Watched }>()
   const { properties } = renderer as unknown as {
@@ -92,21 +109,31 @@ export function plainDraws(renderer: T.WebGLRenderer, card: Card, likely: string
     added.set(material, { version: material.version, of: uniforms, watched })
     return watched
   }
-  /** Write down all that the draw is made from. */
-  function look(geometry: T.BufferGeometry, material: T.Material, mesh: Mesh, group: T.GeometryGroup) {
+  // Whether it stands where it did, and as much of it is drawn. Takes over what it sees.
+  const place = new Float64Array(24)
+  function stays(k: Known, geometry: T.BufferGeometry, mesh: Mesh, group: T.GeometryGroup | null) {
+    const { drawRange, index } = geometry
+    place.set(mesh.matrixWorld.elements)
+    place[16] = mesh.count ?? 1
+    place[17] = +mesh.receiveShadow
+    place[18] = drawRange.start
+    place[19] = drawRange.count
+    place[20] = index ? index.count : (geometry.attributes.position?.count ?? 0)
+    place[21] = (geometry as T.InstancedBufferGeometry).instanceCount ?? -1
+    place[22] = group?.start ?? -1
+    place[23] = group?.count ?? -1
+    let alike = true
+    for (let i = 0; i < 24; i++)
+      if (k.place[i] !== place[i]) {
+        k.place[i] = place[i]
+        alike = false
+      }
+    return alike
+  }
+  /** Write down all that a finish is made from. */
+  function look(material: T.Material) {
     many = 0
     names.length = 0
-    const { elements } = mesh.matrixWorld
-    for (let i = 0; i < 16; i++) put(elements[i])
-    const { drawRange, index } = geometry
-    put(mesh.count ?? 1)
-    put(+mesh.receiveShadow)
-    put(drawRange.start)
-    put(drawRange.count)
-    put(index ? index.count : (geometry.attributes.position?.count ?? 0))
-    put((geometry as T.InstancedBufferGeometry).instanceCount ?? -1)
-    put(group?.start ?? -1)
-    put(group?.count ?? -1)
     const m = material as T.MeshPhysicalMaterial
     put(m.version)
     put(m.side)
@@ -141,9 +168,23 @@ export function plainDraws(renderer: T.WebGLRenderer, card: Card, likely: string
     }
     return true
   }
-  // Whether that is what it was, but for what changes for all. Takes it over.
-  function same({ numbers }: Known) {
-    if (numbers.length !== many) return false
+  // The form a finish has now, or -1 if that cannot be told. What changes for all alike does
+  // not count.
+  function formOf(material: T.Material, again: boolean) {
+    const { finishes, picture } = list!
+    // Three draws glass with two sides once for each.
+    let known = finishes.get(material)
+    if (!known)
+      finishes.set(material, (known = { numbers: now.slice(0, 0), form: 0, at: -1, plain: true }))
+    if (known.at === picture && !again) return known.plain ? known.form : -1
+    known.at = picture
+    known.plain = look(material)
+    if (known.numbers.length !== many) {
+      known.numbers = now.slice(0, many)
+      known.form++
+      return known.plain ? known.form : -1
+    }
+    const { numbers } = known
     let alike = true
     for (let i = 0; i < many; i++) {
       if (numbers[i] === now[i] || (numbers[i] !== numbers[i] && now[i] !== now[i])) continue
@@ -151,7 +192,8 @@ export function plainDraws(renderer: T.WebGLRenderer, card: Card, likely: string
       const name = names[i]
       if (!name || !list!.shares(name)) alike = false
     }
-    return alike
+    if (!alike) known.form++
+    return known.plain ? known.form : -1
   }
   function hold(k: Known, geometry: T.BufferGeometry, mesh: Mesh) {
     let i = 0,
@@ -195,21 +237,22 @@ export function plainDraws(renderer: T.WebGLRenderer, card: Card, likely: string
     let k = forms.get(key)
     if (!k) {
       if (forms.size > 8) forms.clear()
-      forms.set(key, (k = { n: ids++, geometry, attributes: [], numbers: new Float64Array(0) }))
+      k = { n: ids++, geometry, attributes: [], place: new Float64Array(24), finish: -1 }
+      forms.set(key, k)
     }
-    const seen = look(geometry, material, mesh, group as unknown as T.GeometryGroup)
-    if (k.numbers.length !== many) k.numbers = now.slice(0, many).fill(NaN)
-    // Both take over what they see.
     const held = hold(k, geometry, mesh),
-      alike = same(k)
-    if (
-      seen &&
-      held &&
-      alike &&
-      list!.draw(k.n, [mesh.modelViewMatrix.elements, mesh.normalMatrix.elements])
+      stood = stays(k, geometry, mesh, group as unknown as T.GeometryGroup | null)
+    const form = formOf(
+      material,
+      mesh.onBeforeRender !== T.Object3D.prototype.onBeforeRender ||
+        material.onBeforeRender !== T.Material.prototype.onBeforeRender ||
+        // Three turns these round between one side and the other.
+        (material.transparent && material.side !== T.FrontSide),
     )
-      return
-    list!.note(k.n, usual)
+    const alike = held && stood && form >= 0 && form === k.finish
+    k.finish = form
+    if (alike && list!.draw(k.n, [mesh.modelViewMatrix.elements, mesh.normalMatrix.elements])) return
+    list!.note(k.n, usual, !alike)
   }
   return {
     /** Objects that are drawn in a way of their own. */
@@ -218,8 +261,18 @@ export function plainDraws(renderer: T.WebGLRenderer, card: Card, likely: string
     begin(eye: T.Camera, of: object) {
       camera = eye
       list = lists.get(of)
-      if (!list) lists.set(of, (list = { ...card.plain(likely, handed), known: new WeakMap() }))
+      if (!list)
+        lists.set(
+          of,
+          (list = {
+            ...card.plain(likely, handed),
+            known: new WeakMap(),
+            finishes: new WeakMap(),
+            picture: 0,
+          }),
+        )
       list.next()
+      list.picture++
     },
     end: () => void (camera = undefined),
     told: (of: object) => lists.get(of)?.count,
