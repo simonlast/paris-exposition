@@ -3,7 +3,7 @@
 // there before the first program: what is drawn once and kept, such as the light of the
 // sky, would stay empty if its shader were still on its way.
 import { glOver, type Compile } from './gl.ts'
-import { nameOf, reader, type Kept } from './kept.ts'
+import { keep, nameOf, reader, type Kept } from './kept.ts'
 
 type Glslang = { compileGLSL(text: string, stage: 'vertex' | 'fragment'): Uint32Array }
 
@@ -82,5 +82,21 @@ export async function openWebGPU(
   { kept, ...options }: Parameters<typeof glOver>[2] & { kept?: Kept } = {},
 ) {
   const { compile, known, told } = await translator(kept)
-  return Object.assign(await glOver(canvas, compile, options), { shaders: known, translating: told })
+  const ways = kept?.ahead && { ways: kept.ahead, text: reader(kept) }
+  const over = await glOver(canvas, compile, { known: ways, ...options })
+  return Object.assign(over, {
+    shaders: known,
+    translating: told,
+    /** What was drawn with so far, for a file that spares the next page the work. */
+    keep() {
+      const all = new Map(known)
+      const names = new Map([...known].map(([name, wgsl]) => [wgsl, name]))
+      const ahead = over.makes.ways((wgsl) => {
+        let name = names.get(wgsl)
+        if (!name) all.set((name = nameOf(wgsl, 'wgsl')), wgsl)
+        return name
+      })
+      return keep(all, ahead)
+    },
+  })
 }
