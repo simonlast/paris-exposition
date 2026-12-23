@@ -169,17 +169,20 @@ function ovenOf(f: Form) {
   wall(f, [W, S], [E, S], stack.top, { holes: [...slots, ...slits] })
   wall(f, [E, S], [E, N], stack.top)
   wall(f, [W, N], [W, S], stack.top)
-  facing(f, [E, N], [W, N], (long) => brickwork(f, 0, long, 3.2, stack.top, [], 1, white))
+  facing(f, [E, N], [W, N], (long) => brickwork(f, 0, long, 2.3, stack.top, [], 1, white))
+  for (const { x, z, top } of steps)
+    facing(f, [x[1], z[0]], [x[0], z[0]], (long) => brickwork(f, 0, long, 2.3, top, [], 1, white))
   // Behind the holes it is dark.
   f.at(W, 0, S, 0, () => {
     for (const h of [...slots, ...slits]) {
+      const deep = h.r - h.l < 0.06 ? 0.035 : 0.13
       f.use('plaster', 0x24211e)
-      f.quad([h.l, h.y0, -0.13], [h.r, h.y0, -0.13], [h.r, h.y1, -0.13], [h.l, h.y1, -0.13])
+      f.quad([h.l, h.y0, -deep], [h.r, h.y0, -deep], [h.r, h.y1, -deep], [h.l, h.y1, -deep])
       f.use('stucco', white.bricks[2], 0.8)
-      f.quad([h.l, h.y0, 0], [h.l, h.y0, -0.13], [h.l, h.y1, -0.13], [h.l, h.y1, 0])
-      f.quad([h.r, h.y0, -0.13], [h.r, h.y0, 0], [h.r, h.y1, 0], [h.r, h.y1, -0.13])
-      f.quad([h.l, h.y0, 0], [h.r, h.y0, 0], [h.r, h.y0, -0.13], [h.l, h.y0, -0.13])
-      f.quad([h.l, h.y1, -0.13], [h.r, h.y1, -0.13], [h.r, h.y1, 0], [h.l, h.y1, 0])
+      f.quad([h.l, h.y0, 0], [h.l, h.y0, -deep], [h.l, h.y1, -deep], [h.l, h.y1, 0])
+      f.quad([h.r, h.y0, -deep], [h.r, h.y0, 0], [h.r, h.y1, 0], [h.r, h.y1, -deep])
+      f.quad([h.l, h.y0, 0], [h.r, h.y0, 0], [h.r, h.y0, -deep], [h.l, h.y0, -deep])
+      f.quad([h.l, h.y1, -deep], [h.r, h.y1, -deep], [h.r, h.y1, 0], [h.l, h.y1, 0])
     }
   })
   for (const { x, z, top } of steps) {
@@ -201,16 +204,27 @@ function ovenOf(f: Form) {
   f.box((W + E) / 2, stack.top - 0.01, (N + S) / 2, E - W + 0.08, 0.07, S - N + 0.08, 0.014)
   globes(f, [W + 0.02, stack.top + 0.12, S - 0.02], [E - 0.02, stack.top + 0.12, S - 0.02], 0.045, 0.112)
   const hood = (k: number, y: number): XYZ[] => [
-    [-35.35 - 0.62 * k, y, 13.15 + 0.5 * k],
-    [-35.35 + 0.62 * k, y, 13.15 + 0.5 * k],
-    [-35.35 + 0.62 * k, y, 13.15 - 0.5 * k],
-    [-35.35 - 0.62 * k, y, 13.15 - 0.5 * k],
+    [-35.42 - 0.26 * k, y, 13.68 + 0.3 * k],
+    [-35.42 + 0.26 * k, y, 13.68 + 0.3 * k],
+    [-35.42 + 0.26 * k, y, 13.68 - 0.3 * k],
+    [-35.42 - 0.26 * k, y, 13.68 - 0.3 * k],
   ]
   f.use('roughcast', 0xb5afa1)
-  const [a, b] = [hood(1, stack.top + 0.05), hood(0.62, 7.5)]
+  const [a, b] = [hood(1, stack.top + 0.05), hood(0.66, 7.04)]
   for (let i = 0; i < 4; i++) f.quad(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])
   f.use('plaster', 0x2a2622)
   f.quad(b[0], b[1], b[2], b[3])
+  // Two irons tie the slab to the wall of the hall.
+  f.use('metal', 0x3a3834)
+  for (const y of [4.12, 4.62])
+    f.tube(
+      [
+        [-36.4, y, 13.7],
+        [-36.75, y, hall.back + 0.1],
+      ],
+      0.016,
+      8,
+    )
   // A round brown plaque with a pale mark in the middle.
   f.at(-35.09, 1.93, S + 0.004, 0, () => {
     f.use('oak', 0x5a3524)

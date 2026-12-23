@@ -6,8 +6,8 @@ import { deck } from './tousShell.ts'
 
 // The roofs of the bakery: red interlocking tiles between broad hips of white cement (A47999,
 // notice 00159582), and the same tiles low over the oven (A45440).
-const reds = [0x86483a, 0x8f5040, 0x7c4236, 0x965846, 0x81503f, 0x74443a]
-const tiling = { wide: 0.215, long: 0.34, colours: reds, finish: 'tile' as const }
+const reds = [0x86604f, 0x8f6857, 0x7b584b, 0x966f5e, 0x826251, 0x745346]
+const tiling = { wide: 0.215, long: 0.34, colours: reds, finish: 'tile' as const, shade: 0.42 }
 export const cement = 0xc9c4b6
 
 // A slope over a level eave from a to b, left to right for someone who looks at it. The edges
@@ -114,7 +114,7 @@ function behind(f: Form) {
   const over = 0.14
   const parts: readonly (readonly [l: number, r: number, foot: number])[] = [
     [west.x - 0.02, steps[1].x[0], west.z + over],
-    [steps[1].x[0], stack.x[1], stack.z[0]],
+    [steps[1].x[0], stack.x[1], stack.z[0] + 0.02],
     [stack.x[1], east.x, east.z + over],
   ]
   for (const [a, b, foot] of parts) {

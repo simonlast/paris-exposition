@@ -10,7 +10,7 @@ const black = 0x35383f
 // A place on a roof: u along the eave, s up the slope, and how far it stands off the boards.
 export type Slope = (u: number, s: number, lift: number) => XYZ
 type Limit = (s: number) => number
-type Tiling = { wide: number; long: number; colours: readonly number[]; finish?: 'glaze' | 'tile' }
+type Tiling = { wide: number; long: number; colours: readonly number[]; finish?: 'glaze' | 'tile'; shade?: number }
 const flat: Tiling = { wide: 0.23, long: 0.29, colours: silver }
 
 // Tiles between two limits, cut where they meet a hip or a valley.
@@ -20,7 +20,7 @@ export function tiles(
   left: Limit,
   right: Limit,
   top: number,
-  { wide, long, colours, finish = 'glaze' } = flat,
+  { wide, long, colours, finish = 'glaze', shade = 0 }: Tiling = flat,
 ) {
   const rows = Math.ceil(top / long - 0.05)
   for (let j = 0; j < rows; j++) {
@@ -44,6 +44,13 @@ export function tiles(
       const [low, high] = [0.042 + 0.005 * f.random(), 0.008]
       f.quad(at(a, s, low), at(b, s, low), at(c, e, high), at(d, e, high))
       f.quad(at(a, s, 0), at(b, s, 0), at(b, s, low), at(a, s, low))
+      // Where the next course lies over a tile, little light gets in.
+      if (shade && e < top) {
+        const h = e - 0.03,
+          k = (h - 0.045 - s) / (e - s)
+        f.paint(colours[0], shade)
+        f.quad(at(a, h - 0.045, low + (high - low) * k + 0.003), at(b, h - 0.045, low + (high - low) * k + 0.003), at(b, h, high + 0.008), at(a, h, high + 0.008))
+      }
       // The roll, and the lesser rib beside it.
       for (const [off, r] of [
         [0.03, 0.028],

@@ -36,10 +36,11 @@ export const board = {
 } as const
 // The oven with its stack, and the low roof on either side of it.
 export const oven = {
-  stack: { x: [-36.1, -34.6], z: [12.4, 14.05], top: 6.5 },
+  // A slab no thicker than its hood, stepped at its west end and tied to the house by two irons.
+  stack: { x: [-36.1, -34.6], z: [13.38, 14.05], top: 6.5 },
   steps: [
-    { x: [-36.55, -36.1], z: [12.4, 13.86], top: 5.66 },
-    { x: [-36.95, -36.55], z: [12.4, 13.66], top: 4.95 },
+    { x: [-36.28, -36.1], z: [13.48, 13.94], top: 5.66 },
+    { x: [-36.53, -36.28], z: [13.62, 13.85], top: 4.95 },
   ],
   west: { x: -37.1, z: 14 },
   east: { x: -31.75, z: 13.75 },

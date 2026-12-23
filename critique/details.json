@@ -6674,5 +6674,52 @@
     0.6
    ]
   }
+ ],
+ "A48000": [
+  {
+   "name": "Granite door, window and stairs",
+   "box": [
+    0.6,
+    0.62,
+    0.8,
+    0.9
+   ]
+  },
+  {
+   "name": "Iron sign of the inn",
+   "box": [
+    0.56,
+    0.56,
+    0.72,
+    0.7
+   ]
+  },
+  {
+   "name": "Blue arched window",
+   "box": [
+    0.78,
+    0.58,
+    0.96,
+    0.8
+   ]
+  },
+  {
+   "name": "Gable, shutters and loggia",
+   "box": [
+    0.64,
+    0.12,
+    0.96,
+    0.56
+   ]
+  },
+  {
+   "name": "Bakery and tables",
+   "box": [
+    0.3,
+    0.62,
+    0.62,
+    0.86
+   ]
+  }
  ]
 }

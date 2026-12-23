@@ -27,10 +27,10 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A120 H | Bourgeois house and the fountain. **Built** | A45441, A45613S (comparisons), A45436X, A47989S, A45619S, A45620S | French village |
 | A120 G | Weaver's house. **Built** | A45441, A45613S (comparisons), A45436X, A47989S, A48011 | French village |
 | A120 I | Inn La Potée Lorraine. **Built** | A45619S, A47989S, A45441, A45613S (comparisons), A45440, A45620S, A47999 | French village |
-| A120 J | Bakery Au Pain de France. **Built** | A47999, A45440 (comparisons), A45619S, A48000, A45610S | French village |
+| A120 J | Bakery Au Pain de France. **Built** | A47999, A45440, A48000 (comparisons), A45619S, A45610S | French village |
 | A120 Q | Graveyard | A45615S, A45616S | French village |
 | A132 | School, Paul Génuys | A47054S, A47053S | French village |
-| A124 | Maison de Bretagne | A45689S, A47993, A45610S | French village |
+| A124 | Maison de Bretagne. **Built** | A45689S, A47993, A48000 (comparisons), A45610S | French village |
 | A128 | Village restaurant over the low quay. **Built** | Air photographs A-144_0024 and A-144_0026, postcard of the barge Maréchal Joffre | Interface |
 | A142bis | Souks on a deck over the low quay. **Built** | Air photograph A-144_0048 only | Interface thread |
 | A150bis | Maison isotherme, on the low quay. **Built** | None known | Interface thread |

@@ -1,12 +1,13 @@
 # The bakery of the French village, Au Pain de France
 
-Plot 120 J, by Alfred Levard, run by the baker Kern, between the inn and Ti Breiz: a hall open to the street on four thick pillars, under a tall roof of red tiles with white cement hips, and behind it an oven with a stack of whitewashed brick. Code in `src/albert/boulangerie*.ts`, all measures in `boulangeriePlan.ts`. The terrace of brick piers on the river walk belongs to the same yard. It is drawn by `teaTerrace` in `src/outer/bretagneGarden.ts`.
+Plot 120 J, by Alfred Levard, run by the baker Kern, between the inn and Ti Breiz: a hall open to the street on four thick pillars, under a tall roof of red tiles with white cement hips, and behind it an oven with a tall slab of a chimney in whitewashed brick, 65 cm thick and tied to the hall by two irons (A45440). Code in `src/albert/boulangerie*.ts`, all measures in `boulangeriePlan.ts`. The terrace of brick piers on the river walk belongs to the same yard. It is drawn by `teaTerrace` in `src/outer/bretagneGarden.ts`.
 
 ## Sources
 
 | Source | Shows |
 | --- | --- |
 | [A47999](../../public/photos/A47999.jpg), September 1925, in colour | The street side: hanging board, pillars, slab, tiles, cards, plant stand, tables |
+| [A48000](../../public/photos/A48000.jpg), September 1925, in colour | The board from further west, the front pillar, the tables |
 | [A45440](../../public/photos/A45440.jpg), July 1925, in colour | The river side: stack, low rooms with door and window, plaque, piers, pots |
 | [A45619S](../../public/photos/A45619S.jpg), July 1925, in colour | The tall roof and its hips from the east, the other side of the board |
 | A45610S and A45611S, July 1925, in colour | The terrace from the east, the corner of the stack |
@@ -33,7 +34,7 @@ The same measures showed that Ti Breiz and its terrace stood 1.3 m too far to th
 
 ## Inferred
 
-- The slope of the tall roof to the river, which only its foot shows, and the depth of the stack.
+- The slope of the tall roof to the river, which only its foot shows.
 - The wall behind the hall: plain plaster, with no opening.
 - The words on the price cards. Only the figures 4 and 10 can be read, so the cards are blank.
 - The planks at the end of the board, which carry smaller letters nobody can read.

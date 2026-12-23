@@ -430,6 +430,14 @@
   ],
   "shows": "The village street with the bakery: hanging board, thick pillars, red tiles and tables with white cloths; the inn, the town hall and the church tower beyond."
  },
+ "A48000": {
+  "supports": [
+   "128",
+   "120j",
+   "120"
+  ],
+  "shows": "The street side of Ti Breiz: granite door with its stairs and parapet, the iron sign of the inn, the blue arched window and the gable; the bakery and the village street beyond."
+ },
  "A48012": {
   "supports": [
    "119"

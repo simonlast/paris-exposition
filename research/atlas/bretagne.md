@@ -7,6 +7,7 @@ Plot 128 of the scene, A. 124 of the report. Architect Lucien Vaugeois, reliefs 
 - [A45689S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_VIillage_fran%C3%A7ais%2C_Maison_de_Bretagne_%28Ty-Breiz%29_-_A45689S.jpg) and [A45690S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_VIillage_fran%C3%A7ais%2C_Maison_de_Bretagne_%28Ty-Breiz%29_-_A45690S.jpg), Auguste Léon, 8 July 1925, CC0: the west front.
 - [A47993](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-village-francais-la-maison-de-bretagne-ty-breiz-architecte-lucien-vaugeois/617a7a42cf8b8968b337adb6), Roger Dumas, September 1925, CC BY-SA 4.0: the house from the south-west.
 - [A45611S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-village-francais-sous-la-direction-de-charles-genuys-maison-de-bretagne-ty-breiz/617a7a42cf8b8968b337a3c5), with A45610S and A45612S, Roger Dumas, 1 July 1925, CC BY-SA 4.0: the tea terrace and the road side.
+- [A48000](../../public/photos/A48000.jpg), Roger Dumas, September 1925, CC BY-SA 4.0, and ministry notice [00159581](https://pop.culture.gouv.fr/notice/memoire/00159581), link only: the side to the village street.
 - [Report, volume II, plate 60](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0205): the garden side.
 - Report, plan IX, A. 124: walls and the porch. For measuring only.
 
@@ -17,6 +18,8 @@ Forty-five points of the house, seen in up to three plates, gave the three camer
 Since release 22 the plan sets the size: `outerSize` in `src/outer/plan.ts` scales the model and the cameras by 0.883, and six corners then agree with plan IX within 0.6 m. The table gives the units of the model.
 
 On 23 December the house moved 0.85 m west and 0.95 m north. The bakery beside it, solved with the inn on plan IX, shares the brick piers and the east wall, and both then fit.
+
+A48000 was solved on the board and the front pillar of the bakery and on the front of the house. It moved the gable, its window and the door by up to 0.9 units, and showed that the front ends beside the door, as plan IX draws it.
 
 | Part | Units |
 |---|---|
@@ -34,5 +37,8 @@ On 23 December the house moved 0.85 m west and 0.95 m north. The bakery beside i
 - BRETAGNE stands on the lintel of the door. Its first two and last three letters are visible in A47993.
 - The card on the first pier reads SALON and THE.
 - The carved stone at the steps shows a man in a round hat who bends forward. `tools/breton_relief.py` lays A45689S and A45690S over each other and works out its shape from the light. It is as soft as the plates.
-- Inferred: the name on the plate under the loggia, which cannot be read; the glazed doors in the porch to the road; the blank east wall in its lower part; five trees of the garden side by eye.
+- The sign of the inn, a jug in a triangle over AUBERGE and a bowl below, is traced from A48000. ENTREE stands on the wall across the landing.
+- The plate under the loggia begins MA and B in A48000. The rest is cut off or too small, so it is left blank.
+- A low wire fence stood round the turf in September (A48000), but not in the plate of the report or in July. It is left out.
+- Inferred: the wall where the house steps back beside the door, seen only in the plan; the glazed doors in the porch to the road; the blank east wall in its lower part; five trees of the garden side by eye.
 - Not built: the rooms, which nobody photographed. They are dark behind their glass.

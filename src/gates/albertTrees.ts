@@ -96,7 +96,10 @@ export const albertTrees = [
     const slim = k === 1 && x > -306 && x < -289
     // A45446S looks out from under two crowns that leave the front of Indochina free.
     const aside = k === 1 && x > -640 && x < -622
-    const width = slim ? 0.38 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
+    // Along the bakery and the inn the crowns keep to the avenue, and the tower of the town
+    // hall stands clear of them (A47999, A48000).
+    const village = k === 1 && x < -400 && x > -448
+    const width = slim ? 0.38 : aside ? 0.5 : village ? 0.44 + 0.1 * ((i * 0.37) % 1) : 0.82 + 0.2 * ((i * 0.37) % 1)
     return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
   }),
 )
