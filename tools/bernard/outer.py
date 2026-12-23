@@ -1,4 +1,5 @@
-"""The outer panels: the Nantes figures laid on the places A46160 gives them.
+"""The outer panels: the Nantes figures laid on the places A46160 gives them. Since 23 December marble.py carves both
+panels from the marble and takes only the plaster's depth from here.
 
 python tools/bernard/outer.py left|right, in the folder nantes.py wrote to. The left one also wants
 old-left.png, the panel as tools/bernard_court.py lifts it from A46160, for the rock and the second

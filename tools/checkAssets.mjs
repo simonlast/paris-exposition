@@ -34,7 +34,12 @@ const checks = [
 // Made from the whole fair, so a branch alone can't have them right for long.
 const joined = /groundZones|architectureForms|boatDecks|shelter|check:record/
 if (process.argv.includes('--own'))
-  checks.splice(0, checks.length, ...checks.filter((check) => !joined.test(check)))
+  checks.splice(
+    0,
+    checks.length,
+    'node tools/shapesTouched.mjs',
+    ...checks.filter((check) => !joined.test(check)),
+  )
 const failed = []
 const run = (check) =>
   new Promise((done) => {

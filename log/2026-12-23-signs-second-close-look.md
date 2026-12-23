@@ -27,7 +27,7 @@ Every sign with a low score, zoomed in beside the museum's 2,000 pixel copy of i
 - The first two letters of DIAMANTAIRES, the hidden letters of SERTISSAGE, the spelling WAFFELMAN, the same words on the next window (traces in A47093S), and the upper half of DEPUIS NICOLAS.
 
 ## Open
-- A47136S shows a pylon lettered S T C R P to the right of Belgium, which the scene does not have.
+- A47136S shows a mast lettered T C R P to the right of Belgium. Built since: [the visits stand](2026-12-23-visits-of-paris-stand.md).
 - The canvas blinds of the diamond cutters are out, as in A45560S, and hide the upper lines. A47092S and A47093S have them rolled up.
 - L'Élégance has the same row of teeth along its porch ceiling.
 - The shade on Primavera's name reaches lower than in A47102S.

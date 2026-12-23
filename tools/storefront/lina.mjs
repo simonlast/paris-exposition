@@ -13,7 +13,7 @@ import { pose, on, stock } from './parts.mjs'
 const kit = stock(new URL('./lina.json', import.meta.url))
 const { part, grid, tube, lathe, random, emit, bake } = kit
 const floor = 0.291
-const { solid, head, legs, hand, lay } = mannequins(kit, { floor: floor + 0.001 })
+const { solid, bust, legs, hand, lay } = mannequins(kit, { floor: floor + 0.001 })
 const tau = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
 const mix = (a, b, t) => a + (b - a) * t
@@ -103,25 +103,15 @@ function limb(f, shoulder, elbow, wrist, tip, finish, { stub = 0.03, spread = 0.
   solid(arm, low, high, 'wax', { frame: f, cell: 0.0094, tint: 1.05, finish })
   hand(f, wrist, tip, { cell: 0.0054, spread, stub, root: 0.0195 })
 }
-function bust(f, nape, finish = 'wax') {
-  const d = blend(
-    0.04,
-    egg(V(0, 1.31, 0), V(0.155, 0.13, 0.094)),
-    capsule(V(-0.1, 1.365, -0.012), V(0.1, 1.365, -0.012), 0.038),
-    capsule(V(0, 1.36, -0.01), nape, 0.054, 0.05),
-  )
-  solid(d, V(-0.2, 1.24, -0.15), V(0.2, 1.62, 0.15), 'wax', {
-    frame: f,
-    cell: 0.0105,
-    tint: 1.04,
-    finish,
-  })
-}
-// Head and neck, in the frame of the figure.
+// Head, neck and shoulders, in the frame of the figure.
 function face(f, [x, y, z, yaw, tilt], size, hair, o = {}) {
   const look = on(f, x, y, z, tilt, yaw, 0).multiply(new Matrix4().makeScale(size, size, size))
-  head(look, { hair, painted: true, bob: true, crop: -0.15, cell: 0.0054, ...o })
-  return [look, V(0, -0.135, -0.077).applyMatrix4(look).applyMatrix4(f.clone().invert())]
+  const chest = [
+    egg(V(0, 1.31, 0), V(0.155, 0.13, 0.094)),
+    capsule(V(-0.1, 1.365, -0.012), V(0.1, 1.365, -0.012), 0.038),
+  ]
+  bust(look, f, chest, { low: V(-0.2, 1.24, -0.15), high: V(0.2, 1.62, 0.15), cell: 0.0112, hair, ...o })
+  return look
 }
 const frame = (p, yaw, size) => pose(p.x, floor, p.z, 0, yaw).multiply(new Matrix4().makeScale(size, size, size)) // prettier-ignore
 
@@ -178,10 +168,9 @@ const white = plate(2141, 1400, -0.4)
   const f = frame(white, -0.5, 0.93)
   const inside = f.clone().invert()
   legs(f, [[-0.07, 0.03, -0.12], [0.062, -0.02, 0.16]], { top: 0.24, region: 'hose', cell: 0.0105, shod: shod(0.056) }) // prettier-ignore
-  const [look, nape] = face(f, [0, 1.625, 0.045, 0.12, 0.1], 0.98, 'fair')
-  bust(f, nape)
-  limb(f, V(-0.15, 1.355, -0.01), V(-0.24, 1.1, 0.02), V(-0.31, 0.885, 0.075), V(-0.345, 0.73, 0.1), 'wax') // prettier-ignore
-  limb(f, V(0.15, 1.355, -0.01), V(0.215, 1.105, 0.0), V(0.225, 0.895, 0.075), V(0.215, 0.735, 0.11), 'wax') // prettier-ignore
+  const look = face(f, [0, 1.608, 0.045, 0.12, 0.1], 0.98, 'fair', { small: true, hat: true })
+  limb(f, V(-0.15, 1.355, -0.01), V(-0.24, 1.1, 0.02), V(-0.31, 0.885, 0.075), V(-0.345, 0.73, 0.1), 'goods') // prettier-ignore
+  limb(f, V(0.15, 1.355, -0.01), V(0.215, 1.105, 0.0), V(0.225, 0.895, 0.075), V(0.215, 0.735, 0.11), 'goods') // prettier-ignore
   const neck = (a) => 1.415 - 0.05 * Math.max(0, Math.cos(a)) + 0.015 * Math.abs(Math.sin(a))
   const gown = dress({ neck, hem: 0.17, ny: 76, girth: (v) => 0.66 + 0.33 * Math.min(1, v * 6) ** 0.7 + 0.24 * ease((v - 0.36) * 1.8), folds: 11, fold: 0.06, solids: [...trunk, ellipsoid(V(0, 0.5, 0), V(0.15, 0.3, 0.105))] }) // prettier-ignore
   pleat(gown, 0.011, 12, 0.42, 0.6)
@@ -272,9 +261,7 @@ const white = plate(2141, 1400, -0.4)
       .lerp(far, t)
       .add(V(0, -0.02 * Math.sin(Math.PI * t), 0))
   const wide = far.clone().sub(top)
-  for (const [t, w, to, s, n] of [
-    [0.5, 1.02, 0.02, 1.2, 9],
-  ]) {
+  for (const [t, w, to, s, n] of [[0.5, 1.02, 0.02, 1.2, 9]]) {
     const a = mid(t),
       b = breast.clone().add(V(to, 0, 0.004))
     const drop = V(-0.03 + to, 0.92, 0.125).applyMatrix4(f)
@@ -345,8 +332,7 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
   const p = plate(2342, 1400, -0.3)
   const f = frame(p, -0.42, 0.785)
   legs(f, [[-0.068, 0.02, -0.18], [0.066, 0.0, 0.14]], { top: 0.52, region: 'hose', cell: 0.0108, shod: shod(0.036) }) // prettier-ignore
-  const [, nape] = face(f, [-0.025, 1.6, 0.045, -0.85, -0.24], 1.13, 'auburn', { sleek: false })
-  bust(f, nape)
+  face(f, [-0.025, 1.6, 0.045, -0.85, -0.24], 1.13, 'auburn')
   limb(f, V(-0.152, 1.35, -0.01), V(-0.215, 1.09, 0.035), V(-0.15, 0.875, 0.225), V(-0.06, 0.785, 0.305), 'wax') // prettier-ignore
   limb(f, V(0.152, 1.35, -0.01), V(0.235, 1.09, 0.025), V(0.05, 0.87, 0.25), V(-0.055, 0.768, 0.318), 'wax') // prettier-ignore
   const neck = (a) => 1.445 - 0.075 * Math.max(0, Math.cos(a))
@@ -402,8 +388,7 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
 function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, edge, feet, bare }) {
   const f = frame(at, yaw, size)
   legs(f, feet, { top: 0.4, region: 'hose', shoe: 'dark', cell: 0.0155 })
-  const [, nape] = face(f, look, 1.02, hair, { cell: 0.0068 })
-  bust(f, nape, 'goods')
+  face(f, look, 1.02, hair, { small: 'skin' })
   for (const a of arms) limb(f, ...a.map((q) => V(...q)), 'goods')
   const neck = (a) => 1.42 - 0.075 * Math.max(0, Math.cos(a)) + 0.01 * Math.abs(Math.sin(a))
   const bodice = dress({ neck, hem: waist, nx: 112, ny: 36, girth: (v) => 0.62 + 0.34 * Math.min(1, v * 5) ** 0.7 - 0.05 * v, folds: 9, fold: 0.03 }) // prettier-ignore
@@ -436,7 +421,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
     region: 'mauve',
     edge: 'ribbon',
     hair: 'brown',
-    look: [0, 1.625, 0.045, 0.1, 0.06],
+    look: [0, 1.587, 0.045, 0.1, 0.06],
     waist: 0.965,
     hem: 0.42,
     skirt: 0.285,
@@ -482,7 +467,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
     region: 'grey',
     edge: 'band',
     hair: 'brown',
-    look: [0, 1.625, 0.045, 0.5, 0.08],
+    look: [0, 1.587, 0.045, 0.5, 0.08],
     waist: 0.9,
     hem: 0.37,
     skirt: 0.25,

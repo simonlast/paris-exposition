@@ -467,8 +467,12 @@
   ],
   "shows": "The Dutch front from the side in colour, with its door, seats, pots and carved terracottas.",
   "files": [
-   "paintings/pays-bas-east.webp",
-   "paintings/pays-bas-west.webp"
+   "sculpture/dutch-east.bin",
+   "sculpture/dutch-east-normal.webp",
+   "sculpture/dutch-east-shade.webp",
+   "sculpture/dutch-west.bin",
+   "sculpture/dutch-west-normal.webp",
+   "sculpture/dutch-west-shade.webp"
   ]
  },
  "A46158S": {
@@ -963,7 +967,7 @@
   ],
   "shows": "The Dutch front square on, with the gate and fences before it.",
   "files": [
-   "paintings/pays-bas-east.webp"
+   "sculpture/dutch-east.bin"
   ]
  },
  "A47176S": {
@@ -1320,6 +1324,31 @@
    "mural-transports"
   ]
  },
+ "bernard-danse-marble": {
+  "type": "photograph",
+  "title": "La Danse, marble by Joseph Bernard, 1911 to 1913",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "Undated photographs",
+  "archive": "Musée d'Orsay, RF 3514",
+  "link": "https://pop.culture.gouv.fr/notice/joconde/000SC010061",
+  "licence": "Link only",
+  "colour": true,
+  "shows": "The marble of which the fair's plasters are enlargements, one panel to a picture: every figure, both children, the hill and the hair.",
+  "supports": [
+   "19",
+   "8"
+  ],
+  "files": [
+   "sculpture/bernard-left.bin",
+   "sculpture/bernard-left-normal.webp",
+   "sculpture/bernard-left-shade.webp",
+   "sculpture/bernard-left-tone.webp",
+   "sculpture/bernard-right.bin",
+   "sculpture/bernard-right-normal.webp",
+   "sculpture/bernard-right-shade.webp",
+   "sculpture/bernard-right-tone.webp"
+  ]
+ },
  "bernard-danse-nantes": {
   "type": "photograph",
   "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
@@ -1365,9 +1394,13 @@
   "colour": true,
   "shows": "The middle panel of the small court of the foreign sections, 207 by 451 cm: standing women, an embracing pair and dancers.",
   "supports": [
+   "19",
    "8"
   ],
   "files": [
+   "sculpture/bernard-round-left.bin",
+   "sculpture/bernard-round-middle.bin",
+   "sculpture/bernard-round-right.bin",
    "sculpture/bernard-middle.bin",
    "sculpture/bernard-middle-normal.webp",
    "sculpture/bernard-middle-shade.webp",

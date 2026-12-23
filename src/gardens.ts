@@ -600,14 +600,14 @@ const up = new T.Vector3(0, 1, 0)
 // Box or yew cut to a turned shape, seen from close by. `profile` gives [radius,
 // height] from the foot up, in metres. The tufts are half the size of a hedge's,
 // so that leaves keep their true size on a small shape. A45505. With `laurel` it
-// is cherry laurel, cut loosely. A45582.
+// is cherry laurel, cut loosely (A45582), or a bay on a stem (A45563S, A47895S).
 export function shorn(
   x: number,
   y: number,
   z: number,
   profile: [number, number][],
   shade = 0.3,
-  laurel = false,
+  laurel: boolean | 'baySprig' = false,
 ) {
   const r = dice(x, z)
   const fine = laurel ? 1 : 0.5,
@@ -672,7 +672,7 @@ export function shorn(
       })
     }
   }
-  grow(laurel ? 'laurelSprig' : 'box', tufts)
+  grow(laurel === true ? 'laurelSprig' : laurel || 'box', tufts)
 }
 
 // A small ball of box on a pot. y is the underside. A45420S.
