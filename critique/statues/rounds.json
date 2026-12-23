@@ -442,76 +442,43 @@
     "excepted": "7636547971db5a29"
   },
   "bernard-round-left": {
-    "shape": "f9b3121f75eb5499",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "14: the musicians' heads are blank and their bodies run together",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "nav-4D28255",
-      "head": [
-        13.7,
-        13.95
-      ],
-      "headWidth": [
-        13.7,
-        14.4
-      ]
-    },
-    "instead": {
-      "shape": "flat figures drawn in code",
-      "bad": 4
-    },
-    "excepted": "f9b3121f75eb5499"
-  },
-  "bernard-round-middle": {
-    "shape": "075e6a912638639e",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "15: faces and hands are smeared",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "nav-4D28255",
-      "head": [
-        13.7,
-        13.95
-      ],
-      "headWidth": [
-        13.7,
-        14.4
-      ]
-    },
-    "instead": {
-      "shape": "flat figures drawn in code",
-      "bad": 4
-    },
-    "excepted": "075e6a912638639e"
-  },
-  "bernard-round-right": {
-    "shape": "a80023b4d17b93ec",
+    "shape": "38f3e25fa138f922",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: the two women at the right have no eyes",
+    "worst": "15: the standing woman's chest is flat with a hard ledge below it, and the neighbour's raised hands have no fingers",
     "date": "2026-12-23",
     "human": true,
-    "ratios": {
-      "plate": "nav-4D28255",
-      "head": [
-        13.7,
-        13.95
-      ],
-      "headWidth": [
-        13.7,
-        14.4
-      ]
-    },
     "instead": {
-      "shape": "flat figures drawn in code",
-      "bad": 4
+      "shape": "f9b3121f75eb5499",
+      "bad": 4.5
     },
-    "excepted": "a80023b4d17b93ec"
+    "relief": true
+  },
+  "bernard-round-middle": {
+    "shape": "8a9f31419f9e1277",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "15: the cymbal player's face is broken by gouges round eye and mouth, and the winged dancer's body is flat",
+    "date": "2026-12-23",
+    "human": true,
+    "instead": {
+      "shape": "075e6a912638639e",
+      "bad": 3.5
+    },
+    "relief": true
+  },
+  "bernard-round-right": {
+    "shape": "3b57700d1c377758",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "14: the second dancer's eye is a dark hole and her far hand a mitten, the women behind have scarred chests, the children are melted",
+    "date": "2026-12-23",
+    "human": true,
+    "instead": {
+      "shape": "a80023b4d17b93ec",
+      "bad": 3.5
+    },
+    "relief": true
   },
   "classe-seven-left": {
     "shape": "5a6f2002dbc142a1",

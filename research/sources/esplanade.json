@@ -1394,9 +1394,13 @@
   "colour": true,
   "shows": "The middle panel of the small court of the foreign sections, 207 by 451 cm: standing women, an embracing pair and dancers.",
   "supports": [
+   "19",
    "8"
   ],
   "files": [
+   "sculpture/bernard-round-left.bin",
+   "sculpture/bernard-round-middle.bin",
+   "sculpture/bernard-round-right.bin",
    "sculpture/bernard-middle.bin",
    "sculpture/bernard-middle-normal.webp",
    "sculpture/bernard-middle-shade.webp",
